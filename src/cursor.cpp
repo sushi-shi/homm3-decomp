@@ -584,7 +584,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());
         SendMapChange(&msg);
     }
-    if (bIsRemoteMove && !g_followPlayerMode)
+    if (bIsRemoteMove && !gbFollowPlayerMode)
         curr->restore_cell();
 
     if (!becameBoat)
@@ -600,7 +600,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         UpdateRadar(true, true, false, false, false);
 
     gbForceCompleteDraw = 1;
-    if (gbRemoteOn && !g_followPlayerMode
+    if (gbRemoteOn && !gbFollowPlayerMode
         && !g_currentPlayer->IsLocalHuman() && bIsRemoteMove) {
         curr->mapX += xInc;
         curr->mapY += yInc;

@@ -3051,14 +3051,14 @@ void TSingleSelectionWindow::SetupLoadGameMode()
     if (gbRemoteOn) {
         GetWidget(105)->hide();
         if (IsHost()) {
-            SetNewPlayerSlot(&g_thisNetPlayerInfo);
+            SetNewPlayerSlot(&gsThisNetPlayerInfo);
         } else {
             gpGame->SetupOrigData();
             scenarioOptionsStarted = 1;
             if (chatShowing)
                 GetWidget(179)->hide();
 
-            CNewPlayerMsg msg(&g_thisNetPlayerInfo, gameVersion);
+            CNewPlayerMsg msg(&gsThisNetPlayerInfo, gameVersion);
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
             CAutoArray<CDPlayPlayer> playerArray;
@@ -3074,20 +3074,20 @@ void TSingleSelectionWindow::SetupLoadGameMode()
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
-        for (int i = 0; i < g_hotSeatMan->playerCount; ++i) {
-            CNetPlayerInfo player(g_hotSeatMan->GetName(i), i + 1);
+        for (int i = 0; i < pHotSeatMan->playerCount; ++i) {
+            CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1);
             SetNewPlayerSlot(&player);
         }
-        g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.sName, gpGame->player[0].cName);
-        g_thisNetPlayerInfo.m_version = g_videoGameState;
-        delete g_hotSeatMan;
-        g_hotSeatMan = NULL;
+        gsThisNetPlayerInfo.dpid = 1;
+        strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
+        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        delete pHotSeatMan;
+        pHotSeatMan = NULL;
     } else {
-        g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.sName, gConfig.cNetName);
-        g_thisNetPlayerInfo.m_version = g_videoGameState;
-        SetNewPlayerSlot(&g_thisNetPlayerInfo);
+        gsThisNetPlayerInfo.dpid = 1;
+        strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
+        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        SetNewPlayerSlot(&gsThisNetPlayerInfo);
     }
 
     if (IsHost()) {
@@ -3113,14 +3113,14 @@ void TSingleSelectionWindow::SetupNewGameMode()
     if (gbRemoteOn) {
         GetWidget(105)->hide();
         if (IsHost()) {
-            SetNewPlayerSlot(&g_thisNetPlayerInfo);
+            SetNewPlayerSlot(&gsThisNetPlayerInfo);
         } else {
             gpGame->SetupOrigData();
             scenarioOptionsStarted = 1;
             if (chatShowing)
                 GetWidget(179)->hide();
 
-            CNewPlayerMsg msg(&g_thisNetPlayerInfo, gameVersion);
+            CNewPlayerMsg msg(&gsThisNetPlayerInfo, gameVersion);
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
             CAutoArray<CDPlayPlayer> playerArray;
@@ -3136,20 +3136,20 @@ void TSingleSelectionWindow::SetupNewGameMode()
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
-        for (int i = 0; i < g_hotSeatMan->playerCount; ++i) {
-            CNetPlayerInfo player(g_hotSeatMan->GetName(i), i + 1);
+        for (int i = 0; i < pHotSeatMan->playerCount; ++i) {
+            CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1);
             SetNewPlayerSlot(&player);
         }
-        g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.sName, gpGame->player[0].cName);
-        g_thisNetPlayerInfo.m_version = g_videoGameState;
-        delete g_hotSeatMan;
-        g_hotSeatMan = NULL;
+        gsThisNetPlayerInfo.dpid = 1;
+        strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
+        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        delete pHotSeatMan;
+        pHotSeatMan = NULL;
     } else {
-        g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.sName, gConfig.cNetName);
-        g_thisNetPlayerInfo.m_version = g_videoGameState;
-        SetNewPlayerSlot(&g_thisNetPlayerInfo);
+        gsThisNetPlayerInfo.dpid = 1;
+        strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
+        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        SetNewPlayerSlot(&gsThisNetPlayerInfo);
     }
 
     if (IsHost()) {
@@ -6313,7 +6313,7 @@ DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
 inline int TSingleSelectionWindow::GetThisPlayerGamePos()
 {
-    return m_players.GetGamePos(g_thisNetPlayerInfo.dpid);
+    return m_players.GetGamePos(gsThisNetPlayerInfo.dpid);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:6301
@@ -7270,7 +7270,7 @@ inline void TSingleSelectionWindow::SendChat(
     }
 
     chatMan.AddChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
-            g_thisNetPlayerInfo.sName, cChat);
+            gsThisNetPlayerInfo.sName, cChat);
     DisplayChat();
     CChatMsg msg(cChat);
     TransmitRemoteDataDPID(&msg, dpid, false, true);
@@ -7379,7 +7379,7 @@ CNetPlayerHandlerPlayer* TSingleSelectionWindow::GetThisPlayer()
     CNetPlayerHandlerPlayer* pPlayer;
     if (iMPNetProtocol == MP_HOTSEAT)
         return &m_players.m_humanPlayers[0];
-    pPlayer = m_players.GetPlayer(g_thisNetPlayerInfo.dpid);
+    pPlayer = m_players.GetPlayer(gsThisNetPlayerInfo.dpid);
     return pPlayer;
 }
 
@@ -7425,7 +7425,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
 {
     chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
     DisplayChat();
-    CNewHostMsg msg(g_thisNetPlayerInfo.dpid);
+    CNewHostMsg msg(gsThisNetPlayerInfo.dpid);
     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     scenarioOptionsStarted = 0;
     inScenarioOptions = 0;
@@ -7438,7 +7438,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     for (int i = 0; i < kNumPlayers; ++i) {
         if (m_players.m_humanPlayers[i].IsHuman()
                 && m_players.m_humanPlayers[i].dpid
-                       != g_thisNetPlayerInfo.dpid)
+                       != gsThisNetPlayerInfo.dpid)
             pNewPlayerUpdateMan->NewPlayer(m_players.m_humanPlayers[i].dpid);
     }
     // DC line 7408 names this helper; inlined here.
@@ -7862,7 +7862,7 @@ bool TSingleSelectionWindow::BeginNewGame()
             return false;
         g_playerTurn = g_netLocalGamePos;
         if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
-            if (!g_playerDrop) {
+            if (!gbPlayerDrop) {
                 return false;
             }
         }
@@ -8022,7 +8022,7 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
         player = m_players.GetCompPlayerInPos(gamePos);
     if (!isHotSeat) {
         if (player->IsHuman()
-                && player->dpid != g_thisNetPlayerInfo.dpid)
+                && player->dpid != gsThisNetPlayerInfo.dpid)
             return 0;
         if (!player->IsHuman() && !IsHost())
             return 0;
@@ -8046,7 +8046,7 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
     unsigned char isHotSeat =
         iMPNetProtocol == MP_HOTSEAT;
     if (!isHotSeat && player->IsHuman()
-            && player->dpid != g_thisNetPlayerInfo.dpid)
+            && player->dpid != gsThisNetPlayerInfo.dpid)
         return 0;
     if (GetDisplayTown(gamePos) == -1)
         return 0;

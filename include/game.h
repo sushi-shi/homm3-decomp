@@ -1792,7 +1792,7 @@ extern int ArtifactGoldResource[kNumPlayers];
 extern int g_playerTurn;
 // remote.obj owns the definition. NextPlayer consumes this recovery latch
 // while retrying a failed turn-state transfer.
-extern unsigned char g_playerDrop;
+extern unsigned char gbPlayerDrop;
 extern int gHeroGoldCost;
 extern int iWhichPlayerFoundGrail;
 // One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp

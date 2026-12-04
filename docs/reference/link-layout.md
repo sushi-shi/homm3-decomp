@@ -279,7 +279,7 @@ Applied (each object's initializers now pair with retail's):
 - `cmbtmgr`: the seven `SLimitData` statics in class declaration order
   (combat area, grid area, drawbridge, left hero, right hero, main
   building, upper tower; 0x462610..0x462730).
-- `remote`: `chatMan`, `logFile`, `g_thisNetPlayerInfo`,
+- `remote`: `chatMan`, `logFile`, `gsThisNetPlayerInfo`,
   `g_turnDuration` (0x5521c0..0x5522b0), all before `calc_crc_long`.
 - `advmgr`: `mapLimits` (0x405db0) after
   `InitializeExtraInfoText`, before `ExtraInfoUnion::get_black_box`.

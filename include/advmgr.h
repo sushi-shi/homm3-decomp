@@ -187,7 +187,7 @@ extern int gbLowMemory;
 DATA(0x006985c0) extern int giOverviewReturnAction;
 DATA(0x0069873c) extern int giOverviewReturnActionExtra;
 
-DATA(0x00682a38) extern unsigned char g_followPlayerMode;
+DATA(0x00682a38) extern unsigned char gbFollowPlayerMode;
 extern int gbBlackoutPlayer;
 extern bool gbGoSolo;
 

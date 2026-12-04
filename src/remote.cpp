@@ -31,7 +31,7 @@
 #include "winmgr.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x0069ca50) CHotSeatMan* g_hotSeatMan;
+DATA(0x0069ca50) CHotSeatMan* pHotSeatMan;
 
 // remote.cpp's CHourGlass wrapper expands these two singleselectionwindow
 // helpers at each use. They stay file-local declarations because this is the
@@ -49,7 +49,7 @@ DATA(0x0069d648) CLogFile logFile(
 
 VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, logFile)
 
-DATA(0x0069d608) CNetPlayerInfo g_thisNetPlayerInfo;
+DATA(0x0069d608) CNetPlayerInfo gsThisNetPlayerInfo;
 DATA(0x0069d630) CTurnDuration g_turnDuration;
 
 // DPSD's recursion guard. Dreamcast publishes this compiland-local byte as
@@ -198,7 +198,7 @@ bool CDPlayHeroes::PollRemote()
     while (1) {
         if (!Receive(&fromId, &toId, &dpMsg, 1))
             break;
-        if (fromId == g_thisNetPlayerInfo.dpid)
+        if (fromId == gsThisNetPlayerInfo.dpid)
             continue;
         if (!fromId)
             continue;
@@ -234,12 +234,12 @@ DATA(0x0069d80c) bool g_lobbyLaunched;
 // Retail-only byte armed when player-drop recovery resumes through
 // game::NextPlayer. No surviving symbol attests a semantic name.
 DATA(0x0069d804) unsigned char GameMode;
-DATA(0x0069d80d) unsigned char g_playerDrop;
+DATA(0x0069d80d) unsigned char gbPlayerDrop;
 DATA(0x0069d80e) unsigned char g_weMoved;
-DATA(0x00682a38) unsigned char g_followPlayerMode = 1;
+DATA(0x00682a38) unsigned char gbFollowPlayerMode = 1;
 // Dreamcast's remote.obj static-global roster names this timestamp;
 // retail's PollRemote fixes its address and unsigned-long type.
-DATA(0x0069d818) static unsigned long g_lastActiveUpdate;
+DATA(0x0069d818) static unsigned long lastActiveUpdate;
 
 static const long g_playerActiveUpdateInterval = 600000;
 
@@ -286,7 +286,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
             logFile.Log("Recieved RS_DESTROY_PLAYER from %d [kill %d]",
                           pNetMsg->m_dpidFrom, dpid);
 #endif
-            if (dpid == g_thisNetPlayerInfo.dpid) {
+            if (dpid == gsThisNetPlayerInfo.dpid) {
                 RemoteCleanup();
                 NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
@@ -425,7 +425,7 @@ bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
 {
     pMsg->m_from = giThisGamePos;
     CNetMsg* compressedMsg = NULL;
-    pMsg->m_dpidFrom = g_thisNetPlayerInfo.dpid;
+    pMsg->m_dpidFrom = gsThisNetPlayerInfo.dpid;
     if (compressMsg) {
         compressedMsg = this->CompressMsg(pMsg);
         if (compressedMsg)
@@ -456,7 +456,7 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
     int retries = 0;
 
     while (!sent && retries <= 5) {
-        sent = Send(pMsg, pMsg->m_size, g_thisNetPlayerInfo.dpid,
+        sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
                     dpidTo, guaranteed);
         if ((!sent
              && GetLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER)
@@ -1144,13 +1144,13 @@ MAC_ADDRESS(0x21297c, 0xd4)
 unsigned char InitRemote(eNetGameType iMPType, const char* sUserName)
 {
     GameMode = static_cast<unsigned char>(iMPType);
-    g_followPlayerMode = 0;
+    gbFollowPlayerMode = 0;
     g_weMoved = 0;
 
-    g_thisNetPlayerInfo = CNetPlayerInfo();
+    gsThisNetPlayerInfo = CNetPlayerInfo();
 
     strcpy(gConfig.cNetName, sUserName);
-    strcpy(g_thisNetPlayerInfo.sName,
+    strcpy(gsThisNetPlayerInfo.sName,
            gConfig.cNetName);
     WritePrefs();
     gbRemoteOn = 1;
@@ -1168,8 +1168,8 @@ void RemoteCleanup()
 
     if (gbRemoteOn) {
         if (g_dPlay) {
-            if (g_thisNetPlayerInfo.dpid)
-                g_dPlay->DestroyPlayer(g_thisNetPlayerInfo.dpid);
+            if (gsThisNetPlayerInfo.dpid)
+                g_dPlay->DestroyPlayer(gsThisNetPlayerInfo.dpid);
             g_dPlay->CloseSession();
             delete g_dPlay;
             g_dPlay = NULL;
@@ -1177,7 +1177,7 @@ void RemoteCleanup()
 
         gbRemoteOn = 0;
         CNetPlayerInfo playerInfo;
-        g_thisNetPlayerInfo = playerInfo;
+        gsThisNetPlayerInfo = playerInfo;
     }
 }
 
@@ -1214,16 +1214,16 @@ void PollRemote()
         return;
 
     if (g_currentPlayer && g_currentPlayer->IsLocalHuman()) {
-        if (g_lastActiveUpdate == 0) {
-            g_lastActiveUpdate = GameTime::Get();
-        } else if (GameTime::ElapsedSince(g_lastActiveUpdate)
+        if (lastActiveUpdate == 0) {
+            lastActiveUpdate = GameTime::Get();
+        } else if (GameTime::ElapsedSince(lastActiveUpdate)
                    > g_playerActiveUpdateInterval) {
-            g_lastActiveUpdate = GameTime::Get();
+            lastActiveUpdate = GameTime::Get();
             CPlayerActiveMsg msg;
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, false);
         }
     } else {
-        g_lastActiveUpdate = 0;
+        lastActiveUpdate = 0;
     }
 
     g_dPlay->PollRemote();
@@ -1694,7 +1694,7 @@ void DestroyMsg(CNetMsg* pNetMsg)
 DATA(0x00640ca0) static const char g_dplayRegistryKey[] =
     "SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III";
 DATA(0x00640cec) static const char g_icdName[] = "Heroes3.icd";
-DATA(0x00640cf8) static const char g_executableName[] = "Heroes3.exe";
+DATA(0x00640cf8) static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
 
 // DC ?TestIfLobbyLaunched@@YA_NXZ proves the native bool return.
 VA(0x00555920, 0x171)
@@ -1726,7 +1726,7 @@ bool TestIfLobbyLaunched()
     strcpy(appName, appNameStart);
     strcpy(fileName, g_icdName);
     commandLine[0] = 0;
-    strcpy(executableName, g_executableName);
+    strcpy(executableName, cEXECUTABLE_NAME);
 
     g_dPlay->RegisterApp(
         appName, fileName, commandLine, guidHeroes3,
@@ -1796,15 +1796,15 @@ unsigned char HandleMPlayerLaunch()
     InitRemote(MP_TCP, gConfig.cNetName);
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
-    if (!g_thisNetPlayerInfo.dpid)
+    if (!gsThisNetPlayerInfo.dpid)
         return 0;
 
-    g_thisNetPlayerInfo.m_version = version;
+    gsThisNetPlayerInfo.m_version = version;
     logFile.Log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
-    strcpy(g_thisNetPlayerInfo.sName,
+    strcpy(gsThisNetPlayerInfo.sName,
            gConfig.cNetName);
     return 1;
 }
@@ -1885,11 +1885,11 @@ unsigned char LobbyLaunchConnect()
     iMPBaseType = 1;
     InitRemote(MP_TCP, gConfig.cNetName);
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
-    if (!g_thisNetPlayerInfo.dpid)
+    if (!gsThisNetPlayerInfo.dpid)
         return 0;
-    g_thisNetPlayerInfo.m_version = version;
+    gsThisNetPlayerInfo.m_version = version;
     return 1;
 }
 
@@ -1986,7 +1986,7 @@ void HandlePlayerDrop(unsigned long dpid)
                 logFile.Log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
                                 "Host [%d] was last player... time to recover..."),
-                            g_thisNetPlayerInfo.dpid);
+                            gsThisNetPlayerInfo.dpid);
                 OnPlayerDropUpdateMsg(dpid);
             } else {
                 logFile.Log(DATA_COMPGEN(
@@ -2067,7 +2067,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     giCurWatchPlayerBit = 1 << giCurWatchPlayer;
 
     if (g_weMoved) {
-        g_playerDrop = 1;
+        gbPlayerDrop = 1;
         gpGame->NextPlayer();
     } else {
         gpAdvManager->StartLocalPlayerTurn();
@@ -2916,7 +2916,7 @@ unsigned char GetQueueSize(int toWho, unsigned long& numMsgs,
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
         dpidTo = gpGame->player[toWho].dpid;
-    if (!g_dPlay->GetSendQueueSize(g_thisNetPlayerInfo.dpid, dpidTo,
+    if (!g_dPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,
                                  numMsgs, queueSize))
         return 0;
     return 1;

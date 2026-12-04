@@ -7023,19 +7023,19 @@ void game::NextPlayer()
             bool makeOrig = false;
             gbThisNetGotAdventureControl = 0;
             toWho = g_netLocalGamePos;
-            if (g_playerDrop) {
+            if (gbPlayerDrop) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
-                g_playerDrop = 0;
+                gbPlayerDrop = 0;
             }
             if (gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos())) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
-                g_playerDrop = 0;
+                gbPlayerDrop = 0;
                 makeOrig = true;
             }
             int save = gpGame->TransmitSaveGame(toWho, 0, true, makeOrig);
-            if (!save && g_playerDrop) {
+            if (!save && gbPlayerDrop) {
                 g_netLocalGamePos = giCurPlayerSave;
-                g_playerDrop = 0;
+                gbPlayerDrop = 0;
                 g_currentPlayer = &gpGame->player[g_netLocalGamePos];
                 giCurPlayerBit = 1 << g_netLocalGamePos;
                 NextPlayer();
@@ -8824,7 +8824,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     unsigned char done = 0;
     unsigned long numMsgs = 0;
     int curBlock = 0;
-    g_playerDrop = 0;
+    gbPlayerDrop = 0;
     if (totalBlocks % fileSize)
         ++totalBlocks;
 
@@ -8917,7 +8917,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         g_dPlay->DestroyPlayer(player[iToWho].dpid);
                         HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].ClearNetInfo();
-                        g_playerDrop = 1;
+                        gbPlayerDrop = 1;
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
@@ -8934,7 +8934,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                                                        NET_BROADCAST_DPID, false, true);
                             }
                         }
-                        g_playerDrop = 1;
+                        gbPlayerDrop = 1;
                         delete[] data;
                         return 0;
                     }
@@ -8986,7 +8986,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             case RS_PLAYER_DROPPED:
                 if (GetGamePosFromDPID(pConfirmMsg->m_dpidFrom) == iToWho) {
                     HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
-                    g_playerDrop = 1;
+                    gbPlayerDrop = 1;
                     delete[] data;
                     return 0;
                 }

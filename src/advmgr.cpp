@@ -7697,7 +7697,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         cursorDirection = curr->facing;
         cursorSequence = curr->GetStandSequence();
         cursorFrameCount = 0;
-        if (gbRemoteOn && !g_followPlayerMode && !gbInReplay) {
+        if (gbRemoteOn && !gbFollowPlayerMode && !gbInReplay) {
             if (g_currentPlayer->IsHuman()) {
                 if (!g_currentPlayer->IsLocalHuman())
                     return;

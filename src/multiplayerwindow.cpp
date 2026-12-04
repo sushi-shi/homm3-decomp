@@ -964,10 +964,10 @@ bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* passwo
         return false;
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
-    strcpy(g_thisNetPlayerInfo.sName, gConfig.cNetName);
-    g_thisNetPlayerInfo.m_version = version;
+    strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
+    gsThisNetPlayerInfo.m_version = version;
 
     if (g_dPlay->GetLastError())
         return false;
@@ -999,16 +999,16 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
         return false;
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
-    if (!g_thisNetPlayerInfo.dpid)
+    if (!gsThisNetPlayerInfo.dpid)
         return false;
 
-    strcpy(g_thisNetPlayerInfo.sName, gConfig.cNetName);
-    g_thisNetPlayerInfo.m_version = version;
+    strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
+    gsThisNetPlayerInfo.m_version = version;
 
     if (iMPNetProtocol == MP_TCP)
-        g_dPlay->GetIPAddress(g_thisNetPlayerInfo.dpid, localIPAddress);
+        g_dPlay->GetIPAddress(gsThisNetPlayerInfo.dpid, localIPAddress);
 
     return true;
 }
@@ -1666,11 +1666,11 @@ VA(0x00512470, 0xB2)
 DC_ADDRESS(0x102d88, 0x94)
 unsigned char CHotSeatDlg::OnOK()
 {
-    g_hotSeatMan = new CHotSeatMan;
+    pHotSeatMan = new CHotSeatMan;
 
     for (int i = 0; i < 8; ++i) {
         if (strlen(edit[i]->GetText()))
-            g_hotSeatMan->AddPlayer(edit[i]->GetText());
+            pHotSeatMan->AddPlayer(edit[i]->GetText());
     }
 
     return 1;

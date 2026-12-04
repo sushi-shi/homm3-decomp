@@ -55,7 +55,7 @@ public:
 };
 SIZE(CHotSeatMan, 0xac);
 
-extern CHotSeatMan* g_hotSeatMan;
+extern CHotSeatMan* pHotSeatMan;
 
 // DC publishes this exact 351-byte record and the cdecl varargs Log
 // signature.  Retail's global at 0x69d648 and its pushed-this call sites

@@ -38,7 +38,7 @@ mac_section = 1
 mac_offset = 0x59192
 mac_size = 1
 sha256 = "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
-evidence = "Source-owned g_followPlayerMode is the byte checked between g_videoPaused and the draw-message bypass in the context setter. Mac 0+0x1837c loads TOC 1+0x68c -> initialized byte 1+0x59192 and tests it at 0+0x18380; full byte and loader relocation are pinned."
+evidence = "Source-owned gbFollowPlayerMode is the byte checked between g_videoPaused and the draw-message bypass in the context setter. Mac 0+0x1837c loads TOC 1+0x68c -> initialized byte 1+0x59192 and tests it at 0+0x18380; full byte and loader relocation are pinned."
 
 [[data]]
 retail_va = 0x00691209
