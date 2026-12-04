@@ -26,6 +26,7 @@
 #include "editor/Hero.h"
 #include "editor/MapEditorText.h"
 #include "editor/RawStream.h"
+#include "editor/RawStreamWriteValue.h"
 
 const unsigned int kNumHeroReserved = 16;
 
@@ -85,15 +86,20 @@ void THeroPrototype::TSecondarySkills::read(TRawIStream* pIStream, int version)
     }
 }
 
-// Loki Hero.cpp:513 writes each pair as two byte casts. Complete passes
-// the original stream to both writes.
+// Loki Hero.cpp:513 writes each pair as two byte casts. Retail's two bytes
+// share one home ([ebp-0x1], stored at 0x44a331 and 0x44a346); two cast
+// temporaries of one block take [ebp-0x1] and [ebp-0x2] (99.95%). The
+// by-value parameter of the editors' writeValue
+// (include/editor/RawStreamWriteValue.h, as QuestLocation.cpp writes its
+// bytes) is one home per expansion; a single byte local assigned twice is
+// byte-identical.
 VA(0x0044a301, 0x66)
 void THeroPrototype::TSecondarySkills::write(TRawOStream* pOStream, int version) const
 {
     *pOStream << static_cast<long>(size());
     for (const_iterator iter = begin(); iter != end(); ++iter) {
-        *pOStream << static_cast<signed char>(iter->first);
-        *pOStream << static_cast<signed char>(iter->second);
+        writeValue<signed char>(*pOStream, iter->first);
+        writeValue<signed char>(*pOStream, iter->second);
     }
 }
 

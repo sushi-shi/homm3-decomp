@@ -248,3 +248,10 @@ for the same job, so calling it here adds no device. The arithmetic is
 b681c8ad3's: a `writeValue` site is free to the root, a vetoed
 `*pOStream << flag` keeps its 71 charge, and retail's out-of-line
 `operator!=` needs budget / sites >= 75 at the spell comparison.
+
+`THeroPrototype::TSecondarySkills::write` writes each pair through
+`writeValue<signed char>` again (h3maped 99.95% -> 100%), on byte evidence:
+retail stores both bytes to one home (`[ebp-0x1]` at 0x44a331 and
+0x44a346), where two cast temporaries of one block take `[ebp-0x1]` and
+`[ebp-0x2]`. A by-value parameter is one home per expansion. A single byte
+local assigned twice gives the same bytes and is the less natural reading.
