@@ -5793,7 +5793,7 @@ int hero::GetMobility(bool sea_movement) const
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
         // is no owner guard after isHuman.
-        if (gpGame->player[playerOwner].personality == AI_PERSONALITY_AGGRESSIVE)
+        if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
     return mobility;

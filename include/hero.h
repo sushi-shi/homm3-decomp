@@ -298,10 +298,12 @@ public:
     };
     // playerData::personality (+0x34) as hero::GetMobility reads it: an
     // AI player above the difficulty threshold gets +75 movement, and +50
-    // more when its h3m AI tactic is the aggressive one. The VALUE is
-    // retail-proven; the spelling follows the h3m roster (0 pacifist,
-    // 1 friendly, 2 aggressive, 3 explorer) and is PROVISIONAL.
-    enum { AI_PERSONALITY_AGGRESSIVE = 2 };
+    // more when its personality is the Explorer. game setup gives humans
+    // personality 3 and computers Random(0, 2), and the thieves guild
+    // prints it through ARRAYTXT's cPersonality rows: Warrior, Builder,
+    // Explorer, Human. (The map file's behaviour roster, Random, Warrior,
+    // Builder, Explorer, is a different domain.) Project spelling.
+    enum { AI_PERSONALITY_EXPLORER = 2 };
     // Spell points. Byte-proven SHORT: the type_AI_combat_data ctor
     // (0x423f3d) widens it into the combat record's long mana, and
     // AI_auto_combat (0x4275a6/0x4275b6) writes the simulated mana back
