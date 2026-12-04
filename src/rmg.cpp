@@ -10670,7 +10670,9 @@ static const int g_rmgArtifactVialOfDragonBlood = eArtifactVialOfDragonBlood;
 // The seven multibyte scalar writes use the little-endian writer. Mac
 // 0x24e840 and 0x24edd8 stage the version and alignment with reversed
 // stores. VC6 then expands the artifact proxy's range error and emits
-// retail's five string cleanups, including state 1 at 0x54a81d.
+// retail's five string cleanups, including state 1 at 0x54a81d. The fixed
+// header uses the same scalar writer for its flags and difficulty. Those
+// byte writes recover the final 28-bit exception constructor expansion.
 // The empty spell and skill masks are temporaries: h3maped retail homes the
 // 28-bit mask where a named local takes a fresh slot (editor 99.88 ->
 // 99.99%; the game is byte-flat).
@@ -10680,11 +10682,11 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 {
     writeLittleEndianValue<int>(outfile, getSerializedMapVersion());
 
-    writeValue<char>(outfile, 1);
+    writeLittleEndianValue<char>(outfile, 1);
 
     writeLittleEndianValue<int>(outfile, m_map.getWidth());
 
-    writeValue<char>(outfile, m_map.m_numberLevels > 1);
+    writeLittleEndianValue<char>(outfile, m_map.m_numberLevels > 1);
 
     std::string mapName(
         DATA_COMPGEN(0x00682900, rmgMapName, "Random Map"));
@@ -10775,9 +10777,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     writeLittleEndianValue<int>(outfile, strlen(description));
     outfile->write(description, strlen(description));
 
-    writeValue<char>(outfile, 1);
+    writeLittleEndianValue<char>(outfile, 1);
     if (m_mapVersion >= 1) {
-        writeValue<char>(outfile, 0);
+        writeLittleEndianValue<char>(outfile, 0);
     }
 
     unsigned char canBeHuman[RMG_PLAYER_COUNT];
