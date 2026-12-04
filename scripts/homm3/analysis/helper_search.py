@@ -1155,10 +1155,27 @@ class Evidence:
             return None
         row = rows[0]
         inline = set()
+        expansions: Counter = Counter()
         try:
-            for clue in dreamcast._inline_clue_rows(corpus, row):
-                if clue["confidence"] == "positive":
-                    inline.update(clue["definitions"])
+            clues = [c for c in dreamcast._inline_clue_rows(corpus, row)
+                     if c["confidence"] == "positive"]
+            for clue in clues:
+                inline.update(clue["definitions"])
+            # One expansion per group that enters at the lowest line the
+            # function shows for that definition (a nested helper splits
+            # its outer helper's rows into continuation groups).
+            groups = dreamcast._inline_clue_groups(clues)
+            entry: dict = {}
+            for group in groups:
+                if len(group["definitions"]) != 1:
+                    continue
+                name = group["definitions"][0]
+                first = group["source_lines"][0]
+                entry[name] = min(entry.get(name, first), first)
+            for group in groups:
+                if len(group["definitions"]) == 1 \
+                        and group["source_lines"][0] == entry[group["definitions"][0]]:
+                    expansions[group["definitions"][0]] += 1
         except Exception:
             pass
         calls: Counter = Counter()
@@ -1175,7 +1192,8 @@ class Evidence:
                         calls[call.target_function_address] += 1
         except Exception:
             pass
-        return {"calls": calls, "inline": inline, "name": row["name"]}
+        return {"calls": calls, "inline": inline, "expansions": expansions,
+                "name": row["name"]}
 
     def dc_name(self, offset: int | None) -> str | None:
         if offset is None:
@@ -1478,6 +1496,7 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
     by_name: dict = defaultdict(list)
     by_mac: dict = {}
     by_dc: dict = {}
+    by_id: dict = {}
     for function in functions:
         by_name[function.name].append(function)
         if function.mac is not None:
@@ -1525,9 +1544,15 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
         for callee_name in ours:
             if isinstance(callee_name, str):
                 reached |= nested(callee_name)
+        facts = evidence.dc_facts(caller) or {}
+        inline_counts: Counter = Counter()
+        for definition, count in (facts.get("expansions") or {}).items():
+            for callee in by_name.get(definition.split("(")[0], ())[:1]:
+                inline_counts[id(callee)] = count
+                by_id[id(callee)] = callee
         for side, natives, table in (("mac", evidence.mac_targets(caller), by_mac),
-                                     ("dc", (evidence.dc_facts(caller) or {}).get("calls"),
-                                      by_dc)):
+                                     ("dc", facts.get("calls"), by_dc),
+                                     ("dc-inline", inline_counts, by_id)):
             if not natives:
                 continue
             for target, count in natives.items():
