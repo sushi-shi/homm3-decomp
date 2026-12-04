@@ -26,7 +26,7 @@
 // the comment above each such definition.
 
 DATA(0x006a5328)
-TTextResource* g_resourceNamesResource;
+TTextResource* ResourceNames;
 
 DATA(0x006a5390)
 const char* gStatNames[kNumPrimarySkills];
@@ -44,10 +44,10 @@ DATA(0x006a58b8)
 const char* custom_camp_rclick[67];
 
 DATA(0x006a5c24)
-TSpreadsheetResource* g_campaignRegionNamesResource;
+TSpreadsheetResource* CampaignRegionNames;
 
 DATA(0x006a5c28)
-const char* g_castleInfo[7];
+const char* cCastleInfo[7];
 
 DATA(0x006a5cc0)
 const char* g_campaignDialog[24];
@@ -59,13 +59,13 @@ DATA(0x006a5d5c)
 const TTextResource* g_generalText;
 
 DATA(0x006a5d84)
-const char* g_townCommand[35];
+const char* cTownCommand[35];
 
 DATA(0x006a5e20)
 const char* gMineEventText[8];
 
 DATA(0x006a5e40)
-const char* g_tavernInfo[8];
+const char* cTavernInfo[8];
 
 DATA(0x006a5e60)
 TSpreadsheetResource* g_campaignDialogResource;
@@ -85,7 +85,7 @@ DATA(0x006a5ecc)
 char* gHighScoreCampaignDefault[11][4];
 
 DATA(0x006a5f7c)
-TTextResource* g_mineEventTextResource;
+TTextResource* mine_event_text;
 
 DATA(0x006a6040)
 TSpreadsheetResource* g_specialBuildingText;
@@ -129,7 +129,7 @@ DATA(0x006a6c78)
 TTextResource* g_customCampText;
 
 DATA(0x006a7428)
-const char* g_hallInfo[10];
+const char* cHallInfo[10];
 
 DATA(0x006a7450)
 TTextResource* g_creditsText;
@@ -156,7 +156,7 @@ DATA(0x006a7708)
 TTextResource* g_castleText;
 
 DATA(0x006a770c)
-TTextResource* g_terrainNamesResource;
+TTextResource* TerrainNames;
 
 DATA(0x006a77c8)
 TTextResource* g_heroText;
@@ -180,7 +180,7 @@ DATA(0x006a7df8)
 const char* gColors[8];
 
 DATA(0x006a7e24)
-const char* g_buildingInfoNeutral[28];
+const char* cBuildingInfoNeutral[28];
 
 // One Dreamcast-attested array: indices 0..1 and 3..5 are the two title
 // groups, 6..7 describe the overview selector buttons, 8..10 their
@@ -188,7 +188,7 @@ const char* g_buildingInfoNeutral[28];
 // three hero-artifact pages on rollover. Complete accesses all sixteen
 // cells.
 DATA(0x006a7ec0)
-const char* g_overviewText[16];
+const char* cOverviewText[16];
 
 DATA(0x006a7f00)
 TTextResource* g_secondarySkillLevelNames;
@@ -200,7 +200,7 @@ DATA(0x006a7fb8)
 const char* gCampaignRegionNames[23];
 
 DATA(0x006a8014)
-const char* g_heroScreen[33];
+const char* cHeroScreen[33];
 // Help.txt tables share storage with every window that consumes them.
 // InitializeHelpText (0x5b98b0) proves each base and populated row count.
 // Original names include gSpellbookHelp, gGiveResourceWindowHelp,
@@ -280,13 +280,13 @@ THelpText gSellCreatureWindowHelp[5];
 // --- Arraytxt.txt's 24 destination tables (below), Dreamcast-named ---
 
 DATA(0x006a532c)
-const char* g_luckInfo[25];
+const char* cLuckInfo[25];
 
 DATA(0x006a558c)
 const char* gLuckText[7];
 
 DATA(0x006a57bc)
-const char* g_moraleInfo[42];
+const char* cMoraleInfo[42];
 
 DATA(0x006a5898)
 const char* gOwnedByColor[8];
@@ -295,13 +295,13 @@ DATA(0x006a5bb8)
 const char* gArmySizeNames[9][3];
 
 DATA(0x006a5c48)
-const char* g_directions[9];
+const char* cDirections[9];
 
 DATA(0x006a5c6c)
 const char* gSpeedNames[21];
 
 DATA(0x006a5d24)
-const char* g_rumourTerrainDescriptions[10];
+const char* cRumourTerrainDescriptions[10];
 
 // NOT gBorderGuardColors, however the Dreamcast public at dc 0x34f50
 // reads: that name arrived here by FILL POSITION, and retail's own bytes
@@ -341,13 +341,13 @@ DATA(0x006a7710)
 const char* gWeekNames[15];
 
 DATA(0x006a7794)
-const char* g_personality[4];
+const char* cPersonality[4];
 
 DATA(0x006a77a8)
-const char* g_newTurn[8];
+const char* cNewTurn[8];
 
 DATA(0x006a77ec)
-const char* g_difficulty[5];
+const char* cDifficulty[5];
 
 DATA(0x006a7800)
 const char* HandiText[3];
@@ -356,7 +356,7 @@ DATA(0x006a79c4)
 const char* gMonthNames[10];
 
 DATA(0x006a7d94)
-const char* g_mapSize[4];
+const char* cMapSize[4];
 
 DATA(0x006a7e18)
 const char* HumanCPU[3];
@@ -409,12 +409,12 @@ DC_ADDRESS(0x161068, 0xa4)
 MAC_ADDRESS(0x1ad4a8, 0xa0)
 unsigned char InitializeMineEventText()
 {
-    g_mineEventTextResource = ResourceManager::GetText(
+    mine_event_text = ResourceManager::GetText(
         DATA_COMPGEN(0x0068861c, mineEventTextName, "mineevnt.txt"));
-    if (!g_mineEventTextResource)
+    if (!mine_event_text)
         return 0;
     for (int i = 0; i < 8; i++)
-        gMineEventText[i] = g_mineEventTextResource->GetText(i);
+        gMineEventText[i] = mine_event_text->GetText(i);
     return 1;
 }
 
@@ -423,12 +423,12 @@ DC_ADDRESS(0x16110c, 0x4e)
 MAC_ADDRESS(0x1ad548, 0xa4)
 unsigned char InitializeCampaignRegionNames()
 {
-    g_campaignRegionNamesResource = ResourceManager::GetSpreadsheet(
+    CampaignRegionNames = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0068862c, campaignRegionsName, "regions.txt"));
-    if (!g_campaignRegionNamesResource)
+    if (!CampaignRegionNames)
         return 0;
     for (int i = 0; i < 23; i++)
-        gCampaignRegionNames[i] = g_campaignRegionNamesResource->GetSpreadsheet(i + 1, 0);
+        gCampaignRegionNames[i] = CampaignRegionNames->GetSpreadsheet(i + 1, 0);
     return 1;
 }
 
@@ -463,12 +463,12 @@ DC_ADDRESS(0x161230, 0x4a)
 MAC_ADDRESS(0x1ad7dc, 0xa0)
 unsigned char InitializeTerrainNames()
 {
-    g_terrainNamesResource = ResourceManager::GetText(
+    TerrainNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688648, terrainNamesName, "terrname.txt"));
-    if (!g_terrainNamesResource)
+    if (!TerrainNames)
         return 0;
     for (int i = 0; i < kNumTerrainTypes; i++)
-        gTerrainNames[i] = g_terrainNamesResource->GetText(i);
+        gTerrainNames[i] = TerrainNames->GetText(i);
     return 1;
 }
 
@@ -491,12 +491,12 @@ DC_ADDRESS(0x1612c8, 0x4a)
 MAC_ADDRESS(0x1ad91c, 0xa0)
 unsigned char InitializeResourceNames()
 {
-    g_resourceNamesResource = ResourceManager::GetText(
+    ResourceNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688658, resourceNamesName, "restypes.txt"));
-    if (!g_resourceNamesResource)
+    if (!ResourceNames)
         return 0;
     for (int i = 0; i < 8; i++)
-        gResourceNames[i] = g_resourceNamesResource->GetText(i);
+        gResourceNames[i] = ResourceNames->GetText(i);
     return 1;
 }
 
@@ -578,9 +578,9 @@ unsigned char InitializeNeutralBuildingText()
     }
     for (int j = 0; j < 28; j++) {
         if (g_neutralBuildingText->GetNumberOfColumns(j) > 1)
-            g_buildingInfoNeutral[j] = g_neutralBuildingText->GetSpreadsheet(j, 1);
+            cBuildingInfoNeutral[j] = g_neutralBuildingText->GetSpreadsheet(j, 1);
         else
-            g_buildingInfoNeutral[j] = DATA_COMPGEN(0x00691210, textEmptyText, "");
+            cBuildingInfoNeutral[j] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
     return 1;
 }
@@ -688,7 +688,7 @@ unsigned char InitializeCastleText()
     if (!g_castleText)
         return 0;
     for (int i = 0; i < 7; i++)
-        g_castleInfo[i] = g_castleText->GetText(i);
+        cCastleInfo[i] = g_castleText->GetText(i);
     return 1;
 }
 
@@ -702,7 +702,7 @@ unsigned char InitializeTavernText()
     if (!g_tavernText)
         return 0;
     for (int i = 0; i < 8; i++)
-        g_tavernInfo[i] = g_tavernText->GetText(i);
+        cTavernInfo[i] = g_tavernText->GetText(i);
     return 1;
 }
 
@@ -716,7 +716,7 @@ unsigned char InitializeHallText()
     if (!g_hallText)
         return 0;
     for (int i = 0; i < 10; i++)
-        g_hallInfo[i] = g_hallText->GetText(i);
+        cHallInfo[i] = g_hallText->GetText(i);
     return 1;
 }
 
@@ -730,7 +730,7 @@ unsigned char InitializeTownText()
     if (!g_townText)
         return 0;
     for (int i = 0; i < 35; i++)
-        g_townCommand[i] = g_townText->GetText(i);
+        cTownCommand[i] = g_townText->GetText(i);
     return 1;
 }
 
@@ -744,7 +744,7 @@ unsigned char InitializeOverviewText()
     if (!g_ovText)
         return 0;
     for (int i = 0; i < 16; i++)
-        g_overviewText[i] = g_ovText->GetText(i);
+        cOverviewText[i] = g_ovText->GetText(i);
     return 1;
 }
 
@@ -758,7 +758,7 @@ unsigned char InitializeHeroText()
     if (!g_heroText)
         return 0;
     for (int i = 0; i < 33; i++)
-        g_heroScreen[i] = g_heroText->GetText(i);
+        cHeroScreen[i] = g_heroText->GetText(i);
     return 1;
 }
 
@@ -1072,35 +1072,35 @@ unsigned char InitializeArrayText()
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cLuckInfo");
     for (j = 0; j < 25; j++, i++)
-        g_luckInfo[j] = g_arrayText->GetText(i);
+        cLuckInfo[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cMoraleInfo");
     for (j = 0; j < 42; j++, i++)
-        g_moraleInfo[j] = g_arrayText->GetText(i);
+        cMoraleInfo[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cNewTurn");
     for (j = 0; j < 8; j++, i++)
-        g_newTurn[j] = g_arrayText->GetText(i);
+        cNewTurn[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cMapSize");
     for (j = 0; j < 4; j++, i++)
-        g_mapSize[j] = g_arrayText->GetText(i);
+        cMapSize[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cDifficulty");
     for (j = 0; j < 5; j++, i++)
-        g_difficulty[j] = g_arrayText->GetText(i);
+        cDifficulty[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cDirections");
     for (j = 0; j < 9; j++, i++)
-        g_directions[j] = g_arrayText->GetText(i);
+        cDirections[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cRumourTerrainDescriptions");
     for (j = 0; j < 10; j++, i++)
-        g_rumourTerrainDescriptions[j] = g_arrayText->GetText(i);
+        cRumourTerrainDescriptions[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "cPersonality");
     for (j = 0; j < 4; j++, i++)
-        g_personality[j] = g_arrayText->GetText(i);
+        cPersonality[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "gArmySizeNames");
     for (j = 0; j < 9; j++) {

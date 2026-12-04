@@ -16,7 +16,7 @@ extern const char* gStatNames[4];
 // The fort page's lines: 0..5 one per cost column (the six hotspot bands
 // 0x39..0x68 divide by eight onto them), 6 the format the exit button
 // prints the fort's own name with.
-extern const char* g_castleInfo[7];
+extern const char* cCastleInfo[7];
 // The town screen's command and rollover lines (0x6a5d84..0x6a5e0c); every
 // reader is in townmgr.cpp. Slot roles from their readers: 0 the divide
 // button's "divide this stack" format, 3 its line with nothing selected and
@@ -32,15 +32,15 @@ extern const char* g_castleInfo[7];
 // building 7, 29 building 8; 21 the dwelling format the creature arms
 // sprintf a plural name into; 25 widget 50's line); 30 DoPortalOfSummoning's
 // "nothing left to summon" line; 31 DoBlacksmith's "you bought it" format.
-extern const char* g_townCommand[35];
+extern const char* cTownCommand[35];
 extern char* gHighScoreCampaignDefault[11][4];
 extern const char* gNeutralBuildingNames[19];
 extern const char* gHeroBio[163];
 extern const char* gSecondarySkillLevels[3];
 extern const char* gQuickViewText[232];
 extern char* gHighScoreStandardDefault[11][4];
-extern const char* g_heroScreen[33];
-extern const char* g_overviewText[16];
+extern const char* cHeroScreen[33];
+extern const char* cOverviewText[16];
 // adventuremapwindow.obj's rollover/right-click rows: Dreamcast supplies the
 // name and THelpText row type; overview and town-screen readers of both
 // columns fix the 0x6a56e0 base.
@@ -54,7 +54,7 @@ extern THelpText gViewArmyHelp[15];
 // the eight-hero cap (takes the cap as a vararg), 2 the town square is
 // occupied, 3 the selected recruit's name and class, 4 a portrait's name,
 // 5 the thieves' guild button, 6 the rumour panel, 7 cancel.
-extern const char* g_tavernInfo[8];
+extern const char* cTavernInfo[8];
 // The four primary-stat descriptions (0x6a7540); Dreamcast supplies the
 // name and type, and hero.obj's four indexed readers fix the address.
 extern const char* gStatDesc[4];
@@ -73,20 +73,20 @@ extern THelpText gSellArtifactWindowHelp[5];
 extern THelpText gBuyArtifactWindowHelp[5];
 extern THelpText gSellCreatureWindowHelp[5];
 extern THelpText gUniversityWindowHelp[4];
-extern const char* g_luckInfo[25];
-extern const char* g_moraleInfo[42];
+extern const char* cLuckInfo[25];
+extern const char* cMoraleInfo[42];
 extern const char* gOwnedByColor[8];
 extern const char* gArmySizeNames[9][3];
-extern const char* g_directions[9];
-extern const char* g_rumourTerrainDescriptions[10];
+extern const char* cDirections[9];
+extern const char* cRumourTerrainDescriptions[10];
 extern const char* const_wise_tree_price_text[3];
-extern const char* g_personality[4];
-extern const char* g_newTurn[8];
+extern const char* cPersonality[4];
+extern const char* cNewTurn[8];
 extern const char* gTownNames[9][16];
 
 // Other Arraytxt.txt and building-text destinations shared with their readers.
 extern const char* AGRText[3];
-extern const char* g_difficulty[5];
+extern const char* cDifficulty[5];
 extern const char* HandiText[3];
 extern const char* HumanCPU[3];
 extern const char* NewLoadSaveText[3];
@@ -95,7 +95,7 @@ extern const char* gColors[8];
 // table and lower-cases its first letter before formatting the pickup line.
 extern const char* gResourceNames[8];
 extern const char* gBuildingInfoSpecial[10][11];
-extern const char* g_buildingInfoNeutral[28];
+extern const char* cBuildingInfoNeutral[28];
 extern const char* gDwellingNames[10][14];
 extern const char* gDwellingInfo[10][14];
 

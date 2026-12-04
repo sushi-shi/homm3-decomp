@@ -320,7 +320,7 @@ Retail quirks seen, not marked: `event_record` `type_record_hide_hero::replay`
 calls `restoreCell` twice for a non-garrison hero; `dxplay`
 `CDPlay::Receive` re-tests `m_hRes` after `AllocSize` (dead test);
 `armygrp` `get_luck_description` formats the devil penalty and the residual
-with `g_moraleInfo[33]`/`[36]` (morale rows); `drawing`
+with `cMoraleInfo[33]`/`[36]` (morale rows); `drawing`
 `spellEffect(int, int hex, ...)` leaves x/y unset for an unknown
 placement nibble; `DrawFrame` repeats its fortification test.
 
@@ -919,7 +919,7 @@ previous batch's builds) received comments only.
   (`~(1 << TOWN_CONFLUX)` is a different constant type; a comment names the
   bit); `m_gameVersion` 0/1/2, the `< 13` campaign bound, the visibility
   radii 3/5/20, `m_ultimateRadius = 0x7f`, the 9/8 grail view offsets,
-  `g_newTurn[0..7]`, the 256 rumours and the eight lith colours (no names);
+  `cNewTurn[0..7]`, the 256 rumours and the eight lith colours (no names);
   `m_heroId == -1` in the two condition records (`int` fields);
   `m_armies[i] = -1` in `SetRandomHeroArmies` (consistency pass).
 - Seen, not marked: `nextPlayer` counts `humans` and never reads it;

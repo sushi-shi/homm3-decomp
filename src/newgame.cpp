@@ -293,11 +293,11 @@ void game::GetVictoryConditionText(char* rText)
             if (!monsterZ) {
                 sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],
                         GetArmyName(victory.CreatureType, 2),
-                        g_directions[direction]);
+                        cDirections[direction]);
             } else {
                 sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT],
                         GetArmyName(victory.CreatureType, 2),
-                        g_directions[direction]);
+                        cDirections[direction]);
             }
             break;
         }

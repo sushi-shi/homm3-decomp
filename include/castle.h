@@ -14,7 +14,7 @@ class town;
 // Dreamcast names this ten-entry hall-page text table. Complete retail
 // reads entries 0..9 at 0x6a7428..0x6a744c for the same Capitol, dock,
 // prerequisite, affordability, help, and empty-rollover roles.
-extern const char* g_hallInfo[10];
+extern const char* cHallInfo[10];
 
 const char* GetBuildingName(int townType, int buildingId);
 int CanBuy(const town* currTown, int buildingId);

@@ -84,7 +84,7 @@ std::string format_string(const char* format, ...);
 // The seven localized resource names come from the ai_player.h declaration.
 // src/text.cpp owns DATA(0x006a5e64) and the spare eighth pointer.
 
-// g_directions holds the nine compass phrases describing a quest monster's
+// cDirections holds the nine compass phrases describing a quest monster's
 // map region, in clockwise order: north, north-east, east, south-east,
 // south, south-west, west, north-west, then centre.
 
@@ -909,27 +909,27 @@ void type_monster_quest::setDefaultText()
     std::string direction;
     if (m_position.x < MAP_WIDTH / 3) {
         if (m_position.y < MAP_HEIGHT / 3) {
-            direction = g_directions[7];
+            direction = cDirections[7];
         } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-            direction = g_directions[5];
+            direction = cDirections[5];
         } else {
-            direction = g_directions[6];
+            direction = cDirections[6];
         }
     } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
         if (m_position.y < MAP_HEIGHT / 3) {
-            direction = g_directions[1];
+            direction = cDirections[1];
         } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-            direction = g_directions[3];
+            direction = cDirections[3];
         } else {
-            direction = g_directions[2];
+            direction = cDirections[2];
         }
     } else {
         if (m_position.y < MAP_HEIGHT / 3) {
-            direction = g_directions[0];
+            direction = cDirections[0];
         } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
-            direction = g_directions[4];
+            direction = cDirections[4];
         } else {
-            direction = g_directions[8];
+            direction = cDirections[8];
         }
     }
 

@@ -26,7 +26,7 @@ mac_section = 1
 mac_offset = 0x54de58
 mac_size = 36
 sha256 = "6db65fd59fd356f6729140571b5bcd6bb3b83492a16e1bf0a3884442fc3c8a0e"
-evidence = "Ordinary text.cpp owns the nine-pointer g_directions array; text loading fills it at runtime. Native GetVictoryConditionText loads TOC1+0xba8 -> zero-filled section1+0x54de58 at0x132a74, computes direction indices0..8, and passes indexed pointers to sprintf at0x1330c8 and0x133120. Loader address and full36-byte zero payload are pinned. This declaration-only external-consumer binding preserves the authored array and its text-loader initialization; the same direction lookups occur in the monster quest caption."
+evidence = "Ordinary text.cpp owns the nine-pointer cDirections array; text loading fills it at runtime. Native GetVictoryConditionText loads TOC1+0xba8 -> zero-filled section1+0x54de58 at0x132a74, computes direction indices0..8, and passes indexed pointers to sprintf at0x1330c8 and0x133120. Loader address and full36-byte zero payload are pinned. This declaration-only external-consumer binding preserves the authored array and its text-loader initialization; the same direction lookups occur in the monster quest caption."
 
 [[constants]]
 units = ["seerhut"]

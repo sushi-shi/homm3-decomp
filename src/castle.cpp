@@ -392,31 +392,31 @@ int THallWindow::WindowHandler(message& msg)
                     // Dreamcast castle.cpp:654 names TTextResource::operator[].
                     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
                 } else if (gpTownManager->currTown->HasBuilding(building, false)) {
-                    sprintf(gText, g_hallInfo[4],
+                    sprintf(gText, cHallInfo[4],
                             GetBuildingName(gpTownManager->currTown->townType, building));
                 } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
                         if (gpGame->player[gpTownManager->currTown->playerOwner].HasCapitol()) {
-                            strcpy(gText, g_hallInfo[0]);
+                            strcpy(gText, cHallInfo[0]);
                             break;
                         }
                     } else if (building == DOCK_ID) {
                         if (!gpTownManager->currTown->CanBuildDock()) {
-                            strcpy(gText, g_hallInfo[1]);
+                            strcpy(gText, cHallInfo[1]);
                             break;
                         }
                     }
                     if (!gpTownManager->currTown->can_ever_build(building)) {
-                        strcpy(gText, g_hallInfo[2]);
+                        strcpy(gText, cHallInfo[2]);
                     } else {
-                        sprintf(gText, g_hallInfo[5],
+                        sprintf(gText, cHallInfo[5],
                                 GetBuildingName(gpTownManager->currTown->townType, building));
                     }
                 } else if (!(gpTownManager->canBuyMask & bitNumber[building])) {
-                    sprintf(gText, g_hallInfo[6],
+                    sprintf(gText, cHallInfo[6],
                             GetBuildingName(gpTownManager->currTown->townType, building));
                 } else {
-                    sprintf(gText, g_hallInfo[7],
+                    sprintf(gText, cHallInfo[7],
                             GetBuildingName(gpTownManager->currTown->townType, building));
                 }
                 break;
@@ -445,10 +445,10 @@ int THallWindow::WindowHandler(message& msg)
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
                     break;
                 case DIALOG_RETURN_CLOSE:
-                    strcpy(gText, g_hallInfo[8]);
+                    strcpy(gText, cHallInfo[8]);
                     break;
                 default:
-                    strcpy(gText, g_hallInfo[9]);
+                    strcpy(gText, cHallInfo[9]);
                     break;
                 }
                 break;

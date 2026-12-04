@@ -525,33 +525,33 @@ int TViewArmyWindow::WindowHandler(message& msg)
             switch (helpID) {
             case g_moraleHelpIndex:
                 if (morale > 0) {
-                    text.assign(format_string(g_moraleInfo[3], g_moraleInfo[0]));
+                    text.assign(format_string(cMoraleInfo[3], cMoraleInfo[0]));
                     resType = RES_GOOD_MORALE;
                 } else if (morale == 0) {
-                    text.assign(format_string(g_moraleInfo[3], g_moraleInfo[1]));
+                    text.assign(format_string(cMoraleInfo[3], cMoraleInfo[1]));
                     resType = RES_NEUTRAL_MORALE;
                 } else {
-                    text.assign(format_string(g_moraleInfo[3], g_moraleInfo[2]));
+                    text.assign(format_string(cMoraleInfo[3], cMoraleInfo[2]));
                     resType = RES_BAD_MORALE;
                 }
                 if (morale_help.length() == 0)
-                    text += g_moraleInfo[23];
+                    text += cMoraleInfo[23];
                 else
                     text += morale_help;
                 break;
             case g_luckHelpIndex:
                 if (luck > 0) {
-                    text.assign(format_string(g_luckInfo[3], g_luckInfo[0]));
+                    text.assign(format_string(cLuckInfo[3], cLuckInfo[0]));
                     resType = RES_GOOD_LUCK;
                 } else if (luck == 0) {
-                    text.assign(format_string(g_luckInfo[3], g_luckInfo[1]));
+                    text.assign(format_string(cLuckInfo[3], cLuckInfo[1]));
                     resType = RES_NEUTRAL_LUCK;
                 } else {
-                    text.assign(format_string(g_luckInfo[3], g_luckInfo[2]));
+                    text.assign(format_string(cLuckInfo[3], cLuckInfo[2]));
                     resType = RES_BAD_LUCK;
                 }
                 if (luck_help.length() == 0)
-                    text += g_luckInfo[18];
+                    text += cLuckInfo[18];
                 else
                     text += luck_help;
                 break;

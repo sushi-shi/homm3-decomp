@@ -99,7 +99,7 @@ functions must be distinguished before interpreting this as reconstruction debt.
 
 The five ignored duplicate definitions are `soundManager::serviceSounds`,
 `gSystemOptionsHelp`, `gSecondarySkillLevels`, `gCombatOptionsHelp` and
-`g_hallInfo`. Each needs ownership review before a real link can be trusted.
+`cHallInfo`. Each needs ownership review before a real link can be trusted.
 The linker wrapper now preserves the full log and parses decorated C++ names;
 its previous first-word parser incorrectly reported only 288 distinct entries.
 

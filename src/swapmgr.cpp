@@ -1987,7 +1987,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverSplitLeft:
                 case kSwapRolloverSplitRight:
                     if (rightMouse)
-                        NormalDialog(g_heroScreen[32], NORMAL_DIALOG_POPUP,
+                        NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
                     break;
@@ -2045,18 +2045,18 @@ void swapManager::SetRolloverText(int codeY)
     {
     case kSwapRolloverPrimaryIcon0: case kSwapRolloverPrimaryIcon1:
     case kSwapRolloverPrimaryIcon2: case kSwapRolloverPrimaryIcon3:
-        sprintf(gText, g_heroScreen[1], gStatNames[codeY - kSwapRolloverPrimaryIcon0]);
+        sprintf(gText, cHeroScreen[1], gStatNames[codeY - kSwapRolloverPrimaryIcon0]);
         break;
 
     case kSwapRolloverLeftPrimary0: case kSwapRolloverLeftPrimary1:
     case kSwapRolloverLeftPrimary2: case kSwapRolloverLeftPrimary3:
-        sprintf(gText, g_heroScreen[1],
+        sprintf(gText, cHeroScreen[1],
                 gStatNames[codeY - kSwapRolloverLeftPrimary0]);
         break;
 
     case kSwapRolloverRightPrimary0: case kSwapRolloverRightPrimary1:
     case kSwapRolloverRightPrimary2: case kSwapRolloverRightPrimary3:
-        sprintf(gText, g_heroScreen[1],
+        sprintf(gText, cHeroScreen[1],
                 gStatNames[codeY - kSwapRolloverRightPrimary0]);
         break;
 
@@ -2068,41 +2068,41 @@ void swapManager::SetRolloverText(int codeY)
 
     case kSwapRolloverMoraleLeft: case kSwapRolloverMoraleRight:
         if (m_heroes[codeY - kSwapRolloverMoraleLeft]->GetMorale(NULL, false, true) > 0)
-            strcpy(gText, g_heroScreen[3]);
+            strcpy(gText, cHeroScreen[3]);
         else if (m_heroes[codeY - kSwapRolloverMoraleLeft]->GetMorale(NULL, false, true) == 0)
-            strcpy(gText, g_heroScreen[4]);
+            strcpy(gText, cHeroScreen[4]);
         else
-            strcpy(gText, g_heroScreen[5]);
+            strcpy(gText, cHeroScreen[5]);
         break;
 
     case kSwapRolloverLuckLeft: case kSwapRolloverLuckRight:
         if (m_heroes[codeY - kSwapRolloverLuckLeft]->GetLuck(NULL, false, true) > 0)
-            strcpy(gText, g_heroScreen[6]);
+            strcpy(gText, cHeroScreen[6]);
         else if (m_heroes[codeY - kSwapRolloverLuckLeft]->GetLuck(NULL, false, true) == 0)
-            strcpy(gText, g_heroScreen[7]);
+            strcpy(gText, cHeroScreen[7]);
         else
-            strcpy(gText, g_heroScreen[8]);
+            strcpy(gText, cHeroScreen[8]);
         break;
 
     case kSwapRolloverSpecialtyLeft: case kSwapRolloverSpecialtyRight:
-        strcpy(gText, g_heroScreen[27]);
+        strcpy(gText, cHeroScreen[27]);
         break;
 
     case kSwapRolloverExperienceLeft: case kSwapRolloverExperienceRight:
-        strcpy(gText, g_heroScreen[9]);
+        strcpy(gText, cHeroScreen[9]);
         break;
 
     case kSwapRolloverSpellPointsLeft: case kSwapRolloverSpellPointsRight:
-        strcpy(gText, g_heroScreen[22]);
+        strcpy(gText, cHeroScreen[22]);
         break;
 
     case kSwapRolloverSplitLeft: case kSwapRolloverSplitRight:
-        sprintf(gText, g_heroScreen[20],
+        sprintf(gText, cHeroScreen[20],
                 g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
     case kSwapRolloverQuestLogLeft: case kSwapRolloverQuestLogRight:
-        strcpy(gText, g_heroScreen[0]);
+        strcpy(gText, cHeroScreen[0]);
         break;
 
     case kSwapRolloverLeftArmy0: case kSwapRolloverLeftArmy1:
@@ -2112,7 +2112,7 @@ void swapManager::SetRolloverText(int codeY)
         if (m_heroes[0]->heroArmy.m_armies[codeY - kSwapRolloverLeftArmy0] == eCreatureNone)
             strcpy(gText, "");
         else
-            sprintf(gText, g_heroScreen[1],
+            sprintf(gText, cHeroScreen[1],
                     GetArmyName(m_heroes[0]->heroArmy.m_armies[
                                     codeY - kSwapRolloverLeftArmy0], 2));
         break;
@@ -2124,7 +2124,7 @@ void swapManager::SetRolloverText(int codeY)
         if (m_heroes[1]->heroArmy.m_armies[codeY - kSwapRolloverRightArmy0] == eCreatureNone)
             strcpy(gText, "");
         else
-            sprintf(gText, g_heroScreen[1],
+            sprintf(gText, cHeroScreen[1],
                     GetArmyName(m_heroes[1]->heroArmy.m_armies[
                                     codeY - kSwapRolloverRightArmy0], 2));
         break;
@@ -2136,7 +2136,7 @@ void swapManager::SetRolloverText(int codeY)
         if (codeY - kSwapRolloverLeftSkill0 < m_heroes[0]->numSSs) {
             int skill = m_heroes[0]->GetNthSS(
                 codeY - kSwapRolloverLeftSkill0);
-            sprintf(gText, g_heroScreen[21],
+            sprintf(gText, cHeroScreen[21],
                     gSecondarySkillLevels[
                         m_heroes[0]->get_secondary_skill(TSecondarySkill(skill)) - 1],
                     akSSkillTraits[skill].m_name);
@@ -2150,7 +2150,7 @@ void swapManager::SetRolloverText(int codeY)
         if (codeY - kSwapRolloverRightSkill0 < m_heroes[1]->numSSs) {
             int skill = m_heroes[1]->GetNthSS(
                 codeY - kSwapRolloverRightSkill0);
-            sprintf(gText, g_heroScreen[21],
+            sprintf(gText, cHeroScreen[21],
                     gSecondarySkillLevels[
                         m_heroes[1]->get_secondary_skill(TSecondarySkill(skill)) - 1],
                     akSSkillTraits[skill].m_name);

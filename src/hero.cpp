@@ -2409,11 +2409,11 @@ MAC_ADDRESS(0x0f74d4, 0x7c)
 void type_artifact::get_rollover_text(char* buffer) const
 {
     if (type == eArtifactNone)
-        strcpy(buffer, g_heroScreen[11]);
+        strcpy(buffer, cHeroScreen[11]);
     else if (type == eArtifactSpellbook)
-        strcpy(buffer, g_heroScreen[14]);
+        strcpy(buffer, cHeroScreen[14]);
     else
-        sprintf(buffer, g_heroScreen[15],
+        sprintf(buffer, cHeroScreen[15],
                 akArtifactTraits[type].m_name);
 }
 
@@ -2462,7 +2462,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
     case PRIMARY_SKILL_1_ID:
     case PRIMARY_SKILL_2_ID:
     case PRIMARY_SKILL_3_ID:
-        sprintf(gText, g_heroScreen[1],
+        sprintf(gText, cHeroScreen[1],
                 gStatNames[msg->codeY - PRIMARY_SKILL_0_ID]);
         break;
 
@@ -2474,20 +2474,20 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 
     case MORALE_ID:
         if (g_currentHero->GetMorale(NULL, false, true) > 0)
-            strcpy(gText, g_heroScreen[3]);
+            strcpy(gText, cHeroScreen[3]);
         else if (g_currentHero->GetMorale(NULL, false, true) == 0)
-            strcpy(gText, g_heroScreen[4]);
+            strcpy(gText, cHeroScreen[4]);
         else
-            strcpy(gText, g_heroScreen[5]);
+            strcpy(gText, cHeroScreen[5]);
         break;
 
     case LUCK_ID:
         if (g_currentHero->GetLuck(NULL, false, true) > 0)
-            strcpy(gText, g_heroScreen[6]);
+            strcpy(gText, cHeroScreen[6]);
         else if (g_currentHero->GetLuck(NULL, false, true) == 0)
-            strcpy(gText, g_heroScreen[7]);
+            strcpy(gText, cHeroScreen[7]);
         else
-            strcpy(gText, g_heroScreen[8]);
+            strcpy(gText, cHeroScreen[8]);
         break;
 
     case ARMY_SLOT_0_ID:
@@ -2500,36 +2500,36 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
         int slot = msg->codeY - ARMY_SLOT_0_ID;
         if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
             if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
-                sprintf(gText, g_heroScreen[10],
+                sprintf(gText, cHeroScreen[10],
                         GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
-                strcpy(gText, g_heroScreen[11]);
+                strcpy(gText, cHeroScreen[11]);
         } else if (giHeroScreenSrcIndex == slot) {
-            sprintf(gText, g_heroScreen[10],
+            sprintf(gText, cHeroScreen[10],
                     GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
         } else if (castleOpen != 0) {
             if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
-                sprintf(gText, g_heroScreen[10],
+                sprintf(gText, cHeroScreen[10],
                         GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
-                strcpy(gText, g_heroScreen[11]);
+                strcpy(gText, cHeroScreen[11]);
         } else if (g_currentHero->heroArmy.m_armies[slot] == eCreatureNone) {
             if (divideStatus)
-                sprintf(gText, g_heroScreen[20],
+                sprintf(gText, cHeroScreen[20],
                         GetArmyName(g_currentHero->heroArmy.m_armies[
                                         giHeroScreenSrcIndex],
                                     2));
             else
-                sprintf(gText, g_heroScreen[12],
+                sprintf(gText, cHeroScreen[12],
                         GetArmyName(g_currentHero->heroArmy.m_armies[
                                         giHeroScreenSrcIndex],
                                     2));
         } else if (g_currentHero->heroArmy.m_armies[slot]
                    == g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex]) {
-            sprintf(gText, g_heroScreen[19],
+            sprintf(gText, cHeroScreen[19],
                     GetArmyName(g_currentHero->heroArmy.m_armies[slot], 2));
         } else {
-            sprintf(gText, g_heroScreen[13],
+            sprintf(gText, cHeroScreen[13],
                     GetArmyName(g_currentHero->heroArmy.m_armies[
                                     giHeroScreenSrcIndex],
                                 1),
@@ -2562,52 +2562,52 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
     case SPECIALTY_LABEL_ID:
     case SPECIALTY_ICON_ID:
     case SPECIALTY_TEXT_ID:
-        strcpy(gText, g_heroScreen[27]);
+        strcpy(gText, cHeroScreen[27]);
         break;
 
     case EXPERIENCE_LABEL_ID:
     case EXPERIENCE_TEXT_ID:
     case EXPERIENCE_ICON_ID:
-        strcpy(gText, g_heroScreen[9]);
+        strcpy(gText, cHeroScreen[9]);
         break;
 
     case MANA_LABEL_ID:
     case MANA_TEXT_ID:
     case MANA_ICON_ID:
-        strcpy(gText, g_heroScreen[22]);
+        strcpy(gText, cHeroScreen[22]);
         break;
 
     case FORMATION_LOOSE_ID:
-        strcpy(gText, g_heroScreen[23]);
+        strcpy(gText, cHeroScreen[23]);
         break;
 
     case FORMATION_TIGHT_ID:
-        strcpy(gText, g_heroScreen[24]);
+        strcpy(gText, cHeroScreen[24]);
         break;
 
     case TACTICS_ID:
         if (g_currentHero->formation & hero::PlacementFormation)
-            strcpy(gText, g_heroScreen[25]);
+            strcpy(gText, cHeroScreen[25]);
         else
-            strcpy(gText, g_heroScreen[26]);
+            strcpy(gText, cHeroScreen[26]);
         break;
 
     case SPLIT_ID:
-        sprintf(gText, g_heroScreen[20],
+        sprintf(gText, cHeroScreen[20],
                 g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
     case QUEST_LOG_ID:
-        strcpy(gText, g_heroScreen[0]);
+        strcpy(gText, cHeroScreen[0]);
         break;
 
     case DISMISS_ID:
-        sprintf(gText, g_heroScreen[16],
+        sprintf(gText, cHeroScreen[16],
                 g_currentHero->name, g_currentHero->getClassName());
         break;
 
     case EXIT_ID:
-        strcpy(gText, g_heroScreen[17]);
+        strcpy(gText, cHeroScreen[17]);
         break;
 
     default: {
@@ -2627,7 +2627,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
         }
         if (nth < g_currentHero->numSSs) {
             int skill = g_currentHero->GetNthSS(nth);
-            sprintf(gText, g_heroScreen[21],
+            sprintf(gText, cHeroScreen[21],
                     gSecondarySkillLevels[
                         g_currentHero->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
@@ -2934,87 +2934,87 @@ std::string hero::get_morale_description() const
     }
 
     if (this->IsWieldingArtifact(eArtifactPendantOfCourage)) {
-        result += g_moraleInfo[26];
+        result += cMoraleInfo[26];
         morale += 3;
     }
     if (this->IsWieldingArtifact(eArtifactStillEyeOfTheDragon)) {
-        result += g_moraleInfo[4];
+        result += cMoraleInfo[4];
         morale++;
     }
     if (this->IsWieldingArtifact(eArtifactBadgeOfCourage)) {
-        result += g_moraleInfo[5];
+        result += cMoraleInfo[5];
         morale++;
     }
     if (this->IsWieldingArtifact(eArtifactCrestOfValor)) {
-        result += g_moraleInfo[6];
+        result += cMoraleInfo[6];
         morale++;
     }
     if (this->IsWieldingArtifact(eArtifactGlyphOfGallantry)) {
-        result += g_moraleInfo[7];
+        result += cMoraleInfo[7];
         morale++;
     }
 
     if (flags & HERO_FLAG_IDOL_MORALE) {
-        result += g_moraleInfo[8];
+        result += cMoraleInfo[8];
         morale++;
     }
     if (flags & HERO_FLAG_VISITED_BUOY) {
-        result += g_moraleInfo[9];
+        result += cMoraleInfo[9];
         morale++;
     }
     if (flags & HERO_FLAG_VISITED_OASIS) {
-        result += g_moraleInfo[10];
+        result += cMoraleInfo[10];
         morale++;
     }
     if (flags & HERO_FLAG_VISITED_TEMPLE) {
-        result += g_moraleInfo[11];
+        result += cMoraleInfo[11];
         morale++;
     }
     if (flags & HERO_FLAG_TEMPLE_SUNDAY) {
-        result += g_moraleInfo[12];
+        result += cMoraleInfo[12];
         morale += 2;
     }
     if (flags & HERO_FLAG_EMPTY_SEPULCHER) {
-        result += g_moraleInfo[13];
+        result += cMoraleInfo[13];
         morale--;
     }
     if (flags & HERO_FLAG_EMPTY_SHIPWRECK) {
-        result += g_moraleInfo[14];
+        result += cMoraleInfo[14];
         morale--;
     }
     if (flags & HERO_FLAG_VISITED_WATERING_HOLE) {
-        result += g_moraleInfo[15];
+        result += cMoraleInfo[15];
         morale++;
     }
     if (flags & HERO_FLAG_EMPTY_DERELICT_SHIP) {
-        result += g_moraleInfo[16];
+        result += cMoraleInfo[16];
         morale--;
     }
     if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
-        result += g_moraleInfo[17];
+        result += cMoraleInfo[17];
         morale++;
     }
     if (flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
-        result += g_moraleInfo[18];
+        result += cMoraleInfo[18];
         morale++;
     }
     if (flags & HERO_FLAG_VISITED_WARRIOR_TOMB) {
-        result += g_moraleInfo[19];
+        result += cMoraleInfo[19];
         morale -= 3;
     }
 
     // DC hero.cpp:2962/2968/2974 reload the leadership byte directly (no
     // Hero.h GetSecondarySkill row).
     if (SSLevel[eSecSkillLeadership] == eMasteryBasic) {
-        result += g_moraleInfo[20];
+        result += cMoraleInfo[20];
         morale++;
     }
     if (SSLevel[eSecSkillLeadership] == eMasteryAdvanced) {
-        result += g_moraleInfo[21];
+        result += cMoraleInfo[21];
         morale += 2;
     }
     if (SSLevel[eSecSkillLeadership] == eMasteryExpert) {
-        result += g_moraleInfo[22];
+        result += cMoraleInfo[22];
         morale += 3;
     }
 
@@ -3039,9 +3039,9 @@ std::string hero::get_morale_description() const
 
     int effectiveMorale = this->GetMorale(NULL, false, false);
     if (effectiveMorale - morale < 0)
-        result += format_string(g_moraleInfo[24], abs(effectiveMorale - morale));
+        result += format_string(cMoraleInfo[24], abs(effectiveMorale - morale));
     else if (effectiveMorale - morale > 0)
-        result += format_string(g_moraleInfo[25], abs(effectiveMorale - morale));
+        result += format_string(cMoraleInfo[25], abs(effectiveMorale - morale));
 
     return result;
 }
@@ -3052,7 +3052,7 @@ std::string hero::get_morale_description() const
 
 // hero::GetLuck's describer, the exact shape of the morale twin. FOUR of
 // the flag rungs carry a SIGN as a format argument instead of their own
-// line: they share ONE carrier format, g_luckInfo[10], and pass the literals
+// line: they share ONE carrier format, cLuckInfo[10], and pass the literals
 // "-1"/"+1"/"+2"/"+3". The Grail arm credits TOWN_RAMPART.
 
 // DC hero.cpp:3028 and :3149 name the text and town helpers.
@@ -3072,79 +3072,79 @@ std::string hero::get_luck_description() const
     }
 
     if (this->IsWieldingArtifact(eArtifactPendantOfCourage)) {
-        result += g_luckInfo[21];
+        result += cLuckInfo[21];
         luck += 3;
     }
     if (this->IsWieldingArtifact(eArtifactStillEyeOfTheDragon)) {
-        result += g_luckInfo[4];
+        result += cLuckInfo[4];
         luck++;
     }
     if (this->IsWieldingArtifact(eArtifactCloverOfFortune)) {
-        result += g_luckInfo[5];
+        result += cLuckInfo[5];
         luck++;
     }
     if (this->IsWieldingArtifact(eArtifactCardsOfProphecy)) {
-        result += g_luckInfo[6];
+        result += cLuckInfo[6];
         luck++;
     }
     if (this->IsWieldingArtifact(eArtifactLadybirdOfLuck)) {
-        result += g_luckInfo[7];
+        result += cLuckInfo[7];
         luck++;
     }
 
     if (flags & HERO_FLAG_VISITED_CLOVER_FIELD) {
-        result += g_luckInfo[8];
+        result += cLuckInfo[8];
         luck += 2;
     }
     if (flags & HERO_FLAG_IDOL_LUCK) {
-        result += g_luckInfo[9];
+        result += cLuckInfo[9];
         luck++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
-        result += format_string(g_luckInfo[10], "-1");
+        result += format_string(cLuckInfo[10], "-1");
         luck--;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
-        result += format_string(g_luckInfo[10], "+1");
+        result += format_string(cLuckInfo[10], "+1");
         luck++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
-        result += format_string(g_luckInfo[10], "+2");
+        result += format_string(cLuckInfo[10], "+2");
         luck += 2;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
-        result += format_string(g_luckInfo[10], "+3");
+        result += format_string(cLuckInfo[10], "+3");
         luck += 3;
     }
     if (flags & HERO_FLAG_EMPTY_PYRAMID) {
-        result += g_luckInfo[11];
+        result += cLuckInfo[11];
         luck -= 2;
     }
     if (flags & HERO_FLAG_VISITED_FAERIE_RING) {
-        result += g_luckInfo[12];
+        result += cLuckInfo[12];
         luck++;
     }
     if (flags & HERO_FLAG_VISITED_MERMAID) {
-        result += g_luckInfo[13];
+        result += cLuckInfo[13];
         luck++;
     }
     if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
-        result.append(g_luckInfo[14]);
+        result.append(cLuckInfo[14]);
         luck++;
     }
 
     // DC reads the luck byte directly (no Hero.h row), as in
     // get_morale_description.
     if (SSLevel[eSecSkillLuck] == eMasteryBasic) {
-        result += g_luckInfo[15];
+        result += cLuckInfo[15];
         luck++;
     }
     if (SSLevel[eSecSkillLuck] == eMasteryAdvanced) {
-        result += g_luckInfo[16];
+        result += cLuckInfo[16];
         luck += 2;
     }
     if (SSLevel[eSecSkillLuck] == eMasteryExpert) {
-        result += g_luckInfo[17];
+        result += cLuckInfo[17];
         luck += 3;
     }
 
@@ -3168,9 +3168,9 @@ std::string hero::get_luck_description() const
 
     int otherModifier = this->GetLuck(NULL, false, false) - luck;
     if (otherModifier < 0)
-        result += format_string(g_luckInfo[19], abs(otherModifier));
+        result += format_string(cLuckInfo[19], abs(otherModifier));
     else if (otherModifier > 0)
-        result += format_string(g_luckInfo[20], abs(otherModifier));
+        result += format_string(cLuckInfo[20], abs(otherModifier));
 
     return result;
 }
@@ -3731,27 +3731,27 @@ int THeroScreenWindow::WindowHandler(message& msg)
             break;
         case DISMISS_ID:
             if (rightMouse)
-                NormalDialog(g_heroScreen[28], 4, -1, -1, -1, 0,
+                NormalDialog(cHeroScreen[28], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case FORMATION_LOOSE_ID:
             if (rightMouse)
-                NormalDialog(g_heroScreen[29], 4, -1, -1, -1, 0,
+                NormalDialog(cHeroScreen[29], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case FORMATION_TIGHT_ID:
             if (rightMouse)
-                NormalDialog(g_heroScreen[30], 4, -1, -1, -1, 0,
+                NormalDialog(cHeroScreen[30], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case TACTICS_ID:
             if (rightMouse)
-                NormalDialog(g_heroScreen[31], 4, -1, -1, -1, 0,
+                NormalDialog(cHeroScreen[31], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case SPLIT_ID:
             if (rightMouse)
-                NormalDialog(g_heroScreen[32], 4, -1, -1, -1, 0,
+                NormalDialog(cHeroScreen[32], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
 

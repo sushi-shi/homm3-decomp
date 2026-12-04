@@ -410,7 +410,7 @@ only by these enumerator renames; its CUR held.
   keeping their source facts and failed probes; orphaned comments moved
   to their declarations (hero.cpp's file constants and gbInNewGameSetup,
   townmgr's townObject tables, horde, crest and build-cheat notes, and
-  the text-cell slot roles, now at `g_townCommand`/`g_tavernInfo` in
+  the text-cell slot roles, now at `cTownCommand`/`cTavernInfo` in
   text.h); a false `#pragma inline_depth(0)` claim at hero's STL pairings.
 - Names: header enumerators instead of redundant file constants in hero
   (`SPELL_FIRE_WALL`, `SPELL_MAGIC_ARROW`, `SPELL_HASTE`,
@@ -464,7 +464,7 @@ only by these enumerator renames; its CUR held.
 ## Batch 6 (same round)
 
 - townmgr read to the end (21a5ea6ca): misplaced function notes moved to
-  their functions, the fort page's text-cell roles moved to `g_castleInfo`,
+  their functions, the fort page's text-cell roles moved to `cCastleInfo`,
   gold/divide/building/version/dialog names in exact bodies. Correction to
   batch 5: the mage guild lays out thirty cells per run; its two handlers
   test only the first twenty-six.

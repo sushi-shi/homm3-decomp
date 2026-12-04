@@ -2124,19 +2124,19 @@ void townManager::SetHeroCommand()
         hero* clickedHero = garrisonHero;
         if (srcStrip->m_pos)
             clickedHero = visitingHero;
-        sprintf(townText, g_townCommand[4], clickedHero->name);
+        sprintf(townText, cTownCommand[4], clickedHero->name);
         command = 4;
         return;
     }
 
     if (!srcStrip->m_pos) {
         if (currTown->occupyingHero == -1) {
-            sprintf(townText, g_townCommand[6], garrisonHero->name);
+            sprintf(townText, cTownCommand[6], garrisonHero->name);
             command = 8;
             return;
         }
         if (garrisonHero->playerOwner == visitingHero->playerOwner) {
-            sprintf(townText, g_townCommand[7], garrisonHero->name,
+            sprintf(townText, cTownCommand[7], garrisonHero->name,
                     visitingHero->name);
             command = 9;
             return;
@@ -2144,17 +2144,17 @@ void townManager::SetHeroCommand()
     } else {
         if (visitingHero->playerOwner == currTown->playerOwner) {
             if (currTown->garrisonHero == -1) {
-                sprintf(townText, g_townCommand[6], visitingHero->name);
+                sprintf(townText, cTownCommand[6], visitingHero->name);
                 command = 7;
                 return;
             }
-            sprintf(townText, g_townCommand[7], visitingHero->name,
+            sprintf(townText, cTownCommand[7], visitingHero->name,
                     garrisonHero->name);
             command = 9;
             return;
         }
     }
-    strcpy(townText, g_townCommand[9]);
+    strcpy(townText, cTownCommand[9]);
 }
 
 VA(0x005c7400, 0x391)
@@ -2177,7 +2177,7 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
 
     if (srcStrip == destStrip && srcIndex == destIndex) {
         int creatureType = srcStrip->m_group->m_armies[srcIndex];
-        sprintf(townText, g_townCommand[4], GetArmyName(creatureType, 2));
+        sprintf(townText, cTownCommand[4], GetArmyName(creatureType, 2));
         command = 1;
         return;
     }
@@ -2192,16 +2192,16 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
     int selId = srcStrip->m_group->m_armies[srcIndex];
     if (anchorId == selId && selOwner == destStrip->m_owner) {
         if (splitEnabled) {
-            sprintf(townText, g_townCommand[0],
+            sprintf(townText, cTownCommand[0],
                     GetArmyName(selId, 1));
             command = 5;
             return;
         }
         if (restricted) {
-            strcpy(townText, g_townCommand[1]);
+            strcpy(townText, cTownCommand[1]);
             return;
         }
-        sprintf(townText, g_townCommand[2],
+        sprintf(townText, cTownCommand[2],
                 GetArmyName(selId, 1));
         command = 2;
         return;
@@ -2209,7 +2209,7 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
 
     if (splitEnabled) {
         if (anchorId == -1) {
-            sprintf(townText, g_townCommand[3],
+            sprintf(townText, cTownCommand[3],
                     GetArmyName(selId, 1));
             command = 5;
             return;
@@ -2217,10 +2217,10 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
     } else {
         if (anchorId == -1) {
             if (restricted) {
-                strcpy(townText, g_townCommand[5]);
+                strcpy(townText, cTownCommand[5]);
                 return;
             }
-            sprintf(townText, g_townCommand[6],
+            sprintf(townText, cTownCommand[6],
                     GetArmyName(selId, 2));
             command = 3;
             return;
@@ -2231,7 +2231,7 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
         select_army(destStrip, destIndex, join_dialog);
         return;
     }
-    sprintf(townText, g_townCommand[7],
+    sprintf(townText, cTownCommand[7],
             GetArmyName(selId, 2), GetArmyName(anchorId, 2));
     command = 3;
 }
@@ -2275,43 +2275,43 @@ void townManager::SetCommandAndText(message& msg)
     case MAGE_GUILD3_ID:
     case MAGE_GUILD4_ID:
     case MAGE_GUILD5_ID:
-        strcpy(townText, g_townCommand[14]);
+        strcpy(townText, cTownCommand[14]);
         break;
     case TAVERN_ID:
-        strcpy(townText, g_townCommand[16]);
+        strcpy(townText, cTownCommand[16]);
         break;
     case DOCK_ID:
     case DOCK_WITH_BOAT_ID:
-        strcpy(townText, g_townCommand[17]);
+        strcpy(townText, cTownCommand[17]);
         break;
     case CASTLE_CASTLE_ID:
-        strcpy(townText, g_townCommand[18]);
+        strcpy(townText, cTownCommand[18]);
         break;
     case BLACKSMITH_ID:
-        strcpy(townText, g_townCommand[19]);
+        strcpy(townText, cTownCommand[19]);
         break;
     case HALL_CITY_ID:
-        strcpy(townText, g_townCommand[23]);
+        strcpy(townText, cTownCommand[23]);
         break;
     case HALL_CAPITOL_ID:
-        strcpy(townText, g_townCommand[24]);
+        strcpy(townText, cTownCommand[24]);
         break;
     case MARKETPLACE_ID:
-        strcpy(townText, g_townCommand[26]);
+        strcpy(townText, cTownCommand[26]);
         break;
     case MARKETPLACE_SILO_ID:
-        strcpy(townText, g_townCommand[27]);
+        strcpy(townText, cTownCommand[27]);
         break;
     case HORDE_ID:
     case HORDE_UPG_ID: {
         TCreatureType creature = gDwellingType[currTown->townType][g_hordeDwellingSlot[currTown->townType][code - HORDE_ID]];
-        sprintf(townText, g_townCommand[21], GetArmyName(creature, 2));
+        sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
         break;
     }
     case HORDE_2_ID:
     case HORDE_2_UPG_ID: {
         TCreatureType creature = gDwellingType[currTown->townType][g_horde2DwellingSlot[currTown->townType][code - HORDE_2_ID]];
-        sprintf(townText, g_townCommand[21], GetArmyName(creature, 2));
+        sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
         break;
     }
     case SPECIAL_BUILDING_ID:
@@ -2333,11 +2333,11 @@ void townManager::SetCommandAndText(message& msg)
             currStrip = garrisonStrip;
             currIndex = -1;
             if (currTown->garrisonHero == -1) {
-                strcpy(townText, g_townCommand[11]);
+                strcpy(townText, cTownCommand[11]);
                 command = -2;
             } else {
                 hero* garrison = gpGame->GetHero(currTown->garrisonHero);
-                sprintf(townText, g_townCommand[12], garrison->name);
+                sprintf(townText, cTownCommand[12], garrison->name);
                 command = 0;
             }
         }
@@ -2362,7 +2362,7 @@ void townManager::SetCommandAndText(message& msg)
             destIndex = -1;
             SetHeroCommand();
         } else if (currTown->occupyingHero == -1) {
-            strcpy(townText, g_townCommand[11]);
+            strcpy(townText, cTownCommand[11]);
         } else {
             hero* visiting;
             currStrip = heroStrip;
@@ -2370,7 +2370,7 @@ void townManager::SetCommandAndText(message& msg)
             visiting = (currTown->occupyingHero == -1)
                            ? NULL
                            : gpGame->GetHero(currTown->occupyingHero);
-            sprintf(townText, g_townCommand[32], visiting->name);
+            sprintf(townText, cTownCommand[32], visiting->name);
             command = 0;
         }
         break;
@@ -2387,14 +2387,14 @@ void townManager::SetCommandAndText(message& msg)
         break;
     }
     case TTownScreenWindow::TOWN_WIDGET_50_ID:
-        strcpy(townText, g_townCommand[25]);
+        strcpy(townText, cTownCommand[25]);
         break;
     case TTownScreenWindow::DIVIDE_ID:
         if (srcIndex == -2 || srcIndex < 0) {
-            strcpy(townText, g_townCommand[3]);
+            strcpy(townText, cTownCommand[3]);
         } else {
             int creatureType = srcStrip->m_group->m_armies[srcIndex];
-            sprintf(townText, g_townCommand[0], GetArmyName(creatureType, 2));
+            sprintf(townText, cTownCommand[0], GetArmyName(creatureType, 2));
         }
         break;
     case DWELLING_0_ID:
@@ -2412,13 +2412,13 @@ void townManager::SetCommandAndText(message& msg)
     case DWELLING_5_UPG_ID:
     case DWELLING_6_UPG_ID: {
         TCreatureType creature = gDwellingType[currTown->townType][code - DWELLING_0_ID];
-        sprintf(townText, g_townCommand[21], GetArmyName(creature, 2));
+        sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
         break;
     }
     case TTownScreenWindow::TOWN_0_ID:
     case TTownScreenWindow::TOWN_1_ID:
     case TTownScreenWindow::TOWN_2_ID: {
-        sprintf(townText, g_townCommand[4],
+        sprintf(townText, cTownCommand[4],
                 gpGame->GetTownName(gpGame->GetLocalPlayer()->towns[
                     townWindow->topTown
                     + code - TTownScreenWindow::TOWN_0_ID]));
@@ -2439,25 +2439,25 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::HALL_ICON_ID:
         if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
     case HALL_VILLAGE_ID:
-            strcpy(townText, g_townCommand[20]);
+            strcpy(townText, cTownCommand[20]);
         } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
     case HALL_TOWN_ID:
-            strcpy(townText, g_townCommand[22]);
+            strcpy(townText, cTownCommand[22]);
         } else if (currTown->HasBuilding(HALL_CITY_ID, false)) {
-            strcpy(townText, g_townCommand[23]);
+            strcpy(townText, cTownCommand[23]);
         } else {
-            strcpy(townText, g_townCommand[24]);
+            strcpy(townText, cTownCommand[24]);
         }
         break;
     case TTownScreenWindow::CASTLE_ICON_ID:
         if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
     case CASTLE_FORT_ID:
-            strcpy(townText, g_townCommand[28]);
+            strcpy(townText, cTownCommand[28]);
         } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false)) {
     case CASTLE_CITADEL_ID:
-            strcpy(townText, g_townCommand[29]);
+            strcpy(townText, cTownCommand[29]);
         } else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false)) {
-            strcpy(townText, g_townCommand[18]);
+            strcpy(townText, cTownCommand[18]);
         } else {
             strcpy(townText, "");
         }
@@ -2505,7 +2505,7 @@ void townManager::SetCommandAndText(message& msg)
         strcpy(townText, "");
         break;
     case DIALOG_RETURN_CLOSE:
-        strcpy(townText, g_townCommand[8]);
+        strcpy(townText, cTownCommand[8]);
         break;
     }
 
@@ -2534,7 +2534,7 @@ void townManager::select_army(strip* whichStrip, long i,
     currIndex = i;
 
     if (!whichStrip->m_group || whichStrip->m_group->m_armies[i] < 0) {
-        strcpy(townText, g_townCommand[11]);
+        strcpy(townText, cTownCommand[11]);
         command = -2;
         return;
     }
@@ -2545,14 +2545,14 @@ void townManager::select_army(strip* whichStrip, long i,
 
     if (join_dialog) {
         if (!whichStrip->m_pos)
-            sprintf(townText, g_townCommand[33], name);
+            sprintf(townText, cTownCommand[33], name);
         else
-            sprintf(townText, g_townCommand[34], name);
+            sprintf(townText, cTownCommand[34], name);
     } else {
         if (!whichStrip->m_pos)
-            sprintf(townText, g_townCommand[12], name);
+            sprintf(townText, cTownCommand[12], name);
         else
-            sprintf(townText, g_townCommand[32], name);
+            sprintf(townText, cTownCommand[32], name);
     }
     command = 0;
 }
@@ -3829,17 +3829,17 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
     case DIVIDE_BUTTON_ID: {
         townManager* mgr = gpTownManager;
         if (mgr->srcIndex == -2) {
-            strcpy(mgr->townText, g_townCommand[3]);
+            strcpy(mgr->townText, cTownCommand[3]);
         } else {
             int creature = mgr->srcStrip->m_group->m_armies[mgr->srcIndex];
-            sprintf(mgr->townText, g_townCommand[0],
+            sprintf(mgr->townText, cTownCommand[0],
                     GetArmyName(creature, 2));
         }
         break;
     }
 
     case DIALOG_RETURN_CLOSE:
-        strcpy(gpTownManager->townText, g_townCommand[8]);
+        strcpy(gpTownManager->townText, cTownCommand[8]);
         break;
 
     default:
@@ -4330,7 +4330,7 @@ void DoBlacksmith(int heroID, int type)
             akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
         for (int i = 0; i < NUM_RESOURCES; i++)
             g_currentPlayer->resources[GOLD] -= cost[i];
-        sprintf(gText, g_townCommand[31],
+        sprintf(gText, cTownCommand[31],
                 akCreatureTypeTraits[g_blacksmithMachines[type]].m_name);
         NormalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4588,7 +4588,7 @@ void townManager::DoPortalOfSummoning()
         gpExec->DoDialog(g_recruitUnit);
         delete g_recruitUnit;
     } else {
-        NormalDialog(g_townCommand[30],
+        NormalDialog(cTownCommand[30],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 }
@@ -4603,11 +4603,11 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, unsigned cha
 
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == BLACKSMITH_ID)
-            strcpy(buffer, g_buildingInfoNeutral[type + 19]);
+            strcpy(buffer, cBuildingInfoNeutral[type + 19]);
         else if (buildingId == MARKETPLACE_SILO_ID)
             strcpy(buffer, gBuildingInfoSpecial[type][10]);
         else
-            strcpy(buffer, g_buildingInfoNeutral[buildingId]);
+            strcpy(buffer, cBuildingInfoNeutral[buildingId]);
     } else if (buildingId < DWELLING_0_ID) {
         strcpy(buffer, gBuildingInfoSpecial[type][buildingId - SPECIAL_BUILDING_ID]);
         if (type == TOWN_RAMPART && extended) {
@@ -5973,19 +5973,19 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 
     if (building == HALL_CAPITOL_ID) {
         if (gpGame->player[currentTown->playerOwner].HasCapitol()) {
-            m_rolloverText->SetText(g_hallInfo[0]);
+            m_rolloverText->SetText(cHallInfo[0]);
             return;
         }
     }
     if (building == DOCK_ID) {
         if (!gpTownManager->currTown->CanBuildDock()) {
-            m_rolloverText->SetText(g_hallInfo[1]);
+            m_rolloverText->SetText(cHallInfo[1]);
             return;
         }
     }
 
     if (!gpTownManager->currTown->can_ever_build(building)) {
-        m_rolloverText->SetText(g_hallInfo[2]);
+        m_rolloverText->SetText(cHallInfo[2]);
         return;
     }
 
@@ -6563,40 +6563,40 @@ void TTavernWindow::SetRolloverText(int codeY)
         if (player->recruits[codeY - RECRUIT_0_ID] == -1)
             gText[0] = 0;
         else
-            sprintf(gText, g_tavernInfo[4],
+            sprintf(gText, cTavernInfo[4],
                     gpGame->GetHero(player->recruits[codeY - RECRUIT_0_ID])->name);
         break;
 
     case THIEVES_GUILD_BUTTON_ID:
-        strcpy(gText, g_tavernInfo[5]);
+        strcpy(gText, cTavernInfo[5]);
         break;
 
     case HIRE_BUTTON_ID:
         if (g_currentPlayer->IsLocalHuman()) {
             if (g_currentPlayer->resources[GOLD] < gHeroGoldCost) {
-                strcpy(gText, g_tavernInfo[0]);
+                strcpy(gText, cTavernInfo[0]);
             } else if (g_currentPlayer->numHeroes
                        == playerData::HERO_SLOT_COUNT) {
-                sprintf(gText, g_tavernInfo[1], playerData::HERO_SLOT_COUNT);
+                sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
             } else if (!g_mapTavern
                        && gpTownManager->currTown->occupyingHero != -1) {
-                strcpy(gText, g_tavernInfo[2]);
+                strcpy(gText, cTavernInfo[2]);
             } else if (player->recruits[m_selectedRecruit] == -1) {
                 gText[0] = 0;
             } else {
                 hero* recruit = gpGame->GetHero(player->recruits[m_selectedRecruit]);
-                sprintf(gText, g_tavernInfo[3], recruit->name,
+                sprintf(gText, cTavernInfo[3], recruit->name,
                         recruit->getClassName());
             }
         }
         break;
 
     case RUMOR_PANEL_ID:
-        strcpy(gText, g_tavernInfo[6]);
+        strcpy(gText, cTavernInfo[6]);
         break;
 
     case DIALOG_RETURN_CLOSE:
-        strcpy(gText, g_tavernInfo[7]);
+        strcpy(gText, cTavernInfo[7]);
         break;
 
     default:
@@ -7573,7 +7573,7 @@ MAC_ADDRESS(0x1e0cc8, 0x238)  // anchor-bracket + `ret 4` arity + ShowText tail
 void TCastleWindow::SetRolloverText(message& msg)
 {
     if (msg.codeY > 0x38 && msg.codeY < 0x69) {
-        strcpy(gText, g_castleInfo[(msg.codeY - 0x39) / 8]);
+        strcpy(gText, cCastleInfo[(msg.codeY - 0x39) / 8]);
     } else if (msg.codeY >= 0x11 && msg.codeY <= 0x17) {
         int dwelling = gpTownManager->currentDwellingIDOff[msg.codeY - 0x11];
         if (gpTownManager->currTown->HasBuilding(DWELLING_0_ID + dwelling, true)) {
@@ -7612,7 +7612,7 @@ void TCastleWindow::SetRolloverText(message& msg)
                        g_resourceHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
             break;
         case DIALOG_RETURN_CLOSE:
-            sprintf(gText, g_castleInfo[6], gNeutralBuildingNames[castleType]);
+            sprintf(gText, cCastleInfo[6], gNeutralBuildingNames[castleType]);
             break;
         default:
             strcpy(gText, "");
@@ -8212,7 +8212,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         if (iThievesGuilds < 3)
             goto nextPlayer;
         strcpy(gText,
-               g_personality[gpGame->player[playerIndex].personality]);
+               cPersonality[gpGame->player[playerIndex].personality]);
         Widgets.push_back(new textWidget(
             66 * column + 0xfb, 0x1c4, 0x42, 0x14, gText,
             DATA_COMPGEN(0x0065f2f8, combatChatSmallFont,

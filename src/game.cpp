@@ -9417,10 +9417,10 @@ void game::DoNewTurn()
 
     if (g_currentPlayer->iDeathCountDown >= 0) {
         if (g_currentPlayer->iDeathCountDown == 1) {
-            sprintf(gText, g_newTurn[1],
+            sprintf(gText, cNewTurn[1],
                     g_currentPlayer->GetName());
         } else {
-            sprintf(gText, g_newTurn[0],
+            sprintf(gText, cNewTurn[0],
                     g_currentPlayer->GetName(),
                     g_currentPlayer->iDeathCountDown);
         }
@@ -9457,28 +9457,28 @@ void game::DoNewTurn()
 
     if (week == 1 && giWeekType == weekTypeNormal) {
         if (giMonthType == g_monthEffectNormal) {
-            sprintf(gText, g_newTurn[2], gMonthNames[giMonthTypeExtra]);
+            sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
         } else if (giMonthType == g_monthEffectCreature) {
             strcpy(temp, GetArmyName(giMonthTypeExtra, 1));
             temp[0] = toupper(temp[0]);
-            sprintf(gText, g_newTurn[3],
+            sprintf(gText, cNewTurn[3],
                     GetArmyName(giMonthTypeExtra, 1), temp);
         } else {
-            strcpy(gText, g_newTurn[4]);
+            strcpy(gText, cNewTurn[4]);
         }
     } else {
         switch (giWeekType) {
         case weekTypeNormal:
-            sprintf(gText, g_newTurn[5], gWeekNames[giWeekTypeExtra]);
+            sprintf(gText, cNewTurn[5], gWeekNames[giWeekTypeExtra]);
             break;
 
         case weekTypeCreature:
             strcpy(temp, GetArmyName(giWeekTypeExtra, 1));
-            sprintf(gText, g_newTurn[6], temp, temp);
+            sprintf(gText, cNewTurn[6], temp, temp);
             break;
 
         case weekTypeInfernoGrail:
-            sprintf(gText, g_newTurn[7],
+            sprintf(gText, cNewTurn[7],
                     akCreatureTypeTraits[eCreatureImp].m_name,
                     akCreatureTypeTraits[eCreatureImp].m_name,
                     akCreatureTypeTraits[eCreatureImp].growthRate,
@@ -9787,12 +9787,12 @@ void game::SetSpecialRumour()
             sprintf(cCurRumour,
                     g_generalText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT),
-                    g_directions[iLoc]);
+                    cDirections[iLoc]);
         } else {
             sprintf(cCurRumour,
                     g_generalText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT),
-                    g_directions[iLoc]);
+                    cDirections[iLoc]);
         }
     } else {
         type_point point(ultimateX, ultimateY,
@@ -9800,7 +9800,7 @@ void game::SetSpecialRumour()
         const NewmapCell* cell = gpAdvManager->GetCell(point);
         sprintf(cCurRumour,
                 g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
-                g_rumourTerrainDescriptions[cell->GroundSet]);
+                cRumourTerrainDescriptions[cell->GroundSet]);
     }
 }
 

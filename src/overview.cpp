@@ -942,7 +942,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 
     if (giOverviewType == 0) {
         for (int title = 0; title < 2; title++) {
-            strcpy(gText, g_overviewText[title]);
+            strcpy(gText, cOverviewText[title]);
             textWidgetTitle[title] = new textWidget(
                 titleXOffs[giOverviewType][title], 3,
                 titleWidths[giOverviewType][title], 20, gText,
@@ -953,7 +953,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         }
     } else {
         for (int title = 0; title < 3; title++) {
-            strcpy(gText, g_overviewText[title + 3]);
+            strcpy(gText, cOverviewText[title + 3]);
             textWidgetTitle[title] = new textWidget(
                 titleXOffs[giOverviewType][title], 3,
                 titleWidths[giOverviewType][title], 20, gText,
@@ -1395,19 +1395,19 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             switch (codeY) {
             case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
                 if (bRightMouse)
-                    NormalDialog(g_overviewText[8],
+                    NormalDialog(cOverviewText[8],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
                 if (bRightMouse)
-                    NormalDialog(g_overviewText[9],
+                    NormalDialog(cOverviewText[9],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
                 if (bRightMouse)
-                    NormalDialog(g_overviewText[10],
+                    NormalDialog(cOverviewText[10],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
@@ -1745,13 +1745,13 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
             if (bRightMouse)
-                NormalDialog(g_overviewText[6],
+                NormalDialog(cOverviewText[6],
                              NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
             if (bRightMouse)
-                NormalDialog(g_overviewText[7],
+                NormalDialog(cOverviewText[7],
                              NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
@@ -2157,13 +2157,13 @@ void TOverviewWindow::DoRollover(int codeY)
 
             switch (codeY) {
             case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
-                strcpy(gText, g_overviewText[13]);
+                strcpy(gText, cOverviewText[13]);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
-                strcpy(gText, g_overviewText[14]);
+                strcpy(gText, cOverviewText[14]);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
-                strcpy(gText, g_overviewText[15]);
+                strcpy(gText, cOverviewText[15]);
                 break;
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
@@ -2180,7 +2180,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 4:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(currHero->heroArmy.m_armies[
                             codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID],
                                     2));
@@ -2193,7 +2193,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 4:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(currHero->heroArmy.m_armies[
                                         codeY - OVERVIEW_HERO_ARMY_FIRST_ID],
                                     2));
@@ -2203,37 +2203,37 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 1:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 2:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 3:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         gStatNames[
                             codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID]);
                 break;
 
             case OVERVIEW_HERO_MORALE_ID:
                 if (currHero->GetMorale(NULL, false, true) > 0)
-                    sprintf(gText, g_heroScreen[3]);
+                    sprintf(gText, cHeroScreen[3]);
                 else if (currHero->GetMorale(NULL, false, true) == 0)
-                    sprintf(gText, g_heroScreen[4]);
+                    sprintf(gText, cHeroScreen[4]);
                 else
-                    sprintf(gText, g_heroScreen[5]);
+                    sprintf(gText, cHeroScreen[5]);
                 break;
 
             case OVERVIEW_HERO_LUCK_ID:
                 if (currHero->GetLuck(NULL, false, true) > 0)
-                    sprintf(gText, g_heroScreen[6]);
+                    sprintf(gText, cHeroScreen[6]);
                 else if (currHero->GetLuck(NULL, false, true) == 0)
-                    sprintf(gText, g_heroScreen[7]);
+                    sprintf(gText, cHeroScreen[7]);
                 else
-                    sprintf(gText, g_heroScreen[8]);
+                    sprintf(gText, cHeroScreen[8]);
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
-                sprintf(gText, g_heroScreen[27]);
+                sprintf(gText, cHeroScreen[27]);
                 break;
             case OVERVIEW_HERO_LEVEL_ID:
-                sprintf(gText, g_heroScreen[9]);
+                sprintf(gText, cHeroScreen[9]);
                 break;
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, g_heroScreen[22]);
+                sprintf(gText, cHeroScreen[22]);
                 break;
 
             // Retail's compressed table and Mac 0x13a0f8/0x13a14c
@@ -2249,7 +2249,7 @@ void TOverviewWindow::DoRollover(int codeY)
                 int nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
                 if (nth < currHero->numSSs) {
                     int skill = currHero->GetNthSS(nth);
-                    sprintf(gText, g_heroScreen[21],
+                    sprintf(gText, cHeroScreen[21],
                             gSecondarySkillLevels[
                                 currHero->get_secondary_skill(TSecondarySkill(skill)) - 1],
                             akSSkillTraits[skill].m_name);
@@ -2341,7 +2341,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 4:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(currTown->get_army().m_armies[
                             codeY
                             - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID],
@@ -2355,7 +2355,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 4:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(currTown->get_army().m_armies[
                             codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID],
                                     2));
@@ -2370,7 +2370,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 6:
                 if (currTown->occupyingHero < 0)
                     break;
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(
                             gpGame->GetHero(currTown->occupyingHero)
                                 ->heroArmy.m_armies[
@@ -2388,7 +2388,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 6:
                 if (currTown->occupyingHero < 0)
                     break;
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(
                             gpGame->GetHero(currTown->occupyingHero)
                                 ->heroArmy.m_armies[
@@ -2411,7 +2411,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 11:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 13:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID], 1));
                 break;
 
@@ -2429,7 +2429,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 11:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID], 1));
                 break;
 
@@ -2477,7 +2477,7 @@ void TOverviewWindow::DoRollover(int codeY)
 
             case OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID:
-                sprintf(gText, g_heroScreen[1],
+                sprintf(gText, cHeroScreen[1],
                         GetArmyName(currTown->summoningType, 1));
                 break;
 
@@ -2489,10 +2489,10 @@ void TOverviewWindow::DoRollover(int codeY)
     } else {
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
-            strcpy(gText, g_overviewText[11]);
+            strcpy(gText, cOverviewText[11]);
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
-            strcpy(gText, g_overviewText[12]);
+            strcpy(gText, cOverviewText[12]);
             break;
 
         case OVERVIEW_MINE_FIRST_ID:

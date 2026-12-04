@@ -4524,7 +4524,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         smallFont->DrawBoundedString(dateBuf,
             gpWindowManager->screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
-    smallFont->DrawBoundedString(g_difficulty[hdr->iDifficulty],
+    smallFont->DrawBoundedString(cDifficulty[hdr->iDifficulty],
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     char ratingBuf[256];
     sprintf(ratingBuf, DATA_COMPGEN(0x006831e4, percentFormat, "%d%%"),

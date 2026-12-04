@@ -2106,27 +2106,27 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
     if (down_click && right_click) {
         switch (m_resource) {
         case RES_GOOD_LUCK:
-            NormalDialog(g_luckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
+            NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_NEUTRAL_LUCK:
-            NormalDialog(g_luckInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
+            NormalDialog(cLuckInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_BAD_LUCK:
-            NormalDialog(g_luckInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
+            NormalDialog(cLuckInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_GOOD_MORALE:
-            NormalDialog(g_moraleInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
+            NormalDialog(cMoraleInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_NEUTRAL_MORALE:
-            NormalDialog(g_moraleInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
+            NormalDialog(cMoraleInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_BAD_MORALE:
-            NormalDialog(g_moraleInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
+            NormalDialog(cMoraleInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         case RES_EXPERIENCE:
@@ -3178,19 +3178,19 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
     std::string text;
 
     if (morale > 0) {
-        text = format_string(g_moraleInfo[3], g_moraleInfo[0]);
+        text = format_string(cMoraleInfo[3], cMoraleInfo[0]);
         icon = RES_GOOD_MORALE;
     } else if (morale == 0) {
-        text = format_string(g_moraleInfo[3], g_moraleInfo[1]);
+        text = format_string(cMoraleInfo[3], cMoraleInfo[1]);
         icon = RES_NEUTRAL_MORALE;
     } else {
-        text = format_string(g_moraleInfo[3], g_moraleInfo[2]);
+        text = format_string(cMoraleInfo[3], cMoraleInfo[2]);
         icon = RES_BAD_MORALE;
     }
 
     std::string modifiers = thisHero->get_morale_description();
     if (modifiers.length() == 0)
-        text += g_moraleInfo[23];
+        text += cMoraleInfo[23];
     else
         text += modifiers;
 
@@ -3207,19 +3207,19 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
     int luck = thisHero->GetLuck(NULL, false, true);
 
     if (luck > 0) {
-        sprintf(gText, g_luckInfo[3], g_luckInfo[0]);
+        sprintf(gText, cLuckInfo[3], cLuckInfo[0]);
         icon = RES_GOOD_LUCK;
     } else if (luck == 0) {
-        sprintf(gText, g_luckInfo[3], g_luckInfo[1]);
+        sprintf(gText, cLuckInfo[3], cLuckInfo[1]);
         icon = RES_NEUTRAL_LUCK;
     } else {
-        sprintf(gText, g_luckInfo[3], g_luckInfo[2]);
+        sprintf(gText, cLuckInfo[3], cLuckInfo[2]);
         icon = RES_BAD_LUCK;
     }
 
     std::string modifiers = thisHero->get_luck_description();
     if (modifiers.length() == 0)
-        strcat(gText, g_luckInfo[18]);
+        strcat(gText, cLuckInfo[18]);
     else
         strcat(gText, modifiers.c_str());
 
@@ -3583,7 +3583,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                 "%d"), iBase);
             break;
         case CONGRATS_COLUMN_DIFFICULTY:
-            strcpy(temp, g_difficulty[gpGame->sSetup.difficulty]);
+            strcpy(temp, cDifficulty[gpGame->sSetup.difficulty]);
             break;
         case CONGRATS_COLUMN_SCORE:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
@@ -3635,7 +3635,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                         break;
                     case CONGRATS_COLUMN_DIFFICULTY:
                         strcpy(temp,
-                               g_difficulty[gpGame->sSetup.difficulty]);
+                               cDifficulty[gpGame->sSetup.difficulty]);
                         break;
                     case CONGRATS_COLUMN_SCORE:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,

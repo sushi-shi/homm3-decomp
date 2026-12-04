@@ -1191,11 +1191,11 @@ std::string armyGroup::get_morale_description(
     unsigned char groupAlignments) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
-        return g_moraleInfo[27];
+        return cMoraleInfo[27];
 
     // Indexed, not a named `const TCreatureTypeTraits&`.
     if (akCreatureTypeTraits[creature].attributes & creatureNoMorale)
-        return g_moraleInfo[28];
+        return cMoraleInfo[28];
 
     int currentMorale = GetMorale(
         ownerHero, ownerTown, other_hero, other_group, false,
@@ -1210,19 +1210,19 @@ std::string armyGroup::get_morale_description(
         int alignment = classifyTownAlignment(gpGame->getAlignment(creature));
         if (alignment == moralAlignmentGood) {
             --morale;
-            result += g_moraleInfo[38];
+            result += cMoraleInfo[38];
         } else if (alignment == moralAlignmentEvil) {
             ++morale;
-            result += g_moraleInfo[39];
+            result += cMoraleInfo[39];
         }
     } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
         int alignment = classifyTownAlignment(gpGame->getAlignment(creature));
         if (alignment == moralAlignmentGood) {
             ++morale;
-            result += g_moraleInfo[41];
+            result += cMoraleInfo[41];
         } else if (alignment == moralAlignmentEvil) {
             --morale;
-            result += g_moraleInfo[40];
+            result += cMoraleInfo[40];
         }
     }
 
@@ -1246,21 +1246,21 @@ std::string armyGroup::get_morale_description(
             penalty = -3;
         else
             penalty = 2 - numAlignments;
-        result += format_string(g_moraleInfo[29],
+        result += format_string(cMoraleInfo[29],
                                 numAlignments, penalty);
     } else if (numAlignments == 1) {
-        result += g_moraleInfo[30];
+        result += cMoraleInfo[30];
     }
 
     if (HasSomeUndead())
-        result += g_moraleInfo[31];
+        result += cMoraleInfo[31];
 
     TCreatureType angel_type;
     if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel)) {
         angel_type = eCreatureAngel;
         if (IsMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
-        result += format_string(g_moraleInfo[32],
+        result += format_string(cMoraleInfo[32],
                                 GetArmyName(angel_type, 2));
     }
 
@@ -1272,7 +1272,7 @@ std::string armyGroup::get_morale_description(
             dragonType = eCreatureGhostDragon;
         if (dragonType != eCreatureNone)
             result += format_string(
-                g_moraleInfo[33],
+                cMoraleInfo[33],
                 GetArmyName(dragonType, 2));
     }
 
@@ -1289,7 +1289,7 @@ std::string armyGroup::get_morale_description(
     if (creature == eCreatureMinotaur
         || creature == eCreatureMinotaurKing) {
         if (currentMorale < 1) {
-            result += format_string(g_moraleInfo[35],
+            result += format_string(cMoraleInfo[35],
                                     GetArmyName(creature, 2));
             currentMorale = 1;
         }
@@ -1301,7 +1301,7 @@ std::string armyGroup::get_morale_description(
                             eArtifactSpiritOfOppression))) {
         if (currentMorale > 0) {
             result = format_string(
-                g_moraleInfo[34],
+                cMoraleInfo[34],
                 akArtifactTraits[eArtifactSpiritOfOppression].m_name);
             currentMorale = 0;
         }
@@ -1309,7 +1309,7 @@ std::string armyGroup::get_morale_description(
 
     morale -= currentMorale;
     if (morale)
-        result += format_string(g_moraleInfo[36], morale);
+        result += format_string(cMoraleInfo[36], morale);
 
     return result;
 }
@@ -1329,13 +1329,13 @@ std::string armyGroup::get_luck_description(
     const armyGroup* enemyGroup, int magicTerrain) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
-        return g_luckInfo[22];
+        return cLuckInfo[22];
 
     if ((ourHero && ourHero->IsWieldingArtifact(
                         eArtifactHourglassOfTheEvilHour))
         || (enemyHero && enemyHero->IsWieldingArtifact(
                            eArtifactHourglassOfTheEvilHour))) {
-        return format_string(g_luckInfo[23],
+        return format_string(cLuckInfo[23],
                              akArtifactTraits[
                                  eArtifactHourglassOfTheEvilHour].m_name);
     }
@@ -1352,7 +1352,7 @@ std::string armyGroup::get_luck_description(
         if (classifyTownAlignment(gpGame->getAlignment(creature))
             == moralAlignmentNeutral) {
             luck -= 2;
-            result += g_luckInfo[24];
+            result += cLuckInfo[24];
         }
     }
 
@@ -1363,7 +1363,7 @@ std::string armyGroup::get_luck_description(
         if (enemyGroup->IsMember(eCreatureArchDevil))
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
-            result += format_string(g_moraleInfo[33],
+            result += format_string(cMoraleInfo[33],
                                     GetArmyName(devilType, 2));
     }
 
@@ -1384,7 +1384,7 @@ std::string armyGroup::get_luck_description(
 
     luck -= currentLuck;
     if (luck)
-        result += format_string(g_moraleInfo[36], luck);
+        result += format_string(cMoraleInfo[36], luck);
 
     return result;
 }
