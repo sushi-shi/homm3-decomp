@@ -157,9 +157,6 @@ src/rmg_support.cpp	bound	4	*reflection < 4*	the four line reflections of g_rmgL
 src/rmg_terrain.cpp	bound	4	for (i = 0; i < 4; ++i) {	the four flips or diagonal offsets of the terrain pattern tables it walks
 *	bound	*	*Random(1, 100) [<>]*	a percentage roll: the chance in percent of a game rule (creature ability, AI choice, sound cue); no domain names it
 src/army.cpp	bound	14	*iBodiesInHex < 14*	the capacity of a hex's corpse rows (hexcell::deadArmyGroup/deadArmyIndex/deadPartOfDouble[14]); no named count
-src/army.cpp	dimension	4	static const * skill_value[[]4]*	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
-src/army.cpp	dimension	4	static const int double_chance[[]4]*	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
-src/army.cpp	dimension	4	static const TWallTargetId g_walls[[]4]*	a retail data table's length (DATA on the line above; Dreamcast `walls` has the count 4)
 src/army.cpp	bound	10	if (num > 10) {	the damage roll's sample cap: a stack above ten rolls ten creatures and scales the sum (game rule)
 src/army.cpp	bound	10	for (int i = 0; i < 10; i++)	the damage roll's sample cap: a stack above ten rolls ten creatures and scales the sum (game rule)
 src/army.cpp	bound	50	long amount = heal > 50 ? 50 : heal;	the Elixir of Life's per-turn regeneration cap in hit points (game rule)
@@ -257,7 +254,6 @@ include/palette.h	dimension	256	*[[]256]*	the 256 entries of an 8-bit palette (r
 include/palette.h	dimension	3	unsigned char m_data[[]256][[]3];	one RGB triple per palette entry (retail layout)
 include/spells.h	dimension	*	extern unsigned char g_bolt*Colors[[]*][[]*];	a retail data table's shape: its initializer (spells.cpp) and the image's data layout fix it; the inner 3 is one RGB triple
 src/spells.cpp	dimension	*	unsigned char g_bolt*Colors[[]*][[]*] = {	a retail data table's shape (DATA on the line above): its initializer and the image's data layout fix it; the inner 3 is one RGB triple
-src/spells.cpp	dimension	15	static const int iOff[[]15][[]2] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
 src/spells.cpp	bound	15	} else if (remaining < 15) {	the lightning bolt's arrival distance in pixels (animation tuning)
 src/spells.cpp	bound	20	*(segmentLength > 20) + 2*	the chain-lightning bolt's width step by segment length in pixels (animation tuning)
 src/spells.cpp	bound	3	for (int pass = 0; pass < 3; ++pass) {	the earthquake animation's three shake passes (animation tuning)

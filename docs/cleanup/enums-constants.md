@@ -221,8 +221,8 @@ name of its domain, kept as a number with a row in
 `config/reviews/literals.tsv` (globs over file, context, spelling and
 source line, plus the reason; the tool hides kept literals, `--kept` lists
 them, `--stale-reviews` finds rows that keep nothing), or left open. Start:
-2,114 ranked. Now (lane C2, 2026-12-04): 104 open, 1,877 kept, 133
-replaced by names. Every reviewed file is decided.
+2,114 ranked. Now (lane C2, 2026-12-04): 79 open (all in non-exact functions), 1,865
+kept, 170 replaced by names. Every reviewed file is decided.
 
 Replaced (each object-identical in every unit of every image that compiles
 the file): text tables by primary skill, terrain and town type; the moat
@@ -267,12 +267,10 @@ precede `CASTLE_HALL_SLOT_COUNT`; headers that do not see the owning count
 `mapcell.h`, `puzzlewindow.h`, `savegame.h`, `spelldefs.cpp`, `terrain.h`)
 keep the number with the name in the reason.
 
-Left open on purpose (104): 86 literals in non-exact functions or
-functions whose CUR is below MAX (rmg 24, townmgr 15, ai_player 7, kb 6,
-game, combatresultswindow and others; the matching lanes own those
-bodies; two named candidates there: `bitset<129>` in game.cpp 0x4c2450
-and rmg.cpp 0x549cb0 is `kNumABArtifacts`, ai.cpp's 64-slot backpack loop
-is `HERO_BACKPACK_CAPACITY`), and 18 for lane M: the per-side stack loops
-and `numArmies` caps (20) in cmbtmgr, command, drawing and spells are
-Dreamcast `combatManager::MAX_COMBAT_ARMIES`, the wall-image loops (5)
-`MAX_WALL_LEVELS`. Widget ids stay with lane M.
+Left open on purpose (79): literals in non-exact functions or functions
+whose CUR is below MAX (rmg 24, townmgr 15, ai_player 7, kb 6, game,
+combatresultswindow and others); the matching lanes own those bodies.
+Lane M's 18 were applied as Dreamcast `combatManager::MAX_COMBAT_ARMIES`
+and `MAX_WALL_LEVELS`; game.cpp's and rmg.cpp's `bitset<129>` became
+`kNumABArtifacts` and ai.cpp's backpack scan `HERO_BACKPACK_CAPACITY`
+(objects identical). Widget ids stay with lane M.
