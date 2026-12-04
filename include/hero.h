@@ -9,6 +9,7 @@
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "artifact.h"
+#include "csprite.h"
 #include "heroid.h"
 #include "herospec.h"
 #include "mapcell.h"

@@ -5,10 +5,6 @@
 #include "csprite.h"
 
 #include "cspriteframe.h"
-// hero_seqid, whose members GetSequenceName spells. Not through hero.h: the
-// editors link this object from the Libraries archive and it runs no <string>
-// guard there, and hero.h's includes (artifact.h, mapcell.h) reach <istream>.
-#include "herotraits.h"
 #include "palette.h"
 
 // DC's const draw/accessor bodies first test *Sp_loaded (object +0x20) and
