@@ -32,7 +32,6 @@ src/singleselectionwindow.cpp	bound	164	*	the hero portrait cache's length (Hero
 src/singleselectionwindow.cpp	size	0x3c	*	the width of the saved-game header's map file name field (retail layout)
 src/singleselectionwindow.cpp	bound	5	for (int * = 0; * < 5; ++*) {	how many game headers one transfer step sends (retail batch size)
 src/singleselectionwindow.cpp	bound	75	*ElapsedSince(m_lastSendTime) < 75*	the header transfer's pacing delay in milliseconds
-src/singleselectionwindow.cpp	size	111	Widgets.reserve(111);	the widget count the window reserves (retail capacity, not a widget id)
 src/singleselectionwindow.cpp	bound	51	*Random(1, 100) < 51*	a 50% roll between the two background pictures
 src/singleselectionwindow.cpp	bound	*	*m_saved.version*	saved-game format version numbers, compared as numbers by the header reader
 src/singleselectionwindow.cpp	bound	11	*Type <= 11*	the last victory-condition icon frame: types 0..11 have an icon, eVCSurviveTime (12) has none; a frame bound of the def, not a condition-type limit
@@ -233,8 +232,6 @@ include/cmbtmgr.h	dimension	*	*; // 0x63*	a retail data table's length: its init
 include/cmbtmgr.h	dimension	*	*; *// 0x63*	a retail data table's length: its initializer (cmbtmgr.cpp) and the image's data layout fix it
 include/cmbtmgr.h	dimension	3	static const float CombatSpeedMod[[]3];	the three combat animation speeds (DC public CombatSpeedMod[3])
 include/cmbtmgr.h	dimension	8	signed char m_extraHexOffsets[[]8];	the capacity of an obstacle's extra-hex offset list (retail layout)
-include/cmbtmgr.h	dimension	25	short m_blockedSquares[[]25];	the capacity of an obstacle's blocked-hex list (Dreamcast type 0x4328: 25 entries)
-include/cmbtmgr.h	dimension	5	const char* m_filenames[[]5];	the five wall-damage images of a wall section's traits (retail layout); see MAX_WALL_LEVELS (lane M)
 src/hero.cpp	bound	*	*GetNumberOfRows() < *	the row count of the text resource this loader reads (MOVEMENT.TXT, BALLIST.TXT); the TXT file fixes it
 src/hero.cpp	bound	20	for (i = 0; i <= 20; ++i)	the row count of the text resource this loader reads (MOVEMENT.TXT: type_movement_constants::m_land[21])
 src/hero.cpp	bound	4	for (i = 0; i < 4; ++i) {	the row count of the text resource this loader reads (BALLIST.TXT: g_ballisticsTraits[4], one row per mastery)
@@ -251,7 +248,6 @@ src/hero.cpp	dimension	15	int counts[[]15];	one count per artifact slot class (m
 src/hero.cpp	template	*	*std::bitset<*>::*	the width of the compiler-generated bitset instantiation this body reproduces (VA_COMPGEN)
 src/hero.cpp	template	48	*readPackedBits<48>*	the width of hero::TownSpecialGrantedMask (Dreamcast std::bitset<48>)
 include/hero.h	template	48	std::bitset<48> TownSpecialGrantedMask;*	the width of the town-special grant mask (Dreamcast std::bitset<48>)
-include/hero.h	dimension	15	unsigned char m_artifactSlotCounts[[]15];*	one count per artifact slot class (retail layout at +0x1c5); no named class count
 include/hero.h	bound	99	if (stats[[]skill] > 99)	the displayed primary-skill ceiling (game rule)
 include/hero.h	dimension	21	int m_land[[]21];	the row count of MOVEMENT.TXT's land costs this table holds
 include/hero.h	dimension	4	int m_sea[[]4];	the row count of MOVEMENT.TXT's sea costs this table holds
@@ -274,9 +270,6 @@ include/terrain.h	template	10	static std::bitset<10> k*Mask = std::bitset<10>(1)
 include/customcampaign_legacy.h	*	*	*// +0x*	a retail save-record extent, fixed by the layout offsets in its comment (legacy campaign record: eight campaigns of up to 32 maps)
 include/town.h	dimension	14	short population[[]14];	TOWN_DWELLING_SLOTS names the value, but ETownConstants follows the class (retail layout)
 include/town.h	dimension	14	long generator_bonus[[]14];	TOWN_DWELLING_SLOTS names the value, but ETownConstants follows the class (retail layout)
-include/town.h	dimension	14	static int s_dwellingCosts[[]kNumTownTypes][[]14][[]NUM_RESOURCES];	TOWN_DWELLING_SLOTS names the value (the definition in town.cpp spells it), but ETownConstants follows the class
-include/town.h	dimension	4	static type_horde_effect s_constHordeEffects[[]kNumTownTypes][[]4];	TOWN_HORDE_SLOTS names the value, but ETownConstants follows the class
-include/town.h	dimension	9	static int s_specialBuildingCosts[[]kNumTownTypes][[]9][[]NUM_RESOURCES];	the nine special buildings of a town's cost table (BUILDING.TXT rows); no named count
 include/town.h	dimension	[56]	ESpellId townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
 include/town.h	dimension	5	signed char maxTownSpellAvailable[[]5];	one entry per mage guild level (five levels); no named count
 include/town.h	dimension	4	extern const char* gTownSizeNames[[]4];	the four town hall levels (village, town, city, capitol); text.cpp owns the definition
@@ -285,7 +278,6 @@ include/town.h	dimension	5	extern signed char gSpellLimits[[]5];	one spell count
 src/town.cpp	bound	4	for (i = 0; i < 4; ++i) {	a creature generator's four creature slots (generator::type[4])
 src/town.cpp	bound	4	for (int tier = 0; tier < 4; tier++) {	the four tiers of a neutral town's starting garrison (g_townInitArmyChance[4])
 src/town.cpp	bound	9	for (int special = 0; special < 9; ++special) {	the nine special buildings of a town's cost table (s_specialBuildingCosts[..][9])
-src/town.cpp	dimension	9	int town::s_specialBuildingCosts[[]kNumTownTypes][[]9][[]NUM_RESOURCES];	the nine special buildings of a town's cost table (BUILDING.TXT rows); no named count
 src/town.cpp	bound	5	for (int level = 1; level <= 5; ++level) {	the mage guild's five levels (in a non-exact function: left to the matching lane)
 include/castle.h	dimension	*	extern unsigned char g_*Spec*Screen[[]*	kNumTownTypes x CASTLE_HALL_SLOT_COUNT, as the definition (castle.cpp) spells them: CASTLE_HALL_SLOT_COUNT is declared below these externs and town_type.h is not visible in castle.h
 include/castle.h	dimension	10	extern const char* cHallInfo[[]10];	the hall screen's ten info strings (retail data 0x6a7428..0x6a744c)
@@ -346,7 +338,6 @@ src/remote.cpp	bound	5	*retries [<>]= 5*	the network send's retry limit
 src/remote.cpp	bound	20	*msgCount >= 20*	the capacity of the chat message list (msgArray[20])
 src/remote.cpp	bound	20	*i < 20; i++*	the capacity of the chat message list (msgArray[20])
 src/remote.cpp	dimension	20	int lineCounts[[]20];	one line count per chat message (msgArray[20])
-src/remote.cpp	size	127	*m_text, chatText, 127);	the chat message text's capacity less its terminator (m_text[128])
 src/remote.cpp	bound	200	*ElapsedSince(lastTick) >= 200*	the network wait animation's frame interval in milliseconds
 src/remote.cpp	bound	3	*attempt < 3*	the session enumeration's retry limit
 src/remote.cpp	bound	2000	*timeLeft >= 2000*	the turn timer's last-warning threshold in milliseconds
@@ -386,7 +377,6 @@ src/editor/ObjectPaletteWnd.cpp	bound	3	*col < 3; tool++*	the object palette's t
 src/editor/Tile.cpp	bound	4	for (tilesetNum = 0; tilesetNum < 4; tilesetNum++) {	one tileset per river type but eRiverNone (kNumRiverTypes - 1): the extent of apAutoRiverTilesetSprite[4]
 src/editor/Tile.cpp	bound	3	for (tilesetNum = 0; tilesetNum < 3; tilesetNum++) {	one tileset per road type but eRoadNone (kNumRoadTypes - 1): the extent of apAutoRoadTilesetSprite[3]
 src/campaign_editor/*	bound	*	*ersion [=<>!]=*	a campaign-file format version number (the campaign format has no named versions)
-src/campaign_editor/*	bound	*	*ersion [<>] *	a campaign-file format version number (the campaign format has no named versions)
 src/campaign_editor/CampaignDoc.cpp	bound	4	*name.GetLength() - dot <= 4*	a file extension's length with its dot (".h3c")
 src/campaign_editor/CampaignEditor.cpp	bound	16	*BITSPIXEL) < 16*	the colour depth the editor requires in bits per pixel (16-bit high colour)
 src/campaign_editor/CampaignEditor.cpp	dimension	256	TCHAR message[[]256];	a message buffer's capacity (stack frame)
@@ -532,11 +522,9 @@ src/initialize.cpp	dimension	*	create_included_mask(g_town*IncludeList, town::in
 src/lodfile.cpp	bound	4	if (end - begin > 4) {	a file extension's length with its dot
 src/mousemgr.cpp	bound	600	*600*	the screen height in pixels (800 x 600)
 src/quicktownwindow.cpp	dimension	3	EGameResource resource[[]3];	the three resources a quick town view lists (layout)
-src/scenarioinfo.cpp	bound	111	for (int i = 107; i <= 111; ++i)	the difficulty widget ids 107..111 (lane M owns widget ids)
 src/seerhut.cpp	bound	*	*version*	a saved-game format version number (the save format has no named versions)
 src/seerhut.cpp	bound	999	*999*	the hero's mana ceiling from a reward (game rule)
 src/singleselectionpopups.cpp	bound	3	for (slot = 0; slot < 3; ++slot) {	the popup's three slots (layout)
-src/spellbookwindow.cpp	bound	377	*row < 377; row += 96*	the spell book page's three icon rows (89, 185, 281; layout)
 src/spellbookwindow.cpp	bound	5	if (tab >= 5)	the spell book's five school tabs (four schools and all)
 src/swapmgr.cpp	bound	5	*5*	the five backpack slots the hero-meeting screen shows
 src/systemoptionswindow.cpp	bound	10	*Slot < 10*	the ten volume steps of the music and effects sliders
@@ -549,3 +537,11 @@ src/winmgr.cpp	bound	*	*frame < *	the frame count of a window animation (layout)
 src/winmgr.cpp	bound	3	for (int shift = 0; shift < 3; shift++) {	the three RGB channels a colour conversion shifts
 src/rmg.cpp	bound	3	*bestValuePerCell < 3 * valuePerCell / 4*	the generator's three-quarter value threshold
 src/creature_bank.cpp	bound	13	*GetNumberOfRows() < 13*	the row count of the creature bank text resource this loader reads
+include/cmbtmgr.h	dimension	25	short blockedSquares[[]25];	the capacity of an obstacle's blocked-hex list (Dreamcast type 0x4328: 25 entries)
+include/cmbtmgr.h	dimension	5	const char* filenames[[]5];	the five wall-damage images of a wall section's traits (retail layout); see MAX_WALL_LEVELS (lane M)
+include/hero.h	dimension	15	unsigned char m_lockedSlotCounts[[]15];*	one count per artifact slot class (retail layout at +0x1c5); no named class count
+include/town.h	dimension	4	static type_horde_effect const_horde_effects[[]kNumTownTypes][[]4];	TOWN_HORDE_SLOTS names the value, but ETownConstants follows the class
+include/town.h	dimension	14	static int DwellingCosts[[]kNumTownTypes][[]14][[]NUM_RESOURCES];	TOWN_DWELLING_SLOTS names the value (the definition in town.cpp spells it), but ETownConstants follows the class
+include/town.h	dimension	9	static int SpecialBuildingCosts[[]kNumTownTypes][[]9][[]NUM_RESOURCES];	the nine special buildings of a town's cost table (BUILDING.TXT rows); no named count
+src/town.cpp	dimension	9	int town::SpecialBuildingCosts[[]kNumTownTypes][[]9][[]NUM_RESOURCES];	the nine special buildings of a town's cost table (BUILDING.TXT rows); no named count
+src/remote.cpp	size	127	*.sText, chatText, 127);	the chat message text's capacity less its terminator (sText[128])
