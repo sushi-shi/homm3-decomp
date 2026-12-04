@@ -121,7 +121,6 @@ const int g_savedHeroNone = 0xff;
 const int g_savedConditionNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
-const int g_heroPre25FirstRemap = 0x92;
 const int g_heroPre25SecondRemap = 0x9c;
 const int g_mapVersionOldCampaignHeroIds = 14;
 const int g_saveVersionLossHeroCoordinates = 16;
@@ -138,7 +137,6 @@ const int g_campaignVictoryOverrideDays = 112;
 DATA(0x0063e65c) static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
-const int g_weekNameLast = 14;
 const int g_weeksPerMonth = 4;
 const int g_specialWeekRollMax = 4;
 const int g_creatureWeekGrowthBonus = 5;
@@ -148,9 +146,6 @@ const int g_monthEffectPlague = 2;
 const int g_monthRollMax = 10;
 const int g_monthNormalRollMax = 5;
 const int g_monthCreatureRollMax = 9;
-// The last index of text.cpp's ten gMonthNames, the normal month's name.
-const int g_monthNameLast = 9;
-const int g_monthCreatureTableLast = 11;
 const int g_monthMonsterSpawnRollMax = 200;
 const int g_monthMonsterDispositionMax = 10;
 const int g_rumourMapThreshold = 33;
@@ -180,13 +175,6 @@ const int g_specialRumourLocationChance = 50;
 // loop works over the 47 pieces below the last one.
 const int g_obeliskCount = 48;
 const int g_puzzlePlaceablePieces = 47;
-
-// The Dreamcast enum leaves 18/19 unnamed, but retail's own diagnostics at
-// 0x677e38/0x677db0 call these exact switch values CREATURE_GENERATOR_2 and
-// CREATURE_GENERATOR_3. Keep the PC-only names scoped to their sole consumer
-// instead of rewriting the cross-build enum roster in mapcell.h.
-const int g_retailCreatureGenerator2 = 18;
-const int g_retailCreatureGenerator3 = 19;
 
 // Random-map placeholder domains recovered from RandomizeEvents' retail
 // switch. They are source-local because no cross-TU enum identity survives.
@@ -1137,7 +1125,7 @@ int __fastcall readHeroId(TAbstractFile* infile, int mapVersion)
         return -1;
     if (mapVersion == g_mapVersionOldCampaignHeroIds) {
         if (heroId == g_savedHeroPre25First)
-            return g_heroPre25FirstRemap;
+            return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
             return g_heroPre25SecondRemap;
     }
@@ -1153,7 +1141,7 @@ int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion)
         return -1;
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
-            return g_heroPre25FirstRemap;
+            return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
             return g_heroPre25SecondRemap;
     }
@@ -1167,7 +1155,7 @@ static int loadHeroIdShort(TAbstractFile* infile, int saveVersion)
     int heroId = readValue<short>(infile);
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
-            heroId = g_heroPre25FirstRemap;
+            heroId = eHeroCatherine;
         else if (heroId == g_savedHeroPre25Second)
             heroId = g_heroPre25SecondRemap;
     }
@@ -4536,7 +4524,7 @@ void game::RandomizeEvents()
                     ClaimGenerator(id, generatorPool[id].get_owner());
                     break;
 
-                case g_retailCreatureGenerator2:
+                case CREATURE_GENERATOR_2:
                     sprintf(gText,
                             DATA_COMPGEN(0x00677e38, invalidCreatureGenerator2Format,
                                 "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
@@ -4546,7 +4534,7 @@ void game::RandomizeEvents()
                             "Invalid Generator"), MB_OK);
                     break;
 
-                case g_retailCreatureGenerator3:
+                case CREATURE_GENERATOR_3:
                     sprintf(gText,
                             DATA_COMPGEN(0x00677db0, invalidCreatureGenerator3Format,
                                 "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
@@ -7360,7 +7348,7 @@ void game::PerWeek()
     alternateBonus = eCreatureNone;
 
     giWeekType = weekTypeNormal;
-    giWeekTypeExtra = Random(0, g_weekNameLast);
+    giWeekTypeExtra = Random(0, sizeof(gWeekNames) / sizeof(gWeekNames[0]) - 1);
     bonusAmount = g_creatureWeekGrowthBonus;
 
     if (week != g_weeksPerMonth
@@ -7535,13 +7523,13 @@ void game::PerMonth()
     } else if (monthRoll > g_monthNormalRollMax && !is_tutorial) {
         if (monthRoll <= g_monthCreatureRollMax) {
             giMonthType = g_monthEffectCreature;
-            giMonthTypeExtra = giMonType[Random(0, g_monthCreatureTableLast)];
+            giMonthTypeExtra = giMonType[Random(0, sizeof(giMonType) / sizeof(giMonType[0]) - 1)];
         } else {
             giMonthType = g_monthEffectPlague;
         }
     } else {
         giMonthType = g_monthEffectNormal;
-        giMonthTypeExtra = Random(0, g_monthNameLast);
+        giMonthTypeExtra = Random(0, sizeof(gMonthNames) / sizeof(gMonthNames[0]) - 1);
     }
 
     for (i = 0; i < townPool.size(); ++i) {

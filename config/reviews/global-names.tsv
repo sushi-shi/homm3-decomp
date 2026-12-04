@@ -842,3 +842,78 @@ g_teamCountRadioIds	no-native-counterpart		The six IDs at 0x53b570 bind the radi
 g_teamRadioIds	no-native-counterpart		At 0x53b490 each player has a separate row of team radio IDs.
 g_townTypeCheckIds	no-native-counterpart		The town-indexed MFC checkbox IDs at 0x53ac08 bind the permitted towns for the player.
 g_treasureResourceControlIds	no-native-counterpart		Each treasure resource has an edit and spin control in the map editor table at 0x53f3e8.
+g_savedCreatureNone	no-native-counterpart		generator::load compares a creature slot's serialized byte with 0xff at 0x4b861c and converts that value to eCreatureNone.
+g_savedMapCoordinateNone	no-native-counterpart		The Grail victory-condition reader compares the separate town X, Y and Z bytes with 0xff at 0x4c338a, 0x4c33b0 and 0x4c33d6 before expanding each missing coordinate to -1.
+g_savedHeroNone	no-native-counterpart		readHeroId and loadHeroId recognize the empty hero byte 0xff at 0x4ba1da and 0x4ba22a before checking legacy roster IDs.
+g_savedConditionNone	no-native-counterpart		NewSMapHeader::Read skips the victory or loss payload when its serialized type byte equals 0xff at 0x4c46e8 or 0x4c4771.
+g_savedHeroPre25First	no-native-counterpart		Both hero readers compare the legacy roster input with 0x80 at 0x4ba1ee and 0x4ba23e before translating Catherine's ID.
+g_savedHeroPre25Second	no-native-counterpart		Both hero readers compare the second legacy input with 0x81 at 0x4ba1ff and 0x4ba24f before returning the Complete-format value 0x9c.
+g_heroPre25SecondRemap	no-native-counterpart		readHeroId and loadHeroId return the literal 0x9c at 0x4ba206 and 0x4ba256 for old hero byte 0x81. This is a conversion result in the file format.
+g_mapVersionOldCampaignHeroIds	no-native-counterpart		readHeroId compares the map version with 14 at 0x4ba1e9 and performs the two campaign hero translations only on equality.
+g_saveVersionLossHeroCoordinates	no-native-counterpart		The loss-condition loader tests for save revision 16 at 0x4c3de0. This revision stores three coordinates for the loss hero where the other reader path consumes a hero ID.
+g_saveVersionCompleteHeroRoster	no-native-counterpart		loadHeroId compares the save version with 25 at 0x4ba239. Revisions at or above that boundary already use the newer hero IDs.
+g_saveVersionMaxHeroLevel	no-native-counterpart		NewSMapHeader::Load tests for revision 27 at 0x4c5788 before reading the maximum hero level byte.
+g_saveVersionWideAlignments	no-native-counterpart		NewSMapHeader::Load switches each player's allowed castle alignments from a byte to a word at save revision 28, tested at 0x4c585a.
+g_saveVersionCustomHeroSetups	no-native-counterpart		NewSMapHeader::Load compares the save revision with 30 at 0x4c5bbd before reading the count and entries of the custom hero setup list.
+g_saveVersionCustomHeroAvailability	no-native-counterpart		The save reader tests revision 31 at 0x4c5c31 inside the custom hero setup loop. Each entry gains a player availability byte at that revision.
+g_mapHeaderPaddingSize	no-native-counterpart		The map header reader requests 31 padding bytes at 0x4c4c2f and checks the transferred count against 31 at 0x4c4c3a.
+g_campaignVictoryOverrideDays	no-native-counterpart		The Fool campaign's third scenario overrides its survival condition with the 112-day value stored into the condition at 0x4c473f.
+g_weeksPerMonth	no-native-counterpart		PerWeek compares the current week with four at 0x4c87b5 and skips the special-week roll in the last week of the month.
+g_specialWeekRollMax	no-native-counterpart		At 0x4c87ce PerWeek rolls Random(1,4) and at 0x4c87d3 selects a creature week on a result of one.
+g_creatureWeekGrowthBonus	no-native-counterpart		PerWeek initializes the dwelling population bonus to five at 0x4c87bc. Eligible creatures receive this amount in addition to their weekly growth.
+g_monthEffectNormal	no-native-counterpart		PerMonth writes zero to giMonthType at 0x4c8fc2 on the path that selects an ordinary month name.
+g_monthEffectCreature	no-native-counterpart		PerMonth writes one to giMonthType at 0x4c8f9f before choosing a creature. Ordinary creature months double the population of matching dwellings.
+g_monthEffectPlague	no-native-counterpart		PerMonth assigns two to giMonthType at 0x4c8fb3. Its population loop removes the latest growth and halves the remaining troops for a plague month.
+g_monthRollMax	no-native-counterpart		PerMonth passes ten as the inclusive upper bound at 0x4c8f50 when drawing the month's event from Random(1,10).
+g_monthNormalRollMax	no-native-counterpart		The comparison with five at 0x4c8f84 sends rolls one through five to the ordinary month-name selection.
+g_monthCreatureRollMax	no-native-counterpart		After the normal and tutorial checks, PerMonth compares the roll with nine at 0x4c8f93. Rolls six through nine choose a creature and ten chooses plague.
+g_monthMonsterSpawnRollMax	no-native-counterpart		PerMonth supplies 200 at 0x4c9173 for the roll on each eligible map cell. A roll of one places a roaming creature stack.
+g_monthMonsterDispositionMax	no-native-counterpart		After placing a stack, PerMonth loads ten at 0x4c91dd as the roll's upper bound and packs the result into the disposition bits at 0x4c91e9.
+g_rumourMapThreshold	no-native-counterpart		Mac SetupNewRumour compares its 1–100 roll with 33 at 0x0e4d58. Lower rolls use a canned rumour and 33 starts the map-rumour range.
+g_rumourSpecialThreshold	no-native-counterpart		Mac SetupNewRumour compares the remaining roll with 66 at 0x0e4d6c. Rolls from 66 select SetSpecialRumour.
+g_neutralTownOpenReinforcementChance	no-native-counterpart		Mac GiveTroopsToNeutralTowns compares Random(0,100) with 40 at 0x0d5100 in the unfortified-town branch and supplies troops for lower rolls.
+g_neutralTownFortifiedReinforcementChance	no-native-counterpart		Mac GiveTroopsToNeutralTowns compares Random(0,100) with 80 at 0x0d50dc on the neutral castle path and supplies troops for lower rolls.
+g_allRandomArtifactClasses	no-native-counterpart		When its requested classes have no eligible artifacts after resetting usage, GetRandomArtifactId retries with 0x1e at 0x4c9549, combining treasure, minor, major and relic.
+g_campaignPopulationEventDay	no-native-counterpart		GiveTimeEventReward tests for day 36 at 0x4cd877 in Blood scenario zero before halving the first four dwelling tiers in each of the player's towns.
+g_specialRumourFirstCategory	no-native-counterpart		At 0x4cd1c4 SetSpecialRumour starts the standings category draw at six. A category-six win selects the first standings message at 0x4cd21a.
+g_specialRumourLastCategory	no-native-counterpart		SetSpecialRumour passes nine as the inclusive upper category at 0x4cd1bf, allowing four standings categories to supply a rumour.
+g_specialRumourAttempts	no-native-counterpart		The retry comparison at 0x4cd1f6 caps SetSpecialRumour at 200 draws while searching for a category with a unique leading player.
+g_specialRumourChance	no-native-counterpart		SetSpecialRumour compares the 1–100 roll with 80 at 0x4cd18a. Lower rolls can produce player standings after the first turn.
+g_specialRumourLocationChance	no-native-counterpart		With a valid ultimate artifact location, SetSpecialRumour compares its second roll with 50 at 0x4cd587 and gives a directional clue on values up to 50.
+g_obeliskCount	no-native-counterpart		GetNumObelisks ends its flag scan at 48 at 0x4babc1, matching the game's 48 obelisk entries and 48 puzzle pieces.
+g_puzzlePlaceablePieces	no-native-counterpart		The puzzle placement loop tests piece index 47 at 0x4bb0ca and chooses among indices 0 through 46, leaving the last of the 48 pieces outside the draw.
+g_blackBoxRandomAny	no-native-counterpart		The first entry at 0x4c2314 dispatches black-box marker -1 to 0x4c0e11, which supplies the treasure, minor and major combination 0x0e to GetRandomArtifactId.
+g_blackBoxRandomTreasure	no-native-counterpart		The second entry of the retail jump table at 0x4c2314 sends black-box marker -2 to 0x4c1c03 for a treasure-class artifact.
+g_blackBoxRandomMinor	no-native-counterpart		The third entry of the retail jump table at 0x4c2314 sends black-box marker -3 to 0x4c1c18 for a minor-class artifact.
+g_blackBoxRandomMajor	no-native-counterpart		The fourth entry of the retail jump table at 0x4c2314 sends black-box marker -4 to 0x4c1c2d for a major-class artifact.
+g_blackBoxRandomRelic	no-native-counterpart		The final entry of the retail jump table at 0x4c2314 sends black-box marker -5 to 0x4c0e21, where GetRandomArtifactId receives the relic class 0x10.
+g_pyramidSpellLevel	no-native-counterpart		Mac randomize_pyramid compares each spell's trait level with five at 0x0d6a8c before adding eligible spells to the pyramid's reward pool.
+g_shrineLevelOne	no-native-counterpart		The SHRINE1 arm selects bit index zero at 0x4c1cd5 and joins the GetRandomSpell call at 0x4c1da0 to choose a first-level spell.
+g_shrineLevelTwo	no-native-counterpart		The SHRINE2 arm selects the second spell-level bit before the GetRandomSpell call at 0x4c1d35, restricting the shrine to second-level spells.
+g_shrineLevelThree	no-native-counterpart		The SHRINE3 arm selects the third spell-level bit before the GetRandomSpell call at 0x4c1da0, restricting the shrine to third-level spells.
+g_whirlpoolTriggerXOffset	no-native-counterpart		RandomizeEvents masks the low nibble of the whirlpool entrance offset and compares it with two at 0x4c1f93 to identify the trigger's X coordinate.
+g_whirlpoolTriggerYOffset	no-native-counterpart		RandomizeEvents compares the high nibble of the whirlpool entrance offset with 0x10 at 0x4c1f9d, requiring a Y offset of one.
+g_gameDifficultyEasy	no-native-counterpart		The zero test at 0x4c7af4 selects the easy difficulty multiplier of 0.75 for nonhuman players' gold.
+g_gameDifficultyExpert	no-native-counterpart		The comparison with difficulty three at 0x4c7b0f selects the expert multiplier of 1.25 for nonhuman players' gold.
+g_gameDifficultyImpossible	no-native-counterpart		The comparison with difficulty four at 0x4c7b2b selects the impossible multiplier of 1.5 for nonhuman players' gold.
+g_fifthLevelSpell	no-native-counterpart		The Spellbinder's Hat grant compares the spell trait's level with five at 0x4d94e7 before setting that spell's availability bit.
+g_heroScreenWinText	no-native-counterpart		HeroView passes resource index six in EDX at 0x4e18ae to SetWinText for the newly constructed THeroScreenWindow.
+g_vialOfDragonBloodBonus	no-native-counterpart		When the hero wields the Vial of Dragon Blood and the creature has the dragon attribute, applyCreatureStatBonuses loads five at 0x4e61d6 and adds it to both attack and defense.
+g_campaignVersionWideArtifacts	no-native-counterpart		The campaign loader compares its version with six at 0x48816e to choose between the 129-bit Armageddon's Blade and 144-bit Complete artifact carry masks.
+g_crossoverPrimaryArtifactSlots	no-native-counterpart		Crossover hero initialization iterates sixteen saved equipment records at 0x486643. Those slots are unequipped and restored around the primary skill transfer.
+g_crossoverBonusAmount	no-native-counterpart		Blood scenario three gives Mutare four extra points each in attack and defense during crossover, with immediate additions at 0x486861 and 0x486885.
+g_crossoverPatrolRadius	no-native-counterpart		Xeron's story-specific crossover for Armageddon's Blade scenarios six and seven stores a patrol radius of ten at 0x4868aa around the map trigger.
+g_campaignVideoLowered	no-native-counterpart		The campaign movie selector compares video ID 0x11 at 0x488fdd and sends this individual movie to the lower playback position.
+g_campaignVideoFirstLowered	no-native-counterpart		The comparison with video ID 0x18 at 0x488fe2 starts the range of campaign movies that use the lower Y coordinate.
+g_campaignVideoRaised	no-native-counterpart		Video ID 0x45 at 0x488fe7 is the exception within the lowered range, retaining the top-of-screen position.
+g_campaignVideoLoweredY	no-native-counterpart		For the selected lower-position campaign movies, the playback code supplies a vertical offset of 100 pixels at 0x488fec.
+g_campaignVideoNoFade	no-native-counterpart		VideoOpen receives its fade flag from the comparison with ID 100 at 0x488ff4, disabling the fade for that movie.
+g_campaignSubtitleWidth	no-native-counterpart		The campaign subtitle wrapper takes 608 pixels at 0x48904b and the subtitle blit uses the same width at 0x489255.
+g_campaignSubtitleHeight	no-native-counterpart		Campaign playback clamps its subtitle surface to at least 82 pixels at 0x4890ef and copies an 82-pixel-high strip at 0x489253.
+g_campaignSubtitleX	no-native-counterpart		The campaign subtitle blit takes 96 as the destination X coordinate at 0x48925f.
+g_campaignSubtitleY	no-native-counterpart		The campaign subtitle blit takes 510 as the destination Y coordinate at 0x48925a.
+g_campaignSubtitleScrollMargin	no-native-counterpart		The scroll limit at 0x4892a7 subtracts 77 pixels from the subtitle text height to calculate the last offset.
+g_campaignSubtitleColor	no-native-counterpart		Campaign playback passes font color 0x11f to DrawBoundedString at 0x489171 when rendering the subtitle lines.
+g_campaignScrollInterval	no-native-counterpart		Campaign playback advances its next subtitle scroll deadline by 142 milliseconds at 0x489034 and again at 0x489405.
+g_campaignLingerMs	no-native-counterpart		The campaign playback loop compares elapsed time with 3000 milliseconds at 0x489417 for completed speech and at 0x48942d for completed text.
+g_campaignVideoLingerMs	no-native-counterpart		Once the campaign video finishes, playback checks for 5000 milliseconds of elapsed time at 0x489443 before exiting automatically.

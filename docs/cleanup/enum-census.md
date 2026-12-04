@@ -241,7 +241,7 @@ blocks, and the list of Dreamcast enums still spelled differently.
 | `game::HERO_COUNT`, `g_mapHeaderHeroCount`, herodefs' 156 | `kNumHeroes` | the extent of every per-hero array and the bound of the per-hero loops. `RMG_HERO_COUNT` followed in round 18 (Rust reads `raw::kNumHeroes`) |
 | kb.cpp's `g_campaignOrdinal03/18/Last` | `ECampaignOrdinal` | batch 3 left them in `oldmain` (CUR below MAX); a pure rename is no longer blocked |
 | victory and loss condition types | moved to `victorylossconditions.h`; `LOSS_CONDITION_NONE` and `g_savedConditionNone` new | the records' `m_type`; `g_savedHeroNone` had served the condition-type bytes |
-| PerMonth | `NUM_CREATURE_MONTH_CREATURES` (Dreamcast local), `g_monthNameLast` | the month-name roll indexes `gMonthNames[10]`, not the creature-month roll |
+| PerMonth | `NUM_CREATURE_MONTH_CREATURES` (Dreamcast local), `gMonthNames` array bound | the month-name roll indexes `gMonthNames[10]`, not the creature-month roll |
 | `MonsterInfo::m_unused27`, `TSingleSelectionWindow::m_commonGameVersion` | `m_growthRemainder`, `m_commonGameContext` | PerWeek's sixteenths; an `EGameContext` |
 | button hotkeys | `EKeyCodes` (Q W E R U O H K Z M added) | `button::set_hotkey` stores a key message's `m_codeX`; 51 literal sites in 15 game sources (hiscore, puzzlewindow and viewwrld were named on main by lane B); `button.h` includes `inputmgr.h` |
 | `TSpellTraits::m_flags` | six bits named, `SPELL_TARGET_MARK_AREA` = `SPELL_TARGET_AREA \| SPELL_FLAG_DAMAGE` | each bit from the spell table's rows and its one reader (see `armygrp.h`); bits 0x1/0x2 are Dreamcast's `TSpellbookWindow::eCombatContextMask`/`eAdventureContextMask` (a lead) |

@@ -137,24 +137,24 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [x] | Casts | 0 / 3,313 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
+| [ ] | Casts | 3 / 3,314 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
 | [x] | Unions | 0 / 8 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
-| [ ] | gotos | 36 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
+| [x] | gotos | 0 / 36 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
 | [x] | Placeholder and padding members | 0 / 94 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
 | [x] | Placeholder names | 0 / 1 | C2 | other unknown-role, ordinal and address-derived identifiers (distinct names) | [naming-ownership](docs/cleanup/naming-ownership.md) |
-| [ ] | Project-named globals | 780 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
+| [ ] | Project-named globals | 311 / 609 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
 | [x] | Reused and slot-holder locals | 0 / 51 | D | locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, `dummy*`, `value2`, ...): split a local reused for unrelated values, name a slot holder by its role | [locals](docs/cleanup/locals.md) |
-| [ ] | Compiler warnings | 802 / 1,075 | D | clang uninitialized-read, sequencing, width and sign diagnostics without a triage verdict | [compiler-warnings](docs/cleanup/compiler-warnings.md) |
+| [x] | Compiler warnings | 0 / 1,073 | D | clang uninitialized-read, sequencing, width and sign diagnostics without a triage verdict | [compiler-warnings](docs/cleanup/compiler-warnings.md) |
 | [x] | Per-TU compiler settings | 0 / 23 | D | units on a flag profile other than their image family's base (excluding precompiled headers): an original build setting or a fitting device | [inline-configuration](docs/cleanup/inline-configuration.md) |
-| [ ] | 0/1 `int` functions | 102 / 241 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](docs/cleanup/boolean-types.md) |
-| [x] | Undecided literals | 0 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
+| [x] | 0/1 `int` functions | 0 / 139 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](docs/cleanup/boolean-types.md) |
+| [ ] | Undecided literals | 7 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
 | [x] | Equal-valued enums | 0 | — | duplicate enum blocks without a reuse/retain decision (config/reviews/enum-reuse.tsv) | [enum-census](docs/cleanup/enum-census.md) |
-| [ ] | Inline-budget devices | 5 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](docs/cleanup/inline-configuration.md) |
+| [x] | Inline-budget devices | 0 / 3 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](docs/cleanup/inline-configuration.md) |
 | [x] | MFC inline bodies by hand | 0 | D | AFX*.INL member bodies written out in the editors instead of `CWnd`/`CRect`/`CString`/`CButton` calls | [mfc-inline-helpers](docs/cleanup/mfc-inline-helpers.md) |
 | [x] | SDK macros and constants by hand | 0 / 1 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](docs/cleanup/sdk-constants.md) |
-| [x] | Bare blocks | 0 / 111 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
-| [ ] | `#if 0` regions | 19 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](docs/cleanup/control-flow.md) |
-| [ ] | Flagged levers | 48 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
+| [x] | Bare blocks | 0 / 95 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
+| [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](docs/cleanup/control-flow.md) |
+| [ ] | Flagged levers | 1 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
 | [ ] | Compiler expansions written as source | — | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](docs/cleanup/compiler-expansions.md) |
 | [x] | Negative offsets | 0 / 14 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](docs/reconstruction/address-arithmetic-audit.md) |
 | [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](docs/reconstruction/owner-pointer-audit.md) |
@@ -172,6 +172,8 @@ Source constructs a reconstruction introduces and the original probably did not 
 - Restored native Boolean declarations across the game and both editors. All 89 emitted retail bodies identified in the recovery match exactly. The evidence record distinguishes Windows interfaces that genuinely return an integer or a byte. [Boolean return types](docs/cleanup/boolean-types.md)
 - Removed 19 disabled source regions. The live template instantiations and library bodies now carry their 29 retail address claims. All 2,283 measured game function fingerprints in the 13 affected units held. [Compiler-generated code](docs/cleanup/compiler-expansions.md)
 - The game, generator and both map-header readers now use the same RoE hero roster limit. Campaign crossover code uses the AB artifact count, named heroes and scenario ordinals. The cinematic F4 test matches the native key code on both Windows and Mac. Of 1,864 game code sections compared, 1,863 kept identical bytes and relocations. VC6 reordered two instructions in the unchanged `game::TransmitSaveGame` body. [Format and constant evidence](docs/cleanup/enums-constants.md)
+- The campaign editor now uses the scenario-index getter, scans for the first positive skill and reads the font metric directly. Three cleaned functions remain byte-exact. Removing the remaining five workarounds put their Windows matches at 87.90–99.26%. The other 336 functions checked alongside those five kept their bytes. [Source changes and individual scores](docs/cleanup/levers.md)
+- Restored the Victor library’s eight private locks and four TIFF compression lookup lists. All 2,778 checked bytes of initialized Victor data match in the game and both editors. [Library layout](docs/reference/executable-libraries.md)
 
 ## Branches
 
