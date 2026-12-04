@@ -7417,11 +7417,9 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
     hero* const currHero = gpGame->GetHero(localPlayer->m_currHeroId);
     if (currHero) {
         bool inIdentifyRange;
-        {
-            type_point point(map_origin.x + cellx, map_origin.y + celly,
-                             map_origin.z);
-            inIdentifyRange = currHero->IsInIdentifyRange(point);
-        }
+        type_point point(map_origin.x + cellx, map_origin.y + celly,
+                         map_origin.z);
+        inIdentifyRange = currHero->IsInIdentifyRange(point);
         if ((inIdentifyRange
              && currHero->getIdentifyLevel() != eMasteryInvalid)
             || DebugViewAll) {

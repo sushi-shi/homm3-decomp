@@ -409,10 +409,9 @@ void combatManager::SetCombatDirections(int hex)
     gpSearchArray->SeedCombatPosition(currentArmy, currControl,
                                      currentArmy->GetSpeed(), false, -1);
 
-    { for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
-            m_combatDirections[0][i] = 0;
-            m_combatDirections[1][i] = -1;
-        }
+    for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
+        m_combatDirections[0][i] = 0;
+        m_combatDirections[1][i] = -1;
     }
 
     for (attackAngle = COMBAT_ATTACK_ANGLE_0;
@@ -2711,7 +2710,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
 {
     long replaced = 0;
     int slot = -1;
-    { for (long candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
+    for (long candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
         const army* stack = &Armies[iSide][candidate];
         if (stack->armyType == -1) {
             slot = candidate;
@@ -2723,7 +2722,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
             replaced = 1;
             break;
         }
-    } }
+    }
     if (slot == -1 || cell[iGridIndex].HasArmy())
         return NULL;
 

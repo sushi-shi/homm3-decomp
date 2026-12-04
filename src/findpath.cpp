@@ -1003,11 +1003,11 @@ void searchArray::set_moat(const army* current_army)
     if (current_army->armyType == eCreatureDevil)
         return;
     if (gpCombatManager->bMoatOn) {
-        { for (int hex = 0; hex < 11; ++hex) {
+        for (int hex = 0; hex < 11; ++hex) {
             bIsMoatSlowed[combatManager::moatCell[hex]] = true;
             if (gpCombatManager->moatIsWide)
                 bIsMoatSlowed[combatManager::moat2Cell[hex]] = true;
-        } }
+        }
         if (gpCombatManager->iDoorStatus != DOOR_UP
                 || current_army->get_controlling_side() == 1) {
             bIsMoatSlowed[combatManager::moatCell[5]] = false;
@@ -1015,14 +1015,14 @@ void searchArray::set_moat(const army* current_army)
                 bIsMoatSlowed[combatManager::moat2Cell[5]] = false;
         }
     }
-    { for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
+    for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
         if (gpCombatManager->cell[cell].attributes & hexcell::IS_QUICKSAND) {
             const combatManager::TObstacle* obstacle =
                 &gpCombatManager->GetObstacle(gpCombatManager->cell[cell].obstacleIndex);
             if (obstacle->IsVisible(current_army->get_owning_side()))
                 bIsMoatSlowed[cell] = true;
         }
-    } }
+    }
     bIsMoatSlowed[current_army->gridIndex] = false;
     if (current_army->Is(creatureDoubleWide))
         bIsMoatSlowed[current_army->get_second_grid_index()] = false;
