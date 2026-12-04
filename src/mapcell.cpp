@@ -43,7 +43,7 @@ void ExtraInfoUnion::SetCellVisited(short player)
 VA(0x004fc000, 0x19A)
 DC_ADDRESS(0x0eb73c, 0x94)
 MAC_ADDRESS(0x11d534, 0xbc)
-int NewfullMap::readTimedEventList(TAbstractFile* infile, int saveVersion)
+int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
 {
     int count;
     if (readValue(infile, count) < sizeof(count))
@@ -51,7 +51,7 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int saveVersion)
 
     TimedEventList.resize(count);
     for (unsigned int i = 0; i < TimedEventList.size(); ++i) {
-        if (TimedEventList[i].Read(infile, saveVersion) < 0)
+        if (TimedEventList[i].Read(infile, mapVersion) < 0)
             return -1;
     }
     return 0;
@@ -69,14 +69,15 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int saveVersion)
 // (`inc word ptr [ebx]`), so the stream stores it zero-based.  And the record
 // ends with sixteen discarded bytes.
 
-// The apply-to-human flag is version-gated at save version 28, the same
-// boundary game::LoadGarrisonPool uses for its removable-units flag; below it
-// the flag is forced on rather than read.
+// The apply-to-human flag is gated on the map format: Shadow of Death maps
+// (format 28) store it; older formats force it on rather than read it.
+// (The version is NewfullMap::Read's mapVersion, not a save version: Load
+// gates the same flag at save version 42.)
 // DC locals prove int count, string throwAway, and char padding[16].
 VA(0x004fc1a0, 0x1EE)
 DC_ADDRESS(0x0eb7d0, 0x1ce)
 MAC_ADDRESS(0x11d5f0, 0x284)  // order-map: callers readTimedEventList + readTownData (inlined TTownEvent::Read), calls readString 0x4c6010; EH-bearing
-int TTimedEvent::Read(TAbstractFile* infile, int saveVersion)
+int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
 {
     int count;
     std::string throwAway;
@@ -92,7 +93,7 @@ int TTimedEvent::Read(TAbstractFile* infile, int saveVersion)
         return -1;
     }
 
-    if (saveVersion >= 28) {
+    if (mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH) {
         m_applyToHuman = readValue<signed char>(infile) != 0;
     } else {
         m_applyToHuman = 1;

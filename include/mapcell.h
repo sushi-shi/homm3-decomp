@@ -682,9 +682,10 @@ public:
     unsigned char ApplyToComputer;
     unsigned short FirstTime;
     unsigned short Interval;
-    // `ret 8`: the save version is a second argument, gating the
-    // apply-to-human flag at 28 exactly as LoadGarrisonPool does.
-    int Read(TAbstractFile* infile, int saveVersion);
+    // `ret 8`: the map file's format version is a second argument, gating
+    // the apply-to-human flag at MAP_FORMAT_SHADOW_OF_DEATH (Load's save
+    // version gate is 42).
+    int Read(TAbstractFile* infile, int mapVersion);
     int Save(TAbstractFile* outfile);
     int Load(TAbstractFile* infile, int saveVersion);
 
@@ -1194,8 +1195,9 @@ public:
     int loadSeerList(TAbstractFile* infile, int saveVersion);
     int saveSeerList(TAbstractFile* outfile);
     void saveQuestGuardList(TAbstractFile* outfile);
-    // `ret 8`: the save version rides along to TTimedEvent::Read.
-    int readTimedEventList(TAbstractFile* infile, int saveVersion);
+    // `ret 8`: NewfullMap::Read's map format version rides along to
+    // TTimedEvent::Read.
+    int readTimedEventList(TAbstractFile* infile, int mapVersion);
     int loadTimedEventList(TAbstractFile* infile, int saveVersion);
     int saveTimedEventList(TAbstractFile* outfile);
     int saveTownEventList(TAbstractFile* outfile);
