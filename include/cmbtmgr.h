@@ -482,6 +482,12 @@ public:
         // this enumerator changes command.obj's GetCommand when visible there.
         WALL_TRAITS_ROW_MOAT = 2
     };
+    // Dreamcast combatManager's unnamed enum (S_CONSTANT records): the
+    // stack slots of one side and the damage images of one wall section.
+    enum {
+        MAX_COMBAT_ARMIES = 20,
+        MAX_WALL_LEVELS = 5
+    };
     // One placed obstacle. Stride 0x18 is byte-proven by RemoveObstacle
     // (0x466b30), which divides the manager's obstacle vector extent
     // (+0x13d5c .. +0x13d60) by 24 with the 0x2aaaaaab/sar 2 magic; the
@@ -745,7 +751,7 @@ public:
     // Original ShowMassSpell's AAY11BE@_N parameter proves bool [2][20];
     // every source caller supplies this member, whose stores are 0 or 1.
     // Dreamcast name.
-    bool ArmyEffected[2][20];  // +0x547c
+    bool ArmyEffected[2][MAX_COMBAT_ARMIES];  // +0x547c
     // Per-side "this side is played by a human" latches, the original
     // Dreamcast IsHuman/IsLocalHuman. SetupCombat stamps them with
     // game::IsHuman and game::IsLocalHuman of the side's player, and with 0
@@ -926,7 +932,7 @@ public:
     // (combatManager field list 0x4429). PowEffect, ResetRound, Armageddon
     // and ShowMassSpell clear both before their death sweep and run
     // MakeCreaturesVanish when bSomeCreaturesVanish is set.
-    unsigned char bCreatureVanish[2][20];  // +0x13438
+    unsigned char bCreatureVanish[2][MAX_COMBAT_ARMIES];  // +0x13438
     unsigned char bSomeCreaturesVanish;  // +0x13460
     // Dreamcast bSomeCreaturesVanish is one byte followed by cBkgName;
     // retail retains the three-byte pointer-alignment gap at +0x13461.
@@ -1036,7 +1042,7 @@ private:
     // whole level array; the last three rows are the arrow towers/keep.
     // DrawWall indexes the image table by wall_frame; DamageWall switches
     // that frame between the standing and destroyed art.
-    Bitmap816* wallImages[kNumWallSections][5];  // +0x13df8
+    Bitmap816* wallImages[kNumWallSections][MAX_WALL_LEVELS];  // +0x13df8
     int wallLevel[kNumWallSections];            // +0x13f60
     int wall_frame[kNumWallSections];            // +0x13fa8
 
@@ -1055,7 +1061,7 @@ private:
     // Original private bCreatureEffect/bHeroEffect/bFlagEffect/bArcherEffect.
     // Marked drawables contribute to the next limited repaint extent;
     // ResetLimitCreature clears these flags before that set is rebuilt.
-    unsigned char bCreatureEffect[2][20];  // +0x14000
+    unsigned char bCreatureEffect[2][MAX_COMBAT_ARMIES];  // +0x14000
     unsigned char bHeroEffect[2];  // +0x14028
     unsigned char bFlagEffect[2];  // +0x1402a
     unsigned char bArcherEffect[3];  // +0x1402c

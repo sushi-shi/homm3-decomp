@@ -572,7 +572,7 @@ void combatManager::InitiateSpell(ESpellId spellToCast, int creatureSpell)
         break;
 
     case eSpellClone:
-        if (numArmies[currControl] >= 20) {
+        if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             sprintf(gText, GameText->GetText(GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT),
                     numArmies[currControl]);
             NormalDialog(gText,
@@ -5001,7 +5001,7 @@ DC_ADDRESS(0x1580c4, 0x42)
 MAC_ADDRESS(0x19aabc, 0x74)
 bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 {
-    if (numArmies[side] >= 20)
+    if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
     if (SummonedElemental[side] == -1)
         return true;

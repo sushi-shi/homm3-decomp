@@ -1162,7 +1162,7 @@ void combatManager::ResetRound()
         PlayYeah[side] = 0;
         bSpellsCast[side] = 0;
         m_turnSinceLastEnchanter[side]++;
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
             // DC 1788 tests creatureType at +0x34; gridIndex is the distinct
             // field at +0x38.
@@ -1720,7 +1720,7 @@ void combatManager::DoVictory(int winningGroup)
     for (int side = 0; side < 2; side++) {
         int survivingTroops = 0;
         int lastAliveSlot = -1;
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->armyType != eCreatureNone && stack->numTroops > 0) {
                 lastAliveSlot = slot;
@@ -1748,7 +1748,7 @@ void combatManager::DoVictory(int winningGroup)
             int raisedHitPoints =
                 akCreatureTypeTraits[skeleton_type].hitPoints;
             unsigned char anythingDied = 0;
-            for (int slot = 0; slot < 20; slot++) {
+            for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
                 army* stack = &Armies[lastAliveSideIndex][slot];
                 if (stack->armyType == eCreatureNone)
                     continue;
@@ -1869,7 +1869,7 @@ long combatManager::get_surrender_cost()
 {
     long cost = 0;
 
-    for (int slot = 0; slot < 20; ++slot) {
+    for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
         army* currentArmy = &Armies[currControl][slot];
         if (currentArmy->IsActive()
             && !currentArmy->Is(creatureSummoned)
@@ -2083,7 +2083,7 @@ void combatManager::CheckGetAIMove()
         if (proceed) {
             long combatValue = 0;
             if (Heroes[1 - currControl] && Heroes[currControl]) {
-                for (int slot = 0; slot < 20; ++slot) {
+                for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
                     army* currentArmy = &Armies[currControl][slot];
                     if (currentArmy->IsActive()) {
                         combatValue +=
@@ -2711,7 +2711,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
 {
     long replaced = 0;
     int slot = -1;
-    { for (long candidate = 0; candidate < 20; candidate++) {
+    { for (long candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
         const army* stack = &Armies[iSide][candidate];
         if (stack->armyType == -1) {
             slot = candidate;

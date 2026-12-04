@@ -761,7 +761,7 @@ void combatManager::LoadIcons()
     if (fortificationLevel > 0) {
         TWallTraits* traits = s_wallTraits[combatTown->townType];
         for (int wall = 0; wall < kNumWallSections; wall++) {
-            for (int icon = 0; icon < 5; icon++) {
+            for (int icon = 0; icon < MAX_WALL_LEVELS; icon++) {
                 if ((gpGame->m_gameVersion >= 2
                         || combatTown->townType != TOWN_STRONGHOLD
                         || wall != WALL_TRAITS_ROW_MOAT)
@@ -802,7 +802,7 @@ MAC_ADDRESS(0x06eb08, 0x164)
 void combatManager::FreeIcons()
 {
     for (int group = 0; group < kNumWallSections; ++group) {
-        for (int icon = 0; icon < 5; ++icon) {
+        for (int icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
             if (wallImages[group][icon])
                 ResourceManager::Dispose(wallImages[group][icon]);
         }
@@ -855,7 +855,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
 {
     int side;
     for (side = 0; side < 2; side++) {
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             Armies[side][slot].numTroops = 0;
             Armies[side][slot].armyType = eCreatureNone;
             Armies[side][slot].InitClean();
@@ -1800,7 +1800,7 @@ unsigned char combatManager::CombatIsOver() const
         if (SideRetreated[side])
             return 1;
         unsigned char hasArmy = 0;
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             const army& currentArmy = Armies[side][slot];
             if (currentArmy.armyType == eCreatureNone)
                 continue;
@@ -1825,7 +1825,7 @@ unsigned char combatManager::IsWinner(int this_side) const
     const int otherSide = 1 - this_side;
     int other;
     bool noStacks = true;
-    for (int slot = 0; slot < 20; slot++) {
+    for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
         const army& a = Armies[this_side][slot];
         if (a.armyType == eCreatureNone)
             continue;
@@ -1841,7 +1841,7 @@ unsigned char combatManager::IsWinner(int this_side) const
     if (noStacks)
         return 0;
     if (!SideSurrendered[otherSide] && !SideRetreated[otherSide]) {
-        for (other = 0; other < 20; other++) {
+        for (other = 0; other < MAX_COMBAT_ARMIES; other++) {
             const army& a = Armies[otherSide][other];
             if (a.armyType == eCreatureNone)
                 continue;
@@ -2087,7 +2087,7 @@ MAC_ADDRESS(0x071e50, 0xd8)
 int combatManager::ExperienceValueOfStack(int whichGroup)
 {
     int total = 0;
-    for (int slot = 0; slot < 20; ++slot) {
+    for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
         const army& a = Armies[whichGroup][slot];
         if (a.armyType != eCreatureNone && !a.Is(creatureSummoned)
             && !a.Is(creatureSiegeWeapon))
@@ -2105,7 +2105,7 @@ MAC_ADDRESS(0x071f28, 0x88)
 void combatManager::ResetHitByCreature()
 {
     for (int side = 0; side < 2; side++) {
-        for (int slot = 0; slot < 20; slot++)
+        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
             Armies[side][slot].hitByCreature = 0;
     }
 }

@@ -1663,7 +1663,7 @@ void combatManager::ComputeMaxExtent()
 {
     int side;
     for (side = 0; side < 2; side++) {
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             if (bCreatureEffect[side][slot]) {
                 SaveBiggestExtent = true;
                 ComputeExtentOnly = 1;
@@ -1806,7 +1806,7 @@ void combatManager::CycleCombatScreen()
     }
 
     unsigned char cyclingCreatures = 0;
-    unsigned char cycleMonster[2][20];
+    unsigned char cycleMonster[2][MAX_COMBAT_ARMIES];
     memset(cycleMonster, 0, sizeof(cycleMonster));
     for (side = 0; side < 2; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
