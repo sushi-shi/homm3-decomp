@@ -313,7 +313,7 @@ def rewritable(name: str) -> bool:
     # directory, `sources = "editor"` in a pin of their own): the names they
     # spell are theirs. TEST_FILES lists the ones that read the checkout.
     if "/test_" in name and name.startswith("scripts/"):
-        return name in TEST_FILES
+        return name in TEST_FILES or name in LITERALS
     return True
 
 
@@ -475,6 +475,41 @@ AGENTS_NEW = ("Keep `vendor/` pristine, except `vendor/victor/`, whose sources a
               "address-to-symbol mapping belongs in `config/retail/zlib-map.tsv`.")
 
 
+#: homm3.projects places each project file where its sources are, and two of
+#: its tests spell places of the checkout. Those tests otherwise build trees
+#: of their own, so only these literals change, behind the marker:
+#: {file: (marker, [(old, new)])}.
+LITERALS = {
+    "scripts/homm3/projects/test_projects.py": (
+        "def test_command_writes_into_an_untracked_directory_by_default", [
+            ("""            "Heroes3.sln", "Heroes3.upgrade.md", "Heroes3.vcxproj", "Heroes3.vcxproj.filters",
+            "ResourceManager.vcxproj", "ResourceManager.vcxproj.filters",
+            "campaign_editor/Campaign Editor.vcxproj",
+            "campaign_editor/Campaign Editor.vcxproj.filters",
+            "editor/Map Editor.vcxproj", "editor/Map Editor.vcxproj.filters"])""",
+             """            "CampaignEditor/Campaign Editor.vcxproj",
+            "CampaignEditor/Campaign Editor.vcxproj.filters",
+            "Editor/Map Editor.vcxproj", "Editor/Map Editor.vcxproj.filters",
+            "Game/Heroes3.vcxproj", "Game/Heroes3.vcxproj.filters",
+            "Heroes3.sln", "Heroes3.upgrade.md",
+            "ResourceManager/ResourceManager.vcxproj",
+            "ResourceManager/ResourceManager.vcxproj.filters"])""")]),
+    "scripts/homm3/projects/test_dsp2vcxproj.py": (
+        "class TreeWorkspaceTest", [
+            ('.startswith("..\\\\include;")', '.startswith("..\\\\..\\\\include\\\\Game;")'),
+            ('"editor/stdafx.h"', '"Editor/stdafx.h"'),
+            ('"campaign_editor/stdafx.h"', '"CampaignEditor/stdafx.h"'),
+            ('"..\\\\gzinflatebuf.cpp"', '"..\\\\Game\\\\gzinflatebuf.cpp"'),
+            ('"..\\\\ResourceManager.vcxproj"',
+             '"..\\\\ResourceManager\\\\ResourceManager.vcxproj"'),
+            ('"editor\\\\Map Editor.vcxproj"', '"Editor\\\\Map Editor.vcxproj"'),
+            ('xml.metadata("ClCompile", "bitmap16.cpp")',
+             'xml.metadata("ClCompile", "..\\\\ResourceManager\\\\bitmap16.cpp")'),
+            ('xml.metadata("ClCompile", "rmg.cpp")',
+             'xml.metadata("ClCompile", "..\\\\Editor\\\\rmg.cpp")')]),
+}
+
+
 def read_text(path: Path) -> tuple[str, str] | None:
     data = path.read_bytes()
     if b"\0" in data:
@@ -517,13 +552,23 @@ def apply(files: list[str], table: dict[str, str]) -> int:
         if loaded is None:
             continue
         text, encoding = loaded
-        new = rewrite(text, table, unknown)
+        new = text if name in LITERALS else rewrite(text, table, unknown)
         if name.startswith("config/units") and name.endswith(".toml"):
             new = rewrite_manifest(new)
         if name == "config/project.toml":
             new = rewrite_project(new, shared)
         if name == "AGENTS.md":
             new = new.replace(AGENTS_OLD, AGENTS_NEW)
+        if name in LITERALS:
+            marker, rules = LITERALS[name]
+            head, found, tail = new.partition(marker)
+            for before, after in rules:
+                if before in tail:
+                    tail = tail.replace(before, after)
+                elif after not in tail:
+                    print(f"[restructure] {name}: {before!r} is not there any more; "
+                          "respell that expectation by hand")
+            new = head + found + tail
         if new != text:
             path.write_text(new, encoding=encoding)
             changed.append(name)
@@ -548,11 +593,20 @@ def apply(files: list[str], table: dict[str, str]) -> int:
           "  python3 -m homm3.build.configure                      (game: build.ninja is tracked)\n"
           "  HOMM3_IMAGE=h3maped python3 -m homm3.build.configure\n"
           "  HOMM3_IMAGE=h3ccmped python3 -m homm3.build.configure\n"
-          "  homm3 projects write && homm3 projects check           (the .dsp/.dsw files follow the sources)\n"
+          "  homm3 projects write && homm3 projects check           (the .dsp/.dsw files follow the sources;\n"
+          "                                                         then `git add -A src` for the new ones)\n"
           "  homm3 claim-comments\n"
-          "then, per image K and moved unit U: compile, `homm3 --image K delink --unit U`,\n"
-          "`homm3 --image K build --fast U` (a target delinked before the move names an\n"
-          "anonymous namespace by its old digest).")
+          "  for K in game h3maped h3ccmped: HOMM3_IMAGE=$K python3 -m homm3.cleanliness.board\n"
+          "    (Victor's sources leave the game's board with vendor/: the build rolls the two\n"
+          "     floors down, .cpp-local views and .cpp-local enums)\n"
+          "then build the three images in order (`homm3 build`); it stops at the editors'\n"
+          "`placements` gate: their config/retail/<image>/placements.tsv spells every\n"
+          "anonymous-namespace scope with its path and number, which moved for the\n"
+          "tree-spelled shared units. Regenerate and build again:\n"
+          "  homm3 --image h3maped placements --write && homm3 --image h3ccmped placements --write\n"
+          "  homm3 build\n"
+          "Do not judge scores from `delink --unit`/`build --fast` before that: generated\n"
+          "claims of the owning image and stale placements name the old scopes.")
     return 0
 
 
