@@ -1774,12 +1774,6 @@ extern bool gbInCampaign;
 // x over MAP_WIDTH while indexing worldMap by its own Size.
 extern int MAP_WIDTH;
 extern int MAP_HEIGHT;
-extern int mine_production[NUM_RESOURCES];
-extern double handicap[];
-// Six weighted neutral-town dwelling levels, byte-proven as
-// {2,3,4,5,4,3} by game::GiveTroopsToNeutralTown.
-extern int level_weight[6];
-extern int tutorial_resources[NUM_RESOURCES];
 // NewMap's seven-resource rows, indexed by setup.difficulty.
 extern int gInitResourcesHuman[][NUM_RESOURCES];
 extern int gInitResourcesComputer[][NUM_RESOURCES];

@@ -70,22 +70,6 @@ DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00677958) const char* g_resourceObjectDefs[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
 DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
-DATA(0x00677978) int mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00677998) double handicap[3] = { 0.0, 0.15, 0.3 };
-DATA(0x006779b0) int level_weight[6] = { 2, 3, 4, 5, 4, 3 };
-// Retail newMap copies this independent seven-resource tutorial row.
-DATA(0x006779c8) int tutorial_resources[NUM_RESOURCES] =
-    { 50, 50, 50, 50, 50, 50, 50000 };
-// Original DC name: HoleSpriteFilenames. Terrain order is dirt through rock;
-// water and rock have no digging sprite. The retained retail table is unused.
-DATA(0x006779e4) const char* HoleSpriteFilenames[kNumTerrainTypes] = {
-    "avlhold0.def", "avlhlds0.def", "avlholg0.def", "avlhlsn0.def",
-    "avlhols0.def", "avlholr0.def", "avlholx0.def", "avlholl0.def", "", ""
-};
-DATA(0x00677a0c) const char* g_townVillageObjectDefs[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
-DATA(0x00677a30) const char* g_townFortObjectDefs[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
-DATA(0x00677a54) const char* g_townCapitolObjectDefs[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
 // Moved from kb.cpp: retail has it as the last object of game.obj's .bss
 // (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
 // run, where VC6 puts an object defined with an explicit zero. Dreamcast's
@@ -153,26 +137,9 @@ const int g_campaignVictoryOverrideSecond = CAMPAIGN_FOOL;
 const int g_campaignVictoryOverrideThird = CAMPAIGN_FIRE;
 const int g_campaignVictoryOverrideDays = 112;
 
-// E:\gamedcs\game.cpp's file-static `resources` row (dc game.obj static
-// 0x2ffc). Complete retains the same four rare-resource ids in retail
-// game.obj at 0x63e668; PerDay indexes it with Random(0, 3) for the
-// Rampart's Mystic Pond.
 // saveGame and LoadGame share one .rdata copy (0x63e65c) ahead of this
 // unit's other constant tables; the pooled "%s%s" format stays in .data.
 DATA(0x0063e65c) static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
-DATA(0x0063e668) static const int g_resources[4] = {
-    MERCURY, SULFUR, CRYSTAL, GEMS
-};
-
-// E:\gamedcs\game.cpp's file-static `giMonType` row (DC type: const
-// char[12]). Retail PerMonth indexes these exact Complete-roster creature
-// ids when it rolls an ordinary creature month.
-DATA(0x0063e678) static const char giMonType[12] = {
-    eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
-    eCreatureGremlin, eCreatureHobgoblin, eCreatureGog,
-    eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
-    eCreaturePegasus, eCreatureWolfRider, eCreatureWight
-};
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_weekNameLast = 14;
@@ -516,6 +483,9 @@ DC_ADDRESS(0x0a3474, 0x7f2)
 MAC_ADDRESS(0x0ca978, 0x878)  // mine/town/player production consumers
 void game::calculate_production()
 {
+    // Dreamcast's local statics, in its order.
+    DATA(0x00677978) static int mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
+    DATA(0x00677998) static double handicap[3] = { 0.0, 0.15, 0.3 };
     long playerId;
     long i;
     EGameResource resource;
@@ -3439,6 +3409,7 @@ DC_ADDRESS(0x0aa3f0, 0x308)
 MAC_ADDRESS(0x0d4d2c, 0x2d4)
 void game::GiveTroopsToNeutralTown(int iTownId)
 {
+    DATA(0x006779b0) static int level_weight[6] = { 2, 3, 4, 5, 4, 3 };
     town* currentTown = &townPool[iTownId];
     long weekNumber = get_current_turn() / 7;
     int maxRoll = min(weekNumber, 8) + 1;
@@ -3693,6 +3664,9 @@ MAC_ADDRESS(0x0d5a9c, 0x8b4)
 void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                   TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion)
 {
+    // Dreamcast's local static: the seven-resource tutorial row.
+    DATA(0x006779c8) static int tutorial_resources[NUM_RESOURCES] =
+        { 50, 50, 50, 50, 50, 50, 50000 };
     gbInNewGameSetup = 1;
 
     RandomizeHeroPool();
@@ -7224,6 +7198,10 @@ DC_ADDRESS(0x0b3858, 0x532)
 MAC_ADDRESS(0x0de818, 0x6e4)
 void game::PerDay()
 {
+    // Dreamcast's local static: the Mystic Pond's rare resources.
+    DATA(0x0063e668) static const int resources[4] = {
+        MERCURY, SULFUR, CRYSTAL, GEMS
+    };
     ++day;
     if (!gbGameOver) {
         if (day > DAY_OF_WEEK_SUNDAY) {
@@ -7266,7 +7244,7 @@ void game::PerDay()
             town& currentTown = townPool[townId];
             if (currentTown.townType == TOWN_RAMPART
                 && currentTown.HasBuilding(SPECIAL_BUILDING_ID, true)) {
-                currentTown.pond_resource = g_resources[Random(0, 3)];
+                currentTown.pond_resource = resources[Random(0, 3)];
                 currentTown.pond_amount = Random(1, 4);
             } else {
                 currentTown.pond_resource = -1;
@@ -7644,6 +7622,14 @@ DC_ADDRESS(0x0b47b8, 0x39e)
 MAC_ADDRESS(0x0dfb94, 0x340)
 void game::PerMonth()
 {
+    // Dreamcast's local static (const char[12]): the Complete-roster
+    // creature ids an ordinary creature month rolls.
+    DATA(0x0063e678) static const char giMonType[12] = {
+        eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
+        eCreatureGremlin, eCreatureHobgoblin, eCreatureGog,
+        eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
+        eCreaturePegasus, eCreatureWolfRider, eCreatureWight
+    };
     const int NUM_CREATURE_MONTH_CREATURES = 14;
     int growth;
     int x;
@@ -8007,6 +7993,20 @@ void game::InsertObject(int x, int y, int z, int objType, int objectIndex, int e
     worldMap.Objects.push_back(object);
     worldMap.PlaceObject(worldMap.Objects.size() - 1, 1);
 }
+
+// Defined here, behind NewMap: retail .data holds these four right after
+// the local statics of calculate_production, GiveTroopsToNeutralTown and
+// NewMap (0x677978..0x6779e3), and VC6 emits a local static where its
+// function is compiled.
+// Original DC name: HoleSpriteFilenames. Terrain order is dirt through rock;
+// water and rock have no digging sprite. The retained retail table is unused.
+DATA(0x006779e4) const char* HoleSpriteFilenames[kNumTerrainTypes] = {
+    "avlhold0.def", "avlhlds0.def", "avlholg0.def", "avlhlsn0.def",
+    "avlhols0.def", "avlholr0.def", "avlholx0.def", "avlholl0.def", "", ""
+};
+DATA(0x00677a0c) const char* g_townVillageObjectDefs[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
+DATA(0x00677a30) const char* g_townFortObjectDefs[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
+DATA(0x00677a54) const char* g_townCapitolObjectDefs[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
 
 // E:\gamedcs\game.cpp:9195
 // The materializer ProcessRandomObjects hands each rolled cell. It CLONES
