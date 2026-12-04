@@ -20,11 +20,6 @@ struct type_artifact;
 // E:\gamedcs\ai_player.cpp:3013
 void AI_mark_danger_zones(hero* current_hero, long* danger_zones);
 
-// Five-entry AI hero caps indexed by game difficulty. Dreamcast names both
-// compiland statics; retail hire_heroes proves these corresponding addresses.
-extern int hero_limits[5];
-extern int global_limits[5];
-
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
 long AI_get_value_of_artifact(const type_artifact& artifact, long player_id);

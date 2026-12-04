@@ -3754,14 +3754,6 @@ static unsigned char check_move_spell(hero* current_hero,
     return 1;
 }
 
-// E:\gamedcs\ai_player.cpp:4000
-DATA(0x00660500) static long g_constThresholds[6] = {
-    1000, 150, 100, 75, 50, 25
-};
-// The hero and global limits follow g_constThresholds in retail .data
-// (0x660518 / 0x66052c), so they are defined after it.
-DATA(0x00660518) int hero_limits[5] = { 2, 3, 4, 5, 6 };
-DATA(0x0066052c) int global_limits[5] = { 8, 11, 14, 17, 20 };
 
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.
@@ -3773,6 +3765,10 @@ static unsigned char attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
                                      long step)
 {
+    // E:\gamedcs\ai_player.cpp:4000: Dreamcast's local static.
+    DATA(0x00660500) static long const_thresholds[6] = {
+        1000, 150, 100, 75, 50, 25
+    };
     unsigned char atManaSource;
     unsigned char will_teleport;
     type_point start_point;
@@ -3812,7 +3808,7 @@ static unsigned char attempt_teleport(hero* current_hero,
     atManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
-    threshold = g_constThresholds[castsRemaining - 1]
+    threshold = const_thresholds[castsRemaining - 1]
                 * current_hero->maxMobility / 100;
     if (atManaSource && castsRemaining > 1)
         threshold = 200;
@@ -4208,6 +4204,10 @@ DC_ADDRESS(0x035ac8, 0x178)
 MAC_ADDRESS(0x0361f4, 0x240)
 bool type_AI_player::hire_heroes()
 {
+    // Dreamcast's local statics; retail .data holds them right behind
+    // attempt_teleport's const_thresholds (0x660518 / 0x66052c).
+    DATA(0x00660518) static int hero_limits[5] = { 2, 3, 4, 5, 6 };
+    DATA(0x0066052c) static int global_limits[5] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
@@ -5582,7 +5582,7 @@ type_AI_initializer::type_AI_initializer()
 {
     // Original: const_one_use_events.
     DATA(0x00660540)
-    static int g_constOneUseEvents[] = {
+    static int const_one_use_events[] = {
         5, 6, 9, 10, 12, 13, 16, 22, 24, 29, 37, 39,
         42, 48, 53, 54, 55, 57, 58, 59, 60, 62, 63, 79,
         80, 81, 82, 84, 85, 86, 93, 99, 101, 105, 108, 109,
@@ -5592,7 +5592,7 @@ type_AI_initializer::type_AI_initializer()
     // ended by a (0, 0) pair: Windows and the Mac data section both store
     // the second zero directly after the first, before the next object.
     DATA(0x006605d8)
-    static int g_constVisibilityValues[] = {
+    static int const_visibility_values[] = {
         2, 1, 4, 100, 5, 200, 6, 400, 8, 100, 10, 500,
         11, 1, 12, 10, 13, 1000, 14, 1, 15, 1, 16, 10,
         17, 10, 20, 10, 22, 1, 23, 100, 24, 10, 25, 10,
@@ -5608,12 +5608,12 @@ type_AI_initializer::type_AI_initializer()
         111, 50, 112, 10, 113, 50, 0, 0
     };
     memset(g_oneUseEvents, 0, sizeof(g_oneUseEvents));
-    for (int event = 0; g_constOneUseEvents[event]; ++event)
+    for (int event = 0; const_one_use_events[event]; ++event)
         g_oneUseEvents[event] = 1;
     memset(AI_event_visibility_values, 0, sizeof(AI_event_visibility_values));
-    for (int i = 0; g_constVisibilityValues[i]; ++i) {
-        int event = g_constVisibilityValues[i++];
-        AI_event_visibility_values[event] = g_constVisibilityValues[i];
+    for (int i = 0; const_visibility_values[i]; ++i) {
+        int event = const_visibility_values[i++];
+        AI_event_visibility_values[event] = const_visibility_values[i];
     }
 }
 
