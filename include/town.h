@@ -341,7 +341,7 @@ enum EGameResource {
 // DC names this shared table townBuildingSpriteNames. Retail extends its
 // RoE eight-town run with Conflux and places the definition in townmgr.obj;
 // kb.obj's dialog-icon switch is the first proven cross-TU consumer.
-extern const char* townBuildingSpriteNames[9];
+extern const char* townBuildingSpriteNames[kNumTownTypes];
 
 // DC struct.h roster: exactly two dwords. make_gift's retail vector
 // advances by eight bytes and writes the resource id followed by the
@@ -481,7 +481,7 @@ public:
     // skips these and the game-wide disabled spells. The three-word
     // default-constructor fill and the 70-position guards in the spell
     // routines prove std::bitset<70>. Original Dreamcast SpellDisabledMask.
-    std::bitset<70> SpellDisabledMask;
+    std::bitset<kNumSpells> SpellDisabledMask;
     // The town's own troops (ctor constructs an armyGroup at +0xe0 and
     // then fills the seven type slots with -1).
     armyGroup town_army;
@@ -663,7 +663,7 @@ public:
     // rows). Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818
     // (the DC build carries eight); filled by initialize.cpp's
     // create_included_masks. Definition + DATA claim in src/town.cpp.
-    static __int64 included_buildings[9][MAX_BUILDING_TYPE];
+    static __int64 included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
     // ?get_army@town@@QAAAAVarmyGroup@@XZ / ...QBAABVarmyGroup@@XZ;
     const class armyGroup& get_army() const;
     // DC town.cpp:2375 proves the ordinary non-const reference twin. Its
@@ -688,8 +688,8 @@ protected:
     // 0x6887a0, nine 4-entry rows of 8 bytes (0x6887a0..0x6888c0);
     // initialize_hordes walks it with a 0x10 (two-entry) inner step
     // nine times, which is what pins the row count at 9.
-    static type_horde_effect s_constHordeEffects[9][4];
-    static int s_dwellingCosts[9][14][NUM_RESOURCES];
+    static type_horde_effect s_constHordeEffects[kNumTownTypes][4];
+    static int s_dwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
     // The three build-cost tables get_build_cost_array switches
     // between, all DC-attested town statics whose retail .bss extents
     // CHAIN EXACTLY, which is what fixes both their bounds and their
@@ -709,7 +709,7 @@ protected:
     // NeutralBuildingCosts' leading bound is the only soft number: the
     // 17 rows the band uses end 8 bytes short of SpecialBuildingCosts.
     static int s_neutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
-    static int s_specialBuildingCosts[9][9][NUM_RESOURCES];
+    static int s_specialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
 };
 SIZE(town, 360);
 
