@@ -304,7 +304,7 @@ public:
     int m_castY;
     int m_castFrame;
 };
-extern const TCombatHeroSprite g_combatHeroSprites[9][2];
+extern const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2];
 
 // Head model from the byte-proven leaves. The battlefield holds two
 // sides of 21 army slots (20 used - ResetHitByCreature clears exactly
@@ -471,7 +471,7 @@ public:
     };
 
 private:
-    static TWallTraits s_wallTraits[9][kNumWallSections];
+    static TWallTraits s_wallTraits[kNumTownTypes][kNumWallSections];
 
 public:
     enum {
@@ -1000,7 +1000,7 @@ public:
 private:
     // Original ArcherTraits public ?ArcherTraits@combatManager@@0QBUTArcherTraits@1@B
     // independently proves this private static const table owner.
-    static const TArcherTraits ArcherTraits[9];
+    static const TArcherTraits ArcherTraits[kNumTownTypes];
     TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
 
 public:

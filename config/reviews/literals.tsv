@@ -224,3 +224,22 @@ src/ai_player.cpp	bound	*	*[[]resource] < *	an adventure-AI trade reserve in res
 src/ai_player.cpp	bound	10	*resources[[]WOOD] < 10*	an adventure-AI reserve in resource units before it builds (heuristic)
 src/ai_player.cpp	bound	*	*supply[[]resource] -= reserved_funds[[]resource] < 20*	an adventure-AI trade reserve in resource units (heuristic)
 src/ai_player.cpp	bound	[98]	*abs(path[[]i].* - start_point.*) > [98]*	the adventure screen's view radius in tiles (heuristic for a visible stop)
+src/cmbtmgr.cpp	bound	11	*row < 11*	the eleven rows of the combat grid: one wallCell/moatCell entry per row (11 x 17 hexes); no native count name
+src/cmbtmgr.cpp	bound	11	*wall < 11*	the eleven rows of the combat grid: one wallCell entry per row (11 x 17 hexes); no native count name
+src/cmbtmgr.cpp	bound	11	for (y = 0; y < 11; y++) {	the eleven rows of the combat grid (11 x 17 hexes); no native count name
+src/cmbtmgr.cpp	bound	17	for (int x = 0; x < 17; x++) {	the seventeen columns of the combat grid (11 x 17 hexes); no native count name
+src/cmbtmgr.cpp	bound	1[17]	if (row < 0 || row >= 11 || col < 0 || col >= 17)	the combat grid's extent (11 rows x 17 columns); no native count name
+src/cmbtmgr.cpp	bound	25	*i < 25 && *hex != -1*	the capacity of an obstacle's blocked-hex list (TObstacleTraits::m_blockedSquares[25], Dreamcast 25 entries)
+src/cmbtmgr.cpp	bound	0x12	if (hex < 0x12)	obstacle placement skips the first grid row and the next row's edge column (hex 18 is the first legal anchor)
+src/cmbtmgr.cpp	bound	1[45]	*GridX(*) > 15*	obstacle placement keeps clear of the grid's edge columns (the two outer columns of 17 are the armies' start columns)
+src/cmbtmgr.cpp	bound	14	*cellColumn >= 14*	obstacle placement keeps clear of the grid's edge columns (the two outer columns of 17 are the armies' start columns)
+src/cmbtmgr.cpp	bound	10	if (depth < 10) {	the slanted band at the top of a 42-pixel hex row: above ten pixels the column decides the hex
+src/cmbtmgr.cpp	bound	10	*get_distance(source, dest) *10*	the ranged-attack full-damage distance in hexes: beyond ten the shot is halved (game rule)
+src/cmbtmgr.cpp	bound	5	*rand() % 5 == 0*	a one-in-five roll per leftover creature (the remainder of origNumTroops / 5)
+include/cmbtmgr.h	dimension	*	*;  // +0x*	a retail member array's extent, fixed by the layout offsets in its comment
+include/cmbtmgr.h	dimension	*	*; // 0x63*	a retail data table's length: its initializer (cmbtmgr.cpp) and the image's data layout fix it
+include/cmbtmgr.h	dimension	*	*; *// 0x63*	a retail data table's length: its initializer (cmbtmgr.cpp) and the image's data layout fix it
+include/cmbtmgr.h	dimension	3	static const float CombatSpeedMod[[]3];	the three combat animation speeds (DC public CombatSpeedMod[3])
+include/cmbtmgr.h	dimension	8	signed char m_extraHexOffsets[[]8];	the capacity of an obstacle's extra-hex offset list (retail layout)
+include/cmbtmgr.h	dimension	25	short m_blockedSquares[[]25];	the capacity of an obstacle's blocked-hex list (Dreamcast type 0x4328: 25 entries)
+include/cmbtmgr.h	dimension	5	const char* m_filenames[[]5];	the five wall-damage images of a wall section's traits (retail layout); see MAX_WALL_LEVELS (lane M)
