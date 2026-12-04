@@ -203,3 +203,11 @@ src/overview.cpp	bound	999	*codeY <= 999*	the end of the per-row widget id band 
 src/overview.cpp	bound	7	for (*i < 7; ++i*	the seven flaggable-item icons of the overview side panel (OVERVIEW_FLAGGABLE_FIRST_ID + 0..6)
 src/overview.cpp	bound	80	if (itemType < 80) {	the creature-generator flaggable types come first: below 80 an item indexes g_creatureGenerator1Types; the other flaggables carry character codes (lighthouse, 'R', ...)
 src/overview.cpp	bound	6	*type <= 6)	the last mine resource type (in a non-exact function: left to the matching lane)
+src/campaignmap.cpp	bound	21	for (campaign = 0; campaign < 21; ++campaign) {	the campaign map table's length (akCampaignMapTraits[21]: one row per ECampaignOrdinal through CAMPAIGN_CUSTOM); no count enumerator, and CAMPAIGN_NONE is a different role
+src/campaignmap.cpp	dimension	*	TCampaignMapTraits*[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/editor/GameMap.cpp	bound	*	*fileVersion [<>]*	a map-file format version number (the map format has no named versions)
+src/editor/GameMap.cpp	template	12[79]	*	the artifact roster of an older map format (127 artifacts before Armageddon's Blade, 129 before Shadow of Death), read or written as a bitset; no named per-version counts
+src/editor/GameMap.cpp	bound	12[79]	*objType.getExtra() >= 12[79]*	the artifact roster of an older map format (127 artifacts before Armageddon's Blade, 129 before Shadow of Death): artifacts past it need the later version; no named per-version counts
+src/editor/GameMap.cpp	bound	3	*objType.getExtra() >= 3*	the monolith subtypes of the original game: subtypes from 3 on need Shadow of Death; no named subtype count
+src/editor/GameMap.cpp	bound	9	*>= 9 && *	the Grail's minimum distance from the map edge in tiles (TPlaceObjFailureHolyGrailTooCloseToEdge)
+src/editor/GameMap.cpp	template	[35]	static const TCappedObjectTypeGroup<[35]> *	the length of the object-type list the capped group initializes (retail data, DATA on the line above)
