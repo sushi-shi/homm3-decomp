@@ -261,8 +261,9 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
             failures.append("candidate link")
         else:
             failures += _link_diff()
+    from homm3.cleanliness import claim_comments
     from homm3.match import banked_rows, verify_va_claims
-    for gate in (banked_rows, verify_va_claims):
+    for gate in (banked_rows, verify_va_claims, claim_comments):
         try:
             fatal = (gate.run_gate(history_patch=history_patch) if gate is banked_rows
                      else gate.run_gate())
@@ -286,14 +287,6 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
         ratchets = sum(not line.startswith(" ") for line in violations)
         failures.append(f"cleanliness board ({ratchets} violation(s))")
         for line in violations:
-            print(f"[build] {key}: {line}", file=sys.stderr)
-    # A definition's comment stands above its claim macros, never between
-    # them and the definition (homm3.cleanliness.claim_comments).
-    from homm3.cleanliness import claim_comments
-    misplaced = claim_comments.check(ROOT)
-    if misplaced:
-        failures.append(f"claim comments ({len(misplaced)} finding(s))")
-        for line in misplaced:
             print(f"[build] {key}: {line}", file=sys.stderr)
     try:
         status.write_readme()

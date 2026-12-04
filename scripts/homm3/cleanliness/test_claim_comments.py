@@ -67,6 +67,9 @@ class ClaimCommentsTest(unittest.TestCase):
     def test_macro_names_are_whole_words(self):
         self.assertEqual(cc.findings("VALIDATE(0x1, 0x2)\n// note\nvoid f() {}\n"), [])
 
+    def test_gate_entry_reports_this_checkout_clean(self):
+        self.assertEqual(cc.run_gate(), [])
+
 
 if __name__ == "__main__":
     unittest.main()

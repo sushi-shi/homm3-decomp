@@ -16,7 +16,8 @@ never between the claims and the definition they annotate:
 A comment between two claim lines describes the claim under it (the lists of
 several addresses with one note each) and is not a finding; neither is a
 trailing comment on a claim line. `--fix` moves each offending comment run
-above its claim block; the build fails on any finding.
+above its claim block. `run_gate()` is one of the build's source-evidence
+gates (homm3.build.build): the build fails on any finding.
 """
 from __future__ import annotations
 
@@ -108,6 +109,12 @@ def check(root: Path) -> list[str]:
             out.append(f"{path.relative_to(root)}:{comment + 1}: comment between "
                        "a claim macro and its definition; move it above the claims")
     return out
+
+
+def run_gate() -> list[str]:
+    """The build's source-evidence gate entry: every finding is fatal."""
+    from homm3.core import common
+    return check(Path(common.HOMM3_DIR))
 
 
 def main(argv=None) -> int:
