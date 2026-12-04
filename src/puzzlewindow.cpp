@@ -108,7 +108,7 @@ DATA(0x00681f64) short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_P
 // (-1 in both builds). No Windows code reads it; retail keeps it between the
 // two tables.
 DATA(0x006822c4) static int g_lastImHoverId = -1;
-DATA(0x006822c8) double g_puzzleGuessThreshold[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
+DATA(0x006822c8) double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
 
 // E:\gamedcs\puzzlewindow.cpp:103
 DC_ADDRESS(0x114f14, 0x2a)
@@ -470,7 +470,7 @@ type_point AI_attempt_puzzle_guess(long player)
     int found = gpGame->SetupPuzzlePieces(player, 1);
     double uncovered =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (g_puzzleGuessThreshold[gpGame->sSetup.difficulty] <= uncovered) {
+    if (minimum_percentage[gpGame->sSetup.difficulty] <= uncovered) {
         unsigned char visible[17 * 19];
         if (mark_AI_puzzle(player, visible)) {
             type_point origin = gpGame->get_puzzle_origin();
