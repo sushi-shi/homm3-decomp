@@ -3,40 +3,40 @@
 # A fourth column records the per-identifier evidence for retaining the current spelling.
 name	status	dc_name	evidence
 g_aiSleepHotkeys	no-compatible-dc-ref	
-g_soundVolumes	no-compatible-dc-ref	
+g_soundVolumes	no-compatible-dc-ref		Complete 0x63a64c (const int[8]) is referenced by 0x4183d0 advManager::SetEnvironmentOrigin, 0x418c10 advManager::InsertSound. Lookup by ambient-sound priority in SetEnvironmentOrigin and InsertSound. No matching named data reference in advManager::SetEnvironmentOrigin (DC 0x1b164).
 g_scrollSpeedInc	proven	akScrollSpeedInc
-g_adventureObjectNameRows	no-native-counterpart	
-g_adventureObjectDecorationIds	no-native-counterpart	
-g_adventureObjectClearedOnVisitIds	no-native-counterpart	
-g_adventureObjectLandBlockedIds	no-native-counterpart	
-g_adventureObjectEnterableFromNorthIds	no-native-counterpart	
+g_adventureObjectNameRows	no-native-counterpart		Complete 0x63a6e4 (const TAdvObjectNameRow[46]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Assigns adventure objects their text-row indices during trait initialization. No paired DC reader identifies this object.
+g_adventureObjectDecorationIds	no-native-counterpart		Complete 0x63a854 (const int[95]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Marks the listed adventure object types as decorations. No paired DC reader identifies this object.
+g_adventureObjectClearedOnVisitIds	no-native-counterpart		Complete 0x63a9d0 (const int[34]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Marks the listed objects for removal after their visit. No paired DC reader identifies this object.
+g_adventureObjectLandBlockedIds	no-native-counterpart		Complete 0x63aa58 (const int[42]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Sets the land-blocking trait of each listed object. No paired DC reader identifies this object.
+g_adventureObjectEnterableFromNorthIds	no-native-counterpart		Complete 0x63ab00 (const int[42]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Sets the north-entry trait of each listed object. No paired DC reader identifies this object.
 g_castleWallGateTargets	no-compatible-dc-ref	
-g_aiArtifactEffectDefinitions	no-compatible-dc-ref	
-g_aiGoodMoraleValue	no-compatible-dc-ref	
-g_aiBadMoraleValue	no-compatible-dc-ref	
-g_aiGoodLuckValue	no-compatible-dc-ref	
-g_aiBadLuckValue	no-compatible-dc-ref	
+g_aiArtifactEffectDefinitions	no-compatible-dc-ref		Complete 0x63ac7c (const int[637]) is referenced by 0x434100 initialize_artifact_effects, 0x461ab0 THallWindow::WindowHandler. Packed integer definitions consumed sequentially by the AI artifact-effect initializer. No matching named data reference in initialize_artifact_effects (DC 0x35f08).
+g_aiGoodMoraleValue	no-compatible-dc-ref		Complete 0x63b780 (const double) is referenced by 0x435830 AI_value_of_morale, 0x438170 type_AI_spellcaster::get_mirth_value. Positive morale lookup passed to value_of_luck_and_morale. No matching named data reference in type_AI_spellcaster::get_mirth_value (DC 0x3e50c).
+g_aiBadMoraleValue	no-compatible-dc-ref		Complete 0x63b788 (const double) is referenced by 0x435830 AI_value_of_morale, 0x438170 type_AI_spellcaster::get_mirth_value. Negative morale lookup passed to value_of_luck_and_morale. No matching named data reference in type_AI_spellcaster::get_mirth_value (DC 0x3e50c).
+g_aiGoodLuckValue	no-compatible-dc-ref		Complete 0x63b790 (const float) is referenced by 0x435960 AI_value_of_luck, 0x438f60 type_AI_spellcaster::get_misfortune_value. Positive luck lookup passed to value_of_luck_and_morale. No matching named data reference in AI_value_of_luck (DC 0x3c580).
+g_aiBadLuckValue	no-compatible-dc-ref		Complete 0x63b794 (const float) is referenced by 0x435960 AI_value_of_luck, 0x438f60 type_AI_spellcaster::get_misfortune_value. Negative luck lookup passed to value_of_luck_and_morale. No matching named data reference in AI_value_of_luck (DC 0x3c580).
 g_aiOddsLadder	proven	time_ratios
 g_chainLightningTargets	proven	max_affected
 g_artilleryFactors	proven	skill_value
 g_artilleryDoubleChances	proven	double_chance
 g_allTargets	proven	all_targets
 g_walls	only-count-differs	
-g_faerieDragonSpells	no-compatible-dc-ref	
-g_artifactSlotColumnBits	no-compatible-dc-ref	
-g_disabledArtifacts	no-compatible-dc-ref	
-g_spellGivingArtifacts	no-compatible-dc-ref	
-g_campaignSetRoeRect	no-native-counterpart	
-g_campaignSetCusRect	no-native-counterpart	
-g_campaignSetExitRect	no-native-counterpart	
+g_faerieDragonSpells	no-compatible-dc-ref		Complete 0x63b850 (const int[17]) is referenced by 0x445ec0 army::attack_wall, 0x447510 army::chooseFaerieDragonSpell. Paired spell and weight entries traversed when the expansion Faerie Dragon chooses a spell. No matching named data reference in army::attack_wall (DC 0x4aa3c).
+g_artifactSlotColumnBits	no-compatible-dc-ref		Complete 0x63b940 (const int[19]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. Converts an artifact spreadsheet column to its equipment-slot bit. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
+g_disabledArtifacts	no-compatible-dc-ref		Complete 0x63b98c (const int[3]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The trait initializer sets the disabled flag for each listed artifact ID. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
+g_spellGivingArtifacts	no-compatible-dc-ref		Complete 0x63b998 (const int[9]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The trait initializer sets the gives-spells flag for each listed artifact ID. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
+g_campaignSetRoeRect	no-native-counterpart		Complete 0x63bbf0 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the Restoration of Erathia campaign-selection button. No paired DC reader identifies this object.
+g_campaignSetCusRect	no-native-counterpart		Complete 0x63bbf8 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the custom-campaign selection button. No paired DC reader identifies this object.
+g_campaignSetExitRect	no-native-counterpart		Complete 0x63bc00 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the campaign-selection exit button. No paired DC reader identifies this object.
 g_campaignRegionTraits	only-count-differs	
 g_hallHelpIndices	no-compatible-dc-ref	
 g_moatHexes	proven	?moatCell@combatManager@@2QBEB
 g_innerMoatHexes	proven	?moat2Cell@combatManager@@2QBEB
 g_castleWallColumns	only-count-differs	
 g_firstColumnHexes	no-native-counterpart	
-g_moatDamage	only-count-differs	
-g_combatHeroSprites	no-compatible-dc-ref	
+g_moatDamage	no-compatible-dc-ref		Complete 0x63bd18 (const int[9]) is referenced by 0x421590 combatManager::markMoat, 0x466290 combatManager::SetupAndLoadObstacles. Per-faction moat damage in the Complete combat-manager table. No matching named data reference in searchArray::FindCombatPath (DC 0xa0b18).
+g_combatHeroSprites	no-compatible-dc-ref		Complete 0x63bd40 (const TCombatHeroSprite[9][2]) is referenced by 0x463370 combatManager::LoadIcons, 0x59fe30 combatManager::CastSpell. Faction and gender select the combat hero sprite descriptor. No matching named data reference in combatManager::LoadIcons (DC 0x5ddc0).
 g_combatDeployHexes	proven	initial_positions
 g_combatDeploySurroundedHexes	proven	surrounded_positions
 g_combatDeploySpreadSlots	proven	spread_rows
@@ -53,19 +53,19 @@ g_magicTerrainCombatBackgrounds	no-native-counterpart		Complete GetBackgroundNam
 g_terrainCombatBackgrounds	proven	CombatBkgNames
 g_boatBlockedHexes	proven	blocked_hexes
 g_creatureGenerator1Types	no-compatible-dc-ref	
-g_walkSpeedPixels	no-compatible-dc-ref	
-g_scrollDelayValues	no-compatible-dc-ref	
-g_campaignVideoIds	no-native-counterpart	
-g_legacyCampaignScenarioIndices	no-native-counterpart	
+g_walkSpeedPixels	no-compatible-dc-ref		Complete 0x63d6c8 (const int[5]) is referenced by 0x480380 advManager::animate_move. Player movement-speed setting indexes the cursor movement pixel step. No matching named data reference in advManager::animate_move (DC 0x7a7f4).
+g_scrollDelayValues	no-compatible-dc-ref		Complete 0x63d6dc (const int[5]) is referenced by 0x480380 advManager::animate_move. Map scrolling selects a delay from this five-value table. No matching named data reference in advManager::animate_move (DC 0x7a7f4).
+g_campaignVideoIds	no-native-counterpart		Complete 0x63d734 (const int[101]) is referenced by 0x488fb0 TCampaignBrief::MapTextStruct::play. Complete's campaign movie ordinal selects the video ID passed to the player. No paired DC reader identifies this object.
+g_legacyCampaignScenarioIndices	no-native-counterpart		Complete 0x63d8c8 (const int[7][4]) is referenced by 0x48a310 SCampaign::load. The seven fixed scenario rows are translated to the variable-length campaign scenario vector. No paired DC reader identifies this object.
 g_terrainCost	proven	terrain_cost
 g_roadCostRow	proven	road_terrain_map
 g_diagonalCost	no-compatible-dc-ref	
-g_gamesDirectoryPrefix	no-compatible-dc-ref	
+g_gamesDirectoryPrefix	no-compatible-dc-ref		Complete 0x63e65c (const char[9]) is referenced by 0x4beea0 game::SaveGame, 0x4bf330 game::LoadGame. The Windows game-file path formatter reuses the literal .\\GAMES\\. No matching named data reference in game::LoadGame (DC 0xaa0d0).
 g_resources	no-compatible-dc-ref	
 g_monType	proven	giMonType
-g_gameTypeButtonRects	no-compatible-dc-ref	
+g_gameTypeButtonRects	no-compatible-dc-ref		Complete 0x63e6b0 (const TGameTypeButtonRect[5]) is referenced by 0x4d54c0 TGameTypeWindow::TGameTypeWindow. Geometry of the individual buttons in the game-type selection screen. No matching named data reference in TGameTypeWindow::TGameTypeWindow (DC 0xc9164).
 g_gzMagic	no-native-counterpart	
-g_artifactPrimarySkillBonuses	no-compatible-dc-ref	
+g_artifactPrimarySkillBonuses	no-compatible-dc-ref		Complete 0x63e758 (const signed char[144][4]) is referenced by 0x4e2a00 hero::equip_artifact, 0x4e2bd0 hero::remove_artifact. Four signed skill deltas per artifact. The one-past endpoint coincides with the separate GetLuck::luck_bonus array. No matching named data reference in hero::equip_artifact (DC 0xd39d8).
 g_luckBonuses	proven	luck_bonus
 g_leadershipBonuses	proven	leadership_bonus
 g_necromancyFactors	proven	SSNecromancyFactor
@@ -109,7 +109,7 @@ g_fortressBuildingInclusions	counterpart-unnamed		DC create_included_masks passe
 g_confluxBuildingInclusions	no-native-counterpart		Complete adds the Conflux mask at town index 8. The DC create_included_masks returns after Fortress.
 g_rmgLineReflectedNeighbours	no-compatible-dc-ref		Retail 0x63fe9c, 128 bytes. computeLineShape uses the 2x2x8 flip permutation. Loki 0x81635e1 indexes the identical private table at 0x83a3040.
 g_rmgLineReflections	no-compatible-dc-ref		Retail 0x63ff1c, 8 bytes. The four flip pairs select a permutation and set the returned flags. Loki computeLineShape loads the identical bytes at 0x83a30c0.
-g_mainMenuButtonRects	no-compatible-dc-ref	
+g_mainMenuButtonRects	no-compatible-dc-ref		Complete 0x63ff28 (const TMainMenuButtonRect[5]) is referenced by 0x4fb2a0 TMainMenu::TMainMenu. Hot-region rectangles used to create the main menu's buttons. No matching named data reference in TMainMenu::TMainMenu (DC 0xea2ec).
 g_prefRegKey	no-compatible-dc-ref		Windows 0x0063ff74 points to the registry path "SOFTWARE\New World Computing\Heroes of Might and Magic® III\1.0" at 0x0067fe28. A registry routine loads the pointer at 0x50b69e.
 g_prefWalkSpeed	no-compatible-dc-ref		Windows 0x0063ff78 points to the registry value name "Walk Speed" at 0x0067fe1c. A registry routine loads the pointer at 0x50b8e8.
 g_prefComputerWalkSpeed	no-compatible-dc-ref		Windows 0x0063ff7c points to the registry value name "Computer Walk Speed" at 0x0067fe08. A registry routine loads the pointer at 0x50b904.
@@ -150,8 +150,8 @@ g_prefAppPath	no-compatible-dc-ref		Windows 0x00640004 points to the registry va
 g_prefCdDrive	no-compatible-dc-ref		Windows 0x00640008 points to the registry value name "CDDrive" at 0x0067fbb8. A registry routine loads the pointer at 0x50bd41.
 g_prefUniqueSystemId	no-compatible-dc-ref		Windows 0x0064000c points to the registry value name "Unique System ID" at 0x0067fba4. A registry routine loads the pointer at 0x50ba87.
 g_prefShowIntro	no-compatible-dc-ref		Windows 0x00640010 points to the registry value name "Show Intro" at 0x0067fb98. A registry routine loads the pointer at 0x50b7da.
-g_overviewHelpIds	no-native-counterpart	
-g_spellValueCurve	no-compatible-dc-ref	
+g_overviewHelpIds	no-native-counterpart		Complete 0x640300 (const int[8]) has no direct instruction relocation to the object in the retail inventory. The kingdom overview maps its widgets to help entries through this table. No paired DC reader identifies this object.
+g_spellValueCurve	no-compatible-dc-ref		Complete 0x640398 (const struct (unnamed struct at /home/sheep/src/h3-editor-link/src/philai.cpp:2243:14)[14]) is referenced by 0x5270e0 type_spellvalue::get_damage_spell_value, 0x5273d0 type_spellvalue::get_raw_spell_value. The AI estimates spell damage from the cast-count row's slope and cast curve. No matching named data reference in type_spellvalue::get_raw_spell_value (DC 0x10fa84).
 g_legionArtifacts	proven	legion_artifacts
 g_skillLoc	proven	skill_loc
 g_rmgMapObjectLimitOverrides	no-native-counterpart		Retail 0x640718, 240 bytes. The generator constructor at 0x537b10 scatters 30 (object type, map cap) pairs into the map-wide limit array.
@@ -161,7 +161,7 @@ g_rmgDecorationTypes	no-native-counterpart		Retail 0x6408ec, 180 bytes. decorate
 g_rmgLandRiverDeltaIndex	no-native-counterpart		Retail 0x6409a0, 16 bytes. createRiverToOutlet at 0x548df0 maps a cardinal direction through [2,0,3,1] for a land delta.
 g_rmgSnowRiverDeltaIndex	no-native-counterpart		Retail 0x6409b0, 16 bytes. The snow arm in createRiverToOutlet at 0x548df0 maps the same four directions to delta frames [7,5,4,6].
 g_dplayRegistryKey	only-count-differs	
-g_icdName	no-compatible-dc-ref	
+g_icdName	no-compatible-dc-ref		Complete 0x640cec (const char[12]) is referenced by 0x555920 TestIfLobbyLaunched. The retail lobby launcher selects Heroes3.icd. The distinct Dreamcast cEXECUTABLE_NAME stores Heroes3.exe and corresponds to its own Windows object at 0x640cf8. No matching named data reference in TestIfLobbyLaunched (DC 0x11d900).
 g_executableName	proven	cEXECUTABLE_NAME
 g_resourceDisplayOrder	proven	slot_order
 g_context0Sprites	no-native-counterpart	
@@ -181,9 +181,9 @@ g_rmgRoadPatterns	no-compatible-dc-ref		Retail 0x6411ac, 68 bytes. Loki startup 
 g_slotDefinitions	no-compatible-dc-ref	
 g_rowStart	no-compatible-dc-ref	
 g_rowSize	proven	row_size
-g_deathCreature	no-compatible-dc-ref	
-g_playerColorLetters	no-compatible-dc-ref	
-g_turnDurationMinutes	no-compatible-dc-ref	
+g_deathCreature	no-compatible-dc-ref		Complete 0x6412fc (const TCreatureType[145]) is referenced by 0x566030 type_skeleton_window::update, 0x566490 type_skeleton_window::creature_click. Each creature ID maps to the army type produced by the skeleton transformer. No matching named data reference in type_skeleton_window::creature_click (DC 0x127e50).
+g_playerColorLetters	no-compatible-dc-ref		Complete 0x641ae0 (const char[8]) is referenced by 0x579960 TSingleSelectionWindow::TSingleSelectionWindow. The selected player index supplies the letter in the ADOP panel, flag and button asset filenames. No matching named data reference in TSingleSelectionWindow::TSingleSelectionWindow (DC 0x1309f0).
+g_turnDurationMinutes	no-compatible-dc-ref		Complete 0x641ae8 (const int[10]) is referenced by 0x589b20 TSingleSelectionWindow::OnGameTransmitInitMsg, 0x58c290 TSingleSelectionWindow::BeginSavedGame. The selection window converts the timer-slider position to a duration in minutes. No matching named data reference in TSingleSelectionWindow::BeginSavedGame (DC 0x142870).
 g_levelSprites	proven	level_sprites
 g_schoolToTab	no-compatible-dc-ref	
 g_tabToSchool	no-compatible-dc-ref	
@@ -249,10 +249,10 @@ g_flagIconNames	proven	flagFilenames	Same ordered filenames in the Windows and n
 g_boatFlagIconNames	no-compatible-dc-ref	
 g_boatIconNames	proven	boatIconFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_boatFrothIconNames	proven	boatFrothFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
-g_unnamed65f688	no-native-counterpart	
-g_unnamed65f68c	no-native-counterpart	
-g_completeDrawFpsFrame	no-compatible-dc-ref	
-g_cloudType	no-compatible-dc-ref	
+g_unnamed65f688	no-native-counterpart		Complete 0x65f688 (int) has no direct instruction relocation to the object in the retail inventory. The retained initialized word is -1. No decoded retail read ties it to a subsystem operation or a native declaration. No paired DC reader identifies this object.
+g_unnamed65f68c	no-native-counterpart		Complete 0x65f68c (int) has no direct instruction relocation to the object in the retail inventory. The retained initialized word is 1. No decoded retail read ties it to a subsystem operation or a native declaration. No paired DC reader identifies this object.
+g_completeDrawFpsFrame	no-compatible-dc-ref		Complete 0x65f690 (int) is referenced by 0x40f3f0 advManager::CompleteDraw. Index into Complete's frame-timing ring, advanced after recording the current sample. No matching named data reference in advManager::CompleteDraw (DC 0x10788).
+g_cloudType	no-compatible-dc-ref		Complete 0x65f694 (unsigned char[256]) is referenced by 0x40f8c0 advManager::GetCloudLookup. Cloud sprite index selected by the fog-of-war neighborhood lookup. No matching named data reference in advManager::GetCloudLookup (DC 0x10cf4).
 g_loopingSoundNames	no-compatible-dc-ref	
 g_defenseEstimates	proven	defense_estimates
 g_constThresholds	no-native-counterpart	
@@ -265,14 +265,14 @@ g_walkingFrom	proven	?giWalkingFrom@@3HA
 g_walkingFrom2	proven	?giWalkingFrom2@@3HA
 g_walkingTo	proven	?giWalkingTo@@3HA
 g_walkingTo2	proven	?giWalkingTo2@@3HA
-g_wideDirectionRingIndex	no-compatible-dc-ref	
-g_wideDirectionRingOrder	no-compatible-dc-ref	
-g_enchanterSpells	no-native-counterpart	
-g_combinationArtifacts	no-compatible-dc-ref	
-g_heroStatCoords	only-count-differs	
+g_wideDirectionRingIndex	no-compatible-dc-ref		Complete 0x660878 (long[8]) is referenced by 0x441610 army::do_attack, 0x448ab0 army::get_multi_head_directions. Converts a wide-stack direction to a position on the eight-way ring before the rotation. No matching named data reference in army::get_multi_head_directions (DC 0x4c82c).
+g_wideDirectionRingOrder	no-compatible-dc-ref		Complete 0x660898 (long[8]) is referenced by 0x441610 army::do_attack, 0x448ab0 army::get_multi_head_directions. Maps a rotated ring position back to its wide-stack direction. No matching named data reference in army::get_multi_head_directions (DC 0x4c82c).
+g_enchanterSpells	no-native-counterpart		Complete 0x6608b8 (int[17]) is referenced by 0x447fe0 army::castEnchanterSpell. The expansion Enchanter indexes its eligible creature spells here. No paired DC reader identifies this object.
+g_combinationArtifacts	no-compatible-dc-ref		Complete 0x660b6c (const TCombinationArtifact *) is referenced by 0x4336c0 AI_get_value_of_artifact, 0x44cd50 InitializeArtifactTraitsTable. Component and assembled IDs in the Complete combination-artifact definitions. No matching named data reference in hero::IsWieldingArtifact (DC 0xcc26c).
+g_heroStatCoords	no-compatible-dc-ref		Complete 0x660bb0 (int[4][2]) is referenced by 0x451ab0 TBottomViewHero::TBottomViewHero. Each primary skill indexes the x/y pair used to construct its bottom-view text widget. No matching named data reference in TBottomViewHero::TBottomViewHero (DC 0x558a8).
 g_heroArmyCoords	ambiguous	
 g_townArmyCoords	ambiguous	
-g_campaignSetHoverId	no-native-counterpart	
+g_campaignSetHoverId	no-native-counterpart		Complete 0x660dc8 (int) is referenced by 0x4574d0 TCampaignSetWindow::handle_message. Tracks which widget was highlighted when the campaign-selection cursor last moved. No paired DC reader identifies this object.
 g_lastIzHoverId	no-native-counterpart	
 g_lastImHoverId	no-native-counterpart	
 g_good1RegionTraits	no-native-counterpart	
@@ -297,20 +297,20 @@ g_uaRegionTraits	no-native-counterpart
 g_spRegionTraits	no-native-counterpart	
 g_campaignMapTraitsImp	only-count-differs	
 g_campaignMapTraits	only-count-differs	
-g_campaignMovieTraitsImp	no-native-counterpart	
-g_campaignMovieTraits	no-native-counterpart	
-g_campaignMusicCues	no-native-counterpart	
-g_campaignMusicTraits	no-native-counterpart	
+g_campaignMovieTraitsImp	no-native-counterpart		Complete 0x66b7d0 (TCampaignMovieTraits[101]) has no direct instruction relocation to the object in the retail inventory. The writable campaign movie descriptors receive names from the loader; a separate array-reference cell exposes them to consumers. No paired DC reader identifies this object.
+g_campaignMovieTraits	no-native-counterpart		Complete 0x66baf8 (const TCampaignMovieTraits (&)[101]) has no direct instruction relocation to the object in the retail inventory. Read-only array-reference cell bound to the Complete campaign movie descriptor storage. No paired DC reader identifies this object.
+g_campaignMusicCues	no-native-counterpart		Complete 0x66c090 (SCampaignMusicCue[49]) is referenced by 0x45e250 initializeCampaignMusicTable. The campaign music loader writes the track string for each cue into this array. No paired DC reader identifies this object.
+g_campaignMusicTraits	no-native-counterpart		Complete 0x66c218 (const SCampaignMusicCue *) is referenced by 0x488ee0 TCampaignBrief::CampaignHeaderStruct::startMusic, 0x488fb0 TCampaignBrief::MapTextStruct::play. Pointer initialized to the start of the campaign music cue records; its distinct Windows storage is preserved. No paired DC reader identifies this object.
 g_campaignPreviews	proven	CampaignSmacks	The campaign selector reads CampaignSmacks records. DC 0x1bc104 and Windows 0x66c498 begin with the same campaign IDs in order, and both constructors index the table per campaign.
 g_lastCampaignHoverId	no-compatible-dc-ref	
 g_campaignFileNames	no-native-counterpart	
 g_townSpecStructScreen	no-compatible-dc-ref	
 g_numOfTownSpecStrScreen	no-compatible-dc-ref	
-g_combatSeed	no-compatible-dc-ref	
+g_combatSeed	no-compatible-dc-ref		Complete 0x66d840 (int) is referenced by 0x4639f0 combatManager::SetupCombat. The combat initializer stores the battle's incoming seed in this cell. No matching named data reference in combatManager::SetupCombat (DC 0x5e464).
 g_combatResultMusic	proven	?combatMusicFile@@3PAPADA
 g_constCreatureBankTraits	no-compatible-dc-ref	
-g_creatureTypeTraitsStorage	no-compatible-dc-ref	
-g_campaignBuildingIconNames	no-native-counterpart	
+g_creatureTypeTraitsStorage	no-compatible-dc-ref		Complete 0x6703b8 (TCreatureTypeTraits[150]) is referenced by 0x42ba60 type_AI_player::buy_creatures, 0x47b220 downgradedCreatureType. The native akCreatureTypeTraits is an array reference; the Complete trait loader mutates this backing array, distinct from its reference cell. No matching named data reference in game::ViewArmy (DC 0xb1c8c).
+g_campaignBuildingIconNames	no-native-counterpart		Complete 0x6755b8 (const char *[9][44]) is referenced by 0x484630 TCampaignBuildingBonus::getIconResourceName. Selects the campaign building bonus sprite by town and building ID. No paired DC reader identifies this object.
 g_campaignVideoSounds	no-native-counterpart	
 g_recordCreators	proven	create_funcs
 g_masteryTerrainCost	proven	magic_costs
@@ -325,18 +325,18 @@ g_townFortObjectDefs	proven	gCastleSpriteNames	Same ordered filenames in the Win
 g_townCapitolObjectDefs	proven	gCapitolSpriteNames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_gameTypeBackgrounds	proven	?NewLoadPic@@3PAPADA
 g_lastImHoverId	no-compatible-dc-ref	
-g_heroSpecificAbilitiesImp	no-compatible-dc-ref	
+g_heroSpecificAbilitiesImp	no-compatible-dc-ref		Complete 0x678420 (THeroSpecificAbility[156]) is referenced by 0x4d71a0 InitializeHeroSpecificAbilitiesTable. akHeroSpecificAbilities names the separate const array-reference cell on both platforms. This Windows object contains the writable ability records. No matching named data reference in InitializeHeroSpecificAbilitiesTable (DC 0xca728).
 g_heroSpecificAbilities	only-count-differs	
-g_experienceForLevel	no-compatible-dc-ref	
-g_campaignDisabledSkills	no-compatible-dc-ref	
+g_experienceForLevel	no-compatible-dc-ref		Complete 0x679c88 (short[12]) is referenced by 0x4d8b30 hero::initialize, 0x4da3a0 hero::GetExperience. Direct thresholds for the lower hero levels; GetExperienceForLevel extrapolates higher levels from the last two entries. No matching named data reference in hero::GetExperienceIncrement (DC 0xccc68).
+g_campaignDisabledSkills	no-compatible-dc-ref		Complete 0x679ca0 (char[28]) is referenced by 0x4d71a0 InitializeHeroSpecificAbilitiesTable, 0x4dad00 get_skill_award. Used when suppressing secondary skills during campaign play. No matching named data reference in InitializeHeroSpecificAbilitiesTable (DC 0xca728).
 g_magicSchools	proven	schools
-g_heroTraitsStorage	no-compatible-dc-ref	
-g_heroClassTraits	no-compatible-dc-ref	
+g_heroTraitsStorage	no-compatible-dc-ref		Complete 0x679dd0 (THeroTraits[163]) is referenced by 0x4e67a0 InitializeHeroTraitsTable. The native akHeroTraits is an array reference; its separate Windows reference cell already bears that name. No matching named data reference in InitializeHeroTraitsTable (DC 0xd5a40).
+g_heroClassTraits	no-compatible-dc-ref		Complete 0x67d868 (THeroClassTraits[18]) is referenced by 0x4e6920 InitializeHeroClassTraitsTable. The native akHeroClassTraits is an array reference. Its four-byte Complete reference cell at 0x67dcec already carries that name; the loader writes this larger backing array. No matching named data reference in InitializeHeroClassTraitsTable (DC 0xd5ab4).
 g_hillFortHoverId	no-compatible-dc-ref	
 g_highScoreFileName	proven	?HISCORE_FILENAME@@3PADA
 g_highScoreRanks	proven	?iLastSpot@@3PAHA
-g_highScoreCreatureTable	no-compatible-dc-ref	
-g_highScoreCreatureTableDescending	no-native-counterpart	
+g_highScoreCreatureTable	no-compatible-dc-ref		Complete 0x67f1fc (short[118][2]) is referenced by 0x4e9830 highScoreManager::GetMonType, 0x4e9880 THighScoreWindow::THighScoreWindow. Ascending score-threshold/creature pairs read by the high-score display to choose the creature image. No matching named data reference in highScoreManager::GetMonType (DC 0xd7e0c).
+g_highScoreCreatureTableDescending	no-native-counterpart		Complete 0x67f3d4 (short[63][2]) has no direct instruction relocation to the object in the retail inventory. Separate descending threshold/creature rows in the high-score data. The increasing-order display table is a different object. No paired DC reader identifies this object.
 g_defaultGameContext	no-native-counterpart	
 g_mapScoreDifficultyFactor	proven	?diffPercent@@3PAMA
 g_appName	no-compatible-dc-ref	
@@ -344,17 +344,17 @@ g_title	no-compatible-dc-ref
 g_menuEnableStatus	no-compatible-dc-ref	
 g_otherImHoverId	no-native-counterpart	
 g_lastImHoverId	no-compatible-dc-ref	
-g_shipyardOffsets	no-native-counterpart	
+g_shipyardOffsets	no-native-counterpart		Complete 0x67faa8 (int[12][2]) is referenced by 0x500de0 NewfullMap::initializeShipyardBoatPositions. The shipyard searches these neighboring offsets for a boat or a place to launch one. No paired DC reader identifies this object.
 g_randomSeed	no-compatible-dc-ref	
 g_monFrameInfo	no-compatible-dc-ref	
 g_pointerSetSprites	proven	PointerSetResourceNames
 g_mouseHotSpots	only-count-differs	
 g_sessionKeepAlive	proven	?gbKeepAlive@@3_NA
-g_aiPathfindingMapFactor	no-compatible-dc-ref	
-g_aiWaterMapFraction	no-compatible-dc-ref	
-g_puzzleFilePrefixes	no-compatible-dc-ref	
-g_puzzleCoordinates	no-compatible-dc-ref	
-g_puzzlePieceOrder	no-compatible-dc-ref	
+g_aiPathfindingMapFactor	no-compatible-dc-ref		Complete 0x681860 (double[3]) is referenced by 0x524690 get_skill_value, 0x52b9c0 AI_examine_map. Pathfinding skill indexes the factors used to weight army value for the map. No matching named data reference in get_skill_value (DC 0x1135ac).
+g_aiWaterMapFraction	no-compatible-dc-ref		Complete 0x681878 (double) is referenced by 0x524690 get_skill_value, 0x52b9c0 AI_examine_map. The eight-byte value also occurs in the unrelated DC AI skill_value array. The Windows reference multiplies the map fraction used by the adventure AI. No matching named data reference in get_skill_value (DC 0x1135ac).
+g_puzzleFilePrefixes	no-compatible-dc-ref		Complete 0x681880 (const char *[9]) is referenced by 0x52c1e0 TPuzzleWindow::TPuzzleWindow, 0x52c9b0 AI_attempt_puzzle_guess. The puzzle-map window uses the faction's prefix when formatting the puzzle image filename. No matching named data reference in AI_attempt_puzzle_guess (DC 0x115f64).
+g_puzzleCoordinates	no-compatible-dc-ref		Complete 0x6818a4 (short[9][2][48]) is referenced by 0x52c6c0 TPuzzleWindow::UpdatePuzzle, 0x52c9b0 AI_attempt_puzzle_guess. Coordinate pairs used by the puzzle window to position image pieces. No matching named data reference in AI_attempt_puzzle_guess (DC 0x115f64).
+g_puzzlePieceOrder	no-compatible-dc-ref		Complete 0x681f64 (short[9][48]) is referenced by 0x52c6c0 TPuzzleWindow::UpdatePuzzle, 0x52c9b0 AI_attempt_puzzle_guess. Ordering used when the puzzle window reveals the map pieces. No matching named data reference in AI_attempt_puzzle_guess (DC 0x115f64).
 g_lastImHoverId	no-native-counterpart	
 g_puzzleGuessThreshold	proven	minimum_percentage
 g_armyPos	proven	army_pos
@@ -377,8 +377,8 @@ g_constSourceSizes	no-compatible-dc-ref
 g_constCreatureOfferings	no-compatible-dc-ref	
 g_questTextA	no-compatible-dc-ref	
 g_questTextB	no-compatible-dc-ref	
-g_mapFileName	no-compatible-dc-ref	
-g_newGameFileName	no-compatible-dc-ref	
+g_mapFileName	no-compatible-dc-ref		Complete 0x683238 (char[260]) is referenced by 0x57f740 TSingleSelectionWindow::SetupNewGameMode, 0x582e90 TSingleSelectionWindow::setMapHeaders. Windows scenario-path buffer initially contains Arrogance.h3m. No matching named data reference in TSingleSelectionWindow::SetupNewGameMode (DC 0x135aa4).
+g_newGameFileName	no-compatible-dc-ref		Complete 0x68333c (char[260]) is referenced by 0x577360 SaveValid, 0x579960 TSingleSelectionWindow::TSingleSelectionWindow. Writable Windows saved-game filename buffer initially contains NEWGAME.gm1. No matching named data reference in CSaveGameEdit::OnKeyPress (DC 0x149514).
 g_difficultyRatingPercent	no-compatible-dc-ref	
 g_fileSpec	no-compatible-dc-ref	
 g_otherImHoverId	no-native-counterpart	
@@ -392,7 +392,7 @@ g_soundChannels	proven	?SCS@@3PAUSampleChannelStruct@@A
 g_terrainMusic	no-native-counterpart	
 g_lastSpellbookHeroId	proven	?LastPage@TSpellbookWindow@@0HA
 g_lastImHoverId	no-compatible-dc-ref	
-g_spellTraitsImp	no-compatible-dc-ref	
+g_spellTraitsImp	no-compatible-dc-ref		Complete 0x685450 (TSpellTraits[81]) is referenced by 0x59e150 InitializeSpellTraits. The native akSpellTraits refers to a separate backing array. In Complete akSpellTraits already names the reference cell and this object is the mutable array. No matching named data reference in InitializeSpellTraits (DC 0x14e39c).
 g_sacrificeBeneficiaryLastIndex	proven	last_index
 g_sacrificeLastIndex	proven	last_index
 g_castSpellIndexToCastOn	proven	indexToCastOn
@@ -401,9 +401,9 @@ g_castTeleportArmyHex	proven	army_hex
 g_castTeleportPreviousHex	proven	previous_hex
 g_teleportDestinationHex	proven	destination_hex
 g_teleportHoverHex	proven	previous_hex
-g_boltGreenSpanColors	no-compatible-dc-ref	
-g_boltWhiteSpanColors	no-compatible-dc-ref	
-g_boltSpectrumColors	no-compatible-dc-ref	
+g_boltGreenSpanColors	no-compatible-dc-ref		Complete 0x68833c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this green span palette. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
+g_boltWhiteSpanColors	no-compatible-dc-ref		Complete 0x68834c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this white span palette. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
+g_boltSpectrumColors	no-compatible-dc-ref		Complete 0x68835c (unsigned char[15][3]) is referenced by 0x5a5440 combatManager::DrawBolt. Full-spectrum color values read by the lightning effect. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
 g_eventBuildingIds	no-compatible-dc-ref	
 g_townInitArmyChance	no-compatible-dc-ref	
 g_townInitArmyLow	no-compatible-dc-ref	
@@ -447,37 +447,37 @@ g_victorLowBitMasks	no-native-counterpart		Windows 0x68d770. The nine byte masks
 g_goSoloTest	proven	?gbGoSoloTest@@3_NA
 g_goSolo	proven	?gbGoSolo@@3_NA
 g_soloPos	proven	?giSoloPos@@3HA
-g_completeDrawFpsLastTime	no-compatible-dc-ref	
+g_completeDrawFpsLastTime	no-compatible-dc-ref		Complete 0x691240 (unsigned long) is referenced by 0x40f3f0 advManager::CompleteDraw. Previous timer reading subtracted to obtain the next frame-duration sample. No matching named data reference in advManager::CompleteDraw (DC 0x10788).
 g_advMapViewLimits	proven	?mapLimits@advManager@@2USLimitData@@B
 g_saveGameSuffix	proven	?suffix@@3PADA
 g_globalInfoFlagNames	proven	gExtraInfoText	The ExtraInfoText resource supplies the indexed char* rows stored in gExtraInfoText by advManager initialization.
-g_completeDrawFpsText	no-compatible-dc-ref	
+g_completeDrawFpsText	no-compatible-dc-ref		Complete 0x6912ec (char[100]) is referenced by 0x40f3f0 advManager::CompleteDraw. Complete draws the FPS counter from this text buffer. No matching named data reference in advManager::CompleteDraw (DC 0x10788).
 g_creatureGenerator1Text	proven	?CreatureGenerator_1_Names@@3PBVTTextResource@@B
 g_creatureGenerator4RolloverNames	proven	?gCreatureGenerator4Names@@3PAPBDA
 g_extraInfoText	proven	ExtraInfoText	The ExtraInfoText resource supplies the indexed char* rows stored in gExtraInfoText by advManager initialization.
-g_completeDrawFpsTimes	no-compatible-dc-ref	
+g_completeDrawFpsTimes	no-compatible-dc-ref		Complete 0x69136c (int[100]) is referenced by 0x405d20 InitializeCreatureGeneratorNames, 0x40f3f0 advManager::CompleteDraw. Ring of frame times read to calculate the FPS counter in Complete. No matching named data reference in InitializeCreatureGeneratorNames (DC 0x5714).
 g_creatureGenerator1RolloverNames	proven	?gCreatureGenerator1Names@@3PAPBDA
 g_creatureGenerator4Text	proven	?CreatureGenerator_4_Names@@3PBVTTextResource@@B
-g_updateScreenMessage	no-native-counterpart	
-g_lastMapScrollTime	no-compatible-dc-ref	
+g_updateScreenMessage	no-native-counterpart		Complete 0x691648 (message) is referenced by 0x40f240. Reusable adventure-manager message passed to the screen-update path. No paired DC reader identifies this object.
+g_lastMapScrollTime	no-compatible-dc-ref		Complete 0x691674 (unsigned long) is referenced by 0x4195c0 advManager::ScreenScroll, 0x419820 advManager::CheckScreenScroll. Scroll timer advanced in 70-millisecond steps, with catch-up capped against the current time. No matching named data reference in advManager::CheckScreenScroll (DC 0x1cb08).
 g_lastCheaterState	proven	?gbLastCheaterState@@3HA
 g_lastDebugState	proven	?gbLastDebugState@@3HA
 g_sandAnim	proven	?iSandAnim@@3HA
 g_curHourGlassPhase	proven	?iCurHourGlassPhase@@3HA
 g_aiPlayers	proven	?AI_player@@3PAVtype_AI_player@@A
-g_oneUseEvents	no-compatible-dc-ref	
+g_oneUseEvents	no-compatible-dc-ref		Complete 0x693718 (unsigned char[232]) is referenced by 0x42edd0 find_all_destinations, 0x4336c0 AI_get_value_of_artifact. AI indexes by the adventure object's type to flag events that can only be used once. No matching named data reference in AI_shut_down (DC 0x37c70).
 g_walkingYMod	proven	?giWalkingYMod@@3HA
 g_splitWindow	no-compatible-dc-ref	
-g_artifactSlotMasks	no-compatible-dc-ref	
-g_combinationArtifactTable	no-native-counterpart	
-g_artifactTraitsStorage	no-compatible-dc-ref	
+g_artifactSlotMasks	no-compatible-dc-ref		Complete 0x693898 (const TArtifactSlotMask[15]) is referenced by 0x44cd50 InitializeArtifactTraitsTable, 0x4daf90 THeroScreenWindow::update_slot. Stores equipment-slot masks selected when assigning allowable artifact slots. No matching named data reference in swapManager::UpdateSlot (DC 0x15cd2c).
+g_combinationArtifactTable	no-native-counterpart		Complete 0x6938d8 (const TCombinationArtifact[12]) is referenced by 0x44c960. Lookup used by the combination-artifact code for the expansion equipment set. No paired DC reader identifies this object.
+g_artifactTraitsStorage	no-compatible-dc-ref		Complete 0x6939f8 (TArtifactTraits[144]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The native akArtifactTraits is a four-byte reference cell. The mutable trait records occupy the separate Complete backing array. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
 g_surfaceType	no-compatible-dc-ref	
 g_updateScreen	no-compatible-dc-ref	
 g_playingBink	proven	?playingBINK@BinkManager@@3UBinkManagerStruct@1@A
 g_needsUpdate	proven	?campaignWhich@@3DA
 g_binkSound	no-compatible-dc-ref	
 g_playingBinkActive	no-compatible-dc-ref	
-g_leftRightSave	no-compatible-dc-ref	
+g_leftRightSave	no-compatible-dc-ref		Complete 0x694da8 (int) is referenced by 0x456190 button::Main, 0x456860 button::Select. Dreamcast iLeftRightSave at 0x1cfa8c belongs to slider.obj. Complete button saves and restores its own modifier word in a separate object from slider::HandleClick. No matching named data reference in button::Main (DC 0x572d0).
 g_campaignBriefFlashTime	proven	flashTime
 g_campaignBriefPlayerSlot	proven	playerSlot	UpdateAllyEnemyFlags uses playerSlot when testing teams. Its currentTerritory indexes the scenario separately.
 g_campaignBriefReady	proven	bSetupFlash	Both campaign constructors set the latch after Select and SetPointer; CampaignBriefHandler tests and clears it to initialize the flash timer.
@@ -490,10 +490,10 @@ g_combatOptionsWindow	no-compatible-dc-ref
 g_combatResultsWindow	no-compatible-dc-ref	
 g_combatWindow	no-compatible-dc-ref	
 g_combatResult	proven	?combatMusic@@3HA
-g_surrenderCost	no-compatible-dc-ref	
-g_creatureBankTraits	no-compatible-dc-ref	
+g_surrenderCost	no-compatible-dc-ref		Complete 0x695030 (long) is referenced by 0x474d80 combatManager::ProcessCombatMsg, 0x477ee0 combatManager::CheckGetAIMove. The combat dialog computes the current surrender price and copies it into giNextActionExtra when accepted. No matching named data reference in combatManager::CheckGetAIMove (DC 0x6ee60).
+g_creatureBankTraits	no-compatible-dc-ref		Complete 0x695038 (type_creature_bank_traits[11]) is referenced by 0x47ab30 initialize_creature_bank_traits. const_creature_bank_traits is a separate array-reference cell. The Complete loader initializes these mutable bank records directly. No matching named data reference in initialize_creature_bank_traits (DC 0x7112c).
 g_walkSample	proven	?hWalkSample@@3PAVds_memsample@@A
-g_unnamed6968e8	no-compatible-dc-ref	
+g_unnamed6968e8	no-compatible-dc-ref		Complete 0x6968e8 (unsigned char) is referenced by 0x480380 advManager::animate_move. animate_move clears the byte together with bHeroMoving. No retail read establishes a further meaning. No matching named data reference in advManager::animate_move (DC 0x7a7f4).
 g_combatGridPosted	proven	?bGridWasShowing@@3HA
 g_coInitialized	no-compatible-dc-ref	
 g_completeDrawMessageBypass	proven	?gbInReplay@@3_NA
@@ -509,27 +509,27 @@ g_immDevice	no-native-counterpart
 g_immProject	no-native-counterpart	
 g_immEffect	no-native-counterpart	
 g_cannedRumours	proven	?cRandomTavernText@@3PAPBDA
-g_randomTownNames	no-compatible-dc-ref	
+g_randomTownNames	no-compatible-dc-ref		Complete 0x6971a0 (TPickRandomTownName[9]) is referenced by 0x4caa70 game::ProcessOnMapTowns. Each faction owns a separate town-name picker used during random naming. No matching named data reference in game::ProcessOnMapTowns (DC 0xb69f4).
 g_randomTavernText	no-compatible-dc-ref	
 g_gameTypeWindow	no-compatible-dc-ref	
 g_heroScreenArmyStripLive	proven	?divideStatus@@3HA
 g_heroScreenHeroId	proven	iOrigHeroViewID	HeroView stores the entry hero ID into iOrigHeroViewID before initializing holding_artifact. The player roster index is computed later by FindHero.
-g_ballisticsTraits	no-compatible-dc-ref	
+g_ballisticsTraits	no-compatible-dc-ref		Complete 0x698a58 (type_ballistics_traits[4]) is referenced by 0x4d7240 initialize_ballistics_table. Complete fills the writable ballistics records. The native const_ballistics_traits is the separately paired array-reference cell. No matching named data reference in initialize_ballistics_table (DC 0xca984).
 g_heroScreenWindow	proven	?heroWin@@3PAVTHeroScreenWindow@@A
 g_heroScreenHeroPosition	counterpart-unnamed		HeroView stores playerData::FindHero’s roster index at unnamed DC 0x1e5b2c (dc 0xd2f4e..0xd2f54). iOrigHeroViewID stores the hero ID separately.
 g_heroScreenDraggedArtifact	proven	?holding_artifact@@3Utype_artifact@@A
 g_heroScreenNoDismiss	proven	?gbNoDismiss@@3HA
 g_stablesMovementBonus	proven	?stables_bonus@@3JA
-g_currentHero	no-compatible-dc-ref	
-g_sSkillTraitsStorage	no-compatible-dc-ref	
+g_currentHero	no-compatible-dc-ref		Complete 0x698b20 (hero *) is referenced by 0x4d8fb0 hero::getBiography, 0x4daf90 THeroScreenWindow::update_slot. Points to the active hero whose equipment and backpack widgets the hero window displays. No matching named data reference in THeroScreenWindow::update_slot (DC 0xcd6e8).
+g_sSkillTraitsStorage	no-compatible-dc-ref		Complete 0x698cf0 (TSSkillTraits[28]) is referenced by 0x4e6b10 InitializeSSkillTraitsTable. The native akSSkillTraits names the const array reference, not the backing records initialized by the Complete loader. No matching named data reference in InitializeSSkillTraitsTable (DC 0xd5b28).
 g_hillFortWindow	no-compatible-dc-ref	
 g_highScoreWindow	no-compatible-dc-ref	
 g_videoGameState	no-compatible-dc-ref	
 g_gameContextFeatures	no-compatible-dc-ref	
-g_normalDialogSelection	no-compatible-dc-ref	
+g_normalDialogSelection	no-compatible-dc-ref		Complete 0x6993d4 (int) is referenced by 0x4f0fc0 EventWindowHandler, 0x4f6990 DoNormalDialog. The normal-dialog handler records choice 1 or 2 here. Nested NormalDialog calls save and restore the selection. No matching named data reference in EventWindowHandler (DC 0xe206c).
 g_gameSelectBack	no-native-counterpart		Windows oldMainMenu loads GamSelBk.pcx into 0x699518 beside mainBack at 0x699514 (mainmenu.pcx). DC has only mainBack.
-g_cdRomErr	no-compatible-dc-ref	
-g_runStartEventsOnEntry	no-compatible-dc-ref	
+g_cdRomErr	no-compatible-dc-ref		Complete 0x69957c (int) is referenced by 0x4ed650 EarlySetup, 0x4ee3e0 oldmain. The Windows CD check records the installed/discovered game-disc result for the later dispatch. No matching named data reference in MainMenuHandler (DC 0xea618).
+g_runStartEventsOnEntry	no-compatible-dc-ref		Complete 0x699584 (int) is referenced by 0x4ee3e0 oldmain. The main game loop sets this flag to request starting events on its next entry and clears it after processing. No matching named data reference in oldmain (DC 0xe0158).
 g_inCheckEndGame	proven	__inside__
 g_inMemError	proven	__inside__
 g_normalDialogWindow	no-compatible-dc-ref	
@@ -547,8 +547,8 @@ g_musicWasPlaying	no-compatible-dc-ref
 g_menusSuppressed	proven	?gbNoDialogMenusOn@@3HA
 g_levelUpWindow	no-compatible-dc-ref	
 g_cdMessageShown	proven	?bShowedMessage@@3_NA
-g_lobbyLaunchTime	no-compatible-dc-ref	
-g_monFrameInfoTable	no-compatible-dc-ref	
+g_lobbyLaunchTime	no-compatible-dc-ref		Complete 0x699678 (unsigned long) is referenced by 0x4fb2a0 TMainMenu::TMainMenu, 0x4fb710 MainMenuHandler. Stores the timer reading at game-lobby launch, distinct from the native g_lobbyLaunched boolean. No matching named data reference in MainMenuHandler (DC 0xea618).
+g_monFrameInfoTable	no-compatible-dc-ref		Complete 0x6998e0 (SMonFrameInfo[150]) is referenced by 0x50ca00 InitializeCreatureAnimationTraits. The named native gMonFrameInfo is an array reference. Its separate four-byte Windows reference is paired at 0x67ff24. No matching named data reference in InitializeCreatureAnimationTraits (DC 0xfe764).
 g_mouseSetPointerBusy	proven	__inside__
 g_mouseInUpdate	proven	InUpdate
 g_multiPlayerWindow	no-compatible-dc-ref	
@@ -569,13 +569,13 @@ g_swampSlotTraits	no-native-counterpart
 g_dirtSlotTraits	no-native-counterpart	
 g_sandSlotTraits	no-native-counterpart	
 g_overviewItemCounts	proven	giOverviewItems	Overview keeps its hero count in giOverviewItems[0] and its town count in giOverviewItems[1]. The separately indexed hero roster contains IDs.
-g_overviewBackpackStart	no-compatible-dc-ref	
+g_overviewBackpackStart	no-compatible-dc-ref		Complete 0x69cbc4 (unsigned char[8]) is referenced by 0x51bd50 game::SetupDynamicStuff, 0x51e8d0 game::Overview. Backpack slot displayed first in the overview's artifact list. No matching named data reference in UpdateBackpack (DC 0x107668).
 g_lastDynamicTop	proven	?iLastDynamicTop@@3HA
-g_overviewSlider	no-compatible-dc-ref	
-g_overviewFlaggableTop	no-compatible-dc-ref	
+g_overviewSlider	no-compatible-dc-ref		Complete 0x69cbd4 (slider *) is referenced by 0x51e330 game::SetupNewOverviewType, 0x51fa40 TOverviewWindow::TOverviewWindow. The overview's row navigation uses the slider pointed to here. No matching named data reference in game::SetupNewOverviewType (DC 0x1069fc).
+g_overviewFlaggableTop	no-compatible-dc-ref		Complete 0x69cbe4 (int) is referenced by 0x51e670 TOverviewWindow::UpdateFlaggableIcon, 0x51e7f0 TOverviewWindow::DoFlaggableButtons. First visible flaggable-item index; scrolling is bounded by the list length minus seven displayed rows. No matching named data reference in DoFlaggableButtons (DC 0x106dcc).
 g_lastDynamicType	proven	?iLastDynamicType@@3HA
 g_overviewHeroIds	counterpart-unnamed		DC game::Overview writes each local hero ID to 0x1e91c0 at dc 0x107060..0x10706c. giOverviewItems supplies its index and separately counts towns.
-g_overviewHeroArtifactPage	no-compatible-dc-ref	
+g_overviewHeroArtifactPage	no-compatible-dc-ref		Complete 0x69cc10 (unsigned char[8]) is referenced by 0x51bd50 game::SetupDynamicStuff, 0x51e8d0 game::Overview. Stores the artifact-page selection for heroes shown by the overview. No matching named data reference in TOverviewWindow::WindowHandler (DC 0x10997c).
 g_overviewItemCount	proven	?iOverviewItems@@3HA
 g_overWin	no-compatible-dc-ref	
 g_overviewType	proven	?giOverviewType@@3HA
@@ -587,7 +587,7 @@ g_currentPlayer	proven	?gpCurPlayer@@3PAVplayerData@@A
 g_mapVisibilityBit	proven	?giCurWatchPlayerBit@@3EA
 g_curPlayerBit	proven	?giCurPlayerBit@@3EA
 g_aiHeroMoveActive	proven	?giShowComputerRoute@@3HA
-g_unnamed69ccd8	no-native-counterpart	
+g_unnamed69ccd8	no-native-counterpart		Complete 0x69ccd8 (std::vector<int>) is referenced by 0x52bda0. The CRT initializes and destroys a vector with four-byte elements. No gameplay operation reads the vector and neither its contents nor original element type are known. No paired DC reader identifies this object.
 g_questLogWindow	no-compatible-dc-ref	
 g_rmgDirections	no-native-counterpart		Retail 0x69cdc0, 64 bytes. floodConnectionCosts at 0x531460 steps across neighboring cells using eight initialized (x,y) offsets.
 g_rmgShipyardWaterOffsets	no-native-counterpart		Retail 0x69ce00, 32 bytes. canPlaceShipyard at 0x541960 adds one of four offsets to the shipyard to check the water cell.
@@ -617,8 +617,8 @@ g_rmgRiverPatternTable	no-compatible-dc-ref		Retail 0x69e5d0, 80 bytes. Loki TRi
 g_rmgRoadPatternTable	no-compatible-dc-ref		Retail 0x69e650, 80 bytes. Loki TRoadOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x8509940. Complete returns this 80-byte instance.
 g_seerHutTextA	no-compatible-dc-ref	
 g_seerHutTextB	no-compatible-dc-ref	
-g_seerHutNames	no-compatible-dc-ref	
-g_seerHutNameList	no-compatible-dc-ref	
+g_seerHutNames	no-compatible-dc-ref		Complete 0x69faa8 (std::vector<std::string>) is referenced by 0x56c3e0 InitializeSeerHutText. Complete builds vector<string> from the name rows of seerhut.txt. DC SeerNames is instead an array of C-string pointers. No matching named data reference in InitializeSeerHutText (DC 0x12cd28).
+g_seerHutNameList	no-compatible-dc-ref		Complete 0x69fab8 (std::vector<std::string> &) is referenced by 0x573670 TSeerHut::DoSeerEvent, 0x574070 TSeerHut::getSeerLogText. The Complete CRT binds a reference to the name vector; DC SeerNames points to C strings and has no corresponding vector-reference indirection. No matching named data reference in TSeerHut::DoSeerEvent (DC 0x12d0e4).
 g_turnDurationTextResource	proven	TurnDurationText	The duration loader populates eleven TurnDurations rows from TurnDurationText; both are named native objects.
 g_startingHeroOverrides	proven	?playerHeroFaces@@3PAW4THeroID@@A
 g_turnDurationText	proven	TurnDurations	The duration loader populates eleven TurnDurations rows from TurnDurationText; both are named native objects.
@@ -631,7 +631,7 @@ g_victoryConditionText	proven	?VCDescriptions@@3PBVTTextResource@@B
 g_saveGameName	proven	?saved_game_filename@@3PADA
 g_selectionCampaignMode	ambiguous	
 g_wasHuman	proven	?g_wasHuman@@3PAHA	TSingleSelectionWindow::UpdateGameVars uses the retail object at 0x583580 and references the Dreamcast object 0x1cf04c in its paired procedure at 0x139090.
-g_scenarioListVisibleRows	proven	?iFileNumber@@3HA
+g_scenarioListVisibleRows	no-compatible-dc-ref		Complete 0x69fdc8 (int) is referenced by 0x579960 TSingleSelectionWindow::TSingleSelectionWindow, 0x580a70 TSingleSelectionWindow::SetupScenarioOptions. TSingleSelectionWindow sets 18 or 16 visible rows and passes this number to the list slider. The DC candidate iFileNumber at 0x1cf034 is the file index and does not count displayed rows. No matching named data reference in TSingleSelectionWindow::OnDeleteFile (DC 0x145120).
 g_mouseThread	no-compatible-dc-ref	
 g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
 g_leftRightSave	proven	iLeftRightSave
@@ -665,10 +665,10 @@ g_sampleWorkerCount	no-compatible-dc-ref
 g_sampleWasPlaying	no-compatible-dc-ref	
 g_mp3ResumePositionCount	no-compatible-dc-ref	
 g_spellbookWindow	no-compatible-dc-ref	
-g_teleportSourcePicked	no-compatible-dc-ref	
+g_teleportSourcePicked	no-compatible-dc-ref		Complete 0x6a3cac (unsigned char) is referenced by 0x59ec50 combatManager::InitiateSpell, 0x5a8690 combatManager::SpellTargetMessage. The teleport mouse handler sets this flag when the first target has been selected. No matching named data reference in combatManager::SpellTargetMessage (DC 0x1578b4).
 g_sacrificeBeneficiaryValidTarget	proven	valid_target
 g_sacrificeIndexIsValid	proven	index_is_valid
-g_splitArmyMode	no-compatible-dc-ref	
+g_splitArmyMode	no-compatible-dc-ref		Complete 0x6a3d08 (int) is referenced by 0x5ae5b0 swapManager::Reset, 0x5aedc0 swapManager::DrawSelector. Army-splitting mode is set by the swap interface and reset when the split operation finishes. No matching named data reference in swapManager::Reset (DC 0x15c534).
 g_swapManager	no-compatible-dc-ref	
 g_rmgGrassRule	no-compatible-dc-ref		Retail 0x6a3d88, 484 bytes. Terrain slot 2 selects this object. Retail initializer 0x5b3be0 passes 79 frames and special-tile chance 50. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850aa20.
 g_rmgSnowRule	no-compatible-dc-ref		Retail 0x6a3f70, 484 bytes. Terrain slot 3 selects this object. Retail initializer 0x5b3c20 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850ac20.
@@ -692,7 +692,7 @@ g_directions	proven	?cDirections@@3PAPBDA
 g_campaignDialog	proven	cCampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
 g_rumourTerrainDescriptions	proven	?cRumourTerrainDescriptions@@3PAPBDA
 g_generalText	proven	?GameText@@3PBVTTextResource@@B
-g_moatDamageMessages	no-compatible-dc-ref		Only the fill and Windows 0x469ecc reference 0x6a5d60. The moat damage handler indexes it by the defending town. gBorderGuardColors is the separate eight-color table.
+g_moatDamageMessages	no-compatible-dc-ref		Complete 0x6a5d60 (const char *[9]) is referenced by 0x469e50 combatManager::applyMoatDamage, 0x5b9750 InitializeTownText. Complete loads one moat-damage message per faction from ArrayText. No matching named data reference in InitializeTownText (DC 0x16196c). The separate eight-color table is gBorderGuardColors.
 g_townCommand	proven	?cTownCommand@@3PAPBDA
 g_tavernInfo	proven	?cTavernInfo@@3PAPBDA
 g_campaignDialogResource	proven	CampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
@@ -701,7 +701,7 @@ g_mineEventTextResource	proven	?mine_event_text@@3PBVTTextResource@@B
 g_specialBuildingText	no-compatible-dc-ref	
 g_arrayText	no-compatible-dc-ref	
 g_dwellingText	no-compatible-dc-ref	
-g_tentColorText	no-native-counterpart	
+g_tentColorText	no-native-counterpart		Complete 0x6a628c (TTextResource *) is referenced by 0x5b9880 initializeTentColorText. Windows loads TentColr.txt into this resource pointer and copies eight strings to gBorderGuardColors; the named DC gBorderGuardColors is the destination string array. No paired DC reader identifies this object.
 g_townText	no-compatible-dc-ref	
 g_neutralBuildingText	no-compatible-dc-ref	
 g_primaryStatNames	no-compatible-dc-ref	
@@ -786,7 +786,7 @@ g_ddsMouseSaveSurface	proven	SaveMouseSurface	DirectDraw front/back presentation
 g_ddsMouseScratchSurface	proven	MouseWorkSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
 g_ddClipper	no-compatible-dc-ref	
 g_inDirectDrawError	proven	__inside__
-g_dialogNestCount	no-compatible-dc-ref	
+g_dialogNestCount	no-compatible-dc-ref		Complete 0x6aad20 (int) is referenced by 0x602520 heroWindowManager::DoDialog, 0x6027a0 heroWindowManager::DoDialogDraw. The window manager increments on dialog entry and decrements on exit, distinguishing the outermost dialog from nested calls. No matching named data reference in heroWindowManager::DoDialog (DC 0x19ad18).
 g_victorLock0	no-native-counterpart		Windows 0x6aad38. The cleanup at 0x604620 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 8 of the module cleanup table identifies its position.
 g_victorLock1	no-native-counterpart		Windows 0x6aad60. The cleanup at 0x604640 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 7 of the module cleanup table identifies its position.
 g_victorLock2	no-native-counterpart		Windows 0x6aad98. The cleanup at 0x604660 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 6 of the module cleanup table identifies its position.
@@ -917,3 +917,10 @@ g_campaignSubtitleColor	no-native-counterpart		Campaign playback passes font col
 g_campaignScrollInterval	no-native-counterpart		Campaign playback advances its next subtitle scroll deadline by 142 milliseconds at 0x489034 and again at 0x489405.
 g_campaignLingerMs	no-native-counterpart		The campaign playback loop compares elapsed time with 3000 milliseconds at 0x489417 for completed speech and at 0x48942d for completed text.
 g_campaignVideoLingerMs	no-native-counterpart		Once the campaign video finishes, playback checks for 5000 milliseconds of elapsed time at 0x489443 before exiting automatically.
+g_aiInitializer	no-native-counterpart		type_AI_initializer has a global constructor in ai_player.cpp. The retail CRT schedules the constructor; the empty object has no independently named data record.
+g_creatureTypeLast	no-native-counterpart		GetArmyName at 0x440100 accepts values through 150 inclusive. The retail maximum is one past the Arrow Tower, while kNumCreatureTypes counts only the IDs before the siege equipment.
+g_earthquakeImpactFrame	no-native-counterpart		Earthquake applies its wall hit on animation frame 5. This timing is encoded in the loop comparison.
+g_luckHelpIndex	no-native-counterpart		convertID2HelpID row 10 dispatches to the luck-dependent text and icon in the army window; no data object names the switch constant.
+g_moraleHelpIndex	no-native-counterpart		convertID2HelpID row 9 dispatches to the morale-dependent text and icon in the army window; no data object names the switch constant.
+g_netCombatSaveVersion	no-native-counterpart		The network battle reader passes fixed save revision 42 separately to the town and the two serialized heroes.
+g_playerActiveUpdateInterval	no-native-counterpart		The network heartbeat resends player activity after 600000 milliseconds; its comparison encodes the interval as an immediate.
