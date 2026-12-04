@@ -112,6 +112,11 @@ Subcommands
         src/include, plus Dreamcast CodeView and NH3API enumerators.
         --literals ranks bare integer literals that should be tied to one.
 
+  debt [--sites KEY ...] [--kept KEY ...] [--stale] [--json] [--readme]
+        Reconstruction-debt census (homm3.cleanliness.debt): one row per
+        category with its open count, measured over src/ and include/;
+        the README's "Reconstruction debt" section renders the same rows.
+
   enums [--summary] [--show TEXT] [--extend-ledger] [--json]
         Enum census (homm3.analysis.enum_census): every enum block with its
         members, images, use contexts and Dreamcast counterpart; duplicate
@@ -433,6 +438,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.census.placements", *argv[1:])
     if argv and argv[0] == "constants":
         return run_module("homm3.analysis.constants", *argv[1:])
+    if argv and argv[0] == "debt":
+        return run_module("homm3.cleanliness.debt", *argv[1:])
     if argv and argv[0] == "enums":
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
@@ -466,6 +473,8 @@ def _dispatch(argv: list[str]) -> int:
                         "(homm3 --image KEY census --help)")
     sub.add_parser("constants", add_help=False,
                    help="value -> named constants index and literal scan (homm3 constants --help)")
+    sub.add_parser("debt", add_help=False,
+                   help="reconstruction-debt census, one row per category (homm3 debt --help)")
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")

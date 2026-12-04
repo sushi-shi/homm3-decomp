@@ -1510,6 +1510,11 @@ def write_readme(*, data_accounting: dict | None = None,
                    if line.startswith("## ")), len(lines))
         new = "".join(lines[:at]) + "\n".join(block) + "\n\n" \
             + "".join(lines[at:])
+    if start == RM_START:
+        # The game's README also carries the reconstruction-debt checklist,
+        # measured over this checkout's sources (homm3.cleanliness.debt).
+        from homm3.cleanliness import debt
+        new = debt.splice_readme(new, debt.cached_readme_section())
     if new != text:
         README_PATH.write_text(new)
         print("[status] README match-score block refreshed from the ledger")
