@@ -10,30 +10,11 @@
 // advManager::DoSystemOptions dispatches; ProcessKeyPress latches the same
 // values into gGameCommand (0x6976d8) for its N, L and Escape keys. They
 // are Dreamcast CodeView's TMainMenu::EGameCommandIDs (NEW_GAME_ID 101 ..
-// MAIN_MENU_ID 108), the main loop's command domain: kb.cpp's dispatch
-// switches on gGameCommand with those names. This enum is a copy of that
-// domain, kept under its own names because its consumers (ProcessKeyPress,
-// ProcessDeSelect, DoSystemOptions) are below their MAX, which blocks the
-// qualified TMainMenu:: spelling for now. 106 saves in place; 107 runs the
-// restart confirm (general text 68, GENERAL_TEXT_RESTART_GAME_PROMPT)
-// first. The tree used to call 107 SYSOPT_QUIT: our naming error, not the
-// original game's (Dreamcast's QUIT_ID is 105).
-enum ESystemOptionsCommand {
-    SYSOPT_NEW_GAME = 101,
-    SYSOPT_LOAD_GAME = 102,
-    SYSOPT_HIGH_SCORE = 103,
-    SYSOPT_CREDITS = 104,
-    SYSOPT_QUIT = 105,
-    SYSOPT_SAVE_GAME = 106,
-    SYSOPT_RESTART = 107,
-    SYSOPT_MAIN_MENU = 108,
-    // 111 is TCampaignBrief::RESTART_ID (Dreamcast CodeView): the campaign
-    // brief that game::ShowScenInfo shows replies with it, and both
-    // advManager::ProcessKeyPress (after ShowScenInfo) and ProcessDeSelect
-    // (after the adventure options' View Scenario) answer it with the
-    // restart confirm, latching SYSOPT_RESTART on accept.
-    SYSOPT_CAMPAIGN_BRIEF_RESTART = 111
-};
+// MAIN_MENU_ID 108, mainmenu.h), the main loop's command domain. 106 saves
+// in place; 107 runs the restart confirm (general text 68,
+// GENERAL_TEXT_RESTART_GAME_PROMPT) first. The campaign brief that
+// game::ShowScenInfo shows replies TCampaignBrief::RESTART_ID (111), which
+// ProcessKeyPress and ProcessDeSelect answer with the same confirm.
 
 // Existing declarations follow the recorded class order (DC type 0x1e87).
 class TSystemOptionsWindow : public CAdvPopup {

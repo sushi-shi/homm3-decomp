@@ -796,8 +796,8 @@ town_rollover: {
             default:
                 goto generic_help;
             }
-        } else if (hoverID < HELP_WIDGET_1001_ID
-                   || hoverID > HELP_WIDGET_1015_ID) {
+        } else if (hoverID < TResourceDisplay::WOOD_ID
+                   || hoverID > TResourceDisplay::GOLD_ICON_ID) {
 generic_help:
             int helpID = convertID2HelpID(hoverID);
             if (helpID >= 0)

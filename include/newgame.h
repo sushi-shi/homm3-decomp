@@ -3,15 +3,9 @@
 
 #include "town.h"
 
-// ShowScenInfo consumes the campaign brief's 111 reply
-// (TCampaignBrief::RESTART_ID) and latches the main loop's restart command
-// (TMainMenu::RESTART_ID, 107) into gGameCommand (global.h). The tree used
-// to call these EXIT and QUIT: our naming error. A copy of those two
-// domains, kept while ShowScenInfo is below its MAX.
-enum ENewGameDialogCommand {
-    NEWGAME_CAMPAIGN_BRIEF_RESTART = 111,
-    NEWGAME_COMMAND_RESTART = 107
-};
+// ShowScenInfo consumes the campaign brief's TCampaignBrief::RESTART_ID
+// (111) reply and latches the main loop's TMainMenu::RESTART_ID (107) into
+// gGameCommand (global.h).
 
 long get_alignment_count(int legalAlignments);
 TTownType pick_alignment(int legalAlignments,

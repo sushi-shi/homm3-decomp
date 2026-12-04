@@ -9,6 +9,7 @@
 #include "campaignbrief.h"
 #include "game.h"
 #include "global.h"
+#include "mainmenu.h"
 #include "misc.h"
 #include "savegame.h"
 #include "scenarioinfo.h"
@@ -147,8 +148,8 @@ void game::ShowScenInfo()
     if (gbInCampaign) {
         TCampaignBrief campaignBrief(false, true);
         campaignBrief.DoModal();
-        if (gpWindowManager->dialogReturn == NEWGAME_CAMPAIGN_BRIEF_RESTART)
-            gGameCommand = NEWGAME_COMMAND_RESTART;
+        if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID)
+            gGameCommand = TMainMenu::RESTART_ID;
     } else {
         CScenarioInfoDlg scenarioInfo;
         scenarioInfo.DoModal(false);

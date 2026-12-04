@@ -1852,7 +1852,7 @@ DC_ADDRESS(0x046fb0, 0x2c0)
 MAC_ADDRESS(0x04d8c0, 0x36c)
 void army::do_attack(int direction)
 {
-    iDrawPriority = 6;
+    iDrawPriority = DP_ATTACKING;
     int hex = get_adjacent_hex(direction);
     if (!gpCombatManager->ValidHex(hex))
         return;

@@ -322,8 +322,8 @@ commit lists those functions.
 | `TAdventureOptionsWindow::EWidgetIDs` | `ADVENTURE_OPTION_BACKGROUND/ROLLOVER_ID` -> `BACKGROUND_ID`, `ROLLOVER_ID` | Dreamcast's separate `EOtherWidgetIDs` type not split out; no reset |
 | `TCreatureType` (rest) | the 54 remaining `CREATURE_X` -> `eCreatureX` | the coordinator's decision: NH3API's names in Dreamcast's style, Complete's identity deciding (58 `eCreatureWalkingDead`, 59 `eCreatureZombie`); `armygrp.h` lists Dreamcast's 25 beta spellings. 10 new game resets |
 | `TAdventureOptionsWindow::EOtherWidgetIDs` | `BACKGROUND_ID`, `ROLLOVER_ID` split out of `EWidgetIDs` | as Dreamcast declares them; no reset |
-| `ESystemOptionsCommand`, `ENewGameDialogCommand` | `SYSOPT_COMMAND_n`, `SYSOPT_QUIT` (107), `NEWGAME_COMMAND_QUIT`, `NEWGAME_CAMPAIGN_BRIEF_EXIT` -> `SYSOPT_NEW_GAME` .. `SYSOPT_MAIN_MENU`, `SYSOPT_RESTART`, `SYSOPT_CAMPAIGN_BRIEF_RESTART`, `NEWGAME_COMMAND_RESTART`, `NEWGAME_CAMPAIGN_BRIEF_RESTART` | copies of Dreamcast's `TMainMenu::EGameCommandIDs` (`gGameCommand`) and `TCampaignBrief::RESTART_ID`; 107 is Restart (our misnaming). Ledger `reuse`; the qualified merge waits for ProcessKeyPress, ProcessDeSelect, DoSystemOptions and ShowScenInfo (CUR below MAX). 3 new game resets |
-| `TAdventureMapWindow` ids | `ROLLOVER_TEXT_ID` -> `EOtherWidgetIDs::ROLLOVER_ID`; `HELP_WIDGET_1001..1015_ID` -> `TResourceDisplay::WOOD_ID` .. `GOLD_ICON_ID` in convertID2HelpID | ProcessHover keeps `HELP_WIDGET_1001_ID`/`_1015_ID` (CUR below MAX). 1 new game reset |
+| `ESystemOptionsCommand`, `ENewGameDialogCommand` | `SYSOPT_COMMAND_n`, `SYSOPT_QUIT` (107), `NEWGAME_COMMAND_QUIT`, `NEWGAME_CAMPAIGN_BRIEF_EXIT` -> `SYSOPT_NEW_GAME` .. `SYSOPT_MAIN_MENU`, `SYSOPT_RESTART`, `SYSOPT_CAMPAIGN_BRIEF_RESTART`, `NEWGAME_COMMAND_RESTART`, `NEWGAME_CAMPAIGN_BRIEF_RESTART` | copies of Dreamcast's `TMainMenu::EGameCommandIDs` (`gGameCommand`) and `TCampaignBrief::RESTART_ID`; 107 is Restart (our misnaming). 3 new game resets. Lane RF (2026-12-04) merged both copies into the qualified Dreamcast names (`TMainMenu::*_ID`, `TCampaignBrief::RESTART_ID`); advmgr and newgame objects identical |
+| `TAdventureMapWindow` ids | `ROLLOVER_TEXT_ID` -> `EOtherWidgetIDs::ROLLOVER_ID`; `HELP_WIDGET_1001..1015_ID` -> `TResourceDisplay::WOOD_ID` .. `GOLD_ICON_ID` in convertID2HelpID | 1 new game reset. Lane RF (2026-12-04): ProcessHover's range check spells `TResourceDisplay::WOOD_ID`/`GOLD_ICON_ID` and `EHelpWidgetIDs` retires (object identical) |
 
 ### Phase 2, batch 5 (2026-12-03)
 
@@ -417,7 +417,7 @@ Job 2 of round 18 (native respellings; each one commit):
 Left: Dreamcast `INVALID_HEX_INDEX`, `NUM_SIDES`, `MAX_COMBAT_ARMIES`,
 `MAX_WALL_LEVELS`, `LOWER_WALL_RIGHT_GRIDINDEX`,
 `BASE_COMBAT_ANIMATION_PERIOD` (generic literal sites, unmatched);
-`army::do_attack`'s `DP_ATTACKING` (CUR below MAX); game.h `GuardFlags[8]`
+`army::do_attack`'s `DP_ATTACKING` (done by lane RF, object identical); game.h `GuardFlags[8]`
 is per `EKeyColor` (`KEY_COLOR_COUNT`) but game.h does not include
 keycolor.h; per-player `[8]` arrays in headers shared with h3maped
 (advmgr.h `flagIcons`) wait for one `kNumPlayers` owner.

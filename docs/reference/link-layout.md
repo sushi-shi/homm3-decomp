@@ -468,6 +468,8 @@ does not hold back a change that retail proves.
 | `TGameMap::_TImpl::_placeTypedObject` (10 instantiations), `basic_istream::get`, `getline` | h3maped | 100 | 99.92-99.95 | the same pad removals: `artifact.h` or `herotraits.h` alone moves them |
 | `makeArtifactComponentMask`, `makeArtifactSlotMask` (artifact) | h3maped | 100 | 99.85-99.89 | the same pad removals (`artifact.h`) |
 | `TMapView::OnEditFindNext`, `OnEditFindPrev` (not exact) | h3maped | 99.97 | 99.93 | the same pad removals (`artifact.h`) |
+| `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | lane RF's enum merges (2026-12-04): `advmgr.h`'s `EHelpWidgetIDs`, `systemoptionswindow.h`'s and `newgame.h`'s command copies removed |
+| `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.05 | the same merges: bytes move, score unchanged |
 
 The same change was expected to move `advManager::ReceiveHeroTownData`
 (100 to 99.98 when a predecessor tried it); on this tree it stays exact.

@@ -23,6 +23,7 @@
 #include "bitmap816.h"
 #include "bottomviewsubwindow.h"
 #include "button.h"
+#include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator4.h"
 #include "creaturetype.h"
@@ -35,6 +36,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "mainmenu.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
@@ -1482,7 +1484,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        gGameCommand = SYSOPT_NEW_GAME;
+        gGameCommand = TMainMenu::NEW_GAME_ID;
         break;
 
     case KEYCODE_L:
@@ -1494,7 +1496,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        gGameCommand = SYSOPT_LOAD_GAME;
+        gGameCommand = TMainMenu::LOAD_GAME_ID;
         break;
 
     case KEYCODE_ESCAPE:
@@ -1506,7 +1508,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        gGameCommand = SYSOPT_MAIN_MENU;
+        gGameCommand = TMainMenu::MAIN_MENU_ID;
         break;
 
     case KEYCODE_S:
@@ -1516,14 +1518,14 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     case KEYCODE_I:
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpGame->ShowScenInfo();
-        if (gpWindowManager->dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
+        if (gpWindowManager->dialogReturn != TCampaignBrief::RESTART_ID)
             break;
         NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
-        gGameCommand = SYSOPT_RESTART;
+        gGameCommand = TMainMenu::RESTART_ID;
         exitFlag = true;
         break;
 
@@ -1735,12 +1737,12 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         DoAdventureOptions();
-        if (gpWindowManager->dialogReturn == SYSOPT_CAMPAIGN_BRIEF_RESTART) {
+        if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID) {
             NormalDialog(GameText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                gGameCommand = SYSOPT_RESTART;
+                gGameCommand = TMainMenu::RESTART_ID;
                 exitFlag = true;
             }
         }
@@ -9090,7 +9092,7 @@ bool advManager::DoSystemOptions()
     }
 
     switch (gpWindowManager->dialogReturn) {
-    case SYSOPT_RESTART:
+    case TMainMenu::RESTART_ID:
         result = gpWindowManager->dialogReturn;
         NormalDialog(GameText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
@@ -9098,12 +9100,12 @@ bool advManager::DoSystemOptions()
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             result = -1;
         break;
-    case SYSOPT_LOAD_GAME:
-    case SYSOPT_QUIT:
-    case SYSOPT_MAIN_MENU:
+    case TMainMenu::LOAD_GAME_ID:
+    case TMainMenu::QUIT_ID:
+    case TMainMenu::MAIN_MENU_ID:
         result = gpWindowManager->dialogReturn;
         break;
-    case SYSOPT_SAVE_GAME:
+    case TMainMenu::SAVE_GAME_ID:
         SaveGame(false);
         break;
     }

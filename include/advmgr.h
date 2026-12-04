@@ -578,13 +578,6 @@ public:
     enum EOtherWidgetIDs {
         ROLLOVER_ID = 200
     };
-    // The resource bar's ids (TResourceDisplay::WOOD_ID .. GOLD_ICON_ID,
-    // 1001..1015): convertID2HelpID names each one; ProcessHover's range
-    // check still spells the two ends here because it is below its MAX.
-    enum EHelpWidgetIDs {
-        HELP_WIDGET_1001_ID = 1001,
-        HELP_WIDGET_1015_ID = 1015
-    };
     // The DC roster puts RadarWidget/MapWidget at +0x44/+0x48. Retail's
     // heroWindow is eight bytes wider, placing them at +0x4c/+0x50;
     // InMapArea independently proves MapWidget's retail offset and reads
