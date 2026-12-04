@@ -98,9 +98,10 @@ private:
 };
 SIZE(File, 268);
 
-// CFindFile - FindFirstFileA wrapper. ENTIRELY ABSENT from retail:
-// the only FindFirstFileA/FindNextFileA/FindClose call sites in the
-// image are the CRT _find* functions (0x218113/0x2181df/0x218297).
+// CFindFile - FindFirstFileA wrapper. Retail keeps none of its bodies
+// (/OPT:REF; the only FindFirstFileA/FindNextFileA/FindClose call sites in
+// the image are the CRT _find* functions 0x218113/0x2181df/0x218297), but
+// winfile.obj names its imports (winfile.cpp).
 // DC layout (fieldlist 0x10e5): m_searchHandle at +0, m_findData at
 // +4 - the WCE build's _WIN32_FIND_DATAW (size 560, class total 564);
 // a Win32 build would carry WIN32_FIND_DATAA (+4..+0x143). No SIZE
