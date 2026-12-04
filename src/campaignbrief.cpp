@@ -1024,7 +1024,11 @@ void TCampaignBrief::DoModal()
 // Victory expanded, Loss called): 91.03 -> 95.15%. The destructor tail
 // still expands ~_Tree and vector::_Destroy; the replay needs its body
 // budget at 456..566 (now 748), e.g. five or more free sites after
-// ~vector inside ~CMapHeaderData (solver, root cb 1447..1475).
+// ~vector inside ~CMapHeaderData (solver, root cb 1447..1475). Replay: one
+// d1 site fewer between the header's constructor and destructor (the
+// getScenario/getStartOptionPlayer pair) plus one free site after the start
+// arm also gives retail's whole set; Mac 0x67f9c..0x67fc8 and the later
+// arms show no such source operation.
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
