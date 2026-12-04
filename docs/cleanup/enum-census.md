@@ -218,7 +218,7 @@ change, max-drops 0), and committed with its ledger rows.
 | `army::EArmyCreatureId` | merged into `TCreatureType` | `army::m_creatureType`, `akCreatureTypeTraits[]`, `GetArmyName`; each value is the `TCreatureType` member of the same name |
 | `TOWN_TYPE_COUNT`, `TOWN_BUILDING_SLOTS` | second names of `kNumTownTypes` and `MAX_BUILDING_TYPE` | the extents and bounds of the same per-town-type and per-building arrays; `TOWN_TYPE_COUNT` stays as an alias for `tools/homm3-rmg-data`'s export; `THeroClassTraits::m_foundInTownType` takes `kNumTownTypes` |
 | hero.cpp's `g_keyCode*Shift` | merged into `EKeyCodes` | `message::m_codeX` of a key message |
-| game.cpp's general-text rows | merged into `EGeneralTextIndex` | `g_generalText->GetText`'s index; 431 was a copy, 10, 209, 213, 264, 265 new rows |
+| game.cpp's general-text rows | merged into `EGeneralTextIndex` | `GameText->GetText`'s index; 431 was a copy, 10, 209, 213, 264, 265 new rows |
 | `TArtifact` | completed (43 ids), canonical | game.cpp's `g_productionArtifact*` and `g_artifactWizardsWellId` retire; artifact.cpp's combination and disabled tables spell names |
 | campaign ordinals | one `ECampaignOrdinal` in customcampaign.h | `SCampaign::m_currentCampaign` is the index of `g_campaignFileNames`; 20 is the custom campaign, 21 none. Five enums and the number-named constants retire; role-named constants take the enumerator; kb.cpp's three stay at their uses in `oldmain` (CUR below MAX) |
 
@@ -350,7 +350,7 @@ Merges and respellings (each one commit; resets listed there):
 | editor `TRewardType` / game `TSeerRewardType` | one `TSeerRewardType` in `seerrewardtype.h`, included by `seerhut.h` and `editor/SeersHut.h` | the h3m seer reward type byte (the editor's reader and writer, the game's `TSeerReward::m_rewardType`); the members were already Dreamcast's; the editor's type name was not proven (Loki's copy is file-local; its asserts prove `eRewardNone` and `kNumRewardTypes`, which stays editor-side) |
 | `TQuickHeroWindow::EDisguiseLevel` | merged into `TSkillMastery` | compared with `hero::disguiseLevel`, already typed `TSkillMastery` |
 | castle.h `EBuildingId` | merged into `type_building_id` (`MARKETPLACE_SILO_ID`, `SPECIAL_BUILDING_ID`, `DWELLING_0_ID`) | `GetBuildingName`'s building id; the same band boundaries `get_build_cost_array` compares |
-| `ESacrificeGeneralText` | merged into `EGeneralTextIndex` (`GENERAL_TEXT_SACRIFICE_*`; 273 is `GENERAL_TEXT_HERO_CREATURES_FORMAT`) | every member indexes `g_generalText` |
+| `ESacrificeGeneralText` | merged into `EGeneralTextIndex` (`GENERAL_TEXT_SACRIFICE_*`; 273 is `GENERAL_TEXT_HERO_CREATURES_FORMAT`) | every member indexes `GameText` |
 | game `ECampaignBonusType` / campaign editor `TScenarioBonusType` | one `TScenarioBonusType` in `campaignmap.h`, editor spelling | one h3c byte: the editor's writer and reader, the game's list reader at 0x485190; the batch 2 rule for `TScenarioOptionsType` |
 | tradpost's six id sets | retain apart | per-window id spaces (the buy-artifact window reuses the trade pane's 0x3f..0x45) |
 

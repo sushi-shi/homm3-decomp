@@ -58,16 +58,16 @@ static void get_creature_spell_message(char* buffer,
     case eCreatureArchangel:
         targetArmy = gpCombatManager->find_resurrection_target(
             currentSide, current_hex, 1);
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->GetName());
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->GetName());
         break;
     case eCreatureMasterGenie:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->GetName());
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->GetName());
         break;
     case eCreaturePitLord:
         targetArmy = gpCombatManager->find_demonic_resurrection_target(
             currentSide, current_hex);
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT), targetArmy->GetName());
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT), targetArmy->GetName());
         break;
     // Complete adds the null-target message absent from DC line 79. Its
     // retail expansion places format 27 before the named format 28; both
@@ -75,41 +75,41 @@ static void get_creature_spell_message(char* buffer,
     case eCreatureFaerieDragon:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         if (!targetArmy) {
-            sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_FORMAT),
+            sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_FORMAT),
                     akSpellTraits[current_army->m_faerieDragonSpell].m_name);
         } else {
-            sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
+            sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                     akSpellTraits[current_army->m_faerieDragonSpell].m_name,
                     targetArmy->GetName());
         }
         break;
     case eCreatureStormElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromAir].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureIceElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromWater].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureEnergyElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromFire].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureMagmaElemental:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromEarth].m_name,
                 targetArmy->GetName());
         break;
     case eCreatureOgreMage:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
-        sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
+        sprintf(buffer, GameText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellBloodLust].m_name,
                 targetArmy->GetName());
         break;
@@ -225,28 +225,28 @@ bool combatManager::show_creature_spell_error(
 
         if (!current_army->sMonInfo.m_hasSpell) {
             if (current_army->numTroops == 1) {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT),
                         current_army->GetName());
             } else {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_MANY_FORMAT),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_MANY_FORMAT),
                         current_army->GetName());
             }
             return true;
         }
 
         if (m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
-            strcpy(buffer, g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT));
+            strcpy(buffer, GameText->GetText(GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT));
             return true;
         }
         if (OnAntiMagicGarrison) {
-            strcpy(buffer, g_generalText->GetText(GENERAL_TEXT_GARRISON_ANTI_MAGIC));
+            strcpy(buffer, GameText->GetText(GENERAL_TEXT_GARRISON_ANTI_MAGIC));
             return true;
         }
         for (i = 0; i < 2; i++) {
             if (Heroes[i]
                     && Heroes[i]->IsWieldingArtifact(
                         eArtifactOrbOfInhibition)) {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT),
                         akArtifactTraits[eArtifactOrbOfInhibition].m_name);
                 return true;
             }
@@ -258,14 +258,14 @@ bool combatManager::show_creature_spell_error(
                                       targetArmy->armyType, NULL, NULL) > 0.0f) {
                 break;
             }
-            sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SPELL_IMMUNITY_FORMAT), targetArmy->GetName(2),
+            sprintf(buffer, GameText->GetText(GENERAL_TEXT_SPELL_IMMUNITY_FORMAT), targetArmy->GetName(2),
                     akSpellTraits[eSpellBloodLust].m_name);
             return true;
         }
 
         case eCreaturePitLord: {
             if (!(targetArmy->Is(creatureAlive))) {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT),
                         GetArmyName(eCreatureDemon, 2));
                 return true;
             }
@@ -273,10 +273,10 @@ bool combatManager::show_creature_spell_error(
                 break;
             }
             if (targetArmy->numTroops == 1) {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT), targetArmy->GetName(),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT), targetArmy->GetName(),
                         GetArmyName(eCreatureDemon, 2));
             } else {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT), targetArmy->GetName(),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT), targetArmy->GetName(),
                         GetArmyName(eCreatureDemon, 2));
             }
             return true;
@@ -287,17 +287,17 @@ bool combatManager::show_creature_spell_error(
                 break;
             }
             if (!(targetArmy->Is(creatureAlive))) {
-                strcpy(buffer, g_generalText->GetText(GENERAL_TEXT_RESURRECTION_LIVING_ONLY));
+                strcpy(buffer, GameText->GetText(GENERAL_TEXT_RESURRECTION_LIVING_ONLY));
                 return true;
             }
             if (current_army->get_resurrection_size(targetArmy) > 0) {
                 break;
             }
             if (current_army->numTroops == 1) {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_ONE_FORMAT), current_army->GetName(),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_ONE_FORMAT), current_army->GetName(),
                         targetArmy->GetName());
             } else {
-                sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_MANY_FORMAT), current_army->GetName(),
+                sprintf(buffer, GameText->GetText(GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_MANY_FORMAT), current_army->GetName(),
                         targetArmy->GetName());
             }
             return true;
@@ -330,27 +330,27 @@ void combatManager::CombatMessage(int command)
     case SELECT_NULL:
         if (currentArmy->Is(creatureShootingArmy) && currentArmy->sMonInfo.numShots == 0
                 && targetArmy)
-            strcpy(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT));
+            strcpy(gText, GameText->GetText(GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT));
         else
             strcpy(gText, "");
         break;
 
     case SELECT_MOVE:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_MOVE_CURSOR_FORMAT), currentArmy->GetName());
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_MOVE_CURSOR_FORMAT), currentArmy->GetName());
         break;
 
     case SELECT_FLY:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_FLY_CURSOR_FORMAT), currentArmy->GetName());
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_FLY_CURSOR_FORMAT), currentArmy->GetName());
         break;
 
     case SELECT_ATTACK:
         distance = get_distance(currentArmy->gridIndex, lastMoveToIndex);
         if (gConfig.iCombatViewArmy) {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->GetName(),
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->GetName(),
                     get_estimated_damage(currentArmy, targetArmy, false,
                                          distance).c_str());
         } else {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->GetName());
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->GetName());
         }
         highPriority = true;
         break;
@@ -363,13 +363,13 @@ void combatManager::CombatMessage(int command)
         long currentHits = currentArmy->get_total_hit_points(false);
         long expectedDamage = AI_get_attack_damage(*(currentArmy), currentHits, *(targetArmy), true, distance);
         if (!gConfig.iCombatViewArmy) {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->GetName());
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->GetName());
         } else if (currentArmy->sMonInfo.numShots == 1) {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->GetName(),
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->GetName(),
                     get_estimated_damage(currentArmy, targetArmy, true,
                                          distance).c_str());
         } else {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->GetName(),
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->GetName(),
                     currentArmy->sMonInfo.numShots,
                     get_estimated_damage(currentArmy, targetArmy, true,
                                          distance).c_str());
@@ -379,22 +379,22 @@ void combatManager::CombatMessage(int command)
     }
 
     case SELECT_TENT:
-        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_VIEW_HERO_STATS));
+        strcpy(gText, GameText->GetText(GENERAL_TEXT_VIEW_HERO_STATS));
         break;
 
     case SELECT_ENEMY_TENT:
-        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_VIEW_ENEMY_HERO_STATS));
+        strcpy(gText, GameText->GetText(GENERAL_TEXT_VIEW_ENEMY_HERO_STATS));
         break;
 
     case const_select_tower_info:
-        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_VIEW_ARROW_TOWER_INFO));
+        strcpy(gText, GameText->GetText(GENERAL_TEXT_VIEW_ARROW_TOWER_INFO));
         break;
 
     case SELECT_ARMY_INFO:
         if (ValidHex(lastCellIndex)) {
             army* viewedArmy = cell[lastCellIndex].get_army();
             if (viewedArmy)
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT),
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT),
                         viewedArmy->GetName(1));
             else
                 gText[0] = 0;
@@ -405,7 +405,7 @@ void combatManager::CombatMessage(int command)
         int wall;
         for (wall = 0; wall < kNumWallTargets; wall++) {
             if (currentArmy->indexToAttack == wallTargets[wall].m_targetHex) {
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
                         s_wallTraits[combatTown->townType]
                                     [wallTargets[wall].m_wall].m_name);
                 break;
@@ -421,7 +421,7 @@ void combatManager::CombatMessage(int command)
     case SELECT_FIRST_AID:
         // DC drawing.cpp:445 reads manager +0x12984, the same side used
         // by get_current_army.
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT),
                 Armies[currArmyGroup]
                     [cell[lastCellIndex].armyIndex].GetName());
         break;

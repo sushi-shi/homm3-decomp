@@ -390,7 +390,7 @@ int THallWindow::WindowHandler(message& msg)
             case DWELLING_6_UPG_ID:
                 if (gpGame->TownAlreadyBuiltOn(gpTownManager->currTown->id)) {
                     // Dreamcast castle.cpp:654 names TTextResource::operator[].
-                    strcpy(gText, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
+                    strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
                 } else if (gpTownManager->currTown->HasBuilding(building, false)) {
                     sprintf(gText, cHallInfo[4],
                             GetBuildingName(gpTownManager->currTown->townType, building));

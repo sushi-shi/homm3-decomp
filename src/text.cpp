@@ -56,7 +56,7 @@ DATA(0x006a5d4c)
 const char* gAbbSecondarySkillLevels[3];
 
 DATA(0x006a5d5c)
-const TTextResource* g_generalText;
+const TTextResource* GameText;
 
 DATA(0x006a5d84)
 const char* cTownCommand[35];
@@ -385,9 +385,9 @@ DC_ADDRESS(0x160ffc, 0x20)
 MAC_ADDRESS(0x1ad3c0, 0x44)
 unsigned char InitializeGeneralText()
 {
-    g_generalText = ResourceManager::GetText(
+    GameText = ResourceManager::GetText(
         DATA_COMPGEN(0x006885fc, generalTextName, "genrltxt.txt"));
-    return g_generalText != NULL;
+    return GameText != NULL;
 }
 
 VA(0x005b9110, 0x3d)

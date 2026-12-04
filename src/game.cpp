@@ -1181,7 +1181,7 @@ DC_ADDRESS(0x0a5168, 0x48)
 MAC_ADDRESS(0x0cc72c, 0x5c)
 void playerData::ClearNetInfo()
 {
-    strcpy(cName, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+    strcpy(cName, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     dpid = 0;
     isHuman = 0;
     isLocal = 0;
@@ -1736,7 +1736,7 @@ DC_ADDRESS(0x0a6180, 0xb0)
 MAC_ADDRESS(0x0cdc08, 0xd0)
 char* playerData::GetName()
 {
-    if ((!IsHuman() && strcmpi(cName, g_generalText->GetText(
+    if ((!IsHuman() && strcmpi(cName, GameText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
         (IsHuman() && !strcmpi(cName, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
         strcpy(cName, gColors[color]);
@@ -3306,8 +3306,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
                 saveName);
         // General text 77 and 109 are the two reserved auto-save names;
         // a save under either of them does not become the remembered one.
-        if (strnicmp(saveName, g_generalText->GetText(GENERAL_TEXT_AUTOSAVE_NAME), 8)
-            && strnicmp(saveName, g_generalText->GetText(GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME), 8))
+        if (strnicmp(saveName, GameText->GetText(GENERAL_TEXT_AUTOSAVE_NAME), 8)
+            && strnicmp(saveName, GameText->GetText(GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME), 8))
             strcpy(gpGame->cGameFilename, filename);
     }
 
@@ -3326,7 +3326,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
-                g_generalText->GetText(GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT),
+                GameText->GetText(GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT),
                 filename).c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -3349,7 +3349,7 @@ void game::SetupOrigData()
     giWeekTypeExtra = 0;
     bIsCheater = 0;
 
-    strncpy(cGameFilename, g_generalText->GetText(GENERAL_TEXT_NEW_GAME_SAVE_NAME), sizeof(cGameFilename));
+    strncpy(cGameFilename, GameText->GetText(GENERAL_TEXT_NEW_GAME_SAVE_NAME), sizeof(cGameFilename));
     cGameFilename[sizeof(cGameFilename) - 1] = 0;
     MEMSET(playerDead, 0, sizeof(playerDead), i);
     memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
@@ -5958,7 +5958,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (iVersion != MAP_FORMAT_SHADOW_OF_DEATH
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        Name = g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL);
+        Name = GameText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL);
         return -1;
     }
 
@@ -6920,8 +6920,8 @@ void game::NextPlayer()
                 ++humans;
         }
         gpAdvManager->DrawRolloverText(
-            const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
-        SaveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+            const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
+        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerEmptyRollover, ""));
     }
@@ -6960,8 +6960,8 @@ void game::NextPlayer()
     if (gbGoSolo && weekSave
         && (!gbRemoteOn || giNumHumanPlayers == 1)) {
         gpAdvManager->DrawRolloverText(
-            const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
-        SaveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+            const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
+        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerSoloEmptyRollover, ""));
 
@@ -6969,7 +6969,7 @@ void game::NextPlayer()
         gbRemoteOn = 1;
         gbGoSolo = false;
         NormalDialogTimeOut(
-            (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
+            (*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gbRemoteOn = save;
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
@@ -7053,7 +7053,7 @@ void game::NextPlayer()
 
         if (gbBlackoutPlayer && giNumHumanPlayers > 1) {
             char textBuffer[256];
-            sprintf(textBuffer, (*g_generalText)[
+            sprintf(textBuffer, (*GameText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
                     gpCurPlayer->GetName());
             WaitForPlayer(textBuffer, giCurPlayer);
@@ -8739,7 +8739,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     gpSoundManager->m_playSounds = changeSounds;
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
-        gpAdvManager->BVMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
+        gpAdvManager->BVMessage(GameText->GetText(GENERAL_TEXT_SENDING_GAME));
 
     SaveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
@@ -8908,7 +8908,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         retryCount);
             if (retryCount > 1) {
                 NormalDialog(
-                    g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
+                    GameText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
@@ -9045,7 +9045,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     gpAdvManager->TrimLoopingSounds(4);
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
-        gpAdvManager->BVMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
+        gpAdvManager->BVMessage(GameText->GetText(GENERAL_TEXT_RECEIVING_GAME));
 
     int lastDataReceiveTime = GameTime::Get();
     int changeSounds = gpSoundManager->m_currentTerrainMusic;
@@ -9100,7 +9100,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         if (GameTime::ElapsedSince(lastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {
             NormalDialog(
-                g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
+                GameText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 lastDataReceiveTime = GameTime::Get();
@@ -9120,7 +9120,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 if (inGame) {
                     RemoteCleanup();
                     NormalDialog(
-                        g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                        GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                     ShutDown(NULL);
@@ -9249,7 +9249,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 if (GetGamePosFromDPID(netMsg->m_dpidFrom) == iFromWho) {
                     RemoteCleanup();
                     NormalDialog(
-                        g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
+                        GameText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                     return 0;
@@ -9258,7 +9258,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 break;
 
             case RS_SET_AS_HOST:
-                chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
                 break;
 
             case RS_CHAT_MSG: {
@@ -9708,24 +9708,24 @@ void game::SetSpecialRumour()
             if (value[0] != value[1]) {
                 if (iRoll2 == g_specialRumourFirstCategory) {
                     sprintf(cCurRumour,
-                            g_generalText->GetText(
+                            GameText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT),
                             GetPlayerName(index[0]));
                 } else if (iRoll2
                            == g_specialRumourFirstCategory + 1) {
                     sprintf(cCurRumour,
-                            g_generalText->GetText(
+                            GameText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 1),
                             GetPlayerName(index[0]));
                 } else if (iRoll2
                            == g_specialRumourFirstCategory + 2) {
                     sprintf(cCurRumour,
-                            g_generalText->GetText(
+                            GameText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 2),
                             GetPlayerName(index[0]));
                 } else {
                     sprintf(cCurRumour,
-                            g_generalText->GetText(
+                            GameText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 3),
                             GetPlayerName(index[0]));
                 }
@@ -9785,12 +9785,12 @@ void game::SetSpecialRumour()
 
         if (!ultimateZ) {
             sprintf(cCurRumour,
-                    g_generalText->GetText(
+                    GameText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT),
                     cDirections[iLoc]);
         } else {
             sprintf(cCurRumour,
-                    g_generalText->GetText(
+                    GameText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT),
                     cDirections[iLoc]);
         }
@@ -9799,7 +9799,7 @@ void game::SetSpecialRumour()
                                     ultimateZ);
         const NewmapCell* cell = gpAdvManager->GetCell(point);
         sprintf(cCurRumour,
-                g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
+                GameText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
                 cRumourTerrainDescriptions[cell->GroundSet]);
     }
 }

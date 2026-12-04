@@ -344,7 +344,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     m_portrait = new bitmapBorder(10, 6, 58, 64, 0x835, NULL, 0x800);
     Widgets.push_back(m_portrait);
 
-    sprintf(gText, "%s:", (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x836, font::LEFT_JUSTIFIED, 0, 8));
@@ -353,7 +353,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x837, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_attackText);
 
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION));
     Widgets.push_back(new textWidget(
         9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x838, font::LEFT_JUSTIFIED, 0, 8));
@@ -362,7 +362,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x839, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_defenseText);
 
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_POWER_ABBREVIATION));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_POWER_ABBREVIATION));
     Widgets.push_back(new textWidget(
         9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83a, font::LEFT_JUSTIFIED, 0, 8));
@@ -371,7 +371,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x83b, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_powerText);
 
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_KNOWLEDGE_ABBREVIATION));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_KNOWLEDGE_ABBREVIATION));
     Widgets.push_back(new textWidget(
         9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83c, font::LEFT_JUSTIFIED, 0, 8));
@@ -380,7 +380,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         0x83d, font::RIGHT_JUSTIFIED, 0, 8);
     Widgets.push_back(m_knowledgeText);
 
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_MORALE));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_MORALE));
     Widgets.push_back(new textWidget(
         9, 131, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x83e, font::LEFT_JUSTIFIED, 0, 8));
@@ -389,7 +389,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         iconWidget::ICON_STYLE_PLAIN);
     Widgets.push_back(m_moraleIcon);
 
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_LUCK));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_LUCK));
     Widgets.push_back(new textWidget(
         9, 143, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x840, font::LEFT_JUSTIFIED, 0, 8));
@@ -457,7 +457,7 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     m_luckIcon->SetIconFrame(
         mutableInfo.GetLuck(otherHero, on_cursed_ground, true) + 3);
 
-    sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
+    sprintf(buffer, "%s\n%d/%d", (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             mutableInfo.GetMaxMana());
     m_manaText->SetText(buffer);
 }
@@ -532,7 +532,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(m_creatureIcon);
 
-        const char* attackName = (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION];
+        const char* attackName = (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION];
         sprintf(gText, "%s:", attackName);
         Widgets.push_back(new textWidget(
             9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -542,7 +542,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89b, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_attackText);
 
-        const char* defenseName = g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION);
+        const char* defenseName = GameText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION);
         sprintf(gText, "%s:", defenseName);
         Widgets.push_back(new textWidget(
             9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -552,7 +552,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89d, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_defenseText);
 
-        const char* damageName = g_generalText->GetText(GENERAL_TEXT_DAMAGE_ABBREVIATION);
+        const char* damageName = GameText->GetText(GENERAL_TEXT_DAMAGE_ABBREVIATION);
         sprintf(gText, "%s:", damageName);
         Widgets.push_back(new textWidget(
             9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -562,7 +562,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89f, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_damageText);
 
-        const char* speedName = g_generalText->GetText(GENERAL_TEXT_HEALTH_LABEL);
+        const char* speedName = GameText->GetText(GENERAL_TEXT_HEALTH_LABEL);
         sprintf(gText, "%s:", speedName);
         Widgets.push_back(new textWidget(
             9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -572,7 +572,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8a1, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_speedText);
 
-        const char* moraleName = g_generalText->GetText(GENERAL_TEXT_MORALE);
+        const char* moraleName = GameText->GetText(GENERAL_TEXT_MORALE);
         sprintf(gText, "%s:", moraleName);
         Widgets.push_back(new textWidget(
             9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -582,7 +582,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(m_moraleIcon);
 
-        const char* luckName = g_generalText->GetText(GENERAL_TEXT_LUCK);
+        const char* luckName = GameText->GetText(GENERAL_TEXT_LUCK);
         sprintf(gText, "%s:", luckName);
         Widgets.push_back(new textWidget(
             9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
@@ -711,7 +711,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
     }
 
     if (info.SpellInfluenceQueue.size() == 0)
-        m_spellText->SetText((*g_generalText)[GENERAL_TEXT_NO_ACTIVE_SPELLS]);
+        m_spellText->SetText((*GameText)[GENERAL_TEXT_NO_ACTIVE_SPELLS]);
     else
         m_spellText->SetText("");
 }

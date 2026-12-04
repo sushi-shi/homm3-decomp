@@ -129,7 +129,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
         ResourceWidgets[i]->SetText(gText);
     }
 
-    const TTextResource* labels = g_generalText;
+    const TTextResource* labels = GameText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<unsigned short>(gpGame->month),
@@ -151,7 +151,7 @@ void TResourceDisplay::Clear()
     for (int i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
 
-    const TTextResource* labels = g_generalText;
+    const TTextResource* labels = GameText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<unsigned short>(gpGame->month),

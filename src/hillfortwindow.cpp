@@ -277,7 +277,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             upgradeAllValid = 1;
             allUpgraded = 0;
             if (s.m_level == 0) {
-                strcpy(s.m_goldCost, (*g_generalText)[GENERAL_TEXT_FREE]);
+                strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
             } else {
                 TCreatureType upgraded;
@@ -304,7 +304,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
                             s.m_cost[s.m_resourceIndex]);
             }
         } else {
-            strcpy(s.m_goldCost, (*g_generalText)[GENERAL_TEXT_UPGRADE_NOT_AVAILABLE]);
+            strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_UPGRADE_NOT_AVAILABLE]);
         }
 
         int portraitId = CREATURE_PORTRAIT_1_ID + i;
@@ -449,7 +449,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
     switch (slot[which].m_state) {
     case UPGRADE_STATE_NONE:
         if (show_message)
-            NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
+            NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
@@ -470,7 +470,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
 
     case UPGRADE_STATE_TOO_EXPENSIVE:
         if (show_message)
-            NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
+            NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     }
@@ -485,11 +485,11 @@ void THillFortWindow::UpgradeAll()
 {
     switch (UpgradeAllButtonState) {
     case UPGRADE_STATE_NONE:
-        NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
+        NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case UPGRADE_STATE_TOO_EXPENSIVE:
-        NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL],
+        NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case UPGRADE_STATE_AFFORDABLE:
@@ -510,7 +510,7 @@ void THillFortWindow::HandleClick(message& msg)
     switch (msg.codeY) {
     case HERO_PORTRAIT_ID:
         sprintf(gText,
-                g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+                GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
         if (rightClick)
             NormalDialog(gText,
@@ -610,13 +610,13 @@ static int HillFortWindowHandler(message& msg)
         switch (hoverID) {
         case THillFortWindow::HERO_PORTRAIT_ID:
             sprintf(gText,
-                    (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                    (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
             msg.m_extraText = gText;
             break;
 
         case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-            msg.m_extraText = (*g_generalText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES];
+            msg.m_extraText = (*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES];
             break;
 
         case THillFortWindow::CREATURE_PORTRAIT_1_ID:
@@ -638,7 +638,7 @@ static int HillFortWindowHandler(message& msg)
         case THillFortWindow::UPGRADE_BUTTON_5_ID:
         case THillFortWindow::UPGRADE_BUTTON_6_ID:
         case THillFortWindow::UPGRADE_BUTTON_7_ID:
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT],
+            sprintf(gText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT],
                     akCreatureTypeTraits[
                         g_hillFortWindow->GetCreatureType(
                             hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID)].m_plural_name);

@@ -143,31 +143,31 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         0, 0, 557, 585, 102, "AdvOptBk.pcx", 0x800));
 
     // Dreamcast scenarioinfo.cpp:275 calls TTextResource::operator[].
-    sprintf(gText, "%s:", (*g_generalText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         411, 429, 334, 19, gText, "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 132,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_RATING));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_RATING));
     Widgets.push_back(new textWidget(
         662, 429, 84, 19, gText, "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 133,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        411, 429, 90, 19, g_generalText->GetText(GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL), "smalfont.fnt",
+        411, 429, 90, 19, GameText->GetText(GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 134,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        419, 21, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_NAME_LABEL), "smalfont.fnt",
+        419, 21, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_NAME_LABEL), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        419, 131, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL), "smalfont.fnt",
+        419, 131, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 105, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        419, 282, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL), "smalfont.fnt",
+        419, 282, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        419, 338, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL), "smalfont.fnt",
+        419, 338, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     iconWidget* mapSizeIcon = new iconWidget(
@@ -175,11 +175,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         iconWidget::ICON_STYLE_PLAIN);
     Widgets.push_back(mapSizeIcon);
 
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_ALLIES));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
     Widgets.push_back(new textWidget(
         411, 397, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
-    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_ENEMIES));
+    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ENEMIES));
     Widgets.push_back(new textWidget(
         576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE, 386,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
@@ -235,7 +235,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     Widgets.push_back(new CHotspotWidget(453, 396, 310, 25, 387));
     Widgets.push_back(new textWidget(
-        55, 84, 104, 36, g_generalText->GetText(GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER), "smalfont.fnt",
+        55, 84, 104, 36, GameText->GetText(GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 339,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -244,19 +244,19 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             || g_videoGameState == GAME_CONTEXT_COMPLETE)
         gameTypeId = 342;
     Widgets.push_back(new textWidget(
-        160, 84, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_TOWN_HEADER), "smalfont.fnt",
+        160, 84, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_TOWN_HEADER), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, gameTypeId,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        236, 84, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_HERO_HEADER), "smalfont.fnt",
+        236, 84, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_HERO_HEADER), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 343,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        312, 84, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_BONUS_HEADER), "smalfont.fnt",
+        312, 84, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_BONUS_HEADER), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 344,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        55, 528, 334, 20, g_generalText->GetText(GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER), "smalfont.fnt",
+        55, 528, 334, 20, GameText->GetText(GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER), "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 340,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(
@@ -282,7 +282,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(durationSlider);
 
     Widgets.push_back(new textWidget(
-        55, 18, 334, 59, g_generalText->GetText(GENERAL_TEXT_SCENARIO_INFORMATION), "bigfont.fnt",
+        55, 18, 334, 59, GameText->GetText(GENERAL_TEXT_SCENARIO_INFORMATION), "bigfont.fnt",
         font::HEADING_HIGHLIGHT, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
@@ -444,7 +444,7 @@ void CScenarioPlayerInfoWidget::Draw() const
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_NO_HERO), gpWindowManager->screenBitmap,
+            GameText->GetText(GENERAL_TEXT_NO_HERO), gpWindowManager->screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -474,7 +474,7 @@ void CScenarioPlayerInfoWidget::Draw() const
 
     if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
         tinyFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO), gpWindowManager->screenBitmap,
+            GameText->GetText(GENERAL_TEXT_RANDOM_HERO), gpWindowManager->screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -661,14 +661,14 @@ unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
         switch (gpGame->sSetup.startingBonus[playerPosition]) {
         case NEW_MAP_BONUS_ARTIFACT:
             frame = 9;
-            title = g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BONUS);
-            description = g_generalText->GetText(GENERAL_TEXT_STARTING_ARTIFACT_DESCRIPTION);
+            title = GameText->GetText(GENERAL_TEXT_ARTIFACT_BONUS);
+            description = GameText->GetText(GENERAL_TEXT_STARTING_ARTIFACT_DESCRIPTION);
             break;
         case NEW_MAP_BONUS_GOLD:
             frame = 8;
-            botTitle = g_generalText->GetText(GENERAL_TEXT_STARTING_GOLD_RANGE);
-            title = g_generalText->GetText(GENERAL_TEXT_GOLD_BONUS);
-            description = g_generalText->GetText(GENERAL_TEXT_STARTING_GOLD_DESCRIPTION);
+            botTitle = GameText->GetText(GENERAL_TEXT_STARTING_GOLD_RANGE);
+            title = GameText->GetText(GENERAL_TEXT_GOLD_BONUS);
+            description = GameText->GetText(GENERAL_TEXT_STARTING_GOLD_DESCRIPTION);
             break;
         case NEW_MAP_BONUS_RESOURCE:
             // Conflux shares Inferno's icon frame exactly as it shares
@@ -676,7 +676,7 @@ unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
             frame = TOWN_INFERNO;
             if (gpGame->sSetup.alignment[playerPosition] != TOWN_CONFLUX)
                 frame = gpGame->sSetup.alignment[playerPosition];
-            title = g_generalText->GetText(GENERAL_TEXT_RESOURCE_BONUS);
+            title = GameText->GetText(GENERAL_TEXT_RESOURCE_BONUS);
             botTitle = GetResourceBonusCaption(
                 gpGame->sSetup.alignment[playerPosition]);
             description = GetResourceBonusDescription(
@@ -684,8 +684,8 @@ unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
             break;
         case NEW_MAP_BONUS_RANDOM:
             frame = 10;
-            title = g_generalText->GetText(GENERAL_TEXT_RANDOM_BONUS);
-            description = g_generalText->GetText(GENERAL_TEXT_STARTING_RANDOM_BONUS_DESCRIPTION);
+            title = GameText->GetText(GENERAL_TEXT_RANDOM_BONUS);
+            description = GameText->GetText(GENERAL_TEXT_STARTING_RANDOM_BONUS_DESCRIPTION);
             break;
         }
 

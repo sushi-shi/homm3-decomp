@@ -851,7 +851,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             case TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID:
                 if (!Heroes[currControl]) {
                     NormalDialog(
-                        (*g_generalText)[GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL],
+                        (*GameText)[GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL],
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                 } else {
@@ -862,7 +862,7 @@ int combatManager::ProcessCombatMsg(message& msg)
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_1_ID:
                 NormalDialog(
-                    (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
+                    (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     giNextAction = COMBAT_ACTION_RETREAT;
@@ -874,7 +874,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                     if (gpGame->player[iPlayer[currControl]].resources[GOLD]
                             < g_surrenderCost) {
                         NormalDialog(
-                            (*g_generalText)[GENERAL_TEXT_COMBAT_NOT_ENOUGH_GOLD],
+                            (*GameText)[GENERAL_TEXT_COMBAT_NOT_ENOUGH_GOLD],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                             -1, 0);
                     } else {
@@ -1189,7 +1189,7 @@ void combatManager::ResetRound()
     if (!InPlacementPhase
             && !IsQuickCombat()) {
         mainWindow->combat_message(
-            (*g_generalText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
+            (*GameText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
     }
     m_lastMovedArmy = NULL;
 }
@@ -1569,7 +1569,7 @@ void combatManager::DoCommand(int command)
                 break;
             if (bSpellsCast[currControl] && !DebugNoSpellLimit) {
                 NormalDialog(
-                    g_generalText->GetText(GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST),
+                    GameText->GetText(GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
@@ -1636,12 +1636,12 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
         if (rewards.size() == 0) {
             // General text 222 is the "<hero> learns <spell>" opener;
             // its enum name describes those two arguments.
-            msg = format_string(g_generalText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winningHero->name,
+            msg = format_string(GameText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winningHero->name,
                                 akSpellTraits[spell].m_name);
         } else {
             if (x == EagleEyeSpellLearned[winning_group].end()
                 || rewards.size() == VICTORY_DIALOG_PAGE_SIZE - 1)
-                msg += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
+                msg += GameText->GetText(GENERAL_TEXT_LIST_AND);
             else
                 msg += DATA_COMPGEN(0x0066032c, listSeparator, ", ");
             msg += akSpellTraits[spell].m_name;
@@ -1688,7 +1688,7 @@ void combatManager::show_looted_artifacts(
                               SRandom(1, 7))
                     .c_str(),
                 -1, 3);
-            extended_dialog(g_generalText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
+            extended_dialog(GameText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
                             dialog_timeout);
             rewards.clear();
         }
@@ -1895,7 +1895,7 @@ MAC_ADDRESS(0x085c98, 0xd4)
 inline int combatManager::DoSurrender()
 {
     g_surrenderCost = get_surrender_cost();
-    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT),
+    sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT),
             Heroes[1 - currControl]->name, g_surrenderCost);
     NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
@@ -2067,7 +2067,7 @@ void combatManager::CheckGetAIMove()
         if (isHuman) {
             if (auto_retreat_on) {
                 std::string result = format_string(
-                    (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->name);
+                    (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->name);
                 NormalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn
@@ -2099,7 +2099,7 @@ void combatManager::CheckGetAIMove()
                         && combatValue > g_surrenderCost + 2500) {
                     std::string msg;
                     if (isHuman) {
-                        msg = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
+                        msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                             Heroes[currControl]->name,
                                             g_surrenderCost);
                         NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
@@ -2349,7 +2349,7 @@ void combatManager::process_first_aid(army* current_army)
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
             std::string text = format_string(
-                g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->GetName(),
+                GameText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->GetName(),
                 targetArmy->GetName(), result);
             mainWindow->combat_message(text.c_str(), true, false);
             SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
@@ -2487,7 +2487,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_RETREAT:
         if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
                 || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
+            sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
                     Heroes[currControl]->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
@@ -2501,7 +2501,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_SURRENDER:
         if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
                 || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
+            sprintf(gText, (*GameText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
                     Heroes[currControl]->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
@@ -2526,11 +2526,11 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                     currentArmy->sMonInfo.defenseSkill * 20 / 100, 1);
 
                 if (currentArmy->numTroops == 1)
-                    message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
+                    message = format_string((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
                                             currentArmy->GetName(),
                                             currentArmy->DefendBonus);
                 else
-                    message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
+                    message = format_string((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
                                             currentArmy->GetName(),
                                             currentArmy->DefendBonus);
                 mainWindow->combat_message(message.c_str(), true, false);
@@ -2547,10 +2547,10 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         if (!InPlacementPhase) {
             std::string message;
             if (currentArmy->numTroops == 1)
-                message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
+                message = format_string((*GameText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
                                         currentArmy->GetName());
             else
-                message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
+                message = format_string((*GameText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
                                         currentArmy->GetName());
             mainWindow->combat_message(message.c_str(), true, false);
         }
@@ -2755,12 +2755,12 @@ std::string combatManager::get_tower_string(TWallSection wall, long archers,
 {
     if (wallLevel[wall] <= 0) {
         return format_string(
-            g_generalText->GetText(GENERAL_TEXT_COMBAT_WALL_DESTROYED_FORMAT),
+            GameText->GetText(GENERAL_TEXT_COMBAT_WALL_DESTROYED_FORMAT),
             s_wallTraits[combatTown->townType][wall].m_name);
     }
 
     return format_string(
-        g_generalText->GetText(GENERAL_TEXT_COMBAT_WALL_STATUS_FORMAT),
+        GameText->GetText(GENERAL_TEXT_COMBAT_WALL_STATUS_FORMAT),
         s_wallTraits[combatTown->townType][wall].m_name,
         skill, archers * 2, archers * 3);
 }
@@ -2807,7 +2807,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
 
     if (gamePos == iPlayer[0]) {
         NormalDialogTimeOut(
-            g_generalText->GetText(GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED),
+            GameText->GetText(GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED),
             NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
@@ -2815,7 +2815,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
     }
 
     NormalDialogTimeOut(
-        g_generalText->GetText(GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED),
+        GameText->GetText(GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED),
         NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
     SideRetreated[1] = 1;
     ResetCycleTimers();

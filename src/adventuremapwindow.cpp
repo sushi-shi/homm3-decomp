@@ -628,7 +628,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     if (cheatUsed) {
         // DC line211 calls TTextResource::operator[] here; the getText path
         // goes together with the shared cheat marker.
-        chatString = (*g_generalText)[GENERAL_TEXT_CHEATER];
+        chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         markGameAsCheated();
     }
 }
@@ -902,7 +902,7 @@ hero_rollover: {
                 hero* mapHero = gpGame->GetHero(heroID);
                 // Dreamcast adventuremapwindow.cpp:733 names operator[].
                 sprintf(gText,
-                    (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                    (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     mapHero->name, mapHero->getClassName());
                 rolloverText = gText;
                 break;

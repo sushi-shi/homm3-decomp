@@ -145,7 +145,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
 
     Widgets.push_back(new textWidget(
         607, 73, 190, 40,
-        (*g_generalText)[GENERAL_TEXT_PUZZLE_WINDOW],
+        (*GameText)[GENERAL_TEXT_PUZZLE_WINDOW],
         "BigFont.fnt", font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 

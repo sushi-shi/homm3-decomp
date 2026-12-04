@@ -437,14 +437,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             offsetToMon = 0;
             textWidgetDynamic[row * 70 + curText] = new textWidget(
-                26, row * 116 + 102, 54, 32, (*g_generalText)[GENERAL_TEXT_CREATURE_BONUSES],
+                26, row * 116 + 102, 54, 32, (*GameText)[GENERAL_TEXT_CREATURE_BONUSES],
                 "smalfont.fnt", font::HEADING,
                 rowWidgetId + 97, font::LEFT_JUSTIFIED, 0, 8);
             g_overWin->AddWidget(textWidgetDynamic[row * 70 + curText], -1);
             curText++;
 
             textWidgetDynamic[row * 70 + curText] = new textWidget(
-                373, row * 116 + 102, 56, 32, (*g_generalText)[GENERAL_TEXT_CREATURES_AVAILABLE],
+                373, row * 116 + 102, 56, 32, (*GameText)[GENERAL_TEXT_CREATURES_AVAILABLE],
                 "smalfont.fnt", font::HEADING,
                 rowWidgetId + 47, font::LEFT_JUSTIFIED, 0, 8);
             g_overWin->AddWidget(textWidgetDynamic[row * 70 + curText], -1);
@@ -736,7 +736,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
 
             textWidgetDynamic[row * 70 + curText] = new textWidget(
-                294, row * 116 + 71, 93, 20, (*g_generalText)[GENERAL_TEXT_ARTIFACTS],
+                294, row * 116 + 71, 93, 20, (*GameText)[GENERAL_TEXT_ARTIFACTS],
                 "smalfont.fnt", font::PRIMARY, rowWidgetId + 139,
                 font::CENTER_JUSTIFIED, 0, 8);
             g_overWin->AddWidget(textWidgetDynamic[row * 70 + curText], -1);
@@ -823,7 +823,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             textButtonDynamic[row * 3 + curTextButton] = new textButton(
                 386, row * 116 + 70, 108, 16,
                 rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID,
-                "OvButn3.def", (*g_generalText)[GENERAL_TEXT_EQUIPPED],
+                "OvButn3.def", (*GameText)[GENERAL_TEXT_EQUIPPED],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!textButtonDynamic[row * 3 + curTextButton])
                 MemError();
@@ -833,7 +833,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             textButtonDynamic[row * 3 + curTextButton] = new textButton(
                 498, row * 116 + 70, 108, 16,
                 rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_2_ID,
-                "OvButn3.def", (*g_generalText)[GENERAL_TEXT_MISCELLANEOUS],
+                "OvButn3.def", (*GameText)[GENERAL_TEXT_MISCELLANEOUS],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!textButtonDynamic[row * 3 + curTextButton])
                 MemError();
@@ -843,7 +843,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             textButtonDynamic[row * 3 + curTextButton] = new textButton(
                 610, row * 116 + 70, 108, 16,
                 rowWidgetId + OVERVIEW_HERO_ARTIFACT_PAGE_3_ID,
-                "OvButn3.def", (*g_generalText)[GENERAL_TEXT_BACKPACK],
+                "OvButn3.def", (*GameText)[GENERAL_TEXT_BACKPACK],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!textButtonDynamic[row * 3 + curTextButton])
                 MemError();
@@ -1537,7 +1537,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_LEVEL_ID: {
                 int level = currHero->Level;
                 // DC overview.cpp:1801 calls the text resource indexer here.
-                sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
+                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
                         hero::GetExperience(level + 1),
                         currHero->experience);
                 NormalDialog(
@@ -1549,7 +1549,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             }
 
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->name,
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->name,
                         currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
                     gText,
@@ -2169,7 +2169,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 sprintf(gText,
-                        (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                        (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                         currHero->name, currHero->getClassName());
                 break;
 
@@ -2315,7 +2315,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     hero* currHero =
                         gpGame->GetHero(currTown->occupyingHero);
                     sprintf(gText,
-                            (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                            (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                             currHero->name,
                             currHero->getClassName());
                 }
@@ -2328,7 +2328,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     hero* currHero =
                         gpGame->GetHero(currTown->garrisonHero);
                     sprintf(gText,
-                            (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                            (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                             currHero->name,
                             currHero->getClassName());
                 }
@@ -2447,7 +2447,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 11:
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 13:
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
                         GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID], 1));
                 break;
 
@@ -2465,13 +2465,13 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 11:
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 13:
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
                         GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_SUMMONING_GROWTH_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_GROWTH_TEXT_ID:
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
                         GetArmyName(currTown->summoningType, 1));
                 break;
 
@@ -2560,7 +2560,7 @@ void TOverviewWindow::DoRollover(int codeY)
         }
 
         case OVERVIEW_RESOURCE_TOTAL_ID:
-            strcpy(gText, g_generalText->GetText(GENERAL_TEXT_DAILY_INCOME));
+            strcpy(gText, GameText->GetText(GENERAL_TEXT_DAILY_INCOME));
             break;
 
         case OVERVIEW_HELP_FIRST_ID:

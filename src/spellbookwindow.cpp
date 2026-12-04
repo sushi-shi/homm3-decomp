@@ -109,11 +109,11 @@ static const char* get_level_string(SpellID spell)
     DATA_COMPGEN_GUARD(0x006a34dc, levelStringsGuard, levelStrings)
     DATA(0x006a34f8)
     static const char* levelStrings[] = {
-        (*g_generalText)[GENERAL_TEXT_SPELL_LEVEL_ONE_LABEL],
-        (*g_generalText)[GENERAL_TEXT_SPELL_LEVEL_TWO_LABEL],
-        (*g_generalText)[GENERAL_TEXT_SPELL_LEVEL_THREE_LABEL],
-        (*g_generalText)[GENERAL_TEXT_SPELL_LEVEL_FOUR_LABEL],
-        (*g_generalText)[GENERAL_TEXT_SPELL_LEVEL_FIVE_LABEL]
+        (*GameText)[GENERAL_TEXT_SPELL_LEVEL_ONE_LABEL],
+        (*GameText)[GENERAL_TEXT_SPELL_LEVEL_TWO_LABEL],
+        (*GameText)[GENERAL_TEXT_SPELL_LEVEL_THREE_LABEL],
+        (*GameText)[GENERAL_TEXT_SPELL_LEVEL_FOUR_LABEL],
+        (*GameText)[GENERAL_TEXT_SPELL_LEVEL_FIVE_LABEL]
     };
     // DC117 initializes the five labels; DC119 reads the level, subtracts
     // one and indexes this table. Capture that actual index before lookup.
@@ -155,7 +155,7 @@ std::string TSpellbookWindow::get_spell_description(
             spell,
             traits->m_power_factor * power + traits->m_mastery_bonus[mastery],
             NULL);
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
+        sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
         result += gText;
     }
     return result;
@@ -480,7 +480,7 @@ void TSpellbookWindow::GotoPage(int page)
                     akSpellTraits[displaySpell].m_name,
                     get_level_string(displaySpell),
                     gAbbSecondarySkillLevels[entry.m_mastery - 1],
-                    (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
+                    (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         } else {
@@ -488,7 +488,7 @@ void TSpellbookWindow::GotoPage(int page)
                     DATA_COMPGEN(0x00684bdc, spellInfoWithoutMastery,
                                  "{%s}\n%s\n%s: %d"),
                     akSpellTraits[displaySpell].m_name,
-                    get_level_string(displaySpell), (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
+                    get_level_string(displaySpell), (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         }
@@ -702,7 +702,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                         exitFlag = 1;
                         msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
                     } else {
-                        sprintf(gText, (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
                         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                                      -1, 0, -1, 0);

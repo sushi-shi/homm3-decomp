@@ -281,7 +281,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars1)
         font::WHITE, font::VERT_CENTER_JUSTIFIED, NULL, 0, FIELD1_ID,
         0x100, 0, 7, 5);
     header1 = new textWidget(
-        13, 13, 205, 100, g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
+        13, 13, 205, 100, GameText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(field1);
@@ -467,7 +467,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     }
 
     strcpy(scores[rank].m_land,
-        cheater ? g_generalText->GetText(GENERAL_TEXT_CHEATER) : cLand);
+        cheater ? GameText->GetText(GENERAL_TEXT_CHEATER) : cLand);
     scores[rank].m_score = iScore;
     scores[rank].m_days = iDays;
     scores[rank].m_difficulty = iDiffRating;
@@ -696,18 +696,18 @@ void THighScoreWindow::Update()
                                    false);
 
     medFont->DrawBoundedString(
-        g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_RANK), gpWindowManager->screenBitmap,
+        GameText->GetText(GENERAL_TEXT_HIGH_SCORE_RANK), gpWindowManager->screenBitmap,
         0x58, 0xb, 0x3a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     medFont->DrawBoundedString(
-        g_generalText->GetText(GENERAL_TEXT_PLAYER), gpWindowManager->screenBitmap,
+        GameText->GetText(GENERAL_TEXT_PLAYER), gpWindowManager->screenBitmap,
         0xa3, 0xb, 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     const char* landHeading;
     if (bIsStandard)
-        landHeading = g_generalText->GetText(GENERAL_TEXT_LAND);
+        landHeading = GameText->GetText(GENERAL_TEXT_LAND);
     else
-        landHeading = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN);
+        landHeading = GameText->GetText(GENERAL_TEXT_CAMPAIGN);
     medFont->DrawBoundedString(
         landHeading, gpWindowManager->screenBitmap,
         0x12f, 0xb, 0xd2, 0x1a, font::PRIMARY,
@@ -715,16 +715,16 @@ void THighScoreWindow::Update()
 
     const char* valueHeading;
     if (bIsStandard)
-        valueHeading = g_generalText->GetText(GENERAL_TEXT_DAYS);
+        valueHeading = GameText->GetText(GENERAL_TEXT_DAYS);
     else
-        valueHeading = g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE);
+        valueHeading = GameText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE);
     medFont->DrawBoundedString(
         valueHeading, gpWindowManager->screenBitmap,
         0x213, 0xb, bIsStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (bIsStandard) {
         medFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE), gpWindowManager->screenBitmap,
+            GameText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE), gpWindowManager->screenBitmap,
             0x259, 0xb, 0x34, 0x1a, font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
@@ -834,7 +834,7 @@ static int HighScoreWindowHandler(message& msg)
         case THighScoreWindow::RESET_ID:
             {
             NormalDialog(
-                g_generalText->GetText(GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT),
+                GameText->GetText(GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return MESSAGE_DISPATCH_CONSUME;

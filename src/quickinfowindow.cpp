@@ -49,19 +49,19 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
         switch (disposition) {
         case Flee:
             strcpy(gText,
-                   (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_FLEE]);
+                   (*GameText)[GENERAL_TEXT_QUICK_CREATURE_FLEE]);
             break;
         case Attack:
             strcpy(gText,
-                   (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_ATTACK]);
+                   (*GameText)[GENERAL_TEXT_QUICK_CREATURE_ATTACK]);
             break;
         case Join:
             strcpy(gText,
-                   (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_JOIN]);
+                   (*GameText)[GENERAL_TEXT_QUICK_CREATURE_JOIN]);
             break;
         case JoinPrice:
             sprintf(gText,
-                    (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_JOIN_COST_FORMAT],
+                    (*GameText)[GENERAL_TEXT_QUICK_CREATURE_JOIN_COST_FORMAT],
                     cost);
             break;
         }

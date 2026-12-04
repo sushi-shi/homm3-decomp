@@ -874,7 +874,7 @@ int swapManager::Open(int newPriority)
             reinterpret_cast<int>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
+        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
                 m_heroes[hero]->name, m_heroes[hero]->Level,
                 m_heroes[hero]->getClassName());
         msg.codeX = widget::WIDGET_SET_TEXT;
@@ -1325,7 +1325,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         if (right_click) {
             if (oldArtifact.type == eArtifactSpellbook) {
                 NormalDialog(
-                    (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                    (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                     NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
                 if (gpGame->m_gameVersion >= GAME_VERSION_SOD) {
@@ -1366,7 +1366,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 
         if (slot == eArtifactSlotSpellbook
             || slot == eArtifactSlotWarMachine4) {
-            NormalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+            NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return;
@@ -1396,7 +1396,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->id != eHeroGelu) {
         NormalDialog(
-            g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
+            GameText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -1838,7 +1838,7 @@ int swapManager::Main(message& msg)
                         == eArtifactNone)
                     {
                         int level = m_heroes[0]->Level;
-                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[0]->experience);
                         NormalDialog(
@@ -1854,7 +1854,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type
                         == eArtifactNone)
                     {
-                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
                                 m_heroes[0]->name, m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
                         NormalDialog(
@@ -1908,7 +1908,7 @@ int swapManager::Main(message& msg)
                         == eArtifactNone)
                     {
                         int level = m_heroes[1]->Level;
-                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::GetExperience(level + 1),
                                 m_heroes[1]->experience);
                         NormalDialog(
@@ -1924,7 +1924,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type
                         == eArtifactNone)
                     {
-                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
                                 m_heroes[1]->name, m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
                         NormalDialog(
@@ -2061,7 +2061,7 @@ void swapManager::SetRolloverText(int codeY)
         break;
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 m_heroes[codeY - kSwapRolloverHeroLeft]->name,
                 m_heroes[codeY - kSwapRolloverHeroLeft]->getClassName());
         break;
@@ -2098,7 +2098,7 @@ void swapManager::SetRolloverText(int codeY)
 
     case kSwapRolloverSplitLeft: case kSwapRolloverSplitRight:
         sprintf(gText, cHeroScreen[20],
-                g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
+                GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
     case kSwapRolloverQuestLogLeft: case kSwapRolloverQuestLogRight:

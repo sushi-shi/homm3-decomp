@@ -1264,7 +1264,7 @@ const char* hero::getClassName()
 {
     if (id == eHeroGem && gbInCampaign &&
         gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GEM)
-        return g_generalText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
+        return GameText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
     return akHeroClassTraits[hero_class].m_name;
 }
 
@@ -1724,7 +1724,7 @@ int hero::showDisassembleArtifactDialog(int artifact)
     type_artifact record(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
     std::string text = record.get_description();
     text += "\n\n";
-    text += g_generalText->GetText(GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT);
+    text += GameText->GetText(GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT);
     NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  -1, 0, -1, 0, -1, 0, -1, 0);
     return gpWindowManager->dialogReturn;
@@ -1748,7 +1748,7 @@ int hero::showAssembleArtifactDialog(int artifact)
         type_artifact(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
             .get_description();
     text += "\n\n";
-    text += format_string((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+    text += format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                           akArtifactTraits[assembled].m_name);
     NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
@@ -2010,7 +2010,7 @@ void hero::CheckLevel()
         while (Level < newLevel) {
             Level = Level + 1;
             sprintf(gText,
-                    (*g_generalText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
+                    (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
                     name);
             SRand(static_cast<unsigned>(Level) * 214013
                   + iLevelSeed * 156823 + 154079);
@@ -2094,7 +2094,7 @@ void hero::CheckLevel()
                     GiveSS(skills[0], 1);
                 } else {
                     sprintf(text,
-                            (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
+                            (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
                             gSecondarySkillLevels[SSLevel[skills[0]]],
                             akSSkillTraits[skills[0]].m_name,
                             gSecondarySkillLevels[SSLevel[skills[1]]],
@@ -2468,7 +2468,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 
     case PORTRAIT_ID:
         sprintf(gText,
-                g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+                GameText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 g_currentHero->name, g_currentHero->getClassName());
         break;
 
@@ -2594,7 +2594,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 
     case SPLIT_ID:
         sprintf(gText, cHeroScreen[20],
-                g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
+                GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
     case QUEST_LOG_ID:
@@ -2713,7 +2713,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                 spellBookWindow.DoModal(false);
             } else if (slot == eArtifactSlotWarMachine4) {
                 NormalDialog(
-                    g_generalText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
+                    GameText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
                     0, -1, 0);
             } else if (gpCurPlayer->IsLocalHuman()) {
@@ -2901,7 +2901,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
     player.m_assembledCombinations[targetCombo] = true;
 
     int assembled = g_combinationArtifacts[targetCombo].m_artifactId;
-    std::string prompt = format_string((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+    std::string prompt = format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                                        akArtifactTraits[assembled].m_name);
     NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
@@ -2928,7 +2928,7 @@ std::string hero::get_morale_description() const
     std::string result;
 
     if (flags & HERO_FLAG_CHEAT_MORALE) {
-        result = (*g_generalText)[GENERAL_TEXT_CHEAT_MAXIMUM];
+        result = (*GameText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:2857 adds the override to the tracked bonus.
         morale += 500;
     }
@@ -3066,7 +3066,7 @@ std::string hero::get_luck_description() const
 
     if (flags & HERO_FLAG_CHEAT_LUCK) {
         // Dreamcast hero.cpp:3028 names TTextResource::operator[].
-        result = (*g_generalText)[GENERAL_TEXT_CHEAT_MAXIMUM];
+        result = (*GameText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:3029 adds the override to tracked_bonus.
         luck += 500;
     }
@@ -3488,7 +3488,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
             break;
         switch (msg.codeY) {
         case DISMISS_ID:
-            NormalDialog((*g_generalText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
+            NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 exitFlag = 1;
@@ -3586,7 +3586,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
             {
                 if (holding_artifact.type != eArtifactNone)
                     break;
-                sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
+                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                         g_currentHero->name, g_currentHero->mana,
                         g_currentHero->GetMaxMana());
                 NormalDialog(gText,
@@ -3601,7 +3601,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
         case EXPERIENCE_ICON_ID:
             if (holding_artifact.type != eArtifactNone)
                 break;
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
+            sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                     g_currentHero->Level,
                     hero::GetExperience(g_currentHero->Level + 1),
                     g_currentHero->experience);
@@ -4415,7 +4415,7 @@ void THeroScreenWindow::SetupHeroView()
     BroadcastMessage(msg);
 
     sprintf(gText,
-            (*g_generalText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
+            (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             g_currentHero->Level, g_currentHero->getClassName());
     msg.codeY = 0x8c;
     msg.m_extraText = gText;
@@ -5077,9 +5077,9 @@ MAC_ADDRESS(0x103bd8, 0x9c)
 std::string hero::get_backpack_error(TArtifact artifact) const
 {
     if (backpack_count >= HERO_BACKPACK_CAPACITY) {
-        return std::string((*g_generalText)[GENERAL_TEXT_BACKPACK_FULL]);
+        return std::string((*GameText)[GENERAL_TEXT_BACKPACK_FULL]);
     }
-    return format_string((*g_generalText)[GENERAL_TEXT_BACKPACK_ARTIFACT_FORMAT],
+    return format_string((*GameText)[GENERAL_TEXT_BACKPACK_ARTIFACT_FORMAT],
                          akArtifactTraits[artifact].m_name);
 }
 
@@ -5206,7 +5206,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
                         int assembled =
                             g_combinationArtifacts[targetCombo].m_artifactId;
                         std::string prompt = format_string(
-                            (*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+                            (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                             akArtifactTraits[assembled].m_name);
                         NormalDialog(prompt.c_str(), 2, -1, -1, 8,
                                      assembled, -1, 0, -1, 0, -1, 0);
@@ -5273,7 +5273,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
             if (static_cast<unsigned char>(show_cap_window)
                 && gpGame->IsLocalHuman(playerOwner)) {
                 std::string text =
-                    format_string((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
+                    format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
                 NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_EXPERIENCE, 0, -1, 0, -1, 0, -1, 0);
             }

@@ -706,7 +706,7 @@ int combatManager::Open(int newPriority)
                    .placement_help_enabled
             && !IsQuickCombat()) {
         NormalDialogTimeOut(
-            g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
+            GameText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
@@ -1498,7 +1498,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         SAMPLE2 sample = LoadPlaySample(
             DATA_COMPGEN(0x0066ff6c, goodMoraleSampleName, "GoodMrle.wav"));
         SpellEffect(20, stack, 100, false);
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
         WaitEndSample(sample, -1);
@@ -1521,7 +1521,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
                     SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
                         0x0066ff7c, badMoraleSampleName, "BadMrle.wav"));
                     sprintf(gText,
-                        g_generalText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
+                        GameText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
                         stack->GetName());
                     mainWindow->combat_message(gText, true, false);
                     SpellEffect(30, stack, 100, true);
@@ -1562,7 +1562,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
         SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
             0x0066ff88, fearSampleName, "Fear.wav"));
         sprintf(gText,
-                g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
+                GameText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
                 GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->GetName());
         mainWindow->combat_message(gText, true, false);
@@ -1759,13 +1759,13 @@ void combatManager::SetNextArmy(int group, int index)
                     std::string result;
                     if (stack->numTroops == 1)
                         result = format_string(
-                            g_generalText->GetText(
+                            GameText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT),
                             stack->GetName(),
                             drained->name);
                     else
                         result = format_string(
-                            g_generalText->GetText(
+                            GameText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT),
                             stack->GetName(),
                             drained->name);
@@ -2031,7 +2031,7 @@ void combatManager::KeepAttack(int towerPos)
 
     int killed = target->Damage(damage);
     damage_message(
-        g_generalText->GetText(GENERAL_TEXT_COMBAT_ARROW_TOWER_ATTACKER),
+        GameText->GetText(GENERAL_TEXT_COMBAT_ARROW_TOWER_ATTACKER),
         1, damage, target, killed);
     target->CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_DAMAGE);
     PowEffect(eSpellEffectNone, 1);
@@ -3597,11 +3597,11 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
     std::string message;
     if (attacker_qty == 1)
         message = format_string(
-            g_generalText->GetText(GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT),
+            GameText->GetText(GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT),
             attacker, damage);
     else
         message = format_string(
-            g_generalText->GetText(GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT),
+            GameText->GetText(GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT),
             attacker, damage);
 
     if (deaths > 0) {
@@ -3612,23 +3612,23 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
             name = defender->GetName(deaths);
             if (defender->Is(creatureSiegeWeapon)) {
                 deathText = format_string(
-                    g_generalText->GetText(GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT),
+                    GameText->GetText(GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT),
                     name);
                 stackWipedOut = true;
             }
         } else {
             if (deaths == 1)
-                name = g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_SINGULAR);
+                name = GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_SINGULAR);
             else
-                name = g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL);
+                name = GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL);
         }
         if (!stackWipedOut) {
             if (deaths == 1)
                 deathText = format_string(
-                    g_generalText->GetText(GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT), name);
+                    GameText->GetText(GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT), name);
             else
                 deathText = format_string(
-                    g_generalText->GetText(GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT),
+                    GameText->GetText(GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT),
                     deaths, name);
         }
         message += deathText;

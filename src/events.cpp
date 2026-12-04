@@ -635,7 +635,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
         } else {
             NormalDialog(
                 format_string(
-                    (*g_generalText)[GENERAL_TEXT_SHIPYARD_BLOCKED_FORMAT],
+                    (*GameText)[GENERAL_TEXT_SHIPYARD_BLOCKED_FORMAT],
                     gpGame->GetCurrHero()->name).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
@@ -647,7 +647,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
     if (boatCell->is_trigger
         && (boatCell->type == BOAT || boatCell->type == HERO
             || gpGame->GetBoatsBuilt() >= 64)) {
-        NormalDialog((*g_generalText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
+        NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
                      NORMAL_DIALOG_DEFAULT, 208, 40, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         return;
@@ -655,7 +655,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
 
     if (gpGame->player[giCurPlayer].resources[GOLD] < 1000
         || gpGame->player[giCurPlayer].resources[WOOD] < 10) {
-        NormalDialog((*g_generalText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
+        NormalDialog((*GameText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -820,7 +820,7 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         OverrideBottomView(BVTYPE_NONE, -1);
         UpdBottomView(0, 1, 1);
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
+        sprintf(gText, (*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                 armyGroup::GetArmySizeName(amount, 2),
                 GetArmyName(monster_type, 2),
                 GetArmyName(monster_type, 2));
@@ -951,10 +951,10 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                 guards = GetArmyName(guardList.m_armies[0], 2);
                 firstGuard = guards;
                 if (numArmies > 1) {
-                    firstGuard = (*g_generalText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
+                    firstGuard = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
                     for (int i = 1; i < numArmies; i++) {
                         if (i == numArmies - 1)
-                            guards += (*g_generalText)[GENERAL_TEXT_LIST_AND];
+                            guards += (*GameText)[GENERAL_TEXT_LIST_AND];
                         else
                             guards += ", ";
                         guards += armyGroup::GetArmySizeName(
@@ -963,7 +963,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                         guards += GetArmyName(guardList.m_armies[i], 2);
                     }
                 }
-                msg = format_string((*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
+                msg = format_string((*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                                     firstGuardAmount.c_str(),
                                     guards.c_str(), firstGuard.c_str());
                 NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
@@ -1721,7 +1721,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 OverrideBottomView(BVTYPE_NONE, -1);
                 UpdBottomView(0, 1, 1);
                 prompt = format_string(
-                    (*g_generalText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
+                    (*GameText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
                     armyGroup::GetArmySizeName(guardQty, 2),
                     GetArmyName(guardType, 2));
                 NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
@@ -1774,16 +1774,16 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 }
 
                 if (currentGenerator.population[i] == 0) {
-                    result += format_string((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
+                    result += format_string((*GameText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
                 } else if (!current_hero->heroArmy.Add(
                                creature, currentGenerator.population[i],
                                -1)) {
-                    result += format_string((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                    result += format_string((*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                         GetArmyName(creature,
                                     currentGenerator.population[i]));
                 } else {
-                    result += format_string((*g_generalText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
+                    result += format_string((*GameText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
                         currentGenerator.population[i],
                         GetArmyName(creature,
                                     currentGenerator.population[i]));
@@ -1842,7 +1842,7 @@ void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
     cell->SetCellVisited(current_hero->playerOwner);
     if (cell->m_creatureBankInfo.empty) {
         if (human_player) {
-            NormalDialog((*g_generalText)[GENERAL_TEXT_DRAGON_CITY_EMPTIED],
+            NormalDialog((*GameText)[GENERAL_TEXT_DRAGON_CITY_EMPTIED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return;
@@ -2269,7 +2269,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     std::vector<type_dialog_resource> spellsExchanged;
     type_dialog_resource spellInfo;
 
-    msg = format_string((*g_generalText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
+    msg = format_string((*GameText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
     spellInfo.resource = RES_SECONDARY_SKILL;
     spellInfo.qualifier = eSecSkillMagicScholar * 3
                            + first_hero->get_secondary_skill(eSecSkillMagicScholar) + 2;
@@ -2286,7 +2286,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         3, 7 - static_cast<int>(spellsLearned.size()));
 
     if (spellsLearned.size() > 0) {
-        msg += (*g_generalText)[GENERAL_TEXT_LEARNS_FRAGMENT];
+        msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         for (int i = 0; i < spellsLearned.size(); i++) {
             if (i < learnedIconCount) {
                 spellInfo.resource = RES_SPELL;
@@ -2295,21 +2295,21 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             }
             if (i > 0) {
                 if (i == spellsLearned.size() - 1)
-                    msg += (*g_generalText)[GENERAL_TEXT_LIST_AND];
+                    msg += (*GameText)[GENERAL_TEXT_LIST_AND];
                 else
                     msg += DATA_COMPGEN(0x0066032c, listSeparator, ", ");
             }
             msg += akSpellTraits[spellsLearned[i]].m_name;
         }
-        msg += format_string((*g_generalText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
+        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
     }
 
     if (spellsTaught.size() > 0) {
         if (spellsLearned.size() > 0) {
             msg += DATA_COMPGEN(0x00660db4, commaText, ",");
-            msg += (*g_generalText)[GENERAL_TEXT_LIST_AND];
+            msg += (*GameText)[GENERAL_TEXT_LIST_AND];
         }
-        msg += (*g_generalText)[GENERAL_TEXT_TEACHES_FRAGMENT];
+        msg += (*GameText)[GENERAL_TEXT_TEACHES_FRAGMENT];
         for (int i = 0; i < spellsTaught.size(); i++) {
             if (i < taughtIconCount) {
                 spellInfo.resource = RES_SPELL;
@@ -2318,13 +2318,13 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             }
             if (i > 0) {
                 if (i == spellsTaught.size() - 1)
-                    msg += (*g_generalText)[GENERAL_TEXT_LIST_AND];
+                    msg += (*GameText)[GENERAL_TEXT_LIST_AND];
                 else
                     msg += DATA_COMPGEN(0x0066032c, listSeparator, ", ");
             }
             msg += akSpellTraits[spellsTaught[i]].m_name;
         }
-        msg += format_string((*g_generalText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->name);
+        msg += format_string((*GameText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->name);
     }
 
     msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
@@ -3146,7 +3146,7 @@ void advManager::DoEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
             if (humanPlayer) {
                 sprintf(gText,
                         DATA_COMPGEN(0x00677758, sentenceFormat, "%s."),
-                        (*g_generalText)[GENERAL_TEXT_TREASURE_CAPTION]);
+                        (*GameText)[GENERAL_TEXT_TREASURE_CAPTION]);
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, 1000,
                              -1, 0, -1, 0, -1, 0);
             }
@@ -5409,11 +5409,11 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
             }
 
             if (currentGenerator.population[i] == 0) {
-                result += format_string((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
+                result += format_string((*GameText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                     akCreatureTypeTraits[creature].m_plural_name);
             } else if (!who->heroArmy.Add(creature,
                                       currentGenerator.population[i], -1)) {
-                result += format_string((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                result += format_string((*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                     GetArmyName(creature, currentGenerator.population[i]));
             } else {
                 currentGenerator.population[i] = 0;
@@ -5538,7 +5538,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         result = rewardStrings[0];
         for (i = 1; i < rewardStrings.size(); i++) {
             if (i == rewardStrings.size() - 1)
-                result += (*g_generalText)[GENERAL_TEXT_LIST_AND];
+                result += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
                 result += ", ";
             result += rewardStrings[i];
@@ -6257,12 +6257,12 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
             char text[256];  // DC sText[256]
             const char* target;
             if (rightTown)
-                target = g_generalText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
+                target = GameText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
             else if (rightHero)
-                target = g_generalText->GetText(GENERAL_TEXT_ATTACK_TARGET_HERO);
+                target = GameText->GetText(GENERAL_TEXT_ATTACK_TARGET_HERO);
             else
-                target = g_generalText->GetText(GENERAL_TEXT_ATTACK_TARGET_GARRISON);
-            sprintf(text, g_generalText->GetText(GENERAL_TEXT_TOWN_UNDER_ATTACK_FORMAT),
+                target = GameText->GetText(GENERAL_TEXT_ATTACK_TARGET_GARRISON);
+            sprintf(text, GameText->GetText(GENERAL_TEXT_TOWN_UNDER_ATTACK_FORMAT),
                     gpGame->GetPlayerName(iRightPlayer), target);
             gpGame->WaitForPlayer(text, iRightPlayer);
         }
@@ -6341,10 +6341,10 @@ combatFinished:
         sprintf(gText, "pickup%02d.82M", SRandom(1, 7));
         SAMPLE2 sample = LoadPlaySample(gText);
         if (gpCombatManager->SkeletonsCreated == 1) {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT),
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT),
                     GetArmyName(gpCombatManager->skeleton_type, 1));
         } else {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT),
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT),
                     gpCombatManager->SkeletonsCreated,
                     GetArmyName(gpCombatManager->skeleton_type, 2));
         }

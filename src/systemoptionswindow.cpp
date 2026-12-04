@@ -132,51 +132,51 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        26, 19, 432, 28, (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
+        26, 19, 432, 28, (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        26, 56, 193, 20, (*g_generalText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
+        26, 56, 193, 20, (*GameText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        26, 122, 193, 20, (*g_generalText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
+        26, 122, 193, 20, (*GameText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        26, 188, 193, 20, (*g_generalText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
+        26, 188, 193, 20, (*GameText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        26, 254, 193, 20, (*g_generalText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
+        26, 254, 193, 20, (*GameText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        26, 339, 193, 20, (*g_generalText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
+        26, 339, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        26, 406, 193, 20, (*g_generalText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
+        26, 406, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
         font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new textWidget(
-        282, 55, 182, 24, (*g_generalText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
+        282, 55, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        282, 87, 182, 24, (*g_generalText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
+        282, 87, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        282, 119, 182, 24, (*g_generalText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
+        282, 119, 182, 24, (*GameText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        282, 151, 182, 24, (*g_generalText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
+        282, 151, 182, 24, (*GameText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        282, 183, 182, 24, (*g_generalText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
+        282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        282, 215, 182, 24, (*g_generalText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
+        282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // DC121 initializes the pointer iterator from begin, checks end at
@@ -389,7 +389,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     id == TMainMenu::QUIT_ID)
                 {
                     NormalDialog(
-                        (*g_generalText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
+                        (*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                         exitFlag = true;
@@ -488,7 +488,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         if (!gConfig.musicOn && !gpSoundManager->ds)
                         {
                             NormalDialog(
-                                (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
+                                (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
                                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;
                         }
@@ -524,7 +524,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                         if (!gConfig.soundOn && !gpSoundManager->ds)
                         {
                             NormalDialog(
-                                (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
+                                (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
                                 MESSAGE_DISPATCH_CONSUME, -1, -1, -1, 0, -1, 0, -1, 0,
                                 -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;

@@ -129,11 +129,11 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     if (gpGame->day == 1
         && !(gpGame->week == 1 && gpGame->month == 1)) {
         iconName = names[static_cast<unsigned short>(gpGame->week) - 1];
-        text = format_string("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_WEEK],
+        text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
             static_cast<unsigned short>(gpGame->week));
     } else {
         iconName = "NewDay.def";
-        text = format_string("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_DAY],
+        text = format_string("%s %d", (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<unsigned short>(gpGame->day));
         launch_sample("newday.wav", 30000, 3);
     }
@@ -792,10 +792,10 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
                 font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
-    text = format_string("%s:", (*g_generalText)[GENERAL_TEXT_ALLIES]);
+    text = format_string("%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(10, 103, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
-    text = format_string("%s:", (*g_generalText)[GENERAL_TEXT_ENEMIES]);
+    text = format_string("%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
 
@@ -883,7 +883,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
 
     if (gpCurPlayer->IsHuman()) {
         Widgets.push_back(new textWidget(0, 20, 176, 31,
-            (*g_generalText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
+            (*GameText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(0, 123, 176, 31,
             gpCurPlayer->cName, "medfont.fnt", font::PRIMARY,

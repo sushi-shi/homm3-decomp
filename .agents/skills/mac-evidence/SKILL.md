@@ -55,8 +55,8 @@ Example: our `TTextResource::operator[]` calls `GetText`, which indexes a
 
 | Caller spelling | Call left in the Mac code |
 | :-------------- | :------------------------ |
-| `g_generalText->GetText(i)` | `vector_pod<unsigned long>::data()` |
-| `(*g_generalText)[i]` | `vector_pod<unsigned long>::operator[]` (retail 0x2a0c) |
+| `GameText->GetText(i)` | `vector_pod<unsigned long>::data()` |
+| `(*GameText)[i]` | `vector_pod<unsigned long>::operator[]` (retail 0x2a0c) |
 
 Retail is mixed, site by site: the image calls 0x2a0c 1,232 times and `data()`
 (0x5eec) 353 times (text and other pointer vectors). Every text-table
@@ -81,8 +81,8 @@ Do this in a scratch worktree (`homm3 worktree new`); paths must sit inside
 mkdir -p build/probes && cat > build/probes/p.cpp <<'EOF'
 #include "textresource.h"
 extern void sinkText(const char*);
-void viaGetText(int i) { sinkText(g_generalText->GetText(i)); }
-void viaIndex(int i) { sinkText((*g_generalText)[i]); }
+void viaGetText(int i) { sinkText(GameText->GetText(i)); }
+void viaIndex(int i) { sinkText((*GameText)[i]); }
 EOF
 HOMM3_DIR=$PWD PYTHONPATH=$PWD/scripts python3 - -O3 <<'EOF'
 import sys

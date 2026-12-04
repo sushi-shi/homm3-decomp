@@ -149,13 +149,13 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         gpGame->GetLocalPlayerGamePos());
 
     Widgets.push_back(new textWidget(
-        0, 290, 466, 100, (*g_generalText)[GENERAL_TEXT_BATTLEFIELD_CASUALTIES], "BigFont.fnt",
+        0, 290, 466, 100, (*GameText)[GENERAL_TEXT_BATTLEFIELD_CASUALTIES], "BigFont.fnt",
         font::HEADING_HIGHLIGHT, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0, 320, 466, 100, (*g_generalText)[GENERAL_TEXT_ATTACKER], "BigFont.fnt",
+        0, 320, 466, 100, (*GameText)[GENERAL_TEXT_ATTACKER], "BigFont.fnt",
         font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0, 412, 466, 100, (*g_generalText)[GENERAL_TEXT_DEFENDER], "BigFont.fnt",
+        0, 412, 466, 100, (*GameText)[GENERAL_TEXT_DEFENDER], "BigFont.fnt",
         font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
 
     if (attacker) {
@@ -249,28 +249,28 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     Widgets.push_back(new textWidget(
         17, 116, 84, 20,
-        winning_side == 0 ? (*g_generalText)[GENERAL_TEXT_VICTORIOUS]
-                          : (*g_generalText)[GENERAL_TEXT_DEFEATED],
+        winning_side == 0 ? (*GameText)[GENERAL_TEXT_VICTORIOUS]
+                          : (*GameText)[GENERAL_TEXT_DEFEATED],
         "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED,
         0, 8));
     Widgets.push_back(new textWidget(
         367, 116, 84, 20,
-        winning_side == 1 ? (*g_generalText)[GENERAL_TEXT_VICTORIOUS]
-                          : (*g_generalText)[GENERAL_TEXT_DEFEATED],
+        winning_side == 1 ? (*GameText)[GENERAL_TEXT_VICTORIOUS]
+                          : (*GameText)[GENERAL_TEXT_DEFEATED],
         "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED,
         0, 8));
 
     int videoId;
     if (my_side == winning_side) {
         if (gbSurrenderWin)
-            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED]);
+            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED]);
         else if (gbRetreatWin)
-            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED]);
+            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED]);
         else
-            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
+            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
         if (myHero) {
             char temp[150];
-            sprintf(temp, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
+            sprintf(temp, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
                 myHero->name, experience);
             strcat(gText, temp);
         }
@@ -283,11 +283,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     } else if (myHero) {
         if (gbSurrenderWin)
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->name);
         else if (gbRetreatWin)
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->name);
         else
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->name);
         if (is_siege && myHero == defender) {
             videoId = 1;
             combatMusic = 5;
@@ -303,11 +303,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     } else {
         if (gbSurrenderWin)
-            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_SURRENDERED]);
+            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_SURRENDERED]);
         else if (gbRetreatWin)
-            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_FLED]);
+            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_FLED]);
         else
-            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED]);
+            strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED]);
         if (is_siege) {
             videoId = 1;
             combatMusic = 5;
@@ -366,7 +366,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         int rowY = lossSide ? 440 : 343;
         if (ttlDeadArmies[lossSide] <= 0)
             Widgets.push_back(new textWidget(
-                42, rowY + 10, 384, 36, (*g_generalText)[GENERAL_TEXT_NONE],
+                42, rowY + 10, 384, 36, (*GameText)[GENERAL_TEXT_NONE],
                 "smalfont.fnt", font::PRIMARY, BACKGROUND_ID,
                 font::CENTER_JUSTIFIED, 0, 8));
         int maxToShow = min(ttlDeadArmies[lossSide], 7);

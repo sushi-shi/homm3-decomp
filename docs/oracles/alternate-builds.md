@@ -196,7 +196,7 @@ header) rather than per-function source.
    fuzzy score, so the two percentages are not comparable.
 3. **Hidden source facts.** Each item below was verified with Windows staying
    at 100%.
-   - Text lookups go through `(*g_generalText)[i]`, one inline wrapper deeper
+   - Text lookups go through `(*GameText)[i]`, one inline wrapper deeper
      than our calls: 114 sites in 41 functions. This conflicts with the
      AGENTS.md rule to keep `getText(...)`, so it needs a policy decision.
    - The original used `ZeroMemory`/`CopyMemory`: 25 functions call `bzero`

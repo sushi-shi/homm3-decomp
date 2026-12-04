@@ -968,7 +968,7 @@ MAC_ADDRESS(0x0917a8, 0xb4)
 void advManager::OnDeadPlayer(CMapChange* pMapChange)
 {
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(pMapChange);
-    sprintf(gText, (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+    sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             gpGame->GetPlayerName(change->m_playerPos));
     NormalDialog(gText,
         NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, change->m_playerPos,

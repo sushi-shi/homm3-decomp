@@ -301,7 +301,7 @@ void TCampaignBrief::AddBonusIcons()
     static_cast<void>(sizeof(message));
 
     Widgets.push_back(new textWidget(
-        476, 425, 194, 30, (*g_generalText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
+        476, 425, 194, 30, (*GameText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         DATA_COMPGEN(0x0065f2ec, campaignBonusMediumFont, "medfont.fnt"),
         font::WHITE, 242,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -369,7 +369,7 @@ void TCampaignBrief::AddBonusIcons()
     }
 
     Widgets.push_back(new textWidget(
-        680, 425, 90, 30, g_generalText->GetText(GENERAL_TEXT_DIFFICULTY_LEVEL),
+        680, 425, 90, 30, GameText->GetText(GENERAL_TEXT_DIFFICULTY_LEVEL),
         DATA_COMPGEN(0x0065f2ec, campaignDifficultyMediumFont, "medfont.fnt"),
         font::WHITE, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -590,13 +590,13 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         switch (m_campaign->m_fileError) {
         case CampaignHeaderStruct::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
-                format_string(g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), campaignFilename).c_str(),
+                format_string(GameText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
             break;
         case CampaignHeaderStruct::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
             NormalDialog(
-                format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT), campaignFilename).c_str(),
+                format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT), campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
             break;
@@ -716,7 +716,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
     Widgets.push_back(new textWidget(
-                    481, 63, 270, 108, g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_DESCRIPTION),
+                    481, 63, 270, 108, GameText->GetText(GENERAL_TEXT_CAMPAIGN_DESCRIPTION),
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
                     font::LEFT_JUSTIFIED, 0, 8));
@@ -739,7 +739,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     font::HEADING_HIGHLIGHT, MAP_NAME_ID,
                     font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-                    481, 253, 270, 108, g_generalText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL),
+                    481, 253, 270, 108, GameText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL),
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
                     font::LEFT_JUSTIFIED, 0, 8));
@@ -758,7 +758,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
-            g_generalText->GetText(GENERAL_TEXT_ALLIES));
+            GameText->GetText(GENERAL_TEXT_ALLIES));
     Widgets.push_back(new textWidget(
                     480, 404, 44, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
@@ -766,7 +766,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
-            g_generalText->GetText(GENERAL_TEXT_ENEMIES));
+            GameText->GetText(GENERAL_TEXT_ENEMIES));
     Widgets.push_back(new textWidget(
                     612, 404, 58, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),

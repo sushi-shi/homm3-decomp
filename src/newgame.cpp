@@ -173,28 +173,28 @@ void game::GetLossConditionText(char* rText)
                 loss.TownX, loss.TownY, loss.TownZ));
             const char* targetType;
             if (targetTown->IsCastle())
-                targetType = g_generalText->GetText(GENERAL_TEXT_CASTLE_LOWERCASE);
+                targetType = GameText->GetText(GENERAL_TEXT_CASTLE_LOWERCASE);
             else
-                targetType = g_generalText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
-            sprintf(rText, g_generalText->GetText(GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT), targetType,
+                targetType = GameText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
+            sprintf(rText, GameText->GetText(GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT), targetType,
                     targetTown->m_name.c_str());
             break;
         }
         case eLCLoseHero: {
             hero* targetHero = GetHero(loss.HeroID);
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
+            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
             break;
         }
         case eLCTimeExpires: {
             int lossMonth = (loss.NumDays - 1) / 28 + 1;
             int lossWeek = (loss.NumDays - (lossMonth - 1) * 28 - 1) / 7 + 1;
             int dayOfWeek = (loss.NumDays - 1) % 7 + 1;
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
+            sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
             break;
         }
         }
     } else {
-        strcpy(rText, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_STANDARD]);
+        strcpy(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_STANDARD]);
     }
 }
 
@@ -214,34 +214,34 @@ void game::GetVictoryConditionText(char* rText)
                 victory.TownX, victory.TownY, victory.TownZ));
             const char* targetType;
             if (targetTown->IsCastle())
-                targetType = (*g_generalText)[GENERAL_TEXT_CASTLE_LOWERCASE];
+                targetType = (*GameText)[GENERAL_TEXT_CASTLE_LOWERCASE];
             else
-                targetType = (*g_generalText)[GENERAL_TEXT_ATTACK_TARGET_TOWN];
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_CAPTURE_TOWN_FORMAT], targetType,
+                targetType = (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN];
+            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_CAPTURE_TOWN_FORMAT], targetType,
                     targetTown->m_name.c_str());
             break;
         }
         case eVCDefeatHero: {
             hero* targetHero = GetHero(victory.HeroID);
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
+            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
             break;
         }
         case eVCAquireArtifact:
             if (victory.ArtifactNum == eArtifactHolyGrail) {
-                strcpy(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL]);
+                strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL]);
             } else {
-                sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_ARTIFACT_FORMAT],
+                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_ARTIFACT_FORMAT],
                         akArtifactTraits[victory.ArtifactNum].m_name);
             }
             break;
         case eVCAccumulateResource:
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], victory.NumResources,
+            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], victory.NumResources,
                     gResourceNames[victory.ResourceType]);
             break;
         case eVCUpgradeTown: {
             town* targetTown = GetTown(GetTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->m_name.c_str());
+            sprintf(rText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->m_name.c_str());
             break;
         }
         case eVCBuildHolyGrailStruct: {
@@ -250,10 +250,10 @@ void game::GetVictoryConditionText(char* rText)
             if (townLoc != anyTownLoc) {
                 town* targetTown = GetTown(GetTownId(
                     victory.TownX, victory.TownY, victory.TownZ));
-                sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
+                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
                         targetTown->m_name.c_str());
             } else {
-                strcpy(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_ANYWHERE]);
+                strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_ANYWHERE]);
             }
             break;
         }
@@ -291,38 +291,38 @@ void game::GetVictoryConditionText(char* rText)
                 direction = 8;
 
             if (!monsterZ) {
-                sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],
+                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],
                         GetArmyName(victory.CreatureType, 2),
                         cDirections[direction]);
             } else {
-                sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT],
+                sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT],
                         GetArmyName(victory.CreatureType, 2),
                         cDirections[direction]);
             }
             break;
         }
         case eVCAccumulateCreature:
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], victory.NumCreatures,
+            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], victory.NumCreatures,
                     akCreatureTypeTraits[victory.CreatureType].m_plural_name);
             break;
         case eVCFlagAllCreatureGenerators:
-            strcpy(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_DWELLINGS]);
+            strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_DWELLINGS]);
             break;
         case eVCFlagAllMines:
-            strcpy(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES]);
+            strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES]);
             break;
         case eVCTransportArtifact: {
             town* targetTown = GetTown(GetTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
-            sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
+            sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
                     akArtifactTraits[victory.ArtifactNum].m_name,
                     targetTown->m_name.c_str());
             break;
         }
         }
         if (victory.AllowNormalVictory)
-            strcat(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD_ALLOWED]);
+            strcat(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD_ALLOWED]);
     } else {
-        strcpy(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD]);
+        strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD]);
     }
 }

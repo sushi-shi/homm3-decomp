@@ -1472,11 +1472,11 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
             offsetToMon = currTown->get_growth_rate(slot) - growth;
             const char* name = GetArmyName(creature, 1);
 
-            helpText = format_string((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
-            rightText = format_string((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
+            helpText = format_string((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
+            rightText = format_string((*GameText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
                                        offsetToMon + growth);
             if (offsetToMon > 0) {
-                rightText += format_string((*g_generalText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
+                rightText += format_string((*GameText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
                                             growth);
 
                 if (currTown->get_castle_growth_bonus(creature) > 0) {
@@ -1547,7 +1547,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                 }
 
                 if (currTown->get_generator_bonus(slot) > 0) {
-                    rightText += format_string((*g_generalText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
+                    rightText += format_string((*GameText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
                                                 currTown->get_generator_bonus(slot));
                     offsetToMon -= currTown->get_generator_bonus(slot);
                 }
@@ -1581,8 +1581,8 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
         if (currTown->summoningType != eCreatureNone) {
             const char* name = GetArmyName(currTown->summoningType, 1);
 
-            helpText = format_string((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
-            rightText = format_string((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
+            helpText = format_string((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
+            rightText = format_string((*GameText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
 
             growth_bonus_icon[count]->SetIconFrame(
                 currTown->summoningType + 2);
@@ -1865,7 +1865,7 @@ void townManager::SetupTown(bool fade)
     msg.m_extraText = gText;
     townWindow->BroadcastMessage(msg);
 
-    strcpy(gText, g_generalText->GetText(GENERAL_TEXT_TOWN_SCREEN));
+    strcpy(gText, GameText->GetText(GENERAL_TEXT_TOWN_SCREEN));
     msg.codeY = 151;
     msg.m_extraText = gText;
     townWindow->BroadcastMessage(msg);
@@ -2463,7 +2463,7 @@ void townManager::SetCommandAndText(message& msg)
         }
         break;
     case TTownScreenWindow::INCOME_TEXT_ID:
-        strcpy(townText, (*g_generalText)[GENERAL_TEXT_DAILY_INCOME]);
+        strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     case TTownScreenWindow::BONUS_0_TEXT_ID:
     case TTownScreenWindow::BONUS_1_TEXT_ID:
@@ -2778,7 +2778,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
         sprintf(gText, gStatNames[3]);
         break;
     case DIALOG_RETURN_CLOSE:
-        strcpy(gText, (*g_generalText)[GENERAL_TEXT_EXIT]);
+        strcpy(gText, (*GameText)[GENERAL_TEXT_EXIT]);
         break;
     default:
         strcpy(gText, "");
@@ -3116,7 +3116,7 @@ THallWindow::THallWindow(int which)
                                      font::PRIMARY, 502,
                                      font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(0, 0, 800, 30,
-                                     g_generalText->GetText(GENERAL_TEXT_HALL),
+                                     GameText->GetText(GENERAL_TEXT_HALL),
                                      "bigfont.fnt", font::PRIMARY, 503,
                                      font::CENTER_JUSTIFIED,
                                      0, 8));
@@ -3347,7 +3347,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
         int slot = cell % 6;
         if (thisTown->townType == TOWN_CONFLUX
             && (thisTown->HasBuilding(HOLY_GRAIL_ID, true))) {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
                     GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID));
         } else if (slot >= thisTown->maxTownSpellAvailable[level]) {
             strcpy(gText, "");
@@ -3356,7 +3356,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
                    akSpellTraits[thisTown->townSpells[level][slot]].m_name);
         }
     } else if (codeY == DIALOG_RETURN_CLOSE) {
-        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_EXIT_MAGE_GUILD));
+        strcpy(gText, GameText->GetText(GENERAL_TEXT_EXIT_MAGE_GUILD));
     } else {
         strcpy(gText, "");
     }
@@ -3428,7 +3428,7 @@ int TMageGuildWindow::WindowHandler(message& msg)
                     && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     NormalDialog(
                         format_string(
-                            g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
+                            GameText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
                             GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID))
                             .c_str(),
                         qualifier ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
@@ -3503,19 +3503,19 @@ void townManager::handle_mage_guild_click()
             && currentHero->id == eHeroSolmyr
             && gpGame->sCampaign.iCurrentCampaign
                    == CAMPAIGN_YOG) {
-            NormalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
+            NormalDialog(GameText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
         if (gpCurPlayer->resources[GOLD] < 500) {
             NormalDialog(
-                g_generalText->GetText(GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD),
+                GameText->GetText(GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD),
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0,
                 -1, 0);
             return;
         }
         NormalDialog(
-            g_generalText->GetText(GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT),
+            GameText->GetText(GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT),
             NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
@@ -4010,7 +4010,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     std::string title;
     is_join_dialog = 1;
     if (flags) {
-        title = g_generalText->GetText(GENERAL_TEXT_LEAVE_GUARDS);
+        title = GameText->GetText(GENERAL_TEXT_LEAVE_GUARDS);
     } else {
         int i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -4019,7 +4019,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
         }
 
         title = format_string(
-            g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT),
+            GameText->GetText(GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT),
             GetArmyName(monsters->m_armies[i], monsters->numTroops[i]));
     }
 
@@ -4043,7 +4043,7 @@ TGarrisonWindow::TGarrisonWindow(hero* inHero, int garrison_owner,
     : type_garrison_base_window(inHero, garrison_owner, garrison_army)
 {
     widget* new_widget = new textWidget(0, 20, width, 30,
-                                       g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON),
+                                       GameText->GetText(GENERAL_TEXT_TOWN_GARRISON),
                                        "bigfont.fnt", font::HEADING,
                                        203, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(new_widget);
@@ -4116,7 +4116,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
                                        "TPSmith.pcx", 0x800));
 
-    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_NEW_FORMAT),
+    sprintf(gText, GameText->GetText(GENERAL_TEXT_BUILD_NEW_FORMAT),
             akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
     Widgets.push_back(new textWidget(0, 15, width, 30, gText, "bigfont.fnt",
                                      font::HEADING, 1,
@@ -4224,11 +4224,11 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
     case DIALOG_RETURN_CANCEL:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
                 akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
         break;
     case DIALOG_RETURN_OK:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_BUILD_FORMAT),
                 akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
         break;
     default:
@@ -4309,7 +4309,7 @@ MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) 
 void DoBlacksmith(int heroID, int type)
 {
     if (heroID == -1) {
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT), gNeutralBuildingNames[16]);
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT), gNeutralBuildingNames[16]);
         NormalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -4457,10 +4457,10 @@ void TShipWindow::SetRolloverText(int codeY)
     // is this sunk-body switch's own convention and not a source
     // order - swapping the two case labels is byte-flat.
     case DIALOG_RETURN_CANCEL:
-        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_SHIP));
+        strcpy(gText, GameText->GetText(GENERAL_TEXT_DO_NOT_BUILD_SHIP));
         break;
     case DIALOG_RETURN_OK:
-        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_SHIP));
+        strcpy(gText, GameText->GetText(GENERAL_TEXT_BUILD_SHIP));
         break;
     default:
         strcpy(gText, "");
@@ -4618,10 +4618,10 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, unsigned cha
             if (buildingId == EXTRA_0_ID || buildingId == SPECIAL_BUILDING_ID) {
                 strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 if (this_town->pond_amount == 0) {
-                    strcat(buffer, g_generalText->GetText(GENERAL_TEXT_MYSTIC_POND_EMPTY));
+                    strcat(buffer, GameText->GetText(GENERAL_TEXT_MYSTIC_POND_EMPTY));
                 } else {
                     strcat(buffer, format_string(
-                                       g_generalText->GetText(GENERAL_TEXT_MYSTIC_POND_REWARD_FORMAT),
+                                       GameText->GetText(GENERAL_TEXT_MYSTIC_POND_REWARD_FORMAT),
                                        this_town->pond_amount,
                                        gResourceNames[this_town->pond_resource])
                                        .c_str());
@@ -4757,7 +4757,7 @@ void townManager::handle_hall_click()
         && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
         && gpCurPlayer->IsLocalHuman()) {
         if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
-            NormalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
+            NormalDialog(GameText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 townHero->remove_artifact(eArtifactHolyGrail);
@@ -4768,7 +4768,7 @@ void townManager::handle_hall_click()
             }
         } else if (!gpGame->bGrailAsked) {
             NormalDialog(
-                g_generalText->GetText(GENERAL_TEXT_GRAIL_TOWN_LACKS_FAITH),
+                GameText->GetText(GENERAL_TEXT_GRAIL_TOWN_LACKS_FAITH),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             gpGame->bGrailAsked = 1;
         }
@@ -5070,7 +5070,7 @@ int townManager::Main(message& msg)
                             }
                         }
                     } else {
-                        NormalDialog(g_generalText->GetText(GENERAL_TEXT_BOAT_BUILD_BLOCKED), 1, 208, 40,
+                        NormalDialog(GameText->GetText(GENERAL_TEXT_BOAT_BUILD_BLOCKED), 1, 208, 40,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     gpWindowManager->BroadcastMessage(
@@ -5140,7 +5140,7 @@ int townManager::Main(message& msg)
                         break;
                     case TOWN_INFERNO:
                         if (currTown->occupyingHero == -1)
-                            NormalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY), 1,
+                            NormalDialog(GameText->GetText(GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY), 1,
                                          -1, -1, -1, 0, -1, 0, -1, 0,
                                          -1, 0);
                         else
@@ -5715,7 +5715,7 @@ void townManager::MoveHeroToGarrison()
     if (!player->add_garrison_hero(currTown)) {
         // General text 276 - the refusal this page prints when the
         // garrison will not take the hero.
-        NormalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_NO_ROOM),
+        NormalDialog(GameText->GetText(GENERAL_TEXT_GARRISON_NO_ROOM),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -5745,14 +5745,14 @@ void townManager::MoveHeroFromGarrison()
 
     if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
         std::string text;
-        text = format_string(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
+        text = format_string(GameText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
         NormalDialog(text.c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
 
     if (currTown->get_army().GetNumArmies() == 0) {
-        NormalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY),
+        NormalDialog(GameText->GetText(GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -5847,7 +5847,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
         townBuildingSpriteNames[gpTownManager->currTown->townType], m_buildingId,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
+    sprintf(gText, GameText->GetText(GENERAL_TEXT_BUILD_FORMAT),
             GetBuildingName(gpTownManager->currTown->townType, m_buildingId));
     Widgets.push_back(new textWidget(0, 20, width, 30, gText,
                                      "bigfont.fnt", font::HEADING, 3,
@@ -5950,7 +5950,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
     for (int j = 0; j < MAX_BUILDING_TYPE; ++j) {
         if ((bitNumber[j] & mask) != 0) {
             if (count == 0) {
-                strcpy(gText, (*g_generalText)[GENERAL_TEXT_REQUIRES]);
+                strcpy(gText, (*GameText)[GENERAL_TEXT_REQUIRES]);
                 strcat(gText, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"));
                 lineStart = gText;
             } else {
@@ -5992,7 +5992,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
     if (count != 0)
         m_rolloverText->SetText(gText);
     else
-        m_rolloverText->SetText((*g_generalText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
+        m_rolloverText->SetText((*GameText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
 }
 
 // E:\gamedcs\townmgr.cpp:7354
@@ -6183,12 +6183,12 @@ void TBuyBuildWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
     case DIALOG_RETURN_OK:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_BUILD_FORMAT),
                 GetBuildingName(gpTownManager->currTown->townType,
                                 m_buildingId));
         break;
     case DIALOG_RETURN_CANCEL:
-        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
+        sprintf(gText, GameText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
                 GetBuildingName(gpTownManager->currTown->townType,
                                 m_buildingId));
         break;
@@ -6697,7 +6697,7 @@ int TTavernWindow::WindowHandler(message& msg)
                     const hero* currentHero = g_tavernHero;
                     int artifacts = g_tavernHero->get_number_in_backpack(false)
                                   + currentHero->get_equipped_artifacts(false);
-                    sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
+                    sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
                             g_tavernHero->name, g_tavernHero->Level,
                             g_tavernHero->getClassName(), artifacts);
                     if (artifacts == 1) {
@@ -6806,7 +6806,7 @@ static unsigned char DoTavern()
 
     msg.m_extraText = gText;
     if (gpCurPlayer->IsLocalHuman()) {
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 2;
         g_tavernWindow->BroadcastMessage(msg);
@@ -6848,7 +6848,7 @@ static unsigned char DoTavern()
     if (g_tavernHero) {
         int total = g_tavernHero->get_number_in_backpack(false)
                   + g_tavernHero->get_equipped_artifacts(false);
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernHero->name,
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernHero->name,
                 g_tavernHero->Level, g_tavernHero->getClassName(), total);
         if (total == 1) {
             int len = strlen(gText);
@@ -7019,7 +7019,7 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // tested against the 35000 limit, 35077 at the next push_back, so 13..76
 // fewer units before it reproduce retail.
 // Mac retail keeps vector operator[] (0x2a0c) at all 54 text sites and DC
-// records TTextResource::operator[] there, i.e. `(*g_generalText)[id]`.
+// records TTextResource::operator[] there, i.e. `(*GameText)[id]`.
 // That spelling is cb-flat (16017) and leaves the same residual; its 54
 // retained calls then name ??ATTextResource where the target labels the
 // folded body GetText (99.94 by name only). Left for the owner's decision.
@@ -7368,130 +7368,130 @@ TCastleWindow::TCastleWindow()
         Widgets.push_back(new textWidget(496, 527, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x87, 2, 0, 8));
 
-    Widgets.push_back(new textWidget(300, 26, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 26, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x39, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 26, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 26, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3a, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 159, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 159, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3b, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 159, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 159, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3c, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 292, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 292, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3d, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 292, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 292, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3e, 0, 0, 8));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 425, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(300, 425, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3f, 0, 0, 8));
-        Widgets.push_back(new textWidget(694, 425, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(694, 425, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x40, 0, 0, 8));
     } else
-        Widgets.push_back(new textWidget(496, 425, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(496, 425, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3f, 0, 0, 8));
 
-    Widgets.push_back(new textWidget(300, 46, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 46, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x41, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 46, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 46, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x42, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 179, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 179, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x43, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 179, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 179, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x44, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 312, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 312, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x45, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 312, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 312, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x46, 0, 0, 8));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 445, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(300, 445, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x47, 0, 0, 8));
-        Widgets.push_back(new textWidget(694, 445, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(694, 445, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x48, 0, 0, 8));
     } else
-        Widgets.push_back(new textWidget(496, 445, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(496, 445, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x47, 0, 0, 8));
 
-    Widgets.push_back(new textWidget(300, 67, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 67, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x49, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 67, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 67, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4a, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 200, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 200, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4b, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 200, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 200, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4c, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 333, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 333, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4d, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 333, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 333, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4e, 0, 0, 8));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 466, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+        Widgets.push_back(new textWidget(300, 466, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4f, 0, 0, 8));
-        Widgets.push_back(new textWidget(694, 466, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+        Widgets.push_back(new textWidget(694, 466, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x50, 0, 0, 8));
     } else
-        Widgets.push_back(new textWidget(496, 466, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
+        Widgets.push_back(new textWidget(496, 466, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4f, 0, 0, 8));
 
-    Widgets.push_back(new textWidget(300, 87, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 87, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x51, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 87, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 87, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x52, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 220, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 220, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x53, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 220, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 220, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x54, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 353, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 353, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x55, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 353, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 353, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x56, 0, 0, 8));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 486, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+        Widgets.push_back(new textWidget(300, 486, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x57, 0, 0, 8));
-        Widgets.push_back(new textWidget(694, 486, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+        Widgets.push_back(new textWidget(694, 486, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x58, 0, 0, 8));
     } else
-        Widgets.push_back(new textWidget(496, 486, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
+        Widgets.push_back(new textWidget(496, 486, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x57, 0, 0, 8));
 
-    Widgets.push_back(new textWidget(300, 108, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 108, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x59, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 108, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 108, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5a, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 241, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 241, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5b, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 241, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 241, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5c, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 374, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 374, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5d, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 374, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 374, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5e, 0, 0, 8));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 507, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+        Widgets.push_back(new textWidget(300, 507, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5f, 0, 0, 8));
-        Widgets.push_back(new textWidget(694, 507, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+        Widgets.push_back(new textWidget(694, 507, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x60, 0, 0, 8));
     } else
-        Widgets.push_back(new textWidget(496, 507, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
+        Widgets.push_back(new textWidget(496, 507, 91, 30, GameText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5f, 0, 0, 8));
 
-    Widgets.push_back(new textWidget(300, 128, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 128, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x61, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 128, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 128, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x62, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 261, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 261, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x63, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 261, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 261, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x64, 0, 0, 8));
-    Widgets.push_back(new textWidget(300, 394, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(300, 394, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x65, 0, 0, 8));
-    Widgets.push_back(new textWidget(694, 394, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+    Widgets.push_back(new textWidget(694, 394, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x66, 0, 0, 8));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 527, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(300, 527, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x67, 0, 0, 8));
-        Widgets.push_back(new textWidget(694, 527, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(694, 527, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x68, 0, 0, 8));
     } else
-        Widgets.push_back(new textWidget(496, 527, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
+        Widgets.push_back(new textWidget(496, 527, 91, 30, GameText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x67, 0, 0, 8));
 
     Widgets.push_back(new bitmapBorder(3, 555, 741, 18, 0x89, "TStatBar.pcx", 0x800));
@@ -7577,7 +7577,7 @@ void TCastleWindow::SetRolloverText(message& msg)
     } else if (msg.codeY >= 0x11 && msg.codeY <= 0x17) {
         int dwelling = gpTownManager->currentDwellingIDOff[msg.codeY - 0x11];
         if (gpTownManager->currTown->HasBuilding(DWELLING_0_ID + dwelling, true)) {
-            sprintf(gText, "%s %s", (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
+            sprintf(gText, "%s %s", (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
                     GetArmyName(
                         gDwellingType[gpTownManager->currTown->townType]
                                       [gpTownManager->currentDwellingIDOff[
@@ -7643,7 +7643,7 @@ void TCastleWindow::Recruit(int i)
         gpExec->DoDialog(g_recruitUnit);
         delete g_recruitUnit;
         CastleBank->Update(true, true);
-        sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
+        sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->population[dwelling]);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, i + 0x21,
                          reinterpret_cast<int>(gText));
@@ -7755,7 +7755,7 @@ int TCastleWindow::WindowHandler(message& msg)
                 gpExec->DoDialog(g_recruitUnit);
                 delete g_recruitUnit;
                 CastleBank->Update(true, true);
-                sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
+                sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                         gpTownManager->currTown->summoningPopulation);
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                  0x28, reinterpret_cast<int>(gText));
@@ -7878,7 +7878,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         msg.m_extraText = gText;
         wellWin->BroadcastMessage(msg);
         if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
-            sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
+            sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                     currTown->population[currentDwellingIDOff[i]]);
             msg.codeY = i + 0x21;
             msg.m_extraText = gText;
@@ -7894,7 +7894,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     }
 
     if (wellWin->use8) {
-        sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
+        sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->summoningPopulation);
         msg.codeY = 0x28;
         msg.m_extraText = gText;
@@ -8172,7 +8172,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         if (iBestHero) {
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x18c, 0x35, 0x2c,
-                g_generalText->GetText(GENERAL_TEXT_PRIMARY_SKILL_ABBREVIATIONS),
+                GameText->GetText(GENERAL_TEXT_PRIMARY_SKILL_ABBREVIATIONS),
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, -1, 0, 0, 8));
             AddWidget(Widgets.back(), -1);

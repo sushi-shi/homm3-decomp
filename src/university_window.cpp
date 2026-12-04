@@ -118,7 +118,7 @@ type_university_window::type_university_window(
     selection_widgets.push_back(backgroundBorder);
 
     widget* newWidget = new textWidget(
-        21, 16, 422, 20, g_generalText->GetText(GENERAL_TEXT_UNIVERSITY), "medfont.fnt",
+        21, 16, 422, 20, GameText->GetText(GENERAL_TEXT_UNIVERSITY), "medfont.fnt",
         font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(newWidget);
     selection_widgets.push_back(newWidget);
@@ -135,7 +135,7 @@ type_university_window::type_university_window(
     selection_widgets.push_back(newWidget);
 
     newWidget = new textWidget(
-        27, 129, 410, 70, g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_INTRODUCTION), "smalfont.fnt",
+        27, 129, 410, 70, GameText->GetText(GENERAL_TEXT_UNIVERSITY_INTRODUCTION), "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(newWidget);
     selection_widgets.push_back(newWidget);
@@ -228,7 +228,7 @@ type_university_window::type_university_window(
         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     resourceIcon->SetIconFrame(6);
     resourceIcon->set_help_text(
-        g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), g_generalText->GetText(GENERAL_TEXT_RESOURCES_HELP), true);
+        GameText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), GameText->GetText(GENERAL_TEXT_RESOURCES_HELP), true);
     Widgets.push_back(resourceIcon);
     purchase_widgets.push_back(resourceIcon);
 
@@ -304,20 +304,20 @@ void type_university_window::update_skill_button(type_university_skill& skill)
     std::string text;
 
     if (current_hero->get_secondary_skill(skill.m_skill) > 0) {
-        text = g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
+        text = GameText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
         skill.m_topBar->SetIconFrame(0);
         skill.m_bottomBar->SetIconFrame(0);
     } else if (akHeroClassTraits[current_hero->hero_class]
                    .m_gainSecondarySkillChance[skill.m_skill] == 0) {
-        text = g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL);
+        text = GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL);
         skill.m_topBar->SetIconFrame(2);
         skill.m_bottomBar->SetIconFrame(2);
     } else if (current_hero->numSSs == MAX_SECONDARY_SKILLS) {
-        text = g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS);
+        text = GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS);
         skill.m_topBar->SetIconFrame(2);
         skill.m_bottomBar->SetIconFrame(2);
     } else {
-        text = format_string(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
+        text = format_string(GameText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
             skill.m_topBar->SetIconFrame(1);
@@ -347,18 +347,18 @@ void type_university_window::skill_click(TSecondarySkill skill)
     unsigned int i;
 
     if (current_hero->get_secondary_skill(skill) > 0) {
-        NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(GameText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
     if (akHeroClassTraits[current_hero->hero_class]
             .m_gainSecondarySkillChance[skill] == 0) {
-        NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
     if (current_hero->numSSs == MAX_SECONDARY_SKILLS) {
-        NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(GameText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -371,13 +371,13 @@ void type_university_window::skill_click(TSecondarySkill skill)
     std::string newText;
     const char* skillName = akSSkillTraits[skill].m_name;
 
-    newText = format_string(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), gSecondarySkillLevels[0],
+    newText = format_string(GameText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), gSecondarySkillLevels[0],
                              skillName, TUITION);
     selected_skill.m_skill = skill;
     selected_skill.m_button->set_skill(skill, true);
     selected_skill.m_textWidget->SetText(skillName);
     purchase_text_widget->SetText(newText.c_str());
-    newText = format_string(g_generalText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
+    newText = format_string(GameText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
     purchase_button->set_help_text(newText.c_str(), NULL, true);
     update_skill_button(selected_skill);
     purchase_button->enable(

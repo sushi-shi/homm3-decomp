@@ -166,7 +166,7 @@ static int MainMenuHandler(message& msg)
 
     if (checkDiskSpace) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
-            NormalDialog((*g_generalText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
+            NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             done = 1;
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
@@ -175,28 +175,28 @@ static int MainMenuHandler(message& msg)
     }
 
     if (mainMenu->bShowCDMessage && !done) {
-        const char* fill = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
+        const char* fill = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
         mainMenu->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
             const char* drive = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
-                ? (*g_generalText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
-                : (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
+                ? (*GameText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
+                : (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             NormalDialog(format_string(
-                (*g_generalText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
+                (*GameText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
                 drive, fill, fill, fill, fill).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
 #if defined(HOMM3_TARGET_MAC)
             // Mac 0x11cec8..0x11cf10 passes the generic text unformatted.
             NormalDialog(
-                (*g_generalText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
+                (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #else
             NormalDialog(format_string(
-                (*g_generalText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
+                (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 fill, fill, fill, fill).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #endif
@@ -235,7 +235,7 @@ static int MainMenuHandler(message& msg)
             if (msg.codeY == TMainMenu::QUIT_ID) {
                 VideoPause();
                 if (!g_lobbyLaunched) {
-                    NormalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
+                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT],
                                  2, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
                     VideoResume();

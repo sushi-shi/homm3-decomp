@@ -109,7 +109,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         0, 0, width, height, 0, "GPuCrDiv.pcx", 0x800));
 
     sprintf(gText,
-            (*g_generalText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
+            (*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
             akCreatureTypeTraits[m_creature].m_plural_name);
     Widgets.push_back(new textWidget(
         0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
@@ -259,11 +259,11 @@ void TSplitWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case DIALOG_RETURN_CANCEL:
         sprintf(gText,
-                g_generalText->GetText(GENERAL_TEXT_SPLIT_OTHER_ROLLOVER));
+                GameText->GetText(GENERAL_TEXT_SPLIT_OTHER_ROLLOVER));
         break;
     case DIALOG_RETURN_OK:
         sprintf(gText,
-                g_generalText->GetText(GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT),
+                GameText->GetText(GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT),
                 akCreatureTypeTraits[m_creature].m_plural_name);
         break;
     default:

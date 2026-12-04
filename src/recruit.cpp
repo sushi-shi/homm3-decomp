@@ -138,7 +138,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
         font::HEADING, RECRUIT_TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(0x42, 0xe0, 0x5f, 0x11,
-        (*g_generalText)[GENERAL_TEXT_COST_PER_TROOP],
+        (*GameText)[GENERAL_TEXT_COST_PER_TROOP],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_COST_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -164,7 +164,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new textWidget(0xad, 0xdf, 0x41, 0x15,
-        (*g_generalText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL],
+        (*GameText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_AVAILABLE_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -174,7 +174,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         font::PRIMARY, RECRUIT_AVAILABLE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(0xf7, 0xdf, 0x41, 0x15,
-        (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
+        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_QUANTITY_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -191,7 +191,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     Widgets.push_back(m_quantitySlider);
 
     Widgets.push_back(new textWidget(0x144, 0xe0, 0x5f, 0x11,
-        (*g_generalText)[GENERAL_TEXT_TOTAL_COST],
+        (*GameText)[GENERAL_TEXT_TOTAL_COST],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_TOTAL_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -350,7 +350,7 @@ int recruitUnit::Open(int newPriority)
 
     const char* creatureName = GetArmyName(monsterType, 2);
     sprintf(gText, "%s %s",
-        (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
+        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
@@ -551,7 +551,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     int& quantity = numberToBuy;
 
     sprintf(gText, "%s %s",
-        (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
+        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
         GetArmyName(monsterType, 2));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -914,7 +914,7 @@ int recruitUnit::Main(message& msg)
                     & creatureSiegeWeapon) {
                     if (thisHero->get_number_in_backpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
-                        NormalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
+                        NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         exitFlag = 0;
                         break;
@@ -933,13 +933,13 @@ int recruitUnit::Main(message& msg)
                     currArmyGroup->Add(monsterType, numberToBuy, -1);
                 } else {
                     if (bCurrArmyGroupIsTownGarrison) {
-                        NormalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
+                        NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
                         const char* creatureName =
                             GetArmyName(monsterType, numberToBuy);
                         NormalDialog(format_string(
-                            (*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
+                            (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -1219,13 +1219,13 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
 
     sprintf(gText,
         DATA_COMPGEN(0x00660c98, quickRecruitAvailabilityFormat, "%s %d"),
-        (*g_generalText)[GENERAL_TEXT_CREATURES_AVAILABLE_LABEL], *numMon);
+        (*GameText)[GENERAL_TEXT_CREATURES_AVAILABLE_LABEL], *numMon);
     recruitWindow->AddWidget(new textWidget(30, 182, 100, 17, gText,
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_AVAILABLE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
     recruitWindow->AddWidget(new textWidget(32, 218, 96, 19,
-        (*g_generalText)[GENERAL_TEXT_COST_PER_TROOP],
+        (*GameText)[GENERAL_TEXT_COST_PER_TROOP],
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_COST_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);

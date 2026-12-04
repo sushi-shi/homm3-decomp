@@ -582,7 +582,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 }
                 if (resource >= 0)
                     amount = cost[resource];
-                NormalDialog(g_generalText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
+                NormalDialog(GameText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -590,7 +590,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 break;
             }
             case DISMISS_ID:
-                NormalDialog(g_generalText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
+                NormalDialog(GameText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
@@ -616,22 +616,22 @@ int TViewArmyWindow::WindowHandler(message& msg)
                             Influence[hoverID - AFFECTING_SPELLS_0_ID];
                         if (spell == eSpellBind)
                             sprintf(gText,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
                         else if (spell == eSpellBerserk)
                             sprintf(gText,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
                         else if (spell == eSpellDisruptingRay)
                             sprintf(gText,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY));
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY));
                         else
                             sprintf(gText,
-                                    g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     Duration[hoverID - AFFECTING_SPELLS_0_ID]);
                         rollover = gText;
@@ -819,7 +819,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
 {
     Widgets.push_back(new textWidget(
         154, 104, 122, 17,
-        (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
         "smalfont.fnt", font::PRIMARY, DAMAGE_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -856,7 +856,7 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
     if (traits.attributes & creatureShootingArmy) {
         Widgets.push_back(new textWidget(
             154, 85, 122, 17,
-            (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SHOTS],
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_SHOTS],
             "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID,
             font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -880,7 +880,7 @@ void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
 {
     Widgets.push_back(new textWidget(
         154, 123, 122, 17,
-        (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_HEALTH],
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH],
         "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -902,7 +902,7 @@ void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
 {
     Widgets.push_back(new textWidget(
         154, 142, 122, 17,
-        (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING],
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING],
         "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -922,7 +922,7 @@ void TViewArmyWindow::create_speed_widget(int normal_speed,
 {
     Widgets.push_back(new textWidget(
         154, 161, 122, 17,
-        (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SPEED],
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED],
         "smalfont.fnt", font::PRIMARY, SPEED_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 

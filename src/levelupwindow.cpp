@@ -62,7 +62,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         171, 66, 58, 64, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
 
-    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
+    sprintf(gText, GameText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
             thisHero->name);
     Widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
@@ -70,7 +70,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     // Dreamcast lines 71, 86 and 117 retain TTextResource::operator[] for
     // these three formatted labels.
-    sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
+    sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->name, thisHero->Level, thisHero->getClassName());
     Widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
@@ -85,7 +85,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     if (second_choice != -1) {
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
+        sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
                 gSecondarySkillLevels[first_choice % 3],
                 akSSkillTraits[first_choice / 3 - 1].m_name,
                 gSecondarySkillLevels[second_choice % 3],
@@ -95,7 +95,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
             169, 325, 50, 46,
-            g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
+            GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
             "medfont.fnt", font::PRIMARY, TEXT5_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -131,7 +131,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             TEXT7_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     } else if (first_choice != -1) {
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
+        sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
                 gSecondarySkillLevels[first_choice % 3],
                 akSSkillTraits[first_choice / 3 - 1].m_name);
         Widgets.push_back(new textWidget(

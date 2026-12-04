@@ -1542,18 +1542,18 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                 const char* targetName =
                     target->GetName(target->numTroops + iKilled);
                 if (numTroops - deadVampires == 1)
-                    text = format_string(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT),
+                    text = format_string(GameText->GetText(GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT),
                                          GetName(numTroops - deadVampires),
                                          damageRecovered, targetName);
                 else
-                    text = format_string(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT),
+                    text = format_string(GameText->GetText(GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT),
                                          GetName(numTroops - deadVampires),
                                          damageRecovered, targetName);
                 if (deadVampires > 0) {
                     if (deadVampires == 1)
-                        text += g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_ONE_SUFFIX);
+                        text += GameText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_ONE_SUFFIX);
                     else
-                        text += format_string(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT),
+                        text += format_string(GameText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT),
                                               deadVampires);
                 }
                 if (!gpCombatManager->IsQuickCombat()) {
@@ -1583,11 +1583,11 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     target->sMonInfo.hitPoints * dead - target->residualDamage;
                 std::string text;
                 if (dead == 1)
-                    text = format_string(g_generalText->GetText(GENERAL_TEXT_DEATH_STARE_ONE_FORMAT),
+                    text = format_string(GameText->GetText(GENERAL_TEXT_DEATH_STARE_ONE_FORMAT),
                                          target->GetName(dead),
                                          GetName());
                 else
-                    text = format_string(g_generalText->GetText(GENERAL_TEXT_DEATH_STARE_MANY_FORMAT),
+                    text = format_string(GameText->GetText(GENERAL_TEXT_DEATH_STARE_MANY_FORMAT),
                                          dead,
                                          target->GetName(dead),
                                          GetName());
@@ -1621,7 +1621,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                     SAMPLE2 sample;
                     if (!gpCombatManager->IsQuickCombat()) {
                         text = format_string(
-                            g_generalText->GetText(GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT),
+                            GameText->GetText(GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT),
                             target->GetName());
                         gpCombatManager->mainWindow->combat_message(
                             text.c_str(), true, false);
@@ -2044,7 +2044,7 @@ inline void army::CheckLuck()
             launch_sample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
                                        "goodluck.82m"),
                           -1, 3);
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), GetName());
+            sprintf(gText, GameText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), GetName());
             gpCombatManager->mainWindow->combat_message(gText, true, false);
             gpCombatManager->SpellEffect(
                 eSpellEffectFortune, this, 100, false);
@@ -2532,12 +2532,12 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                     std::string text;
                     if (numTroops == 1)
                         text = format_string(
-                            g_generalText->GetText(GENERAL_TEXT_HATRED_DAMAGE_ONE_FORMAT),
+                            GameText->GetText(GENERAL_TEXT_HATRED_DAMAGE_ONE_FORMAT),
                             GetName(),
                             defender->GetName());
                     else
                         text = format_string(
-                            g_generalText->GetText(GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT),
+                            GameText->GetText(GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT),
                             GetName(),
                             defender->GetName());
                     gpCombatManager->mainWindow->combat_message(
@@ -2600,7 +2600,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                 std::string text;
                 const char* creatureName;
                 creatureName = GetName();
-                text = format_string((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                      creatureName);
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
@@ -2615,10 +2615,10 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
             if (!gpCombatManager->IsQuickCombat()) {
                 std::string text;
                 if (numTroops == 1)
-                    text = format_string((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                    text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                          GetName());
                 else
-                    text = format_string((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
+                    text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
                                          GetName());
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
@@ -4137,11 +4137,11 @@ void army::new_turn()
                 std::string text;
                 if (numTroops == 1)
                     text = format_string(
-                        (*g_generalText)[GENERAL_TEXT_REGENERATION_ONE_FORMAT],
+                        (*GameText)[GENERAL_TEXT_REGENERATION_ONE_FORMAT],
                         GetName());
                 else
                     text = format_string(
-                        (*g_generalText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
+                        (*GameText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
                         GetName());
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
