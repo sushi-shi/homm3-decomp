@@ -393,11 +393,11 @@ MAC_COMPGEN_ADDRESS(0x02b304, 0x68, IMPLICIT_DTOR, type_AI_creature_purchaser)
 // DC235/236 sums seven resources with conversion back to long each turn;
 // GetTotalValue calls it at DC1359 and inlines it. The indexed double reads
 // are direct: DC 236 has no call to the ai_player.h:278 getter.
-DC_ADDRESS(0x02e094, 0xc8)
-MAC_ADDRESS(0x02b36c, 0x78)
 // Original DC ?get_resource_value@type_AI_player@@QBAJQAH@Z puts the
 // const pointer on the header declaration; DC's CodeView parameter record
 // (int *resources) shows this definition without top-level const.
+DC_ADDRESS(0x02e094, 0xc8)
+MAC_ADDRESS(0x02b36c, 0x78)
 long type_AI_player::get_resource_value(int* resources) const
 {
     long value = 0;
@@ -991,11 +991,11 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     }
 }
 
+// Original DC public ?get_total_value@type_AI_player@@IAAJJQAH@Z comes
+// from the header's int* const; DC's CodeView parameter is plain int*.
 VA(0x0042a150, 0x157)
 DC_ADDRESS(0x0301c4, 0x11c)
 MAC_ADDRESS(0x02df5c, 0x13c)
-// Original DC public ?get_total_value@type_AI_player@@IAAJJQAH@Z comes
-// from the header's int* const; DC's CodeView parameter is plain int*.
 long type_AI_player::get_total_value(long basic_value, int* cost)
 {
     playerData* player = &gpGame->player[team];
@@ -1026,11 +1026,11 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
 // declared in-branch, push_back of the expression, postincrement, swapped
 // guard order, avail-first local, ternary/min()/max() clamps, negated demand.
 // E:\gamedcs\ai_player.cpp:1383
+// Original DC public IAA_NQBHJQAH... proves the header's const pointer
+// parameters; DC's CodeView records the definition's as const int* / int*.
 VA(0x0042a2b0, 0x1BF)
 DC_ADDRESS(0x030334, 0x196)
 MAC_ADDRESS(0x02e1b4, 0x284)  // retail link order + arity
-// Original DC public IAA_NQBHJQAH... proves the header's const pointer
-// parameters; DC's CodeView records the definition's as const int* / int*.
 bool type_AI_player::check_trade_supply(const int* cost, long number,
                                       int* supply,
                                       std::vector<long>& trade_qty)
@@ -1097,12 +1097,12 @@ void type_AI_player::trade_resources(const int* cost, long number)
 }
 
 // E:\gamedcs\ai_player.cpp:1474
-VA(0x0042a580, 0x5BE)
-DC_ADDRESS(0x0305b4, 0x41e)
-MAC_ADDRESS(0x02e580, 0x424)  // retail link order + arity
 // Original DC public IAA_NQBH QAH... proves the header's const pointers;
 // DC's CodeView parameters (const int *cost, int *supply) show the
 // definition without them. The const definition measured 86.12%.
+VA(0x0042a580, 0x5BE)
+DC_ADDRESS(0x0305b4, 0x41e)
+MAC_ADDRESS(0x02e580, 0x424)  // retail link order + arity
 bool type_AI_player::can_trade_resources(const int* cost, int* supply,
                                        std::vector<long>& trade_qty)
 {
@@ -1509,12 +1509,12 @@ static void mark_values(long* full_value, long total_value,
 // lifetimes is byte-flat at Windows 94.1381% and Mac 17.7083%; moving the
 // player initialization ahead of bestBuilding is also byte-flat, so its
 // recorded acquisition order is retained.
-VA(0x0042ae00, 0x718)
-DC_ADDRESS(0x030d6c, 0x2c2)
-MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
 // Original DC public ?purchase_building@type_AI_player@@IAA_NPA_N@Z
 // proves bool result/table. Its pointer type 0x420 is shared by the native
 // fill, dwelling, horde and value-of-building interfaces; retain that chain.
+VA(0x0042ae00, 0x718)
+DC_ADDRESS(0x030d6c, 0x2c2)
+MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
 bool type_AI_player::purchase_building(
     bool* prohibited_creatures)
 {
@@ -3617,11 +3617,11 @@ static void ConsiderHidingMouse(hero* current_hero, int direction)
 }
 
 // E:\gamedcs\ai_player.cpp:3832
+// Original DC public ?attempt_step@@YA_NPAVhero@@AAUpathCell@@_N2@Z
+// proves bool result/flags and a non-null path-cell reference.
 VA(0x0042fc50, 0x285)
 DC_ADDRESS(0x0341f4, 0x1ce)
 MAC_ADDRESS(0x033af8, 0x300)
-// Original DC public ?attempt_step@@YA_NPAVhero@@AAUpathCell@@_N2@Z
-// proves bool result/flags and a non-null path-cell reference.
 bool attempt_step(hero* current_hero, pathCell& path_cell,
                  bool bStandEnd, bool first_step)
 {

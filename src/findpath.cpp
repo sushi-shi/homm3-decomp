@@ -864,10 +864,10 @@ unsigned char searchArray::valid_move_adjacent(const army* current_army,
 // Dreamcast findpath.cpp:943/952/960/963 calls army::get_spell_time,
 // FindPath.h get_hex, army::OffsetToFront and
 // combatManager::InInvisibleColumn; inlined.
+// Original SeedCombatPosition@@QAAXPBVarmy@@JJ_NJ: placement is bool.
 VA(0x004b2da0, 0x24B)
 DC_ADDRESS(0x0a03fc, 0x232)
 MAC_ADDRESS(0x0c64ac, 0x2c0)  // anchor-global
-// Original SeedCombatPosition@@QAAXPBVarmy@@JJ_NJ: placement is bool.
 void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, long limit, bool in_placement_phase, long base_speed)
 {
     if (cellData == NULL)
@@ -1100,10 +1100,10 @@ bool searchArray::check_enemy_armies(long hex, long cost,
 // DC best_dist/end_hex/move_cost are int; move_cost is the one-step
 // increment, not pc.cost. Mac computes the current front before the
 // adjacent front.
+// Original FindCombatPath@@QAA_NPBVarmy@@JJ_NJJ proves bool result/placement.
 VA(0x004b3400, 0x787)
 DC_ADDRESS(0x0a0b18, 0x43a)
 MAC_ADDRESS(0x0c6e78, 0x720)  // anchor-global
-// Original FindCombatPath@@QAA_NPBVarmy@@JJ_NJJ proves bool result/placement.
 bool searchArray::FindCombatPath(const army* current_army,
                                           long current_group, long destination,
                                           bool in_placement_phase,

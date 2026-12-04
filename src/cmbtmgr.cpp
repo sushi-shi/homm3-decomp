@@ -3846,10 +3846,10 @@ void combatManager::beginObstacleTraversal(army* stack)
         m_obstacleAttackVisited[stack->get_second_grid_index()] = 1;
 }
 
-VA(0x0046a570, 0xE0)
-MAC_ADDRESS(0x076cf0, 0x15c)
 // Complete manager interface is inferred: the original bool army wrapper
 // forwards its result unchanged in retail, and this body returns only 0/1.
+VA(0x0046a570, 0xE0)
+MAC_ADDRESS(0x076cf0, 0x15c)
 bool combatManager::checkObstacleAttacks(army* thisArmy, bool isWalking)
 {
     bool attacked = false;

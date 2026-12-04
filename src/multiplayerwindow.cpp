@@ -942,11 +942,11 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
     return 1;
 }
 
+                      // Inlines the timer-gated session refresh (PollSound +
+                      // GameTime::Get) DC keeps in RefreshSessions/CheckSessions.
 VA(0x0050f940, 0xC5)
 DC_ADDRESS(0x100c1c, 0x28)
 MAC_ADDRESS(0x21b148, 0x44)  // anchor-vtable 0x6400a0 slot 9 (WindowHandler); ret 4 = (this,message*)->int.
-                      // Inlines the timer-gated session refresh (PollSound +
-                      // GameTime::Get) DC keeps in RefreshSessions/CheckSessions.
 int TMultiPlayerWindow::WindowHandler(message& msg)
 {
     PollSound();
@@ -1482,10 +1482,10 @@ bool TMultiPlayerWindow::OnTCP()
 // late destructor calls. A byte-identity-gated C2 trace reproduces those
 // decisions (caller cb 574, budget 1148). The missing late call sites in a
 // mismatching build come from merged cleanup paths, not over-inlining.
-VA(0x00511660, 0x666)  // caller slot + complete TCP search flow
-DC_ADDRESS(0x10196c, 0x294)
 // Native OnSearch public QAA_NXZ (DC file 0x5aceb7); protocol and
 // session helpers likewise return bool, including forwarded Host/Join arms.
+VA(0x00511660, 0x666)  // caller slot + complete TCP search flow
+DC_ADDRESS(0x10196c, 0x294)
 bool TMultiPlayerWindow::OnSearch()
 {
     CMPInputDlg searchDlg(20, 20);

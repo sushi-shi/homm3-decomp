@@ -1873,8 +1873,8 @@ VA_COMPGEN(0x005b8a40, 0x59, TREE_LBOUND, TPoint_unsigned_int)
 
 VA_COMPGEN(0x005b8b60, 0x59, TREE_UBOUND, TPoint_unsigned_int)
 
-VA_COMPGEN(0x005b4860, 0x6e, IMPLICIT_DTOR, set)
 // Both work-set members unwind through this retained editor wrapper.
+VA_COMPGEN(0x005b4860, 0x6e, IMPLICIT_DTOR, set)
 VA_COMPGEN_AT(h3maped, 0x004bb67c, 0x5, IMPLICIT_DTOR, set)
 
 // erase(key) in TTerrainPlacementOp::changeTerrain retains Dinkumware's

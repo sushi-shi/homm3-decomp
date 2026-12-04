@@ -231,13 +231,13 @@ static void create_included_masks()
     create_included_mask(g_town8IncludeList, town::included_buildings[8]);
 }
 
-VA(0x004ebc50, 0x99)
-DC_ADDRESS(0x0dc4a4, 0x90)
-MAC_ADDRESS(0x10d828, 0xc4)
 // DC 579 tests the list entry; 581 advances the list before the two mask
 // updates attributed to 582/583. Mac 10d87c/10d880 likewise loads and
 // advances before both updates. Keep the consumed entry local to the loop
 // body.
+VA(0x004ebc50, 0x99)
+DC_ADDRESS(0x0dc4a4, 0x90)
+MAC_ADDRESS(0x10d828, 0xc4)
 static void create_requirement_masks(const int* town_buildings, __int64* requirements, __int64& legal_buildings)
 {
     legal_buildings = 0;

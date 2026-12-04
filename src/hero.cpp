@@ -578,11 +578,11 @@ static unsigned char initialize_move_constants()
     return 1;
 }
 
+// DC's public is bool, but Complete forwards initialize_move_constants'
+// unsigned char result unchanged.
 VA(0x004d7240, 0x223)
 DC_ADDRESS(0x0ca984, 0x11c)
 MAC_ADDRESS(0x0f2048, 0x1cc)
-// DC's public is bool, but Complete forwards initialize_move_constants'
-// unsigned char result unchanged.
 unsigned char initialize_ballistics_table()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -769,10 +769,10 @@ void hero::hire(int iPlayer, type_point point)
 }
 
 // Dreamcast hero.cpp:569 calls Hero.h's obscure_cell wrapper.
+// Original public ?PlaceInMap@hero@@QAAXHUtype_point@@_N@Z proves bool resetFlags.
 VA(0x004d7900, 0x11B)
 DC_ADDRESS(0x0caedc, 0xbc)
 MAC_ADDRESS(0x0f2928, 0x18c)
-// Original public ?PlaceInMap@hero@@QAAXHUtype_point@@_N@Z proves bool resetFlags.
 void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 {
     playerData* player = &gpGame->player[iPlayer];
@@ -2799,8 +2799,6 @@ void hero::rotate_backpack_right()
     backpack[last] = saved;
 }
 
-VA(0x004dbe80, 0xA4)
-MAC_ADDRESS(0x0f83ec, 0xc8)
 // Complete's shared combination predicate: proxy assignment keeps this retained
 // body exact while recovering set/any boundaries in its expanded callers.
 // Mac 0:0xf83ec calls bitset<144> set and none through a two-word proxy.
@@ -2810,6 +2808,8 @@ MAC_ADDRESS(0x0f83ec, 0xc8)
 // Mac reloads the equipped ID after its sentinel test. Repeating that member
 // expression here keeps this body exact but does not recover the caller's
 // proxy/set boundary; GiveArtifact changes from 95.9069% to 95.3968%.
+VA(0x004dbe80, 0xA4)
+MAC_ADDRESS(0x0f83ec, 0xc8)
 unsigned char hero::hasCombinationArtifactComponents(int combination)
 {
     std::bitset<kNumArtifacts> missingComponents =
@@ -4882,9 +4882,9 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 // whatever the answer was. The restore runs on BOTH paths: the image's EH
 // metadata proves a catch-all `try` around the second attempt, whose
 // handler restores and rethrows; the normal-path restore is repeated below.
+// The slot's record is bound once, at entry, ahead of the placement gate.
 VA(0x004e2840, 0x1B5)
 MAC_ADDRESS(0x1034d8, 0x124)  // retail-only, hero member, ret 8
-// The slot's record is bound once, at entry, ahead of the placement gate.
 unsigned char hero::canReplaceArtifactInSlot(long artifact, long slot)
 {
     const type_artifact& current = get_artifact(TArtifactSlot(slot));
@@ -5725,10 +5725,10 @@ float hero::GetFirstAidFactor() const
     return factor + 1.0f;
 }
 
+// Original ?GetMobility@hero@@QBAH_N@Z proves the Boolean movement mode.
 VA(0x004e4990, 0x3F6)
 DC_ADDRESS(0x0d4b50, 0x210)
 MAC_ADDRESS(0x105898, 0x348)
-// Original ?GetMobility@hero@@QBAH_N@Z proves the Boolean movement mode.
 int hero::GetMobility(bool sea_movement) const
 {
     if (flags & HERO_FLAG_CHEAT_MOVEMENT)
@@ -5798,10 +5798,10 @@ int hero::GetMobility(bool sea_movement) const
     return mobility;
 }
 
+// DC 5933 tests the boat flag inline.
 VA(0x004e4d90, 0x12)
 DC_ADDRESS(0x0d4d60, 0x50)
 MAC_ADDRESS(0x105be0, 0x38)
-// DC 5933 tests the boat flag inline.
 int hero::GetMobility() const
 {
     return GetMobility((flags & HERO_FLAG_IN_BOAT) != 0);
@@ -6082,10 +6082,10 @@ playerData* hero::get_player() const
     return &gpGame->player[playerOwner];
 }
 
+// DC names distance.
 VA(0x004e56e0, 0x7C)
 DC_ADDRESS(0x0d52d0, 0xd0)
 MAC_ADDRESS(0x10671c, 0xd0)
-// DC names distance.
 bool hero::is_in_patrol_radius(type_point point) const
 {
     if (patrolRadius < 0 || patrolX == kPatrolNone)

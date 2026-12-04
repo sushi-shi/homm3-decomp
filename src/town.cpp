@@ -460,10 +460,10 @@ void town::SetSummoningGenerator()
     }
 }
 
+// The bitset proxy is compared with zero rather than negated.
 VA(0x005bd8e0, 0x551)
 DC_ADDRESS(0x165ea0, 0x568)
 MAC_ADDRESS(0x1b2b88, 0x700)
-// The bitset proxy is compared with zero rather than negated.
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
     if (townType == TOWN_DUNGEON && ManaVortexFull
@@ -1496,10 +1496,10 @@ void town::give_event_reward(const TTownEvent& thisEvent)
 // The shipyard helper is defined later in this source file.
 static unsigned char check_shipyard_square(town* current_town, long x, long y);
 
+// DC locals: disabled_buildings and built_mask.
 VA(0x005c08c0, 0x3CE)
 DC_ADDRESS(0x167ff4, 0x33c)
 MAC_ADDRESS(0x1b604c, 0x440)
-// DC locals: disabled_buildings and built_mask.
 static void initialize_buildings(town* current_town, const TownExtra* town_setup)
 {
     int i;
@@ -1709,11 +1709,11 @@ bool town::can_build(short building_id) const
 }
 
 // Dreamcast town.cpp:2141/2147 calls is_legal_building and CanBuildDock.
+// Complete reads the full dword parameter and its exact symbol encodes int;
+// Dreamcast's older interface records short building_id.
 VA(0x005c0e60, 0xC0)
 DC_ADDRESS(0x16865c, 0xb6)
 MAC_ADDRESS(0x1b6994, 0xf8)
-// Complete reads the full dword parameter and its exact symbol encodes int;
-// Dreamcast's older interface records short building_id.
 bool town::can_ever_build(int buildingId) const
 {
     if (is_legal_building(type_building_id(buildingId))) {

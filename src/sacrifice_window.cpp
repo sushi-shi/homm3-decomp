@@ -84,10 +84,10 @@ DATA(0x006830c8) static long g_constCreatureOfferings[2][2] = {
     {334, 109}, {417, 305}
 };
 
+// DC records const type_artifact& and TArtifactSlot.
 VA(0x0055fc30, 0xab)
 DC_ADDRESS(0x123e8c, 0x7c)
 MAC_ADDRESS(0x1552ec, 0xe0)
-// DC records const type_artifact& and TArtifactSlot.
 void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
                                  const hero* this_hero)
 {

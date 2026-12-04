@@ -77,10 +77,10 @@ heroWindow::~heroWindow()
         delete background;
 }
 
+// The native public records update as bool, forwarded as is to drawWindow.
 VA(0x005feae0, 0x17A)
 DC_ADDRESS(0x19721c, 0xc4)
 MAC_ADDRESS(0x20af50, 0x208)
-// The native public records update as bool, forwarded as is to drawWindow.
 int heroWindow::Open(int newPriority, bool update)
 {
     if (status & VISIBLE)

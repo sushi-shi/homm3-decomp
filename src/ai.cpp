@@ -375,11 +375,11 @@ bool combatManager::AICheckRetreat()
     return false;
 }
 
+// Original DC public ?get_total_combat_value@combatManager@@QBAJJJJ_N@Z
+// proves bool includeCripples; the three numeric parameters remain long.
 VA(0x0041eac0, 0xB8)
 DC_ADDRESS(0x023f2c, 0xe0)
 MAC_ADDRESS(0x020058, 0x128)
-// Original DC public ?get_total_combat_value@combatManager@@QBAJJJJ_N@Z
-// proves bool includeCripples; the three numeric parameters remain long.
 long combatManager::get_total_combat_value(long side, long lowest_attack, long lowest_defense, bool include_cripples) const
 {
     long total = 0;
@@ -550,10 +550,10 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     return true;
 }
 
+// Original DC public ?choose_shooter_action@combatManager@@AAAXPBVarmy@@_NJ@Z.
 VA(0x0041f060, 0xD1)
 DC_ADDRESS(0x02452c, 0xd8)
 MAC_ADDRESS(0x020990, 0x124)
-// Original DC public ?choose_shooter_action@combatManager@@AAAXPBVarmy@@_NJ@Z.
 void combatManager::choose_shooter_action(const army* current_army, bool simulated, long side)
 {
     long bestValue = 0;
@@ -1497,11 +1497,11 @@ bool combatManager::chooseFaerieDragonSpellTarget(
 // find_demonic_resurrection_target for both Pit Lord probes; separate per-arm
 // assignments follow DC's branch shape.
 // E:\gamedcs\ai.cpp:1694
+// Original DC public ?choose_resurrect_action@combatManager@@AAA_NPBVarmy@@AAJAAVtype_AI_combat_parameters@@@Z
+// proves a private bool result; the existing output references are native.
 VA(0x00421000, 0x275)
 DC_ADDRESS(0x026140, 0x324)
 MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
-// Original DC public ?choose_resurrect_action@combatManager@@AAA_NPBVarmy@@AAJAAVtype_AI_combat_parameters@@@Z
-// proves a private bool result; the existing output references are native.
 bool combatManager::choose_resurrect_action(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
     long bestTargetHex = -1;  // Original: best_target_hex.
@@ -1641,11 +1641,11 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
     return true;
 }
 
+// Original bug (here and in markMoat): lowest_attack is passed as both the
+// attack and the defence floor of get_loss_combat_value.
 VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)
 MAC_ADDRESS(0x023520, 0xdc)
-// Original bug (here and in markMoat): lowest_attack is passed as both the
-// attack and the defence floor of get_loss_combat_value.
 void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
 {
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
@@ -1721,11 +1721,11 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 // (1925/1926). chooser.getAttackTime() stays at its query and acceptance
 // sites (1976, 2027/2028, 2052), with the by-value max at 2059.
 // E:\gamedcs\ai.cpp:1896
+// Original DC public encodes private bool, bool teleport, and two references:
+// ?choose_melee_target@combatManager@@AAA_NPBVarmy@@_NAAJAAVtype_AI_combat_parameters@@@Z
 VA(0x00421680, 0x8F9)
 DC_ADDRESS(0x0266d4, 0x80c)
 MAC_ADDRESS(0x023724, 0xbb0)  // linkorder
-// Original DC public encodes private bool, bool teleport, and two references:
-// ?choose_melee_target@combatManager@@AAA_NPBVarmy@@_NAAJAAVtype_AI_combat_parameters@@@Z
 bool combatManager::choose_melee_target(const army* current_army, bool teleport, long& action_value, type_AI_combat_parameters& estimate)
 {
     long enemyAttacks[COMBAT_GRID_CELLS];
@@ -1941,10 +1941,10 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     return true;
 }
 
+// Original DC public ?choose_melee_action@combatManager@@QAAJPBVarmy@@_N1J@Z.
 VA(0x00421f80, 0xD5)
 DC_ADDRESS(0x026ee0, 0xc6)
 MAC_ADDRESS(0x0242d4, 0x124)
-// Original DC public ?choose_melee_action@combatManager@@QAAJPBVarmy@@_N1J@Z.
 long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, long side)
 {
     type_AI_combat_parameters data(this, side);

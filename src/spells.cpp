@@ -357,14 +357,14 @@ static int updateSpellTargetFromMouse()
 // DC 201..212 and 217..228 records explicit dialog/action if/else scope
 // pairs for Land Mine and Earthquake. Complete Mac 0x18f8dc..0x18f9a4 keeps
 // both action alternatives.
-VA(0x0059ec50, 0xAA8)
-DC_ADDRESS(0x14ecbc, 0x85e)
-MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
 // Original ?InitiateSpell@combatManager@@QAAXW4SpellID@@@Z proves
 // the canonical spell enum; Complete adds the integer creature selector.
 // Focused VC6 enum restoration preserves all 2784 emitted section bytes.
 // The finder still expands here while retail and Mac retain it; the enum
 // fact fixes the interface without resolving that ordinary-helper boundary.
+VA(0x0059ec50, 0xAA8)
+DC_ADDRESS(0x14ecbc, 0x85e)
+MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
 void combatManager::InitiateSpell(ESpellId spellToCast, int creatureSpell)
 {
     if (bSpellsCast[currControl] && !DebugNoSpellLimit)
@@ -677,11 +677,11 @@ static int updateSpellTarget(long hex)
     return result;
 }
 
+// Original check_landmine public QAA_NJPAVarmy@@_N proves result and
+// walking flag; Complete forwards that flag from the bool obstacle worker.
 VA(0x0059fb40, 0x182)
 DC_ADDRESS(0x14f51c, 0x18e)
 MAC_ADDRESS(0x190164, 0x1f4)
-// Original check_landmine public QAA_NJPAVarmy@@_N proves result and
-// walking flag; Complete forwards that flag from the bool obstacle worker.
 bool combatManager::check_landmine(long hex, army* current_army,
                                       bool is_walking)
 {
@@ -730,11 +730,11 @@ bool combatManager::check_landmine(long hex, army* current_army,
     return true;
 }
 
+// Original check_fire_wall public QAA_NJPAVarmy@@_N proves both
+// boolean domains, matching the landmine predicate in the same chain.
 VA(0x0059fcd0, 0x10E)
 DC_ADDRESS(0x14f6ac, 0x12e)
 MAC_ADDRESS(0x190358, 0x170)
-// Original check_fire_wall public QAA_NJPAVarmy@@_N proves both
-// boolean domains, matching the landmine predicate in the same chain.
 bool combatManager::check_fire_wall(long hex, army* current_army,
                                       bool is_walking)
 {
@@ -1848,11 +1848,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
 // The four `return msg;` sites are each one basic_string(const char*)
 // construction.
+// Original DC public at file 0x5d8827 proves the private SpellID enum formal;
+// DisplayFailureReason's public at 0x5b8e63 carries the same enum domain.
 VA(0x005a2880, 0x3D5)
 DC_ADDRESS(0x151b44, 0x310)
 MAC_ADDRESS(0x192f34, 0x304)
-// Original DC public at file 0x5d8827 proves the private SpellID enum formal;
-// DisplayFailureReason's public at 0x5b8e63 carries the same enum domain.
 std::string combatManager::get_failure_reason(ESpellId spell, const char* msg,
                                               long hex)
 {
@@ -3802,11 +3802,11 @@ void combatManager::ClearEffects()
 // The mass-spell applier ClearEffects clears `effected` for, and the
 // body is what slices that row: it rolls the cast separately per stack
 // through SpellCastWorks and records the ones that took it.
+// Original SetMassSpellInfluence public proves TSkillMastery for level.
+// Complete retains its integer monster selector (including values 2/3).
 VA(0x005a66d0, 0xE5)
 DC_ADDRESS(0x155a20, 0x108)
 MAC_ADDRESS(0x1975cc, 0xec)
-// Original SetMassSpellInfluence public proves TSkillMastery for level.
-// Complete retains its integer monster selector (including values 2/3).
 void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell,
                                           TSkillMastery level, long power,
                                           long castingSide,

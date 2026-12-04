@@ -211,9 +211,9 @@ public:
         send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
     }
 
+    // Original set_visible@@QAAX_N proves the Boolean visibility argument.
     VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
     DC_ADDRESS(0x056df8, 0x28)
-    // Original set_visible@@QAAX_N proves the Boolean visibility argument.
     void set_visible(bool arg)
     {
         if (arg)

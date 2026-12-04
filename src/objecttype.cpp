@@ -715,8 +715,8 @@ VA_COMPGEN(0x005175d0, 0xAD, TREE_ERASE, string)
 
 // COMDAT pairing: num_get<char, istreambuf_iterator<char>>::num_get(size_t),
 // the facet constructor.
-VA_COMPGEN(0x00517d70, 0x5C, CLASS_CTOR, num_get)
 // The map editor's num_get and num_put deleting destructors fold into one.
+VA_COMPGEN(0x00517d70, 0x5C, CLASS_CTOR, num_get)
 VA_COMPGEN_AT(h3maped, 0x004360bf, 0x1c, SCALAR_DELETING_DTOR, num_get)
 
 VA_COMPGEN(0x0051a120, 0xCC, CLASS_CTOR, basic_string)
@@ -894,9 +894,9 @@ VA_COMPGEN(0x0041bc30, 0x159, IMPLICIT_COPY_CTOR, runtime_error)
 // pulls this group into the first COMDAT band.
 VA_COMPGEN(0x00404640, 0x1D, EXCEPTION_DORAISE, logic_error)
 
-VA_COMPGEN(0x00404660, 0x21, SCALAR_DELETING_DTOR, logic_error)
 // The map editor's /OPT:ICF folds out_of_range's and invalid_argument's
 // deleting destructors onto this one (their vtables' slot 1).
+VA_COMPGEN(0x00404660, 0x21, SCALAR_DELETING_DTOR, logic_error)
 VA_COMPGEN_AT(h3maped, 0x004916dd, 0x1c, SCALAR_DELETING_DTOR, logic_error)
 
 VA_COMPGEN(0x00404690, 0x4B, IMPLICIT_DTOR, logic_error)

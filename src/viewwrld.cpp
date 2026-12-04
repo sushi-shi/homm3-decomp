@@ -1534,10 +1534,10 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 // against MAP_WIDTH/MAP_HEIGHT for EQUALITY: a map that exactly fills the
 // view keeps the origin at (0, 0, new_center.z) with no clamping at all.
 // iSkipLevel is declared BELOW the two extent assignments.
+// Original init@TViewWorldWindow@@QAAXUtype_point@@_N@Z proves bool updateFlag.
 VA(0x005fc240, 0x274)
 DC_ADDRESS(0x195d30, 0x2ca)
 MAC_ADDRESS(0x20929c, 0x514)  // anchor-caller ViewWorld, anchor-callee UpdateRadar
-// Original init@TViewWorldWindow@@QAAXUtype_point@@_N@Z proves bool updateFlag.
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
     int i;
@@ -1648,11 +1648,11 @@ void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
     DrawAdventureMapGems();
 }
 
+// Original update_view_world@TViewWorldWindow@@AAAXAAUmessage@@@Z proves
+// the private method's message reference; preserve that boundary in callers.
 VA(0x005fc7a0, 0x147)
 DC_ADDRESS(0x196228, 0xd4)
 MAC_ADDRESS(0x209ac0, 0x178)
-// Original update_view_world@TViewWorldWindow@@AAAXAAUmessage@@@Z proves
-// the private method's message reference; preserve that boundary in callers.
 void TViewWorldWindow::update_view_world(message& msg)
 {
     message msg2;

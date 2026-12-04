@@ -224,9 +224,9 @@ public:
                             const long* const newFunds,
                             unsigned char newHasAngelicAlliance);
 
-    DC_ADDRESS(0x037e20, 0x6)
     // Original DC ?set_subtract_mode@type_AI_creature_purchaser@@QAAX_N@Z
     // proves the bool argument independently of the lowered byte record.
+    DC_ADDRESS(0x037e20, 0x6)
     void set_subtract_mode(bool arg) { subtract_cost_mode = arg; }
 };
 SIZE(type_AI_creature_purchaser, 0x3c);

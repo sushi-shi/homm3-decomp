@@ -431,10 +431,10 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
 // PC-only query used by the remote chat sample path.  Operation 1 returns
 // the Miles volume and operation 4 reduces the status to the playing bit;
 // every other operation retains the initialized zero result.
-VA(0x0059a030, 0x87)
-MAC_ADDRESS(0x218b48, 0xac)
 // The three early guards stay separate, with the zero-result
 // initialization after them.
+VA(0x0059a030, 0x87)
+MAC_ADDRESS(0x218b48, 0xac)
 int soundManager::getSampleInfo(ds_memsample* inSample, short operation)
 {
     if (gbNoSound)

@@ -3677,13 +3677,13 @@ short game::get_base_map_score() const
                               + 200);
 }
 
-VA(0x004f3eb0, 0xA7)
-DC_ADDRESS(0x0e4300, 0x2e)
-MAC_ADDRESS(0x115bbc, 0x78)
 // DC kb.cpp:4096 records the base-score call as its own statement and
 // 4097 the float scaling, so the short base score is a named local. VC6
 // keeps this body unchanged; ShowCongrats' inline copy now reproduces
 // retail's register choice (97.52 -> 100; an int local stays 97.52).
+VA(0x004f3eb0, 0xA7)
+DC_ADDRESS(0x0e4300, 0x2e)
+MAC_ADDRESS(0x115bbc, 0x78)
 short game::get_map_score() const
 {
     short baseScore = get_base_map_score();

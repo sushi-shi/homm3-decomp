@@ -676,12 +676,12 @@ void GetGameVersion(char* version)
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:382
-DC_ADDRESS(0x12fe84, 0x2c)
-MAC_ADDRESS(0x16e3ac, 0x34)
 // Original HasNonRandomHero is DC S_LPROC32. Complete internal linkage
 // follows its same-TU ownership; retail does not independently distinguish it.
 // DC 383..386 names the mp and slotAtt locals; retail processRightSelect's
 // expansion indexes gpGame afresh for each of these helpers.
+DC_ADDRESS(0x12fe84, 0x2c)
+MAC_ADDRESS(0x16e3ac, 0x34)
 static inline unsigned char HasNonRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -691,9 +691,9 @@ static inline unsigned char HasNonRandomHero(int gamePos)
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:390
+// Original HasRandomHero is DC S_LPROC32, with the same ownership inference.
 DC_ADDRESS(0x12feb0, 0x90)
 MAC_ADDRESS(0x16e3e0, 0x40)
-// Original HasRandomHero is DC S_LPROC32, with the same ownership inference.
 static inline unsigned char HasRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -1293,10 +1293,10 @@ CNetPlayerHandler::CNetPlayerHandler()
     }
 }
 
+// Native SetNextPlayer public: QAA_NH@Z (DC file 0x5edf0f).
 VA(0x00577ae0, 0xd0)
 DC_ADDRESS(0x1304a8, 0x15c)
 MAC_ADDRESS(0x16ee14, 0x120)
-// Native SetNextPlayer public: QAA_NH@Z (DC file 0x5edf0f).
 bool CNetPlayerHandler::SetNextPlayer(int pos)
 {
     CNetPlayerHandlerPlayer* player = GetPlayerInPos(pos);
@@ -1361,10 +1361,10 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetCompPlayerInPos(int pos)
     return &m_computerPlayers[pos];
 }
 
+// Native AddNewPlayer public: QAA_NPAVCNetPlayerInfo@@@Z (DC file 0x5f1277).
 VA(0x00577be0, 0xaf)
 DC_ADDRESS(0x130670, 0xc8)
 MAC_ADDRESS(0x16ef80, 0xd4)
-// Native AddNewPlayer public: QAA_NPAVCNetPlayerInfo@@@Z (DC file 0x5f1277).
 bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
 {
     if (m_playersCount >= kNumPlayers)
@@ -1412,9 +1412,9 @@ int CNetPlayerHandler::GetGamePos(unsigned long dpid)
 
 // Original: CNetPlayerHandler::PlayerExists; singleselectionwindow.cpp:1148
 // AddNewPlayer calls this helper at DC1104; inlined in retail.
+// Native PlayerExists public: QAA_NK@Z (DC file 0x5f186b).
 DC_ADDRESS(0x1307b4, 0x26)
 MAC_ADDRESS(0x16f0fc, 0x34)
-// Native PlayerExists public: QAA_NK@Z (DC file 0x5f186b).
 bool CNetPlayerHandler::PlayerExists(unsigned long dpid)
 {
     if (GetNetPos(dpid) != -1)
@@ -1465,8 +1465,8 @@ int CNetPlayerHandler::GetNetPos(unsigned long dpid)
 
 // Original: CNetPlayerHandler::SetComputer; singleselectionwindow.cpp:1204
 // DC1205 obtains the human in this seat and DC1208 unassigns it.
-DC_ADDRESS(0x1308d8, 0x2c)
 // Native SetComputer public: QAA_NH@Z (DC file 0x615eaf).
+DC_ADDRESS(0x1308d8, 0x2c)
 bool CNetPlayerHandler::SetComputer(int pos)
 {
     CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
@@ -1489,9 +1489,9 @@ int CNetPlayerHandler::GetUnassignedPlayerPos()
 
 // Original: CNetPlayerHandler::GetPlayerCount; singleselectionwindow.cpp:1225
 // DC1226..1242 records count/i, IsHuman and the optional assigned-seat test.
+// Native GetPlayerCount public: QAAH_N@Z (DC file 0x5681af).
 DC_ADDRESS(0x130968, 0x88)
 MAC_ADDRESS(0x16f298, 0x68)
-// Native GetPlayerCount public: QAAH_N@Z (DC file 0x5681af).
 int CNetPlayerHandler::GetPlayerCount(bool assignedOnly)
 {
     int count = 0;
@@ -4920,10 +4920,10 @@ inline void TSingleSelectionWindow::OnSortMaps(int how)
 // helper 0x17cde8. Windows 0x5850c5 calls 0x590070 on the record vector;
 // its 16-element threshold and median/partition path prove Dinkumware sort.
 // This source-call difference remains unresolved; the Mac helper is not MSL.
+// Native SortMaps public: QAAXH_N0@Z (DC file 0x5c7ecb).
 VA(0x00585050, 0x2A8)
 DC_ADDRESS(0x13b780, 0x27a)
 MAC_ADDRESS(0x17cea0, 0x338)  // anchor-callee HandleNetMsg's RS_SORT_MAPS arm calls it (how, 1, 1) - the DC 3-arg signature; size 1.07x
-// Native SortMaps public: QAAXH_N0@Z (DC file 0x5c7ecb).
 void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                                       bool bUpdate)
 {
@@ -6317,10 +6317,10 @@ inline int TSingleSelectionWindow::GetThisPlayerGamePos()
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:6301
+// Native UpdatePlayerPositions public: QAAX_N@Z (DC file 0x5cf27f).
 VA(0x00588330, 0x462)
 DC_ADDRESS(0x13f770, 0x602)
 MAC_ADDRESS(0x17fba4, 0x44c)
-// Native UpdatePlayerPositions public: QAAX_N@Z (DC file 0x5cf27f).
 void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
 {
     giNumHumanPlayers = 0;

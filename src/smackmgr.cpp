@@ -281,12 +281,12 @@ int VideoPlay(int id, int x, int y, int w, int h)
     return BinkManager::PlayBink(id, x, y, w, h);
 }
 
-VA(0x00597570, 0x75)
-DC_ADDRESS(0x14ac3c, 0x4)
-MAC_ADDRESS(0x25e5e4, 0x7c)
 // The WinCE stub records no parameter names. These last three names follow
 // the unchanged arguments' loop, screen-update and frame-advance stores in
 // openSmackerVideo; Bink consumes the same loop and screen-update policy.
+VA(0x00597570, 0x75)
+DC_ADDRESS(0x14ac3c, 0x4)
+MAC_ADDRESS(0x25e5e4, 0x7c)
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
@@ -901,10 +901,10 @@ void SmackManager::SetPixelFormat(unsigned long red_mask,
     }
 }
 
-VA(0x00598af0, 0x385)
-MAC_ADDRESS(0x25f6e4, 0x264)
 // VideoOpen's DC-proven Boolean flags pass unchanged into this Windows
 // opener.
+VA(0x00598af0, 0x385)
+MAC_ADDRESS(0x25f6e4, 0x264)
 void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {

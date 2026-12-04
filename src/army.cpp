@@ -90,10 +90,10 @@ army::~army()
 // Original: army::set_retaliation_count; army.cpp:77
 // Inlined in Init and ResetRound. DC line 80 increments the Griffin
 // allowance.
-DC_ADDRESS(0x0437ac, 0x84)
-MAC_ADDRESS(0x048e5c, 0x68)
 // Mac 0x48e90 reads COUNTERSTRIKE at +0x280; DC set_retaliation_count makes
 // no get_spell_time call (see army.h get_spell_time), so the row is read directly.
+DC_ADDRESS(0x0437ac, 0x84)
+MAC_ADDRESS(0x048e5c, 0x68)
 void army::set_retaliation_count()
 {
     retaliationCount = 1;
@@ -752,10 +752,10 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
 // Original: army::ComputeKarma; army.cpp:891
 // Inlined in DrawToBuffer; Complete's spell table grew from DC's 80 entries
 // to 81.
-DC_ADDRESS(0x044d50, 0xc2)
-MAC_ADDRESS(0x04a6e4, 0xcc)
 // Mac 0x4a720 reads row i before the karma table; DC ComputeKarma makes no
 // get_spell_time call (see army.h get_spell_time).
+DC_ADDRESS(0x044d50, 0xc2)
+MAC_ADDRESS(0x04a6e4, 0xcc)
 double army::ComputeKarma() const
 {
     if (numSpellInfluences == 0)
@@ -1913,11 +1913,11 @@ void army::do_attack(int direction)
 
 // The arrow-tower guard in front of the combat manager's landmine /
 // fire-wall worker (0x46a570). Two things worth recording.
+// Original ?check_obstacle_attacks@army@@QAA_N_N@Z proves both
+// boolean domains; Complete delegates the older inline operation.
 VA(0x00441f70, 0x26)
 DC_ADDRESS(0x047270, 0x84)
 MAC_ADDRESS(0x04dc2c, 0x44)
-// Original ?check_obstacle_attacks@army@@QAA_N_N@Z proves both
-// boolean domains; Complete delegates the older inline operation.
 bool army::check_obstacle_attacks(bool is_walking)
 {
     if (armyType == eCreatureArrowTower)
@@ -2052,11 +2052,11 @@ inline void army::CheckLuck()
     }
 }
 
+// Original DC ?get_adjusted_attack@army@@QBAJPBV1@_N@Z proves bool
+// rangedAttack, matching the predicate parameter used by the modifier leaf.
 VA(0x00442410, 0x13B)
 DC_ADDRESS(0x047690, 0x128)
 MAC_ADDRESS(0x04e174, 0x160)
-// Original DC ?get_adjusted_attack@army@@QBAJPBV1@_N@Z proves bool
-// rangedAttack, matching the predicate parameter used by the modifier leaf.
 long army::get_adjusted_attack(const army* enemy,
                                bool ranged_attack) const
 {
@@ -2086,11 +2086,11 @@ long army::get_adjusted_attack(const army* enemy,
 }
 
 // DC2624/2626 separates the adjusted call from the base-skill subtraction.
+// Original DC ?get_attack_modifier@army@@QBAJPBV1@_N@Z proves the same
+// bool contract as get_adjusted_attack; preserve the call and named result.
 VA(0x00442550, 0x35)
 DC_ADDRESS(0x0477b8, 0x30)
 MAC_ADDRESS(0x04e2d4, 0x48)
-// Original DC ?get_attack_modifier@army@@QBAJPBV1@_N@Z proves the same
-// bool contract as get_adjusted_attack; preserve the call and named result.
 long army::get_attack_modifier(const army* enemy,
                                bool ranged_attack) const
 {
@@ -2098,11 +2098,11 @@ long army::get_attack_modifier(const army* enemy,
     return adjusted - akCreatureTypeTraits[armyType].attackSkill;
 }
 
+// Original public ?get_adjusted_defense@army@@QBAJPBV1@_N@Z proves the
+// Frenzy flag bool.
 VA(0x00442590, 0xC2)
 DC_ADDRESS(0x0477e8, 0xde)
 MAC_ADDRESS(0x04e31c, 0x17c)
-// Original public ?get_adjusted_defense@army@@QBAJPBV1@_N@Z proves the
-// Frenzy flag bool.
 long army::get_adjusted_defense(const army* enemy,
                                 bool frenzy_included) const
 {
@@ -2205,11 +2205,11 @@ double army::get_average_damage() const
     return (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
 }
 
+// Original DC public ?get_average_damage@army@@QBAJABV1@_NJ1J@Z proves
+// const army& and both bool flags.
 VA(0x00442780, 0x100)
 DC_ADDRESS(0x047af8, 0xd2)
 MAC_ADDRESS(0x04e6f4, 0xdc)
-// Original DC public ?get_average_damage@army@@QBAJABV1@_NJ1J@Z proves
-// const army& and both bool flags.
 long army::get_average_damage(const army& enemy, bool ranged_attack, long amount, bool limit_damage, long distance) const
 {
     double average = get_average_damage();
@@ -2288,10 +2288,10 @@ static const double g_artilleryFactors[4] = { 1.0, 1.5, 1.5, 2.0 };
 // reads, get_average_damage, and two get_total_hit_points(0) calls.
 // The side-mass exclusion mask is 0x600040: siege, immobilized and summoned
 // armies.
+// Original DC public ?get_unit_combat_value@army@@QBANJJ_NPBV1@@Z.
 VA(0x00442a50, 0x410)
 DC_ADDRESS(0x047cf4, 0x472)
 MAC_ADDRESS(0x04e9ec, 0x30c)  // anchor-global
-// Original DC public ?get_unit_combat_value@army@@QBANJJ_NPBV1@@Z.
 double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
                                    bool ranged,
                                    const army* excluded) const
@@ -2366,11 +2366,11 @@ long army::get_total_combat_value(long lowest_attack, long lowest_defense) const
                              * value / sMonInfo.hitPoints);
 }
 
+// Original DC public ?get_loss_combat_value@army@@QBAJJJ_NJ0@Z proves
+// both flags bool, with 0 backreferencing _N.
 VA(0x00442fd0, 0xA9)
 DC_ADDRESS(0x0482f0, 0x164)
 MAC_ADDRESS(0x04ee24, 0x114)
-// Original DC public ?get_loss_combat_value@army@@QBAJJJ_NJ0@Z proves
-// both flags bool, with 0 backreferencing _N.
 long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
                                  bool ranged, long damage,
                                  bool kills_only) const
@@ -2387,10 +2387,10 @@ long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
     return static_cast<long>((lost + damage) * value / sMonInfo.hitPoints);
 }
 
+// Original DC public ?get_total_hit_points@army@@QBAJ_N@Z.
 VA(0x00443080, 0x50)
 DC_ADDRESS(0x048454, 0x4c)
 MAC_ADDRESS(0x04ef38, 0x68)
-// Original DC public ?get_total_hit_points@army@@QBAJ_N@Z.
 long army::get_total_hit_points(bool simulated) const
 {
     long total;
@@ -2575,11 +2575,11 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
 DATA(0x0063b810)
 static const int g_artilleryDoubleChances[4] = { 0, 50, 75, 100 };
 
+// Original DC public ?ComputeAttackerDamageBonuses@army@@QBAHH_NPAV1@0J@Z
+// proves both flags bool.
 VA(0x00443840, 0x344)
 DC_ADDRESS(0x04868c, 0x582)
 MAC_ADDRESS(0x04f760, 0x358)
-// Original DC public ?ComputeAttackerDamageBonuses@army@@QBAHH_NPAV1@0J@Z
-// proves both flags bool.
 int army::ComputeAttackerDamageBonuses(int base_damage,
                                        bool is_shooting,
                                        army* defender,
@@ -2644,11 +2644,11 @@ inline int army::ComputeDefenderDamageBonuses(int base_damage) const
     return 0;
 }
 
+// Original DC public ?ComputeAttackerDamageReduction@army@@QBANPBV1@_N@Z
+// proves the shooting parameter bool independently of its lowered debug type.
 VA(0x00443b90, 0x1FE)
 DC_ADDRESS(0x048c60, 0x364)
 MAC_ADDRESS(0x04fac0, 0x244)
-// Original DC public ?ComputeAttackerDamageReduction@army@@QBANPBV1@_N@Z
-// proves the shooting parameter bool independently of its lowered debug type.
 double army::ComputeAttackerDamageReduction(const army* defender,
                                             bool is_shooting) const
 {
@@ -2691,10 +2691,10 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     return reduction;
 }
 
+// Original DC public ?ComputeDefenderDamageReduction@army@@QBAN_N@Z.
 VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)
-// Original DC public ?ComputeDefenderDamageReduction@army@@QBAN_N@Z.
 double army::ComputeDefenderDamageReduction(bool is_shooting) const
 {
     double reduction = get_defense_damage_modifier(is_shooting);
@@ -2716,9 +2716,9 @@ double army::ComputeDefenderDamageReduction(bool is_shooting) const
 // Complete-only damage estimate used by the two ai_tactical skill-value
 // helpers. Its original name is unknown; the DC DamageEnemy interface and
 // helper sequence describe a different operation.
+                       // functions) + arity ret 0x10, retail-only slot
 VA(0x00443e30, 0x101)
 MAC_ADDRESS(0x04fd8c, 0xf4)  // anchor-callee (ai_tactical's two skill-value; MAC_ABSTRACTION_FROM(tokens1:c55baa363583,55.5556): DC-backed bool ranged interface and accumulated damage local; masked shape rises from 40 to 48 of 61 retail instructions.
-                       // functions) + arity ret 0x10, retail-only slot
 long army::getEstimatedDamage(const army* target, long amount,
                                 bool ranged, long distance) const
 {
@@ -2736,11 +2736,11 @@ long army::getEstimatedDamage(const army* target, long amount,
     return damage;
 }
 
+// Original DC public ?adjust_damage@army@@QBAJPAV1@J_N1JPAJ@Z:
+// both flags bool (1 backreferences the earlier _N parameter).
 VA(0x00443f40, 0x14F)
 DC_ADDRESS(0x0490f4, 0x16c)
 MAC_ADDRESS(0x04fe80, 0x134)
-// Original DC public ?adjust_damage@army@@QBAJPAV1@J_N1JPAJ@Z:
-// both flags bool (1 backreferences the earlier _N parameter).
 long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
                          bool simulated, long distance,
                          long* fire_damage) const
@@ -2924,8 +2924,6 @@ void army::CancelSpellType(int iSpellType)
 
 // Original: army::adjust_hitpoints; army.cpp:3660
 // Inlined in ResetRound and the AGE/POISON spell paths.
-DC_ADDRESS(0x0496dc, 0x6a)
-MAC_ADDRESS(0x0504ac, 0xd4)
 // Mac 0x504ac reads AGE at +0x2c4, as a direct row read and an inline
 // get_spell_time(eSpellAge) both would; DC adjust_hitpoints makes no
 // get_spell_time call (see army.h get_spell_time). Retail agrees: expanded in
@@ -2933,6 +2931,8 @@ MAC_ADDRESS(0x0504ac, 0xd4)
 // (+0x4a4). VC6 hoists it across that store only for the constant-offset
 // field read; the inline getter's substituted index keeps the load behind
 // the store.
+DC_ADDRESS(0x0496dc, 0x6a)
+MAC_ADDRESS(0x0504ac, 0xd4)
 void army::adjust_hitpoints()
 {
     if (spellInfluence[eSpellAge])
@@ -3023,9 +3023,9 @@ void army::CancelIndividualSpell(int spell)
 // Cancel spells with positive durations. Complete has 81 spell entries;
 // Dreamcast has 80.
 // E:\gamedcs\army.cpp:3802
+// Mac 0x50c48 reads row i; DC makes no get_spell_time call (see army.h).
 DC_ADDRESS(0x0499ac, 0x3a)
 MAC_ADDRESS(0x050c24, 0x68)
-// Mac 0x50c48 reads row i; DC makes no get_spell_time call (see army.h).
 void army::CancelAllSpells()
 {
     for (int i = 0; i < kNumSpellsAndCreatureEffects; i++) {
@@ -3239,10 +3239,10 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
 // Original: army::DecrementSpellRounds; army.cpp:4129
 // Inlined in ResetRound. Complete has 81 spell entries; the older DC loop
 // at line 4133 ends at 80.
-DC_ADDRESS(0x04a2e8, 0x5e)
-MAC_ADDRESS(0x051434, 0x98)
 // Mac 0x51458 reads the row once for both tests; DC DecrementSpellRounds
 // makes no get_spell_time call (see army.h get_spell_time).
+DC_ADDRESS(0x04a2e8, 0x5e)
+MAC_ADDRESS(0x051434, 0x98)
 void army::DecrementSpellRounds()
 {
     for (int spell = 0; spell < kNumSpellsAndCreatureEffects; spell++) {
@@ -4423,9 +4423,9 @@ static bool group_has_dragons(long group)
 // Complete's shared spell-validity worker is a desktop addition: the
 // older DC is_valid_caliph_spell contains these per-spell tests itself.
 // Both reuse the three ordinary group helpers above.
+                       // tail-jump from 0x447eb0), retail-only slot
 VA(0x00447a80, 0x429)
 MAC_ADDRESS(0x0542f0, 0x17c)  // anchor-callee (four call sites, one of them the
-                       // tail-jump from 0x447eb0), retail-only slot
 bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
     if (target->get_spell_time(spell))

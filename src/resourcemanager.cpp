@@ -267,11 +267,11 @@ VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCache)
 
 VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 
+// The pair's conversion constructs TCacheMapKey from getName(), retaining
+// DC 0x1229a0. Mac's backend is a hash/pointer array instead of the tree.
 VA(0x005594b0, 0x40)
 DC_ADDRESS(0x122984, 0x72)
 MAC_ADDRESS(0x1521d0, 0x40)
-// The pair's conversion constructs TCacheMapKey from getName(), retaining
-// DC 0x1229a0. Mac's backend is a hash/pointer array instead of the tree.
 void ResourceManager::AddToCache(resource* r)
 {
     assert(*r->get_Name() != 0);
@@ -1939,8 +1939,8 @@ VA_COMPGEN(0x0055db10, 0x21, SCALAR_DELETING_DTOR, basic_stringbuf)
 VA_COMPGEN(0x0055e440, 0xFF, CLASS_CTOR, basic_stringbuf)
 
 // COMDAT pairing: basic_ostringstream::1?$basic_ostringstream.
-VA_COMPGEN(0x0055d530, 0xC2, IMPLICIT_DTOR, basic_ostringstream)
 // The Libraries archive keeps basic_ostream<char>'s vbase vtable fixup apart.
+VA_COMPGEN(0x0055d530, 0xC2, IMPLICIT_DTOR, basic_ostringstream)
 VA_COMPGEN_AT(h3maped, 0x004dd4c0, 0xf, IMPLICIT_DTOR, basic_ostream)
 VA_COMPGEN_AT(h3ccmped, 0x00445ec0, 0xf, IMPLICIT_DTOR, basic_ostream)
 

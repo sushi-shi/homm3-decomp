@@ -671,11 +671,11 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
     return false;
 }
 
+// Original DC public ?CheckForTimeLimitExpired@LossConditionStruct@@QAA_NXZ
+// proves bool despite the lowered byte debug primitive.
 VA(0x005f2f20, 0x50)
 DC_ADDRESS(0x1907bc, 0xa0)
 MAC_ADDRESS(0x1ff444, 0x78)
-// Original DC public ?CheckForTimeLimitExpired@LossConditionStruct@@QAA_NXZ
-// proves bool despite the lowered byte debug primitive.
 bool LossConditionStruct::CheckForTimeLimitExpired()
 {
     if (Type == eLCTimeExpires) {

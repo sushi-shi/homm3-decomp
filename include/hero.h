@@ -81,8 +81,8 @@ public:
 
     // E:\\gamedcs\\Hero.h:145. The DC tiny helper is the validity byte;
     // inlined in unblock_lith.
-    DC_ADDRESS(0x01fb1c, 0x10)
     // Original public: is_on_map@type_obscuring_object@@QBA_NXZ.
+    DC_ADDRESS(0x01fb1c, 0x10)
     bool is_on_map() const { return valid; }
 
     // E:\gamedcs\Hero.h:150. Dreamcast retains an out-of-line copy; inlined
@@ -105,16 +105,16 @@ public:
     bool load(void* infile);
 
     // Dreamcast proves this Hero.h helper boundary; inlined in SetupHeroView.
-    DC_ADDRESS(0x0d58cc, 0x2a)
     // Original public: obscures_town@type_obscuring_object@@QBA_NXZ.
+    DC_ADDRESS(0x0d58cc, 0x2a)
     bool obscures_town() const
     {
         return valid && was_trigger && type == TOWN;
     }
 
     // Original: type_obscuring_object::get_obscured_trigger; Hero.h:167
-    DC_ADDRESS(0x0f4abc, 0x32)
     // Original public: get_obscured_trigger@type_obscuring_object@@QBA_NXZ.
+    DC_ADDRESS(0x0f4abc, 0x32)
     bool get_obscured_trigger() const { return valid && was_trigger; }
     void restore_cell();
     bool save(void* outfile);

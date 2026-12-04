@@ -134,10 +134,10 @@ double AI_value_of_luck(long luck, long change)
 // refcounting members. Do not add an authored constructor.
 VA_COMPGEN(0x00437a00, 0x6FA, IMPLICIT_COPY_CTOR, army)
 
+// Original DC public ?AI_get_attack_damage@@YAJABVarmy@@J0_NJ@Z.
 VA(0x00435980, 0x2A)
 DC_ADDRESS(0x03c810, 0x44)
 MAC_ADDRESS(0x03cfd8, 0x44)
-// Original DC public ?AI_get_attack_damage@@YAJABVarmy@@J0_NJ@Z.
 long AI_get_attack_damage(const army& current_army, long our_hits, const army& enemy, bool ranged, long distance)
 {
     long troops = (current_army.sMonInfo.hitPoints + our_hits - 1)
@@ -612,10 +612,10 @@ unsigned char type_AI_attack_hex_chooser::find_attack_hex()
 
 // E:\gamedcs\ai_tactical.cpp:744. Inlined in both type_spell_choice
 // constructors; no retail body.
-DC_ADDRESS(0x03d524, 0x48)
-MAC_ADDRESS(0x03e210, 0x1c)
 // Original DC ??0type_enchant_data@@QAA@W4SpellID@@W4TSkillMastery@@JJ@Z
 // agrees with the native enum field contract.
+DC_ADDRESS(0x03d524, 0x48)
+MAC_ADDRESS(0x03e210, 0x1c)
 type_enchant_data::type_enchant_data(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
 {
     spell = newSpell;
@@ -645,10 +645,10 @@ type_spell_choice::type_spell_choice()
     cast_now = 0;
 }
 
+// Original DC ??0type_spell_choice@@QAA@W4SpellID@@W4TSkillMastery@@JJ@Z.
 VA(0x00436980, 0x35)
 DC_ADDRESS(0x03d5b0, 0x2a)
 MAC_ADDRESS(0x03e2ac, 0x48)
-// Original DC ??0type_spell_choice@@QAA@W4SpellID@@W4TSkillMastery@@JJ@Z.
 type_spell_choice::type_spell_choice(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
     : type_enchant_data(newSpell, newMastery, newPower, newDuration)
 {
@@ -2666,9 +2666,9 @@ void type_AI_spellcaster::set_worst_enemies()
 }
 
 // Original: type_AI_spellcaster::add_enemy; ai_tactical.cpp:3237
+// Original DC public ?add_enemy@type_AI_spellcaster@@IAAXAAUtype_AI_enemy_data@@PBVarmy@@1_N@Z.
 DC_ADDRESS(0x042220, 0x5a)
 MAC_ADDRESS(0x045e94, 0xa0)
-// Original DC public ?add_enemy@type_AI_spellcaster@@IAAXAAUtype_AI_enemy_data@@PBVarmy@@1_N@Z.
 void type_AI_spellcaster::add_enemy(type_AI_enemy_data& sum, const army* our_army,
                                  const army* enemy, bool ranged)
 {

@@ -43,10 +43,10 @@ public:
 };
 SIZE(type_text_slider, 0x6c);
 
-MAC_ADDRESS(0x25b0c4, 0x80)
 // Mac saves the first argument (r4) as m_owner, forwards geometry from
 // r5..r10, and supplies a null callback to slider. Its caller at 0x25b40c
 // passes the owning scroller first; no callback parameter is present.
+MAC_ADDRESS(0x25b0c4, 0x80)
 type_text_slider::type_text_slider(type_text_scroller* scroller,
                                    int newX, int newY, int w, int h, int newId, int num,
                                    EGraphics graphics, int page,

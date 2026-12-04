@@ -297,8 +297,8 @@ public:
     }
 
     // E:\gamedcs\SingleSelectionWindow.h:122
-    DC_ADDRESS(0x1475dc, 0x12)
     // Native IsHuman public: QAA_NXZ (DC file 0x5fdce3).
+    DC_ADDRESS(0x1475dc, 0x12)
     bool IsHuman()
     {
         if (dpid)

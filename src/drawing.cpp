@@ -441,10 +441,10 @@ void combatManager::CombatMessage(int command)
     mainWindow->combat_message(gText, false, highPriority);
 }
 
-VA(0x004933d0, 0x27A)
-MAC_ADDRESS(0x0a3d7c, 0x208)
 // The tooltip's callers pass false/true shooting modes, forwarded unchanged
 // to adjust_damage, whose original DC public proves bool.
+VA(0x004933d0, 0x27A)
+MAC_ADDRESS(0x0a3d7c, 0x208)
 static std::string get_estimated_damage(const army* currentArmy,
                                         army* targetArmy,
                                         bool ranged,
@@ -802,13 +802,13 @@ void combatManager::DrawBackground()
 }
 
 // E:\gamedcs\drawing.cpp:982
-VA(0x00493ea0, 0x4ca)
-DC_ADDRESS(0x0849c4, 0x3d4)
-MAC_ADDRESS(0x0a581c, 0x5d8)
 // DC's offset_used[19] has procedure scope (record 12712), alongside
 // SaveExtent and both recorded int locals. UpdateCombatArea goes through
 // the const-reference Windows extent overload. Keep the DC-proven
 // vector<long> and canonical clear().
+VA(0x00493ea0, 0x4ca)
+DC_ADDRESS(0x0849c4, 0x3d4)
+MAC_ADDRESS(0x0a581c, 0x5d8)
 void combatManager::UpdateMouseGrid(int newMouseGridIndex,
                                     std::vector<long>& hexes,
                                     unsigned char forceUpdate)

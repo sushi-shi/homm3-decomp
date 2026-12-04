@@ -653,10 +653,10 @@ unsigned char combatManager::checkSetMouseDirection(int x, int y, int hex)
 // E:\gamedcs\command.cpp:928
 // Mac retains this wrapper at all thirteen command/drawing call sites. The
 // current-army argument is named.
+// Original is_computer_action@@AAA_NXZ proves a private bool predicate.
 VA(0x00474ba0, 0x4A)
 DC_ADDRESS(0x06bebc, 0x1b4)
 MAC_ADDRESS(0x082ebc, 0x64)  // anchor-callee IsQuickCombat + current-army forwarding
-// Original is_computer_action@@AAA_NXZ proves a private bool predicate.
 bool combatManager::is_computer_action()
 {
     if (IsQuickCombat())

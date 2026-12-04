@@ -1274,11 +1274,11 @@ std::string TCampaignBrief::ScenarioStruct::getRegionDescription() const
     return m_regionDesc;
 }
 
+// Original bug: the header is never deleted, so each call leaks one
+// CampaignHeaderStruct.
 VA(0x0045bc10, 0xC0)
 DC_ADDRESS(0x05ab48, 0x3a)
 MAC_ADDRESS(0x06824c, 0x94)
-// Original bug: the header is never deleted, so each call leaks one
-// CampaignHeaderStruct.
 std::string get_campaign_name()
 {
     const char* fileName = gpGame->sCampaign.getCampaignFileName().c_str();
