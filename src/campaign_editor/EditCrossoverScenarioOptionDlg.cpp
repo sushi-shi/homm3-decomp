@@ -62,12 +62,7 @@ int TEditCrossoverScenarioOptionDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// Retail loads the first count into EAX at 0x41dd76, then compares the
-// field in memory at the back edge (0x41de3b). A bounded for or while
-// folds the first load. A by-value traits accessor restores it, but DC
-// type 0x57ca records only data, including signed int m_numRegions.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
-// before the October review cleanup is restored; see git log for the cleaner form.
+// Retail checks the current map's region count on entry and after each iteration.
 VA(0x0041dcb0, 0x2c0)
 BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
 {
@@ -77,10 +72,7 @@ BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
     GetDlgItem(IDC_SCENARIO_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kScenarioStaticStr);
     GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kPlayerStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int scenario = 0; ; scenario++) {
-        unsigned int numRegions = _m_pCampaign->getMapTraits().m_numRegions;
-        if (scenario >= numRegions)
-            break;
+    for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {
         if (_m_abScenarioAllowed[scenario]) {
             const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
             int item = _m_scenarioCombo.AddString(

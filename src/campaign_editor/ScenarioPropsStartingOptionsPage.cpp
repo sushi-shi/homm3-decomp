@@ -300,32 +300,18 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& b
                    _getHeroName(bonus));
 }
 
-// Retail's first scan tests at the top and jumps back unconditionally: a
-// break out of while (true); VC6 rotates for/while-condition scans and
-// for (;;) (76.5%). Retail loads each quantity once and passes that value
-// to the formatter, as the named quantity (no native evidence) does, and
-// walks the second loop with separate pointer and offset inductions.
-// Reading bonus.getSkills() at each use: 78.2%. Formatting the first
-// nonzero quantity inside the scan adds six bytes. Tracking a TArray
-// iterator shortens the 295-byte visitor to 286 bytes.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): review remark 2's
-// while (true) scan with a named quantity, read through getSkills(); the
-// plain while-condition scan measures 76.54%.
+// Retail scans to the first nonzero bonus, then bounds the remaining scan by the skill count.
 VA(0x0042e6d0, 0x127)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusPrimarySkill& bonus)
 {
     CString skills;
     unsigned int skill = 0;
-    unsigned int quantity;
-    while (true) {
-        quantity = bonus.getSkills()[skill];
-        if (quantity > 0)
-            break;
-        ++skill;
-    }
-    skills = TFormattedString("+%d %s", quantity, akHeroPrimarySkillTraits[skill].m_name);
+    unsigned int firstQuantity = bonus.getSkills()[skill];
+    while (firstQuantity == 0)
+        firstQuantity = bonus.getSkills()[++skill];
+    skills = TFormattedString("+%d %s", firstQuantity, akHeroPrimarySkillTraits[skill].m_name);
     for (++skill; skill < kNumPrimarySkills; ++skill) {
-        quantity = bonus.getSkills()[skill];
+        const unsigned int quantity = bonus.getSkills()[skill];
         if (quantity > 0)
             skills += TFormattedString(", +%d %s", quantity, akHeroPrimarySkillTraits[skill].m_name);
     }
@@ -567,31 +553,19 @@ void TScenarioOptionsBonusDlg::OnRemoveButton()
     }
 }
 
-// A building bonus builds in the player's main town: another player with
-// another town type loses them. Retail keeps the no-town path's `or ebp,-1`
-// ahead of the -1 test, which VC6 folds away whenever the town type's
-// statement is directly followed by the test (nested ifs, early returns, a
-// named new town type, getMap()->getPlayer, an if-form getter and unsigned or
-// const locals all fold it). A statement binding a member object's address
-// between the two keeps it, with no code of its own. FLAGGED FOR CLEANUP
-// (accepted for 100%, 2026-12-03): which member the original bound there is
-// not recoverable; a reference to _m_bonuses or _m_addButton gives the same
-// bytes, and the same alias before the town type or inside the if does not.
-// Extracting the building-bonus removal as an ordinary helper retains a
-// call. When inlined, the no-town branch bypasses the compare at 0x42f7db.
+// Retail checks the old town type before looking up the new one (0x42f7d8).
 VA(0x0042f780, 0x105)
 void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 {
     int oldPlayer = _m_player;
     _m_player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
     int oldTownType = _m_scenario.getPlayer(oldPlayer).getMainTownType();
-    CListBox& bonusList = _m_bonusList;
     if (oldTownType != -1 && _m_scenario.getPlayer(_m_player).getMainTownType() != oldTownType) {
-        int index = bonusList.GetCount();
+        int index = _m_bonusList.GetCount();
         while (index > 0) {
             index--;
             if (dynamic_cast<const TScenarioBonusBuilding*>(_m_bonuses[index].get()) != NULL) {
-                if (index == bonusList.GetCurSel())
+                if (index == _m_bonusList.GetCurSel())
                     OnRemoveButton();
                 else {
                     _removeBonus(index);
