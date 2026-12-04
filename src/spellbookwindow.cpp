@@ -34,6 +34,10 @@ DATA(0x006a34ec) static TSpellbookWindow* g_spellbookWindow;
 DATA(0x00684b40) int TSpellbookWindow::LastPage = -1;
 DATA(0x00684b44) TSpellbookWindow::TSpellContext
     TSpellbookWindow::LastContext = TSpellbookWindow::eContextInvalid;
+// The hero of the last spellbook instance: the constructor resets the
+// remembered view when the spellbook changes heroes. Defined here, between
+// LastContext and the hover cache, in retail's .data order.
+DATA(0x00684b48) THeroID TSpellbookWindow::LastHero = eHeroNone;
 
 // Complete places the current school in zero-fill storage immediately
 // before get_level_string's five-pointer table.  The handler and constructor
@@ -43,12 +47,6 @@ DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
 // Dreamcast names this source-private rollover cache `lastIMHoverID`.
 // Complete's sole two references are both in WindowHandler.
 DATA(0x00684b4c) static int g_lastImHoverId = -1;
-
-// Id of the hero used for the last spellbook instance.  The constructor
-// resets the remembered view when the spellbook changes heroes.
-// Dreamcast declares this as the static member TSpellbookWindow::LastHero
-// (?LastHero@TSpellbookWindow@@0W4THeroID@@A, a THeroID); kept a file-static int here.
-DATA(0x00684b48) static int LastHero = -1;
 
 // Dreamcast names this table `level_sprites`; the retail .rdata relocation
 // run at 0x641d94 fixes both its order and its four literals.
@@ -95,7 +93,7 @@ void TSpellbookWindow::Reset()
     LastSchool = const_invalid_school;
     LastPage = -1;
     LastContext = eContextInvalid;
-    LastHero = -1;
+    LastHero = eHeroNone;
 }
 
 // Dreamcast retains this source-private helper out of line, as does Mac;

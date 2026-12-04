@@ -191,6 +191,9 @@ private:
     static TSpellSchool LastSchool;
 
     static int LastPage;
+    // The hero of the last spellbook instance (DC
+    // ?LastHero@TSpellbookWindow@@0W4THeroID@@A).
+    static THeroID LastHero;
 
     std::string get_spell_description(SpellID spell,
                                       const hero* currentHero,
