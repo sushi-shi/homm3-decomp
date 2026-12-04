@@ -64,7 +64,7 @@ static unsigned char g_teleportSourcePicked;
 
 // One row per spell effect (spelleffect_type.h): its .def sprite, its
 // Immersion effect and its overlay placement word. spells.obj's .rdata
-// opens with it (0x641e08, 83 rows of 12 bytes up to g_magicArrowSprites).
+// opens with it (0x641e08, 83 rows of 12 bytes up to bolt_files).
 DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] = {
     { "C10spW.def", "Prayer", 256 },
     { "C11spA0.def", "Lightning_Bolt", 2 },
@@ -155,7 +155,7 @@ DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] 
 // ShootAnimatedMissile's `nsprites` argument and Dreamcast lines 1028/1056
 // prove their source roles. The first row of each pair is visibly five image
 // pointers in retail; the second is five IEEE-754 angles.
-DATA(0x006421ec) const char* const g_magicArrowSprites[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
+DATA(0x006421ec) const char* const bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
 DATA(0x00642200) const float g_magicArrowAngles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
 
 // The two mastery-indexed placement counts immediately following the Magic
@@ -166,12 +166,12 @@ static const int g_quicksandCountByMastery[kNumMasteries] = { 4, 4, 6, 8 };
 DATA(0x00642224)
 static const int g_landMineCountByMastery[kNumMasteries] = { 4, 4, 6, 8 };
 
-DATA(0x00642234) const char* const g_iceBoltSprites[5] = { "c08spw0.def", "c08spw1.def", "c08spw2.def", "c08spw3.def", "c08spw4.def" };
+DATA(0x00642234) const char* const iceray_files[5] = { "c08spw0.def", "c08spw1.def", "c08spw2.def", "c08spw3.def", "c08spw4.def" };
 DATA(0x00642248) const float g_iceBoltAngles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
 
 // Disrupting Ray has the same source-level projectile pair as the two
 // five-frame missiles above, but retail's call fixes both extents to one.
-DATA(0x0064225c) const char* const g_disruptingRaySprites[1] = { "c07spA0.def" };
+DATA(0x0064225c) const char* const ray_files[1] = { "c07spA0.def" };
 DATA(0x00642260) const float g_disruptingRayAngles[1] = { 0.0f };
 
 // Dreamcast spells.cpp:176 supplies the source switch, the TPickANumber
@@ -775,7 +775,7 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 {
     if (!IsQuickCombat()) {
         ShootAnimatedMissile(x, y, target->MidX(), target->MidY(), 5,
-                             g_magicArrowAngles, g_magicArrowSprites);
+                             g_magicArrowAngles, bolt_files);
     }
 }
 
@@ -1162,7 +1162,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellIceBolt: {
         if (!IsQuickCombat()) {
             ShootAnimatedMissile(castX, castY, target->MidX(), target->MidY(),
-                                 5, g_iceBoltAngles, g_iceBoltSprites);
+                                 5, g_iceBoltAngles, iceray_files);
         }
         int damage = ComputeSpellDamage(eSpellIceBolt, power,
                                         mastery, castingHero, otherHero,
@@ -1610,7 +1610,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShootAnimatedMissile(castX, castY, target->MidX(),
                                  target->MidY(), 1,
                                  g_disruptingRayAngles,
-                                 g_disruptingRaySprites);
+                                 ray_files);
         }
         const int previousSkill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
@@ -1923,7 +1923,7 @@ void combatManager::display_failure_reason(ESpellId spell, const char* msg,
 DATA(0x0068831c)
 static long g_sacrificeBeneficiaryLastIndex = -1;
 DATA(0x006a3cd4)
-static unsigned char g_sacrificeBeneficiaryValidTarget;
+static unsigned char valid_target;
 
 VA(0x005a2d00, 0x184)
 DC_ADDRESS(0x151e94, 0x1c6)
@@ -1943,13 +1943,13 @@ static int handle_sacrifice_beneficiary(message& msg)
         if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
                                               gpCombatManager->currControl,
                                               true, 0)) {
-            g_sacrificeBeneficiaryValidTarget = 1;
+            valid_target = 1;
             gpMouseManager->SetPointer(eSpellSacrifice + 1,
                                        mouseManager::SPELL_SET);
             gpCombatManager->SpellTargetMessage(eSpellSacrifice, hex, true);
             gpCombatManager->CheckChangeHighlighter(hex);
         } else {
-            g_sacrificeBeneficiaryValidTarget = 0;
+            valid_target = 0;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 eSpellSacrifice, (*g_generalText)[GENERAL_TEXT_CHOOSE_RESURRECTION_TARGET], hex);
@@ -1958,11 +1958,11 @@ static int handle_sacrifice_beneficiary(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (!g_sacrificeBeneficiaryValidTarget)
+        if (!valid_target)
             break;
         gpCombatManager->giNextActionGridIndex = g_sacrificeBeneficiaryLastIndex;
         g_sacrificeBeneficiaryLastIndex = -1;
-        g_sacrificeBeneficiaryValidTarget = 0;
+        valid_target = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1972,7 +1972,7 @@ static int handle_sacrifice_beneficiary(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
         g_sacrificeBeneficiaryLastIndex = -1;
-        g_sacrificeBeneficiaryValidTarget = 0;
+        valid_target = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1983,7 +1983,7 @@ static int handle_sacrifice_beneficiary(message& msg)
 DATA(0x00688320)
 static long g_sacrificeLastIndex = -1;
 DATA(0x006a3cd8)
-static int g_sacrificeIndexIsValid;
+static int index_is_valid;
 
 VA(0x005a2e90, 0x1D4)
 DC_ADDRESS(0x15205c, 0x1e2)
@@ -2006,12 +2006,12 @@ static int HandleCastSacrifice(message& msg)
             && gpCombatManager->cell[hex].get_army()
                 != gpCombatManager->cell[gpCombatManager->giNextActionGridIndex]
                        .get_army()) {
-            g_sacrificeIndexIsValid = 1;
+            index_is_valid = 1;
             gpMouseManager->SetPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
             gpCombatManager->SpellTargetMessage(eSpellSacrifice, hex, false);
             gpCombatManager->CheckChangeHighlighter(hex);
         } else {
-            g_sacrificeIndexIsValid = 0;
+            index_is_valid = 0;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 eSpellSacrifice, (*g_generalText)[GENERAL_TEXT_CHOOSE_SACRIFICE_TARGET], hex);
@@ -2020,11 +2020,11 @@ static int HandleCastSacrifice(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (!g_sacrificeIndexIsValid)
+        if (!index_is_valid)
             break;
         gpCombatManager->giNextActionGridIndex2 = g_sacrificeLastIndex;
         g_sacrificeLastIndex = -1;
-        g_sacrificeIndexIsValid = 0;
+        index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2034,7 +2034,7 @@ static int HandleCastSacrifice(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
         g_sacrificeLastIndex = -1;
-        g_sacrificeIndexIsValid = 0;
+        index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2180,7 +2180,7 @@ static int HandleCastWallSpell(message& msg)
 }
 
 DATA(0x0068832c)
-static long g_castTeleportArmyHex = -1;
+static long army_hex = -1;
 DATA(0x00688330)
 static long g_castTeleportPreviousHex = -1;
 // Retail .data 0x688334/0x688338, both initialised to -1 and each with
@@ -2193,7 +2193,7 @@ static long g_castTeleportPreviousHex = -1;
 // cache the mouse-move arm compares against first so a stationary
 // pointer does not re-issue the message every frame.
 DATA(0x00688334)
-static long g_teleportDestinationHex = -1;
+static long destination_hex = -1;
 DATA(0x00688338)
 static long g_teleportHoverHex = -1;
 
@@ -2214,13 +2214,13 @@ static int HandleCastTeleport(message& msg)
                 currentHero->get_spell_level(eSpellTeleport,
                                               gpCombatManager->m_magicTerrain),
                 hex, gpCombatManager->currControl, true, 0)) {
-            g_castTeleportArmyHex = hex;
+            army_hex = hex;
             gpMouseManager->SetPointer(eSpellTeleport + 1,
                                        mouseManager::SPELL_SET);
             gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
             gpCombatManager->CheckChangeHighlighter(hex);
         } else {
-            g_castTeleportArmyHex = -1;
+            army_hex = -1;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 eSpellTeleport, (*g_generalText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
@@ -2230,11 +2230,11 @@ static int HandleCastTeleport(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (g_castTeleportArmyHex == -1)
+        if (army_hex == -1)
             break;
-        gpCombatManager->giNextActionGridIndex = g_castTeleportArmyHex;
+        gpCombatManager->giNextActionGridIndex = army_hex;
         g_castTeleportPreviousHex = -1;
-        g_castTeleportArmyHex = -1;
+        army_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2244,7 +2244,7 @@ static int HandleCastTeleport(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
         g_castTeleportPreviousHex = -1;
-        g_castTeleportArmyHex = -1;
+        army_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2299,11 +2299,11 @@ static int HandleGetTeleportDestination(message& msg)
             break;
         army* sourceArmy = sourceCell->get_army();
         if (gpCombatManager->is_valid_teleport(sourceArmy, hex)) {
-            g_teleportDestinationHex = hex;
+            destination_hex = hex;
             gpMouseManager->SetPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
             gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
         } else {
-            g_teleportDestinationHex = -1;
+            destination_hex = -1;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->mainWindow->combat_message(
                 (*g_generalText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
@@ -2312,11 +2312,11 @@ static int HandleGetTeleportDestination(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (g_teleportDestinationHex == -1)
+        if (destination_hex == -1)
             break;
-        gpCombatManager->giNextActionGridIndex2 = g_teleportDestinationHex;
+        gpCombatManager->giNextActionGridIndex2 = destination_hex;
         g_teleportHoverHex = -1;
-        g_teleportDestinationHex = -1;
+        destination_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2327,7 +2327,7 @@ static int HandleGetTeleportDestination(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
         g_teleportHoverHex = -1;
-        g_teleportDestinationHex = -1;
+        destination_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2713,7 +2713,7 @@ void combatManager::mark_area_effect(long target_hex, long radius,
 
 // The table's values are the spell's own rule - none and Basic reach
 // only the target hex, Advanced one ring, Expert two.
-DATA(0x00642264) static const long g_berserkRadius[kNumMasteries] = { 0, 0, 1, 2 };
+DATA(0x00642264) static const long radius[kNumMasteries] = { 0, 0, 1, 2 };
 
 VA(0x005a4430, 0x2B8)
 DC_ADDRESS(0x1537d8, 0xac)
@@ -2723,11 +2723,11 @@ void combatManager::mark_berserk_area_effect(long hex, long mastery,
 {
     tagPOINT center = hex_to_point(hex);
     tagPOINT point;
-    for (point.x = center.x - g_berserkRadius[mastery];
-         point.x <= center.x + g_berserkRadius[mastery]; point.x++) {
-        for (point.y = center.y - g_berserkRadius[mastery];
-             point.y <= center.y + g_berserkRadius[mastery]; point.y++) {
-            if (get_distance(point, center) > g_berserkRadius[mastery])
+    for (point.x = center.x - radius[mastery];
+         point.x <= center.x + radius[mastery]; point.x++) {
+        for (point.y = center.y - radius[mastery];
+             point.y <= center.y + radius[mastery]; point.y++) {
+            if (get_distance(point, center) > radius[mastery])
                 continue;
             long marked = point_to_hex(point);
             if (!ValidHex(marked))
@@ -3679,7 +3679,7 @@ static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
 // struct definition is a cleanliness floor at zero; the stride and the
 // two loads are the same either way.
 DATA(0x00642284)
-static const int g_earthquakeShakeOffsets[15][2] = {
+static const int iOff[15][2] = {
     {  2,  2 }, {  4,  1 }, {  3, -2 }, {  0, -6 }, {  2, -2 },
     { -1,  3 }, { -5,  4 }, { -8,  6 }, { -4,  2 }, { -1,  1 },
     { -3, -3 }, { -7, -5 }, { -5, -7 }, { -2, -3 }, {  0,  0 }
@@ -4503,8 +4503,8 @@ void combatManager::Earthquake(int level)
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->screenBitmap,
-                                 g_earthquakeShakeOffsets[step][0],
-                                 g_earthquakeShakeOffsets[step][1], false);
+                                 iOff[step][0],
+                                 iOff[step][1], false);
                 UpdateCombatArea();
                 GameTime::DelayTil(shakeTil);
             }
