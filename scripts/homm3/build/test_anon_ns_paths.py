@@ -95,6 +95,36 @@ class AnonymousNamespacePathsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
             canon.canonicalize_coff(payload, data_names=claims)
 
+    def test_direct_operand_identifies_sibling_at_section_edge(self):
+        import struct
+        from homm3.core.msvc_names import mask
+        from homm3.delink.data_manifest import ordinary_sections
+
+        outer = "_?hover@?1??f@@YAXXZ@4HA"
+        inner = "_?hover@?M@??f@@YAXXZ@4HA"
+        payload = bytearray(_coff((FixtureSection(".data", bytes(8), ()),), (
+            _symbol("first", 0, 1, 0, 3), _symbol("second", 4, 1, 0, 3))))
+        struct.pack_into("<I", payload, 56, canon.INITIALIZED_DATA)
+        payload = canon._rewrite_names(canon.CoffObject(bytes(payload)), {0: outer, 1: inner})
+        claims = {mask(outer) + "$RVA1000": 0x1000, mask(inner) + "$RVA1004": 0x1004}
+        with patch("homm3.delink.reloc_pairing.scoped_data_operands",
+                   return_value={inner: {0x1004}}):
+            normalized = canon.canonicalize_coff(payload, data_names=claims, unit="unit",
+                                                 symbol_names=Path("symbols.csv")).data
+            self.assertEqual([s.name for s in canon.CoffObject(normalized).symbols.values()],
+                             list(claims))
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "unit.obj").write_bytes(payload)
+                rows = [dict(name=name, rva=rva, size=4, storage="data", object="unit.c")
+                        for name, rva in claims.items()]
+                ordinary_sections(rows, Path(tmp))
+            self.assertEqual([r["section_offset"] for r in rows], [0, 4])
+        for votes in ({}, {inner: {0x1000}}, {inner: {0x1000, 0x1004}}):
+            with patch("homm3.delink.reloc_pairing.scoped_data_operands", return_value=votes):
+                with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
+                    canon.canonicalize_coff(payload, data_names=claims, unit="unit",
+                                            symbol_names=Path("symbols.csv"))
+
     def test_repeated_scopes_in_catchable_type_names_are_all_normalized(self):
         scope = r"Z:\checkout\forcefeedback.h123"
         name = "__CT??_R0?AVt_initialize_failure@t_initializer@?%" + scope

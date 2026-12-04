@@ -286,6 +286,37 @@ class CandidateObject:
             del self.functions[name]
 
 
+def scoped_data_operands(payload: bytes, unit: str, names: set[str],
+                         symbol_names: Path) -> dict[str, set[int]]:
+    """Direct operands in complete matching bodies, keyed by raw local symbol."""
+    import csv
+    from homm3.delink.image import retail
+
+    candidate = CandidateObject(payload)
+    callers = {fn for fn, (_body, relocs) in candidate.functions.items()
+               if any(name in names for _site, _typ, name in relocs)}
+    result = defaultdict(set)
+    if not callers or not symbol_names.is_file():
+        return result
+    img = retail()
+    with symbol_names.open(newline="") as stream:
+        for row in csv.DictReader(line for line in stream if not line.startswith("#")):
+            if (row["unit"] != unit or row["name"] not in callers
+                    or row["kind"] != "func" or row["provenance"] not in
+                    {"src-VA+ir", "src-VA+base", "placement", "src-VA_COMPGEN"}):
+                continue
+            rva, size = int(row["rva"], 0), int(row["size"], 0)
+            lo = bisect.bisect_left(img.reloc_sites, rva)
+            hi = bisect.bisect_left(img.reloc_sites, rva + size)
+            votes, _ = function_votes(Voter(unit, row["name"], rva, size), candidate,
+                                      img.pe.read(rva, size), img.reloc_sites[lo:hi],
+                                      img.image_base)
+            for vote in votes:
+                if vote.raw in names and vote.typ == DIR32 and not vote.addend:
+                    result[vote.raw].add(vote.owner)
+    return result
+
+
 def data_content(candidate: CandidateObject, name: str) -> tuple[bytes, list[int]] | None:
     """(bytes, relocation sites) of a data symbol that alone fills its
     section (zeros for uninitialized storage), else None."""

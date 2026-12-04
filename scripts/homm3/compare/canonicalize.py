@@ -1845,13 +1845,14 @@ def _x87_operand_widths(coff: CoffObject) -> dict[int, frozenset[int | None]]:
 
 
 def _source_data_names(coff: CoffObject, data_rvas: dict[str, int],
-                       unit: str | None) -> dict[int, str]:
+                       unit: str | None, symbol_names: Path | None = None) -> dict[int, str]:
     """Bind the model's address-discriminated names to actual COFF definitions.
 
     Across TUs a name has a single claim per object. Within a function VC6
     can instead emit multiple lexical statics differing only by scope number.
     For these, require two independently named neighbors bracketing each
-    slot in the same data section, both locating its exact claimed address.
+    slot in the same data section, or matching retail operands for all but
+    one member and a single section displacement shared by every member.
     """
     families = defaultdict(dict)
     for name, rva in data_rvas.items():
@@ -1905,6 +1906,18 @@ def _source_data_names(coff: CoffObject, data_rvas: dict[str, int],
             found.add(rva)
             result[symbol.index] = claims[rva]
         if found != set(claims) or len(members) != len(claims):
+            from homm3.delink.reloc_pairing import scoped_data_operands
+            proof = (scoped_data_operands(coff.data, unit, {s.name for s in members},
+                                          symbol_names) if unit and symbol_names else {})
+            sections = {s.section for s in members}
+            deltas = {rva - s.value for s in members for rva in proof.get(s.name, ())}
+            if (len(members) == len(claims) and len(sections) == len(deltas) == 1
+                    and min(sections) > 0 and len(proof) >= len(members) - 1
+                    and _storage(coff.sections[min(sections) - 1]) in ('bss', 'data', 'rdata')):
+                delta = next(iter(deltas))
+                if {s.value + delta for s in members} == set(claims):
+                    result.update((s.index, claims[s.value + delta]) for s in members)
+                    continue
             raise ValueError(f"ambiguous local data identity in {unit}: {family}")
     return result
 
@@ -1914,6 +1927,7 @@ def canonicalize_coff(payload: bytes,
                       compgen_data: tuple[CompgenDataClaim, ...] = (),
                       compgen_accounted: frozenset[str] = frozenset(),
                       *, unit: str | None = None, data_names: dict[str, int] | None = None,
+                      symbol_names: Path | None = None,
                       ) -> CanonicalizedObject:
     """Return a normalized comparison copy and its readable rename records."""
     payload, materialized = materialize_commons(payload)
@@ -2118,7 +2132,7 @@ def canonicalize_coff(payload: bytes,
         rows.append(CanonicalRow(name, name, "common", "bss", 0, offset, size,
                                  0, 0, "-", "materialized-common-into-bss", ""))
 
-    for index, name in _source_data_names(coff, data_names or {}, unit).items():
+    for index, name in _source_data_names(coff, data_names or {}, unit, symbol_names).items():
         symbol = coff.symbols[index]
         renames[index] = name
         rows.append(CanonicalRow(symbol.name, name, 'source', 'data',

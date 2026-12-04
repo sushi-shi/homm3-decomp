@@ -1528,16 +1528,29 @@ def ordinary_sections(rows, base_dir=BASE_DIR):
     overruns, and every uncovered byte is ZERO in the candidate payload."""
     # keyed by the MASKED name: cl's per-object CodeView counter on a TU-local
     # static is exactly the number the enrolled spelling drops.
-    by_obj: dict[str, dict[str, dict]] = defaultdict(dict)
+    by_obj = defaultdict(list)
     for r in rows:
-        by_obj[r["object"]][msvc_names.mask(r.get("member") or r["name"])] = r
+        by_obj[r["object"]].append(r)
 
     secs, placed = [], []
-    for obj, named in sorted(by_obj.items()):
+    for obj, obj_rows in sorted(by_obj.items()):
         path = Path(base_dir) / (obj[:-2] + ".obj")     # "foo.c" -> foo.obj
         if not path.exists():
             continue
         c = coffx.Obj(path)
+        named = {msvc_names.mask(r.get("member") or r["name"]): r for r in obj_rows}
+        scoped = [r for r in obj_rows if "$RVA" in r["name"]]
+        scoped_names = {}
+        if scoped:
+            from homm3.compare.canonicalize import CoffObject, _source_data_names
+            coff = CoffObject(c.buf)
+            claims = {r["name"]: r["rva"] for r in obj_rows}
+            by_name = {r["name"]: r for r in scoped}
+            resolved = _source_data_names(coff, claims, obj[:-2], BUILD / "gen/symbol_names.csv")
+            scoped_names = {coff.symbols[index].name: by_name[name]
+                            for index, name in resolved.items()}
+            for name in by_name:
+                named.pop(msvc_names.mask(name), None)
         for sec in c.section_table:
             storage = ORDINARY_STORAGE.get(sec["name"])
             if storage is None or sec["characteristics"] & LNK_COMDAT:
@@ -1548,7 +1561,7 @@ def ordinary_sections(rows, base_dir=BASE_DIR):
             payload = c.section_payload(sec["index"])[:sec["size"]]
             covered, mine, complete = bytearray(sec["size"]), [], True
             for offset, name, _scl in members:
-                r = named.get(msvc_names.mask(name))
+                r = scoped_names.get(name) or named.get(msvc_names.mask(name))
                 if r is None or r["storage"] != storage or "section" in r:
                     complete = False
                     break
