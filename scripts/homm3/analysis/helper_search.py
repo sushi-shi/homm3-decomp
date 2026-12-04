@@ -993,7 +993,7 @@ def count_calls(function: Function, helper: Function) -> int:
     while stack:
         node = stack.pop()
         if isinstance(node, tuple):
-            if node[0] == "call" and node[1] == target:
+            if node[0] in ("call", "ctor") and node[1] == target:
                 count += 1
             stack.extend(node[2:])
     return count
