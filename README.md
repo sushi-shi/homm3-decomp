@@ -137,10 +137,10 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [ ] | Casts | 3,122 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
-| [ ] | Unions | 22 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
+| [ ] | Casts | 3,126 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
+| [ ] | Unions | 12 / 18 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
 | [ ] | gotos | 36 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
-| [ ] | Placeholder and padding members | 185 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
+| [ ] | Placeholder and padding members | 129 / 184 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
 | [ ] | Placeholder names | 4 | C2 | other unknown-role, ordinal and address-derived identifiers (distinct names) | [naming-ownership](docs/cleanup/naming-ownership.md) |
 | [ ] | Project-named globals | 808 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
 | [ ] | Reused and slot-holder locals | 93 | D | locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, `dummy*`, `value2`, ...): split a local reused for unrelated values, name a slot holder by its role | [locals](docs/cleanup/locals.md) |
