@@ -2078,8 +2078,8 @@ public:
     // 0x2474a8..0x2474d4) where an out-of-line body is called: header inline.
     bool contains(const TRmgPoint& point) const
     {
-        return point.m_x >= 0 && point.m_x < m_map.getWidth()
-            && point.m_y >= 0 && point.m_y < m_map.getHeight();
+        return point.getX() >= 0 && point.getX() < m_map.getWidth()
+            && point.getY() >= 0 && point.getY() < m_map.getHeight();
     }
     void carveBranchingPaths();
     void repairWaterZoneBorders();

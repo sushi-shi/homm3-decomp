@@ -10254,6 +10254,8 @@ void type_random_map_generator::markRiverOutletTargets()
 // in the slot (0x1ac) that later holds the popped and drawn position, and
 // 0x24db88/0x24dbc0 read the level map's plane and the painter's start from
 // it: one position variable serves both roles.
+// Mac 0x24d9b0..0x24d9dc expands the generator bounds query on the
+// translated position before the tile lookup.
 // The delta and the step follow Mac 0x24dd44..0x24de24: both translations
 // copy their by-value operator+ operands and store the sum into
 // nextPosition's slot (0x188), the delta before addObject reads it, and the
@@ -10317,8 +10319,7 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
         for (direction = 0; direction < RMG_DIRECTION_COUNT; direction += RMG_CARDINAL_DIRECTION_STEP) {
             nextPosition = position + g_rmgDirections[direction];
 
-            if (nextPosition.getX() < 0 || nextPosition.getX() >= m_map.getWidth()
-                || nextPosition.getY() < 0 || nextPosition.getY() >= m_map.getHeight())
+            if (!contains(nextPosition))
                 continue;
 
             mapItem = m_map.getMapItem(nextPosition);
@@ -10361,14 +10362,14 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
         return;
 #endif
 
-    mapItem->m_tileData.m_riverOutletTarget = 1;
     position = nextPosition;
+    mapItem->m_tileData.m_riverOutletTarget = 1;
 
-    type_random_map levelMap(m_map.getMapItem(0, 0, nextPosition.m_z),
-        m_map.getWidth(), m_map.getHeight());
+    type_random_map levelMap(m_map.getMapItem(0, 0, position.m_z),
+        m_map.getWidth(), m_map.getHeight(), 1);
     type_river_map mapAdapter(&levelMap);
     TRiverPlacementOp riverPainter(
-        &mapAdapter, riverType, TTilePoint(nextPosition.getX(), nextPosition.getY()));
+        &mapAdapter, riverType, TTilePoint(position.getX(), position.getY()));
 
     if (mapItem->m_tileData.m_blockedDirections) {
         for (direction = 0; direction < RMG_CARDINAL_DIRECTION_COUNT; ++direction) {
