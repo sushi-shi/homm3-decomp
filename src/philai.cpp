@@ -86,7 +86,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
 // CheckDoMain's two TU-local frame-pacing cells. Dreamcast CodeView names the
 // second one iLastFrameRateTimer; no readable symbol names the first flag.
 DATA(0x0069cca4) static unsigned char g_mainLoopInitFlags;
-DATA(0x0069ccac) static unsigned long g_lastFrameRateTimer;
+DATA(0x0069ccac) static unsigned long iLastFrameRateTimer;
 
 // Not this compiland's (src/playvideo.cpp defines it): retail CRT root 0x52bda0
 // default-constructs a 16-byte object at 0x69ccd8 (allocator byte, then
@@ -139,10 +139,10 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
 {
     if (!(g_mainLoopInitFlags & 1)) {
         g_mainLoopInitFlags |= 1;
-        g_lastFrameRateTimer = GameTime::Get();
+        iLastFrameRateTimer = GameTime::Get();
     }
 
-    if (GameTime::ElapsedSince(g_lastFrameRateTimer) > 15
+    if (GameTime::ElapsedSince(iLastFrameRateTimer) > 15
         || GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
         Process1WindowsMessage();
         PollSound();
@@ -152,7 +152,7 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
             glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
                 GameTime::Get() + 180;
         }
-        g_lastFrameRateTimer = GameTime::Get();
+        iLastFrameRateTimer = GameTime::Get();
     }
 }
 
@@ -2232,7 +2232,7 @@ void tradePlayerResources(int playerId, int* costs, int flag)
 
 // The curve is defined here, with the class that reads it: retail's .rdata
 // holds it (0x640398) behind get_skill_value's two local tables (0x640380,
-// 0x64038c) and ahead of g_legionArtifacts (0x640558), so its definition
+// 0x64038c) and ahead of legion_artifacts (0x640558), so its definition
 // follows get_skill_value (0x524690) in the source.
 // The AI's spell-appraisal curve, one 32-byte row per "times castable"
 // step.  Retail reaches all four columns off the same 32-byte stride
@@ -3341,7 +3341,7 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
 // E:\gamedcs\philai.cpp's CodeView global record names this exact static
 // five-piece row. Retail .rdata 0x640558 is the consecutive 118..122 run,
 // and value_of_town walks it by pointer from begin to one-past-end.
-DATA(0x00640558) static const TArtifact g_legionArtifacts[5] = {
+DATA(0x00640558) static const TArtifact legion_artifacts[5] = {
     eArtifactLegsOfLegion, eArtifactHipsOfLegion,
     eArtifactTorsoOfLegion, eArtifactArmsOfLegion,
     eArtifactHeadOfLegion
@@ -3424,8 +3424,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     if (garrisonHero) {
         for (int i = 0; i < 5; ++i) {
             if (current_hero->HasArtifact(
-                    g_legionArtifacts[i])) {
-                type_artifact artifact(g_legionArtifacts[i]);
+                    legion_artifacts[i])) {
+                type_artifact artifact(legion_artifacts[i]);
                 value += AI_get_equip_value(artifact, garrisonHero, 1);
             }
         }
