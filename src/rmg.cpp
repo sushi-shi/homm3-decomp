@@ -3076,16 +3076,14 @@ unsigned char TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* propertie
                 return 0;
         }
     }
-    {
-        for (int direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
-            TRmgPoint nearby = g_rmgDirections[direction] + origin;
-            TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
-            if (item->isObjectEntrance()) {
-                int neighborType = item->getObjectType();
-                if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
-                    || !akAdvObjectTypeTraits[neighborType].m_enterableFromNorth)
-                    return 0;
-            }
+    for (int direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
+        TRmgPoint nearby = g_rmgDirections[direction] + origin;
+        TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
+        if (item->isObjectEntrance()) {
+            int neighborType = item->getObjectType();
+            if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
+                || !akAdvObjectTypeTraits[neighborType].m_enterableFromNorth)
+                return 0;
         }
     }
     if (objectType == MONSTER || objectType == BORDER_GUARD) {
@@ -5032,10 +5030,8 @@ void type_random_map_generator::drawIrregularZoneBoundary(
             from = to;
         } else {
             TRmgVector perpendicular;
-            {
-                TRmgVector delta = to - from;
-                perpendicular = TRmgVector(-delta.m_y, delta.m_x);
-            }
+            TRmgVector delta = to - from;
+            perpendicular = TRmgVector(-delta.m_y, delta.m_x);
             int length = perpendicular.length();
             if (length > 1) {
                 int limit = cppMin<long>(length, roughness);
@@ -5326,10 +5322,8 @@ void type_random_map_generator::drawIslandBoundary(TRmgPoint from, TRmgPoint to,
             from = to;
         } else {
             TRmgVector perpendicular;
-            {
-                TRmgVector delta = to - from;
-                perpendicular = TRmgVector(-delta.m_y, delta.m_x);
-            }
+            TRmgVector delta = to - from;
+            perpendicular = TRmgVector(-delta.m_y, delta.m_x);
             int length = perpendicular.length();
             if (length > 1) {
                 int limit = cppMin<long>(length / 2, roughness);
@@ -7502,17 +7496,15 @@ unsigned char type_random_map_generator::createSubterraneanGate(
         return 0;
 
     TRmgZoneBounds sourceBounds = source->m_bounds;
-    {
-        TRmgZoneBounds destinationBounds = destination->m_bounds;
-        sourceBounds.m_minimumX = max(
-            sourceBounds.m_minimumX, destinationBounds.m_minimumX);
-        sourceBounds.m_minimumY = max(
-            sourceBounds.m_minimumY, destinationBounds.m_minimumY);
-        sourceBounds.m_maximumX = min(
-            sourceBounds.m_maximumX, destinationBounds.m_maximumX);
-        sourceBounds.m_maximumY = min(
-            sourceBounds.m_maximumY, destinationBounds.m_maximumY);
-    }
+    TRmgZoneBounds destinationBounds = destination->m_bounds;
+    sourceBounds.m_minimumX = max(
+        sourceBounds.m_minimumX, destinationBounds.m_minimumX);
+    sourceBounds.m_minimumY = max(
+        sourceBounds.m_minimumY, destinationBounds.m_minimumY);
+    sourceBounds.m_maximumX = min(
+        sourceBounds.m_maximumX, destinationBounds.m_maximumX);
+    sourceBounds.m_maximumY = min(
+        sourceBounds.m_maximumY, destinationBounds.m_maximumY);
     if (sourceBounds.m_minimumX >= sourceBounds.m_maximumX || sourceBounds.m_minimumY >= sourceBounds.m_maximumY)
         return 0;
 
@@ -8354,10 +8346,8 @@ void type_random_map_generator::connectJunctionEntrance(TRmgPoint from, TRmgPoin
             from = to;
         } else {
             TRmgVector perpendicular;
-            {
-                TRmgVector delta = to - from;
-                perpendicular = TRmgVector(-delta.m_y, delta.m_x);
-            }
+            TRmgVector delta = to - from;
+            perpendicular = TRmgVector(-delta.m_y, delta.m_x);
             int length = perpendicular.length();
             if (length > 1) {
                 int limit = cppMin<long>(length, roughness);
@@ -9241,29 +9231,27 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
     int objectValue = 0;
     int attempts;
     int total;
-    {
-        type_object* selected;
-        for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
-            TRmgMapPosition unspecified;
-            unspecified.m_x = -1;
-            unspecified.m_y = -1;
-            unspecified.m_z = -1;
-            selected = createTreasureObject(zone, value / 4, value, &objectValue,
-                1, 1, compact, unspecified);
-            if (selected)
-                break;
-        }
-        if (!selected)
-            return 0;
-        TObjectType* prototype = selected->m_properties->m_prototype;
-        type_object* object = selected;
-        TRmgMapPosition position;
-        position.m_x = (group->m_map.m_mapWidth + static_cast<unsigned>(prototype->getWidth())) / 2;
-        position.m_y = (group->m_map.m_mapHeight + static_cast<unsigned>(prototype->getHeight())) / 2;
-        position.m_z = 0;
-        group->addObject(object, position);
-        total = objectValue;
+    type_object* selected;
+    for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
+        TRmgMapPosition unspecified;
+        unspecified.m_x = -1;
+        unspecified.m_y = -1;
+        unspecified.m_z = -1;
+        selected = createTreasureObject(zone, value / 4, value, &objectValue,
+            1, 1, compact, unspecified);
+        if (selected)
+            break;
     }
+    if (!selected)
+        return 0;
+    TObjectType* prototype = selected->m_properties->m_prototype;
+    type_object* object = selected;
+    TRmgMapPosition position;
+    position.m_x = (group->m_map.m_mapWidth + static_cast<unsigned>(prototype->getWidth())) / 2;
+    position.m_y = (group->m_map.m_mapHeight + static_cast<unsigned>(prototype->getHeight())) / 2;
+    position.m_z = 0;
+    group->addObject(object, position);
+    total = objectValue;
     while (total < value) {
         int remainder = value - total;
         if (remainder < RMG_TREASURE_MINIMUM_REMAINDER && remainder < total / 2)
@@ -11150,22 +11138,19 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
             }
         outfile->write(mask, sizeof(mask));
     }
-    {
-        terrainMask[0] = 0;
-        terrainMask[1] = 0;
-        for (int terrain = 0; terrain < kNumTerrainTypes; ++terrain)
-            if (prototype->_m_terrainMask.test(terrain))
-                terrainMask[terrain / 8] |= 1 << (terrain % 8);
-        outfile->write(terrainMask, sizeof(terrainMask));
-    }
-    {
-        terrainMask[0] = 0;
-        terrainMask[1] = 0;
-        for (int terrain = 0; terrain < kNumTerrainTypes; ++terrain)
-            if (prototype->getRecommendedTerrainMask().test(terrain))
-                terrainMask[terrain / 8] |= 1 << (terrain % 8);
-        outfile->write(terrainMask, sizeof(terrainMask));
-    }
+    terrainMask[0] = 0;
+    terrainMask[1] = 0;
+    int terrain;
+    for (terrain = 0; terrain < kNumTerrainTypes; ++terrain)
+        if (prototype->_m_terrainMask.test(terrain))
+            terrainMask[terrain / 8] |= 1 << (terrain % 8);
+    outfile->write(terrainMask, sizeof(terrainMask));
+    terrainMask[0] = 0;
+    terrainMask[1] = 0;
+    for (terrain = 0; terrain < kNumTerrainTypes; ++terrain)
+        if (prototype->getRecommendedTerrainMask().test(terrain))
+            terrainMask[terrain / 8] |= 1 << (terrain % 8);
+    outfile->write(terrainMask, sizeof(terrainMask));
     writeValue<int>(outfile, prototype->getType());
     writeValue<int>(outfile, prototype->getExtra());
     writeValue<char>(outfile, prototype->getSlotCategory());

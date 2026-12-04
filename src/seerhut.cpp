@@ -693,12 +693,7 @@ VA(0x0056e580, 0x6E)
 MAC_ADDRESS(0x165794, 0xc0)
 void type_defeat_hero_quest::load(TAbstractFile* file, int version)
 {
-    {
-        short id;
-
-        file->read(&id, sizeof(id));
-        m_defeatedHero = id;
-    }
+    m_defeatedHero = readValue<short>(file);
     if (version < 30 || (version > 30 && version < 36)) {
         m_satisfiedMask = 0;
     } else {
@@ -836,18 +831,8 @@ MAC_ADDRESS(0x165e78, 0xc0)
 void type_monster_quest::load(TAbstractFile* file, int version)
 {
     file->read(&m_position, sizeof(m_position));
-    {
-        short id;
-
-        file->read(&id, sizeof(id));
-        m_monsterId = id;
-    }
-    {
-        signed char killer;
-
-        file->read(&killer, sizeof(killer));
-        m_defeatedBy = killer;
-    }
+    m_monsterId = readValue<short>(file);
+    m_defeatedBy = readValue<signed char>(file);
     type_quest::load(file, version);
 }
 

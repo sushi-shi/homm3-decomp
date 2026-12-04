@@ -5318,25 +5318,13 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
             infile->read(&shortBuffer, sizeof(shortBuffer));
             m_victoryCondition.CreatureType = TCreatureType(shortBuffer);
         }
-        {
-            int intBuffer;
-            infile->read(&intBuffer, sizeof(intBuffer));
-            m_victoryCondition.NumCreatures = intBuffer;
-        }
+        m_victoryCondition.NumCreatures = readValue<int>(infile);
         break;
     }
 
     case eVCAccumulateResource: {
-        {
-            char resource;
-            infile->read(&resource, sizeof(resource));
-            m_victoryCondition.ResourceType = resource;
-        }
-        {
-            int intBuffer;
-            infile->read(&intBuffer, sizeof(intBuffer));
-            m_victoryCondition.NumResources = intBuffer;
-        }
+        m_victoryCondition.ResourceType = readValue<char>(infile);
+        m_victoryCondition.NumResources = readValue<int>(infile);
         break;
     }
 
@@ -5350,13 +5338,8 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
             infile->read(&intBuffer, sizeof(char));
             m_victoryCondition.TownZ = intBuffer & 0xff;
         }
-        {
-            char level;
-            infile->read(&level, sizeof(level));
-            m_victoryCondition.HallLevel = level;
-            infile->read(&level, sizeof(level));
-            m_victoryCondition.CastleLevel = level;
-        }
+        m_victoryCondition.HallLevel = readValue<char>(infile);
+        m_victoryCondition.CastleLevel = readValue<char>(infile);
         break;
     }
 

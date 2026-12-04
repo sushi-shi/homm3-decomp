@@ -1271,12 +1271,11 @@ void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
         do {
             u32 smallest = 0;
             u32 smallestWeight = gaps[0].m_weight;
-            {
-                for (u32 gap = 1; gap < gapCount; ++gap) {
-                    if (gaps[gap].m_weight < smallestWeight) {
-                        smallest = gap;
-                        smallestWeight = gaps[gap].m_weight;
-                    }
+            u32 gap;
+            for (gap = 1; gap < gapCount; ++gap) {
+                if (gaps[gap].m_weight < smallestWeight) {
+                    smallest = gap;
+                    smallestWeight = gaps[gap].m_weight;
                 }
             }
             for (direction = gaps[smallest].m_start;
@@ -1287,7 +1286,7 @@ void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
                     paintPoint(TPoint<int>(point) + akAdjOffset[direction]);
             }
             --gapCount;
-            for (u32 gap = smallest; gap < gapCount; ++gap)
+            for (gap = smallest; gap < gapCount; ++gap)
                 gaps[gap] = gaps[gap + 1];
         } while (gapCount > 1);
     }
@@ -1562,54 +1561,22 @@ void TRmgTerrainPainter::buildNeighbourKinds(
     u32 west = point.m_x > 0 ? point.m_x - 1 : point.m_x;
     u32 east = point.m_x < m_size.m_x - 1 ? point.m_x + 1 : point.m_x;
 
-    {
-        TTilePoint nearby(point.m_x, north);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_NORTH] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(point.m_x, south);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_SOUTH] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(west, point.m_y);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_WEST] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(east, point.m_y);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_EAST] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(west, north);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_NORTHWEST] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(east, north);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_NORTHEAST] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(west, south);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_SOUTHWEST] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
-    {
-        TTilePoint nearby(east, south);
-        s32 nearbyTerrain = getTerrain(nearby);
-        neighbours[TILE_DIR_SOUTHEAST] = getRmgTerrainNeighbourKind(
-            terrain, nearbyTerrain);
-    }
+    neighbours[TILE_DIR_NORTH] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(point.m_x, north)));
+    neighbours[TILE_DIR_SOUTH] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(point.m_x, south)));
+    neighbours[TILE_DIR_WEST] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(west, point.m_y)));
+    neighbours[TILE_DIR_EAST] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(east, point.m_y)));
+    neighbours[TILE_DIR_NORTHWEST] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(west, north)));
+    neighbours[TILE_DIR_NORTHEAST] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(east, north)));
+    neighbours[TILE_DIR_SOUTHWEST] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(west, south)));
+    neighbours[TILE_DIR_SOUTHEAST] = getRmgTerrainNeighbourKind(
+        terrain, getTerrain(TTilePoint(east, south)));
 }
 
 // An outer corner lies on a 45-degree edge when either diagonal beside it

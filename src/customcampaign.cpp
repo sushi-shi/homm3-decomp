@@ -287,16 +287,8 @@ VA(0x00484050, 0x3D)
 MAC_ADDRESS(0x091f98, 0x84)
 void TCampaignSpellBonus::read(TAbstractFile* file)
 {
-    {
-        short heroId;
-        file->read(&heroId, sizeof(short));
-        m_hero = heroId;
-    }
-    {
-        unsigned char spell;
-        file->read(&spell, sizeof(unsigned char));
-        m_spell = spell;
-    }
+    m_hero = readValue<short>(file);
+    m_spell = readValue<unsigned char>(file);
 }
 
 // The concrete false predicates share one folded body; the abstract base's
@@ -425,18 +417,9 @@ VA(0x004844f0, 0x51)
 MAC_ADDRESS(0x0923c4, 0xb8)
 void TCampaignCreatureBonus::read(TAbstractFile* file)
 {
-    {
-        short value;
-        file->read(&value, sizeof(short));
-        m_hero = value;
-        file->read(&value, sizeof(short));
-        m_creature = value;
-    }
-    {
-        unsigned short count;
-        file->read(&count, sizeof(unsigned short));
-        m_count = count;
-    }
+    m_hero = readValue<short>(file);
+    m_creature = readValue<short>(file);
+    m_count = readValue<unsigned short>(file);
 }
 
 MAC_ADDRESS(0x09247c, 0x8)
@@ -724,18 +707,9 @@ VA(0x00484cf0, 0x56)
 MAC_ADDRESS(0x092e28, 0xa8)
 void TCampaignSecondarySkillBonus::read(TAbstractFile* file)
 {
-    {
-        short heroId;
-        file->read(&heroId, sizeof(short));
-        m_hero = heroId;
-    }
-    {
-        unsigned char value;
-        file->read(&value, sizeof(unsigned char));
-        m_skill = value;
-        file->read(&value, sizeof(unsigned char));
-        m_level = value;
-    }
+    m_hero = readValue<short>(file);
+    m_skill = readValue<unsigned char>(file);
+    m_level = readValue<unsigned char>(file);
 }
 
 VA(0x00484d50, 0x3)
@@ -825,16 +799,8 @@ VA(0x00484f00, 0x37)
 MAC_ADDRESS(0x09309c, 0x84)
 void TCampaignResourceBonus::read(TAbstractFile* file)
 {
-    {
-        char resource;
-        file->read(&resource, sizeof(char));
-        m_resource = resource;
-    }
-    {
-        int amount;
-        file->read(&amount, sizeof(int));
-        m_amount = amount;
-    }
+    m_resource = readValue<char>(file);
+    m_amount = readValue<int>(file);
 }
 
 // --- the scenario's starting-options chooser (see customcampaign.h) ---
@@ -934,13 +900,8 @@ MAC_ADDRESS(0x0933e8, 0x260)
 void TCampaignStartBonusOption::read(TAbstractFile* file)
 {
     int count;
-    {
-        unsigned char value;
-        file->read(&value, sizeof(unsigned char));
-        m_player = value;
-        file->read(&value, sizeof(unsigned char));
-        count = value;
-    }
+    m_player = readValue<unsigned char>(file);
+    count = readValue<unsigned char>(file);
     while (count--) {
         unsigned char type;
         file->read(&type, sizeof(unsigned char));
@@ -1141,11 +1102,7 @@ MAC_ADDRESS(0x093b10, 0xc0)
 void TCampaignStartCrossoverOption::read(TAbstractFile* file)
 {
     int count;
-    {
-        unsigned char value;
-        file->read(&value, sizeof(unsigned char));
-        count = value;
-    }
+    count = readValue<unsigned char>(file);
     while (count--) {
         TCampaignCrossoverChoice choice;
         signed char player;
@@ -1235,11 +1192,7 @@ MAC_ADDRESS(0x093da4, 0xe0)  // anchor-vtable (0x63db0c+0x24), retail-only
 void TCampaignStartHeroOption::read(TAbstractFile* file)
 {
     int count;
-    {
-        signed char value;
-        file->read(&value, sizeof(signed char));
-        count = value;
-    }
+    count = readValue<signed char>(file);
     m_choices.clear();
     while (count--) {
         TCampaignHeroChoice choice;
