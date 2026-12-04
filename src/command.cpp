@@ -1631,7 +1631,7 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
     while (x != EagleEyeSpellLearned[winning_group].end()) {
         SpellID spell = *x;
         x++;
-        reward.resource = VICTORY_DIALOG_SPELL_ROW;
+        reward.resource = RES_SPELL;
         reward.qualifier = spell;
         if (rewards.size() == 0) {
             // General text 222 is the "<hero> learns <spell>" opener;
@@ -1674,7 +1674,7 @@ void combatManager::show_looted_artifacts(
     type_dialog_resource reward;
 
     while (artifact != looted_artifacts.end()) {
-        reward.resource = VICTORY_DIALOG_ARTIFACT_ROW;
+        reward.resource = RES_ARTIFACT;
         reward.qualifier =
             (static_cast<unsigned short>(artifact->spell) << 16)
             | static_cast<unsigned short>(artifact->type);
