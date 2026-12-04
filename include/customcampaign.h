@@ -413,7 +413,9 @@ public:
     virtual ~TCampaignStartOption();
     virtual bool usesBitmapIcon(int which) const = 0;
     virtual int getCount() const = 0;
-    virtual const char* getIconResourceName(void* scenario, int which) const = 0;
+    // The briefing passes the campaign being played (gpGame->sCampaign, an
+    // SCampaign) here; only the crossover option reads it.
+    virtual const char* getIconResourceName(void* activeCampaign, int which) const = 0;
     virtual int getIconIndex(int which) const = 0;
     // 0x484f80, inherited by the bonus and the third option: sums the
     // 5-dword bit block through the nibble table at 0x67729c and answers
@@ -421,7 +423,9 @@ public:
     // These queries only read the scenario in every concrete override.
     // Scenario ownership and constness are inferred from those bodies.
     virtual int getCrossoverPoolIndex(const TCampaignBrief::ScenarioStruct* scenario, int which) const;
-    virtual std::string getText(void* scenario, int which) const = 0;
+    // The briefing passes the campaign file's header (a
+    // CampaignHeaderStruct) here; the crossover option reopens its map.
+    virtual std::string getText(void* campaignHeader, int which) const = 0;
     virtual int getStartingHeroId(int which) const;
     virtual int getPlayer(int which) const = 0;
     virtual void read(TAbstractFile* file) = 0;
@@ -454,9 +458,9 @@ public:
     virtual ~TCampaignStartBonusOption();
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
-    virtual const char* getIconResourceName(void* scenario, int which) const;
+    virtual const char* getIconResourceName(void* activeCampaign, int which) const;
     virtual int getIconIndex(int which) const;
-    virtual std::string getText(void* scenario, int which) const;
+    virtual std::string getText(void* campaignHeader, int which) const;
     virtual int getPlayer(int which) const;
     virtual void read(TAbstractFile* file);
     virtual void apply(void* scenario);
@@ -496,10 +500,10 @@ public:
     hero* getFirstCrossoverHero(SCampaign* campaign, int which) const;
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
-    virtual const char* getIconResourceName(void* campaign, int which) const;
+    virtual const char* getIconResourceName(void* activeCampaign, int which) const;
     virtual int getIconIndex(int which) const { return 0; }
     virtual int getCrossoverPoolIndex(const TCampaignBrief::ScenarioStruct* scenario, int which) const;
-    virtual std::string getText(void* campaign, int which) const;
+    virtual std::string getText(void* campaignHeader, int which) const;
     virtual int getPlayer(int which) const;
     virtual void read(TAbstractFile* file);
     virtual void apply(void* scenario) {}
@@ -531,9 +535,9 @@ public:
     TCampaignStartHeroOption();
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
-    virtual const char* getIconResourceName(void* campaign, int which) const;
+    virtual const char* getIconResourceName(void* activeCampaign, int which) const;
     virtual int getIconIndex(int which) const { return 0; }
-    virtual std::string getText(void* campaign, int which) const;
+    virtual std::string getText(void* campaignHeader, int which) const;
     virtual int getStartingHeroId(int which) const;
     virtual int getPlayer(int which) const;
     virtual void read(TAbstractFile* file);

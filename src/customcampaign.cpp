@@ -1024,7 +1024,7 @@ bool TCampaignStartBonusOption::usesBitmapIcon(int which) const
 
 VA(0x00485450, 0x15)
 MAC_ADDRESS(0x0937fc, 0x38)
-const char* TCampaignStartBonusOption::getIconResourceName(void* scenario,
+const char* TCampaignStartBonusOption::getIconResourceName(void* activeCampaign,
                                                      int which) const
 {
     return m_bonuses[which]->getIconResourceName();
@@ -1032,7 +1032,7 @@ const char* TCampaignStartBonusOption::getIconResourceName(void* scenario,
 
 VA(0x00485470, 0x27)
 MAC_ADDRESS(0x093834, 0x44)
-std::string TCampaignStartBonusOption::getText(void* scenario,
+std::string TCampaignStartBonusOption::getText(void* campaignHeader,
                                                int which) const
 {
     return m_bonuses[which]->getText();
@@ -1069,10 +1069,10 @@ hero* TCampaignStartCrossoverOption::getFirstCrossoverHero(
 
 VA(0x004854c0, 0x6E)
 MAC_ADDRESS(0x0938d4, 0x48)
-const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRecord,
+const char* TCampaignStartCrossoverOption::getIconResourceName(void* activeCampaign,
                                                           int which) const
 {
-    hero* first = getFirstCrossoverHero(static_cast<SCampaign*>(campaignRecord), which);
+    hero* first = getFirstCrossoverHero(static_cast<SCampaign*>(activeCampaign), which);
     if (first == NULL)
         return "hpl000kn.pcx";
     return akHeroTraits[first->portrait].m_large_portrait_name;
@@ -1108,11 +1108,11 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
 // wants the same _Destroy expanded.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
-std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
+std::string TCampaignStartCrossoverOption::getText(void* campaignHeader,
                                                    int which) const
 {
     TCampaignBrief::CampaignHeaderStruct* campaign =
-        static_cast<TCampaignBrief::CampaignHeaderStruct*>(campaignRecord);
+        static_cast<TCampaignBrief::CampaignHeaderStruct*>(campaignHeader);
     SCampaign& currentCampaign = gpGame->sCampaign;
     int slot = getCrossoverSlot(currentCampaign, which);
     int source = currentCampaign.findLatestCrossoverScenario(slot);
@@ -1203,7 +1203,7 @@ int TCampaignStartHeroOption::getCount() const
 
 VA(0x00485a60, 0x30)
 MAC_ADDRESS(0x093cac, 0x3c)
-const char* TCampaignStartHeroOption::getIconResourceName(void* campaign,
+const char* TCampaignStartHeroOption::getIconResourceName(void* activeCampaign,
                                                      int which) const
 {
     if (m_choices[which].m_hero == -1)
@@ -1213,7 +1213,7 @@ const char* TCampaignStartHeroOption::getIconResourceName(void* campaign,
 
 VA(0x00485a90, 0xBA)
 MAC_ADDRESS(0x093cf0, 0xa4)
-std::string TCampaignStartHeroOption::getText(void* campaign, int which) const
+std::string TCampaignStartHeroOption::getText(void* campaignHeader, int which) const
 {
     if (m_choices[which].m_hero == -1)
         return GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO);
