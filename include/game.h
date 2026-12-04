@@ -250,9 +250,13 @@ enum EGameScenarioOrdinal {
     GAME_SCENARIO_2 = 2,
     GAME_SCENARIO_3 = 3,
     GAME_SCENARIO_4 = 4,
+    GAME_SCENARIO_5 = 5,
     GAME_SCENARIO_6 = 6,
+    GAME_SCENARIO_7 = 7,
     GAME_SCENARIO_8 = 8,
-    GAME_SCENARIO_9 = 9
+    GAME_SCENARIO_9 = 9,
+    GAME_SCENARIO_10 = 10,
+    GAME_SCENARIO_11 = 11
 };
 
 enum ENewMapStartingBonus {

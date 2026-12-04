@@ -40,6 +40,13 @@ g_combatDeployHexes	proven	initial_positions
 g_combatDeploySurroundedHexes	proven	surrounded_positions
 g_combatDeploySpreadSlots	proven	spread_rows
 g_combatDeployGroupedSlots	proven	grouped_rows
+g_saveVersionBoatFieldsAbsent	no-native-counterpart		type_record_hide_boat::load compares the save revision with immediate 0x1c at 0x49ad4b to skip the occupancy flags and hero IDs.
+g_dialogIconMaxTextWidth	no-native-counterpart		type_dialog_icon::set loads immediate 110 at 0x4f5c41 as the text width cap for the small-font label.
+g_dialogIconMaxRows	no-native-counterpart		CalculateNormalDialogSize uses two stack slots each for icon and label heights and compares the row count with immediate 2 at 0x4f60e2 to position the second row.
+g_gameResultCampaignMapScored	no-native-counterpart		oldmain stores immediate 2 into giEndSequence at 0x4efd5b after scoring the map. The global is the result cell, and 2 is the stored state.
+g_setupPlayerPosComputer	no-native-counterpart		game::InitNewGame loads immediate 10 into BL at 0x51368c for the computer seat in SGameSetupOptions::playerPos, outside the eight human seat ordinals.
+g_saveVersionTownNameString	no-native-counterpart		town::load compares the save revision with immediate 25 at 0x5bcf54 to select the length-prefixed name reader.
+g_townNameFixedLength	no-native-counterpart		In the older save arm of town::load, 0x5bd03b pushes immediate 13 as the byte count for the fixed-width town name.
 g_townCombatBackgrounds	ambiguous	
 g_magicTerrainCombatBackgrounds	ambiguous	
 g_terrainCombatBackgrounds	proven	CombatBkgNames

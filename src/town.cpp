@@ -1324,10 +1324,6 @@ static void show_building_rewards(const town* this_town,
 static void show_creature_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards);
 
-// The reward dialog flushes in batches of eight rows (the extended
-// dialog's row capacity); named per the kStartLevelCampaign precedent.
-static const int g_rewardDialogBatch = 8;
-
 VA(0x005c0220, 0x1DA)
 DC_ADDRESS(0x167958, 0x132)
 MAC_ADDRESS(0x1b57d8, 0x198)
@@ -1421,7 +1417,7 @@ void town::give_event_reward(const TTownEvent& thisEvent)
             reward.resource = townType + RES_BUILDING_TT_0;
             reward.qualifier = i;
             rewards.push_back(reward);
-            if (rewards.size() == g_rewardDialogBatch)
+            if (rewards.size() == TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)
                 show_building_rewards(this, rewards);
         }
     }
@@ -1447,7 +1443,7 @@ void town::give_event_reward(const TTownEvent& thisEvent)
                 rewards.push_back(reward);
             }
         }
-        if (rewards.size() == g_rewardDialogBatch)
+        if (rewards.size() == TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)
             show_creature_rewards(this, rewards);
     }
     if (rewards.size() > 0)

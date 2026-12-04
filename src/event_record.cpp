@@ -19,9 +19,7 @@
 #include "terrain.h"
 #include "textresource.h"
 
-// The one save-file revision inside the [0x12,0x1e] window that omits the
-// boat record's occupancy/hero-ID tail; type_record_hide_boat::load has to
-// step over it, and the cleanliness floor wants the domain named.
+// Save revision 0x1c omits the occupancy and hero IDs from the boat record.
 const int g_saveVersionBoatFieldsAbsent = 0x1c;
 
 // E:\gamedcs\event_record.cpp:36. Inlined at every construction site: the

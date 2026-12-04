@@ -23,17 +23,6 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
     return AppliesToComputer || gpGame->IsHumanTeam(gpGame->GetTeam(player_id));
 }
 
-// The two campaign runs whose special victory assembles a combination
-// from carried pieces. The ordinals are the engine campaign ids; the
-// titles are provisional readings of the piece sets (7/1 collects the
-// Armor of the Damned triple, 18/8 and 18/9 the two Angelic Alliance
-// triples). File-scope named constants per the hero.cpp
-// kStartLevelCampaign precedent.
-static const int g_armorOfTheDamnedCampaign = CAMPAIGN_AB;
-static const int g_angelicAllianceCampaign = CAMPAIGN_FINAL;
-static const int g_angelicAllianceFirstMap = 8;
-static const int g_angelicAllianceSecondMap = 9;
-
 // Keep the campaign reference, native artifact-vector lifetime, and
 // explicit GetTeam/IsHumanTeam calls (DC line 41). The ordinary path
 // rejects the wrong condition, an absent current player, and a disabled
@@ -46,13 +35,11 @@ MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.21
 bool VictoryConditionStruct::CheckForArtifactWin()
 {
     SCampaign& campaign = gpGame->sCampaign;
-    if ((campaign.iCurrentCampaign == g_armorOfTheDamnedCampaign
-            && campaign.iCurMap == 1)
-        || (campaign.iCurrentCampaign == g_angelicAllianceCampaign
-            && (campaign.iCurMap
-                    == g_angelicAllianceFirstMap
-                || campaign.iCurMap
-                    == g_angelicAllianceSecondMap))) {
+    if ((campaign.iCurrentCampaign == CAMPAIGN_AB
+            && campaign.iCurMap == GAME_SCENARIO_1)
+        || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
+            && (campaign.iCurMap == GAME_SCENARIO_8
+                || campaign.iCurMap == GAME_SCENARIO_9))) {
         if (!gpCurPlayer->IsHuman())
             return false;
 
@@ -60,11 +47,11 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         // spelling is unknown.
         std::vector<TArtifact> pieces;
         pieces.reserve(3);
-        if (campaign.iCurrentCampaign == g_armorOfTheDamnedCampaign) {
+        if (campaign.iCurrentCampaign == CAMPAIGN_AB) {
             pieces.push_back(eArtifactSwordOfHellfire);
             pieces.push_back(eArtifactShieldOfTheDamned);
             pieces.push_back(eArtifactBreastplateOfBrimstone);
-        } else if (campaign.iCurMap == g_angelicAllianceFirstMap) {
+        } else if (campaign.iCurMap == GAME_SCENARIO_8) {
             pieces.push_back(eArtifactCelestialNecklaceOfBliss);
             pieces.push_back(eArtifactSandalsOfTheSaint);
             pieces.push_back(eArtifactHelmOfHeavenlyEnlightenment);
@@ -489,16 +476,6 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
 // retail compares at 0x5f2a40, and the switch's case ORDER is the
 // retail jump-table arm layout (3,7,10,12,9,14,15,17,18,19 - source
 // order IS layout order for a jump-table switch).
-static const int g_map2 = 2;
-static const int g_map3 = 3;
-static const int g_map4 = 4;
-static const int g_map5 = 5;
-static const int g_map6 = 6;
-static const int g_map7 = 7;
-static const int g_map8 = 8;
-static const int g_map9 = 9;
-static const int g_map10 = 10;
-static const int g_map11 = 11;
 
 // Campaign rules protect specific heroes and carried quest artifacts; the
 // ordinary lose-hero condition applies after those rules. DC's older body
@@ -521,14 +498,14 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         const SCampaign& campaign = gpGame->sCampaign;
         switch (campaign.iCurrentCampaign) {
         case CAMPAIGN_GOOD3:
-            if (campaign.iCurMap == g_map2
+            if (campaign.iCurMap == GAME_SCENARIO_2
                 && (loser->id == eHeroLordHaart
                     || loser->portrait == eHeroCatherine))
                 return true;
             break;
         case CAMPAIGN_AB:
-            if ((campaign.iCurMap == g_map6
-                 || campaign.iCurMap == g_map7)
+            if ((campaign.iCurMap == GAME_SCENARIO_6
+                 || campaign.iCurMap == GAME_SCENARIO_7)
                 && (loser->id == eHeroGelu || loser->id == eHeroRoland
                     || loser->id == eHeroCatherine))
                 return true;
@@ -536,8 +513,8 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_FESTIVAL:
             if (loser->id == eHeroKilgor)
                 return true;
-            if ((campaign.iCurMap == 1
-                 || campaign.iCurMap == g_map2)
+            if ((campaign.iCurMap == GAME_SCENARIO_1
+                 || campaign.iCurMap == GAME_SCENARIO_2)
                 && (loser->id == eHeroGird || loser->id == eHeroGurnisson
                     || loser->id == eHeroWystan))
                 return true;
@@ -554,7 +531,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             if (loser->id == eHeroSolmyr)
                 return true;
             map = campaign.iCurMap;
-            if (map == g_map2) {
+            if (map == GAME_SCENARIO_2) {
                 if (loser->HasArtifact(eArtifactOrbOfTheFirmament)
                     || loser->HasArtifact(eArtifactOrbOfDrivingRain)
                     || loser->HasArtifact(eArtifactOrbOfSilt)
@@ -563,7 +540,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                     || loser->HasArtifact(eArtifactSwordOfHellfire))
                     return true;
             }
-            if (map == g_map2 || map == g_map3 || map == g_map4) {
+            if (map == GAME_SCENARIO_2 || map == GAME_SCENARIO_3 || map == GAME_SCENARIO_4) {
                 if (loser->HasArtifact(eArtifactAngelicAlliance))
                     return true;
                 const std::bitset<kNumArtifacts>& components =
@@ -578,38 +555,38 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         }
         case CAMPAIGN_GEM:
             map = campaign.iCurMap;
-            if (map == 1 && loser->id == eHeroClancy)
+            if (map == GAME_SCENARIO_1 && loser->id == eHeroClancy)
                 return true;
-            if (map == g_map2
+            if (map == GAME_SCENARIO_2
                 && (loser->id == eHeroClancy
                     || loser->HasArtifact(eArtifactVampiresCowl)))
                 return true;
-            if (map == g_map3
+            if (map == GAME_SCENARIO_3
                 && (loser->id == eHeroClancy
                     || loser->HasArtifact(eArtifactDeadMansBoots)))
                 return true;
             break;
         case CAMPAIGN_SANDRO:
-            if ((campaign.iCurMap == g_map2
-                 || campaign.iCurMap == g_map3)
+            if ((campaign.iCurMap == GAME_SCENARIO_2
+                 || campaign.iCurMap == GAME_SCENARIO_3)
                 && (loser->id == eHeroSandro || loser->id == eHeroThant))
                 return true;
             break;
         case CAMPAIGN_FINAL:
             map = campaign.iCurMap;
-            if (map == g_map4) {
+            if (map == GAME_SCENARIO_4) {
                 if (loser->id == eHeroYog)
                     return true;
-            } else if (map == g_map5) {
+            } else if (map == GAME_SCENARIO_5) {
                 if (loser->id == eHeroGelu)
                     return true;
-            } else if (map == g_map8) {
+            } else if (map == GAME_SCENARIO_8) {
                 if (loser->id == eHeroGem || loser->id == eHeroGelu)
                     return true;
-            } else if (map == g_map9) {
+            } else if (map == GAME_SCENARIO_9) {
                 if (loser->id == eHeroYog || loser->id == eHeroCragHack)
                     return true;
-            } else if (map == g_map10 || map == g_map11) {
+            } else if (map == GAME_SCENARIO_10 || map == GAME_SCENARIO_11) {
                 if (loser->id == eHeroGem || loser->id == eHeroGelu
                     || loser->id == eHeroCragHack
                     || loser->id == eHeroYog)
@@ -617,8 +594,8 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             }
             break;
         case CAMPAIGN_SECRET:
-            if ((campaign.iCurMap == 0
-                 || campaign.iCurMap == g_map2)
+            if ((campaign.iCurMap == GAME_SCENARIO_0
+                 || campaign.iCurMap == GAME_SCENARIO_2)
                 && loser->id == eHeroSandro)
                 return true;
             break;

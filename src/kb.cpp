@@ -287,10 +287,6 @@ static const int g_dialogIconMaxTextWidth = 110;
 // CalculateNormalDialogSize lays out at most two rows of four icons.
 // Retail dispatches centring through four cases on each row's icon count.
 static const int g_dialogIconMaxRows = 2;
-static const int g_dialogIconRowSingle = 1;
-static const int g_dialogIconRowPair = 2;
-static const int g_dialogIconRowTriple = 3;
-static const int g_dialogIconRowQuad = 4;
 
 VA(0x004ed230, 0x6A)
 DC_ADDRESS(0x0df160, 0x7c)
@@ -910,15 +906,8 @@ char gcWinText[300];
 // VC6 build expands DoNewGame and DoLoadGame into oldmain but retains the
 // three modal leaf helpers below as real functions.  Keep the source
 // boundaries and let /Ob2 make that per-caller decision.
-// The two numeric domains oldmain's end-of-game arm screens on, named
-// here rather than in a shared header because oldmain is their only
-// reader. The value is giEndSequence (kb.obj's cell): remote.cpp writes 0
-// and 1 for lost/won, and the campaign-map arm below writes 2 for "this
-// campaign map was already scored". In the campaign arm, CAMPAIGN_GOOD3
-// and CAMPAIGN_FINAL are the two campaigns whose completion runs the
-// epilogue frame and the congratulations screen with no following page,
-// and CAMPAIGN_CUSTOM offers no next campaign.
-const int g_gameResultLocalPlayerLost = 0;
+// oldmain writes 2 to giEndSequence after a campaign map has already
+// been scored. The ordinary defeat and victory paths write 0 and 1.
 const int g_gameResultCampaignMapScored = 2;
 
 // remote.cpp owns the body (0x51d900); declared here rather than in
@@ -4425,19 +4414,19 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         int rowsLeft = iconRows - i;
         int inRow = (numIcons - firstInRow + rowsLeft - 1) / rowsLeft;
         switch (inRow) {
-        case g_dialogIconRowSingle:
+        case 1:
             dialog_info.icons[firstInRow].m_spriteX =
                 (dialog_info.width
                  - dialog_info.icons[firstInRow].m_spriteWidth) / 2;
             break;
-        case g_dialogIconRowPair:
+        case 2:
             dialog_info.icons[firstInRow].m_spriteX =
                 (dialog_info.width - spacing - 40) / 2
                 - dialog_info.icons[firstInRow].m_spriteWidth;
             dialog_info.icons[firstInRow + 1].m_spriteX =
                 (dialog_info.width + spacing + 40) / 2;
             break;
-        case g_dialogIconRowTriple:
+        case 3:
             dialog_info.icons[firstInRow + 1].m_spriteX =
                 (dialog_info.width
                  - dialog_info.icons[firstInRow + 1].m_spriteWidth) / 2;
@@ -4448,7 +4437,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
                 dialog_info.icons[firstInRow + 1].m_spriteWidth
                 + dialog_info.icons[firstInRow + 1].m_spriteX + 40;
             break;
-        case g_dialogIconRowQuad:
+        case 4:
             dialog_info.icons[firstInRow + 1].m_spriteX =
                 (dialog_info.width - spacing - 40) / 2
                 - dialog_info.icons[firstInRow + 1].m_spriteWidth;
