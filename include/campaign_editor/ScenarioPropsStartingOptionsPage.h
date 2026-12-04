@@ -62,6 +62,10 @@ private:
     void _enableControls(bool bEnable);
     void _setType(int type);
 
+    // The scenario lookup in OnOK and OnSetActive takes the index in EAX,
+    // as on the general page and property sheet.
+    int _getScenarioIndex() const { return _m_scenario; }
+
     const TCampaign& _m_oldCampaign;
     TCampaign& _m_newCampaign;
     int _m_scenario;
