@@ -1,4 +1,10 @@
-# Video API naming and declaration ownership
+# Naming and declaration ownership
+
+The December 4 cleanup checked all 570 distinct `g_` names still used in game and editor source. Each has a native spelling or a recorded reason for its project name. The review records identify objects by their address and readers. For example, `g_leftRightSave` in the button code occupies a different address from the slider’s `iLeftRightSave`. [Global name reviews](../../config/reviews/global-names.tsv) · [Recovered native spellings](../reference/original-names.tsv)
+
+Dreamcast names the eight town-growth offsets `bonus_location`. The town constructor reads the same coordinates for each icon and its label. The marketplace dialog clears `g_tradeAccepted` when it opens, sets it after a successful deal and reads it when choosing the status message. The corresponding Dreamcast flag has no symbol name. [Town and marketplace evidence](../../config/reviews/global-names.tsv)
+
+## Video API review
 
 This review applies the HoMM1/HoMM2 cleanup approach to the shared video API:
 give understood parameters meaningful names, and declare shared functions in
