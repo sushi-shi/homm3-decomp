@@ -7,6 +7,7 @@
 
 #include "dxplay.h"
 #include "inputmgr.h"
+#include "playercount.h"
 #include "textntry.h"
 #include "window.h"
 
@@ -22,11 +23,10 @@ class ds_memsample;
 class CHotSeatMan {
 public:
     enum {
-        MAX_PLAYERS = 8,
         PLAYER_NAME_SIZE = 21
     };
     int playerCount;
-    char names[MAX_PLAYERS][PLAYER_NAME_SIZE];
+    char names[kNumPlayers][PLAYER_NAME_SIZE];
 
     DC_ADDRESS(0x101da8, 0x1c)
     CHotSeatMan() { Clear(); }
@@ -37,7 +37,7 @@ public:
     DC_ADDRESS(0x101dcc, 0x34)
     void AddPlayer(const char* sName)
     {
-        if (playerCount < MAX_PLAYERS) {
+        if (playerCount < kNumPlayers) {
             strcpy(names[playerCount], sName);
             ++playerCount;
         }

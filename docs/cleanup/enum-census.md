@@ -95,7 +95,7 @@ Ledger after the batch: 831 pending, 7 retain, 6 canonical, 1 reuse.
 | Cluster | Decision | Evidence |
 | --- | --- | --- |
 | `CNetPlayerHandler::MAX_PLAYERS` / `EPlayerCount::NUM_PLAYERS` | merged | the class constant was initialised from `NUM_PLAYERS` and bounds the per-seat arrays; 32 uses take `NUM_PLAYERS` |
-| `CHotSeatMan::MAX_PLAYERS` | pending, reuse decided | same eight seats; `remote.h` does not reach `game.h` |
+| `CHotSeatMan::MAX_PLAYERS` | merged | the hot-seat array and its edit widgets use the shared `kNumPlayers` from `playercount.h` |
 | townmgr `EXIT/CANCEL/BUY_BUTTON_ID` (seven blocks) | pending, reuse of `DIALOG_RETURN_CLOSE/CANCEL/OK` decided | `m_dialogReturn = TTownScreenWindow::EXIT_BUTTON_ID` and `m_dialogReturn == TBuyBuildWindow::BUY_BUTTON_ID`: the button id is the reply. Three blocks are blocked by `townManager::Main` and `BuyBuild` (below 100); the other four wait for one batch |
 | `EMapSize` / `EMapDimension` | pending, reuse decided | both case the map header's size field; `EMapSize`'s only uses are in the non-exact `TCampaignBrief::Select` |
 | `ECampaignStartOptionType` / editor `TScenarioOptionsType` | pending | one h3c field; the game's uses are in the non-exact `ScenarioStruct::read` |
@@ -135,7 +135,7 @@ under that rule.
 | `ECampaignSets` / `EGameVersion` | retain apart | a page index passed as a literal; the set window's own ids run the other way |
 | `EFacing`, `ELastAliveSide`, `ECombatWinner`, `ESwapSelectSide` | retain apart | a stack's orientation, `1 - winner`, the combat verdict, the trade screen's source hero |
 | `EFileError` / `ERandomMapResult` | retain apart | two readers' results; only ok and open-failed coincide |
-| `CHotSeatMan::MAX_PLAYERS` | pending | `remote.h` does not reach `game.h`; five of its includers do not either |
+| `CHotSeatMan::MAX_PLAYERS` | merged | the common seat count is available to all users of `remote.h` from `playercount.h` |
 | editor-internal clusters | pending or untouched | per-class aliases already initialised from their owner (`IDD`, `_s_kNumCreatureStacks`, `s_kNumNumTeamsRadios`) need no merge; the map name limits and the two artifact dialogs' slot constants are leads |
 
 Open after the batch, in the order they pay:

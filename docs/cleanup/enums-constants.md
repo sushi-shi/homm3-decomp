@@ -273,8 +273,9 @@ The keymaster flags use `KEY_COLOR_COUNT`. The two monolith pools follow a
 separate eight-colour domain with three variants in old saves. Both shipyards
 compare the same boat count against their construction limit.
 
-The combat results window uses the native army capacity and the moats have
-one entry per battlefield row. The random-map serializer uses its player
+The combat results window uses the native army capacity. The moat table and
+GenerateMap both use the combat manager's grid geometry. The hot-seat player
+name array and edit widgets use the same seat count as the other game windows. The random-map serializer uses its player
 count, original hero count, spell count and the object's mask dimensions.
 The creature animation and trait loaders share spreadsheet section widths.
 The animation sheet ends before the arrow tower. The Complete campaign briefing

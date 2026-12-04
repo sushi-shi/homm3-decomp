@@ -1249,7 +1249,7 @@ void combatManager::GenerateMap()
 {
     int y;
     for (y = 0; y < COMBAT_GRID_ROW_COUNT; y++) {
-        for (int x = 0; x < COMBAT_GRID_COLUMN_COUNT; x++) {
+        for (int x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
             hexcell* tcell = &GetCell(x, y);
             tcell->refX = static_cast<short>(
                 x * 44 + (RowIsOdd(y) ? 22 : 44) + 14);
@@ -1442,7 +1442,7 @@ int combatManager::GetGridIndex(int x, int y) const
             }
         }
     }
-    if (row < 0 || row >= COMBAT_GRID_ROW_COUNT || col < 0 || col >= COMBAT_GRID_COLUMN_COUNT)
+    if (row < 0 || row >= COMBAT_GRID_ROW_COUNT || col < 0 || col >= COMBAT_GRID_ROW_STRIDE)
         return -1;
     return GetHexIndex(col, row);
 }

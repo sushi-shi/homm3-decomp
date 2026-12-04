@@ -178,17 +178,8 @@ enum ECombatSpellRestriction {
 enum ECombatGrid {
     COMBAT_GRID_CELLS = 0xbb,
     COMBAT_GRID_ROW_STRIDE = 0x11,
-    COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1
-};
-
-// Retail's battlefield indexing: eleven rows of seventeen cells, with the
-// first and last column reserved as off-grid borders.
-enum ECombatGridDimensions {
-    // The same geometry cmbtmgr.h's ECombatGrid names.
-    COMBAT_GRID_COLUMN_COUNT = COMBAT_GRID_ROW_STRIDE,
-    COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE,
-    COMBAT_GRID_RIGHT_BORDER_COLUMN = COMBAT_GRID_LAST_COLUMN,
-    COMBAT_GRID_HEX_COUNT = COMBAT_GRID_CELLS
+    COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1,
+    COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE
 };
 
 // The combat command domain: what a click on a combat hex means, and
