@@ -8405,17 +8405,14 @@ void advManager::ForceNewHover()
     }
 }
 
-// The per-speed scroll step. Dreamcast advmgr.obj publishes the static
-// (S_LDATA32 akScrollSpeedInc); retail's ScreenScroll indexes the same
-// three-int row.
-DATA(0x0063a66c) static const int akScrollSpeedInc[3] = { 1, 2, 3 };
-
 // E:\gamedcs\advmgr.cpp:10624
 VA(0x004195c0, 0x258)
 DC_ADDRESS(0x01c7e4, 0x324)
 MAC_ADDRESS(0x019c48, 0x208)  // anchor-callee
 void advManager::ScreenScroll(int iDir, int bChangeMouse)
 {
+    // The per-speed scroll step: Dreamcast's local static (S_LDATA32).
+    DATA(0x0063a66c) static const int akScrollSpeedInc[3] = { 1, 2, 3 };
     gConfig.WindowScrollSpeed =
         limit(0, gConfig.WindowScrollSpeed, 2);
 
