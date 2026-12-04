@@ -1,0 +1,1077 @@
+# homm3 debt --refresh-warnings REPORT...: clang triage classes; an empty verdict is open
+class	code	path	line	message	source	verdict
+sign	-Wsign-compare	include/campaign_editor/RawStream.h	47	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < count)	
+sign	-Wsign-compare	include/campaign_editor/RawStream.h	57	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < sizeof(T))	
+sign	-Wsign-compare	include/campaign_editor/RawStream.h	122	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < count)	
+sign	-Wsign-compare	include/campaign_editor/RawStream.h	132	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < sizeof(T))	
+width	-Wimplicit-int-conversion	include/editor/GameMapMask.h	58	implicit conversion loses integer precision: 'int' to 'unsigned char'	m_bits = m_bits & ~(3 << shift) | state << shift;	
+sign	-Wsign-compare	include/editor/RawStream.h	35	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < sizeof(T))	
+sign	-Wsign-compare	include/editor/RawStream.h	43	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < count)	
+sign	-Wsign-compare	include/editor/RawStream.h	96	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < sizeof(T))	
+sign	-Wsign-compare	include/editor/RawStream.h	104	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < count)	
+sign	-Wsign-compare	include/editor/T16bppBitmap.h	274	comparison of integers of different signs: 'int' and 'unsigned int'	if (x >= this->_m_width || width == 0 || y >= this->_m_height || height == 0)	
+width	-Wimplicit-int-conversion	include/game.h	653	implicit conversion loses integer precision: 'int' to 'signed char'	color[i] = i;	
+width	-Wimplicit-int-conversion	include/game.h	656	implicit conversion loses integer precision: 'int' to 'signed char'	playerPos[i] = i;	
+width	-Wimplicit-int-conversion	include/game.h	657	implicit conversion loses integer precision: 'int' to 'signed char'	canFlipFromToComputer[i] = i;	
+sign	-Wsign-compare	include/game.h	1891	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(id))	
+width	-Wimplicit-int-conversion	include/hero.h	983	implicit conversion loses integer precision: 'int' to 'signed char'	void SetPrimarySkill(int skill, int amount) { stats[skill] = amount; }	
+width	-Wimplicit-int-conversion	include/hero.h	1112	implicit conversion loses integer precision: 'const int' to 'short'	return type_point(targetX, targetY, targetZ);	
+sign	-Wsign-compare	include/includes.h	113	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < Available.size(); ++x)	
+width	-Wimplicit-int-conversion	include/mapcell.h	1389	implicit conversion loses integer precision: 'const unsigned long' to 'short'	inline short ExtraInfoUnion::GetCampfireSize() const { return m_campfireInfo.m_size; }	
+width	-Wimplicit-int-conversion	include/rmg.h	1652	implicit conversion loses integer precision: 'int' to 'short'	m_zoneDistances[column] = distance;	
+width	-Wimplicit-int-conversion	include/rmg_terrain.h	129	implicit conversion loses integer precision: 'int' to 'unsigned short'	inline void setTerrain(s32 value) { m_terrain = value; }	
+width	-Wimplicit-int-conversion	include/rmg_terrain.h	130	implicit conversion loses integer precision: 'int' to 'unsigned short'	inline void setFrame(s32 value) { m_frame = value; }	
+width	-Wimplicit-int-conversion	src/adventuremapwindow.cpp	1226	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (hut.QuestActiveforPlayer(player)) {	
+width	-Wimplicit-int-conversion	src/adventuremapwindow.cpp	1234	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (guard.questActiveforPlayer(player)) {	
+sign	-Wsign-compare	src/advmgr.cpp	857	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < CachedGraphics.size(); i++)	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	959	implicit conversion loses integer precision: 'int' to 'short'	return type_point(map_origin.x + lastHoverX,	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	960	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y + lastHoverY,	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	1863	implicit conversion loses integer precision: 'int' to 'short'	map_origin.x = mapX - HERO_VIEW_TILE_X;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	1864	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y = mapY - HERO_VIEW_TILE_Y;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	1871	implicit conversion loses integer precision: 'int' to 'short'	map_origin.x = MAP_WIDTH - 10;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	1873	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y = MAP_HEIGHT - 9;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	1919	implicit conversion loses integer precision: 'int' to 'short'	map_origin.x = dragX - HERO_VIEW_TILE_X;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	1920	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y = dragY - HERO_VIEW_TILE_Y;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	2179	implicit conversion loses integer precision: 'int' to 'short'	if (cell->PlayerKnowsCell(giCurPlayer))	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	2226	implicit conversion loses integer precision: 'int' to 'short'	if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	3353	implicit conversion loses integer precision: 'long' to 'short'	if (!cell->PlayerKnowsCell(player_id)) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	3486	implicit conversion loses integer precision: 'int' to 'short'	if (cell->PlayerKnowsCell(giCurPlayer)) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	3672	implicit conversion loses integer precision: 'int' to 'short'	last_map_hover.x = map_origin.x + rx;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	3673	implicit conversion loses integer precision: 'int' to 'short'	last_map_hover.y = map_origin.y + ry;	
+uninitialized	-Wconditional-uninitialized	src/advmgr.cpp	3852	variable 'turns' may be uninitialized when used here	mouseOffset = turns;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	3929	implicit conversion loses integer precision: 'int' to 'short'	currCell = GetCell(type_point(x, y, z));	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	4272	implicit conversion loses integer precision: 'int' to 'short'	GetCell(type_point(srcX + cx, srcY + cy, z));	
+sign	-Wsign-compare	src/advmgr.cpp	4606	comparison of integers of different signs: 'int' and 'unsigned int'	for (int row = 0; row <= static_cast<unsigned>(OBJECT_DRAW_LAYER_LAST); ++row) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	4676	implicit conversion loses integer precision: 'int' to 'short'	GetCell(type_point(triggerX, triggerY, z));	
+sign	-Wsign-compare	src/advmgr.cpp	4837	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	5014	implicit conversion loses integer precision: 'int' to 'short'	NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	5239	implicit conversion loses integer precision: 'int' to 'short'	point = type_point(srcX, srcY, z);	
+sign	-Wsign-compare	src/advmgr.cpp	5267	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int numObj = 0; numObj < thisCell->ObjectCellList.size();	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	5290	implicit conversion loses integer precision: 'int' to 'short'	triggerPoint = type_point(triggerX, triggerY, z);	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	5329	implicit conversion loses integer precision: 'int' to 'short'	type_point(srcX, srcY, z));	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	5982	implicit conversion loses integer precision: 'int' to 'short'	type_point mapPoint(map_origin.x + cellX,	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	5983	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y + cellY, z);	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	6277	implicit conversion loses integer precision: 'int' to 'short'	if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	7423	implicit conversion loses integer precision: 'int' to 'short'	type_point point(map_origin.x + cellx, map_origin.y + celly,	
+uninitialized	-Wconditional-uninitialized	src/advmgr.cpp	7464	variable 'window' may be uninitialized when used here	window->x = limit(window->width / 2, cellx * 32,	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	7586	implicit conversion loses integer precision: 'int' to 'unsigned char'	curr->facing = cursorDirection;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	7613	implicit conversion loses integer precision: 'int' to 'signed char'	player->currTown = townId;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	7822	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << pos;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	7831	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << oldPos;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	8473	implicit conversion loses integer precision: 'int' to 'short'	map_origin.x = newMapOriginX;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	8474	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y = newMapOriginY;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	8674	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giSoloPos;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	8905	implicit conversion loses integer precision: 'int' to 'short'	result.x = x;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	8906	implicit conversion loses integer precision: 'int' to 'short'	result.y = y;	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	9157	implicit conversion loses integer precision: 'LONG' (aka 'long') to 'short'	for (pt.y = rect.top; pt.y < rect.bottom; pt.y++) {	
+width	-Wimplicit-int-conversion	src/advmgr.cpp	9158	implicit conversion loses integer precision: 'LONG' (aka 'long') to 'short'	for (pt.x = rect.left; pt.x < rect.right; pt.x++) {	
+width	-Wimplicit-int-conversion	src/advspells.cpp	175	implicit conversion loses integer precision: 'int' to 'short'	NewmapCell* cell = GetCell(type_point(x, y, who->mapZ));	
+uninitialized	-Wconditional-uninitialized	src/advspells.cpp	209	variable 'x' may be uninitialized when used here	theBoat->mapX = x;	
+width	-Wimplicit-int-conversion	src/advspells.cpp	209	implicit conversion loses integer precision: 'int' to 'short'	theBoat->mapX = x;	
+uninitialized	-Wconditional-uninitialized	src/advspells.cpp	210	variable 'y' may be uninitialized when used here	theBoat->mapY = y;	
+width	-Wimplicit-int-conversion	src/advspells.cpp	210	implicit conversion loses integer precision: 'int' to 'short'	theBoat->mapY = y;	
+width	-Wimplicit-int-conversion	src/ai.cpp	1940	implicit conversion loses integer precision: 'int' to 'unsigned char'	shouldMoveToward);	
+sign	-Wsign-compare	src/ai.cpp	2240	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (; i < list.size(); i++) {	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	507	implicit conversion loses integer precision: 'int' to 'short'	creature.amount += currentTown->get_growth_rate(dwelling);	
+sign	-Wsign-compare	src/ai_player.cpp	525	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	valuableCreature < 3 && valuableCreature < creatures.size();	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	879	implicit conversion loses integer precision: 'int' to 'short'	short value = amount * akCreatureTypeTraits[creature_info.type].AI_value;	
+sign	-Wsign-compare	src/ai_player.cpp	891	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	creature >= 0 && creature >= creatures.size() - 2;	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	917	implicit conversion loses integer precision: 'int' to 'short'	long growth = currentTown->get_growth_rate(dwelling);	
+sign	-Wsign-compare	src/ai_player.cpp	1190	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (j + 1 < trade_qty.size()	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	1805	implicit conversion loses integer precision: 'int' to 'short'	current_hero->GetMorale(NULL, false, true),	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	1840	implicit conversion loses integer precision: 'int' to 'short'	short morale = current_hero->GetMorale(NULL, false, true);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	1858	implicit conversion loses integer precision: 'const int' to 'short'	amount = traits->growthRate;	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	1894	implicit conversion loses integer precision: 'int' to 'short'	|| !current_town->can_build(building))	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	1990	implicit conversion loses integer precision: 'int' to 'short'	alignment_count = army->GetAlignments(alignments);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2019	implicit conversion loses integer precision: 'int' to 'short'	short oldAmount = army->numTroops[slot];	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2042	implicit conversion loses integer precision: 'int' to 'short'	short count = adjacent_army->numTroops[source];	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2142	implicit conversion loses integer precision: 'int' to 'short'	morale = currentHero->GetMorale(NULL, false, true);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2179	implicit conversion loses integer precision: 'int' to 'short'	if (value_of_adding_army(type, count, addSlot, false) <= 0) {	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2354	implicit conversion loses integer precision: 'int' to 'short'	slot = index;	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2360	implicit conversion loses integer precision: 'long' to 'short'	slot = choose_weakest_army(	
+sign	-Wsign-compare	src/ai_player.cpp	2467	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2485	implicit conversion loses integer precision: 'long' to 'short'	type, number, slot, false);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2500	implicit conversion loses integer precision: 'long' to 'short'	bestNumber = number;	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2512	implicit conversion loses integer precision: 'int' to 'short'	bestNumber = MaxBuyableCreatures(	
+sign	-Wsign-compare	src/ai_player.cpp	2548	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	for (short source = 0; source < creatures.size(); ++source)	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2714	implicit conversion loses integer precision: 'int' to 'short'	openSlots -= split_army(&currentArmy, slot, enemyMaxValue * 5,	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2757	implicit conversion loses integer precision: 'int' to 'short'	openSlots -= split_army(&currentArmy, slot, enemyMaxValue,	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2758	implicit conversion loses integer precision: 'int' to 'short'	openSlots);	
+sign	-Wsign-compare	src/ai_player.cpp	2944	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	for (short i = 0; i < destinations.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2976	implicit conversion loses integer precision: 'int' to 'short'	topX = max(0L, static_cast<long>(point.x) - 1);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2977	implicit conversion loses integer precision: 'int' to 'short'	topY = max(0L, static_cast<long>(point.y) - 1);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2978	implicit conversion loses integer precision: 'int' to 'short'	short stopX = min(static_cast<long>(point.x) + 2,	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	2980	implicit conversion loses integer precision: 'int' to 'short'	short stopY = min(static_cast<long>(point.y) + 2,	
+sign	-Wsign-compare	src/ai_player.cpp	3179	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	for (i = 0; i < destinations.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	3469	implicit conversion loses integer precision: 'int' to 'short'	point.x = friendly->targetX;	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	3470	implicit conversion loses integer precision: 'int' to 'short'	point.y = friendly->targetY;	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	3669	implicit conversion loses integer precision: 'int' to 'short'	current_hero->targetZ = savedZ;	
+sign	-Wsign-compare	src/ai_player.cpp	3729	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = step; i < path.size(); ++i) {	
+sign	-Wsign-compare	src/ai_player.cpp	3734	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (i == path.size()) {	
+sign	-Wsign-compare	src/ai_player.cpp	3839	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = pathIndex + 1; i < path.size(); ++i) {	
+sign	-Wsign-compare	src/ai_player.cpp	3854	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (atManaSource && savings > 0 && i + 2 == path.size())	
+sign	-Wsign-compare	src/ai_player.cpp	3990	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (long step = 0; step < path.size(); ++step) {	
+sign	-Wsign-compare	src/ai_player.cpp	4038	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (step + 1 >= path.size()	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	4389	implicit conversion loses integer precision: 'int' to 'short'	purchaser.do_purchase(&candidate->heroArmy, candidate->GetMorale(NULL, false, true),	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	5195	implicit conversion loses integer precision: 'int' to 'short'	our_hero->remove_backpack_artifact(backpackSlot);	
+width	-Wimplicit-int-conversion	src/ai_player.cpp	5391	implicit conversion loses integer precision: 'int' to 'short'	source->remove_backpack_artifact(backpackSlot);	
+uninitialized	-Wconditional-uninitialized	src/army.cpp	445	variable 'missileName' may be uninitialized when used here	CSprite* missile = ResourceManager::GetSprite(missileName);	
+uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powX' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	
+uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powY' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	
+sign	-Wsign-compare	src/armygrp.cpp	571	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(m_armies, sizeof(m_armies)) < sizeof(m_armies))	
+sign	-Wsign-compare	src/armygrp.cpp	573	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(numTroops, sizeof(numTroops)) < sizeof(numTroops))	
+sign	-Wsign-compare	src/armygrp.cpp	583	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(m_armies, sizeof(m_armies)) < sizeof(m_armies))	
+sign	-Wsign-compare	src/armygrp.cpp	585	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(numTroops, sizeof(numTroops)) < sizeof(numTroops))	
+width	-Wimplicit-int-conversion	src/armygrp.cpp	790	implicit conversion loses integer precision: 'int' to 'short'	short troops = numTroops[srcIndex];	
+width	-Wimplicit-int-conversion	src/border.cpp	26	implicit conversion loses integer precision: 'int' to 'short'	: widget(x, y, w, h, id, style)	
+width	-Wimplicit-int-conversion	src/border.cpp	70	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/border.cpp	71	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
+width	-Wimplicit-int-conversion	src/border.cpp	192	implicit conversion loses integer precision: 'const int' to 'unsigned short'	y + parentWindow->y, width, height, color);	
+width	-Wimplicit-int-conversion	src/button.cpp	74	implicit conversion loses integer precision: 'int' to 'short'	: widget(x, y, w, h, id, style)	
+width	-Wimplicit-int-conversion	src/button.cpp	203	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/button.cpp	204	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
+width	-Wimplicit-int-conversion	src/button.cpp	218	implicit conversion loses integer precision: 'int' to 'short'	short moveX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/button.cpp	219	implicit conversion loses integer precision: 'int' to 'short'	short moveY = msg.codeY - parentWindow->y;	
+width	-Wimplicit-int-conversion	src/button.cpp	252	implicit conversion loses integer precision: 'int' to 'short'	short rightX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/button.cpp	253	implicit conversion loses integer precision: 'int' to 'short'	short rightY = msg.codeY - parentWindow->y;	
+sign	-Wsign-compare	src/campaign_editor/Campaign.cpp	564	comparison of integers of different signs: 'int' and 'unsigned int'	for (int scenario = 0; scenario < getNumScenarios(); scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/Campaign.cpp	691	comparison of integers of different signs: 'unsigned int' and 'int'	if (other == scenario)	
+sign	-Wsign-compare	src/campaign_editor/Campaign.cpp	722	comparison of integers of different signs: 'unsigned int' and 'int'	if (other != scenario && other != prerequisite && getBDirectPrerequisite(other, scenario))	
+sign	-Wsign-compare	src/campaign_editor/Campaign.cpp	726	comparison of integers of different signs: 'unsigned int' and 'int'	if (other != scenario && other != prerequisite && getBPrerequisite(prerequisite, other))	
+sign	-Wsign-compare	src/campaign_editor/Campaign.cpp	763	comparison of integers of different signs: 'unsigned int' and 'int'	if (other != scenario && other != prerequisite && getBPrerequisite(scenario, other)	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	253	implicit conversion loses integer precision: 'unsigned int' to 'short'	writeValue<short>(*m_pOStream, bonus.getStack().getQuantity());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	260	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, bonus.getBuilding());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	268	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(*m_pOStream, bonus.getArtifact());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	276	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, bonus.getSpell());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	285	implicit conversion loses integer precision: 'const unsigned int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, bonus.getSkills()[i]);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	292	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(*m_pOStream, bonus.getHero());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	293	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, bonus.getSkill());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	294	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, bonus.getLevel());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	301	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, bonus.getResource());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	406	implicit conversion loses integer precision: 'const int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, options.m_player);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	408	implicit conversion loses integer precision: 'unsigned int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, numBonuses);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	424	implicit conversion loses integer precision: 'const int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, choice.m_scenario);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	435	implicit conversion loses integer precision: 'unsigned int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, numChoices);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	438	implicit conversion loses integer precision: 'const int' to 'unsigned char'	writeValue<ubyte>(*m_pOStream, choice.m_player);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	440	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(*m_pOStream, hero);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	577	implicit conversion loses integer precision: 'const int' to 'unsigned char'	writeValue<ubyte>(oStream, m_regionColor);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	578	implicit conversion loses integer precision: 'const int' to 'unsigned char'	writeValue<ubyte>(oStream, m_difficulty);	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	648	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(oStream, campaign.getType());	
+width	-Wimplicit-int-conversion	src/campaign_editor/CampaignDoc.cpp	651	implicit conversion loses integer precision: 'int' to 'unsigned char'	writeValue<ubyte>(oStream, campaign.getMusic());	
+sign	-Wsign-compare	src/campaign_editor/CampaignDoc.cpp	660	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int other = 0; other < campaign.getMapTraits().m_numRegions; other++) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignDoc.cpp	685	comparison of integers of different signs: 'unsigned int' and 'const int'	for (scenario = 0; scenario < campaign.getMapTraits().m_numRegions; scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignDoc.cpp	746	comparison of integers of different signs: 'unsigned int' and 'const int'	for (scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions; scenario++)	
+sign	-Wsign-compare	src/campaign_editor/CampaignDoc.cpp	773	comparison of integers of different signs: 'unsigned int' and 'const int'	for (scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions; scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignDoc.cpp	778	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int other = 0; other < pCampaign->getMapTraits().m_numRegions; other++) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignDoc.cpp	1006	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	155	comparison of integers of different signs: 'unsigned int' and 'const int'	for (scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions; scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	250	comparison of integers of different signs: 'int' and 'unsigned long'	pos = min(info.nPos + 10, kMapSize.cx - info.nPage);	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	294	comparison of integers of different signs: 'int' and 'unsigned long'	pos = min(info.nPos + 10, kMapSize.cy - info.nPage);	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	318	comparison of integers of different signs: 'unsigned int' and 'const int'	if (pCampaign != NULL && _m_toolScenario < pCampaign->getMapTraits().m_numRegions)	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	347	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions;	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	380	comparison of integers of different signs: 'unsigned int' and 'const int'	if (scenario < pCampaign->getMapTraits().m_numRegions	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	401	comparison of integers of different signs: 'unsigned int' and 'const int'	if (scenario < pCampaign->getMapTraits().m_numRegions) {	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	403	comparison of integers of different signs: 'unsigned int' and 'const int'	if (_m_toolScenario < pCampaign->getMapTraits().m_numRegions)	
+sign	-Wsign-compare	src/campaign_editor/CampaignMapWnd.cpp	407	comparison of integers of different signs: 'unsigned int' and 'const int'	} else if (_m_toolScenario < pCampaign->getMapTraits().m_numRegions)	
+sign	-Wsign-compare	src/campaign_editor/CampaignPropsDlg.cpp	100	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	for (item = 0; _m_musicCombo.GetItemData(item) != _m_music; item++)	
+sign	-Wsign-compare	src/campaign_editor/EditCrossoverScenarioOptionDlg.cpp	92	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	for (item = 0; _m_scenarioCombo.GetItemData(item) != getScenario(); item++)	
+sign	-Wsign-compare	src/campaign_editor/EditCrossoverScenarioOptionDlg.cpp	99	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	for (item = 0; _m_playerCombo.GetItemData(item) != getPlayer(); item++)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	352	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_heroCombo.GetItemData(index) != _m_hero)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	467	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	while (_m_creatureCombo.GetItemData(index) != _m_stack.getCreatureType())	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	551	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_buildingCombo.GetItemData(index) != _m_building)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	620	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_artifactCombo.GetItemData(index) != _m_artifact)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	717	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_spellCombo.GetItemData(index) != _m_spell)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	924	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_skillCombo.GetItemData(index) != _m_skill)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	928	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_masteryCombo.GetItemData(index) != _m_mastery)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingBonusDlg.cpp	1039	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_resourceCombo.GetItemData(index) != _m_resource)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingHeroOptionDlg.cpp	100	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	for (item = 0; _m_heroCombo.GetItemData(item) != getHero(); item++)	
+sign	-Wsign-compare	src/campaign_editor/EditStartingHeroOptionDlg.cpp	107	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	for (item = 0; _m_playerCombo.GetItemData(item) != getPlayer(); item++)	
+sign	-Wsign-compare	src/campaign_editor/NewCampaignDlg.cpp	67	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	for (item = 0; _m_mapList.GetItemData(item) != _m_type; item++)	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsGeneralPage.cpp	72	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsGeneralPage.cpp	73	comparison of integers of different signs: 'unsigned int' and 'int'	if (scenario == _m_scenario)	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsGeneralPage.cpp	155	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_regionColorCombo.GetItemData(index) != regionColor)	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsGeneralPage.cpp	175	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_difficultyCombo.GetItemData(index) != difficulty)	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsGeneralPage.cpp	238	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int prerequisite = 0; prerequisite < _m_pCampaign->getMapTraits().m_numRegions;	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsGeneralPage.cpp	240	comparison of integers of different signs: 'unsigned int' and 'int'	if (prerequisite != _m_scenario	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsProloguePage.cpp	61	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_movieCombo.GetItemData(index) != pPrologue->getMovie())	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsProloguePage.cpp	67	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_musicList.GetItemData(index) != pPrologue->getMusic())	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp	664	comparison of integers of different signs: 'unsigned int' and 'const int'	for (unsigned int scenario = 0; scenario < _m_campaign.getMapTraits().m_numRegions; scenario++) {	
+sign	-Wsign-compare	src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp	665	comparison of integers of different signs: 'unsigned int' and 'int'	if (scenario != _m_scenario && _m_campaign.getScenario(scenario).getMap() != NULL) {	
+width	-Wimplicit-int-conversion	src/campaignbrief.cpp	848	implicit conversion loses integer precision: 'int' to 'short'	w->width = mx;	
+width	-Wimplicit-int-conversion	src/campaignbrief.cpp	850	implicit conversion loses integer precision: 'int' to 'short'	w->height = my;	
+sign	-Wsign-compare	src/campaignmap.cpp	688	comparison of integers of different signs: 'unsigned int' and 'const int'	region < akCampaignMapTraits[campaign].m_numRegions;	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	1217	variable 'adjacent' may be uninitialized when used here	if (ValidHex(adjacent)) {	
+width	-Wimplicit-int-conversion	src/cmbtmgr.cpp	1591	implicit conversion loses integer precision: 'int' to 'unsigned char'	return incumbentSpecial;	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	1967	variable 'archerIndex' may be uninitialized when used here	TArcher* archer = &Archers[archerIndex];	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2041	variable 'armyDir' may be uninitialized when used here	< archer->m_sprite->GetNumFrames(armyDir) - 1) {	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2043	variable 'delay' may be uninitialized when used here	DrawFrame(true, true, false, delay, true, true);	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'x' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'y' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'width' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'height' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
+width	-Wimplicit-int-conversion	src/cmbtmgr.cpp	3784	implicit conversion loses integer precision: 'int' to 'short'	dead->remove_backpack_artifact(index);	
+sign	-Wsign-compare	src/combatwindow.cpp	354	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (start < m_combatMessages.size()) {	
+sign	-Wsign-compare	src/combatwindow.cpp	358	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (start + 1 < m_combatMessages.size()) {	
+width	-Wimplicit-int-conversion	src/command.cpp	426	implicit conversion loses integer precision: 'long' to 'short'	&& !gpSearchArray->is_moat(firstHex);	
+width	-Wimplicit-int-conversion	src/command.cpp	429	implicit conversion loses integer precision: 'long' to 'short'	firstHex + currentArmy->OffsetToFront(-1)))	
+width	-Wimplicit-int-conversion	src/command.cpp	444	implicit conversion loses integer precision: 'long' to 'short'	&& !gpSearchArray->is_moat(secondHex);	
+width	-Wimplicit-int-conversion	src/command.cpp	447	implicit conversion loses integer precision: 'long' to 'short'	secondHex + currentArmy->OffsetToFront(-1)))	
+width	-Wimplicit-int-conversion	src/command.cpp	1782	implicit conversion loses integer precision: 'int' to 'short'	Heroes[1]->mana = min(original_mana, Heroes[1]->mana);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	51	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_chance = atoi(resource[column++]);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	54	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_upgradeChance = atoi(resource[column++]);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	66	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_rewardCreatures = atoi(resource[column]);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	71	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_treasureArtifacts = atoi(resource[column++]);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	72	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_minorArtifacts = atoi(resource[column++]);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	73	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_majorArtifacts = atoi(resource[column]);	
+width	-Wimplicit-int-conversion	src/creature_bank.cpp	74	implicit conversion loses integer precision: 'int' to 'signed char'	traits.m_relicArtifacts = atoi(resource[column + 1]);	
+width	-Wimplicit-int-conversion	src/creaturetype.cpp	407	implicit conversion loses integer precision: 'int' to 'short'	traits.horde_growth_rate = atoi(resource[12]);	
+width	-Wimplicit-int-conversion	src/cspriteframe.cpp	169	implicit conversion loses integer precision: 'int' to 'unsigned short'	| (((1 << bBits) - 1) / 2);	
+width	-Wimplicit-int-conversion	src/cspriteframe.cpp	172	implicit conversion loses integer precision: 'int' to 'unsigned short'	| (((1 << bBits) - 1) / 4);	
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	394	variable 'pixel' may be uninitialized when used here	return pixel;	
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	722	variable 'code' may be uninitialized when used here	if (addRight && code != 0)	
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	808	variable 'code' may be uninitialized when used here	if (code != 0) {	
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	809	variable 'control' may be uninitialized when used here	*control |= static_cast<unsigned char>(run - 1);	
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	809	variable 'run' may be uninitialized when used here	*control |= static_cast<unsigned char>(run - 1);	
+sign	-Wsign-compare	src/cspriteframe.cpp	4247	comparison of integers of different signs: 'unsigned int' and 'int'	if (skipped + runLength > sx) {	
+width	-Wimplicit-int-conversion	src/cursor.cpp	429	implicit conversion loses integer precision: 'int' to 'short'	trigger_point.x = curr->mapX + xInc;	
+width	-Wimplicit-int-conversion	src/cursor.cpp	470	implicit conversion loses integer precision: 'int' to 'unsigned char'	curr->facing = direction;	
+width	-Wimplicit-int-conversion	src/cursor.cpp	584	implicit conversion loses integer precision: 'THeroID' to 'unsigned char'	CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());	
+width	-Wimplicit-int-conversion	src/cursor.cpp	584	implicit conversion loses integer precision: 'int' to 'signed char'	CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	719	implicit conversion loses integer precision: 'const int' to 'signed char'	target->SSLevel[m_skill] = m_level;	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	976	variable 'bonus' may be uninitialized when used here	bonus->read(file);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	1360	implicit conversion loses integer precision: 'int' to 'unsigned char'	newSetup.PortraitNumber = newHeroId;	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	1787	implicit conversion loses integer precision: 'int' to 'short'	type_point lossHero(gpGame->sMapHeader.m_lossCondition.HeroX,	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	1788	implicit conversion loses integer precision: 'int' to 'short'	gpGame->sMapHeader.m_lossCondition.HeroY,	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	1789	implicit conversion loses integer precision: 'int' to 'short'	gpGame->sMapHeader.m_lossCondition.HeroZ);	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	1809	variable 'placeholder' may be uninitialized when used here	placeStartingHero(placeholder);	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2643	variable 'speechEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(speechEnd)	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2646	variable 'textEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(textEnd)	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2649	variable 'videoEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(videoEnd)	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	2712	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_completeOrder);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	2713	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_index);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	2807	implicit conversion loses integer precision: 'int' to 'signed char'	m_crossoverArrayIndex = scenario.m_index;	
+sign	-Wsign-compare	src/customcampaign.cpp	2810	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (index = 0; index < m_mapScores.size(); ++index) {	
+sign	-Wsign-compare	src/customcampaign.cpp	2818	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (index = 0; index < assigned_carryover.size(); ++index) {	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3239	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, iCurrentCampaign);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3240	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, NumMapRegions);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3242	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, briefing_choice);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3248	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	writeValue<char>(outfile, m_mapScores.size());	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3256	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	writeValue<char>(outfile, carryover_pool.size());	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3260	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	writeValue<char>(outfile, heroPool.size());	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3275	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, artifactPool[whichArtifact].spell);	
+width	-Wimplicit-int-conversion	src/customcampaign.cpp	3280	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	writeValue<char>(outfile, assigned_carryover.size());	
+sign	-Wsign-compare	src/customcampaignwindow.cpp	204	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	&& i < m_campaignHeaders.size() + m_firstVisible; i++) {	
+sign	-Wsign-compare	src/customcampaignwindow.cpp	229	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (index >= m_campaignHeaders.size()) {	
+sign	-Wsign-compare	src/customcampaignwindow.cpp	272	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (index >= m_campaignHeaders.size())	
+width	-Wimplicit-int-conversion	src/drawing.cpp	856	implicit conversion loses integer precision: 'int' to 'signed char'	tcell.background_offset = offset;	
+sign	-Wsign-compare	src/drawing.cpp	878	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < oldHexes.size(); ++i) {	
+sign	-Wsign-compare	src/drawing.cpp	884	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < hexes.size(); ++i) {	
+sign	-Wsign-compare	src/drawing.cpp	905	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < hexes.size(); ++i)	
+width	-Wimplicit-int-conversion	src/drawing.cpp	1385	implicit conversion loses integer precision: 'int' to 'unsigned short'	x, y, isFlipped, iColor);	
+uninitialized	-Wconditional-uninitialized	src/drawing.cpp	2046	variable 'x' may be uninitialized when used here	screen, x, y, false, (traits.m_flags >> 8) & 1);	
+uninitialized	-Wconditional-uninitialized	src/drawing.cpp	2046	variable 'y' may be uninitialized when used here	screen, x, y, false, (traits.m_flags >> 8) & 1);	
+sign	-Wsign-compare	src/editor/ArmyDlg.cpp	92	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; stack.m_typeCombo.GetItemData(index) != eCreatureNone; index++)	
+sign	-Wsign-compare	src/editor/ArmyDlg.cpp	142	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; _m_aStackData[stackNum].m_typeCombo.GetItemData(index) != eCreatureNone; index++)	
+sign	-Wsign-compare	src/editor/ArmyDlg.cpp	204	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; typeCombo.GetItemData(index) != _m_army[stackNum].getCreatureType(); index++)	
+sign	-Wsign-compare	src/editor/ArmyDlg.cpp	248	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; typeCombo.GetItemData(index) != creatureType; index++)	
+sign	-Wsign-compare	src/editor/ArmyDlg.cpp	268	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; typeCombo.GetItemData(index) != eCreatureNone; index++)	
+sign	-Wsign-compare	src/editor/BlackBoxPropsContentsPage.cpp	762	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TSecondarySkill'	while (_m_typeCombo.GetItemData(index) != _m_record.getType())	
+sign	-Wsign-compare	src/editor/BlackBoxPropsContentsPage.cpp	1185	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'SpellID' (aka 'int')	while (_m_list.GetItemData(index) != _m_spell)	
+sign	-Wsign-compare	src/editor/EditArtifactDlg.cpp	81	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TArtifact'	if (_m_artifactCombo.GetItemData(index) == _m_artifact)	
+sign	-Wsign-compare	src/editor/EditCreatureStackDlg.cpp	107	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	while (_m_typeCombo.GetItemData(index) != _m_stack.getCreatureType())	
+sign	-Wsign-compare	src/editor/EditRewardDlg.cpp	669	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TSecondarySkill'	for (index = 0; _m_skillCombo.GetItemData(index) != reward.getSkill(); index++)	
+sign	-Wsign-compare	src/editor/EditRewardDlg.cpp	672	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TSkillMastery'	for (index = 0; _m_masteryCombo.GetItemData(index) != reward.getMastery(); index++)	
+sign	-Wsign-compare	src/editor/EditRewardDlg.cpp	733	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TArtifact'	for (index = 0; _m_artifactCombo.GetItemData(index) != reward.getArtifact(); index++)	
+sign	-Wsign-compare	src/editor/EditRewardDlg.cpp	782	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'SpellID' (aka 'int')	for (index = 0; _m_spellCombo.GetItemData(index) != reward.getSpell(); index++)	
+sign	-Wsign-compare	src/editor/EditRewardDlg.cpp	855	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; _m_creatureCombo.GetItemData(index) != creatureStack.getCreatureType(); index++)	
+sign	-Wsign-compare	src/editor/EditTimedEventGeneralPage.cpp	220	comparison of integers of different signs: 'int' and 'unsigned int'	if (day < 1 || day > kNumDaysPerYear * 2) {	
+width	-Wimplicit-int-conversion	src/editor/GUIGameObject.cpp	1002	implicit conversion loses integer precision: 'int' to 'ubyte' (aka 'unsigned char')	TGUIGameObject::TGUIGameObject(const TObjectType& objType) : TGameObject(objType), _m_animOffset(rand())	
+width	-Wimplicit-int-conversion	src/editor/GUIGameObject.cpp	1007	implicit conversion loses integer precision: 'int' to 'ubyte' (aka 'unsigned char')	TGUIGameObject::TGUIGameObject(const TGUIGameObject& other) : TGameObject(other), _m_animOffset(rand())	
+sign	-Wsign-compare	src/editor/GameMap.cpp	1270	comparison of integers of different signs: 'unsigned int' and 'long'	for (unsigned int event = 0; event < numTimedEvents; event++)	
+sign	-Wsign-compare	src/editor/GameMap.cpp	1815	comparison of integers of different signs: 'unsigned int' and 'int'	while (pLinkable->getLinkID() != linkID)	
+sign	-Wsign-compare	src/editor/GameMap.cpp	2656	comparison of integers of different signs: 'int' and 'unsigned int'	if (n != loc.x())	
+sign	-Wsign-compare	src/editor/GameMap.cpp	2665	comparison of integers of different signs: 'int' and 'unsigned int'	if (n != loc.y())	
+sign	-Wsign-compare	src/editor/GameMap.cpp	2674	comparison of integers of different signs: 'int' and 'unsigned int'	if (n != layerNum)	
+uninitialized	-Wconditional-uninitialized	src/editor/GameMap.cpp	4027	variable 'pResult' may be uninitialized when used here	if (pResult == NULL)	
+width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	166	implicit conversion loses integer precision: 'const int' to 'signed char'	writeValue<signed char>(stream, data.m_type);	
+width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	176	implicit conversion loses integer precision: 'const TArtifact' to 'signed char'	writeValue<signed char>(stream, data.m_aquireArtifact.m_artifact);	
+width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	183	implicit conversion loses integer precision: 'const TCreatureType' to 'unsigned char'	writeValue<unsigned char>(stream, data.m_accumulateCreature.m_creatureType);	
+width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	193	implicit conversion loses integer precision: 'const int' to 'signed char'	writeValue<signed char>(stream, data.m_upgradeTown.m_hallLevel);	
+width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	194	implicit conversion loses integer precision: 'const int' to 'signed char'	writeValue<signed char>(stream, data.m_upgradeTown.m_castleLevel);	
+width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	209	implicit conversion loses integer precision: 'const TArtifact' to 'unsigned char'	writeValue<unsigned char>(stream, data.m_transportArtifact.m_artifact);	
+width	-Wimplicit-int-conversion	src/editor/Hero.cpp	818	implicit conversion loses integer precision: 'const THeroID' to 'unsigned char'	return _m_heroID;	
+sign	-Wsign-compare	src/editor/HeroPlaceholderPropsDlg.cpp	127	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TPlayer'	while (_m_ownerCombo.GetItemData(index) != _m_pNewPlaceholder->getOwner())	
+sign	-Wsign-compare	src/editor/HeroPlaceholderPropsDlg.cpp	150	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'THeroID'	while (_m_heroCombo.GetItemData(index) != heroID)	
+sign	-Wsign-compare	src/editor/HeroPropsGeneralPage.cpp	408	comparison of integers of different signs: 'int' and 'const unsigned int'	if (portrait >= 0 && portrait < g_kNumPortraits) {	
+sign	-Wsign-compare	src/editor/HeroPrototypePropsGeneralPage.cpp	355	comparison of integers of different signs: 'int' and 'const unsigned int'	if (portrait >= 0 && portrait < g_kNumPortraits) {	
+width	-Wimplicit-int-conversion	src/editor/MFCFileBuf.cpp	119	implicit conversion loses integer precision: 'int' to 'char'	*pptr() = c;	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	503	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (!(extent.left() < cells.right && extent.top() < cells.bottom && extent.right() > cells.left	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	504	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	&& extent.bottom() > cells.top))	
+uninitialized	-Wconditional-uninitialized	src/editor/MapEditWnd.cpp	538	variable 'runStart' may be uninitialized when used here	InvalidateRect(CRect(CPoint((runStart - _m_viewPos.x) * tileSize, y),	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	596	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (extent.left() < viewRect.left || extent.top() < viewRect.top || extent.right() > viewRect.right	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	597	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	|| extent.bottom() > viewRect.bottom) {	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1028	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	if (cells.right > width)	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1030	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	if (cells.bottom > height)	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1146	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	for (unsigned int x = cells.left, xPos = (x - _m_viewPos.x) * tileSize; x < cells.right;	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1153	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	for (unsigned int y = cells.top, yPos = (y - _m_viewPos.y) * tileSize; y < cells.bottom;	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1176	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (top + cellHeight > rect.bottom)	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1186	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (left + cellWidth > rect.right)	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1402	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	viewRect.right = viewRect.left + (clientRect.Width() + tileSize - 1) / tileSize < _m_pMap->getWidth()	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1405	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	viewRect.bottom = viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize < _m_pMap->getHeight()	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1552	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (newPos != _m_viewPos.x)	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1595	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (newPos != _m_viewPos.y)	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1847	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	if (!(cell.x < _m_pMap->getWidth() && cell.y < _m_pMap->getHeight()))	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1903	comparison of integers of different signs: 'int' and 'unsigned int'	if (scrollLines > 0 || scrollLines == WHEEL_PAGESCROLL) {	
+sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1908	comparison of integers of different signs: 'int' and 'unsigned int'	int delta = scrollLines != WHEEL_PAGESCROLL && static_cast<UINT>(scrollLines) < scrollInfo.nPage	
+sign	-Wsign-compare	src/editor/MapSpecsPlayerSpecsPage.cpp	352	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TPlayer'	for (index = 0; _m_playerCombo.GetItemData(index) != _m_curPlayer; index++)	
+sign	-Wsign-compare	src/editor/MapSpecsPlayerSpecsPage.cpp	434	comparison of integers of different signs: 'unsigned int' and 'TPlayer'	if (player == _m_curPlayer)	
+sign	-Wsign-compare	src/editor/MapSpecsVictoryCondPage.cpp	486	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TArtifact'	for (index = 0; _m_artifactCombo.GetItemData(index) != vc.getArtifact(); index++)	
+sign	-Wsign-compare	src/editor/MapSpecsVictoryCondPage.cpp	567	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; _m_creatureCombo.GetItemData(index) != vc.getCreatureType(); index++)	
+sign	-Wsign-compare	src/editor/MapSpecsVictoryCondPage.cpp	1053	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'const TArtifact'	for (index = 0; _m_artifactCombo.GetItemData(index) != vc.getArtifact(); index++)	
+sign	-Wsign-compare	src/editor/MonsterPropsTreasurePage.cpp	114	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TArtifact'	while (_m_artifactCombo.GetItemData(index) != _m_artifact)	
+sign	-Wsign-compare	src/editor/NewMapDlg.cpp	274	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_humanTeamsCombo.GetItemData(--index) > maxHumanTeamCount);	
+sign	-Wsign-compare	src/editor/NewMapDlg.cpp	291	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_computerPlayersCombo.GetItemData(--index) > maxComputerPlayerCount);	
+sign	-Wsign-compare	src/editor/NewMapDlg.cpp	338	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'int'	while (_m_computerTeamsCombo.GetItemData(--index) > maxComputerTeamCount);	
+sign	-Wsign-compare	src/editor/ObjectPaletteWnd.cpp	391	comparison of integers of different signs: 'int' and 'UINT' (aka 'unsigned int')	delta = info.nPos > info.nPage ? info.nPage : info.nPos;	
+sign	-Wsign-compare	src/editor/ObjectPaletteWnd.cpp	395	comparison of integers of different signs: 'int' and 'UINT' (aka 'unsigned int')	delta = maxPos - info.nPos > info.nPage ? -info.nPage : info.nPos - maxPos;	
+width	-Wimplicit-int-conversion	src/editor/ObjectSpecializations.cpp	150	implicit conversion loses integer precision: 'int' to 'char'	*pName = tolower(*pName);	
+sign	-Wsign-compare	src/editor/OptionsDlg.cpp	127	comparison of integers of different signs: 'int' and 'const unsigned int'	if (minutes < 1 || minutes > SOptions::kMaxAutosaveMinutes) {	
+width	-Wimplicit-int-conversion	src/editor/QuestLocation.cpp	124	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	writeValue<unsigned char>(*_m_pOStream, quest.getArtifacts().size());	
+width	-Wimplicit-int-conversion	src/editor/QuestLocation.cpp	130	implicit conversion loses integer precision: 'const TArtifact' to 'unsigned char'	writeValue<unsigned char>(*_m_pOStream, *pArtifact);	
+width	-Wimplicit-int-conversion	src/editor/QuestLocation.cpp	140	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	writeValue<unsigned char>(*_m_pOStream, quest.getCreatures().size());	
+width	-Wimplicit-int-conversion	src/editor/QuestLocation.cpp	144	implicit conversion loses integer precision: 'const int' to 'unsigned short'	writeValue<unsigned short>(*_m_pOStream, pCreature->second);	
+sign	-Wsign-compare	src/editor/QuestLocationPropsDlg.cpp	663	comparison of integers of different signs: 'unsigned int' and 'int'	if (deadline != -1) {	
+sign	-Wsign-compare	src/editor/QuestLocationPropsDlg.cpp	817	comparison of integers of different signs: 'int' and 'unsigned int'	if (month < 1 || month > unsigned(_s_kMaxDeadlineMonths)) {	
+sign	-Wsign-compare	src/editor/QuestLocationPropsDlg.cpp	831	comparison of integers of different signs: 'int' and 'const unsigned int'	if (week < 1 || week > kNumWeeksPerMonth) {	
+sign	-Wsign-compare	src/editor/QuestLocationPropsDlg.cpp	845	comparison of integers of different signs: 'int' and 'const unsigned int'	if (day < 1 || day > kNumDaysPerWeek) {	
+sign	-Wsign-compare	src/editor/ScholarPropsDlg.cpp	98	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TSecondarySkill'	while (_m_secondarySkillCombo.GetItemData(index) != _m_secondarySkill)	
+sign	-Wsign-compare	src/editor/ScholarPropsDlg.cpp	107	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'ESpellId'	while (_m_spellCombo.GetItemData(index) != _m_spell)	
+sign	-Wsign-compare	src/editor/ShrinePropsDlg.cpp	89	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'ESpellId'	while (_m_spellList.GetItemData(index) != _m_spell)	
+sign	-Wsign-compare	src/editor/SpellScrollPropsGeneralPage.cpp	68	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'ESpellId'	while (_m_spellCombo.GetItemData(index) != _m_spell)	
+width	-Wimplicit-int-conversion	src/editor/T16bppPalette.cpp	24	implicit conversion loses integer precision: 'int' to 'unsigned short'	| ((rgb.blue >> (8 - Format::blueBits())) << Format::blueShift());	
+sign	-Wsign-compare	src/editor/TileVRuler.cpp	211	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	int bottom = min(textPos.y + textSize.cy, _m_width);	
+sign	-Wsign-compare	src/editor/Town.cpp	221	comparison of integers of different signs: 'unsigned int' and 'long'	for (unsigned int event = 0; event < numEvents; event++)	
+width	-Wimplicit-int-conversion	src/editor/Town.cpp	414	implicit conversion loses integer precision: 'int' to 'unsigned char'	unsigned char mask = 1 << building % 8;	
+sign	-Wsign-compare	src/editor/TownPropsSpellsPage.cpp	47	comparison of integers of different signs: 'int' and 'unsigned int'	if (!(traits.m_flags & 0x2000) && traits.m_schoolBits != 0 && traits.m_level - 1 == level) {	
+sign	-Wsign-compare	src/editor/random_object_placer.cpp	71	comparison of integers of different signs: 'unsigned int' and 'int'	for (loc.y(0); loc.y() < pMap->getHeight(); loc.y(loc.y() + 1)) {	
+sign	-Wsign-compare	src/editor/random_object_placer.cpp	72	comparison of integers of different signs: 'unsigned int' and 'int'	for (loc.x(0); loc.x() < pMap->getWidth(); loc.x(loc.x() + 1)) {	
+sign	-Wsign-compare	src/editor/random_object_placer.cpp	114	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int row = 0; row < prototype->getHeight(); row++) {	
+sign	-Wsign-compare	src/editor/random_object_placer.cpp	117	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int col = 0; col < prototype->getWidth(); col++) {	
+uninitialized	-Wconditional-uninitialized	src/editor/random_object_placer.cpp	152	variable 'pRule' may be uninitialized when used here	pProperties->m_placementRule = pRule;	
+sign	-Wsign-compare	src/editor/random_object_placer.cpp	194	comparison of integers of different signs: 'unsigned int' and 'int'	for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {	
+sign	-Wsign-compare	src/editor/random_object_placer.cpp	198	comparison of integers of different signs: 'unsigned int' and 'int'	for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {	
+width	-Wimplicit-int-conversion	src/event_record.cpp	35	implicit conversion loses integer precision: 'int' to 'signed char'	m_playerId = giCurPlayer;	
+width	-Wimplicit-int-conversion	src/event_record.cpp	71	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << new_player;	
+width	-Wimplicit-int-conversion	src/event_record.cpp	458	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_previousOccupyingHero);	
+width	-Wimplicit-int-conversion	src/event_record.cpp	459	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_occupyingHero);	
+width	-Wimplicit-int-conversion	src/event_record.cpp	659	implicit conversion loses integer precision: 'long' to 'short'	cell->objectIndex = m_objectIndex;	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1009	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'short'	short count = m_changes.size();	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1025	implicit conversion loses integer precision: 'int' to 'short'	change.x = x;	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1026	implicit conversion loses integer precision: 'int' to 'short'	change.y = y;	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1027	implicit conversion loses integer precision: 'int' to 'short'	change.z = z;	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1074	implicit conversion loses integer precision: 'long' to 'signed char'	CMCClaimMine msg(id, new_owner);	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1076	implicit conversion loses integer precision: 'long' to 'char'	recorded_events.push_back(new type_record_claim_mine(id, new_owner));	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1085	implicit conversion loses integer precision: 'long' to 'signed char'	CMCClaimTown msg(id, new_owner);	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1087	implicit conversion loses integer precision: 'long' to 'char'	recorded_events.push_back(new type_record_claim_town(id, new_owner));	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1149	implicit conversion loses integer precision: 'int' to 'char'	recorded_events.push_back(new type_record_move_hero(current_hero, direction,	
+sign	-Wsign-compare	src/event_record.cpp	1287	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	while (i < recorded_events.size() && recorded_events[i]->get_player_id() != player_id)	
+sign	-Wsign-compare	src/event_record.cpp	1289	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i == recorded_events.size())	
+sign	-Wsign-compare	src/event_record.cpp	1291	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	while (i < recorded_events.size() && recorded_events[i]->get_player_id() == player_id)	
+width	-Wimplicit-int-conversion	src/event_record.cpp	1360	implicit conversion loses integer precision: 'int' to 'char'	set_player(savedPlayer);	
+width	-Wimplicit-int-conversion	src/events.cpp	695	implicit conversion loses integer precision: 'int' to 'unsigned char'	current_hero->facing = cursorDirection;	
+width	-Wimplicit-int-conversion	src/events.cpp	869	implicit conversion loses integer precision: 'int' to 'char'	resourceName[0] = tolower(resourceName[0]);	
+sign	-Wsign-compare	src/events.cpp	1111	comparison of integers of different signs: 'size_type' (aka 'unsigned int') and 'long'	if (rewards.size() >= threshold) {	
+sign	-Wsign-compare	src/events.cpp	1218	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < BlackBox->SecondarySkills.size(); i++) {	
+sign	-Wsign-compare	src/events.cpp	1316	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < BlackBox->Artifacts.size(); i++) {	
+sign	-Wsign-compare	src/events.cpp	1333	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < BlackBox->Spells.size(); i++) {	
+width	-Wimplicit-int-conversion	src/events.cpp	1390	implicit conversion loses integer precision: 'long' to 'short'	AI_join_decision(current_hero, type, amount);	
+sign	-Wsign-compare	src/events.cpp	2290	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < spellsLearned.size(); i++) {	
+sign	-Wsign-compare	src/events.cpp	2297	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i == spellsLearned.size() - 1)	
+sign	-Wsign-compare	src/events.cpp	2313	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < spellsTaught.size(); i++) {	
+sign	-Wsign-compare	src/events.cpp	2320	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i == spellsTaught.size() - 1)	
+width	-Wimplicit-int-conversion	src/events.cpp	2517	implicit conversion loses integer precision: 'int' to 'short'	currentHero->mana = cap;	
+width	-Wimplicit-int-conversion	src/events.cpp	2894	implicit conversion loses integer precision: 'unsigned long' to 'short'	TCreatureType(cell->objectIndex), cell->m_extraInfo);	
+width	-Wimplicit-int-conversion	src/events.cpp	2981	implicit conversion loses integer precision: 'int' to 'char'	prompt[0] = tolower(prompt[0]);	
+width	-Wimplicit-int-conversion	src/events.cpp	3837	implicit conversion loses integer precision: 'int' to 'short'	if (!AI_bribe_monsters(current_hero, cell, monType, numMons, cost))	
+width	-Wimplicit-int-conversion	src/events.cpp	3869	implicit conversion loses integer precision: 'int' to 'short'	AI_join_decision(current_hero, monType, numMons);	
+width	-Wimplicit-int-conversion	src/events.cpp	3963	implicit conversion loses integer precision: 'int' to 'short'	short likeModifier = get_like_modifier(current_hero, monType);	
+width	-Wimplicit-int-conversion	src/events.cpp	3965	implicit conversion loses integer precision: 'int' to 'short'	short forceModifier = get_force_modifier(strengthRatio);	
+width	-Wimplicit-int-conversion	src/events.cpp	3970	implicit conversion loses integer precision: 'int' to 'short'	diplomacy = cappedDiplomacy;	
+width	-Wimplicit-int-conversion	src/events.cpp	4100	implicit conversion loses integer precision: 'int' to 'short'	if (cell->PlayerKnowsCell(giCurPlayer))	
+width	-Wimplicit-int-conversion	src/events.cpp	4631	implicit conversion loses integer precision: 'int' to 'short'	map_origin.x = x - 9;	
+width	-Wimplicit-int-conversion	src/events.cpp	4632	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y = y - 8;	
+width	-Wimplicit-int-conversion	src/events.cpp	4633	implicit conversion loses integer precision: 'int' to 'short'	map_origin.z = z;	
+sign	-Wsign-compare	src/events.cpp	5061	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (objectIndex >= map->Objects.size())	
+width	-Wimplicit-int-conversion	src/events.cpp	5823	implicit conversion loses integer precision: 'int' to 'signed char'	gpGame->sMapHeader.m_lossCondition.playerLoser = owner;	
+width	-Wimplicit-int-conversion	src/events.cpp	5949	implicit conversion loses integer precision: 'int' to 'signed char'	winner = DoCombat(point, leftHero, leftArmyGroup, rightPlayer,	
+width	-Wimplicit-int-conversion	src/events.cpp	6021	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_winner);	
+width	-Wimplicit-int-conversion	src/events.cpp	6024	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_leftOwner);	
+width	-Wimplicit-int-conversion	src/events.cpp	6026	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_rightOwner);	
+uninitialized	-Wsometimes-uninitialized	src/events.cpp	6331	variable 'loser' is used uninitialized whenever 'if' condition is false	} else if (winner == 1) {	
+uninitialized	-Wsometimes-uninitialized	src/events.cpp	6331	variable 'winningPlayer' is used uninitialized whenever 'if' condition is false	} else if (winner == 1) {	
+width	-Wimplicit-int-conversion	src/events.cpp	6466	implicit conversion loses integer precision: 'int' to 'signed char'	*iWinner = pCombatInitMsg->m_winner;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	228	implicit conversion loses integer precision: 'const int' to 'short'	type_point to(destX, destY, start.z);	
+sign	-Wsign-compare	src/findpath.cpp	379	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (middle >= queue.size())	
+width	-Wimplicit-int-conversion	src/findpath.cpp	570	implicit conversion loses integer precision: 'long' to 'unsigned short'	dest.move_left = source.move_left - cost;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	575	implicit conversion loses integer precision: 'long' to 'unsigned short'	dest.move_left = sea_movement;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	670	implicit conversion loses integer precision: 'long' to 'unsigned short'	dest.move_left = land_movement;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	765	implicit conversion loses integer precision: 'long' to 'unsigned short'	boatCell.move_left = sea_movement;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	804	implicit conversion loses integer precision: 'long' to 'unsigned short'	dest.move_left = land_movement - cost;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	839	implicit conversion loses integer precision: 'int' to 'short'	&& !is_moat(adjacent))	
+width	-Wimplicit-int-conversion	src/findpath.cpp	1193	implicit conversion loses integer precision: 'long' to 'short'	moat = is_moat(adjacent);	
+width	-Wimplicit-int-conversion	src/findpath.cpp	1197	implicit conversion loses integer precision: 'long' to 'short'	if (is_moat(adjacent) && adjacent != front)	
+width	-Wimplicit-int-conversion	src/findpath.cpp	1199	implicit conversion loses integer precision: 'long' to 'short'	if (is_moat(tail) && tail != hex)	
+width	-Wimplicit-int-conversion	src/findpath.cpp	1290	implicit conversion loses integer precision: 'int' to 'short'	currentPathCell.x = index;	
+width	-Wimplicit-int-conversion	src/findpath.cpp	1294	implicit conversion loses integer precision: 'int' to 'unsigned short'	currentPathCell.cost = cost;	
+sign	-Wsign-compare	src/findpath.cpp	1297	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (middle < queue.size()) {	
+width	-Wimplicit-int-conversion	src/game.cpp	370	implicit conversion loses integer precision: 'TCreatureType' to 'char'	writeValue<char>(outfile, type[slot]);	
+width	-Wimplicit-int-conversion	src/game.cpp	437	implicit conversion loses integer precision: 'long' to 'signed char'	playerOwner = owner;	
+width	-Wimplicit-int-conversion	src/game.cpp	482	implicit conversion loses integer precision: 'const int' to 'short'	population[i] = akCreatureTypeTraits[type[i]].growthRate;	
+sign	-Wsign-compare	src/game.cpp	534	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (mineId = 0; mineId < minePool.size(); ++mineId) {	
+sign	-Wsign-compare	src/game.cpp	550	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (townId = 0; townId < townPool.size(); ++townId) {	
+width	-Wimplicit-int-conversion	src/game.cpp	693	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	char_buffer = signPool.size();	
+sign	-Wsign-compare	src/game.cpp	698	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < signPool.size(); ++x) {	
+sign	-Wsign-compare	src/game.cpp	754	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(unsigned char))	
+width	-Wimplicit-int-conversion	src/game.cpp	772	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	uchar_buffer = minePool.size();	
+sign	-Wsign-compare	src/game.cpp	777	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < minePool.size(); ++x) {	
+width	-Wimplicit-int-conversion	src/game.cpp	868	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	uchar_buffer = garrisonPool.size();	
+sign	-Wsign-compare	src/game.cpp	873	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < garrisonPool.size(); ++x) {	
+sign	-Wsign-compare	src/game.cpp	924	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(uchar_buffer))	
+sign	-Wsign-compare	src/game.cpp	942	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushort_buffer))	
+sign	-Wsign-compare	src/game.cpp	947	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char_buffer))	
+width	-Wimplicit-int-conversion	src/game.cpp	968	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	uchar_buffer = boatPool.size();	
+sign	-Wsign-compare	src/game.cpp	973	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < boatPool.size(); ++x) {	
+width	-Wimplicit-int-conversion	src/game.cpp	995	implicit conversion loses integer precision: 'int' to 'unsigned short'	ushort_buffer = boatPool[x].occupying_hero;	
+sign	-Wsign-compare	src/game.cpp	997	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned short))	
+sign	-Wsign-compare	src/game.cpp	1040	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(obeliskPool))	
+sign	-Wsign-compare	src/game.cpp	1274	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))	
+sign	-Wsign-compare	src/game.cpp	1294	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, number) < sizeof(number))	
+sign	-Wsign-compare	src/game.cpp	1309	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, flags) < sizeof(flags))	
+sign	-Wsign-compare	src/game.cpp	1313	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, flag) < sizeof(flag))	
+sign	-Wsign-compare	src/game.cpp	1396	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(puzzle_guess))	
+sign	-Wsign-compare	src/game.cpp	1415	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char))	
+sign	-Wsign-compare	src/game.cpp	1440	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned long))	
+sign	-Wsign-compare	src/game.cpp	1445	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned char))	
+width	-Wimplicit-int-conversion	src/game.cpp	1508	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	unsigned char townCount = townPool.size();	
+sign	-Wsign-compare	src/game.cpp	1510	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(townCount))	
+sign	-Wsign-compare	src/game.cpp	1512	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < townPool.size(); ++x) {	
+width	-Wimplicit-int-conversion	src/game.cpp	1744	implicit conversion loses integer precision: 'int' to 'char'	cName[0] = toupper(cName[0]);	
+width	-Wimplicit-int-conversion	src/game.cpp	1907	implicit conversion loses integer precision: 'int' to 'short'	type_point location(x, y, z);	
+width	-Wimplicit-int-conversion	src/game.cpp	1915	implicit conversion loses integer precision: 'int' to 'short'	thisBoat.mapX = x;	
+width	-Wimplicit-int-conversion	src/game.cpp	1916	implicit conversion loses integer precision: 'int' to 'short'	thisBoat.mapY = y;	
+width	-Wimplicit-int-conversion	src/game.cpp	1917	implicit conversion loses integer precision: 'int' to 'short'	thisBoat.mapZ = z;	
+width	-Wimplicit-int-conversion	src/game.cpp	1921	implicit conversion loses integer precision: 'int' to 'char'	thisBoat.playerOwner = owner;	
+sign	-Wsign-compare	src/game.cpp	2210	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(length))	
+sign	-Wsign-compare	src/game.cpp	2232	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < garrisonPool.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/game.cpp	2256	implicit conversion loses integer precision: 'int' to 'char'	current = toupper(current);	
+width	-Wimplicit-int-conversion	src/game.cpp	2277	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'short'	short size = s.size();	
+sign	-Wsign-compare	src/game.cpp	2317	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int))	
+sign	-Wsign-compare	src/game.cpp	2322	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(rumourListSize))	
+sign	-Wsign-compare	src/game.cpp	2331	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(boolBuffer))	
+sign	-Wsign-compare	src/game.cpp	2349	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(rumourAllocInfo, sizeof(rumourAllocInfo)) < sizeof(int))	
+sign	-Wsign-compare	src/game.cpp	2360	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, value) < sizeof(value))	
+sign	-Wsign-compare	src/game.cpp	2426	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer)) <	
+width	-Wimplicit-int-conversion	src/game.cpp	2442	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_difficultyRating);	
+width	-Wimplicit-int-conversion	src/game.cpp	2443	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_numDeadPlayers);	
+width	-Wimplicit-int-conversion	src/game.cpp	2513	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	char black_market_list_size = BlackMarkets.size();	
+sign	-Wsign-compare	src/game.cpp	2533	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(black_market_list_size))	
+sign	-Wsign-compare	src/game.cpp	2537	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < black_market_list_size * sizeof(TBlackMarket))	
+sign	-Wsign-compare	src/game.cpp	2565	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValues(infile, &destVector[0], count) < count * sizeof(T))	
+sign	-Wsign-compare	src/game.cpp	2585	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&srcVector[0], count * sizeof(T)) < count * sizeof(T))	
+sign	-Wsign-compare	src/game.cpp	2601	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(count))	
+width	-Wimplicit-int-conversion	src/game.cpp	2619	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'short'	short count = srcVector.size();	
+sign	-Wsign-compare	src/game.cpp	2620	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&count, sizeof(count)) < sizeof(count))	
+width	-Wimplicit-int-conversion	src/game.cpp	2688	implicit conversion loses integer precision: 'const int' to 'short'	gpGame->difficultyRating = saved.m_difficultyRating;	
+width	-Wimplicit-int-conversion	src/game.cpp	2689	implicit conversion loses integer precision: 'const int' to 'signed char'	gpGame->numDeadPlayers = saved.m_numDeadPlayers;	
+sign	-Wsign-compare	src/game.cpp	2781	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(legacyHeroPoolMap))	
+sign	-Wsign-compare	src/game.cpp	2789	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(heroAllocInfo))	
+sign	-Wsign-compare	src/game.cpp	2794	comparison of integers of different signs: 'int' and 'unsigned int'	< g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))	
+sign	-Wsign-compare	src/game.cpp	2827	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortValue))	
+sign	-Wsign-compare	src/game.cpp	2836	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraByteValue))	
+sign	-Wsign-compare	src/game.cpp	2854	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue))	
+sign	-Wsign-compare	src/game.cpp	2867	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraShortValue))	
+sign	-Wsign-compare	src/game.cpp	2873	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < 8U)	
+sign	-Wsign-compare	src/game.cpp	2876	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(marketArtifacts))	
+sign	-Wsign-compare	src/game.cpp	2879	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(InfoFlags))	
+sign	-Wsign-compare	src/game.cpp	2882	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(GuardFlags))	
+sign	-Wsign-compare	src/game.cpp	2885	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerMask))	
+sign	-Wsign-compare	src/game.cpp	2888	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerFlags))	
+width	-Wimplicit-int-conversion	src/game.cpp	2925	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giCurWatchPlayer;	
+width	-Wimplicit-int-conversion	src/game.cpp	2960	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, startingHero[i]);	
+sign	-Wsign-compare	src/game.cpp	2963	comparison of integers of different signs: 'int' and 'unsigned int'	return outfile->write(startingBonus, sizeof(startingBonus)) <	
+sign	-Wsign-compare	src/game.cpp	3001	comparison of integers of different signs: 'int' and 'unsigned int'	return input->read(startingBonus, sizeof(startingBonus)) <	
+width	-Wimplicit-int-conversion	src/game.cpp	3056	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, iWhichPlayerFoundGrail);	
+sign	-Wsign-compare	src/game.cpp	3101	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(heroAllocInfo)) {	
+sign	-Wsign-compare	src/game.cpp	3139	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortValue)) {	
+sign	-Wsign-compare	src/game.cpp	3150	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraByteValue)) {	
+sign	-Wsign-compare	src/game.cpp	3167	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue)) {	
+sign	-Wsign-compare	src/game.cpp	3183	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraShortValue)) {	
+sign	-Wsign-compare	src/game.cpp	3198	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(marketArtifacts)) {	
+sign	-Wsign-compare	src/game.cpp	3202	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(InfoFlags)) {	
+sign	-Wsign-compare	src/game.cpp	3206	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(GuardFlags)) {	
+sign	-Wsign-compare	src/game.cpp	3210	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerMask)) {	
+sign	-Wsign-compare	src/game.cpp	3214	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerFlags)) {	
+sign	-Wsign-compare	src/game.cpp	3220	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(zero))	
+sign	-Wsign-compare	src/game.cpp	3230	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < mapExtraSize * sizeof(unsigned short))	
+width	-Wimplicit-int-conversion	src/game.cpp	3380	implicit conversion loses integer precision: 'int' to 'short'	heroPool[i].initialize(i);	
+width	-Wimplicit-int-conversion	src/game.cpp	3609	implicit conversion loses integer precision: 'int' to 'short'	type_point vcheroLoc(sMapHeader.m_victoryCondition.HeroX, sMapHeader.m_victoryCondition.HeroY,	
+width	-Wimplicit-int-conversion	src/game.cpp	3610	implicit conversion loses integer precision: 'int' to 'short'	sMapHeader.m_victoryCondition.HeroZ);	
+width	-Wimplicit-int-conversion	src/game.cpp	3648	implicit conversion loses integer precision: 'int' to 'short'	type_point lcheroLoc(sMapHeader.m_lossCondition.HeroX, sMapHeader.m_lossCondition.HeroY, sMapHeader.m_lossCondition.HeroZ);	
+width	-Wimplicit-int-conversion	src/game.cpp	4208	implicit conversion loses integer precision: 'int' to 'short'	ultimateX = MAP_WIDTH / 2;	
+width	-Wimplicit-int-conversion	src/game.cpp	4209	implicit conversion loses integer precision: 'int' to 'short'	ultimateY = MAP_HEIGHT / 2;	
+width	-Wimplicit-int-conversion	src/game.cpp	4210	implicit conversion loses integer precision: 'int' to 'unsigned char'	ultimateZ = Random(1, GetNumMapLevels()) - 1;	
+sign	-Wsign-compare	src/game.cpp	4302	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = 0; i + 1 < underground_gates.size(); ++i) {	
+sign	-Wsign-compare	src/game.cpp	4308	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (j = i + 1; j < underground_gates.size(); ++j) {	
+width	-Wimplicit-int-conversion	src/game.cpp	4753	implicit conversion loses integer precision: 'unsigned long' to 'short'	tempCell->SetLeanTo(numLeanTo, resQty, resType);	
+width	-Wimplicit-int-conversion	src/game.cpp	4780	implicit conversion loses integer precision: 'int' to 'short'	underground_gates.push_back(type_point(x, y, z));	
+width	-Wimplicit-int-conversion	src/game.cpp	4790	implicit conversion loses integer precision: 'int' to 'short'	pool->push_back(type_point(x, y, z));	
+width	-Wimplicit-int-conversion	src/game.cpp	4806	implicit conversion loses integer precision: 'unsigned long' to 'short'	tempCell->SetMagicSpring(numMagicSpring, true);	
+width	-Wimplicit-int-conversion	src/game.cpp	4835	implicit conversion loses integer precision: 'unsigned long' to 'short'	tempCell->SetGarden(numMysticalGarden,	
+width	-Wimplicit-int-conversion	src/game.cpp	4910	implicit conversion loses integer precision: 'int' to 'short'	ClaimShipyard(type_point(x, y, z), newOwner);	
+width	-Wimplicit-int-conversion	src/game.cpp	4982	implicit conversion loses integer precision: 'int' to 'short'	whirlpools.push_back(type_point(x, y, z));	
+width	-Wimplicit-int-conversion	src/game.cpp	4989	implicit conversion loses integer precision: 'int' to 'short'	tempCell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));	
+sign	-Wsign-compare	src/game.cpp	5177	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(rumourListSize)) {	
+width	-Wimplicit-int-conversion	src/game.cpp	5202	implicit conversion loses integer precision: 'int' to 'unsigned char'	setupRecord->PortraitNumber = headerRecord->m_portrait;	
+width	-Wimplicit-int-conversion	src/game.cpp	5492	implicit conversion loses integer precision: 'TArtifact' to 'char'	char artifact = m_victoryCondition.ArtifactNum;	
+width	-Wimplicit-int-conversion	src/game.cpp	5498	implicit conversion loses integer precision: 'TCreatureType' to 'char'	char creature = m_victoryCondition.CreatureType;	
+width	-Wimplicit-int-conversion	src/game.cpp	5508	implicit conversion loses integer precision: 'int' to 'char'	charBuffer = m_victoryCondition.ResourceType;	
+width	-Wimplicit-int-conversion	src/game.cpp	5519	implicit conversion loses integer precision: 'int' to 'char'	char townValue = m_victoryCondition.TownX;	
+width	-Wimplicit-int-conversion	src/game.cpp	5521	implicit conversion loses integer precision: 'int' to 'char'	townValue = m_victoryCondition.TownY;	
+width	-Wimplicit-int-conversion	src/game.cpp	5523	implicit conversion loses integer precision: 'int' to 'char'	townValue = m_victoryCondition.TownZ;	
+width	-Wimplicit-int-conversion	src/game.cpp	5537	implicit conversion loses integer precision: 'int' to 'char'	char grailTown = m_victoryCondition.TownX;	
+width	-Wimplicit-int-conversion	src/game.cpp	5539	implicit conversion loses integer precision: 'int' to 'char'	grailTown = m_victoryCondition.TownY;	
+width	-Wimplicit-int-conversion	src/game.cpp	5541	implicit conversion loses integer precision: 'int' to 'char'	grailTown = m_victoryCondition.TownZ;	
+width	-Wimplicit-int-conversion	src/game.cpp	5547	implicit conversion loses integer precision: 'int' to 'char'	char heroId = m_victoryCondition.HeroID;	
+width	-Wimplicit-int-conversion	src/game.cpp	5553	implicit conversion loses integer precision: 'int' to 'char'	char capturedTown = m_victoryCondition.TownX;	
+width	-Wimplicit-int-conversion	src/game.cpp	5555	implicit conversion loses integer precision: 'int' to 'char'	capturedTown = m_victoryCondition.TownY;	
+width	-Wimplicit-int-conversion	src/game.cpp	5557	implicit conversion loses integer precision: 'int' to 'char'	capturedTown = m_victoryCondition.TownZ;	
+width	-Wimplicit-int-conversion	src/game.cpp	5563	implicit conversion loses integer precision: 'int' to 'char'	char monster = m_victoryCondition.MonsterX;	
+width	-Wimplicit-int-conversion	src/game.cpp	5565	implicit conversion loses integer precision: 'int' to 'char'	monster = m_victoryCondition.MonsterY;	
+width	-Wimplicit-int-conversion	src/game.cpp	5567	implicit conversion loses integer precision: 'int' to 'char'	monster = m_victoryCondition.MonsterZ;	
+width	-Wimplicit-int-conversion	src/game.cpp	5579	implicit conversion loses integer precision: 'TArtifact' to 'char'	char transport = m_victoryCondition.ArtifactNum;	
+width	-Wimplicit-int-conversion	src/game.cpp	5581	implicit conversion loses integer precision: 'int' to 'char'	transport = m_victoryCondition.TownX;	
+width	-Wimplicit-int-conversion	src/game.cpp	5583	implicit conversion loses integer precision: 'int' to 'char'	transport = m_victoryCondition.TownY;	
+width	-Wimplicit-int-conversion	src/game.cpp	5585	implicit conversion loses integer precision: 'int' to 'char'	transport = m_victoryCondition.TownZ;	
+sign	-Wsign-compare	src/game.cpp	5635	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer))	
+sign	-Wsign-compare	src/game.cpp	5650	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	
+sign	-Wsign-compare	src/game.cpp	5747	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(shortValue))	
+width	-Wimplicit-int-conversion	src/game.cpp	5768	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_lossCondition.TownX);	
+width	-Wimplicit-int-conversion	src/game.cpp	5769	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_lossCondition.TownY);	
+width	-Wimplicit-int-conversion	src/game.cpp	5770	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_lossCondition.TownZ);	
+width	-Wimplicit-int-conversion	src/game.cpp	5774	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_lossCondition.HeroID);	
+sign	-Wsign-compare	src/game.cpp	5781	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(shortBuffer))	
+sign	-Wsign-compare	src/game.cpp	5824	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&timeLimit, sizeof(timeLimit)) < sizeof(timeLimit))	
+width	-Wimplicit-int-conversion	src/game.cpp	6025	implicit conversion loses integer precision: 'int' to 'char'	readVictoryCondition(x, infile);	
+width	-Wimplicit-int-conversion	src/game.cpp	6058	implicit conversion loses integer precision: 'int' to 'char'	readLossCondition(x, infile);	
+sign	-Wsign-compare	src/game.cpp	6064	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))	
+sign	-Wsign-compare	src/game.cpp	6126	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(padding, sizeof(padding)) < sizeof(padding))	
+sign	-Wsign-compare	src/game.cpp	6210	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&iVersion, sizeof(iVersion)) < sizeof(iVersion))	
+sign	-Wsign-compare	src/game.cpp	6218	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&Size, sizeof(Size)) < sizeof(Size))	
+width	-Wimplicit-int-conversion	src/game.cpp	6250	implicit conversion loses integer precision: 'int' to 'char'	enumBuffer = PlayerSlotAttributes[i].m_aiStrategy;	
+sign	-Wsign-compare	src/game.cpp	6252	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(enumBuffer))	
+sign	-Wsign-compare	src/game.cpp	6265	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(boolBuffer))	
+width	-Wimplicit-int-conversion	src/game.cpp	6269	implicit conversion loses integer precision: 'short' to 'unsigned char'	ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.x;	
+width	-Wimplicit-int-conversion	src/game.cpp	6273	implicit conversion loses integer precision: 'short' to 'unsigned char'	ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.y;	
+width	-Wimplicit-int-conversion	src/game.cpp	6283	implicit conversion loses integer precision: 'THeroID' to 'signed char'	sbyteBuffer = PlayerSlotAttributes[i].m_nonRandomHeroId;	
+width	-Wimplicit-int-conversion	src/game.cpp	6289	implicit conversion loses integer precision: 'THeroID' to 'signed char'	sbyteBuffer = PlayerSlotAttributes[i].m_nonRandomHeroCustomPortrait;	
+sign	-Wsign-compare	src/game.cpp	6291	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(sbyteBuffer))	
+sign	-Wsign-compare	src/game.cpp	6317	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
+sign	-Wsign-compare	src/game.cpp	6320	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))	
+width	-Wimplicit-int-conversion	src/game.cpp	6324	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	writeValue<unsigned char>(outfile, m_heroPlayerSetups.size());	
+width	-Wimplicit-int-conversion	src/game.cpp	6328	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, it->first);	
+width	-Wimplicit-int-conversion	src/game.cpp	6330	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, info.m_portrait);	
+sign	-Wsign-compare	src/game.cpp	6374	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))	
+sign	-Wsign-compare	src/game.cpp	6381	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&Size, sizeof(Size)) < sizeof(Size))	
+sign	-Wsign-compare	src/game.cpp	6416	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&enumBuffer, sizeof(enumBuffer)) < sizeof(enumBuffer))	
+sign	-Wsign-compare	src/game.cpp	6441	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))	
+sign	-Wsign-compare	src/game.cpp	6455	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(ucharBuffer))	
+width	-Wimplicit-int-conversion	src/game.cpp	6481	implicit conversion loses integer precision: 'int' to 'signed char'	m_victoryCondition.Type = x;	
+width	-Wimplicit-int-conversion	src/game.cpp	6485	implicit conversion loses integer precision: 'int' to 'char'	loadVictoryCondition(x, infile, saveVersion);	
+width	-Wimplicit-int-conversion	src/game.cpp	6489	implicit conversion loses integer precision: 'int' to 'signed char'	m_lossCondition.Type = x;	
+width	-Wimplicit-int-conversion	src/game.cpp	6493	implicit conversion loses integer precision: 'int' to 'char'	loadLossCondition(x, infile, saveVersion);	
+sign	-Wsign-compare	src/game.cpp	6495	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))	
+width	-Wimplicit-int-conversion	src/game.cpp	6497	implicit conversion loses integer precision: 'int' to 'char'	numTeams = x;	
+sign	-Wsign-compare	src/game.cpp	6500	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(teamInfo))	
+width	-Wimplicit-int-conversion	src/game.cpp	6504	implicit conversion loses integer precision: 'int' to 'char'	teamInfo[i] = i;	
+sign	-Wsign-compare	src/game.cpp	6570	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(size))	
+width	-Wimplicit-int-conversion	src/game.cpp	6621	implicit conversion loses integer precision: 'int' to 'signed char'	thisTown->playerOwner = newPlayerOwner;	
+sign	-Wsign-compare	src/game.cpp	6654	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = 0; i < generatorPool.size(); i++) {	
+width	-Wimplicit-int-conversion	src/game.cpp	6673	implicit conversion loses integer precision: 'int' to 'signed char'	currentMine.playerOwner = newPlayerOwner;	
+width	-Wimplicit-int-conversion	src/game.cpp	6712	implicit conversion loses integer precision: 'int' to 'signed char'	current_garrison.playerOwner = newPlayerOwner;	
+sign	-Wsign-compare	src/game.cpp	6739	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	while (i < currentPlayer->shipyards.size()) {	
+sign	-Wsign-compare	src/game.cpp	6744	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (i < currentPlayer->shipyards.size())	
+width	-Wimplicit-int-conversion	src/game.cpp	6979	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giSoloPos;	
+width	-Wimplicit-int-conversion	src/game.cpp	7040	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << giCurPlayer;	
+sign	-Wsign-compare	src/game.cpp	7133	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < townPool.size(); ++i) {	
+sign	-Wsign-compare	src/game.cpp	7181	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < minePool.size(); ++i) {	
+sign	-Wsign-compare	src/game.cpp	7196	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < garrisonPool.size(); ++i) {	
+sign	-Wsign-compare	src/game.cpp	7265	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (long townId = 0; townId < townPool.size(); ++townId) {	
+width	-Wimplicit-int-conversion	src/game.cpp	7270	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentTown.pond_amount = Random(1, 4);	
+width	-Wimplicit-int-conversion	src/game.cpp	7296	implicit conversion loses integer precision: 'int' to 'short'	currHero.mana = maxMana;	
+width	-Wimplicit-int-conversion	src/game.cpp	7303	implicit conversion loses integer precision: 'int' to 'short'	currHero.mana = tempMana;	
+width	-Wimplicit-int-conversion	src/game.cpp	7421	implicit conversion loses integer precision: 'long' to 'short'	newHero->remove_backpack_artifact(backpackSlot);	
+sign	-Wsign-compare	src/game.cpp	7548	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < townPool.size(); ++i)	
+sign	-Wsign-compare	src/game.cpp	7555	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < generatorPool.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/game.cpp	7610	implicit conversion loses integer precision: 'int' to 'short'	mapCell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));	
+sign	-Wsign-compare	src/game.cpp	7674	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < townPool.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/game.cpp	7690	implicit conversion loses integer precision: 'int' to 'short'	growth = currTown->get_growth_rate(j);	
+width	-Wimplicit-int-conversion	src/game.cpp	8357	implicit conversion loses integer precision: 'int' to 'short'	type_point(x, y, z), monster, excluded)) {	
+width	-Wimplicit-int-conversion	src/game.cpp	8588	implicit conversion loses integer precision: 'int' to 'unsigned char'	currTown->mapX = x;	
+width	-Wimplicit-int-conversion	src/game.cpp	8589	implicit conversion loses integer precision: 'int' to 'unsigned char'	currTown->mapY = y;	
+width	-Wimplicit-int-conversion	src/game.cpp	8590	implicit conversion loses integer precision: 'int' to 'unsigned char'	currTown->mapZ = z;	
+width	-Wimplicit-int-conversion	src/game.cpp	8591	implicit conversion loses integer precision: 'int' to 'signed char'	currTown->id = townnum;	
+width	-Wimplicit-int-conversion	src/game.cpp	8595	implicit conversion loses integer precision: 'int' to 'short'	tempCell->objectIndex = townExtra->townType;	
+width	-Wimplicit-int-conversion	src/game.cpp	9052	implicit conversion loses integer precision: 'int' to 'char'	char soundWasEnabled = gpSoundManager->m_playSounds;	
+width	-Wimplicit-int-conversion	src/game.cpp	9372	implicit conversion loses integer precision: 'int' to 'char'	char restoreSoundWasEnabled = gpSoundManager->m_playSounds;	
+width	-Wimplicit-int-conversion	src/game.cpp	9463	implicit conversion loses integer precision: 'int' to 'char'	temp[0] = toupper(temp[0]);	
+sign	-Wsign-compare	src/game.cpp	9667	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < MapRumours.size(); ++x)	
+sign	-Wsign-compare	src/game.cpp	9674	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < MapRumours.size(); ++x) {	
+sign	-Wsign-compare	src/game.cpp	9976	comparison of integers of different signs: 'const unsigned long' and 'long'	&& exitCell->m_extraInfo != excluded	
+sign	-Wsign-compare	src/gzinflatebuf.cpp	193	comparison of integers of different signs: 'streamsize' (aka 'int') and 'uInt' (aka 'unsigned int')	< GZ_WINDOW_SIZE - _m_zstream.avail_out)	
+width	-Wimplicit-int-conversion	src/gzinflatebuf.cpp	318	implicit conversion loses integer precision: 'int' to 'char'	_putBackC(nextMagic);	
+width	-Wimplicit-int-conversion	src/gzinflatebuf.cpp	322	implicit conversion loses integer precision: 'int' to 'char'	_putBackC(magic);	
+width	-Wimplicit-int-conversion	src/hero.cpp	604	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].chance_to_hit_main_building = atoi(values[column++]);	
+width	-Wimplicit-int-conversion	src/hero.cpp	605	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].chance_to_hit_tower = atoi(values[column++]);	
+width	-Wimplicit-int-conversion	src/hero.cpp	606	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].chance_to_hit_drawbridge = atoi(values[column++]);	
+width	-Wimplicit-int-conversion	src/hero.cpp	607	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].chance_to_hit_wall = atoi(values[column++]);	
+width	-Wimplicit-int-conversion	src/hero.cpp	608	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].shots = atoi(values[column++]);	
+width	-Wimplicit-int-conversion	src/hero.cpp	612	implicit conversion loses integer precision: 'int' to 'signed char'	atoi(values[column++]);	
+sign	-Wsign-compare	src/hero.cpp	666	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapX, sizeof(mapX)) < sizeof(mapX))	
+sign	-Wsign-compare	src/hero.cpp	668	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapY, sizeof(mapY)) < sizeof(mapY))	
+sign	-Wsign-compare	src/hero.cpp	670	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))	
+sign	-Wsign-compare	src/hero.cpp	672	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&valid, sizeof(valid)) < sizeof(valid))	
+sign	-Wsign-compare	src/hero.cpp	734	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapX, sizeof(mapX)) < sizeof(mapX))	
+sign	-Wsign-compare	src/hero.cpp	736	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapY, sizeof(mapY)) < sizeof(mapY))	
+sign	-Wsign-compare	src/hero.cpp	738	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))	
+sign	-Wsign-compare	src/hero.cpp	740	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&valid, sizeof(valid)) < sizeof(valid))	
+sign	-Wsign-compare	src/hero.cpp	743	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(obscured_location))	
+sign	-Wsign-compare	src/hero.cpp	746	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(type))	
+sign	-Wsign-compare	src/hero.cpp	749	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(was_trigger))	
+sign	-Wsign-compare	src/hero.cpp	752	comparison of integers of different signs: 'int' and 'unsigned int'	>= sizeof(extra_info);	
+width	-Wimplicit-int-conversion	src/hero.cpp	1170	implicit conversion loses integer precision: 'short' to 'unsigned char'	patrolX = mapX;	
+width	-Wimplicit-int-conversion	src/hero.cpp	1171	implicit conversion loses integer precision: 'short' to 'unsigned char'	patrolY = mapY;	
+sign	-Wsign-compare	src/hero.cpp	1225	comparison of integers of different signs: 'long' and 'unsigned int'	for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {	
+uninitialized	-Wconditional-uninitialized	src/hero.cpp	1439	variable 'artifact' may be uninitialized when used here	if (equipped[slot].type == artifact) {	
+width	-Wimplicit-int-conversion	src/hero.cpp	1452	implicit conversion loses integer precision: 'int' to 'short'	mana = remainingMana;	
+width	-Wimplicit-int-conversion	src/hero.cpp	1688	implicit conversion loses integer precision: 'int' to 'unsigned short'	unsigned short statValue = GetPrimarySkill(whichStat);	
+width	-Wimplicit-int-conversion	src/hero.cpp	2135	implicit conversion loses integer precision: 'int' to 'short'	Level = newLevel;	
+width	-Wimplicit-int-conversion	src/hero.cpp	4610	implicit conversion loses integer precision: 'int' to 'signed char'	SSLevel[iWhichSS] = iLevelToSet;	
+width	-Wimplicit-int-conversion	src/hero.cpp	4646	implicit conversion loses integer precision: 'int' to 'signed char'	SSLevel[iWhichSS] = iNumLevelsToGive;	
+width	-Wimplicit-int-conversion	src/hero.cpp	4647	implicit conversion loses integer precision: 'int' to 'unsigned char'	SSOrder[iWhichSS] = numSSs + 1;	
+width	-Wimplicit-int-conversion	src/hero.cpp	4735	implicit conversion loses integer precision: 'int' to 'short'	src->remove_backpack_artifact(index);	
+sign	-Wsign-compare	src/hero.cpp	4844	comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned int')	if (componentCount >= capacity) {	
+sign	-Wsign-compare	src/hero.cpp	4856	comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned int')	if (componentCount >= capacity - occupied) {	
+uninitialized	-Wconditional-uninitialized	src/hero.cpp	5943	variable 'bestSchool' may be uninitialized when used here	return bestSchool;	
+sign	-Wsign-compare	src/hero.cpp	6369	comparison of integers of different signs: 'int' and 'unsigned int'	for (slot = 0; slot < sizeof(equipped) / sizeof(equipped[0]); ++slot) {	
+width	-Wimplicit-int-conversion	src/hexcell.cpp	17	implicit conversion loses integer precision: 'int' to 'signed char'	armyGroup = none;	
+width	-Wimplicit-int-conversion	src/hexcell.cpp	18	implicit conversion loses integer precision: 'int' to 'signed char'	armyIndex = none;	
+width	-Wimplicit-int-conversion	src/hexcell.cpp	19	implicit conversion loses integer precision: 'int' to 'signed char'	partOfDouble = none;	
+width	-Wimplicit-int-conversion	src/hexcell.cpp	22	implicit conversion loses integer precision: 'int' to 'signed char'	background_offset = none;	
+width	-Wimplicit-int-conversion	src/iconwdgt.cpp	36	implicit conversion loses integer precision: 'int' to 'short'	: widget(x, y, w, h, id, style),	
+width	-Wimplicit-int-conversion	src/iconwdgt.cpp	133	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/iconwdgt.cpp	134	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
+sign	-Wsign-compare	src/kb.cpp	2308	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->minePool.size(); i++) {	
+sign	-Wsign-compare	src/kb.cpp	2313	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->generatorPool.size(); i++) {	
+sign	-Wsign-compare	src/kb.cpp	2318	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->garrisonPool.size(); i++) {	
+width	-Wimplicit-int-conversion	src/kb.cpp	4044	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << nextPlayer;	
+sign	-Wsign-compare	src/kb.cpp	4932	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int widgetIndex = 0; widgetIndex < widgets.size(); ++widgetIndex)	
+sign	-Wsign-compare	src/kb.cpp	4959	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int deleteIndex = 0; deleteIndex < widgets.size(); ++deleteIndex)	
+sign	-Wsign-compare	src/kb.cpp	5033	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	} while (i < resources.size());	
+sign	-Wsign-compare	src/mapcell.cpp	87	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ResQty)) {	
+sign	-Wsign-compare	src/mapcell.cpp	91	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(PlayerFlags)) {	
+sign	-Wsign-compare	src/mapcell.cpp	102	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ApplyToComputer)) {	
+sign	-Wsign-compare	src/mapcell.cpp	106	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(FirstTime)) {	
+sign	-Wsign-compare	src/mapcell.cpp	111	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(Interval)) {	
+sign	-Wsign-compare	src/mapcell.cpp	117	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(padding)) {	
+sign	-Wsign-compare	src/mapcell.cpp	139	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < TimedEventList.size(); ++x) {	
+sign	-Wsign-compare	src/mapcell.cpp	222	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(inBuf, sizeof(inBuf)) < sizeof(inBuf))	
+sign	-Wsign-compare	src/mapcell.cpp	228	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(generatorBonuses))	
+sign	-Wsign-compare	src/mapcell.cpp	252	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < TownEventList.size(); ++x) {	
+sign	-Wsign-compare	src/mapcell.cpp	346	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	|| object_type_index >= gpGame->worldMap.Objects.size())	
+sign	-Wsign-compare	src/mapcell.cpp	418	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (long i = 0; i < ObjectCellList.size(); ++i) {	
+sign	-Wsign-compare	src/mapcell.cpp	671	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, seerCount) < sizeof(seerCount))	
+sign	-Wsign-compare	src/mapcell.cpp	676	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (spriteNum = 0; spriteNum < SeerHutList.size(); ++spriteNum) {	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	703	implicit conversion loses integer precision: 'int' to 'const unsigned short'	writeLittleEndianValue<unsigned short>(outfile, count);	
+sign	-Wsign-compare	src/mapcell.cpp	704	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < m_questGuardList.size(); ++i)	
+sign	-Wsign-compare	src/mapcell.cpp	970	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushortBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	983	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ulongBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	991	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < thisCell->ObjectCellList.size(); ++x) {	
+sign	-Wsign-compare	src/mapcell.cpp	993	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int))	
+sign	-Wsign-compare	src/mapcell.cpp	1136	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, wordValue) < sizeof(wordValue))	
+sign	-Wsign-compare	src/mapcell.cpp	1146	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(indexValue))	
+sign	-Wsign-compare	src/mapcell.cpp	1163	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(thisCell->ObjectCellList[i]))	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1207	implicit conversion loses integer precision: 'int' to 'short'	return type_point(result_x, result_y, z);	
+sign	-Wsign-compare	src/mapcell.cpp	1388	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < CustomTreasureList.size(); ++i) {	
+sign	-Wsign-compare	src/mapcell.cpp	1798	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < BlackBoxList.size(); x++) {	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1855	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	value = thisBox->SecondarySkills.size();	
+sign	-Wsign-compare	src/mapcell.cpp	1858	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < thisBox->SecondarySkills.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1867	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	value = thisBox->Artifacts.size();	
+sign	-Wsign-compare	src/mapcell.cpp	1870	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < thisBox->Artifacts.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1871	implicit conversion loses integer precision: 'TArtifact' to 'unsigned char'	value = thisBox->Artifacts[i];	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1876	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	value = thisBox->Spells.size();	
+sign	-Wsign-compare	src/mapcell.cpp	1879	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < thisBox->Spells.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1886	implicit conversion loses integer precision: 'int' to 'unsigned char'	value = numArmies;	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1890	implicit conversion loses integer precision: 'int' to 'short'	short creature = thisBox->Creatures.m_armies[i];	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	1892	implicit conversion loses integer precision: 'int' to 'short'	short count = thisBox->Creatures.numTroops[i];	
+sign	-Wsign-compare	src/mapcell.cpp	2080	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&value, sizeof(value)) < sizeof(value))	
+sign	-Wsign-compare	src/mapcell.cpp	2195	comparison of integers of different signs: 'int' and 'unsigned int'	return count < sizeof(padding) ? -1 : 0;	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	2249	implicit conversion loses integer precision: 'int' to 'short'	newPoint.z = z;	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	2251	implicit conversion loses integer precision: 'int' to 'short'	newPoint.x = x + g_shipyardOffsets[count][0];	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	2252	implicit conversion loses integer precision: 'int' to 'short'	newPoint.y = y + g_shipyardOffsets[count][1];	
+sign	-Wsign-compare	src/mapcell.cpp	2426	comparison of integers of different signs: 'int' and 'unsigned int'	if (readLittleEndianValue(infile, quantity) < sizeof(quantity))	
+uninitialized	-Wsometimes-uninitialized	src/mapcell.cpp	2455	variable 'disposition' is used uninitialized whenever switch default is taken	default:	
+sign	-Wsign-compare	src/mapcell.cpp	2461	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	2472	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(quantityRead))	
+sign	-Wsign-compare	src/mapcell.cpp	2498	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, charBuffer) < sizeof(charBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	2530	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(short_buffer))	
+sign	-Wsign-compare	src/mapcell.cpp	2533	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < CustomMonsterList.size(); x++) {	
+sign	-Wsign-compare	src/mapcell.cpp	2547	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&count, sizeof(count)) < sizeof(count))	
+sign	-Wsign-compare	src/mapcell.cpp	2675	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	2698	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(inBuf))	
+sign	-Wsign-compare	src/mapcell.cpp	2703	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	2718	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(spellBuf))	
+sign	-Wsign-compare	src/mapcell.cpp	2726	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(numTownEvents))	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	2733	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'signed char'	thisEvent.TownNum = gpGame->townExtraPool.size();	
+sign	-Wsign-compare	src/mapcell.cpp	3072	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, owner) < sizeof(owner))	
+sign	-Wsign-compare	src/mapcell.cpp	3077	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(pad, sizeof(pad)) < sizeof(pad))	
+sign	-Wsign-compare	src/mapcell.cpp	3085	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(count))	
+sign	-Wsign-compare	src/mapcell.cpp	3107	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(padding, sizeof(padding)) < sizeof(padding))	
+sign	-Wsign-compare	src/mapcell.cpp	3348	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(typeIndex))	
+sign	-Wsign-compare	src/mapcell.cpp	3354	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(padding))	
+sign	-Wsign-compare	src/mapcell.cpp	3512	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char_buffer))	
+sign	-Wsign-compare	src/mapcell.cpp	3517	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushort_buffer))	
+sign	-Wsign-compare	src/mapcell.cpp	3541	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, typeIndex) < sizeof(typeIndex))	
+sign	-Wsign-compare	src/mapcell.cpp	3645	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(packed))	
+sign	-Wsign-compare	src/mapcell.cpp	3657	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(dummy))	
+sign	-Wsign-compare	src/mapcell.cpp	3681	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(value))	
+sign	-Wsign-compare	src/mapcell.cpp	3689	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue))	
+sign	-Wsign-compare	src/mapcell.cpp	3695	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unused))	
+sign	-Wsign-compare	src/mapcell.cpp	3809	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(packed, sizeof(packed)) < sizeof(packed))	
+sign	-Wsign-compare	src/mapcell.cpp	3811	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(packed) * 8; ++i) {	
+sign	-Wsign-compare	src/mapcell.cpp	3817	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, typeValue) < sizeof(typeValue))	
+sign	-Wsign-compare	src/mapcell.cpp	3822	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, extra) < sizeof(extra))	
+sign	-Wsign-compare	src/mapcell.cpp	3826	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, value) < sizeof(value))	
+sign	-Wsign-compare	src/mapcell.cpp	3877	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	typeIndex < m_objectTypeIndex[objectClass].size(); ++typeIndex) {	
+sign	-Wsign-compare	src/mapcell.cpp	3882	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < ObjectTypes.size(); ++i) {	
+sign	-Wsign-compare	src/mapcell.cpp	3959	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer)) {	
+sign	-Wsign-compare	src/mapcell.cpp	3971	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int v = 0; v < InvalidPlacementList.size();	
+sign	-Wsign-compare	src/mapcell.cpp	4019	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int_buffer))	
+sign	-Wsign-compare	src/mapcell.cpp	4058	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < Sprites.size(); ++x)	
+sign	-Wsign-compare	src/mapcell.cpp	4062	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < ObjectTypes.size(); ++x) {	
+sign	-Wsign-compare	src/mapcell.cpp	4071	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < oldSprites.size(); ++x)	
+sign	-Wsign-compare	src/mapcell.cpp	4078	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	4082	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < Objects.size(); ++x) {	
+sign	-Wsign-compare	src/mapcell.cpp	4219	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	if (storedIndex >= 0 && storedIndex < Objects.size())	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	4403	implicit conversion loses integer precision: 'int' to 'signed char'	objectCell.m_cellX = col;	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	4404	implicit conversion loses integer precision: 'int' to 'signed char'	objectCell.m_cellY = row;	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	4543	implicit conversion loses integer precision: 'int' to 'char'	Width = source.getWidth();	
+width	-Wimplicit-int-conversion	src/mapcell.cpp	4544	implicit conversion loses integer precision: 'int' to 'char'	Height = source.getHeight();	
+sign	-Wsign-compare	src/mapcell.cpp	4689	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < Objects.size(); ++x)	
+sign	-Wsign-compare	src/multiplayerwindow.cpp	636	comparison of integers of different signs: 'int' and 'unsigned long'	for (int row = 0; row < count; ++row) {	
+sign	-Wsign-compare	src/multiplayerwindow.cpp	732	comparison of integers of different signs: 'long' and 'unsigned long'	&& GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {	
+sign	-Wsign-compare	src/multiplayerwindow.cpp	930	comparison of integers of different signs: 'int' and 'unsigned long'	if (game < pSessions->GetCount()) {	
+width	-Wimplicit-int-conversion	src/newgame.cpp	248	implicit conversion loses integer precision: 'int' to 'short'	type_point townLoc(victory.TownX, victory.TownY, victory.TownZ);	
+sign	-Wsign-compare	src/objnames.cpp	114	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(g_adventureObjectNameRows)	
+sign	-Wsign-compare	src/objnames.cpp	119	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(g_adventureObjectDecorationIds)	
+sign	-Wsign-compare	src/objnames.cpp	123	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(g_adventureObjectClearedOnVisitIds)	
+sign	-Wsign-compare	src/objnames.cpp	127	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(g_adventureObjectLandBlockedIds)	
+sign	-Wsign-compare	src/objnames.cpp	132	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(g_adventureObjectEnterableFromNorthIds)	
+width	-Wimplicit-int-conversion	src/overview.cpp	476	implicit conversion loses integer precision: 'int' to 'short'	currTown->get_growth_rate(lookup));	
+sign	-Wsign-compare	src/overview.cpp	984	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (g_overviewFlaggableTop + i >= m_flaggableItems.size()) {	
+sign	-Wsign-compare	src/overview.cpp	1043	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (g_overviewFlaggableTop < m_flaggableItems.size() - 7)	
+width	-Wimplicit-int-conversion	src/overview.cpp	1334	implicit conversion loses integer precision: 'long' to 'unsigned char'	% lastBackpackIndex;	
+sign	-Wsign-compare	src/overview.cpp	1994	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->minePool.size(); ++i) {	
+sign	-Wsign-compare	src/overview.cpp	2005	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->generatorPool.size(); ++i) {	
+sign	-Wsign-compare	src/overview.cpp	2030	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->garrisonPool.size(); ++i) {	
+sign	-Wsign-compare	src/overview.cpp	2044	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < player.shipyards.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/philai.cpp	779	implicit conversion loses integer precision: 'int' to 'short'	short garrisonHeroId = currentTown->garrisonHero;	
+width	-Wimplicit-int-conversion	src/philai.cpp	1494	implicit conversion loses integer precision: 'int' to 'signed char'	const_cast<hero*>(our_hero)->SSLevel[skill] = oldLevel;	
+width	-Wimplicit-int-conversion	src/philai.cpp	2300	implicit conversion loses integer precision: 'const int' to 'short'	creature.amount = our_hero->heroArmy.numTroops[i];	
+sign	-Wsign-compare	src/philai.cpp	2414	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (long i = 0; i < list.size() && i < times_castable; i++) {	
+width	-Wimplicit-int-conversion	src/philai.cpp	2757	implicit conversion loses integer precision: 'int' to 'short'	currentHero->GetMorale(NULL, false, true), NULL,	
+width	-Wimplicit-int-conversion	src/philai.cpp	2900	implicit conversion loses integer precision: 'int' to 'short'	short generatorId = gpGame->GetGeneratorId(x, y, z);	
+width	-Wimplicit-int-conversion	src/philai.cpp	2987	implicit conversion loses integer precision: 'int' to 'short'	dwelling);	
+width	-Wimplicit-int-conversion	src/philai.cpp	3233	implicit conversion loses integer precision: 'int' to 'short'	current_hero->GetMorale(NULL, false, true), NULL,	
+width	-Wimplicit-int-conversion	src/philai.cpp	3475	implicit conversion loses integer precision: 'int' to 'short'	&current_hero->heroArmy, current_hero->GetMorale(NULL, false, true),	
+width	-Wimplicit-int-conversion	src/philai.cpp	3991	implicit conversion loses integer precision: 'int' to 'short'	if (cell->PlayerKnowsCell(giCurPlayer))	
+width	-Wimplicit-int-conversion	src/philai.cpp	4000	implicit conversion loses integer precision: 'int' to 'short'	if (cell->PlayerKnowsCell(giCurPlayer)	
+width	-Wimplicit-int-conversion	src/philai.cpp	4087	implicit conversion loses integer precision: 'int' to 'short'	current_hero->GetMorale(NULL, false, false), NULL,	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	334	implicit conversion loses integer precision: 'int' to 'char'	object_x = cell_object.x - point.x;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	335	implicit conversion loses integer precision: 'int' to 'char'	object_y = cell_object.y - point.y;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	450	implicit conversion loses integer precision: 'long' to 'short'	point.y = puzzleY + row;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	452	implicit conversion loses integer precision: 'long' to 'short'	point.x = puzzleX + col;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	537	implicit conversion loses integer precision: 'long' to 'short'	origin.x = origin.x - firstX;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	538	implicit conversion loses integer precision: 'long' to 'short'	origin.y = origin.y - firstY;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	544	implicit conversion loses integer precision: 'long' to 'short'	point.y = origin.y + firstY;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	546	implicit conversion loses integer precision: 'long' to 'short'	point.x = origin.x + firstX;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	645	implicit conversion loses integer precision: 'LONG' (aka 'long') to 'short'	for (point.y = rect.top; point.y < rect.bottom; ++point.y) {	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	646	implicit conversion loses integer precision: 'LONG' (aka 'long') to 'short'	for (point.x = rect.left; point.x < rect.right; ++point.x) {	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	655	implicit conversion loses integer precision: 'int' to 'short'	result.x = point.x - firstX + 9;	
+width	-Wimplicit-int-conversion	src/puzzlewindow.cpp	656	implicit conversion loses integer precision: 'int' to 'short'	result.y = point.y - firstY + 8;	
+sign	-Wsign-compare	src/questlogwindow.cpp	141	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_firstVisibleQuest + i < m_seerHutLogList.size()) {	
+sign	-Wsign-compare	src/questlogwindow.cpp	144	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (quest >= gpGame->worldMap.SeerHutList.size())	
+width	-Wimplicit-int-conversion	src/questlogwindow.cpp	200	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (hut.QuestActiveforPlayer(player))	
+sign	-Wsign-compare	src/questlogwindow.cpp	204	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/questlogwindow.cpp	206	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (guard.questActiveforPlayer(player))	
+width	-Wimplicit-int-conversion	src/remote.cpp	2062	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << giCurPlayer;	
+width	-Wimplicit-int-conversion	src/remote.cpp	2067	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giCurWatchPlayer;	
+sign	-Wsign-compare	src/remote.cpp	2675	comparison of integers of different signs: 'long' and 'unsigned long'	&& GameTime::ElapsedSince(m_turnStartTime) > m_currDuration)	
+sign	-Wsign-compare	src/remote.cpp	2710	comparison of integers of different signs: 'long' and 'unsigned long'	if (GameTime::ElapsedSince(lastWarned) < m_nextWarning)	
+sign	-Wsign-compare	src/remote.cpp	2740	comparison of integers of different signs: 'long' and 'unsigned long'	if (timeLeft > m_currDuration / 2 && ((m_currDuration >> 1) << 1) > 120000)	
+sign	-Wsign-compare	src/rmg.cpp	1199	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int y = 0; y < prototype.getHeight(); ++y) {	
+sign	-Wsign-compare	src/rmg.cpp	1203	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int x = 0; x < prototype.getWidth(); ++x) {	
+sign	-Wsign-compare	src/rmg.cpp	1741	comparison of integers of different signs: 'unsigned int' and 'int'	while (static_cast<unsigned int>(-position.m_x) < m_prototype->getWidth()) {	
+sign	-Wsign-compare	src/rmg.cpp	1758	comparison of integers of different signs: 'unsigned int' and 'int'	if (nearby.m_x > 0 || static_cast<unsigned int>(-nearby.m_x) >= m_prototype->getWidth()	
+sign	-Wsign-compare	src/rmg.cpp	1759	comparison of integers of different signs: 'unsigned int' and 'int'	|| nearby.m_y > 0 || static_cast<unsigned int>(-nearby.m_y) >= m_prototype->getHeight())	
+sign	-Wsign-compare	src/rmg.cpp	1776	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int x = 0; x < m_prototype->getWidth(); ++x) {	
+sign	-Wsign-compare	src/rmg.cpp	1782	comparison of integers of different signs: 'unsigned int' and 'int'	if (++y >= m_prototype->getHeight())	
+sign	-Wsign-compare	src/rmg.cpp	1816	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int zone = 0; zone < m_zones.size(); ++zone)	
+width	-Wimplicit-int-conversion	src/rmg.cpp	1945	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_position.m_x);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	1946	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_position.m_y);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	1947	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_position.m_z);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	1977	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_count);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	1978	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_disposition);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2011	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_player);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2124	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	writeValue<char>(outfile, m_spells.size());	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2126	implicit conversion loses integer precision: 'int' to 'char'	char spell = m_spells[i];	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2135	implicit conversion loses integer precision: 'int' to 'short'	short creatureType = m_creatureType;	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2138	implicit conversion loses integer precision: 'int' to 'char'	char creatureType = m_creatureType;	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2240	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_artifact);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2246	implicit conversion loses integer precision: 'int' to 'char'	char artifact = m_artifact;	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2255	implicit conversion loses integer precision: 'int' to 'short'	short creature = m_creatureType;	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2258	implicit conversion loses integer precision: 'int' to 'char'	char creature = m_creatureType;	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2261	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_creatureCount);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2264	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_resourceType);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2304	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_heroIndex);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	2371	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_spell);	
+sign	-Wsign-compare	src/rmg.cpp	3515	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int index = 0; index < m_objectPrototypes[objectType].size();	
+sign	-Wsign-compare	src/rmg.cpp	3622	comparison of integers of different signs: 'unsigned int' and 'int'	for (row = 0; row < prototype->getHeight(); ++row) {	
+sign	-Wsign-compare	src/rmg.cpp	3626	comparison of integers of different signs: 'unsigned int' and 'int'	for (column = 0; column < prototype->getWidth(); ++column) {	
+sign	-Wsign-compare	src/rmg.cpp	3675	comparison of integers of different signs: 'unsigned int' and 'int'	for (row = 0; row < prototype->getHeight() + 2; ++row) {	
+sign	-Wsign-compare	src/rmg.cpp	3679	comparison of integers of different signs: 'unsigned int' and 'int'	for (column = 0; column < prototype->getWidth() + 2;	
+sign	-Wsign-compare	src/rmg.cpp	3718	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (index = 0; index < affected.size(); ++index) {	
+sign	-Wsign-compare	src/rmg.cpp	4549	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int seerSubtype = 0; seerSubtype < m_objectPrototypes[SEER].size(); ++seerSubtype) {	
+sign	-Wsign-compare	src/rmg.cpp	4627	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int other = 0; other < m_zones.size(); ++other) {	
+sign	-Wsign-compare	src/rmg.cpp	4714	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (destination->m_zoneIndex < m_zones.size()	
+sign	-Wsign-compare	src/rmg.cpp	4825	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < m_zones.size(); ++i) {	
+sign	-Wsign-compare	src/rmg.cpp	4837	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < candidates.size(); ++i) {	
+sign	-Wsign-compare	src/rmg.cpp	4898	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int connection = 0; connection < slot->m_connections.size(); ++connection) {	
+sign	-Wsign-compare	src/rmg.cpp	4900	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (destination->m_zoneIndex < m_zones.size())	
+sign	-Wsign-compare	src/rmg.cpp	4904	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int other = 0; other < m_zones.size(); ++other)	
+sign	-Wsign-compare	src/rmg.cpp	4956	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int slotIndex = 0; slotIndex < mapTemplate->m_zones.size(); ++slotIndex)	
+sign	-Wsign-compare	src/rmg.cpp	5758	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int index = originalZones; index < m_zones.size(); ++index) {	
+sign	-Wsign-compare	src/rmg.cpp	5761	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int other = index + 1; other < m_zones.size(); ++other) {	
+sign	-Wsign-compare	src/rmg.cpp	5883	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int zone = 0; zone < m_zones.size(); ++zone) {	
+sign	-Wsign-compare	src/rmg.cpp	6012	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {	
+width	-Wimplicit-int-conversion	src/rmg.cpp	6177	implicit conversion loses integer precision: 'int' to 'unsigned char'	mask[patch.m_bounds.m_minimumX * width + patch.m_bounds.m_minimumY] = patch.m_corners[RMG_NOISE_MIN_X_MIN_Y];	
+sign	-Wsign-compare	src/rmg.cpp	6768	comparison of integers of different signs: 'int' and 'unsigned int'	if (current->m_zoneState.m_zone == zoneIndex	
+sign	-Wsign-compare	src/rmg.cpp	6930	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (; index < m_objectPrototypes[BORDER_TENT].size(); ++index) {	
+sign	-Wsign-compare	src/rmg.cpp	6934	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (index == m_objectPrototypes[BORDER_TENT].size())	
+sign	-Wsign-compare	src/rmg.cpp	6939	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {	
+sign	-Wsign-compare	src/rmg.cpp	6945	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (index == m_objectPrototypes[BORDER_GUARD].size())	
+sign	-Wsign-compare	src/rmg.cpp	6966	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	while (m_nextKeyTentColor < m_disabledKeyTents.size()	
+sign	-Wsign-compare	src/rmg.cpp	7092	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int index = 0; index < borderItems->size(); ++index) {	
+sign	-Wsign-compare	src/rmg.cpp	7776	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (prototypeIndex < m_objectPrototypes[LITH_TWOWAY].size()) {	
+sign	-Wsign-compare	src/rmg.cpp	7973	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {	
+sign	-Wsign-compare	src/rmg.cpp	7980	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	while (connectionIndex < zoneTemplate->m_connections.size()	
+sign	-Wsign-compare	src/rmg.cpp	7983	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (connectionIndex == zoneTemplate->m_connections.size())	
+sign	-Wsign-compare	src/rmg.cpp	7993	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int objectIndex = 0; objectIndex < m_objects.size(); ++objectIndex) {	
+sign	-Wsign-compare	src/rmg.cpp	8004	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	connectionIndex < zoneTemplate->m_connections.size();	
+sign	-Wsign-compare	src/rmg.cpp	8082	comparison of integers of different signs: 'int' and 'unsigned int'	&& item->m_zoneState.m_zone == zone	
+sign	-Wsign-compare	src/rmg.cpp	9125	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int x = 0; x < prototype->getWidth(); ++x) {	
+sign	-Wsign-compare	src/rmg.cpp	9126	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int y = 0; y < prototype->getHeight(); ++y) {	
+width	-Wimplicit-int-conversion	src/rmg.cpp	9575	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (!m_map.hasConnectedOutline(group->m_outline, position, allowEntrances, zone, RMG_REQUIRE_PATH_CLEARANCE))	
+sign	-Wsign-compare	src/rmg.cpp	9825	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < m_monolithsOneWay.size(); ++i) {	
+sign	-Wsign-compare	src/rmg.cpp	9845	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < m_monolithsTwoWay.size(); ++i) {	
+sign	-Wsign-compare	src/rmg.cpp	10402	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (; prototypeIndex < m_objectPrototypes[TERRAIN_RIVER_DELTA].size();	
+sign	-Wsign-compare	src/rmg.cpp	10412	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (prototypeIndex == m_objectPrototypes[TERRAIN_RIVER_DELTA].size())	
+width	-Wimplicit-int-conversion	src/rmg.cpp	10857	implicit conversion loses integer precision: 'int' to 'unsigned short'	writeValue<unsigned short>(outfile, legalAlignments[serializedPlayer]);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	10859	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, legalAlignments[serializedPlayer]);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	10880	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, mainTowns[serializedPlayer].m_x);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	10881	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, mainTowns[serializedPlayer].m_y);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	10882	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, mainTowns[serializedPlayer].m_z);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	10929	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_humanTeamCount + m_computerTeamCount);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	11026	implicit conversion loses integer precision: 'int' to 'char'	teams[player] = firstTeam + static_cast<char>(team);	
+width	-Wimplicit-int-conversion	src/rmg.cpp	11167	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, prototype->getSlotCategory());	
+sign	-Wsign-compare	src/rmg.cpp	11366	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (index = 0; index < m_objectPrototypes[ARTIFACT].size(); ++index) {	
+sign	-Wsign-compare	src/rmg.cpp	11508	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (m_nextKeyTentColor = 0; m_nextKeyTentColor < m_disabledKeyTents.size();	
+sign	-Wsign-compare	src/rmg.cpp	11517	comparison of integers of different signs: 'unsigned int' and 'int'	for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {	
+sign	-Wsign-compare	src/rmg.cpp	11521	comparison of integers of different signs: 'unsigned int' and 'int'	for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {	
+width	-Wimplicit-int-conversion	src/rmg_support.cpp	217	implicit conversion loses integer precision: 'int' to 'b8' (aka 'unsigned char')	return m_painter->isBlocked(m_point);	
+width	-Wimplicit-int-conversion	src/rmg_terrain.cpp	543	implicit conversion loses integer precision: 'int' to 'unsigned short'	packed.m_terrain = tile.m_terrain;	
+width	-Wimplicit-int-conversion	src/rmg_terrain.cpp	544	implicit conversion loses integer precision: 'int' to 'unsigned short'	packed.m_frame = tile.m_frame;	
+sign	-Wsign-compare	src/rmg_voronoi.cpp	118	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (s32 edge = 0; edge < m_edges.size(); ++edge)	
+uninitialized	-Wconditional-uninitialized	src/sacrifice_window.cpp	907	variable 'available' may be uninitialized when used here	result = convert_with_commas(available);	
+sign	-Wsign-compare	src/sacrifice_window.cpp	1082	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	> backpack_widgets.size();	
+width	-Wimplicit-int-conversion	src/sacrifice_window.cpp	1104	implicit conversion loses integer precision: 'long' to 'short'	current_hero->remove_backpack_artifact(slot);	
+sign	-Wsign-compare	src/sacrifice_window.cpp	1232	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = 0; i < artifact_offerings.size(); ++i)	
+sign	-Wsign-compare	src/sacrifice_window.cpp	1235	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (i == artifact_offerings.size())	
+width	-Wimplicit-int-conversion	src/sacrifice_window.cpp	1262	implicit conversion loses integer precision: 'long' to 'short'	current_hero->remove_backpack_artifact(i);	
+width	-Wimplicit-int-conversion	src/scenarioinfo.cpp	72	implicit conversion loses integer precision: 'int' to 'short'	id = widgetId;	
+width	-Wimplicit-int-conversion	src/search.cpp	33	implicit conversion loses integer precision: 'const int' to 'short'	type_point dest(current_hero->targetX, current_hero->targetY,	
+sign	-Wsign-compare	src/search.cpp	155	comparison of integers of different signs: 'unsigned long' and 'long'	if (cell->type == cell_type && cell->m_extraInfo != excluded	
+sign	-Wsign-compare	src/search.cpp	176	comparison of integers of different signs: 'unsigned long' and 'long'	} else if (cell->type != cell_type || cell->m_extraInfo == excluded	
+width	-Wimplicit-int-conversion	src/search.cpp	190	implicit conversion loses integer precision: 'int' to 'unsigned short'	entry_point.adjusted_cost + (count - 1) * 16;	
+width	-Wimplicit-int-conversion	src/search.cpp	193	implicit conversion loses integer precision: 'int' to 'unsigned short'	entry_point.adjusted_cost + (count - 1) * 100;	
+width	-Wimplicit-int-conversion	src/search.cpp	231	implicit conversion loses integer precision: 'long' to 'unsigned short'	cell.move_left = sea_movement;	
+width	-Wimplicit-int-conversion	src/search.cpp	688	implicit conversion loses integer precision: 'int' to 'unsigned short'	cell.move_left = iCurTempMobility;	
+sign	-Wsign-compare	src/seerhut.cpp	101	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < items.size(); ++i) {	
+sign	-Wsign-compare	src/seerhut.cpp	103	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i == items.size() - 1)	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	358	implicit conversion loses integer precision: 'int' to 'short'	short level = m_requiredLevel;	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	729	implicit conversion loses integer precision: 'int' to 'short'	short id = m_defeatedHero;	
+uninitialized	-Wconditional-uninitialized	src/seerhut.cpp	750	variable 'defeatedHero' may be uninitialized when used here	defeatedHero->name);	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	881	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(file, m_monsterId);	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	1641	implicit conversion loses integer precision: 'int' to 'short'	short id = m_requiredHero;	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	1861	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (playerHasInfo(player) && m_quest) {	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	2031	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (!PlayerHasInfo(giCurPlayer))	
+width	-Wimplicit-int-conversion	src/seerhut.cpp	2595	implicit conversion loses integer precision: 'unsigned int' to 'signed char'	NameIndex = chosen;	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	65	implicit conversion loses integer precision: 'int' to 'short'	width = w;	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	66	implicit conversion loses integer precision: 'int' to 'short'	height = h;	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	67	implicit conversion loses integer precision: 'int' to 'short'	id = widgetId;	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	189	implicit conversion loses integer precision: 'int' to 'short'	width = pSprite->GetWidth();	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	190	implicit conversion loses integer precision: 'int' to 'short'	height = pSprite->GetHeight();	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	248	implicit conversion loses integer precision: 'int' to 'short'	x = xPos;	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	249	implicit conversion loses integer precision: 'int' to 'short'	y = yPos;	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	250	implicit conversion loses integer precision: 'int' to 'short'	width = pImage->GetWidth();	
+width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	251	implicit conversion loses integer precision: 'int' to 'short'	height = pImage->GetHeight();	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1578	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader < g_singleSelectionWindow->m_transferHeaders.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1589	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader >= g_singleSelectionWindow->m_transferHeaders.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1679	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader < g_singleSelectionWindow->m_headersA.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1698	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader >= g_singleSelectionWindow->m_headersA.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	3128	comparison of integers of different signs: 'int' and 'unsigned long'	for (int i = 0; i < playerArray.GetCount(); ++i) {	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3600	implicit conversion loses integer precision: 'int' to 'short'	townPrev->y = nextColor * 50 + 133;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3601	implicit conversion loses integer precision: 'int' to 'short'	townNext->y = nextColor * 50 + 133;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3602	implicit conversion loses integer precision: 'int' to 'short'	flagButton->y = nextColor * 50 - y + 130;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3608	implicit conversion loses integer precision: 'int' to 'short'	bonusPrev->y = nextColor * 50 + 133;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3609	implicit conversion loses integer precision: 'int' to 'short'	heroPrev->y = nextColor * 50 + 133;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3610	implicit conversion loses integer precision: 'int' to 'short'	bonusNext->y = nextColor * 50 + 133;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3611	implicit conversion loses integer precision: 'int' to 'short'	heroNext->y = nextColor * 50 + 133;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3613	implicit conversion loses integer precision: 'int' to 'short'	typeText->y = nextColor * 50 + 151;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3614	implicit conversion loses integer precision: 'int' to 'short'	handicapButton->y = nextColor * 50 + 151;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3615	implicit conversion loses integer precision: 'int' to 'short'	nameText->y = nextColor * 50 + 130;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3616	implicit conversion loses integer precision: 'int' to 'short'	bonusDetail->y = nextColor * 50 + 130;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3617	implicit conversion loses integer precision: 'int' to 'short'	heroDetail->y = nextColor * 50 + 130;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3618	implicit conversion loses integer precision: 'int' to 'short'	townDetail->y = nextColor * 50 + 130;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3620	implicit conversion loses integer precision: 'int' to 'short'	nameEdit->y = nextColor * 50 + 130;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3621	implicit conversion loses integer precision: 'int' to 'short'	nameEdit->textY = nextColor * 50 + 130;	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	4962	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < src->size(); ++x) {	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	5890	implicit conversion loses integer precision: 'int' to 'short'	w->status = saveStatus;	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	6224	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	&& currentMap < SelectionHeaders.size() - 1	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	6230	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	> SelectionHeaders.size() - g_scenarioListVisibleRows)	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	6258	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (newTop > SelectionHeaders.size() - g_scenarioListVisibleRows)	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	6402	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giCurPlayer;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	6971	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giThisGamePos;	
+width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	7547	implicit conversion loses integer precision: 'int' to 'signed char'	setup->playerPos[pos] = pos;	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	8230	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i + g_scenarioListVisibleRows > SelectionHeaders.size())	
+width	-Wimplicit-int-conversion	src/slider.cpp	70	implicit conversion loses integer precision: 'int' to 'short'	: widget(x, y, w, h, id, 1)	
+width	-Wimplicit-int-conversion	src/slider.cpp	313	implicit conversion loses integer precision: 'int' to 'short'	clickX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/slider.cpp	314	implicit conversion loses integer precision: 'int' to 'short'	clickY = msg.codeY - parentWindow->y;	
+width	-Wimplicit-int-conversion	src/spelldefs.cpp	119	implicit conversion loses integer precision: 'unsigned int' to 'unsigned char'	return result;	
+width	-Wimplicit-int-conversion	src/spells.cpp	3272	implicit conversion loses integer precision: 'unsigned int' to 'unsigned short'	color = RGBto16(255, 255, 255);	
+width	-Wimplicit-int-conversion	src/spells.cpp	3274	implicit conversion loses integer precision: 'unsigned int' to 'unsigned short'	color = RGBto16(240, 240, 255);	
+width	-Wimplicit-int-conversion	src/spells.cpp	3276	implicit conversion loses integer precision: 'unsigned int' to 'unsigned short'	color = RGBto16(224, 224, 255);	
+width	-Wimplicit-int-conversion	src/spells.cpp	3278	implicit conversion loses integer precision: 'unsigned int' to 'unsigned short'	color = RGBto16(216, 216, 255);	
+width	-Wimplicit-int-conversion	src/spells.cpp	3280	implicit conversion loses integer precision: 'unsigned int' to 'unsigned short'	color = RGBto16(200, 200, 255);	
+width	-Wimplicit-int-conversion	src/spells.cpp	3282	implicit conversion loses integer precision: 'unsigned int' to 'unsigned short'	color = RGBto16(192, 192, 255);	
+width	-Wimplicit-int-conversion	src/swapmgr.cpp	1442	implicit conversion loses integer precision: 'long' to 'short'	ourHero->remove_backpack_artifact(id);	
+width	-Wimplicit-int-conversion	src/textntry.cpp	226	implicit conversion loses integer precision: 'int' to 'short'	short xLoc = x + parentWindow->x;	
+width	-Wimplicit-int-conversion	src/textntry.cpp	227	implicit conversion loses integer precision: 'int' to 'short'	short yLoc = y + parentWindow->y;	
+width	-Wimplicit-int-conversion	src/textntry.cpp	337	implicit conversion loses integer precision: 'int' to 'short'	short hitX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/textntry.cpp	338	implicit conversion loses integer precision: 'int' to 'short'	short hitY = msg.codeY - parentWindow->y;	
+width	-Wimplicit-int-conversion	src/textscroller.cpp	76	implicit conversion loses integer precision: 'int' to 'short'	: widget(newX, newY, w, h, -1, 1), m_fontFilename(fontName)	
+sign	-Wsign-compare	src/textscroller.cpp	84	comparison of integers of different signs: 'size_type' (aka 'unsigned int') and 'int'	if (m_textLines.size() <= visibleLines) {	
+width	-Wimplicit-int-conversion	src/textwdgt.cpp	126	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/textwdgt.cpp	127	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
+sign	-Wsign-compare	src/town.cpp	213	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ucharBuffer))	
+sign	-Wsign-compare	src/town.cpp	243	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(population))	
+sign	-Wsign-compare	src/town.cpp	247	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(maxTownSpellAvailable))	
+sign	-Wsign-compare	src/town.cpp	250	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(populationMask))	
+sign	-Wsign-compare	src/town.cpp	253	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(full_building_mask))	
+sign	-Wsign-compare	src/town.cpp	256	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(legal_buildings))	
+sign	-Wsign-compare	src/town.cpp	259	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(townSpells))	
+sign	-Wsign-compare	src/town.cpp	263	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(inBuf))	
+sign	-Wsign-compare	src/town.cpp	271	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	
+sign	-Wsign-compare	src/town.cpp	278	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(summoningType))	
+sign	-Wsign-compare	src/town.cpp	281	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(summoningPopulation))	
+sign	-Wsign-compare	src/town.cpp	337	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(posBuffer))	
+width	-Wimplicit-int-conversion	src/town.cpp	343	implicit conversion loses integer precision: 'int' to 'char'	charBuffer = garrisonHero;	
+width	-Wimplicit-int-conversion	src/town.cpp	347	implicit conversion loses integer precision: 'int' to 'char'	charBuffer = occupyingHero;	
+width	-Wimplicit-int-conversion	src/town.cpp	360	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned short'	unsigned short nameLength = m_name.size();	
+sign	-Wsign-compare	src/town.cpp	364	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(population, sizeof(population)) < sizeof(population))	
+sign	-Wsign-compare	src/town.cpp	368	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(maxTownSpellAvailable))	
+sign	-Wsign-compare	src/town.cpp	370	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&populationMask, sizeof(populationMask)) < sizeof(populationMask))	
+sign	-Wsign-compare	src/town.cpp	372	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&full_building_mask, sizeof(full_building_mask)) < sizeof(full_building_mask))	
+sign	-Wsign-compare	src/town.cpp	374	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&legal_buildings, sizeof(legal_buildings)) < sizeof(legal_buildings))	
+sign	-Wsign-compare	src/town.cpp	377	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(townSpells))	
+sign	-Wsign-compare	src/town.cpp	385	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(spellBuf, sizeof(spellBuf)) < sizeof(spellBuf))	
+sign	-Wsign-compare	src/town.cpp	391	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
+sign	-Wsign-compare	src/town.cpp	395	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(summoningType))	
+sign	-Wsign-compare	src/town.cpp	398	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(summoningPopulation))	
+sign	-Wsign-compare	src/town.cpp	431	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->generatorPool.size(); ++i) {	
+width	-Wimplicit-int-conversion	src/town.cpp	459	implicit conversion loses integer precision: 'const int' to 'short'	akCreatureTypeTraits[summoningType].growthRate;	
+width	-Wimplicit-int-conversion	src/town.cpp	857	implicit conversion loses integer precision: 'int' to 'signed char'	maxTownSpellAvailable[level - 1] = count;	
+width	-Wimplicit-int-conversion	src/town.cpp	900	implicit conversion loses integer precision: 'const int' to 'short'	population[slot] = akCreatureTypeTraits[gDwellingType[townType][slot]].growthRate;	
+width	-Wimplicit-int-conversion	src/town.cpp	1008	implicit conversion loses integer precision: 'int' to 'signed char'	mageLevel = buildingId + 1;	
+width	-Wimplicit-int-conversion	src/town.cpp	1296	implicit conversion loses integer precision: 'const int' to 'short'	short growth = akCreatureTypeTraits[creature].growthRate;	
+sign	-Wsign-compare	src/town.cpp	1404	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < rewards.size(); i++) {	
+sign	-Wsign-compare	src/town.cpp	1408	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i == rewards.size() - 1)	
+width	-Wimplicit-int-conversion	src/town.cpp	1624	implicit conversion loses integer precision: 'const int' to 'signed char'	townType = town_setup->townType;	
+sign	-Wsign-compare	src/towngatewindow.cpp	157	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (topTown + i >= Towns.size()) {	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	1472	implicit conversion loses integer precision: 'int' to 'short'	offsetToMon = currTown->get_growth_rate(slot) - growth;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	1567	implicit conversion loses integer precision: 'int' to 'short'	currTown->get_growth_rate(slot));	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	1965	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[slot] = slot + TOWN_DWELLING_COUNT;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	1967	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[slot] = slot;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	4098	implicit conversion loses integer precision: 'int' to 'unsigned char'	type_monster_join_window monster_window(inHero, monsters, flags);	
+uninitialized	-Wconditional-uninitialized	src/townmgr.cpp	6345	variable 'extraId' may be uninitialized when used here	if (objects[m]->objId == extraId)	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	6399	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[q] = q + TOWN_DWELLING_COUNT;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	6401	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[q] = q;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	7863	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	7865	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[i] = i;	
+width	-Wimplicit-int-conversion	src/townmgr.cpp	8364	implicit conversion loses integer precision: 'int' to 'signed char'	index[j] = swapIndex;	
+width	-Wimplicit-int-conversion	src/tradpost.cpp	3672	implicit conversion loses integer precision: 'long' to 'short'	% g_marketHero->get_number_in_backpack(true));	
+sign	-Wsign-compare	src/university_window.cpp	285	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < purchase_widgets.size(); ++i)	
+sign	-Wsign-compare	src/university_window.cpp	287	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < selection_widgets.size(); ++i)	
+width	-Wimplicit-int-conversion	src/victor.cpp	71	implicit conversion loses integer precision: 'int' to 'WORD' (aka 'unsigned short')	image->bmh->biBitCount = bitsPerPixel;	
+width	-Wimplicit-int-conversion	src/victor.cpp	219	implicit conversion loses integer precision: 'int' to 'BYTE' (aka 'unsigned char')	image->palette[i].rgbRed = shade;	
+width	-Wimplicit-int-conversion	src/victor.cpp	220	implicit conversion loses integer precision: 'int' to 'BYTE' (aka 'unsigned char')	image->palette[i].rgbGreen = shade;	
+width	-Wimplicit-int-conversion	src/victor.cpp	221	implicit conversion loses integer precision: 'int' to 'BYTE' (aka 'unsigned char')	image->palette[i].rgbBlue = shade;	
+width	-Wimplicit-int-conversion	src/victor_bits.cpp	38	implicit conversion loses integer precision: 'int' to 'unsigned char'	*++destination = *source << (8 - shift);	
+width	-Wimplicit-int-conversion	src/victor_bits.cpp	55	implicit conversion loses integer precision: 'int' to 'unsigned char'	*destination = *source << offset;	
+sign	-Wsign-compare	src/victor_loadpcx.cpp	125	comparison of integers of different signs: 'int' and 'unsigned int'	if (consumed >= refillAt) {	
+width	-Wimplicit-int-conversion	src/victor_loadpcx.cpp	148	implicit conversion loses integer precision: 'int' to 'unsigned char'	decoded[pixels - 1] = value;	
+width	-Wimplicit-int-conversion	src/victorylossconditions.cpp	256	implicit conversion loses integer precision: 'int' to 'short'	type_point grailTownLoc(TownX, TownY, TownZ);	
+width	-Wimplicit-int-conversion	src/victorylossconditions.cpp	291	implicit conversion loses integer precision: 'const int' to 'signed char'	playerWinner = winning_player;	
+width	-Wimplicit-int-conversion	src/victorylossconditions.cpp	304	implicit conversion loses integer precision: 'int' to 'short'	type_point grail_town_loc(TownX, TownY, TownZ);	
+width	-Wimplicit-int-conversion	src/victorylossconditions.cpp	371	implicit conversion loses integer precision: 'int' to 'short'	type_point pos(MonsterX, MonsterY, MonsterZ);	
+width	-Wimplicit-int-conversion	src/victorylossconditions.cpp	666	implicit conversion loses integer precision: 'int' to 'short'	type_point target(TownX, TownY, TownZ);	
+sign	-Wsign-compare	src/viewwrld.cpp	544	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int numObj = 0; numObj < thisCell->ObjectCellList.size();	
+sign	-Wsign-compare	src/viewwrld.cpp	551	comparison of integers of different signs: 'signed char' and 'unsigned int'	if (objCell->m_layer == row) {	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	581	implicit conversion loses integer precision: 'int' to 'short'	GetCell(type_point(triggerX, triggerY, z)));	
+sign	-Wsign-compare	src/viewwrld.cpp	1099	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1135	implicit conversion loses integer precision: 'int' to 'short'	NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1562	implicit conversion loses integer precision: 'int' to 'short'	origin.x = new_center.x - (viewable_width >> 1);	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1566	implicit conversion loses integer precision: 'int' to 'short'	origin.x = MAP_WIDTH - viewable_width;	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1569	implicit conversion loses integer precision: 'int' to 'short'	origin.y = new_center.y - (viewable_height >> 1);	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1573	implicit conversion loses integer precision: 'int' to 'short'	origin.y = MAP_HEIGHT - viewable_height;	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1674	implicit conversion loses integer precision: 'int' to 'short'	type_point center(origin.x + iVWCenterOffsetW,	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1705	implicit conversion loses integer precision: 'int' to 'short'	origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - iVWCenterOffsetW;	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1706	implicit conversion loses integer precision: 'int' to 'short'	origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - iVWCenterOffsetH;	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1707	implicit conversion loses integer precision: 'int' to 'short'	origin.x = max(static_cast<int>(origin.x), 0);	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1708	implicit conversion loses integer precision: 'int' to 'short'	origin.y = max(static_cast<int>(origin.y), 0);	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1709	implicit conversion loses integer precision: 'int' to 'short'	origin.x = min(static_cast<int>(origin.x),	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1711	implicit conversion loses integer precision: 'int' to 'short'	origin.y = min(static_cast<int>(origin.y),	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1814	implicit conversion loses integer precision: 'int' to 'short'	center = type_point(origin.x + iVWCenterOffsetW,	
+width	-Wimplicit-int-conversion	src/viewwrld.cpp	1815	implicit conversion loses integer precision: 'int' to 'short'	origin.y + iVWCenterOffsetH, origin.z);	
+width	-Wimplicit-int-conversion	src/widget.cpp	73	implicit conversion loses integer precision: 'int' to 'short'	x = _x;	
+width	-Wimplicit-int-conversion	src/widget.cpp	74	implicit conversion loses integer precision: 'int' to 'short'	y = _y;	
+width	-Wimplicit-int-conversion	src/widget.cpp	75	implicit conversion loses integer precision: 'int' to 'short'	width = _w;	
+width	-Wimplicit-int-conversion	src/widget.cpp	76	implicit conversion loses integer precision: 'int' to 'short'	height = _h;	
+width	-Wimplicit-int-conversion	src/widget.cpp	77	implicit conversion loses integer precision: 'int' to 'short'	id = _id;	
+width	-Wimplicit-int-conversion	src/widget.cpp	80	implicit conversion loses integer precision: 'int' to 'short'	style = _style;	
+width	-Wimplicit-int-conversion	src/widget.cpp	88	implicit conversion loses integer precision: 'int' to 'short'	priority = newPriority;	
+width	-Wimplicit-int-conversion	src/widget.cpp	112	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
+width	-Wimplicit-int-conversion	src/widget.cpp	113	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
+width	-Wimplicit-int-conversion	src/widget.cpp	156	implicit conversion loses integer precision: 'int' to 'short'	short flags = msg.extra;	
+width	-Wimplicit-int-conversion	src/widget.cpp	172	implicit conversion loses integer precision: 'int' to 'short'	x = msg.extra;	
+width	-Wimplicit-int-conversion	src/widget.cpp	177	implicit conversion loses integer precision: 'int' to 'short'	y = msg.extra;	
+width	-Wimplicit-int-conversion	src/widget.cpp	182	implicit conversion loses integer precision: 'int' to 'short'	width = msg.extra;	
