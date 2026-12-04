@@ -1818,8 +1818,8 @@ DC_ADDRESS(0x0eebdc, 0x4c2)
 MAC_ADDRESS(0x1221bc, 0x4b0)
 int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
 {
-    unsigned char value = thisBox->HasCustomTreasure;
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char char_buffer = thisBox->HasCustomTreasure;
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
 
     if (thisBox->HasCustomTreasure) {
@@ -1834,11 +1834,11 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
         return -1;
 
-    value = thisBox->MoraleBonus;
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char_buffer = thisBox->MoraleBonus;
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
-    value = thisBox->LuckBonus;
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char_buffer = thisBox->LuckBonus;
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
 
     int i;
@@ -1848,44 +1848,44 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
             return -1;
     }
     for (i = 0; i < kNumPrimarySkills; ++i) {
-        value = thisBox->PrimarySkillBonus[i];
-        if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+        char_buffer = thisBox->PrimarySkillBonus[i];
+        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
 
-    value = thisBox->SecondarySkills.size();
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char_buffer = thisBox->SecondarySkills.size();
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
     for (i = 0; i < thisBox->SecondarySkills.size(); ++i) {
-        value = thisBox->SecondarySkills[i].type;
-        if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+        char_buffer = thisBox->SecondarySkills[i].type;
+        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
-        value = thisBox->SecondarySkills[i].level;
-        if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+        char_buffer = thisBox->SecondarySkills[i].level;
+        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
 
-    value = thisBox->Artifacts.size();
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char_buffer = thisBox->Artifacts.size();
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
     for (i = 0; i < thisBox->Artifacts.size(); ++i) {
-        value = thisBox->Artifacts[i];
-        if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+        char_buffer = thisBox->Artifacts[i];
+        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
 
-    value = thisBox->Spells.size();
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char_buffer = thisBox->Spells.size();
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
     for (i = 0; i < thisBox->Spells.size(); ++i) {
-        value = thisBox->Spells[i];
-        if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+        char_buffer = thisBox->Spells[i];
+        if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
 
     int numArmies = thisBox->Creatures.GetNumArmies();
-    value = numArmies;
-    if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
+    char_buffer = numArmies;
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
     for (i = 0; i < numArmies; ++i) {
         short creature = static_cast<short>(thisBox->Creatures.armies[i]);
