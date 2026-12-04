@@ -287,6 +287,14 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
         failures.append(f"cleanliness board ({ratchets} violation(s))")
         for line in violations:
             print(f"[build] {key}: {line}", file=sys.stderr)
+    # A definition's comment stands above its claim macros, never between
+    # them and the definition (homm3.cleanliness.claim_comments).
+    from homm3.cleanliness import claim_comments
+    misplaced = claim_comments.check(ROOT)
+    if misplaced:
+        failures.append(f"claim comments ({len(misplaced)} finding(s))")
+        for line in misplaced:
+            print(f"[build] {key}: {line}", file=sys.stderr)
     try:
         status.write_readme()
     except Exception as exc:  # the score block must never fail a build

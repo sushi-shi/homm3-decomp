@@ -458,6 +458,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.constants", *argv[1:])
     if argv and argv[0] == "debt":
         return run_module("homm3.cleanliness.debt", *argv[1:])
+    if argv and argv[0] == "claim-comments":
+        return run_module("homm3.cleanliness.claim_comments", *argv[1:])
     if argv and argv[0] == "enums":
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
@@ -499,6 +501,9 @@ def _dispatch(argv: list[str]) -> int:
                    help="value -> named constants index and literal scan (homm3 constants --help)")
     sub.add_parser("debt", add_help=False,
                    help="reconstruction-debt census, one row per category (homm3 debt --help)")
+    sub.add_parser("claim-comments", add_help=False,
+                   help="gate: no comment between a claim macro and its definition "
+                        "(homm3 claim-comments --fix moves them above the claims)")
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")

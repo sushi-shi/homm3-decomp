@@ -370,6 +370,11 @@ source's evidence comment so reference lookup remains possible. Do not invent
 one or delay helper recovery when no spelling survives. Preserve required
 external ABI spellings at their boundaries.
 
+A definition's comment stands above its claim macros (`VA`, `VA_AT`,
+`DC_ADDRESS`, `MAC_ADDRESS`, `VA_COMPGEN`...), never between them and the
+definition: comment, then claims, then definition. The build fails otherwise;
+`homm3 claim-comments --fix` moves a misplaced comment up.
+
 Source annotations own names; build regenerates labels. Do not maintain a second
 symbol ledger. `config/` contains hand-admitted retail inventories and manifests.
 Keep `vendor/` pristine; zlib's address-to-symbol mapping belongs in
