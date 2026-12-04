@@ -987,13 +987,26 @@ def search(pattern: Pattern, index: Index) -> list[Match]:
     return out
 
 
+def call_arity(node) -> int:
+    """Argument count of a call node (a member call's object excluded)."""
+    return len(node) - 2
+
+
+def helper_arity(function: Function) -> int:
+    member = function.method and not function.static and function.kind != "CONSTRUCTOR"
+    return len(function.params) + (1 if member else 0)
+
+
 def count_calls(function: Function, helper: Function) -> int:
-    target, count = helper.name, 0
+    """Calls to this overload (name and operand count; default arguments
+    make an overload count as itself only when spelled in full)."""
+    target, arity, count = helper.name, helper_arity(helper), 0
     stack = [function.body]
     while stack:
         node = stack.pop()
         if isinstance(node, tuple):
-            if node[0] in ("call", "ctor") and node[1] == target:
+            if node[0] in ("call", "ctor") and node[1] == target \
+                    and call_arity(node) == arity:
                 count += 1
             stack.extend(node[2:])
     return count
@@ -1477,6 +1490,7 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
             if isinstance(node, tuple):
                 if node[0] in ("call", "ctor"):
                     out[node[1]] += 1
+                    out[(node[1], call_arity(node))] += 1
                 stack.extend(node[2:])
         return out
 
@@ -1487,11 +1501,11 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
         if callee_name not in nested_cache:
             reach: set = set()
             for f in by_name.get(callee_name, ()):
-                first = set(source_calls(f))
+                first = {k for k in source_calls(f) if isinstance(k, str)}
                 reach |= first
                 for inner in first:
                     for g in by_name.get(inner, ()):
-                        reach |= set(source_calls(g))
+                        reach |= {k for k in source_calls(g) if isinstance(k, str)}
             nested_cache[callee_name] = reach
         return nested_cache[callee_name]
 
@@ -1506,7 +1520,8 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
         ours = source_calls(caller)
         reached: set = set()
         for callee_name in ours:
-            reached |= nested(callee_name)
+            if isinstance(callee_name, str):
+                reached |= nested(callee_name)
         for side, natives, table in (("mac", evidence.mac_targets(caller), by_mac),
                                      ("dc", (evidence.dc_facts(caller) or {}).get("calls"),
                                       by_dc)):
@@ -1516,7 +1531,7 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
                 callee = table.get(target)
                 if callee is None or callee is caller:
                     continue
-                have = ours.get(callee.name, 0)
+                have = ours.get((callee.name, helper_arity(callee)), 0)
                 if count <= have:
                     continue
                 rows.append({"caller": caller, "callee": callee, "side": side,
