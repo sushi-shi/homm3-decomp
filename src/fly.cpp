@@ -203,12 +203,9 @@ int army::Fly(int destIndex)
                            gpCombatManager->Extent.iMinY,
                            gpCombatManager->Extent.Width(),
                            gpCombatManager->Extent.Height(),
-                           gpWindowManager->screenBitmap->GetMap(0, 0),
+                           gpWindowManager->screenBitmap,
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
-                           gpWindowManager->screenBitmap->GetWidth(),
-                           gpWindowManager->screenBitmap->GetHeight(),
-                           gpWindowManager->screenBitmap->GetPitch(),
                            false);
                 gpCombatManager->Extent = heroWindowManager::NullLimits;
                 gpCombatManager->SaveBiggestExtent = true;

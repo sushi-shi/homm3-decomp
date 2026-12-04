@@ -350,6 +350,12 @@ void heroWindow::RestoreBackground(unsigned char update)
 {
     if (!background)
         return;
+    // Dreamcast (window.cpp:686) and Mac call the Bitmap16Bit-destination
+    // Draw overload here; spelling it makes this body cheap enough for VC6
+    // to expand it into heroWindow::Close (100 -> 0, retail calls it), so
+    // the expanded arguments stay.
+    // FLAGGED FOR CLEANUP (accepted for 100%): a native helper call
+    // written out to keep an exact function exact.
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
                      gpWindowManager->screenBitmap->GetMap(0, 0), x, y,
                      gpWindowManager->screenBitmap->GetWidth(),
