@@ -211,3 +211,16 @@ src/editor/GameMap.cpp	bound	12[79]	*objType.getExtra() >= 12[79]*	the artifact 
 src/editor/GameMap.cpp	bound	3	*objType.getExtra() >= 3*	the monolith subtypes of the original game: subtypes from 3 on need Shadow of Death; no named subtype count
 src/editor/GameMap.cpp	bound	9	*>= 9 && *	the Grail's minimum distance from the map edge in tiles (TPlaceObjFailureHolyGrailTooCloseToEdge)
 src/editor/GameMap.cpp	template	[35]	static const TCappedObjectTypeGroup<[35]> *	the length of the object-type list the capped group initializes (retail data, DATA on the line above)
+include/ai_player.h	dimension	5	extern int *_limits[[]5];	the AI hero caps per game difficulty (five difficulties); the game has no named difficulty count (the editors' kNumDifficulties is theirs)
+include/ai_player.h	dimension	8	extern type_AI_player AI_player[[]8];	one AI state per player: the definition spells kNumPlayers, but ai_player.h does not include game.h, its owner
+src/ai_player.cpp	bound	5	*gpGame->day >= 5*	the adventure AI's end-of-week horizon: from the fifth day it counts next week's growth (heuristic)
+src/ai_player.cpp	bound	[35]	if (building >= 5	the mage guild's top level (five levels); the game has no named guild-level count
+src/ai_player.cpp	bound	3	*GetPrimarySkill(ePriSkill*) < 3*	an adventure-AI threshold on spell power and knowledge for building the mage guild (heuristic)
+src/ai_player.cpp	bound	4	for (short i = 0; i < 4; ++i) {	a creature generator's four creature slots (generator::type[4])
+src/ai_player.cpp	bound	6	*castsRemaining > 6*	an adventure-AI cap on the casts it plans (heuristic)
+src/ai_player.cpp	bound	3	*shooterCount > 3*	an adventure-AI army-mix threshold (heuristic)
+src/ai_player.cpp	bound	6	*GetNumArmies() < 6*	one free slot of the seven army slots: fewer than six stacks leaves room (heuristic over ARMY_GROUP_SLOT_COUNT)
+src/ai_player.cpp	bound	*	*[[]resource] < *	an adventure-AI trade reserve in resource units (heuristic)
+src/ai_player.cpp	bound	10	*resources[[]WOOD] < 10*	an adventure-AI reserve in resource units before it builds (heuristic)
+src/ai_player.cpp	bound	*	*supply[[]resource] -= reserved_funds[[]resource] < 20*	an adventure-AI trade reserve in resource units (heuristic)
+src/ai_player.cpp	bound	[98]	*abs(path[[]i].* - start_point.*) > [98]*	the adventure screen's view radius in tiles (heuristic for a visible stop)

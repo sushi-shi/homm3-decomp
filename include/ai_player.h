@@ -163,7 +163,7 @@ protected:
     unsigned char m_hasAngelicAlliance;
     short morale;
     short alignment_count;
-    unsigned char alignments[10];
+    unsigned char alignments[kNumTownTypes + 1];
     long army_value_increase;
     short improvement;
     int normalizeAlignment(int alignment) const;

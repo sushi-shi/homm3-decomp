@@ -970,7 +970,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     for (int creature = 0; creature < kNumCreatureTypes; ++creature) {
         prohibited[creature] = false;
         GetMonsterCost(creature, resources);
-        for (short resource = 0; resource < 6; ++resource) {
+        for (short resource = 0; resource < GOLD; ++resource) {
             if (resources[resource] > 0 && income[resource] <= 0)
                 prohibited[creature] = true;
         }
