@@ -13,14 +13,6 @@
 #include "town.h"
 #include "window.h"
 
-// Retail .rdata 0x641008, immediately before this class's vtable.
-// The seven dwords are read as 0..6 and Update uses them to map
-// display slots onto playerData::resources.
-DATA(0x00641008)
-static const int slot_order[NUM_RESOURCES] = {
-    WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
-};
-
 // E:\gamedcs\resourcedisplay.cpp:40
 // `isSmall(is_small)` is a real member initializer.
 VA(0x00558ba0, 0x2A1)
@@ -121,6 +113,11 @@ DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
 void TResourceDisplay::Update(bool drawRequested, bool update)
 {
+    // Dreamcast's local static (retail .rdata 0x641008): maps display
+    // slots onto playerData::resources.
+    DATA(0x00641008) static const int slot_order[NUM_RESOURCES] = {
+        WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
+    };
     int playerPos = giCurWatchPlayer;
     playerData& player = gpGame->player[playerPos];
     BackgroundWidget->SetPlayerPaletteColors(playerPos);
