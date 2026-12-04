@@ -56,7 +56,7 @@ relocations, a dropped body stood between.
   paint handler: its Dreamcast place, behind `DDRestoreSurfaces`. With the
   definition there the object lists the five in retail's order.
 
-## Open: `soundmgr`
+## The MP3 workers in `soundmgr`
 
 Retail's last six mss32 names are `AIL_set_stream_position`,
 `AIL_start_stream`, `AIL_open_stream`, `AIL_set_stream_loop_count`,
@@ -75,9 +75,14 @@ some of the six first:
 - `AIL_stream_position` was named before `ThreadStopMP3`, which added only
   `AIL_stream_volume`.
 
-Both exact functions reach the manager through `gpSoundManager` inside the
-blocks that search the saved-position table, although `ThreadStopMP3` is a
-member: the mark of expanded non-member helpers (one that saves the
-stream's position, one that restores it). The helpers have no Dreamcast or
-Mac counterpart (the thread code is Windows-only), so their boundaries are
-not fixed by more than the lists above; not applied.
+The two table searches take locks through `gpSoundManager`, including the
+search inside the member `ThreadStopMP3`. Ordinary source-file helpers
+`saveStreamPosition` and `restoreStreamPosition` reproduce the lock,
+lookup and update blocks. VC6 expands both calls and both workers stay
+byte-exact. With file-static definitions VC6 omits their separate bodies
+and the import list stays in the workers' order. With ordinary external
+definitions it emits both bodies and the object first names set position,
+start, loop count, open, position, volume. Only open and loop count remain
+transposed. An earlier body must have named open before the worker named
+loop count. Neither the Dreamcast thread nor the Mac playback code has an
+equivalent Miles open that identifies that body's operation.

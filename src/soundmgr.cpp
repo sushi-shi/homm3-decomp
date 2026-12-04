@@ -696,6 +696,21 @@ void __cdecl ProcessMP3Stop(void* nothing)
     _endthread();
 }
 
+void restoreStreamPosition()
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+    for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
+        if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
+            AIL_set_stream_position(
+                MP3stream, g_mp3ResumePositions[slot].m_position);
+            break;
+        }
+    }
+    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+}
+
 VA(0x0059a840, 0x3BB)
 DC_ADDRESS(0x14b7f4, 0xf4)
 void __cdecl ProcessStopAndPlayMP3(void* arglist)
@@ -745,17 +760,7 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
             AIL_service_stream(MP3stream, 1);
 
             if (!currentLoop) {
-                EnterCriticalSection(&gpSoundManager->section_MP3_change);
-                EnterCriticalSection(&gpSoundManager->section_sound_call);
-                for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-                    if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
-                        AIL_set_stream_position(
-                            MP3stream, g_mp3ResumePositions[slot].m_position);
-                        break;
-                    }
-                }
-                LeaveCriticalSection(&gpSoundManager->section_sound_call);
-                LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+                restoreStreamPosition();
             }
 
             if (!g_shutDownDone)
@@ -869,6 +874,32 @@ void soundManager::StopMP3()
     LeaveCriticalSection(&section_MP3_change);
 }
 
+void saveStreamPosition()
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+
+    int slot;
+    for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
+        if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
+            g_mp3ResumePositions[slot].m_position =
+                AIL_stream_position(MP3stream);
+            break;
+        }
+    }
+    // Original bug: no bound check; a 51st distinct stream overruns the
+    // 50-entry table.
+    if (slot == g_mp3ResumePositionCount) {
+        strcpy(g_mp3ResumePositions[slot].m_name, currentStream);
+        g_mp3ResumePositions[slot].m_position =
+            AIL_stream_position(MP3stream);
+        ++g_mp3ResumePositionCount;
+    }
+
+    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+}
+
 VA(0x0059b080, 0x215)
 DC_ADDRESS(0x14b984, 0x74)
 void soundManager::ThreadStopMP3()
@@ -876,28 +907,7 @@ void soundManager::ThreadStopMP3()
     EnterCriticalSection(&section_MP3_change);
     EnterCriticalSection(&section_sound_call);
     if (MP3stream && MP3Playing && !g_shutDownDone) {
-        EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
-        EnterCriticalSection(&gpSoundManager->section_sound_call);
-
-        int slot;
-        for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-            if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
-                g_mp3ResumePositions[slot].m_position =
-                    AIL_stream_position(MP3stream);
-                break;
-            }
-        }
-        // Original bug: no bound check; a 51st distinct stream overruns the
-        // 50-entry table.
-        if (slot == g_mp3ResumePositionCount) {
-            strcpy(g_mp3ResumePositions[slot].m_name, currentStream);
-            g_mp3ResumePositions[slot].m_position =
-                AIL_stream_position(MP3stream);
-            ++g_mp3ResumePositionCount;
-        }
-
-        LeaveCriticalSection(&gpSoundManager->section_sound_call);
-        LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+        saveStreamPosition();
 
         float originalVolume =
             static_cast<float>(AIL_stream_volume(MP3stream));
