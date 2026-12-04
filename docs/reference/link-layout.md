@@ -350,6 +350,52 @@ are inferred:
 | 120 bytes at 0x68d2d8 in `victor_loadpcx` | the `loadpcx` or the `pcxinfo` member | same bytes either way | the code that read them |
 | 40 bytes at 0x68d628 and 232 bytes at 0x68d658 in `victor_tiff` | the TIFF member, or a lock member's of its own ahead of the TGA member | same bytes either way | the code that read them (both share TIFF's PackBits code 0x8005) |
 
+## Import libraries and dropped imports
+
+Measured with scratch links (2026-12-04, lane GL; `build/layout-gl/iat`,
+ignored) and checked against the whole game link:
+
+- **IAT order.** LINK sorts every `.idata$5` contribution in load order
+  by DLL name (`strcmp`) with MSVCRT's `qsort`
+  (`icf_survivors.vc6_qsort`). The array holds each loaded import's thunk
+  slot and each DLL's null-thunk member at its load position, and also
+  the imports `/OPT:REF` later leaves out of the table (their only
+  referrers were dropped COMDATs): they take part in the sort and then
+  vanish. A DLL's slot order is what the unstable sort leaves for equal
+  keys, so it is a function of the whole sequence of keys: one import more
+  or less anywhere moves slots in every DLL. Long-format import members
+  behave as short ones. The model predicts all 274 slots of the
+  candidate's IAT from linksim's load order (the editor lane's
+  `build/editor-link/s5/linksim.py`) and 14 of 25 in a scratch link if the
+  dropped imports are left out (25 with them).
+- **Rich `Import0` (1/0)** counts every loaded short import object, dropped
+  ones included (scratch: 31 = 25 in the table + 6 dropped).
+- **Retail's libraries.** Retail counts 69 objects without `@comp.id`: 21
+  Victor members (victor-library.md), cguid, dxguid, and 46 members of
+  mss32's and smackw32's import libraries in the old long format (31 + 11
+  imports, a descriptor and a null thunk each), and only two `Linker600`
+  8168 descriptor pairs (binkw32, IFC20). LINK 5.10 (VC5 SP3) already
+  stamps `@comp.id` 2/7303 on every long-format member, which retail has
+  none of, so the two came from an older tool.
+  `homm3.build.import_libraries` writes them in that format
+  (config/retail/import-libraries.tsv `long-format`).
+- **Dropped imports: d = 38.** Retail's 1/0 is 270 and its table holds
+  274 imports, 42 of them from the long-format libraries, so retail loaded
+  270 - (274 - 42) = 38 short imports that `/OPT:REF` then dropped. The
+  candidate loads 4 (`FatalAppExitA`, `TlsFree`, `GetCurrentThread`,
+  `SetConsoleCtrlHandler`, all LIBCMT's) plus winfile's (below). Each is a
+  function the original objects compiled and the image does not hold. Its
+  DLL and load position move the IAT; its name is not recoverable from the
+  image (no orphan hint/name strings remain). So `imports` cannot reach 0
+  before that code is restored, and retail's IAT alone does not identify
+  it (a hill climb over the sequence stalls near 100 of 274 slots).
+- **winfile.** Dreamcast's `winfile.obj` has GetLastError, UpdateError,
+  Rename, SetAttribute, GetAttribute and fourteen CFindFile methods with no
+  retail body. Restored (dropped by `/OPT:REF`), they put
+  `GetFileAttributesA` ahead of `WriteFile` and `FindClose`,
+  `FindFirstFileA`, `FindNextFileA` at the end of KERNEL32's first run, as
+  retail's pull order has them.
+
 ## Fold survivors
 
 Which copy `/OPT:ICF` keeps decides about half of the game's code-order
