@@ -1,7 +1,5 @@
 #include "va.h"
 
-#include <string.h>
-
 #include "campaignwindow.h"
 
 #include "binkmanager.h"
@@ -90,8 +88,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
               PREVIEW_HEIGHT, 1, false, true);
     BinkManager::playingBINK.paused = 0;
     BinkPause(BinkManager::playingBINK.bink, 0);
-    memcpy(&preview->m_binkState, &BinkManager::playingBINK,
-        sizeof(BinkManager::playingBINK));
+    preview->m_binkState = BinkManager::playingBINK;
     BinkManager::playingBINK.bink = NULL;
 
     Widgets.push_back(new bitmapBorder16(preview->m_x, preview->m_y,
@@ -286,11 +283,9 @@ TCampaignWindow::~TCampaignWindow()
         BinkManager::BinkManagerStruct* savedBinkState =
             &g_campaignPreviews[preview].m_binkState;
         if (savedBinkState->bink) {
-            memcpy(&BinkManager::playingBINK, savedBinkState,
-                sizeof(BinkManager::playingBINK));
+            BinkManager::playingBINK = *savedBinkState;
             BinkManager::CloseBink();
-            memcpy(savedBinkState, &BinkManager::playingBINK,
-                sizeof(BinkManager::playingBINK));
+            *savedBinkState = BinkManager::playingBINK;
         }
     }
 
@@ -392,8 +387,7 @@ static int CampaignWindowHandler(message& msg)
                         - g_campaignWindow->m_firstCampaign
                         - (TCampaignWindow::CAMPAIGN_FIRST_ID
                            - TCampaignWindow::PREVIEW_FIRST_ID))->show();
-                memcpy(&BinkManager::playingBINK, &preview->m_binkState,
-                    sizeof(BinkManager::playingBINK));
+                BinkManager::playingBINK = preview->m_binkState;
                 BinkManager::playingBINK.paused = 0;
                 BinkPause(BinkManager::playingBINK.bink, 0);
                 BinkManager::RestartBink();

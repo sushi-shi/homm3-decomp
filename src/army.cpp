@@ -262,8 +262,7 @@ void army::LoadResources()
     if (gpCombatManager->IsQuickCombat())
         return;
 
-    memcpy(sMonFrameInfo.iMissileOffset, &g_monFrameInfo[armyType],
-           sizeof(SMonFrameInfo));
+    sMonFrameInfo = g_monFrameInfo[armyType];
     origWalkCycleTime = sMonFrameInfo.iWalkCycleTime;
 
     sample* s;
