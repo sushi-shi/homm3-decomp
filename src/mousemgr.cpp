@@ -13,10 +13,6 @@
 #include "resourcemanager.h"
 #include "wingraph.h"
 
-// SetPointer's re-entrancy latch - the byte immediately after the
-// timer latches, tested and set around the whole swap (name
-// provisional, no DC row for it).
-DATA(0x0069ca21) unsigned char g_mouseSetPointerBusy;
 // Dreamcast original: InUpdate, a file-static unsigned char of mousemgr.obj.
 DATA(0x0069ca22) static unsigned char InUpdate;
 
@@ -217,14 +213,17 @@ DC_ADDRESS(0x0feb1c, 0x136)
 MAC_ADDRESS(0x216fc0, 0x160)
 void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
+    // The re-entrancy latch tested and set around the whole swap:
+    // Dreamcast's local static.
+    DATA(0x0069ca21) static unsigned char __inside__;
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
         return;
     if (bNoChangePointer != 0)
         return;
-    if (g_mouseSetPointerBusy)
+    if (__inside__)
         return;
-    g_mouseSetPointerBusy = 1;
+    __inside__ = 1;
     Busy++;
     Disable();
     if (new_set != SAME_SET && new_set != Set) {
@@ -237,20 +236,20 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
     if (new_frame < 0) {
         Busy--;
         Enable();
-        g_mouseSetPointerBusy = 0;
+        __inside__ = 0;
         return;
     }
     if (new_frame == Frame) {
         Busy--;
         Enable();
-        g_mouseSetPointerBusy = 0;
+        __inside__ = 0;
         return;
     }
     LoadFrame(Set == SPELL_SET ? 0 : new_frame);
     Enable();
     Update(true);
     Busy--;
-    g_mouseSetPointerBusy = 0;
+    __inside__ = 0;
 }
 
 // E:\gamedcs\mousemgr.cpp:526
