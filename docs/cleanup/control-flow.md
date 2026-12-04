@@ -139,3 +139,15 @@ is identical); the editor's `initializeTraitsTable` primary-skill block
 (`TPrimarySkills` has a destructor) and the prologue page's `{ BITMAP bm;`
 block (its CDCs and selectors deselect the bitmaps before `SetBitmap`) are
 RAII scopes.
+
+The artifact and creature quest loaders read their list lengths with
+`readValue<unsigned char>`. Mac reads one byte and immediately zero-extends
+it in each loader (for example 0x166c00..0x166c14 and 0x1679a0..0x1679b4).
+The two quest writers use `writeValue<unsigned char>` for their quest tag
+and their final byte, returning the final write count. The six former
+staging blocks are gone. All six Windows functions remain byte-exact.
+
+In `mark_AI_puzzle`, Mac 0x147f94..0x147fb4 selects the player's alignment
+or the sentinel -1 before testing that sentinel. Splitting the assignment
+out of the condition preserves the guarded lookup and the Windows caller
+`AI_attempt_puzzle_guess` remains byte-exact.

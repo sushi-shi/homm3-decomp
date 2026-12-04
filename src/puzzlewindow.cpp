@@ -410,8 +410,8 @@ DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
 static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
 {
-    long puzzle;
-    if (player < 0 || (puzzle = gpGame->sSetup.alignment[player]) == -1)
+    long puzzle = player >= 0 ? gpGame->sSetup.alignment[player] : -1;
+    if (puzzle == -1)
         puzzle = 0;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
         return 0;

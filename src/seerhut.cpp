@@ -1059,13 +1059,7 @@ VA(0x0056fcb0, 0x1EE)
 MAC_ADDRESS(0x166bdc, 0xac)
 void type_artifact_quest::load(TAbstractFile* file, int version)
 {
-    int i;
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.95)
-    {
-        int count;
-        file->read(&count, sizeof(unsigned char));
-        i = count & 0xff;
-    }
+    int i = readValue<unsigned char>(file);
     for (; i > 0; --i) {
         short id;
 
@@ -1081,13 +1075,7 @@ VA(0x0056fea0, 0x1FA)
 MAC_ADDRESS(0x166c88, 0xc0)
 void type_artifact_quest::loadFromMap(TAbstractFile* file)
 {
-    int i;
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.95)
-    {
-        int count;
-        file->read(&count, sizeof(unsigned char));
-        i = count & 0xff;
-    }
+    int i = readValue<unsigned char>(file);
     for (; i > 0; --i) {
         short id;
 
@@ -1296,13 +1284,7 @@ VA(0x00570e60, 0x208)
 MAC_ADDRESS(0x16797c, 0x138)
 void type_creature_quest::load(TAbstractFile* file, int version)
 {
-    int i;
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.93)
-    {
-        int count;
-        file->read(&count, sizeof(unsigned char));
-        i = count & 0xff;
-    }
+    int i = readValue<unsigned char>(file);
     while (i--) {
         int type;
         int number;
@@ -1322,13 +1304,7 @@ VA(0x00571070, 0x20A)
 MAC_ADDRESS(0x167ab4, 0x134)
 void type_creature_quest::loadFromMap(TAbstractFile* file)
 {
-    int i;
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.93)
-    {
-        int count;
-        file->read(&count, sizeof(unsigned char));
-        i = count & 0xff;
-    }
+    int i = readValue<unsigned char>(file);
     while (i--) {
         int type;
         int number;
@@ -1948,19 +1924,13 @@ MAC_ADDRESS(0x1699ec, 0xd8)
 int TQuestGuard::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        unsigned char questType = 0;
-        outfile->write(&questType, sizeof(questType));
+        writeValue<unsigned char>(outfile, 0);
     } else {
-        unsigned char questType = static_cast<unsigned char>(m_quest->questType());
-        outfile->write(&questType, sizeof(questType));
+        writeValue<unsigned char>(outfile, m_quest->questType());
         m_quest->save(outfile);
     }
 
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.73)
-    {
-        unsigned char visited = m_visitedPlayers;
-        return outfile->write(&visited, sizeof(visited));
-    }
+    return writeValue<unsigned char>(outfile, m_visitedPlayers);
 }
 
 // Dreamcast defines this constructor in seerhut.h (line 108). Complete
@@ -2354,12 +2324,9 @@ MAC_ADDRESS(0x16a588, 0x13c)  // MAC_ABSTRACTION_FROM(tokens1:c67872b5021d,99.05
 int TSeerHut::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        unsigned char questType = 0;
-        outfile->write(&questType, sizeof(questType));
+        writeValue<unsigned char>(outfile, 0);
     } else {
-        unsigned char questType =
-            static_cast<unsigned char>(m_quest->questType());
-        outfile->write(&questType, sizeof(questType));
+        writeValue<unsigned char>(outfile, m_quest->questType());
         m_quest->save(outfile);
     }
 
@@ -2367,11 +2334,7 @@ int TSeerHut::save(TAbstractFile* outfile)
 
     writeValue<unsigned char>(outfile, CompletedByPlayer);
     writeValue<unsigned char>(outfile, m_visitedPlayers);
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.82)
-    {
-        unsigned char value = NameIndex;
-        return outfile->write(&value, sizeof(value));
-    }
+    return writeValue<unsigned char>(outfile, NameIndex);
 }
 
 // getName (DC SeerHut.h:121) stays the canonical boundary in all three text
