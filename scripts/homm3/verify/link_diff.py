@@ -89,7 +89,10 @@ How a contribution gets its retail address, in this order:
   5. the layout, for initialized data that nothing placed names: the
      candidate's chain of contributions between two placed ones, replayed
      from the first one's retail address, must arrive at the second one's
-     (`place_between`).
+     (`place_between`);
+  6. the bytes, for a string literal nothing placed names: bytes held at
+     one candidate address and exactly once in retail's output section
+     (`place_literals`, before passes 3 to 5 repeat).
 
 Passes 3 to 5 repeat until nothing moves. A field is always read through
 the symbol it names and its addend, never through the address the sum
@@ -2195,6 +2198,77 @@ def place_between(contribs: dict, expected: Pe, candidate: Pe) -> int:
     return placed
 
 
+#: VC6's name for a string literal's COMDAT (`??_C@_0` narrow, `??_C@_1` wide).
+_LITERAL = "??_C@"
+
+
+def place_literals(contribs: dict, expected: Pe, candidate: Pe) -> int:
+    """Place string literals by their bytes.
+
+    A string literal is a COMDAT of its own (`??_C@...`) with no relocated
+    field, so nothing but a reference names it, and the only references to
+    some literals are in functions whose bytes differ (rmg's
+    `writeMapHeader` and `loadTemplates`). Its bytes say where it is when
+    they are unique on both sides: the candidate holds them at one address
+    only (identical copies of one literal share it), and retail's output
+    section of the same name holds them exactly once, on the literal's
+    alignment and outside every placed contribution. Returns the number of
+    contributions placed."""
+    groups: dict[int, list[Contribution]] = defaultdict(list)
+    for c in contribs.values():
+        if c.candidate is not None and c.obj is not None and c.size and not c.code \
+                and not c.uninitialized and c.name.startswith(_LITERAL) \
+                and not any(True for _ in _fields(c)):
+            groups[c.candidate].append(c)
+    holders: dict[bytes, list[int]] = defaultdict(list)
+    for address, group in groups.items():
+        raw = candidate.read_at(address - candidate.base, group[0].size)
+        if raw and len(raw) == group[0].size:
+            holders[raw].append(address)
+    spans = sorted((c.retail, c.retail + c.size) for c in contribs.values()
+                   if c.retail is not None and c.size and not c.uninitialized)
+    starts = [start for start, _end in spans]
+
+    def occupied(rva: int, size: int) -> bool:
+        index = bisect.bisect_right(starts, rva + size - 1) - 1
+        while index >= 0 and spans[index][1] > rva:
+            if spans[index][1] > spans[index][0]:
+                return True
+            index -= 1
+        return False
+
+    images: dict[str, tuple[int, bytes]] = {}
+    placed = 0
+    for raw, addresses in holders.items():
+        if len(addresses) != 1:
+            continue
+        group = groups[addresses[0]]
+        if any(c.retail is not None for c in group):
+            continue
+        home = _output_section(candidate, addresses[0] - candidate.base)
+        if home not in images:
+            section = expected.section(home) if home else None
+            if section is None:
+                images[home] = (0, b"")
+            else:
+                _name, start, vsize, _raw, rawsize = section
+                images[home] = (start, expected.read_at(start, min(vsize, rawsize)) or b"")
+        start, data = images[home]
+        at = data.find(raw)
+        if at < 0 or data.find(raw, at + 1) >= 0:
+            continue
+        rva = start + at
+        if rva % _alignment(group[0].section) or occupied(rva, len(raw)) \
+                or not _fits(group[0], expected, rva):
+            continue
+        for c in group:
+            c.retail = rva
+            placed += 1
+        spans.insert(bisect.bisect_left(spans, (rva, rva + len(raw))), (rva, rva + len(raw)))
+        starts = [s for s, _e in spans]
+    return placed
+
+
 def measure(candidate_path: Path = CANDIDATE) -> Report:
     retail = common.load_image()[0].data
     edits = read_edits()
@@ -2226,6 +2300,7 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     place_handlers(contribs, expected, candidate)
     place_cleanups(contribs, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
+    place_literals(contribs, expected, candidate)
     while place_referenced(contribs, expected, candidate) \
             + place_siblings(contribs, expected, candidate, identities.runtime_libraries) \
             + place_between(contribs, expected, candidate):

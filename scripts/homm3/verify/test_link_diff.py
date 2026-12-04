@@ -598,6 +598,51 @@ class LinkDiffTest(unittest.TestCase):
         list(contribs.values())[1].section.characteristics = plain
         self.assertEqual(link_diff.place_between(contribs, expected, candidate), 0)
 
+    def test_a_unique_string_literal_is_placed_by_its_bytes(self):
+        # Two literals only a non-exact function reads, a table, and a
+        # literal whose bytes retail holds twice.
+        literal = 0x40300040 | _COMDAT
+        layout = ((".text", 0x1000, 0x2000, 0, 0x2000), (".rdata", 0x3000, 0x100, 0, 0x100))
+        obj = _Obj()
+        contribs, blocks = {}, {}
+        for name, raw, va in (("??_C@_09A@Seed?3?5?$CFu?6?$AA@", b"Seed: %u\n\0", 0x403000),
+                              ("??_C@_07B@zone?$CFd?$AA@", b"zone%d\0", 0x40300c),
+                              ("_table", b"\7" * 8, 0x403014),
+                              ("??_C@_03C@abc?$AA@", b"abc\0", 0x40301c)):
+            section = obj.section(raw, ".rdata", 0x40300040 if name == "_table" else literal)
+            contribs[("rmg.obj", section.index)] = obj.contribution(
+                "rmg.obj", section, candidate=va, name=name)
+            blocks[va - 0x400000] = raw
+        seed, zone, table, abc = contribs.values()
+        candidate = _Memory(blocks, sections=layout)
+        image = bytearray(0x100)
+        image[0x40:0x4a] = b"Seed: %u\n\0"
+        image[0x60:0x67] = b"zone%d\0"
+        image[0x80:0x84] = image[0x90:0x94] = b"abc\0"
+        expected = _Memory({0x3000: bytes(image)}, sections=layout)
+        self.assertEqual(link_diff.place_literals(contribs, expected, candidate), 2)
+        self.assertEqual((seed.retail, zone.retail, table.retail, abc.retail),
+                         (0x3040, 0x3060, None, None))
+        # Retail holds the bytes inside a placed contribution, or off the
+        # literal's alignment: not there.
+        seed.retail = zone.retail = None
+        table.retail = 0x305c
+        table.section.raw_size = 8
+        self.assertEqual(link_diff.place_literals(contribs, expected, candidate), 1)
+        self.assertEqual((seed.retail, zone.retail), (0x3040, None))
+        table.retail = seed.retail = None
+        image[0x60:0x67], image[0x62:0x69] = bytes(7), b"zone%d\0"
+        expected = _Memory({0x3000: bytes(image)}, sections=layout)
+        self.assertEqual(link_diff.place_literals(contribs, expected, candidate), 1)
+        self.assertIsNone(zone.retail)
+        # Two candidate addresses hold the bytes: neither is placed.
+        seed.retail = None
+        second = obj.section(b"Seed: %u\n\0", ".rdata", literal)
+        contribs[("game.obj", second.index)] = obj.contribution(
+            "game.obj", second, candidate=0x403040, name=seed.name)
+        candidate.blocks[0x3040] = b"Seed: %u\n\0"
+        self.assertEqual(link_diff.place_literals(contribs, expected, candidate), 0)
+
     def test_an_identical_copy_takes_the_place_of_the_copy_that_has_one(self):
         # arccore.obj's and arcex.obj's `??_R0PAVCArchiveException@@@8`: LINK
         # kept one, both have its candidate address, one has an identity.
