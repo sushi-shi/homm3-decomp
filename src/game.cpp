@@ -5125,9 +5125,9 @@ bool game::LoadMap(TAbstractFile* mapFile)
                 disabledArtifacts[artifact] = isComboArtifact;
             }
 
-            std::bitset<129> serializedArtifacts = readPackedBits<129>(mapFile);
-            std::copy(bitset_iterator<129>(serializedArtifacts, 0),
-                      bitset_iterator<129>(serializedArtifacts, 129),
+            std::bitset<kNumABArtifacts> serializedArtifacts = readPackedBits<kNumABArtifacts>(mapFile);
+            std::copy(bitset_iterator<kNumABArtifacts>(serializedArtifacts, 0),
+                      bitset_iterator<kNumABArtifacts>(serializedArtifacts, kNumABArtifacts),
                       bitset_iterator<kNumArtifacts>(disabledArtifacts, 0));
         }
 

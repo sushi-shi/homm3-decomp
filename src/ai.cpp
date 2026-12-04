@@ -289,7 +289,7 @@ bool combatManager::AICheckRetreat()
                     akArtifactTraits[artifact.type].m_cost / 2));
         }
     }
-    { for (long i = 0; i < 64; i++) {
+    { for (long i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
             artifact = Heroes[currControl]->get_backpack(i);
             if (artifact.type == eArtifactNone)
                 continue;

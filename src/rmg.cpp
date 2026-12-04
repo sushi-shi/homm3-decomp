@@ -10970,11 +10970,11 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     if (m_mapVersion >= 2) {
         writePackedBits(outfile, disabledArtifacts);
     } else if (m_mapVersion >= 1) {
-        std::bitset<129> legacyDisabledArtifacts;
+        std::bitset<kNumABArtifacts> legacyDisabledArtifacts;
         std::copy(
             bitset_iterator<kNumArtifacts>(disabledArtifacts, 0),
-            bitset_iterator<kNumArtifacts>(disabledArtifacts, 0) + 129,
-            bitset_iterator<129>(legacyDisabledArtifacts, 0));
+            bitset_iterator<kNumArtifacts>(disabledArtifacts, 0) + kNumABArtifacts,
+            bitset_iterator<kNumABArtifacts>(legacyDisabledArtifacts, 0));
 
         writePackedBits(outfile, legacyDisabledArtifacts);
     }
