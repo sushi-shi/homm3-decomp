@@ -99,18 +99,6 @@ CSpriteFrame::CSpriteFrame(const char* name, bool cropped)
         importCroppedPCXFile(name);
 }
 
-#if 0  // @carcass
-
-// E:\gamedcs\cspriteframe.cpp:202
-// RETAIL_LOCATED(0x0047c430, 0x22)  // anchor-bracket, dc 0x7483c
-void CSpriteFrame::~CSpriteFrame()
-{
-    // @stub
-}
-
-// E:\gamedcs\cspriteframe.cpp:245 - promoted to a live claim below.
-#endif  // @carcass
-
 VA_COMPGEN(0x0047c280, 0x21, SCALAR_DELETING_DTOR, CSpriteFrame)
 
 VA(0x0047c430, 0x22)

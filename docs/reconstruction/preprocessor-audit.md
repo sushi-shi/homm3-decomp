@@ -510,3 +510,26 @@ mutable coordinates removed its homes, while volatile/address-exposed
 diagnostics introduced extra loads. The broader declaration, scalar/aggregate,
 helper, message, gate, SDK, parameter, TU-state and lifetime families supplied
 negative controls without introducing source-false qualifiers or inline pins.
+
+## `#if 0` carcasses (lane C2, 2026-12-04)
+
+The 36 `#if 0 // @carcass` blocks split in two. 24 carry claims the
+delinker reads (`VA`/`VA_COMPGEN` for Dinkumware and compiler-generated
+COMDATs, `@stub` bodies of claim-only instances, dxplay's located stubs) and
+stay: they are retail-relevant, not alternatives. campaignbrief.cpp's second
+block wrote its `VA(0x0045dc90, 0xF)` claim twice on one line; it is written
+once.
+
+12 held no claim: `@stub` copies of functions whose bodies and claims now
+live elsewhere (every `RETAIL_LOCATED` address in them has a live `VA` or
+`VA_COMPGEN`), and were removed (objects identical):
+adventuremapwindow.cpp (the TAdventureMapWindow overrides once blocked on
+advmgr.h, and DC's `button::set_hotkey`; the TAdvMenu platform-difference
+note stays as a comment), army.cpp (`army::move_to` at its old link-order
+address 0x445cd0, now 0x445d10), bitmap16.cpp (the colorize family's DC line
+references), cspriteframe.cpp (the destructor), drawing.cpp (the drawing
+pass and the extent/cycle trio), events.cpp (485 lines of the advManager
+event handlers and `~type_university_window`, all now live), kb.cpp
+(`oldmain`, the menu handlers and the map-extra helpers) and palette.cpp
+(the 16/24-bit palette transforms and HSV conversions). Git history keeps
+their text.

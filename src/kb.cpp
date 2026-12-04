@@ -691,40 +691,6 @@ void CreditsWait()
     ResourceManager::Dispose(creditsFont);
 }
 
-#if 0  // @carcass
-
-// E:\gamedcs\kb.cpp:645 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:962
-// Located by the same PollSound..oldmain order-mapping (4532->7172 B);
-// WinMain's final call - the game main loop.
-// RETAIL_LOCATED(0x004ee3e0, 0x1C04)  // linkorder, dc 0xe0158
-int oldmain()
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:2367
-// RETAIL_LOCATED(0x004f08d0, 0x20C): anchor-callee + dialog-global shape.
-// Its order-checked retail claim lives below; this row preserves DC source order.
-
-// E:\gamedcs\kb.cpp:2452 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:2549 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:2630 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:2636 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:2720 - ordinary static helper reconstructed below.
-// E:\gamedcs\kb.cpp:2878 - reconstructed above as the inline helper
-// retail expands at every DisplayLCWinLoss arm.
-
-// E:\gamedcs\kb.cpp:3419 - ordinary helper reconstructed below.
-// E:\gamedcs\kb.cpp:3440 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:3566 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:3763 - reconstructed above as the source-static
-// retail expands into EarlySetup.
-
-// E:\gamedcs\kb.cpp:3798 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:3830
-#endif  // @carcass
-
 // E:\gamedcs\kb.cpp:481. Inlined at its single call site, ShutDown (the
 // Dreamcast keeps it out of line). The delete order is the Dreamcast's
 // statement order exactly; combatManager and advManager have
@@ -3467,77 +3433,6 @@ static int CheckMem()
     giHighMemBuffer = 8000;
     return 1;
 }
-
-#if 0  // @carcass
-
-// E:\gamedcs\kb.cpp:3970 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:4102 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:4197
-// Located as AppWndProc's WM_CLOSE gate (homm2 kbwin.cpp calls
-// GameUnsaved there); 52 B on DC vs 53 here, directly before
-// HandleAppSpecificMenuCommands (retail dropped the static
-// LoadGameData between them).
-// RETAIL_LOCATED(0x004f4310, 0x35)  // anchor-callee, dc 0xe45a8
-int GameUnsaved()
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:4214 - reconstructed above as the source-static
-// retail expands into EarlySetup.
-
-// E:\gamedcs\kb.cpp:4477
-// Located by the call-graph lane: sole caller is AppCommand's default
-// arm (retail 0x4f8060, homm2 lineage), size 0x7f2 vs DC Cb 0x79c.
-// Promoted to the live retail claim below.
-// Naming the current hero, army reference/pointer, or common game receiver
-// in the army command does not recover retail's combined address calculation;
-// six lifetime variants preserve the helpers but do not improve 99.3051%.
-int HandleAppSpecificMenuCommands(int idItem)
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:4761
-// Located as AppExit's tail callee (kbwin 0x4f7fa0 jmp target; homm2
-// AppExit calls CleanUpWinGraphics then CleanUpMenus): SetMenu(hwndApp,
-// 0) + DestroyMenu pair over dfltMenu/0x6989e8, zeroes activeMenu.
-// RETAIL_LOCATED(0x004f4b50, 0x42)  // anchor-callee, dc 0xe514c
-void CleanUpMenus()
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:4806 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:4897
-// Promoted to the live retail claim below.
-
-// E:\gamedcs\kb.cpp:5206 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:5478 - canonical definition follows get_quickview_size below.
-// E:\gamedcs\kb.cpp:5488 - promoted to a live claim (see below).
-// E:\gamedcs\kb.cpp:5909
-// RETAIL_LOCATED(0x004f7690, 0x312)  // anchor-global, dc 0xe6cf0
-void extended_dialog(const char* text, std::vector<type_dialog_resource,std::allocator<type_dialog_resource>* resources, long x, long y, long timeout)
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:5954
-// RETAIL_LOCATED(0x004f79b0, 0x25)  // anchor-bracket, dc 0xe6e2c
-unsigned short GetMapExtra(int x, int y, int z)
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:5960
-// RETAIL_LOCATED(0x004f79e0, 0x24)  // anchor-global, dc 0xe6e50
-unsigned short* GetMapExtraPtr(int x, int y, int z)
-{
-    // @stub
-}
-
-// E:\gamedcs\kb.cpp:2445 - both promoted to live claims (see below).
-#endif  // @carcass
 
 VA(0x004f3a60, 0x4D)
 DC_ADDRESS(0x0e3dfc, 0x4c)

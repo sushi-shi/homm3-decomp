@@ -3455,18 +3455,6 @@ bool army::attack_hex(int hex, bool restore_facing)
     return true;
 }
 
-#if 0  // @carcass
-
-// E:\gamedcs\army.cpp:4427
-// The old link-order join placed move_to at 0x445cd0; decorated-symbol and
-// call-edge evidence instead prove its retail body at 0x445d10 below.
-bool army::move_to(int hex, bool restore_facing)
-{
-    // @stub
-}
-
-#endif  // @carcass
-
 // E:\gamedcs\army.cpp:4436
 // STATIC: no retail out-of-line copy; inlined at its one call site,
 // attack_wall.

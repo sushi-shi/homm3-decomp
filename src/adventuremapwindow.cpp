@@ -47,140 +47,6 @@ const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
 // at 0x404150. The shared <string> body expands here and remains emitted
 // in advmgr, whose retail callers also use it; its enrollment lives there.
 
-#if 0  // @carcass
-
-// E:\gamedcs\adventuremapwindow.cpp:52. DC's ordinary derived member
-// directly walks Widgets and calls widget::sleep at dc 0x39a. Complete
-// generalizes that operation into heroWindow: its retained 0x5ff5b0 owns
-// a new nesting counter and dispatches a virtual edge hook, whose base
-// implementation 0x5ff5f0 owns the walk. The adventure override 0x4040b0
-// additionally controls its mouse effect. This is a changed class boundary,
-// not evidence that an otherwise identical TADW wrapper was inlined away.
-
-// Three RETAIL-ONLY heroWindow virtual overrides the Dreamcast TADW class
-// never carried (its field list marks every method VANILLA bar the dtor).
-// All three are proven here by address-take: the retail TADW vtable
-// ??_7TAdventureMapWindow@@6B@ (0x63a5e4) stores these entries where they
-// diverge from heroWindow's own vtable (0x643cc4):
-//   slot 1  0x401400 (167 B) (heroWindow::Open    0x5feae0) -> Open
-//   slot 2  0x4014d0 ( 60 B) (heroWindow::Close   0x5fec60) -> Close
-//   slot 8  0x4040b0 ( 56 B) (heroWindow::_vslot8 0x5ff5f0) -> unnamed
-// They sit in the pre-band /Gy COMDAT region, not the linear TU body.
-// Reconstruction is BLOCKED on advmgr.h: TAdventureMapWindow needs the three
-// virtual declarations added to its class before a body can compile, and the
-// header is owned outside this file - so these carry RETAIL_LOCATED markers
-// (like the constructor below), NOT VA claims, because an uncompilable @stub
-// would only bank a dead 0.0000 row against the unit.
-
-// slot 1: int Open(int, unsigned char) - ret 8, thiscall, returns int
-//   (heroWindow::Open is ?Open@heroWindow@@UAEHHE@Z). Creates the owned
-//   +0x9c member.
-//   RETAIL_LOCATED(0x00401400, 0xA7)  // anchor-vtable slot 1, retail-only
-// slot 2: void Close(unsigned char) - ret 4. Deletes the +0x9c member
-//   (call sub_b6e40 then operator delete), nulls it, then tail-calls
-//   heroWindow::Close (0x5fec60, ?Close@heroWindow@@UAEXE@Z) - proving both
-//   the override and that +0x9c is an owned pointer, not the pad_09c[4] the
-//   header currently models.
-//   RETAIL_LOCATED(0x004014d0, 0x3C)  // anchor-vtable slot 2, retail-only
-// slot 8: void f(unsigned char) - ret 4. Overrides heroWindow's retail-era
-//   slot-8 virtual (0x5ff5f0, the model's placeholder _vslot8, beyond the six
-//   named heroWindow virtuals the DC dump carries), calls that base first,
-//   then toggles the +0x9c member via TImmMouseEffect::stop/start on the bool arg.
-//   Location, class and signature are proven; the METHOD NAME is not (no DC or
-//   sibling attestation), so it stays unnamed.
-//   RETAIL_LOCATED(0x004040b0, 0x38)  // anchor-vtable slot 8, retail-only
-
-// E:\gamedcs\adventuremapwindow.cpp:505
-// RETAIL_LOCATED(0x00402b90, 0x24)  // anchor-global, dc 0xbf0
-void TAdventureMapWindow::animate_bottom_view(unsigned char in_background)
-{
-    // @stub
-}
-
-// E:\gamedcs\adventuremapwindow.cpp:609
-// DECODED 2026-08-14, NOT reconstructed - the two blockers below are
-// both in advmgr.h, which the external worker owns.
-
-// The switch value is msg->codeY (message +8), not msg->id, matching
-// the rest of the handler family. Retail dispatches ids 15..43 through
-// a byte-index table at 0x402fe8 into three arms at 0x402fdc:
-
-//   15..19, 39..43 -> hero quick view   (0x402ea7)
-//   32..36         -> town quick view   (0x402f15)
-//   20..31, 37, 38 -> default           (0x402f69)
-
-// IDS 39..43 ARE THE SECOND HERO ROW. The hero arm normalises the id to
-// a slot with `id - 15` below 39 and `id - 39` at or above it, then
-// indexes topHero + slot into playerData's hero list exactly as the
-// 15..19 arm does - i.e. the portrait buttons (HERO_0_ID..HERO_4_ID)
-// and the five-entry highlight row this header already calls
-// HeroLocators (+0x84) answer the same right-click. The Dreamcast
-// EWidgetIDs enum stops at CHAT_EDIT_ID = 38, so 39..43 are Complete-era
-// additions with no attested spelling; five HERO_LOCATOR_n_ID
-// enumerators would satisfy the magic-case-label floor.
-
-// The default arm calls convertID2HelpID, indexes an eight-byte record
-// row at 0x6a56e4 by the returned help id, sizes the resulting text
-// through kb's 0x4f62a0 and centres it with NormalDialog (0x4f6570,
-// iMBType 4) at ((600 - h)/2 - 10, (592 - w)/2).
-
-// BLOCKERS: advManager::HeroQuickView (0x416590) and
-// advManager::TownQuickView (0x4167a0) are unclaimed and need
-// declarations in advmgr.h, and the five ids above need enumerators in
-// the same header's EWidgetIDs.
-// RETAIL_LOCATED(0x00402e70, 0x195)  // anchor-global, dc 0xd88
-unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
-{
-    // @stub
-}
-
-// E:\gamedcs\adventuremapwindow.cpp:678
-// DECODED 2026-08-14, NOT reconstructed - same advmgr.h blockers.
-
-// findWidget(hx, hy) against the cached last-hovered id at .data
-// 0x65f228 (an early-out when unchanged, and a mouse-pointer reset when
-// it goes to -1), then a jump table at 0x4031f8 over ids 15..36 with
-// its byte index at 0x403204:
-
-//   15..29 -> the hero rollover chain (0x4030f6)
-//   32..36 -> the town rollover       (0x40309a)
-//   30, 31 -> default                 (0x403188)
-
-// The hero arm is a range chain rather than more cases: 15..19 index
-// playerData at -0x34, 20..24 at -0x48, 25..29 at -0x5c and the
-// fall-through at -0x94, all off `topHero + id`. Ids 39..43 and
-// 1001..1015 reach the tail with the rollover text left at its default,
-// and everything else goes through convertID2HelpID into the SECOND
-// dword of the same 0x6a56e4 record row (0x6a56e0).
-// RETAIL_LOCATED(0x00403010, 0x20A)  // anchor-global, dc 0xed8
-bool TAdventureMapWindow::ProcessHover(int hx, int hy)
-{
-    // @stub
-}
-
-// E:\gamedcs\adventuremapwindow.cpp:1119
-// RETAIL_LOCATED(0x004039b0, 0x1EA)  // anchor-global, dc 0x1134
-void TAdventureMapWindow::UpdateQuestLogButton(bool update)
-{
-    // @stub
-}
-
-// E:\gamedcs\adventuremapwindow.cpp:1171
-// RETAIL_LOCATED(0x00403bf0, 0x4C)  // anchor-global, dc 0x113c
-void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
-{
-    // @stub
-}
-
-// E:\gamedcs\adventuremapwindow.cpp:1216
-// RETAIL_LOCATED(0x00403cc0, 0x215)  // anchor-global, dc 0x118c
-void TAdventureMapWindow::SetSleepImage(int image)
-{
-    // @stub
-}
-
-#endif  // @carcass
-
 // Dreamcast adventuremapwindow.cpp proves this final derived editor. Retail's
 // adventure-window constructor expands its forwarding constructor through
 // CGameChatEdit, then writes this class's vtable after the shared +0x70 clear.
@@ -1424,8 +1290,6 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
         DrawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);
 }
 
-#if 0  // @carcass
-
 // Platform difference: DC puts a second copy of the adventure controls in
 // TAdvMenu, a modal CAdvPopup (ctor0x1284, handler0x1ab8, dtor0x1a40).
 // Complete constructs the buttons directly in TAdventureMapWindow0x401510
@@ -1434,14 +1298,6 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 // Their operations survive in the persistent window; they are not missing
 // standalone retail claims. SetAdvWinButtonPalette above has its own proven
 // source-identity bridge and is deliberately retained as a canonical helper.
-
-// E:\gamedcs\button.h:104
-void button::set_hotkey(int code)
-{
-    // @stub
-}
-
-#endif  // @carcass
 
 VA(0x004040b0, 0x38)
 MAC_ADDRESS(0x003ddc, 0x20)

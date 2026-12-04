@@ -913,30 +913,3 @@ void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)
         dstRow = nextTarget.m_pixels;
     }
 }
-
-#if 0  // @carcass
-
-// E:\gamedcs\bitmap16.cpp:224
-// E:\gamedcs\bitmap16.cpp:234
-// E:\gamedcs\bitmap16.cpp:243
-// E:\gamedcs\bitmap16.cpp:253
-// E:\gamedcs\bitmap16.cpp:262
-// E:\gamedcs\bitmap16.cpp:335
-// E:\gamedcs\bitmap16.cpp:358
-// E:\gamedcs\bitmap16.cpp:541
-// RETAIL_LOCATED(0x0044e2b0, 0x139): anchor-bracket, not reconstructed.
-
-// E:\gamedcs\bitmap16.cpp:625
-// RETAIL_LOCATED(0x0044e3f0, 0xC9): anchor-bracket, not reconstructed.
-
-// E:\gamedcs\bitmap16.cpp:679
-// RETAIL_LOCATED(0x0044e4c0, 0x7D): anchor-global, not reconstructed.
-
-// E:\gamedcs\bitmap16.cpp:873
-// Retail body reconstructed above at 0x0044e940; dc 0x519c4.
-void Bitmap16Bit::colorize(int x, int y, int w, int h, float hue, float saturation)
-{
-    // @stub
-}
-
-#endif  // @carcass

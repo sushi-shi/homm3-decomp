@@ -1331,7 +1331,7 @@ VA_COMPGEN(0x0045da70, 0x21B, IMPLICIT_COPY_CTOR, TPlayerSlotAttributes)
 
 #if 0  // @carcass: Dinkumware instantiations emitted by this compiland
 
-VA(0x0045dc90, 0xF)  // COMDAT pairing (unique 15 B in this obj)VA(0x0045dc90, 0xF)  // COMDAT pairing (unique 15 B in this obj)
+VA(0x0045dc90, 0xF)  // COMDAT pairing (unique 15 B in this obj)
 void std::char_traits<char>::assign(char& to, const char& from)
 {
     // @stub

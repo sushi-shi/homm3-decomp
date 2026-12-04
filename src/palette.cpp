@@ -380,24 +380,6 @@ void TPalette16::AdjustSaturation(float amount)
     }
 }
 
-#if 0  // @carcass
-
-// E:\gamedcs\palette.cpp:288
-// Retail body reconstructed above at 0x00522950; dc 0x10aa98.
-void TPalette16::cycle(int begin, int end, int step)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:412
-// Retail body reconstructed above at 0x00522a10; dc 0x10b1ec.
-void TPalette16::adjustSaturation(float amount)
-{
-    // @stub
-}
-
-#endif  // @carcass
-
 VA(0x00522b40, 0x6)
 MAC_ADDRESS(0x13be00, 0x8)  // TPalette16 vtable 0x640368 slot 2
 unsigned int TPalette16::getSize() const
@@ -836,84 +818,3 @@ static void HSVToRGB(float h, float s, float v,
             v * static_cast<float>(std::numeric_limits<int>::max()));
     }
 }
-
-#if 0  // @carcass
-
-// E:\gamedcs\palette.cpp:496
-// Retail body reconstructed above at 0x00522b50; dc 0x10b484.
-void TPalette16::adjustHSV(float hue, float hue_adjust, float saturation_adjust, float value_adjust)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:571
-// Retail body reconstructed above at 0x00522d50; dc 0x10b7ac.
-void TPalette16::gray()
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:598
-// Retail body reconstructed above; dc 0x10b898.
-void TPalette24::TPalette24()
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:603
-// Retail body reconstructed above at 0x00522e80; dc 0x10b904.
-void TPalette24::TPalette24(const unsigned char* data)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:609
-// Retail body reconstructed above at 0x00522eb0; dc 0x10b94c.
-void TPalette24::TPalette24(const TRGBA* rgba)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:635
-// RETAIL_LOCATED(0x00522f00, 0x30): not reconstructed; dc-bracket forced, dc 0x10ba3c
-void TPalette24::TPalette24(const TPalette24* copy)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:640
-// RETAIL_LOCATED(0x00522f30, 0x21): not reconstructed; dc-bracket forced, dc 0x10ba88
-TPalette24* TPalette24::operator=(const TPalette24* from)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:650
-// Retail body reconstructed above; dc 0x10baac.
-void TPalette24::~TPalette24()
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:740
-// Retail body reconstructed above at 0x00522f80; dc 0x10bfd4.
-void TPalette24::adjustHSV(float hue, float hue_adjust, float saturation_adjust, float value_adjust)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:827
-// Retail body reconstructed above at 0x00523190; dc 0x10c370.
-static void RGBToHSV(unsigned r, unsigned g, unsigned b, float* h, float* s, float* v)
-{
-    // @stub
-}
-
-// E:\gamedcs\palette.cpp:862
-// Retail body reconstructed above at 0x005232f0; dc 0x10c564.
-static void HSVToRGB(float h, float s, float v, unsigned* r, unsigned* g, unsigned* b)
-{
-    // @stub
-}
-
-#endif  // @carcass
