@@ -113,83 +113,60 @@ void searchArray::Clear(long fly_level, long start_z, long stop_z)
     }
 }
 
-// THE TERRAIN COST TABLES, all four in findpath's own .rdata/.data
-// run and all four read only from CalcTerrainCost (0x4b1740), which
-// is why they are claimed here. Dreamcast declares terrain_cost,
-// road_terrain_map and magic_costs as CalcTerrainCost's local statics, and
-// g_diagonalCost sits behind them in retail, so it is one too; moved into
-// the function they measure neutral (code, data), but their DATA claims
-// lose their labels there: clang (the claim tooling's typer) rejects that
-// body (its ambiguous `min` call) and so cannot type the declarations. Every read is a scaled index off the
-// symbol with a ZERO addend, so each table pairs cleanly.
-
-// gTerrainCost is thirteen four-wide rows because the same table
-// serves two index domains: rows 0..8 are the nine TTerrainType
-// grounds (row 4 = Swamp is the expensive one, 175/150/125/100 by
-// Pathfinding mastery; row 1 = Sand and row 3 = Snow are 150/125,
-// row 5 = Rough is 125), row 9 is an unused zero row, and rows 10..12
-// are the three ROAD surfaces at a flat 75 / 65 / 50 percent. The
-// road rows are reached through gRoadCostRow, which maps a
-// NewmapCell::RoadSet id straight onto the row - so the table is one
-// array with a road appendix, not two.
-DATA(0x0063e510) const long terrain_cost[13][4] = {
-    { 100, 100, 100, 100 },
-    { 150, 125, 100, 100 },
-    { 100, 100, 100, 100 },
-    { 150, 125, 100, 100 },
-    { 175, 150, 125, 100 },
-    { 125, 100, 100, 100 },
-    { 100, 100, 100, 100 },
-    { 100, 100, 100, 100 },
-    { 100, 100, 100, 100 },
-    {   0,   0,   0,   0 },
-    {  75,  75,  75,  75 },
-    {  65,  65,  65,  65 },
-    { 50,  50,  50,  50 }
-};
-DATA(0x0063e5e0) const long road_terrain_map[4] = { 0, 10, 11, 12 };
-// 0x3fb504f3 exactly - the float nearest sqrt(2), and the multiplier
-// every diagonal step pays. Written as a named `const float` because
-// it sits in the middle of this TU's own .rdata run rather than in the
-// compiler's float pool.
-DATA(0x0063e5f0) const float g_diagonalCost = 1.4142135f;
-// The .data twin, indexed by TSkillMastery instead of by terrain: what
-// a tile costs a hero who is FLYING or WATER-WALKING over it. Expert
-// costs the same 100 as flat ground; the lower masteries pay a
-// surcharge. Name is a bootstrap invention - no roster reaches it.
-DATA(0x006778ac) long magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
-
+// DC 0x9f034 names the mastery, road and native-terrain enum parameters.
 // The trailing parameter: GetTerrainCost passes GetCreatureTotal(0x8e)'s
 // positive-result byte, and hasNomad names that creature predicate, which
 // removes the Sand penalty.
 VA(0x004b1740, 0x13E)
 DC_ADDRESS(0x09f034, 0x11e)
 MAC_ADDRESS(0x0c4a78, 0x204)
-int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
-                    long pathfinding, long endRoad, long flying,
-                    long waterWalking, long nativeTerrain,
-                    unsigned char hasNomad)
+int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
+                    TSkillMastery iPathfinding, TRoadType end_road,
+                    TSkillMastery flying, TSkillMastery water_walking,
+                    TTerrainType native_terrain, unsigned char hasNomad)
 {
-    long terrain = cell->GroundSet;
-    long road = cell->RoadSet;
+    // DC findpath.obj records these three integer tables inside CalcTerrainCost.
+    // Rows 0..9 select ground, rows 10..12 the three road surfaces.
+    DATA(0x0063e510) static const int terrain_cost[13][4] = {
+        { 100, 100, 100, 100 },
+        { 150, 125, 100, 100 },
+        { 100, 100, 100, 100 },
+        { 150, 125, 100, 100 },
+        { 175, 150, 125, 100 },
+        { 125, 100, 100, 100 },
+        { 100, 100, 100, 100 },
+        { 100, 100, 100, 100 },
+        { 100, 100, 100, 100 },
+        {   0,   0,   0,   0 },
+        {  75,  75,  75,  75 },
+        {  65,  65,  65,  65 },
+        { 50,  50,  50,  50 }
+    };
+    DATA(0x0063e5e0) static const int road_terrain_map[kNumRoadTypes] = { 0, 10, 11, 12 };
+    // Complete places the diagonal multiplier after road_terrain_map in .rdata.
+    DATA(0x0063e5f0) static const float diagonalCost = 1.4142135f;
+    DATA(0x006778ac) static int magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
+
+    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
+    TRoadType road = static_cast<TRoadType>(cell->RoadSet);
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
     TAdventureObjectType special = cell->get_special_terrain();
     long cost;
-    if (road != 0 && endRoad != 0)
-        cost = terrain_cost[road_terrain_map[road]][pathfinding];
-    else if (terrain == nativeTerrain && special != CURSED_GROUND)
+    if (road != eRoadNone && end_road != eRoadNone)
+        cost = terrain_cost[road_terrain_map[road]][iPathfinding];
+    else if (terrain == native_terrain && special != CURSED_GROUND)
         cost = 100;
     else
-        cost = terrain_cost[terrain][pathfinding];
+        cost = terrain_cost[terrain][iPathfinding];
     // A third off every sea step. 0xe1 is one of the ten object ids
     // get_special_terrain can answer with and the only one this body
     // reacts to on water; mapcell.h carries the whole answer set.
     if (terrain == eTerrainWater
             && special == FAVORABLE_WINDS)
         cost = cost * 2 / 3;
-    if (waterWalking >= 0 && terrain == eTerrainWater)
-        cost = magic_costs[waterWalking];
+    if (water_walking >= 0 && terrain == eTerrainWater)
+        cost = magic_costs[water_walking];
     if (flying >= 0) {
         if (cell->Passable && terrain != eTerrainWater)
             // dc 0x9f034 row 196 calls `min` [dc 0x2da4], the includes.h
@@ -199,11 +176,11 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
             cost = magic_costs[flying];
     }
     if (dir & 1) {
-        long full = terrain_cost[terrain][pathfinding];
-        if (pointsLeft < full
-                || static_cast<float>(pointsLeft)
-                        >= static_cast<float>(full) * g_diagonalCost)
-            cost = static_cast<long>(static_cast<float>(cost) * g_diagonalCost);
+        long full = terrain_cost[terrain][iPathfinding];
+        if (points_left < full
+                || static_cast<float>(points_left)
+                        >= static_cast<float>(full) * diagonalCost)
+            cost = static_cast<long>(static_cast<float>(cost) * diagonalCost);
     }
     return cost;
 }
@@ -211,13 +188,13 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
 VA(0x004b1880, 0x33)
 DC_ADDRESS(0x09f154, 0x30)
 MAC_ADDRESS(0x0c4c7c, 0x4c)
-int MinimumTerrainCost(const NewmapCell* cell, int pointsLeft,
-                       long pathfinding, long flying, long waterWalking,
-                       unsigned char hasNomad)
+int MinimumTerrainCost(const NewmapCell* cell, int points_left,
+                       TSkillMastery iPathfinding, TSkillMastery flying,
+                       TSkillMastery water_walking, unsigned char hasNomad)
 {
-    return CalcTerrainCost(cell, 0, pointsLeft, pathfinding, cell->RoadSet,
-                           flying, waterWalking,
-                           cell->GroundSet, hasNomad);
+    return CalcTerrainCost(cell, 0, points_left, iPathfinding,
+                           static_cast<TRoadType>(cell->RoadSet), flying, water_walking,
+                           static_cast<TTerrainType>(cell->GroundSet), hasNomad);
 }
 
 // Dreamcast findpath.cpp:237/239 calls game::get_cell twice, then Hero.h
@@ -227,22 +204,22 @@ DC_ADDRESS(0x09f184, 0x120)
 MAC_ADDRESS(0x0c4cc8, 0x204)
 int GetTerrainCost(hero* current_hero, type_point start, int direction, int move_left)
 {
-    const int destX = start.x + normalDirTable[direction].m_x;
+    const int dest_x = start.x + normalDirTable[direction].m_x;
     const int destY = start.y + normalDirTable[direction].m_y;
     NewmapCell* from = gpGame->get_cell(start);
-    type_point to(destX, destY, start.z);
+    type_point to(dest_x, destY, start.z);
     NewmapCell* dest = gpGame->get_cell(to);
-    long flying = current_hero->flightLevel;
-    long waterWalking = current_hero->waterWalkLevel;
+    TSkillMastery flying = current_hero->flightLevel;
+    TSkillMastery waterWalking = current_hero->waterWalkLevel;
     if (current_hero->IsWieldingArtifact(eArtifactAngelWings))
         flying = eMasteryExpert;
     if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
         waterWalking = eMasteryExpert;
     if (current_hero->flags & hero::HERO_FLAG_IN_BOAT)
         waterWalking = flying = eMasteryInvalid;
-    long mastery = current_hero->get_secondary_skill(eSecSkillPathfinding);
+    TSkillMastery mastery = current_hero->get_secondary_skill(eSecSkillPathfinding);
     return CalcTerrainCost(from, direction, move_left, mastery,
-                           dest->RoadSet, flying, waterWalking,
+                           static_cast<TRoadType>(dest->RoadSet), flying, waterWalking,
                            current_hero->heroArmy.GetNativeTerrain(),
                            current_hero->heroArmy.get_creature_total(
                                eCreatureNomad) > 0);
@@ -561,13 +538,14 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.adjusted_cost += 100;
         } else if (source.in_boat) {
             cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                   iPathfinding, 0, -1, -1, -1, hasNomad);
+                                   iPathfinding, eRoadNone, eMasteryInvalid,
+                                   eMasteryInvalid, eTerrainNone, hasNomad);
         } else {
             cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                   iPathfinding, destCell->RoadSet,
-                                   dest.flying ? flight_level : -1,
+                                   iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                   dest.flying ? flight_level : eMasteryInvalid,
                                    dest.water_walking ? water_walk_level
-                                                           : -1,
+                                                           : eMasteryInvalid,
                                    native_terrain, hasNomad);
         }
 
@@ -582,8 +560,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 dest.move_left = land_movement;
             if (dest.flying || dest.water_walking)
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, destCell->RoadSet,
-                                       -1, -1, native_terrain, hasNomad);
+                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                       eMasteryInvalid, eMasteryInvalid, native_terrain, hasNomad);
             dest.flying = 0;
             dest.water_walking = 0;
         }
@@ -736,10 +714,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     continue;
                 dest.flying = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, destCell->RoadSet,
+                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
                                        flight_level,
                                        dest.water_walking
-                                           ? water_walk_level : -1,
+                                           ? water_walk_level : eMasteryInvalid,
                                        native_terrain, hasNomad);
                 dest.move_left = land_movement - cost;
             }
@@ -757,7 +735,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 boatCell.can_stop = 1;
                 long boatCost = CalcTerrainCost(srcCell, direction,
                                                  turn_mobility, iPathfinding,
-                                                 0, -1, -1, -1, hasNomad);
+                                                 eRoadNone, eMasteryInvalid, eMasteryInvalid,
+                                                 eTerrainNone, hasNomad);
                 boatCell.adjusted_cost += 500;
                 if (!(can_summon_boat && !source.magic_forbidden))
                     boatCell.barrier_value +=
@@ -791,8 +770,8 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     dest.adjusted_cost += 500;
                 dest.water_walking = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, destCell->RoadSet,
-                                       dest.flying ? flight_level : -1,
+                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                       dest.flying ? flight_level : eMasteryInvalid,
                                        water_walk_level, native_terrain,
                                        hasNomad);
                 dest.move_left = land_movement - cost;
@@ -801,10 +780,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     dest.adjusted_cost += 500;
                 dest.flying = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, destCell->RoadSet,
+                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
                                        flight_level,
                                        dest.water_walking
-                                           ? water_walk_level : -1,
+                                           ? water_walk_level : eMasteryInvalid,
                                        native_terrain, hasNomad);
                 dest.move_left = land_movement - cost;
             }

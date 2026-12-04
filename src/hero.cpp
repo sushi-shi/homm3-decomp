@@ -6208,7 +6208,7 @@ bool hero::IsMobile() const
     int cost;
     if (flags & HERO_FLAG_IN_BOAT) {
         cost = MinimumTerrainCost(
-            cell, currMobility, get_secondary_skill(eSecSkillPathfinding), -1, -1,
+            cell, currMobility, get_secondary_skill(eSecSkillPathfinding), eMasteryInvalid, eMasteryInvalid,
             heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
         cost = MinimumTerrainCost(

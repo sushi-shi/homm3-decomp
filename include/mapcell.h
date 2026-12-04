@@ -865,11 +865,10 @@ public:
     // all at DC offset 4, RoadSet/RoadIndex at DC offset 8 - and retail
     // corroborates the two the code reaches: GroundSet is the terrain
     // and RoadSet indexes findpath's four-entry road-row table.
-    // GroundSet stays a plain `int` bitfield rather than TTerrainType:
-    // that enum is declared in armygrp.h, which INCLUDES this header,
-    // so the domain type is not nameable from here. findpath spells
-    // CalcTerrainCost's matching parameter `long` for the same reason
-    // its three mastery parameters are `long` (see the note there).
+    // The DC bitfield base-type references for GroundSet and RoadSet
+    // resolve to unrelated types in the merged debug table. Complete reads
+    // signed eight-bit fields, and CalcTerrainCost takes the corresponding
+    // terrain and road enums at its interface.
     // The equality compare in check_shipyard_square stays a BYTE
     // compare through the bitfield: VC6 folds
     // `field == small_constant` on a byte-aligned 8-bit field into

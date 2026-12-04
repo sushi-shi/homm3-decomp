@@ -79,9 +79,6 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 static long value_of_reinforcing(hero* current_hero, town* current_town,
                                  short move_cost);
 long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
-int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
-    long pathfinding, long endRoad, long flying, long waterWalking,
-    long nativeTerrain, unsigned char param9);
 
 // Not this compiland's (src/playvideo.cpp defines it): retail CRT root 0x52bda0
 // default-constructs a 16-byte object at 0x69ccd8 (allocator byte, then
@@ -3328,31 +3325,19 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
                                eCreatureCavalier, eCreatureChampion) + value;
 }
 
-// Dreamcast declares this as value_of_town's local static: the consecutive
-// 118..122 run (retail .rdata 0x640558), walked by pointer from begin to
-// one-past-end. Kept at file scope: inside value_of_town the DATA claim
-// loses its label, because clang (the claim tooling's typer) rejects that
-// body (its ambiguous `min` call) and so cannot type the declaration. The
-// move itself measured neutral (code, data, bss-conflicts).
-DATA(0x00640558) static const TArtifact legion_artifacts[5] = {
-    eArtifactLegsOfLegion, eArtifactHipsOfLegion,
-    eArtifactTorsoOfLegion, eArtifactArmsOfLegion,
-    eArtifactHeadOfLegion
-};
-
 VA(0x0052ab80, 0x505)
 DC_ADDRESS(0x112914, 0x4be)
 MAC_ADDRESS(0x145390, 0x500)
 static long value_of_town(const hero* current_hero, int x, int y, int z, short move_cost)
 {
-    short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
+    short town_id = static_cast<short>(gpGame->GetTownId(x, y, z));
     type_point point(static_cast<short>(x), static_cast<short>(y),
                      static_cast<short>(z));
     NewmapCell* cell = gpGame->get_cell(point);
-    if (townId < 0)
+    if (town_id < 0)
         return 0;
 
-    town* currentTown = gpGame->GetTown(townId);
+    town* currentTown = gpGame->GetTown(town_id);
     if (currentTown->playerOwner != current_hero->playerOwner) {
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
@@ -3415,6 +3400,12 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         garrisonHero = gpGame->GetHero(currentTown->garrisonHero);
 
     if (garrisonHero) {
+        // DC 0x112b9a..0x112bda owns the five Legion artifact IDs.
+        DATA(0x00640558) static const TArtifact legion_artifacts[5] = {
+            eArtifactLegsOfLegion, eArtifactHipsOfLegion,
+            eArtifactTorsoOfLegion, eArtifactArmsOfLegion,
+            eArtifactHeadOfLegion
+        };
         for (int i = 0; i < 5; ++i) {
             if (current_hero->HasArtifact(
                     legion_artifacts[i])) {
@@ -3441,7 +3432,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     }
 
     // The by-value includes.h wrapper, not the bare selector.
-    return min(value, 5000000L);
+    return min(value, 5000000);
 }
 
 VA(0x0052b090, 0x14e)
@@ -4022,8 +4013,8 @@ void __cdecl AI_examine_map()
                         waterCells++;
                     } else {
                         for (int skill = 0; skill < 3; skill++) {
-                            if (CalcTerrainCost(cell, 0, 9999, skill, 0,
-                                    -1, -1, -1, 0) <= 100)
+                            if (CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
+                                    eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, 0) <= 100)
                                 break;
                             extraMovement[skill]++;
                         }

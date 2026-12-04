@@ -368,9 +368,13 @@ extern tilePoint normalDirTable[MAP_DIRECTION_COUNT];
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
                             type_search_type search_type);
-int MinimumTerrainCost(const NewmapCell* cell, int pointsLeft,
-                       long pathfinding, long flying, long waterWalking,
-                       unsigned char hasNomad);
+int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
+                    TSkillMastery iPathfinding, TRoadType end_road,
+                    TSkillMastery flying, TSkillMastery water_walking,
+                    TTerrainType native_terrain, unsigned char hasNomad);
+int MinimumTerrainCost(const NewmapCell* cell, int points_left,
+                       TSkillMastery iPathfinding, TSkillMastery flying,
+                       TSkillMastery water_walking, unsigned char hasNomad);
 int GetTerrainCost(hero* current_hero, type_point start, int direction,
                    int move_left);
 

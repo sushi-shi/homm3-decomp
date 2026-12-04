@@ -59,7 +59,6 @@ g_campaignVideoIds	no-native-counterpart		Complete 0x63d734 (const int[101]) is 
 g_legacyCampaignScenarioIndices	no-native-counterpart		Complete 0x63d8c8 (const int[7][4]) is referenced by 0x48a310 SCampaign::load. The seven fixed scenario rows are translated to the variable-length campaign scenario vector. No paired DC reader identifies this object.
 g_terrainCost	proven	terrain_cost
 g_roadCostRow	proven	road_terrain_map
-g_diagonalCost	no-compatible-dc-ref	
 g_gamesDirectoryPrefix	no-compatible-dc-ref		Complete 0x63e65c (const char[9]) is referenced by 0x4beea0 game::SaveGame, 0x4bf330 game::LoadGame. The Windows game-file path formatter reuses the literal .\\GAMES\\. No matching named data reference in game::LoadGame (DC 0xaa0d0).
 g_resources	no-compatible-dc-ref	
 g_monType	proven	giMonType

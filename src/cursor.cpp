@@ -445,7 +445,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
-            -1, -1,
+            eMasteryInvalid, eMasteryInvalid,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
         nextMoveMinCost = MinimumTerrainCost(
