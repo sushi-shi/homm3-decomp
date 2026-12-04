@@ -1403,7 +1403,7 @@ public:
     // it stores last (0x63deec / 0x63df34 / 0x63de8c / 0x63dea4). Arity is
     // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8.
     void record_hide_boat(boat* currentBoat, unsigned char occupied,
-                          int occupyingHero);  // 0x49c560
+                          THeroID occupyingHero);  // 0x49c560
     void record_move(hero* current_hero, int direction,
                      type_point destination);  // 0x49cd50
     void record_player_death(char player_id);

@@ -5,6 +5,7 @@
 
 #include <vector>
 
+#include "heroid.h"
 #include "struct.h"
 
 class TAbstractFile;
@@ -147,7 +148,7 @@ public:
 
 // A recorded boat-hide. load/save (0x49ad00/0x49adf0) serialize the boat (by its
 // byte id at boat+0x19, re-resolved via &gpGame->boats[]); two flag bytes(+0xc,
-// +0xd) and two hero IDs (+0x10/+0x14, int in memory, 16-bit on disk) are only
+// +0xd) and two hero IDs (+0x10/+0x14, THeroID in memory, signed 16-bit on disk) are only
 // present in save versions [0x12,0x1e] except 0x1c, or >= 0x23; older saves
 // default them to {1,0,-1,-1}.
 class type_record_hide_boat : public type_event_record {
@@ -162,7 +163,7 @@ public:
     // caller; the +0xd/+0x14 pair is the boat's CURRENT state, snapshotted
     // here for undo.
     type_record_hide_boat(boat* currentBoat, unsigned char occupied,
-                          int occupyingHero);
+                          THeroID occupyingHero);
 
     DC_ADDRESS(0x08eeb0, 0x3c)
     type_record_hide_boat() {}
@@ -173,8 +174,8 @@ public:
     unsigned char m_occupied;  // +0x0c - replay occupancy (old-save default 1)
     // Undo 0x49aed0 restores the snapshot taken from the original boat.
     unsigned char m_previousOccupied;  // +0x0d - undo occupancy (old-save default 0)
-    int m_occupyingHero;            // +0x10 - replay hero ID (old-save default -1)
-    int m_previousOccupyingHero;    // +0x14 - undo hero ID (old-save default -1)
+    THeroID m_occupyingHero;         // +0x10 - replay hero ID (old-save default -1)
+    THeroID m_previousOccupyingHero; // +0x14 - undo hero ID (old-save default -1)
 };
 
 // show_boat extends hide_boat with two trailing type_points (+0x18/+0x1c).

@@ -392,7 +392,7 @@ void type_record_claim_town::undo()
 MAC_ADDRESS(0x0bfce0, 0x80)
 type_record_hide_boat::type_record_hide_boat(boat* currentBoat,
                                                     unsigned char occupied,
-                                                    int occupyingHero)
+                                                    THeroID occupyingHero)
 {
     m_currentBoat = currentBoat;
     m_occupied = occupied;
@@ -431,13 +431,13 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
         && (version <= 0x1e || version >= 0x23)) {
         m_previousOccupied = readValue<char>(infile) != 0;
         m_occupied = readValue<char>(infile) != 0;
-        m_previousOccupyingHero = readValue<short>(infile);
-        m_occupyingHero = readValue<short>(infile);
+        m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile));
+        m_occupyingHero = static_cast<THeroID>(readValue<short>(infile));
     } else {
         m_previousOccupied = 0;
         m_occupied = 1;
-        m_previousOccupyingHero = -1;
-        m_occupyingHero = -1;
+        m_previousOccupyingHero = eHeroNone;
+        m_occupyingHero = eHeroNone;
     }
     m_currentBoat = gpGame->GetBoat(boatId);
     return true;
@@ -464,7 +464,7 @@ MAC_ADDRESS(0x0c008c, 0x78)
 void type_record_hide_boat::replay(bool draw)
 {
     m_currentBoat->occupied = m_occupied;
-    m_currentBoat->occupying_hero = static_cast<THeroID>(m_occupyingHero);
+    m_currentBoat->occupying_hero = m_occupyingHero;
     m_currentBoat->restore_cell();
     if (draw) {
         gpAdvManager->CompleteDraw(false);
@@ -481,7 +481,7 @@ MAC_ADDRESS(0x0c0104, 0x44)
 void type_record_hide_boat::undo()
 {
     m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->occupying_hero = static_cast<THeroID>(m_previousOccupyingHero);
+    m_currentBoat->occupying_hero = m_previousOccupyingHero;
     m_currentBoat->obscure_cell();
 }
 
@@ -1105,7 +1105,7 @@ VA(0x0049c560, 0x1B8)
 DC_ADDRESS(0x08e108, 0x3e)
 MAC_ADDRESS(0x0c1dbc, 0xdc)  // anchor-vtable (constructs 0x63deec)
 void game::record_hide_boat(boat* currentBoat, unsigned char occupied,
-                            int occupyingHero)
+                            THeroID occupyingHero)
 {
     recorded_events.push_back(new type_record_hide_boat(currentBoat, occupied,
                                                      occupyingHero));
