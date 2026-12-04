@@ -392,6 +392,14 @@ class LinkDiffTest(unittest.TestCase):
         # The funclet's frame offset differs (cc, c8): the function's own difference.
         self.assertFalse(link_diff._same_bytes(funclets, expected, candidate))
 
+    def test_exception_sections_with_fs_load_before_handler_push(self):
+        contribs, expected, candidate = self._eh_case()
+        # SCampaign::load (0x48a310) loads fs:[0] before pushing its handler.
+        prologue = expected.blocks[0x1100]
+        expected.blocks[0x1100] = prologue[7:13] + prologue[:7] + b"\x50\xc3"
+        self.assertEqual(link_diff.place_handlers(contribs, expected, candidate), 1)
+        self.assertEqual(contribs[("x.obj", 2)].retail, 0x1900)
+
     def test_exception_sections_behind_eh_prolog(self):
         # /O1: `mov eax, handler; call __EH_prolog` opens the function.
         contribs, expected, candidate = self._eh_case()

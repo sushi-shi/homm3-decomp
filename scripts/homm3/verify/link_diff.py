@@ -948,6 +948,8 @@ def place_siblings(contribs: dict, expected: Pe, candidate: Pe, libraries) -> in
 
 
 _EH_PROLOGUE = re.compile(rb"\x6a\xff\x68(....)\x64\xa1\x00\x00\x00\x00", re.S)
+# With a stack probe, VC6 loads the previous handler before pushing the state.
+_EH_PROLOGUE_FS_FIRST = re.compile(rb"\x64\xa1\x00\x00\x00\x00\x6a\xff\x68(....)\x50", re.S)
 
 
 def place_handlers(contribs: dict, expected: Pe, candidate: Pe) -> int:
@@ -983,7 +985,7 @@ def place_handlers(contribs: dict, expected: Pe, candidate: Pe) -> int:
             want = expected.read_at(c.retail, min(c.size, 64)) or b""
             handler = None
             if raw[max(reloc.site - 3, 0):reloc.site] == b"\x6a\xff\x68":
-                found = _EH_PROLOGUE.search(want)
+                found = _EH_PROLOGUE.search(want) or _EH_PROLOGUE_FS_FIRST.search(want)
                 handler = found[1] if found else None
             elif reloc.site == 1 and raw[0] == 0xB8 and raw[5:6] == b"\xe8" \
                     and want[:1] == b"\xb8" and want[5:6] == b"\xe8":
