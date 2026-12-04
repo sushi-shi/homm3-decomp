@@ -126,7 +126,7 @@ DATA(0x00688eb4) int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
 DATA(0x00642e20) const type_building_id g_hordeBuildings[4] = { type_building_id(18), type_building_id(19), type_building_id(24), type_building_id(25) };
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x006aa5f0) int g_townViewActive;
+DATA(0x006aa5f0) int bEnteringTown;
 
 // DC public ?included_buildings@town@@2PAY0CM@_JA; retail .bss
 // 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC
@@ -670,7 +670,7 @@ MAC_ADDRESS(0x1b3664, 0x104)
 void town::View(int bAlreadyFaded)
 {
     int threshold = giHighMemBuffer + 0x514;
-    g_townViewActive = 1;
+    bEnteringTown = 1;
     if (threshold > 0xb54)
         gAdvDisposeLevel = 2;
     else if (threshold > 0x320)
@@ -686,12 +686,12 @@ void town::View(int bAlreadyFaded)
         if (visitingHero->playerOwner == giCurWatchPlayer) {
             gpAdvManager->SetHeroContext(visitingHero->id, 0, false, true);
             gAdvDisposeLevel = 0;
-            g_townViewActive = 0;
+            bEnteringTown = 0;
             return;
         }
     }
     gAdvDisposeLevel = 0;
-    g_townViewActive = 0;
+    bEnteringTown = 0;
 }
 
 VA(0x005be2d0, 0xB3)

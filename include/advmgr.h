@@ -1505,7 +1505,7 @@ extern int gbThisNetGotAdventureControl;
 // screen is up and parks the map's size band in 0x699548, which is exactly
 // the nesting Close tests: it skips the ambient-music switch and keeps the
 // shared tile and cursor sprite sets alive while a town is open.
-extern int g_townViewActive;
+extern int bEnteringTown;
 extern int gAdvDisposeLevel;
 
 int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);

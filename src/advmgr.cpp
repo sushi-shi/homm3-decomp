@@ -838,7 +838,7 @@ void advManager::Close()
     int i;
     int j;
     ClearBottomView();
-    if (g_townViewActive == 0) {
+    if (bEnteringTown == 0) {
         gpSoundManager->SwitchAmbientMusic(-1);
         gpSoundManager->StopAllSamples(1);
     } else {
