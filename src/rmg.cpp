@@ -5043,7 +5043,7 @@ void type_random_map_generator::drawIrregularZoneBoundary(
         } else {
             TRmgVector perpendicular;
             TRmgVector delta = to - from;
-            perpendicular = TRmgVector(-delta.m_y, delta.m_x);
+            perpendicular = getRmgPerpendicular(delta);
             int length = perpendicular.length();
             if (length > 1) {
                 int limit = cppMin<long>(length, roughness);
@@ -5335,7 +5335,7 @@ void type_random_map_generator::drawIslandBoundary(TRmgPoint from, TRmgPoint to,
         } else {
             TRmgVector perpendicular;
             TRmgVector delta = to - from;
-            perpendicular = TRmgVector(-delta.m_y, delta.m_x);
+            perpendicular = getRmgPerpendicular(delta);
             int length = perpendicular.length();
             if (length > 1) {
                 int limit = cppMin<long>(length / 2, roughness);
@@ -8208,8 +8208,11 @@ TRmgPoint type_random_map::traceBranchEnd(TRmgPoint from, TRmgPoint toward, int 
 // leaves the editor flat and lowers the game 99.12 -> 91.56. Naming an
 // extra endpoint copy adds a reload absent from retail. Pair-operation
 // helpers lose the container boundaries; shared midpoint and perpendicular
-// helpers disturb the three exact path callers; point getters alone
-// over-expand cleanup.
+// helpers were recorded as disturbing the three exact path callers; point
+// getters alone over-expand cleanup. The by-value getRmgPerpendicular does
+// not disturb them (Mac copies the difference at 0x2473c0..0x2473e0; rmg.h
+// has the evidence): game 99.12 -> 99.26, the editor flat, the three exact
+// path callers unchanged in both images.
 VA(0x00543E20, 0x574)
 MAC_ADDRESS(0x24705c, 0x750) // anchor-callee 0x544920; Complete-only, thiscall, no arguments
 VA_AT(h3maped, 0x004a8260, 0x4c2)
@@ -8269,7 +8272,7 @@ void type_random_map_generator::carveBranchingPaths()
                         m_map.openPathPatch(first.m_x, first.m_y, level);
                 } else {
                     TRmgVector delta = last - first;
-                    TRmgVector perpendicular(-delta.m_y, delta.m_x);
+                    TRmgVector perpendicular = getRmgPerpendicular(delta);
                     int length = perpendicular.length();
                     if (length > 1) {
                         int displacement = rand() % length - length / 2;
@@ -8370,7 +8373,7 @@ void type_random_map_generator::connectJunctionEntrance(TRmgPoint from, TRmgPoin
         } else {
             TRmgVector perpendicular;
             TRmgVector delta = to - from;
-            perpendicular = TRmgVector(-delta.m_y, delta.m_x);
+            perpendicular = getRmgPerpendicular(delta);
             int length = perpendicular.length();
             if (length > 1) {
                 int limit = cppMin<long>(length, roughness);

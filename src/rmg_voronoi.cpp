@@ -396,21 +396,22 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
 // helper at 0x4ccd69 and Mac call at 0x25d1e8 independently establish the
 // by-value order origin, second, third. Mac's helper also preserves the
 // secondSide/perpendicular dot receivers and thirdSide argument copies.
-// Map residual: VC6 adds the denominator early and spills the
-// numerator, while retail keeps it in EAX through both scaled components.
-// A named scaled vector (perpendicular * dot) scores 87.35%; a named
-// offset (scaled / denominator) is flat: the denominator is still summed first.
-// Retail forms both scaled components from the numerator in EAX
-// (mov ebx,[perp.x]; imul ebx,eax) and sums the denominator after them.
-// A named numerator is flat; a named denominator 57.55, both named 80.49
-// (buildVertices in the game 83.46 with either), a named sum ahead of the
-// halving leaves the editor flat and lowers the game's buildVertices 89.08.
+// The perpendicular is the by-value helper's (rmg.h has the evidence): Mac
+// copies axis into it at 0x25d054..0x25d06c, and with that copy VC6 keeps
+// the numerator in EAX through both scaled components and sums the
+// denominator after them, as the map editor's retail body does. Both
+// bodies are exact: the editor's 147 bytes and Mac's 488.
+// Measured with the perpendicular constructed in place (editor 90.29):
+// a named scaled vector (perpendicular * dot) 87.35; a named offset
+// (scaled / denominator), a named numerator: flat; a named denominator
+// 57.55, both named 80.49 (buildVertices in the game 83.46 with either); a
+// named sum ahead of the halving flat, the game's buildVertices 89.08.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
 VA_AT(h3maped, 0x004ccd69, 0x93)
 static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
 {
     TRmgVector axis = second - origin;
-    TRmgVector perpendicular(-axis.m_y, axis.m_x);
+    TRmgVector perpendicular = getRmgPerpendicular(axis);
     TRmgVector secondSide = third - second;
     TRmgVector thirdSide = origin - third;
     return origin + (axis + perpendicular * secondSide.dot(thirdSide)

@@ -435,9 +435,14 @@ struct TRmgVector {
     // The analogous Graphics Gems vector dot is a tiny header inline. Retail
     // likewise expands both calls in buildVertices and retains no separate
     // body; the by-value operand also recovers that caller's register homes.
+    // Mac multiplies the x components first in both circumcenter products
+    // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
+    // images once the perpendicular is getRmgPerpendicular's; with the
+    // constructed perpendicular, x first lowered the game's buildVertices
+    // 96.19 -> 90.92.
     int dot(TRmgVector other) const
     {
-        return m_y * other.m_y + m_x * other.m_x;
+        return m_x * other.m_x + m_y * other.m_y;
     }
 };
 
@@ -658,19 +663,41 @@ inline TRmgVector TRmgVector::operator+(TRmgVector other) const
     return TRmgVector(m_x + other.m_x, m_y + other.m_y);
 }
 
+// One expression: Mac stores both products straight into the returned
+// vector (computeRmgCircumcenter 0x25d078..0x25d084); a result local adds
+// a second pair of stores there. Byte-neutral on Windows, the retained
+// body included.
 VA(0x005FDCD0, 0x1D) // caller 0x5fdc2f; thiscall, ret 8
 inline TRmgVector TRmgVector::operator*(int scale) const
 {
-    TRmgVector result;
-    result.m_x = m_x * scale;
-    result.m_y = m_y * scale;
-    return result;
+    return TRmgVector(m_x * scale, m_y * scale);
 }
 
 VA(0x005FDCF0, 0x25) // callers 0x5fdc36/0x5fdc50; signed division, ret 8
 inline TRmgVector TRmgVector::operator/(int divisor) const
 {
     return TRmgVector(m_x / divisor, m_y / divisor);
+}
+
+// The quarter turn (-y, x) of a displacement. Mac copies the whole vector
+// into an eight-byte temporary and builds the turned one from that copy at
+// all five sites: computeRmgCircumcenter 0x25d054..0x25d06c,
+// drawIrregularZoneBoundary 0x23d978..0x23d998, drawIslandBoundary
+// 0x23e618..0x23e638, carveBranchingPaths 0x2473c0..0x2473e0 and
+// connectJunctionEntrance 0x247c88..0x247ca8: an inline taking its operand
+// by value, like the operators around it. With it CodeWarrior emits
+// computeRmgCircumcenter's 488 bytes word for word and the map editor's
+// body is exact (90.29 -> 100); the three exact path callers stay exact in
+// both images and the game's carveBranchingPaths gains (99.12 -> 99.26).
+// Measured alternatives in the circumcenter: a const-reference operand
+// (editor 55.06, no Mac copy), a const member (editor flat, the game's
+// buildVertices 83.15, no Mac copy), the constructor written in place (the
+// former form: editor 90.29). No retained body and no native symbol: the
+// name is role-derived, and free function against static member is not
+// decided by any byte.
+inline TRmgVector getRmgPerpendicular(TRmgVector vector)
+{
+    return TRmgVector(-vector.m_y, vector.m_x);
 }
 
 VA(0x005FDD20, 0x20)
