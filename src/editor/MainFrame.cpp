@@ -479,7 +479,7 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         return -1;
     m_strTitle = kAppTitleStr;
     SetWindowText(m_strTitle);
-    CMenu* pMenu = CMenu::FromHandle(::GetMenu(m_hWnd));
+    CMenu* pMenu = GetMenu();
     setMainMenuTexts(pMenu);
     setFileMenuTexts(pMenu->GetSubMenu(0));
     setEditMenuTexts(pMenu->GetSubMenu(1));

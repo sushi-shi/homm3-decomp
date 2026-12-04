@@ -36,9 +36,9 @@ matched.
 | --- | --- | --- | --- |
 | `MemoryDC.cpp` `getTransparentColor` (h3maped 0x486fb4) | `::GetPixel(dc.m_hDC, 0, 0)` | `dc.GetPixel(0, 0)` | `MemoryDC` 16/16 exact |
 | `MemoryDC.cpp` `isPixelColor` (h3maped 0x487543) | `::GetPixel(dc.m_hDC, x, y)` | `dc.GetPixel(x, y)` | as above |
-| `MainFrame.cpp` `TMainFrame::OnCreate` (h3maped 0x45a962) | `CMenu::FromHandle(::GetMenu(m_hWnd))` | open | left to the matching lane |
+| `MainFrame.cpp` `TMainFrame::OnCreate` (h3maped 0x45a962) | `CMenu::FromHandle(::GetMenu(m_hWnd))` | `GetMenu()` | `MainFrame` object identical (lane RF) |
 
-`GetMenu()` in `OnCreate` compiles to the function's current bytes (CUR
-99.92%), but the function's current score is already below its MAX (99.99%),
-so its tokens stay with the matching lanes; `config/reviews/debt.tsv`
-records the deferral and the site stays open.
+`GetMenu()` in `OnCreate` compiles to the function's current bytes. It
+was first left open because the function's current score sat below its
+banked MAX; a MAX that falls to an unchanged CUR is no reason to keep a
+hand expansion (lane RF, 2026-12-04).
