@@ -50,7 +50,7 @@ DATA(0x00694dec) static int g_campaignBriefFlashLeft;
 // sprite name (0x660e1c).
 DATA(0x00660e14) static int g_lastIzHoverId = -1;
 DATA(0x00660e18) static int g_lastImHoverId = -1;
-DATA(0x00694db0) static unsigned long g_campaignBriefFlashTime;
+DATA(0x00694db0) static unsigned long flashTime;
 
 void BackupGameHeaders(game* dest, game* src);
 
@@ -1040,14 +1040,14 @@ static int CampaignBriefHandler(message& msg)
     if (g_campaignBriefReady) {
         g_campaignBriefFlashLeft = 6;
         g_campaignBriefReady = 0;
-        g_campaignBriefFlashTime =
+        flashTime =
             GameTime::NextFrameTime(GameTime::Get(), 125);
     }
 
     if (g_campaignBriefFlashLeft) {
-        if (GameTime::IsPast(g_campaignBriefFlashTime)) {
-            g_campaignBriefFlashTime =
-                GameTime::NextFrameTime(g_campaignBriefFlashTime, 125);
+        if (GameTime::IsPast(flashTime)) {
+            flashTime =
+                GameTime::NextFrameTime(flashTime, 125);
             --g_campaignBriefFlashLeft;
 
             for (int i = 0;
