@@ -45,59 +45,57 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     find_AI_targets(target_group, NULL, 0, &estimate, NULL);
 
     long i;
-    { for (i = 0; i < numArmies[target_group]; i++) {
-            army* currentArmy = &Armies[target_group][i];
-            if (currentArmy->Is(creatureImmobilized))
-                continue;
+    for (i = 0; i < numArmies[target_group]; i++) {
+        army* currentArmy = &Armies[target_group][i];
+        if (currentArmy->Is(creatureImmobilized))
+            continue;
 #ifdef HOMM3_TARGET_MAC
-            value = static_cast<long>(
-                average_damage / currentArmy->ComputeDefenderDamageReduction(1));
+        value = static_cast<long>(
+            average_damage / currentArmy->ComputeDefenderDamageReduction(1));
 #else
-            damage = average_damage;
-            value = static_cast<long>(
-                damage * currentArmy->ComputeDefenderDamageReduction(true));
+        damage = average_damage;
+        value = static_cast<long>(
+            damage * currentArmy->ComputeDefenderDamageReduction(true));
 #endif
-            value = currentArmy->get_loss_combat_value(
-                estimate.lowest_attack, estimate.lowest_defense, true, value,
-                estimate.kills_only);
-            if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()
-                    || currentArmy->get_AI_target_time() > 5)
-                value /= 5;
-            else
-                value /= currentArmy->get_AI_target_time();
-            if (value >= bestValue) {
-                result = i;
-                bestValue = value;
-            }
+        value = currentArmy->get_loss_combat_value(
+            estimate.lowest_attack, estimate.lowest_defense, true, value,
+            estimate.kills_only);
+        if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()
+                || currentArmy->get_AI_target_time() > 5)
+            value /= 5;
+        else
+            value /= currentArmy->get_AI_target_time();
+        if (value >= bestValue) {
+            result = i;
+            bestValue = value;
         }
     }
 
     if (!estimate.kills_only || (result >= 0 && bestValue > 0))
         return result;
 
-    { for (i = 0; i < numArmies[target_group]; i++) {
-            army* currentArmy = &Armies[target_group][i];
-            if (currentArmy->Is(creatureImmobilized))
-                continue;
+    for (i = 0; i < numArmies[target_group]; i++) {
+        army* currentArmy = &Armies[target_group][i];
+        if (currentArmy->Is(creatureImmobilized))
+            continue;
 #ifdef HOMM3_TARGET_MAC
-            value = static_cast<long>(
-                average_damage / currentArmy->ComputeDefenderDamageReduction(1));
+        value = static_cast<long>(
+            average_damage / currentArmy->ComputeDefenderDamageReduction(1));
 #else
-            damage = average_damage;
-            value = static_cast<long>(
-                damage * currentArmy->ComputeDefenderDamageReduction(true));
+        damage = average_damage;
+        value = static_cast<long>(
+            damage * currentArmy->ComputeDefenderDamageReduction(true));
 #endif
-            value = currentArmy->get_loss_combat_value(
-                estimate.lowest_attack, estimate.lowest_defense, true, value, false);
-            if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()
-                    || currentArmy->get_AI_target_time() > 5)
-                value /= 5;
-            else
-                value /= currentArmy->get_AI_target_time();
-            if (value >= bestValue) {
-                result = i;
-                bestValue = value;
-            }
+        value = currentArmy->get_loss_combat_value(
+            estimate.lowest_attack, estimate.lowest_defense, true, value, false);
+        if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()
+                || currentArmy->get_AI_target_time() > 5)
+            value /= 5;
+        else
+            value /= currentArmy->get_AI_target_time();
+        if (value >= bestValue) {
+            result = i;
+            bestValue = value;
         }
     }
     return result;
@@ -120,31 +118,29 @@ bool combatManager::failed_siege()
     if (currControl == 1)
         return false;
 
-    { for (long i = 0; i < numArmies[currControl]; i++, currentArmy++) {
-            if (currentArmy->Is(creatureImmobilized))
-                continue;
-            if (currentArmy->Is(creatureFlyingArmy | creatureCatapult))
-                return false;
-            if (currentArmy->can_shoot(NULL))
-                return false;
-        }
+    long i;
+    for (i = 0; i < numArmies[currControl]; i++, currentArmy++) {
+        if (currentArmy->Is(creatureImmobilized))
+            continue;
+        if (currentArmy->Is(creatureFlyingArmy | creatureCatapult))
+            return false;
+        if (currentArmy->can_shoot(NULL))
+            return false;
     }
 
-    { for (long i = 0; i < 4; i++) {
-            if (!get_wall_strength(walls[i]))
-                return false;
-        }
+    for (i = 0; i < 4; i++) {
+        if (!get_wall_strength(walls[i]))
+            return false;
     }
 
     army* enemyArmy = Armies[1 - currControl];
-    { for (long i = 0; i < numArmies[1 - currControl]; i++, enemyArmy++) {
-            if (enemyArmy->Is(creatureImmobilized))
-                continue;
-            if (enemyArmy->armyType == eCreatureArrowTower)
-                continue;
-            if (!combatManager::InCastle(enemyArmy->gridIndex))
-                return false;
-        }
+    for (i = 0; i < numArmies[1 - currControl]; i++, enemyArmy++) {
+        if (enemyArmy->Is(creatureImmobilized))
+            continue;
+        if (enemyArmy->armyType == eCreatureArrowTower)
+            continue;
+        if (!combatManager::InCastle(enemyArmy->gridIndex))
+            return false;
     }
     return true;
 }
@@ -256,7 +252,8 @@ bool combatManager::AICheckRetreat()
     unsigned char besiegedTownOnly = 0;
     playerData* player = &gpGame->player[Heroes[currControl]->playerOwner];
     long numTowns = player->numTowns;
-    for (long i = 0; i < numTowns; i++) {
+    long i;
+    for (i = 0; i < numTowns; i++) {
         town* currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->HasBuilding(TAVERN_ID, true)) {
             count++;
@@ -277,29 +274,27 @@ bool combatManager::AICheckRetreat()
 
     long artifactsValue = 0;
     type_artifact artifact;
-    { for (long i = 0; i < kNumArtifactSlots + 1; i++) {
-            artifact = Heroes[currControl]->get_artifact(TArtifactSlot(i));
-            if (artifact.type == eArtifactNone)
-                continue;
-            long artifactValue = AI_get_value_of_artifact(
-                artifact, iPlayer[currControl]);
-            artifactsValue += max(
-                artifactValue,
-                static_cast<long>(
-                    akArtifactTraits[artifact.type].m_cost / 2));
-        }
+    for (i = 0; i < kNumArtifactSlots + 1; i++) {
+        artifact = Heroes[currControl]->get_artifact(TArtifactSlot(i));
+        if (artifact.type == eArtifactNone)
+            continue;
+        long artifactValue = AI_get_value_of_artifact(
+            artifact, iPlayer[currControl]);
+        artifactsValue += max(
+            artifactValue,
+            static_cast<long>(
+                akArtifactTraits[artifact.type].m_cost / 2));
     }
-    { for (long i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
-            artifact = Heroes[currControl]->get_backpack(i);
-            if (artifact.type == eArtifactNone)
-                continue;
-            long artifactValue = AI_get_value_of_artifact(
-                artifact, iPlayer[currControl]);
-            artifactsValue += max(
-                artifactValue,
-                static_cast<long>(
-                    akArtifactTraits[artifact.type].m_cost / 2));
-        }
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; i++) {
+        artifact = Heroes[currControl]->get_backpack(i);
+        if (artifact.type == eArtifactNone)
+            continue;
+        long artifactValue = AI_get_value_of_artifact(
+            artifact, iPlayer[currControl]);
+        artifactsValue += max(
+            artifactValue,
+            static_cast<long>(
+                akArtifactTraits[artifact.type].m_cost / 2));
     }
     if (artifactsValue < 1000
         && Heroes[currControl]->experience < 2000)
@@ -321,25 +316,23 @@ bool combatManager::AICheckRetreat()
         return true;
     if (player->resources[GOLD] < surrenderCost + 2500)
         return false;
-    { for (long side = 0; side < 2; side++) {
-            combatValue = 0;
-            { for (long i = 0; i < 20; i++) {
-                    army* sideArmy = &Armies[side][i];
-                    if (!sideArmy->IsActive())
-                        continue;
-                    long value =
-                        sideArmy->numTroops
-                        * sideArmy->sMonInfo.baseFightValue;
-                    if (!(sideArmy->sMonInfo.attributes & creatureDone))
-                        value = static_cast<long>(value * 1.2);
-                    combatValue += value;
-                }
-            }
-            fightValues[side] = combatValue;
-            if (combatTown && side == 1)
-                fightValues[1] =
-                    static_cast<long>(combatValue * 1.1);
+    for (long side = 0; side < 2; side++) {
+        combatValue = 0;
+        for (long i = 0; i < 20; i++) {
+            army* sideArmy = &Armies[side][i];
+            if (!sideArmy->IsActive())
+                continue;
+            long value =
+                sideArmy->numTroops
+                * sideArmy->sMonInfo.baseFightValue;
+            if (!(sideArmy->sMonInfo.attributes & creatureDone))
+                value = static_cast<long>(value * 1.2);
+            combatValue += value;
         }
+        fightValues[side] = combatValue;
+        if (combatTown && side == 1)
+            fightValues[1] =
+                static_cast<long>(combatValue * 1.1);
     }
     fightValues[1 - currControl] = static_cast<long>(
         fightValues[1 - currControl] * 1.1);
@@ -498,22 +491,21 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
         return false;
 
     long count = 0;
-    { for (long i = 0; i < 4; i++) {
-            if (get_wall_strength(walls[i]) > 0)
-                count++;
-        }
+    long i;
+    for (i = 0; i < 4; i++) {
+        if (get_wall_strength(walls[i]) > 0)
+            count++;
     }
     if (!count)
         return false;
 
     find_AI_targets(side, NULL, 0, &estimate, NULL);
     count = 0;
-    { for (long i = 0; i < numArmies[side]; i++) {
-            army* currentArmy = &Armies[side][i];
-            if (!currentArmy->get_AI_target())
-                count += currentArmy->get_total_combat_value(
-                    estimate.lowest_attack, estimate.lowest_defense);
-        }
+    for (i = 0; i < numArmies[side]; i++) {
+        army* currentArmy = &Armies[side][i];
+        if (!currentArmy->get_AI_target())
+            count += currentArmy->get_total_combat_value(
+                estimate.lowest_attack, estimate.lowest_defense);
     }
 
     // Retail +0xee multiplies by the double 3.0 at 0x63ac28, not 1.2.
@@ -523,15 +515,14 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
 
     long weakest = 100;
     count = 0;
-    { for (long i = 0; i < 4; i++) {
-            long strength = get_wall_strength(walls[i]);
-            if (strength <= 0 || strength > weakest)
-                continue;
-            if (strength < weakest)
-                count = 0;
-            count++;
-            weakest = strength;
-        }
+    for (i = 0; i < 4; i++) {
+        long strength = get_wall_strength(walls[i]);
+        if (strength <= 0 || strength > weakest)
+            continue;
+        if (strength < weakest)
+            count = 0;
+        count++;
+        weakest = strength;
     }
 
     long choice = SRandom(1, count);
@@ -1622,13 +1613,13 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
         return false;
     if (estimate->get_group() != 1)
         return false;
-    { for (const long* target = g_castleWallGateTargets;
-           target < (g_castleWallGateTargets + 5); target++) {
+    for (const long* target = g_castleWallGateTargets;
+         target < (g_castleWallGateTargets + 5); target++) {
         if (wallLevel[*target])
             continue;
         if (!HexIsBlocked(wallTargets[*target].get_blocked_hex()))
             return false;
-    } }
+    }
     if (!has_ranged_advantage(*estimate))
         return false;
     const army* ourArmy = &Armies[estimate->get_group()][0];
