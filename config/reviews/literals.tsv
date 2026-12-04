@@ -299,3 +299,15 @@ include/castle.h	dimension	*	extern unsigned char g_*Spec*Screen[[]*	kNumTownTyp
 include/castle.h	dimension	10	extern const char* cHallInfo[[]10];	the hall screen's ten info strings (retail data 0x6a7428..0x6a744c)
 src/castle.cpp	dimension	8	static const int g_hallHelpIndices[[]8] = *	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
 src/townmgr.cpp	bound	8	for (i = count; i < 8; i++) {	the capacity of the town screen's growth-bonus icon row (growth_bonus_icon[8])
+src/kb.cpp	bound	20	if (progressCount > 20)	the loading progress bar's twenty steps
+src/kb.cpp	bound	3	for (int i = 0; i < 3; i++) {	the ultimate-loss screen's three timed pauses (Sleep(500) each)
+src/kb.cpp	dimension	5	const char* labels[[]5] = {	the five labels of the high-score summary it initializes
+src/kb.cpp	bound	*	*dialog_info.text_widget_height > 200*	the dialog text box's height cap in pixels (layout)
+src/kb.cpp	bound	*	*dialog_info.width < *	the dialog's minimum width in pixels by type (128 for a normal popup, 256 otherwise; layout)
+src/armygrp.cpp	bound	[34]	*spellRec->m_level <= [34]*	a spell-level immunity threshold (the Power of the Dragon Father and dragon immunities: levels 1..4 or 1..3); no named levels
+src/armygrp.cpp	bound	*	if (howMany < *	the army-size name bands (few, several, pack, lots, horde, throng, swarm, zounds, legion); gArmySizeNames rows, no named bounds
+src/armygrp.cpp	bound	[35]	*numAlignments >= [35]*	the morale penalty's alignment-count thresholds (game rule)
+include/armygrp.h	dimension	4	*[[]4];*// +0x*	a per-mastery row of the spell traits (kNumMasteries names the value; herospec.h is not visible in armygrp.h)
+include/armygrp.h	dimension	9	int m_townGetsItChance[[]9];	one weight per town type (kNumTownTypes names the value; town_type.h is not visible in armygrp.h)
+include/armygrp.h	dimension	10	extern const char* CreatureBackgroundNames[[]10];	neutral and the nine town alignments (kNumTownTypes + 1; town_type.h is not visible in armygrp.h)
+*	size	0x[Ff][Ff]	*memset(*, 0x[Ff][Ff], *	a memset fill byte, not a size: 0xFF makes every element -1 (the "none" sentinel)

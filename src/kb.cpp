@@ -4865,7 +4865,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     }
 
     for (int iconIndex = 0;
-         iconIndex < 8
+         iconIndex < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT
              && dialog_info.icons[iconIndex].m_resource != const_no_resource;
          ++iconIndex) {
         iconWidget* image = new iconWidget(
@@ -5000,8 +5000,8 @@ void extended_dialog(const char* text,
 
     do {
         int count = resources.size() - i;
-        if (count > 8)
-            count = 8;
+        if (count > TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)
+            count = TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT;
 
         TNormalDialogInfo dialogInfo;
         dialogInfo.dialog_text = text;
@@ -5021,7 +5021,7 @@ void extended_dialog(const char* text,
             ++i;
         }
         // DC 5943 advances the index before set.
-        while (icon < 8)
+        while (icon < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)
             dialogInfo.icons[icon++].set(const_no_resource, -1);
 
         // Only the first resource page uses the supplied description.

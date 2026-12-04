@@ -676,7 +676,7 @@ DC_ADDRESS(0x04ebf0, 0xa6)
 MAC_ADDRESS(0x05828c, 0x17c)
 int armyGroup::GetAlignments(unsigned char* alignments) const
 {
-    unsigned char local[10];
+    unsigned char local[kNumTownTypes + 1];
     if (!alignments)
         alignments = local;
     std::fill_n(alignments, sizeof(local), 0);
@@ -691,7 +691,7 @@ int armyGroup::GetAlignments(unsigned char* alignments) const
         alignments[alignment + 1]++;
     }
     int count = 0;
-    for (int j = 0; j < 10; ++j) {
+    for (int j = 0; j < kNumTownTypes + 1; ++j) {
         if (alignments[j] > 0)
             ++count;
     }
