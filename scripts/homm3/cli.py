@@ -142,6 +142,11 @@ Subcommands
         null-guarded adjustments and bool normalizations, EH state, and
         guarded do-while and switch range tests.
 
+  null-constants <extract|census|apply> [--kind K] [--files] [...]
+        Zero spelled for its target (homm3.analysis.null_constants): a `0`
+        written where it converts to a pointer (-> NULL), and `NULL` where
+        the target is an integer, BOOL or character (-> 0, FALSE, '\\0').
+
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
         once (homm3.analysis.patterns): calling-convention signatures and
@@ -461,6 +466,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.helper_search", *argv[1:])
     if argv and argv[0] == "compgen-search":
         return run_module("homm3.analysis.compgen_search", *argv[1:])
+    if argv and argv[0] == "null-constants":
+        return run_module("homm3.analysis.null_constants", *argv[1:])
     if argv and argv[0] == "clean":
         return run_module("homm3.clean", *argv[1:])
 
