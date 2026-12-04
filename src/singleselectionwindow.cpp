@@ -2487,10 +2487,11 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     LossIcon = ResourceManager::GetSprite("scnrloss.def");
     TownPix = ResourceManager::GetSprite("itpa.def");
     heroSpecificAbility = ResourceManager::GetSprite("un44.def");
-    for (i = 0; i < 163; ++i)
+    const int randomPortrait = kNumHeroPortraits;
+    for (i = 0; i < randomPortrait; ++i)
         HeroPix[i] = ResourceManager::GetBitmap816(
             akHeroTraits[i].m_small_portrait_name);
-    HeroPix[163] = ResourceManager::GetBitmap816("hpsrand.pcx");
+    HeroPix[randomPortrait] = ResourceManager::GetBitmap816("hpsrand.pcx");
     Resource = ResourceManager::GetSprite("ScnrStar.def");
 
     for (i = 0; i < kNumPlayers; ++i) {
@@ -8586,9 +8587,9 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     ResourceManager::Dispose(Resource);
-    for (i = 0; i < 164; ++i) {
-        if (HeroPix[i])
-            ResourceManager::Dispose(HeroPix[i]);
+    for (unsigned int portrait = 0; portrait < kNumHeroPortraits + 1; ++portrait) {
+        if (HeroPix[portrait])
+            ResourceManager::Dispose(HeroPix[portrait]);
     }
 
     ResourceManager::Dispose(TownPix);

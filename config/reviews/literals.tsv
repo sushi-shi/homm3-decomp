@@ -24,7 +24,6 @@ src/singleselectionwindow.cpp	template	4	*std::bitset<4>*	the width of an instal
 src/singleselectionwindow.cpp	*	16	*m_availableHeroesCount >= 16*	the capacity of CNetPlayerHandlerPlayer::m_availableHeroes, the list it fills
 include/singleselectionwindow.h	dimension	16	int m_availableHeroes[[]16];*	the capacity of the available-hero list the network handshake fills (retail layout)
 src/singleselectionwindow.cpp	*	15	*	the fifteen autosave slots: times[] and the names it builds, 30 bytes apart
-src/singleselectionwindow.cpp	bound	164	*	the hero portrait cache's length (HeroPix), the hero portraits this window loads
 src/singleselectionwindow.cpp	size	0x3c	*	the width of the saved-game header's map file name field (retail layout)
 src/singleselectionwindow.cpp	bound	5	for (int * = 0; * < 5; ++*) {	how many game headers one transfer step sends (retail batch size)
 src/singleselectionwindow.cpp	bound	75	*ElapsedSince(m_lastSendTime) < 75*	the header transfer's pacing delay in milliseconds
@@ -156,10 +155,6 @@ src/army.cpp	bound	50	long amount = heal > 50 ? 50 : heal;	the Elixir of Life's 
 src/philai.cpp	bound	7	for (*< 7*	the black market's seven artifact slots (TBlackMarket::artifacts[7], game::marketArtifacts[7]); no named count
 src/philai.cpp	bound	4	for (int i = 0; i < 4; i++) {	a university's four offered secondary skills (skills[4]); no named count
 src/philai.cpp	bound	5	for (int i = 0; i < 5; ++i) {	the length of the retail data table it walks (legion_artifacts[5], the Statue of Legion's five parts)
-src/philai.cpp	bound	3	for (int skill = 0; skill < 3; skill++)*	the three pathfinding levels below expert the AI map survey measures (g_aiPathfindingMapFactor[3], extraMovement[3]); no named count
-src/philai.cpp	dimension	3	*g_aiPathfindingMapFactor[[]3]*	the three pathfinding levels below expert the AI map survey measures (retail data table, DATA on the line above)
-src/philai.cpp	dimension	3	long extraMovement[[]3] = {0, 0, 0};	the three pathfinding levels below expert the AI map survey measures (g_aiPathfindingMapFactor[3])
-src/philai.cpp	dimension	3	static const int const*Value[[]3]*	a per-mastery retail data table (DATA on the line above), indexed by the skill level below expert
 src/philai.cpp	bound	1[34]	*times_castable >= 14*	the extent of the retail g_spellValueCurve[14] table the cast count indexes
 src/philai.cpp	bound	13	while (row < 13*	the extent of the retail g_spellValueCurve[14] table less its last row
 src/philai.cpp	bound	*	*resources[[]*] [<>]*	an adventure-AI price or reserve threshold in resource units (university fee 2000 gold, spellbook 500 gold, tree of knowledge price); no domain names it
@@ -480,6 +475,9 @@ include/resourcemanager_archive.h	dimension	4	extern TResourceArchiveContext g_r
 include/tradpost.h	dimension	7	int m_slotPlayerColor[[]7];*	the seven other players a transfer can go to (retail layout)
 include/victor.h	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
 src/victor_tiff.cpp	dimension	3	unsigned short m_bitsPerSample[[]3];	one sample width per RGB channel (TIFF BitsPerSample)
+src/victor_tiff.cpp	dimension	32	unsigned char m_beforeCompression[[]32];	The codec record starts at 0x68d658. Its first TIFF compression tag is at 0x68d678, following this 32-byte initialized prefix.
+src/victor_tiff.cpp	dimension	15	VictorTiffCompressionOption m_options[[]15];	The four sentinel-terminated compression option lists at 0x68d678 occupy five, three, four and three tag/option pairs. Each pair occupies eight bytes.
+src/victor_tiff.cpp	dimension	80	unsigned char m_afterCompression[[]80];	The fourth list terminates at 0x68d6e8. The trailing 80-byte initializer starts at 0x68d6f0 and fills the remainder of the codec record through 0x68d73f.
 src/advspells.cpp	dimension	4	const int movementCost[[]4] = {300, 300, 300, 200};	the Dimension Door / Fly movement cost per spell mastery (kNumMasteries rows; game rule)
 src/cursor.cpp	bound	*	*map_origin.* + * >= MAP_*	the adventure view's extent in tiles (eleven by nine around the cursor)
 src/cursor.cpp	dimension	3	static const int startVals[[]3] = { -32, 0, 32 };	a retail data table's length (DATA on the line above)
@@ -537,5 +535,5 @@ src/rmg.cpp	bound	4	for (int inlandCount = 0; inlandCount < 4; ++inlandCount) {	
 src/rmg.cpp	bound	8	if (length >= 8 && contains(middle)) {	A branch at least eight tiles long can sprout perpendicular branches at its midpoint.
 src/rmg.cpp	bound	25	if (dx * dx + dy * dy >= 25) {	Branch endpoints must be at least five tiles apart in Euclidean distance. The comparison uses squared distance.
 src/rmg.cpp	bound	5	if (obstacleFillCount > 5)	The object placement score counts at most five adjacent obstacle-fill cells.
-src/spells.cpp	bound	10	for (int frame = 0; frame < 10; ++frame) {	Bloodlust animates its single target or the army-wide effect in ten steps of 0.1 per frame and counts back down from ten.
+src/spells.cpp	bound	10	for (frame = 0; frame < 10; ++frame) {	Bloodlust animates its single target or the army-wide effect in ten steps of 0.1 per frame and counts back down from ten.
 src/spells.cpp	bound	5	&& manaCost >= 5) {	Familiars recover one fifth of mana spent, so a cost below five cannot yield a whole point.

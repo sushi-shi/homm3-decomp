@@ -1458,7 +1458,7 @@ int hero::getSeerSkillRewardValue(int skill, int level)
 // level, the share of passable land whose terrain still costs more than
 // 100 at that level, and the water share of the passable cells.
 DATA(0x00681860)
-static double g_aiPathfindingMapFactor[3] = {1.0, 1.0, 1.0};
+static double g_aiPathfindingMapFactor[eMasteryExpert] = {1.0, 1.0, 1.0};
 DATA(0x00681878)
 static double g_aiWaterMapFraction = 1.0;
 
@@ -1568,7 +1568,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
             armyValue * g_aiPathfindingMapFactor[level] / 4.0);
     case eSecSkillArchery: {
         DATA(0x00640380)
-        static const int const_archery_value[3] = {16, 7, 11};
+        static const int const_archery_value[eMasteryExpert] = {16, 7, 11};
         scaled = rangedValue * const_archery_value[level];
         break;
     }
@@ -1601,7 +1601,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
         return 2;
     case eSecSkillEstates: {
         DATA(0x0064038c)
-        static const int constEstateValue[3] = {725, 725, 1550};
+        static const int constEstateValue[eMasteryExpert] = {725, 725, 1550};
         if (complex_choice) {
             double goldValue =
                 AI_player[our_hero->playerOwner].get_resource_value(GOLD);
@@ -4000,7 +4000,7 @@ void __cdecl AI_examine_map()
     point.z = 0;
     long passableCells = 0;
     long waterCells = 0;
-    long extraMovement[3] = {0, 0, 0};
+    long extraMovement[eMasteryExpert] = {0, 0, 0};
 
     for (; point.z < gpGame->GetNumMapLevels(); point.z++) {
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
@@ -4012,7 +4012,7 @@ void __cdecl AI_examine_map()
                     if (cell->GroundSet == eTerrainWater) {
                         waterCells++;
                     } else {
-                        for (int skill = 0; skill < 3; skill++) {
+                        for (int skill = eMasteryNone; skill < eMasteryExpert; skill++) {
                             if (CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
                                     eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, 0) <= 100)
                                 break;
@@ -4026,7 +4026,7 @@ void __cdecl AI_examine_map()
 
     g_aiWaterMapFraction = static_cast<double>(waterCells)
         / passableCells;
-    for (int skill = 0; skill < 3; skill++)
+    for (int skill = eMasteryNone; skill < eMasteryExpert; skill++)
         g_aiPathfindingMapFactor[skill]
             = static_cast<double>(extraMovement[skill]) / passableCells;
 }

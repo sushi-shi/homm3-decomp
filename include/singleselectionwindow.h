@@ -548,7 +548,7 @@ public:
     char GoldBox[0x88 - 0x84];
     Bitmap816* Flags[kNumPlayers];  // 0x88, DC name; adopflg%c.pcx
     Bitmap816* Panels[kNumPlayers];  // 0xa8, DC name; adop_cpnl.pcx
-    Bitmap816* HeroPix[164];  // 0xc8..0x357, expanded retail roster
+    Bitmap816* HeroPix[kNumHeroPortraits + 1];  // 0xc8..0x357, expanded retail roster
     char m_pad358[0x35c - 0x358];
     Bitmap816* randomTown;  // 0x35c
     Bitmap816* randomHero;  // 0x360
