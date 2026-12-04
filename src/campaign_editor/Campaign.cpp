@@ -207,6 +207,21 @@ public:
         return *this;
     }
 
+    // The iterator offset bits on: a copy, advanced. TScenarioCrossover::write
+    // (0x408250) ends its old-artifact copy at begin + kNumOldArtifacts: retail
+    // keeps the copy in the frame (pointer and position 0 stored at 0x40836d,
+    // the pointer read back at 0x40837b, the end position folded to 0x81).
+    // The game's bitset_iterator has the same operator from Mac
+    // (include/bitset_iterator.h). Its cost is pinned by that function's
+    // budget: 41..44 tuples (this form is 41); the by-value form is 33 and a
+    // member 45 or more.
+    friend const_bitset_iterator operator+(const const_bitset_iterator& left, size_t offset)
+    {
+        const_bitset_iterator result = left;
+        result.m_position += offset;
+        return result;
+    }
+
     friend bool operator!=(const const_bitset_iterator& left, const const_bitset_iterator& right)
     {
         return left.m_bits != right.m_bits || left.m_position != right.m_position;
@@ -965,21 +980,20 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
 }
 
 // Whole-buffer fill with const-subscript packing recovers retail's checked
-// bit reads and expanded final array write. Aggregate initialization obscured
-// those decisions in the earlier subscript and iterator probes. The old-mask
-// copy still expands proxy assignment where retail retains its call.
-// Editor target iterators and member inequality on the boolean source iterator
-// do not improve this boundary. Proxy-returning source iterators add calls
-// absent from retail; preserve the checked boolean read.
-// Inline replay (2026-12-04): retail expands test<144>, the target's
-// operator* and operator[] in the copy and calls reference::operator=, so
-// the copy's children share 188 or 189 (now 210) and the root has 458..461
-// left before the copy (now 502). The three writeBitset expansions ahead of
-// it must then charge 156 each: the body plus its fill, now 99 + 43 (fill_n).
-// With fill_n that is a 113-tuple writer. A free fill (std::fill is 40,
-// memset no site) is excluded: the first expansion's _write would expand.
-// Measured writer bodies (homm3 vc6 cb): index before the loop 94, named
-// byte and bit 109, a mask local 108, bits.size() bound 105, x = x | m 106.
+// bit reads and expanded final array write. Proxy-returning source iterators
+// add calls absent from retail; preserve the checked boolean read.
+// The old-artifact copy ends at begin + kNumOldArtifacts
+// (const_bitset_iterator's operator+): retail keeps the advanced copy in the
+// frame (0x40836d..0x408371, frame 0x60; 0x58 with an end constructed at its
+// position). Inline replay: retail expands test<144>, the target's
+// operator* and operator[] in the copy and calls reference::operator=
+// (0x4083bc), so the copy's children share 188 or 189 and the root has
+// 458..461 left before the copy. The three writeBitset expansions charge
+// 142 each (99 + fill_n 43) and the old mask's _Tidy 72, which leaves 502:
+// the end iterator's operator+ is the charged site between, 41..44 tuples.
+// Measured: no operator+ (constructed end) 95.39%; by-value friend (33,
+// free) 97.69%; member with a local copy (45) 90.60%; the const-reference
+// friend with a local copy (41) 100%.
 VA(0x00408250, 0x1f0)
 void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
@@ -990,7 +1004,7 @@ void TScenarioCrossover::write(TRawOStream& stream, int version) const
     } else {
         bitset<kNumOldArtifacts> oldArtifacts;
         copy(const_bitset_iterator<kNumArtifacts>(m_artifacts),
-             const_bitset_iterator<kNumArtifacts>(m_artifacts, kNumOldArtifacts),
+             const_bitset_iterator<kNumArtifacts>(m_artifacts) + kNumOldArtifacts,
              bitset_iterator<kNumOldArtifacts>(oldArtifacts));
         writeBitset(stream, oldArtifacts);
     }
