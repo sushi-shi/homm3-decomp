@@ -23,10 +23,10 @@
 // DC's two source-private POINT[4] globals retain their names in CodeView.
 // Retail preserves the same interleaved x/y tables immediately before this
 // TU's vtables; both arrays are read by the constructor's four-skill loop.
-DATA(0x00643b60) static const POINT g_topBarPositions[4] = {
+DATA(0x00643b60) static const POINT top_bar_positions[4] = {
     {26, 212}, {130, 212}, {234, 212}, {338, 212}
 };
-DATA(0x00643b80) static const POINT g_buttonPositions[4] = {
+DATA(0x00643b80) static const POINT button_positions[4] = {
     {54, 234}, {158, 234}, {261, 234}, {365, 234}
 };
 
@@ -144,20 +144,20 @@ type_university_window::type_university_window(
         skills[i].m_skill = university->skills[i];
 
         skills[i].m_button = new type_university_skill_button(
-            g_buttonPositions[i].x, g_buttonPositions[i].y, 44, 44,
+            button_positions[i].x, button_positions[i].y, 44, 44,
             widgetId++, "SecSkill.def", university->skills[i]);
         Widgets.push_back(skills[i].m_button);
         selection_widgets.push_back(skills[i].m_button);
 
         skills[i].m_topBar = new iconWidget(
-            g_topBarPositions[i].x, g_topBarPositions[i].y, 100, 18,
+            top_bar_positions[i].x, top_bar_positions[i].y, 100, 18,
             widgetId++, "Univcolr.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(skills[i].m_topBar);
         selection_widgets.push_back(skills[i].m_topBar);
 
         skills[i].m_bottomBar = new iconWidget(
-            g_topBarPositions[i].x, g_topBarPositions[i].y + 70, 100, 18,
+            top_bar_positions[i].x, top_bar_positions[i].y + 70, 100, 18,
             widgetId++, "Univcolr.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(skills[i].m_bottomBar);
