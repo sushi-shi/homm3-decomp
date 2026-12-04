@@ -1,0 +1,2 @@
+category	file	detail	reason
+sdk:HRESULT number	include/dxplay.h	DPLAY_*_ERROR_* = 0x*	dxplay.h pins its token stream: spelling these with DPERR_* (or removing the send pair) dips winmgr DoDialog/DoDialogDraw/DoQuickView and events ReceiveHeroTownData below 100%; DPERR_NOMESSAGES at the use drops PollRemote 0x5546b0 to 0% (docs/cleanup/sdk-constants.md, 2026-12-04)

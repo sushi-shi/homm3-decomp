@@ -633,6 +633,9 @@ _SDK_HAND = (
     ("key number", re.compile(
         r"\b(?:nChar|vk\w*|virtualKey|wParam)\s*[=!]=\s*(?:0[xX][0-9A-Fa-f]+|[1-9]\d*)\b"
         r"|\bGet(?:Async)?KeyState\s*\(\s*(?:0[xX][0-9A-Fa-f]+|\d+)\s*\)")),
+    ("menu number", re.compile(
+        r"\b(?:Check|Enable|Delete|Remove)MenuItem\s*\((?:[^,;()]|\([^()]*\))*,\s*"
+        r"(?:0[xX][0-9A-Fa-f]+|[1-9]\d*|(?:[^,;()]|\([^()]*\))*,\s*(?:0[xX][0-9A-Fa-f]+|\d+)\s*\))")),
     ("MessageBox flags", re.compile(
         r"\bMessageBox[AW]?\s*\((?:[^,;()]|\([^()]*\))*,(?:[^,;()]|\([^()]*\))*,"
         r"(?:(?:[^,;()]|\([^()]*\))*,)?\s*(?:0[xX][0-9A-Fa-f]+|[1-9]\d*)\s*\)")),

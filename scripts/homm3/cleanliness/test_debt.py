@@ -107,10 +107,11 @@ class Tree(unittest.TestCase):
                    "  ::SendMessage(h, 0x0111, MAKEWPARAM(1, 0), 0);\n"
                    "  ::MessageBox(h, t, c, 0x30);\n"
                    "  mask = (red << 16) | red;\n"
-                   "  MessageBox(TFormattedString(fmt, 8));\n}\n")
+                   "  MessageBox(TFormattedString(fmt, 8));\n"
+                   "  CheckMenuItem(m, 0xb798, 0);\n  CheckMenuItem(m, ID_X, MF_CHECKED);\n}\n")
         kinds = sorted(s.kind for s in self.sites("sdk").sites)
         self.assertEqual(kinds, ["HIWORD", "HRESULT number", "HRESULT_CODE", "LOWORD",
-                                 "MessageBox flags", "message number"])
+                                 "MessageBox flags", "menu number", "message number"])
 
     def test_mfc_bodies_count_only_in_editor_trees(self):
         self.write("config/project.toml",
