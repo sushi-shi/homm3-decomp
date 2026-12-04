@@ -29,7 +29,9 @@ DATA(0x00684ab8) SoundChannelRange SCS[4] = {
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x00684ae8) const char* g_terrainMusic[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
 // Shared Miles state. All handles and playback flags begin cleared.
-DATA(0x0069fea0) short g_ailDriverState[14];
+// Dreamcast ModifySample stores a dword per slot at iLastVolume (0x14b3fc).
+// Complete stores a short at 0x599fef and restores it in AdjustSoundVolumes.
+DATA(0x0069fea0) short iLastVolume[14];
 DATA(0x006a3258) int g_sampleWasPlaying[14];
 DATA(0x0069fe78) HSTREAM MP3stream;
 // Original DC name: currentStream; ResumeStream copies it into waitingStream.
@@ -121,7 +123,7 @@ soundManager::soundManager()
     : MP3Playing(0)
 {
     status = 0;
-    memset(g_ailDriverState, 0, sizeof(g_ailDriverState));
+    memset(iLastVolume, 0, sizeof(iLastVolume));
     memset(&m_samples, 0, sizeof(m_samples) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
     m_playSounds = 0;
     ds = NULL;
@@ -418,7 +420,7 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
         case SAMPLE_MODIFY_RESTORE_VOLUME:
             AIL_set_sample_volume(inSample, ConvertVolume(value, VOLUME_TYPE_SOUND));
             if (found >= 0)
-                g_ailDriverState[found] = static_cast<short>(value);
+                iLastVolume[found] = static_cast<short>(value);
             break;
         case SAMPLE_MODIFY_START:
             AIL_start_sample(inSample);
@@ -473,7 +475,7 @@ void soundManager::AdjustSoundVolumes()
         ds_memsample* handle = m_sampleHandles[i];
         if (gConfig.soundOn) {
             if (getSampleInfo(handle, SAMPLE_INFO_PLAYING))
-                ModifySample(handle, SAMPLE_MODIFY_RESTORE_VOLUME, g_ailDriverState[i]);
+                ModifySample(handle, SAMPLE_MODIFY_RESTORE_VOLUME, iLastVolume[i]);
         } else {
             ModifySample(handle, SAMPLE_MODIFY_SET_VOLUME, 0);
         }
@@ -529,7 +531,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
         }
 
         ds_memsample* handle = m_sampleHandles[slot];
-        g_ailDriverState[slot] = static_cast<short>(sPtr->memSample.memVolume);
+        iLastVolume[slot] = static_cast<short>(sPtr->memSample.memVolume);
         AIL_init_sample(handle);
         AIL_set_sample_file(handle, sPtr->memSample.m_data, 0);
         AIL_set_sample_loop_count(handle, sPtr->memSample.memLooping);

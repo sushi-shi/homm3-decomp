@@ -128,7 +128,7 @@ under that rule.
 | `ETileDirection` / `EMapDirection` | retain apart | same compass order, two tables (`akAdjOffset`, `normalDirTable`), no value passes between the Tile.cpp family and the path finder |
 | `DIALOG_CLOSE_KEY`, `DIALOG_ACCEPT_KEY` (three windows) | merged into `EKeyCodes` | cases on `m_codeX` of `MESSAGE_KEY_DOWN`; the three window headers include `inputmgr.h` |
 | `advManager::ECursorTypeState` | merged into `TAdventureObjectType` | `m_cursorType` is `BOAT` or `HERO` by `HERO_FLAG_IN_BOAT` (lane B's finding) |
-| `EVideoGameState`, `ESingleSelectionGameContext` | one `EGameContext` in `videogamestate.h` | one global, `g_videoGameState`, compared against both; rows named from the feature masks (lane B's finding) |
+| `EVideoGameState`, `ESingleSelectionGameContext` | one `EGameContext` in `videogamestate.h` | one global, `g_installedGameContext`, compared against both; rows named from the feature masks (lane B's finding) |
 | `g_artifactRecantersCloak` (three file constants) | merged into `ARTIFACT_RECANTERS_CLOAK` | all four are the argument of `IsWieldingArtifact` for the level-3 spell ban |
 | file constants `g_mapFormatSod/Roe/Ab` (newgame), `g_aiDayOfWeekSunday` (ai_player), `g_heroXeron` (hero), `g_mapHeaderPlayerCount` (game), `g_gamePlayerCount` (kb) | merged into `EMapFormatVersion`, `DAY_OF_WEEK_SUNDAY`, `heroIdXeron`, `NUM_PLAYERS` | each compared the field its enum owns: `m_mapHeader.m_version`, `game::m_day`, `hero::m_id`, the per-seat loops |
 | `ERmgMapVersion` / `EGameVersion` | retain apart | the map editor converts with an identity switch in two places; the lobby's request version now spells `RMG_MAP_*` without a cast |
@@ -157,10 +157,11 @@ Open after the batch, in the order they pay:
 - The remaining file constants of `enum_const_copies.tsv`
   (`g_lossCampaign*`, `g_campaignOrdinal18`, `g_productionArtifact*`,
   `g_artifactWizardsWellId`, the general-text rows in game.cpp).
-- `g_videoGameState` and `m_commonGameVersion` are named after other things
-  than the `EGameContext` they hold; the global carries a `DATA` claim.
 - 68 Dreamcast enums without a block under their spellings; the widget-id
   families and placeholder members; the blocks no code refers to.
+
+The context reference and the lobby field now use their recovered roles,
+`g_installedGameContext` and `m_commonGameContext`.
 
 ## Resolved contexts (2026-12-02)
 

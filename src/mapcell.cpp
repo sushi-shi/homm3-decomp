@@ -2756,8 +2756,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
             // 0x69923c) from its own use; the pointee is a small
             // game/resource-context ordinal, not a video flag.
             int legalAlignments = 0xff;
-            if ((g_videoGameState == GAME_CONTEXT_AB
-                 || g_videoGameState == GAME_CONTEXT_COMPLETE)
+            if ((g_installedGameContext == GAME_CONTEXT_AB
+                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)
                 && gpGame->m_gameVersion >= GAME_VERSION_AB)
                 legalAlignments = 0x1ff;
             tempTown.townType = pick_alignment(legalAlignments, false);

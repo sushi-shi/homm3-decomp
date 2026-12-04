@@ -693,7 +693,7 @@ private:
 public:
     // The highest EGameContext all seated humans share: retail 0x58ea00
     // intersects their contexts' feature sets (g_gameContextFeatures).
-    // Construction seeds it from the local g_videoGameState; join/drop
+    // Construction seeds it from the local g_installedGameContext; join/drop
     // refresh it. PC-only role-derived name; not a player count or the
     // product string.
     int m_commonGameContext;  // +0x1898

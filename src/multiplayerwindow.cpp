@@ -961,7 +961,7 @@ bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* passwo
                              const_cast<char*>(password)))
         return false;
 
-    int version = g_videoGameState;
+    int version = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
@@ -996,7 +996,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
                              const_cast<char*>(password)))
         return false;
 
-    int version = g_videoGameState;
+    int version = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)

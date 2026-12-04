@@ -2027,10 +2027,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     m_randomMapMode = 0;
     g_scenarioListVisibleRows = 18;
 
-    m_commonGameContext = g_videoGameState;
+    m_commonGameContext = g_installedGameContext;
     m_townHeadingId = 341;
-    if (g_videoGameState == GAME_CONTEXT_AB
-        || g_videoGameState == GAME_CONTEXT_COMPLETE)
+    if (g_installedGameContext == GAME_CONTEXT_AB
+        || g_installedGameContext == GAME_CONTEXT_COMPLETE)
         m_townHeadingId = 342;
 
     if (gameMode == SINGLE_SELECTION_LOAD_GAME) {
@@ -2422,8 +2422,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             414, 509, 200, 20, 129, "gspbutt.def",
             GameText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
             0, 1, false, 30, 2, font::WHITE));
-        if (g_videoGameState == GAME_CONTEXT_AB
-            || g_videoGameState == GAME_CONTEXT_COMPLETE) {
+        if (g_installedGameContext == GAME_CONTEXT_AB
+            || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
             Widgets.push_back(new textButton(
                 414, 105, 200, 20, 130, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
@@ -3050,13 +3050,13 @@ void TSingleSelectionWindow::SetupLoadGameMode()
         }
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
-        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        gsThisNetPlayerInfo.m_version = g_installedGameContext;
         delete pHotSeatMan;
         pHotSeatMan = NULL;
     } else {
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        gsThisNetPlayerInfo.m_version = g_installedGameContext;
         SetNewPlayerSlot(&gsThisNetPlayerInfo);
     }
 
@@ -3112,13 +3112,13 @@ void TSingleSelectionWindow::SetupNewGameMode()
         }
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
-        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        gsThisNetPlayerInfo.m_version = g_installedGameContext;
         delete pHotSeatMan;
         pHotSeatMan = NULL;
     } else {
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-        gsThisNetPlayerInfo.m_version = g_videoGameState;
+        gsThisNetPlayerInfo.m_version = g_installedGameContext;
         SetNewPlayerSlot(&gsThisNetPlayerInfo);
     }
 
@@ -3149,7 +3149,7 @@ void TSingleSelectionWindow::UpdateMainWindow()
 {
     ShowWidget(128);
     ShowWidget(129);
-    if (g_gameContextFeatures[g_videoGameState].test(1))
+    if (g_gameContextFeatures[g_installedGameContext].test(1))
         ShowWidget(130);
     ShowWidget(107);
     ShowWidget(108);
@@ -3471,7 +3471,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
                 if (!IsHost())
                     return;
                 const char* gameType;
-                if (g_videoGameState == 1) {
+                if (g_installedGameContext == 1) {
                     gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
                 } else {
                     gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
@@ -3495,7 +3495,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
                 if (!IsHost())
                     return;
                 const char* gameType;
-                if (g_videoGameState == 1) {
+                if (g_installedGameContext == 1) {
                     gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
                 } else {
                     gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
@@ -7620,7 +7620,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
             const char* gameType;
-            if (g_videoGameState == GAME_CONTEXT_AB) {
+            if (g_installedGameContext == GAME_CONTEXT_AB) {
                 gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             } else {
                 gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
@@ -7641,7 +7641,7 @@ bool TSingleSelectionWindow::OnBeginGame()
 
         if (m_commonGameContext < mapVersionClass) {
             const char* gameType;
-            if (g_videoGameState == GAME_CONTEXT_AB) {
+            if (g_installedGameContext == GAME_CONTEXT_AB) {
                 gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             } else {
                 gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];

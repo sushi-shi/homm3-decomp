@@ -64,12 +64,12 @@ extern HMENU gCombatMenu;                  // 0x6989e8 (dfltMenu's .bss
                                         // Name provisional)
 extern int gbInSetupDialog;             // 0x6989d0 (homm2 name; selects the
                                         // setupEnabled column in SetMenus)
-extern char g_appName[];                // 0x67f820 "Heroes III" (homm2 name)
-extern char g_title[];                  // 0x67f82c (homm2 name)
+extern char g_windowClassName[];          // 0x67f820 WNDCLASSA::lpszClassName
+extern char g_windowTitle[];              // 0x67f82c CreateWindowExA window title
 extern HANDLE gEventHandle;              // 0x69960c (single-instance event)
 extern char gcCommandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
 extern LONG g_appWindowStyle;            // 0x6995a8 (WM_MOVE style snapshot)
-extern RECT g_rcAppWindow;                // 0x699598
+extern RECT g_appWindowRect;             // 0x699598 GetWindowRect output
 extern int gbClosingApp;                 // 0x6989fc (homm2 gbClosingApp)
 extern unsigned char g_shutDownDone;     // 0x699608 (WM_QUIT ShutDown guard;
                                         // name provisional)

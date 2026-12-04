@@ -567,7 +567,7 @@ VA(0x0048087c, 0x5a)
 bool TMapView::onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType)
 {
     assert(pToolkitWnd == _m_pToolkitWnd);
-    if (!g_gameContextFeatures[g_videoGameState].test(GAME_VERSION_AB)
+    if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
         && (objType.getType() == HERO && THero::s_akClassTraits[objType.getExtra()].m_townType == TOWN_CONFLUX
             || objType.getType() == TOWN && objType.getExtra() == TOWN_CONFLUX))
         return false;
@@ -578,7 +578,7 @@ VA(0x004808d6, 0x244)
 void TMapView::onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType)
 {
     assert(pToolkitWnd == _m_pToolkitWnd);
-    if (!g_gameContextFeatures[g_videoGameState].test(GAME_VERSION_AB)
+    if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
         && (objType.getType() == HERO && THero::s_akClassTraits[objType.getExtra()].m_townType == TOWN_CONFLUX
             || objType.getType() == TOWN && objType.getExtra() == TOWN_CONFLUX)) {
         MessageBeep(-1);

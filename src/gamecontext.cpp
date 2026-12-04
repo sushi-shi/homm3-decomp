@@ -18,9 +18,9 @@
 DATA(0x0067f554)
 static int g_defaultGameContext = 3;
 
-VA_COMPGEN(0x004eccf0, 0xb, STATIC_CTOR, g_videoGameState)
+VA_COMPGEN(0x004eccf0, 0xb, STATIC_CTOR, g_installedGameContext)
 DATA(0x0069923c)
-int& g_videoGameState = g_defaultGameContext;
+int& g_installedGameContext = g_defaultGameContext;
 
 // Four unsigned-long bitsets with successive masks 1, 3, 5 and 15. Game and
 // single-selection readers index this table by the context selector and

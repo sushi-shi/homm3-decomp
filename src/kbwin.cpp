@@ -80,7 +80,7 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         appClass.hCursor = NULL;
         appClass.hIcon = LoadIconA(instance, MAKEINTRESOURCEA(0x73));
         appClass.lpszMenuName = NULL;
-        appClass.lpszClassName = g_appName;
+        appClass.lpszClassName = g_windowClassName;
         appClass.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
         appClass.hInstance = instance;
         appClass.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
@@ -101,7 +101,7 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
     windowRect.right = WINDOW_SCREEN_WIDTH;
     windowRect.bottom = WINDOW_SCREEN_HEIGHT;
     AdjustWindowRect(&windowRect, windowStyle, gConfig.wc.bFullScreen == 0);
-    hwndApp = CreateWindowExA(windowExStyle, g_appName, g_title, windowStyle,
+    hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
         windowRect.right - windowRect.left, windowRect.bottom - windowRect.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, instance, NULL);
@@ -140,9 +140,9 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             if (!(g_appWindowStyle & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
                 immMouseWindowMoved();
                 if (!gConfig.wc.bFullScreen) {
-                    GetWindowRect(window, &g_rcAppWindow);
-                    gConfig.wc.winX = g_rcAppWindow.left;
-                    gConfig.wc.winY = g_rcAppWindow.top;
+                    GetWindowRect(window, &g_appWindowRect);
+                    gConfig.wc.winX = g_appWindowRect.left;
+                    gConfig.wc.winY = g_appWindowRect.top;
                     WritePrefs();
                 }
             }
@@ -452,15 +452,15 @@ DATA(0x00699618)
 int gbNoDialogMenusOn;
 
 DATA(0x0067f820)
-char g_appName[] = "Heroes III";
+char g_windowClassName[] = "Heroes III";
 
 // A MAX_PATH buffer: retail's next object, g_menuEnableStatus, starts
-// 0x104 bytes after it. kbwin's .data section holds exactly g_appName,
-// g_title and g_menuEnableStatus, and only the 260-byte buffer places the
+// 0x104 bytes after it. kbwin's .data section holds exactly g_windowClassName,
+// g_windowTitle and g_menuEnableStatus, and only the 260-byte buffer places the
 // third at retail's +0x110 from the first (a 30-byte title placed it at
 // +0x30).
 DATA(0x0067f82c)
-char g_title[MAX_PATH] = "Heroes of Might and Magic III";
+char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
 
 DATA(0x0069960c)
 HANDLE gEventHandle;
@@ -474,7 +474,7 @@ DATA(0x006995a8)
 LONG g_appWindowStyle;
 
 DATA(0x00699598)
-RECT g_rcAppWindow;
+RECT g_appWindowRect;
 
 DATA(0x00699608)
 unsigned char g_shutDownDone;

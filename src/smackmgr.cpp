@@ -272,8 +272,8 @@ int VideoPlay(int id, int x, int y, int w, int h)
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
             || (id == VIDEO_ID_STATE_GATED
-                && g_videoGameState != GAME_CONTEXT_SOD
-                && g_videoGameState != GAME_CONTEXT_COMPLETE))) {
+                && g_installedGameContext != GAME_CONTEXT_SOD
+                && g_installedGameContext != GAME_CONTEXT_COMPLETE))) {
         return SmackManager::playSmacker(id, x, y, w, h);
     }
     return BinkManager::PlayBink(id, x, y, w, h);
@@ -291,8 +291,8 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
             || (id == VIDEO_ID_STATE_GATED
-                && g_videoGameState != GAME_CONTEXT_SOD
-                && g_videoGameState != GAME_CONTEXT_COMPLETE)))
+                && g_installedGameContext != GAME_CONTEXT_SOD
+                && g_installedGameContext != GAME_CONTEXT_COMPLETE)))
         openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
     else
         BinkManager::OpenBink(id, x, y, w, h, loop, autoDraw);
@@ -592,7 +592,7 @@ void VideoShutDown()
 
 // The base archive's path on the drive the misc.obj install scan selected.
 // That scan walks GetLogicalDrives, writes each candidate letter to
-// gArchiveDriveLetter, and open()s what this function returns; smackmgr's
+// g_archiveDriveLetter, and open()s what this function returns; smackmgr's
 // own two loaders then open their third archive from it, the sound loader
 // after swapping the extension for .snd.
 VA(0x00597d00, 0x50E)
@@ -671,8 +671,8 @@ bool LoadAnimHeaders()
         g_discVideoFile = NULL;
     }
 
-    if (g_videoGameState == GAME_CONTEXT_AB
-        || g_videoGameState == GAME_CONTEXT_COMPLETE) {
+    if (g_installedGameContext == GAME_CONTEXT_AB
+        || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         g_expansionVideoFile = CreateFileA("data\\h3ab_ahd.vid", GENERIC_READ,
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -737,8 +737,8 @@ bool LoadSoundHeaders()
     SoundHeader = new SoundHeaderStruct[numSound + 2];
     ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread, NULL);
 
-    if (g_videoGameState == GAME_CONTEXT_AB
-        || g_videoGameState == GAME_CONTEXT_COMPLETE) {
+    if (g_installedGameContext == GAME_CONTEXT_AB
+        || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         SoundFileCD = CreateFileA("data\\h3ab_ahd.snd", GENERIC_READ,
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -755,13 +755,13 @@ bool LoadSoundHeaders()
     strcpy(path, getDriveArchivePath().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
-    g_soundFileCampaign = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+    g_discSoundFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
         OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_soundFileCampaign != INVALID_HANDLE_VALUE) {
-        ReadFile(g_soundFileCampaign, &g_soundCountCampaign, sizeof(g_soundCountCampaign), &nread, NULL);
-        g_soundHeaderCampaign = new SoundHeaderStruct[g_soundCountCampaign + 2];
-        ReadFile(g_soundFileCampaign, g_soundHeaderCampaign,
-            sizeof(SoundHeaderStruct) * g_soundCountCampaign, &nread, NULL);
+    if (g_discSoundFile != INVALID_HANDLE_VALUE) {
+        ReadFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread, NULL);
+        g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
+        ReadFile(g_discSoundFile, g_discSoundHeaders,
+            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
     }
     return true;
 }
@@ -787,13 +787,13 @@ void DeleteSoundHeaders()
         delete[] SoundHeaderCD;
         SoundHeaderCD = NULL;
     }
-    if (g_soundFileCampaign != INVALID_HANDLE_VALUE) {
-        CloseHandle(g_soundFileCampaign);
-        g_soundFileCampaign = INVALID_HANDLE_VALUE;
+    if (g_discSoundFile != INVALID_HANDLE_VALUE) {
+        CloseHandle(g_discSoundFile);
+        g_discSoundFile = INVALID_HANDLE_VALUE;
     }
-    if (g_soundHeaderCampaign) {
-        delete[] g_soundHeaderCampaign;
-        g_soundHeaderCampaign = NULL;
+    if (g_discSoundHeaders) {
+        delete[] g_discSoundHeaders;
+        g_discSoundHeaders = NULL;
     }
 }
 
@@ -808,7 +808,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     strcpy(name, stem);
     strcat(name, ".smk");
 
-    if (g_videoGameState == GAME_CONTEXT_AB) {
+    if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
             if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
                 gpSoundManager->service_sounds();
@@ -844,7 +844,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
         }
     }
 
-    if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
+    if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
             if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
                 gpSoundManager->service_sounds();

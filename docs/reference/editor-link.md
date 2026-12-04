@@ -182,7 +182,7 @@ Campaign editor:
   `resourcemanager` keeps four helpers out of line in definition order right
   behind `AddToCache` (the Libraries build is `/O2` without `/Ob2`, so only
   `inline` functions expand): `openArchiveResource`, `findSpriteResource`,
-  `findBitmapResource` (the first to name `g_videoGameState`) and
+  `findBitmapResource` (the first to name `g_installedGameContext`) and
   `reportMissingResource`, at h3maped 0x4db160, 0x4db220, 0x4db2a0, 0x4db320
   and h3ccmped 0x444670, 0x444730, 0x4447b0 (it never calls the second).
   A `static` function that is called is emitted behind its first caller

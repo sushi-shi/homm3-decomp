@@ -1,9 +1,9 @@
-// videogamestate.h - the values the code tests on g_videoGameState, the
+// videogamestate.h - the values the code tests on g_installedGameContext, the
 // installed-game context (gamecontext.h).
 #ifndef HOMM3_VIDEOGAMESTATE_H
 #define HOMM3_VIDEOGAMESTATE_H
 
-// The installed product g_videoGameState selects: the row of
+// The installed product g_installedGameContext selects: the row of
 // g_gameContextFeatures (which map formats, indexed by EGameVersion, the
 // install can play) and of g_resourceArchiveContexts (which archives it
 // opens), and the value a player announces in CNetPlayerInfo::m_version.
@@ -27,6 +27,6 @@ enum EGameContext {
 
 // The installed-game context cell (.bss 0x69923c), bound to the Complete
 // default at startup; gamecontext.cpp owns the definition.
-extern int& g_videoGameState;
+extern int& g_installedGameContext;
 
 #endif  // HOMM3_VIDEOGAMESTATE_H

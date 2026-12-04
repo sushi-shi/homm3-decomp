@@ -171,7 +171,7 @@ BOOL TMapSpecsGeneralPage::OnInitDialog()
     CPropertyPage::OnInitDialog();
     if (_m_version > GAME_VERSION_ROE)
         _m_roeRadio.EnableWindow(FALSE);
-    else if (!g_gameContextFeatures[g_videoGameState].test(GAME_VERSION_AB))
+    else if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB))
         _m_abRadio.EnableWindow(FALSE);
     if (_m_version > GAME_VERSION_AB)
         _m_abRadio.EnableWindow(FALSE);

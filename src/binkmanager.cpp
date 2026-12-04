@@ -70,7 +70,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     strcpy(name, filename);
     strcat(name, DATA_COMPGEN(0x00660b98, binkFileExtension, ".bik"));
 
-    if (g_videoGameState == GAME_CONTEXT_AB) {
+    if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
             if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
                 SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
@@ -103,7 +103,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
         }
     }
 
-    if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
+    if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
             if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
                 SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,

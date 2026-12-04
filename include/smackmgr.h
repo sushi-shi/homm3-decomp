@@ -106,7 +106,7 @@ std::string getDriveArchivePath();
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids
 // below FIRST_TABLED always take the bink arm; the STATE_GATED id is
-// forced onto bink while g_videoGameState holds either forced-bink
+// forced onto bink while g_installedGameContext holds either forced-bink
 // state; the OVERLAY_BLIT id draws through the primary-surface Blt
 // instead of the merged dirty rect.
 enum EVideoId {
@@ -182,12 +182,12 @@ extern void* g_discVideoFile;
 // header/count/handle trio in its startup descriptor table.
 extern SoundHeaderStruct* SoundHeader;
 extern SoundHeaderStruct* SoundHeaderCD;
-extern SoundHeaderStruct* g_soundHeaderCampaign;
+extern SoundHeaderStruct* g_discSoundHeaders;
 extern int numSound;
 extern int numSoundCD;
-extern int g_soundCountCampaign;
+extern int g_discSoundEntryCount;
 extern void* SoundFile;
 extern void* SoundFileCD;
-extern void* g_soundFileCampaign;
+extern void* g_discSoundFile;
 
 #endif  /* HOMM3_SMACKMGR_H */

@@ -191,7 +191,7 @@ public:
     {
         dpid = 0;
         sName[0] = 0;
-        m_version = g_videoGameState;
+        m_version = g_installedGameContext;
     }
 
     // E:\gamedcs\struct.h:346
@@ -200,7 +200,7 @@ public:
     {
         dpid = _dpid;
         strcpy(sName, _sName);
-        m_version = g_videoGameState;
+        m_version = g_installedGameContext;
     }
 };
 SIZE(CNetPlayerInfo, 32);

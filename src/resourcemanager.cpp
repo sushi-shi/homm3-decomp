@@ -202,25 +202,25 @@ DATA(0x00682e7c) HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
 // link no smackmgr.obj, keep the same neighbours in their Libraries copy.
 // Dreamcast proves the first two file/header pairs and their types in
 // DeleteSoundHeaders (dc 0x14acc8); Complete's loader at 0x5984a0 adds the
-// campaign archive. smackmgr's teardown proves the sentinel states: file
+// disc copy of heroes3.snd. smackmgr's teardown proves the sentinel states: file
 // handles live in .data as INVALID_HANDLE_VALUE, header arrays in .bss as
 // null pointers.
 DATA(0x00682e80) HANDLE SoundFile = INVALID_HANDLE_VALUE;
 DATA(0x0069d848) SoundHeaderStruct* SoundHeader;
 DATA(0x0069d850) SoundHeaderStruct* SoundHeaderCD;
-DATA(0x00682e84) HANDLE g_soundFileCampaign = INVALID_HANDLE_VALUE;
-DATA(0x0069d84c) SoundHeaderStruct* g_soundHeaderCampaign;
+DATA(0x00682e84) HANDLE g_discSoundFile = INVALID_HANDLE_VALUE;
+DATA(0x0069d84c) SoundHeaderStruct* g_discSoundHeaders;
 // Loki h3maped's ResourceManager::GetSoundFile spells the two counts it
 // loops SoundHeader and SoundHeaderCD by: numSound and numSoundCD.
 DATA(0x0069e5a8) int numSound;
 DATA(0x0069e5a4) int numSoundCD;
-DATA(0x0069e5ac) int g_soundCountCampaign;
+DATA(0x0069e5ac) int g_discSoundEntryCount;
 
-// Retail CRT 0x5592b0 binds campaign, installed, then CD sound archives.
+// Retail CRT 0x5592b0 binds the disc, installed and expansion sound archives in that order.
 DATA(0x0069e500)
 TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
-    TSoundHeaderDescriptor(&g_soundHeaderCampaign, &g_soundCountCampaign,
-                           &g_soundFileCampaign),
+    TSoundHeaderDescriptor(&g_discSoundHeaders, &g_discSoundEntryCount,
+                           &g_discSoundFile),
     TSoundHeaderDescriptor(&SoundHeader, &numSound, &SoundFile),
     TSoundHeaderDescriptor(&SoundHeaderCD, &numSoundCD, &SoundFileCD)
 };
@@ -230,7 +230,7 @@ VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
 
 // Retail CRT 0x559320 supplies these twelve read-only lists and their
 // counts. LOD indices address g_resourceLodSlots; sound indices address
-// g_soundHeaderDescriptors. Context numbers follow g_videoGameState.
+// g_soundHeaderDescriptors. Context numbers follow g_installedGameContext.
 DATA(0x00641028) static const int g_context0Sprites[2] = { 5, 1 };
 DATA(0x00641030) static const int g_context0Bitmaps[2] = { 4, 0 };
 DATA(0x00641038) static const int g_context0Sounds[2] = { 1, 0 };
@@ -293,7 +293,7 @@ void ResourceManager::AddToCache(resource* r)
 // called is emitted behind its first caller instead (reportMissingResource
 // behind reportMissingTypedResource), which is not retail's order. The game
 // expands all four and drops their bodies.
-// So retail's resourcemanager.obj names g_videoGameState (findBitmapResource)
+// So retail's resourcemanager.obj names g_installedGameContext (findBitmapResource)
 // before any palette member, and its archive loads the game-context member
 // right behind lodfile and ahead of font and palette (h3ccmped 0x44a660).
 //
@@ -316,7 +316,7 @@ MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
     TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_videoGameState];
+        g_resourceArchiveContexts[g_installedGameContext];
     int remaining = context.m_sprites.m_count;
     const int* archive = context.m_sprites.m_indices;
     LODFile* file = &g_resourceLodSlots[*archive].m_file;
@@ -335,7 +335,7 @@ MAC_ADDRESS(0x152374, 0x88)
 LODFile* findBitmapResource(const char* name)
 {
     TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_videoGameState];
+        g_resourceArchiveContexts[g_installedGameContext];
     int remaining = context.m_bitmaps.m_count;
     const int* archive = context.m_bitmaps.m_indices;
     LODFile* file = &g_resourceLodSlots[*archive].m_file;
@@ -692,7 +692,7 @@ bool ResourceManager::Open(bool openSprites, bool openBitmaps, int* errorCode)
 
         try {
             TResourceArchiveContext* context =
-                &g_resourceArchiveContexts[g_videoGameState];
+                &g_resourceArchiveContexts[g_installedGameContext];
 
             if (openSprites) {
                 int remaining = context->m_sprites.m_count;
@@ -1478,7 +1478,7 @@ bool ResourceManager::GetSoundFile(const char* localName,
         soundName.erase(extension);
 
     TResourceArchiveContext* context =
-        &g_resourceArchiveContexts[g_videoGameState];
+        &g_resourceArchiveContexts[g_installedGameContext];
     int remaining = context->m_sounds.m_count;
     const int* archive = context->m_sounds.m_indices;
     int x;
@@ -1852,7 +1852,7 @@ DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
-    const int* archive = g_resourceArchiveContexts[g_videoGameState].m_bitmaps.m_indices;
+    const int* archive = g_resourceArchiveContexts[g_installedGameContext].m_bitmaps.m_indices;
 
     for (;;) {
         LODEntry* entry = g_resourceLodSlots[*archive].m_file.getItemIndex(name);

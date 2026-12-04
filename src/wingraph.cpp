@@ -41,7 +41,7 @@ DATA(0x006aacb8) static IDirectDraw* lpDD;
 DATA(0x006aacbc) IDirectDrawSurface* lpFrontBuffer;
 DATA(0x006aacc0) IDirectDrawSurface* lpBackBuffer;
 DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper;
-DATA(0x006aacb4) static int g_winGraphBusy;
+DATA(0x006aacb4) static int g_switchingDisplayMode;
 
 // Original DC name: InitWin (winmgr.cpp:112). This shared bitmap references
 // the locked DirectDraw back surface. heroWindowManager::Open reads its
@@ -1238,7 +1238,7 @@ void InitGraphics()
 VA(0x006014f0, 0x32F)  // wrapper tail-jump + DirectDrawCreate lifecycle
 void DDInitGraphics()
 {
-    if (g_winGraphBusy)
+    if (g_switchingDisplayMode)
         return;
 
     HRESULT result = DirectDrawCreate(NULL, &lpDD, NULL);
@@ -1391,11 +1391,11 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
 
     if (gConfig.wc.bFullScreen == iNewStatus)
         return 1;
-    if (g_winGraphBusy)
+    if (g_switchingDisplayMode)
         return 0;
 
     unsigned char changed = 1;
-    g_winGraphBusy = 1;
+    g_switchingDisplayMode = 1;
     if (MP3stream)
         AIL_pause_stream(MP3stream, 1);
     VideoPause();
@@ -1412,7 +1412,7 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
     }
 
     DDCleanUpWinGraphics();
-    g_winGraphBusy = 0;
+    g_switchingDisplayMode = 0;
 
     bool desktopOk = GetDesktopInfo();
     if (status == 0 && !desktopOk) {
@@ -1430,7 +1430,7 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
     }
 
     DDInitGraphics();
-    g_winGraphBusy = 1;
+    g_switchingDisplayMode = 1;
 
     if (!gbClosingApp) {
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
@@ -1454,6 +1454,6 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
         AIL_pause_stream(MP3stream, 0);
     VideoResume();
     Sleep(100);
-    g_winGraphBusy = 0;
+    g_switchingDisplayMode = 0;
     return changed;
 }

@@ -84,7 +84,7 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
 
     // The class table's last row (kNumHeroClasses) is the random hero's.
     for (int heroClass = 0; heroClass <= kNumHeroClasses; heroClass++) {
-        if (g_videoGameState == GAME_CONTEXT_COMPLETE
+        if (g_installedGameContext == GAME_CONTEXT_COMPLETE
             || THero::s_akClassTraits[heroClass].m_objType.getExtra() < eClassPlanesWalker)
             _m_aSlotInfo[eSlotHeroes].m_objTypes.push_back(&THero::s_akClassTraits[heroClass].m_objType);
     }
@@ -93,7 +93,7 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
         for (vector<TObjectType>::const_iterator it = kObjectTypeTable.m_objectTypes.begin();
              (it = find_if(it, kObjectTypeTable.m_objectTypes.end(), pred)) != kObjectTypeTable.m_objectTypes.end();
              it++) {
-            if (g_videoGameState == GAME_CONTEXT_COMPLETE || it->getType() != TOWN
+            if (g_installedGameContext == GAME_CONTEXT_COMPLETE || it->getType() != TOWN
                 || it->getExtra() < TOWN_CONFLUX)
                 _m_aSlotInfo[slot].m_objTypes.push_back(&*it);
         }

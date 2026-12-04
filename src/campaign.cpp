@@ -88,7 +88,7 @@ TCampaignSetWindow::TCampaignSetWindow()
         campaignSetSodHandler, 0, 1));
     plate->set_hotkey(KEYCODE_S);
 
-    if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
+    if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         Widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
             DATA_COMPGEN(0x00660df0, campaignSetArmSprite, "CSSarm.def"),
@@ -266,7 +266,7 @@ int TCampaignSetWindow::handle_message(message& msg)
 
     if (VideoNeedsUpdate() || hoverChanged) {
         int lastPlate = LAST_PLATE_ID;
-        if (g_videoGameState == GAME_CONTEXT_COMPLETE)
+        if (g_installedGameContext == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         DrawWindow(false, SOD_PLATE_ID, lastPlate);
         gpWindowManager->UpdateScreen(482, 9, 308, 562);

@@ -1880,7 +1880,7 @@ inline int SavedGameHeader::Load(TAbstractFile* infile)
     }
 
     if (m_gameVersion == 1 &&
-        g_videoGameState == GAME_CONTEXT_SOD)
+        g_installedGameContext == GAME_CONTEXT_SOD)
         return -1;
 
     char compatibilityBuffer[32];

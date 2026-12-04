@@ -28,7 +28,7 @@ public:
     // The five plate widgets, in construction order.  The Armageddon's
     // Blade plate is built only in video-game-state 3, so every id after
     // it shifts down by one when that state is not held - which is what
-    // the handler's `g_videoGameState == 3 ? 104 : 103` high bound
+    // the handler's `g_installedGameContext == 3 ? 104 : 103` high bound
     // spells.
     enum EWidgetIDs {
         SOD_PLATE_ID = 100,

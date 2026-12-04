@@ -1812,7 +1812,7 @@ bool HandleMPlayerLaunch()
 
     InitRemote(MP_TCP, gConfig.cNetName);
 
-    int version = g_videoGameState;
+    int version = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)
@@ -1901,7 +1901,7 @@ bool LobbyLaunchConnect()
     giNumHumanPlayers = 1;
     iMPBaseType = 1;
     InitRemote(MP_TCP, gConfig.cNetName);
-    int version = g_videoGameState;
+    int version = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)

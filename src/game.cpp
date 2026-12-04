@@ -2010,7 +2010,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     }
 
     if (gpGame->m_gameVersion >= 2
-        && g_videoGameState == GAME_CONTEXT_SOD
+        && g_installedGameContext == GAME_CONTEXT_SOD
         && alignment != TOWN_CONFLUX
         && counts[eClassPlanesWalker] + counts[eClassElementalist]
             < totalCount) {
@@ -5704,7 +5704,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // --solve fits only budget edits (2 more free sites after resize, root cb
 // -54..-126, or every readValue site charged); a single-exit readHeroId body
 // gives 96.06%. The feature index is GAME_VERSION_AB, as the Loki editor's
-// g_gameContextFeatures[g_videoGameState].test(GAME_VERSION_AB) spells it.
+// g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB) spells it.
 // 2026-11-28: staging every scalar through named char/uchar/short buffers
 // with direct stream calls, as Dreamcast's Read does for the fields it
 // shares, scores 86.87% here: retail homes each one-byte read in the dead
@@ -5732,7 +5732,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     // Bit 8 is Conflux (1 << TOWN_CONFLUX), the Armageddon's Blade town.
     if (HasRandomAlignment)
         legal_alignments |= 0x100;
-    if (!g_gameContextFeatures[g_videoGameState][GAME_VERSION_AB])
+    if (!g_gameContextFeatures[g_installedGameContext][GAME_VERSION_AB])
         legal_alignments &= 0xfeff;
 
     m_hasMainTown = readValue<signed char>(infile) != 0;

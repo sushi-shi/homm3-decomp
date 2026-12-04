@@ -63,7 +63,7 @@ g_gamesDirectoryPrefix	no-compatible-dc-ref		Complete 0x63e65c (const char[9]) i
 g_resources	no-compatible-dc-ref	
 g_monType	proven	giMonType
 g_gameTypeButtonRects	no-compatible-dc-ref		Complete 0x63e6b0 (const TGameTypeButtonRect[5]) is referenced by 0x4d54c0 TGameTypeWindow::TGameTypeWindow. Geometry of the individual buttons in the game-type selection screen. No matching named data reference in TGameTypeWindow::TGameTypeWindow (DC 0xc9164).
-g_gzMagic	no-native-counterpart	
+g_gzMagic	no-native-counterpart		Complete 0x63e6fc contains the two 32-bit signature bytes compared by TGzInflateBuf at 0x4d6050. Both editors’ TGzDeflateBuf also read the pair to construct the header. Dreamcast gz_magic at 0x1c5308 belongs to the separate zlib gzio.c object. The Dreamcast game lacks the GzBuf stream classes.
 g_artifactPrimarySkillBonuses	no-compatible-dc-ref		Complete 0x63e758 (const signed char[144][4]) is referenced by 0x4e2a00 hero::equip_artifact, 0x4e2bd0 hero::remove_artifact. Four signed skill deltas per artifact. The one-past endpoint coincides with the separate GetLuck::luck_bonus array. No matching named data reference in hero::equip_artifact (DC 0xd39d8).
 g_luckBonuses	proven	luck_bonus
 g_leadershipBonuses	proven	leadership_bonus
@@ -336,15 +336,16 @@ g_highScoreFileName	proven	?HISCORE_FILENAME@@3PADA
 g_highScoreRanks	proven	?iLastSpot@@3PAHA
 g_highScoreCreatureTable	no-compatible-dc-ref		Complete 0x67f1fc (short[118][2]) is referenced by 0x4e9830 highScoreManager::GetMonType, 0x4e9880 THighScoreWindow::THighScoreWindow. Ascending score-threshold/creature pairs read by the high-score display to choose the creature image. No matching named data reference in highScoreManager::GetMonType (DC 0xd7e0c).
 g_highScoreCreatureTableDescending	no-native-counterpart		Complete 0x67f3d4 (short[63][2]) has no direct instruction relocation to the object in the retail inventory. Separate descending threshold/creature rows in the high-score data. The increasing-order display table is a different object. No paired DC reader identifies this object.
-g_defaultGameContext	no-native-counterpart	
+g_defaultGameContext	no-native-counterpart		Complete startup 0x4eccf0 stores the address of this initialized 3 (0x67f554) into the edition reference. h3maped 0x4e3b80 performs the same binding. The Dreamcast game has no four-edition initializer.
 g_mapScoreDifficultyFactor	proven	?diffPercent@@3PAMA
-g_appName	no-compatible-dc-ref	
-g_title	no-compatible-dc-ref	
-g_menuEnableStatus	no-compatible-dc-ref	
+g_windowClassName	no-compatible-dc-ref		WinMain stores 0x67f820 in WNDCLASSA::lpszClassName at 0x4f7ac6 and passes the same object as CreateWindowExA’s class at 0x4f7b7c. Dreamcast WinMain 0xe7c90 uses a separate wide string for its event and omits the Windows class registration.
+g_windowTitle	no-compatible-dc-ref		WinMain pushes the 260-byte buffer at 0x67f82c as the CreateWindowExA title at 0x4f7b77. Dreamcast WinMain 0xe7cd2 uses the narrow string literal only as an error-format argument.
+g_menuEnableStatus	no-compatible-dc-ref		Complete SetMenus 0x4f8220 tests the command ID and selects the setup or normal enable byte in each of five records at 0x67f930. The Dreamcast body at 0xe8054 returns immediately.
 g_otherImHoverId	no-native-counterpart	
 g_lastImHoverId	no-compatible-dc-ref	
 g_shipyardOffsets	no-native-counterpart		Complete 0x67faa8 (int[12][2]) is referenced by 0x500de0 NewfullMap::initializeShipyardBoatPositions. The shipyard searches these neighboring offsets for a boat or a place to launch one. No paired DC reader identifies this object.
-g_randomSeed	no-compatible-dc-ref	
+g_randomSeed	no-compatible-dc-ref		Complete SRand 0x50c5f0 stores its argument at 0x67fb94 before srand. Dreamcast 0xfe0bc stores into the unnamed word at 0x1cbf78 with the same initial value 0x08156a03. Mac 0x13149c stores to its TOC slot before calling srand. Neither counterpart supplies an identifier.
+g_driveRoot	no-compatible-dc-ref		At 0x67fb90 Complete keeps the writable A-drive root passed to GetDriveTypeA after changing its letter. The drive-selection routine in Dreamcast (0xfe064) returns 2 immediately.
 g_monFrameInfo	no-compatible-dc-ref	
 g_pointerSetSprites	proven	PointerSetResourceNames
 g_mouseHotSpots	only-count-differs	
@@ -370,7 +371,7 @@ g_rmgWaterNames	no-native-counterpart		Retail 0x682700, 12 bytes. writeMapHeader
 g_rmgPlayerNames	no-native-counterpart		Retail 0x68270c, 32 bytes. writeMapHeader at 0x549cb0 indexes eight player color strings for both the human-player and town-choice clauses.
 g_rmgTownNames	no-native-counterpart		Retail 0x68272c, 36 bytes. writeMapHeader at 0x549fba uses the player index to select a town string from the nine town names.
 g_followPlayerMode	proven	?gbFollowPlayerMode@@3_NA
-g_soundFileCampaign	no-compatible-dc-ref	
+g_discSoundFile	no-compatible-dc-ref		LoadSoundHeaders stores the result of CreateFileA at 0x682e84 (0x59868a) for the selected drive’s heroes3/data/heroes3.snd. The installed and expansion handles are separate. Dreamcast 0x14acaa passes a single CD-ROM index to ds_engine::LoadIndex.
 g_constCreatureSources	no-compatible-dc-ref	
 g_constSourceSizes	no-compatible-dc-ref	
 g_constCreatureOfferings	no-compatible-dc-ref	
@@ -382,11 +383,11 @@ g_difficultyRatingPercent	no-compatible-dc-ref
 g_fileSpec	no-compatible-dc-ref	
 g_otherImHoverId	no-native-counterpart	
 g_lastImHoverId	no-compatible-dc-ref	
-g_archiveDriveLetter	no-compatible-dc-ref	
-g_videoDescriptors	no-compatible-dc-ref	
-g_soundSampleRate	no-compatible-dc-ref	
-g_soundBitsPerSample	no-compatible-dc-ref	
-g_soundOutputChannels	no-compatible-dc-ref	
+g_archiveDriveLetter	no-compatible-dc-ref		SetupCDDrive selects the drive letter at 0x6839b8. getDriveArchivePath 0x597d00 takes it as the first character and decodes the remainder to :heroes3/data/heroes3.vid with Windows separators. Dreamcast SetupCDDrive 0xfe064 returns a fixed drive.
+g_videoDescriptors	no-compatible-dc-ref		Complete 0x6839c0 stores 141 records of codec stems and playback flags consumed by VideoPlay 0x5972d0 and both decoders. Dreamcast CampaignSmacks 0x1bc104 starts with the integers 7, 78 and 81. Its records do not contain these filename pairs.
+g_soundSampleRate	no-compatible-dc-ref		soundManager::Open 0x5997d0 copies 0x684aa8 (initially 44100) into nSamplesPerSec and halves it on driver-open retries. Dreamcast Open 0x14b240 omits the Miles driver and its sample rate.
+g_soundBitsPerSample	no-compatible-dc-ref		soundManager::Open 0x5997d0 loads the default 16 at 0x684aac into wBitsPerSample and uses it to compute block and byte rates. Dreamcast Open 0x14b240 omits the Windows PCM setup.
+g_soundOutputChannels	no-compatible-dc-ref		soundManager::Open 0x5997d0 takes its PCM channel count and block-width multiplier from 0x684ab0 (initially 2). Dreamcast Open 0x14b240 has no wave-format channels.
 g_soundChannels	proven	?SCS@@3PAUSampleChannelStruct@@A
 g_terrainMusic	no-native-counterpart	
 g_lastSpellbookHeroId	proven	?LastPage@TSpellbookWindow@@0HA
@@ -423,9 +424,9 @@ g_creatureRowY	no-compatible-dc-ref
 g_lastViewArmyHoverId	no-compatible-dc-ref	
 g_viewWorldScaleFloat	proven	?giViewWorldScaleFloat@@3MA
 g_viewWorldScale	proven	?giViewWorldScale@@3HA
-g_desktopBitsPerPixel	no-compatible-dc-ref	
-g_desktopWidth	no-compatible-dc-ref	
-g_desktopHeight	no-compatible-dc-ref	
+g_desktopBitsPerPixel	no-compatible-dc-ref		GetDesktopInfo stores GetDeviceCaps(BITSPIXEL) at 0x68c870 (0x60147b) and tests the result before enabling windowed mode. Dreamcast GetDesktopInfo 0x19a418 returns immediately.
+g_desktopWidth	no-compatible-dc-ref		GetDesktopInfo 0x601485 saves GetDeviceCaps(HORZRES) at 0x68c874 and GetDesktopWidth returns it. Dreamcast SCREEN_WIDTH at 0x1e9a54 is the separate game resolution short; the console GetDesktopInfo does not query monitor dimensions.
+g_desktopHeight	no-compatible-dc-ref		GetDesktopInfo 0x60148f saves GetDeviceCaps(VERTRES) at 0x68c878 and GetDesktopHeight returns it. Dreamcast SCREEN_HEIGHT at 0x1e9a50 is the game resolution short. The console GetDesktopInfo does not query monitor dimensions.
 g_victorModuleCleanups	no-native-counterpart		Windows 0x68d278. Its nine function pointers are the bare return followed by lock cleanups 7 through 0. No surviving code reads the table.
 g_victorPcxDefaultPalette	no-native-counterpart		Windows 0x68d2a0. The 16 RGB triples supply the fallback palette in loadpcx.
 g_victorPcxScratchRows	no-native-counterpart		Windows 0x68d2d0. loadpcx indexes 1, 1, 1, 2 and 2 by decode mode and multiplies by the encoded scanline size.
@@ -523,26 +524,26 @@ g_currentHero	no-compatible-dc-ref		Complete 0x698b20 (hero *) is referenced by 
 g_sSkillTraitsStorage	no-compatible-dc-ref		Complete 0x698cf0 (TSSkillTraits[28]) is referenced by 0x4e6b10 InitializeSSkillTraitsTable. The native akSSkillTraits names the const array reference, not the backing records initialized by the Complete loader. No matching named data reference in InitializeSSkillTraitsTable (DC 0xd5b28).
 g_hillFortWindow	no-compatible-dc-ref	
 g_highScoreWindow	no-compatible-dc-ref	
-g_videoGameState	no-compatible-dc-ref	
-g_gameContextFeatures	no-compatible-dc-ref	
+g_gameContextFeatures	no-compatible-dc-ref		The initializer at 0x4ecd00 constructs four bitsets at 0x699240 with masks 1, 3, 5 and 15. The lobby intersects them for connected players. The map editor constructs the table at 0x4e3ba0. The Dreamcast counterpart lacks this four-edition mask table.
 g_normalDialogSelection	no-compatible-dc-ref		Complete 0x6993d4 (int) is referenced by 0x4f0fc0 EventWindowHandler, 0x4f6990 DoNormalDialog. The normal-dialog handler records choice 1 or 2 here. Nested NormalDialog calls save and restore the selection. No matching named data reference in EventWindowHandler (DC 0xe206c).
 g_gameSelectBack	no-native-counterpart		Windows oldMainMenu loads GamSelBk.pcx into 0x699518 beside mainBack at 0x699514 (mainmenu.pcx). DC has only mainBack.
 g_cdRomErr	no-compatible-dc-ref		Complete 0x69957c (int) is referenced by 0x4ed650 EarlySetup, 0x4ee3e0 oldmain. The Windows CD check records the installed/discovered game-disc result for the later dispatch. No matching named data reference in MainMenuHandler (DC 0xea618).
 g_runStartEventsOnEntry	no-compatible-dc-ref		Complete 0x699584 (int) is referenced by 0x4ee3e0 oldmain. The main game loop sets this flag to request starting events on its next entry and clears it after processing. No matching named data reference in oldmain (DC 0xe0158).
+g_installedGameContext	no-compatible-dc-ref		Complete 0x69923c is the reference bound at 0x4eccf0. It selects feature and archive tables and supplies the network player version. h3maped 0x473db5 tests the Complete edition for Conflux. No name survives for the multi-edition reference.
 g_inCheckEndGame	proven	__inside__
 g_inMemError	proven	__inside__
 g_normalDialogWindow	no-compatible-dc-ref	
-g_rcAppWindow	no-compatible-dc-ref	
-g_appWindowStyle	no-compatible-dc-ref	
+g_appWindowRect	no-compatible-dc-ref		AppWndProc passes 0x699598 to GetWindowRect at 0x4f7ce6 and reads its left and top for the saved window position. Dreamcast AppWndProc 0xe7e38 has no corresponding desktop position snapshot.
+g_appWindowStyle	no-compatible-dc-ref		At 0x4f7cc0..c5 AppWndProc tests the WS_MINIMIZE/WS_MAXIMIZE bits in the GetWindowLongA result and stores that result at 0x6995a8. The Dreamcast AppWndProc has no desktop style query.
 g_instance	proven	?hInstApp@@3PAXA
 g_inMessageLoop	proven	?insideProcessMessage@@3_NA
 g_currMenu	proven	?hmnuCurrent@@3PAXA
 g_commandLine	proven	?gcCommandLine@@3PADA
 g_activeMenu	proven	?hmnuApp@@3PAXA
 g_shutDownDone	proven	__inside__
-g_appDeactivated	no-compatible-dc-ref	
+g_appDeactivated	no-compatible-dc-ref		Windows AppWndProc reads the byte at 0x699609 on activation, clears it after restoring the cursor at 0x4f7e50, and sets it on deactivation at 0x4f7eb0. The Dreamcast procedure has no corresponding focus/cursor latch.
 g_gameEvent	proven	?gEventHandle@@3PAXA
-g_musicWasPlaying	no-compatible-dc-ref	
+g_musicWasPlaying	no-compatible-dc-ref		Windows AppWndProc sets 0x699614 at 0x4f7e82 if music or MP3 was playing during deactivation and clears it on activation at 0x4f7e1c. Dreamcast AppWndProc has no paired byte in that path.
 g_menusSuppressed	proven	?gbNoDialogMenusOn@@3HA
 g_levelUpWindow	no-compatible-dc-ref	
 g_cdMessageShown	proven	?bShowedMessage@@3_NA
@@ -603,17 +604,17 @@ g_weMoved	proven	?g_weMoved@@3_NA	advManager::StartLocalPlayerTurn uses the reta
 g_playerTurn	proven	?g_playerTurn@@3HA	CAdvMgrNetMsgHandler::HandleNetMsg uses the retail object at 0x405e30 and references the Dreamcast object 0x1ce790 in its paired procedure at 0x58f0.
 g_inside	no-compatible-dc-ref	
 g_lastActiveUpdate	proven	lastActiveUpdate
-g_soundHeaderCampaign	no-compatible-dc-ref	
-g_resourceLodSlots	no-compatible-dc-ref	
+g_discSoundHeaders	no-compatible-dc-ref		LoadSoundHeaders 0x5986ba stores the allocated disc heroes3.snd directory at 0x69d84c and reads its records from the disc handle. Dreamcast 0x14aca0 delegates its single sound index to ds_engine. SoundHeader and SoundHeaderCD already identify separate objects.
+g_resourceLodSlots	no-compatible-dc-ref		Complete startup 0x559150 constructs the eight indexed LODFile/name slots at 0x69d870. ResourceManager::Open 0x55a250 opens slots selected for the edition. Dreamcast SpriteResourceFile and BitmapResourceFile each name a standalone LODFile, not this table.
 g_resourcePath	proven	?LODPath@ResourceManager@@3V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@A
-g_soundHeaderDescriptors	no-compatible-dc-ref	
-g_resourceCache	no-compatible-dc-ref	
-g_resourceArchiveContexts	no-compatible-dc-ref	
+g_soundHeaderDescriptors	no-compatible-dc-ref		Complete initializer 0x5592b0 binds three triples at 0x69e500, each pointing to one sound archive’s directory, count and handle. GetSoundFile 0x55c130 selects a triple by archive index. The earlier Loki map editor loops its individually named headers and counts.
+g_resourceCache	no-compatible-dc-ref		Complete ResourceManager::AddToCache 0x5594b0 inserts a resource keyed by name into the map at 0x69e528. Dreamcast AddToCache passes 0x1e9a18 as the map object to insert at 0x1229c2..c8. That address has no published name; its named neighbors are GreenBits and BlueMask.
+g_resourceArchiveContexts	no-compatible-dc-ref		Complete startup 0x559320 constructs sprite, bitmap and sound search lists for four editions at 0x69e538. GetBitmap816 0x55a800 selects its list by edition. Dreamcast GetBitmap816 uses the standalone BitmapResourceFile and has no four-edition descriptor.
 g_soundCountCd	no-compatible-dc-ref	
 g_soundCount	no-compatible-dc-ref	
-g_soundCountCampaign	no-compatible-dc-ref	
 g_rmgRiverPatternTable	no-compatible-dc-ref		Retail 0x69e5d0, 80 bytes. Loki TRiverOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x85098a0. Complete returns this 80-byte instance.
 g_rmgRoadPatternTable	no-compatible-dc-ref		Retail 0x69e650, 80 bytes. Loki TRoadOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x8509940. Complete returns this 80-byte instance.
+g_discSoundEntryCount	no-compatible-dc-ref		LoadSoundHeaders 0x59869a reads the first dword of the disc heroes3.snd into 0x69e5ac and then sizes the directory with it. Loki names numSound and numSoundCD for other archives. Dreamcast does not expose a third count.
 g_seerHutTextA	no-compatible-dc-ref	
 g_seerHutTextB	no-compatible-dc-ref	
 g_seerHutNames	no-compatible-dc-ref		Complete 0x69faa8 (std::vector<std::string>) is referenced by 0x56c3e0 InitializeSeerHutText. Complete builds vector<string> from the name rows of seerhut.txt. DC SeerNames is instead an array of C-string pointers. No matching named data reference in InitializeSeerHutText (DC 0x12cd28).
@@ -642,7 +643,7 @@ g_blueShift	no-compatible-dc-ref
 g_smackNum	no-native-counterpart	
 g_updateScreen	no-compatible-dc-ref	
 g_needsUpdate	no-compatible-dc-ref	
-g_playingSmack	no-compatible-dc-ref	
+g_playingSmack	no-compatible-dc-ref		Complete 0x69fdf8 contains two decoder pointers, placement, frame and buffer state. VideoRealignBuffers 0x5971f0 passes either pointer to SmackToBuffer. Dreamcast names individual SmackManager flags; none denotes this playback record.
 g_expansionVideoHeaders	no-native-counterpart		Windows LoadAnimHeaders (0x598210) allocates the directory for h3ab_ahd.vid. DC has only the two base-game directories.
 g_discVideoHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for the selected drive’s heroes3.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
 g_greenBits	no-compatible-dc-ref	
@@ -650,19 +651,19 @@ g_installedVideoEntryCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads t
 g_blueBits	no-compatible-dc-ref	
 g_discVideoEntryCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_greenShift	no-compatible-dc-ref	
-g_videoPauseCount	no-compatible-dc-ref	
+g_videoPauseCount	no-compatible-dc-ref		Complete VideoPause 0x5977a0 increments 0x69fe44 and pauses the codecs on the first request. VideoResume 0x597850 resumes on the last release. Dreamcast VideoPause 0x14ac4c returns immediately.
 g_expansionVideoFile	no-native-counterpart		Windows LoadAnimHeaders (0x598210) returns the handle for h3ab_ahd.vid. DC has only the two base-game directories.
 g_installedVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_discVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_insideNextFrame	no-compatible-dc-ref	
 g_smackSound	no-native-counterpart	
 g_playingSmacker	no-compatible-dc-ref	
-g_soundWaveFormat	no-compatible-dc-ref	
-g_ailDriverState	no-compatible-dc-ref	
-g_mp3ResumePositions	no-compatible-dc-ref	
-g_sampleWorkerCount	no-compatible-dc-ref	
-g_sampleWasPlaying	no-compatible-dc-ref	
-g_mp3ResumePositionCount	no-compatible-dc-ref	
+g_soundWaveFormat	no-compatible-dc-ref		soundManager::Open at 0x5997d0 fills the PCMWAVEFORMAT at 0x69fe80 and supplies its WAVEFORMAT prefix to AIL_waveOutOpen. The Dreamcast Open at 0x14b240 has no waveOut driver.
+g_ailDriverState	proven	?iLastVolume@@3PAKA	Dreamcast ModifySample 0x14b3fc..402 stores a volume per slot in iLastVolume and AdjustSoundVolumes 0x14b480..48c retrieves it. Complete makes the same write at 0x599fef and sign-extends the remembered value at 0x59a16c from fourteen signed shorts at 0x69fea0. The console uses 32-bit elements.
+g_mp3ResumePositions	no-compatible-dc-ref		ThreadStopMP3 at 0x59b080 searches 0x108-byte records at 0x69fec0 by stream name and stores the Miles position. ProcessStopAndPlayMP3 0x59a840 restores the saved position. Dreamcast retains named stream buffers but no equivalent table of positions.
+g_sampleWorkerCount	no-compatible-dc-ref		The worker at 0x59a6b0 increments 0x6a3254 on entry and decrements it on exit around its sample wait. soundManager::Close 0x599a90 waits for zero. Dreamcast Close 0x14b270 does not drain a Miles worker.
+g_sampleWasPlaying	no-compatible-dc-ref		Complete pauseSamples 0x599c40 saves the playing state of each sample into the fourteen dwords at 0x6a3258. resumeSamples 0x599b90 restarts stopped handles whose entries were set. Dreamcast’s iLastVolume stores volume rather than play state.
+g_mp3ResumePositionCount	no-compatible-dc-ref		Complete ThreadStopMP3 0x59b080 increments 0x6a3498 only after appending a new stream name and position. At 0x59a840 the same count bounds the resume search. No corresponding named table or length is present in Dreamcast.
 g_spellbookWindow	no-compatible-dc-ref	
 g_teleportSourcePicked	no-compatible-dc-ref		Complete 0x6a3cac (unsigned char) is referenced by 0x59ec50 combatManager::InitiateSpell, 0x5a8690 combatManager::SpellTargetMessage. The teleport mouse handler sets this flag when the first target has been selected. No matching named data reference in combatManager::SpellTargetMessage (DC 0x1578b4).
 g_sacrificeBeneficiaryValidTarget	proven	valid_target
@@ -776,14 +777,14 @@ g_vwCenterOffsetH	no-compatible-dc-ref
 g_viewHeroes	proven	iVWHeroes	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_inViewWorld	proven	?gbInViewWorld@@3HA
 g_systemPalette	proven	?gGamePalette@@3PAVTPalette16@@A
-g_winGraphBusy	no-compatible-dc-ref	
+g_switchingDisplayMode	no-compatible-dc-ref		DDSetFullScreenStatus 0x601a00 sets 0x6aacb4 around display teardown and restoration, clearing it while calling DDInitGraphics. DDInitGraphics 0x6014f0 declines re-entry while it is set. The console resolution globals describe dimensions.
 g_directDraw	proven	?lpDD@@3PAUIDirectDraw4@@A
 g_ddsPrimary	proven	lpFrontBuffer	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
 g_ddsBack	proven	lpBackBuffer	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
 g_ddsMouseSurface	proven	MouseSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
 g_ddsMouseSaveSurface	proven	SaveMouseSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
 g_ddsMouseScratchSurface	proven	MouseWorkSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
-g_ddClipper	no-compatible-dc-ref	
+g_ddClipper	no-compatible-dc-ref		Windows DDRestoreFrontBuffer 0x6003c0 and DDInitGraphics 0x6014f0 attach the IDirectDrawClipper at 0x6aacd0 to the primary surface. DDCleanUpWinGraphics releases it. Dreamcast lpFrontBuffer and lpBackBuffer are surfaces, not clippers.
 g_inDirectDrawError	proven	__inside__
 g_dialogNestCount	no-compatible-dc-ref		Complete 0x6aad20 (int) is referenced by 0x602520 heroWindowManager::DoDialog, 0x6027a0 heroWindowManager::DoDialogDraw. The window manager increments on dialog entry and decrements on exit, distinguishing the outermost dialog from nested calls. No matching named data reference in heroWindowManager::DoDialog (DC 0x19ad18).
 g_victorLock0	no-native-counterpart		Windows 0x6aad38. The cleanup at 0x604620 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 8 of the module cleanup table identifies its position.

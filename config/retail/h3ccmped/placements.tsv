@@ -765,7 +765,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0004a200	0x65	func	?pointAt@LODFile@@QAE_NPBD@Z	lodfile	external	masked body (101 bytes, 2 relocations) unique at a census start
 0x0004a270	0x11a	func	?read@LODFile@@QAEHPAXH@Z	lodfile	external	masked body (282 bytes, 6 relocations) unique at a census start
 0x0004a390	0x28b	func	?insert@?$vector@ULODEntry@@V?$allocator@ULODEntry@@@std@@@std@@QAEXPAULODEntry@@IABU3@@Z	lodfile	external	masked body (651 bytes, 2 relocations) unique at a census start
-0x0004a660	0xb	func	__h3cg$gamecontext$static_ctor$g_videoGameState	gamecontext	external	CRT reference initializer; placed destination and backing word agree
+0x0004a660	0xb	func	__h3cg$gamecontext$static_ctor$g_installedGameContext	gamecontext	external	CRT reference initializer; placed destination and backing word agree
 0x0004a680	0xf8	func	__h3cg$gamecontext$static_ctor$g_gameContextFeatures	gamecontext	external	masked body (248 bytes, 8 relocations) unique at a census start
 0x0004a780	0x5d	func	?set@?$bitset@$03@std@@QAEAAV12@I_N@Z	gamecontext	external	masked body (93 bytes, 1 relocations) unique at a census start
 0x0004a7e0	0xe0	func	?_Xran@?$bitset@$03@std@@ABEXXZ	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0xc5
@@ -4141,7 +4141,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c3218	0x44	data	_inflate_mask	infutil	external	referenced by @inflate_blocks@12 at +0x4d5
 0x000c325c	0x4	data	?SoundFileCD@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x4b
 0x000c3260	0x4	data	?SoundFile@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x2b
-0x000c3264	0x4	data	?g_soundFileCampaign@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0xb
+0x000c3264	0x4	data	?g_discSoundFile@@3PAXA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0xb
 0x000c3268	0xd	data	??_C@_0N@EKDM@h3abp_sp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x6a
 0x000c3278	0xd	data	??_C@_0N@KGFB@h3abp_bm?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x5b
 0x000c3288	0xd	data	??_C@_0N@LBBM@h3psprit?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodSlots at +0x4c
@@ -4181,7 +4181,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c3678	0x6	data	??_C@_05NAGO@false?$AA@	resourcemanager	external	referenced by ??0?$numpunct@D@std@@QAE@I@Z at +0x89
 0x000c36cc	0x4	data	??_C@_03CMHN@LOD?$AA@	lodfile	external	referenced by ??0LODHeader@@QAE@XZ at +0x5
 0x000c36d0	0x4	data	??_C@_03OJHL@rb?$CL?$AA@	lodfile	external	referenced by ?open@LODFile@@QAEHPBDH@Z at +0x25
-0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	backing word of __h3cg$gamecontext$static_ctor$g_videoGameState
+0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	backing word of __h3cg$gamecontext$static_ctor$g_installedGameContext
 0x000c5548	0x30	data	?g_victorPcxDefaultPalette@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x42e
 0x000c5578	0x8	data	?g_victorPcxScratchRows@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x137
 0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x45
@@ -4324,7 +4324,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ca750	0xc	data	_rampartGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator4 at +0x2
 0x000ca75c	0x1	data	_?$S240@?1??initialize@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@SAXXZ@4EA	TownTypeTraits	internal	referenced by 0x00032b40 at +0xf
 0x000cc7e8	0x4	data	?SoundHeader@@3PAUSoundHeaderStruct@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x21
-0x000cc7ec	0x4	data	?g_soundHeaderCampaign@@3PAUSoundHeaderStruct@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x1
+0x000cc7ec	0x4	data	?g_discSoundHeaders@@3PAUSoundHeaderStruct@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x1
 0x000cc7f0	0x4	data	?SoundHeaderCD@@3PAUSoundHeaderStruct@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x41
 0x000cc7f4	0x4	data	?GreenBits@ResourceManager@@3HA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0xad
 0x000cc7f8	0x4	data	?BlueMask@ResourceManager@@3KA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x54
@@ -4342,7 +4342,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cd4e0	0x60	data	?g_resourceArchiveContexts@@3PAUTResourceArchiveContext@@A	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0x14
 0x000cd540	0x4	data	?numSoundCD@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x46
 0x000cd544	0x4	data	?numSound@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x26
-0x000cd548	0x4	data	?g_soundCountCampaign@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x6
+0x000cd548	0x4	data	?g_discSoundEntryCount@@3HA	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_soundHeaderDescriptors at +0x6
 0x000cd54c	0x1	data	?SaturatedGraphicsEasterEgg@ResourceManager@@3EA	resourcemanager	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x1da
 0x000cd550	0x4	data	?_Nil@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@1PAU_Node@12@A	resourcemanager	external	referenced by ??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@ABU?$less@VTCacheMapKey@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z at +0x3a
 0x000cd554	0x4	data	?_Nilrefs@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@1IA	resourcemanager	external	referenced by ??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@ABU?$less@VTCacheMapKey@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z at +0x6c
@@ -4353,7 +4353,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cd568	0x4	data	?green_mask@Bitmap16Bit@@2IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x2c
 0x000cd56c	0x4	data	?blue_mask@Bitmap16Bit@@2IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x32
 0x000cd570	0x4	data	?red_mask@Bitmap16Bit@@2IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x27
-0x000cd574	0x4	data	?g_videoGameState@@3AAHA	gamecontext	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0x96
+0x000cd574	0x4	data	?g_installedGameContext@@3AAHA	gamecontext	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0x96
 0x000cd578	0x10	data	?g_gameContextFeatures@@3PAUTGameContextFeatures@@A	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0x39
 0x000cd588	0x4	data	?green_mask@TPalette16@@0IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x3d
 0x000cd58c	0x4	data	?red_mask@TPalette16@@0IA	resourcemanager	external	referenced by ?SetPixelFormat@ResourceManager@@YAXKKK@Z at +0x38

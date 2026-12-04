@@ -84,7 +84,7 @@ enum EVolumeType {
 
 // The soundManager::ModifySample sFunction domain. Byte-proven arms:
 // 1 and 100 share a body (set the sample volume and remember it in
-// g_ailDriverState), 5 starts the sample. AdjustSoundVolumes reapplies
+// iLastVolume), 5 starts the sample. AdjustSoundVolumes reapplies
 // each playing sample's remembered volume with 100 and mutes with 1 when
 // sound is off. Names are the project's.
 enum ESampleModifyFunction {
@@ -164,7 +164,7 @@ public:
 // no-sound / silent-mode latch; name provisional).
 extern int gbNoSound;
 
-extern short g_ailDriverState[14];
+extern short iLastVolume[14];
 
 // Retail-only gate around Open's digital-driver initialization; descriptive
 // name from its only read. Original name and producer are not recovered.
