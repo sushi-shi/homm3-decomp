@@ -2629,7 +2629,6 @@ rva	size	kind	name	unit	linkage	evidence
 0x000e3b00	0x3f	func	?zBufferDraw@Bitmap816@@UBEXHHHHPAGHHH@Z	bitmap816	external	masked body (63 bytes, 1 relocations) unique at a census start
 0x000e3b40	0x9	func	?getSize@Bitmap816@@UBEIXZ	bitmap816	external	vtable of Bitmap816 (RTTI) slot 2
 0x000e3b50	0x13	func	?SetPalette@Bitmap816@@QAEXPAVTPalette24@@@Z	bitmap816	external	masked body (19 bytes, 1 relocations) unique at a census start
-0x000e3b80	0xb	func	__h3cg$gamecontext$static_ctor$g_installedGameContext	gamecontext	external	CRT reference initializer; placed destination and backing word agree
 0x000e3ba0	0xf8	func	__h3cg$gamecontext$static_ctor$g_gameContextFeatures	gamecontext	external	masked body (248 bytes, 8 relocations) unique at a census start
 0x000e3cb0	0x5d	func	?set@?$bitset@$03@std@@QAEAAV12@I_N@Z	gamecontext	external	masked body (93 bytes, 1 relocations) unique at a census start
 0x000e3d10	0xe0	func	?_Xran@?$bitset@$03@std@@ABEXXZ	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0xc5

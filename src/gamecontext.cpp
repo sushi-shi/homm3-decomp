@@ -19,6 +19,8 @@ DATA(0x0067f554)
 static int g_defaultGameContext = 3;
 
 VA_COMPGEN(0x004eccf0, 0xb, STATIC_CTOR, g_installedGameContext)
+VA_COMPGEN_AT(h3maped, 0x004e3b80, 0xb, STATIC_CTOR, g_installedGameContext)
+VA_COMPGEN_AT(h3ccmped, 0x0044a660, 0xb, STATIC_CTOR, g_installedGameContext)
 DATA(0x0069923c)
 int& g_installedGameContext = g_defaultGameContext;
 
