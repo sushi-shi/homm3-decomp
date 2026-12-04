@@ -451,19 +451,17 @@ int font::longest_word_length(const char* str) const
 {
     int best = 0;
     const char* p = str;
-    if (*p != 0) {
-        do {
-            int wordWidth = 0;
-            while (*p == ' ' || *p == '\n')
-                p++;
-            while (*p != 0 && *p != ' ' && *p != '\n') {
-                if (*p != '{' && *p != '}')
-                    wordWidth += GetCharacterWidth(*p);
-                p++;
-            }
-            if (wordWidth > best)
-                best = wordWidth;
-        } while (*p != 0);
+    while (*p != 0) {
+        int wordWidth = 0;
+        while (*p == ' ' || *p == '\n')
+            p++;
+        while (*p != 0 && *p != ' ' && *p != '\n') {
+            if (*p != '{' && *p != '}')
+                wordWidth += GetCharacterWidth(*p);
+            p++;
+        }
+        if (wordWidth > best)
+            best = wordWidth;
     }
     return best;
 }

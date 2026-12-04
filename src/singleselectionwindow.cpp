@@ -4582,115 +4582,111 @@ int TSingleSelectionWindow::Update()
             smallFont->DrawBoundedString(
                 GameText->GetText(GENERAL_TEXT_MAP_SIZES), gpWindowManager->screenBitmap,
                 25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-            int i = 0;
-            if (rows > 0) {
-                do {
-                    int rowY = 123 + i * 25;
-                    int color = currentMap == currentIndex + i
-                    ? font::WHITE_HIGHLIGHT : font::WHITE;
-                    if (SelectionHeaders.size()
-                            > static_cast<unsigned int>(currentIndex + i)) {
-                        GameSelectionHeadersStruct* hdr =
-                            &SelectionHeaders[currentIndex + i];
-                        int frame;
-                        switch (hdr->m_header.iVersion) {
-                        case MAP_FORMAT_RESTORATION_OF_ERATHIA:
+            for (int i = 0; i < rows; ++i) {
+                int rowY = 123 + i * 25;
+                int color = currentMap == currentIndex + i
+                ? font::WHITE_HIGHLIGHT : font::WHITE;
+                if (SelectionHeaders.size()
+                        > static_cast<unsigned int>(currentIndex + i)) {
+                    GameSelectionHeadersStruct* hdr =
+                        &SelectionHeaders[currentIndex + i];
+                    int frame;
+                    switch (hdr->m_header.iVersion) {
+                    case MAP_FORMAT_RESTORATION_OF_ERATHIA:
+                        frame = 0;
+                        break;
+                    case MAP_FORMAT_ARMAGEDDONS_BLADE:
+                        frame = 1;
+                        break;
+                    default:
+                        frame = hdr->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
+                            ? 2 : -1;
+                        break;
+                    }
+                    if ((saveGameMode != 0 || loadMode != 0)
+                            && hdr->m_saved.m_campaignGame != 0) {
+                        switch (hdr->m_saved.m_campaign.iCurrentCampaign) {
+                        case CAMPAIGN_GOOD1:
+                        case CAMPAIGN_GOOD2:
+                        case CAMPAIGN_NEUTRAL1:
+                        case CAMPAIGN_GOOD3:
+                        case CAMPAIGN_EVIL1:
+                        case CAMPAIGN_EVIL2:
+                        case CAMPAIGN_SECRET1:
                             frame = 0;
                             break;
-                        case MAP_FORMAT_ARMAGEDDONS_BLADE:
+                        case CAMPAIGN_AB:
+                        case CAMPAIGN_BLOOD:
+                        case CAMPAIGN_SLAYER:
+                        case CAMPAIGN_FESTIVAL:
+                        case CAMPAIGN_FOOL:
+                        case CAMPAIGN_FIRE:
                             frame = 1;
                             break;
-                        default:
-                            frame = hdr->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
-                                ? 2 : -1;
+                        case CAMPAIGN_CRAG:
+                        case CAMPAIGN_YOG:
+                        case CAMPAIGN_GEM:
+                        case CAMPAIGN_GELU:
+                        case CAMPAIGN_SANDRO:
+                        case CAMPAIGN_FINAL:
+                        case CAMPAIGN_SECRET:
+                            frame = 2;
                             break;
                         }
-                        if ((saveGameMode != 0 || loadMode != 0)
-                                && hdr->m_saved.m_campaignGame != 0) {
-                            switch (hdr->m_saved.m_campaign.iCurrentCampaign) {
-                            case CAMPAIGN_GOOD1:
-                            case CAMPAIGN_GOOD2:
-                            case CAMPAIGN_NEUTRAL1:
-                            case CAMPAIGN_GOOD3:
-                            case CAMPAIGN_EVIL1:
-                            case CAMPAIGN_EVIL2:
-                            case CAMPAIGN_SECRET1:
-                                frame = 0;
-                                break;
-                            case CAMPAIGN_AB:
-                            case CAMPAIGN_BLOOD:
-                            case CAMPAIGN_SLAYER:
-                            case CAMPAIGN_FESTIVAL:
-                            case CAMPAIGN_FOOL:
-                            case CAMPAIGN_FIRE:
-                                frame = 1;
-                                break;
-                            case CAMPAIGN_CRAG:
-                            case CAMPAIGN_YOG:
-                            case CAMPAIGN_GEM:
-                            case CAMPAIGN_GELU:
-                            case CAMPAIGN_SANDRO:
-                            case CAMPAIGN_FINAL:
-                            case CAMPAIGN_SECRET:
-                                frame = 2;
-                                break;
-                            }
-                        }
-                        char text[100];
-                        sprintf(text,
-                                DATA_COMPGEN(0x00679dc8, mapPlayersFormat,
-                                             "%d/%d"),
-                                hdr->m_header.numPlayers, hdr->m_header.maxNumHumanPlayers);
-                        smallFont->DrawBoundedString(
-                            text, gpWindowManager->screenBitmap,
-                            26, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                        const char* sizeText;
-                        if (hdr->m_header.Size == MAP_DIMENSION_SMALL)
-                            sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION);
-                        else if (hdr->m_header.Size == MAP_DIMENSION_MEDIUM)
-                            sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION);
-                        else if (hdr->m_header.Size == MAP_DIMENSION_LARGE)
-                            sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION);
-                        else
-                            sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION);
-                        strcpy(text, sizeText);
-                        smallFont->DrawBoundedString(
-                            text, gpWindowManager->screenBitmap,
-                            59, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                        if (frame >= 0)
-                            m_versionIcon->Draw(0, frame, 0, 0,
-                                m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
-                                gpWindowManager->screenBitmap, 91, rowY, false, true);
-                        smallFont->DrawBoundedString(
-                            GetMapName(currentIndex + i),
-                            gpWindowManager->screenBitmap,
-                            125, rowY - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                        if (hdr->m_header.m_victoryCondition.Type >= 0
-                                && hdr->m_header.m_victoryCondition.Type <= 11)
-                            VictoryIcon->Draw(0,
-                                hdr->m_header.m_victoryCondition.Type, 0, 0,
-                                VictoryIcon->GetWidth(),
-                                VictoryIcon->GetHeight(),
-                                gpWindowManager->screenBitmap, 309, rowY, false, true);
-                        else
-                            VictoryIcon->Draw(0, 11, 0, 0,
-                                VictoryIcon->GetWidth(),
-                                VictoryIcon->GetHeight(),
-                                gpWindowManager->screenBitmap, 309, rowY, false, true);
-                        if (hdr->m_header.m_lossCondition.Type >= 0)
-                            LossIcon->Draw(0,
-                                hdr->m_header.m_lossCondition.Type, 0, 0,
-                                LossIcon->GetWidth(),
-                                LossIcon->GetHeight(),
-                                gpWindowManager->screenBitmap, 342, rowY, false, true);
-                        else
-                            LossIcon->Draw(0, 3, 0, 0,
-                                LossIcon->GetWidth(),
-                                LossIcon->GetHeight(),
-                                gpWindowManager->screenBitmap, 342, rowY, false, true);
                     }
-                    ++i;
-                } while (i < rows);
+                    char text[100];
+                    sprintf(text,
+                            DATA_COMPGEN(0x00679dc8, mapPlayersFormat,
+                                         "%d/%d"),
+                            hdr->m_header.numPlayers, hdr->m_header.maxNumHumanPlayers);
+                    smallFont->DrawBoundedString(
+                        text, gpWindowManager->screenBitmap,
+                        26, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                    const char* sizeText;
+                    if (hdr->m_header.Size == MAP_DIMENSION_SMALL)
+                        sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION);
+                    else if (hdr->m_header.Size == MAP_DIMENSION_MEDIUM)
+                        sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION);
+                    else if (hdr->m_header.Size == MAP_DIMENSION_LARGE)
+                        sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION);
+                    else
+                        sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION);
+                    strcpy(text, sizeText);
+                    smallFont->DrawBoundedString(
+                        text, gpWindowManager->screenBitmap,
+                        59, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                    if (frame >= 0)
+                        m_versionIcon->Draw(0, frame, 0, 0,
+                            m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
+                            gpWindowManager->screenBitmap, 91, rowY, false, true);
+                    smallFont->DrawBoundedString(
+                        GetMapName(currentIndex + i),
+                        gpWindowManager->screenBitmap,
+                        125, rowY - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                    if (hdr->m_header.m_victoryCondition.Type >= 0
+                            && hdr->m_header.m_victoryCondition.Type <= 11)
+                        VictoryIcon->Draw(0,
+                            hdr->m_header.m_victoryCondition.Type, 0, 0,
+                            VictoryIcon->GetWidth(),
+                            VictoryIcon->GetHeight(),
+                            gpWindowManager->screenBitmap, 309, rowY, false, true);
+                    else
+                        VictoryIcon->Draw(0, 11, 0, 0,
+                            VictoryIcon->GetWidth(),
+                            VictoryIcon->GetHeight(),
+                            gpWindowManager->screenBitmap, 309, rowY, false, true);
+                    if (hdr->m_header.m_lossCondition.Type >= 0)
+                        LossIcon->Draw(0,
+                            hdr->m_header.m_lossCondition.Type, 0, 0,
+                            LossIcon->GetWidth(),
+                            LossIcon->GetHeight(),
+                            gpWindowManager->screenBitmap, 342, rowY, false, true);
+                    else
+                        LossIcon->Draw(0, 3, 0, 0,
+                            LossIcon->GetWidth(),
+                            LossIcon->GetHeight(),
+                            gpWindowManager->screenBitmap, 342, rowY, false, true);
+                }
             }
         }
         if (inAdvancedOptions) {

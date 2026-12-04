@@ -4732,6 +4732,10 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
     }
 
     bool found = false;
+    // The slot scan is a top-tested loop (`for (; remaining != 0; ++slot,
+    // --remaining)`) written in VC6's rotated form: that `for` measures 98.73.
+    // FLAGGED FOR CLEANUP (accepted for 100%): compiler expansion written out
+    // to keep an exact function exact.
     if (remaining != 0) {
         do {
             bool skipSlot = false;
@@ -4763,10 +4767,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                     int combination = akArtifactTraits[artifact].m_comboType;
                     if (combination != -1) {
                         int counts[15];
-                        const unsigned char* src = m_lockedSlotCounts;
-                        int* dst = counts;
-                        for (; src != m_lockedSlotCounts + 15; ++dst, ++src)
-                            *dst = *src;
+                        std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
 
                         const std::bitset<kNumArtifacts>& components =
                             g_combinationArtifacts[combination].m_components;

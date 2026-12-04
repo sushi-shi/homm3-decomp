@@ -6526,6 +6526,11 @@ void type_random_map_generator::repairWaterZoneBorders()
                 TRmgZone* zone = m_zones[zoneIndex];
                 for (nearby.m_y = bounds.m_minimumY;
                      nearby.m_y < bounds.m_maximumY && !found; ++nearby.m_y) {
+                    // The column scan is `for (nearby.m_x = bounds.m_minimumX;
+                    // nearby.m_x < bounds.m_maximumX; ++nearby.m_x)` in VC6's
+                    // rotated form; that `for` measures 99.83 (game).
+                    // FLAGGED FOR CLEANUP (accepted for 100%): compiler expansion
+                    // written out to keep an exact function exact.
                     nearby.m_x = bounds.m_minimumX;
                     if (nearby.m_x < bounds.m_maximumX) {
                         do {
