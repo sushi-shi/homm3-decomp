@@ -3,7 +3,8 @@
 
 Run by full `homm3 build`, or directly with `homm3 delink`:
 
-    labels (extraction -> claim fragments) -> model (the one join
+    bring the compiled unit objects up to date (Ninja)
+        -> labels (extraction -> claim fragments) -> model (the one join
         -> build/gen/symbol_names.csv) -> synth_pdb -> data_manifest
         -> vostok-delinker (--reloc-manifest config/retail/relocs.tsv)
         -> build/delink/<unit>.c.obj (the whole image, ~100 objects)
@@ -61,7 +62,45 @@ class DelinkResult:
     missing: tuple[str, ...]
 
 
+#: Ninja's parallelism for the objects a delink refreshes; Wine's VC6 fails
+#: silently when the machine is oversubscribed.
+REFRESH_JOBS = 8
+
+
+def refresh_base_objects(run_ninja=None) -> list[str]:
+    """Bring the existing candidate objects up to date before the carve.
+
+    The delink reads build/objdiff/base: relocation-pairing votes, EH
+    handler-thunk names and exception records (`__TI`, `__CT`, `??_R0`)
+    come from each unit's compiled object. After a rename (a rebase, a
+    header edit) every object not yet rebuilt still spells the old names,
+    so `delink --unit X` carved targets with stale EH labels (events' and
+    adventuremapwindow's) until those units were built and delinked again.
+    Ninja rebuilds exactly the stale ones; a missing object stays missing
+    (an editor tree compiles only the units it names). Returns the units
+    handed to Ninja.
+    """
+    _build, _profiles, units = configure.load_manifest()
+    base = common.HOMM3_DIR / _image_path("build/objdiff/base")
+    present = sorted(unit["unit"] for unit in units if (base / f"{unit['unit']}.obj").is_file())
+    if not present:
+        return []
+    if run_ninja is None:
+        def run_ninja(*names):
+            return subprocess.run(["ninja", *configure.ninja_selection(),
+                                   "-j", str(REFRESH_JOBS), *names],
+                                  cwd=common.HOMM3_DIR).returncode
+    print(f"[build delink] bringing {len(present)} compiled unit object(s) up to date",
+          flush=True)
+    if run_ninja(*present):
+        print("[build delink] WARNING: some units failed to compile; their stale "
+              "objects still name the targets' EH labels and relocation aliases - "
+              "fix them and delink again", file=sys.stderr)
+    return present
+
+
 def run(only_units: list[str] | None = None) -> DelinkResult:
+    refresh_base_objects()
     rc = labels_source.extract(only_units)   # src macros -> claim fragments
     if rc:
         raise RuntimeError("source label extraction failed; delinking stopped")
