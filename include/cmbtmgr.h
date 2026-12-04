@@ -332,7 +332,7 @@ public:
     // ?moatCell@combatManager@@2QBEB): the moat column of each row, one hex
     // left of wallCell (0x63bce8), and the Fortress's second ring one hex
     // further left (0x63bcf4).
-    static const unsigned char leftCell[11];
+    static const unsigned char leftCell[COMBAT_GRID_ROW_COUNT];
     static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
     static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
 

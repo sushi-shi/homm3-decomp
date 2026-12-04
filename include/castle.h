@@ -3,6 +3,7 @@
 
 #include "va.h"
 #include "resourcedisplay.h"
+#include "town_type.h"
 
 class town;
 
@@ -19,12 +20,6 @@ extern const char* cHallInfo[10];
 const char* GetBuildingName(int townType, int buildingId);
 int CanBuy(const town* currTown, int buildingId);
 
-// Retail extends the Dreamcast hall-screen table with Conflux while
-// preserving the original 18-byte row width. SetupCastle copies one row
-// into its working order and advances entries along their upgrade chains.
-extern unsigned char g_hallBuildingIds[9][18];
-extern unsigned char g_hallBuildingCounts[9];
-
 // The four parallel widget bands driven by SetupCastle. Values are the
 // Complete message operands; the names are reconstructed from their roles.
 enum ECastleHallWidgetId {
@@ -37,5 +32,11 @@ enum ECastleHallWidgetId {
     CASTLE_ROLLOVER_DRAW_FIRST_ID = 0x1f5,
     CASTLE_ROLLOVER_TEXT_ID = 0x1f6
 };
+
+// Retail extends the Dreamcast hall-screen table with Conflux while
+// preserving the original 18-byte row width. SetupCastle copies one row
+// into its working order and advances entries along their upgrade chains.
+extern unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT];
+extern unsigned char g_hallBuildingCounts[kNumTownTypes];
 
 #endif  /* HOMM3_CASTLE_H */
