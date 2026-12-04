@@ -221,7 +221,8 @@ name of its domain, kept as a number with a row in
 `config/reviews/literals.tsv` (globs over file, context, spelling and
 source line, plus the reason; the tool hides kept literals, `--kept` lists
 them, `--stale-reviews` finds rows that keep nothing), or left open. Start:
-2,114 ranked. Now: 1,014 open, 1,034 kept, 66 replaced by names.
+2,114 ranked. Now (lane C2, 2026-12-04): 104 open, 1,877 kept, 133
+replaced by names. Every reviewed file is decided.
 
 Replaced (each object-identical in every unit of every image that compiles
 the file): text tables by primary skill, terrain and town type; the moat
@@ -229,28 +230,49 @@ messages by town type; singleselectionwindow's map-format class and player
 flag row; game's player bitset, Sunday and the available-hero set;
 advmgr's adventure-view clip bounds and river/road tileset extents; RMG
 per-town, per-terrain, per-resource and per-player extents; town.h's
-per-town-type static tables and spell mask.
+per-town-type static tables and spell mask. Lane C2: palette copies by
+`sizeof`; Slayer and secondary-skill caps by `TSkillMastery`; skill rows by
+`kNumPrimarySkills`/`kNumSecSkillsPerHero`; non-gold resource scans by
+`GOLD`; alignment buffers by `kNumTownTypes + 1`; cmbtmgr.h's per-town
+tables by `kNumTownTypes`; horde columns and dwelling slots by
+`TOWN_HORDE_SLOTS`/`TOWN_DWELLING_SLOTS`; dialog icons by
+`NORMAL_DIALOG_ICON_COUNT`; the crossover creature mask by
+`kNumCreatureTypes`; the editor's older artifact rosters by
+`kNumRoEArtifacts`/`kNumABArtifacts`; the combat grid by
+`COMBAT_GRID_ROW_COUNT` (new in drawing.h, cells over stride) and
+`COMBAT_GRID_COLUMN_COUNT`; hot-seat edits by `CHotSeatMan::MAX_PLAYERS`;
+player rows by `kNumPlayers`.
 
 Kept families, one reason each: struct padding, reserved, unknown and
 unused bytes; character buffer capacities; retail data table lengths
-(`DATA(...)` definitions and the generator's static tables); text-table
-row counts and their loader bounds; file read/write byte counts and packed
-record sizes; save-format and map-header stream versions (no named
-versions); percentage rolls; widget reservations; RMG template and
-generator layout extents.
+(`DATA(...)` definitions, also with the claim on the line above, and the
+generator's static tables); retail member extents fixed by the layout
+offsets in their comments; text-table row counts and their loader bounds;
+file read/write byte counts and packed record sizes; save-format, map- and
+campaign-file stream versions (no named versions); percentage rolls (any
+`Random(1, 100)` comparison); game rules and AI heuristics (prices,
+thresholds, caps, horizons); widget reservations and layout extents;
+RMG template and generator layout extents.
 
-Measured constraints recorded on their rows: `text.h` keeps numeric
-externs because including `primaryskill.h`/`town_type.h` there changes
-`hero::GiveArtifact` (0x4e3070) to 99.91%; `townmgr.h` keeps its panorama
-extents (parsed before town.h, comment beside them); `rmg.h`'s 232-entry
-per-object-type members stay numeric because `objnames.h` is not visible
-at every includer; `advmgr.h`'s per-player flags wait for one player-count
-owner visible to h3maped's rmg; `town.h`'s inner extents stay numeric
-because `ETownConstants` follows the class.
+Measured or structural constraints recorded on their rows: `text.h` keeps
+numeric externs because including `primaryskill.h`/`town_type.h` there
+changes `hero::GiveArtifact` (0x4e3070) to 99.91%; `townmgr.h` keeps its
+panorama extents (parsed before town.h, comment beside them); `rmg.h`'s
+232-entry per-object-type members stay numeric because `objnames.h` is not
+visible at every includer; `advmgr.h`'s per-player flags wait for one
+player-count owner visible to h3maped's rmg; `town.h`'s inner extents stay
+numeric because `ETownConstants` follows the class; `castle.h`'s externs
+precede `CASTLE_HALL_SLOT_COUNT`; headers that do not see the owning count
+(`armygrp.h`, `ai_player.h`, `campaignbrief.h`, `campaignmap.h`,
+`mapcell.h`, `puzzlewindow.h`, `savegame.h`, `spelldefs.cpp`, `terrain.h`)
+keep the number with the name in the reason.
 
-Left open on purpose: literals in non-exact functions or functions whose
-CUR is below MAX (218 of the 1,014; the matching lanes own those bodies),
-and widget ids, which lane M maps to the Dreamcast `EWidgetIDs` /
-`EOtherWidgetIDs` enumerators. The remaining ~800 open rows are in files
-not yet reviewed (largest: philai, army, overview, cspriteframe, editor
-GameMap, campaignmap, cmbtmgr, ai_player, hero, spells, palette).
+Left open on purpose (104): 86 literals in non-exact functions or
+functions whose CUR is below MAX (rmg 24, townmgr 15, ai_player 7, kb 6,
+game, combatresultswindow and others; the matching lanes own those
+bodies; two named candidates there: `bitset<129>` in game.cpp 0x4c2450
+and rmg.cpp 0x549cb0 is `kNumABArtifacts`, ai.cpp's 64-slot backpack loop
+is `HERO_BACKPACK_CAPACITY`), and 18 for lane M: the per-side stack loops
+and `numArmies` caps (20) in cmbtmgr, command, drawing and spells are
+Dreamcast `combatManager::MAX_COMBAT_ARMIES`, the wall-image loops (5)
+`MAX_WALL_LEVELS`. Widget ids stay with lane M.
