@@ -987,7 +987,7 @@ void searchArray::set_moat(const army* current_army)
             if (gpCombatManager->moatIsWide)
                 bIsMoatSlowed[combatManager::moat2Cell[hex]] = true;
         }
-        if (gpCombatManager->iDoorStatus != DOOR_UP
+        if (gpCombatManager->iDoorStatus != combatManager::DOOR_UP
                 || current_army->get_controlling_side() == 1) {
             bIsMoatSlowed[combatManager::moatCell[5]] = false;
             if (gpCombatManager->moatIsWide)
@@ -1100,7 +1100,7 @@ bool searchArray::FindCombatPath(const army* current_army,
     if (gpCombatManager->combatTown != NULL
             && gpCombatManager->is_computer_action(current_army)) {
         if (current_group == 1
-                || gpCombatManager->iDoorStatus != DOOR_UP)
+                || gpCombatManager->iDoorStatus != combatManager::DOOR_UP)
             siegePressure = 1;
         if (current_army->get_total_hit_points(false)
                 <= g_moatDamage[

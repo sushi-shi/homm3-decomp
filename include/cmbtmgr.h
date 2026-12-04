@@ -231,21 +231,6 @@ enum ECombatAttackAngle {
     COMBAT_ATTACK_ANGLE_COUNT = 12
 };
 
-// The drawbridge state held in combatManager+0x53a4: Dreamcast CodeView's
-// combatManager::TDoorStatus (declared at namespace scope here; findpath
-// reads the field through g_combatManager). LowerDoor (0x4671c0) walks it
-// DOOR_UP -> DOOR_DOWN_1 -> DOOR_DOWN with one DrawFrame per step and leaves
-// it at DOOR_DOWN; RaiseDoor (0x4672e0) refuses to run unless it already
-// reads DOOR_DOWN. Its three decoded readers (HexIsBlocked 0x469a10,
-// should_lower_door 0x467130, IsInMoat 0x469dc0) all gate on DOOR_UP.
-// DamageWall's gate arm stores DOOR_BROKEN.
-enum TDoorStatus {
-    DOOR_BROKEN = 0,
-    DOOR_DOWN = 1,
-    DOOR_DOWN_1 = 2,
-    DOOR_UP = 3
-};
-
 // Original TFortificationLevel (DC type 0x42e1). InitializeArchers confirms
 // the same tiers: Citadel installs the keep; Castle adds the two towers.
 enum TFortificationLevel {
@@ -368,6 +353,15 @@ public:
     // other fixed-viewport definitions at the end of this header.
     bool ScrollTo(int x, int y, int width, int height, bool draw,
                   bool doscrollX, bool doscrollY);
+    // Dreamcast LF_ENUM 0x4312. LowerDoor (0x4671c0) draws each step
+    // from DOOR_UP to DOOR_DOWN. DamageWall stores DOOR_BROKEN.
+    enum TDoorStatus {
+        DOOR_BROKEN = 0,
+        DOOR_DOWN = 1,
+        DOOR_DOWN_1 = 2,
+        DOOR_UP = 3
+    };
+
     // DC CmbtMgr.h's complete nested enum. Command's get_tower_string takes
     // this type by value; retail indexes the same eighteen wall rows.
     enum TWallSection {
