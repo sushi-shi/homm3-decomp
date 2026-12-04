@@ -6,3 +6,6 @@ unions	include/editor/MapDoc.h	*	variant: the update hint's m_type selects its p
 unions:m_value	include/mapcell.h	*	variant: the cell's object type selects one extra-info record; m_value is the saved word (docs/cleanup/unions.md)
 unions:m_value	src/mapcell.cpp	*	variant: the old map format's extra-info records (docs/cleanup/unions.md)
 unions:m_subject	include/herospec.h	*	variant: m_type selects the skill or creature subject; m_subject is the initializer table's raw word (docs/cleanup/unions.md)
+members:reserved local	*	*	a file format's reserved bytes, read or written as one block by the record's serializer (docs/cleanup/members.md)
+members:reserved	include/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
+members:reserved	include/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)

@@ -30,4 +30,31 @@ routine writes the span, or where a native layout (Dreamcast CodeView) shows
 a member there. A file format's reserved bytes keep a `reserved` name; they
 get kept rows in `config/reviews/debt.tsv`.
 
-Dispositions are recorded here as they are worked.
+## Dispositions (2026-12-04)
+
+Kept, with rows in `config/reviews/debt.tsv`: the 51 reserved locals (each
+editor record's `aReserved[kNum...Reserved]` and the RMG writer's
+`reserved` buffers, read or written as one block), `LODHeader::reserved[80]`
+(Dreamcast `LODHeader::reserved`) and the PCX header's `m_reserved` byte.
+
+Open, with what the source says about readers:
+
+| Member | Readers in the tree | Note |
+| --- | --- | --- |
+| `SBolt::m_field1c` (cmbtmgr.h) | none | inside the 0x78-byte bolt record AddBolt and ResetBoltAngle fill |
+| `THallWindow::m_field60` (townmgr.h), `TSwapWindow::m_field60` (swapmgr.h) | none | allocation-extent proof only |
+| `TTradingPost::m_field80` (tradpost.h) | none | object-size proof only |
+| `m_field68` (townmgr.h, campaignbrief.h) | `townmgr.cpp:4188` | one reader: name it from that use |
+| `hero.h` `m_field64` | `hero.cpp:3820` | one reader |
+| `swapmgr.cpp` `m_field0c` | four uses in swapmgr.cpp | readers exist: name it |
+| `hiscore.h` `field1`, `multiplayerwindow.cpp` `field1`/`field2` | the dialogs' edit fields | name by the edit each holds |
+| `rmg.h` `m_unknown30`, `m_unknown05`, `m_unknown28`; `rmg_terrain.h` `m_unknown14` | none | bit-field and word remainders of RMG records |
+| `HeroPropsGeneralPage.h` `_m_unknown440[4]`, `_m_unused` | none | editor dialog layout |
+| `mapcell.h` twelve `m_unused : N` | none | bit-field remainders; an unnamed bit-field says the same |
+| 98 `m_padding*` members | none | explicit alignment; removable where VC6's natural alignment gives the next member the same offset |
+
+Every rename or removal here is a header edit: `cmbtmgr.h`, `hero.h`,
+`mapcell.h` and `rmg.h` reach dozens of units in all three images, and
+header token changes have moved exact functions elsewhere (see
+[SDK constants](sdk-constants.md)), so each needs its includers built in
+every image.
