@@ -634,7 +634,6 @@ g_wasHuman	proven	?g_wasHuman@@3PAHA	TSingleSelectionWindow::UpdateGameVars uses
 g_scenarioListVisibleRows	no-compatible-dc-ref		Complete 0x69fdc8 (int) is referenced by 0x579960 TSingleSelectionWindow::TSingleSelectionWindow, 0x580a70 TSingleSelectionWindow::SetupScenarioOptions. TSingleSelectionWindow sets 18 or 16 visible rows and passes this number to the list slider. The DC candidate iFileNumber at 0x1cf034 is the file index and does not count displayed rows. No matching named data reference in TSingleSelectionWindow::OnDeleteFile (DC 0x145120).
 g_mouseThread	proven	hMouseThread
 g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
-g_leftRightSave	proven	iLeftRightSave
 g_redBits	proven	RedBits
 g_redShift	proven	RedShift
 g_installedVideoHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for Video.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
