@@ -6379,9 +6379,14 @@ VA_COMPGEN(0x004e6500, 0x1B2, VECTOR_PUSH_BACK, widget)
 
 VA_COMPGEN(0x004e66f0, 0x60, BITSET_SET, Bitset70)
 
+// hero.obj retains the int t_limit out of line. CodeWarrior rejects an
+// explicit instantiation of an inline template its unit has already
+// instantiated ("t_limit<int> redefined"), so this one is VC6's alone.
+#ifndef __MWERKS__
 template
 VA(0x004e6750, 0x21)  // anchor-caller + reference ABI/body
 const int& t_limit(const int& minimum, const int& value, const int& maximum);
+#endif
 
 // ---------------------------------------------------------------------
 // STL COMDAT pairings: out-of-line instantiations hero.obj emits.
