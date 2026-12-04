@@ -21,14 +21,6 @@
 // The shared includes.h limit wrapper passes copies to t_limit before
 // center selects an operand address and loads the coordinate.
 
-// Seven compact army slots, consumed only by initialize_army_display.
-// Retail's sole reference is 0x5309df and the 56-byte extent closes at the
-// next initialized datum (0x6823f0).
-DATA(0x006823b8) static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
-    {45, 84}, {81, 84}, {117, 84}, {27, 132},
-    {63, 132}, {99, 132}, {135, 132}
-};
-
 // E:\gamedcs\quicktownwindow.cpp:39
 // DC 0x117fda loads HasBuilding into r11 for all seven hall, silo and fort
 // tests. The capitol test is represented by IsCapitol's nested call.
@@ -188,6 +180,13 @@ MAC_ADDRESS(0x14cb8c, 0x340)
 void TQuickTownWindow::initialize_army_display(
     const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
 {
+    // Seven compact army slots (Dreamcast's local static army_pos).
+    // Retail's sole reference is 0x5309df and the 56-byte extent closes at the
+    // next initialized datum (0x6823f0).
+    DATA(0x006823b8) static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        {45, 84}, {81, 84}, {117, 84}, {27, 132},
+        {63, 132}, {99, 132}, {135, 132}
+    };
     int numArmies = army_group.GetNumArmies();
     if (numArmies <= 0 || view_level < ViewArmyTypes)
         return;
