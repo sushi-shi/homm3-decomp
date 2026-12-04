@@ -71,7 +71,7 @@ the pinned members' own `@comp.id` alongside:
 | Rich entry (product/build, count) | Producer | Linked members that carry it |
 |---|---|---|
 | `Utc12_CPP` 8447, 145 | VC6 SP3 C++ | game C++ objects; the candidate link reads 136 (victor's VC5 objects carry no `@comp.id`) |
-| `Utc12_C` 8168, 178 | VC6 RTM C compiler | LIBCMT/LIBCPMT C members and the 14 RTM-compiled zlib objects; the candidate link reads 175 |
+| `Utc12_C` 8168, 178 | VC6 RTM C compiler | LIBCMT/LIBCPMT C members and the 14 RTM-compiled zlib objects; the saved candidate reads 175, or 176 in the archive-resolution model with lodfile's `addItem` pulling printf.obj |
 | `Utc12_CPP` 8168, 26 | VC6 RTM C++ | 13 LIBCMT + 13 LIBCPMT C++ members: exact |
 | `Masm613` 7299, 41 | MASM 6.13 | 41 LIBCMT assembler members: exact |
 | `AliasObj60` 7291, 12 | OLDNAMES aliases | 12 `OLDNAMES.LIB` weak-alias members |
@@ -332,8 +332,10 @@ Open items, in the order they block a byte-identical link:
   which also defines `TGzDeflateBuf`. The game links that class
   unreferenced, so `/OPT:REF` drops its code while its references pull
   `deflate.obj` and `crc32.obj` ahead of `inflate.obj`, as retail does.
-  Retail still pulls `compress.obj` before `uncompr.obj`: some object before
-  lodfile referenced `compress2`.
+  Retail pulls `compress.obj` before `uncompr.obj`. The unstripped Loki
+  editor retains `LODFile::addItem` with a call to `compress` before
+  `LODFile::read` calls `uncompress`. Its recovered desktop writer gives
+  this order in the Windows archive-resolution model too.
 - **No-CD code edits.** `SetupCDDrive`'s source returns 7 in six bytes;
   retail keeps the original body behind the patched entry
   (`0x50c1c6..0x50c599`), so the original function is the source a

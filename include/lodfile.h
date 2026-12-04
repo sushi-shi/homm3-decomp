@@ -73,6 +73,8 @@ public:
     void clear();
     int GetFileSize();
     int create(const char* filename);
+    int addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem);
+    int squishme();
     bool pointAt(const char* itemName);
     int read(void* dest, int numBytes);
     LODEntry* getItemIndex(const char* item_name);

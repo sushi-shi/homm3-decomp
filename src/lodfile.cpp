@@ -39,7 +39,7 @@ int LODFile::GetFileSize()
 
 // Loki h3maped 0x08196628 writes a default header and reserves 10,000
 // directory records. Its body stands between GetFileSize and getDataPtr.
-// Complete's CRT loads ftell and fopen before Find names _strcmpi.
+// Complete's CRT loads ftell and fopen before the comparison routine.
 int LODFile::create(const char* filename)
 {
     if (opened)
@@ -105,11 +105,9 @@ bool LODFile::exist(const char* item_name)
     return false;
 }
 
-// Mac retains both recursive calls. The comparisons name the CRT's
-// `_strcmpi` itself, not the OLDNAMES alias `strcmpi` (Dreamcast calls a
-// `stricmp`): retail's LIBCMT pulls stricmp.obj at this object's place,
-// directly behind fread, in all three images; through the alias it loads
-// at the end of the first pass.
+// Mac retains both recursive calls. DC's three calls name stricmp.
+// Retail first pulls the CRT comparison behind fread, at the standalone
+// qsort comparator below. Find's OLDNAMES spelling reaches the same code.
 VA(0x004fa660, 0x113)
 DC_ADDRESS(0x0e91c0, 0xf2)
 MAC_ADDRESS(0x11b6f0, 0x148)
@@ -122,7 +120,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
 
     unsigned half = (end - begin) / 2;
     unsigned i;
-    int order = _strcmpi(item_name, subindex[begin + half].name);
+    int order = stricmp(item_name, subindex[begin + half].name);
     if (order == 0) {
         matchindex = begin + half;
         return;
@@ -132,7 +130,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
             Find(begin, begin + half, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (_strcmpi(item_name, subindex[i].name) == 0) {
+                if (stricmp(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -144,7 +142,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
             Find(begin + half, end, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (_strcmpi(item_name, subindex[i].name) == 0) {
+                if (stricmp(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -167,6 +165,75 @@ char* LODFile::getErrorString(int LODErr)
     case LOD_NO_IO_BUFFER: return "LOD File: IO buffer not set";
     default: return "LOD File: Not a valid error code.";
     }
+}
+
+// Loki h3maped 0x08196b34. Complete pulls zlib's compress.obj before
+// uncompr.obj. The archive writer can reuse an existing entry's file
+// extent and stores incompressible data without a compression header.
+int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem)
+{
+    if (!opened)
+        return LOD_NOT_OPEN;
+
+    unsigned long size = entry.size;
+    unsigned char* buffer;
+    if (compressItem) {
+        size += (size >> 4) + 12;
+        buffer = new unsigned char[size];
+        compress(buffer, &size, static_cast<unsigned char*>(data), entry.size);
+        entry.csize = size;
+        if (size > static_cast<unsigned long>(entry.size)) {
+            size = entry.size;
+            memcpy(buffer, data, size);
+            entry.csize = 0;
+        }
+    } else {
+        buffer = new unsigned char[size];
+        memcpy(buffer, data, size);
+        entry.csize = 0;
+    }
+
+    unsigned long offset;
+    bool reuse = false;
+    if (exist(entry.name)) {
+        // The original returns without releasing its temporary on this path.
+        if (failIfPresent)
+            return 4;
+        Find(0, numEntries, entry.name);
+        if (matchindex >= 0) {
+            if (subindex[matchindex].csize > 0)
+                reuse = size <= static_cast<unsigned long>(subindex[matchindex].csize);
+            else
+                reuse = size <= static_cast<unsigned long>(subindex[matchindex].size);
+        }
+        if (reuse) {
+            fseek(fileptr, subindex[matchindex].offset, SEEK_SET);
+        } else {
+            fseek(fileptr, 0, SEEK_END);
+            subindex[matchindex].offset = ftell(fileptr);
+        }
+        offset = ftell(fileptr);
+        fwrite(buffer, size, 1, fileptr);
+        subindex[matchindex].size = entry.size;
+        subindex[matchindex].csize = entry.csize;
+        subindex[matchindex].attrib = entry.attrib;
+    } else {
+        fseek(fileptr, 0, SEEK_END);
+        entry.offset = ftell(fileptr);
+        offset = ftell(fileptr);
+        fwrite(buffer, size, 1, fileptr);
+        subindex.push_back(entry);
+        header.numEntries = numEntries = subindex.size();
+        sort();
+    }
+
+    fseek(fileptr, 0, SEEK_SET);
+    fwrite(&header, sizeof(header), 1, fileptr);
+    fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
+    printf("%s added at file offset: %lu\n", entry.name, offset);
+    if (buffer)
+        delete[] buffer;
+    return LOD_NO_ERROR;
 }
 
 // E:\gamedcs\lodfile.cpp:226. DC's seven source rows prove these five
@@ -256,6 +323,29 @@ DC_ADDRESS(0x0e9668, 0x28)
 void LODFile::sort()
 {
     qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
+}
+
+// Loki h3maped 0x08197930. Retail pulls realloc.obj directly behind
+// lodfile's ftell, fopen, fread and stricmp members, before misc.obj's
+// lseek. No other retained member of the LOD reader calls realloc.
+int LODFile::squishme()
+{
+    if (!opened)
+        return LOD_NOT_OPEN;
+
+    unsigned char* buffer = NULL;
+    LODEntry entry;
+    for (int i = 0; i < numEntries; ++i) {
+        entry = subindex[i];
+        buffer = static_cast<unsigned char*>(realloc(buffer, entry.size));
+        pointAt(entry.name);
+        read(buffer, entry.size);
+        addItem(entry, buffer, 0, true);
+    }
+    // The native caller pairs realloc with array deletion.
+    if (buffer)
+        delete[] buffer;
+    return LOD_NO_ERROR;
 }
 
 // Original public 0x593733 ?pointAt@LODFile@@QAA_NPBD@Z proves bool.

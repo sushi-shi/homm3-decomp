@@ -59,11 +59,18 @@ relocations, a dropped body stood between.
 - `lodfile`: in the unstripped Loki editor, `LODFile::GetFileSize`
   (0x081965b4) uses `ftell`/`fseek` on a `FILE*`. The following method,
   `create` (0x08196628), opens the archive with `"wb+"` and writes the
-  header and 10,000 zeroed directory records. Complete's CRT places
-  ftell.obj, fopen.obj, fread.obj and stricmp.obj consecutively. Restoring
-  the two ordinary methods places ftell and fopen before Find's comparison
-  in all three Windows objects. The source of the earlier fread is still
-  unknown. Loki's create writes its two blocks with fwrite.
+  header and 10,000 zeroed directory records. Complete's retained CRT
+  members are ftell.obj, fopen.obj, fread.obj, stricmp.obj, realloc.obj.
+  Find uses the `stricmp` spelling seen in all three Dreamcast calls,
+  which the desktop OLDNAMES library resolves later. After open names
+  fread, the qsort comparator names the CRT entry `_strcmpi` directly.
+  The two spellings reach the same retained body. Finally `squishme`
+  (Loki 0x08197930) resizes a scratch buffer with realloc and calls
+  `addItem` (0x08196b34) to rewrite each entry. The game archive
+  resolution model reproduces all five retained CRT members in order,
+  with the same OLDNAMES member count. Its additional printf.obj, from
+  addItem's file-offset message, has no retained function in the image.
+  Every compared lodfile function is still exact in all three images.
 
 ## The MP3 workers in `soundmgr`
 
