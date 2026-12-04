@@ -14,6 +14,31 @@
 #include "secondaryskill.h"
 #include "town_type.h"
 
+// Dreamcast TSex and TRace (global S_CONSTANT enumerators; THeroTraits types
+// m_sex and m_race with them). The race values order the fourteen hero races
+// alphabetically, as the Dreamcast constants record them.
+enum TSex {
+    eSexMale = 0,
+    eSexFemale = 1
+};
+
+enum TRace {
+    eRaceDemon = 0,
+    eRaceDwarf = 1,
+    eRaceEfreet = 2,
+    eRaceElf = 3,
+    eRaceGenie = 4,
+    eRaceGnoll = 5,
+    eRaceGoblin = 6,
+    eRaceHuman = 7,
+    eRaceLich = 8,
+    eRaceLizardman = 9,
+    eRaceMinotaur = 10,
+    eRaceOgre = 11,
+    eRaceTroglodyte = 12,
+    eRaceVampire = 13
+};
+
 // THeroTraits - the per-hero static-traits record, 92 B stride
 // byte-proven by strip::DrawOwner 0x5aa060/0x5aa230-adjacent bodies:
 // akHeroTraits[frame] is addressed as frame*23 dwords, and the +0x34
@@ -23,8 +48,8 @@
 // four-byte slot at +0x3c remains unresolved.
 struct THeroTraits {
 public:
-    int m_sex;  // +0x00 (DC m_sex)
-    int m_race;  // +0x04 (DC m_race)
+    TSex m_sex;  // +0x00 (DC TSex m_sex)
+    TRace m_race;  // +0x04 (DC TRace m_race)
     THeroClass m_class;  // +0x08 (DC m_class)
     TSecondarySkill m_1stSkill;  // +0x0c
     TSkillMastery m_1stSkillLevel;  // +0x10

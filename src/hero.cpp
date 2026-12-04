@@ -1048,7 +1048,7 @@ DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
 void hero::initialize(short index)
 {
-    const int& initialSex = akHeroTraits[index].m_sex;
+    const TSex& initialSex = akHeroTraits[index].m_sex;
 
     type_obscuring_object::initialize();
     std::fill_n(in_spellbook, sizeof(in_spellbook),
