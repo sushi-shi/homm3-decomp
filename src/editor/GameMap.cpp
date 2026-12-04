@@ -65,10 +65,6 @@ const unsigned char kCellBeachBorder = 0x40;
 
 namespace {
 
-// The Shadow of Death artifact before Armageddon's Blade (the shared
-// artifact enum has no enumerator for it).
-const unsigned int kArtifactVialOfDragonBlood = 127;
-
 // The reserved bytes after the map's header, which the reader skips.
 // Retail's 31-byte buffer shares its stack slot with the stream
 // constructor's later TRumor temporary (its lifetime ends at the read), so
@@ -300,9 +296,9 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_AB;
         break;
     case ARTIFACT:
-        if (objType.getExtra() >= 129)
+        if (objType.getExtra() >= kNumABArtifacts)
             return GAME_VERSION_SOD;
-        if (objType.getExtra() >= 127)
+        if (objType.getExtra() >= kNumRoEArtifacts)
             return GAME_VERSION_AB;
         break;
     case LITH_ONEWAY_ENTRANCE:
@@ -1182,14 +1178,14 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     if (fileVersion >= 27) {
         readBitset(stream, _m_pProperties->m_disabledArtifacts);
     } else if (fileVersion >= 21) {
-        bitset<129> disabledArtifacts(0);
+        bitset<kNumABArtifacts> disabledArtifacts(0);
         readBitset(stream, disabledArtifacts);
-        copy(TBitsetIterator<129>(disabledArtifacts, 0), TBitsetIterator<129>(disabledArtifacts, 129),
+        copy(TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0), TBitsetIterator<kNumABArtifacts>(disabledArtifacts, kNumABArtifacts),
              TBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0));
     } else if (fileVersion >= 20) {
-        bitset<127> disabledArtifacts(0);
+        bitset<kNumRoEArtifacts> disabledArtifacts(0);
         readBitset(stream, disabledArtifacts);
-        copy(TBitsetIterator<127>(disabledArtifacts, 0), TBitsetIterator<127>(disabledArtifacts, 127),
+        copy(TBitsetIterator<kNumRoEArtifacts>(disabledArtifacts, 0), TBitsetIterator<kNumRoEArtifacts>(disabledArtifacts, kNumRoEArtifacts),
              TBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0));
     }
     if (fileVersion >= 22) {
@@ -2414,10 +2410,10 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     if (_m_version >= GAME_VERSION_SOD) {
         writeBitset(stream, _m_pProperties->m_disabledArtifacts);
     } else if (_m_version >= GAME_VERSION_AB) {
-        bitset<129> disabledArtifacts(0);
+        bitset<kNumABArtifacts> disabledArtifacts(0);
         TConstBitsetIterator<kNumArtifacts> first(_m_pProperties->m_disabledArtifacts, 0);
-        copy(first, TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 129),
-             TBitsetIterator<129>(disabledArtifacts, 0));
+        copy(first, TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, kNumABArtifacts),
+             TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0));
         writeBitset(stream, disabledArtifacts);
     }
     if (_m_version >= GAME_VERSION_SOD) {
@@ -5373,7 +5369,7 @@ inline TGameMap::_TImpl::_TProperties::_TProperties()
 {
     for (int artifact = 0; artifact < kNumArtifacts; artifact++)
         m_disabledArtifacts.set(artifact, akArtifactTraits[artifact].m_comboType != -1);
-    m_disabledArtifacts.set(kArtifactVialOfDragonBlood);
+    m_disabledArtifacts.set(eArtifactVialOfDragonBlood);
     m_disabledArtifacts.set(eArtifactArmageddonsBlade);
     TArray<THeroPrototype, kNumHeroes>& aPrototype = *m_aHeroPrototype;
     TArray<THeroPrototype, kNumHeroes>::iterator pPrototype = aPrototype.begin();

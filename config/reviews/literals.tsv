@@ -206,8 +206,6 @@ src/overview.cpp	bound	6	*type <= 6)	the last mine resource type (in a non-exact
 src/campaignmap.cpp	bound	21	for (campaign = 0; campaign < 21; ++campaign) {	the campaign map table's length (akCampaignMapTraits[21]: one row per ECampaignOrdinal through CAMPAIGN_CUSTOM); no count enumerator, and CAMPAIGN_NONE is a different role
 src/campaignmap.cpp	dimension	*	TCampaignMapTraits*[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
 src/editor/GameMap.cpp	bound	*	*fileVersion [<>]*	a map-file format version number (the map format has no named versions)
-src/editor/GameMap.cpp	template	12[79]	*	the artifact roster of an older map format (127 artifacts before Armageddon's Blade, 129 before Shadow of Death), read or written as a bitset; no named per-version counts
-src/editor/GameMap.cpp	bound	12[79]	*objType.getExtra() >= 12[79]*	the artifact roster of an older map format (127 artifacts before Armageddon's Blade, 129 before Shadow of Death): artifacts past it need the later version; no named per-version counts
 src/editor/GameMap.cpp	bound	3	*objType.getExtra() >= 3*	the monolith subtypes of the original game: subtypes from 3 on need Shadow of Death; no named subtype count
 src/editor/GameMap.cpp	bound	9	*>= 9 && *	the Grail's minimum distance from the map edge in tiles (TPlaceObjFailureHolyGrailTooCloseToEdge)
 src/editor/GameMap.cpp	template	[35]	static const TCappedObjectTypeGroup<[35]> *	the length of the object-type list the capped group initializes (retail data, DATA on the line above)
@@ -365,3 +363,15 @@ src/viewwrld.cpp	bound	5	*Part <= 5;	the six draw parts of a hero or boat sprite
 src/viewwrld.cpp	bound	5	*art <= 5; ++*	the six draw parts of a hero or boat sprite (heroParts[6], boatParts[6])
 src/viewwrld.cpp	bound	6	*row < 6*	the six object draw layers of a map cell, walked in order on the view-world map
 src/viewwrld.cpp	bound	3	for (i = 0; i < 3; i++) {	the three view-world magnification buttons (MAGNIFY_FAR_ID onward)
+src/editor/*	bound	*	*version [<>=]*	a map-file format version number (the map format has no named versions)
+src/editor/Generator.cpp	template	8	*	the RoE map format's eight town types (bitset<8>): TOWN_TYPE_ROE_COUNT is a game town.h name the editor sources do not see
+include/editor/SeersHut.h	template	*	*TSimpleBonusReward<*>*	a Seer's Hut reward's maximum bonus (the editor's input limit for experience, mana, morale, luck or a primary skill)
+src/editor/SeersHut.cpp	template	99	*TSimpleBonusReward<99>*	a Seer's Hut reward's maximum bonus (the editor's input limit for a primary skill)
+src/editor/Options.cpp	template	10	DATA(*) extern std::bitset<10> k*Mask;	the ten terrain types of terrain.h's masks, repeated for Clang's label pass (kNumTerrainTypes names the value; terrain.h keeps the number)
+src/editor/Tile.cpp	*	4	*iver*	one tileset per river type but eRiverNone (kNumRiverTypes - 1); retail data
+src/editor/Tile.cpp	*	3	*oad*	one tileset per road type but eRoadNone (kNumRoadTypes - 1); retail data
+src/editor/Tile.cpp	dimension	*	const TGroundTilesetTraits::TTileTraits ak*TileTraits[[]*] = {	a ground tileset's frame count (retail data, DATA on the line above)
+src/editor/Town.cpp	dimension	5	const int g_akNumGuildLevelSpells[[]5] = *	one spell count per mage guild level (five levels; retail data)
+src/editor/MainFrame.cpp	bound	1[56]	*	the colour depth the editor requires in bits per pixel (15- or 16-bit high colour)
+src/editor/MapEditWnd.cpp	bound	4	*dwMajorVersion *4*	Windows 95/NT 4: from major version 4 the system reports the wheel scroll lines
+src/editor/MapEditWnd.cpp	dimension	128	TCHAR szData[[]128];	the registry value buffer's capacity (MFC sample code)
