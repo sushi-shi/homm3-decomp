@@ -111,7 +111,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000afc0	0x18	func	??C?$TRefCountingPtr@V_TImpl@TCampaign@@@@QAEPAV_TImpl@TCampaign@@XZ	Campaign	external	referenced by ?setScenarioMap@TCampaign@@QAEXHV?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z at +0x42
 0x0000afe0	0x63	func	??4reference@?$bitset@$04@std@@QAEAAV012@_N@Z	Campaign	external	masked body (99 bytes, 1 relocations) unique at a census start
 0x0000b050	0x16	func	??0?$auto_ptr@D@std@@QAE@ABV01@@Z	CampaignDoc	external	masked body (22 bytes, 0 relocations) unique at a census start; ICF-folded with 3 identical bodies
-0x0000b070	0x20	func	??1?$auto_ptr@VTScenarioPrologue@@@std@@QAE@XZ	Campaign	external	referenced by ??0_TImpl@TCampaign@@QAE@H@Z at +0x13c
+0x0000b070	0x20	func	??1?$auto_ptr@VTScenarioPrologue@@@std@@QAE@XZ	Campaign	external	referenced by ?importText@_TImpl@TCampaign@@QAEXAAV?$basic_istream@DU?$char_traits@D@std@@@std@@H@Z at +0xa19
 0x0000b090	0x18	func	??C?$TRefCountingPtr@V_TImpl@TScenario@@@@QAEPAV_TImpl@TScenario@@XZ	Campaign	external	referenced by ?setPrologue@TScenario@@QAEXV?$auto_ptr@VTScenarioPrologue@@@std@@@Z at +0x3d
 0x0000b0b0	0x4d	func	??1?$vector@V?$auto_ptr@VTScenarioStartingBonus@@@std@@V?$allocator@V?$auto_ptr@VTScenarioStartingBonus@@@std@@@2@@std@@QAE@XZ	Campaign	external	masked body (77 bytes, 1 relocations) unique at a census start
 0x0000b170	0x38	func	??1?$vector@VTScenario@@V?$allocator@VTScenario@@@std@@@std@@QAE@XZ	Campaign	external	masked body (56 bytes, 2 relocations) unique at a census start
@@ -136,7 +136,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000bbd0	0x23	func	?_Ucopy@?$vector@_NV?$allocator@_N@std@@@std@@IAEPA_NPB_N0PA_N@Z	Campaign	external	masked body (35 bytes, 0 relocations) unique at a census start
 0x0000bc00	0x8	func	?_Refcnt@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEAAEPBD@Z	Campaign	external	referenced by ??1TPlayerSlot@TGameMapHeader@@QAE@XZ at +0x46
 0x0000bc10	0xe	func	?deallocate@?$allocator@D@std@@QAEXPAXI@Z	Campaign	external	referenced by ??1TPlayerSlot@TGameMapHeader@@QAE@XZ at +0x7a
-0x0000bc20	0xe0	func	?_Xran@?$bitset@$04@std@@ABEXXZ	Campaign	external	referenced by ?set@?$bitset@$04@std@@QAEAAV12@I_N@Z at +0xe
+0x0000bc20	0xe0	func	?_Xran@?$bitset@$04@std@@ABEXXZ	Campaign	external	referenced by ??4reference@?$bitset@$04@std@@QAEAAV012@_N@Z at +0x12
 0x0000bd00	0x27a	func	?insert@?$vector@V?$auto_ptr@VTScenarioStartingBonus@@@std@@V?$allocator@V?$auto_ptr@VTScenarioStartingBonus@@@std@@@2@@std@@QAEXPAV?$auto_ptr@VTScenarioStartingBonus@@@2@IABV32@@Z	Campaign	external	masked body (634 bytes, 12 relocations) unique at a census start
 0x0000bf80	0x524	func	?erase@?$_Tree@HU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE?AViterator@12@V312@@Z	Campaign	external	masked body (1316 bytes, 38 relocations) unique at a census start
 0x0000c4b0	0x171	func	?_Copy@?$_Tree@HU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@U_Kfn@?$map@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@U?$less@H@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXABV12@@Z	Campaign	external	masked body (369 bytes, 20 relocations) unique at a census start
@@ -181,7 +181,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000e680	0x74	func	?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ	resourcemanager	external	masked body (116 bytes, 1 relocations) unique at a census start
 0x0000e700	0x28a	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@D@Z	Campaign	external	masked body (650 bytes, 10 relocations) unique at a census start
 0x0000e990	0xc2	func	??0?$TRefCountingAutoPtr@VTCampaignScenarioMap@@@@QAE@V?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	Campaign	external	masked body (194 bytes, 11 relocations) unique at a census start
-0x0000ea60	0x25	func	??1?$TRefCountingAutoPtr@VTCampaignScenarioMap@@@@QAE@XZ	Campaign	external	referenced by ??0_TImpl@TCampaign@@QAE@H@Z at +0x171
+0x0000ea60	0x25	func	??1?$TRefCountingAutoPtr@VTCampaignScenarioMap@@@@QAE@XZ	Campaign	external	masked body (37 bytes, 2 relocations) at 3 census starts; its referents agree with retail's at this one only
 0x0000ea90	0x59	func	?copy@std@@YAPAVTScenario@@PAV2@00@Z	Campaign	external	masked body (89 bytes, 2 relocations) unique at a census start
 0x0000eaf0	0x1a	func	?_Construct@std@@YAXPAV?$auto_ptr@VTScenarioStartingBonus@@@1@ABV21@@Z	Campaign	external	masked body (26 bytes, 0 relocations) unique at a census start
 0x0000eb10	0x17	func	?_Construct@std@@YAXPAUTChoice@TScenarioOptionsCrossoverScenario@@ABU23@@Z	Campaign	external	masked body (23 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
@@ -298,7 +298,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00015cf0	0x1e	func	??_G?$basic_ios@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	resourcemanager	external	vtable of ?$basic_ios@DU?$char_traits@D@std@@@std (RTTI) slot 0
 0x00015d10	0x2f	func	??_G?$basic_istream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	CampaignDoc	external	masked body (47 bytes, 3 relocations) unique at a census start
 0x00015d40	0x1e	func	??_G?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 0
-0x00015d60	0x1e	func	??_GTCampaign@@QAEPAXI@Z	CampaignDoc	external	referenced by ??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z at +0x122
+0x00015d60	0x1e	func	??_GTCampaign@@QAEPAXI@Z	CampaignDoc	external	referenced by 0x00013600 at +0x172
 0x00015d80	0x45	func	?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z	CampaignDoc	external	masked body (69 bytes, 3 relocations) unique at a census start
 0x00015dd0	0x3b	func	??0?$fpos@H@std@@QAE@J@Z	resourcemanager	external	masked body (59 bytes, 5 relocations) unique at a census start
 0x00015e10	0x187	func	?insert@?$vector@V?$auto_ptr@VTScenarioStartingBonus@@@std@@V?$allocator@V?$auto_ptr@VTScenarioStartingBonus@@@std@@@2@@std@@QAEPAV?$auto_ptr@VTScenarioStartingBonus@@@2@PAV32@ABV32@@Z	CampaignDoc	external	masked body (391 bytes, 13 relocations) unique at a census start
@@ -446,7 +446,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00026f10	0x4c	func	??1?$pair@$$CBVCString@@$$CBV1@@std@@QAE@XZ	MainFrame	external	referenced by ?erase@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@QAE?AViterator@12@V312@0@Z at +0x84
 0x00026f60	0x4d	func	??1?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@QAE@XZ	MainFrame	external	masked body (77 bytes, 6 relocations) unique at a census start
 0x00027a50	0xe	func	??1?$TGDIObjectSelector@VCFont@@@@QAE@XZ	MainFrame	external	masked body (14 bytes, 0 relocations) unique at a census start
-0x00027a60	0x173	func	??0TError@?$TGDIObjectSelector@VCFont@@@@QAE@ABV01@@Z	MainFrame	external	referenced by __CT??_R0?AVTError@?$TGDIObjectSelector@VCFont@@@@@8??0TError@?$TGDIObjectSelector@VCFont@@@@QAE@ABV01@@Z32 at +0x18
+0x00027a60	0x173	func	??0TError@?$TGDIObjectSelector@VCFont@@@@QAE@ABV01@@Z	MainFrame	external	masked body (371 bytes, 19 relocations) at 6 census starts; its referents agree with retail's at this one only
 0x00027be0	0x127	func	?insert@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@_N@2@ABU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@2@@Z	MainFrame	external	masked body (295 bytes, 7 relocations) unique at a census start
 0x00027d10	0x137	func	?erase@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@QAE?AViterator@12@V312@0@Z	MainFrame	external	masked body (311 bytes, 17 relocations) unique at a census start
 0x00027e50	0x544	func	?erase@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@QAE?AViterator@12@V312@@Z	MainFrame	external	masked body (1348 bytes, 39 relocations) unique at a census start
@@ -957,9 +957,6 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009c5e0	0x1c	data	__CT??_R0?AVTDataError@TGzInflateBuf@@@8??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z28	gzinflatebuf	external	referenced by __CTA3?AVTDataError@TGzInflateBuf@@ at +0x4
 0x0009c600	0x10	data	__CTA3?AVTDataError@TGzInflateBuf@@	gzinflatebuf	external	referenced by __TI3?AVTDataError@TGzInflateBuf@@ at +0xc
 0x0009c610	0x10	data	__TI3?AVTDataError@TGzInflateBuf@@	gzinflatebuf	external	referenced by ??0TGzInflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z at +0x220
-0x0009c9b0	0x1c	data	__CT??_R0?AVTError@?$TGDIObjectSelector@VCFont@@@@@8??0TError@?$TGDIObjectSelector@VCFont@@@@QAE@ABV01@@Z32	MainFrame	external	referenced by __CTA6?AVTError@?$TGDIObjectSelector@VCFont@@@@ at +0x4
-0x0009c9d0	0x1c	data	__CTA6?AVTError@?$TGDIObjectSelector@VCFont@@@@	MainFrame	external	referenced by __TI6?AVTError@?$TGDIObjectSelector@VCFont@@@@ at +0xc
-0x0009c9f0	0x10	data	__TI6?AVTError@?$TGDIObjectSelector@VCFont@@@@	MainFrame	external	referenced by ?OnCreate@TMainFrame@@IAEHPAUtagCREATESTRUCTA@@@Z at +0x23b
 0x0009d2f8	0x1c	data	__CT??_R0?AVTError@?$TGDIObjectSelector@VCBrush@@@@@8??0TError@?$TGDIObjectSelector@VCBrush@@@@QAE@ABV01@@Z32	ScenarioPropsProloguePage	external	referenced by __CTA6?AVTError@?$TGDIObjectSelector@VCBrush@@@@ at +0x4
 0x0009d318	0x1c	data	__CTA6?AVTError@?$TGDIObjectSelector@VCBrush@@@@	ScenarioPropsProloguePage	external	referenced by __TI6?AVTError@?$TGDIObjectSelector@VCBrush@@@@ at +0xc
 0x0009d338	0x10	data	__TI6?AVTError@?$TGDIObjectSelector@VCBrush@@@@	ScenarioPropsProloguePage	external	referenced by ?_showPrologue@TScenarioPropsProloguePageBase@@AAEXPBVTScenarioPrologue@@@Z at +0x280
@@ -3668,7 +3665,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b75d0	0xb	data	??_C@_0L@JML@cpkman?4def?$AA@	creaturetype	external	referenced by 0x000b2488 at +0xc
 0x000b75dc	0x5	data	??_C@_04KIIN@pike?$AA@	creaturetype	external	referenced by 0x000b2488 at +0x8
 0x000b75e4	0xd	data	??_C@_0N@LPEN@crtraits?4txt?$AA@	creaturetype	external	referenced by ?InitializeCreatureTypeTraitsTable@@YA_NXZ at +0x2
-0x000b76b0	0x8	data	??_C@_07DAJE@?$CFs?5?9?5?$CFs?$AA@	EditCrossoverScenarioOptionDlg	external	referenced by ?OnInitDialog@TEditCrossoverScenarioOptionDlg@@MAEHXZ at +0x12e
+0x000b76b0	0x8	data	??_C@_07DAJE@?$CFs?5?9?5?$CFs?$AA@	EditCrossoverScenarioOptionDlg	external	string literal referenced by ?OnInitDialog@TEditCrossoverScenarioOptionDlg@@MAEHXZ
 0x000b7858	0x3	data	??_C@_02MECO@?$CFd?$AA@	EditStartingBonusDlg	external	referenced by 0x0001e990 at +0x9f
 0x000b785c	0x2	data	??_C@_01FBAH@1?$AA@	EditStartingBonusDlg	external	referenced by 0x0001eb90 at +0x8a
 0x000b7b2c	0x11	data	??_C@_0BB@PHAF@?$CFs?0?5?$CFs?0?5?$CFs?5?$CFs?5?$CFs?$AA@	EditStartingBonusDlg	external	referenced by 0x000207d0 at +0x10c
@@ -4013,14 +4010,13 @@ rva	size	kind	name	unit	linkage	evidence
 0x000bd120	0xd	data	??_C@_0N@OFON@CmpEdCmd?4txt?$AA@	MainFrame	external	referenced by ??0TCommandTexts@@QAE@XZ at +0x39
 0x000bd240	0x4	data	?akPlayerTraits@@3PBUTPlayerTraits@@B	Player	external	referenced by ?OnInitDialog@TScenarioPropsGeneralPage@@UAEHXZ at +0x16b
 0x000bd244	0xd	data	??_C@_0N@EJOF@plcolors?4txt?$AA@	Player	external	referenced by ?InitializePlayerTraitsTable@@YA_NXZ at +0x8e
-0x000bd254	0x4	data	?akHeroPrimarySkillTraits@@3PAUTPrimarySkillTraits@THero@@A	PrimarySkillTraits	external	referenced by 0x0002e6d0 at +0x48
 0x000bd258	0xd	data	??_C@_0N@GCMA@priskill?4txt?$AA@	PrimarySkillTraits	external	referenced by ?InitializePrimarySkillTraitsTable@@YAXXZ at +0x4f
 0x000bd300	0x2	data	??_C@_01BJG@?6?$AA@	ScenarioPropsGeneralPage	external	referenced by ?OnInitDialog@TScenarioPropsGeneralPage@@UAEHXZ at +0x3d9
 0x000bd304	0x3	data	??_C@_02PIMC@?$AN?6?$AA@	ScenarioPropsGeneralPage	external	referenced by ?OnInitDialog@TScenarioPropsGeneralPage@@UAEHXZ at +0x3d4
 0x000bd4d8	0x6	data	??_C@_05DFPL@?$CFd?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002e4d0 at +0x69
 0x000bd4e0	0x6	data	??_C@_05JKGE@?$CFs?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002e630 at +0x42
-0x000bd4e8	0x9	data	??_C@_08CELG@?0?5?$CL?$CFd?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002e6d0 at +0xa6
-0x000bd4f4	0x7	data	??_C@_06JCBO@?$CL?$CFd?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002e6d0 at +0x56
+0x000bd4e8	0x9	data	??_C@_08CELG@?0?5?$CL?$CFd?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	string literal referenced by 0x0002e6d0
+0x000bd4f4	0x7	data	??_C@_06JCBO@?$CL?$CFd?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	string literal referenced by 0x0002e6d0
 0x000bd694	0xb	data	??_C@_0L@GIMI@?$CFs?5?9?5?$CFs?7?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002ffb0 at +0x78
 0x000bd724	0x6	data	??_C@_05BKBC@?$CFs?7?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x00030cc0 at +0x85
 0x000bd760	0x4	data	?akHeroSkillMasteryTraits@@3PAUTPrimarySkillTraits@THero@@A	SkillMasteryTraits	external	referenced by 0x00020360 at +0x9d
@@ -4180,7 +4176,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c3678	0x6	data	??_C@_05NAGO@false?$AA@	resourcemanager	external	referenced by ??0?$numpunct@D@std@@QAE@I@Z at +0x89
 0x000c36cc	0x4	data	??_C@_03CMHN@LOD?$AA@	lodfile	external	referenced by ??0LODHeader@@QAE@XZ at +0x5
 0x000c36d0	0x4	data	??_C@_03OJHL@rb?$CL?$AA@	lodfile	external	referenced by ?open@LODFile@@QAEHPBDH@Z at +0x25
-0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	backing word of __h3cg$gamecontext$static_ctor$g_installedGameContext
+0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	referenced by __h3cg$gamecontext$static_ctor$g_installedGameContext at +0x6
 0x000c5548	0x30	data	?g_victorPcxDefaultPalette@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x42e
 0x000c5578	0x8	data	?g_victorPcxScratchRows@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x137
 0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x45

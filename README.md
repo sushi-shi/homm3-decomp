@@ -13,26 +13,25 @@ executables.
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.75% matched (MAX)**
+**Windows `HEROES3.EXE`: 99.69% matched (MAX)**
 
-- Functions exact: 4,707 / 4,785 (98.4%)
-- Linked executable: code 99.6% (199,394 bytes sit in functions that are not yet exact; 8,881 of those bytes differ), data 99.9% of retail bytes in place
+- Functions exact: 4,685 / 4,785 (97.9%)
+- Linked executable: code 99.4% (217,693 bytes sit in functions that are not yet exact; 10,813 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,699 exact (99.73%), HIST 4,715 exact (99.78%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,674 exact (99.68%), HIST 4,719 exact (99.80%).
 
-**Linked executable vs retail:** code 99.6% (10,277 of 2,328,058 bytes differ or are misplaced; 199,394 bytes sit in functions that are not yet exact, and 8,881 of those bytes differ when each function is aligned with retail's instruction by instruction (68,897 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 99.9% (312 of 358,684 initialized bytes), resources exact; 239 code-order breaks, 245 import differences, 1 unpaired static initializers, 31 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.4% (13,204 of 2,328,058 bytes differ or are misplaced; 217,693 bytes sit in functions that are not yet exact, and 10,813 of those bytes differ when each function is aligned with retail's instruction by instruction (76,123 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (14 of 358,684 initialized bytes), resources exact; 227 code-order breaks, 261 import differences, 3 unpaired static initializers, 25 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module         | Units | Functions exact MAX | Fuzzy MAX |
-| :------------- | ----: | ------------------: | --------: |
-| `game`         |   123 | 3942 / 3997 (98.6%) |    99.76% |
-| `rmg`          |     6 |   347 / 370 (93.8%) |    99.43% |
-| `network`      |     4 |  280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3`   |    14 |    69 / 69 (100.0%) |   100.00% |
-| `codec`        |     4 |    43 / 43 (100.0%) |   100.00% |
-| `victor`       |     6 |    18 / 18 (100.0%) |   100.00% |
-| `victor_locks` |     1 |      8 / 8 (100.0%) |   100.00% |
+| Module       | Units | Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | ------------------: | --------: |
+| `game`       |   123 | 3922 / 3997 (98.1%) |    99.69% |
+| `rmg`        |     6 |   345 / 370 (93.2%) |    99.39% |
+| `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
+| `codec`      |     4 |    43 / 43 (100.0%) |   100.00% |
+| `victor`     |    14 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
@@ -51,27 +50,25 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
+**GOG Complete map editor `h3maped.exe`: 99.79% matched (MAX)**
 
-- Functions exact: 6,101 / 6,162 (99.0%)
-- Linked executable: code 99.6% (79,178 bytes sit in functions that are not yet exact; 3,394 of those bytes differ), data 100.0% of retail bytes in place
+- Functions exact: 6,095 / 6,162 (98.9%)
+- Linked executable: code 99.6% (76,560 bytes sit in functions that are not yet exact; 3,963 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,521 bytes of code. CUR 6,053 exact (99.77%), HIST 6,102 exact (99.87%).
+Weighted by size over 821,521 bytes of code. CUR 6,072 exact (99.74%), HIST 6,103 exact (99.87%).
 
-**Linked executable vs retail:** code 99.6% (4,582 of 1,236,494 bytes differ or are misplaced; 79,178 bytes sit in functions that are not yet exact, and 3,394 of those bytes differ when each function is aligned with retail's instruction by instruction (24,037 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (73 of 431,022 initialized bytes), resources exact; 513 code-order breaks, 408 import differences, 2 unpaired static initializers, 54 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.6% (4,848 of 1,236,494 bytes differ or are misplaced; 76,560 bytes sit in functions that are not yet exact, and 3,963 of those bytes differ when each function is aligned with retail's instruction by instruction (27,921 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (22 of 431,022 initialized bytes), resources exact; 493 code-order breaks, 408 import differences, 0 unpaired static initializers, 42 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module         | Units | Functions exact MAX | Fuzzy MAX |
-| :------------- | ----: | ------------------: | --------: |
-| `game`         |   163 | 5518 / 5545 (99.5%) |    99.84% |
-| `rmg`          |     6 |   447 / 480 (93.1%) |    99.49% |
-| `zlib-1.1.3`   |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`        |     3 |    53 / 53 (100.0%) |   100.00% |
-| `victor`       |     6 |    18 / 18 (100.0%) |   100.00% |
-| `victor_locks` |     1 |      8 / 8 (100.0%) |   100.00% |
-| `log`          |     1 |      1 / 1 (100.0%) |   100.00% |
-| `(unmatched)`  |     — |        0 / 1 (0.0%) |      0.0% |
+| Module        | Units | Functions exact MAX | Fuzzy MAX |
+| :------------ | ----: | ------------------: | --------: |
+| `game`        |   164 | 5512 / 5544 (99.4%) |    99.82% |
+| `rmg`         |     6 |   447 / 481 (92.9%) |    99.50% |
+| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`       |     4 |    54 / 54 (100.0%) |   100.00% |
+| `victor`      |    14 |    26 / 26 (100.0%) |   100.00% |
+| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
@@ -82,7 +79,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 2,756 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 2,763 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
@@ -90,25 +87,24 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3ccmped-match-score:start -->
 
-**GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)**
+**GOG Complete campaign editor `h3ccmped.exe`: 99.53% matched (MAX)**
 
-- Functions exact: 1,599 / 1,610 (99.3%)
-- Linked executable: code 99.4% (17,435 bytes sit in functions that are not yet exact; 1,883 of those bytes differ), data 100.0% of retail bytes in place
+- Functions exact: 1,590 / 1,610 (98.8%)
+- Linked executable: code 99.4% (20,968 bytes sit in functions that are not yet exact; 2,432 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,950 bytes of code. CUR 1,593 exact (99.37%), HIST 1,599 exact (99.65%).
+Weighted by size over 265,950 bytes of code. CUR 1,586 exact (99.43%), HIST 1,599 exact (99.65%).
 
-**Linked executable vs retail:** code 99.4% (3,430 of 547,530 bytes differ or are misplaced; 17,435 bytes sit in functions that are not yet exact, and 1,883 of those bytes differ when each function is aligned with retail's instruction by instruction (8,277 read position by position, where one instruction more or fewer shifts everything behind it); 99.7% leaving aside the inside of non-exact functions), data 100.0% (46 of 254,904 initialized bytes), resources exact; 131 code-order breaks, 388 import differences, 0 unpaired static initializers, 6 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.4% (3,134 of 547,530 bytes differ or are misplaced; 20,968 bytes sit in functions that are not yet exact, and 2,432 of those bytes differ when each function is aligned with retail's instruction by instruction (11,412 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (0 of 254,904 initialized bytes), resources exact; 126 code-order breaks, 388 import differences, 0 unpaired static initializers, 4 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module         | Units | Functions exact MAX | Fuzzy MAX |
-| :------------- | ----: | ------------------: | --------: |
-| `game`         |    44 | 1476 / 1486 (99.3%) |    99.59% |
-| `zlib-1.1.3`   |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`        |     3 |    41 / 41 (100.0%) |   100.00% |
-| `victor`       |     6 |    18 / 18 (100.0%) |   100.00% |
-| `victor_locks` |     1 |      8 / 8 (100.0%) |   100.00% |
-| `(unmatched)`  |     — |        0 / 1 (0.0%) |      0.0% |
+| Module        | Units | Functions exact MAX | Fuzzy MAX |
+| :------------ | ----: | ------------------: | --------: |
+| `game`        |    44 | 1467 / 1486 (98.7%) |    99.46% |
+| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`       |     3 |    41 / 41 (100.0%) |   100.00% |
+| `victor`      |    14 |    26 / 26 (100.0%) |   100.00% |
+| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
@@ -119,7 +115,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |       472 |      164 |    5,662 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 3,754 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 3,750 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
@@ -155,7 +151,7 @@ Source constructs a reconstruction introduces and the original probably did not 
 | [x] | Bare blocks | 0 / 95 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
 | [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](docs/cleanup/control-flow.md) |
 | [x] | Flagged levers | 0 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
-| [x] | Compiler expansions written as source | 0 | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](docs/cleanup/compiler-expansions.md) |
+| [ ] | Compiler expansions written as source | — | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](docs/cleanup/compiler-expansions.md) |
 | [x] | Negative offsets | 0 / 14 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](docs/reconstruction/address-arithmetic-audit.md) |
 | [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](docs/reconstruction/owner-pointer-audit.md) |
 | [x] | Manual varargs | 0 / 10 | D | `va_start` users and address-of-argument walks | [varargs](docs/cleanup/varargs.md) |
