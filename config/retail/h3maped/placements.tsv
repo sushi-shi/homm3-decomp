@@ -2306,7 +2306,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ba92b	0xd	func	?getTileGroundShape@TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEHH@Z	rmg_terrain	external	masked body (13 bytes, 0 relocations) unique at a census start
 0x000ba938	0x51	func	?pickFullTile@TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEHHH@Z	rmg_terrain	external	masked body (81 bytes, 2 relocations) unique at a census start
 0x000ba989	0x3f	func	?pickTransitionTile@TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEHHUTRmgTerrainFlip@@AAU3@H@Z	rmg_terrain	external	masked body (63 bytes, 1 relocations) unique at a census start
-0x000ba9c8	0x94	func	??0TRmgTerrainPatternTable@@QAE@XZ	rmg_terrain	external	masked body (148 bytes, 5 relocations) unique at a census start
+0x000ba9c8	0x94	func	??0_TGroundShapeMap@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@QAE@XZ	rmg_terrain	external	masked body (148 bytes, 5 relocations) unique at a census start
 0x000baa66	0x11	func	??0TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@QAE@XZ	rmg_terrain	external	masked body (17 bytes, 1 relocations) unique at a census start
 0x000baa77	0x3	func	?hasSpecialTiles@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEEXZ	rmg_terrain	external	vtable of TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156 (RTTI) slot 1
 0x000baa7a	0x7	func	??1TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAE@XZ	rmg_terrain	external	referenced by 0x000ba901 at +0x4; ICF-folded with 1 identical bodies
@@ -2841,7 +2841,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0014092c	0xb4	data	_g_rmgDecorationTypes	rmg	internal	referenced by ?decorateMapCell@t_abstract_random_generator@@QAEXUTRmgMapPosition@@H@Z at +0x102
 0x00141108	0x8	data	__real@8@3ffe8000000000000000	bitmap24	external	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x9c
 0x00142070	0x8	data	??_8TSeersHut@@7B@	SeersHut	external	referenced by ??0TSeersHut@@QAE@ABV0@@Z at +0x2a
-0x00142f88	0x180	data	?g_rmgTerrainPatterns@@3QBUTRmgTerrainTransitionEntry@@B	rmg_terrain	external	referenced by ??0TRmgTerrainPatternTable@@QAE@XZ at +0x1b
+0x00142f88	0x180	data	?_s_akTileProps@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@2QBUTRmgTerrainTransitionEntry@@B	rmg_terrain	external	referenced by ??0_TGroundShapeMap@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@QAE@XZ at +0x1b
 0x00143108	0x278	data	_g_rmgLandPatternEntries	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$g_rmgGrassRule at +0x1
 0x00143380	0x170	data	_g_rmgDirtPatternEntries	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$g_rmgDirtRule at +0x1
 0x001434f0	0xc0	data	_g_rmgSandPatternEntries	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$g_rmgSandRule at +0x1
@@ -4101,7 +4101,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a3f40	0x1e8	data	_g_rmgSwampRule	rmg_terrain	internal	referenced by 0x001436b8 at +0x10
 0x001a4128	0x8	data	_g_rmgRockRule	rmg_terrain	internal	referenced by 0x001436b8 at +0x24
 0x001a4130	0x1e4	data	_g_rmgDirtRule	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$g_rmgDirtRule at +0xe
-0x001a4318	0x3a0	data	?g_rmgTerrainPatternRanges@@3UTRmgTerrainPatternTable@@A	rmg_terrain	external	referenced by 0x000baa94 at +0x1c
+0x001a4318	0x3a0	data	?_s_kGroundShapeMap@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@2U_TGroundShapeMap@12@B	rmg_terrain	external	referenced by 0x000baa94 at +0x1c
 0x001a46b8	0x1e8	data	_g_rmgRoughRule	rmg_terrain	internal	referenced by 0x001436b8 at +0x14
 0x001a48a0	0x1e8	data	_g_rmgWaterRule	rmg_terrain	internal	referenced by __h3cg$rmg_terrain$static_ctor$g_rmgWaterRule at +0xd
 0x001a4a88	0x1e4	data	_g_rmgLavaRule	rmg_terrain	internal	referenced by 0x001436b8 at +0x1c

@@ -286,7 +286,7 @@ Applied (each object's initializers now pair with retail's):
 - `rmg`: `g_rmgDirections` (0x530da0) before `type_progress_bar`'s
   constructor; `g_rmgShipyardWaterOffsets` (0x541910) between
   `floodConnectionRegion` and `canPlaceShipyard`.
-- `rmg_terrain`: `g_rmgTerrainPatternRanges` (0x5b3a10) after its class's
+- `rmg_terrain`: `TRockTraits::_s_kGroundShapeMap` (0x5b3a10) after its class's
   constructor; the frame tables, the ten rules (0x5b3b60..0x5b3dc9) and
   `g_rmgTerrainRules` between `TRockTraits::pickTransitionTile` and
   `initializePackedCell`, ahead of `g_rmgReflectedNeighbours` in `.rdata`.

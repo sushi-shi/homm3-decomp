@@ -66,10 +66,20 @@ public:
 // vtable 0x642c98.
 class TNormalTerrainTypeTraits : public TTerrainTypeTraits {
 public:
+    // Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first frame and
+    // frame count of one shape's plain or special run of m_entries.
+    struct _TGroundShapeProps {
+        s32 m_firstFrame;
+        u32 m_frameCount;
+
+        // The constructor clears each range before the body's scan.
+        _TGroundShapeProps() : m_firstFrame(0), m_frameCount(0) {}
+    };
+
     s32 m_specialFrameChance;                 // +0x08: percentage at full strength
     u32 m_entryCount;                         // +0x0c
     const TRmgTerrainPatternEntry* m_entries; // +0x10
-    TRmgTerrainPatternRange m_ranges[RMG_TERRAIN_SHAPE_COUNT][2]; // +0x14, [shape][special]
+    _TGroundShapeProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2]; // +0x14, [shape][special]
 
     TNormalTerrainTypeTraits(b8 blendsWithOtherTerrain,
         b8 allowsSeparatedNeighbours, s32 specialFrameChance,
@@ -94,9 +104,34 @@ private:
 };
 
 // Vtable 0x642cb0 is the stateless, table-backed rock traits, whose remaining
-// slots read the fixed transition table at 0x6424a8.
+// slots read the fixed transition table at 0x6424a8. Loki h3maped names the
+// table and its range index as this class's statics _s_akTileProps (384
+// bytes of .rodata) and _s_kGroundShapeMap (a _TGroundShapeMap in .bss), and
+// nests _TTileSubsetProps and _TGroundShapeMap::getSubsetProps here.
 class TRockTraits : public TTerrainTypeTraits {
 public:
+    // The first frame and frame count of one shape/flip subset of
+    // _s_akTileProps.
+    struct _TTileSubsetProps {
+        s32 m_firstFrame;
+        u32 m_frameCount;
+
+        _TTileSubsetProps() : m_firstFrame(0), m_frameCount(0) {}
+    };
+
+    // The constructor at 0x5b3940 builds 116 first/count pairs from the
+    // fixed table; both pickers read them through getSubsetProps (Loki
+    // 0x0836cd70), the constructor indexes the array itself.
+    struct _TGroundShapeMap {
+        _TTileSubsetProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2][2];  // [shape][flipX][flipY]
+
+        _TGroundShapeMap();
+        const _TTileSubsetProps& getSubsetProps(s32 shape, TRmgTerrainFlip flip) const
+        {
+            return m_ranges[shape][flip.m_flipX][flip.m_flipY];
+        }
+    };
+
     TRockTraits();
     virtual b8 hasSpecialTiles();
     virtual b8 isTileSpecial(s32 frame);
@@ -107,6 +142,11 @@ public:
         TRmgTerrainFlip requestedFlip,
         TRmgTerrainFlip& selectedFlip,
         s32 oldFrame);
+
+    // Public: VC6 gives the nested _TGroundShapeMap no access to private
+    // members, and its constructor reads the table.
+    static const TRmgTerrainTransitionEntry _s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT];
+    static const _TGroundShapeMap _s_kGroundShapeMap;
 };
 
 } // namespace
@@ -184,7 +224,7 @@ MAC_ADDRESS(0x254d08, 0xc8)
 s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != SHAPE_FILL) {
-        TRmgTerrainPatternRange* range;
+        _TGroundShapeProps* range;
         if (m_ranges[SHAPE_FILL][1].m_frameCount > 0) {
             u32 chance =
                 static_cast<u32>(m_specialFrameChance * strength) / RMG_FULL_BRUSH_STRENGTH;
@@ -214,7 +254,7 @@ s32 TNormalTerrainTypeTraits::pickTransitionTile(
 {
     s32 frame;
     if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != transition) {
-        TRmgTerrainPatternRange& range = m_ranges[transition][0];
+        _TGroundShapeProps& range = m_ranges[transition][0];
         frame = rand() % range.m_frameCount + range.m_firstFrame;
     } else
         frame = oldFrame;
@@ -224,20 +264,20 @@ s32 TNormalTerrainTypeTraits::pickTransitionTile(
 
 VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
-TRmgTerrainPatternTable::TRmgTerrainPatternTable()
+TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
 {
-    s32 transition = g_rmgTerrainPatterns[0].m_transition;
-    b8 flipX = g_rmgTerrainPatterns[0].m_flipX;
-    b8 flipY = g_rmgTerrainPatterns[0].m_flipY;
-    TRmgTerrainPatternRange* range =
+    s32 transition = _s_akTileProps[0].m_transition;
+    b8 flipX = _s_akTileProps[0].m_flipX;
+    b8 flipY = _s_akTileProps[0].m_flipY;
+    _TTileSubsetProps* range =
         &m_ranges[transition][flipX][flipY];
     ++range->m_frameCount;
     for (u32 index = 1; index < RMG_FIXED_TRANSITION_FRAME_COUNT; ++index) {
-        if (g_rmgTerrainPatterns[index].m_transition != transition || g_rmgTerrainPatterns[index].m_flipX != flipX
-            || g_rmgTerrainPatterns[index].m_flipY != flipY) {
-            transition = g_rmgTerrainPatterns[index].m_transition;
-            flipX = g_rmgTerrainPatterns[index].m_flipX;
-            flipY = g_rmgTerrainPatterns[index].m_flipY;
+        if (_s_akTileProps[index].m_transition != transition || _s_akTileProps[index].m_flipX != flipX
+            || _s_akTileProps[index].m_flipY != flipY) {
+            transition = _s_akTileProps[index].m_transition;
+            flipX = _s_akTileProps[index].m_flipX;
+            flipY = _s_akTileProps[index].m_flipY;
             range = &m_ranges[transition][flipX][flipY];
             range->m_firstFrame = index;
         }
@@ -248,7 +288,7 @@ TRmgTerrainPatternTable::TRmgTerrainPatternTable()
 // Defined after its constructor: retail runs the initializer at 0x5b3a10,
 // right behind the constructor at 0x5b3940.
 DATA(0x006a4158)
-TRmgTerrainPatternTable g_rmgTerrainPatternRanges;
+const TRockTraits::_TGroundShapeMap TRockTraits::_s_kGroundShapeMap;
 
 VA(0x005b3a20, 0x11)
 MAC_ADDRESS(0x254f4c, 0x20)  // Complete-only table terrain rule
@@ -274,7 +314,7 @@ VA(0x005b3a80, 0x11)
 MAC_ADDRESS(0x254f74, 0x10)
 s32 TRockTraits::getTileGroundShape(s32 frame)
 {
-    return g_rmgTerrainPatterns[frame].m_transition;
+    return _s_akTileProps[frame].m_transition;
 }
 
 VA(0x005b3aa0, 0x31)
@@ -282,9 +322,9 @@ MAC_ADDRESS(0x254f84, 0x94)  // vtable 0x642cb0 slot 4; Complete-only table rule
 s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME
-        || g_rmgTerrainPatterns[oldFrame].m_transition != SHAPE_FILL) {
-        const TRmgTerrainPatternRange& range =
-            g_rmgTerrainPatternRanges.getSubsetProps(SHAPE_FILL, TRmgTerrainFlip(false, false));
+        || _s_akTileProps[oldFrame].m_transition != SHAPE_FILL) {
+        const _TTileSubsetProps& range =
+            _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TRmgTerrainFlip(false, false));
         oldFrame = rand() % range.m_frameCount + range.m_firstFrame;
     }
     return oldFrame;
@@ -297,11 +337,11 @@ s32 TRockTraits::pickTransitionTile(
     TRmgTerrainFlip& selectedFlip, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME
-        || g_rmgTerrainPatterns[oldFrame].m_transition != transition
-        || g_rmgTerrainPatterns[oldFrame].m_flipX != requestedFlip.m_flipX
-        || g_rmgTerrainPatterns[oldFrame].m_flipY != requestedFlip.m_flipY) {
-        const TRmgTerrainPatternRange& range =
-            g_rmgTerrainPatternRanges.getSubsetProps(transition, requestedFlip);
+        || _s_akTileProps[oldFrame].m_transition != transition
+        || _s_akTileProps[oldFrame].m_flipX != requestedFlip.m_flipX
+        || _s_akTileProps[oldFrame].m_flipY != requestedFlip.m_flipY) {
+        const _TTileSubsetProps& range =
+            _s_kGroundShapeMap.getSubsetProps(transition, requestedFlip);
         oldFrame = rand() % range.m_frameCount + range.m_firstFrame;
     }
     selectedFlip = TRmgTerrainFlip(false, false);
@@ -327,7 +367,7 @@ s32 TRockTraits::pickTransitionTile(
 // flipX, flipY, both), W 16-19 (none, flipX), N 20-23 (none, flipY),
 // SE 24-31, N_W_DIAG 32-39 and SE_DIAG 40-47.
 DATA(0x006424a8)
-const TRmgTerrainTransitionEntry g_rmgTerrainPatterns[RMG_FIXED_TRANSITION_FRAME_COUNT] = {
+const TRmgTerrainTransitionEntry TRockTraits::_s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT] = {
     {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
     {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
     {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},

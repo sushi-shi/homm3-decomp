@@ -8,7 +8,6 @@
 
 #include "rmg.h"
 
-
 // Brush strength scales each terrain's special base-frame chance, which is
 // a percentage at full strength. The generator always paints at half.
 enum ERmgBrushStrength {
@@ -79,7 +78,6 @@ struct TRmgTerrainTransitionEntry {
     bool matches(ERmgTerrainShape transition, b8 flipX, b8 flipY) const;
 };
 
-
 // The diagonal-neighbour probes clamp through a reference selector of their
 // own. Mac 0x258f18 keeps its operand order: value against minimum, then
 // value against maximum (cmpw value,maximum; ble), whereas the shared
@@ -131,41 +129,6 @@ struct TRmgPackedTerrainCell {
     inline void setFlipX(b8 value) { m_flipX = value; }
     inline void setFlipY(b8 value) { m_flipY = value; }
 };
-
-struct TRmgTerrainPatternRange {
-    s32 m_firstFrame;
-    u32 m_frameCount;
-
-    // Both table owners initialize their range arrays before the body scan.
-    TRmgTerrainPatternRange() : m_firstFrame(0), m_frameCount(0) {}
-};
-
-
-
-// Fixed table at retail 0x6424a8; the Complete-only source name is unknown.
-// Unlike the pattern rule's special-frame flag, +4/+5 here are the two
-// transition flips (selector 0x5b3ae0 and range constructor 0x5b3940).
-
-DATA(0x006424a8)
-extern const TRmgTerrainTransitionEntry g_rmgTerrainPatterns[];
-
-// The table constructor at 0x5b3940 builds 116 first/count pairs from the
-// fixed pattern records. The stateless table rule consumes the first pair.
-// The static initializer at 0x5b3a10 passes this complete global as `this`.
-// Complete-only owner spelling is provisional.
-struct TRmgTerrainPatternTable {
-    TRmgTerrainPatternRange m_ranges[RMG_TERRAIN_SHAPE_COUNT][2][2];  // [shape][flipX][flipY]
-    TRmgTerrainPatternTable();
-    // Loki TRockTraits::_TGroundShapeMap::getSubsetProps(TGroundShape,
-    // TFlippedState) const (0x0836cd70): both TRockTraits pickers read the
-    // table through it; the constructor indexes the array itself.
-    const TRmgTerrainPatternRange& getSubsetProps(s32 shape, TRmgTerrainFlip flip) const
-    {
-        return m_ranges[shape][flip.m_flipX][flip.m_flipY];
-    }
-};
-DATA(0x006a4158)
-extern TRmgTerrainPatternTable g_rmgTerrainPatternRanges;
 
 // RepairTerrainPoint ranks up to four disjoint runs in an eight-cell ring.
 struct TRmgTerrainGap {
