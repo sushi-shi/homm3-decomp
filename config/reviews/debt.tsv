@@ -10,6 +10,7 @@ unions:m_subject	include/herospec.h	*	variant: m_type selects the skill or creat
 members:reserved local	*	*	a file format's reserved bytes, read or written as one block by the record's serializer (docs/cleanup/members.md)
 members:reserved	include/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
 members:reserved	include/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
+members:field	src/hiscore.cpp	CHighScoreEdit* field1;	Dreamcast CHSInputDlg type record 0x4ad2 names field1 immediately before header1 and rollover; Complete reads the player name from this edit
 members:field	src/multiplayerwindow.cpp	CMPInputEdit* field?;*	the generic two-input dialog's edits, paired with header1/header2 and FIELD1_ID/FIELD2_ID: a role name, not a placeholder
 members:pad	include/combatcontrolsubwindow.h	*m_pad038*	TCombatPlacementSubWindow's four bytes past its base: 0x4721d0 allocates 0x3c against the base's 0x38 and no body in any image reads or writes them (docs/cleanup/members.md)
 members:pad	include/hero.h	*m_paddingBefore*	inside the #pragma pack(1) hero/boat prefix: retail reads type_point unaligned at +0x07, so the gap bytes are explicit (docs/cleanup/members.md)
@@ -136,6 +137,7 @@ bare-blocks	src/textntry.cpp	{ short hitX = msg.codeX - parentWindow->x;	case-ar
 bare-blocks	src/town.cpp	{ CMCHideHero hideHero(visitingHero->id);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/townmgr.cpp	{ type_skeleton_window skeletonWin(transformGroup);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/viewwrld.cpp	{ TViewWorldWindow viewWorldWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+casts:static enum	src/winfile.cpp	*static_cast<FileAttribute>(GetFileAttributesA(filename))*	Win32 returns a DWORD bitmask including the failure sentinel; the native File::GetAttribute interface returns FileAttribute and its faError enumerator is -1
 casts:static enum	src/armygrp.cpp	*static_cast<TCreatureType>(armyType);	armyGroup::Add takes an int creature ID (DC 0x4ed4c) and stores it in the typed roster
 casts:static enum	src/hero.cpp	*static_cast<TCreatureType>(destCreatureType);	hero::UpgradeCreatures takes its two creature IDs as int and assigns the replacement to the typed roster
 casts:static enum	src/game.cpp	*static_cast<TCreatureType>(iMonType);	game::GiveArmy takes an int creature ID (DC 0xb6054) and assigns the requested or first empty slot
