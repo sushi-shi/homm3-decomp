@@ -28,10 +28,10 @@ function_rva	target_rva	site_rva	owner	addend	occurrences
 0x001402a0	0x0029ce00	0x00140582	?g_rmgDirections@?A0x8197b2fbbced3331@@3PAUTRmgPoint@@A	0x40	1
 0x00148500	0x0029ce00	0x0014884d	?g_rmgDirections@?A0x8197b2fbbced3331@@3PAUTRmgPoint@@A	0x40	1
 0x00148df0	0x0029ce00	0x00149277	?g_rmgDirections@?A0x8197b2fbbced3331@@3PAUTRmgPoint@@A	0x40	1
-0x00160380	0x0024122c	0x001604d4	_g_slotDefinitions	0x4	1
-0x00160380	0x002412c4	0x00160812	_g_rowStart	0x4	1
-0x00160380	0x002412e8	0x00160819	_row_size	0x0	1
-0x00160380	0x002412ec	0x001609dd	_g_rowStart	0x2c	1
+0x00160380	0x0024122c	0x001604d4	_?slot_definitions@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QAY01$$CBJA	0x4	1
+0x00160380	0x002412c4	0x00160812	_?row_start@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QAY01$$CBJA	0x4	1
+0x00160380	0x002412e8	0x00160819	_?row_size@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QBJB	0x0	1
+0x00160380	0x002412ec	0x001609dd	_?row_start@?1??create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z@4QAY01$$CBJA	0x2c	1
 0x001a5440	0x0028834e	0x001a55ca	?g_boltWhiteSpanColors@@3PAY02EA	0x2	1
 0x001a5440	0x0028834d	0x001a55df	?g_boltWhiteSpanColors@@3PAY02EA	0x1	1
 0x001a5440	0x0028834c	0x001a5610	?g_boltWhiteSpanColors@@3PAY02EA	0x0	1
