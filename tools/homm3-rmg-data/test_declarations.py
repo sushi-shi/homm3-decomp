@@ -43,6 +43,30 @@ struct Record { Byte bytes[Second]; Kind kind; };
         self.assertIn('Byte bytes[Second];', result)
         self.assertIn(self.root / 'include/types.h', declarations.sources.dependencies)
 
+    def test_record_keeps_its_enum_and_uses_it_for_the_array_bound(self):
+        declarations = self.declarations('''
+#define EDITIONS 2
+struct Traits { enum Edition { First, Count = EDITIONS }; bool available[Count]; };
+''')
+        declarations.emit(declarations.select('Traits'))
+        result = '\n'.join(declarations.output)
+        self.assertLess(result.index('struct Traits'), result.index('enum Edition'))
+        self.assertLess(result.index('Count = 2,'), result.index('bool available[Count]'))
+        self.assertNotIn('EDITIONS', result)
+
+    def test_array_element_projects_nested_source_record_under_the_public_name(self):
+        declarations = self.declarations('''
+typedef unsigned char Byte;
+class Owner { public: struct Tile { Byte shape; }; virtual void draw(); };
+''')
+        path = self.root / 'src/tiles.cpp'
+        path.write_text('#include "../include/types.h"\nconst Owner::Tile tiles[] = {{1}};')
+        frames = declarations.sources.definition('src/tiles.cpp', 'tiles')
+        declarations.emit(frames.type.element_type.get_declaration(), record_alias='Frame')
+        result = '\n'.join(declarations.output)
+        self.assertIn('struct Frame {\nByte shape;\n};', result)
+        self.assertNotIn('virtual', result)
+
     def test_record_preserves_field_order_and_anonymous_union_but_omits_methods(self):
         declarations = self.declarations('''
 class Record {

@@ -150,7 +150,7 @@ static const int objectNorthIds[@count] =
 ;
 
 static const TRmgTerrainTransitionEntry rockFrames[@count] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgTerrainPatterns
+// @rmg initializer src/rmg_terrain.cpp TRockTraits::_s_akTileProps
 ;
 static const TRmgTerrainPatternEntry g_rmgLandPatternEntries[@count] =
 // @rmg initializer src/rmg_terrain.cpp g_rmgLandPatternEntries
@@ -302,7 +302,7 @@ void emitSignedArray(const char* name, const int (&array)[N])
 }
 
 static const int dwellingCreatures[@count] =
-// @rmg initializer src/creaturetype.cpp g_creatureGenerator1Types
+// @rmg initializer src/creaturetype.cpp gCreatureGenerator1Types
 ;
 static const int creatureRewardValues[@count] =
 // @rmg initializer src/rmg.cpp g_rmgCreatureValueByLevel
@@ -385,12 +385,10 @@ int main()
     std::printf("pub const DIRECTIONS: [(i32, i32); %lu] = [", sizeof(directions)/sizeof(directions[0]));
     for (const auto& point : directions) std::printf("(%d,%d),", point.m_x, point.m_y);
     std::printf("];\n");
-    // The availability bytes are the little-endian retail attributes word.
-    // Decode the word explicitly so export does not depend on host endianness.
     std::printf("pub const HERO_AVAILABILITY: [(bool, bool, bool); %lu] = [", sizeof(heroTraits)/sizeof(heroTraits[0]));
     for (const auto& row : heroTraits)
-        std::printf("(%s,%s,%s),", row.attributes & 0xff ? "true" : "false",
-            row.attributes & 0xff00 ? "true" : "false", row.attributes & 0xff0000 ? "true" : "false");
+        std::printf("(%s,%s,%s),", row.m_available[THeroTraits::eOriginalMaps] ? "true" : "false",
+            row.m_available[THeroTraits::eExpansionMaps] ? "true" : "false", row.m_special ? "true" : "false");
     std::printf("];\n");
     emitArray("DISABLED_ARTIFACTS", disabledArtifacts);
     emitArray("ARTIFACT_SLOT_COLUMNS", artifactSlotColumns);

@@ -6,7 +6,7 @@ Algorithm-local literals belong in the Rust implementation instead.
 """
 import clang.cindex as cx
 
-from extract import initializer, one, qualified, text
+from extract import one, qualified, text
 
 
 def integer_expression(expression):
@@ -175,8 +175,8 @@ def generate(sources):
                                for n in lhs.walk_preorder())), f'{name}: default assignment')
         limits[scope] = integer_expression(default)
     values['RMG_DEFAULT_OBJECT_LIMIT'] = limits['Zone']
-    vial = sources.definition('src/rmg.cpp', 'g_rmgArtifactVialOfDragonBlood')
-    values['RMG_ARTIFACT_VIAL_OF_DRAGON_BLOOD'] = integer_expression(initializer(vial))
+    values['RMG_ROE_CREATURE_TYPE_COUNT'] = 'kNumRoECreatureTypes'
+    values['RMG_ARTIFACT_VIAL_OF_DRAGON_BLOOD'] = 'eArtifactVialOfDragonBlood'
 
     rows = ['// Generated from native constructor arguments, dimensions and assignments.',
             'enum ERmgDerivedConstants {']

@@ -10,6 +10,9 @@
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 
+// Public names used before the native line-shape spellings were recovered.
+pub use {eLS_e as LINE_END_E, kNumLineShapes as LINE_PATTERN_COUNT, TLineShape as ERmgLinePattern};
+
 #[cfg(test)]
 mod tests {
     #[test]

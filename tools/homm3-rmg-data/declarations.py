@@ -17,10 +17,10 @@ DOMAIN_TYPES = (
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
     'TQuestType', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'ESpellId',
-    'TRoadType', 'TRiverType', 'THeroID', 'TCreatureType',
+    'TRoadType', 'TRiverType', 'TLineShape', 'THeroID', 'TCreatureType',
 )
 RECORDS = (
-    'TRandomMapRequest', 'TRmgTerrainPatternEntry', 'TRmgTerrainTransitionEntry',
+    'TRandomMapRequest', 'TRmgTerrainTransitionEntry',
     'TAdvObjectNameRow', 'TCreatureTypeTraits', 'TSpellTraits', 'THeroTraits',
     'TCombinationArtifact', 'TArtifactSlotMask',
 )
@@ -94,6 +94,8 @@ class Declarations:
                 fields.append(('field', child.spelling, child.type.get_canonical().spelling,
                                child.get_field_offsetof(), child.type.get_size(),
                                child.get_bitfield_width() if child.is_bitfield() else None))
+            elif child.kind == cx.CursorKind.ENUM_DECL:
+                fields.append(('enum', child.spelling, cls.signature(child)))
             elif child.kind in (cx.CursorKind.STRUCT_DECL, cx.CursorKind.UNION_DECL):
                 fields.append(('record', child.spelling, cls.signature(child)))
             elif child.kind == cx.CursorKind.CXX_BASE_SPECIFIER:
@@ -132,7 +134,7 @@ class Declarations:
             self.sources.dependencies.add(Path(node.location.file.name).resolve())
         self.output.append(f'#define {name} {tokens[1]}\n')
 
-    def dependencies(self, node):
+    def dependencies(self, node, owner=None):
         for child in node.walk_preorder():
             if child.kind not in (cx.CursorKind.TYPE_REF, cx.CursorKind.TEMPLATE_REF,
                                   cx.CursorKind.DECL_REF_EXPR, cx.CursorKind.CXX_BASE_SPECIFIER):
@@ -142,6 +144,9 @@ class Declarations:
                 raise ValueError(f'{child.location}: unresolved declaration dependency')
             if target.kind == cx.CursorKind.ENUM_CONSTANT_DECL:
                 target = target.semantic_parent
+            if (owner is not None and target.kind == cx.CursorKind.ENUM_DECL
+                    and target.semantic_parent == owner):
+                continue  # This enum is emitted inside its native record.
             if qualified(target) == 'std::bitset':
                 continue  # Host implementation, never the VC6 container layout.
             if not self.is_game(target):
@@ -155,7 +160,21 @@ class Declarations:
             definition = target.get_definition() or target
             self.emit(definition)
 
-    def emit(self, node):
+    @staticmethod
+    def render_enum(node):
+        if node.is_scoped_enum():
+            raise ValueError(f'{node.location}: scoped enum is not a scalar export domain')
+        if node.enum_type.kind not in (cx.TypeKind.INT, cx.TypeKind.UINT):
+            raise ValueError(f'{node.location}: unsupported enum storage {node.enum_type.spelling}')
+        items = [f'    {item.spelling} = {item.enum_value},'
+                 for item in node.get_children() if item.kind == cx.CursorKind.ENUM_CONSTANT_DECL]
+        if not items:
+            raise ValueError(f'{node.location}: empty enum declaration')
+        # An anonymous enum's Clang spelling is a diagnostic, not C++ text.
+        tag = '' if node.is_anonymous() else node.spelling
+        return f'enum {tag} {{\n' + '\n'.join(items) + '\n};'
+
+    def emit(self, node, record_alias=None):
         key = self.identity(node)
         if key in self.emitted:
             return
@@ -164,7 +183,10 @@ class Declarations:
         parent = node.semantic_parent
         while parent.kind == cx.CursorKind.NAMESPACE and parent.is_anonymous():
             parent = parent.semantic_parent
-        if parent.kind != cx.CursorKind.TRANSLATION_UNIT:
+        if record_alias is not None:
+            if node.kind != cx.CursorKind.STRUCT_DECL or parent.kind != cx.CursorKind.CLASS_DECL:
+                raise ValueError(f'{node.location}: expected a nested source record for {record_alias}')
+        elif parent.kind != cx.CursorKind.TRANSLATION_UNIT:
             raise ValueError(f'{node.location}: unsupported scoped declaration {qualified(node)}')
         # Only selected roots/dependencies need an unambiguous projected name.
         # Ordinary game TUs may contain unrelated repeated typedefs or private
@@ -175,19 +197,9 @@ class Declarations:
         if key in candidates:
             self.consistent(qualified(node), [node, *candidates[key]])
         self.pending.add(key)
-        name = node.spelling
+        name = record_alias or node.spelling
         if node.kind == cx.CursorKind.ENUM_DECL:
-            if node.is_scoped_enum():
-                raise ValueError(f'{node.location}: scoped enum is not a scalar export domain')
-            if node.enum_type.kind not in (cx.TypeKind.INT, cx.TypeKind.UINT):
-                raise ValueError(f'{node.location}: unsupported enum storage {node.enum_type.spelling}')
-            items = [f'    {item.spelling} = {item.enum_value},'
-                     for item in node.get_children() if item.kind == cx.CursorKind.ENUM_CONSTANT_DECL]
-            if not items:
-                raise ValueError(f'{node.location}: empty enum declaration')
-            # An anonymous enum's Clang spelling is a diagnostic, not C++ text.
-            tag = '' if node.is_anonymous() else name
-            rendered = f'enum {tag} {{\n' + '\n'.join(items) + '\n};'
+            rendered = self.render_enum(node)
         elif node.kind == cx.CursorKind.TYPEDEF_DECL:
             self.dependencies(node)
             rendered = text(node) + ';'
@@ -203,10 +215,12 @@ class Declarations:
                     raise ValueError(f'{child.location}: plain export record cannot discard constructors')
                 if child.kind in (cx.CursorKind.CXX_METHOD, cx.CursorKind.DESTRUCTOR) and child.is_virtual_method():
                     raise ValueError(f'{child.location}: plain export record cannot have virtual methods')
-                if child.kind == cx.CursorKind.FIELD_DECL or (
+                if child.kind == cx.CursorKind.ENUM_DECL:
+                    fields.append(self.render_enum(child))
+                elif child.kind == cx.CursorKind.FIELD_DECL or (
                         child.kind in (cx.CursorKind.UNION_DECL, cx.CursorKind.STRUCT_DECL)
                         and child.is_anonymous()):
-                    self.dependencies(child)
+                    self.dependencies(child, owner=node)
                     fields.append(text(child) + ';')
             if not fields:
                 raise ValueError(f'{node.location}: empty export record')
@@ -223,20 +237,16 @@ class Declarations:
 def generate(sources):
     """Return declarations.h, sharing Sources' parsed TUs and dependencies."""
     declarations = Declarations(sources)
-    for filename, anchor in (
-            ('src/rmg.cpp', 'type_random_map_generator::initializeObjectGenerators'),
-            ('src/rmg_terrain.cpp', 'g_rmgTerrainPatterns'),
-            # game.cpp's translation unit supplies the adventure-map domains
-            # (EMapDimension, ...); the generator table itself now lives in
-            # creaturetype.cpp, where retail places it in all three images.
-            ('src/game.cpp', 'g_mineProduction'),
-            ('src/creaturetype.cpp', 'g_creatureGenerator1Types')):
-        sources.definition(filename, anchor)
-        declarations.index(sources.units[filename][0])
+    # These TU profiles supply the generator tables and the adventure-map domains.
+    for filename in ('src/rmg.cpp', 'src/rmg_terrain.cpp', 'src/game.cpp', 'src/creaturetype.cpp'):
+        declarations.index(sources.translation_unit(filename))
     # Key colours remain source-owned even when no extracted TU uses that enum.
     declarations.index(sources.translation_unit('include/keycolor.h'))
     for name in DOMAIN_TYPES + RECORDS:
         declarations.emit(declarations.select(name))
+    # Keep the exported data type stable while its native owner remains private to this TU.
+    frames = sources.definition('src/rmg_terrain.cpp', 'g_rmgLandPatternEntries')
+    declarations.emit(frames.type.element_type.get_declaration(), record_alias='TRmgTerrainPatternEntry')
     for name in CONSTANTS:
         declarations.constant(name)
     for name, origins in declarations.named.items():
