@@ -38,24 +38,28 @@
 // initializers inside the code: four behind TRmgTreasureGroup::canFitObject
 // (0x5357e0), tryAddObject (0x535970), then six, ahead of updateBounds
 // (0x535df0). The back end merges the precompiled stream and this file's by
-// body offset, so the first mask must stand 80,900 to 81,088 bytes of
-// function bodies into the block (tryAddObject is at 81,652 of this file's
-// stream, each mask is 188). The includes ahead of rmg.h give 80,405;
-// artifact.h, read here rather than with the generator's other game headers,
-// adds 597 and puts the first mask at 81,002. Which header the original read
+// body offset, so tryAddObject must stand 564 to 752 bytes of function
+// bodies behind the first mask (a mask is 188). tryAddObject is at 81,233 of
+// this file's stream; the includes ahead of rmg.h give 80,405. The request
+// header, whose constructor this source defines, is read here ahead of the
+// generator's header (rmg.h reads it behind terrain.h otherwise): its bodies
+// add 86 and put the first mask at 80,491, 742 ahead of tryAddObject. The
+// window is one constraint on two unknowns; which header the original read
 // at this spot is not known (docs/reference/link-layout.md, "Inferred
-// choices").
-#include "artifact.h"
+// choices"). Of the source's other headers objnames.h would add 32 and
+// abstractfile.h 16; artifact.h (597), which stood here until the stream
+// ahead of tryAddObject lost 419 bytes on 2026-12-04, leaves two masks.
+#include "rmg_request.h"
 #include "rmg.h"
 
 #include "abstractfile.h"
 #include "advmgr_objects.h"
 #include "armygrp.h"
+#include "artifact.h"
 #include "hero.h"
 #include "mapcell.h"
 #include "objnames.h"
 #include "resourcemanager.h"
-#include "rmg_request.h"
 #include "rmg_terrain.h"
 #include "savegame.h"
 #include "textresource.h"
