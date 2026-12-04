@@ -8,7 +8,7 @@ inline-depth pins	0
 end-position inserts	1
 std internal references	1
 cpp extern decls	0
-.cpp-local views	1
+.cpp-local views	2
 .cpp-local enums	43
 casts to enum types	31
 magic case labels	0
