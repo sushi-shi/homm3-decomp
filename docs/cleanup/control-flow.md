@@ -153,11 +153,13 @@ out of the condition preserves the guarded lookup and the Windows caller
 `AI_attempt_puzzle_guess` remains byte-exact.
 
 The quest guard reads its quest type through `readValue<unsigned char>`
-and passes that value to the factory. The savegame reader stages the last
-byte and returns its read count. Mac 0x1698f8 and 0x169948 load separate
-byte slots in that order. Its score rises from 96.11% to 97.78%. The map
-reader reaches 100% on Mac (98.44% previously). Windows retains an exact
-map reader and measures 94.14% for the savegame reader.
+and passes that value to the factory. Mac 0x1698f8 and 0x169948 load separate
+byte slots in that order. The map reader reaches 100% on Mac (98.44%
+previously). The savegame reader also reads its visited byte through the
+value reader and returns nothing (lane GM2): its only caller ignores a
+result, and the two reader temporaries then share the dead argument home as
+retail's [ebp+8] and [ebp+0xb] do. Windows is exact for both readers (the
+staged byte with a returned count measured 94.14%); Mac 98.33%.
 
 Six further staging scopes were removed from the victory reader, campaign
 writer and base quest writer. Mac 0x0d951c..0x0d9568 reads the three town
@@ -166,8 +168,10 @@ larger scalar fields use `lhbrx` or `lwbrx`. Windows remains 100% with
 the typed readers. The campaign writer stores its filename length with
 `stwbrx` at 0x099734 and its four 16-bit field sites with `sthbrx`.
 The corresponding little-endian writes measure 99.99% on Windows.
-The base quest writer still stages its deadline, with Windows at 99.22%.
-Its derived callers retain their banked MAX.
+The base quest writer passes its deadline to the by-value little-endian
+writer (lane GM2): the parameter takes retail's dead argument home, where
+the staged function-scope local measured 99.22%. Windows is exact for it
+and for the eight derived writers that expand it.
 
 Five RMG object writers now emit their reserved short through the same
 by-value little-endian writer as the map trailer and campaign fields.

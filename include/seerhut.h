@@ -71,7 +71,7 @@ public:
     {
         return (m_visitedPlayers & (1 << playerNum)) != 0;
     }
-    int load(TAbstractFile* infile, int saveVersion);
+    void load(TAbstractFile* infile, int saveVersion);
 };
 SIZE(TQuestGuard, 0x5);
 

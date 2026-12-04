@@ -230,14 +230,19 @@ void type_quest::loadFromMap(TAbstractFile* file)
 
 // Mac retains this base writer; all nine derived quest writers call it after
 // their own payload, including the folded be-hero save.
+// The deadline is written through the by-value little-endian writer: retail
+// stages it in the dead file argument home ([ebp+8] at 0x56cfa6), the slot an
+// inlined writer's parameter takes and a function-scope local cannot (a named
+// `int deadline` gets [ebp-8] and a 0x8 frame, 99.22%, and moves the eight
+// derived writers that expand this body). Mac 0x1643f4..0x1643fc encodes the
+// member straight into its output slot with stwbrx.
 VA(0x0056cf70, 0xCD)
-MAC_ADDRESS(0x16438c, 0x180)
+MAC_ADDRESS(0x16438c, 0x180)  // MAC_ABSTRACTION_FROM(tokens1:f18948c66898,25.7812): the staged deadline local is the canonical by-value little-endian writer (Windows 99.22% -> 100%); CodeWarrior homes the expanded helper's parameter in another slot (20.39% -> 17.79% measured on this tree).
 void type_quest::save(TAbstractFile* file)
 {
     writeValue<unsigned char>(file, m_seerHut);
     writeValue<unsigned char>(file, static_cast<unsigned char>(m_textVariant));
-    int deadline = m_limit;
-    writeLittleEndianValue(file, deadline);
+    writeLittleEndianCopy<int>(file, m_limit);
     writeText(file, m_proposalText);
     writeText(file, m_progressText);
     writeText(file, m_completionText);
@@ -1846,18 +1851,21 @@ type_quest* createQuest(int questType, bool seerHut)
     return NULL;
 }
 
+// The savegame reader returns nothing: its one caller, loadQuestGuardList
+// (0x4fd950), ignores it, as TSeerHut::load's does. Retail reads the quest
+// type into the dword at [ebp+8] and the visited byte into [ebp+0xb], both
+// in the dead infile argument home; two scoped reader temporaries share that
+// home, while a function-scope `visited` local with a returned byte count
+// pushes the first read to [ebp-4] (94.14%). EAX still holds the last read's
+// count at 0x5734cf only because nothing follows the call.
 VA(0x00573480, 0x52)
 MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
-int TQuestGuard::load(TAbstractFile* infile, int saveVersion)
+void TQuestGuard::load(TAbstractFile* infile, int saveVersion)
 {
     m_quest = createQuest(readValue<unsigned char>(infile), false);
     if (m_quest)
         m_quest->load(infile, saveVersion);
-
-    unsigned char visited;
-    int result = readValue(infile, visited);
-    m_visitedPlayers = visited;
-    return result;
+    m_visitedPlayers = readValue<unsigned char>(infile);
 }
 
 // The guard's h3m reader and its savegame writer, both reached from
