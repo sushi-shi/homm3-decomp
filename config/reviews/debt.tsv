@@ -136,6 +136,12 @@ bare-blocks	src/textntry.cpp	{ short hitX = msg.codeX - parentWindow->x;	case-ar
 bare-blocks	src/town.cpp	{ CMCHideHero hideHero(visitingHero->id);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/townmgr.cpp	{ type_skeleton_window skeletonWin(transformGroup);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/viewwrld.cpp	{ TViewWorldWindow viewWorldWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+casts:static enum	src/armygrp.cpp	*static_cast<TCreatureType>(armyType);	armyGroup::Add takes an int creature ID (DC 0x4ed4c) and stores it in the typed roster
+casts:static enum	src/hero.cpp	*static_cast<TCreatureType>(destCreatureType);	hero::UpgradeCreatures takes its two creature IDs as int and assigns the replacement to the typed roster
+casts:static enum	src/game.cpp	*static_cast<TCreatureType>(iMonType);	game::GiveArmy takes an int creature ID (DC 0xb6054) and assigns the requested or first empty slot
+casts:static enum	src/mapcell.cpp	*static_cast<TCreatureType>(creature);	the treasure guardian stores a signed byte in RoE maps and a signed short in later maps
+casts:static enum	src/mapcell.cpp	return static_cast<TCreatureType>(narrow);	legacy map and save creature IDs are signed bytes, including -1 for an empty slot
+casts:static enum	src/mapcell.cpp	return static_cast<TCreatureType>(wide);	later map and save creature IDs are signed little-endian shorts, including negative random-tier IDs
 casts:static enum	src/spelldefs.cpp	*static_cast<TSpellSchool>(traits.m_school | eSchool*	spell-school mask decoded from four SPtraits.txt columns: DC 0x14e518..0x14e58e combines each flag into the enum field at +0x1c
 casts:static enum	*	*HOMM3_ENUM_CAST_REVISION_BOUNDARY*	the board's admitted revision boundary: a retail-only ordinal crosses a DC-proven enum ABI (docs/cleanup/casts.md)
 casts:static enum	src/game.cpp	*static_cast<THeroID>(*HeroId(infile, *Version))*	decode point: readHeroId/loadHeroId (retail and Mac only, no typed native symbol) return the decoded saved byte as int because most of their destinations are int (town garrison/occupying hero, m_currHeroId, victory/loss HeroID, starting heroes); the THeroID stores (heroes[], recruits[], DC-proven nonRandomHeroId) convert there (docs/cleanup/casts.md)

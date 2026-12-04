@@ -204,7 +204,7 @@ bool combatManager::failed_siege()
 // statement, so the split `ratio = ...; ratio /= ...` (98.92) is not
 // adopted. Byte-flat: swapped multiply or sum operands, an int value, an
 // implicit numerator or denominator conversion, `*= 1.1`, positive
-// isActive/artifact arms instead of continue, `m_armies[side] + i`;
+// isActive/artifact arms instead of continue, `armies[side] + i`;
 // `threshold > ratio` 98.33. Earlier measurements: HasBuilding nesting
 // get_building_mask() (not in DC) or a named __int64 per arm matched the
 // multiply (96.01; DC lines 326/327 are single statements), a bool

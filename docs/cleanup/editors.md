@@ -414,9 +414,8 @@ Findings not applied (retail behaviour or Loki text; file, reason):
   TContents::setArtifacts `size() < s_kMaxArtifacts`, MapEditWnd's
   `khArrowCursor == NULL`, duplicated asserts in MapEditWnd::OnMouseMove
   and ArmyDlg::OnEnable, TownPropsTimedEventsPage's GTK list names.
-- The spell traits union is read as `m_schoolBits` (MapSpecsSpellsPage,
-  EditRewardDlg, TShrine) and as `m_school` (Town): game-lane, with the
-  pending 0x2000 flag.
+- MapSpecsSpellsPage, EditRewardDlg, TShrine and Town now read the native
+  `TSpellTraits::m_school` field. The 0x2000 flag remains a separate item.
 - Header Loki object numbers collide: 56 (MapFrameWnd, MiniMapWnd), 90
   (SelectHeroClassDlg, TownPropsSheet); no Loki object list in the tree.
 - HeroPropsSheet's derived sheets redeclare the base's map, layer and

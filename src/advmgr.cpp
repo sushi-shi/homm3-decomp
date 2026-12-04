@@ -2266,8 +2266,8 @@ std::string getArmyHelpText(const armyGroup* source,
     consolidatedArmy.Initialize();
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (source->m_armies[i] != eCreatureNone)
-            consolidatedArmy.Add(source->m_armies[i], source->numTroops[i], -1);
+        if (source->armies[i] != eCreatureNone)
+            consolidatedArmy.Add(source->armies[i], source->numTroops[i], -1);
     }
 
     std::string result;
@@ -2275,7 +2275,7 @@ std::string getArmyHelpText(const armyGroup* source,
     result += " ";
     if (showFullList) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (consolidatedArmy.m_armies[i] == eCreatureNone)
+            if (consolidatedArmy.armies[i] == eCreatureNone)
                 break;
             if (i > 0) {
                 result += ", ";
@@ -2285,13 +2285,13 @@ std::string getArmyHelpText(const armyGroup* source,
             result += armyGroup::GetArmySizeName(
                 consolidatedArmy.numTroops[i], 2);
             result += " ";
-            result += GetArmyName(consolidatedArmy.m_armies[i], 2);
+            result += GetArmyName(consolidatedArmy.armies[i], 2);
         }
     } else {
         int amount = consolidatedArmy.get_creature_total();
         const char* armyName;
-        if (consolidatedArmy.m_armies[1] == eCreatureNone) {
-            armyName = GetArmyName(consolidatedArmy.m_armies[0], 2);
+        if (consolidatedArmy.armies[1] == eCreatureNone) {
+            armyName = GetArmyName(consolidatedArmy.armies[0], 2);
         } else {
             armyName = GameText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL);
         }
@@ -7286,13 +7286,13 @@ void advManager::TownQuickView(int townId, int x, int y,
 
         long i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (thisTown->get_army().m_armies[i] != eCreatureNone) {
+            if (thisTown->get_army().armies[i] != eCreatureNone) {
                 if (!first)
                     msg += ", ";
                 first = 0;
                 msg += format_string(
                     "%i %s", thisTown->get_army().numTroops[i],
-                    GetArmyName(thisTown->get_army().m_armies[i],
+                    GetArmyName(thisTown->get_army().armies[i],
                                 thisTown->get_army().numTroops[i]));
             }
         }

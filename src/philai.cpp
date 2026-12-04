@@ -996,7 +996,7 @@ static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     // DC 2038..2039 skip an empty slot with its own if (dc 0x1107be) before
     // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        int creature = blackBox->Creatures.m_armies[slot];
+        TCreatureType creature = blackBox->Creatures.armies[slot];
         if (creature == eCreatureNone)
             continue;
         if (current_hero->heroArmy.CanJoin(creature)) {
@@ -2364,10 +2364,9 @@ long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery m
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        int creature = our_hero->heroArmy.m_armies[i];
+        TCreatureType creature = our_hero->heroArmy.armies[i];
         if (creature != eCreatureNone) {
-            TCreatureType creatureType = H3_ENUM_DECODE(TCreatureType, creature);
-            double chance = get_spell_work_chance(ESpellId(spell), creatureType, our_hero, NULL);
+            double chance = get_spell_work_chance(ESpellId(spell), creature, our_hero, NULL);
             total = static_cast<long>(
                 static_cast<double>(akCreatureTypeTraits[creature].AI_value)
                 * static_cast<double>(our_hero->heroArmy.numTroops[i])
@@ -2757,7 +2756,7 @@ int AI_VisitSirens(const hero* current_hero, armyGroup& army)
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        int creature = army.m_armies[i];
+        TCreatureType creature = army.armies[i];
         if (creature != eCreatureNone) {
             int troops = army.numTroops[i];
             if (troops > 1) {

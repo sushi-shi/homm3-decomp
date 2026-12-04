@@ -846,7 +846,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
         const int layout = group->GetNumArmies() - 1;
         int placed = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (ArmyGroups[side]->m_armies[i] == eCreatureNone)
+            if (ArmyGroups[side]->armies[i] == eCreatureNone)
                 continue;
             int hex;
             army& thisArmy = Armies[side][placed];
@@ -860,7 +860,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
                     ordinal = spread_rows[layout][placed];
                 hex = initial_positions[side][ordinal];
             }
-            thisArmy.Init(group->m_armies[i], group->numTroops[i], combatHero,
+            thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                           side, placed, hex, i);
             thisArmy.LoadResources();
             placed++;
@@ -1212,7 +1212,7 @@ MAC_ADDRESS(0x06fad4, 0x128)
 void combatManager::UpdateArmyGroup(int whichSide)
 {
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        ArmyGroups[whichSide]->m_armies[slot] = eCreatureNone;
+        ArmyGroups[whichSide]->armies[slot] = eCreatureNone;
         ArmyGroups[whichSide]->numTroops[slot] = 0;
     }
 
@@ -1235,7 +1235,7 @@ void combatManager::UpdateArmyGroup(int whichSide)
             || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
             continue;
 
-        ArmyGroups[whichSide]->m_armies[current.origPos] =
+        ArmyGroups[whichSide]->armies[current.origPos] =
             current.armyType;
         ArmyGroups[whichSide]->numTroops[current.origPos] =
             current.numTroops;
@@ -1459,16 +1459,16 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (dest->IsMember(src->armies[i])) {
-            dest->Add(src->m_armies[i], src->numTroops[i], -1);
+            dest->Add(src->armies[i], src->numTroops[i], -1);
             src->Dismiss(i);
         }
     }
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (src->m_armies[i] != eCreatureNone) {
+        if (src->armies[i] != eCreatureNone) {
             for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
-                if (dest->m_armies[j] == eCreatureNone) {
-                    dest->Add(src->m_armies[i], src->numTroops[i], j);
+                if (dest->armies[j] == eCreatureNone) {
+                    dest->Add(src->armies[i], src->numTroops[i], j);
                     src->Dismiss(i);
                 }
             }

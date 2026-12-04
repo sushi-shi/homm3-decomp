@@ -453,14 +453,14 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                 armyGroup guardList;
                 guardList.Initialize();
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (treasure->Guardians.m_armies[i] != eCreatureNone)
-                        guardList.Add(treasure->Guardians.m_armies[i],
+                    if (treasure->Guardians.armies[i] != eCreatureNone)
+                        guardList.Add(treasure->Guardians.armies[i],
                                        treasure->Guardians.numTroops[i], -1);
                 }
                 long numArmies = guardList.GetNumArmies();
                 firstGuardAmount =
                     armyGroup::GetArmySizeName(guardList.numTroops[0], 2);
-                guards = GetArmyName(guardList.m_armies[0], 2);
+                guards = GetArmyName(guardList.armies[0], 2);
                 firstGuard = guards;
                 if (numArmies > 1) {
                     firstGuard = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
@@ -472,7 +472,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                         guards += armyGroup::GetArmySizeName(
                             guardList.numTroops[i], 2);
                         guards += " ";
-                        guards += GetArmyName(guardList.m_armies[i], 2);
+                        guards += GetArmyName(guardList.armies[i], 2);
                     }
                 }
                 msg = format_string((*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
@@ -1224,11 +1224,10 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 std::string prompt;
                 int i;
                 for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (currentGenerator.guards.m_armies[i] != eCreatureNone)
+                    if (currentGenerator.guards.armies[i] != eCreatureNone)
                         break;
                 }
-                TCreatureType guardType =
-                    TCreatureType(currentGenerator.guards.m_armies[i]);
+                TCreatureType guardType = currentGenerator.guards.armies[i];
                 long guardQty = currentGenerator.guards.get_creature_total();
                 OverrideBottomView(BVTYPE_NONE, -1);
                 UpdBottomView(0, 1, 1);
@@ -3414,7 +3413,7 @@ int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         if (current_hero->heroArmy.numTroops[i] > 0) {
             armyCount += current_hero->heroArmy.numTroops[i];
-            int type = current_hero->heroArmy.m_armies[i];
+            TCreatureType type = current_hero->heroArmy.armies[i];
             if (type == creature || type == like)
                 kinCount += current_hero->heroArmy.numTroops[i] * 2;
         }
@@ -4986,10 +4985,10 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     if (human_player) {
         int best = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (bank.guards.m_armies[i] != eCreatureNone
-                && akCreatureTypeTraits[bank.guards.m_armies[i]].AI_value > best) {
-                best = akCreatureTypeTraits[bank.guards.m_armies[i]].AI_value;
-                leaderMonster = TCreatureType(bank.guards.m_armies[i]);
+            if (bank.guards.armies[i] != eCreatureNone
+                && akCreatureTypeTraits[bank.guards.armies[i]].AI_value > best) {
+                best = akCreatureTypeTraits[bank.guards.armies[i]].AI_value;
+                leaderMonster = bank.guards.armies[i];
             }
         }
     }
@@ -5352,7 +5351,7 @@ void advManager::DoWhirlpool(hero* who)
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (who->heroArmy.numTroops[i] > 0) {
             int value = who->heroArmy.numTroops[i]
-                * akCreatureTypeTraits[who->heroArmy.m_armies[i]].baseFightValue;
+                * akCreatureTypeTraits[who->heroArmy.armies[i]].baseFightValue;
             if (value < weakestValue) {
                 weakestArmy = i;
                 weakestValue = value;
@@ -5363,7 +5362,7 @@ void advManager::DoWhirlpool(hero* who)
     if (who->heroArmy.GetNumArmies() > 1) {
         who->heroArmy.numTroops[weakestArmy] >>= 1;
         if (!who->heroArmy.numTroops[weakestArmy])
-            who->heroArmy.m_armies[weakestArmy] = eCreatureNone;
+            who->heroArmy.armies[weakestArmy] = eCreatureNone;
     } else if (who->heroArmy.numTroops[weakestArmy] > 1) {
         who->heroArmy.numTroops[weakestArmy] >>= 1;
     }

@@ -40,10 +40,9 @@ and express the combinations with `|`; it must also review the random level
 producer before replacing a variable mask. Other callers should be found by
 the call identity, not by a global search-and-replace of those integers.
 
-The source's canonical creature sentinel `eCreatureNone` and army group's
-legacy `m_armies` integer view merit a separate typed-boundary review. This
-pass does not change that union representation or collapse absence markers
-from unrelated domains.
+The army roster now stores `TCreatureType` directly. Its empty slots use
+`eCreatureNone`. Map and save readers decode the signed creature ID at the
+file-format boundary. See [the union census](unions.md).
 
 `homm3 constants --name ArtifactClass` also identifies
 `g_rmgQuestArtifactClass = 2` in `src/rmg.cpp`. Both uses mask

@@ -194,7 +194,7 @@ void TQuickTownWindow::initialize_army_display(
     int widgetId = ARMY_1_SPRITE_ID;
     int displaySlot = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        int creature = army_group.m_armies[slot];
+        TCreatureType creature = army_group.armies[slot];
         if (creature == eCreatureNone)
             continue;
 

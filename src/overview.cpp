@@ -356,7 +356,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
                 if (currTown->get_army()
-                            .m_armies[item] != eCreatureNone
+                            .armies[item] != eCreatureNone
                         && currTown->get_army()
                                .numTroops[item] > 0) {
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
@@ -366,7 +366,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID,
                         "cprsmall.def",
                         currTown->get_army()
-                                .m_armies[item] + 2,
+                                .armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
                         MemError();
@@ -404,7 +404,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curBitmap++;
 
                 for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                    if (occupyingHero->heroArmy.m_armies[item] != eCreatureNone
+                    if (occupyingHero->heroArmy.armies[item] != eCreatureNone
                             && occupyingHero->heroArmy.numTroops[item] > 0) {
                         iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                             monsterX[item] + 568,
@@ -412,7 +412,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                             32, 32,
                             rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID,
                             "cprsmall.def",
-                            occupyingHero->heroArmy.m_armies[item] + 2,
+                            occupyingHero->heroArmy.armies[item] + 2,
                             0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                         if (!iconWidgetDynamic[row * 70 + curIcon])
                             MemError();
@@ -638,13 +638,13 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             offsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                if (currHero->heroArmy.m_armies[item] != eCreatureNone
+                if (currHero->heroArmy.armies[item] != eCreatureNone
                         && currHero->heroArmy.numTroops[item] > 0) {
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         offsetToMon * 36 + 28, row * 116 + 101,
                         32, 32,
                         rowWidgetId + item + OVERVIEW_HERO_ARMY_FIRST_ID,
-                        "cprsmall.def", currHero->heroArmy.m_armies[item] + 2,
+                        "cprsmall.def", currHero->heroArmy.armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
                         MemError();
@@ -2181,7 +2181,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currHero->heroArmy.m_armies[
+                        GetArmyName(currHero->heroArmy.armies[
                             codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID],
                                     2));
                 break;
@@ -2194,7 +2194,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currHero->heroArmy.m_armies[
+                        GetArmyName(currHero->heroArmy.armies[
                                         codeY - OVERVIEW_HERO_ARMY_FIRST_ID],
                                     2));
                 break;
@@ -2342,7 +2342,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currTown->get_army().m_armies[
+                        GetArmyName(currTown->get_army().armies[
                             codeY
                             - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID],
                                     2));
@@ -2356,7 +2356,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6:
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currTown->get_army().m_armies[
+                        GetArmyName(currTown->get_army().armies[
                             codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID],
                                     2));
                 break;
@@ -2373,7 +2373,7 @@ void TOverviewWindow::DoRollover(int codeY)
                 sprintf(gText, cHeroScreen[1],
                         GetArmyName(
                             gpGame->GetHero(currTown->occupyingHero)
-                                ->heroArmy.m_armies[
+                                ->heroArmy.armies[
                                     codeY
                                     - OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID],
                             2));
@@ -2391,7 +2391,7 @@ void TOverviewWindow::DoRollover(int codeY)
                 sprintf(gText, cHeroScreen[1],
                         GetArmyName(
                             gpGame->GetHero(currTown->occupyingHero)
-                                ->heroArmy.m_armies[
+                                ->heroArmy.armies[
                                     codeY
                                     - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID],
                             2));

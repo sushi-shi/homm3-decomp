@@ -68,7 +68,7 @@ void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
         if (m_group == NULL) {
             DrawMonster(i, 0);
         } else {
-            int type = m_group->m_armies[i];
+            TCreatureType type = m_group->armies[i];
             if (type != eCreatureNone && m_group->numTroops[i] > 0) {
                 DrawMonster(i, type + 2);
                 sprintf(gText, "%d", m_group->numTroops[i]);

@@ -153,13 +153,13 @@ static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
     long groupsLeft = groups;
     for (; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
-               && currentArmyGroup->m_armies[freeSlot] != eCreatureNone)
+               && currentArmyGroup->armies[freeSlot] != eCreatureNone)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;
         long amount = currentArmyGroup->numTroops[slot] / groupsLeft;
         currentArmyGroup->numTroops[slot] -= amount;
-        currentArmyGroup->Add(currentArmyGroup->m_armies[slot], amount, freeSlot);
+        currentArmyGroup->Add(currentArmyGroup->armies[slot], amount, freeSlot);
     }
 }
 
@@ -226,11 +226,7 @@ void initialize_creature_bank(type_creature_bank& bank,
     }
 
     if (Random(1, 100) <= level->m_upgradeChance) {
-        TCreatureType current = bank.guards.armies[slot];
-        if (gpGame->isBaseCreature(current)) {
-            TCreatureType promoted = bank.guards.armies[slot];
-            int upgraded = gpGame->upgradedCreatureType(promoted);
-            bank.guards.m_armies[slot] = upgraded;
-        }
+        if (gpGame->isBaseCreature(bank.guards.armies[slot]))
+            bank.guards.armies[slot] = gpGame->upgradedCreatureType(bank.guards.armies[slot]);
     }
 }

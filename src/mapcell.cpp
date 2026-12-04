@@ -1326,11 +1326,11 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 signed char creature;
                 infile->read(&creature, sizeof(creature));
-                treasure->Guardians.m_armies[i] = creature;
+                treasure->Guardians.armies[i] = static_cast<TCreatureType>(creature);
             } else {
                 short creature;
                 infile->read(&creature, sizeof(creature));
-                treasure->Guardians.m_armies[i] = creature;
+                treasure->Guardians.armies[i] = static_cast<TCreatureType>(creature);
             }
 
             short amount;
@@ -1569,29 +1569,29 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 // These unchecked creature readers and the BlackBox artifact reader use
 // the canonical scalar operation (Mac 0x121c34).
 MAC_ADDRESS(0x1217a0, 0x6c)
-static int readMapCreatureId(TAbstractFile* infile, int mapVersion)
+static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 {
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         signed char narrow;
         infile->read(&narrow, sizeof(narrow));
-        return narrow;
+        return static_cast<TCreatureType>(narrow);
     }
     short wide;
     wide = readLittleEndianValue<short>(infile);
-    return wide;
+    return static_cast<TCreatureType>(wide);
 }
 
 MAC_ADDRESS(0x12180c, 0x6c)
-static int readSavedCreatureId(TAbstractFile* infile, int saveVersion)
+static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 {
     if (saveVersion < 25) {
         signed char narrow;
         infile->read(&narrow, sizeof(narrow));
-        return narrow;
+        return static_cast<TCreatureType>(narrow);
     }
     short wide;
     wide = readLittleEndianValue<short>(infile);
-    return wide;
+    return static_cast<TCreatureType>(wide);
 }
 
 // DC names int count (sp+0x14) and long number (sp+0x20). Lines
@@ -1733,7 +1733,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     number = charBuffer;
     thisBox.Creatures.Initialize();
     for (x = 0; x < number; ++x) {
-        thisBox.Creatures.m_armies[x] =
+        thisBox.Creatures.armies[x] =
             readMapCreatureId(infile, mapVersion);
 
         count = infile->read(&shortBuffer, sizeof(shortBuffer));
@@ -1888,8 +1888,8 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
     for (i = 0; i < numArmies; ++i) {
-        short creature = thisBox->Creatures.m_armies[i];
-        outfile->write(&creature, 2);
+        short creature = static_cast<short>(thisBox->Creatures.armies[i]);
+        outfile->write(&creature, sizeof(creature));
         short count = thisBox->Creatures.numTroops[i];
         if (static_cast<unsigned>(outfile->write(&count, 2)) < 2)
             return -1;
@@ -2043,7 +2043,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     number = charBuffer;
     thisBox.Creatures.Initialize();
     for (x = 0; x < number; ++x) {
-        thisBox.Creatures.m_armies[x] =
+        thisBox.Creatures.armies[x] =
             readSavedCreatureId(infile, saveVersion);
         count = infile->read(&shortBuffer, sizeof(shortBuffer));
         if (count < sizeof(shortBuffer))
@@ -2669,7 +2669,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     tempTown.bCustomArmies = charBuffer;
     if (tempTown.bCustomArmies) {
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
-            tempTown.townArmy.m_armies[x] =
+            tempTown.townArmy.armies[x] =
                 readMapCreatureId(infile, mapVersion);
 
             count = infile->read(&shortBuffer, sizeof(shortBuffer));
@@ -3079,7 +3079,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         return -1;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        newGarrison.garrisonArmy.m_armies[slot] =
+        newGarrison.garrisonArmy.armies[slot] =
             readMapCreatureId(infile, mapVersion);
 
         short count;

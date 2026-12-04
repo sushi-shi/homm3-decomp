@@ -458,7 +458,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
                 TCreatureType baseType = slot[which].m_type;
                 upgraded = gpGame->upgradedCreatureType(baseType);
 
-                gpGame->GetCurrHero()->heroArmy.m_armies[which] = upgraded;
+                gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)
                     gpCurPlayer->resources[i] -= slot[which].m_cost[i];
             }

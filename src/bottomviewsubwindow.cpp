@@ -704,8 +704,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         // positions. Keep the two-dimensional army_pos table's row boundary.
         int displaySlot = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            int creature = which->get_army().m_armies[i];
-            if (creature == -1)
+            TCreatureType creature = which->get_army().armies[i];
+            if (creature == eCreatureNone)
                 continue;
 
             Widgets.push_back(new iconWidget(g_townArmyCoords[displaySlot][0],

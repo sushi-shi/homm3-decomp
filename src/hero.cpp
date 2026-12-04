@@ -1051,7 +1051,7 @@ void hero::initialize(short index)
                 static_cast<float>(Random(100, 125));
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
-    MEMSET(heroArmy.m_armies, eCreatureNone, sizeof(heroArmy.m_armies), i);
+    MEMSET(heroArmy.armies, eCreatureNone, sizeof(heroArmy.armies), i);
     targetY = -1;
     targetX = -1;
     Level = 1;
@@ -1148,9 +1148,9 @@ void hero::initialize(const HeroExtra* setup)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
             if (heroArmy.numTroops[i] > 0)
-                heroArmy.m_armies[i] = setup->armies[i];
+                heroArmy.armies[i] = setup->armies[i];
             else
-                heroArmy.m_armies[i] = eCreatureNone;
+                heroArmy.armies[i] = eCreatureNone;
         }
     }
 
@@ -1577,7 +1577,7 @@ void hero::UpdateArmies()
     msg.id = MESSAGE_WIDGET;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (heroArmy.m_armies[slot] == eCreatureNone) {
+        if (heroArmy.armies[slot] == eCreatureNone) {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = slot + 0x36;
             msg.extra = widget::WIDGET_DRAWN;
@@ -1593,7 +1593,7 @@ void hero::UpdateArmies()
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = slot + 0x36;
-        msg.extra = heroArmy.m_armies[slot] + 2;
+        msg.extra = heroArmy.armies[slot] + 2;
         heroWin->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
@@ -1617,7 +1617,7 @@ void hero::UpdateArmies()
                 heroWin->WidgetSetStatus(widgetId,
                                                     widget::WIDGET_DRAWN);
         } else if (divideStatus && giHeroScreenSrcIndex >= 0 &&
-                   heroArmy.m_armies[slot] == heroArmy.m_armies[giHeroScreenSrcIndex]) {
+                   heroArmy.armies[slot] == heroArmy.armies[giHeroScreenSrcIndex]) {
             heroWin->WidgetSetStatus(widgetId,
                                                 widget::WIDGET_DRAWN);
         } else {
@@ -2456,41 +2456,41 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
     case ARMY_SLOT_6_ID: {
         int slot = msg->codeY - ARMY_SLOT_0_ID;
         if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-            if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
+            if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
                 sprintf(gText, cHeroScreen[10],
-                        GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                        GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
             else
                 strcpy(gText, cHeroScreen[11]);
         } else if (giHeroScreenSrcIndex == slot) {
             sprintf(gText, cHeroScreen[10],
-                    GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                    GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
         } else if (castleOpen != 0) {
-            if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
+            if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
                 sprintf(gText, cHeroScreen[10],
-                        GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                        GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
             else
                 strcpy(gText, cHeroScreen[11]);
-        } else if (g_currentHero->heroArmy.m_armies[slot] == eCreatureNone) {
+        } else if (g_currentHero->heroArmy.armies[slot] == eCreatureNone) {
             if (divideStatus)
                 sprintf(gText, cHeroScreen[20],
-                        GetArmyName(g_currentHero->heroArmy.m_armies[
+                        GetArmyName(g_currentHero->heroArmy.armies[
                                         giHeroScreenSrcIndex],
                                     2));
             else
                 sprintf(gText, cHeroScreen[12],
-                        GetArmyName(g_currentHero->heroArmy.m_armies[
+                        GetArmyName(g_currentHero->heroArmy.armies[
                                         giHeroScreenSrcIndex],
                                     2));
-        } else if (g_currentHero->heroArmy.m_armies[slot]
-                   == g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex]) {
+        } else if (g_currentHero->heroArmy.armies[slot]
+                   == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
             sprintf(gText, cHeroScreen[19],
-                    GetArmyName(g_currentHero->heroArmy.m_armies[slot], 2));
+                    GetArmyName(g_currentHero->heroArmy.armies[slot], 2));
         } else {
             sprintf(gText, cHeroScreen[13],
-                    GetArmyName(g_currentHero->heroArmy.m_armies[
+                    GetArmyName(g_currentHero->heroArmy.armies[
                                     giHeroScreenSrcIndex],
                                 1),
-                    GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                    GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
         }
         break;
     }
@@ -3579,12 +3579,12 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 long slot = msg.codeY - ARMY_SLOT_0_ID;
                 if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-                    if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone) {
+                    if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->HeroScreenUpdate();
                     }
                 } else if ((rightMouse
-                            && g_currentHero->heroArmy.m_armies[slot]
+                            && g_currentHero->heroArmy.armies[slot]
                                    != eCreatureNone)
                            || (!rightMouse && giHeroScreenSrcIndex == slot)) {
                     divideStatus = 0;
@@ -3598,28 +3598,28 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     SetupHeroView();
                     DrawWindow(true, 0xffff0001, 0xffff);
                 } else if (!rightMouse && castleOpen) {
-                    if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone) {
+                    if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->HeroScreenUpdate();
                     }
                 } else if (!rightMouse) {
                     if ((divideStatus
                          || (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
-                        && (g_currentHero->heroArmy.m_armies[slot] == eCreatureNone
-                            || g_currentHero->heroArmy.m_armies[slot]
+                        && (g_currentHero->heroArmy.armies[slot] == eCreatureNone
+                            || g_currentHero->heroArmy.armies[slot]
                                    == g_currentHero->heroArmy
-                                          .m_armies[giHeroScreenSrcIndex])) {
+                                          .armies[giHeroScreenSrcIndex])) {
                         divideStatus = 0;
                         g_currentHero->heroArmy.SplitArmy(
                             giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
                             0, 0);
-                    } else if (g_currentHero->heroArmy.m_armies[slot]
+                    } else if (g_currentHero->heroArmy.armies[slot]
                                == g_currentHero->heroArmy
-                                      .m_armies[giHeroScreenSrcIndex]) {
+                                      .armies[giHeroScreenSrcIndex]) {
                         g_currentHero->heroArmy.numTroops[slot] +=
                             g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex];
                         g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex] = 0;
-                        g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex] =
+                        g_currentHero->heroArmy.armies[giHeroScreenSrcIndex] =
                             eCreatureNone;
                     } else {
                         g_currentHero->heroArmy.Swap(slot, &g_currentHero->heroArmy,
@@ -4611,7 +4611,7 @@ int hero::CreatureTypeCount(int creatureType)
 {
     int count = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        if (heroArmy.m_armies[slot] == creatureType && heroArmy.numTroops[slot] > 0)
+        if (heroArmy.armies[slot] == creatureType && heroArmy.numTroops[slot] > 0)
             count++;
     }
     return count;
@@ -4623,8 +4623,8 @@ MAC_ADDRESS(0x102fa8, 0x38)
 void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
 {
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        if (heroArmy.m_armies[slot] == sourceCreatureType)
-            heroArmy.m_armies[slot] = destCreatureType;
+        if (heroArmy.armies[slot] == sourceCreatureType)
+            heroArmy.armies[slot] = static_cast<TCreatureType>(destCreatureType);
     }
 }
 
@@ -5729,7 +5729,7 @@ int hero::GetMobility(bool sea_movement) const
     } else {
         int slowest = 20;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            int creature = heroArmy.m_armies[slot];
+            TCreatureType creature = heroArmy.armies[slot];
             if (creature != eCreatureNone) {
                 int speed = akCreatureTypeTraits[creature].speed;
                 if (akHeroSpecificAbilities[id].m_type == eHeroAbilityCreature) {

@@ -1215,7 +1215,7 @@ void create_skeletons(const hero* currentHero, const armyGroup* deadArmy, armyGr
     long skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
     float skeletonHitPointsF = static_cast<float>(skeletonHitPoints);
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        long creature = deadArmy->m_armies[i];
+        TCreatureType creature = deadArmy->armies[i];
         long count = deadArmy->numTroops[i];
         long hitPoints = akCreatureTypeTraits[creature].hitPoints;
         if (hitPoints > skeletonHitPoints)

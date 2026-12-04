@@ -1151,7 +1151,7 @@ void type_creature_quest::takePayment(hero* currentHero)
 {
     for (unsigned i = 0; i < m_types.size(); ++i) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            if (currentHero->heroArmy.m_armies[slot] != m_types[i])
+            if (currentHero->heroArmy.armies[slot] != m_types[i])
                 continue;
             if (currentHero->heroArmy.numTroops[slot] > m_counts[i]) {
                 currentHero->heroArmy.numTroops[slot] -= m_counts[i];

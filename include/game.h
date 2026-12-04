@@ -166,7 +166,7 @@ public:
     char secondarySkill[kNumSecSkillsPerHero];  // +0x28 - movsx, so plain char
     char secondarySkillLevel[kNumSecSkillsPerHero];  // +0x30
     unsigned char bCustomArmies;  // +0x38
-    int armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c
+    TCreatureType armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c, DC HeroExtra (0x3d89)
     short numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x58 - movsx word
     unsigned char GroupFormation;  // +0x66 - no retail body reads it
     unsigned char bCustomArtifacts;  // +0x67

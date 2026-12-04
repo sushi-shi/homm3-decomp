@@ -2170,7 +2170,7 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
     }
 
     if (srcStrip == destStrip && srcIndex == destIndex) {
-        int creatureType = srcStrip->m_group->m_armies[srcIndex];
+        TCreatureType creatureType = srcStrip->m_group->armies[srcIndex];
         sprintf(townText, cTownCommand[4], GetArmyName(creatureType, 2));
         command = 1;
         return;
@@ -2182,8 +2182,8 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
         return;
     }
 
-    int anchorId = destStrip->m_group->m_armies[destIndex];
-    int selId = srcStrip->m_group->m_armies[srcIndex];
+    TCreatureType anchorId = destStrip->m_group->armies[destIndex];
+    TCreatureType selId = srcStrip->m_group->armies[srcIndex];
     if (anchorId == selId && selOwner == destStrip->m_owner) {
         if (splitEnabled) {
             sprintf(townText, cTownCommand[0],
@@ -2202,14 +2202,14 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
     }
 
     if (splitEnabled) {
-        if (anchorId == -1) {
+        if (anchorId == eCreatureNone) {
             sprintf(townText, cTownCommand[3],
                     GetArmyName(selId, 1));
             command = 5;
             return;
         }
     } else {
-        if (anchorId == -1) {
+        if (anchorId == eCreatureNone) {
             if (restricted) {
                 strcpy(townText, cTownCommand[5]);
                 return;
@@ -2387,7 +2387,7 @@ void townManager::SetCommandAndText(message& msg)
         if (srcIndex == -2 || srcIndex < 0) {
             strcpy(townText, cTownCommand[3]);
         } else {
-            int creatureType = srcStrip->m_group->m_armies[srcIndex];
+            TCreatureType creatureType = srcStrip->m_group->armies[srcIndex];
             sprintf(townText, cTownCommand[0], GetArmyName(creatureType, 2));
         }
         break;
@@ -2527,14 +2527,14 @@ void townManager::select_army(strip* whichStrip, long i,
     currStrip = whichStrip;
     currIndex = i;
 
-    if (!whichStrip->m_group || whichStrip->m_group->m_armies[i] < 0) {
+    if (!whichStrip->m_group || whichStrip->m_group->armies[i] < 0) {
         strcpy(townText, cTownCommand[11]);
         command = -2;
         return;
     }
 
     const char* name = GetArmyName(
-        currStrip->m_group->m_armies[currIndex],
+        currStrip->m_group->armies[currIndex],
         currStrip->m_group->numTroops[currIndex]);
 
     if (join_dialog) {
@@ -2752,7 +2752,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
         strcpy(gText, GetArmyName(
-            g_creatureArmies[codeY - CREATURE_P0].m_armies[
+            g_creatureArmies[codeY - CREATURE_P0].armies[
                 g_creatureWidgetMap1[codeY - CREATURE_P0]], 2));
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
@@ -3825,7 +3825,7 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
         if (mgr->srcIndex == -2) {
             strcpy(mgr->townText, cTownCommand[3]);
         } else {
-            int creature = mgr->srcStrip->m_group->m_armies[mgr->srcIndex];
+            TCreatureType creature = mgr->srcStrip->m_group->armies[mgr->srcIndex];
             sprintf(mgr->townText, cTownCommand[0],
                     GetArmyName(creature, 2));
         }
@@ -3865,7 +3865,7 @@ MAC_ADDRESS(0x1cc8ac, 0x78)
 void type_garrison_base_window::ViewArmy()
 {
     strip* thisStrip = gpTownManager->currStrip;
-    if (thisStrip->m_group->m_armies[gpTownManager->currIndex] != -1)
+    if (thisStrip->m_group->armies[gpTownManager->currIndex] != eCreatureNone)
         gpGame->ViewArmy(*thisStrip->m_group, gpTownManager->currIndex, thisStrip->m_thisHero, NULL, 119, 20, false, true);
 }
 
@@ -3963,8 +3963,7 @@ int type_garrison_base_window::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             if (msg.codeY == DIVIDE_BUTTON_ID) {
                 townManager* mgr = gpTownManager;
-                TCreatureType creature = TCreatureType(
-                    mgr->srcStrip->m_group->m_armies[mgr->srcIndex]);
+                TCreatureType creature = mgr->srcStrip->m_group->armies[mgr->srcIndex];
                 mgr->divideStatus = 1;
                 gpTownManager->garrisonStrip->Draw(creature);
                 gpTownManager->heroStrip->Draw(creature);
@@ -4008,13 +4007,13 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     } else {
         int i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (monsters->m_armies[i] != eCreatureNone)
+            if (monsters->armies[i] != eCreatureNone)
                 break;
         }
 
         title = format_string(
             GameText->GetText(GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT),
-            GetArmyName(monsters->m_armies[i], monsters->numTroops[i]));
+            GetArmyName(monsters->armies[i], monsters->numTroops[i]));
     }
 
     widget* newWidget = new textWidget(0, 20, width, 30, title.c_str(),
@@ -5431,8 +5430,8 @@ building_popup:
                             break;
                         }
                         if (currStrip->m_group
-                            && currStrip->m_group->m_armies[currIndex]
-                                   != -1) {
+                            && currStrip->m_group->armies[currIndex]
+                                   != eCreatureNone) {
                             gpGame->ViewArmy(*currStrip->m_group,
                                              currIndex,
                                              currStrip->m_thisHero,
@@ -5459,7 +5458,7 @@ building_popup:
                 // redrawing both strips (retail 0x5d481a).
                 divideStatus = 1;
                 TCreatureType creatureType =
-                    TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
+                    srcStrip->m_group->armies[srcIndex];
                 garrisonStrip->Draw(creatureType);
                 heroStrip->Draw(creatureType);
                 break;
@@ -5612,11 +5611,11 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         if (gpCurPlayer->IsLocalHuman()) {
             if (destStrip != srcStrip) {
                 armyGroup* destGroup = destStrip->m_group;
-                int creature = srcStrip->m_group->m_armies[srcIndex];
-                if (destGroup->m_armies[destIndex] != creature) {
+                TCreatureType creature = srcStrip->m_group->armies[srcIndex];
+                if (destGroup->armies[destIndex] != creature) {
                     int i;
                     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                        if (destGroup->m_armies[i] == creature)
+                        if (destGroup->armies[i] == creature)
                             break;
                     }
                     if (i < armyGroup::ARMY_GROUP_SLOT_COUNT)
@@ -5625,7 +5624,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
             }
             destStrip->m_group->numTroops[destIndex]
                 += srcStrip->m_group->numTroops[srcIndex];
-            srcStrip->m_group->m_armies[srcIndex] = -1;
+            srcStrip->m_group->armies[srcIndex] = eCreatureNone;
             srcStrip->m_group->numTroops[srcIndex] = 0;
             ResetStrips();
         }
@@ -5790,7 +5789,7 @@ void townManager::RedrawTownScreen()
     TCreatureType creature = eCreatureNone;
     if (divideStatus)
     {
-        creature = TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
+        creature = srcStrip->m_group->armies[srcIndex];
     }
     townBank->Update(true, false);
     garrisonStrip->DrawIcons(0, creature);
@@ -8220,14 +8219,14 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
             town* t = gpGame->GetTown(gpGame->player[playerIndex].towns[i]);
             for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
-                if (t->get_army().m_armies[index2] != -1
+                if (t->get_army().armies[index2] != eCreatureNone
                     && t->get_army().numTroops[index2] > 0
-                    && akCreatureTypeTraits[t->get_army().m_armies[index2]]
+                    && akCreatureTypeTraits[t->get_army().armies[index2]]
                                .AI_value
                            > iBestMonsterValue) {
-                    iBestMonster = t->get_army().m_armies[index2];
+                    iBestMonster = t->get_army().armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
-                        t->get_army().m_armies[index2]].AI_value;
+                        t->get_army().armies[index2]].AI_value;
                     g_creatureArmies[column] = t->get_army();
                     g_creatureWidgetMap1[column] = index2;
                 }
@@ -8236,14 +8235,14 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
             hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
             for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
-                if (h->heroArmy.m_armies[index2] != -1
+                if (h->heroArmy.armies[index2] != eCreatureNone
                     && h->heroArmy.numTroops[index2] > 0
-                    && akCreatureTypeTraits[h->heroArmy.m_armies[index2]]
+                    && akCreatureTypeTraits[h->heroArmy.armies[index2]]
                                .AI_value
                            > iBestMonsterValue) {
-                    iBestMonster = h->heroArmy.m_armies[index2];
+                    iBestMonster = h->heroArmy.armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
-                        h->heroArmy.m_armies[index2]].AI_value;
+                        h->heroArmy.armies[index2]].AI_value;
                     g_creatureArmies[column] = h->heroArmy;
                     g_creatureWidgetMap1[column] = index2;
                 }

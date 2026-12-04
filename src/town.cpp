@@ -567,7 +567,7 @@ town::town()
     playerOwner = -1;
     garrisonHero = -1;
     int slot;
-    MEMSET(town_army.m_armies, -1, sizeof(town_army.m_armies), slot);
+    MEMSET(town_army.armies, eCreatureNone, sizeof(town_army.armies), slot);
     summoningType = eCreatureNone;
     builtThisTurn = 0;
     ManaVortexFull = 1;
@@ -1562,21 +1562,21 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
             current_town->get_army().numTroops[slot] =
                 town_setup->townArmy.numTroops[slot];
             if (current_town->get_army().numTroops[slot] > 0) {
-                int troop = town_setup->townArmy.m_armies[slot];
-                if (troop <= -2) {
-                    int tier = (-2 - troop) / 2;
+                TCreatureType troop = town_setup->townArmy.armies[slot];
+                if (troop <= randomBaseCreatureLevel1) {
+                    int tier = (randomBaseCreatureLevel1 - troop) / 2;
                     if (troop & 1)
                         tier += TOWN_DWELLING_COUNT;
                     troop = gDwellingType[current_town->townType][tier];
                 }
-                current_town->get_army().m_armies[slot] = troop;
+                current_town->get_army().armies[slot] = troop;
             } else {
-                current_town->get_army().m_armies[slot] = -1;
+                current_town->get_army().armies[slot] = eCreatureNone;
             }
         }
     } else {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            current_town->get_army().m_armies[slot] = -1;
+            current_town->get_army().armies[slot] = eCreatureNone;
             current_town->get_army().numTroops[slot] = 0;
         }
         if (current_town->playerOwner < 0) {

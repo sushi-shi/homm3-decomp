@@ -1461,9 +1461,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
 
     currentHero->heroArmy.Initialize();
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (sourceHero->heroArmy.m_armies[slot] != -1
-            && m_crossoverCreatures[sourceHero->heroArmy.m_armies[slot]]) {
-            currentHero->heroArmy.Add(sourceHero->heroArmy.m_armies[slot],
+        if (sourceHero->heroArmy.armies[slot] != eCreatureNone
+            && m_crossoverCreatures[sourceHero->heroArmy.armies[slot]]) {
+            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[slot],
                                   sourceHero->heroArmy.numTroops[slot], -1);
         }
     }

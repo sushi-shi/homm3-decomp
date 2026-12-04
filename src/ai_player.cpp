@@ -4880,8 +4880,8 @@ long type_shooter_bonus_artifact::get_value(const hero* owner, unsigned char, un
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        int type = owner->heroArmy.m_armies[i];
-        if (type != -1
+        TCreatureType type = owner->heroArmy.armies[i];
+        if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy))
             total += akCreatureTypeTraits[type].AI_value * owner->heroArmy.numTroops[i];
     }
@@ -4903,7 +4903,7 @@ long type_angelic_alliance_artifact::get_value(
         for (int heroSlot = 0;
              heroSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++heroSlot) {
-            int creature = currentHero->heroArmy.m_armies[heroSlot];
+            TCreatureType creature = currentHero->heroArmy.armies[heroSlot];
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
@@ -4921,7 +4921,7 @@ long type_angelic_alliance_artifact::get_value(
         for (int townSlot = 0;
              townSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++townSlot) {
-            int creature = townArmy.m_armies[townSlot];
+            TCreatureType creature = townArmy.armies[townSlot];
             if (creature == eCreatureNone)
                 continue;
             int alignment = gpGame->getAlignment(creature);
@@ -4975,8 +4975,8 @@ long type_elixir_of_life_artifact::get_value(const hero* owner, unsigned char, u
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        int type = owner->heroArmy.m_armies[i];
-        if (type != -1 && (akCreatureTypeTraits[type].attributes & creatureAlive))
+        TCreatureType type = owner->heroArmy.armies[i];
+        if (type != eCreatureNone && (akCreatureTypeTraits[type].attributes & creatureAlive))
             total += akCreatureTypeTraits[type].AI_value * owner->heroArmy.numTroops[i];
     }
     return total / 8;
