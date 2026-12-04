@@ -3199,6 +3199,7 @@ void SCampaign::save(TAbstractFile* outfile)
     outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
     writeValue<char>(outfile, m_mapScores.size());
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
     {
         for (index = 0; index < m_mapScores.size();
              ++index) {
@@ -3207,6 +3208,7 @@ void SCampaign::save(TAbstractFile* outfile)
     }
 
     writeValue<char>(outfile, carryover_pool.size());
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
     {
         for (index = 0; index < carryover_pool.size(); ++index) {
             std::vector<hero>& heroPool = getCrossoverHeroes(index);
@@ -3217,6 +3219,7 @@ void SCampaign::save(TAbstractFile* outfile)
                 heroPool[whichHero].save(outfile);
 
             std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(index);
+            // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
             {
                 int intBuffer = artifactPool.size();
                 outfile->write(&intBuffer, 2);
@@ -3231,6 +3234,7 @@ void SCampaign::save(TAbstractFile* outfile)
     }
 
     writeValue<char>(outfile, assigned_carryover.size());
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
     {
         for (index = 0; index < assigned_carryover.size();
              ++index) {

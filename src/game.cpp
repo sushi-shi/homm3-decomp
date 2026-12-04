@@ -5329,6 +5329,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
     }
 
     case eVCUpgradeTown: {
+        // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.08)
         {
             int intBuffer;
             infile->read(&intBuffer, sizeof(char));

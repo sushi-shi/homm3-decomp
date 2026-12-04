@@ -1425,6 +1425,7 @@ void type_river_map::setTile(const TTilePoint& point, const TRmgTerrainTile& til
     item.m_tileData.m_riverJoinTarget = present;
     if (tile.m_terrain != 0) {
         TRmgPoint nearby;
+        // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
         {
             TRmgZoneBounds bounds;
             bounds.m_minimumX = max(static_cast<int>(point.m_x) - 1, 0);
@@ -1438,6 +1439,7 @@ void type_river_map::setTile(const TTilePoint& point, const TRmgTerrainTile& til
                 }
             }
         }
+        // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
         {
             TRmgZoneBounds bounds;
             bounds.m_minimumX = max(static_cast<int>(point.m_x) - 2, 0);
@@ -1979,6 +1981,7 @@ void type_monster::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.87)
     {
         int intBuffer = 0;
         outfile->write(&intBuffer, sizeof(short));
@@ -2264,6 +2267,7 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
         writeValue<char>(outfile, m_resourceType);
         writeValue<int>(outfile, m_resourceCount);
     }
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.93)
     {
         int reserved = 0;
         outfile->write(&reserved, sizeof(short));
@@ -2343,6 +2347,7 @@ void type_scholar::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, -1);
     writeValue<char>(outfile, 0);
     writeValue<int>(outfile, 0);
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.83)
     {
         int reserved = 0;
         outfile->write(&reserved, sizeof(short));
@@ -2355,6 +2360,7 @@ void type_shrine::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     writeValue<char>(outfile, -1);
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.81)
     {
         int reserved = 0;
         outfile->write(&reserved, sizeof(short));
@@ -2369,6 +2375,7 @@ void type_spell_scroll::write(TAbstractFile* outfile, int version)
     type_object::write(outfile, version);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, m_spell);
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.83)
     {
         int reserved = 0;
         outfile->write(&reserved, sizeof(short));
@@ -4457,6 +4464,7 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.77)
     {
         int color = m_objectPrototypes[BORDER_TENT].size();
         m_disabledKeyTents.resize(color);
@@ -6208,6 +6216,7 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     int height = bounds.m_maximumY - bounds.m_minimumY;
     unsigned char* mask = new unsigned char[width * height];
     TRmgMapPosition point;
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 73.96)
     {
         int terrain = rand() % 6;
         type_random_map map(m_map.getMapItem(0, 0, level),
@@ -6506,6 +6515,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 
                 unsigned char found = 0;
                 TRmgZoneBounds bounds;
+                // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
                 {
                     int row = position.m_y;
                     TRmgPoint lower(position.m_x - 1, row - 1);
@@ -6544,6 +6554,7 @@ void type_random_map_generator::repairWaterZoneBorders()
                 if (!found || zone->m_templateZone->findConnection(destinationZone))
                     continue;
 
+                // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
                 {
                     int row = position.m_y;
                     TRmgPoint lower(position.m_x - 1, row - 1);
@@ -6565,6 +6576,7 @@ void type_random_map_generator::repairWaterZoneBorders()
                     }
                 }
 
+                // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
                 {
                     int row = position.m_y;
                     TRmgPoint lower(position.m_x - 2, row - 2);
@@ -7344,6 +7356,7 @@ unsigned char type_random_map_generator::createShipyardConnection(
     TRmgObjectPropertiesRef* properties = m_objectPrototypes[SHIPYARD][prototypeIndex];
     TObjectType* prototype = properties->m_prototype;
     TRmgMapPosition nearby;
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope re-declares bounds/position beside the caller's locals (not measured)
     {
         TRmgZoneBounds bounds = source->m_bounds;
         TRmgMapPosition position;
@@ -11085,6 +11098,7 @@ unsigned char type_random_map_generator::writeMap(TAbstractFile* outfile)
     }
     if (m_progress)
         m_progress->advance(2000);
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.91)
     {
         int reserved = 0;
         unsigned char result = outfile->write(&reserved, sizeof(reserved)) == sizeof(reserved);
@@ -11114,30 +11128,25 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
     int bit;
     int x;
     int y;
-    {
-        unsigned char mask[6];
-        memset(mask, 0, sizeof(mask));
-        bit = 0;
-        for (y = 6; y--;)
-            for (x = 7; x >= 0; --x) {
-                if (prototype->getBCellPassable(x, y))
-                    mask[bit / 8] |= 1 << (bit % 8);
-                ++bit;
-            }
-        outfile->write(mask, sizeof(mask));
-    }
-    {
-        unsigned char mask[6];
-        memset(mask, 0, sizeof(mask));
-        bit = 0;
-        for (y = 6; y--;)
-            for (x = 7; x >= 0; --x) {
-                if (prototype->getBCellTrigger(x, y))
-                    mask[bit / 8] |= 1 << (bit % 8);
-                ++bit;
-            }
-        outfile->write(mask, sizeof(mask));
-    }
+    unsigned char mask[6];
+    memset(mask, 0, sizeof(mask));
+    bit = 0;
+    for (y = 6; y--;)
+        for (x = 7; x >= 0; --x) {
+            if (prototype->getBCellPassable(x, y))
+                mask[bit / 8] |= 1 << (bit % 8);
+            ++bit;
+        }
+    outfile->write(mask, sizeof(mask));
+    memset(mask, 0, sizeof(mask));
+    bit = 0;
+    for (y = 6; y--;)
+        for (x = 7; x >= 0; --x) {
+            if (prototype->getBCellTrigger(x, y))
+                mask[bit / 8] |= 1 << (bit % 8);
+            ++bit;
+        }
+    outfile->write(mask, sizeof(mask));
     terrainMask[0] = 0;
     terrainMask[1] = 0;
     int terrain;

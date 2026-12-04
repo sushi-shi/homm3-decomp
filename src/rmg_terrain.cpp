@@ -1038,6 +1038,7 @@ VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
 void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
 {
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (non-exact paintPoint: removal 99.09 against MAX 99.62)
     {
         s32 frame = selectBaseFrame(point, m_paintTerrain);
         setTile(point, TRmgTerrainTile(m_paintTerrain, frame));

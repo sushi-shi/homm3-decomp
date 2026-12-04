@@ -247,6 +247,7 @@ void type_quest::save(TAbstractFile* file)
 {
     writeValue<unsigned char>(file, m_seerHut);
     writeValue<unsigned char>(file, static_cast<unsigned char>(m_textVariant));
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: type_quest::save 99.22, the derived quest writers that inline it 97.69..99.49)
     {
         int extra = m_limit;
         writeLittleEndianValue(file, extra);
@@ -1059,6 +1060,7 @@ MAC_ADDRESS(0x166bdc, 0xac)
 void type_artifact_quest::load(TAbstractFile* file, int version)
 {
     int i;
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.95)
     {
         int count;
         file->read(&count, sizeof(unsigned char));
@@ -1080,6 +1082,7 @@ MAC_ADDRESS(0x166c88, 0xc0)
 void type_artifact_quest::loadFromMap(TAbstractFile* file)
 {
     int i;
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.95)
     {
         int count;
         file->read(&count, sizeof(unsigned char));
@@ -1294,6 +1297,7 @@ MAC_ADDRESS(0x16797c, 0x138)
 void type_creature_quest::load(TAbstractFile* file, int version)
 {
     int i;
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.93)
     {
         int count;
         file->read(&count, sizeof(unsigned char));
@@ -1319,6 +1323,7 @@ MAC_ADDRESS(0x167ab4, 0x134)
 void type_creature_quest::loadFromMap(TAbstractFile* file)
 {
     int i;
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.93)
     {
         int count;
         file->read(&count, sizeof(unsigned char));
@@ -1904,6 +1909,7 @@ VA(0x00573480, 0x52)
 MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
 int TQuestGuard::load(TAbstractFile* infile, int saveVersion)
 {
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal with the visited scope: 94.14)
     {
         unsigned char questType;
         infile->read(&questType, sizeof(questType));
@@ -1911,6 +1917,7 @@ int TQuestGuard::load(TAbstractFile* infile, int saveVersion)
         if (m_quest)
             m_quest->load(infile, saveVersion);
     }
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal with the quest-type scope: 94.14)
     {
         unsigned char visited;
         int result = infile->read(&visited, sizeof(visited));
@@ -1949,6 +1956,7 @@ int TQuestGuard::save(TAbstractFile* outfile)
         m_quest->save(outfile);
     }
 
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.73)
     {
         unsigned char visited = m_visitedPlayers;
         return outfile->write(&visited, sizeof(visited));
@@ -2358,6 +2366,7 @@ int TSeerHut::save(TAbstractFile* outfile)
 
     writeValue<unsigned char>(outfile, CompletedByPlayer);
     writeValue<unsigned char>(outfile, m_visitedPlayers);
+    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.82)
     {
         unsigned char value = NameIndex;
         return outfile->write(&value, sizeof(value));
