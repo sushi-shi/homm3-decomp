@@ -19,10 +19,8 @@
 #include "editor/FormattedString.h"
 #include "editor/GameResource.h"
 #include "editor/GDIObjectSelector.h"
-#include "editor/Hero.h"
 #include "editor/MemoryDC.h"
 #include "editor/Player.h"
-#include "editor/Town.h"
 #include "campaign_editor/CampaignDoc.h"
 #include "campaign_editor/CampaignEditor.h"
 #include "campaign_editor/CampaignEditorText.h"
@@ -32,6 +30,9 @@
 
 bool InitializeArtifactTraitsTable();
 unsigned char InitializeCreatureTypeTraitsTable();
+void InitializePrimarySkillTraitsTable();
+void InitializeSkillMasteryTraitsTable();
+void InitializeTownTypeTraitsTable();
 
 // The product version from the executable's version resource (US English,
 // Unicode or Windows code page), empty without one.

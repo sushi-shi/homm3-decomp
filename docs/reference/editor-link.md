@@ -350,13 +350,19 @@ The other objects do not move under any model. "(bytes)":
   It is one of the C++ objects of the Rich header (retail 154 at C2 8447).
 - Linked (2026-12-04): code-order 135 -> 131, rich 27 -> 26; code-exact,
   code-unplaced, code-absent, data and imports unchanged.
-- Open source facts, not the header: `CampaignEditor` (`CWnd::BeginModalState`
-  and `EndModalState`, retail 0x404cd0 in the object's tail) and
-  `CampaignDoc` (`CDocument::IsModified`, `SetModifiedFlag`) need 32 to 69 KB
-  less of the source's own stream ahead of their tails than this tree's
-  sources give: the originals read fewer inline bodies after `stdafx.h`. The
-  first is h3ccmped's one import difference (`EnableWindow`, pulled by
-  `BeginModalState`). `CampaignDoc`'s `??_ETGzDeflatedScenarioMap` (0x416e90)
+- `CampaignEditor.cpp` uses three trait table initializers from the editor's
+  hero and town units. With their function declarations alone, VC6 emits
+  `CWnd::BeginModalState` and `EndModalState` in sections 325 and 327 near
+  the object's tail, where retail has them at 0x404cd0 and 0x404ce0.
+  Including both class definitions emits them in sections 113 and 115. The
+  95 nonempty `.text` sections have the same bytes across both builds.
+  The lighter includes also bring `CBitmap::GetRuntimeClass` forward.
+  Together these changes reproduce the pull order of all 398 surviving
+  named imports in retail's hint/name table. With the class headers,
+  `EnableWindow` came early and the six USER32 imports from `wingdi.obj`
+  came late. The original location of the three declarations is unknown.
+- `CampaignDoc` still defers `CDocument::IsModified` and `SetModifiedFlag`
+  differently from retail. Its `??_ETGzDeflatedScenarioMap` (0x416e90)
   and `ScenarioPropsCrossoverPage`'s `bitset<145>::_Tidy` (0x42a9d0) come out
   early under the header.
 
