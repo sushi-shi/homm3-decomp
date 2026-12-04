@@ -86,3 +86,22 @@ typed row. The raw `Grab` copy can keep both rows as byte pointers.
 pixels, as recorded at DC 0x51310. The game board admits the 29 written
 casts in bitmap16.cpp and the 32 in winmgr.cpp at these boundaries.
 The editor boards count their editor-specific trees.
+
+### Map cell tileset bitfields
+
+`NewmapCell::GroundSet`, `RiverSet` and `RoadSet` are `TTerrainType`,
+`TRiverType` and `TRoadType` bitfields. Dreamcast's bitfield records for the
+three (types 0x3e11, 0x3e13, 0x3e15) name three distinct non-primitive base
+types, where `GroundIndex`, `RiverIndex` and `RoadIndex` name `int`. The
+linker left a bitfield's non-primitive base index module-local, so it
+resolves to an unrelated record of the merged table. The 28 such records
+are the map records' artifact, spell, skill, resource, creature, price and
+object-type fields, one index per domain within a module (0x170b for the
+resource of `MapArtifactInfo`, the garden, the wagon and the windmill); no
+count or index field has one. In puzzlewindow's
+module the same three indices type `type_AI_puzzle_tile`'s `terrain`,
+`river` and `road`, which its constructor assigns from the cell, and
+`CalcTerrainCost` (DC 0x9f034) takes the road and terrain enums. With the
+fields typed, findpath's ten casts at the `CalcTerrainCost` calls are gone;
+`readMapLayer` and `loadMapLayer` convert the six file bytes where they
+enter the cell and carry the board's marker.

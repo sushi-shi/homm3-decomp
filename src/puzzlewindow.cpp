@@ -267,15 +267,17 @@ int TPuzzleWindow::UpdatePuzzle(int full)
 // Retail preserves the Dreamcast record's four packed allocation units:
 // a 10-bit object type, two signed four-bit object offsets, three terrain
 // descriptors, and the diggable/grail/visible flag trio. DC type0x3fbd
-// records the offset and flag fields as plain char bitfields. Alignment
-// padding is implicit; naming padding arrays emits extra copy helpers.
+// records the offset and flag fields as plain char bitfields and gives
+// terrain, river and road the base types of NewmapCell's GroundSet, RiverSet
+// and RoadSet (mapcell.h). Alignment padding is implicit; naming padding
+// arrays emits extra copy helpers.
 struct type_AI_puzzle_tile {
     int object_type : 10;
     char object_x : 4;
     char object_y : 4;
-    int terrain : 5;
-    int river : 4;
-    int road : 4;
+    TTerrainType terrain : 5;
+    TRiverType river : 4;
+    TRoadType road : 4;
     char diggable : 1;
     char has_grail : 1;
     char visible : 1;
@@ -298,9 +300,9 @@ type_AI_puzzle_tile::type_AI_puzzle_tile()
     visible = 0;
     object_x = -1;
     object_y = -1;
-    terrain = -1;
-    river = 0;
-    road = 0;
+    terrain = eTerrainNone;
+    river = eRiverNone;
+    road = eRoadNone;
     diggable = 1;
 }
 

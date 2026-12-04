@@ -864,19 +864,19 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
             char charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->GroundSet = charBuffer;
+            thisCell->GroundSet = static_cast<TTerrainType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
             thisCell->GroundIndex = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->RiverSet = charBuffer;
+            thisCell->RiverSet = static_cast<TRiverType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
             thisCell->RiverIndex = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->RoadSet = charBuffer;
+            thisCell->RoadSet = static_cast<TRoadType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
             thisCell->RoadIndex = charBuffer;
@@ -1113,19 +1113,19 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             signed char value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->GroundSet = value;
+            thisCell->GroundSet = static_cast<TTerrainType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
             thisCell->GroundIndex = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->RiverSet = value;
+            thisCell->RiverSet = static_cast<TRiverType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
             thisCell->RiverIndex = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->RoadSet = value;
+            thisCell->RoadSet = static_cast<TRoadType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
             thisCell->RoadIndex = value;

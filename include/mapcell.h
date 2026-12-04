@@ -865,19 +865,26 @@ public:
     // all at DC offset 4, RoadSet/RoadIndex at DC offset 8 - and retail
     // corroborates the two the code reaches: GroundSet is the terrain
     // and RoadSet indexes findpath's four-entry road-row table.
-    // The DC bitfield base-type references for GroundSet and RoadSet
-    // resolve to unrelated types in the merged debug table. Complete reads
-    // signed eight-bit fields, and CalcTerrainCost takes the corresponding
-    // terrain and road enums at its interface.
+    // The three tileset fields are enum bitfields. Dreamcast's bitfield
+    // records for GroundSet, RiverSet and RoadSet (type 0x3e11, 0x3e13,
+    // 0x3e15) name three distinct non-primitive base types where the three
+    // index fields name int; the linker left such an index module-local, as
+    // for the map records' artifact, spell, skill and resource fields
+    // (MapArtifactInfo's guard and resource_price). In puzzlewindow's module
+    // the same three indices type type_AI_puzzle_tile's terrain, river and
+    // road, which its constructor assigns from these fields, and
+    // CalcTerrainCost takes TRoadType and TTerrainType (DC 0x9f034), its
+    // terrain local included. An enum bitfield is signed under VC6, so
+    // Complete's sign-extending reads are unchanged.
     // The equality compare in check_shipyard_square stays a BYTE
     // compare through the bitfield: VC6 folds
     // `field == small_constant` on a byte-aligned 8-bit field into
     // `cmp byte ptr`, so the slice costs nothing there.
-    int GroundSet : 8;
+    TTerrainType GroundSet : 8;
     int GroundIndex : 8;
-    int RiverSet : 8;
+    TRiverType RiverSet : 8;
     int RiverIndex : 8;
-    int RoadSet : 8;
+    TRoadType RoadSet : 8;
     int RoadIndex : 8;
     // Dreamcast gives RoadSet/RoadIndex eight bits each in the unit at +8,
     // then starts cellFlags at +0xc. NH3API confirms that +0xa and +0xb are
@@ -937,11 +944,11 @@ public:
     MAC_ADDRESS(0x11f354, 0x80)
     NewmapCell()
     {
-        GroundSet = 0;
+        GroundSet = eTerrainDirt;
         GroundIndex = 0;
-        RiverSet = 0;
+        RiverSet = eRiverNone;
         RiverIndex = 0;
-        RoadSet = 0;
+        RoadSet = eRoadNone;
         RoadIndex = 0;
         cellFlags = 0;
         type = NOTHING;

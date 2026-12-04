@@ -147,8 +147,8 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
     DATA(0x0063e5f0) static const float diagonalCost = 1.4142135f;
     DATA(0x006778ac) static int magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
 
-    TTerrainType terrain = static_cast<TTerrainType>(cell->GroundSet);
-    TRoadType road = static_cast<TRoadType>(cell->RoadSet);
+    TTerrainType terrain = cell->GroundSet;
+    TRoadType road = cell->RoadSet;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
     TAdventureObjectType special = cell->get_special_terrain();
@@ -193,8 +193,8 @@ int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                        TSkillMastery water_walking, unsigned char hasNomad)
 {
     return CalcTerrainCost(cell, 0, points_left, iPathfinding,
-                           static_cast<TRoadType>(cell->RoadSet), flying, water_walking,
-                           static_cast<TTerrainType>(cell->GroundSet), hasNomad);
+                           cell->RoadSet, flying, water_walking,
+                           cell->GroundSet, hasNomad);
 }
 
 // Dreamcast findpath.cpp:237/239 calls game::get_cell twice, then Hero.h
@@ -219,7 +219,7 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
         waterWalking = flying = eMasteryInvalid;
     TSkillMastery mastery = current_hero->get_secondary_skill(eSecSkillPathfinding);
     return CalcTerrainCost(from, direction, move_left, mastery,
-                           static_cast<TRoadType>(dest->RoadSet), flying, waterWalking,
+                           dest->RoadSet, flying, waterWalking,
                            current_hero->heroArmy.GetNativeTerrain(),
                            current_hero->heroArmy.get_creature_total(
                                eCreatureNomad) > 0);
@@ -501,7 +501,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                          TTerrainType native_terrain)
 {
     const NewmapCell* const srcCell = gpAdvManager->GetCell(source);
-    TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->GroundSet);
+    TTerrainType sourceTerrain = srcCell->GroundSet;
     unsigned char hasNomad =
         current_hero->heroArmy.get_creature_total(eCreatureNomad) > 0;
 
@@ -542,7 +542,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                    eMasteryInvalid, eTerrainNone, hasNomad);
         } else {
             cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                   iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                   iPathfinding, destCell->RoadSet,
                                    dest.flying ? flight_level : eMasteryInvalid,
                                    dest.water_walking ? water_walk_level
                                                            : eMasteryInvalid,
@@ -560,7 +560,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 dest.move_left = land_movement;
             if (dest.flying || dest.water_walking)
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                       iPathfinding, destCell->RoadSet,
                                        eMasteryInvalid, eMasteryInvalid, native_terrain, hasNomad);
             dest.flying = 0;
             dest.water_walking = 0;
@@ -714,7 +714,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     continue;
                 dest.flying = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                       iPathfinding, destCell->RoadSet,
                                        flight_level,
                                        dest.water_walking
                                            ? water_walk_level : eMasteryInvalid,
@@ -770,7 +770,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     dest.adjusted_cost += 500;
                 dest.water_walking = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                       iPathfinding, destCell->RoadSet,
                                        dest.flying ? flight_level : eMasteryInvalid,
                                        water_walk_level, native_terrain,
                                        hasNomad);
@@ -780,7 +780,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     dest.adjusted_cost += 500;
                 dest.flying = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
-                                       iPathfinding, static_cast<TRoadType>(destCell->RoadSet),
+                                       iPathfinding, destCell->RoadSet,
                                        flight_level,
                                        dest.water_walking
                                            ? water_walk_level : eMasteryInvalid,
