@@ -4,23 +4,23 @@ sign	-Wsign-compare	include/campaign_editor/RawStream.h	47	comparison of integer
 sign	-Wsign-compare	include/campaign_editor/RawStream.h	57	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < sizeof(T))	
 sign	-Wsign-compare	include/campaign_editor/RawStream.h	122	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < count)	
 sign	-Wsign-compare	include/campaign_editor/RawStream.h	132	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < sizeof(T))	
-width	-Wimplicit-int-conversion	include/editor/GameMapMask.h	58	implicit conversion loses integer precision: 'int' to 'unsigned char'	m_bits = m_bits & ~(3 << shift) | state << shift;	
+width	-Wimplicit-int-conversion	include/editor/GameMapMask.h	58	implicit conversion loses integer precision: 'int' to 'unsigned char'	m_bits = m_bits & ~(3 << shift) | state << shift;	h3maped 0x43c25d packs four two-bit tile states in _TQuad::m_bits; x modulo four selects the shift and the recombined byte is the stored representation
 sign	-Wsign-compare	include/editor/RawStream.h	35	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < sizeof(T))	
 sign	-Wsign-compare	include/editor/RawStream.h	43	comparison of integers of different signs: 'int' and 'unsigned int'	if (nRead < count)	
 sign	-Wsign-compare	include/editor/RawStream.h	96	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < sizeof(T))	
 sign	-Wsign-compare	include/editor/RawStream.h	104	comparison of integers of different signs: 'int' and 'unsigned int'	if (nWritten < count)	
 sign	-Wsign-compare	include/editor/T16bppBitmap.h	274	comparison of integers of different signs: 'int' and 'unsigned int'	if (x >= this->_m_width || width == 0 || y >= this->_m_height || height == 0)	
-width	-Wimplicit-int-conversion	include/game.h	653	implicit conversion loses integer precision: 'int' to 'signed char'	color[i] = i;	
-width	-Wimplicit-int-conversion	include/game.h	656	implicit conversion loses integer precision: 'int' to 'signed char'	playerPos[i] = i;	
-width	-Wimplicit-int-conversion	include/game.h	657	implicit conversion loses integer precision: 'int' to 'signed char'	canFlipFromToComputer[i] = i;	
+width	-Wimplicit-int-conversion	include/game.h	653	implicit conversion loses integer precision: 'int' to 'signed char'	color[i] = i;	SGameSetupOptions at 0x45ac20 assigns the slot index 0..7 to its signed-char color array; DC records the same byte slots
+width	-Wimplicit-int-conversion	include/game.h	656	implicit conversion loses integer precision: 'int' to 'signed char'	playerPos[i] = i;	SGameSetupOptions at 0x45ac20 assigns the slot index 0..7 to its signed-char playerPos array; DC records the same byte slots
+width	-Wimplicit-int-conversion	include/game.h	657	implicit conversion loses integer precision: 'int' to 'signed char'	canFlipFromToComputer[i] = i;	SGameSetupOptions at 0x45ac20 assigns the slot index 0..7 to its signed-char canFlipFromToComputer array; DC records the same byte slots
 sign	-Wsign-compare	include/game.h	1891	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(id))	
-width	-Wimplicit-int-conversion	include/hero.h	983	implicit conversion loses integer precision: 'int' to 'signed char'	void SetPrimarySkill(int skill, int amount) { stats[skill] = amount; }	
-width	-Wimplicit-int-conversion	include/hero.h	1112	implicit conversion loses integer precision: 'const int' to 'short'	return type_point(targetX, targetY, targetZ);	
+width	-Wimplicit-int-conversion	include/hero.h	983	implicit conversion loses integer precision: 'int' to 'signed char'	void SetPrimarySkill(int skill, int amount) { stats[skill] = amount; }	DC 0x070a1c takes int skill and int amount; DoVictory expands the byte store to the signed-char stat indexed by skill
+width	-Wimplicit-int-conversion	include/hero.h	1112	implicit conversion loses integer precision: 'const int' to 'short'	return type_point(targetX, targetY, targetZ);	DC 0x01fd30 constructs type_point from the hero target; targetX and targetY are 32-bit fields and the point constructor takes short coordinates
 sign	-Wsign-compare	include/includes.h	113	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < Available.size(); ++x)	
-width	-Wimplicit-int-conversion	include/mapcell.h	1389	implicit conversion loses integer precision: 'const unsigned long' to 'short'	inline short ExtraInfoUnion::GetCampfireSize() const { return m_campfireInfo.m_size; }	
-width	-Wimplicit-int-conversion	include/rmg.h	1652	implicit conversion loses integer precision: 'int' to 'short'	m_zoneDistances[column] = distance;	
-width	-Wimplicit-int-conversion	include/rmg_terrain.h	129	implicit conversion loses integer precision: 'int' to 'unsigned short'	inline void setTerrain(s32 value) { m_terrain = value; }	
-width	-Wimplicit-int-conversion	include/rmg_terrain.h	130	implicit conversion loses integer precision: 'int' to 'unsigned short'	inline void setFrame(s32 value) { m_frame = value; }	
+width	-Wimplicit-int-conversion	include/mapcell.h	1389	implicit conversion loses integer precision: 'const unsigned long' to 'short'	inline short ExtraInfoUnion::GetCampfireSize() const { return m_campfireInfo.m_size; }	DC 0x09c7b4 retains the short-returning GetCampfireSize; the packed CampfireInfo::m_size supplies the upper 28 bits and the short result is used by the adventure AI
+width	-Wimplicit-int-conversion	include/rmg.h	1652	implicit conversion loses integer precision: 'int' to 'short'	m_zoneDistances[column] = distance;	propagateZoneDistances (0x53d8e0) computes the previous short distance plus one as int, then stores it in the vector<short> row; Mac 0x23f508 obtains mutable short storage
+width	-Wimplicit-int-conversion	include/rmg_terrain.h	129	implicit conversion loses integer precision: 'int' to 'unsigned short'	inline void setTerrain(s32 value) { m_terrain = value; }	TRmgTerrain packs the tile’s 32-bit terrain into m_terrain, a 4-bit field of the 16-bit terrain cell updated by setTile
+width	-Wimplicit-int-conversion	include/rmg_terrain.h	130	implicit conversion loses integer precision: 'int' to 'unsigned short'	inline void setFrame(s32 value) { m_frame = value; }	TRmgTerrain packs the tile’s 32-bit frame into m_frame, a 7-bit field of the 16-bit terrain cell updated by setTile
 width	-Wimplicit-int-conversion	src/adventuremapwindow.cpp	1226	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (hut.QuestActiveforPlayer(player)) {	
 width	-Wimplicit-int-conversion	src/adventuremapwindow.cpp	1234	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (guard.questActiveforPlayer(player)) {	
 sign	-Wsign-compare	src/advmgr.cpp	857	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < CachedGraphics.size(); i++)	
@@ -1062,16 +1062,16 @@ width	-Wimplicit-int-conversion	src/viewwrld.cpp	1709	implicit conversion loses 
 width	-Wimplicit-int-conversion	src/viewwrld.cpp	1711	implicit conversion loses integer precision: 'int' to 'short'	origin.y = min(static_cast<int>(origin.y),	
 width	-Wimplicit-int-conversion	src/viewwrld.cpp	1814	implicit conversion loses integer precision: 'int' to 'short'	center = type_point(origin.x + iVWCenterOffsetW,	
 width	-Wimplicit-int-conversion	src/viewwrld.cpp	1815	implicit conversion loses integer precision: 'int' to 'short'	origin.y + iVWCenterOffsetH, origin.z);	
-width	-Wimplicit-int-conversion	src/widget.cpp	73	implicit conversion loses integer precision: 'int' to 'short'	x = _x;	
-width	-Wimplicit-int-conversion	src/widget.cpp	74	implicit conversion loses integer precision: 'int' to 'short'	y = _y;	
-width	-Wimplicit-int-conversion	src/widget.cpp	75	implicit conversion loses integer precision: 'int' to 'short'	width = _w;	
-width	-Wimplicit-int-conversion	src/widget.cpp	76	implicit conversion loses integer precision: 'int' to 'short'	height = _h;	
-width	-Wimplicit-int-conversion	src/widget.cpp	77	implicit conversion loses integer precision: 'int' to 'short'	id = _id;	
-width	-Wimplicit-int-conversion	src/widget.cpp	80	implicit conversion loses integer precision: 'int' to 'short'	style = _style;	
-width	-Wimplicit-int-conversion	src/widget.cpp	88	implicit conversion loses integer precision: 'int' to 'short'	priority = newPriority;	
-width	-Wimplicit-int-conversion	src/widget.cpp	112	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
-width	-Wimplicit-int-conversion	src/widget.cpp	113	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
-width	-Wimplicit-int-conversion	src/widget.cpp	156	implicit conversion loses integer precision: 'int' to 'short'	short flags = msg.extra;	
-width	-Wimplicit-int-conversion	src/widget.cpp	172	implicit conversion loses integer precision: 'int' to 'short'	x = msg.extra;	
-width	-Wimplicit-int-conversion	src/widget.cpp	177	implicit conversion loses integer precision: 'int' to 'short'	y = msg.extra;	
-width	-Wimplicit-int-conversion	src/widget.cpp	182	implicit conversion loses integer precision: 'int' to 'short'	width = msg.extra;	
+width	-Wimplicit-int-conversion	src/widget.cpp	73	implicit conversion loses integer precision: 'int' to 'short'	x = _x;	retail 0x5fe496 stores the low word of the int argument in widget::x at +0x18
+width	-Wimplicit-int-conversion	src/widget.cpp	74	implicit conversion loses integer precision: 'int' to 'short'	y = _y;	retail 0x5fe49e stores the low word of the int argument in widget::y at +0x1a
+width	-Wimplicit-int-conversion	src/widget.cpp	75	implicit conversion loses integer precision: 'int' to 'short'	width = _w;	retail 0x5fe4a6 stores the low word of the int argument in widget::width at +0x1c
+width	-Wimplicit-int-conversion	src/widget.cpp	76	implicit conversion loses integer precision: 'int' to 'short'	height = _h;	retail 0x5fe4ae stores the low word of the int argument in widget::height at +0x1e
+width	-Wimplicit-int-conversion	src/widget.cpp	77	implicit conversion loses integer precision: 'int' to 'short'	id = _id;	retail 0x5fe4b6 stores the low word of the int argument in widget::id at +0x10
+width	-Wimplicit-int-conversion	src/widget.cpp	80	implicit conversion loses integer precision: 'int' to 'short'	style = _style;	retail 0x5fe4c6 stores the low word of the int argument in widget::style at +0x14
+width	-Wimplicit-int-conversion	src/widget.cpp	88	implicit conversion loses integer precision: 'int' to 'short'	priority = newPriority;	retail 0x5fe4da stores the low word of the int argument in widget::priority at +0x12
+width	-Wimplicit-int-conversion	src/widget.cpp	112	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	retail 0x5fe6ef subtracts the parent coordinate in CX before the signed widget-bound comparison
+width	-Wimplicit-int-conversion	src/widget.cpp	113	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	retail 0x5fe6f3 subtracts the parent coordinate in DX before the signed widget-bound comparison
+width	-Wimplicit-int-conversion	src/widget.cpp	156	implicit conversion loses integer precision: 'int' to 'short'	short flags = msg.extra;	retail 0x5fe624 clears the 16-bit status field with DX and 0x5fe63a tests BX; message::extra remains an int
+width	-Wimplicit-int-conversion	src/widget.cpp	172	implicit conversion loses integer precision: 'int' to 'short'	x = msg.extra;	retail 0x5fe689 stores the low word of the int message payload in widget::x
+width	-Wimplicit-int-conversion	src/widget.cpp	177	implicit conversion loses integer precision: 'int' to 'short'	y = msg.extra;	retail 0x5fe6aa stores the low word of the int message payload in widget::y
+width	-Wimplicit-int-conversion	src/widget.cpp	182	implicit conversion loses integer precision: 'int' to 'short'	width = msg.extra;	retail 0x5fe6cb stores the low word of the int message payload in widget::width
