@@ -2800,7 +2800,7 @@ int game::Load(TAbstractFile* infile)
 
     if (saved.version >= 31) {
         for (i = 0; i < kNumHeroes; ++i) {
-            std::bitset<8> poolMap;
+            std::bitset<kNumPlayers> poolMap;
             unsigned char poolBits[1];
             readValue(infile, poolBits);
             decodePackedBits(poolBits, poolMap);
@@ -7226,7 +7226,7 @@ void game::PerDay()
 {
     ++day;
     if (!gbGameOver) {
-        if (day > 7) {
+        if (day > DAY_OF_WEEK_SUNDAY) {
             day = 1;
             PerWeek();
         }

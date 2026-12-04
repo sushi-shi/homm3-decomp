@@ -442,7 +442,7 @@ class NewSMapHeader : public CMapHeaderData {
 public:
     std::string Name;
     std::string Description;
-    std::bitset<156> m_availableHeroes;
+    std::bitset<kNumHeroes> m_availableHeroes;
     int Get(const char* path, const char* filename, int campaignMap);
     // Complete's scenario reader consumes the abstract stream and the
     // selected campaign-map ordinal (`ret 8` at retail 0x4c4390).
