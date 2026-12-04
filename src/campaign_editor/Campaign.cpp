@@ -924,12 +924,16 @@ TScenarioCrossover::TScenarioCrossover()
 }
 
 // readBitset's mask test is retail's (each expansion tests the byte against
-// 1 << (i % 8) and setne's the proxy's bool). Residual: retail retains the
-// 129-to-144 copy's set<144> call (0x40817e) where VC6 expands it here; the
-// shift/AND spelling (inline cost 87, not 89) kept that call but contradicts
-// retail's expansions and costs this body and the map header reader more.
-// The map editor's reference-and-set() reader is contradicted too: retail
-// calls bitset<5>::reference::operator= in the first expansion (73.31%).
+// 1 << (i % 8) and setne's the proxy's bool). The three legacy copies decide
+// differently although their source is the same: the 138-to-145 and
+// 129-to-144 copies expand reference::operator= and call set (0x40817e is
+// set<144>), the 127-to-144 copy expands the source operator* and calls the
+// target's operator* and operator=. That follows from the budget left at
+// each copy with readBitset at 86 tuples (RawStream.h); at 89 the second
+// copy has 41 where operator= needs 43 (91.29%). The shift/AND reader (87)
+// fits the budget but contradicts retail's expansions, and the map editor's
+// reference-and-set() reader is contradicted too: retail calls
+// bitset<5>::reference::operator= in the first expansion (73.31%).
 VA(0x00407ee0, 0x36b)
 void TScenarioCrossover::read(TRawIStream& stream, int version)
 {
@@ -993,9 +997,9 @@ void TScenarioCrossover::write(TRawOStream& stream, int version) const
 VA_COMPGEN(0x0040b2c0, 0x31, BITSET_TEST, bitset5)
 VA_COMPGEN(0x0040fa00, 0x34, BITSET_TEST, bitset145)
 
-// The retained 129-to-144 copy in read() expands proxy assignment and calls
+// The 129-to-144 copy in read() expands proxy assignment and calls
 // set(index, bool). Its 144 bound and _Xran edge at 0x403170 identify this
-// specialization; this build expands that call (see read() above).
+// specialization.
 VA_COMPGEN(0x0040f940, 0x60, BITSET_SET, bitset144)
 
 VA(0x00408440, 0x1c)

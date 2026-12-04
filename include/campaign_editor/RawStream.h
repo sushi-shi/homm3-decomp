@@ -165,12 +165,18 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 // h3ccmped's expansions (0x4238b4, 0x409d17) build 1 << (i % 8), test the
 // byte with it and setne the proxy's bool. Loki's shift/AND (0x0837b986,
 // 0x0837b696) is g++'s single-bit-test folding of that comparison.
+// The index is declared before the loop: the body then costs 86 tuples, not
+// the 89 of a for-scope declaration, and TScenarioCrossover::read
+// (0x407ee0) makes retail's every inline decision only for 84..87 (its
+// 129-to-144 copy expands reference::operator= and calls set<144> at 43 of
+// budget; the 127-to-144 copy keeps its target operator* call).
 template <size_t N>
 inline void readBitset(TRawIStream& stream, std::bitset<N>* bits)
 {
     unsigned char bytes[(N + 7) / 8];
     stream >> bytes;
-    for (unsigned int i = 0; i < N; i++)
+    unsigned int i;
+    for (i = 0; i < N; i++)
         (*bits)[i] = (bytes[i / 8] & (1 << (i % 8))) != 0;
 }
 

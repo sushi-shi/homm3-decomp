@@ -139,19 +139,25 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // Bind each hero identity before extracting its ID and retain that receiver
 // through the name read, as in the native record loop. The map editor
 // twin's `signed char legacyHeaderByte; stream >> legacyHeaderByte;` scores 72.33% here.
-// Retail calls string::end() in both name/description erases, which needs the
-// budget there at 40 (ours 44 and 41): about 95 less root cost or seven more
-// later sites. The map editor twin's spellings (heroes[i].m_name, a named
-// TCustomHero, long counts, the town location after the if) and a file-static
-// player-slot reader lower it. Inline replay (2026-12-03): retail's calls fit
-// exactly with TBitsetIterator::operator!= free (a friend non-member form costs
-// 40, neutral in h3maped) plus a root cb of 1405..1424 (now 1516); the free
-// != alone scores 86.78%. Equivalently, k free root sites after the last one
-// (the custom-hero name's destructor) with cb about 1424 + 20k; no other
-// insertion point fits. Compile check (2026-12-03): eleven dead trailing
-// inline calls give exactly retail's calls and 95.38%, so the model holds; no
-// natural source of the missing tuples or trailing sites is known. An inline
-// THeroIdentity reader starves its name read (67.51%).
+// Inline replay (2026-12-04, homm3 vc6 predict-inline --tu GameMapHeader
+// --root, readBitset at the 86 tuples TScenarioCrossover::read proves):
+// retail calls string::end() in the name and description erases and expands
+// it in the three later strings, keeps vector::capacity's call in reserve,
+// and in the 128-to-156 hero copy expands reference::operator= and calls
+// bitset<156>::set (0x424b50, 96 bytes, not emitted here). Every decision
+// replays with TBitsetIterator::operator!= free (cb <= 40; a friend
+// non-member form is 40, the member form 44) at a root cost of 1415..1422
+// (now 1516), or with k free root sites after the last one (the custom-hero
+// name's destructor) at 1415..1422 + 20.6k: k = 4 at 1497..1504, k = 5 at
+// 1518..1525. No other single insertion point fits. No natural source of
+// the missing tuples or trailing sites is known: Loki's RoE reader
+// (0x0813e38c) reads through locals and TPlayerInfo setters and has no
+// header class. The 88.53% banked before the reader's cost was known was a
+// partial fit against 89 tuples; this body measures 74.96% (77.10% with the
+// friend operator!=). The map editor twin's spellings (heroes[i].m_name, a
+// named TCustomHero, long counts, the town location after the if), a
+// file-static player-slot reader and an inline THeroIdentity reader were
+// measured against the 89-tuple reader and lowered it.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
