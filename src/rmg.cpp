@@ -4764,6 +4764,16 @@ void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimum
 // level-block while counters commute the first. Exact; an unsigned helper
 // index, swapped result/slot births and a named second-pass count were flat
 // before the shared index.
+// Map editor (/O1) residue 98.74: the first two candidate passes form
+// `offset + begin` where retail forms `begin + offset` (+0x10a and two in the
+// second pass). Measured 2026-12-04 over the four index choices (level-block
+// zone loop, level-block while counters, candidate passes, zone-bounds pass;
+// shared function-scope index or own declaration): only the fully shared
+// index is exact in the game, and only own indices for the passes and the
+// bounds pass (with a separate level-block zone index) are exact in the
+// editor (that form: game 99.71). Declaring the shared index ahead of
+// bestConnections is flat in both; declaring bestConnections after the level
+// block lowers both. No single form serves both images yet.
 VA(0x0053B2F0, 0x678)
 MAC_ADDRESS(0x23c454, 0x62c) // anchor-callee 0x53bb38; thiscall, ret 0xc
 void type_random_map_generator::filterZonePositions(
@@ -10249,6 +10259,16 @@ void type_random_map_generator::markRiverOutletTargets()
 // in the slot (0x1ac) that later holds the popped and drawn position, and
 // 0x24db88/0x24dbc0 read the level map's plane and the painter's start from
 // it: one position variable serves both roles.
+// Mac's delta and step shapes (2026-12-04): `nextPosition = nextPosition +
+// riverDeltaOffsets[direction]; addObject(riverDelta, nextPosition);` then
+// `nextPosition = position + g_rmgDirections[direction * 2];` (0x24dd44..
+// 0x24de24: both translations copy their by-value operands and store into
+// slot 0x188; the step reads position's slot 0x1ac) measure game 86.61,
+// editor 93.65 (now 93.55 / 90.53): the depth-2 position constructors inside
+// both operator+ sites expand (nested budgets 55 and 52 against cb 48) where
+// retail calls them, as does vector<int>'s _Destroy at the early return
+// (63 against 49). Delta assignment with the explicit step constructor read
+// from position: 93.40 / 91.12.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
