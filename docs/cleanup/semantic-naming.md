@@ -165,6 +165,15 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   clears it.
 - **Changed:** `m_artifactCastPending`, with a comment.
 
+### Mirror Image's facing tests
+- **Old reading:** `combatManager::MirrorImage` compared the source
+  stack's `facing` with the literals 1 and 0.
+- **Actual:** the two `EFacing` values. The search turns its direction
+  scan (`dir` or `5 - dir`) and skips the hexes beside the source by
+  which way the stack faces.
+- **Changed:** `FACING_RIGHT` and `FACING_LEFT`. The function was exact
+  and stays so.
+
 ## AI
 
 ### The hourglass test compares a phase
@@ -175,6 +184,14 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   phase, beside `THIRD_HOURGLASS_PHASE` and `SIXTH_HOURGLASS_PHASE`.
 - **Changed:** a `FIRST_HOURGLASS_PHASE` enumerator for the compare. Both
   callers, `buyArtifacts` and `philAI::doAI`, were exact.
+
+### `tradePlayerResources` forwards a multiple
+- **Old reading:** `tradePlayerResources(playerId, costs, flag)`.
+- **Actual:** the third argument goes straight to
+  `type_AI_player::trade_resources(cost, number)`, whose Dreamcast name
+  is `number`: `check_trade_supply` multiplies the cost by it.
+  `town::buy_building`, the only caller, passes 1.
+- **Changed:** `number`.
 
 ## Map and events
 
@@ -192,6 +209,13 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
     values.
 - **Changed:** `mapVersion` in both, the gate is spelled
   `MAP_FORMAT_SHADOW_OF_DEATH`, and the comments are corrected.
+
+### The quest constructors take the seer-hut flag
+- **Old reading:** `type_quest(bool flags)` and the same parameter in the
+  nine leaves, `createQuest` and `readQuestFromMap`.
+- **Actual:** one flag. `type_quest` stores it in `m_seerHut`;
+  `TSeerHut::read` passes true, the quest guard's readers false.
+- **Changed:** `seerHut`.
 
 ## Towns and markets
 
@@ -235,6 +259,21 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   town and hero army slots, bounded by `TOWN_DWELLING_COUNT`. They are now
   bounded by `armyGroup::ARMY_GROUP_SLOT_COUNT`. All three counts are 7.
 
+### The thieves guild's "rank" cells are the best hero's skills
+- **Old reading:** `TThievesGuildWindow`'s `RANK_A0`..`RANK_D7`, "the rank
+  grid ... four category rows over eight player columns".
+- **Actual:** four rows of the best hero's primary skills.
+  - `SetupThievesGuild` prints `GetPrimarySkill(0)`..`(3)` of each
+    column's best hero into the cells `column + 1`, `+ 10`, `+ 20`,
+    `+ 30`.
+  - The rollover setter shows `gStatNames[row]` and the right-click
+    shows `gStatDesc[row]`: Attack, Defense, Power, Knowledge.
+  - The grid's other rows, `HERO_P0` and `CREATURE_P0`, are the best
+    hero's and best creature's portraits.
+- **Changed:** `BEST_HERO_ATTACK_P0`..`BEST_HERO_KNOWLEDGE_P7`. The
+  constructor's fourth row still uses the literal 30 (token changes wait
+  for the function's match).
+
 ## Campaigns
 
 ### `m_heroesStatus` holds the crossover hero counts
@@ -245,6 +284,22 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   `m_defaultPlaceholders` into it, and its only accessors are
   `getCrossoverHeroCount` and `setCrossoverHeroCount`.
 - **Changed:** `m_crossoverHeroCounts`, and the padding before it.
+
+### The start options' untyped arguments
+- **Old reading:** `TCampaignStartOption`'s `getIconResourceName(void*
+  scenario, ...)` and `getText(void* scenario, ...)`. The overrides
+  spelled the same argument `campaign` and `campaignRecord`.
+- **Actual:** two different objects.
+  - The briefing passes `&gpGame->sCampaign`, the `SCampaign` being
+    played, to `getIconResourceName`. The crossover option casts it so to
+    find its first hero's portrait.
+  - `getBonusText` passes the campaign file's `CampaignHeaderStruct` to
+    `getText`. The crossover option reopens a scenario's map header
+    through it.
+  - `apply` does receive the scenario (`giveCrossoverArtifacts` passes
+    `this`).
+- **Changed:** `activeCampaign` and `campaignHeader` in every
+  declaration, with a comment on the base.
 
 ## Engine and UI
 
@@ -271,6 +326,68 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   - The disk-space check has its own static local.
   - Lane N's census finds no native name.
 - **Changed:** `g_lobbyLaunchTime`, and the data-extents label.
+
+### The lobby's header lists are the file list and the random-map list
+- **Old reading:** `TSingleSelectionWindow::m_headersA` and
+  `m_transferHeaders`, with `CTransferHeaderInfoInitMsg` for the
+  opcode-1083 count message. Lane S2 reported the ordinal `A`.
+- **Actual:** the directories they come from.
+  - `GetHeaders` scans `getHeaderDirectory()`: "random_maps" when
+    `m_randomMapMode` is set, "games" in load and save mode, "maps"
+    otherwise.
+  - `SetupScenarioOptions` fills `m_transferHeaders` in random-map mode
+    and `m_headersA` otherwise; `getSourceHeaders` and `SortMaps` pick
+    between them the same way.
+  - The Complete-only opcode-1083 messages send the random-map list to a
+    joining player (`t_map_list_update`).
+- **Changed:** `m_fileHeaders`, `m_randomMapHeaders` and
+  `CRandomMapHeaderInfoInitMsg`, with the review tables that name them.
+
+### The random-map option rows
+- **Old reading:** `m_filterCountAButtons`..`m_filterCountDButtons`,
+  `m_filterWaterButtons`, `m_filterStrengthButtons`. The comment called
+  them filter controls with ordinal names.
+- **Actual:** the random-map options. `createRandomMapOptionWidgets`
+  labels the rows with GENRLTXT's Human or Computer Players, Human or
+  Computer Teams, Computer Only Players, Computer Only Teams, Water
+  Content and Monster Strength. The ids are `SSW_RANDOM_MAP_HUMANS_FIRST`
+  and the rest, and the window handler stores each pick into the
+  matching `RandomMapOptions` count.
+- **Changed:** `m_humanPlayerButtons`, `m_humanTeamButtons`,
+  `m_computerPlayerButtons`, `m_computerTeamButtons`,
+  `m_waterContentButtons`, `m_monsterStrengthButtons`.
+
+### Miles sample status 2 is "done", not "free"
+- **Old reading:** soundmgr.h's `AIL_SAMPLE_SLOT_FREE` (2) and
+  `AIL_SAMPLE_RESUMABLE` (8), named as role placeholders because "the
+  Miles headers' own spellings are not in evidence".
+- **Actual:** the tree vendors Miles 5.0e's Mss.h. `SMP_FREE` is 1;
+  2 is `SMP_DONE` ("finished playing, or never started"), which is why
+  `MemorySample` can reuse the slot. 8 is `SMP_STOPPED`, the state
+  `PauseSamples` leaves for `ResumeSamples`.
+  - `CChatManager::playChatSample` passed `AIL_SAMPLE_PLAYING` to
+    `getSampleInfo`, whose argument is the operation
+    `SAMPLE_INFO_PLAYING`. Both are 4.
+  - Using the Mss.h macros directly drops three exact `winmgr` functions
+    to 99.97% (the header's declaration count), so the enums stay.
+- **Changed:** `AIL_SAMPLE_DONE` and `AIL_SAMPLE_STOPPED`, all
+  enumerators bound to the Mss.h macros; `SAMPLE_INFO_PLAYING` in the
+  chat call.
+
+### The volume and modify-sample codes
+- **Old reading:** `VOLUME_TYPE_100`/`VOLUME_TYPE_101` and
+  `SAMPLE_MODIFY_1`/`_5`/`_100`, ordinal placeholders.
+- **Actual:**
+  - `ConvertVolume` scales 101 by the music setting and everything else
+    by the sound setting. HoMM2's descendant has the same pair (100
+    effect, 101 music).
+  - `ModifySample` sets and remembers the sample volume for 1 and 100,
+    and starts the sample for 5. `AdjustSoundVolumes` reapplies the
+    remembered volume with 100 and mutes with 1. The old comment said
+    only 100 remembers the volume; both do.
+- **Changed:** `VOLUME_TYPE_SOUND`, `VOLUME_TYPE_MUSIC`,
+  `SAMPLE_MODIFY_SET_VOLUME`, `SAMPLE_MODIFY_START`,
+  `SAMPLE_MODIFY_RESTORE_VOLUME`.
 
 ### The general text rows, read against GENRLTXT
 - **Old reading:** lane S read the Loki `h3bitmap.lod`'s GENRLTXT.TXT and
@@ -310,6 +427,6 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 - **`town::initialize_hordes`:** the base-creature scan runs
   `slot <= TOWN_DWELLING_COUNT`, one slot into the upgraded dwellings.
   That is retail's bound, not a naming problem.
-- **`TSingleSelectionWindow::m_headersA`:** the map-file header list
-  (`getSourceHeaders` picks `m_transferHeaders` in random-map mode). The
-  `A` is an ordinal placeholder, which is lane D's.
+- **Quest text columns (lane S3):** the Loki `seerhut.txt` is the older
+  single-column layout, so `type_quest`'s `QUEST_TEXT_*` columns cannot be
+  read against it. GENRLTXT rows from 710 on are past the Loki file.
