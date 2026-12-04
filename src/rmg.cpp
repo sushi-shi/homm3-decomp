@@ -1880,60 +1880,23 @@ type_object::type_object(TRmgObjectPropertiesRef* newProperties)
     clearPlacementMarks();
 }
 
-// The base-sized default-payload classes retain separate serialization
-// vtables. Their ordinary constructors expand the same canonical base call.
-// These Complete generator classes have no Dreamcast RMG compiland or
-// class/procedure counterparts. The factories 0x534870/0x534970/0x534a00/
-// 0x534a90 allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
-// 0x640b34/0x640b54 respectively; writer slot 3 proves each payload role.
-type_resource_lump::type_resource_lump(TRmgObjectPropertiesRef* properties)
-    : type_random_artifact(properties)
-{
-}
-
-type_scholar::type_scholar(TRmgObjectPropertiesRef* properties)
-    : type_object(properties)
-{
-}
-
-type_shrine::type_shrine(TRmgObjectPropertiesRef* properties)
-    : type_object(properties)
-{
-}
-
-// Assigned in the body: the map editor's expansion in
-// type_spell_scroll_def::generate stores the vtable before the spell, which
-// a member initializer would precede (the game's /O2 copy is the same either way).
-type_spell_scroll::type_spell_scroll(TRmgObjectPropertiesRef* properties, int spell)
-    : type_object(properties)
-{
-    m_spell = spell;
-}
-
-type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
-    : type_object(properties)
-{
-}
-
-// The three simple reward factories expand this same constructor. The
-// vector's automatic construction precedes these scalar/default writes.
-// Complete's generation classes have no Dreamcast RMG compiland, class or
-// procedure counterparts. DC's BlackBoxData and NewfullMap::readBlackBox
-// are the gameplay payload and reader, not these generator definitions.
-// Retail 0x534380/0x534410/0x534490 allocate 0x54 bytes, install 0x640ad4,
-// clear vector words +0x48/+0x4c/+0x50, and set the reward defaults below.
-type_black_box::type_black_box(TRmgObjectPropertiesRef* properties)
-    : type_object(properties)
-{
-    m_creatureType = eCreatureNone;
-    m_creatureCount = 0;
-    m_experience = 0;
-    memset(m_resources, 0, sizeof(m_resources));
-}
-
 // Base-object vtable 0x640a74 slot 0 retains the generated deleting wrapper;
 // its non-deleting half is the shared refcount release at 0x5338d0.
 VA_COMPGEN(0x00533120, 0x2D, SCALAR_DELETING_DTOR, type_object)
+
+// Vptr restoration and the property reference release at 0x5338d0.
+// Keep the body visible to the ownable destructor so the base cleanup can
+// expand there. A separate TU leaves a five-byte derived tail-call thunk;
+// an explicit empty derived destructor adds its own vptr store as well.
+// With the body visible, base and ownable destructors have identical 13-byte
+// bodies and the same base-vtable relocation, proving their ICF identity.
+VA_AT(h3maped, 0x0049bad6, 0xd) // type_black_box unwind; base vtable and reference release
+VA(0x005338D0, 0x0D)
+MAC_ADDRESS(0x230448, 0x58)
+type_object::~type_object()
+{
+    --m_properties->m_refCount;
+}
 
 VA(0x00533150, 0x12)
 MAC_ADDRESS(0x2304a0, 0x1c)
@@ -2055,34 +2018,10 @@ void type_flaggable::write(TAbstractFile* outfile, int version)
 
 // Artifact vtable 0x640ab4 is the only change from the base constructor.
 // Its factory at 0x5341f0 expands this ordinary constructor and the canonical
-// base body; no independent retained artifact-constructor address is claimed.
+// base body. Mac retains the constructor called by its factory at 0x231dac.
+MAC_ADDRESS(0x230a94, 0x38)
 type_random_artifact::type_random_artifact(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
-{
-}
-
-type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
-    : type_object(properties)
-{
-    m_experience = 0;
-    m_artifact = eArtifactNone;
-    m_resourceType = GOLD;
-    m_resourceCount = 0;
-    m_creatureType = eCreatureNone;
-    m_creatureCount = 0;
-}
-
-t_quest_artifact::t_quest_artifact(TRmgObjectPropertiesRef* properties,
-    type_random_map_generator* generator, type_seer_hut* seerHut,
-    type_treasure_def* definition)
-    : type_random_artifact(properties), m_generator(generator),
-      m_seerHut(seerHut), m_definition(definition)
-{
-}
-
-type_key_tent::type_key_tent(TRmgObjectPropertiesRef* properties,
-    type_random_map_generator* generator, int value)
-    : type_object(properties), m_generator(generator), m_value(value)
 {
 }
 
@@ -2092,6 +2031,18 @@ void type_random_artifact::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     writeValue<char>(outfile, 0);
+}
+
+// The base-sized default-payload classes retain separate serialization
+// vtables. Their ordinary constructors expand the same canonical base call.
+// These Complete generator classes have no Dreamcast RMG compiland or
+// class/procedure counterparts. The factories 0x534870/0x534970/0x534a00/
+// 0x534a90 allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
+// 0x640b34/0x640b54 respectively; writer slot 3 proves each payload role.
+MAC_ADDRESS(0x230b1c, 0x38)
+type_resource_lump::type_resource_lump(TRmgObjectPropertiesRef* properties)
+    : type_random_artifact(properties)
+{
 }
 
 VA_COMPGEN(0x00533590, 0x21, SCALAR_DELETING_DTOR, type_flaggable)
@@ -2104,6 +2055,26 @@ void type_resource_lump::write(TAbstractFile* outfile, int version)
     type_random_artifact::write(outfile, version);
     writeValue<int>(outfile, 0);
     writeValue<int>(outfile, 0);
+}
+
+// The editor emits this constructor at 0x49bdfc, before both destructors
+// and write. The game retains the same order for the two destructors.
+// The three simple reward factories expand this same constructor. The
+// vector's automatic construction precedes these scalar/default writes.
+// Complete's generation classes have no Dreamcast RMG compiland, class or
+// procedure counterparts. DC's BlackBoxData and NewfullMap::readBlackBox
+// are the gameplay payload and reader, not these generator definitions.
+// Retail 0x534380/0x534410/0x534490 allocate 0x54 bytes, install 0x640ad4,
+// clear vector words +0x48/+0x4c/+0x50, and set the reward defaults below.
+VA_AT(h3maped, 0x0049bdfc, 0x45)
+MAC_ADDRESS(0x230c2c, 0x80)
+type_black_box::type_black_box(TRmgObjectPropertiesRef* properties)
+    : type_object(properties)
+{
+    m_creatureType = eCreatureNone;
+    m_creatureCount = 0;
+    m_experience = 0;
+    memset(m_resources, 0, sizeof(m_resources));
 }
 
 VA_COMPGEN(0x00533680, 0x21, SCALAR_DELETING_DTOR, type_black_box)
@@ -2148,20 +2119,6 @@ void type_black_box::write(TAbstractFile* outfile, int version)
     writeValue<int>(outfile, 0);
 }
 
-// Vptr restoration and the property reference release at 0x5338d0.
-// Keep the body visible to the ownable destructor so the base cleanup can
-// expand there. A separate TU leaves a five-byte derived tail-call thunk;
-// an explicit empty derived destructor adds its own vptr store as well.
-// With the body visible, base and ownable destructors have identical 13-byte
-// bodies and the same base-vtable relocation, proving their ICF identity.
-VA_AT(h3maped, 0x0049bad6, 0xd) // type_black_box unwind; base vtable and reference release
-VA(0x005338D0, 0x0D)
-MAC_ADDRESS(0x230448, 0x58)
-type_object::~type_object()
-{
-    --m_properties->m_refCount;
-}
-
 // Mac 0x250ec8 snapshots position before removing the object, then fills
 // its cell with treasure worth between value and 1.5 * value. The retained
 // callers are the key-tent fallback (0x23107c) and quest fallback (0x250824).
@@ -2184,6 +2141,13 @@ void type_random_map_generator::replaceObjectWithTreasure(type_object* object, i
         addObject(replacement, position);
 }
 
+MAC_ADDRESS(0x230fd8, 0x58)
+type_key_tent::type_key_tent(TRmgObjectPropertiesRef* properties,
+    type_random_map_generator* generator, int value)
+    : type_object(properties), m_generator(generator), m_value(value)
+{
+}
+
 VA(0x005338E0, 0xD4)
 MAC_ADDRESS(0x231030, 0x68)
 unsigned char type_key_tent::completePlacement()
@@ -2196,6 +2160,15 @@ unsigned char type_key_tent::completePlacement()
     delete this;
 #endif
     return 0;
+}
+
+MAC_ADDRESS(0x231098, 0x68)
+t_quest_artifact::t_quest_artifact(TRmgObjectPropertiesRef* properties,
+    type_random_map_generator* generator, type_seer_hut* seerHut,
+    type_treasure_def* definition)
+    : type_random_artifact(properties), m_generator(generator),
+      m_seerHut(seerHut), m_definition(definition)
+{
 }
 
 // Vtable 0x640af4 owns a pending polymorphic seer-hut object. The retained
@@ -2228,6 +2201,20 @@ unsigned char t_quest_artifact::completePlacement()
         delete this;
 #endif
     return 0;
+}
+
+// The editor retains this constructor at 0x49c0d3 immediately before write.
+VA_AT(h3maped, 0x0049c0d3, 0x32)
+MAC_ADDRESS(0x231274, 0x5c)
+type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
+    : type_object(properties)
+{
+    m_experience = 0;
+    m_artifact = eArtifactNone;
+    m_resourceType = GOLD;
+    m_resourceCount = 0;
+    m_creatureType = eCreatureNone;
+    m_creatureCount = 0;
 }
 
 // Vtable 0x640b04 serializes the artifact quest followed by exactly one
@@ -2273,6 +2260,7 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
 // The hero-object factory marks the selected index in disabledHeroes before
 // construction. Vtable 0x640b14 slot 1 clears that byte when the reservation
 // is released.
+MAC_ADDRESS(0x2315ec, 0x58)
 type_hero::type_hero(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, const int& objectId, int heroIndex,
     int experience)
@@ -2335,6 +2323,12 @@ void type_hero::write(TAbstractFile* outfile, int version)
     outfile->write(reserved, sizeof(reserved));
 }
 
+MAC_ADDRESS(0x231974, 0x38)
+type_scholar::type_scholar(TRmgObjectPropertiesRef* properties)
+    : type_object(properties)
+{
+}
+
 VA(0x00533E70, 0xC3)
 MAC_ADDRESS(0x2319ac, 0xbc) // anchor-vtable + default serialization bytes; ret 8; MAC_ABSTRACTION_FROM(tokens1:ebe164162046,91.4894): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_scholar::write(TAbstractFile* outfile, int version)
@@ -2344,6 +2338,12 @@ void type_scholar::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, 0);
     writeLittleEndianCopy<int>(outfile, 0);
     writeLittleEndianCopy<short>(outfile, 0);
+}
+
+MAC_ADDRESS(0x231a68, 0x38)
+type_shrine::type_shrine(TRmgObjectPropertiesRef* properties)
+    : type_object(properties)
+{
 }
 
 VA(0x00533F40, 0xAF)
@@ -2356,6 +2356,16 @@ void type_shrine::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, 0);
 }
 
+// Assigned in the body: the map editor's expansion in
+// type_spell_scroll_def::generate stores the vtable before the spell, which
+// a member initializer would precede (the game's /O2 copy is the same either way).
+MAC_ADDRESS(0x231b3c, 0x48)
+type_spell_scroll::type_spell_scroll(TRmgObjectPropertiesRef* properties, int spell)
+    : type_object(properties)
+{
+    m_spell = spell;
+}
+
 VA(0x00533FF0, 0xC2)
 MAC_ADDRESS(0x231b84, 0xc8)
 void type_spell_scroll::write(TAbstractFile* outfile, int version)
@@ -2365,6 +2375,12 @@ void type_spell_scroll::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, m_spell);
     writeLittleEndianCopy<short>(outfile, 0);
     writeValue<char>(outfile, 0);
+}
+
+MAC_ADDRESS(0x231c4c, 0x38)
+type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
+    : type_object(properties)
+{
 }
 
 VA(0x005340C0, 0x93)
