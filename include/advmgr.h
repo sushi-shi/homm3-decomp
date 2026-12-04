@@ -633,7 +633,7 @@ public:
     virtual int Open(int zOrder, bool update);
     virtual void Close(unsigned char update);
     virtual void onSleepChange(unsigned char on);
-    unsigned char ProcessRightSelect(const message* msg);
+    bool ProcessRightSelect(const message* msg);
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);

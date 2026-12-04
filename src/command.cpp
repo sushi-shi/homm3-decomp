@@ -1413,7 +1413,7 @@ int combatManager::GetCommand(int newIndex)
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
-        if (currentArmy->ValidPath(newIndex, 0))
+        if (currentArmy->ValidPath(newIndex, false))
             return currentArmy->armyType == eCreatureBallista
                 ? SELECT_SPECIAL_ATTACK : SELECT_ATTACK;
 
@@ -2275,7 +2275,7 @@ void combatManager::ResetMouse()
 VA(0x00478900, 0x290)
 DC_ADDRESS(0x06f664, 0x1c0)
 MAC_ADDRESS(0x086dac, 0x1f8)
-unsigned char combatManager::process_move_then_attack(message& msg)
+bool combatManager::process_move_then_attack(message& msg)
 {
     army* currentArmy = get_current_army();
     int oldGridIndex = currentArmy->gridIndex;
@@ -2315,12 +2315,12 @@ unsigned char combatManager::process_move_then_attack(message& msg)
     if (CheckWin(&msg)) {
         gbProcessingCombatAction = 0;
         ResetMouse();
-        return 1;
+        return true;
     }
 
     CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
     ResetCycleTimers();
-    return 0;
+    return false;
 }
 
 // Retail +0x61 scales the first-aid factor by the float 25.0 (0x63b76c).

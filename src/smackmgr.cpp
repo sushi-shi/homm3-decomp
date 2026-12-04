@@ -658,7 +658,7 @@ std::string getDriveArchivePath()
 VA(0x00598210, 0x223)
 DC_ADDRESS(0x14ac68, 0x4)
 MAC_ADDRESS(0x25ed6c, 0x2c4)
-unsigned char LoadAnimHeaders()
+bool LoadAnimHeaders()
 {
     DWORD nread;
 
@@ -681,7 +681,7 @@ unsigned char LoadAnimHeaders()
         if (g_videoFile1 == INVALID_HANDLE_VALUE) {
             MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
                 GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
-            return 0;
+            return false;
         }
         ReadFile(g_videoFile1, &g_videoCount1, sizeof(g_videoCount1), &nread, NULL);
         g_videoHeader1 = new VideoHeaderStruct[g_videoCount1 + 2];
@@ -693,12 +693,12 @@ unsigned char LoadAnimHeaders()
     if (g_videoFile2 == INVALID_HANDLE_VALUE) {
         MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
             GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
-        return 0;
+        return false;
     }
     ReadFile(g_videoFile2, &g_videoCount2, sizeof(g_videoCount2), &nread, NULL);
     g_videoHeader2 = new VideoHeaderStruct[g_videoCount2 + 2];
     ReadFile(g_videoFile2, g_videoHeader2, sizeof(VideoHeaderStruct) * g_videoCount2, &nread, NULL);
-    return 1;
+    return true;
 }
 
 VA(0x00598440, 0x55)
@@ -723,7 +723,7 @@ void DeleteAnimHeaders()
 VA(0x005984a0, 0x240)
 DC_ADDRESS(0x14aca0, 0x26)
 MAC_ADDRESS(0x25f0b8, 0x31c)
-unsigned char LoadSoundHeaders()
+bool LoadSoundHeaders()
 {
     DWORD nread;
     char path[52];
@@ -733,7 +733,7 @@ unsigned char LoadSoundHeaders()
     if (SoundFile == INVALID_HANDLE_VALUE) {
         MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
             GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
-        return 0;
+        return false;
     }
     ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
     SoundHeader = new SoundHeaderStruct[numSound + 2];
@@ -747,7 +747,7 @@ unsigned char LoadSoundHeaders()
         if (SoundFileCD == INVALID_HANDLE_VALUE) {
             MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
                 GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
-            return 0;
+            return false;
         }
         ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);
         SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
@@ -765,7 +765,7 @@ unsigned char LoadSoundHeaders()
         ReadFile(g_soundFileCampaign, g_soundHeaderCampaign,
             sizeof(SoundHeaderStruct) * g_soundCountCampaign, &nread, NULL);
     }
-    return 1;
+    return true;
 }
 
 VA(0x005986e0, 0xA2)

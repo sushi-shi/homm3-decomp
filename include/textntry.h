@@ -96,7 +96,7 @@ public:
     virtual void SetText(const char* new_text);
     virtual void SetFocus(bool state);
     virtual int OnKeyPress(message* msg);
-    virtual unsigned char IgnoreKey(message* msg);
+    virtual bool IgnoreKey(message* msg);
     virtual void SetAutoDraw(unsigned char b);
 
 protected:

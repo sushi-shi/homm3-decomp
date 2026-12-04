@@ -403,7 +403,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         return;
     }
 
-    unsigned char desktopIsHighColor = GetDesktopInfo();
+    bool desktopIsHighColor = GetDesktopInfo();
 
     HRESULT result = g_ddsPrimary->SetClipper(NULL);
     if (result != DD_OK)
@@ -1201,7 +1201,7 @@ void ResizeWindow(int windowX, int windowY)
 
 VA(0x00601460, 0x52)
 DC_ADDRESS(0x19a418, 0x4)
-unsigned char GetDesktopInfo()
+bool GetDesktopInfo()
 {
     HDC desktopDC = GetDC(NULL);
     if (desktopDC) {
@@ -1211,7 +1211,7 @@ unsigned char GetDesktopInfo()
         ReleaseDC(NULL, desktopDC);
         return g_desktopBitsPerPixel == DESKTOP_REQUIRED_BITS_PER_PIXEL;
     }
-    return 0;
+    return false;
 }
 
 VA(0x006014c0, 0x6)
@@ -1414,7 +1414,7 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
     DDCleanUpWinGraphics();
     g_winGraphBusy = 0;
 
-    unsigned char desktopOk = GetDesktopInfo();
+    bool desktopOk = GetDesktopInfo();
     if (status == 0 && !desktopOk) {
         status = 1;
         changed = 0;

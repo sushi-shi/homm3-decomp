@@ -241,17 +241,17 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
 VA(0x004e67a0, 0x176)
 DC_ADDRESS(0x0d5a40, 0x72)
 MAC_ADDRESS(0x1077f8, 0xd4)
-unsigned char InitializeHeroTraitsTable()
+bool InitializeHeroTraitsTable()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0067f154, heroTraitsSpreadsheetName,
                      "hotraits.txt"));
     if (!resource)
-        return 0;
+        return false;
 
     if (resource->GetNumberOfRows() < kNumHeroes + 2) {
         ResourceManager::Dispose(resource);
-        return 0;
+        return false;
     }
 
     int id = 0;
@@ -261,7 +261,7 @@ unsigned char InitializeHeroTraitsTable()
     }
 
     ResourceManager::Dispose(resource);
-    return 1;
+    return true;
 }
 
 VA(0x004e6920, 0x1E2)

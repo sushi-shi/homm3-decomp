@@ -622,30 +622,30 @@ void armyGroup::Initialize()
 VA(0x0044ab20, 0x3A)
 DC_ADDRESS(0x04eb50, 0x36)
 MAC_ADDRESS(0x05814c, 0x48)
-unsigned char armyGroup::HasAllUndead() const
+bool armyGroup::HasAllUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] == eCreatureNone)
             continue;
         if (!(akCreatureTypeTraits[armies[i]].attributes & creatureUndead))
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\armygrp.cpp:668
 // Inlined at its morale consumers; no retail body.
 DC_ADDRESS(0x04eb88, 0x36)
 MAC_ADDRESS(0x058194, 0x48)
-unsigned char armyGroup::HasSomeUndead() const
+bool armyGroup::HasSomeUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] == eCreatureNone)
             continue;
         if (akCreatureTypeTraits[armies[i]].attributes & creatureUndead)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x0044ab60, 0x19)
@@ -660,13 +660,13 @@ void armyGroup::Dismiss(int whichIndex)
 VA(0x0044ab80, 0x21)
 DC_ADDRESS(0x04ebd0, 0x20)
 MAC_ADDRESS(0x0581f8, 0x94)
-unsigned char armyGroup::IsMember(TCreatureType monType) const
+bool armyGroup::IsMember(TCreatureType monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] == monType)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 // The creature is named once, through getCreatureAlignment. Its ten byte
@@ -1063,7 +1063,7 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
 VA(0x0044b620, 0x1FE)
 DC_ADDRESS(0x04f3cc, 0x21e)
 MAC_ADDRESS(0x059200, 0x3c4)
-unsigned char armyGroup::Merge(armyGroup* ag)
+bool armyGroup::Merge(armyGroup* ag)
 {
     armyGroup ag1;
     armyGroup ag2;
@@ -1112,7 +1112,7 @@ unsigned char armyGroup::Merge(armyGroup* ag)
                         }
                     }
                     if (!progress)
-                        return 0;
+                        return false;
 
                 }
             }
@@ -1126,7 +1126,7 @@ unsigned char armyGroup::Merge(armyGroup* ag)
         ag->armies[i] = ag2.armies[i];
         ag->numTroops[i] = ag2.numTroops[i];
     }
-    return 1;
+    return true;
 }
 
 VA(0x0044b820, 0x140)

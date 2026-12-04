@@ -918,14 +918,14 @@ public:
     long get_AI_value() const;
     int get_creature_total() const;
     int get_creature_total(TCreatureType monType) const;
-    unsigned char IsMember(TCreatureType monType) const;
+    bool IsMember(TCreatureType monType) const;
     int CanJoin(int monType) const;
-    unsigned char HasAllUndead() const;
+    bool HasAllUndead() const;
     // Dreamcast armygrp.cpp:668. Complete retains the same source helper at
     // its morale consumers; VC6 /Ob2 expands the loop and /OPT:REF removes
     // the unreferenced out-of-line copy from retail.
-    unsigned char HasSomeUndead() const;
-    unsigned char Merge(armyGroup* ag);
+    bool HasSomeUndead() const;
+    bool Merge(armyGroup* ag);
     void merge_armies(armyGroup& source);
     void SplitArmy(int srcIndex, armyGroup* ag, int destIndex,
                    unsigned char inSrcRestricted,

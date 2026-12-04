@@ -232,7 +232,7 @@ static int getCreatureDwellingIndex(TCreatureType type)
 VA(0x0047b120, 0x5D)
 DC_ADDRESS(0x0718fc, 0x36)
 MAC_ADDRESS(0x088940, 0x3c)
-int IsBaseCreature(TCreatureType monType)
+bool IsBaseCreature(TCreatureType monType)
 {
     int creatureIndex = getCreatureDwellingIndex(monType);
     return creatureIndex >= 0 && creatureIndex < TOWN_DWELLING_COUNT;
@@ -241,11 +241,11 @@ int IsBaseCreature(TCreatureType monType)
 VA(0x0047b180, 0x16)
 DC_ADDRESS(0x071934, 0x12)
 MAC_ADDRESS(0x08897c, 0x24)
-unsigned char IsSiegeWeapon(TCreatureType creature)
+bool IsSiegeWeapon(TCreatureType creature)
 {
     if (creature >= eCreatureCatapult && creature <= eCreatureAmmoCart)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 VA(0x0047b1a0, 0x71)
@@ -272,16 +272,16 @@ TCreatureType downgradedCreatureType(TCreatureType type)
 VA(0x0047b290, 0x1E9)
 DC_ADDRESS(0x071968, 0x1d8)
 MAC_ADDRESS(0x088a70, 0x37c)
-unsigned char InitializeCreatureTypeTraitsTable()
+bool InitializeCreatureTypeTraitsTable()
 {
     TSpreadsheetResource* traitsSheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00675514, creatureTraitsSpreadsheetName,
                      "crtraits.txt"));
     if (!traitsSheet)
-        return 0;
+        return false;
     if (traitsSheet->GetNumberOfRows() < 179) {
         ResourceManager::Dispose(traitsSheet);
-        return 0;
+        return false;
     }
 
     int id = 0;
@@ -323,7 +323,7 @@ unsigned char InitializeCreatureTypeTraitsTable()
     for (i = 0; i < WAR_MACHINE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     ResourceManager::Dispose(traitsSheet);
-    return 1;
+    return true;
 }
 
 namespace {

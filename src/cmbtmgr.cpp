@@ -498,15 +498,15 @@ MAC_COMPGEN_ADDRESS(0x06df98, 0x94, IMPLICIT_DTOR, TArcher)
 VA(0x00462990, 0x8F)
 DC_ADDRESS(0x05d538, 0xd4)
 MAC_ADDRESS(0x06e140, 0xe0)
-unsigned char combatManager::LoadWallTraitsTable()
+bool combatManager::LoadWallTraitsTable()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0066fec0, wallsSpreadsheetName, "walls.txt"));
     if (!sheet)
-        return 0;
+        return false;
     if (sheet->GetNumberOfRows() < 179) {
         ResourceManager::Dispose(sheet);
-        return 0;
+        return false;
     }
 
     int row = 1;
@@ -521,7 +521,7 @@ unsigned char combatManager::LoadWallTraitsTable()
             row++;
         }
     }
-    return 1;
+    return true;
 }
 
 // Two asymmetries in the bytes that are real and not transcription
@@ -1795,13 +1795,13 @@ void combatManager::SetNextArmy(int group, int index)
 VA(0x00465830, 0x76)
 DC_ADDRESS(0x05fb14, 0xec)
 MAC_ADDRESS(0x0713a4, 0x170)
-unsigned char combatManager::CombatIsOver() const
+bool combatManager::CombatIsOver() const
 {
     for (int side = 0; side < 2; side++) {
         if (SideSurrendered[side])
-            return 1;
+            return true;
         if (SideRetreated[side])
-            return 1;
+            return true;
         unsigned char hasArmy = 0;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             const army& currentArmy = Armies[side][slot];
@@ -1815,15 +1815,15 @@ unsigned char combatManager::CombatIsOver() const
             break;
         }
         if (!hasArmy)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x004658b0, 0xBC)
 DC_ADDRESS(0x05fc00, 0xea)
 MAC_ADDRESS(0x071514, 0x264)
-unsigned char combatManager::IsWinner(int this_side) const
+bool combatManager::IsWinner(int this_side) const
 {
     const int otherSide = 1 - this_side;
     int other;
@@ -1842,7 +1842,7 @@ unsigned char combatManager::IsWinner(int this_side) const
         }
     }
     if (noStacks)
-        return 0;
+        return false;
     if (!SideSurrendered[otherSide] && !SideRetreated[otherSide]) {
         for (other = 0; other < MAX_COMBAT_ARMIES; other++) {
             const army& a = Armies[otherSide][other];
@@ -1851,10 +1851,10 @@ unsigned char combatManager::IsWinner(int this_side) const
             if (a.Is(creatureImmobilized))
                 continue;
             if (!a.Is(creatureSiegeWeapon))
-                return 0;
+                return false;
         }
     }
-    return 1;
+    return true;
 }
 
 VA(0x00465970, 0x20)
@@ -2117,7 +2117,7 @@ void combatManager::ResetHitByCreature()
 VA(0x00466010, 0x243)
 DC_ADDRESS(0x060354, 0x1e2)
 MAC_ADDRESS(0x071fb0, 0x294)
-unsigned char combatManager::place_obstacle(int obstacle_id)
+bool combatManager::place_obstacle(int obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
     TPickANumber picker(0x12, 0xa8);
@@ -2125,7 +2125,7 @@ unsigned char combatManager::place_obstacle(int obstacle_id)
     while (1) {
         hex = picker.Pick();
         if (hex < 0x12)
-            return 0;
+            return false;
         int row = GridY(hex);
         if (shape->m_minRow > row)
             continue;
@@ -2170,7 +2170,7 @@ unsigned char combatManager::place_obstacle(int obstacle_id)
         Obstacles.push_back(obstacle);
         int obstacleSlot = Obstacles.size() - 1;
         PlaceObstacle(obstacle, obstacleSlot, hex, hexcell::IS_BLOCKED);
-        return 1;
+        return true;
     }
 }
 
@@ -2548,21 +2548,21 @@ void combatManager::MakeCreaturesVanish()
 VA(0x00467130, 0x82)
 DC_ADDRESS(0x060ee0, 0xc8)
 MAC_ADDRESS(0x073328, 0xa8)
-unsigned char combatManager::should_lower_door(army* this_army, long hex) const
+bool combatManager::should_lower_door(army* this_army, long hex) const
 {
     int side = this_army->get_controlling_side();
     if (side != 1 || fortificationLevel == 0 || iDoorStatus != DOOR_UP)
-        return 0;
+        return false;
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
-        return 1;
+        return true;
     if (!this_army->Is(creatureDoubleWide))
-        return 0;
+        return false;
     long second = hex + this_army->OffsetToFront(-1);
     if (second == DOOR_GRIDINDEX || second == COMBAT_HEX_GATE_MOAT
             || second == COMBAT_HEX_OUTER_MOAT)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 VA(0x004671c0, 0x113)
@@ -2662,6 +2662,8 @@ bool combatManager::is_adjacent(int first, int second) const
     return false;
 }
 
+// Complete clears AL at 0x004675f3; callers 0x0043bac3 and 0x00443c79 test AL.
+// The older Dreamcast interface returns int.
 VA(0x00467510, 0xEA)
 DC_ADDRESS(0x061224, 0x5e)
 MAC_ADDRESS(0x073778, 0x114)
@@ -3563,17 +3565,17 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
 // both canonical HasArmy calls; inlined in HexIsBlocked.
 DC_ADDRESS(0x063268, 0x5a)
 MAC_ADDRESS(0x07612c, 0x60)
-unsigned char combatManager::DoorCanBeLowered() const
+bool combatManager::DoorCanBeLowered() const
 {
     if (currControl != 1)
-        return 0;
+        return false;
     if (cell[COMBAT_HEX_GATE_MOAT].HasArmy()
         || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
-        return 0;
+        return false;
     if (cell[COMBAT_HEX_OUTER_MOAT].HasArmy()
         || cell[COMBAT_HEX_OUTER_MOAT].iBodiesInHex)
-        return 0;
-    return 1;
+        return false;
+    return true;
 }
 
 // Original ?HexIsBlocked@combatManager@@QBA_NH@Z proves the bool result.

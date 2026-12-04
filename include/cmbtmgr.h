@@ -1078,8 +1078,8 @@ public:
     unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];  // +0x14031
 
     combatManager();
-    unsigned char IsWinner(int this_side) const;
-    unsigned char CombatIsOver() const;
+    bool IsWinner(int this_side) const;
+    bool CombatIsOver() const;
     void ResetHitByCreature();
     // DC LF_MFUNCTION records have no this type: these are static helpers.
     static TWallTargetId GetTargetWallIndex(int grid_index);
@@ -1105,7 +1105,7 @@ public:
     // Retail 0x59ec50 extends Dreamcast's one-argument spells.cpp:176
     // routine with the creature-cast selector passed by command.cpp.
     void InitiateSpell(ESpellId spellToCast, int creatureSpell);
-    unsigned char place_obstacle(int obstacle_id);
+    bool place_obstacle(int obstacle_id);
     void beginObstacleTraversal(army* stack);  // 0x46a520
     bool checkObstacleAttacks(army* thisArmy, bool isWalking);
     void LootDeadHero(int side,
@@ -1113,7 +1113,7 @@ public:
     void CalculateGainedExperience(int side, int* experience_gained);
     bool check_fire_wall(long hex, army* current_army, bool is_walking);
     bool check_landmine(long hex, army* current_army, bool is_walking);
-    unsigned char should_lower_door(army* this_army, long hex) const;
+    bool should_lower_door(army* this_army, long hex) const;
     int ExperienceValueOfStack(int whichGroup);
     void MakeCreaturesVanish();
     bool IsQuickCombat() const;
@@ -1173,7 +1173,7 @@ public:
 private:
     void LoadIcons();
     void FreeIcons();
-    unsigned char DoorCanBeLowered() const;
+    bool DoorCanBeLowered() const;
 
 public:
     // Complete-only moat damage worker; its sole caller passes the entered
@@ -1199,7 +1199,7 @@ private:
 public:
     int PlaceLargeObstacle(unsigned terrainMask,
                            unsigned specialTerrainMask);
-    static unsigned char LoadWallTraitsTable();
+    static bool LoadWallTraitsTable();
     void RaiseSkeletons(int side);
     void LearnSpellFromEagleEye(int side);
     void ResetLimitCreature();
@@ -1870,7 +1870,7 @@ private:
     bool automate_first_aid_tent();
     bool automateTower();
     void process_first_aid(army* current_army);
-    unsigned char process_move_then_attack(message& msg);
+    bool process_move_then_attack(message& msg);
 };
 SIZE(combatManager::TWallTraits, 0x24);
 

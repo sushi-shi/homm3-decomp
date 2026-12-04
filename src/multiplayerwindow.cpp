@@ -30,7 +30,7 @@
 DATA(0x0069ca28) TMultiPlayerWindow* g_multiPlayerWindow;
 
 unsigned char InitRemote(eNetGameType netGameType, const char* sUserName);
-unsigned char InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
+bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
 // Original: AddHelp; multiplayerwindow.cpp:94
 DC_ADDRESS(0x0ffaac, 0x12)
@@ -233,7 +233,7 @@ public:
     virtual ~CMPInputDlg();
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);
     virtual textWidget* GetRolloverWidget();
-    unsigned char OnOK();
+    bool OnOK();
     virtual void UpdateOK();  // slot 14, retail 0x510980
     inline void DisableOK();
 };
@@ -287,13 +287,13 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
 // DC keeps this source helper out of line and OnWidgetDeselect calls it;
 // Complete inlines it (the active-field/empty-text guard).
 DC_ADDRESS(0x1027b4, 0x38)
-inline unsigned char CMPInputDlg::OnOK()
+inline bool CMPInputDlg::OnOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(field1->GetText()))
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\multiplayerwindow.cpp:521
@@ -1387,30 +1387,30 @@ bool TMultiPlayerWindow::OnJoin()
 VA(0x005112e0, 0x101)
 DC_ADDRESS(0x101780, 0x4)
 MAC_ADDRESS(0x21c3e8, 0xc0)
-unsigned char GetIPAddress(char* sIPAddress)
+bool GetIPAddress(char* sIPAddress)
 {
     WSADATA wsaData;
     char hostName[256];
     sockaddr_in address;
 
     if (WSAStartup(MAKEWORD(1, 1), &wsaData))
-        return 0;
+        return false;
 
     SOCKET socketHandle = socket(AF_INET, SOCK_DGRAM, 0);
     if (socketHandle == INVALID_SOCKET)
-        return 0;
+        return false;
 
     address.sin_family = AF_INET;
     address.sin_port = htons(2000);
     address.sin_addr.s_addr = htonl(INADDR_ANY);
     if (bind(socketHandle, reinterpret_cast<const sockaddr*>(&address), sizeof(address))
         == SOCKET_ERROR)
-        return 0;
+        return false;
     u_long nonBlocking = 1;
     if (ioctlsocket(socketHandle, FIONBIO, &nonBlocking) == SOCKET_ERROR)
-        return 0;
+        return false;
     if (gethostname(hostName, 255) == SOCKET_ERROR)
-        return 0;
+        return false;
 
     // Original bug: the failure returns above leave the socket open and
     // WinSock started, and gethostbyname's result is used unchecked.
@@ -1419,7 +1419,7 @@ unsigned char GetIPAddress(char* sIPAddress)
     memcpy(&internetAddress, host->h_addr_list[0], sizeof(internetAddress));
     strcpy(sIPAddress, inet_ntoa(internetAddress));
     closesocket(socketHandle);
-    return 1;
+    return true;
 }
 
 VA(0x005113f0, 0x263)
@@ -1550,15 +1550,15 @@ bool TMultiPlayerWindow::OnHotSeat()
 // Original: TMultiPlayerWindow::IsNT; multiplayerwindow.cpp:2061
 // The ordinary platform query uses the PC ANSI OSVERSIONINFO representation.
 DC_ADDRESS(0x101cfc, 0x5c)
-unsigned char TMultiPlayerWindow::IsNT()
+bool TMultiPlayerWindow::IsNT()
 {
     OSVERSIONINFOA versionInfo;
     versionInfo.dwOSVersionInfoSize = sizeof(versionInfo);
     if (GetVersionExA(&versionInfo)) {
         if (versionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 // DC CHotSeatDlg::WindowHandler (786) invokes VRKeyboard for player-name
@@ -1654,7 +1654,7 @@ int CHotSeatDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 
 VA(0x00512470, 0xB2)
 DC_ADDRESS(0x102d88, 0x94)
-unsigned char CHotSeatDlg::OnOK()
+bool CHotSeatDlg::OnOK()
 {
     pHotSeatMan = new CHotSeatMan;
 
@@ -1663,7 +1663,7 @@ unsigned char CHotSeatDlg::OnOK()
             pHotSeatMan->AddPlayer(edit[i]->GetText());
     }
 
-    return 1;
+    return true;
 }
 
 VA(0x00512530, 0x4)
@@ -1692,18 +1692,18 @@ void CAutoArray<CDPlaySession>::Destroy(unsigned char deleteData)
 // E:\gamedcs\array.h:113,127. These selected CAutoArray<CDPlaySession>
 // COMDATs physically occupy multiplayerwindow.obj and DC records the same
 // specialization in this module. Their active definitions remain in
-// multiplayerwindow.h so the surrounding template instantiation keeps its
+// array.h so the surrounding template instantiation keeps its
 // source shape; these disabled declarators only assign the retail homes.
-#if 0  // @carcass: claim-only - definitions live in multiplayerwindow.h
+#if 0  // @carcass: claim-only - definitions live in array.h
 
 VA(0x005125d0, 0x3A)  // exact selected COMDAT
-unsigned char CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr)
+bool CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr)
 {
     // @stub
 }
 
 VA(0x00512610, 0x5B)  // exact selected COMDAT
-unsigned char CAutoArray<CDPlaySession>::Insert(
+bool CAutoArray<CDPlaySession>::Insert(
     unsigned long nextElementNbr, CDPlaySession* element)
 {
     // @stub

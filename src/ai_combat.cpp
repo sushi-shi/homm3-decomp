@@ -566,13 +566,13 @@ void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_c
 // Inlined before the one mana update.
 DC_ADDRESS(0x02ab3c, 0x4c)
 MAC_ADDRESS(0x02744c, 0x4c)
-unsigned char type_AI_combat_data::has_creature(TCreatureType creature) const
+bool type_AI_combat_data::has_creature(TCreatureType creature) const
 {
     for (long i = creatures.size(); i-- > 0; ) {
         if (creatures[i].type == creature && creatures[i].number > 0)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x004253e0, 0x12F)

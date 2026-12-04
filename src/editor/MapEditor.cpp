@@ -52,7 +52,7 @@
 
 // The game's table initializers, declared where its own start-up calls
 // them (kb.cpp).
-unsigned char InitializeCreatureTypeTraitsTable();
+bool InitializeCreatureTypeTraitsTable();
 bool InitializeArtifactTraitsTable();
 
 namespace {

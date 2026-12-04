@@ -1426,7 +1426,7 @@ public:
     {
         if (m_gameVersion == 0 && isBaseElemental(creature))
             return false;
-        return static_cast<unsigned char>(::IsBaseCreature(creature));
+        return ::IsBaseCreature(creature);
     }
 
     VA(0x00529710, 0x34)
@@ -1553,7 +1553,7 @@ public:
         return (InfoFlags[flag] & (1 << playerNum)) != 0;
     }
     void play_recorded_events();
-    unsigned char replay_available() const;
+    bool replay_available() const;
     int GetNumThievesGuilds(int iWhichPlayer);
 
 private:
@@ -1821,7 +1821,7 @@ unsigned char initImmMouse(void* instance, void* hwnd);  // 0x4b6890
 void immMouseWindowMoved();
 unsigned char playImmEffect(const char* effectName, int count);  // 0x4b69f0
 
-unsigned char InitializeRandomTavernText();
+bool InitializeRandomTavernText();
 void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 
 // Canonical Game.h inline definitions after all referenced layouts/globals.

@@ -203,8 +203,8 @@ public:
         return WindowHandler(msg);
     }
     virtual int WindowHandler(message& msg);                            // slot 9
-    virtual unsigned char ProcessHover(int mouseX, int mouseY);         // slot 10
-    virtual unsigned char ProcessRightSelect(int id);                   // slot 11
+    virtual bool ProcessHover(int mouseX, int mouseY);         // slot 10
+    virtual bool ProcessRightSelect(int id);                   // slot 11
     // Original SetHelpText@@QAAXPAUTHelpText@@HH_N forwards a bool.
     void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
 
@@ -213,7 +213,7 @@ protected:
     virtual textWidget* GetRolloverWidget();                            // slot 13
 };
 
-unsigned char InitializeWinSetupText();
+bool InitializeWinSetupText();
 void SetWinText(heroWindow* win, int winId);
 
 #endif  /* HOMM3_WINDOW_H */

@@ -73,7 +73,7 @@ public:
     virtual void DrawWindow(bool update, int low, int high);
     void ClearCombatMessages();
     static int convertID2HelpID(int id);
-    unsigned char ProcessRightSelect(const message& msg);
+    bool ProcessRightSelect(const message& msg);
     void set_rollover(const char* new_text);
     void show_messages(long start);
     void scroll_rollover(long delta);

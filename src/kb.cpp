@@ -425,19 +425,19 @@ void PollSound()
 // The remaining declarations below are the ordinary free functions whose
 // bodies are claimed elsewhere but whose owner headers carry them only as
 // CODEVIEW comments.
-unsigned char InitializeRandomTavernText();
-unsigned char initialize_creature_bank_traits();
-unsigned char InitializeCreatureGeneratorNames();
+bool InitializeRandomTavernText();
+bool initialize_creature_bank_traits();
+bool InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
-unsigned char InitializeExtraInfoText();
-unsigned char InitializeHeroSpecificAbilitiesTable();
+bool InitializeExtraInfoText();
+bool InitializeHeroSpecificAbilitiesTable();
 unsigned char initializeCampaignMusicTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
 static void InitMainClasses();
 bool InitializeAdventureEventText();
-unsigned char InitializeSpellTraitsTable();
-unsigned char InitializeHeroTraitsTable();
+bool InitializeSpellTraitsTable();
+bool InitializeHeroTraitsTable();
 bool InitializeHeroClassTraitsTable();
 unsigned char initialize_ballistics_table();
 bool InitializeSSkillTraitsTable();
@@ -445,10 +445,10 @@ bool InitializeArtifactTraitsTable();
 bool InitializeVCDescriptions();
 bool InitializeLCDescriptions();
 bool InitializeTurnDurationText();
-unsigned char InitializeCreatureAnimationTraitsTable();
+bool InitializeCreatureAnimationTraitsTable();
 bool InitializeArtifactEventText();
 bool InitializeRandomSignText();
-unsigned char InitializeCampaignMapTraitsTable();
+bool InitializeCampaignMapTraitsTable();
 void AI_initialize();
 void ReadPrefs();
 void WritePrefs();
@@ -503,7 +503,7 @@ int EarlySetup()
         return 0;
     initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
     InitMainClasses();
-    unsigned char desktopOk = GetDesktopInfo();
+    bool desktopOk = GetDesktopInfo();
     ReadPrefs();
     if (!gConfig.wc.bFullScreen && !desktopOk) {
         gConfig.wc.bFullScreen = 1;
@@ -2391,7 +2391,7 @@ static void check_player_loss()
 VA(0x004f1460, 0x172)
 DC_ADDRESS(0x0e2808, 0x128)
 MAC_ADDRESS(0x112dd4, 0x294)
-unsigned char GetTeamNames(int player, char* sNames)
+bool GetTeamNames(int player, char* sNames)
 {
     unsigned short teamMask = gpGame->GetTeamMask(player);
     int numPlayers = 0;
@@ -2404,7 +2404,7 @@ unsigned char GetTeamNames(int player, char* sNames)
 
     if (numPlayers == 1) {
         strcpy(sNames, gpGame->GetPlayerName(player));
-        return 0;
+        return false;
     }
 
     sNames[0] = 0;
@@ -2429,7 +2429,7 @@ unsigned char GetTeamNames(int player, char* sNames)
             }
         }
     }
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\kb.cpp:2867. Dreamcast preserves this source helper and its

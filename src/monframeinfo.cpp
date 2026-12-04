@@ -32,15 +32,15 @@ const SMonFrameInfo (&g_monFrameInfo)[150] = g_monFrameInfoTable;
 VA(0x0050c810, 0x1E9)
 DC_ADDRESS(0x0fe598, 0x1cc)
 MAC_ADDRESS(0x131a88, 0x37c)
-unsigned char InitializeCreatureAnimationTraitsTable()
+bool InitializeCreatureAnimationTraitsTable()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0067ff28, cranimSpreadsheetName, "cranim.txt"));
     if (!sheet)
-        return 0;
+        return false;
     if (sheet->GetNumberOfRows() < 179) {
         ResourceManager::Dispose(sheet);
-        return 0;
+        return false;
     }
     int id = 0;
     int row = 2;
@@ -117,7 +117,7 @@ unsigned char InitializeCreatureAnimationTraitsTable()
         ++row;
     }
     ResourceManager::Dispose(sheet);
-    return 1;
+    return true;
 }
 
 VA(0x0050ca00, 0x126)

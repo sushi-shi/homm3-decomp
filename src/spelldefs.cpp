@@ -122,17 +122,17 @@ unsigned char SpellTargetsASingleArmy(int spell, int sslevel)
 VA(0x0059e090, 0xB7)
 DC_ADDRESS(0x14e2c8, 0xd4)
 MAC_ADDRESS(0x18e7b8, 0x13c)
-unsigned char InitializeSpellTraitsTable()
+bool InitializeSpellTraitsTable()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0068830c, spellTraitsSpreadsheetName,
                      "sptraits.txt"));
     if (!resource)
-        return 0;
+        return false;
 
     if (resource->GetNumberOfRows() < 92) {
         ResourceManager::Dispose(resource);
-        return 0;
+        return false;
     }
 
     int spell = 0;
@@ -157,7 +157,7 @@ unsigned char InitializeSpellTraitsTable()
     }
 
     ResourceManager::Dispose(resource);
-    return 1;
+    return true;
 }
 
 namespace {

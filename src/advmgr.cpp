@@ -208,12 +208,12 @@ void std::basic_string<char>::_Eos(unsigned n)
 VA(0x00405d20, 0x60)
 DC_ADDRESS(0x005714, 0xb6)
 MAC_ADDRESS(0x005e04, 0xe8)
-unsigned char InitializeCreatureGeneratorNames()
+bool InitializeCreatureGeneratorNames()
 {
     CreatureGenerator_1_Names = ResourceManager::GetText(
         DATA_COMPGEN(0x00660278, creatureGenerator1TextName, "crgen1.txt"));
     if (CreatureGenerator_1_Names == NULL)
-        return 0;
+        return false;
     int x;
     for (x = 0; x < 80; x++)
         gCreatureGenerator1Names[x] =
@@ -222,25 +222,25 @@ unsigned char InitializeCreatureGeneratorNames()
     CreatureGenerator_4_Names = ResourceManager::GetText(
         DATA_COMPGEN(0x0066026c, creatureGenerator4TextName, "crgen4.txt"));
     if (CreatureGenerator_4_Names == NULL)
-        return 0;
+        return false;
     for (x = 0; x < 2; x++)
         gCreatureGenerator4Names[x] =
             CreatureGenerator_4_Names->GetText(x);
-    return 1;
+    return true;
 }
 
 VA(0x00405d80, 0x30)
 DC_ADDRESS(0x0057cc, 0x62)
 MAC_ADDRESS(0x005ef4, 0xa0)
-unsigned char InitializeExtraInfoText()
+bool InitializeExtraInfoText()
 {
     g_extraInfoText = ResourceManager::GetText(
         DATA_COMPGEN(0x00660284, extraInfoTextName, "xtrainfo.txt"));
     if (g_extraInfoText == NULL)
-        return 0;
+        return false;
     for (int x = 0; x < 28; x++)
         g_globalInfoFlagNames[x] = g_extraInfoText->GetText(x);
-    return 1;
+    return true;
 }
 
 // Defined here: retail's static constructor 0x405db0 sits between

@@ -29,14 +29,14 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlim
 VA(0x00523a70, 0xA8)
 DC_ADDRESS(0x10c9a4, 0x48)
 MAC_ADDRESS(0x13ce4c, 0x9c)
-unsigned char army::ValidPath(int destIndex, unsigned char bLiteralTest)
+bool army::ValidPath(int destIndex, bool bLiteralTest)
 {
     if (!combatManager::ValidHex(destIndex))
-        return 0;
+        return false;
     if (!FindPath(destIndex, GetSpeed(), 0, bLiteralTest))
-        return 0;
+        return false;
     targetCellIndex = destIndex;
-    return 1;
+    return true;
 }
 
 VA(0x00523b20, 0x89)

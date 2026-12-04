@@ -146,9 +146,9 @@ bool VideoNeedsUpdate();  // 0x597930
 bool VideoPlaying();      // 0x597990
 void VideoDrawRects();         // 0x5979d0
 void VideoShutDown();          // 0x597c70
-unsigned char LoadSoundHeaders();  // 0x5984a0; kb.cpp startup consumer
+bool LoadSoundHeaders();  // 0x5984a0; kb.cpp startup consumer
 void DeleteSoundHeaders();
-unsigned char LoadAnimHeaders();   // 0x598210; kb.cpp startup consumer
+bool LoadAnimHeaders();   // 0x598210; kb.cpp startup consumer
 void DeleteAnimHeaders();      // 0x598440
 
 // The video-archive directory record. LoadAnimHeaders (0x598210) sizes its

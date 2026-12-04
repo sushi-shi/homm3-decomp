@@ -875,7 +875,7 @@ public:
     int ValidAttack(int currIndex, int direction, int criteria,
                     int iLiteralIndex, int* testCellIndex) const;
     void ResetPath();
-    unsigned char ValidPath(int destIndex, unsigned char bLiteralTest);
+    bool ValidPath(int destIndex, bool bLiteralTest);
     // Original ValidFlight@@QBA_NH_N.
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int ValidRange(int destIndex);

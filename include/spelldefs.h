@@ -11,7 +11,7 @@
 // Its header definition and get_spell_work_chance line 505 establish the
 // canonical accessor boundary; inlined in the caller.
 DC_ADDRESS(0x04fd34, 0x20)
-inline unsigned char IsMindSpell(int spell)
+inline bool IsMindSpell(int spell)
 {
     return (akSpellTraits[spell].m_flags & SPELL_FLAG_MIND) != 0;
 }
@@ -19,7 +19,7 @@ inline unsigned char IsMindSpell(int spell)
 // The TSpellTraits::m_flags bit names (ESpellTraitFlags)
 // and SpellTargetsASingleArmy (spelldefs.cpp) are declared in armygrp.h,
 // beside the akSpellTraits view their AI and combat callers already include.
-unsigned char InitializeSpellTraitsTable();
+bool InitializeSpellTraitsTable();
 
 // Mutable implementation storage filled from sptraits.txt. The public
 // akSpellTraits pointer/reference cell is at 0x687f58; retail writes this

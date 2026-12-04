@@ -41,7 +41,7 @@ public:
     CScenarioInfoDlg();
     virtual ~CScenarioInfoDlg();
     void UpdateAllyEnemyFlags();
-    virtual unsigned char ProcessRightSelect(int id);
+    virtual bool ProcessRightSelect(int id);
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);
     void SetDifficultyHiLite();
 };

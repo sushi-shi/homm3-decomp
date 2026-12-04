@@ -80,7 +80,7 @@ public:
     DC_ADDRESS(0x1030bc, 0x68)
     DC_ADDRESS(0x11ff9c, 0x68)
     DC_ADDRESS(0x1497a0, 0xb0)
-    virtual unsigned char Add(T* element)
+    virtual bool Add(T* element)
     {
         if (allocSize <= size) {
             allocSize += step;
@@ -110,12 +110,12 @@ public:
     DC_ADDRESS(0x103138, 0x16)
     DC_ADDRESS(0x120018, 0x16)
     DC_ADDRESS(0x149878, 0x2a)
-    virtual unsigned char Put(unsigned long elementNbr, T* element)
+    virtual bool Put(unsigned long elementNbr, T* element)
     {
         if (elementNbr >= size)
-            return 0;
+            return false;
         pArray[elementNbr] = element;
-        return 1;
+        return true;
     }
 
     // Original: CAutoArray::Delete; array.h:113
@@ -124,30 +124,30 @@ public:
     DC_ADDRESS(0x103150, 0x3a)
     DC_ADDRESS(0x120030, 0x3a)
     DC_ADDRESS(0x1498a4, 0x64)
-    virtual unsigned char Delete(unsigned long elementNbr)
+    virtual bool Delete(unsigned long elementNbr)
     {
         if (elementNbr >= size)
-            return 0;
+            return false;
         for (unsigned long index = elementNbr; index < size - 1; ++index)
             pArray[index] = pArray[index + 1];
         --size;
-        return 1;
+        return true;
     }
 
     DC_ADDRESS(0x08c2b4, 0x6e)
     DC_ADDRESS(0x10318c, 0x6e)
     DC_ADDRESS(0x12006c, 0x6e)
     DC_ADDRESS(0x149908, 0xa2)
-    virtual unsigned char Insert(unsigned long nextElementNbr, T* element)
+    virtual bool Insert(unsigned long nextElementNbr, T* element)
     {
         if (nextElementNbr >= size)
-            return 0;
+            return false;
         T* lastElement = Get(size - 1);
         for (unsigned long i = size - 1; i > nextElementNbr; --i)
             pArray[i] = pArray[i - 1];
         Put(nextElementNbr, element);
         Add(lastElement);
-        return 1;
+        return true;
     }
 
     DC_ADDRESS(0x08c324, 0x4)

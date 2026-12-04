@@ -1470,7 +1470,7 @@ CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(unsigned long elemen
 }
 
 VA(0x00499fe0, 0x22)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot3 (Put)
-unsigned char CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element)
+bool CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element)
 {
     // @stub
 }

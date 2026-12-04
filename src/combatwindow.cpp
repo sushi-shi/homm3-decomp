@@ -288,11 +288,11 @@ inline int TCombatWindow::convertID2HelpID(int id)
 VA(0x00472a50, 0x124)
 DC_ADDRESS(0x069cdc, 0x7e)
 MAC_ADDRESS(0x080974, 0xb4)
-unsigned char TCombatWindow::ProcessRightSelect(const message& msg)
+bool TCombatWindow::ProcessRightSelect(const message& msg)
 {
     int helpID = convertID2HelpID(msg.codeY);
     if (helpID < 0)
-        return 0;
+        return false;
 
     const char* text = gCombatWindowHelp[helpID].RightClick;
     int width;
@@ -301,7 +301,7 @@ unsigned char TCombatWindow::ProcessRightSelect(const message& msg)
     NormalDialog(text, NORMAL_DIALOG_POPUP, (WINDOW_SCREEN_WIDTH - width) / 2,
         (WINDOW_SCREEN_HEIGHT - height) / 2,
         -1, 0, -1, 0, -1, 0, -1, 0);
-    return 1;
+    return true;
 }
 
 // Dreamcast keeps this source helper out of line; inlined at both call

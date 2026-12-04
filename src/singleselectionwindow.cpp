@@ -505,7 +505,7 @@ void TRandomMapProgress::setTotal(int totalSteps)
 // read-only, restores the parent directory, then closes a found file.
 DC_ADDRESS(0x12f84c, 0x20)
 MAC_ADDRESS(0x16dc00, 0x84)
-unsigned char SavedGameExists(char* filename)
+bool SavedGameExists(char* filename)
 {
     char tempText[100];
     sprintf(tempText, "%s%s", filename, suffix);
@@ -516,9 +516,9 @@ unsigned char SavedGameExists(char* filename)
     chdir("..");
     if (file != -1) {
         _close(file);
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x00577360, 0x1C5)
@@ -1870,7 +1870,7 @@ public:
     }
 
     virtual void SendChat(const char* text, int toWho);
-    virtual unsigned char IgnoreKey(message* msg);
+    virtual bool IgnoreKey(message* msg);
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:1805
@@ -1936,7 +1936,7 @@ public:
     }
 
     virtual int OnKeyPress(message* msg);           // slot 15
-    virtual unsigned char IgnoreKey(message* msg);  // slot 16
+    virtual bool IgnoreKey(message* msg);  // slot 16
 };
 
 // DC and Mac show no accessor calls in either body. SendSetupInfo copies
@@ -2636,7 +2636,7 @@ void CSingleSelectionChatEdit::SendChat(const char* sChat, int toWho)
 VA(0x0057CD00, 0x85)
 DC_ADDRESS(0x149080, 0x50)
 MAC_ADDRESS(0x186650, 0x4c)
-unsigned char CSingleSelectionChatEdit::IgnoreKey(message* msg)
+bool CSingleSelectionChatEdit::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
     case KEYCODE_ESCAPE:
@@ -2644,9 +2644,9 @@ unsigned char CSingleSelectionChatEdit::IgnoreKey(message* msg)
     case KEYCODE_KP_9:
     case KEYCODE_KP_2:
     case KEYCODE_KP_3:
-        return 1;
+        return true;
     default:
-        return 0;
+        return false;
     }
 }
 
@@ -2684,17 +2684,17 @@ void CEnterNameEdit::OnKillFocus()
 VA(0x0057cfe0, 0xCF)
 DC_ADDRESS(0x1493c8, 0x14c)
 MAC_ADDRESS(0x186b1c, 0xec)
-unsigned char CSaveGameEdit::IgnoreKey(message* msg)
+bool CSaveGameEdit::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
     case KEYCODE_KP_DECIMAL:
         if (HIWORD(GetKeyState(VK_CONTROL)))
-            return 1;
+            return true;
         break;
     case KEYCODE_PERIOD:
         if (HIWORD(GetKeyState(VK_SHIFT)))
             goto ignore;
-        return 1;
+        return true;
     case KEYCODE_2:
     case KEYCODE_5:
     case KEYCODE_8:
@@ -2703,7 +2703,7 @@ unsigned char CSaveGameEdit::IgnoreKey(message* msg)
     case KEYCODE_GRAVE:
     case KEYCODE_COMMA:
         if (HIWORD(GetKeyState(VK_SHIFT)))
-            return 1;
+            return true;
         break;
     case KEYCODE_ESCAPE:
     case KEYCODE_TAB:
@@ -2715,9 +2715,9 @@ unsigned char CSaveGameEdit::IgnoreKey(message* msg)
     case KEYCODE_KP_2:
     case KEYCODE_KP_3:
     ignore:
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x0057d0b0, 0x50)
@@ -3780,12 +3780,12 @@ void TSingleSelectionWindow::hideRandomMapOptions()
 VA(0x005822d0, 0x868)
 DC_ADDRESS(0x1371fc, 0xb2c)
 MAC_ADDRESS(0x17a05c, 0x844)  // anchor-vtable TSingleSelectionWindow vtbl 0x241cac slot11 (ProcessRightSelect override; cf sibling THeroScreenWindow slot11 ProcessRightSelect@CHeroWindowEx)
-unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
+bool TSingleSelectionWindow::ProcessRightSelect(int id)
 {
     // File rows consume right clicks without opening a popup. Dreamcast's
     // first two source rows prove this guard precedes the detail dispatch.
     if (id >= SCENARIO_NAME_1_ID && id <= SCENARIO_NAME_18_ID)
-        return 1;
+        return true;
 
     switch (id) {
     case FACE_ID_1:
@@ -3975,7 +3975,7 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
         break;
     }
 
-    return 1;
+    return true;
 }
 
 DC_ADDRESS(0x137d28, 0x80)

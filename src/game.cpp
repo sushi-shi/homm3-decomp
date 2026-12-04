@@ -238,15 +238,15 @@ const int g_gameDifficultyImpossible = 4;
 VA(0x004b8410, 0x33)
 DC_ADDRESS(0x0a2af8, 0x62)
 MAC_ADDRESS(0x0c9fa8, 0xa0)
-unsigned char InitializeRandomTavernText()
+bool InitializeRandomTavernText()
 {
     g_randomTavernText = ResourceManager::GetText(
         DATA_COMPGEN(0x00677d20, randomTavernTextName, "randtvrn.txt"));
     if (g_randomTavernText == NULL)
-        return 0;
+        return false;
     for (int x = 0; x < 256; x++)
         cRandomTavernText[x] = g_randomTavernText->GetText(x);
-    return 1;
+    return true;
 }
 
 VA(0x004b8450, 0xF7)

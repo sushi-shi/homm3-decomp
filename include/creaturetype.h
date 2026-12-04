@@ -90,6 +90,6 @@ inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
 }
 
 // The crtraits.txt loader (creaturetype.cpp).
-unsigned char InitializeCreatureTypeTraitsTable();
+bool InitializeCreatureTypeTraitsTable();
 
 #endif  /* HOMM3_CREATURETYPE_H */

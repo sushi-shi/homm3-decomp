@@ -233,8 +233,8 @@ public:
 
     DC_ADDRESS(0x087620, 0x20)
     bool ChatChanged() { return changed || chatKilled; }
-    unsigned char HasOldChat();
-    unsigned char HasChat();
+    bool HasOldChat();
+    bool HasChat();
 
 protected:
     sample* g_chatSample;  // +0x30
@@ -285,7 +285,7 @@ public:
               char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
               int iReadType, int textInsetX, int textInsetY);
     virtual int OnKeyPress(message* msg);  // slot 15
-    virtual unsigned char IgnoreKey(message* msg);  // slot 16
+    virtual bool IgnoreKey(message* msg);  // slot 16
     virtual void UpdateScreen();  // slot 19
     virtual int OnEnter(message msg);  // slot 20
     virtual int OnEscape(message msg);  // slot 21
@@ -565,7 +565,7 @@ void HandlePlayerWon(CNetMsg* pNetMsg);
 void HandlePlayerLost(CNetMsg* pNetMsg);
 void HandleNormalWinMsg(CNetMsg* pNetMsg);
 
-unsigned char GetQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
+bool GetQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
 void ReceiveChat(char* cChat, int fromWho);
 
 int TransmitRemoteData(CNetMsg* pMsg, int toWho,
@@ -584,7 +584,7 @@ extern int giEndSequence;
 void RemoteCleanup();
 void PollRemote();
 void SendChat(const char* cChat, int toWho);
-unsigned char LobbyLaunchConnect();
+bool LobbyLaunchConnect();
 // Dreamcast names this network-launch state directly; retail oldmain tests
 // it only while handling the missing-CD startup result.
 extern int giTCPHostStatus;

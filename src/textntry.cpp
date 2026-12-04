@@ -500,15 +500,15 @@ void textEntryWidget::SetText(const char* new_text)
 VA(0x005bba20, 0x22)
 DC_ADDRESS(0x163600, 0x1e)
 MAC_ADDRESS(0x1b0798, 0x38)
-unsigned char textEntryWidget::IgnoreKey(message* msg)
+bool textEntryWidget::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_TAB:
         case KEYCODE_ENTER:
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x005bba50, 0x8)

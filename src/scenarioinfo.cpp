@@ -585,14 +585,14 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
 VA(0x005699C0, 0x320)
 DC_ADDRESS(0x12ac28, 0x368)
 MAC_ADDRESS(0x1606a0, 0x390)
-unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
+bool CScenarioInfoDlg::ProcessRightSelect(int id)
 {
     switch (id) {
     case SCENARIO_INFO_TEAM_ID: {
         CTeamAlignmentDlg dlg(false);
         dlg.CreateWin();
         dlg.DoModal(false);
-        return 1;
+        return true;
     }
 
     case SCENARIO_INFO_TOWN_FIRST_ID:
@@ -612,7 +612,7 @@ unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
                 static_cast<TTownType>(townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             dlg.DoModal(false);
         }
-        return 1;
+        return true;
     }
 
     case SCENARIO_INFO_HERO_FIRST_ID:
@@ -637,7 +637,7 @@ unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
                           startingHero->getClassName());
             dlg.DoModal(false);
         }
-        return 1;
+        return true;
     }
 
     case SCENARIO_INFO_BONUS_FIRST_ID:
@@ -691,7 +691,7 @@ unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
 
         dlg.CreateWin(title, bonusSprite, frame, botTitle, description);
         dlg.DoModal(false);
-        return 1;
+        return true;
     }
     }
 

@@ -112,34 +112,34 @@ extern const char* gSpecialBuildingNames[10][11];
 // 0x6a74f0. The faction-name subtable starts at element one (0x6a74f4).
 extern const char* gTownTypeNames[10];
 
-unsigned char InitializeGeneralText();               // 0x5b90f0
-unsigned char InitializeCustomCampaignText();        // 0x5b9110
-unsigned char InitializeMineEventText();             // 0x5b9150
-unsigned char InitializeCampaignRegionNames();       // 0x5b9180
-unsigned char InitializeHighScoreDefaults();         // 0x5b91d0
-unsigned char InitializeTerrainNames();              // 0x5b92a0
-unsigned char InitializeAdvObjNames();               // 0x5b92d0
-unsigned char InitializeResourceNames();             // 0x5b9310
-unsigned char InitializeMineNames();                 // 0x5b9340
-unsigned char InitializePlayerColors();              // 0x5b9370
-unsigned char InitializePrimaryStatNames();          // 0x5b93c0
-unsigned char InitializeSecondarySkillLevelNames();  // 0x5b93f0
-unsigned char InitializeNeutralBuildingText();       // 0x5b9450
-unsigned char InitializeSpecialBuildingText();       // 0x5b94e0
-unsigned char InitializeDwellingText();              // 0x5b9570
-unsigned char InitializeTownNameText();              // 0x5b9600
-unsigned char InitializeHeroBioText();               // 0x5b9680
-unsigned char InitializeCastleText();                // 0x5b96c0
-unsigned char InitializeTavernText();                // 0x5b96f0
-unsigned char InitializeHallText();                  // 0x5b9720
-unsigned char InitializeTownText();                  // 0x5b9750
-unsigned char InitializeOverviewText();              // 0x5b9790
-unsigned char InitializeHeroText();                  // 0x5b97c0
-unsigned char InitializeCampaignDialogText();        // 0x5b9800
-unsigned char InitializeCreditsText();               // 0x5b9840
+bool InitializeGeneralText();               // 0x5b90f0
+bool InitializeCustomCampaignText();        // 0x5b9110
+bool InitializeMineEventText();             // 0x5b9150
+bool InitializeCampaignRegionNames();       // 0x5b9180
+bool InitializeHighScoreDefaults();         // 0x5b91d0
+bool InitializeTerrainNames();              // 0x5b92a0
+bool InitializeAdvObjNames();               // 0x5b92d0
+bool InitializeResourceNames();             // 0x5b9310
+bool InitializeMineNames();                 // 0x5b9340
+bool InitializePlayerColors();              // 0x5b9370
+bool InitializePrimaryStatNames();          // 0x5b93c0
+bool InitializeSecondarySkillLevelNames();  // 0x5b93f0
+bool InitializeNeutralBuildingText();       // 0x5b9450
+bool InitializeSpecialBuildingText();       // 0x5b94e0
+bool InitializeDwellingText();              // 0x5b9570
+bool InitializeTownNameText();              // 0x5b9600
+bool InitializeHeroBioText();               // 0x5b9680
+bool InitializeCastleText();                // 0x5b96c0
+bool InitializeTavernText();                // 0x5b96f0
+bool InitializeHallText();                  // 0x5b9720
+bool InitializeTownText();                  // 0x5b9750
+bool InitializeOverviewText();              // 0x5b9790
+bool InitializeHeroText();                  // 0x5b97c0
+bool InitializeCampaignDialogText();        // 0x5b9800
+bool InitializeCreditsText();               // 0x5b9840
 // Complete-only: tentcolr.txt, the border-guard tent colour names.
 unsigned char initializeTentColorText();             // 0x5b9880
-unsigned char InitializeHelpText();                  // 0x5b98b0
-unsigned char InitializeArrayText();                 // 0x5b9cc0
+bool InitializeHelpText();                  // 0x5b98b0
+bool InitializeArrayText();                 // 0x5b9cc0
 
 #endif  /* HOMM3_TEXT_H */

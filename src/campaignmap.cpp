@@ -624,7 +624,7 @@ TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
 VA(0x0045dee0, 0x310)
 DC_ADDRESS(0x05af64, 0x22c)
 MAC_ADDRESS(0x069734, 0x424)
-unsigned char InitializeCampaignMapTraitsTable()
+bool InitializeCampaignMapTraitsTable()
 {
     DATA_COMPGEN_GUARD(0x00694df8, campaignNamesGuard, campaignNames)
 
@@ -636,7 +636,7 @@ unsigned char InitializeCampaignMapTraitsTable()
         ResourceManager::GetText(
             DATA_COMPGEN(0x0066b7bc, campaignTextName, "camptext.txt")));
     if (!textResource.get())
-        return 0;
+        return false;
 
     unsigned strSize = 0;
     int textLine = 1;
@@ -664,7 +664,7 @@ unsigned char InitializeCampaignMapTraitsTable()
 
     campaignNames = TAutoArrayPtr<char>(new char[strSize]);
     if (!campaignNames.get())
-        return 0;
+        return false;
 
     char* destination = campaignNames.get();
     textLine = 1;
@@ -697,5 +697,5 @@ unsigned char InitializeCampaignMapTraitsTable()
         }
     }
 
-    return 1;
+    return true;
 }

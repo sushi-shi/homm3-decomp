@@ -229,7 +229,7 @@ protected:
     long get_next_chain_lightning_target(long excluded,
                                          const type_AI_combat_data& defender,
                                          long start, long damage) const;
-    unsigned char has_creature(TCreatureType creature) const;
+    bool has_creature(TCreatureType creature) const;
     long inflict_catagory_damage(long damage, type_speed_catagory catagory);
     void inflict_damage(long damage, long blocker_speed);
     long inflict_melee_damage(long damage, long start, long speed_limit);

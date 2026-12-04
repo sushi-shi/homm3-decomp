@@ -71,41 +71,50 @@ The existing non-exact TransmitSaveGame residual is unchanged.
 symbols, reported zero MAX resets, and preserved their 100% HIST values; the
 README score block remained unchanged.
 
-## The 0/1 result census (lane D2, 2026-12-04)
+## The 0/1 result census
 
-`homm3 debt` row `bool-returns` lists 239 integer functions whose every
-return is 0/1 or a comparison (177 `unsigned char`, 62 `int`). The verdict
-per function comes from its Dreamcast public (`build/debt-d2/dcpub.py` maps
-each Dreamcast procedure to its decorated `S_PUB32` name; the source's
-`DC_ADDRESS` claim pairs it):
+The December 4 census found 239 functions returning only 0, 1 or a comparison.
+Pairing the owning source's `DC_ADDRESS` with the original Dreamcast procedure
+and public identified 99 Boolean results. Their declarations, definitions and
+overrides now use `bool`. The two former `int` results also have independent
+Windows caller evidence. Complete tests `IsBaseCreature` in AL at 0x004ac75a
+and `VictoryConditionStruct::applies_to_player` in AL at 0x00529bdc.
 
-| Dreamcast evidence | Sites | Verdict |
+| Native evidence | Sites | Windows source disposition |
 | --- | ---: | --- |
-| `_N` (bool) result | 97 `unsigned char`, 2 `int` | bool: restored family by family (below) |
-| `H` (int) result | 48 `int` | int is the interface; kept rows in `config/reviews/debt.tsv` |
-| `H` result, source byte | 3 (`hero::HasArtifact`, `hero::IsWieldingArtifact`, `combatManager::ShotIsThroughWall`) | bool not proven; restoring int is left to the matching lane |
-| file-static, no decorated public | 20 | CodeView's byte primitive does not distinguish bool; kept |
-| no Dreamcast counterpart | 68 (mostly the Complete-only RMG and seer-hut code) | no native interface evidence; kept |
+| Dreamcast public returns `_N` | 99 | Restored `bool` for 97 former byte and two former int results |
+| Dreamcast public returns `H`, Windows takes an int result | 48 | Retained `int` |
+| File-static Dreamcast procedure has an int type record | 6 | Retained `int` |
+| File-static Dreamcast procedure has type 0x20 | 14 | Retained the byte type. This record also represents lowered `bool` |
+| Dreamcast public returns `H`, Windows uses a byte result | 3 | Retained the Windows byte contracts shown below |
+| Dreamcast public returns void, Windows uses a byte result | 1 | Retained the Complete `hero::GiveArtifact` result |
+| Point-comparison helper beneath the native Boolean town predicate | 1 | Restored `bool`. Returning a byte introduced an extra conversion at 0x005f2160 |
+| Other cases without a corresponding Dreamcast return type | 67 | Retained each authored type, including Complete-only RMG and seer-hut interfaces and methods overriding int-returning base interfaces |
 
-Mac code cannot decide these: CodeWarrior's `bool` is a byte, so a byte
-result and a bool result compile alike.
+The three byte-returning Complete functions differ from their older integer
+interfaces. `hero::HasArtifact` writes only AL at 0x004d91e1 and 0x004d91e8.
+`hero::IsWieldingArtifact` tests AL after its recursive call at 0x004d9244.
+`combatManager::ShotIsThroughWall` clears AL at 0x004675f3, and its three
+callers all test AL. `hero::GiveArtifact` sets AL at 0x004e3399, and the
+callers at 0x0046a0f8 and 0x00487b41 test it. Each function has its own
+review in `config/reviews/debt.tsv`.
 
-### Families restored to bool
+The recovered families include the startup text, animation, sound and traits
+loaders, the `IgnoreKey` and `ProcessRightSelect` overrides, army and combat
+queries, victory conditions, chat and DirectPlay operations, and `CAutoArray`
+insertion, deletion and assignment. The editor startup declarations and
+the template's retained retail label declarations follow the same interfaces.
+`army::ValidPath` also takes the Boolean second parameter shown by
+`?ValidPath@army@@QAA_NH_N@Z`.
 
-None yet; they stay open in `homm3 debt --sites bool-returns`. A return-type
-change renames the symbol (`E` -> `_N`), so each family needs its owning
-units delinked before the comparison. The families, in order:
+The live census has zero open sites and 139 reviewed integer or byte results.
+The reconstructed short-circuit expression matches the single Dreamcast
+source attribution in `applies_to_player`. Both this predicate and the
+town-pointer `IsGrailTarget` reproduce their retail bytes. All 20
+`victorylossconditions` functions hold MAX 100%. The editor comparisons
+found no MAX change in the four map-editor units or five campaign-editor units.
 
-- the 36 startup loaders (`Initialize*Text`, `Initialize*Table`,
-  `LoadAnimHeaders`/`LoadSoundHeaders`, `initialize_creature_bank_traits`),
-  each called once from `kb.cpp`'s startup with `if (!f())`;
-- the virtual `textEntryWidget::IgnoreKey` family (`CChatEdit`,
-  `CSingleSelectionChatEdit`, `CSaveGameEdit`), `CHeroWindowEx::ProcessHover`
-  and the `ProcessRightSelect` family (`CHeroWindowEx`, `CScenarioInfoDlg`,
-  `TSingleSelectionWindow`; `TAdventureMapWindow`, `TCombatWindow`), all
-  `_N` in their Dreamcast publics, overrides with their base;
-- the remaining predicates (`armyGroup`, `combatManager`,
-  `VictoryConditionStruct`, `CChatManager`, the remote/DirectPlay helpers,
-  `CAutoArray`'s `Put`/`Delete`/`Insert`, the editor-shared
-  `creaturetype`/`herodefs`/`spelldefs`/`campaignmap` loaders, which need the
-  editor images built too).
+The combined game comparison covered 44 owner and caller units. All 89
+selected, retained retail bodies and template instances for these contracts
+scored 100% in the live comparison. Inlined predicates were compiled through
+their callers.

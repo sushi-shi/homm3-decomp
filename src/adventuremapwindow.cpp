@@ -616,7 +616,7 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
 VA(0x00402e70, 0x195)
 DC_ADDRESS(0x000d88, 0x14e)
 MAC_ADDRESS(0x00251c, 0x204)
-unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
+bool TAdventureMapWindow::ProcessRightSelect(const message* msg)
 {
     playerData* player = gpGame->GetLocalPlayer();
 
@@ -637,14 +637,14 @@ unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
 
         widget* portrait = GetWidget(msg->codeY);
         if (!portrait)
-            return 0;
+            return false;
 
         if (topHero + slot >= player->numHeroes)
-            return 0;
+            return false;
 
         gpAdvManager->HeroQuickView(player->heroes[topHero + slot], 508,
             portrait->y + portrait->height / 2, false);
-        return 1;
+        return true;
     }
 
     case TOWN_0_ID:
@@ -654,18 +654,18 @@ unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
     case TOWN_4_ID: {
         widget* portrait = GetWidget(msg->codeY);
         if (!portrait)
-            return 0;
+            return false;
 
         gpAdvManager->TownQuickView(
             player->towns[topTown + msg->codeY - TOWN_0_ID], 508,
             portrait->y + portrait->height / 2, false);
-        return 1;
+        return true;
     }
 
     default: {
         int helpID = convertID2HelpID(msg->codeY);
         if (helpID < 0)
-            return 0;
+            return false;
 
         const char* text = gAdventureWindowHelp[helpID].RightClick;
         int width;
@@ -673,7 +673,7 @@ unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
         get_quickview_size(text, &width, &height);
         NormalDialog(text, NORMAL_DIALOG_POPUP, 592 - width, (600 - height) / 2 - 10,
             -1, 0, -1, 0, -1, 0, -1, 0);
-        return 1;
+        return true;
     }
     }
 }

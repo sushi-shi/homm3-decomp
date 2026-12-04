@@ -29,7 +29,7 @@
 #include "campaign_editor/resource.h"
 
 bool InitializeArtifactTraitsTable();
-unsigned char InitializeCreatureTypeTraitsTable();
+bool InitializeCreatureTypeTraitsTable();
 void InitializePrimarySkillTraitsTable();
 void InitializeSkillMasteryTraitsTable();
 void InitializeTownTypeTraitsTable();

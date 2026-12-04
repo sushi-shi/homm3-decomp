@@ -104,8 +104,8 @@ extern int MAP_HEIGHT;
 class searchArray {
 private:
     void board_boat(const hero* current_hero, pathCell& cell);
-    unsigned char valid_move_adjacent(const army* current_army, int hex);
-    unsigned char valid_move_adjacent(const army* current_army, const army& enemy);
+    bool valid_move_adjacent(const army* current_army, int hex);
+    bool valid_move_adjacent(const army* current_army, const army& enemy);
     unsigned int maxQueueCount;
     unsigned char pay_transition_costs;
     long this_turns_movement;

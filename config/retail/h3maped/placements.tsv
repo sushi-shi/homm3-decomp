@@ -157,7 +157,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000bd14	0x4e	func	?_Eq@?$vector@VTCreatureStack@@V?$allocator@VTCreatureStack@@@std@@@std@@QBE_NABV12@@Z	BlackBoxPropsContentsPage	external	referenced by 0x0000ac13 at +0x93; ICF-folded with 1 identical bodies
 0x0000bd62	0x59	func	?_Eq@?$vector@HV?$allocator@H@std@@@std@@QBE_NABV12@@Z	BlackBoxPropsContentsPage	external	masked body (89 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x0000c9b0	0x20	func	?copy@std@@YAPAHPBH0PAH@Z	Hero	external	masked body (32 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x0000cc46	0x1b8	func	?InitializeCreatureTypeTraitsTable@@YAEXZ	creaturetype	external	masked body (440 bytes, 15 relocations) unique at a census start
+0x0000cc46	0x1b8	func	?InitializeCreatureTypeTraitsTable@@YA_NXZ	creaturetype	external	masked body (440 bytes, 15 relocations) unique at a census start
 0x0000cdfe	0x13	func	?GetNumberOfRows@TSpreadsheetResource@@QBEHXZ	creaturetype	external	masked body (19 bytes, 0 relocations) unique at a census start
 0x0000ce11	0x277	func	?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	creaturetype	internal	masked body (631 bytes, 58 relocations) unique at a census start
 0x0000d088	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypeAbilities	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x23b
@@ -1472,7 +1472,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0004cb74	0x16	func	??0?$pair@W4TSecondarySkill@@W4TSkillMastery@@@std@@QAE@ABW4TSecondarySkill@@ABW4TSkillMastery@@@Z	Hero	external	masked body (22 bytes, 0 relocations) unique at a census start
 0x0004cb8a	0x39	func	??0?$TRefCountingWrapper@VTSecondarySkills@THeroPrototype@@@@QAE@ABVTSecondarySkills@THeroPrototype@@@Z	Hero	external	referenced by ?_split@?$TRefCountingPtr@VTSecondarySkills@THeroPrototype@@@@AAEXXZ at +0x2c
 0x0004cbc3	0xc2	func	??0_TImpl@THeroPrototype@@QAE@ABU01@@Z	Hero	external	masked body (194 bytes, 9 relocations) unique at a census start
-0x0004cca1	0x58	func	?InitializeHeroTraitsTable@@YAEXZ	herodefs	external	masked body (88 bytes, 4 relocations) unique at a census start
+0x0004cca1	0x58	func	?InitializeHeroTraitsTable@@YA_NXZ	herodefs	external	masked body (88 bytes, 4 relocations) unique at a census start
 0x0004ccf9	0x53	func	?InitializeHeroClassTraitsTable@@YA_NXZ	herodefs	external	masked body (83 bytes, 4 relocations) unique at a census start
 0x0004cd4c	0x53	func	?InitializeSSkillTraitsTable@@YA_NXZ	herodefs	external	masked body (83 bytes, 4 relocations) unique at a census start
 0x0004cd9f	0xd1	func	?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	herodefs	internal	masked body (209 bytes, 19 relocations) unique at a census start
@@ -2294,7 +2294,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b7391	0x8	func	?isCustomized@TSeersHut@@$4PPPPPPPM@A@BE_NXZ	SeersHut	external	vtable ??_7TSeersHut@@6BTGameObject@@@ stored by ??0TSeersHut@@QAE@ABV0@@Z slot 5
 0x000b7399	0xb	func	?hasText@TQuestLocation@@$4PPPPPPPM@7BE_NXZ	SeersHut	external	vtable ??_7TSeersHut@@6BTGameObject@@@ stored by ??0TSeersHut@@QAE@ABV0@@Z slot 6
 0x000b73a4	0xb	func	?exportText@TQuestLocation@@$4PPPPPPPM@7BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	SeersHut	external	vtable ??_7TSeersHut@@6BTGameObject@@@ stored by ??0TSeersHut@@QAE@ABV0@@Z slot 7
-0x000b9221	0x8a	func	?InitializeSpellTraitsTable@@YAEXZ	spelldefs	external	masked body (138 bytes, 6 relocations) unique at a census start
+0x000b9221	0x8a	func	?InitializeSpellTraitsTable@@YA_NXZ	spelldefs	external	masked body (138 bytes, 6 relocations) unique at a census start
 0x000b92ab	0x290	func	?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	spelldefs	internal	masked body (656 bytes, 43 relocations) unique at a census start
 0x000b953b	0x6	func	??0?$bitset@$09@std@@QAE@XZ	objecttype	external	referenced by ??0TObjectType@@QAE@XZ at +0x41; ICF-folded with 4 identical bodies
 0x000b9541	0x17	func	__h3cg$spelldefs$static_dtor$spellDescriptions	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x22c
@@ -2554,7 +2554,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000dca90	0x96	func	?loadSpreadsheetData@ResourceManager@@YAPAVTSpreadsheetResource@@PBDPAVTAbstractFile@@H@Z	resourcemanager	external	masked body (150 bytes, 8 relocations) unique at a census start
 0x000dcb30	0x159	func	?loadSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z at +0x14
 0x000dcc90	0x25	func	?setf@ios_base@std@@QAEHHH@Z	resourcemanager	external	masked body (37 bytes, 0 relocations) unique at a census start
-0x000dccc0	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeCreatureTypeTraitsTable@@YAEXZ at +0xb
+0x000dccc0	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeCreatureTypeTraitsTable@@YA_NXZ at +0xb
 0x000dccf0	0x10	func	??0ios_base@std@@IAE@XZ	resourcemanager	external	masked body (16 bytes, 1 relocations) unique at a census start
 0x000dcd00	0x1e	func	??_Gios_base@std@@UAEPAXI@Z	resourcemanager	external	vtable of ios_base@std (RTTI) slot 0
 0x000dd310	0xe	func	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?setImageName@TObjectType@@QAEAAU1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x103
@@ -3342,7 +3342,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00181fe0	0x5	data	??_C@_04HDDJ@halb?$AA@	creaturetype	external	referenced by 0x0017cea0 at +0x7c
 0x00181fe8	0xb	data	??_C@_0L@JML@cpkman?4def?$AA@	creaturetype	external	referenced by 0x0017cea0 at +0xc
 0x00181ff4	0x5	data	??_C@_04KIIN@pike?$AA@	creaturetype	external	referenced by 0x0017cea0 at +0x8
-0x00181ffc	0xd	data	??_C@_0N@LPEN@crtraits?4txt?$AA@	creaturetype	external	referenced by ?InitializeCreatureTypeTraitsTable@@YAEXZ at +0x6
+0x00181ffc	0xd	data	??_C@_0N@LPEN@crtraits?4txt?$AA@	creaturetype	external	referenced by ?InitializeCreatureTypeTraitsTable@@YA_NXZ at +0x6
 0x00182134	0x2	data	??_C@_01PLJA@0?$AA@	OptionsDlg	external	referenced by ?OnAutosaveCheck@TOptionsDlg@@IAEXXZ at +0x5c
 0x00182200	0x6	data	??_C@_05OGIH@?$CFs?7?$CFd?$AA@	EditQuestDlg	external	referenced by 0x0000fc7e at +0x7b
 0x00183a6c	0xd	data	??_C@_0N@KFBB@objtmplt?4txt?$AA@	GameMap	external	string literal referenced by ?save@_TImpl@TGameMap@@QBEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z
@@ -3722,7 +3722,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018ab54	0xd	data	??_C@_0N@PIID@HPS001Kn?4PCX?$AA@	herodefs	external	referenced by ?g_heroTraitsStorage@@3PAUTHeroTraits@@A at +0x8c
 0x0018ab64	0xd	data	??_C@_0N@PLGP@HPL000Kn?4PCX?$AA@	herodefs	external	referenced by ?g_heroTraitsStorage@@3PAUTHeroTraits@@A at +0x34
 0x0018ab74	0xd	data	??_C@_0N@NGBG@HPS000Kn?4PCX?$AA@	herodefs	external	referenced by ?g_heroTraitsStorage@@3PAUTHeroTraits@@A at +0x30
-0x0018ab84	0xd	data	??_C@_0N@NKBE@hotraits?4txt?$AA@	herodefs	external	referenced by ?InitializeHeroTraitsTable@@YAEXZ at +0x2
+0x0018ab84	0xd	data	??_C@_0N@NKBE@hotraits?4txt?$AA@	herodefs	external	referenced by ?InitializeHeroTraitsTable@@YA_NXZ at +0x2
 0x0018ab94	0xd	data	??_C@_0N@CEFF@hctraits?4txt?$AA@	herodefs	external	referenced by ?InitializeHeroClassTraitsTable@@YA_NXZ at +0x2
 0x0018aba4	0xd	data	??_C@_0N@ILGK@sstraits?4txt?$AA@	herodefs	external	referenced by ?InitializeSSkillTraitsTable@@YA_NXZ at +0x2
 0x0018b174	0xd	data	??_C@_0N@LAIG@crgenerc?4txt?$AA@	RandomCreatureTraits	external	referenced by ?InitializeRandomCreatureTraitsTable@@YAXXZ at +0x10
@@ -3896,7 +3896,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001928d4	0xc	data	??_C@_0M@NFPK@Visions?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x114
 0x001928e0	0xd	data	??_C@_0N@DFPD@ScutBoat?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x8c
 0x001928f0	0xd	data	??_C@_0N@JEJC@SummBoat?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x4
-0x00192900	0xd	data	??_C@_0N@LEPK@sptraits?4txt?$AA@	spelldefs	external	referenced by ?InitializeSpellTraitsTable@@YAEXZ at +0x2
+0x00192900	0xd	data	??_C@_0N@LEPK@sptraits?4txt?$AA@	spelldefs	external	referenced by ?InitializeSpellTraitsTable@@YA_NXZ at +0x2
 0x00192af4	0xb	data	??_C@_0L@GBGN@cobbrd?4def?$AA@	Tile	external	referenced by _akRoadTilesetName at +0x8
 0x00192b00	0xb	data	??_C@_0L@CILA@gravrd?4def?$AA@	Tile	external	referenced by _akRoadTilesetName at +0x4
 0x00192b0c	0xb	data	??_C@_0L@MPFM@dirtrd?4def?$AA@	Tile	external	referenced by _akRoadTilesetName at +0x0

@@ -785,12 +785,12 @@ double army::ComputeKarma() const
 // E:\gamedcs\army.cpp:917
 DC_ADDRESS(0x044e14, 0xac)
 MAC_ADDRESS(0x04a7b0, 0xdc)
-unsigned char add_item(std::vector<army*>& array, army* arg)
+bool add_item(std::vector<army*>& array, army* arg)
 {
     if (std::find(array.begin(), array.end(), arg) != array.end())
-        return 0;
+        return false;
     array.push_back(arg);
-    return 1;
+    return true;
 }
 
 // Drop the first occurrence of `arg` from `array`, searching BACKWARDS.
@@ -2166,7 +2166,7 @@ hero* army::get_owner() const
 // E:\gamedcs\army.cpp:2708
 DC_ADDRESS(0x047944, 0xd0)
 MAC_ADDRESS(0x04e538, 0xe4)
-unsigned char is_natural_enemy(TCreatureType attacker, TCreatureType defender)
+bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
 {
     switch (attacker) {
     case eCreatureAngel:
@@ -2190,7 +2190,7 @@ unsigned char is_natural_enemy(TCreatureType attacker, TCreatureType defender)
     case eCreatureTitan:
         return defender == eCreatureBlackDragon;
     }
-    return 0;
+    return false;
 }
 
 VA(0x004426f0, 0x8B)

@@ -828,10 +828,10 @@ int CChatManager::GetNextMsgNbr(int msgNbr)
 VA(0x00553db0, 0x33)
 DC_ADDRESS(0x11c754, 0x5c)
 MAC_ADDRESS(0x211b6c, 0x6c)
-unsigned char CChatManager::HasOldChat()
+bool CChatManager::HasOldChat()
 {
     if (msgCount == 0)
-        return 0;
+        return false;
     unsigned long killTime = msgArray[currMsg].killTime;
     return GameTime::ElapsedSince(killTime) > 20000;
 }
@@ -954,7 +954,7 @@ void CChatManager::ResumeTimeOuts()
 
 // Original: CChatManager::HasChat; remote.cpp:1213
 DC_ADDRESS(0x11ca60, 0x10)
-unsigned char CChatManager::HasChat()
+bool CChatManager::HasChat()
 {
     return msgCount > 0;
 }
@@ -1121,9 +1121,9 @@ bool CChatEdit::IsOpen()
 VA(0x005543f0, 0x5)
 DC_ADDRESS(0x11cdf8, 0x4)
 MAC_ADDRESS(0x212944, 0x8)
-unsigned char CChatEdit::IgnoreKey(message* msg)
+bool CChatEdit::IgnoreKey(message* msg)
 {
-    return 0;
+    return false;
 }
 
 VA(0x00554400, 0xF)
@@ -1611,32 +1611,32 @@ VA_COMPGEN(0x005554e0, 0xC9, IMPLICIT_DTOR, CWaitForReadyPlayersDlg)
 
 VA(0x005555b0, 0x126)
 DC_ADDRESS(0x11d708, 0x68)
-unsigned char CreateDPlayObject()
+bool CreateDPlayObject()
 {
     if (pDPlay)
-        return 1;
+        return true;
 
     pDPlay = new CDPlayHeroes;
     if (!pDPlay->Init())
-        return 0;
+        return false;
 
     pDPlay->SetGuid(guidHeroes3);
     logFile.Log(DATA_COMPGEN(0x00682b58, remoteDPlayInitialized,
                              "DPlay initialized"));
-    return 1;
+    return true;
 }
 
 VA(0x005556e0, 0x224)
 DC_ADDRESS(0x11d770, 0x17c)
-unsigned char InitConnection(char* IpAddressOrPhoneNbr,
-                             _DPCOMPORTADDRESS* comportInfo)
+bool InitConnection(char* IpAddressOrPhoneNbr,
+                    _DPCOMPORTADDRESS* comportInfo)
 {
     if (!CreateDPlayObject()) {
         DPSD(pDPlay->GetLastError(),
              DATA_COMPGEN(0x00682bb8, remoteSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
              1867);
-        return 0;
+        return false;
     }
 
     CDPlayConnection* connection = NULL;
@@ -1684,16 +1684,16 @@ unsigned char InitConnection(char* IpAddressOrPhoneNbr,
              DATA_COMPGEN(0x00682bb8, remoteSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
              1898);
-        return 0;
+        return false;
     }
 
     if (!pDPlay->InitConnection(connection)) {
         delete connection;
-        return 0;
+        return false;
     }
 
     delete connection;
-    return 1;
+    return true;
 }
 
 VA(0x00555910, 0x08)
@@ -1757,7 +1757,7 @@ bool TestIfLobbyLaunched()
 // CAutoArray destructor only matters on the two failure exits.
 VA(0x00555aa0, 0x443)  // anchor-IAT/vtable/data + dc-xref/order-map
 DC_ADDRESS(0x11d9ac, 0x210)
-unsigned char HandleMPlayerLaunch()
+bool HandleMPlayerLaunch()
 {
     logFile.Log(DATA_COMPGEN(0x00682c50, remoteMPlayerDetected,
                             "Detected MPlayer launch."));
@@ -1771,18 +1771,18 @@ unsigned char HandleMPlayerLaunch()
                                 "We are the MPlayer host."));
         if (!InitConnection(
                 DATA_COMPGEN(0x00691210, remoteMPlayerEmptyAddress, ""), NULL))
-            return 0;
+            return false;
         if (!pDPlay->HostSession(
                 DATA_COMPGEN(0x00682c24, remoteMPlayerSession,
                              "MPlayer Session"),
                 4, 8, NULL))
-            return 0;
+            return false;
     } else {
         logFile.Log(DATA_COMPGEN(0x00682c00, remoteMPlayerClient,
                                 "We are a MPlayer client. Host IP=%s"),
                     gcTCPAddress);
         if (!InitConnection(gcTCPAddress, NULL))
-            return 0;
+            return false;
 
         bool connected = false;
         CAutoArray<CDPlaySession> sessions;
@@ -1792,7 +1792,7 @@ unsigned char HandleMPlayerLaunch()
                 if (!pDPlay->JoinSession(
                         &sessions.Get(0)->guidInstance, NULL)) {
                     sessions.Destroy(1);
-                    return 0;
+                    return false;
                 }
                 connected = true;
                 break;
@@ -1806,7 +1806,7 @@ unsigned char HandleMPlayerLaunch()
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             RemoteCleanup();
-            return 0;
+            return false;
         }
     }
 
@@ -1816,19 +1816,19 @@ unsigned char HandleMPlayerLaunch()
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)
-        return 0;
+        return false;
 
     gsThisNetPlayerInfo.m_version = version;
     logFile.Log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
     strcpy(gsThisNetPlayerInfo.sName,
            gConfig.cNetName);
-    return 1;
+    return true;
 }
 
 VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
-unsigned char LobbyLaunchConnect()
+bool LobbyLaunchConnect()
 {
     strcpy(gMapName, gpGame->sSetup.cFilename);
     gpGame->sMapHeader.Get(
@@ -1836,9 +1836,9 @@ unsigned char LobbyLaunchConnect()
 
     if (gbMPlayer) {
         if (HandleMPlayerLaunch())
-            return 1;
+            return true;
         RemoteCleanup();
-        return 0;
+        return false;
     }
 
     logFile.Log(DATA_COMPGEN(0x00682d7c, lobbyGettingSettings,
@@ -1846,7 +1846,7 @@ unsigned char LobbyLaunchConnect()
     DPLCONNECTION* connection =
         pDPlay->GetConnectionSettings(0, NULL);
     if (!connection)
-        return 0;
+        return false;
 
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
@@ -1868,7 +1868,7 @@ unsigned char LobbyLaunchConnect()
         logFile.Log(DATA_COMPGEN(0x00682cdc, lobbySetSettingsError,
                                 "Error setting connection settings!"));
         delete connection;
-        return 0;
+        return false;
     }
 
     CHourGlass hourGlass(true);
@@ -1882,7 +1882,7 @@ unsigned char LobbyLaunchConnect()
         logFile.Log(DATA_COMPGEN(0x00682c90, lobbyLastError,
                                 "Last error=[%s]"), description);
         delete connection;
-        return 0;
+        return false;
     }
 
     logFile.Log(DATA_COMPGEN(0x00682c7c, lobbyConnected,
@@ -1905,9 +1905,9 @@ unsigned char LobbyLaunchConnect()
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)
-        return 0;
+        return false;
     gsThisNetPlayerInfo.m_version = version;
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\remote.cpp:2150. Inlined in HandlePlayerDrop, which consumes
@@ -1941,14 +1941,14 @@ int GetPriorPlayer(int gamePos)
 // CDPlayPlayer member names; inlined into UpdateCurrentPlayers.
 DC_ADDRESS(0x11dec8, 0x48)
 MAC_ADDRESS(0x213ce8, 0x94)
-inline unsigned char IsValidHuman(
+inline bool IsValidHuman(
     CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
 {
     for (unsigned long i = 0; i < playerArray.GetCount(); ++i) {
         if (playerArray.Get(i)->GetId() == dpid)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x005562e0, 0x14E)
@@ -2925,18 +2925,18 @@ void CHourGlass::Start()
 
 // Original: GetQueueSize; remote.cpp:3142
 DC_ADDRESS(0x11f550, 0x94)
-unsigned char GetQueueSize(int toWho, unsigned long& numMsgs,
-                           unsigned long& queueSize)
+bool GetQueueSize(int toWho, unsigned long& numMsgs,
+                  unsigned long& queueSize)
 {
     if (!pDPlay)
-        return 0;
+        return false;
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
         dpidTo = gpGame->player[toWho].dpid;
     if (!pDPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,
                                  numMsgs, queueSize))
-        return 0;
-    return 1;
+        return false;
+    return true;
 }
 
 // COMDAT pairing: deque<CNetMsg*>'s own destructor, 160 B against
@@ -2963,7 +2963,7 @@ std::deque<CNetMsg*>::~deque()
 #if 0  // @carcass: claim-only - the definition lives in array.h
 
 VA(0x00558410, 0x7C)  // COMDAT pairing (ICF-folded CAutoArray<T>::Add)
-unsigned char CAutoArray<CDPlayPlayer>::Add(CDPlayPlayer* element)
+bool CAutoArray<CDPlayPlayer>::Add(CDPlayPlayer* element)
 {
     // @stub
 }

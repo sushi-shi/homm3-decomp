@@ -736,7 +736,7 @@ type_AI_spellcaster::~type_AI_spellcaster()
 // inlined at its callers. DC reloads numArmies at the loop test.
 DC_ADDRESS(0x03d7b0, 0x86)
 MAC_ADDRESS(0x03e528, 0xd8)
-unsigned char type_AI_spellcaster::is_last_action() const
+bool type_AI_spellcaster::is_last_action() const
 {
     const army* current = gpCombatManager->get_current_army();
     for (long j = 0; j < gpCombatManager->numArmies[our_group]; j++) {
@@ -746,28 +746,28 @@ unsigned char type_AI_spellcaster::is_last_action() const
         if (other->Is(creatureDone))
             continue;
         if (other != current)
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 VA(0x00436c60, 0x1C4)
 DC_ADDRESS(0x03d838, 0x132)
 MAC_ADDRESS(0x03e600, 0x1d4) // MAC_ABSTRACTION_FROM(tokens1:aa0e7a89ae41,95.7265): IsIncapacitated now reads durations through get_spell_time; native Mac 0x3e738 expands spell slots 62/70/74.
-unsigned char type_AI_spellcaster::should_attack_now(const army& enemy) const
+bool type_AI_spellcaster::should_attack_now(const army& enemy) const
 {
     if (estimate.kills_only)
-        return 1;
+        return true;
     if (is_last_action())
-        return 1;
+        return true;
     const army* current = gpCombatManager->get_current_army();
     if (current->get_owning_side() == our_group && current->get_AI_target() == &enemy
         && current->get_AI_target_time() == 1
         && !current->can_shoot(NULL)
         && !current->Is(creatureFreeAttack))
-        return 1;
+        return true;
     if ((enemy_can_attack & (1 << enemy.index)) == 0)
-        return 0;
+        return false;
     long total = gpCombatManager->numArmies[our_group];
     for (long j = 0; j < total; j++) {
         const army* ourArmy = &gpCombatManager->Armies[our_group][j];
@@ -778,9 +778,9 @@ unsigned char type_AI_spellcaster::should_attack_now(const army& enemy) const
         if (ourArmy == current)
             continue;
         if (ourArmy->expected_move_order > enemy.expected_move_order)
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 VA(0x00436e30, 0x125)
@@ -2865,10 +2865,10 @@ void type_AI_spellcaster::check_simulation()
 // 3436. Complete also excludes Arrow Towers. Inlined; no retail body.
 DC_ADDRESS(0x042610, 0xa0)
 MAC_ADDRESS(0x0465d8, 0x8c)
-unsigned char type_AI_spellcaster::spells_not_required() const
+bool type_AI_spellcaster::spells_not_required() const
 {
     if (!win_likely)
-        return 0;
+        return false;
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
@@ -2878,9 +2878,9 @@ unsigned char type_AI_spellcaster::spells_not_required() const
             continue;
         if (ourArmy->get_AI_expected_damage() + ourArmy->residualDamage
                 >= ourArmy->sMonInfo.hitPoints)
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 // Four refusals before the pricing, and two of them corroborate
@@ -2909,7 +2909,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         if (enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
             inhibited = 1;
     }
-    unsigned char healingOnly = spells_not_required();
+    bool healingOnly = spells_not_required();
     if (current_hero)
         duration = current_hero->GetSpellDurationBonus() + power;
     if (retreating)

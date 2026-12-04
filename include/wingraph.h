@@ -45,7 +45,7 @@ int GetDesktopHeight();                                  // 0x6014d0
 // already at 16bpp, so the GetDeviceCaps(BITSPIXEL) reading is compared
 // against this depth and the result is the function's return value.
 enum { DESKTOP_REQUIRED_BITS_PER_PIXEL = 16 };
-unsigned char GetDesktopInfo();
+bool GetDesktopInfo();
 long DDRestoreSurfaces();                                // 0x6013a0
 
 // The windowed frame DDSetFullScreenStatus restores, written as a raw

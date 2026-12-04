@@ -590,11 +590,11 @@ VA_COMPGEN(0x005ff6b0, 0x21, SCALAR_DELETING_DTOR, CHeroWindowEx)
 VA(0x005ff6e0, 0xAE)
 DC_ADDRESS(0x197d9c, 0xba)
 MAC_ADDRESS(0x20beb0, 0x130)
-unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
+bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
 {
     textWidget* rollover = GetRolloverWidget();
     if (!rollover)
-        return 0;
+        return false;
     widget* hit = findWidgetPtr(mouseX, mouseY);
     int id = -1;
     if (hit)
@@ -615,24 +615,24 @@ unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
         gpWindowManager->UpdateScreen(rollover->x + x, rollover->y + y,
                                       rollover->width, rollover->height);
     }
-    return 1;
+    return true;
 }
 
 VA(0x005ff790, 0x82)
 DC_ADDRESS(0x197e58, 0x5a)
 MAC_ADDRESS(0x20bfe0, 0xb4)
-unsigned char CHeroWindowEx::ProcessRightSelect(int id)
+bool CHeroWindowEx::ProcessRightSelect(int id)
 {
     widget* current = GetWidget(id);
     if (!current)
-        return 0;
+        return false;
     const char* text = current->get_rclick_text();
     if (!text)
-        return 0;
+        return false;
     if (strlen(text) == 0)
-        return 0;
+        return false;
     NormalDialog(text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\window.cpp:1036 - vtable slot 9. The three arms dispatch
@@ -703,12 +703,12 @@ void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
 VA(0x005ff960, 0xC3)
 DC_ADDRESS(0x197fd8, 0x158)
 MAC_ADDRESS(0x20c224, 0x200)
-unsigned char InitializeWinSetupText()
+bool InitializeWinSetupText()
 {
     TTextResource* textResource = ResourceManager::GetText(
         DATA_COMPGEN(0x0068c838, winSetupTextName, "jktext.txt"));
     if (!textResource)
-        return 0;
+        return false;
 
     int textLine = 0;
     int setup = 0;
@@ -749,7 +749,7 @@ unsigned char InitializeWinSetupText()
         gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
-    return 1;
+    return true;
 }
 
 VA(0x005ffa30, 0xC1)

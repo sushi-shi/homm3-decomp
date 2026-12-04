@@ -56,7 +56,7 @@ public:
     // from OnKillFocus (dc 0x102cc8), which then redraws the dialog.
     int GetPlayerCount();
     void UpdateOK();
-    unsigned char OnOK();
+    bool OnOK();
     virtual textWidget* GetRolloverWidget();
 };
 SIZE(CHotSeatDlg, 0x114);
@@ -141,7 +141,7 @@ public:
     {
         return RolloverWidget;
     }
-    unsigned char IsNT();
+    bool IsNT();
 
 private:
     button* hotSeat;  // +0xc8

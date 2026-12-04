@@ -1373,13 +1373,13 @@ void game::play_recorded_events()
 VA(0x0049da70, 0x41)
 DC_ADDRESS(0x08ea88, 0x46)
 MAC_ADDRESS(0x0c2f98, 0x50)
-unsigned char game::replay_available() const
+bool game::replay_available() const
 {
     for (unsigned i = 0; i < recorded_events.size(); ++i) {
         if (recorded_events[i]->get_player_id() != giCurPlayer)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 VA(0x0049dac0, 0x19C)

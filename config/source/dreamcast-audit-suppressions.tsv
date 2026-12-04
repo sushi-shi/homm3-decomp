@@ -2,7 +2,7 @@ module	dc_offset	finding_id	confidence	reason
 armygrp.obj	0x4ea38	9ca13b4f7bc6	10	Dreamcast uses its gz/void* stream boundary; Complete writes through the retail-proven TAbstractFile virtual interface.
 armygrp.obj	0x4ea78	e6f4d4f11996	10	Dreamcast uses its gz/void* stream boundary; Complete reads through the retail-proven TAbstractFile virtual interface.
 binkmanager.obj	0x50a7c	d7ac3c678eab	9	Dreamcast records mutable char*, but both Complete callers supply const descriptor fields and the function only reads the name; dropping const fails VC6 at the caller boundary.
-creaturetype.obj	0x718fc	497d6befbe75	10	Complete exact symbol encodes int; unsigned-char negative control changes the ABI identity and unbinds the retail claim.
+creaturetype.obj	0x718fc	c1649254e2e4	10	Dreamcast public ?IsBaseCreature@@YA_NW4TCreatureType@@@Z proves bool. Its CodeView 0x20 result also represents lowered bool. Complete tests AL at 0x004ac75a.
 drawing.obj	0x8354c	c1649254e2e4	10	Complete exact private symbol encodes bool return; Dreamcast unsigned char is an older ABI.
 drawing.obj	0x84e2c	e5af691971b2	10	Complete exact DrawFrame symbol encodes bool for update; Dreamcast byte record is lowered or older.
 drawing.obj	0x84e2c	4f2ee12f8485	10	Complete exact DrawFrame symbol encodes bool for bLimitCreatureEffect; Dreamcast byte record is lowered or older.
@@ -386,7 +386,7 @@ university_window.obj	0x18e728	c1649254e2e4	8	Dreamcast CodeView records the old
 victorylossconditions.obj	0x190244	c1649254e2e4	8	Dreamcast CodeView records the older/lowered unsigned-char return; Complete retains the semantic bool return required by its retail interface.
 victorylossconditions.obj	0x190340	c1649254e2e4	8	Dreamcast CodeView records the older/lowered unsigned-char return; Complete retains the semantic bool return required by its retail interface.
 victorylossconditions.obj	0x19040c	c1649254e2e4	8	Dreamcast CodeView records the older/lowered unsigned-char return; Complete retains the semantic bool return required by its retail interface.
-victorylossconditions.obj	0x18fdc4	497d6befbe75	9	Complete retained symbol encodes int return; Dreamcast unsigned char is an older ABI.
+victorylossconditions.obj	0x18fdc4	c1649254e2e4	9	Dreamcast public ?applies_to_player@VictoryConditionStruct@@QBA_NJ@Z proves bool. Its CodeView 0x20 result also represents lowered bool. Complete callers test AL.
 viewarmywindow.obj	0x190e78	cb5c1ae1e0c7	9	Dreamcast aliases the global traits as const&, while Complete needs a mutable value copy that is passed to the retail-proven hero adjustment helper.
 window.obj	0x197aec	c0cd1dc29cb9	10	Complete exact x86 body is the raw backward pointer loop; Dreamcast uses its platform STL reverse_iterator carrier.
 window.obj	0x197eb4	1c0f40a909d8	10	Complete exact handler passes the local to the bool& OnWidgetDeselect interface; Dreamcast records unsigned char.
@@ -462,8 +462,8 @@ kbwin.obj	0xe8014	eecdd67b9679	10	Complete exact decorated symbol ?AppCommand@@Y
 kbwin.obj	0xe801c	9c070d8fc8fb	10	Complete exact decorated symbol ?KBChangeMenu@@YIXPAUHMENU__@@@Z encodes struct HMENU__ *; Dreamcast records void *, so this is a versioned ABI difference.
 kbwin.obj	0xe8054	9c070d8fc8fb	10	Complete exact decorated symbol ?SetMenus@@YIXPAUHMENU__@@H@Z encodes struct HMENU__ *; Dreamcast records void *, so this is a versioned ABI difference.
 hiscore.obj	0xd8d2c	a38f48419157	10	Complete exact decorated symbol ??0CHighScoreEdit@@QAE@HHHHHPAD0W4TColor@font@@W4EJustify@2@0HHHHHH@Z encodes font::TColor; Dreamcast records int, so this is a versioned ABI difference.
-hero.obj	0xcc220	8cdc92891831	10	Complete exact decorated symbol ?HasArtifact@hero@@QBEEH@Z encodes unsigned char; Dreamcast records int, so this is a versioned ABI difference.
-hero.obj	0xcc26c	8cdc92891831	10	Complete exact decorated symbol ?IsWieldingArtifact@hero@@QBEEH@Z encodes unsigned char; Dreamcast records int, so this is a versioned ABI difference.
+hero.obj	0xcc220	8cdc92891831	10	Dreamcast returns int (H). Complete writes AL at 0x004d91e1 and 0x004d91e8 and caller 0x0040254e tests AL.
+hero.obj	0xcc26c	8cdc92891831	10	Dreamcast returns int (H). Complete writes AL at 0x004d9252 and the recursive caller tests AL at 0x004d9244.
 hero.obj	0xcc75c	dce37351ca11	10	Complete exact decorated symbol ?ViewArtifact@hero@@QAEXPBUtype_artifact@@H@Z encodes const type_artifact *; Dreamcast records const type_artifact &, so this is a versioned ABI difference.
 hero.obj	0xd4df0	294b268e58c2	10	Complete exact decorated symbol ?get_special_terrain@hero@@QBEHXZ encodes int; Dreamcast records TAdventureObjectType, so this is a versioned ABI difference.
 hero.obj	0xd55c0	13edb222c926	10	Complete exact decorated symbol ?IsInIdentifyRange@hero@@QBEEPBUtype_point@@@Z encodes const type_point *; Dreamcast records const type_point &, so this is a versioned ABI difference.
@@ -472,7 +472,7 @@ game.obj	0xb4e04	0c578efe7f8d	10	Complete exact decorated symbol ?GetRandomSpell
 events.obj	0x9b788	1cbfd6c836f5	10	Complete exact decorated symbol ?DoNetCombat@advManager@@QAEHPAVCNetMsg@@@Z encodes CNetMsg *; Dreamcast records CCombatInitMsg *, so this is a versioned ABI difference.
 cmbtmgr.obj	0x5fcec	25e4d9c13236	10	Complete exact decorated symbol ?getTargetWallIndex@@YIHH@Z encodes int; Dreamcast records TWallTargetId, so this is a versioned ABI difference.
 cmbtmgr.obj	0x609d0	fded61ac74a0	10	Complete exact decorated symbol ?PlaceObstacle@combatManager@@QAEXPBUTObstacle@1@HHI@Z encodes const combatManager::TObstacle *; Dreamcast records const combatManager::TObstacle &, so this is a versioned ABI difference.
-cmbtmgr.obj	0x61224	8cdc92891831	10	Complete exact decorated symbol ?ShotIsThroughWall@combatManager@@QBEEPBVarmy@@HH@Z encodes unsigned char; Dreamcast records int, so this is a versioned ABI difference.
+cmbtmgr.obj	0x61224	8cdc92891831	10	Dreamcast returns int (H). Complete clears only AL at 0x004675f3 and callers 0x0043bac3 and 0x00443c79 test AL.
 cmbtmgr.obj	0x61224	a1a4b2cd492a	10	Complete exact decorated symbol ?ShotIsThroughWall@combatManager@@QBEEPBVarmy@@HH@Z encodes const army *; Dreamcast records int, so this is a versioned ABI difference.
 bottomviewsubwindow.obj	0x55768	a4974d23bafa	10	Complete exact decorated symbol ??0TBottomViewMessage@@QAE@PAVheroWindow@@PBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z encodes const std::string *; Dreamcast records const std::basic_string<char,std::char_traits<char>,std::allocator<char> > &, so this is a versioned ABI difference.
 army.obj	0x47af8	bdeabec0dbf6	10	Complete exact decorated symbol ?get_average_damage@army@@QBEJPBV1@EJEJ@Z encodes const army *; Dreamcast records const army &, so this is a versioned ABI difference.

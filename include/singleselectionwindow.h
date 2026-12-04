@@ -752,7 +752,7 @@ public:
     void UpdateAllyEnemyFlags(bool update);
 
 private:
-    virtual unsigned char ProcessRightSelect(int id);  // slot 11
+    virtual bool ProcessRightSelect(int id);  // slot 11
 
 public:
     virtual int ExitDialog(message& msg);   // slot 14

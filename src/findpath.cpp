@@ -829,36 +829,36 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 // The two ordinary predicates test reachable, non-moat hexes next to either
 // half of an enemy; no standalone retail body.
 DC_ADDRESS(0x0a02c8, 0xc6)
-unsigned char searchArray::valid_move_adjacent(const army* current_army, int hex)
+bool searchArray::valid_move_adjacent(const army* current_army, int hex)
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
         int adjacent = gpCombatManager->gAdjacentIndex[hex][i];
         if (combatManager::ValidHex(adjacent)
             && gpCombatManager->cell[adjacent].bValidMove
             && !is_moat(adjacent))
-            return 1;
+            return true;
         if (current_army->Is(creatureDoubleWide)) {
             adjacent -= current_army->OffsetToFront(-1);
             if (combatManager::ValidHex(adjacent)
                 && gpCombatManager->cell[adjacent].bValidMove
                 && !is_moat(adjacent))
-                return 1;
+                return true;
         }
     }
-    return 0;
+    return false;
 }
 
 // Original: searchArray::valid_move_adjacent; findpath.cpp:905
 DC_ADDRESS(0x0a0390, 0x6c)
-unsigned char searchArray::valid_move_adjacent(const army* current_army,
-                                            const army& enemy)
+bool searchArray::valid_move_adjacent(const army* current_army,
+                                      const army& enemy)
 {
     if (valid_move_adjacent(current_army, enemy.gridIndex))
-        return 1;
+        return true;
     if (enemy.Is(creatureDoubleWide)
         && valid_move_adjacent(current_army, enemy.get_second_grid_index()))
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 // FindCombatPath gets 1000 for BOTH limit and base_speed in the placement

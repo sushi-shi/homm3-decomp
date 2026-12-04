@@ -77,18 +77,18 @@ static void initialize_creature_bank_level(type_creature_bank_level& traits,
 VA(0x0047ab30, 0x254)
 DC_ADDRESS(0x07112c, 0xec)
 MAC_ADDRESS(0x089558, 0x1ac)
-unsigned char initialize_creature_bank_traits()
+bool initialize_creature_bank_traits()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006703a8, creatureBankSpreadsheetName, "crbanks.txt"));
     if (!sheet)
-        return 0;
+        return false;
     // DC retains ResourceManager::Dispose; the wrapper is inlined.
     // Original bug: the guard admits 13 rows (two headers and one per
     // bank), but the loop below reads a row per bank level, 2 + 11 * 4.
     if (sheet->GetNumberOfRows() < 13) {
         ResourceManager::Dispose(sheet);
-        return 0;
+        return false;
     }
 
     DATA(0x006702a0)
@@ -139,7 +139,7 @@ unsigned char initialize_creature_bank_traits()
     }
 
     ResourceManager::Dispose(sheet);
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\creature_bank.cpp:146. Inlined at all five of

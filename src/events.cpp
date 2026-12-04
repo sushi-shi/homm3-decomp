@@ -2970,9 +2970,9 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
 
 // The AI arm of DoTreasureDialog reaches this philai helper before the
 // declaration accompanying its later tree-of-knowledge callers.
-unsigned char AI_choose_resource_or_experience(const hero* current_hero,
-                                           EGameResource resource,
-                                           int cost, int value);
+bool AI_choose_resource_or_experience(const hero* current_hero,
+                                      EGameResource resource,
+                                      int cost, int value);
 
 // E:\gamedcs\events.cpp:3377. The gold-or-experience offer shared by the
 // treasure chest and the campfire-style pickups.
@@ -3162,7 +3162,7 @@ void advManager::DoEventWagon(hero* currentHero, ExtraInfoUnion* cell,
 
 TCreatureType UpgradedCreatureType(TCreatureType type);
 TCreatureType downgradedCreatureType(TCreatureType type);
-int IsBaseCreature(TCreatureType monType);
+bool IsBaseCreature(TCreatureType monType);
 
 VA(0x004a6b30, 0x12A)
 DC_ADDRESS(0x096994, 0x180)
@@ -3238,9 +3238,9 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
 }
 
 void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
-unsigned char AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
-                              TCreatureType type, short amount,
-                              long gold_cost);
+bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
+                       TCreatureType type, short amount,
+                       long gold_cost);
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // EraseAndFizzle is inlined here exactly as in monsters_fight.

@@ -383,7 +383,7 @@ static void CheckSpreadsheetResource(const TSpreadsheetResource&, int, int,
 VA(0x005b90f0, 0x19)
 DC_ADDRESS(0x160ffc, 0x20)
 MAC_ADDRESS(0x1ad3c0, 0x44)
-unsigned char InitializeGeneralText()
+bool InitializeGeneralText()
 {
     GameText = ResourceManager::GetText(
         DATA_COMPGEN(0x006885fc, generalTextName, "genrltxt.txt"));
@@ -393,54 +393,54 @@ unsigned char InitializeGeneralText()
 VA(0x005b9110, 0x3d)
 DC_ADDRESS(0x16101c, 0x4c)
 MAC_ADDRESS(0x1ad404, 0xa4)
-unsigned char InitializeCustomCampaignText()
+bool InitializeCustomCampaignText()
 {
     g_customCampText = ResourceManager::GetText(
         DATA_COMPGEN(0x0068860c, campaignButtonTextName, "campbttn.txt"));
     if (!g_customCampText)
-        return 0;
+        return false;
     for (int i = 1; i <= 67; i++)
         custom_camp_rclick[i - 1] = g_customCampText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9150, 0x30)
 DC_ADDRESS(0x161068, 0xa4)
 MAC_ADDRESS(0x1ad4a8, 0xa0)
-unsigned char InitializeMineEventText()
+bool InitializeMineEventText()
 {
     mine_event_text = ResourceManager::GetText(
         DATA_COMPGEN(0x0068861c, mineEventTextName, "mineevnt.txt"));
     if (!mine_event_text)
-        return 0;
+        return false;
     for (int i = 0; i < 8; i++)
         gMineEventText[i] = mine_event_text->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9180, 0x43)
 DC_ADDRESS(0x16110c, 0x4e)
 MAC_ADDRESS(0x1ad548, 0xa4)
-unsigned char InitializeCampaignRegionNames()
+bool InitializeCampaignRegionNames()
 {
     CampaignRegionNames = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0068862c, campaignRegionsName, "regions.txt"));
     if (!CampaignRegionNames)
-        return 0;
+        return false;
     for (int i = 0; i < 23; i++)
         gCampaignRegionNames[i] = CampaignRegionNames->GetSpreadsheet(i + 1, 0);
-    return 1;
+    return true;
 }
 
 VA(0x005b91d0, 0xd0)
 DC_ADDRESS(0x16115c, 0xd4)
 MAC_ADDRESS(0x1ad5ec, 0x1f0)
-unsigned char InitializeHighScoreDefaults()
+bool InitializeHighScoreDefaults()
 {
     g_highScoreDefaults = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688638, highScoreDefaultsName, "CampHigh.txt"));
     if (!g_highScoreDefaults)
-        return 0;
+        return false;
     int i;
     for (i = 0; i < 11; i++) {
         gHighScoreStandardDefault[i][0] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 1, 1));
@@ -455,121 +455,121 @@ unsigned char InitializeHighScoreDefaults()
         gHighScoreCampaignDefault[i][3] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 4));
     }
     gpHighScoreManager->ResetHighScores();
-    return 1;
+    return true;
 }
 
 VA(0x005b92a0, 0x30)
 DC_ADDRESS(0x161230, 0x4a)
 MAC_ADDRESS(0x1ad7dc, 0xa0)
-unsigned char InitializeTerrainNames()
+bool InitializeTerrainNames()
 {
     TerrainNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688648, terrainNamesName, "terrname.txt"));
     if (!TerrainNames)
-        return 0;
+        return false;
     for (int i = 0; i < kNumTerrainTypes; i++)
         gTerrainNames[i] = TerrainNames->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b92d0, 0x33)
 DC_ADDRESS(0x16127c, 0x4a)
 MAC_ADDRESS(0x1ad87c, 0xa0)
-unsigned char InitializeAdvObjNames()
+bool InitializeAdvObjNames()
 {
     g_advObjNames = ResourceManager::GetText(
         DATA_COMPGEN(0x006604b4, advObjNamesName, "objnames.txt"));
     if (!g_advObjNames)
-        return 0;
+        return false;
     for (int i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
         gQuickViewText[i] = g_advObjNames->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9310, 0x30)
 DC_ADDRESS(0x1612c8, 0x4a)
 MAC_ADDRESS(0x1ad91c, 0xa0)
-unsigned char InitializeResourceNames()
+bool InitializeResourceNames()
 {
     ResourceNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688658, resourceNamesName, "restypes.txt"));
     if (!ResourceNames)
-        return 0;
+        return false;
     for (int i = 0; i < 8; i++)
         gResourceNames[i] = ResourceNames->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9340, 0x30)
 DC_ADDRESS(0x161314, 0x4a)
 MAC_ADDRESS(0x1ad9bc, 0xa0)
-unsigned char InitializeMineNames()
+bool InitializeMineNames()
 {
     g_mineNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688668, mineNamesName, "minename.txt"));
     if (!g_mineNames)
-        return 0;
+        return false;
     for (int i = 0; i < 8; i++)
         gMineDescriptions[i] = g_mineNames->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9370, 0x48)
 DC_ADDRESS(0x161360, 0xc6)
 MAC_ADDRESS(0x1ada5c, 0xb4)
-unsigned char InitializePlayerColors()
+bool InitializePlayerColors()
 {
     g_playerColors = ResourceManager::GetText(
         DATA_COMPGEN(0x00688678, playerColorsName, "plcolors.txt"));
     if (!g_playerColors)
-        return 0;
+        return false;
     for (int i = 0; i < 8; i++) {
         char* color = const_cast<char*>(g_playerColors->GetText(i));
         *color = static_cast<char>(toupper(*color));
         gColors[i] = color;
     }
-    return 1;
+    return true;
 }
 
 VA(0x005b93c0, 0x30)
 DC_ADDRESS(0x161428, 0x4a)
 MAC_ADDRESS(0x1adb10, 0xa0)
-unsigned char InitializePrimaryStatNames()
+bool InitializePrimaryStatNames()
 {
     g_primaryStatNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688688, primaryStatNamesName, "priskill.txt"));
     if (!g_primaryStatNames)
-        return 0;
+        return false;
     for (int i = 0; i < kNumPrimarySkills; i++)
         gStatNames[i] = g_primaryStatNames->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b93f0, 0x55)
 DC_ADDRESS(0x161474, 0x6e)
 MAC_ADDRESS(0x1adbb0, 0xdc)
-unsigned char InitializeSecondarySkillLevelNames()
+bool InitializeSecondarySkillLevelNames()
 {
     g_secondarySkillLevelNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688698, skillLevelNamesName, "skilllev.txt"));
     if (!g_secondarySkillLevelNames)
-        return 0;
+        return false;
     for (int i = 0; i < 3; i++)
         gSecondarySkillLevels[i] = g_secondarySkillLevelNames->GetText(i);
     for (int j = 0; j < 3; j++)
         gAbbSecondarySkillLevels[j] = g_secondarySkillLevelNames->GetText(j + 3);
-    return 1;
+    return true;
 }
 
 VA(0x005b9450, 0x8f)
 DC_ADDRESS(0x1614e4, 0xa8)
 MAC_ADDRESS(0x1adc8c, 0x13c)
-unsigned char InitializeNeutralBuildingText()
+bool InitializeNeutralBuildingText()
 {
     g_neutralBuildingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886a8, neutralBuildingTextName, "bldgneut.txt"));
     if (!g_neutralBuildingText)
-        return 0;
+        return false;
     for (int i = 0; i < 19; i++) {
         if (g_neutralBuildingText->GetNumberOfColumns(i) > 1)
             gNeutralBuildingNames[i] = g_neutralBuildingText->GetSpreadsheet(i, 0);
@@ -582,18 +582,18 @@ unsigned char InitializeNeutralBuildingText()
         else
             cBuildingInfoNeutral[j] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
-    return 1;
+    return true;
 }
 
 VA(0x005b94e0, 0x8d)
 DC_ADDRESS(0x16158c, 0x10c)
 MAC_ADDRESS(0x1addc8, 0x118)
-unsigned char InitializeSpecialBuildingText()
+bool InitializeSpecialBuildingText()
 {
     g_specialBuildingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886b8, specialBuildingTextName, "bldgspec.txt"));
     if (!g_specialBuildingText)
-        return 0;
+        return false;
     int n = 0;
     for (int faction = 0; faction < 10; faction++) {
         for (int slot = 0; slot < 11; slot++) {
@@ -611,18 +611,18 @@ unsigned char InitializeSpecialBuildingText()
             n++;
         }
     }
-    return 1;
+    return true;
 }
 
 VA(0x005b9570, 0x90)
 DC_ADDRESS(0x161698, 0xae)
 MAC_ADDRESS(0x1adee0, 0x118)
-unsigned char InitializeDwellingText()
+bool InitializeDwellingText()
 {
     g_dwellingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886c8, dwellingTextName, "dwelling.txt"));
     if (!g_dwellingText)
-        return 0;
+        return false;
     int n = 0;
     for (int faction = 0; faction < 10; faction++) {
         for (int slot = 0; slot < 14; slot++) {
@@ -638,18 +638,18 @@ unsigned char InitializeDwellingText()
             n++;
         }
     }
-    return 1;
+    return true;
 }
 
 VA(0x005b9600, 0x73)
 DC_ADDRESS(0x161748, 0x8e)
 MAC_ADDRESS(0x1adff8, 0xdc)
-unsigned char InitializeTownNameText()
+bool InitializeTownNameText()
 {
     g_townNameText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886d8, townNameTextName, "townname.txt"));
     if (!g_townNameText)
-        return 0;
+        return false;
     int n = 0;
     for (int faction = 0; faction < kNumTownTypes; faction++) {
         for (int slot = 0; slot < 16; slot++) {
@@ -661,133 +661,133 @@ unsigned char InitializeTownNameText()
             n++;
         }
     }
-    return 1;
+    return true;
 }
 
 VA(0x005b9680, 0x33)
 DC_ADDRESS(0x1617d8, 0x4a)
 MAC_ADDRESS(0x1ae0d4, 0xa0)
-unsigned char InitializeHeroBioText()
+bool InitializeHeroBioText()
 {
     g_heroBioText = ResourceManager::GetText(
         DATA_COMPGEN(0x006886e8, heroBioTextName, "HeroBios.txt"));
     if (!g_heroBioText)
-        return 0;
+        return false;
     for (int i = 0; i < 163; i++)
         gHeroBio[i] = g_heroBioText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b96c0, 0x30)
 DC_ADDRESS(0x161824, 0x4a)
 MAC_ADDRESS(0x1ae174, 0xa0)
-unsigned char InitializeCastleText()
+bool InitializeCastleText()
 {
     g_castleText = ResourceManager::GetText(
         DATA_COMPGEN(0x006886f8, castleTextName, "CastInfo.txt"));
     if (!g_castleText)
-        return 0;
+        return false;
     for (int i = 0; i < 7; i++)
         cCastleInfo[i] = g_castleText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b96f0, 0x30)
 DC_ADDRESS(0x161870, 0x4a)
 MAC_ADDRESS(0x1ae214, 0xa0)
-unsigned char InitializeTavernText()
+bool InitializeTavernText()
 {
     g_tavernText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688708, tavernTextName, "TvrnInfo.txt"));
     if (!g_tavernText)
-        return 0;
+        return false;
     for (int i = 0; i < 8; i++)
         cTavernInfo[i] = g_tavernText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9720, 0x30)
 DC_ADDRESS(0x1618bc, 0xae)
 MAC_ADDRESS(0x1ae2b4, 0xa0)
-unsigned char InitializeHallText()
+bool InitializeHallText()
 {
     g_hallText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688718, hallTextName, "HallInfo.txt"));
     if (!g_hallText)
-        return 0;
+        return false;
     for (int i = 0; i < 10; i++)
         cHallInfo[i] = g_hallText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9750, 0x33)
 DC_ADDRESS(0x16196c, 0x4a)
 MAC_ADDRESS(0x1ae354, 0xa0)
-unsigned char InitializeTownText()
+bool InitializeTownText()
 {
     g_townText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688728, townTextName, "TCommand.txt"));
     if (!g_townText)
-        return 0;
+        return false;
     for (int i = 0; i < 35; i++)
         cTownCommand[i] = g_townText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9790, 0x30)
 DC_ADDRESS(0x1619b8, 0x4a)
 MAC_ADDRESS(0x1ae3f4, 0xa0)
-unsigned char InitializeOverviewText()
+bool InitializeOverviewText()
 {
     g_ovText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688738, overviewTextName, "Overview.txt"));
     if (!g_ovText)
-        return 0;
+        return false;
     for (int i = 0; i < 16; i++)
         cOverviewText[i] = g_ovText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b97c0, 0x33)
 DC_ADDRESS(0x161a04, 0x4a)
 MAC_ADDRESS(0x1ae494, 0xa0)
-unsigned char InitializeHeroText()
+bool InitializeHeroText()
 {
     g_heroText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688748, heroTextName, "HeroScrn.txt"));
     if (!g_heroText)
-        return 0;
+        return false;
     for (int i = 0; i < 33; i++)
         cHeroScreen[i] = g_heroText->GetText(i);
-    return 1;
+    return true;
 }
 
 VA(0x005b9800, 0x36)
 DC_ADDRESS(0x161a50, 0x54)
 MAC_ADDRESS(0x1ae534, 0xa8)
-unsigned char InitializeCampaignDialogText()
+bool InitializeCampaignDialogText()
 {
     g_campaignDialogResource = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688758, campaignDialogName, "CampDiag.txt"));
     if (!g_campaignDialogResource)
-        return 0;
+        return false;
     for (int i = 0; i < 24; i++)
         g_campaignDialog[i] = g_campaignDialogResource->GetRow(i)[1];
-    return 1;
+    return true;
 }
 
 VA(0x005b9840, 0x31)
 DC_ADDRESS(0x161aa4, 0x40)
 MAC_ADDRESS(0x1ae5dc, 0x84)
-unsigned char InitializeCreditsText()
+bool InitializeCreditsText()
 {
     g_creditsText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688768, creditsTextName, "Credits.txt"));
     if (!g_creditsText)
-        return 0;
+        return false;
     Credits[0] = g_creditsText->GetText(CREDITS_TEXT_STAFF);
     Credits[1] = g_creditsText->GetText(CREDITS_TEXT_LEGAL);
-    return 1;
+    return true;
 }
 
 VA(0x005b9880, 0x30)
@@ -810,7 +810,7 @@ unsigned char initializeTentColorText()
 VA(0x005b98b0, 0x405)
 DC_ADDRESS(0x161ae4, 0x822)
 MAC_ADDRESS(0x1ae700, 0x830)
-unsigned char InitializeHelpText()
+bool InitializeHelpText()
 {
     int i;
     unsigned int j;
@@ -818,7 +818,7 @@ unsigned char InitializeHelpText()
     g_helpText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688784, helpTextName, "Help.txt"));
     if (!g_helpText)
-        return 0;
+        return false;
 
     i = 3;
     CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Main Menu");
@@ -1029,13 +1029,13 @@ unsigned char InitializeHelpText()
     }
     CheckSpreadsheetResource(*g_helpText, i, 0,
         "Insert all data before this line. Do not alter or delete this line.");
-    return 1;
+    return true;
 }
 
 VA(0x005b9cc0, 0x2BC)
 DC_ADDRESS(0x162308, 0x608)
 MAC_ADDRESS(0x1aef30, 0x6c0)
-unsigned char InitializeArrayText()
+bool InitializeArrayText()
 {
     int i;
     int j;
@@ -1043,7 +1043,7 @@ unsigned char InitializeArrayText()
     g_arrayText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688790, arrayTextName, "Arraytxt.txt"));
     if (!g_arrayText)
-        return 0;
+        return false;
 
     i = 2;
     CheckTextResource(*g_arrayText, i - 1, "gStatDesc");
@@ -1144,5 +1144,5 @@ unsigned char InitializeArrayText()
     i++;
     for (j = 0; j < kNumTownTypes; j++, i++)
         g_moatDamageMessages[j] = g_arrayText->GetText(i);
-    return 1;
+    return true;
 }

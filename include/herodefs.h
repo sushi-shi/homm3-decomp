@@ -3,7 +3,7 @@
 
 #include "sskilltraits.h"
 
-unsigned char InitializeHeroTraitsTable();
+bool InitializeHeroTraitsTable();
 // DC publics end in `_N`, the MSVC mangling for bool.
 bool InitializeHeroClassTraitsTable();
 bool InitializeSSkillTraitsTable();

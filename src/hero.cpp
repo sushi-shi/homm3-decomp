@@ -450,16 +450,16 @@ void SetWinText(heroWindow* win, int winId);
 VA(0x004d71a0, 0x71)
 DC_ADDRESS(0x0ca728, 0x96)
 MAC_ADDRESS(0x0f1cac, 0xec)
-unsigned char InitializeHeroSpecificAbilitiesTable()
+bool InitializeHeroSpecificAbilitiesTable()
 {
     TSpreadsheetResource* text = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00679ccc, heroSpecificAbilityTextName, "HeroSpec.txt"));
     if (text == NULL)
-        return 0;
+        return false;
 
     if (text->GetNumberOfRows() < kNumHeroes + 2) {
         ResourceManager::Dispose(text);
-        return 0;
+        return false;
     }
 
     for (int i = 2; i < kNumHeroes + 2; i++) {
@@ -468,7 +468,7 @@ unsigned char InitializeHeroSpecificAbilitiesTable()
         g_heroSpecificAbilitiesImp[i - 2].m_mediumText = row[1];
         g_heroSpecificAbilitiesImp[i - 2].m_longText = row[2];
     }
-    return 1;
+    return true;
 }
 
 // Original: hero::GetSpecificAbilityText; hero.cpp:254
@@ -1327,6 +1327,8 @@ hero_seqid boat::GetStandSequence()
     return hs_stand_e;
 }
 
+// Complete returns in AL at 0x004d91e1 and 0x004d91e8; caller 0x0040254e tests AL.
+// The older Dreamcast interface returns int.
 VA(0x004d91b0, 0x3F)
 DC_ADDRESS(0x0cc220, 0x4a)
 MAC_ADDRESS(0x0f4d94, 0x68)
@@ -1343,6 +1345,8 @@ unsigned char hero::HasArtifact(int whichArtifact) const
     return 0;
 }
 
+// Complete returns in AL at 0x004d9252; the recursive call tests AL at 0x004d9244.
+// The older Dreamcast interface returns int.
 VA(0x004d91f0, 0x70)
 DC_ADDRESS(0x0cc26c, 0x3c)
 MAC_ADDRESS(0x0f4dfc, 0xc4)

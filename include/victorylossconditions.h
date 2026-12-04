@@ -81,39 +81,39 @@ public:
     DC_ADDRESS(0x0bccdc, 0x1e)
     VictoryConditionStruct()
       : Type(eVCNone), GameWon(0), playerWinner(-1) {}
-    int applies_to_player(long player_id) const;
+    bool applies_to_player(long player_id) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same
     // `gpGame->mapHeader.victoryCondition`, each followed by its own
     // CheckEndGame(0).
-    unsigned char CheckForTotalCreatures();
-    unsigned char CheckForTotalResources();
-    unsigned char CheckForUpgradedTown();
+    bool CheckForTotalCreatures();
+    bool CheckForTotalResources();
+    bool CheckForUpgradedTown();
     bool CheckForHeroDefeatWin(int winning_player, const hero* loser);
     bool IsTownCaptureTarget(town* thisTown);
-    unsigned char CheckForTownCaptureWin();
+    bool CheckForTownCaptureWin();
     // `?CheckForDefeatedMonsterWin@VictoryConditionStruct@@QAA_NPBVhero@@
     // Utype_point@@@Z` fixes the whole signature - public, bool, a const
     bool CheckForDefeatedMonsterWin(const hero* thisHero,
                                     const type_point monster_loc);
-    unsigned char CheckForFlaggedGeneratorWin();
-    unsigned char CheckForFlaggedMineWin();
-    unsigned char CheckForArtifactTransportWin(const hero* thisHero,
-                                               const type_point town_loc);
-    unsigned char IsGrailTarget(town* thisTown);
+    bool CheckForFlaggedGeneratorWin();
+    bool CheckForFlaggedMineWin();
+    bool CheckForArtifactTransportWin(const hero* thisHero,
+                                      const type_point town_loc);
+    bool IsGrailTarget(town* thisTown);
     // Shared comparison expanded in Mac 0x1fdf0c and retained 0x1fe124.
     // Callers own the point lifetimes; no instance state is needed here.
-    static unsigned char IsGrailTarget(const type_point& thisTownLoc,
-                                       const type_point& grailTownLoc,
-                                       const type_point& anyTownLoc)
+    static bool IsGrailTarget(const type_point& thisTownLoc,
+                              const type_point& grailTownLoc,
+                              const type_point& anyTownLoc)
     {
         if (thisTownLoc == grailTownLoc || anyTownLoc == grailTownLoc)
-            return 1;
-        return 0;
+            return true;
+        return false;
     }
     unsigned char checkForTimeSurvival();
     bool CheckForArtifactWin();
-    unsigned char CheckForGrailBuildingWin();
+    bool CheckForGrailBuildingWin();
 };
 SIZE(VictoryConditionStruct, 0x4C);
 

@@ -81,6 +81,6 @@ enum { kWoodAndOre = -3, kRareResources = -2 };
 extern const TCampaignMapTraits (&akCampaignMapTraits)[21];
 extern TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21];
 
-unsigned char InitializeCampaignMapTraitsTable();
+bool InitializeCampaignMapTraitsTable();
 
 #endif  /* HOMM3_CAMPAIGNMAP_H */
