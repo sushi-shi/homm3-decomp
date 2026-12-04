@@ -255,6 +255,14 @@ class Readme(unittest.TestCase):
         self.assertIn("new", twice)
         self.assertNotIn("old", twice)
 
+    def test_compgen_flag_covers_the_comment_block_and_body(self):
+        lines = ["int a;", "", "// FLAGGED FOR CLEANUP (accepted for 100%): x",
+                 "VA(0x1, 0x2)", "void f()", "{", "}", "", "void g()", "{",
+                 "    // FLAGGED FOR CLEANUP (accepted for 100%): y", "}", "void h()", "{", "}"]
+        self.assertTrue(debt._function_flagged(lines, 5, 7))
+        self.assertTrue(debt._function_flagged(lines, 9, 12))
+        self.assertFalse(debt._function_flagged(lines, 13, 15))
+
     def test_every_category_links_a_record(self):
         keys = [c.key for c in debt.CATEGORIES]
         self.assertEqual(len(keys), len(set(keys)))

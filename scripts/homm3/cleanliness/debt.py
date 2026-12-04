@@ -493,6 +493,51 @@ def _flagged(tree):
     return out
 
 
+# compiler expansions written as source (homm3 compgen-search, lane K)
+_COMPGEN_KINDS = frozenset({
+    ("new", "new+if-init"), ("new", "new+init"), ("new", "assign?:"),
+    ("guard", "bit-guard"), ("ctor", "vfptr-store"), ("ctor", "memset-this"),
+    ("ctor", "ctor-call-stmt"), ("conversion", "null-guarded-adjust"),
+    ("conversion", "not-not"), ("conversion", "ftol"), ("eh", "state-local"),
+    ("loop", "if-do-while"),
+})
+
+
+def _function_flagged(lines: list[str], first: int, last: int) -> bool:
+    """A FLAGGED FOR CLEANUP note in the function (1-based first..last) or
+    in the comment block directly above its first line."""
+    start = first - 1
+    while start > 0 and lines[start - 1].lstrip().startswith(("//", "VA(", "VA_AT(",
+                                                               "DC_ADDRESS(", "MAC_ADDRESS(")):
+        start -= 1
+    return any(_FLAGGED.search(x) for x in lines[start:last])
+
+
+def _compiler_expansions(tree, root: Path):
+    """compgen-search's compiler-shaped kinds over helper-search's trees;
+    None when the trees are not extracted (`homm3 helper-search extract`)."""
+    from homm3.analysis import compgen_search, helper_search
+    functions = helper_search.load(root)
+    if not functions:
+        return None
+    families = sorted({family for family, _kind in _COMPGEN_KINDS})
+    raw = {src.rel: src.raw.splitlines() for src in tree}
+    out, seen = [], set()
+    for function, hit in compgen_search.scan(functions, families):
+        if (hit.family, hit.kind) not in _COMPGEN_KINDS:
+            continue
+        lines = raw.get(function.file)
+        if lines is None or _function_flagged(lines, function.line, function.end or function.line):
+            continue
+        key = (function.file, function.line, hit.family, hit.kind, hit.text)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(Site(function.file, function.line, f"{function.name}: {hit.text}",
+                        f"{hit.family}/{hit.kind}"))
+    return out
+
+
 # inline-budget devices
 _INLINE_BUDGET = re.compile(
     r"\bHOMM3_RELEASE_VERIFY\s*\(|\b__forceinline\b"
@@ -963,6 +1008,13 @@ CATEGORIES = (
     Category("flagged", "Flagged levers", "docs/cleanup/levers.md",
              "`FLAGGED FOR CLEANUP` levers accepted for an exact match",
              _flagged, lane="C2", kinds=False),
+    Category("compgen", "Compiler expansions written as source",
+             "docs/cleanup/compiler-expansions.md",
+             "`homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, "
+             "bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded "
+             "adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions "
+             "with a FLAGGED FOR CLEANUP note: write the construct",
+             _compiler_expansions, lane="K"),
     Category("negative-offsets", "Negative offsets", "docs/reconstruction/address-arithmetic-audit.md",
              "`[-N]` indexing, pointer steps back and container-of", _sites(_NEGATIVE),
              kinds=False),
@@ -1034,9 +1086,12 @@ def measure(root: Path | None = None, *, keys=None, literals: bool = True) -> li
         sites = (_profile_variants(tree, root) if cat.key == "profiles"
                  else _project_globals(tree, root) if cat.key == "globals"
                  else _mfc_by_hand(tree, root) if cat.key == "mfc"
+                 else _compiler_expansions(tree, root) if cat.key == "compgen"
                  else cat.measure(tree))
         if sites is None:
-            rows.append(Row(cat, None, None, "not measured: the MFC headers are not staged"))
+            why = ("the helper-search trees are not extracted (`homm3 helper-search extract`)"
+                   if cat.key == "compgen" else "the MFC headers are not staged")
+            rows.append(Row(cat, None, None, f"not measured: {why}"))
             continue
         own = [r for r in reviews if r.category.partition(":")[0] == cat.key]
         open_sites, kept, deferred = [], [], {}
