@@ -39,11 +39,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
 {
     DWORD lastError;
 
-    g_instance = instance;
-    g_gameEvent = CreateEventA(NULL, 0, 0,
+    hInstApp = instance;
+    gEventHandle = CreateEventA(NULL, 0, 0,
         DATA_COMPGEN(0x0067f9ac, winMainEventName, "Heroes III"));
     lastError = GetLastError();
-    if (g_gameEvent == NULL || lastError == ERROR_ALREADY_EXISTS) {
+    if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
         sprintf(gText,
             DATA_COMPGEN(0x0067f958, winMainAlreadyRunning,
                 "Heroes of Might and Magic III is already running."),
@@ -54,8 +54,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
             MB_ICONHAND);
         return 0;
     }
-    memset(g_commandLine, 0, sizeof(g_commandLine));
-    strncpy(g_commandLine, cmdLine, sizeof(g_commandLine) - 1);
+    memset(gcCommandLine, 0, sizeof(gcCommandLine));
+    strncpy(gcCommandLine, cmdLine, sizeof(gcCommandLine) - 1);
     timeBeginPeriod(1);
     if (!EarlySetup())
         return 0;
@@ -109,7 +109,7 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         return 0;
     InitGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    initImmMouse(g_instance, hwndApp);
+    initImmMouse(hInstApp, hwndApp);
     return 1;
 }
 
@@ -237,7 +237,7 @@ MAC_ADDRESS(0x20f90c, 0x350)
 void Process1WindowsMessage()
 {
     MSG winMsg;
-    g_inMessageLoop = 1;
+    insideProcessMessage = 1;
     while (1) {
         if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&winMsg);
@@ -256,7 +256,7 @@ void Process1WindowsMessage()
         }
     }
     VideoNextFrame();
-    g_inMessageLoop = 0;
+    insideProcessMessage = 0;
 }
 
 // E:\gamedcs\kbwin.cpp:648
@@ -272,7 +272,7 @@ LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
     switch (command) {
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
-            DialogBoxParamA(g_instance, MAKEINTRESOURCEA(0x67), window,
+            DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), window,
                 (DLGPROC)appAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
             break;
@@ -327,10 +327,10 @@ DC_ADDRESS(0x0e801c, 0x4)
 void KBChangeMenu(HMENU newMenu)
 {
     if (!newMenu)
-        newMenu = g_currMenu;
+        newMenu = hmnuCurrent;
     else
-        g_currMenu = newMenu;
-    g_activeMenu = newMenu;
+        hmnuCurrent = newMenu;
+    hmnuApp = newMenu;
     if (!gConfig.wc.bFullScreen) {
         if (newMenu) {
             SetMenu(hwndApp, newMenu);
@@ -347,14 +347,14 @@ DC_ADDRESS(0x0e8020, 0x34)
 MAC_ADDRESS(0x20ff48, 0x38)
 void SetNoDialogMenus(int bEnabled)
 {
-    if (g_menusSuppressed && !bEnabled)
+    if (gbNoDialogMenusOn && !bEnabled)
         return;
-    if (!g_menusSuppressed && bEnabled)
+    if (!gbNoDialogMenusOn && bEnabled)
         return;
-    if (!g_activeMenu)
+    if (!hmnuApp)
         return;
-    g_menusSuppressed = 1 - bEnabled;
-    SetMenus(g_activeMenu, bEnabled);
+    gbNoDialogMenusOn = 1 - bEnabled;
+    SetMenus(hmnuApp, bEnabled);
 }
 
 VA(0x004f8220, 0xB2)
@@ -437,19 +437,19 @@ DATA(0x00699600)
 HWND hwndApp;
 
 DATA(0x006995b4)
-HINSTANCE g_instance;
+HINSTANCE hInstApp;
 
 DATA(0x006995b8)
-unsigned char g_inMessageLoop;
+unsigned char insideProcessMessage;
 
 DATA(0x006995bc)
-HMENU g_currMenu;
+HMENU hmnuCurrent;
 
 DATA(0x00699604)
-HMENU g_activeMenu;
+HMENU hmnuApp;
 
 DATA(0x00699618)
-int g_menusSuppressed;
+int gbNoDialogMenusOn;
 
 DATA(0x0067f820)
 char g_appName[] = "Heroes III";
@@ -463,10 +463,10 @@ DATA(0x0067f82c)
 char g_title[MAX_PATH] = "Heroes of Might and Magic III";
 
 DATA(0x0069960c)
-HANDLE g_gameEvent;
+HANDLE gEventHandle;
 
 DATA(0x006995c0)
-char g_commandLine[61];
+char gcCommandLine[61];
 
 
 

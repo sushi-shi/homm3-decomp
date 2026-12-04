@@ -670,9 +670,9 @@ int combatManager::Open(int newPriority)
                                    heroWindow::MAX_WIDGET_ID);
         glTimers[0] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
-        CheckMenuItem(g_activeMenu, 0xb798, 0);
-        CheckMenuItem(g_activeMenu, 0xb79c, 0);
-        CheckMenuItem(g_activeMenu, 0xb79b, 0);
+        CheckMenuItem(hmnuApp, 0xb798, 0);
+        CheckMenuItem(hmnuApp, 0xb79c, 0);
+        CheckMenuItem(hmnuApp, 0xb79b, 0);
         gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = savedShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;

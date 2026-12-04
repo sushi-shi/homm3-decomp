@@ -773,11 +773,11 @@ int advManager::Open(int newPriority)
     RedrawAdvScreen(1, 0);
 
     if (gpGame->IsMultiplayer()) {
-        gDefaultMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6e));
-        gCombatMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x70));
+        gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x6e));
+        gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x70));
     } else if (gbCheatMenus != 0) {
-        gDefaultMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6f));
-        gCombatMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x71));
+        gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x6f));
+        gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x71));
     }
     KBChangeMenu(gDefaultMenu);
 

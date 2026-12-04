@@ -68,7 +68,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
   `HERO_SPEED_WALK_ID`; it now spells `HERO_SPEED_WALK_ID - 1`.
 - Latent defect: `CSequence(int)` passed `sizeof(m_f[0])` (no such member)
   to `MEMSET_LOCAL`, which discards that operand; now `sizeof(f[0])`.
-- `sizeof` instead of copied extents: `resource::Name`, `g_commandLine`.
+- `sizeof` instead of copied extents: `resource::Name`, `gcCommandLine`.
 - Header ownership: `iconwdgt.cpp` includes `misc.h` instead of a TU-local
   `random` declaration.
 - Comments: two intentional `WndProc` fall-throughs marked; detached or

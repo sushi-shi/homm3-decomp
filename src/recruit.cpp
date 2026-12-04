@@ -432,7 +432,7 @@ int recruitUnit::Open(int newPriority)
         g_recruitWindow->m_maximumButton->enable(0);
     }
 
-    g_recruitSavedMenu = g_currMenu;
+    g_recruitSavedMenu = hmnuCurrent;
     KBChangeMenu(gDefaultMenu);
 
     priority = newPriority;

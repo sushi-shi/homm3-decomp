@@ -40,11 +40,11 @@ enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 // kbwin globals (DC attests hwndApp; the rest are retail-only .bss
 // slots named for their role - provisional).
 extern HWND hwndApp;                    // 0x699600
-extern HINSTANCE g_instance;            // 0x6995b4
-extern unsigned char g_inMessageLoop;    // 0x6995b8
-extern HMENU g_currMenu;                  // 0x6995bc
-extern HMENU g_activeMenu;                // 0x699604
-extern int g_menusSuppressed;            // 0x699618
+extern HINSTANCE hInstApp;            // 0x6995b4
+extern unsigned char insideProcessMessage;    // 0x6995b8
+extern HMENU hmnuCurrent;                  // 0x6995bc
+extern HMENU hmnuApp;                // 0x699604
+extern int gbNoDialogMenusOn;            // 0x699618
 // The network-session latch: network initialization sets it and shutdown
 // clears it; it gates message transmission and keeps the game from pausing
 // when its window is deactivated.
@@ -66,8 +66,8 @@ extern int gbInSetupDialog;             // 0x6989d0 (homm2 name; selects the
                                         // setupEnabled column in SetMenus)
 extern char g_appName[];                // 0x67f820 "Heroes III" (homm2 name)
 extern char g_title[];                  // 0x67f82c (homm2 name)
-extern HANDLE g_gameEvent;              // 0x69960c (single-instance event)
-extern char g_commandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
+extern HANDLE gEventHandle;              // 0x69960c (single-instance event)
+extern char gcCommandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
 extern LONG g_appWindowStyle;            // 0x6995a8 (WM_MOVE style snapshot)
 extern RECT g_rcAppWindow;                // 0x699598
 extern int gbClosingApp;                 // 0x6989fc (homm2 gbClosingApp)

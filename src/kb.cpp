@@ -1959,33 +1959,33 @@ static int InterpretCommandLine()
     giLimitPlayer = 0;
     showUsage = 0;
     strcpy(gMapName, (*g_generalText)[GENERAL_TEXT_DEFAULT_MAP_FILENAME]);
-    length = strlen(g_commandLine);
-    strupr(g_commandLine);
+    length = strlen(gcCommandLine);
+    strupr(gcCommandLine);
     for (i = 0; i < length; i++) {
-        if (g_commandLine[i] == ' ' && i + 1 < length
-            && (g_commandLine[i + 1] == '?' || g_commandLine[i + 1] == 'h'
-                || g_commandLine[i + 1] == 'H'))
+        if (gcCommandLine[i] == ' ' && i + 1 < length
+            && (gcCommandLine[i + 1] == '?' || gcCommandLine[i + 1] == 'h'
+                || gcCommandLine[i + 1] == 'H'))
             showUsage = 1;
-        if (g_commandLine[i] == '/' && i + 1 < length) {
-            switch (toupper(g_commandLine[i + 1])) {
+        if (gcCommandLine[i] == '/' && i + 1 < length) {
+            switch (toupper(gcCommandLine[i + 1])) {
             case 'I':
                 if (i + 2 < length)
-                    giShowIntro = g_commandLine[i + 2] - '0';
+                    giShowIntro = gcCommandLine[i + 2] - '0';
                 break;
             case 'N':
                 if (i + 8 < length
-                    && toupper(g_commandLine[i + 2]) == 'W'
-                    && toupper(g_commandLine[i + 3]) == 'C'
-                    && toupper(g_commandLine[i + 4]) == 'G'
-                    && toupper(g_commandLine[i + 5]) == 'R'
-                    && toupper(g_commandLine[i + 6]) == 'A'
-                    && toupper(g_commandLine[i + 7]) == 'I'
-                    && toupper(g_commandLine[i + 8]) == 'L')
+                    && toupper(gcCommandLine[i + 2]) == 'W'
+                    && toupper(gcCommandLine[i + 3]) == 'C'
+                    && toupper(gcCommandLine[i + 4]) == 'G'
+                    && toupper(gcCommandLine[i + 5]) == 'R'
+                    && toupper(gcCommandLine[i + 6]) == 'A'
+                    && toupper(gcCommandLine[i + 7]) == 'I'
+                    && toupper(gcCommandLine[i + 8]) == 'L')
                     gbCheatMenus = 1;
                 break;
             case 'S':
                 if (i + 2 < length)
-                    gbNoSound = 1 - (g_commandLine[i + 2] - '0');
+                    gbNoSound = 1 - (gcCommandLine[i + 2] - '0');
                 break;
             }
         }
@@ -3244,11 +3244,11 @@ static void InitVars()
     gbInNewGameSetup = 0;
     memset(glTimers, 0, sizeof(glTimers));
     if (gbCheatMenus) {
-        gDefaultMenu = LoadMenu(g_instance, MAKEINTRESOURCE(0x6f));
-        gCombatMenu = LoadMenu(g_instance, MAKEINTRESOURCE(0x71));
+        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
+        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x71));
     } else {
-        gDefaultMenu = LoadMenu(g_instance, MAKEINTRESOURCE(0x6e));
-        gCombatMenu = LoadMenu(g_instance, MAKEINTRESOURCE(0x70));
+        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6e));
+        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x70));
     }
     // Mac retains this call inside InitVars at 0x11511c.
     InitializeCampaignMapTraitsTable();
@@ -3297,9 +3297,9 @@ void ShutDown(const char* cInExitMessage)
         DeleteAnimHeaders();
         DeleteSoundHeaders();
 
-        if (g_gameEvent) {
-            CloseHandle(g_gameEvent);
-            g_gameEvent = NULL;
+        if (gEventHandle) {
+            CloseHandle(gEventHandle);
+            gEventHandle = NULL;
         }
         if (mapExtra) {
             delete[] mapExtra;
@@ -3809,9 +3809,9 @@ int HandleAppSpecificMenuCommands(int idItem)
         markGameAsCheated();
         gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
         if (gpAdvManager->DebugViewAll)
-            CheckMenuItem(g_activeMenu, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
         else
-            CheckMenuItem(g_activeMenu, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
         break;
 
     case APP_MENU_CHEAT_REVEAL: {
@@ -3851,9 +3851,9 @@ int HandleAppSpecificMenuCommands(int idItem)
         markGameAsCheated();
         gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
         if (gpCombatManager->DebugNoSpellLimit)
-            CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B798, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B798, MF_CHECKED);
         else
-            CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B798, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B798, MF_UNCHECKED);
         break;
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
@@ -3870,9 +3870,9 @@ int HandleAppSpecificMenuCommands(int idItem)
         markGameAsCheated();
         gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
         if (gpCombatManager->DebugShowHiddenObjects)
-            CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79B, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79B, MF_CHECKED);
         else
-            CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79B, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79B, MF_UNCHECKED);
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
 
@@ -3880,9 +3880,9 @@ int HandleAppSpecificMenuCommands(int idItem)
         markGameAsCheated();
         gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
         if (gpCombatManager->DebugShowBlockedHexes)
-            CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79C, MF_CHECKED);
         else
-            CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
         gpCombatManager->bBackgroundDrawn = 0;
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
@@ -3988,14 +3988,14 @@ VA(0x004f4b50, 0x42)
 DC_ADDRESS(0x0e514c, 0x50)
 void CleanUpMenus()
 {
-    if (g_activeMenu) {
+    if (hmnuApp) {
         SetMenu(hwndApp, NULL);
         if (gDefaultMenu)
             DestroyMenu(gDefaultMenu);
         if (gCombatMenu)
             DestroyMenu(gCombatMenu);
     }
-    g_activeMenu = NULL;
+    hmnuApp = NULL;
 }
 
 // E:\gamedcs\kb.cpp:4781. DC supplies the public identity and signature.
