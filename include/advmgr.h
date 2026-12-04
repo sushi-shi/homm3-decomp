@@ -614,9 +614,7 @@ private:
     unsigned char animate_in_background;
 
 public:
-    // Dreamcast places three alignment bytes after animate_in_background.
     // Complete keeps the byte at +0x6c before the pointer array at +0x70.
-    char m_paddingAfterAnimateInBackground[3];
     // +0x70 and +0x84, proven by UpdateHeroLocator (0x403560) and
     // HighlightLocators (0x4038c0): the first row takes
     // bitmapBorder::SetImage with the portrait name out of akHeroTraits
@@ -800,10 +798,8 @@ public:
     CNetMsgHandler* pNetMsgHandler;
     unsigned char DebugShowFPS;  // +0x3c, DC name; retail FPS branch proves it
     unsigned char DebugViewAll;  // +0x3d, bypasses hover ownership checks
-    // Dreamcast DebugShowFPS/DebugViewAll (+0x50/+0x51) is byte storage; retail
-    // retains it at +0x3c/+0x3d. This gap aligns the following
-    // original advCommand dword to four bytes.
-    char m_paddingBeforeAdvCommand[2];
+    // Dreamcast DebugShowFPS/DebugViewAll (+0x50/+0x51) is byte storage;
+    // retail retains it at +0x3c/+0x3d.
     int advCommand;  // +0x40, set by map-hover actions
     TAdventureMapWindow* advWindow;  // +0x44 (the button-status target)
     unsigned short* pRouteArray;  // +0x48 (GetRouteArrayPtr)
@@ -877,10 +873,8 @@ public:
     // +0x104. UpdateScreen skips both the frame increment and timer catch-up
     // while this byte is set. Dreamcast supplies the surviving member name.
     unsigned char animCtrPaused;
-    // Dreamcast animCtrPaused (+0x118) is byte storage; retail
-    // retains it at +0x104. This gap aligns the following
-    // original flagFrame dword to four bytes.
-    char m_paddingBeforeFlagFrame[3];
+    // Dreamcast animCtrPaused (+0x118) is byte storage; retail retains it at
+    // +0x104.
     // +0x108, a dword the constructor zeroes right after animFrame.
     // Role unattested; the width is what the ctor's dword store proves.
     int flagFrame;
@@ -892,10 +886,8 @@ public:
     CSprite* flagIcons[8];  // +0x16c, indexed by player owner
     CSprite* boatFlagIcons[3][8];  // +0x18c, [boat type][player owner]
     unsigned char cursorVisible;  // +0x1ec, gates map cursor overlays
-    // Dreamcast cursorVisible (+0x1f8) is byte storage; retail
-    // retains it at +0x1ec. This gap aligns the following
-    // original cursorType dword to four bytes.
-    char m_paddingBeforeCursorType[3];
+    // Dreamcast cursorVisible (+0x1f8) is byte storage; retail retains it at
+    // +0x1ec.
     // DC cursorType, a plain int: the adventure object type the moving
     // cursor stands for, BOAT (8) or HERO (34) of TAdventureObjectType.
     // SetHeroContext picks between the two by HERO_FLAG_IN_BOAT,
@@ -913,10 +905,8 @@ public:
     int cursorTurning;  // +0x204
     int cursorDrawn;  // +0x208, cleared at the start of CompleteDraw
     unsigned char bCurHeroMobile;  // +0x20c, DC name; Mobilize bails when set
-    // Dreamcast bCurHeroMobile (+0x218) is byte storage; retail
-    // retains it at +0x20c. This gap aligns the following
-    // original iShowMode dword to four bytes.
-    char m_paddingBeforeShowMode[3];
+    // Dreamcast bCurHeroMobile (+0x218) is byte storage; retail retains it at
+    // +0x20c.
     int iShowMode;  // +0x210, DC name
     int gbForceCompleteDraw;  // +0x214, DC name
     // The monster turned to face an attacking hero (Dreamcast
@@ -937,10 +927,8 @@ public:
     // +0x390. SetHeroContext's tail gates the closing
     // ForceMouseMove/lastHoverX reset on Dreamcast's bHeroMoving byte.
     unsigned char bHeroMoving;
-    // Dreamcast bHeroMoving (+0x39c) is byte storage; retail
-    // retains it at +0x390. This gap aligns the following
-    // original CurrentBottomView dword to four bytes.
-    char m_paddingBeforeBottomViewType[3];
+    // Dreamcast bHeroMoving (+0x39c) is byte storage; retail retains it at
+    // +0x390.
     // +0x394: UpdBottomViewEnemyTurn compares this against 5 before
     // rebuilding the view, then stores 5 before installing the new window.
     EBottomViewType CurrentBottomView;

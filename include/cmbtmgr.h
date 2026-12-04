@@ -638,10 +638,6 @@ public:
     // +0x14031. No reader is decoded for either, so both stay ordinals.
     unsigned char iLastDrawGridShade[COMBAT_GRID_CELLS];  // +0x4c
     unsigned char iCurDrawGridShade[COMBAT_GRID_CELLS];  // +0x107
-    // The 187-byte current-shading array ends at +0x1c2; retail
-    // ValidAttack places the four-byte-aligned cell array at +0x1c4.
-    // Dreamcast retains the same two-byte gap at +0x1d2.
-    char m_paddingBeforeCells[0x2];
     // 187 combat cells, stride 0x70 - byte-proven by ValidAttack
     // (0x523bb0: index*112 + 0x1c4).
     // Dreamcast name.
@@ -668,9 +664,8 @@ public:
     // re-opens that table's gate hex, only while this byte is set -
     // always nested inside the bMoatOn test above. Name provisional.
     unsigned char moatIsWide;  // +0x53a9
-    // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before
-    // the saved-screen pointer at +0x53bc; retail shifts this run by -0x10.
-    char m_paddingBeforeSaveScreenPreGrid[0x2];
+    // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before the saved-
+    // screen pointer at +0x53bc; retail shifts this run by -0x10.
     // Open constructs all three saved-screen buffers through the native
     // Bitmap16Bit(w, h) constructor (0x44df70), allocating 0x38 bytes each.
     Bitmap16Bit* SaveScreenPreGrid;
@@ -808,9 +803,6 @@ public:
     // InitNonVisualVars scans each side for an army on native terrain;
     // quicksand and landmine creation use it to set enemy visibility.
     unsigned char OnNativeTerrain[2];  // +0x1329c
-    // The native-terrain flags are two bytes at +0x1329c; the next
-    // per-side integer array starts at +0x132a0. These bytes align it.
-    char m_paddingBeforeTurnSinceLastEnchanter[0x2];
     // Per-side dword SetupCombat initialises to 30000 (0x7530) for both
     // sides, in the same loop as playerIds and m_artifactCastPending - retail
     // reaches it as `[&playerIds[side] + 0xddf8]`, which is what proves
@@ -881,7 +873,6 @@ public:
     // byte/int pair at +0x132cc/+0x132d0. The earlier reference mapping
     // called them selectorOn/selectorIndex and shifted the following names.
     unsigned char highlighterOn;  // +0x132cc
-    char m_paddingBeforeHighlighterIndex[3];
     int highlighterIndex;  // +0x132d0
     // Command-loop consumers prove the hovered cell, chosen attack hex,
     // last displayed command and current command respectively. Dreamcast
@@ -895,8 +886,6 @@ public:
     // at the corresponding reset. Both stores and the DC member are bytes.
     unsigned char CastleAttackDone;  // +0x132e4
     // InitNonVisualVars clears the preceding slot as a byte at +0x132e4.
-    // LoadSpellEffect proves the pointer at +0x132e8; these bytes align it.
-    char m_paddingBeforePowSprite[0x3];
     // LoadSpellEffect (0x5a92f0) disposes/refills the sprite and caches
     // the effect ID; PowEffect (0x468990) queries its frame count and
     // advances the frame index, proving this three-member sequence.
@@ -943,9 +932,6 @@ public:
     // MakeCreaturesVanish when bSomeCreaturesVanish is set.
     unsigned char bCreatureVanish[2][MAX_COMBAT_ARMIES];  // +0x13438
     unsigned char bSomeCreaturesVanish;  // +0x13460
-    // Dreamcast bSomeCreaturesVanish is one byte followed by cBkgName;
-    // retail retains the three-byte pointer-alignment gap at +0x13461.
-    char m_paddingBeforeBackgroundName[0x3];
     // The battlefield background image name. SetupCombat caches
     // GetBackgroundName()'s answer here as its very last act; the pointer
     // is into the .rdata name tables that method selects from, so it is
@@ -956,9 +942,6 @@ public:
     // 6/7 are resolved to real directions by facing first.
     short gAdjacentIndex[COMBAT_GRID_CELLS][COMBAT_DIRECTION_COUNT];  // +0x13468
     bool SaveBiggestExtent;        // +0x13d2c
-    // Dreamcast SaveBiggestExtent is one byte before the LimitToExtent
-    // dword; retail preserves this alignment boundary at +0x13d2c/30.
-    char m_paddingBeforeLimitToExtent[0x3];
     int LimitToExtent;  // +0x13d30
     int ComputeExtentOnly;  // +0x13d34
     // Original: Extent (SLimitData), public in DC combatManager records.
@@ -990,9 +973,6 @@ public:
     // Original InPlacementPhase; boolean result set by Main and forwarded
     // directly to the original _N SeedCombatPosition/FindCombatPath flags.
     bool InPlacementPhase;  // +0x13d68
-    // Dreamcast InPlacementPhase is a byte followed by turn_number;
-    // retail preserves the three-byte integer-alignment gap at +0x13d69.
-    char m_paddingBeforeTurnNumber[0x3];
     // Cleared by Open just before the acting pair is stamped. Ordinal.
     int turn_number;  // +0x13d6c
     // Placement inset measured in combat-grid columns. command.obj's
@@ -1008,9 +988,8 @@ public:
     // InitNonVisualVars. Ordinals.
     unsigned char DebugShowHiddenObjects;  // +0x13d75
     unsigned char DebugShowBlockedHexes;  // +0x13d76
-    // The three debug bytes end at +0x13d77; the retail archer records
-    // start at +0x13d78. This byte aligns the records, as in Dreamcast.
-    char m_paddingBeforeArchers[0x1];
+    // The three debug bytes end at +0x13d77; the retail archer records start
+    // at +0x13d78.
 
 private:
     // Original ArcherTraits public ?ArcherTraits@combatManager@@0QBUTArcherTraits@1@B
@@ -1032,9 +1011,6 @@ public:
     bool in_second_phase;  // +0x13de4
 
 public:
-    // Dreamcast in_second_phase is a byte followed by OriginalAttackSkill;
-    // retail preserves this three-byte alignment gap before the stat snapshot.
-    char m_paddingBeforeOriginalAttackSkill[0x3];
     // The DEFENDING hero's combat snapshot, taken by InitNonVisualVars
     // before the town's own bonuses are applied: stats[0] and stats[1]
     // clamped to [0, 99], stats[2] clamped to [1, 99] - spell power is

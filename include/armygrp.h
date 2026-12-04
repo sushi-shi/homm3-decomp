@@ -841,10 +841,9 @@ struct TCreatureTypeTraits {
     // column's atoi result with `mov word ptr [esi+0x48], ax` where every
     // neighbouring column takes a dword.
     short horde_growth_rate;
-    // Two alignment bytes before hitPoints at +0x4c. Dreamcast declares
-    // horde_growth_rate as a short; retail parser 0x47b480 writes a word at +0x48.
-    // NH3API widens that field, so its int32 facade is not used here.
-    char m_paddingAfterHordeGrowth[2];
+    // Dreamcast declares horde_growth_rate as a short; retail parser 0x47b480
+    // writes a word at +0x48. NH3API widens that field, so its int32 facade is
+    // not used here.
     int hitPoints;
     int speed;
     int attackSkill;

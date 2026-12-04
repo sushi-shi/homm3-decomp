@@ -39,10 +39,8 @@ public:
     short hexBRX;
     short hexBRY;
     short fullHexBRY;
-    // Dreamcast ends its seven geometry shorts with fullHexBRY at +12
-    // and starts attributes at +16, matching retail. No eighth semantic
-    // short exists: these two bytes align the integer.
-    short m_paddingBeforeAttributes;
+    // Dreamcast ends its seven geometry shorts with fullHexBRY at +12 and
+    // starts attributes at +16, matching retail.
     unsigned int attributes;
     int obstacleIndex;
     // Signed: get_army (0x4e7170) movsx-loads the pair and treats a
@@ -57,9 +55,6 @@ public:
     // declaration splits (uchar)-1 = 0xff into a separately
     // materialized constant, which retail's bytes rule out.
     signed char partOfDouble;
-    // Dreamcast armyGroup/armyIndex/partOfDouble occupy bytes 24..26;
-    // retail preserves the gap before the corpse-count dword at +28.
-    unsigned char m_paddingBeforeBodiesInHex;
     // DC hexcell.iBodiesInHex (members.csv hexcell@28), and
     // combatManager::remove_corpse (0x5a7320) proves the role on retail
     // bytes: it scans this many entries of the three parallel dead-army

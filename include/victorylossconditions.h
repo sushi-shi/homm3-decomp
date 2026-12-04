@@ -22,7 +22,6 @@ public:
     signed char Type;
     signed char AllowNormalVictory;
     signed char AppliesToComputer;
-    char m_paddingBeforeArtifact;
     // CheckForArtifactTransportWin and AI_get_value_of_artifact both read
     // the full retail dword at +4 as the requested artifact ordinal.
     // Dreamcast CodeView carries the source enum type; value_of_town is the
@@ -58,7 +57,6 @@ public:
     // CastleLevel].
     signed char HallLevel;
     signed char CastleLevel;
-    char m_paddingBeforeHeroPosition[2];
     // ValidateVictoryLossConditions constructs a type_point from these
     // three dwords at +0x28/+0x2c/+0x30 before resolving HeroID.  They are
     // the retail-widened form of the DC HeroX/HeroY/HeroZ trio.
@@ -77,7 +75,6 @@ public:
     int m_numDays;
     unsigned char GameWon;
     signed char playerWinner;
-    char m_paddingAfterWinner[2];
 
     // E:\gamedcs\VictoryLossConditions.h
     VA(0x004bc340, 0xE)  // anchor-caller (SavedGameHeader ctor)
@@ -124,7 +121,6 @@ SIZE(VictoryConditionStruct, 0x4C);
 struct LossConditionStruct {
 public:
     signed char Type;
-    char m_paddingBeforeTownPosition[3];
     int TownX;
     int TownY;
     int TownZ;

@@ -204,9 +204,6 @@ class CNewSetupInfoMsg : public CNetMsg {
 public:
     SGameSetupOptions m_gameSetupOptions;  // +0x14
     unsigned char m_flag;       // +0x1e0, the window's +0x37f byte
-    // Retail stores the preceding flag as one byte; these three bytes
-    // align the following integer payload to a four-byte boundary.
-    char m_paddingBeforeMapSize[3];
     // The window's RandomMapOptions, as flat fields: an array or a nested
     // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
     // inlines SendSetupInfo) from 100% to 87%.
@@ -260,9 +257,6 @@ public:
 class CGameHeaderInfoMsg : public t_complex_net_message {
 public:
     unsigned char m_flag;                 // +0x18
-    // Retail stores the preceding flag as one byte; these three bytes
-    // align the following integer payload to a four-byte boundary.
-    char m_paddingBeforeNumber[3];
     int m_nbr;                         // +0x1c
     GameSelectionHeadersStruct m_headerInfo;  // +0x20
 
@@ -921,7 +915,6 @@ inline CNewMapHeaderInfoMsg::CNewMapHeaderInfoMsg(
 class CMapFileNameMsg : public CNetMsg {
 public:
     unsigned char m_flag;         // +0x14
-    char m_paddingBeforeNumber[3];
     int m_nbr;                 // +0x18
     char m_mapFileName[0x40];        // +0x1c
     TTownType m_townType[8];     // +0x5c; original m_townType is TTownType[8]
@@ -946,7 +939,6 @@ public:
 class CMapHeaderRequestMsg : public CNetMsg {
 public:
     unsigned char m_flag;  // +0x14
-    char m_paddingBeforeNumber[3];
     int m_nbr;          // +0x18
 
     // Retail widened the DC (nbr) ctor with the list-select flag; number is

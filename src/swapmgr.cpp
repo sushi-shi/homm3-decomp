@@ -747,7 +747,6 @@ public:
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
 
     unsigned char m_exitRequested;  // set when the trade ends or the other owner drops; earlier spellings field_0c, m_field0c
-    char m_paddingAfterExitRequested[3];
 };
 SIZE(CSwapMgrNetMsgHandler, 0x10);
 

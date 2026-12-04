@@ -52,10 +52,8 @@ protected:
     unsigned char scrolling;        // +0x5d
 
 public:
-    // Dreamcast declares hotKeys/scrolling as bytes followed by a
-    // word-aligned lastFocus. Retail shifts them to +0x5c/+0x5d and +0x60;
-    // NH3API also leaves +0x5e/+0x5f unnamed.
-    unsigned char m_paddingBeforeLastFocus[2];
+    // Dreamcast declares hotKeys/scrolling as bytes followed by lastFocus;
+    // retail shifts them to +0x5c/+0x5d and +0x60.
 
     slider();
     slider(int x, int y, int w, int h, int id, int num,

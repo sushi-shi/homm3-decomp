@@ -24,12 +24,10 @@ public:
 struct HighScoreRec {
     char m_playerName[41];
     char m_land[41];
-    char m_paddingAfterNames[2]; // +0x52: align the first int to four bytes
     int m_score;
     int m_days;
     int m_difficulty;
     unsigned char m_cheated;
-    char m_paddingAfterCheated[3]; // +0x61: round the 0x64-byte record stride
 };
 
     HighScoreRec m_highScores[2][11];
@@ -147,9 +145,6 @@ private:
     unsigned char bIsStandard;
 
 public:
-    // The preceding byte field and following four-byte field establish
-    // this alignment gap; the reference layout retains the same boundary.
-    char m_paddingBeforeCreatureFrame[3];
 
     THighScoreWindow();
     virtual ~THighScoreWindow();

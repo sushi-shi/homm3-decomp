@@ -108,14 +108,10 @@ public:
     enum { HERO_ID_BY_POWER_RATING = 0xff };
     CObject* m_object;
     unsigned char m_owner;
-    // readObject's hero-placeholder arm stores the byte owner at +4
-    // and the full hero ID at +8. Three bytes align that ID in the 0x10-byte record.
-    char m_paddingBeforeHeroId[3];
+    // readObject's hero-placeholder arm stores the byte owner at +4 and the
+    // full hero ID at +8.
     int m_heroId;
     unsigned char m_powerRating;
-    // The optional power rating is the final byte at +0x0c in the
-    // retail 0x10-byte vector element; three trailing bytes round its alignment.
-    char m_paddingAfterPowerRating[3];
 };
 SIZE(HeroPlaceholderData, 0x10);
 
@@ -133,9 +129,8 @@ public:
     signed char m_owner;
     signed char m_minLevel;
     signed char m_maxLevel;
-    // The retail dwelling arm ends its short/byte options at +8;
-    // the object pointer begins at +0x0c. Three bytes align that pointer.
-    char m_paddingBeforeObject[3];
+    // The retail dwelling arm ends its short/byte options at +8; the object
+    // pointer begins at +0x0c.
     CObject* m_object;
 };
 SIZE(RandomDwellingData, 0x10);
@@ -546,7 +541,6 @@ class generator {
 public:
     signed char genClass;  // +0x00
     signed char genType;  // +0x01
-    char m_paddingBeforeCreatureTypes[2];
     TCreatureType type[4];  // +0x04  (DC 0x1CF0, 16 B)
     // +0x14. Four SHORTS, not two ints: the constructor's fused loop
     // walks `type` by 4 and this row by 2 over the same four
@@ -562,7 +556,6 @@ protected:
     signed char town_id;  // +0x58
 
 public:
-    char m_paddingAfterTownId[3];
     generator();
     void Initialize(long new_owner);
 
@@ -600,7 +593,6 @@ public:
     // Retail abandoned-mine loading sets it; NewMap installs the guards
     // for these mines and the overview counts them separately.
     unsigned char is_abandoned;
-    char m_paddingBeforeGuards;
     armyGroup m_guards;
     // NH3API confirms PC +0x3c. Map loading stores the trigger coordinate.
     unsigned char mapX;
@@ -608,8 +600,6 @@ public:
     unsigned char mapY;
     // NH3API confirms PC +0x3e. Map loading stores the trigger coordinate.
     unsigned char mapZ;
-    // One byte after mapZ; it rounds the retail mine stride to 0x40.
-    char m_paddingAfterCoordinates;
 
     DC_ADDRESS(0x0bce00, 0x52)
     mine()
@@ -745,9 +735,7 @@ class garrison {
 public:
     // Dreamcast playerOwner: signed char.
     signed char playerOwner;
-    // Dreamcast and retail place the one-byte owner at +0 and army
-    // at +4. The intervening three bytes align the armyGroup.
-    char m_paddingBeforeArmy[3];
+    // Dreamcast and retail place the one-byte owner at +0 and army at +4.
     armyGroup garrisonArmy;
     // +0x3c: AI_enter_garrison (0x524370) gates the troop grab on
     // this byte being nonzero - the AB/SoD "removable troops" property.
@@ -975,9 +963,6 @@ public:
     // townmgr's handle_hall_click (0x5d30d0) refuses to put the message up
     // a second time and sets the byte on the way out.
     unsigned char bGrailAsked;
-    // Alignment after the grailAsked byte and before the scenario-town
-    // vector at +0x94; Dreamcast likewise aligns townExtraPool after it.
-    char m_paddingBeforeScenarioTowns[3];
     // +0x94. NewfullMap::Read and ::Load clear it.
     std::vector<TownExtra> townExtraPool;
     // +0xa4, the map's per-hero setup pool. readHeroData (0x5021c0)
@@ -987,9 +972,6 @@ public:
     // lands exactly on difficultyRating.
     HeroExtra heroExtraPool[kNumHeroes];
     short difficultyRating;
-    // Dreamcast difficultyRating is a short before aligned sCampaign.
-    // Retail retains this two-byte alignment gap at +0x1f456.
-    char m_paddingBeforeCampaign[2];
     SCampaign sCampaign;  // +0x1f458
     // Dreamcast bNewCampaignStarted: signed char.
     signed char bNewCampaignStarted;
@@ -1029,9 +1011,6 @@ public:
     unsigned char ultimateZ;
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
-    // The ultimate-artifact coordinate/radius/validity run ends with
-    // a byte at +0x1f696; this byte aligns the PC dword at +0x1f698.
-    char m_paddingAfterUltimateArtifactPresent;
     // Complete product generation at +0x1f698: init assigns gameVersion;
     // applySavedGameHeader restores SavedGameHeader::gameVersion here.
 
@@ -1043,9 +1022,8 @@ public:
     // DC is_tutorial: retail SaveGame (0x418160) passes this byte directly
     // to the native bool determineSuffix parameter, with no normalization.
     bool is_tutorial;
-    // Dreamcast bIsCheater/is_tutorial are adjacent bytes; retail
-    // places them at +0x1f69c/d before setup at +0x1f6a0. This gap aligns it.
-    char m_paddingBeforeSetup[2];
+    // Dreamcast bIsCheater/is_tutorial are adjacent bytes; retail places them
+    // at +0x1f69c/d before setup at +0x1f6a0.
     SGameSetupOptions sSetup;  // +0x1f6a0
     NewSMapHeader sMapHeader;  // +0x1f86c
     NewfullMap worldMap;  // +0x1fb70
@@ -1079,10 +1057,8 @@ public:
     unsigned char GuardFlags[8]; // per EKeyColor (keycolor.h)
     unsigned short cartographerMask[3];
     unsigned char cartographerFlags[3];
-    // The three cartographerFlags bytes end at +0x4e375; retail
-    // places the sign vector at +0x4e378. Dreamcast preserves the same
-    // three-byte alignment gap after cartographerFlags[3].
-    char m_paddingBeforeSigns[3];
+    // The three cartographerFlags bytes end at +0x4e375; retail places the
+    // sign vector at +0x4e378.
     // Sign text and the four object pools, +0x4e378 / +0x4e388 / +0x4e398 /
     // +0x4e3a8 / +0x4e3b8,
     // sixteen bytes apiece - VC6's Dinkumware vector, whose empty
@@ -1115,9 +1091,6 @@ public:
     signed char obeliskPool[0x30];
     char cCurRumour[0x12d];  // +0x4e419
     char rumourAllocInfo[0x100];  // +0x4e546
-    // Dreamcast rumourAllocInfo[256] ends at +0x31ffe before MapRumours
-    // at +0x32000; retail retains two alignment bytes before its vector.
-    char m_paddingBeforeRumours[2];
     std::vector<TRumour> MapRumours;  // +0x4e648
     char m_ssDisabled[kNumSecSkills];
     // Dreamcast armyWindow: heroWindow*.

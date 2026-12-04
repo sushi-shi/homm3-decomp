@@ -32,9 +32,6 @@ public:
     };
 
     char numPieces;
-    // The preceding byte field and following four-byte field establish
-    // this alignment gap; the reference layout retains the same boundary.
-    char m_paddingBeforePuzzleResourceBar[3];
 
     TPuzzleWindow(int puzzlenum);
     virtual ~TPuzzleWindow();

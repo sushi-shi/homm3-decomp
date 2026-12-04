@@ -10,3 +10,13 @@ members:reserved local	*	*	a file format's reserved bytes, read or written as on
 members:reserved	include/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
 members:reserved	include/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
 members:field	src/multiplayerwindow.cpp	CMPInputEdit* field?;*	the generic two-input dialog's edits, paired with header1/header2 and FIELD1_ID/FIELD2_ID: a role name, not a placeholder
+members:pad	include/combatcontrolsubwindow.h	*m_pad038*	TCombatPlacementSubWindow's four bytes past its base: 0x4721d0 allocates 0x3c against the base's 0x38 and no body in any image reads or writes them (docs/cleanup/members.md)
+members:pad	include/hero.h	*m_paddingBefore*	inside the #pragma pack(1) hero/boat prefix: retail reads type_point unaligned at +0x07, so the gap bytes are explicit (docs/cleanup/members.md)
+members:pad	include/herotraits.h	*m_pad3c*	a retail-only dword at +0x3c that moves the Dreamcast m_name to +0x40; no reader in the game, either editor or the Dreamcast build (docs/cleanup/members.md)
+members:pad	include/singleselectionwindow.h	*m_pad358*	the pointer slot between HeroPix[164] and randomTown; no retail access located (docs/cleanup/members.md)
+members:pad	include/smackmgr.h	*m_padC*	the video descriptor's last eight bytes: the .data rows fill the 20-byte stride and no reader uses them (docs/cleanup/members.md)
+members:pad	include/strip.h	*m_pad[03]0*	untouched by the five retail strip bodies; the Dreamcast build has only a forward reference, so no layout names them (docs/cleanup/members.md)
+members:pad	include/armygrp.h	*m_paddingAfterHordeGrowth*	alignment, kept: removing it (one declaration handle) moves initialize_game_data from 100% to 97.04% (docs/vc6/handle-period.md; docs/cleanup/members.md)
+members:pad	include/remote.h	*m_padding*	alignment, kept: removing these six with the other pads moves advManager::DoCombat (events) from 100% to 99.62% (docs/vc6/handle-period.md; docs/cleanup/members.md)
+members:pad	include/artifact.h	*m_paddingAfterGivesSpells*	alignment, kept: removing it moves exact h3maped functions (GameMap _placeTypedObject, artifact makeArtifact*Mask) below 100% (docs/vc6/handle-period.md; docs/cleanup/members.md)
+members:pad	include/herotraits.h	*m_padding*	alignment, kept: removing them moves exact h3maped GameMap functions (_placeTypedObject family, istream get/getline) below 100% (docs/vc6/handle-period.md; docs/cleanup/members.md)

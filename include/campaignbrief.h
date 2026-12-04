@@ -102,8 +102,7 @@ public:
         signed char m_regionColor;
         signed char m_difficulty;
         // The loader reads regionColor/difficulty as bytes at +0x38/39;
-        // prologue starts at +0x3c. These two bytes align the pointer.
-        char m_paddingBeforePrologue[2];
+        // prologue starts at +0x3c.
         MapTextStruct* m_prologue;
         MapTextStruct* m_epilogue;
         bool m_retainXp;
@@ -112,9 +111,7 @@ public:
         bool m_retainSpellbook;
         bool m_retainArtifacts;
         // The loader expands five retention bits into booleans at +0x44..48;
-        // m_crossoverHeroCounts starts at +0x4c. These three bytes align
-        // the integer array.
-        char m_paddingBeforeCrossoverHeroCounts[3];
+        // m_crossoverHeroCounts starts at +0x4c.
 
     private:
         // Per-player crossover hero counts: applyCampaignMapHeader copies
@@ -250,8 +247,7 @@ public:
         std::streambuf* m_stream;
         bool m_variableDifficulty;
         // The loader stores variableDifficulty as a bool at +0x54 and
-        // campaignMusic as an int at +0x58. These three bytes align the integer.
-        char m_paddingBeforeCampaignMusic[3];
+        // campaignMusic as an int at +0x58.
         int m_campaignMusic;
 
         CampaignHeaderStruct(const char* filename);

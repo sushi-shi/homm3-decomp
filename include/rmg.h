@@ -899,7 +899,6 @@ struct TRmgObjectPropertiesRef {
     std::vector<TRmgPoint> m_outline;         // +0x14
     int m_overlapPriorities[8][6];         // +0x24
     unsigned char m_prioritiesInitialized; // +0xe4
-    char m_pad00e5[3];
 
     TRmgObjectPropertiesRef(TObjectType* prototype);
 
@@ -1367,9 +1366,8 @@ inline int TRmgMapItem::getObjectType() const
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
 public:
     unsigned char m_ownsMapItems;           // +0x04
-    // The ownership flag is a byte at +4 after the vptr, and
-    // mapItems starts at +8. These three bytes align the pointer.
-    char m_paddingBeforeMapItems[3];
+    // The ownership flag is a byte at +4 after the vptr, and mapItems starts
+    // at +8.
     TRmgMapItem* m_mapItems;                // +0x08
     int m_mapWidth;                         // +0x0c
     int m_mapHeight;                        // +0x10
@@ -1509,7 +1507,6 @@ struct TRmgTreasureGroup {
     // addGuard 0x535575 sets this flag with the guard's local coordinates;
     // canPlaceTreasureGroup checks them.
     unsigned char m_hasGuard;               // +0x48, cleared by reset
-    char m_padding0049[3];
     // addGuard stores x/y at 0x53556f.
     // canPlaceTreasureGroup reads x/y
     // from +0x4c/+0x50 before translating the guard's neighborhood.
@@ -1517,7 +1514,6 @@ struct TRmgTreasureGroup {
     // Retail commitTreasureGroup 0x5469ca stores the selected map offset.
     TRmgMapPosition m_position;             // +0x54
     unsigned char m_ready;                  // +0x60, set after assembly
-    char m_padding0061[3];
 
     // Defined in rmg.cpp after type_key_tent_def::generate (Mac order).
     TRmgTreasureGroup();

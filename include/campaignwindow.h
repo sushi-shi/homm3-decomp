@@ -94,9 +94,8 @@ public:
     // page switch writes as high as index 19, so the block is the same
     // 21 wide as SCampaign::campaignCompleted, which every gate reads.
     unsigned char m_campaignAvailable[21];
-    // The PC constructor clears 21 campaign bytes at +0x60, then
-    // stores firstCampaign at +0x78. These three bytes align the dword.
-    char m_paddingBeforeFirstCampaign[3];
+    // The PC constructor clears 21 campaign bytes at +0x60, then stores
+    // firstCampaign at +0x78.
     // +0x78. The handler subtracts it (plus 7) from a campaign id to reach
     // that campaign's preview widget, so it is the ordinal of the first
     // campaign the current page shows; the constructor seeds 0, 7 or 13.

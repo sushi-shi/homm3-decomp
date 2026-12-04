@@ -56,10 +56,8 @@ public:
     TSecondarySkill m_2ndSkill;  // +0x14
     TSkillMastery m_2ndSkillLevel;  // +0x18
     unsigned char m_startsWithSpellbook;  // +0x1c
-    // Dreamcast m_startsWithSpellbook is one byte at +0x1c, followed
-    // by m_startingSpell at +0x20. Retail uses the byte flag; the intervening
-    // three bytes align the spell ID, despite NH3API widening the flag to bool32.
-    char m_paddingBeforeStartingSpell[3];
+    // Dreamcast m_startsWithSpellbook is one byte at +0x1c, followed by
+    // m_startingSpell at +0x20.
     int m_startingSpell;  // +0x20 (SpellID)
     TCreatureType m_1stStack;  // +0x24
     TCreatureType m_2ndStack;  // +0x28
@@ -116,8 +114,6 @@ public:
     signed char m_gainSecondarySkillChance[kNumSecSkills];  // +0x18
     signed char m_foundInTownType[kNumTownTypes];  // +0x34
     // Complete expands foundInTownType to nine bytes at +0x34.
-    // NH3API confirms the three trailing alignment bytes and 0x40-byte PC stride.
-    char m_paddingAfterTownChances[3];
 };
 SIZE(THeroClassTraits, 0x40);
 

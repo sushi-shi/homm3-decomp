@@ -147,8 +147,6 @@ public:
     bool m_shown;
 
     // Retail shown is a byte at +0x68; viewLevel is an int at +0x6c.
-    // These three bytes align the integer.
-    char m_paddingBeforeViewLevel[3];
     int m_viewLevel;                     // +0x6c
 
 public:

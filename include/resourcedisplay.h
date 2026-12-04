@@ -44,12 +44,9 @@ public:
 private:
     unsigned char IsSmall;
 
-public:
-    // Dreamcast places IsSmall immediately before three alignment
-    // bytes and the widget array; NH3API confirms the PC +0x34/+0x38 offsets.
-    char m_paddingBeforeResourceWidgets[3];
+    // Dreamcast places IsSmall before the widget array; NH3API confirms the
+    // PC +0x34/+0x38 offsets.
 
-private:
     textWidget* ResourceWidgets[NUM_RESOURCES];
 
 public:

@@ -80,9 +80,7 @@ public:
     // path supplies either the guard's false or the seer hut's true selector.
     // Complete has no Dreamcast declaration to distinguish bool from byte.
     bool m_seerHut;
-    // Three alignment bytes between the seer-hut byte and strings at +0x08;
-    // NH3API explicitly leaves +0x05..+0x07 unnamed. Retail serialization skips them.
-    char m_paddingBeforeTexts[3];
+    // Retail serialization skips +0x05..+0x07.
     // PROVISIONAL names, on two pieces of evidence: the order slot 13
     // writes them is the h3m quest record's own
     // firstVisitText / nextVisitText / completedText order, and slot 14

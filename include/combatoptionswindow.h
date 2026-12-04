@@ -74,9 +74,6 @@ public:
     };
 
     unsigned char bPrefsChanged;  // +0x4c
-    // The preceding byte field and following four-byte field establish
-    // this alignment gap; the reference layout retains the same boundary.
-    char m_paddingBeforeRolloverWidget[3];
 
     TCombatOptionsWindow();
     virtual ~TCombatOptionsWindow();

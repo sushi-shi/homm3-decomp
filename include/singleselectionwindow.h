@@ -521,9 +521,8 @@ public:
     unsigned char m_randomMapMode;  // 0x66
 
 public:
-    // The three PC mode bytes end at +0x67; textIndex starts at the
-    // next dword boundary, +0x68. This byte aligns the integer.
-    char m_paddingBeforeTextIndex;
+    // The three PC mode bytes end at +0x67; textIndex starts at the next dword
+    // boundary, +0x68.
     // Original Dreamcast textIndex follows the load/save mode bytes.
     // Retail initializes -1 and stores the clicked file-row index here.
     int textIndex;  // 0x68, selected/start row sentinel
@@ -573,10 +572,8 @@ public:
     // and its net pump ticks the manager at +0x388.
     unsigned char sortDirection;  // 0x36c (DC sortDirection, a byte here)
     // 0x5850ae and direction toggles 0x587188/0x5871c5 all access
-    // sortDirection as one byte, unlike Dreamcast's int. These three
-    // bytes align currentIndex at +0x370. The dword access at 0x57a2a6
-    // belongs to gGeneralText's string table, not this window.
-    char m_paddingBeforeCurrentIndex[0x370 - 0x36d];
+    // sortDirection as one byte, unlike Dreamcast's int. The dword access at
+    // 0x57a2a6 belongs to gGeneralText's string table, not this window.
     int currentIndex;  // 0x370, top visible file row
     int currentMap;  // 0x374
     int durationIndex;  // 0x378
@@ -636,12 +633,9 @@ private:
 
     unsigned char netPlayerHandler;  // 0x1834 (DC receivedMaps)
 
-public:
-    // Dreamcast receivedMaps is one byte, followed by aligned chatSlider.
-    // Retail retains that boundary at +0x1834 and +0x1838.
-    char m_paddingBeforeChatSlider[0x1838 - 0x1835];
+    // Dreamcast receivedMaps is one byte before chatSlider; retail keeps them
+    // at +0x1834 and +0x1838.
 
-private:
     // The window handler scrolls the file slider. On teardown, doModal resets
     // the duration slider to 11 (unlimited turns).
     slider* chatSlider;  // 0x1838
@@ -663,11 +657,6 @@ private:
     unsigned char mapChanged;  // 0x1854
     unsigned char readingMaps;  // 0x1855
 
-public:
-    // Dreamcast mapChanged/readingMaps are bytes preceding chatEdit;
-    // retail retains two alignment bytes before the pointer at +0x1858.
-    char m_paddingBeforeChatEdit[0x1858 - 0x1856];
-
 private:
     // DC chatEdit is CChatEdit*: TurnChatOn (0x58ca80) focuses its id.
     // Complete constructs CSingleSelectionChatEdit through the same base.
@@ -686,21 +675,11 @@ private:
     unsigned char scenarioOptionsStarted;  // 0x1864
     unsigned char chatShowing;  // 0x1865 (DC chatShowing), gates the 179 widget show
 
-public:
-    // Dreamcast scenarioOptionsStarted/chatShowing are bytes before
-    // chatToggle; retail preserves two alignment bytes at +0x1866.
-    char m_paddingBeforeChatToggle[0x1868 - 0x1866];
-
 private:
     // DC chatToggle: the show/hide-chat textButton whose label the
     // TurnChat pair rewrites from general-text rows 532/533.
     textButton* chatToggle;  // 0x1868
     unsigned char receivingMaps;  // 0x186c (DC receivingMaps), cleared on header-end
-
-public:
-    // Dreamcast receivingMaps is one byte followed by aligned flagBack;
-    // retail preserves this three-byte pointer-alignment gap.
-    char m_paddingBeforeFlagBack[0x1870 - 0x186d];
 
 private:
     CSaveScreen* flagBack;  // 0x1870, DC-attested name

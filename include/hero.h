@@ -155,10 +155,8 @@ public:
     char type;  // +0x1a
     signed char facing;  // +0x1b
     char playerOwner;  // +0x1c
-    char m_paddingBeforeOccupyingHero[3];
     int occupying_hero;  // +0x20 (THeroID)
     unsigned char occupied;  // +0x24
-    char m_paddingAfterOccupied[3];
 
     DC_ADDRESS(0x0bcc18, 0x28)
     boat() : allocated(0) {}

@@ -137,11 +137,6 @@ private:
     unsigned char can_sacrifice_artifacts;
     unsigned char can_sacrifice_creatures;   // +0x76
 
-public:
-    // The preceding byte field and following four-byte field establish
-    // this alignment gap; the reference layout retains the same boundary.
-    unsigned char m_paddingBeforeTotalExperience;
-
 private:
     long total_experience;                   // +0x78
     textWidget* experience_widget;           // +0x7c

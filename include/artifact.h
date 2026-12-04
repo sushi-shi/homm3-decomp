@@ -78,9 +78,6 @@ struct TArtifactTraits {
     unsigned char m_disabled;     // +0x1c
     // Removing this artifact requires rebuilding the available-spell list.
     unsigned char m_givesSpells;      // +0x1d
-    // Trailing alignment after the byte at +0x1d, rounding the proven
-    // 0x20-byte artifact stride. NH3API explicitly leaves these two bytes unnamed.
-    char m_paddingAfterGivesSpells[0x2];
 };
 SIZE(TArtifactTraits, 32);
 

@@ -98,9 +98,6 @@ public:
     // The lowered DC member byte types alone do not distinguish bool/uchar.
     bool kills_only;  // +0x08
     bool simulated;  // +0x09
-    // Dreamcast and retail byte-field boundaries agree: this gap
-    // aligns the following four-byte field or aggregate.
-    char m_paddingBeforeFriendlyCombatValue[0x2];
     // Original Dreamcast type_AI_combat_parameters::friendly_combat_value; retail field role agrees.
     long friendly_combat_value;  // +0x0c  get_total_combat_value(side, .., 1)
     // Original Dreamcast type_AI_combat_parameters::enemy_combat_value; retail field role agrees.
@@ -234,18 +231,12 @@ public:
     unsigned char win_likely;  // +0x1c
     // Original Dreamcast type_AI_spellcaster::is_creature_spell; retail field role agrees.
     unsigned char is_creature_spell;  // +0x1d
-    // Dreamcast and retail byte-field boundaries agree: this gap
-    // aligns the following four-byte field or aggregate.
-    char m_paddingBeforeEstimate[0x2];
     // Original Dreamcast type_AI_spellcaster::estimate; retail field role agrees.
     type_AI_combat_parameters estimate;  // +0x20
     // Original Dreamcast type_AI_spellcaster::enemy_caster; retail field role agrees.
     type_AI_spellcaster* enemy_caster;  // +0x48
     // Original Dreamcast type_AI_spellcaster::owns_enemy_caster; retail field role agrees.
     unsigned char owns_enemy_caster;  // +0x4c
-    // Dreamcast and retail byte-field boundaries agree: this gap
-    // aligns the following four-byte field or aggregate.
-    char m_paddingBeforeMeleeEnemies[0x3];
     // Two parallel 20-record censuses, both indexed by army::index, in
     // the original Dreamcast spellings: set_melee_enemies (0x43bf20) fills
     // melee_enemies and find_enemy_attacks fills ranged_enemies from the

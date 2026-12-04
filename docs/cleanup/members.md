@@ -56,7 +56,48 @@ Open, with what the source says about readers:
 | `rmg.h` `m_unknown30`, `m_unknown05`, `m_unknown28`; `rmg_terrain.h` `m_unknown14` | none | bit-field and word remainders of RMG records |
 | `HeroPropsGeneralPage.h` `_m_unknown440[4]`, `_m_unused` | none | editor dialog layout |
 | `mapcell.h` twelve `m_unused : N` | none | bit-field remainders; an unnamed bit-field says the same |
-| 98 `m_padding*` members | none | explicit alignment; removable where VC6's natural alignment gives the next member the same offset |
+| `cmbtmgr.h` `TWallTraits::m_paddingBeforeFilenames` | none | alignment; the static table initializes it positionally |
+
+## Alignment members (lane D2, 2026-12-04)
+
+Of the 98 `m_padding*`/`m_pad*` members, 89 sit where VC6's natural
+alignment already places the next member (or rounds the record's size):
+deleting each one leaves every record layout unchanged in a clang MS-ABI
+`-fdump-record-layouts-complete` comparison (the other members' offsets and
+every `sizeof`). 79 of them were removed, with the sentences of their
+comments that only described the gap. Access labels left with an empty
+section were removed. A pad with a positional initializer in a static
+table (`creaturetype.cpp`, `herodefs.cpp`) takes the table edit with it.
+
+Ten layout-neutral pads stay, recorded in `config/reviews/debt.tsv`: a
+member declaration costs one VC6 declaration handle, and removing them
+moves exact functions through the [period-64 handle effect](../vc6/handle-period.md):
+
+| Kept | Removal moves |
+| --- | --- |
+| `armygrp.h` `m_paddingAfterHordeGrowth` (with `creaturetype.cpp`'s 150 `{ 0, 0 }` initializers) | `initialize_game_data` 100% -> 97.04% (its retail window is at the edge) |
+| `remote.h`'s six | with the other removals, `advManager::DoCombat` (events) 100% -> 99.62%; without them (54 fewer handles in events) it stays exact |
+| `artifact.h` `m_paddingAfterGivesSpells` | h3maped `GameMap` `_placeTypedObject` family and `basic_istream::get`/`getline` to 99.92-99.95%, `artifact` `makeArtifactComponentMask`/`makeArtifactSlotMask` to 99.85-99.89%, `MapView` `OnEditFind*` CUR |
+| `herotraits.h` `m_paddingBeforeStartingSpell`, `m_paddingAfterTownChances` | the same h3maped `GameMap` functions |
+
+Nine pads change the layout when deleted and are not alignment:
+
+| Member | Disposition |
+| --- | --- |
+| `hero.h` `m_paddingBeforeObscuredType`, `m_paddingBeforeExtraInfo` | inside `#pragma pack(1)`: retail reads `type_point` unaligned at +0x07; kept |
+| `combatcontrolsubwindow.h` `TCombatPlacementSubWindow::m_pad038[4]` | allocated (0x3c against the base's 0x38) and never read or written; kept |
+| `herotraits.h` `m_pad3c[4]` | a retail-only dword before `m_name` (+0x40; Dreamcast +0x3c); no reader; kept |
+| `singleselectionwindow.h` `m_pad358` | the pointer slot between `HeroPix[164]` and `randomTown`; no retail access located; kept |
+| `smackmgr.h` `m_padC[8]` | the 20-byte video descriptor's tail; no reader; kept |
+| `strip.h` `m_pad00[0x1c]`, `m_pad30[0x34]` | untouched by the five retail `strip` bodies; the Dreamcast build has only a forward reference; kept |
+| `cmbtmgr.h` `TWallTraits::m_paddingBeforeFilenames` | alignment, but `s_wallTraits`' initializer gives it a positional value; open |
+
+Builds: `homm3 build --fast` over the 105 game units that reach the edited
+files, `homm3 --image h3maped build --fast` over its 8 (plus `GameMap`,
+`MapView`, `artifact`) and `homm3 --image h3ccmped build --fast herodefs`,
+each compared function by function with a build of the same units without
+the change: no function lower; `rmg` `createRiverToOutlet` (non-exact)
+86.598% -> 86.611%.
 
 Every rename or removal here is a header edit: `cmbtmgr.h`, `hero.h`,
 `mapcell.h` and `rmg.h` reach dozens of units in all three images, and

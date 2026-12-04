@@ -661,9 +661,6 @@ public:
     // four bytes below SpriteWidget's 100 and forty-four below
     // castleType's 132 - exactly this row's 0x60/0x68/0x88.
     unsigned char use8;
-    // The preceding byte field and following four-byte field establish
-    // this alignment gap; the reference layout retains the same boundary.
-    char m_paddingBeforeCastleBank[0x3];
     // +0x64, DC `CastleBank` (its own 96, the same uniform four below
     // ours). TYPED by ::Recruit, which calls
     // ?Update@TResourceDisplay@@QAEXEE@Z through it to refresh the fort

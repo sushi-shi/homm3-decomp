@@ -164,8 +164,6 @@ public:
         unsigned long killTime;
         unsigned char isSystem;
     // Dreamcast ends the 0x88-byte chat record with isSystem at +0x84.
-    // The final three bytes align the record; retail uses the same stride.
-        char m_paddingAfterIsSystem[3];
 
         // Mac's array-construction callback clears bytes +0/+0x84 and
         // the deadline at +0x80; its descriptor is at data +0x8918.
@@ -197,21 +195,17 @@ protected:
     unsigned long pauseTime;  // +0x10
     unsigned char changed;  // +0x14
 
-public:
-    // Dreamcast places changed at +0x14 and lastWidget at +0x18,
-    // matching retail. These three bytes align the pointer.
-    char m_paddingBeforeLastWidget[3];
+    // Dreamcast places changed at +0x14 and lastWidget at +0x18, matching
+    // retail.
 
-protected:
     textWidget* lastWidget;  // +0x18
     int maxLines;  // +0x1c
     int position;  // +0x20
     unsigned char chatKilled;  // +0x24
 
 public:
-    // Retail retains chatKilled at +0x24 and adds the sample handle
-    // at +0x28. Three bytes align that pointer; DC has no such handle.
-    char m_paddingBeforeChatMemSample[3];
+    // Retail retains chatKilled at +0x24 and adds the sample handle at +0x28.
+    // DC has no such handle.
     // Retail PC adds the live Miles handle that AddChat/TurnDurationMsg
     // reuse. The DC record lacks it: isSysMsg moves from +0x25 to
     // +0x2c, and the five resource pointers move by eight bytes.
@@ -222,8 +216,6 @@ protected:
 
 public:
     // The PC isSysMsg byte moves to +0x2c after the new handle.
-    // The sample pointer at +0x30 requires these three alignment bytes.
-    char m_paddingBeforeChatSample[3];
 
     void UpdateWidget(textWidget* widget, bool killOld, int numLines);
     void PauseTimeOuts();
@@ -317,7 +309,6 @@ public:
     virtual void SendChatCleanup();
     virtual void Activate();
     unsigned char activated;
-    char m_paddingAfterActivated[3];
 };
 
 // E:\gamedcs\remote.h:441
@@ -513,7 +504,6 @@ protected:
     // through SetAbortPopupMsg.
     bool m_inPopup;  // +0x04
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
-    char m_paddingBeforeAbortPopupMsg[3];
     CNetMsg* m_pAbortPopupMsg;  // +0x08
 };
 SIZE(CNetMsgHandler, 0x0c);

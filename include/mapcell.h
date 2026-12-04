@@ -800,11 +800,9 @@ public:
     unsigned char x;
     unsigned char y;
     unsigned char z;
-    unsigned char m_paddingBeforeTypeId;
     // Before normalization (Dreamcast): TypeID.
     unsigned short TypeID;
     unsigned char frameOffset;
-    unsigned char m_paddingAfterFrameOffset;
     void FindTrigger(int& result_x, int& result_y) const;
     // MapCell.cpp:1119/1131. Dreamcast publishes both members as const;
     // FindTrigger's AAH parameters are references, and get_trigger is the
@@ -881,10 +879,9 @@ public:
     int RiverIndex : 8;
     int RoadSet : 8;
     int RoadIndex : 8;
-    // Dreamcast gives RoadSet/RoadIndex eight bits each in the unit
-    // at +8, then starts cellFlags at +0xc. NH3API confirms that +0xa
-    // and +0xb are unused. Retain the retail-proven int allocation unit.
-    int m_paddingAfterRoadIndex : 16;
+    // Dreamcast gives RoadSet/RoadIndex eight bits each in the unit at +8,
+    // then starts cellFlags at +0xc. NH3API confirms that +0xa and +0xb are
+    // unused. Retain the retail-proven int allocation unit.
     // +0x0c is the DC's cellFlags word. find_magus_hut_value tests bit
     // 12 of it (`test byte ptr [cell + 0xd], 0x10`); the DC's flag list
     // for this word has is_trigger thirteenth, so that is the name used

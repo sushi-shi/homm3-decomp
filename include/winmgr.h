@@ -70,9 +70,6 @@ public:
     static const SLimitData NullLimits;
     int colorCyclingOn;
     unsigned char isWaitingForFadeIn;
-    // NH3API confirms three alignment bytes between the PC fade-in
-    // flag at +0x48 and bmpFizzleSource at +0x4c. Close proves the pointer role.
-    char m_paddingBeforeFizzleSource[3];
     // +0x4c: the manager's SECOND owned bitmap. Byte-proven by Close
     // (0x6022d0), which deletes it through the same virtual slot-0 +
     // flag-1 tail it uses on screenBitmap, and it is the only member

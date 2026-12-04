@@ -42,10 +42,8 @@ public:
     // 0x30-byte widget/border head.  Dreamcast gives the same member names.
     int color;
     unsigned char colorize;
-    // Dreamcast ends this class with the one-byte colorize flag and
-    // three alignment bytes. Retail constructor 0x450130 preserves that tail
-    // after its smaller base, ending at 0x38.
-    char m_paddingAfterColorize[3];
+    // Dreamcast ends this class with the one-byte colorize flag; retail
+    // constructor 0x450130 keeps that tail after its smaller base, ending at 0x38.
     coloredBorderFrame(int x, int y, int w, int h, int id,
                        int color_, int style);
     // Implicit destructor; CodeView dc 0x54dd8 compgenx.
