@@ -1458,15 +1458,7 @@ bool TMultiPlayerWindow::OnTCP()
         }
     }
 
-    pSessions->Destroy();
-    pDPlay->EnumSessions(
-        pSessions, sessionRefreshTimeout,
-        DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
-            | DPENUMSESSIONS_PASSWORDREQUIRED);
-    sessTimer = GameTime::Get();
-    gameSlider->UpdateResolution(
-        pSessions->GetCount() - 12);
-    Update();
+    RefreshSessions();
     return true;
 }
 
