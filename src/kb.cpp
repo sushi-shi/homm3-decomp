@@ -1130,9 +1130,9 @@ int oldmain()
             0x0067f738, oldMainLobbyLaunchLog,
             "We were launched by a DirectPlay lobby!!!"));
     } else {
-        if (g_dPlay)
-            delete g_dPlay;
-        g_dPlay = NULL;
+        if (pDPlay)
+            delete pDPlay;
+        pDPlay = NULL;
     }
     chatMan.Init();
 
@@ -1219,7 +1219,7 @@ int oldmain()
                 NormalDialog((*g_generalText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 unused = 1;
-            } else if (g_dPlay && g_dPlay->IsHost()) {
+            } else if (pDPlay && pDPlay->IsHost()) {
                 VideoResume();
                 {
                     TMainMenu mainMenu;
@@ -2058,8 +2058,8 @@ int NormalDialogHandler(message& msg)
     }
     if (gbRemoteOn && !giDialogTimeout) {
         bool msgReceived = 0;
-        if (g_dPlay) {
-            CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+        if (pDPlay) {
+            CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
             if (handler) {
                 handler->CheckHandleNet(1, &msgReceived);
                 if (msgReceived && handler->GetAbortPopupMsg()) {
@@ -4689,8 +4689,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         if (g_turnDuration.IsClose(15000))
             giDialogTimeout = GameTime::Get() + 15000;
 
-        if (!giDialogTimeout && g_dPlay) {
-            CNetMsgHandler* netMsgHandler = g_dPlay->GetNetMsgHandler();
+        if (!giDialogTimeout && pDPlay) {
+            CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
             if (netMsgHandler && netMsgHandler->GetAbortPopupMsg())
                 giDialogTimeout = GameTime::Get() + 15000;
         }

@@ -50,7 +50,7 @@ mac_section = 1
 mac_offset = 0x553580
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The source-owned g_dPlay pointer at remote.cpp DATA(0x0069d808) is external to recruit.cpp. Mac recruitUnit::Main loads TOC 1+0x734 at 0:0x14fbb0; its loader pointer targets zero-filled storage 1+0x553580 immediately before GetNetMsgHandler. This binds the external pointer slot without supplying an initializer."
+evidence = "The source-owned pDPlay pointer at remote.cpp DATA(0x0069d808) is external to recruit.cpp. Mac recruitUnit::Main loads TOC 1+0x734 at 0:0x14fbb0; its loader pointer targets zero-filled storage 1+0x553580 immediately before GetNetMsgHandler. This binds the external pointer slot without supplying an initializer."
 
 [[data]]
 retail_va = 0x006a7558

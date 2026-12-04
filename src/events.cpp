@@ -4610,9 +4610,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             NormalDialog((*g_adventureEventText)[
                              ADV_EVENT_TEXT_HUT_OF_MAGI],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gbRemoteOn && g_dPlay
+        if (gbRemoteOn && pDPlay
             && giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
-            CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+            CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
             if (handler)
                 handler->SetInPopup(0);
         }

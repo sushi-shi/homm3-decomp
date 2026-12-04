@@ -752,7 +752,7 @@ int recruitUnit::Main(message& msg)
 
     if (gbRemoteOn) {
         bool msgReceived = 0;
-        CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+        CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
         if (handler) {
             handler->CheckHandleNet(1, &msgReceived);
             if (msgReceived) {

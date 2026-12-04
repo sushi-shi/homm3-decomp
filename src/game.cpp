@@ -8439,8 +8439,8 @@ void game::ShowHeroesLogo()
     int x;
     int y;
 
-    if (gbRemoteOn && g_dPlay) {
-        pNetMsgHandler = g_dPlay->GetNetMsgHandler();
+    if (gbRemoteOn && pDPlay) {
+        pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->IsInPopup())
             return;
     }
@@ -8914,7 +8914,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         != DIALOG_RETURN_ACCEPT) {
                     if (inGame && iToWho != NET_MESSAGE_RECIPIENT_ALL) {
                         unsigned long killDPID = player[iToWho].dpid;
-                        g_dPlay->DestroyPlayer(player[iToWho].dpid);
+                        pDPlay->DestroyPlayer(player[iToWho].dpid);
                         HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].ClearNetInfo();
                         gbPlayerDrop = 1;
@@ -8927,7 +8927,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                                     && i != gpGame->GetLocalPlayerGamePos()) {
                                 unsigned long killDPID =
                                     player[i].dpid;
-                                g_dPlay->DestroyPlayer(player[i].dpid);
+                                pDPlay->DestroyPlayer(player[i].dpid);
                                 HandlePlayerDrop(player[i].dpid);
                                 player[iToWho].ClearNetInfo();
                                 TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
@@ -9126,8 +9126,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     ShutDown(NULL);
                 } else {
                     unsigned long killDPID = player[iFromWho].dpid;
-                    g_dPlay->DestroyPlayer(player[iFromWho].dpid);
-                    g_dPlay->HandlePlayerDrop(player[iFromWho].dpid);
+                    pDPlay->DestroyPlayer(player[iFromWho].dpid);
+                    pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
                     CDestroyPlayerMsg msg(killDPID);
                     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
                 }

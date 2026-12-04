@@ -67,12 +67,12 @@ void DPSD(int iDPErr, char* cFile, int iLine)
 
     g_inside = 1;
     char cTemp[200];
-    if (!g_dPlay)
+    if (!pDPlay)
         strcpy(cTemp,
                DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
                             "Initialization failed!"));
     else
-        g_dPlay->GetErrorDesc(g_dPlay->GetLastError(), cTemp);
+        pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
 
     MessageBeep(0);
     MessageBeep(0);
@@ -222,7 +222,7 @@ bool CDPlayHeroes::PollRemote()
 
 // DC names the network singleton pDPlay; retail's remote/front-end call
 // graph locates the pointer at 0x69d808.
-DATA(0x0069d808) CDPlayHeroes* g_dPlay;
+DATA(0x0069d808) CDPlayHeroes* pDPlay;
 // Original public ?g_lobbyLaunched@@3_NA. Retail oldmain stores the native
 // TestIfLobbyLaunched result directly here; main-menu host handling agrees.
 DATA(0x0069d80c) bool g_lobbyLaunched;
@@ -684,8 +684,8 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
         && gpAdvManager->status == baseManager::STATUS_SUSPENDED)
         canDisplay = 0;
 
-    if (g_dPlay) {
-        CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+    if (pDPlay) {
+        CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
         if (handler && handler->IsInPopup())
             canDisplay = 0;
     }
@@ -1135,7 +1135,7 @@ MAC_ADDRESS(0x21294c, 0x30)
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
                        bool* wasCompressed)
 {
-    return g_dPlay->GetRemoteData(bRemoveFromBuffer, NULL);
+    return pDPlay->GetRemoteData(bRemoveFromBuffer, NULL);
 }
 
 VA(0x00554410, 0x93)
@@ -1167,12 +1167,12 @@ void RemoteCleanup()
     chatMan.ClearChat();
 
     if (gbRemoteOn) {
-        if (g_dPlay) {
+        if (pDPlay) {
             if (gsThisNetPlayerInfo.dpid)
-                g_dPlay->DestroyPlayer(gsThisNetPlayerInfo.dpid);
-            g_dPlay->CloseSession();
-            delete g_dPlay;
-            g_dPlay = NULL;
+                pDPlay->DestroyPlayer(gsThisNetPlayerInfo.dpid);
+            pDPlay->CloseSession();
+            delete pDPlay;
+            pDPlay = NULL;
         }
 
         gbRemoteOn = 0;
@@ -1187,8 +1187,8 @@ MAC_ADDRESS(0x212b88, 0x68)
 int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed)
 {
-    if (gbRemoteOn && g_dPlay)
-        return g_dPlay->TransmitRemoteDataDPID(
+    if (gbRemoteOn && pDPlay)
+        return pDPlay->TransmitRemoteDataDPID(
             pMsg, dpidTo, compressMsg, guaranteed);
     return 0;
 }
@@ -1199,8 +1199,8 @@ MAC_ADDRESS(0x212bf0, 0x68)
 int TransmitRemoteData(CNetMsg* pMsg, int toWho,
                        bool compressMsg, bool guaranteed)
 {
-    if (gbRemoteOn && g_dPlay)
-        return g_dPlay->TransmitRemoteData(
+    if (gbRemoteOn && pDPlay)
+        return pDPlay->TransmitRemoteData(
             pMsg, toWho, compressMsg, guaranteed);
     return 0;
 }
@@ -1210,7 +1210,7 @@ DC_ADDRESS(0x11cf94, 0x8a)
 MAC_ADDRESS(0x212c58, 0x118)
 void PollRemote()
 {
-    if (gbGameOver || !gbRemoteOn || !g_dPlay)
+    if (gbGameOver || !gbRemoteOn || !pDPlay)
         return;
 
     if (gpCurPlayer && gpCurPlayer->IsLocalHuman()) {
@@ -1226,7 +1226,7 @@ void PollRemote()
         lastActiveUpdate = 0;
     }
 
-    g_dPlay->PollRemote();
+    pDPlay->PollRemote();
 }
 
 VA(0x005547c0, 0x25A)
@@ -1479,7 +1479,7 @@ void CWaitForReadyPlayersDlg::Wait()
           akCreatureTypeTraits[creature].m_sprite_name, 0);
     DoModal(false);
 
-    if (g_dPlay->IsHost()) {
+    if (pDPlay->IsHost()) {
         CAllReadyToPlayMsg msg;
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
@@ -1537,7 +1537,7 @@ int CWaitForReadyPlayersDlg::handle_message(message& msg)
     PollSound();
 
     if (GameTime::ElapsedSince(lastMsg) > 1000) {
-        if (!g_dPlay->IsHost()) {
+        if (!pDPlay->IsHost()) {
             CReadyToPlayMsg readyMsg;
             TransmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
@@ -1567,7 +1567,7 @@ int CWaitForReadyPlayersDlg::handle_message(message& msg)
 
                 case RS_READY_TO_PLAY:
                     playerReady[netMsg->m_from] = 1;
-                    if (AllPlayersReady() && g_dPlay->IsHost())
+                    if (AllPlayersReady() && pDPlay->IsHost())
                         return ExitDialog(msg);
                     break;
 
@@ -1596,14 +1596,14 @@ VA(0x005555b0, 0x126)
 DC_ADDRESS(0x11d708, 0x68)
 unsigned char CreateDPlayObject()
 {
-    if (g_dPlay)
+    if (pDPlay)
         return 1;
 
-    g_dPlay = new CDPlayHeroes;
-    if (!g_dPlay->Init())
+    pDPlay = new CDPlayHeroes;
+    if (!pDPlay->Init())
         return 0;
 
-    g_dPlay->SetGuid(guidHeroes3);
+    pDPlay->SetGuid(guidHeroes3);
     logFile.Log(DATA_COMPGEN(0x00682b58, remoteDPlayInitialized,
                              "DPlay initialized"));
     return 1;
@@ -1615,7 +1615,7 @@ unsigned char InitConnection(char* IpAddressOrPhoneNbr,
                              _DPCOMPORTADDRESS* comportInfo)
 {
     if (!CreateDPlayObject()) {
-        DPSD(g_dPlay->GetLastError(),
+        DPSD(pDPlay->GetLastError(),
              DATA_COMPGEN(0x00682bb8, remoteSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
              1867);
@@ -1626,13 +1626,13 @@ unsigned char InitConnection(char* IpAddressOrPhoneNbr,
     switch (iMPNetProtocol) {
         case MP_TCP:
             if (IpAddressOrPhoneNbr)
-                connection = g_dPlay->CreateTCPIPConnection(
+                connection = pDPlay->CreateTCPIPConnection(
                     IpAddressOrPhoneNbr,
                     DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection,
                                  "TCP/IP Connection"),
                     NULL);
             else
-                connection = g_dPlay->CreateTCPIPConnection(
+                connection = pDPlay->CreateTCPIPConnection(
                     "",
                     DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection,
                                  "TCP/IP Connection"),
@@ -1640,14 +1640,14 @@ unsigned char InitConnection(char* IpAddressOrPhoneNbr,
             break;
 
         case MP_IPX:
-            connection = g_dPlay->CreateIPXConnection(
+            connection = pDPlay->CreateIPXConnection(
                 DATA_COMPGEN(0x00682b94, remoteIPXConnection,
                              "IPX Connection"),
                 NULL);
             break;
 
         case MP_MODEM:
-            connection = g_dPlay->CreateModemConnection(
+            connection = pDPlay->CreateModemConnection(
                 DATA_COMPGEN(0x00682b80, remoteModemConnection,
                              "Modem Connection"),
                 IpAddressOrPhoneNbr,
@@ -1655,7 +1655,7 @@ unsigned char InitConnection(char* IpAddressOrPhoneNbr,
             break;
 
         case MP_SERIAL:
-            connection = g_dPlay->CreateSerialConnection(
+            connection = pDPlay->CreateSerialConnection(
                 DATA_COMPGEN(0x00682b6c, remoteSerialConnection,
                              "Serial Connection"),
                 comportInfo);
@@ -1663,14 +1663,14 @@ unsigned char InitConnection(char* IpAddressOrPhoneNbr,
     }
 
     if (!connection) {
-        DPSD(g_dPlay->GetLastError(),
+        DPSD(pDPlay->GetLastError(),
              DATA_COMPGEN(0x00682bb8, remoteSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
              1898);
         return 0;
     }
 
-    if (!g_dPlay->InitConnection(connection)) {
+    if (!pDPlay->InitConnection(connection)) {
         delete connection;
         return 0;
     }
@@ -1711,14 +1711,14 @@ bool TestIfLobbyLaunched()
         return true;
     if (!CreateDPlayObject())
         return false;
-    if (!g_dPlay)
+    if (!pDPlay)
         return false;
 
     const char* registryKey = g_dplayRegistryKey;
     if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, registryKey, 0, KEY_READ, &key)
         == ERROR_SUCCESS) {
         RegCloseKey(key);
-        return g_dPlay->TestLobbied();
+        return pDPlay->TestLobbied();
     }
 
     const char* appNameStart = strrchr(registryKey, '\\');
@@ -1728,10 +1728,10 @@ bool TestIfLobbyLaunched()
     commandLine[0] = 0;
     strcpy(executableName, cEXECUTABLE_NAME);
 
-    g_dPlay->RegisterApp(
+    pDPlay->RegisterApp(
         appName, fileName, commandLine, guidHeroes3,
         executableName[0] ? executableName : NULL);
-    return g_dPlay->TestLobbied();
+    return pDPlay->TestLobbied();
 }
 
 // E:\gamedcs\remote.cpp:1960 - the PC path adds the MPlayer host/client
@@ -1755,7 +1755,7 @@ unsigned char HandleMPlayerLaunch()
         if (!InitConnection(
                 DATA_COMPGEN(0x00691210, remoteMPlayerEmptyAddress, ""), NULL))
             return 0;
-        if (!g_dPlay->HostSession(
+        if (!pDPlay->HostSession(
                 DATA_COMPGEN(0x00682c24, remoteMPlayerSession,
                              "MPlayer Session"),
                 4, 8, NULL))
@@ -1770,9 +1770,9 @@ unsigned char HandleMPlayerLaunch()
         bool connected = false;
         CAutoArray<CDPlaySession> sessions;
         for (int attempt = 0; attempt < 3; ++attempt) {
-            if (g_dPlay->EnumSessions(&sessions, 0, 2)
+            if (pDPlay->EnumSessions(&sessions, 0, 2)
                 && sessions.GetCount() > 0) {
-                if (!g_dPlay->JoinSession(
+                if (!pDPlay->JoinSession(
                         &sessions.Get(0)->guidInstance, NULL)) {
                     sessions.Destroy(1);
                     return 0;
@@ -1796,7 +1796,7 @@ unsigned char HandleMPlayerLaunch()
     InitRemote(MP_TCP, gConfig.cNetName);
 
     int version = g_videoGameState;
-    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)
         return 0;
@@ -1827,7 +1827,7 @@ unsigned char LobbyLaunchConnect()
     logFile.Log(DATA_COMPGEN(0x00682d7c, lobbyGettingSettings,
                             "Getting connection settings..."));
     DPLCONNECTION* connection =
-        g_dPlay->GetConnectionSettings(0, NULL);
+        pDPlay->GetConnectionSettings(0, NULL);
     if (!connection)
         return 0;
 
@@ -1847,7 +1847,7 @@ unsigned char LobbyLaunchConnect()
                             "CDPlayLobby::Connect - CurrentPlayers: %d"),
                 connection->lpSessionDesc->dwCurrentPlayers);
 
-    if (!g_dPlay->SetConnectionSettings(0, connection)) {
+    if (!pDPlay->SetConnectionSettings(0, connection)) {
         logFile.Log(DATA_COMPGEN(0x00682cdc, lobbySetSettingsError,
                                 "Error setting connection settings!"));
         delete connection;
@@ -1857,11 +1857,11 @@ unsigned char LobbyLaunchConnect()
     CHourGlass hourGlass(true);
     logFile.Log(DATA_COMPGEN(0x00682cc4, lobbyAttemptingConnect,
                             "Attempting connect..."));
-    if (!g_dPlay->Connect()) {
+    if (!pDPlay->Connect()) {
         logFile.Log(DATA_COMPGEN(0x00682ca0, lobbyConnectError,
                                 "Error connecting to lobby session!"));
         char description[256];
-        g_dPlay->GetErrorDesc(g_dPlay->GetLastError(), description);
+        pDPlay->GetErrorDesc(pDPlay->GetLastError(), description);
         logFile.Log(DATA_COMPGEN(0x00682c90, lobbyLastError,
                                 "Last error=[%s]"), description);
         delete connection;
@@ -1885,7 +1885,7 @@ unsigned char LobbyLaunchConnect()
     iMPBaseType = 1;
     InitRemote(MP_TCP, gConfig.cNetName);
     int version = g_videoGameState;
-    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)
         return 0;
@@ -1940,7 +1940,7 @@ MAC_ADDRESS(0x213d7c, 0x168)
 void UpdateCurrentPlayers()
 {
     CAutoArray<CDPlayPlayer> playerArray;
-    g_dPlay->EnumPlayers(&playerArray, NULL, 0);
+    pDPlay->EnumPlayers(&playerArray, NULL, 0);
 
     for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->player[i].dpid
@@ -1981,7 +1981,7 @@ void HandlePlayerDrop(unsigned long dpid)
         giCurPlayer = priorPlayer;
         g_playerTurn = priorPlayer;
 
-        if (g_dPlay->IsHost()) {
+        if (pDPlay->IsHost()) {
             if (giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
                 logFile.Log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
@@ -2598,8 +2598,8 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
 VA(0x005578d0, 0x30)  // anchor-vtable: slot 0 chain of 0x640f14; Complete-only
 CNetMsgHandler::~CNetMsgHandler()
 {
-    if (g_dPlay && g_dPlay->GetNetMsgHandler() == this)
-        g_dPlay->SetNetMsgHandler(NULL);
+    if (pDPlay && pDPlay->GetNetMsgHandler() == this)
+        pDPlay->SetNetMsgHandler(NULL);
 }
 
 // E:\gamedcs\remote.cpp:2875
@@ -2831,9 +2831,9 @@ DC_ADDRESS(0x11f448, 0x50)
 MAC_ADDRESS(0x215c28, 0x6c)
 CNetMsgHandlerPause::CNetMsgHandlerPause()
 {
-    if (g_dPlay) {
-        m_pNetMsgHandlerSave = g_dPlay->GetNetMsgHandler();
-        g_dPlay->SetNetMsgHandler(this);
+    if (pDPlay) {
+        m_pNetMsgHandlerSave = pDPlay->GetNetMsgHandler();
+        pDPlay->SetNetMsgHandler(this);
     }
 }
 
@@ -2859,8 +2859,8 @@ VA(0x00557ee0, 0x91)
 DC_ADDRESS(0x11f498, 0x38)
 CNetMsgHandlerPause::~CNetMsgHandlerPause()
 {
-    if (g_dPlay)
-        g_dPlay->SetNetMsgHandler(m_pNetMsgHandlerSave);
+    if (pDPlay)
+        pDPlay->SetNetMsgHandler(m_pNetMsgHandlerSave);
 }
 
 VA(0x00557f80, 0x31)
@@ -2911,12 +2911,12 @@ DC_ADDRESS(0x11f550, 0x94)
 unsigned char GetQueueSize(int toWho, unsigned long& numMsgs,
                            unsigned long& queueSize)
 {
-    if (!g_dPlay)
+    if (!pDPlay)
         return 0;
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
         dpidTo = gpGame->player[toWho].dpid;
-    if (!g_dPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,
+    if (!pDPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,
                                  numMsgs, queueSize))
         return 0;
     return 1;

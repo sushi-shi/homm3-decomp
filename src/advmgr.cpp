@@ -802,9 +802,9 @@ int advManager::Open(int newPriority)
            DATA_COMPGEN(0x00660294, advManagerMgrName, "advManager"));
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    if (g_dPlay) {
+    if (pDPlay) {
         pNetMsgHandler = new CAdvMgrNetMsgHandler();
-        g_dPlay->SetNetMsgHandler(pNetMsgHandler);
+        pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
     if (gpCurPlayer->heroes[0] != -1)
         SetHeroContext(gpCurPlayer->heroes[0], 0, false, true);
@@ -1163,9 +1163,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             HeroView(viewingPlayer->m_currHeroId, 0, 0, 0);
             if (gbLowMemory)
                 SetEnvironmentOrigin(get_map_center(), 1);
-            if (gbRemoteOn && g_dPlay) {
+            if (gbRemoteOn && pDPlay) {
                 // Before normalization: pNetMsgHandler.
-                CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+                CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
                 if (handler)
                     handler->SetInPopup(0);
             }
@@ -4068,7 +4068,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
     if (gbRemoteOn) {
         CNetMsgHandler* messageHandler =
-            g_dPlay->GetNetMsgHandler();
+            pDPlay->GetNetMsgHandler();
         if (messageHandler && messageHandler->IsInPopup()
             && !gbInReplay && !gbDrawingPuzzle)
             return;
@@ -5448,7 +5448,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     int radar_h = advWindow->RadarWidget->height;
 
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()) {
-        CNetMsgHandler* pNetMsgHandler = g_dPlay->GetNetMsgHandler();
+        CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->IsInPopup() && !gbInReplay
             && !gbInViewWorld)
             return;
@@ -9218,7 +9218,7 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
     m_savedPlayerState = 0;
 
     if (gbRemoteOn) {
-        CNetMsgHandler* netMsgHandler = g_dPlay->GetNetMsgHandler();
+        CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
         if (netMsgHandler) {
             if (netMsgHandler->IsInPopup())
                 m_savedPlayerState = 1;
@@ -9239,7 +9239,7 @@ MAC_ADDRESS(0x01be60, 0x9c)
 CAdvPopup::~CAdvPopup()
 {
     if (gbRemoteOn) {
-        CNetMsgHandler* netMsgHandler = g_dPlay->GetNetMsgHandler();
+        CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
         if (netMsgHandler)
             netMsgHandler->SetInPopup(m_savedPlayerState);
     }
@@ -9278,7 +9278,7 @@ int CAdvPopup::WindowHandler(message& msg)
 
     if (gbRemoteOn) {
         bool msgReceived = false;
-        CNetMsgHandler* pNetMsgHandler = g_dPlay->GetNetMsgHandler();
+        CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler)
             pNetMsgHandler->CheckHandleNet(1, &msgReceived);
         if (msgReceived) {

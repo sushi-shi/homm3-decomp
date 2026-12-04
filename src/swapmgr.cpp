@@ -936,10 +936,10 @@ int swapManager::Open(int newPriority)
     strcpy(cMgrName,
            DATA_COMPGEN(0x00688518, swapManagerName, "swapManager"));
 
-    if (g_dPlay) {
-        m_previousNetMsgHandler = g_dPlay->GetNetMsgHandler();
+    if (pDPlay) {
+        m_previousNetMsgHandler = pDPlay->GetNetMsgHandler();
         m_netMsgHandler = new CSwapMgrNetMsgHandler;
-        g_dPlay->SetNetMsgHandler(m_netMsgHandler);
+        pDPlay->SetNetMsgHandler(m_netMsgHandler);
     }
     return 0;
 }
@@ -1011,8 +1011,8 @@ void swapManager::Close()
     gpWindowManager->RemoveWindow(m_parent);
     delete m_parent;
     status = 0;
-    if (g_dPlay)
-        g_dPlay->SetNetMsgHandler(m_previousNetMsgHandler);
+    if (pDPlay)
+        pDPlay->SetNetMsgHandler(m_previousNetMsgHandler);
     delete m_netMsgHandler;
     gpAdvManager->SetStatus(STATUS_ACTIVE);
     gpAdvManager->EnableButtons();

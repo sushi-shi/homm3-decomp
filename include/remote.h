@@ -143,7 +143,7 @@ protected:
 };
 SIZE(CDPlayHeroes, 0xf4);
 
-extern CDPlayHeroes* g_dPlay;
+extern CDPlayHeroes* pDPlay;
 extern bool g_lobbyLaunched;
 extern bool gbMPlayer;
 extern bool gbMPlayerHost;

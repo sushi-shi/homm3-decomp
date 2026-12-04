@@ -83,8 +83,8 @@ public:
     virtual int handle_message(message& msg)
     {
         if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
-            if (gbRemoteOn && g_dPlay) {
-                CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+            if (gbRemoteOn && pDPlay) {
+                CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
                 if (handler) {
                     handler->CheckHandleNet(1, NULL);
                     if (handler->GetAbortPopupMsg()) {

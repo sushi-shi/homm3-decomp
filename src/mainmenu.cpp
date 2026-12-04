@@ -86,7 +86,7 @@ TMainMenu::TMainMenu()
     }
 
     if (g_lobbyLaunched) {
-        if (g_dPlay && g_dPlay->IsHost()) {
+        if (pDPlay && pDPlay->IsHost()) {
             // DC mainmenu.cpp:102/103 calls widget::hide at both sites.
             GetWidget(HIGH_SCORE_ID)->hide();
             GetWidget(CREDITS_ID)->hide();

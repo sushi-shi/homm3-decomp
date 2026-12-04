@@ -713,7 +713,7 @@ DC_ADDRESS(0x100c44, 0x5a)
 void TMultiPlayerWindow::RefreshSessions()
 {
     pSessions->Destroy();
-    g_dPlay->EnumSessions(
+    pDPlay->EnumSessions(
         pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
@@ -771,7 +771,7 @@ inline bool TMultiPlayerWindow::OnIPX()
     if (::InitRemote(MP_IPX, playerName->GetText()) &&
         InitConnection(NULL, NULL)) {
         DPCAPS caps;
-        g_dPlay->GetCaps(&caps, true);
+        pDPlay->GetCaps(&caps, true);
         sessionRefreshTimeout = caps.dwTimeout + 100;
         if (iMPNetProtocol == MP_TCP)
             sessionRefreshTimeout = 1000;
@@ -959,17 +959,17 @@ VA(0x0050fa10, 0x9F)
 DC_ADDRESS(0x100ca0, 0x6a)
 bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* password)
 {
-    if (!g_dPlay->JoinSession(&pSession->guidInstance,
+    if (!pDPlay->JoinSession(&pSession->guidInstance,
                              const_cast<char*>(password)))
         return false;
 
     int version = g_videoGameState;
-    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
     gsThisNetPlayerInfo.m_version = version;
 
-    if (g_dPlay->GetLastError())
+    if (pDPlay->GetLastError())
         return false;
 
     sessTimer = 0;
@@ -994,12 +994,12 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
     if (iMPNetProtocol != MP_TCP)
         flags |= DPSESSION_DIRECTPLAYPROTOCOL;
 
-    if (!g_dPlay->HostSession(fullName, flags, 8,
+    if (!pDPlay->HostSession(fullName, flags, 8,
                              const_cast<char*>(password)))
         return false;
 
     int version = g_videoGameState;
-    gsThisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
+    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!gsThisNetPlayerInfo.dpid)
         return false;
@@ -1008,7 +1008,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
     gsThisNetPlayerInfo.m_version = version;
 
     if (iMPNetProtocol == MP_TCP)
-        g_dPlay->GetIPAddress(gsThisNetPlayerInfo.dpid, localIPAddress);
+        pDPlay->GetIPAddress(gsThisNetPlayerInfo.dpid, localIPAddress);
 
     return true;
 }
@@ -1025,7 +1025,7 @@ bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra
     if (!InitConnection(const_cast<char*>(sExtra), comportInfo))
         return false;
 
-    g_dPlay->GetCaps(&dpCaps, true);
+    pDPlay->GetCaps(&dpCaps, true);
     sessionRefreshTimeout = dpCaps.dwTimeout + 100;
     if (iMPNetProtocol == MP_TCP)
         sessionRefreshTimeout = 1000;
@@ -1064,7 +1064,7 @@ bool TMultiPlayerWindow::OnDirectHost()
 
     if (!HostSession(g_generalText->GetText(GENERAL_TEXT_SERIAL_SESSION), NULL)) {
         ShowCursor(0);
-        if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1234,7 +1234,7 @@ DC_ADDRESS(0x1011b8, 0x1bc)
 bool TMultiPlayerWindow::OnModemJoin()
 {
     if (!InitRemote(MP_MODEM, NULL, NULL)) {
-        if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1244,10 +1244,10 @@ bool TMultiPlayerWindow::OnModemJoin()
     ShowCursor(1);
     pSessions->Destroy();
     for (int retry = 0; retry < 3; ++retry) {
-        g_dPlay->EnumSessions(
+        pDPlay->EnumSessions(
             pSessions, 0,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
-        if (g_dPlay->GetLastError() == g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() == g_dplayErrorUserCancel)
             break;
         if (!retry)
             gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -1258,7 +1258,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 
     if (!pSessions->GetCount()) {
         ShowCursor(0);
-        if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1269,7 +1269,7 @@ bool TMultiPlayerWindow::OnModemJoin()
     CDPlaySession* session = pSessions->Get(0);
     Sleep(1000);
     if (!JoinSession(session, NULL)) {
-        if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1292,10 +1292,10 @@ bool TMultiPlayerWindow::OnDirectJoin()
     pSessions->Destroy();
     ShowCursor(1);
     for (int retry = 0; retry < 2; ++retry) {
-        unsigned char enumFailed = !g_dPlay->EnumSessions(
+        unsigned char enumFailed = !pDPlay->EnumSessions(
             pSessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
-        if (g_dPlay->GetLastError() == g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() == g_dplayErrorUserCancel)
             break;
         if (enumFailed)
             break;
@@ -1379,7 +1379,7 @@ bool TMultiPlayerWindow::OnJoin()
         return true;
 
     const char* errorText = g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR);
-    if (g_dPlay->GetLastError() == DPERR_INVALIDPASSWORD)
+    if (pDPlay->GetLastError() == DPERR_INVALIDPASSWORD)
         errorText = g_generalText->GetText(GENERAL_TEXT_INVALID_PASSWORD);
     NormalDialog(errorText, NORMAL_DIALOG_DEFAULT, -1, -1,
                  -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1459,7 +1459,7 @@ bool TMultiPlayerWindow::OnTCP()
     }
 
     pSessions->Destroy();
-    g_dPlay->EnumSessions(
+    pDPlay->EnumSessions(
         pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
@@ -1509,7 +1509,7 @@ bool TMultiPlayerWindow::OnSearch()
 
     CHourGlass hourGlass(true);
     pSessions->Destroy();
-    g_dPlay->EnumSessions(
+    pDPlay->EnumSessions(
         pSessions, 5000,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
 
@@ -1528,13 +1528,13 @@ bool TMultiPlayerWindow::OnSearch()
     // Keep the negative guard and the error snapshot before the first dialog.
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
-        long lastError = g_dPlay->GetLastError();
+        long lastError = pDPlay->GetLastError();
         NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         // Original DC local name: sErr.
         char sErr[256];
-        g_dPlay->GetErrorDesc(lastError, sErr);
+        pDPlay->GetErrorDesc(lastError, sErr);
         NormalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         RemoteCleanup();

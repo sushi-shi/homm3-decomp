@@ -2072,8 +2072,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         g_scenarioListVisibleRows = 16;
     }
 
-    if (!loadMode && !saveGameMode && gbRemoteOn && g_dPlay)
-        g_dPlay->SetNetMsgHandler(&netMsgHandler);
+    if (!loadMode && !saveGameMode && gbRemoteOn && pDPlay)
+        pDPlay->SetNetMsgHandler(&netMsgHandler);
 
     logFile.Log(
         DATA_COMPGEN(0x00683688, selectionWindowIsHostLog,
@@ -3062,11 +3062,11 @@ void TSingleSelectionWindow::SetupLoadGameMode()
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
             CAutoArray<CDPlayPlayer> playerArray;
-            g_dPlay->EnumPlayers(&playerArray, NULL, 0);
+            pDPlay->EnumPlayers(&playerArray, NULL, 0);
             for (int i = 0; i < playerArray.GetCount(); ++i) {
                 CDPlayPlayer* curr = playerArray.Get(i);
                 std::auto_ptr<int> version(static_cast<int*>(
-                    g_dPlay->GetPlayerData(curr->GetId(), NULL, 0)));
+                    pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!version.get())
                     continue;
                 CNetPlayerInfo player(curr->GetName(), curr->GetId());
@@ -3124,11 +3124,11 @@ void TSingleSelectionWindow::SetupNewGameMode()
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
             CAutoArray<CDPlayPlayer> playerArray;
-            g_dPlay->EnumPlayers(&playerArray, NULL, 0);
+            pDPlay->EnumPlayers(&playerArray, NULL, 0);
             for (int i = 0; i < playerArray.GetCount(); ++i) {
                 CDPlayPlayer* curr = playerArray.Get(i);
                 std::auto_ptr<int> version(static_cast<int*>(
-                    g_dPlay->GetPlayerData(curr->GetId(), NULL, 0)));
+                    pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!version.get())
                     continue;
                 CNetPlayerInfo player(curr->GetName(), curr->GetId());
@@ -6126,7 +6126,7 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
 {
     if (!loadMode && !saveGameMode) {
         if (gbRemoteOn)
-            g_dPlay->SetNetMsgHandler(NULL);
+            pDPlay->SetNetMsgHandler(NULL);
     }
 
     if (gbRemoteOn && !saveGameMode) {
@@ -7216,7 +7216,7 @@ bool TSingleSelectionWindow::IsHost()
 {
     if (!gbRemoteOn)
         return true;
-    return g_dPlay->IsHost();
+    return pDPlay->IsHost();
 }
 
 // Dreamcast retains this member boundary; inlined in the chat slider wrapper
@@ -7738,10 +7738,10 @@ bool TSingleSelectionWindow::OnBeginGame()
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbRemoteOn) {
-        DPSESSIONDESC2* sessionDesc = g_dPlay->GetCurrSession();
+        DPSESSIONDESC2* sessionDesc = pDPlay->GetCurrSession();
         sessionDesc->dwFlags |=
             DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
-        g_dPlay->UpdateSessionDesc(sessionDesc);
+        pDPlay->UpdateSessionDesc(sessionDesc);
         ::operator delete(sessionDesc);
     }
 
@@ -8629,8 +8629,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 {
     int i;
 
-    if (!loadMode && !saveGameMode && gbRemoteOn && g_dPlay)
-        g_dPlay->SetNetMsgHandler(NULL);
+    if (!loadMode && !saveGameMode && gbRemoteOn && pDPlay)
+        pDPlay->SetNetMsgHandler(NULL);
 
     delete flagBack;
 

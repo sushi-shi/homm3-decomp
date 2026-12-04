@@ -1679,8 +1679,8 @@ int townManager::Open(int newPriority)
         CTownNetMsgHandler* handler =
             new CTownNetMsgHandler(townBank);
         pNetMsgHandler = handler;
-        pNetMsgHandlerSave = g_dPlay->GetNetMsgHandler();
-        g_dPlay->SetNetMsgHandler(pNetMsgHandler);
+        pNetMsgHandlerSave = pDPlay->GetNetMsgHandler();
+        pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
 
     return 0;
@@ -2088,7 +2088,7 @@ void townManager::Close()
     }
     gpWindowManager->FadeScreen(1, 4, 1);
     if (gbRemoteOn && pNetMsgHandler) {
-        g_dPlay->SetNetMsgHandler(pNetMsgHandlerSave);
+        pDPlay->SetNetMsgHandler(pNetMsgHandlerSave);
         delete pNetMsgHandler;
         pNetMsgHandler = NULL;
     }
@@ -4866,7 +4866,7 @@ int townManager::Main(message& msg)
         return ExitTownManager(msg);
     if (gbRemoteOn) {
         msgReceived = 0;
-        CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
+        CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
         if (handler) {
             handler->CheckHandleNet(1, &msgReceived);
             if (msgReceived) {
