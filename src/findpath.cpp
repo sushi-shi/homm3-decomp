@@ -1004,15 +1004,15 @@ void searchArray::set_moat(const army* current_army)
         return;
     if (gpCombatManager->bMoatOn) {
         { for (int hex = 0; hex < 11; ++hex) {
-            bIsMoatSlowed[moatCell[hex]] = true;
+            bIsMoatSlowed[combatManager::moatCell[hex]] = true;
             if (gpCombatManager->moatIsWide)
-                bIsMoatSlowed[moat2Cell[hex]] = true;
+                bIsMoatSlowed[combatManager::moat2Cell[hex]] = true;
         } }
         if (gpCombatManager->iDoorStatus != DOOR_UP
                 || current_army->get_controlling_side() == 1) {
-            bIsMoatSlowed[moatCell[5]] = false;
+            bIsMoatSlowed[combatManager::moatCell[5]] = false;
             if (gpCombatManager->moatIsWide)
-                bIsMoatSlowed[moat2Cell[5]] = false;
+                bIsMoatSlowed[combatManager::moat2Cell[5]] = false;
         }
     }
     { for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {

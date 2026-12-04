@@ -62,15 +62,13 @@
 // gMoatHexes[5] and gInnerMoatHexes[5] as folded absolute slots.
 // The rows are the two concentric arcs of a Fortress-style moat: the
 // second table is the first shifted one hex left on every row.
-// Names are provisional - no roster reaches either array.
+// Dreamcast's public static members combatManager::moatCell/moat2Cell.
 // cmbtmgr.obj's .rdata opens with them (0x63bce8, 0x63bcf4), before the
 // wall-column table.
-// Dreamcast declares this as the static member combatManager::moatCell; kept global here.
-DATA(0x0063bce8) const unsigned char moatCell[11] = {
+DATA(0x0063bce8) const unsigned char combatManager::moatCell[11] = {
     11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
 };
-// Dreamcast declares this as the static member combatManager::moat2Cell; kept global here.
-DATA(0x0063bcf4) const unsigned char moat2Cell[11] = {
+DATA(0x0063bcf4) const unsigned char combatManager::moat2Cell[11] = {
     10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
 };
 // Initial contents recovered from the pinned Complete image, in retail order.
@@ -257,57 +255,6 @@ DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[
     { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
     { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
-DATA(0x0063d0a8) const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 1, 35, 69, 86, 103, 137, 171 },
-    { 15, 49, 83, 100, 117, 151, 185 }
-};
-DATA(0x0063d0e0) const int surrounded_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 57, 61, 90, 93, 96, 125, 129 },
-    { 15, 185, 172, 2, 100, 87, 8 }
-};
-DATA(0x0063d118) const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 3, 0, 0, 0, 0, 0, 0 },
-    { 1, 5, 0, 0, 0, 0, 0 },
-    { 1, 3, 5, 0, 0, 0, 0 },
-    { 0, 2, 4, 6, 0, 0, 0 },
-    { 0, 1, 3, 5, 6, 0, 0 },
-    { 0, 1, 2, 4, 5, 6, 0 },
-    { 0, 1, 2, 3, 4, 5, 6 }
-};
-DATA(0x0063d1dc) const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 3, 0, 0, 0, 0, 0, 0 },
-    { 2, 4, 0, 0, 0, 0, 0 },
-    { 2, 3, 4, 0, 0, 0, 0 },
-    { 1, 2, 4, 5, 0, 0, 0 },
-    { 1, 2, 3, 4, 5, 0, 0 },
-    { 0, 1, 2, 4, 5, 6, 0 },
-    { 0, 1, 2, 3, 4, 5, 6 }
-};
-// Retail initial data; dimensions follow the typed table consumers.
-// Ten slots: retail's dword after the nine town rows (0x63d2c4) is zero and
-// the magic-terrain table starts right behind it, while a pointer array
-// sits on 4, so the zero is this table's.
-DATA(0x0063d2a0) const char* const g_townCombatBackgrounds[10] = { "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx", "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx", "SgElBack.pcx", NULL };
-DATA(0x0063d2c8) const char* const g_magicTerrainCombatBackgrounds[10] = {
-    NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
-    "CmBkRK.pcx", "CmBkMC.pcx"
-};
-// GetBackgroundName indexes the rows with the hero's terrain type, so there
-// is one row per terrain (eTerrainDirt..eTerrainRock, ten): retail's twelve
-// zero bytes after the water row are the rock row.
-DATA(0x0063d2f0) const char* const CombatBkgNames[kNumTerrainTypes][3] = {
-    { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
-    { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
-    { "CmBkGrTr.pcx", "CmBkGrMt.pcx", "CmBkGrTr.pcx" },
-    { "CmBkSnTr.pcx", "CmBkSnMt.pcx", "CmBkSnTr.pcx" },
-    { "CmBkSwmp.pcx", "CmBkSwmp.pcx", "CmBkSwmp.pcx" },
-    { "CmBkRgh.pcx", "CmBkRgh.pcx", "CmBkRgh.pcx" },
-    { "CmBkSub.pcx", "CmBkSub.pcx", "CmBkSub.pcx" },
-    { "CmBkLava.pcx", "CmBkLava.pcx", "CmBkLava.pcx" },
-    { NULL, NULL, NULL },
-    { NULL, NULL, NULL }
-};
-DATA(0x0063d368) const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
 DATA(0x0066d840) int g_combatSeed = 1;
 // Original DC name: akWallTraits.
 // LoadIcons computes 0x66d848 + town * 648; LoadWallTraitsTable writes
@@ -853,6 +800,37 @@ DC_ADDRESS(0x05e09c, 0x33a)
 MAC_ADDRESS(0x06ec6c, 0x420)  // anchor-callee
 void combatManager::LoadArmies(unsigned char is_surrounded)
 {
+    // Dreamcast's four local deployment tables, used as a two-stage lookup:
+    // the row tables are indexed [numArmies-1][nth stack placed] and yield a
+    // position ordinal, which indexes initial_positions [side][ordinal]; the
+    // surrounded table gives the hex directly. Which row table applies turns
+    // on the defending hero's formation byte.
+    DATA(0x0063d0a8) static const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+        { 1, 35, 69, 86, 103, 137, 171 },
+        { 15, 49, 83, 100, 117, 151, 185 }
+    };
+    DATA(0x0063d0e0) static const int surrounded_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+        { 57, 61, 90, 93, 96, 125, 129 },
+        { 15, 185, 172, 2, 100, 87, 8 }
+    };
+    DATA(0x0063d118) static const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+        { 3, 0, 0, 0, 0, 0, 0 },
+        { 1, 5, 0, 0, 0, 0, 0 },
+        { 1, 3, 5, 0, 0, 0, 0 },
+        { 0, 2, 4, 6, 0, 0, 0 },
+        { 0, 1, 3, 5, 6, 0, 0 },
+        { 0, 1, 2, 4, 5, 6, 0 },
+        { 0, 1, 2, 3, 4, 5, 6 }
+    };
+    DATA(0x0063d1dc) static const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+        { 3, 0, 0, 0, 0, 0, 0 },
+        { 2, 4, 0, 0, 0, 0, 0 },
+        { 2, 3, 4, 0, 0, 0, 0 },
+        { 1, 2, 4, 5, 0, 0, 0 },
+        { 1, 2, 3, 4, 5, 0, 0 },
+        { 0, 1, 2, 4, 5, 6, 0 },
+        { 0, 1, 2, 3, 4, 5, 6 }
+    };
     int side;
     for (side = 0; side < 2; side++) {
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
@@ -1371,13 +1349,38 @@ DC_ADDRESS(0x05ef54, 0x104)
 MAC_ADDRESS(0x06ffc8, 0x110)
 const char* combatManager::GetBackgroundName()
 {
+    // Dreamcast's local statics SiegeBkgNames and CombatBkgNames; Complete
+    // adds the magic-terrain row between them (slot zero is null).
+    // Ten slots: retail's dword after the nine town rows (0x63d2c4) is zero and
+    // the magic-terrain table starts right behind it, while a pointer array
+    // sits on 4, so the zero is this table's.
+    DATA(0x0063d2a0) static const char* const SiegeBkgNames[10] = { "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx", "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx", "SgElBack.pcx", NULL };
+    DATA(0x0063d2c8) static const char* const magicTerrainBkgNames[10] = {
+        NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
+        "CmBkRK.pcx", "CmBkMC.pcx"
+    };
+    // GetBackgroundName indexes the rows with the hero's terrain type, so there
+    // is one row per terrain (eTerrainDirt..eTerrainRock, ten): retail's twelve
+    // zero bytes after the water row are the rock row.
+    DATA(0x0063d2f0) static const char* const CombatBkgNames[kNumTerrainTypes][3] = {
+        { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
+        { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
+        { "CmBkGrTr.pcx", "CmBkGrMt.pcx", "CmBkGrTr.pcx" },
+        { "CmBkSnTr.pcx", "CmBkSnMt.pcx", "CmBkSnTr.pcx" },
+        { "CmBkSwmp.pcx", "CmBkSwmp.pcx", "CmBkSwmp.pcx" },
+        { "CmBkRgh.pcx", "CmBkRgh.pcx", "CmBkRgh.pcx" },
+        { "CmBkSub.pcx", "CmBkSub.pcx", "CmBkSub.pcx" },
+        { "CmBkLava.pcx", "CmBkLava.pcx", "CmBkLava.pcx" },
+        { NULL, NULL, NULL },
+        { NULL, NULL, NULL }
+    };
     const char* background;
     if (fortificationLevel > 0) {
-        background = g_townCombatBackgrounds[combatTown->townType];
+        background = SiegeBkgNames[combatTown->townType];
     } else {
         int magicTerrain = m_magicTerrain;
         if (magicTerrain != -1 && magicTerrain != 0) {
-            background = g_magicTerrainCombatBackgrounds[magicTerrain];
+            background = magicTerrainBkgNames[magicTerrain];
         } else {
             unsigned int boatFlag = hero::HERO_FLAG_IN_BOAT;
             if (Heroes[0] && (Heroes[0]->flags & boatFlag)
@@ -2190,6 +2193,8 @@ DC_ADDRESS(0x060538, 0x3e2)
 MAC_ADDRESS(0x0722b8, 0x818)  // anchor-callee
 void combatManager::SetupAndLoadObstacles()
 {
+    // Dreamcast's local static, walked as a pointer to its end (0x63d3e8).
+    DATA(0x0063d368) static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     m_largeObstacleId = -1;
     if (IsSurrounded)

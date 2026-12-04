@@ -351,6 +351,13 @@ public:
     // Complete stores the three animation-speed factors at 0x63cf7c.
     static const float CombatSpeedMod[3];
 
+    // Original public statics moatCell and moat2Cell (DC
+    // ?moatCell@combatManager@@2QBEB): the moat column of each row, one hex
+    // left of wallCell (0x63bce8), and the Fortress's second ring one hex
+    // further left (0x63bcf4).
+    static const unsigned char moatCell[11];
+    static const unsigned char moat2Cell[11];
+
     // Original public const statics. CombatAreaLimits_Visible has no
     // independently identified Complete storage; ScreenLimits is owned by
     // heroWindowManager and is not an alias for that older declaration.
@@ -1900,33 +1907,6 @@ DATA(0x006989ec) extern int gbProcessingCombatAction;
 // included changed command.obj's GetCommand by itself.
 extern int g_combatSeed;
 
-// THE FOUR COMBAT DEPLOYMENT TABLES, .rdata, and their BOUNDS ARE PROVEN
-// BY ADJACENCY rather than assumed: 0x63d0a8 + 2*7*4 = 0x63d0e0,
-// + 2*7*4 = 0x63d118, + 7*7*4 = 0x63d1dc, + 7*7*4 = 0x63d2a0, which is
-// exactly where gTownCombatBackgrounds already starts. Four tables, no
-// slack, and every stride matches the indexing LoadArmies performs.
-
-// LoadArmies uses them as a two-stage lookup: the SLOT tables are indexed
-// [numArmies-1][nth stack placed] and yield a position ordinal, which then
-// indexes the HEX table [side][ordinal]. The surrounded table skips the
-// indirection and gives the hex directly. Which of the two slot tables is
-// chosen turns on the defending hero's formation byte, so the pair is the
-// game's tight/loose deployment split - but no roster row or string
-// reaches any of the four, so the names carry their addresses.
-extern const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
-extern const int surrounded_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
-extern const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT];
-extern const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT];
-
-// Combat-background pointer tables decoded from retail .rdata. The first
-// table is indexed by town type, the second by special-terrain mode (slot
-// zero is null), and the last by combatTerrain*3 + MoreTreesNear(mapPoint).
-// Names are source-facing inventions; their addresses, extents and contents
-// are all direct retail data.
-extern const char* const g_townCombatBackgrounds[10];         // 0x63d2a0
-extern const char* const g_magicTerrainCombatBackgrounds[10]; // 0x63d2c8
-extern const char* const CombatBkgNames[kNumTerrainTypes][3];    // 0x63d2f0
-
 // The leading two words of each 20-byte obstacle-catalogue row. They
 // are separate declarations because the delinked target relocates each
 // referenced address independently; indexing by ten shorts preserves
@@ -1983,32 +1963,9 @@ extern const int g_moatDamage[];
 extern const char* g_moatDamageMessages[kNumTownTypes];
 
 // The thirty-two hexes two facing boats occupy, at .rdata 0x63d368.
-// SetupAndLoadObstacles walks it as a POINTER and ends the walk on the
-// literal address 0x63d3e8 - the next symbol in .rdata, which is why
-// the delinked reference names the combatManager vtable there - so the
-// extent is exactly (0x63d3e8 - 0x63d368) / 4 == 32. Name is a
-// BOOTSTRAP INVENTION.
-extern const int blocked_hexes[];
 DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
 
 // Rectangles built by the retail static initializers at 0x4626a0..0x462759.
-
-
-// The row-column table one hex LEFT of gCastleWallColumns, at 0x63bce8
-// (retail bytes 0b 1c 2c 3d 4d 5f 6f 81 92 a4 b5 - each entry exactly
-// one less than the wall column of the same row). LeftOfMoat divides
-// the hex by the same 0x11 row stride and answers `hex < moat column`;
-// IsInMoat walks all eleven entries looking for an exact hit. Name is
-// a BOOTSTRAP INVENTION in the style of gCastleWallColumns - no roster
-// attests it.
-extern const unsigned char moatCell[];
-
-// The row-column table one hex left again, at 0x63bcf4 (bytes 0a 1b 2b
-// 3c 4c 5e 6e 80 91 a3 b4). Only IsInMoat reads it, and only when the
-// defending town is a Fortress - the second moat ring. Name is a
-// BOOTSTRAP INVENTION.
-extern const unsigned char moat2Cell[];
-
 
 // The five wall segments the castle AI checks, at 0x63abe0: the
 // TWallSection values {6, 8, 9, 10, 12}, i.e. wallTargets rows 1..5 by
@@ -2021,7 +1978,6 @@ extern const unsigned char moat2Cell[];
 // rectangles sixteen separate ints. ai.cpp, its only reader, defines it:
 // the address sits in ai.obj's .rdata.
 extern const long g_castleWallGateTargets[5];   // 0x63abe0
-
 
 // Windows fixed-viewport implementations. CE drawing.cpp:513/514 forwards
 // a by-value extent to the four-int UpdateCombatArea (dc 0x83ec0/0x83ee8).
