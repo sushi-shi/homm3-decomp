@@ -11,10 +11,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from homm3.cleanliness import debt
 from homm3.match import status
 
 MANIFEST = ({}, {}, [{"unit": "unit", "source": "src/unit.cpp"},
                      {"unit": "net", "source": "src/net.cpp", "module": "network"}])
+# The game's README splices the reconstruction-debt checklist after the score
+# block; a fixed section keeps these renders independent of the checkout.
+DEBT_SECTION = [debt.README_START, "debt", debt.README_END]
 
 
 class ReadmeCase(unittest.TestCase):
@@ -26,6 +30,8 @@ class ReadmeCase(unittest.TestCase):
                     patch.object(status, "load_baseline", return_value=rows), \
                     patch("homm3.build.configure.load_manifest", return_value=MANIFEST), \
                     patch("homm3.match.universe.summary", return_value=universe), \
+                    patch("homm3.cleanliness.debt.cached_readme_section",
+                          return_value=DEBT_SECTION), \
                     contextlib.redirect_stdout(io.StringIO()):
                 status.write_readme(data_accounting=accounting)
                 first = readme.read_text()
@@ -50,7 +56,8 @@ class ReadmeScoreTest(ReadmeCase):
             startup_initializers={'matches': [{'size': 125}],
                                   'dependencies': [{'size': 10}]})
         first = self.render(rows, universe, accounting=accounting,
-                            readme_text=f"before\n{status.RM_START}\nold\n{status.RM_END}\nafter\n")
+                            readme_text=f"before\n{status.RM_START}\nold\n{status.RM_END}\n"
+                                        f"{debt.README_START}\nold\n{debt.README_END}\nafter\n")
 
         self.assertIn("**Windows `HEROES3.EXE`: 65.00% matched (MAX)**", first)
         self.assertIn("- Functions exact: 2 / 6 (33.3%)", first)

@@ -160,7 +160,10 @@ class WorktreePathsTest(unittest.TestCase):
                                     ("output file.exe", "output file.map", "input file.obj", "import file.lib")]
             obj.touch()
             lib.touch()
-            def run_wine(cmd, cwd):
+            # The vendor import libraries are synthesized through Wine
+            # (import_libraries' own tests cover them); this test is about the
+            # response file's quoting only.
+            def run_wine(cmd, cwd, **_options):
                 # link.main checks the output itself; the mock links it.
                 out.touch()
                 return "", 0
@@ -172,6 +175,8 @@ class WorktreePathsTest(unittest.TestCase):
                     patch.object(link, "ensure_wineserver"), \
                     patch.object(link, "winepath_w", side_effect=windows), \
                     patch.object(link, "run_wine", side_effect=run_wine), \
+                    patch("homm3.build.import_libraries.build_vendor_libraries",
+                          return_value=[]), \
                     patch.dict(os.environ, {"WINEPREFIX": raw}), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(link.main(["--out", str(out), "--map", str(mapfile),

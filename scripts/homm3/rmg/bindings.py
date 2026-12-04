@@ -22,7 +22,7 @@ SERVICES = {
 }
 DATA_SERVICES = {
     'akAdvObjectTypeTraits', 'TAllocationFailure::_s_kMessage', 'akArtifactTraits',
-    'g_creatureGenerator1Types', 'akCreatureTypeTraits', 'akHeroTraits',
+    'gCreatureGenerator1Types', 'akCreatureTypeTraits', 'akHeroTraits',
     'akSpellTraits', 'akAdjOffset',
 }
 RUNTIME = {
@@ -41,10 +41,12 @@ ALIASES: dict[str, str] = {}
 
 def data_addresses(root: Path) -> dict[str, int]:
     """Read the owning DATA declarations, including pointer/reference slots."""
+    from homm3.core import images
     from homm3.retail_labels.source import mask_lexical_noise, macro_invocations, DATA_HEAD_RE
     found: dict[str, set[int]] = {}
     for directory in ('include', 'src'):
-        for path in sorted((root / directory).glob('*')):
+        # The game's own claims: the editors' trees spell their own addresses.
+        for path in images.own_files(root, directory, images.DEFAULT_IMAGE):
             if path.suffix not in ('.h', '.cpp', '.c'):
                 continue
             raw = path.read_text()

@@ -29,10 +29,17 @@ CANONICAL_SCOPE = "@?1??"
 ANONYMOUS_NAMESPACE = re.compile(r"\?%([^@]+?\.(?:cpp|cxx|cc))([0-9]+)@")
 
 
-@functools.lru_cache(maxsize=1)
 def _inferred_sources() -> dict[str, str]:
-    from homm3.core import common, retail_source
-    return retail_source.inferred_sources(common.HOMM3_DIR)
+    from homm3.core import common
+    return _inferred_sources_at(common.HOMM3_DIR)
+
+
+# Keyed on the checkout: tests point common.HOMM3_DIR at temporary roots, and
+# a table cached from one root must not answer for another.
+@functools.lru_cache(maxsize=4)
+def _inferred_sources_at(root) -> dict[str, str]:
+    from homm3.core import retail_source
+    return retail_source.inferred_sources(root)
 
 
 def _is_source(relative: str) -> bool:

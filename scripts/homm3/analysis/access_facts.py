@@ -102,7 +102,10 @@ def load_cindex():
     if not lib:
         sys.exit("no libclang.so found; set HOMM3_LIBCLANG to one")
     import clang.cindex as ci
-    ci.Config.set_library_file(lib)
+    # cindex binds its library once per process; another loader in the same
+    # process (a test or a scan run before this one) may already have done so.
+    if not ci.Config.loaded:
+        ci.Config.set_library_file(lib)
     ci.Index.create()  # force-load now, so a bad pairing fails loudly here
     print(f"# libclang: {lib}", file=sys.stderr)
     return ci
