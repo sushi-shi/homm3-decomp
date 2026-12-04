@@ -393,3 +393,24 @@ src/campaign_editor/CampaignEditor.cpp	dimension	256	TCHAR message[[]256];	a mes
 src/campaign_editor/CampaignMapWnd.cpp	bound	10	*GetMap(imageX, imageY) >= 10)	the region hit test's opacity threshold: palette indices below ten are transparent and shadow codes
 src/campaign_editor/MainFrame.cpp	bound	15	*15*	the colour depth the editor requires in bits per pixel (15- or 16-bit high colour)
 src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp	bound	150	*creature <= 150*	the creature rows of akCreatureTypeTraits (150, war machines included; the bound admits one past the end as written)
+src/artifact.cpp	dimension	*	static const int g_*Artifacts[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/artifact.cpp	dimension	*	const T*Artifact* g_*[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+include/artifact.h	dimension	*	extern const T*Artifact* g_*[[]*];	a retail data table's length: its initializer (artifact.cpp) and the image's data layout fix it
+include/artifact.h	dimension	4	extern const signed char g_artifactPrimarySkillBonuses[[]][[]4];	one bonus per primary skill (kNumPrimarySkills names the value; primaryskill.h is not visible in artifact.h)
+src/artifact.cpp	bound	23	assert(resource.size() >= 23);	the column count of the ARTRAITS.TXT row this loader reads
+src/drawing.cpp	bound	19	*offset < 19*	the capacity of the corpse-offset table (offsetUsed[19])
+src/drawing.cpp	dimension	19	unsigned char offsetUsed[[]19];	one flag per corpse draw offset of a hex (retail stack frame)
+src/drawing.cpp	bound	6	*row >= 6*	the lower half of the combat grid's rows: below row 5 (DRAWBRIDGE_HEX_Y) the wall is drawn right to left
+src/drawing.cpp	bound	8	*SafeRandom(0, 100) >= 8*	a percentage roll: a fidgeting stack advances its frame unless the roll is below eight
+src/multiplayerwindow.cpp	bound	12	*12*	the twelve visible session rows of the network game list (layout)
+src/multiplayerwindow.cpp	bound	3	*retry < 3*	the session enumeration's retry limit
+src/resourcemanager.cpp	size	12	strncpy(name, n, 12);	a resource name's capacity less its terminator (name[13], the LOD directory's 12-character names)
+src/resourcemanager.cpp	dimension	*	T* g_*[[]*] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/resourcemanager.cpp	bound	8	for (int i = 0; i < 8; ++i)	the extent of the retail LOD slot table (g_resourceLodSlots[8])
+src/resourcemanager.cpp	size	8	openedArchives.reserve(8);	the extent of the retail LOD slot table (g_resourceLodSlots[8]): one entry per archive
+src/resourcemanager.cpp	dimension	256	TRGBA *[[]256];	the 256 entries of an 8-bit palette resource
+src/spelldefs.cpp	bound	4	for (i = 0; i < 4; ++i) {	one column per spell mastery in SPTRAITS.TXT (kNumMasteries names the value; herospec.h is not visible in spelldefs.cpp, compiled in all three images)
+src/spelldefs.cpp	bound	9	for (i = 0; i < 9; ++i) {	one column per town type in SPTRAITS.TXT (kNumTownTypes names the value; town_type.h is not visible in spelldefs.cpp)
+src/spelldefs.cpp	dimension	4	static TAutoStrPtr spellDescriptions[[]kNumSpellsAndCreatureEffects][[]4];	one description per spell mastery (kNumMasteries names the value; herospec.h is not visible in spelldefs.cpp)
+src/spelldefs.cpp	bound	10	for (; spell < 10; ++spell, ++row)	the spell rows of one block in SPTRAITS.TXT this loader reads
+src/spelldefs.cpp	bound	33	assert(resource.size() >= 33);	the column count of the SPTRAITS.TXT row this loader reads

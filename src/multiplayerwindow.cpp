@@ -322,7 +322,7 @@ MAC_ADDRESS(0x219cb8, 0x70)
 int CHotSeatDlg::GetPlayerCount()
 {
     int players = 0;
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < CHotSeatMan::MAX_PLAYERS; ++i) {
         if (strlen(edit[i]->GetText()))
             ++players;
     }
@@ -1585,7 +1585,7 @@ CHotSeatDlg::CHotSeatDlg()
                                      font::CENTER_JUSTIFIED, 0, 8));
 
     int sy = 178;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < CHotSeatMan::MAX_PLAYERS; i++) {
         edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
                                    "smalfont.fnt", font::WHITE, 0, NULL, 0,
                                    FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
@@ -1595,9 +1595,9 @@ CHotSeatDlg::CHotSeatDlg()
     }
 
     int j;
-    for (j = 0; j < 7; j++)
+    for (j = 0; j < CHotSeatMan::MAX_PLAYERS - 1; j++)
         edit[j]->SetNextEdit(edit[j + 1]);
-    for (j = 1; j < 8; j++)
+    for (j = 1; j < CHotSeatMan::MAX_PLAYERS; j++)
         edit[j]->SetPrevEdit(edit[j - 1]);
     edit[0]->SetPrevEdit(edit[7]);
     edit[7]->SetNextEdit(edit[0]);
@@ -1615,7 +1615,7 @@ CHotSeatDlg::CHotSeatDlg()
     AddWidgetsToMessageStream();
     edit[0]->SetText(g_multiPlayerWindow->playerName->GetText());
     SetFocus(edit[0]->id);
-    for (j = 0; j < 8; j++)
+    for (j = 0; j < CHotSeatMan::MAX_PLAYERS; j++)
         edit[j]->SetAutoDraw(1);
     widget* w = GetWidget(OKAY_ID);
     w->set_help_text(gMPHelp[2].Rollover, NULL, false);
@@ -1660,7 +1660,7 @@ unsigned char CHotSeatDlg::OnOK()
 {
     pHotSeatMan = new CHotSeatMan;
 
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < CHotSeatMan::MAX_PLAYERS; ++i) {
         if (strlen(edit[i]->GetText()))
             pHotSeatMan->AddPlayer(edit[i]->GetText());
     }

@@ -1002,7 +1002,7 @@ void combatManager::DrawFrame(bool update,
 
     int row;
     int column;
-    for (row = 0; row < 11; row++) {
+    for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
             hexcell& tcell = cell[GetHexIndex(column, row)];
             if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
@@ -1048,7 +1048,7 @@ void combatManager::DrawFrame(bool update,
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(255, 1);
 
-    for (row = 0; row < 11; row++) {
+    for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         if (fortificationLevel > eFortificationNone
                 && row == DRAWBRIDGE_HEX_Y
                 && iDoorStatus != DOOR_UP) {
