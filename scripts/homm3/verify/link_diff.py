@@ -1776,6 +1776,12 @@ def _home(rvas: list[int], gap: int = 0x2000,
     return best[0], best[1]
 
 
+def _ordered_text(c: Contribution, names_at: dict[int, set[str]]) -> bool:
+    """Whether the placed body is evidence of this object's section order."""
+    return (c.retail is not None and c.section.name == ".text"
+            and not c.mates and len(names_at.get(c.retail, ())) < 2)
+
+
 def _homes(objects: dict[str, list[Contribution]],
            names_at: dict[int, set[str]] | None = None) -> dict[str, tuple[int, int]]:
     """{tag: the retail range of its `.text` code} for every object that has
@@ -1810,8 +1816,7 @@ def _homes(objects: dict[str, list[Contribution]],
     core: dict[str, tuple[int, int]] = {}
     inline: dict[str, list[int]] = {}
     for tag, sections in objects.items():
-        text = [c for c in sections if c.retail is not None and c.section.name == ".text"
-                and not c.mates and len(names_at.get(c.retail, ())) < 2]
+        text = [c for c in sections if _ordered_text(c, names_at)]
         own = [c for c in text if not _select_any(c)]
         inline[tag] = [c.retail for c in text if _select_any(c)]
         if own:
@@ -1878,6 +1883,9 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     What stays unpaired is tried again with the header-inline and template
     bodies (`_select_any`) left out of the neighbours: `/YX` moves them, and
     the copy retail kept may be another object's.
+    A folded body never bounds a window: rmg.obj emits _$E60 directly
+    after completePlacement, but retail kept that body with its ICF mates
+    at 0x49baf5, beyond the initializer at 0x499dae.
     The members of the toolchain's libraries are not paired here: their
     initializers are ten-byte thunks that agree with one another in every
     byte, and `place_siblings` computes their addresses instead.
@@ -1900,7 +1908,8 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     for (tag, _index), c in sorted(contribs.items(), key=lambda item: item[0]):
         if c.code and c.candidate is not None:
             objects[tag].append(c)
-    main = _homes(objects, getattr(identities, "names_at", None))
+    names_at = getattr(identities, "names_at", {})
+    main = _homes(objects, names_at)
     order = sorted(main, key=lambda tag: main[tag])
 
     def pending(c: Contribution) -> bool:
@@ -1937,7 +1946,7 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
             anchored = [None] * len(sections)
             if tag in main:
                 low, high = main[tag]
-                anchored = [c.retail if c.retail is not None and low <= c.retail <= high
+                anchored = [c.retail if _ordered_text(c, names_at) and low <= c.retail <= high
                             and (inline_bounds or not _select_any(c)) else None
                             for c in sections]
             windows = []

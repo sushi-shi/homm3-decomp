@@ -944,6 +944,30 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual((r_guard.retail, r_mask.retail), (0x2100, 0x2200))
         self.assertEqual(unpaired, 0)
 
+    def test_icf_copy_does_not_bound_an_initializer(self):
+        # rmg.obj emits _$E60 directly after completePlacement. Its ICF
+        # survivor lies inside rmg's retail range, beyond the initializer.
+        lead = _section("rmg.obj", 1, b"L", candidate=0x501000, retail=0x2000)
+        folded = _section("rmg.obj", 2, b"F", candidate=0x501010, retail=0x2400)
+        init = _section("rmg.obj", 3, b"init", candidate=0x501020, name="_$E60")
+        tail = _section("rmg.obj", 4, b"T", candidate=0x501030, retail=0x2500)
+        contribs = {(c.tag, c.section.index): c for c in (lead, folded, init, tail)}
+        candidate = _Memory({0x100000: struct.pack("<2I", 0, init.candidate)})
+        retail = _Memory({0x200: struct.pack("<2I", 0, 0x402200), 0x2200: b"init"})
+        symbols = [link_diff.MapSymbol(0x500000, "___xc_a", "crt.obj", False),
+                   link_diff.MapSymbol(0x500008, "___xc_z", "crt.obj", False)]
+        identities = type("Ids", (), {"by_name": {"___xc_a": {0x200}, "___xc_z": {0x208}}})()
+        for mates, names, expected in [(("other",), {}, 0x2200),
+                                       ((), {0x2400: {"body", "other"}}, 0x2200),
+                                       ((), {}, None)]:
+            with self.subTest(candidate_mates=mates, retail_names=names):
+                init.retail = None
+                folded.mates = mates
+                identities.names_at = names
+                with mock.patch.object(link_diff, "retail_code", return_value=[(0x2200, 4)]):
+                    link_diff.pair_initializers(contribs, symbols, identities, retail, candidate)
+                self.assertEqual(init.retail, expected)
+
     def test_pair_initializers_of_an_object_without_placed_code(self):
         guard = b"\x8a\x0d\xb0\xc3"
         # m.obj links between a.obj and b.obj and has no code of its own.
