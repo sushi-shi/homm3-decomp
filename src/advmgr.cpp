@@ -3597,9 +3597,8 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 {
     if ((GetMapExtra(last_map_hover) & MAP_EXTRA_MONSTER)
         && (!currCell->is_trigger
-            || !akAdvObjectTypeTraits[currCell->type].m_blocksLanding)) {
+            || !akAdvObjectTypeTraits[currCell->type].m_blocksLanding))
         return ADV_SWORD_POINTER;
-    }
 
     if (cursorType == BOAT) {
         if (currCell->is_trigger && currCell->GroundSet == eTerrainWater)
@@ -8286,6 +8285,9 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
     }
 }
 
+// Dreamcast advmgr.cpp:10530 -> 10534 is the unbraced button broadcast
+// (scope depth 1 -> 2) and 10550 -> 10552/10553 a positive
+// `if (bUpdateScreen)` with the braced redraw pair (depth 1 -> 3).
 VA(0x00419300, 0x14C)
 DC_ADDRESS(0x01c484, 0xfc)
 MAC_ADDRESS(0x019848, 0x110)
@@ -8296,12 +8298,11 @@ void advManager::HideRoute(int bUpdateScreen, int bRemoveTarget,
         && (!giDebugLevel || !giShowComputerRoute))
         return;
 
-    if (bChangeButton) {
+    if (bChangeButton)
         gpWindowManager->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
             TAdventureMapWindow::MOVE_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
-    }
 
     if (bRemoveTarget) {
         int heroId = gpGame->GetCurrHeroId();
@@ -8315,11 +8316,10 @@ void advManager::HideRoute(int bUpdateScreen, int bRemoveTarget,
     if (!bShowRoute)
         return;
     bShowRoute = 0;
-    if (!bUpdateScreen)
-        return;
-
-    CompleteDraw(false);
-    this->UpdateScreen(0, 0);
+    if (bUpdateScreen) {
+        CompleteDraw(false);
+        this->UpdateScreen(0, 0);
+    }
 }
 
 // Original: advManager::CheckDimHero; advmgr.cpp:10558

@@ -2646,6 +2646,10 @@ long combatManager::get_distance(tagPOINT start, tagPOINT stop)
     return abs(dx) + abs(dy);
 }
 
+// Dreamcast spells.cpp:3170 -> 3172 is a positive distance test with a
+// braced body (scope depth 5 -> 7); 3173 tests ValidHex, include_center and
+// the centre hex in one condition and 3174 is its unbraced push_back (depth
+// 8 -> 9). No `continue`.
 VA(0x005a4170, 0x2B4)
 DC_ADDRESS(0x153734, 0xa4)
 MAC_ADDRESS(0x194cd8, 0x170)
@@ -2658,14 +2662,12 @@ void combatManager::mark_area_effect(long target_hex, long radius,
     for (point.x = center.x - radius; point.x <= center.x + radius; point.x++) {
         for (point.y = center.y - radius; point.y <= center.y + radius;
              point.y++) {
-            if (get_distance(point, center) > radius)
-                continue;
-            long marked = point_to_hex(point);
-            if (!ValidHex(marked))
-                continue;
-            if (!include_center && marked == target_hex)
-                continue;
-            result.push_back(marked);
+            if (get_distance(point, center) <= radius) {
+                long marked = point_to_hex(point);
+                if (ValidHex(marked)
+                    && (include_center || marked != target_hex))
+                    result.push_back(marked);
+            }
         }
     }
 }

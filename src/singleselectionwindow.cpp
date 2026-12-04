@@ -1345,8 +1345,9 @@ DC_ADDRESS(0x130670, 0xc8)
 MAC_ADDRESS(0x16ef80, 0xd4)
 bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
 {
-    if (m_playersCount >= kNumPlayers)
+    if (m_playersCount >= kNumPlayers) {
         return false;
+    }
     if (PlayerExists(pNetPlayer->dpid))
         return true;
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -4369,24 +4370,30 @@ VA_COMPGEN(0x00583EC0, 0x21, SCALAR_DELETING_DTOR, CNewPlayerUpdateProc)  // dc 
 
 VA_COMPGEN(0x00583ef0, 0x26, IMPLICIT_DTOR, CNewPlayerUpdateProc)  // anchor-callee: 0x583ec6 and PlayerDropped 0x5894a3, dc 0x148a28
 
+// Dreamcast singleselectionwindow.cpp:4075 -> 4077 is a braced return (scope
+// depth 1 -> 3); 4080 opens a braced load/save block holding the title
+// if/else (4084..4087, depth 4 -> 5), the unnamed test (4089/4090) and its
+// own return (4092, depth 3); the scenario filename return follows on 4095.
 VA(0x00583f20, 0xEF)
 DC_ADDRESS(0x139a20, 0xe6)
 MAC_ADDRESS(0x17b964, 0xe8)
 const char* TSingleSelectionWindow::GetFileName(int which)
 {
-    if (which == -1)
+    if (which == -1) {
         return gpGame->sMapHeader.Name.c_str();
-    if (loadMode == 0 && saveGameMode == 0)
-        return SelectionHeaders[which].m_setup.cFilename;
-    const char* mapName;
-    if (SelectionHeaders.size() != 0
-            && SelectionHeaders.size() > static_cast<unsigned int>(which))
-        mapName = SelectionHeaders[which].m_title;
-    else
-        mapName = GameText->GetText(GENERAL_TEXT_EMPTY);
-    if (strlen(mapName) == 0)
-        mapName = GameText->GetText(GENERAL_TEXT_UNNAMED);
-    return mapName;
+    }
+    if (loadMode != 0 || saveGameMode != 0) {
+        const char* mapName;
+        if (SelectionHeaders.size() != 0
+                && SelectionHeaders.size() > static_cast<unsigned int>(which))
+            mapName = SelectionHeaders[which].m_title;
+        else
+            mapName = GameText->GetText(GENERAL_TEXT_EMPTY);
+        if (strlen(mapName) == 0)
+            mapName = GameText->GetText(GENERAL_TEXT_UNNAMED);
+        return mapName;
+    }
+    return SelectionHeaders[which].m_setup.cFilename;
 }
 
 VA(0x00584010, 0xDF)

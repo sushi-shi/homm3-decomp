@@ -487,8 +487,9 @@ widget* heroWindow::findWidgetPtr(int mx, int my) const
             && my < found->y + found->height
             && (found->status & widget::WIDGET_ACTIVE)
             && !(found->status & widget::WIDGET_DIMMED)
-            && !(found->status & widget::WIDGET_DIMMED_NODRAW))
+            && !(found->status & widget::WIDGET_DIMMED_NODRAW)) {
             return found;
+        }
     }
     return NULL;
 }

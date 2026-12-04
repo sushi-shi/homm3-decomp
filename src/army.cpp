@@ -2790,8 +2790,9 @@ int army::Damage(int damage)
         residualDamage = 0;
     }
     bSomeUnitsDamaged = 1;
-    if (killed > 0)
+    if (killed > 0) {
         numTroopsToShowOverride = numTroops;
+    }
     if (killed > numTroops)
         killed = numTroops;
     numTroops -= killed;

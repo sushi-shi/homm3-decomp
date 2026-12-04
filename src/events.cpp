@@ -1139,9 +1139,10 @@ MAC_ADDRESS(0x0ac824, 0x154)
 void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                         bool human_player)
 {
-    if (human_player)
+    if (human_player) {
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_COVER_OF_DARKNESS],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    }
 
     if (gbRemoteOn) {
         CResetVisibilityMsg msg(point, giCurPlayer, 20);
@@ -3229,12 +3230,14 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     if (!survived) {
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
-                current_hero, point))
+                current_hero, point)) {
             CheckEndGame(0);
+        }
     }
 
-    if (numMons == 0)
+    if (numMons == 0) {
         EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
+    }
 }
 
 void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
@@ -3657,10 +3660,11 @@ void advManager::do_event_water_wheel(hero* currentHero, ExtraInfoUnion* cell,
                 (*AdventureEventText)[ADV_EVENT_TEXT_WATER_WHEEL_EMPTY],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        if (humanPlayer)
+        if (humanPlayer) {
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_WATER_WHEEL_GOLD],
                 NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, gold, -1, 0, -1, 0, -1, 0);
+        }
         currentHero->GiveResource(GOLD, gold);
         cell->set_wheel_gold(0);
     }

@@ -2631,6 +2631,9 @@ void combatManager::ResetCyclingCreatures()
     }
 }
 
+// Dreamcast command.cpp:3800 is the inner `for` at scope depth 1 (the outer
+// loop has no block), 3802 its first body statement at depth 3 (braced), and
+// 3805 -> 3808 the unbraced fidget test (depth 4 -> 5).
 VA(0x00479f30, 0x8B)
 DC_ADDRESS(0x0702bc, 0xda)
 MAC_ADDRESS(0x087e70, 0xa4)
@@ -2640,16 +2643,14 @@ void combatManager::ResetCycleTimers()
     cmbtHeroLastFidgetTime[0] = now;
     cmbtHeroLastFidgetTime[1] = now;
 
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (int side = 0; side < NUM_SIDES; side++)
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
-            if (stack->sMonFrameInfo.iFidgetFrequency > 51) {
+            if (stack->sMonFrameInfo.iFidgetFrequency > 51)
                 stack->iLastFidgetTime =
                     now + 2 * Random(50, stack->sMonFrameInfo.iFidgetFrequency)
                         - stack->sMonFrameInfo.iFidgetFrequency;
-            }
         }
-    }
 }
 
 // Original: combatManager::SetCombatViewArmy; command.cpp:3819
@@ -2749,11 +2750,10 @@ MAC_ADDRESS(0x088334, 0xe0)
 std::string combatManager::get_tower_string(TWallSection wall, long archers,
                                           long skill) const
 {
-    if (wallLevel[wall] <= 0) {
+    if (wallLevel[wall] <= 0)
         return format_string(
             GameText->GetText(GENERAL_TEXT_COMBAT_TOWER_DESTROYED_FORMAT),
             s_wallTraits[combatTown->townType][wall].name);
-    }
 
     return format_string(
         GameText->GetText(GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT),

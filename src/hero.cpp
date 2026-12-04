@@ -623,25 +623,32 @@ bool type_obscuring_object::load(void* infile)
     return success;
 }
 
-// Dreamcast hero.cpp:445/449 calls get_location and game::get_cell.
+// Dreamcast hero.cpp:449 calls get_location and game::get_cell. 444/445 are
+// the unbraced `if (valid) return;` guard (scope depth 1 -> 2, both closed
+// before 449, whose statements sit at depth 0), and 459 -> 464/465 a braced
+// town update in two statements (depth 1 -> 3: GetTown on 464, the store on
+// 465).
 VA(0x004d75d0, 0x10A)
 DC_ADDRESS(0x0cac58, 0xa4)
 MAC_ADDRESS(0x0f2474, 0x170)
 void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 {
-    if (!valid) {
-        obscured_location = get_location();
-        NewmapCell* cell = gpGame->get_cell(obscured_location);
-        valid = true;
-        type = cell->type;
-        was_trigger = cell->is_trigger;
-        extra_info = cell->extraInfo;
-        cell->is_trigger = 1;
-        cell->type = new_type;
-        cell->extraInfo = id;
+    if (valid)
+        return;
 
-        if (type == TOWN && was_trigger)
-            gpGame->GetTown(extra_info)->occupyingHero = id;
+    obscured_location = get_location();
+    NewmapCell* cell = gpGame->get_cell(obscured_location);
+    valid = true;
+    type = cell->type;
+    was_trigger = cell->is_trigger;
+    extra_info = cell->extraInfo;
+    cell->is_trigger = 1;
+    cell->type = new_type;
+    cell->extraInfo = id;
+
+    if (type == TOWN && was_trigger) {
+        town* obscured_town = gpGame->GetTown(extra_info);
+        obscured_town->occupyingHero = id;
     }
 }
 
@@ -1642,19 +1649,18 @@ DC_ADDRESS(0x0cc75c, 0xa2)
 MAC_ADDRESS(0x0f59c8, 0x124)
 void hero::ViewArtifact(const type_artifact& artifact, int isQuickView)
 {
-    if (artifact.type == eArtifactSpellScroll) {
+    if (artifact.type == eArtifactSpellScroll)
         NormalDialog(artifact.get_description().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
                      -1, PRIMARY_STAT_DIALOG_Y, RES_SPELL, artifact.spell,
                      -1, 0, -1, 0, -1, 0);
-    } else {
+    else
         NormalDialog(artifact.get_description().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
                      -1, PRIMARY_STAT_DIALOG_Y, -1, 0, -1, 0, -1, 0,
                      -1, 0);
-    }
 }
 
 VA(0x004d9b30, 0x18D)
@@ -4987,8 +4993,9 @@ DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)
 bool hero::remove_artifact(TArtifact artifact)
 {
-    if (artifact == eArtifactSpellScroll)
+    if (artifact == eArtifactSpellScroll) {
         return false;
+    }
     long last = get_last_backpack_index();
     short slot;
     for (slot = 0; slot <= last; slot++) {
@@ -5224,6 +5231,10 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
     return newLevel - entryLevel;
 }
 
+// Dreamcast hero.cpp:5148 is an `if` on IsHuman whose braced body emits
+// nothing: its row sits at scope depth 1 and three zero-length scopes
+// (statement, substatement, block) close with the function. The body's
+// content is not recorded.
 VA(0x004e3600, 0xB2)
 DC_ADDRESS(0x0d3fb8, 0xb8)
 MAC_ADDRESS(0x104224, 0x128)
@@ -5239,7 +5250,8 @@ void hero::GiveResource(int whichRes, int howMuch)
         && gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
 
-    gpGame->IsHuman(playerOwner);
+    if (gpGame->IsHuman(playerOwner)) {
+    }
 }
 
 // The mastery-scaled getters below (getLuck through GetFirstAidFactor, and
@@ -5461,8 +5473,9 @@ float hero::GetArcheryFactor() const
     float factor = SSArcheryMod[get_secondary_skill(eSecSkillArchery)];
     if (get_secondary_skill(eSecSkillArchery) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
-            && akHeroSpecificAbilities[id].m_skill == eSecSkillArchery)
+            && akHeroSpecificAbilities[id].m_skill == eSecSkillArchery) {
             factor = (Level * 0.05f + 1.0f) * factor;
+        }
         if (IsWieldingArtifact(eArtifactBowOfElvenCherrywood))
             factor = factor + 0.05f;
         if (IsWieldingArtifact(eArtifactBowstringOfTheUnicornsMane))
@@ -5516,8 +5529,9 @@ int hero::GetEstatesBonus() const
     int bonus = estates_bonus[get_secondary_skill(eSecSkillEstates)];
     if (get_secondary_skill(eSecSkillEstates) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
-            && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates)
+            && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
             bonus = static_cast<int>((Level * 0.05f + 1.0f) * bonus);
+        }
     }
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
         && akHeroSpecificAbilities[id].m_subject == GOLD)
@@ -6073,8 +6087,9 @@ long hero::modify_spell_damage(SpellID spell, int damage,
     if (((school & eSchoolAir) && IsWieldingArtifact(eArtifactOrbOfTheFirmament))
         || ((school & eSchoolEarth) && IsWieldingArtifact(eArtifactOrbOfSilt))
         || ((school & eSchoolFire) && IsWieldingArtifact(eArtifactOrbOfTempestuousFire))
-        || ((school & eSchoolWater) && IsWieldingArtifact(eArtifactOrbOfDrivingRain)))
+        || ((school & eSchoolWater) && IsWieldingArtifact(eArtifactOrbOfDrivingRain))) {
         value = value * 1.5f;
+    }
     value = GetSorceryFactor() * value;
     if (target_army)
         value = static_cast<float>(
@@ -6214,16 +6229,15 @@ bool hero::IsMobile() const
 {
     NewmapCell* cell = gpAdvManager->GetCell(get_location());
     int cost;
-    if (flags & HERO_FLAG_IN_BOAT) {
+    if (flags & HERO_FLAG_IN_BOAT)
         cost = MinimumTerrainCost(
             cell, currMobility, get_secondary_skill(eSecSkillPathfinding), eMasteryInvalid, eMasteryInvalid,
             heroArmy.get_creature_total(eCreatureNomad) > 0);
-    } else {
+    else
         cost = MinimumTerrainCost(
             cell, currMobility, get_secondary_skill(eSecSkillPathfinding),
             flightLevel, waterWalkLevel,
             heroArmy.get_creature_total(eCreatureNomad) > 0);
-    }
     return currMobility >= cost;
 }
 
@@ -6337,13 +6351,15 @@ void hero::reset_artifacts()
         artifact = equipped[slot];
         if (artifact.type != eArtifactNone
             && artifact.type != eArtifactSpellbook
-            && artifact.type != eArtifactCatapult)
+            && artifact.type != eArtifactCatapult) {
             remove_artifact(slot);
+        }
     }
     for (slot = HERO_BACKPACK_CAPACITY - 1; slot >= 0; --slot) {
         artifact = backpack[slot];
-        if (artifact.type != eArtifactNone)
+        if (artifact.type != eArtifactNone) {
             remove_backpack_artifact(static_cast<short>(slot));
+        }
     }
 }
 

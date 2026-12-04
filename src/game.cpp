@@ -410,8 +410,9 @@ void generator::Grow(int unusedArg)
             // population write.
             const TCreatureTypeTraits* traits =
                 &akCreatureTypeTraits[type[i]];
-            if (traits->level >= 4)
+            if (traits->level >= 4) {
                 guards.Add(type[i], population[i] * 3, -1);
+            }
         }
     }
 }
@@ -1580,8 +1581,9 @@ int playerData::BuildingsOwned(int townType, int buildingId, int mageLevel)
                 if (tempTown->HasBuilding(MAGE_GUILD_ID, false)
                     && tempTown->mageLevel == mageLevel)
                     ++count;
-            } else if (tempTown->HasBuilding(buildingId, false)) {
-                ++count;
+            } else {
+                if (tempTown->HasBuilding(buildingId, false))
+                    ++count;
             }
         }
     }
@@ -6516,8 +6518,9 @@ void game::ClaimGenerator(int generatorId, int newPlayerOwner)
                       newPlayerOwner, 3, 0);
     }
 
-    if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin())
+    if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin()) {
         CheckEndGame(0);
+    }
 }
 
 VA(0x004c6960, 0xC9)
