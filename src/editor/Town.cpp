@@ -386,7 +386,10 @@ bool TTown::isCustomized() const
            || _m_alignment != ePlayerNone;
 }
 
-// Loki Town.cpp:975 writes the event count as a long.
+// Loki Town.cpp:975 writes the event count as a long. The count is held in
+// a local before the cast, as in writeContainer (RawStream.h): retail
+// computes size() whole and stores the cast copy once; casting size() in
+// the statement stores from each of its arms (98.84%).
 VA(0x004c2ad9, 0x252)
 void TTown::write(TRawOStream* pOStream, int version) const
 {
@@ -431,7 +434,8 @@ void TTown::write(TRawOStream* pOStream, int version) const
         if (_m_disabledSpellsMask[spell])
             aSpells[spell / 8] |= 1 << spell % 8;
     *pOStream << aSpells;
-    *pOStream << static_cast<long>(_m_events.size());
+    unsigned int numEvents = _m_events.size();
+    *pOStream << static_cast<long>(numEvents);
     for (std::vector<TTimedEvent>::const_iterator iter = _m_events.begin(); iter != _m_events.end(); ++iter)
         iter->write(pOStream, version);
     if (version >= GAME_VERSION_SOD)
