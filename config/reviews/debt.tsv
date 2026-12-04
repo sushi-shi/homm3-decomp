@@ -325,6 +325,7 @@ bool-returns	src/singleselectionwindow.cpp	*HasNonRandomHero(*	Dreamcast file-st
 bool-returns	src/singleselectionwindow.cpp	*HasRandomHero(*	Dreamcast file-static HasRandomHero at 0x12feb0 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::write(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::write(*	Complete virtual writer at 0x577a30 returns the byte success result of the header save; t_complex_net_message has the same byte-wide contract throughout its writers. DC record 0x2547 has no corresponding write method to distinguish bool from unsigned char
 bool-returns	src/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/singleselectionwindow.cpp	*TSingleSelectionWindow::generateRandomMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/text.cpp	*initializeTentColorText(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
