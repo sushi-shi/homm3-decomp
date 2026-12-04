@@ -129,6 +129,12 @@ Subcommands
         value, an array's index domain) instead of identifier names;
         --context TEXT lists every block, constant and literal meeting one.
 
+  helper-search <extract|helpers|clusters|deficits|dc-orphans> [...]
+        Normalized libclang trees of every function body in the three
+        images (homm3.analysis.helper_search): existing helper bodies written
+        out by hand elsewhere, repeated statement shapes with no helper, and
+        callees a caller's Mac or Dreamcast body calls more often than ours.
+
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
         once (homm3.analysis.patterns): calling-convention signatures and
@@ -444,6 +450,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
         return run_module("homm3.analysis.patterns", *argv[1:])
+    if argv and argv[0] == "helper-search":
+        return run_module("homm3.analysis.helper_search", *argv[1:])
     if argv and argv[0] == "clean":
         return run_module("homm3.clean", *argv[1:])
 
@@ -478,6 +486,9 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")
+    sub.add_parser("helper-search", add_help=False,
+                   help="helper bodies pasted in other functions, repeated shapes and "
+                        "native call deficits (homm3 helper-search --help)")
     sub.add_parser("patterns", add_help=False,
                    help="image-wide sweeps: calling conventions, profile flags, /Ob1 "
                         "expansion, loop shapes, constructor stores (homm3 patterns --help)")
