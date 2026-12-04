@@ -523,6 +523,7 @@ does not hold back a change that retail proves.
 | `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.05 | the same enumerator: bytes move, score unchanged |
 | `army::do_attack(army*, int)` (0x441610) | game | 99.96 | 100 | lane RF: `soundmgr.h`'s Miles status copies removed and `text.h`'s two includes (one or both) |
 | `army::do_attack(army*, int)` (0x441610) | game | 100 | 99.96 | lane RF: `dxplay.h`'s send-error aliases removed (2026-12-04) |
+| `vector<THeroID>::capacity` (0x423e40) | h3ccmped | 100 | 0 (not emitted) | lane E2, bb99815b4 (2026-12-04): campaign `readBitset` at its 86 tuples; the map header reader (0x422b70) now expands `capacity` in `reserve`, where retail keeps the call. Returns when that reader's root fits (its comment has the replay window) |
 | `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.05 | the same removal: bytes move, score unchanged |
 
 The same change was expected to move `advManager::ReceiveHeroTownData`
