@@ -1352,7 +1352,7 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), 232, screen,
-        x, y, isFlipped, g_systemPalette->Palette[paletteIndex]);
+        x, y, isFlipped, gGamePalette->Palette[paletteIndex]);
     return 1;
 }
 
@@ -1939,8 +1939,8 @@ void combatManager::CycleCombatScreen()
     }
 
     ObstacleAnimationFrame++;
-    g_systemPalette->Cycle(96, 103, -1);
-    g_systemPalette->Cycle(112, 119, -1);
+    gGamePalette->Cycle(96, 103, -1);
+    gGamePalette->Cycle(112, 119, -1);
     DrawFrame(true, true, false, 0, true, false);
     GameTime::Get();
     glTimers[8] =

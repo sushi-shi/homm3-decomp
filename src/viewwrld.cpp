@@ -588,7 +588,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             (objType->Width - objCell->m_cellX - 1) * 32,
                             (objType->Height - objCell->m_cellY - 1) * 32,
                             32, 32, memoryBuffer, 0, 0,
-                            g_systemPalette->Palette[64 + owner], false);
+                            gGamePalette->Palette[64 + owner], false);
                     } else {
                         sprPtr->DrawAdvObj(
                             (animCtr

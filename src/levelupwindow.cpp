@@ -101,13 +101,13 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
         Widgets.push_back(new coloredBorderFrame(
             122, 325, 47, 46, SKILLBORDER_1_ID,
-            g_systemPalette->Palette[45], 0x400));
+            gGamePalette->Palette[45], 0x400));
         widget* addedLeft = Widgets.back();
         addedLeft->set_visible(false);
 
         Widgets.push_back(new coloredBorderFrame(
             220, 325, 47, 46, SKILLBORDER_2_ID,
-            g_systemPalette->Palette[45], 0x400));
+            gGamePalette->Palette[45], 0x400));
         widget* addedRight = Widgets.back();
         addedRight->set_visible(false);
 
@@ -139,7 +139,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new coloredBorderFrame(
             169, 325, 47, 46, SKILLBORDER_1_ID,
-            g_systemPalette->Palette[45], 0x400));
+            gGamePalette->Palette[45], 0x400));
         Widgets.push_back(new iconWidget(
             170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
             first_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));

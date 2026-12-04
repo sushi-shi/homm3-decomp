@@ -657,7 +657,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         long drawY = y - OFFSET_Y;
         gpCombatManager->DrawCreature(
             stdIcon, currFrameType, currFrameIndex, drawX, drawY, NULL,
-            gridIndex, facing == 0, g_systemPalette->Palette[highlight]);
+            gridIndex, facing == 0, gGamePalette->Palette[highlight]);
 
         if (restore)
             memcpy(stdIcon->GetPalette(), saved.Palette, 0x200);

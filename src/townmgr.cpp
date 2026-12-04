@@ -6263,7 +6263,7 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 
     for (int i = 128; i < 135; i++) {
         unsigned long nextFrame = GameTime::Get() + 100;
-        pal.Palette[96] = g_systemPalette->Palette[i];
+        pal.Palette[96] = gGamePalette->Palette[i];
 
         DrawTown(0, 1, true);
 

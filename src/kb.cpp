@@ -65,7 +65,7 @@
 #include "winmgr.h"
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x0067f558) float g_mapScoreDifficultyFactor[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
+DATA(0x0067f558) float diffPercent[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
 // Retail kb.obj .data 0x67f56c holds 1 between the difficulty factors and
 // 0x67f570 (5; Dreamcast's giHighMemBuffer), and no retail code names it.
 // Dreamcast's kb.obj has gbSkipIntro, gbDoMemCheck and gbAllBlack between
@@ -96,7 +96,7 @@ DATA(0x006994f0) int giLimitPlayer;
 // Players.pal and game.pal results stored by oldmain, before any dialogs.
 DATA(0x006aaca8) TPalette16* gPlayerPalette;
 DATA(0x006aacac) TPalette24* gPlayerPalette24;
-DATA(0x006aacb0) TPalette16* g_systemPalette;
+DATA(0x006aacb0) TPalette16* gGamePalette;
 
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: giTotalHighMem; CheckMem sets it beside giHighMemBuffer.
@@ -1100,7 +1100,7 @@ int oldmain()
 
     KBChangeMenu(gDefaultMenu);
 
-    g_systemPalette = ResourceManager::GetPalette("game.pal");
+    gGamePalette = ResourceManager::GetPalette("game.pal");
     gPlayerPalette = ResourceManager::GetPalette("Players.pal");
     gPlayerPalette24 = ResourceManager::GetPalette24("Players.pal");
 
@@ -2081,7 +2081,7 @@ MAC_ADDRESS(0x111ebc, 0x6c)
 type_normal_dialog_frame::type_normal_dialog_frame(
     long _x, long _y, long _w, long _h, long _id,
     EGameResource _resource, long _qualifier)
-    : coloredBorderFrame(_x, _y, _w, _h, _id, g_systemPalette->Palette[45], 0x400)
+    : coloredBorderFrame(_x, _y, _w, _h, _id, gGamePalette->Palette[45], 0x400)
 {
     m_resource = _resource;
     m_qualifier = _qualifier;
@@ -3688,7 +3688,7 @@ short game::get_map_score() const
 {
     short baseScore = get_base_map_score();
     return static_cast<short>(static_cast<float>(baseScore)
-                              * g_mapScoreDifficultyFactor[sSetup.difficulty]);
+                              * diffPercent[sSetup.difficulty]);
 }
 
 std::string get_campaign_name();
@@ -3724,7 +3724,7 @@ static void ShowCongrats(int hsType)
         score = gpGame->get_map_score();
         dayz = gpGame->get_current_turn();
         rating = static_cast<int>(
-            g_mapScoreDifficultyFactor[gpGame->sSetup.difficulty] * 100.0f);
+            diffPercent[gpGame->sSetup.difficulty] * 100.0f);
         landName = gpGame->sMapHeader.Name.c_str();
     } else {
         score = gpGame->sCampaign.get_score();

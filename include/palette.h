@@ -147,7 +147,7 @@ private:
 // highlight color out of it; the game uses indices 31 and 36 for normal and
 // selected recruit borders, 45 for level-up selection and 64 onwards for
 // players; townmgr.h records the band CycleOutline walks.
-extern TPalette16* g_systemPalette;
+extern TPalette16* gGamePalette;
 // Dreamcast publishes these as gPlayerPalette/gPlayerPalette24. Retail
 // oldmain stores the consecutive Players.pal results at 0x6aaca8/0x6aacac.
 extern TPalette16* gPlayerPalette;

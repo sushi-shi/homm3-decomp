@@ -603,7 +603,7 @@ them, such as `SetupCDRom`, `DoNewGame`, `DoLoadGame`, `LoadGameData`,
   literal 8 icons (header proposal), the `@carcass` blocks (tooling),
   `type_dialog_icon::set`'s probe note (kept; it records why the
   brace-less chains are needed).
-- Header proposals: `kb.h:236` says `g_mapScoreDifficultyFactor`'s owning
+- Header proposals: `kb.h:236` says `diffPercent`'s owning
   TU is not located (kb.cpp:67 owns it); `kb.h:248` calls
   `CalculateNormalDialogSize` unclaimed (0x4f5d80 is claimed); a count
   constant for `TNormalDialogInfo::m_icons[8]`.

@@ -4683,7 +4683,7 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8,
-                                g_systemPalette->Palette[64 + owner], false);
+                                gGamePalette->Palette[64 + owner], false);
                         } else if (objCell->m_objectIndex == monAttackObjIndex) {
                             sprite = monAttackSprites;
                             sprite->DrawAdvObj(
@@ -5302,7 +5302,7 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                     tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                     tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8,
-                    g_systemPalette->Palette[64 + owner], false);
+                    gGamePalette->Palette[64 + owner], false);
             } else {
                 int frame = (animCtr
                              + map->Objects[objCell->m_objectIndex]
@@ -5588,10 +5588,10 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
             } else {
                 color = groundTileset[currCell->GroundSet]->GetPaletteColor(8);
                 if (x == current_hero_x && y == current_hero_y) {
-                    color = g_systemPalette->Palette[64 + current_hero->playerOwner];
+                    color = gGamePalette->Palette[64 + current_hero->playerOwner];
                 } else if (currCell->type == HERO
                            && currCell->is_trigger) {
-                    color = g_systemPalette->Palette[64 +
+                    color = gGamePalette->Palette[64 +
                         gpGame->heroAllocInfo[currCell->m_extraInfo]];
                 } else {
                     switch (currCell->get_map_object()) {
@@ -5626,7 +5626,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                             if (trigger_cell) {
                                 int owner = gpGame->townPool[
                                     trigger_cell->get_map_extraInfo()].playerOwner;
-                                color = g_systemPalette->Palette[64 + owner];
+                                color = gGamePalette->Palette[64 + owner];
                             }
                         }
                         break;
@@ -5637,7 +5637,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                             if (trigger_cell) {
                                 int owner = gpGame->GetMine(
                                     trigger_cell->get_map_extraInfo())->playerOwner;
-                                color = g_systemPalette->Palette[64 + owner];
+                                color = gGamePalette->Palette[64 + owner];
                             }
                         }
                         break;
@@ -5648,7 +5648,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                             if (trigger_cell) {
                                 int owner = gpGame->generatorPool[
                                     trigger_cell->get_map_extraInfo()].get_owner();
-                                color = g_systemPalette->Palette[64 + owner];
+                                color = gGamePalette->Palette[64 + owner];
                             }
                         }
                         break;
@@ -5660,7 +5660,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                                 // rather than calling its GetGarrison inline.
                                 int owner = gpGame->garrisonPool[
                                     trigger_cell->get_map_extraInfo()].playerOwner;
-                                color = g_systemPalette->Palette[64 + owner];
+                                color = gGamePalette->Palette[64 + owner];
                             }
                         }
                         break;
@@ -5672,7 +5672,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                                 ExtraInfoUnion cell_union;
                                 cell_union.m_extraInfo = temp;
                                 int owner = cell_union.m_shipyardInfo.owner;
-                                color = g_systemPalette->Palette[64 + owner];
+                                color = gGamePalette->Palette[64 + owner];
                             }
                         }
                         break;

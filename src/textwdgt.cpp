@@ -184,7 +184,7 @@ void textWidget::Draw() const
         if (BackColor) {
             gpWindowManager->screenBitmap->FillRect(
                 drawX, drawY, width, height,
-                g_systemPalette->Palette[BackColor]);
+                gGamePalette->Palette[BackColor]);
         }
         int colorScheme;
         if (status & WIDGET_DIMMED)

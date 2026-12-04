@@ -125,13 +125,13 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         0x800));
 
     Widgets.push_back(new coloredBorderFrame(0x40, 0xde, 0x63, 0x4c,
-        RECRUIT_COST_FRAME_ID, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_COST_FRAME_ID, gGamePalette->Palette[31], 0x400));
     Widgets.push_back(new coloredBorderFrame(0x142, 0xde, 0x63, 0x4c,
-        RECRUIT_TOTAL_FRAME_ID, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_TOTAL_FRAME_ID, gGamePalette->Palette[31], 0x400));
     Widgets.push_back(new coloredBorderFrame(0xac, 0xde, 0x43, 0x2a,
-        RECRUIT_AVAILABLE_FRAME_ID, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_AVAILABLE_FRAME_ID, gGamePalette->Palette[31], 0x400));
     Widgets.push_back(new coloredBorderFrame(0xf6, 0xde, 0x43, 0x2a,
-        RECRUIT_QUANTITY_FRAME_ID, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_QUANTITY_FRAME_ID, gGamePalette->Palette[31], 0x400));
 
     Widgets.push_back(new textWidget(0xf, 0x14, 0x1c8, 0x1a,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
@@ -322,7 +322,7 @@ void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_
     Widgets.push_back(m_creatureWidgets[slot]);
 
     Widgets.push_back(new coloredBorderFrame(start_x - 1, start_y - 1,
-        102, 132, slot + RECRUIT_CREATURE_0_ID, g_systemPalette->Palette[31], 0x400));
+        102, 132, slot + RECRUIT_CREATURE_0_ID, gGamePalette->Palette[31], 0x400));
 }
 
 VA(0x0054fea0, 0x42E)
@@ -643,31 +643,31 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_0_ID;
-    msg.extra = g_systemPalette->Palette[31];
+    msg.extra = gGamePalette->Palette[31];
     g_recruitWindow->BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_1_ID;
-    msg.extra = g_systemPalette->Palette[31];
+    msg.extra = gGamePalette->Palette[31];
     g_recruitWindow->BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_2_ID;
-    msg.extra = g_systemPalette->Palette[31];
+    msg.extra = gGamePalette->Palette[31];
     g_recruitWindow->BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_3_ID;
-    msg.extra = g_systemPalette->Palette[31];
+    msg.extra = gGamePalette->Palette[31];
     g_recruitWindow->BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = selectedPosition + RECRUIT_CREATURE_0_ID;
-    msg.extra = g_systemPalette->Palette[36];
+    msg.extra = gGamePalette->Palette[36];
     g_recruitWindow->BroadcastMessage(msg);
 }
 
