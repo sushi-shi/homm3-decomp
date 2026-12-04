@@ -19,13 +19,9 @@ union is resolved by giving the storage its one type and removing the other
 members, with every function's MAX unchanged; a variant union is kept and
 gets a kept row in `config/reviews/debt.tsv` with the reason.
 
-Most of the tree's unions are not record variants: they give one field a
-second type so that a reader or writer needs no cast, because the board
-bans casts into enum types and ratchets `reinterpret_cast`. Such a union is
-cast debt moved into a declaration. Its resolution is the cast the original
-wrote, at the uses (a `reinterpret_cast` or enum cast, which needs the
-owning lane's verdict and, for a ratcheted kind, a reviewed floor change),
-or the one real type when every use agrees.
+For the resolved alternate views below, the owning field or the native API
+determines each conversion. The reviewed cast families and their call sites
+are recorded in [casts](casts.md).
 
 ### Resolved (2026-12-04)
 
@@ -42,6 +38,7 @@ or the one real type when every use agrees.
 | `Bitmap16MapPointer` and `Bitmap16ConstMapPointer` | 16-bit pixel, 32-bit pixel-pair and byte pointer views | Use the native pixel pointers. Convert to bytes for pitch arithmetic and to 32-bit pixel pairs in the screen fades. | Game bitmap16 and winmgr, both editors' bitmap16: identical VC6 code and relocation tables before and after. |
 | `THeroTraits` | word alias over three availability flags | Complete’s RMG and editor read individual booleans. The table’s 163 initializers reproduce all eight retail bytes at +0x38..+0x3f in each row. | herodefs and rmg, editor herodefs, Hero and GameMap |
 | `TSeerReward` | byte and word arrays over the reward payload | Each reward switch arm now names the selected quantity. There are no raw-array consumers. | seerhut 136/136 exact |
+| `message::extra` | alternate text pointer | Dreamcast records 0x4821 and 0x61b8 store only the integer. The 117 message producers convert pointers to that integer, and the 13 text consumers decode it. | All 1,592 code sections and relocation tables in the 19 direct game consumers match their previous objects. |
 
 Each passed a text or image-name pointer through `BroadcastMessage`'s
 `int extra` (a Dreamcast-proven `int` parameter); Dreamcast's
@@ -63,10 +60,3 @@ broadcasts already wrote `reinterpret_cast<int>`. The board's
 | `NewmapCell::cellFlags` | packed word and thirteen named bits | Dreamcast records 0x6174 and 0x63b1 place both views at +0x0c. Retail reads the whole word and individual bits. | keep |
 | `armygrp.h:693` | `TSpellSchool m_school`, `unsigned int m_schoolBits` | cast view: the loader ORs bits into the enum | enum cast (lane C2) |
 | `armygrp.h:920` | `int m_armies[7]`, `TCreatureType armies[7]` | cast view: int-typed slot writes, enum-typed reads | enum cast or retyped writers (lane C2); `armygrp.h` reaches most units |
-| `message_record.h:23` | `int extra`, `const char* m_extraText` | cast view: text messages carry a pointer in `extra` | `reinterpret_cast` at the 131 `m_extraText` uses, or keep |
-
-The header unions reach dozens of units in every image; a change to one
-of those headers moves exact functions elsewhere (see
-[SDK constants](sdk-constants.md): any edit of `dxplay.h` dipped four), so
-each needs a full includer build in every image. The cast views wait for
-the cast verdicts of their families ([casts](casts.md)).

@@ -153,6 +153,7 @@ casts:static enum	src/rmg.cpp	*static_cast<TTownType>(alignment);*	decode point:
 casts:static enum	src/singleselectionwindow.cpp	*static_cast<ERmgWaterContent>(waterContent);*	decode point: the dialog's water-content selection is an int radio index (docs/cleanup/casts.md)
 casts:static enum	src/singleselectionwindow.cpp	*static_cast<TTownType>(townIndex);*	decode point: the network player's int town index (docs/cleanup/casts.md)
 casts:static enum	src/textscroller.cpp	*static_cast<widget::ECommands>(msg.codeX)*	decode point: a forwarded message's int codeX re-sent through send_message(ECommands, int) (docs/cleanup/casts.md)
+casts:reinterpret	*	*reinterpret_cast<const char*>(msg.extra)*	widget-message ABI: text and image commands decode the pointer in the native int extra field
 casts:reinterpret	*	*reinterpret_cast<int>(*	widget-message ABI: a text pointer travels in the message's int extra word (WIDGET_SET_TEXT and kin) (docs/cleanup/casts.md)
 casts:reinterpret	src/dxplay.cpp	*reinterpret_cast<void**>(&m_lp*	COM ABI: QueryInterface/CreateLobby/ConnectEx return the interface through void** (docs/cleanup/casts.md)
 casts:reinterpret	src/editor/MainFrame.cpp	*	Win32/MFC ABI: the profile's WINDOWPLACEMENT bytes (GetProfileBinary/WriteProfileBinary) and the TTN_NEEDTEXT NMHDR -> TOOLTIPTEXT notification (docs/cleanup/casts.md)

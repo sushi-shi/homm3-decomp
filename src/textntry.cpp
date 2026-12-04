@@ -372,13 +372,13 @@ int textEntryWidget::Main(message& msg)
                     break;
                 case WIDGET_SET_TEXT:
                     if (msg.codeY == id) {
-                        SetText(msg.m_extraText);
+                        SetText(reinterpret_cast<const char*>(msg.extra));
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_GET_TEXT:
                     if (msg.codeY == id) {
-                        msg.m_extraText = const_cast<char*>(Text.c_str());
+                        msg.extra = reinterpret_cast<int>(Text.c_str());
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;

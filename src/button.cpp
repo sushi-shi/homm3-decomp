@@ -153,15 +153,15 @@ int button::Main(message& msg)
             break;
         switch (msg.codeX) {
         case widget::WIDGET_SET_PALETTE:
-            SetPalette(msg.m_extraText);
+            SetPalette(reinterpret_cast<const char*>(msg.extra));
             return 1;
         case widget::WIDGET_SET_ICON_NAME:
             if (buttonIcon)
                 ResourceManager::Dispose(buttonIcon);
-            buttonIcon = ResourceManager::GetSprite(msg.m_extraText);
+            buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
             return 1;
         case widget::WIDGET_SET_TEXT:
-            SetText(msg.m_extraText);
+            SetText(reinterpret_cast<const char*>(msg.extra));
             return 1;
         case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
             SetPlayerPaletteColors(msg.extra);

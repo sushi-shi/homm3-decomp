@@ -101,7 +101,7 @@ void strip::DrawNumber(int i)
         msg.codeY = i + STRIP_TOP_NUMBER_ID;
     else
         msg.codeY = i + STRIP_BOTTOM_NUMBER_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     m_win->BroadcastMessage(msg);
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DRAWN;
@@ -139,7 +139,7 @@ void strip::DrawOwner(int frame)
         } else {
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
             msg.codeX = widget::WIDGET_SET_IMAGE;
-            msg.m_extraText = akHeroTraits[frame].m_large_portrait_name;
+            msg.extra = reinterpret_cast<int>(akHeroTraits[frame].m_large_portrait_name);
             m_win->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
@@ -164,7 +164,7 @@ void strip::DrawOwner(int frame)
         // SET_IMAGE is written before the portrait loads, with both
         // broadcasts.
         msg.codeX = widget::WIDGET_SET_IMAGE;
-        msg.m_extraText = akHeroTraits[frame].m_large_portrait_name;
+        msg.extra = reinterpret_cast<int>(akHeroTraits[frame].m_large_portrait_name);
         m_win->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;

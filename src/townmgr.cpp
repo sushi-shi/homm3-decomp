@@ -1743,7 +1743,7 @@ void townManager::UpdateTownInfo()
             currTown->get_gold_income(true));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0xa0;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     townWindow->BroadcastMessage(msg);
 
     townWindow->set_bonus_display(currTown);
@@ -1856,12 +1856,12 @@ void townManager::SetupTown(bool fade)
     sprintf(gText, gpGame->GetTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 149;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     townWindow->BroadcastMessage(msg);
 
     strcpy(gText, GameText->GetText(GENERAL_TEXT_TOWN_SCREEN));
     msg.codeY = 151;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     townWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -2579,7 +2579,7 @@ void townManager::ShowText()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x97;
-    msg.m_extraText = townText;
+    msg.extra = reinterpret_cast<int>(townText);
     townWindow->BroadcastMessage(msg);
     townWindow->DrawWindow(false, 0x97, 0x97);
     gpWindowManager->UpdateScreen(7, 0x22b, 0x2de, 0x13);
@@ -2780,7 +2780,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     }
 
     message textMessage;
-    textMessage.m_extraText = gText;
+    textMessage.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x29,
                      textMessage.extra);
     DrawWindow(false, 0x28, 0x29);
@@ -3356,7 +3356,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
     }
 
     message textMessage;
-    textMessage.m_extraText = gText;
+    textMessage.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 3,
                      textMessage.extra);
     DrawWindow(false, 2, 3);
@@ -3853,7 +3853,7 @@ void type_garrison_base_window::ShowText()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0xc9;
-    msg.m_extraText = gpTownManager->townText;
+    msg.extra = reinterpret_cast<int>(gpTownManager->townText);
     BroadcastMessage(msg);
     DrawWindow(false, 0xc8, 0xc9);
     gpWindowManager->UpdateScreen(x + 7, y + 0x171, 0x217, 0x13);
@@ -4230,7 +4230,7 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
         break;
     }
     message textMessage;
-    textMessage.m_extraText = gText;
+    textMessage.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
                      textMessage.extra);
     DrawWindow(false, 7, 8);
@@ -4461,7 +4461,7 @@ void TShipWindow::SetRolloverText(int codeY)
         break;
     }
     message textMessage;
-    textMessage.m_extraText = gText;
+    textMessage.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
                      textMessage.extra);
     DrawWindow(false, 7, 8);
@@ -5782,7 +5782,7 @@ void townManager::RedrawTownScreen()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x97;
-    msg.m_extraText = townText;
+    msg.extra = reinterpret_cast<int>(townText);
     townWindow->BroadcastMessage(msg);
 
     // The armyGroup integer roster crosses to DrawIcons' CodeView
@@ -6702,7 +6702,7 @@ int TTavernWindow::WindowHandler(message& msg)
 
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = 7;
-                    msg.m_extraText = gText;
+                    msg.extra = reinterpret_cast<int>(gText);
                     BroadcastMessage(msg);
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
@@ -6798,7 +6798,7 @@ static unsigned char DoTavern()
     msg.extra = gpGame->GetLocalPlayerGamePos();
     g_tavernWindow->BroadcastMessage(msg);
 
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
@@ -6820,9 +6820,9 @@ static unsigned char DoTavern()
         g_tavernWindow->WidgetClearStatus(9, widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = 5;
-        msg.m_extraText =
-            akHeroTraits[gpGame->GetHero(player->recruits[0])->portrait]
-                .m_large_portrait_name;
+        msg.extra =
+            reinterpret_cast<int>(akHeroTraits[gpGame->GetHero(player->recruits[0])->portrait]
+                .m_large_portrait_name);
         g_tavernWindow->BroadcastMessage(msg);
     }
 
@@ -6831,9 +6831,9 @@ static unsigned char DoTavern()
         g_tavernWindow->WidgetClearStatus(9, widget::WIDGET_DRAWN);
     } else {
         msg.codeY = 6;
-        msg.m_extraText =
-            akHeroTraits[gpGame->GetHero(player->recruits[1])->portrait]
-                .m_large_portrait_name;
+        msg.extra =
+            reinterpret_cast<int>(akHeroTraits[gpGame->GetHero(player->recruits[1])->portrait]
+                .m_large_portrait_name);
         g_tavernWindow->BroadcastMessage(msg);
         if (g_tavernHero == NULL)
             g_tavernHero = gpGame->GetHero(recruit);
@@ -6851,7 +6851,7 @@ static unsigned char DoTavern()
         }
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 7;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         g_tavernWindow->BroadcastMessage(msg);
     }
 
@@ -7534,7 +7534,7 @@ void TCastleWindow::ShowText()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x8a;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
     DrawWindow(false, 0x89, 0x8a);
     gpWindowManager->UpdateScreen(10, 0x22c, 0x2d6, 0x13);
@@ -7869,13 +7869,13 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         sprintf(gText, GetBuildingName(currTown->townType,
                                        DWELLING_0_ID + currentDwellingIDOff[i]));
         msg.codeY = i + 9;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
         if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
             sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                     currTown->population[currentDwellingIDOff[i]]);
             msg.codeY = i + 0x21;
-            msg.m_extraText = gText;
+            msg.extra = reinterpret_cast<int>(gText);
             wellWin->BroadcastMessage(msg);
         }
         msg.codeY = i + 0x19;
@@ -7883,7 +7883,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
                GetArmyName(gDwellingType[currTown->townType]
                                          [currentDwellingIDOff[i]],
                            2));
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
     }
 
@@ -7891,13 +7891,13 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->summoningPopulation);
         msg.codeY = 0x28;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
 
         msg.codeY = 0x20;
         strcpy(gText,
                GetArmyName(gpTownManager->currTown->summoningType, 2));
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
     }
 
@@ -7905,11 +7905,11 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         TCreatureTypeTraits monInfo =
             akCreatureTypeTraits[gDwellingType[currTown->townType][currentDwellingIDOff[i]]];
         sprintf(gText, "%d", monInfo.attackSkill);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   i + 0x29, textMessage.extra);
         sprintf(gText, "%d", monInfo.defenseSkill);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   i + 0x31, textMessage.extra);
         sprintf(gText, "%d", monInfo.damageLowBound);
@@ -7918,21 +7918,21 @@ void townManager::SetupWell(TCastleWindow* wellWin)
             sprintf(damageText, "-%d", monInfo.damageHighBound);
             strcat(gText, damageText);
         }
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   i + 0x69, textMessage.extra);
         sprintf(gText, "%d", monInfo.hitPoints);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   i + 0x71, textMessage.extra);
         sprintf(gText, "%d", monInfo.speed);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   i + 0x79, textMessage.extra);
         if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
             int growth = currTown->get_growth_rate(currentDwellingIDOff[i]);
             sprintf(gText, "%d", growth);
-            textMessage.m_extraText = gText;
+            textMessage.extra = reinterpret_cast<int>(gText);
             wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                       i + 0x81, textMessage.extra);
         }
@@ -7942,11 +7942,11 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         TCreatureTypeTraits monInfo =
             akCreatureTypeTraits[gpTownManager->currTown->summoningType];
         sprintf(gText, "%d", monInfo.attackSkill);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x30,
                                   textMessage.extra);
         sprintf(gText, "%d", monInfo.defenseSkill);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x38,
                                   textMessage.extra);
         sprintf(gText, "%d", monInfo.damageLowBound);
@@ -7955,15 +7955,15 @@ void townManager::SetupWell(TCastleWindow* wellWin)
             sprintf(damageText, "-%d", monInfo.damageHighBound);
             strcat(gText, damageText);
         }
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x70,
                                   textMessage.extra);
         sprintf(gText, "%d", monInfo.hitPoints);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x78,
                                   textMessage.extra);
         sprintf(gText, "%d", monInfo.speed);
-        textMessage.m_extraText = gText;
+        textMessage.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x80,
                                   textMessage.extra);
     }
@@ -8133,7 +8133,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
 
         m_owners[column] = playerIndex;
         strcpy(gText, g_playerFlagSprites[playerIndex]);
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                          column + 0x384, msg.extra);
 

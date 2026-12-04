@@ -883,7 +883,7 @@ int swapManager::Open(int newPriority)
                 m_heroes[hero]->getClassName());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = hero + 87;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         m_parent->BroadcastMessage(msg);
 
         if (m_heroes[hero]->experience < 10000)
@@ -2268,7 +2268,7 @@ void swapManager::Update()
     for (int side = 0; side < 2; ++side)
     {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         for (i = 0; i < kNumPrimarySkills; ++i)
         {
             msg.codeY = kSwapRolloverLeftPrimary0 + side * 5 + i;
@@ -2314,7 +2314,7 @@ void swapManager::Update()
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                         m_heroes[side]->heroArmy.numTroops[i]);
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
             }
             m_parent->BroadcastMessage(msg);
         }

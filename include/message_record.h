@@ -20,10 +20,7 @@ public:
     int qualifier;
     int mouseX;
     int mouseY;
-    union {
-        int extra;
-        const char* m_extraText;
-    };
+    int extra;  // Dreamcast message record 0x4821, offset 24.
     heroWindow* window;
 
     // DC type 0x1020 proves this overload's declaration, but no body or

@@ -780,7 +780,7 @@ void SetWinText(heroWindow* win, int winId)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
-            msg.m_extraText = gWinSetup[i].m_text;
+            msg.extra = reinterpret_cast<int>(gWinSetup[i].m_text);
             win->BroadcastMessage(msg);
         }
     }

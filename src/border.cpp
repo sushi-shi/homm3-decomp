@@ -339,10 +339,10 @@ int bitmapBorder::Main(message& msg)
     } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         switch (msg.codeX) {
         case WIDGET_SET_PALETTE:
-            SetPalette(msg.m_extraText);
+            SetPalette(reinterpret_cast<const char*>(msg.extra));
             return 1;
         case WIDGET_SET_IMAGE:
-            SetImage(msg.m_extraText);
+            SetImage(reinterpret_cast<const char*>(msg.extra));
             return 1;
         case WIDGET_SET_PLAYER_PALETTE_COLORS:
             SetPlayerPaletteColors(msg.extra);
@@ -458,7 +458,7 @@ int bitmapBorder16::Main(message& msg)
         case WIDGET_SET_PALETTE:
             return 1;
         case WIDGET_SET_IMAGE:
-            SetImage(msg.m_extraText);
+            SetImage(reinterpret_cast<const char*>(msg.extra));
             return 1;
         }
     }

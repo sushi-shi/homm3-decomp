@@ -1149,7 +1149,7 @@ void game::Overview()
 
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                 res[resource]);
         msg.codeY = resource + 20;
@@ -1161,7 +1161,7 @@ void game::Overview()
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 27;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
             ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), 1));
     g_overWin->BroadcastMessage(msg);
@@ -2115,7 +2115,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 37;
-    msg.m_extraText = cText;
+    msg.extra = reinterpret_cast<int>(cText);
     g_overWin->BroadcastMessage(msg);
 
     g_overWin->DrawWindow(true, 36, 37);

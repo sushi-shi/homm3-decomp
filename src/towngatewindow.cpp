@@ -162,7 +162,7 @@ void TTownGateWindow::UpdateTownLocator(int i)
 
         strcpy(gText, gpGame->GetTownName(Towns[topTown + i]));
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;

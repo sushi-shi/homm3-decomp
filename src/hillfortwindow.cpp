@@ -322,13 +322,13 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = numId;
-            msg.m_extraText = s.m_countText;
+            msg.extra = reinterpret_cast<int>(s.m_countText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = goldCostId;
-            msg.m_extraText = s.m_goldCost;
+            msg.extra = reinterpret_cast<int>(s.m_goldCost);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
@@ -346,7 +346,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = resCostId;
-                msg.m_extraText = s.m_resourceCost;
+                msg.extra = reinterpret_cast<int>(s.m_resourceCost);
                 BroadcastMessage(msg);
             }
 
@@ -362,7 +362,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_NAME;
             msg.codeY = buttonId;
-            msg.m_extraText = g_aszUpgradeIcons[s.m_state];
+            msg.extra = reinterpret_cast<int>(g_aszUpgradeIcons[s.m_state]);
             BroadcastMessage(msg);
         } else {
             msg.id = MESSAGE_WIDGET;
@@ -406,14 +406,14 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
-            msg.m_extraText = totalCostText;
+            msg.extra = reinterpret_cast<int>(totalCostText);
             BroadcastMessage(msg);
         } else {
             strcpy(totalCostText, "");
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
-            msg.m_extraText = totalCostText;
+            msg.extra = reinterpret_cast<int>(totalCostText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
@@ -434,7 +434,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_NAME;
     msg.codeY = UPGRADE_ALL_BUTTON_ID;
-    msg.m_extraText = g_aszUpgradeAllIcons[UpgradeAllButtonState];
+    msg.extra = reinterpret_cast<int>(g_aszUpgradeAllIcons[UpgradeAllButtonState]);
     BroadcastMessage(msg);
 }
 
@@ -609,11 +609,11 @@ static int HillFortWindowHandler(message& msg)
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
-            msg.m_extraText = gText;
+            msg.extra = reinterpret_cast<int>(gText);
             break;
 
         case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-            msg.m_extraText = (*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES];
+            msg.extra = reinterpret_cast<int>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
             break;
 
         case THillFortWindow::CREATURE_PORTRAIT_1_ID:
@@ -623,9 +623,9 @@ static int HillFortWindowHandler(message& msg)
         case THillFortWindow::CREATURE_PORTRAIT_5_ID:
         case THillFortWindow::CREATURE_PORTRAIT_6_ID:
         case THillFortWindow::CREATURE_PORTRAIT_7_ID:
-            msg.m_extraText = akCreatureTypeTraits[
+            msg.extra = reinterpret_cast<int>(akCreatureTypeTraits[
                 g_hillFortWindow->GetCreatureType(
-                    hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID)].m_plural_name;
+                    hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID)].m_plural_name);
             break;
 
         case THillFortWindow::UPGRADE_BUTTON_1_ID:
@@ -639,12 +639,12 @@ static int HillFortWindowHandler(message& msg)
                     akCreatureTypeTraits[
                         g_hillFortWindow->GetCreatureType(
                             hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID)].m_plural_name);
-            msg.m_extraText = gText;
+            msg.extra = reinterpret_cast<int>(gText);
             break;
 
         default:
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-            msg.m_extraText = "";
+            msg.extra = reinterpret_cast<int>("");
             break;
         }
 

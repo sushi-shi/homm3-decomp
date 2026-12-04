@@ -71,12 +71,12 @@ void TSplitWindow::UpdateSplitArmy(unsigned char bUpdate)
 
     sprintf(gText, "%d", m_sourceTroops);
     msg.codeY = SPLIT_WIDGET_SOURCE_ENTRY;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText, "%d", m_destinationTroops);
     msg.codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     if (bUpdate)
@@ -296,14 +296,14 @@ int TSplitWindow::WindowHandler(message& msg)
 
             switch (msg.codeY) {
             case SPLIT_WIDGET_SOURCE_ENTRY:
-                m_sourceTroops = atoi(msg.m_extraText);
+                m_sourceTroops = atoi(reinterpret_cast<const char*>(msg.extra));
                 m_sourceTroops = limit(0, m_sourceTroops, m_totalTroops);
                 m_destinationTroops = m_totalTroops - m_sourceTroops;
                 m_destinationEntry->SetFocus(false);
                 break;
 
             case SPLIT_WIDGET_DESTINATION_ENTRY:
-                m_destinationTroops = atoi(msg.m_extraText);
+                m_destinationTroops = atoi(reinterpret_cast<const char*>(msg.extra));
                 m_destinationTroops = limit(
                     0, m_destinationTroops, m_totalTroops);
                 m_sourceTroops = m_totalTroops - m_destinationTroops;

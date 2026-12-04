@@ -1865,7 +1865,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 2;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     switch (g_marketSource) {
@@ -1889,7 +1889,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0xf;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     if (g_leftSelection != -1 && g_rightSelection != -1 &&
@@ -1941,7 +1941,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount);
@@ -1961,7 +1961,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                             g_rightAmount);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0xc;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -1976,7 +1976,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeY = 0x23 + i;
                 BroadcastMessage(msg);
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0x23 + i;
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -2003,7 +2003,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0x4d + i;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_leftSelection != -1) {
                     if (g_leftSelection == i) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_NOT_AVAILABLE]);
@@ -2058,7 +2058,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 2;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     switch (g_marketSource) {
@@ -2082,7 +2082,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
     strcpy(gText, GameText->GetText(GENERAL_TEXT_PLAYERS));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 15;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     int widgetOff = 6;
@@ -2124,7 +2124,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 int quantityPerTrade = g_giveQuantity;
                 if (g_ratioInverted)
                     sprintf(gText,
@@ -2145,7 +2145,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                            m_slotPlayerColor[g_rightSelection]]);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 12;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -2161,7 +2161,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.codeY = resource + 35;
                 BroadcastMessage(msg);
 
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = resource + 35;
                 sprintf(gText,
@@ -2186,7 +2186,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                            gColors[m_slotPlayerColor[resource]]);
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = resource + 77;
-                    msg.m_extraText = gText;
+                    msg.extra = reinterpret_cast<int>(gText);
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -2267,7 +2267,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 2;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     switch (g_marketSource) {
@@ -2289,7 +2289,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0xf;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     if (g_leftSelection == -1 || g_rightSelection == -1) {
@@ -2330,7 +2330,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount);
@@ -2346,7 +2346,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                         g_rightAmount);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0xc;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
             }
             // Both columns share the quantity-text broadcast.
             BroadcastMessage(msg);
@@ -2362,7 +2362,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeY = 0x23 + i;
                 BroadcastMessage(msg);
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0x23 + i;
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -2397,7 +2397,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                     }
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = 0x4d + i;
-                    msg.m_extraText = gText;
+                    msg.extra = reinterpret_cast<int>(gText);
                     BroadcastMessage(msg);
                     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                     msg.codeY = 0x38 + i;
@@ -2464,7 +2464,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 2;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     strcpy(gText, gSpecialBuildingNames[2][0]);
@@ -2478,7 +2478,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     strcpy(gText, GameText->GetText(GENERAL_TEXT_TRADE_AVAILABLE));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0xf;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     if (g_leftSelection != -1 && g_rightSelection != -1) {
@@ -2516,7 +2516,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_rightAmount);
                 else
@@ -2534,7 +2534,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_rightAmount);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0xc;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -2551,7 +2551,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = i + 0x4d;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_leftSelection != -1) {
                     ComputeTradeRatios(g_leftSelection, i,
                                        &iTempTradeRatio,
@@ -2636,7 +2636,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 2;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     strcpy(gText, gSpecialBuildingNames[6][4]);
@@ -2650,7 +2650,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 15;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     int widgetOff = 6;
@@ -2690,7 +2690,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_ratioInverted)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
@@ -2718,7 +2718,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                             g_rightAmount);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 12;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -2760,7 +2760,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                             g_marketHero->heroArmy.numTroops[row]);
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = row + 35;
-                    msg.m_extraText = gText;
+                    msg.extra = reinterpret_cast<int>(gText);
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_Y;
@@ -2785,7 +2785,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
 
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = row + 77;
-                msg.m_extraText = gText;
+                msg.extra = reinterpret_cast<int>(gText);
                 if (g_leftSelection != -1) {
                     ComputeTradeRatios(g_leftSelection, row,
                                        &iTempTradeRatio,
@@ -3232,7 +3232,7 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     message update;
-    update.m_extraText = gText;
+    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
@@ -3389,7 +3389,7 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     message update;
-    update.m_extraText = gText;
+    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
@@ -3553,7 +3553,7 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     message update;
-    update.m_extraText = gText;
+    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
@@ -3785,7 +3785,7 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     message update;
-    update.m_extraText = gText;
+    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
@@ -3964,7 +3964,7 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
         break;
     }
     message update;
-    update.m_extraText = gText;
+    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);

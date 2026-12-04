@@ -354,14 +354,14 @@ int recruitUnit::Open(int newPriority)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     if (altResource != -1) {
@@ -369,7 +369,7 @@ int recruitUnit::Open(int newPriority)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         g_recruitWindow->BroadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
@@ -556,7 +556,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     numAvail = available[slot];
@@ -572,7 +572,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_AVAILABLE_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     long maxGold = gpCurPlayer->resources[GOLD] / goldPerTroop;
@@ -605,7 +605,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_QUANTITY_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     totalGold = goldCost * quantity;
@@ -613,14 +613,14 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_GOLD_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     if (altResource == -1)
@@ -630,14 +630,14 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_RESOURCE_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     sprintf(gText, "%d", resourcesPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_RESOURCE_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
@@ -803,7 +803,7 @@ int recruitUnit::Main(message& msg)
                     break;
                 msg.codeX = widget::WIDGET_GET_TEXT;
                 g_recruitWindow->BroadcastMessage(msg);
-                numberToBuy = atoi(msg.m_extraText);
+                numberToBuy = atoi(reinterpret_cast<const char*>(msg.extra));
                 if (numberToBuy < 0)
                     numberToBuy = 0;
                 if (numberToBuy > maxAvail)
@@ -1258,7 +1258,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     recruitWindow->BroadcastMessage(msg);
 
     if (altResource != -1) {
@@ -1268,7 +1268,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         recruitWindow->BroadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;

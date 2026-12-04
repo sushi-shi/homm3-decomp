@@ -103,7 +103,7 @@ int textWidget::Main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_TEXT:
             if (msg.codeY == id) {
-                SetText(msg.m_extraText);
+                SetText(reinterpret_cast<const char*>(msg.extra));
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;

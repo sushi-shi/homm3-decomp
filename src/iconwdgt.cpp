@@ -102,7 +102,7 @@ int iconWidget::Main(message& msg)
         if (msg.codeY == id) {
             switch (msg.codeX) {
             case WIDGET_SET_ICON_NAME:
-                SetSprite(msg.m_extraText);
+                SetSprite(reinterpret_cast<const char*>(msg.extra));
                 return 1;
             case WIDGET_SET_ICON_FRAME:
                 SetIconFrame(msg.extra & 0xFFFF);
@@ -114,7 +114,7 @@ int iconWidget::Main(message& msg)
                 BackColor = static_cast<unsigned short>(msg.extra);
                 return 1;
             case WIDGET_SET_PALETTE:
-                SetPalette(msg.m_extraText);
+                SetPalette(reinterpret_cast<const char*>(msg.extra));
                 return 1;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
                 SetPlayerPaletteColors(msg.extra);

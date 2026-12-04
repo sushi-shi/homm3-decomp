@@ -1530,7 +1530,7 @@ void THeroScreenWindow::HeroMessageUpdate(char* cText)
     msg.codeX = widget::WIDGET_SET_TEXT;
     // Complete adds one equipped-artifact widget; the status ids move by one.
     msg.codeY = STATUS_BAR_ID;
-    msg.m_extraText = cText;
+    msg.extra = reinterpret_cast<int>(cText);
     BroadcastMessage(msg);
     DrawWindow(true, STATUS_BAR_BORDER_ID, STATUS_BAR_ID);
 }
@@ -1602,7 +1602,7 @@ void hero::UpdateArmies()
         sprintf(gText, "%d", heroArmy.numTroops[slot]);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = slot + 0x3d;
-        msg.m_extraText = gText;
+        msg.extra = reinterpret_cast<int>(gText);
         heroWin->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
@@ -4257,7 +4257,7 @@ void hero::UpdateStats()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
 
     for (int i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", g_currentHero->GetPrimarySkill(i));
@@ -4358,14 +4358,14 @@ void THeroScreenWindow::SetupHeroView()
     strcpy(gText, g_currentHero->name);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x1;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             g_currentHero->Level, g_currentHero->getClassName());
     msg.codeY = 0x8c;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     if (castleOpen) {
@@ -4406,7 +4406,7 @@ void THeroScreenWindow::SetupHeroView()
     sprintf(gText, akHeroSpecificAbilities[g_currentHero->id].m_shortText);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = SPECIALTY_TEXT_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText, "%d", g_currentHero->experience);
@@ -4453,7 +4453,7 @@ void THeroScreenWindow::SetupHeroView()
             g_currentHero->GetMaxMana());
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MANA_TEXT_ID;
-    msg.m_extraText = gText;
+    msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -4479,7 +4479,7 @@ void THeroScreenWindow::SetupHeroView()
             strcpy(gText, akSSkillTraits[skill].m_name);
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = i + SKILL_NAME_FIRST_ID;
-            msg.m_extraText = gText;
+            msg.extra = reinterpret_cast<int>(gText);
             BroadcastMessage(msg);
 
             strcpy(gText,
