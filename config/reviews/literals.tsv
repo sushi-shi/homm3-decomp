@@ -128,8 +128,8 @@ include/townmgr.h	dimension	7	unsigned char currentDwellingIDOff[[]7];	one entry
 include/townmgr.h	dimension	44	townObject* objects[[]44];	one panorama object per building id (MAX_BUILDING_TYPE names the value; town.h is not visible in townmgr.h, see the panorama note)
 src/townmgr.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
 src/townmgr.cpp	bound	8	for (int i = 0; i < 8; i++) {	the eight resource slots of the resource bar (g_resourceHelpIndices, g_resourceIconPos; seven resources and the date)
-src/townmgr.cpp	bound	*	*codeY*	a range of the window's own widget ids (consecutive rows of one control group)
-src/townmgr.cpp	bound	*	if (id >= * && id < *)	a range of the window's own widget ids (consecutive rows of one control group)
+src/townmgr.cpp	bound	*	*codeY*	widget ids of the window: left to lane M, which maps them to the Dreamcast EWidgetIDs/EOtherWidgetIDs enumerators
+src/townmgr.cpp	bound	*	if (id >= * && id < *)	widget ids of the window: left to lane M, which maps them to the Dreamcast EWidgetIDs/EOtherWidgetIDs enumerators
 src/townmgr.cpp	bound	3	for (int i = 0; i < 3; ++i)	a three-row widget group of the window (retail layout)
 src/townmgr.cpp	dimension	*	const int slot[XY][[]*	the castle window's slot grid coordinates (pixels)
 src/townmgr.cpp	bound	1[67]	for (i = 0; i < 1[67]; i++) {	a row of the hall or castle window's building grid (retail widget count)
@@ -137,3 +137,26 @@ src/townmgr.cpp	bound	500	*resources[[]GOLD] < 500*	the gold cost of the action 
 src/townmgr.cpp	bound	10	*resources[[]0] >= 10*	the wood cost of the action it guards (retail price)
 src/townmgr.cpp	bound	5	for (int level = 0; level < 5; level++) {	the mage guild's five spell levels
 src/townmgr.cpp	bound	6	for (int slot = 0; slot < 6; slot++) {	the six spell slots of a mage-guild level (retail layout)
+*	dimension	*	DATA(*	a retail data table's length: its initializer and the image's data layout fix it
+src/*/GameMapHeader.cpp	bound	*	*version *	the map header stream's own format version, compared as a number by the reader (no named versions in the editors)
+src/*/GameMapHeader.cpp	bound	0xff	*	the stream's one-byte none marker (0xff) of a location, creature, hero or portrait field
+src/*/GameMapHeader.cpp	template	8	*	the RoE map format's eight town types (bitset<8>): TOWN_TYPE_ROE_COUNT is a game town.h name the editor sources do not see
+src/*/GameMapHeader.cpp	template	128	*	the RoE map format's 128-hero bitset width: no shared owner for the RoE hero count (RMG_ROE_HERO_COUNT is the generator's, g_mapHeaderLegacyHeroCount game.cpp's)
+include/rmg.h	dimension	232	*[[]232];*	one entry per adventure object type (ADVENTURE_OBJECT_TRAIT_COUNT names the value, but objnames.h is not visible where every rmg.h includer parses these members: the name does not compile)
+include/rmg.h	dimension	*	*	a retail template or generator layout extent (template columns, player slots, monster factions, treasure bands, corners, overlap priorities); the RMG records survive only in Complete, without native count names
+src/rmg*.cpp	dimension	*	static const *	a generator data table's length: its initializer fixes it
+src/rmg*.cpp	dimension	*	static *	a generator data table's length: its initializer fixes it
+src/rmg.cpp	dimension	7	int g_rmgCreatureValueByLevel[[]7]*	one value per creature level (seven levels)
+src/rmg.cpp	dimension	30	*	a generator data table's length: its initializer fixes it
+src/rmg.cpp	dimension	10	*	ten monster factions or object subtypes per type (generator layout)
+src/rmg.cpp	dimension	*	TRmgPoint offsets[[]5]*	a local offset table (five points)
+src/rmg.cpp	bound	*	*distance*	a distance ratio of the zone placement heuristics (retail factors)
+src/rmg.cpp	bound	*	*m_creatureCount > *	the creature-count bands of a guard's size description (retail thresholds)
+src/rmg.cpp	bound	4	*++attempts < 4*	the placement retry limit (four attempts)
+src/rmg.cpp	bound	3	for (int pass = 1; pass < 3; ++pass) {	the second and third placement passes
+src/rmg.cpp	bound	3	*3 * *ValuePerCell / 4*	the three-quarters value-per-cell comparison (arithmetic factor)
+src/rmg_support.cpp	bound	4	*reflection < 4*	the four line reflections of g_rmgLineReflections
+src/rmg_terrain.cpp	bound	4	for (i = 0; i < 4; ++i) {	the four flips or diagonal offsets of the terrain pattern tables it walks
+src/rmg_terrain.cpp	dimension	*	TTerrainTypeTraits*	a terrain rule table's length
+src/rmg_river.cpp	dimension	*	*	a generator data table's length: its initializer fixes it
+src/rmg_road.cpp	dimension	*	*	a generator data table's length: its initializer fixes it
