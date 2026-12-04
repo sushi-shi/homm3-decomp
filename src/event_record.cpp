@@ -1387,7 +1387,7 @@ unsigned char game::replay_available() const
 // type_event_record_type order, plus the unused zero slot; the retail
 // dispatch is `call dword ptr [ecx*4 + 0x6776b0]` after a 1..11 range check.
 DATA(0x006776b0)
-type_event_record* (*g_recordCreators[12])() = {
+type_event_record* (*create_funcs[12])() = {
     NULL,
     type_record_move_hero::create,
     type_record_teleport::create,
@@ -1421,7 +1421,7 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
             return false;
         if (type <= 0 || type > const_record_shroud)
             return false;
-        record = (*g_recordCreators[type])();
+        record = (*create_funcs[type])();
         if (!record->load(infile, version))
             return false;
         recorded_events.push_back(record);
