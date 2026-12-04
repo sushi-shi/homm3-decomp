@@ -95,7 +95,7 @@ head of the TU that follows, not the tail of the one before:
 * of the 7 units the old tail reading chose, 6 have no such initializers in
   Dreamcast;
 * drawing's run stores to `0x6969xx`, next to drawing's own data
-  (`g_combatGridPosted` at `0x6969d4`).
+  (`bGridWasShowing` at `0x6969d4`).
 
 So in every unit whose retail range opens with the run, the first own
 function receives phase 1. Including `terrain.h` in those units (branch

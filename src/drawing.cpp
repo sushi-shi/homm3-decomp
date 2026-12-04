@@ -32,7 +32,7 @@
 // UpdateGrid's private "the grid bitmap has been posted" latch. It is
 // cleared when the caller says the clean battlefield was reposted and set
 // after the complete visible-grid pass. No other retail body references it.
-DATA(0x006969d4) int g_combatGridPosted;
+DATA(0x006969d4) int bGridWasShowing;
 
 // Complete's DrawArcher adds a trailing byte that selects the colour row
 // (table index 0 or 0x60); its only caller is the siege-wall/archer pass in
@@ -650,7 +650,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     }
 
     if (bPostGridIsClean)
-        g_combatGridPosted = 0;
+        bGridWasShowing = 0;
 
     if (!gConfig.iCombatGridLevel && !InPlacementPhase
             && !gConfig.bCombatShowEntireGrid && !DebugShowBlockedHexes)
@@ -734,7 +734,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     }
 
     if (gConfig.bCombatShowEntireGrid
-            && (!g_combatGridPosted || update)) {
+            && (!bGridWasShowing || update)) {
         for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (!InInvisibleColumn(i)) {
                 CombatCellGrid->Draw(
@@ -744,7 +744,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
             }
         }
         update = 1;
-        g_combatGridPosted = 1;
+        bGridWasShowing = 1;
     }
 
     memcpy(iLastDrawGridShade, iCurDrawGridShade, sizeof(iLastDrawGridShade));
