@@ -23,7 +23,7 @@ DATA(0x00684ab0) int g_soundOutputChannels = 2;
 // table has an extra singleton group. The four/eight-channel groups are
 // therefore categories 1/2 on Mac and 2/3 here (e.g. spell launch_sample).
 // Open updates the final group's m_last at 0x684ae0 after allocating handles.
-DATA(0x00684ab8) SoundChannelRange g_soundChannels[4] = {
+DATA(0x00684ab8) SoundChannelRange SCS[4] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
 };
 // Retail initial data; dimensions follow the typed table consumers.
@@ -144,7 +144,7 @@ void soundManager::initializeSamples()
                 break;
         }
         m_sampleNum = count;
-        g_soundChannels[SOUND_CHANNEL_COUNT - 1].m_last = count;
+        SCS[SOUND_CHANNEL_COUNT - 1].m_last = count;
     }
 }
 
@@ -508,7 +508,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
 {
     if (!gbNoSound && ds && (m_playSounds || gbGoSolo) && gConfig.soundOn && sPtr
         && m_samples && sPtr->memSample.memVolume) {
-        SoundChannelRange* range = &g_soundChannels[sPtr->memSample.memCindex];
+        SoundChannelRange* range = &SCS[sPtr->memSample.memCindex];
         EnterCriticalSection(&section_sound_call);
         int slot = range->m_first;
         while (slot < range->m_last) {

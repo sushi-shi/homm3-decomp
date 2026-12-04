@@ -219,7 +219,7 @@ struct SoundChannelRange {
     int m_last;
     int m_next;
 };
-extern SoundChannelRange g_soundChannels[4];  // 0x684ab8
+extern SoundChannelRange SCS[4];  // 0x684ab8
 
 // Original DC currentStream / waitingStream. StartMP3 fills the pending name;
 // the worker promotes it to current, while ResumeStream requeues current.
