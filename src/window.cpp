@@ -343,27 +343,32 @@ int heroWindow::SaveBackground()
     return 0;
 }
 
-// Both guards are braced: Dreamcast records a scope pair for each
+// Both guards are unbraced. Dreamcast records two scopes for each
 // (window.cpp:682/683 at dc 0x1977ee/0x1977f0, and 687/688 at dc
-// 0x197810/0x197814). Its update arm is the console variant, but the braces
-// around it and around the early return are source shape. They cost two IL
-// tuples each: 178 instead of 174, over C1's limit for saving an ordinary
-// body (cost below 175), so heroWindow::Close (0x5fec60) calls this
-// function as retail does instead of expanding it. Either pair alone (176)
-// is enough for that; the scopes record both.
+// 0x197810/0x197814): the selection statement and its substatement. A braced
+// substatement would add a third, coincident scope
+// (docs/matching/dc-line-tables.md, "Scope model").
+// This body costs 174 IL tuples, one under C1's limit for saving an ordinary
+// body (cost below 175), so heroWindow::Close (0x5fec60) expands it where
+// retail calls it (Close 0%). Any spelling one tuple dearer leaves these
+// bytes alone and closes Close; measured: `background == NULL` 176,
+// `update != 0` 177, a positive `if (background) { ... }` body 175 (which
+// Dreamcast's own return row at line 683 contradicts), one braced guard 176,
+// both 178. No native record chooses among them: Dreamcast's test at 682 is
+// `tst r4,r4` for either spelling of the null check, and its update arm is
+// the console variant (constant extents; lines 689..691 unrecorded between
+// it and the delete). Not adopted.
 VA(0x005ff1c0, 0x7E)
 DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)
 void heroWindow::RestoreBackground(unsigned char update)
 {
-    if (!background) {
+    if (!background)
         return;
-    }
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
                      gpWindowManager->screenBitmap, x, y, false);
-    if (update) {
+    if (update)
         gpWindowManager->UpdateScreen(x, y, background->GetWidth(), background->GetHeight());
-    }
     delete background;
     background = NULL;
 }
