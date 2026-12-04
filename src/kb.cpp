@@ -3837,7 +3837,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_CHEAT_RESOURCES: {
         markGameAsCheated();
-        for (int resource = 0; resource < APP_MENU_RESOURCE_COUNT; resource++) {
+        for (int resource = 0; resource < NUM_RESOURCES; resource++) {
             gpCurPlayer->resources[resource] +=
                 resource == GOLD ? APP_MENU_GOLD_BONUS
                                  : APP_MENU_RESOURCE_BONUS;
@@ -3916,9 +3916,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             if (currentHero) {
                 currentHero->SetSS(
                     (idItem - APP_MENU_SECONDARY_FIRST)
-                        / APP_MENU_SECONDARY_LEVELS,
+                        / kNumMasteries,
                     (idItem - APP_MENU_SECONDARY_FIRST)
-                        % APP_MENU_SECONDARY_LEVELS);
+                        % kNumMasteries);
             }
         }
 
