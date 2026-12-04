@@ -224,7 +224,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     int i;
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         Widgets.push_back(new iconWidget(
             457 + i * 15, 399, 15, 20, 112 + i, "itgflags.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
