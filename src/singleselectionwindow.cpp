@@ -1604,17 +1604,8 @@ inline void CNewPlayerUpdateProc::HandleRequests()
 
 VA_COMPGEN(0x00578290, 0x1AB, IMPLICIT_DTOR, GameSelectionHeadersStruct)  // anchor-callee _Destroy 0x58f080 + ~vector 0x58ea70 loop over it per element; EH-framed teardown of the +0x700 SavedGameHeader-shaped tail, dc-none (compiler-generated)
 
-#if 0  // @carcass
-
-VA(0x00578440, 0x312)
-MAC_ADDRESS(0x16f8b8, 0x2c0)  // anchor-callee SortMaps' erase move-loop calls it per element (thiscall, one stack arg); memberwise head copies the version/isPlayable/difficulty/numPlayers run, dc-none (compiler-generated)
-GameSelectionHeadersStruct& GameSelectionHeadersStruct::operator=(
-    const GameSelectionHeadersStruct& that)
-{
-    // @stub
-}
-
-#endif  // @carcass
+VA_COMPGEN(0x00578440, 0x312, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)
+MAC_COMPGEN_ADDRESS(0x16f8b8, 0x2c0, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)  // anchor-callee SortMaps' erase move-loop calls it per element (thiscall, one stack arg); memberwise head copies the version/isPlayable/difficulty/numPlayers run, dc-none (compiler-generated)
 
 VA_COMPGEN(0x00578760, 0x1CE, IMPLICIT_DTOR, CGameHeaderInfoMsg)
 
@@ -8782,15 +8773,7 @@ int TSingleSelectionWindow::getCommonGameVersion()
 // retail expands them. On BY_VERSION the same keyword expands it at every
 // site and its two COMDATs stop being emitted, so only this one carries it.
 
-#if 0  // @carcass: Dinkumware instantiations emitted by this compiland
-
-VA(0x0058fef0, 0x8D)  // COMDAT pairing (unique 141 B in this obj)
-std::vector<hero>::vector(const std::vector<hero>& other)
-{
-    // @stub
-}
-
-#endif  // @carcass
+VA_COMPGEN(0x0058fef0, 0x8D, VECTOR_COPY_CTOR, hero)
 
 VA(0x005903b0, 0x13D)
 inline bool TSortMapsByName::operator()(const GameSelectionHeadersStruct& a,
@@ -8964,16 +8947,7 @@ VA_COMPGEN(0x00593730, 0x2BB, STD_UNGUARDED_INSERT,
 
 VA_COMPGEN(0x005939f0, 0x551, STD_MEDIAN,
            gameselectionheadersstruct_tsortmapsbyname)  // 1st call in _Sort
-#if 0  // @carcass: Dinkumware instantiation emitted by this compiland
-
-VA(0x00594290, 0x87)  // COMDAT pairing (unique 135 B in this obj)
-std::vector<CampaignScenarioInfo>::vector(
-    const std::vector<CampaignScenarioInfo>& other)
-{
-    // @stub
-}
-
-#endif  // @carcass
+VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, CampaignScenarioInfo)
 
 VA_COMPGEN(0x00594320, 0x3B8, STD_UNGUARDED_PARTITION,
            gameselectionheadersstruct_tsortmapsbyname)  // 2nd call in _Sort

@@ -1481,13 +1481,6 @@ unsigned long CAutoArray<CDPlayAddressElement>::GetCount()
     // @stub
 }
 
-// ..\stlport\stl_bvector.h:144
-// Retail claim promoted to the compiler-generated body below; DC identity retained.
-void* CAutoArray<CDPlayAddressElement>::`scalar deleting destructor'(unsigned __flags)
-{
-    // @stub
-}
-
 #endif  // @carcass
 
 // CAutoArray<CDPlayAddressElement> scalar deleting destructor (vtable slot 0).

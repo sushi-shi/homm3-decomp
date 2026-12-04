@@ -4193,12 +4193,7 @@ THeroScreenWindow::THeroScreenWindow()
     }
 }
 
-#if 0  // @carcass
-
-// Canonical body and VA: include/button.h.
 VA_COMPGEN(0x004e1520, 0x21, SCALAR_DELETING_DTOR, THeroScreenWindow)
-
-#endif  // @carcass
 
 VA(0x004e1550, 0xA2)
 DC_ADDRESS(0x0d2be8, 0x98)
@@ -6359,13 +6354,7 @@ void hero::reset_artifacts()
     }
 }
 
-#if 0  // @carcass
-
 VA_COMPGEN(0x004e64c0, 0x1B, BITSET_ANY, Bitset144)
-bool std::bitset<144>::any() const
-{
-    // @stub - <bitset>'s own definition; see h3_stl_comdat_anchor
-}
 
 // THeroScreenWindow's constructor calls the widget vector's begin/end;
 // retail relocation sites are 0x4e1317/0x4e1321. The native COMDATs and bodies are
@@ -6378,23 +6367,13 @@ VA_COMPGEN(0x004e64f0, 0x4, VECTOR_END, widget)
 // body for every pointer-element vector. hero.obj emits it for the hero
 // screen's widget list, so that instantiation owns the claim.
 VA_COMPGEN(0x004e6500, 0x1B2, VECTOR_PUSH_BACK, widget)
-void std::vector<widget*>::push_back(widget* const& _X)
-{
-    // @stub - <vector>'s own definition; see h3_stl_comdat_anchor
-}
 
 VA_COMPGEN(0x004e66f0, 0x60, BITSET_SET, Bitset70)
-std::bitset<70>& std::bitset<70>::set(size_t _P, bool _X)
-{
-    // @stub - <bitset>'s own definition; see h3_stl_comdat_anchor
-}
+
+#if 0  // @carcass: retained specialization of the t_limit template in includes.h
 
 VA(0x004e6750, 0x21)  // anchor-caller + reference ABI/body
 inline const int& t_limit(const int& minimum, const int& value, const int& maximum);
-
-// E:\gamedcs\hero.cpp:4186
-// (moved to retail link order at 0x004e1520, immediately before the
-// destructor it calls; the VA_COMPGEN claim lives there)
 
 #endif  // @carcass
 

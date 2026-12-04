@@ -1501,16 +1501,10 @@ inline void swapManager::swap_side()
 {
 }
 
-#if 0  // @carcass: the active implicit special member emits this COMDAT
-
 // Complete's two hero snapshots are 0x492 bytes apart. Retail tears down the
 // two std::string members at CHeroUpdateMsg +0x884 and +0x3f2 in reverse
 // member order; the active VC6 object already emits this exact 123-byte body.
-VA(0x005afd70, 0x7B)  // anchor-body + exact implicit COMDAT; retail-only
-CHeroUpdateMsg::~CHeroUpdateMsg()
-{
-}
-#endif
+VA_COMPGEN(0x005afd70, 0x7B, IMPLICIT_DTOR, CHeroUpdateMsg)
 
 // E:\gamedcs\swapmgr.cpp:1222
 // Dreamcast supplies the one exitFlag local, helper boundaries and complete
