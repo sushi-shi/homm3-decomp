@@ -16,6 +16,7 @@
 #include "va.h"
 
 #include <fstream>
+#include <map>
 #include <string>
 
 #include "forcefeedback.h"
@@ -23,12 +24,28 @@
 #include "imm_mouse.h"
 #include "resourcemanager.h"
 
+// ForceFeedback.cpp owns the Immersion state. Window moves and enclosure
+// construction use the same registry. The map's head pointer at 0x696d64
+// is at object +4 and the startup routine at 0x4b61b0 constructs the map.
+// The four initially null pointers follow the map at +0x1c, +0x20, +0x24
+// and +0x28 in VC6 and in retail. The unnamed namespace also preserves the
+// ESI project load in the 58-byte registered cleanup (0x4b6910).
+namespace {
+DATA(0x00696d60) std::map<CImmEnclosure*, RECT> g_enclosureRects;
+VA_COMPGEN(0x004b61f0, 0x6e, IMPLICIT_DTOR, map)
+DATA(0x00696d70) POINT g_immWindowOrigin;
+DATA(0x00696d7c) HWND g_immWindow = NULL;
+DATA(0x00696d80) CImmDevice* g_immDevice = NULL;
+DATA(0x00696d84) CImmProject* g_immProject = NULL;
+DATA(0x00696d88) CImmCompoundEffect* g_currentImmEffect = NULL;
+} // namespace
+
 // Inlined into the holder's destructor as retail's only copy: the erase
 // runs unconditionally on the enclosure key, and the delete is the
 // auto_ptr member's own scope exit, guarded by the flag at +0.
 inline force_feedback::t_enclosure::~t_enclosure()
 {
-    g_immEffectEntries.erase(m_enclosure.get());
+    g_enclosureRects.erase(m_enclosure.get());
 }
 
 namespace {
@@ -63,20 +80,6 @@ public:
 };
 
 } // unnamed namespace
-
-// .bss 0x696d60..0x696d90. The map is constructed by retail's own cinit
-// at 0x4b61b0 (excluded class, never claimed as source); its `_Nil` and
-// `_Nilrefs` statics live at 0x696d8c/0x696d90.
-DATA(0x00696d60)
-std::map<CImmEnclosure*, RECT> g_immEffectEntries;
-
-// The global's registered cleanup tail-calls this map destructor.
-VA_COMPGEN(0x004b61f0, 0x6e, IMPLICIT_DTOR, map)
-DATA(0x00696d70) POINT g_immWindowOrigin;
-DATA(0x00696d7c) HWND g_immWindow;
-DATA(0x00696d80) CImmDevice* g_immDevice;
-DATA(0x00696d84) CImmProject* g_immProject;
-DATA(0x00696d88) CImmCompoundEffect* g_immEffect;
 
 // COMDAT pairing: `??_Gt_create_failure`, the scalar deleting destructor of
 // the thrown failure type.
@@ -168,8 +171,8 @@ void immMouseWindowMoved()
 
     g_immWindowOrigin.x = origin.x;
     g_immWindowOrigin.y = origin.y;
-    for (std::map<CImmEnclosure*, RECT>::iterator it = g_immEffectEntries.begin();
-         it != g_immEffectEntries.end(); ++it) {
+    for (std::map<CImmEnclosure*, RECT>::iterator it = g_enclosureRects.begin();
+         it != g_enclosureRects.end(); ++it) {
         CImmEnclosure* enclosure = it->first;
         RECT* rect = &it->second;
         OffsetRect(rect, dx, dy);
@@ -184,10 +187,10 @@ unsigned char playImmEffect(const char* effectName, int count)
 {
     if (g_immProject == NULL)
         return 0;
-    if (g_immEffect != NULL)
-        g_immProject->DestroyEffect(g_immEffect);
-    g_immEffect = g_immProject->CreateEffect(effectName, NULL, 0);
-    return g_immEffect != NULL && g_immEffect->Start(count, 0) != 0;
+    if (g_currentImmEffect != NULL)
+        g_immProject->DestroyEffect(g_currentImmEffect);
+    g_currentImmEffect = g_immProject->CreateEffect(effectName, NULL, 0);
+    return g_currentImmEffect != NULL && g_currentImmEffect->Start(count, 0) != 0;
 }
 
 // One tracked enclosure. `new CImmEnclosure` lands in the auto_ptr member
@@ -215,7 +218,7 @@ force_feedback::t_enclosure::t_enclosure(const RECT* rect, long wallStiffness,
                                  | (outerWalls ? FEELIT_FSTIFF_OUTERANYWALL : 0),
                                  FEELIT_FCLIP_NONE, NULL, 0, 0))
         throw t_create_failure();
-    g_immEffectEntries.insert(std::make_pair(m_enclosure.get(), bounds));
+    g_enclosureRects.insert(std::make_pair(m_enclosure.get(), bounds));
 }
 
 VA_COMPGEN(0x004b6c30, 0x22, SCALAR_DELETING_DTOR, CImmEnclosure)

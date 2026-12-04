@@ -23,7 +23,6 @@
 #include "va.h"
 
 #include <IFC.h>
-#include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -35,27 +34,6 @@ SIZE(CImmMouse, 0x2c);
 SIZE(CImmEffect, 0xa4);
 SIZE(CImmEnclosure, 0xe0);
 SIZE(CImmProject, 0x10);
-
-// --- ForceFeedback.obj's own objects ---
-
-// The window origin the enclosure rectangles are kept relative to, and
-// the enclosure->rectangle map ImmMouseWindowMoved walks. Retail loads
-// the map's `_Head` at 0x696d64; VC6's Dinkumware map places that field
-// at object +4, which fixes the object base at 0x696d60.
-DATA(0x00696d60)
-extern std::map<CImmEnclosure*, RECT> g_immEffectEntries;
-// Retail 0x4b6260 passes 0x696d70 to ClientToScreen, which owns both
-// LONG coordinates. 0x4b6950 and 0x4b6a50 consume its x/y at +0/+4.
-DATA(0x00696d70) extern POINT g_immWindowOrigin;
-DATA(0x00696d7c) extern HWND g_immWindow;
-
-// The three singletons the initializer publishes: the mouse (handed out
-// as the device everywhere), the loaded project, and the effect currently
-// playing. playImmEffect destroys the previous effect before creating the
-// next, so the last is a single slot rather than a set.
-DATA(0x00696d80) extern CImmDevice* g_immDevice;
-DATA(0x00696d84) extern CImmProject* g_immProject;
-DATA(0x00696d88) extern CImmCompoundEffect* g_immEffect;
 
 // The class is declared here, not in ForceFeedback.cpp alone: the adventure
 // map window's Open (0x401400) catches `const t_enclosure::t_create_failure&`

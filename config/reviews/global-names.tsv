@@ -502,12 +502,12 @@ g_randomSignTextResource	no-compatible-dc-ref
 g_artifactEventText	proven	?gArtifactEvent@@3PAPBDA
 g_artifactEventTextResource	no-compatible-dc-ref	
 g_randomSignText	proven	?cRandomSignText@@3PAPBDA
-g_immEffectEntries	no-native-counterpart	
-g_immWindowOrigin	no-native-counterpart	
-g_immWindow	no-native-counterpart	
-g_immDevice	no-native-counterpart	
-g_immProject	no-native-counterpart	
-g_immEffect	no-native-counterpart	
+g_enclosureRects	no-native-counterpart		Windows 0x696d60 (0x4b61bc, 0x4b61e0, 0x4b699d, 0x4b6bb4, 0x4b6e79). Cinit constructs the map. The enclosure constructor inserts the CImmEnclosure pointer and screen rectangle. Window moves offset each rectangle before SetRect, and destruction erases the key. The IFC20 import identifies the Windows operation; the Dreamcast game has no Immersion interface.
+g_immWindowOrigin	no-native-counterpart		Windows 0x696d70 (0x4b6289, 0x4b6975, 0x4b6ac8). The initializer passes the POINT address to ClientToScreen. Window moves subtract both previous coordinates and store the new origin before relocating the tracked enclosures. The IFC20 import identifies the Windows operation; the Dreamcast game has no Immersion interface.
+g_immWindow	no-native-counterpart		Windows 0x696d7c (0x4b6292, 0x4b6956). The initializer saves its HWND. On a window move ClientToScreen receives this handle and a fresh POINT. The IFC20 import identifies the Windows operation; the Dreamcast game has no Immersion interface.
+g_immDevice	no-native-counterpart		Windows 0x696d80 (0x4b6690, 0x4b6938, 0x4b6b19). Initialization retains the allocated IFC20 mouse as the device. Enclosure creation passes it to Initialize and the cleanup dispatches the virtual deleting destructor. The IFC20 import identifies the Windows operation; the Dreamcast game has no Immersion interface.
+g_immProject	no-native-counterpart		Windows 0x696d84 (0x4b6698, 0x4b6910, 0x4b69f3). Initialization stores the loaded IFC20 project. Playback calls its CreateEffect and DestroyEffect. Cleanup closes and deletes the project. The IFC20 import identifies the Windows operation; the Dreamcast game has no Immersion interface.
+g_currentImmEffect	no-native-counterpart		Windows 0x696d88 (0x4b6a05, 0x4b6a28). playImmEffect destroys the previous compound effect, stores the result of CreateEffect and starts it through that slot. The IFC20 import identifies the Windows operation; the Dreamcast game has no Immersion interface.
 g_cannedRumours	proven	?cRandomTavernText@@3PAPBDA
 g_randomTownNames	no-compatible-dc-ref		Complete 0x6971a0 (TPickRandomTownName[9]) is referenced by 0x4caa70 game::ProcessOnMapTowns. Each faction owns a separate town-name picker used during random naming. No matching named data reference in game::ProcessOnMapTowns (DC 0xb69f4).
 g_randomTavernText	no-compatible-dc-ref	
