@@ -57,7 +57,7 @@ static const char* const g_aszUpgradeAllIcons[3] = {
 };
 
 DATA(0x0063eb4c)
-const float g_afUpgradeCostFactor[7] = {
+const float hill_fort_discount[7] = {
     0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f
 };
 
@@ -288,7 +288,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
                     get_upgrade_cost(baseType, upgraded, s.m_count, s.m_cost);
                 }
                 s.m_cost[GOLD] = static_cast<int>(
-                    s.m_cost[GOLD] * g_afUpgradeCostFactor[s.m_level]);
+                    s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
                 totalCost[GOLD] += s.m_cost[GOLD];
                 for (int r = 0; r < GOLD; r++) {
                     if (s.m_cost[r]) {

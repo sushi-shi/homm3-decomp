@@ -1279,7 +1279,7 @@ static long value_of_hill_fort(const hero* current_hero,
                          current_hero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
-            * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
+            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
 
         int resource;
         for (resource = 0; resource <= GOLD; ++resource) {
@@ -2680,7 +2680,7 @@ void AI_visit_hill_fort(hero* current_hero)
         get_upgrade_cost(creature, upgrade,
                          current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
-            * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
+            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
 
         int resource;
         for (resource = 0; resource <= GOLD; resource++) {
