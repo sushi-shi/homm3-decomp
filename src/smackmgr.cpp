@@ -735,9 +735,9 @@ unsigned char LoadSoundHeaders()
             GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
         return 0;
     }
-    ReadFile(SoundFile, &g_soundCount, sizeof(g_soundCount), &nread, NULL);
-    SoundHeader = new SoundHeaderStruct[g_soundCount + 2];
-    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * g_soundCount, &nread, NULL);
+    ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
+    SoundHeader = new SoundHeaderStruct[numSound + 2];
+    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread, NULL);
 
     if (g_videoGameState == GAME_CONTEXT_AB
         || g_videoGameState == GAME_CONTEXT_COMPLETE) {
@@ -749,9 +749,9 @@ unsigned char LoadSoundHeaders()
                 GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
             return 0;
         }
-        ReadFile(SoundFileCD, &g_soundCountCd, sizeof(g_soundCountCd), &nread, NULL);
-        SoundHeaderCD = new SoundHeaderStruct[g_soundCountCd + 2];
-        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * g_soundCountCd, &nread, NULL);
+        ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);
+        SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
+        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
     }
 
     strcpy(path, getDriveArchivePath().c_str());

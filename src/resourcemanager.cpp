@@ -210,8 +210,10 @@ DATA(0x0069d848) SoundHeaderStruct* SoundHeader;
 DATA(0x0069d850) SoundHeaderStruct* SoundHeaderCD;
 DATA(0x00682e84) HANDLE g_soundFileCampaign = INVALID_HANDLE_VALUE;
 DATA(0x0069d84c) SoundHeaderStruct* g_soundHeaderCampaign;
-DATA(0x0069e5a8) int g_soundCount;
-DATA(0x0069e5a4) int g_soundCountCd;
+// Loki h3maped's ResourceManager::GetSoundFile spells the two counts it
+// loops SoundHeader and SoundHeaderCD by: numSound and numSoundCD.
+DATA(0x0069e5a8) int numSound;
+DATA(0x0069e5a4) int numSoundCD;
 DATA(0x0069e5ac) int g_soundCountCampaign;
 
 // Retail CRT 0x5592b0 binds campaign, installed, then CD sound archives.
@@ -219,8 +221,8 @@ DATA(0x0069e500)
 TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
     TSoundHeaderDescriptor(&g_soundHeaderCampaign, &g_soundCountCampaign,
                            &g_soundFileCampaign),
-    TSoundHeaderDescriptor(&SoundHeader, &g_soundCount, &SoundFile),
-    TSoundHeaderDescriptor(&SoundHeaderCD, &g_soundCountCd, &SoundFileCD)
+    TSoundHeaderDescriptor(&SoundHeader, &numSound, &SoundFile),
+    TSoundHeaderDescriptor(&SoundHeaderCD, &numSoundCD, &SoundFileCD)
 };
 // The Libraries archive's CRT slot jumps over padding to this initializer.
 VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
