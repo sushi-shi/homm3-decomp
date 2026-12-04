@@ -60,8 +60,8 @@ BOOL TNewCampaignDlg::OnInitDialog()
     int numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns
                                                                     : kNumArmageddonsBladeCampaigns;
     for (int campaign = 0; campaign < numCampaigns; campaign++) {
-        if (g_campaignMapTraits[campaign].m_numRegions > 0)
-            _m_mapList.SetItemData(_m_mapList.AddString(g_campaignMapTraits[campaign].m_name), campaign);
+        if (akCampaignMapTraits[campaign].m_numRegions > 0)
+            _m_mapList.SetItemData(_m_mapList.AddString(akCampaignMapTraits[campaign].m_name), campaign);
     }
     int item;
     for (item = 0; _m_mapList.GetItemData(item) != _m_type; item++)
@@ -102,8 +102,8 @@ void TNewCampaignDlg::OnVersionRadio()
         }
     } else if (_m_version == eCampaignVersionArmageddonsBlade) {
         for (int campaign = kNumArmageddonsBladeCampaigns; campaign < kNumShadowOfDeathCampaigns; campaign++) {
-            if (g_campaignMapTraits[campaign].m_numRegions > 0)
-                _m_mapList.SetItemData(_m_mapList.AddString(g_campaignMapTraits[campaign].m_name), campaign);
+            if (akCampaignMapTraits[campaign].m_numRegions > 0)
+                _m_mapList.SetItemData(_m_mapList.AddString(akCampaignMapTraits[campaign].m_name), campaign);
         }
         _m_version = eCampaignVersionShadowOfDeath;
     }

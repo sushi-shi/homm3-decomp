@@ -77,8 +77,8 @@ enum { kMostPowerfulHero = -3, kGeneratedHero = -2 };
 // Spellings are the campaign editor's.
 enum { kWoodAndOre = -3, kRareResources = -2 };
 
-extern const TCampaignMapTraits (&g_campaignMapTraits)[21];
-extern TCampaignMapTraits::TRegionTraits* const g_campaignRegionTraits[21];
+extern const TCampaignMapTraits (&akCampaignMapTraits)[21];
+extern TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21];
 
 unsigned char InitializeCampaignMapTraitsTable();
 

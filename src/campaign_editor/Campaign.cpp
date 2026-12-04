@@ -20,7 +20,7 @@ class TCampaign::_TImpl {
 public:
     explicit _TImpl(int type);
 
-    unsigned int getNumScenarios() const { return g_campaignMapTraits[m_type].m_numRegions; }
+    unsigned int getNumScenarios() const { return akCampaignMapTraits[m_type].m_numRegions; }
 
     void setName(const string& newName);
     void setDescription(const string& newDescription);
@@ -526,7 +526,7 @@ TCampaign::_TImpl::_TImpl(int type)
     // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): reads the table
     // directly instead of the class's getNumScenarios(), which reads m_type
     // and measures 98.63%.
-    unsigned int numScenarios = g_campaignMapTraits[type].m_numRegions;
+    unsigned int numScenarios = akCampaignMapTraits[type].m_numRegions;
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
 }
 
@@ -570,7 +570,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
         if (!line.empty())
             throw TImportTextFailure();
         getline(stream, line);
-        if (line != pMap->m_name + " - " + g_campaignMapTraits[m_type].m_akRegionTraits[scenario].m_name)
+        if (line != pMap->m_name + " - " + akCampaignMapTraits[m_type].m_akRegionTraits[scenario].m_name)
             throw TImportTextFailure();
         getline(stream, line);
         if (!line.empty())
@@ -635,7 +635,7 @@ void TCampaign::_TImpl::exportText(ostream& stream, int version) const
         if (rScenario.getMap() == NULL)
             continue;
         const TCampaignScenarioMap* pMap = rScenario.getMap();
-        stream << '\n' << pMap->m_name << " - " << g_campaignMapTraits[m_type].m_akRegionTraits[scenario].m_name
+        stream << '\n' << pMap->m_name << " - " << akCampaignMapTraits[m_type].m_akRegionTraits[scenario].m_name
                << '\n' << '\n';
         {
             string regionDesc = rScenario.getRegionDesc();

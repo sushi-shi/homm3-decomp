@@ -2294,7 +2294,7 @@ static void applyCampaignMapHeader(
 // Region count of the campaign's map traits row. Name inferred.
 static inline int getCampaignRegionCount(int regionMap)
 {
-    return g_campaignMapTraits[regionMap].m_numRegions;
+    return akCampaignMapTraits[regionMap].m_numRegions;
 }
 
 // The region count and record offset go through getCampaignRegionCount and

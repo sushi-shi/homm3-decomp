@@ -581,7 +581,7 @@ public:
     // handle's own.
     TScenario& modifyScenario(int scenario);
     int getType() const;
-    const TCampaignMapTraits& getMapTraits() const { return g_campaignMapTraits[getType()]; }
+    const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
     const std::string& getName() const;
     const std::string& getDescription() const;
     bool getBDifficultyChoice() const;

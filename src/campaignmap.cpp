@@ -561,9 +561,10 @@ TCampaignMapTraits::TRegionTraits g_spRegionTraits[4] = {
     }
 };
 
+// Dreamcast spells this aCampaignMapTraitsImp (?aCampaignMapTraitsImp@?%E:\gamedcs\campaignmap.cpp64671830@@3PAUTCampaignMapTraits@@A); Complete changed the array length.
 DATA(0x00663538)
 // Dreamcast original: aCampaignMapTraitsImp.
-TCampaignMapTraits g_campaignMapTraitsImp[21] = {
+TCampaignMapTraits aCampaignMapTraitsImp[21] = {
     { NULL, NULL, 0, NULL },
     { NULL, "G1_bg.pcx", 3, g_good1RegionTraits },
     { NULL, "G2_bg.pcx", 4, g_good2RegionTraits },
@@ -589,12 +590,14 @@ TCampaignMapTraits g_campaignMapTraitsImp[21] = {
 
 } // namespace
 
+// Dreamcast spells this akCampaignMapTraits (?akCampaignMapTraits@@3AAY07$$CBUTCampaignMapTraits@@A); Complete changed the array length.
 DATA(0x00663688)
-const TCampaignMapTraits (&g_campaignMapTraits)[21] = g_campaignMapTraitsImp;
+const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
 
 // The region-name loader writes through this parallel pointer table.
+// Dreamcast spells this aaCampaignMapRegionTraits (aaCampaignMapRegionTraits); Complete changed the array length.
 DATA(0x0063bc50)
-TCampaignMapTraits::TRegionTraits* const g_campaignRegionTraits[21] = {
+TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
     NULL,
     g_good1RegionTraits,
     g_good2RegionTraits,
@@ -639,19 +642,19 @@ unsigned char InitializeCampaignMapTraitsTable()
     int textLine = 1;
     unsigned campaign;
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (g_campaignMapTraits[campaign].m_numRegions > 0) {
+        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
             strSize += strlen(textResource->GetText(textLine)) + 1;
             ++textLine;
         }
     }
 
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (g_campaignMapTraits[campaign].m_numRegions > 0) {
+        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
             while (strlen(textResource->GetText(textLine)) == 0)
                 ++textLine;
             ++textLine;
             for (unsigned region = 0;
-                 region < g_campaignMapTraits[campaign].m_numRegions;
+                 region < akCampaignMapTraits[campaign].m_numRegions;
                  ++region) {
                 strSize += strlen(textResource->GetText(textLine)) + 1;
                 ++textLine;
@@ -666,28 +669,28 @@ unsigned char InitializeCampaignMapTraitsTable()
     char* destination = campaignNames.get();
     textLine = 1;
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (g_campaignMapTraits[campaign].m_numRegions > 0) {
+        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
             const char* source = textResource->GetText(textLine);
             unsigned length = strlen(source) + 1;
             memcpy(destination, source, length);
-            g_campaignMapTraitsImp[campaign].m_name = destination;
+            aCampaignMapTraitsImp[campaign].m_name = destination;
             destination += length;
             ++textLine;
         }
     }
 
     for (campaign = 0; campaign < 21; ++campaign) {
-        if (g_campaignMapTraits[campaign].m_numRegions > 0) {
+        if (akCampaignMapTraits[campaign].m_numRegions > 0) {
             while (strlen(textResource->GetText(textLine)) == 0)
                 ++textLine;
             ++textLine;
             for (unsigned region = 0;
-                 region < g_campaignMapTraits[campaign].m_numRegions;
+                 region < akCampaignMapTraits[campaign].m_numRegions;
                  ++region) {
                 const char* source = textResource->GetText(textLine);
                 unsigned length = strlen(source) + 1;
                 memcpy(destination, source, length);
-                g_campaignRegionTraits[campaign][region].m_name = destination;
+                aaCampaignMapRegionTraits[campaign][region].m_name = destination;
                 destination += length;
                 ++textLine;
             }

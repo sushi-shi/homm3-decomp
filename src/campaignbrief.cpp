@@ -640,7 +640,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     }
 
     const TCampaignMapTraits& mapTraits =
-        g_campaignMapTraits[m_campaign->getRegionMap()];
+        akCampaignMapTraits[m_campaign->getRegionMap()];
     Widgets.push_back(new bitmapBorder16(
                     0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                     mapTraits.m_imageName, 0x800));
