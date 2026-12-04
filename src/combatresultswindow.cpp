@@ -25,9 +25,9 @@
 #include "winmgr.h"
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x006701a8) const char* g_combatResultMusic[6] = { "win battle", "losecombat", "defend castle", "retreat battle", "surrender battle", "losecastle" };
+DATA(0x006701a8) const char* combatMusicFile[6] = { "win battle", "losecombat", "defend castle", "retreat battle", "surrender battle", "losecastle" };
 
-DATA(0x00695014) int g_combatResult;
+DATA(0x00695014) int combatMusic;
 
 
 // Source-private in the Dreamcast compiland. Retail's destructor is the only
@@ -276,10 +276,10 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
         if (is_siege && myHero == defender) {
             videoId = 4;
-            g_combatResult = 2;
+            combatMusic = 2;
         } else {
             videoId = 0;
-            g_combatResult = 0;
+            combatMusic = 0;
         }
     } else if (myHero) {
         if (gbSurrenderWin)
@@ -290,16 +290,16 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->name);
         if (is_siege && myHero == defender) {
             videoId = 1;
-            g_combatResult = 5;
+            combatMusic = 5;
         } else if (gbSurrenderWin) {
             videoId = 3;
-            g_combatResult = 4;
+            combatMusic = 4;
         } else if (gbRetreatWin) {
             videoId = 2;
-            g_combatResult = 3;
+            combatMusic = 3;
         } else {
             videoId = 5;
-            g_combatResult = 1;
+            combatMusic = 1;
         }
     } else {
         if (gbSurrenderWin)
@@ -310,16 +310,16 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED]);
         if (is_siege) {
             videoId = 1;
-            g_combatResult = 5;
+            combatMusic = 5;
         } else if (gbSurrenderWin) {
             videoId = 3;
-            g_combatResult = 4;
+            combatMusic = 4;
         } else if (gbRetreatWin) {
             videoId = 2;
-            g_combatResult = 3;
+            combatMusic = 3;
         } else {
             videoId = 5;
-            g_combatResult = 1;
+            combatMusic = 1;
         }
     }
 

@@ -62,7 +62,7 @@ SIZE(TCombatResultsWindow, 0x4c);
 // writes it eight times, always paired with the video id it hands VideoOpen,
 // and the only other site in the image that touches it is command.obj's
 // DoVictory (0x477470), which reads it.
-extern int g_combatResult;
+extern int combatMusic;
 // Retail .data 0x6701a8, the six MP3 names the flag above selects,
 // READ FROM THE IMAGE in order: "win battle", "losecombat",
 // "defend castle", "retreat battle", "surrender battle", "losecastle" -
@@ -72,6 +72,6 @@ extern int g_combatResult;
 // soundManager::StartMP3; declared here beside its index rather than in
 // command.h because the two are one datum. Defined in
 // combatresultswindow.cpp.
-extern const char* g_combatResultMusic[6];
+extern const char* combatMusicFile[6];
 
 #endif  /* HOMM3_COMBATRESULTSWINDOW_H */

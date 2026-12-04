@@ -1839,7 +1839,7 @@ void combatManager::DoVictory(int winningGroup)
                 Heroes[0], Heroes[1], winningGroup, winningGroup,
                 combatTown != NULL, experience);
             gpSoundManager->StartMP3(
-                g_combatResultMusic[g_combatResult], 1, 1);
+                combatMusicFile[combatMusic], 1, 1);
             resultsWindow.DoModal();
         }
         if (Heroes[winningGroup]) {
@@ -1853,7 +1853,7 @@ void combatManager::DoVictory(int winningGroup)
             Heroes[0], Heroes[1], lastAliveSideIndex, winningGroup,
             combatTown != NULL, 0);
         gpSoundManager->StartMP3(
-            g_combatResultMusic[g_combatResult], 1, 1);
+            combatMusicFile[combatMusic], 1, 1);
         resultsWindow.DoModal();
     }
 
