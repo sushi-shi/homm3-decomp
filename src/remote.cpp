@@ -185,7 +185,7 @@ bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
 // Mac polls its native receive buffer here and calls the same low-level
 // dispatcher and queue helper; Windows uses DirectPlay receive/error state.
 // DC232/243 read the error through CDPlay::GetLastError; spelling either
-// m_hRes read as getLastError() costs VC6's QueueMsg deque expansion here
+// m_hRes read as GetLastError() costs VC6's QueueMsg deque expansion here
 // (100% -> 43.5%, or 53.7% for the test alone), so the field read stays.
 VA(0x00552b60, 0x24B)
 DC_ADDRESS(0x11bb9c, 0xec)

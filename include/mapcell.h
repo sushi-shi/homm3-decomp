@@ -1120,7 +1120,7 @@ public:
     // The DC declaration survives, but no body source location does.
     // Header ownership is provisional; no source order is claimed.
     // @dc-declaration-only: 0x345c
-    int getMapSize() const { return Size; }
+    int GetMapSize() const { return Size; }
     const NewmapCell* cell(int x, int y, int z) const;
     NewmapCell* cell(int x, int y, int z);
     NewmapCell* cell(type_point point);

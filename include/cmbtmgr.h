@@ -1459,7 +1459,7 @@ public:
     // DC publishes void(int,int,int); Complete's x86 body changes the result
     // to an unsigned-byte "pointer changed" flag. Its retail field/call graph
     // fixes the three arguments as mouse x, mouse y and combat hex.
-    unsigned char checkSetMouseDirection(int x, int y, int hex);
+    unsigned char CheckSetMouseDirection(int x, int y, int hex);
     // 0x476490 / 0x476bd0, the command.obj pair: GetCommand answers
     // "what would clicking this hex do", DoCommand performs it.
     int GetCommand(int newIndex);

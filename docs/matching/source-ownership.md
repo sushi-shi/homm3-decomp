@@ -255,7 +255,7 @@ A reviewed Windows return-interface change is also distinct from an unlocated
 implementation of the same declaration. An exact `win_only.tsv` row can admit
 that change only when both parsed return types are known and different, and
 the DC counterpart has no recovered body. For example, Complete's
-`checkSetMouseDirection` returns a pointer-change byte consumed by its caller,
+`CheckSetMouseDirection` returns a pointer-change byte consumed by its caller,
 whereas DC only declares a `void` method. An emitted or recovered DC body still
 needs its proper source owner. When only a matching declaration survives, an
 exact reviewed `win_only.tsv` entry can also document that the body's DC

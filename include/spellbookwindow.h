@@ -145,7 +145,7 @@ public:
         return ContextMask;
     }
     void GotoPage(int page);
-    int getPage();
+    int GetPage();
 
     // E:\gamedcs\SpellbookWindow.h:258
     DC_ADDRESS(0x14d36c, 0x1c)

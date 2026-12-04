@@ -870,11 +870,11 @@ public:
     void set_retaliation_count();
     int ValidAttack(int currIndex, int direction, int criteria,
                     int iLiteralIndex, int* testCellIndex) const;
-    void resetPath();
+    void ResetPath();
     unsigned char ValidPath(int destIndex, unsigned char bLiteralTest);
     // Original ValidFlight@@QBA_NH_N.
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
-    int validRange(int destIndex);
+    int ValidRange(int destIndex);
     inline long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
                             bool bIsShot);
     int Damage(int damage);
@@ -970,7 +970,7 @@ private:
     void do_fire_shield(long damage);
     void do_post_attack(army* target, int iDamage, int iKilled,
                         int total_life);
-    void doHydraAttack(int direction);
+    void DoHydraAttack(int direction);
     // DC find_flyer_attack_cell parameters are start/target and target.
     bool find_flyer_attack_cell(int start, int target) const;
     bool find_flyer_attack_cell(int target) const;

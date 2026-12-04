@@ -1484,7 +1484,7 @@ int game::SavePlayerData(TAbstractFile* outfile)
 // version to town::load. DC returns the element error unchanged, while the
 // game::Load caller maps any negative result to -1.
 MAC_ADDRESS(0x0cd368, 0xb4)
-int game::loadTownPool(TAbstractFile* infile, int saveVersion)
+int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
 {
     unsigned char townCount;
     int count = readValue(infile, townCount);
@@ -2769,7 +2769,7 @@ int game::Load(TAbstractFile* infile)
     if (LoadPlayerData(infile, saved.version) < 0)
         return -1;
 
-    if (loadTownPool(infile, saved.version) < 0)
+    if (LoadTownPool(infile, saved.version) < 0)
         return -1;
 
     if (LoadHeroPool(infile, saved.version) < 0)
@@ -7428,7 +7428,7 @@ void game::set_weekly_recruits(int playerPos)
 
 VA(0x004c86a0, 0xD5)
 MAC_ADDRESS(0x0df2e4, 0x164)
-void game::replaceRecruit(int playerPos, long recruitSlot)
+void game::replace_recruit(int playerPos, long recruitSlot)
 {
     THeroClass otherClass = kNumHeroClasses;
     playerData* pPlayer = &player[playerPos];
@@ -10216,7 +10216,7 @@ bool game::IsMultiplayer() const
 
 VA(0x004cecb0, 0x81)
 MAC_ADDRESS(0x0e7054, 0xc4)
-void game::resetGame(int difficulty, int campaignMap,
+void game::ResetGame(int difficulty, int campaignMap,
                      NewSMapHeader* defaultMapHeader)
 {
     for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex)

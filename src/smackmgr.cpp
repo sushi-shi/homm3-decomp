@@ -229,7 +229,7 @@ DATA(0x0069fe2c) VideoHeaderStruct* g_videoHeader3;
 DATA(0x0069fe54) static int g_insideNextFrame;       // DC insideNextFrame: reentry latch
 DATA(0x0069fe5c) bool SmackManager::g_playingSmacker;   // SmackDoFrame is allowed
 
-// Separate Smacker and Bink service tails, with canonical serviceSounds
+// Separate Smacker and Bink service tails, with canonical service_sounds
 // calls. The WinCE counterpart is a four-byte stub.
 VA(0x005971b0, 0x3B)
 DC_ADDRESS(0x14ac30, 0x4)
@@ -237,9 +237,9 @@ MAC_ADDRESS(0x25e3f8, 0x6c)
 void VideoSoundOnOff(int on)
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
-        gpSoundManager->serviceSounds();
+        gpSoundManager->service_sounds();
     else if (BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2)
-        gpSoundManager->serviceSounds();
+        gpSoundManager->service_sounds();
 }
 
 VA(0x005971f0, 0xD9)
@@ -308,7 +308,7 @@ void VideoClose()
 {
     while (g_videoPauseCount != 0)
         VideoResume();
-    gpSoundManager->serviceSounds();
+    gpSoundManager->service_sounds();
     SmackManager::CloseSmacker();
     BinkManager::CloseBink();
 }
@@ -813,7 +813,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     if (g_videoGameState == GAME_CONTEXT_AB) {
         for (i = 0; i < g_videoCount1; i++) {
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_videoFile1),
@@ -825,7 +825,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
     for (i = 0; i < g_videoCount2; i++) {
         if (strcmpi(g_videoHeader2[i].m_name, name) == 0) {
-            gpSoundManager->serviceSounds();
+            gpSoundManager->service_sounds();
             SetFilePointer(g_videoFile2, g_videoHeader2[i].m_offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_videoFile2),
                 flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -836,7 +836,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     if (g_videoFile3) {
         for (i = 0; i < g_videoCount3; i++) {
             if (strcmpi(g_videoHeader3[i].m_name, name) == 0) {
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 SetFilePointer(g_videoFile3, g_videoHeader3[i].m_offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_videoFile3),
@@ -849,7 +849,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_videoCount1; i++) {
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_videoFile1),
@@ -1013,7 +1013,7 @@ void NextSmackerFrame()
         if (SmackManager::g_playingSmack.m_smack && SmackManager::g_playingSmack.m_smack2) {
             if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
                 gpWindowManager->FadeScreen(1, 4, 0);
-            gpSoundManager->serviceSounds();
+            gpSoundManager->service_sounds();
             SmackClose(SmackManager::g_playingSmack.m_smack);
             SmackManager::g_playingSmack.m_smack = NULL;
             if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeInSecondTrack) {

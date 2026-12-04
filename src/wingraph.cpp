@@ -87,7 +87,7 @@ static void DDCleanUpWinGraphics();
 
 // DDCreatePrimary and DDSetupClipper are ordinary source-static helpers.
 // DC DDInitGraphics calls them at 231/247, on opposite sides of the pixel
-// format publication; inlined in ddInitGraphics, with v1 interfaces in place
+// format publication; inlined in DDInitGraphics, with v1 interfaces in place
 // of the port's Surface4 API. The WinCE DDSetupClipper body is empty, while
 // the PC clipper calls are live.
 // Original names: DDCreatePrimary, DDSetupClipper.
@@ -483,7 +483,7 @@ IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
 }
 
 // DC DDInitGraphics:248 and DDCleanUpWinGraphics:1524 retain these ordinary
-// source-static calls; inlined in ddInitGraphics/DDCleanUpWinGraphics.
+// source-static calls; inlined in DDInitGraphics/DDCleanUpWinGraphics.
 // DDSURFACEDESC (108 bytes) is the v1 API replacement for DC's
 // DDSURFACEDESC2. Original names: DDCreateMouseSurfaces,
 // DDReleaseMouseSurfaces; locals ddsd and color_key. DC:1256 calls RGBto16
@@ -1216,11 +1216,11 @@ VA(0x006014e0, 0x5)
 DC_ADDRESS(0x19a42c, 0x14)
 void InitGraphics()
 {
-    ddInitGraphics();
+    DDInitGraphics();
 }
 
 VA(0x006014f0, 0x32F)  // wrapper tail-jump + DirectDrawCreate lifecycle
-void ddInitGraphics()
+void DDInitGraphics()
 {
     if (g_winGraphBusy)
         return;
@@ -1413,7 +1413,7 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
         SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
     }
 
-    ddInitGraphics();
+    DDInitGraphics();
     g_winGraphBusy = 1;
 
     if (!gbClosingApp) {

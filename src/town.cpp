@@ -1861,7 +1861,7 @@ void town::hire(hero* new_hero, long player_id)
     player->resources[GOLD] -= gHeroGoldCost;
     PlaceInMap(heroId, player_id, true);
     GiveSpells(NULL);
-    gpGame->replaceRecruit(player_id, recruitSlot);
+    gpGame->replace_recruit(player_id, recruitSlot);
 }
 
 // Dreamcast town.cpp:2346 calls Town.h get_location while placing the hero.

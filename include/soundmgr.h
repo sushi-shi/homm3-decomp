@@ -169,7 +169,7 @@ public:
     void pauseSamples();          // 0x599c40, name provisional
     // WinCE defines the no-op service_sounds in SoundMgr.h:140. Complete's Miles
     // implementation is defined in soundmgr.cpp; see its platform evidence comment.
-    void serviceSounds();
+    void service_sounds();
 
     void SetMusicVolume();                              // 0x5994b0
     int ConvertVolume(int iVolumeValue, int iVolumeType);  // 0x5996c0

@@ -57,7 +57,7 @@ void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
 // BINKFILEHANDLE is Bink's counterpart of smackmgr's
 // SMACKOPEN_FROM_ARCHIVE and makes BinkOpen take the already-open archive
 // HANDLE in place of a file name.
-// Four serviceSounds calls; the Windows body is source-local to
+// Four service_sounds calls; the Windows body is source-local to
 // soundmgr.cpp, whose comment explains that visibility.
 VA(0x0044d5a0, 0x283)
 DC_ADDRESS(0x050a7c, 0x4)
@@ -75,7 +75,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
                 SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
                     FILE_BEGIN);
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_videoFile1),
                     binkOptions | BINKFILEHANDLE);
             }
@@ -85,7 +85,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     for (i = 0; i < g_videoCount2; i++) {
         if (strcmpi(g_videoHeader2[i].m_name, name) == 0) {
             SetFilePointer(g_videoFile2, g_videoHeader2[i].m_offset, NULL, FILE_BEGIN);
-            gpSoundManager->serviceSounds();
+            gpSoundManager->service_sounds();
             return BinkOpen(static_cast<const char*>(g_videoFile2),
                 binkOptions | BINKFILEHANDLE);
         }
@@ -96,7 +96,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
             if (strcmpi(g_videoHeader3[i].m_name, name) == 0) {
                 SetFilePointer(g_videoFile3, g_videoHeader3[i].m_offset, NULL,
                     FILE_BEGIN);
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_videoFile3),
                     binkOptions | BINKFILEHANDLE);
             }
@@ -108,7 +108,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
                 SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
                     FILE_BEGIN);
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_videoFile1),
                     binkOptions | BINKFILEHANDLE);
             }
@@ -227,7 +227,7 @@ void BinkManager::NextBinkFrame()
             if (playingBINK.m_bink && playingBINK.m_bink2) {
                 if (g_videoDescriptors[playingBINK.m_id].m_fadeOnAbort)
                     gpWindowManager->FadeScreen(1, 4, 0);
-                gpSoundManager->serviceSounds();
+                gpSoundManager->service_sounds();
                 BinkClose(playingBINK.m_bink);
                 playingBINK.m_bink = NULL;
                 video = playingBINK.m_bink2;

@@ -291,7 +291,7 @@ class CNewPlayerUpdateProc {
 public:
     CNewPlayerUpdateProc(unsigned long dpid);
     bool IsFinished();
-    void headerRequested(unsigned char flag, int number);
+    void HeaderRequested(unsigned char flag, int number);
     void HeaderConfirmed();
     virtual void Go();       // slot 0, 0x5789f0
     virtual void Tick();     // slot 1, 0x578a90
@@ -628,7 +628,7 @@ void StartMouseThread()
         gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         hEndMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
         if (hEndMouseThreadEvent) {
-            gpSoundManager->serviceSounds();
+            gpSoundManager->service_sounds();
             g_mouseThread = (HANDLE)_beginthreadex(
                 NULL, 0, ProcessMouse, NULL, 0, &threadId);
             if (!g_mouseThread) {
@@ -797,7 +797,7 @@ public:
     // DC 442/445 and Mac call SRandom before and inside a while loop; VC6
     // folds both forms to one call, but only this do-while's smaller inline
     // cost (cb 107 against 118) leaves handleNetMsg retail's budget.
-    void wait(unsigned long forWho, const char* text)
+    void Wait(unsigned long forWho, const char* text)
     {
         m_waitForDPID = forWho;
         SRand(GameTime::Get());
@@ -1536,7 +1536,7 @@ inline bool CNewPlayerUpdateProc::IsFinished() { return m_finished; }
 // Complete's expanded copy at 0x5892b0 queues flag/number by value instead
 // of the older port's allocated integer. This is the same ordinary helper,
 // visible in its owning TU; the manager calls it at DC line 1496.
-void CNewPlayerUpdateProc::headerRequested(unsigned char flag, int number)
+void CNewPlayerUpdateProc::HeaderRequested(unsigned char flag, int number)
 {
     SHeaderRequest req;
     req.m_flag = flag;
@@ -6560,13 +6560,13 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         break;
     case RS_GAME_TRANSMIT_PENDING: {
         CHostWaitDlg dlg;
-        dlg.wait(pNetMsg->m_dpidFrom, GameText->GetText(GENERAL_TEXT_RANDOM_MAP_GENERATING));
+        dlg.Wait(pNetMsg->m_dpidFrom, GameText->GetText(GENERAL_TEXT_RANDOM_MAP_GENERATING));
         HandleNetMsg(dlg.m_pNetMsg, cancel);
         break;
     }
     case RS_LAUNCHING_GAME: {
         CHostWaitDlg dlg;
-        dlg.wait(pNetMsg->m_dpidFrom, GameText->GetText(GENERAL_TEXT_HOST_PREPARING_GAME));
+        dlg.Wait(pNetMsg->m_dpidFrom, GameText->GetText(GENERAL_TEXT_HOST_PREPARING_GAME));
         HandleNetMsg(dlg.m_pNetMsg, cancel);
         break;
     }
@@ -6611,7 +6611,7 @@ void CNewPlayerUpdateMan::HeaderRequested(unsigned long dpid, unsigned char flag
 {
     CNewPlayerUpdateProc* pProc = GetProc(dpid);
     if (pProc)
-        pProc->headerRequested(flag, number);
+        pProc->HeaderRequested(flag, number);
 }
 
 VA(0x00589480, 0x44)

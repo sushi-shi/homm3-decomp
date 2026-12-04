@@ -319,7 +319,7 @@ evidence against replacing every goto mechanically.
 | System options handler | Full exit/redraw-flag rewrite | 94.3957% | 85.1339% |
 | Main menu | Set update flag before quit confirmation | 93.1746% | 92.2451% |
 | `slider::Main` | Direct handled-message return after break recovery | 100% | 99.9877% |
-| `checkSetMouseDirection` | Direct rejection return | 97.6434% | 93.7273% |
+| `CheckSetMouseDirection` | Direct rejection return | 97.6434% | 93.7273% |
 | `DoAdvCommand` | Guarded decrementing do/while | 83.3621% | 80.0299% |
 | `EarlySetup` | Conventional for scans or found flag | 95.3801% | 94.2515% |
 | `get_spell_work_chance` | Legal artifact selector plus resistance returns | 88.5071% | 83.1607% |
@@ -611,7 +611,7 @@ jumps, with three labels syntactically beginning a terminal return.
 | System-options handler | 2 | Preference-change result and positive accepted-command scope |
 | Main-menu handler | 1 | Confirmation result preserving the existing update assignments |
 | `TTradeResourceWindow::Update` | 1 | Ordinary `ComputeTradeRatios` and its three recovered output locals |
-| `checkSetMouseDirection` | 1 | One failure scope containing the separate quick/computer guards |
+| `CheckSetMouseDirection` | 1 | One failure scope containing the separate quick/computer guards |
 | `ValidateVictoryLossConditions` | 1 | Direct final return for a valid loss-condition town |
 | **Total** | **31** | **12 functions** |
 

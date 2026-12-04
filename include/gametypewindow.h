@@ -39,7 +39,7 @@ public:
     void DoModal();
 
 private:
-    void update(unsigned char loadGameMode);
+    void Update(unsigned char loadGameMode);
     widget* RolloverWidget;  // +0x4c retail (+68 DC widget* RolloverWidget)
 };
 SIZE(TGameTypeWindow, 0x50);

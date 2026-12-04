@@ -456,7 +456,7 @@ public:
     void Select(int which);
     void ClearSelected();
     void ResetMapAndDescription(int which);
-    void setHumanSlot();
+    void SetHumanSlot();
     void SetupCurrentTerritory();
     void UpdateAllyEnemyFlags();
     void updateDifficultyButtons();
@@ -469,7 +469,7 @@ private:
     friend int CampaignBriefHandler(message& msg);
     // The DC class type contains this private member in addition to the
     // same-named file-scope helper emitted by campaignbrief.obj.
-    void showTerritorySmacker(unsigned char evilPost);
+    void ShowTerritorySmacker(unsigned char evilPost);
     int convertID2HelpID(int id) const;
 };
 SIZE(TCampaignBrief::MapTextStruct, 0x18);

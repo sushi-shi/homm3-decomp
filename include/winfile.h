@@ -62,7 +62,7 @@ public:
     static bool Delete(const char* sFilename);
     bool Rename(char* oldName, char* newName);                      // dc 0x198508, no retail body
     bool SetAttribute(char* filename, FileAttribute fileAttribute);  // dc 0x198544, no retail body
-    FileAttribute getAttribute(char* filename);
+    FileAttribute GetAttribute(char* filename);
 
     virtual bool Close();
     virtual bool Open(const char* sFilename, FileMode mode);
@@ -76,13 +76,13 @@ public:
     virtual unsigned long GetPosition();
     virtual unsigned long GetLength();
 
-    char* getLastError();  // dc 0x1984d0, no retail body
+    char* GetLastError();  // dc 0x1984d0, no retail body
 
 protected:
     char sLastError[256];
     unsigned char open;
 
-    void updateError(char* errorText);  // dc 0x1984d8, no retail body
+    void UpdateError(char* errorText);  // dc 0x1984d8, no retail body
 
 private:
 
@@ -112,9 +112,9 @@ public:
     // Native FindFile/FindNext and Is* publics all encode bool (_N).
     bool FindFile(const char* fileName);  // dc 0x198778
     bool FindNext();                 // dc 0x19877c
-    void close();                             // dc 0x198798
-    unsigned long getLength();                // dc 0x1987bc
-    char* getFilename();                      // dc 0x1987d4
+    void Close();                             // dc 0x198798
+    unsigned long GetLength();                // dc 0x1987bc
+    char* GetFilename();                      // dc 0x1987d4
     bool IsReadOnly();               // dc 0x1987dc
     bool IsSystem();                 // dc 0x1987ec
     bool IsNormal();                 // dc 0x1987fc

@@ -3,6 +3,8 @@
 # (source = the Dreamcast procedure name at dc_offset); loki = an editor function whose Loki h3maped export proves it; hierarchy = an override renamed with the claimed virtual function
 # named by source; overload = an overload sibling of source renamed with it (one identifier in C++). definition = where
 # the definition was at the rename.
+# census = lane M native census (2026-12-04): the Dreamcast class body or roster names the method and the source spelled it
+# differently without a claim (source names the DC procedure, or the CodeView method when none was emitted).
 scope	former_name	dreamcast_name	dc_offset	status	via	source	definition
 	initializeCampaignMapTraitsTable	InitializeCampaignMapTraitsTable	0x5af64	renamed	claim	InitializeCampaignMapTraitsTable	src/campaignmap.cpp:624
 	initializeSpellTraits	InitializeSpellTraits	0x14e39c	renamed	claim	InitializeSpellTraits	src/spelldefs.cpp:194
@@ -3163,3 +3165,29 @@ THeroPropsSheet	_getPSecSkillsPage	getPSecSkillsPage		renamed	loki	Loki h3maped 
 THeroPropsSheet	_getPArtifactsPage	getPArtifactsPage		renamed	loki	Loki h3maped getPArtifactsPage__15THeroPropsSheet	include/editor/HeroPropsSheet.h:55
 TMapSpecsTimedEventsPage	_addToEventList	_addToEventListBox		renamed	loki	Loki h3maped _addToEventListBox__24TMapSpecsTimedEventsPageUi (body equal apart from GTK)	src/editor/MapSpecsTimedEventsPage.cpp:48
 TTownPropsTimedEventsPage	_addToEventList	_addToEventListBox		renamed	loki	Loki h3maped _addToEventListBox__25TTownPropsTimedEventsPageUi (body equal apart from GTK)	src/editor/TownPropsTimedEventsPage.cpp:41
+army	doHydraAttack	DoHydraAttack	-	renamed	census	DC CodeView method army::DoHydraAttack (no procedure: inline or never emitted)	include/army.h:973
+army	resetPath	ResetPath	-	renamed	census	DC CodeView method army::ResetPath (no procedure: inline or never emitted)	include/army.h:873
+army	validRange	ValidRange	-	renamed	census	DC CodeView method army::ValidRange (no procedure: inline or never emitted)	include/army.h:877
+CFindFile	close	Close	0x198798	renamed	census	DC procedure CFindFile::Close	include/winfile.h:115
+CFindFile	getLength	GetLength	0x1987bc	renamed	census	DC procedure CFindFile::GetLength	include/winfile.h:77
+CFindFile	getFilename	GetFilename	0x1987d4	renamed	census	DC procedure CFindFile::GetFilename	include/winfile.h:117
+File	getAttribute	GetAttribute	0x198548	renamed	census	DC procedure File::GetAttribute	include/winfile.h:65
+File	getLastError	GetLastError	0x1984d0	renamed	census	DC procedure File::GetLastError	include/winfile.h:79
+File	updateError	UpdateError	0x1984d8	renamed	census	DC procedure File::UpdateError	include/winfile.h:85
+CNewPlayerUpdateProc	headerRequested	HeaderRequested	0x148348	renamed	census	DC procedure CNewPlayerUpdateProc::HeaderRequested	src/singleselectionwindow.cpp:1539
+CNewPlayerUpdateMan	headerRequested	HeaderRequested	0x14886c	renamed	census	DC procedure CNewPlayerUpdateMan::HeaderRequested	src/singleselectionwindow.cpp:6610
+CHostWaitDlg	wait	Wait	0x1476dc	renamed	census	DC procedure CHostWaitDlg::Wait	src/singleselectionwindow.cpp:800
+combatManager	checkSetMouseDirection	CheckSetMouseDirection	-	renamed	census	DC CodeView method combatManager::CheckSetMouseDirection (no procedure: inline or never emitted)	src/command.cpp:588
+game	loadTownPool	LoadTownPool	0xa5a40	renamed	census	DC procedure game::LoadTownPool	src/game.cpp:1487
+game	replaceRecruit	replace_recruit	0xb4050	renamed	census	DC procedure game::replace_recruit	src/game.cpp:7431
+game	resetGame	ResetGame	0xbc418	renamed	census	DC procedure game::ResetGame	src/game.cpp:10219
+NewfullMap	getMapSize	GetMapSize	-	renamed	census	DC CodeView method NewfullMap::GetMapSize (no procedure: inline or never emitted)	include/mapcell.h:1123
+TCampaignBrief	setHumanSlot	SetHumanSlot	-	renamed	census	DC CodeView method TCampaignBrief::SetHumanSlot (no procedure: inline or never emitted)	include/campaignbrief.h:459
+TCampaignBrief	showTerritorySmacker	ShowTerritorySmacker	0x58774	renamed	census	DC procedure ShowTerritorySmacker (campaignbrief.obj; a class method in our source)	include/campaignbrief.h:472
+TCheatCode	getCode	GetCode	-	renamed	census	DC CodeView method TCheatCode::GetCode (no procedure: inline or never emitted)	include/game.h:2054
+TSeerHut	setRandomName	SetRandomName	0x12d084	renamed	census	DC procedure TSeerHut::SetRandomName	src/seerhut.cpp:2573
+TSpellbookWindow	getPage	GetPage	-	renamed	census	DC CodeView method TSpellbookWindow::GetPage (no procedure: inline or never emitted)	include/spellbookwindow.h:148
+soundManager	serviceSounds	service_sounds	0xe6ef4	renamed	census	DC procedure soundManager::service_sounds	src/soundmgr.cpp:676
+TGameTypeWindow	update	Update	-	renamed	census	DC CodeView method TGameTypeWindow::Update (no procedure: inline or never emitted)	include/gametypewindow.h:42
+	ddInitGraphics	DDInitGraphics	0x198bcc	renamed	census	DC procedure DDInitGraphics	src/wingraph.cpp:1223
+	doCampaignWindow	DoCampaignWindow	0xe15b0	renamed	census	DC procedure DoCampaignWindow	src/kb.cpp:1676

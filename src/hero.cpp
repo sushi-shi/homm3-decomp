@@ -766,7 +766,7 @@ void hero::hire(int iPlayer, type_point point)
     player->resources[GOLD] =
         player->resources[GOLD] - gHeroGoldCost;
     PlaceInMap(iPlayer, point, true);
-    gpGame->replaceRecruit(iPlayer, recruitSlot);
+    gpGame->replace_recruit(iPlayer, recruitSlot);
 }
 
 // Dreamcast hero.cpp:569 calls Hero.h's obscure_cell wrapper.

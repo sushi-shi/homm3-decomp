@@ -23,7 +23,7 @@ DATA(0x0069ca22) static unsigned char InUpdate;
 // LoadFrame's DirectDraw targets. Its channel masks belong to wingraph's
 // complete DDPIXELFORMAT object, shared through the RGBto16 helper.
 // DC's MouseSurface family uses Surface4/DDSURFACEDESC2. Complete instead
-// creates all three through IDirectDraw::CreateSurface in ddInitGraphics
+// creates all three through IDirectDraw::CreateSurface in DDInitGraphics
 // (0x6014f0 +0x21d/+0x2bd/+0x310), without QueryInterface. They are v1
 // surfaces, matching LoadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
 // was an incorrect cross-platform type bridge, not an SDK size exception.

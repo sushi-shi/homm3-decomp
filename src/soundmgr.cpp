@@ -541,7 +541,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
         sPtr->memSample.memHSample = handle;
         LeaveCriticalSection(&section_sound_call);
 
-        gpSoundManager->serviceSounds();
+        gpSoundManager->service_sounds();
         return handle;
     }
     return NULL;
@@ -634,7 +634,7 @@ void launch_sample(const char* sample_name, int max_time, int channel)
     launched->m_sample2.resSample->memSample.memCindex = channel;
     launched->m_sample2.playSample =
         gpSoundManager->MemorySample(launched->m_sample2.resSample);
-    gpSoundManager->serviceSounds();
+    gpSoundManager->service_sounds();
     if (!g_shutDownDone)
         _beginthread(waitEndSampleThread, 0, launched);
 }
@@ -673,7 +673,7 @@ void __cdecl waitEndSampleThread(void* arglist)
 // header attribution remains recorded in dc_only.tsv.
 VA(0x0059a7d0, 0x51)
 MAC_ADDRESS(0x219268, 0x20)
-void soundManager::serviceSounds()
+void soundManager::service_sounds()
 {
     EnterCriticalSection(&section_sound_call);
     AIL_serve();

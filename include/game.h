@@ -1331,7 +1331,7 @@ public:
 
 private:
     int LoadGarrisonPool(TAbstractFile* infile, int saveVersion);
-    int loadTownPool(TAbstractFile* infile, int saveVersion);
+    int LoadTownPool(TAbstractFile* infile, int saveVersion);
     int LoadPlayerData(TAbstractFile* infile, int saveVersion);
     int LoadHeroPool(TAbstractFile* infile, int saveVersion);
     int SavePlayerData(TAbstractFile* outfile);
@@ -1391,11 +1391,11 @@ private:
 
 public:
     void RandomizeHeroPool();
-    void replaceRecruit(int playerPos, long recruitSlot);
+    void replace_recruit(int playerPos, long recruitSlot);
     bool GrowCoverOfDarkness();
     void InitNewGame(int difficulty, int campaignMap,
                      NewSMapHeader* mapHeader, TAbstractFile* infile);
-    void resetGame(int difficulty, int campaignMap, NewSMapHeader* defaultMapHeader);
+    void ResetGame(int difficulty, int campaignMap, NewSMapHeader* defaultMapHeader);
 
 private:
     int Save(TAbstractFile* outfile);  // 0x4be3f0
@@ -2051,7 +2051,7 @@ public:
     {
         return strcmpi(code, arg) == 0;
     }
-    const char* getCode() const;
+    const char* GetCode() const;
 
 private:
     void encode(const char* _code);

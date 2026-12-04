@@ -4861,7 +4861,7 @@ int townManager::Main(message& msg)
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     bool msgReceived;
 
-    gpSoundManager->serviceSounds();
+    gpSoundManager->service_sounds();
     if (g_turnDuration.IsExpired())
         return ExitTownManager(msg);
     if (gbRemoteOn) {

@@ -585,7 +585,7 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // after both. Keep the Mac-exact named components until that lifetime is found.
 VA(0x00474a00, 0x198)
 MAC_ADDRESS(0x082cb0, 0x1e8)  // anchor-fields combatDirections/field_132d8 + SetPointer, dc member type 0x4c8e
-unsigned char combatManager::checkSetMouseDirection(int x, int y, int hex)
+unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
 {
     int yDifference;
     int direction;
@@ -943,7 +943,7 @@ int combatManager::ProcessCombatMsg(message& msg)
         // updates require a changed cell.
         if (gridIndex == lastCellIndex && gridIndex != -1) {
             if (combatCommand == SELECT_ATTACK)
-                pointerChanged = checkSetMouseDirection(mouseX, mouseY,
+                pointerChanged = CheckSetMouseDirection(mouseX, mouseY,
                                                         gridIndex);
         } else {
             if (gridIndex != lastCellIndex) {
@@ -1026,7 +1026,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             last_attack_cursor = CBT_ARROW_POINTER;
             if (combatCommand == SELECT_ATTACK) {
                 SetCombatDirections(gridIndex);
-                pointerChanged = checkSetMouseDirection(mouseX, mouseY,
+                pointerChanged = CheckSetMouseDirection(mouseX, mouseY,
                                                         gridIndex);
             } else if (combatCommand == SELECT_CREATURE_SPELL) {
                 gpMouseManager->SetPointer(0, mouseManager::SPELL_SET);

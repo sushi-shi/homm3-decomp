@@ -877,7 +877,7 @@ void LostGame()
     gpSoundManager->StartMP3("UltimateLose", 1, 1);
     for (int i = 0; i < 3; i++) {
         Sleep(500);
-        gpSoundManager->serviceSounds();
+        gpSoundManager->service_sounds();
     }
     gpInputManager->Flush();
     if (VideoNeedsUpdate())
@@ -910,7 +910,7 @@ void LostGame()
     gpWindowManager->FadeScreen(1, 4, 0);
     int status;
     do {
-        gpSoundManager->serviceSounds();
+        gpSoundManager->service_sounds();
         Sleep(100);
         // Complete calls the Miles stream-status import here (Mac calls
         // MusicPlaying).
@@ -958,8 +958,8 @@ bool SaveGame(bool bCampaignWinMode);
 static void ShowCongrats(int hsType);
 
 static int DoNewGame();
-static unsigned char doCampaignWindow();
-static int doCampaignWindow(bool newGame, int campaignSet);
+static unsigned char DoCampaignWindow();
+static int DoCampaignWindow(bool newGame, int campaignSet);
 static int DoSinglePlayerWindow();
 static int DoMultiPlayerWindow();
 static int DoLoadGame();
@@ -1304,11 +1304,11 @@ int oldmain()
             memcpy(alignment, gpGame->sSetup.alignment, sizeof(alignment));
 
             if (gbInCampaign)
-                gpGame->resetGame(gpGame->sSetup.difficulty,
+                gpGame->ResetGame(gpGame->sSetup.difficulty,
                                   gpGame->sCampaign.iCurMap,
                                   &gpGame->sMapHeader);
             else
-                gpGame->resetGame(gpGame->sSetup.difficulty, 0, NULL);
+                gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
                 // Original lifetime defect: retail +0x10dd destroys the
@@ -1488,7 +1488,7 @@ int oldmain()
                         gpHighScoreManager->ViewHiScore();
                     }
                     if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
-                        if (doCampaignWindow(false, nextCampaign)) {
+                        if (DoCampaignWindow(false, nextCampaign)) {
                             gbGameOver = 0;
                             g_runStartEventsOnEntry = 1;
                             goto runGame;
@@ -1498,7 +1498,7 @@ int oldmain()
                                == g_gameResultCampaignMapScored
                            && campaign.CampaignComplete()) {
                     if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
-                        doCampaignWindow(false, nextCampaign);
+                        DoCampaignWindow(false, nextCampaign);
                     }
                 } else {
                     TCampaignBrief campaignBriefWindow(false, false);
@@ -1580,7 +1580,7 @@ static int DoNewGame()
             break;
 
         case TGameTypeWindow::CAMPAIGN_ID:
-            if (doCampaignWindow())
+            if (DoCampaignWindow())
                 exitNewGame = 1;
             else
                 gbInCampaign = false;
@@ -1613,7 +1613,7 @@ static int DoNewGame()
             gConfig.bCombatShowMouseHex = 1;
             gConfig.iCombatGridLevel = 1;
 
-            gpGame->resetGame(0, 0, NULL);
+            gpGame->ResetGame(0, 0, NULL);
             IncProgressBar(true);
 
             gpGame->player[0].isLocal = 1;
@@ -1673,7 +1673,7 @@ static int DoNewGame()
 // the campaign-set front end below retail's 30 blocks and 44 calls; a common
 // recomputed return adds two comparison blocks. An int/byte return is flat.
 MAC_ADDRESS(0x10fca0, 0xc8)
-static int doCampaignWindow(bool newGame, int campaignSet)
+static int DoCampaignWindow(bool newGame, int campaignSet)
 {
     gbInCampaign = true;
     while (1) {
@@ -1694,7 +1694,7 @@ static int doCampaignWindow(bool newGame, int campaignSet)
     }
 }
 
-// Mac retains doCampaignWindow(true, set) in all three campaign-set arms
+// Mac retains DoCampaignWindow(true, set) in all three campaign-set arms
 // (0x111108, 0x111130, 0x111158). Each cancellation reopens the campaign
 // video after the helper returns; keep that caller operation separate.
 // Retail's set-window object occupies 0x50 bytes: the modal object sits at
@@ -1704,7 +1704,7 @@ static int doCampaignWindow(bool newGame, int campaignSet)
 // (99.77/99.89%) and a named switch selector are flat or lower.
 VA(0x004f00a0, 0x3EE)
 MAC_ADDRESS(0x111028, 0x264)
-static unsigned char doCampaignWindow()
+static unsigned char DoCampaignWindow()
 {
     unsigned char exitCampaigns = 0;
 
@@ -1721,7 +1721,7 @@ static unsigned char doCampaignWindow()
         switch (gpWindowManager->dialogReturn) {
         case TCampaignSetWindow::CAMPAIGN_SET_SOD_ID: {
             VideoPause();
-            if (doCampaignWindow(true, 2))
+            if (DoCampaignWindow(true, 2))
                 return 1;
             openCampaignVideo();
             break;
@@ -1729,7 +1729,7 @@ static unsigned char doCampaignWindow()
 
         case TCampaignSetWindow::CAMPAIGN_SET_AB_ID: {
             VideoPause();
-            if (doCampaignWindow(true, 1))
+            if (DoCampaignWindow(true, 1))
                 return 1;
             openCampaignVideo();
             break;
@@ -1737,7 +1737,7 @@ static unsigned char doCampaignWindow()
 
         case TCampaignSetWindow::CAMPAIGN_SET_ROE_ID: {
             VideoPause();
-            if (doCampaignWindow(true, 0))
+            if (DoCampaignWindow(true, 0))
                 return 1;
             openCampaignVideo();
             break;

@@ -165,7 +165,7 @@ public:
     // its revised name selection in place (see src/seerhut.cpp). Removing
     // the declaration shifts C1 handles in its 64 includers (army::do_attack
     // 99.9616 -> 99.9232%, armyGroup::get_morale_description byte movement).
-    static void setRandomName(TSeerHut& thisHut);
+    static void SetRandomName(TSeerHut& thisHut);
     // Dreamcast supplies the surviving public name/signature; retail's
     // Complete-era body replaces the monolith with the virtual quest family.
     void DoSeerEvent(hero* current_hero, bool human_player);

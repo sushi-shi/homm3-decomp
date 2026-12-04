@@ -1294,7 +1294,7 @@ current results after the calls are corrected.
 
 The video-caller experiment compared the sound guard, resume guard
 and pause-draining loop while retaining the ordinary `VideoSoundOnOff`,
-`VideoResume` and `VideoClose` calls. The shared `serviceSounds` body stays
+`VideoResume` and `VideoClose` calls. The shared `service_sounds` body stays
 inline in its proven `soundmgr.h` owner. The PC retail bodies prove the
 four-handle sound predicate, zero-count protection, decrement-before-resume
 transition and sound/Smacker/Bink close order; Dreamcast's port stubs provide
@@ -1321,7 +1321,7 @@ leaves `openSmackerVideo` unchanged. The resume-guard-only control gives `openSm
 more fuzzy-weighted retail bytes across the two functions. No new exact
 function is claimed. The historical 100% peaks remain recovery leads.
 
-The named sequence still shows two expanded `serviceSounds` operations in
+The named sequence still shows two expanded `service_sounds` operations in
 `VideoClose` where retail calls them; the final `closeBinkVideo` tail call
 and the four indirect video-library calls agree. The current source-labelled
 `openSmackerVideo` comparison first diverges at its first `VideoClose` site. These
@@ -1427,7 +1427,7 @@ construction behavior; it is not an x86 ABI model.
 The sound-service experiment took all 51 header-dependent TUs
 from compiler dependency records. Context `bf4bbe51a427f361ce69`, reproduced
 candidate `7173bdb9b7e2604dc1808b27`, captures the stream after `AIL_serve` and
-nests the three real state guards. `serviceSounds` stays inline in SoundMgr.h
+nests the three real state guards. `service_sounds` stays inline in SoundMgr.h
 and its retained body stays exact. DC 0xe6ef4 is a WinCE stub proving source
 ownership; the nonempty PC behavior comes from retail 0x59a7d0. `openSmackerVideo`
 rises from 67.8147% to 94.1120%, with every other tracked score holding across
@@ -1456,7 +1456,7 @@ shared spell-effect tails. The filter's first remaining difference is the
 vector-base load before its first allocation and the append argument's stack
 slot (-0x24 versus -0x20). `openSmackerVideo` now retains both early sound-service
 calls, as retail does; its later expanded `VideoSoundOnOff` still leaves a
-`serviceSounds` call where retail calls that ordinary helper. Source-labelled
+`service_sounds` call where retail calls that ordinary helper. Source-labelled
 comparison first differs at the Smacker-handle guard. These specific residuals
 remain recovery leads; equal call totals are not evidence of equal boundaries.
 
