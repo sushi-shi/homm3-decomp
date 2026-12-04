@@ -88,4 +88,8 @@ recovered:
   above); their functions are exact and the natural forms measure lower.
   They stay with their comments.
 - `hero.h` `get_value_of_knowledge` / `get_value_of_power` `__forceinline`:
-  not probed in this pass (hero.h has about a hundred includers).
+  removed by lane C3 (2026-12-04). Their only callers (philai, ai_player)
+  compile to identical objects as plain in-class inline accessors, and so do
+  all 73 units that include hero.h; no native evidence asked for forced
+  inlining (the Dreamcast out-of-line copies at 0x037dcc/0x037dd4 are
+  ordinary emitted inlines).
