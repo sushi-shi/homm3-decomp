@@ -1,0 +1,17 @@
+# Reviewed bare literals that stay numbers: homm3 constants --literals hides the
+# literals a row keeps (--kept lists them, --stale-reviews lists rows that keep
+# nothing). Columns are tab-separated; every field but the reason is an fnmatch
+# glob: file, context (bound, size, dimension, template), spelling (the literal
+# as written), detail (the stripped source line). The first matching row wins.
+# Decisions and families: docs/cleanup/enums-constants.md, "Bare literals".
+file	context	spelling	detail	reason
+*	dimension	*	*[Pp]adding*	struct padding: the byte count between two retail fields, fixed by the layout offsets
+*	dimension	*	*m_pad[0-9A-Fa-f]*	struct padding: the byte count between two retail fields, fixed by the layout offsets
+*	dimension	*	*[Rr]eserved*	reserved bytes of a retail layout or file record, fixed by the layout offsets
+*	dimension	*	*_m_unknown*	bytes of a retail layout whose role is unrecovered, fixed by the layout offsets
+*	dimension	*	*[Uu]nknown*[[]*	bytes of a retail layout whose role is unrecovered, fixed by the layout offsets
+*	dimension	*	*[Uu]nused*[[]*	unused bytes of a retail layout, fixed by the layout offsets
+*	dimension	*	char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
+*	dimension	*	static char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
+*	dimension	*	extern char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
+*	dimension	*	DATA(*) char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame

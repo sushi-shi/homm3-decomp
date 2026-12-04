@@ -4,7 +4,8 @@ import tempfile
 import unittest
 
 from homm3.analysis.constants import (
-    Entry, Index, evaluate, parse_int, resolve, scan_literals, scan_source)
+    Entry, Index, Literal, evaluate, load_reviewed, parse_int, partition, resolve,
+    scan_literals, scan_source)
 
 
 def _entries(source, path="x.h"):
@@ -148,6 +149,55 @@ class LiteralTests(unittest.TestCase):
             row = next(r for r in rows if r.line == 4)
             self.assertEqual([e.kind for e in row.candidates],
                              ["enumerator", "const", "define"])
+
+
+def _literal(path, context, text, source):
+    return Literal(path, 1, text, int(text, 0), context, 2, [], [], source)
+
+
+class ReviewedTests(unittest.TestCase):
+    HEADER = "file\tcontext\tspelling\tdetail\treason\n"
+
+    def _load(self, body):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "literals.tsv"
+            path.write_text("# comment\n" + self.HEADER + body)
+            return load_reviewed(path)
+
+    def test_rows_and_errors(self):
+        keeps, errors = self._load(
+            "src/*.cpp\tdimension\t*\tchar m_pad*\tstruct padding\n"
+            "src/a.cpp\tbound\t8\t*\n"
+            "src/a.cpp\tbound\t8\t*\t*\n")
+        self.assertEqual(len(keeps), 1)
+        self.assertEqual(keeps[0].line, 3)
+        self.assertEqual(len(errors), 2)
+
+    def test_bad_header(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "literals.tsv"
+            path.write_text("file\tspelling\n")
+            keeps, errors = load_reviewed(path)
+        self.assertEqual(keeps, [])
+        self.assertEqual(len(errors), 1)
+
+    def test_missing_table_is_empty(self):
+        self.assertEqual(load_reviewed(Path("/nonexistent/literals.tsv")), ([], []))
+
+    def test_partition_first_match_and_stale(self):
+        keeps, errors = self._load(
+            "src/a.cpp\tdimension\t*\tchar m_pad*\tpadding\n"
+            "src/*\t*\t0x10\t*\tsixteen\n"
+            "src/b.cpp\t*\t*\t*\tnothing here\n")
+        self.assertEqual(errors, [])
+        pad = _literal("src/a.cpp", "dimension", "3", "char m_pad[3];")
+        sixteen = _literal("src/a.cpp", "bound", "0x10", "if (i < 0x10)")
+        other = _literal("src/a.cpp", "bound", "16", "if (i < 16)")
+        open_rows, kept, stale = partition([pad, sixteen, other], keeps)
+        self.assertEqual(open_rows, [other])
+        self.assertEqual([(lit.text, keep.reason) for lit, keep in kept],
+                         [("3", "padding"), ("0x10", "sixteen")])
+        self.assertEqual([row.reason for row in stale], ["nothing here"])
 
 
 if __name__ == "__main__":

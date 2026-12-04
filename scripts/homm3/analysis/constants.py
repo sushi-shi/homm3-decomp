@@ -31,7 +31,21 @@ Queries
         literal array dimension repeated by another declaration of that
         array, or a bound equal to a count-like constant (score 2); any
         other literal with a candidate name scores 1. Annotation macros (VA, DATA, SIZE, ...)
-        and the definitions themselves are not reported.
+        and the definitions themselves are not reported. Literals a row of
+        config/reviews/literals.tsv keeps numeric are left out of the list
+        and counted as kept; --kept lists them with their reasons and
+        --stale-reviews lists rows that keep nothing.
+
+Reviewed literals
+-----------------
+config/reviews/literals.tsv records the ranked literals that were reviewed
+and stay numbers (table data, arithmetic, file-format columns, pixel
+geometry, struct padding, ...). Columns, tab-separated, every field but the
+reason an fnmatch glob: file, context (bound/size/dimension/template),
+spelling (the literal as written), detail (the stripped source line), then
+the reason. The first matching row keeps a literal. A literal that becomes
+a name drops out of the scan by itself; a row that then keeps nothing is
+stale and should be deleted.
 
 Name a coupled count with an enumerator: in its domain enum when the
 original enum carries it (Dreamcast's kNum... members), otherwise in a small
@@ -55,9 +69,13 @@ from pathlib import Path
 import re
 import sys
 
+from fnmatch import fnmatchcase
+
 from homm3.core.cpp_tokens import tokens as _lex
 
 CACHE_NAME = "constants-index.pickle"
+REVIEWED = Path("config") / "reviews" / "literals.tsv"
+REVIEWED_FIELDS = ("file", "context", "spelling", "detail", "reason")
 ORIGINS = ("tree", "dc", "nh3api")
 CACHE_VERSION = 2
 
@@ -806,6 +824,72 @@ def scan_literals(index: Index, root: Path, files: list[Path], *, minimum: int =
     return results
 
 
+@dataclass(frozen=True)
+class Keep:
+    """A config/reviews/literals.tsv row: globs over a literal's file,
+    context, spelling and stripped source line, and why it stays numeric."""
+    line: int
+    file: str
+    context: str
+    spelling: str
+    detail: str
+    reason: str
+
+    def matches(self, literal: Literal) -> bool:
+        return (fnmatchcase(literal.path, self.file)
+                and fnmatchcase(literal.context, self.context)
+                and fnmatchcase(literal.text, self.spelling)
+                and fnmatchcase(literal.source, self.detail))
+
+
+def load_reviewed(path: Path) -> tuple[list[Keep], list[str]]:
+    """Rows of the reviewed-literal table and its format errors. Lines
+    starting with `#` are comments; the first non-comment line is the
+    header."""
+    keeps: list[Keep] = []
+    errors: list[str] = []
+    if not path.is_file():
+        return keeps, errors
+    header_seen = False
+    for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not text.strip() or text.startswith("#"):
+            continue
+        parts = text.split("\t")
+        if not header_seen:
+            header_seen = True
+            if tuple(parts) != REVIEWED_FIELDS:
+                errors.append(f"{path.name}:{number}: header must be "
+                              + "\t".join(REVIEWED_FIELDS))
+            continue
+        if len(parts) != len(REVIEWED_FIELDS):
+            errors.append(f"{path.name}:{number}: expected "
+                          f"{len(REVIEWED_FIELDS)} tab-separated fields")
+            continue
+        keep = Keep(number, *parts)
+        if not keep.reason.strip() or keep.reason.strip() == "*":
+            errors.append(f"{path.name}:{number}: a kept literal needs a reason")
+            continue
+        keeps.append(keep)
+    return keeps, errors
+
+
+def partition(literals: list[Literal], keeps: list[Keep]
+              ) -> tuple[list[Literal], list[tuple[Literal, Keep]], list[Keep]]:
+    """Open literals, kept literals with the row keeping each, and the rows
+    that keep nothing."""
+    open_rows: list[Literal] = []
+    kept: list[tuple[Literal, Keep]] = []
+    used: set[int] = set()
+    for literal in literals:
+        keep = next((row for row in keeps if row.matches(literal)), None)
+        if keep is None:
+            open_rows.append(literal)
+        else:
+            kept.append((literal, keep))
+            used.add(keep.line)
+    return open_rows, kept, [row for row in keeps if row.line not in used]
+
+
 # --------------------------------------------------------------------------
 # CLI
 
@@ -851,6 +935,10 @@ def main(argv=None) -> int:
                         help="maximum rows per query (0 = all)")
     parser.add_argument("--all-names", action="store_true",
                         help="--literals: print every candidate, not the first six")
+    parser.add_argument("--kept", action="store_true",
+                        help="--literals: list the reviewed literals kept numeric instead")
+    parser.add_argument("--stale-reviews", action="store_true",
+                        help="--literals: list reviewed-table rows that keep nothing")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
 
@@ -872,6 +960,8 @@ def main(argv=None) -> int:
         rows = sorted(index.names(needle, origins), key=lambda e: (e.origin, e.qualified))
         payload[f"name:{needle}"] = clip(rows)
     literals = None
+    kept: list[tuple[Literal, Keep]] = []
+    stale: list[Keep] = []
     if args.literals:
         files = tree_files(root)
         if args.file:
@@ -880,6 +970,14 @@ def main(argv=None) -> int:
                      if any(p.resolve() == w or w in p.resolve().parents for w in wanted)]
         literals = [r for r in scan_literals(index, root, files, minimum=args.min_value)
                     if r.score >= args.min_score]
+        keeps, errors = load_reviewed(root / REVIEWED)
+        for error in errors:
+            print(f"warning: {error}", file=sys.stderr)
+        literals, kept, stale = partition(literals, keeps)
+        if args.file:
+            stale = []   # a partial scan cannot tell which rows keep nothing
+        if args.kept:
+            literals = [literal for literal, _ in kept]
         if origins:
             for row in literals:
                 row.candidates = [e for e in row.candidates if e.origin in origins]
@@ -892,9 +990,14 @@ def main(argv=None) -> int:
         out = {key: [asdict(e) | {"label": e.label()} for e in rows]
                for key, rows in payload.items()}
         if literals is not None:
+            reasons = {id(literal): keep.reason for literal, keep in kept}
             out["literals"] = [{**{k: v for k, v in asdict(r).items() if k != "candidates"},
-                                "candidates": [e.label() + f" ({e.origin})" for e in r.candidates]}
+                                "candidates": [e.label() + f" ({e.origin})" for e in r.candidates],
+                                **({"kept": reasons[id(r)]} if id(r) in reasons else {})}
                                for r in literals]
+            out["kept"] = len(kept)
+            if args.stale_reviews:
+                out["stale_reviews"] = [asdict(row) for row in stale]
         json.dump(out, sys.stdout, indent=1)
         print()
         return 0
@@ -904,7 +1007,17 @@ def main(argv=None) -> int:
         for entry in rows:
             print(_format_entry(entry))
     if literals is not None:
-        print(f"literals: {len(literals)} (score >= {args.min_score})")
+        reasons = {id(literal): keep for literal, keep in kept}
+        if args.kept:
+            print(f"kept literals: {len(kept)} (score >= {args.min_score})")
+        else:
+            print(f"literals: {len(literals)} open, {len(kept)} kept by {REVIEWED.as_posix()}"
+                  f" (score >= {args.min_score})")
+        if args.stale_reviews:
+            print(f"stale reviewed rows: {len(stale)}")
+            for row in stale:
+                print(f"  {REVIEWED.name}:{row.line}: {row.file}\t{row.context}\t"
+                      f"{row.spelling}\t{row.detail}")
         for row in literals:
             labels = list(dict.fromkeys(f"{e.label()}" + ("" if e.origin == "tree" else f" ({e.origin})")
                                         for e in row.candidates))
@@ -915,6 +1028,9 @@ def main(argv=None) -> int:
             print(f"  [{row.score}] {row.path}:{row.line} {row.text} {row.context};"
                   f"{arrays} names: {names or '-'}")
             print(f"        {row.source[:140]}")
+            if id(row) in reasons:
+                keep = reasons[id(row)]
+                print(f"        kept ({REVIEWED.name}:{keep.line}): {keep.reason}")
     return 0
 
 
