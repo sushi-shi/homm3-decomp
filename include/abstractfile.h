@@ -139,8 +139,10 @@ inline T readLittleEndianValue(TAbstractFile* infile)
 
 // Mac saveString 0xced70..0xced8c encodes an owned short while retaining the
 // original length for its later checks. Windows passes the caller slot.
+// Mac writeMapHeader expands its scalar writes, e.g. 0x24e840 and 0x24edd8.
+// CodeWarrior -O2 retains calls to the ordinary template at those sites.
 template <class T>
-int writeLittleEndianValue(TAbstractFile* outfile, const T& value)
+inline int writeLittleEndianValue(TAbstractFile* outfile, const T& value)
 {
 #if defined(__POWERPC__)
     T encoded = value;
