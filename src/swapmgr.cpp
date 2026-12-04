@@ -27,7 +27,7 @@
 
 DATA(0x006a3d08) static int g_splitArmyMode;
 // swapmgr singleton (bss 0x6a3d30): the ctor stores `this`, Reset/Open/Close consult it.
-DATA(0x006a3d30) swapManager* g_swapManager;
+DATA(0x006a3d30) static swapManager* g_swapManager;
 
 // The shared includes.h helper is named by Reset's four Dreamcast xrefs
 // (dc 0x1ef5c), once around each morale/luck call: the reference-returning

@@ -27,7 +27,7 @@
 #include "winmgr.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x0069ca28) TMultiPlayerWindow* g_multiPlayerWindow;
+DATA(0x0069ca28) static TMultiPlayerWindow* g_multiPlayerWindow;
 
 unsigned char InitRemote(eNetGameType netGameType, const char* sUserName);
 bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);

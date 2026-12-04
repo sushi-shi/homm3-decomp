@@ -467,7 +467,7 @@ g_curHourGlassPhase	proven	?iCurHourGlassPhase@@3HA
 g_aiPlayers	proven	?AI_player@@3PAVtype_AI_player@@A
 g_oneUseEvents	no-compatible-dc-ref		Complete 0x693718 (unsigned char[232]) is referenced by 0x42edd0 find_all_destinations, 0x4336c0 AI_get_value_of_artifact. AI indexes by the adventure object's type to flag events that can only be used once. No matching named data reference in AI_shut_down (DC 0x37c70).
 g_walkingYMod	proven	?giWalkingYMod@@3HA
-g_splitWindow	no-compatible-dc-ref	
+g_splitWindow	no-compatible-dc-ref		Windows 0x693878 (0x4496c6, 0x449eee). SplitArmy publishes the newly allocated troop-split dialog. SplitSliderCallback reads it to update the transfer. Dreamcast 0x1d9134 has no data name (0x4e1c4, 0x4db8e).
 g_artifactSlotMasks	no-compatible-dc-ref		Complete 0x693898 (const TArtifactSlotMask[15]) is referenced by 0x44cd50 InitializeArtifactTraitsTable, 0x4daf90 THeroScreenWindow::update_slot. Stores equipment-slot masks selected when assigning allowable artifact slots. No matching named data reference in swapManager::UpdateSlot (DC 0x15cd2c).
 g_combinationArtifactTable	no-native-counterpart		Complete 0x6938d8 (const TCombinationArtifact[12]) is referenced by 0x44c960. Lookup used by the combination-artifact code for the expansion equipment set. No paired DC reader identifies this object.
 g_artifactTraitsStorage	no-compatible-dc-ref		Complete 0x6939f8 (TArtifactTraits[144]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The native akArtifactTraits is a four-byte reference cell. The mutable trait records occupy the separate Complete backing array. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
@@ -486,9 +486,9 @@ g_campaignBriefFlashLeft	proven	flashLeft	The brief timer initializes the local 
 g_campaignWindow	counterpart-unnamed		TCampaignWindow stores this at unnamed DC 0x1e17a0 (dc 0x5b5b4..0x5b5b8), also read by CampaignWindowHandler. CampaignSmacks contains the preview descriptors.
 g_castleWindow	no-compatible-dc-ref	
 g_castleBuildOrder	no-compatible-dc-ref	
-g_combatOptionsWindow	no-compatible-dc-ref	
-g_combatResultsWindow	no-compatible-dc-ref	
-g_combatWindow	no-compatible-dc-ref	
+g_combatOptionsWindow	no-compatible-dc-ref		Windows 0x694f90 (0x46e3f6, 0x46f726, 0x46f899). The constructor publishes this, CombatOptionsWindowHandler reads the window and the destructor clears it. Dreamcast 0x1e18d4 has no data name (0x66c9a, 0x67bb2).
+g_combatResultsWindow	no-compatible-dc-ref		Windows 0x694fbc (0x470322, 0x471a96). The results constructor stores this and its destructor clears the same slot. Both stores also survive in the Dreamcast image. Dreamcast 0x1e18e8 has no data name (0x683b4).
+g_combatWindow	no-compatible-dc-ref		Windows 0x695000 (0x472223, 0x47262a, 0x472769, 0x472811, 0x472a0d). The constructor stores this. CCombatChatEdit::OnKeyPress, SendChat and OnEscape read the slot. The destructor clears it. Dreamcast OnKeyPress is a four-byte stub, and its paired constructor and destructor do not access a corresponding slot.
 g_combatResult	proven	?combatMusic@@3HA
 g_surrenderCost	no-compatible-dc-ref		Complete 0x695030 (long) is referenced by 0x474d80 combatManager::ProcessCombatMsg, 0x477ee0 combatManager::CheckGetAIMove. The combat dialog computes the current surrender price and copies it into giNextActionExtra when accepted. No matching named data reference in combatManager::CheckGetAIMove (DC 0x6ee60).
 g_creatureBankTraits	no-compatible-dc-ref		Complete 0x695038 (type_creature_bank_traits[11]) is referenced by 0x47ab30 initialize_creature_bank_traits. const_creature_bank_traits is a separate array-reference cell. The Complete loader initializes these mutable bank records directly. No matching named data reference in initialize_creature_bank_traits (DC 0x7112c).
@@ -511,7 +511,7 @@ g_immEffect	no-native-counterpart
 g_cannedRumours	proven	?cRandomTavernText@@3PAPBDA
 g_randomTownNames	no-compatible-dc-ref		Complete 0x6971a0 (TPickRandomTownName[9]) is referenced by 0x4caa70 game::ProcessOnMapTowns. Each faction owns a separate town-name picker used during random naming. No matching named data reference in game::ProcessOnMapTowns (DC 0xb69f4).
 g_randomTavernText	no-compatible-dc-ref	
-g_gameTypeWindow	no-compatible-dc-ref	
+g_gameTypeWindow	no-compatible-dc-ref		Windows 0x6972d8 (0x4d5505, 0x4d58df, 0x4d5a15). The game-type constructor stores this, GameTypeWindowHandler reads the slot and the destructor clears it. Dreamcast 0x1e45a4 has no data name (0xc91ac, 0xc95fc).
 g_heroScreenArmyStripLive	proven	?divideStatus@@3HA
 g_heroScreenHeroId	proven	iOrigHeroViewID	HeroView stores the entry hero ID into iOrigHeroViewID before initializing holding_artifact. The player roster index is computed later by FindHero.
 g_ballisticsTraits	no-compatible-dc-ref		Complete 0x698a58 (type_ballistics_traits[4]) is referenced by 0x4d7240 initialize_ballistics_table. Complete fills the writable ballistics records. The native const_ballistics_traits is the separately paired array-reference cell. No matching named data reference in initialize_ballistics_table (DC 0xca984).
@@ -522,8 +522,8 @@ g_heroScreenNoDismiss	proven	?gbNoDismiss@@3HA
 g_stablesMovementBonus	proven	?stables_bonus@@3JA
 g_currentHero	no-compatible-dc-ref		Complete 0x698b20 (hero *) is referenced by 0x4d8fb0 hero::getBiography, 0x4daf90 THeroScreenWindow::update_slot. Points to the active hero whose equipment and backpack widgets the hero window displays. No matching named data reference in THeroScreenWindow::update_slot (DC 0xcd6e8).
 g_sSkillTraitsStorage	no-compatible-dc-ref		Complete 0x698cf0 (TSSkillTraits[28]) is referenced by 0x4e6b10 InitializeSSkillTraitsTable. The native akSSkillTraits names the const array reference, not the backing records initialized by the Complete loader. No matching named data reference in InitializeSSkillTraitsTable (DC 0xd5b28).
-g_hillFortWindow	no-compatible-dc-ref	
-g_highScoreWindow	no-compatible-dc-ref	
+g_hillFortWindow	no-compatible-dc-ref		Windows 0x699194 (0x4e7633, 0x4e7e36, 0x4e87a9, 0x4e88ac). The hill-fort constructor publishes this. HandleClick and HillFortWindowHandler read it before the destructor clears it. Dreamcast 0x1e6198 has no data name (0xd6466, 0xd73fa).
+g_highScoreWindow	no-compatible-dc-ref		Windows 0x6991c0 (0x4e98e8, 0x4ea264). The constructor publishes this to HighScoreWindowHandler. The scoreboard window is distinct from the separate Dreamcast gpHighScoreManager. Dreamcast 0x1e61c4 has no data name (0xd8990).
 g_gameContextFeatures	no-compatible-dc-ref		The initializer at 0x4ecd00 constructs four bitsets at 0x699240 with masks 1, 3, 5 and 15. The lobby intersects them for connected players. The map editor constructs the table at 0x4e3ba0. The Dreamcast counterpart lacks this four-edition mask table.
 g_normalDialogSelection	no-compatible-dc-ref		Complete 0x6993d4 (int) is referenced by 0x4f0fc0 EventWindowHandler, 0x4f6990 DoNormalDialog. The normal-dialog handler records choice 1 or 2 here. Nested NormalDialog calls save and restore the selection. No matching named data reference in EventWindowHandler (DC 0xe206c).
 g_gameSelectBack	no-native-counterpart		Windows oldMainMenu loads GamSelBk.pcx into 0x699518 beside mainBack at 0x699514 (mainmenu.pcx). DC has only mainBack.
@@ -532,7 +532,7 @@ g_runStartEventsOnEntry	no-compatible-dc-ref		Complete 0x699584 (int) is referen
 g_installedGameContext	no-compatible-dc-ref		Complete 0x69923c is the reference bound at 0x4eccf0. It selects feature and archive tables and supplies the network player version. h3maped 0x473db5 tests the Complete edition for Conflux. No name survives for the multi-edition reference.
 g_inCheckEndGame	proven	__inside__
 g_inMemError	proven	__inside__
-g_normalDialogWindow	no-compatible-dc-ref	
+g_normalDialogWindow	no-compatible-dc-ref		Windows 0x699590 (0x4f103d, 0x4f6a81). DoNormalDialog saves the previous TDialogBox and installs the new one. EventWindowHandler reads the active box. Dreamcast 0x1e63c8 has no data name (0xe21f4, 0xe221e).
 g_appWindowRect	no-compatible-dc-ref		AppWndProc passes 0x699598 to GetWindowRect at 0x4f7ce6 and reads its left and top for the saved window position. Dreamcast AppWndProc 0xe7e38 has no corresponding desktop position snapshot.
 g_appWindowStyle	no-compatible-dc-ref		At 0x4f7cc0..c5 AppWndProc tests the WS_MINIMIZE/WS_MAXIMIZE bits in the GetWindowLongA result and stores that result at 0x6995a8. The Dreamcast AppWndProc has no desktop style query.
 g_instance	proven	?hInstApp@@3PAXA
@@ -545,13 +545,13 @@ g_appDeactivated	no-compatible-dc-ref		Windows AppWndProc reads the byte at 0x69
 g_gameEvent	proven	?gEventHandle@@3PAXA
 g_musicWasPlaying	no-compatible-dc-ref		Windows AppWndProc sets 0x699614 at 0x4f7e82 if music or MP3 was playing during deactivation and clears it on activation at 0x4f7e1c. Dreamcast AppWndProc has no paired byte in that path.
 g_menusSuppressed	proven	?gbNoDialogMenusOn@@3HA
-g_levelUpWindow	no-compatible-dc-ref	
+g_levelUpWindow	no-compatible-dc-ref		Windows 0x699634 (0x4f895f, 0x4f9828). The constructor stores this and TLevelUpWindow::WindowHandler reads it for the skill choice. Dreamcast 0x1e65b4 has no data name (0xe83b4, 0xe8cee).
 g_cdMessageShown	proven	?bShowedMessage@@3_NA
 g_lobbyLaunchTime	no-compatible-dc-ref		Complete 0x699678 (unsigned long) is referenced by 0x4fb2a0 TMainMenu::TMainMenu, 0x4fb710 MainMenuHandler. Stores the timer reading at game-lobby launch, distinct from the native g_lobbyLaunched boolean. No matching named data reference in MainMenuHandler (DC 0xea618).
 g_monFrameInfoTable	no-compatible-dc-ref		Complete 0x6998e0 (SMonFrameInfo[150]) is referenced by 0x50ca00 InitializeCreatureAnimationTraits. The named native gMonFrameInfo is an array reference. Its separate four-byte Windows reference is paired at 0x67ff24. No matching named data reference in InitializeCreatureAnimationTraits (DC 0xfe764).
 g_mouseSetPointerBusy	proven	__inside__
 g_mouseInUpdate	proven	InUpdate
-g_multiPlayerWindow	no-compatible-dc-ref	
+g_multiPlayerWindow	no-compatible-dc-ref		Windows 0x69ca28 (0x50e0b6, 0x50ed90, 0x50ee10, 0x50ee69, 0x50f299, 0x512320). The constructor and destructor set and clear this slot. SliderGames, the player-name edit and the hot-seat dialog all read the same window within MultiplayerWindow.cpp. Dreamcast 0x1e9124 has no data name (0xffbdc, 0x101eca).
 g_hotSeatMan	proven	?pHotSeatMan@@3PAVCHotSeatMan@@A
 g_roughSlotTraits	no-native-counterpart		Slot 5 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x5143c2 loads 0x69cac8 for TTerrainSlotTraits(5); Loki 0x81a73f1 passes the unexported 0x850d39c to the same constructor.
 g_lavaSlotTraits	no-native-counterpart		Slot 7 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514422 loads 0x69cad0 for TTerrainSlotTraits(7); Loki 0x81a7415 passes the unexported 0x850d3ac to the same constructor.
@@ -588,12 +588,12 @@ g_mapVisibilityBit	proven	?giCurWatchPlayerBit@@3EA
 g_curPlayerBit	proven	?giCurPlayerBit@@3EA
 g_aiHeroMoveActive	proven	?giShowComputerRoute@@3HA
 g_unnamed69ccd8	no-native-counterpart		Complete 0x69ccd8 (std::vector<int>) is referenced by 0x52bda0. The CRT initializes and destroys a vector with four-byte elements. No gameplay operation reads the vector and neither its contents nor original element type are known. No paired DC reader identifies this object.
-g_questLogWindow	no-compatible-dc-ref	
+g_questLogWindow	no-compatible-dc-ref		Windows 0x69cd20 (0x52e170, 0x52e4a0). DoQuestLog publishes the dialog. QuestSliderCallback reads it to update the first visible quest and redraw. Dreamcast 0x1e9424 has no data name (0x116d04, 0x1165e6).
 g_rmgDirections	no-native-counterpart		Retail 0x69cdc0, 64 bytes. floodConnectionCosts at 0x531460 steps across neighboring cells using eight initialized (x,y) offsets.
 g_rmgShipyardWaterOffsets	no-native-counterpart		Retail 0x69ce00, 32 bytes. canPlaceShipyard at 0x541960 adds one of four offsets to the shipyard to check the water cell.
 g_rmgMapObjectLimits	no-native-counterpart		Retail 0x69ce4c, 928 bytes. The generator initializes 232 map-wide caps at 0x537b10. createTreasureObject at 0x546190 indexes them with the map object count.
 g_rmgZoneObjectLimits	no-native-counterpart		Retail 0x69d1f4, 928 bytes. The 232 per-zone caps initialized at 0x537b10 are compared with the current zone object count at 0x546190.
-g_recruitWindow	no-compatible-dc-ref	
+g_recruitWindow	no-compatible-dc-ref		Windows 0x69d5e8 (0x54e802, 0x54ff11, 0x5502d0, 0x55047d, 0x550a41). recruitUnit::Open installs the TRecruitWindow. The slider callback and recruitUnit::Close consume the same pointer. Dreamcast 0x1e94a8 has no data name (0x1199de, 0x118b74).
 g_recruitSavedMenu	proven	?hmnuRecruitSave@@3PAXA
 g_thisNetPlayerInfo	proven	?gsThisNetPlayerInfo@@3VCNetPlayerInfo@@A
 g_turnDuration	proven	?g_turnDuration@@3VCTurnDuration@@A	advManager::Main uses the retail object at 0x4087b0 and references the Dreamcast object 0x1e94e8 in its paired procedure at 0x8644.
@@ -664,12 +664,12 @@ g_mp3ResumePositions	no-compatible-dc-ref		ThreadStopMP3 at 0x59b080 searches 0x
 g_sampleWorkerCount	no-compatible-dc-ref		The worker at 0x59a6b0 increments 0x6a3254 on entry and decrements it on exit around its sample wait. soundManager::Close 0x599a90 waits for zero. Dreamcast Close 0x14b270 does not drain a Miles worker.
 g_sampleWasPlaying	no-compatible-dc-ref		Complete pauseSamples 0x599c40 saves the playing state of each sample into the fourteen dwords at 0x6a3258. resumeSamples 0x599b90 restarts stopped handles whose entries were set. Dreamcast’s iLastVolume stores volume rather than play state.
 g_mp3ResumePositionCount	no-compatible-dc-ref		Complete ThreadStopMP3 0x59b080 increments 0x6a3498 only after appending a new stream name and position. At 0x59a840 the same count bounds the resume search. No corresponding named table or length is present in Dreamcast.
-g_spellbookWindow	no-compatible-dc-ref	
+g_spellbookWindow	no-compatible-dc-ref		Windows 0x6a34ec (0x59be77, 0x59c916). The constructor stores this and the destructor clears it. Dreamcast LastHero, LastPage, LastContext and LastSchool are separate settings. Dreamcast 0x1ea8b8 has no data name (0x14bf32).
 g_teleportSourcePicked	no-compatible-dc-ref		Complete 0x6a3cac (unsigned char) is referenced by 0x59ec50 combatManager::InitiateSpell, 0x5a8690 combatManager::SpellTargetMessage. The teleport mouse handler sets this flag when the first target has been selected. No matching named data reference in combatManager::SpellTargetMessage (DC 0x1578b4).
 g_sacrificeBeneficiaryValidTarget	proven	valid_target
 g_sacrificeIndexIsValid	proven	index_is_valid
 g_splitArmyMode	no-compatible-dc-ref		Complete 0x6a3d08 (int) is referenced by 0x5ae5b0 swapManager::Reset, 0x5aedc0 swapManager::DrawSelector. Army-splitting mode is set by the swap interface and reset when the split operation finishes. No matching named data reference in swapManager::Reset (DC 0x15c534).
-g_swapManager	no-compatible-dc-ref	
+g_swapManager	no-compatible-dc-ref		Windows 0x6a3d30 (0x5aac76, 0x5ae44a, 0x5ae597, 0x5aeb43). The swapManager constructor saves this. TSwapWindow::UpdateArrows and CSwapMgrNetMsgHandler::HandleNetMsg read that manager. Dreamcast 0x1d3100 has no data name (0x15c51c, 0x1594e8).
 g_rmgGrassRule	no-compatible-dc-ref		Retail 0x6a3d88, 484 bytes. Terrain slot 2 selects this object. Retail initializer 0x5b3be0 passes 79 frames and special-tile chance 50. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850aa20.
 g_rmgSnowRule	no-compatible-dc-ref		Retail 0x6a3f70, 484 bytes. Terrain slot 3 selects this object. Retail initializer 0x5b3c20 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850ac20.
 g_rmgTerrainPatternRanges	proven	TRockTraits::_s_kGroundShapeMap	Loki exports the 928-byte rock ground-shape map at 0x850a280. The retail constructor fills the same 116 ranges.
@@ -728,7 +728,7 @@ g_overviewText	proven	?cOverviewText@@3PAPBDA
 g_secondarySkillLevelNames	no-compatible-dc-ref	
 g_heroScreen	proven	?cHeroScreen@@3PAPBDA
 g_townViewActive	proven	?bEnteringTown@@3HA
-g_townGateWindow	no-compatible-dc-ref	
+g_townGateWindow	no-compatible-dc-ref		Windows 0x6aa608 (0x5c1b17, 0x5c288a, 0x5c2986). The town-gate constructor stores this. WindowHandler and TownGateSliderCallback both consume the active window. Dreamcast 0x1efab8 has no data name (0x169126, 0x169b3c).
 g_blacksmithWindow	no-compatible-dc-ref	
 g_tavernHero	no-compatible-dc-ref	
 g_thievesGuildWindow	no-compatible-dc-ref	

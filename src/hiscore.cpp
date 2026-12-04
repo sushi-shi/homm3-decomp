@@ -227,7 +227,7 @@ DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[63][2] = {
     { -1, -1 }
 };
 
-DATA(0x006991c0) THighScoreWindow* g_highScoreWindow;
+DATA(0x006991c0) static THighScoreWindow* g_highScoreWindow;
 
 // Dreamcast attributes the implicit class-end destructors to hiscore.cpp
 // at lines 256 and 382. Both dialogs are used only by this manager.
