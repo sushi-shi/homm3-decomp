@@ -422,3 +422,5 @@ Left: Dreamcast `INVALID_HEX_INDEX`, `NUM_SIDES`, `MAX_COMBAT_ARMIES`,
 is per `EKeyColor` (`KEY_COLOR_COUNT`) but game.h does not include
 keycolor.h; per-player `[8]` arrays in headers shared with h3maped
 (advmgr.h `flagIcons`) wait for one `kNumPlayers` owner.
+
+Dreamcast CodeView names `combatManager::TDoorStatus` in record `0x4312` and types the stored `iDoorStatus` field as `int`. The four enum values and their two external pathfinding comparisons now use that class scope. Before and after this change, the entire VC6 objects for `ai`, `cmbtmgr`, `drawing` and `findpath` were identical.
