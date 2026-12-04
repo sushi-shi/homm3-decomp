@@ -259,6 +259,14 @@ int giNormalDialogStart = 0;
 // The re-entry latch CheckEndGame holds while it runs; its only five
 // references in the whole image are that row's own read and four writes, so
 // kb.cpp owns it under the same rule as oldmain's private cells.
+// Dreamcast declares this and MemError's latch (below) as their functions'
+// local statics (`__inside__`, as is ShutDown's: Dreamcast's ShutDown reads
+// its own `__inside__`, not the bInShutDown global, and 0x69958d sits
+// between the other two latches in this explicit-zero .bss run, which VC6
+// lays out in definition order). They stay at file scope because kb's
+// local DATA claims cannot be labelled: clang (the claim tooling's typer)
+// rejects the whole TU (Rad.h's inline assembly), and only file-scope
+// claims fall back to the lexical join.
 DATA(0x0069958c)
 static unsigned char g_inCheckEndGame = 0;
 // DC ?bInShutDown@@3_NA; retail .bss 0x69958d, ShutDown's re-entry guard.
