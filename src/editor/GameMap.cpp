@@ -3069,25 +3069,26 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TPrison* 
 }
 
 // The town cap, and the visiting hero's: a taken visitor becomes another of
-// its class or leaves. Retail has the visitor's link-ID loop in the body
-// (0x42739d..0x4273da, calling find and assignNewLinkID) and calls
-// _assignUniqueLinkID for the town (0x4273e2); ours calls it twice (77.02%).
-// The helper's cost is not the cause: it is cb 132, past the /O1 candidate
-// limit of 128, but under the limit (a map reference local, cb 123) C2
-// admits it by budget at both sites (915 and 792) and the /O1
-// post-substitution veto reverts both copies, weighted total 30 against
-// the limit 12, as it does in the NonRandomHero and Prison overloads and
-// the two inline ones. The two sites here differ only in nested budget (396
-// against 669), which refuses no child (find 44, assignNewLinkID 50), so no
-// cost of this helper expands the first and keeps the second; the solver
-// finds no fit (nearest: no call at the first site), and
-// _makeLinkIDUnique(*pVisitingHero) there stays a call as well. The loop is
-// therefore not a call of 0x426fad: written in place it is exact (HIST
-// 100), or it is a helper whose expanded body totals 12 or less. Loki's RoE
-// _placeTown (0x0814ea6c) has no link IDs to compare. Spellings of the
-// helper under the limit also change its own exact body: the map reference
-// local 80.79%, a single `while (find != end)` test 51.68%, `end != find`
-// (cb 87) 73.06%.
+// its class or leaves. The visitor's link-ID loop is written in place, by
+// proof and not as a bypassed helper:
+// - Retail has the loop expanded at exactly this site (0x42739d..0x4273da,
+//   calling find and assignNewLinkID). Every other use is a call of
+//   _assignUniqueLinkID (0x426fad): the NonRandomHero overload 0x4271ba,
+//   Prison 0x427286, the two in-class overloads' instances 0x439273 and
+//   0x43ab89, and this function's own second site 0x4273e2.
+// - A call of that helper here cannot give that. As written the helper is
+//   cb 132, past the /O1 candidate limit of 128, and both sites stay calls
+//   (77.02%). Under the limit (a map reference local, cb 123) C2 admits it
+//   by budget at both sites (915 and 792) and the /O1 post-substitution
+//   veto reverts both copies, weighted total 30 against the limit 12, as it
+//   does in every sibling. The two sites differ only in nested budget (396
+//   against 669), which refuses no child (find 44, assignNewLinkID 50), so
+//   no cost of the helper expands the first and keeps the second; the
+//   solver finds no fit (5245 replays; nearest: no call at the first site).
+// - The reference-taking _makeLinkIDUnique (0x4290fb) here stays a call
+//   too, and its one-find loop is not this two-find shape.
+// Loki's RoE _placeTown (0x0814ea6c) has no link IDs to compare. The const
+// handle is the form this function already uses for its bookkeeping.
 VA(0x004272a9, 0x16e)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pTown, const TTilePoint& loc,
                                                    TTileExtent* pUpdatedExtent)
@@ -3114,7 +3115,13 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pT
             else
                 pTown->setVisitingHero(NULL);
         }
-        _assignUniqueLinkID(pVisitingHero);
+        const TRefCountingPtr<map<unsigned int, TMapObjectRef> >& paConstLinkableObjectRef = _m_paLinkableObjectRef;
+        map<unsigned int, TMapObjectRef>::const_iterator pObjRef =
+            paConstLinkableObjectRef->find(pVisitingHero->getLinkID());
+        while (pObjRef != paConstLinkableObjectRef->end()) {
+            pVisitingHero->assignNewLinkID();
+            pObjRef = paConstLinkableObjectRef->find(pVisitingHero->getLinkID());
+        }
     }
     _assignUniqueLinkID(pTown);
     return _placeNewObject(bSecondLayer, static_cast<TPlayableObject*>(pTown), loc, pUpdatedExtent);

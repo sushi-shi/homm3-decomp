@@ -89,6 +89,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `message::setDialogEndCodes`, `heroWindowManager::finishDialog` | DC sacrifice_window.cpp:2294..2296 (the skeleton exit) |
 | `heroWindowManager::invalidateHover` | DC winmgr.cpp:66..89, constructor stores |
 | `CSprite::replacePalette` | DC CSprite.h:263/265, inside `SetPalette(TPalette16&)` |
+| `TGameMap::_TImpl::_assignUniqueLinkID` at the town overload's visitor site (the helper itself is retained: 0x426fad, five callers) | Windows retail and the /O1 inliner: the loop is expanded only at h3maped 0x42739d while the same function's second site 0x4273e2 calls the helper; the post-substitution veto reverts both copies under any helper cost (total 30 against 12, nested budgets 396 and 669 refuse no child), so the first site was not a call in the source. Written in place: 77.02 -> 100 |
 
 Folding `recordLoss` moves `CheckForDefeatedTownLoss` 100 -> 99.84: the
 target point and the `get_location()` temporary exchange stack homes. Named

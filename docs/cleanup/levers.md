@@ -255,3 +255,17 @@ retail stores both bytes to one home (`[ebp-0x1]` at 0x44a331 and
 0x44a346), where two cast temporaries of one block take `[ebp-0x1]` and
 `[ebp-0x2]`. A by-value parameter is one home per expansion. A single byte
 local assigned twice gives the same bytes and is the less natural reading.
+
+`TGameMap::_TImpl::_placeNewObject(TTown)` has the visiting hero's
+link-ID loop in place again (h3maped 77.02% -> 100%): in place by proof,
+not a bypassed helper. Retail expands the loop at exactly one site
+(0x42739d) while every sibling, and the town's own second site 0x4273e2,
+calls `_assignUniqueLinkID` (0x426fad). No call of that helper gives this:
+past the /O1 candidate limit (cb 132) both sites stay calls, and under it
+(cb 123) the post-substitution veto reverts both copies (weighted total 30
+against 12) because the two sites differ only in nested budget, which
+refuses no child. The solver finds no fit; `_makeLinkIDUnique` there stays
+a call as well. The loop reads the link map through a const handle
+reference, the form the function already uses for its bookkeeping; the
+earlier `pConstThis` view is not needed. Loki's RoE build has no link IDs.
+This is a judgment the owner can reverse.
