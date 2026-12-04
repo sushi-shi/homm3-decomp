@@ -124,7 +124,7 @@ public:
         // Copied from CMapHeaderData; native 0x941e4 uses the same enum-vector
         // cleanup. The installed MSL THeroID clear matches all 56 native bytes.
         std::vector<THeroID> m_heroPlaceholders;
-        std::bitset<145> m_crossoverCreatures;
+        std::bitset<kNumCreatureTypes> m_crossoverCreatures;
         std::bitset<kNumArtifacts> m_crossoverArtifacts;
 
     private:

@@ -338,3 +338,30 @@ src/editor/Hero.cpp	bound	*	*version [<>=]*	a map-file format version number (th
 src/editor/Hero.cpp	bound	0x*	*portrait == 0x*	the two portraits older map formats number 0x80 and 0x81 (0x92 and 0x9c in later editions)
 src/editor/Hero.cpp	bound	0xff	*heroID != 0xff ?*	the byte the map format writes for "no hero" (eHeroNone as an unsigned byte)
 src/editor/Hero.cpp	template	3	std::bitset<3> gameVersions(0);	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
+src/campaignbrief.cpp	bound	3	*i < 3*	the three starting-bonus choices of a campaign briefing (m_startBonusBorders[3])
+src/campaignbrief.cpp	bound	5	*i < 5*	the five difficulty buttons of the campaign briefing (m_difficultyButtons[5], one per difficulty)
+src/campaignbrief.cpp	bound	4	*difficulty < 4 &&*	the hardest difficulty's index (five difficulties); the game has no named difficulty count
+src/campaignbrief.cpp	bound	100	if (helpID < 100) {	the help-id band of the briefing's own strings (in a non-exact function: left to the matching lane)
+include/campaignbrief.h	dimension	3	* m_*Bonus*[[]3];	the three starting-bonus choices of a campaign briefing
+include/campaignbrief.h	dimension	5	button* m_difficultyButtons[[]5];	the five difficulty buttons (one per difficulty); the game has no named difficulty count
+include/campaignbrief.h	dimension	8	int m_heroesStatus[[]8];	one quota per player: kNumPlayers names the value, but campaignbrief.h does not include game.h, its owner
+src/hiscore.cpp	bound	11	*< 11; ++*	the eleven rows of a high-score table (gHighScoreStandardDefault, Creatures[2][11])
+src/hiscore.cpp	bound	10	*rank < 10*	the ten ranked entries a new score is placed among (the eleventh row is the score being entered)
+src/hiscore.cpp	bound	200	*<= 200)	the high-score creature animation's frame interval in milliseconds
+src/puzzlewindow.cpp	*	1[79]	*	the puzzle map's 19 x 17 tile window around the grail (in mark_AI_puzzle and the puzzle reveal); no named extent
+src/remote.cpp	size	21	*lpszShortNameA, 21);	the network player name's capacity (gConfig.cNetName, 21 bytes)
+src/remote.cpp	bound	5	*retries [<>]= 5*	the network send's retry limit
+src/remote.cpp	bound	20	*msgCount >= 20*	the capacity of the chat message list (msgArray[20])
+src/remote.cpp	bound	20	*i < 20; i++*	the capacity of the chat message list (msgArray[20])
+src/remote.cpp	dimension	20	int lineCounts[[]20];	one line count per chat message (msgArray[20])
+src/remote.cpp	size	127	*m_text, chatText, 127);	the chat message text's capacity less its terminator (m_text[128])
+src/remote.cpp	bound	200	*ElapsedSince(lastTick) >= 200*	the network wait animation's frame interval in milliseconds
+src/remote.cpp	bound	3	*attempt < 3*	the session enumeration's retry limit
+src/remote.cpp	bound	2000	*timeLeft >= 2000*	the turn timer's last-warning threshold in milliseconds
+src/viewwrld.cpp	bound	8	if (baseX < 8) {	the view-world map's left margin in pixels (layout)
+src/viewwrld.cpp	bound	600	*600*	the view-world map's right edge in pixels (layout)
+src/viewwrld.cpp	dimension	6	TDrawParts *Parts[[]6];	the six draw parts of a hero or boat sprite on the view-world map
+src/viewwrld.cpp	bound	5	*Part <= 5;	the six draw parts of a hero or boat sprite (heroParts[6], boatParts[6])
+src/viewwrld.cpp	bound	5	*art <= 5; ++*	the six draw parts of a hero or boat sprite (heroParts[6], boatParts[6])
+src/viewwrld.cpp	bound	6	*row < 6*	the six object draw layers of a map cell, walked in order on the view-world map
+src/viewwrld.cpp	bound	3	for (i = 0; i < 3; i++) {	the three view-world magnification buttons (MAGNIFY_FAR_ID onward)
