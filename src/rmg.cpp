@@ -1035,8 +1035,8 @@ unsigned char type_random_map::isPlacementBlocked(
     int zoneIndex, unsigned char rejectObstacleFill)
 {
     TObjectType& prototype = *properties->m_prototype;
-    if (position.m_x < prototype.getWidth() - 1 || position.m_x >= m_mapWidth
-        || position.m_y < prototype.getHeight() - 1 || position.m_y >= m_mapHeight)
+    if (position.m_x < static_cast<int>(prototype.getWidth()) - 1 || position.m_x >= m_mapWidth
+        || position.m_y < static_cast<int>(prototype.getHeight()) - 1 || position.m_y >= m_mapHeight)
         return 1;
     for (unsigned int y = 0; y < prototype.getHeight(); ++y) {
         for (unsigned int x = 0; x < prototype.getWidth(); ++x) {
@@ -3869,8 +3869,8 @@ void t_abstract_random_generator::decorateMapCell(TRmgMapPosition position, int 
         candidatePosition = positions[index];
         prototype = properties->m_prototype;
         addObject(new type_object(properties), candidatePosition);
-        bounds.m_minimumX = max(candidatePosition.m_x - prototype->getWidth(), 0);
-        bounds.m_minimumY = max(candidatePosition.m_y - prototype->getHeight(), 0);
+        bounds.m_minimumX = max(candidatePosition.m_x - static_cast<int>(prototype->getWidth()), 0);
+        bounds.m_minimumY = max(candidatePosition.m_y - static_cast<int>(prototype->getHeight()), 0);
         bounds.m_maximumX = min(candidatePosition.m_x + 2, m_map.getWidth());
         bounds.m_maximumY = min(candidatePosition.m_y + 2, m_map.getHeight());
         candidatePosition.m_z = position.m_z;
@@ -8975,7 +8975,7 @@ unsigned char type_random_map_generator::tryPlaceMine(TRmgZone* zone,
     TRmgZoneBounds bounds;
     bounds.m_minimumY = max(entrance.m_y + 1, 0);
     bounds.m_maximumY = min(entrance.m_y + 2, m_map.getHeight());
-    bounds.m_minimumX = max(entrance.m_x - prototype->getWidth(), 0);
+    bounds.m_minimumX = max(entrance.m_x - static_cast<int>(prototype->getWidth()), 0);
     bounds.m_maximumX = min(entrance.m_x + 2, m_map.getWidth());
     TRmgMapPosition position;
     position.m_z = entrance.m_z;

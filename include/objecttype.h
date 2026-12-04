@@ -115,12 +115,12 @@ public:
     // CObjectType's conversion loads each dimension as a dword before
     // narrowing it to char. Direct field access folds those into byte
     // loads in VC6; ordinary integer accessors retain the observed boundary.
-    // Their role names are provisional: this editor type is Complete-only.
+    // Loki h3maped gives both accessors an unsigned return, matching the fields.
     static unsigned _getBitPos(unsigned x, unsigned y)
     {
         return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
     }
-    int getWidth() const { return _m_width; }
+    unsigned int getWidth() const { return _m_width; }
     // Mac CObjectType conversion 0x128c7c..0x128d24 expands these four
     // coordinate-to-mask queries before assigning the destination cells.
     // The names and member boundaries are inferred; _getBitPos is the
@@ -164,7 +164,7 @@ public:
     {
         return _m_terrainMask[terrain];
     }
-    int getHeight() const { return _m_height; }
+    unsigned int getHeight() const { return _m_height; }
     // Mac conversion 0x128d7c..0x128d94 reads this metadata after the
     // masks. These read-only counterparts of the existing fluent setters
     // have inferred names and boundaries; preserve each stored type.
