@@ -40,18 +40,6 @@ DATA(0x0069fdc4) game* saveHeader;
 DATA(0x00694de8) static unsigned char g_campaignBriefViewFromGame;
 DATA(0x00694de0) static unsigned char g_campaignBriefReady;
 
-// The handler's six-frame region flash. Complete retains the counter and
-// next-frame deadline beside the ready latch; Dreamcast proves the same
-// six/125 sequence and the GameTime helper boundary independently.
-DATA(0x00694dec) static int g_campaignBriefFlashLeft;
-// Original DC names: lastIzHoverID and lastIMHoverID, campaignbrief.obj's two
-// hover statics (-1 in both builds), in Dreamcast's order. No Windows code
-// reads them; retail keeps them directly before this TU's difficulty-arrow
-// sprite name (0x660e1c).
-DATA(0x00660e14) static int g_lastIzHoverId = -1;
-DATA(0x00660e18) static int g_lastImHoverId = -1;
-DATA(0x00694db0) static unsigned long flashTime;
-
 void BackupGameHeaders(game* dest, game* src);
 
 // AddBonusIcons uses rows 7..11 of gSingleSelectionHelp (0x6a6cb8).
@@ -1034,27 +1022,36 @@ DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
 static int CampaignBriefHandler(message& msg)
 {
+    // Dreamcast's local statics, in its order. No Windows code reads the
+    // two hover ids (-1 in both builds); retail keeps them directly before
+    // this TU's difficulty-arrow sprite name (0x660e1c). flashLeft and
+    // flashTime drive the six-frame region flash; Dreamcast proves the same
+    // six/125 sequence and the GameTime helper boundary independently.
+    DATA(0x00660e14) static int lastIzHoverID = -1;
+    DATA(0x00660e18) static int lastIMHoverID = -1;
+    DATA(0x00694dec) static int flashLeft;
+    DATA(0x00694db0) static unsigned long flashTime;
     TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
     int exitFlag = 0;
 
     if (g_campaignBriefReady) {
-        g_campaignBriefFlashLeft = 6;
+        flashLeft = 6;
         g_campaignBriefReady = 0;
         flashTime =
             GameTime::NextFrameTime(GameTime::Get(), 125);
     }
 
-    if (g_campaignBriefFlashLeft) {
+    if (flashLeft) {
         if (GameTime::IsPast(flashTime)) {
             flashTime =
                 GameTime::NextFrameTime(flashTime, 125);
-            --g_campaignBriefFlashLeft;
+            --flashLeft;
 
             for (int i = 0;
                  i < brief->m_campaign->getScenarioCount();
                 ++i) {
                 if (brief->m_scenarios[i].m_available) {
-                    if (g_campaignBriefFlashLeft & 1) {
+                    if (flashLeft & 1) {
                         brief->GetWidget(
                             TCampaignBrief::MAP_SELECTED_1_ID + i)->hide();
                         brief->GetWidget(
@@ -1068,7 +1065,7 @@ static int CampaignBriefHandler(message& msg)
                 }
             }
 
-            if (!g_campaignBriefFlashLeft)
+            if (!flashLeft)
                 brief->Select(brief->m_selectedScenario);
             else
                 brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
