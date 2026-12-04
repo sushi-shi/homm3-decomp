@@ -62,22 +62,29 @@ and the two map-editor sites the game audit never counted (their probes are
 in [the editors record](../cleanup/editors.md)). No structured form was
 adopted in this pass; each site keeps its goto for the reason below.
 
+The source-debt table records the 36 reviewed edges by file and destination.
+In particular, the remote-combat transfer skips local setup and level checks
+after destroying its wait dialog. The terrain-painter loop leaves two scans
+at retail offset +0x52d. The four thieves-guild tests share the single player
+increment recorded at Dreamcast line 9588. The detailed alternatives and
+their comparisons follow below.
+
 | Function (image) | Sites | MAX at origin | Disposition |
 | --- | ---: | --- | --- |
 | `TAdventureMapWindow::ProcessHover` | 3 | 100 | Retained: hero/town/generic-help probes above (94.31% to 70.25%). |
 | `combatManager::automate_catapult` | 1 | 100 | Retained: target selection shares the order emission; the local comment records the structured probes. |
 | `combatManager::Main` | 1 | 100 | Retained: received-action flags and do/continue scopes recorded above (both lower); the goto crosses the `CMessageKill` lifetime. |
-| `advManager::DoCombat` | 1 | 100 (CUR 99.62) | Not touched: CUR below MAX (count-sensitive), so any token change would bank the lower score. |
+| `advManager::DoCombat` | 1 | 100 (CUR 99.62) | Remote wait-dialog destruction precedes the shared winner handling. The do-scope experiment below changes the retail control flow. |
 | `oldmain` | 2 | 89.13 | In a non-exact function, left to the matching lane (replay-scope probes recorded above). |
 | `DoSinglePlayerWindow` | 1 | 100 | Retained: its comment records switch-with-return 98.58% and if/else-if 98.30%; only the CANCEL goto keeps 100% and keeps it under oldmain's inline gate. |
 | `TObjectType::_setTriggerMask` (game, h3maped) | 1 | 100 / 100 | Retained: the direct return is game-exact but h3maped 98.72% ([control flow](../cleanup/control-flow.md)). |
-| `TRmgTerrainPainter::repairTerrainPoint` | 1 | 99.18 (game) | In a non-exact function, left to the matching lane (R). |
+| `TRmgTerrainPainter::repairTerrainPoint` | 1 | 99.18 (game) | Retail +0x52d leaves both circular gap scans. The editor body is exact. |
 | `CSaveGameEdit::IgnoreKey` | 1 | 100 | Retained: direct return 97.54%, do/continue 97.84%, period fallthrough 97.86%. |
 | `soundManager::Open` | 3 | 100 | Retained: driver-open retry joins; earlier structured alternatives recorded. |
 | `combatManager::DoBolt` | 1 | 100 | Retained: break/guard/continue 96.45%, completed-arm cleanup 97.62%. |
 | `swapManager::Main` | 1 | 100 | Retained: separate assignments 71.68%, combined selector 80.39%, conditional 83.63% (recorded when the function was 84.05%). |
 | `townManager::Main` | 11 | 99.46 | In a non-exact function, left to the matching lane (popup probes recorded above). |
-| `TThievesGuildWindow::setupThievesGuild` | 4 | 98.34 | In a non-exact function, left to the matching lane (GB). |
+| `TThievesGuildWindow::setupThievesGuild` | 4 | 98.34 | The four report-band guards reach the single player increment at DC 9588. |
 | `loadpcx`, `victorReadPcxPalette` | 2 | 100 / 100 | Retained: shared row copy 84.17%, header select 98.12% ([control flow](../cleanup/control-flow.md)). |
 | `TGameMap::_TImpl::setVersion` (h3maped) | 1 | 100 | Retained: a propagated `heroMoved` flag scores 89.675% ([editors](../cleanup/editors.md)). |
 | `TMapValidationFunc::_checkForUnreachableObjects` (h3maped) | 1 | 100 | Retained: propagating `bReachable` scores 89.9647% ([editors](../cleanup/editors.md)). |
