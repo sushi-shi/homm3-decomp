@@ -652,33 +652,19 @@ def _sdk_by_hand(tree):
 
 
 # MFC inline helpers written out by hand (the editors): an AFX*.INL member's
-# body pasted into a caller. The inventory reads the staged MFC headers;
-# the patterns below are the bodies found pasted so far.
-_MFC_HAND = (
-    ("CWnd member", re.compile(r"::(?:EnableWindow|ShowWindow|SetWindowTextA?|GetWindowTextA?"
-                               r"|GetDlgItem|SendMessageA?|PostMessageA?|InvalidateRect"
-                               r"|UpdateWindow|SetFocus|IsWindowEnabled|IsWindowVisible"
-                               r"|GetClientRect|GetWindowRect|MoveWindow|SetWindowPos"
-                               r"|CheckDlgButton|IsDlgButtonChecked|SetDlgItemInt|GetDlgItemInt"
-                               r"|SetDlgItemTextA?|GetDlgItemTextA?|SendDlgItemMessageA?"
-                               r"|ScreenToClient|ClientToScreen|KillTimer|SetTimer|DestroyWindow)"
-                               r"\s*\(\s*(?:[\w.>\-]+(?:\.|->))?m_hWnd\b")),
-    ("control message", re.compile(r"\bSendMessage[AW]?\s*\(\s*(?:[\w.>\-]+(?:\.|->))?(?:m_hWnd\s*,\s*)?"
-                                   r"(?:BM_|CB_|LB_|EM_|TBM_|UDM_|PBM_|LVM_|TVM_|TCM_|SBM_)\w+")),
-    ("CRect member", re.compile(r"\b(\w+)\s*\.\s*right\s*-\s*\1\s*\.\s*left\b"
-                                r"|\b(\w+)\s*\.\s*bottom\s*-\s*\2\s*\.\s*top\b")),
-    ("CString member", re.compile(r"GetData\s*\(\s*\)\s*->\s*n(?:DataLength|AllocLength|Refs)\b")),
-)
-
-
-def _mfc_by_hand(tree):
+# body pasted into a caller (homm3.cleanliness.mfc_inline inventories the
+# staged MFC headers and matches their bodies).
+def _mfc_by_hand(tree, root: Path | None = None):
+    from homm3.cleanliness import mfc_inline
+    items = mfc_inline.inventory(Path(root or REPO).resolve())
+    if not items:
+        return None
     out = []
     for src in tree:
         if src.area == "game":
             continue
-        for kind, pattern in _MFC_HAND:
-            for m in pattern.finditer(src.code):
-                out.append(Site(src.rel, src.line(m.start()), src.text(m.start()), kind))
+        for offset, _kind, member in mfc_inline.find_sites(src.code, items):
+            out.append(Site(src.rel, src.line(offset), src.text(offset), member))
     return out
 
 
@@ -836,6 +822,12 @@ class Review:
     detail: str
     reason: str
 
+    @property
+    def deferred(self) -> bool:
+        """A row recording why a site waits (its function is below MAX and
+        belongs to the matching lanes): the site stays open."""
+        return self.reason.lower().startswith("left to the matching lane")
+
     def keeps(self, site: Site) -> bool:
         _category, _, kind = self.category.partition(":")
         return ((not kind or fnmatchcase(site.kind, kind))
@@ -930,8 +922,7 @@ CATEGORIES = (
              "a recovered invariant or a lever to remove", _inline_budget, lane="C2"),
     Category("mfc", "MFC inline bodies by hand", "docs/cleanup/mfc-inline-helpers.md",
              "AFX*.INL member bodies written out in the editors instead of "
-             "`CWnd`/`CRect`/`CString`/`CButton` calls", _mfc_by_hand,
-             pending="the AFX*.INL inventory is not built yet"),
+             "`CWnd`/`CRect`/`CString`/`CButton` calls", _mfc_by_hand),
     Category("sdk", "SDK macros and constants by hand", "docs/cleanup/sdk-constants.md",
              "`LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, "
              "`WM_*`/`VK_*`/`MB_*` written as numbers", _sdk_by_hand),
@@ -966,6 +957,7 @@ class Row:
     detail: str
     sites: list = field(default_factory=list)
     kept: list = field(default_factory=list)
+    deferred: dict = field(default_factory=dict)   # open sites with a deferral row
 
 
 def _kinds(sites) -> str:
@@ -1013,15 +1005,29 @@ def measure(root: Path | None = None, *, keys=None, literals: bool = True) -> li
             continue
         sites = (_profile_variants(tree, root) if cat.key == "profiles"
                  else _project_globals(tree, root) if cat.key == "globals"
+                 else _mfc_by_hand(tree, root) if cat.key == "mfc"
                  else cat.measure(tree))
+        if sites is None:
+            rows.append(Row(cat, None, None, "not measured: the MFC headers are not staged"))
+            continue
         own = [r for r in reviews if r.category.partition(":")[0] == cat.key]
-        open_sites, kept = [], []
+        open_sites, kept, deferred = [], [], {}
         for s in sites:
             row = next((r for r in own if r.keeps(s)), None)
-            (open_sites if row is None else kept).append(s if row is None else (s, row))
+            if row is not None and row.deferred:
+                deferred[s] = row
+                kept.append((s, row))
+                open_sites.append(s)
+            elif row is None:
+                open_sites.append(s)
+            else:
+                kept.append((s, row))
         parts = [p for p in ((_kinds(open_sites) if cat.kinds else ""),
-                             (_by_area(open_sites, tree) if cat.key != "profiles" else "")) if p]
-        rows.append(Row(cat, len(open_sites), len(sites), "; ".join(parts), open_sites, kept))
+                             (_by_area(open_sites, tree) if cat.key != "profiles" else ""),
+                             (f"{len(deferred)} left to the matching lanes" if deferred else ""))
+                 if p]
+        rows.append(Row(cat, len(open_sites), len(sites), "; ".join(parts), open_sites, kept,
+                        deferred))
     return rows
 
 
@@ -1133,6 +1139,8 @@ def main(argv=None) -> int:
                 for s in row.sites:
                     print(f"{s.rel}:{s.line}: [{s.kind}] {s.text}" if s.kind
                           else f"{s.rel}:{s.line}: {s.text}")
+                    if s in row.deferred:
+                        print(f"    {row.deferred[s].reason}")
             if args.kept and row.category.key in args.kept:
                 for s, review in row.kept:
                     print(f"{s.rel}:{s.line}: {s.text}\n    kept: {review.reason}")

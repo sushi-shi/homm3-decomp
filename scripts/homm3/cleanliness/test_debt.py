@@ -116,13 +116,27 @@ class Tree(unittest.TestCase):
     def test_mfc_bodies_count_only_in_editor_trees(self):
         self.write("config/project.toml",
                    '[inputs.retail]\npath = "x"\n[inputs.ed]\nimage = true\nsources = "ed"\n')
-        line = "void f() { ::EnableWindow(m_hWnd, TRUE); n = rc.right - rc.left; }\n"
+        self.assertIsNone(self.sites("mfc").open)            # no MFC headers staged
+        self.write("build/mfc-sp3/include/afxwin1.inl",
+                   "_AFXWIN_INLINE int CRect::Width() const\n\t{ return right - left; }\n"
+                   "_AFXWIN_INLINE BOOL CRect::IsRectEmpty() const\n\t{ return ::IsRectEmpty(this); }\n"
+                   "_AFXWIN_INLINE BOOL CWnd::EnableWindow(BOOL b)\n"
+                   "\t{ ASSERT(::IsWindow(m_hWnd)); return ::EnableWindow(m_hWnd, b); }\n"
+                   "_AFXWIN_INLINE int CButton::GetCheck() const\n"
+                   "\t{ ASSERT(::IsWindow(m_hWnd)); return (int)::SendMessage(m_hWnd, BM_GETCHECK, 0, 0); }\n")
+        from homm3.cleanliness import mfc_inline
+        mfc_inline.inventory.cache_clear()
+        line = ("void f() { ::EnableWindow(p->m_hWnd, TRUE); n = rc.right - rc.left;\n"
+                "  m = rc.right - left; ::IsRectEmpty(&rc); ::EnableWindow(hwnd, 0);\n"
+                "  c = ::SendMessage(h, BM_GETCHECK, 0, 0); }\n")
         self.write("src/ed/a.cpp", line)
         self.write("src/a.cpp", line)
-        sites = debt._mfc_by_hand(debt.load_tree(self.root))
-        self.assertEqual(len(sites), 2)
-        self.assertEqual({s.rel for s in sites}, {"src/ed/a.cpp"})
-        self.assertIsNone(self.sites("mfc").open)       # pending its inventory
+        row = self.sites("mfc")
+        self.assertEqual(sorted(s.kind for s in row.sites),
+                         ["CButton::GetCheck", "CRect::IsRectEmpty", "CRect::Width",
+                          "CWnd::EnableWindow"])
+        self.assertEqual({s.rel for s in row.sites}, {"src/ed/a.cpp"})
+        mfc_inline.inventory.cache_clear()
 
     def test_offsets_this_varargs(self):
         self.write("src/a.cpp",
@@ -164,6 +178,12 @@ class Tree(unittest.TestCase):
         row = self.sites("gotos")
         self.assertEqual((row.open, row.total), (1, 2))
         self.assertEqual([r.file for r in debt.stale_reviews(self.root)], ["src/b.cpp"])
+        with open(self.root / "config/reviews/debt.tsv", "a") as f:
+            f.write("gotos\tsrc/a.cpp\tgoto out;\tleft to the matching lane: f is at 99%\n")
+        row = self.sites("gotos")
+        self.assertEqual((row.open, row.total), (1, 2))
+        self.assertEqual(len(row.deferred), 1)
+        self.assertIn("1 left to the matching lanes", row.detail)
         self.write("config/reviews/debt.tsv", "category\tfile\tdetail\treason\n"
                                               "gotos\tsrc/a.cpp\t*\t\n")
         _rows, errors = debt.load_reviews(self.root)
