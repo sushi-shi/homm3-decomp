@@ -2220,7 +2220,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
 
     {
-        for (i = 0; i < 8; ++i) {
+        for (i = 0; i < kNumPlayers; ++i) {
             widget* w = new iconWidget(
                 460 + i * 15, 405, 15, 20, 112 + i, "itgflags.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
@@ -2577,7 +2577,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         UpdateAllyEnemyFlags(false);
     }
     if (saveGameMode || loadMode) {
-        for (int i = 107; i <= 111; ++i)
+        for (int i = SSW_DIFFICULTY_FIRST; i <= SSW_DIFFICULTY_LAST; ++i)
             GetWidget(i)->enable(0);
     }
 }
@@ -2952,7 +2952,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     if (!m_inFilterOptions)
         return;
     int i;
-    for (i = 0x119; i <= 0x11c; ++i)
+    for (i = SSW_RANDOM_MAP_SIZE_SMALL; i <= SSW_RANDOM_MAP_SIZE_XLARGE; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     switch (m_randomMapOptions.m_mapSize) {
     case MAP_DIMENSION_SMALL:
@@ -2989,7 +2989,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x12a; i < maxHumanPlayerCount + 0x129; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    for (; i <= 0x130; ++i)
+    for (; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
     if (humanTeamCount == -1)
@@ -3002,7 +3002,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x134; i <= 0x13b - minHumanPlayerCount; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    for (; i <= 0x13a; ++i)
+    for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
     int maxComputerPlayerCount = std::min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
@@ -3016,7 +3016,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x13e; i < maxComputerPlayerCount + 0x13d; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    for (; i <= 0x143; ++i)
+    for (; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
     if (computerTeamCount == -1)
@@ -3024,7 +3024,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     else
         WidgetSetStatus(min(maxComputerPlayerCount, computerTeamCount) + 0x13d,
                         widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x146; i <= 0x149; ++i)
+    for (i = SSW_RANDOM_MAP_WATER_FIRST; i <= SSW_RANDOM_MAP_WATER_LAST; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
         WidgetSetStatus(0x149, widget::WIDGET_HIGHLIGHTED);
@@ -3516,10 +3516,10 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             }
         } else if (!m_randomMapSelected) {
             int mapVersionClass;
-            if (gpGame->sMapHeader.iVersion > 21)
+            if (gpGame->sMapHeader.iVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
                 mapVersionClass = 2;
             else
-                mapVersionClass = gpGame->sMapHeader.iVersion > 14;
+                mapVersionClass = gpGame->sMapHeader.iVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA;
 
             if (m_commonGameContext < mapVersionClass) {
                 if (!IsHost())
