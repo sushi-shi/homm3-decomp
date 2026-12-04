@@ -2274,22 +2274,25 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // Complete's retained test/equality calls. Retail re-reads each player's
 // placeholder set through the bookkeeping handle for begin and every end
 // test, names the main town's layer before the object lookup, and reads the
-// game prototype before the map's. A named first iterator gives the older
-// edition's artifact copy retail's argument order and ebx reload. Residual:
-// stack homes (retail's 31-byte reserved array shares its slot with later
-// block locals, as in the reader, so its scope ends early; a bare block
-// reproduces that but has no other evidence), that copy's 0x81 register and
-// a pos store at its return slot, and the timed-event count's store order (a
-// named size_type count matches it). Temporary condition visitors, a by-value
-// main-town reference, implicit resize default arguments and naming the last
-// or destination iterator score lower. A writer twin of readMapReserved
-// (fill_n and the write in a one-argument helper) is vetoed here (13/9,
-// EH allowance spent) and stays a call (99.04 -> 98.14); with memset it
-// expands but calls the library memset (98.56). A bare block around the
-// reserved write leaves the frame 4 bytes short of retail's. writeValue for
-// the object-type count is byte-identical, for the object count 98.86; a
-// named size_type timed-event count gives 99.40 (writeContainer's flagged
-// form, not adopted for a partial gain).
+// game prototype before the map's. The older edition's artifact copy ends
+// at begin + kNumABArtifacts (TConstBitsetIterator::operator+): retail stores
+// the copied iterator's position 0 at 0x42418a and keeps 0x81 in a scratch
+// register; an end constructed at its position leaves neither (99.04%, with
+// the first iterator named). The timed-event count is held in a local before
+// its cast write, as RawStream.h's writeContainer holds its count: retail
+// computes size() whole and stores it once. Every block now matches; the
+// residue is frame size only (0x4b0 against retail's 0x498): retail's
+// 31-byte reserved array shares its slot with later block locals, as in the
+// reader, so its scope ends early (a bare block reproduces that but has no
+// other evidence). Temporary condition visitors, a by-value main-town
+// reference, implicit resize default arguments and naming the last
+// or destination iterator score lower. Measured against the earlier 99.04%
+// form: a writer twin of readMapReserved (fill_n and the write in a
+// one-argument helper) is vetoed here (13/9, EH allowance spent) and stays a
+// call (98.14); with memset it expands but calls the library memset (98.56);
+// a bare block around the reserved write leaves the frame 4 bytes short of
+// retail's; writeValue for the object-type count is byte-identical, for the
+// object count 98.86.
 VA(0x00423b20, 0xc10)
 void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 {
@@ -2405,8 +2408,8 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         writeBitset(stream, _m_pProperties->m_disabledArtifacts);
     } else if (_m_version >= GAME_VERSION_AB) {
         bitset<kNumABArtifacts> disabledArtifacts(0);
-        TConstBitsetIterator<kNumArtifacts> first(_m_pProperties->m_disabledArtifacts, 0);
-        copy(first, TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, kNumABArtifacts),
+        copy(TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0),
+             TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0) + kNumABArtifacts,
              TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0));
         writeBitset(stream, disabledArtifacts);
     }
@@ -2480,7 +2483,8 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         }
     }
     assert(objNum == numObjs);
-    stream << static_cast<long>(_m_pProperties->m_paTimedEvent->size());
+    unsigned int numTimedEvents = _m_pProperties->m_paTimedEvent->size();
+    stream << static_cast<long>(numTimedEvents);
     for (unsigned int event = 0; event < _m_pProperties->m_paTimedEvent->size(); event++)
         (*_m_pProperties->m_paTimedEvent)[event].write(&stream, _m_version);
     signed char aTrailer[kNumMapTrailer];
