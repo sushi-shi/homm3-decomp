@@ -33,9 +33,9 @@
 // this TU needs the first two signed shorts of each four-byte record, while
 // admitting all 117 private table rows would add no code identity evidence.
 DATA(0x0067f1f0)
-static const char* g_highScoreFileName =
+static const char* HISCORE_FILENAME =
     DATA_COMPGEN(0x0067f4d0, highScoreFileName, "HiScore.dat");
-DATA(0x0067f1f4) static int g_highScoreRanks[2] = { -1, -1 };
+DATA(0x0067f1f4) static int iLastSpot[2] = { -1, -1 };
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
     { 4, 42 },
@@ -364,7 +364,7 @@ int highScoreManager::Open(int newPriority)
     sprintf(path,
             DATA_COMPGEN(0x00660358, highScorePathFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, highScoreDataDirectory, ".\\DATA\\"),
-            g_highScoreFileName);
+            HISCORE_FILENAME);
     int file = ::open(path, _O_BINARY);
     if (file != -1) {
         ::read(file, m_highScores, sizeof(m_highScores));
@@ -412,11 +412,11 @@ void WriteHighScores()
     sprintf(path,
         DATA_COMPGEN(0x00660358, highScorePathFormat, "%s%s"),
         DATA_COMPGEN(0x00677d88, highScoreDataDirectory, ".\\DATA\\"),
-        g_highScoreFileName);
+        HISCORE_FILENAME);
     int file = ::open(path, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                      _S_IWRITE);
     if (file == -1) {
-        FileError(g_highScoreFileName);
+        FileError(HISCORE_FILENAME);
     } else {
         ::write(file, gpHighScoreManager->m_highScores,
                sizeof(gpHighScoreManager->m_highScores));
@@ -472,7 +472,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     scores[rank].m_days = iDays;
     scores[rank].m_difficulty = iDiffRating;
     scores[rank].m_cheated = cheater;
-    g_highScoreRanks[iHighScoreType == 1] = rank;
+    iLastSpot[iHighScoreType == 1] = rank;
 
     WriteHighScores();
 
@@ -731,7 +731,7 @@ void THighScoreWindow::Update()
 
     int i = 0;
     for (int rowY = 0x35; rowY < 0x25b; ++i, rowY += 0x32) {
-        int color = g_highScoreRanks[bIsStandard] == i
+        int color = iLastSpot[bIsStandard] == i
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
         highScoreManager::HighScoreRec& currentRec =
