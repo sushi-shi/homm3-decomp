@@ -34,6 +34,7 @@
 #include "editor/QuestGuard.h"
 #include "editor/QuestLocation.h"
 #include "editor/RawStream.h"
+#include "editor/RawStreamWriteValue.h"
 #include "editor/SeersHut.h"
 #include "TilePoint.h"
 #include "editor/TimedEvent.h"
@@ -3640,11 +3641,19 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 
 // Each hero the map customizes, member by member where it differs from the
 // game's definition (_readHeroSettings reads it back).
-// Retail retains bitset<70>::operator!=; VC6 expands that wrapper into
-// operator== and the inverse branch. The trace: operator!= (cb 30) is free;
-// retail's veto needs its nested operator== (cb 75) expanded, i.e.
-// budget / sites >= 75 at that site.
-// Loki writes each customization flag through the stream's bool operator.
+// The twelve flag bytes go through writeValue
+// (include/editor/RawStreamWriteValue.h), the editors' by-value scalar
+// writer that this image's quest writer uses for the same job
+// (QuestLocation.cpp). Retail keeps bitset<70>::operator!= out of line
+// (0x428a34): that wrapper (cb 30) is free, and the /O1 veto reverts it only
+// when its nested operator== (cb 75) expands, i.e. budget / sites >= 75
+// there. A writeValue site is free to the root, where each vetoed
+// `*pOStream << flag` keeps its 71 charge and leaves 593 / 10 (99.69%).
+// Measured without it: named spell and primary-skill references for the
+// writes (593 / 8 = 74, 82.83%), named spell references or flags, explicit
+// member syntax, byte-valued flag writes (no change). A heavier root alone
+// is contradicted: past budget 1117 the TArtifactContainer operator!= also
+// expands its operator==, which retail calls.
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {
@@ -3655,46 +3664,46 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
         *pOStream << static_cast<signed char>(bCustomized);
         if (bCustomized) {
             if (prototype.getExperience() != gamePrototype.getExperience()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 *pOStream << prototype.getExperience();
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             if (prototype.getSecondarySkills() != gamePrototype.getSecondarySkills()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getSecondarySkills().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             if (prototype.getArtifacts() != gamePrototype.getArtifacts()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getArtifacts().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             if (prototype.getBiography() != gamePrototype.getBiography()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 *pOStream << prototype.getBiography();
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             int sex = prototype.getSex();
             if (sex == gamePrototype.getSex())
                 sex = -1;
             *pOStream << static_cast<signed char>(sex);
             if (prototype.getSpells() != gamePrototype.getSpells()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getSpells().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             const THeroPrototype::TPrimarySkills& primarySkills = prototype.getPrimarySkills();
             const THeroPrototype::TPrimarySkills& gamePrimarySkills = gamePrototype.getPrimarySkills();
             if (!(primarySkills == gamePrimarySkills)) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getPrimarySkills().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
         }
     }
