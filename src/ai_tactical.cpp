@@ -14,6 +14,11 @@
 #include "spells.h"
 #include "terrain.h"
 
+// Hypnotize turns by mastery. Dreamcast declares this as
+// get_hypnotize_value's local static; kept at file scope because clang (the
+// claim tooling's typer) rejects that body (its ambiguous `min` call), so a
+// DATA claim there would lose its label.
+DATA(0x00660858) static long durations[kNumMasteries] = { 1, 1, 2, 3 };
 // The AI's luck/morale weights. Retail LOADS all four from .rdata
 // instead of folding them into immediates, which is what pins them as
 // named constants rather than literals; the morale pair is double and
@@ -1965,8 +1970,6 @@ DC_ADDRESS(0x040ac0, 0xf6)
 MAC_ADDRESS(0x043d40, 0x228)
 long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_data caster) const
 {
-    // Dreamcast's local static: hypnotize turns by mastery.
-    DATA(0x00660858) static long durations[kNumMasteries] = { 1, 1, 2, 3 };
     if (win_likely || enemy->cannot_attack())
         return 0;
     long total = 0;
