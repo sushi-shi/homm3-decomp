@@ -43,7 +43,7 @@ namespace BinkManager {
         int m_loop;               // +0x28
         int m_paused;             // +0x2c
     };
-    extern BinkManagerStruct g_playingBink;
+    extern BinkManagerStruct playingBINK;
     // DC SurfaceType, updateScreen, needsUpdate and PlayingBink.
     extern int g_surfaceType;
     extern bool g_updateScreen;

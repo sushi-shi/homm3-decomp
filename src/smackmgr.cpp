@@ -238,7 +238,7 @@ void VideoSoundOnOff(int on)
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
         gpSoundManager->serviceSounds();
-    else if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2)
+    else if (BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2)
         gpSoundManager->serviceSounds();
 }
 
@@ -260,10 +260,10 @@ void VideoRealignBuffers()
             gpWindowManager->screenBitmap->GetHeight(),
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
     BinkManager::g_surfaceType = BinkDDSurfaceType(g_ddsBack);
-    BinkManager::g_playingBink.m_screen = gpWindowManager->screenBitmap->GetMap(
-        BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y);
-    BinkManager::g_playingBink.m_pitch = gpWindowManager->screenBitmap->GetPitch();
-    BinkManager::g_playingBink.m_height = gpWindowManager->screenBitmap->GetHeight();
+    BinkManager::playingBINK.m_screen = gpWindowManager->screenBitmap->GetMap(
+        BinkManager::playingBINK.m_x, BinkManager::playingBINK.m_y);
+    BinkManager::playingBINK.m_pitch = gpWindowManager->screenBitmap->GetPitch();
+    BinkManager::playingBINK.m_height = gpWindowManager->screenBitmap->GetHeight();
 }
 
 VA(0x005972d0, 0x29D)
@@ -325,8 +325,8 @@ void VideoNextFrame()
         if (!SmackManager::g_playingSmack.m_paused)
             SmackManager::NextSmackerFrame();
     }
-    if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) {
-        if (!BinkManager::g_playingBink.m_paused)
+    if (BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2) {
+        if (!BinkManager::playingBINK.m_paused)
             BinkManager::NextBinkFrame();
     }
     g_insideNextFrame = 0;
@@ -352,8 +352,8 @@ void VideoDrawCurrentFrame()
         if (!SmackManager::g_playingSmack.m_paused)
             SmackManager::drawSmackerFrame();
     }
-    if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) {
-        if (!BinkManager::g_playingBink.m_paused)
+    if (BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2) {
+        if (!BinkManager::playingBINK.m_paused)
             BinkManager::DrawCurrentBinkFrame();
     }
 }
@@ -367,13 +367,13 @@ void VideoPause()
         return;
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
         SmackManager::g_playingSmack.m_paused = 1;
-    if (BinkManager::g_playingBink.m_bink) {
-        BinkManager::g_playingBink.m_paused = 1;
-        BinkPause(BinkManager::g_playingBink.m_bink, 1);
+    if (BinkManager::playingBINK.m_bink) {
+        BinkManager::playingBINK.m_paused = 1;
+        BinkPause(BinkManager::playingBINK.m_bink, 1);
     }
-    if (BinkManager::g_playingBink.m_bink2) {
-        BinkManager::g_playingBink.m_paused = 1;
-        BinkPause(BinkManager::g_playingBink.m_bink2, 1);
+    if (BinkManager::playingBINK.m_bink2) {
+        BinkManager::playingBINK.m_paused = 1;
+        BinkPause(BinkManager::playingBINK.m_bink2, 1);
     }
     VideoSoundOnOff(0);
 }
@@ -387,13 +387,13 @@ void VideoResume()
         return;
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
         SmackManager::g_playingSmack.m_paused = 0;
-    if (BinkManager::g_playingBink.m_bink) {
-        BinkManager::g_playingBink.m_paused = 0;
-        BinkPause(BinkManager::g_playingBink.m_bink, 0);
+    if (BinkManager::playingBINK.m_bink) {
+        BinkManager::playingBINK.m_paused = 0;
+        BinkPause(BinkManager::playingBINK.m_bink, 0);
     }
-    if (BinkManager::g_playingBink.m_bink2) {
-        BinkManager::g_playingBink.m_paused = 0;
-        BinkPause(BinkManager::g_playingBink.m_bink2, 0);
+    if (BinkManager::playingBINK.m_bink2) {
+        BinkManager::playingBINK.m_paused = 0;
+        BinkPause(BinkManager::playingBINK.m_bink2, 0);
     }
     VideoSoundOnOff(1);
 }
@@ -414,8 +414,8 @@ bool VideoNeedsUpdate()
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
         return SmackManager::g_needsUpdate && !SmackManager::g_playingSmack.m_paused;
-    else if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2)
-        return BinkManager::g_needsUpdate && !BinkManager::g_playingBink.m_paused;
+    else if (BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2)
+        return BinkManager::g_needsUpdate && !BinkManager::playingBINK.m_paused;
     return false;
 }
 
@@ -426,7 +426,7 @@ bool VideoPlaying()
 {
     if ((SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) && !SmackManager::g_playingSmack.m_paused)
         return true;
-    if ((BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) && !BinkManager::g_playingBink.m_paused)
+    if ((BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2) && !BinkManager::playingBINK.m_paused)
         return true;
     return false;
 }
@@ -522,13 +522,13 @@ void VideoDrawRects()
                 h = smk->LastRecth + smk->LastRecty - y;
         }
         gpWindowManager->UpdateScreen(x, y, w, h);
-    } else if ((BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) && !BinkManager::g_playingBink.m_paused) {
+    } else if ((BinkManager::playingBINK.m_bink || BinkManager::playingBINK.m_bink2) && !BinkManager::playingBINK.m_paused) {
         HBINK bnk;
 
-        bnk = BinkManager::g_playingBink.m_bink2;
-        if (BinkManager::g_playingBink.m_bink)
-            bnk = BinkManager::g_playingBink.m_bink;
-        if (BinkManager::g_playingBink.m_id != VIDEO_ID_OVERLAY_BLIT) {
+        bnk = BinkManager::playingBINK.m_bink2;
+        if (BinkManager::playingBINK.m_bink)
+            bnk = BinkManager::playingBINK.m_bink;
+        if (BinkManager::playingBINK.m_id != VIDEO_ID_OVERLAY_BLIT) {
             int i;
 
             BinkGetRects(bnk, BinkManager::g_surfaceType);
@@ -546,7 +546,7 @@ void VideoDrawRects()
                 if (bnk->FrameRects[i].Height + bnk->FrameRects[i].Top > h + y)
                     h = bnk->FrameRects[i].Height + bnk->FrameRects[i].Top - y;
             }
-            gpWindowManager->UpdateScreen(BinkManager::g_playingBink.m_x + x, BinkManager::g_playingBink.m_y + y, w, h);
+            gpWindowManager->UpdateScreen(BinkManager::playingBINK.m_x + x, BinkManager::playingBINK.m_y + y, w, h);
         } else {
             RECT dst;
 
