@@ -460,6 +460,13 @@ does not hold back a change that retail proves.
 
 | `oldmain` (0x4ee3e0, not exact) | game | 89.13 | 89.05 | the slot-traits destructor's body in `objecttype.h` (2026-12-03) |
 | `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | the same change, in the other direction |
+| `executive::CallManager` (0x4b0c70) | game | 100 | 99.96 | lane D2's removal of 89 alignment pads (one declaration handle each; [handle period](../vc6/handle-period.md)), 2026-12-04; exec reaches only `advmgr.h`, `border.h`, `mapcell.h`, `winmgr.h`'s eleven and every subset tried moves it |
+| `hero::GiveArtifact` (0x4e3070) | game | 100 | 99.91 | the same pad removals |
+| `initialize_game_data` (0x4eb730) | game | 100 | 97.04 | the same pad removals: `armygrp.h`'s `m_paddingAfterHordeGrowth` alone (-1 handle before `town.h:496`; handle-period.md §5) |
+| `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | the same pad removals |
+| `TGameMap::_TImpl::_placeTypedObject` (10 instantiations), `basic_istream::get`, `getline` | h3maped | 100 | 99.92-99.95 | the same pad removals: `artifact.h` or `herotraits.h` alone moves them |
+| `makeArtifactComponentMask`, `makeArtifactSlotMask` (artifact) | h3maped | 100 | 99.85-99.89 | the same pad removals (`artifact.h`) |
+| `TMapView::OnEditFindNext`, `OnEditFindPrev` (not exact) | h3maped | 99.97 | 99.93 | the same pad removals (`artifact.h`) |
 
 The same change was expected to move `advManager::ReceiveHeroTownData`
 (100 to 99.98 when a predecessor tried it); on this tree it stays exact.

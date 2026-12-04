@@ -64,21 +64,16 @@ Of the 98 `m_padding*`/`m_pad*` members, 89 sit where VC6's natural
 alignment already places the next member (or rounds the record's size):
 deleting each one leaves every record layout unchanged in a clang MS-ABI
 `-fdump-record-layouts-complete` comparison (the other members' offsets and
-every `sizeof`). 79 of them were removed, with the sentences of their
-comments that only described the gap. Access labels left with an empty
-section were removed. A pad with a positional initializer in a static
-table (`creaturetype.cpp`, `herodefs.cpp`) takes the table edit with it.
+every `sizeof`). They were removed, with the sentences of their comments
+that only described the gap. Access labels left with an empty section were
+removed. A pad with a positional initializer in a static table
+(`creaturetype.cpp`, `herodefs.cpp`) takes the table edit with it.
 
-Ten layout-neutral pads stay, recorded in `config/reviews/debt.tsv`: a
-member declaration costs one VC6 declaration handle, and removing them
-moves exact functions through the [period-64 handle effect](../vc6/handle-period.md):
-
-| Kept | Removal moves |
-| --- | --- |
-| `armygrp.h` `m_paddingAfterHordeGrowth` (with `creaturetype.cpp`'s 150 `{ 0, 0 }` initializers) | `initialize_game_data` 100% -> 97.04% (its retail window is at the edge) |
-| `remote.h`'s six | with the other removals, `advManager::DoCombat` (events) 100% -> 99.62%; without them (54 fewer handles in events) it stays exact |
-| `artifact.h` `m_paddingAfterGivesSpells` | h3maped `GameMap` `_placeTypedObject` family and `basic_istream::get`/`getline` to 99.92-99.95%, `artifact` `makeArtifactComponentMask`/`makeArtifactSlotMask` to 99.85-99.89%, `MapView` `OnEditFind*` CUR |
-| `herotraits.h` `m_paddingBeforeStartingSpell`, `m_paddingAfterTownChances` | the same h3maped `GameMap` functions |
+A member declaration costs one VC6 declaration handle, so the removals move
+the current score of a few functions whose own tokens are unchanged, through
+the [period-64 handle effect](../vc6/handle-period.md). Their MAX holds;
+they are listed in [link-layout.md](../reference/link-layout.md#count-sensitive-functions).
+An earlier pass kept 21 pads to hold those scores; that steering was dropped.
 
 Nine pads change the layout when deleted and are not alignment:
 
@@ -92,12 +87,43 @@ Nine pads change the layout when deleted and are not alignment:
 | `strip.h` `m_pad00[0x1c]`, `m_pad30[0x34]` | untouched by the five retail `strip` bodies; the Dreamcast build has only a forward reference; kept |
 | `cmbtmgr.h` `TWallTraits::m_paddingBeforeFilenames` | alignment, but `s_wallTraits`' initializer gives it a positional value; open |
 
-Builds: `homm3 build --fast` over the 105 game units that reach the edited
-files, `homm3 --image h3maped build --fast` over its 8 (plus `GameMap`,
-`MapView`, `artifact`) and `homm3 --image h3ccmped build --fast herodefs`,
-each compared function by function with a build of the same units without
-the change: no function lower; `rmg` `createRiverToOutlet` (non-exact)
-86.598% -> 86.611%.
+Builds, against origin 0488df1d8 built from the same units: `homm3 build
+--fast` over the 111 game units that reach the edited files; CUR moved in
+`executive::CallManager`, `hero::GiveArtifact`, `initialize_game_data` (down)
+and `game::TransmitSaveGame` (up), none of whose tokens changed. The h3maped
+units with a comparable baseline (`GameMap`, `MapView`, `artifact`, the
+editor dialogs that compiled in both builds) show the `GameMap` and
+`artifact` rows of the count-sensitive table and several dialogs' CUR up; 60
+h3maped units had no normalized baseline object in this worktree and were
+compared only against the ledger (no MAX change on a changed function).
+`homm3 --image h3ccmped build --fast` over its 24: no MAX change. The pad
+bytes in the two static tables are zero either way.
+
+## The remaining placeholders (lane D2, 2026-12-04)
+
+None of them has a reader in the tree, and no native layout names them:
+the Dreamcast build has no class record (or a smaller one) for each owner.
+They are kept with rows in `config/reviews/debt.tsv`:
+
+- **Never touched**, proven only by an allocation size or a record extent:
+  `THallWindow::m_field60`, `TSwapWindow::m_field60`,
+  `TTradingPost::m_field80`, `TCampaignBrief::m_field68`, `SBolt::m_field1c`,
+  `TCampaignSetWindow::m_unused`, the RMG remainders `m_unknown30`,
+  `m_unknown05`, `m_unknown28`, `m_unknown14`, the hero page's
+  `_m_unused`/`_m_unknown440`, and the TIFF default tag row's `m_reserved`.
+- **Write-only**: `CNetPlayerHandler::m_unused` (set to -1 beside the seat
+  positions), `TBlacksmithWindow::m_field68` (cleared by its
+  constructor) and `THeroScreenWindow::m_field64` (stores `Widgets.back()`).
+- **Bit-field remainders**: the twelve `mapcell.h` `m_unused : N` lanes of
+  packed extra-info words. An unnamed bit-field would say the same; renaming
+  or unnaming them is a token change in a header 98 units reach, left for a
+  pass that builds them all.
+- **Role names, not placeholders**: the editor's `_m_unusedSlots` (the
+  hero's free artifact slots) and the high-score dialog's `field1` (its one
+  text entry, paired with `header1` and `FIELD1_ID`).
+
+Open: `TWallTraits::m_paddingBeforeFilenames`, whose static table gives it
+a positional initializer.
 
 Every rename or removal here is a header edit: `cmbtmgr.h`, `hero.h`,
 `mapcell.h` and `rmg.h` reach dozens of units in all three images, and
