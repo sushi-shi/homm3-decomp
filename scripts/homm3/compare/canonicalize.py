@@ -1844,11 +1844,76 @@ def _x87_operand_widths(coff: CoffObject) -> dict[int, frozenset[int | None]]:
     return {index: frozenset(rows) for index, rows in widths.items()}
 
 
+def _source_data_names(coff: CoffObject, data_rvas: dict[str, int],
+                       unit: str | None) -> dict[int, str]:
+    """Bind the model's address-discriminated names to actual COFF definitions.
+
+    Across TUs a name has a single claim per object. Within a function VC6
+    can instead emit multiple lexical statics differing only by scope number.
+    For these, require two independently named neighbors bracketing each
+    slot in the same data section, both locating its exact claimed address.
+    """
+    families = defaultdict(dict)
+    for name, rva in data_rvas.items():
+        if '$RVA' in name:
+            families[msvc_names.mask(name)][rva] = name
+    if not families:
+        return {}
+
+    symbols = defaultdict(list)
+    for symbol in coff.symbols.values():
+        symbols[msvc_names.mask(symbol.name)].append(symbol)
+    result = {}
+    anchors = None
+    for family, claims in families.items():
+        members = symbols.get(family, [])
+        if len(claims) == 1:
+            if len({s.name for s in members}) > 1:
+                raise ValueError(f"ambiguous local data identity in {unit}: {family}")
+            result.update((symbol.index, next(iter(claims.values()))) for symbol in members)
+            continue
+        if all(symbol.name in data_rvas for symbol in members):
+            # The delinked object already spells each slot with its own RVA.
+            result.update((symbol.index, symbol.name) for symbol in members)
+            continue
+        if anchors is None:
+            anchors = defaultdict(lambda: defaultdict(set))
+            for name, rva in data_rvas.items():
+                neighbors = symbols.get(msvc_names.mask(name), [])
+                if '$RVA' in name or len(neighbors) != 1:
+                    continue
+                other = neighbors[0]
+                if other.section > 0:
+                    anchors[other.section][other.value].add(rva - other.value)
+
+        found = set()
+        for symbol in members:
+            if symbol.section <= 0 or _storage(coff.sections[symbol.section - 1]) not in (
+                    'data', 'rdata', 'bss'):
+                break
+            nearby = anchors[symbol.section]
+            left = max((off for off in nearby if off < symbol.value), default=None)
+            right = min((off for off in nearby if off > symbol.value), default=None)
+            if left is None or right is None:
+                break
+            displacements = nearby[left] | nearby[right]
+            if len(displacements) != 1:
+                break
+            rva = symbol.value + next(iter(displacements))
+            if rva not in claims or rva in found:
+                break
+            found.add(rva)
+            result[symbol.index] = claims[rva]
+        if found != set(claims) or len(members) != len(claims):
+            raise ValueError(f"ambiguous local data identity in {unit}: {family}")
+    return result
+
+
 def canonicalize_coff(payload: bytes,
                       compgen: tuple[CompgenClaim, ...] = (),
                       compgen_data: tuple[CompgenDataClaim, ...] = (),
                       compgen_accounted: frozenset[str] = frozenset(),
-                      *, unit: str | None = None, data_names: dict[str, str] | None = None,
+                      *, unit: str | None = None, data_names: dict[str, int] | None = None,
                       ) -> CanonicalizedObject:
     """Return a normalized comparison copy and its readable rename records."""
     payload, materialized = materialize_commons(payload)
@@ -2053,16 +2118,12 @@ def canonicalize_coff(payload: bytes,
         rows.append(CanonicalRow(name, name, "common", "bss", 0, offset, size,
                                  0, 0, "-", "materialized-common-into-bss", ""))
 
-    # A source-local name shared by several TUs has a model RVA discriminator.
-    # The generated data manifest carries that identity; raw objects retain
-    # VC6's spelling. This changes names only, never initializer bytes.
-    for symbol in coff.symbols.values():
-        name = (data_names or {}).get(msvc_names.mask(symbol.name))
-        if name and '$RVA' in name:
-            renames[symbol.index] = name
-            rows.append(CanonicalRow(symbol.name, name, 'source', 'data',
-                max(symbol.section, 0), symbol.value, 0, 0, 0, '-',
-                'model-local-data-identity', ''))
+    for index, name in _source_data_names(coff, data_names or {}, unit).items():
+        symbol = coff.symbols[index]
+        renames[index] = name
+        rows.append(CanonicalRow(symbol.name, name, 'source', 'data',
+            max(symbol.section, 0), symbol.value, 0, 0, 0, '-',
+            'model-local-data-identity', ''))
 
     compgen_data_rename, compgen_data_rows = _compgen_data_renames(
         coff, definitions, compgen_data)

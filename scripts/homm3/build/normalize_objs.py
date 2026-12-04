@@ -1731,18 +1731,13 @@ def _retain_matching_target_padding(base_payload: bytes,
     return bytes(data), retained
 
 
-def data_names_for_unit(unit: str) -> dict[str, str]:
-    data_names = {}
-    if DATA_MANIFEST.is_file():
-        from homm3.core.tsv import read
-        from homm3.core.msvc_names import mask
-        for row in read(DATA_MANIFEST)[2]:
-            if row['object'] == unit + '.c' and '$RVA' in row['name']:
-                key = mask(row['name'])
-                if key in data_names and data_names[key] != row['name']:
-                    raise ValueError(f"ambiguous local data identity in {unit}: {key}")
-                data_names[key] = row['name']
-    return data_names
+def data_names_for_unit(unit: str) -> dict[str, int]:
+    """Claimed data addresses, including neighbors of repeated local names."""
+    if not DATA_MANIFEST.is_file():
+        return {}
+    from homm3.core.tsv import read
+    return {row['name']: int(row['rva'], 16) for row in read(DATA_MANIFEST)[2]
+            if row['object'] == unit + '.c'}
 
 
 def _canonicalize_side(side: str, obj: Path, context=None) -> bool:

@@ -71,6 +71,30 @@ class AnonymousNamespacePathsTest(unittest.TestCase):
         after = canon.CoffObject(canon.canonicalize_coff(payload).data)
         self.assertEqual((after.symbols[0].name, after.symbols[1].name), (one, other))
 
+    def test_repeated_scopes_bind_only_between_agreeing_data_anchors(self):
+        import struct
+        from homm3.core.msvc_names import mask
+        first = "_?count@?8??f@@YAXXZ@4HA"
+        second = "_?count@?M@??f@@YAXXZ@4HA"
+        names = ("before", first, second, "after")
+        payload = bytearray(_coff((FixtureSection(".rdata", bytes(16), ()),), tuple(
+            _symbol("x" + str(i), 4*i, 1, 0, 3) for i in range(4))))
+        struct.pack_into("<I", payload, 56, canon.INITIALIZED_DATA)
+        payload = canon._rewrite_names(canon.CoffObject(bytes(payload)), dict(enumerate(names)))
+        claims = {"before": 0x1000, mask(first) + "$RVA1004": 0x1004,
+                  mask(second) + "$RVA1008": 0x1008, "after": 0x100c}
+        normalized = canon.canonicalize_coff(payload, data_names=claims).data
+        self.assertEqual([s.name for s in canon.CoffObject(normalized).symbols.values()],
+                         list(claims))
+        self.assertEqual(canon.canonicalize_coff(normalized, data_names=claims).data,
+                         normalized)
+        for neighbors in ({"after": 0x1010}, {"before": 0x1004}):
+            with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
+                canon.canonicalize_coff(payload, data_names={**claims, **neighbors})
+        del claims["before"]
+        with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
+            canon.canonicalize_coff(payload, data_names=claims)
+
     def test_repeated_scopes_in_catchable_type_names_are_all_normalized(self):
         scope = r"Z:\checkout\forcefeedback.h123"
         name = "__CT??_R0?AVt_initialize_failure@t_initializer@?%" + scope
