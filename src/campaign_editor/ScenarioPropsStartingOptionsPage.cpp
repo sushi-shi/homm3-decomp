@@ -305,7 +305,9 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& b
 // for (;;) (76.5%). Retail loads each quantity once and passes that value
 // to the formatter, as the named quantity (no native evidence) does, and
 // walks the second loop with separate pointer and offset inductions.
-// Reading bonus.getSkills() at each use: 78.2%.
+// Reading bonus.getSkills() at each use: 78.2%. Formatting the first
+// nonzero quantity inside the scan adds six bytes. Tracking a TArray
+// iterator shortens the 295-byte visitor to 286 bytes.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): review remark 2's
 // while (true) scan with a named quantity, read through getSkills(); the
 // plain while-condition scan measures 76.54%.
@@ -575,6 +577,8 @@ void TScenarioOptionsBonusDlg::OnRemoveButton()
 // (accepted for 100%, 2026-12-03): which member the original bound there is
 // not recoverable; a reference to _m_bonuses or _m_addButton gives the same
 // bytes, and the same alias before the town type or inside the if does not.
+// Extracting the building-bonus removal as an ordinary helper retains a
+// call. When inlined, the no-town branch bypasses the compare at 0x42f7db.
 VA(0x0042f780, 0x105)
 void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 {

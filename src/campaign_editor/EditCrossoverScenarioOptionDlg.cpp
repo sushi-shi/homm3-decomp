@@ -62,9 +62,10 @@ int TEditCrossoverScenarioOptionDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// Retail reads the region count inside the loop, before its test; the
-// for (;;) with an in-body count test and break, which has no native
-// evidence, reproduces that scheduling.
+// Retail loads the first count into EAX at 0x41dd76, then compares the
+// field in memory at the back edge (0x41de3b). A bounded for or while
+// folds the first load. A by-value traits accessor restores it, but DC
+// type 0x57ca records only data, including signed int m_numRegions.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x0041dcb0, 0x2c0)

@@ -209,7 +209,10 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
 // Best form without the snapshot and the mixed setter spellings: all three
 // setters through _modifyScenario(), 92.54%. Measured over the 27
 // helper/direct/getter combinations of the three setters: this one 99.92%
-// before the snapshot, the next best 99.28%.
+// before the snapshot, the next best 99.28%. Using the property sheet
+// lookup for the old scenario and direct/getter permutations for the new
+// one changes the index registers or string cleanup. Giving the converted
+// description its own std::string also changes that cleanup.
 VA(0x0042b7c0, 0x34a)
 void TScenarioPropsGeneralPage::OnOK()
 {

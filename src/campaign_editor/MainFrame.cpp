@@ -204,7 +204,10 @@ CSize TMainFrame::_getMaxSize()
 // bound after GetTextMetrics is exact. FLAGGED FOR CLEANUP (accepted for
 // 100%, 2026-12-03): the view's spelling is not recoverable; a pointer bound
 // before or after the query gives the same bytes, a pointer that is also
-// GetTextMetrics' argument does not (92.62%). See behavior-catalog D12b.
+// GetTextMetrics' argument does not (92.62%). Computing both pane widths
+// before the calls changes the multiply or register order; a pane-sizing
+// helper taking the metric by reference retains a call or changes the
+// load at 0x42750d. See behavior-catalog D12b.
 VA(0x00427290, 0x30d)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
