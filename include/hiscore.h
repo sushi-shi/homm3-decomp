@@ -53,11 +53,6 @@ SIZE(highScoreManager, 0x8d4);
 extern highScoreManager* gpHighScoreManager;
 DATA(0x0069955c) extern int gbShowHighScore;
 
-// DC names the three CHeroWindowEx-tail pointers at +0x4c/+0x50/+0x54.
-// Retail's proven CHeroWindowEx is four bytes wider, putting them at
-// +0x50/+0x54/+0x58; GetRolloverWidget 0x4e97f0 directly confirms the
-// last shifted offset.
-
 // DC names the two eleven-entry icon arrays Creatures and their matching
 // frame slots CreatureFrames.  Retail retains both arrays at +0x4c/+0xa4,
 // but drops DC's intervening m_h_index dword: bIsStandard consequently lands
@@ -69,53 +64,6 @@ static void UpdateCreatures();
 // DC HighScoreWindowHandler is the (static) dialog callback the class
 // befriends.
 static int HighScoreWindowHandler(message& msg);
-class CHighScoreEdit : public textEntryWidget {
-public:
-    CHighScoreEdit* m_nextEdit;
-    CHighScoreEdit* m_prevEdit;
-
-    // DC179 and its retained public prove writable string-pointer parameters
-    // and font::EJustify, independently of textEntryWidget's current API.
-    // The remaining DC int colorIndex / base TColor disagreement needs the
-    // owning text-entry constructor review, not an invented overload here.
-    CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                   char* text, char* fontName,
-                   font::TColor color, font::EJustify justification,
-                   char* backgroundIcon, int backgroundFrame, int textWidgetId,
-                   int textWidgetStyle, int readType, int insetX, int insetY);
-    // DC195 takes message&; the shared text-entry interface still uses message*.
-    virtual int OnKeyPress(message* msg);  // slot 15, retail 0x4e9710
-    virtual void SetFocus(bool state);  // inherited slot 14
-    virtual void OnNextEdit();  // appended slot 19
-    virtual void OnPrevEdit();  // appended slot 20
-};
-SIZE(CHighScoreEdit, 0x78);
-
-class CHSInputDlg : public CHeroWindowEx {
-public:
-    enum EWidgetIDs {
-        BACKGROUND_ID = 500,
-        FIELD1_ID = 501,
-        OKAY_ID = 503,
-        ROLLOVER_ID = 504
-    };
-
-    // First text-entry field; the wider PC base places it at +0x50.
-    CHighScoreEdit* field1;
-    textWidget* header1;
-    textWidget* rollover;
-
-    // DC293..326 places the constructor body in hiscore.cpp. The declaration
-    // stays in this header, with an inline definition beside the other methods.
-    // DC301 forwards maxChars1 to CHighScoreEdit; retail passes 40.
-    CHSInputDlg(int maxChars1);
-    virtual ~CHSInputDlg();
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
-    virtual textWidget* GetRolloverWidget();
-    bool OnOK();
-};
-SIZE(CHSInputDlg, 0x5c);
-
 class THighScoreWindow : public heroWindow {
     // DC hiscore.cpp:1014-1031/1034-1184 directly reads/writes private
     // bIsStandard and lLastServe in these free functions; the class method

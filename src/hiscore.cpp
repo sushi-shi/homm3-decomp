@@ -229,93 +229,167 @@ DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[63][2] = {
 
 DATA(0x006991c0) THighScoreWindow* g_highScoreWindow;
 
-// The dialog methods originate in hiscore.cpp; their declarations retain
-// the default branch's hiscore.h location.
+// Dreamcast attributes the implicit class-end destructors to hiscore.cpp
+// at lines 256 and 382. Both dialogs are used only by this manager.
+class CHighScoreEdit : public textEntryWidget {
+public:
+    CHighScoreEdit* m_nextEdit;
+    CHighScoreEdit* m_prevEdit;
 
-// Original: CHighScoreEdit::OnNextEdit; hiscore.cpp:225
-// Shares CMPEdit's two edit-link bodies, which have the same offsets.
-DC_ADDRESS(0x0d8e08, 0x28)
-MAC_ADDRESS(0x10c110, 0x40)
-void CHighScoreEdit::OnNextEdit()
-{
-    if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->SetFocus(m_nextEdit->id);
-}
-
-// Original: CHighScoreEdit::OnPrevEdit; hiscore.cpp:239
-DC_ADDRESS(0x0d8e30, 0x28)
-MAC_ADDRESS(0x10c150, 0x40)
-void CHighScoreEdit::OnPrevEdit()
-{
-    if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->SetFocus(m_prevEdit->id);
-}
-
-// Original: CHighScoreEdit::SetFocus; hiscore.cpp:252
-// Shares CMPEdit's forwarding body.
-DC_ADDRESS(0x0d8e58, 0x18)
-MAC_ADDRESS(0x10afb0, 0x20)
-void CHighScoreEdit::SetFocus(bool state)
-{
-    textEntryWidget::SetFocus(state);
-}
-
-// DC names the three CHeroWindowEx-tail pointers at +0x4c/+0x50/+0x54;
-// Complete's CHeroWindowEx is four bytes wider, putting them at
-// +0x50/+0x54/+0x58.
-DC_ADDRESS(0x0d8ebc, 0x290)
-inline CHSInputDlg::CHSInputDlg(int maxChars1)
-    : CHeroWindowEx(284, 194, 232, 212,
-                    SAVEBACK | DROP_SHADOW)
-{
-    Widgets.reserve(3);
-    Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, BACKGROUND_ID,
-        DATA_COMPGEN(0x0067f4e8, highScoreNameBackground, "HighName.pcx"),
-        0x800));
-
-    field1 = new CHighScoreEdit(
-        18, 105, 199, 23, maxChars1,
-        DATA_COMPGEN(0x00691210, highScoreInputEmptyText, ""),
-        DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-        font::WHITE, font::VERT_CENTER_JUSTIFIED, NULL, 0, FIELD1_ID,
-        0x100, 0, 7, 5);
-    header1 = new textWidget(
-        13, 13, 205, 100, GameText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
-        DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-        font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(field1);
-    Widgets.push_back(header1);
-    Widgets.push_back(new button(
-        84, 143, 64, 32, OKAY_ID,
-        DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
-        0, 1, false, KEYCODE_ENTER, 2));
-
-    rollover = new textWidget(
-        8, 186, 216, 18, NULL,
-        DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
-    Widgets.push_back(rollover);
-
-    AddWidgetsToMessageStream();
-    SetFocus(field1->id);
-    field1->SetFocus(true);
-    field1->SetAutoDraw(1);
-}
-
-// DC360/362 rejects an active empty field, then DC366 returns success.
-// OnWidgetDeselect names this ordinary helper at DC338; inlined. Its DC
-// public is QAA_NXZ (bool); SH4 debug types expose the underlying byte as
-// unsigned char.
-DC_ADDRESS(0x0d91cc, 0x38)
-bool CHSInputDlg::OnOK()
-{
-    if (field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(field1->GetText()))
-            return false;
+    // DC takes a writable text pointer and font::EJustify. Retail takes
+    // font::TColor where the Dreamcast constructor takes int.
+    VA(0x004e96a0, 0x62)
+    DC_ADDRESS(0x0d8d2c, 0xa0)
+    CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
+        char* text, char* fontName, font::TColor color,
+        font::EJustify justification, char* backgroundIcon, int backgroundFrame,
+        int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY)
+        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                          justification, backgroundIcon, backgroundFrame, textWidgetId,
+                          textWidgetStyle, readType, insetX, insetY)
+    {
+        m_nextEdit = NULL;
+        m_prevEdit = NULL;
     }
-    return true;
-}
+
+    VA(0x004e9710, 0x2C)
+    DC_ADDRESS(0x0d8dcc, 0x3c)
+    MAC_ADDRESS(0x10c0dc, 0x34)
+    virtual int OnKeyPress(message* msg)
+    {
+        if (!focus)
+            return 0;
+        int shift = GetKeyState(VK_SHIFT);
+        return textEntryWidget::OnKeyPress(msg);
+    }
+
+    // Original: CHighScoreEdit::OnNextEdit; hiscore.cpp:225
+    // Shares CMPEdit's two edit-link bodies, which have the same offsets.
+    DC_ADDRESS(0x0d8e08, 0x28)
+    MAC_ADDRESS(0x10c110, 0x40)
+    virtual void OnNextEdit()
+    {
+        if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
+            parentWindow->SetFocus(m_nextEdit->id);
+    }
+
+    // Original: CHighScoreEdit::OnPrevEdit; hiscore.cpp:239
+    DC_ADDRESS(0x0d8e30, 0x28)
+    MAC_ADDRESS(0x10c150, 0x40)
+    virtual void OnPrevEdit()
+    {
+        if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
+            parentWindow->SetFocus(m_prevEdit->id);
+    }
+
+    // Original: CHighScoreEdit::SetFocus; hiscore.cpp:252
+    // Shares CMPEdit's forwarding body.
+    DC_ADDRESS(0x0d8e58, 0x18)
+    MAC_ADDRESS(0x10afb0, 0x20)
+    virtual void SetFocus(bool state)
+    {
+        textEntryWidget::SetFocus(state);
+    }
+};
+SIZE(CHighScoreEdit, 0x78);
+
+class CHSInputDlg : public CHeroWindowEx {
+public:
+    enum EWidgetIDs {
+        BACKGROUND_ID = 500,
+        FIELD1_ID = 501,
+        OKAY_ID = 503,
+        ROLLOVER_ID = 504
+    };
+
+    // First text-entry field; the wider PC base places it at +0x50.
+    CHighScoreEdit* field1;
+    textWidget* header1;
+    textWidget* rollover;
+
+    // DC names the three CHeroWindowEx-tail pointers at +0x4c/+0x50/+0x54;
+    // Complete's CHeroWindowEx is four bytes wider, putting them at
+    // +0x50/+0x54/+0x58.
+    DC_ADDRESS(0x0d8ebc, 0x290)
+    CHSInputDlg(int maxChars1)
+        : CHeroWindowEx(284, 194, 232, 212,
+                        SAVEBACK | DROP_SHADOW)
+    {
+        Widgets.reserve(3);
+        Widgets.push_back(new bitmapBorder(
+            0, 0, width, height, BACKGROUND_ID,
+            DATA_COMPGEN(0x0067f4e8, highScoreNameBackground, "HighName.pcx"),
+            0x800));
+
+        field1 = new CHighScoreEdit(
+            18, 105, 199, 23, maxChars1,
+            DATA_COMPGEN(0x00691210, highScoreInputEmptyText, ""),
+            DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
+            font::WHITE, font::VERT_CENTER_JUSTIFIED, NULL, 0, FIELD1_ID,
+            0x100, 0, 7, 5);
+        header1 = new textWidget(
+            13, 13, 205, 100, GameText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
+            DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
+            font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
+        Widgets.push_back(field1);
+        Widgets.push_back(header1);
+        Widgets.push_back(new button(
+            84, 143, 64, 32, OKAY_ID,
+            DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
+            0, 1, false, KEYCODE_ENTER, 2));
+
+        rollover = new textWidget(
+            8, 186, 216, 18, NULL,
+            DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
+            font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
+        Widgets.push_back(rollover);
+
+        AddWidgetsToMessageStream();
+        SetFocus(field1->id);
+        field1->SetFocus(true);
+        field1->SetAutoDraw(1);
+    }
+
+    virtual ~CHSInputDlg();
+
+    VA(0x004e9790, 0x53)
+    DC_ADDRESS(0x0d9190, 0x3c)
+    MAC_ADDRESS(0x10c190, 0x90)
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag)
+    {
+        if (id == OKAY_ID) {
+            if (OnOK()) {
+                bExitFlag = true;
+                gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    // DC360/362 rejects an active empty field, then DC366 returns success.
+    // OnWidgetDeselect names this ordinary helper at DC338; inlined. Its DC
+    // public is QAA_NXZ (bool); SH4 debug types expose the underlying byte as
+    // unsigned char.
+    DC_ADDRESS(0x0d91cc, 0x38)
+    bool OnOK()
+    {
+        if (field1->status & widget::WIDGET_ACTIVE) {
+            if (!strlen(field1->GetText()))
+                return false;
+        }
+        return true;
+    }
+
+    VA(0x004e97f0, 0x04)
+    DC_ADDRESS(0x0d9204, 0x6)
+    MAC_ADDRESS(0x10c228, 0x8)
+    virtual textWidget* GetRolloverWidget()
+    {
+        return rollover;
+    }
+};
+SIZE(CHSInputDlg, 0x5c);
 
 VA(0x004e8fb0, 0xBD)
 DC_ADDRESS(0x0d7a08, 0xc4)
@@ -480,31 +554,6 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     return 0;
 }
 
-VA(0x004e96a0, 0x62)
-DC_ADDRESS(0x0d8d2c, 0xa0)
-CHighScoreEdit::CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-    char* text, char* fontName, font::TColor color,
-    font::EJustify justification, char* backgroundIcon, int backgroundFrame,
-    int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY)
-    : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                      justification, backgroundIcon, backgroundFrame, textWidgetId,
-                      textWidgetStyle, readType, insetX, insetY)
-{
-    m_nextEdit = NULL;
-    m_prevEdit = NULL;
-}
-
-VA(0x004e9710, 0x2C)
-DC_ADDRESS(0x0d8dcc, 0x3c)
-MAC_ADDRESS(0x10c0dc, 0x34)
-int CHighScoreEdit::OnKeyPress(message* msg)
-{
-    if (!focus)
-        return 0;
-    int shift = GetKeyState(VK_SHIFT);
-    return textEntryWidget::OnKeyPress(msg);
-}
-
 // DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,
 // copies its result to the edit, then synthesizes dialog close. Complete
 // uses native text entry through the inherited CHeroWindowEx::WindowHandler.
@@ -514,29 +563,6 @@ MAC_ADDRESS(0x10af38, 0x78)
 CHSInputDlg::~CHSInputDlg()
 {
     delete_widgets();
-}
-
-VA(0x004e9790, 0x53)
-DC_ADDRESS(0x0d9190, 0x3c)
-MAC_ADDRESS(0x10c190, 0x90)
-int CHSInputDlg::OnWidgetDeselect(int id, bool& bExitFlag)
-{
-    if (id == OKAY_ID) {
-        if (OnOK()) {
-            bExitFlag = true;
-            gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-VA(0x004e97f0, 0x04)
-DC_ADDRESS(0x0d9204, 0x6)
-MAC_ADDRESS(0x10c228, 0x8)
-textWidget* CHSInputDlg::GetRolloverWidget()
-{
-    return rollover;
 }
 
 VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
