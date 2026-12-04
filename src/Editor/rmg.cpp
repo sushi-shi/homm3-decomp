@@ -6661,6 +6661,12 @@ void type_random_map_generator::repairWaterZoneBorders()
 // unsigned (cmplw, 0x242960) and with costs[middle] signed (0x242998), as
 // both Windows images do; CodeWarrior promotes the 16-bit field and compares
 // signed, so one side is unsigned in the original by a spelling not found.
+// Release-evaluated checks (2026-12-05): retail's split needs this root at
+// cb 752 or more (ours 729) with no new site after costs' pop_back. A
+// pointer check costs 7 tuples: HOMM3_RELEASE_VERIFY(object != NULL) and
+// (prototype != NULL) give cb 743 and are byte-flat in both images, as is a
+// contains() check of the seed. Four such checks would be needed; none is
+// adopted.
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
@@ -10316,6 +10322,22 @@ void type_random_map_generator::markRiverOutletTargets()
 // [ebp-0x78]. VC6 placed it at [ebp-0x90] in the measured object, so
 // its lea needs a four-byte displacement. This accounts for the entire
 // 71 vs. 68 byte difference across the seven actions before the handler.
+// Release-evaluated bounds checks (2026-12-05, refuted): the two game
+// decisions are joint constraints at type_object's constructor (B the
+// depth-1 budget there, n the depth-1 sites from it on): clearPlacementMarks
+// expands only if (B - 96) / n >= 52 and the delta's operator+ refuses the
+// position constructor only if (B - 204) / (n - 1) < 48, so n <= 14 and
+// B <= 828 wherever any charge sits, while the tail's expansions (three
+// TPoint, three getMapItem, ~type_random_map with ??_E, two ~vector with
+// _Destroy) need B >= ~1100. No root edit fits both ends. Measured with the
+// in-place bounds test, game / editor: three HOMM3_RELEASE_VERIFY(contains())
+// seed checks 90.79 / flat (only the delta constructor still differs), one
+// 86.15 / 93.80, the popped and outlet positions lower; fields for the
+// TTilePoint arguments 78.31 / 90.41. CodeWarrior keeps each discarded
+// contains() (about 20 instructions; 763 against retail's 704), so Mac
+// rules the checks out. The solver's fits all change a shared callee cost
+// (TRmgMapPosition(int, int, int) +3 or more), which already breaks
+// floodWaterZoneDistances' calls.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
