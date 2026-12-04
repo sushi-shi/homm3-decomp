@@ -151,37 +151,6 @@ DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] 
     { "poof.def", "Poof", 0 }
 };
 
-// Dreamcast declares these tables as CastSpell's local statics (hex_count
-// twice, bolt_files, iceray_files, ray_files and an `angles` beside each
-// file table), and retail's .rdata order fits that: animateMagicArrow's pair
-// (its out-of-line helper, defined before CastSpell) first, then the
-// Quicksand, Land Mine, Ice Bolt and Disrupting Ray arms in CastSpell's case
-// order. They stay at file scope: clang (the claim tooling's typer) rejects
-// CastSpell's body (VC6 for-loop scoping), so DATA claims there would lose
-// their labels, and moving only the Magic Arrow pair would break the order.
-// CastSpell's projectile tables. Retail fixes the five-entry extents through
-// ShootAnimatedMissile's `nsprites` argument and Dreamcast lines 1028/1056
-// prove their source roles. The first row of each pair is visibly five image
-// pointers in retail; the second is five IEEE-754 angles.
-DATA(0x006421ec) const char* const bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
-DATA(0x00642200) const float g_magicArrowAngles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
-
-// The two mastery-indexed placement counts immediately following the Magic
-// Arrow tables. CastSpell's retail switch reads the first for Quicksand and
-// the second for Land Mine; both rows are exactly {4, 4, 6, 8}.
-DATA(0x00642214)
-static const int g_quicksandCountByMastery[kNumMasteries] = { 4, 4, 6, 8 };
-DATA(0x00642224)
-static const int g_landMineCountByMastery[kNumMasteries] = { 4, 4, 6, 8 };
-
-DATA(0x00642234) const char* const iceray_files[5] = { "c08spw0.def", "c08spw1.def", "c08spw2.def", "c08spw3.def", "c08spw4.def" };
-DATA(0x00642248) const float g_iceBoltAngles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
-
-// Disrupting Ray has the same source-level projectile pair as the two
-// five-frame missiles above, but retail's call fixes both extents to one.
-DATA(0x0064225c) const char* const ray_files[1] = { "c07spA0.def" };
-DATA(0x00642260) const float g_disruptingRayAngles[1] = { 0.0f };
-
 // Dreamcast spells.cpp:176 supplies the source switch, the TPickANumber
 // lifetime, and the retained helper boundaries; Complete adds the initial
 // already-cast guard and the creatureSpell selector. Both callers
@@ -781,9 +750,11 @@ VA(0x0059fde0, 0x44)
 MAC_ADDRESS(0x1904c8, 0x78)
 void combatManager::animateMagicArrow(int x, int y, army* target)
 {
+    DATA(0x006421ec) static const char* const bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
+    DATA(0x00642200) static const float angles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
     if (!IsQuickCombat()) {
         ShootAnimatedMissile(x, y, target->MidX(), target->MidY(), 5,
-                             g_magicArrowAngles, bolt_files);
+                             angles, bolt_files);
     }
 }
 
@@ -988,7 +959,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // source stages; fusing the exhaustion test into the repeat changes
     // the native control flow.
     case eSpellQuicksand: {
-        const int nhexes = g_quicksandCountByMastery[mastery];
+        DATA(0x00642214) static const int hex_count[kNumMasteries] = { 4, 4, 6, 8 };
+        const int nhexes = hex_count[mastery];
         sample* sample2b;
         if (!IsQuickCombat())
             sample2b = ResourceManager::GetSample(
@@ -1040,7 +1012,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellLandMine: {
-        const int nhexes = g_landMineCountByMastery[mastery];
+        DATA(0x00642224) static const int hex_count[kNumMasteries] = { 4, 4, 6, 8 };
+        const int nhexes = hex_count[mastery];
         const int damage = ComputeSpellDamage(eSpellLandMine, power,
                                               mastery, NULL, NULL, NULL, 0);
         sample* sample2b;
@@ -1168,9 +1141,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellIceBolt: {
+        DATA(0x00642234) static const char* const iceray_files[5] = { "c08spw0.def", "c08spw1.def", "c08spw2.def", "c08spw3.def", "c08spw4.def" };
+        DATA(0x00642248) static const float angles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
         if (!IsQuickCombat()) {
             ShootAnimatedMissile(castX, castY, target->MidX(), target->MidY(),
-                                 5, g_iceBoltAngles, iceray_files);
+                                 5, angles, iceray_files);
         }
         int damage = ComputeSpellDamage(eSpellIceBolt, power,
                                         mastery, castingHero, otherHero,
@@ -1414,7 +1389,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ResetLimitCreature();
             MarkCreatureEffect(target->group, target->index);
             ComputeMaxExtent();
-            for (int frame = 0; frame < 10; ++frame) {
+            int frame;
+            for (frame = 0; frame < 10; ++frame) {
                 target->PaletteEffect = frame * 0.1;
                 DrawFrame(true, true, false, 100, true, true);
             }
@@ -1431,7 +1407,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (IsQuickCombat())
                 break;
             ResetLimitCreature();
-            for (int side = 0; side < 2; ++side) {
+            int side;
+            for (side = 0; side < 2; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index]) {
                         Armies[side][index].sMonInfo.attributes |= creatureRedColoring;
@@ -1441,7 +1418,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             }
             ComputeMaxExtent();
 
-            for (int frame = 0; frame < 10; ++frame) {
+            int frame;
+            for (frame = 0; frame < 10; ++frame) {
                 for (side = 0; side < 2; ++side) {
                     for (int index = 0; index < numArmies[side]; ++index) {
                         if (ArmyEffected[side][index])
@@ -1614,10 +1592,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // combat message guard. Retail fixes the defense arithmetic and the
     // one-entry projectile tables.
     case eSpellDisruptingRay: {
+        DATA(0x0064225c) static const char* const ray_files[1] = { "c07spA0.def" };
+        DATA(0x00642260) static const float angles[1] = { 0.0f };
         if (!IsQuickCombat()) {
             ShootAnimatedMissile(castX, castY, target->MidX(),
                                  target->MidY(), 1,
-                                 g_disruptingRayAngles,
+                                 angles,
                                  ray_files);
         }
         const int previousSkill = target->sMonInfo.defenseSkill;
@@ -2100,22 +2080,13 @@ static int HandleCastSpell(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Dreamcast declares this as HandleCastWallSpell's local static
-// `indexToCastOn` (retail .data 0x688328, in handler order with the other
-// handlers' statics). Kept at file scope: inside the handler its DATA claim
-// loses its label, because clang (the claim tooling's typer) rejects that
-// body (the UpdateMouseGrid call) and so cannot type the declaration. The
-// move itself measured neutral (code, data).
-DATA(0x00688328)
-static long g_castWallIndexToCastOn = -1;
-
 // E:\gamedcs\spells.cpp:2266
 // THE WALL CASTS (Force Field / Fire Wall). The spell comes from the pending
 // order's giNextActionExtra; a valid hex draws the wall's own hexes on the
 // mouse grid behind the "Show Combat Mouse Hex" preference, and Force Field
 // is exempt from that; the refusal arm shows the failure reason.
 // The refusal arm passes a temporary vector, binding it to the mutable
-// reference as VC6 and the CE compiler allow (CodeWarrior rejects the
+// reference as VC6 and the CE compiler allow (CodeWarrior and Clang reject the
 // binding); DC line 2328 attributes its construction, UpdateMouseGrid and
 // both destructors to one row.
 VA(0x005a3250, 0x31C)
@@ -2123,6 +2094,7 @@ DC_ADDRESS(0x1527bc, 0x258)
 MAC_ADDRESS(0x193928, 0x2a8)  // retail order+handler call
 static int HandleCastWallSpell(message& msg)
 {
+    DATA(0x00688328) static long indexToCastOn = -1;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -2132,14 +2104,14 @@ static int HandleCastWallSpell(message& msg)
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == g_castWallIndexToCastOn)
+        if (hex == indexToCastOn)
             break;
         TSkillMastery mastery = castingHero->get_spell_level(
             spell, gpCombatManager->m_magicTerrain);
         if (gpCombatManager->ValidSpellTarget(static_cast<ESpellId>(spell), mastery, hex,
                                               gpCombatManager->currControl,
                                               true, 0)) {
-            g_castWallIndexToCastOn = hex;
+            indexToCastOn = hex;
             gpMouseManager->SetPointer(spell + 1, mouseManager::SPELL_SET);
             gpCombatManager->SpellTargetMessage(spell, hex, true);
             if (gConfig.bCombatShowMouseHex
@@ -2149,14 +2121,14 @@ static int HandleCastWallSpell(message& msg)
                 gpCombatManager->UpdateMouseGrid(hex, hexes, 0);
             }
         } else {
-            g_castWallIndexToCastOn = -1;
+            indexToCastOn = -1;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                 (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
             if (gConfig.bCombatShowMouseHex
                 && spell != eSpellForceField) {
-#if defined(HOMM3_TARGET_MAC)
+#if defined(HOMM3_TARGET_MAC) || defined(__clang__)
                 std::vector<long> hexes;
                 gpCombatManager->UpdateMouseGrid(hex, hexes, 0);
 #else
@@ -2167,9 +2139,9 @@ static int HandleCastWallSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (g_castWallIndexToCastOn == -1)
+        if (indexToCastOn == -1)
             break;
-        gpCombatManager->giNextActionGridIndex = g_castWallIndexToCastOn;
+        gpCombatManager->giNextActionGridIndex = indexToCastOn;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

@@ -188,13 +188,13 @@ g_levelSprites	proven	level_sprites
 g_schoolToTab	no-compatible-dc-ref	
 g_tabToSchool	no-compatible-dc-ref	
 g_magicArrowSprites	proven	bolt_files
-g_magicArrowAngles	ambiguous	
-g_quicksandCountByMastery	ambiguous	
-g_landMineCountByMastery	ambiguous	
+g_magicArrowAngles	proven	angles	DC CastSpell passes angles with bolt_files at dc 0x15039c. Complete retains that missile in animateMagicArrow at 0x59fde0.
+g_quicksandCountByMastery	proven	hex_count	Quicksand reads the first block-local hex_count at dc 0x14fdc8; retail names the object at 0x642214 by the switch arm.
+g_landMineCountByMastery	proven	hex_count	Land Mine reads its own block-local hex_count at dc 0x14ff94 and retail 0x642224, after the distinct Quicksand table.
 g_iceBoltSprites	proven	iceray_files
-g_iceBoltAngles	ambiguous	
+g_iceBoltAngles	proven	angles	DC CastSpell passes angles with iceray_files at dc 0x1503dc; retail passes a count of five and the float table at 0x642248.
 g_disruptingRaySprites	proven	ray_files
-g_disruptingRayAngles	only-count-differs	
+g_disruptingRayAngles	proven	angles	DC CastSpell passes angles with ray_files at dc 0x15142c; retail passes a count of one and the float table at 0x642260.
 g_berserkRadius	proven	radius
 g_chainLightningTargets	proven	max_affected
 g_earthquakeShakeOffsets	proven	iOff
@@ -396,7 +396,7 @@ g_spellTraitsImp	no-compatible-dc-ref
 g_sacrificeBeneficiaryLastIndex	proven	last_index
 g_sacrificeLastIndex	proven	last_index
 g_castSpellIndexToCastOn	proven	indexToCastOn
-g_castWallIndexToCastOn	proven	indexToCastOn
+g_castWallIndexToCastOn	proven	indexToCastOn	DC local static in HandleCastWallSpell at dc 0x1527bc; the Windows handler reads and updates its selected hex at 0x688328.
 g_castTeleportArmyHex	proven	army_hex
 g_castTeleportPreviousHex	proven	previous_hex
 g_teleportDestinationHex	proven	destination_hex
