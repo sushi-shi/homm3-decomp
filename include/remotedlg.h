@@ -82,29 +82,6 @@ protected:
 };
 SIZE(CAnimatedDlg, 0x78);
 
-// DC's CWaitForReadyPlayersDlg is 0x90 over its 0x70 CAnimatedDlg.  Retail
-// widens only that base by eight bytes, giving this 0x98-byte translation:
-// startTime/lastMsg move to +0x78/+0x7c, the already proven 0x10-byte pause
-// handler occupies +0x80, and the eight player-ready bytes begin at +0x90.
-// Retail's vtable 0x640ecc is CAnimatedDlg's fourteen slots with slot 0 and
-// slot 3 holds this class's deleting destructor and message handler.
-class CWaitForReadyPlayersDlg : public CAnimatedDlg {
-public:
-    unsigned long startTime;  // +0x78
-    unsigned long lastMsg;  // +0x7c
-    CNetMsgHandlerPause m_netMsgHandler;  // +0x80
-    CWaitForReadyPlayersDlg();
-    void Wait();
-    virtual int handle_message(message& msg);  // slot 3
-    bool AllPlayersReady();
-
-protected:
-    unsigned char playerReady[kNumPlayers];  // +0x90
-
-    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
-};
-SIZE(CWaitForReadyPlayersDlg, 0x98);
-
 // --- CAnimatedDlg ---
 
 // CLevelPickWaitDlg - the modal that waits on the other players' level-up

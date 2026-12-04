@@ -1451,63 +1451,137 @@ void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
     DrawSprite();
 }
 
-// E:\gamedcs\remote.cpp:1708. Clear/mark playerReady first, then clear the
-// timestamps; Dreamcast gives the member identities.
-DC_ADDRESS(0x11f8b0, 0x78)
-CWaitForReadyPlayersDlg::CWaitForReadyPlayersDlg()
-{
-    memset(playerReady, 0, sizeof(playerReady));
-    playerReady[giThisGamePos] = 1;
-    startTime = 0;
-    lastMsg = 0;
-}
+// DC's CWaitForReadyPlayersDlg is 0x90 over its 0x70 CAnimatedDlg.  Retail
+// widens only that base by eight bytes, giving this 0x98-byte translation:
+// startTime/lastMsg move to +0x78/+0x7c, the already proven 0x10-byte pause
+// handler occupies +0x80, and the eight player-ready bytes begin at +0x90.
+// Retail's fourteen-slot vtable at 0x640ecc overrides the deleting destructor
+// and the message handler in slots 0 and 3. DC remote.cpp:1708..1820 owns
+// the member bodies and the implicit destructor at the end of the class.
+class CWaitForReadyPlayersDlg : public CAnimatedDlg {
+public:
+    unsigned long startTime;  // +0x78
+    unsigned long lastMsg;  // +0x7c
+    CNetMsgHandlerPause m_netMsgHandler;  // +0x80
 
-// E:\gamedcs\remote.cpp:1718
-// DC1729/1734 preserve the text subscript and TransmitRemoteData wrappers.
-DC_ADDRESS(0x11f928, 0xc8)
-void CWaitForReadyPlayersDlg::Wait()
-{
-    startTime = GameTime::Get();
-    SRand(startTime);
-
-    int creature = SRandom(0, 111);
-    while (creature == eCreatureArchDevil || creature == eCreatureDevil)
-        creature = SRandom(0, 111);
-
-    Setup(GameText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
-          akCreatureTypeTraits[creature].m_sprite_name, 0);
-    DoModal(false);
-
-    if (pDPlay->IsHost()) {
-        CAllReadyToPlayMsg msg;
-        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+    // E:\gamedcs\remote.cpp:1708. Clear/mark playerReady first, then clear the
+    // timestamps; Dreamcast gives the member identities.
+    DC_ADDRESS(0x11f8b0, 0x78)
+    CWaitForReadyPlayersDlg()
+    {
+        memset(playerReady, 0, sizeof(playerReady));
+        playerReady[giThisGamePos] = 1;
+        startTime = 0;
+        lastMsg = 0;
     }
-}
 
-// E:\gamedcs\remote.cpp:1798. Dreamcast's `_N` return mangling proves bool.
-DC_ADDRESS(0x11fbf0, 0x4c)
-MAC_ADDRESS(0x216110, 0x7c)
-bool CWaitForReadyPlayersDlg::AllPlayersReady()
-{
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (gpGame->IsHuman(i) && !playerReady[i])
-            return false;
+    // E:\gamedcs\remote.cpp:1718
+    // DC1729/1734 preserve the text subscript and TransmitRemoteData wrappers.
+    DC_ADDRESS(0x11f928, 0xc8)
+    void Wait()
+    {
+        startTime = GameTime::Get();
+        SRand(startTime);
+
+        int creature = SRandom(0, 111);
+        while (creature == eCreatureArchDevil || creature == eCreatureDevil)
+            creature = SRandom(0, 111);
+
+        Setup(GameText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
+              akCreatureTypeTraits[creature].m_sprite_name, 0);
+        DoModal(false);
+
+        if (pDPlay->IsHost()) {
+            CAllReadyToPlayMsg msg;
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        }
     }
-    return true;
-}
 
-// E:\gamedcs\remote.cpp:1813 - forget the dropped player's DirectPlay
-// identity and close only once every remaining human has checked in.
-DC_ADDRESS(0x11fc3c, 0x70)
-int CWaitForReadyPlayersDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
-{
-    int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
-    if (gamePos != -1)
-        gpGame->player[gamePos].ClearNetInfo();
-    if (AllPlayersReady())
-        return ExitDialog(msg);
-    return 0;
-}
+    VA(0x00555190, 0x319)
+    DC_ADDRESS(0x11f9f0, 0x200)
+    MAC_ADDRESS(0x215e2c, 0x2e4)
+    virtual int handle_message(message& msg)
+    {
+        CAnimatedDlg::handle_message(msg);
+        PollSound();
+
+        if (GameTime::ElapsedSince(lastMsg) > 1000) {
+            if (!pDPlay->IsHost()) {
+                CReadyToPlayMsg readyMsg;
+                TransmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
+                                   false, true);
+                lastMsg = GameTime::Get();
+            }
+        }
+
+        if (GameTime::ElapsedSince(startTime) >= 3000) {
+            CNetMsg* netMsg = GetRemoteData(true, NULL);
+            if (netMsg) {
+                CMessageKill killMsg(netMsg);
+                switch (netMsg->m_subType) {
+                    case RS_PLAYER_DROPPED:
+                        return OnPlayerDrop(netMsg, msg);
+
+                    case RS_SET_AS_HOST:
+                        chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                        break;
+
+                    case RS_SESSION_LOST:
+                        NormalDialog(
+                            GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
+                            0);
+                        ShutDown(NULL);
+                        break;
+
+                    case RS_READY_TO_PLAY:
+                        playerReady[netMsg->m_from] = 1;
+                        if (AllPlayersReady() && pDPlay->IsHost())
+                            return ExitDialog(msg);
+                        break;
+
+                    case RS_ALL_READY_TO_PLAY:
+                        return ExitDialog(msg);
+
+                    case RS_CHAT_MSG:
+                        ReceiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
+                                    netMsg->m_from);
+                        break;
+                }
+            }
+        }
+        return 0;
+    }
+
+    // E:\gamedcs\remote.cpp:1798. Dreamcast's `_N` return mangling proves bool.
+    DC_ADDRESS(0x11fbf0, 0x4c)
+    MAC_ADDRESS(0x216110, 0x7c)
+    bool AllPlayersReady()
+    {
+        for (int i = 0; i < kNumPlayers; ++i) {
+            if (gpGame->IsHuman(i) && !playerReady[i])
+                return false;
+        }
+        return true;
+    }
+
+protected:
+    unsigned char playerReady[kNumPlayers];  // +0x90
+
+    // E:\gamedcs\remote.cpp:1813 - forget the dropped player's DirectPlay
+    // identity and close only once every remaining human has checked in.
+    DC_ADDRESS(0x11fc3c, 0x70)
+    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
+    {
+        int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
+        if (gamePos != -1)
+            gpGame->player[gamePos].ClearNetInfo();
+        if (AllPlayersReady())
+            return ExitDialog(msg);
+        return 0;
+    }
+};
+SIZE(CWaitForReadyPlayersDlg, 0x98);
 
 // E:\gamedcs\remote.cpp:1829 - the readiness fast path avoids opening the
 // modal at all; constructor, AllPlayersReady, Wait and the destructor chain
@@ -1525,62 +1599,6 @@ void WaitForReadyToPlayMsg()
         return;
     }
     dlg.Wait();
-}
-
-VA(0x00555190, 0x319)
-DC_ADDRESS(0x11f9f0, 0x200)
-MAC_ADDRESS(0x215e2c, 0x2e4)
-int CWaitForReadyPlayersDlg::handle_message(message& msg)
-{
-    CAnimatedDlg::handle_message(msg);
-    PollSound();
-
-    if (GameTime::ElapsedSince(lastMsg) > 1000) {
-        if (!pDPlay->IsHost()) {
-            CReadyToPlayMsg readyMsg;
-            TransmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
-                               false, true);
-            lastMsg = GameTime::Get();
-        }
-    }
-
-    if (GameTime::ElapsedSince(startTime) >= 3000) {
-        CNetMsg* netMsg = GetRemoteData(true, NULL);
-        if (netMsg) {
-            CMessageKill killMsg(netMsg);
-            switch (netMsg->m_subType) {
-                case RS_PLAYER_DROPPED:
-                    return OnPlayerDrop(netMsg, msg);
-
-                case RS_SET_AS_HOST:
-                    chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
-                    break;
-
-                case RS_SESSION_LOST:
-                    NormalDialog(
-                        GameText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                        0);
-                    ShutDown(NULL);
-                    break;
-
-                case RS_READY_TO_PLAY:
-                    playerReady[netMsg->m_from] = 1;
-                    if (AllPlayersReady() && pDPlay->IsHost())
-                        return ExitDialog(msg);
-                    break;
-
-                case RS_ALL_READY_TO_PLAY:
-                    return ExitDialog(msg);
-
-                case RS_CHAT_MSG:
-                    ReceiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
-                                netMsg->m_from);
-                    break;
-            }
-        }
-    }
-    return 0;
 }
 
 // E:\gamedcs\remote.cpp:1820 - CWaitForReadyPlayersDlg's compiler-generated
