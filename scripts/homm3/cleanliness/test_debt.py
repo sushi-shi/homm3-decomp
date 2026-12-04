@@ -51,7 +51,7 @@ class Tree(unittest.TestCase):
                                   "  static_cast<EKind>(x);\n  static_cast<const S*>(p);\n"
                                   "  static_cast<std::vector<int> >(v);\n  const_cast<S*>(q);\n"
                                   "  static_cast<DWORD>(x);\n}\n")
-        self.assertEqual(self.sites("unions").open, 2)
+        self.assertEqual([s.kind for s in self.sites("unions").sites], ["a", "b"])
         self.assertEqual([s.kind for s in self.sites("casts").sites],
                          ["static int/long", "static narrowing", "static enum", "static pointer",
                           "static class/typedef", "const", "static unsigned"])
@@ -107,10 +107,11 @@ class Tree(unittest.TestCase):
                    "  ::SendMessage(h, 0x0111, MAKEWPARAM(1, 0), 0);\n"
                    "  ::MessageBox(h, t, c, 0x30);\n"
                    "  mask = (red << 16) | red;\n"
+                   "  ::PostMessage(h, WM_SIZE, 0, (cy << 16) | cx);\n"
                    "  MessageBox(TFormattedString(fmt, 8));\n"
                    "  CheckMenuItem(m, 0xb798, 0);\n  CheckMenuItem(m, ID_X, MF_CHECKED);\n}\n")
         kinds = sorted(s.kind for s in self.sites("sdk").sites)
-        self.assertEqual(kinds, ["HIWORD", "HRESULT number", "HRESULT_CODE", "LOWORD",
+        self.assertEqual(kinds, ["HIWORD", "HRESULT number", "HRESULT_CODE", "LOWORD", "MAKELONG",
                                  "MessageBox flags", "menu number", "message number"])
 
     def test_mfc_bodies_count_only_in_editor_trees(self):

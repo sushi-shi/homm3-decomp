@@ -256,6 +256,19 @@ def _casts(tree):
 # unions: definitions, named or anonymous
 _UNION = re.compile(r"\bunion\b(?:\s+[A-Za-z_]\w*)?\s*\{")
 
+def _unions(tree):
+    """Union definitions; a site's kind is its first member's name, so a
+    review row (`unions:m_value`) can name one union of a header."""
+    out = []
+    for src in tree:
+        for m in _UNION.finditer(src.code):
+            body = src.code[m.end():m.end() + 400]
+            first = re.search(r"([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?::\s*\d+\s*)?;", body)
+            out.append(Site(src.rel, src.line(m.start()), src.text(m.start()),
+                            first.group(1) if first else ""))
+    return out
+
+
 # gotos and their labels
 _GOTO = re.compile(r"\bgoto\s+([A-Za-z_]\w*)\s*;")
 _ADDRESS_LABEL = re.compile(r"(?:^|_)(?:LAB|lab|loc|label|L|block)_?(?:0x)?[0-9A-Fa-f]{3,}$"
@@ -622,8 +635,7 @@ _SDK_HAND = (
                           r"|_cast\s*<\s*(?:WORD|short|SHORT|unsigned short|USHORT)\s*>\s*\(\s*(?:w|l)Param\s*\)")),
     ("HIWORD", re.compile(r"\b(?:w|l)Param\b\s*\)?\s*>>\s*16\b"
                           r"|\(\s*(?:static_cast\s*<[^<>]+>\s*\(\s*)?(?:w|l)Param\s*\)?\s*>>\s*16")),
-    ("MAKELONG", re.compile(r"(?=[^;]*\b(?:[wl]Param|[WL]PARAM|LRESULT|(?:Send|Post)\w*Message)\b)"
-                            r"[^;]*(?:<<\s*16\s*\)?\s*\|(?![|=])|\|\s*\(?\s*[\w.>\-]+\s*<<\s*16\b)")),
+    ("MAKELONG", re.compile(r"<<\s*16\s*\)?\s*\|(?![|=])|\|\s*\(?\s*[\w.>\-]+\s*<<\s*16\b")),
     ("HRESULT_CODE", re.compile(r"\b\w*(?:[Ee]rr|hr|HR|[Rr]esult)\w*\s*&\s*0[xX][Ff]{4}\b")),
     ("HRESULT number", re.compile(r"\b0[xX](?:887[678]|8000[04]|8007|8004)[0-9A-Fa-f]{4}\b")),
     ("message number", re.compile(
@@ -642,11 +654,20 @@ _SDK_HAND = (
 )
 
 
+# MAKELONG shapes count only in a message argument's statement
+_MESSAGE_CONTEXT = re.compile(r"\b(?:[wl]Param|[WL]PARAM|LRESULT|(?:Send|Post)\w*Message)\b")
+
+
 def _sdk_by_hand(tree):
     out = []
     for src in tree:
         for kind, pattern in _SDK_HAND:
             for m in pattern.finditer(src.code):
+                if kind == "MAKELONG":
+                    start = max(src.code.rfind(";", 0, m.start()), src.code.rfind("{", 0, m.start()))
+                    end = src.code.find(";", m.end())
+                    if not _MESSAGE_CONTEXT.search(src.code[start + 1:end if end >= 0 else None]):
+                        continue
                 out.append(Site(src.rel, src.line(m.start()), src.text(m.start()), kind))
     return out
 
@@ -878,7 +899,7 @@ CATEGORIES = (
              _casts, lane="C2: enum, reinterpret; D: record"),
     Category("unions", "Unions", "docs/cleanup/unions.md",
              "union definitions; a member-resolution census per union, and no "
-             "avoidable alternate views", _sites(_UNION, kind="union")),
+             "avoidable alternate views", _unions, kinds=False),
     Category("gotos", "gotos", "docs/reconstruction/goto-audit.md",
              "goto statements, each justified against retail's CFG; no "
              "address-derived labels",

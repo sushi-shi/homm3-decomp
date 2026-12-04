@@ -19,27 +19,53 @@ union is resolved by giving the storage its one type and removing the other
 members, with every function's MAX unchanged; a variant union is kept and
 gets a kept row in `config/reviews/debt.tsv` with the reason.
 
-| Union | Members | Resolution |
-| --- | --- | --- |
-| `advmgr.cpp:2368` (anonymous) | `m_pointer`, `m_value` | pending |
-| `hero.cpp:4279` (anonymous) | `m_pointer`, `m_value` | pending |
-| `hero.cpp:4448` (anonymous) | `m_pointer`, `m_value` | pending |
-| `mapcell.cpp:1002` `LegacyUpgradeExtraInfo` | `m_value` and seven per-object views | pending |
-| `swapmgr.cpp:2209` (anonymous) | `m_pointer`, `m_payload` | pending |
-| `armygrp.h:693` (anonymous) | `m_school`, `m_schoolBits` | pending |
-| `armygrp.h:920` (anonymous) | `m_armies`, `armies` | pending |
-| `bitmap16.h:13` `Bitmap16MapPointer` | `m_pixels`, `m_pixelPairs`, `m_bytes` | pending |
-| `bitmap16.h:20` `Bitmap16ConstMapPointer` | `m_pixels`, `m_pixelPairs`, `m_bytes` | pending |
-| `editor/GameMapHeader.h:47` (anonymous) | nine victory-condition records | pending |
-| `editor/GameMapHeader.h:86` (anonymous) | three loss-condition records | pending |
-| `editor/MapDoc.h:122` (anonymous) | `m_pUpdateParams`, `m_pObjectRemovedParams`, `m_revision` | pending |
-| `herospec.h:100` (anonymous) | `m_subject`, `m_skill`, `m_creature` | pending |
-| `herotraits.h:55` (anonymous) | `attributes` and a struct view | pending |
-| `mapcell.h:509` (anonymous) | `m_value` and 25 per-object extra-info records | pending |
-| `mapcell.h:906` (anonymous) | two struct views and `cellFlags` | pending |
-| `mapcell.h:957` (anonymous) | `m_offsets` and a struct view | pending |
-| `mapcell.h:976` (anonymous) | `type`, `m_typeValue` | pending |
-| `message_record.h:23` (anonymous) | `extra`, `m_extraText` | pending |
-| `multiplayerwindow.h:26` `TIPv4SocketAddress` | `m_internet`, `m_generic` | pending |
-| `palette.h:78` (anonymous) | `Palette`, `m_colors` | pending |
-| `seerhut.h:83` (anonymous) | `m_payload` and seven reward views | pending |
+Most of the tree's unions are not record variants: they give one field a
+second type so that a reader or writer needs no cast, because the board
+bans casts into enum types and ratchets `reinterpret_cast`. Such a union is
+cast debt moved into a declaration. Its resolution is the cast the original
+wrote, at the uses (a `reinterpret_cast` or enum cast, which needs the
+owning lane's verdict and, for a ratcheted kind, a reviewed floor change),
+or the one real type when every use agrees.
+
+### Resolved (2026-12-04)
+
+| Union | Was | Resolution | Build |
+| --- | --- | --- | --- |
+| `advmgr.cpp` `DrawRolloverText` | local `{char* m_pointer; int m_value;}` | `reinterpret_cast<int>(text)` | advmgr: no MAX change |
+| `hero.cpp` portrait locator (two functions) | local `{const char*; int}` | `reinterpret_cast<int>(portrait name)` | hero: no MAX change |
+| `swapmgr.cpp` rollover text | local `{char*; int m_payload}` | `reinterpret_cast<int>(gText)` | swapmgr: no MAX change |
+
+Each passed a text or image-name pointer through `BroadcastMessage`'s
+`int extra` (a Dreamcast-proven `int` parameter); Dreamcast's
+`DrawRolloverText` records no local at all. The tree's eight other such
+broadcasts already wrote `reinterpret_cast<int>`. The board's
+`reinterpret_cast` floor rises 24 -> 28 in a separate reviewed commit.
+
+### Census of the remaining 18
+
+| Union | Members | Kind | Disposition |
+| --- | --- | --- | --- |
+| `editor/GameMapHeader.h:47` | nine victory-condition records | variant: the map's victory type selects one | keep |
+| `editor/GameMapHeader.h:86` | three loss-condition records | variant: the loss type selects one | keep |
+| `editor/MapDoc.h:122` | update params, object-removed params, revision | variant: the hint's `m_type` selects one | keep |
+| `mapcell.h:509` | `m_value` and 25 per-object extra-info bit-field records | variant: the cell's object type selects one; `m_value` is the saved word | keep |
+| `mapcell.cpp:1002` `LegacyUpgradeExtraInfo` | `m_value` and seven legacy records | variant, the old map format's | keep |
+| `herospec.h:100` | `m_subject`, `m_skill`, `m_creature` | variant by `m_type`, plus the raw `m_subject` the initializer table writes | keep the variant; `m_subject` is an int view of the table's initializers |
+| `seerhut.h:83` | `m_payload`, `m_dwords` and six reward records | variant by `m_rewardType`; `m_payload`/`m_dwords` are byte and word views the save and the constructor use | keep the variant; the byte/word views are open |
+| `mapcell.h:906` | flag bit-fields, `cellFlags` word | word/bit-field overlay: retail reads the whole word (`mov si, word ptr [cell+0xc]`) and single bits | open: needs native evidence of the original spelling |
+| `mapcell.h:957` | `m_offsets` byte, `CellX`/`CellY` nibbles | byte/bit-field overlay | open, as above |
+| `herotraits.h:55` | `attributes` word, three `bool` flags | word/byte overlay (the editor copies the bytes, the loader writes the word) | open, as above |
+| `mapcell.h:976` | `TAdventureObjectType type`, `unsigned long m_typeValue` | cast view: the loader stores a full dword into the enum field | enum cast (lane C2's verdict) or keep |
+| `armygrp.h:693` | `TSpellSchool m_school`, `unsigned int m_schoolBits` | cast view: the loader ORs bits into the enum | enum cast (lane C2) |
+| `armygrp.h:920` | `int m_armies[7]`, `TCreatureType armies[7]` | cast view: int-typed slot writes, enum-typed reads | enum cast or retyped writers (lane C2); `armygrp.h` reaches most units |
+| `message_record.h:23` | `int extra`, `const char* m_extraText` | cast view: text messages carry a pointer in `extra` | `reinterpret_cast` at the 131 `m_extraText` uses, or keep |
+| `multiplayerwindow.h:26` `TIPv4SocketAddress` | `sockaddr_in`, `sockaddr` | cast view of a Winsock record for `bind` | `reinterpret_cast<sockaddr*>(&address)` at the one call |
+| `palette.h:78` | `unsigned short Palette[256]`, `palette m_colors` | cast view | open |
+| `bitmap16.h:13` `Bitmap16MapPointer` | `unsigned short*`, `unsigned int*`, `unsigned char*` | cast view: pixel, pixel-pair and byte-stride walks | `reinterpret_cast` at the uses (ratcheted) |
+| `bitmap16.h:20` `Bitmap16ConstMapPointer` | the `const` twin | cast view | as above |
+
+The header unions reach dozens of units in every image; a change to one
+of those headers moves exact functions elsewhere (see
+[SDK constants](sdk-constants.md): any edit of `dxplay.h` dipped four), so
+each needs a full includer build in every image. The cast views wait for
+the cast verdicts of their families ([casts](casts.md)).
