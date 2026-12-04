@@ -19,6 +19,7 @@ class LODFile;
 // resource acquisition (retail bodies 0x55c7b0 / 0x55bb00, fastcall
 // under /Gr; called by the button ctors).
 class Bitmap816;
+class Bitmap24Bit;
 class Bitmap16Bit;
 class TPalette16;
 class TSpreadsheetResource;
@@ -52,6 +53,7 @@ TPalette24* GetPalette24(const char* name);
 sample* GetSample(const char* name);
 // Retail body 0x55a800 (bitmapBorder::SetImage's loader).
 Bitmap816* GetBitmap816(const char* name);
+Bitmap24Bit* GetBitmap24(const char* name);
 Bitmap16Bit* GetBitmap16(const char* name);
 void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);

@@ -533,17 +533,16 @@ layout differs under its first symbol. Read that way
   0x535228 and 0x53522c. Windows references the layer's ID from other
   objects. The comparison at 0x41f3f5 uses the dimension array's end
   address, which coincides with the map implementation's constant.
-- `resourcemanager` (both editors and the game): retail holds a second,
-  unreferenced `"dfault24.pcx"` between `"default.pcx"` and the referenced
-  one (game 0x641098, h3ccmped 0x4913a0): a loader with its own fallback name
-  that no image calls. VC6 emits no unreferenced local static array (probe
-  2026-12-03: a second, unused `static const char[]` in a function compiles
-  to nothing), so it is not an unused static in `loadBitmap16`: a function
-  defined between `GetBitmap816` and `loadBitmap16` named it and `/OPT:REF`
-  dropped the function. Dreamcast has 100 unrecorded lines between
-  `GetBitmap816` (729..805) and `GetBitmap16` (906); the Mac has no body
-  between them (`GetBitmap816` 0x152df8 + 0x1d0 = `loadBitmap16`). No native
-  body, so open.
+- All three Windows images keep the bitmap loaders' three fallback arrays
+  together. The middle `dfault24.pcx` belongs to `GetBitmap24` (game
+  0x641098, h3ccmped 0x4913a0, h3maped 0x54b808). Loki h3maped exports
+  that getter at 0x0818ed60 between `GetBitmap816` and `GetBitmap16`.
+  It reads this fallback string at 0x083b42a0, reports bitmap type 17,
+  reads a 12-byte archive header and constructs a `Bitmap24Bit` from its
+  pixels. Both Loki game binaries retain the same fallback and report.
+  Windows drops the function and its private diagnostic literal. The
+  loose-file branch is inferred from the adjacent Windows bitmap loaders.
+  The restored plain `.rdata` section matches all 192 bytes in each image.
 
 ## Data that nothing names
 

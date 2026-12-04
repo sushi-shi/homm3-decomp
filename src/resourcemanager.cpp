@@ -909,6 +909,44 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     return result;
 }
 
+// Loki h3maped 0x0818ed60 places this getter between GetBitmap816 and
+// GetBitmap16. Complete keeps the getter's fallback array between theirs
+// in all three images. Its loose-file path follows the Windows siblings.
+Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
+{
+    Bitmap24Bit* result = static_cast<Bitmap24Bit*>(GetFromCache(name));
+    if (result)
+        return result;
+
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    if (file) {
+        fclose(file);
+        result = new Bitmap24Bit(name, LODPath.c_str());
+    } else {
+        LODFile* lodFile = findBitmapResource(name);
+        if (!lodFile) {
+            reportMissingTypedResource("GetBitmap24", RType_bitmap24, name);
+            DATA(0x00641098) static const char fallbackName[] = "dfault24.pcx";
+            lodFile = findBitmapResource(fallbackName);
+            if (!lodFile) {
+                // Both failure reports in Loki name the requested resource.
+                reportMissingTypedResource("GetBitmap24", RType_bitmap24, name);
+                return NULL;
+            }
+        }
+
+        TBitmapResourceHeader header;
+        lodFile->read(&header, sizeof(header));
+        TAutoArrayPtr<unsigned char> data(new unsigned char[header.m_dataSize]);
+        lodFile->read(data.get(), header.m_dataSize);
+        result = new Bitmap24Bit(name, header.m_width, header.m_height,
+                                 data.get(), header.m_dataSize);
+    }
+    if (result)
+        AddToCache(result);
+    return result;
+}
+
 DC_ADDRESS(0x122bf8, 0x1c)
 bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) const
 {
