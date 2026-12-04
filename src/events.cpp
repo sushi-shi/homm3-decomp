@@ -4089,7 +4089,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                 giCurPlayer)) {
             if (thisGarrison->garrisonArmy.HasCreatures()) {
                 if (DoCombat(point, current_hero, &current_hero->heroArmy,
-                             thisGarrison->playerOwner, 0, 0,
+                             thisGarrison->playerOwner, NULL, NULL,
                              &thisGarrison->garrisonArmy, -1, 1, 0))
                     break;
             }
@@ -4455,7 +4455,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 break;
         }
         if (exitCell->type == UNDERGROUND_GATE)
-            gpAdvManager->TeleportTo(current_hero, exitPoint, 0, 0, 1, 0);
+            gpAdvManager->TeleportTo(current_hero, exitPoint, NULL, 0, 1, 0);
         break;
     }
     case UNIVERSITY:
@@ -4490,7 +4490,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             recruitUnit* unitRecruiter = new recruitUnit(
                 current_hero, eCreatureBallista, &quantity,
                 eCreatureFirstAidTent, &quantity,
-                eCreatureAmmoCart, &quantity, eCreatureNone, 0);
+                eCreatureAmmoCart, &quantity, eCreatureNone, NULL);
             if (!unitRecruiter)
                 MemError();
             gpExec->DoDialog(unitRecruiter);
@@ -5962,11 +5962,11 @@ DC_ADDRESS(0x09c554, 0x224)
 MAC_ADDRESS(0x0bd314, 0xbe4)
 void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromWho, type_point& point, hero** leftHero, armyGroup** leftArmyGroup, int* right_player, town** rightTown, hero** rightHero, armyGroup** rightArmyGroup, int* iSeed, signed char* iWinner, unsigned char* bRetreatWin, unsigned char* bCombatSurrender)
 {
-    *leftHero = 0;
-    *leftArmyGroup = 0;
-    *rightTown = 0;
-    *rightHero = 0;
-    *rightArmyGroup = 0;
+    *leftHero = NULL;
+    *leftArmyGroup = NULL;
+    *rightTown = NULL;
+    *rightHero = NULL;
+    *rightArmyGroup = NULL;
     *right_player = -1;
 
     *iFromWho = pCombatInitMsg->m_netmsg.m_from;

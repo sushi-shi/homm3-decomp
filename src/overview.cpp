@@ -1090,14 +1090,14 @@ void game::Overview()
     for (row = 0; row < 4; row++) {
         for (item = 0; item < 70; item++) {
             int slot = row * 70 + item;
-            textWidgetDynamic[slot] = 0;
-            iconWidgetDynamic[slot] = 0;
-            bitmapBorderDynamic[slot] = 0;
+            textWidgetDynamic[slot] = NULL;
+            iconWidgetDynamic[slot] = NULL;
+            bitmapBorderDynamic[slot] = NULL;
         }
         for (item = 0; item < 2; item++)
-            buttonDynamic[row * 2 + item] = 0;
+            buttonDynamic[row * 2 + item] = NULL;
         for (item = 0; item < 3; item++)
-            textButtonDynamic[row * 3 + item] = 0;
+            textButtonDynamic[row * 3 + item] = NULL;
     }
 
     iLastDynamicType = -1;
@@ -1186,27 +1186,27 @@ void game::Overview()
     for (int title = 0; title < 3; title++) {
         if (textWidgetTitle[title]) {
             delete textWidgetTitle[title];
-            textWidgetTitle[title] = 0;
+            textWidgetTitle[title] = NULL;
         }
     }
 
     delete g_overWin;
-    g_overWin = 0;
+    g_overWin = NULL;
     if (overviewBank) {
         delete overviewBank;
-        overviewBank = 0;
+        overviewBank = NULL;
     }
 
     delete[] textWidgetDynamic;
-    textWidgetDynamic = 0;
+    textWidgetDynamic = NULL;
     delete[] iconWidgetDynamic;
-    iconWidgetDynamic = 0;
+    iconWidgetDynamic = NULL;
     delete[] bitmapBorderDynamic;
-    bitmapBorderDynamic = 0;
+    bitmapBorderDynamic = NULL;
     delete[] buttonDynamic;
-    buttonDynamic = 0;
+    buttonDynamic = NULL;
     delete[] textButtonDynamic;
-    textButtonDynamic = 0;
+    textButtonDynamic = NULL;
 }
 
 // Original: UpdateArtifacts; overview.cpp:1562
