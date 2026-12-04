@@ -75,6 +75,27 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 - **Not changed:** the specialty table's resource literals (`{ 6 }`) are
   lane C's.
 
+### Specialty kind 5 is the speed specialty
+- **Old reading:** `eHeroAbilityKind5`, an ordinal placeholder. Its
+  comment called the role unattested.
+- **Actual:** the Speed specialty.
+  - `hero::get_combat_speed_bonus` adds +2 to every creature's speed when
+    the hero's specialty is kind 5, and never reads the subject.
+  - The specialty table has one kind-5 row, hero 144: Sir Mullich, whose
+    specialty is +2 speed to all units.
+  - The Dreamcast and Loki rosters end before the Shadow of Death heroes,
+    so no native name exists.
+- **Changed:** `eHeroAbilitySpeed`, and the enum-reuse row follows.
+
+### `canEquipArtifactInEmptySlot` only tests
+- **Old reading:** hero.h called it "the actual equip attempt
+  hero::canReplaceArtifactInSlot wraps".
+- **Actual:** it changes nothing and returns whether the artifact fits the
+  slot (or any slot, for -1), counting locked positions.
+  `canReplaceArtifactInSlot` does the removing and re-equipping around
+  it.
+- **Changed:** the comment only. The name already fits.
+
 ## Combat
 
 ### The victory dialogs' rows are `RES_ARTIFACT` and `RES_SPELL`
