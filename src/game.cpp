@@ -913,7 +913,7 @@ int game::LoadBoatPool(TAbstractFile* infile)
         count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
         if (count < sizeof(ushort_buffer))
             return -1;
-        boatPool[x].occupying_hero = ushort_buffer;
+        boatPool[x].occupying_hero = static_cast<THeroID>(ushort_buffer);
 
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -1886,7 +1886,7 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     thisBoat.allocated = 1;
     thisBoat.facing = 2;
     thisBoat.playerOwner = owner;
-    thisBoat.occupying_hero = -1;
+    thisBoat.occupying_hero = eHeroNone;
     thisBoat.occupied = 0;
     thisBoat.obscure_cell();
     return id;

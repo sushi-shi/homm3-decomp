@@ -154,8 +154,8 @@ public:
     unsigned char id;  // +0x19
     char type;  // +0x1a
     signed char facing;  // +0x1b
-    char playerOwner;  // +0x1c
-    int occupying_hero;  // +0x20 (THeroID)
+    signed char playerOwner;  // +0x1c
+    THeroID occupying_hero;  // +0x20
     unsigned char occupied;  // +0x24
 
     DC_ADDRESS(0x0bcc18, 0x28)

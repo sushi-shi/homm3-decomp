@@ -466,7 +466,7 @@ MAC_ADDRESS(0x0c008c, 0x78)
 void type_record_hide_boat::replay(bool draw)
 {
     m_currentBoat->occupied = m_occupied;
-    m_currentBoat->occupying_hero = m_occupyingHero;
+    m_currentBoat->occupying_hero = static_cast<THeroID>(m_occupyingHero);
     m_currentBoat->restore_cell();
     if (draw) {
         gpAdvManager->CompleteDraw(false);
@@ -483,7 +483,7 @@ MAC_ADDRESS(0x0c0104, 0x44)
 void type_record_hide_boat::undo()
 {
     m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->occupying_hero = m_previousOccupyingHero;
+    m_currentBoat->occupying_hero = static_cast<THeroID>(m_previousOccupyingHero);
     m_currentBoat->obscure_cell();
 }
 
