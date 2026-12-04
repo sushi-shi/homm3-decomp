@@ -39,14 +39,14 @@
 #include "winmgr.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x00660868) int g_walkingFrom = -1;
-DATA(0x0066086c) int g_walkingFrom2 = -1;
-DATA(0x00660870) int g_walkingTo = -1;
-DATA(0x00660874) int g_walkingTo2 = -1;
+DATA(0x00660868) int giWalkingFrom = -1;
+DATA(0x0066086c) int giWalkingFrom2 = -1;
+DATA(0x00660870) int giWalkingTo = -1;
+DATA(0x00660874) int giWalkingTo2 = -1;
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00660878) long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 4, 5, 6, 7, 3 };
 DATA(0x00660898) long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 7, 3, 4, 5, 6 };
-DATA(0x00693858) int g_walkingYMod;
+DATA(0x00693858) int giWalkingYMod;
 
 #ifdef min
 #undef min
@@ -579,7 +579,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         case COMBAT_DIRECTION_NORTHEAST:
             x += stepX / 2;
             y -= stepY;
-            g_walkingYMod = -stepY;
+            giWalkingYMod = -stepY;
             break;
         case COMBAT_DIRECTION_EAST:
             x += stepX;
@@ -587,12 +587,12 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         case COMBAT_DIRECTION_SOUTHEAST:
             x += stepX / 2;
             y += stepY;
-            g_walkingYMod = stepY;
+            giWalkingYMod = stepY;
             break;
         case COMBAT_DIRECTION_SOUTHWEST:
             x -= stepX / 2;
             y += stepY;
-            g_walkingYMod = stepY;
+            giWalkingYMod = stepY;
             break;
         case COMBAT_DIRECTION_WEST:
             x -= stepX;
@@ -600,15 +600,15 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         case COMBAT_DIRECTION_NORTHWEST:
             x -= stepX / 2;
             y -= stepY;
-            g_walkingYMod = -stepY;
+            giWalkingYMod = -stepY;
             break;
         case COMBAT_DIRECTION_WIDE_UPPER:
             y -= stepY;
-            g_walkingYMod = -stepY;
+            giWalkingYMod = -stepY;
             break;
         case COMBAT_DIRECTION_WIDE_LOWER:
             y += stepY;
-            g_walkingYMod = stepY;
+            giWalkingYMod = stepY;
             break;
         }
     }
@@ -947,15 +947,15 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
     if (NeedToTurn(direction))
         Turn(initial_walk);
     int next_cell = GetAdjacentCellIndex(gridIndex, direction);
-    g_walkingFrom = gridIndex;
-    g_walkingTo = next_cell;
-    g_walkingYMod = 0;
+    giWalkingFrom = gridIndex;
+    giWalkingTo = next_cell;
+    giWalkingYMod = 0;
     if (Is(creatureDoubleWide)) {
-        g_walkingFrom2 = gridIndex + OffsetToFront(-1);
-        g_walkingTo2 = next_cell + OffsetToFront(-1);
+        giWalkingFrom2 = gridIndex + OffsetToFront(-1);
+        giWalkingTo2 = next_cell + OffsetToFront(-1);
     } else {
-        g_walkingFrom2 = -1;
-        g_walkingTo2 = -1;
+        giWalkingFrom2 = -1;
+        giWalkingTo2 = -1;
     }
     walkDirection = direction;
     if (direction == COMBAT_DIRECTION_NORTHEAST || direction == COMBAT_DIRECTION_NORTHWEST)
@@ -973,10 +973,10 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
     gpCombatManager->RemoveArmyFromGrid(*this);
     gridIndex = next_cell;
     gpCombatManager->PlaceArmyInGrid(*this, next_cell);
-    g_walkingFrom = -1;
-    g_walkingFrom2 = -1;
-    g_walkingTo = -1;
-    g_walkingTo2 = -1;
+    giWalkingFrom = -1;
+    giWalkingFrom2 = -1;
+    giWalkingTo = -1;
+    giWalkingTo2 = -1;
     iDrawPriority = DP_NORMAL;
     if (end_walk)
         this->EndWalk();
@@ -2280,7 +2280,7 @@ bool army::enemy_is_adjacent(const army* excluded) const
 // {1.0, 1.5, 1.5, 2.0} read from the hash-verified image. Name is a
 // source-facing invention; no roster row reaches the table.
 DATA(0x0063b7f0)
-static const double g_artilleryFactors[4] = { 1.0, 1.5, 1.5, 2.0 };
+static const double skill_value[4] = { 1.0, 1.5, 1.5, 2.0 };
 
 // E:\gamedcs\army.cpp:2820
 // Dreamcast recovers the source boundaries: attack/defense modifiers,
@@ -2312,7 +2312,7 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
                 attack = attack + attack;
             attack =
                 attack
-                * g_artilleryFactors[get_controller()->get_secondary_skill(
+                * skill_value[get_controller()->get_secondary_skill(
                     eSecSkillBattlefieldBallistics)];
         }
     }
@@ -2570,10 +2570,10 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
 
 // The Artillery double-damage chance per mastery, at .rdata 0x63b810 -
 // {0, 50, 75, 100} read from the hash-verified image. Name is a
-// source-facing invention like g_artilleryFactors above; no roster row
+// source-facing invention like skill_value above; no roster row
 // reaches the table.
 DATA(0x0063b810)
-static const int g_artilleryDoubleChances[4] = { 0, 50, 75, 100 };
+static const int double_chance[4] = { 0, 50, 75, 100 };
 
 // Original DC public ?ComputeAttackerDamageBonuses@army@@QBAHH_NPAV1@0J@Z
 // proves both flags bool.
@@ -2594,7 +2594,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
         long mastery =
             controlling->get_secondary_skill(eSecSkillBattlefieldBallistics);
         if (!simulate_only
-            && SRandom(1, 100) <= g_artilleryDoubleChances[mastery]) {
+            && SRandom(1, 100) <= double_chance[mastery]) {
             result += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
                 std::string text;
@@ -3484,7 +3484,7 @@ bool army::move_to(int hex, bool restore_facing)
 // own S_LDATA32 is `all_targets` (dc 0x4aa0c hands it to
 // choose_wall_target with the count 8).
 DATA(0x0063b820)
-static const TWallTargetId g_allTargets[kNumWallTargets] = {
+static const TWallTargetId all_targets[kNumWallTargets] = {
     eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
     eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
 };
@@ -3569,7 +3569,7 @@ void army::AttackWall(int iTargetGridIndex)
     for (long i = 0; i < shots; i++) {
         attack_wall(wall, ballistics);
         if (i + 1 < shots && !gpCombatManager->valid_wall_target(wall)) {
-            wall = choose_wall_target(wall, g_allTargets, kNumWallTargets);
+            wall = choose_wall_target(wall, all_targets, kNumWallTargets);
             if (!gpCombatManager->valid_wall_target(wall))
                 break;
         }

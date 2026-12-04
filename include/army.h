@@ -1270,11 +1270,11 @@ extern long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1];
 // one-hex one; all four are reset to -1 once the move has been placed.
 // They sit immediately below akWideDirectionRingIndex at 0x660878,
 // which is the four dwords 0x660868..0x660874 exactly.
-extern int g_walkingFrom;
-extern int g_walkingFrom2;
-extern int g_walkingTo;
-extern int g_walkingTo2;
-extern int g_walkingYMod;
+extern int giWalkingFrom;
+extern int giWalkingFrom2;
+extern int giWalkingTo;
+extern int giWalkingTo2;
+extern int giWalkingYMod;
 
 bool is_valid_caliph_spell(SpellID spell, const army* target);
 // 0x447a80 (1065 B), the worker is_valid_caliph_spell tail-jumps to
