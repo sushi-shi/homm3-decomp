@@ -379,7 +379,11 @@ enum TCreatureType {
     // kNumCreatureAndSiegeWeaponTypes: the war machines that follow
     // kNumCreatureTypes, and the creature ids through the Ammo Cart.
     kNumSiegeWeaponTypes = 4,
-    kNumCreatureAndSiegeWeaponTypes = kNumCreatureTypes + kNumSiegeWeaponTypes
+    kNumCreatureAndSiegeWeaponTypes = kNumCreatureTypes + kNumSiegeWeaponTypes,
+    // The creature types Restoration of Erathia offers: the ids before the
+    // Pixie, Armageddon's Blade's first. Dreamcast's own kNumCreatureTypes
+    // (its eCreatureCatapult) is this count, 118.
+    kNumRoECreatureTypes = eCreaturePixie
 };
 
 // The spell-id domain (the full roster gets its own header when spell

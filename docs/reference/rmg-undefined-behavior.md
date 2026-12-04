@@ -364,7 +364,7 @@ body; no incomplete-prototype asset set was executed during the review.
 The RoE exclusion has a distinct compatibility quirk: it clears entries
 144..118, evaluates eligibility for 116..0, then selects across 144..0. Slot 117
 retains its loaded prototype without the eligibility test.
-`RMG_ROE_CREATURE_TYPE_COUNT` (118) is the exclusion boundary; evaluation
+`kNumRoECreatureTypes` (118) is the exclusion boundary; evaluation
 starts two below it because retail decrements the exclusion loop's exit index
 (117) once more. Do not align these boundaries or add prototype presence to
 eligibility while doing source cleanup.

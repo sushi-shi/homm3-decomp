@@ -80,12 +80,10 @@ enum ERmgShipyardConstants {
     RMG_SHIPYARD_WATER_OFFSET_COUNT = 4
 };
 
-// Creature-type counts and guard limits (the full roster is TCreatureType's
-// kNumCreatureTypes). RoE maps lack the expansion creature types; their
-// guards exclude creatures from 118 but evaluate only those below 117, so
-// 117 slips through (retail bug).
+// Guard limits. RoE maps lack the expansion creature types; their guards
+// exclude creatures from kNumRoECreatureTypes (118, armygrp.h) but evaluate
+// only those below 117, so 117 slips through (retail bug).
 enum ERmgGuardConstants {
-    RMG_ROE_CREATURE_TYPE_COUNT = 118,
     RMG_GUARD_MAXIMUM_COUNT = 100,
     RMG_GUARD_DISPOSITION = 3
 };

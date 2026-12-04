@@ -4432,7 +4432,7 @@ void type_random_map_generator::initializeObjectGenerators()
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
         creature = kNumCreatureTypes;
     else
-        creature = RMG_ROE_CREATURE_TYPE_COUNT;
+        creature = kNumRoECreatureTypes;
     for (; creature--;) {
         if (akCreatureTypeTraits[creature].level >= 0)
             m_objectGenerators.push_back(
@@ -4556,7 +4556,7 @@ void type_random_map_generator::initializeObjectGenerators()
         if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
             creature = kNumCreatureTypes;
         else
-            creature = RMG_ROE_CREATURE_TYPE_COUNT;
+            creature = kNumRoECreatureTypes;
         for (; creature--;) {
             if (akCreatureTypeTraits[creature].level >= 0)
                 m_objectGenerators.push_back(
@@ -6893,7 +6893,7 @@ type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
     int eligibleCount = 0;
     int creature = kNumCreatureTypes;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE) {
-        while (--creature >= RMG_ROE_CREATURE_TYPE_COUNT)
+        while (--creature >= kNumRoECreatureTypes)
             prototypeIndices[creature] = RMG_NO_GUARD_PROTOTYPE;
     }
     for (--creature; creature >= 0; --creature) {

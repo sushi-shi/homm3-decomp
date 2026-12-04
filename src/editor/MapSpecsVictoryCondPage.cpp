@@ -31,9 +31,6 @@
 namespace {
 
 enum {
-    // The creatures Restoration of Erathia offers (the later editions
-    // offer all kNumCreatureTypes).
-    kNumRoECreatures = eCreaturePixie,
     kMaxCreatureQuantity = 99999,
     kMaxResourceQuantity = 9999999
 };
@@ -597,7 +594,7 @@ BOOL TAccumulateCreatureDlg::OnInitDialog()
     GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kCreatureTypeStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
     TVictoryConditionDlg::OnInitDialog();
-    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : kNumRoECreatures;
+    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : kNumRoECreatureTypes;
     for (unsigned int creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             insertCreature(_m_creatureCombo, TCreatureType(creature));

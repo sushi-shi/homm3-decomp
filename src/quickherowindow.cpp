@@ -120,7 +120,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                     disguiseCreature = creature;
             }
         } else if (thisHero->disguiseLevel == eMasteryExpert) {
-            int creature = gpGame->getGameVersion() ? kNumCreatureTypes : 118;
+            int creature = gpGame->getGameVersion() ? kNumCreatureTypes : kNumRoECreatureTypes;
             while (creature--) {
                 int owner = thisHero->playerOwner;
                 int townType = gpGame->getAlignment(creature);

@@ -470,12 +470,23 @@ does not hold back a change that retail proves.
 | `TMapView::OnEditFindNext`, `OnEditFindPrev` (not exact) | h3maped | 99.97 | 99.93 | the same pad removals (`artifact.h`) |
 | `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | lane RF's enum merges (2026-12-04): `advmgr.h`'s `EHelpWidgetIDs`, `systemoptionswindow.h`'s and `newgame.h`'s command copies removed |
 | `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.05 | the same merges: bytes move, score unchanged |
+| `initialize_game_data` (0x4eb730) | game | 97.04 | 100 | lane RF: `armygrp.h`'s new `kNumRoECreatureTypes` enumerator (2026-12-04) |
+| `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 100 | 99.98 | the same enumerator |
+| `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.05 | the same enumerator: bytes move, score unchanged |
+| `army::do_attack(army*, int)` (0x441610) | game | 99.96 | 100 | lane RF: `soundmgr.h`'s Miles status copies removed and `text.h`'s two includes (one or both) |
 
 The same change was expected to move `advManager::ReceiveHeroTownData`
 (100 to 99.98 when a predecessor tried it); on this tree it stays exact.
 The 75 game units that read `objecttype.h` or `forcefeedback.h` were built
 and show no other row; the editors' readers of `objecttype.h` (117 and 8
 units) have not been measured.
+
+Lane RF's `armygrp.h` enumerator (`kNumRoECreatureTypes`) also reorders
+sections inside otherwise identical editor objects (every section's bytes
+and relocations equal, emission order changed: 45 of h3maped's 123
+includers, 8 of h3ccmped's 23, e.g. `TMainFrame`'s RTTI rows). The
+section-by-section identity gate does not see order; the editors' link
+layout may.
 
 Rows that print on every game build and belong to other work:
 `town::initialize_spells`, `town::BuildBuilding`, `writeMapHeader` (98.03

@@ -137,7 +137,7 @@ callee's parameter or the written field fixes.
 | `ENetMessageRecipient` | Reuse | `TransmitRemoteData(..., 0x7f, ...)` = `NET_MESSAGE_RECIPIENT_ALL` in `systemoptionswindow`; 17 other sites not reviewed. |
 | `MUSIC_TYPE_MIDI_ID` as the hero-speed base | Retire use | Unrelated button that happens to be one below `HERO_SPEED_WALK_ID`; the base is spelled `HERO_SPEED_WALK_ID - 1`. |
 | Vendor masks | Reuse | `BINKNOSKIP` (bink.h) for the Bink open flag; `FEELIT_FSTIFF_INNERANYWALL/OUTERANYWALL` and `FEELIT_FCLIP_NONE` (FeelitAPI.h, included by the active IFC.h; the `IMM_*` aliases are not visible there). |
-| RoE creature count 118 | Retain (lead) | DC `eCreatureCatapult` = 118 is the RoE `kNumCreatureTypes`. A game-level name belongs in `armygrp.h` beside `kNumCreatureTypes`; `RMG_ROE_CREATURE_TYPE_COUNT` (rmg.h) and the editor's `kNumRoECreatures` would then be duplicate domains to merge at that owner. Not done: `armygrp.h` is widely included and enum growth there is a known symbol-handle risk. |
+| RoE creature count 118 | Canonical (lane RF, 2026-12-04) | `TCreatureType::kNumRoECreatureTypes = eCreaturePixie` in `armygrp.h` beside `kNumCreatureTypes` (DC's own `kNumCreatureTypes`, its `eCreatureCatapult`, is 118). `quickherowindow`'s literal, rmg's `RMG_ROE_CREATURE_TYPE_COUNT` and the map editor's `kNumRoECreatures` take it; the two copies retire. Objects identical in every includer except unchanged-token functions listed in link-layout.md's count-sensitive table. |
 | Adventure-object ids in `gQuickViewText[...]` | Reuse | `gQuickViewText` is indexed by object type; `33` = `GARRISON` in `quicktownwindow`. Other literal indices (215, 213, 83) are in unreviewed files. |
 
 Remaining leads: the same table-driven domains still have 1,319 literal
@@ -150,7 +150,6 @@ image that compiles them, no MAX change.
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| RoE creature-type count | Retain (attempted, reverted) | `kNumRoECreatureTypes = 118` in `armygrp.h` (DC `kNumCreatureTypes` = `eCreatureCatapult`) is the right owner, but any new identifier there shifts exact functions in exec and winmgr (see the code review). `RMG_ROE_CREATURE_TYPE_COUNT`, the editor's `kNumRoECreatures` and `quickherowindow`'s literal stay as they are. |
 | Hero boat flag | Retain (attempted, reverted) | `hero::HERO_FLAG_IN_BOAT = 0x40000` is the right name at the right owner, but the new identifier in `hero.h` lowers exact `game::TransmitSaveGame`; the 44 sites stay literal. |
 | Walk-speed bases | Canonical (new) | `TSystemOptionsWindow::HERO_SPEED_BASE_ID`/`AI_SPEED_BASE_ID`; retires the `MUSIC_TYPE_MIDI_ID` and `HERO_SPEED_GALLOP_ID` coincidences. |
 | Strip, quest-log ids | Canonical (new) | `EStripWidgetIds`; `TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS/SLIDER_ID`. Names invented from the documented layouts. |
@@ -254,9 +253,7 @@ campaign-file stream versions (no named versions); percentage rolls (any
 thresholds, caps, horizons); widget reservations and layout extents;
 RMG template and generator layout extents.
 
-Measured or structural constraints recorded on their rows: `text.h` keeps
-numeric externs because including `primaryskill.h`/`town_type.h` there
-changes `hero::GiveArtifact` (0x4e3070) to 99.91%; `townmgr.h` keeps its
+Measured or structural constraints recorded on their rows: `townmgr.h` keeps its
 panorama extents (parsed before town.h, comment beside them); `rmg.h`'s
 232-entry per-object-type members stay numeric because `objnames.h` is not
 visible at every includer; `advmgr.h`'s per-player flags wait for one
