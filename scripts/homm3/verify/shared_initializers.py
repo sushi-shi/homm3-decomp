@@ -22,6 +22,7 @@ from hashlib import sha256
 import struct
 
 from homm3.core import compile_receipt, msvc_names
+from homm3.core import object_receipt
 from homm3.core.tsv import read
 from homm3.delink.coffx import Obj
 from homm3.verify.source_initializers import verified_roots
@@ -134,7 +135,7 @@ def compare(project, pe, model, excluded=(), library_names=None):
         required = [source, project.root / 'config/project.toml', *compiler,
                     *scan_header_deps(source, project.toolchain / 'include', *project.includes)]
         flags = project.manifest['flags'][unit['flags']]
-        inputs = compile_receipt.current(path, flags=flags, required=required, hashes=hashes)
+        inputs = object_receipt.current(path, flags=flags, required=required, hashes=hashes)
         if inputs is None or compile_receipt.digest(path) != sha256(obj.buf).hexdigest():
             result['gaps'].append(f'{stem}: source object missing or stale'); continue
         receipts[stem] = (path, flags, inputs, sha256(obj.buf).hexdigest())
@@ -237,7 +238,7 @@ def compare(project, pe, model, excluded=(), library_names=None):
 
     fresh, final = set(), {}
     for stem, (path, flags, inputs, digest) in receipts.items():
-        if (compile_receipt.current(path, flags=flags, required=inputs, hashes=final) == inputs
+        if (object_receipt.current(path, flags=flags, required=inputs, hashes=final) == inputs
                 and compile_receipt.digest(path) == digest):
             fresh.add(stem)
         else:

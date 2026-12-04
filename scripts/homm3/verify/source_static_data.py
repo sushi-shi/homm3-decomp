@@ -10,6 +10,7 @@ from hashlib import sha256
 import struct
 
 from homm3.core import compile_receipt, msvc_names
+from homm3.core import object_receipt
 from homm3.delink import coffx
 from homm3.verify.startup_bodies import Candidate, bindings, match
 
@@ -120,8 +121,8 @@ def recover(model, project, base_dir):
         required = [source, project.root / 'config/project.toml', *compiler,
                     *scan_header_deps(source, project.toolchain / 'include',
                                      *project.includes, cache=headers)]
-        expected = compile_receipt.current(path,
-            flags=project.manifest['flags'][row['flags']], required=required, hashes=hashes)
+        expected = object_receipt.current(path,
+           flags=project.manifest['flags'][row['flags']], required=required, hashes=hashes)
         if expected is None or compile_receipt.digest(path) != sha256(obj.buf).hexdigest():
             continue
         candidates[unit] = (Candidate(obj), eligible)

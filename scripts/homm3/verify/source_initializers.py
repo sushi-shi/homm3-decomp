@@ -13,6 +13,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 from capstone.x86 import X86_OP_MEM
 
 from homm3.core import compile_receipt
+from homm3.core import object_receipt
 from homm3.core.tsv import read
 from homm3.delink.coffx import Obj
 from homm3.core.images import path as _image_path
@@ -225,8 +226,8 @@ def compare(project, pe, model, *, header='include/terrain.h', witness='iconwdgt
                 *scan_header_deps(source, project.toolchain / 'include', *project.includes),
                 *[p for p in (project.toolchain / 'bin').iterdir()
                   if p.is_file() and p.suffix.lower() in ('.exe', '.dll')]]
-    inputs = compile_receipt.current(objpath, flags=project.manifest['flags'][unit['flags']],
-                                     required=required)
+    inputs = object_receipt.current(objpath, flags=project.manifest['flags'][unit['flags']],
+                                    required=required)
     if inputs is None:
         result['gaps'].append('witness object missing or stale; rebuild it'); return result
     object_hash = compile_receipt.digest(objpath)
@@ -274,8 +275,8 @@ def compare(project, pe, model, *, header='include/terrain.h', witness='iconwdgt
         else:
             result['matches'].extend(copies)
     # A concurrent edit/compile must invalidate this report as well.
-    if compile_receipt.current(objpath, flags=project.manifest['flags'][unit['flags']],
-                               required=inputs) != inputs or compile_receipt.digest(objpath) != object_hash:
+    if object_receipt.current(objpath, flags=project.manifest['flags'][unit['flags']],
+                              required=inputs) != inputs or compile_receipt.digest(objpath) != object_hash:
         result['matches'] = []
         result['gaps'].append('witness inputs changed during comparison')
     result['object_sha256'] = object_hash

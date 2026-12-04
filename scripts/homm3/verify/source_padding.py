@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 
 from homm3.core import compile_receipt, msvc_names
+from homm3.core import object_receipt
 from homm3.delink.coffx import Obj
 from homm3.core.images import path as _image_path
 
@@ -59,8 +60,8 @@ class Objects:
                     *self.scan(root / spec['source'], self.project.toolchain / 'include',
                                *self.project.includes)]
         flags = self.project.manifest['flags'][spec['flags']]
-        inputs = compile_receipt.current(path, flags=flags, required=required,
-                                         hashes=self.hashes)
+        inputs = object_receipt.current(path, flags=flags, required=required,
+                                        hashes=self.hashes)
         obj = Obj(path)
         if inputs is None or compile_receipt.digest(path) != sha256(obj.buf).hexdigest():
             return None
@@ -101,8 +102,8 @@ class Objects:
         """Units whose receipts still hold after the whole comparison."""
         hashes, result = {}, set()
         for unit, (path, flags, inputs, object_hash) in self.receipts.items():
-            if (compile_receipt.current(path, flags=flags, required=inputs,
-                                        hashes=hashes) == inputs
+            if (object_receipt.current(path, flags=flags, required=inputs,
+                                       hashes=hashes) == inputs
                     and compile_receipt.digest(path) == object_hash):
                 result.add(unit)
         return result

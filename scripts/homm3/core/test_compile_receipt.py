@@ -107,7 +107,14 @@ class ReceiptConsumerTests(unittest.TestCase):
     """
     CONSUMERS = ('delink/exception_data.py', 'verify/source_static_data.py',
                  'verify/shared_initializers.py', 'verify/source_padding.py',
-                 'verify/source_initializers.py')
+                 'verify/source_initializers.py', 'verify/startup_bodies.py')
+
+    def test_receipt_readers_compare_manifest_flags_through_object_receipt(self):
+        root = Path(receipt.__file__).resolve().parents[1]
+        for relative in self.CONSUMERS:
+            text = (root / relative).read_text()
+            self.assertNotIn('compile_receipt.current(', text, relative)
+            self.assertIn('object_receipt.current(', text, relative)
 
     def test_receipt_readers_do_not_require_the_unit_manifest(self):
         import re

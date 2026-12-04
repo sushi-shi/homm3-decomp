@@ -11,6 +11,7 @@ from hashlib import sha256
 import struct
 
 from homm3.core import compile_receipt
+from homm3.core import object_receipt
 from homm3.delink import coffx
 
 
@@ -116,7 +117,7 @@ def _candidates(project, base_dir, *, witnesses=None):
             required = [source, project.root / 'config/project.toml', *compiler_files,
                         *scan_header_deps(source, project.toolchain / 'include',
                                           *project.includes, cache=headers)]
-            inputs = compile_receipt.current(base_dir / f'{unit}.obj',
+            inputs = object_receipt.current(base_dir / f'{unit}.obj',
                 flags=project.manifest['flags'][row['flags']], required=required, hashes=hashes)
         if inputs is None or compile_receipt.digest(base_dir / f'{unit}.obj') != sha256(obj.buf).hexdigest():
             withheld.append((0, unit, 'exception metadata has no current source object'))

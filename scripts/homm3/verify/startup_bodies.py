@@ -12,6 +12,7 @@ import struct
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 from homm3.core import compile_receipt, msvc_names
+from homm3.core import object_receipt
 from homm3.core.tsv import read
 from homm3.delink.coffx import Obj
 from homm3.verify.source_initializers import verified_roots
@@ -252,11 +253,10 @@ def compare(project, pe, model, enrolled):
                 selected.append((name, anchors, options))
         if not selected:
             continue
-        required = [source, project.root / _image_path('config/units.toml'),
-                    project.root / 'config/project.toml', *compiler_files,
+        required = [source, project.root / 'config/project.toml', *compiler_files,
                     *scan_header_deps(source, project.toolchain / 'include', *project.includes)]
-        inputs = compile_receipt.current(path, flags=project.manifest['flags'][unit['flags']],
-                                         required=required, hashes=hashes)
+        inputs = object_receipt.current(path, flags=project.manifest['flags'][unit['flags']],
+                                        required=required, hashes=hashes)
         if inputs is None or compile_receipt.digest(path) != sha256(obj.buf).hexdigest():
             result['gaps'].append(f'{stem}: source object missing or stale'); continue
         inputs_by_unit[stem] = (path, unit['flags'], inputs, sha256(obj.buf).hexdigest())
@@ -283,8 +283,8 @@ def compare(project, pe, model, enrolled):
     # Recheck receipt content at the end, including headers shared across TUs.
     fresh, final_hashes = set(), {}
     for stem, (path, flags, inputs, digest) in inputs_by_unit.items():
-        if (compile_receipt.current(path, flags=project.manifest['flags'][flags],
-                                   required=inputs, hashes=final_hashes) == inputs
+        if (object_receipt.current(path, flags=project.manifest['flags'][flags],
+                                  required=inputs, hashes=final_hashes) == inputs
                 and compile_receipt.digest(path) == digest):
             fresh.add(stem)
         else:
