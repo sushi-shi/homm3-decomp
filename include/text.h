@@ -1,6 +1,8 @@
 #ifndef HOMM3_TEXT_H
 #define HOMM3_TEXT_H
 
+#include "primaryskill.h"
+#include "town_type.h"
 #include "window.h"
 
 // Shared text storage filled by the resource loaders in text.cpp.
@@ -12,7 +14,7 @@ enum ECreditsTextIndex {
 };
 
 extern const char* gAbbSecondarySkillLevels[3];
-extern const char* gStatNames[4];
+extern const char* gStatNames[kNumPrimarySkills];
 // The fort page's lines: 0..5 one per cost column (the six hotspot bands
 // 0x39..0x68 divide by eight onto them), 6 the format the exit button
 // prints the fort's own name with.
@@ -57,7 +59,7 @@ extern THelpText gViewArmyHelp[15];
 extern const char* cTavernInfo[8];
 // The four primary-stat descriptions (0x6a7540); Dreamcast supplies the
 // name and type, and hero.obj's four indexed readers fix the address.
-extern const char* gStatDesc[4];
+extern const char* gStatDesc[kNumPrimarySkills];
 extern const char* gWeekNames[15];
 extern const char* gMonthNames[10];
 extern THelpText gCampaignBriefHelp[62];
@@ -82,7 +84,7 @@ extern const char* cRumourTerrainDescriptions[10];
 extern const char* const_wise_tree_price_text[3];
 extern const char* cPersonality[4];
 extern const char* cNewTurn[8];
-extern const char* gTownNames[9][16];
+extern const char* gTownNames[kNumTownTypes][16];
 
 // Other Arraytxt.txt and building-text destinations shared with their readers.
 extern const char* AGRText[3];

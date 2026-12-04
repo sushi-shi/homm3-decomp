@@ -20,7 +20,7 @@ src/text.cpp	*	8	*gOwnedByColor*	one name per player colour: kNumPlayers names t
 include/text.h	*	8	*gOwnedByColor*	one name per player colour: kNumPlayers names the count, but text.cpp and text.h do not include game.h, its owner
 src/text.cpp	bound	*	for (*	the row count of the text resource this loader reads, equal to the extent of the table it fills; the TXT file fixes it and no domain names it
 src/text.cpp	dimension	*	*	the length of a text table: the row count of the TXT resource its loader reads
-include/text.h	dimension	*	*	the length of a text table: the row count of the TXT resource its loader reads (text.cpp). Where text.cpp spells a domain count (kNumPrimarySkills, kNumTownTypes), text.h keeps the number: including primaryskill.h and town_type.h in text.h changes hero::GiveArtifact's code (measured 2026-12-04)
+include/text.h	dimension	*	*	the length of a text table: the row count of the TXT resource its loader reads (text.cpp)
 src/singleselectionwindow.cpp	bound	*	for (int x = 0; x < *; x++)	the row count of the text resource this loader reads, equal to the extent of the table it fills
 src/singleselectionwindow.cpp	bound	[0-9]	for (i = 0; i < [0-9]; ++i) {	the length of one random-map filter button row (eight counts and Random, or the four water and monster choices): the m_filter*Buttons extent it walks
 include/singleselectionwindow.h	dimension	[0-9]	button* m_filter*Buttons*	the length of one random-map filter button row: the ids in its comment are consecutive
