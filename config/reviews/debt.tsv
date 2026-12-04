@@ -262,7 +262,7 @@ bool-returns	src/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldi
 bool-returns	src/hero.cpp	*HeroView(*	Dreamcast public ?HeroView@@YAHHHH_N@Z returns int (H): the interface is int
 bool-returns	src/hero.cpp	*hero::canEquipArtifactInEmptySlot(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/hero.cpp	*hero::GetMobility(*	Dreamcast public ?GetMobility@hero@@QBAHXZ returns int (H): the interface is int
-bool-returns	src/hiscore.cpp	*CHSInputDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CHSInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/hiscore.cpp	virtual int OnWidgetDeselect(int id, bool& bExitFlag)	Dreamcast public ?OnWidgetDeselect@CHSInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
 bool-returns	src/inputmgr.cpp	*KeyboardMessageHandler(*	Dreamcast public ?KeyboardMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
 bool-returns	src/inputmgr.cpp	*MouseMessageHandler(*	Dreamcast public ?MouseMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
 bool-returns	src/kb.cpp	*EarlySetup(*	Dreamcast public ?EarlySetup@@YAHXZ returns int (H): the interface is int

@@ -94,11 +94,15 @@ class Tree(unittest.TestCase):
         self.write("src/a.cpp",
                    "int yes(int a) {\n  if (a) return 1;\n  return 0;\n}\n"
                    "int cmp(int a, int b) {\n  return a < b;\n}\n"
+                   "int written(int a) { return writeValue<unsigned char>(out, a); }\n"
+                   "int ok(int a) { return writeValue<unsigned char>(out, a) == 1; }\n"
                    "int count(int a) {\n  if (a) return 2;\n  return 0;\n}\n"
                    "void v() {\n  return;\n}\n"
                    "unsigned char flag(int a) {\n  return a ? 1 : 0;\n}\n")
         self.assertEqual(sorted(s.text for s in self.sites("bool-returns").sites),
-                         ["int cmp(int a, int b) {", "int yes(int a) {"])
+                         ["int cmp(int a, int b) {",
+                          "int ok(int a) { return writeValue<unsigned char>(out, a) == 1; }",
+                          "int yes(int a) {"])
 
     def test_sdk_by_hand(self):
         self.write("src/a.cpp",

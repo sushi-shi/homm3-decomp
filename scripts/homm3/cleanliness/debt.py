@@ -619,6 +619,11 @@ _INT_FUNC = re.compile(
 _RETURN = re.compile(r"\breturn\b([^;]*);")
 _TRUTH_LITERAL = re.compile(r"^\(?\s*(?:0|1|TRUE|FALSE|true|false)\s*\)?$")
 _TRUTH_OPERATOR = re.compile(r"==|!=|<=|>=|&&|\|\||^\s*!|(?<![<\-])<(?![<=])|(?<![>\-])>(?![>=])")
+# A function template can take a multiword type (writeValue<unsigned char>).
+# Its angle brackets do not compare operands. Preserve any outer comparison.
+_TYPED_CALL = re.compile(r"\b([A-Za-z_]\w*)<\s*(?:(?:const|volatile|signed|unsigned|short|long)\s+)*"
+                         r"[A-Za-z_]\w*(?:::\w+)*(?:\s*[*&])?\s*>\s*(?=\()")
+
 
 
 def _matching(code: str, at: int, open_: str, close: str) -> int:
@@ -636,7 +641,7 @@ def _matching(code: str, at: int, open_: str, close: str) -> int:
 def _truth_valued(expression: str) -> bool | None:
     """True for 0/1/TRUE/FALSE/true/false; None for a comparison or logical
     expression (truth-valued, but not a literal); False otherwise."""
-    e = expression.strip()
+    e = _TYPED_CALL.sub(r"\1", expression.strip())
     if _TRUTH_LITERAL.match(e):
         return True
     if "?" in e or "<<" in e or ">>" in e or "->" in e and not _TRUTH_OPERATOR.search(e.replace("->", "")):
