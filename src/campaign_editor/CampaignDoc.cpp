@@ -515,6 +515,11 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int
     return pOptions;
 }
 
+// Both choice vectors' push_back insert: the two eight-byte TChoice bodies
+// are identical and ICF keeps one, which both loops call (0x41201d,
+// 0x412179).
+VA_COMPGEN(0x00415ff0, 0x1b0, VECTOR_INSERT_SINGLE, TChoice)
+
 // Retail normalizes each decoded presence byte before its branch. The scalar
 // string-length reader and iterator-pair helper preserve its value lifetimes.
 VA(0x00412400, 0x5e3)
