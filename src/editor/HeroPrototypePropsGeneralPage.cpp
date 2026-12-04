@@ -34,8 +34,6 @@ const int akPlayerCheckIDs[kNumPlayers] = {
 
 }
 
-static const unsigned int g_kNumPortraits = sizeof(akHeroTraits) / sizeof(akHeroTraits[0]);
-
 VA(0x00455b0a, 0x8)
 void THeroPrototypePropsGeneralPage::OnPlayer1Check()
 {
@@ -122,10 +120,10 @@ THeroPrototypePropsGeneralPage::THeroPrototypePropsGeneralPage(TParentSheet* pPa
     m_psp.pszTitle = m_strCaption = SHeroPrototypePropsGeneralPageText::kCaptionStr;
     m_psp.dwFlags |= PSP_USETITLE;
     _m_apPortrait = TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> >(
-        new std::auto_ptr<T16bppDIBSection>[g_kNumPortraits]);
+        new std::auto_ptr<T16bppDIBSection>[kNumHeroPortraits]);
     if (!_m_apPortrait.get())
         throw TAllocationFailure();
-    for (unsigned int portrait = 0; portrait < g_kNumPortraits; portrait++) {
+    for (unsigned int portrait = 0; portrait < kNumHeroPortraits; portrait++) {
         TResourcePtr<Bitmap816> pBitmap(ResourceManager::GetBitmap816(akHeroTraits[portrait].m_large_portrait_name));
         if (!pBitmap.get())
             throw TRuntimeError();
@@ -278,7 +276,7 @@ BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
         _m_portraitBitmap.CreateCompatibleBitmap(&dc, rect.Width(), rect.Height());
     }
     _setPortrait();
-    _m_portraitSpin.SetRange(0, g_kNumPortraits - 1);
+    _m_portraitSpin.SetRange(0, kNumHeroPortraits - 1);
     UDACCEL accel = { 0, 1 };
     _m_portraitSpin.SetAccel(1, &accel);
     _m_portraitSpin.SetPos(_m_portrait);
@@ -352,7 +350,7 @@ void THeroPrototypePropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESU
 {
     NM_UPDOWN* pNMUpDown = (NM_UPDOWN*)pNMHDR;
     int portrait = pNMUpDown->iPos + pNMUpDown->iDelta;
-    if (portrait >= 0 && portrait < g_kNumPortraits) {
+    if (portrait >= 0 && portrait < kNumHeroPortraits) {
         _m_portrait = portrait;
         _setPortrait();
         *pResult = 0;

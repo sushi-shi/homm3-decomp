@@ -15,40 +15,40 @@
 // External linkage: relayEvent's retail code loads both timer settings into
 // registers ahead of SetTimer, which VC6 does only for globals outside its
 // file-static analysis; file-static settings are pushed from memory.
-DATA(0x0058d2f0) UINT g_timerID = 1;
-DATA(0x0058d2f4) UINT g_timerElapse = 50;
+DATA(0x0058d2f0) UINT g_panTimerId = 1;
+DATA(0x0058d2f4) UINT g_panTimerInterval = 50;
 
-DATA(0x005a2439) static bool g_bCursorsLoaded;
-DATA(0x005a243c) static HCURSOR g_hPanBothCursor;
-DATA(0x005a2440) static HCURSOR g_hPanHorzCursor;
-DATA(0x005a2444) static HCURSOR g_hPanVertCursor;
-DATA(0x005a2448) static HCURSOR g_hPanNorthCursor;
-DATA(0x005a244c) static HCURSOR g_hPanSouthCursor;
-DATA(0x005a2450) static HCURSOR g_hPanEastCursor;
-DATA(0x005a2454) static HCURSOR g_hPanWestCursor;
-DATA(0x005a2458) static HCURSOR g_hPanNortheastCursor;
-DATA(0x005a245c) static HCURSOR g_hPanNorthwestCursor;
-DATA(0x005a2460) static HCURSOR g_hPanSoutheastCursor;
-DATA(0x005a2464) static HCURSOR g_hPanSouthwestCursor;
+DATA(0x005a2439) static bool g_panCursorsLoaded;
+DATA(0x005a243c) static HCURSOR g_panBothCursor;
+DATA(0x005a2440) static HCURSOR g_panHorizontalCursor;
+DATA(0x005a2444) static HCURSOR g_panVerticalCursor;
+DATA(0x005a2448) static HCURSOR g_panNorthCursor;
+DATA(0x005a244c) static HCURSOR g_panSouthCursor;
+DATA(0x005a2450) static HCURSOR g_panEastCursor;
+DATA(0x005a2454) static HCURSOR g_panWestCursor;
+DATA(0x005a2458) static HCURSOR g_panNortheastCursor;
+DATA(0x005a245c) static HCURSOR g_panNorthwestCursor;
+DATA(0x005a2460) static HCURSOR g_panSoutheastCursor;
+DATA(0x005a2464) static HCURSOR g_panSouthwestCursor;
 
 VA(0x00493839, 0x109)
 static void loadCursors()
 {
-    if (g_bCursorsLoaded)
+    if (g_panCursorsLoaded)
         return;
     CWinApp* pApp = AfxGetApp();
-    g_hPanBothCursor = pApp->LoadCursor(IDC_PAN_BOTH);
-    g_hPanHorzCursor = pApp->LoadCursor(IDC_PAN_HORZ);
-    g_hPanVertCursor = pApp->LoadCursor(IDC_PAN_VERT);
-    g_hPanNorthCursor = pApp->LoadCursor(IDC_PAN_NORTH);
-    g_hPanSouthCursor = pApp->LoadCursor(IDC_PAN_SOUTH);
-    g_hPanEastCursor = pApp->LoadCursor(IDC_PAN_EAST);
-    g_hPanWestCursor = pApp->LoadCursor(IDC_PAN_WEST);
-    g_hPanNortheastCursor = pApp->LoadCursor(IDC_PAN_NORTHEAST);
-    g_hPanNorthwestCursor = pApp->LoadCursor(IDC_PAN_NORTHWEST);
-    g_hPanSoutheastCursor = pApp->LoadCursor(IDC_PAN_SOUTHEAST);
-    g_hPanSouthwestCursor = pApp->LoadCursor(IDC_PAN_SOUTHWEST);
-    g_bCursorsLoaded = true;
+    g_panBothCursor = pApp->LoadCursor(IDC_PAN_BOTH);
+    g_panHorizontalCursor = pApp->LoadCursor(IDC_PAN_HORZ);
+    g_panVerticalCursor = pApp->LoadCursor(IDC_PAN_VERT);
+    g_panNorthCursor = pApp->LoadCursor(IDC_PAN_NORTH);
+    g_panSouthCursor = pApp->LoadCursor(IDC_PAN_SOUTH);
+    g_panEastCursor = pApp->LoadCursor(IDC_PAN_EAST);
+    g_panWestCursor = pApp->LoadCursor(IDC_PAN_WEST);
+    g_panNortheastCursor = pApp->LoadCursor(IDC_PAN_NORTHEAST);
+    g_panNorthwestCursor = pApp->LoadCursor(IDC_PAN_NORTHWEST);
+    g_panSoutheastCursor = pApp->LoadCursor(IDC_PAN_SOUTHEAST);
+    g_panSouthwestCursor = pApp->LoadCursor(IDC_PAN_SOUTHWEST);
+    g_panCursorsLoaded = true;
 }
 
 VA(0x00493942, 0xdc)
@@ -90,25 +90,25 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
     HCURSOR hCursor;
     if (!bVert) {
         _m_mode = eHorizontal;
-        _m_bitmap.LoadBitmap(IDB_PANNER_HORZ);
-        hCursor = g_hPanHorzCursor;
+        m_panBitmap.LoadBitmap(IDB_PANNER_HORZ);
+        hCursor = g_panHorizontalCursor;
     } else if (!bHorz) {
         _m_mode = eVertical;
-        _m_bitmap.LoadBitmap(IDB_PANNER_VERT);
-        hCursor = g_hPanVertCursor;
+        m_panBitmap.LoadBitmap(IDB_PANNER_VERT);
+        hCursor = g_panVerticalCursor;
     } else {
         _m_mode = eBoth;
-        _m_bitmap.LoadBitmap(IDB_PANNER_BOTH);
-        hCursor = g_hPanBothCursor;
+        m_panBitmap.LoadBitmap(IDB_PANNER_BOTH);
+        hCursor = g_panBothCursor;
     }
-    if (_m_bitmap.m_hObject != NULL) {
+    if (m_panBitmap.m_hObject != NULL) {
         try {
-            if (!SetTimer(g_timerID, g_timerElapse, NULL))
+            if (!SetTimer(g_panTimerId, g_panTimerInterval, NULL))
                 throw false;
             _m_bSticky = false;
             _m_clickTime = _m_lastTime = time;
             BITMAP bitmap;
-            _m_bitmap.GetBitmap(&bitmap);
+            m_panBitmap.GetBitmap(&bitmap);
             _m_size = CSize(bitmap.bmWidth, bitmap.bmHeight);
             _m_point = CPoint(_m_size.cx / 2, _m_size.cy / 2);
             CPoint position = CPoint(LOWORD(pMsg->lParam), HIWORD(pMsg->lParam)) - _m_point;
@@ -120,7 +120,7 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
             _m_horz.m_offset = 0;
             _m_vert.m_offset = 0;
         } catch (...) {
-            _m_bitmap.DeleteObject();
+            m_panBitmap.DeleteObject();
             _m_mode = eNone;
         }
     } else {
@@ -140,7 +140,7 @@ void TPannerCtrl::_draw(CDC* pDC)
     pen.CreateStockObject(BLACK_PEN);
     TGDIObjectSelector<CPen> penSelector(pDC, &pen);
     pDC->Ellipse(0, 0, _m_size.cx, _m_size.cy);
-    drawTransparentBitmap(pDC, &_m_bitmap, 0, 0);
+    drawTransparentBitmap(pDC, &m_panBitmap, 0, 0);
 }
 
 VA(0x00493d50, 0x18d)
@@ -154,15 +154,15 @@ void TPannerCtrl::_track(const CPoint& point)
         int dx;
         if (point.x < 0) {
             dx = point.x;
-            ::SetCursor(g_hPanWestCursor);
+            ::SetCursor(g_panWestCursor);
         } else if (point.x >= _m_size.cx) {
             // Retail bug: the east offset subtracts the bitmap's height,
             // where the two-way case below subtracts its width.
             dx = point.x - _m_size.cy + 1;
-            ::SetCursor(g_hPanEastCursor);
+            ::SetCursor(g_panEastCursor);
         } else {
             dx = 0;
-            ::SetCursor(g_hPanHorzCursor);
+            ::SetCursor(g_panHorizontalCursor);
         }
         _setOffset(CSize(dx, 0));
         break;
@@ -171,13 +171,13 @@ void TPannerCtrl::_track(const CPoint& point)
         int dy;
         if (point.y < 0) {
             dy = point.y;
-            ::SetCursor(g_hPanNorthCursor);
+            ::SetCursor(g_panNorthCursor);
         } else if (point.y >= _m_size.cy) {
             dy = point.y - _m_size.cy + 1;
-            ::SetCursor(g_hPanSouthCursor);
+            ::SetCursor(g_panSouthCursor);
         } else {
             dy = 0;
-            ::SetCursor(g_hPanVertCursor);
+            ::SetCursor(g_panVerticalCursor);
         }
         _setOffset(CSize(0, dy));
         break;
@@ -188,37 +188,37 @@ void TPannerCtrl::_track(const CPoint& point)
             offset.cx = point.x;
             if (point.y < 0) {
                 offset.cy = point.y;
-                ::SetCursor(g_hPanNorthwestCursor);
+                ::SetCursor(g_panNorthwestCursor);
             } else if (point.y >= _m_size.cy) {
                 offset.cy = point.y - _m_size.cy + 1;
-                ::SetCursor(g_hPanSouthwestCursor);
+                ::SetCursor(g_panSouthwestCursor);
             } else {
                 offset.cy = 0;
-                ::SetCursor(g_hPanWestCursor);
+                ::SetCursor(g_panWestCursor);
             }
         } else if (point.x >= _m_size.cx) {
             offset.cx = point.x - _m_size.cx + 1;
             if (point.y < 0) {
                 offset.cy = point.y;
-                ::SetCursor(g_hPanNortheastCursor);
+                ::SetCursor(g_panNortheastCursor);
             } else if (point.y >= _m_size.cy) {
                 offset.cy = point.y - _m_size.cy + 1;
-                ::SetCursor(g_hPanSoutheastCursor);
+                ::SetCursor(g_panSoutheastCursor);
             } else {
                 offset.cy = 0;
-                ::SetCursor(g_hPanEastCursor);
+                ::SetCursor(g_panEastCursor);
             }
         } else {
             offset.cx = 0;
             if (point.y < 0) {
                 offset.cy = point.y;
-                ::SetCursor(g_hPanNorthCursor);
+                ::SetCursor(g_panNorthCursor);
             } else if (point.y >= _m_size.cy) {
                 offset.cy = point.y - _m_size.cy + 1;
-                ::SetCursor(g_hPanSouthCursor);
+                ::SetCursor(g_panSouthCursor);
             } else {
                 offset.cy = 0;
-                ::SetCursor(g_hPanBothCursor);
+                ::SetCursor(g_panBothCursor);
             }
         }
         _setOffset(offset);
@@ -390,8 +390,8 @@ void TPannerCtrl::OnCaptureChanged(CWnd* pWnd)
 {
     ::SetFocus(_m_hPrevFocus);
     ShowWindow(SW_HIDE);
-    KillTimer(g_timerID);
-    _m_bitmap.DeleteObject();
+    KillTimer(g_panTimerId);
+    m_panBitmap.DeleteObject();
     _m_mode = eNone;
     CWnd::OnCaptureChanged(pWnd);
 }

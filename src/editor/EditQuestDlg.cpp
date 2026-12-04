@@ -506,7 +506,7 @@ struct TSkillControlIDs {
 };
 
 DATA(0x005321d0)
-static const TSkillControlIDs g_aSkillControlIDs[kNumPrimarySkills] = {
+static const TSkillControlIDs g_questSkillControlIds[kNumPrimarySkills] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
     { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
     { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
@@ -540,8 +540,8 @@ VA(0x0040ebdf, 0x4d)
 void TQuestAchievePrimarySkillLevelDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
-        DDX_Control(pDX, g_aSkillControlIDs[skill].m_editID, _m_aSkillControls[skill].m_edit);
-        DDX_Control(pDX, g_aSkillControlIDs[skill].m_spinID, _m_aSkillControls[skill].m_spin);
+        DDX_Control(pDX, g_questSkillControlIds[skill].m_editID, _m_aSkillControls[skill].m_edit);
+        DDX_Control(pDX, g_questSkillControlIds[skill].m_spinID, _m_aSkillControls[skill].m_spin);
     }
     if (!pDX->m_bSaveAndValidate)
         _m_bCreated = true;
@@ -1130,7 +1130,7 @@ struct TResourceControlIDs {
 };
 
 DATA(0x00532490)
-static const TResourceControlIDs g_aResourceControlIDs[kNumGameResourceTypes] = {
+static const TResourceControlIDs g_questResourceControlIds[kNumGameResourceTypes] = {
     { IDC_RESOURCE1_EDIT, IDC_RESOURCE1_SPIN },
     { IDC_RESOURCE2_EDIT, IDC_RESOURCE2_SPIN },
     { IDC_RESOURCE3_EDIT, IDC_RESOURCE3_SPIN },
@@ -1167,8 +1167,8 @@ VA(0x0041058b, 0x4d)
 void TQuestBringResourcesDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
-        DDX_Control(pDX, g_aResourceControlIDs[type].m_editID, _m_aResourceControls[type].m_edit);
-        DDX_Control(pDX, g_aResourceControlIDs[type].m_spinID, _m_aResourceControls[type].m_spin);
+        DDX_Control(pDX, g_questResourceControlIds[type].m_editID, _m_aResourceControls[type].m_edit);
+        DDX_Control(pDX, g_questResourceControlIds[type].m_spinID, _m_aResourceControls[type].m_spin);
     }
     if (!pDX->m_bSaveAndValidate)
         _m_bCreated = true;
@@ -1496,7 +1496,7 @@ void TEditQuestDlg::visit(const TQuestBelongToASpecificPlayer& quest)
 }
 
 DATA(0x00532500)
-static const int g_akQuestTypeRadioIDs[TEditQuestDlg::s_kNumQuestTypes] = {
+static const int g_questTypeRadioIds[TEditQuestDlg::s_kNumQuestTypes] = {
     IDC_NONE_RADIO,
     IDC_EXPERIENCE_LEVEL_RADIO,
     IDC_PRIMARY_SKILL_LEVEL_RADIO,
@@ -1515,7 +1515,7 @@ void TEditQuestDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDOK, _m_okButton);
     DDX_Radio(pDX, IDC_NONE_RADIO, _m_questType);
     for (unsigned int questType = 0; questType < s_kNumQuestTypes; questType++)
-        DDX_Control(pDX, g_akQuestTypeRadioIDs[questType], _m_aQuestTypeRadio[questType]);
+        DDX_Control(pDX, g_questTypeRadioIds[questType], _m_aQuestTypeRadio[questType]);
 }
 
 VA(0x00411c19, 0x6)

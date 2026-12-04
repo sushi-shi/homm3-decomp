@@ -13,7 +13,7 @@
 #include "editor/MapEditorText.h"
 
 DATA(0x00534ad0)
-static const int g_akPlayerCheckIDs[kNumPlayers] = {
+static const int g_playerCheckIds[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
     IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
 };
@@ -56,7 +56,7 @@ void TEventPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_EVENT_CANCEL_CHECK, _m_bCancelAfterVisit);
     DDX_Text(pDX, IDC_MESSAGE_EDIT, _m_message);
     for (unsigned int player = 0; player < kNumPlayers; player++)
-        DDX_Control(pDX, g_akPlayerCheckIDs[player], _m_aPlayerChecks[player]);
+        DDX_Control(pDX, g_playerCheckIds[player], _m_aPlayerChecks[player]);
 }
 
 VA(0x004198d3, 0x6)

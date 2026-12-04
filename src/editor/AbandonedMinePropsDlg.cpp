@@ -12,7 +12,7 @@
 #include "editor/ObjectSpecializations.h"
 
 DATA(0x0052f760)
-static const int g_akResourceCheckIDs[kNumGameResourceTypes] = {
+static const int g_resourceCheckIds[kNumGameResourceTypes] = {
     0,
     IDC_RES2_CHECK,
     IDC_RES3_CHECK,
@@ -65,7 +65,7 @@ void TAbandonedMinePropsDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)
-            DDX_Control(pDX, g_akResourceCheckIDs[type], _m_aResourceCheck[type]);
+            DDX_Control(pDX, g_resourceCheckIds[type], _m_aResourceCheck[type]);
     }
 }
 

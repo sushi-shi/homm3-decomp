@@ -36,8 +36,6 @@ struct TPatrolRadiusTraits {
     int m_radius;
 };
 
-static const unsigned int g_kNumPortraits = sizeof(akHeroTraits) / sizeof(akHeroTraits[0]);
-
 VA(0x0044f71c, 0x6)
 BEGIN_MESSAGE_MAP(THeroPropsGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_CUSTOMIZE_EXPERIENCE_CHECK, OnCustomizeExperienceCheck)
@@ -47,7 +45,7 @@ END_MESSAGE_MAP()
 // Defined behind the page's message map: .rdata holds the map and its entries
 // (0x5372a0..0x5372d8), this table, and then the identified hero page's map.
 DATA(0x005372d8)
-static const int g_akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
+static const int g_levelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 
 VA(0x0044f722, 0xdb)
 THeroPropsGeneralPage::THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& oldMap, TGameMap& newMap,
@@ -117,8 +115,8 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
     _m_bCustomExperience = _m_pNewHero->getBCustomExperience();
     _m_experience = _m_bCustomExperience ? _m_pNewHero->getExperience() : 0;
     CPropertyPage::OnInitDialog();
-    for (const int* pExperience = g_akLevelExperience;
-         pExperience < g_akLevelExperience + sizeof(g_akLevelExperience) / sizeof(g_akLevelExperience[0]);
+    for (const int* pExperience = g_levelExperience;
+         pExperience < g_levelExperience + sizeof(g_levelExperience) / sizeof(g_levelExperience[0]);
          pExperience++)
         _m_experienceCombo.AddString(TFormattedString("%d", *pExperience));
     _m_experienceCombo.GetWindow(GW_CHILD)->ModifyStyle(0, ES_NUMBER);
@@ -302,10 +300,10 @@ TIdentifiedHeroPropsGeneralPage::TIdentifiedHeroPropsGeneralPage(
       _m_bModified(false)
 {
     _m_apPortrait = TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> >(
-        new std::auto_ptr<T16bppDIBSection>[g_kNumPortraits]);
+        new std::auto_ptr<T16bppDIBSection>[kNumHeroPortraits]);
     if (!_m_apPortrait.get())
         throw TAllocationFailure();
-    for (unsigned int portrait = 0; portrait < g_kNumPortraits; portrait++) {
+    for (unsigned int portrait = 0; portrait < kNumHeroPortraits; portrait++) {
         TResourcePtr<Bitmap816> pBitmap(ResourceManager::GetBitmap816(akHeroTraits[portrait].m_large_portrait_name));
         if (!pBitmap.get())
             throw TRuntimeError();
@@ -405,7 +403,7 @@ void TIdentifiedHeroPropsGeneralPage::_setPortrait(int portrait)
         BITMAP bitmap;
         _m_portraitBitmap.GetBitmap(&bitmap);
         TGDIObjectSelector<CBitmap> bitmapSelector(&memDC, &_m_portraitBitmap);
-        if (portrait >= 0 && portrait < g_kNumPortraits) {
+        if (portrait >= 0 && portrait < kNumHeroPortraits) {
             CDC portraitDC;
             portraitDC.CreateCompatibleDC(&dc);
             CBitmap* pPortrait = _m_apPortrait.get()[portrait].get();

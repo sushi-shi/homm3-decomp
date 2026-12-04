@@ -867,7 +867,7 @@ void TStartingBonusPrimarySkillDlg::OnDestroy()
 // the map's entries (0x488d08..0x488df8) and precedes the resource dialog's
 // map (0x488e18), and .rdata is in definition order.
 DATA(0x00488df8)
-static const int g_aakSkillControlIDs[kNumPrimarySkills][2] = {
+static const int g_bonusSkillControlIds[kNumPrimarySkills][2] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
     { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
     { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
@@ -879,8 +879,8 @@ void TStartingBonusPrimarySkillDlg::DoDataExchange(CDataExchange* pDX)
 {
     TStartingHeroBonusDlg::DoDataExchange(pDX);
     for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
-        DDX_Control(pDX, g_aakSkillControlIDs[skill][0], _m_aSkillControls[skill].m_edit);
-        DDX_Control(pDX, g_aakSkillControlIDs[skill][1], _m_aSkillControls[skill].m_spin);
+        DDX_Control(pDX, g_bonusSkillControlIds[skill][0], _m_aSkillControls[skill].m_edit);
+        DDX_Control(pDX, g_bonusSkillControlIds[skill][1], _m_aSkillControls[skill].m_spin);
     }
     if (!pDX->m_bSaveAndValidate)
         _m_bControls = true;
@@ -1098,7 +1098,7 @@ TEditStartingBonusDlg::_TTypeDlgs::_TTypeDlgs(TStartingBonusTypeDlg::TClient* pC
 }
 
 DATA(0x00488e68)
-static const int g_akTypeRadioIDs[kNumBonusTypes] = {
+static const int g_bonusTypeRadioIds[kNumBonusTypes] = {
     IDC_SPELL_RADIO,
     IDC_CREATURE_RADIO,
     IDC_BUILDING_RADIO,
@@ -1217,7 +1217,7 @@ void TEditStartingBonusDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDOK, _m_okButton);
     DDX_Radio(pDX, IDC_SPELL_RADIO, _m_type);
     for (unsigned int type = 0; type < kNumBonusTypes; type++)
-        DDX_Control(pDX, g_akTypeRadioIDs[type], _m_aTypeRadios[type]);
+        DDX_Control(pDX, g_bonusTypeRadioIds[type], _m_aTypeRadios[type]);
 }
 
 VA(0x00421550, 0x6)

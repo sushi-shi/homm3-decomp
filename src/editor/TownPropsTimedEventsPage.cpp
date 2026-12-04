@@ -136,7 +136,7 @@ VA(0x004c7e3a, 0x140)
 void TTownPropsTimedEventsPage::OnAddEventButton()
 {
     assert(_m_events.size() < TTown::s_kMaxTimedEvents);
-    assert(g_list_length(_m_eventList->children) == _m_events.size());
+    assert(static_cast<unsigned int>(_m_eventList.GetCount()) == _m_events.size());
     TEditTownEventSheet sheet(this, _m_playersPresent, _getNewTown()->getTownType(), _m_newMap.getVersion(),
                               TTown::TTimedEvent());
     if (sheet.DoModal() == IDOK) {
@@ -153,7 +153,7 @@ void TTownPropsTimedEventsPage::OnAddEventButton()
 VA(0x004c7f98, 0x115)
 void TTownPropsTimedEventsPage::OnEditEventButton()
 {
-    assert(g_list_length(_m_eventList->children) == _m_events.size());
+    assert(static_cast<unsigned int>(_m_eventList.GetCount()) == _m_events.size());
     int curSel = _m_eventList.GetCurSel();
     unsigned int eventNum = _m_eventList.GetItemData(curSel);
     TEditTownEventSheet sheet(this, _m_playersPresent, _getNewTown()->getTownType(), _m_newMap.getVersion(),
@@ -169,7 +169,7 @@ void TTownPropsTimedEventsPage::OnEditEventButton()
 VA(0x004c80ad, 0x156)
 void TTownPropsTimedEventsPage::OnRemoveEventButton()
 {
-    assert(g_list_length(_m_eventList->children) == _m_events.size());
+    assert(static_cast<unsigned int>(_m_eventList.GetCount()) == _m_events.size());
     int curSel = _m_eventList.GetCurSel();
     unsigned int eventNum = _m_eventList.GetItemData(curSel);
     _m_events.erase(_m_events.begin() + eventNum);

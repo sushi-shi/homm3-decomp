@@ -15,7 +15,7 @@
 #include "editor/MapEditorText.h"
 
 DATA(0x00534678)
-static const int g_aakGeneratorControlIDs[TTown::s_kNumGeneratorTypes][3] = {
+static const int g_generatorControlIds[TTown::s_kNumGeneratorTypes][3] = {
     { IDC_GENERATOR1_STATIC, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },
     { IDC_GENERATOR2_STATIC, IDC_QTY_EDIT2, IDC_QTY_SPIN2 },
     { IDC_GENERATOR3_STATIC, IDC_QTY_EDIT3, IDC_QTY_SPIN3 },
@@ -50,9 +50,9 @@ VA(0x00417edd, 0x4c)
 void TEditTownEventCreaturesPage::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int i = 0; i < TTown::s_kNumGeneratorTypes; i++) {
-        DDX_Control(pDX, g_aakGeneratorControlIDs[i][0], _m_aGeneratorControls[i].m_nameStatic);
-        DDX_Control(pDX, g_aakGeneratorControlIDs[i][1], _m_aGeneratorControls[i].m_bonusEdit);
-        DDX_Control(pDX, g_aakGeneratorControlIDs[i][2], _m_aGeneratorControls[i].m_bonusSpin);
+        DDX_Control(pDX, g_generatorControlIds[i][0], _m_aGeneratorControls[i].m_nameStatic);
+        DDX_Control(pDX, g_generatorControlIds[i][1], _m_aGeneratorControls[i].m_bonusEdit);
+        DDX_Control(pDX, g_generatorControlIds[i][2], _m_aGeneratorControls[i].m_bonusSpin);
     }
 }
 

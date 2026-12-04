@@ -16,7 +16,7 @@
 #include "editor/MonsterPropsTreasurePage.h"
 
 DATA(0x0053f3e8)
-static const int g_aakResourceControlIDs[kNumGameResourceTypes][2] = {
+static const int g_treasureResourceControlIds[kNumGameResourceTypes][2] = {
     { IDC_RESOURCE1_EDIT, IDC_RESOURCE1_SPIN },
     { IDC_RESOURCE2_EDIT, IDC_RESOURCE2_SPIN },
     { IDC_RESOURCE3_EDIT, IDC_RESOURCE3_SPIN },
@@ -51,8 +51,8 @@ void TMonsterPropsTreasurePage::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
     for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
-        DDX_Control(pDX, g_aakResourceControlIDs[type][0], _m_aResourceControls[type].m_quantityEdit);
-        DDX_Control(pDX, g_aakResourceControlIDs[type][1], _m_aResourceControls[type].m_quantitySpin);
+        DDX_Control(pDX, g_treasureResourceControlIds[type][0], _m_aResourceControls[type].m_quantityEdit);
+        DDX_Control(pDX, g_treasureResourceControlIds[type][1], _m_aResourceControls[type].m_quantitySpin);
     }
 }
 

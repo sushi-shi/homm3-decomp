@@ -423,15 +423,15 @@ void TRewardManaDlg::OnKillFocusBonusEdit()
 
 // The bonus of each radio, in radio order.
 DATA(0x005331b0)
-static const int g_akMoraleBonus[kNumMoraleBonuses] = { 1, 2, 3 };
+static const int g_moraleBonuses[kNumMoraleBonuses] = { 1, 2, 3 };
 
 DATA(0x005331bc)
-static const int g_akLuckBonus[kNumLuckBonuses] = { 1, 2, 3 };
+static const int g_luckBonuses[kNumLuckBonuses] = { 1, 2, 3 };
 
 VA(0x00413402, 0x2b)
 void TRewardMoraleDlg::setReward(const TSeersHut::TRewardMorale& reward)
 {
-    for (_m_bonusIndex = 0; g_akMoraleBonus[_m_bonusIndex] != reward.getBonus(); _m_bonusIndex++)
+    for (_m_bonusIndex = 0; g_moraleBonuses[_m_bonusIndex] != reward.getBonus(); _m_bonusIndex++)
         ;
     UpdateData(FALSE);
 }
@@ -464,13 +464,13 @@ VA(0x004134d6, 0x17)
 void TRewardMoraleDlg::OnOK()
 {
     CDialog::OnOK();
-    _m_bonus = g_akMoraleBonus[_m_bonusIndex];
+    _m_bonus = g_moraleBonuses[_m_bonusIndex];
 }
 
 VA(0x004134ed, 0x2b)
 void TRewardLuckDlg::setReward(const TSeersHut::TRewardLuck& reward)
 {
-    for (_m_bonusIndex = 0; g_akLuckBonus[_m_bonusIndex] != reward.getBonus(); _m_bonusIndex++)
+    for (_m_bonusIndex = 0; g_luckBonuses[_m_bonusIndex] != reward.getBonus(); _m_bonusIndex++)
         ;
     UpdateData(FALSE);
 }
@@ -503,7 +503,7 @@ VA(0x004135d6, 0x17)
 void TRewardLuckDlg::OnOK()
 {
     CDialog::OnOK();
-    _m_bonus = g_akLuckBonus[_m_bonusIndex];
+    _m_bonus = g_luckBonuses[_m_bonusIndex];
 }
 
 VA(0x004135ed, 0x6)

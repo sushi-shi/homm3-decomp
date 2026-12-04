@@ -115,8 +115,9 @@ extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 // Seven additional portrait records follow at 0x67d5e0, ending at 0x67d864
 // before the aligned class table at 0x67d868. The complete array has 163 rows;
 // the reference cell points to 0x679dd0.
-extern THeroTraits g_heroTraitsStorage[163];
-extern const THeroTraits (&akHeroTraits)[163];
+const unsigned int kNumHeroPortraits = 163;
+extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+extern const THeroTraits (&akHeroTraits)[kNumHeroPortraits];
 
 // hero_seqid stands here, at the end of the last header hero.h reads ahead of
 // its own declarations, because csprite.cpp needs it without hero.h (see

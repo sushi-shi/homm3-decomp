@@ -73,7 +73,7 @@ private:
     EMode _m_mode;
     bool _m_bSticky;
     HWND _m_hPrevFocus;
-    CBitmap _m_bitmap;
+    CBitmap m_panBitmap;
     CSize _m_size;
     DWORD _m_clickTime;
     DWORD _m_lastTime;

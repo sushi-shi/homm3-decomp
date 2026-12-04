@@ -77,7 +77,7 @@ void TMapSpecsPlayerSpecsPage::OnConfluxCheck()
 }
 
 DATA(0x0053ac08)
-static const int g_akTownTypeCheckIDs[kNumTownTypes] = { IDC_CASTLE_CHECK, IDC_RAMPART_CHECK, IDC_TOWER_CHECK, IDC_INFERNO_CHECK, IDC_NECROPOLIS_CHECK, IDC_DUNGEON_CHECK, IDC_STRONGHOLD_CHECK, IDC_FORTRESS_CHECK, IDC_CONFLUX_CHECK };
+static const int g_townTypeCheckIds[kNumTownTypes] = { IDC_CASTLE_CHECK, IDC_RAMPART_CHECK, IDC_TOWER_CHECK, IDC_INFERNO_CHECK, IDC_NECROPOLIS_CHECK, IDC_DUNGEON_CHECK, IDC_STRONGHOLD_CHECK, IDC_FORTRESS_CHECK, IDC_CONFLUX_CHECK };
 
 namespace {
 
@@ -272,7 +272,7 @@ void TMapSpecsPlayerSpecsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_GENERATE_HERO_CHECK, _m_generateHeroCheck);
     DDX_Control(pDX, IDC_PLAYER_COMBO, _m_playerCombo);
     for (int townType = 0; townType < kNumTownTypes; townType++)
-        DDX_Control(pDX, g_akTownTypeCheckIDs[townType], _m_aTownTypeChecks[townType]);
+        DDX_Control(pDX, g_townTypeCheckIds[townType], _m_aTownTypeChecks[townType]);
 }
 
 VA(0x00473bb6, 0x6)

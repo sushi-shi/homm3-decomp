@@ -36,7 +36,7 @@ const unsigned int kNumTownEventReserved = 4;
 // Each mage guild level's number of spells (Town.h): this object's only
 // plain constant, ahead of its vtables in .rdata.
 DATA(0x0054404c)
-const int g_akNumGuildLevelSpells[5] = { 5, 4, 3, 2, 1 };
+const int g_spellsPerGuildLevel[5] = { 5, 4, 3, 2, 1 };
 
 unsigned int TTown::TGeneratorBonuses::get(TGeneratorType type) const
 {

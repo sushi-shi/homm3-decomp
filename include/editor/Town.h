@@ -275,7 +275,7 @@ extern const TTown::TTypeTraits* akTownTypeTraits;
 // it at .rdata 0x54404c, in front of TTown's vtables (0x544064) and behind
 // ToolkitWnd.cpp's last (0x544044), 0x61c bytes away from the page's own
 // message map (0x544668).
-extern const int g_akNumGuildLevelSpells[5];
+extern const int g_spellsPerGuildLevel[5];
 
 void InitializeTownTypeTraitsTable();
 

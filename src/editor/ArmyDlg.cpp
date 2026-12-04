@@ -18,7 +18,7 @@
 #include "editor/MapEditorText.h"
 
 DATA(0x0052ff18)
-static const int g_aakStackControlIDs[kNumArmyStacks][3] = {
+static const int g_stackControlIds[kNumArmyStacks][3] = {
     { IDC_TYPE_COMBO1, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },
     { IDC_TYPE_COMBO2, IDC_QTY_EDIT2, IDC_QTY_SPIN2 },
     { IDC_TYPE_COMBO3, IDC_QTY_EDIT3, IDC_QTY_SPIN3 },
@@ -70,9 +70,9 @@ VA(0x00402857, 0x4c)
 void TArmyDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
-        DDX_Control(pDX, g_aakStackControlIDs[stackNum][0], _m_aStackData[stackNum].m_typeCombo);
-        DDX_Control(pDX, g_aakStackControlIDs[stackNum][1], _m_aStackData[stackNum].m_quantityEdit);
-        DDX_Control(pDX, g_aakStackControlIDs[stackNum][2], _m_aStackData[stackNum].m_quantitySpin);
+        DDX_Control(pDX, g_stackControlIds[stackNum][0], _m_aStackData[stackNum].m_typeCombo);
+        DDX_Control(pDX, g_stackControlIds[stackNum][1], _m_aStackData[stackNum].m_quantityEdit);
+        DDX_Control(pDX, g_stackControlIds[stackNum][2], _m_aStackData[stackNum].m_quantitySpin);
     }
 }
 

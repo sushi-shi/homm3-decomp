@@ -54,10 +54,10 @@ int TMapSpecsTeamsPage::* const TMapSpecsTeamsPage::_s_apPlayerTeam[kNumPlayers]
 };
 
 DATA(0x0053b470)
-static const int g_akPlayerStaticIDs[kNumPlayers] = { IDC_PLAYER1_STATIC, IDC_PLAYER2_STATIC, IDC_PLAYER3_STATIC, IDC_PLAYER4_STATIC, IDC_PLAYER5_STATIC, IDC_PLAYER6_STATIC, IDC_PLAYER7_STATIC, IDC_PLAYER8_STATIC };
+static const int g_playerLabelIds[kNumPlayers] = { IDC_PLAYER1_STATIC, IDC_PLAYER2_STATIC, IDC_PLAYER3_STATIC, IDC_PLAYER4_STATIC, IDC_PLAYER5_STATIC, IDC_PLAYER6_STATIC, IDC_PLAYER7_STATIC, IDC_PLAYER8_STATIC };
 
 DATA(0x0053b490)
-static const int g_akTeamRadioIDs[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
+static const int g_teamRadioIds[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
     { IDC_PLAYER1_TEAM1_RADIO, IDC_PLAYER1_TEAM2_RADIO, IDC_PLAYER1_TEAM3_RADIO, IDC_PLAYER1_TEAM4_RADIO, IDC_PLAYER1_TEAM5_RADIO, IDC_PLAYER1_TEAM6_RADIO, IDC_PLAYER1_TEAM7_RADIO },
     { IDC_PLAYER2_TEAM1_RADIO, IDC_PLAYER2_TEAM2_RADIO, IDC_PLAYER2_TEAM3_RADIO, IDC_PLAYER2_TEAM4_RADIO, IDC_PLAYER2_TEAM5_RADIO, IDC_PLAYER2_TEAM6_RADIO, IDC_PLAYER2_TEAM7_RADIO },
     { IDC_PLAYER3_TEAM1_RADIO, IDC_PLAYER3_TEAM2_RADIO, IDC_PLAYER3_TEAM3_RADIO, IDC_PLAYER3_TEAM4_RADIO, IDC_PLAYER3_TEAM5_RADIO, IDC_PLAYER3_TEAM6_RADIO, IDC_PLAYER3_TEAM7_RADIO },
@@ -69,7 +69,7 @@ static const int g_akTeamRadioIDs[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
 };
 
 DATA(0x0053b570)
-static const int g_akNumTeamsRadioIDs[TMapSpecsTeamsPage::s_kNumNumTeamsRadios] = { IDC_NUM_TEAMS2_RADIO, IDC_NUM_TEAMS3_RADIO, IDC_NUM_TEAMS4_RADIO, IDC_NUM_TEAMS5_RADIO, IDC_NUM_TEAMS6_RADIO, IDC_NUM_TEAMS7_RADIO };
+static const int g_teamCountRadioIds[TMapSpecsTeamsPage::s_kNumNumTeamsRadios] = { IDC_NUM_TEAMS2_RADIO, IDC_NUM_TEAMS3_RADIO, IDC_NUM_TEAMS4_RADIO, IDC_NUM_TEAMS5_RADIO, IDC_NUM_TEAMS6_RADIO, IDC_NUM_TEAMS7_RADIO };
 
 VA(0x00476e8b, 0x13d)
 TMapSpecsTeamsPage::TMapSpecsTeamsPage(const TGameMap& oldMap, TGameMap& newMap)
@@ -179,12 +179,12 @@ void TMapSpecsTeamsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Radio(pDX, IDC_NUM_TEAMS2_RADIO, _m_numTeams);
     unsigned int i;
     for (i = 0; i < kNumPlayers; i++) {
-        DDX_Control(pDX, g_akPlayerStaticIDs[i], _m_aPlayerControls[i].m_playerStatic);
+        DDX_Control(pDX, g_playerLabelIds[i], _m_aPlayerControls[i].m_playerStatic);
         for (unsigned int team = 0; team < TTeamInfo::s_kMaxTeams; team++)
-            DDX_Control(pDX, g_akTeamRadioIDs[i][team], _m_aPlayerControls[i].m_aTeamRadios[team]);
+            DDX_Control(pDX, g_teamRadioIds[i][team], _m_aPlayerControls[i].m_aTeamRadios[team]);
     }
     for (i = 0; i < s_kNumNumTeamsRadios; i++)
-        DDX_Control(pDX, g_akNumTeamsRadioIDs[i], _m_aNumTeamsRadios[i]);
+        DDX_Control(pDX, g_teamCountRadioIds[i], _m_aNumTeamsRadios[i]);
 }
 
 VA(0x00477453, 0x6)

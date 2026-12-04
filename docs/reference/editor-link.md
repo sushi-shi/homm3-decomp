@@ -514,7 +514,7 @@ order the source defines them, and `link-diff` reports a section whose retail
 layout differs under its first symbol. Read that way
 (`build/editor-link/secorder.py` finds each piece in retail):
 
-- `EditStartingBonusDlg` (campaign editor): `g_aakSkillControlIDs` (0x488df8)
+- `EditStartingBonusDlg` (campaign editor): `g_bonusSkillControlIds` (0x488df8)
   follows the primary skill dialog's message map.
 - `HeroPropsGeneralPage` and `HeroPrototypePropsGeneralPage`: the level
   experience table follows the page's message map (0x5372d8, 0x538370).
@@ -541,6 +541,14 @@ layout differs under its first symbol. Read that way
   Windows drops the function and its private diagnostic literal. The
   loose-file branch is inferred from the adjacent Windows bitmap loaders.
   The restored plain `.rdata` section matches all 192 bytes in each image.
+
+The Windows executables have empty COFF symbol tables and debug directories.
+The map and campaign editors bind their dialog controls through numeric MFC
+resource IDs. Loki's map editor binds its GTK controls by widget name. In
+one shared data case, Loki reads the same twelve hero-experience thresholds
+at 0x083d03e0 from `THeroPropsGeneralPage::OnInitDialog` (0x081ec4bd).
+The object has no exported name. The Windows array and cursor names record
+their observed uses. [Per-object evidence](../../config/reviews/global-names.tsv)
 
 ## Data that nothing names
 

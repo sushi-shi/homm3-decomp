@@ -625,7 +625,7 @@ void TResourcesDlg::OnOK()
 }
 
 DATA(0x00530a40)
-static const int g_aakPrimarySkillControlIDs[kNumPrimarySkills][2] = {
+static const int g_rewardSkillControlIds[kNumPrimarySkills][2] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
     { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
     { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
@@ -649,8 +649,8 @@ VA(0x00408643, 0x3c)
 void TPrimarySkillBonusesDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
-        DDX_Control(pDX, g_aakPrimarySkillControlIDs[skill][0], _m_aSkillControls[skill].m_edit);
-        DDX_Control(pDX, g_aakPrimarySkillControlIDs[skill][1], _m_aSkillControls[skill].m_spin);
+        DDX_Control(pDX, g_rewardSkillControlIds[skill][0], _m_aSkillControls[skill].m_edit);
+        DDX_Control(pDX, g_rewardSkillControlIds[skill][1], _m_aSkillControls[skill].m_spin);
     }
 }
 

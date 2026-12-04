@@ -15,7 +15,7 @@
 #include "editor/SecondarySkillsDlg.h"
 
 DATA(0x00541ca0)
-static const int g_aakSlotControlIDs[TSecondarySkillsDlg::s_kNumSlots][2] = {
+static const int g_skillSlotControlIds[TSecondarySkillsDlg::s_kNumSlots][2] = {
     { IDC_SKILL_COMBO1, IDC_MASTERY_COMBO1 },
     { IDC_SKILL_COMBO2, IDC_MASTERY_COMBO2 },
     { IDC_SKILL_COMBO3, IDC_MASTERY_COMBO3 },
@@ -241,8 +241,8 @@ VA(0x004b5aa2, 0x3c)
 void TSecondarySkillsDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int slot = 0; slot < s_kNumSlots; slot++) {
-        DDX_Control(pDX, g_aakSlotControlIDs[slot][0], _m_aSlotControls[slot].m_skillCombo);
-        DDX_Control(pDX, g_aakSlotControlIDs[slot][1], _m_aSlotControls[slot].m_masteryCombo);
+        DDX_Control(pDX, g_skillSlotControlIds[slot][0], _m_aSlotControls[slot].m_skillCombo);
+        DDX_Control(pDX, g_skillSlotControlIds[slot][1], _m_aSlotControls[slot].m_masteryCombo);
     }
 }
 

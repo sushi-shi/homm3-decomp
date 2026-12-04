@@ -27,7 +27,7 @@ struct TResourceControlIDs {
 };
 
 DATA(0x005416b8)
-static const TResourceControlIDs g_aControlIDs[kNumGameResourceTypes] = {
+static const TResourceControlIDs g_resourceQuantityControlIds[kNumGameResourceTypes] = {
     { IDC_RESOURCE1_EDIT, IDC_RESOURCE1_SPIN, IDC_RESOURCE1_GIVE_RADIO },
     { IDC_RESOURCE2_EDIT, IDC_RESOURCE2_SPIN, IDC_RESOURCE2_GIVE_RADIO },
     { IDC_RESOURCE3_EDIT, IDC_RESOURCE3_SPIN, IDC_RESOURCE3_GIVE_RADIO },
@@ -54,9 +54,9 @@ VA(0x004b35b0, 0x49)
 void TResourceQuantitiesDlg::DoDataExchange(CDataExchange* pDX)
 {
     for (unsigned int i = 0; i < kNumGameResourceTypes; i++) {
-        DDX_Control(pDX, g_aControlIDs[i].m_editID, _m_aControls[i].m_edit);
-        DDX_Control(pDX, g_aControlIDs[i].m_spinID, _m_aControls[i].m_spin);
-        DDX_Radio(pDX, g_aControlIDs[i].m_giveRadioID, _m_aControls[i].m_take);
+        DDX_Control(pDX, g_resourceQuantityControlIds[i].m_editID, _m_aControls[i].m_edit);
+        DDX_Control(pDX, g_resourceQuantityControlIds[i].m_spinID, _m_aControls[i].m_spin);
+        DDX_Radio(pDX, g_resourceQuantityControlIds[i].m_giveRadioID, _m_aControls[i].m_take);
     }
 }
 

@@ -13,7 +13,7 @@
 // Retail initial data: parsers fill names and numeric traits later; hero
 // portraits, starting skills/stacks and availability already exist at startup.
 DATA(0x00679dd0)
-THeroTraits g_heroTraitsStorage[163] = {
+THeroTraits g_heroTraitsStorage[kNumHeroPortraits] = {
     { eSexMale, eRaceHuman, eClassKnight, eSecSkillLeadership, eMasteryBasic, eSecSkillArchery, eMasteryBasic, 0, eSpellNone, eCreaturePikeman, eCreatureArcher, eCreatureGriffin, "HPS000Kn.PCX", "HPL000Kn.PCX", true, true, false, 0, NULL, 0, 0, 0, 0, 0, 0 },
     { eSexFemale, eRaceHuman, eClassKnight, eSecSkillLeadership, eMasteryBasic, eSecSkillArchery, eMasteryBasic, 0, eSpellNone, eCreatureArcher, eCreatureArcher, eCreatureArcher, "HPS001Kn.PCX", "HPL001Kn.PCX", true, true, false, 0, NULL, 0, 0, 0, 0, 0, 0 },
     { eSexMale, eRaceHuman, eClassKnight, eSecSkillLeadership, eMasteryBasic, eSecSkillDefense, eMasteryBasic, 0, eSpellNone, eCreaturePikeman, eCreatureGriffin, eCreatureGriffin, "HPS002Kn.PCX", "HPL002Kn.PCX", true, true, false, 0, NULL, 0, 0, 0, 0, 0, 0 },
@@ -202,7 +202,7 @@ THeroClassTraits g_heroClassTraits[kNumHeroClasses] = {
 };
 
 DATA(0x00698cf0) TSSkillTraits g_sSkillTraitsStorage[kNumSecSkills];
-DATA(0x0067dce8) const THeroTraits (&akHeroTraits)[163] = g_heroTraitsStorage;
+DATA(0x0067dce8) const THeroTraits (&akHeroTraits)[kNumHeroPortraits] = g_heroTraitsStorage;
 DATA(0x0067dcec) const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses] = g_heroClassTraits;
 DATA(0x0067dcf0) const TSSkillTraits (&akSSkillTraits)[kNumSecSkills] = g_sSkillTraitsStorage;
 

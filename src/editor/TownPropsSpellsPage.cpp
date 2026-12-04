@@ -52,7 +52,7 @@ void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
                     _m_obligatorySpellsList.SetCheck(index, BST_CHECKED);
                 else {
                     _m_obligatorySpellsList.SetCheck(index, BST_UNCHECKED);
-                    if (_m_aNumObligatorySpells[level] == g_akNumGuildLevelSpells[level])
+                    if (_m_aNumObligatorySpells[level] == g_spellsPerGuildLevel[level])
                         _m_obligatorySpellsList.Enable(index, FALSE);
                 }
             } else
@@ -158,14 +158,14 @@ void TTownPropsSpellsPage::OnCheckChangeObligatorySpellsList()
     bool bObligatory = _m_obligatorySpellsList.GetCheck(curSel) != 0;
     _m_obligatorySpells.set(spell, bObligatory);
     if (bObligatory) {
-        if (!bWasObligatory && ++_m_aNumObligatorySpells[level] == g_akNumGuildLevelSpells[level]) {
+        if (!bWasObligatory && ++_m_aNumObligatorySpells[level] == g_spellsPerGuildLevel[level]) {
             int count = _m_obligatorySpellsList.GetCount();
             for (int index = 0; index < count; index++) {
                 if (index != curSel && !_m_obligatorySpells[_m_obligatorySpellsList.GetItemData(index)])
                     _m_obligatorySpellsList.Enable(index, FALSE);
             }
         }
-    } else if (bWasObligatory && _m_aNumObligatorySpells[level]-- == g_akNumGuildLevelSpells[level]) {
+    } else if (bWasObligatory && _m_aNumObligatorySpells[level]-- == g_spellsPerGuildLevel[level]) {
         int count = _m_obligatorySpellsList.GetCount();
         for (int index = 0; index < count; index++) {
             if (index != curSel && !_m_obligatorySpells[_m_obligatorySpellsList.GetItemData(index)])

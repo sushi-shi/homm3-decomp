@@ -338,17 +338,17 @@ src/editor/Options.cpp	template	10	DATA(*) extern std::bitset<10> k*Mask;	the te
 src/editor/Tile.cpp	*	4	*iver*	one tileset per river type but eRiverNone (kNumRiverTypes - 1); retail data
 src/editor/Tile.cpp	*	3	*oad*	one tileset per road type but eRoadNone (kNumRoadTypes - 1); retail data
 src/editor/Tile.cpp	dimension	*	const TGroundTilesetTraits::TTileTraits ak*TileTraits[[]*] = {	a ground tileset's frame count (retail data, DATA on the line above)
-src/editor/Town.cpp	dimension	5	const int g_akNumGuildLevelSpells[[]5] = *	one spell count per mage guild level (five levels; retail data)
+src/editor/Town.cpp	dimension	5	const int g_spellsPerGuildLevel[[]5] = *	one spell count per mage guild level (five levels; retail data)
 src/editor/MainFrame.cpp	bound	1[56]	*	the colour depth the editor requires in bits per pixel (15- or 16-bit high colour)
 src/editor/MapEditWnd.cpp	bound	4	*dwMajorVersion *4*	Windows 95/NT 4: from major version 4 the system reports the wheel scroll lines
 src/editor/MapEditWnd.cpp	dimension	128	TCHAR szData[[]128];	the registry value buffer's capacity (MFC sample code)
 src/editor/MapSpecsAvailableHeroesPage.cpp	template	3	*std::bitset<3>*	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
 include/editor/Hero.h	template	3	std::bitset<3> m_gameVersions;	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
 include/editor/Digits.h	bound	10	*N < 10 ? 1 : TDigits<N / 10>*	decimal: a number below ten has one digit (the template counts digits by tens)
-include/editor/Town.h	dimension	5	extern const int g_akNumGuildLevelSpells[[]5];	one spell count per mage guild level (five levels; retail data in Town.cpp)
+include/editor/Town.h	dimension	5	extern const int g_spellsPerGuildLevel[[]5];	one spell count per mage guild level (five levels; retail data in Town.cpp)
 src/editor/Army.cpp	bound	0xff	*== 0xff)	the byte the map format writes for "no creature" (eCreatureNone as an unsigned byte)
-src/editor/ArmyDlg.cpp	dimension	3	static const int g_aak*ControlIDs[[]*][[]3] = {	the three dialog controls of one row (type combo, quantity edit, spin); retail data
-src/editor/EditTownEventCreaturesPage.cpp	dimension	3	static const int g_aak*ControlIDs[[]*][[]3] = {	the three dialog controls of one row (label, quantity edit, spin); retail data
+src/editor/ArmyDlg.cpp	dimension	3	static const int g_stackControlIds[[]*][[]3] = {	the three dialog controls of one row (type combo, quantity edit, spin); retail data
+src/editor/EditTownEventCreaturesPage.cpp	dimension	3	static const int g_generatorControlIds[[]*][[]3] = {	the three dialog controls of one row (label, quantity edit, spin); retail data
 src/editor/GUIGameObject.cpp	bound	4	return pixel > 4;	the hit test's opacity threshold: palette indices 0..4 are transparent and shadow codes (TRleControlCode up to eRleControlShadow50)
 src/editor/HeroPropsGeneralPage.cpp	bound	12[89]	*portrait == 12[89]*	the two portraits the RoE format numbers 128 and 129 (146 and 156 in later editions)
 src/editor/MapDoc.cpp	bound	4	*name.GetLength() - dot <= 4*	a file extension's length with its dot (".h3m")

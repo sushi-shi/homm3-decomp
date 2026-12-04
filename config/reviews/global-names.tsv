@@ -805,3 +805,40 @@ g_turnDurSample	proven	g_turnDurSample	Dreamcast CChatManager field g_turnDurSam
 g_playerEnterSample	proven	g_playerEnterSample	Dreamcast CChatManager field g_playerEnterSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
 g_viewportLeftMargin	no-compatible-dc-ref		Windows centers the scaled width in pixels at 0x6aac18. The Dreamcast offset used at 0x195e24 holds the visible tile half-extent, a separate Windows object.
 g_viewportTopMargin	no-compatible-dc-ref		Windows centers the scaled height in pixels at 0x6aac1c. The Dreamcast offset used at 0x195e2c holds the visible tile half-extent, a separate Windows object.
+g_bonusSkillControlIds	no-native-counterpart		The campaign dialog at 0x488df8 pairs the edit and spin control IDs for each primary-skill bonus.
+g_bonusTypeRadioIds	no-native-counterpart		The campaign dialog at 0x488e68 binds each starting bonus type to its radio button.
+g_generatorControlIds	no-native-counterpart		At 0x534678 each generator row supplies a label, bonus edit and spin control to the town-event dialog.
+g_levelExperience	no-compatible-dc-ref		The twelve experience thresholds at 0x5372d8 are also read by Loki THeroPropsGeneralPage::OnInitDialog at 0x081ec4bd from unnamed data at 0x083d03e0.
+g_luckBonuses	no-native-counterpart		The luck reward selector reads its separate 1, 2 and 3 table at 0x5331bc when converting the radio index. Dreamcast hero.obj luck_bonus has four skill-mastery values, 0 to 3.
+g_moraleBonuses	no-native-counterpart		The morale reward selector reads 1, 2 and 3 from 0x5331b0 when converting between the radio index and reward value.
+g_panBothCursor	no-native-counterpart		loadCursors stores IDC_PAN_BOTH at 0x5a243c and the panner selects that HCURSOR for this direction.
+g_panCursorsLoaded	no-native-counterpart		loadCursors at 0x493839 tests and sets the one-byte guard at 0x5a2439.
+g_panEastCursor	no-native-counterpart		loadCursors stores IDC_PAN_EAST at 0x5a2450 and the panner selects that HCURSOR for this direction.
+g_panHorizontalCursor	no-native-counterpart		loadCursors stores IDC_PAN_HORZ at 0x5a2440 and the panner selects that HCURSOR for this direction.
+g_panNorthCursor	no-native-counterpart		loadCursors stores IDC_PAN_NORTH at 0x5a2448 and the panner selects that HCURSOR for this direction.
+g_panNortheastCursor	no-native-counterpart		loadCursors stores IDC_PAN_NORTHEAST at 0x5a2458 and the panner selects that HCURSOR for this direction.
+g_panNorthwestCursor	no-native-counterpart		loadCursors stores IDC_PAN_NORTHWEST at 0x5a245c and the panner selects that HCURSOR for this direction.
+g_panSouthCursor	no-native-counterpart		loadCursors stores IDC_PAN_SOUTH at 0x5a244c and the panner selects that HCURSOR for this direction.
+g_panSoutheastCursor	no-native-counterpart		loadCursors stores IDC_PAN_SOUTHEAST at 0x5a2460 and the panner selects that HCURSOR for this direction.
+g_panSouthwestCursor	no-native-counterpart		loadCursors stores IDC_PAN_SOUTHWEST at 0x5a2464 and the panner selects that HCURSOR for this direction.
+g_panTimerId	no-native-counterpart		SetTimer and KillTimer read the same externally linked ID at 0x58d2f0.
+g_panTimerInterval	no-native-counterpart		The second SetTimer argument is the 50-ms interval at 0x58d2f4.
+g_panVerticalCursor	no-native-counterpart		loadCursors stores IDC_PAN_VERT at 0x5a2444 and the panner selects that HCURSOR for this direction.
+g_panWestCursor	no-native-counterpart		loadCursors stores IDC_PAN_WEST at 0x5a2454 and the panner selects that HCURSOR for this direction.
+g_playerCheckIds	no-native-counterpart		The player-indexed IDs at 0x534ad0 bind the event eligibility checkboxes.
+g_playerLabelIds	no-native-counterpart		The eight IDs at 0x53b470 bind the static text labels for the eight players.
+g_primarySkillControlIds	no-native-counterpart		The four primary-skill edit/spin pairs occupy 0x53ff48 in the map editor dialog.
+g_questResourceControlIds	no-native-counterpart		The map editor DDX loop indexes resource edit/spin pairs at 0x532490.
+g_questSkillControlIds	no-native-counterpart		The map editor DDX loop indexes primary-skill edit/spin pairs at 0x5321d0.
+g_questTypeRadioIds	no-native-counterpart		The map editor binds each quest type to the corresponding MFC radio ID at 0x532500.
+g_randomCreatureTraits	no-native-counterpart		The private fourteen-row table at 0x58b100 is reached through the public pointer at 0x58b170. The crgenerc.txt loader at 0x458605 fills its names.
+g_resourceCheckIds	no-native-counterpart		The map editor DDX loop skips wood and binds the remaining resource checkboxes using the IDs at 0x52f760.
+g_resourceQuantityControlIds	no-native-counterpart		A row at 0x5416b8 has the edit, spin and give-radio IDs for one resource.
+g_rewardSkillControlIds	no-native-counterpart		At 0x530a40 each row selects the primary skill edit and spin controls of the reward page.
+g_skillSlotControlIds	no-native-counterpart		The two IDs per secondary-skill slot at 0x541ca0 bind its skill and mastery combo boxes.
+g_spellsPerGuildLevel	no-native-counterpart		Town.cpp owns the 5, 4, 3, 2, 1 table at 0x54404c ahead of its vtables. TownPropsSpellsPage uses each count to cap obligatory spells.
+g_stackControlIds	no-native-counterpart		At 0x52ff18 every army stack has a creature combo, a quantity edit and a spin control in the DDX loop.
+g_teamCountRadioIds	no-native-counterpart		The six IDs at 0x53b570 bind the radio buttons for team counts two through seven.
+g_teamRadioIds	no-native-counterpart		At 0x53b490 each player has a separate row of team radio IDs.
+g_townTypeCheckIds	no-native-counterpart		The town-indexed MFC checkbox IDs at 0x53ac08 bind the permitted towns for the player.
+g_treasureResourceControlIds	no-native-counterpart		Each treasure resource has an edit and spin control in the map editor table at 0x53f3e8.
