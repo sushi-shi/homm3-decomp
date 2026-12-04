@@ -96,3 +96,42 @@ class CompileReceiptTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReceiptConsumerTests(unittest.TestCase):
+    """Every reader of cc_wrap's receipts requires only inputs cc_wrap records.
+
+    d15206750 dropped config/units.toml from the receipt; five readers kept
+    requiring it, so no object was ever current to them: exception metadata
+    left every delinked target and their verifiers judged nothing.
+    """
+    CONSUMERS = ('delink/exception_data.py', 'verify/source_static_data.py',
+                 'verify/shared_initializers.py', 'verify/source_padding.py',
+                 'verify/source_initializers.py')
+
+    def test_receipt_readers_do_not_require_the_unit_manifest(self):
+        import re
+        root = Path(receipt.__file__).resolve().parents[1]
+        wrapper = (root / 'core/cc_wrap.py').read_text()
+        recorded = wrapper[wrapper.index('inputs = compile_receipt.snapshot(['):]
+        recorded = recorded[:recorded.index('])')]
+        self.assertNotIn('units.toml', recorded)
+        for relative in self.CONSUMERS:
+            text = (root / relative).read_text()
+            for match in re.finditer(r'required = \[', text):
+                block = text[match.start():text.index(']', match.end())]
+                self.assertNotIn('units.toml', block, relative)
+
+    def test_a_receipt_without_the_manifest_is_current(self):
+        with TemporaryDirectory() as tmp:
+            src, header, project = (Path(tmp, 'a.cpp'), Path(tmp, 'a.h'),
+                                    Path(tmp, 'project.toml'))
+            obj = Path(tmp, 'a.obj')
+            for path in (src, header, project):
+                path.write_text(path.name)
+            obj.write_bytes(b'object')
+            inputs = receipt.snapshot([src, header, project])
+            receipt.publish(obj, inputs, ['/O2'])
+            self.assertEqual(receipt.current(obj, flags=['/O2'],
+                                             required=[src, header, project]), inputs)
+

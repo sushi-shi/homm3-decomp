@@ -131,8 +131,7 @@ def compare(project, pe, model, excluded=(), library_names=None):
                         for _, t, k in candidate.body(n).relocations)]
         if not names:
             continue
-        required = [source, project.root / _image_path('config/units.toml'),
-                    project.root / 'config/project.toml', *compiler,
+        required = [source, project.root / 'config/project.toml', *compiler,
                     *scan_header_deps(source, project.toolchain / 'include', *project.includes)]
         flags = project.manifest['flags'][unit['flags']]
         inputs = compile_receipt.current(path, flags=flags, required=required, hashes=hashes)

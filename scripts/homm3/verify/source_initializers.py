@@ -221,7 +221,7 @@ def compare(project, pe, model, *, header='include/terrain.h', witness='iconwdgt
         result['gaps'].append('witness unit not admitted'); return result
     source, header = root / unit['source'], (root / header).resolve()
     objpath = root / _image_path(f'build/objdiff/base/{witness}.obj')
-    required = [source, header, root / _image_path('config/units.toml'), root / 'config/project.toml',
+    required = [source, header, root / 'config/project.toml',
                 *scan_header_deps(source, project.toolchain / 'include', *project.includes),
                 *[p for p in (project.toolchain / 'bin').iterdir()
                   if p.is_file() and p.suffix.lower() in ('.exe', '.dll')]]

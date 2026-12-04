@@ -55,8 +55,7 @@ class Objects:
         if spec is None or not path.is_file():
             return None
         root = self.project.root
-        required = [root / spec['source'], root / _image_path('config/units.toml'),
-                    root / 'config/project.toml', *self.compiler,
+        required = [root / spec['source'], root / 'config/project.toml', *self.compiler,
                     *self.scan(root / spec['source'], self.project.toolchain / 'include',
                                *self.project.includes)]
         flags = self.project.manifest['flags'][spec['flags']]
