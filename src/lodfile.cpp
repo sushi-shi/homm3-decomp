@@ -22,6 +22,47 @@ void LODFile::clear()
     }
 }
 
+// Loki h3maped 0x081965b4 preserves the stdio backend. The Dreamcast
+// implementation uses DCftell and its mapped-file cursor instead.
+DC_ADDRESS(0x0e90c0, 0x3e)
+int LODFile::GetFileSize()
+{
+    if (!opened)
+        return 0;
+
+    long position = ftell(fileptr);
+    fseek(fileptr, 0, SEEK_END);
+    long size = ftell(fileptr);
+    fseek(fileptr, position, SEEK_SET);
+    return size;
+}
+
+// Loki h3maped 0x08196628 writes a default header and reserves 10,000
+// directory records. Its body stands between GetFileSize and getDataPtr.
+// Complete's CRT loads ftell and fopen before Find names _strcmpi.
+int LODFile::create(const char* filename)
+{
+    if (opened)
+        return 1;
+
+    LODHeader newHeader;
+    strcpy(LODFileName, filename);
+    fileptr = fopen(LODFileName, "wb+");
+    if (!fileptr)
+        return 3;
+
+    const int reservedEntries = 10000;
+    LODEntry* entries = new LODEntry[reservedEntries];
+    memset(entries, 0, reservedEntries * sizeof(LODEntry));
+    fwrite(&newHeader, sizeof(newHeader), 1, fileptr);
+    fwrite(entries, sizeof(LODEntry), reservedEntries, fileptr);
+    fclose(fileptr);
+    fileptr = NULL;
+    if (entries)
+        delete[] entries;
+    return 0;
+}
+
 // E:\gamedcs\lodfile.cpp:72
 // DC's getDataPtr is an ordinary helper called at pointAt line 431. The PC
 // version seeks the archive stream before returning its handle.
@@ -199,12 +240,8 @@ int LODFile::open(const char* filename, int flags)
 }
 
 // DC set_filemap (lodfile.cpp:341) owns hFile/hFileMap/pFileMem at
-// +0x188/+0x18c/+0x190 and opens a wide WinCE mapping. GetFileSize (line53)
-// uses the same backend: it saves DCftell, clears tempoff at +0x194, reads
-// DCftell again and restores tempoff. Complete's LODFile is 0x18c bytes,
-// with its vector at +0x17c..+0x18b and no mapping/tempoff tail; its open
-// and read use fopen/fseek/fread and a decompression buffer. The two
-// backend operations are reviewed in config/source/dc_only.tsv.
+// +0x188/+0x18c/+0x190 and opens a wide WinCE mapping. Complete's LODFile
+// ends at +0x18c and uses stdio for its archive operations.
 
 // Original: compare; lodfile.cpp:393
 DC_ADDRESS(0x0e9654, 0x12)

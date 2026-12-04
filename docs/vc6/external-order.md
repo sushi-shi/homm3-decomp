@@ -56,6 +56,15 @@ relocations, a dropped body stood between.
   paint handler: its Dreamcast place, behind `DDRestoreSurfaces`. With the
   definition there the object lists the five in retail's order.
 
+- `lodfile`: in the unstripped Loki editor, `LODFile::GetFileSize`
+  (0x081965b4) uses `ftell`/`fseek` on a `FILE*`. The following method,
+  `create` (0x08196628), opens the archive with `"wb+"` and writes the
+  header and 10,000 zeroed directory records. Complete's CRT places
+  ftell.obj, fopen.obj, fread.obj and stricmp.obj consecutively. Restoring
+  the two ordinary methods places ftell and fopen before Find's comparison
+  in all three Windows objects. The source of the earlier fread is still
+  unknown. Loki's create writes its two blocks with fwrite.
+
 ## The MP3 workers in `soundmgr`
 
 Retail's last six mss32 names are `AIL_set_stream_position`,

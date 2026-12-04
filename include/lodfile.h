@@ -71,6 +71,8 @@ public:
     char* getErrorString(int LODErr);
     void sort();
     void clear();
+    int GetFileSize();
+    int create(const char* filename);
     bool pointAt(const char* itemName);
     int read(void* dest, int numBytes);
     LODEntry* getItemIndex(const char* item_name);
