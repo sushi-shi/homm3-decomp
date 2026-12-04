@@ -23,6 +23,19 @@ public:
         return m_bits != other.m_bits || m_position != other.m_position;
     }
     size_t position() const { return m_position; }
+    // The iterator n bits on: a copy, advanced. No native name survives. The
+    // map editor's writers end their narrowing copies at begin + n: retail
+    // keeps the copy in the frame, stores its position 0 beside a pointer
+    // word it never writes and pushes the advanced position from a register
+    // (h3maped 0x43b7c7, 0x43b9c9, 0x42418a). An end constructed at its
+    // position leaves no such store, as in the readers' widening copies
+    // (0x43b2cd), which keep constructed ends.
+    TConstBitsetIterator operator+(size_t n) const
+    {
+        TConstBitsetIterator result = *this;
+        result.m_position += n;
+        return result;
+    }
 
 private:
     const std::bitset<N>* m_bits;

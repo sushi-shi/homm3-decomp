@@ -377,102 +377,106 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     }
 }
 
-// Loki writes the header's scalars as casts straight into the stream
-// (Loki GameMap.cpp 2373-2378) and its counts as cast size() calls (Loki
-// RawStream.h writeContainer). Residual: the narrowing-copy iterator homes,
-// and retail expands the custom-hero map's begin()/end() where the direct
-// writes leave them out of line; value-taking scalar writers recover that
-// expansion but have no native evidence. Probe (2026-12-03, not adopted: a
-// partial gain through a lever): every scalar write as
-// writeValue<T>(stream, x) (include/editor/RawStreamWriteValue.h) gives
-// 96.88%; with the two counts also named size_type locals passed to
-// writeValue<long>, 98.42% (the October form). Each writeValue site is free
-// to the root where each vetoed operator<< charges 71, which leaves the
-// budget for the map's begin()/end(). Return to it if native evidence for a
-// value-taking write helper turns up. At 98.42% the residue is retail's
-// store of the copy's target iterator position to the frame (frame 0x28 vs
-// 0x2c); TBitsetIterator const-constructor sources give 98.40%.
+// Every scalar goes through the editors' writeValue
+// (include/editor/RawStreamWriteValue.h), as in _writeVictoryCondition, and
+// the two vector counts are held in size_type locals first (RawStream.h
+// writeContainer's form): retail computes each size() whole and stores it
+// once (0x43b8cb, 0x43b9fd). Each writeValue site is free to the root where
+// a vetoed operator<< charges 71, which leaves the budget that expands the
+// custom-hero map's begin() and end() (0x43ba49). Loki's RoE writer casts
+// straight into the stream (Loki GameMap.cpp 2373-2378): that form measures
+// 91.05%, and 90.71% with the advanced ends below.
+// The older editions' narrowing copies end at begin + n
+// (TConstBitsetIterator::operator+, include/const_bitset_iterator.h): retail
+// stores the copied iterator's position 0 to the frame beside a pointer word
+// it never writes (0x43b7c7, 0x43b9c9; frame 0x28). Ends constructed at
+// their position give 98.42% (frame 0x2c, no store); naming the first, last
+// or target iterator, capturing the copy's result, a position taken by
+// const reference and an operator+ that returns a constructed iterator all
+// stay at or below that; a named first with first + n gives 97.73%.
 VA(0x0043b6c8, 0x3ee)
 void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
 {
-    stream << static_cast<signed char>(m_bPlayable);
-    stream << static_cast<long>(m_dimension);
-    stream << static_cast<signed char>(m_bTwoLayer);
+    writeValue<signed char>(stream, m_bPlayable);
+    writeValue<long>(stream, m_dimension);
+    writeValue<signed char>(stream, m_bTwoLayer);
     stream << m_name << m_desc;
-    stream << static_cast<signed char>(m_difficulty);
+    writeValue<signed char>(stream, m_difficulty);
     if (version >= GAME_VERSION_AB)
-        stream << static_cast<unsigned char>(m_maxHeroLevel);
+        writeValue<unsigned char>(stream, m_maxHeroLevel);
     for (unsigned int player = 0; player < kNumPlayers; player++) {
         const TPlayerSlot& slot = m_aPlayer[player];
-        stream << static_cast<signed char>(slot.m_bHumanPlayable);
-        stream << static_cast<signed char>(slot.m_bComputerPlayable);
-        stream << static_cast<signed char>(slot.m_behaviorType);
+        writeValue<signed char>(stream, slot.m_bHumanPlayable);
+        writeValue<signed char>(stream, slot.m_bComputerPlayable);
+        writeValue<signed char>(stream, slot.m_behaviorType);
         if (version >= GAME_VERSION_SOD)
-            stream << static_cast<signed char>(slot.m_bCustomTownTypes);
+            writeValue<signed char>(stream, slot.m_bCustomTownTypes);
         if (version >= GAME_VERSION_AB) {
             writeBitset(stream, slot.m_townTypes);
         } else {
             std::bitset<8> townTypes;
             std::copy(TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0),
-                      TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 8), TBitsetIterator<8>(townTypes, 0));
+                      TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0) + 8, TBitsetIterator<8>(townTypes, 0));
             writeBitset(stream, townTypes);
         }
-        stream << static_cast<signed char>(slot.m_bRandomTown);
+        writeValue<signed char>(stream, slot.m_bRandomTown);
         if (version >= GAME_VERSION_AB) {
-            stream << static_cast<signed char>(slot.m_bHasMainTown);
+            writeValue<signed char>(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown) {
-                stream << static_cast<signed char>(slot.m_bGenerateHero);
-                stream << static_cast<signed char>(slot.m_mainTownType);
+                writeValue<signed char>(stream, slot.m_bGenerateHero);
+                writeValue<signed char>(stream, slot.m_mainTownType);
                 stream << slot.m_mainTownLoc;
             }
         } else {
-            stream << static_cast<signed char>(slot.m_bHasMainTown);
+            writeValue<signed char>(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown)
                 stream << slot.m_mainTownLoc;
         }
-        stream << static_cast<signed char>(slot.m_bRandomHero);
-        stream << static_cast<unsigned char>(slot.m_heroID);
+        writeValue<signed char>(stream, slot.m_bRandomHero);
+        writeValue<unsigned char>(stream, slot.m_heroID);
         if (static_cast<unsigned char>(slot.m_heroID) != 0xff) {
-            stream << static_cast<signed char>(slot.m_heroPortrait);
+            writeValue<signed char>(stream, slot.m_heroPortrait);
             stream << slot.m_heroName;
         }
         if (version >= GAME_VERSION_AB) {
-            stream << static_cast<signed char>(slot.m_numPlaceholders);
-            stream << static_cast<long>(slot.m_heroes.size());
+            writeValue<signed char>(stream, slot.m_numPlaceholders);
+            std::vector<THeroIdentity>::size_type numHeroes = slot.m_heroes.size();
+            writeValue<long>(stream, numHeroes);
             for (std::vector<THeroIdentity>::const_iterator pHero = slot.m_heroes.begin();
                  pHero != slot.m_heroes.end(); ++pHero) {
-                stream << static_cast<unsigned char>(pHero->m_heroID);
+                writeValue<unsigned char>(stream, pHero->m_heroID);
                 stream << pHero->m_name;
             }
         }
     }
     _writeVictoryCondition(m_vcData, stream, version);
     _writeLossCondition(m_lcData, stream, version);
-    stream << static_cast<signed char>(m_numTeams);
+    writeValue<signed char>(stream, m_numTeams);
     if (m_numTeams > 0) {
         for (unsigned int player = 0; player < kNumPlayers; player++)
-            stream << static_cast<signed char>(m_aTeam[player]);
+            writeValue<signed char>(stream, m_aTeam[player]);
     }
     if (version >= GAME_VERSION_AB) {
         writeBitset(stream, m_availableHeroes);
     } else {
         std::bitset<kNumRoEHeroes> availableHeroes;
         std::copy(TConstBitsetIterator<kNumHeroes>(m_availableHeroes, 0),
-                  TConstBitsetIterator<kNumHeroes>(m_availableHeroes, kNumRoEHeroes), TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0));
+                  TConstBitsetIterator<kNumHeroes>(m_availableHeroes, 0) + kNumRoEHeroes, TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0));
         writeBitset(stream, availableHeroes);
     }
     if (version >= GAME_VERSION_AB) {
-        stream << static_cast<long>(m_placeholderHeroIDs.size());
+        std::vector<THeroID>::size_type numPlaceholderHeroes = m_placeholderHeroIDs.size();
+        writeValue<long>(stream, numPlaceholderHeroes);
         for (std::vector<THeroID>::const_iterator pHeroID = m_placeholderHeroIDs.begin();
              pHeroID != m_placeholderHeroIDs.end(); ++pHeroID)
-            stream << static_cast<unsigned char>(*pHeroID);
+            writeValue<unsigned char>(stream, *pHeroID);
     }
     if (version >= GAME_VERSION_SOD) {
-        stream << static_cast<unsigned char>(m_customHeroes.size());
+        writeValue<unsigned char>(stream, m_customHeroes.size());
         for (std::map<int, TCustomHero>::const_iterator pHero = m_customHeroes.begin(); pHero != m_customHeroes.end();
              ++pHero) {
-            stream << static_cast<unsigned char>(pHero->first);
-            stream << static_cast<unsigned char>(pHero->second.m_portrait);
+            writeValue<unsigned char>(stream, pHero->first);
+            writeValue<unsigned char>(stream, pHero->second.m_portrait);
             stream << pHero->second.m_name;
             writeBitset(stream, pHero->second.m_availability);
         }
