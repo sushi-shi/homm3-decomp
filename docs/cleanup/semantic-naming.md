@@ -40,8 +40,8 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
     a different domain. The roster the comment quoted is neither.
 - **Changed:** `AI_PERSONALITY_EXPLORER`, with the evidence in its comment.
   The enum-reuse row follows.
-- **Not changed:** game setup's literal `personality = 3` (Human) still
-  has no name.
+- **Later (lane S2):** game setup's `personality = 3` became
+  `hero::AI_PERSONALITY_HUMAN`. `game::newMap` was exact.
 
 ### `m_artifactSlotCounts` counts locked positions
 - **Old reading:** a per-slot-class count of artifacts. The comment said
@@ -111,6 +111,71 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 - **Changed:** both sites spell `RES_ARTIFACT` and `RES_SPELL`.
   `EVictoryDialog` keeps only its page size, and the ledger rows follow.
 
+### The stack facings are left and right
+- **Old reading:** army.h's `EFacing` had `FACING_ATTACKER` (0) and
+  `FACING_DEFENDER` (1), "bootstrap inventions".
+- **Actual:** 0 faces left and 1 faces right, so each name sat on the
+  other side's facing.
+  - `army::initialize` stores `facing = 1 - side`: the attacker (side 0)
+    starts at 1.
+  - `army::Turn` plays `cs_turn_lf` then `cs_turn_fr` going from 0 to 1.
+  - `Attack`, `fly` and `path` turn a stack whose target lies on the
+    other side: to the right of a stack facing 0, to the left of one
+    facing 1.
+  - The archer record's `Facing` is 0 when its target lies to the left.
+  - `code-review-b.md` had already noticed that `spells.cpp`'s
+    `MirrorImage` read the names the other way round.
+- **Changed:** `FACING_LEFT` and `FACING_RIGHT`, with the evidence on the
+  enum. The enum-reuse row follows. `MirrorImage`'s `m_facing == 0/1`
+  literals stay lane C's.
+
+### `ATTACK_CRITERIA_SELF` accepts the chosen target
+- **Old reading:** `army::ValidAttack`'s criterion 0 "accepts only this
+  army's own cell".
+- **Actual:** it accepts the cell whose army is the stack's chosen target,
+  `groupToAttack`/`indexToAttack` (Dreamcast members). Criteria 1 and 2
+  (enemy, any army) were right.
+- **Changed:** `ATTACK_CRITERIA_TARGET`, and the enum-reuse row.
+
+### The "last moved army" is the selector
+- **Old reading:** `combatManager::m_lastMovedArmy`, "the stack that most
+  recently finished a move", a provisional name.
+- **Actual:** the stack wearing the selector, the outline drawn around
+  the acting stack.
+  - `CheckChangeSelector` puts it on the current stack and
+    `TurnOffSelector` takes it off (both Dreamcast names).
+  - `army::DrawToBuffer` outlines the stack it names in colour 0x60,
+    and `CycleCombatScreen` marks it as `selectorGroup`/`selectorIndex`.
+  - `army::simple_move` lifts it while a stack moves and puts it back on
+    the mover afterwards. That is where the "last moved" reading came
+    from.
+  - Dreamcast's `combatManager` holds the same state as `selectorOn` and
+    `selectorIndex` (+0x12994/+0x12998), the eight bytes between
+    `autoCombatOn` and `highlighterOn`. Complete keeps one `army*` in
+    that place.
+  - HoMM2 has `m_selectorHex` and `m_selectorVisible`.
+- **Changed:** `m_selectorArmy`, with the Dreamcast pair in its comment.
+
+### The artifact-cast latch is pending, not done
+- **Old reading:** `combatManager::m_artifactCast[2]`, which reads as "the
+  side's artifact has cast".
+- **Actual:** the opposite. `SetupCombat` raises it for both sides, and
+  `SetNextArmy` casts the Angelic Alliance's Prayer and the Armor of the
+  Damned's four curses at the side's first turn while it is set, then
+  clears it.
+- **Changed:** `m_artifactCastPending`, with a comment.
+
+## AI
+
+### The hourglass test compares a phase
+- **Old reading:** `IncrementHourGlass` tested
+  `iCurHourGlassPhase != philAI::ONE_ACTIVE_HERO`.
+- **Actual:** `ONE_ACTIVE_HERO` (1) belongs to the hero counts the same
+  function compares `numHeroes` with. Here the value is the hourglass
+  phase, beside `THIRD_HOURGLASS_PHASE` and `SIXTH_HOURGLASS_PHASE`.
+- **Changed:** a `FIRST_HOURGLASS_PHASE` enumerator for the compare. Both
+  callers, `buyArtifacts` and `philAI::doAI`, were exact.
+
 ## Map and events
 
 ### The timed-event reader takes the map format version
@@ -170,6 +235,17 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   town and hero army slots, bounded by `TOWN_DWELLING_COUNT`. They are now
   bounded by `armyGroup::ARMY_GROUP_SLOT_COUNT`. All three counts are 7.
 
+## Campaigns
+
+### `m_heroesStatus` holds the crossover hero counts
+- **Old reading:** `ScenarioStruct::m_heroesStatus[8]`, a per-player
+  status.
+- **Actual:** the per-player count of crossover heroes.
+  `applyCampaignMapHeader` copies each player slot's
+  `m_defaultPlaceholders` into it, and its only accessors are
+  `getCrossoverHeroCount` and `setCrossoverHeroCount`.
+- **Changed:** `m_crossoverHeroCounts`, and the padding before it.
+
 ## Engine and UI
 
 ### The cheat menu's counts
@@ -196,5 +272,44 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   - Lane N's census finds no native name.
 - **Changed:** `g_lobbyLaunchTime`, and the data-extents label.
 
+### The general text rows, read against GENRLTXT
+- **Old reading:** lane S read the Loki `h3bitmap.lod`'s GENRLTXT.TXT and
+  found its rows out of line with the `GENERAL_TEXT_*` enumerators.
+- **Actual:** the rows line up. The reader had split the file on every
+  line break, but rows end in CRLF and quoted cells carry bare LF breaks
+  inside them. Split on CRLF, rows 1-709 match their enumerators (row 0
+  is the file's title). Complete's own file is not staged anywhere in
+  the build directory, so the 53 enumerators from 710 on, the rows
+  Armageddon's Blade and Shadow of Death appended, are still named from
+  their consumers alone.
+- **Changed:** eight names that described the wrong row:
+
+  | old | row | text | new |
+  |---|---|---|---|
+  | `COMBAT_WALL_DESTROYED_FORMAT` | 155 | "The %s is destroyed." (`get_tower_string`) | `COMBAT_TOWER_DESTROYED_FORMAT` |
+  | `COMBAT_WALL_STATUS_FORMAT` | 156 | "The %s has an attack skill of %d and does %d-%d damage." | `COMBAT_TOWER_STATUS_FORMAT` |
+  | `SPLIT_OTHER_ROLLOVER` | 258 | "Cancel", the split window's `DIALOG_RETURN_CANCEL` rollover | `SPLIT_CANCEL_ROLLOVER` |
+  | `SACRIFICE_CREATURES_TITLE` | 479 | "Move artifacts to the Altar", in the artifact page | `SACRIFICE_ARTIFACTS_INSTRUCTIONS` |
+  | `SACRIFICE_SOURCE_CREATURES` | 480 | "Altar of Sacrifice", the altar pane's title | `SACRIFICE_ALTAR_TITLE` |
+  | `SACRIFICE_OFFERED_CREATURES` | 481 | "To sacrifice creatures, move them from your army on to the Altar..." | `SACRIFICE_CREATURES_INSTRUCTIONS` |
+  | `ARMY_SPELL_FOREVER_FORMAT` | 680 | "%s, duration: %s.", with "until binder moves or dies", "until next attack" or "until end of combat" | `ARMY_SPELL_UNTIL_FORMAT` |
+  | `GARRISON_ADVENTURE_SPELL` | 685 | "This garrison has a powerful enchantment that suppresses all other magic." | `ANTI_MAGIC_GARRISON` |
+
+  textresource.h records the check. The same reading of ADVEVENT.TXT
+  matches every `ADV_EVENT_TEXT_*` enumerator up to row 186; rows 187-190
+  are past the Loki file.
+
 ## Reported but not changed
 
+
+- **The editors (lane S2):** the same libclang scan ran over `src/editor`
+  and `src/campaign_editor` through lane M's editor compile databases.
+  It found no misread name. Its few cross-enum hits are deliberate: the
+  artifact dialogs' `s_kBackpackSlot` sentinel shares `TArtifactSlot`'s
+  range, and the quest dialog's `kNumQuestTextRows` is the row stride.
+- **`town::initialize_hordes`:** the base-creature scan runs
+  `slot <= TOWN_DWELLING_COUNT`, one slot into the upgraded dwellings.
+  That is retail's bound, not a naming problem.
+- **`TSingleSelectionWindow::m_headersA`:** the map-file header list
+  (`getSourceHeaders` picks `m_transferHeaders` in random-map mode). The
+  `A` is an ordinal placeholder, which is lane D's.
