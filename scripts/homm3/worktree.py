@@ -114,6 +114,11 @@ def _run_in(tree: Path, *command: str) -> int:
     return subprocess.run(list(command), cwd=tree, env=_environment(tree)).returncode
 
 
+def _run_in_env(tree: Path, extra: dict[str, str], *command: str) -> int:
+    return subprocess.run(list(command), cwd=tree,
+                          env={**_environment(tree), **extra}).returncode
+
+
 def _homm3(tree: Path, *args: str) -> int:
     return _run_in(tree, sys.executable, "-m", "homm3", *args)
 
@@ -462,7 +467,9 @@ def cmd_new(args) -> int:
         log(f"WARNING: retail targets carry {seed.name}'s claim names from its "
             f"{state['delinked']} delink; run `homm3 delink` there before trusting "
             "or banking scores")
-    elif _homm3(tree, "delink"):
+    elif _run_in_env(tree, {"HOMM3_ALLOW_SLOW": "1"}, sys.executable, "-m", "homm3", "delink"):
+        # Setting up a tree is the one whole-image delink the temporary
+        # (2026-12-03) slow-run hold in cli.py lets through.
         log("WARNING: delinking failed; run `homm3 build` there before `--fast`")
     else:
         phase("delinked retail targets from this tree's claims")
