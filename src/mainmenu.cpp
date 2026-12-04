@@ -33,10 +33,11 @@ DATA(0x00699660) static TMainMenu* mainMenu;
 // uses it only as the persistent suppression latch; the disk-space check has
 // its own static local in MainMenuHandler.
 DATA(0x00699674) static unsigned char bShowedMessage;
-// Despite the name, the lobby-launch timestamp: the constructor stamps it
-// when the game was started from a lobby, and MainMenuHandler starts a new
-// game once ten seconds have elapsed since then.
-DATA(0x00699678) static unsigned long g_lastDiskSpaceCheck;
+// The lobby-launch timestamp: the constructor stamps it when the game was
+// started from a lobby, and MainMenuHandler starts a new game once ten
+// seconds have elapsed since then. Project spelling (was
+// g_lastDiskSpaceCheck; no native name).
+DATA(0x00699678) static unsigned long g_lobbyLaunchTime;
 
 DATA(0x0063ff28)
 static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
@@ -91,7 +92,7 @@ TMainMenu::TMainMenu()
             GetWidget(HIGH_SCORE_ID)->hide();
             GetWidget(CREDITS_ID)->hide();
         }
-        g_lastDiskSpaceCheck = GameTime::Get();
+        g_lobbyLaunchTime = GameTime::Get();
     }
 }
 
@@ -283,7 +284,7 @@ static int MainMenuHandler(message& msg)
 
     if (!done) {
         if (g_lobbyLaunched) {
-            if (GameTime::ElapsedSince(g_lastDiskSpaceCheck) > 10000) {
+            if (GameTime::ElapsedSince(g_lobbyLaunchTime) > 10000) {
                 gpWindowManager->dialogReturn = TMainMenu::NEW_GAME_ID;
                 done = 1;
             }
