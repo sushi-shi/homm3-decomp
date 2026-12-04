@@ -5,6 +5,8 @@ retail code, native source evidence and the repository's MAX/HIST accounting
 remain authoritative. Readability changes do not establish a recovered
 original spelling unless native symbols prove it.
 
+[December 4 code cleanup notes](2026-12-04.md)
+
 ## Precedent
 
 The H1/H2 histories were reviewed on 2026-11-02. Relevant examples are H1
