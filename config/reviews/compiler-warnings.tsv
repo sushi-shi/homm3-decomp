@@ -38,7 +38,7 @@ width	-Wimplicit-int-conversion	src/advmgr.cpp	3353	implicit conversion loses in
 width	-Wimplicit-int-conversion	src/advmgr.cpp	3486	implicit conversion loses integer precision: 'int' to 'short'	if (cell->PlayerKnowsCell(giCurPlayer)) {	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	3672	implicit conversion loses integer precision: 'int' to 'short'	last_map_hover.x = map_origin.x + rx;	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	3673	implicit conversion loses integer precision: 'int' to 'short'	last_map_hover.y = map_origin.y + ry;	
-uninitialized	-Wconditional-uninitialized	src/advmgr.cpp	3852	variable 'turns' may be uninitialized when used here	mouseOffset = turns;	
+uninitialized	-Wconditional-uninitialized	src/advmgr.cpp	3852	variable 'turns' may be uninitialized when used here	mouseOffset = turns;	False positive. The unvisited path selects ADV_ARROW_POINTER. Selecting ADV_BOAT_EVENT_POINTER requires the visited arm, which assigns turns on both cost paths.
 width	-Wimplicit-int-conversion	src/advmgr.cpp	3929	implicit conversion loses integer precision: 'int' to 'short'	currCell = GetCell(type_point(x, y, z));	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	4272	implicit conversion loses integer precision: 'int' to 'short'	GetCell(type_point(srcX + cx, srcY + cy, z));	
 sign	-Wsign-compare	src/advmgr.cpp	4606	comparison of integers of different signs: 'int' and 'unsigned int'	for (int row = 0; row <= static_cast<unsigned>(OBJECT_DRAW_LAYER_LAST); ++row) {	
@@ -53,7 +53,7 @@ width	-Wimplicit-int-conversion	src/advmgr.cpp	5982	implicit conversion loses in
 width	-Wimplicit-int-conversion	src/advmgr.cpp	5983	implicit conversion loses integer precision: 'int' to 'short'	map_origin.y + cellY, z);	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	6277	implicit conversion loses integer precision: 'int' to 'short'	if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	7423	implicit conversion loses integer precision: 'int' to 'short'	type_point point(map_origin.x + cellx, map_origin.y + celly,	
-uninitialized	-Wconditional-uninitialized	src/advmgr.cpp	7464	variable 'window' may be uninitialized when used here	window->x = limit(window->width / 2, cellx * 32,	
+uninitialized	-Wconditional-uninitialized	src/advmgr.cpp	7464	variable 'window' may be uninitialized when used here	window->x = limit(window->width / 2, cellx * 32,	False positive. The ViewAll allocation sets showDetails immediately afterward. Every path leaving it false allocates ViewNone before positioning the window.
 width	-Wimplicit-int-conversion	src/advmgr.cpp	7586	implicit conversion loses integer precision: 'int' to 'unsigned char'	curr->facing = cursorDirection;	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	7613	implicit conversion loses integer precision: 'int' to 'signed char'	player->currTown = townId;	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	7822	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurPlayerBit = 1 << pos;	
@@ -66,9 +66,9 @@ width	-Wimplicit-int-conversion	src/advmgr.cpp	8906	implicit conversion loses in
 width	-Wimplicit-int-conversion	src/advmgr.cpp	9157	implicit conversion loses integer precision: 'LONG' (aka 'long') to 'short'	for (pt.y = rect.top; pt.y < rect.bottom; pt.y++) {	
 width	-Wimplicit-int-conversion	src/advmgr.cpp	9158	implicit conversion loses integer precision: 'LONG' (aka 'long') to 'short'	for (pt.x = rect.left; pt.x < rect.right; pt.x++) {	
 width	-Wimplicit-int-conversion	src/advspells.cpp	175	implicit conversion loses integer precision: 'int' to 'short'	NewmapCell* cell = GetCell(type_point(x, y, who->mapZ));	
-uninitialized	-Wconditional-uninitialized	src/advspells.cpp	209	variable 'x' may be uninitialized when used here	theBoat->mapX = x;	
+uninitialized	-Wconditional-uninitialized	src/advspells.cpp	209	variable 'x' may be uninitialized when used here	theBoat->mapX = x;	False positive. SummonBoat assigns both neighbor coordinates before the only write of foundWater=true. The no-water path returns before moving a boat.
 width	-Wimplicit-int-conversion	src/advspells.cpp	209	implicit conversion loses integer precision: 'int' to 'short'	theBoat->mapX = x;	
-uninitialized	-Wconditional-uninitialized	src/advspells.cpp	210	variable 'y' may be uninitialized when used here	theBoat->mapY = y;	
+uninitialized	-Wconditional-uninitialized	src/advspells.cpp	210	variable 'y' may be uninitialized when used here	theBoat->mapY = y;	False positive. SummonBoat assigns both neighbor coordinates before the only write of foundWater=true. The no-water path returns before moving a boat.
 width	-Wimplicit-int-conversion	src/advspells.cpp	210	implicit conversion loses integer precision: 'int' to 'short'	theBoat->mapY = y;	
 width	-Wimplicit-int-conversion	src/ai.cpp	1940	implicit conversion loses integer precision: 'int' to 'unsigned char'	shouldMoveToward);	
 sign	-Wsign-compare	src/ai.cpp	2240	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (; i < list.size(); i++) {	
@@ -115,9 +115,9 @@ sign	-Wsign-compare	src/ai_player.cpp	4038	comparison of integers of different s
 width	-Wimplicit-int-conversion	src/ai_player.cpp	4389	implicit conversion loses integer precision: 'int' to 'short'	purchaser.do_purchase(&candidate->heroArmy, candidate->GetMorale(NULL, false, true),	
 width	-Wimplicit-int-conversion	src/ai_player.cpp	5195	implicit conversion loses integer precision: 'int' to 'short'	our_hero->remove_backpack_artifact(backpackSlot);	
 width	-Wimplicit-int-conversion	src/ai_player.cpp	5391	implicit conversion loses integer precision: 'int' to 'short'	source->remove_backpack_artifact(backpackSlot);	
-uninitialized	-Wconditional-uninitialized	src/army.cpp	445	variable 'missileName' may be uninitialized when used here	CSprite* missile = ResourceManager::GetSprite(missileName);	
-uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powX' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	
-uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powY' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	
+uninitialized	-Wconditional-uninitialized	src/army.cpp	445	variable 'missileName' may be uninitialized when used here	CSprite* missile = ResourceManager::GetSprite(missileName);	Retail behavior. LoadResources at 0x43dd79 sends an unrecognized shooting creature directly to the common sprite load at 0x43ddfa, bypassing the named missile assignments.
+uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powX' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	Retail behavior. DrawToBuffer at 0x43e7ea masks the placement nibble and dispatches values 0..3. The out-of-range jump at 0x43e7f0 bypasses the coordinate calculations.
+uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powY' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	Retail behavior. DrawToBuffer at 0x43e7ea masks the placement nibble and dispatches values 0..3. The out-of-range jump at 0x43e7f0 bypasses the coordinate calculations.
 sign	-Wsign-compare	src/armygrp.cpp	571	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(m_armies, sizeof(m_armies)) < sizeof(m_armies))	
 sign	-Wsign-compare	src/armygrp.cpp	573	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(numTroops, sizeof(numTroops)) < sizeof(numTroops))	
 sign	-Wsign-compare	src/armygrp.cpp	583	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(m_armies, sizeof(m_armies)) < sizeof(m_armies))	
@@ -200,15 +200,15 @@ sign	-Wsign-compare	src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp	665
 width	-Wimplicit-int-conversion	src/campaignbrief.cpp	848	implicit conversion loses integer precision: 'int' to 'short'	w->width = mx;	
 width	-Wimplicit-int-conversion	src/campaignbrief.cpp	850	implicit conversion loses integer precision: 'int' to 'short'	w->height = my;	
 sign	-Wsign-compare	src/campaignmap.cpp	688	comparison of integers of different signs: 'unsigned int' and 'const int'	region < akCampaignMapTraits[campaign].m_numRegions;	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	1217	variable 'adjacent' may be uninitialized when used here	if (ValidHex(adjacent)) {	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	1217	variable 'adjacent' may be uninitialized when used here	if (ValidHex(adjacent)) {	False positive. SetupAdjacencyArray iterates direction from zero to COMBAT_DIRECTION_COUNT-1. All six directions assign adjacent before ValidHex.
 width	-Wimplicit-int-conversion	src/cmbtmgr.cpp	1591	implicit conversion loses integer precision: 'int' to 'unsigned char'	return incumbentSpecial;	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	1967	variable 'archerIndex' may be uninitialized when used here	TArcher* archer = &Archers[archerIndex];	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2041	variable 'armyDir' may be uninitialized when used here	< archer->m_sprite->GetNumFrames(armyDir) - 1) {	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2043	variable 'delay' may be uninitialized when used here	DrawFrame(true, true, false, delay, true, true);	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'x' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'y' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'width' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
-uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'height' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	1967	variable 'archerIndex' may be uninitialized when used here	TArcher* archer = &Archers[archerIndex];	Retail behavior. range_attack calls KeepAttack for the arrow tower. Retail 0x465b0b..0x465b3d sets the archer index only for the three tower grid positions.
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2041	variable 'armyDir' may be uninitialized when used here	< archer->m_sprite->GetNumFrames(armyDir) - 1) {	False positive for a fixed combat mode. KeepAttack obtains armyDir from GetMissileStartingPosition in its first non-quick animation block. The animation tail uses it under the same mode test.
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2043	variable 'delay' may be uninitialized when used here	DrawFrame(true, true, false, delay, true, true);	False positive for a fixed combat mode. KeepAttack computes delay from the start-cycle time and frame count in its first non-quick animation block. Only the non-quick animation tail consumes it.
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'x' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	False positive. MakeCreaturesVanish computes the extent during non-quick combat. Between its two identical mode checks it clears grid occupancy without changing the combat mode.
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'y' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	False positive. MakeCreaturesVanish computes the extent during non-quick combat. Between its two identical mode checks it clears grid occupancy without changing the combat mode.
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'width' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	False positive. MakeCreaturesVanish computes the extent during non-quick combat. Between its two identical mode checks it clears grid occupancy without changing the combat mode.
+uninitialized	-Wconditional-uninitialized	src/cmbtmgr.cpp	2534	variable 'height' may be uninitialized when used here	gpWindowManager->SaveFizzleSourceX(x, y, width, height);	False positive. MakeCreaturesVanish computes the extent during non-quick combat. Between its two identical mode checks it clears grid occupancy without changing the combat mode.
 width	-Wimplicit-int-conversion	src/cmbtmgr.cpp	3784	implicit conversion loses integer precision: 'int' to 'short'	dead->remove_backpack_artifact(index);	
 sign	-Wsign-compare	src/combatwindow.cpp	354	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (start < m_combatMessages.size()) {	
 sign	-Wsign-compare	src/combatwindow.cpp	358	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	if (start + 1 < m_combatMessages.size()) {	
@@ -227,26 +227,26 @@ width	-Wimplicit-int-conversion	src/creature_bank.cpp	74	implicit conversion los
 width	-Wimplicit-int-conversion	src/creaturetype.cpp	407	implicit conversion loses integer precision: 'int' to 'short'	traits.horde_growth_rate = atoi(resource[12]);	
 width	-Wimplicit-int-conversion	src/cspriteframe.cpp	169	implicit conversion loses integer precision: 'int' to 'unsigned short'	| (((1 << bBits) - 1) / 2);	
 width	-Wimplicit-int-conversion	src/cspriteframe.cpp	172	implicit conversion loses integer precision: 'int' to 'unsigned short'	| (((1 << bBits) - 1) / 4);	
-uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	394	variable 'pixel' may be uninitialized when used here	return pixel;	
-uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	722	variable 'code' may be uninitialized when used here	if (addRight && code != 0)	
-uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	808	variable 'code' may be uninitialized when used here	if (code != 0) {	
-uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	809	variable 'control' may be uninitialized when used here	*control |= static_cast<unsigned char>(run - 1);	
-uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	809	variable 'run' may be uninitialized when used here	*control |= static_cast<unsigned char>(run - 1);	
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	394	variable 'pixel' may be uninitialized when used here	return pixel;	Format contract. GetPixel (DC 0x074d60) assigns pixel for every valid TEncodingMethod: raw, general RLE, tileset RLE and adventure-object RLE.
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	722	variable 'code' may be uninitialized when used here	if (addRight && code != 0)	False positive for a nonempty cropped frame. EncodeAdvObj rounds the row outward to 32-pixel cells. A partial left cell or the first whole cell initializes the run before the right padding is emitted.
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	808	variable 'code' may be uninitialized when used here	if (code != 0) {	False positive for a nonempty cropped frame. EncodeAdvObj rounds the row outward to 32-pixel cells. A partial left cell or the first whole cell initializes the run before the right padding is emitted.
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	809	variable 'control' may be uninitialized when used here	*control |= static_cast<unsigned char>(run - 1);	False positive for a nonempty cropped frame. EncodeAdvObj rounds the row outward to 32-pixel cells. A partial left cell or the first whole cell initializes the run before the right padding is emitted.
+uninitialized	-Wconditional-uninitialized	src/cspriteframe.cpp	809	variable 'run' may be uninitialized when used here	*control |= static_cast<unsigned char>(run - 1);	False positive for a nonempty cropped frame. EncodeAdvObj rounds the row outward to 32-pixel cells. A partial left cell or the first whole cell initializes the run before the right padding is emitted.
 sign	-Wsign-compare	src/cspriteframe.cpp	4247	comparison of integers of different signs: 'unsigned int' and 'int'	if (skipped + runLength > sx) {	
 width	-Wimplicit-int-conversion	src/cursor.cpp	429	implicit conversion loses integer precision: 'int' to 'short'	trigger_point.x = curr->mapX + xInc;	
 width	-Wimplicit-int-conversion	src/cursor.cpp	470	implicit conversion loses integer precision: 'int' to 'unsigned char'	curr->facing = direction;	
 width	-Wimplicit-int-conversion	src/cursor.cpp	584	implicit conversion loses integer precision: 'THeroID' to 'unsigned char'	CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());	
 width	-Wimplicit-int-conversion	src/cursor.cpp	584	implicit conversion loses integer precision: 'int' to 'signed char'	CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());	
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	719	implicit conversion loses integer precision: 'const int' to 'signed char'	target->SSLevel[m_skill] = m_level;	
-uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	976	variable 'bonus' may be uninitialized when used here	bonus->read(file);	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	976	variable 'bonus' may be uninitialized when used here	bonus->read(file);	Retail behavior. TCampaignStartBonusOption::read at 0x485190 allocates from the eight serialized bonus tags. An unrecognized tag falls through to the virtual read without selecting an object.
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	1360	implicit conversion loses integer precision: 'int' to 'unsigned char'	newSetup.PortraitNumber = newHeroId;	
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	1787	implicit conversion loses integer precision: 'int' to 'short'	type_point lossHero(gpGame->sMapHeader.m_lossCondition.HeroX,	
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	1788	implicit conversion loses integer precision: 'int' to 'short'	gpGame->sMapHeader.m_lossCondition.HeroY,	
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	1789	implicit conversion loses integer precision: 'int' to 'short'	gpGame->sMapHeader.m_lossCondition.HeroZ);	
-uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	1809	variable 'placeholder' may be uninitialized when used here	placeStartingHero(placeholder);	
-uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2643	variable 'speechEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(speechEnd)	
-uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2646	variable 'textEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(textEnd)	
-uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2649	variable 'videoEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(videoEnd)	
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	1809	variable 'placeholder' may be uninitialized when used here	placeStartingHero(placeholder);	False positive. placeCrossoverHeroes returns on an empty placeholder vector. The first ascending loop assigns placeholder before checking m_heroId; the later fallback retains the last visited entry.
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2643	variable 'speechEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(speechEnd)	Retail bug. With no speech, 0x4891e3 sets speechDone and jumps over the timestamp store at 0x4891f2. On completion 0x489414 subtracts that stack slot.
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2646	variable 'textEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(textEnd)	False positive. No subtitle strip sets textDone and textEnd together (0x4891d0..0x4891d9). Finishing the strip stamps textEnd before setting textDone.
+uninitialized	-Wconditional-uninitialized	src/customcampaign.cpp	2649	variable 'videoEnd' may be uninitialized when used here	&& GameTime::ElapsedSince(videoEnd)	False positive. Missing video and end-of-playback both set videoDone and stamp videoEnd. Retail tests the completion flag at 0x489434 before subtracting the stamp at 0x489440.
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	2712	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_completeOrder);	
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	2713	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_index);	
 width	-Wimplicit-int-conversion	src/customcampaign.cpp	2807	implicit conversion loses integer precision: 'int' to 'signed char'	m_crossoverArrayIndex = scenario.m_index;	
@@ -268,8 +268,8 @@ sign	-Wsign-compare	src/drawing.cpp	878	comparison of integers of different sign
 sign	-Wsign-compare	src/drawing.cpp	884	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < hexes.size(); ++i) {	
 sign	-Wsign-compare	src/drawing.cpp	905	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < hexes.size(); ++i)	
 width	-Wimplicit-int-conversion	src/drawing.cpp	1385	implicit conversion loses integer precision: 'int' to 'unsigned short'	x, y, isFlipped, iColor);	
-uninitialized	-Wconditional-uninitialized	src/drawing.cpp	2046	variable 'x' may be uninitialized when used here	screen, x, y, false, (traits.m_flags >> 8) & 1);	
-uninitialized	-Wconditional-uninitialized	src/drawing.cpp	2046	variable 'y' may be uninitialized when used here	screen, x, y, false, (traits.m_flags >> 8) & 1);	
+uninitialized	-Wconditional-uninitialized	src/drawing.cpp	2046	variable 'x' may be uninitialized when used here	screen, x, y, false, (traits.m_flags >> 8) & 1);	Retail behavior. SpellEffect at 0x496a76 dispatches the placement nibble for overhead, centered, and hex effects. Other values branch at 0x496a88 past both coordinate calculations.
+uninitialized	-Wconditional-uninitialized	src/drawing.cpp	2046	variable 'y' may be uninitialized when used here	screen, x, y, false, (traits.m_flags >> 8) & 1);	Retail behavior. SpellEffect at 0x496a76 dispatches the placement nibble for overhead, centered, and hex effects. Other values branch at 0x496a88 past both coordinate calculations.
 sign	-Wsign-compare	src/editor/ArmyDlg.cpp	92	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; stack.m_typeCombo.GetItemData(index) != eCreatureNone; index++)	
 sign	-Wsign-compare	src/editor/ArmyDlg.cpp	142	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; _m_aStackData[stackNum].m_typeCombo.GetItemData(index) != eCreatureNone; index++)	
 sign	-Wsign-compare	src/editor/ArmyDlg.cpp	204	comparison of integers of different signs: 'DWORD' (aka 'unsigned long') and 'TCreatureType'	for (index = 0; typeCombo.GetItemData(index) != _m_army[stackNum].getCreatureType(); index++)	
@@ -292,7 +292,7 @@ sign	-Wsign-compare	src/editor/GameMap.cpp	1815	comparison of integers of differ
 sign	-Wsign-compare	src/editor/GameMap.cpp	2656	comparison of integers of different signs: 'int' and 'unsigned int'	if (n != loc.x())	
 sign	-Wsign-compare	src/editor/GameMap.cpp	2665	comparison of integers of different signs: 'int' and 'unsigned int'	if (n != loc.y())	
 sign	-Wsign-compare	src/editor/GameMap.cpp	2674	comparison of integers of different signs: 'int' and 'unsigned int'	if (n != layerNum)	
-uninitialized	-Wconditional-uninitialized	src/editor/GameMap.cpp	4027	variable 'pResult' may be uninitialized when used here	if (pResult == NULL)	
+uninitialized	-Wconditional-uninitialized	src/editor/GameMap.cpp	4027	variable 'pResult' may be uninitialized when used here	if (pResult == NULL)	Retail behavior. Invalid condition tags bypass selection of a result. The victory and loss readers at 0x4295a9 and 0x4297be take the default path directly to the pointer test with the hidden result argument in ECX.
 width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	166	implicit conversion loses integer precision: 'const int' to 'signed char'	writeValue<signed char>(stream, data.m_type);	
 width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	176	implicit conversion loses integer precision: 'const TArtifact' to 'signed char'	writeValue<signed char>(stream, data.m_aquireArtifact.m_artifact);	
 width	-Wimplicit-int-conversion	src/editor/GameMapHeader.cpp	183	implicit conversion loses integer precision: 'const TCreatureType' to 'unsigned char'	writeValue<unsigned char>(stream, data.m_accumulateCreature.m_creatureType);	
@@ -307,7 +307,7 @@ sign	-Wsign-compare	src/editor/HeroPrototypePropsGeneralPage.cpp	355	comparison 
 width	-Wimplicit-int-conversion	src/editor/MFCFileBuf.cpp	119	implicit conversion loses integer precision: 'int' to 'char'	*pptr() = c;	
 sign	-Wsign-compare	src/editor/MapEditWnd.cpp	503	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (!(extent.left() < cells.right && extent.top() < cells.bottom && extent.right() > cells.left	
 sign	-Wsign-compare	src/editor/MapEditWnd.cpp	504	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	&& extent.bottom() > cells.top))	
-uninitialized	-Wconditional-uninitialized	src/editor/MapEditWnd.cpp	538	variable 'runStart' may be uninitialized when used here	InvalidateRect(CRect(CPoint((runStart - _m_viewPos.x) * tileSize, y),	
+uninitialized	-Wconditional-uninitialized	src/editor/MapEditWnd.cpp	538	variable 'runStart' may be uninitialized when used here	InvalidateRect(CRect(CPoint((runStart - _m_viewPos.x) * tileSize, y),	False positive. The animated-cell scan writes runStart immediately before setting bInRun. Both the end-of-run and end-of-row invalidations require bInRun.
 sign	-Wsign-compare	src/editor/MapEditWnd.cpp	596	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	if (extent.left() < viewRect.left || extent.top() < viewRect.top || extent.right() > viewRect.right	
 sign	-Wsign-compare	src/editor/MapEditWnd.cpp	597	comparison of integers of different signs: 'unsigned int' and 'LONG' (aka 'long')	|| extent.bottom() > viewRect.bottom) {	
 sign	-Wsign-compare	src/editor/MapEditWnd.cpp	1028	comparison of integers of different signs: 'LONG' (aka 'long') and 'unsigned int'	if (cells.right > width)	
@@ -357,7 +357,7 @@ sign	-Wsign-compare	src/editor/random_object_placer.cpp	71	comparison of integer
 sign	-Wsign-compare	src/editor/random_object_placer.cpp	72	comparison of integers of different signs: 'unsigned int' and 'int'	for (loc.x(0); loc.x() < pMap->getWidth(); loc.x(loc.x() + 1)) {	
 sign	-Wsign-compare	src/editor/random_object_placer.cpp	114	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int row = 0; row < prototype->getHeight(); row++) {	
 sign	-Wsign-compare	src/editor/random_object_placer.cpp	117	comparison of integers of different signs: 'unsigned int' and 'int'	for (unsigned int col = 0; col < prototype->getWidth(); col++) {	
-uninitialized	-Wconditional-uninitialized	src/editor/random_object_placer.cpp	152	variable 'pRule' may be uninitialized when used here	pProperties->m_placementRule = pRule;	
+uninitialized	-Wconditional-uninitialized	src/editor/random_object_placer.cpp	152	variable 'pRule' may be uninitialized when used here	pProperties->m_placementRule = pRule;	Retail bug for a missing terrain/subtype prototype. h3maped 0x4af7f9 saves the last matching placement rule into [ebp-0x24]. The new prototype copies that slot at 0x4af876 even if the lookup never matched.
 sign	-Wsign-compare	src/editor/random_object_placer.cpp	194	comparison of integers of different signs: 'unsigned int' and 'int'	for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {	
 sign	-Wsign-compare	src/editor/random_object_placer.cpp	198	comparison of integers of different signs: 'unsigned int' and 'int'	for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {	
 width	-Wimplicit-int-conversion	src/event_record.cpp	35	implicit conversion loses integer precision: 'int' to 'signed char'	m_playerId = giCurPlayer;	
@@ -407,8 +407,8 @@ width	-Wimplicit-int-conversion	src/events.cpp	5949	implicit conversion loses in
 width	-Wimplicit-int-conversion	src/events.cpp	6021	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_winner);	
 width	-Wimplicit-int-conversion	src/events.cpp	6024	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_leftOwner);	
 width	-Wimplicit-int-conversion	src/events.cpp	6026	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, m_rightOwner);	
-uninitialized	-Wsometimes-uninitialized	src/events.cpp	6331	variable 'loser' is used uninitialized whenever 'if' condition is false	} else if (winner == 1) {	
-uninitialized	-Wsometimes-uninitialized	src/events.cpp	6331	variable 'winningPlayer' is used uninitialized whenever 'if' condition is false	} else if (winner == 1) {	
+uninitialized	-Wsometimes-uninitialized	src/events.cpp	6331	variable 'loser' is used uninitialized whenever 'if' condition is false	} else if (winner == 1) {	False positive for the combat result domain. The draw (-1) is handled separately. End combat sets the winner to either army side (0 or 1), and both arms assign the losing hero and winning player.
+uninitialized	-Wsometimes-uninitialized	src/events.cpp	6331	variable 'winningPlayer' is used uninitialized whenever 'if' condition is false	} else if (winner == 1) {	False positive for the combat result domain. The draw (-1) is handled separately. End combat sets the winner to either army side (0 or 1), and both arms assign the losing hero and winning player.
 width	-Wimplicit-int-conversion	src/events.cpp	6466	implicit conversion loses integer precision: 'int' to 'signed char'	*iWinner = pCombatInitMsg->m_winner;	
 width	-Wimplicit-int-conversion	src/findpath.cpp	228	implicit conversion loses integer precision: 'const int' to 'short'	type_point to(destX, destY, start.z);	
 sign	-Wsign-compare	src/findpath.cpp	379	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (middle >= queue.size())	
@@ -651,7 +651,7 @@ sign	-Wsign-compare	src/hero.cpp	752	comparison of integers of different signs: 
 width	-Wimplicit-int-conversion	src/hero.cpp	1170	implicit conversion loses integer precision: 'short' to 'unsigned char'	patrolX = mapX;	
 width	-Wimplicit-int-conversion	src/hero.cpp	1171	implicit conversion loses integer precision: 'short' to 'unsigned char'	patrolY = mapY;	
 sign	-Wsign-compare	src/hero.cpp	1225	comparison of integers of different signs: 'long' and 'unsigned int'	for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {	
-uninitialized	-Wconditional-uninitialized	src/hero.cpp	1439	variable 'artifact' may be uninitialized when used here	if (equipped[slot].type == artifact) {	
+uninitialized	-Wconditional-uninitialized	src/hero.cpp	1439	variable 'artifact' may be uninitialized when used here	if (equipped[slot].type == artifact) {	Retail behavior. DestroySiegeWeaponArtifact returns for catapult and assigns an artifact for ballista, tent and cart. Both DC 0x0cc2a8 and Mac 0x0f4ec0 leave the default arm without an assignment.
 width	-Wimplicit-int-conversion	src/hero.cpp	1452	implicit conversion loses integer precision: 'int' to 'short'	mana = remainingMana;	
 width	-Wimplicit-int-conversion	src/hero.cpp	1688	implicit conversion loses integer precision: 'int' to 'unsigned short'	unsigned short statValue = GetPrimarySkill(whichStat);	
 width	-Wimplicit-int-conversion	src/hero.cpp	2135	implicit conversion loses integer precision: 'int' to 'short'	Level = newLevel;	
@@ -661,7 +661,7 @@ width	-Wimplicit-int-conversion	src/hero.cpp	4647	implicit conversion loses inte
 width	-Wimplicit-int-conversion	src/hero.cpp	4735	implicit conversion loses integer precision: 'int' to 'short'	src->remove_backpack_artifact(index);	
 sign	-Wsign-compare	src/hero.cpp	4844	comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned int')	if (componentCount >= capacity) {	
 sign	-Wsign-compare	src/hero.cpp	4856	comparison of integers of different signs: 'int' and 'size_t' (aka 'unsigned int')	if (componentCount >= capacity - occupied) {	
-uninitialized	-Wconditional-uninitialized	src/hero.cpp	5943	variable 'bestSchool' may be uninitialized when used here	return bestSchool;	
+uninitialized	-Wconditional-uninitialized	src/hero.cpp	5943	variable 'bestSchool' may be uninitialized when used here	return bestSchool;	Spell mask contract. GetHighestSchool starts at mastery -1. Every set school bit for a normal spell has mastery 0..3 and selects a school; an empty mask has no selection.
 sign	-Wsign-compare	src/hero.cpp	6369	comparison of integers of different signs: 'int' and 'unsigned int'	for (slot = 0; slot < sizeof(equipped) / sizeof(equipped[0]); ++slot) {	
 width	-Wimplicit-int-conversion	src/hexcell.cpp	17	implicit conversion loses integer precision: 'int' to 'signed char'	armyGroup = none;	
 width	-Wimplicit-int-conversion	src/hexcell.cpp	18	implicit conversion loses integer precision: 'int' to 'signed char'	armyIndex = none;	
@@ -719,7 +719,7 @@ width	-Wimplicit-int-conversion	src/mapcell.cpp	2249	implicit conversion loses i
 width	-Wimplicit-int-conversion	src/mapcell.cpp	2251	implicit conversion loses integer precision: 'int' to 'short'	newPoint.x = x + g_shipyardOffsets[count][0];	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	2252	implicit conversion loses integer precision: 'int' to 'short'	newPoint.y = y + g_shipyardOffsets[count][1];	
 sign	-Wsign-compare	src/mapcell.cpp	2426	comparison of integers of different signs: 'int' and 'unsigned int'	if (readLittleEndianValue(infile, quantity) < sizeof(quantity))	
-uninitialized	-Wsometimes-uninitialized	src/mapcell.cpp	2455	variable 'disposition' is used uninitialized whenever switch default is taken	default:	
+uninitialized	-Wsometimes-uninitialized	src/mapcell.cpp	2455	variable 'disposition' is used uninitialized whenever switch default is taken	default:	Retail behavior. The monster record has five disposition codes. Both the DC and Mac switches leave disposition untouched for out-of-range input before storing the bitfield.
 sign	-Wsign-compare	src/mapcell.cpp	2461	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
 sign	-Wsign-compare	src/mapcell.cpp	2472	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(quantityRead))	
 sign	-Wsign-compare	src/mapcell.cpp	2498	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, charBuffer) < sizeof(charBuffer))	
@@ -901,7 +901,7 @@ width	-Wimplicit-int-conversion	src/rmg_support.cpp	217	implicit conversion lose
 width	-Wimplicit-int-conversion	src/rmg_terrain.cpp	543	implicit conversion loses integer precision: 'int' to 'unsigned short'	packed.m_terrain = tile.m_terrain;	
 width	-Wimplicit-int-conversion	src/rmg_terrain.cpp	544	implicit conversion loses integer precision: 'int' to 'unsigned short'	packed.m_frame = tile.m_frame;	
 sign	-Wsign-compare	src/rmg_voronoi.cpp	118	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (s32 edge = 0; edge < m_edges.size(); ++edge)	
-uninitialized	-Wconditional-uninitialized	src/sacrifice_window.cpp	907	variable 'available' may be uninitialized when used here	result = convert_with_commas(available);	
+uninitialized	-Wconditional-uninitialized	src/sacrifice_window.cpp	907	variable 'available' may be uninitialized when used here	result = convert_with_commas(available);	False positive. A negative group sets creatureType to eCreatureNone. Every path into the count-formatting arm has a valid group and has loaded its troop count into available.
 sign	-Wsign-compare	src/sacrifice_window.cpp	1082	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	> backpack_widgets.size();	
 width	-Wimplicit-int-conversion	src/sacrifice_window.cpp	1104	implicit conversion loses integer precision: 'long' to 'short'	current_hero->remove_backpack_artifact(slot);	
 sign	-Wsign-compare	src/sacrifice_window.cpp	1232	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = 0; i < artifact_offerings.size(); ++i)	
@@ -919,7 +919,7 @@ sign	-Wsign-compare	src/seerhut.cpp	101	comparison of integers of different sign
 sign	-Wsign-compare	src/seerhut.cpp	103	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (i == items.size() - 1)	
 width	-Wimplicit-int-conversion	src/seerhut.cpp	358	implicit conversion loses integer precision: 'int' to 'short'	short level = m_requiredLevel;	
 width	-Wimplicit-int-conversion	src/seerhut.cpp	729	implicit conversion loses integer precision: 'int' to 'short'	short id = m_defeatedHero;	
-uninitialized	-Wconditional-uninitialized	src/seerhut.cpp	750	variable 'defeatedHero' may be uninitialized when used here	defeatedHero->name);	
+uninitialized	-Wconditional-uninitialized	src/seerhut.cpp	750	variable 'defeatedHero' may be uninitialized when used here	defeatedHero->name);	False positive. The descending scan starts at kNumHeroes-1 and assigns defeatedHero before testing its order. Failing the search leaves the index -1 and skips all text formatting.
 width	-Wimplicit-int-conversion	src/seerhut.cpp	881	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(file, m_monsterId);	
 width	-Wimplicit-int-conversion	src/seerhut.cpp	1641	implicit conversion loses integer precision: 'int' to 'short'	short id = m_requiredHero;	
 width	-Wimplicit-int-conversion	src/seerhut.cpp	1861	implicit conversion loses integer precision: 'int' to 'unsigned char'	if (playerHasInfo(player) && m_quest) {	
@@ -1022,7 +1022,7 @@ width	-Wimplicit-int-conversion	src/townmgr.cpp	1567	implicit conversion loses i
 width	-Wimplicit-int-conversion	src/townmgr.cpp	1965	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[slot] = slot + TOWN_DWELLING_COUNT;	
 width	-Wimplicit-int-conversion	src/townmgr.cpp	1967	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[slot] = slot;	
 width	-Wimplicit-int-conversion	src/townmgr.cpp	4098	implicit conversion loses integer precision: 'int' to 'unsigned char'	type_monster_join_window monster_window(inHero, monsters, flags);	
-uninitialized	-Wconditional-uninitialized	src/townmgr.cpp	6345	variable 'extraId' may be uninitialized when used here	if (objects[m]->objId == extraId)	
+uninitialized	-Wconditional-uninitialized	src/townmgr.cpp	6345	variable 'extraId' may be uninitialized when used here	if (objects[m]->objId == extraId)	False positive. The branch admits only town hall, city hall or capitol. create_building returns those hall IDs unchanged; the switch selects the corresponding EXTRA_3, EXTRA_4 or EXTRA_5.
 width	-Wimplicit-int-conversion	src/townmgr.cpp	6399	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[q] = q + TOWN_DWELLING_COUNT;	
 width	-Wimplicit-int-conversion	src/townmgr.cpp	6401	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[q] = q;	
 width	-Wimplicit-int-conversion	src/townmgr.cpp	7863	implicit conversion loses integer precision: 'int' to 'unsigned char'	currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;	
