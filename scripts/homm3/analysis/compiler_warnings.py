@@ -310,7 +310,10 @@ def main(argv=None) -> int:
                                   mirror=str(mirror), mirror_patch_version=clang.PATCH_VERSION,
                                   mode="Manifest-derived clang-cl editor ABI/defines and SDK mirror; "
                                        "`-Weverything -Wsystem-headers -fsyntax-only`; unlimited errors/template notes.")
-        rows = commands(dict(data, unit=units), root, exe, [mirror, *Project(root).includes])
+        # The staged MFC headers are upper case (AFXWIN.H); Clang on Linux
+        # needs the lowercase mirror the editor database uses.
+        includes = [clang.lowercase_include(path, root) for path in Project(root).includes]
+        rows = commands(dict(data, unit=units), root, exe, [mirror, *includes])
         for unit, row in zip(units, rows):
             command = [a for a in row["arguments"] if a not in {"-Wno-everything", "/c"}]
             command[1:1] = ["/clang:" + option for option in CLANG_OPTIONS]
