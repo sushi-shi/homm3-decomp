@@ -453,7 +453,14 @@ def _bare_blocks(tree):
             # class/enum (`};` is caught by `;`), and file/namespace scope
             if not _in_function_body(src, at):
                 continue
-            out.append(Site(src.rel, src.line(at), src.text(at)))
+            # a lone `{` is named by its first statement line, so a review
+            # row can keep one block of a file
+            text, nxt = src.text(at), src.code.find("\n", at)
+            while text == "{" and nxt >= 0:
+                if src.text(nxt + 1):
+                    text = "{ " + src.text(nxt + 1)
+                nxt = src.code.find("\n", nxt + 1)
+            out.append(Site(src.rel, src.line(at), text))
     return out
 
 

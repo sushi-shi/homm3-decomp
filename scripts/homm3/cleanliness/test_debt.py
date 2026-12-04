@@ -88,6 +88,7 @@ class Tree(unittest.TestCase):
                                 "  if (x) {\n    c();\n  }\n}\n")
         row = self.sites("bare-blocks")
         self.assertEqual([s.line for s in row.sites], [4])
+        self.assertEqual([s.text for s in row.sites], ["{ int b = 1;"])
 
     def test_bool_returns(self):
         self.write("src/a.cpp",
