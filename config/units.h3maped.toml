@@ -92,6 +92,9 @@ zlib_o2_ml_gr_c_windows = [
   "/D_WINDOWS",
 ]
 
+# The game's Victor profiles (config/units.toml), NO_STRICT included: the
+# archive is the game's, and the define gives the VC6-header analysis VC5's
+# handle types without changing a VC5 object.
 victor_o2_ml_gd_windows = [
   "/nologo",
   "/c",
@@ -100,6 +103,7 @@ victor_o2_ml_gd_windows = [
   "/ML",
   "/Gd",
   "/D_WINDOWS",
+  "/DNO_STRICT",
 ]
 
 victor_kernels_o2_ogoff_ml_gd_windows = [
@@ -111,6 +115,7 @@ victor_kernels_o2_ogoff_ml_gd_windows = [
   "/ML",
   "/Gd",
   "/D_WINDOWS",
+  "/DNO_STRICT",
 ]
 
 editor_o1_ob2_gr_windows = [

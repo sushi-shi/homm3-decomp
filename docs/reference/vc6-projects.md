@@ -186,8 +186,9 @@ names show; our build spells that path by other means
    of build 8168, so their zlib members were the RTM compiler's too. Not
    changed here: the edit changes each object's `@comp.id` by design, and
    its effect is on the link's Rich region, which needs a whole-image link.
-3. **`/DNO_STRICT` is only in the game's Victor profiles**; the editors'
-   profiles of the same prebuilt objects lack it.
+3. **`/DNO_STRICT` was only in the game's Victor profiles.** Fixed: the
+   editors' profiles carry it now. All 28 Victor objects of the two editors
+   compile byte-identically with and without it.
 4. **`/FInew` and `/FIstring` are stand-ins**, as `config/units.toml` says:
    they model a header the original build put in front of those sources.
    As IDE settings they can only be typed options.
