@@ -356,19 +356,22 @@ public:
     // The exit button's id is DIALOG_RETURN_CLOSE; the rest of this
     // dialog's widgets sit in the 40/600/700/800/900 bands and stay
     // literal.
-    // The rank grid the rollover setter dispatches on: four category rows over
-    // eight player columns, so the hovered cell id (codeY) is category*10 plus
-    // the column. All four rows belong to the same source switch; the
-    // compiler selects ranges and jump tables for its dispatch.
+    // The best hero's primary-skill cells: SetupThievesGuild prints
+    // GetPrimarySkill(0..3) of each column's best hero in four rows, and
+    // the rollover and right-click arms show gStatNames[row] and
+    // gStatDesc[row]. Each row runs over the eight player columns (the
+    // attack row starts at 1, the others at row*10). All four rows belong
+    // to the same source switch; the compiler selects ranges and jump
+    // tables for its dispatch.
     enum {
-        RANK_A0 = 1, RANK_A1, RANK_A2, RANK_A3,
-        RANK_A4, RANK_A5, RANK_A6, RANK_A7,
-        RANK_B0 = 10, RANK_B1, RANK_B2, RANK_B3,
-        RANK_B4, RANK_B5, RANK_B6, RANK_B7,
-        RANK_C0 = 20, RANK_C1, RANK_C2, RANK_C3,
-        RANK_C4, RANK_C5, RANK_C6, RANK_C7,
-        RANK_D0 = 30, RANK_D1, RANK_D2, RANK_D3,
-        RANK_D4, RANK_D5, RANK_D6, RANK_D7,
+        BEST_HERO_ATTACK_P0 = 1, BEST_HERO_ATTACK_P1, BEST_HERO_ATTACK_P2, BEST_HERO_ATTACK_P3,
+        BEST_HERO_ATTACK_P4, BEST_HERO_ATTACK_P5, BEST_HERO_ATTACK_P6, BEST_HERO_ATTACK_P7,
+        BEST_HERO_DEFENSE_P0 = 10, BEST_HERO_DEFENSE_P1, BEST_HERO_DEFENSE_P2, BEST_HERO_DEFENSE_P3,
+        BEST_HERO_DEFENSE_P4, BEST_HERO_DEFENSE_P5, BEST_HERO_DEFENSE_P6, BEST_HERO_DEFENSE_P7,
+        BEST_HERO_POWER_P0 = 20, BEST_HERO_POWER_P1, BEST_HERO_POWER_P2, BEST_HERO_POWER_P3,
+        BEST_HERO_POWER_P4, BEST_HERO_POWER_P5, BEST_HERO_POWER_P6, BEST_HERO_POWER_P7,
+        BEST_HERO_KNOWLEDGE_P0 = 30, BEST_HERO_KNOWLEDGE_P1, BEST_HERO_KNOWLEDGE_P2, BEST_HERO_KNOWLEDGE_P3,
+        BEST_HERO_KNOWLEDGE_P4, BEST_HERO_KNOWLEDGE_P5, BEST_HERO_KNOWLEDGE_P6, BEST_HERO_KNOWLEDGE_P7,
         // The two portrait rows the right-click opens into a detail view: one
         // hero and one creature cell per player column.
         HERO_P0 = 0x2ee, HERO_P1, HERO_P2, HERO_P3,

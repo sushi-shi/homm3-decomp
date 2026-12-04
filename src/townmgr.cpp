@@ -2761,20 +2761,20 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
             g_creatureArmies[codeY - CREATURE_P0].m_armies[
                 g_creatureWidgetMap1[codeY - CREATURE_P0]], 2));
         break;
-    case RANK_A0: case RANK_A1: case RANK_A2: case RANK_A3:
-    case RANK_A4: case RANK_A5: case RANK_A6: case RANK_A7:
+    case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
+    case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
         sprintf(gText, gStatNames[0]);
         break;
-    case RANK_B0: case RANK_B1: case RANK_B2: case RANK_B3:
-    case RANK_B4: case RANK_B5: case RANK_B6: case RANK_B7:
+    case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
+    case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
         sprintf(gText, gStatNames[1]);
         break;
-    case RANK_C0: case RANK_C1: case RANK_C2: case RANK_C3:
-    case RANK_C4: case RANK_C5: case RANK_C6: case RANK_C7:
+    case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
+    case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
         sprintf(gText, gStatNames[2]);
         break;
-    case RANK_D0: case RANK_D1: case RANK_D2: case RANK_D3:
-    case RANK_D4: case RANK_D5: case RANK_D6: case RANK_D7:
+    case BEST_HERO_KNOWLEDGE_P0: case BEST_HERO_KNOWLEDGE_P1: case BEST_HERO_KNOWLEDGE_P2: case BEST_HERO_KNOWLEDGE_P3:
+    case BEST_HERO_KNOWLEDGE_P4: case BEST_HERO_KNOWLEDGE_P5: case BEST_HERO_KNOWLEDGE_P6: case BEST_HERO_KNOWLEDGE_P7:
         sprintf(gText, gStatNames[3]);
         break;
     case DIALOG_RETURN_CLOSE:
@@ -2817,18 +2817,18 @@ int TThievesGuildWindow::WindowHandler(message& msg)
             if (msg.codeY <= 37) {
                 if (msg.codeY < 30) {
                     switch (msg.codeY) {
-                    case RANK_A0: case RANK_A1: case RANK_A2: case RANK_A3:
-                    case RANK_A4: case RANK_A5: case RANK_A6: case RANK_A7:
+                    case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
+                    case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
                         NormalDialog(gStatDesc[0], NORMAL_DIALOG_POPUP, -1, -1,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
-                    case RANK_B0: case RANK_B1: case RANK_B2: case RANK_B3:
-                    case RANK_B4: case RANK_B5: case RANK_B6: case RANK_B7:
+                    case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
+                    case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
                         NormalDialog(gStatDesc[1], NORMAL_DIALOG_POPUP, -1, -1,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
-                    case RANK_C0: case RANK_C1: case RANK_C2: case RANK_C3:
-                    case RANK_C4: case RANK_C5: case RANK_C6: case RANK_C7:
+                    case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
+                    case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
                         NormalDialog(gStatDesc[2], NORMAL_DIALOG_POPUP, -1, -1,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
@@ -8182,7 +8182,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x18c, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + RANK_A0, 2, 0, 8));
+                font::PRIMARY, column + BEST_HERO_ATTACK_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -8190,7 +8190,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x197, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + RANK_B0, 2, 0, 8));
+                font::PRIMARY, column + BEST_HERO_DEFENSE_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -8198,7 +8198,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x1a2, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + RANK_C0, 2, 0, 8));
+                font::PRIMARY, column + BEST_HERO_POWER_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
