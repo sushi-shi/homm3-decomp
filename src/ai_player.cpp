@@ -2527,23 +2527,24 @@ VA(0x0042d690, 0xE1)
 DC_ADDRESS(0x032288, 0x70)
 MAC_ADDRESS(0x030ca8, 0xa4)
 void type_AI_creature_purchaser::do_purchase(
-    armyGroup* newArmy, short newMorale, armyGroup* newAdjacentArmy,
-    long* const newFunds, bool allowTrade,
+    armyGroup* new_army, short new_morale, armyGroup* new_adjacent_army,
+    long* const new_funds, bool allow_trade,
     unsigned char newHasAngelicAlliance)
 {
-    HOMM3_RELEASE_VERIFY(newArmy != NULL);
-    HOMM3_RELEASE_VERIFY(newFunds != NULL);
-    army = newArmy;
-    adjacent_army = newAdjacentArmy;
-    morale = newMorale;
-    funds = newFunds;
+    army = new_army;
+    adjacent_army = new_adjacent_army;
+    morale = new_morale;
+    funds = new_funds;
     m_hasAngelicAlliance = newHasAngelicAlliance;
 
-    AI_consolidate_army(*newArmy);
-
+    // Mac 0x30cd8 loads the stored army. DC ai_player.cpp:2639 assigns
+    // the purchase result inside the loop and tests it on line 2640.
+    AI_consolidate_army(*army);
     dump_extra_creature();
+    long purchase;
     do {
-    } while (do_best_purchase(allowTrade) > 0);
+        purchase = do_best_purchase(allow_trade);
+    } while (purchase > 0);
 
     for (short source = 0; source < creatures.size(); ++source)
         *creatures[source].ptr = creatures[source].number;

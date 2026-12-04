@@ -211,9 +211,9 @@ protected:
     std::vector<type_creature_source> creatures;
 
 public:
-    void do_purchase(armyGroup* newArmy, short newMorale,
-                     armyGroup* newAdjacentArmy, long* const newFunds,
-                     bool allowTrade,
+    void do_purchase(armyGroup* new_army, short new_morale,
+                     armyGroup* new_adjacent_army, long* const new_funds,
+                     bool allow_trade,
                      unsigned char newHasAngelicAlliance);
     long get_purchase_value(const armyGroup* newArmy, short newMorale,
                             const armyGroup* newAdjacentArmy,
