@@ -218,6 +218,26 @@ void type_quest::load(TAbstractFile* file, int version)
 // statement plus one anywhere after the first destructor. One alone, or any
 // placed before the first destructor, does not. The body is below the
 // 1000-unit floor, so caller cost (braces, locals) cannot substitute.
+// 2026-12-04: the "three sites of 79..196, one per reader call" are the
+// reader calls themselves if readLengthPrefixedString's body is saved in
+// this unit: C2 budget-tests and charges a saved string-returning body and
+// still emits the call (as it does for getTimeLimitText). Its body costs
+// 193 (182 with a conditional expression; both byte-exact), inside the
+// window. Defined `inline` in hero.h, load and loadFromMap are both exact
+// and Mac stays exact. Not adopted: an ordinary function is saved only
+// below 175 and only in its own unit, so this needs a header `inline`, and
+// with the body visible everywhere its other callers move: SCampaign::load
+// 99.02 -> 90.77 (its tail tolerates a charge of at most 40),
+// game::readMapHeroSetups 100 -> 92.49 (at most 154), NewSMapHeader::Read
+// 100 -> 94.46 (one more site divides its bitset copy's budget),
+// ScenarioStruct::read 95.83 -> 52.84, against CampaignHeaderStruct::load
+// 88.80 -> 93.15 and readMapPlayerSlot 96.59 -> 97.93 (whose call
+// differences close completely at a cost of 60..158 and 41..177). All 19
+// Mac sites call the one shared reader, and Windows passes it the result in
+// ECX and the file in EDX (a free or static function, not a file member).
+// No spelling of the reader 30 tuples lighter keeps its bytes: cppMin
+// (81.99%), dest = std::copy (69.87%), memcpy (27.04%), a direct read
+// (81.60%), an inline chunk-copy template (cost 115, 82.71%).
 VA(0x0056ce50, 0x11E)
 MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from all eight leaf LoadFromMaps, retail-only
 void type_quest::loadFromMap(TAbstractFile* file)

@@ -2472,6 +2472,44 @@ candidate site to C2's divisor even when it expands to nothing new:
   (89.90% -> 90.91%). Measure each site; a by-value temporary is a real
   codegen fact, not budget noise.
 
+### A saved body is charged even where its call stays (2026-12-04)
+
+The save cliff has a second consequence, on the far side of the call. C2
+does not substitute some saved bodies: a function that returns a class
+object through the hidden pointer and owns destructible locals
+(`type_quest::getProgressDialogText`, `getTimeLimitText`, flags `0x56a`)
+passes the budget test, **has its cost subtracted from the caller's budget**
+and is still emitted as a call. The whole-unit trace shows the charge as the
+budget step at the next site (913 -> 796 past a 117-unit getter whose call
+remains). The site also counts in `remaining` for every earlier sibling.
+
+So a retail call to an ordinary function says nothing about whether that
+function was a candidate. One brace pair decides it:
+`type_skill_quest::skillRequirementText` (0x56dfa0) cost 176 with its
+single-statement `if` braced and 174 without. Its own bytes are the same.
+At 176 the body is never saved, its two callers see no site and no charge,
+and both miss retail's decisions; at 174 each call is charged 174:
+
+- `type_skill_quest::setDefaultText` (0x56e0d0, 49.31 -> 100): the second
+  `assign(str, pos, n)` sits at (949 - 174) / 3 = 258 < 307 and stays a
+  call. Two earlier lanes had read the same window (41..645 charged before
+  the second assignment) as "a missing free site" and as a duplicated
+  accessor.
+- `type_skill_quest::doProgressDialog` (0x56dad0, 88.95 -> 100): the
+  site and its charge leave both expanded copies of the shared dialog helper
+  under the vector allocator constructor's 51.
+
+Before looking for missing sites or accessors in a caller, list the
+functions it calls out of line that are defined earlier in the same unit
+(or `inline`, or file-`static`) and read their costs with `homm3 vc6 cb`:
+a callee at 175..180 is one brace pair, one for-init counter or one named
+local away from being a charged candidate, and a callee at 170..174 one
+such edit away from not being one. Every brace still needs its evidence
+(a Dreamcast scope pair where one exists; here the class is Complete-only
+and Mac's exact body is brace-blind, so the two callers' retail decisions
+are the evidence, and the loop's own braces stay undecided: 172 is exact
+too).
+
 ### The retained final `string::assign` has no shared cause
 
 Five callers keep `basic_string::assign(str, pos, n)` (cost 307) out of line
