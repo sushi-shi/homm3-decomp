@@ -630,8 +630,12 @@ def derive(log=print, want_suggestions=False):
     # the image's own units spell their addresses in VA()/DATA(); their
     # placements are suggestions for that source, never table rows. A unit
     # the game or another image owns is shared.
+    # The game's sources are the label step's (`_game_sources`): the game
+    # also compiles the map editor's random_object_placer.cpp, but that
+    # file's VA() claims are the map editor's own.
     from homm3.core import images
-    shared_sources = {u["source"] for u in manifest.units(paths.manifest("game"))}
+    from homm3.retail_labels.source import _game_sources
+    shared_sources = set(_game_sources())
     shared_sources |= {u["source"] for u in units
                        if images.foreign(paths.ROOT / u["source"], paths.ROOT)}
     owned = {u["unit"] for u in units if u["source"] not in shared_sources}
