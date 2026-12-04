@@ -373,14 +373,26 @@ def native_crt_linker(link: Path) -> Path:
     return copy
 
 
+#: The directory, beside the candidate, of the vendor import libraries the
+#: game link builds (homm3.build.import_libraries).
+VENDOR_IMPORTS = "imports"
+
+
+def link_options(base: str) -> list[str]:
+    """The options of every link besides its output names: retail's
+    subsystem and image base, and no incremental link."""
+    return ["/NOLOGO", "/SUBSYSTEM:WINDOWS", f"/BASE:{base}", "/INCREMENTAL:NO"]
+
+
 def game_objects(objs_dir: Path | None = None) -> tuple[dict[str, Path], dict[str, list[str]]]:
     """({unit: object} linked as objects, {library: [units]} archived), in
-    manifest order; a unit's `library` key names its archive."""
+    manifest order; a unit's `library` key names its archive. Reads the
+    selected image's manifest at call time."""
     from homm3 import manifest
     objs_dir = Path(objs_dir or _image_path("build/objdiff/base"))
     objects: dict[str, Path] = {}
     libraries: dict[str, list[str]] = {}
-    for unit in manifest.units():
+    for unit in manifest.units(HOMM3_DIR / _image_path("config/units.toml")):
         name = unit["unit"]
         if unit.get("library"):
             libraries.setdefault(unit["library"], []).append(name)
@@ -574,13 +586,12 @@ def main(argv: list[str] | None = None) -> int:
         from homm3.build.import_libraries import build_vendor_libraries
         from homm3.core.common import load_image
         vendor = {path.name.lower(): path for path in build_vendor_libraries(
-            load_image()[0].data, out.parent / "imports")}
+            load_image()[0].data, out.parent / VENDOR_IMPORTS)}
 
     rsp_lines = [
         f'/OUT:"{winepath_w(out)}"',
         f'/MAP:"{winepath_w(mapf)}"',
-        "/NOLOGO", "/SUBSYSTEM:WINDOWS",
-        f"/BASE:{args.base}", "/INCREMENTAL:NO",
+        *link_options(args.base),
     ]
     if study:
         objs = collect_objs(args)

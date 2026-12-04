@@ -1,0 +1,74 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+# Reconstructed by `homm3 projects write` (homm3.projects) from the build's unit
+# manifests and the recovered retail link lines. Not the original file:
+# docs/reference/vc6-projects.md says what is evidenced and what is convention.
+
+###############################################################################
+
+Project: "Campaign Editor"=".\campaign_editor\Campaign Editor.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name ResourceManager
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "Heroes3"=.\Heroes3.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Map Editor"=".\editor\Map Editor.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name ResourceManager
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "ResourceManager"=.\ResourceManager.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

@@ -1,0 +1,28 @@
+# The hand-written part of the reconstructed Visual C++ 6 workspace
+# (homm3.projects, docs/reference/vc6-projects.md). Everything else in the
+# generated .dsw/.dsp files is read from the build's own files: the unit
+# manifests (config/units*.toml), config/project.toml and the retail link
+# lines (homm3.build.link). These names are what a .dsp needs and the build
+# does not hold.
+
+# The workspace file: `Heroes3.dsw` is in the screenshot of the original
+# source archive, beside the folders CampaignEditor, Editor, Game and
+# ResourceManager.
+workspace = "Heroes3"
+
+# Image key (config/project.toml) -> project name. "Map Editor" and
+# "Campaign Editor" are AppWizard's: it names the application's source after
+# the project, and retail compiled `Editor\Map Editor.cpp` and
+# `CampaignEditor\Campaign Editor.cpp` (docs/reference/editor-link.md). The
+# game's project name is not recovered; "Heroes3" is the workspace's name
+# and the executable's.
+[project]
+game = "Heroes3"
+h3maped = "Map Editor"
+h3ccmped = "Campaign Editor"
+
+# Manifest `library` key -> project name, for an archive the workspace
+# builds. The editors' `Libraries` archive is retail's
+# `Libraries\ResourceManager\` directory, the archive's ResourceManager folder.
+[library]
+Libraries = "ResourceManager"

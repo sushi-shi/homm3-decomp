@@ -187,6 +187,15 @@ Subcommands
         `homm3 verify link-diff` compares it with retail region by region
         against config/link_diff.tsv; `homm3 build` gates on it.
 
+  projects <write|check [--order]|export>
+        The reconstructed Visual C++ 6 workspace (homm3.projects): `write`
+        generates src/Heroes3.dsw and one .dsp per project from the unit
+        manifests and the retail link lines; `check` fails when the files
+        on disk are not the generator's output or evaluate to another
+        compiler or link line than the configured build runs, and with
+        --order lists the units whose file name does not sort into retail's
+        object slot. docs/reference/vc6-projects.md.
+
   clean [--out DIR] [--constructs] [--verify [--unit [IMAGE:]UNIT ...]] [--publish BRANCH]
         Derive the clean source tree (homm3.clean): every source and header
         the three images compile, with the decomp machinery resolved to its
@@ -472,6 +481,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.null_constants", *argv[1:])
     if argv and argv[0] == "clean":
         return run_module("homm3.clean", *argv[1:])
+    if argv and argv[0] == "projects":
+        return run_module("homm3.projects", *argv[1:])
 
     ap = argparse.ArgumentParser(
         prog="homm3", description=__doc__,
@@ -620,6 +631,10 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("clean", add_help=False,
                    help="derive the clean source tree without decomp machinery "
                         "(homm3 clean --help)")
+
+    sub.add_parser("projects", add_help=False,
+                   help="the reconstructed Visual C++ 6 workspace and project files "
+                        "(homm3 projects --help)")
 
     p = sub.add_parser("distclean", help="nuke build/ + stray root artifacts")
     p.set_defaults(fn=cmd_distclean)

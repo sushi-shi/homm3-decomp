@@ -2,6 +2,7 @@
 
 - [`project.toml`](project.toml): pinned executable inputs, toolchain and build settings.
 - [`units.toml`](units.toml): source units, modules and compiler profiles.
+- [`vc6-projects.toml`](vc6-projects.toml): the workspace and project names of the reconstructed Visual C++ 6 project files (`homm3 projects`); everything else in them is read from the build.
 - [`match_baseline.tsv`](match_baseline.tsv): generated per-function CUR/MAX/HIST ledger.
 - [`retail/data-extents.tsv`](retail/data-extents.tsv): reviewed retail data extents and boundary evidence; source annotations continue to own names.
 

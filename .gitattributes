@@ -1,0 +1,3 @@
+# Developer Studio project files are CRLF; the IDE rejects any other form.
+*.dsp -text
+*.dsw -text
