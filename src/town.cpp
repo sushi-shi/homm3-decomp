@@ -1644,18 +1644,20 @@ static unsigned char check_shipyard_square(town* current_town, long x, long y)
 }
 
 // E:\gamedcs\town.cpp:2084
-// DC opens three scopes from line 2089: the for, its body and the braced
-// if body at line 2090.
+// DC records three scopes here and no more: the for statement and the if
+// statement, coincident at line 2089, and the if's arm at line 2090. A
+// braced body adds a block that coincides with its statement's scope
+// (docs/matching/dc-line-tables.md), so neither body is braced. Lines
+// 2087, 2089 and 2090 are the copy, the test and the update; VC6's bytes
+// are the same with or without the braces in all three expansions.
 DC_ADDRESS(0x168494, 0x6e)
 MAC_ADDRESS(0x1b66f4, 0x104)
 void town::update_full_building_mask()
 {
     full_building_mask = populationMask;
-    for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-        if (HasBuilding(i, false)) {
+    for (int i = 0; i < MAX_BUILDING_TYPE; i++)
+        if (HasBuilding(i, false))
             full_building_mask |= included_buildings[townType][i];
-        }
-    }
 }
 
 // E:\gamedcs\town.cpp:2097
