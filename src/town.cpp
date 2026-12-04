@@ -940,7 +940,16 @@ void town::destroy_extra_capitol()
 }
 
 // Dreamcast town.cpp:2087 copies the mask before the building loop.
-// VC6's expansion here changes which half of the 64-bit mask stays in EBX.
+// VC6's expansion here changes which half of the 64-bit mask stays in EBX:
+// retail ANDs each loaded bit half with the mask (the low half reloaded, the
+// high half in EBX), this source ANDs a copy of the mask with the bit, the
+// operand choice docs/vc6/regalloc.md records for HasBuilding chains.
+// Dreamcast's scopes and rows give the statement shapes below: unbraced
+// arms at lines 1353/1355, 1367 and 1385 (one scope each), a braced body at
+// 1378 (a coincident pair), and the cell fetched on line 1372 before
+// ConvertObject on 1373. All are byte-neutral under VC6, as are a bool or
+// initialised form of the three leading locals and the helper's loop index
+// declared outside the for or as long (99.58% in every case).
 // E:\gamedcs\town.cpp:1340
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
@@ -956,11 +965,10 @@ type_building_id town::BuildBuilding(int buildingId,
 
     if (SetBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
         if (gpGame->sSetup.difficulty >= 2
-            || gpGame->is_human_ally(playerOwner)) {
+            || gpGame->is_human_ally(playerOwner))
             builtThisTurn = 1;
-        } else {
+        else
             builtThisTurn = 2;
-        }
     }
 
     update_full_building_mask();
@@ -969,23 +977,23 @@ type_building_id town::BuildBuilding(int buildingId,
         mageLevel = buildingId + 1;
         set_spells_available();
     }
-    if (townType == TOWN_TOWER && buildingId == EXTRA_1_ID) {
+    if (townType == TOWN_TOWER && buildingId == EXTRA_1_ID)
         set_spells_available();
-    }
     GiveSpells(NULL);
 
     if ((IsCapitol() && !hadCapitol)
         || (IsCastle() && !hadFort))
     {
-        gpGame->ConvertObject(gpGame->worldMap.cell(mapX, mapY, mapZ));
+        NewmapCell* cell = gpGame->worldMap.cell(mapX, mapY, mapZ);
+        gpGame->ConvertObject(cell);
     }
-    if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown())
+    if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown()) {
         CheckEndGame(0);
+    }
 
     if (townType == TOWN_TOWER) {
-        if (buildingId == EXTRA_0_ID) {
+        if (buildingId == EXTRA_0_ID)
             gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, 0);
-        }
         if (buildingId == HOLY_GRAIL_ID) {
             gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
                                   MAP_WIDTH, 0);
