@@ -348,8 +348,9 @@ public:
     DC_ADDRESS(0x0bd13c, 0x48)
     static CGameTransmitMainMsg* CreateMsg(unsigned long maxSize)
     {
-        // DC netmsg.h:325..333 records pTemp first, then pMsg; neither the
-        // removed `size` local nor a direct typed allocation exists there.
+        // DC netmsg.h:325 allocates a header plus payload through the scalar
+        // operator new (??2 at 0x0bd14a). The byte buffer is zeroed before
+        // the message subtype is assigned.
         unsigned char* pTemp = static_cast<unsigned char*>(
             ::operator new(sizeof(CGameTransmitMainMsg) + maxSize));
         memset(pTemp, 0, sizeof(CGameTransmitMainMsg) + maxSize);

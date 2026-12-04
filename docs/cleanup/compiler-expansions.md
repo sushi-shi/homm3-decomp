@@ -17,12 +17,10 @@ review against Dreamcast and Mac, not proof.
 
 - Native evidence (a Dreamcast `new`/`delete`/initializer-list shape, its
   line layout, a Mac call) decides the construct.
-- A rewrite is kept when the function keeps its MAX; an exact function stays
-  exact. If no natural variant holds 100%, the transcription stays with a
-  comment naming the construct and
-  `// FLAGGED FOR CLEANUP (accepted for 100%): compiler expansion written out to keep an exact function exact.`
-- A non-exact function's rewrite is adopted on native evidence even if its
-  score drops (MAX resets; HIST keeps the peak).
+- Keep an evidenced language or library construct through a score change.
+  Measure the affected callers under their own VC6 profiles. Where native
+  evidence has no corresponding source construct, retain the observed
+  operation and record the reason beside it.
 
 ## Census (2026-12-04, base af38461a9)
 
@@ -30,7 +28,7 @@ review against Dreamcast and Mac, not proof.
 | --- | --- | ---: | --- |
 | new | `p = new unsigned char[n]; if (p) ...` | 6 | Natural: the original's own null checks after a byte-block `new` (Bitmap24Bit, Bitmap816, CSpriteFrame, TFileVersionInfo). No allocate + null-test + constructor expansion exists. |
 | new | default `new T` then `if (p) p->Init(...)`; `operator new(n) ? init : 0` | 0 | - |
-| delete | explicit destructor call | 2 | Editor `TArray` placement-destroy (`p->~T()`): container code. ObjectSprites `TInitializer::~TInitializer` destroys and placement-constructs `apObjectSprite` to release its storage: a programmer's idiom, kept (the `vector<>().swap(...)` alternative measures 23.11). |
+| delete | explicit destructor call | 2 | Editor `TArray` placement-destroy (`p->~T()`): container code. Loki ObjectSprites 0x81771da invokes the vector destructor on 0x8509690 and 0x81771ee calls placement new on the same address. Both source operations are explicit. |
 | delete | `::operator delete(buf)` | 17 | Ten releases now use the unsigned-byte array owned by the player address or a compound-address builder. Seven raw releases remain at the SDK descriptor and untyped player/group-data interfaces. |
 | guard | `if (!(g & 1)) { g \|= 1; ... }` | 0 | The 88 VC6 guards in the tree are `DATA_COMPGEN_GUARD` claims on local statics (lane N2 converted philai's `iLastFrameRateTimer`). |
 | guard | `if (!flag) { flag = 1; ... }` | 11 | Real program flags: re-entrancy (`gbInPollSound`, `bInShutDown`, `g_inMemError`), lazy loads (`loadBar`, `mainBack`, editor cursors and clipboard format), `g_coInitialized`, `lastActiveUpdate`, `g_tavernHero`. |
@@ -43,7 +41,7 @@ review against Dreamcast and Mac, not proof.
 | conversion | `c ? 1 : 0` | 21 | Idiomatic stores into int fields; left. |
 | eh | try-level/unwind locals | 0 | - |
 | eh | `__asm` | 3 | victor_pcx_kernels.cpp: the Victor library's hand-written kernels, not compiler output. |
-| loop | `if (c) { do ... while (c') }` | 4 | Rewritten or flagged (below). |
+| loop | `if (c) { do ... while (c') }` | 4 | All four former guarded loop transcriptions now use head-tested loops. |
 | loop | counter set, then `do ... while (counter < n)` | 6 | Blitter and outline loops with real do/while semantics; hero's component loop is a recorded probe (do/while on purpose). |
 | loop | range test of a switch value before the switch | 9 | Real early-outs (`if (id < 0) return -1;` in convertID2HelpID and similar). |
 
@@ -89,3 +87,25 @@ construction, minus the reviewed natural ones: `new/*+if-init`, `new/new+init`,
 `ctor/ctor-call-stmt`, `conversion/null-guarded-adjust`, `conversion/not-not`,
 `conversion/ftol`, `eh/state-local`, and `loop/if-do-while` sites without a
 `FLAGGED FOR CLEANUP` comment in the function. The two explicitly flagged loop expansions above have been removed.
+
+## Remaining native constructs
+
+The integrated source's compiler-shaped census returns zero rows after
+refreshing the four original guarded-loop owners and the shared RMG/blitter
+units. The refreshed RMG trees still report clang diagnostics but include
+the reviewed functions in both images. Native comparisons and direct source
+inspection cover the four surviving textual guard/do pairs:
+
+- `Process1WindowsMessage` blocks on GetMessage while the local window is
+  minimized. A non-minimized empty queue leaves the outer message pump.
+- `TSingleSelectionWindow::GetHeroFace` selects direction before stepping
+  at least once. Its loop tests whether the resulting portrait is taken.
+- The two sprite blitter pairs choose opaque or alpha blending before
+  consuming a run. Their loop counts come from the RLE command, separate
+  from the alpha test.
+
+The seven remaining DirectPlay releases accompany raw SDK descriptors or
+the untyped group/player-data interface. The load dialog takes player
+version data into `auto_ptr<int>`. Dreamcast's packet factory likewise
+calls scalar operator new at 0x0bd14a for the header plus variable payload.
+The existing code preserves these distinct ownership contracts.

@@ -50,6 +50,8 @@ TInitializer::~TInitializer()
         if (*ppSprite != NULL)
             ResourceManager::Dispose(const_cast<CSprite*>(*ppSprite));
     }
+    // Loki 0x81771da destroys the vector at 0x8509690, then 0x81771ee
+    // calls placement new on that same address.
     apObjectSprite.~vector<const CSprite*>();
     new (&apObjectSprite) vector<const CSprite*>();
 }
