@@ -734,16 +734,8 @@ VA(0x00577880, 0xC2)
 MAC_ADDRESS(0x16e61c, 0xa4)
 unsigned char CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    {
-        unsigned char flag;
-        infile->read(&flag, 1);
-        m_flag = flag != 0;
-    }
-    {
-        int number;
-        infile->read(&number, 4);
-        m_nbr = number;
-    }
+    m_flag = readValue<unsigned char>(infile) != 0;
+    m_nbr = readValue<int>(infile);
     return m_headerInfo.read(infile);
 }
 
@@ -8739,16 +8731,15 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
     if (m_commonGameContext != 0)
         return;
 
-    { for (int pos = 0; pos < kNumPlayers; pos++) {
-            if (gpGame->sSetup.playerPos[pos] >= 0) {
-                CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(pos);
-                if (!player)
-                    player = m_players.GetCompPlayerInPos(pos);
-                if (player && GetDisplayTown(pos) == TOWN_CONFLUX) {
-                    player->m_townIndex = eTownNeutral;
-                    // Mac 0:0x1863d8 passes the stored town, not a literal.
-                    UpdateTown(pos, H3_ENUM_DECODE(TTownType, player->m_townIndex), 0);
-                }
+    for (int pos = 0; pos < kNumPlayers; pos++) {
+        if (gpGame->sSetup.playerPos[pos] >= 0) {
+            CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(pos);
+            if (!player)
+                player = m_players.GetCompPlayerInPos(pos);
+            if (player && GetDisplayTown(pos) == TOWN_CONFLUX) {
+                player->m_townIndex = eTownNeutral;
+                // Mac 0:0x1863d8 passes the stored town, not a literal.
+                UpdateTown(pos, H3_ENUM_DECODE(TTownType, player->m_townIndex), 0);
             }
         }
     }
@@ -8768,10 +8759,9 @@ int TSingleSelectionWindow::getCommonGameVersion()
 {
     std::bitset<4> features = ~std::bitset<4>();
     CNetPlayerHandlerPlayer* player = m_players.m_humanPlayers;
-    { for (int i = kNumPlayers; i != 0; i--, player++) {
-            if (player->dpid)
-                features &= g_gameContextFeatures[player->m_version];
-        }
+    for (int i = kNumPlayers; i != 0; i--, player++) {
+        if (player->dpid)
+            features &= g_gameContextFeatures[player->m_version];
     }
 
     int level = 3;

@@ -1311,22 +1311,16 @@ TTownScreenWindow::TTownScreenWindow()
     button* control = new button(744, 414, 48, 16, 152, "iam014.def",
                              0, 1, false, 0, 2);
     Widgets.push_back(control);
-    {
-        button* control = new button(744, 526, 48, 16, 153, "iam015.def",
-                                 0, 1, false, 0, 2);
-        Widgets.push_back(control);
-    }
-    {
-        button* control = new button(744, 382, 48, 30, 154, "tsbtns.def",
-                                 0, 1, false, 32, 2);
-        Widgets.push_back(control);
-    }
-    {
-        button* control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
-                                 "tsbtns.def", 4, 5, true, 28, 2);
-        control->set_hotkey(KEYCODE_ESCAPE);
-        Widgets.push_back(control);
-    }
+    control = new button(744, 526, 48, 16, 153, "iam015.def",
+                         0, 1, false, 0, 2);
+    Widgets.push_back(control);
+    control = new button(744, 382, 48, 30, 154, "tsbtns.def",
+                         0, 1, false, 32, 2);
+    Widgets.push_back(control);
+    control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
+                         "tsbtns.def", 4, 5, true, 28, 2);
+    control->set_hotkey(KEYCODE_ESCAPE);
+    Widgets.push_back(control);
 
     Widgets.push_back(new bitmapBackedTextWidget(
         7, 555, 734, 19, NULL,

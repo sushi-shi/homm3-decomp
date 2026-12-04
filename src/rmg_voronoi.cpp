@@ -196,17 +196,13 @@ TRmgHalfEdge* TRmgVoronoi::locate(TRmgPoint point)
 {
     TRmgHalfEdge* edge = m_startingEdge;
     for (;;) {
-        {
-            TRmgPoint origin = edge->m_sitePosition;
-            if (point == origin)
-                break;
-        }
-        {
-            TRmgPoint destination = edge->m_twin->m_sitePosition;
-            if (point == destination) {
-                edge = edge->m_twin;
-                break;
-            }
+        TRmgPoint origin = edge->m_sitePosition;
+        if (point == origin)
+            break;
+        TRmgPoint destination = edge->m_twin->m_sitePosition;
+        if (point == destination) {
+            edge = edge->m_twin;
+            break;
         }
         if (isRmgPointRightOfEdge(point, edge)) {
             edge = edge->m_twin;
@@ -327,16 +323,12 @@ MAC_ADDRESS(0x25cd44, 0x218) // anchor-caller 0x53e050; Complete-only, thiscall 
 void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
 {
     TRmgHalfEdge* edge = locate(point);
-    {
-        TRmgPoint origin = edge->getSitePosition();
-        if (point == origin)
-            return;
-    }
-    {
-        TRmgPoint destination = edge->getOppositeSitePosition();
-        if (point == destination)
-            return;
-    }
+    TRmgPoint origin = edge->getSitePosition();
+    if (point == origin)
+        return;
+    TRmgPoint destination = edge->getOppositeSitePosition();
+    if (point == destination)
+        return;
     if (edge->isPointOnSegment(point)) {
         edge = edge->getPrevious();
         removeEdge(edge->getNext());
