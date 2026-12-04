@@ -1114,7 +1114,7 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
                   0x0068C8A4,
                   ddsdErrorFormat,
                   "DirectDraw Error (%d):\n\n  '%s'\n\n  File: '%s'\n  Line: %d"),
-              iDDErr & 0xffff,
+              HRESULT_CODE(iDDErr),
               cTemp,
               cFile,
               iLine);

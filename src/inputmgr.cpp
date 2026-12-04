@@ -109,8 +109,8 @@ int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lPara
         break;
     }
     if (hasPosition) {
-        x = static_cast<short>(lParam);
-        y = static_cast<short>(static_cast<unsigned long>(lParam) >> 16);
+        x = static_cast<short>(LOWORD(lParam));
+        y = static_cast<short>(HIWORD(lParam));
         e->codeX = x;
         e->codeY = y;
         e->mouseX = x;
