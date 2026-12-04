@@ -1688,9 +1688,9 @@ void combatManager::CycleCombatScreen()
 
     int selectorGroup;
     int selectorIndex;
-    if (m_lastMovedArmy) {
-        selectorGroup = m_lastMovedArmy->get_owning_side();
-        selectorIndex = m_lastMovedArmy->index;
+    if (m_selectorArmy) {
+        selectorGroup = m_selectorArmy->get_owning_side();
+        selectorIndex = m_selectorArmy->index;
     } else {
         selectorGroup = -1;
         selectorIndex = -1;

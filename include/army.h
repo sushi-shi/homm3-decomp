@@ -46,21 +46,25 @@ enum ECombatDirection {
     COMBAT_DIRECTION_WIDE_LOWER = 0x7
 };
 
-// Two-hex creature orientation (army::facing, +0x44). ValidAttack
-// dispatches on it with a real `switch` - byte-proven at 0x523bb0,
-// where retail emits VC6's switch chain (`sub ecx,0` / `dec ecx`) and
-// lays the DEFENDER arm out first, which an if/else-if chain on the
-// same values cannot reproduce. Names are bootstrap inventions.
+// The way a stack is turned (army::facing, +0x44). army::initialize sets it
+// at 1 - side, so the attacker (side 0) faces right and the defender
+// left; army::Turn plays cs_turn_lf/cs_turn_fr going from 0 to 1, and
+// Attack, fly and path turn a stack whose target lies on the other
+// side. ValidAttack dispatches on it with a real `switch` - byte-proven
+// at 0x523bb0, where retail emits VC6's switch chain (`sub ecx,0` /
+// `dec ecx`) and lays the RIGHT arm out first, which an if/else-if
+// chain on the same values cannot reproduce. No native names survive.
 enum EFacing {
-    FACING_ATTACKER = 0x0,
-    FACING_DEFENDER = 0x1
+    FACING_LEFT = 0x0,
+    FACING_RIGHT = 0x1
 };
 
 // ValidAttack's target-filter modes (byte-derived from the criteria
-// switch at 0x523bb0; names are bootstrap inventions): SELF accepts
-// only this army's own cell, ENEMY a hostile army, OCCUPIED any army.
+// switch at 0x523bb0; no native names survive): TARGET accepts only the
+// cell of this army's chosen target (groupToAttack/indexToAttack),
+// ENEMY a hostile army, OCCUPIED any army.
 enum EAttackCriteria {
-    ATTACK_CRITERIA_SELF = 0x0,
+    ATTACK_CRITERIA_TARGET = 0x0,
     ATTACK_CRITERIA_ENEMY = 0x1,
     ATTACK_CRITERIA_OCCUPIED = 0x2
 };

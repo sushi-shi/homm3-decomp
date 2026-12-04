@@ -138,9 +138,9 @@ int army::Fly(int destIndex)
     int destX = combatManager::GridX(destIndex);
 
     if (sourceX > destX)
-        turn = facing == FACING_DEFENDER;
+        turn = facing == FACING_RIGHT;
     else if (sourceX < destX)
-        turn = facing == FACING_ATTACKER;
+        turn = facing == FACING_LEFT;
     else
         turn = 0;
 
@@ -270,9 +270,9 @@ int army::Teleport(int destIndex)
     int destX = combatManager::GridX(destIndex);
 
     if (sourceX > destX)
-        turn = facing == FACING_DEFENDER;
+        turn = facing == FACING_RIGHT;
     else if (sourceX < destX)
-        turn = facing == FACING_ATTACKER;
+        turn = facing == FACING_LEFT;
     else
         turn = 0;
 

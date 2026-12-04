@@ -618,7 +618,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         if (gpCombatManager->highlighterOn != 0
             && gridIndex == gpCombatManager->highlighterIndex)
             highlight = 0x70;
-        if (gpCombatManager->m_lastMovedArmy == this)
+        if (gpCombatManager->m_selectorArmy == this)
             highlight = 0x60;
         if (is_area_effect_target)
             highlight = 0x70;
@@ -1274,11 +1274,11 @@ void army::range_attack()
     long targetX = gpCombatManager->cell[target->gridIndex].refX;
     long ourX = gpCombatManager->cell[get_second_grid_index()].refX;
     long oldFacing = facing;
-    if (targetX > ourX && facing != FACING_DEFENDER) {
+    if (targetX > ourX && facing != FACING_RIGHT) {
         SetupAnimation();
         Turn(true);
     }
-    if (targetX < ourX && facing != FACING_ATTACKER) {
+    if (targetX < ourX && facing != FACING_LEFT) {
         SetupAnimation();
         Turn(true);
     }
@@ -3382,7 +3382,7 @@ bool army::simple_move(int hex, bool restore_facing)
         return false;
     if (!CanFit(hex, 0, NULL))
         return false;
-    gpCombatManager->m_lastMovedArmy = NULL;
+    gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
     gpCombatManager->beginObstacleTraversal(this);
     bool moved;
@@ -3404,7 +3404,7 @@ bool army::simple_move(int hex, bool restore_facing)
     } else {
         moved = WalkTo(hex, restore_facing);
     }
-    gpCombatManager->m_lastMovedArmy = this;
+    gpCombatManager->m_selectorArmy = this;
     return moved;
 }
 
@@ -3425,7 +3425,7 @@ bool army::attack_hex(int hex, bool restore_facing)
     army* target = cell->get_army();
     if (!target || target == this)
         return false;
-    gpCombatManager->m_lastMovedArmy = NULL;
+    gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
     groupToAttack = cell->armyGroup;
     indexToAttack = cell->armyIndex;
@@ -3450,7 +3450,7 @@ bool army::attack_hex(int hex, bool restore_facing)
             }
         }
     }
-    gpCombatManager->m_lastMovedArmy = this;
+    gpCombatManager->m_selectorArmy = this;
     gpCombatManager->checkRebirth();
     return true;
 }
@@ -3508,7 +3508,7 @@ void army::AttackWall(int iTargetGridIndex)
         eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
         eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
     };
-    gpCombatManager->m_lastMovedArmy = NULL;
+    gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
     // GetTargetWallIndex returns int in Complete and an enum in Dreamcast.
@@ -3538,7 +3538,7 @@ void army::AttackWall(int iTargetGridIndex)
                 break;
         }
     }
-    gpCombatManager->m_lastMovedArmy = this;
+    gpCombatManager->m_selectorArmy = this;
 }
 
 // One catapult shot: how much of the aimed segment it takes down, and
@@ -3881,10 +3881,10 @@ DC_ADDRESS(0x04b454, 0x104)
 MAC_ADDRESS(0x052938, 0x174)  // anchor-global
 void army::Turn(bool play_animation)
 {
-    if (facing == FACING_ATTACKER) {
+    if (facing == FACING_LEFT) {
         if (play_animation)
             PlayAnimation(cs_turn_lf, -1, 0);
-        facing = FACING_DEFENDER;
+        facing = FACING_RIGHT;
         if (Is(creatureDoubleWide)) {
             gridIndex--;
             gpCombatManager->cell[gridIndex].partOfDouble = 0;
@@ -3895,7 +3895,7 @@ void army::Turn(bool play_animation)
     } else {
         if (play_animation)
             PlayAnimation(cs_turn_rf, -1, 0);
-        facing = FACING_ATTACKER;
+        facing = FACING_LEFT;
         if (Is(creatureDoubleWide)) {
             gridIndex++;
             gpCombatManager->cell[gridIndex].partOfDouble = 1;

@@ -772,7 +772,11 @@ public:
     // UpdateArmyGroup applies its creatureId bit-22 exclusion only while
     // the selected id is not -1.
     int iPlayer[2];  // +0x54a8
-    unsigned char m_artifactCast[2];  // +0x54b0
+    // Per-side latch for the start-of-combat artifact casts: SetupCombat
+    // raises it for both sides, and SetNextArmy casts the Angelic
+    // Alliance's Prayer and the Armor of the Damned's four curses at the
+    // side's first turn and then clears it.
+    unsigned char m_artifactCastPending[2];  // +0x54b0
     // Passed as the final, byte-wide SetMorale input for every stack
     // controlled by the indexed side. Its meaning and public name are
     // not attested by the available symbols. SetupCombat (0x4639f0)
@@ -808,7 +812,7 @@ public:
     // per-side integer array starts at +0x132a0. These bytes align it.
     char m_paddingBeforeTurnSinceLastEnchanter[0x2];
     // Per-side dword SetupCombat initialises to 30000 (0x7530) for both
-    // sides, in the same loop as playerIds and m_artifactCast - retail
+    // sides, in the same loop as playerIds and m_artifactCastPending - retail
     // reaches it as `[&playerIds[side] + 0xddf8]`, which is what proves
     // the stride and the pair.
     int m_turnSinceLastEnchanter[2];  // +0x132a0
@@ -864,16 +868,14 @@ public:
     // other stack) and only honours the preference while it is non-zero.
     // Name is an address ordinal.
     int autoCombatOn;  // +0x132c4
-    // The stack that most recently finished a move. army::simple_move
-    // (0x445950) clears it before it moves anything and stores `this`
-    // into it on EVERY exit afterwards - the successful fly, the
-    // successful teleport, the walk and both ValidFlight refusals -
-    // and DoCompAI (0x4221f0) zeroes it as the very first thing it
-    // does, before it even turns the highlighter off. An `army*`, not
-    // a counter: simple_move's store is `mov [ecx+0x132c8], esi` with
-    // esi holding `this`. Name is provisional; no roster reaches the
-    // slot (the Dreamcast dump carries no combatManager fieldlist).
-    army* m_lastMovedArmy;  // +0x132c8
+    // The stack wearing the selector, the outline army::DrawToBuffer draws
+    // in colour 0x60 and CycleCombatScreen marks. CheckChangeSelector puts it on the
+    // current stack, TurnOffSelector takes it off, and army::simple_move
+    // (0x445950) lifts it while a stack moves and puts it back on the
+    // mover on every exit. Dreamcast holds the same state as selectorOn
+    // and selectorIndex at +0x12994/+0x12998, the eight bytes between
+    // autoCombatOn and highlighterOn; Complete keeps one army* there.
+    army* m_selectorArmy;  // +0x132c8
     // Dreamcast TurnOffHighlighter (dc 0x6ed18) uses highlighterOn /
     // highlighterIndex at +0x1299c/+0x129a0; retail 0x477e10 uses this
     // byte/int pair at +0x132cc/+0x132d0. The earlier reference mapping

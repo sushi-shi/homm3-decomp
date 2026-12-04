@@ -75,12 +75,12 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
                 facing ? COMBAT_DIRECTION_SOUTHEAST : COMBAT_DIRECTION_SOUTHWEST);
         } else {
             switch (facing) {
-                case FACING_ATTACKER:
+                case FACING_LEFT:
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         other = GetAdjacentCellIndex(currIndex,
                                                      COMBAT_DIRECTION_WEST);
                     break;
-                case FACING_DEFENDER:
+                case FACING_RIGHT:
                     if (direction <= COMBAT_DIRECTION_SOUTHEAST)
                         other = GetAdjacentCellIndex(currIndex,
                                                      COMBAT_DIRECTION_EAST);
@@ -99,7 +99,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
         return 0;
     hexcell* hc = &gpCombatManager->cell[*testCellIndex];
     switch (criteria) {
-        case ATTACK_CRITERIA_SELF:
+        case ATTACK_CRITERIA_TARGET:
             if (hc->armyGroup == groupToAttack && hc->armyIndex == indexToAttack)
                 return 1;
             break;
@@ -123,10 +123,10 @@ int army::GetAdjacentCellIndex(int currIndex, int direction) const
     if (!combatManager::ValidHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
-        direction = (facing == FACING_DEFENDER)
+        direction = (facing == FACING_RIGHT)
             ? COMBAT_DIRECTION_NORTHWEST : COMBAT_DIRECTION_NORTHEAST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
-        direction = (facing == FACING_DEFENDER)
+        direction = (facing == FACING_RIGHT)
             ? COMBAT_DIRECTION_SOUTHWEST : COMBAT_DIRECTION_SOUTHEAST;
     return gpCombatManager->gAdjacentIndex[currIndex][direction];
 }
@@ -139,7 +139,7 @@ long army::get_adjacent_hex(long hex, long direction) const
     // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
     // adjustment.
     if (Is(creatureDoubleWide)) {
-        if (facing == FACING_ATTACKER) {
+        if (facing == FACING_LEFT) {
             if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                 hex += OffsetToFront(-1);
         } else if ((direction >= COMBAT_DIRECTION_NORTHEAST

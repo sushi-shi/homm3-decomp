@@ -891,7 +891,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 break;
 
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID:
-                m_lastMovedArmy = NULL;
+                m_selectorArmy = NULL;
                 if (gbRemoteOn) {
                     TransmitRemoteData(
                         &CEndPlacementPhaseMsg(),
@@ -1191,7 +1191,7 @@ void combatManager::ResetRound()
         mainWindow->combat_message(
             (*GameText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
     }
-    m_lastMovedArmy = NULL;
+    m_selectorArmy = NULL;
 }
 
 VA(0x00476200, 0xE1)
@@ -1911,11 +1911,11 @@ void combatManager::CheckChangeSelector()
         return;
 
     army* currentArmy = get_current_army();
-    if (m_lastMovedArmy == currentArmy)
+    if (m_selectorArmy == currentArmy)
         return;
 
     UpdateGrid(0, 1);
-    m_lastMovedArmy = currentArmy;
+    m_selectorArmy = currentArmy;
     if (!currentArmy->Is(creatureImmobilized)
             && currentArmy->currFrameType != cs_wait) {
         currentArmy->currFrameType = cs_wait;
@@ -1929,17 +1929,17 @@ DC_ADDRESS(0x06eb18, 0xa4)
 MAC_ADDRESS(0x085e38, 0xf0)
 void combatManager::TurnOffSelector(bool draw_it)
 {
-    if (!m_lastMovedArmy)
+    if (!m_selectorArmy)
         return;
 
     if (draw_it) {
         ResetLimitCreature();
-        if (!m_lastMovedArmy->Is(creatureImmobilized))
-            MarkCreatureEffect(m_lastMovedArmy->get_owning_side(),
-                               m_lastMovedArmy->index);
+        if (!m_selectorArmy->Is(creatureImmobilized))
+            MarkCreatureEffect(m_selectorArmy->get_owning_side(),
+                               m_selectorArmy->index);
     }
 
-    m_lastMovedArmy = NULL;
+    m_selectorArmy = NULL;
     if (draw_it)
         DrawFrame(true, true, false, 0, true, false);
 }

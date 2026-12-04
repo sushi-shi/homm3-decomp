@@ -2037,7 +2037,7 @@ DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee
 void combatManager::DoCompAI(int whichGroup)
 {
-    m_lastMovedArmy = NULL;
+    m_selectorArmy = NULL;
     TurnOffHighlighter(true);
     army* currentArmy = get_current_army();
     currentArmy->groupToAttack = -1;

@@ -473,7 +473,7 @@ combatManager::combatManager()
     SaveBiggestExtent = false;
     LimitToExtent = 0;
     ComputeExtentOnly = 0;
-    m_lastMovedArmy = NULL;
+    m_selectorArmy = NULL;
     highlighterOn = 0;
     combatCommand = 0;
     fortificationLevel = eFortificationNone;
@@ -991,7 +991,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
             IsLocalHuman[i] = 0;
             m_hasAngelicAlliance[i] = 0;
         }
-        m_artifactCast[i] = 1;
+        m_artifactCastPending[i] = 1;
         bSpellsCast[i] = 0;
         m_turnSinceLastEnchanter[i] = 30000;
     }
@@ -1138,7 +1138,7 @@ void combatManager::InitNonVisualVars()
     SideRetreated[0] = 0;
     SideRetreated[1] = 0;
     winner = 3;
-    m_lastMovedArmy = NULL;
+    m_selectorArmy = NULL;
     TurnOffHighlighter(false);
 
     SetupAdjacencyArray();
@@ -1682,7 +1682,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
 // E:\gamedcs\cmbtmgr.cpp:2364
 // The body is a start-of-turn hook in two halves. The first is the
-// combination-artifact auto-cast: while the acting side's m_artifactCast
+// combination-artifact auto-cast: while the acting side's m_artifactCastPending
 // latch is up and that side HAS a hero, five spells are offered, each
 // gated on the spells.obj leaf at 0x5a40d0 and cast through CastSpell
 // with a delay. Artifact 0x81 offers one spell and 0x84 offers four,
@@ -1720,7 +1720,7 @@ void combatManager::SetNextArmy(int group, int index)
     currArmyIndex = index;
     currControl = stack->get_controlling_side();
     if (!InPlacementPhase) {
-        if (m_artifactCast[currControl]) {
+        if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {
                 if (castingHero->IsWieldingArtifact(
@@ -1740,7 +1740,7 @@ void combatManager::SetNextArmy(int group, int index)
                         CastSpell(eSpellMisfortune, -1, 2, -1, eMasteryExpert, 50);
                 }
             }
-            m_artifactCast[currControl] = 0;
+            m_artifactCastPending[currControl] = 0;
         }
 
         switch (stack->armyType) {
@@ -1788,7 +1788,7 @@ void combatManager::SetNextArmy(int group, int index)
             break;
         }
     }
-    m_lastMovedArmy = NULL;
+    m_selectorArmy = NULL;
     GetControl();
 }
 
