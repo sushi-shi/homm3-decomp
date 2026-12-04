@@ -1973,19 +1973,14 @@ void type_monster::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        int intBuffer = m_objectId;
-        outfile->write(&intBuffer, sizeof(intBuffer));
+        writeLittleEndianCopy<int>(outfile, m_objectId);
     }
-    writeValue<short>(outfile, m_count);
+    writeLittleEndianCopy<short>(outfile, m_count);
     writeValue<char>(outfile, m_disposition);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, 0);
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.87)
-    {
-        int intBuffer = 0;
-        outfile->write(&intBuffer, sizeof(short));
-    }
+    writeLittleEndianCopy<short>(outfile, 0);
 }
 
 // Retail Mac keeps the town constructor out of line before its writer
@@ -2240,38 +2235,33 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
         writeValue<char>(outfile, 5);
         writeValue<char>(outfile, 1);
-        writeValue<short>(outfile, m_artifact);
-        writeValue<int>(outfile, -1);
-        writeValue<int>(outfile, 0);
-        writeValue<int>(outfile, 0);
-        writeValue<int>(outfile, 0);
+        writeLittleEndianCopy<short>(outfile, m_artifact);
+        writeLittleEndianCopy<int>(outfile, -1);
+        writeLittleEndianCopy<int>(outfile, 0);
+        writeLittleEndianCopy<int>(outfile, 0);
+        writeLittleEndianCopy<int>(outfile, 0);
     } else {
         char artifact = m_artifact;
         outfile->write(&artifact, sizeof(artifact));
     }
     if (m_experience > 0) {
         writeValue<char>(outfile, 1);
-        writeValue<int>(outfile, m_experience);
+        writeLittleEndianCopy<int>(outfile, m_experience);
     } else if (m_creatureType != eCreatureNone) {
         writeValue<char>(outfile, 10);
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-            short creature = m_creatureType;
-            outfile->write(&creature, sizeof(creature));
+            writeLittleEndianCopy<short>(outfile, m_creatureType);
         } else {
             char creature = m_creatureType;
             outfile->write(&creature, sizeof(creature));
         }
-        writeValue<short>(outfile, m_creatureCount);
+        writeLittleEndianCopy<short>(outfile, m_creatureCount);
     } else {
         writeValue<char>(outfile, 5);
         writeValue<char>(outfile, m_resourceType);
-        writeValue<int>(outfile, m_resourceCount);
+        writeLittleEndianCopy<int>(outfile, m_resourceCount);
     }
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.93)
-    {
-        int reserved = 0;
-        outfile->write(&reserved, sizeof(short));
-    }
+    writeLittleEndianCopy<short>(outfile, 0);
 }
 
 // The hero-object factory marks the selected index in disabledHeroes before
@@ -2346,12 +2336,8 @@ void type_scholar::write(TAbstractFile* outfile, int version)
     type_object::write(outfile, version);
     writeValue<char>(outfile, -1);
     writeValue<char>(outfile, 0);
-    writeValue<int>(outfile, 0);
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.83)
-    {
-        int reserved = 0;
-        outfile->write(&reserved, sizeof(short));
-    }
+    writeLittleEndianCopy<int>(outfile, 0);
+    writeLittleEndianCopy<short>(outfile, 0);
 }
 
 VA(0x00533F40, 0xAF)
@@ -2360,11 +2346,7 @@ void type_shrine::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     writeValue<char>(outfile, -1);
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.81)
-    {
-        int reserved = 0;
-        outfile->write(&reserved, sizeof(short));
-    }
+    writeLittleEndianCopy<short>(outfile, 0);
     writeValue<char>(outfile, 0);
 }
 
@@ -2375,11 +2357,7 @@ void type_spell_scroll::write(TAbstractFile* outfile, int version)
     type_object::write(outfile, version);
     writeValue<char>(outfile, 0);
     writeValue<char>(outfile, m_spell);
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.83)
-    {
-        int reserved = 0;
-        outfile->write(&reserved, sizeof(short));
-    }
+    writeLittleEndianCopy<short>(outfile, 0);
     writeValue<char>(outfile, 0);
 }
 
@@ -4464,18 +4442,15 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.77)
-    {
-        int color = m_objectPrototypes[BORDER_TENT].size();
-        m_disabledKeyTents.resize(color);
-        for (; color--;) {
-            m_disabledKeyTents[color] = 0;
-            m_objectGenerators.push_back(new type_key_tent_def(color, 5000));
-            m_objectGenerators.push_back(new type_key_tent_def(color, 7500));
-            m_objectGenerators.push_back(new type_key_tent_def(color, 10000));
-            m_objectGenerators.push_back(new type_key_tent_def(color, 15000));
-            m_objectGenerators.push_back(new type_key_tent_def(color, 20000));
-        }
+    int color = m_objectPrototypes[BORDER_TENT].size();
+    m_disabledKeyTents.resize(color);
+    for (; color--;) {
+        m_disabledKeyTents[color] = 0;
+        m_objectGenerators.push_back(new type_key_tent_def(color, 5000));
+        m_objectGenerators.push_back(new type_key_tent_def(color, 7500));
+        m_objectGenerators.push_back(new type_key_tent_def(color, 10000));
+        m_objectGenerators.push_back(new type_key_tent_def(color, 15000));
+        m_objectGenerators.push_back(new type_key_tent_def(color, 20000));
     }
 
     m_objectGenerators.push_back(new type_treasure_def(BLACK_MARKET, 0, 8000, 20));
@@ -6216,7 +6191,8 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     int height = bounds.m_maximumY - bounds.m_minimumY;
     unsigned char* mask = new unsigned char[width * height];
     TRmgMapPosition point;
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 73.96)
+    // Mac 0x240cf0..0x240cfc destroys the painter and its level map
+    // before the following pass changes obstacle flags.
     {
         int terrain = rand() % 6;
         type_random_map map(m_map.getMapItem(0, 0, level),
@@ -7348,29 +7324,26 @@ unsigned char type_random_map_generator::createShipyardConnection(
     TRmgObjectPropertiesRef* properties = m_objectPrototypes[SHIPYARD][prototypeIndex];
     TObjectType* prototype = properties->m_prototype;
     TRmgMapPosition nearby;
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope re-declares bounds/position beside the caller's locals (not measured)
-    {
-        TRmgZoneBounds bounds = source->m_bounds;
-        TRmgMapPosition position;
-        position.m_z = source->getLevelPosition().m_z;
-        for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY;
-             ++position.m_y) {
-            for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX;
-                 ++position.m_x) {
-                TRmgMapItem* item = m_map.getMapItem(position);
-                if (item->m_zoneState.m_zone == sourceZone
-                    && item->m_zoneState.m_connectionZone == destinationZone) {
-                    if (item->isConnectionVisited())
-                        return 1;
-                    if (item->getLandType() != eTerrainWater) {
-                        nearby = position;
-                        if (position.m_y + 1 < m_map.getHeight()) {
-                            for (nearby.m_x = position.m_x;
-                                 nearby.m_x <= position.m_x + 2; ++nearby.m_x) {
-                                if (m_map.canPlaceObject(properties, nearby, source)
-                                    && canPlaceShipyard(nearby))
-                                    candidates.push_back(nearby);
-                            }
+    TRmgZoneBounds bounds = source->m_bounds;
+    TRmgMapPosition scanPosition;
+    scanPosition.m_z = source->getLevelPosition().m_z;
+    for (scanPosition.m_y = bounds.m_minimumY; scanPosition.m_y < bounds.m_maximumY;
+         ++scanPosition.m_y) {
+        for (scanPosition.m_x = bounds.m_minimumX; scanPosition.m_x < bounds.m_maximumX;
+             ++scanPosition.m_x) {
+            TRmgMapItem* item = m_map.getMapItem(scanPosition);
+            if (item->m_zoneState.m_zone == sourceZone
+                && item->m_zoneState.m_connectionZone == destinationZone) {
+                if (item->isConnectionVisited())
+                    return 1;
+                if (item->getLandType() != eTerrainWater) {
+                    nearby = scanPosition;
+                    if (scanPosition.m_y + 1 < m_map.getHeight()) {
+                        for (nearby.m_x = scanPosition.m_x;
+                             nearby.m_x <= scanPosition.m_x + 2; ++nearby.m_x) {
+                            if (m_map.canPlaceObject(properties, nearby, source)
+                                && canPlaceShipyard(nearby))
+                                candidates.push_back(nearby);
                         }
                     }
                 }
@@ -11034,10 +11007,8 @@ void writeRmgObjectPrototype(TAbstractFile*, TObjectType*);
 // +0x4a8/+0x7f8 are objectPrototypes[71/124]. Their first entries occupy
 // reserved prototype slots 0 and 1; referenced prototypes start at slot 2.
 // All names below are provisional Complete-only roles, proved by offsets.
-// Coordinate ownership and the scoped byte result recover retail's 0x14
-// frame, all local homes and direct SETE AL. These are retail-supported
-// source hypotheses, not recovered DC names; scalar counters and an unbound
-// comparison return lose them.
+// The final four-byte reserved field goes through a separate encoded slot
+// (Mac 0x250028), then the write count is tested before returning a byte.
 // Residual: both prototype scans retain the vector owner (+0x34) rather than
 // retail's first-pointer address (+0x38); the member accesses compensate.
 // All call decisions and branch directions agree. Scalar/coordinate scopes,
@@ -11057,7 +11028,7 @@ unsigned char type_random_map_generator::writeMap(TAbstractFile* outfile)
 {
     TRmgMapPosition position;
     writeMapHeader(outfile);
-    writeValue<int>(outfile, 0);
+    writeLittleEndianCopy<int>(outfile, 0);
     TRmgMapItem* item = m_map.m_mapItems;
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z)
         for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y)
@@ -11071,7 +11042,7 @@ unsigned char type_random_map_generator::writeMap(TAbstractFile* outfile)
             if (static_cast<int>(m_objectPrototypes[type][index]->m_refCount) > 0)
                 m_objectPrototypes[type][index]->m_prototypeIndex = prototypeCount++;
         }
-    writeValue<int>(outfile, prototypeCount);
+    writeLittleEndianCopy<int>(outfile, prototypeCount);
     writeRmgObjectPrototype(outfile, m_objectPrototypes[RANDOM_MONSTER][0]->m_prototype);
     writeRmgObjectPrototype(outfile, m_objectPrototypes[TERRAIN_HOLE][0]->m_prototype);
     for (int objectType = 0; objectType < ADVENTURE_OBJECT_TRAIT_COUNT; ++objectType)
@@ -11079,7 +11050,7 @@ unsigned char type_random_map_generator::writeMap(TAbstractFile* outfile)
             if (static_cast<int>(m_objectPrototypes[objectType][prototype]->m_refCount) > 0)
                 writeRmgObjectPrototype(outfile, m_objectPrototypes[objectType][prototype]->m_prototype);
         }
-    writeValue<int>(outfile, m_objects.size());
+    writeLittleEndianCopy<int>(outfile, m_objects.size());
     for (unsigned int first = 0; first < m_objects.size(); ++first) {
         type_object* object = m_objects[first];
         if (akAdvObjectTypeTraits[object->m_properties->m_prototype->getType()].m_isDecoration)
@@ -11092,12 +11063,8 @@ unsigned char type_random_map_generator::writeMap(TAbstractFile* outfile)
     }
     if (m_progress)
         m_progress->advance(2000);
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.91)
-    {
-        int reserved = 0;
-        unsigned char result = outfile->write(&reserved, sizeof(reserved)) == sizeof(reserved);
-        return result;
-    }
+    unsigned char complete = writeLittleEndianCopy<int>(outfile, 0) == sizeof(int);
+    return complete;
 }
 
 // H3M stores each fixed 8x6 footprint in reverse row/column order, packed

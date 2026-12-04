@@ -137,6 +137,20 @@ inline T readLittleEndianValue(TAbstractFile* infile)
     return value;
 }
 
+// RMG object and campaign writers encode a fresh wire value with a reversed
+// store (Mac 0x231a34, 0x250028, 0x099734), then write that slot directly.
+template <class T>
+inline int writeLittleEndianCopy(TAbstractFile* outfile, T value)
+{
+#if defined(__POWERPC__)
+    if (sizeof(T) == sizeof(unsigned short))
+        __sthbrx(value, &value, 0);
+    else if (sizeof(T) == sizeof(unsigned long))
+        __stwbrx(value, &value, 0);
+#endif
+    return outfile->write(&value, sizeof(value));
+}
+
 // Mac saveString 0xced70..0xced8c encodes an owned short while retaining the
 // original length for its later checks. Windows passes the caller slot.
 // Mac writeMapHeader expands its scalar writes, e.g. 0x24e840 and 0x24edd8.

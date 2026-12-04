@@ -168,3 +168,17 @@ the typed readers. The campaign writer stores its filename length with
 The corresponding little-endian writes measure 99.99% on Windows.
 The base quest writer still stages its deadline, with Windows at 99.22%.
 Its derived callers retain their banked MAX.
+
+Five RMG object writers now emit their reserved short through the same
+by-value little-endian writer as the map trailer and campaign fields.
+Mac stores each encoded scalar directly into its output slot (e.g.
+0x230738, 0x2315b0, 0x231a34, 0x231ae8, 0x231bf4 and 0x250028).
+The full-TU CodeWarrior objects emit those store instructions. The
+five object writers, map writer and campaign writer are exact on Windows.
+The map writer's byte result matters: returning the comparison directly
+measured 96.18% in game and 97.62% in the editor.
+
+The key tent setup and shipyard search have ordinary loop locals. Removing
+the artificial scope measures 99.77% for game key tent setup. The island
+painter and its level map retain a real lifetime boundary: both native
+destructors run before the second pass writes the obstacle mask.

@@ -3201,7 +3201,7 @@ void SCampaign::save(TAbstractFile* outfile)
     writeValue<char>(outfile, m_crossoverArrayIndex);
     writeValue<char>(outfile, briefing_choice);
 
-    writeLittleEndianValue<int>(outfile, CampaignFilename.length());
+    writeLittleEndianCopy<int>(outfile, CampaignFilename.length());
     outfile->write(CampaignFilename.c_str(), CampaignFilename.length());
     outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
@@ -3221,19 +3221,19 @@ void SCampaign::save(TAbstractFile* outfile)
             heroPool[whichHero].save(outfile);
 
         std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(index);
-        writeLittleEndianValue<unsigned short>(outfile, artifactPool.size());
+        writeLittleEndianCopy<unsigned short>(outfile, artifactPool.size());
         for (unsigned int whichArtifact = 0;
              whichArtifact < artifactPool.size(); ++whichArtifact) {
-            writeLittleEndianValue<short>(
+            writeLittleEndianCopy<short>(
                 outfile, artifactPool[whichArtifact].type);
-            writeLittleEndianValue<short>(outfile, artifactPool[whichArtifact].spell);
+            writeLittleEndianCopy<short>(outfile, artifactPool[whichArtifact].spell);
         }
     }
 
     writeValue<char>(outfile, assigned_carryover.size());
     for (index = 0; index < assigned_carryover.size();
          ++index) {
-        writeLittleEndianValue<short>(
+        writeLittleEndianCopy<short>(
             outfile, static_cast<short>(assigned_carryover[index]));
     }
 }
