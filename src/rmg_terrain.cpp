@@ -572,6 +572,8 @@ static TRmgTerrainFlip makeTerrainFlip(bool x, bool y)
     return TRmgTerrainFlip(x, y);
 }
 
+// Mac 0x255224..0x255268 writes validity, terrain, frame and both flips
+// in the same order as setTile. VC6 combines them into one word store.
 VA(0x005b3dd0, 0x6f)
 MAC_ADDRESS(0x2551b4, 0xd0)
 void TRmgTerrainPainter::initializePackedCell(
@@ -579,11 +581,11 @@ void TRmgTerrainPainter::initializePackedCell(
 {
     TRmgTerrainTile tile = m_adapter->getTile(point);
     TRmgPackedTerrainCell& packed = m_packedCells[index];
-    packed.m_terrain = tile.m_terrain;
-    packed.m_frame = tile.m_frame;
-    packed.m_flipX = tile.m_flipX;
-    packed.m_flipY = tile.m_flipY;
-    packed.m_initialized = 1;
+    packed.setInitialized();
+    packed.setTerrain(tile.m_terrain);
+    packed.setFrame(tile.m_frame);
+    packed.setFlipX(tile.m_flipX);
+    packed.setFlipY(tile.m_flipY);
 }
 
 // The map editor's repaint: every full tile of a terrain with special
@@ -904,9 +906,8 @@ TRmgPackedTerrainCell* TRmgTerrainPainter::getPackedCell(
 // Retail proves the shared accessor and its expanded uses, but supplies no
 // source inline qualifier. Its ordinary TU definition preserves paintPoint
 // and both exact painter/brush destructors. It reads the cell's terrain
-// slice directly, as initializePackedCell writes it: through the cell's
-// own accessor (a project spelling with no native support) its nested
-// site starves the game's Loki-form paintRectangle, which then calls
+// slice directly. A separate packed-cell getter adds a nested inline
+// site that starves the game's Loki-form paintRectangle, which then calls
 // initializePackedCell where retail expands it; the map editor is
 // insensitive to the spelling.
 s32 TRmgTerrainPainter::getTerrain(const TTilePoint& point)
@@ -930,8 +931,8 @@ u32 TRmgTerrainPainter::getHeight() const
 }
 
 // PaintPoint and both transition updates repeat this adapter/cache write.
-// Preserve the shared operation, including validity before the four values;
-// cache initialization from an adapter read has a different store order.
+// Mac 0x2550f0 and initializePackedCell both write validity before the four
+// values, including the terrain and frame slices.
 // This ordinary helper is inferred from retail expansions, with no DC name.
 // Residual (editor): the terrain and frame slices are inserted from dword
 // rather than byte reads of the tile fields. Const-reference setter inputs
