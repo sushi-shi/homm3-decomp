@@ -1124,7 +1124,7 @@ public:
     long get_value_of_duration() const { return value_of_duration; }
 
     DC_ADDRESS(0x037dcc, 0x8)
-    __forceinline long get_value_of_knowledge() const
+    long get_value_of_knowledge() const
     {
         return value_of_knowledge;
     }
@@ -1132,7 +1132,7 @@ public:
     // Dreamcast hero.h:1001/1006; both one-field accessors are inlined in
     // get_skill_value.
     DC_ADDRESS(0x037dd4, 0x8)
-    __forceinline long get_value_of_power() const
+    long get_value_of_power() const
     {
         return value_of_power;
     }
