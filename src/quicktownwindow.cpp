@@ -24,7 +24,7 @@
 // Seven compact army slots, consumed only by initialize_army_display.
 // Retail's sole reference is 0x5309df and the 56-byte extent closes at the
 // next initialized datum (0x6823f0).
-DATA(0x006823b8) static int g_quickTownArmyPositions[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+DATA(0x006823b8) static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
     {45, 84}, {81, 84}, {117, 84}, {27, 132},
     {63, 132}, {99, 132}, {135, 132}
 };
@@ -200,8 +200,8 @@ void TQuickTownWindow::initialize_army_display(
             continue;
 
         Widgets.push_back(new iconWidget(
-            g_quickTownArmyPositions[displaySlot][0],
-            g_quickTownArmyPositions[displaySlot][1], 32, 32, widgetId++,
+            army_pos[displaySlot][0],
+            army_pos[displaySlot][1], 32, 32, widgetId++,
             "cprsmall.def", creature + 2, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN));
 
@@ -215,16 +215,16 @@ void TQuickTownWindow::initialize_army_display(
                     quantityText << count / 1000 << "k" << std::ends;
 
                 Widgets.push_back(new textWidget(
-                    g_quickTownArmyPositions[displaySlot][0],
-                    g_quickTownArmyPositions[displaySlot][1] + 34, 32, 13,
+                    army_pos[displaySlot][0],
+                    army_pos[displaySlot][1] + 34, 32, 13,
                     quantityText.str(), "tiny.fnt", font::WHITE, -1,
                     font::CENTER_JUSTIFIED, 0, 8));
             } else {
                 quantityText << armyGroup::GetArmySizeName(count, 0)
                               << std::ends;
                 Widgets.push_back(new textWidget(
-                    g_quickTownArmyPositions[displaySlot][0],
-                    g_quickTownArmyPositions[displaySlot][1] + 34, 32, 13,
+                    army_pos[displaySlot][0],
+                    army_pos[displaySlot][1] + 34, 32, 13,
                     quantityText.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             }
