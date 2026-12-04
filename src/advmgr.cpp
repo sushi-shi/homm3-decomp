@@ -7413,10 +7413,14 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
     bool showDetails = false;
     hero* const currHero = gpGame->GetHero(localPlayer->m_currHeroId);
     if (currHero) {
-        bool inIdentifyRange;
-        type_point point(map_origin.x + cellx, map_origin.y + celly,
-                         map_origin.z);
-        inIdentifyRange = currHero->IsInIdentifyRange(point);
+        // The cell position is a temporary argument: Dreamcast records the
+        // type_point constructor and this call in one row (advmgr.cpp:9301)
+        // and names is_in_identify_range but no point local. A named point
+        // lives to the end of the block and keeps its own stack home
+        // (frame +4, 99.96%).
+        bool inIdentifyRange = currHero->IsInIdentifyRange(
+            type_point(map_origin.x + cellx, map_origin.y + celly,
+                       map_origin.z));
         if ((inIdentifyRange
              && currHero->getIdentifyLevel() != eMasteryInvalid)
             || DebugViewAll) {
