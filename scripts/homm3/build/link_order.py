@@ -81,6 +81,42 @@ def defined_functions(path: Path) -> list[tuple[str, bool]]:
     return out
 
 
+def function_digests(path: Path) -> dict[str, str]:
+    """{external code symbol: digest of its section's bytes and relocations
+    (offset, type, target name)} for the functions `defined_functions`
+    lists: two objects' bodies with one digest are the same function to
+    /OPT:ICF."""
+    import hashlib
+    data = Path(path).read_bytes()
+    _m, nsec, _t, symptr, nsym, optsz, _c = struct.unpack_from("<HHIIIHH", data, 0)
+    strtab = symptr + nsym * 18
+    headers = [struct.unpack_from("<IIIIIIHHI", data, 20 + optsz + 40 * i + 8)
+               for i in range(nsec)]
+
+    def symbol_name(index: int) -> str:
+        raw = data[symptr + 18 * index:symptr + 18 * index + 8]
+        if raw[:4] == b"\0\0\0\0":
+            offset = strtab + struct.unpack_from("<I", raw, 4)[0]
+            return data[offset:data.index(b"\0", offset)].decode("latin-1")
+        return raw.rstrip(b"\0").decode("latin-1")
+
+    out = {}
+    i = 0
+    while i < nsym:
+        at = symptr + 18 * i
+        value, section, _type, storage, naux = struct.unpack_from("<IhHBB", data, at + 8)
+        if storage == 2 and value == 0 and 1 <= section <= nsec:
+            _vs, _va, size, raw, relocs, _ln, nrel, _nln, chars = headers[section - 1]
+            if chars & _CODE:
+                digest = hashlib.sha1(data[raw:raw + size])
+                for r in range(nrel):
+                    offset, target, kind = struct.unpack_from("<IIH", data, relocs + 10 * r)
+                    digest.update(f"|{offset:x},{kind:x},{symbol_name(target)}".encode())
+                out[symbol_name(i)] = digest.hexdigest()
+        i += 1 + naux
+    return out
+
+
 def function_claims() -> list:
     """The image's function claims: its source claims and, for an editor
     image, the placements of the units it shares with the game
@@ -147,9 +183,24 @@ def unit_keys(objects: dict[str, Path]) -> dict[str, tuple[int, str]]:
         rva = next(iter(rvas))
         return rva if len(by_rva.get(rva, ())) == 1 else None
 
+    # An owned body that another object also defines byte for byte (an
+    # empty virtual, `return 1`) is one function to /OPT:ICF: retail's
+    # address is whichever copy LINK kept, so it says nothing about this
+    # object (rmg's `type_object::releaseReservation`, a `ret` that h3maped
+    # keeps in EditQuestDlg's run at 0x40ed06).
+    digests = {unit: function_digests(path) for unit, path in objects.items()}
+    holders: dict[str, set[str]] = {}
+    for unit, bodies in digests.items():
+        for digest in bodies.values():
+            holders.setdefault(digest, set()).add(unit)
+
+    def shared(unit: str, name: str) -> bool:
+        digest = digests[unit].get(name)
+        return digest is not None and len(holders[digest]) > 1
+
     keys: dict[str, tuple[int, str]] = {}
     for unit, functions in defined.items():
-        owned = [rva for name, own in functions if own
+        owned = [rva for name, own in functions if own and not shared(unit, name)
                  for rva in [placed(name)] if rva is not None]
         if owned:
             keys[unit] = (min(owned), "out-of-line")
