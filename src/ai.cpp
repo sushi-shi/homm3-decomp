@@ -704,10 +704,11 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
 }
 
 // DC calls get_spell_time but reads the side without a call.
+// Its move_toward public ends in PBJ_N, proving the waiting flag is bool.
 VA(0x0041f580, 0x304)
 DC_ADDRESS(0x024b64, 0x2f8)
 MAC_ADDRESS(0x0210f0, 0x3cc)
-bool combatManager::move_toward(const army* current_army, long target_hex, const long* enemy_attacks, unsigned char consider_waiting)
+bool combatManager::move_toward(const army* current_army, long target_hex, const long* enemy_attacks, bool consider_waiting)
 {
     if (!current_army->get_spell_time(eSpellBind) && current_army->GetSpeed()) {
         gpSearchArray->FindCombatPath(current_army, currControl, target_hex,
@@ -1868,8 +1869,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         if (bestHex == current_army->gridIndex)
             return false;
         move_toward(current_army, bestHex, enemyAttacks,
-                    static_cast<unsigned char>(!estimate.simulated
-                                               && bestTime > 1));
+                    !estimate.simulated && bestTime > 1);
         return true;
     }
 
@@ -1925,10 +1925,8 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     }
     if (bestHex == current_army->gridIndex)
         return false;
-    // An ordinary int 0/1 argument.
-    int shouldMoveToward = !estimate.simulated && bestTime > 1;
     move_toward(current_army, bestHex, enemyAttacks,
-               shouldMoveToward);
+                !estimate.simulated && bestTime > 1);
     return true;
 }
 

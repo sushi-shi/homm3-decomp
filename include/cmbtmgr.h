@@ -1345,7 +1345,7 @@ private:
                         type_AI_combat_parameters* estimate);  // 0x4214f0
     bool move_toward(const army* current_army, long target_hex,
                               const long* enemy_attacks,
-                              unsigned char consider_waiting);  // 0x41f580
+                              bool consider_waiting);  // 0x41f580
 
 public:
     void markMoat(const army* currentArmy, long* enemyAttacks,
