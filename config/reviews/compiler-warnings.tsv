@@ -118,10 +118,10 @@ width	-Wimplicit-int-conversion	src/ai_player.cpp	5391	implicit conversion loses
 uninitialized	-Wconditional-uninitialized	src/army.cpp	445	variable 'missileName' may be uninitialized when used here	CSprite* missile = ResourceManager::GetSprite(missileName);	Retail behavior. LoadResources at 0x43dd79 sends an unrecognized shooting creature directly to the common sprite load at 0x43ddfa, bypassing the named missile assignments.
 uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powX' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	Retail behavior. DrawToBuffer at 0x43e7ea masks the placement nibble and dispatches values 0..3. The out-of-range jump at 0x43e7f0 bypasses the coordinate calculations.
 uninitialized	-Wconditional-uninitialized	src/army.cpp	746	variable 'powY' may be uninitialized when used here	gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,	Retail behavior. DrawToBuffer at 0x43e7ea masks the placement nibble and dispatches values 0..3. The out-of-range jump at 0x43e7f0 bypasses the coordinate calculations.
-sign	-Wsign-compare	src/armygrp.cpp	571	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(m_armies, sizeof(m_armies)) < sizeof(m_armies))	
-sign	-Wsign-compare	src/armygrp.cpp	573	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(numTroops, sizeof(numTroops)) < sizeof(numTroops))	
-sign	-Wsign-compare	src/armygrp.cpp	583	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(m_armies, sizeof(m_armies)) < sizeof(m_armies))	
-sign	-Wsign-compare	src/armygrp.cpp	585	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(numTroops, sizeof(numTroops)) < sizeof(numTroops))	
+sign	-Wsign-compare	src/armygrp.cpp	571	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(m_armies, sizeof(m_armies)) < sizeof(m_armies))	Retail behavior. save checks the transfer count for m_armies against the 28-byte threshold using unsigned JAE at 0x44aa17.
+sign	-Wsign-compare	src/armygrp.cpp	573	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(numTroops, sizeof(numTroops)) < sizeof(numTroops))	Retail behavior. save checks the transfer count for numTroops against the 28-byte threshold using unsigned SBB at 0x44aa33.
+sign	-Wsign-compare	src/armygrp.cpp	583	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(m_armies, sizeof(m_armies)) < sizeof(m_armies))	Retail behavior. load checks the transfer count for m_armies against the 28-byte threshold using unsigned JAE at 0x44aa57.
+sign	-Wsign-compare	src/armygrp.cpp	585	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(numTroops, sizeof(numTroops)) < sizeof(numTroops))	Retail behavior. load checks the transfer count for numTroops against the 28-byte threshold using unsigned SBB at 0x44aa73.
 width	-Wimplicit-int-conversion	src/armygrp.cpp	790	implicit conversion loses integer precision: 'int' to 'short'	short troops = numTroops[srcIndex];	
 width	-Wimplicit-int-conversion	src/border.cpp	26	implicit conversion loses integer precision: 'int' to 'short'	: widget(x, y, w, h, id, style)	
 width	-Wimplicit-int-conversion	src/border.cpp	70	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
@@ -431,27 +431,27 @@ sign	-Wsign-compare	src/game.cpp	534	comparison of integers of different signs: 
 sign	-Wsign-compare	src/game.cpp	550	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (townId = 0; townId < townPool.size(); ++townId) {	
 width	-Wimplicit-int-conversion	src/game.cpp	693	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'char'	char_buffer = signPool.size();	
 sign	-Wsign-compare	src/game.cpp	698	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < signPool.size(); ++x) {	
-sign	-Wsign-compare	src/game.cpp	754	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(unsigned char))	
+sign	-Wsign-compare	src/game.cpp	754	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(unsigned char))	Retail behavior. LoadMinePool checks the transfer count for unsigned char against the one-byte threshold using unsigned JB at 0x4b9553.
 width	-Wimplicit-int-conversion	src/game.cpp	772	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	uchar_buffer = minePool.size();	
 sign	-Wsign-compare	src/game.cpp	777	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < minePool.size(); ++x) {	
 width	-Wimplicit-int-conversion	src/game.cpp	868	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	uchar_buffer = garrisonPool.size();	
 sign	-Wsign-compare	src/game.cpp	873	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < garrisonPool.size(); ++x) {	
-sign	-Wsign-compare	src/game.cpp	924	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(uchar_buffer))	
-sign	-Wsign-compare	src/game.cpp	942	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushort_buffer))	
-sign	-Wsign-compare	src/game.cpp	947	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char_buffer))	
+sign	-Wsign-compare	src/game.cpp	924	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(uchar_buffer))	Retail behavior. LoadBoatPool checks the transfer count for uchar_buffer against the one-byte threshold using unsigned JB at 0x4b9b3b.
+sign	-Wsign-compare	src/game.cpp	942	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushort_buffer))	Retail behavior. LoadBoatPool checks the transfer count for ushort_buffer against the 2-byte threshold using unsigned JB at 0x4b9bc7.
+sign	-Wsign-compare	src/game.cpp	947	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char_buffer))	Retail behavior. LoadBoatPool checks the transfer count for char_buffer against the one-byte threshold using unsigned JB at 0x4b9bf0.
 width	-Wimplicit-int-conversion	src/game.cpp	968	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	uchar_buffer = boatPool.size();	
 sign	-Wsign-compare	src/game.cpp	973	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < boatPool.size(); ++x) {	
 width	-Wimplicit-int-conversion	src/game.cpp	995	implicit conversion loses integer precision: 'int' to 'unsigned short'	ushort_buffer = boatPool[x].occupying_hero;	
-sign	-Wsign-compare	src/game.cpp	997	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned short))	
+sign	-Wsign-compare	src/game.cpp	997	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned short))	Retail behavior. SaveBoatPool checks the transfer count for unsigned short against the 2-byte threshold using unsigned JB at 0x4b9d93.
 sign	-Wsign-compare	src/game.cpp	1040	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(obeliskPool))	
-sign	-Wsign-compare	src/game.cpp	1274	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))	
-sign	-Wsign-compare	src/game.cpp	1294	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, number) < sizeof(number))	
-sign	-Wsign-compare	src/game.cpp	1309	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, flags) < sizeof(flags))	
-sign	-Wsign-compare	src/game.cpp	1313	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, flag) < sizeof(flag))	
-sign	-Wsign-compare	src/game.cpp	1396	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(puzzle_guess))	
-sign	-Wsign-compare	src/game.cpp	1415	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char))	
-sign	-Wsign-compare	src/game.cpp	1440	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned long))	
-sign	-Wsign-compare	src/game.cpp	1445	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned char))	
+sign	-Wsign-compare	src/game.cpp	1274	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))	Retail behavior. load checks the transfer count for puzzle_guess against the 4-byte threshold using unsigned JAE at 0x4ba42a.
+sign	-Wsign-compare	src/game.cpp	1294	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, number) < sizeof(number))	Retail behavior. load checks the transfer count for number against the 4-byte threshold using unsigned JB at 0x4ba4e1.
+sign	-Wsign-compare	src/game.cpp	1309	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, flags) < sizeof(flags))	Retail behavior. load checks the transfer count for flags against the 4-byte threshold using unsigned JAE at 0x4ba57d.
+sign	-Wsign-compare	src/game.cpp	1313	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, flag) < sizeof(flag))	Retail behavior. load checks the transfer count for flag against the one-byte threshold using unsigned JAE at 0x4ba5a4.
+sign	-Wsign-compare	src/game.cpp	1396	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(puzzle_guess))	Retail behavior. save checks the transfer count for puzzle_guess against the 4-byte threshold using unsigned JAE at 0x4ba7e1.
+sign	-Wsign-compare	src/game.cpp	1415	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char))	Retail behavior. save checks the transfer count for char against the one-byte threshold using unsigned JB at 0x4ba874.
+sign	-Wsign-compare	src/game.cpp	1440	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned long))	Retail behavior. save checks the transfer count for unsigned long against the 4-byte threshold using unsigned JAE at 0x4ba945.
+sign	-Wsign-compare	src/game.cpp	1445	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unsigned char))	Retail behavior. save checks the transfer count for unsigned char against the one-byte threshold using unsigned JAE at 0x4ba96c.
 width	-Wimplicit-int-conversion	src/game.cpp	1508	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	unsigned char townCount = townPool.size();	
 sign	-Wsign-compare	src/game.cpp	1510	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(townCount))	
 sign	-Wsign-compare	src/game.cpp	1512	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < townPool.size(); ++x) {	
@@ -461,15 +461,15 @@ width	-Wimplicit-int-conversion	src/game.cpp	1915	implicit conversion loses inte
 width	-Wimplicit-int-conversion	src/game.cpp	1916	implicit conversion loses integer precision: 'int' to 'short'	thisBoat.mapY = y;	
 width	-Wimplicit-int-conversion	src/game.cpp	1917	implicit conversion loses integer precision: 'int' to 'short'	thisBoat.mapZ = z;	
 width	-Wimplicit-int-conversion	src/game.cpp	1921	implicit conversion loses integer precision: 'int' to 'char'	thisBoat.playerOwner = owner;	
-sign	-Wsign-compare	src/game.cpp	2210	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(length))	
+sign	-Wsign-compare	src/game.cpp	2210	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(length))	Retail behavior. loadString checks the transfer count for length against the 2-byte threshold using unsigned JAE at 0x4bb9ad.
 sign	-Wsign-compare	src/game.cpp	2232	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < garrisonPool.size(); ++i) {	
 width	-Wimplicit-int-conversion	src/game.cpp	2256	implicit conversion loses integer precision: 'int' to 'char'	current = toupper(current);	
 width	-Wimplicit-int-conversion	src/game.cpp	2277	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'short'	short size = s.size();	
-sign	-Wsign-compare	src/game.cpp	2317	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int))	
-sign	-Wsign-compare	src/game.cpp	2322	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(rumourListSize))	
-sign	-Wsign-compare	src/game.cpp	2331	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(boolBuffer))	
-sign	-Wsign-compare	src/game.cpp	2349	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(rumourAllocInfo, sizeof(rumourAllocInfo)) < sizeof(int))	
-sign	-Wsign-compare	src/game.cpp	2360	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, value) < sizeof(value))	
+sign	-Wsign-compare	src/game.cpp	2317	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int))	Retail behavior. SaveRumours transfers the whole rumour-allocation array, then accepts a result of four bytes or more (JAE at 0x4bbce7).
+sign	-Wsign-compare	src/game.cpp	2322	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(rumourListSize))	Retail behavior. SaveRumours checks the transfer count for rumourListSize against the 4-byte threshold using unsigned JAE at 0x4bbd4b.
+sign	-Wsign-compare	src/game.cpp	2331	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(boolBuffer))	Retail behavior. SaveRumours checks the transfer count for boolBuffer against the one-byte threshold using unsigned JB at 0x4bbda7.
+sign	-Wsign-compare	src/game.cpp	2349	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(rumourAllocInfo, sizeof(rumourAllocInfo)) < sizeof(int))	Retail behavior. LoadRumours transfers the whole rumour-allocation array, then accepts a result of four bytes or more (JAE at 0x4bbef5).
+sign	-Wsign-compare	src/game.cpp	2360	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, value) < sizeof(value))	Retail behavior. LoadRumours checks the transfer count for value against the one-byte threshold using unsigned JB at 0x4bc032.
 sign	-Wsign-compare	src/game.cpp	2426	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer)) <	
 width	-Wimplicit-int-conversion	src/game.cpp	2442	implicit conversion loses integer precision: 'int' to 'short'	writeValue<short>(outfile, m_difficultyRating);	
 width	-Wimplicit-int-conversion	src/game.cpp	2443	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_numDeadPlayers);	
@@ -483,35 +483,35 @@ width	-Wimplicit-int-conversion	src/game.cpp	2619	implicit conversion loses inte
 sign	-Wsign-compare	src/game.cpp	2620	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&count, sizeof(count)) < sizeof(count))	
 width	-Wimplicit-int-conversion	src/game.cpp	2688	implicit conversion loses integer precision: 'const int' to 'short'	gpGame->difficultyRating = saved.m_difficultyRating;	
 width	-Wimplicit-int-conversion	src/game.cpp	2689	implicit conversion loses integer precision: 'const int' to 'signed char'	gpGame->numDeadPlayers = saved.m_numDeadPlayers;	
-sign	-Wsign-compare	src/game.cpp	2781	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(legacyHeroPoolMap))	
-sign	-Wsign-compare	src/game.cpp	2789	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(heroAllocInfo))	
-sign	-Wsign-compare	src/game.cpp	2794	comparison of integers of different signs: 'int' and 'unsigned int'	< g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))	
-sign	-Wsign-compare	src/game.cpp	2827	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortValue))	
-sign	-Wsign-compare	src/game.cpp	2836	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraByteValue))	
-sign	-Wsign-compare	src/game.cpp	2854	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue))	
-sign	-Wsign-compare	src/game.cpp	2867	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraShortValue))	
+sign	-Wsign-compare	src/game.cpp	2781	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(legacyHeroPoolMap))	Retail behavior. Load checks the transfer count for legacyHeroPoolMap against the 8-byte threshold using unsigned JAE at 0x4bd430.
+sign	-Wsign-compare	src/game.cpp	2789	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(heroAllocInfo))	Retail behavior. Load checks the transfer count for heroAllocInfo against the 156-byte threshold using unsigned JAE at 0x4bd489.
+sign	-Wsign-compare	src/game.cpp	2794	comparison of integers of different signs: 'int' and 'unsigned int'	< g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))	Retail behavior. Load checks the transfer count for heroAllocInfo[0] against the 128-byte threshold using unsigned JAE at 0x4bd4bb.
+sign	-Wsign-compare	src/game.cpp	2827	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortValue))	Retail behavior. Load checks the transfer count for shortValue against the 2-byte threshold using unsigned JAE at 0x4bd628.
+sign	-Wsign-compare	src/game.cpp	2836	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraByteValue))	Retail behavior. Load checks the transfer count for extraByteValue against the one-byte threshold using unsigned JAE at 0x4bd694.
+sign	-Wsign-compare	src/game.cpp	2854	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue))	Retail behavior. Load checks the transfer count for byteValue against the one-byte threshold using unsigned JAE at 0x4bd742.
+sign	-Wsign-compare	src/game.cpp	2867	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraShortValue))	Retail behavior. Load checks the transfer count for extraShortValue against the 2-byte threshold using unsigned JAE at 0x4bd7e5.
 sign	-Wsign-compare	src/game.cpp	2873	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < 8U)	
-sign	-Wsign-compare	src/game.cpp	2876	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(marketArtifacts))	
-sign	-Wsign-compare	src/game.cpp	2879	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(InfoFlags))	
-sign	-Wsign-compare	src/game.cpp	2882	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(GuardFlags))	
-sign	-Wsign-compare	src/game.cpp	2885	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerMask))	
-sign	-Wsign-compare	src/game.cpp	2888	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerFlags))	
+sign	-Wsign-compare	src/game.cpp	2876	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(marketArtifacts))	Retail behavior. Load checks the transfer count for marketArtifacts against the 28-byte threshold using unsigned JAE at 0x4bd84e.
+sign	-Wsign-compare	src/game.cpp	2879	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(InfoFlags))	Retail behavior. Load checks the transfer count for InfoFlags against the 32-byte threshold using unsigned JAE at 0x4bd87d.
+sign	-Wsign-compare	src/game.cpp	2882	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(GuardFlags))	Retail behavior. Load checks the transfer count for GuardFlags against the 8-byte threshold using unsigned JAE at 0x4bd8ac.
+sign	-Wsign-compare	src/game.cpp	2885	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerMask))	Retail behavior. Load checks the transfer count for cartographerMask against the 6-byte threshold using unsigned JAE at 0x4bd8db.
+sign	-Wsign-compare	src/game.cpp	2888	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerFlags))	Retail behavior. Load checks the transfer count for cartographerFlags against the 3-byte threshold using unsigned JAE at 0x4bd90a.
 width	-Wimplicit-int-conversion	src/game.cpp	2925	implicit conversion loses integer precision: 'int' to 'unsigned char'	giCurWatchPlayerBit = 1 << giCurWatchPlayer;	
 width	-Wimplicit-int-conversion	src/game.cpp	2960	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, startingHero[i]);	
 sign	-Wsign-compare	src/game.cpp	2963	comparison of integers of different signs: 'int' and 'unsigned int'	return outfile->write(startingBonus, sizeof(startingBonus)) <	
 sign	-Wsign-compare	src/game.cpp	3001	comparison of integers of different signs: 'int' and 'unsigned int'	return input->read(startingBonus, sizeof(startingBonus)) <	
 width	-Wimplicit-int-conversion	src/game.cpp	3056	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, iWhichPlayerFoundGrail);	
-sign	-Wsign-compare	src/game.cpp	3101	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(heroAllocInfo)) {	
-sign	-Wsign-compare	src/game.cpp	3139	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortValue)) {	
-sign	-Wsign-compare	src/game.cpp	3150	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraByteValue)) {	
-sign	-Wsign-compare	src/game.cpp	3167	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue)) {	
-sign	-Wsign-compare	src/game.cpp	3183	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraShortValue)) {	
-sign	-Wsign-compare	src/game.cpp	3198	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(marketArtifacts)) {	
-sign	-Wsign-compare	src/game.cpp	3202	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(InfoFlags)) {	
-sign	-Wsign-compare	src/game.cpp	3206	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(GuardFlags)) {	
-sign	-Wsign-compare	src/game.cpp	3210	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerMask)) {	
-sign	-Wsign-compare	src/game.cpp	3214	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerFlags)) {	
-sign	-Wsign-compare	src/game.cpp	3220	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(zero))	
+sign	-Wsign-compare	src/game.cpp	3101	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(heroAllocInfo)) {	Retail behavior. Save checks the transfer count for heroAllocInfo against the 156-byte threshold using unsigned JAE at 0x4be8b5.
+sign	-Wsign-compare	src/game.cpp	3139	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortValue)) {	Retail behavior. Save checks the transfer count for shortValue against the 2-byte threshold using unsigned JAE at 0x4be9e7.
+sign	-Wsign-compare	src/game.cpp	3150	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraByteValue)) {	Retail behavior. Save checks the transfer count for extraByteValue against the one-byte threshold using unsigned JAE at 0x4bea51.
+sign	-Wsign-compare	src/game.cpp	3167	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue)) {	Retail behavior. Save checks the transfer count for byteValue against the one-byte threshold using unsigned JAE at 0x4beaf0.
+sign	-Wsign-compare	src/game.cpp	3183	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(extraShortValue)) {	Retail behavior. Save checks the transfer count for extraShortValue against the 2-byte threshold using unsigned JAE at 0x4beb92.
+sign	-Wsign-compare	src/game.cpp	3198	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(marketArtifacts)) {	Retail behavior. Save checks the transfer count for marketArtifacts against the 28-byte threshold using unsigned JAE at 0x4bebf0.
+sign	-Wsign-compare	src/game.cpp	3202	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(InfoFlags)) {	Retail behavior. Save checks the transfer count for InfoFlags against the 32-byte threshold using unsigned JAE at 0x4bec1f.
+sign	-Wsign-compare	src/game.cpp	3206	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(GuardFlags)) {	Retail behavior. Save checks the transfer count for GuardFlags against the 8-byte threshold using unsigned JAE at 0x4bec4e.
+sign	-Wsign-compare	src/game.cpp	3210	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerMask)) {	Retail behavior. Save checks the transfer count for cartographerMask against the 6-byte threshold using unsigned JAE at 0x4bec7d.
+sign	-Wsign-compare	src/game.cpp	3214	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(cartographerFlags)) {	Retail behavior. Save checks the transfer count for cartographerFlags against the 3-byte threshold using unsigned JAE at 0x4becac.
+sign	-Wsign-compare	src/game.cpp	3220	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(zero))	Retail behavior. Save checks the transfer count for zero against the 4-byte threshold using unsigned JAE at 0x4becdf.
 sign	-Wsign-compare	src/game.cpp	3230	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < mapExtraSize * sizeof(unsigned short))	
 width	-Wimplicit-int-conversion	src/game.cpp	3380	implicit conversion loses integer precision: 'int' to 'short'	heroPool[i].initialize(i);	
 width	-Wimplicit-int-conversion	src/game.cpp	3609	implicit conversion loses integer precision: 'int' to 'short'	type_point vcheroLoc(sMapHeader.m_victoryCondition.HeroX, sMapHeader.m_victoryCondition.HeroY,	
@@ -530,7 +530,7 @@ width	-Wimplicit-int-conversion	src/game.cpp	4835	implicit conversion loses inte
 width	-Wimplicit-int-conversion	src/game.cpp	4910	implicit conversion loses integer precision: 'int' to 'short'	ClaimShipyard(type_point(x, y, z), newOwner);	
 width	-Wimplicit-int-conversion	src/game.cpp	4982	implicit conversion loses integer precision: 'int' to 'short'	whirlpools.push_back(type_point(x, y, z));	
 width	-Wimplicit-int-conversion	src/game.cpp	4989	implicit conversion loses integer precision: 'int' to 'short'	tempCell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));	
-sign	-Wsign-compare	src/game.cpp	5177	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(rumourListSize)) {	
+sign	-Wsign-compare	src/game.cpp	5177	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(rumourListSize)) {	Retail behavior. LoadMap checks the transfer count for rumourListSize against the 4-byte threshold using unsigned JAE at 0x4c2992.
 width	-Wimplicit-int-conversion	src/game.cpp	5202	implicit conversion loses integer precision: 'int' to 'unsigned char'	setupRecord->PortraitNumber = headerRecord->m_portrait;	
 width	-Wimplicit-int-conversion	src/game.cpp	5492	implicit conversion loses integer precision: 'TArtifact' to 'char'	char artifact = m_victoryCondition.ArtifactNum;	
 width	-Wimplicit-int-conversion	src/game.cpp	5498	implicit conversion loses integer precision: 'TCreatureType' to 'char'	char creature = m_victoryCondition.CreatureType;	
@@ -552,8 +552,8 @@ width	-Wimplicit-int-conversion	src/game.cpp	5579	implicit conversion loses inte
 width	-Wimplicit-int-conversion	src/game.cpp	5581	implicit conversion loses integer precision: 'int' to 'char'	transport = m_victoryCondition.TownX;	
 width	-Wimplicit-int-conversion	src/game.cpp	5583	implicit conversion loses integer precision: 'int' to 'char'	transport = m_victoryCondition.TownY;	
 width	-Wimplicit-int-conversion	src/game.cpp	5585	implicit conversion loses integer precision: 'int' to 'char'	transport = m_victoryCondition.TownZ;	
-sign	-Wsign-compare	src/game.cpp	5635	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer))	
-sign	-Wsign-compare	src/game.cpp	5650	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	
+sign	-Wsign-compare	src/game.cpp	5635	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer))	Retail behavior. loadVictoryCondition checks the transfer count for intBuffer against the 4-byte threshold using unsigned JAE at 0x4c397e.
+sign	-Wsign-compare	src/game.cpp	5650	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	Retail behavior. loadVictoryCondition checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x4c3a09.
 sign	-Wsign-compare	src/game.cpp	5747	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(shortValue))	
 width	-Wimplicit-int-conversion	src/game.cpp	5768	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_lossCondition.TownX);	
 width	-Wimplicit-int-conversion	src/game.cpp	5769	implicit conversion loses integer precision: 'int' to 'char'	writeValue<char>(outfile, m_lossCondition.TownY);	
@@ -563,37 +563,37 @@ sign	-Wsign-compare	src/game.cpp	5781	comparison of integers of different signs:
 sign	-Wsign-compare	src/game.cpp	5824	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&timeLimit, sizeof(timeLimit)) < sizeof(timeLimit))	
 width	-Wimplicit-int-conversion	src/game.cpp	6025	implicit conversion loses integer precision: 'int' to 'char'	readVictoryCondition(x, infile);	
 width	-Wimplicit-int-conversion	src/game.cpp	6058	implicit conversion loses integer precision: 'int' to 'char'	readLossCondition(x, infile);	
-sign	-Wsign-compare	src/game.cpp	6064	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))	
+sign	-Wsign-compare	src/game.cpp	6064	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))	Retail behavior. Read checks the transfer count for teamInfo against the 8-byte threshold using unsigned JAE at 0x4c47b4.
 sign	-Wsign-compare	src/game.cpp	6126	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(padding, sizeof(padding)) < sizeof(padding))	
-sign	-Wsign-compare	src/game.cpp	6210	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&iVersion, sizeof(iVersion)) < sizeof(iVersion))	
-sign	-Wsign-compare	src/game.cpp	6218	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&Size, sizeof(Size)) < sizeof(Size))	
+sign	-Wsign-compare	src/game.cpp	6210	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&iVersion, sizeof(iVersion)) < sizeof(iVersion))	Retail behavior. Save checks the transfer count for iVersion against the 4-byte threshold using unsigned JAE at 0x4c4f43.
+sign	-Wsign-compare	src/game.cpp	6218	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&Size, sizeof(Size)) < sizeof(Size))	Retail behavior. Save checks the transfer count for Size against the 4-byte threshold using unsigned JAE at 0x4c4f99.
 width	-Wimplicit-int-conversion	src/game.cpp	6250	implicit conversion loses integer precision: 'int' to 'char'	enumBuffer = PlayerSlotAttributes[i].m_aiStrategy;	
-sign	-Wsign-compare	src/game.cpp	6252	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(enumBuffer))	
-sign	-Wsign-compare	src/game.cpp	6265	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(boolBuffer))	
+sign	-Wsign-compare	src/game.cpp	6252	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(enumBuffer))	Retail behavior. Save checks the transfer count for enumBuffer against the one-byte threshold using unsigned JB at 0x4c50cb.
+sign	-Wsign-compare	src/game.cpp	6265	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(boolBuffer))	Retail behavior. Save checks the transfer count for boolBuffer against the one-byte threshold using unsigned JB at 0x4c5117.
 width	-Wimplicit-int-conversion	src/game.cpp	6269	implicit conversion loses integer precision: 'short' to 'unsigned char'	ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.x;	
 width	-Wimplicit-int-conversion	src/game.cpp	6273	implicit conversion loses integer precision: 'short' to 'unsigned char'	ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.y;	
 width	-Wimplicit-int-conversion	src/game.cpp	6283	implicit conversion loses integer precision: 'THeroID' to 'signed char'	sbyteBuffer = PlayerSlotAttributes[i].m_nonRandomHeroId;	
 width	-Wimplicit-int-conversion	src/game.cpp	6289	implicit conversion loses integer precision: 'THeroID' to 'signed char'	sbyteBuffer = PlayerSlotAttributes[i].m_nonRandomHeroCustomPortrait;	
-sign	-Wsign-compare	src/game.cpp	6291	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(sbyteBuffer))	
-sign	-Wsign-compare	src/game.cpp	6317	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
-sign	-Wsign-compare	src/game.cpp	6320	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))	
+sign	-Wsign-compare	src/game.cpp	6291	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(sbyteBuffer))	Retail behavior. Save checks the transfer count for sbyteBuffer against the one-byte threshold using unsigned JB at 0x4c51cd.
+sign	-Wsign-compare	src/game.cpp	6317	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	Retail behavior. Save checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x4c538c.
+sign	-Wsign-compare	src/game.cpp	6320	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))	Retail behavior. Save checks the transfer count for teamInfo against the 8-byte threshold using unsigned JAE at 0x4c53bb.
 width	-Wimplicit-int-conversion	src/game.cpp	6324	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned char'	writeValue<unsigned char>(outfile, m_heroPlayerSetups.size());	
 width	-Wimplicit-int-conversion	src/game.cpp	6328	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, it->first);	
 width	-Wimplicit-int-conversion	src/game.cpp	6330	implicit conversion loses integer precision: 'const int' to 'char'	writeValue<char>(outfile, info.m_portrait);	
-sign	-Wsign-compare	src/game.cpp	6374	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))	
-sign	-Wsign-compare	src/game.cpp	6381	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&Size, sizeof(Size)) < sizeof(Size))	
-sign	-Wsign-compare	src/game.cpp	6416	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&enumBuffer, sizeof(enumBuffer)) < sizeof(enumBuffer))	
-sign	-Wsign-compare	src/game.cpp	6441	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))	
-sign	-Wsign-compare	src/game.cpp	6455	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(ucharBuffer))	
+sign	-Wsign-compare	src/game.cpp	6374	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))	Retail behavior. Load checks the transfer count for iVersion against the 4-byte threshold using unsigned JAE at 0x4c5666.
+sign	-Wsign-compare	src/game.cpp	6381	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&Size, sizeof(Size)) < sizeof(Size))	Retail behavior. Load checks the transfer count for Size against the 4-byte threshold using unsigned JAE at 0x4c56c1.
+sign	-Wsign-compare	src/game.cpp	6416	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&enumBuffer, sizeof(enumBuffer)) < sizeof(enumBuffer))	Retail behavior. Load checks the transfer count for enumBuffer against the one-byte threshold using unsigned JB at 0x4c5819.
+sign	-Wsign-compare	src/game.cpp	6441	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))	Retail behavior. Load checks the transfer count for boolBuffer against the one-byte threshold using unsigned JB at 0x4c58b5.
+sign	-Wsign-compare	src/game.cpp	6455	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(ucharBuffer))	Retail behavior. Load checks the transfer count for ucharBuffer against the one-byte threshold using unsigned JB at 0x4c5938.
 width	-Wimplicit-int-conversion	src/game.cpp	6481	implicit conversion loses integer precision: 'int' to 'signed char'	m_victoryCondition.Type = x;	
 width	-Wimplicit-int-conversion	src/game.cpp	6485	implicit conversion loses integer precision: 'int' to 'char'	loadVictoryCondition(x, infile, saveVersion);	
 width	-Wimplicit-int-conversion	src/game.cpp	6489	implicit conversion loses integer precision: 'int' to 'signed char'	m_lossCondition.Type = x;	
 width	-Wimplicit-int-conversion	src/game.cpp	6493	implicit conversion loses integer precision: 'int' to 'char'	loadLossCondition(x, infile, saveVersion);	
-sign	-Wsign-compare	src/game.cpp	6495	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))	
+sign	-Wsign-compare	src/game.cpp	6495	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))	Retail behavior. Load checks the transfer count for unsigned char against the one-byte threshold using unsigned JAE at 0x4c5b49.
 width	-Wimplicit-int-conversion	src/game.cpp	6497	implicit conversion loses integer precision: 'int' to 'char'	numTeams = x;	
-sign	-Wsign-compare	src/game.cpp	6500	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(teamInfo))	
+sign	-Wsign-compare	src/game.cpp	6500	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(teamInfo))	Retail behavior. Load checks the transfer count for teamInfo against the 8-byte threshold using unsigned JAE at 0x4c5b7b.
 width	-Wimplicit-int-conversion	src/game.cpp	6504	implicit conversion loses integer precision: 'int' to 'char'	teamInfo[i] = i;	
-sign	-Wsign-compare	src/game.cpp	6570	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(size))	
+sign	-Wsign-compare	src/game.cpp	6570	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(size))	Retail behavior. readString checks the transfer count for size against the 4-byte threshold using unsigned JAE at 0x4c602d.
 width	-Wimplicit-int-conversion	src/game.cpp	6621	implicit conversion loses integer precision: 'int' to 'signed char'	thisTown->playerOwner = newPlayerOwner;	
 sign	-Wsign-compare	src/game.cpp	6654	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	for (i = 0; i < generatorPool.size(); i++) {	
 width	-Wimplicit-int-conversion	src/game.cpp	6673	implicit conversion loses integer precision: 'int' to 'signed char'	currentMine.playerOwner = newPlayerOwner;	
@@ -636,18 +636,18 @@ width	-Wimplicit-int-conversion	src/hero.cpp	606	implicit conversion loses integ
 width	-Wimplicit-int-conversion	src/hero.cpp	607	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].chance_to_hit_wall = atoi(values[column++]);	
 width	-Wimplicit-int-conversion	src/hero.cpp	608	implicit conversion loses integer precision: 'int' to 'signed char'	g_ballisticsTraits[i].shots = atoi(values[column++]);	
 width	-Wimplicit-int-conversion	src/hero.cpp	612	implicit conversion loses integer precision: 'int' to 'signed char'	atoi(values[column++]);	
-sign	-Wsign-compare	src/hero.cpp	666	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapX, sizeof(mapX)) < sizeof(mapX))	
-sign	-Wsign-compare	src/hero.cpp	668	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapY, sizeof(mapY)) < sizeof(mapY))	
-sign	-Wsign-compare	src/hero.cpp	670	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))	
-sign	-Wsign-compare	src/hero.cpp	672	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&valid, sizeof(valid)) < sizeof(valid))	
-sign	-Wsign-compare	src/hero.cpp	734	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapX, sizeof(mapX)) < sizeof(mapX))	
-sign	-Wsign-compare	src/hero.cpp	736	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapY, sizeof(mapY)) < sizeof(mapY))	
-sign	-Wsign-compare	src/hero.cpp	738	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))	
-sign	-Wsign-compare	src/hero.cpp	740	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&valid, sizeof(valid)) < sizeof(valid))	
-sign	-Wsign-compare	src/hero.cpp	743	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(obscured_location))	
-sign	-Wsign-compare	src/hero.cpp	746	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(type))	
-sign	-Wsign-compare	src/hero.cpp	749	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(was_trigger))	
-sign	-Wsign-compare	src/hero.cpp	752	comparison of integers of different signs: 'int' and 'unsigned int'	>= sizeof(extra_info);	
+sign	-Wsign-compare	src/hero.cpp	666	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapX, sizeof(mapX)) < sizeof(mapX))	Retail behavior. load checks the transfer count for mapX against the 2-byte threshold using unsigned JAE at 0x4d7507.
+sign	-Wsign-compare	src/hero.cpp	668	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapY, sizeof(mapY)) < sizeof(mapY))	Retail behavior. load checks the transfer count for mapY against the 2-byte threshold using unsigned JAE at 0x4d7521.
+sign	-Wsign-compare	src/hero.cpp	670	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))	Retail behavior. load checks the transfer count for mapZ against the 2-byte threshold using unsigned JAE at 0x4d753b.
+sign	-Wsign-compare	src/hero.cpp	672	comparison of integers of different signs: 'int' and 'unsigned int'	if (inputFile->read(&valid, sizeof(valid)) < sizeof(valid))	Retail behavior. load checks the transfer count for valid against the one-byte threshold using unsigned JAE at 0x4d7555.
+sign	-Wsign-compare	src/hero.cpp	734	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapX, sizeof(mapX)) < sizeof(mapX))	Retail behavior. save checks the transfer count for mapX against the 2-byte threshold using unsigned JAE at 0x4d77c7.
+sign	-Wsign-compare	src/hero.cpp	736	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapY, sizeof(mapY)) < sizeof(mapY))	Retail behavior. save checks the transfer count for mapY against the 2-byte threshold using unsigned JAE at 0x4d77e1.
+sign	-Wsign-compare	src/hero.cpp	738	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))	Retail behavior. save checks the transfer count for mapZ against the 2-byte threshold using unsigned JAE at 0x4d77fb.
+sign	-Wsign-compare	src/hero.cpp	740	comparison of integers of different signs: 'int' and 'unsigned int'	if (outputFile->write(&valid, sizeof(valid)) < sizeof(valid))	Retail behavior. save checks the transfer count for valid against the one-byte threshold using unsigned JAE at 0x4d7815.
+sign	-Wsign-compare	src/hero.cpp	743	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(obscured_location))	Retail behavior. save checks the transfer count for obscured_location against the 4-byte threshold using unsigned JAE at 0x4d782f.
+sign	-Wsign-compare	src/hero.cpp	746	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(type))	Retail behavior. save checks the transfer count for type against the 4-byte threshold using unsigned JAE at 0x4d7849.
+sign	-Wsign-compare	src/hero.cpp	749	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(was_trigger))	Retail behavior. save checks the transfer count for was_trigger against the one-byte threshold using unsigned JAE at 0x4d7863.
+sign	-Wsign-compare	src/hero.cpp	752	comparison of integers of different signs: 'int' and 'unsigned int'	>= sizeof(extra_info);	Retail behavior. save checks the transfer count for extra_info against the 4-byte threshold using unsigned SETAE at 0x4d787e.
 width	-Wimplicit-int-conversion	src/hero.cpp	1170	implicit conversion loses integer precision: 'short' to 'unsigned char'	patrolX = mapX;	
 width	-Wimplicit-int-conversion	src/hero.cpp	1171	implicit conversion loses integer precision: 'short' to 'unsigned char'	patrolY = mapY;	
 sign	-Wsign-compare	src/hero.cpp	1225	comparison of integers of different signs: 'long' and 'unsigned int'	for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {	
@@ -677,11 +677,11 @@ width	-Wimplicit-int-conversion	src/kb.cpp	4044	implicit conversion loses intege
 sign	-Wsign-compare	src/kb.cpp	4932	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int widgetIndex = 0; widgetIndex < widgets.size(); ++widgetIndex)	
 sign	-Wsign-compare	src/kb.cpp	4959	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int deleteIndex = 0; deleteIndex < widgets.size(); ++deleteIndex)	
 sign	-Wsign-compare	src/kb.cpp	5033	comparison of integers of different signs: 'long' and 'size_type' (aka 'unsigned int')	} while (i < resources.size());	
-sign	-Wsign-compare	src/mapcell.cpp	87	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ResQty)) {	
-sign	-Wsign-compare	src/mapcell.cpp	91	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(PlayerFlags)) {	
-sign	-Wsign-compare	src/mapcell.cpp	102	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ApplyToComputer)) {	
+sign	-Wsign-compare	src/mapcell.cpp	87	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ResQty)) {	Retail behavior. Read checks the transfer count for ResQty against the 28-byte threshold using unsigned JAE at 0x4fc1fd.
+sign	-Wsign-compare	src/mapcell.cpp	91	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(PlayerFlags)) {	Retail behavior. Read checks the transfer count for PlayerFlags against the one-byte threshold using unsigned JAE at 0x4fc236.
+sign	-Wsign-compare	src/mapcell.cpp	102	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ApplyToComputer)) {	Retail behavior. Read checks the transfer count for ApplyToComputer against the one-byte threshold using unsigned JAE at 0x4fc293.
 sign	-Wsign-compare	src/mapcell.cpp	106	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(FirstTime)) {	
-sign	-Wsign-compare	src/mapcell.cpp	111	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(Interval)) {	
+sign	-Wsign-compare	src/mapcell.cpp	111	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(Interval)) {	Retail behavior. Read checks the transfer count for Interval against the 2-byte threshold using unsigned JAE at 0x4fc2f3.
 sign	-Wsign-compare	src/mapcell.cpp	117	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(padding)) {	
 sign	-Wsign-compare	src/mapcell.cpp	139	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < TimedEventList.size(); ++x) {	
 sign	-Wsign-compare	src/mapcell.cpp	222	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(inBuf, sizeof(inBuf)) < sizeof(inBuf))	
@@ -693,13 +693,13 @@ sign	-Wsign-compare	src/mapcell.cpp	671	comparison of integers of different sign
 sign	-Wsign-compare	src/mapcell.cpp	676	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (spriteNum = 0; spriteNum < SeerHutList.size(); ++spriteNum) {	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	703	implicit conversion loses integer precision: 'int' to 'const unsigned short'	writeLittleEndianValue<unsigned short>(outfile, count);	
 sign	-Wsign-compare	src/mapcell.cpp	704	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < m_questGuardList.size(); ++i)	
-sign	-Wsign-compare	src/mapcell.cpp	970	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushortBuffer))	
-sign	-Wsign-compare	src/mapcell.cpp	983	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ulongBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	970	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushortBuffer))	Retail behavior. saveMapLayer checks the transfer count for ushortBuffer against the 2-byte threshold using unsigned JB at 0x4fe5ce.
+sign	-Wsign-compare	src/mapcell.cpp	983	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ulongBuffer))	Retail behavior. saveMapLayer checks the transfer count for ulongBuffer against the 4-byte threshold using unsigned JB at 0x4fe623.
 sign	-Wsign-compare	src/mapcell.cpp	991	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int x = 0; x < thisCell->ObjectCellList.size(); ++x) {	
-sign	-Wsign-compare	src/mapcell.cpp	993	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int))	
-sign	-Wsign-compare	src/mapcell.cpp	1136	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, wordValue) < sizeof(wordValue))	
-sign	-Wsign-compare	src/mapcell.cpp	1146	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(indexValue))	
-sign	-Wsign-compare	src/mapcell.cpp	1163	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(thisCell->ObjectCellList[i]))	
+sign	-Wsign-compare	src/mapcell.cpp	993	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int))	Retail behavior. saveMapLayer checks the transfer count for int against the 4-byte threshold using unsigned JB at 0x4fe677.
+sign	-Wsign-compare	src/mapcell.cpp	1136	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, wordValue) < sizeof(wordValue))	Retail behavior. loadMapLayer checks the transfer count for wordValue against the 2-byte threshold using unsigned JB at 0x4fea92.
+sign	-Wsign-compare	src/mapcell.cpp	1146	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(indexValue))	Retail behavior. loadMapLayer checks the transfer count for indexValue against the 2-byte threshold using unsigned JB at 0x4fead2.
+sign	-Wsign-compare	src/mapcell.cpp	1163	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(thisCell->ObjectCellList[i]))	Retail behavior. loadMapLayer checks the transfer count for thisCell->ObjectCellList[i] against the 4-byte threshold using unsigned JB at 0x4febaf.
 width	-Wimplicit-int-conversion	src/mapcell.cpp	1207	implicit conversion loses integer precision: 'int' to 'short'	return type_point(result_x, result_y, z);	
 sign	-Wsign-compare	src/mapcell.cpp	1388	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < CustomTreasureList.size(); ++i) {	
 sign	-Wsign-compare	src/mapcell.cpp	1798	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < BlackBoxList.size(); x++) {	
@@ -713,53 +713,53 @@ sign	-Wsign-compare	src/mapcell.cpp	1879	comparison of integers of different sig
 width	-Wimplicit-int-conversion	src/mapcell.cpp	1886	implicit conversion loses integer precision: 'int' to 'unsigned char'	value = numArmies;	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	1890	implicit conversion loses integer precision: 'int' to 'short'	short creature = thisBox->Creatures.m_armies[i];	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	1892	implicit conversion loses integer precision: 'int' to 'short'	short count = thisBox->Creatures.numTroops[i];	
-sign	-Wsign-compare	src/mapcell.cpp	2080	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&value, sizeof(value)) < sizeof(value))	
+sign	-Wsign-compare	src/mapcell.cpp	2080	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&value, sizeof(value)) < sizeof(value))	Retail behavior. readEventData checks the transfer count for value against the one-byte threshold using unsigned JAE at 0x500a45.
 sign	-Wsign-compare	src/mapcell.cpp	2195	comparison of integers of different signs: 'int' and 'unsigned int'	return count < sizeof(padding) ? -1 : 0;	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	2249	implicit conversion loses integer precision: 'int' to 'short'	newPoint.z = z;	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	2251	implicit conversion loses integer precision: 'int' to 'short'	newPoint.x = x + g_shipyardOffsets[count][0];	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	2252	implicit conversion loses integer precision: 'int' to 'short'	newPoint.y = y + g_shipyardOffsets[count][1];	
-sign	-Wsign-compare	src/mapcell.cpp	2426	comparison of integers of different signs: 'int' and 'unsigned int'	if (readLittleEndianValue(infile, quantity) < sizeof(quantity))	
+sign	-Wsign-compare	src/mapcell.cpp	2426	comparison of integers of different signs: 'int' and 'unsigned int'	if (readLittleEndianValue(infile, quantity) < sizeof(quantity))	Retail behavior. readMonsterData checks the transfer count for quantity against the 2-byte threshold using unsigned JAE at 0x50143e.
 uninitialized	-Wsometimes-uninitialized	src/mapcell.cpp	2455	variable 'disposition' is used uninitialized whenever switch default is taken	default:	Retail behavior. The monster record has five disposition codes. Both the DC and Mac switches leave disposition untouched for out-of-range input before storing the bitfield.
-sign	-Wsign-compare	src/mapcell.cpp	2461	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
-sign	-Wsign-compare	src/mapcell.cpp	2472	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(quantityRead))	
-sign	-Wsign-compare	src/mapcell.cpp	2498	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, charBuffer) < sizeof(charBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	2461	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	Retail behavior. readMonsterData checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x501503.
+sign	-Wsign-compare	src/mapcell.cpp	2472	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(quantityRead))	Retail behavior. readMonsterData checks the transfer count for quantityRead against the 4-byte threshold using unsigned JB at 0x50156b.
+sign	-Wsign-compare	src/mapcell.cpp	2498	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, charBuffer) < sizeof(charBuffer))	Retail behavior. readMonsterData checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x5016bd.
 sign	-Wsign-compare	src/mapcell.cpp	2530	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(short_buffer))	
 sign	-Wsign-compare	src/mapcell.cpp	2533	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < CustomMonsterList.size(); x++) {	
-sign	-Wsign-compare	src/mapcell.cpp	2547	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&count, sizeof(count)) < sizeof(count))	
-sign	-Wsign-compare	src/mapcell.cpp	2675	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortBuffer))	
-sign	-Wsign-compare	src/mapcell.cpp	2698	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(inBuf))	
-sign	-Wsign-compare	src/mapcell.cpp	2703	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	
-sign	-Wsign-compare	src/mapcell.cpp	2718	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(spellBuf))	
+sign	-Wsign-compare	src/mapcell.cpp	2547	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(&count, sizeof(count)) < sizeof(count))	Retail behavior. loadMonsterList checks the transfer count for count against the 2-byte threshold using unsigned JAE at 0x5017c4.
+sign	-Wsign-compare	src/mapcell.cpp	2675	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(shortBuffer))	Retail behavior. readTownData checks the transfer count for shortBuffer against the 2-byte threshold using unsigned JB at 0x501be1.
+sign	-Wsign-compare	src/mapcell.cpp	2698	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(inBuf))	Retail behavior. readTownData checks the transfer count for inBuf against the 6-byte threshold using unsigned JAE at 0x501cdc.
+sign	-Wsign-compare	src/mapcell.cpp	2703	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	Retail behavior. readTownData checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x501d29.
+sign	-Wsign-compare	src/mapcell.cpp	2718	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(spellBuf))	Retail behavior. readTownData checks the transfer count for spellBuf against the 9-byte threshold using unsigned JAE at 0x501e14.
 sign	-Wsign-compare	src/mapcell.cpp	2726	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(numTownEvents))	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	2733	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'signed char'	thisEvent.TownNum = gpGame->townExtraPool.size();	
-sign	-Wsign-compare	src/mapcell.cpp	3072	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, owner) < sizeof(owner))	
-sign	-Wsign-compare	src/mapcell.cpp	3077	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(pad, sizeof(pad)) < sizeof(pad))	
-sign	-Wsign-compare	src/mapcell.cpp	3085	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(count))	
-sign	-Wsign-compare	src/mapcell.cpp	3107	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(padding, sizeof(padding)) < sizeof(padding))	
-sign	-Wsign-compare	src/mapcell.cpp	3348	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(typeIndex))	
-sign	-Wsign-compare	src/mapcell.cpp	3354	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(padding))	
-sign	-Wsign-compare	src/mapcell.cpp	3512	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char_buffer))	
-sign	-Wsign-compare	src/mapcell.cpp	3517	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushort_buffer))	
-sign	-Wsign-compare	src/mapcell.cpp	3541	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, typeIndex) < sizeof(typeIndex))	
-sign	-Wsign-compare	src/mapcell.cpp	3645	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(packed))	
-sign	-Wsign-compare	src/mapcell.cpp	3657	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(dummy))	
-sign	-Wsign-compare	src/mapcell.cpp	3681	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(value))	
-sign	-Wsign-compare	src/mapcell.cpp	3689	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue))	
-sign	-Wsign-compare	src/mapcell.cpp	3695	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unused))	
-sign	-Wsign-compare	src/mapcell.cpp	3809	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(packed, sizeof(packed)) < sizeof(packed))	
+sign	-Wsign-compare	src/mapcell.cpp	3072	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, owner) < sizeof(owner))	Retail behavior. readGarrisonData checks the transfer count for owner against the one-byte threshold using unsigned JAE at 0x502a24.
+sign	-Wsign-compare	src/mapcell.cpp	3077	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(pad, sizeof(pad)) < sizeof(pad))	Retail behavior. readGarrisonData checks the transfer count for pad against the 3-byte threshold using unsigned JAE at 0x502a48.
+sign	-Wsign-compare	src/mapcell.cpp	3085	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, count) < sizeof(count))	Retail behavior. readGarrisonData checks the transfer count for count against the 2-byte threshold using unsigned JB at 0x502a98.
+sign	-Wsign-compare	src/mapcell.cpp	3107	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(padding, sizeof(padding)) < sizeof(padding))	Retail behavior. readGarrisonData checks the transfer count for padding against the 8-byte threshold using unsigned SBB at 0x502b49.
+sign	-Wsign-compare	src/mapcell.cpp	3348	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(typeIndex))	Retail behavior. readObject checks the transfer count for typeIndex against the 4-byte threshold using unsigned JAE at 0x502e8d.
+sign	-Wsign-compare	src/mapcell.cpp	3354	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(padding))	Retail behavior. readObject checks the transfer count for padding against the 5-byte threshold using unsigned JAE at 0x502eb3.
+sign	-Wsign-compare	src/mapcell.cpp	3512	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(char_buffer))	Retail behavior. saveObject checks the transfer count for char_buffer against the one-byte threshold using unsigned JAE at 0x5036a3.
+sign	-Wsign-compare	src/mapcell.cpp	3517	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ushort_buffer))	Retail behavior. saveObject checks the transfer count for ushort_buffer against the 2-byte threshold using unsigned SBB at 0x5036c6.
+sign	-Wsign-compare	src/mapcell.cpp	3541	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, typeIndex) < sizeof(typeIndex))	Retail behavior. loadObject checks the transfer count for typeIndex against the 2-byte threshold using unsigned JAE at 0x503755.
+sign	-Wsign-compare	src/mapcell.cpp	3645	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(packed))	Retail behavior. readObjectType checks the transfer count for packed against the 6-byte threshold using unsigned JAE at 0x503a54.
+sign	-Wsign-compare	src/mapcell.cpp	3657	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(dummy))	Retail behavior. readObjectType checks the transfer count for dummy against the 2-byte threshold using unsigned JAE at 0x503b12.
+sign	-Wsign-compare	src/mapcell.cpp	3681	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(value))	Retail behavior. readObjectType checks the transfer count for value against the 4-byte threshold using unsigned JAE at 0x503bb1.
+sign	-Wsign-compare	src/mapcell.cpp	3689	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(byteValue))	Retail behavior. readObjectType checks the transfer count for byteValue against the one-byte threshold using unsigned JAE at 0x503bf3.
+sign	-Wsign-compare	src/mapcell.cpp	3695	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(unused))	Retail behavior. readObjectType checks the transfer count for unused against the 16-byte threshold using unsigned JAE at 0x503c1f.
+sign	-Wsign-compare	src/mapcell.cpp	3809	comparison of integers of different signs: 'int' and 'unsigned int'	if (infile->read(packed, sizeof(packed)) < sizeof(packed))	Retail behavior. loadObjectType checks the transfer count for packed against the 6-byte threshold using unsigned JAE at 0x504145.
 sign	-Wsign-compare	src/mapcell.cpp	3811	comparison of integers of different signs: 'int' and 'unsigned int'	for (i = 0; i < sizeof(packed) * 8; ++i) {	
-sign	-Wsign-compare	src/mapcell.cpp	3817	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, typeValue) < sizeof(typeValue))	
-sign	-Wsign-compare	src/mapcell.cpp	3822	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, extra) < sizeof(extra))	
-sign	-Wsign-compare	src/mapcell.cpp	3826	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, value) < sizeof(value))	
+sign	-Wsign-compare	src/mapcell.cpp	3817	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, typeValue) < sizeof(typeValue))	Retail behavior. loadObjectType checks the transfer count for typeValue against the 2-byte threshold using unsigned JAE at 0x5041e5.
+sign	-Wsign-compare	src/mapcell.cpp	3822	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, extra) < sizeof(extra))	Retail behavior. loadObjectType checks the transfer count for extra against the 4-byte threshold using unsigned JAE at 0x504212.
+sign	-Wsign-compare	src/mapcell.cpp	3826	comparison of integers of different signs: 'int' and 'unsigned int'	if (readValue(infile, value) < sizeof(value))	Retail behavior. loadObjectType checks the transfer count for value against the one-byte threshold using unsigned JAE at 0x504236.
 sign	-Wsign-compare	src/mapcell.cpp	3877	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	typeIndex < m_objectTypeIndex[objectClass].size(); ++typeIndex) {	
 sign	-Wsign-compare	src/mapcell.cpp	3882	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int i = 0; i < ObjectTypes.size(); ++i) {	
-sign	-Wsign-compare	src/mapcell.cpp	3959	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer)) {	
+sign	-Wsign-compare	src/mapcell.cpp	3959	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer)) {	Retail behavior. readMapObjects checks the transfer count for intBuffer against the 4-byte threshold using unsigned JAE at 0x504831.
 sign	-Wsign-compare	src/mapcell.cpp	3971	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (int v = 0; v < InvalidPlacementList.size();	
-sign	-Wsign-compare	src/mapcell.cpp	4019	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int_buffer))	
+sign	-Wsign-compare	src/mapcell.cpp	4019	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(int_buffer))	Retail behavior. saveMapObjects checks the transfer count for int_buffer against the 4-byte threshold using unsigned JAE at 0x504b0b.
 sign	-Wsign-compare	src/mapcell.cpp	4058	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < Sprites.size(); ++x)	
 sign	-Wsign-compare	src/mapcell.cpp	4062	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < ObjectTypes.size(); ++x) {	
 sign	-Wsign-compare	src/mapcell.cpp	4071	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < oldSprites.size(); ++x)	
-sign	-Wsign-compare	src/mapcell.cpp	4078	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer))	
+sign	-Wsign-compare	src/mapcell.cpp	4078	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(intBuffer))	Retail behavior. loadMapObjects checks the transfer count for intBuffer against the 4-byte threshold using unsigned JAE at 0x504ed6.
 sign	-Wsign-compare	src/mapcell.cpp	4082	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (x = 0; x < Objects.size(); ++x) {	
 sign	-Wsign-compare	src/mapcell.cpp	4219	comparison of integers of different signs: 'short' and 'size_type' (aka 'unsigned int')	if (storedIndex >= 0 && storedIndex < Objects.size())	
 width	-Wimplicit-int-conversion	src/mapcell.cpp	4403	implicit conversion loses integer precision: 'int' to 'signed char'	objectCell.m_cellX = col;	
@@ -982,31 +982,31 @@ width	-Wimplicit-int-conversion	src/textscroller.cpp	76	implicit conversion lose
 sign	-Wsign-compare	src/textscroller.cpp	84	comparison of integers of different signs: 'size_type' (aka 'unsigned int') and 'int'	if (m_textLines.size() <= visibleLines) {	
 width	-Wimplicit-int-conversion	src/textwdgt.cpp	126	implicit conversion loses integer precision: 'int' to 'short'	short mouseX = msg.codeX - parentWindow->x;	
 width	-Wimplicit-int-conversion	src/textwdgt.cpp	127	implicit conversion loses integer precision: 'int' to 'short'	short mouseY = msg.codeY - parentWindow->y;	
-sign	-Wsign-compare	src/town.cpp	213	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ucharBuffer))	
-sign	-Wsign-compare	src/town.cpp	243	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(population))	
-sign	-Wsign-compare	src/town.cpp	247	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(maxTownSpellAvailable))	
-sign	-Wsign-compare	src/town.cpp	250	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(populationMask))	
-sign	-Wsign-compare	src/town.cpp	253	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(full_building_mask))	
-sign	-Wsign-compare	src/town.cpp	256	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(legal_buildings))	
-sign	-Wsign-compare	src/town.cpp	259	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(townSpells))	
-sign	-Wsign-compare	src/town.cpp	263	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(inBuf))	
-sign	-Wsign-compare	src/town.cpp	271	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	
-sign	-Wsign-compare	src/town.cpp	278	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(summoningType))	
-sign	-Wsign-compare	src/town.cpp	281	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(summoningPopulation))	
-sign	-Wsign-compare	src/town.cpp	337	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(posBuffer))	
+sign	-Wsign-compare	src/town.cpp	213	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(ucharBuffer))	Retail behavior. load checks the transfer count for ucharBuffer against the one-byte threshold using unsigned JAE at 0x5bcec4.
+sign	-Wsign-compare	src/town.cpp	243	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(population))	Retail behavior. load checks the transfer count for population against the 28-byte threshold using unsigned JAE at 0x5bd108.
+sign	-Wsign-compare	src/town.cpp	247	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(maxTownSpellAvailable))	Retail behavior. load checks the transfer count for maxTownSpellAvailable against the 5-byte threshold using unsigned JAE at 0x5bd139.
+sign	-Wsign-compare	src/town.cpp	250	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(populationMask))	Retail behavior. load checks the transfer count for populationMask against the 8-byte threshold using unsigned JAE at 0x5bd15a.
+sign	-Wsign-compare	src/town.cpp	253	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(full_building_mask))	Retail behavior. load checks the transfer count for full_building_mask against the 8-byte threshold using unsigned JAE at 0x5bd17b.
+sign	-Wsign-compare	src/town.cpp	256	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(legal_buildings))	Retail behavior. load checks the transfer count for legal_buildings against the 8-byte threshold using unsigned JAE at 0x5bd19c.
+sign	-Wsign-compare	src/town.cpp	259	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(townSpells))	Retail behavior. load checks the transfer count for townSpells against the 120-byte threshold using unsigned JAE at 0x5bd1ba.
+sign	-Wsign-compare	src/town.cpp	263	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(inBuf))	Retail behavior. load checks the transfer count for inBuf against the 70-byte threshold using unsigned JAE at 0x5bd1d8.
+sign	-Wsign-compare	src/town.cpp	271	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(charBuffer))	Retail behavior. load checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x5bd27e.
+sign	-Wsign-compare	src/town.cpp	278	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(summoningType))	Retail behavior. load checks the transfer count for summoningType against the 4-byte threshold using unsigned JAE at 0x5bd2bd.
+sign	-Wsign-compare	src/town.cpp	281	comparison of integers of different signs: 'int' and 'unsigned int'	if (count < sizeof(summoningPopulation))	Retail behavior. load checks the transfer count for summoningPopulation against the 2-byte threshold using unsigned SBB at 0x5bd2de.
+sign	-Wsign-compare	src/town.cpp	337	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(posBuffer))	Retail behavior. save checks the transfer count for posBuffer against the one-byte threshold using unsigned JAE at 0x5bd44d.
 width	-Wimplicit-int-conversion	src/town.cpp	343	implicit conversion loses integer precision: 'int' to 'char'	charBuffer = garrisonHero;	
 width	-Wimplicit-int-conversion	src/town.cpp	347	implicit conversion loses integer precision: 'int' to 'char'	charBuffer = occupyingHero;	
 width	-Wimplicit-int-conversion	src/town.cpp	360	implicit conversion loses integer precision: 'size_type' (aka 'unsigned int') to 'unsigned short'	unsigned short nameLength = m_name.size();	
-sign	-Wsign-compare	src/town.cpp	364	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(population, sizeof(population)) < sizeof(population))	
-sign	-Wsign-compare	src/town.cpp	368	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(maxTownSpellAvailable))	
-sign	-Wsign-compare	src/town.cpp	370	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&populationMask, sizeof(populationMask)) < sizeof(populationMask))	
-sign	-Wsign-compare	src/town.cpp	372	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&full_building_mask, sizeof(full_building_mask)) < sizeof(full_building_mask))	
-sign	-Wsign-compare	src/town.cpp	374	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&legal_buildings, sizeof(legal_buildings)) < sizeof(legal_buildings))	
-sign	-Wsign-compare	src/town.cpp	377	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(townSpells))	
-sign	-Wsign-compare	src/town.cpp	385	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(spellBuf, sizeof(spellBuf)) < sizeof(spellBuf))	
-sign	-Wsign-compare	src/town.cpp	391	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	
-sign	-Wsign-compare	src/town.cpp	395	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(summoningType))	
-sign	-Wsign-compare	src/town.cpp	398	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(summoningPopulation))	
+sign	-Wsign-compare	src/town.cpp	364	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(population, sizeof(population)) < sizeof(population))	Retail behavior. save checks the transfer count for population against the 28-byte threshold using unsigned JAE at 0x5bd545.
+sign	-Wsign-compare	src/town.cpp	368	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(maxTownSpellAvailable))	Retail behavior. save checks the transfer count for maxTownSpellAvailable against the 5-byte threshold using unsigned JAE at 0x5bd575.
+sign	-Wsign-compare	src/town.cpp	370	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&populationMask, sizeof(populationMask)) < sizeof(populationMask))	Retail behavior. save checks the transfer count for populationMask against the 8-byte threshold using unsigned JAE at 0x5bd595.
+sign	-Wsign-compare	src/town.cpp	372	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&full_building_mask, sizeof(full_building_mask)) < sizeof(full_building_mask))	Retail behavior. save checks the transfer count for full_building_mask against the 8-byte threshold using unsigned JAE at 0x5bd5b5.
+sign	-Wsign-compare	src/town.cpp	374	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(&legal_buildings, sizeof(legal_buildings)) < sizeof(legal_buildings))	Retail behavior. save checks the transfer count for legal_buildings against the 8-byte threshold using unsigned JAE at 0x5bd5d5.
+sign	-Wsign-compare	src/town.cpp	377	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(townSpells))	Retail behavior. save checks the transfer count for townSpells against the 120-byte threshold using unsigned JAE at 0x5bd5f2.
+sign	-Wsign-compare	src/town.cpp	385	comparison of integers of different signs: 'int' and 'unsigned int'	if (outfile->write(spellBuf, sizeof(spellBuf)) < sizeof(spellBuf))	Retail behavior. save checks the transfer count for spellBuf against the 70-byte threshold using unsigned JAE at 0x5bd677.
+sign	-Wsign-compare	src/town.cpp	391	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(charBuffer))	Retail behavior. save checks the transfer count for charBuffer against the one-byte threshold using unsigned JAE at 0x5bd6ae.
+sign	-Wsign-compare	src/town.cpp	395	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(summoningType))	Retail behavior. save checks the transfer count for summoningType against the 4-byte threshold using unsigned JAE at 0x5bd6cb.
+sign	-Wsign-compare	src/town.cpp	398	comparison of integers of different signs: 'int' and 'unsigned int'	< sizeof(summoningPopulation))	Retail behavior. save checks the transfer count for summoningPopulation against the 2-byte threshold using unsigned SBB at 0x5bd6e9.
 sign	-Wsign-compare	src/town.cpp	431	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	for (i = 0; i < gpGame->generatorPool.size(); ++i) {	
 width	-Wimplicit-int-conversion	src/town.cpp	459	implicit conversion loses integer precision: 'const int' to 'short'	akCreatureTypeTraits[summoningType].growthRate;	
 width	-Wimplicit-int-conversion	src/town.cpp	857	implicit conversion loses integer precision: 'int' to 'signed char'	maxTownSpellAvailable[level - 1] = count;	
