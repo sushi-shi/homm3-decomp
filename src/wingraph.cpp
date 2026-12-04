@@ -42,7 +42,6 @@ DATA(0x006aacbc) IDirectDrawSurface* g_ddsPrimary;
 DATA(0x006aacc0) IDirectDrawSurface* g_ddsBack;
 DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper;
 DATA(0x006aacb4) static int g_winGraphBusy;
-DATA(0x006aacd4) static unsigned char g_inDirectDrawError;
 
 // Original DC name: InitWin (winmgr.cpp:112). This shared bitmap references
 // the locked DirectDraw back surface. heroWindowManager::Open reads its
@@ -579,12 +578,14 @@ VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
 static void DDSD(int iDDErr, char* cFile, int iLine)
 {
+    // The re-entry latch: Dreamcast's local static.
+    DATA(0x006aacd4) static unsigned char __inside__;
     char cTemp[200];
 
-    if (g_inDirectDrawError)
+    if (__inside__)
         return;
 
-    g_inDirectDrawError = 1;
+    __inside__ = 1;
     if (lpDD)
         lpDD->RestoreDisplayMode();
 
@@ -1119,7 +1120,7 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
               cFile,
               iLine);
     ShutDown(gText);
-    g_inDirectDrawError = 0;
+    __inside__ = 0;
 }
 
 VA(0x006013a0, 0xC0)
