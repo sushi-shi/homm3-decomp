@@ -343,7 +343,7 @@ enum ECombatAction {
 // FREE fastcall function, not a method (the DC name is scoped to
 // combatManager, so retail moved it out of the class). It is declared
 // here because the Dreamcast-proven TWallTarget inline below uses it.
-DATA(0x0063bd00) extern const unsigned char g_castleWallColumns[];
+DATA(0x0063bd00) extern const unsigned char wallCell[];
 
 class combatManager : public baseManager {
 public:
@@ -535,7 +535,7 @@ public:
         int get_blocked_hex() const
         {
             if (m_blockedRow != -1)
-                return g_castleWallColumns[m_blockedRow];
+                return wallCell[m_blockedRow];
             return -1;
         }
     };
@@ -1907,10 +1907,10 @@ extern int g_combatSeed;
 // chosen turns on the defending hero's formation byte, so the pair is the
 // game's tight/loose deployment split - but no roster row or string
 // reaches any of the four, so the names carry their addresses.
-extern const int g_combatDeployHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
-extern const int g_combatDeploySurroundedHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
-extern const int g_combatDeploySpreadSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT];
-extern const int g_combatDeployGroupedSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT];
+extern const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
+extern const int surrounded_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
+extern const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT];
+extern const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT];
 
 // Combat-background pointer tables decoded from retail .rdata. The first
 // table is indexed by town type, the second by special-terrain mode (slot
@@ -1919,7 +1919,7 @@ extern const int g_combatDeployGroupedSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][ar
 // are all direct retail data.
 extern const char* const g_townCombatBackgrounds[10];         // 0x63d2a0
 extern const char* const g_magicTerrainCombatBackgrounds[10]; // 0x63d2c8
-extern const char* const g_terrainCombatBackgrounds[kNumTerrainTypes][3];    // 0x63d2f0
+extern const char* const CombatBkgNames[kNumTerrainTypes][3];    // 0x63d2f0
 
 // The leading two words of each 20-byte obstacle-catalogue row. They
 // are separate declarations because the delinked target relocates each
@@ -1982,7 +1982,7 @@ extern const char* g_moatDamageMessages[kNumTownTypes];
 // the delinked reference names the combatManager vtable there - so the
 // extent is exactly (0x63d3e8 - 0x63d368) / 4 == 32. Name is a
 // BOOTSTRAP INVENTION.
-extern const int g_boatBlockedHexes[];
+extern const int blocked_hexes[];
 DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
 
 // Rectangles built by the retail static initializers at 0x4626a0..0x462759.
@@ -1995,13 +1995,13 @@ DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
 // IsInMoat walks all eleven entries looking for an exact hit. Name is
 // a BOOTSTRAP INVENTION in the style of gCastleWallColumns - no roster
 // attests it.
-extern const unsigned char g_moatHexes[];
+extern const unsigned char moatCell[];
 
 // The row-column table one hex left again, at 0x63bcf4 (bytes 0a 1b 2b
 // 3c 4c 5e 6e 80 91 a3 b4). Only IsInMoat reads it, and only when the
 // defending town is a Fortress - the second moat ring. Name is a
 // BOOTSTRAP INVENTION.
-extern const unsigned char g_innerMoatHexes[];
+extern const unsigned char moat2Cell[];
 
 
 // The five wall segments the castle AI checks, at 0x63abe0: the

@@ -1308,14 +1308,14 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
     if (iDrawPriority == DP_WALKING_DOWN)
         return;
 
-    if (index == g_moatHexes[row]
-            || (moatIsWide && index == g_innerMoatHexes[row]))
+    if (index == moatCell[row]
+            || (moatIsWide && index == moat2Cell[row]))
         DrawMoatOverlay(index);
 
     if (occupant->Is(creatureDoubleWide)) {
         int front = index + occupant->OffsetToFront(-1);
-        if (front == g_moatHexes[row]
-                || (moatIsWide && front == g_innerMoatHexes[row]))
+        if (front == moatCell[row]
+                || (moatIsWide && front == moat2Cell[row]))
             DrawMoatOverlay(front);
     }
 

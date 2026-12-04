@@ -1673,7 +1673,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 
     long row;
     for (row = 0; row < 11; row++) {
-        long hex = g_moatHexes[row];
+        long hex = moatCell[row];
         if (iDoorStatus == DOOR_UP
                 || hex != COMBAT_HEX_GATE_MOAT) {
             long damage = g_moatDamage[combatTown->townType];
@@ -1686,7 +1686,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
     if (!moatIsWide)
         return;
     for (row = 0; row < 11; row++) {
-        long hex = g_innerMoatHexes[row];
+        long hex = moat2Cell[row];
         if (iDoorStatus == DOOR_UP
                 || hex != COMBAT_HEX_OUTER_MOAT) {
             long damage = g_moatDamage[combatTown->townType];
@@ -1884,7 +1884,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 
     if (bestTarget == NULL) {
         if (fortificationLevel > 0 && currControl == 0) {
-            long hex = g_castleWallColumns[combatManager::GridY(current_army->gridIndex)];
+            long hex = wallCell[combatManager::GridY(current_army->gridIndex)];
             while (hex > current_army->gridIndex) {
                 const pathCell* pathHex = gpSearchArray->get_hex(hex);
                 if (pathHex->visited) {

@@ -65,14 +65,17 @@
 // Names are provisional - no roster reaches either array.
 // cmbtmgr.obj's .rdata opens with them (0x63bce8, 0x63bcf4), before the
 // wall-column table.
-DATA(0x0063bce8) const unsigned char g_moatHexes[11] = {
+// Dreamcast declares this as the static member combatManager::moatCell; kept global here.
+DATA(0x0063bce8) const unsigned char moatCell[11] = {
     11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
 };
-DATA(0x0063bcf4) const unsigned char g_innerMoatHexes[11] = {
+// Dreamcast declares this as the static member combatManager::moat2Cell; kept global here.
+DATA(0x0063bcf4) const unsigned char moat2Cell[11] = {
     10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
 };
 // Initial contents recovered from the pinned Complete image, in retail order.
-DATA(0x0063bd00) const unsigned char g_castleWallColumns[11] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
+// Dreamcast spells this wallCell (?wallCell@combatManager@@2QBEB); Complete changed the array length.
+DATA(0x0063bd00) const unsigned char wallCell[11] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
 // Retail follows the wall-column table with the eleven column-1 hexes (one
 // per grid row, stride 17) at 0x63bd0c. No retail instruction or datum
 // references it (external linkage keeps it emitted, as in retail); the name
@@ -254,15 +257,15 @@ DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTrait
     { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
     { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
-DATA(0x0063d0a8) const int g_combatDeployHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+DATA(0x0063d0a8) const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
     { 1, 35, 69, 86, 103, 137, 171 },
     { 15, 49, 83, 100, 117, 151, 185 }
 };
-DATA(0x0063d0e0) const int g_combatDeploySurroundedHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+DATA(0x0063d0e0) const int surrounded_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
     { 57, 61, 90, 93, 96, 125, 129 },
     { 15, 185, 172, 2, 100, 87, 8 }
 };
-DATA(0x0063d118) const int g_combatDeploySpreadSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+DATA(0x0063d118) const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
     { 3, 0, 0, 0, 0, 0, 0 },
     { 1, 5, 0, 0, 0, 0, 0 },
     { 1, 3, 5, 0, 0, 0, 0 },
@@ -271,7 +274,7 @@ DATA(0x0063d118) const int g_combatDeploySpreadSlots[armyGroup::ARMY_GROUP_SLOT_
     { 0, 1, 2, 4, 5, 6, 0 },
     { 0, 1, 2, 3, 4, 5, 6 }
 };
-DATA(0x0063d1dc) const int g_combatDeployGroupedSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+DATA(0x0063d1dc) const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
     { 3, 0, 0, 0, 0, 0, 0 },
     { 2, 4, 0, 0, 0, 0, 0 },
     { 2, 3, 4, 0, 0, 0, 0 },
@@ -292,7 +295,7 @@ DATA(0x0063d2c8) const char* const g_magicTerrainCombatBackgrounds[10] = {
 // GetBackgroundName indexes the rows with the hero's terrain type, so there
 // is one row per terrain (eTerrainDirt..eTerrainRock, ten): retail's twelve
 // zero bytes after the water row are the rock row.
-DATA(0x0063d2f0) const char* const g_terrainCombatBackgrounds[kNumTerrainTypes][3] = {
+DATA(0x0063d2f0) const char* const CombatBkgNames[kNumTerrainTypes][3] = {
     { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
     { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
     { "CmBkGrTr.pcx", "CmBkGrMt.pcx", "CmBkGrTr.pcx" },
@@ -304,7 +307,7 @@ DATA(0x0063d2f0) const char* const g_terrainCombatBackgrounds[kNumTerrainTypes][
     { NULL, NULL, NULL },
     { NULL, NULL, NULL }
 };
-DATA(0x0063d368) const int g_boatBlockedHexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
+DATA(0x0063d368) const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
 DATA(0x0066d840) int g_combatSeed = 1;
 // Original DC name: akWallTraits.
 // LoadIcons computes 0x66d848 + town * 648; LoadWallTraitsTable writes
@@ -870,14 +873,14 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
             int hex;
             army& thisArmy = Armies[side][placed];
             if (is_surrounded) {
-                hex = g_combatDeploySurroundedHexes[side][placed];
+                hex = surrounded_positions[side][placed];
             } else {
                 int ordinal;
                 if (grouped)
-                    ordinal = g_combatDeployGroupedSlots[layout][placed];
+                    ordinal = grouped_rows[layout][placed];
                 else
-                    ordinal = g_combatDeploySpreadSlots[layout][placed];
-                hex = g_combatDeployHexes[side][ordinal];
+                    ordinal = spread_rows[layout][placed];
+                hex = initial_positions[side][ordinal];
             }
             thisArmy.Init(group->m_armies[i], group->numTroops[i], combatHero,
                           side, placed, hex, i);
@@ -1390,7 +1393,7 @@ const char* combatManager::GetBackgroundName()
             } else {
                 int nearbyTrees = gpAdvManager->MoreTreesNear(map_point);
                 int terrainType = combatTerrain;
-                background = g_terrainCombatBackgrounds[terrainType]
+                background = CombatBkgNames[terrainType]
                     [nearbyTrees];
             }
         }
@@ -2145,7 +2148,7 @@ unsigned char combatManager::place_obstacle(int obstacle_id)
 
         if (gpGame->m_gameVersion < 2 && fortificationLevel >= 2
                 && combatTown->townType == TOWN_STRONGHOLD) {
-            int wallColumn = g_castleWallColumns[row];
+            int wallColumn = wallCell[row];
             if (wallColumn == DOOR_GRIDINDEX)
                 wallColumn = 0x5d;
             if (shape->m_width + hex >= wallColumn - 2)
@@ -2210,7 +2213,7 @@ void combatManager::SetupAndLoadObstacles()
         }
 
         for (int row = 0; row < 11; row++)
-            cell[g_castleWallColumns[row]].attributes |= hexcell::IS_BLOCKED;
+            cell[wallCell[row]].attributes |= hexcell::IS_BLOCKED;
 
         // A Tower's moat is a minefield. Row 5 is the gate hex and is
         // skipped; every other row gets one obstacle whose damage is the
@@ -2221,7 +2224,7 @@ void combatManager::SetupAndLoadObstacles()
             for (int row = 0; row < 11; row++) {
                 if (row == DRAWBRIDGE_HEX_Y)
                     continue;
-                int hex = g_moatHexes[row];
+                int hex = moatCell[row];
 
                 long damage;
                 if (gpGame->m_gameVersion >= 2) {
@@ -2275,8 +2278,8 @@ void combatManager::SetupAndLoadObstacles()
     if (combatTerrain == eTerrainWater
             && Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
             && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
-        for (const int* hex = g_boatBlockedHexes;
-                hex < g_boatBlockedHexes + 32; hex++)
+        for (const int* hex = blocked_hexes;
+                hex < blocked_hexes + 32; hex++)
             cell[*hex].attributes |= hexcell::IS_BLOCKED;
         return;
     }
@@ -2627,7 +2630,7 @@ DC_ADDRESS(0x061160, 0x20)
 MAC_ADDRESS(0x073610, 0x34)
 bool combatManager::InCastle(int index)
 {
-    return index >= g_castleWallColumns[GridY(index)];
+    return index >= wallCell[GridY(index)];
 }
 
 // Original ?LeftOfMoat@combatManager@@SA_NH@Z proves the bool result.
@@ -2636,7 +2639,7 @@ DC_ADDRESS(0x061180, 0x20)
 MAC_ADDRESS(0x073644, 0x38)
 bool combatManager::LeftOfMoat(int index)
 {
-    return index < g_moatHexes[GridY(index)];
+    return index < moatCell[GridY(index)];
 }
 
 // Original ?is_adjacent@combatManager@@QBA_NHH@Z proves the bool result.
@@ -2750,8 +2753,8 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
                 return false;
         } else {
             for (int wall = 0; wall < 11; wall++) {
-                if (hex == g_castleWallColumns[wall]) {
-                    if (cell[g_castleWallColumns[wall]].attributes & hexcell::IS_BLOCKED)
+                if (hex == wallCell[wall]) {
+                    if (cell[wallCell[wall]].attributes & hexcell::IS_BLOCKED)
                         return false;
                 }
             }
@@ -3642,7 +3645,7 @@ bool combatManager::IsInMoat(int hex, int* index)
 {
     if (bMoatOn) {
         for (int row = 0; row < 11; row++) {
-            if (g_moatHexes[row] == hex
+            if (moatCell[row] == hex
                     && (iDoorStatus == DOOR_UP
                         || hex != COMBAT_HEX_GATE_MOAT)) {
                 if (index)
@@ -3652,7 +3655,7 @@ bool combatManager::IsInMoat(int hex, int* index)
         }
         if (combatTown->townType == TOWN_FORTRESS) {
             for (int row = 0; row < 11; row++) {
-                if (g_innerMoatHexes[row] == hex
+                if (moat2Cell[row] == hex
                         && (iDoorStatus == DOOR_UP
                             || hex != COMBAT_HEX_OUTER_MOAT)) {
                     if (index)
