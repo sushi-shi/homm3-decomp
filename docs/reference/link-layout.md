@@ -308,7 +308,7 @@ Applied (each object's initializers now pair with retail's):
   `.data` runs `g_aszElevationIcons` (0x65f22c), the first function's
   `previousLevel` (0x65f234), `g_aszSleepIcons` (0x65f238), the second's
   `previousImage` (0x65f240).
-- `gametypewindow`: `g_gameTypeBackgrounds` (0x6780e8) ahead of
+- `gametypewindow`: `NewLoadPic` (0x6780e8) ahead of
   `g_lastImHoverId` (0x6780f0).
 - `adventuremapwindow`: `Open` catches `const
   force_feedback::t_enclosure::t_create_failure&` (retail's handler record

@@ -21,7 +21,7 @@ DATA(0x006972d8) static TGameTypeWindow* g_gameTypeWindow;
 // Defined ahead of g_lastImHoverId: retail's .data has the two background
 // names at 0x6780e8 and the hover id behind them at 0x6780f0.
 DATA(0x006780e8)
-static const char* g_gameTypeBackgrounds[2] = {
+static const char* NewLoadPic[2] = {
     "newgame.pcx", "loadgame.pcx"
 };
 
@@ -51,7 +51,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     Widgets.reserve(NWIDGETS);
     Widgets.push_back(new bitmapBorder16(
         114, 312, 300, 48, NEW_LOAD_ID,
-        g_gameTypeBackgrounds[loadGameMode], 0x800));
+        NewLoadPic[loadGameMode], 0x800));
 
     const TGameTypeButtonRect& single = g_gameTypeButtonRects[0];
     const TGameTypeButtonRect& multi = g_gameTypeButtonRects[1];
