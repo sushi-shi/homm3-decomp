@@ -1105,7 +1105,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     numAvail = &newTown->population[newDwellingIndex];
     currArmyGroup = &newTown->get_army();
     bCurrArmyGroupIsTownGarrison = 1;
-    view_only = newTown->playerOwner != g_netLocalGamePos;
+    view_only = newTown->playerOwner != giCurPlayer;
     MonType2 = eCreatureNone;
     MonType3 = eCreatureNone;
     MonType4 = eCreatureNone;

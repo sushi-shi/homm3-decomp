@@ -2183,7 +2183,7 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
     }
 
     long selOwner = srcStrip->m_owner;
-    if (selOwner != g_netLocalGamePos) {
+    if (selOwner != giCurPlayer) {
         select_army(destStrip, destIndex, join_dialog);
         return;
     }
@@ -2565,7 +2565,7 @@ void townManager::ArmyCommand(strip* whichStrip, int i, int shift,
                               unsigned char join_dialog)
 {
     if (whichStrip->m_group) {
-        if (srcIndex >= 0 && srcStrip->m_owner == g_netLocalGamePos) {
+        if (srcIndex >= 0 && srcStrip->m_owner == giCurPlayer) {
             destStrip = whichStrip;
             destIndex = i;
             SetArmyCommand(divideStatus || shift, join_dialog);
@@ -5084,7 +5084,7 @@ int townManager::Main(message& msg)
                 if (rclick)
                     goto building_popup;
                 else if (gpCurPlayer->IsLocalHuman()
-                           && currTown->playerOwner == g_netLocalGamePos) {
+                           && currTown->playerOwner == giCurPlayer) {
                     DoMarketplace();
                     townBank->Update(true, true);
                     ResetStrips();
@@ -5576,7 +5576,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         srcStrip->m_current = srcIndex;
         garrisonStrip->Draw(eCreatureNone);
         heroStrip->Draw(eCreatureNone);
-        if (srcStrip->m_owner == g_netLocalGamePos && currIndex > -1)
+        if (srcStrip->m_owner == giCurPlayer && currIndex > -1)
             gpWindowManager->BroadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                 TTownScreenWindow::DIVIDE_ID,
@@ -5886,7 +5886,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
     }
 
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()
-        || gpTownManager->currTown->playerOwner != g_netLocalGamePos)
+        || gpTownManager->currTown->playerOwner != giCurPlayer)
         GetWidget(DIALOG_RETURN_OK)->enable(0);
 
     set_prerequisite_text(gpTownManager->currTown, m_buildingId);
@@ -6769,7 +6769,7 @@ void DoMapTavern(type_point point)
 {
     g_mapTavern = 1;
     if (DoTavern())
-        g_tavernHero->hire(g_netLocalGamePos, point);
+        g_tavernHero->hire(giCurPlayer, point);
 }
 
 // The tavern chooser: builds the tavern window over the two recruitable

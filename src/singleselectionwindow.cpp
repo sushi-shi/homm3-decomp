@@ -583,9 +583,9 @@ void BackupGameHeaders(game* dest, game* src)
     dest->numDeadPlayers = src->numDeadPlayers;
 
     if (src == gpGame) {
-        saveCurPlayer = g_netLocalGamePos;
+        saveCurPlayer = giCurPlayer;
     } else {
-        g_netLocalGamePos = saveCurPlayer;
+        giCurPlayer = saveCurPlayer;
     }
 
     std::copy(src->player, src->player + kNumPlayers, dest->player);
@@ -6353,7 +6353,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                 gpGame->player[giThisGamePos].isHuman = 1;
             }
             if (IsHost() && updateCurPlayer)
-                g_netLocalGamePos = giThisGamePos;
+                giCurPlayer = giThisGamePos;
         }
     } else {
         giNumHumanPlayers = 0;
@@ -6398,13 +6398,13 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
         gpGame->SetupFirstPlayer();
 
     if (iMPNetProtocol == MP_HOTSEAT) {
-        giCurWatchPlayer = g_netLocalGamePos;
-        giCurWatchPlayerBit = 1 << g_netLocalGamePos;
+        giCurWatchPlayer = giCurPlayer;
+        giCurWatchPlayerBit = 1 << giCurPlayer;
     } else {
         giCurWatchPlayer = giThisGamePos;
         giCurWatchPlayerBit = 1 << giThisGamePos;
     }
-    bShowIt = gpGame->IsLocalHuman(g_netLocalGamePos);
+    bShowIt = gpGame->IsLocalHuman(giCurPlayer);
 }
 
 VA(0x005887a0, 0x9ED)
@@ -6936,8 +6936,8 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
         static_cast<CGameTransmitInitMsg*>(pNetMsg);
 
     ShowProgressBar();
-    g_netLocalGamePos = msg->m_from;
-    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
+    giCurPlayer = msg->m_from;
+    gpCurPlayer = &gpGame->player[giCurPlayer];
     UpdatePlayerPositions(false);
 
     int returnValue = gpGame->ReceiveSaveGame(
@@ -6969,7 +6969,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
     giWeekTypeExtra = weekTypeExtra;
     giCurWatchPlayer = giThisGamePos;
     giCurWatchPlayerBit = 1 << giThisGamePos;
-    g_playerTurn = g_netLocalGamePos;
+    g_playerTurn = giCurPlayer;
     UpdateTurnDuration();
     return true;
 }
@@ -7782,25 +7782,25 @@ bool TSingleSelectionWindow::BeginSavedGame()
     giMonthTypeExtra = monthTypeExtra;
     giWeekType = weekType;
     giWeekTypeExtra = weekTypeExtra;
-    g_playerTurn = g_netLocalGamePos;
+    g_playerTurn = giCurPlayer;
 
     IncProgressBar(true);
 
     if (!IsMultiPlayer()) {
         CNetPlayerHandlerPlayer* player = m_players.GetPlayer(1);
-        player->m_playerPos = g_netLocalGamePos;
+        player->m_playerPos = giCurPlayer;
     }
 
     if (!IsMultiPlayer()) {
         CNetPlayerHandlerPlayer* player = m_players.GetPlayer(1);
-        player->m_playerPos = g_netLocalGamePos;
+        player->m_playerPos = giCurPlayer;
     }
 
     UpdatePlayerPositions(false);
 
     if (gbRemoteOn) {
         SendPlayerPositions(0);
-        g_playerTurn = g_netLocalGamePos;
+        g_playerTurn = giCurPlayer;
         if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
             return 0;
         }
@@ -7860,7 +7860,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         int returnValue = mapHeaderMsg.send(0, false, true);
         if (!SendPlayerPositions(0))
             return false;
-        g_playerTurn = g_netLocalGamePos;
+        g_playerTurn = giCurPlayer;
         if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
             if (!gbPlayerDrop) {
                 return false;

@@ -32,7 +32,7 @@ DC_ADDRESS(0x08c624, 0x34)
 MAC_ADDRESS(0x0bef5c, 0x1c)
 type_event_record::type_event_record()
 {
-    m_playerId = g_netLocalGamePos;
+    m_playerId = giCurPlayer;
 }
 
 VA_COMPGEN(0x0049a5b0, 0x23, SCALAR_DELETING_DTOR, type_event_record)
@@ -62,11 +62,11 @@ DC_ADDRESS(0x08c6b8, 0x50)
 MAC_ADDRESS(0x0bf050, 0xa8)
 static void set_player(char new_player)
 {
-    if (g_netLocalGamePos != new_player) {
+    if (giCurPlayer != new_player) {
         gpAdvManager->DeactivateCurrTown(false);
         gpAdvManager->DeactivateCurrHero(false);
     }
-    g_netLocalGamePos = new_player;
+    giCurPlayer = new_player;
     gpCurPlayer = &gpGame->player[new_player];
     giCurPlayerBit = 1 << new_player;
 }
@@ -735,7 +735,7 @@ void type_record_hide_hero::replay(bool draw)
     set_player(m_playerId);
 
     if (!m_townGarrison) {
-        if (g_netLocalGamePos == m_prevOwner) {
+        if (giCurPlayer == m_prevOwner) {
             if (gpCurPlayer->m_currHeroId != m_currentHero->id
                 || !gpAdvManager->bCurHeroMobile) {
                 gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
@@ -746,7 +746,7 @@ void type_record_hide_hero::replay(bool draw)
     m_currentHero->restore_cell();
 
     m_currentHero->playerOwner = m_newOwner;
-    if (g_netLocalGamePos == m_prevOwner && !m_townGarrison) {
+    if (giCurPlayer == m_prevOwner && !m_townGarrison) {
         gpAdvManager->cursorVisible = 0;
         gpAdvManager->bCurHeroMobile = 0;
     }
@@ -860,7 +860,7 @@ MAC_ADDRESS(0x0c12f4, 0xe0)
 void type_record_show_hero::undo()
 {
     m_currentHero->restore_cell();
-    if (g_netLocalGamePos == m_newOwner) {
+    if (giCurPlayer == m_newOwner) {
         gpAdvManager->cursorVisible = 0;
         gpAdvManager->bCurHeroMobile = 0;
     }
@@ -1300,7 +1300,7 @@ DC_ADDRESS(0x08e830, 0x258)
 MAC_ADDRESS(0x0c2ca4, 0x2f4)
 void game::play_recorded_events()
 {
-    int savedPlayer = g_netLocalGamePos;
+    int savedPlayer = giCurPlayer;
     playerData* actingPlayer = gpCurPlayer;
 
     town* currTown;
@@ -1376,7 +1376,7 @@ MAC_ADDRESS(0x0c2f98, 0x50)
 unsigned char game::replay_available() const
 {
     for (unsigned i = 0; i < recorded_events.size(); ++i) {
-        if (recorded_events[i]->get_player_id() != g_netLocalGamePos)
+        if (recorded_events[i]->get_player_id() != giCurPlayer)
             return 1;
     }
     return 0;

@@ -314,7 +314,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     case RS_TURN_UPDATE: {
         CTurnUpdateMsg* msg = static_cast<CTurnUpdateMsg*>(pNetMsg);
         int pos = msg->m_gamePos;
-        g_netLocalGamePos = pos;
+        giCurPlayer = pos;
         gpCurPlayer = &gpGame->player[pos];
         giCurPlayerBit = 1 << pos;
         if (!m_inPopup) {
@@ -325,7 +325,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
             chatMan.SystemMsg(
                 (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
                 gpCurPlayer->cName);
-            g_playerTurn = g_netLocalGamePos;
+            g_playerTurn = giCurPlayer;
         }
         break;
     }
@@ -753,7 +753,7 @@ int advManager::Open(int newPriority)
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + ADVENTURE_ANIMATION_INTERVAL;
     bShowIt = gpCurPlayer->IsLocalHuman();
-    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
+    gpCurPlayer = &gpGame->player[giCurPlayer];
     ShowProgressBar();
     gpWindowManager->FadeScreen(1, 4, 1);
 
@@ -787,7 +787,7 @@ int advManager::Open(int newPriority)
         char sText[256];
         sprintf(sText, (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
         gpWindowManager->isWaitingForFadeIn = 0;
-        gpGame->WaitForPlayer(sText, g_netLocalGamePos);
+        gpGame->WaitForPlayer(sText, giCurPlayer);
         RedrawAdvScreen(1, 0);
         OverrideBottomView(BVTYPE_NEW_TURN, -1);
     }
@@ -1235,16 +1235,16 @@ int advManager::Main(message& msg)
         pNetMsgHandler->CheckHandleNet(0, NULL);
 
     if ((!gpCurPlayer->IsHuman()
-         || (gbGoSolo && g_netLocalGamePos == giSoloPos))
+         || (gbGoSolo && giCurPlayer == giSoloPos))
         && (!gbRemoteOn
             || gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos())
-            || (gbGoSolo && g_netLocalGamePos == giSoloPos))) {
-        if (gbGoSolo && g_netLocalGamePos == giSoloPos) {
+            || (gbGoSolo && giCurPlayer == giSoloPos))) {
+        if (gbGoSolo && giCurPlayer == giSoloPos) {
             gpCurPlayer->isHuman = 0;
             gpCurPlayer->isLocal = 0;
         }
-        gpPhilAI->DoAI(g_netLocalGamePos);
-        if (gbGoSolo && g_netLocalGamePos == giSoloPos) {
+        gpPhilAI->DoAI(giCurPlayer);
+        if (gbGoSolo && giCurPlayer == giSoloPos) {
             gpCurPlayer->isHuman = 1;
             gpCurPlayer->isLocal = 1;
             if (!gbRemoteOn)
@@ -2161,7 +2161,7 @@ static void set_wagon_help_text(
     strcpy(buffer, gQuickViewText[WAGON]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(giCurPlayer))
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2176,7 +2176,7 @@ static void set_tomb_help_text(
     strcpy(buffer, gQuickViewText[WARRIOR_TOMB]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(giCurPlayer))
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2199,7 +2199,7 @@ static void set_water_wheel_help_text(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WATER_WHEEL]);
-    if (cell->is_trigger && cell->PlayerKnowsCell(g_netLocalGamePos)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
         strcat(buffer, separator);
         if (cell->get_wheel_gold() == 0)
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2223,7 +2223,7 @@ static void set_windmill_help_text(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WINDMILL]);
-    if (cell->is_trigger && cell->PlayerKnowsCell(g_netLocalGamePos)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
         strcat(buffer, separator);
         if (cell->get_windmill_amount() == 0)
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3416,8 +3416,8 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
         return;
 
     unsigned char knowsShrineType =
-        gpGame->GetInfoFlag(type, g_netLocalGamePos);
-    if (cell->PlayerKnowsCell(g_netLocalGamePos)) {
+        gpGame->GetInfoFlag(type, giCurPlayer);
+    if (cell->PlayerKnowsCell(giCurPlayer)) {
         SpellID spell = cell->GetShrineSpell();
         strcat(buffer, separator_1);
         char temp[500];
@@ -3445,9 +3445,9 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
         return;
 
     unsigned char visited =
-        gpGame->GetInfoFlag(TreeOfKnowledgeInfo, g_netLocalGamePos);
+        gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
     int infolevel = visited;
-    if (cell->PlayerKnowsCell(g_netLocalGamePos)) {
+    if (cell->PlayerKnowsCell(giCurPlayer)) {
         strcat(buffer, separator_1);
         int price = cell->GetTreePrice();
         strcat(buffer, const_wise_tree_price_text[price]);
@@ -3483,7 +3483,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
     if ((cell->m_extraInfo & WitchHutNoSkillMask) == WitchHutNoSkillMask)
         return;
 
-    if (cell->PlayerKnowsCell(g_netLocalGamePos)) {
+    if (cell->PlayerKnowsCell(giCurPlayer)) {
         int skill = cell->get_witch_skill();
         strcat(buffer, separator_1);
         char tempText[50];
@@ -3497,7 +3497,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
             strcat(buffer, g_generalText->GetText(
                 GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL));
         }
-    } else if (gpGame->GetInfoFlag(WitchHutInfo, g_netLocalGamePos)) {
+    } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
         strcat(buffer, separator_1);
         strcat(buffer, g_globalInfoFlagNames[WitchHutInfo]);
     }
@@ -3549,7 +3549,7 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
             case HERO: {
                 class hero* hero = gpGame->GetHero(currCell->m_extraInfo);
                 if (gpGame->IsLocalHuman(hero->playerOwner)
-                    && hero->playerOwner == g_netLocalGamePos) {
+                    && hero->playerOwner == giCurPlayer) {
                     gpMouseManager->SetPointer(
                         ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = thisPlayer->m_currHeroId == -1
@@ -3588,7 +3588,7 @@ type_adventure_cursor advManager::get_garrison_cursor(NewmapCell* currCell)
 {
     if (currCell->is_trigger) {
         garrison& mapGarrison = *gpGame->GetGarrison(currCell->m_extraInfo);
-        if (!gpGame->OnSameTeam(mapGarrison.playerOwner, g_netLocalGamePos)
+        if (!gpGame->OnSameTeam(mapGarrison.playerOwner, giCurPlayer)
             && mapGarrison.garrisonArmy.HasCreatures())
             return ADV_SWORD_POINTER;
     }
@@ -3694,7 +3694,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 if (currCell->type == TOWN) {
                     currentTown = gpGame->GetTown(
                         currCell->get_trigger_cell()->get_map_extraInfo());
-                    if (gpGame->OnSameTeam(currentTown->playerOwner, g_netLocalGamePos)
+                    if (gpGame->OnSameTeam(currentTown->playerOwner, giCurPlayer)
                         || DebugViewAll) {
                         gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
                                                    mouseManager::ADVENTURE_SET);
@@ -3704,7 +3704,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 }
 
                 if (currCell->type == HERO
-                    && gpGame->GetHero(currCell->m_extraInfo)->playerOwner == g_netLocalGamePos) {
+                    && gpGame->GetHero(currCell->m_extraInfo)->playerOwner == giCurPlayer) {
                     gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
@@ -3715,7 +3715,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                     cellExtra.m_extraInfo =
                         currCell->get_trigger_cell()->get_map_extraInfo();
                     if (gpGame->OnSameTeam(cellExtra.m_shipyardInfo.owner,
-                                           g_netLocalGamePos)) {
+                                           giCurPlayer)) {
                         gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
                         advCommand = ADV_COMMAND_SHIPYARD;
                         return 1;
@@ -3736,7 +3736,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                     if (currCell->type == TOWN) {
                         currentTown = gpGame->GetTown(
                             currCell->get_trigger_cell()->get_map_extraInfo());
-                        if (gpGame->OnSameTeam(currentTown->playerOwner, g_netLocalGamePos)
+                        if (gpGame->OnSameTeam(currentTown->playerOwner, giCurPlayer)
                             || DebugViewAll) {
                             gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
                                                        mouseManager::ADVENTURE_SET);
@@ -3748,7 +3748,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                         cellExtra.m_extraInfo =
                             currCell->get_trigger_cell()->get_map_extraInfo();
                         if (gpGame->OnSameTeam(cellExtra.m_shipyardInfo.owner,
-                                               g_netLocalGamePos)) {
+                                               giCurPlayer)) {
                             gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
                             advCommand = ADV_COMMAND_SHIPYARD;
                             return 1;
@@ -3818,7 +3818,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                         break;
                     case HERO: {
                         hero* mapHero = gpGame->GetHero(currCell->m_extraInfo);
-                        if (!gpGame->OnSameTeam(mapHero->playerOwner, g_netLocalGamePos)) {
+                        if (!gpGame->OnSameTeam(mapHero->playerOwner, giCurPlayer)) {
                             new_cursor = ADV_SWORD_POINTER;
                         } else {
                             new_cursor = ADV_EXCHANGE_POINTER;
@@ -3832,7 +3832,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                     case TOWN: {
                         currentTown = gpGame->GetTown(currCell->m_extraInfo);
                         if (currCell->is_trigger
-                            && !gpGame->OnSameTeam(currentTown->playerOwner, g_netLocalGamePos)
+                            && !gpGame->OnSameTeam(currentTown->playerOwner, giCurPlayer)
                             && currentTown->HasGarrison())
                             new_cursor = ADV_SWORD_POINTER;
                         else
@@ -3967,7 +3967,7 @@ int advManager::ProcessSearch(int x, int y, int z)
             grail.type = eArtifactHolyGrail;
 
             if (gpCurPlayer->IsHuman()) {
-                iWhichPlayerFoundGrail = g_netLocalGamePos;
+                iWhichPlayerFoundGrail = giCurPlayer;
                 // Mac uses channel 2 here; Windows retail passes 3.
                 launch_sample(DATA_COMPGEN(
                                   0x00660360, processSearchGrailSample,
@@ -7271,7 +7271,7 @@ void advManager::TownQuickView(int townId, int x, int y,
     const town* const thisTown = gpGame->GetTown(townId);
     TSkillMastery identifyLevel = get_identify_level(thisTown->get_location());
 
-    if (DebugViewAll && thisTown->playerOwner != g_netLocalGamePos) {
+    if (DebugViewAll && thisTown->playerOwner != giCurPlayer) {
         std::string msg;
         playerData& enemyPlayer = gpGame->player[thisTown->playerOwner];
         unsigned char first = 1;
@@ -7814,10 +7814,10 @@ bool SaveGame(bool bCampaignWinMode)
     if (strlen(saved_game_filename) != 0) {
         strcat(saved_game_filename, suffix);
         bFreshSave = 1;
-        int oldPos = g_netLocalGamePos;
+        int oldPos = giCurPlayer;
         if (gbRemoteOn) {
             int pos = gpGame->GetLocalPlayerGamePos();
-            g_netLocalGamePos = pos;
+            giCurPlayer = pos;
             gpCurPlayer = &gpGame->player[pos];
             giCurPlayerBit = 1 << pos;
         }
@@ -7826,7 +7826,7 @@ bool SaveGame(bool bCampaignWinMode)
                                   bCampaignWinMode, true, false);
         hourGlass.Stop();
         if (gbRemoteOn) {
-            g_netLocalGamePos = oldPos;
+            giCurPlayer = oldPos;
             gpCurPlayer = &gpGame->player[oldPos];
             giCurPlayerBit = 1 << oldPos;
         }
@@ -8658,7 +8658,7 @@ DC_ADDRESS(0x01d30c, 0x3e0)
 MAC_ADDRESS(0x01a4b8, 0x39c)
 void advManager::StartLocalPlayerTurn()
 {
-    if (gpGame->playerDead[g_netLocalGamePos])
+    if (gpGame->playerDead[giCurPlayer])
         ComputeAdvNetControl();
 
     if (gpCurPlayer->IsLocalHuman()) {
@@ -8928,9 +8928,9 @@ void ComputeAdvNetControl()
 
     int iLastHuman = -1;
     int i;
-    if (gpGame->playerDead[g_netLocalGamePos]) {
-        i = (g_netLocalGamePos + 1) % kNumPlayers;
-        while (i != g_netLocalGamePos) {
+    if (gpGame->playerDead[giCurPlayer]) {
+        i = (giCurPlayer + 1) % kNumPlayers;
+        while (i != giCurPlayer) {
             if (!gpGame->playerDead[i] && gpGame->IsHuman(i)) {
                 gbThisNetGotAdventureControl = gpGame->IsLocalHuman(i);
                 return;
@@ -8939,8 +8939,8 @@ void ComputeAdvNetControl()
         }
     }
 
-    i = (g_netLocalGamePos + 1) % kNumPlayers;
-    while (i != g_netLocalGamePos) {
+    i = (giCurPlayer + 1) % kNumPlayers;
+    while (i != giCurPlayer) {
         i = (i + 1) % kNumPlayers;
         if (!gpGame->playerDead[i] && gpGame->IsHuman(i))
             iLastHuman = i;

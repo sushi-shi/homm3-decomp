@@ -732,7 +732,7 @@ void type_AI_player::make_gift(long player_id)
             if (gpGame->player[player_id].IsLocalHuman()) {
                 list.push_back(displayedResource);
             } else if (gbRemoteOn) {
-                CGiftMsg msg(g_netLocalGamePos, displayedResource.resource,
+                CGiftMsg msg(giCurPlayer, displayedResource.resource,
                              displayedResource.qualifier);
                 TransmitRemoteData(&msg, player_id, false, true);
             }
@@ -756,7 +756,7 @@ void type_AI_player::make_gift(long player_id)
             if (gpGame->player[player_id].IsLocalHuman()) {
                 list.push_back(requestedResource);
             } else if (gbRemoteOn) {
-                CGiftRequestMsg msg(g_netLocalGamePos, requestedResource.resource);
+                CGiftRequestMsg msg(giCurPlayer, requestedResource.resource);
                 TransmitRemoteData(&msg, player_id, false, true);
             }
         }
@@ -955,7 +955,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     long localGrowth = 0;
     humanStrength = 0;
     if (gpGame->sSetup.difficulty == 0) {
-        if (!gpGame->is_human_ally(g_netLocalGamePos)) {
+        if (!gpGame->is_human_ally(giCurPlayer)) {
             for (i = 0; i < kNumPlayers; ++i) {
                 if (!gpGame->playerDead[i]
                     && gpGame->IsHuman(i)) {
@@ -963,7 +963,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
                 }
             }
 
-            localGrowth = sum_player_dwellings(g_netLocalGamePos);
+            localGrowth = sum_player_dwellings(giCurPlayer);
         }
     }
 
@@ -976,7 +976,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
 
         if (gpGame->sSetup.difficulty == 0) {
-            if (!gpGame->is_human_ally(g_netLocalGamePos)) {
+            if (!gpGame->is_human_ally(giCurPlayer)) {
                 if (akCreatureTypeTraits[creature].level
                         == TOWN_DWELLING_COUNT - 1)
                     prohibited[creature] = true;
@@ -1828,7 +1828,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     if (!gpGame->sSetup.difficulty
-        && !gpGame->is_human_ally(g_netLocalGamePos))
+        && !gpGame->is_human_ally(giCurPlayer))
         return;
     short amount;
     const TCreatureTypeTraits* traits;
@@ -3146,7 +3146,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     // the cached pointer: 0x42e397 loads gpGame and reads
     // [eax + 8*edx + 0x20b0e] with edx = 45 * gNetLocalGamePos, i.e.
     // players[gNetLocalGamePos].numTowns at the 360-byte stride.
-    if (!gpGame->player[g_netLocalGamePos].numTowns)
+    if (!gpGame->player[giCurPlayer].numTowns)
         noTowns = 1;
     best_point.is_critical = 0;
 
@@ -3669,7 +3669,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         current_hero->targetZ = savedZ;
     }
 
-    if (current_hero->playerOwner != g_netLocalGamePos)
+    if (current_hero->playerOwner != giCurPlayer)
         return false;
 
     if (eventCell == NULL) {

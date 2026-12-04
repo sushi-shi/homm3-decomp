@@ -856,7 +856,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
         0, 0, 176, 166, id++, "AdStatNx.pcx", 0x800));
 
     m_crest = new iconWidget(20, 51, 58, 64, id++, "crest58.def",
-        g_netLocalGamePos, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+        giCurPlayer, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     Widgets.push_back(m_crest);
 
     m_sand = new iconWidget(98, 51, 58, 64, id++, "HourSand.def",
@@ -872,7 +872,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     Widgets.push_back(m_hourGlass);
 
     m_step = 0;
-    m_lastPlayerPos = g_netLocalGamePos;
+    m_lastPlayerPos = giCurPlayer;
 
     for (int i = 0; i < kNumPlayers; i++) {
         if (gpGame->playerDead[i] || gpGame->player[i].IsHuman())
@@ -937,9 +937,9 @@ void TBottomViewEnemyTurn::animate()
 
     m_lastStepTime = GameTime::Get();
 
-    if (m_lastPlayerPos != g_netLocalGamePos) {
-        m_lastPlayerPos = g_netLocalGamePos;
-        m_crest->SetIconFrame(g_netLocalGamePos);
+    if (m_lastPlayerPos != giCurPlayer) {
+        m_lastPlayerPos = giCurPlayer;
+        m_crest->SetIconFrame(giCurPlayer);
         m_crest->Draw();
         m_crest->force_update();
         if (gpCurPlayer->IsHuman()) {
@@ -949,7 +949,7 @@ void TBottomViewEnemyTurn::animate()
         }
         m_hourGlass->set_visible(true);
         m_sand->set_visible(true);
-        m_mobility[g_netLocalGamePos] = sum_mobility(g_netLocalGamePos);
+        m_mobility[giCurPlayer] = sum_mobility(giCurPlayer);
         m_step = 0;
     }
 
@@ -961,7 +961,7 @@ void TBottomViewEnemyTurn::animate()
         movePointsLeft +=
             gpGame->GetHero(gpCurPlayer->heroes[i])->currMobility;
 
-    int total = m_mobility[g_netLocalGamePos];
+    int total = m_mobility[giCurPlayer];
     if (movePointsLeft > total)
         movePointsLeft = total;
 
@@ -983,7 +983,7 @@ void TBottomViewEnemyTurn::animate()
     m_sand->Draw();
     m_hourGlass->Draw();
     m_hourGlass->force_update();
-    m_crest->SetIconFrame(g_netLocalGamePos);
+    m_crest->SetIconFrame(giCurPlayer);
     m_crest->Draw();
     m_crest->force_update();
 }

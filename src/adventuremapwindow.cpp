@@ -578,7 +578,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->SetVisibility(0, 0, level, g_netLocalGamePos, 200, 0);
+            gpGame->SetVisibility(0, 0, level, giCurPlayer, 200, 0);
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
         gpAdvManager->RedrawAdvScreen(1, 0);

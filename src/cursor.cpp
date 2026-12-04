@@ -282,7 +282,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
                 || curr->get_target() == curr->get_location())
                 CheckAdjacentMon(bFoughtBattle);
 
-            if (curr->playerOwner != g_netLocalGamePos)
+            if (curr->playerOwner != giCurPlayer)
                 returnCell = NULL;
         }
     }
@@ -548,7 +548,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             // and again for HasGarrison; there is no town local.
             if (!gpGame->OnSameTeam(
                     gpGame->GetTown(destCell->m_extraInfo)->playerOwner,
-                    g_netLocalGamePos)
+                    giCurPlayer)
                 && gpGame->GetTown(destCell->m_extraInfo)->HasGarrison())
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
@@ -667,7 +667,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             if (curr->get_target() != trigger_point
                 && gpCurPlayer->IsHuman()
                 && gpGame->OnSameTeam(
-                    g_netLocalGamePos,
+                    giCurPlayer,
                     gpGame->GetGarrison(eventCell->m_extraInfo)->playerOwner))
                 returnCell = NULL;
             break;

@@ -2357,7 +2357,7 @@ static void check_player_loss()
         return;
     unsigned char tookLocalControl;
     tookLocalControl = 0;
-    if (gbGoSolo && g_netLocalGamePos == giSoloPos
+    if (gbGoSolo && giCurPlayer == giSoloPos
         && !gpGame->player[giSoloPos].isLocal) {
         gpGame->player[giSoloPos].isHuman = 1;
         tookLocalControl = 1;
@@ -2383,7 +2383,7 @@ static void check_player_loss()
             }
         } else if (player.numTowns == 0) {
             if (player.iDeathCountDown == -1) {
-                if (gpGame->IsLocalHuman(i) && i == g_netLocalGamePos) {
+                if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                     const char* warnFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT];
                     sprintf(gText, warnFormat, gpGame->GetPlayerName(i));
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -2392,7 +2392,7 @@ static void check_player_loss()
                 player.iDeathCountDown = 7;
             } else if (player.iDeathCountDown == 0) {
                 PlayerDead(i);
-                if (gpGame->IsLocalHuman(i) && i == g_netLocalGamePos) {
+                if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                     const char* localFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT];
                     sprintf(gText, localFormat, gpGame->GetPlayerName(i));
                     gbGoSolo = false;
@@ -2408,7 +2408,7 @@ static void check_player_loss()
         }
     }
 
-    if (gbGoSolo && g_netLocalGamePos == giSoloPos
+    if (gbGoSolo && giCurPlayer == giSoloPos
         && tookLocalControl) {
         gpGame->player[giSoloPos].isHuman = 0;
         gpGame->player[giSoloPos].isLocal = 0;
@@ -3092,7 +3092,7 @@ void CheckEndGame(int bForceWin)
     liveOpponents = GetEnemyCount();
 
     tookLocalControl = 0;
-    if (gbGoSolo && g_netLocalGamePos == giSoloPos
+    if (gbGoSolo && giCurPlayer == giSoloPos
         && !gpCurPlayer->isLocal) {
         gpCurPlayer->isLocal = 1;
         tookLocalControl = 1;
@@ -3159,7 +3159,7 @@ void CheckEndGame(int bForceWin)
         gameLost = 1;
     }
     if (!gbGameOver) {
-        if (gbGoSolo && g_netLocalGamePos == giSoloPos
+        if (gbGoSolo && giCurPlayer == giSoloPos
             && tookLocalControl) {
             gpCurPlayer->isLocal = 0;
             gpCurPlayer->isHuman = 0;
@@ -3819,7 +3819,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++) {
             gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
                                   APP_MENU_REVEAL_COORDINATE, level,
-                                  g_netLocalGamePos, APP_MENU_REVEAL_RADIUS, 1);
+                                  giCurPlayer, APP_MENU_REVEAL_RADIUS, 1);
         }
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
@@ -4036,35 +4036,35 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                 CPlayerDeadMsg deadMsg(iDPGamePos);
                 TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
                                    true);
-                if (iDPGamePos == g_netLocalGamePos) {
+                if (iDPGamePos == giCurPlayer) {
                     int i;
 
-                    g_netLocalGamePos = nextPlayer;
+                    giCurPlayer = nextPlayer;
                     gpCurPlayer = &gpGame->player[nextPlayer];
                     giCurPlayerBit = 1 << nextPlayer;
                     for (i = 0;
-                         i < gpGame->player[g_netLocalGamePos].numHeroes;
+                         i < gpGame->player[giCurPlayer].numHeroes;
                          i++) {
                         hero* currentHero = &gpGame->heroPool
-                            [gpGame->player[g_netLocalGamePos].heroes[i]];
+                            [gpGame->player[giCurPlayer].heroes[i]];
                         currentHero->maxMobility = currentHero->currMobility =
                             currentHero->GetMobility();
                     }
                     for (i = 0; i < 2; i++) {
-                        if (gpGame->player[g_netLocalGamePos].recruits[i]
+                        if (gpGame->player[giCurPlayer].recruits[i]
                             != -1) {
                             hero* currentHero = gpGame->GetHero(
-                                gpGame->player[g_netLocalGamePos]
+                                gpGame->player[giCurPlayer]
                                     .recruits[i]);
                             currentHero->maxMobility = currentHero->currMobility =
                                 currentHero->GetMobility();
                         }
                     }
                     for (i = 0;
-                         i < gpGame->player[g_netLocalGamePos].numTowns;
+                         i < gpGame->player[giCurPlayer].numTowns;
                          i++) {
                         town* currentTown = gpGame->GetTown(
-                            gpGame->player[g_netLocalGamePos].towns[i]);
+                            gpGame->player[giCurPlayer].towns[i]);
                         if (currentTown->garrisonHero >= 0) {
                             hero* currentHero =
                                 gpGame->GetHero(currentTown->garrisonHero);

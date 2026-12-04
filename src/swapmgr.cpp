@@ -1261,7 +1261,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
             m_sourceArmySlot = iMonster;
             m_destinationArmySlot = -1;
 
-            if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
+            if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
             {
                 gpWindowManager->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -1282,7 +1282,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
     m_destinationArmySlot = iMonster;
     if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
         ViewMon();
-    else if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
+    else if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
     {
         if ((g_splitArmyMode || bShift)
             && (m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot] == eCreatureNone
@@ -2402,12 +2402,12 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 
     case kSwapLeftQuestLog:
         if (IsLeftHero())
-            DoQuestLog(g_netLocalGamePos);
+            DoQuestLog(giCurPlayer);
         break;
 
     case kSwapRightQuestLog:
         if (IsRightHero())
-            DoQuestLog(g_netLocalGamePos);
+            DoQuestLog(giCurPlayer);
         break;
 
     case kSwapSplitLeft:

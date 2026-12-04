@@ -615,8 +615,8 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
 {
     MobilizeCurrHero(0, false, true);
 
-    if (!gpGame->OnSameTeam(cell->m_shipyardInfo.owner, g_netLocalGamePos))
-        gpGame->ClaimShipyard(point, g_netLocalGamePos);
+    if (!gpGame->OnSameTeam(cell->m_shipyardInfo.owner, giCurPlayer))
+        gpGame->ClaimShipyard(point, giCurPlayer);
 
     if (!human_player)
         return;
@@ -653,8 +653,8 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
         return;
     }
 
-    if (gpGame->player[g_netLocalGamePos].resources[GOLD] < 1000
-        || gpGame->player[g_netLocalGamePos].resources[WOOD] < 10) {
+    if (gpGame->player[giCurPlayer].resources[GOLD] < 1000
+        || gpGame->player[giCurPlayer].resources[WOOD] < 10) {
         NormalDialog((*g_generalText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -665,9 +665,9 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
         && gpGame->CreateBoat(
                cell->m_shipyardInfo.boatX,
                cell->m_shipyardInfo.boatY,
-               point.z, g_netLocalGamePos, false, 1) != -1) {
-        gpGame->player[g_netLocalGamePos].resources[GOLD] -= 1000;
-        gpGame->player[g_netLocalGamePos].resources[WOOD] -= 10;
+               point.z, giCurPlayer, false, 1) != -1) {
+        gpGame->player[giCurPlayer].resources[GOLD] -= 1000;
+        gpGame->player[giCurPlayer].resources[WOOD] -= 10;
     }
 }
 
@@ -1614,7 +1614,7 @@ void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
             current_hero->flags |= hero::HERO_FLAG_IDOL_MORALE;
         }
         game* g = gpGame;
-        g->SetInfoFlag(IdolOfFortuneInfo, g_netLocalGamePos);
+        g->SetInfoFlag(IdolOfFortuneInfo, giCurPlayer);
     } else if (human_player) {
         NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_IDOL_VISITED],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1632,10 +1632,10 @@ void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 
     if (gbRemoteOn) {
-        CResetVisibilityMsg msg(point, g_netLocalGamePos, 20);
+        CResetVisibilityMsg msg(point, giCurPlayer, 20);
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
-    gpGame->ResetVisibility(point.x, point.y, point.z, g_netLocalGamePos, 20);
+    gpGame->ResetVisibility(point.x, point.y, point.z, giCurPlayer, 20);
     gpGame->ResetAllPlayerVisibility();
     CompleteDraw(false);
     UpdateScreen(0, 0);
@@ -1706,7 +1706,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
     int generatorId = gpGame->GetGeneratorId(point.x, point.y, point.z);
     generator& currentGenerator = gpGame->generatorPool[generatorId];
 
-    if (!gpGame->OnSameTeam(currentGenerator.get_owner(), g_netLocalGamePos)) {
+    if (!gpGame->OnSameTeam(currentGenerator.get_owner(), giCurPlayer)) {
         if (currentGenerator.guards.HasCreatures()) {
             if (human_player) {
                 std::string prompt;
@@ -1737,8 +1737,8 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         }
     }
     if (!gpGame->OnSameTeam(currentGenerator.get_owner(),
-                            g_netLocalGamePos))
-        gpGame->ClaimGenerator(generatorId, g_netLocalGamePos);
+                            giCurPlayer))
+        gpGame->ClaimGenerator(generatorId, giCurPlayer);
 
     if (human_player) {
         if (generatorCount != CREATURE_GENERATOR_1) {
@@ -1760,7 +1760,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
 
-        if (currentGenerator.get_owner() == g_netLocalGamePos) {
+        if (currentGenerator.get_owner() == giCurPlayer) {
             bool canRecruit = false;
             std::string result;
             for (int i = 0; i < 4; i++) {
@@ -1799,7 +1799,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         }
         GeneratorEvent(current_hero, cell, point);
     } else {
-        if (currentGenerator.get_owner() == g_netLocalGamePos
+        if (currentGenerator.get_owner() == giCurPlayer
             || currentGenerator.get_owner() < 0)
             AI_PurchaseCreatures(current_hero, &currentGenerator);
     }
@@ -1826,7 +1826,7 @@ void advManager::DoEventDefenseTower(hero* current_hero, NewmapCell* cell,
                          RES_PRIMARY_SKILL_DEFENSE, 1, -1, 0, -1, 0, -1, 0);
         }
         current_hero->AdjustPrimarySkill(ePriSkillDefense, 1);
-        gpGame->SetInfoFlag(DefenseTowerInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(DefenseTowerInfo, giCurPlayer);
         current_hero->DefenseTowerFlags |= 1 << cell->m_extraInfo;
     }
 }
@@ -1952,7 +1952,7 @@ void advManager::DoEventFountain(hero* currentHero, ExtraInfoUnion* cell,
     }
 
     game* g = gpGame;
-    g->SetInfoFlag(FountainOfFortuneInfo, g_netLocalGamePos);
+    g->SetInfoFlag(FountainOfFortuneInfo, giCurPlayer);
     currentHero->luckBonus += cell->m_fountainInfo.m_luck;
 }
 
@@ -1974,7 +1974,7 @@ void advManager::DoEventFountainOfYouth(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
     game* g = gpGame;
-    g->SetInfoFlag(FountainOfYouthInfo, g_netLocalGamePos);
+    g->SetInfoFlag(FountainOfYouthInfo, giCurPlayer);
     current_hero->flags |= hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH;
     current_hero->moraleBonus++;
     current_hero->maxMobility += 400;
@@ -2001,7 +2001,7 @@ void advManager::DoEventGarden(hero* current_hero, NewmapCell* cell,
                          RES_PRIMARY_SKILL_KNOWLEDGE, 1, -1, 0, -1, 0, -1, 0);
         }
         current_hero->AdjustPrimarySkill(ePriSkillKnowledge, 1);
-        gpGame->SetInfoFlag(GardenOfRevelationInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(GardenOfRevelationInfo, giCurPlayer);
         current_hero->GardenOfRevelationFlags |= 1 << cell->m_extraInfo;
     }
 }
@@ -2079,7 +2079,7 @@ inline void advManager::DoEventBouy(hero* current_hero, NewmapCell* cell,
     } else {
         current_hero->flags |= hero::HERO_FLAG_VISITED_BUOY;
         current_hero->moraleBonus += 1;
-        gpGame->SetInfoFlag(BuoyInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(BuoyInfo, giCurPlayer);
         if (human_player)
             NormalDialog(g_adventureEventText->GetText(
                              ADV_EVENT_TEXT_BUOY),
@@ -2101,7 +2101,7 @@ inline void advManager::DoEventCloverField(hero* current_hero,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
         current_hero->flags |= hero::HERO_FLAG_VISITED_CLOVER_FIELD;
-        gpGame->SetInfoFlag(CloverFieldInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(CloverFieldInfo, giCurPlayer);
         current_hero->luckBonus += 2;
         current_hero->currMobility = 0;
         if (human_player)
@@ -2130,7 +2130,7 @@ inline void advManager::DoEventFaerieRing(hero* current_hero,
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
         current_hero->flags |= hero::HERO_FLAG_VISITED_FAERIE_RING;
-        gpGame->SetInfoFlag(FaerieRingInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(FaerieRingInfo, giCurPlayer);
         current_hero->luckBonus += 1;
     }
 }
@@ -2178,7 +2178,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
         gpMouseManager->ShowPointer(true);
     }
 
-    if (gpGame->OnSameTeam(target_hero->playerOwner, g_netLocalGamePos)) {
+    if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
         exchange_spells(current_hero, target_hero);
         if (human_player)
             HeroSwap(current_hero, target_hero);
@@ -2385,7 +2385,7 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
         current_hero->AdjustPrimarySkill(ePriSkillKnowledge, 2);
         current_hero->AdjustPrimarySkill(ePriSkillPower, 2);
         game* g = gpGame;
-        g->SetInfoFlag(LibraryInfo, g_netLocalGamePos);
+        g->SetInfoFlag(LibraryInfo, giCurPlayer);
         current_hero->LibraryFlags |= visit;
         return;
     }
@@ -2412,7 +2412,7 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
     }
 
     game* g = gpGame;
-    g->SetInfoFlag(MagicSchoolInfo, g_netLocalGamePos);
+    g->SetInfoFlag(MagicSchoolInfo, giCurPlayer);
     if (gpCurPlayer->resources[GOLD] < 1000) {
         if (human_player)
             NormalDialog(
@@ -2457,7 +2457,7 @@ void advManager::DoEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
                                     bool humanPlayer)
 {
     game* g = gpGame;
-    g->SetInfoFlag(MagicSpringInfo, g_netLocalGamePos);
+    g->SetInfoFlag(MagicSpringInfo, giCurPlayer);
     short itemId = cell->GetItemId();
     gpCurPlayer->MagicSpringFlags |= 1 << itemId;
 
@@ -2518,7 +2518,7 @@ void advManager::DoEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
         currentHero->flags |= hero::HERO_FLAG_VISITED_MAGIC_WELL;
     }
     game* g = gpGame;
-    g->SetInfoFlag(MagicWellInfo, g_netLocalGamePos);
+    g->SetInfoFlag(MagicWellInfo, giCurPlayer);
     if (humanPlayer)
         advWindow->UpdateHeroLocators(-1, true, true);
     UpdBottomView(1, 1, 1);
@@ -2542,7 +2542,7 @@ void advManager::DoEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
                          RES_PRIMARY_SKILL_ATTACK, 1, -1, 0, -1, 0, -1, 0);
         }
         current_hero->AdjustPrimarySkill(ePriSkillAttack, 1);
-        gpGame->SetInfoFlag(MercCampInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(MercCampInfo, giCurPlayer);
         current_hero->MercCampFlags |= 1 << cell->m_extraInfo;
     }
 }
@@ -2556,8 +2556,8 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
                              type_point point, bool human)
 {
     mine* currentMine = gpGame->GetMine(cell->m_extraInfo);
-    if (gpGame->OnSameTeam(currentMine->playerOwner, g_netLocalGamePos)) {
-        if (currentMine->playerOwner == g_netLocalGamePos && human)
+    if (gpGame->OnSameTeam(currentMine->playerOwner, giCurPlayer)) {
+        if (currentMine->playerOwner == giCurPlayer && human)
             do_monster_join_dialog(current_hero, &currentMine->m_guards, 1);
         return;
     }
@@ -2609,7 +2609,7 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
                      NORMAL_DIALOG_DEFAULT, -1, -1, currentMine->type,
                      -gMineCharacteristics[currentMine->type], -1, 0, -1, 0,
                      -1, 0);
-    gpGame->ClaimMine(cell->m_extraInfo, g_netLocalGamePos, const_normal_action);
+    gpGame->ClaimMine(cell->m_extraInfo, giCurPlayer, const_normal_action);
 }
 
 VA(0x004a3bc0, 0xDC)
@@ -2660,7 +2660,7 @@ void advManager::DoEventOasis(hero* current_hero, NewmapCell* cell,
                      RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
     current_hero->flags |= hero::HERO_FLAG_VISITED_OASIS;
     game* g = gpGame;
-    g->SetInfoFlag(OasisInfo, g_netLocalGamePos);
+    g->SetInfoFlag(OasisInfo, giCurPlayer);
     current_hero->moraleBonus++;
     current_hero->maxMobility += 800;
     current_hero->currMobility += 800;
@@ -2686,7 +2686,7 @@ void advManager::DoEventPowerSchool(hero* current_hero, NewmapCell* cell,
                          RES_PRIMARY_SKILL_POWER, 1, -1, 0, -1, 0, -1, 0);
         }
         current_hero->AdjustPrimarySkill(ePriSkillPower, 1);
-        gpGame->SetInfoFlag(PowerSchoolInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(PowerSchoolInfo, giCurPlayer);
         current_hero->PowerSchoolFlags |= 1 << cell->m_extraInfo;
     }
 }
@@ -2752,7 +2752,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     animCtrPaused = oldAnimCtrPaused;
     ColorCyclingEnabled = oldColorCycling;
 
-    CMCRecruitHero change(heroID, point, g_netLocalGamePos);
+    CMCRecruitHero change(heroID, point, giCurPlayer);
     SendMapChange(&change);
     advWindow->UpdateHeroLocators(-1, true, true);
 }
@@ -2849,7 +2849,7 @@ void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
                      RES_GOOD_MORALE, 0, RES_GOOD_LUCK, 0, -1, 0, -1, 0);
     current_hero->flags |= hero::HERO_FLAG_VISITED_RALLY_FLAG;
     game* g = gpGame;
-    g->SetInfoFlag(RallyFlagInfo, g_netLocalGamePos);
+    g->SetInfoFlag(RallyFlagInfo, giCurPlayer);
     current_hero->moraleBonus++;
     current_hero->luckBonus++;
     current_hero->maxMobility += 400;
@@ -3178,7 +3178,7 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
                                akSpellTraits[spell].m_name);
 
     game* g = gpGame;
-    g->SetInfoFlag(type, g_netLocalGamePos);
+    g->SetInfoFlag(type, giCurPlayer);
     cell->SetCellVisited(current_hero->playerOwner);
     result.c_str();
 
@@ -3405,7 +3405,7 @@ void advManager::DoEventTemple(hero* current_hero, NewmapCell* cell,
     if (!(current_hero->flags
           & (hero::HERO_FLAG_VISITED_TEMPLE | hero::HERO_FLAG_TEMPLE_SUNDAY))) {
         game* g = gpGame;
-        g->SetInfoFlag(TempleInfo, g_netLocalGamePos);
+        g->SetInfoFlag(TempleInfo, giCurPlayer);
         if (gpGame->day == DAY_OF_WEEK_SUNDAY) {
             current_hero->flags |= hero::HERO_FLAG_TEMPLE_SUNDAY;
             current_hero->moraleBonus += 2;
@@ -3453,7 +3453,7 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
     current_hero->TrainingGroundFlags |= 1 << cell->m_extraInfo;
     // The `game* g` spelling, as in do_event_watering_hole.
     game* g = gpGame;
-    g->SetInfoFlag(TrainingGroundsInfo, g_netLocalGamePos);
+    g->SetInfoFlag(TrainingGroundsInfo, giCurPlayer);
     current_hero->CheckLevel();
 }
 
@@ -3549,7 +3549,7 @@ void advManager::DoEventTreeOfKnowledge(hero* currentHero,
 
     cell->SetCellVisited(currentHero->playerOwner);
     game* g = gpGame;
-    g->SetInfoFlag(TreeOfKnowledgeInfo, g_netLocalGamePos);
+    g->SetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
     int experience = currentHero->GetExperienceIncrement();
 
     switch (cell->GetTreePrice()) {
@@ -4038,7 +4038,7 @@ void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
     }
 
     game* g = gpGame;
-    g->SetInfoFlag(WarSchoolInfo, g_netLocalGamePos);
+    g->SetInfoFlag(WarSchoolInfo, giCurPlayer);
     if (gpCurPlayer->resources[GOLD] < 1000) {
         if (humanPlayer)
             NormalDialog(
@@ -4097,7 +4097,7 @@ void advManager::do_event_warrior_tomb(hero* currentHero, ExtraInfoUnion* cell,
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     } else {
-        if (cell->PlayerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(giCurPlayer))
             return;
         if (currentHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return;
@@ -4176,7 +4176,7 @@ void advManager::do_event_watering_hole(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
     game* g = gpGame;
-    g->SetInfoFlag(WateringHoleInfo, g_netLocalGamePos);
+    g->SetInfoFlag(WateringHoleInfo, giCurPlayer);
     current_hero->flags |= hero::HERO_FLAG_VISITED_WATERING_HOLE;
     current_hero->moraleBonus++;
     current_hero->maxMobility += 400;
@@ -4222,7 +4222,7 @@ void advManager::do_event_witch_hut(hero* currentHero, ExtraInfoUnion* cell,
     int skill = cell->get_witch_skill();
 
     cell->SetCellVisited(currentHero->playerOwner);
-    gpGame->SetInfoFlag(WitchHutInfo, g_netLocalGamePos);
+    gpGame->SetInfoFlag(WitchHutInfo, giCurPlayer);
     if (skill == -1) {
         if (humanPlayer)
             NormalDialog(
@@ -4279,12 +4279,12 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
     NewmapCell* exitCell = gpGame->get_cell(point);
     if (exitCell->type == HERO) {
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
+            CSetVisibilityMsg message(point, giCurPlayer, 1);
             TransmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
-                              g_netLocalGamePos, 1, 0);
+                              giCurPlayer, 1, 0);
         do_event_hero(current_hero, exitCell, point, human_player);
         if (current_hero->playerOwner < 0)
             return;
@@ -4310,12 +4310,12 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
     NewmapCell* exitCell = gpGame->get_cell(point);
     if (exitCell->type == HERO) {
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
+            CSetVisibilityMsg message(point, giCurPlayer, 1);
             TransmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
-                              g_netLocalGamePos, 1, 0);
+                              giCurPlayer, 1, 0);
         do_event_hero(current_hero, exitCell, point, human_player);
         if (current_hero->playerOwner < 0)
             return;
@@ -4333,12 +4333,12 @@ inline void advManager::DoEventLighthouse(NewmapCell* cell,
                                           unsigned char human_player)
 {
     if (!gpGame->OnSameTeam(gpGame->GetMine(cell->m_extraInfo)->playerOwner,
-                            g_netLocalGamePos)) {
+                            giCurPlayer)) {
         if (human_player)
             NormalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_LIGHTHOUSE),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        gpGame->ClaimMine(cell->m_extraInfo, g_netLocalGamePos,
+        gpGame->ClaimMine(cell->m_extraInfo, giCurPlayer,
                           const_normal_action);
     }
 }
@@ -4360,7 +4360,7 @@ inline void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
         current_hero->flags |= hero::HERO_FLAG_VISITED_MERMAID;
-        gpGame->SetInfoFlag(MermaidInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(MermaidInfo, giCurPlayer);
         current_hero->luckBonus += 1;
     }
 }
@@ -4423,7 +4423,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 sacrificeWindow.DoModal(0);
                 Reseed(0, 0);
             }
-            gpGame->SetInfoFlag(const_sacrifice_info, g_netLocalGamePos);
+            gpGame->SetInfoFlag(const_sacrifice_info, giCurPlayer);
         }
         break;
     case ANCHOR_POINT:
@@ -4497,7 +4497,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 break;
             gpCurPlayer->resources[GOLD] += -1000;
             gpGame->MakeTerrainVisible(
-                g_netLocalGamePos,
+                giCurPlayer,
                 gpGame->cartographerMask[cell->objectIndex]);
             gpGame->cartographerFlags[cell->objectIndex]
                 |= giCurPlayerBit;
@@ -4574,14 +4574,14 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         gpMouseManager->ShowPointer(1);
         garrison* thisGarrison = gpGame->GetGarrison(cell->m_extraInfo);
         if (!gpGame->OnSameTeam(thisGarrison->playerOwner,
-                                g_netLocalGamePos)) {
+                                giCurPlayer)) {
             if (thisGarrison->garrisonArmy.HasCreatures()) {
                 if (DoCombat(point, current_hero, &current_hero->heroArmy,
                              thisGarrison->playerOwner, 0, 0,
                              &thisGarrison->garrisonArmy, -1, 1, 0))
                     break;
             }
-            gpGame->ClaimGarrison(cell->m_extraInfo, g_netLocalGamePos);
+            gpGame->ClaimGarrison(cell->m_extraInfo, giCurPlayer);
             current_hero->CheckLevel();
         }
         if (!human_player)
@@ -4603,7 +4603,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             hillFortWindow.CenterWindow(-1, -1);
             hillFortWindow.DoModal();
         }
-        gpGame->SetInfoFlag(HillFortInfo, g_netLocalGamePos);
+        gpGame->SetInfoFlag(HillFortInfo, giCurPlayer);
         break;
     case HUT_OF_MAGI: {
         if (human_player)
@@ -4611,7 +4611,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_HUT_OF_MAGI],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn && g_dPlay
-            && g_netLocalGamePos == gpGame->GetLocalPlayerGamePos()) {
+            && giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
             CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
             if (handler)
                 handler->SetInPopup(0);
@@ -4625,7 +4625,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                         gpGame->worldMap.cell(x, y, z);
                     if (eyeCell->type == EYE_OF_MAGI
                         && eyeCell->is_trigger) {
-                        gpGame->SetVisibility(x, y, z, g_netLocalGamePos,
+                        gpGame->SetVisibility(x, y, z, giCurPlayer,
                                               10, 0);
                         if (human_player) {
                             map_origin.x = x - 9;
@@ -4705,7 +4705,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case OBELISK:
         if (!(gpGame->obeliskPool[cell->m_extraInfo] & giCurPlayerBit)) {
             gpGame->obeliskPool[cell->m_extraInfo]
-                |= gpGame->GetTeamMask(g_netLocalGamePos);
+                |= gpGame->GetTeamMask(giCurPlayer);
             if (human_player) {
                 NormalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_OBELISK],
@@ -4726,11 +4726,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_OBSERVATORY],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
+            CSetVisibilityMsg message(point, giCurPlayer, 20);
             TransmitRemoteData(&message, 0x7f, 0, 1);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
-                              g_netLocalGamePos, 20, 0);
+                              giCurPlayer, 20, 0);
         if (human_player) {
             CompleteDraw(false);
             UpdateScreen(0, 0);
@@ -4742,11 +4742,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_PILLAR_OF_FIRE],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
+            CSetVisibilityMsg message(point, giCurPlayer, 20);
             TransmitRemoteData(&message, 0x7f, 0, 1);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
-                              g_netLocalGamePos, 20, 0);
+                              giCurPlayer, 20, 0);
         if (human_player) {
             CompleteDraw(false);
             UpdateScreen(0, 0);
@@ -4933,11 +4933,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         NewmapCell* exitCell = gpGame->get_cell(exitPoint);
         if (exitCell->type == HERO) {
             if (gbRemoteOn) {
-                CSetVisibilityMsg message(exitPoint, g_netLocalGamePos, 1);
+                CSetVisibilityMsg message(exitPoint, giCurPlayer, 1);
                 TransmitRemoteData(&message, 0x7f, 0, 1);
             }
             gpGame->SetVisibility(exitPoint.x, exitPoint.y, exitPoint.z,
-                                  g_netLocalGamePos, 1, 0);
+                                  giCurPlayer, 1, 0);
             do_event_hero(current_hero, exitCell, exitPoint, human_player);
             if (current_hero->playerOwner < 0)
                 break;
@@ -4959,7 +4959,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 universityWindow.CenterWindow(-1, -1);
                 universityWindow.DoModal(0);
             }
-            gpGame->SetInfoFlag(UniversityInfo, g_netLocalGamePos);
+            gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
         }
         break;
     case WAGON:
@@ -5131,8 +5131,8 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
 
     DemobilizeCurrHero(false, true);
 
-    if (gpGame->OnSameTeam(thisTown->playerOwner, g_netLocalGamePos)) {
-        if (thisTown->playerOwner == g_netLocalGamePos
+    if (gpGame->OnSameTeam(thisTown->playerOwner, giCurPlayer)) {
+        if (thisTown->playerOwner == giCurPlayer
                 && gpGame->sMapHeader.m_victoryCondition
                        .CheckForArtifactTransportWin(currentHero, point))
         {
@@ -5150,7 +5150,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             HeroLoses(gpGame->GetHero(thisTown->garrisonHero), -1);
             thisTown->garrisonHero = -1;
         }
-        gpGame->ClaimTown(thisTown->id, g_netLocalGamePos, false, true);
+        gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
         thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(oldOwner,
                                                                  thisTown);
@@ -5198,7 +5198,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                      thisTown->playerOwner, thisTown, defender, defendingArmy,
                      -1, true, false) == 0) {
             thisTown->garrisonHero = -1;
-            gpGame->ClaimTown(thisTown->id, g_netLocalGamePos, false, true);
+            gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     oldOwner, thisTown))
@@ -5394,7 +5394,7 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
     int id = gpGame->GetGeneratorId(point.x, point.y, point.z);
     generator& currentGenerator = gpGame->generatorPool[id];
 
-    if (currentGenerator.get_owner() == g_netLocalGamePos) {
+    if (currentGenerator.get_owner() == giCurPlayer) {
         bool canRecruit = false;
         std::string result;
 
@@ -5437,7 +5437,7 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
     if (!manager)
         MemError();
 
-    manager->view_only = currentGenerator.get_owner() != g_netLocalGamePos
+    manager->view_only = currentGenerator.get_owner() != giCurPlayer
                          && currentGenerator.get_owner() >= 0;
     gpExec->DoDialog(manager);
     delete manager;
@@ -6058,7 +6058,7 @@ MAC_ADDRESS(0x0bc600, 0xc0)
 inline CTurnDurationPause::~CTurnDurationPause()
 {
     g_turnDuration.Resume();
-    if (gbGoSolo && g_netLocalGamePos == giSoloPos) {
+    if (gbGoSolo && giCurPlayer == giSoloPos) {
         gpGame->player[giSoloPos].isLocal = 0;
         gpGame->player[giSoloPos].isHuman = 0;
     }
@@ -6196,7 +6196,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
     gpMouseManager->ShowPointer(true);
     gbInCombat = 1;
-    int savePlayer = g_netLocalGamePos;
+    int savePlayer = giCurPlayer;
     int saveShowIt = bShowIt;
 
     if (leftPlayer >= 0 && iRightPlayer >= 0
@@ -6295,7 +6295,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                 rightHero->CheckLevel();
                 CHeroLevelUpdateMsg msg(rightHero->id, rightHero->numSSs,
                                         rightHero->SSLevel, rightHero->stats);
-                TransmitRemoteData(&msg, g_netLocalGamePos, false, true);
+                TransmitRemoteData(&msg, giCurPlayer, false, true);
             } else {
                 CLevelPickWaitDlg dlg2;
                 dlg2.WaitForLevels(rightHero->playerOwner);
@@ -6381,7 +6381,7 @@ combatFinished:
     }
 
     bShowIt = saveShowIt;
-    g_netLocalGamePos = savePlayer;
+    giCurPlayer = savePlayer;
     if (!gpCurPlayer->IsHuman()) {
         if (!gbRemoteOn)
             gpGame->ShowComputerScreen();

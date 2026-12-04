@@ -94,7 +94,7 @@ DATA(0x00677a54) const char* g_townCapitolObjectDefs[kNumTownTypes] = { "AVCcasz
 DATA(0x006972b8) int gbGameOver = 0;
 
 DATA(0x0069ccb0) playerData* gpCurPlayer;
-DATA(0x0069cca8) int g_netLocalGamePos;
+DATA(0x0069cca8) int giCurPlayer;
 
 DATA(0x0069fbf8) int ArtifactGoldResource[8];
 DATA(0x0069fb24) THeroID playerHeroFaces[8];
@@ -1137,7 +1137,7 @@ bool playerData::add_garrison_hero(town* our_town)
 
     if (m_currHeroId == ourHero->id) {
         m_currHeroId = -1;
-        if (g_netLocalGamePos == ourHero->playerOwner) {
+        if (giCurPlayer == ourHero->playerOwner) {
             gpAdvManager->cursorVisible = 0;
             gpAdvManager->bCurHeroMobile = 0;
         }
@@ -1905,7 +1905,7 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     boat& thisBoat = boatPool[id];
     if (!bIsRemoteMove) {
         type_point location(x, y, z);
-        CMCBuildBoat change(location, g_netLocalGamePos);
+        CMCBuildBoat change(location, giCurPlayer);
         SendMapChange(&change);
         record_show_boat(&thisBoat, location);
     }
@@ -2393,7 +2393,7 @@ void SavedGameHeader::Reset()
 
     m_mapHeader = gpGame->sMapHeader;
 
-    m_currentPlayer = g_netLocalGamePos;
+    m_currentPlayer = giCurPlayer;
     m_mapSetup = gpGame->sSetup;
     m_campaignGame = gbInCampaign;
     m_fileName = gpGame->cGameFilename;
@@ -2689,7 +2689,7 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     gpGame->numDeadPlayers = saved.m_numDeadPlayers;
     memcpy(gpGame->playerDead, saved.m_deadPlayer,
            sizeof(gpGame->playerDead));
-    g_netLocalGamePos = saved.m_currentPlayer;
+    giCurPlayer = saved.m_currentPlayer;
     memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
 }
 
@@ -2917,13 +2917,13 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     gpAdvManager->bCurHeroMobile = 0;
-    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
-    giCurPlayerBit = 1 << g_netLocalGamePos;
+    gpCurPlayer = &gpGame->player[giCurPlayer];
+    giCurPlayerBit = 1 << giCurPlayer;
     if (!gbRemoteOn)
-        giCurWatchPlayer = g_netLocalGamePos;
+        giCurWatchPlayer = giCurPlayer;
     setup_shipyards();
     giCurWatchPlayerBit = 1 << giCurWatchPlayer;
-    bShowIt = gpGame->IsLocalHuman(g_netLocalGamePos);
+    bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
 
@@ -3942,7 +3942,7 @@ void game::SetupFirstPlayer()
         ++startingPos;
     }
 
-    g_netLocalGamePos = startingPos;
+    giCurPlayer = startingPos;
     gpCurPlayer = &player[startingPos];
     giCurPlayerBit = static_cast<unsigned char>(1 << startingPos);
 
@@ -6901,7 +6901,7 @@ void game::NextPlayer()
     if (gbGameOver)
         return;
 
-    giCurPlayerSave = g_netLocalGamePos;
+    giCurPlayerSave = giCurPlayer;
 
     for (i = 0; i < 2; ++i) {
         int recruitId = gpCurPlayer->recruits[i];
@@ -6926,22 +6926,22 @@ void game::NextPlayer()
             DATA_COMPGEN(0x00691210, nextPlayerEmptyRollover, ""));
     }
 
-    if (gpGame->player[g_netLocalGamePos].iDeathCountDown > 0)
-        --gpGame->player[g_netLocalGamePos].iDeathCountDown;
+    if (gpGame->player[giCurPlayer].iDeathCountDown > 0)
+        --gpGame->player[giCurPlayer].iDeathCountDown;
     gpAdvManager->DeactivateCurrTown(false);
     gpAdvManager->DeactivateCurrHero(false);
 
-    lastWasHuman = player[g_netLocalGamePos].IsHuman();
+    lastWasHuman = player[giCurPlayer].IsHuman();
     weekSave = false;
     do {
-        while (++g_netLocalGamePos < kNumPlayers) {
-            if (!playerDead[g_netLocalGamePos]
+        while (++giCurPlayer < kNumPlayers) {
+            if (!playerDead[giCurPlayer]
                 && static_cast<unsigned char>(
-                       player[g_netLocalGamePos].IsHuman())
+                       player[giCurPlayer].IsHuman())
                        == lastWasHuman)
                 break;
         }
-        if (g_netLocalGamePos == kNumPlayers) {
+        if (giCurPlayer == kNumPlayers) {
             lastWasHuman = !lastWasHuman;
             if (lastWasHuman) {
                 weekSave = true;
@@ -6953,9 +6953,9 @@ void game::NextPlayer()
                         return;
                 }
             }
-            g_netLocalGamePos = -1;
+            giCurPlayer = -1;
         }
-    } while (g_netLocalGamePos == -1);
+    } while (giCurPlayer == -1);
 
     if (gbGoSolo && weekSave
         && (!gbRemoteOn || giNumHumanPlayers == 1)) {
@@ -6982,27 +6982,27 @@ void game::NextPlayer()
         }
     }
 
-    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
-    giCurPlayerBit = 1 << g_netLocalGamePos;
+    gpCurPlayer = &gpGame->player[giCurPlayer];
+    giCurPlayerBit = 1 << giCurPlayer;
 
     if (gbRemoteOn && !gpCurPlayer->IsHuman()) {
-        CTurnUpdateMsg msg(g_netLocalGamePos);
+        CTurnUpdateMsg msg(giCurPlayer);
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
-    clear_event_records(static_cast<char>(g_netLocalGamePos));
+    clear_event_records(static_cast<char>(giCurPlayer));
 
-    for (i = 0; i < player[g_netLocalGamePos].numHeroes; ++i) {
-        hero* temp = &heroPool[player[g_netLocalGamePos].heroes[i]];
+    for (i = 0; i < player[giCurPlayer].numHeroes; ++i) {
+        hero* temp = &heroPool[player[giCurPlayer].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->GetMobility();
     }
     for (i = 0; i < 2; ++i) {
-        if (player[g_netLocalGamePos].recruits[i] == eHeroNone)
+        if (player[giCurPlayer].recruits[i] == eHeroNone)
             continue;
-        hero* temp = GetHero(player[g_netLocalGamePos].recruits[i]);
+        hero* temp = GetHero(player[giCurPlayer].recruits[i]);
         temp->maxMobility = temp->currMobility = temp->GetMobility();
     }
-    for (i = 0; i < player[g_netLocalGamePos].numTowns; ++i) {
-        town* currentTown = GetTown(player[g_netLocalGamePos].towns[i]);
+    for (i = 0; i < player[giCurPlayer].numTowns; ++i) {
+        town* currentTown = GetTown(player[giCurPlayer].towns[i]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = GetHero(currentTown->garrisonHero);
             currentHero->maxMobility = currentHero->currMobility = currentHero->GetMobility();
@@ -7019,10 +7019,10 @@ void game::NextPlayer()
         ShowComputerScreen();
         bShowIt = 0;
 
-        if (gbRemoteOn && IsHuman(g_netLocalGamePos)) {
+        if (gbRemoteOn && IsHuman(giCurPlayer)) {
             bool makeOrig = false;
             gbThisNetGotAdventureControl = 0;
-            toWho = g_netLocalGamePos;
+            toWho = giCurPlayer;
             if (gbPlayerDrop) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
                 gbPlayerDrop = 0;
@@ -7034,29 +7034,29 @@ void game::NextPlayer()
             }
             int save = gpGame->TransmitSaveGame(toWho, 0, true, makeOrig);
             if (!save && gbPlayerDrop) {
-                g_netLocalGamePos = giCurPlayerSave;
+                giCurPlayer = giCurPlayerSave;
                 gbPlayerDrop = 0;
-                gpCurPlayer = &gpGame->player[g_netLocalGamePos];
-                giCurPlayerBit = 1 << g_netLocalGamePos;
+                gpCurPlayer = &gpGame->player[giCurPlayer];
+                giCurPlayerBit = 1 << giCurPlayer;
                 NextPlayer();
                 return;
             }
             gpAdvManager->UpdateRadar(true, true, false, false, false);
-            g_playerTurn = g_netLocalGamePos;
+            g_playerTurn = giCurPlayer;
         }
         gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, -1);
     } else {
         SetNoDialogMenus(1);
         gpInputManager->Flush();
         giCurWatchPlayerBit = giCurPlayerBit;
-        giCurWatchPlayer = g_netLocalGamePos;
+        giCurWatchPlayer = giCurPlayer;
 
         if (gbBlackoutPlayer && giNumHumanPlayers > 1) {
             char textBuffer[256];
             sprintf(textBuffer, (*g_generalText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
                     gpCurPlayer->GetName());
-            WaitForPlayer(textBuffer, g_netLocalGamePos);
+            WaitForPlayer(textBuffer, giCurPlayer);
         }
 
         if (gpCurPlayer->IsLocalHuman()
@@ -9375,7 +9375,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         gpSoundManager->m_playSounds = restoreSoundWasEnabled;
     }
 
-    if (inGame && playerDead[g_netLocalGamePos])
+    if (inGame && playerDead[giCurPlayer])
         NextPlayer();
 
     return 1;
@@ -9427,7 +9427,7 @@ void game::DoNewTurn()
 
         if (gpCurPlayer->IsLocalHuman()) {
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_COLOR, g_netLocalGamePos, -1, 0, -1, 0, -1, 0);
+                         RES_COLOR, giCurPlayer, -1, 0, -1, 0, -1, 0);
         }
     }
 
@@ -9818,15 +9818,15 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
     for (j = 0; j < NUM_RESOURCES; ++j) {
         resToShow = thisEvent->ResQty[j];
         if (-resToShow
-            > gpGame->player[g_netLocalGamePos].resources[j]) {
+            > gpGame->player[giCurPlayer].resources[j]) {
             resToShow =
-                -gpGame->player[g_netLocalGamePos].resources[j];
+                -gpGame->player[giCurPlayer].resources[j];
         }
 
-        gpGame->player[g_netLocalGamePos].resources[j]
+        gpGame->player[giCurPlayer].resources[j]
             += thisEvent->ResQty[j];
-        if (gpGame->player[g_netLocalGamePos].resources[j] < 0)
-            gpGame->player[g_netLocalGamePos].resources[j] = 0;
+        if (gpGame->player[giCurPlayer].resources[j] < 0)
+            gpGame->player[giCurPlayer].resources[j] = 0;
 
         if (j <= GOLD && resToShow < 0)
             resToShow -= 100000;
@@ -9870,7 +9870,7 @@ MAC_ADDRESS(0x0e5044, 0x84)
 void game::GiveTownEventReward(const TTownEvent& thisEvent)
 {
     town* thisTown = GetTown(thisEvent.TownNum);
-    if (g_netLocalGamePos == thisTown->playerOwner) {
+    if (giCurPlayer == thisTown->playerOwner) {
         GiveTimeEventReward(&thisEvent);
         thisTown->give_event_reward(thisEvent);
     }
@@ -9885,7 +9885,7 @@ void game::CheckForTimeEvent()
 
     for (unsigned int i = 0; i < worldMap.TimedEventList.size(); ++i) {
         TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
-        if (!(IsHuman(g_netLocalGamePos)
+        if (!(IsHuman(giCurPlayer)
                   ? thisEvent->m_applyToHuman
                   : thisEvent->ApplyToComputer)) {
             continue;
@@ -9912,7 +9912,7 @@ void game::CheckForTownEvent()
 
     for (unsigned int i = 0; i < worldMap.TownEventList.size(); ++i) {
         const TTownEvent& thisEvent = worldMap.TownEventList[i];
-        if (!(IsHuman(g_netLocalGamePos)
+        if (!(IsHuman(giCurPlayer)
                   ? thisEvent.m_applyToHuman
                   : thisEvent.ApplyToComputer)) {
             continue;
@@ -9948,7 +9948,7 @@ bool game::get_random_lith(const std::vector<type_point>& points,
             exitPoint.x, exitPoint.y, exitPoint.z);
         if (exitCell->type == HERO && exitCell->is_trigger
             && !OnSameTeam(
-                heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
+                heroPool[exitCell->m_extraInfo].playerOwner, giCurPlayer)) {
             ++openCount;
         } else if (exitCell->type == cell_type
                    && exitCell->m_extraInfo != excluded
@@ -9967,7 +9967,7 @@ bool game::get_random_lith(const std::vector<type_point>& points,
             exitPoint.x, exitPoint.y, exitPoint.z);
         if (exitCell->type == HERO && exitCell->is_trigger
             && !OnSameTeam(
-                heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
+                heroPool[exitCell->m_extraInfo].playerOwner, giCurPlayer)) {
             if (--openCount == 0) {
                 result = exitPoint;
                 return true;
@@ -10141,7 +10141,7 @@ MAC_ADDRESS(0x0e6cc4, 0x90)
 int game::GetLocalPlayerGamePos() const
 {
     if (iMPNetProtocol == MP_HOTSEAT) {
-        int pos = g_netLocalGamePos;
+        int pos = giCurPlayer;
         if (pos >= 0 && pos < kNumPlayers && player[pos].IsHuman())
             return pos;
         return GetLastHuman();

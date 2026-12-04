@@ -1515,7 +1515,7 @@ static void DoMarket()
             g_rightAmount = 0;
             g_giveWindow->m_recipientCount = 0;
             for (int i = 0; i < kNumPlayers; ++i) {
-                if (i != g_netLocalGamePos && gpGame->playerDead[i] == 0) {
+                if (i != giCurPlayer && gpGame->playerDead[i] == 0) {
                     g_giveWindow->m_slotPlayerColor[g_giveWindow->m_recipientCount] = i;
                     ++g_giveWindow->m_recipientCount;
                 }

@@ -39,7 +39,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     const char* selectTown = adventure_spell
         ? g_generalText->GetText(GENERAL_TEXT_SELECT_DESTINATION) : NULL;
 
-    Towns.reserve(72 * gpGame->GetNumAllies(g_netLocalGamePos));
+    Towns.reserve(72 * gpGame->GetNumAllies(giCurPlayer));
     Widgets.reserve(17);
 
     Widgets.push_back(new bitmapBorder(

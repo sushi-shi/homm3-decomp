@@ -644,7 +644,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     who->mapY = destination.y;
     who->mapZ = destination.z;
     gpGame->SetVisibility(destination.x, destination.y, destination.z,
-                          g_netLocalGamePos, who->GetVisibility(),
+                          giCurPlayer, who->GetVisibility(),
                           bIsRemoteMove);
 
     if ((bShowIt || gpCurPlayer->IsLocalHuman())

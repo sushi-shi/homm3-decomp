@@ -87,7 +87,7 @@ mac_section = 1
 mac_offset = 0x52c080
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Windows MoveHero passes DATA-claimed g_netLocalGamePos to is_human_ally. Mac MoveHero loads TOC 1+0x624 -> zero-filled 1+0x52c080 at 0x140748 before the sole player-to-team lookup and IsHumanTeam call."
+evidence = "Windows MoveHero passes DATA-claimed giCurPlayer to is_human_ally. Mac MoveHero loads TOC 1+0x624 -> zero-filled 1+0x52c080 at 0x140748 before the sole player-to-team lookup and IsHumanTeam call."
 
 [[data]]
 retail_va = 0x00699268

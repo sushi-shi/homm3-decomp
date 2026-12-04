@@ -1840,7 +1840,7 @@ extern int gbInNewGameSetup;
 // dword eight bytes ahead of gpCurrentPlayer, and range-checked
 // against [0,8) before use.
 DATA(0x0069cca8)
-extern int g_netLocalGamePos;                // .bss 0x69cca8
+extern int giCurPlayer;                // .bss 0x69cca8
 
 void StartAITheme();
 // 0x699554: the same answer for every other protocol, handed back

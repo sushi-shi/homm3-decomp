@@ -1978,11 +1978,11 @@ void HandlePlayerDrop(unsigned long dpid)
     if (g_playerTurn == playerPos
         && !gpGame->playerDead[playerPos]) {
         int priorPlayer = GetPriorPlayer(g_playerTurn);
-        g_netLocalGamePos = priorPlayer;
+        giCurPlayer = priorPlayer;
         g_playerTurn = priorPlayer;
 
         if (g_dPlay->IsHost()) {
-            if (g_netLocalGamePos == gpGame->GetLocalPlayerGamePos()) {
+            if (giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
                 logFile.Log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
                                 "Host [%d] was last player... time to recover..."),
@@ -2011,13 +2011,13 @@ void HandleNewHost()
     logFile.Log(DATA_COMPGEN(0x00682e14, handleNewHostLog,
                             "HandleNewHost"));
     if (!gpGame->IsHuman(g_playerTurn)) {
-        g_netLocalGamePos = GetPriorPlayer(g_netLocalGamePos);
-        if (g_netLocalGamePos == gpGame->GetLocalPlayerGamePos()) {
+        giCurPlayer = GetPriorPlayer(giCurPlayer);
+        if (giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
             OnPlayerDropUpdateMsg(-1);
         } else {
             CPlayerDropUpdateMsg msg(-1);
             TransmitRemoteData(
-                &msg, g_netLocalGamePos, false, true);
+                &msg, giCurPlayer, false, true);
         }
     }
     chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
@@ -2057,11 +2057,11 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
         gpGame->player[playerPos].ClearNetInfo();
     }
 
-    g_netLocalGamePos = gpGame->GetLocalPlayerGamePos();
-    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
-    giCurPlayerBit = 1 << g_netLocalGamePos;
+    giCurPlayer = gpGame->GetLocalPlayerGamePos();
+    gpCurPlayer = &gpGame->player[giCurPlayer];
+    giCurPlayerBit = 1 << giCurPlayer;
 
-    g_playerTurn = g_netLocalGamePos;
+    g_playerTurn = giCurPlayer;
 
     giCurWatchPlayer = gpGame->GetLocalPlayerGamePos();
     giCurWatchPlayerBit = 1 << giCurWatchPlayer;
@@ -2103,7 +2103,7 @@ void HandlePlayerDead(int deadGuy, unsigned char showMsg)
         if (deadGuy == g_playerTurn) {
             int nextPlayer = GetNextHumanPlayer(deadGuy);
             gpCurPlayer = &gpGame->player[nextPlayer];
-            g_netLocalGamePos = nextPlayer;
+            giCurPlayer = nextPlayer;
             g_playerTurn = nextPlayer;
         }
     }

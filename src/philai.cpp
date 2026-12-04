@@ -129,7 +129,7 @@ static int OnMySide(int iWhichPlayer)
 {
     if (iWhichPlayer < 0)
         return 0;
-    return gpGame->OnSameTeam(iWhichPlayer, g_netLocalGamePos);
+    return gpGame->OnSameTeam(iWhichPlayer, giCurPlayer);
 }
 
 VA(0x005242d0, 0x82)
@@ -325,7 +325,7 @@ static long get_artifact_purchase_value(
     type_artifact artifactItem(artifact);
     long value = static_cast<long>(
         static_cast<double>(AI_get_value_of_artifact(
-            artifactItem, g_netLocalGamePos))
+            artifactItem, giCurPlayer))
         - static_cast<double>(price)
             * gpCurPlayer->ai.resource_value[resource]);
     if (value < 0)
@@ -527,7 +527,7 @@ static unsigned char should_garrison_town(const hero* current_hero,
         int townId = gpGame->GetTownId(victory.TownX, victory.TownY,
                                         victory.TownZ);
         if (townId >= 0 && townId == current_town->id) {
-            const hero* bestHero = get_best_hero(g_netLocalGamePos);
+            const hero* bestHero = get_best_hero(giCurPlayer);
             if (current_hero != bestHero)
                 return 1;
         }
@@ -719,7 +719,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     if (destinationWasUnvisited && explore_mode
         && (GetMapExtra(originalDestination)
             & giCurPlayerBit)) {
-        AI_player[g_netLocalGamePos].reset_magus_hut_value();
+        AI_player[giCurPlayer].reset_magus_hut_value();
         explore_mode = false;
         for (int i = 0; i < gpCurPlayer->numHeroes; ++i)
             gpGame->GetHero(gpCurPlayer->heroes[i])->IsSleeping = 0;
@@ -1331,7 +1331,7 @@ static int ValueOfLighthouse(NewmapCell* cell)
 {
     if (gpGame->OnSameTeam(
             gpGame->GetMine(cell->m_extraInfo)->playerOwner,
-            g_netLocalGamePos))
+            giCurPlayer))
         return 0;
     return 1000;
 }
@@ -1975,7 +1975,7 @@ static void buy_artifacts(hero* current_hero, town* current_town)
                 marketCount, funds);
         }
 
-        if (artifactValue < AI_resource_cost(g_netLocalGamePos, costs))
+        if (artifactValue < AI_resource_cost(giCurPlayer, costs))
             return;
         current_town->buy_building(SPECIAL_BUILDING_ID);
     }
@@ -2154,7 +2154,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
                    MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
                        * sizeof(long));
             if (gpGame->sSetup.difficulty > 0
-                || gpGame->is_human_ally(g_netLocalGamePos))
+                || gpGame->is_human_ally(giCurPlayer))
                 AI_mark_danger_zones(current_hero, danger_zones);
         }
 
@@ -2900,11 +2900,11 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     short generatorId = gpGame->GetGeneratorId(x, y, z);
     currentGenerator = gpGame->generatorPool[generatorId];
 
-    if (currentGenerator.get_owner() != g_netLocalGamePos
+    if (currentGenerator.get_owner() != giCurPlayer
         && gpGame->OnSameTeam(currentGenerator.get_owner(),
-                              g_netLocalGamePos))
+                              giCurPlayer))
         return 0;
-    if (currentGenerator.get_owner() != g_netLocalGamePos
+    if (currentGenerator.get_owner() != giCurPlayer
         && currentGenerator.guards.HasCreatures()) {
         value = AI_value_of_combat(current_hero, NULL,
                                    currentGenerator.guards, NULL, cell);
@@ -2924,7 +2924,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         gpCurPlayer->resources, hasAngelicAlliance);
 
     if (move_cost >= 400
-        && currentGenerator.get_owner() == g_netLocalGamePos
+        && currentGenerator.get_owner() == giCurPlayer
         && purchaser.get_army_increase()
                < current_hero->heroArmy.get_AI_value() / 3)
         purchaseValue = 0;
@@ -2932,11 +2932,11 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
 
     if (static_cast<unsigned char>(
             gpGame->sMapHeader.m_victoryCondition.applies_to_player(
-                g_netLocalGamePos))
+                giCurPlayer))
         && gpGame->sMapHeader.m_victoryCondition.Type
                == eVCFlagAllCreatureGenerators
         && !gpGame->OnSameTeam(currentGenerator.get_owner(),
-                               g_netLocalGamePos)
+                               giCurPlayer)
         && gpGame->getAlignment(currentGenerator.type[0]) != -1) {
         value += 5000000 / gpGame->generatorPool.size();
     }
@@ -3397,7 +3397,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
 
     if (victory.Type == eVCTransportArtifact
         && static_cast<unsigned char>(
-               victory.applies_to_player(g_netLocalGamePos))
+               victory.applies_to_player(giCurPlayer))
         && victory.TownX == currentTown->mapX
         && victory.TownY == currentTown->mapY
         && victory.TownZ == currentTown->mapZ
@@ -3934,7 +3934,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         return value_of_bank(current_hero, cell);
     case SHIPYARD:
         if (gpGame->OnSameTeam(
-                cell->m_shipyardInfo.owner, g_netLocalGamePos))
+                cell->m_shipyardInfo.owner, giCurPlayer))
             return 0;
         return 1000;
     case SHRINE1:
@@ -3979,7 +3979,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
     case WAR_SCHOOL:
         return value_of_war_school(current_hero, cell);
     case WARRIOR_TOMB:
-        if (cell->PlayerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(giCurPlayer))
             return 0;
         // An unvisited tomb shares the survivor appraisal below.
     case SHIPWRECK_SURVIVOR:
@@ -3988,7 +3988,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
             return 0;
         return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
     case WATER_WHEEL:
-        if (cell->PlayerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(giCurPlayer))
             return static_cast<long>(
                 cell->get_wheel_gold() * player->ai.resource_value[GOLD]);
         return static_cast<long>(
@@ -3997,7 +3997,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         return value_of_move_source(
             current_hero, 0x40, 200, move_cost);
     case WINDMILL:
-        if (cell->PlayerKnowsCell(g_netLocalGamePos)
+        if (cell->PlayerKnowsCell(giCurPlayer)
             && cell->get_windmill_amount() == 0)
             return 0;
         return gpCurPlayer->ai.average_resource_value * 9 / 2;

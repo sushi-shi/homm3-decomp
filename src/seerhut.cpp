@@ -1805,7 +1805,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
             m_quest->doProgressDialog(currentHero);
     }
 
-    m_visitedPlayers |= 1 << g_netLocalGamePos;
+    m_visitedPlayers |= 1 << giCurPlayer;
     if (!m_quest->isSatisfied(currentHero))
         return;
 
@@ -2023,18 +2023,18 @@ MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admit
 void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
-        m_visitedPlayers |= 1 << g_netLocalGamePos;
+        m_visitedPlayers |= 1 << giCurPlayer;
         if (human_player)
             DoEmptyDialog();
     } else {
         if (human_player) {
-            if (!PlayerHasInfo(g_netLocalGamePos))
+            if (!PlayerHasInfo(giCurPlayer))
                 m_quest->doProposalDialog();
             else if (!m_quest->isSatisfied(current_hero))
                 m_quest->doProgressDialog(current_hero);
         }
 
-        m_visitedPlayers |= 1 << g_netLocalGamePos;
+        m_visitedPlayers |= 1 << giCurPlayer;
         if (!m_quest->isSatisfied(current_hero))
             return;
 

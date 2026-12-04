@@ -795,7 +795,7 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 
     obscure_cell();
 
-    CMCRecruitHero change(id, point, g_netLocalGamePos);
+    CMCRecruitHero change(id, point, giCurPlayer);
     SendMapChange(&change);
 }
 
@@ -1807,9 +1807,9 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
     if (player->m_currHeroId == id) {
         player->m_currHeroId = -1;
-        if (g_netLocalGamePos == playerOwner)
+        if (giCurPlayer == playerOwner)
             gpAdvManager->cursorVisible = 0;
-        if (oldOwner == g_netLocalGamePos)
+        if (oldOwner == giCurPlayer)
             gpAdvManager->bCurHeroMobile = 0;
     }
     gpAdvManager->advWindow->UpdateHeroLocators(0, true, true);
@@ -6040,7 +6040,7 @@ boat* hero::find_summonable_boat() const
     for (boat* candidate = gpGame->boatPool.begin();
          candidate != gpGame->boatPool.end(); candidate++) {
         if (candidate->allocated && !candidate->occupied
-            && (candidate->playerOwner == g_netLocalGamePos
+            && (candidate->playerOwner == giCurPlayer
                 || candidate->playerOwner == -1)) {
             int distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
             if (!result || distance <= closestDistance) {

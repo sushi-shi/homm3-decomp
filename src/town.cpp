@@ -767,7 +767,7 @@ void town::SwapHeroes()
 
     if (gpCurPlayer->m_currHeroId == visitingHero->id) {
         gpCurPlayer->m_currHeroId = -1;
-        if (g_netLocalGamePos == visitingHero->playerOwner) {
+        if (giCurPlayer == visitingHero->playerOwner) {
             gpAdvManager->cursorVisible = 0;
             gpAdvManager->bCurHeroMobile = 0;
         }
@@ -1386,7 +1386,7 @@ static void show_building_rewards(const town* this_town,
     text = format_string(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
                          this_town->m_name.c_str(), text.c_str());
     if (gpCurPlayer->IsLocalHuman()
-        && g_netLocalGamePos == this_town->playerOwner)
+        && giCurPlayer == this_town->playerOwner)
         extended_dialog(text.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
@@ -1417,7 +1417,7 @@ static void show_creature_rewards(const town* this_town,
     msg = format_string(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
                          firstCount, msg.c_str(), this_town->m_name.c_str());
     if (gpCurPlayer->IsLocalHuman()
-        && g_netLocalGamePos == this_town->playerOwner)
+        && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
