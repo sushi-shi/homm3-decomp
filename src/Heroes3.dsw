@@ -6,7 +6,7 @@ Microsoft Developer Studio Workspace File, Format Version 6.00
 
 ###############################################################################
 
-Project: "Campaign Editor"=".\campaign_editor\Campaign Editor.dsp" - Package Owner=<4>
+Project: "Campaign Editor"=".\CampaignEditor\Campaign Editor.dsp" - Package Owner=<4>
 
 Package=<5>
 {{{
@@ -21,7 +21,7 @@ Package=<4>
 
 ###############################################################################
 
-Project: "Heroes3"=.\Heroes3.dsp - Package Owner=<4>
+Project: "Heroes3"=.\Game\Heroes3.dsp - Package Owner=<4>
 
 Package=<5>
 {{{
@@ -33,7 +33,7 @@ Package=<4>
 
 ###############################################################################
 
-Project: "Map Editor"=".\editor\Map Editor.dsp" - Package Owner=<4>
+Project: "Map Editor"=".\Editor\Map Editor.dsp" - Package Owner=<4>
 
 Package=<5>
 {{{
@@ -48,7 +48,7 @@ Package=<4>
 
 ###############################################################################
 
-Project: "ResourceManager"=.\ResourceManager.dsp - Package Owner=<4>
+Project: "ResourceManager"=.\ResourceManager\ResourceManager.dsp - Package Owner=<4>
 
 Package=<5>
 {{{

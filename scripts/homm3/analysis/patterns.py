@@ -92,8 +92,8 @@ _REG_FAMILY = {
 }
 CONVENTIONS = ("__cdecl", "__stdcall", "__fastcall", "__thiscall")
 #: Source trees each image owns alone; everything else is shared/game.
-EDITOR_TREES = ("src/editor", "include/editor", "src/campaign_editor",
-                "include/campaign_editor")
+EDITOR_TREES = ("src/Editor", "include/Editor", "src/CampaignEditor",
+                "include/CampaignEditor")
 
 
 # --- pairing ---------------------------------------------------------------------

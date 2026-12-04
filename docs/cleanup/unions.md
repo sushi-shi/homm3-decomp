@@ -51,9 +51,9 @@ broadcasts already wrote `reinterpret_cast<int>`. The board's
 
 | Union | Members | Kind | Disposition |
 | --- | --- | --- | --- |
-| `editor/GameMapHeader.h:47` | nine victory-condition records | variant: the map's victory type selects one | keep |
-| `editor/GameMapHeader.h:86` | three loss-condition records | variant: the loss type selects one | keep |
-| `editor/MapDoc.h:122` | update params, object-removed params, revision | variant: the hint's `m_type` selects one | keep |
+| `Editor/GameMapHeader.h:47` | nine victory-condition records | variant: the map's victory type selects one | keep |
+| `Editor/GameMapHeader.h:86` | three loss-condition records | variant: the loss type selects one | keep |
+| `Editor/MapDoc.h:122` | update params, object-removed params, revision | variant: the hint's `m_type` selects one | keep |
 | `mapcell.h:509` | `m_value` and 25 per-object extra-info bit-field records | variant: the cell's object type selects one; `m_value` is the saved word | keep |
 | `mapcell.cpp:1002` `LegacyUpgradeExtraInfo` | `m_value` and seven legacy records | variant, the old map format's | keep |
 | `herospec.h:100` | `m_subject`, `m_skill`, `m_creature` | variant by `m_type`, plus the raw `m_subject` the initializer table writes | keep the variant; `m_subject` is an int view of the table's initializers |

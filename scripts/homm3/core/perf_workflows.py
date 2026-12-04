@@ -23,7 +23,7 @@ def merged(root: Path, header: bool, label: str):
     original = git(root, 'rev-parse', 'HEAD')
     branch = subprocess.run(['git', 'symbolic-ref', '--quiet', '--short', 'HEAD'],
                             cwd=root, capture_output=True, text=True).stdout.strip()
-    relative = 'include/rmg.h' if header else 'src/bitmap16.cpp'
+    relative = 'include/Editor/rmg.h' if header else 'src/ResourceManager/bitmap16.cpp'
     source = (root / relative).read_text() + f'\n// Temporary merged performance workload {label}.\n'
     with tempfile.TemporaryDirectory(prefix='homm3-perf-index-') as directory:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(directory) / 'index'))

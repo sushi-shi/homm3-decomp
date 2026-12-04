@@ -11,7 +11,7 @@ evidence = "Mac value_of_hiring 0:0x351bc directly loads the four-byte IEEE floa
 
 [[data]]
 retail_va = 0x0067814c
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x430c0
@@ -22,7 +22,7 @@ evidence = "Source-owned DATA declaration in game.h identifies gHeroGoldCost at 
 [[data]]
 retail_va = 0x00660500
 owner_va = 0x00430ab0
-source = "src/ai_player.cpp"
+source = "src/Game/ai_player.cpp"
 mac_section = 1
 mac_offset = 0x294e0
 mac_size = 0x18
@@ -31,7 +31,7 @@ evidence = "The source-owned static six-long threshold table at Windows 0x660500
 
 [[data]]
 retail_va = 0x00692950
-source = "src/ai_player.cpp"
+source = "src/Game/ai_player.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1
@@ -42,7 +42,7 @@ evidence = "Windows do_best_purchase relocates the eight-record AI array at 0x69
 
 [[data]]
 retail_va = 0x006747b4
-source = "include/town.h"
+source = "include/Game/town.h"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x3ee88
@@ -52,7 +52,7 @@ evidence = "Windows buy_creatures and 56 other users relocate the flat dwelling 
 
 [[data]]
 retail_va = 0x0069cca8
-source = "include/game.h"
+source = "include/Game/game.h"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c080
@@ -62,23 +62,23 @@ evidence = "Windows buy_creatures reads the local game position at 0x69cca8 befo
 
 [[data]]
 retail_va = 0x00660428
-source = "src/objnames.cpp"
+source = "src/Game/objnames.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x5b6a4
 mac_size = 4
 sha256 = "a4f8f8686439ea65c2b0d82c00347b1c0c2e92a24f3595ea46535dc043091fcc"
-evidence = "src/objnames.cpp owns DATA(0x660428) akAdvObjectTypeTraits, the pointer to canonical 16-byte trait rows. Mac net_value_of_location loads its cell address from TOC1+0x6b8 at code0+0x32aa4; dereference0x32af0 followed by type*16 at0x32af4 and landing-veto byte load0x32af8 matches the shared row's m_blocksLanding at+0. PEF loader binds TOC1+0x6b8 -> data1+0x5b6a4 and that four-byte pointer cell -> data1+0x553ef0. This reviewed external-consumer storage binding does not compare the owner's pointer initializer."
+evidence = "src/Game/objnames.cpp owns DATA(0x660428) akAdvObjectTypeTraits, the pointer to canonical 16-byte trait rows. Mac net_value_of_location loads its cell address from TOC1+0x6b8 at code0+0x32aa4; dereference0x32af0 followed by type*16 at0x32af4 and landing-veto byte load0x32af8 matches the shared row's m_blocksLanding at+0. PEF loader binds TOC1+0x6b8 -> data1+0x5b6a4 and that four-byte pointer cell -> data1+0x553ef0. This reviewed external-consumer storage binding does not compare the owner's pointer initializer."
 
 [[data]]
 retail_va = 0x0069ccc4
-source = "src/game.cpp"
+source = "src/Game/game.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c085
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "src/game.cpp owns DATA(0x69ccc4) unsigned char giCurPlayerBit. Mac net_value_of_location reads its byte through loader TOC1+0x78c -> zero-filled data1+0x52c085 at code0+0x32b34/0x32b3c, then intersects it with the GetMapExtra result at0x32b40 before refunding the final movement step. This external-consumer storage binding preserves the one-byte current-player visibility mask."
+evidence = "src/Game/game.cpp owns DATA(0x69ccc4) unsigned char giCurPlayerBit. Mac net_value_of_location reads its byte through loader TOC1+0x78c -> zero-filled data1+0x52c085 at code0+0x32b34/0x32b3c, then intersects it with the GetMapExtra result at0x32b40 before refunding the final movement step. This external-consumer storage binding preserves the one-byte current-player visibility mask."
 
 [[constants]]
 units = ["ai_player"]

@@ -7,7 +7,7 @@
 #include "palette.h"
 
 // Pull the current in-tree implementation into this one test-only object.
-#include "src/cspriteframe.cpp"
+#include "src/ResourceManager/cspriteframe.cpp"
 
 TBlendMask CSpriteFrame::s_div2mask = {0};
 unsigned short CSpriteFrame::s_div4mask = 0;

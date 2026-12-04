@@ -290,11 +290,13 @@ class UpgradeTest(unittest.TestCase):
                              for path in Path(directory).rglob("*") if path.is_file())
             solution = (Path(directory) / "Heroes3.sln").read_bytes()
         self.assertEqual(written, [
-            "Heroes3.sln", "Heroes3.upgrade.md", "Heroes3.vcxproj", "Heroes3.vcxproj.filters",
-            "ResourceManager.vcxproj", "ResourceManager.vcxproj.filters",
-            "campaign_editor/Campaign Editor.vcxproj",
-            "campaign_editor/Campaign Editor.vcxproj.filters",
-            "editor/Map Editor.vcxproj", "editor/Map Editor.vcxproj.filters"])
+            "CampaignEditor/Campaign Editor.vcxproj",
+            "CampaignEditor/Campaign Editor.vcxproj.filters",
+            "Editor/Map Editor.vcxproj", "Editor/Map Editor.vcxproj.filters",
+            "Game/Heroes3.vcxproj", "Game/Heroes3.vcxproj.filters",
+            "Heroes3.sln", "Heroes3.upgrade.md",
+            "ResourceManager/ResourceManager.vcxproj",
+            "ResourceManager/ResourceManager.vcxproj.filters"])
         self.assertTrue(solution.startswith(b"\xef\xbb\xbf\r\nMicrosoft Visual Studio "
                                             b"Solution File, Format Version 12.00\r\n"))
         self.assertIn("# Upgrade report: Heroes3.dsw -> Heroes3.sln", printed.getvalue())

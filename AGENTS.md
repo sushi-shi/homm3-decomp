@@ -377,5 +377,6 @@ definition: comment, then claims, then definition. The build fails otherwise;
 
 Source annotations own names; build regenerates labels. Do not maintain a second
 symbol ledger. `config/` contains hand-admitted retail inventories and manifests.
-Keep `vendor/` pristine; zlib's address-to-symbol mapping belongs in
-`config/retail/zlib-map.tsv`.
+Keep `vendor/` pristine, except `vendor/victor/`, whose sources are
+reconstructed from the retail objects (see its README). zlib's
+address-to-symbol mapping belongs in `config/retail/zlib-map.tsv`.

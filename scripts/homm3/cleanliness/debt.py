@@ -537,7 +537,7 @@ _INLINE_BUDGET = re.compile(
 def _inline_budget(tree):
     out = []
     for src in tree:
-        if src.rel == "include/va.h":
+        if src.rel == "include/Game/va.h":
             continue        # the macro's own definition
         for m in _INLINE_BUDGET.finditer(src.code):
             if re.match(r"\s*#\s*define\b", src.text(m.start())):

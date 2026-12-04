@@ -41,7 +41,7 @@ Kinds:
 A zero produced by another macro (`DC_ADDRESS`, `VA_COMPGEN`, a project
 `#define`) is not a site: its spelling belongs to the macro. A zero written
 as a macro argument is a site that names the macro; the fill value of the
-memset-shaped `MEMSET`/`MEMSET_LOCAL` (include/va.h) stays `0`, as memset's
+memset-shaped `MEMSET`/`MEMSET_LOCAL` (include/Game/va.h) stays `0`, as memset's
 int argument would. Vendor code and
 the VC6/MFC/SDK header mirror are not scanned. Sites inside templates carry
 `template` (dependent types may hide a conversion).
@@ -66,7 +66,7 @@ UNITS = {"game": "config/units.toml", "h3maped": "config/units.h3maped.toml",
 KINDS = ("zero-pointer", "zero-cast", "null-integer", "null-char", "null-pointer",
          "zero-other", "zero-dependent", "char-zero", "char-nul")
 
-# memset-shaped project macros (include/va.h): their `value` is memset's
+# memset-shaped project macros (include/Game/va.h): their `value` is memset's
 # fill byte, an int, whatever the destination's element type.
 FILL_MACROS = {"MEMSET", "MEMSET_LOCAL"}
 

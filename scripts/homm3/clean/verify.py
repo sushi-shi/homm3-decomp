@@ -445,14 +445,14 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
         # The game's resource script, compiled with the pinned RC and gated
         # payload for payload against the retail .rsrc (homm3.build.resources).
         from homm3.build.resources import compile_resources
-        script = result.out_root / "src/heroes3.rc"
+        script = result.out_root / "src/Game/heroes3.rc"
         try:
             compile_resources(script, root / "game" / "heroes3.res")
-            rows.append(("game", "resources", "src/heroes3.rc", "identical",
+            rows.append(("game", "resources", "src/Game/heroes3.rc", "identical",
                          "every payload equals retail"))
             counts["identical"] += 1
         except (ValueError, OSError) as error:
-            rows.append(("game", "resources", "src/heroes3.rc", "different",
+            rows.append(("game", "resources", "src/Game/heroes3.rc", "different",
                          str(error).replace("\n", " ")))
             counts["different"] += 1
     with (root / "report.tsv").open("w") as stream:
@@ -476,7 +476,7 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
 # accepts what VC6 does; the generated tree keeps the VC6 arm, so Clang
 # rejects it there. Each entry must still fail, or the table is stale.
 EXPECTED_CLANG_FAILURES = {
-    "src/csprite.cpp": "CSprite::ResetPalette passes a temporary TPalette16 to a "
+    "src/ResourceManager/csprite.cpp": "CSprite::ResetPalette passes a temporary TPalette16 to a "
                        "non-const reference, which VC6 accepts",
 }
 

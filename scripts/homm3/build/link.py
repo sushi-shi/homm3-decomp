@@ -26,7 +26,7 @@ walking its import table); MSDIS110.DLL is loaded dynamically and only by the
 
 The game links as retail did (config/retail facts, docs/vc6/runtime-link.md):
 the objects in retail object order (homm3.build.link_order), the resources
-of src/heroes3.rc (homm3.build.resources, gated against retail), the units a
+of src/Game/heroes3.rc (homm3.build.resources, gated against retail), the units a
 `library` key archives (victor, zlib) as libraries, the retail library
 line (RETAIL_LIBRARIES) and the objects' own default libraries (LIBCMT,
 LIBCPMT, OLDNAMES), with

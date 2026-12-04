@@ -1,7 +1,7 @@
 # Names and C++ definitions come from the owning DATA annotation.
 [[data]]
 retail_va = 0x006994e8
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -12,7 +12,7 @@ evidence = "External game pointer storage in zero-filled Mac data; loader proves
 
 [[data]]
 retail_va = 0x00679c88
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 mac_section = 1
 mac_offset = 0x44bd4
 mac_size = 24
@@ -39,7 +39,7 @@ evidence = "IEEE binary64 0x4330000080000000 conversion bias, addressed through 
 
 [[data]]
 retail_va=0x0069923c
-source="src/gamecontext.cpp"
+source="src/ResourceManager/gamecontext.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x5c040
@@ -49,7 +49,7 @@ evidence="TOC 1+0xc0c; pointer storage points at active resource context ordinal
 
 [[data]]
 retail_va=0x0069d870
-source="src/resourcemanager.cpp"
+source="src/ResourceManager/resourcemanager.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x54c1c4
@@ -59,7 +59,7 @@ evidence="TOC 1+0x2c04; eight LOD slots, Mac stride 0x1d8, initializer code 0x15
 
 [[data]]
 retail_va=0x0069e538
-source="src/resourcemanager.cpp"
+source="src/ResourceManager/resourcemanager.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x54c134
@@ -69,7 +69,7 @@ evidence="TOC 1+0x2c00; four 24-byte context rows, initialized by code 0x154af4;
 
 [[data]]
 retail_va=0x00697738
-source="src/global.cpp"
+source="src/Game/global.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x527d3c
@@ -79,7 +79,7 @@ evidence="TOC 1+0xc68, UpdateArmies slot reader at code 0xf56e0; external addres
 
 [[data]]
 retail_va=0x00698a78
-source="src/hero.cpp"
+source="src/Game/hero.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x5281b8
@@ -89,7 +89,7 @@ evidence="TOC 1+0xc6c, UpdateArmies window reader at code 0xf56e8; external addr
 
 [[data]]
 retail_va=0x00698a44
-source="src/hero.cpp"
+source="src/Game/hero.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x5281bc
@@ -99,7 +99,7 @@ evidence="TOC 1+0xc60, UpdateArmies live-strip reader at code 0xf56d8; external 
 
 [[data]]
 retail_va=0x006747b0
-source="src/creaturetype.cpp"
+source="src/Game/creaturetype.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x3ee84
@@ -125,7 +125,7 @@ evidence = "IEEE binary64 signed-int conversion bias 0x4330000080000000. Mac Cho
 
 [[data]]
 retail_va=0x006973d8
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section=1
@@ -136,7 +136,7 @@ evidence="Mac UpdateArmies/DisplayVCWinLoss load TOC1+0x5ec -> BSS1+0x527e6c; ne
 
 [[data]]
 retail_va=0x0069ccb0
-source="src/game.cpp"
+source="src/Game/game.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x52c07c
@@ -146,7 +146,7 @@ evidence="Windows value_of_war_factory gpCurrentPlayer DIR32 alias at RVA 0x29cc
 
 [[data]]
 retail_va=0x00699280
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section=1

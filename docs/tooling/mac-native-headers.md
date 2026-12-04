@@ -39,7 +39,7 @@ Project include paths come from `config/units.toml`. There is no separate Mac
 header roster or game-class definition, and no copied or extracted bodies.
 Native MSL vector specializations include their allocator argument.
 
-`include/codewarrior_prefix.h` supplies compiler spelling compatibility. The wrapper
+`include/Game/codewarrior_prefix.h` supplies compiler spelling compatibility. The wrapper
 also enables CodeWarrior's documented `-msext on` to parse Microsoft anonymous
 structs and define `HOMM3_TARGET_MAC=1` on the compiler command line. These
 settings do not turn an ordinary helper into an inline helper.
@@ -105,7 +105,7 @@ A real comparison through this path reproduced all 148 bytes of
 scores. Native-library linkage names and references need current validation;
 missing mappings remain unavailable comparisons.
 
-`include/platform.h` isolates the remaining Windows SDK dependency. Windows
+`include/Game/platform.h` isolates the remaining Windows SDK dependency. Windows
 uses its usual SDK. For the Mac compiler, a scoped compatibility import reads
 the genuine SDK declarations and Miles headers; it does not implement Windows
 APIs on Mac or establish native Mac layouts for platform classes. MSL stays
@@ -131,16 +131,16 @@ measured `sizeof(std::string) == 4`, `sizeof(std::vector<int>) == 12`, and
 classes do not need Mac substitutes for those members.
 
 A compiler probe using the new input snapshot compiled the unchanged
-`include/recruit.h` after its existing creature-type prerequisite header.
+`include/Game/recruit.h` after its existing creature-type prerequisite header.
 Another object-data probe confirmed that `#pragma pack(push, 1)` gives a
 `char`/`int` record size of 5 and `#pragma pack(pop)` restores its size to 8.
 These pragmas need no target-specific replacement. No test suites were run.
 
 With compiler spelling compatibility and Microsoft extensions enabled,
-`include/hero.h` now compiles with the native SDK. Its five enum-bitfield
+`include/Game/hero.h` now compiles with the native SDK. Its five enum-bitfield
 return errors are resolved with the existing `H3_ENUM_DECODE` convention from
 `codex/name-disguise-creature-bounds` (`693a49b0`). That branch already used
-this macro in `GetArtifactDefender`. Its `include/domains.h` was reused without
+this macro in `GetArtifactDefender`. Its `include/Game/domains.h` was reused without
 modification; the broader typed-domain migration was not imported.
 
 CodeWarrior presents these bitfield reads as narrow integer values. The shared
@@ -177,7 +177,7 @@ The existing Mac profiles compared all 66 admitted functions, with 13 exact.
 
 Banked rows, VA claims, single-view, source ownership and source inventory
 passed. The full command exited unsuccessfully on the cleanliness gate because
-`HOMM3_TARGET_MAC` had been defined in `include/codewarrior_prefix.h`. Moving that selector
+`HOMM3_TARGET_MAC` had been defined in `include/Game/codewarrior_prefix.h`. Moving that selector
 to native compiler flags fixed the violation; the failed gate was rerun and
 passed. This correction changes no active Windows or legacy Mac compilation
 input. Native hero-header compilation was checked with the corrected flags.

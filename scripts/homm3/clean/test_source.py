@@ -186,7 +186,7 @@ class RuleTest(unittest.TestCase):
                          'const char* s = "VA(0x1, 0x2) OVERRIDE";\n')
 
     def test_rule_table_covers_the_annotation_headers(self):
-        for header in ("include/va.h", "include/domains.h"):
+        for header in ("include/Game/va.h", "include/Game/domains.h"):
             text = source.strip_comments((REPO / header).read_text())[0]
             for name in re.findall(r"^\s*#\s*define\s+(\w+)", text, re.M):
                 if name.endswith("_H") or name in source.RESOLVED_SWITCHES:

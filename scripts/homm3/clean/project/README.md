@@ -22,5 +22,5 @@ Layout:
 
 The tree carries no build system yet. The decomp branch compiles each unit
 with its per-unit VC6 profile (`config/units*.toml` there); the editors also
-need the VC6 SP3 MFC headers. The resource script `src/heroes3.rc` names the
+need the VC6 SP3 MFC headers. The resource script `src/Game/heroes3.rc` names the
 retail icon `heroes3.ico`, which is not part of this tree.

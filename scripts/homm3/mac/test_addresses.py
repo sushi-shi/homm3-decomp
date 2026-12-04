@@ -173,7 +173,7 @@ class TestMacAddressScan(unittest.TestCase):
     def test_rmg_editor_claims_keep_their_mac_pairs(self):
         root = Path(__file__).resolve().parents[3]
         claims, _, problems = addresses.scan_text(
-            (root / 'src/rmg.cpp').read_text(errors='replace'), 'src/rmg.cpp')
+            (root / 'src/Editor/rmg.cpp').read_text(errors='replace'), 'src/Editor/rmg.cpp')
         self.assertEqual(problems, [])
         by_offset = {claim.offset: claim for claim in claims}
         self.assertEqual(by_offset[0x22d02c].windows_va, 0x530ee0)

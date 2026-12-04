@@ -17,7 +17,7 @@ class ConstantExtractionTests(unittest.TestCase):
         (self.root / 'src').mkdir()
 
     def native(self, body):
-        (self.root / 'src/rmg.cpp').write_text('''
+        (self.root / 'src/Editor/rmg.cpp').write_text('''
 struct type_random_map_generator { void initializeObjectGenerators(); };
 void type_random_map_generator::initializeObjectGenerators() {}
 struct type_treasure_def { type_treasure_def(int, int, int, int); };

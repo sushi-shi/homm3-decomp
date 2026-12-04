@@ -115,7 +115,7 @@ Comment-only commits (token streams unchanged), one or two headers each:
 
 ## Retained
 
-- `src/editor/MapEditor.cpp`'s and `src/campaign_editor/CampaignEditor.cpp`'s
+- `src/Editor/MapEditor.cpp`'s and `src/CampaignEditor/CampaignEditor.cpp`'s
   local `InitializeCreatureTypeTraitsTable` declarations: creaturetype.h is
   not in either file's include closure (removing them fails to compile). `InitializeArtifactTraitsTable` has no
   header declaration at all.
@@ -152,5 +152,5 @@ worktree's ignored `build/headers/notes.md`.
   the 39 documented notes; 555 Dreamcast members have no normalized
   counterpart and need offset alignment class by class.
 - After the rebase onto main: header notes that name another .cpp as the
-  owner of a global now in src/global.cpp (game.h, kb.h, town.h,
+  owner of a global now in src/Game/global.cpp (game.h, kb.h, town.h,
   wingraph.h; list in build/headers/notes.md).

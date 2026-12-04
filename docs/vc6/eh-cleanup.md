@@ -142,7 +142,7 @@ identifies the emitted char specialization; it does not create a body.
 ## The rule, byte-measured
 
 **VC6 emits a cleanup chain only for a region that can THROW.** Measured on
-`Bitmap816::~Bitmap816` (`src/bitmap816.cpp`), reading `maxState` straight out
+`Bitmap816::~Bitmap816` (`src/ResourceManager/bitmap816.cpp`), reading `maxState` straight out
 of the object's `.xdata$x`:
 
 | TU / class input | `maxState` |

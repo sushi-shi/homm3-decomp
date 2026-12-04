@@ -1,6 +1,6 @@
 [[data]]
 retail_va = 0x00694f18
-source = "src/cmbtmgr.cpp"
+source = "src/Game/cmbtmgr.cpp"
 mac_symbol = "s_combatAreaLimits__13combatManager"
 same_tu_definition = true
 same_tu_external = true
@@ -13,7 +13,7 @@ evidence = "Mac ShootMissile at code0+0x7465c loads TOC1+0x86c, whose loader poi
 
 [[data]]
 retail_va = 0x006aace8
-source = "src/winmgr.cpp"
+source = "src/Game/winmgr.cpp"
 mac_symbol = "s_nullLimits__17heroWindowManager"
 same_tu_definition = true
 same_tu_external = true
@@ -67,7 +67,7 @@ evidence = "Mac ShootMissile and ShootAnimatedMissile load binary32 0.5 directly
 [[data]]
 retail_va = 0x0063cf7c
 mac_symbol = "s_combatSpeedMod__13combatManager"
-source = "src/cmbtmgr.cpp"
+source = "src/Game/cmbtmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a40a0
 mac_size = 12
@@ -84,7 +84,7 @@ evidence = "Mac ShootMissile and ShootAnimatedMissile load binary32 33.0 directl
 
 [[data]]
 retail_va = 0x0067ff24
-source = "src/monframeinfo.cpp"
+source = "src/Game/monframeinfo.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x4b430

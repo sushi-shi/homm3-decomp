@@ -62,14 +62,14 @@ class BuildVerdictTests(unittest.TestCase):
 
 class MacRelevanceTests(unittest.TestCase):
     def test_game_sources_and_shared_headers_need_the_mac_build(self):
-        paths = ["src/hero.cpp", "include/hero.h", "vendor/zlib-1.1.3/zlib.h",
+        paths = ["src/Game/hero.cpp", "include/Game/hero.h", "vendor/zlib-1.1.3/zlib.h",
                  "config/units.toml", "config/mac/units.toml"]
         self.assertEqual(land.mac_paths(paths), paths)
 
     def test_editor_trees_and_other_files_do_not(self):
         self.assertEqual(land.mac_paths([
-            "src/editor/MapView.cpp", "include/editor/GameMap.h",
-            "src/campaign_editor/Campaign.cpp", "include/campaign_editor/Campaign.h",
+            "src/Editor/MapView.cpp", "include/Editor/GameMap.h",
+            "src/CampaignEditor/Campaign.cpp", "include/CampaignEditor/Campaign.h",
             "config/units.h3maped.toml", "config/match_baseline.tsv", "README.md",
             "docs/tooling/land.md", "scripts/homm3/land.py"]), [])
 
@@ -106,7 +106,7 @@ class CycleMacTests(unittest.TestCase):
             if args[0] == "rev-list":
                 return "a" * 40 + "\n"
             if args[0] == "diff":
-                return "src/hero.cpp\ninclude/hero.h\n"
+                return "src/Game/hero.cpp\ninclude/hero.h\n"
             return ""
 
         turn = self._Turn()
@@ -253,7 +253,7 @@ class RefreshPathTests(unittest.TestCase):
                      "config/cleanliness/baseline.h3maped.tsv", "config/link_state.tsv",
                      "config/link_state.h3ccmped.tsv"):
             self.assertTrue(land._generated(path), path)
-        for path in ("src/hero.cpp", "config/units.toml", "config/retail/h3maped/census.tsv",
+        for path in ("src/Game/hero.cpp", "config/units.toml", "config/retail/h3maped/census.tsv",
                      "docs/README.md", "config/link_diff.h3maped.tsv",
                      "config/link_unplaced.h3maped.tsv"):
             self.assertFalse(land._generated(path), path)

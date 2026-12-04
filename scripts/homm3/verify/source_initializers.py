@@ -206,7 +206,7 @@ def verified_roots(pe, rows):
     return next(iter(matches.values()), [])
 
 
-def compare(project, pe, model, *, header='include/terrain.h', witness='iconwdgt'):
+def compare(project, pe, model, *, header='include/Game/terrain.h', witness='iconwdgt'):
     """One ordinary compiled TU can witness repeated copies of a header body.
 
     Scope is deliberately explicit. Unsupported constructors, stores and

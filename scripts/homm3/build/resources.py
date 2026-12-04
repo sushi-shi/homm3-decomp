@@ -36,9 +36,9 @@ from homm3.core.images import path as _image_path
 
 ROOT = common.HOMM3_DIR
 #: Each image's resource script, relative to the checkout.
-SCRIPTS = {"game": "src/heroes3.rc",
-           "h3ccmped": "src/campaign_editor/CampaignEditor.rc",
-           "h3maped": "src/editor/MapEditor.rc"}
+SCRIPTS = {"game": "src/Game/heroes3.rc",
+           "h3ccmped": "src/CampaignEditor/CampaignEditor.rc",
+           "h3maped": "src/Editor/MapEditor.rc"}
 
 
 def script_of(image: str | None = None) -> Path:

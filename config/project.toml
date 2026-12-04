@@ -55,9 +55,35 @@ census_joins_tails = true
 # retail there, or nothing else names that callee or address
 # (homm3.census.placements).
 placements_prove_late_calls = true
-# Its own sources and headers: src/editor/ and include/editor/, the
+# Its own sources and headers: src/Editor/ and include/Editor/, the
 # original's `C:\Dev\Heroes 3 Exp 2\Editor\` (RTTI anonymous-namespace paths).
-sources = "editor"
+sources = "Editor"
+# Files of the editor's project that the game compiles too: the random-map
+# generator and the object types lived with the map editor (retail
+# `Editor\ObjectType.cpp`, `Editor\TerrainPlacement.cpp`). Their plain
+# VA()/DATA() claims spell the game's addresses, as every shared source's;
+# the editor's own are VA_AT(h3maped, ...) (homm3.core.images.shared).
+shared = [
+  "include/Editor/Point.h",
+  "include/Editor/TilePoint.h",
+  "include/Editor/Uncopyable.h",
+  "include/Editor/UniqueSet.h",
+  "include/Editor/lineplacement.h",
+  "include/Editor/objecttype.h",
+  "include/Editor/progress_bar.h",
+  "include/Editor/rmg.h",
+  "include/Editor/rmg_request.h",
+  "include/Editor/rmg_terrain.h",
+  "include/Editor/rmg_terrain_tile.h",
+  "include/Editor/terrainplacement.h",
+  "src/Editor/objecttype.cpp",
+  "src/Editor/rmg.cpp",
+  "src/Editor/rmg_river.cpp",
+  "src/Editor/rmg_road.cpp",
+  "src/Editor/rmg_support.cpp",
+  "src/Editor/rmg_terrain.cpp",
+  "src/Editor/rmg_voronoi.cpp",
+]
 
 # The GOG Complete 4.0 campaign editor (identical in the Collector's and
 # Platinum pressings; the SoD 3.0 build differs): VC6 SP3, MFC 4.2 (SP3
@@ -88,10 +114,10 @@ census_tail_alignment = 16
 # retail there, or nothing else names that callee or address
 # (homm3.census.placements).
 placements_prove_late_calls = true
-# Its own sources and headers: src/campaign_editor/ and
-# include/campaign_editor/, the original's
+# Its own sources and headers: src/CampaignEditor/ and
+# include/CampaignEditor/, the original's
 # `C:\Dev\Heroes 3 Exp 2\CampaignEditor\` (RTTI anonymous-namespace paths).
-sources = "campaign_editor"
+sources = "CampaignEditor"
 
 # Positive CodeView/source spelling equivalences reviewed for this project.
 # Used only by the Dreamcast source-fact audit, never by the generic comparator.

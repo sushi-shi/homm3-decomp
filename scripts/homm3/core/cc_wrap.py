@@ -314,7 +314,7 @@ def _write_depfile(out, target, src, project_includes):
     Path(str(out) + ".d").write_text(f"{target}: {dep_list}\n")
 
 def _named_header(flag):
-    """The header a /Yc or /Yu flag names (`/Yucampaign_editor/stdafx.h`),
+    """The header a /Yc or /Yu flag names (`/YuCampaignEditor/stdafx.h`),
     or None for /YX and a bare /Yc or /Yu."""
     if flag.upper().startswith(("/YC", "/YU")) and len(flag) > 3:
         return flag[3:].strip('"')
@@ -322,7 +322,7 @@ def _named_header(flag):
 
 def shared_pch(header, out):
     """The one precompiled-header file of `header` in the directory of the
-    image's objects: `campaign_editor/stdafx.h` -> `campaign_editor_stdafx.pch`.
+    image's objects: `CampaignEditor/stdafx.h` -> `CampaignEditor_stdafx.pch`.
     The /Yc object writes it and every /Yu object of the same header reads
     it, as Developer Studio's one `.pch` per project (configure orders the
     /Yu compiles behind the /Yc one)."""

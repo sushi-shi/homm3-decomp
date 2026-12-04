@@ -114,7 +114,7 @@ The rows (ratcheted unless noted; floors start at the tree's current counts):
                       function-like macro names (any `#define NAME(`
                       anywhere in the tree, so a use of
                       HOMM3_MAKE_DPLAY_ERROR inside a DPERR_* constant is
-                      not a scaffold) and whatever include/va.h defines
+                      not a scaffold) and whatever include/Game/va.h defines
                       (the annotation/verify machinery). The one target
                       selector `HOMM3_TARGET_MAC` is exempt only in
                       conditionals: the Mac compiler command line defines it,
@@ -559,7 +559,7 @@ _FUNCLIKE_DEFINE = re.compile(
     r"^[ \t]*\#[ \t]*define[ \t]+([A-Za-z_]\w*)\(", re.MULTILINE)
 _ANY_DEFINE = re.compile(
     r"^[ \t]*\#[ \t]*define[ \t]+([A-Za-z_]\w*)", re.MULTILINE)
-VA_HEADER = REPO / "include/va.h"
+VA_HEADER = REPO / "include/Game/va.h"
 # This switch selects annotation attributes for the source inventory while
 # it parses VC6 project branches. It changes no game declaration or body.
 # Only its conditional use in the annotation contract is legitimate; the
@@ -580,7 +580,7 @@ _SANCTIONED_FEATURE_SWITCHES = frozenset({"HOMM3" + "_RMG_HOTFIX"})
 
 def _legit_pp_names(sources) -> frozenset:
     """Tree-wide pre-pass: every function-like macro name plus every
-    name include/va.h defines. Both are legitimate wherever they appear
+    name include/Game/va.h defines. Both are legitimate wherever they appear
     in a directive (a use of a function-like macro inside another
     #define is still that macro, not a scaffold)."""
     names = set()
@@ -1227,8 +1227,8 @@ def selftest() -> list[str]:
     annotation_switch = "#if defined(" + _OWNERSHIP_ANNOTATION_SWITCH + ")"
     for path, sample, expected in (
             (VA_HEADER, annotation_switch, 0),
-            (REPO / "src/game.cpp", annotation_switch, 1),
-            (REPO / "include/game.h", annotation_switch, 1),
+            (REPO / "src/Game/game.cpp", annotation_switch, 1),
+            (REPO / "include/Game/game.h", annotation_switch, 1),
             (VA_HEADER, "#define " + _OWNERSHIP_ANNOTATION_SWITCH, 1),
             (VA_HEADER, "#if defined(" + _SCAFFOLD_LAYOUT + ")", 1)):
         got = len(_scaffold_preprocessor_sites(sample, dict(ctx, path=path)))

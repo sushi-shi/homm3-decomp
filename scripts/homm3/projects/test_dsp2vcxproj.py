@@ -2087,7 +2087,7 @@ class TreeWorkspaceTest(unittest.TestCase):
              "ExceptionHandling": "Sync", "RuntimeTypeInfo": "false",
              "PrecompiledHeader": "NotUsing", "ForcedIncludeFiles": "new;%(ForcedIncludeFiles)",
              "PreprocessorDefinitions": "NDEBUG;_WINDOWS;%(PreprocessorDefinitions)"})
-        self.assertTrue(compiler["AdditionalIncludeDirectories"].startswith("..\\include;"))
+        self.assertTrue(compiler["AdditionalIncludeDirectories"].startswith("..\\..\\include\\Game;"))
         linker = xml.definition("Release", "Link")
         self.assertEqual((linker["SubSystem"], linker["OptimizeReferences"],
                           linker["IgnoreSpecificDefaultLibraries"], linker["TargetMachine"]),
@@ -2095,11 +2095,11 @@ class TreeWorkspaceTest(unittest.TestCase):
                           "MachineX86"))
         libraries = linker["AdditionalDependencies"].split(";")
         self.assertEqual((libraries[0], libraries[-1]), ("version.lib", "zlib.lib"))
-        self.assertEqual(xml.metadata("ClCompile", "bitmap16.cpp"),
+        self.assertEqual(xml.metadata("ClCompile", "..\\ResourceManager\\bitmap16.cpp"),
                          {"ForcedIncludeFiles": "%(ForcedIncludeFiles);string"})
         self.assertEqual(xml.metadata("ClCompile", "advmgr.cpp"), {})
         # /YX has no equivalent: the six units are reported, not changed.
-        self.assertEqual(xml.metadata("ClCompile", "rmg.cpp"), {})
+        self.assertEqual(xml.metadata("ClCompile", "..\\Editor\\rmg.cpp"), {})
         automatic = [note.file for note in self.conversion.report.of("Heroes3", upgrade.APPROXIMATED)
                      if note.subject == "/YX"]
         self.assertEqual(len(automatic), self.dsp["Heroes3"].count("# ADD CPP /YX"))
@@ -2110,9 +2110,9 @@ class TreeWorkspaceTest(unittest.TestCase):
 
     def test_editors(self):
         guid = self.conversion.project("ResourceManager").guid
-        for name, program, header in [("Map Editor", "h3maped", "editor/stdafx.h"),
+        for name, program, header in [("Map Editor", "h3maped", "Editor/stdafx.h"),
                                       ("Campaign Editor", "h3ccmped",
-                                       "campaign_editor/stdafx.h")]:
+                                       "CampaignEditor/stdafx.h")]:
             with self.subTest(project=name):
                 xml = self.xml(name)
                 self.assertEqual(xml.properties("Release", "Configuration")["UseOfMfc"], "Static")
@@ -2123,15 +2123,15 @@ class TreeWorkspaceTest(unittest.TestCase):
                 self.assertNotIn("OutputFile", xml.definition("Release", "Link"))
                 self.assertEqual(xml.metadata("ClCompile", "StdAfx.cpp"),
                                  {"PrecompiledHeader": "Create"})
-                self.assertEqual(xml.metadata("ClCompile", "..\\gzinflatebuf.cpp"),
+                self.assertEqual(xml.metadata("ClCompile", "..\\Game\\gzinflatebuf.cpp"),
                                  {"CallingConvention": "FastCall", "PrecompiledHeader": "NotUsing"})
-                reference = xml.item("ProjectReference", "..\\ResourceManager.vcxproj")
+                reference = xml.item("ProjectReference", "..\\ResourceManager\\ResourceManager.vcxproj")
                 self.assertEqual([c.text for c in reference], [guid])
                 self.assertEqual(len(xml.all("ItemGroup/ResourceCompile")), 1)
         compiler = self.xml("Map Editor").definition("Release", "ClCompile")
         self.assertEqual((compiler["PrecompiledHeader"], compiler["PrecompiledHeaderFile"],
                           compiler["Optimization"], compiler["RuntimeTypeInfo"]),
-                         ("Use", "editor/stdafx.h", "MinSpace", "true"))
+                         ("Use", "Editor/stdafx.h", "MinSpace", "true"))
         without = len(re.findall(r'^# SUBTRACT CPP /YX /Yc /Yu', self.dsp["Map Editor"], re.M))
         self.assertEqual(len([m for m in self.xml("Map Editor").all(
             "ItemGroup/ClCompile/PrecompiledHeader") if m.text == "NotUsing"]), without)
@@ -2150,7 +2150,7 @@ class TreeWorkspaceTest(unittest.TestCase):
         text = self.conversion.text("Heroes3.sln")
         self.assertEqual(text.count("\r\nProject("), 4)
         self.assertEqual(text.count("ProjectSection(ProjectDependencies)"), 2)
-        self.assertIn('"Map Editor", "editor\\Map Editor.vcxproj"', text)
+        self.assertIn('"Map Editor", "Editor\\Map Editor.vcxproj"', text)
         self.assertIn("\t\tRelease|Win32 = Release|Win32\r\n", text)
 
 

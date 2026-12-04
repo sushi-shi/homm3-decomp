@@ -33,7 +33,7 @@ evidence = "checkSetMouseDirection lfs at code0+0x82d90 directly reads binary32 
 [[data]]
 retail_va = 0x0063d54c
 owner_va = 0x00473c00
-source = "src/command.cpp"
+source = "src/Game/command.cpp"
 mac_section = 0
 mac_offset = 0x2a4380
 mac_size = 16
@@ -43,7 +43,7 @@ evidence = "automate_catapult loads loader-relocated TOC 1+0x2248 at code 0+0x81
 [[data]]
 retail_va = 0x00670198
 owner_va = 0x00473c00
-source = "src/command.cpp"
+source = "src/Game/command.cpp"
 mac_section = 1
 mac_offset = 0x39fbc
 mac_size = 16
@@ -52,7 +52,7 @@ evidence = "automate_catapult loads loader-relocated TOC 1+0x2244 at code 0+0x81
 
 [[data]]
 retail_va = 0x0063be60
-source = "src/cmbtmgr.cpp"
+source = "src/Game/cmbtmgr.cpp"
 declaration_only = true
 mac_symbol = "s_wallTargets__13combatManager"
 mac_section = 0

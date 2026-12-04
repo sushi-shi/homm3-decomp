@@ -292,7 +292,7 @@ here:
 - the work-directory path reaches the streams too, so the two captures use
   one-character slot names.
 
-With both pinned, on `src/town.cpp` and `src/kbwin.cpp`:
+With both pinned, on `src/Game/town.cpp` and `src/Game/kbwin.cpp`:
 
 | side | ilin | ilgl | ilsy | ilex |
 |---|---|---|---|---|

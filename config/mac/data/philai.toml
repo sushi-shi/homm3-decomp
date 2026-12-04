@@ -3,7 +3,7 @@
 
 [[data]]
 retail_va = 0x006989c0
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x527e38
@@ -13,7 +13,7 @@ evidence = "Windows MoveHero stores and restores the DATA-claimed bShowIt at 0x6
 
 [[data]]
 retail_va = 0x006972b8
-source = "src/game.cpp"
+source = "src/Game/game.cpp"
 mac_section = 1
 mac_offset = 0x526bfc
 mac_size = 4
@@ -22,7 +22,7 @@ evidence = "Canonical advmgr.h identifies the retail game-over latch at 0x6972b8
 
 [[data]]
 retail_va = 0x0069ccd4
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c088
@@ -32,7 +32,7 @@ evidence = "Windows MoveHero clears the DATA-claimed g_unnamed69ccd4 after the g
 
 [[data]]
 retail_va = 0x00698758
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 declaration_only = true
 mac_symbol = "gConfig"
 mac_section = 1
@@ -43,17 +43,17 @@ evidence = "Windows MoveHero reads gConfig.m_blackoutComputer at +0x38 from DATA
 
 [[data]]
 retail_va = 0x0069954c
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528990
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "src/kbwin.cpp already owns DATA(0x69954c) on g_videoPaused. Windows MoveHero tests it between the visibility-scan flag and MapExtraPosAndAdjacentsSet. Mac MoveHero loads TOC 1+0x5d4 -> zero-filled storage 1+0x528990 at 0x140654 and tests it at 0x14065c in the same guard."
+evidence = "src/Game/kbwin.cpp already owns DATA(0x69954c) on g_videoPaused. Windows MoveHero tests it between the visibility-scan flag and MapExtraPosAndAdjacentsSet. Mac MoveHero loads TOC 1+0x5d4 -> zero-filled storage 1+0x528990 at 0x140654 and tests it at 0x14065c in the same guard."
 
 [[data]]
 retail_va = 0x0069ccbc
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c084
@@ -63,7 +63,7 @@ evidence = "Windows MoveHero passes the DATA-claimed giCurWatchPlayerBit to MapE
 
 [[data]]
 retail_va = 0x006783c8
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x432f4
 mac_size = 4
@@ -72,7 +72,7 @@ evidence = "Windows DATA 0x6783c8 is MAP_WIDTH. Mac ConvertObject loads TOC 1+0x
 
 [[data]]
 retail_va = 0x006783cc
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x432f8
 mac_size = 4
@@ -81,7 +81,7 @@ evidence = "Windows DATA 0x6783cc is MAP_HEIGHT. Mac ConvertObject loads TOC 1+0
 
 [[data]]
 retail_va = 0x0069cca8
-source = "include/game.h"
+source = "include/Game/game.h"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c080
@@ -91,7 +91,7 @@ evidence = "Windows MoveHero passes DATA-claimed giCurPlayer to is_human_ally. M
 
 [[data]]
 retail_va = 0x00699268
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -102,7 +102,7 @@ evidence = "Windows AI_enter_town references ?gpAdvManager@@3PAVadvManager@@A at
 
 [[data]]
 retail_va = 0x006aa9f8
-source = "src/townmgr.cpp"
+source = "src/Game/townmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x552f60
@@ -113,7 +113,7 @@ evidence = "Source-owned blacksmithArtifactType[9] is a nine-record type_artifac
 [[data]]
 retail_va = 0x00640380
 owner_va = 0x00524690
-source = "src/philai.cpp"
+source = "src/Game/philai.cpp"
 mac_section = 0
 mac_offset = 0x2a63d4
 mac_size = 12
@@ -123,7 +123,7 @@ evidence = "Source-owned constArcheryValue[3] at get_skill_value case Archery is
 [[data]]
 retail_va = 0x0064038c
 owner_va = 0x00524690
-source = "src/philai.cpp"
+source = "src/Game/philai.cpp"
 mac_section = 0
 mac_offset = 0x2a63e0
 mac_size = 12
@@ -132,7 +132,7 @@ evidence = "Source-owned constEstateValue[3] at get_skill_value case Estates is 
 
 [[data]]
 retail_va = 0x00681860
-source = "src/philai.cpp"
+source = "src/Game/philai.cpp"
 mac_section = 1
 mac_offset = 0x4b730
 mac_size = 24
@@ -141,7 +141,7 @@ evidence = "Source-owned g_aiPathfindingMapFactor[3] initializes three doubles t
 
 [[data]]
 retail_va = 0x00681878
-source = "src/philai.cpp"
+source = "src/Game/philai.cpp"
 mac_section = 1
 mac_offset = 0x5180
 mac_size = 8
@@ -150,7 +150,7 @@ evidence = "Source-owned g_aiWaterMapFraction initializes to double 1.0 and is l
 
 [[data]]
 retail_va = 0x00691684
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x634f0
@@ -160,7 +160,7 @@ evidence = "Windows GetTurnAIVars relocation +0x0f targets data_291684, the DATA
 
 [[data]]
 retail_va = 0x00691680
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x634f4
@@ -170,7 +170,7 @@ evidence = "Windows GetTurnAIVars relocation +0x15 targets data_291680, the adja
 
 [[data]]
 retail_va = 0x00660b68
-source = "src/artifact.cpp"
+source = "src/Game/artifact.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x2ac28
@@ -180,7 +180,7 @@ evidence = "Windows GetTurnAIVars relocation +0x73 uses the DATA-claimed referen
 
 [[data]]
 retail_va = 0x006604f8
-source = "include/ai_player.h"
+source = "include/Game/ai_player.h"
 declaration_only = true
 mac_symbol = "s_attackComputerBonus__14type_AI_player"
 mac_section = 1
@@ -191,7 +191,7 @@ evidence = "Dreamcast type_AI_player has static float attack_computer_bonus and 
 
 [[data]]
 retail_va = 0x006604fc
-source = "include/ai_player.h"
+source = "include/Game/ai_player.h"
 declaration_only = true
 mac_symbol = "s_attackHumanBonus__14type_AI_player"
 mac_section = 1

@@ -28,7 +28,7 @@ _SITE = re.compile(r"^# inline SITE (\d+) depth=(\d+) budget=(-?\d+) "
 
 def trace_root() -> Path:
     """The selected image's trace directory: images share sources (the
-    editor compiles src/rmg.cpp too), so each keeps its own captures."""
+    editor compiles src/Editor/rmg.cpp too), so each keeps its own captures."""
     from homm3.core import images
     image = images.selected(_common.REPO)
     root = _common.REPO / "build/vc6/inline-trace"

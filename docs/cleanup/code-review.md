@@ -62,7 +62,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 - Parameter names: `TImmMouseEffect`/`t_enclosure`'s placeholder formals
   `a..e` become the IFC `CImmEnclosure::Initialize` roles they feed
   (`wallStiffness`, `wallWidth`, `wallSaturation`, `innerWalls`,
-  `outerWalls`); `include/imm_mouse.h` changes with them.
+  `outerWalls`); `include/Game/imm_mouse.h` changes with them.
 - A misleading base: `systemoptionswindow` mapped hero speed through
   `MUSIC_TYPE_MIDI_ID`, an unrelated button one id below
   `HERO_SPEED_WALK_ID`; it now spells `HERO_SPEED_WALK_ID - 1`.
@@ -104,7 +104,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 | `systemoptionswindow.cpp:296` | `id - 195` (= `MUSIC_VOLUME_0_ID - 6`) | no clearer spelling without a new constant |
 | `quickherowindow.cpp:126` | `118` is the RoE `kNumCreatureTypes` (DC `eCreatureCatapult`) | needs a game-level name in `armygrp.h`; `rmg.h` and an editor file have private copies (`RMG_ROE_CREATURE_TYPE_COUNT`, `kNumRoECreatures`) |
 | `questlogwindow.cpp:164`, `:211`; `strip.cpp` | visible-row count 16, slider id 17, strip widget-id families 100..147 | need new header enumerators; `.cpp`-local enums are ratcheted |
-| `include/resourcedisplay.h:51` | `m_resourceWidgets[7]` is `NUM_RESOURCES` | header edit not batched this round |
+| `include/Game/resourcedisplay.h:51` | `m_resourceWidgets[7]` is `NUM_RESOURCES` | header edit not batched this round |
 | `mainmenu.cpp` `g_lastDiskSpaceCheck` | is the lobby-launch timestamp (comment added) | renaming a `DATA` global in the lever TU deferred |
 | `widget.cpp` `widget::Main` returns 1/2 | equal to `MESSAGE_DISPATCH_*` | same values; domain not proven |
 | widget style 8, `bitmapBorder` style `0x800`, `textEntryWidget` style `0x100` | no name exists | needs evidence for a new domain |
@@ -184,13 +184,13 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::TransmitSaveGame` (100 -> 99.98%) and `advManager::ReceiveHeroTownData`; renaming to dodge that would be steering |
-| `include/artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (editors-lane proposal 1; NH3API name) | reverted: lowers exact `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%); `hero.cpp`/`rmg.cpp` keep their file constants |
-| `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::ReceiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
-| `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
-| `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::CallManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
+| `include/Game/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::TransmitSaveGame` (100 -> 99.98%) and `advManager::ReceiveHeroTownData`; renaming to dodge that would be steering |
+| `include/Game/artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (editors-lane proposal 1; NH3API name) | reverted: lowers exact `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%); `hero.cpp`/`rmg.cpp` keep their file constants |
+| `include/Game/artifact.h`, `include/Game/creaturetype.h`, `include/Game/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::ReceiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
+| `include/Game/campaignmovie.h`, `include/Game/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
+| `include/Game/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::CallManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
 | `include/{remote,netmsg}.h` `DestroyMsg`; `{advmgr,kb}.h` `GetMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `SendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `VideoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
-| `include/army.h:869/873/969` (`resetPath`, `validRange`, `doHydraAttack`), `game.h:2143` (`TCheatCode::getCode`), `spellbookwindow.h:148` (`getPage`), `campaignbrief.h:482` | declared, never defined or called | no DC procedure matches; removing declarations is known to shift C1 handles (`seerhut.h`'s note), so left for a measured pass |
+| `include/Game/army.h:869/873/969` (`resetPath`, `validRange`, `doHydraAttack`), `game.h:2143` (`TCheatCode::getCode`), `spellbookwindow.h:148` (`getPage`), `campaignbrief.h:482` | declared, never defined or called | no DC procedure matches; removing declarations is known to shift C1 handles (`seerhut.h`'s note), so left for a measured pass |
 | `events.cpp:757/1081/3619`, `dxplay.cpp:27..31`, `philai.cpp`, `kb.cpp`, `singleselectionwindow.cpp`, `advmgr.cpp` | TU-local redeclarations of header functions | dxplay's are needed (the header only has friend declarations); the rest are in non-exact or lever TUs or carry a documented reason |
 | `bitmap816.cpp:293` | `800, 600, 1600` screen extent and pitch | shared library unit without `window.h`; adding the include is an include-set change |
 | `hero.cpp:3707` | `m_field64 = m_widgets.back()` on the still-empty vector reads before its storage | retail behaviour (the header already documents the read) |

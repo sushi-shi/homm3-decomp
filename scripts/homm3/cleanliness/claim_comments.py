@@ -26,7 +26,7 @@ import re
 import sys
 from pathlib import Path
 
-#: The claim macros of include/va.h that annotate the declaration under them.
+#: The claim macros of include/Game/va.h that annotate the declaration under them.
 MACROS = ("VA", "VA_AT", "VA_COMPGEN", "VA_COMPGEN_AT", "DC_ADDRESS",
           "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS", "DATA_COMPGEN_GUARD")
 _CLAIM = re.compile(r"^\s*(?:%s)\s*\(.*\)\s*(?://.*|/\*.*\*/\s*)?$" % "|".join(MACROS))

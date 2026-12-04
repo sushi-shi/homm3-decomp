@@ -174,7 +174,7 @@ trace keeps the IL streams both C2 runs consumed
 
 A nested site is reported with its callee-body line and its root ancestor:
 `#6 std::string::max_size (xstring:548), under root site #1
-std::string::operator= (src/town.cpp:287 'm_name = gText;')`.
+std::string::operator= (src/Game/town.cpp:287 'm_name = gText;')`.
 
 ## Children of refused sites
 
@@ -204,7 +204,7 @@ on traced pairs that differ in that child alone (flagged `[veto estimated]`);
 with neither, the traced verdict stands. The increment is not the child's
 own total (insert's 15 adds 8 to push_back's), so it is measured, never
 derived. Example, h3maped `type_random_map_generator::addObject`: five
-free sites anywhere after `costs.push_back(0);` (src/rmg.cpp:6510) refuse
+free sites anywhere after `costs.push_back(0);` (src/Editor/rmg.cpp:6510) refuse
 both nested inserts, both push_back copies survive the veto, and four of
 retail's five call differences follow; the fifth, one more expanded
 `~vector<int>`, is a separate veto.
@@ -314,11 +314,11 @@ Leads worth native evidence:
   budget 8377; only a body of 175 or more (never saved) leaves retail's
   call, i.e. retail's helper is at least 8 tuples heavier.
 - `oldmain`: about eleven free candidate calls after `ShowProgressBar();`
-  (src/kb.cpp:1285) and before the campaign-file string's destructor keep
+  (src/Game/kb.cpp:1285) and before the campaign-file string's destructor keep
   the four `DrawProgressCount` calls out of line (cb window 2939..2987);
   the root-cb-only answer needs cb 2394..2443, 500 tuples lighter.
 - h3maped `addObject`: five or more free sites after `costs.push_back(0);`
-  (src/rmg.cpp:6510) refuse both nested inserts and let both push_back
+  (src/Editor/rmg.cpp:6510) refuse both nested inserts and let both push_back
   copies survive the veto; the remaining `~vector<int>` is a separate veto.
 - h3maped GameMap stream constructor: the "23 fewer
   `TRefCountingPtr<_TProperties>::get` calls" were a stale target label.
@@ -330,7 +330,7 @@ Leads worth native evidence:
   beside the function). `importText`'s divergence disappeared the same way.
 - h3maped `TGameMap::save`: retail has one fewer `operator<<(long const&)`
   call and no budget edit reproduces it; one of five listed long writes
-  (src/editor/GameMap.cpp:2395..2422) is different or absent in retail.
+  (src/Editor/GameMap.cpp:2395..2422) is different or absent in retail.
   Withdrawn by the second sweep: retail writes it through its
   `operator<<(int const &)` label, and nothing differs.
 - `initializeObjectGenerators`, `traceZoneBoundary`,
@@ -353,22 +353,22 @@ and 9 have no anchors to check.
 - game `traceZoneBoundary`: no fit before; the real target hides three
   `_Construct<TRmgPoint>` calls under `_Construct<type_dialog_resource>`.
   Retail expands `_Ucopy`/`_Ufill` in the insert copies of the two
-  `zone->m_boundary.push_back(TRmgPoint(from));` (src/rmg.cpp:5267, 5271).
+  `zone->m_boundary.push_back(TRmgPoint(from));` (src/Editor/rmg.cpp:5267, 5271).
   Root cb 1297..1326 against our 1164 fits, as does `TRmgPoint::operator==`
   6..19 tuples cheaper with cb 1251..1280.
 - `initializeObjectGenerators`, both images: 50 game and 6 editor calls
   were labels. One editor site really differs: retail expands
   `m_objectGenerators.push_back(new type_treasure_def(7, 0, 8000, 20));`
-  (src/rmg.cpp:4548) and keeps its insert; a constructor of a few tuples
+  (src/Editor/rmg.cpp:4548) and keeps its insert; a constructor of a few tuples
   more (`type_black_box_spells_def` +3..+6) or root cb 8006..8007 fits.
   The game root fits at cb 8006..8016, the same line plus late expansions
-  at src/rmg.cpp:4639..4642.
+  at src/Editor/rmg.cpp:4639..4642.
 - h3maped `propagateZoneDistances`: six name rows reduce to one, retail
   calls `vector<int>::insert` where we call the helper `insertRmgWorkItem`;
   a helper-boundary question, not a budget one.
 - h3maped `decorateMapCell`: no fit either way, but the target is now four
   retail-only POD-vector destructor calls in a row plus the
-  `positions.push_back(candidatePosition);` (src/rmg.cpp:3984) expansion;
+  `positions.push_back(candidatePosition);` (src/Editor/rmg.cpp:3984) expansion;
   the second piece fits alone.
 - game `createMonolithConnection` and `calculateQuestZoneDistances` lost
   their fits: both call the single-element `vector<T *>::insert` under

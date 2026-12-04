@@ -79,7 +79,7 @@ See [known RMG undefined behavior](../reference/rmg-undefined-behavior.md) for t
 addresses, observed effects and reproduction inputs for these uninitialized reads.
 
 Other optional fields
-correspond to the 80-byte `TRandomMapRequest` in `include/rmg_request.h`:
+correspond to the 80-byte `TRandomMapRequest` in `include/Editor/rmg_request.h`:
 
 | Field | Default | Accepted values |
 |---|---:|---|

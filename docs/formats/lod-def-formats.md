@@ -116,7 +116,7 @@ the ordinary destination untouched. The Rust `Blit` models those ordinary draw
 paths with a caller-owned 16-bit palette and destination surface.
 
 The opt-in C++ parity test compiles the current reconstructed
-`src/cspriteframe.cpp` implementation rather than a handwritten oracle stub.
+`src/ResourceManager/cspriteframe.cpp` implementation rather than a handwritten oracle stub.
 It compares 512 deterministic generated draws for each of the four encodings
 (2,048 total), including clipping, mirroring, transparent general fills, packed
 controls, and adventure rectangles spanning several 32-pixel cells. An

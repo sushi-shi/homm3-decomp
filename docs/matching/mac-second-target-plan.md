@@ -44,7 +44,7 @@ The ordinary-header migration and its current limitations are tracked in
   patrol function's prologue and epilogue; both leaf controls remain exact.
   This `-O1` control is historical evidence; the current game-wide working
   comparison uses `-O3` pending broader source and compiler calibration.
-- The source change in `src/hero.cpp` that removes the synthetic `else` and
+- The source change in `src/Game/hero.cpp` that removes the synthetic `else` and
   puts `bestLevel` before `bestSchool` is already in this worktree. The Windows
   full checkpoint reports that function exact. The earlier `-O1` Mac control
   reproduced it byte for byte; the shared `-O3` profile must be assessed
@@ -64,7 +64,7 @@ claim. This avoids pretending that section offsets are Windows VAs.
 
 The current admitted control is `hero::GetHighestSchool` at Windows VA
 `0x004e51c0` and Mac section `0` offset `0x106188`. The target toolchain
-originally compiled the admitted bodies in `src/hero.cpp` through temporary
+originally compiled the admitted bodies in `src/Game/hero.cpp` through temporary
 declaration views. Those duplicate headers have now been removed: candidates
 reuse the source include prefix and ordinary project headers. The following
 scores describe the historical declaration-view controls, in authored source order. All `0x94` target bytes match. The adjacent `hero::GetSpellSchoolLevel` is

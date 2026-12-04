@@ -18,8 +18,8 @@ unscored predictions are ignored; `--no-state-reachable` restores the
 `MAX < HIST`-only selection.
 
 In each trial the runner chooses five to ten game headers (top-level
-`include/*.h`; the editors' MFC headers under `include/editor` and
-`include/campaign_editor` cannot parse in a game TU) that the TU does not
+`include/*.h`; the editors' MFC headers under `include/Editor` and
+`include/CampaignEditor` cannot parse in a game TU) that the TU does not
 include directly or transitively, shuffles their order, inserts that include
 block once after the TU's initial include block, and compiles the TU once.
 Units with state-reachable rows run every trial a second time with the block

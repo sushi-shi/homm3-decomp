@@ -1,57 +1,57 @@
 [[data]]
 retail_va = 0x00698a94
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528240
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Native ApplySpecialBuildingEffect loads TOC 1+0xb10 -> 1+0x528240 into r27. Its Castle/stables arm at 0x1b2d28..0x1b2d44 reads this same four-byte scalar twice and adds it to the hero's maximum/current movement fields at +0x49/+0x4d. The source uses stables_bonus at both matching stores; src/hero.cpp owns retail DATA(0x00698a94) and loads its runtime value from hero traits. The pinned initial storage is four zero bytes. External address-only binding; no runtime value or initializer verdict."
+evidence = "Native ApplySpecialBuildingEffect loads TOC 1+0xb10 -> 1+0x528240 into r27. Its Castle/stables arm at 0x1b2d28..0x1b2d44 reads this same four-byte scalar twice and adds it to the hero's maximum/current movement fields at +0x49/+0x4d. The source uses stables_bonus at both matching stores; src/Game/hero.cpp owns retail DATA(0x00698a94) and loads its runtime value from hero traits. The pinned initial storage is four zero bytes. External address-only binding; no runtime value or initializer verdict."
 
 [[data]]
 retail_va = 0x006887a0
-source = "src/town.cpp"
+source = "src/Game/town.cpp"
 declaration_only = false
 mac_symbol = "s_constHordeEffects__4town"
 mac_section = 1
 mac_offset = 0x53e2c
 mac_size = 0x120
 sha256 = "04bc8d78c11fa7c41a3484999df04873cc38b9e0017edfd98a9f2a86f9e772f0"
-evidence = "Native get_growth_rate loads TOC 1+0x1120 -> 1+0x53e2c, indexes 32-byte town rows and eight-byte horde entries, reads dwelling at +6 and bonus at +4. The entire 288-byte native table matches the ordinary CodeWarrior s_constHordeEffects__4town initializer: nine rows of four enum/short/short records. src/town.cpp owns retail DATA(0x006887a0); require the complete emitted payload to match."
+evidence = "Native get_growth_rate loads TOC 1+0x1120 -> 1+0x53e2c, indexes 32-byte town rows and eight-byte horde entries, reads dwelling at +6 and bonus at +4. The entire 288-byte native table matches the ordinary CodeWarrior s_constHordeEffects__4town initializer: nine rows of four enum/short/short records. src/Game/town.cpp owns retail DATA(0x006887a0); require the complete emitted payload to match."
 
 [[data]]
 retail_va = 0x00642e20
-source = "src/town.cpp"
+source = "src/Game/town.cpp"
 declaration_only = false
 mac_section = 0
 mac_offset = 0x2a6d74
 mac_size = 0x10
 sha256 = "1dd074b95d6512190524867e8cf0f92cc4cb24192899965ad9d7404b4625f615"
-evidence = "Native get_growth_rate loads TOC 1+0x31e8 -> code-section data 0+0x2a6d74 and walks four words as HasBuilding IDs. All 16 bytes match the ordinary initialized g_hordeBuildings array: 18,19,24,25 in big-endian order. src/town.cpp owns retail DATA(0x00642e20); require the complete emitted payload to match."
+evidence = "Native get_growth_rate loads TOC 1+0x31e8 -> code-section data 0+0x2a6d74 and walks four words as HasBuilding IDs. All 16 bytes match the ordinary initialized g_hordeBuildings array: 18,19,24,25 in big-endian order. src/Game/town.cpp owns retail DATA(0x00642e20); require the complete emitted payload to match."
 
 [[data]]
 retail_va = 0x0066cd98
-source = "src/castle.cpp"
+source = "src/Game/castle.cpp"
 declaration_only = false
 mac_section = 1
 mac_offset = 0x354c8
 mac_size = 0x200
 sha256 = "03cb29647bde2f8a5530d9c9259a195be44f7521693895639fc77e979155044e"
-evidence = "Mac initialize_spells and ai_player::buyCreatures load TOC 1+0x690 -> 1+0x354c8 and index eight-byte masks. The 64 complete big-endian 64-bit powers of two at 1+0x354c8..0x356c8 match the 64 little-endian Windows entries at retail DATA(0x0066cd98); the next bytes begin a distinct table. src/town.cpp owns the initializer; require the emitted CodeWarrior payload to match this reviewed table."
+evidence = "Mac initialize_spells and ai_player::buyCreatures load TOC 1+0x690 -> 1+0x354c8 and index eight-byte masks. The 64 complete big-endian 64-bit powers of two at 1+0x354c8..0x356c8 match the 64 little-endian Windows entries at retail DATA(0x0066cd98); the next bytes begin a distinct table. src/Game/town.cpp owns the initializer; require the emitted CodeWarrior payload to match this reviewed table."
 
 [[data]]
 retail_va = 0x006782a4
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 declaration_only = false
 mac_section = 1
 mac_offset = 0x43218
 mac_size = 5
 sha256 = "6ca634de76e9d886a6e5f19e5daa54ccd9c0af3338ec96bbcf1cefc0691663df"
-evidence = "Mac initialize_spells loads TOC 1+0x111c -> 1+0x43218 and uses the five signed bytes 05 04 03 02 01 as its level-one through level-five candidate counts. src/town.cpp owns the initialized retail DATA(0x006782a4); require the emitted CodeWarrior payload to match."
+evidence = "Mac initialize_spells loads TOC 1+0x111c -> 1+0x43218 and uses the five signed bytes 05 04 03 02 01 as its level-one through level-five candidate counts. src/Game/town.cpp owns the initialized retail DATA(0x006782a4); require the emitted CodeWarrior payload to match."
 
 [[data]]
 retail_va = 0x00697798
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 declaration_only = false
 same_tu_definition = true
 same_tu_array = true
@@ -59,7 +59,7 @@ mac_section = 1
 mac_offset = 0x5270c0
 mac_size = 0xc60
 sha256 = "98c87f2e8ed0d35a1677aedef5b954012bb0da4c61c421a370fb97fe99a04df0"
-evidence = "Mac can_build loads TOC 1+0x844 -> zero-filled storage 1+0x5270c0 and indexes a 9-town by 44-building table of eight-byte masks with 0x160-byte town rows. src/town.cpp defines gHierarchyMask without an initializer at retail BSS 0x00697798; require an indirect IL TOC reference and exact zero-filled 0xc60-byte UDATA hunk."
+evidence = "Mac can_build loads TOC 1+0x844 -> zero-filled storage 1+0x5270c0 and indexes a 9-town by 44-building table of eight-byte masks with 0x160-byte town rows. src/Game/town.cpp defines gHierarchyMask without an initializer at retail BSS 0x00697798; require an indirect IL TOC reference and exact zero-filled 0xc60-byte UDATA hunk."
 
 [[constants]]
 units = ["town"]

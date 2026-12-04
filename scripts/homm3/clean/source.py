@@ -82,9 +82,9 @@ class CleanError(SystemExit):
 # --------------------------------------------------------------------------
 
 DROP_FILES = frozenset((
-    "include/va.h",
-    "include/domains.h",
-    "include/codewarrior_prefix.h",
+    "include/Game/va.h",
+    "include/Game/domains.h",
+    "include/Game/codewarrior_prefix.h",
 ))
 DROP_INCLUDES = frozenset(Path(name).name for name in DROP_FILES)
 
@@ -533,7 +533,7 @@ def _native_key(args: list[str], _indent: str) -> str:
     return wrap(args[0])
 
 
-# Keep in step with include/va.h, include/domains.h and include/platform.h.
+# Keep in step with include/Game/va.h, include/Game/domains.h and include/Game/platform.h.
 CALL_RULES: dict[str, Rule] = {
     # va.h: address claims and delinker metadata expand to nothing.
     "VA": Rule("VA(addr, size)", 2, _drop),
@@ -884,7 +884,7 @@ def _skip_reconstructed(repo: Path):
         return [name for name in names if (Path(directory) / name).resolve() in skipped]
     return ignore
 # Resource scripts the images build, cleaned like sources.
-RESOURCE_SCRIPTS = ("src/heroes3.rc",)
+RESOURCE_SCRIPTS = ("src/Game/heroes3.rc",)
 
 
 @dataclass

@@ -39,7 +39,7 @@ global label self-test/completeness gate is skipped for this focused refresh.
    named callees, address-takes or vtables. NH3API addresses are not location
    evidence. Read sizes from `config/retail/functions.tsv`, never from DC.
    `DC_ONLY` means a retail counterpart is unproven, not necessarily absent.
-   Follow the annotation contracts in `include/va.h`; keep unreconstructed
+   Follow the annotation contracts in `include/Game/va.h`; keep unreconstructed
    bodies inside the carcass of compiled TUs. Reconcile declarations and ABI
    before activating a body. Use source annotations rather than a second ledger.
 2. **Read the evidence pass in AGENTS.md.** For a DC counterpart, inspect its

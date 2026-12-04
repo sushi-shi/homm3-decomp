@@ -10,7 +10,7 @@ evidence = "Mac initialize at 0xf4448 takes the address of the one-byte empty st
 
 [[data]]
 retail_va = 0x0067dcec
-source = "src/herodefs.cpp"
+source = "src/Game/herodefs.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x49ed4
@@ -20,7 +20,7 @@ evidence = "Mac get_skill_award at 0xf6700 reads TOC 1+0x9bc -> pointer cell 1+0
 
 [[data]]
 retail_va = 0x0067dce8
-source = "src/herodefs.cpp"
+source = "src/Game/herodefs.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x49ed0
@@ -30,7 +30,7 @@ evidence = "Mac initialize at 0xf456c reads TOC 1+0x5e0 -> pointer cell 1+0x49ed
 
 [[data]]
 retail_va = 0x0069774c
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -41,7 +41,7 @@ evidence = "Mac campaign predicate at 0xf66a0 reads TOC 1+0x614 -> zero-filled f
 
 [[data]]
 retail_va = 0x00679ca0
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x44bec
@@ -52,7 +52,7 @@ evidence = "Mac get_skill_award at 0xf6748 substitutes TOC 1+0x264c -> 28-byte d
 [[data]]
 retail_va = 0x00679cbc
 owner_va = 0x004dad00
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 mac_section = 1
 mac_offset = 0x44c08
 mac_size = 16
@@ -61,7 +61,7 @@ evidence = "Mac get_skill_award loads TOC 1+0x2648 -> four live 32-bit school ID
 
 [[data]]
 retail_va = 0x00660b6c
-source = "src/artifact.cpp"
+source = "src/Game/artifact.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x2ac2c
@@ -71,7 +71,7 @@ evidence = "Mac remove_artifact at 0x1038c4 loads TOC 1+0x7c8 -> pointer cell 1+
 
 [[data]]
 retail_va = 0x0063e758
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 declaration_only = true
 mac_section = 0
 mac_offset = 0x2a4d90
@@ -81,7 +81,7 @@ evidence = "Mac remove_artifact at 0x103864 loads TOC 1+0x25d0 -> 0+0x2a4d90 and
 
 [[data]]
 retail_va = 0x006a57bc
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x54dec0
@@ -91,7 +91,7 @@ evidence = "Mac get_morale_description at 0xf88e4 loads TOC 1+0x8a8 -> 1+0x54dec
 
 [[data]]
 retail_va = 0x006a532c
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x54df68
@@ -249,7 +249,7 @@ sha256 = "a8e67ffbebdefe933162b435dc6a64f4a32e299ba550e8ad96b15215afdcdf7b"
 evidence = "Candidate @785 is the three-byte source literal '+3\\0' at a direct TOC addi xref +0x328 with the pinned MSL allocator constructor visible. Target body at 0xf9150 (+0x2a8) forms TOC 1+0x4c97, whose pinned bytes are 2b3300, for the fourth signed format_string argument."
 [[data]]
 retail_va = 0x00679c80
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x44b64

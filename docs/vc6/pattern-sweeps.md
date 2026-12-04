@@ -86,7 +86,7 @@ source shape of the construction differs. Seen so far:
 ## Game and map-editor disagreements on the same RMG source
 
 When one spelling helps one image and hurts the other, a third factor
-differs. For src/rmg.cpp (2026-10-11, after the editor RMG became `__cdecl`):
+differs. For src/Editor/rmg.cpp (2026-10-11, after the editor RMG became `__cdecl`):
 
 - **Wrong shape, not a build difference.** isPlacementBlocked and
   addObject: descending cursors and scalar lookups split the images

@@ -8,7 +8,7 @@ evidence = "Native TBuyArtifactWindow::Update loads TOC 1+0x33d4 -> 1+0x5856a in
 
 [[data]]
 retail_va = 0x0068c4a0
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 mac_section = 1
 mac_offset = 0x583e0
 mac_size = 32
@@ -17,7 +17,7 @@ evidence = "The full eight-int resource value-widget Y table matches Windows ini
 
 [[data]]
 retail_va = 0x0068c4c0
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 mac_section = 1
 mac_offset = 0x58400
 mac_size = 32
@@ -26,7 +26,7 @@ evidence = "The initialized eight-int creature quantity-widget Y table agrees at
 
 [[data]]
 retail_va = 0x6aaa90
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5ab8
@@ -36,7 +36,7 @@ evidence = "Source-owned static selected artifact/resource index has zero-initia
 
 [[data]]
 retail_va = 0x6aaacc
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5ab4
@@ -46,7 +46,7 @@ evidence = "Source-owned static left artifact slot has zero-initialized storage 
 
 [[data]]
 retail_va = 0x6aaa80
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a88
@@ -56,7 +56,7 @@ evidence = "Source-owned static inverted trade ratio flag has zero-initialized s
 
 [[data]]
 retail_va = 0x6aaac0
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5aac
@@ -66,7 +66,7 @@ evidence = "Source-owned static give quantity has zero-initialized storage in tr
 
 [[data]]
 retail_va = 0x6aaab0
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5ab0
@@ -76,7 +76,7 @@ evidence = "Source-owned static right trade amount has zero-initialized storage 
 
 [[data]]
 retail_va = 0x6aaa74
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a6c
@@ -86,7 +86,7 @@ evidence = "Source-owned static market artifact-list pointer has zero-initialize
 
 [[data]]
 retail_va = 0x6aaaac
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a7c
@@ -96,7 +96,7 @@ evidence = "TBuyArtifactWindow::Update reads g_tradeAccepted in direct TOC stora
 
 [[data]]
 retail_va = 0x6aaac4
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a84
@@ -106,7 +106,7 @@ evidence = "Source-owned static market source enum has zero-initialized storage 
 
 [[data]]
 retail_va = 0x678344
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x43270
 mac_size = 44
@@ -115,7 +115,7 @@ evidence = "All eleven float initializers agree with the Windows initialized-dat
 
 [[data]]
 retail_va = 0x678370
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x4329c
 mac_size = 44
@@ -124,7 +124,7 @@ evidence = "All eleven float initializers agree with the Windows initialized-dat
 
 [[data]]
 retail_va = 0x67839c
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x432c8
 mac_size = 44
@@ -133,7 +133,7 @@ evidence = "All eleven float initializers agree with the Windows initialized-dat
 
 [[data]]
 retail_va = 0x006aaa98
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a80
@@ -143,7 +143,7 @@ evidence = "Source-owned static g_marketCount is the index capped at ten by Coun
 
 [[data]]
 retail_va = 0x68c480
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 mac_section = 1
 mac_offset = 0x583c0
 mac_size = 16
@@ -152,7 +152,7 @@ evidence = "Both retail payloads prove g_marketValues has a zero sentinel follow
 
 [[data]]
 retail_va = 0x68c490
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 mac_section = 1
 mac_offset = 0x583d0
 mac_size = 16
@@ -209,7 +209,7 @@ evidence = "Native TBuyArtifactWindow::Update passes the empty NUL string throug
 
 [[data]]
 retail_va = 0x6aaa78
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a74
@@ -219,7 +219,7 @@ evidence = "Source-owned hero pointer g_marketHero. Native doFreelancersGuild(he
 
 [[data]]
 retail_va = 0x6aaa70
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a70
@@ -229,7 +229,7 @@ evidence = "Source-owned unsigned byte g_backpackStart. Native SellArtifactWindo
 
 [[data]]
 retail_va = 0x6aaaa4
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5a78
@@ -247,7 +247,7 @@ evidence = "Native TSellArtifactWindow::ComputeTradeRatios loads direct float1.0
 
 [[data]]
 retail_va = 0x006994fc
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528934

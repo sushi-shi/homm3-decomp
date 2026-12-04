@@ -493,7 +493,7 @@ function compiled earlier in the unit. Retail's hall form therefore looks
 like its hall tests being present twice in the function's IL before the
 fort chain, which no evidenced source supplies yet. Without effect: int `0` for the flag argument, unbraced arms
 (Dreamcast's form), the HasBuilding body variants listed beside the helper
-in `include/town.h`, and the first-function phase flag (83.38% for
+in `include/Game/town.h`, and the first-function phase flag (83.38% for
 SetupCastle).
 
 #### Destructive operands can constrain wide getter results (2026-10-05)

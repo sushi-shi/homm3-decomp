@@ -22,7 +22,7 @@ exact pairs. Keep its reports as migration references until then.
 
 ## 1. Source address contract and parity index
 
-Add `MAC_ADDRESS(offset, size)` to `include/va.h`. It expands to nothing in
+Add `MAC_ADDRESS(offset, size)` to `include/Game/va.h`. It expands to nothing in
 VC6 and CodeWarrior; the analysis arm may annotate it. The values are the start
 and extent relative to the pinned PEF's single code section (section 0), never
 a Windows VA, a file offset, or a loaded address. Every function body lives in
@@ -61,7 +61,7 @@ output; existing reviewed addresses survive without changed target bytes;
 unknown counterparts remain visible. This gate measures accounting, not a
 claim that every Mac address has already been found.
 
-**Status (2026-09-25):** implemented. `include/va.h` defines `MAC_ADDRESS`
+**Status (2026-09-25):** implemented. `include/Game/va.h` defines `MAC_ADDRESS`
 and `MAC_COMPGEN_ADDRESS`; `scripts/homm3/mac/addresses.py` scans them,
 `homm3 mac migrate` copied all reviewed pairs, references, helpers and
 compiler-generated rows into source (4011 claims) and wrote
@@ -106,7 +106,7 @@ Mac controls still compare exactly when read from the full-TU objects.
 (`homm3.mac.cc_wrap`) producing `build/mac/obj/<unit>.o` from every
 `config/units.toml` source, with `ninja mac-objects` / `ninja mac:<unit>`
 outside `all`. The rule adds only CodeWarrior flags, `-prefix
-include/codewarrior_prefix.h` and the project/MSL include roots; it writes the full
+include/Game/codewarrior_prefix.h` and the project/MSL include roots; it writes the full
 diagnostics, the `MWLinkPPC -dis` listing, an index of every emitted code and
 data hunk, and a header-closure depfile. `homm3 mac objects` reports per-TU
 state: 99 of 152 TUs compile (6968 code hunks) and 53 fail with their first

@@ -7,7 +7,7 @@ the pinned compiler judge, so both need the same answer to one question -
 
 v1 answered it with `re.finditer(rf"\\b{fn}\\s*\\(")` over the raw text plus a
 "skip an optional `const`, then demand `{`" tail. Two defects, both measured
-2026-08-14 on src/bottomviewsubwindow.cpp:
+2026-08-14 on src/Game/bottomviewsubwindow.cpp:
 
   1. NAME.  flow_model searched the MANGLED symbol verbatim (never present in
      source); reg_model's demangler handled only `?name@Class@@...`, so every

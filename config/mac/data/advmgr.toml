@@ -4,7 +4,7 @@
 [[data]]
 retail_va = 0x0063a66c
 owner_va = 0x004195c0
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a3434
 mac_size = 12
@@ -13,7 +13,7 @@ evidence = "Dreamcast names static akScrollSpeedInc and source owns the DATA-cla
 
 [[data]]
 retail_va = 0x00696a04
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x67658
@@ -23,7 +23,7 @@ evidence = "Source DATA declaration names the Complete draw-message bypass byte.
 
 [[data]]
 retail_va = 0x006989c8
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x527e40
@@ -33,7 +33,7 @@ evidence = "Canonical nonlocal adventure-command guard reads this DATA-claimed d
 
 [[data]]
 retail_va = 0x00682a38
-source = "src/remote.cpp"
+source = "src/Game/remote.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x59192
@@ -43,7 +43,7 @@ evidence = "Source-owned gbFollowPlayerMode is the byte checked between g_videoP
 
 [[data]]
 retail_va = 0x00691209
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x630e4
@@ -53,7 +53,7 @@ evidence = "Canonical context setter tests g_unnamed691209 before game::IsLastHu
 
 [[data]]
 retail_va = 0x00678330
-source = "include/soundmgr.h"
+source = "include/Game/soundmgr.h"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x43264
@@ -63,7 +63,7 @@ evidence = "Retail relocation evidence and the canonical soundmgr.h comment iden
 
 [[data]]
 retail_va = 0x006994e0
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1

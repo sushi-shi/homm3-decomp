@@ -15,7 +15,7 @@
 # Each callback is ten bytes: mov ecx,0x69e5d0/0x69e650 followed by a tail
 # jump to the shared destructor at 0x4f9ca0. Six 0x90 bytes separate each
 # callback from the following independent function. Source definitions and
-# owner-specific compiler-generated claims are in src/rmg.cpp.
+# owner-specific compiler-generated claims are in src/Editor/rmg.cpp.
 # ADMITTED 2026-09-28 (byte accounting): code that claimed source functions
 # reference but the carve missed. Each row is a complete body ending in
 # ret/jmp, followed only by the compiler's NOP fill up to the next row:
@@ -35,7 +35,7 @@
 # to each start). 0x203b10 is a bare `ret` followed by fifteen NOPs;
 # 0x204620 + 0x20*n (n = 0..7) are 31-byte `mov eax,[lock+0x18]; test; je;
 # push lock; call [DeleteCriticalSection]; mov [lock+0x18],0; ret` bodies,
-# each followed by one NOP. src/victor.cpp claims all nine.
+# each followed by one NOP. vendor/victor/victor.cpp claims all nine.
 # 12022 functions; size INCLUDES jump tables
 # BOUNDARY CORRECTION 2026-09-06 (b): the EH try-block census over the
 # image's FuncInfo records (every `_s_FuncInfo` with nTryBlocks > 0, its

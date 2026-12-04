@@ -261,7 +261,7 @@ The header evidence and measurements are in the [runtime link reference](../vc6/
   byte-identical to LIBCPMT's `delop.obj`; the candidate pulls the latter,
   which puts all of LIBCPMT before LIBCMT as retail has it.
 
-- **Resources.** `src/heroes3.rc` compiles with the pinned RC to payloads
+- **Resources.** `src/Game/heroes3.rc` compiles with the pinned RC to payloads
   equal to retail's (`homm3.build.resources`); LINK converts the `.res` with
   the pinned CVTRES.
 - **Clock.** LINK runs under libfaketime at retail's TimeDateStamp

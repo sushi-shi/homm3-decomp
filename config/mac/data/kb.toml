@@ -2,17 +2,17 @@
 # bind external Mac storage addresses; their initial contents are not scored.
 [[data]]
 retail_va = 0x00699274
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528988
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The Mac single-player helper loads its comparison scalar through TOC 1+0xc00 -> 1+0x528988 and compares it with mapHeader.minNumHumanPlayers; src/remote.cpp owns the matching DATA(0x00699274) int. Four zero-filled bytes are read as external storage only."
+evidence = "The Mac single-player helper loads its comparison scalar through TOC 1+0xc00 -> 1+0x528988 and compares it with mapHeader.minNumHumanPlayers; src/Game/remote.cpp owns the matching DATA(0x00699274) int. Four zero-filled bytes are read as external storage only."
 
 [[data]]
 retail_va = 0x006993e0
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528af4
@@ -22,35 +22,35 @@ evidence = "The Mac single-player helper passes TOC 1+0xd04 -> 1+0x528af4 direct
 
 [[data]]
 retail_va = 0x00698a08
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x527090
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The Mac dialog-icon setter loads its font pointer cell through TOC 1+0x908 at code 0x1167dc, then dereferences it for character width and line height. Ordinary src/kb.cpp owns the zero-initialized DATA pointer, and InitVars loads smalfont.fnt. Its complete CodeWarrior UDATA hunk has four zero bytes and an indirect IL TOC reference; this same-TU source-owner binding preserves the original global definition."
+evidence = "The Mac dialog-icon setter loads its font pointer cell through TOC 1+0x908 at code 0x1167dc, then dereferences it for character width and line height. Ordinary src/Game/kb.cpp owns the zero-initialized DATA pointer, and InitVars loads smalfont.fnt. Its complete CodeWarrior UDATA hunk has four zero bytes and an indirect IL TOC reference; this same-TU source-owner binding preserves the original global definition."
 
 [[data]]
 retail_va = 0x00698a0c
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 mac_section = 1
 mac_offset = 0x52708c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Ordinary src/kb.cpp owns DATA medFont at retail 0x00698a0c and InitVars loads medfont.fnt. Mac CalculateNormalDialogSize loads the medium-font pointer through TOC 1+0xbc0 -> zero-filled external storage 1+0x52708c at code0:0x1174a0, then calls font geometry methods. The full-TU emitted four-byte RW UDATA payload is zero and references remain indirect IL; this same-TU source-owner binding validates that exact storage without changing the authored definition."
+evidence = "Ordinary src/Game/kb.cpp owns DATA medFont at retail 0x00698a0c and InitVars loads medfont.fnt. Mac CalculateNormalDialogSize loads the medium-font pointer through TOC 1+0xbc0 -> zero-filled external storage 1+0x52708c at code0:0x1174a0, then calls font geometry methods. The full-TU emitted four-byte RW UDATA payload is zero and references remain indirect IL; this same-TU source-owner binding validates that exact storage without changing the authored definition."
 
 [[data]]
 retail_va = 0x006a5d5c
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x550a30
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The Mac dialog-icon setter loads TOC 1+0x618 into r28, dereferencing that pointer at 0x116938 and later for general text rows. The canonical src/text.cpp definition owns retail .data 0x006a5d5c; external pointer storage is bound without an initializer claim."
+evidence = "The Mac dialog-icon setter loads TOC 1+0x618 into r28, dereferencing that pointer at 0x116938 and later for general text rows. The canonical src/Game/text.cpp definition owns retail .data 0x006a5d5c; external pointer storage is bound without an initializer claim."
 
 [[data]]
 retail_va = 0x006a5390
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x5502ec
@@ -60,7 +60,7 @@ evidence = "The Mac dialog-icon primary-skill arm indexes a four-pointer table l
 
 [[data]]
 retail_va = 0x00687f58
-source = "src/spelldefs.cpp"
+source = "src/Game/spelldefs.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52450
@@ -70,7 +70,7 @@ evidence = "The Mac spell arm loads TOC 1+0x6c8 -> pointer cell 1+0x52450 at 0x1
 
 [[data]]
 retail_va = 0x0067f578
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x4aa64
@@ -80,7 +80,7 @@ evidence = "The Mac building icon arm indexes nine sprite-name pointers from TOC
 
 [[data]]
 retail_va = 0x00660b68
-source = "src/artifact.cpp"
+source = "src/Game/artifact.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x2ac28
@@ -90,17 +90,17 @@ evidence = "The Mac artifact icon arm loads TOC 1+0x6b0 -> pointer cell 1+0x2ac2
 
 [[data]]
 retail_va = 0x006a7df8
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x550300
 mac_size = 0x20
 sha256 = "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-evidence = "The ordinary setter uses canonical gColors[8], defined by src/text.cpp at retail0x006a7df8; its earlier g_playerColorNames spelling was provisional. The Mac player-color arm indexes eight pointer cells at TOC 1+0x77c -> BSS 1+0x550300. The current full-TU object emits the same canonical gColors IL reference; the source DATA definition owns its name and only external storage is bound."
+evidence = "The ordinary setter uses canonical gColors[8], defined by src/Game/text.cpp at retail0x006a7df8; its earlier g_playerColorNames spelling was provisional. The Mac player-color arm indexes eight pointer cells at TOC 1+0x77c -> BSS 1+0x550300. The current full-TU object emits the same canonical gColors IL reference; the source DATA definition owns its name and only external storage is bound."
 
 [[data]]
 retail_va = 0x006a7570
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x5502dc
@@ -110,7 +110,7 @@ evidence = "The Mac secondary-skill arm loads TOC 1+0xacc -> three-pointer BSS s
 
 [[data]]
 retail_va = 0x0067dcf0
-source = "src/herodefs.cpp"
+source = "src/Game/herodefs.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x49ed8
@@ -120,7 +120,7 @@ evidence = "The Mac secondary-skill arm loads TOC 1+0x6c0 -> pointer cell 1+0x49
 
 [[data]]
 retail_va = 0x00699260
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -131,7 +131,7 @@ evidence = "Windows ShowCongrats reads retail mouseManager pointer 0x699260 at i
 
 [[data]]
 retail_va = 0x006993c4
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -142,7 +142,7 @@ evidence = "Windows ShowCongrats reads retail soundManager pointer 0x6993c4 befo
 
 [[data]]
 retail_va = 0x006993cc
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528944
@@ -152,7 +152,7 @@ evidence = "Windows ShowCongrats reads retail highScoreManager pointer 0x6993cc 
 
 [[data]]
 retail_va = 0x0067f558
-source = "include/kb.h"
+source = "include/Game/kb.h"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x4a604
@@ -305,7 +305,7 @@ mac_offset = 0x4a7d7
 mac_size = 13
 units = ["kb"]
 sha256 = "eea46e60d4844961d6df0dfea67e07fe822e1a06750589de73e686d45c27acaa"
-evidence = "Win Scenario NUL is canonical congratsMusicName DATA_COMPGEN at Windows 0x66c29c in src/kb.cpp. Mac ShowCongrats loads its pointer via TOC 1+0x2838 -> 1+0x4a7d7 at 0x115e40 immediately before StartMP3. All 13 bytes including NUL are pinned."
+evidence = "Win Scenario NUL is canonical congratsMusicName DATA_COMPGEN at Windows 0x66c29c in src/Game/kb.cpp. Mac ShowCongrats loads its pointer via TOC 1+0x2838 -> 1+0x4a7d7 at 0x115e40 immediately before StartMP3. All 13 bytes including NUL are pinned."
 
 [[constants]]
 mac_section = 1
@@ -316,10 +316,10 @@ sha256 = "9dc1b62d60acff118f222dc22cb76a1c7e9f2fcc1ae7d16c56861eb0301bd59a"
 evidence = "The Mac ShowCongrats scenario rating multiplies its difficulty factor by single-precision 100.0; target code 0x115ca0 loads this 0x42c80000 payload directly from TOC 1+0x4ed0. Candidate emits the same four-byte anonymous @53 literal."
 [[data]]
 retail_va = 0x006a5e64
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x550348
 mac_size = 0x20
 sha256 = "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-evidence = "Canonical src/text.cpp owns eight gResourceNames pointers at retail 0x006a5e64; the seerhut consumer independently names the same address. Mac DisplayVCWinLoss loads TOC 1+0x780 -> zero-filled external table 1+0x550348 at 0x113214 and indexes its resource-name pointer at 0x1138cc. Eight pointer cells are address-bound without claiming initialized contents."
+evidence = "Canonical src/Game/text.cpp owns eight gResourceNames pointers at retail 0x006a5e64; the seerhut consumer independently names the same address. Mac DisplayVCWinLoss loads TOC 1+0x780 -> zero-filled external table 1+0x550348 at 0x113214 and indexes its resource-name pointer at 0x1138cc. Eight pointer cells are address-bound without claiming initialized contents."

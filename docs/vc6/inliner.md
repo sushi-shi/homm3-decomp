@@ -279,7 +279,7 @@ C2's side is §3's `0x1d23d`: the reader stores the record's cost into
 ```sh
 homm3 vc6 cb viewarmywindow --fn 'armyGroup *'          # cost and save bit
 homm3 vc6 cb viewarmywindow --fn 'armyGroup *' --explain   # cost per source line
-homm3 vc6 cb src/kb.cpp --fn DisplayLCWinLoss --explain --tuples
+homm3 vc6 cb src/Game/kb.cpp --fn DisplayLCWinLoss --explain --tuples
 homm3 vc6 cb --verify all                                # re-prove the grammar
 ```
 
@@ -392,7 +392,7 @@ retail's registers: 96.60 -> 100.
 A statement can cost tuples and emit no machine code. Measured with
 `homm3 vc6 cb` on a harness under the game profile and the pinned SP3
 headers (`ASSERT.H` with `NDEBUG`, `CRTDBG.H` without `_DEBUG`, the
-non-`_DEBUG` arm of MFC's `AFX.H`, `include/va.h`). Each row is the
+non-`_DEBUG` arm of MFC's `AFX.H`, `include/Game/va.h`). Each row is the
 increase over the same body without the statement:
 
 | statement (release expansion) | tuples | expression-dependent |
@@ -867,7 +867,7 @@ facts. Later local-lifetime and packed-byte-index changes reach 96.0790%.
 A second byte-verified trace has the same caller cost of 577, all 22 root
 candidates, and every nested budget unchanged. These measured gains come
 without changing inline decisions. The controls and remaining scheduling
-differences are recorded beside the function in `src/objecttype.cpp`.
+differences are recorded beside the function in `src/Editor/objecttype.cpp`.
 
 ### The checked bitset accessor can recover another boundary
 

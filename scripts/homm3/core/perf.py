@@ -166,8 +166,8 @@ def _run(root: Path, scenario: str, output: Path, profile=False) -> dict:
                HOMM3_USAGE_TEST='perf', PYTHONUNBUFFERED='1')
     if profile:
         env = profile_environment(output.with_suffix('.profiles'), env)
-    edit = ('include/rmg.h' if scenario == 'header-edit' else
-            'src/bitmap16.cpp' if scenario.startswith('source-edit-') else None)
+    edit = ('include/Editor/rmg.h' if scenario == 'header-edit' else
+            'src/ResourceManager/bitmap16.cpp' if scenario.startswith('source-edit-') else None)
     original = (root / edit).read_bytes() if edit else None
     try:
         if scenario == 'source-cold':

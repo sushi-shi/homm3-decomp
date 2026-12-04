@@ -2,7 +2,7 @@
 
 [[data]]
 retail_va = 0x00698998
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1
@@ -13,7 +13,7 @@ evidence = "Retail recruitUnit hero and town constructors store the first timer 
 
 [[data]]
 retail_va = 0x0069d5e8
-source = "src/recruit.cpp"
+source = "src/Game/recruit.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5408
@@ -23,7 +23,7 @@ evidence = "Retail recruitUnit::Update and recruitUnit::Open use .bss 0x69d5e8 f
 
 [[data]]
 retail_va = 0x006aacb0
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -34,7 +34,7 @@ evidence = "Retail COFF relocations for recruitUnit::Update name gSystemPalette 
 
 [[data]]
 retail_va = 0x0069d630
-source = "src/remote.cpp"
+source = "src/Game/remote.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x553568
@@ -44,7 +44,7 @@ evidence = "The source-owned CTurnDuration at remote.cpp DATA(0x0069d630) is ext
 
 [[data]]
 retail_va = 0x0069d808
-source = "src/remote.cpp"
+source = "src/Game/remote.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x553580
@@ -54,7 +54,7 @@ evidence = "The source-owned pDPlay pointer at remote.cpp DATA(0x0069d808) is ex
 
 [[data]]
 retail_va = 0x006a7558
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x54e280

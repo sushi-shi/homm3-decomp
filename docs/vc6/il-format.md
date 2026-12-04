@@ -245,7 +245,7 @@ identical)?
 **Setup** (`python3 -m homm3.vc6.il killer`): initialize.cpp, game profile
 (`/c /nologo /O2 /Ob2 /Oy- /Op /ML /Gr /GX /GR- /D_WINDOWS`), two captures
 in equal-length work dirs `build/vc6/il/killer/{a,b}`:
-A = shadow `town.h` == include/town.h verbatim; B = same + one appended
+A = shadow `town.h` == include/Game/town.h verbatim; B = same + one appended
 unused `struct probe0_t { int a; };` (the byte-proven 100.0 -> 96.09
 perturbation). town.h resolves from the shadow dir in both, so no resolved
 path differs.

@@ -4,17 +4,17 @@
 
 [[data]]
 retail_va = 0x0069e4f0
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x5494
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The archive pathname helper at code 0:0x15221c computes the address of the four-byte Mac std::string object directly from TOC 1+0x5494. The same direct TOC address is used at 0:0x152c1c and 0:0x154f40. Windows src/resourcemanager.cpp owns the uninitialized file-static DATA(0x0069e4f0) LODPath definition in this TU. A file-static source probe changes the candidate relocation from indirect HUNK_XREF_16BIT_IL to the retained direct HUNK_XREF_16BIT while preserving five Windows exact functions. The stored bytes are checked but the runtime constructor and string contents are not scored."
+evidence = "The archive pathname helper at code 0:0x15221c computes the address of the four-byte Mac std::string object directly from TOC 1+0x5494. The same direct TOC address is used at 0:0x152c1c and 0:0x154f40. Windows src/ResourceManager/resourcemanager.cpp owns the uninitialized file-static DATA(0x0069e4f0) LODPath definition in this TU. A file-static source probe changes the candidate relocation from indirect HUNK_XREF_16BIT_IL to the retained direct HUNK_XREF_16BIT while preserving five Windows exact functions. The stored bytes are checked but the runtime constructor and string contents are not scored."
 
 [[data]]
 retail_va = 0x0069e5b0
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "SaturatedGraphicsEasterEgg__15ResourceManager"
 declaration_only = true
 mac_section = 1
@@ -25,7 +25,7 @@ evidence = "The palette-data helper reads the graphics-saturation byte through T
 
 [[data]]
 retail_va = 0x0069d860
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "RedBits__15ResourceManager"
 declaration_only = true
 mac_section = 1
@@ -36,7 +36,7 @@ evidence = "getSprite loads firstMaskBits through TOC 1+0xe7c at 0:0x1544c8 into
 
 [[data]]
 retail_va = 0x0069d868
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "RedShift__15ResourceManager"
 declaration_only = true
 mac_section = 1
@@ -47,7 +47,7 @@ evidence = "getSprite loads firstMaskShift through TOC 1+0xe80 at 0:0x1544d0 int
 
 [[data]]
 retail_va = 0x0069d854
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "GreenBits__15ResourceManager"
 declaration_only = true
 mac_section = 1
@@ -58,7 +58,7 @@ evidence = "getSprite loads greenMaskBits through TOC 1+0xe74 at 0:0x1544d8 into
 
 [[data]]
 retail_va = 0x0069d864
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "GreenShift__15ResourceManager"
 declaration_only = true
 mac_section = 1
@@ -69,7 +69,7 @@ evidence = "getSprite loads greenMaskShift through TOC 1+0xe78 at 0:0x1544dc int
 
 [[data]]
 retail_va = 0x0069e5a0
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "BlueBits__15ResourceManager"
 declaration_only = true
 mac_section = 1
@@ -80,7 +80,7 @@ evidence = "getSprite loads lastMaskBits through TOC 1+0xe6c at 0:0x1544e0 into 
 
 [[data]]
 retail_va = 0x0069d85c
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 mac_symbol = "BlueShift__15ResourceManager"
 declaration_only = true
 mac_section = 1

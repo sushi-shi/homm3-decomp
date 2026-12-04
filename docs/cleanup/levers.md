@@ -242,7 +242,7 @@ remaining at the loop; the three flag-setter sites make 12.
 `TGameMap::_TImpl::_writeHeroSettings` writes its twelve flag bytes through
 `writeValue` again (h3maped 99.69% -> 100%, and the retained
 `bitset<70>::operator!=` at 0x42bf49 with it). `writeValue`
-(include/editor/RawStreamWriteValue.h) is the editors' existing by-value
+(include/Editor/RawStreamWriteValue.h) is the editors' existing by-value
 scalar writer; the same image's quest writer (QuestLocation.cpp) uses it
 for the same job, so calling it here adds no device. The arithmetic is
 b681c8ad3's: a `writeValue` site is free to the root, a vetoed

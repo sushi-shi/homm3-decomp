@@ -2,7 +2,7 @@
 
 [[data]]
 retail_va = 0x00699690
-source = "src/mapcell.cpp"
+source = "src/Game/mapcell.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1

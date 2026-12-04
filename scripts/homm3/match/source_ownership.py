@@ -156,7 +156,7 @@ def tree_file(path: str, root: Path | None = None) -> str:
     A file whose claims are the game's is its file name, in whichever
     project folder it stands (`src/Game/hero.cpp`, `include/Editor/rmg.h`,
     `vendor/victor/victor.cpp`): Dreamcast's `E:\\gamedcs\\` is flat.
-    Another image's own file keeps its directory (`editor/hero.h`), which no
+    Another image's own file keeps its directory (`Editor/hero.h`), which no
     Dreamcast file has, so it never takes a game file's row."""
     from homm3.core import images
     root = ROOT if root is None else root
@@ -1320,7 +1320,7 @@ def collect(root: Path = ROOT, jobs: int | None = None, fresh: bool = False):
         reached.update(paths)
         for d in definitions:
             # A shared source may include another image's header (the game's
-            # objecttype.cpp includes editor/RawStream.h for the map editor's
+            # objecttype.cpp includes Editor/RawStream.h for the map editor's
             # stream operators); that image's own scans own its definitions.
             if images.foreign(root / d.file, root):
                 continue

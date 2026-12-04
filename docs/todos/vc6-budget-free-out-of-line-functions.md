@@ -39,7 +39,7 @@ cannot settle any of those by absence alone.
 
 ## `ResourceManager::TCacheMap::lower_bound_iterator`
 
-Current source: [`src/resourcemanager.cpp`](../../src/resourcemanager.cpp),
+Current source: [`src/ResourceManager/resourcemanager.cpp`](../../src/ResourceManager/resourcemanager.cpp),
 retail `0x0055e740`. The two-statement wrapper calls `lower_bound`, stores the
 returned node through the explicit result pointer, and returns that pointer.
 Retail retains the exact 23-byte wrapper inside the nested `CSprite::Dispose`

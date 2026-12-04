@@ -12,7 +12,7 @@ execution, not inferred original source text or a sanitizer result. These are
 known issues, not an exhaustive UB audit.
 
 The default build keeps all of this retail behavior. The opt-in compile-time
-switch `HOMM3_RMG_HOTFIX` (described in `include/rmg.h`) instead selects
+switch `HOMM3_RMG_HOTFIX` (described in `include/Editor/rmg.h`) instead selects
 defined, non-crashing alternatives at each site: unreached river targets are
 not drawn, guards are skipped on unzoned cells or when no creature is
 selectable, uninitialized town flags and the first key-tent colour get fixed
@@ -516,9 +516,9 @@ Other preserved behavior defects, separate from undefined behavior:
 
 ## Reviewed invariants and coverage
 
-The review covered `src/rmg.cpp`, `src/rmg_support.cpp`,
-`src/rmg_terrain.cpp`, `include/rmg.h`, `include/rmg_terrain.h` and
-`include/rmg_request.h`. It is a source audit with concrete leads, not a claim
+The review covered `src/Editor/rmg.cpp`, `src/Editor/rmg_support.cpp`,
+`src/Editor/rmg_terrain.cpp`, `include/Editor/rmg.h`, `include/Editor/rmg_terrain.h` and
+`include/Editor/rmg_request.h`. It is a source audit with concrete leads, not a claim
 of exhaustive dynamic coverage or proof that arbitrary custom assets are safe.
 
 Several suspicious-looking expressions are supported by local invariants:

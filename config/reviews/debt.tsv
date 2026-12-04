@@ -1,170 +1,170 @@
 category	file	detail	reason
-unions	include/editor/GameMapHeader.h	*	variant: the map's victory or loss condition type selects one record (docs/cleanup/unions.md)
-unions	include/editor/MapDoc.h	*	variant: the update hint's m_type selects its parameters (docs/cleanup/unions.md)
-unions:GroundFlippedHorizontal	include/mapcell.h	*	Dreamcast 0x6174 and 0x63b1 place the unsigned short cellFlags and all thirteen named bit fields at +0x0c; retail reads both representations
-unions:m_experience	include/seerhut.h	*	TSeerReward::m_rewardType selects the scalar or record; TSeerHut serializes the whole twelve-byte record
-unions:m_value	include/mapcell.h	*	variant: the cell's object type selects one extra-info record; m_value is the saved word (docs/cleanup/unions.md)
-unions:m_value	src/mapcell.cpp	*	variant: the old map format's extra-info records (docs/cleanup/unions.md)
-unions:m_subject	include/herospec.h	*	variant: m_type selects the skill or creature subject; m_subject is the initializer table's raw word (docs/cleanup/unions.md)
+unions	include/Editor/GameMapHeader.h	*	variant: the map's victory or loss condition type selects one record (docs/cleanup/unions.md)
+unions	include/Editor/MapDoc.h	*	variant: the update hint's m_type selects its parameters (docs/cleanup/unions.md)
+unions:GroundFlippedHorizontal	include/Game/mapcell.h	*	Dreamcast 0x6174 and 0x63b1 place the unsigned short cellFlags and all thirteen named bit fields at +0x0c; retail reads both representations
+unions:m_experience	include/Game/seerhut.h	*	TSeerReward::m_rewardType selects the scalar or record; TSeerHut serializes the whole twelve-byte record
+unions:m_value	include/Game/mapcell.h	*	variant: the cell's object type selects one extra-info record; m_value is the saved word (docs/cleanup/unions.md)
+unions:m_value	src/Game/mapcell.cpp	*	variant: the old map format's extra-info records (docs/cleanup/unions.md)
+unions:m_subject	include/Game/herospec.h	*	variant: m_type selects the skill or creature subject; m_subject is the initializer table's raw word (docs/cleanup/unions.md)
 members:reserved local	*	*	a file format's reserved bytes, read or written as one block by the record's serializer (docs/cleanup/members.md)
-members:reserved	include/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
-members:reserved	include/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
-members:field	src/hiscore.cpp	CHighScoreEdit* field1;	Dreamcast CHSInputDlg type record 0x4ad2 names field1 immediately before header1 and rollover; Complete reads the player name from this edit
-members:field	src/multiplayerwindow.cpp	CMPInputEdit* field?;*	the generic two-input dialog's edits, paired with header1/header2 and FIELD1_ID/FIELD2_ID: a role name, not a placeholder
-members:pad	include/combatcontrolsubwindow.h	*m_pad038*	TCombatPlacementSubWindow's four bytes past its base: 0x4721d0 allocates 0x3c against the base's 0x38 and no body in any image reads or writes them (docs/cleanup/members.md)
-members:pad	include/hero.h	*m_paddingBefore*	inside the #pragma pack(1) hero/boat prefix: retail reads type_point unaligned at +0x07, so the gap bytes are explicit (docs/cleanup/members.md)
-members:pad	include/herotraits.h	*m_pad3c*	a retail-only dword at +0x3c that moves the Dreamcast m_name to +0x40; no reader in the game, either editor or the Dreamcast build (docs/cleanup/members.md)
-members:pad	include/singleselectionwindow.h	*m_pad358*	the pointer slot between HeroPix[164] and randomTown; no retail access located (docs/cleanup/members.md)
-members:pad	include/smackmgr.h	*m_padC*	the video descriptor's last eight bytes: the .data rows fill the 20-byte stride and no reader uses them (docs/cleanup/members.md)
-members:pad	include/strip.h	*m_pad[03]0*	untouched by the five retail strip bodies; the Dreamcast build has only a forward reference, so no layout names them (docs/cleanup/members.md)
-members:unused	include/campaign.h	int m_unused;	TCampaignSetWindow's last four bytes: DoCampaignWindow's frame instance is 0x50 bytes and no retail instruction reads or writes them (docs/cleanup/members.md)
-members:unused	include/singleselectionwindow.h	int m_unused;*	write-only: the constructor and SetNextPlayer store -1 beside m_playerPos/m_assignedPos; nothing reads it in any image, and the Dreamcast build has no layout for the class (docs/cleanup/members.md)
-members:unused	include/mapcell.h	unsigned * m_unused : *	the bits of a packed extra-info word no retail reader or writer touches; the neighbouring fields are byte-proven (docs/cleanup/members.md)
-members:unused	include/editor/ArtifactsDlg.h	TSlots _m_unusedSlots;	a role name in the editor's own `_m_` style: the hero's free artifact slots, not a placeholder
-members:unused	include/editor/EditArtifactDlg.h	const TSlots& _m_unusedSlots;	a role name in the editor's own `_m_` style: the hero's free artifact slots, not a placeholder
-members:unused	include/editor/HeroPropsGeneralPage.h	int _m_unused;	no h3maped code reads or writes it; it holds its slot in the page layout (docs/cleanup/members.md)
-members:unknown	include/editor/HeroPropsGeneralPage.h	unsigned char _m_unknown440*	the page's last four bytes: the constructors start derived members at 0x444 and nothing reads them (docs/cleanup/members.md)
-members:unknown	include/rmg.h	*m_unknown*	no reader in the game or h3maped source: the remaining bits or word of a record whose other fields are byte-proven (docs/cleanup/members.md)
-members:unknown	include/rmg_terrain.h	u16 m_unknown14 : 2;	the packed terrain cell's top two bits; no reader or writer (docs/cleanup/members.md)
-members:field	include/campaignbrief.h	int m_field68;	TCampaignBrief +0x68: no reader or writer in the game; the Dreamcast class has no member there (docs/cleanup/members.md)
-members:field	include/cmbtmgr.h	int m_field1c;	SBolt +0x1c inside the 0x78-byte bolt record: AddBolt and ResetBoltAngle fill its neighbours, nothing reads it (docs/cleanup/members.md)
-members:field	include/hero.h	widget* m_field64;	write-only: THeroScreenWindow's constructor stores Widgets.back() there and nothing reads it (docs/cleanup/members.md)
-members:field	include/swapmgr.h	int m_field60;*	TSwapWindow's Complete-only tail, proven only by the allocation size (docs/cleanup/members.md)
-members:field	include/townmgr.h	int m_field60;*	THallWindow +0x60, proven only by the allocation size; neither constructor nor destructor touches it (docs/cleanup/members.md)
-members:field	include/townmgr.h	int m_field68;*	write-only: cleared by the constructor, never read (docs/cleanup/members.md)
-members:field	include/tradpost.h	int m_field80;*	TTradingPost +0x80, proven only by the 0x8c object size (docs/cleanup/members.md)
-members:reserved	include/victor.h	unsigned long m_reserved;	the TIFF default tag row's last dword: zero in every retail row, no reader (docs/cleanup/members.md)
-bare-blocks	src/advmgr.cpp	{ sample[*] sampleToPlay =	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/advmgr.cpp	{ playerData[*] viewingPlayer = gpGame->GetLocalPlayer();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/advmgr.cpp	{ TSingleSelectionWindow selection(SINGLE_SELECTION_SAVE_GAME);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/advmgr.cpp	{ TAdventureOptionsWindow adventure_options_window;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/advmgr.cpp	{ TSystemOptionsWindow systemOptionsWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/advspells.cpp	{ TSpellbookWindow spellBookWindow([*]currentHero, NULL,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/advspells.cpp	{ TSkuttleBoatWindow skuttleWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/advspells.cpp	{ TDimensionDoorWindow doorWin;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/artifact.cpp	{ TResourcePtr<TSpreadsheetResource> traitsSheet(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/Campaign.cpp	{ string description = m_description;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/Campaign.cpp	{ string regionDesc = rScenario.getRegionDesc();	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/CampaignDoc.cpp	{ TMFCFileBuf fileBuf(pFile);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/CampaignEditor.cpp	{ CClientDC dc(NULL);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/EditStartingBonusDlg.cpp	{ TFormattedString name( , akGameResourceTypeTraits[[]eResourceWood[]].m_name, kAndStr,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/EditStartingBonusDlg.cpp	{ TFormattedString name( , akGameResourceTypeTraits[[]eResourceMercury[]].m_name,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/ScenarioPropsProloguePage.cpp	{ CDC dc;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/ScenarioPropsProloguePage.cpp	{ CClientDC clientDC(&_m_previewStatic);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/ScenarioPropsProloguePage.cpp	{ CBrush brush(::GetSysColor(COLOR_BTNFACE));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/ScenarioPropsProloguePage.cpp	{ CClientDC dc(&_m_previewStatic);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/campaign_editor/ScenarioPropsProloguePage.cpp	{ BITMAP bm;	RAII scope: the block's CDCs and TGDIObjectSelectors are destroyed at its end, deselecting the bitmaps before SetBitmap (the leading BITMAP is plain data)
-bare-blocks	src/cmbtmgr.cpp	{ hero[*] drained = Heroes[[]1 - stack->get_controlling_side()[]];	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/command.cpp	{ army[*] currentArmy = get_current_army();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/command.cpp	{ int spell = ViewSpells();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/command.cpp	{ TCombatResultsWindow resultsWindow(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/customcampaign.cpp	{ TGzInflateBuf inflateBuf(m_stream);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/ArtifactsDlg.cpp	{ TBufferRelease release(text);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/GameMap.cpp	{ _TGetVictoryConditionDataFunc getVCData([*]this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/GameMap.cpp	{ _TGetLossConditionDataFunc getLCData([*]this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/GameMap.cpp	{ vector<TTimedEvent>& timedEvents = [*]_m_pProperties->m_paTimedEvent;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
-bare-blocks	src/editor/GameMap.cpp	{ const vector<TTimedEvent>& timedEvents = getTimedEvents();	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
-bare-blocks	src/editor/Generator.cpp	{ VA_COMPGEN(0x0043e227, 0x16, STATIC_DTOR, apGenerator4Names)	scope owns a function-local static (its scope number is in the static's decorated name)
-bare-blocks	src/editor/Hero.cpp	{ const THeroClassTraits& classTraits = akHeroClassTraits[[]heroTraits.m_class[]];	RAII scope: aPrimarySkill (TPrimarySkills, a TArray with a destructor) is destroyed at the block's end, before the edition flags; without the scope initializeTraitsTable (h3maped) falls 99.98 -> 97.86
-bare-blocks	src/editor/HeroPropsGeneralPage.cpp	{ CClientDC dc(this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/HeroPropsGeneralPage.cpp	{ CRect portraitRect;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
-bare-blocks	src/editor/HeroPrototypePropsGeneralPage.cpp	{ CClientDC dc(this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/HeroPrototypePropsGeneralPage.cpp	{ CRect rect;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
-bare-blocks	src/editor/HeroPrototypePropsGeneralPage.cpp	{ CString name;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/HeroPrototypePropsGeneralPage.cpp	{ int experience = 0;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
-bare-blocks	src/editor/MapDoc.cpp	{ _TTerrainPlacementOp op(this, false, eTerrainWater, _s_specialTileFrequency);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapDoc.cpp	{ std::stringbuf buf(std::ios_base::out);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapDoc.cpp	{ TGzDeflateBuf deflateBuf(&buf);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapDoc.cpp	{ TRiverMap riverMap(_m_pMap, bSecondLayer);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapDoc.cpp	{ TRoadMap roadMap(_m_pMap, bSecondLayer);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapDoc.cpp	{ CString directory = _m_autosavePathName.Left(i);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapEditWnd.cpp	{ TMFCFileBuf buf(&file);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapEditWnd.cpp	{ CSharedFile file(GMEM_MOVEABLE | GMEM_DDESHARE, 0x1000);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapEditWnd.cpp	{ std::auto_ptr<RGNDATA> pRgnData((RGNDATA[*])new char[[]size[]]);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapEditor.cpp	{ CClientDC dc(NULL);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MapEditorText.cpp	{ assert(pTextResource->GetNumberOfStrings() - baseID >= kNumGeneralStrings);	scope owns a function-local static (its scope number is in the static's decorated name)
-bare-blocks	src/editor/MemoryDC.cpp	{ TBkColorSelector bkColorSelector(&imageDC, transparentColor);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/MiniMapWnd.cpp	{ TDCAttributeSelector<int, &CDC::SetBkMode> bkModeSelector(&memDC, TRANSPARENT);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/NewMapDlg.cpp	{ CRect rect;	each scope declares its own CRect rect; the two rectangles are separate locals
-bare-blocks	src/editor/NewMapDlg.cpp	{ CRect rect(0, 0, kExpandedDialogSize.cx, kExpandedDialogSize.cy);	each scope declares its own CRect rect; the two rectangles are separate locals
-bare-blocks	src/editor/ObjectPaletteWnd.cpp	{ TGDIObjectSelector<CBrush> brushSelector(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/ObjectPaletteWnd.cpp	{ TObjectSpritePtr pObjSprite(objType);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/ObjectSpecializations.cpp	{ TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText( ));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/TileVRuler.cpp	{ CBrush brush(GetSysColor(COLOR_WINDOWTEXT));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/TileVRuler.cpp	{ TGDIObjectSelector<CFont> fontSelector(&labelDC, &_m_font);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/TileVRuler.cpp	{ TGDIObjectSelector<CBitmap> labelBitmapSelector(&labelDC, &labelBitmap);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/editor/TownTypeTraits.cpp	{ TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText( ));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/events.cpp	{ type_sacrifice_window sacrificeWindow(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/events.cpp	{ type_university_window universityWindow(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/game.cpp	{ TGzFile outfile(fullPath, compression);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/hero.cpp	{ TLevelUpWindow window(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/hiscore.cpp	{ CHSInputDlg hsDlg(40);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TMainMenu mainMenu;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TGameTypeWindow gameTypeWindow(false);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TCampaignWindow campaignWindow(newGame, campaignSet);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TCampaignBrief campaignBrief(newGame, false);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TCampaignSetWindow campaignSetWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TSingleSelectionWindow singleSelectionWindow(0);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TMultiPlayerWindow multi_player_window;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TGameTypeWindow gameTypeWindow(true);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/kb.cpp	{ TSingleSelectionWindow single_selection_window(1);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/overview.cpp	{ hero[*] currHero =	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/resourcemanager.cpp	{ lodFile->read(&bmpHeader, sizeof(bmpHeader));	RAII scope: the decoded data's TAutoArrayPtr/auto_ptr inside is released at the block's end, before the following code (destructor point in retail's object)
-bare-blocks	src/resourcemanager.cpp	{ fseek(file, 0, SEEK_END);	RAII scope: the decoded data's TAutoArrayPtr/auto_ptr inside is released at the block's end, before the following code (destructor point in retail's object)
-bare-blocks	src/rmg.cpp	{ TTerrainPlacementOp brush(&m_map, eTerrainWater, RMG_BRUSH_STRENGTH);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/rmg.cpp	{ int terrain = rand() % 6;	RAII scope: Mac 0x240cf0..0x240cfc destroys the painter and level map before the obstacle mask pass.
-bare-blocks	src/singleselectionwindow.cpp	{ sprintf(gText, , GameText->GetText(GENERAL_TEXT_ALLIES));	Dreamcast lexical scope: DC lines 2126..2143 put the two team headings in one lexical phase
-bare-blocks	src/singleselectionwindow.cpp	{ TRandomMapRequest request(m_randomMapOptions.m_mapSize, m_randomMapOptions.m_mapSize,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/spells.cpp	{ TSpellbookWindow spellbook([*]Heroes[[]currControl[]],	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/spells.cpp	{ TPickANumber picker(0, 10);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/textntry.cpp	{ short hitX = msg.codeX - parentWindow->x;	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
-bare-blocks	src/town.cpp	{ CMCHideHero hideHero(visitingHero->id);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/townmgr.cpp	{ type_skeleton_window skeletonWin(transformGroup);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/viewwrld.cpp	{ TViewWorldWindow viewWorldWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-casts:static enum	src/winfile.cpp	*static_cast<FileAttribute>(GetFileAttributesA(filename))*	Win32 returns a DWORD bitmask including the failure sentinel; the native File::GetAttribute interface returns FileAttribute and its faError enumerator is -1
-casts:static enum	src/armygrp.cpp	*static_cast<TCreatureType>(armyType);	armyGroup::Add takes an int creature ID (DC 0x4ed4c) and stores it in the typed roster
-casts:static enum	src/hero.cpp	*static_cast<TCreatureType>(destCreatureType);	hero::UpgradeCreatures takes its two creature IDs as int and assigns the replacement to the typed roster
-casts:static enum	src/game.cpp	*static_cast<TCreatureType>(iMonType);	game::GiveArmy takes an int creature ID (DC 0xb6054) and assigns the requested or first empty slot
-casts:static enum	src/mapcell.cpp	*static_cast<TCreatureType>(creature);	the treasure guardian stores a signed byte in RoE maps and a signed short in later maps
-casts:static enum	src/mapcell.cpp	return static_cast<TCreatureType>(narrow);	legacy map and save creature IDs are signed bytes, including -1 for an empty slot
-casts:static enum	src/mapcell.cpp	return static_cast<TCreatureType>(wide);	later map and save creature IDs are signed little-endian shorts, including negative random-tier IDs
-casts:static enum	src/spelldefs.cpp	*static_cast<TSpellSchool>(traits.m_school | eSchool*	spell-school mask decoded from four SPtraits.txt columns: DC 0x14e518..0x14e58e combines each flag into the enum field at +0x1c
-casts:static enum	src/game.cpp	boatPool[[]x].occupying_hero = static_cast<THeroID>(ushort_buffer)*	LoadBoatPool reads a two-byte unsigned save field. At 0x4b9bd6 retail masks the buffer to 0xffff and stores the result into the boat's dword THeroID at +0x20.
-casts:static enum	src/event_record.cpp	m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile))*	The hide-boat record decodes its undo snapshot from a signed word at 0x49ad97 and saves the dword at +0x14. Undo copies this ID back to boat::occupying_hero at 0x49aedf.
-casts:static enum	src/event_record.cpp	m_occupyingHero = static_cast<THeroID>(readValue<short>(infile))*	The hide-boat record decodes its replay hero from a signed word at 0x49adab and saves the dword at +0x10. Replay copies this ID to boat::occupying_hero at 0x49ae92.
-casts:static enum	src/mapcell.cpp	*static_cast<TAdventureObjectType>(*	decode point: readObjectType stores the object-type record's saved int type, then the Complete-only trait row's int name row (no Dreamcast trait table), in CObjectType::Type, Dreamcast's TAdventureObjectType (type 0x309b, +0x30)
-casts:static enum	src/mapcell.cpp	thisCell->*Set = static_cast<T*Type>(*)*	decode point: readMapLayer and loadMapLayer store the map's and the save's tileset bytes in NewmapCell's GroundSet, RiverSet and RoadSet, enum bitfields in Dreamcast (bitfield types 0x3e11, 0x3e13, 0x3e15; include/mapcell.h)
+members:reserved	include/ResourceManager/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
+members:reserved	vendor/victor/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
+members:field	src/Game/hiscore.cpp	CHighScoreEdit* field1;	Dreamcast CHSInputDlg type record 0x4ad2 names field1 immediately before header1 and rollover; Complete reads the player name from this edit
+members:field	src/Game/multiplayerwindow.cpp	CMPInputEdit* field?;*	the generic two-input dialog's edits, paired with header1/header2 and FIELD1_ID/FIELD2_ID: a role name, not a placeholder
+members:pad	include/Game/combatcontrolsubwindow.h	*m_pad038*	TCombatPlacementSubWindow's four bytes past its base: 0x4721d0 allocates 0x3c against the base's 0x38 and no body in any image reads or writes them (docs/cleanup/members.md)
+members:pad	include/Game/hero.h	*m_paddingBefore*	inside the #pragma pack(1) hero/boat prefix: retail reads type_point unaligned at +0x07, so the gap bytes are explicit (docs/cleanup/members.md)
+members:pad	include/Game/herotraits.h	*m_pad3c*	a retail-only dword at +0x3c that moves the Dreamcast m_name to +0x40; no reader in the game, either editor or the Dreamcast build (docs/cleanup/members.md)
+members:pad	include/Game/singleselectionwindow.h	*m_pad358*	the pointer slot between HeroPix[164] and randomTown; no retail access located (docs/cleanup/members.md)
+members:pad	include/Game/smackmgr.h	*m_padC*	the video descriptor's last eight bytes: the .data rows fill the 20-byte stride and no reader uses them (docs/cleanup/members.md)
+members:pad	include/Game/strip.h	*m_pad[03]0*	untouched by the five retail strip bodies; the Dreamcast build has only a forward reference, so no layout names them (docs/cleanup/members.md)
+members:unused	include/Game/campaign.h	int m_unused;	TCampaignSetWindow's last four bytes: DoCampaignWindow's frame instance is 0x50 bytes and no retail instruction reads or writes them (docs/cleanup/members.md)
+members:unused	include/Game/singleselectionwindow.h	int m_unused;*	write-only: the constructor and SetNextPlayer store -1 beside m_playerPos/m_assignedPos; nothing reads it in any image, and the Dreamcast build has no layout for the class (docs/cleanup/members.md)
+members:unused	include/Game/mapcell.h	unsigned * m_unused : *	the bits of a packed extra-info word no retail reader or writer touches; the neighbouring fields are byte-proven (docs/cleanup/members.md)
+members:unused	include/Editor/ArtifactsDlg.h	TSlots _m_unusedSlots;	a role name in the editor's own `_m_` style: the hero's free artifact slots, not a placeholder
+members:unused	include/Editor/EditArtifactDlg.h	const TSlots& _m_unusedSlots;	a role name in the editor's own `_m_` style: the hero's free artifact slots, not a placeholder
+members:unused	include/Editor/HeroPropsGeneralPage.h	int _m_unused;	no h3maped code reads or writes it; it holds its slot in the page layout (docs/cleanup/members.md)
+members:unknown	include/Editor/HeroPropsGeneralPage.h	unsigned char _m_unknown440*	the page's last four bytes: the constructors start derived members at 0x444 and nothing reads them (docs/cleanup/members.md)
+members:unknown	include/Editor/rmg.h	*m_unknown*	no reader in the game or h3maped source: the remaining bits or word of a record whose other fields are byte-proven (docs/cleanup/members.md)
+members:unknown	include/Editor/rmg_terrain.h	u16 m_unknown14 : 2;	the packed terrain cell's top two bits; no reader or writer (docs/cleanup/members.md)
+members:field	include/Game/campaignbrief.h	int m_field68;	TCampaignBrief +0x68: no reader or writer in the game; the Dreamcast class has no member there (docs/cleanup/members.md)
+members:field	include/Game/cmbtmgr.h	int m_field1c;	SBolt +0x1c inside the 0x78-byte bolt record: AddBolt and ResetBoltAngle fill its neighbours, nothing reads it (docs/cleanup/members.md)
+members:field	include/Game/hero.h	widget* m_field64;	write-only: THeroScreenWindow's constructor stores Widgets.back() there and nothing reads it (docs/cleanup/members.md)
+members:field	include/Game/swapmgr.h	int m_field60;*	TSwapWindow's Complete-only tail, proven only by the allocation size (docs/cleanup/members.md)
+members:field	include/Game/townmgr.h	int m_field60;*	THallWindow +0x60, proven only by the allocation size; neither constructor nor destructor touches it (docs/cleanup/members.md)
+members:field	include/Game/townmgr.h	int m_field68;*	write-only: cleared by the constructor, never read (docs/cleanup/members.md)
+members:field	include/Game/tradpost.h	int m_field80;*	TTradingPost +0x80, proven only by the 0x8c object size (docs/cleanup/members.md)
+members:reserved	vendor/victor/victor.h	unsigned long m_reserved;	the TIFF default tag row's last dword: zero in every retail row, no reader (docs/cleanup/members.md)
+bare-blocks	src/Game/advmgr.cpp	{ sample[*] sampleToPlay =	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/Game/advmgr.cpp	{ playerData[*] viewingPlayer = gpGame->GetLocalPlayer();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/Game/advmgr.cpp	{ TSingleSelectionWindow selection(SINGLE_SELECTION_SAVE_GAME);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/advmgr.cpp	{ TAdventureOptionsWindow adventure_options_window;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/advmgr.cpp	{ TSystemOptionsWindow systemOptionsWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/advspells.cpp	{ TSpellbookWindow spellBookWindow([*]currentHero, NULL,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/advspells.cpp	{ TSkuttleBoatWindow skuttleWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/advspells.cpp	{ TDimensionDoorWindow doorWin;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/artifact.cpp	{ TResourcePtr<TSpreadsheetResource> traitsSheet(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/Campaign.cpp	{ string description = m_description;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/Campaign.cpp	{ string regionDesc = rScenario.getRegionDesc();	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/CampaignDoc.cpp	{ TMFCFileBuf fileBuf(pFile);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/CampaignEditor.cpp	{ CClientDC dc(NULL);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/EditStartingBonusDlg.cpp	{ TFormattedString name( , akGameResourceTypeTraits[[]eResourceWood[]].m_name, kAndStr,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/EditStartingBonusDlg.cpp	{ TFormattedString name( , akGameResourceTypeTraits[[]eResourceMercury[]].m_name,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/ScenarioPropsProloguePage.cpp	{ CDC dc;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/ScenarioPropsProloguePage.cpp	{ CClientDC clientDC(&_m_previewStatic);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/ScenarioPropsProloguePage.cpp	{ CBrush brush(::GetSysColor(COLOR_BTNFACE));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/ScenarioPropsProloguePage.cpp	{ CClientDC dc(&_m_previewStatic);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/CampaignEditor/ScenarioPropsProloguePage.cpp	{ BITMAP bm;	RAII scope: the block's CDCs and TGDIObjectSelectors are destroyed at its end, deselecting the bitmaps before SetBitmap (the leading BITMAP is plain data)
+bare-blocks	src/Game/cmbtmgr.cpp	{ hero[*] drained = Heroes[[]1 - stack->get_controlling_side()[]];	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/Game/command.cpp	{ army[*] currentArmy = get_current_army();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/Game/command.cpp	{ int spell = ViewSpells();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/Game/command.cpp	{ TCombatResultsWindow resultsWindow(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/customcampaign.cpp	{ TGzInflateBuf inflateBuf(m_stream);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/ArtifactsDlg.cpp	{ TBufferRelease release(text);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/GameMap.cpp	{ _TGetVictoryConditionDataFunc getVCData([*]this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/GameMap.cpp	{ _TGetLossConditionDataFunc getLCData([*]this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/GameMap.cpp	{ vector<TTimedEvent>& timedEvents = [*]_m_pProperties->m_paTimedEvent;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
+bare-blocks	src/Editor/GameMap.cpp	{ const vector<TTimedEvent>& timedEvents = getTimedEvents();	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
+bare-blocks	src/Editor/Generator.cpp	{ VA_COMPGEN(0x0043e227, 0x16, STATIC_DTOR, apGenerator4Names)	scope owns a function-local static (its scope number is in the static's decorated name)
+bare-blocks	src/Editor/Hero.cpp	{ const THeroClassTraits& classTraits = akHeroClassTraits[[]heroTraits.m_class[]];	RAII scope: aPrimarySkill (TPrimarySkills, a TArray with a destructor) is destroyed at the block's end, before the edition flags; without the scope initializeTraitsTable (h3maped) falls 99.98 -> 97.86
+bare-blocks	src/Editor/HeroPropsGeneralPage.cpp	{ CClientDC dc(this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/HeroPropsGeneralPage.cpp	{ CRect portraitRect;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
+bare-blocks	src/Editor/HeroPrototypePropsGeneralPage.cpp	{ CClientDC dc(this);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/HeroPrototypePropsGeneralPage.cpp	{ CRect rect;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
+bare-blocks	src/Editor/HeroPrototypePropsGeneralPage.cpp	{ CString name;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/HeroPrototypePropsGeneralPage.cpp	{ int experience = 0;	scope bounds an exception-handling region (objects with destructors inside); removing it changes the unwind tables and lowers the exact function
+bare-blocks	src/Editor/MapDoc.cpp	{ _TTerrainPlacementOp op(this, false, eTerrainWater, _s_specialTileFrequency);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapDoc.cpp	{ std::stringbuf buf(std::ios_base::out);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapDoc.cpp	{ TGzDeflateBuf deflateBuf(&buf);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapDoc.cpp	{ TRiverMap riverMap(_m_pMap, bSecondLayer);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapDoc.cpp	{ TRoadMap roadMap(_m_pMap, bSecondLayer);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapDoc.cpp	{ CString directory = _m_autosavePathName.Left(i);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapEditWnd.cpp	{ TMFCFileBuf buf(&file);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapEditWnd.cpp	{ CSharedFile file(GMEM_MOVEABLE | GMEM_DDESHARE, 0x1000);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapEditWnd.cpp	{ std::auto_ptr<RGNDATA> pRgnData((RGNDATA[*])new char[[]size[]]);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapEditor.cpp	{ CClientDC dc(NULL);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MapEditorText.cpp	{ assert(pTextResource->GetNumberOfStrings() - baseID >= kNumGeneralStrings);	scope owns a function-local static (its scope number is in the static's decorated name)
+bare-blocks	src/Editor/MemoryDC.cpp	{ TBkColorSelector bkColorSelector(&imageDC, transparentColor);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/MiniMapWnd.cpp	{ TDCAttributeSelector<int, &CDC::SetBkMode> bkModeSelector(&memDC, TRANSPARENT);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/NewMapDlg.cpp	{ CRect rect;	each scope declares its own CRect rect; the two rectangles are separate locals
+bare-blocks	src/Editor/NewMapDlg.cpp	{ CRect rect(0, 0, kExpandedDialogSize.cx, kExpandedDialogSize.cy);	each scope declares its own CRect rect; the two rectangles are separate locals
+bare-blocks	src/Editor/ObjectPaletteWnd.cpp	{ TGDIObjectSelector<CBrush> brushSelector(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/ObjectPaletteWnd.cpp	{ TObjectSpritePtr pObjSprite(objType);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/ObjectSpecializations.cpp	{ TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText( ));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/TileVRuler.cpp	{ CBrush brush(GetSysColor(COLOR_WINDOWTEXT));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/TileVRuler.cpp	{ TGDIObjectSelector<CFont> fontSelector(&labelDC, &_m_font);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/TileVRuler.cpp	{ TGDIObjectSelector<CBitmap> labelBitmapSelector(&labelDC, &labelBitmap);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/TownTypeTraits.cpp	{ TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText( ));	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/events.cpp	{ type_sacrifice_window sacrificeWindow(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/events.cpp	{ type_university_window universityWindow(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/game.cpp	{ TGzFile outfile(fullPath, compression);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/hero.cpp	{ TLevelUpWindow window(	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/hiscore.cpp	{ CHSInputDlg hsDlg(40);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TMainMenu mainMenu;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TGameTypeWindow gameTypeWindow(false);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TCampaignWindow campaignWindow(newGame, campaignSet);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TCampaignBrief campaignBrief(newGame, false);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TCampaignSetWindow campaignSetWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TSingleSelectionWindow singleSelectionWindow(0);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TMultiPlayerWindow multi_player_window;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TGameTypeWindow gameTypeWindow(true);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ TSingleSelectionWindow single_selection_window(1);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/overview.cpp	{ hero[*] currHero =	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/ResourceManager/resourcemanager.cpp	{ lodFile->read(&bmpHeader, sizeof(bmpHeader));	RAII scope: the decoded data's TAutoArrayPtr/auto_ptr inside is released at the block's end, before the following code (destructor point in retail's object)
+bare-blocks	src/ResourceManager/resourcemanager.cpp	{ fseek(file, 0, SEEK_END);	RAII scope: the decoded data's TAutoArrayPtr/auto_ptr inside is released at the block's end, before the following code (destructor point in retail's object)
+bare-blocks	src/Editor/rmg.cpp	{ TTerrainPlacementOp brush(&m_map, eTerrainWater, RMG_BRUSH_STRENGTH);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Editor/rmg.cpp	{ int terrain = rand() % 6;	RAII scope: Mac 0x240cf0..0x240cfc destroys the painter and level map before the obstacle mask pass.
+bare-blocks	src/Game/singleselectionwindow.cpp	{ sprintf(gText, , GameText->GetText(GENERAL_TEXT_ALLIES));	Dreamcast lexical scope: DC lines 2126..2143 put the two team headings in one lexical phase
+bare-blocks	src/Game/singleselectionwindow.cpp	{ TRandomMapRequest request(m_randomMapOptions.m_mapSize, m_randomMapOptions.m_mapSize,	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/spells.cpp	{ TSpellbookWindow spellbook([*]Heroes[[]currControl[]],	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/spells.cpp	{ TPickANumber picker(0, 10);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/textntry.cpp	{ short hitX = msg.codeX - parentWindow->x;	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
+bare-blocks	src/Game/town.cpp	{ CMCHideHero hideHero(visitingHero->id);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/townmgr.cpp	{ type_skeleton_window skeletonWin(transformGroup);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/viewwrld.cpp	{ TViewWorldWindow viewWorldWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+casts:static enum	src/Game/winfile.cpp	*static_cast<FileAttribute>(GetFileAttributesA(filename))*	Win32 returns a DWORD bitmask including the failure sentinel; the native File::GetAttribute interface returns FileAttribute and its faError enumerator is -1
+casts:static enum	src/Game/armygrp.cpp	*static_cast<TCreatureType>(armyType);	armyGroup::Add takes an int creature ID (DC 0x4ed4c) and stores it in the typed roster
+casts:static enum	src/Game/hero.cpp	*static_cast<TCreatureType>(destCreatureType);	hero::UpgradeCreatures takes its two creature IDs as int and assigns the replacement to the typed roster
+casts:static enum	src/Game/game.cpp	*static_cast<TCreatureType>(iMonType);	game::GiveArmy takes an int creature ID (DC 0xb6054) and assigns the requested or first empty slot
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TCreatureType>(creature);	the treasure guardian stores a signed byte in RoE maps and a signed short in later maps
+casts:static enum	src/Game/mapcell.cpp	return static_cast<TCreatureType>(narrow);	legacy map and save creature IDs are signed bytes, including -1 for an empty slot
+casts:static enum	src/Game/mapcell.cpp	return static_cast<TCreatureType>(wide);	later map and save creature IDs are signed little-endian shorts, including negative random-tier IDs
+casts:static enum	src/Game/spelldefs.cpp	*static_cast<TSpellSchool>(traits.m_school | eSchool*	spell-school mask decoded from four SPtraits.txt columns: DC 0x14e518..0x14e58e combines each flag into the enum field at +0x1c
+casts:static enum	src/Game/game.cpp	boatPool[[]x].occupying_hero = static_cast<THeroID>(ushort_buffer)*	LoadBoatPool reads a two-byte unsigned save field. At 0x4b9bd6 retail masks the buffer to 0xffff and stores the result into the boat's dword THeroID at +0x20.
+casts:static enum	src/Game/event_record.cpp	m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile))*	The hide-boat record decodes its undo snapshot from a signed word at 0x49ad97 and saves the dword at +0x14. Undo copies this ID back to boat::occupying_hero at 0x49aedf.
+casts:static enum	src/Game/event_record.cpp	m_occupyingHero = static_cast<THeroID>(readValue<short>(infile))*	The hide-boat record decodes its replay hero from a signed word at 0x49adab and saves the dword at +0x10. Replay copies this ID to boat::occupying_hero at 0x49ae92.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TAdventureObjectType>(*	decode point: readObjectType stores the object-type record's saved int type, then the Complete-only trait row's int name row (no Dreamcast trait table), in CObjectType::Type, Dreamcast's TAdventureObjectType (type 0x309b, +0x30)
+casts:static enum	src/Game/mapcell.cpp	thisCell->*Set = static_cast<T*Type>(*)*	decode point: readMapLayer and loadMapLayer store the map's and the save's tileset bytes in NewmapCell's GroundSet, RiverSet and RoadSet, enum bitfields in Dreamcast (bitfield types 0x3e11, 0x3e13, 0x3e15; include/Game/mapcell.h)
 casts:static enum	*	*HOMM3_ENUM_CAST_REVISION_BOUNDARY*	the board's admitted revision boundary: a retail-only ordinal crosses a DC-proven enum ABI (docs/cleanup/casts.md)
-casts:static enum	src/game.cpp	*static_cast<THeroID>(*HeroId(infile, *Version))*	decode point: readHeroId/loadHeroId (retail and Mac only, no typed native symbol) return the decoded saved byte as int because most of their destinations are int (town garrison/occupying hero, m_currHeroId, victory/loss HeroID, starting heroes); the THeroID stores (heroes[], recruits[], DC-proven nonRandomHeroId) convert there (docs/cleanup/casts.md)
-casts:static enum	src/hero.cpp	*static_cast<T*>(*	decode point: saved bytes (hero::load), the DC-proven int setters Fly/WalkOnWater, the int setup/index ids become the hero's enum-typed fields (docs/cleanup/casts.md)
-casts:static enum	src/spells.cpp	*static_cast<ESpellId>(spell*	decode point: SpellID is the DC-proven int typedef of the spell interfaces; ESpellId-typed callees take the converted value (docs/cleanup/casts.md)
-casts:static enum	src/spells.cpp	*static_cast<TWallTargetId>(*	int index over the wall-target domain (loop counter / chosen index) passed to get_wall_strength(TWallTargetId) (docs/cleanup/casts.md)
-casts:static enum	src/ai_tactical.cpp	*static_cast<TWallTargetId>(i)*	int index over the wall-target domain passed to get_wall_strength(TWallTargetId) (docs/cleanup/casts.md)
-casts:static enum	src/ai_player.cpp	*static_cast<type_building_id>(building)*	int index over the dwelling range of the building domain; the same counter indexes bitNumber[] and gDwellingType[] (docs/cleanup/casts.md)
-casts:static enum	src/events.cpp	*static_cast<ESpellId>(spell + 1)*	enum loop increment: ESpellId has no operator++ in VC6-era C++ (docs/cleanup/casts.md)
-casts:static enum	src/events.cpp	*static_cast<THeroID>(heroID);*	decode point: the prisoner's hero id is the cell's packed extraInfo int (docs/cleanup/casts.md)
-casts:static enum	src/advmgr.cpp	*static_cast<TQuickCreatureWindow::TDisposition>(*	decode point: the monster disposition is a bit field of the cell's packed extraInfo (docs/cleanup/casts.md)
-casts:static enum	src/remote.cpp	*static_cast<font::TColor>(colorIndex),*	decode point: CChatEdit's DC-proven int colorIndex parameter forwarded to textEntryWidget's font::TColor (docs/cleanup/casts.md)
-casts:static enum	src/rmg.cpp	*static_cast<TTownType>(alignment);*	decode point: the HOMM3_RMG_HOTFIX branch stores the int town index the faction tally uses (docs/cleanup/casts.md)
-casts:static enum	src/singleselectionwindow.cpp	*static_cast<ERmgWaterContent>(waterContent);*	decode point: the dialog's water-content selection is an int radio index (docs/cleanup/casts.md)
-casts:static enum	src/singleselectionwindow.cpp	*static_cast<TTownType>(townIndex);*	decode point: the network player's int town index (docs/cleanup/casts.md)
-casts:static enum	src/textscroller.cpp	*static_cast<widget::ECommands>(msg.codeX)*	decode point: a forwarded message's int codeX re-sent through send_message(ECommands, int) (docs/cleanup/casts.md)
+casts:static enum	src/Game/game.cpp	*static_cast<THeroID>(*HeroId(infile, *Version))*	decode point: readHeroId/loadHeroId (retail and Mac only, no typed native symbol) return the decoded saved byte as int because most of their destinations are int (town garrison/occupying hero, m_currHeroId, victory/loss HeroID, starting heroes); the THeroID stores (heroes[], recruits[], DC-proven nonRandomHeroId) convert there (docs/cleanup/casts.md)
+casts:static enum	src/Game/hero.cpp	*static_cast<T*>(*	decode point: saved bytes (hero::load), the DC-proven int setters Fly/WalkOnWater, the int setup/index ids become the hero's enum-typed fields (docs/cleanup/casts.md)
+casts:static enum	src/Game/spells.cpp	*static_cast<ESpellId>(spell*	decode point: SpellID is the DC-proven int typedef of the spell interfaces; ESpellId-typed callees take the converted value (docs/cleanup/casts.md)
+casts:static enum	src/Game/spells.cpp	*static_cast<TWallTargetId>(*	int index over the wall-target domain (loop counter / chosen index) passed to get_wall_strength(TWallTargetId) (docs/cleanup/casts.md)
+casts:static enum	src/Game/ai_tactical.cpp	*static_cast<TWallTargetId>(i)*	int index over the wall-target domain passed to get_wall_strength(TWallTargetId) (docs/cleanup/casts.md)
+casts:static enum	src/Game/ai_player.cpp	*static_cast<type_building_id>(building)*	int index over the dwelling range of the building domain; the same counter indexes bitNumber[] and gDwellingType[] (docs/cleanup/casts.md)
+casts:static enum	src/Game/events.cpp	*static_cast<ESpellId>(spell + 1)*	enum loop increment: ESpellId has no operator++ in VC6-era C++ (docs/cleanup/casts.md)
+casts:static enum	src/Game/events.cpp	*static_cast<THeroID>(heroID);*	decode point: the prisoner's hero id is the cell's packed extraInfo int (docs/cleanup/casts.md)
+casts:static enum	src/Game/advmgr.cpp	*static_cast<TQuickCreatureWindow::TDisposition>(*	decode point: the monster disposition is a bit field of the cell's packed extraInfo (docs/cleanup/casts.md)
+casts:static enum	src/Game/remote.cpp	*static_cast<font::TColor>(colorIndex),*	decode point: CChatEdit's DC-proven int colorIndex parameter forwarded to textEntryWidget's font::TColor (docs/cleanup/casts.md)
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TTownType>(alignment);*	decode point: the HOMM3_RMG_HOTFIX branch stores the int town index the faction tally uses (docs/cleanup/casts.md)
+casts:static enum	src/Game/singleselectionwindow.cpp	*static_cast<ERmgWaterContent>(waterContent);*	decode point: the dialog's water-content selection is an int radio index (docs/cleanup/casts.md)
+casts:static enum	src/Game/singleselectionwindow.cpp	*static_cast<TTownType>(townIndex);*	decode point: the network player's int town index (docs/cleanup/casts.md)
+casts:static enum	src/Game/textscroller.cpp	*static_cast<widget::ECommands>(msg.codeX)*	decode point: a forwarded message's int codeX re-sent through send_message(ECommands, int) (docs/cleanup/casts.md)
 casts:reinterpret	*	*reinterpret_cast<const char*>(msg.extra)*	widget-message ABI: text and image commands decode the pointer in the native int extra field
 casts:reinterpret	*	*reinterpret_cast<int>(*	widget-message ABI: a text pointer travels in the message's int extra word (WIDGET_SET_TEXT and kin) (docs/cleanup/casts.md)
-casts:reinterpret	src/dxplay.cpp	*reinterpret_cast<void**>(&m_lp*	COM ABI: QueryInterface/CreateLobby/ConnectEx return the interface through void** (docs/cleanup/casts.md)
-casts:reinterpret	src/editor/MainFrame.cpp	*	Win32/MFC ABI: the profile's WINDOWPLACEMENT bytes (GetProfileBinary/WriteProfileBinary) and the TTN_NEEDTEXT NMHDR -> TOOLTIPTEXT notification (docs/cleanup/casts.md)
-casts:reinterpret	src/multiplayerwindow.cpp	*reinterpret_cast<const sockaddr*>(&address)*	Winsock bind accepts the IPv4 address through its generic sockaddr interface
-casts:reinterpret	src/gzinflatebuf.cpp	*reinterpret_cast<Bytef*>(*	zlib ABI: the stream buffers are char, z_stream's next_in/next_out are Bytef* (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/dxplay.cpp	*reinterpret_cast<void**>(&m_lp*	COM ABI: QueryInterface/CreateLobby/ConnectEx return the interface through void** (docs/cleanup/casts.md)
+casts:reinterpret	src/Editor/MainFrame.cpp	*	Win32/MFC ABI: the profile's WINDOWPLACEMENT bytes (GetProfileBinary/WriteProfileBinary) and the TTN_NEEDTEXT NMHDR -> TOOLTIPTEXT notification (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/multiplayerwindow.cpp	*reinterpret_cast<const sockaddr*>(&address)*	Winsock bind accepts the IPv4 address through its generic sockaddr interface
+casts:reinterpret	src/Game/gzinflatebuf.cpp	*reinterpret_cast<Bytef*>(*	zlib ABI: the stream buffers are char, z_stream's next_in/next_out are Bytef* (docs/cleanup/casts.md)
 casts:reinterpret	*RawStream.h	*reinterpret_cast<*char*>(&value)*	binary stream I/O: a scalar's bytes through streambuf sgetn/sputn (docs/cleanup/casts.md)
-casts:reinterpret	src/campaign_editor/CampaignDoc.cpp	*reinterpret_cast<char*>(&fileVersion)*	binary stream I/O: a scalar's bytes through istream::read (docs/cleanup/casts.md)
-casts:reinterpret	src/remote.cpp	*reinterpret_cast<CNetMsg[*]>(new char[[]destSize])*	variable-length network message: the CNetMsg header is laid over a raw byte allocation (docs/cleanup/casts.md)
-casts:reinterpret	src/viewwrld.cpp	*	float bit trick: the fast float-to-int rounding adds the 1.5*2^23 magic and reads the float's bits as long (docs/cleanup/casts.md)
-casts:reinterpret	src/bitmap16.cpp	*reinterpret_cast<*unsigned char*>(*	bitmap row addressing and copies use the full byte pitch or byte offset (docs/cleanup/casts.md)
-casts:reinterpret	src/bitmap16.cpp	*= reinterpret_cast<*unsigned short*>(	return from byte-pitch arithmetic to the 16-bit pixel row (docs/cleanup/casts.md)
-casts:reinterpret	src/winmgr.cpp	*reinterpret_cast<*unsigned char*>(*	bitmap row addressing and copies use the full byte pitch or byte offset (docs/cleanup/casts.md)
-casts:reinterpret	src/winmgr.cpp	*= reinterpret_cast<*unsigned short*>(	return from byte-pitch arithmetic to the 16-bit pixel row (docs/cleanup/casts.md)
-casts:reinterpret	src/winmgr.cpp	*= reinterpret_cast<*unsigned int*>(	FadeToBlack and FadeFromBlack read and write two pixels per dword, stepping rows by byte pitch (docs/cleanup/casts.md)
-casts:reinterpret	include/bitmap16.h	*	pixel rows: the row address is the byte base plus y * Pitch, viewed as 16-bit pixels (docs/cleanup/casts.md)
+casts:reinterpret	src/CampaignEditor/CampaignDoc.cpp	*reinterpret_cast<char*>(&fileVersion)*	binary stream I/O: a scalar's bytes through istream::read (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/remote.cpp	*reinterpret_cast<CNetMsg[*]>(new char[[]destSize])*	variable-length network message: the CNetMsg header is laid over a raw byte allocation (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/viewwrld.cpp	*	float bit trick: the fast float-to-int rounding adds the 1.5*2^23 magic and reads the float's bits as long (docs/cleanup/casts.md)
+casts:reinterpret	src/ResourceManager/bitmap16.cpp	*reinterpret_cast<*unsigned char*>(*	bitmap row addressing and copies use the full byte pitch or byte offset (docs/cleanup/casts.md)
+casts:reinterpret	src/ResourceManager/bitmap16.cpp	*= reinterpret_cast<*unsigned short*>(	return from byte-pitch arithmetic to the 16-bit pixel row (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/winmgr.cpp	*reinterpret_cast<*unsigned char*>(*	bitmap row addressing and copies use the full byte pitch or byte offset (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/winmgr.cpp	*= reinterpret_cast<*unsigned short*>(	return from byte-pitch arithmetic to the 16-bit pixel row (docs/cleanup/casts.md)
+casts:reinterpret	src/Game/winmgr.cpp	*= reinterpret_cast<*unsigned int*>(	FadeToBlack and FadeFromBlack read and write two pixels per dword, stepping rows by byte pitch (docs/cleanup/casts.md)
+casts:reinterpret	include/ResourceManager/bitmap16.h	*	pixel rows: the row address is the byte base plus y * Pitch, viewed as 16-bit pixels (docs/cleanup/casts.md)
 casts:static pointer	*	*static_cast<*void*>(*	byte views spelled through void*: pixel rows stepped by a byte pitch, net-message and file records read as bytes, the float rounding magic; the pair is the named form of the original C cast while reinterpret_cast only drains (docs/cleanup/casts.md)
 casts:static pointer	*	*	downcast to the known dynamic type behind a DC-proven base interface: widgets from GetWidget/parentWindow, windows from message.window, net messages selected by their message id, map objects and records by their type tag (docs/cleanup/casts.md)
 casts:static narrowing	*	*	width conversion into a DC-proven byte/short field, a file-format byte or a packed word: retail emits the truncating store; the cast states the width VC6 would otherwise warn about (docs/cleanup/casts.md)
@@ -172,212 +172,212 @@ casts:static int/long	*	*	floating-to-integer conversions retail calls __ftol fo
 casts:static floating	*	*	integer-to-floating promotion where retail computes in the FPU (fild) or in float precision; the cast fixes float versus double (docs/cleanup/casts.md)
 casts:static unsigned	*	*	signed-to-unsigned conversion retail compiles as an unsigned comparison, shift or division (jb/ja, shr), mostly a stream byte count against sizeof or a pixel coordinate (docs/cleanup/casts.md)
 casts:static class/typedef	*	*	conversions to the project's fixed-width and template typedefs (domains.h Enum/Storage, s32/s64, abstractfile.h T, LPCTSTR/HWND at MFC calls) (docs/cleanup/casts.md)
-casts:static void	include/va.h	*HOMM3_RELEASE_VERIFY*	the release-elided VERIFY evaluates and discards its expression (docs/cleanup/levers.md)
+casts:static void	include/Game/va.h	*HOMM3_RELEASE_VERIFY*	the release-elided VERIFY evaluates and discards its expression (docs/cleanup/levers.md)
 casts:dynamic	src/*editor/*	*	the editors' object model uses RTTI (their /GR profiles); dynamic_cast selects the map object, hero or bonus subclass (docs/cleanup/casts.md)
 casts:const	*	*	a const view passed to an interface the native symbols give non-const (hero/army/town members, char* text tables, C and MFC APIs taking non-const pointers) (docs/cleanup/casts.md)
-casts:static enum	src/newgame.cpp	*static_cast<TTownType>(i);*	int index over the town-type domain, tested against the legal-alignment bit mask (docs/cleanup/casts.md)
-casts:static enum	src/sacrifice_window.cpp	*static_cast<TArtifactSlot>(slot)*	the window keeps a long slot index where Dreamcast's update_slot, artifact_click and pick_up_artifact take TArtifactSlot (DC 0x125b3c, 0x1262e4, 0x1261e4); typing them moves this conversion to the two long slot loops of update_all_slots and all_artifacts (left to the matching lane's interface recovery)
-locals	src/advmgr.cpp	*tempCell*	the Dreamcast local name in advManager::ScanForHeroOrBoat: an original spelling, not a slot holder
-locals	src/advmgr.cpp	*tempId*	the Dreamcast local name in advManager::ProcessMapSelect2: an original spelling, not a slot holder
-locals	src/advmgr.cpp	*tempText*	the Dreamcast local name in advManager::QuickInfo, advManager::SetRolloverText, set_witch_hut_help_text: an original spelling, not a slot holder
-locals	src/cursor.cpp	*dummy1*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
-locals	src/cursor.cpp	*dummy2*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
-locals	src/drawing.cpp	*dummy*	the Dreamcast local name in combatManager::ComputeExtent: an original spelling, not a slot holder
-locals	src/drawing.cpp	*temp_limit_data*	the Dreamcast local name in combatManager::DrawCreatureAlpha: an original spelling, not a slot holder
-locals	src/events.cpp	*tempArmies*	the Dreamcast local name in advManager::CombatMonsterEvent: an original spelling, not a slot holder
-locals	src/events.cpp	*tempNumTroops*	the Dreamcast local name in advManager::CombatMonsterEvent: an original spelling, not a slot holder
-locals	src/game.cpp	*tempCell*	the Dreamcast local name in game::InitRandomArtifacts, game::PerMonth, game::ProcessOnMapTowns, game::ProcessRandomObjects, game::RandomizeEvents, game::RandomizeHolyGrail, game:: an original spelling, not a slot holder
-locals	src/game.cpp	*tempName*	the Dreamcast local name in StartAITheme: an original spelling, not a slot holder
-locals	src/game.cpp	*tempSprite*	the Dreamcast local name in game::ConvertObject: an original spelling, not a slot holder
-locals	src/game.cpp	*tempText*	the Dreamcast local name in game::ConvertObject: an original spelling, not a slot holder
-locals	src/game.cpp	*tempTown*	the Dreamcast local name in playerData::BuildingsOwned: an original spelling, not a slot holder
-locals	src/kb.cpp	*unused*	the Dreamcast local name in oldmain: an original spelling, not a slot holder
-locals	src/mapcell.cpp	*dummy*	the Dreamcast local name in NewfullMap::readObjectType: an original spelling, not a slot holder
-locals	src/mapcell.cpp	*tempGenerator*	the Dreamcast local name in NewfullMap::readGeneratorData: an original spelling, not a slot holder
-locals	src/mapcell.cpp	*tempMine*	the Dreamcast local name in NewfullMap::readAbandonedMineData, NewfullMap::readMineData: an original spelling, not a slot holder
-locals	src/mapcell.cpp	*tempSign*	the Dreamcast local name in NewfullMap::readSignData: an original spelling, not a slot holder
-locals	src/mapcell.cpp	*tempText*	the Dreamcast local name in NewfullMap::readHeroData: an original spelling, not a slot holder
-locals	src/mapcell.cpp	*tempTown*	the Dreamcast local name in NewfullMap::readTownData: an original spelling, not a slot holder
-locals	src/scenarioinfo.cpp	*tempName*	the Dreamcast local name in CScenarioInfoDlg::CScenarioInfoDlg: an original spelling, not a slot holder
-locals	src/singleselectionwindow.cpp	*tempBack*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
-locals	src/singleselectionwindow.cpp	*tempName*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
-locals	src/singleselectionwindow.cpp	*tempText*	the Dreamcast local name in SaveValid, SavedGameExists, TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
-locals	src/winmgr.cpp	*tempRect*	the Dreamcast local name in heroWindowManager::BlitToScreenWithPointer, heroWindowManager::Open: an original spelling, not a slot holder
-bool-returns	src/advmgr.cpp	*advManager::InMapArea(*	Dreamcast public ?InMapArea@advManager@@QAAHHH@Z returns int (H): the interface is int
-bool-returns	src/advmgr.cpp	*advManager::ProcessKeyPress(*	Dreamcast public ?ProcessKeyPress@advManager@@QAAHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z returns int (H): the interface is int
-bool-returns	src/advmgr.cpp	*advManager::MouseInScrollZone(*	Dreamcast public ?MouseInScrollZone@advManager@@QAAHXZ returns int (H): the interface is int
-bool-returns	src/advmgr.cpp	*MapExtraPosAndAdjacentsSet(*	Dreamcast public ?MapExtraPosAndAdjacentsSet@@YAHHHHE@Z returns int (H): the interface is int
-bool-returns	src/ai_player.cpp	*can_take_town(*	Dreamcast file-static can_take_town at 0x2dc00 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/ai_player.cpp	*check_move_spell(*	Dreamcast file-static check_move_spell at 0x34508 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/ai_player.cpp	*attempt_teleport(*	Dreamcast file-static attempt_teleport at 0x34630 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/ai_player.cpp	*get_map_shipyard(*	Dreamcast file-static get_map_shipyard at 0x35888 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/ai_player.cpp	*add_artifact(*	Dreamcast file-static add_artifact at 0x37898 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/ai_tactical.cpp	*spellIsExpertOnMagicTerrain(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/army.cpp	*army::CanFit(*	Dreamcast public ?CanFit@army@@QBAHHHPAH@Z returns int (H): the interface is int
-bool-returns	src/army.cpp	*army::castEnchanterSpell(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/armygrp.cpp	*armyGroup::CanJoin(*	Dreamcast public ?CanJoin@armyGroup@@QBAHH@Z returns int (H): the interface is int
-bool-returns	src/armygrp.cpp	*armyGroup::Add(*	Dreamcast public ?Add@armyGroup@@QAAHHHH@Z returns int (H): the interface is int
-bool-returns	src/campaignmovie.cpp	*initializeCampaignMovieTraitsTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/campaignmusic.cpp	*initializeCampaignMusicTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/castle.cpp	*CanBuy(*	Dreamcast public ?CanBuy@@YAHPBVtown@@H@Z returns int (H): the interface is int
-bool-returns	src/cmbtmgr.cpp	*combatManager::CheckApplyBadMorale(*	Dreamcast public ?CheckApplyBadMorale@combatManager@@QAAHHH@Z returns int (H): the interface is int
-bool-returns	src/cmbtmgr.cpp	*combatManager::applyAzureDragonFear(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/cmbtmgr.cpp	*combatManager::ShotIsThroughWall(*	Dreamcast public ?ShotIsThroughWall@combatManager@@QBAHHHH@Z returns int (H); Complete clears only AL at 0x004675f3 and callers 0x0043bac3 and 0x00443c79 test AL. Windows specifies a byte result; its exact source spelling is unknown.
-bool-returns	src/cmbtmgr.cpp	*combatManager::applyMoatDamage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/combatwindow.cpp	*TCombatWindow::scroll_up(*	Dreamcast public ?scroll_up@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
-bool-returns	src/combatwindow.cpp	*TCombatWindow::scroll_down(*	Dreamcast public ?scroll_down@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
-bool-returns	src/command.cpp	*combatManager::CheckSetMouseDirection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/command.cpp	*combatManager::CheckWin(*	Dreamcast public ?CheckWin@combatManager@@QAAHPAUmessage@@@Z returns int (H): the interface is int
-bool-returns	src/command.cpp	*combatManager::DoSurrender(*	Dreamcast public ?DoSurrender@combatManager@@QAAHXZ returns int (H): the interface is int
-bool-returns	src/cursor.cpp	*advManager::GetMoveShowIt(*	Dreamcast public ?GetMoveShowIt@advManager@@QAAHPAVhero@@H@Z returns int (H): the interface is int
-bool-returns	src/cursor.cpp	*advManager::ValidMove(*	Dreamcast public ?ValidMove@advManager@@QAAHPBVhero@@HH_N@Z returns int (H): the interface is int
-bool-returns	src/customcampaignwindow.cpp	*TCustomCampaignWindow::OnWidgetDeselect(*	Override of CHeroWindowEx::OnWidgetDeselect(int, bool&); its original ?OnWidgetDeselect@CHeroWindowEx@@MAAHHAA_N@Z returns int.
-bool-returns	src/drawing.cpp	*combatManager::DrawArcher(*	Dreamcast public ?DrawArcher@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawCreature(*	Dreamcast public ?DrawCreature@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@H_NH@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawCreatureAlpha(*	Dreamcast public ?DrawCreatureAlpha@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_NH@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawCombatHero(*	Dreamcast public ?DrawCombatHero@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawSpellEffect(*	Dreamcast public ?DrawSpellEffect@combatManager@@QAAHPBVCSprite@@HHH_N1@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawSpriteObject(*	Dreamcast public ?DrawSpriteObject@combatManager@@QAAHPBVCSprite@@HHH_N@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawWall(*	Dreamcast public ?DrawWall@combatManager@@QAAHPBVBitmap816@@HHHHHH@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawObject(*	Dreamcast public ?DrawObject@combatManager@@QAAHPBVBitmap816@@HH@Z returns int (H): the interface is int
-bool-returns	src/drawing.cpp	*combatManager::DrawMoatOverlay(*	Dreamcast public ?DrawMoatOverlay@combatManager@@QAAHH@Z returns int (H): the interface is int
-bool-returns	src/events.cpp	*advManager::CreatureBankEvent(*	Dreamcast public ?CreatureBankEvent@advManager@@AAAHPAVhero@@PAVNewmapCell@@PADUtype_point@@_N@Z returns int (H): the interface is int
-bool-returns	src/findpath.cpp	*GetTerrainCost(*	Dreamcast public ?GetTerrainCost@@YAHPAVhero@@Utype_point@@HH@Z returns int (H): the interface is int
-bool-returns	src/forcefeedback.cpp	*initImmMouse(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/forcefeedback.cpp	*playImmEffect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/game.cpp	*game::LoadGame(*	Dreamcast public ?LoadGame@game@@QAAHPBDHH@Z returns int (H): the interface is int
-bool-returns	src/game.cpp	*game::NewMap(*	Complete initializer taking two paths returns a byte. Dreamcast ?NewMap@game@@QAAXPADPAW4THeroID@@@Z returns void and has a different parameter list.
-bool-returns	src/game.cpp	*game::TransmitSaveGame(*	Dreamcast public ?TransmitSaveGame@game@@QAAHHH_N0@Z returns int (H): the interface is int
-bool-returns	src/game.cpp	*game::ReceiveSaveGame(*	Dreamcast public ?ReceiveSaveGame@game@@QAAHHHH_N0@Z returns int (H): the interface is int
-bool-returns	src/hero.cpp	*hero::GiveArtifact(*	Dreamcast ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z returns void. Complete adds a placement result, sets AL at 0x004e3399, and callers 0x0046a0f8 and 0x00487b41 test AL. Its exact source spelling is unknown.
-bool-returns	src/hero.cpp	*initialize_move_constants(*	Dreamcast file-static initialize_move_constants at 0xca7e8 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/hero.cpp	*hero::HasArtifact(*	Dreamcast public ?HasArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d91e1/0x004d91e8 and caller 0x0040254e tests AL. Windows specifies a byte result; its exact source spelling is unknown.
-bool-returns	src/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldingArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d9252 and the recursive caller tests AL at 0x004d9244. Windows specifies a byte result; its exact source spelling is unknown.
-bool-returns	src/hero.cpp	*HeroView(*	Dreamcast public ?HeroView@@YAHHHH_N@Z returns int (H): the interface is int
-bool-returns	src/hero.cpp	*hero::canEquipArtifactInEmptySlot(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/hero.cpp	*hero::GetMobility(*	Dreamcast public ?GetMobility@hero@@QBAHXZ returns int (H): the interface is int
-bool-returns	src/hiscore.cpp	virtual int OnWidgetDeselect(int id, bool& bExitFlag)	Dreamcast public ?OnWidgetDeselect@CHSInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
-bool-returns	src/inputmgr.cpp	*KeyboardMessageHandler(*	Dreamcast public ?KeyboardMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
-bool-returns	src/inputmgr.cpp	*MouseMessageHandler(*	Dreamcast public ?MouseMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
-bool-returns	src/kb.cpp	*EarlySetup(*	Dreamcast public ?EarlySetup@@YAHXZ returns int (H): the interface is int
-bool-returns	src/kb.cpp	*DoNewGame(*	Dreamcast file-static DoNewGame at 0xe130c has CodeView result 0x74 (int).
-bool-returns	src/kb.cpp	*DoCampaignWindow(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/kb.cpp	*DoSinglePlayerWindow(*	Dreamcast file-static DoSinglePlayerWindow at 0xe1630 has CodeView result 0x74 (int).
-bool-returns	src/kb.cpp	*DoMultiPlayerWindow(*	Dreamcast file-static DoMultiPlayerWindow at 0xe1740 has CodeView result 0x74 (int).
-bool-returns	src/kb.cpp	*DoLoadGame(*	Dreamcast file-static DoLoadGame at 0xe1778 has CodeView result 0x74 (int).
-bool-returns	src/kb.cpp	*PickLoadGame(*	Dreamcast file-static PickLoadGame at 0xe1950 has CodeView result 0x74 (int).
-bool-returns	src/kb.cpp	*GameUnsaved(*	Dreamcast public ?GameUnsaved@@YAHXZ returns int (H): the interface is int
-bool-returns	src/kb.cpp	*HandleAppSpecificMenuCommands(*	Dreamcast public ?HandleAppSpecificMenuCommands@@YAHH@Z returns int (H): the interface is int
-bool-returns	src/kbwin.cpp	*AppInit(*	Dreamcast file-static AppInit at 0xe7d20 has CodeView result 0x74 (int).
-bool-returns	src/lodfile.cpp	*LODFile::open(*	Dreamcast public ?open@LODFile@@QAAHPBDH@Z returns int (H): the interface is int
-bool-returns	src/misc.cpp	*IsCDDrive(*	Dreamcast public ?IsCDDrive@@YAHH@Z returns int (H): the interface is int
-bool-returns	src/multiplayerwindow.cpp	*CMPInputDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CMPInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
-bool-returns	src/multiplayerwindow.cpp	*CHotSeatDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CHotSeatDlg@@UAAHHAA_N@Z returns int (H): the interface is int
-bool-returns	src/netmsg.cpp	*t_complex_net_message::sendToDPID(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/netmsg.cpp	*t_complex_net_message::send(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/netmsg.cpp	*t_complex_net_message::readMessage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/overview.cpp	*game::ProcessIconSelect(*	Dreamcast public ?ProcessIconSelect@game@@QAAHH_N@Z returns int (H): the interface is int
-bool-returns	src/path.cpp	*army::ValidAttack(*	Dreamcast public ?ValidAttack@army@@QBAHHHHHPAH@Z returns int (H): the interface is int
-bool-returns	src/philai.cpp	*should_garrison_town(*	Dreamcast file-static should_garrison_town at 0x10e298 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/philai.cpp	*wants_skill(*	Dreamcast file-static wants_skill at 0x113ae4 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/puzzlewindow.cpp	*mark_AI_puzzle(*	Dreamcast file-static mark_AI_puzzle at 0x115838 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/rmg.cpp	*type_random_map::hasConnectedOutline(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map::isPlacementBlocked(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map::canPlaceObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*TRmgZone::canConnect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_key_tent::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*t_quest_artifact::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*TRmgTreasureGroup::objectsAllowEntrances(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*TRmgTreasureGroup::addGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*TRmgTreasureGroup::canFitObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*TRmgTreasureGroup::tryAddObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::canPlaceZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::createGroundConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::canPlaceShipyard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::createShipyardConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::createSubterraneanGate(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeObjectInZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeMonolithBorderGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::tryPlacePrimaryTown(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeMineSite(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::tryPlaceMine(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::assembleTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::canPlaceTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::generate(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeQuestGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeSeerHutForArtifact(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg.cpp	*type_random_map_generator::placeKeyTentGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/rmg_voronoi.cpp	*TRmgHalfEdge::isPointOnSegment(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/search.cpp	*check_summon_boat(*	Dreamcast file-static check_summon_boat at 0x12bedc has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/seerhut.cpp	*type_quest::hasExpired(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_experience_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_skill_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_monster_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_artifact_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_creature_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_resource_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_be_hero_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/seerhut.cpp	*type_belong_to_player_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/singleselectionwindow.cpp	*HasNonRandomHero(*	Dreamcast file-static HasNonRandomHero at 0x12fe84 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/singleselectionwindow.cpp	*HasRandomHero(*	Dreamcast file-static HasRandomHero at 0x12feb0 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::write(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::write(*	Complete virtual writer at 0x577a30 returns the byte success result of the header save; t_complex_net_message has the same byte-wide contract throughout its writers. DC record 0x2547 has no corresponding write method to distinguish bool from unsigned char
-bool-returns	src/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/singleselectionwindow.cpp	*TSingleSelectionWindow::generateRandomMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/text.cpp	*initializeTentColorText(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/town.cpp	*town::HasGarrison(*	Dreamcast public ?HasGarrison@town@@QAAHXZ returns int (H): the interface is int
-bool-returns	src/town.cpp	*check_shipyard_square(*	Dreamcast file-static check_shipyard_square at 0x167f68 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/townmgr.cpp	*townManager::BuyBuild(*	Dreamcast public ?BuyBuild@townManager@@QAAHHHH@Z returns int (H): the interface is int
-bool-returns	src/townmgr.cpp	*DoTavern(*	Dreamcast file-static DoTavern at 0x17ad8c has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/university_window.cpp	*type_university_window::cancel_click(*	Dreamcast public ?cancel_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
-bool-returns	src/university_window.cpp	*type_university_window::purchase_click(*	Dreamcast public ?purchase_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
-bool-returns	src/victorylossconditions.cpp	*VictoryConditionStruct::checkForTimeSurvival(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/victorylossconditions.cpp	*LossConditionStruct::heroKilled(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/viewwrld.cpp	*viewWorldSurfaceHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/viewwrld.cpp	*viewWorldUndergroundHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	include/csprite.h	*IsValidSeq(*	Dreamcast public ?IsValidSeq@CSprite@@QBAHH@Z returns int (H): the interface is int
-bool-returns	include/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	include/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	include/rmg.h	*isPassable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-varargs:va_start	src/artifact.cpp	va_start(slots, count);	0x44c720 reads count at [ebp+0xc] and walks slot indices from [ebp+0x10] for the slot-table initializer
-varargs:va_start	src/artifact.cpp	va_start(components, count);	0x44c830 walks the counted tail of component IDs for the combination-artifact initializer
-varargs:va_start	src/misc.cpp	va_start(arguments, format);	Dreamcast format_string's public ends in PBDZZ (const char*, ...); vsprintf consumes the list
-varargs:va_start	src/remote.cpp	va_start(args, cChatMsg);	the five CChatManager publics named in docs/cleanup/varargs.md have the Dreamcast signature QAAXPBDZZ and pass the tail to vsprintf
-varargs:va_start	include/editor/FormattedString.h	va_start(argList, lpszFormat);	h3maped 0x402f00 passes [ebp+0x10] by address with the format at [ebp+0xc] to CString::FormatV
-varargs:va_start	include/editor/FormattedStdString.h	va_start(args, format);	h3maped 0x43e6ae passes [ebp+0x10] by address with the format at [ebp+0xc] to _formatV
-this-arithmetic	src/diff.cpp	return static_cast<unsigned char*>(static_cast<void*>(this + 1));	CDiffFile::GetData advances past the serialized four-byte size to the payload in the same allocation (DC 0x0822e4)
-this-arithmetic	src/editor/ToolkitBase.cpp	WORD* items() { return (WORD*)(this + 1); }	the RT_TOOLBAR button IDs follow the four-WORD header; _loadToolBar reads m_itemCount IDs from LockResource's buffer
-negative-offsets	src/bitmap16.cpp	color = s[[]-[1-4]];	GrabAndBlur samples up to four pixels left: the interior path tests the full radius and the edge path tests each horizontal coordinate (DC 0x051f88)
-negative-offsets	src/textresource.cpp	while (end > *it && end[[]-1] == )	the text resource trims trailing tabs in both field forms; end > *it guards the preceding byte
-negative-offsets	src/textresource.cpp	next[[]-1] = 0;	the spreadsheet reader skips the opening quote, scans to the delimiter and terminates the quoted field in the preceding byte
-negative-offsets	src/townmgr.cpp	namePos[[]-1] = ;	set_prerequisite_text writes a line break in the separator preceding a building name; the first name follows the heading and later names follow the separator
-negative-offsets	src/window.cpp	widget* found = it[[]-1];	findWidgetPtr visits widgets from front to back in draw order by scanning the vector from end(), testing it != begin() before each read
-dead-declarations	include/army.h	void ResetPath();	Dreamcast army field list, type 0x1fec: public void ResetPath()
-dead-declarations	include/army.h	int ValidRange(int destIndex);	Dreamcast army field list, type 0x1ff4: public int ValidRange(int)
-dead-declarations	include/army.h	void DoHydraAttack(int direction);	Dreamcast army field list, type 0x1ff9: private void DoHydraAttack(int)
-dead-declarations	include/campaignbrief.h	void ShowTerritorySmacker(unsigned char evilPost);	Dreamcast TCampaignBrief field list, type 0x444b: private member, distinct from the file-scope function
-dead-declarations	include/game.h	const char* GetCode() const;	Dreamcast TCheatCode field list, type 0x3dcb: public const char* GetCode() const
-dead-declarations	include/seerhut.h	static void SetRandomName(TSeerHut& thisHut);	Dreamcast TSeerHut field list, type 0x2657, and its static member body at 0x12d084
-dead-declarations	include/spellbookwindow.h	int GetPage() const;	Dreamcast TSpellbookWindow field list, type 0x1ef4: public int GetPage() const
-names:APP_MENU_COMBAT_ORDINAL_B79E	src/kb.cpp	case APP_MENU_COMBAT_ORDINAL_B79E:	Neither pinned Windows menu resource 113 names command 47006; the Complete jump table sends this slot directly to the return. Omitting its empty case changes the exact handler at 0x4f4350 to 97.77%.
-locals:unusedText	src/adventuremapwindow.cpp	std::string unusedText;	The 0x401510 constructor has this string lifetime across its portrait-widget loops. Removing it changes the exact retail constructor to 75.40%. The Dreamcast constructor only records this.
-locals:temp	src/advmgr.cpp	unsigned long temp = trigger_cell->get_map_extraInfo();	The Dreamcast UpdateRadar local is named temp.
-locals:temp_limits	src/drawing.cpp	SLimitData temp_limits;	Dreamcast DrawFrame records SLimitData temp_limits at the empty default construction.
-locals:temp_right_player	src/events.cpp	int temp_right_player;	Dreamcast DoCombat gives the right-player output in this call the name temp_right_player.
-locals:tempObjTypeTable	src/editor/GameMap.cpp	vector<TObjectType> tempObjTypeTable;	The Loki map editor assertion typeID < tempObjTypeTable.size() names the table used to look up each serialized object type.
-locals:temp	src/game.cpp	hero* temp = *	Dreamcast NextPlayer names its hero pointer temp in the mobility updates.
-locals:temp	src/game.cpp	unsigned char* temp =	Dreamcast ReceiveSaveGame names its replacement receive buffer temp.
-locals:temp	src/kb.cpp	char temp*;	Dreamcast CongratsWait names the score-display buffer temp.
-locals:temp	src/singleselectionwindow.cpp	widget* temp = GetWidget(101);	Dreamcast SetCurrentMap names this widget pointer temp.
+casts:static enum	src/Game/newgame.cpp	*static_cast<TTownType>(i);*	int index over the town-type domain, tested against the legal-alignment bit mask (docs/cleanup/casts.md)
+casts:static enum	src/Game/sacrifice_window.cpp	*static_cast<TArtifactSlot>(slot)*	the window keeps a long slot index where Dreamcast's update_slot, artifact_click and pick_up_artifact take TArtifactSlot (DC 0x125b3c, 0x1262e4, 0x1261e4); typing them moves this conversion to the two long slot loops of update_all_slots and all_artifacts (left to the matching lane's interface recovery)
+locals	src/Game/advmgr.cpp	*tempCell*	the Dreamcast local name in advManager::ScanForHeroOrBoat: an original spelling, not a slot holder
+locals	src/Game/advmgr.cpp	*tempId*	the Dreamcast local name in advManager::ProcessMapSelect2: an original spelling, not a slot holder
+locals	src/Game/advmgr.cpp	*tempText*	the Dreamcast local name in advManager::QuickInfo, advManager::SetRolloverText, set_witch_hut_help_text: an original spelling, not a slot holder
+locals	src/Game/cursor.cpp	*dummy1*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
+locals	src/Game/cursor.cpp	*dummy2*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
+locals	src/Game/drawing.cpp	*dummy*	the Dreamcast local name in combatManager::ComputeExtent: an original spelling, not a slot holder
+locals	src/Game/drawing.cpp	*temp_limit_data*	the Dreamcast local name in combatManager::DrawCreatureAlpha: an original spelling, not a slot holder
+locals	src/Game/events.cpp	*tempArmies*	the Dreamcast local name in advManager::CombatMonsterEvent: an original spelling, not a slot holder
+locals	src/Game/events.cpp	*tempNumTroops*	the Dreamcast local name in advManager::CombatMonsterEvent: an original spelling, not a slot holder
+locals	src/Game/game.cpp	*tempCell*	the Dreamcast local name in game::InitRandomArtifacts, game::PerMonth, game::ProcessOnMapTowns, game::ProcessRandomObjects, game::RandomizeEvents, game::RandomizeHolyGrail, game:: an original spelling, not a slot holder
+locals	src/Game/game.cpp	*tempName*	the Dreamcast local name in StartAITheme: an original spelling, not a slot holder
+locals	src/Game/game.cpp	*tempSprite*	the Dreamcast local name in game::ConvertObject: an original spelling, not a slot holder
+locals	src/Game/game.cpp	*tempText*	the Dreamcast local name in game::ConvertObject: an original spelling, not a slot holder
+locals	src/Game/game.cpp	*tempTown*	the Dreamcast local name in playerData::BuildingsOwned: an original spelling, not a slot holder
+locals	src/Game/kb.cpp	*unused*	the Dreamcast local name in oldmain: an original spelling, not a slot holder
+locals	src/Game/mapcell.cpp	*dummy*	the Dreamcast local name in NewfullMap::readObjectType: an original spelling, not a slot holder
+locals	src/Game/mapcell.cpp	*tempGenerator*	the Dreamcast local name in NewfullMap::readGeneratorData: an original spelling, not a slot holder
+locals	src/Game/mapcell.cpp	*tempMine*	the Dreamcast local name in NewfullMap::readAbandonedMineData, NewfullMap::readMineData: an original spelling, not a slot holder
+locals	src/Game/mapcell.cpp	*tempSign*	the Dreamcast local name in NewfullMap::readSignData: an original spelling, not a slot holder
+locals	src/Game/mapcell.cpp	*tempText*	the Dreamcast local name in NewfullMap::readHeroData: an original spelling, not a slot holder
+locals	src/Game/mapcell.cpp	*tempTown*	the Dreamcast local name in NewfullMap::readTownData: an original spelling, not a slot holder
+locals	src/Game/scenarioinfo.cpp	*tempName*	the Dreamcast local name in CScenarioInfoDlg::CScenarioInfoDlg: an original spelling, not a slot holder
+locals	src/Game/singleselectionwindow.cpp	*tempBack*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
+locals	src/Game/singleselectionwindow.cpp	*tempName*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
+locals	src/Game/singleselectionwindow.cpp	*tempText*	the Dreamcast local name in SaveValid, SavedGameExists, TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
+locals	src/Game/winmgr.cpp	*tempRect*	the Dreamcast local name in heroWindowManager::BlitToScreenWithPointer, heroWindowManager::Open: an original spelling, not a slot holder
+bool-returns	src/Game/advmgr.cpp	*advManager::InMapArea(*	Dreamcast public ?InMapArea@advManager@@QAAHHH@Z returns int (H): the interface is int
+bool-returns	src/Game/advmgr.cpp	*advManager::ProcessKeyPress(*	Dreamcast public ?ProcessKeyPress@advManager@@QAAHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z returns int (H): the interface is int
+bool-returns	src/Game/advmgr.cpp	*advManager::MouseInScrollZone(*	Dreamcast public ?MouseInScrollZone@advManager@@QAAHXZ returns int (H): the interface is int
+bool-returns	src/Game/advmgr.cpp	*MapExtraPosAndAdjacentsSet(*	Dreamcast public ?MapExtraPosAndAdjacentsSet@@YAHHHHE@Z returns int (H): the interface is int
+bool-returns	src/Game/ai_player.cpp	*can_take_town(*	Dreamcast file-static can_take_town at 0x2dc00 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/ai_player.cpp	*check_move_spell(*	Dreamcast file-static check_move_spell at 0x34508 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/ai_player.cpp	*attempt_teleport(*	Dreamcast file-static attempt_teleport at 0x34630 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/ai_player.cpp	*get_map_shipyard(*	Dreamcast file-static get_map_shipyard at 0x35888 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/ai_player.cpp	*add_artifact(*	Dreamcast file-static add_artifact at 0x37898 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/ai_tactical.cpp	*spellIsExpertOnMagicTerrain(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/army.cpp	*army::CanFit(*	Dreamcast public ?CanFit@army@@QBAHHHPAH@Z returns int (H): the interface is int
+bool-returns	src/Game/army.cpp	*army::castEnchanterSpell(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/armygrp.cpp	*armyGroup::CanJoin(*	Dreamcast public ?CanJoin@armyGroup@@QBAHH@Z returns int (H): the interface is int
+bool-returns	src/Game/armygrp.cpp	*armyGroup::Add(*	Dreamcast public ?Add@armyGroup@@QAAHHHH@Z returns int (H): the interface is int
+bool-returns	src/Game/campaignmovie.cpp	*initializeCampaignMovieTraitsTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/campaignmusic.cpp	*initializeCampaignMusicTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/castle.cpp	*CanBuy(*	Dreamcast public ?CanBuy@@YAHPBVtown@@H@Z returns int (H): the interface is int
+bool-returns	src/Game/cmbtmgr.cpp	*combatManager::CheckApplyBadMorale(*	Dreamcast public ?CheckApplyBadMorale@combatManager@@QAAHHH@Z returns int (H): the interface is int
+bool-returns	src/Game/cmbtmgr.cpp	*combatManager::applyAzureDragonFear(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/cmbtmgr.cpp	*combatManager::ShotIsThroughWall(*	Dreamcast public ?ShotIsThroughWall@combatManager@@QBAHHHH@Z returns int (H); Complete clears only AL at 0x004675f3 and callers 0x0043bac3 and 0x00443c79 test AL. Windows specifies a byte result; its exact source spelling is unknown.
+bool-returns	src/Game/cmbtmgr.cpp	*combatManager::applyMoatDamage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/combatwindow.cpp	*TCombatWindow::scroll_up(*	Dreamcast public ?scroll_up@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/Game/combatwindow.cpp	*TCombatWindow::scroll_down(*	Dreamcast public ?scroll_down@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/Game/command.cpp	*combatManager::CheckSetMouseDirection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/command.cpp	*combatManager::CheckWin(*	Dreamcast public ?CheckWin@combatManager@@QAAHPAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/Game/command.cpp	*combatManager::DoSurrender(*	Dreamcast public ?DoSurrender@combatManager@@QAAHXZ returns int (H): the interface is int
+bool-returns	src/Game/cursor.cpp	*advManager::GetMoveShowIt(*	Dreamcast public ?GetMoveShowIt@advManager@@QAAHPAVhero@@H@Z returns int (H): the interface is int
+bool-returns	src/Game/cursor.cpp	*advManager::ValidMove(*	Dreamcast public ?ValidMove@advManager@@QAAHPBVhero@@HH_N@Z returns int (H): the interface is int
+bool-returns	src/Game/customcampaignwindow.cpp	*TCustomCampaignWindow::OnWidgetDeselect(*	Override of CHeroWindowEx::OnWidgetDeselect(int, bool&); its original ?OnWidgetDeselect@CHeroWindowEx@@MAAHHAA_N@Z returns int.
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawArcher(*	Dreamcast public ?DrawArcher@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawCreature(*	Dreamcast public ?DrawCreature@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@H_NH@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawCreatureAlpha(*	Dreamcast public ?DrawCreatureAlpha@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_NH@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawCombatHero(*	Dreamcast public ?DrawCombatHero@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawSpellEffect(*	Dreamcast public ?DrawSpellEffect@combatManager@@QAAHPBVCSprite@@HHH_N1@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawSpriteObject(*	Dreamcast public ?DrawSpriteObject@combatManager@@QAAHPBVCSprite@@HHH_N@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawWall(*	Dreamcast public ?DrawWall@combatManager@@QAAHPBVBitmap816@@HHHHHH@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawObject(*	Dreamcast public ?DrawObject@combatManager@@QAAHPBVBitmap816@@HH@Z returns int (H): the interface is int
+bool-returns	src/Game/drawing.cpp	*combatManager::DrawMoatOverlay(*	Dreamcast public ?DrawMoatOverlay@combatManager@@QAAHH@Z returns int (H): the interface is int
+bool-returns	src/Game/events.cpp	*advManager::CreatureBankEvent(*	Dreamcast public ?CreatureBankEvent@advManager@@AAAHPAVhero@@PAVNewmapCell@@PADUtype_point@@_N@Z returns int (H): the interface is int
+bool-returns	src/Game/findpath.cpp	*GetTerrainCost(*	Dreamcast public ?GetTerrainCost@@YAHPAVhero@@Utype_point@@HH@Z returns int (H): the interface is int
+bool-returns	src/Game/forcefeedback.cpp	*initImmMouse(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/forcefeedback.cpp	*playImmEffect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/game.cpp	*game::LoadGame(*	Dreamcast public ?LoadGame@game@@QAAHPBDHH@Z returns int (H): the interface is int
+bool-returns	src/Game/game.cpp	*game::NewMap(*	Complete initializer taking two paths returns a byte. Dreamcast ?NewMap@game@@QAAXPADPAW4THeroID@@@Z returns void and has a different parameter list.
+bool-returns	src/Game/game.cpp	*game::TransmitSaveGame(*	Dreamcast public ?TransmitSaveGame@game@@QAAHHH_N0@Z returns int (H): the interface is int
+bool-returns	src/Game/game.cpp	*game::ReceiveSaveGame(*	Dreamcast public ?ReceiveSaveGame@game@@QAAHHHH_N0@Z returns int (H): the interface is int
+bool-returns	src/Game/hero.cpp	*hero::GiveArtifact(*	Dreamcast ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z returns void. Complete adds a placement result, sets AL at 0x004e3399, and callers 0x0046a0f8 and 0x00487b41 test AL. Its exact source spelling is unknown.
+bool-returns	src/Game/hero.cpp	*initialize_move_constants(*	Dreamcast file-static initialize_move_constants at 0xca7e8 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/hero.cpp	*hero::HasArtifact(*	Dreamcast public ?HasArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d91e1/0x004d91e8 and caller 0x0040254e tests AL. Windows specifies a byte result; its exact source spelling is unknown.
+bool-returns	src/Game/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldingArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d9252 and the recursive caller tests AL at 0x004d9244. Windows specifies a byte result; its exact source spelling is unknown.
+bool-returns	src/Game/hero.cpp	*HeroView(*	Dreamcast public ?HeroView@@YAHHHH_N@Z returns int (H): the interface is int
+bool-returns	src/Game/hero.cpp	*hero::canEquipArtifactInEmptySlot(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/hero.cpp	*hero::GetMobility(*	Dreamcast public ?GetMobility@hero@@QBAHXZ returns int (H): the interface is int
+bool-returns	src/Game/hiscore.cpp	virtual int OnWidgetDeselect(int id, bool& bExitFlag)	Dreamcast public ?OnWidgetDeselect@CHSInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/Game/inputmgr.cpp	*KeyboardMessageHandler(*	Dreamcast public ?KeyboardMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
+bool-returns	src/Game/inputmgr.cpp	*MouseMessageHandler(*	Dreamcast public ?MouseMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
+bool-returns	src/Game/kb.cpp	*EarlySetup(*	Dreamcast public ?EarlySetup@@YAHXZ returns int (H): the interface is int
+bool-returns	src/Game/kb.cpp	*DoNewGame(*	Dreamcast file-static DoNewGame at 0xe130c has CodeView result 0x74 (int).
+bool-returns	src/Game/kb.cpp	*DoCampaignWindow(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/kb.cpp	*DoSinglePlayerWindow(*	Dreamcast file-static DoSinglePlayerWindow at 0xe1630 has CodeView result 0x74 (int).
+bool-returns	src/Game/kb.cpp	*DoMultiPlayerWindow(*	Dreamcast file-static DoMultiPlayerWindow at 0xe1740 has CodeView result 0x74 (int).
+bool-returns	src/Game/kb.cpp	*DoLoadGame(*	Dreamcast file-static DoLoadGame at 0xe1778 has CodeView result 0x74 (int).
+bool-returns	src/Game/kb.cpp	*PickLoadGame(*	Dreamcast file-static PickLoadGame at 0xe1950 has CodeView result 0x74 (int).
+bool-returns	src/Game/kb.cpp	*GameUnsaved(*	Dreamcast public ?GameUnsaved@@YAHXZ returns int (H): the interface is int
+bool-returns	src/Game/kb.cpp	*HandleAppSpecificMenuCommands(*	Dreamcast public ?HandleAppSpecificMenuCommands@@YAHH@Z returns int (H): the interface is int
+bool-returns	src/Game/kbwin.cpp	*AppInit(*	Dreamcast file-static AppInit at 0xe7d20 has CodeView result 0x74 (int).
+bool-returns	src/ResourceManager/lodfile.cpp	*LODFile::open(*	Dreamcast public ?open@LODFile@@QAAHPBDH@Z returns int (H): the interface is int
+bool-returns	src/Game/misc.cpp	*IsCDDrive(*	Dreamcast public ?IsCDDrive@@YAHH@Z returns int (H): the interface is int
+bool-returns	src/Game/multiplayerwindow.cpp	*CMPInputDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CMPInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/Game/multiplayerwindow.cpp	*CHotSeatDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CHotSeatDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/Game/netmsg.cpp	*t_complex_net_message::sendToDPID(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/netmsg.cpp	*t_complex_net_message::send(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/netmsg.cpp	*t_complex_net_message::readMessage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/overview.cpp	*game::ProcessIconSelect(*	Dreamcast public ?ProcessIconSelect@game@@QAAHH_N@Z returns int (H): the interface is int
+bool-returns	src/Game/path.cpp	*army::ValidAttack(*	Dreamcast public ?ValidAttack@army@@QBAHHHHHPAH@Z returns int (H): the interface is int
+bool-returns	src/Game/philai.cpp	*should_garrison_town(*	Dreamcast file-static should_garrison_town at 0x10e298 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/philai.cpp	*wants_skill(*	Dreamcast file-static wants_skill at 0x113ae4 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/puzzlewindow.cpp	*mark_AI_puzzle(*	Dreamcast file-static mark_AI_puzzle at 0x115838 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Editor/rmg.cpp	*type_random_map::hasConnectedOutline(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map::isPlacementBlocked(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map::canPlaceObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*TRmgZone::canConnect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_key_tent::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*t_quest_artifact::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::objectsAllowEntrances(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::addGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::canFitObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::tryAddObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::canPlaceZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::createGroundConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::canPlaceShipyard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::createShipyardConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::createSubterraneanGate(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeObjectInZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeMonolithBorderGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::tryPlacePrimaryTown(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeMineSite(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::tryPlaceMine(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::assembleTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::canPlaceTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::generate(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeQuestGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeSeerHutForArtifact(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeKeyTentGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg_voronoi.cpp	*TRmgHalfEdge::isPointOnSegment(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/search.cpp	*check_summon_boat(*	Dreamcast file-static check_summon_boat at 0x12bedc has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/seerhut.cpp	*type_quest::hasExpired(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_experience_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_skill_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_monster_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_artifact_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_creature_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_resource_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_be_hero_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/seerhut.cpp	*type_belong_to_player_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/singleselectionwindow.cpp	*HasNonRandomHero(*	Dreamcast file-static HasNonRandomHero at 0x12fe84 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/singleselectionwindow.cpp	*HasRandomHero(*	Dreamcast file-static HasRandomHero at 0x12feb0 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/singleselectionwindow.cpp	*GameSelectionHeadersStruct::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/singleselectionwindow.cpp	*GameSelectionHeadersStruct::write(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::write(*	Complete virtual writer at 0x577a30 returns the byte success result of the header save; t_complex_net_message has the same byte-wide contract throughout its writers. DC record 0x2547 has no corresponding write method to distinguish bool from unsigned char
+bool-returns	src/Game/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/singleselectionwindow.cpp	*TSingleSelectionWindow::generateRandomMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/text.cpp	*initializeTentColorText(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/town.cpp	*town::HasGarrison(*	Dreamcast public ?HasGarrison@town@@QAAHXZ returns int (H): the interface is int
+bool-returns	src/Game/town.cpp	*check_shipyard_square(*	Dreamcast file-static check_shipyard_square at 0x167f68 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/townmgr.cpp	*townManager::BuyBuild(*	Dreamcast public ?BuyBuild@townManager@@QAAHHHH@Z returns int (H): the interface is int
+bool-returns	src/Game/townmgr.cpp	*DoTavern(*	Dreamcast file-static DoTavern at 0x17ad8c has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/Game/university_window.cpp	*type_university_window::cancel_click(*	Dreamcast public ?cancel_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/Game/university_window.cpp	*type_university_window::purchase_click(*	Dreamcast public ?purchase_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/Game/victorylossconditions.cpp	*VictoryConditionStruct::checkForTimeSurvival(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/victorylossconditions.cpp	*LossConditionStruct::heroKilled(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/viewwrld.cpp	*viewWorldSurfaceHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/viewwrld.cpp	*viewWorldUndergroundHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/ResourceManager/csprite.h	*IsValidSeq(*	Dreamcast public ?IsValidSeq@CSprite@@QBAHH@Z returns int (H): the interface is int
+bool-returns	include/Game/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/Editor/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/Editor/rmg.h	*isPassable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+varargs:va_start	src/Game/artifact.cpp	va_start(slots, count);	0x44c720 reads count at [ebp+0xc] and walks slot indices from [ebp+0x10] for the slot-table initializer
+varargs:va_start	src/Game/artifact.cpp	va_start(components, count);	0x44c830 walks the counted tail of component IDs for the combination-artifact initializer
+varargs:va_start	src/Game/misc.cpp	va_start(arguments, format);	Dreamcast format_string's public ends in PBDZZ (const char*, ...); vsprintf consumes the list
+varargs:va_start	src/Game/remote.cpp	va_start(args, cChatMsg);	the five CChatManager publics named in docs/cleanup/varargs.md have the Dreamcast signature QAAXPBDZZ and pass the tail to vsprintf
+varargs:va_start	include/Editor/FormattedString.h	va_start(argList, lpszFormat);	h3maped 0x402f00 passes [ebp+0x10] by address with the format at [ebp+0xc] to CString::FormatV
+varargs:va_start	include/Editor/FormattedStdString.h	va_start(args, format);	h3maped 0x43e6ae passes [ebp+0x10] by address with the format at [ebp+0xc] to _formatV
+this-arithmetic	src/Game/diff.cpp	return static_cast<unsigned char*>(static_cast<void*>(this + 1));	CDiffFile::GetData advances past the serialized four-byte size to the payload in the same allocation (DC 0x0822e4)
+this-arithmetic	src/Editor/ToolkitBase.cpp	WORD* items() { return (WORD*)(this + 1); }	the RT_TOOLBAR button IDs follow the four-WORD header; _loadToolBar reads m_itemCount IDs from LockResource's buffer
+negative-offsets	src/ResourceManager/bitmap16.cpp	color = s[[]-[1-4]];	GrabAndBlur samples up to four pixels left: the interior path tests the full radius and the edge path tests each horizontal coordinate (DC 0x051f88)
+negative-offsets	src/ResourceManager/textresource.cpp	while (end > *it && end[[]-1] == )	the text resource trims trailing tabs in both field forms; end > *it guards the preceding byte
+negative-offsets	src/ResourceManager/textresource.cpp	next[[]-1] = 0;	the spreadsheet reader skips the opening quote, scans to the delimiter and terminates the quoted field in the preceding byte
+negative-offsets	src/Game/townmgr.cpp	namePos[[]-1] = ;	set_prerequisite_text writes a line break in the separator preceding a building name; the first name follows the heading and later names follow the separator
+negative-offsets	src/Game/window.cpp	widget* found = it[[]-1];	findWidgetPtr visits widgets from front to back in draw order by scanning the vector from end(), testing it != begin() before each read
+dead-declarations	include/Game/army.h	void ResetPath();	Dreamcast army field list, type 0x1fec: public void ResetPath()
+dead-declarations	include/Game/army.h	int ValidRange(int destIndex);	Dreamcast army field list, type 0x1ff4: public int ValidRange(int)
+dead-declarations	include/Game/army.h	void DoHydraAttack(int direction);	Dreamcast army field list, type 0x1ff9: private void DoHydraAttack(int)
+dead-declarations	include/Game/campaignbrief.h	void ShowTerritorySmacker(unsigned char evilPost);	Dreamcast TCampaignBrief field list, type 0x444b: private member, distinct from the file-scope function
+dead-declarations	include/Game/game.h	const char* GetCode() const;	Dreamcast TCheatCode field list, type 0x3dcb: public const char* GetCode() const
+dead-declarations	include/Game/seerhut.h	static void SetRandomName(TSeerHut& thisHut);	Dreamcast TSeerHut field list, type 0x2657, and its static member body at 0x12d084
+dead-declarations	include/Game/spellbookwindow.h	int GetPage() const;	Dreamcast TSpellbookWindow field list, type 0x1ef4: public int GetPage() const
+names:APP_MENU_COMBAT_ORDINAL_B79E	src/Game/kb.cpp	case APP_MENU_COMBAT_ORDINAL_B79E:	Neither pinned Windows menu resource 113 names command 47006; the Complete jump table sends this slot directly to the return. Omitting its empty case changes the exact handler at 0x4f4350 to 97.77%.
+locals:unusedText	src/Game/adventuremapwindow.cpp	std::string unusedText;	The 0x401510 constructor has this string lifetime across its portrait-widget loops. Removing it changes the exact retail constructor to 75.40%. The Dreamcast constructor only records this.
+locals:temp	src/Game/advmgr.cpp	unsigned long temp = trigger_cell->get_map_extraInfo();	The Dreamcast UpdateRadar local is named temp.
+locals:temp_limits	src/Game/drawing.cpp	SLimitData temp_limits;	Dreamcast DrawFrame records SLimitData temp_limits at the empty default construction.
+locals:temp_right_player	src/Game/events.cpp	int temp_right_player;	Dreamcast DoCombat gives the right-player output in this call the name temp_right_player.
+locals:tempObjTypeTable	src/Editor/GameMap.cpp	vector<TObjectType> tempObjTypeTable;	The Loki map editor assertion typeID < tempObjTypeTable.size() names the table used to look up each serialized object type.
+locals:temp	src/Game/game.cpp	hero* temp = *	Dreamcast NextPlayer names its hero pointer temp in the mobility updates.
+locals:temp	src/Game/game.cpp	unsigned char* temp =	Dreamcast ReceiveSaveGame names its replacement receive buffer temp.
+locals:temp	src/Game/kb.cpp	char temp*;	Dreamcast CongratsWait names the score-display buffer temp.
+locals:temp	src/Game/singleselectionwindow.cpp	widget* temp = GetWidget(101);	Dreamcast SetCurrentMap names this widget pointer temp.
 profiles:victor_kernels_o2_ogoff_ml_gd_windows	config/units.h3ccmped.toml	victor_pcx_kernels: victor_kernels_o2_ogoff_ml_gd_windows (/Og-)	The retail RLE decoder saves/restores EBX (83 bytes). VC5 /O2 alone emits 81; /Og- reproduces all 234 bytes of the three kernels. All three images link the same Victor archive.
 profiles:libraries_fastcall_o2_gr_windows	config/units.h3ccmped.toml	lodfile: libraries_fastcall_o2_gr_windows (/Gr)	The LOD reader calls fastcall @uncompress@16 via zlib.h, and explicitly declares its qsort comparator __cdecl.
-profiles:ccmped_fastcall_o2_gr_windows	config/units.h3ccmped.toml	gzinflatebuf: ccmped_fastcall_o2_gr_windows (/Gr)	TGzInflateBuf calls @inflate@8 and @crc32@12 through zlib.h's unannotated prototypes. The shared source has no editor/stdafx.h dependency.
+profiles:ccmped_fastcall_o2_gr_windows	config/units.h3ccmped.toml	gzinflatebuf: ccmped_fastcall_o2_gr_windows (/Gr)	TGzInflateBuf calls @inflate@8 and @crc32@12 through zlib.h's unannotated prototypes. The shared source has no Editor/stdafx.h dependency.
 profiles:victor_kernels_o2_ogoff_ml_gd_windows	config/units.h3maped.toml	victor_pcx_kernels: victor_kernels_o2_ogoff_ml_gd_windows (/Og-)	The retail RLE decoder saves/restores EBX (83 bytes). VC5 /O2 alone emits 81; /Og- reproduces all 234 bytes of the three kernels. All three images link the same Victor archive.
 profiles:libraries_fastcall_o2_gr_windows	config/units.h3maped.toml	lodfile: libraries_fastcall_o2_gr_windows (/Gr)	The LOD reader calls fastcall @uncompress@16 via zlib.h, and explicitly declares its qsort comparator __cdecl.
-profiles:editor_fastcall_o1_ob2_gr_windows	config/units.h3maped.toml	gzinflatebuf: editor_fastcall_o1_ob2_gr_windows (/Gr -/Yueditor/stdafx.h)	TGzInflateBuf calls @inflate@8 and @crc32@12 through zlib.h's unannotated prototypes. The shared source has no editor/stdafx.h dependency.
-profiles:editor_fastcall_o1_ob2_gr_windows	config/units.h3maped.toml	gzfile: editor_fastcall_o1_ob2_gr_windows (/Gr -/Yueditor/stdafx.h)	TGzFile's unannotated zlib.h declarations bind to the archive's fastcall @gzopen@8 and @gzread@12. This shared source does not include editor/stdafx.h.
+profiles:editor_fastcall_o1_ob2_gr_windows	config/units.h3maped.toml	gzinflatebuf: editor_fastcall_o1_ob2_gr_windows (/Gr -/YuEditor/stdafx.h)	TGzInflateBuf calls @inflate@8 and @crc32@12 through zlib.h's unannotated prototypes. The shared source has no Editor/stdafx.h dependency.
+profiles:editor_fastcall_o1_ob2_gr_windows	config/units.h3maped.toml	gzfile: editor_fastcall_o1_ob2_gr_windows (/Gr -/YuEditor/stdafx.h)	TGzFile's unannotated zlib.h declarations bind to the archive's fastcall @gzopen@8 and @gzread@12. This shared source does not include Editor/stdafx.h.
 profiles:game_o2_mt_gr_windows_string	config/units.toml	resource: game_o2_mt_gr_windows_string (/FIstring)	The game's resource object ends with the std::ctype<wchar_t>::id initializer, but neither editor's Libraries copy of resource runs that guard (config/units.toml and docs/vc6/runtime-link.md).
 profiles:game_o2_mt_gr_windows_string	config/units.toml	sample: game_o2_mt_gr_windows_string (/FIstring)	The game's sample object ends with the std::ctype<wchar_t>::id initializer, but neither editor's Libraries copy of sample runs that guard (config/units.toml and docs/vc6/runtime-link.md).
 profiles:game_o2_mt_gr_windows_string	config/units.toml	font: game_o2_mt_gr_windows_string (/FIstring)	The game's font object ends with the std::ctype<wchar_t>::id initializer, but neither editor's Libraries copy of font runs that guard (config/units.toml and docs/vc6/runtime-link.md).
@@ -394,27 +394,27 @@ profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg_voronoi: game_o2_mt_gr_w
 profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg_terrain: game_o2_mt_gr_windows_yx (/YX)	The ten terrain masks follow ~TRmgTerrainPainter (0x5b76f0) ahead of the template tail, the VC6 precompiled-header emission order (docs/reference/link-layout.md).
 profiles:game_o2_mt_gr_windows_yx	config/units.toml	objecttype: game_o2_mt_gr_windows_yx (/YX)	The terrain-mask run before the ObjectType.h bodies fixes a deferred precompiled-stream position between 61,402 and about 62,800 bytes (docs/reference/link-layout.md).
 profiles:victor_kernels_o2_ogoff_ml_gd_windows	config/units.toml	victor_pcx_kernels: victor_kernels_o2_ogoff_ml_gd_windows (/Og-)	The retail RLE decoder saves/restores EBX (83 bytes). VC5 /O2 alone emits 81; /Og- reproduces all 234 bytes of the three kernels. All three images link the same Victor archive.
-gotos:goto	src/adventuremapwindow.cpp	*goto hero_rollover;*	the hero locator and selector share the tooltip body; splitting those cases scores 94.31% (docs/reconstruction/goto-audit.md)
-gotos:goto	src/adventuremapwindow.cpp	*goto town_rollover;*	the town selector reaches the town rollover body; a separate action result changes register and branch placement (docs/reconstruction/goto-audit.md)
-gotos:goto	src/adventuremapwindow.cpp	*goto generic_help;*	the no-specific-tooltip path enters the common help body; returning a separate help result changes the retail branches (docs/reconstruction/goto-audit.md)
-gotos:goto	src/command.cpp	*goto issueCatapultOrder;*	both target selectors reach the same three combat-order stores before returning true (docs/reconstruction/goto-audit.md)
-gotos:goto	src/command.cpp	*goto process_action;*	the received message enters the common action body after CMessageKill destruction; moving it into a do/continue scope changes retail block order (docs/reconstruction/goto-audit.md)
-gotos:goto	src/events.cpp	*goto combatFinished;*	the remote battle completes and destroys CWaitForRemoteBattleDlg before jumping over local combat and level checks to the common winner handling; a do/continue scope changes the retail body (docs/reconstruction/goto-audit.md)
-gotos:goto	src/kb.cpp	*goto runGame;*	the campaign continuation and replay paths both reenter the game while preserving the original save and menu object lifetimes; measured loop alternatives change placement of video and player cleanup (docs/reconstruction/goto-audit.md)
-gotos:goto	src/kb.cpp	*goto done;*	cancel and successful selection share the dialogReturn test; a switch with per-case returns changes the retained body and its expansion in oldmain (docs/reconstruction/goto-audit.md)
-gotos:goto	src/objecttype.cpp	*goto found;*	the first trigger exits two nested search loops to the common return; direct return is exact in the game and changes the map-editor comparison to 98.72% (docs/reconstruction/goto-audit.md)
-gotos:goto	src/rmg_terrain.cpp	*goto gapsBuilt;*	retail +0x52d leaves both circular scans directly for gap processing; an outer completion test adds a branch and the retained map-editor body is exact (docs/reconstruction/goto-audit.md)
-gotos:goto	src/singleselectionwindow.cpp	*goto ignore;*	shift-period rejection shares the ignore-key result; direct return and separate period fallthrough change the retail body (docs/reconstruction/goto-audit.md)
-gotos:goto	src/soundmgr.cpp	*goto driverReady;*	accepted waveOut and hardware devices both exit the nested driver-format retry loops with the open Miles driver (docs/reconstruction/goto-audit.md)
-gotos:goto	src/soundmgr.cpp	*goto waveFallback;*	the emulated-device path leaves the nested format attempts for the shared wave fallback and retry (docs/reconstruction/goto-audit.md)
-gotos:goto	src/spells.cpp	*goto done;*	the completed-bolt flag leaves the animation iteration before splitting and drawing; break plus an outer test changes the retained draw path (docs/reconstruction/goto-audit.md)
-gotos:goto	src/swapmgr.cpp	*goto show_secondary_skill;*	left and right skill controls share the secondary-skill popup and its arguments; introducing a selector flag changes the retail branch layout (docs/reconstruction/goto-audit.md)
-gotos:goto	src/townmgr.cpp	*goto building_popup;*	eleven building-specific arms converge on one C-buffer popup with a shared window lifetime; separate bodies and an added result flag change retail code (docs/reconstruction/goto-audit.md)
-gotos:goto	src/townmgr.cpp	*goto nextPlayer;*	DC lines 9389/9427/9500/9520 each skip later report bands to the single player increment at line 9588; a for-increment continue changes retail placement (docs/reconstruction/goto-audit.md)
-gotos:goto	src/victor_loadpcx.cpp	*goto copyRow;*	decoded scanline paths join the indexed row copy; splitting or moving the copy changes VC5 code generation (docs/reconstruction/goto-audit.md)
-gotos:goto	src/victor_pcxinfo.cpp	*goto copy;*	the palette branches converge on the header copy; a header selector changes the retained VC5 body (docs/reconstruction/goto-audit.md)
-gotos:goto	src/editor/GameMap.cpp	*goto heroMoved;*	a successful hero relocation exits the nested search before version conversion continues; propagating a flag changes map-editor block layout (docs/reconstruction/goto-audit.md)
-gotos:goto	src/editor/MapValidation.cpp	*goto reachable;*	finding a reachable adjacent object exits the nested reachability search; propagating the flag changes map-editor code (docs/reconstruction/goto-audit.md)
-inline-budget:verify	src/game.cpp	HOMM3_RELEASE_VERIFY(outfile != NULL);	DC game.cpp:2532 is unrecorded before the mandatory stream write. Removing the precondition expands six retail saveString calls, including SaveSignPool at 0x4b9301 and SaveRumours at 0x4bbca1 and 0x4bbd88.
-inline-budget:verify	src/kb.cpp	HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);	The non-allied town and hero loss arms have empty braced Dreamcast scopes at 0xe3604 and 0xe36c4. Removing either player-identity check emits a LossConditionStruct constructor call absent from retail DisplayLCWinLoss.
-casts:static enum	src/philai.cpp	*CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),	The map appraisal iterates mastery indices and indexes extraMovement with them. The original CalcTerrainCost public at DC 0x9f034 takes TSkillMastery.
+gotos:goto	src/Game/adventuremapwindow.cpp	*goto hero_rollover;*	the hero locator and selector share the tooltip body; splitting those cases scores 94.31% (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/adventuremapwindow.cpp	*goto town_rollover;*	the town selector reaches the town rollover body; a separate action result changes register and branch placement (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/adventuremapwindow.cpp	*goto generic_help;*	the no-specific-tooltip path enters the common help body; returning a separate help result changes the retail branches (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/command.cpp	*goto issueCatapultOrder;*	both target selectors reach the same three combat-order stores before returning true (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/command.cpp	*goto process_action;*	the received message enters the common action body after CMessageKill destruction; moving it into a do/continue scope changes retail block order (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/events.cpp	*goto combatFinished;*	the remote battle completes and destroys CWaitForRemoteBattleDlg before jumping over local combat and level checks to the common winner handling; a do/continue scope changes the retail body (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/kb.cpp	*goto runGame;*	the campaign continuation and replay paths both reenter the game while preserving the original save and menu object lifetimes; measured loop alternatives change placement of video and player cleanup (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/kb.cpp	*goto done;*	cancel and successful selection share the dialogReturn test; a switch with per-case returns changes the retained body and its expansion in oldmain (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Editor/objecttype.cpp	*goto found;*	the first trigger exits two nested search loops to the common return; direct return is exact in the game and changes the map-editor comparison to 98.72% (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Editor/rmg_terrain.cpp	*goto gapsBuilt;*	retail +0x52d leaves both circular scans directly for gap processing; an outer completion test adds a branch and the retained map-editor body is exact (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/singleselectionwindow.cpp	*goto ignore;*	shift-period rejection shares the ignore-key result; direct return and separate period fallthrough change the retail body (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/soundmgr.cpp	*goto driverReady;*	accepted waveOut and hardware devices both exit the nested driver-format retry loops with the open Miles driver (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/soundmgr.cpp	*goto waveFallback;*	the emulated-device path leaves the nested format attempts for the shared wave fallback and retry (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/spells.cpp	*goto done;*	the completed-bolt flag leaves the animation iteration before splitting and drawing; break plus an outer test changes the retained draw path (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/swapmgr.cpp	*goto show_secondary_skill;*	left and right skill controls share the secondary-skill popup and its arguments; introducing a selector flag changes the retail branch layout (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/townmgr.cpp	*goto building_popup;*	eleven building-specific arms converge on one C-buffer popup with a shared window lifetime; separate bodies and an added result flag change retail code (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Game/townmgr.cpp	*goto nextPlayer;*	DC lines 9389/9427/9500/9520 each skip later report bands to the single player increment at line 9588; a for-increment continue changes retail placement (docs/reconstruction/goto-audit.md)
+gotos:goto	vendor/victor/victor_loadpcx.cpp	*goto copyRow;*	decoded scanline paths join the indexed row copy; splitting or moving the copy changes VC5 code generation (docs/reconstruction/goto-audit.md)
+gotos:goto	vendor/victor/victor_pcxinfo.cpp	*goto copy;*	the palette branches converge on the header copy; a header selector changes the retained VC5 body (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Editor/GameMap.cpp	*goto heroMoved;*	a successful hero relocation exits the nested search before version conversion continues; propagating a flag changes map-editor block layout (docs/reconstruction/goto-audit.md)
+gotos:goto	src/Editor/MapValidation.cpp	*goto reachable;*	finding a reachable adjacent object exits the nested reachability search; propagating the flag changes map-editor code (docs/reconstruction/goto-audit.md)
+inline-budget:verify	src/Game/game.cpp	HOMM3_RELEASE_VERIFY(outfile != NULL);	DC game.cpp:2532 is unrecorded before the mandatory stream write. Removing the precondition expands six retail saveString calls, including SaveSignPool at 0x4b9301 and SaveRumours at 0x4bbca1 and 0x4bbd88.
+inline-budget:verify	src/Game/kb.cpp	HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);	The non-allied town and hero loss arms have empty braced Dreamcast scopes at 0xe3604 and 0xe36c4. Removing either player-identity check emits a LossConditionStruct constructor call absent from retail DisplayLCWinLoss.
+casts:static enum	src/Game/philai.cpp	*CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),	The map appraisal iterates mastery indices and indexes extraMovement with them. The original CalcTerrainCost public at DC 0x9f034 takes TSkillMastery.

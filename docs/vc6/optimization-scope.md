@@ -113,7 +113,7 @@ also closed `SkuttleBoat` (`0x41cdf0`), from 98.4651% to 100%.
 These are measured effects of source expressions and lifetimes, not a trace
 proving which C2 pass caused each change. No extra operation, inline pin or
 alternate helper was needed. The retained source and controls are documented
-beside the functions in `src/advspells.cpp`.
+beside the functions in `src/Game/advspells.cpp`.
 
 `TownGate` (`0x41d360`) supplies a second control. Its recorded global
 `int max(int,int)` wrapper owns argument copies before calling the

@@ -53,8 +53,8 @@ IL_DIR = _common.REPO / "build/vc6/il"
 DEFAULT_FLAGS = ["/c", "/nologo", "/O2", "/Ob2", "/Oy-", "/Op", "/MT",
                  "/Gr", "/GX", "/GR-", "/D_WINDOWS"]
 TS_BYTES = range(4, 8)          # COFF TimeDateStamp mask (docs/vc6/shim.md)
-KILLER_SRC = _common.REPO / "src/initialize.cpp"
-KILLER_HEADER = _common.REPO / "include/town.h"
+KILLER_SRC = _common.REPO / "src/Game/initialize.cpp"
+KILLER_HEADER = _common.REPO / "include/Game/town.h"
 
 
 # ---------------------------------------------------------------------------
@@ -502,7 +502,7 @@ def run_diff(args) -> int:
 def run_killer(structs: int = 1, use_json: bool = False) -> int:
     """The C1 include-set killer experiment (catalog C1 flagship).
 
-    A: initialize.cpp with a shadow town.h == include/town.h verbatim.
+    A: initialize.cpp with a shadow town.h == include/Game/town.h verbatim.
     B: same, town.h + *structs* appended unused dummy struct(s).
     Equal-length work dirs a/ b/ keep any resolved path the same length;
     town.h resolves from the shadow dir in both, so no path can pollute.

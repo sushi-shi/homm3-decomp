@@ -208,7 +208,7 @@ to date for editors.
 
 Pick a function whose MAX is below 100%, read the retail assembly and the
 Dreamcast evidence, edit the C++, and rebuild its unit. The example uses
-`0x00524dd0` from `src/philai.cpp`:
+`0x00524dd0` from `src/Game/philai.cpp`:
 
 ```sh
 homm3 status functions

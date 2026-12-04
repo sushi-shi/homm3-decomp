@@ -31,11 +31,11 @@ TRmgLinePatternTable g_rmgRiverPatternTable(13, DATA_COMPGEN(0x00641140, kPatter
 
 class ImageViewTest(unittest.TestCase):
     def test_a_unit_of_the_manifest_without_a_fragment_is_a_known_unit(self):
-        # h3ccmped compiles src/bitmap816.cpp, which carries no VA_AT claim
+        # h3ccmped compiles src/ResourceManager/bitmap816.cpp, which carries no VA_AT claim
         # for it and so has no fragment; a unit's name need not be its
         # source's stem.
-        units = [{"unit": "bitmap816", "source": "src/bitmap816.cpp"},
-                 {"unit": "CampaignEditor", "source": "src/campaign_editor/Campaign Editor.cpp"}]
+        units = [{"unit": "bitmap816", "source": "src/ResourceManager/bitmap816.cpp"},
+                 {"unit": "CampaignEditor", "source": "src/CampaignEditor/Campaign Editor.cpp"}]
         known = {"Campaign"}
         self.assertEqual(source.unknown_units(
             ["Campaign", "bitmap816", "CampaignEditor", "Campaign Editor"], known, units), [])
@@ -99,11 +99,11 @@ class ImageViewTest(unittest.TestCase):
 
     def test_another_images_source_it_compiles_is_shared(self):
         # The campaign editor compiles the map editor's
-        # src/editor/TownTypeTraits.cpp; its VA_COMPGEN_AT(h3ccmped, ...)
+        # src/Editor/TownTypeTraits.cpp; its VA_COMPGEN_AT(h3ccmped, ...)
         # claims are the campaign editor's, the file's VA()s the map editor's.
-        borrowed = "src/editor/TownTypeTraits.cpp"
+        borrowed = "src/Editor/TownTypeTraits.cpp"
         path = common.HOMM3_DIR / borrowed
-        units = {"units.toml": [{"source": "src/artifact.cpp"}],
+        units = {"units.toml": [{"source": "src/Game/artifact.cpp"}],
                  "units.h3ccmped.toml": [{"source": borrowed}],
                  "units.h3maped.toml": [{"source": borrowed}]}
         for image, shared in (("h3ccmped", True), ("h3maped", False)):
@@ -123,13 +123,13 @@ class ImageViewTest(unittest.TestCase):
                     source._borrowed_sources.cache_clear()
 
     def test_a_source_of_an_images_tree_stays_its_own_when_the_game_compiles_it(self):
-        # The game links src/editor/random_object_placer.cpp as a
+        # The game links src/Editor/random_object_placer.cpp as a
         # compile-only object. Its VA()s spell the map editor's addresses:
         # for the map editor it is an owned source, not a shared one.
-        placer = "src/editor/random_object_placer.cpp"
-        units = {"units.toml": [{"source": "src/artifact.cpp"},
+        placer = "src/Editor/random_object_placer.cpp"
+        units = {"units.toml": [{"source": "src/Game/artifact.cpp"},
                                 {"source": placer, "compare": False}],
-                 "units.h3maped.toml": [{"source": placer}, {"source": "src/artifact.cpp"}]}
+                 "units.h3maped.toml": [{"source": placer}, {"source": "src/Game/artifact.cpp"}]}
         source._game_sources.cache_clear()
         source._borrowed_sources.cache_clear()
         try:
@@ -139,7 +139,7 @@ class ImageViewTest(unittest.TestCase):
                     mock.patch("homm3.manifest.units",
                                side_effect=lambda manifest: units[Path(manifest).name]):
                 self.assertFalse(source.shared_image_source(common.HOMM3_DIR / placer))
-                self.assertTrue(source.shared_image_source(common.HOMM3_DIR / "src/artifact.cpp"))
+                self.assertTrue(source.shared_image_source(common.HOMM3_DIR / "src/Game/artifact.cpp"))
                 self.assertEqual(source.image_owned_sources(), [common.HOMM3_DIR / placer])
         finally:
             source._game_sources.cache_clear()

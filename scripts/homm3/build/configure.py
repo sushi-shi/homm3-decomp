@@ -256,7 +256,7 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
                 inputs=unit["source"],
                 implicit=["scripts/homm3/mac/cc_wrap.py", _image_path("config/units.toml"),
                           "config/mac/toolchain.toml", "config/mac/sdk.toml",
-                          "include/codewarrior_prefix.h", "scripts/homm3/mac/profiles.py",
+                          "include/Game/codewarrior_prefix.h", "scripts/homm3/mac/profiles.py",
                           "scripts/homm3/mac/toolchain.py", "scripts/homm3/mac/sdk.py",
                           "scripts/homm3/mac/object.py",
                           "config/mac/units.toml"],
@@ -284,7 +284,7 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
                       "scripts/homm3/build/link_order.py",
                       "scripts/homm3/build/resources.py",
                       "config/retail/link-order.tsv",
-                      "src/heroes3.rc"],
+                      "src/Game/heroes3.rc"],
         )
         writer.build("candidate", "phony",
                      inputs=[_image_path("build/exe/HEROES3.candidate.EXE")])

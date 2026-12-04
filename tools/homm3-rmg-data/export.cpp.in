@@ -10,13 +10,13 @@
 // Shared description names keep the native DATA_COMPGEN annotations in C++.
 #define DATA_COMPGEN(address, name, text) text
 static const char* waterNames[@count] =
-// @rmg initializer src/rmg.cpp g_rmgWaterNames
+// @rmg initializer src/Editor/rmg.cpp g_rmgWaterNames
 ;
 static const char* playerNames[@count] =
-// @rmg initializer src/rmg.cpp g_rmgPlayerNames
+// @rmg initializer src/Editor/rmg.cpp g_rmgPlayerNames
 ;
 static const char* townNames[@count] =
-// @rmg initializer src/rmg.cpp g_rmgTownNames
+// @rmg initializer src/Editor/rmg.cpp g_rmgTownNames
 ;
 #undef DATA_COMPGEN
 template <unsigned N>
@@ -31,27 +31,27 @@ struct TPoint {
     int m_x, m_y;
     TPoint(int x, int y) : m_x(x), m_y(y) {}
 };
-// The generator's own point type spells the same pair (src/rmg.cpp's
+// The generator's own point type spells the same pair (src/Editor/rmg.cpp's
 // river-delta offsets are TRmgPoint constructors).
 typedef TPoint TRmgPoint;
 typedef TPoint TRmgRiverDeltaOffset;
 static const int riverDeltaLand[@count] =
-// @rmg initializer src/rmg.cpp g_rmgLandRiverDeltaIndex
+// @rmg initializer src/Editor/rmg.cpp g_rmgLandRiverDeltaIndex
 ;
 static const int riverDeltaSnow[@count] =
-// @rmg initializer src/rmg.cpp g_rmgSnowRiverDeltaIndex
+// @rmg initializer src/Editor/rmg.cpp g_rmgSnowRiverDeltaIndex
 ;
 static const TRmgRiverDeltaOffset riverDeltaOffsets[@count] =
-// @rmg initializer src/rmg.cpp type_random_map_generator::createRiverToOutlet::riverDeltaOffsets
+// @rmg initializer src/Editor/rmg.cpp type_random_map_generator::createRiverToOutlet::riverDeltaOffsets
 ;
 static const int decorationTypes[@count] =
-// @rmg initializer src/rmg.cpp g_rmgDecorationTypes
+// @rmg initializer src/Editor/rmg.cpp g_rmgDecorationTypes
 ;
 static const int mapObjectLimits[@count][2] =
-// @rmg initializer src/rmg.cpp g_rmgMapObjectLimitOverrides
+// @rmg initializer src/Editor/rmg.cpp g_rmgMapObjectLimitOverrides
 ;
 static const int zoneObjectLimits[@count][2] =
-// @rmg initializer src/rmg.cpp g_rmgZoneObjectLimitOverrides
+// @rmg initializer src/Editor/rmg.cpp g_rmgZoneObjectLimitOverrides
 ;
 template <unsigned N>
 static void emitObjectLimits(const char* name, const int (&overrides)[N][2])
@@ -65,37 +65,37 @@ static void emitObjectLimits(const char* name, const int (&overrides)[N][2])
 }
 
 static const TPoint directions[@count] =
-// @rmg initializer src/rmg.cpp g_rmgDirections
+// @rmg initializer src/Editor/rmg.cpp g_rmgDirections
 ;
 
 static const TPoint portalBorderOffsets[RMG_PORTAL_BORDER_OFFSET_COUNT] =
-// @rmg initializer src/rmg.cpp type_random_map_generator::placeMonolithBorderGuard::offsets
+// @rmg initializer src/Editor/rmg.cpp type_random_map_generator::placeMonolithBorderGuard::offsets
 ;
 static const TPoint shipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] =
-// @rmg initializer src/rmg.cpp g_rmgShipyardWaterOffsets
+// @rmg initializer src/Editor/rmg.cpp g_rmgShipyardWaterOffsets
 ;
 
 static const int guardThresholdLow[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/rmg.cpp g_rmgGuardThresholdLow
+// @rmg initializer src/Editor/rmg.cpp g_rmgGuardThresholdLow
 ;
 static const int guardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/rmg.cpp g_rmgGuardThresholdHigh
+// @rmg initializer src/Editor/rmg.cpp g_rmgGuardThresholdHigh
 ;
 static const int guardScaleLow[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/rmg.cpp g_rmgGuardScaleLow
+// @rmg initializer src/Editor/rmg.cpp g_rmgGuardScaleLow
 ;
 static const int guardScaleHigh[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/rmg.cpp g_rmgGuardScaleHigh
+// @rmg initializer src/Editor/rmg.cpp g_rmgGuardScaleHigh
 ;
 
 static const THeroTraits heroTraits[@count] =
-// @rmg initializer src/herodefs.cpp g_heroTraitsStorage
+// @rmg initializer src/Game/herodefs.cpp g_heroTraitsStorage
 ;
 static const int disabledArtifacts[@count] =
-// @rmg initializer src/artifact.cpp g_disabledArtifacts
+// @rmg initializer src/Game/artifact.cpp g_disabledArtifacts
 ;
 static const int artifactSlotColumns[@count] =
-// @rmg initializer src/artifact.cpp g_artifactSlotColumnBits
+// @rmg initializer src/Game/artifact.cpp g_artifactSlotColumnBits
 ;
 
 // Build-host adapters consume the canonical factory argument lists. They
@@ -120,49 +120,49 @@ std::bitset<19> makeArtifactSlotMask(unsigned count, Indices... indices)
     return makeHostMask<19>(count, indices...);
 }
 static const TCombinationArtifact artifactCombinations[@count] =
-// @rmg initializer src/artifact.cpp g_combinationArtifactTable
+// @rmg initializer src/Game/artifact.cpp g_combinationArtifactTable
 ;
 static const TArtifactSlotMask artifactSlotMasks[@count] =
-// @rmg initializer src/artifact.cpp g_artifactSlotMasks
+// @rmg initializer src/Game/artifact.cpp g_artifactSlotMasks
 ;
 
 static const TCreatureTypeTraits creatureTraits[@count] =
-// @rmg initializer src/creaturetype.cpp g_creatureTypeTraitsStorage
+// @rmg initializer src/Game/creaturetype.cpp g_creatureTypeTraitsStorage
 ;
 static const TSpellTraits spellTraits[@count] =
-// @rmg initializer src/spelldefs.cpp g_spellTraitsImp
+// @rmg initializer src/Game/spelldefs.cpp g_spellTraitsImp
 ;
 
 static const TAdvObjectNameRow objectNameRows[@count] =
-// @rmg initializer src/objnames.cpp g_adventureObjectNameRows
+// @rmg initializer src/Game/objnames.cpp g_adventureObjectNameRows
 ;
 static const int objectDecorationIds[@count] =
-// @rmg initializer src/objnames.cpp g_adventureObjectDecorationIds
+// @rmg initializer src/Game/objnames.cpp g_adventureObjectDecorationIds
 ;
 static const int objectClearedIds[@count] =
-// @rmg initializer src/objnames.cpp g_adventureObjectClearedOnVisitIds
+// @rmg initializer src/Game/objnames.cpp g_adventureObjectClearedOnVisitIds
 ;
 static const int objectLandBlockedIds[@count] =
-// @rmg initializer src/objnames.cpp g_adventureObjectLandBlockedIds
+// @rmg initializer src/Game/objnames.cpp g_adventureObjectLandBlockedIds
 ;
 static const int objectNorthIds[@count] =
-// @rmg initializer src/objnames.cpp g_adventureObjectEnterableFromNorthIds
+// @rmg initializer src/Game/objnames.cpp g_adventureObjectEnterableFromNorthIds
 ;
 
 static const TRmgTerrainTransitionEntry rockFrames[@count] =
-// @rmg initializer src/rmg_terrain.cpp TRockTraits::_s_akTileProps
+// @rmg initializer src/Editor/rmg_terrain.cpp TRockTraits::_s_akTileProps
 ;
 static const TRmgTerrainPatternEntry g_rmgLandPatternEntries[@count] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgLandPatternEntries
+// @rmg initializer src/Editor/rmg_terrain.cpp g_rmgLandPatternEntries
 ;
 static const TRmgTerrainPatternEntry g_rmgDirtPatternEntries[@count] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgDirtPatternEntries
+// @rmg initializer src/Editor/rmg_terrain.cpp g_rmgDirtPatternEntries
 ;
 static const TRmgTerrainPatternEntry g_rmgSandPatternEntries[@count] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgSandPatternEntries
+// @rmg initializer src/Editor/rmg_terrain.cpp g_rmgSandPatternEntries
 ;
 static const TRmgTerrainPatternEntry g_rmgWaterPatternEntries[@count] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgWaterPatternEntries
+// @rmg initializer src/Editor/rmg_terrain.cpp g_rmgWaterPatternEntries
 ;
 
 // Host-only adapter for the canonical constructor argument lists.
@@ -173,35 +173,35 @@ struct RuleMetadata {
     const TRmgTerrainPatternEntry* entries;
 };
 static const RuleMetadata g_rmgDirtRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgDirtRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgDirtRule
 };
 static const RuleMetadata g_rmgSandRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgSandRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSandRule
 };
 static const RuleMetadata g_rmgGrassRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgGrassRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgGrassRule
 };
 static const RuleMetadata g_rmgSnowRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgSnowRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSnowRule
 };
 static const RuleMetadata g_rmgSwampRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgSwampRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSwampRule
 };
 static const RuleMetadata g_rmgRoughRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgRoughRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgRoughRule
 };
 static const RuleMetadata g_rmgSubterraneanRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgSubterraneanRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgSubterraneanRule
 };
 static const RuleMetadata g_rmgLavaRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgLavaRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgLavaRule
 };
 static const RuleMetadata g_rmgWaterRule = {
-// @rmg arguments src/rmg_terrain.cpp g_rmgWaterRule
+// @rmg arguments src/Editor/rmg_terrain.cpp g_rmgWaterRule
 };
 static const RuleMetadata g_rmgRockRule = {};
 static const RuleMetadata* const terrainRules[@count] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgTerrainRules
+// @rmg initializer src/Editor/rmg_terrain.cpp g_rmgTerrainRules
 ;
 
 template <unsigned long N>
@@ -247,28 +247,28 @@ void emitTerrainRules()
 }
 
 static const int river[@count] =
-// @rmg initializer src/rmg_river.cpp g_rmgRiverPatterns
+// @rmg initializer src/Editor/rmg_river.cpp g_rmgRiverPatterns
 ;
 static const int road[@count] =
-// @rmg initializer src/rmg_road.cpp g_rmgRoadPatterns
+// @rmg initializer src/Editor/rmg_road.cpp g_rmgRoadPatterns
 ;
 static const unsigned char reflections[@count][2] =
-// @rmg initializer src/rmg_support.cpp g_rmgLineReflections
+// @rmg initializer src/Editor/rmg_support.cpp g_rmgLineReflections
 ;
 static const int neighbours[@count][2][TILE_DIR_COUNT] =
-// @rmg initializer src/rmg_terrain.cpp g_rmgReflectedNeighbours
+// @rmg initializer src/Editor/rmg_terrain.cpp g_rmgReflectedNeighbours
 ;
 static const int terrainTowns[@count][RMG_TERRAIN_TOWN_CHOICE_COUNT] =
-// @rmg initializer src/rmg.cpp g_rmgTerrainTownChoices
+// @rmg initializer src/Editor/rmg.cpp g_rmgTerrainTownChoices
 ;
 static const TTerrainType nativeTerrain[@count] =
-// @rmg initializer src/rmg.cpp g_rmgTownNativeTerrains
+// @rmg initializer src/Editor/rmg.cpp g_rmgTownNativeTerrains
 ;
 static const double cosines[@count] =
-// @rmg initializer src/rmg.cpp g_rmgDirectionCosines
+// @rmg initializer src/Editor/rmg.cpp g_rmgDirectionCosines
 ;
 static const double sines[@count] =
-// @rmg initializer src/rmg.cpp g_rmgDirectionSines
+// @rmg initializer src/Editor/rmg.cpp g_rmgDirectionSines
 ;
 
 template <unsigned long N>
@@ -302,13 +302,13 @@ void emitSignedArray(const char* name, const int (&array)[N])
 }
 
 static const int dwellingCreatures[@count] =
-// @rmg initializer src/creaturetype.cpp gCreatureGenerator1Types
+// @rmg initializer src/Game/creaturetype.cpp gCreatureGenerator1Types
 ;
 static const int creatureRewardValues[@count] =
-// @rmg initializer src/rmg.cpp g_rmgCreatureValueByLevel
+// @rmg initializer src/Editor/rmg.cpp g_rmgCreatureValueByLevel
 ;
 static const int keyTentValues[] =
-// @rmg tent_values src/rmg.cpp type_random_map_generator::initializeObjectGenerators
+// @rmg tent_values src/Editor/rmg.cpp type_random_map_generator::initializeObjectGenerators
 ;
 // These adapters export constructor arguments, preserving their source order.
 static void emitTreasureDef(int kind, int subtype, int value, int density)
@@ -320,7 +320,7 @@ static void emitArtifactDef(int kind, int value)
     std::printf("TreasureRecipe::Artifact(%d,%d),", kind, value);
 }
 // The black-box constructors take the reward alone and derive the value
-// (src/rmg.cpp): experience is valued at 12/10, gold at face value.
+// (src/Editor/rmg.cpp): experience is valued at 12/10, gold at face value.
 static void emitBlackBoxExperienceDef(int experience)
 {
     std::printf("TreasureRecipe::Experience(%d,%d),", experience * 12 / 10, experience);
@@ -362,10 +362,10 @@ static void emitTreasureRecipes()
 {
     std::printf("#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum TreasureRecipe { Plain(i32,i32,i32,i32), Artifact(i32,i32), Experience(i32,i32), Gold(i32,i32), Spells(i32,i32,i32,i32), Prison(i32,i32), Resource(i32,i32,i32,i32), Scholar, Shrine(i32,i32), Scroll(i32,i32), WitchHut, CreatureBoxes, KeyTents, Dwellings, Seers }\n");
     std::printf("pub const TREASURE_RECIPES: &[TreasureRecipe] = &[");
-// @rmg recipes src/rmg.cpp type_random_map_generator::initializeObjectGenerators
+// @rmg recipes src/Editor/rmg.cpp type_random_map_generator::initializeObjectGenerators
     std::printf("];\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum SeerRewardRecipe { Experience(i32,i32), Gold(i32,i32) }\npub const SEER_REWARD_RECIPES: &[SeerRewardRecipe] = &[");
 #define RMG_SEER_REWARD(Type, value, amount) std::printf("SeerRewardRecipe::" #Type "(%d,%d),", value, amount);
-// @rmg seer_rewards src/rmg.cpp type_random_map_generator::initializeObjectGenerators
+// @rmg seer_rewards src/Editor/rmg.cpp type_random_map_generator::initializeObjectGenerators
 #undef RMG_SEER_REWARD
     std::printf("];\n");
 }

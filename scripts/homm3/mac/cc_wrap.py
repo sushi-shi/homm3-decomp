@@ -3,7 +3,7 @@
 Ninja's `mwcc` rule (homm3.build.configure) runs this for every shared game
 unit in config/units.toml:
 
-    python3 -m homm3.mac.cc_wrap --unit hero --src src/hero.cpp \
+    python3 -m homm3.mac.cc_wrap --unit hero --src src/Game/hero.cpp \
         --out build/mac/obj/hero.o
 
 It compiles the actual source file - never a generated selection of bodies -
@@ -36,7 +36,7 @@ ROOT = common.HOMM3_DIR
 OBJECTS = ROOT / "build/mac/obj"
 # The compiler-spelling header is a prefix, as the selected-body path's
 # leading include was; the TU itself is compiled unchanged.
-MAC_DEFINES = ("-msext", "on", "-DHOMM3_TARGET_MAC=1", "-prefix", "include/codewarrior_prefix.h")
+MAC_DEFINES = ("-msext", "on", "-DHOMM3_TARGET_MAC=1", "-prefix", "include/Game/codewarrior_prefix.h")
 
 
 def flags_for(unit: str) -> tuple[str, ...]:

@@ -65,7 +65,7 @@ The earlier `cleanup/naming-pass` branch has seven commits after this starting
 point, ending at `e039de8eb`. They recover combat and hexcell member spellings,
 owner-byte and corpse-lookup names, and remove duplicate global declarations.
 Those changes are a separate integration input and are not repeated here.
-Its uncommitted `include/hero.h` and `src/hero.cpp` changes were left untouched.
+Its uncommitted `include/Game/hero.h` and `src/Game/hero.cpp` changes were left untouched.
 
 This is a bounded video-API review, not a claim that every remaining name or
 declaration in the repository has been reviewed. The sound/video archive

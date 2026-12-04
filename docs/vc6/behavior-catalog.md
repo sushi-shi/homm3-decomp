@@ -68,7 +68,7 @@ checks, against the pinned SP3 CL under Wine.
 | 0.1 | `/Ob2` (not `/Ob1`): auto-inlining *with* unconditional emission — `heroWindow::BroadcastMessage` pair: both out-of-line bodies exist in retail AND their loops are inlined into `WidgetSet`/`ClearStatus` in the same TU | `config/units.toml:21-24` | closed | `a01_single_site_extern.cpp` (both halves: expansion + kept extern copy) |
 | 0.2 | `/Gr`: retail's free functions are fastcall (`Random` takes ecx/edx) | — | closed | implicit in every probe (`@@YI` fastcall mangling, args in ecx/edx) |
 | 0.3 | `/Oy-` and `/O2` (not `/O1`/`/Od`): `IsMember` keeps an EBP frame; frameless `GetNumArmies` proves the frame is *conditional* | — | closed | none (needs retail contrast; the conditional frame is visible across probes: `b21` framed, `a01` frameless) |
-| 0.4 | `/Op` engine-wide: `fdiv` against the pool constant, int→double through memory, CRT `sqrt` (FP intrinsics off); all-TU sweep left every exact function exact | `units.toml:25-29`, `src/ai_tactical.cpp:1549` | closed | none dedicated; `d16` corroborates the scope: /Op does NOT disable the *string* intrinsics |
+| 0.4 | `/Op` engine-wide: `fdiv` against the pool constant, int→double through memory, CRT `sqrt` (FP intrinsics off); all-TU sweep left every exact function exact | `units.toml:25-29`, `src/Game/ai_tactical.cpp:1549` | closed | none dedicated; `d16` corroborates the scope: /Op does NOT disable the *string* intrinsics |
 | 0.5 | `/GX`: `sample` ctor `0x566da0` carries a full `fs:[0]` frame; the "first no-EH TU" inference was RETIRED | `units.toml:43-50` | closed | none (image-level; probes compile under /GX) |
 | 0.6 | `/GR-` for game TUs: none of 252 recovered vtable starts has a COL pointer; no `__RTDynamicCast` family | attempt-1 `docs/compiler-toolchain.md:125-133` | closed | none (image-level) |
 | 0.7 | Dinkumware, **not** STLport (CLOSED 2026-08-07); `<bitset>`/`<vector>` from the pinned toolchain suffice | SKILL.md:158-160 | closed | none (toolchain identity) |
@@ -88,11 +88,11 @@ checks, against the pinned SP3 CL under Wine.
 
 ### A2. Extern linkage ⇒ out-of-line copy still emitted, in addition to the inline expansion
 Byte-proven: `armygrp` accessor `0x44a460` (85 B, standalone body AND
-expansion inside `GetMorale`, `src/armygrp.cpp:486-497`); `AI_value_of_morale`
+expansion inside `GetMorale`, `src/Game/armygrp.cpp:486-497`); `AI_value_of_morale`
 (30-B forwarder inlined and still emitted at `0x435830`,
-`src/ai_tactical.cpp:1163-1166`); `mouseManager::Reset` inlined into `Open`
+`src/Game/ai_tactical.cpp:1163-1166`); `mouseManager::Reset` inlined into `Open`
 with the copy at `0x50cc80` serving the external WM_ACTIVATE caller
-(`src/mousemgr.cpp:85-87`).
+(`src/Game/mousemgr.cpp:85-87`).
 - status: explained-lever
 - probe: `a01_single_site_extern.cpp` (PASS); also visible in
   `a04_auto_inline_off.cpp` (`open_`'s copy kept)
@@ -107,7 +107,7 @@ COMDAT case). Byte-proven absences: `initialize.cpp`
 `findpath` `valid_move_adjacent`×2, `build_combat_path`, `mark_enemy`,
 `check_enemy_armies`; `armygrp` `UpdateSplitArmy`, `SetRolloverText`,
 `DamageGroup`; `exec` `executive::executive`.
-- evidence: `src/armygrp.cpp:156-158`, `src/recruit.cpp:108-118`, `src/findpath.cpp:136-140`
+- evidence: `src/Game/armygrp.cpp:156-158`, `src/Game/recruit.cpp:108-118`, `src/Game/findpath.cpp:136-140`
 - status: explained-lever
 - probe: `a02_static_single_site.cpp` (PASS — no `?helper` symbol anywhere)
 
@@ -132,7 +132,7 @@ expands a large body is the retail evidence for `static` or `inline`.
 ### A5. Size arithmetic validates the rule
 Retail `FindCombatPath` is 1927 B against the DC body's 1082 + absorbed
 callees 212+72+140.
-- evidence: `src/findpath.cpp:136-140`
+- evidence: `src/Game/findpath.cpp:136-140`
 - status: explained (arithmetic over retail bytes)
 - probe: none (needs image-level context — the check is against retail sizes)
 
@@ -142,7 +142,7 @@ slot-0 store reproduce retail's /Ob2 cost estimate — `initialize_game_data`
 expands exactly four copies (rows 0/1/3/2) and calls the other five; drop any
 of them and the inliner expands five or six (measured 2026-08-07). The
 duplicate store is optimized away; no byte of the body changes.
-- evidence: `src/initialize.cpp:288-295`
+- evidence: `src/Game/initialize.cpp:288-295`
 - status: explained-lever; quantized. The single best calibration target for a cost model.
 - probe: `a06_inline_cost_calibration.cpp` (PASS) — standalone reduction at
   the measured budget edge: baseline 9-site caller = 7 expansions + 2 calls; a
@@ -158,7 +158,7 @@ duplicate store is optimized away; no byte of the body changes.
 `soundmgr::ConvertVolume`: factoring the duplicated arms into a helper
 improved it in isolation but shrank it under budget, so it inlined into
 `MemorySample`/`ModifySample` — `ModifySample` **100 → 57.3**. Longhand
-restored both callers. Current state (`src/soundmgr.cpp:121-128`): the
+restored both callers. Current state (`src/Game/soundmgr.cpp:121-128`): the
 retail-exact smaller body still falls under OUR budget; a scoped
 `#pragma auto_inline(off)` pin is carried — our budget and retail's disagree
 at this size point.
@@ -173,7 +173,7 @@ Retail inlines `get_fastest_speed` but leaves its inner `get_total()` as a
 real call — budget stops at nesting depth 2 — while our SP3 CL inlines
 `get_total` too. Mitigated by splitting the speed values; the attacker still
 over-inlines.
-- evidence: `src/ai_combat.cpp:960-967`
+- evidence: `src/Game/ai_combat.cpp:960-967`
 - status: open-residual
 - probe: none (the stop is retail's, diverging from our CL; a standalone TU
   only shows our side. Note from `a05`: `inline_depth(1)` cannot pin a
@@ -196,7 +196,7 @@ surviving call renames. Callee-side probes rejected (no-local ternary,
 unsigned-cast-free — identical; doubly-nested ternary 75.5). Caller-side:
 hoisting `ratio` 94.79, moving `kill()` 89.30, folding ratio into the
 argument 93.42.
-- evidence: `src/ai_combat.cpp:911-925`
+- evidence: `src/Game/ai_combat.cpp:911-925`
 - status: OPEN — cleanest evidence the budget is positional/sequential within one function
 - probe: `a06_inline_cost_calibration.cpp` (PASS — standalone shadow: the 2
   surviving calls are the LAST 2 of 9 sites, i.e. sequential exhaustion; the
@@ -206,7 +206,7 @@ argument 93.42.
 `armygrp` `0x44a460`: retail's expansion inside `GetMorale` leaves the bitset
 members as depth-2 calls (`call set(0,1)` etc.) while the same source folds
 all five to `or al,<bit>` out of line.
-- evidence: `src/armygrp.cpp:489-497`
+- evidence: `src/Game/armygrp.cpp:489-497`
 - status: explained observation; direct depth-boundary test case
 - probe: none (needs the bitset member context and retail contrast; cf. A8
   note on why depth pinning is not standalone-reproducible)
@@ -217,7 +217,7 @@ Adding a second live call site changed nothing (measured) — retail's GiveSS
 simply carried more inline cost than the reconstruction; the residual is
 under-reconstruction of the callee. Rejected: `signed char* pLevel` respelling
 (costs GiveSS 100.0 → 73.4).
-- evidence: `src/hero.cpp:1080-1097`
+- evidence: `src/Game/hero.cpp:1080-1097`
 - status: OPEN; hypothesis "callee reconstruction is cheaper than retail's callee"
 - probe: `a04_auto_inline_off.cpp` (PASS — the *instrument* only: the pragma
   restores a real call; the residual itself needs the hero TU)
@@ -227,7 +227,7 @@ under-reconstruction of the callee. Rejected: `signed char* pLevel` respelling
 AppCommand has THREE call sites in the image (0x4ec253, 0x4ec275, 0x4f7f59) —
 two in another TU, so retail's compile saw the same one-call-site TU we do
 and still did not inline it; the source-level reason is unidentified.
-- evidence: `src/kbwin.cpp:109-121`; SKILL.md:103-104
+- evidence: `src/Game/kbwin.cpp:109-121`; SKILL.md:103-104
 - status: OPEN — highest-value single unexplained inliner decision in the corpus
 - probe: `a04_auto_inline_off.cpp` (instrument only, as A11)
 
@@ -236,7 +236,7 @@ and still did not inline it; the source-level reason is unidentified.
 `TCSLock` declaration; emits the byte-exact 25-B ctor COMDAT at `0x50d890`);
 `ai_player::make_gift` (scoped depth-0 reproduces the called
 `string::append` instantiation at `0x41b250`).
-- evidence: `src/mousemgr.cpp:583-588,620-622`, `src/ai_player.cpp:381-394,457-459`
+- evidence: `src/Game/mousemgr.cpp:583-588,620-622`, `src/Game/ai_player.cpp:381-394,457-459`
 - status: explained-lever; strong evidence the true budget is lexically/positionally scoped
 - probe: `a05_inline_depth_scope.cpp` (PASS — depth(0) pins `call ?mid` in
   one function while a depth(255) sibling in the same TU fully inlines)
@@ -259,7 +259,7 @@ to it. Under a precompiled header (`/YX`, `/Yc`, `/Yu`) the precompiled bodies
 keep the offsets of their own stream and are merged with the source's by
 offset, which moves header-inline bodies and header initializers down the
 object or to its end.
-- evidence: `src/initialize.cpp:13-19`
+- evidence: `src/Game/initialize.cpp:13-19`
 - status: explained
 - probe: `a03_deferred_emission.cpp` (PASS — an address-taken static defined
   FIRST in source is inlined at its call site and its kept body is emitted
@@ -277,7 +277,7 @@ took `inflict_melee_damage` 97.0, `cast_area_effect` 97.4,
 `cast_damage_spell` 94.2 all to 100.0 and `cast_chain_lightning` 71.9→79.7
 with no call-site edit. Rejected: early return (97.06 — split exit duplicates
 the epilogue); a `dealt` local (99.91).
-- evidence: `src/ai_combat.cpp:1364-1383`, `src/ai_combat.cpp:206-224`
+- evidence: `src/Game/ai_combat.cpp:1364-1383`, `src/Game/ai_combat.cpp:206-224`
 - status: explained-lever; the model must score callee spellings through the expansion
 - probe: none (the observable is the delta across a dozen retail call sites;
   the *ternary merge mechanism* itself is probed standalone — see D8)
@@ -305,7 +305,7 @@ agree — the tell that the difference is allocation order, not shape.
 `initialize_game_data`: retail hoists in inline copy 0 (`lea eax,[8*eax]`)
 and folds in copies 1 and 2 (`mov [8*eax + gHierarchyMask+0x160], ebx`) — one
 loop body, two addressing decisions, no spelling can produce both.
-- evidence: `src/game.cpp:1982-1986`; `config/match_baseline.tsv` dated block, `src/initialize.cpp:44-50`
+- evidence: `src/Game/game.cpp:1982-1986`; `config/match_baseline.tsv` dated block, `src/Game/initialize.cpp:44-50`
 - status: OPEN — proves per-expansion optimizer state
 - probe: none (needs retail bytes; our CL's copies agree by construction)
 
@@ -314,26 +314,26 @@ Retail cross-jumps the two inlined `GetAdjacentCellIndex` bodies (WIDE_LOWER's
 `cmp <dir>,6` mismatch jumps into WIDE_UPPER's `cmp <dir>,7` block); our CL
 emits both copies. NOT reachable from source: different first tests, only the
 second half common.
-- evidence: `src/path.cpp:151-158`
+- evidence: `src/Game/path.cpp:151-158`
 - status: open-residual
 - probe: none (retail-only transformation; not reproducible by our CL on any spelling — that is the residual)
 
 ### A18. Miscellaneous inliner facts
 - Budget *shifted* by an unrelated helper's parameter shape: `(low,value,high)`
   `armygrp_clamp` form shifts /Ob2's budget so the `set()` + four
-  `operator[]` assignments match (`src/armygrp.cpp:1143-1145`).
+  `operator[]` assignments match (`src/Game/armygrp.cpp:1143-1145`).
 - Three plain calls budgeted: `hero::GetArcheryFactor` — retail inlines all
   three `IsWieldingArtifact` calls; only the recursion inside survives
-  (`src/hero.cpp:1542-1545`).
+  (`src/Game/hero.cpp:1542-1545`).
 - Trivial ctor + single site: `DoDialog`'s `executive dialogExec = {0,0,0,0}`
-  inline, no out-of-line body (`src/exec.cpp:35`).
+  inline, no out-of-line body (`src/Game/exec.cpp:35`).
 - Locate-side: 6 of 11 DC bodies in the `ai_player` threat-checker bracket are
-  4–18-B accessors /Ob2 folds away without trace (`src/ai_player.cpp:118-120`).
+  4–18-B accessors /Ob2 folds away without trace (`src/Game/ai_player.cpp:118-120`).
 - `/OPT:ICF` suspected for `recruit::RecruitSliderCallback`; independent ICF
   evidence: `xstod.obj` `_Stof`/`_Stold` fold, but 19 groups of byte-identical
   bodies survive at 56 distinct addresses (attempt-1
   `docs/compiler-toolchain.md:101-108`).
-- Map-editor stream readers (`src/editor/GameMap.cpp`, `Hero.cpp`,
+- Map-editor stream readers (`src/Editor/GameMap.cpp`, `Hero.cpp`,
   `Town.cpp`, `Army.cpp`): a value-returning extraction helper
   (`T readValue(TRawIStream&)`) shares one extraction slot across reads and
   changes the caller's inline sites, so nested copy-on-write `get()` splits
@@ -422,7 +422,7 @@ slot tie-break).
 and friendly-before-enemy because VC6 lays the frame's plain locals out
 first-declared-lowest ([ebp-0x14] then [ebp-0x10]) and emits the zero stores
 in that order — swapping the declarations swaps both and costs the match.
-- evidence: `src/ai_tactical.cpp:851-856`
+- evidence: `src/Game/ai_tactical.cpp:851-856`
 - status: explained (hard rule; note the tension with B5 — doubles by live range, ints by declaration)
 - probe: none — **two reductions measured 2026-08-09 and rejected**: with two
   loop-carried accumulators + a call, both stay in ESI/EDI (no homes at all);
@@ -464,7 +464,7 @@ the byte fields are signed/plain char; unsigned char splits a
 separately-materialized 0xff — the codegen itself is signedness evidence
 (hexcell ctor). Concrete: `cmbtmgr::RemoveArmyFromGrid` — three −1 stores on
 offsets 0x19, 0x18, 0x1a in that order, all from one `or bl,-1`.
-- evidence: SKILL.md:108-111; `src/cmbtmgr.cpp:690-693`
+- evidence: SKILL.md:108-111; `src/Game/cmbtmgr.cpp:690-693`
 - status: explained-lever, used as a type-recovery oracle
 - probe: `b09_minus1_signedness.cpp` (PASS — signed: one `or eax,-1` shared
   by the dword store and three `al` byte stores, no `255` anywhere; unsigned:
@@ -506,7 +506,7 @@ re-loading a member repeatedly is evidence the source did not cache it.
 (dropping only one leaves 96.15). Counter-case (not monotone):
 `ai_player.cpp:74` — naming `gpGame` loses from every position tried (89.3 /
 85.8 / 85.8 / 93.0 / 83.5).
-- evidence: `src/ai_tactical.cpp:1756-1767`, `src/ai_tactical.cpp:1295-1302`
+- evidence: `src/Game/ai_tactical.cpp:1756-1767`, `src/Game/ai_tactical.cpp:1295-1302`
 - status: explained-lever with counter-case
 - probe: none (the pseudo-crowding needs ≥4 long-lived candidates + member
   traffic of those bodies; a minimal TU leaves spare callee-saveds and the
@@ -523,7 +523,7 @@ re-loading a member repeatedly is evidence the source did not cache it.
 does not reach: `get_cure_value` 95.5 (un-naming identical at 95.4886),
 `get_simple_attack_effect` 99.03, `get_attack_skill_value`, `ai_player` point
 stores.
-- evidence: `src/ai_tactical.cpp:1380-1396`
+- evidence: `src/Game/ai_tactical.cpp:1380-1396`
 - status: explained-lever; model rule "pseudo creation order = argument evaluation order unless a name hoists it"
 - probe: none — **two reductions measured 2026-08-09 and rejected**: a
   free-function shape (flag + `side` + 3-arg fastcall sink) and a
@@ -563,7 +563,7 @@ broadcast schedule matches the pos==0 arm's, and the cross-jumper fires. The
 pos==0 twin escapes only because its extra `codeY = 122` store keeps EAX live
 across the base load, so EDX gets picked there. 20 spellings + all 24
 preamble permutations measured.
-- evidence: `src/strip.cpp:121-166`
+- evidence: `src/Game/strip.cpp:121-166`
 - status: OPEN, fully characterised — the best single end-to-end model test case in the tree
 - probe: none (the phenomenon IS the 1-byte divergence vs retail)
 
@@ -600,7 +600,7 @@ source hypothesis independently of the stub.
 
 - status: explained-lever — restore the real accessor and receiver lifetime
   before attributing flattened arithmetic to a reassociation limit.
-- evidence: `src/smackmgr.cpp` at 0x5971f0, `include/bitmap16.h`,
+- evidence: `src/Game/smackmgr.cpp` at 0x5971f0, `include/ResourceManager/bitmap16.h`,
   the archived dialog-video source family; full VC6 build passed, five exact
   CFG blocks and zero instruction deltas.
 - probe: full TU source family; no standalone reduction claimed.
@@ -611,7 +611,7 @@ an ADDRESS with lea/lea and dereferences — what a const-ref-in/const-ref-out
 select inlines to and neither a by-value helper nor an inline ternary
 produces (both enregister; 93.3%). Same shape in `ai_tactical` (`lea &a / jl
 / lea &b / mov [eax]` = `_cpp_min`) and `ai_player.cpp:37`.
-- evidence: `src/cmbtmgr.cpp:771-777`
+- evidence: `src/Game/cmbtmgr.cpp:771-777`
 - status: explained-lever
 - probe: `b21_minmax_ref_home.cpp` (PASS — both register parameters homed
   before the compare, each arm materializes the winner's address with `lea`
@@ -671,7 +671,7 @@ first kept `pos.x` in EBX and capped the row at 87.1912%; direct mutable x/y
 removed the required POINT homes. The global-first source boundary reproduces
 all 669 bytes and the retail EBX/ESI/EDI roles for x/width/height. It also frees
 EBX for the zero shared by the loop tests.
-- evidence: `src/smackmgr.cpp` at 0x5972d0 and the six-state
+- evidence: `src/Game/smackmgr.cpp` at 0x5972d0 and the six-state
   `generate-video-play-immediate-global-family.py`; 41 exact CFG blocks,
   27 matching branches, two returns and 14 agreed calls.
 - status: explained-lever — preserve the persistent global stores separately
@@ -685,7 +685,7 @@ EBX for the zero shared by the loop tests.
 A function's exactness depends on the COUNT of user-defined type definitions
 and members visible in its TU, with no semantic change anywhere. Quantitative
 record (byte-proven 2026-08-07/08, `config/match_baseline.tsv` ~741–927,
-`src/initialize.cpp:20-60`):
+`src/Game/initialize.cpp:20-60`):
 - One unused `struct probe_t { int a; };`: 100.0 → 96.09. An unused `enum` the same.
 - 0..8-struct sweep: 100.0 / 96.09 / 96.09 / 26.18 / 97.04 / 94.07 / 100.0 /
   100.0 / 96.09 — NON-MONOTONIC.
@@ -727,7 +727,7 @@ record (byte-proven 2026-08-07/08, `config/match_baseline.tsv` ~741–927,
 Keeping the reconstruction-only dialog type source-private preserves
 `initialize_game_data`'s exact optimizer population — a type's VISIBILITY,
 not its use, is the input.
-- evidence: `src/armygrp.cpp:192-193`
+- evidence: `src/Game/armygrp.cpp:192-193`
 - status: explained consequence of C1 — probe: none (same reason)
 
 ### C2b. SIGNEDNESS SELECTS THE CONSTANT-MULTIPLY LOWERING
@@ -746,7 +746,7 @@ expression stays `imul ecx,ecx,0x26497` because that operand promotes from
   compile emits `imul` with the identical constant, the operand's SIGNEDNESS is
   the lever, not the constant's decomposition cost. Reordering the sum's terms
   and adding an `int` temp for the multiplicand are both BYTE-FLAT.
-- evidence: `src/hero.cpp:2390`, retail 0x4da709..0x4da731
+- evidence: `src/Game/hero.cpp:2390`, retail 0x4da709..0x4da731
 - status: explained-lever
 - probe: none yet (a two-line A/B in any TU would assert it)
 
@@ -764,7 +764,7 @@ expression stays `imul ecx,ecx,0x26497` because that operand promotes from
 
 ### C4. Chained-assignment order
 `a = b = 0` stores b FIRST (window rect left/top); the reverse store order is
-VC6's source fingerprint for the chained spelling (`src/inputmgr.cpp:125-127`);
+VC6's source fingerprint for the chained spelling (`src/Game/inputmgr.cpp:125-127`);
 findpath's `water_walking = flying = -1` transcribed from retail's bytes.
 - evidence: SKILL.md:123-124
 - status: explained-lever
@@ -776,7 +776,7 @@ findpath's `water_walking = flying = -1` transcribed from retail's bytes.
 list emits its byte clear BEFORE the derived vptr store; in the body it
 schedules after and plateaus at 99.0312. `inputManager::inputManager` EXACT:
 the 64-element clear before the vptr proves nontrivial member construction.
-- evidence: `src/soundmgr.cpp:157-160`, `src/inputmgr.cpp:201-205`
+- evidence: `src/Game/soundmgr.cpp:157-160`, `src/Game/inputmgr.cpp:201-205`
 - status: explained-lever
 - probe: `c05_ctor_init_schedule.cpp` (PASS — init-list clear lands before
   the vptr install; body assignment after)
@@ -787,7 +787,7 @@ aggregate initializer changes the store schedule and does not match);
 `ai_player.cpp:78-80` (aggregate scores 89.3 but is structurally wrong —
 retail read-modify-writes BOTH storage units, which an aggregate initialiser
 never does).
-- evidence: `src/armygrp.cpp:289-291`
+- evidence: `src/Game/armygrp.cpp:289-291`
 - status: explained-lever
 - probe: none (not yet reduced; a bitfield-adjacent RMW shape is a candidate
   future probe)
@@ -798,7 +798,7 @@ a plain declaration. The form is PER-TU (`timeGetTime`: kbwin IAT vs
 button/misc/mousemgr thunk); a plain redeclaration downgrades dllimport and
 dllimport-after-plain loses; declare file-locally where the thunk form is
 needed.
-- evidence: SKILL.md:115-119; `src/mousemgr.cpp:579-580`
+- evidence: SKILL.md:115-119; `src/Game/mousemgr.cpp:579-580`
 - status: explained-lever
 - probe: `c07_import_decl_form.cpp` (PASS — both forms side by side in one
   TU: `call DWORD PTR __imp__timeGetTime@0` vs `call _timeKillEvent@4`)
@@ -846,7 +846,7 @@ matching every DC `T_RCHAR`/`T_UCHAR`/`T_SHORT`/`T_USHORT` local against a
 same-named declaration in our body - found ZERO further mismatches, so the
 lever is exhausted for same-named locals and only survives where our body
 renames the DC's.
-- evidence: `src/mapcell.cpp` readSpellScrollData note; scan `build/p36-sign.py`
+- evidence: `src/Game/mapcell.cpp` readSpellScrollData note; scan `build/p36-sign.py`
 - status: byte-proven, one closure
 - probe: none yet (a c*-family oracle case would need a two-Read body)
 
@@ -920,7 +920,7 @@ for C/zlib and still contains SP3 C1XX, so it alone is not a C++ RTM test.
 No production profile changed. The editors' Rich totals do not uniquely
 attribute this compiland: reviewed identical library sections can represent
 several possible archive members.
-- evidence: `src/cspriteframe.cpp` DrawSpellEffect and drawTileShadow notes
+- evidence: `src/ResourceManager/cspriteframe.cpp` DrawSpellEffect and drawTileShadow notes
 - status: observed; the width is the global's placement, the order behind it unmodelled
 - probe: none (needs the full TU)
 
@@ -963,12 +963,12 @@ declaration initialisers over their subsets. Method: run compile-m first,
 then search source variants that reach the better class (a batch of
 isolated compiles through `source_families` machinery scores ~4 variants per
 12 seconds), and only then decide which variant is a natural spelling.
-- evidence: `src/overview.cpp` SetupDynamicStuff comment; compile-m table
+- evidence: `src/Game/overview.cpp` SetupDynamicStuff comment; compile-m table
 - status: explained-lever (class reached; original spelling unproven)
 - probe: none (needs this function's pseudo population)
 
 ### C15. Deleting duplicate extern declarations moves unchanged functions
-`events` (2026-12-02): `include/cmbtmgr.h` and `include/hero.h` both declared
+`events` (2026-12-02): `include/Game/cmbtmgr.h` and `include/Game/hero.h` both declared
 `extern unsigned char gbRetreatWin; extern unsigned char gbSurrenderWin;`.
 Removing only the `cmbtmgr.h` pair changes no token of any function, yet the
 exact `advManager::DoCombat` (0x4ad470) falls to 99.62% and its unwind
@@ -1026,7 +1026,7 @@ transcription — lets VC6 rotate, duplicating the guard after VideoDrawRects
 and jump-threading the VideoNeedsUpdate arms to the epilogue. Retail's loop
 is unrotated: five back edges land on the single top test, which is why the
 loop-invariant `xor ebx,ebx` sits inside the header.
-- evidence: `src/smackmgr.cpp:125-137`
+- evidence: `src/Game/smackmgr.cpp:125-137`
 - status: explained-lever that contradicts the naive reading of D1
 - probe: `d02_loop_rotation.cpp` (PASS — `while(1)+break` stays top-tested
   with an unconditional `jmp` back edge; `while(g)` rotates) and
@@ -1061,7 +1061,7 @@ ordinary `VideoResume`, sound-service, `CloseSmacker` and `closeBinkVideo`
 calls recovers the natural inline decisions and all 225 retail bytes. Loop,
 guard and goto spellings were valid negative controls within the flattened
 body, but they could not model the missing helper boundary.
-- evidence: `src/smackmgr.cpp` at 0x5975f0; the retained helper bodies and
+- evidence: `src/Game/smackmgr.cpp` at 0x5975f0; the retained helper bodies and
   ShowVideo's independent expansions.
 - status: explained-lever — establish canonical call boundaries before
   treating optimizer control flow as a compiler ceiling.
@@ -1080,7 +1080,7 @@ to the end (`||`, `&&`+goto, `!(a && b)`, goto-after-block: all four
 re-thread to the sunk form, ~11 points worse). Closed `FindPath`,
 `GetAdjacentCellIndex`, `GetAdjacentCellIndexNoArmy`, `get_adjacent_hex`;
 same trick for `ValidAttack`'s non-return merged block.
-- evidence: `src/path.cpp:6-32`; SKILL.md:83-87 (still filed there as a residual class)
+- evidence: `src/Game/path.cpp:6-32`; SKILL.md:83-87 (still filed there as a residual class)
 - status: explained-lever
 - probe: `d04_merged_return_goto.cpp` (PASS — the exact layout: `jl` into
   the fail block, second guard falls in, one `or eax,-1`, two rets)
@@ -1144,7 +1144,7 @@ returns re-merged to three).
 broadcast into the pos==0 arm's, 78.11; a local breaks the merge but sinks
 the codeX store, 93.37 — pinned between two defects). Matched counterpart:
 `File::Open` (retail cross-jumps the two `CreateFileA` calls into one site,
-`src/winfile.cpp:99`).
+`src/Game/winfile.cpp:99`).
 - status: open-residual
 - probe: none (needs the two-arm context + retail contrast)
 
@@ -1158,7 +1158,7 @@ in edx. Counter-case: doubly-nested ternary catastrophic (75.5).
 `misc::TPickANumber`: retail clamps with a BRANCH — an if on a copy, not a
 ternary (ternary compiles to branchless `setl/dec/and`). SKILL: small-int
 ternaries → `sete/sbb`; `(dir+3)%6` signed → `cdq/idiv`.
-- evidence: `src/ai_combat.cpp:1364-1383`
+- evidence: `src/Game/ai_combat.cpp:1364-1383`
 - status: explained-lever
 - probe: `d08_ternary_selector.cpp` (PASS — ternary: `sub edx,ecx / sar
   edx,2 / mov eax,edx` EDX-homed merge; if-spelling: subtract targets EAX
@@ -1222,7 +1222,7 @@ EAX, `this` keeps EDI, 0x24-vs-0x20 frame); rewriting the re-roll as a `goto
 retry` bottom-tested loop is byte-identical — VC6 recognises the same natural
 loop and still hoists (direct counterexample to "no LICM for goto flow").
 `town.cpp:903` (the LICM'd `active` pair).
-- evidence: `src/iconwdgt.cpp:248-256`
+- evidence: `src/Game/iconwdgt.cpp:248-256`
 - status: OPEN
 - probe: none — **two reductions measured 2026-08-09 and rejected**: with a
   dead local table DSE deletes the stores outright (constant-folded return);
@@ -1269,8 +1269,8 @@ to the structure (`const TEXTMETRIC& metric = textMetric; LONG x =
 metric.tmAveCharWidth;`) gives retail's single `mov esi,[m]` with no zero
 register, wherever the view is bound, as long as it is not also the earlier
 call's argument. A reference to the member itself reloads after the call.
-- evidence: `src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp` and
-  `src/campaign_editor/MainFrame.cpp` notes
+- evidence: `src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp` and
+  `src/CampaignEditor/MainFrame.cpp` notes
 - status: explained-lever (which member or view retail's source bound is unknown)
 - probe: none
 
@@ -1284,7 +1284,7 @@ first — and freed the pressure behind the pointer-local's spill, closing both
 residuals together. `army::ValidAttack`: positive `if (…) return 1; break;`
 per case — the negative form folds the three `return 1` tails into
 `setge`/`sete`/neg-sbb-neg, losing exactly three branches.
-- evidence: SKILL.md; `src/findpath.cpp` (Clear)
+- evidence: SKILL.md; `src/Game/findpath.cpp` (Clear)
 - status: explained-lever
 - probe: `d13_bool_materialization.cpp` (PASS — all four idioms: `setne al`
   + byte store for the uchar flag; `xor/test/setne` for an int normalize of
@@ -1844,7 +1844,7 @@ COFF section — objdiff charges them to the symbol (58.29) vs the EH-free body
 kept at 68.37. Corpus fact: 5,125 tiny entries from RVA 0x227240 are VC6
 parent-EBP cleanup/dtor funclets (2,621 dtor tail jumps, 2,327 cleanup calls,
 80 two-object, 61 vector, 36 guarded).
-- evidence: `src/exec.cpp:183-195`; `scripts/homm3/build/normalize_objs.py`;
+- evidence: `src/Game/exec.cpp:183-195`; `scripts/homm3/build/normalize_objs.py`;
   `scripts/homm3/build/test_eh_handler_normalization.py`; attempt-1
   `docs/compiler-toolchain.md:116-123`
 - status: representation subcase CLOSED 2026-08-28; source/topology cases remain

@@ -38,7 +38,7 @@ pub(crate) const RMG_RIVER_STEP_MASK: u32 = 31;
 pub(crate) const RMG_RIVER_MINIMUM_STEP_COST: u32 = 1;
 pub(crate) const RMG_RIVER_ROAD_PENALTY: u32 = 30;
 
-// Artifact resource reader: R/J/N/T and the default class in src/artifact.cpp.
+// Artifact resource reader: R/J/N/T and the default class in src/Game/artifact.cpp.
 pub(crate) const ARTIFACT_CLASS_SPECIAL: u32 = 1;
 pub(crate) const ARTIFACT_CLASS_TREASURE: u32 = 2;
 pub(crate) const ARTIFACT_CLASS_MINOR: u32 = 4;

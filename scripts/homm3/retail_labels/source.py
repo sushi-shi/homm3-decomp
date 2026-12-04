@@ -797,7 +797,7 @@ def shared_image_source(path) -> bool:
 @lru_cache(maxsize=4)
 def _borrowed_sources(image: str) -> frozenset:
     """The sources `image` compiles from another image's tree (the campaign
-    editor's src/editor/TownTypeTraits.cpp, the map editor's file). Their
+    editor's src/Editor/TownTypeTraits.cpp, the map editor's file). Their
     VA()/DATA() spell that image's addresses; only VA_AT/VA_COMPGEN_AT
     claims for `image` are its own."""
     from homm3 import manifest
@@ -812,7 +812,7 @@ def _borrowed_sources(image: str) -> frozenset:
 def _game_sources() -> frozenset:
     """The sources the game owns: its manifest's, less those in another
     image's tree. The game links the map editor's
-    src/editor/random_object_placer.cpp as a compile-only, functionless
+    src/Editor/random_object_placer.cpp as a compile-only, functionless
     object; the file's VA() claims stay the map editor's, and the map editor
     extracts it as its own source, not as a shared one."""
     from homm3 import manifest
@@ -3251,7 +3251,7 @@ def _fragment_rows(rows: list[dict]) -> list[list[str]]:
 
 def image_owned_sources() -> list:
     """Another image's claim space: the sources of its manifest units that
-    neither the game nor another image owns (src/editor/... for the map
+    neither the game nor another image owns (src/Editor/... for the map
     editor). Their VA()/DATA() spell that image's addresses; shared sources
     keep spelling their owner's."""
     from homm3 import manifest
@@ -4248,7 +4248,7 @@ def selftest() -> list[str]:
     if not any("FATAL" in p for p in
                completeness_problems(src_site, {"data": set()}, floor={})):
         failures.append("a lost src site was not detected")
-    header_va = {"VA": {0xbbb60: ["include/game.h:753"]}}
+    header_va = {"VA": {0xbbb60: ["include/Game/game.h:753"]}}
     if not any("FATAL" in p for p in completeness_problems(
             header_va, {"func": set()}, floor={})):
         failures.append("a header VA site was not detected")
@@ -4262,11 +4262,11 @@ def selftest() -> list[str]:
     if any("FATAL" in p for p in completeness_problems(
             header_va, {"func": {0xbbb60}}, floor={})):
         failures.append("a header VA already carried was wrongly fatal")
-    if completeness_problems({"DATA": {0x298b20: ["include/hero.h:916"]}},
+    if completeness_problems({"DATA": {0x298b20: ["include/Game/hero.h:916"]}},
                              {"data": set()}, floor={}):
         failures.append("a header DATA site was wrongly reported as lost")
     if not any("FATAL" in p for p in completeness_problems(
-            {"DATA": {0x298b20: ["include/hero.h:916", "src/hero.cpp:12"]}},
+            {"DATA": {0x298b20: ["include/Game/hero.h:916", "src/Game/hero.cpp:12"]}},
             {"data": set()}, floor={})):
         failures.append("a src DATA site was excused by a header twin")
 

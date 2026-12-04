@@ -1,0 +1,4932 @@
+#include "va.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "platform.h"
+
+#include "kb.h"
+
+#include "advmgr.h"
+#include "artifact.h"
+#include "binkmanager.h"
+#include "bitmap16.h"
+#include "border.h"
+#include "button.h"
+#include "campaign.h"
+#include "campaignbrief.h"
+#include "campaignwindow.h"
+#include "castle.h"
+#include "cmbtmgr.h"
+#include "command.h"
+#include "creaturetype.h"
+#include "csprite.h"
+#include "cursor.h"
+#include "customcampaign.h"
+#include "customcampaignwindow.h"
+#include "dialogbox.h"
+#include "exec.h"
+#include "findpath.h"
+#include "font.h"
+#include "game.h"
+#include "gametypewindow.h"
+#include "global.h"
+#include "hiscore.h"
+#include "iconwdgt.h"
+#include "inputmgr.h"
+#include "kbwin.h"
+#include "log.h"
+#include "mainmenu.h"
+#include "message.h"
+#include "misc.h"
+#include "mousemgr.h"
+#include "multiplayerwindow.h"
+#include "newgame.h"
+#include "palette.h"
+#include "philai.h"
+#include "prefs.h"
+#include "remote.h"
+#include "resourcemanager.h"
+#include "sample.h"
+#include "savegame.h"
+#include "seerhut.h"
+#include "singleselectionwindow.h"
+#include "smackmgr.h"
+#include "soundmgr.h"
+#include "sskilltraits.h"
+#include "terrain.h"
+#include "text.h"
+#include "textresource.h"
+#include "textscroller.h"
+#include "textwdgt.h"
+#include "timer.h"
+#include "townmgr.h"
+#include "wingraph.h"
+#include "winmgr.h"
+
+// Initial contents recovered from the pinned Complete image.
+DATA(0x0067f558) float diffPercent[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
+// Retail kb.obj .data 0x67f56c holds 1 between the difficulty factors and
+// 0x67f570 (5; Dreamcast's giHighMemBuffer), and no retail code names it.
+// Dreamcast's kb.obj has gbSkipIntro, gbDoMemCheck and gbAllBlack between
+// giTestBlit and gbDirectConnect; retail keeps gbAllBlack (0x699538) and one
+// more zero cell (0x699534) in the explicit-zero tail, so this initialized
+// one is the third. Which of gbSkipIntro and gbDoMemCheck it is, no retail
+// reference shows; by position the tail cell next to gbAllBlack is
+// gbDoMemCheck (its Dreamcast neighbour), which leaves gbSkipIntro here.
+DATA(0x0067f56c) int gbSkipIntro = 1;
+// The rest of kb.obj's initialized .data before its string literals, in
+// retail address order (each was defined in a unit that reads it; retail's
+// kb.obj .data 0x67f558.. holds them, and Dreamcast's kb.obj defines
+// giHighMemBuffer, ColorCyclingEnabled and townBuildingSpriteNames in this
+// order).
+DATA(0x0067f570) int giHighMemBuffer = 5;
+DATA(0x0067f574) unsigned char ColorCyclingEnabled = 1;
+// The nine town-hall icon definitions, indexed by town::type. Dreamcast
+// publishes the shared name townBuildingSpriteNames; townmgr's two readers
+// and type_dialog_icon::set here use it.
+DATA(0x0067f578) const char* townBuildingSpriteNames[kNumTownTypes] = {
+    "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def",
+    "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def",
+    "HALLelem.def"
+};
+
+// Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
+DATA(0x006994f0) int giLimitPlayer;
+// Players.pal and game.pal results stored by oldmain, before any dialogs.
+DATA(0x006aaca8) TPalette16* gPlayerPalette;
+DATA(0x006aacac) TPalette24* gPlayerPalette24;
+DATA(0x006aacb0) TPalette16* gGamePalette;
+
+// Retail scalar state; startup initial values come from the pinned image.
+// Original DC name: giTotalHighMem; CheckMem sets it beside giHighMemBuffer.
+DATA(0x006994ec) int giTotalHighMem;
+
+// Original DC name: gLowPageScreenSelector.
+DATA(0x00699264) int gLowPageScreenSelector;
+
+// Manager pointer slots written by InitMainClasses, in its retail call
+// order. Every slot is in the PE zero-fill tail; shutdown owns deletion.
+DATA(0x00699500) executive* gpExec;
+DATA(0x006994e0) inputManager* gpInputManager;
+DATA(0x00699260) mouseManager* gpMouseManager;
+DATA(0x00699280) heroWindowManager* gpWindowManager;
+DATA(0x006993c4) soundManager* gpSoundManager;
+DATA(0x006994e8) game* gpGame;
+DATA(0x00699268) advManager* gpAdvManager;
+DATA(0x006993d0) combatManager* gpCombatManager;
+DATA(0x006994fc) townManager* gpTownManager;
+DATA(0x00699284) searchArray* gpSearchArray;
+DATA(0x0069928c) philAI* gpPhilAI;
+
+// Objects of kb.obj's name-ordered .bss run (0x699250..0x699513) that were
+// defined in the unit that used them. Retail places each between kb's own:
+// an object's uninitialized globals are one contribution, in the order VC6
+// derives from their names (docs/vc6/data-layout.md). Dreamcast's kb.obj
+// owns the same objects in the same order (its sstModule contribution
+// 3:0x2e240). In retail address order; a moved comment that argues for the
+// former owner predates this evidence.
+DATA(0x00699258) SAMPLE2 NULL_SAMPLE2;
+// Original DC name: giNumHumanPlayers; DoNewGame / DoLoadGame.
+DATA(0x00699274) int giNumHumanPlayers;
+// Armed by all three retail host paths before they create a DirectPlay
+// session. DC DoNewGame/DoLoadGame identifies iMPExtendedType.
+// Original DC name: iMPExtendedType; DoNewGame / DoLoadGame.
+DATA(0x0069927c) int iMPExtendedType;
+// Armed beside the two known multiplayer start flags by Complete's generic
+// join path. Its only other retail writes are in the adjacent host flows.
+// Original DC name: gbWaitForRemoteReceive; DoNewGame / DoLoadGame.
+DATA(0x00699288) int gbWaitForRemoteReceive;
+DATA(0x00699290) int gbNoSound;
+DATA(0x006993c0)
+int giShowIntro;
+DATA(0x006993cc) highScoreManager* gpHighScoreManager;
+// Original DC name: gbBlackoutPlayer; command-line initialization and hotseat handoff.
+DATA(0x006993dc) int gbBlackoutPlayer;
+// Dreamcast types gMapName as char[260]; retail cannot: gpInputManager, in the
+// same compiland, starts 0x100 bytes in and VC6 places a pointer on 4 bytes,
+// so the retail array holds 253..256 bytes (256 fills the slot).
+// LobbyLaunchConnect copies the selected setup filename here.
+DATA(0x006993e0) char gMapName[256];
+// Original DC name: iMPBaseType; DoNewGame / DoLoadGame.
+DATA(0x006994e4) int iMPBaseType;
+DATA(0x0069950c) int iWhichPlayerFoundGrail;
+// Dreamcast's giEndSequence at this place of kb.obj's run: its CheckEndGame
+// sets giEndSequence on every terminal path and bDefeatedAllPlayers once, as
+// retail sets these two cells.
+DATA(0x00699510) int giEndSequence;
+
+// kb.obj's explicit-zero .bss tail (0x699514..0x699593). VC6 puts an
+// object defined with an explicit zero initializer behind the object's
+// name-ordered uninitialized run, in definition order (docs/vc6/data-
+// layout.md); Dreamcast's kb.obj holds the same objects as zeros in .data
+// in the same order (mainBack .. giNormalDialogStart, then three
+// function-local statics). In retail address order. The unreferenced
+// cells 0x699534, 0x699564 and 0x699568 take Dreamcast's names by position
+// (see each).
+
+// Dreamcast publishes mainBack. Complete adds a second, game-selection
+// backdrop beside it; both are private to oldmain's retail image range.
+DATA(0x00699514)
+Bitmap16Bit* mainBack = NULL;
+DATA(0x00699518)
+static Bitmap16Bit* g_gameSelectBack = NULL;
+DATA(0x0069951c) unsigned char bDefeatedAllPlayers = 0;
+DATA(0x00699520)
+int giNormalDialogMBType = 0;
+DATA(0x00699524)
+int gbFirstTimeThrough = 0;
+DATA(0x00699528)
+int giTestDecomp = 0;
+DATA(0x0069952c)
+int giTestRead = 0;
+DATA(0x00699530)
+int giTestBlit = 0;
+// No retail reference. Dreamcast has gbSkipIntro, gbDoMemCheck, gbAllBlack
+// here; gbAllBlack is the referenced cell behind it, and the one next to it
+// in Dreamcast's order is gbDoMemCheck (the alternative, gbSkipIntro, is
+// then retail's initialized 0x67f56c; see there).
+DATA(0x00699534) int gbDoMemCheck = 0;
+// Dreamcast's gbAllBlack: retail reads this cell in drawShroud,
+// updateRadar, completeDraw, UpdBottomView, the locator updates and
+// game::ShowComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
+// reference at all.
+DATA(0x00699538) int gbAllBlack = 0;
+// Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
+DATA(0x0069953c)
+int gbDirectConnect = 0;
+DATA(0x00699540) int gbInCombat = 0;
+// Original DC name: giForceSwitchMusic; StartLocalPlayerTurn timestamps the music switch.
+DATA(0x00699544) unsigned long giForceSwitchMusic = 0;
+DATA(0x00699548) int gAdvDisposeLevel = 0;
+// The network-session latch: it prevents local window deactivation from
+// pausing a live network game.
+// Original DC name: gbRemoteOn; StartLocalPlayerTurn and remote message paths.
+DATA(0x0069954c)
+int gbRemoteOn = 0;
+// These adjacent PC bytes are the packed counterparts of Dreamcast's bool
+// gbMPlayer/gbMPlayerHost pair. TestIfLobbyLaunched and HandleMPlayerLaunch
+// independently distinguish their roles.
+DATA(0x00699550) bool gbMPlayer = false;
+DATA(0x00699551) bool gbMPlayerHost = false;
+DATA(0x00699554) int giThisGamePos = 0;
+// Original DC name: gbGameInitialized; oldmain sets it before entering the adventure loop.
+DATA(0x00699558)
+int gbGameInitialized = 0;
+DATA(0x0069955c) int gbShowHighScore = 0;
+// Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
+DATA(0x00699560) int gbLowMemory = 0;
+// No retail reference. Dreamcast has giHighMemBuffer, gLowPage and
+// gbLowPageGrabbed between gbLowMemory and loadBar; Complete initializes
+// giHighMemBuffer (retail .data 0x67f570 = 5, read by the sound and event
+// code), which leaves these two here, with
+// the types their Dreamcast decorated names give.
+DATA(0x00699564) void* gLowPage = NULL;
+DATA(0x00699568) int gbLowPageGrabbed = 0;
+// The loading-screen progress bar, kb.obj's own .bss triple right below
+// PollSound's latch: the backdrop loadbar.pcx, the loadprog.def segment
+// sprite and the number of segments lit (capped at twenty). DC's S_PUB32
+// names are loadBar, progDots and progressCount (data 0x137cc/0x137d0/0x137d4),
+// proving external identities, not the formerly inferred file-static ones.
+// Complete changes the backdrop from Bitmap816 to Bitmap16Bit. Restoring
+// names/linkage is byte-flat across the four helpers and oldmain.
+DATA(0x0069956c)
+Bitmap16Bit* loadBar = NULL;
+DATA(0x00699570)
+CSprite* progDots = NULL;
+DATA(0x00699574)
+int progressCount = 0;
+// The re-entrancy latch PollSound holds while it runs; DC ?gbInPollSound@@3HA,
+// retail .bss 0x699578, kb.obj's own.
+DATA(0x00699578)
+int gbInPollSound = 0;
+// SetupCDDrive's result is stored by kb.obj's startup path and consumed here
+// to select the localized missing-CD wording. No public DC name survives.
+DATA(0x0069957c) int g_cdRomErr = 0;
+// kb.obj's own once-only latch: a reloc census over the whole image finds
+// exactly two references to 0x699580 and both are in EarlySetup, so kb.cpp
+// owns it. The cell at 0x6985bc is the same case - InitVars' single zero
+// store is its only reference anywhere. Dreamcast publishes both as external
+// globals: bEarlySetupDone (kb.obj) and gPalette (global.obj,
+// `?gPalette@@3PAVpalette@@A`).
+// Original DC name: bEarlySetupDone.
+DATA(0x00699580)
+int bEarlySetupDone = 0;
+DATA(0x00699584)
+static int g_runStartEventsOnEntry = 0;
+DATA(0x00699588)
+int giNormalDialogStart = 0;
+// The re-entry latch CheckEndGame holds while it runs; its only five
+// references in the whole image are that row's own read and four writes, so
+// kb.cpp owns it under the same rule as oldmain's private cells.
+DATA(0x00699590)
+static TDialogBox* g_normalDialogWindow = NULL;
+
+// type_dialog_icon::set's two Dreamcast min calls and retail's equality exit
+// use the same text-column clamp.
+static const int g_dialogIconMaxTextWidth = 110;
+
+// CalculateNormalDialogSize lays out at most two rows of four icons.
+// Retail dispatches centring through four cases on each row's icon count.
+static const int g_dialogIconMaxRows = 2;
+
+VA(0x004ed230, 0x6A)
+DC_ADDRESS(0x0df160, 0x7c)
+MAC_ADDRESS(0x10e850, 0xb8)
+void DrawProgressCount()
+{
+    if (!progDots)
+        return;
+    for (int i = 0; i < progressCount; i++) {
+        progDots->Draw(0, i, 0, 0,
+                         progDots->GetWidth(),
+                         progDots->GetHeight(),
+                         gpWindowManager->screenBitmap,
+                         395 + i * 18, 548, false, false);
+    }
+}
+
+VA(0x004ed2a0, 0xA7)
+DC_ADDRESS(0x0df1dc, 0x4a)
+MAC_ADDRESS(0x10e908, 0x90)
+void IncProgressBar(bool bUpdate)
+{
+    if (!progDots)
+        return;
+    progressCount++;
+    if (progressCount > 20)
+        progressCount = 20;
+    DrawProgressCount();
+    if (bUpdate)
+        gpWindowManager->UpdateScreen(395, 548, 358, 16);
+}
+
+VA(0x004ed350, 0xF3)
+DC_ADDRESS(0x0df228, 0x7c)
+MAC_ADDRESS(0x10e998, 0xd8)
+void ShowProgressBar()
+{
+    if (!loadBar) {
+        loadBar = ResourceManager::GetBitmap16(
+            DATA_COMPGEN(0x0067f5bc, progressBarBackName, "loadbar.pcx"));
+        progDots = ResourceManager::GetSprite(
+            DATA_COMPGEN(0x0067f5ac, progressBarSpriteName, "loadprog.def"));
+        progressCount = 0;
+    }
+    if (loadBar) {
+        loadBar->Draw(0, 0, loadBar->GetWidth(),
+                        loadBar->GetHeight(),
+                        gpWindowManager->screenBitmap, 0, 0, false);
+        DrawProgressCount();
+        gpWindowManager->UpdateScreen();
+    }
+}
+
+VA(0x004ed450, 0x3D)
+DC_ADDRESS(0x0df2a4, 0x8c)
+MAC_ADDRESS(0x10ea70, 0x80)
+void UnloadProgressBar()
+{
+    if (loadBar)
+        ResourceManager::Dispose(loadBar);
+    if (progDots)
+        ResourceManager::Dispose(progDots);
+    progressCount = 0;
+    progDots = NULL;
+    loadBar = NULL;
+}
+
+VA(0x004ed490, 0x1B5)
+DC_ADDRESS(0x0df330, 0x1b4)
+MAC_ADDRESS(0x10eaf0, 0x1e0)
+void PollSound()
+{
+    if (!gbInPollSound) {
+        gbInPollSound = 1;
+        gpMouseManager->CheckUpdate();
+        if (GameTime::IsPast(glTimers[7])) {
+            const int fastCycleType = 3;
+            if (giCycleType == 1
+                || giCycleType == fastCycleType)
+                glTimers[7] = GameTime::Get() + 110;
+            else
+                glTimers[7] = GameTime::Get() + 200;
+            if (ColorCyclingEnabled) {
+                if (gpAdvManager->groundTileset[8]) {
+                    gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
+                    gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
+                }
+                if (gpAdvManager->groundTileset[7])
+                    gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
+                if (gpAdvManager->riverTileset[1]) {
+                    gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
+                    gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
+                }
+                if (gpAdvManager->riverTileset[3]) {
+                    gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
+                    gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
+                    gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
+                }
+                if (gpAdvManager->riverTileset[4])
+                    gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
+            }
+        }
+        if (GameTime::IsPast(glTimers[5])) {
+            glTimers[5] = GameTime::Get() + 60;
+            PollRemote();
+            g_turnDuration.CheckForWarning();
+        }
+        gbInPollSound = 0;
+    }
+}
+
+// LoadGameData's table run calls these readers; each body is claimed in its
+// own unit and opens the .txt or table named here. Names are the Dreamcast
+// CodeView spellings where a Dreamcast row exists:
+//   0x5bc690  the image-wide `ret` /OPT:ICF folded every empty function
+//             onto. The Dreamcast calls logFile.InitLogFile() at kb.cpp:648;
+//             Complete passes the log directory ".\" and the body is empty.
+//   0x56c3e0  seerhut.obj    InitializeSeerHutText            (seerhut.txt)
+//   0x4b8410  game.obj       InitializeRandomTavernText       (randtvrn.txt)
+//   0x47ab30  creature_bank  initialize_creature_bank_traits  (crbanks.txt)
+//   0x405d20  advmgr.obj     InitializeCreatureGeneratorNames (crgen1.txt)
+//   0x47b290  creaturetype   InitializeCreatureTypeTraitsTable(crtraits.txt)
+//   0x41b500  objnames.obj   InitializeAdvObjectTypeTraitsTable, the second
+//             objnames.txt reader and the only call in the run whose
+//             result is not tested; no Dreamcast row.
+//   0x5c14c0  town.obj       InitializeBuildingCostsTables    (building.txt)
+//   0x405d80  advmgr.obj     InitializeExtraInfoText
+//   0x4d71a0  hero.obj       InitializeHeroSpecificAbilitiesTable
+//                                                             (herospec.txt)
+//   0x45e250  campaignmusic  initializeCampaignMusicTable (cmpmusic.txt); no
+//             Dreamcast row.
+// The remaining declarations below are the ordinary free functions whose
+// bodies are claimed elsewhere but whose owner headers carry them only as
+// CODEVIEW comments.
+bool InitializeRandomTavernText();
+bool initialize_creature_bank_traits();
+bool InitializeCreatureGeneratorNames();
+void InitializeAdvObjectTypeTraitsTable();
+bool InitializeExtraInfoText();
+bool InitializeHeroSpecificAbilitiesTable();
+unsigned char initializeCampaignMusicTable();
+static int InterpretCommandLine();
+// DC InitMainClasses is (static); EarlySetup calls it before its body.
+static void InitMainClasses();
+bool InitializeAdventureEventText();
+bool InitializeSpellTraitsTable();
+bool InitializeHeroTraitsTable();
+bool InitializeHeroClassTraitsTable();
+unsigned char initialize_ballistics_table();
+bool InitializeSSkillTraitsTable();
+bool InitializeArtifactTraitsTable();
+bool InitializeVCDescriptions();
+bool InitializeLCDescriptions();
+bool InitializeTurnDurationText();
+bool InitializeCreatureAnimationTraitsTable();
+bool InitializeArtifactEventText();
+bool InitializeRandomSignText();
+bool InitializeCampaignMapTraitsTable();
+void AI_initialize();
+void ReadPrefs();
+void WritePrefs();
+int SetupCDDrive();
+namespace ResourceManager {
+bool Open(bool openSprites, bool openBitmaps, int* errorCode);
+}
+
+// Source-static helpers defined later in CodeView order.
+static unsigned char LoadGameData();
+static void InitVars();
+static int CheckMem();
+
+// E:\gamedcs\kb.cpp:645
+// WinMain's first gate, and the Dreamcast line program matches it row for
+// row: the once-only latch, the log directory, the twelve
+// manager singletons, the desktop probe, the preferences round trip, the
+// resource archive, the whole game-data table run, the AI tables and the
+// command line - then, only if the command line asked for a game, the CD
+// probe, the video and sound archives, the click sample and the process
+// variable reset.  Complete adds the object-type loader before
+// AI_initialize and expands both LoadGameData and InitVars in place.
+// The guard at 0x4ed9df is `jne +0x70` in LINK's bytes, as compiled here;
+// the pinned GOG image makes it `jmp` after linking (no-CD edit,
+// config/retail/post-link-edits.tsv), and the target is LINK's bytes.
+// Two explicit head-tested while(1) scans remove
+// four control labels and improve the 95.3801% goto version. The older
+// claim that an unconditional retail back edge proved source goto was
+// too strong. Changing these headers to conventional for-tests, including
+// the earlier found-result variant, scores 94.2515%.
+// Checking each scan's exhaustion independently instead of taking its found
+// exit scores 99.0000% for the first scan, 92.4123% for the fallback, and
+// 91.8275% together, versus 99.5994%. Both must skip the version fallback
+// on success; those scoped alternatives do so but change the retail CFG.
+// The other differences exchange the 5/6 assignment blocks and one InitVars
+// store. The named InitLogFile mismatch resolves to the shared bare-ret
+// body represented by textWidget::Dim at 0x5bc690, not a different action.
+// Keeping the two explicit while(1) headers and adding a found result
+// removes both CD-version exits at 99.5994%: 1251 compiled bytes and 122
+// references/addends agree. Bool, byte and int results are identical; the
+// older flag probe also changed the loop headers and is not this control.
+// The release logging hook belongs to a separate source unit: keeping its
+// empty body here incorrectly eliminates retail's call (99.0146 -> 99.5994).
+VA(0x004ed650, 0x4E8)
+DC_ADDRESS(0x0df91c, 0x11e)
+MAC_ADDRESS(0x10f24c, 0x208)  // anchor-caller (kbwin WinMain) + dc-order-map
+int EarlySetup()
+{
+    int openResult;
+
+    if (bEarlySetupDone)
+        return 0;
+    initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
+    InitMainClasses();
+    bool desktopOk = GetDesktopInfo();
+    ReadPrefs();
+    if (!gConfig.wc.bFullScreen && !desktopOk) {
+        gConfig.wc.bFullScreen = 1;
+        WritePrefs();
+    }
+    ResourceManager::SetPath(
+        DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"));
+    if (!ResourceManager::Open(true, true, &openResult)) {
+        if (openResult == 1)
+            ShutDown(DATA_COMPGEN(0x0067f64c, filesMissingMessage,
+                "Files from Heroes III are missing.   "
+                "Please reinstall Heroes III."));
+        else
+            ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
+                "Unable to initialize resources - possible disk problem."));
+    }
+    if (!LoadGameData())
+        ShutDown(DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
+            "Initialization failed!"));
+    gpGame->worldMap.loadObjectTypeTemplates();
+    AI_initialize();
+    if (!InterpretCommandLine())
+        return 1;
+    g_cdRomErr = SetupCDDrive();
+    if (!LoadAnimHeaders())
+        ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
+            "Unable to initialize resources - possible disk problem."));
+    if (!LoadSoundHeaders())
+        ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
+            "Unable to initialize resources - possible disk problem."));
+    if (!g_cdRomErr) {
+        int i;
+
+        i = 0;
+        while (1) {
+            if (i >= g_discVideoEntryCount) {
+                i = 0;
+                while (1) {
+                    if (i >= g_discVideoEntryCount) {
+                        g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
+                        break;
+                    }
+                    if (!strcmpi(g_discVideoHeaders[i].m_name,
+                                  DATA_COMPGEN(0x0067f5e0, expansionOneVideoName,
+                                      "h3abab1.smk"))) {
+                        g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
+                        break;
+                    }
+                    i++;
+                }
+                break;
+            }
+            if (!strcmpi(g_discVideoHeaders[i].m_name,
+                          DATA_COMPGEN(0x0067f5ec, expansionTwoVideoName,
+                              "h3x2_rne1.smk")))
+                break;
+            i++;
+        }
+    }
+
+    button::click_sample = ResourceManager::GetSample(
+        DATA_COMPGEN(0x0067f5d4, buttonClickSampleName, "button.wav"));
+    InitVars();
+    bEarlySetupDone = 1;
+    return 1;
+}
+
+VA(0x004edb40, 0x256)
+DC_ADDRESS(0x0df4e4, 0x1ec)
+MAC_ADDRESS(0x10ecd0, 0x1ac)
+static void InitMainClasses()
+{
+    gpExec = new executive;
+    gpInputManager = new inputManager;
+    gpMouseManager = new mouseManager;
+    gpWindowManager = new heroWindowManager;
+    gpSoundManager = new soundManager;
+    gpHighScoreManager = new highScoreManager;
+    gpGame = new game;
+    gpAdvManager = new advManager;
+    gpCombatManager = new combatManager;
+    gpTownManager = new townManager;
+    gpSearchArray = new searchArray;
+    gpPhilAI = new philAI;
+}
+
+VA(0x004edda0, 0x407)
+DC_ADDRESS(0x0dfa3c, 0x520)
+MAC_ADDRESS(0x10f454, 0x430)
+void CreditsWait()
+{
+    message msg;
+    font* creditsFont = ResourceManager::GetFont("Credits.fnt");
+    int done = 0;
+    int textHeight = creditsFont->LineLength(Credits[0], 328)
+        * creditsFont->fs.height;
+    int yOffset = 0;
+    int startOffset = 580;
+    Bitmap16Bit* background = new Bitmap16Bit(328, 580);
+    if (!background)
+        MemError();
+    gpWindowManager->screenBitmap->Draw(
+        460, 10, gpWindowManager->screenBitmap->GetWidth(),
+        gpWindowManager->screenBitmap->GetHeight(), background->GetMap(0, 0),
+        0, 0, background->GetWidth(), background->GetHeight(),
+        background->GetPitch(), true);
+    Bitmap16Bit* credits =
+        new Bitmap16Bit(328, textHeight + creditsFont->fs.height);
+    if (!credits)
+        MemError();
+    credits->FillRect(0, 0, credits->GetWidth(), credits->GetHeight(), 1);
+    creditsFont->DrawBoundedString(Credits[0], credits, 0, 0,
+                                   credits->GetWidth(), credits->GetHeight(),
+                                   font::TColor(284),
+                                   font::CENTER_JUSTIFIED
+                                       | font::VERT_CENTER_JUSTIFIED,
+                                   -1);
+    gpInputManager->Flush();
+    if (VideoNeedsUpdate())
+        VideoDrawRects();
+    int endOffset = 580;
+    while (1) {
+        if (!VideoPlaying())
+            break;
+        PollSound();
+        Process1WindowsMessage();
+        msg = gpInputManager->GetEvent();
+        switch (msg.id) {
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            break;
+        case MESSAGE_KEY_DOWN:
+            if (msg.codeX != KEYCODE_F4)
+                break;
+            // fall through
+        default:
+            if (VideoNeedsUpdate()) {
+                Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+                background->Draw(0, 0, background->GetWidth(),
+                                 background->GetHeight(), screen->GetMap(0, 0),
+                                 460, 10, screen->GetWidth(), screen->GetHeight(),
+                                 screen->GetPitch(), false);
+                if (startOffset) {
+                    startOffset -= 2;
+                    screen = gpWindowManager->screenBitmap;
+                    credits->Draw(0, 0, 328, 580 - startOffset,
+                                  screen->GetMap(0, 0), 460, startOffset + 10,
+                                  screen->GetWidth(), screen->GetHeight(),
+                                  screen->GetPitch(), true);
+                } else if (yOffset < textHeight - 580) {
+                    yOffset += 2;
+                    screen = gpWindowManager->screenBitmap;
+                    credits->Draw(0, yOffset, 328, 580, screen->GetMap(0, 0), 460,
+                                  10, screen->GetWidth(), screen->GetHeight(),
+                                  screen->GetPitch(), true);
+                } else if (endOffset >= 0) {
+                    endOffset -= 2;
+                    yOffset += 2;
+                    screen = gpWindowManager->screenBitmap;
+                    credits->Draw(0, yOffset, 328, endOffset, screen->GetMap(0, 0),
+                                  460, 10, screen->GetWidth(), screen->GetHeight(),
+                                  screen->GetPitch(), true);
+                    if (endOffset < 435)
+                        smallFont->DrawBoundedString(
+                            Credits[1], gpWindowManager->screenBitmap, 460, 10,
+                            328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
+                } else {
+                    done = 1;
+                }
+                gpWindowManager->UpdateScreen(460, 10, 328, 580);
+                VideoDrawRects();
+                if (done)
+                    break;
+            }
+
+            continue;
+        }
+        break;
+    }
+
+    if (credits)
+        delete credits;
+    if (background)
+        delete background;
+    ResourceManager::Dispose(creditsFont);
+}
+
+// E:\gamedcs\kb.cpp:481. Inlined at its single call site, ShutDown (the
+// Dreamcast keeps it out of line). The delete order is the Dreamcast's
+// statement order exactly; combatManager and advManager have
+// compiler-generated destructors, soundManager's is the header inline, and
+// the window, input, town and executive managers plus the AI turn driver
+// are trivially destructible.
+DC_ADDRESS(0x0df6d0, 0x170)
+MAC_ADDRESS(0x10ee7c, 0x248)
+static void DeleteMainClasses()
+{
+    if (gpPhilAI)
+        delete gpPhilAI;
+    gpPhilAI = NULL;
+    if (gpSearchArray)
+        delete gpSearchArray;
+    gpSearchArray = NULL;
+    if (gpTownManager)
+        delete gpTownManager;
+    gpTownManager = NULL;
+    if (gpCombatManager)
+        delete gpCombatManager;
+    gpCombatManager = NULL;
+    if (gpAdvManager)
+        delete gpAdvManager;
+    gpAdvManager = NULL;
+    if (gpGame)
+        delete gpGame;
+    gpGame = NULL;
+    if (gpHighScoreManager)
+        delete gpHighScoreManager;
+    gpHighScoreManager = NULL;
+    if (gpSoundManager)
+        delete gpSoundManager;
+    gpSoundManager = NULL;
+    if (gpWindowManager)
+        delete gpWindowManager;
+    gpWindowManager = NULL;
+    if (gpMouseManager)
+        delete gpMouseManager;
+    gpMouseManager = NULL;
+    if (gpInputManager)
+        delete gpInputManager;
+    gpInputManager = NULL;
+    if (gpExec)
+        delete gpExec;
+    gpExec = NULL;
+}
+
+// E:\gamedcs\kb.cpp:553. The WinCE body reduces to exit(0), but the two
+// parameter names and SetupCDRom call sites survive in CodeView. Retail's
+// corresponding paths inline the Win32 MessageBoxA body and then exit.
+DC_ADDRESS(0x0df840, 0x12)
+MAC_ADDRESS(0x10f0c4, 0x30)
+static void EarlyShutdown(const char* cTitle, const char* cBody)
+{
+    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
+    exit(0);
+}
+
+// E:\gamedcs\kb.cpp:580. This is source-static in CodeView and retail has no
+// standalone body: VC6 /Ob2 folds it into oldmain at +0xd7..+0x245. Keep the
+// helper real so its source boundary participates in the inliner naturally.
+DC_ADDRESS(0x0df854, 0xc6)
+MAC_ADDRESS(0x10f0f4, 0x158)
+static void SetupCDRom()
+{
+    int oldNoSound = gbNoSound;
+
+    switch (g_cdRomErr) {
+    case CD_ROM_DRIVE_UNAVAILABLE:
+        gpMouseManager->ShowPointer(false);
+        gbNoSound = 1;
+        if (giTCPHostStatus)
+            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], 1, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        gbNoCDRom = 1;
+        break;
+
+    case CD_ROM_DISC_MISSING:
+    case CD_ROM_RESTORATION_OF_ERATHIA_DISC:
+    case CD_ROM_ARMAGEDDONS_BLADE_DISC:
+        gpMouseManager->ShowPointer(false);
+        gbNoSound = 1;
+        gbNoCDRom = 1;
+        break;
+
+    case CD_ROM_GAME_DIRECTORY_MISSING:
+        EarlyShutdown(
+            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
+            (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
+        exit(0);
+
+    case CD_ROM_DATA_FILES_MISSING:
+        EarlyShutdown(
+            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
+            (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
+        exit(0);
+    }
+
+    gbNoSound = oldNoSound;
+}
+
+// External linkage: retail links it in source order before LostGame
+// (0x4ee1b0); a file-static body would follow its first caller.
+VA(0x004ee1b0, 0xF6)
+MAC_ADDRESS(0x10f960, 0x19c)
+void playFramedVideo(int videoId, const char* frameName)
+{
+    Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
+
+    VideoOpen(videoId, 80, 187, 0, 0, 0, false, true);
+    frame->Draw(0, 0, frame->GetWidth(), frame->GetHeight(),
+                gpWindowManager->screenBitmap, 0, 0, false);
+    VideoNextFrame();
+    gpInputManager->Flush();
+    gpWindowManager->UpdateScreen();
+
+    while (1) {
+        if (!VideoPlaying())
+            break;
+
+        bool done = false;
+        Process1WindowsMessage();
+        message msg = gpInputManager->GetEvent();
+        switch (msg.id) {
+        case MESSAGE_KEY_DOWN:
+            if (msg.codeX == KEYCODE_F4)
+                break;
+            // fall through
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            if (!gbFirstTimeThrough) {
+                done = true;
+                break;
+            }
+            break;
+        }
+        if (done)
+            break;
+
+        if (VideoNeedsUpdate())
+            VideoDrawRects();
+    }
+
+    VideoClose();
+    frame->dispose();
+}
+
+VA(0x004ee2b0, 0x121)
+DC_ADDRESS(0x0dffe4, 0x174)
+MAC_ADDRESS(0x10fafc, 0x1a4)
+void LostGame()
+{
+    unsigned char done = 0;
+    VideoOpen(34, 0, 0, 0, 0, 0, true, true);
+    gpSoundManager->StartMP3("UltimateLose", 1, 1);
+    for (int i = 0; i < 3; i++) {
+        Sleep(500);
+        gpSoundManager->service_sounds();
+    }
+    gpInputManager->Flush();
+    if (VideoNeedsUpdate())
+        VideoDrawRects();
+    while (1) {
+        if (!VideoPlaying())
+            break;
+        Process1WindowsMessage();
+        message msg = gpInputManager->GetEvent();
+        switch (msg.id) {
+        case MESSAGE_KEY_DOWN:
+            if (msg.codeX == KEYCODE_F4)
+                break;
+            // fall through
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            if (!gbFirstTimeThrough) {
+                done = 1;
+                break;
+            }
+            break;
+        }
+        if (done)
+            break;
+        if (VideoNeedsUpdate())
+            VideoDrawRects();
+    }
+
+    VideoClose();
+    gpWindowManager->FadeScreen(1, 4, 0);
+    int status;
+    do {
+        gpSoundManager->service_sounds();
+        Sleep(100);
+        // Complete calls the Miles stream-status import here (Mac calls
+        // MusicPlaying).
+        status = AIL_stream_status(MP3stream);
+    } while (MP3stream && !done && status == SMP_PLAYING);
+}
+
+// Complete's front-end keeps these process globals beside the multiplayer
+// setup state. Their declarations live with their owning/domain headers;
+// gbDirectConnect and gbGameInitialized (in the explicit-zero tail above)
+// are only referenced by oldmain in retail, but Dreamcast publishes both
+// (`?gbDirectConnect@@3HA`, `?gbGameInitialized@@3HA`), as it does gcWinText
+// and giSetupGameType.
+// oldmain's own scenario-summary scratch: the only retail reference to
+// this .bss cell is the sprintf that formats general text row 116 with
+// the finished game's turn number. The extent is NOT proven - nothing
+// else in the image touches the 0x12c bytes up to gpSoundManager's
+// neighbour - so the declared width is a placeholder, not a claim.
+// Original DC name: gcWinText; oldmain formats the completed game turn count.
+DATA(0x00699294)
+char gcWinText[300];
+
+// Dreamcast CodeView marks these menu helpers source-static.  Complete's
+// VC6 build expands DoNewGame and DoLoadGame into oldmain but retains the
+// three modal leaf helpers below as real functions.  Keep the source
+// boundaries and let /Ob2 make that per-caller decision.
+// oldmain writes 2 to giEndSequence after a campaign map has already
+// been scored. The ordinary defeat and victory paths write 0 and 1.
+const int g_gameResultCampaignMapScored = 2;
+
+// remote.cpp owns the body (0x51d900); declared here rather than in
+// remote.h so oldmain's one call site adds no declarator to the header's
+// include closure. advmgr.cpp owns SaveGame (E:\gamedcs\advmgr.cpp:9693)
+// and ShowCongrats is defined further down this file; both are declared
+// locally for the same reason.
+void WaitForReadyToPlayMsg();
+bool SaveGame(bool bCampaignWinMode);
+static void ShowCongrats(int hsType);
+
+static int DoNewGame();
+static unsigned char DoCampaignWindow();
+static int DoCampaignWindow(bool newGame, int campaignSet);
+static int DoSinglePlayerWindow();
+static int DoMultiPlayerWindow();
+static int DoLoadGame();
+static int PickLoadGame();
+
+// The Mac campaign paths retain this no-argument helper at 0x10e810.
+// Complete expands its fixed VideoOpen call at each source site.
+MAC_ADDRESS(0x10e810, 0x40)
+static void openCampaignVideo()
+{
+    VideoOpen(33, 0, 0, 800, 600, 1, false, true);
+}
+
+// E:\gamedcs\kb.cpp:814. Dreamcast exposes this source boundary and its
+// five statement rows; Complete expands it into oldmain's credits arm.  The
+// first Draw lowers inline while the later identical Draw reaches the
+// compiler-emitted forwarding wrapper, exactly the kind of site-specific
+// /Ob2 decision that must remain expressed as one source-level operation.
+DC_ADDRESS(0x0dff5c, 0x86)
+MAC_ADDRESS(0x10f884, 0xdc)
+void ShowCredits()
+{
+    VideoDrawCurrentFrame();
+    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
+                   gpWindowManager->screenBitmap, 460, 0, false);
+    CreditsWait();
+    VideoDrawCurrentFrame();
+    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
+                   gpWindowManager->screenBitmap, 460, 0, false);
+}
+
+// E:\gamedcs\kb.cpp:962. Dreamcast proves the menu/helper boundaries,
+// playerSave lifetime, and TTownType alignment[kNumPlayers]; retail fixes the Complete
+// commands and 0x1c04 extent. Its command table at +0x1bc0 sends NEW_GAME
+// to +0x834, LOAD_GAME to +0xb64, and RESTART to +0xddc. Successful new/load
+// helpers skip restart setup: new goes directly to cleanup (+0x142b), load
+// clears the launch latch at +0xdcd first. Only RESTART reconstructs player
+// setup. The previous separate new/load/restart condition reset a newly
+// created or loaded game a second time and also cleared the latch for
+// unrelated commands. Restoring these paths is retained through the dip.
+
+// DC1287/1297/1310 preserve the three lobby helper calls below. The former
+// pasted new-game bodies incorrectly refreshed on CANCEL and read the
+// maximum player count. Retail +0x679/+0x743 accepts only OK and reads the
+// minimum count, exactly as canonical DoSinglePlayerWindow does.
+// Remaining inline-boundary leads: DoNewGame's multiplayer helper,
+// restart progress drawing and CampaignComplete. The explicit PickLoadGame
+// return guards recover its campaign-arm boundary. Restoring the original
+// parameterized campaign operation at DC1732/1744 raises this body to 81.1882%.
+// A byte-formal trial reaches 83.3705% only with the briefing constructor's
+// obsolete byte signature; restoring its proven bool,bool removes that gain.
+// Earlier retry-loop alternatives did not resolve those expansions. All three
+// inherited DoLoadGame inline-depth pins are now removable without byte changes.
+// Their expansions still differ from retail; equal aggregate call counts
+// do not establish matching boundaries. The original DC video-mode dialog,
+// 8-bit startup graphics and fixed-array campaign setup are port differences:
+// Complete's startup, 16-bit graphics and dynamic campaign header are proved
+// by its retail calls, not substitutions to satisfy the DC helper audit.
+// DC1462..1538 orders restart before high scores/credits. Moving those whole
+// arms in Complete scores 75.4381% and retains the campaign/progress inline
+// differences; retail's machine order supports the current arm order.
+// DC1113/1557 retains ResourceManager::Dispose at the bitmap cleanup sites.
+// Restoring that wrapper raises Windows oldmain from 88.0713% to 88.6306%.
+// A signed CampaignComplete index, suggested by DC's older scalar bound,
+// is byte-flat across all 64 header consumers and does not restore its
+// missing retained body. Complete's vector-bound counter type stays unresolved.
+// Moving the pure Complete query to an ordinary cpp definition restores its
+// exact 67-byte retained body and four calls here (81.4021%). That diagnostic
+// does not establish a source-location change from DC's substantive header
+// implementation; keep its positive ownership until stronger evidence emerges.
+// A condition-owned do/while retry makes DoCampaignWindow eligible and
+// recovers the 0x5d18 frame, but duplicates dialog blocks absent from retail
+// (81.1222%, or 80.6745% with a direct cancel return). Bool/byte formals
+// converge in those models; neither control form resolves the remaining CFG.
+// Separate nested multiplayer/single-player guards at DC1896/1898 and
+// DC2110/2112 are byte-identical to the current short-circuit conditions,
+// including all kb bodies and EH/relocation graphs. They do not repair the
+// misplaced DoMultiPlayerWindow expansion in the new-game arm.
+// Restart progress (2026-10-25 replay): retail calls DrawProgressCount from
+// four of the five IncProgressBar expansions (the restart, campaign, plain
+// and first final one). That needs 10..12 more depth-1 candidates after the
+// runGame ShowProgressBar, or this caller at cb ~2400 (ours 2951). Mac's
+// tail calls and DC 1583..1754 add no accessor or helper call there, and the
+// fields read in that tail have no inline accessors; still unidentified.
+// 2026-11-28 bounds: the first restart IncProgressBar (trace site 102) sees
+// budget 3444 with 24 root candidates left, a nested budget of 140 against
+// DrawProgressCount's cb 99. Retail refuses it, so it had either at least 35
+// candidates left there or a budget below 2444 (1000 less: root cb 500
+// lighter, or 1000 more charged by the eleven expansions before it).
+// Braces do not supply that: Dreamcast records 186 scopes against this
+// body's 184, the body has 50 braces in all, and a brace pair is two units.
+// Mac's call list has no helper call this body pastes: its 0x111020 and
+// 0x119808 after the eight playerData constructors are the vector members
+// of the same expanded playerData assignment under another element type.
+// 2026-11-28 bink ratio: retail computes the TotalDecompTime numerator
+// before the TotalTime divisor (its temps are [ebp-0x10] then [ebp-0x14]);
+// DC SH4 does the same (mul.l, float fr4, then float fr5 and fdiv fr5,fr4).
+// VC6 loads TotalTime first for the bare spelling. A named numerator local
+// reproduces the order and slots: oldmain 88.6000% -> 89.0500%. The local
+// is a hypothesis (DC CodeView lists no such local; the name is ours).
+// Failed or neutral probes: C-style casts, an implicit divisor conversion,
+// `100 * TotalDecompTime`, and removing the if-block keep the divisor-first
+// order; the same local for TotalBlitTime and TotalReadTime drops to
+// 88.4000%; `false` for `0` in the gameSelectBack Draw is byte-flat;
+// declaring unused at its first assignment, swapping the command/unused
+// declarations, renaming or hoisting the restart loop counter keep unused
+// at [ebp-0x14] and the loop counter at [ebp-0x10] (retail has them at
+// -0x10/-0x14; dropping the loop moves unused to -0x10 but breaks the bink
+// temps). Diagnostic `#pragma auto_inline(off)` before DrawProgressCount
+// reaches 92.5800% without the numerator local and 93.0900% with it (not
+// committable): the restart IncProgressBar expansions of DrawProgressCount
+// (trace sites 103, 117, 122, 127) are the budget loss, and the zero-register
+// Draw pattern is independent of them. The solver's fits need root cb
+// 2398..2447 (ours 2951) or eleven free candidate sites that no DC or Mac
+// call evidence identifies.
+// 2026-12-03 lane G: a DrawProgressCount cost of 166..173 (ours 99) alone
+// reproduces retail's four restart refusals and the fifth expansion
+// (`predict-inline --cost`), but the saved budget then expands the second
+// ShowProgressBar's GetMap, which retail calls; no byte-identical heavier
+// DrawProgressCount spelling is known. DC 240..247 shows only the guard,
+// the loop and the Draw row. The existing SCampaign::getCurrentScenario()
+// at the runGame map-score test is 89.13 -> 89.07%, so that site stays a
+// direct read (placeCrossoverHeroes takes the helper, byte-flat).
+// 2026-12-03 solver window: the eleven free sites must fall after the
+// scored-map ShowProgressBar and before the scoring path's ~string (retail
+// expands that _Tidy). Every call there matches retail, Mac and DC 1557..1690,
+// and no header accessor covers a field this source reads there directly.
+VA(0x004ee3e0, 0x1C04)
+DC_ADDRESS(0x0e0158, 0x11b4)
+MAC_ADDRESS(0x10fd68, 0x12b8)
+int oldmain()
+{
+    int command = -1;
+    int unused;
+
+    if (gpExec->InitSystem())
+        ShutDown("Initialization failed!");
+
+    KBChangeMenu(gDefaultMenu);
+
+    gGamePalette = ResourceManager::GetPalette("game.pal");
+    gPlayerPalette = ResourceManager::GetPalette("Players.pal");
+    gPlayerPalette24 = ResourceManager::GetPalette24("Players.pal");
+
+    tinyFont = ResourceManager::GetFont("tiny.fnt");
+    smallFont = ResourceManager::GetFont("smalfont.fnt");
+    medFont = ResourceManager::GetFont("medfont.fnt");
+    bigFont = ResourceManager::GetFont("bigfont.fnt");
+    caligFont = ResourceManager::GetFont("Calli10R.fnt");
+
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    SetupCDRom();
+
+    if (gpSoundManager->Open(-1))
+        ShutDown((*GameText)[GENERAL_TEXT_SOUND_INITIALIZATION_ERROR]);
+
+    if (giDebugLevel < 9)
+        CheckMem();
+    if (giDebugLevel > 0)
+        GlobalTimer.enable();
+
+    for (int i = 0; i < kNumPlayers; ++i)
+        gpGame->player[i].Init();
+
+    g_lobbyLaunched = TestIfLobbyLaunched();
+    if (g_lobbyLaunched) {
+        logFile.Log(DATA_COMPGEN(
+            0x0067f738, oldMainLobbyLaunchLog,
+            "We were launched by a DirectPlay lobby!!!"));
+    } else {
+        if (pDPlay)
+            delete pDPlay;
+        pDPlay = NULL;
+    }
+    chatMan.Init();
+
+    if (gbFirstTimeThrough && !gbNoCDRom) {
+        gConfig.PreferBink = 0;
+        VideoPlay(27, 0, 0, 800, 600);
+
+        // Numerator first, as retail orders it; see the oldmain note.
+        float decompTime = static_cast<float>(BinkSummary.TotalDecompTime * 100);
+        giTestDecomp = static_cast<int>(
+            decompTime / static_cast<float>(BinkSummary.TotalTime));
+        giTestBlit = static_cast<int>(
+            static_cast<float>(BinkSummary.TotalBlitTime * 100)
+            / static_cast<float>(BinkSummary.TotalTime));
+        giTestRead = static_cast<int>(
+            static_cast<float>(BinkSummary.TotalReadTime * 100)
+            / static_cast<float>(BinkSummary.TotalTime));
+
+        if (static_cast<float>(BinkSummary.TotalTime)
+                <= static_cast<float>(
+                    1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate)
+                    + 500)
+            && giTestDecomp < 40
+            && giTestBlit < 25
+            && giTestRead < 10)
+            gConfig.PreferBink = 1;
+
+        if (g_lobbyLaunched)
+            WritePrefs();
+    }
+
+    gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
+    gpWindowManager->UpdateScreen();
+
+    if (!g_lobbyLaunched) {
+        gpMouseManager->HidePointer();
+        if (giShowIntro || gbFirstTimeThrough) {
+            if (VideoPlay(28, 0, 0, 800, 600)
+                && VideoPlay(29, 0, 0, 800, 600)) {
+                playFramedVideo(
+                    30,
+                    DATA_COMPGEN(0x0067f718, oldMainIntroFrame,
+                                 "introrim.pcx"));
+            }
+        }
+
+        if (gbFirstTimeThrough) {
+            gbFirstTimeThrough = 0;
+            WritePrefs();
+        }
+    }
+
+    if (gpHighScoreManager->Open(-1))
+        ShutDown("Initialization failed!");
+
+    gpMouseManager->ShowPointer(false);
+
+    unused = 0;
+    while (!unused) {
+        if (!mainBack) {
+            mainBack = ResourceManager::GetBitmap16(
+                DATA_COMPGEN(0x0067f708, oldMainMenuBackground,
+                             "mainmenu.pcx"));
+            g_gameSelectBack = ResourceManager::GetBitmap16(
+                DATA_COMPGEN(0x0067f6f8, oldGameSelectBackground,
+                             "GamSelBk.pcx"));
+            openCampaignVideo();
+        }
+        VideoNextFrame();
+        VideoDrawCurrentFrame();
+        g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                             g_gameSelectBack->GetHeight(),
+                             gpWindowManager->screenBitmap, 0, 0, false);
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+        if (gGameCommand != TMainMenu::QUIT_ID)
+            gpWindowManager->colorCyclingOn = 1;
+
+        if (g_lobbyLaunched) {
+            g_runStartEventsOnEntry = 1;
+            gpWindowManager->UpdateScreen();
+            VideoPause();
+            if (!LobbyLaunchConnect()) {
+                RemoteCleanup();
+                NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
+                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                unused = 1;
+            } else if (pDPlay && pDPlay->IsHost()) {
+                VideoResume();
+                {
+                    TMainMenu mainMenu;
+                    mainMenu.DoModal();
+                }
+                VideoPause();
+
+                if (gpWindowManager->dialogReturn
+                    == TMainMenu::LOAD_GAME_ID) {
+                    gpWindowManager->dialogReturn = -1;
+                    if (!PickLoadGame())
+                        unused = 1;
+                    else
+                        VideoResume();
+                } else if (gpWindowManager->dialogReturn
+                           == TMainMenu::NEW_GAME_ID) {
+                    gpWindowManager->dialogReturn = -1;
+                    if (!DoSinglePlayerWindow())
+                        unused = 1;
+                    else
+                        VideoResume();
+                } else {
+                    unused = 1;
+                }
+            } else {
+                if (!DoSinglePlayerWindow())
+                    unused = 1;
+                else
+                    VideoResume();
+            }
+        } else if (gGameCommand != -1
+                   && gGameCommand != TMainMenu::MAIN_MENU_ID) {
+            command = gGameCommand;
+            gGameCommand = -1;
+        } else {
+            gbInSetupDialog = 1;
+            {
+                TMainMenu mainMenu;
+                mainMenu.DoModal();
+            }
+            gbInSetupDialog = 0;
+            command = gpWindowManager->dialogReturn;
+        }
+
+        switch (command) {
+        case TMainMenu::NEW_GAME_ID: {
+            if (!DoNewGame())
+                continue;
+            break;
+        }
+
+        case TMainMenu::LOAD_GAME_ID: {
+            if (!DoLoadGame())
+                continue;
+            g_runStartEventsOnEntry = 0;
+            break;
+        }
+
+        case TMainMenu::HIGH_SCORE_ID:
+            VideoPause();
+            gpHighScoreManager->ViewHiScore();
+            VideoResume();
+            VideoRestart();
+            mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
+                           gpWindowManager->screenBitmap, 0, 0, false);
+            continue;
+
+        case TMainMenu::CREDITS_ID:
+            ShowCredits();
+            continue;
+
+        case TMainMenu::RESTART_ID: {
+            gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+            ShowProgressBar();
+            IncProgressBar(true);
+
+            playerData playerSave[kNumPlayers];
+            for (int i = 0; i < kNumPlayers; ++i)
+                playerSave[i] = gpGame->player[i];
+
+            TTownType alignment[kNumPlayers];
+            memcpy(alignment, gpGame->sSetup.alignment, sizeof(alignment));
+
+            if (gbInCampaign)
+                gpGame->ResetGame(gpGame->sSetup.difficulty,
+                                  gpGame->sCampaign.iCurMap,
+                                  &gpGame->sMapHeader);
+            else
+                gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
+
+            if (gbInCampaign) {
+                // Original lifetime defect: retail +0x10dd destroys the
+                // returned string before +0x10e9 constructs the header.
+                // VC6 normally shares the campaign member's COW buffer,
+                // but frozen/saturated copies can leave this pointer dangling.
+                // Preserve that source lifetime; the later scoring path
+                // intentionally keeps its temporary through construction.
+                const char* campaignFilename =
+                    gpGame->sCampaign.getCampaignFileName().c_str();
+                TCampaignBrief::CampaignHeaderStruct campaignBrief(
+                    campaignFilename);
+                int briefingChoice = gpGame->sCampaign.briefing_choice;
+                int currentMap = gpGame->sCampaign.iCurMap;
+                campaignBrief.load();
+                gpGame->sCampaign.applyBriefingChoice(briefingChoice);
+                int playerPos =
+                    campaignBrief.m_scenarios[currentMap]
+                        ->getStartOptions()->getPlayer(briefingChoice);
+                gpGame->player[playerPos].isHuman = 1;
+                gpGame->player[playerPos].isLocal = 1;
+                giThisGamePos = playerPos;
+                IncProgressBar(true);
+                gpGame->SetupFirstPlayer();
+                campaignBrief.startScenario(currentMap, briefingChoice);
+            } else {
+                for (int j = 0; j < kNumPlayers; ++j) {
+                    if ((1 << alignment[j])
+                        & gpGame->sMapHeader.PlayerSlotAttributes[j]
+                              .legal_alignments) {
+                        gpGame->sSetup.alignment[j] = alignment[j];
+                        playerHeroFaces[j] =
+                            THeroID(gpGame->sSetup.startingHero[j]);
+                    }
+                    strcpy(gpGame->player[j].cName, playerSave[j].cName);
+                    gpGame->player[j].isLocal = playerSave[j].isLocal;
+                    gpGame->player[j].isHuman = playerSave[j].isHuman;
+                    ArtifactGoldResource[j] = gpGame->sSetup.startingBonus[j];
+                }
+
+                IncProgressBar(true);
+                gpGame->SetupFirstPlayer();
+                gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.cFilename,
+                               playerHeroFaces, gpGame->m_gameVersion);
+            }
+            IncProgressBar(true);
+            IncProgressBar(true);
+            break;
+        }
+
+        case TMainMenu::QUIT_ID:
+            unused = 1;
+            break;
+
+        case TMainMenu::SAVE_GAME_ID:
+        default:
+            break;
+        }
+
+        ResourceManager::Dispose(mainBack);
+        mainBack = NULL;
+        ResourceManager::Dispose(g_gameSelectBack);
+        g_gameSelectBack = NULL;
+        VideoClose();
+
+        bool campaignScored = false;
+        if (!unused) {
+        runGame:
+            campaignScored = false;
+            gpWindowManager->colorCyclingOn = 1;
+            ComputeAdvNetControl();
+            gbGameInitialized = 1;
+            gpSoundManager->StopAllSamples(1);
+
+            if (gbInCampaign
+                && gpGame->sCampaign.m_mapScores[gpGame->sCampaign.iCurMap]
+                       .m_completed) {
+                progressCount = 20;
+                ShowProgressBar();
+                giEndSequence = g_gameResultCampaignMapScored;
+                UnloadProgressBar();
+                campaignScored = true;
+            } else {
+
+                if (gpExec->AddManager(gpAdvManager, -1))
+                    ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
+                UnloadProgressBar();
+
+                if (gbRemoteOn) {
+                    WaitForReadyToPlayMsg();
+                    gpGame->GetLocalPlayer()->quickCombat = gConfig.QuickCombat;
+                    CCombatTypeMsg combatTypeMsg(gConfig.QuickCombat);
+                    TransmitRemoteData(&combatTypeMsg, 0x7f, false, true);
+                }
+
+                if (command == TMainMenu::NEW_GAME_ID
+                    || command == TMainMenu::RESTART_ID
+                    || g_runStartEventsOnEntry) {
+                    g_runStartEventsOnEntry = 0;
+                    launch_sample(
+                        DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
+                                     "newday.wav"),
+                        30000, 3);
+                    gpGame->CheckForTimeEvent();
+                    gpGame->CheckForTownEvent();
+                }
+
+                g_turnDuration.Start();
+                gpExec->MainLoop();
+                gpSoundManager->m_playSounds = 1;
+                gbGoSolo = false;
+                gpSoundManager->StopAllSamples(1);
+                gpExec->RemoveManager(gpAdvManager);
+                gpWindowManager->FadeScreen(1, 4, false);
+
+                if (gGameCommand != TMainMenu::RESTART_ID)
+                    RemoteCleanup();
+                if (g_lobbyLaunched)
+                    unused = 1;
+            }
+        }
+
+        if (campaignScored || gbGameOver) {
+            RemoteCleanup();
+            bShowIt = 1;
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            sprintf(gcWinText, (*GameText)[GENERAL_TEXT_CAMPAIGN_COMPLETE_FORMAT],
+                    gpGame->get_current_turn());
+
+            if (!giEndSequence) {
+                LostGame();
+            } else if (gbInCampaign) {
+                SCampaign& campaign = gpGame->sCampaign;
+
+                if (giEndSequence != g_gameResultCampaignMapScored) {
+                    TCampaignBrief::CampaignHeaderStruct campaignBrief(
+                        campaign.getCampaignFileName().c_str());
+                    campaignBrief.load();
+                    // Complete reloads gpGame here (+0x1572), after the
+                    // header load; the following epilogue keeps cached ESI.
+                    gpGame->sCampaign.completeCurrentMap(&campaignBrief);
+                    SaveGame(true);
+                    campaign.playScenarioEpilogue(&campaignBrief);
+                    if ((campaign.iCurrentCampaign == CAMPAIGN_GOOD3
+                         && campaign.CampaignComplete())
+                        || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
+                            && campaign.CampaignComplete())) {
+                        if (campaign.iCurrentCampaign == CAMPAIGN_GOOD3)
+                            playFramedVideo(
+                                32,
+                                DATA_COMPGEN(0x0067f6d8,
+                                             oldMainCampaignIntroFrame,
+                                             "IntroRim.pcx"));
+                        ShowCongrats(0);
+                        if (gbShowHighScore) {
+                            gbShowHighScore = 0;
+                            gpHighScoreManager->ViewHiScore();
+                        }
+                        gbGameOver = 0;
+                        gbInCampaign = false;
+                        continue;
+                    }
+                }
+
+                int nextCampaign;
+                if (campaign.iCurrentCampaign < CAMPAIGN_AB)
+                    nextCampaign = 0;
+                else
+                    nextCampaign = (campaign.iCurrentCampaign >= CAMPAIGN_CRAG) + 1;
+
+                if (campaign.CampaignComplete()
+                    && giEndSequence
+                           != g_gameResultCampaignMapScored) {
+                    ShowCongrats(0);
+                    if (gbShowHighScore) {
+                        gbShowHighScore = 0;
+                        gpHighScoreManager->ViewHiScore();
+                    }
+                    if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
+                        if (DoCampaignWindow(false, nextCampaign)) {
+                            gbGameOver = 0;
+                            g_runStartEventsOnEntry = 1;
+                            goto runGame;
+                        }
+                    }
+                } else if (giEndSequence
+                               == g_gameResultCampaignMapScored
+                           && campaign.CampaignComplete()) {
+                    if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
+                        DoCampaignWindow(false, nextCampaign);
+                    }
+                } else {
+                    TCampaignBrief campaignBriefWindow(false, false);
+                    campaignBriefWindow.DoModal();
+                }
+
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
+                    gbGameOver = 0;
+                    g_runStartEventsOnEntry = 1;
+                    goto runGame;
+                }
+            } else {
+                ShowCongrats(1);
+                if (!gbShowHighScore)
+                    gpWindowManager->colorCyclingOn = 1;
+                else
+                    gpSoundManager->StartMP3(
+                        DATA_COMPGEN(0x0066c29c, congratsMusicName,
+                                     "Win Scenario"),
+                        0, 1);
+            }
+
+            gbGameOver = 0;
+            if (gbShowHighScore) {
+                gbShowHighScore = 0;
+                gpHighScoreManager->ViewHiScore();
+            }
+        }
+
+        if (gbRemoteOn)
+            unused = 1;
+    }
+
+    ShutDown(NULL);
+    return 0;
+}
+
+// E:\gamedcs\kb.cpp:1841. Dreamcast proves the source-static helper,
+// the one TGameTypeWindow lifetime, all five command arms, and the retry
+// loop. Complete expands this body into oldmain at +0x834; retail adds the
+// tutorial-player setup below and skips VideoPause before the campaign arm.
+DC_ADDRESS(0x0e130c, 0x2a4)
+MAC_ADDRESS(0x11128c, 0x490)
+static int DoNewGame()
+{
+    gbInSetupDialog = 1;
+    gbInCampaign = false;
+    iMPExtendedType = 10;
+    iMPBaseType = 10;
+    giNumHumanPlayers = 1;
+    gbWaitForRemoteReceive = 0;
+    gbDirectConnect = 0;
+    gpGame->is_tutorial = false;
+    giSetupGameType = 0;
+
+    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                         g_gameSelectBack->GetHeight(),
+                         gpWindowManager->screenBitmap, 0, 0, false);
+
+    int exitNewGame = 0;
+    while (!exitNewGame) {
+        {
+            TGameTypeWindow gameTypeWindow(false);
+            gameTypeWindow.DoModal();
+        }
+
+        if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID
+            && gpWindowManager->dialogReturn != TGameTypeWindow::CAMPAIGN_ID)
+            VideoPause();
+
+        switch (static_cast<short>(gpWindowManager->dialogReturn)) {
+        case TGameTypeWindow::SINGLE_ID:
+            // DC kb.cpp:1875 and retail oldmain+0x940 retain this call.
+            // The old inline pin is unnecessary after the menu/source fixes:
+            // ordinary depth is byte-flat (2026-09-07); cb 157 exceeds the
+            // measured budget 143. Keep the ordinary helper call.
+            if (DoSinglePlayerWindow())
+                exitNewGame = 1;
+            break;
+
+        case TGameTypeWindow::CAMPAIGN_ID:
+            if (DoCampaignWindow())
+                exitNewGame = 1;
+            else
+                gbInCampaign = false;
+            break;
+
+        case TGameTypeWindow::MULTIPLAYER_ID:
+            // INLINE BOUNDARY: DoNewGame -> DoMultiPlayerWindow and
+            // DoSinglePlayerWindow. Dreamcast kb.cpp:1896/1898 and retail
+            // oldmain+0x933/+0x940 retain both calls. The pin that held this
+            // is now a LOSS: removing it is oldmain 77.56300 -> 77.74638,
+            // and with the CAMPAIGN_ID load pin out too the pair is 78.01930
+            // (2026-09-06, polish lane 50, full 32-subset enumeration over
+            // the five candidate pins in this body).
+            if (DoMultiPlayerWindow()
+                && DoSinglePlayerWindow())
+                exitNewGame = 1;
+            break;
+
+        case TGameTypeWindow::TUTORIAL_ID: {
+            gpGame->is_tutorial = true;
+            gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+            ShowProgressBar();
+            IncProgressBar(true);
+
+            strcpy(gpGame->sSetup.m_path,
+                   DATA_COMPGEN(0x006772d0, oldMainMapsDir, "maps"));
+            strcpy(gpGame->sSetup.cFilename,
+                   DATA_COMPGEN(0x0067f6e8, oldMainTutorialMap,
+                                "tutorial.tut"));
+            gConfig.bCombatShowMouseHex = 1;
+            gConfig.iCombatGridLevel = 1;
+
+            gpGame->ResetGame(0, 0, NULL);
+            IncProgressBar(true);
+
+            gpGame->player[0].isLocal = 1;
+            gpGame->player[0].isHuman = 1;
+            strcpy(gpGame->player[0].cName, gConfig.cNetName);
+
+            for (int i = 0; i < kNumPlayers; ++i) {
+                ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
+                gpGame->sSetup.startingBonus[i] = 3;
+                gpGame->sSetup.startingHero[i] = -1;
+            }
+            gpGame->sSetup.turnDuration = 10;
+            giThisGamePos = 0;
+            gpGame->SetupFirstPlayer();
+
+            if (gpGame->NewMap(gpGame->sSetup.m_path,
+                               gpGame->sSetup.cFilename, NULL, -1)) {
+                IncProgressBar(true);
+                IncProgressBar(true);
+                exitNewGame = 1;
+            } else {
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                NormalDialog(GameText->GetText(GENERAL_TEXT_TUTORIAL_MAP_MISSING), 1, -1, -1, -1, 0,
+                             -1, 0, -1, 0, -1, 0);
+            }
+            break;
+        }
+
+        case TGameTypeWindow::QUIT_ID:
+            VideoRestart();
+            exitNewGame = 1;
+            break;
+        }
+
+        if (!exitNewGame) {
+            VideoResume();
+            VideoRestart();
+            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                                 g_gameSelectBack->GetHeight(),
+                                 gpWindowManager->screenBitmap,
+                                 0, 0, false);
+        }
+    }
+
+    gbInSetupDialog = 0;
+    return gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID;
+}
+
+// Original DoCampaignWindow, DC kb.cpp:1962, dc 0xe15b0. DC proves the int
+// return and records a lowered byte newGame; semantic bool here is inferred.
+// Oldmain1732/1744 call this operation: the first tests its int result,
+// the second discards it. Complete expands both calls and adds a campaign
+// set to the window constructor; the overload's second parameter is inferred
+// from those retail arguments. Keep the two modal-object lifetimes here.
+// Mac 0x10fd08 returns zero on chooser cancellation; 0x10fd44 retries
+// only a cancelled brief and otherwise returns one. These direct exits give
+// the campaign-set front end below retail's 30 blocks and 44 calls; a common
+// recomputed return adds two comparison blocks. An int/byte return is flat.
+MAC_ADDRESS(0x10fca0, 0xc8)
+static int DoCampaignWindow(bool newGame, int campaignSet)
+{
+    gbInCampaign = true;
+    while (1) {
+        {
+            TCampaignWindow campaignWindow(newGame, campaignSet);
+            campaignWindow.DoModal();
+        }
+        openCampaignVideo();
+        VideoPause();
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
+            return 0;
+        {
+            TCampaignBrief campaignBrief(newGame, false);
+            campaignBrief.DoModal();
+        }
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
+            return 1;
+    }
+}
+
+// Mac retains DoCampaignWindow(true, set) in all three campaign-set arms
+// (0x111108, 0x111130, 0x111158). Each cancellation reopens the campaign
+// video after the helper returns; keep that caller operation separate.
+// Retail's set-window object occupies 0x50 bytes: the modal object sits at
+// [ebp-0x60], heroWindow's 0x4c bytes end at [ebp-0x15], and the four bytes
+// above it ([ebp-0x14..-0x11]) are touched by no instruction. The class
+// declares that trailing dword (include/Game/campaign.h); int/bool exitCampaigns
+// (99.77/99.89%) and a named switch selector are flat or lower.
+VA(0x004f00a0, 0x3EE)
+MAC_ADDRESS(0x111028, 0x264)
+static unsigned char DoCampaignWindow()
+{
+    unsigned char exitCampaigns = 0;
+
+    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                         g_gameSelectBack->GetHeight(),
+                         gpWindowManager->screenBitmap, 0, 0, false);
+
+    while (1) {
+        {
+            TCampaignSetWindow campaignSetWindow;
+            campaignSetWindow.doModal();
+        }
+
+        switch (gpWindowManager->dialogReturn) {
+        case TCampaignSetWindow::CAMPAIGN_SET_SOD_ID: {
+            VideoPause();
+            if (DoCampaignWindow(true, 2))
+                return 1;
+            openCampaignVideo();
+            break;
+        }
+
+        case TCampaignSetWindow::CAMPAIGN_SET_AB_ID: {
+            VideoPause();
+            if (DoCampaignWindow(true, 1))
+                return 1;
+            openCampaignVideo();
+            break;
+        }
+
+        case TCampaignSetWindow::CAMPAIGN_SET_ROE_ID: {
+            VideoPause();
+            if (DoCampaignWindow(true, 0))
+                return 1;
+            openCampaignVideo();
+            break;
+        }
+
+        case TCampaignSetWindow::CUSTOM_CAMPAIGN_ID: {
+            VideoPause();
+            TCustomCampaignWindow customCampaignWindow;
+            customCampaignWindow.DoModal(false);
+            if (gpWindowManager->dialogReturn) {
+                gbInCampaign = true;
+                TCampaignBrief campaignBrief(true, false);
+                campaignBrief.DoModal();
+                if (gpWindowManager->dialogReturn
+                    != DIALOG_RETURN_CANCEL)
+                    return 1;
+                gbInCampaign = false;
+            }
+            break;
+        }
+
+        case DIALOG_RETURN_CANCEL:
+            exitCampaigns = 1;
+            break;
+        }
+
+        VideoResume();
+        VideoRestart();
+        g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                             g_gameSelectBack->GetHeight(),
+                             gpWindowManager->screenBitmap, 0, 0, false);
+        if (exitCampaigns)
+            return 0;
+    }
+}
+
+// E:\gamedcs\kb.cpp:1988. Complete retains this static helper out of line
+// at 0x4f0490. Retail independently proves the modal object's 0x1970 size,
+// the cancel/okay pair, the map-header refresh, and the final boolean.
+// DC 2003 (CANCEL test, then OK test, shared return at 2032) and Mac's
+// 0x7802 compare tree support a switch with an empty CANCEL arm. That switch
+// scores 94.92%: VC6 drops the empty case and emits cmp, where retail keeps
+// sub/je/dec/jne. Measured 2026-11-05: OK first, an explicit default, a
+// switch local or braces are all 94.92%; switching on dialogReturn - CANCEL
+// scores 98.58%, and if/else-if chains 98.30%. Only a goto from the CANCEL
+// arm to a label after the switch keeps the case (100%); that is the form
+// below.
+VA(0x004f0490, 0xFB)
+DC_ADDRESS(0x0e1630, 0x110)
+MAC_ADDRESS(0x11171c, 0xec)
+static int DoSinglePlayerWindow()
+{
+    gpGame->is_tutorial = false;
+    {
+        TSingleSelectionWindow singleSelectionWindow(0);
+        singleSelectionWindow.DoModal(false);
+    }
+
+    // The empty CANCEL arm is kept as a goto to the shared return (100%).
+    // The former dead dialogResult subtraction/assignment pushed the front-end
+    // size estimate past the 175 save gate, so oldmain's two lobby sites
+    // could not expand this helper; the goto form stays under it (oldmain
+    // 80.81% -> 88.67% CUR).
+    switch (gpWindowManager->dialogReturn) {
+    case DIALOG_RETURN_CANCEL:
+        goto done;
+
+    case DIALOG_RETURN_OK: {
+        game* currentGame = gpGame;
+        if (!currentGame->sMapHeader.Get(currentGame->sSetup.m_path,
+                                        currentGame->sSetup.cFilename, 0)
+            && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers)
+            strcpy(gMapName, gpGame->sSetup.cFilename);
+        break;
+    }
+    }
+
+done:
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
+}
+
+VA(0x004f0590, 0x71)
+DC_ADDRESS(0x0e1740, 0x36)
+MAC_ADDRESS(0x111808, 0x58)
+static int DoMultiPlayerWindow()
+{
+    {
+        TMultiPlayerWindow multi_player_window;
+        multi_player_window.DoModal(false);
+    }
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
+}
+
+// E:\gamedcs\kb.cpp:2059. Dreamcast proves the source-static helper, its
+// one TGameTypeWindow lifetime, five command arms, retry loop, and final
+// cancel/quit predicate. Complete expands it into oldmain at +0xb64; the
+// x86 jump table independently fixes each command-to-arm mapping.
+DC_ADDRESS(0x0e1778, 0x1d8)
+MAC_ADDRESS(0x111860, 0x25c)
+static int DoLoadGame()
+{
+    gbInSetupDialog = 1;
+    gbInCampaign = false;
+    iMPExtendedType = 10;
+    iMPBaseType = 10;
+    giNumHumanPlayers = 1;
+    gbWaitForRemoteReceive = 0;
+    gbDirectConnect = 0;
+    gpGame->is_tutorial = false;
+    giSetupGameType = 1;
+
+    g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                         g_gameSelectBack->GetHeight(),
+                         gpWindowManager->screenBitmap, 0, 0, false);
+
+    int exitLoadGame = 0;
+    while (!exitLoadGame) {
+        {
+            TGameTypeWindow gameTypeWindow(true);
+            gameTypeWindow.DoModal();
+        }
+
+        if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID)
+            VideoPause();
+
+        switch (static_cast<short>(gpWindowManager->dialogReturn)) {
+        case TGameTypeWindow::SINGLE_ID:
+            // DC2096 and retail oldmain+0xc68 retain PickLoadGame.
+            // The recovered helper/control flow needs no compiler pin.
+            if (PickLoadGame())
+                exitLoadGame = 1;
+            break;
+
+        case TGameTypeWindow::CAMPAIGN_ID:
+            // Same proven PickLoadGame boundary, retail oldmain+0xc54.
+            if (PickLoadGame()) {
+                gbInCampaign = true;
+                exitLoadGame = 1;
+            }
+            break;
+
+        case TGameTypeWindow::MULTIPLAYER_ID:
+            // DC2110/2112 and retail oldmain+0xc5f/+0xc68 retain both calls.
+            if (DoMultiPlayerWindow() && PickLoadGame())
+                exitLoadGame = 1;
+            break;
+
+        case TGameTypeWindow::TUTORIAL_ID:
+            gpGame->is_tutorial = true;
+            // DC2122 and retail's tutorial-load arm retain PickLoadGame.
+            if (PickLoadGame())
+                exitLoadGame = 1;
+            break;
+
+        case TGameTypeWindow::QUIT_ID:
+        case DIALOG_RETURN_CANCEL:
+            VideoRestart();
+            exitLoadGame = 1;
+            break;
+        }
+
+        if (!exitLoadGame) {
+            VideoResume();
+            VideoRestart();
+            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                                 g_gameSelectBack->GetHeight(),
+                                 gpWindowManager->screenBitmap,
+                                 0, 0, false);
+        }
+    }
+
+    gbInSetupDialog = 0;
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL
+        && gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID;
+}
+
+// DC2153/2159/2162 records the success guard and separate final return.
+VA(0x004f0610, 0x77)
+DC_ADDRESS(0x0e1950, 0x3e)
+MAC_ADDRESS(0x111abc, 0x60)
+static int PickLoadGame()
+{
+    {
+        TSingleSelectionWindow single_selection_window(1);
+        single_selection_window.DoModal(false);
+    }
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
+        return 1;
+    return 0;
+}
+
+// E:\gamedcs\kb.cpp:2174
+// EarlySetup's last gate: reset the process-wide session flags, take the
+// default scenario name from general text, then walk the upper-cased
+// command line once. A space followed by `?`/`h`/`H` asks for the usage
+// message, which the tail turns into a ShutDown; a `/` introduces one of
+// three switches - `/I<digit>` sets the intro-video mode, `/S<digit>`
+// sets the silent latch to its complement, and the eight-character
+// `/NWCGRAIL` unlocks the developer menu set EarlySetup loads at the end.
+// Every switch checks the characters it needs are still inside the string
+// before reading them. The return is unconditionally 1.
+// showUsage is declared with the parser locals and cleared in the reset
+// sequence before the scan.
+VA(0x004f0690, 0x238)
+DC_ADDRESS(0x0e1990, 0x1fe)
+MAC_ADDRESS(0x111b1c, 0x84)  // anchor-caller (EarlySetup) + gcCommandLine walk
+static int InterpretCommandLine()
+{
+    int showUsage;
+    int i;
+    int length;
+
+    giScreenScroll = 1;
+    gbBlackoutPlayer = 1;
+    gbMPlayer = false;
+    gbUseWaveout = 0;
+    giDebugLevel = 0;
+    gbNoSound = 0;
+    giLimitPlayer = 0;
+    showUsage = 0;
+    strcpy(gMapName, (*GameText)[GENERAL_TEXT_DEFAULT_MAP_FILENAME]);
+    length = strlen(gcCommandLine);
+    strupr(gcCommandLine);
+    for (i = 0; i < length; i++) {
+        if (gcCommandLine[i] == ' ' && i + 1 < length
+            && (gcCommandLine[i + 1] == '?' || gcCommandLine[i + 1] == 'h'
+                || gcCommandLine[i + 1] == 'H'))
+            showUsage = 1;
+        if (gcCommandLine[i] == '/' && i + 1 < length) {
+            switch (toupper(gcCommandLine[i + 1])) {
+            case 'I':
+                if (i + 2 < length)
+                    giShowIntro = gcCommandLine[i + 2] - '0';
+                break;
+            case 'N':
+                if (i + 8 < length
+                    && toupper(gcCommandLine[i + 2]) == 'W'
+                    && toupper(gcCommandLine[i + 3]) == 'C'
+                    && toupper(gcCommandLine[i + 4]) == 'G'
+                    && toupper(gcCommandLine[i + 5]) == 'R'
+                    && toupper(gcCommandLine[i + 6]) == 'A'
+                    && toupper(gcCommandLine[i + 7]) == 'I'
+                    && toupper(gcCommandLine[i + 8]) == 'L')
+                    gbCheatMenus = 1;
+                break;
+            case 'S':
+                if (i + 2 < length)
+                    gbNoSound = 1 - (gcCommandLine[i + 2] - '0');
+                break;
+            }
+        }
+    }
+    if (showUsage)
+        ShutDown(GameText->GetText(GENERAL_TEXT_COMMAND_LINE_HELP));
+    return 1;
+}
+
+// The normal-dialog state is private to kb.obj. Dreamcast publishes the
+// giNormalDialogMBType/giNormalDialogStart spellings; retail fixes their PC
+// cells and independently proves the saved selection/window companions.
+DATA(0x006993d4)
+static int g_normalDialogSelection;
+
+// Original: NullHandler; kb.cpp:2270
+// The complete SH4 body returns one. No distinct retail address is claimed.
+DC_ADDRESS(0x0e1b90, 0x4)
+int NullHandler(message& msg)
+{
+    return 1;
+}
+
+// E:\gamedcs\kb.cpp:2332
+// The dialog's forced answer: the default button for the message-box
+// type (a coin toss between the two choices of the choose dialogs), then
+// standard OK-widget message. Inlined into both of the handler's exits. DC
+// records message& and a zero-remainder first arm at kb.cpp:2345/2346.
+DC_ADDRESS(0x0e1bf8, 0xd4)
+MAC_ADDRESS(0x111c64, 0xd4)
+int ExitNormalDialog(message& msg)
+{
+    switch (giNormalDialogMBType) {
+    case NORMAL_DIALOG_DEFAULT:
+    case NORMAL_DIALOG_ORDINAL_5:
+        gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
+        break;
+    case NORMAL_DIALOG_YESNO:
+        gpWindowManager->dialogReturn = DIALOG_RETURN_DECLINE;
+        break;
+    case NORMAL_DIALOG_CHOOSE:
+    case NORMAL_DIALOG_CHOOSE_OPTIONAL:
+        if (rand() % 2 == 0)
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_1;
+        else
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_2;
+        break;
+    default:
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+        break;
+    }
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
+    return MESSAGE_DISPATCH_FORWARD;
+}
+
+VA(0x004f08d0, 0x20C)
+DC_ADDRESS(0x0e1ccc, 0x118)
+MAC_ADDRESS(0x111d38, 0x184)
+int NormalDialogHandler(message& msg)
+{
+    if (gpAdvManager && gpAdvManager->advWindow)
+        gpAdvManager->advWindow->animate_bottom_view(1);
+    if (!giDialogTimeout && g_turnDuration.IsExpired()) {
+        if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
+            giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
+        else
+            return ExitNormalDialog(msg);
+    }
+    if (gbRemoteOn && !giDialogTimeout) {
+        bool msgReceived = 0;
+        if (pDPlay) {
+            CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
+            if (handler) {
+                handler->CheckHandleNet(1, &msgReceived);
+                if (msgReceived && handler->GetAbortPopupMsg()) {
+                    if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
+                        giDialogTimeout =
+                            15000 - GameTime::ElapsedSince(giNormalDialogStart);
+                    else
+                        return ExitNormalDialog(msg);
+                }
+            }
+        }
+    }
+    return EventWindowHandler(msg);
+}
+
+// E:\gamedcs\kb.cpp:2442
+DC_ADDRESS(0x0e1de4, 0x74)
+MAC_ADDRESS(0x111ebc, 0x6c)
+type_normal_dialog_frame::type_normal_dialog_frame(
+    long _x, long _y, long _w, long _h, long _id,
+    EGameResource _resource, long _qualifier)
+    : coloredBorderFrame(_x, _y, _w, _h, _id, gGamePalette->Palette[45], 0x400)
+{
+    m_resource = _resource;
+    m_qualifier = _qualifier;
+}
+
+VA_COMPGEN(0x004f0ae0, 0x21, SCALAR_DELETING_DTOR, type_normal_dialog_frame)
+
+VA_COMPGEN(0x004f0b10, 0x5, IMPLICIT_DTOR, type_normal_dialog_frame)
+
+// E:\gamedcs\kb.cpp:2452
+// The dialog picture's click handler: `this` carries an EGameResource at
+// +0x38 and a long qualifier at +0x3c, and the switch covers the whole
+// EGameResource domain (WOOD=0 .. RES_SMALL_GOLD=0x24), arm for arm as in
+// the Dreamcast statement map (kb.cpp:2452..2538).
+// The public UAA_N_N0 signature preserves native Boolean click values.
+VA(0x004f0b20, 0x491)
+DC_ADDRESS(0x0e1e58, 0x214)
+MAC_ADDRESS(0x111f28, 0x4dc)  // anchor-vtable + jump-table domain
+bool type_normal_dialog_frame::handle_click(bool down_click,
+                                                     bool right_click)
+{
+    if (down_click && right_click) {
+        switch (m_resource) {
+        case RES_GOOD_LUCK:
+            NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_NEUTRAL_LUCK:
+            NormalDialog(cLuckInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_BAD_LUCK:
+            NormalDialog(cLuckInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_GOOD_MORALE:
+            NormalDialog(cMoraleInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_NEUTRAL_MORALE:
+            NormalDialog(cMoraleInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_BAD_MORALE:
+            NormalDialog(cMoraleInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_EXPERIENCE:
+            NormalDialog((*GameText)[GENERAL_TEXT_EXPERIENCE_HELP], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_MANA:
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_POINTS_HELP], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_ARTIFACT: {
+            // The Complete resource message packs an artifact ordinal in its low word and scroll payload in its high word; the constructor keeps DC TArtifact.
+            type_artifact artifact(static_cast<TArtifact>(LOWORD(m_qualifier)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            artifact.spell = HIWORD(m_qualifier);
+
+            if (artifact.type == eArtifactSpellScroll)
+                NormalDialog(artifact.get_description().c_str(),
+                             NORMAL_DIALOG_POPUP, -1, -1,
+                             RES_SPELL, artifact.spell, -1, 0, -1, 0, -1, 0);
+            else
+                NormalDialog(artifact.get_description().c_str(),
+                             NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        }
+        case RES_SPELL:
+            NormalDialog(akSpellTraits[m_qualifier].m_description[0],
+                         NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case RES_SECONDARY_SKILL: {
+            int skill = m_qualifier / 3;
+            int mastery = m_qualifier % 3;
+
+            NormalDialog(akSSkillTraits[skill - 1].m_levelNames[mastery],
+                         NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        }
+        case RES_PRIMARY_SKILL_ATTACK:
+        case RES_PRIMARY_SKILL_DEFENSE:
+        case RES_PRIMARY_SKILL_POWER:
+        case RES_PRIMARY_SKILL_KNOWLEDGE:
+            NormalDialog(gStatDesc[m_resource - RES_PRIMARY_SKILL_ATTACK],
+                         NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        case WOOD:
+        case MERCURY:
+        case ORE:
+        case SULFUR:
+        case CRYSTAL:
+        case GEMS:
+        case GOLD:
+        case RES_SMALL_GOLD:
+            NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            break;
+        }
+        return true;
+    }
+    return false;
+}
+
+VA(0x004f0fc0, 0x1C3)
+DC_ADDRESS(0x0e206c, 0x1ee)
+MAC_ADDRESS(0x112404, 0x25c)
+int EventWindowHandler(message& msg)
+{
+    if (giDialogTimeout && GameTime::IsPast(giDialogTimeout)) {
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        giDialogTimeout = 0;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+    if (msg.id == MESSAGE_WIDGET
+        && msg.codeX == widget::WIDGET_DESELECT) {
+        switch (msg.codeY) {
+        case DIALOG_RETURN_CHOICE_1:
+            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
+                widget* first =
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1);
+                first->set_visible(true);
+                widget* second =
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
+                second->set_visible(false);
+                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
+                g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
+                GetCurrentNormalDialog()->DrawWindow(
+                    true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            }
+            break;
+
+        case DIALOG_RETURN_CHOICE_2:
+            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
+                widget* first =
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1);
+                first->set_visible(false);
+                widget* second =
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
+                second->set_visible(true);
+                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
+                g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
+                GetCurrentNormalDialog()->DrawWindow(
+                    true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            }
+            break;
+
+        case DIALOG_RETURN_OK: {
+            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
+                gpWindowManager->dialogReturn = g_normalDialogSelection;
+            } else {
+                gpWindowManager->dialogReturn = msg.codeY;
+            }
+            msg.codeY = widget::WIDGET_END_DIALOG;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            giDialogTimeout = 0;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        case DIALOG_RETURN_CLOSE:
+        case DIALOG_RETURN_CANCEL:
+        case DIALOG_RETURN_ACCEPT:
+        case DIALOG_RETURN_DECLINE:
+            gpWindowManager->dialogReturn = msg.codeY;
+            msg.codeY = widget::WIDGET_END_DIALOG;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            giDialogTimeout = 0;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+    }
+    return MESSAGE_DISPATCH_CONSUME;
+}
+
+VA(0x004f1190, 0x5)
+DC_ADDRESS(0x0e225c, 0x10)
+MAC_ADDRESS(0x112660, 0x20)
+int TrueFalseDialogHandler(message* msg)
+{
+    return EventWindowHandler(*msg);
+}
+
+VA(0x004f11a0, 0x2bc)
+DC_ADDRESS(0x0e226c, 0x234)
+MAC_ADDRESS(0x112680, 0x36c)
+void PlayerDead(int iWhichPlayer)
+{
+    int level;
+    int y;
+    int x;
+    int i;
+
+    gbRetreatWin = 0;
+    gbSurrenderWin = 0;
+
+    playerData* player = &gpGame->player[iWhichPlayer];
+    gpGame->playerDead[iWhichPlayer] = 1;
+
+    for (level = 0; level < gpGame->GetNumMapLevels(); level++) {
+        for (y = 0; y < MAP_HEIGHT; y++) {
+            for (x = 0; x < MAP_WIDTH; x++) {
+                NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
+
+                if (cell->is_trigger && cell->type == SHIPYARD &&
+                    cell->shipyard_info.owner == iWhichPlayer) {
+                    gpGame->ClaimShipyard(
+                        type_point(static_cast<short>(x),
+                                   static_cast<short>(y),
+                                   static_cast<short>(level)), -1);
+                }
+            }
+        }
+    }
+
+    for (i = 0; i < gpGame->minePool.size(); i++) {
+        if (gpGame->minePool[i].playerOwner == iWhichPlayer)
+            gpGame->ClaimMine(i, -1, const_normal_action);
+    }
+
+    for (i = 0; i < gpGame->generatorPool.size(); i++) {
+        if (gpGame->generatorPool[i].get_owner() == iWhichPlayer)
+            gpGame->ClaimGenerator(i, -1);
+    }
+
+    for (i = 0; i < gpGame->garrisonPool.size(); i++) {
+        if (gpGame->garrisonPool[i].playerOwner == iWhichPlayer)
+            gpGame->ClaimGarrison(i, -1);
+    }
+
+    for (i = player->numHeroes - 1; i >= 0; i--)
+        gpGame->GetHero(player->heroes[i])->Deallocate(true, false);
+
+    for (i = 0; i < 2; i++) {
+        int recruitId = player->recruits[i];
+        if (recruitId != -1 && gpGame->heroAllocInfo[recruitId] ==
+                hero::HERO_AVAILABILITY_TAVERN_POOL)
+            gpGame->heroAllocInfo[recruitId] = -1;
+    }
+
+    if (gbRemoteOn) {
+        if (gpGame->IsHuman(iWhichPlayer)) {
+            HandleRemoteDeadPlayerExit(iWhichPlayer, 0);
+        } else {
+            CMCDeadPlayer deadMsg(iWhichPlayer);
+            SendMapChange(&deadMsg);
+        }
+    }
+}
+
+// DC kb.cpp:2720..2808 names this source-static helper, its three entry
+// guards, temporary local control and seat/countdown walk; inlined inside
+// CheckEndGame. DC 2750 computes the player-record address before the 2752
+// joined heroes/towns predicate and keeps that record through the 2776
+// countdown store.
+DC_ADDRESS(0x0e24a0, 0x366)
+MAC_ADDRESS(0x1129ec, 0x3e8)
+static void check_player_loss()
+{
+    if (!gbThisNetGotAdventureControl)
+        return;
+    if (gbInNewGameSetup)
+        return;
+    if (gbGameOver)
+        return;
+    unsigned char tookLocalControl;
+    tookLocalControl = 0;
+    if (gbGoSolo && giCurPlayer == giSoloPos
+        && !gpGame->player[giSoloPos].isLocal) {
+        gpGame->player[giSoloPos].isHuman = 1;
+        tookLocalControl = 1;
+        gpGame->player[giSoloPos].isLocal = 1;
+    }
+
+    for (int i = 0; i < kNumPlayers; i++) {
+        if (gpGame->playerDead[i])
+            continue;
+        playerData& player = gpGame->player[i];
+        if (player.numHeroes == 0
+            && player.numTowns == 0) {
+            PlayerDead(i);
+            if (i == gpGame->GetLocalPlayerGamePos()) {
+                gbGoSolo = false;
+                NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
+                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            } else {
+                const char* deadFormat = (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT];
+                sprintf(gText, deadFormat, gpGame->GetPlayerName(i));
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                             RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
+            }
+        } else if (player.numTowns == 0) {
+            if (player.iDeathCountDown == -1) {
+                if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
+                    const char* warnFormat = (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT];
+                    sprintf(gText, warnFormat, gpGame->GetPlayerName(i));
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                                 RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+                }
+                player.iDeathCountDown = 7;
+            } else if (player.iDeathCountDown == 0) {
+                PlayerDead(i);
+                if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
+                    const char* localFormat = (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT];
+                    sprintf(gText, localFormat, gpGame->GetPlayerName(i));
+                    gbGoSolo = false;
+                } else {
+                    const char* otherFormat = (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT];
+                    sprintf(gText, otherFormat, gpGame->GetPlayerName(i));
+                }
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                             RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+            }
+        } else {
+            player.iDeathCountDown = -1;
+        }
+    }
+
+    if (gbGoSolo && giCurPlayer == giSoloPos
+        && tookLocalControl) {
+        gpGame->player[giSoloPos].isHuman = 0;
+        gpGame->player[giSoloPos].isLocal = 0;
+    }
+}
+
+VA(0x004f1460, 0x172)
+DC_ADDRESS(0x0e2808, 0x128)
+MAC_ADDRESS(0x112dd4, 0x294)
+bool GetTeamNames(int player, char* sNames)
+{
+    unsigned short teamMask = gpGame->GetTeamMask(player);
+    int numPlayers = 0;
+    int i;
+
+    for (i = 0; i < kNumPlayers; ++i) {
+        if ((teamMask & (1 << i)) && !gpGame->playerDead[i])
+            ++numPlayers;
+    }
+
+    if (numPlayers == 1) {
+        strcpy(sNames, gpGame->GetPlayerName(player));
+        return false;
+    }
+
+    sNames[0] = 0;
+    int numPlayersAdded = 0;
+    for (i = 0; i < kNumPlayers; ++i) {
+        if ((teamMask & (1 << i)) && !gpGame->playerDead[i]) {
+            strcat(sNames, gpGame->GetPlayerName(i));
+            ++numPlayersAdded;
+            if (numPlayersAdded < numPlayers) {
+                if (numPlayers == TEAM_NAMES_PAIR) {
+                    strcat(sNames,
+                           DATA_COMPGEN(0x0067f794, twoNameSeparator,
+                                        " & "));
+                } else if (numPlayersAdded
+                           < numPlayers - TEAM_NAMES_PAIR) {
+                    strcat(sNames, ", ");
+                } else {
+                    strcat(sNames,
+                           DATA_COMPGEN(0x0067f78c, finalNameSeparator,
+                                        ", & "));
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// E:\gamedcs\kb.cpp:2867. Dreamcast preserves this source helper and its
+// two calls. Complete expands it at every DisplayVCWinLoss site, including
+// the nested CPlayerWonMsg constructor. Mac retains the call, matching the
+// ordinary SendPlayerLost helper immediately below.
+DC_ADDRESS(0x0e2930, 0x3a)
+MAC_ADDRESS(0x113068, 0xc4)
+void SendPlayerWon()
+{
+    if (gbRemoteOn) {
+        CPlayerWonMsg msg(
+            gpGame->sMapHeader.m_victoryCondition.playerWinner,
+            gpGame->sMapHeader.m_victoryCondition);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        gbGameOver = 1;
+    }
+}
+
+// E:\gamedcs\kb.cpp:2878, SendPlayerWon's twin. Dreamcast emits one retained
+// global body, Mac calls that body at all three loss arms, and VC6 auto-inlines
+// the ordinary visible definition at each arm. The record it builds -
+// RS_PLAYER_LOST, 0x3c bytes,
+// the losing seat at +0x14 and the map's own loss condition assigned over a
+// default-constructed member at +0x18 - is what proves CPlayerLostMsg's
+// layout and its constructor's statement order.
+DC_ADDRESS(0x0e296c, 0x3a)
+MAC_ADDRESS(0x11312c, 0xdc)
+void SendPlayerLost()
+{
+    if (gbRemoteOn) {
+        CPlayerLostMsg msg(gpGame->sMapHeader.m_lossCondition.playerLoser,
+                           gpGame->sMapHeader.m_lossCondition);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        gbGameOver = 1;
+    }
+}
+
+// E:\gamedcs\kb.cpp:2888. The DC line program supplies the reference ABI,
+// 256-byte sNames local, switch/source order, helper boundaries and all ten
+// RoE-era message families. Retail corroborates those facts and adds the two
+// Complete-only victory kinds plus three campaign-specific artifact texts.
+// The Complete campaign artifact cases each write their own string,
+// followed by the ordinary victory announcement/dialog tail (no labels).
+// DC supplies the base
+// artifact/ordinary-victory scopes and common tail; PC retail adds the
+// 714/764/738 campaign texts. The closing empty default (100%) is what
+// lets VC6 keep the shared TransmitRemoteData/NormalDialog tail in the
+// artifact arm, as retail does; without it every identical tail jumps into
+// the flag-mines arm's copy. The out-of-range dispatch reaches
+// the switch exit on DC and Mac either way. The NONE case stays first and
+// explicit: moving it last, or dropping it with no default, is byte-flat.
+// A campaign text ID selector, or a text pointer plus an explicit found
+// flag, is lower. Do not test the text pointer itself as a
+// success flag: that would change behavior if a text lookup returns null.
+// An explicit first-campaign send/dialog followed by switch break adds a
+// second CNetMsg construction (59 versus 57 calls).
+// DC retains a text lookup in the older victory arms. Keep Complete's getText
+// helper; this spelling is Windows byte-flat here.
+// DC 3165/3167 separately admits a won defeat-hero condition and its team;
+// keep those nested predicates as in the loss display (byte-flat).
+VA(0x004f15e0, 0x1348)
+DC_ADDRESS(0x0e29a8, 0xb1a)
+MAC_ADDRESS(0x113208, 0x154c)  // linkorder + anchor-string/callee
+bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
+                      int& bGameWon, int& bGameLost, bool remoteCheck)
+{
+    // A 512-byte Mac-only buffer matches the target frame size but changes
+    // just one compared byte; Dreamcast records 256 and Windows uses 0x168.
+    char names[256];
+
+    switch (VictoryCondition.Type) {
+    // Dreamcast dispatches type+1 over -1..10; Mac Complete uses -1..12.
+    // The sentinel exits through the common switch tail on both targets.
+    case eVCNone:
+        break;
+    case eVCAquireArtifact:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (gbInCampaign
+                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_AB
+                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_1) {
+                strcpy(gText, GameText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE));
+            } else if (gbInCampaign
+                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_FINAL
+                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_8) {
+                strcpy(gText, GameText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED));
+            } else if (gbInCampaign
+                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_FINAL
+                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_9) {
+                strcpy(gText, GameText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED));
+            } else {
+                if (bGameWon) {
+                    if (remoteCheck) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_ALLIED_ARTIFACT_VICTORY_FORMAT),
+                                gpGame->GetPlayerName(
+                                    VictoryCondition.playerWinner),
+                                akArtifactTraits[
+                                    VictoryCondition.ArtifactNum].m_name);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_LOCAL_ARTIFACT_VICTORY_FORMAT),
+                                akArtifactTraits[
+                                    VictoryCondition.ArtifactNum].m_name);
+                    }
+                } else {
+                    if (remoteCheck) {
+                        if (GetTeamNames(VictoryCondition.playerWinner,
+                                         names)) {
+                            sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_ARTIFACT_VICTORY_FORMAT), names,
+                                    akArtifactTraits[
+                                        VictoryCondition.ArtifactNum].m_name);
+                        } else {
+                            sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_ARTIFACT_VICTORY_FORMAT), names,
+                                    akArtifactTraits[
+                                        VictoryCondition.ArtifactNum].m_name);
+                        }
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_ENEMY_ARTIFACT_VICTORY_FORMAT),
+                                akArtifactTraits[
+                                    VictoryCondition.ArtifactNum].m_name);
+                    }
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+
+        }
+        break;
+
+    case eVCAccumulateCreature:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOCAL_CREATURE_COUNT_VICTORY_FORMAT),
+                        VictoryCondition.NumCreatures,
+                        GetArmyName(VictoryCondition.CreatureType,
+                                    VictoryCondition.NumCreatures));
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_CREATURE_COUNT_VICTORY_FORMAT), names,
+                                VictoryCondition.NumCreatures,
+                                GetArmyName(VictoryCondition.CreatureType,
+                                            VictoryCondition.NumCreatures));
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_CREATURE_COUNT_VICTORY_FORMAT), names,
+                                VictoryCondition.NumCreatures,
+                                GetArmyName(VictoryCondition.CreatureType,
+                                            VictoryCondition.NumCreatures));
+                    }
+                } else {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_ENEMY_CREATURE_COUNT_VICTORY_FORMAT),
+                            VictoryCondition.NumCreatures,
+                            GetArmyName(VictoryCondition.CreatureType,
+                                        VictoryCondition.NumCreatures));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCAccumulateResource:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOCAL_RESOURCE_COUNT_VICTORY_FORMAT),
+                        VictoryCondition.NumResources,
+                        gResourceNames[VictoryCondition.ResourceType]);
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_RESOURCE_COUNT_VICTORY_FORMAT), names,
+                                VictoryCondition.NumResources,
+                                gResourceNames[
+                                    VictoryCondition.ResourceType]);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_RESOURCE_COUNT_VICTORY_FORMAT), names,
+                                VictoryCondition.NumResources,
+                                gResourceNames[
+                                    VictoryCondition.ResourceType]);
+                    }
+                } else {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_ENEMY_RESOURCE_COUNT_VICTORY_FORMAT),
+                            VictoryCondition.NumResources,
+                            gResourceNames[VictoryCondition.ResourceType]);
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCUpgradeTown:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                if (remoteCheck) {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_ALLIED_UPGRADE_TOWN_VICTORY_FORMAT),
+                            gpGame->GetPlayerName(
+                                VictoryCondition.playerWinner));
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_UPGRADE_TOWN_VICTORY));
+                }
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_UPGRADE_TOWN_VICTORY_FORMAT), names);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_UPGRADE_TOWN_VICTORY_FORMAT), names);
+                    }
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_ENEMY_UPGRADE_TOWN_VICTORY));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCBuildHolyGrailStruct:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                if (remoteCheck) {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_ALLIED_BUILD_GRAIL_VICTORY_FORMAT),
+                            gpGame->GetPlayerName(
+                                VictoryCondition.playerWinner));
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_BUILD_GRAIL_VICTORY));
+                }
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_BUILD_GRAIL_VICTORY_FORMAT), names);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_BUILD_GRAIL_VICTORY_FORMAT), names);
+                    }
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_ENEMY_BUILD_GRAIL_VICTORY));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCDefeatHero:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT),
+                        gpGame->GetHero(VictoryCondition.HeroID)->name);
+                if (!remoteCheck)
+                    SendPlayerWon();
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                             -1, 0, -1, 0, -1, 0);
+            }
+        }
+        break;
+
+    case eVCCaptureTown:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            town* thisTown = gpGame->GetTown(gpGame->GetTownId(
+                VictoryCondition.TownX, VictoryCondition.TownY,
+                VictoryCondition.TownZ));
+            if (bGameWon) {
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOCAL_CAPTURE_TOWN_VICTORY_FORMAT),
+                        thisTown->cName.c_str());
+            } else {
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_ENEMY_CAPTURE_TOWN_VICTORY_FORMAT),
+                        thisTown->cName.c_str());
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCDefeatMonster:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                if (remoteCheck) {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_ALLIED_KILL_MONSTER_VICTORY_FORMAT),
+                            gpGame->GetPlayerName(
+                                VictoryCondition.playerWinner));
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_KILL_MONSTER_VICTORY));
+                }
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_KILL_MONSTER_VICTORY_FORMAT), names);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_KILL_MONSTER_VICTORY_FORMAT), names);
+                    }
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_ENEMY_KILL_MONSTER_VICTORY));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCDefeatAllMonsters:
+        if (VictoryCondition.GameWon) {
+            bGameWon = 1;
+            NormalDialog(
+                DATA_COMPGEN(
+                    0x0067f7b8, allMonstersDefeatedText,
+                    "You have defeated all of the monsters plaguing this land!"),
+                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCSurviveTime:
+        if (VictoryCondition.GameWon) {
+            bGameWon = 1;
+            NormalDialog(
+                DATA_COMPGEN(0x0067f798, survivedVictoryText,
+                             "You have managed to survive!"),
+                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCFlagAllCreatureGenerators:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_FLAG_DWELLINGS_VICTORY));
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_FLAG_DWELLINGS_VICTORY_FORMAT), names);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_FLAG_DWELLINGS_VICTORY_FORMAT), names);
+                    }
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_ENEMY_FLAG_DWELLINGS_VICTORY));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCFlagAllMines:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_FLAG_MINES_VICTORY));
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_FLAG_MINES_VICTORY_FORMAT), names);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_FLAG_MINES_VICTORY_FORMAT), names);
+                    }
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_ENEMY_FLAG_MINES_VICTORY));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+
+    case eVCTransportArtifact:
+        if (VictoryCondition.GameWon) {
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
+            } else {
+                bGameLost = 1;
+            }
+
+            if (bGameWon) {
+                if (remoteCheck) {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_ALLIED_TRANSPORT_ARTIFACT_VICTORY_FORMAT),
+                            gpGame->GetPlayerName(
+                                VictoryCondition.playerWinner));
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_LOCAL_TRANSPORT_ARTIFACT_VICTORY));
+                }
+            } else {
+                if (remoteCheck) {
+                    if (GetTeamNames(VictoryCondition.playerWinner,
+                                     names)) {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_TEAM_TRANSPORT_ARTIFACT_VICTORY_FORMAT), names);
+                    } else {
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_REMOTE_PLAYER_TRANSPORT_ARTIFACT_VICTORY_FORMAT), names);
+                    }
+                } else {
+                    strcpy(gText, GameText->GetText(GENERAL_TEXT_ENEMY_TRANSPORT_ARTIFACT_VICTORY));
+                }
+            }
+            if (!remoteCheck)
+                SendPlayerWon();
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        }
+        break;
+    default:
+        break;
+    }
+
+    if (bGameWon || bGameLost)
+        return true;
+    return false;
+}
+
+// DC kb.cpp:3419..3436 names this ordinary function and its nested
+// GetLocalPlayerGamePos/GetTeamMask calls; inlined in CheckEndGame.
+// GetTeamMask's byte return is consumed as int.
+DC_ADDRESS(0x0e34c4, 0x92)
+MAC_ADDRESS(0x114754, 0x1d0)
+int GetEnemyCount()
+{
+    int enemyCount = 0;
+    int teamMask = gpGame->GetTeamMask(gpGame->GetLocalPlayerGamePos());
+    for (int i = 0; i < kNumPlayers; ++i) {
+        if (!gpGame->playerDead[i]) {
+            int playerBit = 1 << i;
+            if (!(teamMask & playerBit))
+                ++enemyCount;
+        }
+    }
+    return enemyCount;
+}
+
+// E:\gamedcs\kb.cpp:3440. Dreamcast proves the reference parameters,
+// entry-time GetLocalPlayerGamePos (3442), separate town lookup (3460)
+// before formatting (3461), and explicit return branch (3559/3560).
+// Complete's three condition arms preserve the network helper boundaries
+// and add their retail dialogs.
+
+// The member is default-constructed before the subsequent assignment:
+// CPlayerLostMsg's DC netmsg.h:519 calls both base/member ctors, then 520
+// stores loser and 521 copies the condition.
+// Original DC ?DisplayLCWinLoss@@YA_NAAULossConditionStruct@@AAH1_N@Z proves
+// bool return and remoteCheck, while gameWon/gameLost remain int&. DC
+// 3448/3452 and 3491/3493 record separate nested admission tests; both
+// remote game-over arms are braced (DC 3467/3472, 3519/3524), and DC
+// 3473..3486 and 3528..3538 each hold an empty braced else of the same-team
+// test (zero-length scopes at 0xe3604 and 0xe36c4). CodeView also names
+// bShowedEndMessage. Removing either non-ally check makes VC6 emit a call
+// to LossConditionStruct::LossConditionStruct; retail expands all three.
+// The two scopes and call boundaries support the checks as hypotheses.
+VA(0x004f2960, 0x37E)
+DC_ADDRESS(0x0e3558, 0x228)
+MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
+bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
+                      int& bGameWon, int& bGameLost, bool remoteCheck)
+{
+    int localPos = gpGame->GetLocalPlayerGamePos();
+    unsigned char bShowedEndMessage = 0;
+
+    switch (LossCondition.Type) {
+    case eLCLoseTown:
+        if (LossCondition.GameLost) {
+            if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
+                bGameLost = 1;
+                town* lostTown = gpGame->GetTown(
+                    gpGame->GetTownId(LossCondition.TownX,
+                                      LossCondition.TownY,
+                                      LossCondition.TownZ));
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT), lostTown->cName.c_str());
+                if (remoteCheck) {
+                    gbGameOver = 1;
+                } else {
+                    SendPlayerLost();
+                }
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                             -1, 0, -1, 0);
+                bShowedEndMessage = 1;
+            } else {
+                HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
+            }
+        }
+        break;
+
+    case eLCLoseHero:
+        if (LossCondition.GameLost) {
+            if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
+                bGameLost = 1;
+                if (localPos == LossCondition.playerLoser) {
+                    sprintf(gText, GameText->GetText(GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT),
+                            gpGame->GetHero(LossCondition.HeroID)->name);
+                } else {
+                    char* loserName =
+                        gpGame->GetPlayerName(LossCondition.playerLoser);
+                    if (loserName)
+                        sprintf(gText, GameText->GetText(GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT), loserName,
+                                gpGame->GetHero(LossCondition.HeroID)->name);
+                }
+                if (remoteCheck) {
+                    gbGameOver = 1;
+                } else {
+                    SendPlayerLost();
+                }
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                             -1, 0, -1, 0);
+                bShowedEndMessage = 1;
+            } else {
+                HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
+            }
+        }
+        break;
+
+    case eLCTimeExpires:
+        if (LossCondition.GameLost) {
+            if (remoteCheck)
+                gbGameOver = 1;
+            else
+                SendPlayerLost();
+            bGameLost = 1;
+            NormalDialog(GameText->GetText(GENERAL_TEXT_TIME_LIMIT_DEFEAT), NORMAL_DIALOG_DEFAULT, -1, -1,
+                         -1, 0, -1, 0, -1, 0, -1, 0);
+            bShowedEndMessage = 1;
+        }
+        break;
+    }
+
+    if (bGameWon || bGameLost)
+        return true;
+    return false;
+}
+
+void PlayerDead(int gamePos);
+
+VA(0x004f2ce0, 0x5BA)
+DC_ADDRESS(0x0e3780, 0x282)
+MAC_ADDRESS(0x114cdc, 0x380)
+void CheckEndGame(int bForceWin)
+{
+    DATA(0x0069958c)
+    static unsigned char __inside__ = 0;
+
+    int gameWon;
+    int gameLost;
+    int liveOpponents;
+    unsigned char tookLocalControl;
+    int i;
+
+    if (!gbThisNetGotAdventureControl)
+        return;
+    if (gbInNewGameSetup)
+        return;
+    if (gbGameOver)
+        return;
+    if (__inside__)
+        return;
+    __inside__ = 1;
+    bool conditionHandled = false;
+    check_player_loss();
+    liveOpponents = GetEnemyCount();
+
+    tookLocalControl = 0;
+    if (gbGoSolo && giCurPlayer == giSoloPos
+        && !gpCurPlayer->isLocal) {
+        gpCurPlayer->isLocal = 1;
+        tookLocalControl = 1;
+        gpCurPlayer->isHuman = 1;
+    }
+
+    gameWon = 0;
+    gameLost = 0;
+    int standardVictoryAllowed = 1;
+    if (DisplayVCWinLoss(gpGame->sMapHeader.m_victoryCondition, gameWon,
+                         gameLost, false)) {
+        conditionHandled = true;
+    }
+    if (!conditionHandled) {
+        DisplayLCWinLoss(gpGame->sMapHeader.m_lossCondition, gameWon,
+                         gameLost, false);
+    }
+    if (gpGame->sMapHeader.m_victoryCondition.Type != eVCNone
+        && !gpGame->sMapHeader.m_victoryCondition.AllowNormalVictory)
+        standardVictoryAllowed = 0;
+    if (gameLost) {
+        gbGameOver = 1;
+        giEndSequence = 0;
+    }
+    if (gameWon) {
+        gbGameOver = 1;
+        giEndSequence = 1;
+    }
+    if (standardVictoryAllowed && liveOpponents == 0) {
+        bDefeatedAllPlayers = 1;
+        gbGameOver = 1;
+        gameWon = 1;
+        giEndSequence = 1;
+        if (gbRemoteOn) {
+            CNormalWinMsg winMsg(gpGame->GetLocalPlayerGamePos());
+            TransmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        }
+        NormalDialog(GameText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
+                     -1, 0, -1, 0, -1, 0, -1, 0);
+    } else {
+        for (i = 0; i < kNumPlayers; i++)
+            if (!gpGame->playerDead[i] && gpGame->IsLocalHuman(i))
+                break;
+        if (i == kNumPlayers) {
+            gbGameOver = 1;
+            giEndSequence = 0;
+        }
+    }
+
+    if (bForceWin == END_GAME_FORCE_VICTORY) {
+        gameWon = 1;
+        gbGameOver = 1;
+        giEndSequence = 1;
+    }
+    if (bForceWin == END_GAME_FORCE_DEFEAT) {
+        gameLost = 1;
+        gbGameOver = 1;
+        giEndSequence = 0;
+    }
+    if (giEndSequence == 1 && gbGameOver) {
+        gameWon = 1;
+    }
+    if (giEndSequence == 0 && gbGameOver) {
+        gameLost = 1;
+    }
+    if (!gbGameOver) {
+        if (gbGoSolo && giCurPlayer == giSoloPos
+            && tookLocalControl) {
+            gpCurPlayer->isLocal = 0;
+            gpCurPlayer->isHuman = 0;
+        }
+    }
+    __inside__ = 0;
+}
+
+VA(0x004f32a0, 0x29c)
+DC_ADDRESS(0x0e3a64, 0x11e)
+MAC_ADDRESS(0x11513c, 0x1dc)
+void game::ShowMoraleInfo(hero* thisHero, int iMBType)
+{
+    int icon;
+    int morale = thisHero->GetMorale(NULL, false, true);
+    std::string text;
+
+    if (morale > 0) {
+        text = format_string(cMoraleInfo[3], cMoraleInfo[0]);
+        icon = RES_GOOD_MORALE;
+    } else if (morale == 0) {
+        text = format_string(cMoraleInfo[3], cMoraleInfo[1]);
+        icon = RES_NEUTRAL_MORALE;
+    } else {
+        text = format_string(cMoraleInfo[3], cMoraleInfo[2]);
+        icon = RES_BAD_MORALE;
+    }
+
+    std::string modifiers = thisHero->get_morale_description();
+    if (modifiers.length() == 0)
+        text += cMoraleInfo[23];
+    else
+        text += modifiers;
+
+    NormalDialog(text.c_str(), iMBType, -1, 28, icon, 0,
+                 -1, 0, -1, 0, -1, 0);
+}
+
+VA(0x004f3540, 0x14B)
+DC_ADDRESS(0x0e3b84, 0x160)
+MAC_ADDRESS(0x115318, 0x130)
+void game::ShowLuckInfo(hero* thisHero, int iMBType)
+{
+    int icon;
+    int luck = thisHero->GetLuck(NULL, false, true);
+
+    if (luck > 0) {
+        sprintf(gText, cLuckInfo[3], cLuckInfo[0]);
+        icon = RES_GOOD_LUCK;
+    } else if (luck == 0) {
+        sprintf(gText, cLuckInfo[3], cLuckInfo[1]);
+        icon = RES_NEUTRAL_LUCK;
+    } else {
+        sprintf(gText, cLuckInfo[3], cLuckInfo[2]);
+        icon = RES_BAD_LUCK;
+    }
+
+    std::string modifiers = thisHero->get_luck_description();
+    if (modifiers.length() == 0)
+        strcat(gText, cLuckInfo[18]);
+    else
+        strcat(gText, modifiers.c_str());
+
+    NormalDialog(gText, iMBType, -1, 28, icon, 0,
+                 -1, 0, -1, 0, -1, 0);
+}
+
+// E:\gamedcs\kb.cpp:3763. Source-static and single-call for the same reason
+// LoadGameData is: retail expands the whole reset into EarlySetup's tail.
+DC_ADDRESS(0x0e3a04, 0x60)
+MAC_ADDRESS(0x11505c, 0xe0)
+static void InitVars()
+{
+    NULL_SAMPLE2.resSample = NULL;
+    NULL_SAMPLE2.playSample = NULL;
+    gGameCommand = -1;
+    gPalette = NULL;
+    gpGame->viewFrame = 0;
+    strcpy(gpGame->sSetup.cFilename,
+           DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
+    gpGame->sSetup.bThisFileInitialized = 0;
+    gbInNewGameSetup = 0;
+    memset(glTimers, 0, sizeof(glTimers));
+    if (gbCheatMenus) {
+        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
+        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x71));
+    } else {
+        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6e));
+        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x70));
+    }
+    // Mac retains this call inside InitVars at 0x11511c.
+    InitializeCampaignMapTraitsTable();
+}
+
+VA(0x004f3690, 0x2A2)
+DC_ADDRESS(0x0e3ce4, 0x116)
+MAC_ADDRESS(0x115448, 0x1c4)
+void ShutDown(const char* cInExitMessage)
+{
+    DATA(0x0069958d)
+    static unsigned char __inside__ = 0;
+
+    if (!__inside__) {
+        __inside__ = true;
+        gbClosingApp = 1;
+        bInShutDown = true;
+        gpSoundManager->Close();
+
+        if (cInExitMessage) {
+            if (gpWindowManager && gpWindowManager->screenBitmap)
+                SetFullScreenStatus(0);
+            MessageBox(hwndApp, cInExitMessage,
+                       DATA_COMPGEN(0x0067f7f4, shutDownCaption,
+                                    "Unexpected Program Termination"),
+                       MB_ICONHAND);
+        }
+
+        AI_shut_down();
+        if (caligFont) {
+            caligFont->dispose();
+            caligFont = NULL;
+        }
+        if (bigFont) {
+            bigFont->dispose();
+            bigFont = NULL;
+        }
+        if (smallFont) {
+            smallFont->dispose();
+            smallFont = NULL;
+        }
+        if (gPlayerPalette24) {
+            delete gPlayerPalette24;
+            gPlayerPalette24 = NULL;
+        }
+        RemoteCleanup();
+        gpExec->ShutDownSystem();
+        chatMan.ShutDown();
+        DeleteAnimHeaders();
+        DeleteSoundHeaders();
+
+        if (gEventHandle) {
+            CloseHandle(gEventHandle);
+            gEventHandle = NULL;
+        }
+        if (mapExtra) {
+            delete[] mapExtra;
+            mapExtra = NULL;
+        }
+        DeleteMainClasses();
+        ResourceManager::Close();
+        AppExit();
+        timeEndPeriod(1);
+        __inside__ = false;
+        exit(0);
+    }
+}
+
+// The two compiler-generated destructors DeleteMainClasses instantiates:
+// retail retains kb.obj's copies immediately after ShutDown.
+VA_COMPGEN(0x004f3940, 0xA9, IMPLICIT_DTOR, combatManager)
+
+VA_COMPGEN(0x004f39f0, 0x6D, IMPLICIT_DTOR, advManager)
+
+// E:\gamedcs\kb.cpp:4187; Complete's body is empty (see kb.h).
+DC_ADDRESS(0x0e4530, 0x78)
+MAC_ADDRESS(0x115f68, 0x4)
+void EarlyShutDownSystem()
+{
+}
+
+// E:\gamedcs\kb.cpp:4214. Source-static and single-call: retail has no
+// standalone body because /Ob2 expands the whole run into EarlySetup, where
+// every `return 0` lands on the one ShutDown. The order is retail's; the
+// four event/sign/tavern rows genuinely appear TWICE, once before the
+// creature tables and once after.
+DC_ADDRESS(0x0e45dc, 0x3d4)
+MAC_ADDRESS(0x115f6c, 0x484)
+static unsigned char LoadGameData()
+{
+    if (!InitializeGeneralText())
+        return 0;
+    if (!InitializeCustomCampaignText())
+        return 0;
+    if (!InitializeSeerHutText())
+        return 0;
+    if (!InitializeMineEventText())
+        return 0;
+    if (!InitializeAdventureEventText())
+        return 0;
+    if (!InitializeArtifactEventText())
+        return 0;
+    if (!InitializeRandomSignText())
+        return 0;
+    if (!InitializeRandomTavernText())
+        return 0;
+    if (!InitializeCampaignRegionNames())
+        return 0;
+    if (!InitializeHighScoreDefaults())
+        return 0;
+    if (!InitializeTerrainNames())
+        return 0;
+    if (!InitializeAdvObjNames())
+        return 0;
+    if (!InitializeResourceNames())
+        return 0;
+    if (!InitializeMineNames())
+        return 0;
+    if (!InitializePlayerColors())
+        return 0;
+    if (!InitializePrimaryStatNames())
+        return 0;
+    if (!InitializeSecondarySkillLevelNames())
+        return 0;
+    if (!initialize_creature_bank_traits())
+        return 0;
+    if (!InitializeCreatureGeneratorNames())
+        return 0;
+    if (!InitializeAdventureEventText())
+        return 0;
+    if (!InitializeArtifactEventText())
+        return 0;
+    if (!InitializeRandomSignText())
+        return 0;
+    if (!InitializeRandomTavernText())
+        return 0;
+    if (!InitializeCreatureTypeTraitsTable())
+        return 0;
+    InitializeAdvObjectTypeTraitsTable();
+    if (!InitializeArtifactTraitsTable())
+        return 0;
+    if (!InitializeSpellTraitsTable())
+        return 0;
+    if (!InitializeHeroTraitsTable())
+        return 0;
+    if (!InitializeHeroClassTraitsTable())
+        return 0;
+    if (!initialize_ballistics_table())
+        return 0;
+    if (!InitializeSSkillTraitsTable())
+        return 0;
+    if (!town::InitializeBuildingCostsTables())
+        return 0;
+    if (!InitializeVCDescriptions())
+        return 0;
+    if (!InitializeLCDescriptions())
+        return 0;
+    if (!InitializeTurnDurationText())
+        return 0;
+    if (!InitializeExtraInfoText())
+        return 0;
+    if (!combatManager::LoadWallTraitsTable())
+        return 0;
+    if (!InitializeHelpText())
+        return 0;
+    if (!InitializeCreatureAnimationTraitsTable())
+        return 0;
+    if (!InitializeNeutralBuildingText())
+        return 0;
+    if (!InitializeSpecialBuildingText())
+        return 0;
+    if (!InitializeDwellingText())
+        return 0;
+    if (!InitializeTownNameText())
+        return 0;
+    if (!InitializeHeroSpecificAbilitiesTable())
+        return 0;
+    if (!InitializeHeroBioText())
+        return 0;
+    if (!InitializeCastleText())
+        return 0;
+    if (!InitializeTavernText())
+        return 0;
+    if (!InitializeHallText())
+        return 0;
+    if (!InitializeTownText())
+        return 0;
+    if (!InitializeOverviewText())
+        return 0;
+    if (!InitializeHeroText())
+        return 0;
+    if (!InitializeCampaignDialogText())
+        return 0;
+    if (!InitializeCreditsText())
+        return 0;
+    if (!initializeTentColorText())
+        return 0;
+    if (!InitializeWinSetupText())
+        return 0;
+    if (!InitializeArrayText())
+        return 0;
+    return initializeCampaignMusicTable();
+}
+
+// E:\gamedcs\kb.cpp:4855. The helper is source-static and only oldmain calls
+// it; retail therefore contains these two stores solely in the caller.
+DC_ADDRESS(0x0e52a8, 0x10)
+MAC_ADDRESS(0x116780, 0x20)
+static int CheckMem()
+{
+    giTotalHighMem = 16000;
+    giHighMemBuffer = 8000;
+    return 1;
+}
+
+VA(0x004f3a60, 0x4D)
+DC_ADDRESS(0x0e3dfc, 0x4c)
+MAC_ADDRESS(0x11560c, 0x88)
+void FileError(const char* cBuf)
+{
+    char cTemp[500];
+
+    sprintf(cTemp, GameText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), cBuf);
+    NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                 -1, 0);
+}
+
+VA(0x004f3ab0, 0x374)
+DC_ADDRESS(0x0e3e48, 0x450)
+MAC_ADDRESS(0x115694, 0x458)
+void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
+{
+    message msg;
+    font* currentFont = ResourceManager::GetFont("HiScore.fnt");
+    const char* labels[5] = {
+        GameText->GetText(GENERAL_TEXT_TOTAL_TIME),
+        GameText->GetText(GENERAL_TEXT_BASE_SCORE),
+        GameText->GetText(GENERAL_TEXT_DIFFICULTY_LEVEL),
+        GameText->GetText(GENERAL_TEXT_FINAL_SCORE),
+        GameText->GetText(GENERAL_TEXT_CAMPAIGN_RANK)
+    };
+    char temp[100];
+    Smack* smk = NULL;
+    int i;
+    int x;
+
+    gpInputManager->Flush();
+    VideoDrawCurrentFrame();
+    for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
+        x = i * 160;
+        currentFont->DrawBoundedString(labels[i],
+                                       gpWindowManager->screenBitmap,
+                                       x, 450, 160, 100, font::TColor(281),
+                                       font::CENTER_JUSTIFIED
+                                           | font::VERT_CENTER_JUSTIFIED,
+                                       -1);
+        switch (i) {
+        case CONGRATS_COLUMN_DAYS:
+            sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                "%d"), iDayz);
+            break;
+        case CONGRATS_COLUMN_BASE_SCORE:
+            sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                "%d"), iBase);
+            break;
+        case CONGRATS_COLUMN_DIFFICULTY:
+            strcpy(temp, cDifficulty[gpGame->sSetup.difficulty]);
+            break;
+        case CONGRATS_COLUMN_SCORE:
+            sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                "%d"), iScore);
+            break;
+        case CONGRATS_COLUMN_RANK:
+            strcpy(temp, rank);
+            break;
+        }
+        currentFont->DrawBoundedString(temp, gpWindowManager->screenBitmap,
+                                       x, 540, 160, 50, font::TColor(281),
+                                       font::CENTER_JUSTIFIED
+                                           | font::VERT_CENTER_JUSTIFIED,
+                                       -1);
+    }
+    gpWindowManager->UpdateScreen();
+    while (!smk && VideoPlaying()) {
+        PollSound();
+        Process1WindowsMessage();
+        msg = gpInputManager->GetEvent();
+        switch (msg.id) {
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_LEFT_BUTTON_UP:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_UP:
+            break;
+        case MESSAGE_KEY_DOWN:
+            if (msg.codeX != KEYCODE_F4)
+                break;
+            // fall through
+        default:
+            if (VideoNeedsUpdate()) {
+                for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
+                    x = i * 160;
+                    currentFont->DrawBoundedString(
+                        labels[i], gpWindowManager->screenBitmap, x, 450,
+                        160, 100, font::TColor(281),
+                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                        -1);
+                    switch (i) {
+                    case CONGRATS_COLUMN_DAYS:
+                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
+                            dialogDecimalFormat, "%d"), iDayz);
+                        break;
+                    case CONGRATS_COLUMN_BASE_SCORE:
+                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
+                            dialogDecimalFormat, "%d"), iBase);
+                        break;
+                    case CONGRATS_COLUMN_DIFFICULTY:
+                        strcpy(temp,
+                               cDifficulty[gpGame->sSetup.difficulty]);
+                        break;
+                    case CONGRATS_COLUMN_SCORE:
+                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
+                            dialogDecimalFormat, "%d"), iScore);
+                        break;
+                    case CONGRATS_COLUMN_RANK:
+                        strcpy(temp, rank);
+                        break;
+                    }
+                    currentFont->DrawBoundedString(
+                        temp, gpWindowManager->screenBitmap, x, 540, 160,
+                        50, font::TColor(281),
+                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                        -1);
+                }
+                VideoDrawRects();
+            }
+
+            continue;
+        }
+        break;
+    }
+
+    currentFont->dispose();
+}
+
+VA(0x004f3e30, 0x7A)
+DC_ADDRESS(0x0e4298, 0x66)
+MAC_ADDRESS(0x115aec, 0xd0)
+short game::get_base_map_score() const
+{
+    short turn = get_current_turn();
+    playerData* pPlayer = gpGame->GetLocalPlayer();
+    int gamePos = gpGame->GetLocalPlayerGamePos();
+
+    return static_cast<short>((iWhichPlayerFoundGrail == gamePos ? 25 : 0)
+                              - (turn + 10) / (pPlayer->numTowns + 5)
+                              + (bDefeatedAllPlayers ? 25 : 0)
+                              + 200);
+}
+
+// DC kb.cpp:4096 records the base-score call as its own statement and
+// 4097 the float scaling, so the short base score is a named local. VC6
+// keeps this body unchanged; ShowCongrats' inline copy now reproduces
+// retail's register choice (97.52 -> 100; an int local stays 97.52).
+VA(0x004f3eb0, 0xA7)
+DC_ADDRESS(0x0e4300, 0x2e)
+MAC_ADDRESS(0x115bbc, 0x78)
+short game::get_map_score() const
+{
+    short baseScore = get_base_map_score();
+    return static_cast<short>(static_cast<float>(baseScore)
+                              * diffPercent[sSetup.difficulty]);
+}
+
+std::string get_campaign_name();
+
+// E:\gamedcs\kb.cpp:4102
+// The victory screen.  The four numbers the high-score table wants are
+// gathered per high-score type - a scenario win reads the map score
+// family and the calendar, a campaign win the campaign's own score and
+// elapsed time with a flat 100% rating - and the rank line is the name of
+// the creature highScoreManager::GetMonType picks for the score, upcased,
+// or the cheat row when gpGame's cheat latch is up.  Then the closing
+// movie and "Win Scenario" run under CongratsWait, and the result is
+// banked before the screen fades.
+// DC 4123/4124 records campaign score assignment then the separate base-score
+// copy (Mac 0x115d28/0x115d2c). The scenario arm's register residual was
+// get_map_score's single-expression body; its DC two-statement form matches.
+VA(0x004f3f60, 0x357)
+DC_ADDRESS(0x0e4330, 0x1be)
+MAC_ADDRESS(0x115c34, 0x2a8)  // anchor-callee (CongratsWait/AddScoreToHighScore) + "Win Scenario"
+static void ShowCongrats(int hsType)
+{
+    std::string landName;
+    int baseScore;
+    int score;
+    int dayz;
+    int rating;
+    char cTemp[30];
+
+    gpMouseManager->HidePointer();
+    gpWindowManager->colorCyclingOn = 0;
+    if (hsType == 1) {
+        baseScore = gpGame->get_base_map_score();
+        score = gpGame->get_map_score();
+        dayz = gpGame->get_current_turn();
+        rating = static_cast<int>(
+            diffPercent[gpGame->sSetup.difficulty] * 100.0f);
+        landName = gpGame->sMapHeader.Name.c_str();
+    } else {
+        score = gpGame->sCampaign.get_score();
+        baseScore = score;
+        dayz = gpGame->sCampaign.get_total_time();
+        rating = 100;
+        landName = get_campaign_name();
+    }
+
+    int monType = highScoreManager::GetMonType(score, hsType);
+    sprintf(cTemp, GetArmyName(monType, 1));
+    if (gpGame->bIsCheater)
+        strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);
+    cTemp[0] = static_cast<char>(toupper(cTemp[0]));
+    VideoOpen(0x23, 0, 0, 0, 0, 1, false, true);
+    gpSoundManager->StartMP3(
+        DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, 1);
+    CongratsWait(hsType, cTemp, baseScore, score, dayz);
+    VideoClose();
+    gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
+                                           landName.c_str());
+    gpMouseManager->ShowPointer(false);
+    gpWindowManager->colorCyclingOn = 1;
+    gpWindowManager->FadeScreen(1, 4, 0);
+}
+
+VA(0x004f42c0, 0x43)
+DC_ADDRESS(0x0e44f0, 0x40)
+MAC_ADDRESS(0x115edc, 0x8c)
+void MemError()
+{
+    DATA(0x0069958e)
+    static unsigned char __inside__ = 0;
+
+    if (!__inside__) {
+        __inside__ = 1;
+        sprintf(gText,
+            DATA_COMPGEN(0x0067f694, memErrorFormat,
+                "\n%s\n\nHeroes III encountered an error\n\n"),
+            GameText->GetText(GENERAL_TEXT_OUT_OF_MEMORY));
+        ShutDown(gText);
+        __inside__ = 0;
+    }
+}
+
+VA(0x004f4310, 0x35)
+DC_ADDRESS(0x0e45a8, 0x34)
+int GameUnsaved()
+{
+    if (gpAdvManager && gpAdvManager->status == baseManager::STATUS_ACTIVE)
+        return 1;
+    if (gpCombatManager && gpCombatManager->status == baseManager::STATUS_ACTIVE)
+        return 1;
+    if (gpTownManager && gpTownManager->status == baseManager::STATUS_ACTIVE)
+        return 1;
+    return 0;
+}
+
+// These menu cheats perform the same game/campaign marking operation as
+// both chat handlers and the combat cheat worker, through the canonical free
+// helper.
+VA(0x004f4350, 0x7F2)
+DC_ADDRESS(0x0e49b0, 0x79c)
+int HandleAppSpecificMenuCommands(int idItem)
+{
+    hero* currentHero = NULL;
+    if (gpCurPlayer && gpGame->GetCurrHeroId() != -1)
+        currentHero = gpGame->GetCurrHero();
+
+    switch (idItem) {
+    case APP_MENU_EXIT:
+        PostMessageA(hwndApp, WM_CLOSE, 0, 0);
+        break;
+
+    case APP_MENU_FORCE_VICTORY:
+        markGameAsCheated();
+        CheckEndGame(END_GAME_FORCE_VICTORY);
+        break;
+
+    case APP_MENU_FORCE_DEFEAT:
+        CheckEndGame(END_GAME_FORCE_DEFEAT);
+        break;
+
+    case APP_MENU_TOGGLE_VIEW_ALL:
+        markGameAsCheated();
+        gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
+        if (gpAdvManager->DebugViewAll)
+            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
+        else
+            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
+        break;
+
+    case APP_MENU_CHEAT_REVEAL: {
+        markGameAsCheated();
+        for (int level = 0; level < gpGame->GetNumMapLevels(); level++) {
+            gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
+                                  APP_MENU_REVEAL_COORDINATE, level,
+                                  giCurPlayer, APP_MENU_REVEAL_RADIUS, 1);
+        }
+        if (currentHero)
+            gpAdvManager->Reseed(0, 0);
+        gpAdvManager->UpdateRadar(true, true, false, false, false);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+        break;
+    }
+
+    case APP_MENU_CHEAT_MOVEMENT:
+        markGameAsCheated();
+        if (currentHero)
+            currentHero->currMobility = APP_MENU_MOVEMENT_BONUS;
+        break;
+
+    case APP_MENU_CHEAT_RESOURCES: {
+        markGameAsCheated();
+        for (int resource = 0; resource < NUM_RESOURCES; resource++) {
+            gpCurPlayer->resources[resource] +=
+                resource == GOLD ? APP_MENU_GOLD_BONUS
+                                 : APP_MENU_RESOURCE_BONUS;
+        }
+        if (gpAdvManager->advWindow)
+            gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+        break;
+    }
+
+    case APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT:
+        markGameAsCheated();
+        gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
+        if (gpCombatManager->DebugNoSpellLimit)
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_CHECKED);
+        else
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
+        break;
+
+    case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
+        if (gpCombatManager)
+            gpCombatManager->cheatKillSide(1 - gpCombatManager->currControl);
+        break;
+
+    case APP_MENU_COMBAT_DESTROY_ACTING_ARMY:
+        if (gpCombatManager)
+            gpCombatManager->cheatKillSide(gpCombatManager->currControl);
+        break;
+
+    case APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS:
+        markGameAsCheated();
+        gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
+        if (gpCombatManager->DebugShowHiddenObjects)
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_CHECKED);
+        else
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+        break;
+
+    case APP_MENU_COMBAT_SHOW_BLOCKED_HEXES:
+        markGameAsCheated();
+        gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
+        if (gpCombatManager->DebugShowBlockedHexes)
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_CHECKED);
+        else
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
+        gpCombatManager->bBackgroundDrawn = 0;
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+        break;
+
+    case APP_MENU_COMBAT_REBUILD_OBSTACLES:
+        markGameAsCheated();
+        gpCombatManager->PlaceAllObstacles();
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+        break;
+
+    case APP_MENU_COMBAT_ORDINAL_B79E:
+        break;
+
+    default:
+        if (idItem >= APP_MENU_ARMY_FIRST && idItem < APP_MENU_ARMY_LAST) {
+            markGameAsCheated();
+            if (gpGame->GetCurrHeroId() != -1) {
+                gpGame->GiveArmy(
+                    &gpGame->getHeroReference(gpGame->GetCurrHeroId()).heroArmy,
+                    idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
+                gpAdvManager->UpdBottomView(true, true, true);
+            }
+            break;
+        }
+
+        if (idItem >= APP_MENU_SECONDARY_FIRST
+                && idItem < APP_MENU_SECONDARY_LAST) {
+            markGameAsCheated();
+            if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
+                currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
+            if (currentHero) {
+                currentHero->SetSS(
+                    (idItem - APP_MENU_SECONDARY_FIRST)
+                        / kNumMasteries,
+                    (idItem - APP_MENU_SECONDARY_FIRST)
+                        % kNumMasteries);
+            }
+        }
+
+        else if (idItem >= APP_MENU_ARTIFACT_FIRST
+                && idItem < APP_MENU_ARTIFACT_LAST) {
+            markGameAsCheated();
+            type_artifact artifact(
+                TArtifact(idItem - APP_MENU_ARTIFACT_FIRST));
+            if (currentHero)
+                currentHero->GiveArtifact(artifact, 0, 0);
+        }
+
+        else if (idItem >= APP_MENU_SPELL_ALL
+                && idItem < APP_MENU_SPELL_LAST) {
+            if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
+                currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
+            if (currentHero) {
+                type_artifact artifact(eArtifactNone);
+                markGameAsCheated();
+                if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
+                    artifact.type = TArtifact(eArtifactSpellbook);
+                    currentHero->GiveArtifact(artifact, 1, 1);
+                }
+
+                switch (idItem) {
+                case APP_MENU_SPELL_ALL: {
+                    for (int spell = 0; spell < kNumSpells; spell++)
+                        currentHero->AddSpell(spell);
+                    break;
+                }
+
+                case APP_MENU_SPELL_SCHOOL_FIRST:
+                case APP_MENU_SPELL_SCHOOL_SECOND:
+                case APP_MENU_SPELL_SCHOOL_THIRD:
+                case APP_MENU_SPELL_SCHOOL_FOURTH: {
+                    for (int spell = 0; spell < kNumSpells; spell++) {
+                        if (akSpellTraits[spell].m_school
+                                & (eSchoolAir << (idItem - APP_MENU_SPELL_SCHOOL_FIRST)))
+                            currentHero->AddSpell(spell);
+                    }
+                    break;
+                }
+
+                case APP_MENU_SPELL_LEVEL_ONE:
+                case APP_MENU_SPELL_LEVEL_TWO:
+                case APP_MENU_SPELL_LEVEL_THREE:
+                case APP_MENU_SPELL_LEVEL_FOUR:
+                case APP_MENU_SPELL_LEVEL_FIVE: {
+                    for (int spell = 0; spell < kNumSpells; spell++) {
+                        if (akSpellTraits[spell].m_level
+                                == idItem - APP_MENU_SPELL_LEVEL_BASE)
+                            currentHero->AddSpell(spell);
+                    }
+                    break;
+                }
+                }
+                currentHero->mana = APP_MENU_SPELL_POINTS;
+            }
+        }
+        return 1;
+    }
+
+    return 0;
+}
+
+VA(0x004f4b50, 0x42)
+DC_ADDRESS(0x0e514c, 0x50)
+void CleanUpMenus()
+{
+    if (hmnuApp) {
+        SetMenu(hwndApp, NULL);
+        if (gDefaultMenu)
+            DestroyMenu(gDefaultMenu);
+        if (gCombatMenu)
+            DestroyMenu(gCombatMenu);
+    }
+    hmnuApp = NULL;
+}
+
+// E:\gamedcs\kb.cpp:4781. DC supplies the public identity and signature.
+// The walk is modulo eight, calls IsHuman, honours the disabled flag at
+// game+0x1f636 and stops when the scan wraps to its starting seat.
+VA(0x004f4ba0, 0x5F)
+DC_ADDRESS(0x0e519c, 0x76)
+MAC_ADDRESS(0x1163f0, 0xcc)  // anchor-caller (remote 0x556780)
+int GetNextHumanPlayer(int start)
+{
+    // The incoming seat is mutated; there is no separate player local.
+    int checked = 0;
+    int originalStart = start;
+    start = (start + 1) % kNumPlayers;
+
+    while (!gpGame->IsHuman(start) || gpGame->playerDead[start]) {
+        start = (start + 1) % kNumPlayers;
+        ++checked;
+        if (checked >= kNumPlayers) {
+            return -1;
+        }
+    }
+    if (start == originalStart) {
+        return -1;
+    }
+    return start;
+}
+
+VA(0x004f4c00, 0x2AA)
+DC_ADDRESS(0x0e5214, 0x94)
+MAC_ADDRESS(0x1164bc, 0x2c4)
+void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
+{
+    if (gbRemoteOn) {
+        if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
+            int nextPlayer = GetNextHumanPlayer(iDPGamePos);
+            if (nextPlayer != -1) {
+                CPlayerDeadMsg deadMsg(iDPGamePos);
+                TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
+                                   true);
+                if (iDPGamePos == giCurPlayer) {
+                    int i;
+
+                    giCurPlayer = nextPlayer;
+                    gpCurPlayer = &gpGame->player[nextPlayer];
+                    giCurPlayerBit = 1 << nextPlayer;
+                    for (i = 0;
+                         i < gpGame->player[giCurPlayer].numHeroes;
+                         i++) {
+                        hero* currentHero = &gpGame->heroPool
+                            [gpGame->player[giCurPlayer].heroes[i]];
+                        currentHero->maxMobility = currentHero->currMobility =
+                            currentHero->GetMobility();
+                    }
+                    for (i = 0; i < 2; i++) {
+                        if (gpGame->player[giCurPlayer].recruits[i]
+                            != -1) {
+                            hero* currentHero = gpGame->GetHero(
+                                gpGame->player[giCurPlayer]
+                                    .recruits[i]);
+                            currentHero->maxMobility = currentHero->currMobility =
+                                currentHero->GetMobility();
+                        }
+                    }
+                    for (i = 0;
+                         i < gpGame->player[giCurPlayer].numTowns;
+                         i++) {
+                        town* currentTown = gpGame->GetTown(
+                            gpGame->player[giCurPlayer].towns[i]);
+                        if (currentTown->garrisonHero >= 0) {
+                            hero* currentHero =
+                                gpGame->GetHero(currentTown->garrisonHero);
+                            currentHero->maxMobility = currentHero->currMobility =
+                                currentHero->GetMobility();
+                            currentHero->IsSleeping = 0;
+                        }
+                    }
+                }
+                if (!gpGame->TransmitSaveGame(nextPlayer, 0, true, false))
+                    ShutDown(NULL);
+            }
+            RemoteCleanup();
+        } else {
+            CPlayerDeadMsg deadMsg(iDPGamePos);
+            TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+            HandlePlayerDead(iDPGamePos, showMsg);
+        }
+    }
+}
+
+// E:\gamedcs\kb.cpp:4897. Dreamcast supplies the switch order, helper
+// boundaries, statement groups and text-wrapping scopes. Retail corroborates
+// the Complete-only Conflux enum insertion, every field offset, packed
+// qualifier interpretation, table stride, literal, and the final CFG.
+VA(0x004f4eb0, 0xEC9)
+DC_ADDRESS(0x0e52b8, 0x6a8)
+MAC_ADDRESS(0x1167a0, 0xa80)  // linkorder + anchor-callee
+void type_dialog_icon::set(EGameResource _resource, long _qualifier)
+{
+    // Dreamcast 4938/4952/5027 has text lookups and 5086 calls
+    // ResourceManager::Dispose; restoring that canonical call gave the
+    // retail call set (85 calls) and left one residual at 99.95%: the
+    // operand order of the `_Ptr + _Len` terminator address in the eight
+    // inlined `_Eos` copies from RES_MANA on (retail pointer-first at the
+    // first three, length-first at the last five; a `creature` local gave
+    // length-first, then pointer-first seven times).
+    // RES_MONSTER closes it. Dreamcast 0xe561c/0xe5632/0xe5660 and Mac
+    // 0x116c74/0x116c90/0x116d08 cache only the count and read the creature
+    // id from m_qualifier again at each GetArmyName call; VC6 folds the
+    // re-reads to the same bytes, but without the local C2's expression
+    // symbols differ, and with them that operand order. They raise cb from 2094 to
+    // 2099, outside the 2070..2094 window in which the /Ob2 replay keeps
+    // RES_EXPERIENCE's two `_Eos` calls out of line (99.58%). Dreamcast's
+    // line table supplies the difference: the resource, small-gold and
+    // primary-skill chains occupy consecutive lines (4931..4938, 4945..4952,
+    // 4982..4988) and so have no braces, while RES_MONSTER and
+    // RES_EXPERIENCE record every other line (4996..5002, 5025..5035).
+    // Those three brace-less chains give cb 2077 and every retail byte.
+    // Controls: braces removed everywhere go below the window (97.28%);
+    // the re-reads with all braces kept are 99.58%.
+    // Earlier probes on the two-call plateau, all byte-flat or worse:
+    // statement-scoped inline_depth(0) (94.92%), explicit assign(const
+    // char*), const-char-pointer lifetimes, receiver/result families,
+    // DC5106's width grouping, morale/luck frame-before-name
+    // (96.33..98.55%), sprite pointer/reference and line-count types,
+    // signed/unsigned count tests, zero-first monster arms and
+    // division-based high-word extraction.
+    m_resource = _resource;
+    m_qualifier = _qualifier;
+    m_textWidth = 0;
+    m_textHeight = 0;
+    m_spriteWidth = 0;
+    m_spriteHeight = 0;
+    m_spriteFrameIndex = 0;
+
+    if (m_resource == const_no_resource)
+        return;
+
+    switch (m_resource) {
+    case RES_BUILDING_TT_0:
+    case RES_BUILDING_TT_1:
+    case RES_BUILDING_TT_2:
+    case RES_BUILDING_TT_3:
+    case RES_BUILDING_TT_4:
+    case RES_BUILDING_TT_5:
+    case RES_BUILDING_TT_6:
+    case RES_BUILDING_TT_7:
+    case RES_BUILDING_TT_8:
+        m_spriteName = townBuildingSpriteNames[m_resource - RES_BUILDING_TT_0];
+        m_text = GetBuildingName(m_resource - RES_BUILDING_TT_0, m_qualifier);
+        m_spriteFrameIndex = m_qualifier;
+        break;
+
+    case WOOD:
+    case MERCURY:
+    case ORE:
+    case SULFUR:
+    case CRYSTAL:
+    case GEMS:
+    case GOLD:
+        if (m_qualifier > 0)
+            m_text = format_string(
+                DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
+                m_qualifier);
+        else if (m_qualifier == 0)
+            m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
+        else if (m_qualifier < -100000)
+            m_text = format_string(
+                DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
+                m_qualifier + 100000);
+        else
+            m_text = format_string(GameText->GetText(GENERAL_TEXT_PER_DAY_FORMAT), -m_qualifier);
+        m_spriteName = DATA_COMPGEN(
+            0x00660114, dialogResourceSprite, "resour82.def");
+        m_spriteFrameIndex = m_resource;
+        break;
+
+    case RES_SMALL_GOLD:
+        if (m_qualifier > 0)
+            m_text = format_string(
+                DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
+                m_qualifier);
+        else if (m_qualifier == 0)
+            m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
+        else if (m_qualifier < -100000)
+            m_text = format_string(
+                DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
+                m_qualifier + 100000);
+        else
+            m_text = format_string(GameText->GetText(GENERAL_TEXT_PER_DAY_FORMAT), -m_qualifier);
+        m_spriteName = DATA_COMPGEN(
+            0x00660224, dialogSmallGoldSprite, "resource.def");
+        m_spriteFrameIndex = GOLD;
+        break;
+
+    case RES_ARTIFACT:
+        m_text = akArtifactTraits[static_cast<unsigned short>(m_qualifier)].m_name;
+        m_spriteName = DATA_COMPGEN(
+            0x00660214, dialogArtifactSprite, "artifact.def");
+        m_spriteFrameIndex = static_cast<unsigned short>(m_qualifier);
+        break;
+
+    case RES_SPELL:
+        m_text = akSpellTraits[m_qualifier].m_name;
+        m_spriteName = DATA_COMPGEN(
+            0x00660104, dialogSpellSprite, "spellScr.def");
+        m_spriteFrameIndex = m_qualifier;
+        break;
+
+    case RES_COLOR:
+        m_text = gColors[m_qualifier];
+        m_spriteName = DATA_COMPGEN(
+            0x006601fc, dialogPlayerCrestSprite, "crest58.def");
+        m_spriteFrameIndex = m_qualifier;
+        break;
+
+    case RES_PRIMARY_SKILL_ATTACK:
+    case RES_PRIMARY_SKILL_DEFENSE:
+    case RES_PRIMARY_SKILL_POWER:
+    case RES_PRIMARY_SKILL_KNOWLEDGE:
+        m_spriteName = DATA_COMPGEN(
+            0x006601f0, dialogPrimarySkillSprite, "pskill.def");
+        m_spriteFrameIndex = m_resource - RES_PRIMARY_SKILL_ATTACK;
+        if (m_qualifier == 0)
+            m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
+        else if (HIWORD(m_qualifier) == 1)
+            m_text = format_string(
+                DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
+                static_cast<unsigned short>(m_qualifier),
+                gStatNames[m_spriteFrameIndex]);
+        else
+            m_text = format_string(
+                DATA_COMPGEN(0x00677278, dialogBonusFormat, "+%d %s"),
+                m_qualifier, gStatNames[m_spriteFrameIndex]);
+        break;
+
+    case RES_MONSTER: {
+        unsigned long count = HIWORD(m_qualifier);
+        m_spriteFrameIndex = LOWORD(m_qualifier) + 2;
+        if (count != 0) {
+            m_text = format_string(
+                DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
+                count, GetArmyName(LOWORD(m_qualifier), count));
+        } else {
+            m_text = GetArmyName(LOWORD(m_qualifier), 2);
+        }
+        m_spriteName = DATA_COMPGEN(
+            0x006601e0, dialogCreatureSprite, "twcrport.def");
+        break;
+    }
+
+    case RES_SECONDARY_SKILL:
+        m_text = gSecondarySkillLevels[m_qualifier % 3];
+        m_text += DATA_COMPGEN(0x00660330, dialogSkillSeparator, " ");
+        m_text += akSSkillTraits[m_qualifier / 3 - 1].m_name;
+        m_spriteName = DATA_COMPGEN(
+            0x006600f8, dialogSecondarySkillSprite, "secsk82.def");
+        m_spriteFrameIndex = m_qualifier;
+        break;
+
+    case RES_EXPERIENCE:
+        m_spriteName = DATA_COMPGEN(
+            0x006601f0, dialogPrimarySkillSprite, "pskill.def");
+        m_spriteFrameIndex = 4;
+        if (m_qualifier == -1) {
+            m_text = GameText->GetText(GENERAL_TEXT_ONE_LEVEL_BONUS);
+        } else if (m_qualifier == 0) {
+            m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
+        } else {
+            m_text = format_string(
+                DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
+                m_qualifier);
+        }
+        break;
+
+    case RES_MANA:
+        m_spriteName = DATA_COMPGEN(
+            0x006601f0, dialogPrimarySkillSprite, "pskill.def");
+        m_spriteFrameIndex = 5;
+        m_text = format_string(
+            DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
+            m_qualifier, GameText->GetText(GENERAL_TEXT_SPELL_POINTS_LABEL));
+        break;
+
+    case RES_GOOD_MORALE:
+        m_spriteName = DATA_COMPGEN(
+            0x006600ec, dialogMoraleSprite, "imrl82.def");
+        m_spriteFrameIndex = 4;
+        break;
+    case RES_NEUTRAL_MORALE:
+        m_spriteName = DATA_COMPGEN(
+            0x006600ec, dialogMoraleSprite, "imrl82.def");
+        m_spriteFrameIndex = 3;
+        break;
+    case RES_BAD_MORALE:
+        m_spriteName = DATA_COMPGEN(
+            0x006600ec, dialogMoraleSprite, "imrl82.def");
+        m_spriteFrameIndex = 2;
+        break;
+    case RES_GOOD_LUCK:
+        m_spriteName = DATA_COMPGEN(
+            0x006600e0, dialogLuckSprite, "ilck82.def");
+        m_spriteFrameIndex = 4;
+        break;
+    case RES_NEUTRAL_LUCK:
+        m_spriteName = DATA_COMPGEN(
+            0x006600e0, dialogLuckSprite, "ilck82.def");
+        m_spriteFrameIndex = 3;
+        break;
+    case RES_BAD_LUCK:
+        m_spriteName = DATA_COMPGEN(
+            0x006600e0, dialogLuckSprite, "ilck82.def");
+        m_spriteFrameIndex = 2;
+        break;
+
+    default:
+        m_spriteName = DATA_COMPGEN(
+            0x00660114, dialogResourceSprite, "resour82.def");
+        m_spriteFrameIndex = m_resource;
+        break;
+    }
+
+    CSprite* image = ResourceManager::GetSprite(m_spriteName.c_str());
+    m_spriteWidth = image->GetWidth() + 2;
+    m_spriteHeight = image->GetHeight() + 2;
+    ResourceManager::Dispose(image);
+
+    if (!m_text.length())
+        return;
+
+    m_textWidth = max(m_spriteWidth, 50);
+
+    const char* current = m_text.c_str();
+    while (*current) {
+        while (*current == ' ')
+            ++current;
+
+        int wordWidth = 2;
+        while (*current && *current != ' ') {
+            wordWidth += smallFont->GetCharacterWidth(*current);
+            ++current;
+        }
+        if (wordWidth > m_textWidth)
+            m_textWidth = wordWidth;
+    }
+
+    m_textWidth = min(m_textWidth, g_dialogIconMaxTextWidth);
+    int lines = smallFont->LineLength(m_text.c_str(), m_textWidth);
+    m_textHeight = smallFont->fs.height * lines;
+
+    while (lines > 1 && m_textHeight > m_textWidth * 2 / 3) {
+        // Both retail and the Dreamcast delay slot store the grown width
+        // before entering min; the clamp is a second assignment.
+        m_textWidth = m_textWidth * 3 / 2;
+        m_textWidth = min(m_textWidth, g_dialogIconMaxTextWidth);
+        lines = smallFont->LineLength(m_text.c_str(), m_textWidth);
+        m_textHeight = smallFont->fs.height * lines;
+        if (m_textWidth == g_dialogIconMaxTextWidth)
+            break;
+    }
+}
+
+// E:\gamedcs\kb.cpp:5206
+// The whole geometry pass over a TNormalDialogInfo, in four stages.
+// (1) The icon grid: at most two rows of at most four, so the row count is
+// ceil(icons/4) and the per-row count ceil(icons/rows); the widest sprite
+// or caption, the largest caption overhang, and the per-row sprite and
+// caption heights all fall out of one walk.  (2) The text block: the width
+// starts at max(256, longest word) and the wrap is re-measured until the
+// longest line fits, growing by half each pass up to 578 while the block is
+// still taller than two thirds of its width, then settling on the longest
+// wrapped line; over 200 px it is clamped and the expansion flag goes up.
+// (3) The box: width and height are rounded up to a 64 px grid with the
+// popup type getting the lower floors, and the box is re-centred whenever
+// its origin is unset or it would run off the 800x600 screen.  (4) Icon
+// placement: each row is centred by a four-arm jump table on its icon
+// count, then every icon's caption is centred under its sprite.
+// Source facts: DC 5207/5209 initializes widest_icon before spacing;
+// 5219/5220 owns the row-array loop and records two separate zero stores,
+// icon then label (as separate statements label_height takes the high frame
+// slot and icon_height the low one, which the icon-first height sums need);
+// 5223 begins the count; 5284/5285 separates the line count and pixel
+// height. DC 5240/5242/5245 and Mac select std::max<long> by const
+// reference; VC6 has no public standard max, so the ordinary unqualified
+// calls reach includes.h's by-value int wrapper, staging both 32-bit
+// operands before cppMax selects their address (the public-name
+// compatibility shim changes that boundary and is lower). Native
+// 0x117330..0x117370 selects member/local addresses directly; keep the long
+// locals and let each compiler's library resolve them. DC 5317/5319 and
+// 5321/5323 scopes support the else-if; retail jumps past the second
+// predicate after the popup store. It keeps distinct 5312/5315
+// maximum/rounding groups and 5328/5329 base-height/text additions. DC5430
+// at 0xe5ea8 advances firstInRow inside the placement loop, independently
+// of its inner counter; retail's pre-loop ECX += inRow is VC6 strength
+// reduction of that per-element cursor, not a bulk source step. The
+// rightmost triple-row icon starts at spriteWidth + spriteX + 40; that
+// operand order gives the retail load sequence. Byte-flat: array
+// declaration order, the value stages, a factored inter-row gap, and
+// grouping numIcons before i.
+VA(0x004f5d80, 0x51C)
+DC_ADDRESS(0x0e5960, 0x574)
+MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog) + dc-order-map
+void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
+{
+    long widestIcon = 0;
+    long spacing = 0;
+    int icon_height[g_dialogIconMaxRows];
+    int label_height[g_dialogIconMaxRows];
+    int iconRows;
+    int i;
+    int iconsPerLine;
+
+    for (i = 0; i < g_dialogIconMaxRows; ++i) {
+        icon_height[i] = 0;
+        label_height[i] = 0;
+    }
+
+    int numIcons = 0;
+    for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
+        if (dialog_info.icons[i].m_resource != -1)
+            numIcons++;
+    iconRows = (numIcons + 3) / 4;
+    if (iconRows > 0)
+        iconsPerLine = (numIcons + iconRows - 1) / iconRows;
+    for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
+        if (dialog_info.icons[i].m_resource != -1) {
+            int row = i / iconsPerLine;
+            widestIcon = max(dialog_info.icons[i].m_spriteWidth, widestIcon);
+            widestIcon = max(dialog_info.icons[i].m_textWidth, widestIcon);
+            spacing = max(spacing, dialog_info.icons[i].m_textWidth
+                                      - dialog_info.icons[i].m_spriteWidth);
+            icon_height[row] = max(icon_height[row],
+                                        dialog_info.icons[i].m_spriteHeight);
+            label_height[row] = max(label_height[row],
+                                      dialog_info.icons[i].m_textHeight);
+        }
+    }
+
+    dialog_info.width = 40;
+    if (numIcons > 0) {
+        int perRow = (numIcons + iconRows - 1) / iconRows;
+        // Mac retail reloads the initialized width for this maximum;
+        // Dreamcast's max<long> call fixes the operand type.
+        dialog_info.width = max(static_cast<long>(dialog_info.width),
+                                 (perRow - 1) * (spacing + 40)
+                                     + perRow * widestIcon + 40);
+    }
+
+    font* currentFont = medFont;
+    dialog_info.m_textExpansion = false;
+    dialog_info.text_widget_width = max(
+        256, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
+    int maximumWidth =
+        currentFont->LongestLineWidth(dialog_info.dialog_text.c_str());
+    // DC 5282 clears this byte; 5300 sets it after growth and 5308 tests it.
+    unsigned char widthChanged;
+    do {
+        widthChanged = 0;
+        int lines = currentFont->LineLength(dialog_info.dialog_text.c_str(),
+                                    dialog_info.text_widget_width);
+        dialog_info.text_widget_height = currentFont->fs.height * lines;
+        if (maximumWidth <= dialog_info.text_widget_width) {
+            dialog_info.text_widget_width = maximumWidth;
+            break;
+        }
+        if (dialog_info.text_widget_width < 578
+            && (dialog_info.text_widget_height > 200
+                || 3 * dialog_info.text_widget_height
+                       > 2 * dialog_info.text_widget_width)) {
+            dialog_info.text_widget_width =
+                min(3 * dialog_info.text_widget_width / 2, 578);
+            widthChanged = 1;
+        } else {
+            dialog_info.text_widget_width =
+                currentFont->LongestWrappedLineWidth(
+                    dialog_info.dialog_text.c_str(),
+                    dialog_info.text_widget_width);
+        }
+    } while (widthChanged);
+    if (dialog_info.text_widget_height > 200) {
+        dialog_info.text_widget_height = 200;
+        dialog_info.m_textExpansion = true;
+    }
+
+    dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + 50);
+    dialog_info.width = (dialog_info.width + 63) & ~63;
+    if (dialog_info.iMBType == NORMAL_DIALOG_POPUP
+        && dialog_info.width < 128)
+        dialog_info.width = 128;
+    else if (dialog_info.iMBType != NORMAL_DIALOG_POPUP
+        && dialog_info.width < 256)
+        dialog_info.width = 256;
+    dialog_info.text_widget_width = dialog_info.width - 50;
+
+    int boxHeight = 60;
+    boxHeight += dialog_info.text_widget_height;
+    if (numIcons > 0) {
+        boxHeight += 20;
+        for (int j = 0; j < iconRows; j++)
+            boxHeight += icon_height[j] + label_height[j];
+        boxHeight += 20 * (iconRows - 1);
+    }
+    if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
+        boxHeight += 50;
+    dialog_info.height = (boxHeight + 63) & ~63;
+    dialog_info.height = max(dialog_info.height, 128);
+    dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
+    // Quirk: the off-screen tests use the last pixel, so a box that ends
+    // one pixel short of the edge is re-centred too.
+    if (dialog_info.x == -1
+        || dialog_info.x + dialog_info.width >= WINDOW_SCREEN_WIDTH - 1)
+        dialog_info.x = (WINDOW_SCREEN_WIDTH - dialog_info.width) / 2;
+    if (dialog_info.y == -1
+        || dialog_info.y + dialog_info.height >= WINDOW_SCREEN_HEIGHT - 1)
+        dialog_info.y = (WINDOW_SCREEN_HEIGHT - dialog_info.height) / 2;
+    if (numIcons == 0)
+        return;
+
+    int iconY = dialog_info.height - label_height[0] - 30;
+    if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
+        iconY -= 50;
+    if (iconRows == g_dialogIconMaxRows)
+        iconY -= icon_height[1] + label_height[1] + 20;
+    int firstInRow = 0;
+    for (i = 0; i < iconRows; i++) {
+        int rowsLeft = iconRows - i;
+        int inRow = (numIcons - firstInRow + rowsLeft - 1) / rowsLeft;
+        switch (inRow) {
+        case 1:
+            dialog_info.icons[firstInRow].m_spriteX =
+                (dialog_info.width
+                 - dialog_info.icons[firstInRow].m_spriteWidth) / 2;
+            break;
+        case 2:
+            dialog_info.icons[firstInRow].m_spriteX =
+                (dialog_info.width - spacing - 40) / 2
+                - dialog_info.icons[firstInRow].m_spriteWidth;
+            dialog_info.icons[firstInRow + 1].m_spriteX =
+                (dialog_info.width + spacing + 40) / 2;
+            break;
+        case 3:
+            dialog_info.icons[firstInRow + 1].m_spriteX =
+                (dialog_info.width
+                 - dialog_info.icons[firstInRow + 1].m_spriteWidth) / 2;
+            dialog_info.icons[firstInRow].m_spriteX =
+                dialog_info.icons[firstInRow + 1].m_spriteX
+                - dialog_info.icons[firstInRow].m_spriteWidth - 40;
+            dialog_info.icons[firstInRow + 2].m_spriteX =
+                dialog_info.icons[firstInRow + 1].m_spriteWidth
+                + dialog_info.icons[firstInRow + 1].m_spriteX + 40;
+            break;
+        case 4:
+            dialog_info.icons[firstInRow + 1].m_spriteX =
+                (dialog_info.width - spacing - 40) / 2
+                - dialog_info.icons[firstInRow + 1].m_spriteWidth;
+            dialog_info.icons[firstInRow].m_spriteX =
+                dialog_info.icons[firstInRow + 1].m_spriteX
+                - dialog_info.icons[firstInRow].m_spriteWidth - 40;
+            dialog_info.icons[firstInRow + 2].m_spriteX =
+                (dialog_info.width + spacing + 40) / 2;
+            dialog_info.icons[firstInRow + 3].m_spriteX =
+                dialog_info.icons[firstInRow + 2].m_spriteX
+                + dialog_info.icons[firstInRow + 2].m_spriteWidth + 40;
+            break;
+        }
+        for (int k = 0; k < inRow; k++) {
+            dialog_info.icons[firstInRow].m_textY = iconY;
+            dialog_info.icons[firstInRow].m_spriteY =
+                iconY - dialog_info.icons[firstInRow].m_spriteHeight;
+            dialog_info.icons[firstInRow].m_textX =
+                dialog_info.icons[firstInRow].m_spriteX
+                + (dialog_info.icons[firstInRow].m_spriteWidth
+                   - dialog_info.icons[firstInRow].m_textWidth) / 2;
+            // DC5430 advances the current icon before the inner backedge.
+            ++firstInRow;
+        }
+        iconY += icon_height[1] + label_height[1] + 20;
+    }
+}
+
+VA(0x004f62a0, 0x162)
+DC_ADDRESS(0x0e5ed4, 0x8c)
+MAC_ADDRESS(0x117cac, 0xec)
+void get_quickview_size(const char* text, int* width, int* height)
+{
+    TNormalDialogInfo dialogInfo;
+    dialogInfo.dialog_text = text;
+    dialogInfo.iMBType = NORMAL_DIALOG_POPUP;
+    dialogInfo.x = -1;
+    dialogInfo.y = -1;
+    for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
+        dialogInfo.icons[i].set(const_no_resource, 0);
+    CalculateNormalDialogSize(dialogInfo);
+    *width = dialogInfo.width;
+    *height = dialogInfo.height;
+}
+
+// DC kb.cpp:5478..5479 returns gpNormalDialogWindow.
+DC_ADDRESS(0x0e5f60, 0x6)
+MAC_ADDRESS(0x117eb0, 0x8)
+TDialogBox* GetCurrentNormalDialog()
+{
+    return g_normalDialogWindow;
+}
+
+// TNormalDialogInfo's implicit destructor, which NormalDialog's by-value
+// local instantiates: the eight-element `icons` array through the vector
+// destructor iterator (0x4c stride, ??1type_dialog_icon as the element
+// hook) and then dialog_text's Dinkumware teardown - members in reverse
+// declaration order, exactly as this header models them.
+VA_COMPGEN(0x004f6410, 0x74, IMPLICIT_DTOR, TNormalDialogInfo)
+
+VA_COMPGEN(0x004f6490, 0x2A, CLASS_CTOR, type_dialog_icon)
+MAC_COMPGEN_ADDRESS(0x117e68, 0x48, CLASS_CTOR, type_dialog_icon)
+
+VA_COMPGEN(0x004f64c0, 0x6D, IMPLICIT_DTOR, type_dialog_icon)
+MAC_COMPGEN_ADDRESS(0x117e04, 0x64, IMPLICIT_DTOR, type_dialog_icon)
+
+VA(0x004f6530, 0x34)
+DC_ADDRESS(0x0e5f68, 0x52)
+MAC_ADDRESS(0x117eb8, 0x58)
+void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
+    int x, int y, int iResType1, int iResExtra1, int iResType2,
+    int iResExtra2, int iSpecial, int iResType3, int iResExtra3)
+{
+    NormalDialog(cText, iMBType, x, y, iResType1, iResExtra1,
+                 iResType2, iResExtra2, iSpecial, timeOut,
+                 iResType3, iResExtra3);
+}
+
+// E:\gamedcs\kb.cpp:5499
+// The twelve-argument front door: fill a TNormalDialogInfo (the three
+// named icons, five empty slots, the 256x128 default box with its 20/30
+// text inset), size it, and run DoNormalDialog on a by-value copy.
+VA(0x004f6570, 0x29B)
+DC_ADDRESS(0x0e5fbc, 0x120)
+MAC_ADDRESS(0x117f10, 0x224)  // anchor-callee
+void NormalDialog(const char* cText, int iMBType, int x, int y,
+    int iResType1, int iResExtra1, int iResType2, int iResExtra2,
+    int iSpecial, int iTimeout, int iResType3, int iResExtra3)
+{
+    TNormalDialogInfo dialogInfo;
+    dialogInfo.dialog_text = cText;
+    dialogInfo.x = x;
+    dialogInfo.y = y;
+    dialogInfo.width = 256;
+    dialogInfo.height = 128;
+    dialogInfo.text_widget_x = 20;
+    dialogInfo.text_widget_y = 30;
+    dialogInfo.iMBType = static_cast<EMBType>(iMBType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    dialogInfo.iSpecial = iSpecial;
+    dialogInfo.timeout = iTimeout;
+    dialogInfo.icons[0].set(static_cast<EGameResource>(iResType1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra1);
+    dialogInfo.icons[1].set(static_cast<EGameResource>(iResType2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra2);
+    dialogInfo.icons[2].set(static_cast<EGameResource>(iResType3) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra3);
+    for (int i = 3; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
+        dialogInfo.icons[i].set(const_no_resource, -1);
+    CalculateNormalDialogSize(dialogInfo);
+    DoNormalDialog(dialogInfo);
+}
+
+DATA(0x00699254)
+static int gbFunctionComplete;
+
+void PollSound();
+int NormalDialogHandler(message& msg);
+static int WaitHandler(message& msg);
+
+// The implicit copy constructor of type_dialog_icon: DoNormalDialog takes
+// its TNormalDialogInfo BY VALUE, and extended_dialog calls this one eight
+// times building that by-value argument.
+VA_COMPGEN(0x004f6810, 0x179, IMPLICIT_COPY_CTOR, type_dialog_icon)
+MAC_COMPGEN_ADDRESS(0x118134, 0xac, IMPLICIT_COPY_CTOR, type_dialog_icon)
+
+VA(0x004f6990, 0xC8C)
+DC_ADDRESS(0x0e60dc, 0xc14)
+MAC_ADDRESS(0x1181e0, 0x12f8)
+void DoNormalDialog(TNormalDialogInfo dialog_info)
+{
+    if (!gbRemoteOn
+            && !g_turnDuration.IsOn()
+            && !gbGoSolo)
+        dialog_info.timeout = 0;
+
+    if (dialog_info.timeout > 1 && dialog_info.timeout < 20000)
+        giDialogTimeout = GameTime::Get() + dialog_info.timeout;
+    else
+        giDialogTimeout = dialog_info.timeout;
+
+    if (!giDialogTimeout) {
+        if (g_turnDuration.IsClose(15000))
+            giDialogTimeout = GameTime::Get() + 15000;
+
+        if (!giDialogTimeout && pDPlay) {
+            CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
+            if (netMsgHandler && netMsgHandler->GetAbortPopupMsg())
+                giDialogTimeout = GameTime::Get() + 15000;
+        }
+    }
+
+    if (gbGameOver)
+        giDialogTimeout = 0;
+
+    int saveNormalDialogType;
+    int saveNormalDialogSelection;
+    TDialogBox* saveNormalDialogWindow;
+    giNormalDialogStart = GameTime::Get();
+    saveNormalDialogWindow = g_normalDialogWindow;
+    saveNormalDialogType = giNormalDialogMBType;
+    saveNormalDialogSelection = g_normalDialogSelection;
+    giNormalDialogMBType = dialog_info.iMBType;
+    g_normalDialogSelection = -1;
+
+    g_normalDialogWindow = new TDialogBox(
+        dialog_info.x, dialog_info.y,
+        dialog_info.width, dialog_info.height,
+        heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
+    if (!g_normalDialogWindow) {
+        MemError();
+    }
+
+    playerData* localPlayer = gpGame->GetLocalPlayer();
+    if (localPlayer) {
+        for (int id = g_normalDialogWindow->beginID;
+             id <= g_normalDialogWindow->endID; ++id) {
+            g_normalDialogWindow->BroadcastMessage(
+                MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
+                gpGame->GetLocalPlayerGamePos());
+        }
+    }
+
+    std::vector<widget*> widgets;
+
+    if (dialog_info.m_textExpansion) {
+        widgets.push_back(new type_text_scroller(
+            dialog_info.dialog_text.c_str(),
+            dialog_info.text_widget_x, dialog_info.text_widget_y,
+            dialog_info.text_widget_width, dialog_info.text_widget_height,
+            DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
+                         "medfont.fnt"),
+            font::PRIMARY, slider::BROWN));
+    } else {
+        widgets.push_back(new textWidget(
+            dialog_info.text_widget_x, dialog_info.text_widget_y,
+            dialog_info.text_widget_width, dialog_info.text_widget_height,
+            dialog_info.dialog_text.c_str(),
+            DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
+                         "medfont.fnt"),
+            font::PRIMARY, 1, font::CENTER_JUSTIFIED, 0, 8));
+    }
+
+    int leftButtonLoc = dialog_info.width / 2 - 74;
+    if (leftButtonLoc < 1)
+        leftButtonLoc = 1;
+
+    int rightButtonLoc = dialog_info.width / 2 + 8;
+    if (rightButtonLoc > dialog_info.width - 66)
+        rightButtonLoc = dialog_info.width - 66;
+    int centerButtonLoc = (dialog_info.width - 66) / 2;
+    int buttonY = dialog_info.height - 62;
+
+    switch (dialog_info.iMBType) {
+    case NORMAL_DIALOG_YESNO: {
+        bitmapBorder* acceptBorder = new bitmapBorder(
+            leftButtonLoc, buttonY, 66, 32, 0x7869,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* acceptButton = new button(
+            leftButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_ACCEPT,
+            DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
+            0, 1, false, KEYCODE_ENTER, 2);
+        widgets.push_back(acceptBorder);
+        widgets.push_back(acceptButton);
+
+        bitmapBorder* declineBorder = new bitmapBorder(
+            rightButtonLoc, buttonY, 66, 32, 0x786a,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* declineButton = new button(
+            rightButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_DECLINE,
+            DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
+                         "iCancel.def"),
+            0, 1, false, KEYCODE_ESCAPE, 2);
+        widgets.push_back(declineBorder);
+        widgets.push_back(declineButton);
+        break;
+    }
+
+    case NORMAL_DIALOG_ORDINAL_3:
+    case NORMAL_DIALOG_CHOOSE_OPTIONAL: {
+        bitmapBorder* cancelBorder = new bitmapBorder(
+            rightButtonLoc, buttonY, 66, 32, 0x7865,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* cancelButton = new button(
+            rightButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_CANCEL,
+            DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
+                         "iCancel.def"),
+            0, 1, false, KEYCODE_ESCAPE, 2);
+        widgets.push_back(cancelBorder);
+        widgets.push_back(cancelButton);
+
+        bitmapBorder* okayBorder = new bitmapBorder(
+            leftButtonLoc, buttonY, 66, 32, 0x7866,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* okayButton = new button(
+            leftButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_OK,
+            DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
+            0, 1, false, KEYCODE_ENTER, 2);
+        if (dialog_info.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
+            okayButton->enable(0);
+        widgets.push_back(okayBorder);
+        widgets.push_back(okayButton);
+        break;
+    }
+
+    case NORMAL_DIALOG_DEFAULT:
+    case NORMAL_DIALOG_ORDINAL_5: {
+        bitmapBorder* okayBorder = new bitmapBorder(
+            centerButtonLoc, buttonY, 66, 32, 0x7866,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* okayButton = new button(
+            centerButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_OK,
+            DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
+            0, 1, false, KEYCODE_ENTER, 2);
+        widgets.push_back(okayBorder);
+        widgets.push_back(okayButton);
+        break;
+    }
+
+    case NORMAL_DIALOG_CHOOSE: {
+        bitmapBorder* okayBorder = new bitmapBorder(
+            centerButtonLoc, buttonY, 66, 32, 0x7866,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* okayButton = new button(
+            centerButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_OK,
+            DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
+            0, 1, false, KEYCODE_ENTER, 2);
+        okayButton->enable(0);
+        widgets.push_back(okayBorder);
+        widgets.push_back(okayButton);
+        break;
+    }
+
+    case NORMAL_DIALOG_ORDINAL_6: {
+        bitmapBorder* cancelBorder = new bitmapBorder(
+            centerButtonLoc, buttonY, 66, 32, 0x7865,
+            DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
+                         "Box64x30.pcx"), 0x800);
+        button* cancelButton = new button(
+            centerButtonLoc + 1, buttonY + 1, 64, 30,
+            DIALOG_RETURN_CANCEL,
+            DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
+                         "iCancel.def"),
+            0, 1, false, KEYCODE_ESCAPE, 2);
+        widgets.push_back(cancelBorder);
+        widgets.push_back(cancelButton);
+        break;
+    }
+    }
+
+    for (int iconIndex = 0;
+         iconIndex < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT
+             && dialog_info.icons[iconIndex].m_resource != const_no_resource;
+         ++iconIndex) {
+        iconWidget* image = new iconWidget(
+            dialog_info.icons[iconIndex].m_spriteX,
+            dialog_info.icons[iconIndex].m_spriteY,
+            dialog_info.icons[iconIndex].m_spriteWidth,
+            dialog_info.icons[iconIndex].m_spriteHeight,
+            -1, dialog_info.icons[iconIndex].m_spriteName.c_str(),
+            dialog_info.icons[iconIndex].m_spriteFrameIndex,
+            0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+        if (!image) {
+            MemError();
+        }
+        widgets.push_back(image);
+
+        if (dialog_info.icons[iconIndex].m_text.length() > 0) {
+            textWidget* text = new textWidget(
+                dialog_info.icons[iconIndex].m_textX,
+                dialog_info.icons[iconIndex].m_textY,
+                dialog_info.icons[iconIndex].m_textWidth,
+                dialog_info.icons[iconIndex].m_textHeight,
+                dialog_info.icons[iconIndex].m_text.c_str(),
+                DATA_COMPGEN(0x0065f2f8, normalDialogSmallFont,
+                             "smalfont.fnt"),
+                font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+            if (!text) {
+                MemError();
+            }
+            widgets.push_back(text);
+        }
+
+        type_normal_dialog_frame* frame = new type_normal_dialog_frame(
+            dialog_info.icons[iconIndex].m_spriteX - 1,
+            dialog_info.icons[iconIndex].m_spriteY - 1,
+            dialog_info.icons[iconIndex].m_spriteWidth + 2,
+            dialog_info.icons[iconIndex].m_spriteHeight + 2,
+            0x7809 + iconIndex,
+            dialog_info.icons[iconIndex].m_resource,
+            dialog_info.icons[iconIndex].m_qualifier);
+        frame->set_visible(false);
+        widgets.push_back(frame);
+    }
+
+    if (dialog_info.iSpecial == 1) {
+        long textWidth = medFont->LineWidth(
+            GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR));
+        long textHeight = medFont->fs.height;
+        long textX = (dialog_info.width - textWidth) / 2;
+        long textY = dialog_info.icons[0].m_textY - textHeight;
+        textWidget* special = new textWidget(
+            textX, textY, textWidth, textHeight,
+            GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
+            DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
+                         "medfont.fnt"),
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+        if (!special) {
+            MemError();
+        }
+        widgets.push_back(special);
+    }
+
+    for (int widgetIndex = 0; widgetIndex < widgets.size(); ++widgetIndex)
+        g_normalDialogWindow->AddWidget(widgets[widgetIndex], -1);
+
+    mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
+    int oldFrame = gpMouseManager->GetFrame();
+    gpMouseManager->ShowPointer(true);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+
+    VideoPause();
+    if (gbGoSolo)
+        giDialogTimeout = GameTime::Get() + 2000;
+
+    if (dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_6
+            || dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_5) {
+        gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler, 0);
+    } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
+        gpWindowManager->DoQuickView(g_normalDialogWindow);
+    } else {
+        gpWindowManager->DoDialog(
+            g_normalDialogWindow, NormalDialogHandler, 0);
+    }
+    VideoResume();
+
+    delete g_normalDialogWindow;
+    gpMouseManager->SetPointer(oldFrame, oldSet);
+    g_normalDialogWindow = saveNormalDialogWindow;
+
+    for (int deleteIndex = 0; deleteIndex < widgets.size(); ++deleteIndex)
+        delete widgets[deleteIndex];
+
+    g_normalDialogSelection = saveNormalDialogSelection;
+    giNormalDialogMBType = saveNormalDialogType;
+}
+
+VA(0x004f7620, 0x66)
+DC_ADDRESS(0x0e1b94, 0x62)
+MAC_ADDRESS(0x111ba0, 0xc4)
+static int WaitHandler(message& msg)
+{
+    gbFunctionComplete = 1;
+    PollSound();
+    if (msg.id == MESSAGE_WIDGET
+            && msg.codeX == widget::WIDGET_DESELECT
+            && msg.codeY >= DIALOG_RETURN_CLOSE
+            && msg.codeY <= DIALOG_RETURN_OK) {
+        gbFunctionComplete = 0;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+    return MESSAGE_DISPATCH_CONSUME;
+}
+
+// E:\gamedcs\kb.cpp:5909. The Dreamcast supplies the identity, the exact
+// parameter list and the eight-icon paging shape. Complete uses 256x128 with
+// the text widget at 25,30, the NORMAL_DIALOG_DEFAULT type and the -1
+// special, and leaves the two text-widget extents and the expansion flag for
+// CalculateNormalDialogSize to fill in. DC records the page index as long i,
+// separate from the eight-icon slot index; timeout is stored before the
+// geometry.
+VA(0x004f7690, 0x312)
+DC_ADDRESS(0x0e6cf0, 0x13a)
+MAC_ADDRESS(0x1194d8, 0x254)  // anchor-global + dc parameter list
+void extended_dialog(const char* text,
+                     std::vector<type_dialog_resource>& resources,
+                     long x, long y, long timeout)
+{
+    long i = 0;
+
+    do {
+        int count = resources.size() - i;
+        if (count > TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)
+            count = TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT;
+
+        TNormalDialogInfo dialogInfo;
+        dialogInfo.dialog_text = text;
+        dialogInfo.timeout = timeout;
+        dialogInfo.x = x;
+        dialogInfo.y = y;
+        dialogInfo.width = 256;
+        dialogInfo.height = 128;
+        dialogInfo.text_widget_x = 25;
+        dialogInfo.text_widget_y = 30;
+        dialogInfo.iMBType = NORMAL_DIALOG_DEFAULT;
+        dialogInfo.iSpecial = -1;
+
+        int icon;
+        for (icon = 0; icon < count; ++icon) {
+            dialogInfo.icons[icon].set(static_cast<EGameResource>(resources[i].resource) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resources[i].qualifier);
+            ++i;
+        }
+        // DC 5943 advances the index before set.
+        while (icon < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)
+            dialogInfo.icons[icon++].set(const_no_resource, -1);
+
+        // Only the first resource page uses the supplied description.
+        text = "";
+        CalculateNormalDialogSize(dialogInfo);
+        DoNormalDialog(dialogInfo);
+    } while (i < resources.size());
+}
+
+VA(0x004f79b0, 0x25)
+DC_ADDRESS(0x0e6e2c, 0x24)
+MAC_ADDRESS(0x11972c, 0x38)  // decorated identity + map-extents arithmetic
+unsigned short GetMapExtra(int x, int y, int z)
+{
+    return mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+}
+
+VA(0x004f79e0, 0x24)
+DC_ADDRESS(0x0e6e50, 0x64)
+MAC_ADDRESS(0x119764, 0x38)  // decorated identity + map-extents arithmetic
+unsigned short* GetMapExtraPtr(int x, int y, int z)
+{
+    return &mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+}

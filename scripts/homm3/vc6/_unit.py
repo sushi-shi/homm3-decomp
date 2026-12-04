@@ -8,7 +8,7 @@ unit's exact flag profile from config/units.toml (the same manifest the build
 uses) so a mutant compiles the way the ratchet compiles, and it points at the
 already-built base obj so DIAGNOSIS needs no recompile at all.
 
-Proven 2026-08-09: compiling src/town.cpp with the unit's exact flags yields an
+Proven 2026-08-09: compiling src/Game/town.cpp with the unit's exact flags yields an
 obj byte-identical to build/objdiff/base/town.obj outside the COFF timestamp.
 """
 from __future__ import annotations

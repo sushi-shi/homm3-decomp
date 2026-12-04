@@ -2,8 +2,8 @@
 
 Source audit of every explicit `HOMM3_RMG_HOTFIX` conditional, first performed
 by two reviewers at implementation commit `668cb01fa` and since re-anchored to
-the current sources: 51 conditionals in `src/rmg.cpp`, eight in `include/rmg.h`,
-and the declaration gate in `include/rmg_request.h`. No missing or mismatched
+the current sources: 51 conditionals in `src/Editor/rmg.cpp`, eight in `include/Editor/rmg.h`,
+and the declaration gate in `include/Editor/rmg_request.h`. No missing or mismatched
 implementation was identified. The growth from the original 45 and five
 conditionals is source movement, not new policy: shared helpers were expanded
 into their callers, and hotfix-only helper declarations gained their own gates.

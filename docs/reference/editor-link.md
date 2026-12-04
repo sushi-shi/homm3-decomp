@@ -138,7 +138,7 @@ Campaign editor:
 
 - The functionless object at 0x403280, between `artifact` (guard 0x403250)
   and `Campaign Editor.cpp` (0x4032b0), is the 16-bit palette source
-  (`src/editor/T16bppPalette.cpp`). The objects are in alphabetical order of
+  (`src/Editor/T16bppPalette.cpp`). The objects are in alphabetical order of
   their sources; the map editor's object of `T16bppPalette::rgbToEntry`
   (0x40657e) sits in the same slot, between `ArtifactsDlg` and `BlackBox`,
   and runs a guard (0x4065a0) that the candidate lacked. The source includes
@@ -161,9 +161,9 @@ Campaign editor:
   `MemoryDC`, the toolkits, ..., whose sources read nothing else that reaches
   `<istream>`). In the campaign editor `stdafx.h` holds MFC only (next
   section), so `NewCampaignDlg.cpp` reads it like every source and only
-  leaves out `campaign_editor/common.h` and `Campaign.h`, which reach
+  leaves out `CampaignEditor/common.h` and `Campaign.h`, which reach
   `<string>`; it takes the campaign version enumerations from
-  `campaign_editor/CampaignVersion.h` (a name of this tree; the original
+  `CampaignEditor/CampaignVersion.h` (a name of this tree; the original
   header is unknown).
 - `artifact`'s two table thunks follow `makeArtifactSlotMask` and
   `makeArtifactComponentMask` in retail (0x402490, 0x402770). Giving the
@@ -187,7 +187,7 @@ Campaign editor:
   and h3ccmped 0x444670, 0x444730, 0x4447b0 (it never calls the second).
   A `static` function that is called is emitted behind its first caller
   instead, so the four are ordinary external functions; Mac keeps the first
-  three in the same place. `src/resourcemanager.cpp` defines them so.
+  three in the same place. `src/ResourceManager/resourcemanager.cpp` defines them so.
 - `wlocale` and `xlocale` each contribute one initializer (h3ccmped
   0x44f33f and 0x44f360, h3maped 0x4f8422 and 0x4f8443). NAFXCW's
   `app3d` contributes a second one at 0x47d508 and 0x51ac85. The initial
@@ -221,7 +221,7 @@ Map editor:
   order (0x43acf0..0x43bab6), their template instances and that guard. The
   map editor has a `GameMapHeader.cpp` of its own (alphabetically between
   `GameMap.cpp` and `GameMapMask.cpp`), as the campaign editor has
-  (`src/campaign_editor/GameMapHeader.cpp`): `src/editor/GameMapHeader.cpp`,
+  (`src/CampaignEditor/GameMapHeader.cpp`): `src/Editor/GameMapHeader.cpp`,
   a unit of its own. The tree had compiled those members inside `GameMap.cpp`
   as `inline` functions to land them behind its guard.
 - `MapViewingWnd`, `ResourceQuantitiesDlg` and `VictoryCondition` ran a guard
@@ -246,7 +246,7 @@ Map editor:
   two tables. The tree had it in a `log.cpp` of its own, linked among the map
   editor's objects, which also kept the two thunks from pairing (an object
   with code at 0x4e3ca0 stood between them and `gamecontext`'s other code).
-  `src/gamecontext.cpp` defines it now; the compiled object has retail's
+  `src/ResourceManager/gamecontext.cpp` defines it now; the compiled object has retail's
   order. In the game the body is folded into `textWidget::Dim` (0x5bc690),
   so the game's object only gains the COMDAT.
 - `random_object_placer.cpp`: the game links it too, as a compile-only,
@@ -286,7 +286,7 @@ with `/Yc`, and the project's sources read it with `/Yu"stdafx.h"`
 gives both the header's one `.pch` file and `configure` builds every reader
 behind the creator). `stdafx.h` holds exactly AppWizard's MFC block; what the
 sources share beyond it (`<memory>`, `<string>`, `<vector>`, `using namespace
-std`, `exceptions.h`, `ubyte`/`uword`) is `campaign_editor/common.h`, read
+std`, `exceptions.h`, `ubyte`/`uword`) is `CampaignEditor/common.h`, read
 right behind it, which is an INFERRED choice: the original name, and whether
 it was one header, are unknown. The block is shared because the sources' own
 headers (and the map editor's headers they read) spell the library's names
@@ -383,12 +383,12 @@ The other objects do not move under any model. "(bytes)":
 ## The map editor's precompiled header (2026-12-04)
 
 The map editor is the same AppWizard form as the campaign editor:
-`src/editor/StdAfx.cpp` (`compare = false`) creates `editor/stdafx.h` with
-`/Yc`, and the project's sources read it with `/Yu"editor/stdafx.h"`
+`src/Editor/StdAfx.cpp` (`compare = false`) creates `Editor/stdafx.h` with
+`/Yc`, and the project's sources read it with `/Yu"Editor/stdafx.h"`
 (`editor_o1_ob2_gr_windows_yc`/`_yu` in `config/units.h3maped.toml`).
 `stdafx.h` holds exactly AppWizard's MFC block; the rest of the old header
 (`<bitset>`, `<string>`, `<vector>`, `using namespace std`, `exceptions.h`,
-`ubyte`/`uword`/`TColor`) is `editor/common.h`, read right behind it by every
+`ubyte`/`uword`/`TColor`) is `Editor/common.h`, read right behind it by every
 source and by the eight editor headers that read `stdafx.h`; like the
 campaign editor's `common.h` it is an INFERRED choice (original name
 unknown). The campaign editor's objects of the shared sources read the same
@@ -473,8 +473,8 @@ say about the project:
   and `...\Libraries\ResourceManager\`.
 - The applications' main sources are `Map Editor.cpp` and `Campaign
   Editor.cpp` (AppWizard's names for projects called "Map Editor" and
-  "Campaign Editor"). `src/objecttype.cpp` is `Editor\ObjectType.cpp` and
-  `src/rmg_terrain.cpp` is `Editor\TerrainPlacement.cpp`.
+  "Campaign Editor"). `src/Editor/objecttype.cpp` is `Editor\ObjectType.cpp` and
+  `src/Editor/rmg_terrain.cpp` is `Editor\TerrainPlacement.cpp`.
 - `ResourceManager.cpp` was compiled once (2000-09-01 01:35:26 UTC): both
   editors hold the same number, so they linked one Libraries archive.
   `TownTypeTraits.cpp` was compiled once per editor, from each project's own
@@ -581,7 +581,7 @@ The map editor's layout around the four-byte `throw.obj` filter pointer
 
 ## Resources
 
-`src/campaign_editor/CampaignEditor.rc` and `src/editor/MapEditor.rc` are
+`src/CampaignEditor/CampaignEditor.rc` and `src/Editor/MapEditor.rc` are
 the editors' resource scripts in the AppWizard layout: the application's
 icon, bitmaps, toolbars, menus, accelerators, dialogs, cursors, version and
 string table in retail payload order, then MFC's `afxres.rc` with the four

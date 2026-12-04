@@ -238,14 +238,14 @@ def generate(sources):
     """Return declarations.h, sharing Sources' parsed TUs and dependencies."""
     declarations = Declarations(sources)
     # These TU profiles supply the generator tables and the adventure-map domains.
-    for filename in ('src/rmg.cpp', 'src/rmg_terrain.cpp', 'src/game.cpp', 'src/creaturetype.cpp'):
+    for filename in ('src/Editor/rmg.cpp', 'src/Editor/rmg_terrain.cpp', 'src/Game/game.cpp', 'src/Game/creaturetype.cpp'):
         declarations.index(sources.translation_unit(filename))
     # Key colours remain source-owned even when no extracted TU uses that enum.
-    declarations.index(sources.translation_unit('include/keycolor.h'))
+    declarations.index(sources.translation_unit('include/Game/keycolor.h'))
     for name in DOMAIN_TYPES + RECORDS:
         declarations.emit(declarations.select(name))
     # Keep the exported data type stable while its native owner remains private to this TU.
-    frames = sources.definition('src/rmg_terrain.cpp', 'g_rmgLandPatternEntries')
+    frames = sources.definition('src/Editor/rmg_terrain.cpp', 'g_rmgLandPatternEntries')
     declarations.emit(frames.type.element_type.get_declaration(), record_alias='TRmgTerrainPatternEntry')
     for name in CONSTANTS:
         declarations.constant(name)

@@ -8,60 +8,60 @@
 # assert-lead: an assert in our source, copied from Loki, names something our class does not declare (asserts
 # compile away in release, so no build notices); each is a lead about a RoE member or constant.
 category	scope	former_or_closest	loki_name	status	evidence	definition
-data	{anonymous}	g_objectTypeTable	objectTypeTable	renamed	Loki export {anonymous}::objectTypeTable (ObjectTypeTable.cpp)	src/editor/ObjectTypeTable.cpp
-data		g_spellEffectTraits	akSpellEffectTraits	renamed	Loki export akSpellEffectTraits; Dreamcast ?akSpellEffectTraits@@3QBUTSpellEffectTraits@@B	src/spells.cpp
-data	{anonymous}	g_artifactSlotTraitsStorage	aArtifactSlotTraitsImp	renamed	Loki export {anonymous}::aArtifactSlotTraitsImp; Dreamcast ?aArtifactSlotTraitsImp@?%E:\gamedcs\artifact.cpp...@@; supersedes the dropped score probe (docs/todos/loki-evidence-pending.md)	src/artifact.cpp
-data	{anonymous}	g_artifactTraitsStorage		not renamed: no export	Loki h3maped exports no aArtifactTraitsImp	src/artifact.cpp
-data	TGameMap / TGameMap::_TImpl	TGameMap::TLayer::s_kInvalidObjID	s_kInvalidObjID	not renamed: scope	Loki exports TGameMap::s_kInvalidObjID and TGameMap::_TImpl::s_kInvalidObjID; ours lives in TGameMap::TLayer (a move, not a rename)	include/editor/GameMap.h
-data	SSeersHutPropsDlgText		kQuestArtifactStaticStr, kQuestRewardStaticStr and 17 more	not renamed: era	RoE Seer's Hut dialog texts; Complete redesigned the dialog (SEditRewardDlgText and others carry the same strings)	src/editor/MapEditorText.cpp
-member	TSelectHeroClassDlg	_m_heroClassList	_m_heroClassListBox	renamed	Loki assert getCurrentSelection(_m_heroClassListBox) != -1 (TSelectHeroClassDlg::OnOK)	include/editor/SelectHeroClassDlg.h
-member	TTownPropsTimedEventsPage	_m_eventsList	_m_eventList	renamed	Loki asserts g_list_length(_m_eventList->children) == _m_events.size() (OnAdd/OnEdit/OnRemoveEventButton)	include/editor/TownPropsTimedEventsPage.h
-member	TMapSpecsTimedEventsPage	_m_eventsList		not renamed: no evidence	Loki looks this page's list up by widget name; no member spelling survives	include/editor/MapSpecsTimedEventsPage.h
-member	TTownPropsGeneralPage	_m_bBlankName	_m_bNameIsSpace	renamed	Loki assert !_m_bCustomName || !_m_bNameIsSpace (TTownPropsGeneralPage::OnOK)	include/editor/TownPropsGeneralPage.h
-member	TIdentifiedHeroPropsGeneralPage	_m_bBlankName	_m_bNameIsSpace	renamed	Loki assert !_m_bCustomName || !_m_bNameIsSpace (THeroPropsGeneralPage::OnOK); Complete keeps the hero name in this subclass	include/editor/HeroPropsGeneralPage.h
-member	TEditTimedEventGeneralPage	_m_bBlankName		not renamed: no evidence	no Loki assert names this page's flag	include/editor/EditTimedEventGeneralPage.h
-member	TUniqueSet	_m_apItem	_m_idMap	renamed	Loki assert _m_idMap[ id ]->second == id (UniqueSet.h:78)	include/UniqueSet.h
-member	TMapLineFilter	m_size	_m_mapWidth, _m_mapHeight	not renamed: era	Loki asserts tilePoint.x() < _m_mapWidth / y < _m_mapHeight in getCell; Complete keeps one TTilePoint size (retail layout), not two dimensions	include/lineplacement.h
-member	TRmgLineWalker	m_lineType	_m_lineType (TLinePlacementOp)	not renamed: class unproven	Loki asserts _m_lineType != kLineTypeNone, _m_lastX/_m_lastY in TLinePlacementOp's constructor; TRmgLineWalker is a Complete role name not proven to be that class	include/lineplacement.h
-member	TGameMap::_TImpl::_TProperties	m_pTeamInfo	m_teamInfo	not renamed: era	Loki asserts !_m_pProperties->m_teamInfo.getBHasTeams(); Complete holds a TRefCountingPtr<TTeamInfo>, not the object	src/editor/GameMap.cpp
-member	TGameMap::_TImpl	_s_pObjectFactory	_m_pObjectFactory	not renamed: era	Loki asserts _m_pObjectFactory != NULL in the constructor; Complete keeps a static factory pointer	src/editor/GameMap.cpp
-assert-lead	TGameMap::_TImpl	(literal)	s_kMaxTimedEvents	not renamed: era	era: RoE class constant, not declared by Complete's source	src/editor/GameMap.cpp:1352
-assert-lead	TGameMap::_TImpl	_TBookkeeping	_TPBookkeeping	not renamed: era	era: Loki's copy-on-write wrapper type; Complete holds TRefCountingPtr<_TBookkeeping>	src/editor/GameMap.cpp:3412
-assert-lead	{anonymous}::drawSprite	T16bppDIBSection	pDestBmp->width / height	not renamed: port	port: Loki asserts on a GdkImage	src/editor/GUIGameObject.cpp:129
-assert-lead	THeroPrototype	(none)	s_kMaxSecSkills, s_kMaxBackpackSize	not renamed: era	era: RoE class constants not declared by Complete's source	src/editor/Hero.cpp:216
-assert-lead	THero	(none)	s_kMaxExperience	not renamed: era	era: RoE class constant not declared by Complete's source	src/editor/Hero.cpp:622
-assert-lead	THeroPropsGeneralPage	TIdentifiedHeroPropsGeneralPage::_m_bNameIsSpace	_m_bCustomName, _m_bNameIsSpace	not renamed: class split	class split: Complete moved the name to TIdentifiedHeroPropsGeneralPage (flag renamed there); no custom-name flag declared	src/editor/HeroPropsGeneralPage.cpp:163
-assert-lead	THeroPropsGeneralPage	TIdentifiedHeroPropsGeneralPage::_m_pParentSheet	_m_pParentSheet	not renamed: class split	class split: the member moved to the subclass	src/editor/HeroPropsGeneralPage.cpp:63
-assert-lead	TNonRandomHeroPropsGeneralPage	_m_heroID	_m_availableProtoNums, _m_hero	not renamed: era	era: RoE picks prototypes by number	src/editor/HeroPropsGeneralPage.cpp:639
-assert-lead	TPrisonPropsGeneralPage	(none)	_m_aAvailableProtoNums, _m_prison	not renamed: era	era: RoE picks prototypes by number	src/editor/HeroPropsGeneralPage.cpp:729
-assert-lead	THeroPropsSheet	_m_pOldHero / _m_pNewHero	_m_pHero	not renamed: era	era: Complete edits a copy of the map (old and new hero pointers)	src/editor/HeroPropsSheet.cpp:35
-assert-lead	TPrisonPropsSheet	(old/new prison pointers)	_m_pPrison	not renamed: era	era: Complete edits a copy of the map	src/editor/HeroPropsSheet.cpp:286
-assert-lead	TMapDoc	TMapDoc::s_kMaxUndoQueueSize	kMaxUndoQueueSize	not renamed: scope	scope: Loki's unqualified constant; ours is a class enumerator (a move, not a rename)	src/editor/MapDoc.cpp:1118
-assert-lead	TMapDoc	(none)	s_kMaxSpecialTileFrequency	not renamed: era	era: TTerrainPlacementOp's RoE constant, not declared by Complete's source	src/editor/MapDoc.cpp:888
-assert-lead	TMapEditWnd	(scroll bars)	_m_hAdjust, _m_vAdjust	not renamed: port	port: GTK adjustments	src/editor/MapEditWnd.cpp:1516
-assert-lead	TMapEditWnd	(none)	_s_kNumModes	not renamed: not declared	not declared: _TMode count; Complete source has no counterpart	src/editor/MapEditWnd.cpp:710
-assert-lead	TMapSpecsTeamsPage	_m_newMap	_m_map	not renamed: era	era: Complete edits a copy of the map	src/editor/MapSpecsTeamsPage.cpp:108
-assert-lead	TObjectPaletteWnd	(window, scroll bar)	_m_vAdjust, _m_hWnd	not renamed: port	port: GTK widget and adjustment	src/editor/ObjectPaletteWnd.cpp:70
-assert-lead	TObjectPaletteWnd	(sizeof expression)	ELEMENTS	not renamed: port macro not declared by our headers	port macro not declared by our headers	src/editor/ObjectPaletteWnd.cpp:456
-assert-lead	TSelectHeroClassDlg	CListBox::GetCurSel	getCurrentSelection	not renamed: port	port: GTK list helper (member renamed _m_heroClassListBox)	src/editor/SelectHeroClassDlg.cpp:76
-assert-lead	TToolkitWnd	auto_ptr<TObjectPaletteWnd>	_m_pObjectPaletteWnd != NULL	not renamed: type	type: Loki compares a raw pointer; the name agrees	src/editor/ToolkitWnd.cpp:109
-assert-lead	TTown	TTownPropsTimedEventsPage::s_kMaxNumEvents	s_kMaxTimedEvents	restored	Loki names TTown in the add-event assertion and checks 50 in its setter. Complete checks 500 at 0x4c7f3c and 0x4c8125.	src/editor/Town.cpp:279
-assert-lead	TTownPropsGeneralPage	_m_pOldTown	_m_pTown	not renamed: era	era: Complete edits a copy of the map	src/editor/TownPropsGeneralPage.cpp:39
-assert-lead	TTownPropsTimedEventsPage	_m_eventList (CListBox)	_m_eventList->children	not renamed: port	port: GTK list children (member renamed _m_eventList)	src/editor/TownPropsTimedEventsPage.cpp:138
-function	TPlayerInfo	setMainTown	setMainTownRef	not renamed: era	Loki setMainTownRef only stores the ref; Complete also sets _m_bHasMainTown	src/editor/PlayerInfo.cpp
-function	TMapEditWnd	pan	onPan	not renamed: interface	Loki onPan is TMapEditWnd's own virtual; ours overrides TPannerCtrlClient::pan, a Complete-only interface (GOG PannerCtrl.cpp)	src/editor/MapEditWnd.cpp
-function	TTerrainPlacementOp	paintRectangle	operator()	not renamed: era	Loki operator()(x, y, w, h) paints in place; Complete forwards to TRmgTerrainPainter::paintRectangle	src/rmg_terrain.cpp
-function	TGameMap::_TImpl	_pickRandomHero	_pickAvailableHero	not renamed: era	RoE picks from availability bitsets and returns a prototype number; Complete's body is rewritten	src/editor/GameMap.cpp
-function	TGameMap::_TImpl	_placeNewObject	_placeHero, _placeGeneralObject, ...	not renamed: class split	Complete merges Loki's per-kind placement functions	src/editor/GameMap.cpp
-class	{anonymous}	TGUIBasicHero	TGUIHeroBase	not renamed: Complete RTTI	Complete h3maped RTTI names TGUIBasicHero	src/editor/GUIGameObject.cpp
-class	TSeersHut	TRewardResource, TRewardArtifact, ... (TReward*)	TResourceReward, TArtifactReward, ... (T*Reward)	not renamed: Complete RTTI	Complete h3maped RTTI names TSeersHut::TReward*	include/editor/SeersHut.h
-class	TGameMap::TLayer::TCell	_TPVector<T>	_TPAObjectID, _TPObjectCellInfoList	not renamed: class split	one project template for Loki's two classes (h3maped folds their creation)	include/editor/GameMap.h
-class	{anonymous}	t_initializer	TInitializer	not a pair	retail RTTI proves t_initializer (forcefeedback.cpp); Loki's TInitializer is another class	src/forcefeedback.cpp
-param	TTown::setVisitingHero	pHero	pNewVisitingHero	renamed	Loki assert dynamic_cast< TNonRandomHero const * >( pNewVisitingHero ) != NULL	src/editor/Town.cpp
-param	TObjectType::setSlotCategory	category	newSlotCategory	renamed	Loki assert newSlotCategory >= 0 && newSlotCategory < kNumSlotCategories	src/objecttype.cpp
-param	TObjectTypeTable::load	filename	fileName	renamed	Loki assert fileName != NULL	src/objecttype.cpp
-local	TObjectTypeTable::load	text	pTextResource	renamed	Loki assert pTextResource->GetNumberOfStrings() >= numElements + 1	src/objecttype.cpp
-local	TObjectTypeTable::load	count	numElements	renamed	Loki assert pTextResource->GetNumberOfStrings() >= numElements + 1	src/objecttype.cpp
-param	TUniqueSet::get	num	id	renamed	Loki asserts id < _m_idMap.size(), _m_idMap[ id ]->second == id	include/UniqueSet.h
-param	TGameMap::_TImpl::createObject	owner	player	renamed	Loki assert player >= ePlayerNone && player < kNumPlayers	src/editor/GameMap.cpp
-local	TMapSpecsTeamsPage::OnEnableTeamsCheck	playerNum	player	not renamed: collision	Loki assert this->*_s_apPlayerTeam[ player ] < TTeamInfo::s_kMinTeams; a later for (unsigned int player ...) in the same block would redefine it under VC6 for-scope	src/editor/MapSpecsTeamsPage.cpp
+data	{anonymous}	g_objectTypeTable	objectTypeTable	renamed	Loki export {anonymous}::objectTypeTable (ObjectTypeTable.cpp)	src/Editor/ObjectTypeTable.cpp
+data		g_spellEffectTraits	akSpellEffectTraits	renamed	Loki export akSpellEffectTraits; Dreamcast ?akSpellEffectTraits@@3QBUTSpellEffectTraits@@B	src/Game/spells.cpp
+data	{anonymous}	g_artifactSlotTraitsStorage	aArtifactSlotTraitsImp	renamed	Loki export {anonymous}::aArtifactSlotTraitsImp; Dreamcast ?aArtifactSlotTraitsImp@?%E:\gamedcs\artifact.cpp...@@; supersedes the dropped score probe (docs/todos/loki-evidence-pending.md)	src/Game/artifact.cpp
+data	{anonymous}	g_artifactTraitsStorage		not renamed: no export	Loki h3maped exports no aArtifactTraitsImp	src/Game/artifact.cpp
+data	TGameMap / TGameMap::_TImpl	TGameMap::TLayer::s_kInvalidObjID	s_kInvalidObjID	not renamed: scope	Loki exports TGameMap::s_kInvalidObjID and TGameMap::_TImpl::s_kInvalidObjID; ours lives in TGameMap::TLayer (a move, not a rename)	include/Editor/GameMap.h
+data	SSeersHutPropsDlgText		kQuestArtifactStaticStr, kQuestRewardStaticStr and 17 more	not renamed: era	RoE Seer's Hut dialog texts; Complete redesigned the dialog (SEditRewardDlgText and others carry the same strings)	src/Editor/MapEditorText.cpp
+member	TSelectHeroClassDlg	_m_heroClassList	_m_heroClassListBox	renamed	Loki assert getCurrentSelection(_m_heroClassListBox) != -1 (TSelectHeroClassDlg::OnOK)	include/Editor/SelectHeroClassDlg.h
+member	TTownPropsTimedEventsPage	_m_eventsList	_m_eventList	renamed	Loki asserts g_list_length(_m_eventList->children) == _m_events.size() (OnAdd/OnEdit/OnRemoveEventButton)	include/Editor/TownPropsTimedEventsPage.h
+member	TMapSpecsTimedEventsPage	_m_eventsList		not renamed: no evidence	Loki looks this page's list up by widget name; no member spelling survives	include/Editor/MapSpecsTimedEventsPage.h
+member	TTownPropsGeneralPage	_m_bBlankName	_m_bNameIsSpace	renamed	Loki assert !_m_bCustomName || !_m_bNameIsSpace (TTownPropsGeneralPage::OnOK)	include/Editor/TownPropsGeneralPage.h
+member	TIdentifiedHeroPropsGeneralPage	_m_bBlankName	_m_bNameIsSpace	renamed	Loki assert !_m_bCustomName || !_m_bNameIsSpace (THeroPropsGeneralPage::OnOK); Complete keeps the hero name in this subclass	include/Editor/HeroPropsGeneralPage.h
+member	TEditTimedEventGeneralPage	_m_bBlankName		not renamed: no evidence	no Loki assert names this page's flag	include/Editor/EditTimedEventGeneralPage.h
+member	TUniqueSet	_m_apItem	_m_idMap	renamed	Loki assert _m_idMap[ id ]->second == id (UniqueSet.h:78)	include/Editor/UniqueSet.h
+member	TMapLineFilter	m_size	_m_mapWidth, _m_mapHeight	not renamed: era	Loki asserts tilePoint.x() < _m_mapWidth / y < _m_mapHeight in getCell; Complete keeps one TTilePoint size (retail layout), not two dimensions	include/Editor/lineplacement.h
+member	TRmgLineWalker	m_lineType	_m_lineType (TLinePlacementOp)	not renamed: class unproven	Loki asserts _m_lineType != kLineTypeNone, _m_lastX/_m_lastY in TLinePlacementOp's constructor; TRmgLineWalker is a Complete role name not proven to be that class	include/Editor/lineplacement.h
+member	TGameMap::_TImpl::_TProperties	m_pTeamInfo	m_teamInfo	not renamed: era	Loki asserts !_m_pProperties->m_teamInfo.getBHasTeams(); Complete holds a TRefCountingPtr<TTeamInfo>, not the object	src/Editor/GameMap.cpp
+member	TGameMap::_TImpl	_s_pObjectFactory	_m_pObjectFactory	not renamed: era	Loki asserts _m_pObjectFactory != NULL in the constructor; Complete keeps a static factory pointer	src/Editor/GameMap.cpp
+assert-lead	TGameMap::_TImpl	(literal)	s_kMaxTimedEvents	not renamed: era	era: RoE class constant, not declared by Complete's source	src/Editor/GameMap.cpp:1352
+assert-lead	TGameMap::_TImpl	_TBookkeeping	_TPBookkeeping	not renamed: era	era: Loki's copy-on-write wrapper type; Complete holds TRefCountingPtr<_TBookkeeping>	src/Editor/GameMap.cpp:3412
+assert-lead	{anonymous}::drawSprite	T16bppDIBSection	pDestBmp->width / height	not renamed: port	port: Loki asserts on a GdkImage	src/Editor/GUIGameObject.cpp:129
+assert-lead	THeroPrototype	(none)	s_kMaxSecSkills, s_kMaxBackpackSize	not renamed: era	era: RoE class constants not declared by Complete's source	src/Editor/Hero.cpp:216
+assert-lead	THero	(none)	s_kMaxExperience	not renamed: era	era: RoE class constant not declared by Complete's source	src/Editor/Hero.cpp:622
+assert-lead	THeroPropsGeneralPage	TIdentifiedHeroPropsGeneralPage::_m_bNameIsSpace	_m_bCustomName, _m_bNameIsSpace	not renamed: class split	class split: Complete moved the name to TIdentifiedHeroPropsGeneralPage (flag renamed there); no custom-name flag declared	src/Editor/HeroPropsGeneralPage.cpp:163
+assert-lead	THeroPropsGeneralPage	TIdentifiedHeroPropsGeneralPage::_m_pParentSheet	_m_pParentSheet	not renamed: class split	class split: the member moved to the subclass	src/Editor/HeroPropsGeneralPage.cpp:63
+assert-lead	TNonRandomHeroPropsGeneralPage	_m_heroID	_m_availableProtoNums, _m_hero	not renamed: era	era: RoE picks prototypes by number	src/Editor/HeroPropsGeneralPage.cpp:639
+assert-lead	TPrisonPropsGeneralPage	(none)	_m_aAvailableProtoNums, _m_prison	not renamed: era	era: RoE picks prototypes by number	src/Editor/HeroPropsGeneralPage.cpp:729
+assert-lead	THeroPropsSheet	_m_pOldHero / _m_pNewHero	_m_pHero	not renamed: era	era: Complete edits a copy of the map (old and new hero pointers)	src/Editor/HeroPropsSheet.cpp:35
+assert-lead	TPrisonPropsSheet	(old/new prison pointers)	_m_pPrison	not renamed: era	era: Complete edits a copy of the map	src/Editor/HeroPropsSheet.cpp:286
+assert-lead	TMapDoc	TMapDoc::s_kMaxUndoQueueSize	kMaxUndoQueueSize	not renamed: scope	scope: Loki's unqualified constant; ours is a class enumerator (a move, not a rename)	src/Editor/MapDoc.cpp:1118
+assert-lead	TMapDoc	(none)	s_kMaxSpecialTileFrequency	not renamed: era	era: TTerrainPlacementOp's RoE constant, not declared by Complete's source	src/Editor/MapDoc.cpp:888
+assert-lead	TMapEditWnd	(scroll bars)	_m_hAdjust, _m_vAdjust	not renamed: port	port: GTK adjustments	src/Editor/MapEditWnd.cpp:1516
+assert-lead	TMapEditWnd	(none)	_s_kNumModes	not renamed: not declared	not declared: _TMode count; Complete source has no counterpart	src/Editor/MapEditWnd.cpp:710
+assert-lead	TMapSpecsTeamsPage	_m_newMap	_m_map	not renamed: era	era: Complete edits a copy of the map	src/Editor/MapSpecsTeamsPage.cpp:108
+assert-lead	TObjectPaletteWnd	(window, scroll bar)	_m_vAdjust, _m_hWnd	not renamed: port	port: GTK widget and adjustment	src/Editor/ObjectPaletteWnd.cpp:70
+assert-lead	TObjectPaletteWnd	(sizeof expression)	ELEMENTS	not renamed: port macro not declared by our headers	port macro not declared by our headers	src/Editor/ObjectPaletteWnd.cpp:456
+assert-lead	TSelectHeroClassDlg	CListBox::GetCurSel	getCurrentSelection	not renamed: port	port: GTK list helper (member renamed _m_heroClassListBox)	src/Editor/SelectHeroClassDlg.cpp:76
+assert-lead	TToolkitWnd	auto_ptr<TObjectPaletteWnd>	_m_pObjectPaletteWnd != NULL	not renamed: type	type: Loki compares a raw pointer; the name agrees	src/Editor/ToolkitWnd.cpp:109
+assert-lead	TTown	TTownPropsTimedEventsPage::s_kMaxNumEvents	s_kMaxTimedEvents	restored	Loki names TTown in the add-event assertion and checks 50 in its setter. Complete checks 500 at 0x4c7f3c and 0x4c8125.	src/Editor/Town.cpp:279
+assert-lead	TTownPropsGeneralPage	_m_pOldTown	_m_pTown	not renamed: era	era: Complete edits a copy of the map	src/Editor/TownPropsGeneralPage.cpp:39
+assert-lead	TTownPropsTimedEventsPage	_m_eventList (CListBox)	_m_eventList->children	not renamed: port	port: GTK list children (member renamed _m_eventList)	src/Editor/TownPropsTimedEventsPage.cpp:138
+function	TPlayerInfo	setMainTown	setMainTownRef	not renamed: era	Loki setMainTownRef only stores the ref; Complete also sets _m_bHasMainTown	src/Editor/PlayerInfo.cpp
+function	TMapEditWnd	pan	onPan	not renamed: interface	Loki onPan is TMapEditWnd's own virtual; ours overrides TPannerCtrlClient::pan, a Complete-only interface (GOG PannerCtrl.cpp)	src/Editor/MapEditWnd.cpp
+function	TTerrainPlacementOp	paintRectangle	operator()	not renamed: era	Loki operator()(x, y, w, h) paints in place; Complete forwards to TRmgTerrainPainter::paintRectangle	src/Editor/rmg_terrain.cpp
+function	TGameMap::_TImpl	_pickRandomHero	_pickAvailableHero	not renamed: era	RoE picks from availability bitsets and returns a prototype number; Complete's body is rewritten	src/Editor/GameMap.cpp
+function	TGameMap::_TImpl	_placeNewObject	_placeHero, _placeGeneralObject, ...	not renamed: class split	Complete merges Loki's per-kind placement functions	src/Editor/GameMap.cpp
+class	{anonymous}	TGUIBasicHero	TGUIHeroBase	not renamed: Complete RTTI	Complete h3maped RTTI names TGUIBasicHero	src/Editor/GUIGameObject.cpp
+class	TSeersHut	TRewardResource, TRewardArtifact, ... (TReward*)	TResourceReward, TArtifactReward, ... (T*Reward)	not renamed: Complete RTTI	Complete h3maped RTTI names TSeersHut::TReward*	include/Editor/SeersHut.h
+class	TGameMap::TLayer::TCell	_TPVector<T>	_TPAObjectID, _TPObjectCellInfoList	not renamed: class split	one project template for Loki's two classes (h3maped folds their creation)	include/Editor/GameMap.h
+class	{anonymous}	t_initializer	TInitializer	not a pair	retail RTTI proves t_initializer (forcefeedback.cpp); Loki's TInitializer is another class	src/Game/forcefeedback.cpp
+param	TTown::setVisitingHero	pHero	pNewVisitingHero	renamed	Loki assert dynamic_cast< TNonRandomHero const * >( pNewVisitingHero ) != NULL	src/Editor/Town.cpp
+param	TObjectType::setSlotCategory	category	newSlotCategory	renamed	Loki assert newSlotCategory >= 0 && newSlotCategory < kNumSlotCategories	src/Editor/objecttype.cpp
+param	TObjectTypeTable::load	filename	fileName	renamed	Loki assert fileName != NULL	src/Editor/objecttype.cpp
+local	TObjectTypeTable::load	text	pTextResource	renamed	Loki assert pTextResource->GetNumberOfStrings() >= numElements + 1	src/Editor/objecttype.cpp
+local	TObjectTypeTable::load	count	numElements	renamed	Loki assert pTextResource->GetNumberOfStrings() >= numElements + 1	src/Editor/objecttype.cpp
+param	TUniqueSet::get	num	id	renamed	Loki asserts id < _m_idMap.size(), _m_idMap[ id ]->second == id	include/Editor/UniqueSet.h
+param	TGameMap::_TImpl::createObject	owner	player	renamed	Loki assert player >= ePlayerNone && player < kNumPlayers	src/Editor/GameMap.cpp
+local	TMapSpecsTeamsPage::OnEnableTeamsCheck	playerNum	player	not renamed: collision	Loki assert this->*_s_apPlayerTeam[ player ] < TTeamInfo::s_kMinTeams; a later for (unsigned int player ...) in the same block would redefine it under VC6 for-scope	src/Editor/MapSpecsTeamsPage.cpp

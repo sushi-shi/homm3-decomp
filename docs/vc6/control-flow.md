@@ -360,7 +360,7 @@ and the catalog's "document, don't grind" doctrine for the rest.
 before they can search — "where in this .cpp is the body of the function
 the .obj calls F?" — and until 2026-08-14 they answered it with a raw-text
 `re.finditer(rf"\b{fn}\s*\(")`. Two defects, both measured on
-`src/bottomviewsubwindow.cpp`, both now covered by the `locator` gate of
+`src/Game/bottomviewsubwindow.cpp`, both now covered by the `locator` gate of
 `homm3 vc6 check`:
 
 1. **Name.** `why-branch` searched the MANGLED symbol verbatim — a string

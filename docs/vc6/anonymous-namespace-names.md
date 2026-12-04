@@ -66,7 +66,7 @@ Editor.cpp` (`CampaignEditor`), `Editor\ObjectType.cpp` (`objecttype`),
 `TownTypeTraits.cpp` was compiled once per editor, from `Editor\` and from
 `CampaignEditor\`. The game holds two more paths as `__FILE__` strings,
 `C:\Dev\Heroes 3 Exp 2\Game\Remote.cpp` (0x682bb8) and
-`C:\Dev\Heroes 3 Exp 2\Game\WINGRAPH.CPP` (0x68c87c); `src/remote.cpp` and `src/wingraph.cpp`
+`C:\Dev\Heroes 3 Exp 2\Game\WINGRAPH.CPP` (0x68c87c); `src/Game/remote.cpp` and `src/Game/wingraph.cpp`
 spell those paths as literals, so those bytes already agree and those units
 are not compiled from the retail path.
 
@@ -84,7 +84,7 @@ same way, see [Order and static layout](#order-and-static-layout)):
 - The path must be the one CL opens: the spelling reaches the name only as
   the command-line argument. `C:` is the Wine prefix's `drive_c`, so the
   wrapper makes `C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp` a symbolic link to
-  `src/editor/MapDoc.cpp` under `$WINEPREFIX/dosdevices/c:` before each such
+  `src/Editor/MapDoc.cpp` under `$WINEPREFIX/dosdevices/c:` before each such
   compile and checks afterwards that it still names that source. Nothing in
   our tree is renamed.
 - The clock is frozen for the Wine process alone, with libfaketime as

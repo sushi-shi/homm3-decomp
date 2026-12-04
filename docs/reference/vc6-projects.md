@@ -10,8 +10,8 @@ flags and link lines look like as an IDE project.
 | --- | --- | --- | --- |
 | `src/Heroes3.dsw` | workspace | | |
 | `src/Heroes3.dsp` | Heroes3 | Application | the game's 145 units |
-| `src/editor/Map Editor.dsp` | Map Editor | Application, static MFC | the map editor's 165 units |
-| `src/campaign_editor/Campaign Editor.dsp` | Campaign Editor | Application, static MFC | the campaign editor's 38 units |
+| `src/Editor/Map Editor.dsp` | Map Editor | Application, static MFC | the map editor's 165 units |
+| `src/CampaignEditor/Campaign Editor.dsp` | Campaign Editor | Application, static MFC | the campaign editor's 38 units |
 | `src/ResourceManager.dsp` | ResourceManager | Static Library | the 14 units of the editors' `Libraries` archive |
 
 A project's `.dsp` sits in the directory that holds most of its sources and
@@ -391,7 +391,7 @@ One solution, four projects, each with the one configuration
 `AnySuitable` inlining and `OmitFramePointers` false, `FastCall`,
 `MultiThreaded`, `ForcedIncludeFiles` `new`, the 23 libraries, `LIBC`
 ignored, `OptimizeReferences`. The editors: `UseOfMfc` `Static`,
-`PrecompiledHeader` `Use` with `editor/stdafx.h`, `TargetName` `h3maped` and
+`PrecompiledHeader` `Use` with `Editor/stdafx.h`, `TargetName` `h3maped` and
 `h3ccmped`, a reference to `ResourceManager.vcxproj`, whose `TargetName` is
 `Libraries`. The report for `src/Heroes3.dsw`:
 

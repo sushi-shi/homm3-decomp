@@ -421,8 +421,8 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 ## Reported but not changed
 
 
-- **The editors (lane S2):** the same libclang scan ran over `src/editor`
-  and `src/campaign_editor` through lane M's editor compile databases.
+- **The editors (lane S2):** the same libclang scan ran over `src/Editor`
+  and `src/CampaignEditor` through lane M's editor compile databases.
   It found no misread name. Its few cross-enum hits are deliberate: the
   artifact dialogs' `s_kBackpackSlot` sentinel shares `TArtifactSlot`'s
   range, and the quest dialog's `kNumQuestTextRows` is the row stride.

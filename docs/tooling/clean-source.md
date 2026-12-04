@@ -23,7 +23,7 @@ homm3 clean --publish source-complete-4.0     # commit onto a LOCAL generated br
 The generator lives in `scripts/homm3/clean/` (`source.py` the passes, rule
 table and self-checks; `verify.py` the VC6 comparison; `publish.py` the
 branch flow; `project/` the files the tree carries verbatim). Keep its rule
-table in step with `include/va.h`, `include/domains.h` and `include/platform.h`;
+table in step with `include/Game/va.h`, `include/Game/domains.h` and `include/Game/platform.h`;
 a test fails when either annotation header defines a macro the table does not
 cover.
 
@@ -67,7 +67,7 @@ Counts are sites (files) at `94583a2`, 707 generated files.
 | `#if` over `__clang__` | the VC6 arm | 3 (3) |
 | `#if` over `HOMM3_RMG_HOTFIX` | the retail arm (switch undefined) | 61 (3) |
 | `#if H3_STRICT_ENUMS`, `HOMM3_SOURCE_OWNERSHIP` | the VC6 arm | only in `domains.h`, `va.h` |
-| `include/va.h`, `include/domains.h`, `include/codewarrior_prefix.h` | not generated; every `#include` of them deleted | 439 (438) |
+| `include/Game/va.h`, `include/Game/domains.h`, `include/Game/codewarrior_prefix.h` | not generated; every `#include` of them deleted | 439 (438) |
 | `#define` of a rule macro outside those headers | deleted (`H3_NATIVE_KEY_CODE` in `platform.h`) | 1 (1) |
 | `#pragma inline_depth`, `#pragma auto_inline` | deleted | 0 today |
 | `#pragma pack` | kept | 24 (8) |
@@ -170,7 +170,7 @@ copied verbatim and are not compiled. A full-tree run refuses to start while
 a landing holds the repository lock (`homm3 land --status`); `--unit
 [IMAGE:]UNIT` selects units and always runs. Failed compiles are retried one at
 a time, because VC6 under Wine fails silently under load. A full run also
-compiles the generated `src/heroes3.rc` with the pinned RC and gates every
+compiles the generated `src/Game/heroes3.rc` with the pinned RC and gates every
 payload against the retail `.rsrc` (`homm3.build.resources`).
 
 Each object pair is reported in `report.tsv` as:
@@ -236,7 +236,7 @@ all 42 the code bytes are equal; only the order of static data in
 with two registers or two stack slots exchanged (`mov ebx,[ebp+8]` /
 `mov edi,[ebp-18h]` emitted in the other order; two saved registers in
 swapped frame slots). This is VC6's documented include-set sensitivity
-(`include/codewarrior_prefix.h` explains why `platform.h` still includes that
+(`include/Game/codewarrior_prefix.h` explains why `platform.h` still includes that
 empty file): deleting the `va.h`, `domains.h` and `codewarrior_prefix.h`
 includes moves its register and slot tie-breaks. Isolating the passes on
 these units: deleting comments only, or comments with line numbers kept,
@@ -289,7 +289,7 @@ tree is not a decomp checkout.
   `afxwin.h`, `afxext.h`, `afxcmn.h`, `afxdlgs.h`, document/view and message
   maps, so a modern build needs an MFC (Visual Studio's, which MinGW cannot
   link) or a port of the editor shells. The editors' resource scripts are not
-  in the matching tree yet; the game's `src/heroes3.rc` names `heroes3.ico`,
+  in the matching tree yet; the game's `src/Game/heroes3.rc` names `heroes3.ico`,
   which the decomp build extracts from the user's executable and the tree
   does not carry.
 - **Classic view** (design note). As in HoMM2, `--classic-from TREE` would

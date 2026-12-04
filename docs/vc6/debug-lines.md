@@ -42,10 +42,10 @@ needed. Resolve this ownership in symbol-table order before sorting functions
 by section/offset or assigning duplicate-name ordinals.
 
 The `3464038c` `rmg_terrain` `/Z7` object provides a concrete control: the retained
-grid copy constructor (`0x4fa520`) has `.bf` line 581 under `include/rmg.h`,
+grid copy constructor (`0x4fa520`) has `.bf` line 581 under `include/Editor/rmg.h`,
 and the coordinate constructor (`0x5b76b0`) has line 584 under that same header.
 Their verified non-debug bodies are 22 and 24 bytes respectively. Reading
-those numbers from `src/rmg_terrain.cpp` used to print unrelated statements,
+those numbers from `src/Editor/rmg_terrain.cpp` used to print unrelated statements,
 despite the code-byte check passing. `sema --source` now resolves the recorded
 filename through Wine's `Z:` mapping and accepts only a current TU dependency
 or a pinned compiler header. An unavailable/foreign recorded file is an error,

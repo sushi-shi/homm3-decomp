@@ -1,6 +1,6 @@
 [[data]]
 retail_va = 0x00640300
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 mac_section = 0
 mac_offset = 0x2a6364
 mac_size = 32
@@ -9,7 +9,7 @@ evidence = "Source-owned immutable eight-int overview help-ID table. Windows Pro
 
 [[data]]
 retail_va = 0x006a56e0
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x54e960
@@ -19,7 +19,7 @@ evidence = "External adventure-window help records. Native ProcessIconSelect1371
 
 [[data]]
 retail_va = 0x00699500
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528958
@@ -29,7 +29,7 @@ evidence = "Canonical external executive pointer. ProcessIconSelect137118 loads 
 
 [[data]]
 retail_va = 0x0069873c
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -40,7 +40,7 @@ evidence = "Source-owned externally linked int giOverviewReturnActionExtra. Nati
 
 [[data]]
 retail_va = 0x006985c0
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -51,7 +51,7 @@ evidence = "Source-owned externally linked int giOverviewReturnAction. Native to
 
 [[data]]
 retail_va = 0x006a7ec0
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x54f41c
@@ -61,7 +61,7 @@ evidence = "Canonical sixteen-pointer overview text array populated by Initializ
 
 [[data]]
 retail_va = 0x0069cc58
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1
@@ -72,7 +72,7 @@ evidence = "Overview scroll positions for the two screen types. SetupNewOverview
 
 [[data]]
 retail_va = 0x0069cbbc
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1
@@ -83,7 +83,7 @@ evidence = "Overview per-type item counts. SetupNewOverviewType135df4..dfc loads
 
 [[data]]
 retail_va = 0x0069cc54
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 same_tu_definition = true
 mac_section = 1
 mac_offset = 0x52bfe8
@@ -93,7 +93,7 @@ evidence = "Overview hero/town discriminator. SetupNewOverviewType135d60 loads T
 
 [[data]]
 retail_va = 0x006a8014
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x54f394
@@ -103,7 +103,7 @@ evidence = "Shared hero-screen text array. Native initializeHeroText1ae4d4..50c 
 
 [[data]]
 retail_va = 0x0069cbec
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1
@@ -122,7 +122,7 @@ evidence = "Canonical empty string in overview invalid-army and absent-descripti
 
 [[data]]
 retail_va = 0x0069cc10
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1
@@ -133,7 +133,7 @@ evidence = "Per-hero overview artifact page bytes. Native overview136414 loads T
 
 [[data]]
 retail_va = 0x0069cbc4
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1

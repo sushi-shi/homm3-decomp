@@ -57,8 +57,8 @@ class Native:
     def __init__(self, sources):
         # Load the ordinary TU with its real Windows compiler profile. Its
         # includes contain the inline treasure constructors and hero domain.
-        sources.definition('src/rmg.cpp', 'type_random_map_generator::initializeObjectGenerators')
-        self.tu, _, self.bad, self.errors = sources.units['src/rmg.cpp']
+        sources.definition('src/Editor/rmg.cpp', 'type_random_map_generator::initializeObjectGenerators')
+        self.tu, _, self.bad, self.errors = sources.units['src/Editor/rmg.cpp']
         self.nodes = list(self.tu.cursor.walk_preorder())
 
     def declaration(self, kind, name):
@@ -148,7 +148,7 @@ def generate(sources):
     if not field.is_bitfield() or field.get_bitfield_width() <= 0:
         raise ValueError('border guard colour must remain a bounded bitfield')
     values['RMG_BORDER_COLOR_BITS'] = str(field.get_bitfield_width())
-    offsets = sources.definition('src/rmg.cpp',
+    offsets = sources.definition('src/Editor/rmg.cpp',
                                  'type_random_map_generator::placeMonolithBorderGuard::offsets')
     values['RMG_PORTAL_BORDER_OFFSET_COUNT'] = str(array_count(offsets))
 

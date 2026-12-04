@@ -17,12 +17,12 @@ rtti_sha256 = "851f075808584d07d28cba707aaa33d2b60af5635056523487ede27ad61a531a"
 evidence = "The armyGroup and hero recruit constructors at 0:0x1507f8 and 0:0x1508b8 load TOC 1+0xe24, whose loader pointer targets this 20-byte vtable at 1+0x4cab4. Its first word points to the recruitUnit RTTI chain at 1+0x4caac, the second is zero, and the three virtual slots point through 8-byte transition vectors to reviewed open, close, and main entries. The matching class has exactly those three inherited slots in the ordinary project declarations."
 
 [[vtables.declarations]]
-source = "include/basemgr.h"
+source = "include/Game/basemgr.h"
 class = "baseManager"
 methods = ["virtual int open(int) = 0", "virtual void close() = 0", "virtual int main(message& msg) = 0"]
 
 [[vtables.declarations]]
-source = "include/recruit.h"
+source = "include/Game/recruit.h"
 class = "recruitUnit"
 base = "baseManager"
 methods = ["virtual int open(int newPriority)", "virtual void close()", "virtual int main(message& msg)"]

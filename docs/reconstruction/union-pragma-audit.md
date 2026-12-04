@@ -81,22 +81,22 @@ consumer. They should not be advertised as original union declarations.
 
 | Owner | Definitions | Domain/boundary |
 |---|---:|---|
-| `include/advmgr.h` | 2 | Scholar award and secondary-skill packed accessors |
-| `include/artifact.h` | 1 | Serialized/map/UI artifact ordinal |
-| `include/primaryskill.h` | 1 | Packed/random primary-skill ordinal and sentinel |
-| `include/town.h` | 1 | Resource/reward ordinal |
-| `src/advmgr.cpp` | 4 | Creature/building helpers and two creature-bank extra-info reads |
-| `src/ai_player.cpp` | 4 | Building/resource enumeration and selected-building values |
-| `src/army.cpp` | 1 | Wall-target ordinal |
-| `src/events.cpp` | 1 | Creature event/input adapter |
-| `src/game.cpp` | 4 | Creature, hero-class, creature-bank and secondary-skill adapters |
-| `src/hero.cpp` | 1 | Drawn secondary-skill index |
-| `src/mapcell.cpp` | 1 | Narrow serialized adventure-object type read |
-| `src/objecttype.cpp` | 1 | Stream object-type input |
-| `src/philai.cpp` | 3 | Two secondary-skill values and one creature value |
-| `src/seerhut.cpp` | 1 | Serialized quest creature value |
-| `src/townmgr.cpp` | 2 | Creature and building ordinals |
-| `src/viewarmywindow.cpp` | 2 | Proven int constructor/upgrade inputs; the displayed member is now typed |
+| `include/Game/advmgr.h` | 2 | Scholar award and secondary-skill packed accessors |
+| `include/Game/artifact.h` | 1 | Serialized/map/UI artifact ordinal |
+| `include/Game/primaryskill.h` | 1 | Packed/random primary-skill ordinal and sentinel |
+| `include/Game/town.h` | 1 | Resource/reward ordinal |
+| `src/Game/advmgr.cpp` | 4 | Creature/building helpers and two creature-bank extra-info reads |
+| `src/Game/ai_player.cpp` | 4 | Building/resource enumeration and selected-building values |
+| `src/Game/army.cpp` | 1 | Wall-target ordinal |
+| `src/Game/events.cpp` | 1 | Creature event/input adapter |
+| `src/Game/game.cpp` | 4 | Creature, hero-class, creature-bank and secondary-skill adapters |
+| `src/Game/hero.cpp` | 1 | Drawn secondary-skill index |
+| `src/Game/mapcell.cpp` | 1 | Narrow serialized adventure-object type read |
+| `src/Editor/objecttype.cpp` | 1 | Stream object-type input |
+| `src/Game/philai.cpp` | 3 | Two secondary-skill values and one creature value |
+| `src/Game/seerhut.cpp` | 1 | Serialized quest creature value |
+| `src/Game/townmgr.cpp` | 2 | Creature and building ordinals |
+| `src/Game/viewarmywindow.cpp` | 2 | Proven int constructor/upgrade inputs; the displayed member is now typed |
 
 The tree also has memcpy-based versions of some of these adapters, outside the
 union census. Replacing every union with a memcpy, `void*` detour or an admitted
@@ -337,7 +337,7 @@ the removed TU fork, inline fence and caller-local copies are not needed.
 The earlier storage-precondition experiment (`2ecfcdb04594fd1e2ec7`) was
 misinterpreted. It made scalar `cell` emit the same 49-byte body as `zCell`,
 but that did not validate the scalar owner's address claim or recover a
-VERIFY. The original claim in `f1351143:src/advmgr.cpp` distinguished 49
+VERIFY. The original claim in `f1351143:src/Game/advmgr.cpp` distinguished 49
 retail x86 bytes from 82 Dreamcast SH4 bytes and alleged a `zCell` bounds
 test. Raw DC `0x1f974` has no such test. Line 896's gap cannot establish the
 inferred storage check. The retained retail body at `0x408770` is now owned

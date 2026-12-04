@@ -19,13 +19,13 @@ fn main() {
     let object = output.join("cspriteframe-oracle.o");
     let archive = output.join("libcspriteframe_oracle.a");
     let shim = manifest.join("cxx/oracle.cpp");
-    let implementation = source_root.join("src/cspriteframe.cpp");
+    let implementation = source_root.join("src/ResourceManager/cspriteframe.cpp");
 
     println!("cargo:rerun-if-changed={}", shim.display());
     println!("cargo:rerun-if-changed={}", implementation.display());
     println!(
         "cargo:rerun-if-changed={}",
-        source_root.join("include/cspriteframe.h").display()
+        source_root.join("include/ResourceManager/cspriteframe.h").display()
     );
 
     run(

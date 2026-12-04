@@ -78,7 +78,7 @@ candidate-vs-retail x86 byte/relocation/CFG diff.
 pins are historical debt: the cleanliness board prevents their count from
 increasing and ratchets it down as natural source/compiler state replaces them.
 
-The annotation macros live in `include/va.h` (absolute VAs in source, rvas
+The annotation macros live in `include/Game/va.h` (absolute VAs in source, rvas
 in every artifact).
 
 A unit with only shared/ICF-folded retail bodies may set `compare = false` in

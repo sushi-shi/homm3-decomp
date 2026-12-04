@@ -324,7 +324,7 @@ def selftest() -> list[str]:
     MUST be detected plus a clean sample that MUST pass. Run before the
     gate judges the tree."""
     failures = []
-    sites = {"DATA": {0x1000: ["include/hero.h:9"]}}
+    sites = {"DATA": {0x1000: ["include/Game/hero.h:9"]}}
     if header_data_problems(sites, {0x1000: {"name": "const_1000",
                                              "kind": "data"}}):
         failures.append("clean sample did not pass")
@@ -334,7 +334,7 @@ def selftest() -> list[str]:
                                                  "kind": "func"}}):
         failures.append("a header DATA() landing on a func row was not "
                         "detected")
-    if header_data_problems({"DATA": {0x2000: ["src/hero.cpp:9"]}}, {}):
+    if header_data_problems({"DATA": {0x2000: ["src/Game/hero.cpp:9"]}}, {}):
         failures.append("a src DATA() site was wrongly judged by this gate")
     if header_data_problems({"DATA": {0x3000: ["include/a.h:1",
                                                "src/a.cpp:2"]}}, {}):

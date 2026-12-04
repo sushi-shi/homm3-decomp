@@ -10,7 +10,7 @@ HoMM3 domain or literal has been audited.
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| `include/artifact.h`'s `ArtifactClass*` | Canonical | `TArtifactTraits::m_class` stores the ARTRAITS.TXT `S/T/N/J/R` masks. The parser (`0x0044cd50`, DC helper `0x050058`) writes these masks; the sacrifice offering (`0x0055fc30`) reads the same field; `game::GetRandomArtifactId` intersects that field with its class-mask argument. Preserve the existing names, including Loki-proven `ArtifactClassSpecial`. |
+| `include/Game/artifact.h`'s `ArtifactClass*` | Canonical | `TArtifactTraits::m_class` stores the ARTRAITS.TXT `S/T/N/J/R` masks. The parser (`0x0044cd50`, DC helper `0x050058`) writes these masks; the sacrifice offering (`0x0055fc30`) reads the same field; `game::GetRandomArtifactId` intersects that field with its class-mask argument. Preserve the existing names, including Loki-proven `ArtifactClassSpecial`. |
 | `ESacrificeArtifactClass` | Reuse | Its four members duplicate the treasure/minor/major/relic artifact masks. Retire the enum and use `ArtifactClassTreasure/Minor/Major/Relic` in the offering switch. This is a shared trait encoding, not a window-local classification. |
 | Creature-bank level count | Retain separately | The retail constructor at `0x0047aad0` walks four `0x60` level records inside a `0x190` traits record. Name this array extent and use it for the loader's level countdown and the random selection's final-level fallback. Four levels are unrelated to four possible guard types. |
 | Creature-bank guard-type table width | Retain separately | Each loader row contains up to four creature types followed by `eCreatureNone`, hence five entries. This is not the seven-slot `armyGroup` capacity or the number of generated guard stacks. |
@@ -33,7 +33,7 @@ HoMM3 domain or literal has been audited.
 
 ## Remaining leads
 
-`src/game.cpp` still passes raw class masks to `GetRandomArtifactId`: single
+`src/Game/game.cpp` still passes raw class masks to `GetRandomArtifactId`: single
 classes 2/4/8/16 and combined masks 6/14. The consumer proves these are
 artifact-class masks. A later caller-owned pass can replace single classes
 and express the combinations with `|`; it must also review the random level
@@ -45,7 +45,7 @@ The army roster now stores `TCreatureType` directly. Its empty slots use
 file-format boundary. See [the union census](unions.md).
 
 `homm3 constants --name ArtifactClass` also identifies
-`g_rmgQuestArtifactClass = 2` in `src/rmg.cpp`. Both uses mask
+`g_rmgQuestArtifactClass = 2` in `src/Editor/rmg.cpp`. Both uses mask
 `TArtifactTraits::m_class` in `placeSeerHutForArtifact`; the adjacent retail
 evidence (`0x0054b4db`, `0x0054b536`) explicitly identifies the treasure
 class. This is an actionable reuse of `ArtifactClassTreasure`, deferred to

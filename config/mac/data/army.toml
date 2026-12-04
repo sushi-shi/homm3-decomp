@@ -1,12 +1,12 @@
 [[data]]
 retail_va = 0x006993d0
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528938
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "src/kb.cpp owns DATA(0x6993d0) combatManager* gpCombatManager. Mac army::animate_missile loads its pointer-cell address through TOC 1+0x7b8 at code0+0x4afa8, dereferences it at 0x4afd0, then calls the paired combatManager::IsQuickCombat at 0x4afd4. The same cell supplies the named combat-manager accesses at 0x4affc, 0x4b014 and the animation DrawFrame call at 0x4b124. PEF loader relocations bind TOC 1+0x7b8 to zero-filled four-byte pointer storage 1+0x528938; this external-consumer declaration mapping does not require an emitted owner payload."
+evidence = "src/Game/kb.cpp owns DATA(0x6993d0) combatManager* gpCombatManager. Mac army::animate_missile loads its pointer-cell address through TOC 1+0x7b8 at code0+0x4afa8, dereferences it at 0x4afd0, then calls the paired combatManager::IsQuickCombat at 0x4afd4. The same cell supplies the named combat-manager accesses at 0x4affc, 0x4b014 and the animation DrawFrame call at 0x4b124. PEF loader relocations bind TOC 1+0x7b8 to zero-filled four-byte pointer storage 1+0x528938; this external-consumer declaration mapping does not require an emitted owner payload."
 
 [[constants]]
 units = ["army"]
@@ -75,7 +75,7 @@ evidence = "Mac get_unit_combat_value loads the double 0.1 directly from RTOC at
 [[data]]
 retail_va = 0x0063b7f0
 owner_va = 0x00442a50
-source = "src/army.cpp"
+source = "src/Game/army.cpp"
 mac_section = 0
 mac_offset = 0x2a3eb8
 mac_size = 32

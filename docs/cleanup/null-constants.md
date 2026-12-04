@@ -29,7 +29,7 @@ kind in place and lists the functions whose banked CUR is below MAX.
   integer, `WPARAM`/`LPARAM` or index, `FALSE` for a `BOOL`, `0` for a
   character (below).
 - The `value` argument of the memset-shaped `MEMSET`/`MEMSET_LOCAL` macros
-  (`include/va.h`) stays `0` whatever the destination's element type: it is
+  (`include/Game/va.h`) stays `0` whatever the destination's element type: it is
   memset's int fill byte.
 - Character terminators: either `0` or `'\0'` is fine. The tree writes `0`
   (69 assignments of `0` to a plain `char` against 5 of `'\0'`, and 815 `0`
@@ -68,7 +68,7 @@ section by section (raw bytes and relocations): game `events`, `overview`,
 `objecttype`; h3ccmped `gzinflatebuf`. All were identical object files. No
 touched function was below its banked MAX.
 
-`CSequence::CSequence()` keeps `f(0)`: `src/csequence.cpp` is also built by
+`CSequence::CSequence()` keeps `f(0)`: `src/ResourceManager/csequence.cpp` is also built by
 both editors, where nothing it includes defines `NULL` (VC6 C2065). The game
 build of `f(NULL)` was identical; adding a header only for the spelling is not
 worth it. `apply` does not check that `NULL` is visible: compile every image

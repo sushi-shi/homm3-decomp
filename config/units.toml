@@ -2,7 +2,11 @@
 compiler = "msvc6.0"
 platform = "win32"
 includes = [
+  "include/Game",
+  "include/ResourceManager",
+  "include/Editor",
   "include",
+  "vendor/victor",
   "vendor/bink-0.5a/include",
   "vendor/ifc-2.0.3/include",
   "vendor/miles-5.0e/include",
@@ -237,756 +241,756 @@ library = "zlib"
 
 [[unit]]
 unit = "misc"
-source = "src/misc.cpp"
+source = "src/Game/misc.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "armygrp"
-source = "src/armygrp.cpp"
+source = "src/Game/armygrp.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "basemgr"
-source = "src/basemgr.cpp"
+source = "src/Game/basemgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "button"
-source = "src/button.cpp"
+source = "src/Game/button.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "widget"
-source = "src/widget.cpp"
+source = "src/Game/widget.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "window"
-source = "src/window.cpp"
+source = "src/Game/window.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "resource"
-source = "src/resource.cpp"
+source = "src/ResourceManager/resource.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "border"
-source = "src/border.cpp"
+source = "src/Game/border.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "iconwdgt"
-source = "src/iconwdgt.cpp"
+source = "src/Game/iconwdgt.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "textscroller"
-source = "src/textscroller.cpp"
+source = "src/Game/textscroller.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "textwdgt"
-source = "src/textwdgt.cpp"
+source = "src/Game/textwdgt.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "textntry"
-source = "src/textntry.cpp"
+source = "src/Game/textntry.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "textresource"
-source = "src/textresource.cpp"
+source = "src/ResourceManager/textresource.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "hiscore"
-source = "src/hiscore.cpp"
+source = "src/Game/hiscore.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "sample"
-source = "src/sample.cpp"
+source = "src/ResourceManager/sample.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "font"
-source = "src/font.cpp"
+source = "src/ResourceManager/font.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "exec"
-source = "src/exec.cpp"
+source = "src/Game/exec.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "inputmgr"
-source = "src/inputmgr.cpp"
+source = "src/Game/inputmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "gamecontext"
-source = "src/gamecontext.cpp"
+source = "src/ResourceManager/gamecontext.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "findpath"
-source = "src/findpath.cpp"
+source = "src/Game/findpath.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "smackmgr"
-source = "src/smackmgr.cpp"
+source = "src/Game/smackmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "path"
-source = "src/path.cpp"
+source = "src/Game/path.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "monframeinfo"
-source = "src/monframeinfo.cpp"
+source = "src/Game/monframeinfo.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "initialize"
-source = "src/initialize.cpp"
+source = "src/Game/initialize.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "winfile"
-source = "src/winfile.cpp"
+source = "src/Game/winfile.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "strip"
-source = "src/strip.cpp"
+source = "src/Game/strip.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "winmgr"
-source = "src/winmgr.cpp"
+source = "src/Game/winmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "subwindow"
-source = "src/subwindow.cpp"
+source = "src/Game/subwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "resourcedisplay"
-source = "src/resourcedisplay.cpp"
+source = "src/Game/resourcedisplay.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "resourcemanager"
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "spells"
-source = "src/spells.cpp"
+source = "src/Game/spells.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "creaturetype"
-source = "src/creaturetype.cpp"
+source = "src/Game/creaturetype.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "creature_bank"
-source = "src/creature_bank.cpp"
+source = "src/Game/creature_bank.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "u2dvers"
-source = "src/u2dvers.cpp"
+source = "src/Game/u2dvers.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "levelupwindow"
-source = "src/levelupwindow.cpp"
+source = "src/Game/levelupwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "gametypewindow"
-source = "src/gametypewindow.cpp"
+source = "src/Game/gametypewindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "global"
-source = "src/global.cpp"
+source = "src/Game/global.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "genericresource"
-source = "src/genericresource.cpp"
+source = "src/Game/genericresource.cpp"
 flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
 unit = "bitmap8"
-source = "src/bitmap8.cpp"
+source = "src/Game/bitmap8.cpp"
 flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
 unit = "playvideo"
-source = "src/playvideo.cpp"
+source = "src/Game/playvideo.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "quickinfowindow"
-source = "src/quickinfowindow.cpp"
+source = "src/Game/quickinfowindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "campaignmap"
-source = "src/campaignmap.cpp"
+source = "src/Game/campaignmap.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "campaignmovie"
-source = "src/campaignmovie.cpp"
+source = "src/Game/campaignmovie.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "campaignwindow"
-source = "src/campaignwindow.cpp"
+source = "src/Game/campaignwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "adventureoptionswindow"
-source = "src/adventureoptionswindow.cpp"
+source = "src/Game/adventureoptionswindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "kbwin"
-source = "src/kbwin.cpp"
+source = "src/Game/kbwin.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "soundmgr"
-source = "src/soundmgr.cpp"
+source = "src/Game/soundmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "unnamed_59b2c0"
-source = "src/unnamed_59b2c0.cpp"
+source = "src/Game/unnamed_59b2c0.cpp"
 flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
 unit = "mousemgr"
-source = "src/mousemgr.cpp"
+source = "src/Game/mousemgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "castle"
-source = "src/castle.cpp"
+source = "src/Game/castle.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "combatcontrolsubwindow"
-source = "src/combatcontrolsubwindow.cpp"
+source = "src/Game/combatcontrolsubwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "binkmanager"
-source = "src/binkmanager.cpp"
+source = "src/Game/binkmanager.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "townmgr"
-source = "src/townmgr.cpp"
+source = "src/Game/townmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "bitmap16"
-source = "src/bitmap16.cpp"
+source = "src/ResourceManager/bitmap16.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "bitmap24"
-source = "src/bitmap24.cpp"
+source = "src/ResourceManager/bitmap24.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "mainmenu"
-source = "src/mainmenu.cpp"
+source = "src/Game/mainmenu.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "campaignbrief"
-source = "src/campaignbrief.cpp"
+source = "src/Game/campaignbrief.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "customcampaign"
-source = "src/customcampaign.cpp"
+source = "src/Game/customcampaign.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "customcampaignwindow"
-source = "src/customcampaignwindow.cpp"
+source = "src/Game/customcampaignwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "questlogwindow"
-source = "src/questlogwindow.cpp"
+source = "src/Game/questlogwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "lodfile"
 module = "codec"
-source = "src/lodfile.cpp"
+source = "src/ResourceManager/lodfile.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "towngatewindow"
-source = "src/towngatewindow.cpp"
+source = "src/Game/towngatewindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "drawing"
-source = "src/drawing.cpp"
+source = "src/Game/drawing.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "dimensiondoorwindow"
-source = "src/dimensiondoorwindow.cpp"
+source = "src/Game/dimensiondoorwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "dpnetwin"
-source = "src/dpnetwin.cpp"
+source = "src/Game/dpnetwin.cpp"
 flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
 unit = "wingraph"
-source = "src/wingraph.cpp"
+source = "src/Game/wingraph.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "csprite"
-source = "src/csprite.cpp"
+source = "src/ResourceManager/csprite.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "text"
-source = "src/text.cpp"
+source = "src/Game/text.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "palette"
-source = "src/palette.cpp"
+source = "src/ResourceManager/palette.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "army"
-source = "src/army.cpp"
+source = "src/Game/army.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "adventuremapwindow"
-source = "src/adventuremapwindow.cpp"
+source = "src/Game/adventuremapwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "philai"
-source = "src/philai.cpp"
+source = "src/Game/philai.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "cspriteframe"
 module = "codec"
-source = "src/cspriteframe.cpp"
+source = "src/ResourceManager/cspriteframe.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "events"
-source = "src/events.cpp"
+source = "src/Game/events.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "kb"
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "bottomviewsubwindow"
-source = "src/bottomviewsubwindow.cpp"
+source = "src/Game/bottomviewsubwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 
 [[unit]]
 unit = "recruit"
-source = "src/recruit.cpp"
+source = "src/Game/recruit.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "hexcell"
-source = "src/hexcell.cpp"
+source = "src/Game/hexcell.cpp"
 flags = "game_o2_mt_gr_windows"
 
 
 [[unit]]
 unit = "town"
-source = "src/town.cpp"
+source = "src/Game/town.cpp"
 flags = "game_o2_mt_gr_windows"
 
 
 [[unit]]
 unit = "hero"
-source = "src/hero.cpp"
+source = "src/Game/hero.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "game"
-source = "src/game.cpp"
+source = "src/Game/game.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "mapcell"
-source = "src/mapcell.cpp"
+source = "src/Game/mapcell.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "cmbtmgr"
-source = "src/cmbtmgr.cpp"
+source = "src/Game/cmbtmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "command"
-source = "src/command.cpp"
+source = "src/Game/command.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "advmgr"
-source = "src/advmgr.cpp"
+source = "src/Game/advmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "ai"
-source = "src/ai.cpp"
+source = "src/Game/ai.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "ai_combat"
-source = "src/ai_combat.cpp"
+source = "src/Game/ai_combat.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "ai_tactical"
-source = "src/ai_tactical.cpp"
+source = "src/Game/ai_tactical.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "ai_player"
-source = "src/ai_player.cpp"
+source = "src/Game/ai_player.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "fly"
-source = "src/fly.cpp"
+source = "src/Game/fly.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "quickherowindow"
-source = "src/quickherowindow.cpp"
+source = "src/Game/quickherowindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "systemoptionswindow"
-source = "src/systemoptionswindow.cpp"
+source = "src/Game/systemoptionswindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "viewarmywindow"
-source = "src/viewarmywindow.cpp"
+source = "src/Game/viewarmywindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "viewwrld"
-source = "src/viewwrld.cpp"
+source = "src/Game/viewwrld.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "newgame"
-source = "src/newgame.cpp"
+source = "src/Game/newgame.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "advspells"
-source = "src/advspells.cpp"
+source = "src/Game/advspells.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "multiplayerwindow"
 module = "network"
-source = "src/multiplayerwindow.cpp"
+source = "src/Game/multiplayerwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "singleselectionwindow"
-source = "src/singleselectionwindow.cpp"
+source = "src/Game/singleselectionwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "diff"
-source = "src/diff.cpp"
+source = "src/Game/diff.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "artifact"
-source = "src/artifact.cpp"
+source = "src/Game/artifact.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "quicktownwindow"
-source = "src/quicktownwindow.cpp"
+source = "src/Game/quicktownwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "slider"
-source = "src/slider.cpp"
+source = "src/Game/slider.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "combatresultswindow"
-source = "src/combatresultswindow.cpp"
+source = "src/Game/combatresultswindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "combatoptionswindow"
-source = "src/combatoptionswindow.cpp"
+source = "src/Game/combatoptionswindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "combatwindow"
-source = "src/combatwindow.cpp"
+source = "src/Game/combatwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "spelldefs"
-source = "src/spelldefs.cpp"
+source = "src/Game/spelldefs.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "seerhuttext"
-source = "src/seerhuttext.cpp"
+source = "src/Game/seerhuttext.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "scenarioinfo"
-source = "src/scenarioinfo.cpp"
+source = "src/Game/scenarioinfo.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "dialogbox"
-source = "src/dialogbox.cpp"
+source = "src/Game/dialogbox.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "puzzlewindow"
-source = "src/puzzlewindow.cpp"
+source = "src/Game/puzzlewindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "remote"
 module = "network"
-source = "src/remote.cpp"
+source = "src/Game/remote.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "university_window"
-source = "src/university_window.cpp"
+source = "src/Game/university_window.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "csequence"
-source = "src/csequence.cpp"
+source = "src/ResourceManager/csequence.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "cursor"
-source = "src/cursor.cpp"
+source = "src/Game/cursor.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "event_record"
-source = "src/event_record.cpp"
+source = "src/Game/event_record.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "singleselectionpopups"
-source = "src/singleselectionpopups.cpp"
+source = "src/Game/singleselectionpopups.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "victorylossconditions"
-source = "src/victorylossconditions.cpp"
+source = "src/Game/victorylossconditions.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "bitmap816"
-source = "src/bitmap816.cpp"
+source = "src/ResourceManager/bitmap816.cpp"
 flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "search"
-source = "src/search.cpp"
+source = "src/Game/search.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "herodefs"
-source = "src/herodefs.cpp"
+source = "src/Game/herodefs.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "overview"
-source = "src/overview.cpp"
+source = "src/Game/overview.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "spellbookwindow"
-source = "src/spellbookwindow.cpp"
+source = "src/Game/spellbookwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "hillfortwindow"
-source = "src/hillfortwindow.cpp"
+source = "src/Game/hillfortwindow.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "dxplay"
 module = "network"
-source = "src/dxplay.cpp"
+source = "src/Game/dxplay.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "error"
-source = "src/error.cpp"
+source = "src/Game/error.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "swapmgr"
-source = "src/swapmgr.cpp"
+source = "src/Game/swapmgr.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "tradpost"
-source = "src/tradpost.cpp"
+source = "src/Game/tradpost.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "seerhut"
-source = "src/seerhut.cpp"
+source = "src/Game/seerhut.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "sacrifice_window"
-source = "src/sacrifice_window.cpp"
+source = "src/Game/sacrifice_window.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "rmg"
 module = "rmg"
-source = "src/rmg.cpp"
+source = "src/Editor/rmg.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "random_object_placer"
-source = "src/editor/random_object_placer.cpp"
+source = "src/Editor/random_object_placer.cpp"
 flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
 unit = "rmg_river"
 module = "rmg"
-source = "src/rmg_river.cpp"
+source = "src/Editor/rmg_river.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_road"
 module = "rmg"
-source = "src/rmg_road.cpp"
+source = "src/Editor/rmg_road.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_voronoi"
 module = "rmg"
-source = "src/rmg_voronoi.cpp"
+source = "src/Editor/rmg_voronoi.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_support"
 module = "rmg"
-source = "src/rmg_support.cpp"
+source = "src/Editor/rmg_support.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "rmg_terrain"
 module = "rmg"
-source = "src/rmg_terrain.cpp"
+source = "src/Editor/rmg_terrain.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "objnames"
-source = "src/objnames.cpp"
+source = "src/Game/objnames.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "forcefeedback"
-source = "src/forcefeedback.cpp"
+source = "src/Game/forcefeedback.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "objecttype"
-source = "src/objecttype.cpp"
+source = "src/Editor/objecttype.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "gzfile"
 module = "codec"
-source = "src/gzfile.cpp"
+source = "src/Game/gzfile.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "gzinflatebuf"
 module = "codec"
-source = "src/gzinflatebuf.cpp"
+source = "src/Game/gzinflatebuf.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "netmsg"
 module = "network"
-source = "src/netmsg.cpp"
+source = "src/Game/netmsg.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "campaign"
-source = "src/campaign.cpp"
+source = "src/Game/campaign.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "campaignmusic"
-source = "src/campaignmusic.cpp"
+source = "src/Game/campaignmusic.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "tiles"
-source = "src/tiles.cpp"
+source = "src/Game/tiles.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "victor"
 module = "victor"
 library = "victor"
-source = "src/victor.cpp"
+source = "vendor/victor/victor.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -994,7 +998,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_flip"
 module = "victor"
 library = "victor"
-source = "src/victor_flip.cpp"
+source = "vendor/victor/victor_flip.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1002,7 +1006,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_loadpcx"
 module = "victor"
 library = "victor"
-source = "src/victor_loadpcx.cpp"
+source = "vendor/victor/victor_loadpcx.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1010,7 +1014,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_pcxinfo"
 module = "victor"
 library = "victor"
-source = "src/victor_pcxinfo.cpp"
+source = "vendor/victor/victor_pcxinfo.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1018,7 +1022,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_pcx_kernels"
 module = "victor"
 library = "victor"
-source = "src/victor_pcx_kernels.cpp"
+source = "vendor/victor/victor_pcx_kernels.cpp"
 compiler = "msvc5.0"
 flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 
@@ -1026,7 +1030,7 @@ flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 unit = "victor_jpeg"
 module = "victor"
 library = "victor"
-source = "src/victor_jpeg.cpp"
+source = "vendor/victor/victor_jpeg.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1034,7 +1038,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_tiff"
 module = "victor"
 library = "victor"
-source = "src/victor_tiff.cpp"
+source = "vendor/victor/victor_tiff.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1042,7 +1046,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_tga"
 module = "victor"
 library = "victor"
-source = "src/victor_tga.cpp"
+source = "vendor/victor/victor_tga.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1050,7 +1054,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock3"
 module = "victor"
 library = "victor"
-source = "src/victor_lock3.cpp"
+source = "vendor/victor/victor_lock3.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1058,7 +1062,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock4"
 module = "victor"
 library = "victor"
-source = "src/victor_lock4.cpp"
+source = "vendor/victor/victor_lock4.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1066,7 +1070,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock5"
 module = "victor"
 library = "victor"
-source = "src/victor_lock5.cpp"
+source = "vendor/victor/victor_lock5.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1074,7 +1078,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock6"
 module = "victor"
 library = "victor"
-source = "src/victor_lock6.cpp"
+source = "vendor/victor/victor_lock6.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1082,7 +1086,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock7"
 module = "victor"
 library = "victor"
-source = "src/victor_lock7.cpp"
+source = "vendor/victor/victor_lock7.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1090,6 +1094,6 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_bits"
 module = "victor"
 library = "victor"
-source = "src/victor_bits.cpp"
+source = "vendor/victor/victor_bits.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"

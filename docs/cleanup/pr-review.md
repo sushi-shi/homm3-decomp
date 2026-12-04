@@ -69,33 +69,33 @@ are recorded separately below; “no static blocker” does not mean byte-verifi
 
 Line positions below refer to the downloaded PR diffs, before integration.
 
-- **#191, `src/command.cpp:462–465`:** direct `m_facing` logic replaces the recovered
+- **#191, `src/Game/command.cpp:462–465`:** direct `m_facing` logic replaces the recovered
   `NeedToTurn` call. The expression is equivalent over this loop's bounded
   direction values, but discards an established native helper boundary.
   Preserve the call. The new `config/retail/runtime-aliases.tsv` also derives
   a retail identity from the authored declaration/VC6 symbol; those are not
   independent proof. The existing alias reader admits rows unconditionally
   as library identities. Do not introduce a second game-symbol ledger.
-- **#200, `src/ai_tactical.cpp:1073–1075`:** the new `combined` double is assigned but
+- **#200, `src/Game/ai_tactical.cpp:1073–1075`:** the new `combined` double is assigned but
   never read. Its comment expressly identifies compiler scratch-slot steering
   as its purpose; the removed comment already recorded and rejected this
   exact probe. Missing DC locals alone would not prove absence; the unused
   operation and its stated compiler-only purpose are the issue.
-- **#204, `src/mapcell.cpp:2175–2182`, `:3340–3348`:** the committed `inline_depth(0)` fence is a
+- **#204, `src/Game/mapcell.cpp:2175–2182`, `:3340–3348`:** the committed `inline_depth(0)` fence is a
   diagnostic expressly forbidden in recovered source. A Windows-only fork
   of two independent stores also lacks source evidence for that platform
   distinction. The image-name reference can be considered separately.
-- **#211, `src/town.cpp:1320`, `:262–266`:** direct generator-bonus indexing drops a DC-proven
+- **#211, `src/Game/town.cpp:1320`, `:262–266`:** direct generator-bonus indexing drops a DC-proven
   accessor. A bare block reinstates an earlier exact but unsupported lifetime
   probe. Recover the source boundary rather than discarding it for a score.
-- **#212, `src/townmgr.cpp:6845–6849`:** the discarded nested assignment ternary is
+- **#212, `src/Game/townmgr.cpp:6845–6849`:** the discarded nested assignment ternary is
   justified only by changing statement/inliner cost. The separate dispatch
   value is reasonable; the constructor spelling needs source justification.
-- **#213, `src/kb.cpp:1695`:** an added goto targets the statement immediately
+- **#213, `src/Game/kb.cpp:1695`:** an added goto targets the statement immediately
   after its switch, while an ordinary break expresses that source transfer.
   Native evidence for this extra label is missing. The owning profile already
   uses `/Gr`, so explicit fastcall is not an established ABI repair.
-- **#214, `config/retail/runtime-aliases.tsv:5–17`, `src/events.cpp:1692`:** thirteen GAME aliases bypass source-owned identity generation and
+- **#214, `config/retail/runtime-aliases.tsv:5–17`, `src/Game/events.cpp:1692`:** thirteen GAME aliases bypass source-owned identity generation and
   can remain stale after source changes. A redundant friendly-path team check
   is explicitly compiler-significant and has no demonstrated source role.
   These findings do not establish that the numerical addresses are wrong.
@@ -330,7 +330,7 @@ editor consumers. Publication remains subject to the restarted full gates.
 
 The next full pass preserved MAX and passed both editor gate sets. The game
 source gate exposed the moved writer's stale reconciliation path, which was
-updated from `src/rmg.cpp` to `include/packed_bits.h` without adding a new
+updated from `src/Editor/rmg.cpp` to `include/Game/packed_bits.h` without adding a new
 exemption or changing its native-evidence basis. The cleanliness gate also
 moved the new guard-count enum into its owning creature-bank header.
 

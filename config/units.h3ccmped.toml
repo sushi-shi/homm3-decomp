@@ -43,7 +43,11 @@ platform = "win32"
 includes = [
   "build/mfc-sp3/include",
   "build/homm3-toolchain-vc6-sp3/msvc/mfc/INCLUDE",
+  "include/Game",
+  "include/ResourceManager",
+  "include/Editor",
   "include",
+  "vendor/victor",
   "vendor/bink-0.5a/include",
   "vendor/ifc-2.0.3/include",
   "vendor/miles-5.0e/include",
@@ -129,7 +133,7 @@ ccmped_o2_gr_windows_yc = [
   "/GR",
   "/DNDEBUG",
   "/D_WINDOWS",
-  "/Yccampaign_editor/stdafx.h",
+  "/YcCampaignEditor/stdafx.h",
 ]
 
 ccmped_o2_gr_windows_yu = [
@@ -142,7 +146,7 @@ ccmped_o2_gr_windows_yu = [
   "/GR",
   "/DNDEBUG",
   "/D_WINDOWS",
-  "/Yucampaign_editor/stdafx.h",
+  "/YuCampaignEditor/stdafx.h",
 ]
 
 libraries_o2_gr_windows = [
@@ -258,7 +262,7 @@ flags = "zlib_o2_ml_gr_c_windows"
 unit = "victor"
 library = "victor"
 module = "victor"
-source = "src/victor.cpp"
+source = "vendor/victor/victor.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -266,7 +270,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_flip"
 library = "victor"
 module = "victor"
-source = "src/victor_flip.cpp"
+source = "vendor/victor/victor_flip.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -274,7 +278,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_loadpcx"
 library = "victor"
 module = "victor"
-source = "src/victor_loadpcx.cpp"
+source = "vendor/victor/victor_loadpcx.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -282,7 +286,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_pcxinfo"
 library = "victor"
 module = "victor"
-source = "src/victor_pcxinfo.cpp"
+source = "vendor/victor/victor_pcxinfo.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -290,7 +294,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_pcx_kernels"
 library = "victor"
 module = "victor"
-source = "src/victor_pcx_kernels.cpp"
+source = "vendor/victor/victor_pcx_kernels.cpp"
 compiler = "msvc5.0"
 flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 
@@ -298,7 +302,7 @@ flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 unit = "victor_jpeg"
 library = "victor"
 module = "victor"
-source = "src/victor_jpeg.cpp"
+source = "vendor/victor/victor_jpeg.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -306,7 +310,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_tiff"
 library = "victor"
 module = "victor"
-source = "src/victor_tiff.cpp"
+source = "vendor/victor/victor_tiff.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -314,7 +318,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_tga"
 library = "victor"
 module = "victor"
-source = "src/victor_tga.cpp"
+source = "vendor/victor/victor_tga.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -322,7 +326,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock3"
 library = "victor"
 module = "victor"
-source = "src/victor_lock3.cpp"
+source = "vendor/victor/victor_lock3.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -330,7 +334,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock4"
 library = "victor"
 module = "victor"
-source = "src/victor_lock4.cpp"
+source = "vendor/victor/victor_lock4.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -338,7 +342,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock5"
 library = "victor"
 module = "victor"
-source = "src/victor_lock5.cpp"
+source = "vendor/victor/victor_lock5.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -346,7 +350,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock6"
 library = "victor"
 module = "victor"
-source = "src/victor_lock6.cpp"
+source = "vendor/victor/victor_lock6.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -354,7 +358,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_lock7"
 library = "victor"
 module = "victor"
-source = "src/victor_lock7.cpp"
+source = "vendor/victor/victor_lock7.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -362,7 +366,7 @@ flags = "victor_o2_ml_gd_windows"
 unit = "victor_bits"
 library = "victor"
 module = "victor"
-source = "src/victor_bits.cpp"
+source = "vendor/victor/victor_bits.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -370,141 +374,141 @@ flags = "victor_o2_ml_gd_windows"
 [[unit]]
 unit = "resourcemanager"
 library = "Libraries"
-source = "src/resourcemanager.cpp"
+source = "src/ResourceManager/resourcemanager.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "lodfile"
 library = "Libraries"
 module = "codec"
-source = "src/lodfile.cpp"
+source = "src/ResourceManager/lodfile.cpp"
 flags = "libraries_fastcall_o2_gr_windows"
 
 [[unit]]
 unit = "resource"
 library = "Libraries"
-source = "src/resource.cpp"
+source = "src/ResourceManager/resource.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "sample"
 library = "Libraries"
-source = "src/sample.cpp"
+source = "src/ResourceManager/sample.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "textresource"
 library = "Libraries"
-source = "src/textresource.cpp"
+source = "src/ResourceManager/textresource.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "csprite"
 library = "Libraries"
-source = "src/csprite.cpp"
+source = "src/ResourceManager/csprite.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "cspriteframe"
 library = "Libraries"
 module = "codec"
-source = "src/cspriteframe.cpp"
+source = "src/ResourceManager/cspriteframe.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "csequence"
 library = "Libraries"
-source = "src/csequence.cpp"
+source = "src/ResourceManager/csequence.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "bitmap16"
 library = "Libraries"
-source = "src/bitmap16.cpp"
+source = "src/ResourceManager/bitmap16.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "bitmap24"
 library = "Libraries"
-source = "src/bitmap24.cpp"
+source = "src/ResourceManager/bitmap24.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "bitmap816"
 library = "Libraries"
-source = "src/bitmap816.cpp"
+source = "src/ResourceManager/bitmap816.cpp"
 flags = "libraries_o2_gr_windows"
 
 # The context-reference and four feature-mask initializers also occur here.
 [[unit]]
 unit = "gamecontext"
 library = "Libraries"
-source = "src/gamecontext.cpp"
+source = "src/ResourceManager/gamecontext.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "palette"
 library = "Libraries"
-source = "src/palette.cpp"
+source = "src/ResourceManager/palette.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "font"
 library = "Libraries"
-source = "src/font.cpp"
+source = "src/ResourceManager/font.cpp"
 flags = "libraries_o2_gr_windows"
 
 # Game sources compiled into the campaign editor
 [[unit]]
 unit = "gzinflatebuf"
 module = "codec"
-source = "src/gzinflatebuf.cpp"
+source = "src/Game/gzinflatebuf.cpp"
 flags = "ccmped_fastcall_o2_gr_windows"
 
 [[unit]]
 unit = "campaignmap"
-source = "src/campaignmap.cpp"
+source = "src/Game/campaignmap.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "campaignmovie"
-source = "src/campaignmovie.cpp"
+source = "src/Game/campaignmovie.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "campaignmusic"
-source = "src/campaignmusic.cpp"
+source = "src/Game/campaignmusic.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "artifact"
-source = "src/artifact.cpp"
+source = "src/Game/artifact.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "creaturetype"
-source = "src/creaturetype.cpp"
+source = "src/Game/creaturetype.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "herodefs"
-source = "src/herodefs.cpp"
+source = "src/Game/herodefs.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "error"
-source = "src/error.cpp"
+source = "src/Game/error.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "spelldefs"
-source = "src/spelldefs.cpp"
+source = "src/Game/spelldefs.cpp"
 flags = "ccmped_o2_gr_windows"
 
-# Map editor sources compiled into the campaign editor (src/editor/)
+# Map editor sources compiled into the campaign editor (src/Editor/)
 [[unit]]
 unit = "DIBSection"
-source = "src/editor/DIBSection.cpp"
+source = "src/Editor/DIBSection.cpp"
 flags = "ccmped_o2_gr_windows"
 
 # The 16-bit palette source: no function of it survives in the campaign editor
@@ -512,56 +516,56 @@ flags = "ccmped_o2_gr_windows"
 # 0x403280; see config/retail/h3ccmped/link-order.tsv.
 [[unit]]
 unit = "T16bppPalette"
-source = "src/editor/T16bppPalette.cpp"
+source = "src/Editor/T16bppPalette.cpp"
 flags = "ccmped_o2_gr_windows"
 compare = false
 
 [[unit]]
 unit = "MFCFileBuf"
-source = "src/editor/MFCFileBuf.cpp"
+source = "src/Editor/MFCFileBuf.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "MemoryDC"
-source = "src/editor/MemoryDC.cpp"
+source = "src/Editor/MemoryDC.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "Army"
-source = "src/editor/Army.cpp"
+source = "src/Editor/Army.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "Player"
-source = "src/editor/Player.cpp"
+source = "src/Editor/Player.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "GameResource"
-source = "src/editor/GameResource.cpp"
+source = "src/Editor/GameResource.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "PrimarySkillTraits"
-source = "src/editor/PrimarySkillTraits.cpp"
+source = "src/Editor/PrimarySkillTraits.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "SkillMasteryTraits"
-source = "src/editor/SkillMasteryTraits.cpp"
+source = "src/Editor/SkillMasteryTraits.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "TownTypeTraits"
-source = "src/editor/TownTypeTraits.cpp"
+source = "src/Editor/TownTypeTraits.cpp"
 flags = "ccmped_o2_gr_windows"
 
-# The campaign editor's own objects (src/campaign_editor/, the original's
+# The campaign editor's own objects (src/CampaignEditor/, the original's
 # CampaignEditor\)
 # The precompiled header's creator: no code or data of its own.
 [[unit]]
 unit = "StdAfx"
-source = "src/campaign_editor/StdAfx.cpp"
+source = "src/CampaignEditor/StdAfx.cpp"
 flags = "ccmped_o2_gr_windows_yc"
 compare = false
 
@@ -572,90 +576,90 @@ compare = false
 # source-paths.tsv); its object is the same with or without one.
 [[unit]]
 unit = "Campaign"
-source = "src/campaign_editor/Campaign.cpp"
+source = "src/CampaignEditor/Campaign.cpp"
 flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "CampaignDoc"
-source = "src/campaign_editor/CampaignDoc.cpp"
+source = "src/CampaignEditor/CampaignDoc.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignEditorText"
-source = "src/campaign_editor/CampaignEditorText.cpp"
+source = "src/CampaignEditor/CampaignEditorText.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignPropsDlg"
-source = "src/campaign_editor/CampaignPropsDlg.cpp"
+source = "src/CampaignEditor/CampaignPropsDlg.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "NewCampaignDlg"
-source = "src/campaign_editor/NewCampaignDlg.cpp"
+source = "src/CampaignEditor/NewCampaignDlg.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "EditCrossoverScenarioOptionDlg"
-source = "src/campaign_editor/EditCrossoverScenarioOptionDlg.cpp"
+source = "src/CampaignEditor/EditCrossoverScenarioOptionDlg.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "EditStartingHeroOptionDlg"
-source = "src/campaign_editor/EditStartingHeroOptionDlg.cpp"
+source = "src/CampaignEditor/EditStartingHeroOptionDlg.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "EditStartingBonusDlg"
-source = "src/campaign_editor/EditStartingBonusDlg.cpp"
+source = "src/CampaignEditor/EditStartingBonusDlg.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "GameMapHeader"
-source = "src/campaign_editor/GameMapHeader.cpp"
+source = "src/CampaignEditor/GameMapHeader.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsCrossoverPage"
-source = "src/campaign_editor/ScenarioPropsCrossoverPage.cpp"
+source = "src/CampaignEditor/ScenarioPropsCrossoverPage.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsGeneralPage"
-source = "src/campaign_editor/ScenarioPropsGeneralPage.cpp"
+source = "src/CampaignEditor/ScenarioPropsGeneralPage.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsProloguePage"
-source = "src/campaign_editor/ScenarioPropsProloguePage.cpp"
+source = "src/CampaignEditor/ScenarioPropsProloguePage.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsSheet"
-source = "src/campaign_editor/ScenarioPropsSheet.cpp"
+source = "src/CampaignEditor/ScenarioPropsSheet.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsStartingOptionsPage"
-source = "src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp"
+source = "src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignMapWnd"
-source = "src/campaign_editor/CampaignMapWnd.cpp"
+source = "src/CampaignEditor/CampaignMapWnd.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignView"
-source = "src/campaign_editor/CampaignView.cpp"
+source = "src/CampaignEditor/CampaignView.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "MainFrame"
-source = "src/campaign_editor/MainFrame.cpp"
+source = "src/CampaignEditor/MainFrame.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignEditor"
-source = "src/campaign_editor/CampaignEditor.cpp"
+source = "src/CampaignEditor/CampaignEditor.cpp"
 flags = "ccmped_o2_gr_windows_yu"

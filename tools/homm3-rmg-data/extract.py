@@ -223,7 +223,7 @@ def seer_rewards(method):
             continue
         args = arguments(call)
         # type_quest_{experience,gold}_def(amount, questIndex) derives its
-        # value as (2 * amount - 4000) / 3 (src/rmg.cpp).
+        # value as (2 * amount - 4000) / 3 (src/Editor/rmg.cpp).
         if len(args) != 2:
             raise ValueError(f'{call.location}: unsupported seer constructor')
         kind = _recipe_name(call.spelling).removeprefix('Quest').removesuffix('Def')

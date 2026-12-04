@@ -93,7 +93,7 @@ match the derivation.
 
 A unit that the game or another image also compiles is the same source
 file. Its `VA()` claims spell its owner's addresses, so the image never reads
-them: the campaign editor compiles the map editor's `src/editor/Player.cpp`
+them: the campaign editor compiles the map editor's `src/Editor/Player.cpp`
 and places it like a game source. The `$E` initializers and static
 destructors of such a unit take the owner's compiler-function names (the
 owner's `build/<image>/gen/compgen_claims.tsv`, so `homm3 build` builds the
@@ -147,7 +147,7 @@ A shared source may also name the image's address of a definition with
 differently from the game (the map editor's `/O1` forms of the line
 walker's helpers), or one only the image keeps, which the game links
 unreferenced and `/OPT:REF` drops (the map editor's river and road erase
-operations in `src/rmg_river.cpp` and `src/rmg_road.cpp`). The game reads
+operations in `src/Editor/rmg_river.cpp` and `src/Editor/rmg_road.cpp`). The game reads
 the file as written and never sees the marker. The image extracts the
 shared source like its own (`homm3.retail_labels.source.image_view`): its
 `VA_AT(image, ...)` markers are its `VA()` claims and every game claim is
@@ -159,7 +159,7 @@ source-ownership and source-inventory gates account for it as
 Sources only the image compiles spell the image's own addresses in
 `VA()`/`DATA()` and are extracted like game sources. They live in the
 image's source directory, the pin's `sources` key (`editor` for h3maped, the
-original's `Editor\` directory, `src/editor/` and `include/editor/`;
+original's `Editor\` directory, `src/Editor/` and `include/Editor/`;
 `campaign_editor` for h3ccmped, the original's `CampaignEditor\`). The
 game's and every other image's claim, ownership, cleanliness and accounting
 scans skip those trees (`homm3.core.images.foreign`); the image's scans read

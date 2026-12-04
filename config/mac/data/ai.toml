@@ -2,7 +2,7 @@
 
 [[data]]
 retail_va = 0x0063bd00
-source = "src/cmbtmgr.cpp"
+source = "src/Game/cmbtmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a400e
 mac_size = 11
@@ -11,7 +11,7 @@ evidence = "Retail choose_melee_target indexes the source-declared castle-wall c
 
 [[data]]
 retail_va = 0x00699284
-source = "src/kb.cpp"
+source = "src/Game/kb.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1

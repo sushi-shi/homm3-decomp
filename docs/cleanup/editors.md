@@ -7,10 +7,10 @@ The starting revision is `eb0115861`.
 
 ## Tile-neighbour directions
 
-`include/TilePoint.h` owns `ETileDirection`: eight adjacent cells, clockwise
+`include/Editor/TilePoint.h` owns `ETileDirection`: eight adjacent cells, clockwise
 from north. Its evidence comment records the game and editor offset tables
 and the boundary-mask builder. `TWorldDirection` in
-`include/editor/WorldDirections.h` describes map regions and includes the
+`include/Editor/WorldDirections.h` describes map regions and includes the
 centre; it remains a separate domain despite its overlapping values.
 
 The editor's `GameMap.cpp` beach-border and coastline checks and
@@ -111,7 +111,7 @@ change that lowered any MAX was reverted. Scores are not banked here.
   129, `kNumOriginalArtifacts` 127); the crossover page uses them.
   `TCampaignScenarioMap::kNumPlayers` is the editor's `kNumPlayers`; the
   map window's region images are sized by it. `TCampaignScenarioMap::
-  kNumHeroes` stays 156: `editor/Hero.h` would pull the map editor's
+  kNumHeroes` stays 156: `Editor/Hero.h` would pull the map editor's
   `RawStream.h` ahead of the campaign copy. Primary-skill handlers pass
   `ePriSkill*`; the starting options page names its three type indices;
   the record default difficulty is `TScenario::eDifficultyNormal`; version
@@ -121,7 +121,7 @@ change that lowered any MAX was reverted. Scores are not banked here.
   by `kNumTerrainTypes`. The duplicated "artifacts per edition" domain
   (`TMapSpecsArtifactsPage::s_kNumRoEArtifacts/s_kNumABArtifacts` and two
   file-local copies) has one owner beside `kNumArtifacts` in
-  `editor/GameMap.h`; the artifact page's `s_kSpecialClass` is
+  `Editor/GameMap.h`; the artifact page's `s_kSpecialClass` is
   `ArtifactClassSpecial`; the victory page's `kNumCreatures` is
   `kNumCreatureTypes`. `computeAdjacentDirs` spells `TILE_DIR_*` as the
   game copy does.
@@ -133,8 +133,8 @@ change that lowered any MAX was reverted. Scores are not banked here.
   not nine); `GameMap.h`'s "ported so far" progress note removed; the
   general page's inferred-getter note covers both getters.
 - **Headers.** Declaration and definition parameter names were compared
-  for every member function matched between `include/editor`,
-  `include/campaign_editor` and their sources (about 2,230 pairs, a lexical
+  for every member function matched between `include/Editor`,
+  `include/CampaignEditor` and their sources (about 2,230 pairs, a lexical
   scan): no disagreement.
 
 ## Rejected probes
@@ -180,7 +180,7 @@ The last two have notes beside their functions.
 ## Coverage
 
 Fully read and reviewed (all passes): every campaign editor source
-(`src/campaign_editor/`, 18 files) and header (`include/campaign_editor/`,
+(`src/CampaignEditor/`, 18 files) and header (`include/CampaignEditor/`,
 17 files; `resource.h` only skimmed), and the shared sources the campaign
 editor also compiles: `Army`, `DIBSection`, `GameResource`, `MemoryDC`,
 `Player`, `PrimarySkillTraits`, `SkillMasteryTraits` (`MFCFileBuf` in part,
@@ -307,8 +307,8 @@ Rejected probes: `TObjectPaletteWnd::OnPaint` with the row start or the
 column bound spelled `_s_kNumColumns` (either: 100 -> 99.96), kept as 3
 with a note.
 
-Header pass: free-function declarations in `include/editor` and
-`include/campaign_editor` have one declaration each and are all used;
+Header pass: free-function declarations in `include/Editor` and
+`include/CampaignEditor` have one declaration each and are all used;
 parameter names agree (batch 1); no TU-local copies of header
 declarations remain apart from the game-owned traits-table initializers
 (pending on the game lane). Member-level dead declarations and unused
@@ -421,7 +421,7 @@ Findings not applied (retail behaviour or Loki text; file, reason):
 - HeroPropsSheet's derived sheets redeclare the base's map, layer and
   object members (layout); no evidence for distinct names.
 
-Member audit (`include/editor`, `include/campaign_editor`): every declared
+Member audit (`include/Editor`, `include/CampaignEditor`): every declared
 method has a definition or inline body and a use (nested classes checked
 by hand). Data members never read: the two noted above,
 HeroPropsGeneralPage `_m_unused`/`_m_unknown440` (already noted), and
@@ -437,12 +437,12 @@ exceptions.h.
 
 Coverage: every map editor and campaign editor source file has now been
 read file by file except MapEditorText's string-reference table (shape
-only). The headers in `include/editor` (159 files) were covered by the
+only). The headers in `include/Editor` (159 files) were covered by the
 header and member passes, not read line by line.
 
 ## Round 2, batch 5
 
-Reads: every remaining `include/editor` header line by line (the compact
+Reads: every remaining `include/Editor` header line by line (the compact
 listing from MapView.h on: MemoryDC through WorldDirections), both
 `resource.h` files, MapEditorText.h, and MapEditorText.cpp's table. The
 table was also checked mechanically: 77 groups plus the general one, 810
@@ -454,12 +454,12 @@ VAs for 78 buffers).
 Adopted:
 - MapEditorText.cpp: one misaligned macro continuation (whitespace only).
 - Unused includes removed: GameMapHeader.h `va.h` and
-  `editor/BitsetIterator.h`, MapValidation.h `creaturetype.h`,
+  `Editor/BitsetIterator.h`, MapValidation.h `creaturetype.h`,
   ObjectSpecializations.h `va.h` and `artifact_type.h`,
-  QuestLocationPropsDlg.h `editor/resource.h`, GameResource.h `va.h`.
+  QuestLocationPropsDlg.h `Editor/resource.h`, GameResource.h `va.h`.
 
 Kept (each with its reason):
-- GameMapHeader.h `editor/VictoryCondition.h`: removing it breaks the
+- GameMapHeader.h `Editor/VictoryCondition.h`: removing it breaks the
   campaign editor's GameMapHeader.cpp, which reads the `eVC*`/`eLC*` kinds
   through this header (restored).
 - GameMapHeader.h and Quest.h `artifact.h`: both use `TArtifact`. Narrowing

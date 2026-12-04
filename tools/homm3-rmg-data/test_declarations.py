@@ -59,9 +59,9 @@ struct Traits { enum Edition { First, Count = EDITIONS }; bool available[Count];
 typedef unsigned char Byte;
 class Owner { public: struct Tile { Byte shape; }; virtual void draw(); };
 ''')
-        path = self.root / 'src/tiles.cpp'
+        path = self.root / 'src/Game/tiles.cpp'
         path.write_text('#include "../include/types.h"\nconst Owner::Tile tiles[] = {{1}};')
-        frames = declarations.sources.definition('src/tiles.cpp', 'tiles')
+        frames = declarations.sources.definition('src/Game/tiles.cpp', 'tiles')
         declarations.emit(frames.type.element_type.get_declaration(), record_alias='Frame')
         result = '\n'.join(declarations.output)
         self.assertIn('struct Frame {\nByte shape;\n};', result)
