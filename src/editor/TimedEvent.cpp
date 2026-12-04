@@ -60,9 +60,17 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
 // byte/short extraction slots, as the value-returning reads do. Keep the
 // player mask as an addressable byte: retail tests its stack slot each
 // iteration. Passing the flag reads without `!= 0` is byte-identical.
-// Loki's operator>> uses the event setters, including the computer flag.
-// Complete adds a versioned human flag before it. Both use the same path
-// as the player mask and occurrence fields.
+// Loki's reader is the non-member operator>> (0x08186094), which must go
+// through every setter. Retail's is this member, and it writes its own
+// members in place: the resource quantities are read straight into
+// _m_resourceQuantities (0x4c02e6), where Loki reads a local and calls
+// setResourceQuantities. The two unchecked flags are stored the same way
+// (0x4c0340, 0x4c0345, 0x4c035d); the asserted setters stay calls.
+// The inline budget agrees: retail expands the bitset proxy's assignment
+// (cost 43) inside setBApplyToPlayer (48), which leaves it
+// (885 - 48) / remaining - 41 for operator[]: at most 9 depth-1 sites may
+// remain at the loop. Three flag-setter sites behind it make 12 and the
+// assignment stays a call (97.66%).
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)
 {
@@ -79,11 +87,11 @@ void TTimedEvent::read(TRawIStream* pIStream, int version)
     for (unsigned int player = 0; player < kNumPlayers; player++)
         setBApplyToPlayer(TPlayer(player), (players & 1 << player) != 0);
     if (version >= 28) {
-        setBApplyToHuman(readValue<signed char>(*pIStream) != 0);
+        _m_bApplyToHuman = readValue<signed char>(*pIStream) != 0;
     } else {
-        setBApplyToHuman(true);
+        _m_bApplyToHuman = true;
     }
-    setBApplyToComputer(readValue<signed char>(*pIStream) != 0);
+    _m_bApplyToComputer = readValue<signed char>(*pIStream) != 0;
     setFirstOccurence(readValue<short>(*pIStream));
     setSubsequentInterval(readValue<short>(*pIStream));
     signed char aReserved[kNumTimedEventReserved];

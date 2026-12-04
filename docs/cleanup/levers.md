@@ -226,3 +226,15 @@ its 39-byte retail body at 0x4c2360. The artifact overload still emits.
 The combined source measured 93.44% for `RandomizeEvents` against its
 93.69% banked MAX. The linked resource body at the preceding revision
 reproduced all 39 bytes. The missing Windows inline decision remains open.
+
+## Dispositions revisited (lane E3, 2026-12-04)
+
+`TTimedEvent::read` stores the human and computer flags directly again
+(h3maped 97.66% -> 100%). This is not a steering choice. Loki's reader is
+the non-member `operator>>` (0x08186094), which has to use every setter.
+Retail's is a member, and it writes its own members in place: it reads the
+resource quantities straight into `_m_resourceQuantities` (0x4c02e6) where
+Loki reads a local and calls `setResourceQuantities`. The inline budget
+gives the same answer independently: retail expands the bitset proxy's
+assignment inside `setBApplyToPlayer`, which needs at most 9 depth-1 sites
+remaining at the loop; the three flag-setter sites make 12.
