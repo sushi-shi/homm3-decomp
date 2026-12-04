@@ -65,11 +65,12 @@ enum THeroAbilityKind {
     // subject dword equal to the spell being cast selects the whole
     // per-spell bonus switch - the SPELL specialty.
     eHeroAbilitySpell = 3,
-    // Proven only by hero::get_combat_speed_bonus (0x4e5aa0), which
-    // adds +2 creature speed for kind 5 and does NOT look at the
-    // subject dword at all. Role unattested - ORDINAL PLACEHOLDER
-    // spelling (the WIDGET_RETURN_32 precedent).
-    eHeroAbilityKind5 = 5
+    // The SPEED specialty: hero::get_combat_speed_bonus (0x4e5aa0) adds
+    // +2 speed to every creature for kind 5 and does not look at the
+    // subject dword at all. Its one table row is Sir Mullich's (hero 144),
+    // whose specialty is +2 speed to all units. Project spelling (was the
+    // ordinal eHeroAbilityKind5).
+    eHeroAbilitySpeed = 5
     ,
     // Two more kinds, both byte-proven by hero::applyCreatureStatBonuses
     // (0x4e6120), and both needed there as CASE LABELS - which is the

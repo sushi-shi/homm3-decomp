@@ -219,7 +219,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySpell, { 47 } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityKind5, { 2 } },
+    { eHeroAbilitySpeed, { 2 } },
     { -1, { 0 } },
     { eHeroAbilityCreature, { 6 } },
     { eHeroAbilityCreatureUpgrade, { 8 }, 0, 0, 0, eCreatureMage, eCreatureEnchanter },
@@ -6153,7 +6153,7 @@ long hero::get_combat_speed_bonus() const
         bonus++;
     if (IsWieldingArtifact(eArtifactCapeOfVelocity))
         bonus += 2;
-    if (akHeroSpecificAbilities[id].m_type == eHeroAbilityKind5)
+    if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySpeed)
         bonus += 2;
     return bonus;
 }
