@@ -34,7 +34,6 @@
 #include "editor/QuestGuard.h"
 #include "editor/QuestLocation.h"
 #include "editor/RawStream.h"
-#include "editor/RawStreamWriteValue.h"
 #include "editor/SeersHut.h"
 #include "TilePoint.h"
 #include "editor/TimedEvent.h"
@@ -1092,12 +1091,7 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 
 // A new map: one or two layers of plain water, and every hero the edition
 // does not offer, or that only campaigns use, disabled.
-// Retail selects the edition's availability byte's record offset once
-// before the loop (setge plus the field offset). The pointer to the selected
-// bool member reproduces that hoisted offset but has no native evidence; a
-// per-hero selection tests the edition in the loop.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
-// before the October review cleanup is restored; see git log for the cleaner form.
+// Retail selects the edition once (setge) before walking the hero traits.
 VA(0x0041f21d, 0x133)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer)
     : _m_pClient(pClient), _m_version(version), _m_size(size), _m_bTwoLayer(bTwoLayer)
@@ -1105,12 +1099,12 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
     assert(_m_pClient != NULL);
     assert((int)_m_size >= (int)0 && (int)_m_size < (int)s_kNumSizes);
     _m_aLayer.resize(_m_bTwoLayer ? 2 : 1, TLayer(_m_size));
-    bool THeroTraits::* availableMember = _m_version >= GAME_VERSION_AB
-        ? &THeroTraits::m_availableInExpansion : &THeroTraits::m_availableInOriginal;
+    THeroTraits::TMapEdition edition = _m_version >= GAME_VERSION_AB
+        ? THeroTraits::eExpansionMaps : THeroTraits::eOriginalMaps;
     for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
         const THeroTraits& traits = akHeroTraits[heroID];
         _m_pProperties->m_disabledHeroes[heroID] =
-            traits.m_special || !(traits.*availableMember);
+            traits.m_special || !traits.m_available[edition];
     }
 }
 
@@ -1300,8 +1294,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (!header.m_availableHeroes[heroID]
-                    || !(_m_version >= GAME_VERSION_AB ? akHeroTraits[heroID].m_availableInExpansion
-                                                       : akHeroTraits[heroID].m_availableInOriginal)
+                    || !akHeroTraits[heroID].m_available[_m_version >= GAME_VERSION_AB]
                     || (fileVersion < 20 && akHeroTraits[heroID].m_special)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
@@ -1310,8 +1303,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (akHeroTraits[heroID].m_special
-                    || !(_m_version >= GAME_VERSION_AB ? akHeroTraits[heroID].m_availableInExpansion
-                                                       : akHeroTraits[heroID].m_availableInOriginal)))
+                    || !akHeroTraits[heroID].m_available[_m_version >= GAME_VERSION_AB]))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
     }
@@ -1758,7 +1750,7 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     if (oldVersion == GAME_VERSION_ROE && newVersion == GAME_VERSION_AB) {
         bitset<kNumHeroes>& disabledHeroes = _m_pProperties->m_disabledHeroes;
         for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
-            if (!akHeroTraits[heroID].m_availableInOriginal
+            if (!akHeroTraits[heroID].m_available[THeroTraits::eOriginalMaps]
                 && !akHeroTraits[heroID].m_special)
                 disabledHeroes.set(heroID, false);
         }
@@ -1785,7 +1777,7 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     heroMoved:
         bitset<kNumHeroes>& disabledHeroes = _m_pProperties->m_disabledHeroes;
         for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
-            if (!akHeroTraits[heroID].m_availableInExpansion)
+            if (!akHeroTraits[heroID].m_available[THeroTraits::eExpansionMaps])
                 disabledHeroes.set(heroID, true);
         }
     }
@@ -3652,21 +3644,7 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 // operator== and the inverse branch. The trace: operator!= (cb 30) is free;
 // retail's veto needs its nested operator== (cb 75) expanded, i.e.
 // budget / sites >= 75 at that site.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-03): the twelve flag
-// writes go through writeValue (include/editor/RawStreamWriteValue.h), which
-// has no native evidence in h3maped (recovered from h3ccmped codegen,
-// 8343452a4) and was removed from the map editor's readers and writers by
-// 526e51949 for freeing inline budget. It is used here for exactly that: each
-// writeValue site is free to the root, where each vetoed operator<< charges
-// 71, so the budget at operator!= expands its operator== and the veto keeps
-// operator!= out of line as in retail (99.69 -> 100). Loki's form
-// `*pOStream << true` leaves 593 / 10 there. Measured alternatives: named
-// spell/primary-skill references for the writes (593 / 8 = 74, 82.83%),
-// named spell references/flags, explicit member syntax, byte-valued flag
-// writes (no change). A heavier root alone is contradicted: past budget 1117
-// the TArtifactContainer operator!= also expands its operator==, which
-// retail calls. Not recoverable from current evidence: which source form
-// left the flag writes free in the original.
+// Loki writes each customization flag through the stream's bool operator.
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {
@@ -3677,46 +3655,46 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
         *pOStream << static_cast<signed char>(bCustomized);
         if (bCustomized) {
             if (prototype.getExperience() != gamePrototype.getExperience()) {
-                writeValue(*pOStream, true);
+                *pOStream << true;
                 *pOStream << prototype.getExperience();
             } else {
-                writeValue(*pOStream, false);
+                *pOStream << false;
             }
             if (prototype.getSecondarySkills() != gamePrototype.getSecondarySkills()) {
-                writeValue(*pOStream, true);
+                *pOStream << true;
                 prototype.getSecondarySkills().write(pOStream, version);
             } else {
-                writeValue(*pOStream, false);
+                *pOStream << false;
             }
             if (prototype.getArtifacts() != gamePrototype.getArtifacts()) {
-                writeValue(*pOStream, true);
+                *pOStream << true;
                 prototype.getArtifacts().write(pOStream, version);
             } else {
-                writeValue(*pOStream, false);
+                *pOStream << false;
             }
             if (prototype.getBiography() != gamePrototype.getBiography()) {
-                writeValue(*pOStream, true);
+                *pOStream << true;
                 *pOStream << prototype.getBiography();
             } else {
-                writeValue(*pOStream, false);
+                *pOStream << false;
             }
             int sex = prototype.getSex();
             if (sex == gamePrototype.getSex())
                 sex = -1;
             *pOStream << static_cast<signed char>(sex);
             if (prototype.getSpells() != gamePrototype.getSpells()) {
-                writeValue(*pOStream, true);
+                *pOStream << true;
                 prototype.getSpells().write(pOStream, version);
             } else {
-                writeValue(*pOStream, false);
+                *pOStream << false;
             }
             const THeroPrototype::TPrimarySkills& primarySkills = prototype.getPrimarySkills();
             const THeroPrototype::TPrimarySkills& gamePrimarySkills = gamePrototype.getPrimarySkills();
             if (!(primarySkills == gamePrimarySkills)) {
-                writeValue(*pOStream, true);
+                *pOStream << true;
                 prototype.getPrimarySkills().write(pOStream, version);
             } else {
-                writeValue(*pOStream, false);
+                *pOStream << false;
             }
         }
     }

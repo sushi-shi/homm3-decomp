@@ -343,10 +343,10 @@ void initializeTraitsTable()
             traits.m_prototype.setPrimarySkills(aPrimarySkill);
         }
         std::bitset<3> gameVersions(0);
-        gameVersions[GAME_VERSION_ROE] = heroTraits.m_availableInOriginal;
+        gameVersions[GAME_VERSION_ROE] = heroTraits.m_available[THeroTraits::eOriginalMaps];
         // The game's table has one expansion flag, for both later editions.
-        gameVersions[GAME_VERSION_AB] = heroTraits.m_availableInExpansion;
-        gameVersions[GAME_VERSION_SOD] = heroTraits.m_availableInExpansion;
+        gameVersions[GAME_VERSION_AB] = heroTraits.m_available[THeroTraits::eExpansionMaps];
+        gameVersions[GAME_VERSION_SOD] = heroTraits.m_available[THeroTraits::eExpansionMaps];
         traits.m_gameVersions = gameVersions;
         aHeroClassTraitsImp[heroTraits.m_class].m_heroes.insert(heroID);
     }

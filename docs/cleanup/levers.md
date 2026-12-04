@@ -195,3 +195,16 @@ with max (99.98%). The treasure dialog converts the unsigned quantity to
 its signed %d argument before constructing the CString (99.72%). Both
 portrait pages keep their rectangles beside the client DC and release the
 DC before applying the portrait; no separate rectangle scope is needed.
+
+The map-editor constructor computes +0x38 plus the expansion test once at
+0x41f2dc..0x41f2e8 and indexes that edition byte at 0x41f2fe. THeroTraits
+now expresses those two bytes as an edition-indexed array in the existing
+attributes union. The constructor measures 98.37% with an edition enum;
+a bool local measured 95.08%. The map-file constructor improves from
+94.79% to 96.59%. The other editor and RMG consumers use the same record.
+
+The map editor writes hero customization flags directly to the bool stream
+operator (99.69%). Its victory writer uses the edition-specific scalar
+widths and separate quantity slots (99.97%), fetching the resource
+quantity after writing its resource type. A fully cast-only spelling
+measured 98.00%.
