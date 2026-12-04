@@ -24,14 +24,6 @@
 // shared through TCreatureType: CastSpell and this AI projection
 // independently prove it.
 
-// Retail .data 0x6604d0: five doubles selected by the game's signed
-// difficulty byte. AI_value_of_combat uses the row when either combat
-// side belongs to a human. DC's static-global roster supplies the name;
-// retail fixes the extent and every value before the next datum at +0x28.
-DATA(0x006604d0) static double defense_estimates[5] = {
-    0.5, 0.5, 1.0, 1.25, 1.25
-};
-
 float value_of_experience(const hero* current_hero, const armyGroup& current_army);
 
 VA(0x00423c80, 0x79)
@@ -1353,6 +1345,13 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
                         const armyGroup& defending_army,
                         const town* defending_town, NewmapCell* cell)
 {
+    // Retail .data 0x6604d0: five doubles selected by the game's signed
+    // difficulty byte. AI_value_of_combat uses the row when either combat
+    // side belongs to a human. Dreamcast's local static; retail fixes the
+    // extent and every value before the next datum at +0x28.
+    DATA(0x006604d0) static double defense_estimates[5] = {
+        0.5, 0.5, 1.0, 1.25, 1.25
+    };
     armyGroup localArmy = attacking_hero->heroArmy;
     double aggression = attacking_hero->get_aggression();
     armyGroup localDefender = defending_army;
