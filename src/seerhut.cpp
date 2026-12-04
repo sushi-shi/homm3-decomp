@@ -431,55 +431,38 @@ void type_skill_quest::showSkillRequirementsDialog(
 // lacks. A custom progress line takes the direct path; otherwise retail
 // formats the missing-skill list into the table's progress column and appends
 // the common deadline suffix before showing the same pictures.
-
-// Ordinary shared-dialog helper probe: passing either const char* or
-// const std::string& preserves insert/vector-dtor calls but expands both vector
-// constructors and the final string cleanups (60.80%, vs pinned 91.6396%).
-// The repeated loops and temporary lifetime alone do not establish that helper.
-// Sixteen compiled forms cross required-by-value, push_back, and constructor/
-// cleanup unpinning (eight reproduced elites). Unpinned push_back is 90.6577%,
-// but its second insertion expands to the count overload; retail retains the
-// single-element overload. No form restores the retail call/lifetime pattern.
-// The pinned baseline remains best. The Complete class has no DC counterpart.
-// A narrower shared picture-appender with caller-owned vectors also misses:
-// indexed/cursor forms give 73.9279/68.3423%, and progress falls to 94.2360%.
-// Removing all six pins with direct push_back gives 53.0360%; the earlier
-// 90.6577% control removed constructor/cleanup pins, not both insertion pins.
-// Mac 0x164f28..0x164ff4 stores either the required byte or zero in
-// separate arms. Direct member reads reproduce that loop exactly; the
-// earlier reference/conditional expression introduced extra byte conversions.
-// Keep the table lookup in the format argument: native +0x1b4..+0x1c4
-// format-register order is now exact, with every named helper retained.
-// Mac is 96.79% (592 bytes on both sides), with string homes uniformly four
-// bytes low. Extended c_str pointer lifetimes add spills.
-// The default template comes through questText(QUEST_TEXT_PROGRESS), the
-// column accessor the creature proposal uses; Mac folds that switch to the
-// same direct group load (0x16781c..0x167860). Its charged cost restores
-// retail's three retained string _Tidy calls (74.89 -> 88.96%). Residual:
-// both expanded helper copies call the vector allocator constructor out of
-// line in retail. The 2026-11-26 trace gives the helper copies 651/12 = 54
-// and 169/3 = 56 against the constructor's cb 51. A budget-only probe of two
-// free root sites after the final destructor reproduces both calls; with the
-// helper's function-scope descriptor it then matches every byte, including
-// retail's 0x64 frame (block-scoped descriptor: 0x60 frame, 99.86%). Without
-// the probe the function-scope descriptor measures 88.95% (block 88.96%).
-// No source for those sites is known.
-// Flat or lower: empty() (88.69%),
-// trailing or early return, named first-arm text, array-reference or pointer
-// skills (skillRequirementText's cb stays 176, above the 175 save limit),
-// text.append(), direct-init locals, a textPointer local, size()/!= 0/bool
-// guards, swapped arms (43.23%), a ternary loop (84.58%), the call in the
-// condition, reversed comparison, aggregate descriptor init and reordered
-// qualifier operands. insert(end(), resource) gives 94.95% but Mac retains
-// push_back.
+// This Complete class has no Dreamcast counterpart; Mac 0x164f04 is the
+// native reference and this body reproduces it byte for byte:
+// - The comparison reads GetPrimarySkill(i) directly. A named `int have`
+//   costs CodeWarrior a four-byte slot among the inlined callees' locals
+//   (frame 0xa0 with `missing` at 0x94 instead of 0x90; 99.32%).
+// - The default template is the group's second string, read through
+//   questTexts() as the description getters read the fourth. A column
+//   accessor with a switch costs CodeWarrior sixteen more frame bytes
+//   (95.61%) and VC6 82 budget units.
+// - Mac 0x164f28..0x164ff4 stores either the required byte or zero in
+//   separate arms.
+// Windows: retail calls the vector allocator constructor in both expanded
+// copies of showSkillRequirementsDialog (0x56db88, 0x56dc08) and all four
+// string _Tidy bodies. Those calls need skillRequirementText to be an inline
+// candidate: saved by C1 (cost below 175), it is budget-tested and charged
+// at 0x56dc13 although its string return keeps the call, and it counts
+// among the sites that divide the first copy's budget. With that helper at
+// 176 (never saved) this body measured 74.87%; with it saved, 100%, the
+// helper's function-scope descriptor giving retail's 0x64 frame.
+// Rejected spellings, all flat or lower before that fact was known: empty(),
+// trailing or early return, named first-arm text, text.append(), direct-init
+// locals, a textPointer local, size()/!= 0/bool guards, swapped arms
+// (43.23%), a ternary loop (84.58%), the call in the condition, reversed
+// comparison, aggregate descriptor init, reordered qualifier operands, and
+// insert(end(), resource) (94.95%; Mac retains push_back).
 VA(0x0056dad0, 0x28C)
 MAC_ADDRESS(0x164f04, 0x250)  // anchor-vtable 0x6417c4 slot 4 + exact HD structural twin
 void type_skill_quest::doProgressDialog(hero* currentHero)
 {
     signed char missing[kNumPrimarySkills];
     for (int i = 0; i < kNumPrimarySkills; ++i) {
-        int have = currentHero->GetPrimarySkill(i);
-        if (m_requiredSkills[i] > have)
+        if (m_requiredSkills[i] > currentHero->GetPrimarySkill(i))
             missing[i] = m_requiredSkills[i];
         else
             missing[i] = 0;
@@ -492,7 +475,7 @@ void type_skill_quest::doProgressDialog(hero* currentHero)
     } else {
         std::string requirement = skillRequirementText(missing);
         std::string text = format_string(
-            questText(QUEST_TEXT_PROGRESS).c_str(), requirement.c_str());
+            questTexts().m_text1.c_str(), requirement.c_str());
         text += getTimeLimitText();
         showSkillRequirementsDialog(text.c_str(), missing);
     }
@@ -537,6 +520,14 @@ void type_skill_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
+// The single push_back is the unbraced body of its test. The braces cost two
+// IL tuples and nothing else: with them this body measures 176, one over
+// C1's limit for saving an ordinary function's body (cost below 175), and
+// without them 174. Its own bytes are the same either way; its two callers
+// below decide. Retail's setDefaultText (0x56e0d0) and doProgressDialog
+// (0x56dad0) both need each call of this function budget-tested and charged
+// (see their notes), which C2 does only for a saved body. The loop's own
+// braces are not decided by either caller (172 is exact too).
 VA(0x0056dfa0, 0x124)
 MAC_ADDRESS(0x1652cc, 0xc4)
 std::string type_skill_quest::skillRequirementText(
@@ -544,41 +535,28 @@ std::string type_skill_quest::skillRequirementText(
 {
     std::vector<std::string> requirements;
     for (int i = 0; i < kNumPrimarySkills; ++i) {
-        if (skills[i] > 0) {
+        if (skills[i] > 0)
             requirements.push_back(format_string(
                 DATA_COMPGEN(0x00683220, skillRequirementFormat, "%s %i"),
                 gStatNames[i], m_requiredSkills[i]));
-        }
     }
     return joinTextList(requirements);
 }
 
-// Direct completionText = format_string(...) expands assign here (49.37%,
-// versus 96.5299% with the diagnostic pin); unlike the proposal assignment,
-// retail retains this second assign. No DC counterpart settles the boundary.
-// Lifetime-extended requirement/result references do not recover it: six
-// unpinned ordinary-assignment forms reproduce 49.3657/50.4925%. The retained
-// assign boundary, not a missing temporary lifetime, remains the first issue.
-// Lane A r4 budget arithmetic: the floor budget 1000 less getTextColumn's 51
-// leaves 949 / 3 remaining candidates = 316 >= 307 at the second assignment,
-// so its assign(str, pos, n) expands. Retail needs <= 920 there: giving
-// questTexts a reference or row local (cost > 40, subtracted) makes this
-// body exact and also reproduces retail's _Tidy call/expansion split. That
-// edit is shared: every caller inlines questTexts, and the 2026-10-10
-// re-audit measured the reference local at net -4 exact (monster
-// setDefaultText, artifact doProgressDialog and creature doProposalDialog
-// 100 -> 96.71/94.87/93.23, DoQuestLog 96.54 -> 87.88, two TU-state dips),
-// the row local at -6. Open-coding either local here instead is flat;
-// calling questTexts() per use instead of the texts local gives 55.47%.
-// empty() guards in place of length() == 0 are byte-flat (49.31%).
-// 2026-10-07 trace: the depth-1 sites after the second op= are only the two
-// string destructors (remaining 3); a fourth would give 949/4 = 237 < 307.
-// Mac 0x165390 retains the same 11 calls as this source, naming no helper.
-// A qualified call through getRequirementText gives Windows 96.8060% and
-// both retained string assigns, but leaves the wrapper out of line where
-// retail directly calls skillRequirementText. Its paired Mac score falls
-// from 100% to 48.4568%. Symmetric direct assign(...) calls are byte-flat
-// at this function with either requirement spelling. Keep the native helper.
+// The requirement list is built once and both assignments are plain
+// operator= statements, as in the other quests. Retail keeps both
+// assign(str, pos, n) calls and the first temporary's _Tidy, and expands
+// the last two cleanups. The floor budget of 1000 less getTextColumn's 51
+// leaves 949 / 3 = 316 >= 307 at the second assignment, so that assign
+// expands (49.31%) unless 41..645 units are charged before it. The charge is
+// skillRequirementText itself: a saved body (cost 174, see above) is
+// budget-tested and charged at its call although the call stays. Mac
+// 0x165390 retains the same 11 calls as this source.
+// Rejected before that was known: a reference or row local inside
+// questTexts (a shared edit: three exact functions fell), a second
+// file-local copy of questTexts (a lever, removed), a qualified call through
+// getRequirementText (96.81%, leaves the wrapper out of line and Mac falls
+// to 48.46%), symmetric assign(...) calls and empty() guards (flat).
 VA(0x0056e0d0, 0x169)
 MAC_ADDRESS(0x165390, 0x144)  // anchor-vtable 0x6417c4 slot 14 + the shared text-table shape, retail-only
 void type_skill_quest::setDefaultText()
