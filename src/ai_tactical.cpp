@@ -15,7 +15,7 @@
 #include "terrain.h"
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x00660858) long g_hypnotizeTurns[kNumMasteries] = { 1, 1, 2, 3 };
+DATA(0x00660858) long durations[kNumMasteries] = { 1, 1, 2, 3 };
 // The AI's luck/morale weights. Retail LOADS all four from .rdata
 // instead of folding them into immediates, which is what pins them as
 // named constants rather than literals; the morale pair is double and
@@ -31,10 +31,10 @@ DATA(0x0063b794) const float g_aiBadLuckValue = -0.0122f;
 // `fcomp qword ptr [8*odds + 0x63b798]` and stops at the first rung the
 // high/low ratio reaches, so `odds` lands in 1..7. Values read from the
 // hash-verified image at RVA 0x23b798, not from a roster.
-DATA(0x0063b798) const double g_aiOddsLadder[6] = {
+DATA(0x0063b798) const double time_ratios[6] = {
     2.6, 1.9, 1.5, 1.31, 1.2, 1.13
 };
-DATA(0x0063b7c8) const long g_chainLightningTargets[kNumMasteries] = { 4, 4, 5, 5 };
+DATA(0x0063b7c8) const long max_affected[kNumMasteries] = { 4, 4, 5, 5 };
 
 // DC records these appraisals as (static) procedures of this file; their
 // callers precede the bodies.
@@ -325,7 +325,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     if (low * 5 > high && high != 0) {
         double ratio = static_cast<double>(high) / static_cast<double>(low);
         for (rounds_left = 0; rounds_left < 6; rounds_left++) {
-            if (ratio >= g_aiOddsLadder[rounds_left])
+            if (ratio >= time_ratios[rounds_left])
                 break;
         }
         rounds_left++;
@@ -910,7 +910,7 @@ DC_ADDRESS(0x03dcc4, 0x124)
 MAC_ADDRESS(0x03ede8, 0x148)
 long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery mastery, army* target) const
 {
-    long count = g_chainLightningTargets[mastery];
+    long count = max_affected[mastery];
     long enemyDamage = 0;
     long friendlyDamage = 0;
     gpCombatManager->ClearEffects();
@@ -1970,7 +1970,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
         return 0;
     long total = 0;
     const army* enemyRow = gpCombatManager->Armies[enemy_group];
-    long turns = min(g_hypnotizeTurns[caster.mastery],
+    long turns = min(durations[caster.mastery],
                        estimate.rounds_left);
     if (enemy->Is(creatureDone))
         turns--;

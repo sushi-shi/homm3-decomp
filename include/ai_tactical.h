@@ -413,13 +413,13 @@ SIZE(type_AI_spellcaster, 0x410);
 // Retail 0x660858, four dwords {1, 1, 2, 3} read as [mastery]: how many
 // turns a hypnotize at that mastery is worth. get_hypnotize_value
 // (0x43a500) is its only located consumer. Defined in ai_tactical.cpp.
-extern long g_hypnotizeTurns[kNumMasteries];
+extern long durations[kNumMasteries];
 // Retail 0x63b7c8, four dwords {4, 4, 5, 5} read as [mastery]: how
 // many stacks a chain lightning at that mastery bounces through.
 // get_chain_lightning_value (0x437190) is its only consumer and the
 // slot sits in this TU's own .rdata, immediately before the class
 // vftable at 0x63b7d8. Defined in ai_tactical.cpp.
-extern const long g_chainLightningTargets[kNumMasteries];
+extern const long max_affected[kNumMasteries];
 
 double AI_value_of_morale(long morale, long change);
 double AI_value_of_luck(long luck, long change);

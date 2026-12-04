@@ -3667,7 +3667,7 @@ int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
 // bound is FOUR because the next dword, 0x642284, belongs to Earthquake
 // (0x5a7cef reaches it and nothing reaches it from here).
 DATA(0x00642274)
-static const int g_chainLightningTargets[kNumMasteries] = { 4, 4, 5, 5 };
+static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
 
 // Earthquake's screen-shake path, .rdata 0x642284: fifteen (dx, dy)
 // pairs the whole framebuffer is blitted back at, three times over.
@@ -3736,7 +3736,7 @@ void combatManager::ChainLightning(int index, int level, int power)
     int curX;
     int curY;
 
-    { for (int i = 0; i < g_chainLightningTargets[level]; i++) {
+    { for (int i = 0; i < max_affected[level]; i++) {
         if (ValidHex(index)) {
             army* target = cell[index].get_army();
             if (!IsQuickCombat()) {
