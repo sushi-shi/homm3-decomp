@@ -560,7 +560,7 @@ public:
     bool pyramid_is_guarded() const;
     short GetLeanToAmount() const;
     EGameResource GetLeanToResource() const;
-    void SetLeanTo(short id, short amount, int resource);
+    void SetLeanTo(short id, short amount, EGameResource resource);
     bool MagicSpringIsFull() const;
     void FillMagicSpring(bool full);
     void SetMagicSpring(short id, bool full);
@@ -1360,8 +1360,9 @@ inline short ExtraInfoUnion::get_custom_index() const { return monster_info.inde
 DC_ADDRESS(0x01fa80, 0x12)
 inline short ExtraInfoUnion::GetItemId() const { return skeleton_info.m_id; }
 
+// Dreamcast ?SetLeanTo@ExtraInfoUnion@@QAAXFFW4EGameResource@@@Z.
 DC_ADDRESS(0x09c7d4, 0x32)
-inline void ExtraInfoUnion::SetLeanTo(short id, short amount, int resource)
+inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource resource)
 {
     lean_to_info.m_id = id;
     lean_to_info.m_amount = amount;

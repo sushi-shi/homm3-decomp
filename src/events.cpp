@@ -1859,13 +1859,13 @@ void advManager::DoEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
                          -1, 0);
         gpCurPlayer->LeanToFlags |= 1 << itemId;
     } else {
-        int resource = cell->GetLeanToResource();
+        EGameResource resource = cell->GetLeanToResource();
         if (humanPlayer)
             NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_LEAN_TO],
                          NORMAL_DIALOG_DEFAULT, -1, -1, resource, amount, -1, 0,
                          -1, 0, -1, 0);
         currentHero->GiveResource(resource, amount);
-        cell->SetLeanTo(itemId, 0, 0);
+        cell->SetLeanTo(itemId, 0, WOOD);
         gpCurPlayer->LeanToFlags |= 1 << itemId;
     }
 }
