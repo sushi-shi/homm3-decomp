@@ -152,9 +152,14 @@ supplies its two saved player tables directly in `UpdateGameVars`
 (74.82%). The artificial reference to the menu local and the two
 unsubstantiated saved-table accessors have been removed.
 
-Town growth uses the native by-value generator bonus accessor: Mac 0x1b55cc
-loads the full word before the add. The Windows score is 97.89% with either
-the call or a short local receiving its result. The castle constructor again
+Town growth reads `generator_bonus` directly again (lane GM2, 100%). The
+inventory above listed that read as a bypassed helper call; it is the
+recovered form. Retail narrows the load to a word, which a member operand
+gives and the by-value `long` accessor Dreamcast proves cannot (97.89% with
+the call or a short local receiving its result). The term is Complete-only,
+so no native body shows a call at this site; Dreamcast's `town.obj` never
+references the accessor (only `townmgr.obj` does); Mac 0x1b55cc loads the
+full word in either spelling. The castle constructor again
 calls the empty Complete cache hook named at Dreamcast line 8256 (99.97%).
 Both CodeWarrior objects compile; unresolved references prevent comparison
 of those two full functions. GiveArtifact's Mac owner reload after the

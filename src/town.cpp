@@ -1231,10 +1231,20 @@ long town::get_legion_bonus(long dwelling) const
 // The assembled getter's const qualifier is inferred from this const caller;
 // both retained bonus helpers remain exact with that connected interface.
 //
-// Mac 0x1b55cc loads the full generator bonus and adds it to growth at
-// 0x1b55dc before narrowing. DC town.h:305..306 supplies the by-value long
-// accessor. VC6 retail folds the addition to the low word; the typed call
-// keeps a dword load (97.89%), including with an explicit short local.
+// The generator-bonus term reads the member directly:
+// - Retail loads it as a 16-bit word (`mov ax, word ptr [esi+4*eax+0x144]`),
+//   which VC6 emits for a member operand narrowed at its use. The inlined
+//   by-value long accessor Dreamcast proves (?get_generator_bonus@town@@QBAJJ@Z,
+//   Town.h:305) always gives a dword load here, also through a short local
+//   (97.89%); only a `const long&` return, which that name rules out, narrows.
+// - The term is Complete-only: Dreamcast's body (town.cpp:1639..1674) has no
+//   generator bonus, so no native body shows the accessor called at this site.
+// - In the Dreamcast corpus the accessor is referenced from townmgr.obj only;
+//   town.obj's own members (and ai_player.obj, philai.obj) never call it.
+// - Mac 0x1b55cc loads the full word and adds it at 0x1b55dc before narrowing
+//   in either spelling, so it does not separate them.
+// The accessor stays the header helper its outside callers use
+// (set_bonus_display).
 VA(0x005bfb60, 0x266)
 DC_ADDRESS(0x167748, 0xfe)
 MAC_ADDRESS(0x1b5414, 0x1fc)
@@ -1265,7 +1275,7 @@ short town::get_growth_rate(short dwelling) const
         }
     }
 
-    growth += get_generator_bonus(dwellingIndex);
+    growth += generator_bonus[dwellingIndex];
     if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
     return growth;
