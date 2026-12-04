@@ -1593,11 +1593,11 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                      and o.argument_types is not None and declared(o)
                      and o.const == d.const and o.return_type and d.return_type
                      and type_identity(o.return_type) == type_identity(d.return_type)]
-            owner = definition_owner(d).split('/', 1)[1].lower()
+            owner = tree_file(definition_owner(d))
             if (len(exact) != 1 or len(written) != 1 or not cited or not scope
                     or (scope, owner) not in class_sources
                     or d.inline or not d.member or d.class_offset is not None
-                    or not d.file.startswith('src/') or d.template or d.variadic
+                    or not _is_source(d.file) or d.template or d.variadic
                     or d.inline_origin or d.declaration_only_type
                     or d.dc_offset or d.dc_addresses):
                 errors.append(f'UNEMITTED_BODY {where}: review must identify one unlocated '
