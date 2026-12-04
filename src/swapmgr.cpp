@@ -831,6 +831,8 @@ int swapManager::DrawSwapWin()
     // Dreamcast calls the full-screen heroWindowManager::UpdateScreen()
     // here; spelling it changes this unit's inlining (IsLeftHero 100 -> 0,
     // OnWidgetDeselect 100 -> 88.95), so the expanded arguments stay.
+    // FLAGGED FOR CLEANUP (accepted for 100%): a native helper call
+    // written out to keep an exact function exact.
     gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     return 0;
