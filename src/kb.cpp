@@ -2945,8 +2945,10 @@ int GetEnemyCount()
 // 3448/3452 and 3491/3493 record separate nested admission tests; both
 // remote game-over arms are braced (DC 3467/3472, 3519/3524), and DC
 // 3473..3486 and 3528..3538 each hold an empty braced else of the same-team
-// test, where CodeView keeps the never-emitted local bShowedEndMessage (its
-// stores and check emit nothing).
+// test (zero-length scopes at 0xe3604 and 0xe36c4). CodeView also names
+// bShowedEndMessage. Removing either non-ally check makes VC6 emit a call
+// to LossConditionStruct::LossConditionStruct; retail expands all three.
+// The two scopes and call boundaries support the checks as hypotheses.
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
@@ -2954,7 +2956,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
     int localPos = gpGame->GetLocalPlayerGamePos();
-    unsigned char showedEndMessage = 0;
+    unsigned char bShowedEndMessage = 0;
 
     switch (LossCondition.Type) {
     case eLCLoseTown:
@@ -2973,7 +2975,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                showedEndMessage = 1;
+                bShowedEndMessage = 1;
             } else {
                 HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
@@ -3001,7 +3003,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                showedEndMessage = 1;
+                bShowedEndMessage = 1;
             } else {
                 HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
@@ -3017,7 +3019,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
             bGameLost = 1;
             NormalDialog(GameText->GetText(GENERAL_TEXT_TIME_LIMIT_DEFEAT), NORMAL_DIALOG_DEFAULT, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
-            showedEndMessage = 1;
+            bShowedEndMessage = 1;
         }
         break;
     }

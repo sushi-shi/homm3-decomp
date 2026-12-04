@@ -2209,6 +2209,9 @@ DC_ADDRESS(0x0a750c, 0xc2)
 MAC_ADDRESS(0x0ced3c, 0xf0)
 int __fastcall game::saveString(TAbstractFile* outfile, std::string& s)
 {
+    // DC game.cpp:2532 is unrecorded before the first write. Removing
+    // this stream precondition expands saveString at the retained retail
+    // calls in SaveSignPool (0x4b9301) and SaveRumours (0x4bbca1, 0x4bbd88).
     HOMM3_RELEASE_VERIFY(outfile != NULL);
     short size = s.size();
     // Platform difference: Mac byte-swaps the length; Windows writes it

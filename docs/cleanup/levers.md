@@ -72,18 +72,30 @@ recovered:
 
 ## Release VERIFYs (lane C2, 2026-12-04)
 
-`homm3 debt` row `inline-budget` counts 8 `HOMM3_RELEASE_VERIFY` uses and 2
-`__forceinline` accessors. Removing each VERIFY was measured under VC6:
+Three release checks remain. VC6 builds of the complete translation units
+measured each removal separately against the current source.
 
-- `ai_player.cpp` `type_AI_creature_purchaser::do_purchase` (two null
-  checks of the army and funds parameters), `game.cpp` `game::saveString`
-  (the file pointer) and `kb.cpp` 0x4f2960 (the two `localPos !=
-  playerLoser` checks in the same-team else arms): recovered invariants.
-  Dreamcast leaves unrecorded lines exactly where each assertion stands
-  (do_purchase 2627..2628 after the opening line, saveString 2532, the
-  empty braced else arms 3473..3486 / 3528..3538), and removal changes the
-  objects (ai_player 6 sections, game 8, kb 2): VC6 counts them toward the
-  inline budget as the original asserts did. They stay.
+- `game::saveString` requires a live stream for the length write.
+  Dreamcast game.cpp:2532 is unrecorded before `size` on line 2533.
+  Removing the check expands six calls that retail keeps at 0x4b9301
+  (signs), 0x4bbca1 and 0x4bbd88 (rumours), and 0x4c4fe7,
+  0x4c500e and 0x4c5237 (map header). Moving the three recorded
+  locals or using the Mac endian helper on Windows also leaves these
+  call boundaries wrong.
+- In the lose-town and lose-hero branches of `DisplayLCWinLoss`, a
+  local player outside the losing team must have a different player
+  ID. Dreamcast has two zero-length braced else scopes at 0xe3604
+  and 0xe36c4. Removing either check emits a call to the loss-condition
+  constructor that retail expands. The alternative byte and bool
+  spellings of `bShowedEndMessage` give the same result. The surviving
+  source lines do not identify the wording of either check.
+- `type_AI_creature_purchaser::do_purchase` now has no release checks.
+  Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
+  ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body
+  and line 2640 tests its result. The adjacent `get_purchase_value`
+  uses the same named-result loop. Restoring those operations preserves
+  the complete VC6 object, including the retail calls from
+  `mark_town`, `buy_creatures` and `value_of_hiring`.
 - `seerhut.cpp` 170/228/475: flagged budget levers (see the inventory
   above); their functions are exact and the natural forms measure lower.
   The subsequent source review below removed all three.

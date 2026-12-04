@@ -33,9 +33,9 @@ The exact flag delta for each object has a review in `config/reviews/debt.tsv`. 
 retained `HOMM3_RELEASE_VERIFY` needs a meaningful recovered invariant with
 line-table and codegen evidence (AGENTS.md); `__forceinline` and
 `#pragma inline_depth`/`auto_inline` are levers unless native evidence
-proves them. Measured by `homm3 debt` (row `inline-budget`). Five release verifications remain in `ai_player.cpp`, `game.cpp` and
-`kb.cpp`. Their Dreamcast line evidence and VC6 controls are recorded in
-[the lever review](levers.md). Three comparisons of string `size()` to
+proves them. Measured by `homm3 debt` (row `inline-budget`). Three release checks remain in
+`game::saveString` and `DisplayLCWinLoss`. Their Dreamcast source spans
+and individual VC6 removal controls are recorded in [the lever review](levers.md). Three comparisons of string `size()` to
 `length()` were removed from `seerhut.cpp`. Both forced-inline accessors
 in `hero.h` have been restored to ordinary class members. There are no
 inline-depth or auto-inline pragmas.
