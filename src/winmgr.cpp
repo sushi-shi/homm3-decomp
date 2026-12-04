@@ -628,16 +628,13 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
     for (int frame = 0; frame < 4; ++frame) {
         unsigned long nextFrameTime = GameTime::Get() + iFadeTime;
         const int factor = (frame << 16) / 4;
-        Bitmap16ConstMapPointer source;
-        source.m_pixels = target.GetMap(0, 0);
-        Bitmap16MapPointer destination;
-        destination.m_pixels = screenBitmap->GetMap(startX, startY);
-        Bitmap16ConstMapPointer oldDestination;
-        oldDestination.m_pixels = bmpFizzleSource->GetMap(0, 0);
+        const unsigned short* src = target.GetMap(0, 0);
+        unsigned short* dst = screenBitmap->GetMap(startX, startY);
+        const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
         for (int y = 0; y < height; ++y) {
-            unsigned short* d = destination.m_pixels;
-            const unsigned short* s = source.m_pixels;
-            const unsigned short* od = oldDestination.m_pixels;
+            unsigned short* d = dst;
+            const unsigned short* s = src;
+            const unsigned short* od = odst;
             for (int x = 0; x < width; ++x) {
                 const int oldRed = *od & Bitmap16Bit::blue_mask;
                 const int red = *s & Bitmap16Bit::blue_mask;
@@ -653,9 +650,12 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
                 ++s;
                 ++od;
             }
-            destination.m_bytes += screenBitmap->GetPitch();
-            source.m_bytes += target.GetPitch();
-            oldDestination.m_bytes += bmpFizzleSource->GetPitch();
+            dst = reinterpret_cast<unsigned short*>(
+                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const unsigned short*>(
+                reinterpret_cast<const unsigned char*>(src) + target.GetPitch());
+            odst = reinterpret_cast<const unsigned short*>(
+                reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
         }
         PollSound();
         BlitToScreenWithPointer(startX, startY, width, height);
@@ -677,9 +677,8 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
 // right-to-left (the blue channel's arithmetic comes first) and combines them
 // left-associatively, which is what that spelling produces.
 
-// The row pointers step by Pitch BYTES through the Bitmap16MapPointer union,
-// the same view Bitmap16Bit::Draw uses; the manager's colour cycling is
-// latched off for the whole fade and restored with the saved source.
+// The row pointers step by byte pitch. The manager disables colour cycling
+// for the whole fade and restores it with the saved source.
 
 // Mac retains BlitToScreenWithPointer at both update sites; inlined here.
 VA(0x00602dc0, 0x2F7)
@@ -721,17 +720,14 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                 unsigned long deadline = GameTime::Get() + iFadeTime;
                 const int alpha = (frame << 16) / 8;
 
-                Bitmap16ConstMapPointer target;
-                target.m_pixels = destination.GetMap(0, 0);
-                Bitmap16MapPointer screen;
-                screen.m_pixels = screenBitmap->GetMap(startX, startY);
-                Bitmap16ConstMapPointer source;
-                source.m_pixels = bmpFizzleSource->GetMap(0, 0);
+                const unsigned short* src = destination.GetMap(0, 0);
+                unsigned short* dst = screenBitmap->GetMap(startX, startY);
+                const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
 
                 for (int row = 0; row < height; row++) {
-                    unsigned short* d = screen.m_pixels;
-                    const unsigned short* s = target.m_pixels;
-                    const unsigned short* od = source.m_pixels;
+                    unsigned short* d = dst;
+                    const unsigned short* s = src;
+                    const unsigned short* od = odst;
                     for (int col = 0; col < width; col++) {
                         int fromRed = *od & Bitmap16Bit::red_mask;
                         int toRed = *s & Bitmap16Bit::red_mask;
@@ -754,9 +750,12 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                         od++;
                     }
                     // Canonical DC GetPitch boundaries (lines 1407/1409).
-                    screen.m_bytes += screenBitmap->GetPitch();
-                    target.m_bytes += destination.GetPitch();
-                    source.m_bytes += bmpFizzleSource->GetPitch();
+                    dst = reinterpret_cast<unsigned short*>(
+                        reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+                    src = reinterpret_cast<const unsigned short*>(
+                        reinterpret_cast<const unsigned char*>(src) + destination.GetPitch());
+                    odst = reinterpret_cast<const unsigned short*>(
+                        reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
                 }
 
                 PollSound();
@@ -872,16 +871,14 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
     for (int frame = 1; frame <= nframes; ++frame) {
         unsigned long nextFrameTime = GameTime::Get() + period;
         const int factor = (frame << 16) / nframes;
-        const unsigned char* source = src_bmp->GetMap(sx, sy);
-        Bitmap16MapPointer destination;
-        destination.m_pixels = screenBitmap->GetMap(dx, dy);
-        Bitmap16ConstMapPointer oldDestination;
-        oldDestination.m_pixels = savedDest.GetMap(0, 0);
+        const unsigned char* src = src_bmp->GetMap(sx, sy);
+        unsigned short* dst = screenBitmap->GetMap(dx, dy);
+        const unsigned short* odst = savedDest.GetMap(0, 0);
         if (tblit) {
             for (int y = 0; y < sh; ++y) {
-                const unsigned char* s = source;
-                unsigned short* d = destination.m_pixels;
-                const unsigned short* od = oldDestination.m_pixels;
+                const unsigned char* s = src;
+                unsigned short* d = dst;
+                const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     if (*s) {
                         unsigned short color = sourcePalette[*s];
@@ -900,15 +897,17 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                     ++s;
                     ++od;
                 }
-                destination.m_bytes += screenBitmap->GetPitch();
-                source += src_bmp->GetPitch();
-                oldDestination.m_bytes += savedDest.GetPitch();
+                dst = reinterpret_cast<unsigned short*>(
+                    reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+                src += src_bmp->GetPitch();
+                odst = reinterpret_cast<const unsigned short*>(
+                    reinterpret_cast<const unsigned char*>(odst) + savedDest.GetPitch());
             }
         } else {
             for (int y = 0; y < sh; ++y) {
-                const unsigned char* s = source;
-                unsigned short* d = destination.m_pixels;
-                const unsigned short* od = oldDestination.m_pixels;
+                const unsigned char* s = src;
+                unsigned short* d = dst;
+                const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     unsigned short color = sourcePalette[*s];
                     const int oldRed = *od & Bitmap16Bit::blue_mask;
@@ -925,9 +924,11 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                     ++s;
                     ++od;
                 }
-                destination.m_bytes += screenBitmap->GetPitch();
-                source += src_bmp->GetPitch();
-                oldDestination.m_bytes += savedDest.GetPitch();
+                dst = reinterpret_cast<unsigned short*>(
+                    reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+                src += src_bmp->GetPitch();
+                odst = reinterpret_cast<const unsigned short*>(
+                    reinterpret_cast<const unsigned char*>(odst) + savedDest.GetPitch());
             }
         }
         UpdateScreen(dx, dy, sw, sh);
@@ -969,13 +970,13 @@ void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
     for (int shift = 0; shift < 3; shift++) {
         unsigned long nextFadeTime = GameTime::Get() + fadePeriod;
         unsigned long time1 = GameTime::Get();
-        Bitmap16MapPointer dst;
-        dst.m_pixels = screenBitmap->GetMap(0, 0);
-        Bitmap16ConstMapPointer src;
-        src.m_pixels = bmpFadeSource.GetMap(0, 0);
+        unsigned int* dst = reinterpret_cast<unsigned int*>(
+            screenBitmap->GetMap(0, 0));
+        const unsigned int* src = reinterpret_cast<const unsigned int*>(
+            bmpFadeSource.GetMap(0, 0));
         for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
-            const unsigned int* pixelSrc = src.m_pixelPairs;
-            unsigned int* pixelDst = dst.m_pixelPairs;
+            const unsigned int* pixelSrc = src;
+            unsigned int* pixelDst = dst;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
                 const unsigned int r = *pixelSrc;
                 unsigned long blue = (r & redMask2) >> shift;
@@ -986,8 +987,10 @@ void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
                 pixelDst++;
                 pixelSrc++;
             }
-            dst.m_bytes += screenBitmap->GetPitch();
-            src.m_bytes += bmpFadeSource.GetPitch();
+            dst = reinterpret_cast<unsigned int*>(
+                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const unsigned int*>(
+                reinterpret_cast<const unsigned char*>(src) + bmpFadeSource.GetPitch());
         }
         BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
@@ -1015,9 +1018,8 @@ void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
 // dst before the fade copy's map for src, store with `*dst = ...` and
 // `dst++` on separate rows (1973/1974), and advance dst's row before src's
 // on row 1977 (1824). DC's function-scope dst/src are those row pointers
-// (unsigned int* / const unsigned int*, advanced by the byte pitch), here
-// the pixel-pair and byte views of Bitmap16MapPointer; the row's pixel
-// walkers are register locals, src's loaded first (1962/1965).
+// (unsigned int* / const unsigned int*, advanced by the byte pitch). The
+// row's pixel walkers are register locals, src's loaded first (1962/1965).
 // Unrecorded row 1975 is the source increment: `*pixelSrc` is read and
 // incremented after the store.
 VA(0x006032e0, 0x1E5)
@@ -1035,13 +1037,13 @@ void heroWindowManager::FadeFromBlack(int speed)
     for (int shift = 2; shift > 0; shift--) {
         unsigned long deadline = GameTime::Get() + fadePeriod;
         unsigned long started = GameTime::Get();
-        Bitmap16MapPointer dst;
-        dst.m_pixels = screenBitmap->GetMap(0, 0);
-        Bitmap16ConstMapPointer src;
-        src.m_pixels = fadeFrom.GetMap(0, 0);
+        unsigned int* dst = reinterpret_cast<unsigned int*>(
+            screenBitmap->GetMap(0, 0));
+        const unsigned int* src = reinterpret_cast<const unsigned int*>(
+            fadeFrom.GetMap(0, 0));
         for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
-            const unsigned int* pixelSrc = src.m_pixelPairs;
-            unsigned int* pixelDst = dst.m_pixelPairs;
+            const unsigned int* pixelSrc = src;
+            unsigned int* pixelDst = dst;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
                 unsigned long pair = *pixelSrc;
                 unsigned long blue = (pair & maskRed) >> shift;
@@ -1052,8 +1054,10 @@ void heroWindowManager::FadeFromBlack(int speed)
                 pixelDst++;
                 pixelSrc++;
             }
-            dst.m_bytes += screenBitmap->GetPitch();
-            src.m_bytes += fadeFrom.GetPitch();
+            dst = reinterpret_cast<unsigned int*>(
+                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const unsigned int*>(
+                reinterpret_cast<const unsigned char*>(src) + fadeFrom.GetPitch());
         }
         BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);

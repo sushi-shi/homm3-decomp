@@ -38,6 +38,8 @@ or the one real type when every use agrees.
 | `TPalette16` | `Palette[256]` and `m_colors` | The single 256-word array supplies the player colors. RemapGraphics and SaturateGraphics call MSL memcpy at Mac 0x152598 and 0x1528cc. | palette, border, advmgr, resourcemanager |
 | `NewmapCell::TObjectCell` | unused raw offset byte | Dreamcast record 0x63fd contains only the two signed coordinate nibbles at +2 and Height at +3. | mapcell, viewwrld, advmgr |
 | `NewmapCell::type` | raw integer alias | Record 0x6174 gives the field the type TAdventureObjectType. Only the serialized map value needs conversion. | mapcell, events, advspells, kb |
+||||||| parent of 3039842c0 (Restore the native bitmap row pointers and byte-pitch arithmetic)
+| `Bitmap16MapPointer` and `Bitmap16ConstMapPointer` | 16-bit pixel, 32-bit pixel-pair and byte pointer views | Use the native pixel pointers. Convert to bytes for pitch arithmetic and to 32-bit pixel pairs in the screen fades. | Game bitmap16 and winmgr, both editors' bitmap16: identical VC6 code and relocation tables before and after. |
 
 Each passed a text or image-name pointer through `BroadcastMessage`'s
 `int extra` (a Dreamcast-proven `int` parameter); Dreamcast's
@@ -61,8 +63,6 @@ broadcasts already wrote `reinterpret_cast<int>`. The board's
 | `armygrp.h:693` | `TSpellSchool m_school`, `unsigned int m_schoolBits` | cast view: the loader ORs bits into the enum | enum cast (lane C2) |
 | `armygrp.h:920` | `int m_armies[7]`, `TCreatureType armies[7]` | cast view: int-typed slot writes, enum-typed reads | enum cast or retyped writers (lane C2); `armygrp.h` reaches most units |
 | `message_record.h:23` | `int extra`, `const char* m_extraText` | cast view: text messages carry a pointer in `extra` | `reinterpret_cast` at the 131 `m_extraText` uses, or keep |
-| `bitmap16.h:13` `Bitmap16MapPointer` | `unsigned short*`, `unsigned int*`, `unsigned char*` | cast view: pixel, pixel-pair and byte-stride walks | `reinterpret_cast` at the uses (ratcheted) |
-| `bitmap16.h:20` `Bitmap16ConstMapPointer` | the `const` twin | cast view | as above |
 
 The header unions reach dozens of units in every image; a change to one
 of those headers moves exact functions elsewhere (see

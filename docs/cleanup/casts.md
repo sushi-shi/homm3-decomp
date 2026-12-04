@@ -69,3 +69,20 @@ statements (bytes change, score holds at its MAX 98.81%).
 | static void (2) | `HOMM3_RELEASE_VERIFY` discarding its expression. |
 | dynamic (223) | The editors' object model uses RTTI under their `/GR` profiles. |
 | const (93) | A const view passed to an interface the native symbols give non-const (hero/army/town members, `char*` text tables, C and MFC APIs). |
+
+### Bitmap row pointers
+
+Dreamcast types `Bitmap16Bit::map` as `unsigned short*`.
+`Colorize` and `Gray` retain a word pointer named `row`, and
+`GrabAndBlur` retains `src_row` and `dst_row`. The two fizzle functions
+also retain 16-bit row pointers. `FadeToBlack` records a 32-bit destination
+at DC 0x19c1bc, and `FadeFromBlack` records both 32-bit pointers at DC
+0x19c3b8. Their retail loops read and write two pixels per word.
+
+`Pitch` and external surface pitches are byte counts. The pixel loops
+convert to a byte pointer to add the full pitch, then return to the
+typed row. The raw `Grab` copy can keep both rows as byte pointers.
+`importPCXFile` adds `y * Width` bytes before copying `Width` 16-bit
+pixels, as recorded at DC 0x51310. The game board admits the 29 written
+casts in bitmap16.cpp and the 32 in winmgr.cpp at these boundaries.
+The editor boards count their editor-specific trees.
