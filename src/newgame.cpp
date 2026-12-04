@@ -46,11 +46,8 @@ TTownType pick_alignment(int legalAlignments, bool getFirstAvail)
 
     for (int i = 0; i < kNumTownTypes; ++i) {
         if (legalAlignments & (1 << i)) {
-            if (--which == 0) {
-                TTownType alignment;
-                memcpy(&alignment, &i, sizeof alignment);
-                return alignment;
-            }
+            if (--which == 0)
+                return static_cast<TTownType>(i);
         }
     }
     return TOWN_CASTLE;

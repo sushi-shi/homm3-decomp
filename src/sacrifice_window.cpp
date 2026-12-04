@@ -725,9 +725,8 @@ DC_ADDRESS(0x125b3c, 0xf6)
 MAC_ADDRESS(0x159248, 0x144)
 void type_sacrifice_window::update_slot(long slot)
 {
-    TArtifactSlot artifactSlot;
-    memcpy(&artifactSlot, &slot, sizeof artifactSlot);
-    type_artifact artifact = current_hero->get_artifact(artifactSlot);
+    type_artifact artifact =
+        current_hero->get_artifact(static_cast<TArtifactSlot>(slot));
 
     if (holding_artifact.type != eArtifactNone
         && current_hero->canReplaceArtifactInSlot(

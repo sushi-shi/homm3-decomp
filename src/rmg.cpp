@@ -3291,8 +3291,7 @@ static bool isUsableRmgPrototype(const TObjectType& prototype)
         ++column;
     if (column == prototype.getWidth())
         return false;
-    s32 mappedType;
-    memcpy(&mappedType, &akAdvObjectTypeTraits[prototype.getObjectType()].m_nameRow, sizeof(mappedType));
+    s32 mappedType = akAdvObjectTypeTraits[prototype.getObjectType()].m_nameRow;
     return mappedType != MONSTER || (prototype.getSubtype() >= 0
         && prototype.getSubtype() < kNumCreatureTypes);
 }

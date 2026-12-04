@@ -3658,13 +3658,10 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(dummy))
         return -1;
 
-    // The object type is read through the int staging value and copied into
-    // the typed member.
     count = readLittleEndianValue(infile, value);
     if (count < sizeof(value))
         return -1;
-    memcpy(&tempObjectType.Type, &value,
-           sizeof(tempObjectType.Type));
+    tempObjectType.Type = static_cast<TAdventureObjectType>(value);
     if (usedDefaultMask) {
         sprintf(gText,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
@@ -3674,9 +3671,8 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
         MessageBoxA(hwndApp, gText, "Error!", 0);
     }
 
-    memcpy(&tempObjectType.Type,
-           &akAdvObjectTypeTraits[tempObjectType.Type].m_nameRow,
-           sizeof(tempObjectType.Type));
+    tempObjectType.Type = static_cast<TAdventureObjectType>(
+        akAdvObjectTypeTraits[tempObjectType.Type].m_nameRow);
 
     count = readLittleEndianValue(infile, value);
     if (count < sizeof(value))
