@@ -257,9 +257,9 @@ answered.
 
 ## Seer hut: two objects
 
-- Object A, 0x56bd90..0x56c58f, no mask run: the `g_seerHutTextB`
+- Object A, 0x56bd90..0x56c58f, no mask run: the `g_seerHutTextColumns`
   initializer (0x56bd90), `TSeerHutTextColumn`'s and `TSeerHutQuestText`'s
-  members, the `g_seerHutTextA` (0x56c030) and `g_seerHutNames` (0x56c080)
+  members, the `g_questGuardTextColumns` (0x56c030) and `g_seerHutNames` (0x56c080)
   initializers, `loadSeerHutTextColumn` (0x56c120), the `g_seerHutNameList`
   reference initializer (0x56c3d0), `InitializeSeerHutText` (0x56c3e0),
   guard 0x56c570. This tree's `seerhuttext`.
@@ -309,7 +309,7 @@ Applied (each object's initializers now pair with retail's):
   `previousLevel` (0x65f234), `g_aszSleepIcons` (0x65f238), the second's
   `previousImage` (0x65f240).
 - `gametypewindow`: `NewLoadPic` (0x6780e8) ahead of
-  `g_lastImHoverId` (0x6780f0).
+  `lastIMHoverID` (0x6780f0).
 - `adventuremapwindow`: `Open` catches `const
   force_feedback::t_enclosure::t_create_failure&` (retail's handler record
   0x647df0: adjectives 9, type descriptor 0x65f2b0 in that object's own

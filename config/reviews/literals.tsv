@@ -400,7 +400,7 @@ src/soundmgr.cpp	bound	10	*setting <= 10*	the volume setting's range (1..10)
 src/soundmgr.cpp	bound	127	*127*	the Miles sound volume's ceiling (0..127)
 src/soundmgr.cpp	bound	12	*count < 12*	the sample handles the sound manager allocates (twelve of m_sampleHandles[14])
 src/soundmgr.cpp	bound	20	*waits < 20*	the sample worker shutdown's wait limit
-src/soundmgr.cpp	bound	10	*newMusicFileId <= 10*	the terrain music ids 2..10 (g_terrainMusic[9])
+src/soundmgr.cpp	bound	10	*newMusicFileId <= 10*	the terrain music ids 2..10 (ambientFile[9])
 src/soundmgr.cpp	bound	10	*step < 10*	the music fade's ten volume steps
 include/soundmgr.h	dimension	14	*[[]14];	one entry per sample handle slot (fourteen, retail layout)
 include/soundmgr.h	dimension	*	extern * g_*[[]*];	a retail data table's length: its definition and the image's data layout fix it

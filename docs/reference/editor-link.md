@@ -496,7 +496,7 @@ and 41 descriptor strings of the candidates' objects occurs byte for byte in
 retail. Measured in one tree, with and without the rows: `data` 14,084 to
 3,377 in the map editor (the 14 rows left are in no anonymous namespace) and
 3,340 to 443 in the campaign editor (`EditStartingBonusDlg`'s `.rdata`
-order, 397, and the Libraries' `g_context0Sprites`, 46); `data-unplaced`
+order, 397, and the Libraries' `g_roeSpriteArchives`, 46); `data-unplaced`
 3,117 to 2,862 in the map editor.
 
 The path also moves the order of each object's RTTI groups and per-class

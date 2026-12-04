@@ -254,9 +254,9 @@ DATA(0x0068a340) static const char* g_boatDefNames[kNumTownTypes] = {
 // {2,9},{1,8},{1,8},{0,7}x6 and {0,0},{4,11},{0,0},{2,9},{0,0}x5 -
 // Castle's Griffin Bastion is dwelling 2/9, Rampart's dwarves 1/8 and
 // dendroids 4/11, and so on. SetCommandAndText's HORDE arms fold the
-// -HORDE_ID bias into the relocation (0x68a352 / 0x68a360). Names
-// invented (no DC symbol).
-DATA(0x0068a364) unsigned char g_hordeDwellingSlot[kNumTownTypes][2] = {
+// -HORDE_ID bias into the relocation (0x68a352 / 0x68a360). DC publishes
+// hordeDwelling and hordeDwelling2; their original eight rows match exactly.
+DATA(0x0068a364) unsigned char hordeDwelling[kNumTownTypes][2] = {
     { 2, 9 },
     { 1, 8 },
     { 1, 8 },
@@ -267,7 +267,7 @@ DATA(0x0068a364) unsigned char g_hordeDwellingSlot[kNumTownTypes][2] = {
     { 0, 7 },
     { 0, 7 }
 };
-DATA(0x0068a378) unsigned char g_horde2DwellingSlot[kNumTownTypes][2] = {
+DATA(0x0068a378) unsigned char hordeDwelling2[kNumTownTypes][2] = {
     { 0, 0 },
     { 4, 11 },
     { 0, 0 },
@@ -2295,13 +2295,13 @@ void townManager::SetCommandAndText(message& msg)
         break;
     case HORDE_ID:
     case HORDE_UPG_ID: {
-        TCreatureType creature = gDwellingType[currTown->townType][g_hordeDwellingSlot[currTown->townType][code - HORDE_ID]];
+        TCreatureType creature = gDwellingType[currTown->townType][hordeDwelling[currTown->townType][code - HORDE_ID]];
         sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
         break;
     }
     case HORDE_2_ID:
     case HORDE_2_UPG_ID: {
-        TCreatureType creature = gDwellingType[currTown->townType][g_horde2DwellingSlot[currTown->townType][code - HORDE_2_ID]];
+        TCreatureType creature = gDwellingType[currTown->townType][hordeDwelling2[currTown->townType][code - HORDE_2_ID]];
         sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
         break;
     }
@@ -2731,7 +2731,7 @@ TThievesGuildWindow::~TThievesGuildWindow()
 // Retail folds HERO_P0/CREATURE_P0 into biased bases 0x6a9e00/0x6a98ec;
 // rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
 DATA(0x006aa9b8) int g_bestHeroIds[8];
-DATA(0x006aa634) int g_creatureWidgetMap1[8];
+DATA(0x006aa634) int g_bestCreatureArmySlot[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
 DATA(0x006aa820) char g_buildingInfoText[400];
 
@@ -2750,7 +2750,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
         strcpy(gText, GetArmyName(
             g_bestCreatureArmies[codeY - CREATURE_P0].armies[
-                g_creatureWidgetMap1[codeY - CREATURE_P0]], 2));
+                g_bestCreatureArmySlot[codeY - CREATURE_P0]], 2));
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
     case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
@@ -2842,7 +2842,7 @@ int TThievesGuildWindow::WindowHandler(message& msg)
                     if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0]) {
                         int player = msg.codeY - CREATURE_P0;
                         gpGame->ViewArmy(g_bestCreatureArmies[player],
-                                         g_creatureWidgetMap1[player],
+                                         g_bestCreatureArmySlot[player],
                                          NULL, NULL, 0x77, 0x14, false, true);
                     }
                     return MESSAGE_DISPATCH_CONSUME;
@@ -4936,12 +4936,12 @@ int townManager::Main(message& msg)
                 if (rclick) {
                     QuickViewRecruit(
                         currTown,
-                        g_hordeDwellingSlot[currTown->townType]
+                        hordeDwelling[currTown->townType]
                                           [code - HORDE_ID]);
                 } else {
                     g_recruitUnit = new recruitUnit(
                         currTown,
-                        g_hordeDwellingSlot[currTown->townType]
+                        hordeDwelling[currTown->townType]
                                           [code - HORDE_ID],
                         1);
                     if (!g_recruitUnit)
@@ -4956,12 +4956,12 @@ int townManager::Main(message& msg)
                 if (rclick) {
                     QuickViewRecruit(
                         currTown,
-                        g_horde2DwellingSlot[currTown->townType]
+                        hordeDwelling2[currTown->townType]
                                            [code - HORDE_2_ID]);
                 } else {
                     g_recruitUnit = new recruitUnit(
                         currTown,
-                        g_horde2DwellingSlot[currTown->townType]
+                        hordeDwelling2[currTown->townType]
                                            [code - HORDE_2_ID],
                         1);
                     if (!g_recruitUnit)
@@ -8217,7 +8217,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonsterValue = akCreatureTypeTraits[
                         t->get_army().armies[index2]].AI_value;
                     g_bestCreatureArmies[column] = t->get_army();
-                    g_creatureWidgetMap1[column] = index2;
+                    g_bestCreatureArmySlot[column] = index2;
                 }
             }
         }
@@ -8233,7 +8233,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonsterValue = akCreatureTypeTraits[
                         h->heroArmy.armies[index2]].AI_value;
                     g_bestCreatureArmies[column] = h->heroArmy;
-                    g_creatureWidgetMap1[column] = index2;
+                    g_bestCreatureArmySlot[column] = index2;
                 }
             }
         }

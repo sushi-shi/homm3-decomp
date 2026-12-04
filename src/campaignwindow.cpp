@@ -311,7 +311,7 @@ static int CampaignWindowHandler(message& msg)
 
     int exitFlag = 0;
 
-    if (BinkManager::g_needsUpdate) {
+    if (BinkManager::needsUpdate) {
         g_campaignWindow->DrawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
                                      TCampaignWindow::CHECK_FIRST_ID + 6);
         gpWindowManager->UpdateScreen(BinkManager::playingBINK.x, BinkManager::playingBINK.y,
@@ -343,7 +343,7 @@ static int CampaignWindowHandler(message& msg)
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 19:
                 gpGame->sCampaign.selectCampaign(
                     id - TCampaignWindow::CAMPAIGN_FIRST_ID,
-                    g_campaignFileNames[
+                    campaignMapNames[
                         id - TCampaignWindow::CAMPAIGN_FIRST_ID]);
                 BinkManager::playingBINK.paused = 1;
                 BinkPause(BinkManager::playingBINK.bink, 1);
@@ -410,7 +410,8 @@ static int CampaignWindowHandler(message& msg)
 }
 
 // Retail initial data; dimensions follow the typed table consumers.
-DATA(0x0066cadc) const char* g_campaignFileNames[20] = {
+// The first seven filenames match DC campaignMapNames in campaign order.
+DATA(0x0066cadc) char* campaignMapNames[20] = {
     "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
     "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
     "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"

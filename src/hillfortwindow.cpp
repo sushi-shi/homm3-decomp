@@ -42,12 +42,12 @@ DATA(0x00699194) static THillFortWindow* g_hillFortWindow;
 // gold cost by. The float row is bounded exactly - 0x63eb4c + 7*4 lands on
 // the vftable at 0x63eb68.
 DATA(0x0063eb34)
-static const char* const g_aszUpgradeIcons[3] = {
+static const char* const g_upgradeIconNames[3] = {
     "aphlf1y.def", "aphlf1g.def", "aphlf1r.def"
 };
 
 DATA(0x0063eb40)
-static const char* const g_aszUpgradeAllIcons[3] = {
+static const char* const g_upgradeAllIconNames[3] = {
     "aphlf4y.def", "aphlf4g.def", "aphlf4r.def"
 };
 
@@ -157,7 +157,7 @@ THillFortWindow::THillFortWindow()
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; slotX += 0x4c, ++i) {
         button* upgrade = new button(
             slotX, 0xab, 0x3a, 0x1d, UPGRADE_BUTTON_1_ID + i,
-            g_aszUpgradeIcons[UPGRADE_STATE_TOO_EXPENSIVE], 0, 1, false, 0, 2);
+            g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE], 0, 1, false, 0, 2);
         upgrade->set_hotkey(i + 2);
         Widgets.push_back(upgrade);
     }
@@ -357,7 +357,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_NAME;
             msg.codeY = buttonId;
-            msg.extra = reinterpret_cast<int>(g_aszUpgradeIcons[s.m_state]);
+            msg.extra = reinterpret_cast<int>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
             msg.id = MESSAGE_WIDGET;
@@ -429,7 +429,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_NAME;
     msg.codeY = UPGRADE_ALL_BUTTON_ID;
-    msg.extra = reinterpret_cast<int>(g_aszUpgradeAllIcons[UpgradeAllButtonState]);
+    msg.extra = reinterpret_cast<int>(g_upgradeAllIconNames[UpgradeAllButtonState]);
     BroadcastMessage(msg);
 }
 

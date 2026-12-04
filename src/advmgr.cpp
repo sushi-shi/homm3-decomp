@@ -82,7 +82,8 @@ DATA(0x0065f584) const char* RiverFilenames[kNumRiverTypes] = { "", "clrrvr.def"
 DATA(0x0065f598) const char* RoadFilenames[kNumRoadTypes] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
 DATA(0x0065f5a8) const char* cursorFilenames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
 DATA(0x0065f5f0) const char* flagFilenames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
-DATA(0x0065f610) const char* g_boatFlagIconNames[3][kNumPlayers] = {
+// DC boatflagFilenames has the same 24 sprite names, ordered by boat and flag color.
+DATA(0x0065f610) const char* boatflagFilenames[3][kNumPlayers] = {
     { "abf01l.def", "abf01g.def", "abf01r.def", "abf01d.def", "abf01b.def", "abf01p.def", "abf01w.def", "abf01k.def" },
     { "abf02l.def", "abf02g.def", "abf02r.def", "abf02d.def", "abf02b.def", "abf02p.def", "abf02w.def", "abf02k.def" },
     { "abf03l.def", "abf03g.def", "abf03r.def", "abf03d.def", "abf03b.def", "abf03p.def", "abf03w.def", "abf03k.def" }
@@ -726,7 +727,7 @@ int advManager::Open(int newPriority)
         boatFrothIcons[i] = ResourceManager::GetSprite(boatFrothFilenames[i]);
         for (j = 0; j < kNumPlayers; j++)
             boatFlagIcons[i][j] =
-                ResourceManager::GetSprite(g_boatFlagIconNames[i][j]);
+                ResourceManager::GetSprite(boatflagFilenames[i][j]);
     }
     IncProgressBar(true);
     for (i = 0; i < kNumPlayers; i++)
@@ -7911,7 +7912,8 @@ void advManager::SetEnvironmentOrigin(type_point point, int reset)
 
 // The looping-sound resource names, one per e_looping_sound_id row, read
 // by CheckLoadSample's lazy loader (name provisional, role byte-proven).
-DATA(0x0065f794) const char* g_loopingSoundNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav" };
+// The first 64 filenames match DC LoopingSampleNames in order. Complete adds six.
+DATA(0x0065f794) const char* LoopingSampleNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav" };
 
 // Original: advManager::CheckLoadSample; advmgr.cpp:9929
 DC_ADDRESS(0x01b520, 0x88)
@@ -7922,7 +7924,7 @@ void advManager::CheckLoadSample(e_looping_sound_id id_num)
         return;
     if (!loopedSample[id_num]) {
         TrimLoopingSounds(4);
-        loopedSample[id_num] = ResourceManager::GetSample(g_loopingSoundNames[id_num]);
+        loopedSample[id_num] = ResourceManager::GetSample(LoopingSampleNames[id_num]);
     }
 }
 

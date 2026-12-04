@@ -41,9 +41,9 @@ struct SmackManagerStruct {
 SIZE(SmackManagerStruct, 0x2c);
 extern SmackManagerStruct g_playingSmack;
 // DC namespace globals; Windows VA mappings are documented at definitions.
-extern bool g_updateScreen;
-extern bool g_needsUpdate;
-extern bool g_playingSmacker;
+extern bool updateScreen;
+extern bool needsUpdate;
+extern bool PlayingSmacker;
 void drawSmackerFrame();  // 0x598e80
 void NextSmackerFrame();  // 0x598eb0
 void restartSmacker();

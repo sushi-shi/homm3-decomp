@@ -228,8 +228,8 @@ public:
     const TSeerHutTextColumn* getTextColumn()
     {
         if (m_seerHut)
-            return &g_questTextA[m_textVariant];
-        return &g_questTextB[m_textVariant];
+            return &g_seerHutQuestText[m_textVariant];
+        return &g_questGuardText[m_textVariant];
     }
     // The five-column text group for this quest type. Keep the selector
     // call and virtual discriminator in the same expression: retail's

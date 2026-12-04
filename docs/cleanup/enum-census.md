@@ -221,7 +221,7 @@ change, max-drops 0), and committed with its ledger rows.
 | hero.cpp's `g_keyCode*Shift` | merged into `EKeyCodes` | `message::m_codeX` of a key message |
 | game.cpp's general-text rows | merged into `EGeneralTextIndex` | `GameText->GetText`'s index; 431 was a copy, 10, 209, 213, 264, 265 new rows |
 | `TArtifact` | completed (43 ids), canonical | game.cpp's `g_productionArtifact*` and `g_artifactWizardsWellId` retire; artifact.cpp's combination and disabled tables spell names |
-| campaign ordinals | one `ECampaignOrdinal` in customcampaign.h | `SCampaign::m_currentCampaign` is the index of `g_campaignFileNames`; 20 is the custom campaign, 21 none. Five enums and the number-named constants retire; role-named constants take the enumerator; kb.cpp's three stay at their uses in `oldmain` (CUR below MAX) |
+| campaign ordinals | one `ECampaignOrdinal` in customcampaign.h | `SCampaign::m_currentCampaign` is the index of `campaignMapNames`; 20 is the custom campaign, 21 none. Five enums and the number-named constants retire; role-named constants take the enumerator; kb.cpp's three stay at their uses in `oldmain` (CUR below MAX) |
 
 Ledger after the batch: 783 pending, 17 retain, 23 canonical, 26 reuse. Not reached in this batch, in order: the hero-id family (hero
 45's three names and literal; `HeroId` against the Dreamcast `THeroID` the

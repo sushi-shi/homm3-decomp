@@ -125,7 +125,7 @@ candidate linked and compared, `homm3 --image KEY verify link-diff`):
 | Image | `data` without rows | with rows | what remains |
 | --- | --- | --- | --- |
 | `h3maped` | 14,084 | 3,377 | 14 rows, none in an anonymous namespace |
-| `h3ccmped` | 3,340 | 443 | `EditStartingBonusDlg`'s `.rdata` order (397) and `g_context0Sprites` (46) |
+| `h3ccmped` | 3,340 | 443 | `EditStartingBonusDlg`'s `.rdata` order (397) and `g_roeSpriteArchives` (46) |
 
 (The count without rows moves with the checkout's path length, since a
 longer scope runs further past retail's descriptor: the states banked before,

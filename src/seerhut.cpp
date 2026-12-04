@@ -1985,7 +1985,7 @@ void TSeerHut::DoEmptyDialog()
     std::string text;
     int textIndex = rand() % 3;
     text = format_string(
-        g_questTextA[textIndex].m_name.c_str(),
+        g_seerHutQuestText[textIndex].m_name.c_str(),
         GetName());
     NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                  -1, 0, -1, 0, -1, 0);

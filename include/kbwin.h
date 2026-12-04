@@ -71,7 +71,7 @@ extern char gcCommandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
 extern LONG g_appWindowStyle;            // 0x6995a8 (WM_MOVE style snapshot)
 extern RECT g_appWindowRect;             // 0x699598 GetWindowRect output
 extern int gbClosingApp;                 // 0x6989fc (homm2 gbClosingApp)
-extern unsigned char g_shutDownDone;     // 0x699608 (WM_QUIT ShutDown guard;
+extern bool bInShutDown;     // 0x699608 (WM_QUIT ShutDown guard;
                                         // name provisional)
 extern unsigned char g_appDeactivated;   // 0x699609 (system cursor shown while
                                         // switched away; name provisional)

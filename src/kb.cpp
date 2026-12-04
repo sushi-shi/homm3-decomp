@@ -259,24 +259,6 @@ int giNormalDialogStart = 0;
 // The re-entry latch CheckEndGame holds while it runs; its only five
 // references in the whole image are that row's own read and four writes, so
 // kb.cpp owns it under the same rule as oldmain's private cells.
-// Dreamcast declares this and MemError's latch (below) as their functions'
-// local statics (`__inside__`, as is ShutDown's: Dreamcast's ShutDown reads
-// its own `__inside__`, not the bInShutDown global, and 0x69958d sits
-// between the other two latches in this explicit-zero .bss run, which VC6
-// lays out in definition order). They stay at file scope because kb's
-// local DATA claims cannot be labelled: clang (the claim tooling's typer)
-// rejects the whole TU (Rad.h's inline assembly), and only file-scope
-// claims fall back to the lexical join.
-DATA(0x0069958c)
-static unsigned char g_inCheckEndGame = 0;
-// DC ?bInShutDown@@3_NA; retail .bss 0x69958d, ShutDown's re-entry guard.
-DATA(0x0069958d)
-bool bInShutDown = false;
-// kb.obj-owned recursion guard: both writers (the credits loop 0x4edda0
-// and MemError below) live in this TU, and the .bss slot sits in kb's
-// band.  Name provisional, role byte-proven.
-DATA(0x0069958e)
-unsigned char g_inMemError = 0;
 DATA(0x00699590)
 static TDialogBox* g_normalDialogWindow = NULL;
 
@@ -3036,6 +3018,9 @@ DC_ADDRESS(0x0e3780, 0x282)
 MAC_ADDRESS(0x114cdc, 0x380)
 void CheckEndGame(int bForceWin)
 {
+    DATA(0x0069958c)
+    static unsigned char __inside__ = 0;
+
     int gameWon;
     int gameLost;
     int liveOpponents;
@@ -3048,9 +3033,9 @@ void CheckEndGame(int bForceWin)
         return;
     if (gbGameOver)
         return;
-    if (g_inCheckEndGame)
+    if (__inside__)
         return;
-    g_inCheckEndGame = 1;
+    __inside__ = 1;
     bool conditionHandled = false;
     check_player_loss();
     liveOpponents = GetEnemyCount();
@@ -3129,7 +3114,7 @@ void CheckEndGame(int bForceWin)
             gpCurPlayer->isHuman = 0;
         }
     }
-    g_inCheckEndGame = 0;
+    __inside__ = 0;
 }
 
 VA(0x004f32a0, 0x29c)
@@ -3223,10 +3208,13 @@ DC_ADDRESS(0x0e3ce4, 0x116)
 MAC_ADDRESS(0x115448, 0x1c4)
 void ShutDown(const char* cInExitMessage)
 {
-    if (!bInShutDown) {
-        bInShutDown = true;
+    DATA(0x0069958d)
+    static unsigned char __inside__ = 0;
+
+    if (!__inside__) {
+        __inside__ = true;
         gbClosingApp = 1;
-        g_shutDownDone = 1;
+        bInShutDown = true;
         gpSoundManager->Close();
 
         if (cInExitMessage) {
@@ -3273,7 +3261,7 @@ void ShutDown(const char* cInExitMessage)
         ResourceManager::Close();
         AppExit();
         timeEndPeriod(1);
-        bInShutDown = false;
+        __inside__ = false;
         exit(0);
     }
 }
@@ -3648,14 +3636,17 @@ DC_ADDRESS(0x0e44f0, 0x40)
 MAC_ADDRESS(0x115edc, 0x8c)
 void MemError()
 {
-    if (!g_inMemError) {
-        g_inMemError = 1;
+    DATA(0x0069958e)
+    static unsigned char __inside__ = 0;
+
+    if (!__inside__) {
+        __inside__ = 1;
         sprintf(gText,
             DATA_COMPGEN(0x0067f694, memErrorFormat,
                 "\n%s\n\nHeroes III encountered an error\n\n"),
             GameText->GetText(GENERAL_TEXT_OUT_OF_MEMORY));
         ShutDown(gText);
-        g_inMemError = 0;
+        __inside__ = 0;
     }
 }
 

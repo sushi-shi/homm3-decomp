@@ -82,7 +82,7 @@ extern int lastDiff;
 // references the same addresses initialized and owned by
 // singleselectionwindow.obj, which proves external rather than file linkage.
 extern const char* TurnDurations[11];
-extern int g_difficultyRatingPercent[5];
+extern unsigned long difficultyRating[5];
 // Starting-bonus labels shared by the selection window and the Complete-only
 // scenario-info row renderer. No source symbol survives for the retail table.
 

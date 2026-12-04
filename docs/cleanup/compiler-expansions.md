@@ -31,7 +31,7 @@ review against Dreamcast and Mac, not proof.
 | delete | explicit destructor call | 2 | Editor `TArray` placement-destroy (`p->~T()`): container code. Loki ObjectSprites 0x81771da invokes the vector destructor on 0x8509690 and 0x81771ee calls placement new on the same address. Both source operations are explicit. |
 | delete | `::operator delete(buf)` | 17 | Ten releases now use the unsigned-byte array owned by the player address or a compound-address builder. Seven raw releases remain at the SDK descriptor and untyped player/group-data interfaces. |
 | guard | `if (!(g & 1)) { g \|= 1; ... }` | 0 | The 88 VC6 guards in the tree are `DATA_COMPGEN_GUARD` claims on local statics (lane N2 converted philai's `iLastFrameRateTimer`). |
-| guard | `if (!flag) { flag = 1; ... }` | 11 | Real program flags: re-entrancy (`gbInPollSound`, `bInShutDown`, `g_inMemError`), lazy loads (`loadBar`, `mainBack`, editor cursors and clipboard format), `g_coInitialized`, `lastActiveUpdate`, `g_tavernHero`. |
+| guard | `if (!flag) { flag = 1; ... }` | 11 | Real program flags: re-entrancy (`gbInPollSound` and the `__inside__` statics in `ShutDown` and `MemError`), lazy loads (`loadBar`, `mainBack`, editor cursors and clipboard format), `g_coInitialized`, `lastActiveUpdate`, `g_tavernHero`. |
 | ctor | vftable/`__vfptr` stores, `memset(this)`, constructor calls as statements | 0 | The 156 `vtable` mentions are comments. |
 | ctor | init helper called from a constructor | 37 | Native: Dreamcast calls the same helper after the base constructor (bitmapBorder: `border::border()` then `border::initialize`). |
 | copy | `memcpy(a, b, sizeof ...)` | 70 | Arrays and buffer (de)serialization are natural. 4 int-to-enum puns and 5 whole-object copies rewritten (below). |

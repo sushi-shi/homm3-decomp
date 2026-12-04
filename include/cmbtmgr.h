@@ -332,6 +332,7 @@ public:
     // ?moatCell@combatManager@@2QBEB): the moat column of each row, one hex
     // left of wallCell (0x63bce8), and the Fortress's second ring one hex
     // further left (0x63bcf4).
+    static const unsigned char leftCell[11];
     static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
     static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
 
@@ -1956,11 +1957,6 @@ extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];
 extern const int g_moatDamage[];
 
 extern const char* g_moatDamageMessages[kNumTownTypes];
-
-// The thirty-two hexes two facing boats occupy, at .rdata 0x63d368.
-DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
-
-// Rectangles built by the retail static initializers at 0x4626a0..0x462759.
 
 // Windows fixed-viewport implementations. CE drawing.cpp:513/514 forwards
 // a by-value extent to the four-int UpdateCombatArea (dc 0x83ec0/0x83ee8).

@@ -44,10 +44,6 @@ DATA(0x00684b48) THeroID TSpellbookWindow::LastHero = eHeroNone;
 // both retain it across spellbook instances.
 DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
 
-// Dreamcast names this source-private rollover cache `lastIMHoverID`.
-// Complete's sole two references are both in WindowHandler.
-DATA(0x00684b4c) static int g_lastImHoverId = -1;
-
 // Complete indexes this four-pointer table directly, unlike the pointer
 // form attested for Dreamcast's gSecondarySkillLevels.
 // The positive mastery branch reads the three abbreviated labels owned by
@@ -766,10 +762,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
             }
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        DATA(0x00684b4c) static int lastHoverId = -1;
         int id = findWidget(msg.mouseX, msg.mouseY);
-        if (id != g_lastImHoverId) {
+        if (id != lastHoverId) {
             std::string rollover;
-            g_lastImHoverId = id;
+            lastHoverId = id;
             if (id != -1) {
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {

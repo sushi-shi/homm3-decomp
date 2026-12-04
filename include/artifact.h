@@ -170,10 +170,8 @@ extern const type_artifact blacksmithArtifactType[];
 
 // Four signed primary-skill deltas per artifact (hero.cpp defines it: it
 // opens hero.obj's .rdata). remove_artifact walks all
-// 144 rows when dismantling a combination; the adjacent address is a real
-// retail data symbol and is used as the pointer-loop bound.
+// 144 rows when dismantling a combination. The one-past-end address
+// coincides with the start of GetLuck's separate luck_bonus table.
 extern const signed char g_artifactPrimarySkillBonuses[][4];
-DATA(0x0063e998)
-extern const signed char g_artifactPrimarySkillBonusesEnd[];
 
 #endif  /* HOMM3_ARTIFACT_H */

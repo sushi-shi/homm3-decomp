@@ -1409,17 +1409,17 @@ int game::SavePlayerData(TAbstractFile* outfile)
 }
 
 // E:\gamedcs\game.cpp:1698
-// Original LoadTownPool; uchar_buffer -> townCount. Complete passes the save
+// Dreamcast names the serialized count uchar_buffer. Complete passes the save
 // version to town::load. DC returns the element error unchanged, while the
 // game::Load caller maps any negative result to -1.
 MAC_ADDRESS(0x0cd368, 0xb4)
 int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
 {
-    unsigned char townCount;
-    int count = readValue(infile, townCount);
-    if (count < sizeof(townCount))
+    unsigned char uchar_buffer;
+    int count = readValue(infile, uchar_buffer);
+    if (count < sizeof(uchar_buffer))
         return -1;
-    townPool.resize(townCount);
+    townPool.resize(uchar_buffer);
     for (int x = 0; x < townPool.size(); ++x) {
         int err = townPool[x].load(infile, saveVersion);
         if (err < 0)
@@ -1429,14 +1429,14 @@ int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
 }
 
 // E:\gamedcs\game.cpp:1722
-// Original SaveTownPool; uchar_buffer -> townCount. Inlined in game::Save.
+// Dreamcast names the serialized count uchar_buffer. Inlined in game::Save.
 DC_ADDRESS(0x0a5af8, 0xa4)
 MAC_ADDRESS(0x0cd41c, 0xb8)
 int game::SaveTownPool(TAbstractFile* outfile)
 {
-    unsigned char townCount = townPool.size();
-    int count = outfile->write(&townCount, sizeof(townCount));
-    if (count < sizeof(townCount))
+    unsigned char uchar_buffer = townPool.size();
+    int count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
     for (int x = 0; x < townPool.size(); ++x) {
         int err = townPool[x].save(outfile);
@@ -2167,29 +2167,29 @@ int game::GetGarrisonId(int x, int y, int z)
 DC_ADDRESS(0x0a7320, 0xf2)
 void GenerateStandardFileName(char* cLongName, char* cRetName)
 {
-    char* period = strrchr(cLongName, '.');
-    if (!period) {
+    char* cPeriod = strrchr(cLongName, '.');
+    if (!cPeriod) {
         strcpy(cRetName, cLongName);
         return;
     }
-    *period = 0;
-    int charCount = 0;
-    int length = strlen(cLongName);
-    for (int i = 0; i < length; ++i) {
-        char current = cLongName[i];
-        current = toupper(current);
-        if ((current >= 'A' && current <= 'Z')
-            || (current >= '0' && current <= '9') || current == '_') {
-            cRetName[charCount] = current;
-            ++charCount;
+    *cPeriod = 0;
+    int iCharCtr = 0;
+    int iLen = strlen(cLongName);
+    for (int i = 0; i < iLen; ++i) {
+        char cCur = cLongName[i];
+        cCur = toupper(cCur);
+        if ((cCur >= 'A' && cCur <= 'Z')
+            || (cCur >= '0' && cCur <= '9') || cCur == '_') {
+            cRetName[iCharCtr] = cCur;
+            ++iCharCtr;
         }
         // DC line2482 assigns 999 to i (literal pool0xa74b2), then the
-        // ordinary for increment and length test finish the short-name scan.
-        if (charCount >= 8)
+        // ordinary for increment and iLen test finish the short-name scan.
+        if (iCharCtr >= 8)
             i = 999;
     }
-    *period = '.';
-    strcpy(cRetName + charCount, period);
+    *cPeriod = '.';
+    strcpy(cRetName + iCharCtr, cPeriod);
 }
 
 VA(0x004bbb60, 0xBB)

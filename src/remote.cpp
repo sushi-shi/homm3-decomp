@@ -52,20 +52,19 @@ VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, logFile)
 DATA(0x0069d608) CNetPlayerInfo gsThisNetPlayerInfo;
 DATA(0x0069d630) CTurnDuration g_turnDuration;
 
-// DPSD's recursion guard. Dreamcast publishes this compiland-local byte as
-// `__inside__`; retail's two inlined error paths fix it at 0x69d814.
-DATA(0x0069d814) static unsigned char g_inside;
-
 // E:\gamedcs\remote.cpp:102 - Dreamcast retains this as an out-of-line
 // helper; inlined at both call sites in InitConnection (three beeps, a
 // 200-byte local error buffer and a recursion guard).
 DC_ADDRESS(0x11b8c4, 0x7a)
 void DPSD(int iDPErr, char* cFile, int iLine)
 {
-    if (g_inside)
+    DATA(0x0069d814)
+    static unsigned char __inside__;
+
+    if (__inside__)
         return;
 
-    g_inside = 1;
+    __inside__ = 1;
     char cTemp[200];
     if (!pDPlay)
         strcpy(cTemp,
@@ -82,7 +81,7 @@ void DPSD(int iDPErr, char* cFile, int iLine)
                          "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d"),
             cTemp, cFile, iLine);
     ShutDown(gText);
-    g_inside = 0;
+    __inside__ = 0;
 }
 
 VA(0x005522d0, 0x1E)
@@ -1707,7 +1706,7 @@ void DestroyMsg(CNetMsg* pNetMsg)
 // (const wchar_t[73] on CE) and cEXECUTABLE_NAME (const char[12]); retail
 // holds the registry key, the Windows-only .icd name and the executable
 // name as consecutive .rdata arrays at 0x640ca0/0x640cec/0x640cf8.
-DATA(0x00640ca0) static const char g_dplayRegistryKey[] =
+DATA(0x00640ca0) static const char cDPLAY_REGISTRY_KEY[] =
     "SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III";
 DATA(0x00640cec) static const char g_icdName[] = "Heroes3.icd";
 DATA(0x00640cf8) static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
@@ -1730,7 +1729,7 @@ bool TestIfLobbyLaunched()
     if (!pDPlay)
         return false;
 
-    const char* registryKey = g_dplayRegistryKey;
+    const char* registryKey = cDPLAY_REGISTRY_KEY;
     if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, registryKey, 0, KEY_READ, &key)
         == ERROR_SUCCESS) {
         RegCloseKey(key);

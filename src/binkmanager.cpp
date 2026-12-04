@@ -27,17 +27,17 @@ BINKSUMMARY BinkSummary;
 // with 0x694ca8, publishes frame changes through 0x694ce0, and gates active
 // playback with 0x694d5c. The latter is distinct from the playingBINK object.
 DATA(0x00694ca0)
-int BinkManager::g_surfaceType;
+int BinkManager::SurfaceType;
 DATA(0x00694ca8)
-bool BinkManager::g_updateScreen;
+bool BinkManager::updateScreen;
 DATA(0x00694ce0)
-bool BinkManager::g_needsUpdate;
+bool BinkManager::needsUpdate;
 DATA(0x00694d5c)
-bool BinkManager::g_playingBinkActive;
+bool BinkManager::PlayingBink;
 
 // DC file-static bBinkSound; retail OpenBink writes this sound-enable gate.
 DATA(0x00694d58)
-static int g_binkSound;
+static int bBinkSound;
 
 // Dreamcast BinkManager::playingBINK, type BinkManagerStruct (48 bytes).
 DATA(0x00694cb0)
@@ -125,12 +125,12 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
 {
     if (gbNoSound == 0 && gpSoundManager->ds != NULL
         && gConfig.soundOn != 0)
-        g_binkSound = 1;
+        bBinkSound = 1;
     else
-        g_binkSound = 0;
+        bBinkSound = 0;
 
     VideoClose();
-    g_surfaceType = BinkDDSurfaceType(lpBackBuffer);
+    SurfaceType = BinkDDSurfaceType(lpBackBuffer);
     playingBINK.id = id;
     playingBINK.paused = 0;
 
@@ -151,7 +151,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
         return;
     }
 
-    g_updateScreen = useDirtyRects;
+    updateScreen = useDirtyRects;
     if (w <= 0)
         w = playingBINK.bink->Width;
     if (h <= 0)
@@ -164,7 +164,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     playingBINK.screen = gpWindowManager->screenBitmap->GetMap(x, y);
     playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
     playingBINK.height = gpWindowManager->screenBitmap->GetHeight();
-    g_playingBinkActive = true;
+    PlayingBink = true;
 }
 
 // smackmgr.cpp's VideoDrawCurrentFrame uses this namespace-qualified call.
@@ -174,16 +174,16 @@ DC_ADDRESS(0x050a88, 0x4)
 MAC_ADDRESS(0x25d848, 0xe8)
 void BinkManager::DrawCurrentBinkFrame()
 {
-    if (playingBINK.bink && g_playingBinkActive) {
+    if (playingBINK.bink && PlayingBink) {
         if (playingBINK.bink->FrameNum == 1)
             BinkDoFrame(playingBINK.bink);
         BinkCopyToBuffer(playingBINK.bink, playingBINK.screen,
-            playingBINK.pitch, playingBINK.height, 0, 0, g_surfaceType);
-    } else if (playingBINK.bink2 && g_playingBinkActive) {
+            playingBINK.pitch, playingBINK.height, 0, 0, SurfaceType);
+    } else if (playingBINK.bink2 && PlayingBink) {
         if (playingBINK.bink2->FrameNum == 1)
             BinkDoFrame(playingBINK.bink2);
         BinkCopyToBuffer(playingBINK.bink2, playingBINK.screen,
-            playingBINK.pitch, playingBINK.height, 0, 0, g_surfaceType);
+            playingBINK.pitch, playingBINK.height, 0, 0, SurfaceType);
     }
 }
 
@@ -196,7 +196,7 @@ void BinkManager::RestartBink()
         BinkGoto(playingBINK.bink, 1, 1);
         BinkDoFrame(playingBINK.bink);
         BinkCopyToBuffer(playingBINK.bink, playingBINK.screen, playingBINK.pitch, playingBINK.height,
-                          0, 0, g_surfaceType);
+                          0, 0, SurfaceType);
     }
 }
 
@@ -212,15 +212,15 @@ void BinkManager::NextBinkFrame()
     HBINK video = playingBINK.bink;
     if (!video)
         video = playingBINK.bink2;
-    g_needsUpdate = video && g_playingBinkActive && !BinkWait(video);
-    if (!g_needsUpdate)
+    needsUpdate = video && PlayingBink && !BinkWait(video);
+    if (!needsUpdate)
         return;
     if (playingBINK.paused)
         return;
 
     BinkDoFrame(video);
     BinkCopyToBuffer(video, playingBINK.screen, playingBINK.pitch, playingBINK.height, 0, 0,
-                      g_surfaceType);
+                      SurfaceType);
 
     if (video->FrameNum == video->Frames) {
         if (playingBINK.loop) {
@@ -235,7 +235,7 @@ void BinkManager::NextBinkFrame()
                     BinkDoFrame(video);
                     BinkCopyToBuffer(video, playingBINK.screen,
                         playingBINK.pitch, playingBINK.height, 0, 0,
-                        g_surfaceType);
+                        SurfaceType);
                     gpWindowManager->FadeScreen(0, 4, 0);
                 }
             } else {
@@ -253,7 +253,7 @@ void BinkManager::NextBinkFrame()
     } else {
         BinkNextFrame(video);
     }
-    if (g_updateScreen)
+    if (updateScreen)
         VideoDrawRects();
 }
 
@@ -274,8 +274,8 @@ void BinkManager::CloseBink()
     playingBINK.bink2 = NULL;
     playingBINK.bink = NULL;
     playingBINK.paused = 0;
-    g_playingBinkActive = false;
-    g_needsUpdate = false;
+    PlayingBink = false;
+    needsUpdate = false;
 }
 
 // E:\gamedcs\binkmanager.cpp:376 is a platform stub.
@@ -295,7 +295,7 @@ int BinkManager::PlayBink(int id, int x, int y, int w, int h)
     gpSoundManager->m_playSounds = 1;
     unsigned char result = playBinkCore(id, x, y, w, h);
     playingBINK.paused = 0;
-    g_playingBinkActive = false;
+    PlayingBink = false;
     return result;
 }
 

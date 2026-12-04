@@ -48,9 +48,9 @@
 // AdventureEventText, RandomSignText, gArtifactEvent, ArtifactEventText and
 // cRandomSignText (`?cRandomSignText@@3PAPBDA`).
 DATA(0x00696a18) const TTextResource* AdventureEventText;
-DATA(0x00696a1c) TTextResource* g_randomSignTextResource;
+DATA(0x00696a1c) const TTextResource* RandomSignText;
 DATA(0x00696a2c) const char* gArtifactEvent[kNumArtifacts];
-DATA(0x00696c70) TTextResource* g_artifactEventTextResource;
+DATA(0x00696c70) const TTextResource* ArtifactEventText;
 DATA(0x00696c74) const char* cRandomSignText[25];
 
 VA(0x0049e0e0, 0x15)
@@ -70,12 +70,12 @@ DC_ADDRESS(0x0902b0, 0x4a)
 MAC_ADDRESS(0x0a93b0, 0xa0)
 bool InitializeArtifactEventText()
 {
-    g_artifactEventTextResource = ResourceManager::GetText(
+    ArtifactEventText = ResourceManager::GetText(
         DATA_COMPGEN(0x00677720, artEventTextName, "artevent.txt"));
-    if (!g_artifactEventTextResource)
+    if (!ArtifactEventText)
         return false;
     for (int i = 0; i < kNumArtifacts; i++)
-        gArtifactEvent[i] = g_artifactEventTextResource->GetText(i);
+        gArtifactEvent[i] = ArtifactEventText->GetText(i);
     return true;
 }
 
@@ -84,12 +84,12 @@ DC_ADDRESS(0x0902fc, 0x4a)
 MAC_ADDRESS(0x0a9450, 0xa0)
 bool InitializeRandomSignText()
 {
-    g_randomSignTextResource = ResourceManager::GetText(
+    RandomSignText = ResourceManager::GetText(
         DATA_COMPGEN(0x00677730, randomSignTextName, "randsign.txt"));
-    if (!g_randomSignTextResource)
+    if (!RandomSignText)
         return false;
     for (int i = 0; i < 25; i++)
-        cRandomSignText[i] = g_randomSignTextResource->GetText(i);
+        cRandomSignText[i] = RandomSignText->GetText(i);
     return true;
 }
 

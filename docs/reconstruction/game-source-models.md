@@ -1664,7 +1664,7 @@ CUR; their historical 92.9245% and 100% peaks remain available.
 All seven admitted Bink functions now match retail. Restoring the canonical
 playback aggregate and operation order closes PlayBink; the reviewed Windows
 sound-service visibility restores GetBinkFilePtr's retained calls. Publishing
-the readiness predicate in the actual `g_needsUpdate` byte closes NextBinkFrame's
+the readiness predicate in the actual `BinkManager::needsUpdate` byte closes NextBinkFrame's
 idle-return and shared-epilogue layout (see behavior-catalog D5). The pump
 search generator and disposable behavioral fixtures are retired; Git retains
 the earlier experiments. The unlocated three-argument DC `SetPixelFormat`

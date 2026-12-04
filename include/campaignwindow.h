@@ -148,6 +148,6 @@ extern THelpText gCampaignWindowHelp[24];
 // id - CAMPAIGN_FIRST_ID - the constant-folded form of a twenty-entry
 // table that starts immediately after the 0x66cad8 hover latch
 // (campaignwindow.cpp claims it at 0x66cadc).
-extern const char* g_campaignFileNames[20];
+extern char* campaignMapNames[20];
 
 #endif  /* HOMM3_CAMPAIGNWINDOW_H */

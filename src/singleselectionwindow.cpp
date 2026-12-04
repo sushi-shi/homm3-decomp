@@ -68,8 +68,9 @@ DATA(0x0069fc2c) char saved_game_filename[351];
 
 // The five per-difficulty score ratings DrawBasicMapInfo formats as
 // "%d%%" - .data (non-const in retail), values read from the image.
-// External linkage is retail-proven by scenarioinfo.obj's rating label.
-DATA(0x00683440) int g_difficultyRatingPercent[5] = {
+// DC publishes difficultyRating as unsigned long elements. All five
+// weights match the array read by scenarioinfo.obj's rating label.
+DATA(0x00683440) unsigned long difficultyRating[5] = {
     80, 100, 130, 160, 200
 };
 // Dreamcast names the selected row's difficulty mirror `lastDiff`.
@@ -597,7 +598,7 @@ void BackupGameHeaders(game* dest, game* src)
 
 // Dreamcast names both globals in this TU. Retail independently fixes their
 // addresses through every CreateEvent/_beginthreadex and stop-path reference.
-DATA(0x0069fdcc) HANDLE g_mouseThread;
+DATA(0x0069fdcc) HANDLE hMouseThread;
 DATA(0x0069fdd0) HANDLE hEndMouseThreadEvent;
 
 VA(0x00577740, 0x4E)
@@ -605,7 +606,7 @@ DC_ADDRESS(0x12fd68, 0x4e)
 unsigned __stdcall ProcessMouse(void* nothing)
 {
     while (WaitForSingleObject(hEndMouseThreadEvent, 41) == WAIT_TIMEOUT &&
-           !g_shutDownDone)
+           !bInShutDown)
         gpMouseManager->CheckUpdate();
     _endthreadex(0);
     return 0;
@@ -618,14 +619,14 @@ void StartMouseThread()
 {
     unsigned threadId;
 
-    if (!g_mouseThread) {
+    if (!hMouseThread) {
         gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         hEndMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
         if (hEndMouseThreadEvent) {
             gpSoundManager->service_sounds();
-            g_mouseThread = (HANDLE)_beginthreadex(
+            hMouseThread = (HANDLE)_beginthreadex(
                 NULL, 0, ProcessMouse, NULL, 0, &threadId);
-            if (!g_mouseThread) {
+            if (!hMouseThread) {
                 CloseHandle(hEndMouseThreadEvent);
                 hEndMouseThreadEvent = NULL;
             }
@@ -640,11 +641,11 @@ DC_ADDRESS(0x12fdd4, 0x1c)
 MAC_ADDRESS(0x16e358, 0x30)
 void StopMouseThread()
 {
-    if (g_mouseThread) {
+    if (hMouseThread) {
         SetEvent(hEndMouseThreadEvent);
-        WaitForSingleObject(g_mouseThread, INFINITE);
-        CloseHandle(g_mouseThread);
-        g_mouseThread = NULL;
+        WaitForSingleObject(hMouseThread, INFINITE);
+        CloseHandle(hMouseThread);
+        hMouseThread = NULL;
         CloseHandle(hEndMouseThreadEvent);
         hEndMouseThreadEvent = NULL;
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -1156,10 +1157,6 @@ DATA(0x0069fd90) bool campaignMode;
 // Descriptive name: list population, scrolling and slider resolution use
 // this row count (18 normally, 16 in the alternate layout).
 DATA(0x0069fdc8) static int g_scenarioListVisibleRows;
-// Dreamcast's handler declares a second static lastIMHoverID; retail keeps
-// its -1 cell directly before the handler's live hover ID; no code reads it. The
-// distinct file-scope name is invented.
-DATA(0x0068346c) static int g_otherImHoverId = -1;
 
 // E:\gamedcs\singleselectionwindow.cpp:773
 class CBadVersionMsg : public CNetMsg {
@@ -4483,7 +4480,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     char ratingBuf[256];
     sprintf(ratingBuf, DATA_COMPGEN(0x006831e4, percentFormat, "%d%%"),
-            g_difficultyRatingPercent[gpGame->sSetup.difficulty]);
+            difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(ratingBuf,
         gpWindowManager->screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (chatShowing != 0)
@@ -6113,7 +6110,8 @@ DC_ADDRESS(0x13ebc0, 0xb86)
 MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandler override; cf sibling THeroScreenWindow slot9 WindowHandler) + fingerprint w2.43
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
-    DATA(0x00683470) static int lastIMHoverID = -1;
+    // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
+    DATA(0x0068346c) static int lastIMHoverID = -1;
 
     unsigned char redraw = 0;
     PollSound();
@@ -6221,6 +6219,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
             if (msg.codeX == widget::WIDGET_DESELECT)
                 OnWidgetDeselect(&msg, &redraw, 0);
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+            DATA(0x00683470) static int lastIMHoverID = -1;
             int id = findWidget(msg.mouseX, msg.mouseY);
             if (id != lastIMHoverID) {
                 if (id >= HERO_POSITION_1_ID && id <= HERO_POSITION_8_ID) {

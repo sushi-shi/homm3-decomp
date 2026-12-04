@@ -70,7 +70,7 @@ SIZE(CampaignScenarioInfo, 0x14);
 
 // The campaign ordinal, SCampaign::iCurrentCampaign. TCampaignWindow
 // selects a built-in campaign by its index into campaignwindow.cpp's
-// g_campaignFileNames (retail .data 0x66cadc), and the members are named
+// campaignMapNames (retail .data 0x66cadc), and the members are named
 // after those files: Restoration of Erathia's seven (0..6), Armageddon's
 // Blade's six (7..12) and Shadow of Death's seven (13..19), the split
 // TCampaignWindow's pages and the save list's version icons follow.

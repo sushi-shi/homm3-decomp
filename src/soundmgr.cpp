@@ -27,7 +27,8 @@ DATA(0x00684ab8) SoundChannelRange SCS[4] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
 };
 // Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00684ae8) const char* g_terrainMusic[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
+// DC ambientFile contains the same nine terrain music names in order.
+DATA(0x00684ae8) char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
 // Shared Miles state. All handles and playback flags begin cleared.
 // Dreamcast ModifySample stores a dword per slot at iLastVolume (0x14b3fc).
 // Complete stores a short at 0x599fef and restores it in AdjustSoundVolumes.
@@ -500,7 +501,7 @@ MAC_ADDRESS(0x218d0c, 0x48)
 void soundManager::SwitchAmbientMusic(int newMusicFileId)
 {
     if (newMusicFileId >= 2 && newMusicFileId <= 10)
-        StartMP3(g_terrainMusic[newMusicFileId - 2], 0, 0);
+        StartMP3(ambientFile[newMusicFileId - 2], 0, 0);
 }
 
 VA(0x0059a210, 0x1DB)
@@ -566,7 +567,7 @@ void ClearMemSample(SAMPLE2 sample2)
 {
     if (!sample2.resSample)
         return;
-    if (g_shutDownDone)
+    if (bInShutDown)
         return;
     // soundManager::StopSample on the global, written out: guard trio,
     // section, AIL_end_sample, section.
@@ -637,7 +638,7 @@ void launch_sample(const char* sample_name, int max_time, int channel)
     launched->m_sample2.playSample =
         gpSoundManager->MemorySample(launched->m_sample2.resSample);
     gpSoundManager->service_sounds();
-    if (!g_shutDownDone)
+    if (!bInShutDown)
         _beginthread(waitEndSampleThread, 0, launched);
 }
 
@@ -654,7 +655,7 @@ void __cdecl waitEndSampleThread(void* arglist)
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
     int elapsed = 0;
     if (launched->m_sample2.playSample) {
-        while (!g_shutDownDone && gpSoundManager->getSampleInfo(
+        while (!bInShutDown && gpSoundManager->getSampleInfo(
                    launched->m_sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
                && elapsed < launched->m_maxTime) {
             Sleep(100);
@@ -682,7 +683,7 @@ void soundManager::service_sounds()
     HSTREAM stream = MP3stream;
     if (stream) {
         if (gpSoundManager->MP3Playing) {
-            if (!g_shutDownDone)
+            if (!bInShutDown)
                 AIL_service_stream(stream, 1);
         }
     }
@@ -730,7 +731,7 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
 
     gpSoundManager->ThreadStopMP3();
     EnterCriticalSection(&gpSoundManager->section_sound_call);
-    if (!g_shutDownDone && MP3stream)
+    if (!bInShutDown && MP3stream)
         AIL_close_stream(MP3stream);
     MP3stream = NULL;
     LeaveCriticalSection(&gpSoundManager->section_sound_call);
@@ -751,11 +752,11 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
     waitingStream[0] = 0;
     LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 
-    if (volume && !g_shutDownDone) {
+    if (volume && !bInShutDown) {
         gpSoundManager->MP3Playing = 1;
         EnterCriticalSection(&gpSoundManager->section_sound_call);
         MP3stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
-        if (MP3stream && !g_shutDownDone && gbForegroundApp) {
+        if (MP3stream && !bInShutDown && gbForegroundApp) {
             AIL_set_stream_volume(
                 MP3stream, currentLoop ? volume : 0);
             AIL_set_stream_loop_count(MP3stream, currentLoop);
@@ -765,13 +766,13 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
                 restoreStreamPosition();
             }
 
-            if (!g_shutDownDone)
+            if (!bInShutDown)
                 AIL_start_stream(MP3stream);
 
             if (!currentLoop) {
                 float currentVolume = 0.0f;
                 for (int step = 1; step < 10; ++step) {
-                    if (g_shutDownDone)
+                    if (bInShutDown)
                         break;
                     currentVolume += static_cast<float>(volume) / 10.0f;
                     AIL_set_stream_volume(
@@ -780,7 +781,7 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
                     Sleep(100);
                     EnterCriticalSection(&gpSoundManager->section_sound_call);
                 }
-                if (!g_shutDownDone)
+                if (!bInShutDown)
                     AIL_set_stream_volume(MP3stream, volume);
             }
         }
@@ -799,7 +800,7 @@ MAC_ADDRESS(0x219288, 0xf0)
 void soundManager::ResumeStream()
 {
     EnterCriticalSection(&section_MP3_name_change);
-    if (currentStream[0] == 0 || g_shutDownDone) {
+    if (currentStream[0] == 0 || bInShutDown) {
         LeaveCriticalSection(&section_MP3_name_change);
         return;
     }
@@ -809,7 +810,7 @@ void soundManager::ResumeStream()
     EnterCriticalSection(&section_sound_call);
     AIL_serve();
     LeaveCriticalSection(&section_sound_call);
-    if (g_shutDownDone)
+    if (bInShutDown)
         return;
     _beginthread(ProcessStopAndPlayMP3, 0, NULL);
 }
@@ -850,7 +851,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, unsigned char b
             AIL_serve();
             Sleep(1);
             LeaveCriticalSection(&section_sound_call);
-            if (g_shutDownDone)
+            if (bInShutDown)
                 return;
             _beginthread(ProcessStopAndPlayMP3, 0, NULL);
         }
@@ -869,7 +870,7 @@ void soundManager::StopMP3()
     if (MP3stream && AIL_stream_status(MP3stream) == SMP_PLAYING) {
         AIL_serve();
         Sleep(5);
-        if (!g_shutDownDone)
+        if (!bInShutDown)
             _beginthread(ProcessMP3Stop, 0, NULL);
     }
     LeaveCriticalSection(&section_sound_call);
@@ -908,7 +909,7 @@ void soundManager::ThreadStopMP3()
 {
     EnterCriticalSection(&section_MP3_change);
     EnterCriticalSection(&section_sound_call);
-    if (MP3stream && MP3Playing && !g_shutDownDone) {
+    if (MP3stream && MP3Playing && !bInShutDown) {
         saveStreamPosition();
 
         float originalVolume =
@@ -916,7 +917,7 @@ void soundManager::ThreadStopMP3()
         if (originalVolume != 0.0f) {
             float currentVolume = originalVolume;
             for (int step = 1; step < 10; ++step) {
-                if (g_shutDownDone)
+                if (bInShutDown)
                     break;
                 currentVolume -= originalVolume / 10.0f;
                 AIL_set_stream_volume(
@@ -926,7 +927,7 @@ void soundManager::ThreadStopMP3()
                 EnterCriticalSection(&section_sound_call);
             }
         }
-        if (!g_shutDownDone)
+        if (!bInShutDown)
             AIL_pause_stream(MP3stream, 1);
     }
     MP3Playing = 0;

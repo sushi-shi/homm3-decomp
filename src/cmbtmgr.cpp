@@ -78,7 +78,8 @@ DATA(0x0063bd00) const unsigned char wallCell[11] = { 12, 29, 45, 62, 78, 96, 11
 // per grid row, stride 17) at 0x63bd0c. No retail instruction or datum
 // references it (external linkage keeps it emitted, as in retail); the name
 // is descriptive, not recovered.
-DATA(0x0063bd0c) extern const unsigned char g_firstColumnHexes[11] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
+// DC combatManager::leftCell contains the same eleven left-edge hex indices.
+DATA(0x0063bd0c) const unsigned char combatManager::leftCell[11] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
 DATA(0x0063bd18) const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
 DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] = {
     { { "CH00.DEF", 92, 67, 5 }, { "CH01.DEF", 94, 54, 5 } },

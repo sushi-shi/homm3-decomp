@@ -181,7 +181,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             PostQuitMessage(0);
             // fall through
         case WM_QUIT:
-            if (!g_shutDownDone)
+            if (!bInShutDown)
                 ShutDown(NULL);
             return 0;
         case WM_ACTIVATEAPP: {
@@ -477,7 +477,10 @@ DATA(0x00699598)
 RECT g_appWindowRect;
 
 DATA(0x00699608)
-unsigned char g_shutDownDone;
+// DC ?bInShutDown@@3_NA at 0x1cbbfc. ShutDown sets its global
+// after testing its private __inside__ latch; AppWndProc and the sound
+// routines also inspect this shared flag in both versions.
+bool bInShutDown;
 
 DATA(0x00699609)
 unsigned char g_appDeactivated;

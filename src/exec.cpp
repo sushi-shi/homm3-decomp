@@ -44,7 +44,7 @@ DC_ADDRESS(0x09e594, 0xd8)
 MAC_ADDRESS(0x0c3a04, 0xf0)
 void executive::ShutDownSystem()
 {
-    g_shutDownDone = 1;
+    bInShutDown = true;
     gpSoundManager->Close();
     EarlyShutDownSystem();
 

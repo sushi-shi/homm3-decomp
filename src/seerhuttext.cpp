@@ -17,7 +17,7 @@
 // Retail runs this table's initializer (0x56bd90) ahead of the
 // constructor at 0x56bde0, and the other table's (0x56c030) and the
 // name list's (0x56c080) behind the destructor at 0x56bf30.
-DATA(0x0069f0e8) TSeerHutTextColumn g_seerHutTextB[3];
+DATA(0x0069f0e8) TSeerHutTextColumn g_seerHutTextColumns[3];
 
 VA_COMPGEN(0x0056bde0, 0x5A, CLASS_CTOR, TSeerHutTextColumn)
 
@@ -27,12 +27,12 @@ VA_COMPGEN(0x0056bed0, 0x56, CLASS_CTOR, TSeerHutQuestText)
 
 VA_COMPGEN(0x0056bf30, 0xF4, IMPLICIT_DTOR, TSeerHutQuestText)
 
-DATA(0x0069e728) TSeerHutTextColumn g_seerHutTextA[3];
+DATA(0x0069e728) TSeerHutTextColumn g_questGuardTextColumns[3];
 // Initial contents recovered from the pinned Complete image.
 // The quest readers use 52 contiguous strings per column; the loader's
-// aggregate owns their construction. Retail cells point to B and A, in that order.
-DATA(0x0068320c) const TSeerHutTextColumn* g_questTextA = g_seerHutTextB;
-DATA(0x00683210) const TSeerHutTextColumn* g_questTextB = g_seerHutTextA;
+// aggregate owns their construction. The two cells point to the seer-hut columns and quest-guard columns.
+DATA(0x0068320c) const TSeerHutTextColumn* g_seerHutQuestText = g_seerHutTextColumns;
+DATA(0x00683210) const TSeerHutTextColumn* g_questGuardText = g_questGuardTextColumns;
 
 DATA(0x0069faa8) std::vector<std::string> g_seerHutNames;
 
@@ -89,8 +89,8 @@ bool InitializeSeerHutText()
         return false;
 
     for (int c = 0; c < 3; ++c) {
-        loadSeerHutTextColumn(sheet, &g_seerHutTextB[c], c + 1);
-        loadSeerHutTextColumn(sheet, &g_seerHutTextA[c], c + 4);
+        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[c], c + 1);
+        loadSeerHutTextColumn(sheet, &g_questGuardTextColumns[c], c + 4);
     }
 
     for (int row = 50; row < sheet->GetNumberOfRows(); ++row) {

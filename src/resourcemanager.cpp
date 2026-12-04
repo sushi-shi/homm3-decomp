@@ -231,29 +231,29 @@ VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
 // Retail CRT 0x559320 supplies these twelve read-only lists and their
 // counts. LOD indices address g_resourceLodSlots; sound indices address
 // g_soundHeaderDescriptors. Context numbers follow g_installedGameContext.
-DATA(0x00641028) static const int g_context0Sprites[2] = { 5, 1 };
-DATA(0x00641030) static const int g_context0Bitmaps[2] = { 4, 0 };
-DATA(0x00641038) static const int g_context0Sounds[2] = { 1, 0 };
-DATA(0x00641040) static const int g_context1Sprites[3] = { 7, 3, 1 };
-DATA(0x0064104c) static const int g_context1Bitmaps[3] = { 6, 2, 0 };
-DATA(0x00641058) static const int g_context1Sounds[3] = { 2, 1, 0 };
-DATA(0x00641064) static const int g_context2Sprites[1] = { 1 };
-DATA(0x00641068) static const int g_context2Bitmaps[1] = { 0 };
-DATA(0x0064106c) static const int g_context2Sounds[2] = { 1, 0 };
-DATA(0x00641074) static const int g_context3Sprites[2] = { 1, 3 };
-DATA(0x0064107c) static const int g_context3Bitmaps[2] = { 0, 2 };
-DATA(0x00641084) static const int g_context3Sounds[2] = { 1, 0 };
+DATA(0x00641028) static const int g_roeSpriteArchives[2] = { 5, 1 };
+DATA(0x00641030) static const int g_roeBitmapArchives[2] = { 4, 0 };
+DATA(0x00641038) static const int g_roeSoundArchives[2] = { 1, 0 };
+DATA(0x00641040) static const int g_abSpriteArchives[3] = { 7, 3, 1 };
+DATA(0x0064104c) static const int g_abBitmapArchives[3] = { 6, 2, 0 };
+DATA(0x00641058) static const int g_abSoundArchives[3] = { 2, 1, 0 };
+DATA(0x00641064) static const int g_sodSpriteArchives[1] = { 1 };
+DATA(0x00641068) static const int g_sodBitmapArchives[1] = { 0 };
+DATA(0x0064106c) static const int g_sodSoundArchives[2] = { 1, 0 };
+DATA(0x00641074) static const int g_completeSpriteArchives[2] = { 1, 3 };
+DATA(0x0064107c) static const int g_completeBitmapArchives[2] = { 0, 2 };
+DATA(0x00641084) static const int g_completeSoundArchives[2] = { 1, 0 };
 
 DATA(0x0069e538)
 TResourceArchiveContext g_resourceArchiveContexts[4] = {
-    TResourceArchiveContext(2, g_context0Sprites, 2, g_context0Bitmaps,
-                           2, g_context0Sounds),
-    TResourceArchiveContext(3, g_context1Sprites, 3, g_context1Bitmaps,
-                           3, g_context1Sounds),
-    TResourceArchiveContext(1, g_context2Sprites, 1, g_context2Bitmaps,
-                           2, g_context2Sounds),
-    TResourceArchiveContext(2, g_context3Sprites, 2, g_context3Bitmaps,
-                           2, g_context3Sounds)
+    TResourceArchiveContext(2, g_roeSpriteArchives, 2, g_roeBitmapArchives,
+                           2, g_roeSoundArchives),
+    TResourceArchiveContext(3, g_abSpriteArchives, 3, g_abBitmapArchives,
+                           3, g_abSoundArchives),
+    TResourceArchiveContext(1, g_sodSpriteArchives, 1, g_sodBitmapArchives,
+                           2, g_sodSoundArchives),
+    TResourceArchiveContext(2, g_completeSpriteArchives, 2, g_completeBitmapArchives,
+                           2, g_completeSoundArchives)
 };
 
 // The two tables' static initializers (h3maped InitLodFiles 0x4dacc0 and

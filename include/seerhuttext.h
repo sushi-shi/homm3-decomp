@@ -44,17 +44,16 @@ SIZE(TSeerHutTextColumn, 0x340);
 // entry point appends to. Their extents are byte-proven - they sit flush at
 // 0x69e728, 0x69f0e8 and 0x69faa8, exactly 3 * 0x340 apart - and the column
 // mapping is proven by the loader's own call pair, which feeds spreadsheet
-// columns 1..3 to the SECOND table and 4..6 to the first. The A/B spelling
-// is a house ordinal placeholder; the roles are proven, the names are not
-// attested anywhere.
-DATA(0x0069e728) extern TSeerHutTextColumn g_seerHutTextA[3];
-DATA(0x0069f0e8) extern TSeerHutTextColumn g_seerHutTextB[3];
+// columns 1..3 to the SECOND table and 4..6 to the first. type_quest::getTextColumn selects the first sheet group for
+// seer huts and the second for quest guards.
+DATA(0x0069e728) extern TSeerHutTextColumn g_questGuardTextColumns[3];
+DATA(0x0069f0e8) extern TSeerHutTextColumn g_seerHutTextColumns[3];
 DATA(0x0069faa8) extern std::vector<std::string> g_seerHutNames;
 
-// The quest readers' column pointers (seerhuttext.cpp): A points to
-// g_seerHutTextB and B to g_seerHutTextA.
-extern const TSeerHutTextColumn* g_questTextA;
-extern const TSeerHutTextColumn* g_questTextB;
+// type_quest::getTextColumn selects one of the two array pointers according
+// to the quest object's m_seerHut flag.
+extern const TSeerHutTextColumn* g_seerHutQuestText;
+extern const TSeerHutTextColumn* g_questGuardText;
 
 // Retail 0x56c120. Free fastcall under /Gr: the sheet arrives in ECX, the
 // destination column record in EDX and the spreadsheet column index on the

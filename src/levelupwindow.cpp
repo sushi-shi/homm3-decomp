@@ -29,10 +29,6 @@
 // stores its object through the first, and this handler is the only consumer
 // of the second.
 DATA(0x00699634) static TLevelUpWindow* g_levelUpWindow;
-// Dreamcast's handler declares a second static lastIMHoverID; retail keeps
-// its -1 cell directly before the one this handler reads, and no code reads
-// it. The distinct file-scope name is invented.
-DATA(0x0067fa30) static int g_otherImHoverId = -1;
 
 // Text tables the constructor reads. The shared four-entry primary-skill
 // table is declared with the other game-wide data in game.h.
@@ -187,7 +183,8 @@ DC_ADDRESS(0x0e8c64, 0x3f4)
 MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder
 int TLevelUpWindow::WindowHandler(message& msg)
 {
-    DATA(0x0067fa34) static int lastIMHoverID = -1;
+    // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
+    DATA(0x0067fa30) static int lastIMHoverID = -1;
 
     if (!giDialogTimeout) {
         int result = CAdvPopup::WindowHandler(msg);
@@ -246,6 +243,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
         }
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        DATA(0x0067fa34) static int lastIMHoverID = -1;
         int hoverID = g_levelUpWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
