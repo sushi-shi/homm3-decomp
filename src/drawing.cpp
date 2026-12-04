@@ -1005,7 +1005,7 @@ void combatManager::DrawFrame(bool update,
     }
 
     if (fortificationLevel > eFortificationNone) {
-        DrawWallAt(200, -1);
+        DrawWallAt(LOWER_WALL_RIGHT_GRIDINDEX, -1);
         if (fortificationLevel > eFortificationNone)
             DrawWallAt(251, -1);
     }
@@ -1068,7 +1068,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
         const TWallTraits& traits = wtTable[wall];
         int wallHex = traits.hex;
         Bitmap816* image = wallImages[wall][wall_frame[wall]];
-        if (wallHex == -1 || !image)
+        if (wallHex == INVALID_HEX_INDEX || !image)
             continue;
 
         if (!(wall == eWallSectionMainBuilding
@@ -1563,7 +1563,7 @@ MAC_ADDRESS(0x0a7db8, 0x408)
 void combatManager::ComputeMaxExtent()
 {
     int side;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             if (bCreatureEffect[side][slot]) {
                 SaveBiggestExtent = true;
@@ -1577,7 +1577,7 @@ void combatManager::ComputeMaxExtent()
         }
     }
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         if (bHeroEffect[side] || bFlagEffect[side]) {
             ComputeExtent(cmbtHero[side], cmbtHeroFrameType[side],
                           cmbtHeroFrameIndex[side], side ? 693 : -43, -19,
@@ -1677,7 +1677,7 @@ void combatManager::CycleCombatScreen()
     ResetLimitCreature();
 
     int side;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         if (cmbtHeroFlag[side] && Heroes[side]) {
             cmbtHeroFlagFrame[side] =
                 (cmbtHeroFlagFrame[side] + 1)
@@ -1707,9 +1707,9 @@ void combatManager::CycleCombatScreen()
     }
 
     unsigned char cyclingCreatures = 0;
-    unsigned char cycleMonster[2][MAX_COMBAT_ARMIES];
+    unsigned char cycleMonster[NUM_SIDES][MAX_COMBAT_ARMIES];
     memset(cycleMonster, 0, sizeof(cycleMonster));
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (!(stack->Is(creatureImmobilized))
@@ -1734,8 +1734,8 @@ void combatManager::CycleCombatScreen()
     if (highlighterGroup != -1 && highlighterSlot != -1)
         MarkCreatureEffect(highlighterGroup, highlighterSlot);
 
-    int nextCmbtHeroFrameType[2];
-    for (side = 0; side < 2; side++) {
+    int nextCmbtHeroFrameType[NUM_SIDES];
+    for (side = 0; side < NUM_SIDES; side++) {
         nextCmbtHeroFrameType[side] = -1;
         if (!cmbtHero[side])
             continue;
@@ -1789,7 +1789,7 @@ void combatManager::CycleCombatScreen()
     ComputeMaxExtent();
 
     if (cyclingCreatures) {
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (int slot = 0; slot < numArmies[side]; slot++) {
                 if (!cycleMonster[side][slot])
                     continue;
@@ -1821,7 +1821,7 @@ void combatManager::CycleCombatScreen()
         }
     }
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         if (!bHeroEffect[side])
             continue;
         if (nextCmbtHeroFrameType[side] != -1) {

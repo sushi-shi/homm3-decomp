@@ -724,7 +724,7 @@ void combatManager::LoadIcons()
         memset(wallImages, 0, sizeof(wallImages));
     }
 
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         cmbtHeroFrameType[side] = chs_stand;
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
@@ -763,7 +763,7 @@ void combatManager::FreeIcons()
     }
     Obstacles.clear();
 
-    for (int side = 0; side < 2; ++side) {
+    for (int side = 0; side < NUM_SIDES; ++side) {
         if (cmbtHero[side])
             ResourceManager::Dispose(cmbtHero[side]);
         if (cmbtHeroFlag[side])
@@ -833,7 +833,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
         { 0, 1, 2, 3, 4, 5, 6 }
     };
     int side;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             Armies[side][slot].numTroops = 0;
             Armies[side][slot].armyType = eCreatureNone;
@@ -950,7 +950,7 @@ DC_ADDRESS(0x05e948, 0x64)
 MAC_ADDRESS(0x06f86c, 0x6c)
 void combatManager::CheckNativeTerrain()
 {
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         OnNativeTerrain[side] = 0;
         army* stack = &Armies[side][0];
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
@@ -1127,7 +1127,7 @@ void combatManager::InitNonVisualVars()
     giNextAction = 0;
     SummonedElemental[0] = -1;
     SummonedElemental[1] = -1;
-    lastCellIndex = -1;
+    lastCellIndex = INVALID_HEX_INDEX;
     lastCommand = -99;
     currControl = 1;
     currArmyGroup = 1;
@@ -1429,7 +1429,7 @@ int combatManager::GetGridIndex(int x, int y) const
         px -= 22;
     int col = px / 44;
     if (px < 0 || px >= 748 || py < 0 || py >= 472)
-        return -1;
+        return INVALID_HEX_INDEX;
     int depth = py % 42;
     if (depth < 10) {
         int across = px % 44;
@@ -1444,7 +1444,7 @@ int combatManager::GetGridIndex(int x, int y) const
         }
     }
     if (row < 0 || row >= COMBAT_GRID_ROW_COUNT || col < 0 || col >= COMBAT_GRID_ROW_STRIDE)
-        return -1;
+        return INVALID_HEX_INDEX;
     return GetHexIndex(col, row);
 }
 
@@ -1622,7 +1622,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
     for (int pass = (in_second_phase != 0) + 1; pass <= 2; pass++) {
         while (1) {
             army* best = NULL;
-            for (int side = 0; side < 2; side++) {
+            for (int side = 0; side < NUM_SIDES; side++) {
                 for (int i = 0; i < numArmies[side]; i++) {
                     army* stack = &Armies[side][i];
                     if (stack->Is(creatureDone))
@@ -1798,7 +1798,7 @@ DC_ADDRESS(0x05fb14, 0xec)
 MAC_ADDRESS(0x0713a4, 0x170)
 bool combatManager::CombatIsOver() const
 {
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         if (SideSurrendered[side])
             return true;
         if (SideRetreated[side])
@@ -2108,7 +2108,7 @@ DC_ADDRESS(0x060318, 0x3c)
 MAC_ADDRESS(0x071f28, 0x88)
 void combatManager::ResetHitByCreature()
 {
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
             Armies[side][slot].hitByCreature = 0;
     }
@@ -2508,7 +2508,7 @@ void combatManager::MakeCreaturesVanish()
     int index;
     if (!IsQuickCombat()) {
         ResetLimitCreature();
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (index = 0; index < numArmies[side]; index++) {
                 if (!bCreatureVanish[side][index])
                     continue;
@@ -2522,7 +2522,7 @@ void combatManager::MakeCreaturesVanish()
         height = Extent.Height();
     }
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (index = 0; index < numArmies[side]; index++) {
             if (!bCreatureVanish[side][index])
                 continue;
@@ -3170,7 +3170,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     int slot;
 
     if (!IsQuickCombat()) {
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 army& stack = Armies[side][slot];
                 if (stack.currFrameType == cs_range_ur
@@ -3202,7 +3202,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         unsigned char showSomePowEffect = 0;
         if (spellEffect != eSpellEffectNone) {
-            for (side = 0; side < 2; side++) {
+            for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     if (Armies[side][slot].bShowPowEffect) {
                         showSomePowEffect = 1;
@@ -3222,7 +3222,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         int attackFrames = 0;
         int winceFrames = 0;
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 army& stack = Armies[side][slot];
                 if (stack.bShowAttackFrames)
@@ -3243,7 +3243,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         if (bResetLimitCreature)
             this->ResetLimitCreature();
 
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 army& stack = Armies[side][slot];
                 if (!stack.Is(creatureImmobilized)
@@ -3259,7 +3259,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
             const int winceStartOffset = numFrames - frameCount - 1;
-            for (side = 0; side < 2; side++) {
+            for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     army& stack = Armies[side][slot];
 
@@ -3322,7 +3322,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         }
     }
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             if (stack.iPostPowSpellToCast != -1) {
@@ -3338,7 +3338,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         int framesChanged = 1;
         while (framesChanged) {
             framesChanged = 0;
-            for (side = 0; side < 2; side++) {
+            for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     army& stack = Armies[side][slot];
                     if (stack.currFrameType != cs_wait) {
@@ -3364,7 +3364,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             if (stack.bAllUnitsKilled) {
@@ -3378,7 +3378,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             stack.bShowPowEffect = 0;
@@ -3412,7 +3412,7 @@ VA(0x00469440, 0x1B2)
 MAC_ADDRESS(0x075adc, 0x160)
 void combatManager::checkRebirth()
 {
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         army* stack = &Armies[side][0];
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
             if (stack->armyType != eCreaturePhoenix
@@ -3481,7 +3481,7 @@ DC_ADDRESS(0x062f00, 0xe4)
 MAC_ADDRESS(0x075e10, 0x108)
 void combatManager::UpdateArmyLuckAndMorale()
 {
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             int ownerSide = stack.get_controlling_side();

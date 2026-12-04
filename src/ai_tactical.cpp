@@ -287,7 +287,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     lowest_defense = 0;
     kills_only = false;
     simulated = false;
-    for (long group = 0; group < 2; group++) {
+    for (long group = 0; group < combatManager::NUM_SIDES; group++) {
         for (long i = 0; i < combat->numArmies[group]; i++) {
             const army* ourArmy = &combat->Armies[group][i];
             if (ourArmy->numTroops <= 0)
@@ -712,7 +712,7 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     combat->find_move_order(NULL);
     combat->simulate_combat(side, 0);
     check_simulation();
-    for (long group = 0; group < 2; group++)
+    for (long group = 0; group < combatManager::NUM_SIDES; group++)
         gpCombatManager->find_AI_targets(group, NULL, 0, &estimate, NULL);
     find_enemy_attacks();
     enemy_caster = new type_AI_spellcaster(this, combat, enemy, creature_spell);
@@ -2126,7 +2126,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
             || is_last_action();
     }
     if (moved) {
-        for (long group = 0; group < 2; group++)
+        for (long group = 0; group < combatManager::NUM_SIDES; group++)
             gpCombatManager->find_AI_targets(group, NULL, 0, &estimate, NULL);
     }
 }

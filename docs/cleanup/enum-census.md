@@ -415,12 +415,16 @@ Job 2 of round 18 (native respellings; each one commit):
 | `EWindowFlags`/`EWindowStates` | `heroWindow::TAttribute` (`BACKDROP`, `SAVEBACK`, `DROP_SHADOW`) / `heroWindow::TStatus` (`VISIBLE`) | Dreamcast CodeView; pure rename plus five `heroWindow::` qualifications |
 | literal extents | `kNumCreatureTypes` (`g_deathCreature`), `kNumHeroes` (herospec.h), `kNumPlayers` (`GiveArtifact` guard, `playerReady`) | arrays indexed by that id |
 
-Left: Dreamcast `INVALID_HEX_INDEX`, `NUM_SIDES`, `MAX_COMBAT_ARMIES`,
-`MAX_WALL_LEVELS`, `LOWER_WALL_RIGHT_GRIDINDEX`,
-`BASE_COMBAT_ANIMATION_PERIOD` (generic literal sites, unmatched);
-`army::do_attack`'s `DP_ATTACKING` (done by lane RF, object identical); game.h `GuardFlags[8]`
-is per `EKeyColor` (`KEY_COLOR_COUNT`) but game.h does not include
-keycolor.h; per-player `[8]` arrays in headers shared with h3maped
-(advmgr.h `flagIcons`) wait for one `kNumPlayers` owner.
+All 33 members of Dreamcast's unnamed `combatManager` enum (0x432a) are
+now in the class. In Complete, `GetGridIndex` returns `INVALID_HEX_INDEX`
+(-1) outside the battlefield (0x464912). Combat army, hero and effect
+arrays use `NUM_SIDES` (2). `DrawFrame` passes `LOWER_WALL_RIGHT_GRIDINDEX`
+(200) to `DrawWallAt` (0x494a80). `army::range_attack` and
+`combatManager::MirrorImage` pass `BASE_COMBAT_ANIMATION_PERIOD` (50)
+as the frame delay (0x43fafc and 0x5a7017). Combat stack and wall-image
+bounds use `MAX_COMBAT_ARMIES` and `MAX_WALL_LEVELS`, and
+`army::do_attack` uses `DP_ATTACKING`. The adventure-map arrays
+`game::GuardFlags` and `advManager::flagIcons` use `KEY_COLOR_COUNT`
+and `kNumPlayers`, respectively.
 
 Dreamcast CodeView names `combatManager::TDoorStatus` in record `0x4312` and types the stored `iDoorStatus` field as `int`. The four enum values and their two external pathfinding comparisons now use that class scope. Before and after this change, the entire VC6 objects for `ai`, `cmbtmgr`, `drawing` and `findpath` were identical.

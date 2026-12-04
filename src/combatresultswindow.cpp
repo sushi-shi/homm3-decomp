@@ -133,13 +133,13 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     long amount;
     TCreatureType type;
-    int deadArmyTypes[2][combatManager::MAX_COMBAT_ARMIES];
-    int deadArmyNumTroops[2][combatManager::MAX_COMBAT_ARMIES];
+    int deadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    int deadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
 
     // The hero whose result the window narrates.
     const hero* const myHero = my_side == 0 ? attacker : defender;
 
-    int ttlDeadArmies[2];
+    int ttlDeadArmies[combatManager::NUM_SIDES];
     char text[100];
     int firstX;
 
@@ -340,7 +340,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     // Losses, aggregated per side into (creature, count) rows: the display
     // is data-driven, so every icon and every count text it emits carries
     // BACKGROUND_ID rather than one of the Dreamcast-only LOSS ids.
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
         ttlDeadArmies[side] = 0;
         for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             type = gpCombatManager->Armies[side][slot].armyType;
