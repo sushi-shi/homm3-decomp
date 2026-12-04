@@ -1449,39 +1449,24 @@ int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType
 {
     return static_cast<CDPlay*>(lpContext)->AddPlayerEnum(dpid, lpName, dwFlags);
 }
-#if 0  // @carcass -- located @stub bodies, PROVEN, in retail RVA order
+// Ordinary destructor from array.h: the vtable store precedes Destroy.
+VA_COMPGEN(0x00499f00, 0x5B, CLASS_DTOR, CDPlayAddressElement_CAutoArray)
 
-VA(0x00499f00, 0x5B)  // anchor-body: stores CAutoArray vtable (0x63de44) + inlined Destroy loop, no flags param (plain dtor)
-void CAutoArray<CDPlayAddressElement>::~CAutoArray<CDPlayAddressElement>()
-{
-    // @stub
-}
-
+template
 VA(0x00499f60, 0x60)  // anchor-body: ret 4 (deleteData param at [ebp+8]) + Destroy loop, no vtable store; called from CreateTCPIPConnection
-void CAutoArray<CDPlayAddressElement>::Destroy(unsigned char deleteData)
-{
-    // @stub
-}
+void CAutoArray<CDPlayAddressElement>::Destroy(unsigned char deleteData);
 
+template
 VA(0x00499fc0, 0x1D)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot2 (Get)
-CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(unsigned long elementNbr)
-{
-    // @stub
-}
+CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(unsigned long elementNbr);
 
+template
 VA(0x00499fe0, 0x22)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot3 (Put)
-bool CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element)
-{
-    // @stub
-}
+bool CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element);
 
+template
 VA(0x0049a010, 0x4)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot6 (GetCount)
-unsigned long CAutoArray<CDPlayAddressElement>::GetCount()
-{
-    // @stub
-}
-
-#endif  // @carcass
+unsigned long CAutoArray<CDPlayAddressElement>::GetCount();
 
 // CAutoArray<CDPlayAddressElement> scalar deleting destructor (vtable slot 0).
 VA_COMPGEN(0x0049a020, 0x73, SCALAR_DELETING_DTOR, CAutoArray)

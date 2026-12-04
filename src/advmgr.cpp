@@ -197,15 +197,7 @@ DATA(0x00691368) TTextResource* ExtraInfoText;
 
 // COMDAT pairing: basic_string<char>::_Eos, 20 B against this compiland's
 // single 20-byte COMDAT.
-#if 0  // @carcass: Dinkumware instantiations emitted by this compiland
-
-VA(0x00404a70, 0x14)  // COMDAT pairing (unique 20 B in this obj)
-void std::basic_string<char>::_Eos(unsigned n)
-{
-    // @stub
-}
-
-#endif  // @carcass
+VA_COMPGEN(0x00404a70, 0x14, BASIC_STRING_EOS, char)
 
 VA(0x00405d20, 0x60)
 DC_ADDRESS(0x005714, 0xb6)

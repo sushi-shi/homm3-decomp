@@ -2864,7 +2864,7 @@ MAC_COMPGEN_ADDRESS(0x215c94, 0x78, SCALAR_DELETING_DTOR, CNetMsgHandlerPause)
 // deleting destructor); `CAutoArray<CDPlayPlayer> playerArray` at
 // remote.cpp:2568 is the local whose teardown reaches it. The sibling row
 // at 0x558350 is ~CHeroSessions in multiplayerwindow.cpp.
-VA_COMPGEN(0x005583b0, 0x54, IMPLICIT_DTOR, CDPlayPlayer_CAutoArray)
+VA_COMPGEN(0x005583b0, 0x54, CLASS_DTOR, CDPlayPlayer_CAutoArray)
 
 VA_COMPGEN(0x00558490, 0x6C, SCALAR_DELETING_DTOR, CDPlayPlayer_CAutoArray)
 
@@ -2939,36 +2939,14 @@ bool GetQueueSize(int toWho, unsigned long& numMsgs,
     return true;
 }
 
-// COMDAT pairing: deque<CNetMsg*>'s own destructor, 160 B against
-// remote.obj's single 160-byte COMDAT, and the owner of the DEQUE_BUYBACK
-// row claimed above. Declarator form: _demangle_key keys a deque
-// destructor `deque_deque@dtor`, which no compgen kind builds.
-#if 0  // @carcass: Dinkumware instantiations emitted by this compiland
+// The 160-byte destructor releases this object's deque of message pointers.
+VA_COMPGEN(0x00557fe0, 0xA0, DEQUE_DTOR, CNetMsg_ptr)
 
-VA(0x00557fe0, 0xA0)  // COMDAT pairing (unique 160 B in this obj)
-std::deque<CNetMsg*>::~deque()
-{
-    // @stub
-}
-
-#endif  // @carcass
-
-// COMDAT pairing: `CAutoArray<T>::Add`, the ONE row the whole link carries
-// for this member - both vftables reach it (0x6400d8 and 0x640f24 agree in
-// slot 1), and remote.obj's CDPlaySession and CDPlayPlayer instantiations
-// are byte-identical to each other AND relocation-identical, so /OPT:ICF
-// folded them exactly as it folded ~TResourceHandle. It is claim-only: the
-// definition lives in array.h, and `_demangle_key` keys the member
-// `cautoarray_add`, which no compgen kind builds.
-#if 0  // @carcass: claim-only - the definition lives in array.h
-
+// Both vtables (0x6400d8 and 0x640f24) point to this Add in slot 1.
+// The session and player specializations have identical bytes and relocations.
+template
 VA(0x00558410, 0x7C)  // COMDAT pairing (ICF-folded CAutoArray<T>::Add)
-bool CAutoArray<CDPlayPlayer>::Add(CDPlayPlayer* element)
-{
-    // @stub
-}
-
-#endif  // @carcass
+bool CAutoArray<CDPlayPlayer>::Add(CDPlayPlayer* element);
 
 // E:\gamedcs\remote.cpp:3125
 // COMDAT pairing: deque<CNetMsg*>::push_back and its map-growth helper

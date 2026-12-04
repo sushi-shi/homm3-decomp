@@ -168,7 +168,11 @@ int textWidget::Main(message& msg)
     return widget::Main(msg);
 }
 
+// Both the textWidget and bitmapBackedTextWidget vtable slots point to
+// this folded Windows body. Dreamcast emits a separate empty override.
+VA(0x005bc7e0, 0x3)
 DC_ADDRESS(0x164f7c, 0x4)
+MAC_ADDRESS(0x1b1830, 0x4)
 void textWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -262,20 +266,6 @@ bitmapBackedTextWidget::bitmapBackedTextWidget(
 {
     Background = ResourceManager::GetBitmap816(back);
 }
-
-// Claim-only home for the ordinary textWidget definition above. Retail
-// textWidget and bitmapBackedTextWidget slot 3 (0x642dbc, 0x642df4) both
-// target this `ret 8`; DC independently proves the two-argument const
-// signatures and empty bodies. Other classes share this ICF representative.
-#if 0  // @carcass
-
-VA(0x005bc7e0, 0x3)
-MAC_ADDRESS(0x1b1830, 0x4)  // anchor-vtable (0x642dbc, 0x642df4)
-void textWidget::zBufferDraw(unsigned short* zBuffer, int id) const
-{
-    // @stub
-}
-#endif  // @carcass
 
 // E:\gamedcs\textwdgt.cpp:345. Dreamcast proves a separate ordinary empty
 // override; it shares textWidget's body above.

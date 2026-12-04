@@ -1679,35 +1679,21 @@ VA_COMPGEN(0x00512540, 0x21, SCALAR_DELETING_DTOR, CHotSeatDlg)
 // E:\gamedcs\array.h:51. DC emits this CDPlaySession specialization from
 // dxplay.obj, while Complete's selected COMDAT physically occupies the
 // multiplayerwindow.obj band and is called by OnSearch. The active template
-// definition remains in multiplayerwindow.h.
-#if 0  // @carcass: claim-only - definition lives in multiplayerwindow.h
-
+// definition is in array.h.
+template
 VA(0x00512570, 0x53)  // exact selected COMDAT
-void CAutoArray<CDPlaySession>::Destroy(unsigned char deleteData)
-{
-    // @stub
-}
-#endif  // @carcass
+void CAutoArray<CDPlaySession>::Destroy(unsigned char deleteData);
 
 // E:\gamedcs\array.h:113,127. These selected CAutoArray<CDPlaySession>
 // COMDATs physically occupy multiplayerwindow.obj and DC records the same
-// specialization in this module. Their active definitions remain in
-// array.h so the surrounding template instantiation keeps its
-// source shape; these disabled declarators only assign the retail homes.
-#if 0  // @carcass: claim-only - definitions live in array.h
-
+// specialization in this module. Their definitions are in array.h.
+template
 VA(0x005125d0, 0x3A)  // exact selected COMDAT
-bool CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr)
-{
-    // @stub
-}
+bool CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr);
 
+template
 VA(0x00512610, 0x5B)  // exact selected COMDAT
 bool CAutoArray<CDPlaySession>::Insert(
-    unsigned long nextElementNbr, CDPlaySession* element)
-{
-    // @stub
-}
-#endif  // @carcass
+    unsigned long nextElementNbr, CDPlaySession* element);
 
 VA_COMPGEN(0x00512670, 0x6C, SCALAR_DELETING_DTOR, CAutoArray)

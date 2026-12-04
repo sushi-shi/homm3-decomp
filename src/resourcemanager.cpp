@@ -353,11 +353,7 @@ LODFile* findBitmapResource(const char* name)
 // The ostringstream used by both missing-resource reporters makes VC6 retain
 // this Dinkumware vbase-destructor closure. The base object's ??_D public and
 // both retail calls independently identify it.
-#if 0  // @carcass -- compiler/library COMDAT emitted by ostringstream
-
-VA(0x005594f0, 0x14)  // anchor-caller + emitted COFF public, retail-only
-void basic_ostringstream::`vbase destructor'();
-#endif
+VA_COMPGEN(0x005594f0, 0x14, VBASE_DTOR, basic_ostringstream)
 
 DATA(0x00694d60) unsigned int Bitmap16Bit::green_mask;
 DATA(0x00694d64) unsigned int Bitmap16Bit::blue_mask;

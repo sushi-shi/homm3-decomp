@@ -195,14 +195,6 @@ TSpreadsheetResource::~TSpreadsheetResource()
         delete[] Data;
 }
 
-// E:\gamedcs\textresource.cpp:298
-#if 0  // @carcass -- Dreamcast STLport template tail; retail uses VC6 Dinkumware
-
-// ..\stlport\stl_vector.h:490
-VA(0x005bc1f0, 0x33)  // ctor shrink-path call + Dinkumware erase(first,last), dc STLport analog 0x164254
-std::vector<char** std::vector<std::vector<char *,std::allocator<char *> > *,std::allocator<std::vector<char *,std::allocator<char *> > *> >::erase(std::vector<char** __first, std::vector<char** __last)
-{
-    // @stub
-}
-
-#endif
+// The spreadsheet constructor shrinks its vector of TStringVector* rows
+// through Dinkumware erase(first, last). DC uses the STLport analogue.
+VA_COMPGEN(0x005bc1f0, 0x33, VECTOR_ERASE, char_ptr_vector_ptr)

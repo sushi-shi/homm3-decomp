@@ -243,7 +243,7 @@ SINGLE_ARG_TEMPLATE_DTORS = {"auto_ptr": "auto_ptr",
                              "set": "set"}
 #: The claim markers a `<Element>_<template>` owner is honoured on, and the
 #: mangled prefix each one's symbols carry.
-TEMPLATE_DTOR_MARKERS = {"$implicit_dtor$": "??1",
+TEMPLATE_DTOR_MARKERS = {"$implicit_dtor$": "??1", "$class_dtor$": "??1",
                          "$scalar_deleting_dtor$": "??_G"}
 #: The char-instantiated stream and string members VC6 emits as COMDATs.
 #: Every one of these templates exists only as `<char, char_traits<char>,
@@ -461,6 +461,9 @@ CHAR_STREAM_MEMBERS = (
 # The retained quickherowindow body takes (streambuf<char>*, bool), unlike
 # the one-argument stream constructors and ios_base::_Init it can resemble.
 CHAR_STREAM_EXACT_MEMBERS = {
+    "?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z": "basic_string_eos",
+    "?_Refcnt@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEAAEPBD@Z": "basic_string_refcnt",
+    "?assign@?$char_traits@D@std@@SAXAADABD@Z": "char_traits_assign",
     "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV"
     "?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z": "basic_ios_init",
 }
@@ -503,7 +506,7 @@ COMPGEN_KINDS = {"STATIC_INIT_DISPATCH", "STATIC_ATEXIT", "STATIC_DTOR",
                  "STD_COPY_BACKWARD", "STD_FILL",
                  "TREE_ERASE_ITERATOR", "TREE_ERASE_RANGE", "TREE_ERASE_KEY",
                  "TREE_LBOUND", "TREE_UBOUND", "TREE_FIND",
-                 "DEQUE_ERASE", "VECTOR_RESERVE", "VECTOR_CLEAR",
+                 "DEQUE_ERASE", "DEQUE_DTOR", "VECTOR_RESERVE", "VECTOR_CLEAR",
                  "VECTOR_PUSH_BACK",
                  "EXCEPTION_DORAISE",
                  "DEQUE_ITERATOR_ADD_ASSIGN",
@@ -522,7 +525,7 @@ COMPGEN_KINDS = {"STATIC_INIT_DISPATCH", "STATIC_ATEXIT", "STATIC_DTOR",
                  "STD_DISTANCE", "STD_DISTANCE_TAGGED",
                  "LOCAL_STATIC_DTOR",
                  "CLASS_CTOR",
-                 "CLASS_NONCOPY_CTOR",
+                 "CLASS_NONCOPY_CTOR", "CLASS_DTOR", "VBASE_DTOR",
                  "IMPLICIT_COPY_CTOR", "IMPLICIT_COPY_ASSIGN",
                  "IMPLICIT_DTOR",
                  "RUNTIME_CLASS_GETTER"}
@@ -1301,6 +1304,9 @@ def _vector_owner(mangled: str):
     template name, and a lexical `std::vector<T>::vector` declarator
     reduces to exactly that spelling), so the element is the only thing
     left that can tell two ctors in that group apart."""
+    if re.match(r"^\?\??\w*@?\?\$vector@PAV\?\$vector@PADV\?\$allocator@PAD@std@@", mangled):
+        # TSpreadsheetResource::TArray holds pointers to vector<char*> rows.
+        return "char_ptr_vector_ptr"
     vector_string_element = "?$vector@V?$basic_string@D" in mangled
     #: `vector<std::string *>` - a POINTER to the string, which the
     #: class regex below cannot reach either (`PAV?$basic_string` has
@@ -1561,6 +1567,9 @@ def _demangle_key(mangled: str):
     # deque over a POINTER element - `?$deque@PAV<Class>@@`. The primitive
     # table below cannot reach these, and the two members claimed so far are
     # the message queue's push_back and its map growth helper.
+    deque_dtor = re.match(r"^\?\?1\?\$deque@PA[VU]([A-Za-z_]\w*)@@", mangled)
+    if deque_dtor:
+        return f"{deque_dtor.group(1).lower()}_ptr@deque_dtor"
     deque_pointer = re.match(
         r"^\?(push_back|_Growmap)@\?\$deque@P[AB](?:V|U)([A-Za-z_]\w*)@",
         mangled)
@@ -1732,6 +1741,11 @@ def _demangle_key(mangled: str):
     # mangles as `QAV<T>@@` rather than `$$CBH` and so cannot reach the arm
     # above. Without it the whole spelling falls through to the generic tail
     # as `std__construct`, which no VA_COMPGEN owner can produce.
+    # _Construct(T**, T* const&), e.g. the game window's widget list.
+    construct_ptr = re.fullmatch(
+        r"\?_Construct@std@@Y[AI]XPAPA(?P<tag>[VU])([A-Za-z_]\w*)@@ABQA(?P=tag)2@@Z", mangled)
+    if construct_ptr:
+        return f"{construct_ptr.group(2).lower()}_ptr@std_construct"
     construct_ptr_pair = re.match(
         r"^\?_Construct@std@@YIXPAU\?\$pair@QA(?:V|U)([A-Za-z_]\w*)@",
         mangled)
@@ -1867,9 +1881,8 @@ def _demangle_key(mangled: str):
             and mangled.endswith("@ABI@Z")):
         return "string_uint_pair@pair_ctor"
     if mangled.startswith("??_D"):
-        # MSVC's `vbase destructor' closure. Claim-only carcass rows use
-        # the compiler's own backtick spelling, which scan_file normalizes
-        # to Class__vbase_destructor.
+        # MSVC's virtual-base destructor closure, distinct from both the
+        # ordinary and deleting destructors for this class.
         owner = mangled[4:]
         if owner.startswith("?$"):
             # A class-template owner starts `?$Class@...`; only the stable
@@ -2969,7 +2982,7 @@ def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
             claim_keys.setdefault(f"{owner}@tree_{tree_extra}",
                                   []).append(row)
             continue
-        deque_member = next((member for member in ("freefront", "freeback",
+        deque_member = next((member for member in ("freefront", "freeback", "dtor",
                                                    "buyback", "push_back",
                                                    "growmap", "iterator_inc",
                                                    "iterator_dec")
@@ -3096,7 +3109,11 @@ def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
             owner = row["name"].rsplit("$", 1)[1].lower()
             claim_keys.setdefault(f"{owner}_{owner}_operator", []).append(row)
             continue
-        if "$implicit_dtor$" in row["name"]:
+        if "$vbase_dtor$" in row["name"]:
+            owner = row["name"].rsplit("$", 1)[1].lower()
+            claim_keys.setdefault(f"{owner}__vbase_destructor", []).append(row)
+            continue
+        if "$implicit_dtor$" in row["name"] or "$class_dtor$" in row["name"]:
             owner = row["name"].rsplit("$", 1)[1].lower()
             # A `<Element>_<template>` owner names ONE instantiation of a
             # single-argument class template whose `??1` mangling keys to

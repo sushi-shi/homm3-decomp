@@ -1292,18 +1292,8 @@ VA_COMPGEN(0x0045c070, 0x12B, TREE_ERASE_RANGE, type_map_hero_info)
 // COMDAT pairing: std::_Construct<pair<const int, type_map_hero_info>>.
 VA_COMPGEN(0x0045d590, 0x16E, STD_CONSTRUCT, type_map_hero_info_pair)
 
-// COMDAT pairing: basic_string<char>::_Refcnt, 15 B against this
-// compiland's single 15-byte COMDAT. Declarator form: _demangle_key keys
-// the basic_string helpers flat, with no owner arm for a compgen kind.
-#if 0  // @carcass: Dinkumware instantiations emitted by this compiland
-
-VA(0x0045c1d0, 0xB)  // COMDAT pairing (unique 11 B in this obj)
-unsigned char& std::basic_string<char>::_Refcnt(const char* s)
-{
-    // @stub
-}
-
-#endif  // @carcass
+// The emitted _Refcnt reads the reference-count byte preceding the characters.
+VA_COMPGEN(0x0045c1d0, 0xB, BASIC_STRING_REFCNT, char)
 
 VA_COMPGEN(0x0045c1e0, 0x13, ALLOCATOR_DEALLOCATE, char)
 
@@ -1311,15 +1301,7 @@ VA_COMPGEN(0x0045dca0, 0x6, BASIC_STRING_NULLSTR, char)
 
 VA_COMPGEN(0x0045da70, 0x21B, IMPLICIT_COPY_CTOR, TPlayerSlotAttributes)
 
-#if 0  // @carcass: Dinkumware instantiations emitted by this compiland
-
-VA(0x0045dc90, 0xF)  // COMDAT pairing (unique 15 B in this obj)
-void std::char_traits<char>::assign(char& to, const char& from)
-{
-    // @stub
-}
-
-#endif  // @carcass
+VA_COMPGEN(0x0045dc90, 0xF, CHAR_TRAITS_ASSIGN, char)
 
 // COMDAT pairing: map<int, type_map_hero_info>'s COPY constructor (it calls
 // _Tree::_Copy and _Construct).

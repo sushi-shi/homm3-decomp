@@ -50,22 +50,16 @@ class VectorHelperParserTests(unittest.TestCase):
                 original.replace("srcVector)", "srcVector, int extra)")):
             self.assertIsNone(source._vector_helper_signature(changed, source=True))
 
-    def test_scanner_retains_the_inactive_declaration_type(self):
+    def test_scanner_retains_the_explicit_instantiation_type(self):
         with tempfile.TemporaryDirectory(prefix="vector-claim-test-") as directory:
             path = Path(directory) / "game.cpp"
-            path.write_text("""#if 0 // @carcass
+            path.write_text("""template
 VA(0x004d2ac0, 0x60)
 bool saveVector(TAbstractFile* outfile,
-                std::vector<type_point>& srcVector)
-{
-    // @stub
-}
+                         std::vector<type_point>& srcVector);
+template
 VA(0x004d2b20, 0x60)
-bool saveVector(TAbstractFile* outfile, std::vector<type_university>& srcVector)
-{
-    // @stub
-}
-#endif
+bool saveVector(TAbstractFile* outfile, std::vector<type_university>& srcVector);
 """)
             rows = source.scan_file(path, {0xd2ac0, 0xd2b20})
         self.assertEqual([r["vector_helper_signature"] for r in rows],

@@ -672,14 +672,8 @@ VA_COMPGEN(0x00516720, 0x30, SCALAR_DELETING_DTOR, istrstream)
 // own `??_Distrstream` COMDAT - `lea esi,[ecx+0x58]` onto the virtual
 // basic_ios subobject, then the CRT's ??1istrstream and the basic_ios<char>
 // destructor at 0x453f40. The 20-byte extent matches ostrstream's already
-// claimed twin in bottomviewsubwindow (0x451750, also 0x14). Declaration
-// only, in MSVC's own backtick spelling - there is no source body.
-#if 0  // @carcass: compiler-generated closure, claim only
-
-VA(0x00516750, 0x14)
-void istrstream::`vbase destructor'();
-
-#endif  // @carcass
+// claimed twin in bottomviewsubwindow (0x451750, also 0x14).
+VA_COMPGEN(0x00516750, 0x14, VBASE_DTOR, istrstream)
 
 // load retains this unsigned-long constructor for its flipped passable
 // temporary. Default construction of trigger and both terrain masks instead

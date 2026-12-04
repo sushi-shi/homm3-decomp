@@ -10364,102 +10364,72 @@ VA_COMPGEN(0x004d5000, 0xCB, BITSET_XRAN, Bitset128)
 // Mac retains the three contiguous-element load_vector specializations.
 // game::Load calls the point body four times, then the long and university
 // bodies once each; Windows expands these calls in its caller.
-#if 0  // @carcass -- claim-only template instances
-
+#ifdef __MWERKS__
+template
 MAC_ADDRESS(0x0e7688, 0x9c)
-bool load_vector(TAbstractFile* infile, std::vector<type_point>& destVector)
-{
-    // @stub
-}
+bool load_vector(TAbstractFile* infile, std::vector<type_point>& destVector);
 
+template
 MAC_ADDRESS(0x0e7724, 0xa0)
-bool load_vector(TAbstractFile* infile, std::vector<long>& destVector)
-{
-    // @stub
-}
+bool load_vector(TAbstractFile* infile, std::vector<long>& destVector);
 
+template
 MAC_ADDRESS(0x0e77c4, 0x9c)
 bool load_vector(TAbstractFile* infile,
-                std::vector<type_university>& destVector)
-{
-    // @stub
-}
+                std::vector<type_university>& destVector);
 
 // This body calls generator::load at 0xca1a4 for every element.
+template
 MAC_ADDRESS(0x0e7a34, 0xbc)
 bool load_object_vector(TAbstractFile* infile,
-                      std::vector<generator>& destVector)
-{
-    // @stub
-}
+                      std::vector<generator>& destVector);
 #endif
 
 // Retained instantiation of the canonical load_object_vector template above.
-#if 0  // @carcass -- claim-only template instance
-
+template
 VA(0x004d2870, 0x24D)
 MAC_ADDRESS(0x0e7af0, 0xbc)
 bool load_object_vector(TAbstractFile* infile,
-                      std::vector<type_creature_bank>& destVector)
-{
-    // @stub
-}
-#endif
+                      std::vector<type_creature_bank>& destVector);
 
 // The retained template instances share the active definitions above.
-#if 0  // @carcass -- claim-only template instances
-
+#ifdef __MWERKS__
+template
 MAC_ADDRESS(0x0e7494, 0xbc)  // game::Save generatorPool; elements call generator::save
-bool save_object_vector(TAbstractFile* outfile, std::vector<generator>& srcVector)
-{
-    // @stub
-}
+bool save_object_vector(TAbstractFile* outfile, std::vector<generator>& srcVector);
+#endif
 
+template
 VA(0x004d2ac0, 0x60)
 MAC_ADDRESS(0x0e7550, 0x9c)  // point instance; retail folds long here
-bool save_vector(TAbstractFile* outfile, std::vector<type_point>& srcVector)
-{
-    // @stub
-}
+bool save_vector(TAbstractFile* outfile, std::vector<type_point>& srcVector);
 
+#ifdef __MWERKS__
+template
 MAC_ADDRESS(0x0e75ec, 0x9c)  // type_creature_bank artifact tail
-bool load_vector(TAbstractFile* infile, std::vector<TArtifact>& destVector)
-{
-    // @stub
-}
+bool load_vector(TAbstractFile* infile, std::vector<TArtifact>& destVector);
 
+template
 MAC_ADDRESS(0x0e7860, 0x9c)  // type_creature_bank artifact tail
-bool save_vector(TAbstractFile* outfile, std::vector<TArtifact>& srcVector)
-{
-    // @stub
-}
+bool save_vector(TAbstractFile* outfile, std::vector<TArtifact>& srcVector);
 
 // Mac keeps the long-vector writer separate at game::Save 0xd439c;
 // retail folds it into the point-vector body above.
+template
 MAC_ADDRESS(0x0e78fc, 0x9c)
-bool save_vector(TAbstractFile* outfile, std::vector<long>& srcVector)
-{
-    // @stub
-}
-
-VA(0x004d2b20, 0x60)
-MAC_ADDRESS(0x0e7998, 0x9c)  // university stride and sole Save call
-bool save_vector(TAbstractFile* outfile, std::vector<type_university>& srcVector)
-{
-    // @stub
-}
+bool save_vector(TAbstractFile* outfile, std::vector<long>& srcVector);
 #endif
 
-#if 0  // @carcass -- claim-only template instance
+template
+VA(0x004d2b20, 0x60)
+MAC_ADDRESS(0x0e7998, 0x9c)  // university stride and sole Save call
+bool save_vector(TAbstractFile* outfile, std::vector<type_university>& srcVector);
 
+template
 VA(0x004d2b80, 0x102)
 MAC_ADDRESS(0x0e7bac, 0xbc)
 bool save_object_vector(TAbstractFile* outfile,
-                      std::vector<type_creature_bank>& srcVector)
-{
-    // @stub
-}
-#endif
+                      std::vector<type_creature_bank>& srcVector);
 
 // Original: game::GetLastHuman; game.cpp:11869
 DC_ADDRESS(0x0bc320, 0x64)

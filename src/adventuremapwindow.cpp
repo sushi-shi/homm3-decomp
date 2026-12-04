@@ -611,8 +611,6 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-// The two input handlers' decoded bodies remain on the dependency frontier
-// documented in the carcass above.
 VA(0x00402e70, 0x195)
 DC_ADDRESS(0x000d88, 0x14e)
 MAC_ADDRESS(0x00251c, 0x204)
@@ -1297,15 +1295,5 @@ VA_COMPGEN(0x00404410, 0xCB, BITSET_XRAN, Bitset10)
 
 VA_COMPGEN(0x00404BD0, 0x108, BASIC_STRING_COPY, char)
 
-// COMDAT pairing: std::_Construct<widget*>, 9 B against this compiland's
-// single 9-byte COMDAT. Declarator form: the authority keys the free
-// template flat (std__construct) with no owner arm.
-#if 0  // @carcass: Dinkumware instantiation emitted by this compiland
-
-VA(0x00404dc0, 0x9)  // COMDAT pairing (unique 9 B in this obj)
-void std::_Construct(widget** slot, widget* const& value)
-{
-    // @stub
-}
-
-#endif  // @carcass
+// The nine-byte _Construct writes a widget pointer into the window vector.
+VA_COMPGEN(0x00404dc0, 0x9, STD_CONSTRUCT, widget_ptr)

@@ -6367,12 +6367,9 @@ VA_COMPGEN(0x004e6500, 0x1B2, VECTOR_PUSH_BACK, widget)
 
 VA_COMPGEN(0x004e66f0, 0x60, BITSET_SET, Bitset70)
 
-#if 0  // @carcass: retained specialization of the t_limit template in includes.h
-
+template
 VA(0x004e6750, 0x21)  // anchor-caller + reference ABI/body
-inline const int& t_limit(const int& minimum, const int& value, const int& maximum);
-
-#endif  // @carcass
+const int& t_limit(const int& minimum, const int& value, const int& maximum);
 
 // ---------------------------------------------------------------------
 // STL COMDAT pairings: out-of-line instantiations hero.obj emits.

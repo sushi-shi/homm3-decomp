@@ -34,6 +34,7 @@
  *                                  source definition to sit on; kind is
  *                                  STATIC_INIT_DISPATCH / STATIC_ATEXIT /
  *                                  STATIC_DTOR / STATIC_CTOR /
+ *                                  CLASS_DTOR / VBASE_DTOR /
  *                                  CLASS_NONCOPY_CTOR (explicitly excludes
  *                                  the copy overload; CLASS_CTOR is generic) /
  *                                  DEFAULT_CTOR_CLOSURE /
