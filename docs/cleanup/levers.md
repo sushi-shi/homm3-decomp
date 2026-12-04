@@ -161,13 +161,6 @@ of those two full functions. GiveArtifact's Mac owner reload after the
 component call computes the row without the negative test in get_player,
 and 0x103f74 reads the human byte directly; the IsHuman body is in game.cpp.
 
-The resource wagon setter remains open. Its Mac caller expands the five
-stores and Dreamcast places the inline body in MapCell.h. Both a header
-inline and a late game.cpp inline erase the Windows setter and give zero
-calls in RandomizeEvents where retail has one. The one linked definition
-still matches 0x4c2360. VC6 diagnoses the remaining caller mismatch as
-inlining; neither experiment justifies changing its five source fields.
-
 The map editor again uses the existing link-ID helper for a visiting
 hero (77.02%) and the timed-event setters for both computer and human
 flags (95.65%). Loki names the computer setter; Complete adds the human
@@ -192,8 +185,7 @@ DC before applying the portrait; no separate rectangle scope is needed.
 
 The map-editor constructor computes +0x38 plus the expansion test once at
 0x41f2dc..0x41f2e8 and indexes that edition byte at 0x41f2fe. THeroTraits
-now expresses those two bytes as an edition-indexed array in the existing
-attributes union. The constructor measures 98.37% with an edition enum;
+now stores those two bytes directly in `m_available[kNumMapEditions]`. The constructor measures 98.37% with an edition enum;
 a bool local measured 95.08%. The map-file constructor improves from
 94.79% to 96.59%. The other editor and RMG consumers use the same record.
 
