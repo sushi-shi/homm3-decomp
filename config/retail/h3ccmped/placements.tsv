@@ -3,7 +3,7 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-12-03
+# date: 2026-12-04
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001020	0x15d	func	??0runtime_error@std@@QAE@ABV01@@Z	gzinflatebuf	external	referenced by ?_Doraise@runtime_error@std@@MBEXXZ at +0x9
@@ -24,14 +24,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x00001bb0	0x16c	func	??0TRuntimeError@@QAE@ABV0@@Z	gzinflatebuf	external	referenced by __CT??_R0?AVTRuntimeError@@@8??0TRuntimeError@@QAE@ABV0@@Z32 at +0x18
 0x00001d20	0x17d	func	??0TWriteFailure@TRawOStream@@QAE@ABV01@@Z	Army	external	referenced by __CT??_R0?AVTWriteFailure@TRawOStream@@@8??0TWriteFailure@TRawOStream@@QAE@ABV01@@Z36 at +0x18
 0x00001ed0	0x1	func	??1TCampaignDocInvalidFileVersion@@UAE@XZ	CampaignDoc	external	referenced by ??_GTCampaignDocInvalidFileVersion@@UAEPAXI@Z at +0x4; ICF-folded with 1 identical bodies
-0x00001ee0	0x10b	func	?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ	artifact	internal	masked body (267 bytes, 16 relocations) unique at a census start
+0x00001ee0	0x10b	func	?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ	artifact	external	masked body (267 bytes, 16 relocations) unique at a census start
 0x00001ff0	0x15d	func	??0logic_error@std@@QAE@ABV01@@Z	gamecontext	external	referenced by ?_Doraise@logic_error@std@@MBEXXZ at +0x9
 0x00002150	0x20	func	?_Doraise@logic_error@std@@MBEXXZ	gamecontext	external	vtable of logic_error@std (RTTI) slot 2
 0x00002170	0x1e	func	??_Glogic_error@std@@UAEPAXI@Z	gamecontext	external	vtable of logic_error@std (RTTI) slot 0; ICF-folded with 1 identical bodies
 0x00002190	0x4b	func	??1logic_error@std@@UAE@XZ	gamecontext	external	referenced by ??_Glogic_error@std@@UAEPAXI@Z at +0x4; ICF-folded with 1 identical bodies
 0x000021e0	0x20	func	?_Doraise@out_of_range@std@@MBEXXZ	gamecontext	external	vtable of out_of_range@std (RTTI) slot 2
 0x00002200	0x15a	func	??0out_of_range@std@@QAE@ABV01@@Z	gamecontext	external	referenced by ?_Doraise@out_of_range@std@@MBEXXZ at +0x9
-0x00002360	0x122	func	?makeArtifactComponentMask@@YA?AV?$bitset@$0JA@@std@@IZZ	artifact	internal	masked body (290 bytes, 16 relocations) unique at a census start
+0x00002360	0x122	func	?makeArtifactComponentMask@@YA?AV?$bitset@$0JA@@std@@IZZ	artifact	external	masked body (290 bytes, 16 relocations) unique at a census start
 0x000024a0	0x2c5	func	__h3cg$artifact$static_ctor$g_combinationArtifactTable	artifact	external	masked body (709 bytes, 24 relocations) unique at a census start
 0x00002780	0x14f	func	__h3cg$artifact$static_ctor$g_artifactSlotMasks	artifact	external	masked body (335 bytes, 30 relocations) unique at a census start
 0x00002ef0	0x16	func	__h3cg$artifact$static_dtor$artifactStrings	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xd1
@@ -176,7 +176,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000e110	0x24	func	?getline@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	Campaign	external	masked body (36 bytes, 2 relocations) unique at a census start
 0x0000e140	0x104	func	??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@D@Z	Campaign	external	masked body (260 bytes, 13 relocations) unique at a census start
 0x0000e250	0x125	func	??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x3f
-0x0000e380	0x284	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x2ea
+0x0000e380	0x284	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xeb
 0x0000e610	0x63	func	??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ	resourcemanager	external	masked body (99 bytes, 2 relocations) unique at a census start
 0x0000e680	0x74	func	?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ	resourcemanager	external	masked body (116 bytes, 1 relocations) unique at a census start
 0x0000e700	0x28a	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@D@Z	Campaign	external	masked body (650 bytes, 10 relocations) unique at a census start
@@ -268,14 +268,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x000140d0	0x1e	func	??_GTCampaignDoc@@UAEPAXI@Z	CampaignDoc	external	vtable of TCampaignDoc (RTTI) slot 1
 0x00014850	0x3f	func	??1CFileException@@UAE@XZ	CampaignDoc	external	masked body (63 bytes, 6 relocations) unique at a census start
 0x000150a0	0x4c	func	??1TNewCampaignDlg@@UAE@XZ	CampaignDoc	external	referenced by ??_GTNewCampaignDlg@@UAEPAXI@Z at +0x4
-0x000152e0	0x10	func	??0ios_base@std@@IAE@XZ	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x283
+0x000152e0	0x10	func	??0ios_base@std@@IAE@XZ	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x2f
 0x000152f0	0x1e	func	??_Gios_base@std@@UAEPAXI@Z	resourcemanager	external	vtable of ios_base@std (RTTI) slot 0
 0x00015310	0x15	func	??_D?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ	CampaignDoc	external	masked body (21 bytes, 2 relocations) unique at a census start
 0x000156a0	0x15	func	??_D?$basic_istream@DU?$char_traits@D@std@@@std@@QAEXXZ	CampaignDoc	external	masked body (21 bytes, 2 relocations) unique at a census start
 0x000156c0	0x18	func	??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z	gzinflatebuf	external	masked body (24 bytes, 0 relocations) unique at a census start
 0x000156e0	0xea	func	?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADPAD0@Z	CampaignDoc	external	masked body (234 bytes, 6 relocations) unique at a census start
 0x000157d0	0x86	func	?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADXZ	CampaignDoc	external	masked body (134 bytes, 4 relocations) unique at a census start
-0x00015860	0xb	func	??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x39b
+0x00015860	0xb	func	??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ	resourcemanager	external	referenced by ??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ at +0xe
 0x00015880	0xaa	func	??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ	resourcemanager	external	masked body (170 bytes, 7 relocations) unique at a census start
 0x00015980	0x6	func	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 1; ICF-folded with 1 identical bodies
 0x00015990	0x3	func	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 3; ICF-folded with 1 identical bodies
@@ -298,7 +298,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00015cf0	0x1e	func	??_G?$basic_ios@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	resourcemanager	external	vtable of ?$basic_ios@DU?$char_traits@D@std@@@std (RTTI) slot 0
 0x00015d10	0x2f	func	??_G?$basic_istream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	CampaignDoc	external	masked body (47 bytes, 3 relocations) unique at a census start
 0x00015d40	0x1e	func	??_G?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 0
-0x00015d60	0x1e	func	??_GTCampaign@@QAEPAXI@Z	CampaignDoc	external	referenced by 0x00013600 at +0x172
+0x00015d60	0x1e	func	??_GTCampaign@@QAEPAXI@Z	CampaignDoc	external	referenced by ??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z at +0x122
 0x00015d80	0x45	func	?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z	CampaignDoc	external	masked body (69 bytes, 3 relocations) unique at a census start
 0x00015dd0	0x3b	func	??0?$fpos@H@std@@QAE@J@Z	resourcemanager	external	masked body (59 bytes, 5 relocations) unique at a census start
 0x00015e10	0x187	func	?insert@?$vector@V?$auto_ptr@VTScenarioStartingBonus@@@std@@V?$allocator@V?$auto_ptr@VTScenarioStartingBonus@@@std@@@2@@std@@QAEPAV?$auto_ptr@VTScenarioStartingBonus@@@2@PAV32@ABV32@@Z	CampaignDoc	external	masked body (391 bytes, 13 relocations) unique at a census start
@@ -434,8 +434,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000263d0	0x66	func	?InitializeHeroClassTraitsTable@@YA_NXZ	herodefs	external	masked body (102 bytes, 3 relocations) unique at a census start
 0x00026440	0x66	func	?InitializeSSkillTraitsTable@@YA_NXZ	herodefs	external	masked body (102 bytes, 3 relocations) unique at a census start
 0x000264b0	0x108	func	?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	herodefs	internal	masked body (264 bytes, 18 relocations) unique at a census start
-0x000265c0	0x9	func	??0TAutoStrPtr@?A0xf10867bd5b3ccba5@@QAE@XZ	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2f; ICF-folded with 2 identical bodies
-0x000265d0	0xa	func	??1TAutoStrPtr@?A0xf10867bd5b3ccba5@@QAE@XZ	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x28; ICF-folded with 2 identical bodies
+0x000265c0	0x9	func	??0TAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\creaturetype.cpp2990422260@@QAE@XZ	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2f; ICF-folded with 2 identical bodies
+0x000265d0	0xa	func	??1TAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\creaturetype.cpp2990422260@@QAE@XZ	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x28; ICF-folded with 2 identical bodies
 0x000265e0	0x17	func	__h3cg$herodefs$static_dtor$heroStrings	herodefs	external	referenced by ?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x49
 0x00026600	0x166	func	?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	herodefs	internal	masked body (358 bytes, 18 relocations) unique at a census start
 0x00026770	0x14	func	__h3cg$herodefs$static_dtor$heroClassStrings	herodefs	external	referenced by ?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x42
@@ -657,9 +657,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x000444c0	0x1c	func	??MTCacheMapKey@ResourceManager@@QBA_NABV01@@Z	resourcemanager	external	masked body (28 bytes, 1 relocations) unique at a census start
 0x000445a0	0x7e	func	?GetFromCache@ResourceManager@@YAPAVresource@@PBD@Z	resourcemanager	external	masked body (126 bytes, 7 relocations) unique at a census start
 0x00044620	0x44	func	?AddToCache@ResourceManager@@YAXPAVresource@@@Z	resourcemanager	external	masked body (68 bytes, 3 relocations) unique at a census start
-0x00044670	0xb2	func	?openArchiveResource@@YA_NH@Z	resourcemanager	internal	masked body (178 bytes, 12 relocations) unique at a census start
-0x00044730	0x75	func	?findBitmapResource@@YAPAVLODFile@@PBD@Z	resourcemanager	internal	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x119
-0x000447b0	0x21c	func	?reportMissingResource@@YAXPBD00@Z	resourcemanager	internal	masked body (540 bytes, 38 relocations) unique at a census start
+0x00044670	0xb2	func	?openArchiveResource@@YA_NH@Z	resourcemanager	external	masked body (178 bytes, 12 relocations) unique at a census start
+0x00044730	0x75	func	?findBitmapResource@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x119
+0x000447b0	0x21c	func	?reportMissingResource@@YAXPBD00@Z	resourcemanager	external	masked body (540 bytes, 38 relocations) unique at a census start
 0x000449d0	0x14	func	??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ	resourcemanager	external	masked body (20 bytes, 2 relocations) unique at a census start
 0x000449f0	0x4a9	func	?reportMissingTypedResource@@YAXPBDH0@Z	resourcemanager	external	masked body (1193 bytes, 78 relocations) unique at a census start
 0x00044ea0	0x21e	func	?Open@ResourceManager@@YA_N_N0PAH@Z	resourcemanager	external	masked body (542 bytes, 26 relocations) unique at a census start
@@ -828,7 +828,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00063b80	0x34	func	?victorConvertRgbPlanesToBgr@@YAXPAEPBEH@Z	victor_pcx_kernels	external	masked body (52 bytes, 0 relocations) unique at a census start
 0x00063cc0	0x84	func	?victorInsertBits@@YGXPAEPBEHH@Z	victor_bits	external	masked body (132 bytes, 2 relocations) unique at a census start
 0x00063d50	0x73	func	?victorExtractBits@@YGXPAEPBEHH@Z	victor_bits	external	masked body (115 bytes, 1 relocations) unique at a census start
-0x000876a0	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x3ab
+0x000876a0	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x56
 0x000876b4	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x32c
 0x00088180	0x8	data	??_8?$basic_ostream@DU?$char_traits@D@std@@@std@@7B@	resourcemanager	external	referenced by ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z at +0x31
 0x00088198	0x8	data	??_8?$basic_istream@DU?$char_traits@D@std@@@std@@7B@	CampaignDoc	external	referenced by ?OnImportText@TCampaignDoc@@IAEXXZ at +0xfa
@@ -879,7 +879,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009138c	0x8	data	_g_context3Sounds	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveContexts at +0xde
 0x00091394	0xc	data	_?fallbackName@?M@??GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x134
 0x000913b0	0x10	data	_?fallbackName@?M@??loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z at +0x171
-0x00091430	0x8	data	??_8?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x27e
+0x00091430	0x8	data	??_8?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x2a
 0x000914c8	0x4	data	__real@4@40018000000000000000	bitmap16	external	referenced by ?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z at +0x1cb
 0x000914cc	0x4	data	__real@4@00000000000000000000	bitmap16	external	referenced by ?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z at +0xa4
 0x000914d0	0x4	data	__real@4@3fff8000000000000000	bitmap16	external	referenced by ?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z at +0xe8
@@ -910,7 +910,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000987e8	0x1c	data	__CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z28	gamecontext	external	referenced by __CTA3?AVout_of_range@std@@ at +0x8
 0x00098808	0x1c	data	__CT??_R0?AVout_of_range@std@@@8??0out_of_range@std@@QAE@ABV01@@Z28	gamecontext	external	referenced by __CTA3?AVout_of_range@std@@ at +0x4
 0x00098828	0x10	data	__CTA3?AVout_of_range@std@@	gamecontext	external	referenced by __TI3?AVout_of_range@std@@ at +0xc
-0x00098838	0x10	data	__TI3?AVout_of_range@std@@	gamecontext	external	referenced by ?makeArtifactComponentMask@@YA?AV?$bitset@$0JA@@std@@IZZ at +0xc2
+0x00098838	0x10	data	__TI3?AVout_of_range@std@@	gamecontext	external	referenced by ?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ at +0xb2
 0x000988d8	0xc	data	__CTA2?AVlogic_error@std@@	gamecontext	external	referenced by __TI2?AVlogic_error@std@@ at +0xc
 0x000988e8	0x10	data	__TI2?AVlogic_error@std@@	gamecontext	external	referenced by ?_Doraise@logic_error@std@@MBEXXZ at +0x12
 0x00098a80	0x14	data	__CTA4?AVTRuntimeError@@	DIBSection	external	referenced by __TI4?AVTRuntimeError@@ at +0xc
@@ -968,7 +968,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a11e8	0x8	data	__CTA1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by __TI1?AW4t_open_errors@ResourceManager@@ at +0xc
 0x000a11f0	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0xda
 0x000a566c	0x4	data	?akArtifactTraits@@3AAY0JA@$$CBUTArtifactTraits@@A	artifact	external	referenced by 0x0001f400 at +0x61
-0x000a56b8	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?makeArtifactComponentMask@@YA?AV?$bitset@$0JA@@std@@IZZ at +0x59
+0x000a56b8	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ at +0x49
 0x000a56d4	0xd	data	??_C@_0N@GIEN@artslots?4txt?$AA@	artifact	external	string literal referenced by ?InitializeArtifactTraitsTable@@YA_NXZ
 0x000a56e4	0xd	data	??_C@_0N@GEJI@artraits?4txt?$AA@	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x1d
 0x000a56f4	0x28	data	??_C@_0CI@LLPP@?2StringFileInfo?2040904B0?2Product@	CampaignEditor	external	referenced by ??0TProductVersion@@QAE@XZ at +0xaf
@@ -991,27 +991,27 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a6864	0x3	data	??_C@_02KJNG@?$HM?$CK?$AA@	CampaignDoc	external	referenced by 0x00010890 at +0xd5
 0x000a6d54	0x2	data	??_C@_01ELEL@?$IF?$AA@	CampaignEditorText	external	referenced by 0x00016ea0 at +0x7
 0x000a6d58	0xd	data	??_C@_0N@LOPG@CmpEditr?4txt?$AA@	CampaignEditorText	external	referenced by ?initialize@SText@@YAXXZ at +0x1d
-0x000a6d68	0x148	data	?g_good1RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x1c
-0x000a6eb0	0x1b0	data	?g_good2RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x2c
-0x000a7060	0x148	data	?g_good3RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x3c
-0x000a71a8	0x2f8	data	?g_evil1RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x4c
-0x000a74a0	0x1b0	data	?g_evil2RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x5c
-0x000a7650	0x148	data	?g_neutral1RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x6c
-0x000a7798	0x148	data	?g_secret1RegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x7c
-0x000a78e0	0x1b0	data	?g_brRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x8c
-0x000a7a90	0x1b0	data	?g_isRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x9c
-0x000a7c40	0x1b0	data	?g_krRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xac
-0x000a7df0	0x1b0	data	?g_niRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xbc
-0x000a7fa0	0x148	data	?g_taRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xcc
-0x000a80e8	0x360	data	?g_arRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xdc
-0x000a8448	0x1b0	data	?g_hsRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xec
-0x000a85f8	0x220	data	?g_bbRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xfc
-0x000a8818	0x1b0	data	?g_nbRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x10c
-0x000a89c8	0x1b0	data	?g_elRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x11c
-0x000a8b78	0x1b0	data	?g_rnRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x12c
-0x000a8d28	0x510	data	?g_uaRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x13c
-0x000a9238	0x1b0	data	?g_spRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x14c
-0x000a93e8	0x150	data	?aCampaignMapTraitsImp@?A0x644852540c34fe3b@@3PAUTCampaignMapTraits@@A	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x1fe
+0x000a6d68	0x148	data	?g_good1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x1c
+0x000a6eb0	0x1b0	data	?g_good2RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x2c
+0x000a7060	0x148	data	?g_good3RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x3c
+0x000a71a8	0x2f8	data	?g_evil1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x4c
+0x000a74a0	0x1b0	data	?g_evil2RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x5c
+0x000a7650	0x148	data	?g_neutral1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x6c
+0x000a7798	0x148	data	?g_secret1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x7c
+0x000a78e0	0x1b0	data	?g_brRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x8c
+0x000a7a90	0x1b0	data	?g_isRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x9c
+0x000a7c40	0x1b0	data	?g_krRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xac
+0x000a7df0	0x1b0	data	?g_niRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xbc
+0x000a7fa0	0x148	data	?g_taRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xcc
+0x000a80e8	0x360	data	?g_arRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xdc
+0x000a8448	0x1b0	data	?g_hsRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xec
+0x000a85f8	0x220	data	?g_bbRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xfc
+0x000a8818	0x1b0	data	?g_nbRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x10c
+0x000a89c8	0x1b0	data	?g_elRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x11c
+0x000a8b78	0x1b0	data	?g_rnRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x12c
+0x000a8d28	0x510	data	?g_uaRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x13c
+0x000a9238	0x1b0	data	?g_spRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x14c
+0x000a93e8	0x150	data	?aCampaignMapTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTCampaignMapTraits@@A	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x1fe
 0x000a9538	0x4	data	?akCampaignMapTraits@@3AAY0BF@$$CBUTCampaignMapTraits@@A	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x8c
 0x000a953c	0xa	data	??_C@_09OFOI@SP_bg?4pcx?$AA@	campaignmap	external	referenced by 0x000a93e8 at +0x144
 0x000a9548	0xa	data	??_C@_09KCJP@UA_bg?4pcx?$AA@	campaignmap	external	referenced by 0x000a93e8 at +0x134
@@ -3374,7 +3374,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b2378	0xf	data	??_C@_0P@EJLK@CampainMusic01?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x0
 0x000b2388	0xd	data	??_C@_0N@DAPP@CmpMusic?4txt?$AA@	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x1d
 0x000b2418	0xe	data	??_C@_0O@JFIL@TCampaignView?$AA@	CampaignView	external	referenced by ?classTCampaignView@TCampaignView@@2UCRuntimeClass@@B at +0x0
-0x000b2488	0x43f8	data	?g_creatureTypeTraitsStorage@?A0xf10867bd5b3ccba5@@3PAUTCreatureTypeTraits@@A	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x19
+0x000b2488	0x43f8	data	?g_creatureTypeTraitsStorage@?%C:\Dev\Heroes 3 Exp 2\src\creaturetype.cpp2990422260@@3PAUTCreatureTypeTraits@@A	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x19
 0x000b6880	0x4	data	?akCreatureTypeTraits@@3AAY0JG@$$CBUTCreatureTypeTraits@@A	creaturetype	external	referenced by 0x00033210 at +0x10
 0x000b6a7c	0xb	data	??_C@_0L@CABM@smcart?4def?$AA@	creaturetype	external	referenced by 0x000b2488 at +0x431c
 0x000b6a88	0x5	data	??_C@_04MIFP@cart?$AA@	creaturetype	external	referenced by 0x000b2488 at +0x4318
@@ -4024,7 +4024,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000bd4f4	0x7	data	??_C@_06JCBO@?$CL?$CFd?5?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002e6d0 at +0x56
 0x000bd694	0xb	data	??_C@_0L@GIMI@?$CFs?5?9?5?$CFs?7?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x0002ffb0 at +0x78
 0x000bd724	0x6	data	??_C@_05BKBC@?$CFs?7?$CFs?$AA@	ScenarioPropsStartingOptionsPage	external	referenced by 0x00030cc0 at +0x85
-0x000bd760	0x4	data	?akHeroSkillMasteryTraits@@3PAUTSkillMasteryTraits@THero@@A	SkillMasteryTraits	external	referenced by 0x00020360 at +0x9d
+0x000bd760	0x4	data	?akHeroSkillMasteryTraits@@3PAUTPrimarySkillTraits@THero@@A	SkillMasteryTraits	external	referenced by 0x00020360 at +0x9d
 0x000bd764	0xd	data	??_C@_0N@KMFH@skilllev?4txt?$AA@	SkillMasteryTraits	external	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0x4f
 0x000bdfc8	0x2b08	data	?g_spellTraitsImp@@3PAUTSpellTraits@@A	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x13
 0x000c0ad0	0x4	data	?akSpellTraits@@3AAY0FB@$$CBUTSpellTraits@@A	spelldefs	external	referenced by 0x0001f790 at +0x39
@@ -4183,7 +4183,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c36d0	0x4	data	??_C@_03OJHL@rb?$CL?$AA@	lodfile	external	referenced by ?open@LODFile@@QAEHPBDH@Z at +0x25
 0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	backing word of __h3cg$gamecontext$static_ctor$g_videoGameState
 0x000c5548	0x30	data	?g_victorPcxDefaultPalette@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x42e
-0x000c5578	0x5	data	?g_victorPcxScratchRows@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x137
+0x000c5578	0x8	data	?g_victorPcxScratchRows@@3PAEA	victor_loadpcx	external	referenced by ?loadpcx@@YGHPBDPAUimgdes@@@Z at +0x137
 0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x45
 0x000c5a30	0x3c	data	?g_artifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$g_artifactSlotMasks at +0x1a
 0x000c5a6c	0x1	data	_?$S28@?7??InitializeArtifactTraitsTable@@YA_NXZ@4EA	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xb6
@@ -4203,37 +4203,37 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c7568	0x1	data	_?$S22@?4??initializeCampaignMovieTraitsTable@@YAEXZ@4EA	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0x7c
 0x000c7570	0x8	data	_?campaignMusicTracks@?4??initializeCampaignMusicTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0xa0
 0x000c7578	0x1	data	_?$S22@?4??initializeCampaignMusicTable@@YAEXZ@4EA	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x7c
-0x000c7584	0x258	data	_?creatureTypeNames@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x3d
-0x000c77dc	0x258	data	_?creatureTypePluralNames@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xd0
-0x000c7a34	0x258	data	_?creatureTypeAbilities@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2a2
+0x000c7584	0x258	data	_?creatureTypeNames@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\creaturetype.cpp2990422260@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x3d
+0x000c77dc	0x258	data	_?creatureTypePluralNames@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\creaturetype.cpp2990422260@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xd0
+0x000c7a34	0x258	data	_?creatureTypeAbilities@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\creaturetype.cpp2990422260@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2a2
 0x000c7c8c	0x1	data	_?$S27@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1f
 0x000c7c90	0x8	data	_?pNames@?1??InitializeGameResourceTypeTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	GameResource	internal	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0x2d
-0x000c7c98	0x1c	data	?aGameResourceTypeTraitsImp@?A0xc148638cd7b7ed3f@@3PAUTGameResourceTypeTraits@@A	GameResource	external	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0x198
+0x000c7c98	0x1c	data	?aGameResourceTypeTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\editor\GameResource.cpp2703225797@@3PAUTGameResourceTypeTraits@@A	GameResource	external	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0x198
 0x000c7cb4	0x1	data	_?$S221@?1??InitializeGameResourceTypeTraitsTable@@YAXXZ@4EA	GameResource	internal	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0xf
-0x000c7cb8	0x70	data	_?secondarySkillNames@?1??InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0x4cd5b899c34a865a@@A	herodefs	internal	referenced by ?InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x36
+0x000c7cb8	0x70	data	_?secondarySkillNames@?1??InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\herodefs.cpp1190410739@@A	herodefs	internal	referenced by ?InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x36
 0x000c7d28	0x1	data	_?$S29@?1??InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	herodefs	internal	referenced by ?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x3
-0x000c7d2c	0x48	data	_?heroClassStrings@?1??InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0x4cd5b899c34a865a@@A	herodefs	internal	referenced by ?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x32
-0x000c7d74	0x270	data	_?heroStrings@?1??InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0x4cd5b899c34a865a@@A	herodefs	internal	referenced by ?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x39
+0x000c7d2c	0x48	data	_?heroClassStrings@?1??InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\herodefs.cpp1190410739@@A	herodefs	internal	referenced by ?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x32
+0x000c7d74	0x270	data	_?heroStrings@?1??InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\herodefs.cpp1190410739@@A	herodefs	internal	referenced by ?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x39
 0x000c7fe4	0x1	data	_?$S31@?1??InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	herodefs	internal	referenced by ?InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2
 0x000c7fe8	0x1c0	data	?g_sSkillTraitsStorage@@3PAUTSSkillTraits@@A	herodefs	external	referenced by ?InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x15
-0x000c81a8	0x150	data	_?secondarySkillLevelNames@?1??InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY02VTAutoStrPtr@?A0x4cd5b899c34a865a@@A	herodefs	internal	referenced by ?InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xbe
+0x000c81a8	0x150	data	_?secondarySkillLevelNames@?1??InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY02VTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\herodefs.cpp1190410739@@A	herodefs	internal	referenced by ?InitializeSSkillTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xbe
 0x000c82f8	0x1	data	_?$S27@?1??InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	herodefs	internal	referenced by ?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x9
 0x000c8304	0x4	data	?_Nil@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@1PAU_Node@12@A	MainFrame	external	referenced by ?insert@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@_N@2@ABU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@2@@Z at +0x1c
 0x000c8308	0x4	data	?_Nilrefs@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@1IA	MainFrame	external	referenced by ?_Init@?$_Tree@IU?$pair@$$CBIU?$pair@$$CBVCString@@$$CBV1@@std@@@std@@U_Kfn@?$map@IU?$pair@$$CBVCString@@$$CBV1@@std@@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@2@U?$less@I@2@V?$allocator@U?$pair@$$CBVCString@@$$CBV1@@std@@@2@@std@@IAEXXZ at +0x58
 0x000c8310	0x40	data	_?aNames@?1??InitializePlayerTraitsTable@@YA_NXZ@4PAV?$TAutoArrayPtr@D@@A	Player	internal	referenced by ?InitializePlayerTraitsTable@@YA_NXZ at +0x35
 0x000c8350	0x40	data	_?aColorNames@?1??InitializePlayerTraitsTable@@YA_NXZ@4PAV?$TAutoArrayPtr@D@@A	Player	internal	referenced by ?InitializePlayerTraitsTable@@YA_NXZ at +0x6d
-0x000c8390	0x40	data	?aPlayerTraitsImp@?A0x0e809e6c890d5ee5@@3PAUTPlayerTraits@@A	Player	external	referenced by ?akPlayerTraits@@3PBUTPlayerTraits@@B at +0x0
+0x000c8390	0x40	data	?aPlayerTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\editor\Player.cpp74896301@@3PAUTPlayerTraits@@A	Player	external	referenced by ?akPlayerTraits@@3PBUTPlayerTraits@@B at +0x0
 0x000c83d0	0x1	data	_?$S221@?1??InitializePlayerTraitsTable@@YA_NXZ@4EA	Player	internal	referenced by ?InitializePlayerTraitsTable@@YA_NXZ at +0xf
 0x000c83d8	0x8	data	_?pNames@?1??InitializePrimarySkillTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	PrimarySkillTraits	internal	referenced by ?InitializePrimarySkillTraitsTable@@YAXXZ at +0x2d
-0x000c83e0	0x10	data	?aHeroPrimarySkillTraitsImp@?A0xa9f2831508e54a8a@@3PAUTPrimarySkillTraits@THero@@A	PrimarySkillTraits	external	referenced by ?InitializePrimarySkillTraitsTable@@YAXXZ at +0x198
+0x000c83e0	0x10	data	?aHeroPrimarySkillTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\editor\PrimarySkillTraits.cpp3109830188@@3PAUTPrimarySkillTraits@THero@@A	PrimarySkillTraits	external	referenced by ?InitializePrimarySkillTraitsTable@@YAXXZ at +0x198
 0x000c83f0	0x1	data	_?$S243@?1??InitializePrimarySkillTraitsTable@@YAXXZ@4EA	PrimarySkillTraits	internal	referenced by ?InitializePrimarySkillTraitsTable@@YAXXZ at +0xf
-0x000c8740	0xc	data	?aHeroSkillMasteryTraitsImp@?A0x4645b7a5ec4771bc@@3PAUTSkillMasteryTraits@THero@@A	SkillMasteryTraits	external	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0x198
+0x000c8740	0xc	data	?aHeroSkillMasteryTraitsImp@?%C:\Dev\Heroes 3 Exp 2\src\editor\SkillMasteryTraits.cpp1488410228@@3PAUTPrimarySkillTraits@THero@@A	SkillMasteryTraits	external	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0x198
 0x000c8750	0x8	data	_?pNames@?1??InitializeSkillMasteryTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	SkillMasteryTraits	internal	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0x2d
 0x000c8758	0x1	data	_?$S243@?1??InitializeSkillMasteryTraitsTable@@YAXXZ@4EA	SkillMasteryTraits	internal	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0xf
 0x000c875c	0x1	data	_?$S22@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x18
-0x000c8760	0x144	data	_?abbreviatedSpellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xc6
-0x000c88a4	0x510	data	_?spellDescriptions@?BC@??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY03VTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x28a
-0x000c8db4	0x144	data	_?spellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x38
+0x000c8760	0x144	data	_?abbreviatedSpellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\spelldefs.cpp513615303@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xc6
+0x000c88a4	0x510	data	_?spellDescriptions@?BC@??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY03VTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\spelldefs.cpp513615303@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x28a
+0x000c8db4	0x144	data	_?spellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\spelldefs.cpp513615303@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x38
 0x000c8ef8	0x8	data	_?pTypeNames@?2??InitializeTownTypeTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	TownTypeTraits	internal	referenced by ?InitializeTownTypeTraitsTable@@YAXXZ at +0x30
 0x000c8f00	0x18	data	_?apTextTable@?M@??InitializeTownTypeTraitsTable@@YAXXZ@4PAV?$TAutoArrayPtr@D@@A	TownTypeTraits	internal	referenced by ?InitializeTownTypeTraitsTable@@YAXXZ at +0x2c9
 0x000c8f18	0x8	data	_?pNames@?1??initialize@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@SAXXZ@4V?$TAutoArrayPtr@D@@A	TownTypeTraits	internal	referenced by 0x00032b40 at +0x2d
@@ -4248,19 +4248,19 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c9334	0x1c	data	?_s_akBaseName@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@0PAPBDA	TownTypeTraits	external	referenced by 0x00032b40 at +0x1c7
 0x000c9350	0x8	data	_randomGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator1 at +0x2
 0x000c9358	0x10	data	_towerGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator7 at +0x2
-0x000c9368	0x1ec	data	?aRandomBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aRandomBuildingTraits at +0xa
+0x000c9368	0x1f0	data	?aRandomBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aRandomBuildingTraits at +0xa
 0x000c9558	0x10	data	_infernoGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator6 at +0x2
 0x000c9568	0x1f0	data	?aTowerBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aTowerBuildingTraits at +0x8
 0x000c9758	0x10	data	_infernoGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator5 at +0x2
 0x000c9768	0x10	data	_infernoGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator4 at +0x2
 0x000c9778	0x10	data	_confluxGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$confluxGenerator7 at +0x2
 0x000c9788	0x10	data	_castleGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$castleGenerator1 at +0x2
-0x000c9798	0x10	data	_confluxGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$confluxGenerator5 at +0x2
+0x000c9798	0xc	data	_confluxGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$confluxGenerator5 at +0x2
 0x000c97a8	0x10	data	_infernoGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator3 at +0x2
 0x000c97b8	0x10	data	_confluxGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$confluxGenerator6 at +0x2
 0x000c97c8	0x10	data	_strongholdGenerator2	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$strongholdGenerator2 at +0x2
 0x000c97d8	0x10	data	_fortressGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$fortressGenerator7 at +0x2
-0x000c97e8	0x1ec	data	?aStrongholdBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aStrongholdBuildingTraits at +0x8
+0x000c97e8	0x1f0	data	?aStrongholdBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aStrongholdBuildingTraits at +0x8
 0x000c99d8	0x10	data	_infernoGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$infernoGenerator7 at +0x2
 0x000c99e8	0x10	data	_strongholdGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$strongholdGenerator1 at +0x2
 0x000c99f8	0x8	data	_randomGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator6 at +0x2
@@ -4362,14 +4362,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cd59f	0x1	data	_kGeneralRLEOpaqueRunCode	cspriteframe	internal	referenced by __h3cg$cspriteframe$static_ctor$kGeneralRLEOpaqueRunCode at +0x2
 0x000cd5a0	0x2	data	?div4mask@CSpriteFrame@@2GA	cspriteframe	external	referenced by ?SetPixelFormat@CSpriteFrame@@SAXIII@Z at +0xe7
 0x000cd5a4	0x4	data	_kGeneralRLEMaxRunLength	cspriteframe	internal	referenced by __h3cg$cspriteframe$static_ctor$kGeneralRLEMaxRunLength at +0x2
-0x000cde60	0x1c	data	?g_victorLock0@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock0@@YAXXZ at +0x1
-0x000cde88	0x20	data	?g_victorLock1@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock1@@YAXXZ at +0x1
-0x000cdec0	0x20	data	?g_victorLock2@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock2@@YAXXZ at +0x1
-0x000cdf08	0x20	data	?g_victorLock3@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock3@@YAXXZ at +0x1
-0x000ce110	0x20	data	?g_victorLock4@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock4@@YAXXZ at +0x1
-0x000ce1e8	0x20	data	?g_victorLock5@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock5@@YAXXZ at +0x1
-0x000ce228	0x20	data	?g_victorLock6@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock6@@YAXXZ at +0x1
-0x000ce268	0x1c	data	?g_victorLock7@@3UVictorLock@@A	victor	external	referenced by ?victorDestroyLock7@@YAXXZ at +0x1
+0x000cde60	0x1c	data	?g_victorLock0@@3UVictorLock@@A	victor_jpeg	external	referenced by ?victorDestroyLock0@@YAXXZ at +0x1
+0x000cde88	0x1c	data	?g_victorLock1@@3UVictorLock@@A	victor_tiff	external	referenced by ?victorDestroyLock1@@YAXXZ at +0x1
+0x000cdec0	0x1c	data	?g_victorLock2@@3UVictorLock@@A	victor_tga	external	referenced by ?victorDestroyLock2@@YAXXZ at +0x1
+0x000cdf08	0x1c	data	?g_victorLock3@@3UVictorLock@@A	victor_lock3	external	referenced by ?victorDestroyLock3@@YAXXZ at +0x1
+0x000ce110	0x1c	data	?g_victorLock4@@3UVictorLock@@A	victor_lock4	external	referenced by ?victorDestroyLock4@@YAXXZ at +0x1
+0x000ce1e8	0x1c	data	?g_victorLock5@@3UVictorLock@@A	victor_lock5	external	referenced by ?victorDestroyLock5@@YAXXZ at +0x1
+0x000ce228	0x1c	data	?g_victorLock6@@3UVictorLock@@A	victor_lock6	external	referenced by ?victorDestroyLock6@@YAXXZ at +0x1
+0x000ce268	0x1c	data	?g_victorLock7@@3UVictorLock@@A	victor_lock7	external	referenced by ?victorDestroyLock7@@YAXXZ at +0x1
 0x000ce2a8	0x4	data	?g_victorUseDibSection@@3IA	victor	external	referenced by ?allocimage@@YGHPAUimgdes@@HHH@Z at +0x1
 0x000ce2ac	0x4	data	?g_victorCreateDibSection@@3P6GPAXPAXPBUtagBITMAPINFO@@IPAPAX0K@ZA	victor	external	referenced by ?victorAllocateImage@@YAHPAUimgdes@@HHHI@Z at +0x162
 0x000ce2b0	0x4	data	?g_victorSetDibColorTable@@3P6GIPAXIIPBUtagRGBQUAD@@@ZA	victor	external	referenced by ?victorUploadPalette@@YGHPAUimgdes@@@Z at +0x63
