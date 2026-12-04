@@ -9,9 +9,131 @@ file	context	spelling	detail	reason
 *	dimension	*	*m_pad[0-9A-Fa-f]*	struct padding: the byte count between two retail fields, fixed by the layout offsets
 *	dimension	*	*[Rr]eserved*	reserved bytes of a retail layout or file record, fixed by the layout offsets
 *	dimension	*	*_m_unknown*	bytes of a retail layout whose role is unrecovered, fixed by the layout offsets
-*	dimension	*	*[Uu]nknown*[[]*	bytes of a retail layout whose role is unrecovered, fixed by the layout offsets
 *	dimension	*	*[Uu]nused*[[]*	unused bytes of a retail layout, fixed by the layout offsets
 *	dimension	*	char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
 *	dimension	*	static char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
 *	dimension	*	extern char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
 *	dimension	*	DATA(*) char *[[]*	a character buffer's capacity: a retail string field width or a work buffer's size, fixed by the layout or the stack frame
+src/text.cpp	*	8	*gColors*	one name per player colour: kNumPlayers names the count, but text.cpp and text.h do not include game.h, its owner
+include/text.h	*	8	*gColors*	one name per player colour: kNumPlayers names the count, but text.cpp and text.h do not include game.h, its owner
+src/text.cpp	*	8	*gOwnedByColor*	one name per player colour: kNumPlayers names the count, but text.cpp and text.h do not include game.h, its owner
+include/text.h	*	8	*gOwnedByColor*	one name per player colour: kNumPlayers names the count, but text.cpp and text.h do not include game.h, its owner
+src/text.cpp	bound	*	for (*	the row count of the text resource this loader reads, equal to the extent of the table it fills; the TXT file fixes it and no domain names it
+src/text.cpp	dimension	*	*	the length of a text table: the row count of the TXT resource its loader reads
+include/text.h	dimension	*	*	the length of a text table: the row count of the TXT resource its loader reads (text.cpp). Where text.cpp spells a domain count (kNumPrimarySkills, kNumTownTypes), text.h keeps the number: including primaryskill.h and town_type.h in text.h changes hero::GiveArtifact's code (measured 2026-12-04)
+src/singleselectionwindow.cpp	bound	*	for (int x = 0; x < *; x++)	the row count of the text resource this loader reads, equal to the extent of the table it fills
+src/singleselectionwindow.cpp	bound	[0-9]	for (i = 0; i < [0-9]; ++i) {	the length of one random-map filter button row (eight counts and Random, or the four water and monster choices): the m_filter*Buttons extent it walks
+include/singleselectionwindow.h	dimension	[0-9]	button* m_filter*Buttons*	the length of one random-map filter button row: the ids in its comment are consecutive
+src/singleselectionwindow.cpp	template	4	*std::bitset<4>*	the width of an installed-game feature mask (TGameContextFeatures), indexed by the game-version class; its four bits have no recovered names
+src/singleselectionwindow.cpp	*	16	*m_availableHeroesCount >= 16*	the capacity of CNetPlayerHandlerPlayer::m_availableHeroes, the list it fills
+include/singleselectionwindow.h	dimension	16	int m_availableHeroes[[]16];*	the capacity of the available-hero list the network handshake fills (retail layout)
+src/singleselectionwindow.cpp	*	15	*	the fifteen autosave slots: times[] and the names it builds, 30 bytes apart
+src/singleselectionwindow.cpp	bound	164	*	the hero portrait cache's length (HeroPix), the hero portraits this window loads
+src/singleselectionwindow.cpp	size	0x3c	*	the width of the saved-game header's map file name field (retail layout)
+src/singleselectionwindow.cpp	bound	5	for (int * = 0; * < 5; ++*) {	how many game headers one transfer step sends (retail batch size)
+src/singleselectionwindow.cpp	bound	75	*ElapsedSince(m_lastSendTime) < 75*	the header transfer's pacing delay in milliseconds
+src/singleselectionwindow.cpp	size	111	Widgets.reserve(111);	the widget count the window reserves (retail capacity, not a widget id)
+src/singleselectionwindow.cpp	bound	51	*Random(1, 100) < 51*	a 50% roll between the two background pictures
+src/singleselectionwindow.cpp	bound	*	*m_saved.version*	saved-game format version numbers, compared as numbers by the header reader
+src/singleselectionwindow.cpp	bound	11	*Type <= 11*	the last victory-condition icon frame: types 0..11 have an icon, eVCSurviveTime (12) has none; a frame bound of the def, not a condition-type limit
+src/singleselectionwindow.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
+src/singleselectionwindow.cpp	dimension	8	TTownType m_townType[[]8];*	one town per player seat, as the original declares it (TTownType[8], noted beside the field)
+include/singleselectionwindow.h	dimension	*	extern *	a retail data table's length, repeated from its definition in singleselectionwindow.cpp
+src/game.cpp	*	256	*	the canned-rumour table's length (g_cannedRumours, rumourAllocInfo): the row count of the tavern rumour text
+src/game.cpp	bound	4	for (* = 0; * < 4; *) {	the four creature slots of a dwelling record (generator::type and population), or four level-up skill offers: retail extents with no native count name
+src/game.cpp	bound	4	*traits->level >= 4*	a creature level threshold (level index 4, the fifth level)
+src/game.cpp	bound	0x48	*	the 72-entry town table of a map (game::towns, signed char[0x48]), a retail layout extent
+include/game.h	dimension	0x48	*	the 72-entry town table of a map, a retail layout extent
+src/game.cpp	bound	8U	if (count < 8U)	retail's short-read threshold for the unique-system-id block (8 bytes, not the 32 it requests)
+src/game.cpp	bound	8	for (i = 0; i < 8; ++i) {	the eight monolith channels of two_way_liths and lith_exits (game layout, no native count name)
+include/game.h	dimension	8	std::vector<type_point> *liths*[[]8];*	the eight monolith channels (game layout, no native count name)
+include/game.h	dimension	8	std::vector<type_point> lith_exits[[]8];*	the eight monolith channels (game layout, no native count name)
+src/game.cpp	bound	6	*g_neutralTownLevelWeights*	the length of g_neutralTownLevelWeights, the table it walks
+src/game.cpp	bound	4	*static_cast<unsigned short>(week) > 4*	four weeks per month (the calendar's own count)
+src/game.cpp	*	*	*[Vv]ersion*	saved-game or map format version numbers, compared as numbers by the reader
+include/game.h	bound	*	*[Vv]ersion*	saved-game format version numbers, compared as numbers by the reader
+src/game.cpp	bound	*	*Random(*	a percentage roll
+src/game.cpp	bound	*	if (i < [0-9]*	a band of a percentage roll (i = Random(0, 99))
+src/game.cpp	bound	*	else if (i < [0-9]*	a band of a percentage roll (i = Random(0, 99))
+src/game.cpp	bound	8	if (charCount >= 8)	the eight-character limit of a DOS short file name
+src/game.cpp	bound	64	if (boatPool.size() < 64) {	the boat pool's capacity (retail limit)
+src/game.cpp	bound	1[0-9]	if (ultimateXLow < 10)	the grail search area's minimum map coordinate (tiles from the edge)
+src/game.cpp	bound	9	if (ultimateYLow < 9)	the grail search area's minimum map coordinate (tiles from the edge)
+src/game.cpp	dimension	9	unsigned char spellMask[[]9];	the byte count of the map file's packed 70-spell mask
+src/game.cpp	bound	0xffff	*	the largest block size the reader accepts (16-bit length)
+src/game.cpp	template	5	*bitset<5>*	the five spell levels of a random-spell request
+include/game.h	template	5	*bitset<5>*	the five spell levels of a random-spell request
+include/game.h	template	12	*bitset<12> m_assembledCombinations*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
+src/game.cpp	template	12	*readPackedBits<12>*	one bit per combination artifact (g_combinationArtifactTable has twelve rows; no count name)
+src/game.cpp	dimension	8	*value[[]8];	a local pick list of up to eight rumour candidates
+src/game.cpp	dimension	8	*index[[]8];	a local pick list of up to eight rumour candidates
+src/game.cpp	dimension	8	unsigned char legacyHeroPoolMap[[]8];	the legacy save's per-hero pool byte count (old format)
+src/game.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
+src/game.cpp	size	0xff	*	a fill byte (all bits set, the no-town marker), not a length
+src/game.cpp	size	20	*strncpy(cName, cNewName, 20)*	the width of a player name field less its terminator
+include/game.h	dimension	4	*[[]4];*	the four creature slots of a dwelling record (generator), or four per-entry values of a retail layout; no native count name
+include/game.h	dimension	7	*TArtifact *rtifacts[[]7];*	the black market's seven artifact slots (retail layout)
+include/game.h	dimension	3	*[[]3];*	a three-entry retail layout field (attention values or cartographer kinds: land, sea, underground)
+include/game.h	dimension	32	unsigned char InfoFlags[[]32];	the global info-flag bytes (GlobalInfoFlags::MaxInfoFlags is in advmgr.h, which game.h does not see at this point)
+include/game.h	dimension	8	unsigned char GuardFlags[[]8];*	one flag per key-master colour (EKeyColor's KEY_COLOR_COUNT); game.h does not include keycolor.h
+include/game.h	dimension	0x30	*	the obelisk pool's 48 entries (retail layout)
+include/game.h	dimension	6	extern int g_neutralTownLevelWeights[[]6];	a retail data table's length, repeated from its definition in game.cpp
+src/advmgr.cpp	bound	80	for (x = 0; x < 80; x++)	the row count of the generator-name text, equal to g_creatureGenerator1RolloverNames' extent
+src/advmgr.cpp	bound	28	for (int x = 0; x < 28; x++)	the row count of the global info-flag text, equal to g_globalInfoFlagNames' extent
+src/advmgr.cpp	bound	3	for (*oat* = 0; *oat* < 3; *oat*++) {	the three boat types (boatIcons, boatFrothIcons, boatFlagIcons); no native count name
+src/advmgr.cpp	bound	3	for (i = 0; i < 3; i++) {	the three boat types (boatIcons, boatFrothIcons); no native count name
+include/advmgr.h	dimension	3	*boat*[[]3]*	the three boat types; no native count name
+src/advmgr.cpp	dimension	3	*g_boat*[[]3]*	the three boat types; no native count name
+src/advmgr.cpp	size	38	CachedGraphics.reserve(38);	the length of g_advCachedGraphicNames, the files it caches
+src/advmgr.cpp	bound	10	for (int i = 0; i <= 10; i++) {	the eleven movement sound files horse00..horse10 (cursorSamples)
+include/advmgr.h	dimension	11	sample* cursorSamples[[]11];*	the eleven movement sound files horse00..horse10
+src/advmgr.cpp	bound	3	*turns > 3*	the route cursor's turn-count frames: three or more turns share the last frame
+src/advmgr.cpp	bound	5	*priority > 5*	the looping-sound priority above which a sound is stopped (retail threshold)
+src/advmgr.cpp	bound	21	*GroundIndex < 21*	the water tileset's shore frames (frames 0..20 border land)
+src/advmgr.cpp	bound	70	*g_lastMapScrollTime*	the map scroll repeat delay in milliseconds
+src/advmgr.cpp	dimension	6	TDrawParts *Parts[[]6];	the six layers of a hero or boat drawing (local)
+src/advmgr.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
+include/advmgr.h	dimension	8	CSprite* *lagIcons[[]*	one flag per player owner: kNumPlayers names it, but advmgr.h is also compiled by h3maped's rmg where the player-count owner is not settled (enum census)
+include/advmgr.h	dimension	256	extern unsigned char g_cloudType[[]256];	a retail data table's length (one entry per tile shape), repeated from its definition
+include/advmgr.h	dimension	8	extern const char* gMineDescriptions[[]8];	the row count of the mine-name text (seven resource mines and the abandoned mine)
+include/advmgr.h	dimension	8	extern signed char gbArrow[[]8][[]8];	the route-arrow frame table, eight directions by eight (retail data)
+include/advmgr.h	dimension	5	class bitmapBorder* m_hero*[[]5];	the five hero rows of the adventure screen's hero list (retail layout)
+include/advmgr.h	dimension	4	CSprite* gemIcons[[]4];*	the four gem frames of the adventure screen (retail layout)
+include/advmgr.h	dimension	18	CSprite* cursorIcons[[]18];*	the hero-cursor sprites, one per hero class (18): kNumHeroClasses names the value, kept as written pending the heroclass.h include in advmgr.h
+include/advmgr.h	dimension	4	soundNode soundArray[[]4];*	the Dreamcast declaration's own extent (four looped-sound slots)
+*	bound	*	*read(*) < *	a file read's byte count, checked against the field's on-disk size
+*	bound	*	*write(*) < *	a file write's byte count, checked against the field's on-disk size
+*	bound	*	*writeScalar(*) < *	a file write's byte count, checked against the field's on-disk size
+*	bound	*	*static_cast<unsigned>(count) < *	a file read's byte count, checked against the field's on-disk size
+*	*	*	*[Ss]aveVersion*	a saved-game format version number (the save format has no named versions)
+*	dimension	*	*unsigned char packed[[]*	the on-disk byte count of a packed record field
+*	dimension	*	*unsigned char inBuf[[]*	the on-disk byte count of a packed record field
+*	dimension	*	*unsigned char spellBuf[[]9];*	the byte count of the packed 70-spell mask
+*	dimension	9	*unsigned char spellMask[[]9];*	the byte count of the packed 70-spell mask
+*	dimension	*	*unsigned char pad[[]*	padding bytes of a file record, read and discarded
+src/mapcell.cpp	bound	4000	*	the 4000-entry cap of the adventure map's treasure and custom-text lists (retail limit)
+src/mapcell.cpp	bound	12	*count < 12*	the length of g_shipyardOffsets, the twelve tiles around a shipyard it walks
+src/mapcell.cpp	dimension	12	*g_shipyardOffsets[[]12]*	the twelve tiles around a shipyard (retail table)
+src/mapcell.cpp	bound	20	*GroundIndex < 20*	the terrain tileset's edge frames (frames 0..19 border another terrain)
+include/mapcell.h	dimension	7	unsigned short generatorBonuses[[]7];	one bonus per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in mapcell.h's event record)
+*	size	*	Widgets.reserve(*);	the widget count a window reserves up front (retail capacity, not an id)
+include/townmgr.h	dimension	*	extern const *g_town*[[]9]*	the panorama tables' extents (kNumTownTypes x MAX_BUILDING_TYPE): written as numbers because townmgr.h is parsed before town.h in its consumer (comment beside them); the definitions spell the names
+include/townmgr.h	dimension	8	*growth_bonus_*[[]8];	the town screen's eight growth-bonus rows (retail layout)
+include/townmgr.h	dimension	8	TCreatureType bonus_creatures[[]8];	the town screen's eight growth-bonus rows (retail layout)
+include/townmgr.h	dimension	8	int m_owners[[]8];	one owner per thieves'-guild column (retail layout)
+include/townmgr.h	dimension	8	iconWidget* SpriteWidget[[]8];	eight sprite slots of the window (retail layout)
+include/townmgr.h	dimension	10	static const TTerrainType TownNativeTerrains[[]10];	the town castle-def row count (nine factions and the random entry), repeated from the definition
+include/townmgr.h	dimension	7	CSprite* MonPix[[]7];	one portrait per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in townmgr.h, see the panorama note)
+include/townmgr.h	dimension	7	unsigned char currentDwellingIDOff[[]7];	one entry per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in townmgr.h, see the panorama note)
+include/townmgr.h	dimension	44	townObject* objects[[]44];	one panorama object per building id (MAX_BUILDING_TYPE names the value; town.h is not visible in townmgr.h, see the panorama note)
+src/townmgr.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
+src/townmgr.cpp	bound	8	for (int i = 0; i < 8; i++) {	the eight resource slots of the resource bar (g_resourceHelpIndices, g_resourceIconPos; seven resources and the date)
+src/townmgr.cpp	bound	*	*codeY*	a range of the window's own widget ids (consecutive rows of one control group)
+src/townmgr.cpp	bound	*	if (id >= * && id < *)	a range of the window's own widget ids (consecutive rows of one control group)
+src/townmgr.cpp	bound	3	for (int i = 0; i < 3; ++i)	a three-row widget group of the window (retail layout)
+src/townmgr.cpp	dimension	*	const int slot[XY][[]*	the castle window's slot grid coordinates (pixels)
+src/townmgr.cpp	bound	1[67]	for (i = 0; i < 1[67]; i++) {	a row of the hall or castle window's building grid (retail widget count)
+src/townmgr.cpp	bound	500	*resources[[]GOLD] < 500*	the gold cost of the action it guards (retail price)
+src/townmgr.cpp	bound	10	*resources[[]0] >= 10*	the wood cost of the action it guards (retail price)
+src/townmgr.cpp	bound	5	for (int level = 0; level < 5; level++) {	the mage guild's five spell levels
+src/townmgr.cpp	bound	6	for (int slot = 0; slot < 6; slot++) {	the six spell slots of a mage-guild level (retail layout)
