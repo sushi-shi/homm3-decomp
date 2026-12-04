@@ -831,7 +831,7 @@ SIZE(TSingleSelectionWindow, 0x1970);
 //   0x69774c  campaign-game byte: picks the .CGM extension (gbInCampaign,
 //             game.h)
 //   0x697774  set to 1 the moment a save filename is committed
-extern char g_saveGameName[];
+extern char saved_game_filename[];
 extern char suffix[];
 extern int bFreshSave;
 

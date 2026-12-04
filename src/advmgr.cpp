@@ -7811,8 +7811,8 @@ bool SaveGame(bool bCampaignWinMode)
     if (!bCampaignWinMode)
         gpAdvManager->RedrawAdvScreen(1, 0);
 
-    if (strlen(g_saveGameName) != 0) {
-        strcat(g_saveGameName, suffix);
+    if (strlen(saved_game_filename) != 0) {
+        strcat(saved_game_filename, suffix);
         bFreshSave = 1;
         int oldPos = g_netLocalGamePos;
         if (gbRemoteOn) {
@@ -7822,7 +7822,7 @@ bool SaveGame(bool bCampaignWinMode)
             giCurPlayerBit = 1 << pos;
         }
         CHourGlass hourGlass(true);
-        result = gpGame->SaveGame(g_saveGameName, gpGame->is_tutorial,
+        result = gpGame->SaveGame(saved_game_filename, gpGame->is_tutorial,
                                   bCampaignWinMode, true, false);
         hourGlass.Stop();
         if (gbRemoteOn) {
@@ -7831,10 +7831,10 @@ bool SaveGame(bool bCampaignWinMode)
             giCurPlayerBit = 1 << oldPos;
         }
         if (result) {
-            strtok(g_saveGameName,
+            strtok(saved_game_filename,
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             char text[100];
-            sprintf(text, g_generalText->GetText(GENERAL_TEXT_GAME_SAVED_FORMAT), g_saveGameName);
+            sprintf(text, g_generalText->GetText(GENERAL_TEXT_GAME_SAVED_FORMAT), saved_game_filename);
             NormalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }

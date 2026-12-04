@@ -64,7 +64,7 @@ DATA(0x00683238) static char g_mapFileName[260] = "Arrogance.h3m";
 DATA(0x0068333c) static char g_newGameFileName[260] = "NEWGAME.gm1";
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x0069fc2c) char g_saveGameName[351];
+DATA(0x0069fc2c) char saved_game_filename[351];
 
 // The five per-difficulty score ratings DrawBasicMapInfo formats as
 // "%d%%" - .data (non-const in retail), values read from the image.
@@ -553,7 +553,7 @@ unsigned char SaveValid(const char* filename)
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             exitFlag = 1;
-            strcpy(g_saveGameName, tempText);
+            strcpy(saved_game_filename, tempText);
             strcpy(g_newGameFileName,
                    tempText);
             strcat(g_newGameFileName,
@@ -604,13 +604,13 @@ void BackupGameHeaders(game* dest, game* src)
 // Dreamcast names both globals in this TU. Retail independently fixes their
 // addresses through every CreateEvent/_beginthreadex and stop-path reference.
 DATA(0x0069fdcc) HANDLE g_mouseThread;
-DATA(0x0069fdd0) HANDLE g_endMouseThreadEvent;
+DATA(0x0069fdd0) HANDLE hEndMouseThreadEvent;
 
 VA(0x00577740, 0x4E)
 DC_ADDRESS(0x12fd68, 0x4e)
 unsigned __stdcall ProcessMouse(void* nothing)
 {
-    while (WaitForSingleObject(g_endMouseThreadEvent, 41) == WAIT_TIMEOUT &&
+    while (WaitForSingleObject(hEndMouseThreadEvent, 41) == WAIT_TIMEOUT &&
            !g_shutDownDone)
         gpMouseManager->CheckUpdate();
     _endthreadex(0);
@@ -626,14 +626,14 @@ void StartMouseThread()
 
     if (!g_mouseThread) {
         gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
-        g_endMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
-        if (g_endMouseThreadEvent) {
+        hEndMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+        if (hEndMouseThreadEvent) {
             gpSoundManager->serviceSounds();
             g_mouseThread = (HANDLE)_beginthreadex(
                 NULL, 0, ProcessMouse, NULL, 0, &threadId);
             if (!g_mouseThread) {
-                CloseHandle(g_endMouseThreadEvent);
-                g_endMouseThreadEvent = NULL;
+                CloseHandle(hEndMouseThreadEvent);
+                hEndMouseThreadEvent = NULL;
             }
         }
     }
@@ -647,12 +647,12 @@ MAC_ADDRESS(0x16e358, 0x30)
 void StopMouseThread()
 {
     if (g_mouseThread) {
-        SetEvent(g_endMouseThreadEvent);
+        SetEvent(hEndMouseThreadEvent);
         WaitForSingleObject(g_mouseThread, INFINITE);
         CloseHandle(g_mouseThread);
         g_mouseThread = NULL;
-        CloseHandle(g_endMouseThreadEvent);
-        g_endMouseThreadEvent = NULL;
+        CloseHandle(hEndMouseThreadEvent);
+        hEndMouseThreadEvent = NULL;
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     }
 }
@@ -1130,7 +1130,7 @@ inline CNewPlayerMsg::CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo,
 // Dreamcast publishes the four as external globals VCDescriptions,
 // VictoryText, LCDescriptions and LossText, and the duration resource as
 // TurnDurationText (`?TurnDurationText@@3PBVTTextResource@@B`).
-DATA(0x0069fc28) TTextResource* g_victoryConditionText;
+DATA(0x0069fc28) TTextResource* VCDescriptions;
 DATA(0x0069fb70) const char* g_victoryConditionDesc[14];
 DATA(0x0069fbf4) TTextResource* g_lossConditionText;
 DATA(0x0069fc18) const char* g_lossConditionDesc[4];
@@ -1206,12 +1206,12 @@ DC_ADDRESS(0x12ff40, 0x62)
 MAC_ADDRESS(0x16e7b4, 0x94)
 bool InitializeVCDescriptions()
 {
-    g_victoryConditionText = ResourceManager::GetText(
+    VCDescriptions = ResourceManager::GetText(
         DATA_COMPGEN(0x006834ac, victoryConditionTextName, "vcdesc.txt"));
-    if (!g_victoryConditionText)
+    if (!VCDescriptions)
         return false;
     for (int x = 0; x < 14; x++)
-        g_victoryConditionDesc[x] = g_victoryConditionText->GetText(x);
+        g_victoryConditionDesc[x] = VCDescriptions->GetText(x);
     return true;
 }
 
@@ -2066,7 +2066,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     } else if (gameMode == SINGLE_SELECTION_SAVE_GAME) {
         saveGameMode = 1;
         textIndex = -1;
-        memset(g_saveGameName, 0, sizeof(g_saveGameName));
+        memset(saved_game_filename, 0, sizeof(saved_game_filename));
         saveHeader = new game;
         BackupGameHeaders(saveHeader, gpGame);
         g_scenarioListVisibleRows = 16;
@@ -5586,7 +5586,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         if (IsMultiPlayer() && !saveGameMode)
             RemoteCleanup();
         if (saveGameMode)
-            memset(g_saveGameName, 0, sizeof(g_saveGameName));
+            memset(saved_game_filename, 0, sizeof(saved_game_filename));
         break;
 
     case SSW_BEGIN:

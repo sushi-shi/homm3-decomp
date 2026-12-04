@@ -83,7 +83,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x00417420 | anonymous TOC literal '@9924' has 0 reviewed payload matches |
 | advmgr | 0x00417680 | unreviewed UDATA symbol 'gbInViewWorld' |
 | advmgr | 0x00417b20 | external TOC symbol 'gbInReplay' must have an IL reference and no emitted initializer |
-| advmgr | 0x00418160 | TOC symbol 'g_saveGameName' needs one nonrelocatable emitted data payload |
+| advmgr | 0x00418160 | TOC symbol 'saved_game_filename' needs one nonrelocatable emitted data payload |
 | advmgr | 0x004183d0 | unreviewed named TOC data 'g_soundVolumes' |
 | advmgr | 0x00418620 | TOC symbol '@10510' needs one nonrelocatable emitted data payload |
 | advmgr | 0x00418c10 | unreviewed named TOC data 'g_soundVolumes' |
