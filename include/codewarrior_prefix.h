@@ -42,6 +42,7 @@
 
 /* 4. Microsoft CRT spellings with MSL equivalents. */
 #define strcmpi _stricmp
+#define _strcmpi _stricmp
 #define stricmp _stricmp
 #define strnicmp _strnicmp
 #define strrev _strrev
