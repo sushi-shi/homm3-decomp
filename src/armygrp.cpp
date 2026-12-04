@@ -259,7 +259,7 @@ void TSplitWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case DIALOG_RETURN_CANCEL:
         sprintf(gText,
-                GameText->GetText(GENERAL_TEXT_SPLIT_OTHER_ROLLOVER));
+                GameText->GetText(GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER));
         break;
     case DIALOG_RETURN_OK:
         sprintf(gText,

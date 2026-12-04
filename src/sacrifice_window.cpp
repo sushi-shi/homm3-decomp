@@ -427,7 +427,7 @@ void type_sacrifice_window::create_artifact_widgets(
 
     currentTextWidget = new textWidget(
         159, 415, 283, 18,
-        (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURES_TITLE],
+        (*GameText)[GENERAL_TEXT_SACRIFICE_ARTIFACTS_INSTRUCTIONS],
         "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -477,7 +477,7 @@ void type_sacrifice_window::create_creature_widgets(
 
     currentTextWidget = new textWidget(
         317, 21, 256, 18,
-        (*GameText)[GENERAL_TEXT_SACRIFICE_SOURCE_CREATURES],
+        (*GameText)[GENERAL_TEXT_SACRIFICE_ALTAR_TITLE],
         "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -485,7 +485,7 @@ void type_sacrifice_window::create_creature_widgets(
 
     currentTextWidget = new textWidget(
         318, 56, 256, 42,
-        (*GameText)[GENERAL_TEXT_SACRIFICE_OFFERED_CREATURES],
+        (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURES_INSTRUCTIONS],
         "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);

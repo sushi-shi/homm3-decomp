@@ -57,7 +57,7 @@ void advManager::CheckCastSpell()
             CastSpell(gpWindowManager->dialogReturn);
         }
     } else if (objectType == GARRISON) {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
+        NormalDialog(GameText->GetText(GENERAL_TEXT_ANTI_MAGIC_GARRISON),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
         CastSpell(gpWindowManager->dialogReturn);

@@ -616,17 +616,17 @@ int TViewArmyWindow::WindowHandler(message& msg)
                             Influence[hoverID - AFFECTING_SPELLS_0_ID];
                         if (spell == eSpellBind)
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
                         else if (spell == eSpellBerserk)
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
                         else if (spell == eSpellDisruptingRay)
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
+                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY));
                         else

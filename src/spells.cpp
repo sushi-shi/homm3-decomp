@@ -206,7 +206,7 @@ int combatManager::ViewSpells() const
         return -1;
 
     if (OnAntiMagicGarrison) {
-        NormalDialog(GameText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
+        NormalDialog(GameText->GetText(GENERAL_TEXT_ANTI_MAGIC_GARRISON),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
         return -1;
