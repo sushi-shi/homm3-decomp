@@ -9,3 +9,4 @@ unions:m_subject	include/herospec.h	*	variant: m_type selects the skill or creat
 members:reserved local	*	*	a file format's reserved bytes, read or written as one block by the record's serializer (docs/cleanup/members.md)
 members:reserved	include/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
 members:reserved	include/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
+members:field	src/multiplayerwindow.cpp	CMPInputEdit* field?;*	the generic two-input dialog's edits, paired with header1/header2 and FIELD1_ID/FIELD2_ID: a role name, not a placeholder
