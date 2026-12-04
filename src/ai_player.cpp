@@ -177,7 +177,7 @@ DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
 };
 
 // AIInitialize's eight 0x98-byte records and GetAttackBonus's two floats.
-DATA(0x00692950) type_AI_player g_aiPlayers[kNumPlayers];
+DATA(0x00692950) type_AI_player AI_player[kNumPlayers];
 
 #ifdef min
 #undef min
@@ -699,12 +699,12 @@ void type_AI_player::make_gift(long player_id)
         return;
 
     if (!gpGame->player[player_id].IsHuman()) {
-        g_aiPlayers[player_id].calculate_demand();
+        AI_player[player_id].calculate_demand();
         for (resource = 0; resource < NUM_RESOURCES; resource++) {
             surplus[resource] = min(
                 surplus[resource],
-                g_aiPlayers[player_id].resource_demand[resource]
-                    - g_aiPlayers[player_id].resource_supply[resource]);
+                AI_player[player_id].resource_demand[resource]
+                    - AI_player[player_id].resource_supply[resource]);
             if (surplus[resource] > 0) {
                 gpGame->player[player_id].resources[resource] += surplus[resource];
                 player.resources[resource] -= surplus[resource];
@@ -2474,7 +2474,7 @@ long type_AI_creature_purchaser::do_best_purchase(
             } else {
                 GetMonsterCost(type, resourceCost);
                 if (trade_allowed)
-                    g_aiPlayers[player_id].trade_resources(
+                    AI_player[player_id].trade_resources(
                         resourceCost, creatures[sourceIndex].number);
                 number = MaxBuyableCreatures(
                     funds, type, creatures[sourceIndex].number);
@@ -3681,7 +3681,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
             return false;
         if (eventCell->get_map_object() == HUT_OF_MAGI
             && eventCell->cell_is_trigger())
-            g_aiPlayers[current_hero->playerOwner].clear_magus_hut_value();
+            AI_player[current_hero->playerOwner].clear_magus_hut_value();
         AI_set_hero_bonuses(current_hero);
     }
 
@@ -3760,8 +3760,8 @@ DATA(0x00660500) static long g_constThresholds[6] = {
 };
 // The hero and global limits follow g_constThresholds in retail .data
 // (0x660518 / 0x66052c), so they are defined after it.
-DATA(0x00660518) int g_heroLimits[5] = { 2, 3, 4, 5, 6 };
-DATA(0x0066052c) int g_globalLimits[5] = { 8, 11, 14, 17, 20 };
+DATA(0x00660518) int hero_limits[5] = { 2, 3, 4, 5, 6 };
+DATA(0x0066052c) int global_limits[5] = { 8, 11, 14, 17, 20 };
 
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.
@@ -4216,7 +4216,7 @@ bool type_AI_player::hire_heroes()
         return false;
     if (player->resources[GOLD] < gHeroGoldCost)
         return false;
-    if (player->numHeroes >= g_heroLimits[gpGame->sSetup.difficulty])
+    if (player->numHeroes >= hero_limits[gpGame->sSetup.difficulty])
         return false;
 
     long globalHeroes = 0;
@@ -4227,7 +4227,7 @@ bool type_AI_player::hire_heroes()
         }
     }
     if (player->numHeroes > 0
-        && globalHeroes >= g_globalLimits[gpGame->sSetup.difficulty]) {
+        && globalHeroes >= global_limits[gpGame->sSetup.difficulty]) {
         return false;
     }
 
@@ -4805,7 +4805,7 @@ long type_income_artifact::get_value(const hero* owner, unsigned char,
                                     unsigned char) const
 {
     return static_cast<long>(
-        m_amount * g_aiPlayers[owner->playerOwner].get_resource_value(m_resource) * 3.0);
+        m_amount * AI_player[owner->playerOwner].get_resource_value(m_resource) * 3.0);
 }
 
 VA(0x00432d70, 0x219)
@@ -5624,7 +5624,7 @@ MAC_ADDRESS(0x039624, 0x64)
 void AI_initialize()
 {
     for (short i = 0; i < kNumPlayers; ++i)
-        g_aiPlayers[i].init(i);
+        AI_player[i].init(i);
     initialize_artifact_effects();
 }
 

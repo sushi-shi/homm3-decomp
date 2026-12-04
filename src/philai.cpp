@@ -719,7 +719,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     if (destinationWasUnvisited && explore_mode
         && (GetMapExtra(originalDestination)
             & giCurPlayerBit)) {
-        g_aiPlayers[g_netLocalGamePos].reset_magus_hut_value();
+        AI_player[g_netLocalGamePos].reset_magus_hut_value();
         explore_mode = false;
         for (int i = 0; i < g_currentPlayer->numHeroes; ++i)
             gpGame->GetHero(g_currentPlayer->heroes[i])->IsSleeping = 0;
@@ -1375,7 +1375,7 @@ DC_ADDRESS(0x111e18, 0x1c)
 MAC_ADDRESS(0x1442e4, 0x14)
 static long value_of_magus_hut(long player_id)
 {
-    return g_aiPlayers[player_id].get_magus_hut_value();
+    return AI_player[player_id].get_magus_hut_value();
 }
 
 // E:\\gamedcs\\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
@@ -1612,7 +1612,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
         static const int constEstateValue[3] = {725, 725, 1550};
         if (complex_choice) {
             double goldValue =
-                g_aiPlayers[our_hero->playerOwner].get_resource_value(GOLD);
+                AI_player[our_hero->playerOwner].get_resource_value(GOLD);
             return static_cast<long>(constEstateValue[level] * goldValue);
         }
         return constEstateValue[level];
@@ -1878,9 +1878,9 @@ void AI_enter_town(hero* current_hero, town* current_town)
     if (current_hero->playerOwner == current_town->playerOwner) {
         consider_garrisoning(current_hero, current_town);
         if (current_hero->currMobility > 0) {
-            g_aiPlayers[current_hero->playerOwner].buy_creatures(
+            AI_player[current_hero->playerOwner].buy_creatures(
                 current_hero, current_town);
-            g_aiPlayers[current_hero->playerOwner].buy_mage_guild(
+            AI_player[current_hero->playerOwner].buy_mage_guild(
                 current_hero, current_town);
         }
     }
@@ -2100,12 +2100,12 @@ void philAI::DoAI(int whichPlayer)
         if (!giLimitPlayer || whichPlayer == giLimitPlayer) {
             int mapSize = (MAP_WIDTH * MAP_HEIGHT) * gpGame->GetNumMapLevels();
             long* dangerZones = new long[mapSize];
-            g_aiPlayers[whichPlayer].start_turn();
+            AI_player[whichPlayer].start_turn();
             GetTurnAIVars(whichPlayer);
             ShowStatus();
             IncrementHourGlass();
             move_all_heroes(whichPlayer, dangerZones);
-            g_aiPlayers[whichPlayer].end_turn();
+            AI_player[whichPlayer].end_turn();
             move_all_heroes(whichPlayer, dangerZones);
             delete [] dangerZones;
         }
@@ -2227,7 +2227,7 @@ VA(0x00526d20, 0x1e)
 MAC_ADDRESS(0x140df0, 0x2c)  // anchor-callee type_AI_player::trade_resources + sole caller town::buy_building 0x5bf3c0
 void tradePlayerResources(int playerId, int* costs, int flag)
 {
-    g_aiPlayers[playerId].trade_resources(costs, flag);
+    AI_player[playerId].trade_resources(costs, flag);
 }
 
 // The curve is defined here, with the class that reads it: retail's .rdata

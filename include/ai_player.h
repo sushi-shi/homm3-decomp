@@ -22,8 +22,8 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones);
 
 // Five-entry AI hero caps indexed by game difficulty. Dreamcast names both
 // compiland statics; retail hire_heroes proves these corresponding addresses.
-extern int g_heroLimits[5];
-extern int g_globalLimits[5];
+extern int hero_limits[5];
+extern int global_limits[5];
 
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
@@ -128,7 +128,7 @@ protected:
 // recalculates the recipient's demand through this array before giving
 // resources to another computer player. Defined in ai_player.cpp.
 DATA(0x00692950)
-extern type_AI_player g_aiPlayers[8];
+extern type_AI_player AI_player[8];
 
 // Dreamcast records this exact 12-byte value object, and retail's
 // constructor at 0x4286b0 writes the same four fields at 0/4/8/10.
