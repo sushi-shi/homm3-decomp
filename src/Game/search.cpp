@@ -735,18 +735,16 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.m_startAtTrigger = 0;
         long turnMobility = iCurTempMobility - cell.cost;
 
-        if (cell.bIsTrigger) {
-            if (!enter_trigger(current_hero, cell, maxMobility,
-                               search_type))
-                continue;
-        }
+        // DC 776/777 and 782/783: each guard is one `if` (row at depth 3)
+        // whose `continue` sits one level deeper (unbraced); byte-flat.
+        if (cell.bIsTrigger
+            && !enter_trigger(current_hero, cell, maxMobility, search_type))
+            continue;
 
         bool adjacentMonster = false;
-        if (cell.in_boat) {
-            if (gpAdvManager->GetCell(cell)->GroundSet
-                != eTerrainWater)
-                continue;
-        }
+        if (cell.in_boat
+            && gpAdvManager->GetCell(cell)->GroundSet != eTerrainWater)
+            continue;
 
         // DC also calls the three-coordinate GetMapExtra at this site.
         if (!cell.flying && !cell.dimension_door
