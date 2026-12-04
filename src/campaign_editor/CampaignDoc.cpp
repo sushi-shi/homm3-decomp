@@ -56,14 +56,6 @@ private:
     auto_ptr<char> m_pData;
 };
 
-// A scenario map as a campaign file carries it: the deflated map file, and
-// the header read out of it.
-class TGzDeflatedScenarioMap : public TFileContent, public TCampaignScenarioMap {
-public:
-    TGzDeflatedScenarioMap(const string& fileName, int size, auto_ptr<char> pData, int campaignVersion,
-                           bool bAnyVersion);
-};
-
 class TStrGzInflateBufBase {
 public:
     TStrGzInflateBufBase(const char* pData, int size) : m_strBuf(pData, size) {}
@@ -77,6 +69,14 @@ class TStrGzInflateBuf : private TStrGzInflateBufBase, public TGzInflateBuf {
 public:
     TStrGzInflateBuf(const char* pData, int size)
         : TStrGzInflateBufBase(pData, size), TGzInflateBuf(&m_strBuf) {}
+};
+
+// A scenario map as a campaign file carries it: the deflated map file, and
+// the header read out of it.
+class TGzDeflatedScenarioMap : public TFileContent, public TCampaignScenarioMap {
+public:
+    TGzDeflatedScenarioMap(const string& fileName, int size, auto_ptr<char> pData, int campaignVersion,
+                           bool bAnyVersion);
 };
 
 class TScenarioStartingBonusWriter : private TScenarioStartingBonus::TVisitor {
@@ -147,7 +147,8 @@ public:
     TStringBuffer(CString& string, int minBufLength)
         : m_pString(&string), m_pBuffer(string.GetBuffer(minBufLength)) {}
 
-    ~TStringBuffer();
+    VA(0x00410b70, 0xa)
+    ~TStringBuffer() { m_pString->ReleaseBuffer(); }
 
     operator LPTSTR() const { return m_pBuffer; }
 
@@ -186,12 +187,6 @@ bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CStrin
     TStringBuffer buffer(fileName, _MAX_PATH);
     dlg.m_ofn.lpstrFile = buffer;
     return dlg.DoModal() == IDOK;
-}
-
-VA(0x00410b70, 0xa)
-inline TStringBuffer::~TStringBuffer()
-{
-    m_pString->ReleaseBuffer();
 }
 
 VA(0x00410bd0, 0x20)

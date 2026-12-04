@@ -361,10 +361,26 @@ The other objects do not move under any model. "(bytes)":
   named imports in retail's hint/name table. With the class headers,
   `EnableWindow` came early and the six USER32 imports from `wingdi.obj`
   came late. The original location of the three declarations is unknown.
-- `CampaignDoc` still defers `CDocument::IsModified` and `SetModifiedFlag`
-  differently from retail. Its `??_ETGzDeflatedScenarioMap` (0x416e90)
-  and `ScenarioPropsCrossoverPage`'s `bitset<145>::_Tidy` (0x42a9d0) come out
-  early under the header.
+- `CampaignDoc` emits `TStringBuffer`'s destructor before `CFileDialog`'s
+  (retail 0x410b70 and 0x410b80) when the definition is in its local
+  class. Declaring the inflate buffer classes before the deflated scenario
+  map also places their two base-adjusting destructor thunks in retail
+  order (0x416e80 and 0x416e90). Together these choices preserve the
+  contents of all 241 nonempty `.text` sections.
+- Three of `CampaignDoc`'s 120 placed names still fall outside retail
+  order. Reading its own header first or giving the included creature
+  stack only its creature enumeration leaves `CDocument::IsModified` and
+  `SetModifiedFlag` early. Retail's vtable references place the two at
+  0x415b90 and 0x415ba0. Its bulk stream writer appears in a group of
+  template instantiations at 0x4167b0. A member template taking a typed
+  pointer moves the char specialization into that group but ahead of the
+  `TArray<unsigned,4>` destructor that precedes it in retail. The four
+  surviving calls supply only char buffers.
+- `ScenarioPropsCrossoverPage` has one such difference among 16 placed
+  names. Retail's `_getCrossover` calls `bitset<145>::_Tidy` at 0x42a37c.
+  Both its target (0x42a9d0) and the `CCheckListBox` destructor at 0x42aa00
+  are in the object's tail. VC6 emits them in reverse order when the page
+  reads its own header first or when it reads the trait tables first.
 
 ## The map editor's precompiled header (2026-12-04)
 
