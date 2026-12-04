@@ -303,7 +303,7 @@ public:
     // prints it through ARRAYTXT's cPersonality rows: Warrior, Builder,
     // Explorer, Human. (The map file's behaviour roster, Random, Warrior,
     // Builder, Explorer, is a different domain.) Project spelling.
-    enum { AI_PERSONALITY_EXPLORER = 2 };
+    enum { AI_PERSONALITY_EXPLORER = 2, AI_PERSONALITY_HUMAN = 3 };
     // Spell points. Byte-proven SHORT: the type_AI_combat_data ctor
     // (0x423f3d) widens it into the combat record's long mana, and
     // AI_auto_combat (0x4275a6/0x4275b6) writes the simulated mana back

@@ -3756,7 +3756,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             continue;
 
         if (player[setupPlayer].IsHuman()) {
-            player[setupPlayer].personality = 3;
+            player[setupPlayer].personality = hero::AI_PERSONALITY_HUMAN;
             memcpy(player[setupPlayer].resources,
                    gInitResourcesHuman[sSetup.difficulty],
                    sizeof(player[setupPlayer].resources));
