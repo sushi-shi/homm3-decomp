@@ -263,3 +263,18 @@ include/hero.h	dimension	15	unsigned char m_artifactSlotCounts[[]15];*	one count
 include/hero.h	bound	99	if (stats[[]skill] > 99)	the displayed primary-skill ceiling (game rule)
 include/hero.h	dimension	21	int m_land[[]21];	the row count of MOVEMENT.TXT's land costs this table holds
 include/hero.h	dimension	4	int m_sea[[]4];	the row count of MOVEMENT.TXT's sea costs this table holds
+src/palette.cpp	bound	256	*< 256; ++*	the 256 entries of an 8-bit palette (TPalette16::Palette[256], TPalette24::Palette[768] as RGB triples)
+src/palette.cpp	size	3	memmove(Palette + begin*	one RGB triple's byte count in a 24-bit palette (colour cycling shifts the range by one entry)
+include/palette.h	dimension	256	*[[]256]*	the 256 entries of an 8-bit palette (retail layout)
+include/palette.h	dimension	3	unsigned char m_data[[]256][[]3];	one RGB triple per palette entry (retail layout)
+include/spells.h	dimension	*	extern unsigned char g_bolt*Colors[[]*][[]*];	a retail data table's shape: its initializer (spells.cpp) and the image's data layout fix it; the inner 3 is one RGB triple
+src/spells.cpp	dimension	*	unsigned char g_bolt*Colors[[]*][[]*] = {	a retail data table's shape (DATA on the line above): its initializer and the image's data layout fix it; the inner 3 is one RGB triple
+src/spells.cpp	dimension	15	static const int iOff[[]15][[]2] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/spells.cpp	bound	15	} else if (remaining < 15) {	the lightning bolt's arrival distance in pixels (animation tuning)
+src/spells.cpp	bound	20	*(segmentLength > 20) + 2*	the chain-lightning bolt's width step by segment length in pixels (animation tuning)
+src/spells.cpp	bound	3	for (int pass = 0; pass < 3; ++pass) {	the earthquake animation's three shake passes (animation tuning)
+src/spells.cpp	bound	15	for (int step = 0; step < 15; step++) {	the earthquake animation's fifteen steps per pass (animation tuning)
+src/spells.cpp	bound	25	if (maxBolt < 25 && *	the capacity of the lightning bolt list (bolts[25])
+src/spells.cpp	bound	100	*Random(0, splitChanceTimes100) < 100*	a fork roll: the split chance is scaled by 100 (one in splitChanceTimes100/100)
+src/spells.cpp	bound	11	for (int distance = 1; distance < 11; distance++) {	the summoning search's ring radius in hexes over the 11 x 17 combat grid
+src/spells.cpp	bound	16	for (int frame = 0; frame < 16; frame++) {	the Magic Mirror animation's sixteen frames (animation tuning)
