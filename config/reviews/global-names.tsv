@@ -409,12 +409,12 @@ g_townInitArmyChance	no-compatible-dc-ref
 g_townInitArmyLow	no-compatible-dc-ref	
 g_townInitArmyHigh	no-compatible-dc-ref	
 g_siloIncome	counterpart-unnamed		Windows 0x688eb4 pairs with unnamed DC 0x1d3d68. get_silo_income selects the seven daily resource yields for one faction. All eight shared 28-byte rows agree.
-g_playerFlagSprites	counterpart-unnamed		Windows 0x68a2d4 pairs with unnamed DC 0x1d3e9c. SetupThievesGuild loads the per-player crests. All eight PCX filenames agree through their pointers.
-g_townCastleDefNames	counterpart-unnamed		Windows 0x68a2f4 pairs with unnamed DC 0x1d3ebc. TCastleWindow selects the fort-page background using town type plus one. The leading neutral row and eight shared faction names agree.
-g_mageGuildDefNames	counterpart-unnamed		Windows 0x68a31c pairs with unnamed DC 0x1d3ee0. TMageGuildWindow selects its background by town type. The eight shared faction filenames agree.
-g_boatDefNames	counterpart-unnamed		Windows 0x68a340 pairs with unnamed DC 0x1d3f00. TShipWindow selects the boat image by town type. All eight shared filenames agree. hordeDwelling and hordeDwelling2 are separate creature-tier tables.
 g_hordeDwellingSlot	proven	hordeDwelling
 g_horde2DwellingSlot	proven	hordeDwelling2
+g_playerCrestNames	counterpart-unnamed		Windows 0x68a2d4 pairs with unnamed DC 0x1d3e9c. SetupThievesGuild loads the per-player crests. All eight PCX filenames agree through their pointers.
+g_fortCreatureBackgroundNames	counterpart-unnamed		Windows 0x68a2f4 pairs with unnamed DC 0x1d3ebc. TCastleWindow selects the fort-page background using town type plus one. The leading neutral row and eight shared faction names agree.
+g_mageGuildBackgroundNames	counterpart-unnamed		Windows 0x68a31c pairs with unnamed DC 0x1d3ee0. TMageGuildWindow selects its background by town type. The eight shared faction filenames agree.
+g_shipyardBoatSpriteNames	counterpart-unnamed		Windows 0x68a340 pairs with unnamed DC 0x1d3f00. TShipWindow selects the boat image by town type. All eight shared filenames agree. hordeDwelling and hordeDwelling2 are separate creature-tier tables.
 g_townObjectMaskNames	counterpart-unnamed		Windows 0x68a38c pairs with unnamed DC 0x1d3f40. townObject constructs the outline and hotspot PCX names from this mask basename. All 352 entries of the eight shared faction rows agree.
 g_townObjectPositions	counterpart-unnamed		Windows 0x68a9bc pairs with unnamed DC 0x1d44c0. townObject reads X and Y from the second and third shorts in each record. Screen sizes change the coordinates, including the first X of 559 on DC and 707 on Windows.
 g_marketValues	counterpart-unnamed		Windows 0x68c480 pairs with unnamed DC 0x1d6dd0. get_market_value skips a zero sentinel before the seven resource values. All sixteen bytes match.

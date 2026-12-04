@@ -219,14 +219,14 @@ DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "
 // SetupThievesGuild's per-player crest sprite names (PRRed.pcx ..
 // PRRose.pcx, read from the image); its other name table, the personality
 // display names playerData::personality indexes, is text.cpp's 0x6a7794.
-DATA(0x0068a2d4) const char* g_playerFlagSprites[kNumPlayers] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
+DATA(0x0068a2d4) const char* g_playerCrestNames[kNumPlayers] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
 // The fort page's creature-slot background per town type, with a
 // NEUTRAL row in front: TCastleWindow indexes it with `type + 1`, and
 // both of its loads fold the +1 into the reloc (`[4*eax + 0x68a2f8]`),
 // which is what proves the extra leading element rather than a
 // nine-long table read one short. Ten pointers close exactly on
-// gMageGuildDefNames below. Both references are this compiland's.
-DATA(0x0068a2f4) static const char* g_townCastleDefNames[10] = {
+// the mage guild backgrounds below. Both references are this compiland's.
+DATA(0x0068a2f4) static const char* g_fortCreatureBackgroundNames[10] = {
     "TPCasNeu.pcx", "TPCasCas.pcx", "TPCasRam.pcx", "TPCasTow.pcx",
     "TPCasInf.pcx", "TPCasNec.pcx", "TPCasDun.pcx", "TPCasStr.pcx",
     "TPCasFor.pcx", "TPCasEle.pcx"
@@ -234,7 +234,7 @@ DATA(0x0068a2f4) static const char* g_townCastleDefNames[10] = {
 // The mage guild background for each town type, indexed by town::type.
 // The table's ONE image-wide reference is the load inside
 // TMageGuildWindow's constructor, so this compiland owns it.
-DATA(0x0068a31c) static const char* g_mageGuildDefNames[kNumTownTypes] = {
+DATA(0x0068a31c) static const char* g_mageGuildBackgroundNames[kNumTownTypes] = {
     "TPMageCs.pcx", "TPMageRm.pcx", "TPMageTw.pcx", "TPMageIn.pcx",
     "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx", "TPMageFr.pcx",
     "TPMageEl.pcx"
@@ -243,7 +243,7 @@ DATA(0x0068a31c) static const char* g_mageGuildDefNames[kNumTownTypes] = {
 // type; the five towns with no boat of their own share the empty
 // rollover string. The table's ONE image-wide reference is the load
 // inside TShipWindow's constructor, so this compiland owns it.
-DATA(0x0068a340) static const char* g_boatDefNames[kNumTownTypes] = {
+DATA(0x0068a340) static const char* g_shipyardBoatSpriteNames[kNumTownTypes] = {
     "AB02_.def",       "", "",
     "", "AB01_.def",       "",
     "", "AB03_.def",       "AB01_.def"
@@ -3152,7 +3152,7 @@ TMageGuildWindow::TMageGuildWindow()
                                          "TPMage.pcx", 0x800));
     Widgets.push_back(new bitmapBorder(
         332, 76, 141, 217, 1,
-        g_mageGuildDefNames[gpTownManager->currTown->townType], 0x800));
+        g_mageGuildBackgroundNames[gpTownManager->currTown->townType], 0x800));
 
     Widgets.push_back(new iconWidget(222, 445, 83, 61, 10, "TPMageS.def",
                                      0, 0, false, 0,
@@ -4367,7 +4367,7 @@ TShipWindow::TShipWindow(int townType)
 
     Widgets.push_back(new bitmapBorder(100, 69, 128, 96, 5,
                                        "tpshipbk.pcx", 0x800));
-    m_boatIcon = new iconWidget(116, 85, 96, 64, 6, g_boatDefNames[townType],
+    m_boatIcon = new iconWidget(116, 85, 96, 64, 6, g_shipyardBoatSpriteNames[townType],
                               0, 7, false, 0, iconWidget::ICON_STYLE_PLAIN);
     Widgets.push_back(m_boatIcon);
 
@@ -7074,7 +7074,7 @@ TCastleWindow::TCastleWindow()
                                        0x800));
 
     int whichTown = gpTownManager->currTown->townType;
-    strcpy(gText, g_townCastleDefNames[whichTown + 1]);
+    strcpy(gText, g_fortCreatureBackgroundNames[whichTown + 1]);
 
     Widgets.push_back(new bitmapBorder(169, 26, 100, 120, -1, gText, 0x800));
     Widgets.push_back(new bitmapBorder(563, 26, 100, 120, -1, gText, 0x800));
@@ -7084,7 +7084,7 @@ TCastleWindow::TCastleWindow()
     Widgets.push_back(new bitmapBorder(563, 292, 100, 120, -1, gText, 0x800));
     if (use8) {
         Widgets.push_back(new bitmapBorder(169, 425, 100, 120, -1, gText, 0x800));
-        strcpy(gText, g_townCastleDefNames[
+        strcpy(gText, g_fortCreatureBackgroundNames[
                    gpGame->getAlignment(
                        gpTownManager->currTown->summoningType) + 1]);
         Widgets.push_back(new bitmapBorder(563, 425, 100, 120, -1, gText, 0x800));
@@ -8120,7 +8120,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             break;
 
         m_owners[column] = playerIndex;
-        strcpy(gText, g_playerFlagSprites[playerIndex]);
+        strcpy(gText, g_playerCrestNames[playerIndex]);
         msg.extra = reinterpret_cast<int>(gText);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                          column + 0x384, msg.extra);
