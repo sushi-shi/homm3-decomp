@@ -1248,8 +1248,7 @@ bool TMultiPlayerWindow::OnModemJoin()
         if (pDPlay->GetLastError() == DPERR_USERCANCEL)
             break;
         if (!retry)
-            gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                          WINDOW_SCREEN_HEIGHT);
+            gpWindowManager->UpdateScreen();
         if (pSessions->GetCount() > 0)
             break;
     }
@@ -1298,8 +1297,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         if (enumFailed)
             break;
         if (!retry)
-            gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                          WINDOW_SCREEN_HEIGHT);
+            gpWindowManager->UpdateScreen();
         if (pSessions->GetCount() > 0)
             break;
         if (!retry)

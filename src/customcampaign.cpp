@@ -2448,7 +2448,7 @@ void TCampaignBrief::MapTextStruct::play()
         speech = ResourceManager::GetSample(speechName);
 
     gpInputManager->Flush();
-    gpWindowManager->UpdateScreen(0, 0, 800, 600);
+    gpWindowManager->UpdateScreen();
 
     unsigned char textDone;
     long textEnd;

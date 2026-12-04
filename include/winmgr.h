@@ -91,17 +91,22 @@ public:
                      TDialogHandler dialogDrawFunction, int fadeIn);
     void DoQuickView(heroWindow* window);
     void sleepAllWindows(unsigned char sleep);
-    // Original: heroWindowManager::UpdateScreen; DC winmgr.cpp:844.
-    // Complete uses one 800x600 client surface instead of DC's translated
-    // combat viewport. Inlined across TUs (viewwrld, townmgr), so the
-    // in-class definition is inferred from that visibility; the older DC
-    // source defined the helper out of line.
-    DC_ADDRESS(0x19b1f0, 0x3e)
-    void UpdateScreen()
-    {
-        UpdateScreen(0, 0, 800, 600);
-    }
-    void UpdateScreen(int x, int y, int width, int height);
+    // Original: heroWindowManager::UpdateScreen; DC winmgr.cpp:844 and :856.
+    // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
+    // that translates its combat viewport. Complete has one 800x600 client
+    // surface and no such body: every `UpdateScreen()` caller, in every TU,
+    // passes 0, 0, 800, 600 to this function (Mac 0x0186d8 and 0x1a61c0 load
+    // the same four arguments ahead of the call to 0x20df2c). The full-screen
+    // form is the default arguments, not an in-class forwarding overload:
+    // - a forwarding overload is one more inline candidate at each call and
+    //   leaves its four argument tuples out of the caller's cost. VC6 then
+    //   charges swapManager::DrawSwapWin 47 where retail's expansions in
+    //   OnWidgetDeselect need 52..64 (55 with the defaults), so IsLeftHero
+    //   was expanded inside GetOtherHero and CNetMsg's constructor called;
+    // - with the defaults OnWidgetDeselect (88.95%), IsLeftHero (0%, no
+    //   body emitted) and advManager::SetHeroContext (96.65%) are exact, and
+    //   the other 35 no-argument callers in 16 units keep their bytes.
+    void UpdateScreen(int x = 0, int y = 0, int width = 800, int height = 600);
     void ScreenShot();
     void SaveFizzleSource(int startX, int startY, int width, int height);
     void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);

@@ -875,8 +875,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
     if (bUpdate) {
         overWin->DrawWindow(false, 110, 999);
-        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                      WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->UpdateScreen();
     }
 
 }
@@ -1418,8 +1417,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                              WINDOW_SCREEN_HEIGHT);
+                gpWindowManager->UpdateScreen();
                 break;
 
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
@@ -1599,8 +1597,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                              WINDOW_SCREEN_HEIGHT);
+                gpWindowManager->UpdateScreen();
                 break;
             }
 
@@ -1616,8 +1613,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                              WINDOW_SCREEN_HEIGHT);
+                gpWindowManager->UpdateScreen();
                 break;
             }
 
@@ -2667,14 +2663,12 @@ int TOverviewWindow::WindowHandler(message& msg)
             case OVERVIEW_SELECT_HEROES_ID:
                 if (giOverviewType != 0)
                     gpGame->SetupNewOverviewType(0, true);
-                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                              WINDOW_SCREEN_HEIGHT);
+                gpWindowManager->UpdateScreen();
                 break;
             case OVERVIEW_SELECT_TOWNS_ID:
                 if (giOverviewType != 1)
                     gpGame->SetupNewOverviewType(1, true);
-                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                              WINDOW_SCREEN_HEIGHT);
+                gpWindowManager->UpdateScreen();
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:

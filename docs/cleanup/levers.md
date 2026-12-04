@@ -125,13 +125,21 @@ Windows rebuild measures 99.58%.
 `SetHeroContext` and `DrawSwapWin` use the full-screen `UpdateScreen()`
 that Dreamcast identifies. Both Mac callers expand the same arguments
 before calling the rectangle overload at 0x20df2c (0x0186d8 and
-0x1a61c0). In Windows, `SetHeroContext` now measures 96.65%.
-`DrawSwapWin` expands into the swap dispatcher, changing
-`OnWidgetDeselect` to 88.95% and causing VC6 to expand `IsLeftHero`
-at all calls. `heroWindow::RestoreBackground` again calls the bitmap
+0x1a61c0). As an in-class forwarding overload that call left
+`SetHeroContext` at 96.65%, `OnWidgetDeselect` at 88.95% and `IsLeftHero`
+without a body. Lane GM2 declares the full-screen form as the rectangle
+function's default arguments (`winmgr.h`): the caller then carries the
+four argument tuples and no extra inline candidate, which is the cost
+retail's expansions of `DrawSwapWin` need (52..64; 55 against 47). All
+three functions are exact, the eleven full-screen calls that were still
+written out are `UpdateScreen()` again with identical objects, and the
+other callers keep their bytes. `heroWindow::RestoreBackground` again calls the bitmap
 destination overload identified by Dreamcast window.cpp:686 and Mac.
-The resulting VC6 expansion into `heroWindow::Close` scores 0.00%.
-The retail call boundaries remain open.
+The resulting VC6 expansion into `heroWindow::Close` scores 0.00%:
+`RestoreBackground` costs 174 IL tuples, one below the 175 limit under
+which VC6 saves an ordinary body for expansion, and retail's call needs
+175 or more. Dreamcast's body is the console's full-screen variant and
+its scopes are unbraced, so no native record names the missing tuple.
 
 The combat mouse-direction ratio no longer uses a volatile numerator.
 Mac retains the horizontal and vertical float conversions in the nonzero

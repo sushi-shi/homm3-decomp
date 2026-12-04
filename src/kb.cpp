@@ -784,8 +784,7 @@ void playFramedVideo(int videoId, const char* frameName)
                 gpWindowManager->screenBitmap, 0, 0, false);
     VideoNextFrame();
     gpInputManager->Flush();
-    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                  WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
 
     while (1) {
         if (!VideoPlaying())

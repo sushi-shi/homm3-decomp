@@ -7494,8 +7494,7 @@ void advManager::RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSave
     UpdateRadar(false, true, false, false, false);
 
     if (bUpdate)
-        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                      WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->UpdateScreen();
 }
 
 // Original DC public names prove bool context flags: DeactivateCurrTown/Hero
