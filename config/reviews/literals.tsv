@@ -414,3 +414,31 @@ src/spelldefs.cpp	bound	9	for (i = 0; i < 9; ++i) {	one column per town type in 
 src/spelldefs.cpp	dimension	4	static TAutoStrPtr spellDescriptions[[]kNumSpellsAndCreatureEffects][[]4];	one description per spell mastery (kNumMasteries names the value; herospec.h is not visible in spelldefs.cpp)
 src/spelldefs.cpp	bound	10	for (; spell < 10; ++spell, ++row)	the spell rows of one block in SPTRAITS.TXT this loader reads
 src/spelldefs.cpp	bound	33	assert(resource.size() >= 33);	the column count of the SPTRAITS.TXT row this loader reads
+src/ai_combat.cpp	bound	5	if (turns > 5)	the combat AI's spell-duration horizon in rounds (heuristic)
+src/ai_combat.cpp	bound	4	*wall_speed_limit > 4*	the combat AI's wall-approach speed cap (heuristic)
+src/ai_combat.cpp	bound	3	for (long i = 0; i < 3; i++) {	the three further targets a chain lightning strikes, halving the damage each time (game rule)
+src/ai_combat.cpp	bound	4	for (long round = 1; round < 4; round++) {	the three rounds the combat AI simulates (heuristic)
+src/ai_combat.cpp	bound	60	*Random(0, 100) < 60*	a percentage roll: the defeated hero retreats with a 60% chance (AI heuristic)
+src/ai_tactical.cpp	bound	6	*rounds_left < 6*	the length of the time-ratio table it scans (time_ratios[6])
+src/ai_tactical.cpp	bound	3	*3*	the luck or morale ceiling (+3) in the tactical AI's valuation (game rule; the editor's TBlackBox bounds are not visible)
+src/ai_tactical.cpp	bound	5	*get_AI_target_time() <= 5*	a combat-AI horizon in turns (heuristic)
+include/ai_tactical.h	dimension	20	type_AI_enemy_data *_enemies[[]20];*	one record per enemy stack (combatManager::MAX_COMBAT_ARMIES in Dreamcast, lane M); retail layout
+src/misc.cpp	bound	*	*gConfig.* > *	the valid range of a saved preference (walk speeds, music and sound volume 0..9); out-of-range values reset to defaults
+src/misc.cpp	bound	26	*drive < 26*	the 26 drive letters of GetLogicalDrives' mask (cdDrives[26])
+src/misc.cpp	bound	3	*cUniqueSystemID) < 3*	the minimum length of a generated system id
+src/recruit.cpp	bound	4	*< 4; *	the recruit window's four creature slots (m_creatureWidgets[4], a dwelling's four creature types)
+src/recruit.cpp	dimension	4	const TCreatureType mon_type[[]4] = {	the recruit window's four creature slots (MonType1..MonType4)
+include/recruit.h	dimension	4	*[[]4];	the recruit window's four creature slots (retail layout; Dreamcast array type 0x3dcc is four ints)
+src/soundmgr.cpp	bound	10	*setting <= 10*	the volume setting's range (1..10)
+src/soundmgr.cpp	bound	127	*127*	the Miles sound volume's ceiling (0..127)
+src/soundmgr.cpp	bound	12	*count < 12*	the sample handles the sound manager allocates (twelve of m_sampleHandles[14])
+src/soundmgr.cpp	bound	20	*waits < 20*	the sample worker shutdown's wait limit
+src/soundmgr.cpp	bound	10	*newMusicFileId <= 10*	the terrain music ids 2..10 (g_terrainMusic[9])
+src/soundmgr.cpp	bound	10	*step < 10*	the music fade's ten volume steps
+include/soundmgr.h	dimension	14	*[[]14];	one entry per sample handle slot (fourteen, retail layout)
+include/soundmgr.h	dimension	*	extern * g_*[[]*];	a retail data table's length: its definition and the image's data layout fix it
+include/soundmgr.h	dimension	4	extern SoundChannelRange SCS[[]4];*	a retail data table's length (0x684ab8)
+src/tradpost.cpp	bound	10	if (g_marketCount > 10)	the market-count cap of the trade-rate formula (game rule)
+src/tradpost.cpp	bound	[56]	*5*	the five backpack slots the marketplace shows (the arrows appear past them)
+src/tradpost.cpp	bound	[56]	*< 6*	the five backpack slots the marketplace shows (the arrows appear from six)
+src/tradpost.cpp	bound	0x17	*slot < 0x17*	the marketplace's artifact widget slots (equipped slots and backpack row)

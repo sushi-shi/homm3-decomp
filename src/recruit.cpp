@@ -1010,11 +1010,11 @@ void recruitUnit::UpdateCost()
     goldPerTroop = resCost[GOLD];
 
     int i;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < GOLD; i++) {
         if (resCost[i] != 0)
             break;
     }
-    if (i < 6) {
+    if (i < GOLD) {
         altResource = i;
         resourcesPerTroop = resCost[i];
     } else {
@@ -1168,14 +1168,14 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
     GetMonsterCost(monType, cost);
 
     int i;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < GOLD; i++) {
         if (cost[i] != 0)
             break;
     }
     int altResource;
     int resourcesPerTroop;
     int resourceX;
-    if (i < 6) {
+    if (i < GOLD) {
         altResource = i;
         resourcesPerTroop = cost[i];
         resourceX = 0;
