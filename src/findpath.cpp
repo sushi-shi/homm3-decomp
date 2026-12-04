@@ -127,7 +127,7 @@ void searchArray::Clear(long fly_level, long start_z, long stop_z)
 // road rows are reached through gRoadCostRow, which maps a
 // NewmapCell::RoadSet id straight onto the row - so the table is one
 // array with a road appendix, not two.
-DATA(0x0063e510) const long g_terrainCost[13][4] = {
+DATA(0x0063e510) const long terrain_cost[13][4] = {
     { 100, 100, 100, 100 },
     { 150, 125, 100, 100 },
     { 100, 100, 100, 100 },
@@ -142,7 +142,7 @@ DATA(0x0063e510) const long g_terrainCost[13][4] = {
     {  65,  65,  65,  65 },
     { 50,  50,  50,  50 }
 };
-DATA(0x0063e5e0) const long g_roadCostRow[4] = { 0, 10, 11, 12 };
+DATA(0x0063e5e0) const long road_terrain_map[4] = { 0, 10, 11, 12 };
 // 0x3fb504f3 exactly - the float nearest sqrt(2), and the multiplier
 // every diagonal step pays. Written as a named `const float` because
 // it sits in the middle of this TU's own .rdata run rather than in the
@@ -152,7 +152,7 @@ DATA(0x0063e5f0) const float g_diagonalCost = 1.4142135f;
 // a tile costs a hero who is FLYING or WATER-WALKING over it. Expert
 // costs the same 100 as flat ground; the lower masteries pay a
 // surcharge. Name is a bootstrap invention - no roster reaches it.
-DATA(0x006778ac) long g_masteryTerrainCost[kNumMasteries] = { 140, 140, 120, 100 };
+DATA(0x006778ac) long magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
 
 // The trailing parameter: GetTerrainCost passes GetCreatureTotal(0x8e)'s
 // positive-result byte, and hasNomad names that creature predicate, which
@@ -172,11 +172,11 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
     TAdventureObjectType special = cell->get_special_terrain();
     long cost;
     if (road != 0 && endRoad != 0)
-        cost = g_terrainCost[g_roadCostRow[road]][pathfinding];
+        cost = terrain_cost[road_terrain_map[road]][pathfinding];
     else if (terrain == nativeTerrain && special != CURSED_GROUND)
         cost = 100;
     else
-        cost = g_terrainCost[terrain][pathfinding];
+        cost = terrain_cost[terrain][pathfinding];
     // A third off every sea step. 0xe1 is one of the ten object ids
     // get_special_terrain can answer with and the only one this body
     // reacts to on water; mapcell.h carries the whole answer set.
@@ -184,17 +184,17 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
             && special == FAVORABLE_WINDS)
         cost = cost * 2 / 3;
     if (waterWalking >= 0 && terrain == eTerrainWater)
-        cost = g_masteryTerrainCost[waterWalking];
+        cost = magic_costs[waterWalking];
     if (flying >= 0) {
         if ((cell->m_flags0011 & 0x40) && terrain != eTerrainWater)
             // dc 0x9f034 row 196 calls `min` [dc 0x2da4], the includes.h
             // by-value wrapper, not the const-ref cppMin.
-            cost = min(cost, g_masteryTerrainCost[flying]);
+            cost = min(cost, magic_costs[flying]);
         else
-            cost = g_masteryTerrainCost[flying];
+            cost = magic_costs[flying];
     }
     if (dir & 1) {
-        long full = g_terrainCost[terrain][pathfinding];
+        long full = terrain_cost[terrain][pathfinding];
         if (pointsLeft < full
                 || static_cast<float>(pointsLeft)
                         >= static_cast<float>(full) * g_diagonalCost)
