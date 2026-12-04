@@ -300,15 +300,22 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& b
                    _getHeroName(bonus));
 }
 
-// Retail scans to the first nonzero bonus, then bounds the remaining scan by the skill count.
+// Retail's first scan (0x42e70a..0x42e714) loads the quantity at the top,
+// leaves on a nonzero one and jumps back unconditionally: an unbounded loop
+// left by a break. VC6 rotates a while-condition scan into a bottom test
+// (87.90%). The remaining scan is bounded by the skill count.
 VA(0x0042e6d0, 0x127)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusPrimarySkill& bonus)
 {
     CString skills;
     unsigned int skill = 0;
-    unsigned int firstQuantity = bonus.getSkills()[skill];
-    while (firstQuantity == 0)
-        firstQuantity = bonus.getSkills()[++skill];
+    unsigned int firstQuantity;
+    while (true) {
+        firstQuantity = bonus.getSkills()[skill];
+        if (firstQuantity > 0)
+            break;
+        ++skill;
+    }
     skills = TFormattedString("+%d %s", firstQuantity, akHeroPrimarySkillTraits[skill].m_name);
     for (++skill; skill < kNumPrimarySkills; ++skill) {
         const unsigned int quantity = bonus.getSkills()[skill];
