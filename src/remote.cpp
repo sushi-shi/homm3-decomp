@@ -237,9 +237,6 @@ DATA(0x0069d804) unsigned char GameMode;
 DATA(0x0069d80d) unsigned char gbPlayerDrop;
 DATA(0x0069d80e) unsigned char g_weMoved;
 DATA(0x00682a38) unsigned char gbFollowPlayerMode = 1;
-// Dreamcast's remote.obj static-global roster names this timestamp;
-// retail's PollRemote fixes its address and unsigned-long type.
-DATA(0x0069d818) static unsigned long lastActiveUpdate;
 
 static const long g_playerActiveUpdateInterval = 600000;
 
@@ -1210,6 +1207,8 @@ DC_ADDRESS(0x11cf94, 0x8a)
 MAC_ADDRESS(0x212c58, 0x118)
 void PollRemote()
 {
+    // Dreamcast's local static.
+    DATA(0x0069d818) static unsigned long lastActiveUpdate;
     if (gbGameOver || !gbRemoteOn || !pDPlay)
         return;
 
