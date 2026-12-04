@@ -47,36 +47,6 @@ const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
 // at 0x404150. The shared <string> body expands here and remains emitted
 // in advmgr, whose retail callers also use it; its enrollment lives there.
 
-// Dreamcast adventuremapwindow.cpp proves this final derived editor. Retail's
-// adventure-window constructor expands its forwarding constructor through
-// CGameChatEdit, then writes this class's vtable after the shared +0x70 clear.
-class CAdventurMapChatEdit : public CGameChatEdit {
-public:
-    CAdventurMapChatEdit(
-        int textWidgetX, int textWidgetY, int textWidgetWidth,
-        int textWidgetHeight, int textStringSize, char* textString,
-        char* textFontName, int colorIndex,
-        font::EJustify justification,
-        char* backgroundIconName, int backgroundFrame, int textWidgetId,
-        int textWidgetStyle, int iReadType, int textInsetX, int textInsetY);
-    virtual void SendChat(const char* text, int toWho);
-};
-
-DC_ADDRESS(0x003274, 0x98)
-CAdventurMapChatEdit::CAdventurMapChatEdit(
-    int textWidgetX, int textWidgetY, int textWidgetWidth,
-    int textWidgetHeight, int textStringSize, char* textString,
-    char* textFontName, int colorIndex, font::EJustify justification,
-    char* backgroundIconName, int backgroundFrame, int textWidgetId,
-    int textWidgetStyle, int iReadType, int textInsetX, int textInsetY)
-    : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth,
-                    textWidgetHeight, textStringSize, textString,
-                    textFontName, colorIndex, justification,
-                    backgroundIconName, backgroundFrame, textWidgetId,
-                    textWidgetStyle, iReadType, textInsetX, textInsetY)
-{
-}
-
 VA(0x00401400, 0xC5)
 MAC_ADDRESS(0x00026c, 0x20)
 int TAdventureMapWindow::Open(int zOrder, bool update)
@@ -111,6 +81,211 @@ void TAdventureMapWindow::Close(unsigned char update)
     m_immersion = NULL;
     heroWindow::Close(update);
 }
+
+// E:\gamedcs\adventuremapwindow.cpp:63
+VA(0x00402450, 0x5D3)
+DC_ADDRESS(0x0003b0, 0x4ec)
+MAC_ADDRESS(0x0002ac, 0x69c)  // anchor-global
+static void CheckAdvCheatCode(std::string& chatString)
+{
+    // Every cheat code is its own array in source order (the combat copies
+    // of shared codes are separate objects).
+    DATA(0x0063a480) static const char trinityCode[] = "ajpgevavgl";
+    DATA(0x0063a48c) static const char agentsCode[] = "ajpntragf";
+    DATA(0x0063a498) static const char lotsOfGunsCode[] = "ajpybgfbsthaf";
+    DATA(0x0063a4a8) static const char neoCode[] = "ajparb";
+    DATA(0x0063a4b0) static const char followTheWhiteRabbitCode[] = "ajpsbyybjgurjuvgrenoovg";
+    DATA(0x0063a4c8) static const char nebuchadnezzarCode[] = "ajparohpunqarmmne";
+    DATA(0x0063a4dc) static const char morpheusCode[] = "ajpzbecurhf";
+    DATA(0x0063a4e8) static const char oracleCode[] = "ajpbenpyr";
+    DATA(0x0063a4f4) static const char whatIsTheMatrixCode[] = "ajpjungvfgurzngevk";
+    DATA(0x0063a508) static const char ignoranceIsBlissCode[] = "ajpvtabenaprvfoyvff";
+    DATA(0x0063a51c) static const char theConstructCode[] = "ajpgurpbafgehpg";
+    DATA(0x0063a52c) static const char bluePillCode[] = "ajpoyhrcvyy";
+    DATA(0x0063a538) static const char redPillCode[] = "ajperqcvyy";
+    DATA(0x0063a544) static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
+    DATA(0x0063a558) static const char zionCode[] = "ajpmvba";
+    DATA(0x0063a560) static const char phisherPriceCode[] = "ajpcuvfurecevpr";
+    hero* currentHero = gpGame->GetCurrHero();
+    TCheatCode code(chatString.c_str());
+    bool cheatUsed = false;
+
+    if (code.compare(trinityCode)
+        && currentHero) {
+        cheatUsed = true;
+        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+            if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
+                currentHero->heroArmy.Add(eCreatureArchangel, 5, slot);
+        }
+        gpAdvManager->UpdBottomView(true, true, true);
+    } else if (code.compare(agentsCode)
+               && currentHero) {
+        cheatUsed = true;
+        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+            if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
+                currentHero->heroArmy.Add(eCreatureBlackKnight, 10, slot);
+        }
+        gpAdvManager->UpdBottomView(true, true, true);
+    } else if (code.compare(lotsOfGunsCode)
+               && currentHero) {
+        cheatUsed = true;
+        if (!currentHero->HasArtifact(eArtifactAmmoCart)) {
+            type_artifact artifact(eArtifactAmmoCart);
+            currentHero->GiveArtifact(artifact, 0, 0);
+        }
+        if (!currentHero->HasArtifact(eArtifactBallista)) {
+            type_artifact artifact(eArtifactBallista);
+            currentHero->GiveArtifact(artifact, 0, 0);
+        }
+        if (!currentHero->HasArtifact(eArtifactFirstAidTent)) {
+            type_artifact artifact(eArtifactFirstAidTent);
+            currentHero->GiveArtifact(artifact, 0, 0);
+        }
+    } else if (code.compare(neoCode)
+               && currentHero) {
+        cheatUsed = true;
+        int increment = currentHero->GetExperienceIncrement();
+        currentHero->GiveExperience(increment, 1, true);
+    } else if (code.compare(followTheWhiteRabbitCode)
+               && currentHero) {
+        cheatUsed = true;
+        currentHero->flags |= hero::HERO_FLAG_CHEAT_LUCK;
+        gpAdvManager->UpdBottomView(true, true, true);
+    } else if (code.compare(nebuchadnezzarCode)
+               && currentHero) {
+        cheatUsed = true;
+        currentHero->flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
+        int mobility = currentHero->GetMobility();
+        currentHero->currMobility = mobility;
+        currentHero->maxMobility = mobility;
+    } else if (code.compare(morpheusCode)
+               && currentHero) {
+        cheatUsed = true;
+        currentHero->flags |= hero::HERO_FLAG_CHEAT_MORALE;
+        gpAdvManager->UpdBottomView(true, true, true);
+    } else if (code.compare(oracleCode)) {
+        cheatUsed = true;
+        gpCurPlayer->extraPuzzlePieces = 0x30;
+        gpAdvManager->ViewPuzzle();
+    } else if (code.compare(whatIsTheMatrixCode)) {
+        cheatUsed = true;
+        for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
+            gpGame->SetVisibility(0, 0, level, giCurPlayer, 200, 0);
+        if (currentHero)
+            gpAdvManager->Reseed(0, 0);
+        gpAdvManager->RedrawAdvScreen(1, 0);
+    } else if (code.compare(ignoranceIsBlissCode)) {
+        cheatUsed = true;
+        for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
+            gpGame->ResetVisibility(0, 0, level, -1, 200);
+        gpGame->ResetAllPlayerVisibility();
+        if (currentHero)
+            gpAdvManager->Reseed(0, 0);
+        gpAdvManager->RedrawAdvScreen(1, 0);
+    } else if (code.compare(theConstructCode)) {
+        cheatUsed = true;
+        for (int resource = 0; resource < NUM_RESOURCES; resource++)
+            gpCurPlayer->resources[resource] +=
+                resource == GOLD ? 100000 : 100;
+        gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+    } else if (code.compare(bluePillCode)) {
+        cheatUsed = true;
+        CheckEndGame(2);
+    } else if (code.compare(redPillCode)) {
+        cheatUsed = true;
+        CheckEndGame(1);
+    } else if (code.compare(thereIsNoSpoonCode)
+               && currentHero) {
+        cheatUsed = true;
+        currentHero->mana = 999;
+        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
+            type_artifact spellbook(eArtifactSpellbook);
+            currentHero->GiveArtifact(spellbook, 1, 1);
+        }
+        for (int spell = 0; spell < kNumSpells; spell++)
+            currentHero->AddSpell(spell);
+        gpAdvManager->UpdBottomView(true, true, true);
+    } else if (code.compare(zionCode)) {
+        cheatUsed = true;
+        townCheat = !townCheat;
+    } else if (code.compare(phisherPriceCode)) {
+        ResourceManager::SaturatedGraphicsEasterEgg = !ResourceManager::SaturatedGraphicsEasterEgg;
+        if (!ResourceManager::SaturatedGraphicsEasterEgg)
+            ResourceManager::RemapGraphics();
+        else
+            ResourceManager::SaturateGraphics();
+        gpAdvManager->RedrawAdvScreen(1, 0);
+    }
+
+    if (cheatUsed) {
+        // DC line211 calls TTextResource::operator[] here; the getText path
+        // goes together with the shared cheat marker.
+        chatString = (*GameText)[GENERAL_TEXT_CHEATER];
+        markGameAsCheated();
+    }
+}
+
+// In Dreamcast adventuremapwindow.cpp the cheat scanner starts at line 63,
+// these two methods at 257 and 261, and the window constructor at 318.
+// Defining the chat methods in class lets VC6 emit Activate, SendChat and
+// the static scanner after the window constructor, in retail order.
+class CAdventurMapChatEdit : public CGameChatEdit {
+public:
+    DC_ADDRESS(0x003274, 0x98)
+    CAdventurMapChatEdit(
+        int textWidgetX, int textWidgetY, int textWidgetWidth,
+        int textWidgetHeight, int textStringSize, char* textString,
+        char* textFontName, int colorIndex, font::EJustify justification,
+        char* backgroundIconName, int backgroundFrame, int textWidgetId,
+        int textWidgetStyle, int iReadType, int textInsetX, int textInsetY)
+        : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth,
+                        textWidgetHeight, textStringSize, textString,
+                        textFontName, colorIndex, justification,
+                        backgroundIconName, backgroundFrame, textWidgetId,
+                        textWidgetStyle, iReadType, textInsetX, textInsetY)
+    {
+    }
+
+    // E:\gamedcs\adventuremapwindow.cpp:261. The adventure editor's chat sink,
+    // In a single-player game the line first goes through the cheat
+    // scanner; the one cheat handled HERE rather than in CheckAdvCheatCode is
+    // "gosolo", which turns the whole preferences block over to unattended play -
+    // auto creatures, auto spells and all three war machines on, combat speed 2,
+    // both walk speeds 4 - and latches the local player position so the adventure
+    // manager knows whose turn is being watched. Outside a network game it also
+    // lifts the map visibility mask.
+
+    // The preference fields are the misc.obj block at 0x698758 whose registry
+    // names prefs.h records; the five combat toggles are its +0x3c..+0x4c run.
+    VA(0x004022e0, 0x167)
+    DC_ADDRESS(0x00330c, 0x108)
+    MAC_ADDRESS(0x003e74, 0x118)  // anchor-string("gosolo") + anchor-callee(CheckAdvCheatCode)
+    virtual void SendChat(const char* sChat, int toWho)
+    {
+        std::string chatString = sChat;
+
+        if (!gpGame->IsMultiplayer())
+            CheckAdvCheatCode(chatString);
+
+        if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
+            if (!gbRemoteOn)
+                giCurWatchPlayerBit = 0xff;
+            gbGoSolo = true;
+            giSoloPos = gpGame->GetLocalPlayerGamePos();
+            gConfig.AutoBallista = 1;
+            gConfig.AutoCatapult = 1;
+            gConfig.AutoCreatures = 1;
+            gConfig.AutoFirstAidTent = 1;
+            gConfig.AutoSpells = 1;
+            gConfig.iCombatSpeed = 2;
+            gConfig.walkSpeed[0] = 4;
+            gConfig.walkSpeed[1] = 4;
+        }
+
+        ::SendChat(chatString.c_str(), toWho);
+        SendChatCleanup();
+    }
+};
 
 VA(0x00401510, 0xCB5)
 DC_ADDRESS(0x00089c, 0x300)
@@ -312,194 +487,6 @@ TAdventureMapWindow::TAdventureMapWindow()
 
     bottom_view = NULL;
     ResourceDisplay = new TResourceDisplay(this, false);
-}
-
-// Defined at its retail address below; SendChat is its only caller and
-// precedes it in the retail link order. DC 0x3b0 records it as a static
-// function of adventuremapwindow.obj.
-static void CheckAdvCheatCode(std::string& chatString);
-
-// E:\gamedcs\adventuremapwindow.cpp:261. The adventure editor's chat sink,
-// In a single-player game the line first goes through the cheat
-// scanner; the one cheat handled HERE rather than in CheckAdvCheatCode is
-// "gosolo", which turns the whole preferences block over to unattended play -
-// auto creatures, auto spells and all three war machines on, combat speed 2,
-// both walk speeds 4 - and latches the local player position so the adventure
-// manager knows whose turn is being watched. Outside a network game it also
-// lifts the map visibility mask.
-
-// The preference fields are the misc.obj block at 0x698758 whose registry
-// names prefs.h records; the five combat toggles are its +0x3c..+0x4c run.
-VA(0x004022e0, 0x167)
-DC_ADDRESS(0x00330c, 0x108)
-MAC_ADDRESS(0x003e74, 0x118)  // anchor-string("gosolo") + anchor-callee(CheckAdvCheatCode)
-void CAdventurMapChatEdit::SendChat(const char* sChat, int toWho)
-{
-    std::string chatString = sChat;
-
-    if (!gpGame->IsMultiplayer())
-        CheckAdvCheatCode(chatString);
-
-    if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
-        if (!gbRemoteOn)
-            giCurWatchPlayerBit = 0xff;
-        gbGoSolo = true;
-        giSoloPos = gpGame->GetLocalPlayerGamePos();
-        gConfig.AutoBallista = 1;
-        gConfig.AutoCatapult = 1;
-        gConfig.AutoCreatures = 1;
-        gConfig.AutoFirstAidTent = 1;
-        gConfig.AutoSpells = 1;
-        gConfig.iCombatSpeed = 2;
-        gConfig.walkSpeed[0] = 4;
-        gConfig.walkSpeed[1] = 4;
-    }
-
-    ::SendChat(chatString.c_str(), toWho);
-    SendChatCleanup();
-}
-
-// E:\gamedcs\adventuremapwindow.cpp:63
-VA(0x00402450, 0x5D3)
-DC_ADDRESS(0x0003b0, 0x4ec)
-MAC_ADDRESS(0x0002ac, 0x69c)  // anchor-global
-static void CheckAdvCheatCode(std::string& chatString)
-{
-    // Every cheat code is its own array in source order (the combat copies
-    // of shared codes are separate objects).
-    DATA(0x0063a480) static const char trinityCode[] = "ajpgevavgl";
-    DATA(0x0063a48c) static const char agentsCode[] = "ajpntragf";
-    DATA(0x0063a498) static const char lotsOfGunsCode[] = "ajpybgfbsthaf";
-    DATA(0x0063a4a8) static const char neoCode[] = "ajparb";
-    DATA(0x0063a4b0) static const char followTheWhiteRabbitCode[] = "ajpsbyybjgurjuvgrenoovg";
-    DATA(0x0063a4c8) static const char nebuchadnezzarCode[] = "ajparohpunqarmmne";
-    DATA(0x0063a4dc) static const char morpheusCode[] = "ajpzbecurhf";
-    DATA(0x0063a4e8) static const char oracleCode[] = "ajpbenpyr";
-    DATA(0x0063a4f4) static const char whatIsTheMatrixCode[] = "ajpjungvfgurzngevk";
-    DATA(0x0063a508) static const char ignoranceIsBlissCode[] = "ajpvtabenaprvfoyvff";
-    DATA(0x0063a51c) static const char theConstructCode[] = "ajpgurpbafgehpg";
-    DATA(0x0063a52c) static const char bluePillCode[] = "ajpoyhrcvyy";
-    DATA(0x0063a538) static const char redPillCode[] = "ajperqcvyy";
-    DATA(0x0063a544) static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
-    DATA(0x0063a558) static const char zionCode[] = "ajpmvba";
-    DATA(0x0063a560) static const char phisherPriceCode[] = "ajpcuvfurecevpr";
-    hero* currentHero = gpGame->GetCurrHero();
-    TCheatCode code(chatString.c_str());
-    bool cheatUsed = false;
-
-    if (code.compare(trinityCode)
-        && currentHero) {
-        cheatUsed = true;
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
-                currentHero->heroArmy.Add(eCreatureArchangel, 5, slot);
-        }
-        gpAdvManager->UpdBottomView(true, true, true);
-    } else if (code.compare(agentsCode)
-               && currentHero) {
-        cheatUsed = true;
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
-                currentHero->heroArmy.Add(eCreatureBlackKnight, 10, slot);
-        }
-        gpAdvManager->UpdBottomView(true, true, true);
-    } else if (code.compare(lotsOfGunsCode)
-               && currentHero) {
-        cheatUsed = true;
-        if (!currentHero->HasArtifact(eArtifactAmmoCart)) {
-            type_artifact artifact(eArtifactAmmoCart);
-            currentHero->GiveArtifact(artifact, 0, 0);
-        }
-        if (!currentHero->HasArtifact(eArtifactBallista)) {
-            type_artifact artifact(eArtifactBallista);
-            currentHero->GiveArtifact(artifact, 0, 0);
-        }
-        if (!currentHero->HasArtifact(eArtifactFirstAidTent)) {
-            type_artifact artifact(eArtifactFirstAidTent);
-            currentHero->GiveArtifact(artifact, 0, 0);
-        }
-    } else if (code.compare(neoCode)
-               && currentHero) {
-        cheatUsed = true;
-        int increment = currentHero->GetExperienceIncrement();
-        currentHero->GiveExperience(increment, 1, true);
-    } else if (code.compare(followTheWhiteRabbitCode)
-               && currentHero) {
-        cheatUsed = true;
-        currentHero->flags |= hero::HERO_FLAG_CHEAT_LUCK;
-        gpAdvManager->UpdBottomView(true, true, true);
-    } else if (code.compare(nebuchadnezzarCode)
-               && currentHero) {
-        cheatUsed = true;
-        currentHero->flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
-        int mobility = currentHero->GetMobility();
-        currentHero->currMobility = mobility;
-        currentHero->maxMobility = mobility;
-    } else if (code.compare(morpheusCode)
-               && currentHero) {
-        cheatUsed = true;
-        currentHero->flags |= hero::HERO_FLAG_CHEAT_MORALE;
-        gpAdvManager->UpdBottomView(true, true, true);
-    } else if (code.compare(oracleCode)) {
-        cheatUsed = true;
-        gpCurPlayer->extraPuzzlePieces = 0x30;
-        gpAdvManager->ViewPuzzle();
-    } else if (code.compare(whatIsTheMatrixCode)) {
-        cheatUsed = true;
-        for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->SetVisibility(0, 0, level, giCurPlayer, 200, 0);
-        if (currentHero)
-            gpAdvManager->Reseed(0, 0);
-        gpAdvManager->RedrawAdvScreen(1, 0);
-    } else if (code.compare(ignoranceIsBlissCode)) {
-        cheatUsed = true;
-        for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->ResetVisibility(0, 0, level, -1, 200);
-        gpGame->ResetAllPlayerVisibility();
-        if (currentHero)
-            gpAdvManager->Reseed(0, 0);
-        gpAdvManager->RedrawAdvScreen(1, 0);
-    } else if (code.compare(theConstructCode)) {
-        cheatUsed = true;
-        for (int resource = 0; resource < NUM_RESOURCES; resource++)
-            gpCurPlayer->resources[resource] +=
-                resource == GOLD ? 100000 : 100;
-        gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-    } else if (code.compare(bluePillCode)) {
-        cheatUsed = true;
-        CheckEndGame(2);
-    } else if (code.compare(redPillCode)) {
-        cheatUsed = true;
-        CheckEndGame(1);
-    } else if (code.compare(thereIsNoSpoonCode)
-               && currentHero) {
-        cheatUsed = true;
-        currentHero->mana = 999;
-        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            type_artifact spellbook(eArtifactSpellbook);
-            currentHero->GiveArtifact(spellbook, 1, 1);
-        }
-        for (int spell = 0; spell < kNumSpells; spell++)
-            currentHero->AddSpell(spell);
-        gpAdvManager->UpdBottomView(true, true, true);
-    } else if (code.compare(zionCode)) {
-        cheatUsed = true;
-        townCheat = !townCheat;
-    } else if (code.compare(phisherPriceCode)) {
-        ResourceManager::SaturatedGraphicsEasterEgg = !ResourceManager::SaturatedGraphicsEasterEgg;
-        if (!ResourceManager::SaturatedGraphicsEasterEgg)
-            ResourceManager::RemapGraphics();
-        else
-            ResourceManager::SaturateGraphics();
-        gpAdvManager->RedrawAdvScreen(1, 0);
-    }
-
-    if (cheatUsed) {
-        // DC line211 calls TTextResource::operator[] here; the getText path
-        // goes together with the shared cheat marker.
-        chatString = (*GameText)[GENERAL_TEXT_CHEATER];
-        markGameAsCheated();
-    }
 }
 
 // Slot 0 of ??_7TAdventureMapWindow@@6B@.
