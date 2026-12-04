@@ -86,10 +86,32 @@ recovered:
   inline budget as the original asserts did. They stay.
 - `seerhut.cpp` 170/228/475: flagged budget levers (see the inventory
   above); their functions are exact and the natural forms measure lower.
-  They stay with their comments.
+  The subsequent source review below removed all three.
 - `hero.h` `get_value_of_knowledge` / `get_value_of_power` `__forceinline`:
   removed by lane C3 (2026-12-04). Their only callers (philai, ai_player)
   compile to identical objects as plain in-class inline accessors, and so do
   all 73 units that include hero.h; no native evidence asked for forced
   inlining (the Dreamcast out-of-line copies at 0x037dcc/0x037dd4 are
   ordinary emitted inlines).
+
+## Removed inline-budget probes and duplicate helpers
+
+The three closing quest assertions compared a string's `length()` with
+its `size()`. They supplied two calls to VC6's inline estimator without
+checking a game invariant. Removing them leaves the native string reads,
+assignments and full-expression destructor order intact. Under VC6 the
+base quest's `load` measures 25.52%, `loadFromMap` 10.38% and the skill
+quest's `doProgressDialog` 88.95%. Their earlier exact measurements are
+historical. The retained versus expanded string and allocator calls are
+still open.
+
+The skill quest now reads its text row through the same `questTexts()`
+member as the other quests. Its `setDefaultText` measures 49.31%. The
+earlier duplicate added two locals to change the inline decision at the
+second string assignment. Mac's counterpart at 0x165390 and the Windows
+row selection have no second operation to recover.
+
+`town::BuildBuilding` calls the canonical `update_full_building_mask()`.
+The duplicate's downcast to a derived access type had no corresponding
+game object. Dreamcast town.cpp:2087 copies the mask before the loop. The
+Windows rebuild measures 99.58%.

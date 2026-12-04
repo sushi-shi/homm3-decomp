@@ -31,8 +31,9 @@ flags it adds and drops. Counted 2026-12-04:
 retained `HOMM3_RELEASE_VERIFY` needs a meaningful recovered invariant with
 line-table and codegen evidence (AGENTS.md); `__forceinline` and
 `#pragma inline_depth`/`auto_inline` are levers unless native evidence
-proves them. Measured by `homm3 debt` (row `inline-budget`). Counted
-2026-12-04: eight `HOMM3_RELEASE_VERIFY` sites (`ai_player.cpp` 2,
-`game.cpp` 1, `kb.cpp` 2, `seerhut.cpp` 3), two `__forceinline` accessors
-in `hero.h` (`get_value_of_knowledge`, `get_value_of_power`), no pragmas.
-Owner: lane C2.
+proves them. Measured by `homm3 debt` (row `inline-budget`). Five release verifications remain in `ai_player.cpp`, `game.cpp` and
+`kb.cpp`. Their Dreamcast line evidence and VC6 controls are recorded in
+[the lever review](levers.md). Three comparisons of string `size()` to
+`length()` were removed from `seerhut.cpp`. Both forced-inline accessors
+in `hero.h` have been restored to ordinary class members. There are no
+inline-depth or auto-inline pragmas.

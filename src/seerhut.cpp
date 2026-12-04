@@ -167,15 +167,9 @@ unsigned char type_quest::hasExpired() const
 // Earlier controls on the reference-bound Load were that dword row (48.83%),
 // one shared scalar block (49.60%), and hoisting extra (49.60%), against the
 // 49.7043% peak. Those results do not justify retaining the wrong lifetimes.
-// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the closing
-// VERIFY exists only to add two free (cb <= 40) root inline sites after the
-// last assignment, the budget split the loadFromMap trace below requires; it
-// emits no code. With it, this body, loadFromMap and slot 4's
-// doProgressDialog are exact. The same expression-lifetime body without it
-// scores 25.52%; the best natural form, with the second string bound to a
-// const reference, scores 63.34%. All three need the same two sites, so look
-// for one TU-wide source of them (a common release-elided macro or inline
-// call) rather than three separate statements.
+// Two extra inline candidates after the third assignment reproduce retail's
+// retained calls. Neither the file format nor either native body establishes
+// a postcondition at that point.
 VA(0x0056cd00, 0x14F)
 MAC_ADDRESS(0x164178, 0x134)  // anchor-vtable 0x64174c slot 11 + the chain from all eight leaf Loads, retail-only
 void type_quest::load(TAbstractFile* file, int version)
@@ -186,7 +180,6 @@ void type_quest::load(TAbstractFile* file, int version)
     m_proposalText = readLengthPrefixedString(file);
     m_progressText = readLengthPrefixedString(file);
     m_completionText = readLengthPrefixedString(file);
-    HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size());
 }
 
 // Slot 12's base body: the h3m form. Same three strings, but only the
@@ -225,9 +218,6 @@ void type_quest::load(TAbstractFile* file, int version)
 // statement plus one anywhere after the first destructor. One alone, or any
 // placed before the first destructor, does not. The body is below the
 // 1000-unit floor, so caller cost (braces, locals) cannot substitute.
-// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the closing
-// VERIFY supplies those two free root sites and emits no code (see Load).
-// The best natural form, without it, scores 10.38%.
 VA(0x0056ce50, 0x11E)
 MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from all eight leaf LoadFromMaps, retail-only
 void type_quest::loadFromMap(TAbstractFile* file)
@@ -236,7 +226,6 @@ void type_quest::loadFromMap(TAbstractFile* file)
     m_proposalText = readLengthPrefixedString(file);
     m_progressText = readLengthPrefixedString(file);
     m_completionText = readLengthPrefixedString(file);
-    HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size());
 }
 
 // Mac retains this base writer; all nine derived quest writers call it after
@@ -473,9 +462,6 @@ void type_skill_quest::showSkillRequirementsDialog(
 // retail's 0x64 frame (block-scoped descriptor: 0x60 frame, 99.86%). Without
 // the probe the function-scope descriptor measures 88.95% (block 88.96%).
 // No source for those sites is known.
-// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the closing
-// VERIFY supplies those two free root sites and emits no code (see
-// type_quest::load). The best natural form, without it, scores 88.96%.
 // Flat or lower: empty() (88.69%),
 // trailing or early return, named first-arm text, array-reference or pointer
 // skills (skillRequirementText's cb stays 176, above the 175 save limit),
@@ -508,7 +494,6 @@ void type_skill_quest::doProgressDialog(hero* currentHero)
         text += getTimeLimitText();
         showSkillRequirementsDialog(text.c_str(), missing);
     }
-    HOMM3_RELEASE_VERIFY(m_progressText.length() <= m_progressText.size());
 }
 
 // Slot 5 presents one primary-skill picture for every positive requirement.
@@ -592,28 +577,11 @@ std::string type_skill_quest::skillRequirementText(
 // retail directly calls skillRequirementText. Its paired Mac score falls
 // from 100% to 48.4568%. Symmetric direct assign(...) calls are byte-flat
 // at this function with either requirement spelling. Keep the native helper.
-// This lane may only edit the function block, so the row-selection body the
-// shared questTexts accessor needs (getTextColumn -> the column local, then
-// the indexed row local) is restored here as its own inlined helper. Its
-// emitted row computation is identical; the two locals make the inlined
-// callee cost > 40, which is what starves the second assign in retail.
-// FLAGGED FOR CLEANUP: a duplicated helper. This is a second body of
-// type_quest::questTexts whose two locals steer setDefaultText's inline
-// budget (100%). Calling questTexts() scores 49.3134%; Mac 0x165390 names
-// no such helper, and the shared edit to questTexts cost four exact
-// functions (2026-10-10).
-static inline const TSeerHutQuestText& skillQuestTexts(type_quest& quest)
-{
-    const TSeerHutTextColumn* column = quest.getTextColumn();
-    const TSeerHutQuestText& row = column->m_quest[quest.questType()];
-    return row;
-}
-
 VA(0x0056e0d0, 0x169)
 MAC_ADDRESS(0x165390, 0x144)  // anchor-vtable 0x6417c4 slot 14 + the shared text-table shape, retail-only
 void type_skill_quest::setDefaultText()
 {
-    const TSeerHutQuestText& texts = skillQuestTexts(*this);
+    const TSeerHutQuestText& texts = questTexts();
     std::string requirement = skillRequirementText(m_requiredSkills);
 
     if (m_proposalText.length() == 0)

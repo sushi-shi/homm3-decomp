@@ -954,32 +954,8 @@ void town::destroy_extra_capitol()
     }
 }
 
-// FLAGGED FOR CLEANUP: a duplicated helper. This repeats
-// town::update_full_building_mask with its first statement split in two, to
-// change BuildBuilding's register allocation (100%). Calling the canonical
-// helper scores 99.5794%; Dreamcast shows one statement before the loop
-// (town.cpp:2087), so the split has no source support.
-struct BuildBuildingMaskAccess : town
-{
-    static void updateFullBuildingMaskSnapshot(town* t)
-    {
-        BuildBuildingMaskAccess* access =
-            static_cast<BuildBuildingMaskAccess*>(t);
-        // Retail's inlined update_full_building_mask clears the full mask and
-        // then ORs in the population mask; that keeps the populationMask
-        // high word in ebx across the expansion. A plain 64-bit copy leaves
-        // the low word there instead (twelve differing instruction rows).
-        access->full_building_mask = 0;
-        access->full_building_mask |= access->populationMask;
-        for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if (access->HasBuilding(i, false)) {
-                access->full_building_mask |=
-                    town::included_buildings[access->townType][i];
-            }
-        }
-    }
-};
-
+// Dreamcast town.cpp:2087 copies the mask before the building loop.
+// VC6's expansion here changes which half of the 64-bit mask stays in EBX.
 // E:\gamedcs\town.cpp:1340
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
@@ -1002,7 +978,7 @@ type_building_id town::BuildBuilding(int buildingId,
         }
     }
 
-    BuildBuildingMaskAccess::updateFullBuildingMaskSnapshot(this);
+    update_full_building_mask();
 
     if (buildingId <= MAGE_GUILD5_ID) {
         mageLevel = buildingId + 1;
