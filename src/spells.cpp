@@ -151,6 +151,14 @@ DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] 
     { "poof.def", "Poof", 0 }
 };
 
+// Dreamcast declares these tables as CastSpell's local statics (hex_count
+// twice, bolt_files, iceray_files, ray_files and an `angles` beside each
+// file table), and retail's .rdata order fits that: animateMagicArrow's pair
+// (its out-of-line helper, defined before CastSpell) first, then the
+// Quicksand, Land Mine, Ice Bolt and Disrupting Ray arms in CastSpell's case
+// order. They stay at file scope: clang (the claim tooling's typer) rejects
+// CastSpell's body (VC6 for-loop scoping), so DATA claims there would lose
+// their labels, and moving only the Magic Arrow pair would break the order.
 // CastSpell's projectile tables. Retail fixes the five-entry extents through
 // ShootAnimatedMissile's `nsprites` argument and Dreamcast lines 1028/1056
 // prove their source roles. The first row of each pair is visibly five image
