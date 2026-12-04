@@ -169,7 +169,7 @@ public:
 
     // DC Widget.h:225-226: static hover reset.
     DC_ADDRESS(0x12859c, 0xc)
-    static void clear_hover_widget() { s_lastHoverWidget = NULL; }
+    static void clear_hover_widget() { last_hover_widget = NULL; }
 
     // Dreamcast Widget.h:231; inlined in every caller.
     DC_ADDRESS(0x06a3e8, 0x4)
@@ -254,7 +254,7 @@ protected:
     // Dreamcast: protected static widget* last_hover_widget
     // (?last_hover_widget@widget@@1PAV1@A); retail .bss 0x6aac68,
     // cleared by the dtor when the dying widget is the hoveree.
-    static widget* s_lastHoverWidget;
+    static widget* last_hover_widget;
 
 public:
     // Slot 12. The empty body lives in widget.cpp so button's qualified

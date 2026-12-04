@@ -52,7 +52,7 @@ DC_ADDRESS(0x196c10, 0x5a)
 MAC_ADDRESS(0x20a580, 0x98)
 widget::~widget()
 {
-    if (s_lastHoverWidget == this)
+    if (last_hover_widget == this)
         clear_hover_widget();
     if (freeText) {
         if (RightClick)
@@ -115,8 +115,8 @@ int widget::Main(message& msg)
             || mouseY >= y + height)
             break;
         msg.codeY = id;
-        if (s_lastHoverWidget != this) {
-            s_lastHoverWidget = this;
+        if (last_hover_widget != this) {
+            last_hover_widget = this;
             process_hover();
         }
         return 2;
@@ -267,7 +267,7 @@ void widget::enable(unsigned char arg)
 // retail link order above, at 0x5fe3b0.
 
 DATA(0x006aac68)
-widget* widget::s_lastHoverWidget;
+widget* widget::last_hover_widget;
 
 // Complete-only sleep/wake hook: widget's vtable slot 12, shared with the
 // empty one-argument body. The body stays out of the header:

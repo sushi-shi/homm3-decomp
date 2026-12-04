@@ -67,7 +67,7 @@ hand-applied names:
 | `mouseManager` status stores and tests | `STATUS_ACTIVE` |
 | `GetBuildingName` index bases | `BUILDING_ID_TOWN_FIRST`, `BUILDING_ID_UPGRADE_FIRST` (the guards above them test those names) |
 | `getPrimarySkill(2)` | `ePriSkillPower` |
-| `s_lastSchool = (TSpellSchool)0` | `const_invalid_school` (as `reset()` writes it) |
+| `LastSchool = (TSpellSchool)0` | `const_invalid_school` (as `reset()` writes it) |
 | `bitmapBackedTextWidget` justify | `font::CENTER_JUSTIFIED` |
 | spellbook exit `m_codeX/Y = 10` | `widget::WIDGET_END_DIALOG` |
 | recruit gold index 6 | `GOLD` |

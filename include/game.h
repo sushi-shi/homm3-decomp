@@ -2055,8 +2055,8 @@ public:
 
 private:
     void encode(const char* _code);
-    static const char* s_a;
-    static const char* s_b;
+    static const char* a;
+    static const char* b;
     char code[200];
 };
 SIZE(TCheatCode, 200);
@@ -2071,7 +2071,7 @@ inline void TCheatCode::encode(const char* _code)
     for (i = 0; i < cppMin<int>(static_cast<int>(strlen(_code)),
                                static_cast<int>(sizeof code) - 1); i++) {
         if (isalpha(_code[i]))
-            code[i] = s_b[tolower(_code[i]) - 'a'];
+            code[i] = b[tolower(_code[i]) - 'a'];
         else
             code[i] = _code[i];
     }

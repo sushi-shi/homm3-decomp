@@ -39,9 +39,9 @@
 // the second pointer; retaining both definitions preserves the original
 // adjacent data pair.
 DATA(0x0065f220)
-const char* TCheatCode::s_a = "abcdefghijklmnopqrstuvwxyz";
+const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
 DATA(0x0065f224)
-const char* TCheatCode::s_b = "nopqrstuvwxyzabcdefghijklm";
+const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
 
 // Retail's gosolo handler at 0x4022e0 calls Dinkumware's string assignment
 // at 0x404150. The shared <string> body expands here and remains emitted

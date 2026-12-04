@@ -423,14 +423,14 @@ public:
     };
 
 private:
-    static const TObstacleInfo s_obstacleInfo[];
+    static const TObstacleInfo ObstacleInfo[];
     // Dreamcast records all four as private static arrays. Their raw MSVC
     // names (`@@0QBU...`) independently distinguish this declaration from
     // both a singleton object and a public static member. Retail fixes the
     // first elements at 0x63cee8, 0x63cf00 and 0x63cf18 respectively.
-    static const TObstacleInfo s_quicksandInfo[];
-    static const TObstacleInfo s_landMineInfo[];
-    static const TObstacleInfo s_wallObstacleInfo[];
+    static const TObstacleInfo QuicksandInfo[];
+    static const TObstacleInfo LandMineInfo[];
+    static const TObstacleInfo WallObstacleInfo[];
     // One 68-byte elevation-overlay catalogue at retail 0x0063bec0.
     // Dreamcast PlaceLargeObstacle references sElevationOverlay directly;
     // retail placement reads masks at +0/+2 and 25 blocked shorts at +0xc.
@@ -1000,7 +1000,7 @@ public:
 private:
     // Original ArcherTraits public ?ArcherTraits@combatManager@@0QBUTArcherTraits@1@B
     // independently proves this private static const table owner.
-    static const TArcherTraits s_archerTraits[9];
+    static const TArcherTraits ArcherTraits[9];
     TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
 
 public:

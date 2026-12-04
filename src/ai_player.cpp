@@ -35,8 +35,8 @@
 #include "town.h"
 #include "tradpost.h"
 
-DATA(0x006604f8) float type_AI_player::s_attackComputerBonus = 0.5f;
-DATA(0x006604fc) float type_AI_player::s_attackHumanBonus = 0.5f;
+DATA(0x006604f8) float type_AI_player::attack_computer_bonus = 0.5f;
+DATA(0x006604fc) float type_AI_player::attack_human_bonus = 0.5f;
 DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
     2, 16, 5000, 6, 17, 0, 5, 17, 1, 4, 17, 2, 3, 17, 3, 2, 17, 4, 1, 17, 5, 1, 17, 6, 1, -1,
     7, 0, 1, -1,
@@ -415,8 +415,8 @@ float type_AI_player::get_attack_bonus(short player)
     if (player < 0)
         return 0.0f;
     if (gpGame->IsHuman(player))
-        return s_attackHumanBonus;
-    return s_attackComputerBonus;
+        return attack_human_bonus;
+    return attack_computer_bonus;
 }
 
 // E:\gamedcs\ai_player.cpp:258

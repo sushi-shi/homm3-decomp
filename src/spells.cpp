@@ -1007,8 +1007,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle newQuicksand = {
-                ResourceManager::GetSprite(s_quicksandInfo[0].m_spriteName),
-                &s_quicksandInfo[0],
+                ResourceManager::GetSprite(QuicksandInfo[0].m_spriteName),
+                &QuicksandInfo[0],
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
                 OnNativeTerrain[1 - currControl],
@@ -1061,8 +1061,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle newLandmine = {
-                ResourceManager::GetSprite(s_landMineInfo[0].m_spriteName),
-                &s_landMineInfo[0],
+                ResourceManager::GetSprite(LandMineInfo[0].m_spriteName),
+                &LandMineInfo[0],
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
                 OnNativeTerrain[1 - currControl],
@@ -1089,9 +1089,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         SpellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield_3
                                                : eSpellEffectForcefield_2,
                     targetIndex, 100, true);
-        const TObstacleInfo* shape = &s_wallObstacleInfo[0];
+        const TObstacleInfo* shape = &WallObstacleInfo[0];
         if (mastery >= eMasteryAdvanced)
-            shape = &s_wallObstacleInfo[1];
+            shape = &WallObstacleInfo[1];
 
         TObstacle newWall = {
             ResourceManager::GetSprite(shape->m_spriteName),
@@ -1119,8 +1119,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle newWall = {
-                ResourceManager::GetSprite(s_wallObstacleInfo[4].m_spriteName),
-                &s_wallObstacleInfo[4],
+                ResourceManager::GetSprite(WallObstacleInfo[4].m_spriteName),
+                &WallObstacleInfo[4],
                 static_cast<unsigned char>(
                     GetSpellWallHex(targetIndex, i, currControl)),
                 static_cast<signed char>(currControl),
@@ -2452,7 +2452,7 @@ bool combatManager::ValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
         return true;
     } else if (spellId == eSpellForceField) {
         const TObstacleInfo* shape = mastery < eMasteryAdvanced
-            ? &s_wallObstacleInfo[0] : &s_wallObstacleInfo[1];
+            ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
         const unsigned char baseRowIsOdd = RowIsOdd(GridY(targetIndex));
         for (long i = 0; i < shape->m_extraHexCount; i++) {
             long hex = targetIndex + shape->m_extraHexOffsets[i];

@@ -31,14 +31,14 @@ DATA(0x006a34ec) static TSpellbookWindow* g_spellbookWindow;
 
 // Complete retains the DC static member and initializes it to the same
 // sentinel used for every empty SpellMap slot.
-DATA(0x00684b40) int TSpellbookWindow::s_lastPage = -1;
+DATA(0x00684b40) int TSpellbookWindow::LastPage = -1;
 DATA(0x00684b44) TSpellbookWindow::TSpellContext
-    TSpellbookWindow::s_lastContext = TSpellbookWindow::eContextInvalid;
+    TSpellbookWindow::LastContext = TSpellbookWindow::eContextInvalid;
 
 // Complete places the current school in zero-fill storage immediately
 // before get_level_string's five-pointer table.  The handler and constructor
 // both retain it across spellbook instances.
-DATA(0x006a34f4) TSpellSchool TSpellbookWindow::s_lastSchool;
+DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
 
 // Dreamcast names this source-private rollover cache `lastIMHoverID`.
 // Complete's sole two references are both in WindowHandler.
@@ -46,8 +46,9 @@ DATA(0x00684b4c) static int g_lastImHoverId = -1;
 
 // Id of the hero used for the last spellbook instance.  The constructor
 // resets the remembered view when the spellbook changes heroes.
-// Dreamcast declares this as the static member TSpellbookWindow::LastPage; kept global here.
-DATA(0x00684b48) static int LastPage = -1;
+// Dreamcast declares this as the static member TSpellbookWindow::LastHero
+// (?LastHero@TSpellbookWindow@@0W4THeroID@@A, a THeroID); kept a file-static int here.
+DATA(0x00684b48) static int LastHero = -1;
 
 // Dreamcast names this table `level_sprites`; the retail .rdata relocation
 // run at 0x641d94 fixes both its order and its four literals.
@@ -91,10 +92,10 @@ DC_ADDRESS(0x14bc58, 0x28)
 MAC_ADDRESS(0x18ad78, 0x2c)
 void TSpellbookWindow::Reset()
 {
-    s_lastSchool = const_invalid_school;
-    s_lastPage = -1;
-    s_lastContext = eContextInvalid;
+    LastSchool = const_invalid_school;
     LastPage = -1;
+    LastContext = eContextInvalid;
+    LastHero = -1;
 }
 
 // Dreamcast retains this source-private helper out of line, as does Mac;
@@ -176,11 +177,11 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     // DC181 names the cache hook; its Complete body is empty.
     ResourceManager::del_Spr_from_Cache();
 
-    if (h.id != LastPage) {
-        s_lastPage = -1;
-        s_lastSchool = const_invalid_school;
-        s_lastContext = eContextInvalid;
-        LastPage = Hero.id;
+    if (h.id != LastHero) {
+        LastPage = -1;
+        LastSchool = const_invalid_school;
+        LastContext = eContextInvalid;
+        LastHero = Hero.id;
     }
     g_spellbookWindow = this;
 
@@ -331,13 +332,13 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     }
 
     if (context == eContextNeither) {
-        if (s_lastContext != eContextInvalid) {
-            SetContext(s_lastContext);
-            TSpellSchool selectedSchool = s_lastSchool;
+        if (LastContext != eContextInvalid) {
+            SetContext(LastContext);
+            TSpellSchool selectedSchool = LastSchool;
             SetSchool(selectedSchool);
             SchoolTabsWidget->SetIconFrame(
                 GetPositionFromSchool(selectedSchool));
-            GotoPage(s_lastPage);
+            GotoPage(LastPage);
         } else {
             SetContext(eContextAdventure);
             SetSchool(eSchoolAll);
@@ -345,13 +346,13 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                 GetPositionFromSchool(eSchoolAll));
             GotoPage(0);
         }
-    } else if (s_lastContext == context) {
+    } else if (LastContext == context) {
         SetContext(context);
-        TSpellSchool selectedSchool = s_lastSchool;
+        TSpellSchool selectedSchool = LastSchool;
         SetSchool(selectedSchool);
         SchoolTabsWidget->SetIconFrame(
             GetPositionFromSchool(selectedSchool));
-        GotoPage(s_lastPage);
+        GotoPage(LastPage);
     } else {
         SetContext(context);
         SetSchool(eSchoolAll);
@@ -514,7 +515,7 @@ void TSpellbookWindow::GotoPage(int page)
     }
 
     Page = page;
-    s_lastPage = page;
+    LastPage = page;
 
     if (page > 0)
         PreviousPageWidget->status |=

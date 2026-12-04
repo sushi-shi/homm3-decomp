@@ -91,8 +91,8 @@ public:
     static void set_attack_bonuses(float computer_bonus,
                                    float human_bonus)
     {
-        s_attackComputerBonus = computer_bonus;
-        s_attackHumanBonus = human_bonus;
+        attack_computer_bonus = computer_bonus;
+        attack_human_bonus = human_bonus;
     }
 
 protected:
@@ -120,8 +120,8 @@ protected:
     // DC ?purchase_buildings@type_AI_player@@IAAXXZ: ordinary protected
     // helper; the prohibited-creature array belongs to its body.
     void purchase_buildings();
-    DATA(0x006604fc) static float s_attackHumanBonus;
-    DATA(0x006604f8) static float s_attackComputerBonus;
+    DATA(0x006604fc) static float attack_human_bonus;
+    DATA(0x006604f8) static float attack_computer_bonus;
 };
 
 // Retail .bss 0x692950, eight adjacent 152-byte AI records. make_gift

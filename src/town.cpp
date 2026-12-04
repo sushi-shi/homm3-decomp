@@ -23,7 +23,7 @@
 #include "textresource.h"
 #include "townmgr.h"
 
-DATA(0x006887a0) type_horde_effect town::s_constHordeEffects[kNumTownTypes][4] = {
+DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][4] = {
     { { TCreatureType(4), 3, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(-1), 0, 0 } },
     { { TCreatureType(16), 4, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(22), 2, 0 }, { TCreatureType(-1), 0, 0 } },
     { { TCreatureType(30), 4, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(-1), 0, 0 } },
@@ -580,7 +580,7 @@ void town::initialize_hordes()
 {
     for (short typeIndex = 0; typeIndex < kNumTownTypes; typeIndex++) {
         for (short entry = 0; entry < 4; entry += 2) {
-            type_horde_effect* effect = &s_constHordeEffects[typeIndex][entry];
+            type_horde_effect* effect = &const_horde_effects[typeIndex][entry];
             TCreatureType creature = effect->creature;
             type_horde_effect* upgrade = effect + 1;
             short slot;
@@ -874,7 +874,7 @@ type_building_id town::create_building(type_building_id building)
     populationMask &= ~included_buildings[townType][building];
 
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
-        dwelling = s_constHordeEffects[townType][slot].dwelling;
+        dwelling = const_horde_effects[townType][slot].dwelling;
         if (building == g_hordeBuildings[slot]) {
             populationMask &= ~bitNumber[DWELLING_0_ID + dwelling];
             if (dwelling < TOWN_DWELLING_COUNT
@@ -1162,7 +1162,7 @@ type_building_id town::get_horde(long dwelling) const
         return MAX_BUILDING_TYPE;
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         if (HasBuilding(g_hordeBuildings[slot], true)) {
-            if (s_constHordeEffects[townType][slot].dwelling == dwelling)
+            if (const_horde_effects[townType][slot].dwelling == dwelling)
                 return g_hordeBuildings[slot];
         }
     }
@@ -1181,8 +1181,8 @@ long town::get_horde_bonus(long dwelling) const
     long bonus = 0;
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         if (HasBuilding(g_hordeBuildings[slot], true)) {
-            if (s_constHordeEffects[townType][slot].dwelling == dwelling)
-                bonus = s_constHordeEffects[townType][slot].bonus;
+            if (const_horde_effects[townType][slot].dwelling == dwelling)
+                bonus = const_horde_effects[townType][slot].bonus;
         }
     }
     return bonus;
@@ -1304,8 +1304,8 @@ short town::get_growth_rate(short dwelling) const
     for (short slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         // Retail retains this HasBuilding call; DC also names the helper.
         if (HasBuilding(g_hordeBuildings[slot], true)
-            && s_constHordeEffects[townType][slot].dwelling == dwelling) {
-            growth += s_constHordeEffects[townType][slot].bonus;
+            && const_horde_effects[townType][slot].dwelling == dwelling) {
+            growth += const_horde_effects[townType][slot].bonus;
             break;
         }
     }
@@ -1761,10 +1761,10 @@ MAC_ADDRESS(0x1b6c0c, 0x68)
 int* town::get_build_cost_array(type_building_id building) const
 {
     if (building < SPECIAL_BUILDING_ID)
-        return s_neutralBuildingCosts[building];
+        return NeutralBuildingCosts[building];
     if (building < DWELLING_0_ID)
-        return s_specialBuildingCosts[townType][building - SPECIAL_BUILDING_ID];
-    return s_dwellingCosts[townType][building - DWELLING_0_ID];
+        return SpecialBuildingCosts[townType][building - SPECIAL_BUILDING_ID];
+    return DwellingCosts[townType][building - DWELLING_0_ID];
 }
 
 VA(0x005c10f0, 0x8A)
@@ -1806,7 +1806,7 @@ type_horde_effect* town::get_horde_effect(type_building_id building) const
     }
     if (slot >= TOWN_HORDE_SLOTS)
         return NULL;
-    return &s_constHordeEffects[townType][slot];
+    return &const_horde_effects[townType][slot];
 }
 
 VA(0x005c1280, 0x15)
@@ -1946,11 +1946,11 @@ static void InitializeBuildingCosts(int* costs,
 // (0x6a80f8 + 17*7*4 = 0x6a82dc, + 9*9*7*4 = 0x6a8bb8 = included_buildings,
 // + 9*44*8 = 0x6a9818, + 9*14*7*4 = 0x6aa5e0).
 DATA(0x006a80f8)
-int town::s_neutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
+int town::NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 DATA(0x006a82dc)
-int town::s_specialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
+int town::SpecialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
 DATA(0x006a9818)
-int town::s_dwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
+int town::DwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
 
 VA(0x005c14c0, 0x1F6)
 DC_ADDRESS(0x168c3c, 0x112)
@@ -1966,7 +1966,7 @@ bool town::InitializeBuildingCostsTables()
     for (int type = 0; type < kNumTownTypes; ++type) {
         row += 2;
         for (int special = 0; special < 9; ++special) {
-            InitializeBuildingCosts(s_specialBuildingCosts[type][special],
+            InitializeBuildingCosts(SpecialBuildingCosts[type][special],
                                     sheet->GetRow(row));
             ++row;
         }
@@ -1974,7 +1974,7 @@ bool town::InitializeBuildingCostsTables()
 
     row += 3;
     for (int neutral = 0; neutral < SPECIAL_BUILDING_ID; ++neutral) {
-        InitializeBuildingCosts(s_neutralBuildingCosts[neutral], sheet->GetRow(row));
+        InitializeBuildingCosts(NeutralBuildingCosts[neutral], sheet->GetRow(row));
         ++row;
     }
 
@@ -1982,7 +1982,7 @@ bool town::InitializeBuildingCostsTables()
     for (int dwellingType = 0; dwellingType < kNumTownTypes; ++dwellingType) {
         row += 2;
         for (int dwelling = 0; dwelling < 14; ++dwelling) {
-            InitializeBuildingCosts(s_dwellingCosts[dwellingType][dwelling],
+            InitializeBuildingCosts(DwellingCosts[dwellingType][dwelling],
                                     sheet->GetRow(row));
             ++row;
         }

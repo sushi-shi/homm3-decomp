@@ -139,7 +139,7 @@ DATA(0x0063bec0) const combatManager::SElevationOverlay combatManager::sElevatio
     { 0, 256, 277, 218, { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLL00.pcx" },
     { 0, 512, 300, 214, { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCL00.pcx" }
 };
-DATA(0x0063c7c8) const combatManager::TObstacleInfo combatManager::s_obstacleInfo[91] = {
+DATA(0x0063c7c8) const combatManager::TObstacleInfo combatManager::ObstacleInfo[91] = {
     { 1, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDino1.def" },
     { 99, 1, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObDino2.def" },
     { 1, 0, 2, 4, 5, 1, { 0, 1, -14, -15, -16, 0, 0, 0 }, "ObDino3.def" },
@@ -232,13 +232,13 @@ DATA(0x0063c7c8) const combatManager::TObstacleInfo combatManager::s_obstacleInf
     { 0, 512, 2, 2, 2, 1, { 1, -16, 0, 0, 0, 0, 0, 0 }, "ObMCs01.def" },
     { 0, 512, 2, 4, 4, 1, { 0, 1, -14, -15, 0, 0, 0, 0 }, "ObMCs02.def" }
 };
-DATA(0x0063cee8) const combatManager::TObstacleInfo combatManager::s_quicksandInfo[1] = {
+DATA(0x0063cee8) const combatManager::TObstacleInfo combatManager::QuicksandInfo[1] = {
     { 0, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C17SPE1.DEF" }
 };
-DATA(0x0063cf00) const combatManager::TObstacleInfo combatManager::s_landMineInfo[1] = {
+DATA(0x0063cf00) const combatManager::TObstacleInfo combatManager::LandMineInfo[1] = {
     { 0, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C09spF1.def" }
 };
-DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::s_wallObstacleInfo[5] = {
+DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::WallObstacleInfo[5] = {
     { 0, 0, 3, 1, 2, 0, { 0, -16, 0, 0, 0, 0, 0, 0 }, "C15spE1.def" },
     { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C15spE10.def" },
     { 0, 0, 3, 1, 2, 0, { 0, -16, 0, 0, 0, 0, 0, 0 }, "C07spF1.def" },
@@ -246,7 +246,7 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::s_wallObstacl
     { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
 };
 DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
-DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTraits[kNumTownTypes] = {
+DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = {
     { static_cast<TCreatureType>(2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
     { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
     { eCreatureMage, 753, 251, 609, 578, 600, 92, "pmagex.def" },
@@ -2116,7 +2116,7 @@ DC_ADDRESS(0x060354, 0x1e2)
 MAC_ADDRESS(0x071fb0, 0x294)
 unsigned char combatManager::place_obstacle(int obstacle_id)
 {
-    const TObstacleInfo* const shape = &s_obstacleInfo[obstacle_id];
+    const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
     TPickANumber picker(0x12, 0xa8);
     int hex;
     while (1) {
@@ -2251,8 +2251,8 @@ void combatManager::SetupAndLoadObstacles()
 
                 TObstacle newLandmine;
                 newLandmine.sprite =
-                    ResourceManager::GetSprite(s_landMineInfo[0].m_spriteName);
-                newLandmine.m_shape = &s_landMineInfo[0];
+                    ResourceManager::GetSprite(LandMineInfo[0].m_spriteName);
+                newLandmine.m_shape = &LandMineInfo[0];
                 newLandmine.m_hex = static_cast<unsigned char>(hex);
                 newLandmine.owner = 1;
                 newLandmine.is_visible = 0;
@@ -2311,15 +2311,15 @@ void combatManager::SetupAndLoadObstacles()
             obstacleId = obstaclePicker.Pick();
             if (obstacleId < 0)
                 break;
-            if ((s_obstacleInfo[obstacleId].m_terrainMask & terrainMask)
-                || (s_obstacleInfo[obstacleId].m_specialTerrainMask
+            if ((ObstacleInfo[obstacleId].m_terrainMask & terrainMask)
+                || (ObstacleInfo[obstacleId].m_specialTerrainMask
                     & specialTerrainMask))
                 break;
         }
         if (obstacleId < 0)
             break;
         if (place_obstacle(obstacleId))
-            placed += s_obstacleInfo[obstacleId].m_extraHexCount;
+            placed += ObstacleInfo[obstacleId].m_extraHexCount;
     }
 }
 
@@ -2388,8 +2388,8 @@ void combatManager::PlaceAllObstacles()
             obstacleId = picker.Pick();
             if (obstacleId < 0)
                 break;
-        } while (!(s_obstacleInfo[obstacleId].m_terrainMask & terrainMask)
-                 && !(s_obstacleInfo[obstacleId].m_specialTerrainMask
+        } while (!(ObstacleInfo[obstacleId].m_terrainMask & terrainMask)
+                 && !(ObstacleInfo[obstacleId].m_specialTerrainMask
                       & specialTerrainMask));
         if (obstacleId < 0)
             break;
@@ -2434,7 +2434,7 @@ void combatManager::InitializeArchers()
     if (fortificationLevel < eFortificationCitadel)
         return;
 
-    const TArcherTraits& info = s_archerTraits[combatTown->townType];
+    const TArcherTraits& info = ArcherTraits[combatTown->townType];
     TArcherLoadState locals;
     locals.m_spriteName =
         akCreatureTypeTraits[info.CreatureType].m_sprite_name;

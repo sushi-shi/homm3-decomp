@@ -117,7 +117,7 @@ public:
     void SetSchool(TSpellSchool school)
     {
         School = school;
-        s_lastSchool = school;
+        LastSchool = school;
     }
 
     // E:\gamedcs\SpellbookWindow.h:230
@@ -135,7 +135,7 @@ public:
             ContextMask = eAdventureContextMask;
         else
             ContextMask = eCombatContextMask;
-        s_lastContext = context;
+        LastContext = context;
     }
 
     // E:\gamedcs\SpellbookWindow.h:248
@@ -187,10 +187,10 @@ private:
     bitmapBorder* PreviousPageWidget;          // +0xc0
     iconWidget* SchoolTabsWidget;              // +0xc4
     bitmapBackedTextWidget* RolloverWidget;    // +0xc8
-    static TSpellContext s_lastContext;
-    static TSpellSchool s_lastSchool;
+    static TSpellContext LastContext;
+    static TSpellSchool LastSchool;
 
-    static int s_lastPage;
+    static int LastPage;
 
     std::string get_spell_description(SpellID spell,
                                       const hero* currentHero,

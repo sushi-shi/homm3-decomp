@@ -688,8 +688,8 @@ protected:
     // 0x6887a0, nine 4-entry rows of 8 bytes (0x6887a0..0x6888c0);
     // initialize_hordes walks it with a 0x10 (two-entry) inner step
     // nine times, which is what pins the row count at 9.
-    static type_horde_effect s_constHordeEffects[kNumTownTypes][4];
-    static int s_dwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
+    static type_horde_effect const_horde_effects[kNumTownTypes][4];
+    static int DwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
     // The three build-cost tables get_build_cost_array switches
     // between, all DC-attested town statics whose retail .bss extents
     // CHAIN EXACTLY, which is what fixes both their bounds and their
@@ -708,8 +708,8 @@ protected:
     // three walks end exactly on the next table's address.
     // NeutralBuildingCosts' leading bound is the only soft number: the
     // 17 rows the band uses end 8 bytes short of SpecialBuildingCosts.
-    static int s_neutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
-    static int s_specialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
+    static int NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
+    static int SpecialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
 };
 SIZE(town, 360);
 
