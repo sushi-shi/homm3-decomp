@@ -74,6 +74,7 @@ evidence = "Mac get_unit_combat_value loads the double 0.1 directly from RTOC at
 
 [[data]]
 retail_va = 0x0063b7f0
+owner_va = 0x00442a50
 source = "src/army.cpp"
 mac_section = 0
 mac_offset = 0x2a3eb8

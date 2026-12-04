@@ -3,6 +3,7 @@
 
 [[data]]
 retail_va = 0x006779b0
+owner_va = 0x004bf570
 source = "src/game.cpp"
 mac_section = 1
 mac_offset = 0x426c4
@@ -12,6 +13,7 @@ evidence = "Mac GiveTroopsToNeutralTown loads TOC 1+0x24f4 at code0+0xd4df4 and 
 
 [[data]]
 retail_va = 0x00677998
+owner_va = 0x004b8af0
 source = "src/game.cpp"
 mac_section = 1
 mac_offset = 0x42628
@@ -21,6 +23,7 @@ evidence = "Mac calculate_production loads TOC 1+0x2538 at code0+0xca984 into r2
 
 [[data]]
 retail_va = 0x0063e668
+owner_va = 0x004c7fe0
 source = "src/game.cpp"
 mac_section = 0
 mac_offset = 0x2a4d4c
@@ -97,6 +100,7 @@ evidence = "Mac match_underground_gates at code 0:0xd7220 loads the signed-integ
 
 [[data]]
 retail_va = 0x006779c8
+owner_va = 0x004bfe70
 source = "src/game.cpp"
 mac_section = 1
 mac_offset = 0x426dc
@@ -169,6 +173,7 @@ evidence = "Mac newMap clears its eight disabled flags through eight byte load/s
 
 [[data]]
 retail_va = 0x00677978
+owner_va = 0x004b8af0
 source = "src/game.cpp"
 mac_section = 1
 mac_offset = 0x4260c

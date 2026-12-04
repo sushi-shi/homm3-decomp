@@ -3,12 +3,13 @@
 
 [[data]]
 retail_va = 0x0063a66c
+owner_va = 0x004195c0
 source = "src/advmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a3434
 mac_size = 12
 sha256 = "7b0b5ea3ff36958c8e32ccf24b71da9ac68e51d0881bf75e62b837ec9ea6f3a5"
-evidence = "Dreamcast names static akScrollSpeedInc and source owns the DATA-claimed {1,2,3} three-int row at its original position via the registered fragment. Mac ScreenScroll at 0+0x19cac loads TOC 1+0x1c1c -> code 0+0x2a3434 and indexes three big-endian 32-bit values 1,2,3. The following word is 300, fixing the 12-byte bound; full payload/hash and loader pointer are pinned."
+evidence = "Dreamcast names static akScrollSpeedInc and source owns the DATA-claimed {1,2,3} three-int row in advManager::ScreenScroll. Mac ScreenScroll at 0+0x19cac loads TOC 1+0x1c1c -> code 0+0x2a3434 and indexes three big-endian 32-bit values 1,2,3. The following word is 300, fixing the 12-byte bound; full payload/hash and loader pointer are pinned."
 
 [[data]]
 retail_va = 0x00696a04

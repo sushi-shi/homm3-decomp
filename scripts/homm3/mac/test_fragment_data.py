@@ -177,6 +177,15 @@ evidence = "Reviewed mutable local static array, complete payload and owner."
             self.assertEqual(pair.mac_symbol, "towers")
             self.assertFalse(pair.read_only)
             self.assertEqual(pair.definition, "")
+            self.assertEqual(pair.name, "f::towers")
+            owner.write_text("void f() {\n" + declaration + "\n}\n"
+                             "VA(0x00400200, 32)\nDC_ADDRESS(0x230, 16)\n"
+                             "MAC_ADDRESS(0x120, 24) // native span\nvoid f();\n")
+            self.assertEqual(load_data(root)[0].name, "f::towers")
+            with owner.open("a") as out:
+                out.write("void f(int x) {}\n")
+            with self.assertRaisesRegex(SourceError, "one definition"):
+                load_data(root)
             owner.write_text(body % declaration.replace("static ", ""))
             with self.assertRaisesRegex(SourceError, "canonical static initializer"):
                 load_data(root)

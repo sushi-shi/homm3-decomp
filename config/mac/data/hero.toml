@@ -51,6 +51,7 @@ evidence = "Mac get_skill_award at 0xf6748 substitutes TOC 1+0x264c -> 28-byte d
 
 [[data]]
 retail_va = 0x00679cbc
+owner_va = 0x004dad00
 source = "src/hero.cpp"
 mac_section = 1
 mac_offset = 0x44c08

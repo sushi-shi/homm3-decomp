@@ -25,6 +25,7 @@ evidence = "48.0 divisor loaded directly at native aiAttemptPuzzleGuess0x148a58 
 
 [[data]]
 retail_va = 0x6822c8
+owner_va = 0x0052c9b0
 source = "src/puzzlewindow.cpp"
 mac_section = 1
 mac_offset = 0x4c428

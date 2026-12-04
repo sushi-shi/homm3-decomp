@@ -21,6 +21,7 @@ evidence = "Source-owned DATA declaration in game.h identifies gHeroGoldCost at 
 
 [[data]]
 retail_va = 0x00660500
+owner_va = 0x00430ab0
 source = "src/ai_player.cpp"
 mac_section = 1
 mac_offset = 0x294e0

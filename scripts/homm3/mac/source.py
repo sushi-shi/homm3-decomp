@@ -160,9 +160,19 @@ def load_data(root: Path) -> list[DataPair]:
                 raise SourceError(f"{claim_path}: fragment-local DATA owner_va needs explicit extraction support")
             if not isinstance(local_owner, int):
                 raise SourceError(f"{source}: DATA owner_va must be a Windows function VA")
-            owner_start, local_signature = _claim(raw, local_owner, source)
+            from homm3.vc6._source import find_definitions
+            owner_start, local_signature = _claim(raw, local_owner, source, allow_declaration=True)
             owner_brace = masked.find("{", owner_start)
-            owner_end = _function_end(raw, owner_brace)
+            semicolon = masked.find(";", owner_start)
+            if 0 <= semicolon < owner_brace or owner_brace < 0:
+                name = local_signature.split()[-1]
+                bodies = find_definitions(raw, name)
+                if len(bodies) != 1 or bodies[0].name != name:
+                    raise SourceError(f"{source}: owner VA({local_owner:#x}) needs one definition of {name}")
+                owner_brace = bodies[0].body_open
+                owner_end = bodies[0].body_close
+            else:
+                owner_end = _function_end(raw, owner_brace)
             if not owner_brace < start < end < owner_end:
                 raise SourceError(f"{source}: DATA({va:#x}) is outside its claimed function owner")
             if declaration_only or not re.match(r'\s*static\s+', declaration):
@@ -271,25 +281,16 @@ def _claim(text: str, va: int, source: Path, *, allow_declaration: bool = False)
     claims = list(marker.finditer(_masked_source(text)))
     if len(claims) != 1:
         raise SourceError(f"{source}: expected one VA({va:#x}) claim")
-    after = text.find("\n", claims[0].end()) + 1
-    if after <= 0:
-        raise SourceError(f"{source}: VA({va:#x}) has no following definition")
-    # VA belongs immediately above the authored definition. Skip only leading
-    # whitespace/comments, never search ahead for a second named function.
-    cursor = after
-    while True:
-        cursor += len(text[cursor:]) - len(text[cursor:].lstrip())
-        if text.startswith("//", cursor):
-            cursor = text.find("\n", cursor) + 1
-        elif text.startswith("/*", cursor):
-            end = text.find("*/", cursor + 2)
-            if end < 0:
-                raise SourceError(f"{source}: unterminated comment after VA({va:#x})")
-            cursor = end + 2
-        else:
+    from homm3.mac.addresses import ANNOTATION_LINE_PREFIXES
+    masked = _masked_source(text)
+    cursor = masked.find("\n", claims[0].end()) + 1
+    while cursor:
+        cursor += len(masked[cursor:]) - len(masked[cursor:].lstrip())
+        if not masked.startswith(ANNOTATION_LINE_PREFIXES, cursor):
             break
-        if cursor <= 0:
-            raise SourceError(f"{source}: no definition after VA({va:#x})")
+        cursor = masked.find("\n", cursor) + 1
+    if not cursor or cursor >= len(text):
+        raise SourceError(f"{source}: VA({va:#x}) has no following definition")
     brace = text.find("{", cursor)
     if allow_declaration:
         # Some source annotations deliberately live on forward declarations

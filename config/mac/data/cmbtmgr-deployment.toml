@@ -2,6 +2,7 @@
 
 [[data]]
 retail_va = 0x0063d0a8
+owner_va = 0x00463600
 source = "src/cmbtmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a40ac
@@ -11,6 +12,7 @@ evidence = "Native LoadArmies 0:0x6ec6c loads this table at 0x6ec7c, through loa
 
 [[data]]
 retail_va = 0x0063d0e0
+owner_va = 0x00463600
 source = "src/cmbtmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a40e4
@@ -20,6 +22,7 @@ evidence = "Native LoadArmies 0:0x6ec6c loads this table at 0x6ec78, through loa
 
 [[data]]
 retail_va = 0x0063d118
+owner_va = 0x00463600
 source = "src/cmbtmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a411c
@@ -29,6 +32,7 @@ evidence = "Native LoadArmies 0:0x6ec6c loads this table at 0x6ed40, through loa
 
 [[data]]
 retail_va = 0x0063d1dc
+owner_va = 0x00463600
 source = "src/cmbtmgr.cpp"
 mac_section = 0
 mac_offset = 0x2a41e0
