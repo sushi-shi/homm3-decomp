@@ -1,10 +1,11 @@
 # Highest count each gated region of `homm3 verify link-diff` may reach.
 # Written by `homm3 verify link-diff --update`; lower it when the link
 # moves closer to retail, never raise it to admit a regression.
+# imports 257 -> 261 (2026-12-05): restoring winfile's dropped members (4beba8ba9) loads four more imports /OPT:REF drops; IAT slots move with every loaded import until retail's 38 dropped ones are restored (docs/reference/link-layout.md, "Import libraries and dropped imports").
 region	count
 headers	0
 rich	74
-imports	257
+imports	261
 rsrc	0
 code-exact	5698
 code-order	288
