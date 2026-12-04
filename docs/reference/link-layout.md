@@ -336,12 +336,12 @@ Not applied:
 ## The Victor library
 
 `victor.lib`'s members follow every game object in LINK's pull order; the
-member boundaries, their order and the four stretches no format explains are
+member boundaries, their order and the partially identified data records are
 derived in [victor-library.md](../vc6/victor-library.md), "Library members".
 Fourteen units stand for retail's fifteen members with linked content (the
 colour-reduction member's tables are written in `victor_bits`). Bytes copied
-from retail stand in for four unidentified stretches, and four placements
-are inferred:
+from retail preserve the parts of four records whose consumers were discarded.
+The table records the four inferred placements.
 
 | choice | window | measured | what would replace it |
 | --- | --- | --- | --- |

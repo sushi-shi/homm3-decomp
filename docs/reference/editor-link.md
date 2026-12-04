@@ -569,8 +569,8 @@ to hold the bytes there):
 
 The early single-object Victor reconstruction left 2,331 bytes per editor
 unplaced. The shared reconstruction now has fourteen library members. It
-restores the JPEG, TIFF, TGA and colour tables, both literals, four opaque
-byte ranges and the eight lock cleanups. The sixteen bit-mask bytes between
+restores the JPEG, TIFF, TGA and colour tables, both literals, the four TIFF compression
+lists and the eight file-private locks with their cleanups. The sixteen bit-mask bytes between
 the TIFF and colour tables locate the same boundary in all three images
 (game 0x644120, h3ccmped 0x493050, h3maped 0x54d490). Member assignments
 that retail leaves ambiguous are recorded with their evidence in the

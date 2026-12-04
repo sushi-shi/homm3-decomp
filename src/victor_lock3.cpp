@@ -9,10 +9,8 @@
 
 // The module's lock and its cleanup, entry 5 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// In retail's C source the lock is a file static; it keeps external linkage
-// here, where the bytes are the same, because the editors have no claim on
-// its address and their comparison names a static's relocation anonymously.
-DATA(0x006aade0) VictorLock g_victorLock3;
+// Retail places the lock in this member's .bss. Only its cleanup survives.
+DATA(0x006aade0) static VictorLock g_victorLock3;
 
 VA(0x00604680, 0x1f)  // g_victorModuleCleanups[5]; external Victor library
 VA_AT(h3maped, 0x004fcec0, 0x1f)

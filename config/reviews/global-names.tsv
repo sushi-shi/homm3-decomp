@@ -110,46 +110,46 @@ g_confluxBuildingInclusions	no-native-counterpart		Complete adds the Conflux mas
 g_rmgLineReflectedNeighbours	no-native-counterpart	
 g_rmgLineReflections	no-native-counterpart	
 g_mainMenuButtonRects	no-compatible-dc-ref	
-g_prefRegKey	no-compatible-dc-ref	
-g_prefWalkSpeed	no-compatible-dc-ref	
-g_prefComputerWalkSpeed	no-compatible-dc-ref	
-g_prefMusicVolume	no-compatible-dc-ref	
-g_prefSoundVolume	no-compatible-dc-ref	
-g_prefAutosave	no-compatible-dc-ref	
-g_prefShowRoute	no-compatible-dc-ref	
-g_prefMoveReminder	no-compatible-dc-ref	
-g_prefQuickCombat	no-compatible-dc-ref	
-g_prefVideoSubtitles	no-compatible-dc-ref	
-g_prefTownOutlines	no-compatible-dc-ref	
-g_prefAnimateSpellBook	no-compatible-dc-ref	
-g_prefWindowScrollSpeed	no-compatible-dc-ref	
-g_prefBlackoutComputer	no-compatible-dc-ref	
-g_prefLastMusicVolume	no-compatible-dc-ref	
-g_prefLastSoundVolume	no-compatible-dc-ref	
-g_prefBinkVideo	no-compatible-dc-ref	
-g_prefFirstTime	no-compatible-dc-ref	
-g_prefTestDecomp	no-compatible-dc-ref	
-g_prefTestRead	no-compatible-dc-ref	
-g_prefTestBlit	no-compatible-dc-ref	
-g_prefShowCombatGrid	no-compatible-dc-ref	
-g_prefShowCombatMouseHex	no-compatible-dc-ref	
-g_prefCombatShadeLevel	no-compatible-dc-ref	
-g_prefCombatArmyInfoLevel	no-compatible-dc-ref	
-g_prefCombatSpeed	no-compatible-dc-ref	
-g_prefCombatAutoCreatures	no-compatible-dc-ref	
-g_prefCombatAutoSpells	no-compatible-dc-ref	
-g_prefCombatCatapult	no-compatible-dc-ref	
-g_prefCombatBallista	no-compatible-dc-ref	
-g_prefCombatFirstAidTent	no-compatible-dc-ref	
-g_prefNetworkDefaultName	no-compatible-dc-ref	
-g_prefMainGameShowMenu	no-compatible-dc-ref	
-g_prefMainGameX	no-compatible-dc-ref	
-g_prefMainGameY	no-compatible-dc-ref	
-g_prefMainGameFullScreen	no-compatible-dc-ref	
-g_prefAppPath	no-compatible-dc-ref	
-g_prefCdDrive	no-compatible-dc-ref	
-g_prefUniqueSystemId	no-compatible-dc-ref	
-g_prefShowIntro	no-compatible-dc-ref	
+g_prefRegKey	no-compatible-dc-ref		Windows 0x0063ff74 points to the registry path "SOFTWARE\New World Computing\Heroes of Might and Magic® III\1.0" at 0x0067fe28. A registry routine loads the pointer at 0x50b69e.
+g_prefWalkSpeed	no-compatible-dc-ref		Windows 0x0063ff78 points to the registry value name "Walk Speed" at 0x0067fe1c. A registry routine loads the pointer at 0x50b8e8.
+g_prefComputerWalkSpeed	no-compatible-dc-ref		Windows 0x0063ff7c points to the registry value name "Computer Walk Speed" at 0x0067fe08. A registry routine loads the pointer at 0x50b904.
+g_prefMusicVolume	no-compatible-dc-ref		Windows 0x0063ff80 points to the registry value name "Music Volume" at 0x0067fdf8. A registry routine loads the pointer at 0x50b833.
+g_prefSoundVolume	no-compatible-dc-ref		Windows 0x0063ff84 points to the registry value name "Sound Volume" at 0x0067fde8. A registry routine loads the pointer at 0x50b895.
+g_prefAutosave	no-compatible-dc-ref		Windows 0x0063ff88 points to the registry value name "Autosave" at 0x0067fddc. A registry routine loads the pointer at 0x50bad0.
+g_prefShowRoute	no-compatible-dc-ref		Windows 0x0063ff8c points to the registry value name "Show Route" at 0x0067fdd0. A registry routine loads the pointer at 0x50b920.
+g_prefMoveReminder	no-compatible-dc-ref		Windows 0x0063ff90 points to the registry value name "Move Reminder" at 0x0067fdc0. A registry routine loads the pointer at 0x50b947.
+g_prefQuickCombat	no-compatible-dc-ref		Windows 0x0063ff94 points to the registry value name "Quick Combat" at 0x0067fdb0. A registry routine loads the pointer at 0x50b957.
+g_prefVideoSubtitles	no-compatible-dc-ref		Windows 0x0063ff98 points to the registry value name "Video Subtitles" at 0x0067fda0. A registry routine loads the pointer at 0x50b973.
+g_prefTownOutlines	no-compatible-dc-ref		Windows 0x0063ff9c points to the registry value name "Town Outlines" at 0x0067fd90. A registry routine loads the pointer at 0x50b98e.
+g_prefAnimateSpellBook	no-compatible-dc-ref		Windows 0x0063ffa0 points to the registry value name "Animate SpellBook" at 0x0067fd7c. A registry routine loads the pointer at 0x50b9aa.
+g_prefWindowScrollSpeed	no-compatible-dc-ref		Windows 0x0063ffa4 points to the registry value name "Window Scroll Speed" at 0x0067fd68. A registry routine loads the pointer at 0x50b9c6.
+g_prefBlackoutComputer	no-compatible-dc-ref		Windows 0x0063ffa8 points to the registry value name "Blackout Computer" at 0x0067fd54. A registry routine loads the pointer at 0x50b9e1.
+g_prefLastMusicVolume	no-compatible-dc-ref		Windows 0x0063ffac points to the registry value name "Last Music Volume" at 0x0067fd40. A registry routine loads the pointer at 0x50b8b1.
+g_prefLastSoundVolume	no-compatible-dc-ref		Windows 0x0063ffb0 points to the registry value name "Last Sound Volume" at 0x0067fd2c. A registry routine loads the pointer at 0x50b8cd.
+g_prefBinkVideo	no-compatible-dc-ref		Windows 0x0063ffb4 points to the registry value name "Bink Video" at 0x0067fd20. A registry routine loads the pointer at 0x50ba6c.
+g_prefFirstTime	no-compatible-dc-ref		Windows 0x0063ffb8 points to the registry value name "First Time" at 0x0067fd14. A registry routine loads the pointer at 0x50b9fd.
+g_prefTestDecomp	no-compatible-dc-ref		Windows 0x0063ffbc points to the registry value name "Test Decomp" at 0x0067fd08. A registry routine loads the pointer at 0x50ba19.
+g_prefTestRead	no-compatible-dc-ref		Windows 0x0063ffc0 points to the registry value name "Test Read" at 0x0067fcfc. A registry routine loads the pointer at 0x50ba34.
+g_prefTestBlit	no-compatible-dc-ref		Windows 0x0063ffc4 points to the registry value name "Test Blit" at 0x0067fcf0. A registry routine loads the pointer at 0x50ba50.
+g_prefShowCombatGrid	no-compatible-dc-ref		Windows 0x0063ffc8 points to the registry value name "Show Combat Grid" at 0x0067fcdc. A registry routine loads the pointer at 0x50baee.
+g_prefShowCombatMouseHex	no-compatible-dc-ref		Windows 0x0063ffcc points to the registry value name "Show Combat Mouse Hex" at 0x0067fcc4. A registry routine loads the pointer at 0x50bb0a.
+g_prefCombatShadeLevel	no-compatible-dc-ref		Windows 0x0063ffd0 points to the registry value name "Combat Shade Level" at 0x0067fcb0. A registry routine loads the pointer at 0x50bb26.
+g_prefCombatArmyInfoLevel	no-compatible-dc-ref		Windows 0x0063ffd4 points to the registry value name "Combat Army Info Level" at 0x0067fc98. A registry routine loads the pointer at 0x50bb41.
+g_prefCombatSpeed	no-compatible-dc-ref		Windows 0x0063ffd8 points to the registry value name "Combat Speed" at 0x0067fc88. A registry routine loads the pointer at 0x50bbe7.
+g_prefCombatAutoCreatures	no-compatible-dc-ref		Windows 0x0063ffdc points to the registry value name "Combat Auto Creatures" at 0x0067fc70. A registry routine loads the pointer at 0x50bb5d.
+g_prefCombatAutoSpells	no-compatible-dc-ref		Windows 0x0063ffe0 points to the registry value name "Combat Auto Spells" at 0x0067fc5c. A registry routine loads the pointer at 0x50bb79.
+g_prefCombatCatapult	no-compatible-dc-ref		Windows 0x0063ffe4 points to the registry value name "Combat Catapult" at 0x0067fc4c. A registry routine loads the pointer at 0x50bb94.
+g_prefCombatBallista	no-compatible-dc-ref		Windows 0x0063ffe8 points to the registry value name "Combat Ballista" at 0x0067fc3c. A registry routine loads the pointer at 0x50bbb3.
+g_prefCombatFirstAidTent	no-compatible-dc-ref		Windows 0x0063ffec points to the registry value name "Combat First Aid Tent" at 0x0067fc24. A registry routine loads the pointer at 0x50bbcc.
+g_prefNetworkDefaultName	no-compatible-dc-ref		Windows 0x0063fff0 points to the registry value name "Network Default Name" at 0x0067fc0c. A registry routine loads the pointer at 0x50baa6.
+g_prefMainGameShowMenu	no-compatible-dc-ref		Windows 0x0063fff4 points to the registry value name "Main Game Show Menu" at 0x0067fbf8. A registry routine loads the pointer at 0x50bc03.
+g_prefMainGameX	no-compatible-dc-ref		Windows 0x0063fff8 points to the registry value name "Main Game X" at 0x0067fbec. A registry routine loads the pointer at 0x50bc1f.
+g_prefMainGameY	no-compatible-dc-ref		Windows 0x0063fffc points to the registry value name "Main Game Y" at 0x0067fbe0. A registry routine loads the pointer at 0x50bc3a.
+g_prefMainGameFullScreen	no-compatible-dc-ref		Windows 0x00640000 points to the registry value name "Main Game Full Screen" at 0x0067fbc8. A registry routine loads the pointer at 0x50bc56.
+g_prefAppPath	no-compatible-dc-ref		Windows 0x00640004 points to the registry value name "AppPath" at 0x0067fbc0. A registry routine loads the pointer at 0x50b6c5.
+g_prefCdDrive	no-compatible-dc-ref		Windows 0x00640008 points to the registry value name "CDDrive" at 0x0067fbb8. A registry routine loads the pointer at 0x50bd41.
+g_prefUniqueSystemId	no-compatible-dc-ref		Windows 0x0064000c points to the registry value name "Unique System ID" at 0x0067fba4. A registry routine loads the pointer at 0x50ba87.
+g_prefShowIntro	no-compatible-dc-ref		Windows 0x00640010 points to the registry value name "Show Intro" at 0x0067fb98. A registry routine loads the pointer at 0x50b7da.
 g_overviewHelpIds	no-native-counterpart	
 g_spellValueCurve	no-compatible-dc-ref	
 g_legionArtifacts	proven	legion_artifacts
@@ -215,27 +215,27 @@ g_townMusic	no-compatible-dc-ref
 g_resourceIconPos	no-compatible-dc-ref	
 g_topBarPositions	proven	top_bar_positions
 g_buttonPositions	proven	button_positions
-g_victorJpegCoefficientOffsets	no-native-counterpart	
-g_victorJpegZigzagOrder	no-native-counterpart	
-g_victorJpegLuminanceQuantizer	no-native-counterpart	
-g_victorJpegChrominanceQuantizer	no-native-counterpart	
-g_victorJpegDcLuminanceBits	no-native-counterpart	
-g_victorJpegDcLuminanceValues	no-native-counterpart	
-g_victorJpegDcChrominanceBits	no-native-counterpart	
-g_victorJpegDcChrominanceValues	no-native-counterpart	
-g_victorJpegAcLuminanceBits	no-native-counterpart	
-g_victorJpegAcLuminanceValues	no-native-counterpart	
-g_victorJpegAcChrominanceBits	no-native-counterpart	
-g_victorJpegAcChrominanceValues	no-native-counterpart	
-g_victorTiffTypeSizes	no-native-counterpart	
-g_victorTiffTagDefaults	no-native-counterpart	
-g_victorLeadingBits	no-native-counterpart	
-g_victorTrailingBits	no-native-counterpart	
-g_victorRgbToVgaIndex	no-native-counterpart	
-g_victorColorCubeIndices	no-native-counterpart	
-g_victorOrderedDither	no-native-counterpart	
-g_victorDivide51	no-native-counterpart	
-g_victorModulo51	no-native-counterpart	
+g_victorJpegCoefficientOffsets	no-native-counterpart		Windows 0x643e38. The 64 entries permute all 32-bit coefficient offsets 0 through 252 in steps of four.
+g_victorJpegZigzagOrder	no-native-counterpart		Windows 0x643e78. The complete 64-entry scan permutation maps zigzag positions to row-major block coordinates.
+g_victorJpegLuminanceQuantizer	no-native-counterpart		Windows 0x643eb8. The 8 x 8 table contains the JPEG Annex K luminance quantization values.
+g_victorJpegChrominanceQuantizer	no-native-counterpart		Windows 0x643ef8. The 8 x 8 table contains the JPEG Annex K chrominance quantization values.
+g_victorJpegDcLuminanceBits	no-native-counterpart		Windows 0x643f38. The 16-byte table gives the JPEG Annex K DC luminance code counts by length.
+g_victorJpegDcLuminanceValues	no-native-counterpart		Windows 0x643f48. The 12-byte table gives the JPEG Annex K DC luminance Huffman symbols in code order.
+g_victorJpegDcChrominanceBits	no-native-counterpart		Windows 0x643f58. The 16-byte table gives the JPEG Annex K DC chrominance code counts by length.
+g_victorJpegDcChrominanceValues	no-native-counterpart		Windows 0x643f68. The 12-byte table gives the JPEG Annex K DC chrominance Huffman symbols in code order.
+g_victorJpegAcLuminanceBits	no-native-counterpart		Windows 0x643f78. The 16-byte table gives the JPEG Annex K AC luminance code counts by length.
+g_victorJpegAcLuminanceValues	no-native-counterpart		Windows 0x643f88. The 162-byte table gives the JPEG Annex K AC luminance Huffman symbols in code order.
+g_victorJpegAcChrominanceBits	no-native-counterpart		Windows 0x644030. The 16-byte table gives the JPEG Annex K AC chrominance code counts by length.
+g_victorJpegAcChrominanceValues	no-native-counterpart		Windows 0x644040. The 162-byte table gives the JPEG Annex K AC chrominance Huffman symbols in code order.
+g_victorTiffTypeSizes	no-native-counterpart		Windows 0x6440e8. The six entries give the widths for TIFF types 0 through 5, including 2-byte SHORT, 4-byte LONG and 8-byte RATIONAL.
+g_victorTiffTagDefaults	no-native-counterpart		Windows 0x6440f0. The three rows are the PageNumber (0x129), Predictor (0x13d) and ColorMap (0x140) defaults in the IFD template.
+g_victorLeadingBits	no-native-counterpart		Windows 0x644120. Insertion uses the eight high-bit masks from 0 to 0xfe to preserve the bits before the destination range.
+g_victorTrailingBits	no-native-counterpart		Windows 0x644128. Insertion uses the eight low-bit masks from 0x7f to 0 to preserve the bits after the destination range.
+g_victorRgbToVgaIndex	no-native-counterpart		Windows 0x644130. The eight RGB bit combinations map to VGA palette indices 0, 12, 10, 14, 9, 13, 11 and 15.
+g_victorColorCubeIndices	no-native-counterpart		Windows 0x644138. The contiguous 216 entries map a 6 x 6 x 6 colour cube to palette entries 225 through 10.
+g_victorOrderedDither	no-native-counterpart		Windows 0x644210. The 8 x 8 matrix contains ordered dithering thresholds on the 0 to 50 colour-cube scale.
+g_victorDivide51	no-native-counterpart		Windows 0x644250. Each of the 256 entries equals the unsigned input divided by 51.
+g_victorModulo51	no-native-counterpart		Windows 0x644350. Each of the 256 entries equals the unsigned input modulo 51.
 g_lastAdventureHover	no-compatible-dc-ref	
 g_aszElevationIcons	no-compatible-dc-ref	
 g_aszSleepIcons	no-compatible-dc-ref	
@@ -427,23 +427,23 @@ g_viewWorldScale	proven	?giViewWorldScale@@3HA
 g_desktopBitsPerPixel	no-compatible-dc-ref	
 g_desktopWidth	no-compatible-dc-ref	
 g_desktopHeight	no-compatible-dc-ref	
-g_victorModuleCleanups	no-native-counterpart	
-g_victorPcxDefaultPalette	no-native-counterpart	
-g_victorPcxScratchRows	no-native-counterpart	
-g_victorPcxUnidentifiedPairs	no-native-counterpart	
-g_victorJfifIdentifier	no-native-counterpart	
-g_victorJpegEndOfImage	no-native-counterpart	
-g_victorCcittWhiteCodes	no-native-counterpart	
-g_victorCcittBlackCodes	no-native-counterpart	
-g_victorCcittModeCodes	no-native-counterpart	
-g_victorTiffIfdTemplate	no-native-counterpart	
-g_victorTiffWriteDefaults	no-native-counterpart	
-g_victorTiffHeader	no-native-counterpart	
-g_victorTiffUnidentifiedRecords	no-native-counterpart	
-g_victorTgaSignature	no-native-counterpart	
-g_victorSoftwareName	no-native-counterpart	
-g_victorUnidentifiedBytes	no-native-counterpart	
-g_victorLowBitMasks	no-native-counterpart	
+g_victorModuleCleanups	no-native-counterpart		Windows 0x68d278. Its nine function pointers are the bare return followed by lock cleanups 7 through 0. No surviving code reads the table.
+g_victorPcxDefaultPalette	no-native-counterpart		Windows 0x68d2a0. The 16 RGB triples supply the fallback palette in loadpcx.
+g_victorPcxScratchRows	no-native-counterpart		Windows 0x68d2d0. loadpcx indexes 1, 1, 1, 2 and 2 by decode mode and multiplies by the encoded scanline size.
+g_victorPcxUnidentifiedPairs	no-native-counterpart		Windows 0x68d2d8. Fifteen pairs of dwords have a zero first word and a second word between zero and three. No linked reader resolves their role or original member.
+g_victorJfifIdentifier	no-native-counterpart		Windows 0x68d350. The pointer leads to the JFIF APP0 identifier string behind the marker bytes.
+g_victorJpegEndOfImage	no-native-counterpart		Windows 0x68d354. The two initialized bytes are the JPEG end-of-image marker FF D9.
+g_victorCcittWhiteCodes	no-native-counterpart		Windows 0x68d360. The 104 code/length pairs reproduce the T.4 white-run terminating, makeup and extended makeup tables.
+g_victorCcittBlackCodes	no-native-counterpart		Windows 0x68d430. The 104 code/length pairs reproduce the T.4 black-run terminating, makeup and extended makeup tables.
+g_victorCcittModeCodes	no-native-counterpart		Windows 0x68d500. The nine two-dimensional T.4 code/length pairs encode the vertical, pass and horizontal modes.
+g_victorTiffIfdTemplate	no-native-counterpart		Windows 0x68d518. The TIFF directory has 19 entries, a zero next-directory pointer and the resolution, sample-depth and document-name value area.
+g_victorTiffWriteDefaults	no-native-counterpart		Windows 0x68d628. The ten dwords begin with 300, 300, 2 and include the PackBits compression tag 0x8005. The remaining fields and original record name are unknown.
+g_victorTiffHeader	no-native-counterpart		Windows 0x68d650. The little-endian II signature, magic 42 and first IFD offset 8 form the eight-byte TIFF header.
+g_victorTiffCodecOptions	no-native-counterpart		Windows 0x68d658. Four sentinel-terminated lists map TIFF compression tags to option numbers. The 32 bytes before them and 80 following bytes have no surviving reader.
+g_victorTgaSignature	no-native-counterpart		Windows 0x68d740. The 18-byte null-terminated TRUEVISION-XFILE. string is the TGA footer signature.
+g_victorSoftwareName	no-native-counterpart		Windows 0x68d754. The pointer references the Victor Image literal immediately after it in the TGA member.
+g_victorUnidentifiedBytes	no-native-counterpart		Windows 0x68d768. Eight bytes 00 02 00 00 02 01 00 00 precede the low-bit mask table. No linked reader identifies their use or type.
+g_victorLowBitMasks	no-native-counterpart		Windows 0x68d770. The nine byte masks equal (1 << n) - 1 for n from 0 through 8.
 g_goSoloTest	proven	?gbGoSoloTest@@3_NA
 g_goSolo	proven	?gbGoSolo@@3_NA
 g_soloPos	proven	?giSoloPos@@3HA
@@ -787,17 +787,17 @@ g_ddsMouseScratchSurface	proven	MouseWorkSurface	DirectDraw front/back presentat
 g_ddClipper	no-compatible-dc-ref	
 g_inDirectDrawError	proven	__inside__
 g_dialogNestCount	no-compatible-dc-ref	
-g_victorLock0	no-native-counterpart	
-g_victorLock1	no-native-counterpart	
-g_victorLock2	no-native-counterpart	
-g_victorLock3	no-native-counterpart	
-g_victorLock4	no-native-counterpart	
-g_victorLock5	no-native-counterpart	
-g_victorLock6	no-native-counterpart	
-g_victorLock7	no-native-counterpart	
-g_victorUseDibSection	no-native-counterpart	
-g_victorCreateDibSection	no-native-counterpart	
-g_victorSetDibColorTable	no-native-counterpart	
+g_victorLock0	no-native-counterpart		Windows 0x6aad38. The cleanup at 0x604620 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 8 of the module cleanup table identifies its position.
+g_victorLock1	no-native-counterpart		Windows 0x6aad60. The cleanup at 0x604640 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 7 of the module cleanup table identifies its position.
+g_victorLock2	no-native-counterpart		Windows 0x6aad98. The cleanup at 0x604660 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 6 of the module cleanup table identifies its position.
+g_victorLock3	no-native-counterpart		Windows 0x6aade0. The cleanup at 0x604680 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 5 of the module cleanup table identifies its position.
+g_victorLock4	no-native-counterpart		Windows 0x6aafe8. The cleanup at 0x6046a0 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 4 of the module cleanup table identifies its position.
+g_victorLock5	no-native-counterpart		Windows 0x6ab0c0. The cleanup at 0x6046c0 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 3 of the module cleanup table identifies its position.
+g_victorLock6	no-native-counterpart		Windows 0x6ab100. The cleanup at 0x6046e0 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 2 of the module cleanup table identifies its position.
+g_victorLock7	no-native-counterpart		Windows 0x6ab140. The cleanup at 0x604700 tests the initialized word at +0x18 and passes the critical section at +0 to DeleteCriticalSection. Entry 1 of the module cleanup table identifies its position.
+g_victorUseDibSection	no-native-counterpart		Windows 0x6abaa4. allocimage loads this zero-initialized common and passes it as the fifth allocation argument.
+g_victorCreateDibSection	no-native-counterpart		Windows 0x6abaa8. The allocation worker calls this GDI function pointer with the device context, bitmap header, output pixels and section arguments.
+g_victorSetDibColorTable	no-native-counterpart		Windows 0x6abaac. The palette uploader calls this GDI function pointer with the memory DC, first index, color count and palette.
 g_chatSample	proven	g_chatSample	Dreamcast CChatManager field g_chatSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
 g_playerDropSample	proven	g_playerDropSample	Dreamcast CChatManager field g_playerDropSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
 g_sysMsgSample	proven	g_sysMsgSample	Dreamcast CChatManager field g_sysMsgSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.

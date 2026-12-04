@@ -329,9 +329,19 @@ quantization and Huffman tables, the zigzag and coefficient-offset
 permutations, the 6x6x6 colour-cube, dither, `/51` and `%51` tables, the
 T.4 code tables, the TIFF 6.0 IFD image with its value area and header, the
 TGA footer signature, the eight module locks and the cleanup-pointer table.
-Four stretches have no recognizable format; their bytes are copied from
-retail as plain arrays (0x68d2d8 120 B, 0x68d628 40 B, 0x68d658 232 B,
-0x68d768 8 B). All names are invented.
+The data at 0x68d678..0x68d6f0 contains four lists of pairs of dwords.
+Each list begins with the uncompressed TIFF tag and ends with `{0xffff, 0}`.
+The first also maps CCITT RLE, Group 4 and PackBits. The other three use
+PackBits, LZW or both. The second dword distinguishes eleven Victor options
+across the lists. The roles of the 32 bytes before the lists and the 80
+bytes after them are unknown. All 232 bytes of this object and all 2,778
+initialized bytes across the 38 declared Victor data objects agree with
+each of the three Windows images after resolving pointers. The TIFF tag
+values are documented in the [LibTIFF tag reference](https://libtiff.gitlab.io/libtiff/api/group__libtiff__public__tiff__tags.html).
+
+The 120-byte PCX member data at 0x68d2d8, parts of the TIFF writer defaults
+at 0x68d628 and the eight bytes at 0x68d768 still have no surviving caller
+to establish their roles. Names throughout this inventory are inferred.
 
 VC5 starts every object's `.data`, `.rdata` and `.bss` 8-byte aligned and
 aligns a variable of eight bytes or more to 8, so the zero bytes behind an
@@ -360,10 +370,11 @@ layout (h3ccmped's code from 0x462db0 has the game's offsets from 0x603810).
 Victor is C: its three uninitialized globals (`g_victorUseDibSection` and
 the two GDI entry points) are COMMON symbols at the end of retail's `.bss`
 (0x6abaa4..), among the other images' commons, and the locks, which lie in
-the members' own `.bss`, are therefore `static` there (the units keep them
-external: same bytes, and the editors' comparison has no claim to name a
-static by). A static lock is reachable only from its own source, so each
-lock's cleanup lives in the member that owns the lock; and the cleanup table in the allocation member is what pulls
+the members' own `.bss`, are file statics. Each owning VC5 object now
+emits its own 28-byte lock and its 31-byte cleanup. All eight cleanups in
+all three images read the initialized flag at +0x18 and pass the base to
+`DeleteCriticalSection`. Both editors' placements identify the internal
+symbols through these references. The cleanup table in the allocation member pulls
 those eight members in, together with their tables, while `/OPT:REF` (VC5's
 `/O2` implies `/Gy`) drops the rest of their code.
 
