@@ -104,7 +104,7 @@ public:
     int m_limit;
 
 public:
-    type_quest(bool flags);
+    type_quest(bool seerHut);
 
     //   0x64174c 0056cbe0 004ec560 00617d9a 00485d80 00617d9a 00617d9a
     //            00617d9a 00617d9a 00617d9a 005bc7e0 005bc7e0 0056cd00
@@ -275,7 +275,7 @@ public:
     int m_requiredLevel;  // +0x40
 
 public:
-    type_experience_quest(bool flags);
+    type_experience_quest(bool seerHut);
 
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual std::string getRequirementText();
@@ -300,7 +300,7 @@ public:
     signed char m_requiredSkills[4];  // +0x40
 
 public:
-    type_skill_quest(bool flags);
+    type_skill_quest(bool seerHut);
 
     std::string skillRequirementText(
         const signed char (&skills)[4]);
@@ -326,7 +326,7 @@ public:
 public:
     int m_satisfiedMask;   // +0x48, one bit per player
 
-    type_defeat_hero_quest(bool flags);
+    type_defeat_hero_quest(bool seerHut);
 
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual int questType();
@@ -351,7 +351,7 @@ public:
 public:
     int m_defeatedBy;      // +0x4c, -1 until some player kills it
 
-    type_monster_quest(bool flags);
+    type_monster_quest(bool seerHut);
 
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual int questType();
@@ -379,7 +379,7 @@ public:
     std::vector<TArtifact> m_artifacts;  // +0x40
 
 public:
-    type_artifact_quest(bool flags);
+    type_artifact_quest(bool seerHut);
     type_artifact_quest(TArtifact artifact, int textRow);
 
     virtual int getAIPaymentValue(int player);
@@ -414,7 +414,7 @@ public:
     std::vector<TCreatureType> m_types;    // +0x50
 
 public:
-    type_creature_quest(bool flags);
+    type_creature_quest(bool seerHut);
 
     virtual int getAIPaymentValue(int player);
     virtual unsigned char isSatisfied(hero* currentHero);
@@ -444,7 +444,7 @@ public:
     int m_resources[NUM_RESOURCES];  // +0x40
 
 public:
-    type_resource_quest(bool flags);
+    type_resource_quest(bool seerHut);
 
     virtual int getAIPaymentValue(int player);
     virtual unsigned char isSatisfied(hero* currentHero);
@@ -470,7 +470,7 @@ public:
     int m_requiredHero;  // +0x40
 
 public:
-    type_be_hero_quest(bool flags);
+    type_be_hero_quest(bool seerHut);
 
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual int questType();
@@ -489,7 +489,7 @@ public:
     int m_requiredOwner;  // +0x40
 
 public:
-    type_belong_to_player_quest(bool flags);
+    type_belong_to_player_quest(bool seerHut);
 
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual int questType();
