@@ -112,13 +112,15 @@ public:
         bool m_retainSpellbook;
         bool m_retainArtifacts;
         // The loader expands five retention bits into booleans at +0x44..48;
-        // heroesStatus starts at +0x4c. These three bytes align the integer array.
-        char m_paddingBeforeHeroesStatus[3];
+        // m_crossoverHeroCounts starts at +0x4c. These three bytes align
+        // the integer array.
+        char m_paddingBeforeCrossoverHeroCounts[3];
 
     private:
-        // Per-player crossover quotas copied from the map header. External
+        // Per-player crossover hero counts: applyCampaignMapHeader copies
+        // each player slot's m_defaultPlaceholders here. External
         // initialization uses the setter; scenario queries own the reads.
-        int m_heroesStatus[8];
+        int m_crossoverHeroCounts[8];
 
     public:
         // Copied from CMapHeaderData; native 0x941e4 uses the same enum-vector
@@ -195,13 +197,13 @@ public:
         // count copied from the player's default placeholder quota.
         int getCrossoverHeroCount(int player) const
         {
-            return m_heroesStatus[player];
+            return m_crossoverHeroCounts[player];
         }
         // Mac applyCampaignMapHeader (0x95fb0) copies the eight default
         // placeholder counts into this plane. Setter name/boundary inferred.
         void setCrossoverHeroCount(int player, int count)
         {
-            m_heroesStatus[player] = count;
+            m_crossoverHeroCounts[player] = count;
         }
         // The loader needs the scalar span to advance its stream offset.
         int getMapDataSize() const { return m_mapDataSize; }

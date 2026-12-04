@@ -1310,7 +1310,7 @@ TCampaignBrief::ScenarioStruct::ScenarioStruct()
     m_prologue = NULL;
     m_epilogue = NULL;
     m_options = NULL;
-    memset(m_heroesStatus, 0, sizeof(m_heroesStatus));
+    memset(m_crossoverHeroCounts, 0, sizeof(m_crossoverHeroCounts));
 }
 
 VA(0x00485fe0, 0x12C)
