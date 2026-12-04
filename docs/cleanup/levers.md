@@ -145,3 +145,19 @@ compares its hovered widget ID directly (93.48%). The selected map header
 supplies its two saved player tables directly in `UpdateGameVars`
 (74.82%). The artificial reference to the menu local and the two
 unsubstantiated saved-table accessors have been removed.
+
+Town growth uses the native by-value generator bonus accessor: Mac 0x1b55cc
+loads the full word before the add. The Windows score is 97.89% with either
+the call or a short local receiving its result. The castle constructor again
+calls the empty Complete cache hook named at Dreamcast line 8256 (99.97%).
+Both CodeWarrior objects compile; unresolved references prevent comparison
+of those two full functions. GiveArtifact's Mac owner reload after the
+component call computes the row without the negative test in get_player,
+and 0x103f74 reads the human byte directly; the IsHuman body is in game.cpp.
+
+The resource wagon setter remains open. Its Mac caller expands the five
+stores and Dreamcast places the inline body in MapCell.h. Both a header
+inline and a late game.cpp inline erase the Windows setter and give zero
+calls in RandomizeEvents where retail has one. The one linked definition
+still matches 0x4c2360. VC6 diagnoses the remaining caller mismatch as
+inlining; neither experiment justifies changing its five source fields.

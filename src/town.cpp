@@ -1231,16 +1231,10 @@ long town::get_legion_bonus(long dwelling) const
 // The assembled getter's const qualifier is inferred from this const caller;
 // both retained bonus helpers remain exact with that connected interface.
 //
-// Retail loads only the low word of the generator bonus; DC line 1659
-// reads the same field. FLAGGED FOR CLEANUP
-// (accepted for 100%): the bonus is read from generator_bonus directly, not
-// through the getter. The getter's DC decorated name proves a by-value long
-// return, and with it `growth += get_generator_bonus(dwellingIndex)` loads
-// the whole dword (97.89%; a short cast of the call or the dwelling argument
-// too). A const long& getter reproduces the word load here but costs
-// set_bonus_display 100 -> 96.47%. A short cast of the field is also exact.
-// Not recoverable from DC or Mac: whether the original called the getter here
-// (both inline it). Not tried: a short-typed local for the bonus.
+// Mac 0x1b55cc loads the full generator bonus and adds it to growth at
+// 0x1b55dc before narrowing. DC town.h:305..306 supplies the by-value long
+// accessor. VC6 retail folds the addition to the low word; the typed call
+// keeps a dword load (97.89%), including with an explicit short local.
 VA(0x005bfb60, 0x266)
 DC_ADDRESS(0x167748, 0xfe)
 MAC_ADDRESS(0x1b5414, 0x1fc)
@@ -1271,7 +1265,7 @@ short town::get_growth_rate(short dwelling) const
         }
     }
 
-    growth += generator_bonus[dwellingIndex];
+    growth += get_generator_bonus(dwellingIndex);
     if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
     return growth;

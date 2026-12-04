@@ -1581,9 +1581,8 @@ inline bool ExtraInfoUnion::WagonHasArtifact() const { return wagon_info.has_art
 DC_ADDRESS(0x09c988, 0xe)
 inline bool ExtraInfoUnion::WagonIsFull() const { return wagon_info.full; }
 
-// setWagon(EGameResource, short) is defined in src/game.cpp for now; see the
-// FLAGGED FOR CLEANUP note there. The Dreamcast line table owns its body here
-// (E:\gamedcs\MapCell.h:1176).
+// SetWagon(EGameResource, short) has its linked definition in game.cpp.
+// See that body for the open DC-header versus retail call-site mismatch.
 
 // DC MapCell.h:1186..1189 assigns artifact, full, has_artifact, visited_bits
 // as four named stores. Original public

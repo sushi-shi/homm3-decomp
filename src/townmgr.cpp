@@ -7016,26 +7016,18 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // That spelling is cb-flat (16017) and leaves the same residual; its 54
 // retained calls then name ??ATTextResource where the target labels the
 // folded body GetText (99.94 by name only). Left for the owner's decision.
-// Two edits each remove enough units to close this root (measured 100%):
-// town::HasBuilding as one conditional return (cb 62 -> 54), and dropping
-// the del_Spr_from_Cache call (4 root units plus the empty body's 12).
-// The first is refuted elsewhere: that helper form lowers hero::GetLuck,
-// hero::get_morale_description, AI_enter_town, town::BuildBuilding and
-// town::give_event_reward, which all need cb 62. The second is applied:
-// removing all 31 such calls in the image changes no other function's bytes.
-// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): Dreamcast's
-// del_Spr_from_Cache() call is omitted (99.97% with it); it reads as a
-// console-port addition but that is not proven.
+// Omitting the DC cache call changes the nested vector decision by 16
+// inline-cost units (99.97% to 100%). Its Complete helper has an empty
+// body, so the native absence of an out-of-line call permits the source call.
 VA(0x005d86f0, 0x445A)
 DC_ADDRESS(0x17b48c, 0x3c68)
 MAC_ADDRESS(0x1d6668, 0xa4e0)
 TCastleWindow::TCastleWindow()
     : CAdvPopup(0, 0, 800, 600, 0)
 {
-    // DC 8256 calls ResourceManager::del_Spr_from_Cache and 8257 initializes
-    // scroll_offset (+0x58). Complete has neither: the member is gone, and
-    // the call's 16 inline-cost units put this root past retail's budget.
-    // Mac 0x1d66b8..0x1d66d4 goes from base/vtable setup to reserve.
+    // DC 8256 names this operation. Complete omits the following console
+    // scroll-offset member. Mac 0x1d66b8..0x1d66d4 has no cache work.
+    ResourceManager::del_Spr_from_Cache();
     Widgets.reserve(156);
 
     if (gpTownManager->currTown->townType == TOWN_DUNGEON

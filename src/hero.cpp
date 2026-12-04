@@ -5108,9 +5108,10 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // the replay needs caller cb 515..518 for the first bitset<12>::_Xran's
 // out_of_range constructor to expand as retail does; this form measures 517
 // (531 with the component test nested and both guards braced separately).
-// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the owner row
-// and human byte are read directly instead of through getPlayer()/IsHuman();
-// keeping both helpers measures 95.49% (getPlayer only 96.13%).
+// After the component call, Mac 0x103e44 reloads the owner and computes
+// its row without the negative-owner branch in hero::get_player. The human
+// test at 0x103f74 reads that row's byte directly. Windows too omits a call;
+// playerData::IsHuman has its retained out-of-line body in game.cpp.
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)

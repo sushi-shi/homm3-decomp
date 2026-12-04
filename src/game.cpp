@@ -4922,14 +4922,12 @@ void game::RandomizeEvents()
 // The Complete masks prove the corresponding five fields. Retail retains
 // this call inside randomize_wagon and emits the body here, between game.cpp's
 // functions (0x4c2360).
-// FLAGGED FOR CLEANUP: the Dreamcast line table owns this body in MapCell.h
-// as an inline (E:\gamedcs\MapCell.h:1176). As a header inline our
-// RandomizeEvents expands the call (nested budget 96 against cost 87) and no
-// body is emitted, which takes this function from 100% to 0%. PR #230 dropped
-// the keyword in the header, which emitted a strong definition in every
-// including unit and broke the candidate link (LNK2005). One ordinary
-// definition here keeps the exact body and links. It returns to MapCell.h as
-// an inline once RandomizeEvents' budget is recovered.
+// FLAGGED FOR CLEANUP: DC MapCell.h:1176..1182 owns the inline body,
+// and Mac randomize_wagon expands all five stores at 0x0d6778..0x0d67c4.
+// Windows RandomizeEvents calls the retained setter once. An inline body
+// in either MapCell.h or late in game.cpp yields zero calls and no emitted
+// setter in current VC6. Keep one linked definition until its caller's
+// inline decision is recovered.
 VA(0x004c2360, 0x27)
 DC_ADDRESS(0x0bcac8, 0x74)
 void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
