@@ -35,6 +35,21 @@ def _inferred_sources() -> dict[str, str]:
     return retail_source.inferred_sources(common.HOMM3_DIR)
 
 
+def _is_source(relative: str) -> bool:
+    from homm3.core import images
+    return images.is_source(relative)
+
+
+def _tree_identity(path: str) -> str | None:
+    """The checkout-relative path of a source spelled with its checkout
+    (`.../src/Game/hero.cpp`, `.../vendor/victor/victor.cpp`): from its last
+    `src` or reconstructed vendor directory on. None for any other path."""
+    from homm3.core import images
+    padded = "/" + path
+    at = max(padded.rfind("/" + tree + "/") for tree in ("src", *images.RECONSTRUCTED))
+    return padded[at + 1:] if at >= 0 else None
+
+
 def anonymous_namespaces(name: str) -> str:
     """Stable TU identity for source-file anonymous namespaces, never headers.
 
@@ -45,15 +60,13 @@ def anonymous_namespaces(name: str) -> str:
     """
     def replace(match: re.Match) -> str:
         path = re.sub(r"/+", "/", match[1].replace("\\", "/"))
-        before, separator, relative = path.rpartition("/src/")
-        if separator:
-            identity = "src/" + relative
-        else:
+        identity = _tree_identity(path)
+        if identity is None:
             # A unit compiled from an inferred retail directory
             # (config/retail/[<image>/]compile-paths.tsv) is still that
             # repository source.
             identity = _inferred_sources().get(match[1].lower())
-            if identity is None or not identity.startswith("src/"):
+            if identity is None or not _is_source(identity):
                 return match[0]
         digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
         return "?A0x" + digest + "@"

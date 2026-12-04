@@ -267,10 +267,9 @@ def _owner_compgen(source: str) -> Path:
     the game's, or those of the image whose source tree holds it (built
     before this one by `homm3 build`)."""
     from homm3.core import images
-    for key in images.images(paths.ROOT)[1:]:
-        tree = paths.ROOT / "src" / images.source_dir(key, paths.ROOT)
-        if tree in (paths.ROOT / source).parents:
-            return paths.ROOT / images.path("build/gen/compgen_claims.tsv", key)
+    key = images.owner(paths.ROOT / source, paths.ROOT)
+    if key != images.DEFAULT_IMAGE:
+        return paths.ROOT / images.path("build/gen/compgen_claims.tsv", key)
     return GAME_COMPGEN
 
 

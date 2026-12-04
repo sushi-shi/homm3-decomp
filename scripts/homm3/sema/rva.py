@@ -26,13 +26,11 @@ def _src_locs(va: int, limit: int = 3):
     pattern = re.compile(
         rf"\b{_MACROS}\s*\([^)]*\b0x0*{va:x}\b", re.IGNORECASE)
     hits = []
-    for root in (common.HOMM3_DIR / "src", common.HOMM3_DIR / "include"):
-        if not root.is_dir():
-            continue
+    from homm3.core import images
+    for root in images.claim_roots(common.HOMM3_DIR):
         for path in sorted(root.rglob("*")):
             if path.suffix not in (".c", ".cpp", ".h", ".hpp"):
                 continue
-            from homm3.core import images
             if images.foreign(path, common.HOMM3_DIR):
                 continue
             try:

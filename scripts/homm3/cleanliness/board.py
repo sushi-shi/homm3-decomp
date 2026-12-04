@@ -738,11 +738,9 @@ def baseline_path(image: str | None = None) -> Path:
 def _scored(path: Path, image: str) -> bool:
     """Whether `path` counts on `image`'s board: an editor's own trees, or
     for the game everything the scan reads (the foreign trees are skipped)."""
-    own = images.own_trees(image, REPO)
-    if not own:
+    if image == images.DEFAULT_IMAGE:
         return True
-    path = path.resolve()
-    return any(tree in path.parents for tree in own)
+    return images.owned(path, REPO, image)
 
 
 

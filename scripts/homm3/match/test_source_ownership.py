@@ -694,6 +694,31 @@ class OwnershipTest(unittest.TestCase):
             self.assertTrue(errors)
 
 
+class TreeFileTest(unittest.TestCase):
+    """Dreamcast's source directory is flat: a game file is its file name
+    whichever project folder holds it."""
+
+    def test_a_game_file_is_its_name_in_any_folder(self):
+        from homm3.match.source_ownership import tree_file
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'config').mkdir()
+            (root / 'config/project.toml').write_text(
+                '[inputs.retail]\npath = "x"\n'
+                '[inputs.h3maped]\nimage = true\npath = "y"\nsources = "Editor"\n'
+                'shared = ["include/Editor/rmg.h"]\n')
+            for path, name in (('src/hero.cpp', 'hero.cpp'),
+                               ('src/Game/Hero.cpp', 'hero.cpp'),
+                               ('include/ResourceManager/CSprite.h', 'csprite.h'),
+                               ('vendor/victor/victor.cpp', 'victor.cpp'),
+                               # the editor's project, the game's claims
+                               ('include/Editor/rmg.h', 'rmg.h'),
+                               # the editor's own: no Dreamcast file has a directory
+                               ('include/Editor/Hero.h', 'editor/hero.h'),
+                               ('src/Editor/Hero.cpp', 'editor/hero.cpp')):
+                self.assertEqual(tree_file(path, root), name, path)
+
+
 class SplitDcFiltersTest(unittest.TestCase):
     def test_union_preserves_reasons_and_checks_generated_entries(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -925,7 +950,7 @@ class DefinitionScannerTest(unittest.TestCase):
             # branch must not erase VA metadata or enable editor bodies.
             actual_root = Path(__file__).resolve().parents[3]
             (root / 'include/va.h').write_text(
-                (actual_root / 'include/va.h').read_text())
+                next((actual_root / 'include').rglob('va.h')).read_text())
             (root / 'include/value.h').write_text(
                 '#include "va.h"\n'
                 '#if defined(_MSC_VER) && !defined(__clang__)\n'

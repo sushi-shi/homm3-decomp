@@ -222,13 +222,11 @@ def _files():
     include/<its source directory>."""
     from homm3.core import images, paths
     if paths.is_game():
-        return [path for root in ROOTS if (common.HOMM3_DIR / root).is_dir()
-                for path in sorted((common.HOMM3_DIR / root).rglob("*"))
+        return [path for root in images.claim_roots(common.HOMM3_DIR, ROOTS)
+                for path in sorted(root.rglob("*"))
                 if not images.foreign(path, common.HOMM3_DIR)]
     from homm3.retail_labels.source import image_owned_sources
-    owned = common.HOMM3_DIR / "include" / images.source_dir(paths.image_key(),
-                                                             common.HOMM3_DIR)
-    return list(image_owned_sources()) + (sorted(owned.rglob("*")) if owned.is_dir() else [])
+    return list(image_owned_sources()) + images.own_files(common.HOMM3_DIR, "include")
 
 
 def _scan():

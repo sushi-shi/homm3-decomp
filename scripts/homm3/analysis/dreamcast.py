@@ -219,8 +219,9 @@ def _source_claims(src_dir: Path = SRC_DIR, *, functions=None,
         functions = corpus_rows()[0]
     modules = {_integer(row['offset']): row['module'] for row in functions}
     from homm3.core import images
-    paths = [p for base in (src_dir, src_dir.parent / 'include')
-             for p in base.rglob('*')
+    paths = [p for base in (src_dir, src_dir.parent / 'include',
+                            *(src_dir.parent / tree for tree in images.RECONSTRUCTED))
+             if base.is_dir() for p in base.rglob('*')
              if p.suffix.lower() in {'.cpp', '.c', '.cxx', '.h', '.hpp', '.inl'}
              and not images.foreign(p, src_dir.parent)]
     for path in sorted(paths):

@@ -298,10 +298,11 @@ def source_paths(root: Path) -> list[Path]:
     """The game's authored sources (src/ without the other images' own
     trees), and project headers."""
     from homm3.core import images
-    paths = sorted(path for path in (root / "src").rglob("*")
+    paths = sorted(path for tree in images.claim_roots(root, ("src",))
+                   for path in tree.rglob("*")
                    if path.is_file() and path.suffix.lower() in {".c", ".cc", ".cpp", ".cxx"}
                    and not any(part.startswith(".")
-                               for part in path.relative_to(root / "src").parts)
+                               for part in path.relative_to(tree).parts)
                    and not images.foreign(path, root))
     paths += sorted(path for path in (root / "include").rglob("*")
                     if path.is_file() and path.suffix.lower() in {".h", ".hpp", ".inl"}

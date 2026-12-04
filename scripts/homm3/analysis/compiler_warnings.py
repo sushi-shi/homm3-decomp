@@ -24,6 +24,7 @@ import tempfile
 import time
 
 from homm3 import manifest
+from homm3.core import images
 from homm3.build.compilation_database import commands
 from homm3.core import cc_wrap, clang, common
 from homm3.vc6 import _toolchain
@@ -106,6 +107,7 @@ def location(path: str, root: Path, msvc: Path, mirror: Path) -> tuple[str, str]
         value = value[2:]
     for base, label, origin in [
         (mirror, "<msvc-mirror>", "sdk"), (msvc, "<msvc>", "sdk"),
+        *((root / tree, tree, "project-source") for tree in images.RECONSTRUCTED),
         (root / "src", "src", "project-source"),
         (root / "include", "include", "project-header"),
         (root / "vendor", "vendor", "vendor"),
@@ -117,6 +119,8 @@ def location(path: str, root: Path, msvc: Path, mirror: Path) -> tuple[str, str]
                 suffix = suffix.lower()
             return label + "/" + suffix, origin
     if value.startswith(("src/", "include/", "vendor/")):
+        if images.is_source(value):
+            return value, "project-source"
         return value, {"src": "project-source", "include": "project-header",
                        "vendor": "vendor"}[value.split("/", 1)[0]]
     if value.startswith("<") or "/lib/clang/" in value:
@@ -368,7 +372,7 @@ def main(argv=None) -> int:
                     root=str(root), manifest_total=len(data["unit"]), selected_units=[r["unit"] for r in units],
                     compilers=compilers, input_sha256=inputs, inputs_unchanged=inputs == source_inventory(root),
                     generator_sha256={str(p.relative_to(root)): common.sha256_of(p) for p in generator_paths},
-                    warning_controls=controls, non_manifest_sources=sorted(name for name in inputs if name.startswith("src/")
+                    warning_controls=controls, non_manifest_sources=sorted(name for name in inputs if images.is_source(name)
                         and Path(name).suffix in {".c", ".cpp"} and name not in manifest_sources))
     diagnostics = aggregate(finished, root, msvc, mirror)
     write_report(out, metadata, finished, diagnostics)

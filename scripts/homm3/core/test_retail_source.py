@@ -212,10 +212,13 @@ class PresentationTests(unittest.TestCase):
     def test_an_inferred_spelling_keeps_the_source_identity(self):
         from homm3.core import msvc_names
         rows = retail_source.inferred_sources(HOMM3_DIR)
-        self.assertEqual(rows[r"c:\dev\heroes 3 exp 2\game\rmg.cpp"], "src/rmg.cpp")
+        # the unit's tree source, in whichever directory of src/ it stands
+        source = rows[r"c:\dev\heroes 3 exp 2\game\rmg.cpp"]
+        self.assertTrue(source.startswith("src/") and source.endswith("/rmg.cpp"), source)
+        spelled = source.replace("/", "\\")
         presented = r"?g@?%C:\Dev\Heroes 3 Exp 2\Game\rmg.cpp282449279@@3HA"
-        checkout = r"?g@?%Z:\any\checkout\src\rmg.cpp17@@3HA"
-        tree = r"?g@?%C:\Dev\Heroes 3 Exp 2\src\rmg.cpp99@@3HA"
+        checkout = rf"?g@?%Z:\any\checkout\{spelled}17@@3HA"
+        tree = rf"?g@?%C:\Dev\Heroes 3 Exp 2\{spelled}99@@3HA"
         self.assertEqual(msvc_names.anonymous_namespaces(presented),
                          msvc_names.anonymous_namespaces(checkout))
         self.assertEqual(msvc_names.anonymous_namespaces(tree),

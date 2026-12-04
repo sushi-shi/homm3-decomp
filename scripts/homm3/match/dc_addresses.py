@@ -61,11 +61,11 @@ def validate_source_sites(root, definitions):
     for d in definitions:
         by_file[d.file].append(d)
     errors = []
-    for directory in ('src', 'include'):
-        for path in sorted((root / directory).rglob('*')):
+    from homm3.core import images
+    for directory in images.claim_roots(root):
+        for path in sorted(directory.rglob('*')):
             if path.suffix.lower() not in {'.h', '.hpp', '.inl', '.c', '.cpp', '.cxx'}:
                 continue
-            from homm3.core import images
             if images.foreign(path, root):
                 continue
             text = path.read_text()

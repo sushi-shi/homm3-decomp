@@ -863,6 +863,26 @@ PROJECT_FILES = (
 # Copied verbatim: third-party SDK headers and zlib keep their own comments,
 # which carry their licence notices.
 VERBATIM_TREES = ("vendor",)
+
+
+def verbatim(relative: str) -> bool:
+    """Whether the file `relative` is copied as it is: below a verbatim tree
+    and not a reconstructed source of ours (vendor/victor, which carries
+    the annotations of src/ and is cleaned like it)."""
+    from homm3.core import images
+    return (relative.split("/", 1)[0] in VERBATIM_TREES
+            and not any(relative.startswith(tree + "/") for tree in images.RECONSTRUCTED))
+
+
+def _skip_reconstructed(repo: Path):
+    """copytree's `ignore` for a verbatim tree: the reconstructed directories
+    are written from the cleaned files."""
+    from homm3.core import images
+    skipped = {(repo / tree).resolve() for tree in images.RECONSTRUCTED}
+
+    def ignore(directory, names):
+        return [name for name in names if (Path(directory) / name).resolve() in skipped]
+    return ignore
 # Resource scripts the images build, cleaned like sources.
 RESOURCE_SCRIPTS = ("src/heroes3.rc",)
 
@@ -930,7 +950,7 @@ def build_tree(repo: Path) -> Result:
         if relative in seen:
             continue
         seen.add(relative)
-        if relative.split("/", 1)[0] in VERBATIM_TREES:
+        if verbatim(relative):
             continue
         if relative in DROP_FILES:
             raise CleanError(f"a dropped header is still reached: {relative}")
@@ -991,7 +1011,8 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
     for tree in VERBATIM_TREES:
-        shutil.copytree(repo / tree, out_root / tree)
+        shutil.copytree(repo / tree, out_root / tree, dirs_exist_ok=True,
+                        ignore=_skip_reconstructed(repo))
     for source, target in PROJECT_FILES:
         shutil.copyfile(repo / source, out_root / target)
     result.out_root = out_root

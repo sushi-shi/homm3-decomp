@@ -804,7 +804,7 @@ def _borrowed_sources(image: str) -> frozenset:
     from homm3.core import images
     from homm3.core import paths as image_paths
     return frozenset(u["source"] for u in manifest.units(image_paths.manifest(image))
-                     if u["source"].startswith("src/")
+                     if images.is_source(u["source"])
                      and images.foreign(common.HOMM3_DIR / u["source"], common.HOMM3_DIR, image))
 
 
@@ -3260,7 +3260,7 @@ def image_owned_sources() -> list:
     game = _game_sources()
     return sorted(common.HOMM3_DIR / u["source"]
                   for u in manifest.units(image_paths.manifest())
-                  if u["source"] not in game and u["source"].startswith("src/")
+                  if u["source"] not in game and images.is_source(u["source"])
                   and not images.foreign(common.HOMM3_DIR / u["source"], common.HOMM3_DIR))
 
 
@@ -3270,13 +3270,14 @@ def image_shared_sources() -> list:
     the selected image: bodies it compiles differently, or keeps where the
     owner's link drops them."""
     from homm3 import manifest
+    from homm3.core import images
     from homm3.core import paths as image_paths
     image = image_paths.image_key()
     shared = _game_sources() | _borrowed_sources(image)
     out = []
     for u in manifest.units(image_paths.manifest()):
         path = common.HOMM3_DIR / u["source"]
-        if (u["source"] in shared and u["source"].startswith("src/")
+        if (u["source"] in shared and images.is_source(u["source"])
                 and path.is_file()):
             masked = mask_lexical_noise(path.read_text(errors="replace"))
             if any(args and args[0].strip() == image
@@ -3294,14 +3295,15 @@ def src_files() -> list:
     Another image extracts only the sources it alone compiles."""
     from homm3.core import paths as image_paths
     if image_paths.is_game():
-        # Every source below src/ but the other images' own trees: the
-        # game's sources stand in src/, the Libraries archive's and
-        # Victor's in directories of their own (src/libraries/..., src/victor).
+        # Every source below src/ but the other images' own files, and the
+        # reconstructed vendor sources (Victor's): a unit's file stands in
+        # its project's directory, wherever that is.
         from homm3.core import images
-        paths = sorted(p for p in SRC_DIR.rglob("*")
+        roots = [SRC_DIR, *(SRC_DIR.parent / tree for tree in images.RECONSTRUCTED)]
+        paths = sorted(p for root in roots if root.is_dir() for p in root.rglob("*")
                        if p.is_file() and p.suffix.lower() in SOURCE_SUFFIXES
                        and not any(part.startswith(".")
-                                   for part in p.relative_to(SRC_DIR).parts)
+                                   for part in p.relative_to(root).parts)
                        and not images.foreign(p, common.HOMM3_DIR))
     else:
         paths = image_owned_sources() + image_shared_sources()
@@ -3518,17 +3520,13 @@ def sweep_sites() -> dict:
     from homm3.core import paths as image_paths
     from homm3.core import images
     if image_paths.is_game():
-        files = [path for base in ("src", "include")
-                 if (common.HOMM3_DIR / base).is_dir()
-                 for path in sorted((common.HOMM3_DIR / base).rglob("*"))
+        files = [path for base in images.claim_roots(common.HOMM3_DIR)
+                 for path in sorted(base.rglob("*"))
                  if not images.foreign(path, common.HOMM3_DIR)]
     else:
         # another image's claim space: its own sources and their headers
         files = list(image_owned_sources())
-        owned = common.HOMM3_DIR / "include" / images.source_dir(
-            image_paths.image_key(), common.HOMM3_DIR)
-        if owned.is_dir():
-            files += sorted(owned.rglob("*"))
+        files += images.own_files(common.HOMM3_DIR, "include")
     shared = set() if image_paths.is_game() else set(image_shared_sources())
     files += sorted(shared)
     for path in files:

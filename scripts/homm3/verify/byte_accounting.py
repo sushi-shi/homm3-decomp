@@ -561,7 +561,8 @@ def _guard_owners(root):
     data = re.compile(r'\bDATA\s*\(\s*(0x[0-9a-fA-F]+)\s*\)')
     out = {}
     from homm3.core import images
-    for path in sorted(Path(root, 'src').rglob('*.cpp')):
+    for path in sorted(path for tree in images.claim_roots(root, ('src',))
+                       for path in tree.rglob('*.cpp')):
         if images.foreign(path, root):
             continue
         unit = path.stem

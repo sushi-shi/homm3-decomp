@@ -532,7 +532,9 @@ def annotations(root):
     out = {}
     from homm3.core import images
     for path in sorted([*root.joinpath('src').rglob('*.cpp'),
-                        *root.joinpath('include').rglob('*.h')]):
+                        *root.joinpath('include').rglob('*.h'),
+                        *(path for tree in images.claim_roots(root, ())
+                          for path in tree.rglob('*') if path.suffix in ('.cpp', '.h'))]):
         if images.foreign(path, root):
             continue
         lines = path.read_text(encoding='latin-1').split('\n')

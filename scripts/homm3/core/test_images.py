@@ -68,6 +68,59 @@ class ImagesTest(unittest.TestCase):
                          (root / "src/editor", root / "include/editor"))
         self.assertEqual(images.own_trees("game", self.root), ())
 
+    def test_a_shared_file_of_an_image_tree_is_the_games(self):
+        """The pin's `shared` files stand in the editor's folders and carry
+        the game's claims: no image finds them foreign, and the editor does
+        not count them among its own."""
+        project = PROJECT.replace(
+            'sources = "editor"',
+            'sources = "editor"\nshared = ["src/editor/rmg.cpp", "include/editor/rmg.h"]')
+        (self.root / "config/project.toml").write_text(project)
+        for name in ("src/editor/rmg.cpp", "src/editor/GameMap.cpp", "src/hero.cpp",
+                     "include/editor/rmg.h", "include/editor/GameMap.h", "include/hero.h",
+                     "src/campaign_editor/CampaignDoc.cpp"):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).touch()
+        shared = [self.root / "src/editor/rmg.cpp", self.root / "include/editor/rmg.h"]
+        own = self.root / "src/editor/GameMap.cpp"
+        for image in ("game", "h3maped", "h3ccmped"):
+            self.assertFalse(any(images.foreign(p, self.root, image) for p in shared), image)
+            self.assertEqual({images.owner(p, self.root) for p in shared}, {"game"})
+        self.assertEqual(images.owner(own, self.root), "h3maped")
+        self.assertTrue(images.owned(own, self.root, "h3maped"))
+        self.assertFalse(images.owned(shared[0], self.root, "h3maped"))
+        self.assertTrue(images.owned(shared[0], self.root, "game"))
+
+        def names(top, image):
+            return [p.relative_to(self.root).as_posix()
+                    for p in images.own_files(self.root, top, image) if p.is_file()]
+        self.assertEqual(names("src", "game"), ["src/editor/rmg.cpp", "src/hero.cpp"])
+        self.assertEqual(names("src", "h3maped"), ["src/editor/GameMap.cpp"])
+        self.assertEqual(names("include", "h3maped"), ["include/editor/GameMap.h"])
+        self.assertEqual(names("include", "game"), ["include/editor/rmg.h", "include/hero.h"])
+        self.assertEqual(names("src", "h3ccmped"), ["src/campaign_editor/CampaignDoc.cpp"])
+
+    def test_without_a_shared_list_a_tree_is_all_its_images(self):
+        path = self.root / "src/editor/rmg.cpp"
+        self.assertEqual(images.shared(self.root), frozenset())
+        self.assertEqual(images.owner(path, self.root), "h3maped")
+        self.assertTrue(images.foreign(path, self.root, "game"))
+
+    def test_reconstructed_vendor_sources_are_sources(self):
+        self.assertTrue(images.is_source("src/hero.cpp"))
+        self.assertTrue(images.is_source("src/Game/hero.cpp"))
+        self.assertTrue(images.is_source("vendor/victor/victor.cpp"))
+        self.assertFalse(images.is_source("vendor/zlib-1.1.3/inflate.c"))
+        self.assertFalse(images.is_source("include/hero.h"))
+        self.assertFalse(images.is_source("vendor/victory/x.cpp"))
+        (self.root / "src").mkdir()
+        self.assertEqual(images.claim_roots(self.root), [self.root / "src"])
+        (self.root / "vendor/victor").mkdir(parents=True)
+        (self.root / "vendor/zlib-1.1.3").mkdir()
+        self.assertEqual(images.claim_roots(self.root),
+                         [self.root / "src", self.root / "vendor/victor"])
+        self.assertEqual(images.claim_roots(self.root, ()), [self.root / "vendor/victor"])
+
     def test_only_image_pins_are_images(self):
         self.assertEqual(images.images(self.root), ["game", "h3maped", "h3ccmped"])
 

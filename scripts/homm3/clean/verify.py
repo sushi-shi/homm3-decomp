@@ -30,7 +30,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
-from homm3.clean.source import CleanError, Result, VERBATIM_TREES
+from homm3.clean.source import CleanError, Result, VERBATIM_TREES, verbatim
 
 VERIFY_MARKER = ".homm3-clean-verify"
 VERIFY_MARKER_CONTENT = "Scratch objects of homm3 clean --verify; safe to replace.\n"
@@ -307,7 +307,7 @@ def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Jo
             data = tomllib.load(stream)
         includes = data["build"].get("includes", ["include"])
         for unit in data.get("unit", []):
-            if unit["source"].split("/", 1)[0] in VERBATIM_TREES:
+            if verbatim(unit["source"]):
                 continue
             if wanted is not None and (image.key, unit["unit"]) not in wanted \
                     and (None, unit["unit"]) not in wanted:

@@ -71,12 +71,13 @@ def _ensure_wine_env() -> None:
 
 
 def _include_env(src: Path) -> str:
-    """msvc include; repo include; the source's own directory (so headers
-    that live beside the original source keep resolving after the copy)."""
+    """msvc include; the manifest's include directories; the source's own
+    directory (so headers that live beside the original source keep
+    resolving after the copy)."""
+    from homm3.core.project import Project
     w = cc_wrap.winepath_w
     parts = [w(cc_wrap.msvc_dir() / "include")]
-    if (_common.REPO / "include").is_dir():
-        parts.append(w(_common.REPO / "include"))
+    parts += [w(p) for p in Project(_common.REPO).includes if p.is_dir()]
     parts.append(w(src.parent))
     return ";".join(parts)
 

@@ -164,7 +164,9 @@ class SourceMap:
         """A body outside the project's own src/ and include/ trees (the
         pinned compiler's headers, vendor code): not a source lever."""
         path = self.body_file(symbol)
-        return path is not None and not path.startswith(("src/", "include/"))
+        from homm3.core import images
+        return path is not None and not (path.startswith(("src/", "include/"))
+                                         or images.is_source(path))
 
     def short(self, path: str | None) -> str:
         return il_cost._short(path)

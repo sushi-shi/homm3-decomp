@@ -168,25 +168,14 @@ class SourceIndex:
         return {token for body in bodies for token in IDENT.findall(body)}
 
 
-def image_of(path: Path, root: Path, trees: dict[str, tuple[Path, ...]]) -> str:
-    resolved = path.resolve()
-    for image, dirs in trees.items():
-        if any(tree in resolved.parents for tree in dirs):
-            return image
-    return "game"
-
-
 def build_source_index(root: Path = ROOT) -> SourceIndex:
     from homm3.core import images
-    trees = {image: tuple((root / base / images.source_dir(image, root)).resolve()
-                          for base in ("src", "include"))
-             for image in images.images(root) if image != images.DEFAULT_IMAGE}
     index = SourceIndex()
     for base in ("src", "include"):
         for path in sorted((root / base).rglob("*")):
             if path.suffix.lower() in SOURCE_SUFFIXES and path.is_file():
                 index.add(str(path.relative_to(root)), path.read_text(errors="replace"),
-                          image_of(path, root, trees))
+                          images.owner(path, root))
     return index.finish()
 
 

@@ -38,6 +38,7 @@ from pathlib import Path
 from homm3.build import canonicalize_data_symbols as canon
 from homm3.build import normalize_objs as normalize
 from homm3.core import common
+from homm3.core.project import Project
 from homm3.match import status
 from homm3.vc6._unit import compile_text, source_for_unit
 from homm3.core.images import path as _image_path
@@ -281,10 +282,29 @@ def _shared_inputs_digest() -> str:
     return _sha256((_files_digest(paths) + json.dumps(environment)).encode())
 
 
+def _header_roots() -> list[Path]:
+    """The manifest's include directories that hold project headers (below
+    include/): a header is named as a source spells it, relative to one."""
+    include = common.HOMM3_DIR / "include"
+    try:
+        listed = Project(common.HOMM3_DIR).includes
+    except FileNotFoundError:            # a tree without a manifest
+        listed = [include]
+    return [directory for directory in listed
+            if directory == include or include in directory.parents]
+
+
+def _project_header(relative: str) -> Path | None:
+    """The file the project header name `relative` opens, if any."""
+    for directory in _header_roots():
+        if (directory / relative).is_file():
+            return directory / relative
+    return None
+
+
 @lru_cache(maxsize=None)
 def _project_header_closure(header: str) -> frozenset[str]:
     """One project header and all project headers it includes transitively."""
-    header_root = common.HOMM3_DIR / "include"
     pending = [header]
     visited = set()
     while pending:
@@ -292,13 +312,13 @@ def _project_header_closure(header: str) -> frozenset[str]:
         if relative in visited:
             continue
         visited.add(relative)
-        path = header_root / relative
-        if not path.is_file():
+        path = _project_header(relative)
+        if path is None:
             continue
         contents = path.read_text(errors="replace")
         for child in _INCLUDE_DIRECTIVE.findall(contents):
             child = child.replace("\\", "/")
-            if (header_root / child).is_file():
+            if _project_header(child) is not None:
                 pending.append(child)
     return frozenset(visited)
 
@@ -306,11 +326,10 @@ def _project_header_closure(header: str) -> frozenset[str]:
 @lru_cache(maxsize=None)
 def _project_header_macros(header: str) -> frozenset[str]:
     """Macros introduced by one project header's project-header closure."""
-    header_root = common.HOMM3_DIR / "include"
     macros = set()
     for relative in _project_header_closure(header):
-        path = header_root / relative
-        if path.is_file():
+        path = _project_header(relative)
+        if path is not None:
             macros.update(_MACRO_DEFINITION.findall(
                 path.read_text(errors="replace")))
     return frozenset(macros)
@@ -318,22 +337,24 @@ def _project_header_macros(header: str) -> frozenset[str]:
 
 def _project_header_pool(text: str, unit: str = "") -> tuple[str, ...]:
     """Absent, generally compatible headers unable to macro-rewrite the TU."""
-    header_root = common.HOMM3_DIR / "include"
     direct = {name.replace("\\", "/")
               for name in _INCLUDE_DIRECTIVE.findall(text)}
     included = {name.lower() for name in direct}
     for header in direct:
-        if (header_root / header).is_file():
+        if _project_header(header) is not None:
             included.update(name.lower()
                             for name in _project_header_closure(header))
     source_identifiers = set(_IDENTIFIER.findall(text))
     unit_exclusions = UNSAFE_RANDOM_INCLUDE_HEADERS_BY_UNIT.get(
         unit, frozenset())
     headers = []
-    # The game's own headers only: include/editor and include/campaign_editor
-    # are the editors' MFC headers, which no game TU can parse.
-    for path in sorted(header_root.glob("*.h")):
-        relative = path.relative_to(header_root).as_posix()
+    # The game's own headers only: the editors' directories hold MFC headers,
+    # which no game TU can parse.
+    from homm3.core import images
+    candidates = {path.name: path for directory in reversed(_header_roots())
+                  for path in directory.glob("*.h")
+                  if images.owner(path, common.HOMM3_DIR) == images.DEFAULT_IMAGE}
+    for relative in sorted(candidates):
         if (relative.lower() not in included
                 and relative not in UNSAFE_RANDOM_INCLUDE_HEADERS
                 and relative not in unit_exclusions

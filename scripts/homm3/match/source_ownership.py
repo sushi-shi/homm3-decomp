@@ -22,7 +22,7 @@ from typing import TypedDict
 
 from homm3.core import common, clang, msvc_names
 from homm3 import manifest
-from homm3.core.images import path as _image_path
+from homm3.core.images import is_source as _is_source, path as _image_path
 
 ROOT = common.HOMM3_DIR
 InlineOrigin = tuple[int, int] | tuple[()]
@@ -148,6 +148,21 @@ class Origin:
     declaration_only: bool = False
     type_index: int = 0
     return_type: str = ""
+
+
+def tree_file(path: str, root: Path | None = None) -> str:
+    """The tree file `path` as Dreamcast's one source directory names it.
+
+    A file whose claims are the game's is its file name, in whichever
+    project folder it stands (`src/Game/hero.cpp`, `include/Editor/rmg.h`,
+    `vendor/victor/victor.cpp`): Dreamcast's `E:\\gamedcs\\` is flat.
+    Another image's own file keeps its directory (`editor/hero.h`), which no
+    Dreamcast file has, so it never takes a game file's row."""
+    from homm3.core import images
+    root = ROOT if root is None else root
+    if images.owner(root / path, root) == images.DEFAULT_IMAGE:
+        return path.rsplit('/', 1)[-1].lower()
+    return path.split('/', 1)[-1].lower()
 
 
 def source_file(path: str) -> str:
@@ -965,7 +980,8 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
         relative = None
         if loc.file:
             relative = relative_path(loc.file.name)
-            if relative is None or not relative.startswith(('src/', 'include/')):
+            if relative is None or not (relative.startswith(('src/', 'include/'))
+                                        or _is_source(relative)):
                 return
             reached.add(relative)
         if cursor.kind in function_kinds:
@@ -1126,12 +1142,13 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
 
 def unadmitted_sources(root: Path, admitted: set[str]) -> list[str]:
     from homm3.core import images, paths as image_paths
-    tree = (root / 'src' if image_paths.is_game() else
-            root / 'src' / images.source_dir(image_paths.image_key(), root))
+    files = images.own_files(root, 'src')
+    if image_paths.is_game():
+        files += [path for tree in images.claim_roots(root, ())
+                  for path in sorted(tree.rglob('*'))]
     return [path.relative_to(root).as_posix()
-            for path in sorted(tree.rglob('*'))
+            for path in files
             if path.suffix.lower() in {'.c', '.cpp', '.cxx'}
-            and not images.foreign(path, root)
             and path.relative_to(root).as_posix() not in admitted]
 
 
@@ -1157,7 +1174,7 @@ def _default_jobs() -> int:
 
 def collect(root: Path = ROOT, jobs: int | None = None, fresh: bool = False):
     units = [u for u in manifest.units(root / _image_path('config/units.toml'))
-             if u['source'].startswith('src/')]
+             if _is_source(u['source'])]
     # Each cached TU records every file clang reached (its own source, the
     # headers and included sources, mirrored standard headers) with content
     # hashes, so an edit reparses exactly the TUs that read the edited file.
@@ -1289,12 +1306,9 @@ def collect(root: Path = ROOT, jobs: int | None = None, fresh: bool = False):
     reached = {p for _, _, paths in results for p in paths}
     from homm3.core import images, paths as image_paths
     # another image's orphan headers are its own (include/<its directory>)
-    header_tree = (root / 'include' if image_paths.is_game() else
-                   root / 'include' / images.source_dir(image_paths.image_key(), root))
     orphan_headers = [dict(source=p.relative_to(root).as_posix())
-                      for p in sorted(header_tree.rglob('*'))
+                      for p in images.own_files(root, 'include')
                       if p.suffix.lower() in {'.h', '.hpp', '.inl'}
-                      and not images.foreign(p, root)
                       and p.relative_to(root).as_posix() not in reached]
     results.extend(scan_all(orphan_headers))
     unique = {}
@@ -1710,7 +1724,7 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
         # Bind only the owning file before duplicate detection and before
         # exposing matches to the bidirectional inventory. Otherwise one local
         # helper can consume another TU's row or manufacture an ambiguity.
-        actual = definition_owner(d).split('/', 1)[1].lower()
+        actual = tree_file(definition_owner(d))
         owned = [o for o in candidates if o.file == actual]
         if owned:
             candidates = owned
@@ -1764,7 +1778,7 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
         # differently (townObject's constructor / HandleGiftMsg, for example).
         # Header bodies, explicit inlines and unclaimed helpers instead use
         # the source-line stream; an ordinary retail claim cannot advance it.
-        if d.file.startswith('src/') and d.va is not None and not d.inline:
+        if _is_source(d.file) and d.va is not None and not d.inline:
             continue
         key = (definition_owner(d), file)
         prior = previous.get(key)

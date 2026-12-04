@@ -196,8 +196,11 @@ def blocks_from_entries(entries) -> list[Block]:
 _INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
 
 
-def include_closure(root: Path, start: str, cache: dict) -> set:
+def include_closure(root: Path, start: str, cache: dict,
+                    includes: tuple | None = None) -> set:
     """Tree files `start` reaches through quoted includes (itself included)."""
+    if includes is None:
+        includes = tree_includes(root)
     seen, todo = set(), [start]
     while todo:
         current = todo.pop()
@@ -210,7 +213,7 @@ def include_closure(root: Path, start: str, cache: dict) -> set:
             if path.is_file():
                 text = path.read_text(encoding="latin-1")
                 for target in _INCLUDE.findall(text):
-                    for base in (Path(current).parent, Path("include")):
+                    for base in (Path(current).parent, *map(Path, includes)):
                         candidate = (base / target).as_posix()
                         candidate = _normalize(candidate)
                         if (root / candidate).is_file():
@@ -219,6 +222,22 @@ def include_closure(root: Path, start: str, cache: dict) -> set:
             cache[current] = found
         todo.extend(cache[current])
     return seen
+
+
+def manifest_includes(data: dict) -> tuple:
+    """A unit manifest's include directories below include/, in order."""
+    return tuple(name for name in data.get("build", {}).get("includes", ["include"])
+                 if name == "include" or name.startswith("include/"))
+
+
+def tree_includes(root: Path) -> tuple:
+    """Every manifest's include directories below include/, each once."""
+    found: dict = {}
+    for manifest in UNITS.values():
+        path = Path(root) / manifest
+        if path.is_file():
+            found.update(dict.fromkeys(manifest_includes(tomllib.loads(path.read_text()))))
+    return tuple(found) or ("include",)
 
 
 def _normalize(path: str) -> str:
@@ -240,11 +259,14 @@ def file_images(root: Path) -> dict:
         path = root / manifest
         if not path.is_file():
             continue
-        for unit in tomllib.loads(path.read_text()).get("unit", []):
+        data = tomllib.loads(path.read_text())
+        includes = manifest_includes(data)
+        for unit in data.get("unit", []):
             source = unit.get("source", "")
             if source.startswith("vendor/"):
                 continue
-            for name in include_closure(root, source, cache):
+            for name in include_closure(root, source, cache.setdefault(includes, {}),
+                                        includes):
                 reach[name].add(image)
     return {name: tuple(sorted(images)) for name, images in reach.items()}
 

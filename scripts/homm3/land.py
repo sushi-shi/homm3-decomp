@@ -200,13 +200,11 @@ def mac_paths(paths: list[str], root: Path = ROOT) -> list[str]:
     game = root / "config/units.toml"
     sources = {unit["source"] for unit in manifest.units(game) if "source" in unit}
     roots = ["src", "include", *manifest.load(game).get("build", {}).get("includes", [])]
-    foreign = [f"{top}/{images.source_dir(key, root)}/" for key in images.images(root)[1:]
-               for top in ("src", "include")]
     relevant = []
     for path in paths:
         if path in sources or path == "config/units.toml" or path.startswith("config/mac/"):
             relevant.append(path)
-        elif any(path.startswith(prefix) for prefix in foreign):
+        elif images.foreign(root / path, root, images.DEFAULT_IMAGE):
             continue
         elif any(path.startswith(directory.rstrip("/") + "/") for directory in roots):
             relevant.append(path)

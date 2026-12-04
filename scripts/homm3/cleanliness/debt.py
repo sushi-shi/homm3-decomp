@@ -131,17 +131,9 @@ class Source:
         return " ".join(self.code[start:end if end >= 0 else None].split())
 
 
-def _areas(root: Path) -> list[tuple[str, tuple[Path, ...]]]:
-    from homm3.core import images
-    out = []
-    for key in images.images(root)[1:]:
-        out.append((key, images.own_trees(key, root)))
-    return out
-
-
 def load_tree(root: Path | None = None) -> list[Source]:
     root = Path(root or REPO)
-    areas = _areas(root)
+    from homm3.core import images
     out = []
     for top in ROOTS:
         base = root / top
@@ -152,9 +144,7 @@ def load_tree(root: Path | None = None) -> list[Source]:
                 continue
             raw = path.read_text(errors="ignore")
             stripped = board._strip(raw)
-            resolved = path.resolve()
-            area = next((key for key, trees in areas
-                         if any(t.resolve() in resolved.parents for t in trees)), "game")
+            area = images.owner(path, root)
             out.append(Source(path.relative_to(root).as_posix(), area, raw,
                               blank_if0(stripped), stripped))
     return out

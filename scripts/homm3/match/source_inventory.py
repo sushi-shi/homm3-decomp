@@ -14,7 +14,7 @@ import json
 import re
 from pathlib import Path
 
-from homm3.core import common, inputs
+from homm3.core import common, images, inputs
 from homm3.core.project import Project
 from homm3.match import source_ownership as ownership
 
@@ -80,7 +80,7 @@ def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
         if key not in dc_only:
             continue
         for definition in definitions_by_name[ownership.procedure_name(origin.name)]:
-            if ownership.source_file(ownership.definition_owner(definition).split('/', 1)[-1]) != origin.file:
+            if ownership.tree_file(ownership.definition_owner(definition)) != origin.file:
                 continue  # A platform shim can replace a same-signature external library API.
             arguments = tuple(definition.argument_types) + (('...',) if definition.variadic else ())
             if (origin.argument_types is not None
@@ -129,16 +129,16 @@ def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
         row = dict.fromkeys(COLUMNS, '')
         # Shared headers retain their physical owner instead of inventing a
         # retail carrier. DC-matched header entries are listed in their DC TUs.
-        row.update(module=(Path(definition.file).stem if definition.file.startswith('src/')
+        row.update(module=(Path(definition.file).stem if images.is_source(definition.file)
                            else definition.file), source_file=definition.file,
                    source_line=definition.line, source_name=definition.name,
                    signature=definition.signature)
         if key in win_only:
             row.update(status='documented_win_only', reason=win_only[key])
         elif ownership.claimed_only_elsewhere(definition):
-            images = ', '.join(sorted({image for image, _, _ in definition.va_at}))
+            keepers = ', '.join(sorted({image for image, _, _ in definition.va_at}))
             row.update(status='other_image',
-                       reason=f'Kept only by {images} (VA_AT); the game drops it unreferenced')
+                       reason=f'Kept only by {keepers} (VA_AT); the game drops it unreferenced')
         else:
             has_identity = (ownership.procedure_name(definition.original_name or definition.name)
                             in origin_names or definition.dc_offset in origin_offsets)
@@ -210,7 +210,7 @@ def audit(root=common.HOMM3_DIR, *, modules=(), jobs=None, fresh=False, origins=
         errors = [error for error in errors if error in collection_errors
                   or error.startswith(('FILTER ', 'MODULE ', 'DC-ROSTER '))
                   or any(f'{file}:' in error for file in files)
-                  or any(re.search(rf'\bsrc/(?:[\w.-]+/)*{re.escape(m)}\.cpp', error)
+                  or any(re.search(rf'\b(?:src|vendor)/(?:[\w.-]+/)*{re.escape(m)}\.cpp', error)
                          for m in selected)]
     counts = dict(Counter(row['status'] for row in rows))
     missing = sum(counts.get(status, 0) for status in UNRESOLVED)
