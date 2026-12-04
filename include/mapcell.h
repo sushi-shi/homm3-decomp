@@ -1580,8 +1580,20 @@ inline bool ExtraInfoUnion::WagonHasArtifact() const { return wagon_info.has_art
 DC_ADDRESS(0x09c988, 0xe)
 inline bool ExtraInfoUnion::WagonIsFull() const { return wagon_info.full; }
 
-// SetWagon(EGameResource, short) has its linked definition in game.cpp.
-// See that body for the open DC-header versus retail call-site mismatch.
+// DC MapCell.h:1177..1181 writes these five fields in order. Mac
+// randomize_wagon expands them at 0xd6778..0xd67c4. Complete calls this
+// overload at 0x4c1ecf and the artifact overload at 0x4c1efe. VC6 still
+// expands this overload in RandomizeEvents (docs/cleanup/levers.md).
+VA(0x004c2360, 0x27)
+DC_ADDRESS(0x0bcac8, 0x74)
+inline void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
+{
+    wagon_info.resource = resource;
+    wagon_info.resource_amount = amount;
+    wagon_info.full = 1;
+    wagon_info.has_artifact = 0;
+    wagon_info.visited_bits = 0;
+}
 
 // DC MapCell.h:1186..1189 assigns artifact, full, has_artifact, visited_bits
 // as four named stores. Original public

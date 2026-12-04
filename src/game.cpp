@@ -4431,12 +4431,6 @@ void game::RandomizeEvents()
     NewmapCell* tempCell;
     int z;
     int id;
-    TBlackMarket thisMarket;
-    int luckBonus;
-    unsigned char resQty;
-    EGameResource resType;
-    int newOwner;
-    NewmapCell::TObjectCell* thisObj;
 
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
@@ -4483,22 +4477,25 @@ void game::RandomizeEvents()
                     break;
 
                 case BLACK_MARKET:
-                    thisMarket.artifacts[0] =
-                        GetRandomArtifactId(ArtifactClassTreasure);
-                    thisMarket.artifacts[1] =
-                        GetRandomArtifactId(ArtifactClassTreasure);
-                    thisMarket.artifacts[2] =
-                        GetRandomArtifactId(ArtifactClassTreasure);
-                    thisMarket.artifacts[3] =
-                        GetRandomArtifactId(ArtifactClassMinor);
-                    thisMarket.artifacts[4] =
-                        GetRandomArtifactId(ArtifactClassMinor);
-                    thisMarket.artifacts[5] =
-                        GetRandomArtifactId(ArtifactClassMinor);
-                    thisMarket.artifacts[6] =
-                        GetRandomArtifactId(ArtifactClassMajor);
-                    BlackMarkets.push_back(thisMarket);
-                    tempCell->extraInfo = BlackMarkets.size() - 1;
+                    {
+                        TBlackMarket thisMarket;
+                        thisMarket.artifacts[0] =
+                            GetRandomArtifactId(ArtifactClassTreasure);
+                        thisMarket.artifacts[1] =
+                            GetRandomArtifactId(ArtifactClassTreasure);
+                        thisMarket.artifacts[2] =
+                            GetRandomArtifactId(ArtifactClassTreasure);
+                        thisMarket.artifacts[3] =
+                            GetRandomArtifactId(ArtifactClassMinor);
+                        thisMarket.artifacts[4] =
+                            GetRandomArtifactId(ArtifactClassMinor);
+                        thisMarket.artifacts[5] =
+                            GetRandomArtifactId(ArtifactClassMinor);
+                        thisMarket.artifacts[6] =
+                            GetRandomArtifactId(ArtifactClassMajor);
+                        BlackMarkets.push_back(thisMarket);
+                        tempCell->extraInfo = BlackMarkets.size() - 1;
+                    }
                     break;
 
                 case CAMPFIRE:
@@ -4629,11 +4626,11 @@ void game::RandomizeEvents()
 
                 case FOUNTAIN_OF_FORTUNE:
                     {
-                        luckBonus = Random(0, 3);
-                        if (luckBonus == 0)
+                        int luck_bonus = Random(0, 3);
+                        if (luck_bonus == 0)
                             tempCell->m_fountainInfo.m_luck = -1;
                         else
-                            tempCell->m_fountainInfo.m_luck = luckBonus;
+                            tempCell->m_fountainInfo.m_luck = luck_bonus;
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -4656,8 +4653,8 @@ void game::RandomizeEvents()
 
                 case LEAN_TO:
                     {
-                        resType = EGameResource(Random(0, 5));
-                        resQty = static_cast<unsigned char>(Random(1, 5));
+                        EGameResource resType = EGameResource(Random(0, 5));
+                        unsigned char resQty = static_cast<unsigned char>(Random(1, 5));
                         // DC 5294 sets the record; 5295 advances its counter.
                         tempCell->SetLeanTo(numLeanTo, resQty, resType);
                         ++numLeanTo;
@@ -4675,12 +4672,9 @@ void game::RandomizeEvents()
                     break;
 
                 case LITH_ONEWAY_EXIT:
-                    {
-                        std::vector<type_point>* pool =
-                            &lith_exits[tempCell->objectIndex];
-                        tempCell->extraInfo = pool->size();
-                        pool->push_back(type_point(x, y, z));
-                    }
+                    // DC 5317/5318 indexes the vector separately for both operations.
+                    tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
+                    lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
                     break;
 
                 case UNDERGROUND_GATE:
@@ -4692,12 +4686,9 @@ void game::RandomizeEvents()
                     break;
 
                 case LITH_TWOWAY:
-                    {
-                        std::vector<type_point>* pool =
-                            &two_way_liths[tempCell->objectIndex];
-                        tempCell->extraInfo = pool->size();
-                        pool->push_back(type_point(x, y, z));
-                    }
+                    // DC 5332/5333 indexes the vector separately for both operations.
+                    tempCell->extraInfo = two_way_liths[tempCell->objectIndex].size();
+                    two_way_liths[tempCell->objectIndex].push_back(type_point(x, y, z));
                     break;
 
                 case MAGIC_SCHOOL:
@@ -4814,9 +4805,9 @@ void game::RandomizeEvents()
                         // DC 5497/5501/5502 tests the owner before saving it
                         // and resetting that field. Mac 0xd7f08..0xd7f20 agrees.
                         if (tempCell->shipyard_info.owner != -1) {
-                            newOwner = tempCell->shipyard_info.owner;
+                            int new_owner = tempCell->shipyard_info.owner;
                             tempCell->shipyard_info.owner = -1;
-                            ClaimShipyard(type_point(x, y, z), newOwner);
+                            ClaimShipyard(type_point(x, y, z), new_owner);
                         }
                     }
                     break;
@@ -4871,24 +4862,26 @@ void game::RandomizeEvents()
                     break;
 
                 case WHIRLPOOL:
-                    thisObj = &tempCell->ObjectCellList[0];
-                    // DC 5567/5573 and Mac 0xd8034..0xd8098 use the
-                    // signed cell coordinates, including the (2, 1) trigger.
-                    if (thisObj->CellX == g_whirlpoolTriggerXOffset
-                        && thisObj->CellY == g_whirlpoolTriggerYOffset) {
-                        tempCell->extraInfo = numWhirlpool++;
+                    {
+                        NewmapCell::TObjectCell* thisObj = &tempCell->ObjectCellList[0];
+                        // DC 5567/5573 and Mac 0xd8034..0xd8098 use the
+                        // signed cell coordinates, including the (2, 1) trigger.
+                        if (thisObj->CellX == g_whirlpoolTriggerXOffset
+                            && thisObj->CellY == g_whirlpoolTriggerYOffset) {
+                            tempCell->extraInfo = numWhirlpool++;
+                        }
+                        else {
+                            tempCell->extraInfo = worldMap.cell(
+                                x + thisObj->CellX - 2,
+                                y + thisObj->CellY - 1, z)->extraInfo;
+                        }
+                        // DC game.cpp:5575 constructs the point and calls
+                        // vector::push_back on the same source line.
+                        // Alone this unpin measured 73.35% for either point
+                        // lifetime. Restoring ClaimGarrison's canonical call
+                        // also restores this retained insert, reaching 87.82%.
+                        whirlpools.push_back(type_point(x, y, z));
                     }
-                    else {
-                        tempCell->extraInfo = worldMap.cell(
-                            x + thisObj->CellX - 2,
-                            y + thisObj->CellY - 1, z)->extraInfo;
-                    }
-                    // DC game.cpp:5575 constructs the point and calls
-                    // vector::push_back on the same source line.
-                    // Alone this unpin measured 73.35% for either point
-                    // lifetime. Restoring ClaimGarrison's canonical call
-                    // also restores this retained insert, reaching 87.82%.
-                    whirlpools.push_back(type_point(x, y, z));
                     break;
 
                 case WINDMILL:
@@ -4907,27 +4900,6 @@ void game::RandomizeEvents()
             }
         }
     }
-}
-
-// DC 1177..1181 writes resource, amount, full, has_artifact, visited_bits.
-// The Complete masks prove the corresponding five fields. Retail retains
-// this call inside randomize_wagon and emits the body here, between game.cpp's
-// functions (0x4c2360).
-// FLAGGED FOR CLEANUP: DC MapCell.h:1176..1182 owns the inline body,
-// and Mac randomize_wagon expands all five stores at 0x0d6778..0x0d67c4.
-// Windows RandomizeEvents calls the retained setter once. An inline body
-// in either MapCell.h or late in game.cpp yields zero calls and no emitted
-// setter in current VC6. Keep one linked definition until its caller's
-// inline decision is recovered.
-VA(0x004c2360, 0x27)
-DC_ADDRESS(0x0bcac8, 0x74)
-void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
-{
-    wagon_info.resource = resource;
-    wagon_info.resource_amount = amount;
-    wagon_info.full = 1;
-    wagon_info.has_artifact = 0;
-    wagon_info.visited_bits = 0;
 }
 
 // CodeView marks this destructor compiler-generated (dc 0xbd58c).

@@ -10,23 +10,17 @@ Measured by `homm3 debt` (row `flagged`): every `FLAGGED FOR CLEANUP`
 comment except a pointer to another note ("the FLAGGED FOR CLEANUP note
 there"). `homm3 debt --sites flagged` lists them. Owner: lane C2.
 
-Closing a lever means recovering the natural source (the helper, type,
-local lifetime or statement order the lever imitates) that keeps the
-function exact, then deleting the comment. A lever that cannot yet be
-replaced stays, with its comment; an exact function never drops below 100%
-for a cleanup.
+A source-backed change can leave a Windows byte or call mismatch. Record
+the remaining difference with the measured function, including any retail
+body VC6 no longer emits. Preserve the earlier peak in the score history.
 
 Dispositions are recorded here, one paragraph per lever, as they are worked.
 
 ## Inventory (lane C2, 2026-12-04)
 
-46 comments, 45 levers (`include/mapcell.h:1637` points at `game.cpp`'s
-note). Every owning function is exact in its image (measured; the
-editors' 2026-12-03 levers are measured 100% and not yet banked). Checked
-against lane M's native census (`build/mining-m/census.tsv`, Dreamcast and
-Loki): no Dreamcast, Loki or Mac fact newer than each comment settles any
-of them, so all stay, unchanged. Grouped by what each says cannot be
-recovered:
+The opening inventory recorded 46 comments covering 45 levers. The
+groupings below describe the starting source. Subsequent findings and
+the current dispositions follow the inventory.
 
 - **Pre-review exact form restored** ("the exact form from before the
   October review cleanup", 2026-11-28; 16 sites): `RawStream.h`
@@ -50,9 +44,9 @@ recovered:
   `del_Spr_from_Cache()` (console addition not proven).
 - **Duplicated helper bodies** (2): `seerhut.cpp:599` (second
   `questTexts`), `town.cpp:957` (second `update_full_building_mask`).
-- **Header inline placed in a .cpp** (1): `game.cpp:5007` `SetWagon`
-  (Dreamcast owns it in MapCell.h; as a header inline RandomizeEvents
-  expands it and no body is emitted).
+- **Header inline placed in a .cpp** (1): the resource overload of
+  `ExtraInfoUnion::SetWagon` was originally reconstructed in `game.cpp`.
+  See the measured caller and placement below.
 - **Inline-budget sites** (5): `seerhut.cpp` 170/228/475 closing VERIFYs
   (also among the `HOMM3_RELEASE_VERIFY` uses), `singleselectionwindow.cpp:4247`
   accessor reads, `game.cpp:3034` braced write-guard returns.
@@ -208,3 +202,22 @@ operator (99.69%). Its victory writer uses the edition-specific scalar
 widths and separate quantity slots (99.97%), fetching the resource
 quantity after writing its resource type. A fully cast-only spelling
 measured 98.00%.
+
+
+## Wagon setter and caller
+
+Dreamcast attributes the five resource-wagon stores to MapCell.h:1177–1181.
+Mac expands the same stores in `randomize_wagon` at 0x0d6778–0x0d67c4.
+Both setter overloads now have one definition in `mapcell.h`.
+The original case scopes in `game::RandomizeEvents` hold six locals.
+Both lith arms read the object's index again after recording the cell.
+The corresponding Mac load pairs are 0x0d7a7c/0x0d7ac0 and
+0x0d7b98/0x0d7bdc.
+
+Windows retains one call to the resource overload at 0x4c1ecf and one
+to the artifact overload at 0x4c1efe. VC6 still expands the resource
+overload in the reconstructed caller and emits no standalone copy of
+its 39-byte retail body at 0x4c2360. The artifact overload still emits.
+The combined source measured 93.44% for `RandomizeEvents` against its
+93.69% banked MAX. The linked resource body at the preceding revision
+reproduced all 39 bytes. The missing Windows inline decision remains open.
