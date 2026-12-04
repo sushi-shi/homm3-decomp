@@ -55,7 +55,7 @@ mac_section = 1
 mac_offset = 0x42608
 mac_size = 4
 sha256 = "4c5350f9fa8a07d90d71ddecd0929424911d6fb71bcc157e00a2d20a957f3da5"
-evidence = "Mac ConvertObject at code0+0xe0cd8 loads TOC 1+0xbd8 -> pointer storage 1+0x42608. Its loader-relocated pointer selects the complete format string ava%04d.def at 1+0x425fc before sprintf; DATA g_artifactObjectDefFormat owns the external pointer cell."
+evidence = "Mac ConvertObject at code0+0xe0cd8 loads TOC 1+0xbd8 -> pointer storage 1+0x42608. Its loader-relocated pointer selects the complete format string ava%04d.def at 1+0x425fc before sprintf; DATA gArtifactSpritePrefix owns the external pointer cell."
 
 [[data]]
 retail_va = 0x00677a54

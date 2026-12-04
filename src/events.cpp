@@ -2015,7 +2015,7 @@ inline void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
 {
     unsigned char visitedFlags =
         gpGame->GuardFlags[cell->objectIndex];
-    if (visitedFlags & g_curPlayerBit) {
+    if (visitedFlags & giCurPlayerBit) {
         if (human_player) {
             NormalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BORDER_GUARD_PROMPT),
@@ -2038,7 +2038,7 @@ void advManager::doEventBorderGate(type_point, NewmapCell* cell,
                                    unsigned char humanPlayer)
 {
     if (!(gpGame->GuardFlags[cell->objectIndex]
-          & g_curPlayerBit)) {
+          & giCurPlayerBit)) {
         if (humanPlayer)
             NormalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_BORDER_GUARD_DENIED],
@@ -2052,7 +2052,7 @@ inline void advManager::DoEventBorderTent(NewmapCell* cell,
                                           unsigned char human_player)
 {
     if (gpGame->GuardFlags[cell->objectIndex]
-        & g_curPlayerBit) {
+        & giCurPlayerBit) {
         if (human_player)
             NormalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BORDER_TENT_VISITED),
@@ -2062,7 +2062,7 @@ inline void advManager::DoEventBorderTent(NewmapCell* cell,
             NormalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BORDER_TENT),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        gpGame->GuardFlags[cell->objectIndex] |= g_curPlayerBit;
+        gpGame->GuardFlags[cell->objectIndex] |= giCurPlayerBit;
     }
 }
 
@@ -4464,7 +4464,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case CARTOGRAPHER:
         if (human_player) {
             if (gpGame->cartographerFlags[cell->objectIndex]
-                & g_curPlayerBit) {
+                & giCurPlayerBit) {
                 NormalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4500,7 +4500,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 g_netLocalGamePos,
                 gpGame->cartographerMask[cell->objectIndex]);
             gpGame->cartographerFlags[cell->objectIndex]
-                |= g_curPlayerBit;
+                |= giCurPlayerBit;
             CompleteDraw(false);
             UpdateScreen(0, 0);
         }
@@ -4703,7 +4703,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventOasis(current_hero, cell, human_player);
         break;
     case OBELISK:
-        if (!(gpGame->obeliskPool[cell->m_extraInfo] & g_curPlayerBit)) {
+        if (!(gpGame->obeliskPool[cell->m_extraInfo] & giCurPlayerBit)) {
             gpGame->obeliskPool[cell->m_extraInfo]
                 |= gpGame->GetTeamMask(g_netLocalGamePos);
             if (human_player) {

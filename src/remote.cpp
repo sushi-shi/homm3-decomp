@@ -2059,7 +2059,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
 
     g_netLocalGamePos = gpGame->GetLocalPlayerGamePos();
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
-    g_curPlayerBit = 1 << g_netLocalGamePos;
+    giCurPlayerBit = 1 << g_netLocalGamePos;
 
     g_playerTurn = g_netLocalGamePos;
 

@@ -364,7 +364,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case BORDER_GATE: {
         bool visited =
             (gpGame->GuardFlags[mapCell->objectIndex]
-             & g_curPlayerBit)
+             & giCurPlayerBit)
             != 0;
         return visited;
     }

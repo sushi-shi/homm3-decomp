@@ -2946,7 +2946,7 @@ static void mark_strategic_map(
         NewmapCell* cell = gpAdvManager->GetCell(point);
         int type = cell->type;
         if (!(GetMapExtra(point)
-              & g_curPlayerBit)) {
+              & giCurPlayerBit)) {
             strategic_map[point.z * levelSize
                           + point.y * MAP_WIDTH + point.x]
                 += point.value;
@@ -3340,7 +3340,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
             continue;
         NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
         if (!mapCell->is_trigger
-            && ((GetMapExtra(*cell) & g_curPlayerBit)
+            && ((GetMapExtra(*cell) & giCurPlayerBit)
                 || g_currentPlayer->numTowns == 0))
             continue;
         if (!current_hero->is_in_patrol_radius(*cell))
@@ -3375,7 +3375,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         point.move_cost = cell->adjusted_cost;
         if (hiring_hero)
             point.move_cost = 10000;
-        if (!(GetMapExtra(point) & g_curPlayerBit)
+        if (!(GetMapExtra(point) & giCurPlayerBit)
             && g_currentPlayer->numTowns > 0) {
             if (explore_mode) {
                 point.value = 100000;
@@ -3533,7 +3533,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
     NewmapCell* cell = gpAdvManager->GetCell(point);
     int type = cell->type;
     if (cell->is_trigger && akAdvObjectTypeTraits[type].m_blocksLanding
-        && (GetMapExtra(point) & g_curPlayerBit)) {
+        && (GetMapExtra(point) & giCurPlayerBit)) {
         point = path_cell->last_point;
         destination.move_cost -= path_cell->cost;
         // The refund changes the active path cell, not just its cost.

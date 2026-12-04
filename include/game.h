@@ -1738,7 +1738,7 @@ public:
 // entries each in TTownType order. Names are house placeholders - no DC
 // roster row covers any of the five.
 extern const char* g_resourceObjectDefs[NUM_RESOURCES];
-extern const char* g_artifactObjectDefFormat;
+extern const char* gArtifactSpritePrefix;
 extern const char* g_townVillageObjectDefs[kNumTownTypes];
 extern const char* g_townFortObjectDefs[kNumTownTypes];
 extern const char* g_townCapitolObjectDefs[kNumTownTypes];
@@ -1774,18 +1774,18 @@ extern bool gbInCampaign;
 // x over MAP_WIDTH while indexing worldMap by its own Size.
 extern int MAP_WIDTH;
 extern int MAP_HEIGHT;
-extern int g_mineProduction[NUM_RESOURCES];
-extern double g_productionHandicap[];
+extern int mine_production[NUM_RESOURCES];
+extern double handicap[];
 // Six weighted neutral-town dwelling levels, byte-proven as
 // {2,3,4,5,4,3} by game::GiveTroopsToNeutralTown.
-extern int g_neutralTownLevelWeights[6];
-extern int g_tutorialStartingResources[NUM_RESOURCES];
+extern int level_weight[6];
+extern int tutorial_resources[NUM_RESOURCES];
 // NewMap's seven-resource rows, indexed by setup.difficulty.
 extern int gInitResourcesHuman[][NUM_RESOURCES];
 extern int gInitResourcesComputer[][NUM_RESOURCES];
 // NewMap reads one dword per player here before narrowing the selected value
 // into setup.startingBonus.
-extern int g_newMapStartingBonus[kNumPlayers];
+extern int ArtifactGoldResource[kNumPlayers];
 // SetupFirstPlayer writes its first-human scan result here alongside
 // gNetLocalGamePos.  StartLocalPlayerTurn and the remote turn handoff
 // consume the same cell.
@@ -1805,7 +1805,7 @@ extern unsigned char bDefeatedAllPlayers;
 // (0x4bf1a0) is what fills the array with -1 to begin with
 // (`mov edi,0x69fb24 / mov ecx,8 / or eax,-1 / rep stosd`), so game.obj owns
 // the definition; this is the shared declaration.
-extern THeroID g_startingHeroOverrides[kNumPlayers];
+extern THeroID playerHeroFaces[kNumPlayers];
 // Dreamcast public `iCurHourGlassPhase`; advmgr.cpp defines it (Dreamcast's
 // advmgr.obj and the tail of retail's advmgr .bss) and philAI::DoAI advances
 // it as computer heroes are processed.
@@ -1821,7 +1821,7 @@ extern int iSandAnim;
 // `1 << giCurWatchPlayer` (the acting player) while this one takes
 // `1 << gNetLocalGamePos` (this machine's own seat). The name is project-assigned:
 // no Dreamcast or NH3API symbol covers this byte.
-extern unsigned char g_curPlayerBit;
+extern unsigned char giCurPlayerBit;
 // E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
 // philai.cpp, called by game::NewMap and game::Load.
 void __cdecl AI_examine_map();

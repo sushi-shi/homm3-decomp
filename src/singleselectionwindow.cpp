@@ -2565,8 +2565,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     for (i = 0; i < kNumPlayers; ++i) {
-        g_newMapStartingBonus[i] = 3;
-        g_startingHeroOverrides[i] = eHeroNone;
+        ArtifactGoldResource[i] = 3;
+        playerHeroFaces[i] = eHeroNone;
     }
 
     if (saveGameMode) {
@@ -6374,7 +6374,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
         if (!pPlayer)
             pPlayer = m_players.GetCompPlayerInPos(i);
         if (pPlayer) {
-            g_newMapStartingBonus[i] = pPlayer->m_startBonusIndex;
+            ArtifactGoldResource[i] = pPlayer->m_startBonusIndex;
             if (!loadMode) {
                 gpGame->sSetup.startingBonus[i] =
                     static_cast<signed char>(pPlayer->m_startBonusIndex);
@@ -7842,14 +7842,14 @@ bool TSingleSelectionWindow::BeginNewGame()
     IncProgressBar(true);
 
     strcpy(gMapName, gpGame->sSetup.m_filename);
-    memset(g_startingHeroOverrides, -1, sizeof(g_startingHeroOverrides));
+    memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
     for (int i = 0; i < kNumPlayers; ++i) {
         CNetPlayerHandlerPlayer* player = &m_players.m_humanPlayers[i];
         if (player->m_playerPos != -1 && player->m_heroIndex != -1)
-            g_startingHeroOverrides[player->m_playerPos] =
+            playerHeroFaces[player->m_playerPos] =
                 THeroID(player->m_availableHeroes[player->m_heroIndex]);
     }
-    gpGame->NewMap(gpGame->sSetup.m_path, gMapName, g_startingHeroOverrides,
+    gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces,
                    gameVersionClass);
     IncProgressBar(true);
 

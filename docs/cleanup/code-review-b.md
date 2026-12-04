@@ -788,7 +788,7 @@ lever). The rest is not read. `LoadMap`, `RandomizeEvents`,
 `readMapPlayerSlot`, `ValidateVictoryLossConditions` (non-exact) and
 `TransmitSaveGame` (CUR 99.98) lie beyond that line; the `volatile` lever
 in `SetupPuzzlePieces` is untouched.
-- `g_monType` spells its twelve creatures (the compiled object carries the
+- `giMonType` spells its twelve creatures (the compiled object carries the
   same twelve bytes); `generator::Grow` tests `CREATURE_NONE`;
   `playerData::add_garrison_hero` returns `false`/`true`.
 - Bug marks: `SGameSetupOptions::save` writes `m_color` twice and never

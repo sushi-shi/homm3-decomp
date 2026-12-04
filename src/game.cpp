@@ -69,13 +69,13 @@ DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
 };
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00677958) const char* g_resourceObjectDefs[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
-DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
-DATA(0x00677978) int g_mineProduction[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
+DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
+DATA(0x00677978) int mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
 // Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
-DATA(0x006779b0) int g_neutralTownLevelWeights[6] = { 2, 3, 4, 5, 4, 3 };
+DATA(0x00677998) double handicap[3] = { 0.0, 0.15, 0.3 };
+DATA(0x006779b0) int level_weight[6] = { 2, 3, 4, 5, 4, 3 };
 // Retail newMap copies this independent seven-resource tutorial row.
-DATA(0x006779c8) int g_tutorialStartingResources[NUM_RESOURCES] =
+DATA(0x006779c8) int tutorial_resources[NUM_RESOURCES] =
     { 50, 50, 50, 50, 50, 50, 50000 };
 // Original DC name: HoleSpriteFilenames. Terrain order is dirt through rock;
 // water and rock have no digging sprite. The retained retail table is unused.
@@ -96,17 +96,17 @@ DATA(0x006972b8) int gbGameOver = 0;
 DATA(0x0069ccb0) playerData* g_currentPlayer;
 DATA(0x0069cca8) int g_netLocalGamePos;
 
-DATA(0x0069fbf8) int g_newMapStartingBonus[8];
-DATA(0x0069fb24) THeroID g_startingHeroOverrides[8];
+DATA(0x0069fbf8) int ArtifactGoldResource[8];
+DATA(0x0069fb24) THeroID playerHeroFaces[8];
 
-// randtvrn.txt itself, kept alive because g_cannedRumours points into it.
+// randtvrn.txt itself, kept alive because cRandomTavernText points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
 // image reads the slot.
 DATA(0x00697294) TTextResource* g_randomTavernText;
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: g_playerTurn; StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
-DATA(0x0069ccc4) unsigned char g_curPlayerBit;
+DATA(0x0069ccc4) unsigned char giCurPlayerBit;
 
 type_point AI_attempt_puzzle_guess(long player);
 
@@ -167,7 +167,7 @@ DATA(0x0063e668) static const int g_resources[4] = {
 // E:\gamedcs\game.cpp's file-static `giMonType` row (DC type: const
 // char[12]). Retail PerMonth indexes these exact Complete-roster creature
 // ids when it rolls an ordinary creature month.
-DATA(0x0063e678) static const char g_monType[12] = {
+DATA(0x0063e678) static const char giMonType[12] = {
     eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
     eCreatureGremlin, eCreatureHobgoblin, eCreatureGog,
     eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
@@ -198,7 +198,7 @@ const int g_neutralTownFortifiedReinforcementChance = 80;
 // The 256 canned-rumour text pointers are filled by the game-data loader.
 // Its first store is 0x696d9c and SetCannedRumour is the table's only
 // runtime reader.
-DATA(0x00696d9c) const char* g_cannedRumours[256];
+DATA(0x00696d9c) const char* cRandomTavernText[256];
 
 const int g_allRandomArtifactClasses = ArtifactClassTreasure
     | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
@@ -278,7 +278,7 @@ unsigned char InitializeRandomTavernText()
     if (g_randomTavernText == NULL)
         return 0;
     for (int x = 0; x < 256; x++)
-        g_cannedRumours[x] = g_randomTavernText->GetText(x);
+        cRandomTavernText[x] = g_randomTavernText->GetText(x);
     return 1;
 }
 
@@ -536,7 +536,7 @@ void game::calculate_production()
         if (currentMine.playerOwner >= 0 && currentMine.type < GOLD) {
             player[currentMine.playerOwner]
                 .ai.turnProductionResource[currentMine.type] +=
-                    g_mineProduction[currentMine.type];
+                    mine_production[currentMine.type];
         }
     }
 
@@ -639,7 +639,7 @@ void game::calculate_production()
         if (!sSetup.handicap[playerId] || playerDead[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
-        playerHandicap = g_productionHandicap[sSetup.handicap[playerId]];
+        playerHandicap = handicap[sSetup.handicap[playerId]];
         long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
         for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1))
@@ -2918,7 +2918,7 @@ int game::Load(TAbstractFile* infile)
 
     gpAdvManager->bCurHeroMobile = 0;
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
-    g_curPlayerBit = 1 << g_netLocalGamePos;
+    giCurPlayerBit = 1 << g_netLocalGamePos;
     if (!gbRemoteOn)
         giCurWatchPlayer = g_netLocalGamePos;
     setup_shipyards();
@@ -3352,7 +3352,7 @@ void game::SetupOrigData()
     strncpy(cGameFilename, g_generalText->GetText(GENERAL_TEXT_NEW_GAME_SAVE_NAME), sizeof(cGameFilename));
     cGameFilename[sizeof(cGameFilename) - 1] = 0;
     MEMSET(playerDead, 0, sizeof(playerDead), i);
-    memset(g_startingHeroOverrides, -1, sizeof(g_startingHeroOverrides));
+    memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
 
     ultimateX = -1;
     ultimateY = -1;
@@ -3447,9 +3447,9 @@ void game::GiveTroopsToNeutralTown(int iTownId)
 
     long monsterLevel;
     for (monsterLevel = 0;
-         monsterLevel < 6 && g_neutralTownLevelWeights[monsterLevel] < roll;
+         monsterLevel < 6 && level_weight[monsterLevel] < roll;
          ++monsterLevel) {
-        roll -= g_neutralTownLevelWeights[monsterLevel];
+        roll -= level_weight[monsterLevel];
     }
 
     int townType = currentTown->townType;
@@ -3788,7 +3788,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                    sizeof(player[setupPlayer].resources));
             if (is_tutorial)
                 memcpy(player[setupPlayer].resources,
-                       g_tutorialStartingResources,
+                       tutorial_resources,
                        sizeof(player[setupPlayer].resources));
         } else {
             player[setupPlayer].personality = Random(0, 2);
@@ -3798,7 +3798,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         }
 
         if (!gbInCampaign) {
-            int bonus = g_newMapStartingBonus[setupPlayer];
+            int bonus = ArtifactGoldResource[setupPlayer];
             unsigned char hasHero = true;
             if (GetHero(player[setupPlayer].heroes[0]) == NULL)
                 hasHero = false;
@@ -3944,7 +3944,7 @@ void game::SetupFirstPlayer()
 
     g_netLocalGamePos = startingPos;
     g_currentPlayer = &player[startingPos];
-    g_curPlayerBit = static_cast<unsigned char>(1 << startingPos);
+    giCurPlayerBit = static_cast<unsigned char>(1 << startingPos);
 
     int localPlayer = GetLocalPlayerGamePos();
     giCurWatchPlayer = localPlayer;
@@ -6983,7 +6983,7 @@ void game::NextPlayer()
     }
 
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
-    g_curPlayerBit = 1 << g_netLocalGamePos;
+    giCurPlayerBit = 1 << g_netLocalGamePos;
 
     if (gbRemoteOn && !g_currentPlayer->IsHuman()) {
         CTurnUpdateMsg msg(g_netLocalGamePos);
@@ -7037,7 +7037,7 @@ void game::NextPlayer()
                 g_netLocalGamePos = giCurPlayerSave;
                 g_playerDrop = 0;
                 g_currentPlayer = &gpGame->player[g_netLocalGamePos];
-                g_curPlayerBit = 1 << g_netLocalGamePos;
+                giCurPlayerBit = 1 << g_netLocalGamePos;
                 NextPlayer();
                 return;
             }
@@ -7048,7 +7048,7 @@ void game::NextPlayer()
     } else {
         SetNoDialogMenus(1);
         gpInputManager->Flush();
-        giCurWatchPlayerBit = g_curPlayerBit;
+        giCurWatchPlayerBit = giCurPlayerBit;
         giCurWatchPlayer = g_netLocalGamePos;
 
         if (gbBlackoutPlayer && giNumHumanPlayers > 1) {
@@ -7662,7 +7662,7 @@ void game::PerMonth()
     } else if (monthRoll > g_monthNormalRollMax && !is_tutorial) {
         if (monthRoll <= g_monthCreatureRollMax) {
             giMonthType = g_monthEffectCreature;
-            giMonthTypeExtra = g_monType[Random(0, g_monthCreatureTableLast)];
+            giMonthTypeExtra = giMonType[Random(0, g_monthCreatureTableLast)];
         } else {
             giMonthType = g_monthEffectPlague;
         }
@@ -8066,7 +8066,7 @@ void game::ConvertObject(NewmapCell* tempCell)
             strcpy(tempText, g_resourceObjectDefs[tempCell->objectIndex]);
             break;
         case ARTIFACT:
-            sprintf(tempText, g_artifactObjectDefFormat, tempCell->GetArtifactIndex());
+            sprintf(tempText, gArtifactSpritePrefix, tempCell->GetArtifactIndex());
             break;
         case MONSTER:
         case RANDOM_MONSTER:
@@ -9638,7 +9638,7 @@ void game::SetCannedRumour()
             // never told, a roll of 256 reads one past the table, and the
             // used marks do not follow the rumours shown.
             rumourAllocInfo[x] = 1;
-            strcpy(cCurRumour, g_cannedRumours[rumourIndex]);
+            strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
             return;
         }
     }
@@ -9890,7 +9890,7 @@ void game::CheckForTimeEvent()
                   : thisEvent->ApplyToComputer)) {
             continue;
         }
-        if (!(g_curPlayerBit & thisEvent->PlayerFlags))
+        if (!(giCurPlayerBit & thisEvent->PlayerFlags))
             continue;
 
         if (thisEvent->FirstTime == iDay) {
@@ -9917,7 +9917,7 @@ void game::CheckForTownEvent()
                   : thisEvent.ApplyToComputer)) {
             continue;
         }
-        if (!(g_curPlayerBit & thisEvent.PlayerFlags))
+        if (!(giCurPlayerBit & thisEvent.PlayerFlags))
             continue;
 
         if (thisEvent.FirstTime == iDay) {

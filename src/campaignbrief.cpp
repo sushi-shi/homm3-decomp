@@ -1150,7 +1150,7 @@ static int CampaignBriefHandler(message& msg)
         brief->m_campaign->loadScenario(selected, &mapHeader);
         gpGame->resetGame(difficulty, selected, &mapHeader);
         gpGame->sCampaign.applyBriefingChoice(choice);
-        memset(g_newMapStartingBonus, 3, sizeof(g_newMapStartingBonus));
+        memset(ArtifactGoldResource, 3, sizeof(ArtifactGoldResource));
         IncProgressBar(true);
 
         int gamePos = brief->m_campaign->getScenario(selected)

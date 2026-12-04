@@ -1340,19 +1340,19 @@ int oldmain()
                         & gpGame->sMapHeader.PlayerSlotAttributes[j]
                               .m_legalAlignments) {
                         gpGame->sSetup.alignment[j] = alignment[j];
-                        g_startingHeroOverrides[j] =
+                        playerHeroFaces[j] =
                             THeroID(gpGame->sSetup.startingHero[j]);
                     }
                     strcpy(gpGame->player[j].cName, playerSave[j].cName);
                     gpGame->player[j].isLocal = playerSave[j].isLocal;
                     gpGame->player[j].isHuman = playerSave[j].isHuman;
-                    g_newMapStartingBonus[j] = gpGame->sSetup.startingBonus[j];
+                    ArtifactGoldResource[j] = gpGame->sSetup.startingBonus[j];
                 }
 
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
                 gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.m_filename,
-                               g_startingHeroOverrides, gpGame->m_gameVersion);
+                               playerHeroFaces, gpGame->m_gameVersion);
             }
             IncProgressBar(true);
             IncProgressBar(true);
@@ -1621,7 +1621,7 @@ static int DoNewGame()
             strcpy(gpGame->player[0].cName, gConfig.cNetName);
 
             for (int i = 0; i < kNumPlayers; ++i) {
-                g_newMapStartingBonus[i] = 3;
+                ArtifactGoldResource[i] = 3;
                 gpGame->sSetup.startingBonus[i] = 3;
                 gpGame->sSetup.startingHero[i] = -1;
             }
@@ -4041,7 +4041,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
 
                     g_netLocalGamePos = nextPlayer;
                     g_currentPlayer = &gpGame->player[nextPlayer];
-                    g_curPlayerBit = 1 << nextPlayer;
+                    giCurPlayerBit = 1 << nextPlayer;
                     for (i = 0;
                          i < gpGame->player[g_netLocalGamePos].numHeroes;
                          i++) {

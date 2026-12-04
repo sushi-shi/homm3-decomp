@@ -316,7 +316,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         int pos = msg->m_gamePos;
         g_netLocalGamePos = pos;
         g_currentPlayer = &gpGame->player[pos];
-        g_curPlayerBit = 1 << pos;
+        giCurPlayerBit = 1 << pos;
         if (!m_inPopup) {
             gpAdvManager->CurrentBottomView = advManager::BVTYPE_NONE;
             gpAdvManager->UpdBottomView(true, true, true);
@@ -3674,7 +3674,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
             last_map_hover.z = map_origin.z;
 
             if (!last_map_hover.is_valid()
-                || !(GetMapExtra(last_map_hover) & g_curPlayerBit)) {
+                || !(GetMapExtra(last_map_hover) & giCurPlayerBit)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             }
@@ -7819,7 +7819,7 @@ bool SaveGame(bool bCampaignWinMode)
             int pos = gpGame->GetLocalPlayerGamePos();
             g_netLocalGamePos = pos;
             g_currentPlayer = &gpGame->player[pos];
-            g_curPlayerBit = 1 << pos;
+            giCurPlayerBit = 1 << pos;
         }
         CHourGlass hourGlass(true);
         result = gpGame->SaveGame(g_saveGameName, gpGame->is_tutorial,
@@ -7828,7 +7828,7 @@ bool SaveGame(bool bCampaignWinMode)
         if (gbRemoteOn) {
             g_netLocalGamePos = oldPos;
             g_currentPlayer = &gpGame->player[oldPos];
-            g_curPlayerBit = 1 << oldPos;
+            giCurPlayerBit = 1 << oldPos;
         }
         if (result) {
             strtok(g_saveGameName,

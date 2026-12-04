@@ -68,7 +68,7 @@ static void set_player(char new_player)
     }
     g_netLocalGamePos = new_player;
     g_currentPlayer = &gpGame->player[new_player];
-    g_curPlayerBit = 1 << new_player;
+    giCurPlayerBit = 1 << new_player;
 }
 
 // E:\gamedcs\event_record.cpp:81

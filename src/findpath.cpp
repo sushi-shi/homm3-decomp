@@ -588,10 +588,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             flyingRequired = 1;
         }
 
-        if (!(GetMapExtra(dest) & g_curPlayerBit)
+        if (!(GetMapExtra(dest) & giCurPlayerBit)
                 && search_type != const_AI_enemy_search) {
             if (g_currentPlayer->IsHuman()
-                    || (!(GetMapExtra(source) & g_curPlayerBit)
+                    || (!(GetMapExtra(source) & giCurPlayerBit)
                         && g_currentPlayer->numTowns > 0)) {
                 dest.can_stop = 0;
                 flyingRequired = 1;

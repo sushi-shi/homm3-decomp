@@ -557,7 +557,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         case BORDER_GATE:
             if (!(gpGame->GuardFlags[destCell->objectIndex]
-                  & g_curPlayerBit))
+                  & giCurPlayerBit))
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
                     bFoughtBattle, curMoveCost, nextMoveMinCost);

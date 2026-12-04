@@ -432,12 +432,12 @@ const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
         if (g_currentPlayer->IsLocalHuman()
-            && ((m_extraInfo >> 10) & g_curPlayerBit))
+            && ((m_extraInfo >> 10) & giCurPlayerBit))
             return true;
 
         if (!g_currentPlayer->IsLocalHuman()
             && (m_extraInfo & 0x40000)
-            && ((m_extraInfo >> 10) & g_curPlayerBit))
+            && ((m_extraInfo >> 10) & giCurPlayerBit))
             return true;
     }
     return false;
@@ -2789,7 +2789,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // their result, including every one whose value reaches the record.
 
 // The hero id is resolved in three steps: the stream byte through readHeroId
-// (0x4ba1c0), then the per-player reservation g_startingHeroOverrides
+// (0x4ba1c0), then the per-player reservation playerHeroFaces
 // (0x69fb24; CONSUMED on use - the slot is stored -1 again), then
 // getStartingHeroId as the fallback. Whichever answer wins is also latched
 // into the setup screen's startingHero slot if that is still -1.
@@ -2888,9 +2888,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // owner byte for these player-table lookups. charBuffer now contains
     // the custom-name flag and is not a player index.
     if (heroID == -1) {
-        if (g_startingHeroOverrides[owner] != -1) {
-            heroID = g_startingHeroOverrides[owner];
-            g_startingHeroOverrides[owner] = eHeroNone;
+        if (playerHeroFaces[owner] != -1) {
+            heroID = playerHeroFaces[owner];
+            playerHeroFaces[owner] = eHeroNone;
         } else {
             heroID = gpGame->GetStartingHeroId(gpGame->sSetup.alignment[owner],
                 owner, experience);

@@ -701,7 +701,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     originalDestination = destination;
     unsigned char destinationWasUnvisited =
         !(GetMapExtra(originalDestination)
-          & g_curPlayerBit);
+          & giCurPlayerBit);
     int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
     if (townId != -1) {
@@ -718,7 +718,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
 
     if (destinationWasUnvisited && explore_mode
         && (GetMapExtra(originalDestination)
-            & g_curPlayerBit)) {
+            & giCurPlayerBit)) {
         g_aiPlayers[g_netLocalGamePos].reset_magus_hut_value();
         explore_mode = false;
         for (int i = 0; i < g_currentPlayer->numHeroes; ++i)
@@ -3782,7 +3782,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
 
     case BORDER_TENT:
         if (gpGame->GuardFlags[cell->objectIndex]
-            & g_curPlayerBit)
+            & giCurPlayerBit)
             return 0;
         return 5000;
     case BUOY:
