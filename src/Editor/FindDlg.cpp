@@ -41,37 +41,37 @@ private:
 // The objects of one type.
 class TSingleTypePattern : public TObjectPattern {
 public:
-    TSingleTypePattern(const char* pName, int type) : TObjectPattern(pName), _m_type(type) {}
+    TSingleTypePattern(const char* pName, TAdventureObjectType type) : TObjectPattern(pName), _m_type(type) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
-    int _m_type;
+    TAdventureObjectType _m_type;
 };
 
 // The objects of one type and subtype.
 class TSingleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeSingleExtraPattern(const char* pName, int type, int extra)
+    TSingleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type, int extra)
         : TObjectPattern(pName), _m_type(type), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
-    int _m_type;
+    TAdventureObjectType _m_type;
     int _m_extra;
 };
 
 // The objects of one type and either of two subtypes.
 class TSingleTypeDoubleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeDoubleExtraPattern(const char* pName, int type, int extra1, int extra2)
+    TSingleTypeDoubleExtraPattern(const char* pName, TAdventureObjectType type, int extra1, int extra2)
         : TObjectPattern(pName), _m_type(type), _m_extra1(extra1), _m_extra2(extra2) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
-    int _m_type;
+    TAdventureObjectType _m_type;
     int _m_extra1;
     int _m_extra2;
 };
@@ -79,40 +79,41 @@ private:
 // The objects of either of two types.
 class TDoubleTypePattern : public TObjectPattern {
 public:
-    TDoubleTypePattern(const char* pName, int type1, int type2)
+    TDoubleTypePattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2)
         : TObjectPattern(pName), _m_type1(type1), _m_type2(type2) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
-    int _m_type1;
-    int _m_type2;
+    TAdventureObjectType _m_type1;
+    TAdventureObjectType _m_type2;
 };
 
 // The objects of either of two types and one subtype.
 class TDoubleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TDoubleTypeSingleExtraPattern(const char* pName, int type1, int type2, int extra)
+    TDoubleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2, int extra)
         : TObjectPattern(pName), _m_type1(type1), _m_type2(type2), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
-    int _m_type1;
-    int _m_type2;
+    TAdventureObjectType _m_type1;
+    TAdventureObjectType _m_type2;
     int _m_extra;
 };
 
 // An object type, named after it.
 class TGeneralSingleTypePattern : public TSingleTypePattern {
 public:
-    TGeneralSingleTypePattern(int type) : TSingleTypePattern(akAdvObjectTypeTraits[type].m_name, type) {}
+    TGeneralSingleTypePattern(TAdventureObjectType type)
+        : TSingleTypePattern(akAdvObjectTypeTraits[type].m_name, type) {}
 };
 
 // An object type and its second spelling, named after the first.
 class TGeneralDoubleTypePattern : public TDoubleTypePattern {
 public:
-    TGeneralDoubleTypePattern(int type1, int type2)
+    TGeneralDoubleTypePattern(TAdventureObjectType type1, TAdventureObjectType type2)
         : TDoubleTypePattern(akAdvObjectTypeTraits[type1].m_name, type1, type2) {}
 };
 
@@ -233,11 +234,13 @@ bool TDoubleTypeSingleExtraPattern::matches(const TGameObject& object) const
     return (object.getType() == _m_type1 || object.getType() == _m_type2) && object.getExtra() == _m_extra;
 }
 
-// The pattern constructors take int. Unsigned (or long) general-constructor
-// parameters add a conversion tuple per general pattern and also match, but
-// nothing evidences those types; short or unsigned char score lower. Enum-typed
-// parameters do not compile: the tables mix the retail and Dreamcast
-// object-type enums.
+// The patterns take and keep their object types as TAdventureObjectType,
+// the type TGameObject::getType() returns and matches() compares with;
+// subtypes stay int. The general constructors index the traits with the
+// enum, so the C2 root budget runs out three TArtifactPattern sites before
+// the end of that table, as in retail. With int types it runs out three
+// sites later (99.42%); enum general constructors over int bases convert
+// twice per pattern (99.41%), one class alone 99.78%.
 VA(0x0041a858, 0x2c57)
 TPatterns::TPatterns()
 {
@@ -370,9 +373,7 @@ TPatterns::TPatterns()
     DATA(0x0059c980) static const TGeneralDoubleTypePattern akGeneralDoubleTypePatterns[] = {
         TGeneralDoubleTypePattern(MINE, ABANDONED_MINE),
         TGeneralDoubleTypePattern(TRADING_POST, TRADING_POST_2),
-        // MAX_EVENT_TYPE is TERRAIN_BRUSH_2's value (165); spelled TERRAIN_BRUSH_2
-        // the constructor scores 99.42%.
-        TGeneralDoubleTypePattern(TERRAIN_BRUSH, MAX_EVENT_TYPE),
+        TGeneralDoubleTypePattern(TERRAIN_BRUSH, TERRAIN_BRUSH_2),
         TGeneralDoubleTypePattern(TERRAIN_BUSH, TERRAIN_BUSH_2),
         TGeneralDoubleTypePattern(TERRAIN_CACTUS, TERRAIN_CACTUS_2),
         TGeneralDoubleTypePattern(TERRAIN_CANYON, TERRAIN_CANYON_2),

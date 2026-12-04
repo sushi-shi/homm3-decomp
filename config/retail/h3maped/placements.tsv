@@ -279,10 +279,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x000194f5	0x8	func	?isCustomized@TEvent@@$4PPPPPPPM@A@BE_NXZ	Event	external	vtable of TEvent (RTTI) slot 5
 0x000194fd	0xb	func	?hasText@TBlackBox@@$4PPPPPPPM@7BE_NXZ	Event	external	vtable of TEvent (RTTI) slot 6
 0x00019508	0xb	func	?exportText@TTreasure@@$4PPPPPPPM@M@BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	Event	external	vtable of TEvent (RTTI) slot 7
-0x0001d4af	0x19	func	??0TSingleTypePattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@PBDH@Z	FindDlg	external	referenced by 0x0001a858 at +0x52
+0x0001d4af	0x19	func	??0TSingleTypePattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@PBDW4TAdventureObjectType@@@Z	FindDlg	external	referenced by 0x0001a858 at +0x52
 0x0001d4c8	0x1d	func	??_GTObjectPattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@UAEPAXI@Z	FindDlg	external	vtable of TObjectPattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326 (RTTI) slot 0
-0x0001d4e5	0x20	func	??0TSingleTypeSingleExtraPattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@PBDHH@Z	FindDlg	external	referenced by 0x0001a858 at +0x14d2
-0x0001d505	0x20	func	??0TDoubleTypePattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@PBDHH@Z	FindDlg	external	referenced by 0x0001a858 at +0xe6b
+0x0001d4e5	0x20	func	??0TSingleTypeSingleExtraPattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@PBDW4TAdventureObjectType@@H@Z	FindDlg	external	referenced by 0x0001a858 at +0x14d2
+0x0001d505	0x20	func	??0TDoubleTypePattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@PBDW4TAdventureObjectType@@1@Z	FindDlg	external	referenced by 0x0001a858 at +0xe6b
 0x0001d525	0x2c	func	??0TArtifactPattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@H@Z	FindDlg	external	masked body (44 bytes, 2 relocations) unique at a census start
 0x0001d551	0x25	func	??0TCreatureBankPattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@H@Z	FindDlg	external	masked body (37 bytes, 2 relocations) unique at a census start
 0x0001d576	0x26	func	??0TGenerator1Pattern@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@H@Z	FindDlg	external	masked body (38 bytes, 2 relocations) unique at a census start
