@@ -2929,8 +2929,9 @@ void combatManager::Armageddon(int level, int power)
     ClearEffects();
     damageDone = 0;
 
-    { for (int side = 0; side < 2; side++) {
-        { for (i = 0; i < numArmies[side]; i++) {
+    int side;
+    for (side = 0; side < 2; side++) {
+        for (i = 0; i < numArmies[side]; i++) {
             if (SpellCastWorks(eSpellArmageddon, currControl,
                                &Armies[side][i], false, 0)) {
                 Armies[side][i].Damage(ComputeSpellDamage(
@@ -2939,8 +2940,8 @@ void combatManager::Armageddon(int level, int power)
                 damageDone = 1;
                 ArmyEffected[side][i] = true;
             }
-        } }
-    } }
+        }
+    }
 
     if (!IsQuickCombat()) {
         LoadSpellEffect(spellTraits.m_effect);
@@ -2953,8 +2954,8 @@ void combatManager::Armageddon(int level, int power)
         // Every stack the spell landed on drops into its wince or its
         // death sequence, and the animation runs for however many frames
         // the LONGEST of them needs - the fire sheet included.
-        { for (int side = 0; side < 2; side++) {
-            { for (i = 0; i < numArmies[side]; i++) {
+        for (int side = 0; side < 2; side++) {
+            for (i = 0; i < numArmies[side]; i++) {
                 army* currentArmy = &Armies[side][i];
                 if (ArmyEffected[side][i]) {
                     if (currentArmy->numTroops <= 0) {
@@ -2974,16 +2975,16 @@ void combatManager::Armageddon(int level, int power)
                     }
                     currentArmy->currFrameIndex = 0;
                 }
-            } }
-        } }
+            }
+        }
 
         const int twidth = gCurLoadedSpellIcon->GetWidth();
         const int theight = gCurLoadedSpellIcon->GetHeight();
         const int xtiles = (twidth + 799) / twidth;
         const int ytiles = (theight + 599) / theight;
-        { for (int frame = 0; frame < maxFrames; frame++) {
-            { for (int side = 0; side < 2; side++) {
-                { for (i = 0; i < numArmies[side]; i++) {
+        for (int frame = 0; frame < maxFrames; frame++) {
+            for (int side = 0; side < 2; side++) {
+                for (i = 0; i < numArmies[side]; i++) {
                     army* currentArmy = &Armies[side][i];
                     if (ArmyEffected[side][i]) {
                         // A wincing stack falls back to cs_wait once its
@@ -2998,38 +2999,38 @@ void combatManager::Armageddon(int level, int power)
                             currentArmy->currFrameIndex = 0;
                         }
                     }
-                } }
-            } }
+                }
+            }
             DrawFrame(false, false, false, 100, true, true);
             if (gCurLoadedSpellIcon && frame < gCurLoadedSpellIcon->GetNumFrames(0)) {
-                { for (int ty = 0; ty < ytiles; ty++) {
+                for (int ty = 0; ty < ytiles; ty++) {
                     const int dy = ty * theight;
                     const int sh = theight <= 556 - dy
                         ? theight : 556 - dy;
-                    { for (int tx = 0; tx < xtiles; tx++) {
+                    for (int tx = 0; tx < xtiles; tx++) {
                         const int dx = tx * twidth;
                         const int sw = twidth > 800 - dx
                             ? 800 - dx : twidth;
                         gCurLoadedSpellIcon->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
                             gpWindowManager->screenBitmap, dx, dy, false, false);
-                    } }
-                } }
+                    }
+                }
             }
             UpdateCombatArea();
-        } }
+        }
     }
 
-    { for (int side = 0; side < 2; side++) {
-        { for (i = 0; i < numArmies[side]; i++)
-            Armies[side][i].bShowPowEffect = 0; }
-    } }
+    for (side = 0; side < 2; side++) {
+        for (i = 0; i < numArmies[side]; i++)
+            Armies[side][i].bShowPowEffect = 0;
+    }
 
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
     unsigned char deaths = 0;
-    { for (int side = 0; side < 2; side++) {
-        { for (i = 0; i < numArmies[side]; i++) {
+    for (side = 0; side < 2; side++) {
+        for (i = 0; i < numArmies[side]; i++) {
             army* currentArmy = &Armies[side][i];
             if (ArmyEffected[side][i] && currentArmy->numTroops == 0) {
                 currentArmy->ProcessDeath(0);
@@ -3040,8 +3041,8 @@ void combatManager::Armageddon(int level, int power)
                         currentArmy->armyType);
                 deaths = 1;
             }
-        } }
-    } }
+        }
+    }
     if (deaths)
         DrawFrame(true, false, false, 0, true, false);
     if (bSomeCreaturesVanish)
@@ -3184,7 +3185,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
     spanLast = psBolt->m_spanLast;
     useThicknessStopOffset = Random(7, 12);
 
-    { for (i = 0; i < iDrawLength; i++) {
+    for (i = 0; i < iDrawLength; i++) {
         psBolt->m_x = static_cast<float>(
             sin(static_cast<double>(psBolt->m_angle)) + psBolt->m_x);
         psBolt->m_y = static_cast<float>(
@@ -3294,7 +3295,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             psBolt->m_done = 1;
             psBolt->m_closestDistance = remaining;
         }
-    } }
+    }
 }
 
 DATA(0x0068833c)
@@ -3457,7 +3458,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
 
     long i;
     do {
-        { for (int j = 0; j < drawsPerSeg; j++) {
+        for (int j = 0; j < drawsPerSeg; j++) {
             complete = 1;
             long updTLY = 9999;
             long updTLX = 9999;
@@ -3576,7 +3577,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                     }
                 }
             }
-        } }
+        }
 
         for (i = 0; i < maxBolt; i++)
             if (!bolts[i].m_atDestination)
@@ -3604,11 +3605,8 @@ done:
                     DrawFrame(true, true, false, frameDelay, true, true);
                 currentArmy->currFrameIndex++;
             }
-            {
-                CSprite* icon = currentArmy->stdIcon;
-                currentArmy->currFrameIndex =
-                    icon->GetNumFrames(currentArmy->currFrameType) - 1;
-            }
+            currentArmy->currFrameIndex =
+                currentArmy->stdIcon->GetNumFrames(currentArmy->currFrameType) - 1;
         }
         gpMouseManager->ShowPointer(false);
     }
@@ -3704,7 +3702,7 @@ void combatManager::ChainLightning(int index, int level, int power)
     int curX;
     int curY;
 
-    { for (int i = 0; i < max_affected[level]; i++) {
+    for (int i = 0; i < max_affected[level]; i++) {
         if (ValidHex(index)) {
             army* target = cell[index].get_army();
             if (!IsQuickCombat()) {
@@ -3746,12 +3744,12 @@ void combatManager::ChainLightning(int index, int level, int power)
                 break;
             currentDamage /= 2;
         }
-    } }
+    }
 
-    { for (int side = 0; side < 2; side++) {
-        { for (int i = 0; i < numArmies[side]; i++)
-            Armies[side][i].bShowPowEffect = ArmyEffected[side][i]; }
-    } }
+    for (int side = 0; side < 2; side++) {
+        for (int i = 0; i < numArmies[side]; i++)
+            Armies[side][i].bShowPowEffect = ArmyEffected[side][i];
+    }
 
     long shownDamage = ModifySpellDamage(
         baseDamage, eSpellChainLightning, Heroes[currControl],
@@ -3846,7 +3844,8 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
             frames = gCurLoadedSpellIcon->GetNumFrames(0);
         else
             frames = 0;
-        for (int side = 0; side < 2; side++) {
+        int side;
+        for (side = 0; side < 2; side++) {
             for (int i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (bEffected[side][i] && gCurLoadedSpellIcon)
@@ -3865,7 +3864,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
                 }
             }
         }
-        { for (int side = 0; side < 2; side++) {
+        for (side = 0; side < 2; side++) {
             for (int i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (bShowWince && bEffected[side][i]) {
@@ -3882,10 +3881,10 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
                     }
                 }
             }
-        } }
+        }
         playImmEffect(akSpellEffectTraits[spellEffect].m_immName, 1);
-        { for (int frame = 0; frame < frames; frame++) {
-            { for (int side = 0; side < 2; side++) {
+        for (int frame = 0; frame < frames; frame++) {
+            for (int side = 0; side < 2; side++) {
                 for (int i = 0; i < numArmies[side]; i++) {
                     army& stack = Armies[side][i];
                     if (bShowWince && bEffected[side][i]) {
@@ -3902,13 +3901,13 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
                         && frame + 1 < gCurLoadedSpellIcon->GetNumFrames(0))
                         gCurSpellEffectFrame = frame;
                 }
-            } }
+            }
             DrawFrame(true, false, false, 100, true, true);
-        } }
-        { for (int side = 0; side < 2; side++) {
+        }
+        for (side = 0; side < 2; side++) {
             for (int i = 0; i < numArmies[side]; i++)
                 Armies[side][i].bShowPowEffect = 0;
-        } }
+        }
     }
 
     int anyDied = 0;
@@ -3942,88 +3941,78 @@ void combatManager::MirrorImage(int targetIndex, int level)
         return;
     army* source = cell[targetIndex].get_army();
     long hex;
-    {
-        for (int distance = 1; distance < 11; distance++) {
-            {
-                for (int sourceHexCount = 0; sourceHexCount < 2; sourceHexCount++) {
-                    int sourceHexIndex;
-                    if (sourceHexCount == 0) {
-                        sourceHexIndex = source->gridIndex;
-                    } else {
-                        if (!source->Is(creatureDoubleWide))
-                            continue;
-                        sourceHexIndex =
-                            source->gridIndex + source->OffsetToFront(-1);
-                    }
-                    {
-                        for (int dirCount = 0; dirCount < COMBAT_DIRECTION_COUNT;
-                             dirCount++) {
-                            int dir;
-                            if (source->facing == FACING_RIGHT)
-                                dir = dirCount;
-                            else
-                                dir = 5 - dirCount;
-                            if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_EAST &&
-                                sourceHexCount == 0 && distance == 1)
-                                continue;
-                            if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_WEST &&
-                                sourceHexCount == 0 && distance == 1)
-                                continue;
-                            if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_WEST &&
-                                sourceHexCount == 1 && distance <= 2)
-                                continue;
-                            if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_WEST &&
-                                sourceHexCount == 0 && distance == 1)
-                                continue;
-                            if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_EAST &&
-                                sourceHexCount == 0 && distance == 1)
-                                continue;
-                            if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_EAST &&
-                                sourceHexCount == 1 && distance <= 2)
-                                continue;
-                            hex = sourceHexIndex;
-                            {
-                                for (int hexCount = 0; hexCount < distance;
-                                     hexCount++) {
-                                    hex = GetAdjacentCellIndexNoArmy(hex, dir);
-                                    if (ValidHex(hex) && !InInvisibleColumn(hex) &&
-                                        source->CanFit(hex, 0, NULL)) {
-                                        AddArmy(currControl, source->armyType,
-                                                source->numTroops, hex,
-                                                creatureClone, 0);
-                                        army* mirror = cell[hex].get_army();
-                                        mirror->sMonInfo.attributes |= creatureSummoned;
-                                        mirror->iRoundsLeftBeforeVanish =
-                                            Heroes[currControl]->GetSpellDurationBonus()
-                                            + iSideSpellPower[currControl];
-                                        source->iMirrorDestIndex = mirror->index;
-                                        mirror->iMirrorSourceIndex = source->index;
-                                        long dx = cell[source->gridIndex].refX
-                                            - cell[mirror->gridIndex].refX;
-                                        long dy = cell[source->gridIndex].refY
-                                            - cell[mirror->gridIndex].refY;
-                                        ResetLimitCreature();
-                                        MarkCreatureEffect(cell[hex].armyGroup,
-                                                           cell[hex].armyIndex);
-                                        MarkCreatureEffect(cell[targetIndex].armyGroup,
-                                                           cell[targetIndex].armyIndex);
-                                        ComputeMaxExtent();
-                                        {
-                                            for (int frame = 0; frame < 16; frame++) {
-                                                mirror->xSpecialMod = dx * (16 - frame) / 16;
-                                                mirror->ySpecialMod = dy * (16 - frame) / 16;
-                                                DrawFrame(true, true, false, 50, true, true);
-                                            }
-                                        }
-                                        mirror->xSpecialMod = 0;
-                                        mirror->ySpecialMod = 0;
-                                        UpdateGrid(0, 1);
-                                        DrawFrame(true, false, false, 0, true, false);
-                                        return;
-                                    }
-                                }
-                            }
+    for (int distance = 1; distance < 11; distance++) {
+        for (int sourceHexCount = 0; sourceHexCount < 2; sourceHexCount++) {
+            int sourceHexIndex;
+            if (sourceHexCount == 0) {
+                sourceHexIndex = source->gridIndex;
+            } else {
+                if (!source->Is(creatureDoubleWide))
+                    continue;
+                sourceHexIndex =
+                    source->gridIndex + source->OffsetToFront(-1);
+            }
+            for (int dirCount = 0; dirCount < COMBAT_DIRECTION_COUNT;
+                 dirCount++) {
+                int dir;
+                if (source->facing == FACING_RIGHT)
+                    dir = dirCount;
+                else
+                    dir = 5 - dirCount;
+                if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_EAST &&
+                    sourceHexCount == 0 && distance == 1)
+                    continue;
+                if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_WEST &&
+                    sourceHexCount == 0 && distance == 1)
+                    continue;
+                if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_WEST &&
+                    sourceHexCount == 1 && distance <= 2)
+                    continue;
+                if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_WEST &&
+                    sourceHexCount == 0 && distance == 1)
+                    continue;
+                if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_EAST &&
+                    sourceHexCount == 0 && distance == 1)
+                    continue;
+                if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_EAST &&
+                    sourceHexCount == 1 && distance <= 2)
+                    continue;
+                hex = sourceHexIndex;
+                for (int hexCount = 0; hexCount < distance;
+                     hexCount++) {
+                    hex = GetAdjacentCellIndexNoArmy(hex, dir);
+                    if (ValidHex(hex) && !InInvisibleColumn(hex) &&
+                        source->CanFit(hex, 0, NULL)) {
+                        AddArmy(currControl, source->armyType,
+                                source->numTroops, hex,
+                                creatureClone, 0);
+                        army* mirror = cell[hex].get_army();
+                        mirror->sMonInfo.attributes |= creatureSummoned;
+                        mirror->iRoundsLeftBeforeVanish =
+                            Heroes[currControl]->GetSpellDurationBonus()
+                            + iSideSpellPower[currControl];
+                        source->iMirrorDestIndex = mirror->index;
+                        mirror->iMirrorSourceIndex = source->index;
+                        long dx = cell[source->gridIndex].refX
+                            - cell[mirror->gridIndex].refX;
+                        long dy = cell[source->gridIndex].refY
+                            - cell[mirror->gridIndex].refY;
+                        ResetLimitCreature();
+                        MarkCreatureEffect(cell[hex].armyGroup,
+                                           cell[hex].armyIndex);
+                        MarkCreatureEffect(cell[targetIndex].armyGroup,
+                                           cell[targetIndex].armyIndex);
+                        ComputeMaxExtent();
+                        for (int frame = 0; frame < 16; frame++) {
+                            mirror->xSpecialMod = dx * (16 - frame) / 16;
+                            mirror->ySpecialMod = dy * (16 - frame) / 16;
+                            DrawFrame(true, true, false, 50, true, true);
                         }
+                        mirror->xSpecialMod = 0;
+                        mirror->ySpecialMod = 0;
+                        UpdateGrid(0, 1);
+                        DrawFrame(true, false, false, 0, true, false);
+                        return;
                     }
                 }
             }
