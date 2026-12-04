@@ -161,29 +161,22 @@ void DeleteAnimHeaders();      // 0x598440
 // record itself is defined once, above, next to SoundHeaderStruct).
 SIZE(VideoHeaderStruct, 0x2c);
 
-// smackmgr.cpp owns the DATA claims on the three directory pointers; this
-// is the third of them plus the shared entry count EarlySetup and the
-// loader both read.
-DATA(0x0069fe2c) extern VideoHeaderStruct* g_videoHeader3;
-extern int g_videoCount3;
-
-// ...and the other two thirds of the same trio, plus the three archive
-// handles they index. binkmanager.obj's GetBinkFilePtr (0x44d5a0) is the
-// second reader of all nine: it is OpenSmackerTrack's twin and walks the
-// identical directory priority order with '.bik' in place of '.smk'.
-// Definitions and DATA claims stay in src/smackmgr.cpp.
-extern VideoHeaderStruct* g_videoHeader1;
-extern VideoHeaderStruct* g_videoHeader2;
-extern int g_videoCount1;
-extern int g_videoCount2;
+// EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
+// and OpenSmackerTrack also search the installed and expansion directories.
+DATA(0x0069fe2c) extern VideoHeaderStruct* g_discVideoHeaders;
+extern int g_discVideoEntryCount;
+extern VideoHeaderStruct* g_expansionVideoHeaders;
+extern VideoHeaderStruct* g_installedVideoHeaders;
+extern int g_expansionVideoEntryCount;
+extern int g_installedVideoEntryCount;
 // Spelt `void*` and not `HANDLE`: this header pulls in no windows.h of its
 // own and several of its sixteen consumers include it first. HANDLE is a
 // typedef of void* either side of winnt.h's STRICT switch, so the definitions
 // in src/smackmgr.cpp and src/resourcemanager.cpp keep their HANDLE
 // spelling and the types agree.
-extern void* g_videoFile1;
-extern void* g_videoFile2;
-extern void* g_videoFile3;
+extern void* g_expansionVideoFile;
+extern void* g_installedVideoFile;
+extern void* g_discVideoFile;
 
 // Archive state populated by the sound loader; ResourceManager binds each
 // header/count/handle trio in its startup descriptor table.

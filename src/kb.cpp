@@ -535,14 +535,14 @@ int EarlySetup()
 
         i = 0;
         while (1) {
-            if (i >= g_videoCount3) {
+            if (i >= g_discVideoEntryCount) {
                 i = 0;
                 while (1) {
-                    if (i >= g_videoCount3) {
+                    if (i >= g_discVideoEntryCount) {
                         g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
                         break;
                     }
-                    if (!strcmpi(g_videoHeader3[i].m_name,
+                    if (!strcmpi(g_discVideoHeaders[i].m_name,
                                   DATA_COMPGEN(0x0067f5e0, expansionOneVideoName,
                                       "h3abab1.smk"))) {
                         g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
@@ -552,7 +552,7 @@ int EarlySetup()
                 }
                 break;
             }
-            if (!strcmpi(g_videoHeader3[i].m_name,
+            if (!strcmpi(g_discVideoHeaders[i].m_name,
                           DATA_COMPGEN(0x0067f5ec, expansionTwoVideoName,
                               "h3x2_rne1.smk")))
                 break;

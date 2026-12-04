@@ -48,8 +48,8 @@ g_gameResultCampaignMapScored	no-native-counterpart		oldmain stores immediate 2 
 g_setupPlayerPosComputer	no-native-counterpart		game::InitNewGame loads immediate 10 into BL at 0x51368c for the computer seat in SGameSetupOptions::playerPos, outside the eight human seat ordinals.
 g_saveVersionTownNameString	no-native-counterpart		town::load compares the save revision with immediate 25 at 0x5bcf54 to select the length-prefixed name reader.
 g_townNameFixedLength	no-native-counterpart		In the older save arm of town::load, 0x5bd03b pushes immediate 13 as the byte count for the fixed-width town name.
-g_townCombatBackgrounds	ambiguous	
-g_magicTerrainCombatBackgrounds	ambiguous	
+g_townCombatBackgrounds	proven	SiegeBkgNames	DC GetBackgroundName indexes SiegeBkgNames by the defending town. Retail uses 0x63d2a0, now a local static.
+g_magicTerrainCombatBackgrounds	no-native-counterpart		Complete GetBackgroundName indexes its added 0x63d2c8 table by magic terrain. DC branches only to SiegeBkgNames and CombatBkgNames.
 g_terrainCombatBackgrounds	proven	CombatBkgNames
 g_boatBlockedHexes	proven	blocked_hexes
 g_creatureGenerator1Types	no-compatible-dc-ref	
@@ -88,15 +88,15 @@ g_slayerSpecialtyBonus	proven	slayer_bonus
 g_aszUpgradeIcons	no-compatible-dc-ref	
 g_aszUpgradeAllIcons	no-compatible-dc-ref	
 g_afUpgradeCostFactor	proven	?hill_fort_discount@@3QBMB
-g_town0Buildings	no-native-counterpart	
-g_town1Buildings	no-native-counterpart	
-g_town2Buildings	no-native-counterpart	
-g_town3Buildings	ambiguous	
-g_town4Buildings	no-native-counterpart	
-g_town5Buildings	no-native-counterpart	
-g_town6Buildings	no-native-counterpart	
-g_town7Buildings	no-native-counterpart	
-g_town8Buildings	no-native-counterpart	
+g_castleBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1734 to create_requirement_masks for the Castle mask at town index 0.
+g_rampartBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b18d8 to create_requirement_masks for the Rampart mask at town index 1.
+g_towerBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1a98 to create_requirement_masks for the Tower mask at town index 2.
+g_infernoBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1c54 to create_requirement_masks for the Inferno mask at town index 3.
+g_necropolisBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1e18 to create_requirement_masks for the Necropolis mask at town index 4.
+g_dungeonBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1fd0 to create_requirement_masks for the Dungeon mask at town index 5.
+g_strongholdBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b2184 to create_requirement_masks for the Stronghold mask at town index 6.
+g_fortressBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b2324 to create_requirement_masks for the Fortress mask at town index 7.
+g_confluxBuildingRequirements	no-native-counterpart		Complete adds Conflux at town index 8. The DC create_building_masks ends after Fortress (dc 0xdc5a6).
 g_commonIncludeList	no-compatible-dc-ref	
 g_town0IncludeList	no-native-counterpart	
 g_town1IncludeList	no-native-counterpart	
@@ -481,9 +481,9 @@ g_leftRightSave	no-compatible-dc-ref
 g_campaignBriefFlashTime	proven	flashTime
 g_campaignBriefPlayerSlot	proven	playerSlot	UpdateAllyEnemyFlags uses playerSlot when testing teams. Its currentTerritory indexes the scenario separately.
 g_campaignBriefReady	proven	bSetupFlash	Both campaign constructors set the latch after Select and SetPointer; CampaignBriefHandler tests and clears it to initialize the flash timer.
-g_campaignBriefViewFromGame	ambiguous	
-g_campaignBriefFlashLeft	ambiguous	
-g_campaignWindow	ambiguous	
+g_campaignBriefViewFromGame	counterpart-unnamed		TCampaignBrief stores its bViewFromGame argument at unnamed DC 0x1bb038 (store dc 0x59528). bSetupFlash is written separately.
+g_campaignBriefFlashLeft	proven	flashLeft	The brief timer initializes the local flashLeft to six, then decrements it to stop flashing. currentTerritory is a separate selection index.
+g_campaignWindow	counterpart-unnamed		TCampaignWindow stores this at unnamed DC 0x1e17a0 (dc 0x5b5b4..0x5b5b8), also read by CampaignWindowHandler. CampaignSmacks contains the preview descriptors.
 g_castleWindow	no-compatible-dc-ref	
 g_castleBuildOrder	no-compatible-dc-ref	
 g_combatOptionsWindow	no-compatible-dc-ref	
@@ -516,7 +516,7 @@ g_heroScreenArmyStripLive	proven	?divideStatus@@3HA
 g_heroScreenHeroId	proven	iOrigHeroViewID	HeroView stores the entry hero ID into iOrigHeroViewID before initializing holding_artifact. The player roster index is computed later by FindHero.
 g_ballisticsTraits	no-compatible-dc-ref	
 g_heroScreenWindow	proven	?heroWin@@3PAVTHeroScreenWindow@@A
-g_heroScreenHeroPosition	ambiguous	
+g_heroScreenHeroPosition	counterpart-unnamed		HeroView stores playerData::FindHero’s roster index at unnamed DC 0x1e5b2c (dc 0xd2f4e..0xd2f54). iOrigHeroViewID stores the hero ID separately.
 g_heroScreenDraggedArtifact	proven	?holding_artifact@@3Utype_artifact@@A
 g_heroScreenNoDismiss	proven	?gbNoDismiss@@3HA
 g_stablesMovementBonus	proven	?stables_bonus@@3JA
@@ -527,7 +527,7 @@ g_highScoreWindow	no-compatible-dc-ref
 g_videoGameState	no-compatible-dc-ref	
 g_gameContextFeatures	no-compatible-dc-ref	
 g_normalDialogSelection	no-compatible-dc-ref	
-g_gameSelectBack	ambiguous	
+g_gameSelectBack	no-native-counterpart		Windows oldMainMenu loads GamSelBk.pcx into 0x699518 beside mainBack at 0x699514 (mainmenu.pcx). DC has only mainBack.
 g_cdRomErr	no-compatible-dc-ref	
 g_runStartEventsOnEntry	no-compatible-dc-ref	
 g_inCheckEndGame	proven	__inside__
@@ -574,7 +574,7 @@ g_lastDynamicTop	proven	?iLastDynamicTop@@3HA
 g_overviewSlider	no-compatible-dc-ref	
 g_overviewFlaggableTop	no-compatible-dc-ref	
 g_lastDynamicType	proven	?iLastDynamicType@@3HA
-g_overviewHeroIds	ambiguous	
+g_overviewHeroIds	counterpart-unnamed		DC game::Overview writes each local hero ID to 0x1e91c0 at dc 0x107060..0x10706c. giOverviewItems supplies its index and separately counts towns.
 g_overviewHeroArtifactPage	no-compatible-dc-ref	
 g_overviewItemCount	proven	?iOverviewItems@@3HA
 g_overWin	no-compatible-dc-ref	
@@ -623,7 +623,7 @@ g_turnDurationTextResource	proven	TurnDurationText	The duration loader populates
 g_startingHeroOverrides	proven	?playerHeroFaces@@3PAW4THeroID@@A
 g_turnDurationText	proven	TurnDurations	The duration loader populates eleven TurnDurations rows from TurnDurationText; both are named native objects.
 g_victoryConditionDesc	proven	VictoryText	The selected-scenario initialization copies text-resource rows: LCDescriptions supplies LossText and VCDescriptions supplies VictoryText.
-g_singleSelectionWindow	ambiguous	
+g_singleSelectionWindow	counterpart-unnamed		DC SliderChatWindow loads its TSingleSelectionWindow receiver from unnamed 0x1e9d48 at dc 0x130364. The same pointer feeds CNewPlayerUpdateProc::HandleRequests.
 g_lossConditionText	proven	LCDescriptions	The selected-scenario initialization copies text-resource rows: LCDescriptions supplies LossText and VCDescriptions supplies VictoryText.
 g_newMapStartingBonus	proven	?ArtifactGoldResource@@3PAHA
 g_lossConditionDesc	proven	LossText	The selected-scenario initialization copies text-resource rows: LCDescriptions supplies LossText and VCDescriptions supplies VictoryText.
@@ -637,24 +637,24 @@ g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
 g_leftRightSave	proven	iLeftRightSave
 g_redBits	no-compatible-dc-ref	
 g_redShift	no-compatible-dc-ref	
-g_videoHeader2	ambiguous	
-g_videoCount1	no-compatible-dc-ref	
+g_installedVideoHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for Video.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
+g_expansionVideoEntryCount	no-native-counterpart		Windows LoadAnimHeaders (0x598210) reads the directory count for h3ab_ahd.vid. DC has only the two base-game directories.
 g_blueShift	no-compatible-dc-ref	
 g_smackNum	no-native-counterpart	
 g_updateScreen	no-compatible-dc-ref	
 g_needsUpdate	no-compatible-dc-ref	
 g_playingSmack	no-compatible-dc-ref	
-g_videoHeader1	ambiguous	
-g_videoHeader3	ambiguous	
+g_expansionVideoHeaders	no-native-counterpart		Windows LoadAnimHeaders (0x598210) allocates the directory for h3ab_ahd.vid. DC has only the two base-game directories.
+g_discVideoHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for the selected drive’s heroes3.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
 g_greenBits	no-compatible-dc-ref	
-g_videoCount2	no-compatible-dc-ref	
+g_installedVideoEntryCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_blueBits	no-compatible-dc-ref	
-g_videoCount3	no-compatible-dc-ref	
+g_discVideoEntryCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_greenShift	no-compatible-dc-ref	
 g_videoPauseCount	no-compatible-dc-ref	
-g_videoFile1	no-compatible-dc-ref	
-g_videoFile2	no-compatible-dc-ref	
-g_videoFile3	no-compatible-dc-ref	
+g_expansionVideoFile	no-native-counterpart		Windows LoadAnimHeaders (0x598210) returns the handle for h3ab_ahd.vid. DC has only the two base-game directories.
+g_installedVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
+g_discVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_insideNextFrame	no-compatible-dc-ref	
 g_smackSound	no-native-counterpart	
 g_playingSmacker	no-compatible-dc-ref	
@@ -692,7 +692,7 @@ g_directions	proven	?cDirections@@3PAPBDA
 g_campaignDialog	proven	cCampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
 g_rumourTerrainDescriptions	proven	?cRumourTerrainDescriptions@@3PAPBDA
 g_generalText	proven	?GameText@@3PBVTTextResource@@B
-g_moatDamageMessages	ambiguous	
+g_moatDamageMessages	no-compatible-dc-ref		Only the fill and Windows 0x469ecc reference 0x6a5d60. The moat damage handler indexes it by the defending town. gBorderGuardColors is the separate eight-color table.
 g_townCommand	proven	?cTownCommand@@3PAPBDA
 g_tavernInfo	proven	?cTavernInfo@@3PAPBDA
 g_campaignDialogResource	proven	CampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.

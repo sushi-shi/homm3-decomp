@@ -71,45 +71,45 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     strcat(name, DATA_COMPGEN(0x00660b98, binkFileExtension, ".bik"));
 
     if (g_videoGameState == GAME_CONTEXT_AB) {
-        for (i = 0; i < g_videoCount1; i++) {
-            if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
-                SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
+        for (i = 0; i < g_expansionVideoEntryCount; i++) {
+            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
-                return BinkOpen(static_cast<const char*>(g_videoFile1),
+                return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
                     binkOptions | BINKFILEHANDLE);
             }
         }
     }
 
-    for (i = 0; i < g_videoCount2; i++) {
-        if (strcmpi(g_videoHeader2[i].m_name, name) == 0) {
-            SetFilePointer(g_videoFile2, g_videoHeader2[i].m_offset, NULL, FILE_BEGIN);
+    for (i = 0; i < g_installedVideoEntryCount; i++) {
+        if (strcmpi(g_installedVideoHeaders[i].m_name, name) == 0) {
+            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].m_offset, NULL, FILE_BEGIN);
             gpSoundManager->service_sounds();
-            return BinkOpen(static_cast<const char*>(g_videoFile2),
+            return BinkOpen(static_cast<const char*>(g_installedVideoFile),
                 binkOptions | BINKFILEHANDLE);
         }
     }
 
-    if (g_videoFile3) {
-        for (i = 0; i < g_videoCount3; i++) {
-            if (strcmpi(g_videoHeader3[i].m_name, name) == 0) {
-                SetFilePointer(g_videoFile3, g_videoHeader3[i].m_offset, NULL,
+    if (g_discVideoFile) {
+        for (i = 0; i < g_discVideoEntryCount; i++) {
+            if (strcmpi(g_discVideoHeaders[i].m_name, name) == 0) {
+                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].m_offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
-                return BinkOpen(static_cast<const char*>(g_videoFile3),
+                return BinkOpen(static_cast<const char*>(g_discVideoFile),
                     binkOptions | BINKFILEHANDLE);
             }
         }
     }
 
     if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
-        for (i = 0; i < g_videoCount1; i++) {
-            if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
-                SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
+        for (i = 0; i < g_expansionVideoEntryCount; i++) {
+            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
-                return BinkOpen(static_cast<const char*>(g_videoFile1),
+                return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
                     binkOptions | BINKFILEHANDLE);
             }
         }

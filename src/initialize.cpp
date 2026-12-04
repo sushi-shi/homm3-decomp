@@ -18,7 +18,7 @@ void initialize_game_data();
 // bitNumber slot space; every value below is the retail .rdata run
 // 0x63ec80..0x63fe10 verbatim.
 DATA(0x0063ec80)
-static const int g_town0Buildings[] = {
+static const int g_castleBuildingRequirements[] = {
     0, -1, 1, 0, -1, 2, 1, -1, 3, 2, -1, 6, -1, 5, -1, 22, 5, -1, 14, -1,
     15, 14, -1, 16, -1, 17, 6, -1, 7, -1, 8, 7, -1, 9, 8, -1, 11, 5, -1,
     12, 11, 16, 0, 14, -1, 13, 12, 9, -1, 30, 7, -1, 37, 30, -1, 31, 30, -1,
@@ -29,7 +29,7 @@ static const int g_town0Buildings[] = {
 };
 
 DATA(0x0063ee24)
-static const int g_town1Buildings[] = {
+static const int g_rampartBuildingRequirements[] = {
     7, -1, 8, 7, -1, 9, 8, -1, 5, -1, 16, -1, 14, -1, 15, 14, -1, 0, -1,
     1, 0, -1, 2, 1, -1, 3, 2, -1, 4, 3, -1, 17, -1, 21, 17, -1, 11, 5, -1,
     12, 11, 0, 16, 14, -1, 13, 12, 9, -1, 30, 7, -1, 37, 30, -1, 31, 30, -1,
@@ -40,7 +40,7 @@ static const int g_town1Buildings[] = {
 };
 
 DATA(0x0063efe4)
-static const int g_town2Buildings[] = {
+static const int g_towerBuildingRequirements[] = {
     7, -1, 21, 7, -1, 8, 7, -1, 9, 8, -1, 0, -1, 22, 0, -1, 23, 0, -1,
     1, 0, -1, 2, 1, -1, 3, 2, -1, 4, 3, -1, 5, -1, 16, -1, 14, -1, 15, 14, -1,
     17, 14, -1, 11, 5, -1, 12, 11, 14, 16, 0, -1, 13, 12, 9, -1, 30, 7, -1,
@@ -51,7 +51,7 @@ static const int g_town2Buildings[] = {
 };
 
 DATA(0x0063f1a0)
-static const int g_town3Buildings[] = {
+static const int g_infernoBuildingRequirements[] = {
     7, -1, 21, 7, -1, 8, 7, -1, 22, 8, -1, 9, 8, -1, 5, -1, 16, -1, 14, -1,
     15, 14, -1, 0, -1, 23, 0, -1, 1, 0, -1, 2, 1, -1, 3, 2, -1, 4, 3, -1,
     11, 5, -1, 12, 11, 16, 14, 0, -1, 13, 12, 9, -1, 30, 7, -1, 18, 30, -1,
@@ -62,7 +62,7 @@ static const int g_town3Buildings[] = {
 };
 
 DATA(0x0063f364)
-static const int g_town4Buildings[] = {
+static const int g_necropolisBuildingRequirements[] = {
     7, -1, 17, 7, -1, 8, 7, -1, 9, 8, -1, 5, -1, 16, -1, 14, -1, 15, 14, -1,
     6, -1, 0, -1, 21, 0, -1, 1, 0, -1, 2, 1, -1, 3, 2, -1, 4, 3, -1,
     11, 5, -1, 12, 11, 14, 16, 0, -1, 13, 12, 9, -1, 30, 7, -1, 22, 30, -1,
@@ -73,7 +73,7 @@ static const int g_town4Buildings[] = {
 };
 
 DATA(0x0063f51c)
-static const int g_town5Buildings[] = {
+static const int g_dungeonBuildingRequirements[] = {
     7, -1, 8, 7, -1, 9, 8, -1, 22, -1, 23, -1, 5, -1, 16, -1, 14, -1,
     15, 14, -1, 17, 14, -1, 0, -1, 21, 0, -1, 1, 0, -1, 2, 1, -1, 3, 2, -1,
     4, 3, -1, 11, 5, -1, 12, 11, 16, 14, 0, -1, 13, 12, 9, -1, 30, 7, -1,
@@ -84,7 +84,7 @@ static const int g_town5Buildings[] = {
 };
 
 DATA(0x0063f6d0)
-static const int g_town6Buildings[] = {
+static const int g_strongholdBuildingRequirements[] = {
     7, -1, 17, 7, -1, 23, 7, -1, 8, 7, -1, 9, 8, -1, 5, -1, 16, -1,
     22, 16, -1, 14, -1, 15, 14, -1, 21, 14, -1, 0, -1, 1, 0, -1, 2, 1, -1,
     11, 5, -1, 12, 11, 0, 14, 16, -1, 13, 12, 9, -1, 30, 7, -1, 18, 30, -1,
@@ -95,7 +95,7 @@ static const int g_town6Buildings[] = {
 };
 
 DATA(0x0063f870)
-static const int g_town7Buildings[] = {
+static const int g_fortressBuildingRequirements[] = {
     7, -1, 21, 7, -1, 22, 21, -1, 8, 7, -1, 9, 8, -1, 5, -1, 16, -1, 14, -1,
     15, 14, -1, 0, -1, 1, 0, -1, 2, 1, -1, 11, 5, -1, 17, 11, 21, -1,
     12, 11, 14, 16, 0, -1, 6, -1, 13, 12, 9, -1, 30, 7, -1, 18, 30, -1,
@@ -106,7 +106,7 @@ static const int g_town7Buildings[] = {
 };
 
 DATA(0x0063fa14)
-static const int g_town8Buildings[] = {
+static const int g_confluxBuildingRequirements[] = {
     7, -1, 8, 7, -1, 9, 8, -1, 6, -1, 5, -1, 16, -1, 14, -1, 15, 14, -1,
     17, 14, -1, 0, -1, 1, 0, -1, 2, 1, -1, 3, 2, -1, 4, 3, -1, 21, 0, -1,
     11, 5, -1, 12, 11, 14, 16, 0, -1, 13, 12, 9, -1, 30, 7, -1, 18, 30, -1,
@@ -261,24 +261,24 @@ DC_ADDRESS(0x0dc534, 0xe0)
 MAC_ADDRESS(0x10d8ec, 0xc4)
 static void create_building_masks()
 {
-    create_requirement_masks(g_town0Buildings, gHierarchyMask[0],
-                             gTownEligibleBuildMask[0]);
-    create_requirement_masks(g_town1Buildings, gHierarchyMask[1],
-                             gTownEligibleBuildMask[1]);
-    create_requirement_masks(g_town2Buildings, gHierarchyMask[2],
-                             gTownEligibleBuildMask[2]);
-    create_requirement_masks(g_town3Buildings, gHierarchyMask[3],
-                             gTownEligibleBuildMask[3]);
-    create_requirement_masks(g_town4Buildings, gHierarchyMask[4],
-                             gTownEligibleBuildMask[4]);
-    create_requirement_masks(g_town5Buildings, gHierarchyMask[5],
-                             gTownEligibleBuildMask[5]);
-    create_requirement_masks(g_town6Buildings, gHierarchyMask[6],
-                             gTownEligibleBuildMask[6]);
-    create_requirement_masks(g_town7Buildings, gHierarchyMask[7],
-                             gTownEligibleBuildMask[7]);
-    create_requirement_masks(g_town8Buildings, gHierarchyMask[8],
-                             gTownEligibleBuildMask[8]);
+    create_requirement_masks(g_castleBuildingRequirements, gHierarchyMask[TOWN_CASTLE],
+                             gTownEligibleBuildMask[TOWN_CASTLE]);
+    create_requirement_masks(g_rampartBuildingRequirements, gHierarchyMask[TOWN_RAMPART],
+                             gTownEligibleBuildMask[TOWN_RAMPART]);
+    create_requirement_masks(g_towerBuildingRequirements, gHierarchyMask[TOWN_TOWER],
+                             gTownEligibleBuildMask[TOWN_TOWER]);
+    create_requirement_masks(g_infernoBuildingRequirements, gHierarchyMask[TOWN_INFERNO],
+                             gTownEligibleBuildMask[TOWN_INFERNO]);
+    create_requirement_masks(g_necropolisBuildingRequirements, gHierarchyMask[TOWN_NECROPOLIS],
+                             gTownEligibleBuildMask[TOWN_NECROPOLIS]);
+    create_requirement_masks(g_dungeonBuildingRequirements, gHierarchyMask[TOWN_DUNGEON],
+                             gTownEligibleBuildMask[TOWN_DUNGEON]);
+    create_requirement_masks(g_strongholdBuildingRequirements, gHierarchyMask[TOWN_STRONGHOLD],
+                             gTownEligibleBuildMask[TOWN_STRONGHOLD]);
+    create_requirement_masks(g_fortressBuildingRequirements, gHierarchyMask[TOWN_FORTRESS],
+                             gTownEligibleBuildMask[TOWN_FORTRESS]);
+    create_requirement_masks(g_confluxBuildingRequirements, gHierarchyMask[TOWN_CONFLUX],
+                             gTownEligibleBuildMask[TOWN_CONFLUX]);
 }
 
 DC_ADDRESS(0x0dc614, 0x20)

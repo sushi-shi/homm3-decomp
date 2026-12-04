@@ -205,9 +205,9 @@ DATA(0x0069fdec) static unsigned char g_smackNum;
 // DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
 DATA(0x0069fe58) static int g_smackSound;
-DATA(0x0069fde4) int g_videoCount1;
-DATA(0x0069fe34) int g_videoCount2;
-DATA(0x0069fe3c) int g_videoCount3;
+DATA(0x0069fde4) int g_expansionVideoEntryCount;
+DATA(0x0069fe34) int g_installedVideoEntryCount;
+DATA(0x0069fe3c) int g_discVideoEntryCount;
 DATA(0x0069fddc) static int g_redShift;
 DATA(0x0069fdd8) static int g_redBits;
 DATA(0x0069fe40) static int g_greenShift;
@@ -215,17 +215,15 @@ DATA(0x0069fe30) static int g_greenBits;
 DATA(0x0069fde8) static int g_blueShift;
 DATA(0x0069fe38) static int g_blueBits;
 DATA(0x0069fe44) int g_videoPauseCount;
-DATA(0x0069fe48) HANDLE g_videoFile1;               // VideoShutDown's CloseHandle trio
-DATA(0x0069fe4c) HANDLE g_videoFile2;
-// The three archive directories the handles above index. LoadAnimHeaders
-// (0x598210) pairs them one for one - it stores 0x69fe2c right after opening
-// the file it puts in gVideoFile3, 0x69fe28 with gVideoFile1 and 0x69fde0
-// with gVideoFile2 - and DeleteAnimHeaders then frees them 3, 2, 1, exactly
-// the order VideoShutDown closes the handles in. Names provisional.
-DATA(0x0069fe50) HANDLE g_videoFile3;
-DATA(0x0069fde0) VideoHeaderStruct* g_videoHeader2;
-DATA(0x0069fe28) VideoHeaderStruct* g_videoHeader1;
-DATA(0x0069fe2c) VideoHeaderStruct* g_videoHeader3;
+DATA(0x0069fe48) HANDLE g_expansionVideoFile;               // VideoShutDown's CloseHandle trio
+DATA(0x0069fe4c) HANDLE g_installedVideoFile;
+// LoadAnimHeaders opens the selected drive's heroes3.vid, the expansion's
+// h3ab_ahd.vid and the installed Video.vid. Its three count reads and
+// directory allocations bind each of these handles to the matching rows.
+DATA(0x0069fe50) HANDLE g_discVideoFile;
+DATA(0x0069fde0) VideoHeaderStruct* g_installedVideoHeaders;
+DATA(0x0069fe28) VideoHeaderStruct* g_expansionVideoHeaders;
+DATA(0x0069fe2c) VideoHeaderStruct* g_discVideoHeaders;
 DATA(0x0069fe54) static int g_insideNextFrame;       // DC insideNextFrame: reentry latch
 DATA(0x0069fe5c) bool SmackManager::g_playingSmacker;   // SmackDoFrame is allowed
 
@@ -581,15 +579,15 @@ void VideoShutDown()
 {
     SmackManager::CloseSmacker();
     BinkManager::CloseBink();
-    if (g_videoFile3)
-        CloseHandle(g_videoFile3);
-    if (g_videoFile2)
-        CloseHandle(g_videoFile2);
-    if (g_videoFile1)
-        CloseHandle(g_videoFile1);
-    g_videoFile1 = NULL;
-    g_videoFile2 = NULL;
-    g_videoFile3 = NULL;
+    if (g_discVideoFile)
+        CloseHandle(g_discVideoFile);
+    if (g_installedVideoFile)
+        CloseHandle(g_installedVideoFile);
+    if (g_expansionVideoFile)
+        CloseHandle(g_expansionVideoFile);
+    g_expansionVideoFile = NULL;
+    g_installedVideoFile = NULL;
+    g_discVideoFile = NULL;
 }
 
 // The base archive's path on the drive the misc.obj install scan selected.
@@ -662,42 +660,42 @@ bool LoadAnimHeaders()
 {
     DWORD nread;
 
-    g_videoFile3 = CreateFileA(getDriveArchivePath().c_str(), GENERIC_READ,
+    g_discVideoFile = CreateFileA(getDriveArchivePath().c_str(), GENERIC_READ,
         FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_videoFile3 != INVALID_HANDLE_VALUE) {
-        ReadFile(g_videoFile3, &g_videoCount3, sizeof(g_videoCount3), &nread, NULL);
-        g_videoHeader3 = new VideoHeaderStruct[g_videoCount3 + 2];
-        ReadFile(g_videoFile3, g_videoHeader3, sizeof(VideoHeaderStruct) * g_videoCount3, &nread, NULL);
+    if (g_discVideoFile != INVALID_HANDLE_VALUE) {
+        ReadFile(g_discVideoFile, &g_discVideoEntryCount, sizeof(g_discVideoEntryCount), &nread, NULL);
+        g_discVideoHeaders = new VideoHeaderStruct[g_discVideoEntryCount + 2];
+        ReadFile(g_discVideoFile, g_discVideoHeaders, sizeof(VideoHeaderStruct) * g_discVideoEntryCount, &nread, NULL);
     } else {
-        g_videoFile3 = NULL;
+        g_discVideoFile = NULL;
     }
 
     if (g_videoGameState == GAME_CONTEXT_AB
         || g_videoGameState == GAME_CONTEXT_COMPLETE) {
-        g_videoFile1 = CreateFileA("data\\h3ab_ahd.vid", GENERIC_READ,
+        g_expansionVideoFile = CreateFileA("data\\h3ab_ahd.vid", GENERIC_READ,
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-        if (g_videoFile1 == INVALID_HANDLE_VALUE) {
+        if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
             MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
                 GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
             return false;
         }
-        ReadFile(g_videoFile1, &g_videoCount1, sizeof(g_videoCount1), &nread, NULL);
-        g_videoHeader1 = new VideoHeaderStruct[g_videoCount1 + 2];
-        ReadFile(g_videoFile1, g_videoHeader1, sizeof(VideoHeaderStruct) * g_videoCount1, &nread, NULL);
+        ReadFile(g_expansionVideoFile, &g_expansionVideoEntryCount, sizeof(g_expansionVideoEntryCount), &nread, NULL);
+        g_expansionVideoHeaders = new VideoHeaderStruct[g_expansionVideoEntryCount + 2];
+        ReadFile(g_expansionVideoFile, g_expansionVideoHeaders, sizeof(VideoHeaderStruct) * g_expansionVideoEntryCount, &nread, NULL);
     }
 
-    g_videoFile2 = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
+    g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_videoFile2 == INVALID_HANDLE_VALUE) {
+    if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
         MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
             GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
         return false;
     }
-    ReadFile(g_videoFile2, &g_videoCount2, sizeof(g_videoCount2), &nread, NULL);
-    g_videoHeader2 = new VideoHeaderStruct[g_videoCount2 + 2];
-    ReadFile(g_videoFile2, g_videoHeader2, sizeof(VideoHeaderStruct) * g_videoCount2, &nread, NULL);
+    ReadFile(g_installedVideoFile, &g_installedVideoEntryCount, sizeof(g_installedVideoEntryCount), &nread, NULL);
+    g_installedVideoHeaders = new VideoHeaderStruct[g_installedVideoEntryCount + 2];
+    ReadFile(g_installedVideoFile, g_installedVideoHeaders, sizeof(VideoHeaderStruct) * g_installedVideoEntryCount, &nread, NULL);
     return true;
 }
 
@@ -706,17 +704,17 @@ DC_ADDRESS(0x14ac6c, 0x32)
 MAC_ADDRESS(0x25f030, 0x88)
 void DeleteAnimHeaders()
 {
-    if (g_videoHeader3) {
-        delete[] g_videoHeader3;
-        g_videoHeader3 = NULL;
+    if (g_discVideoHeaders) {
+        delete[] g_discVideoHeaders;
+        g_discVideoHeaders = NULL;
     }
-    if (g_videoHeader2) {
-        delete[] g_videoHeader2;
-        g_videoHeader2 = NULL;
+    if (g_installedVideoHeaders) {
+        delete[] g_installedVideoHeaders;
+        g_installedVideoHeaders = NULL;
     }
-    if (g_videoHeader1) {
-        delete[] g_videoHeader1;
-        g_videoHeader1 = NULL;
+    if (g_expansionVideoHeaders) {
+        delete[] g_expansionVideoHeaders;
+        g_expansionVideoHeaders = NULL;
     }
 }
 
@@ -811,35 +809,35 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     strcat(name, ".smk");
 
     if (g_videoGameState == GAME_CONTEXT_AB) {
-        for (i = 0; i < g_videoCount1; i++) {
-            if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
+        for (i = 0; i < g_expansionVideoEntryCount; i++) {
+            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
                     FILE_BEGIN);
-                return SmackOpen(static_cast<const char*>(g_videoFile1),
+                return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }
         }
     }
 
-    for (i = 0; i < g_videoCount2; i++) {
-        if (strcmpi(g_videoHeader2[i].m_name, name) == 0) {
+    for (i = 0; i < g_installedVideoEntryCount; i++) {
+        if (strcmpi(g_installedVideoHeaders[i].m_name, name) == 0) {
             gpSoundManager->service_sounds();
-            SetFilePointer(g_videoFile2, g_videoHeader2[i].m_offset, NULL, FILE_BEGIN);
-            return SmackOpen(static_cast<const char*>(g_videoFile2),
+            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].m_offset, NULL, FILE_BEGIN);
+            return SmackOpen(static_cast<const char*>(g_installedVideoFile),
                 flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
         }
     }
 
-    if (g_videoFile3) {
-        for (i = 0; i < g_videoCount3; i++) {
-            if (strcmpi(g_videoHeader3[i].m_name, name) == 0) {
+    if (g_discVideoFile) {
+        for (i = 0; i < g_discVideoEntryCount; i++) {
+            if (strcmpi(g_discVideoHeaders[i].m_name, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_videoFile3, g_videoHeader3[i].m_offset, NULL,
+                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].m_offset, NULL,
                     FILE_BEGIN);
-                return SmackOpen(static_cast<const char*>(g_videoFile3),
+                return SmackOpen(static_cast<const char*>(g_discVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }
@@ -847,12 +845,12 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     }
 
     if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
-        for (i = 0; i < g_videoCount1; i++) {
-            if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
+        for (i = 0; i < g_expansionVideoEntryCount; i++) {
+            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
                     FILE_BEGIN);
-                return SmackOpen(static_cast<const char*>(g_videoFile1),
+                return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }
