@@ -483,12 +483,6 @@ void TViewArmyWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
-// The widget id the rollover strip was last built for, so a mouse move
-// that stays inside one widget costs nothing. This TU's own .data cell,
-// sitting immediately in front of its string literal pool (0x68c664 is
-// "Box46x32.pcx") and initialised to -1 in the image.
-DATA(0x0068c660) static int g_lastViewArmyHoverId = -1;
-
 // The popup's whole input surface, in three arms over one message:
 // right-click help, the three action buttons, and the rollover strip -
 // with the creature sprite's animation step as the unconditional tail.
@@ -508,6 +502,8 @@ DC_ADDRESS(0x191804, 0x604)
 MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
 int TViewArmyWindow::WindowHandler(message& msg)
 {
+    DATA(0x0068c660) static int lastIMHoverID = -1;
+
     unsigned char exitFlag;
     PollSound();
 
@@ -602,9 +598,9 @@ int TViewArmyWindow::WindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != g_lastViewArmyHoverId) {
+        if (hoverID != lastIMHoverID) {
             const char* rollover = "";
-            g_lastViewArmyHoverId = hoverID;
+            lastIMHoverID = hoverID;
             if (hoverID != -1) {
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);

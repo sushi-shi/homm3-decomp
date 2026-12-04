@@ -107,8 +107,6 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
 // and rows 22/24 for the slider and cancel button. InitializeHelpText
 // fills the canonical 25-row table at 0x6a6570.
 
-const long g_dplayErrorUserCancel = DPERR_USERCANCEL;
-
 // The sole retail read at 0x50fade promotes the DirectPlay session from the
 // mandatory migrate-host flag to migrate-host|keep-alive. Dreamcast original:
 // gbKeepAlive, an external bool of multiplayerwindow.obj (`?gbKeepAlive@@3_NA`).
@@ -1064,7 +1062,7 @@ bool TMultiPlayerWindow::OnDirectHost()
 
     if (!HostSession(GameText->GetText(GENERAL_TEXT_SERIAL_SESSION), NULL)) {
         ShowCursor(0);
-        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog(
                 GameText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1234,7 +1232,7 @@ DC_ADDRESS(0x1011b8, 0x1bc)
 bool TMultiPlayerWindow::OnModemJoin()
 {
     if (!InitRemote(MP_MODEM, NULL, NULL)) {
-        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog(
                 GameText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1247,7 +1245,7 @@ bool TMultiPlayerWindow::OnModemJoin()
         pDPlay->EnumSessions(
             pSessions, 0,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
-        if (pDPlay->GetLastError() == g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() == DPERR_USERCANCEL)
             break;
         if (!retry)
             gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -1258,7 +1256,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 
     if (!pSessions->GetCount()) {
         ShowCursor(0);
-        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog(
                 GameText->GetText(GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1269,7 +1267,7 @@ bool TMultiPlayerWindow::OnModemJoin()
     CDPlaySession* session = pSessions->Get(0);
     Sleep(1000);
     if (!JoinSession(session, NULL)) {
-        if (pDPlay->GetLastError() != g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog(
                 GameText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1295,7 +1293,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         unsigned char enumFailed = !pDPlay->EnumSessions(
             pSessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
-        if (pDPlay->GetLastError() == g_dplayErrorUserCancel)
+        if (pDPlay->GetLastError() == DPERR_USERCANCEL)
             break;
         if (enumFailed)
             break;

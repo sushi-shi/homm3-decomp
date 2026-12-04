@@ -48,15 +48,6 @@ DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
 // Complete's sole two references are both in WindowHandler.
 DATA(0x00684b4c) static int g_lastImHoverId = -1;
 
-// Dreamcast names this table `level_sprites`; the retail .rdata relocation
-// run at 0x641d94 fixes both its order and its four literals.
-DATA(0x00641d94) static const char* const level_sprites[] = {
-    DATA_COMPGEN(0x00684b74, spellLevelAirSprite, "SPLEVA.def"),
-    DATA_COMPGEN(0x00684b68, spellLevelFireSprite, "SPLEVF.def"),
-    DATA_COMPGEN(0x00684b5c, spellLevelWaterSprite, "SPLEVW.def"),
-    DATA_COMPGEN(0x00684b50, spellLevelEarthSprite, "SPLEVE.def")
-};
-
 // Complete indexes this four-pointer table directly, unlike the pointer
 // form attested for Dreamcast's gSecondarySkillLevels.
 // The positive mastery branch reads the three abbreviated labels owned by
@@ -105,9 +96,9 @@ static const char* get_level_string(SpellID spell)
     // Retail: construction guard 0x6a34dc and the five label pointers at
     // 0x6a34f8 (stored by the inlined copies in get_spell_description and
     // GotoPage, indexed by get_spell_description).
-    DATA_COMPGEN_GUARD(0x006a34dc, levelStringsGuard, levelStrings)
+    DATA_COMPGEN_GUARD(0x006a34dc, levelStringsGuard, level_strings)
     DATA(0x006a34f8)
-    static const char* levelStrings[] = {
+    static const char* level_strings[] = {
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_ONE_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_TWO_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_THREE_LABEL],
@@ -119,7 +110,7 @@ static const char* get_level_string(SpellID spell)
     // Binding it keeps get_spell_description's return copy calling _Tidy as
     // retail does; folded back into the subscript, that _Tidy expands.
     int index = akSpellTraits[spell].m_level - 1;
-    return levelStrings[index];
+    return level_strings[index];
 }
 
 // E:\gamedcs\spellbookwindow.cpp:128
@@ -402,6 +393,13 @@ DC_ADDRESS(0x14c904, 0x50c)
 MAC_ADDRESS(0x18c5d8, 0x5c4)
 void TSpellbookWindow::GotoPage(int page)
 {
+    DATA(0x00641d94) static const char* const level_sprites[] = {
+        DATA_COMPGEN(0x00684b74, spellLevelAirSprite, "SPLEVA.def"),
+        DATA_COMPGEN(0x00684b68, spellLevelFireSprite, "SPLEVF.def"),
+        DATA_COMPGEN(0x00684b5c, spellLevelWaterSprite, "SPLEVW.def"),
+        DATA_COMPGEN(0x00684b50, spellLevelEarthSprite, "SPLEVE.def")
+    };
+
     if (page < 0)
         return;
 
@@ -568,9 +566,6 @@ int TSpellbookWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-DATA(0x00641da4) static const int g_schoolToTab[] = {0, 2, 3, 1, 4};
-DATA(0x00641db8) static const int g_tabToSchool[] = {0, 3, 1, 2, 4};
-
 // E:\gamedcs\spellbookwindow.cpp:755
 // The widget dispatch (spells, schools, combat, adventure, previous, next,
 // cancel), real exit flag, mana-ok SpellMap re-subscript, and rollover
@@ -583,6 +578,10 @@ DC_ADDRESS(0x14cecc, 0x3c2)
 MAC_ADDRESS(0x18cdb8, 0xaa0)  // anchor-callee: calls GotoPage/get_spell_description/GetManaCost/SetIconFrame, msg jump-table, ret 4; absorbs inlined DisplayNewSchool+convertID2HelpID;
 int TSpellbookWindow::WindowHandler(message& msg)
 {
+    DATA(0x00641da4) static const int tab_map[] = {0, 2, 3, 1, 4};
+
+    DATA(0x00641db8) static const int tab_id_offset_map[] = {0, 3, 1, 2, 4};
+
     int exitFlag = 0;
     int handled = CAdvPopup::WindowHandler(msg);
     if (handled)
@@ -631,19 +630,19 @@ int TSpellbookWindow::WindowHandler(message& msg)
 
         case KEYCODE_KP_8: { // up
             int schoolPosition = GetPositionFromSchool(School);
-            int tab = g_schoolToTab[schoolPosition] - 1;
+            int tab = tab_map[schoolPosition] - 1;
             if (tab < 0)
                 tab = 4;
-            DisplayNewSchool(g_tabToSchool[tab]);
+            DisplayNewSchool(tab_id_offset_map[tab]);
             break;
         }
 
         case KEYCODE_KP_2: { // down
             int schoolPosition = GetPositionFromSchool(School);
-            int tab = g_schoolToTab[schoolPosition] + 1;
+            int tab = tab_map[schoolPosition] + 1;
             if (tab >= 5)
                 tab = 0;
-            DisplayNewSchool(g_tabToSchool[tab]);
+            DisplayNewSchool(tab_id_offset_map[tab]);
             break;
         }
 

@@ -1152,16 +1152,14 @@ DATA(0x0069fda0) unsigned char notifyNoSaved;
 DATA(0x0069fda4) int g_wasHuman[kNumPlayers];
 // DC's `campaignMode` byte survives as this Complete cell.  The
 // selected campaign row forces the unlimited (10) duration after transfer.
-DATA(0x0069fd90) bool g_selectionCampaignMode;
+DATA(0x0069fd90) bool campaignMode;
 // Descriptive name: list population, scrolling and slider resolution use
 // this row count (18 normally, 16 in the alternate layout).
 DATA(0x0069fdc8) static int g_scenarioListVisibleRows;
 // Dreamcast's handler declares a second static lastIMHoverID; retail keeps
-// its -1 cell directly before the one below, and no code reads it. The
+// its -1 cell directly before the handler's live hover ID; no code reads it. The
 // distinct file-scope name is invented.
 DATA(0x0068346c) static int g_otherImHoverId = -1;
-// Original DC lastIMHoverID; tracks the hovered hero-face row.
-DATA(0x00683470) static int g_lastImHoverId = -1;
 
 // E:\gamedcs\singleselectionwindow.cpp:773
 class CBadVersionMsg : public CNetMsg {
@@ -2020,7 +2018,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 {
     StartMouseThread();
 
-    g_selectionCampaignMode = (gpWindowManager->dialogReturn
+    campaignMode = (gpWindowManager->dialogReturn
                         == SINGLE_SELECTION_LAUNCHED_FROM_CAMPAIGN
                     || gbInCampaign != 0);
     g_singleSelectionWindow = this;
@@ -3989,7 +3987,7 @@ int TSingleSelectionWindow::GetFileSpecNbr()
             return 3;
         return 4;
     }
-    return (loadMode || saveGameMode) + g_selectionCampaignMode;
+    return (loadMode || saveGameMode) + campaignMode;
 }
 
 // Mac retains this helper as guarded returns; retail inlines it in
@@ -4249,7 +4247,7 @@ void TSingleSelectionWindow::UpdateGameVars()
     GameSelectionHeadersStruct& selected = SelectionHeaders[currentMap];
     applyHeaderToGame(&selected);
 
-    if (g_selectionCampaignMode)
+    if (campaignMode)
         gpGame->sSetup.turnDuration = 10;
 
     // Retail inlines less of applyHeaderToGame than this model: both random-
@@ -6114,6 +6112,8 @@ DC_ADDRESS(0x13ebc0, 0xb86)
 MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandler override; cf sibling THeroScreenWindow slot9 WindowHandler) + fingerprint w2.43
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
+    DATA(0x00683470) static int lastIMHoverID = -1;
+
     unsigned char redraw = 0;
     PollSound();
 
@@ -6221,14 +6221,14 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 OnWidgetDeselect(&msg, &redraw, 0);
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             int id = findWidget(msg.mouseX, msg.mouseY);
-            if (id != g_lastImHoverId) {
+            if (id != lastIMHoverID) {
                 if (id >= HERO_POSITION_1_ID && id <= HERO_POSITION_8_ID) {
-                    if (g_lastImHoverId != -1) {
-                        widget* previous = GetWidget(g_lastImHoverId);
+                    if (lastIMHoverID != -1) {
+                        widget* previous = GetWidget(lastIMHoverID);
                         previous->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(
-                            g_lastImHoverId - HERO_POSITION_1_ID, 1, -1);
+                            lastIMHoverID - HERO_POSITION_1_ID, 1, -1);
                     }
                     if (IsHost()) {
                         widget* hovered = GetWidget(id);
@@ -6236,13 +6236,13 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(id - HERO_POSITION_1_ID, 1, -1);
                     }
-                    g_lastImHoverId = id;
-                } else if (g_lastImHoverId != -1) {
-                    widget* previous = GetWidget(g_lastImHoverId);
+                    lastIMHoverID = id;
+                } else if (lastIMHoverID != -1) {
+                    widget* previous = GetWidget(lastIMHoverID);
                     previous->send_message(
                         widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-                    DrawHeroAdvancedOption(g_lastImHoverId - HERO_POSITION_1_ID, 1, -1);
-                    g_lastImHoverId = -1;
+                    DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, 1, -1);
+                    lastIMHoverID = -1;
                 }
             }
         }

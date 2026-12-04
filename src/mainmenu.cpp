@@ -160,7 +160,7 @@ MAC_ADDRESS(0x11ccd0, 0x574)  // admitted row includes the jump table/padding; d
 static int MainMenuHandler(message& msg)
 {
     // Original DC names: lastIMHoverID, check_disk_space.
-    DATA(0x0067fa60) static int lastImHoverId = -1;
+    DATA(0x0067fa60) static int lastIMHoverID = -1;
     unsigned char done = 0;
     unsigned char updatePlease = 0;
     DATA(0x0067fa64) static unsigned char checkDiskSpace = 1;
@@ -252,9 +252,9 @@ static int MainMenuHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != lastImHoverId) {
+        if (hoverID != lastIMHoverID) {
             updatePlease = 1;
-            lastImHoverId = hoverID;
+            lastIMHoverID = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;
                  id <= TMainMenu::QUIT_ID; ++id) {
                 widget* w = mainMenu->GetWidget(id);

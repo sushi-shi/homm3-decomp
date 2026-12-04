@@ -991,13 +991,13 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a6864	0x3	data	??_C@_02KJNG@?$HM?$CK?$AA@	CampaignDoc	external	referenced by 0x00010890 at +0xd5
 0x000a6d54	0x2	data	??_C@_01ELEL@?$IF?$AA@	CampaignEditorText	external	referenced by 0x00016ea0 at +0x7
 0x000a6d58	0xd	data	??_C@_0N@LOPG@CmpEditr?4txt?$AA@	CampaignEditorText	external	referenced by ?initialize@SText@@YAXXZ at +0x1d
-0x000a6d68	0x148	data	?g_good1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x1c
-0x000a6eb0	0x1b0	data	?g_good2RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x2c
-0x000a7060	0x148	data	?g_good3RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x3c
-0x000a71a8	0x2f8	data	?g_evil1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x4c
-0x000a74a0	0x1b0	data	?g_evil2RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x5c
-0x000a7650	0x148	data	?g_neutral1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x6c
-0x000a7798	0x148	data	?g_secret1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x7c
+0x000a6d68	0x148	data	?aGood1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x1c
+0x000a6eb0	0x1b0	data	?aGood2RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x2c
+0x000a7060	0x148	data	?aGood3RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x3c
+0x000a71a8	0x2f8	data	?aEvil1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x4c
+0x000a74a0	0x1b0	data	?aEvil2RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x5c
+0x000a7650	0x148	data	?aNeutral1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x6c
+0x000a7798	0x148	data	?aSecret1RegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x7c
 0x000a78e0	0x1b0	data	?g_brRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x8c
 0x000a7a90	0x1b0	data	?g_isRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x9c
 0x000a7c40	0x1b0	data	?g_krRegionTraits@?%C:\Dev\Heroes 3 Exp 2\src\campaignmap.cpp1531427946@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0xac

@@ -1593,11 +1593,6 @@ bool combatManager::choose_spell_action(const army* currentArmy, long* bestValue
     return false;
 }
 
-// The five bombardable wall sections should_stay_in_castle walks (cmbtmgr.h);
-// ai.obj's .rdata holds the table right behind its two function-local wall
-// tables (0x63abc0, 0x63abd0).
-DATA(0x0063abe0) const long g_castleWallGateTargets[5] = { 6, 8, 9, 10, 12 };
-
 // Only the DEFENDER (side 1) of a walled combat can stay in: every breached
 // wall segment whose hex is walkable is a way in, and one of those loses
 // the argument outright. If the
@@ -1609,12 +1604,17 @@ DC_ADDRESS(0x0264fc, 0x102)
 MAC_ADDRESS(0x0233c0, 0x160)
 bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
 {
+    DATA(0x0063abe0) static const TWallSection walls[5] = {
+        eWallSectionUpperWall, eWallSectionMidUpperWall, eWallSectionGate,
+        eWallSectionMidLowerWall, eWallSectionLowerWall
+    };
+
     if (!fortificationLevel)
         return false;
     if (estimate->get_group() != 1)
         return false;
-    for (const long* target = g_castleWallGateTargets;
-         target < (g_castleWallGateTargets + 5); target++) {
+    for (const TWallSection* target = walls;
+         target < (walls + 5); target++) {
         if (wallLevel[*target])
             continue;
         if (!HexIsBlocked(wallTargets[*target].get_blocked_hex()))

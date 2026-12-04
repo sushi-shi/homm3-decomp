@@ -1962,18 +1962,6 @@ DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
 
 // Rectangles built by the retail static initializers at 0x4626a0..0x462759.
 
-// The five wall segments the castle AI checks, at 0x63abe0: the
-// TWallSection values {6, 8, 9, 10, 12}, i.e. wallTargets rows 1..5 by
-// their `wall` column - the five bombardable WALL sections, with the two
-// towers and the keep left out. should_stay_in_castle walks it as a
-// POINTER, `for (p = begin; p < end; p++)`, and the end address is a
-// reloc of its own in the retail instruction stream. Hence the second
-// symbol: our reloc has to carry addend ZERO to reproduce the bytes,
-// exactly the representation constraint that made town.h's four hit
-// rectangles sixteen separate ints. ai.cpp, its only reader, defines it:
-// the address sits in ai.obj's .rdata.
-extern const long g_castleWallGateTargets[5];   // 0x63abe0
-
 // Windows fixed-viewport implementations. CE drawing.cpp:513/514 forwards
 // a by-value extent to the four-int UpdateCombatArea (dc 0x83ec0/0x83ee8).
 // Preserve the inclusive dimensions. The CE leaf clips/translates

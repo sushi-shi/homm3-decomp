@@ -38,16 +38,6 @@ DATA(0x0066c498) SCampaignPreview g_campaignPreviews[20] = {
     { 25, 33, 414, 0, 532, 270, "campua1.pcx", 126, { NULL } },
     { 26, 404, 414, 368, 532, 270, "campsp1.pcx", 127, { NULL } }
 };
-// File-static hover latch: the handler is its only image-wide reader and
-// writer, and it sits in the four bytes between the last gCampaignPreviews
-// row and the campaign-filename table.
-DATA(0x0066cad8) static int g_lastCampaignHoverId = -1;
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x0066cadc) const char* g_campaignFileNames[20] = {
-    "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
-    "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
-    "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"
-};
 // Source-private in the Dreamcast compiland. Retail's constructor stores the
 // active dialog here and its destructor clears it before destroying the base.
 DATA(0x00694e2c) static TCampaignWindow* g_campaignWindow;
@@ -317,6 +307,8 @@ DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG
 static int CampaignWindowHandler(message& msg)
 {
+    DATA(0x0066cad8) static int lastIMHoverID = -1;
+
     int exitFlag = 0;
 
     if (BinkManager::g_needsUpdate) {
@@ -372,8 +364,8 @@ static int CampaignWindowHandler(message& msg)
     } else if (msg.id == MESSAGE_MOUSE_MOVE)
     {
         int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != g_lastCampaignHoverId) {
-            g_lastCampaignHoverId = hoverID;
+        if (hoverID != lastIMHoverID) {
+            lastIMHoverID = hoverID;
 
             if (hoverID >= TCampaignWindow::CAMPAIGN_FIRST_ID
                     && hoverID <= TCampaignWindow::CAMPAIGN_LAST_ID) {
@@ -416,6 +408,13 @@ static int CampaignWindowHandler(message& msg)
     msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
+
+// Retail initial data; dimensions follow the typed table consumers.
+DATA(0x0066cadc) const char* g_campaignFileNames[20] = {
+    "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
+    "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
+    "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"
+};
 
 // E:\gamedcs\campaignwindow.cpp:258
 VA_COMPGEN(0x004601f0, 0x1A4, VECTOR_COPY_ASSIGN, type_artifact)

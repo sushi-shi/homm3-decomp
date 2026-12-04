@@ -262,10 +262,9 @@ include/town.h	dimension	14	long generator_bonus[[]14];	TOWN_DWELLING_SLOTS name
 include/town.h	dimension	[56]	ESpellId townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
 include/town.h	dimension	5	signed char maxTownSpellAvailable[[]5];	one entry per mage guild level (five levels); no named count
 include/town.h	dimension	4	extern const char* gTownSizeNames[[]4];	the four town hall levels (village, town, city, capitol); text.cpp owns the definition
-include/town.h	dimension	4	extern int g_townInitArmy*[[]4];	the four tiers of a neutral town's starting garrison (retail data)
 include/town.h	dimension	5	extern signed char gSpellLimits[[]5];	one spell count per mage guild level (five levels); no named count
 src/town.cpp	bound	4	for (i = 0; i < 4; ++i) {	a creature generator's four creature slots (generator::type[4])
-src/town.cpp	bound	4	for (int tier = 0; tier < 4; tier++) {	the four tiers of a neutral town's starting garrison (g_townInitArmyChance[4])
+src/town.cpp	bound	4	for (int tier = 0; tier < 4; tier++) {	the four tiers of a neutral town's starting garrison (initialize_army::probability[4])
 src/town.cpp	bound	9	for (int special = 0; special < 9; ++special) {	the nine special buildings of a town's cost table (s_specialBuildingCosts[..][9])
 src/town.cpp	bound	5	for (int level = 1; level <= 5; ++level) {	the mage guild's five levels (in a non-exact function: left to the matching lane)
 include/castle.h	dimension	*	extern unsigned char g_*Spec*Screen[[]*	kNumTownTypes x CASTLE_HALL_SLOT_COUNT, as the definition (castle.cpp) spells them: CASTLE_HALL_SLOT_COUNT is declared below these externs and town_type.h is not visible in castle.h

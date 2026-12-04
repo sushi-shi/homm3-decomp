@@ -334,15 +334,6 @@ static int g_heroStatCoords[kNumPrimarySkills][2] = {
     { 65, 51 }, { 92, 51 }, { 120, 51 }, { 148, 51 }
 };
 
-// The seven army-slot positions, three over four. Contiguous with the
-// table above in retail .data, but a separate object: the stat loop
-// stops at this table's first byte and the army loop starts there.
-DATA(0x00660bd0)
-static int g_heroArmyCoords[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
-    { 36, 73 }, { 72, 73 }, { 108, 73 },
-    { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
-};
-
 // E:\gamedcs\bottomviewsubwindow.cpp:222
 // The hero banner. Everything below is read off the body:
 
@@ -393,6 +384,12 @@ MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomV
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
+    DATA(0x00660bd0)
+    static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        { 36, 73 }, { 72, 73 }, { 108, 73 },
+        { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
+    };
+
     Widgets.reserve(25);
 
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
@@ -441,8 +438,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
             TCreatureType type = who->heroArmy.armies[j];
             if (type != eCreatureNone) {
-                Widgets.push_back(new iconWidget(g_heroArmyCoords[j][0],
-                    g_heroArmyCoords[j][1], 32, 32, id++, "cprsmall.def",
+                Widgets.push_back(new iconWidget(army_pos[j][0],
+                    army_pos[j][1], 32, 32, id++, "cprsmall.def",
                     type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
                 std::string text;
@@ -451,8 +448,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                 else
                     text = format_string("%dk", who->heroArmy.numTroops[j] / 1000);
 
-                Widgets.push_back(new textWidget(g_heroArmyCoords[j][0],
-                    g_heroArmyCoords[j][1] + 34, 32, 13, text.c_str(),
+                Widgets.push_back(new textWidget(army_pos[j][0],
+                    army_pos[j][1] + 34, 32, 13, text.c_str(),
                     "tiny.fnt", font::WHITE, id++,
                     font::CENTER_JUSTIFIED, 0, 8));
             }
@@ -473,16 +470,6 @@ MAC_ADDRESS(0x062778, 0x60)
 TBottomViewHero::~TBottomViewHero()
 {
 }
-
-// The town window's own seven army-slot positions. Byte-identical in
-// CONTENT to gHeroArmyCoords above and immediately after it in retail
-// .data, but a separate object: the hero loop's cursor stops at this
-// table's first byte and this loop's cursor starts there.
-DATA(0x00660c08)
-static int g_townArmyCoords[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
-    { 36, 73 }, { 72, 73 }, { 108, 73 },
-    { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
-};
 
 // E:\gamedcs\bottomviewsubwindow.cpp:352
 // The town banner, and the biggest of the seven. Read off the body:
@@ -631,6 +618,12 @@ MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomV
 TBottomViewTown::TBottomViewTown(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
+    DATA(0x00660c08)
+    static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        { 36, 73 }, { 72, 73 }, { 108, 73 },
+        { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
+    };
+
     Widgets.reserve(25);
 
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
@@ -710,8 +703,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             if (creature == eCreatureNone)
                 continue;
 
-            Widgets.push_back(new iconWidget(g_townArmyCoords[displaySlot][0],
-                g_townArmyCoords[displaySlot][1],
+            Widgets.push_back(new iconWidget(army_pos[displaySlot][0],
+                army_pos[displaySlot][1],
                 32, 32, id++, "cprsmall.def", creature + 2, 0, false, 0, 0x10));
 
             std::ostrstream quantityText;
@@ -721,8 +714,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 quantityText << which->get_army().numTroops[i] / 1000 << "k"
                               << std::ends;
 
-            Widgets.push_back(new textWidget(g_townArmyCoords[displaySlot][0],
-                g_townArmyCoords[displaySlot][1] + 34, 32, 13,
+            Widgets.push_back(new textWidget(army_pos[displaySlot][0],
+                army_pos[displaySlot][1] + 34, 32, 13,
                 quantityText.str(), "tiny.fnt",
                 font::WHITE, id++, 1, 0, 8));
 

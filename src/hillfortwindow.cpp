@@ -32,11 +32,6 @@ static void UpdateHillFort(unsigned char bFirstUpdate);
 // clears the same slot before the widget-vector teardown.
 DATA(0x00699194) static THillFortWindow* g_hillFortWindow;
 
-// The last widget the rollover text was built for. Retail's own static:
-// .data 0x67f184 seeded to -1, the dword immediately before this TU's
-// aphlf4r/4g/4y string pool.
-DATA(0x0067f184) static int g_hillFortHoverId = -1;
-
 // Complete adds the base-map elemental exclusions to the IsBaseCreature
 // checks. Snapshot the creature type before reading the map version.
 
@@ -555,6 +550,8 @@ DC_ADDRESS(0x0d7458, 0x294)
 MAC_ADDRESS(0x10a0c8, 0x32c)  // DoModal address-take
 static int HillFortWindowHandler(message& msg)
 {
+    DATA(0x0067f184) static int lastIMHoverID = -1;
+
     PollSound();
     bool closeWindow = false;
 
@@ -598,10 +595,10 @@ static int HillFortWindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_hillFortWindow->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID == g_hillFortHoverId)
+        if (hoverID == lastIMHoverID)
             return MESSAGE_DISPATCH_CONSUME;
 
-        g_hillFortHoverId = hoverID;
+        lastIMHoverID = hoverID;
         gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
 
         switch (hoverID) {

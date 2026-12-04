@@ -618,11 +618,6 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-// Last adventure-window widget whose rollover was drawn. Initial -1 is what
-// places this cache in .data immediately before the icon-name tables below.
-DATA(0x0065f228)
-static int g_lastAdventureHover = -1;
-
 // The two input handlers' decoded bodies remain on the dependency frontier
 // documented in the carcass above.
 VA(0x00402e70, 0x195)
@@ -696,15 +691,18 @@ DC_ADDRESS(0x000ed8, 0x204)
 MAC_ADDRESS(0x002720, 0x2ec)
 bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 {
+    DATA(0x0065f228)
+    static int lastIMHoverID = -1;
+
     playerData* player = gpGame->GetLocalPlayer();
     if (chatEdit->focus)
         return true;
 
     int hoverID = findWidget(hx, hy);
-    if (hoverID != g_lastAdventureHover) {
+    if (hoverID != lastIMHoverID) {
         const char* rolloverText = DATA_COMPGEN(
             0x00691210, adventureRolloverEmptyText, "");
-        g_lastAdventureHover = hoverID;
+        lastIMHoverID = hoverID;
 
         if (hoverID == -1) {
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -1137,25 +1135,21 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
         CAST_SPELL_ID, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
-// The elevation toggle's two .data objects, in retail's own order: the
-// icon names indexed by map level, and the last level the toggle was set
-// to (initialised to -1, which is why it lands in .data rather than
-// .bss). Bounded exactly - 0x65f22c + 2*4 lands on the level cell.
-DATA(0x0065f22c)
-static const char* g_aszElevationIcons[2] = { "iam010.def", "iam003.def" };
-
 VA(0x00403c40, 0x78)
 DC_ADDRESS(0x001188, 0x4)
 MAC_ADDRESS(0x0039d8, 0xcc)
 bool TAdventureMapWindow::SetElevationToggleImage(int level)
 {
+    DATA(0x0065f22c)
+    static const char* button_sprites[2] = { "iam010.def", "iam003.def" };
+
     // A function-local cache; the icon pointer goes directly to the
     // four-int broadcast overload.
-    DATA(0x0065f234) static int previousLevel = -1;
-    if (level != previousLevel) {
-        previousLevel = level;
+    DATA(0x0065f234) static int current_level = -1;
+    if (level != current_level) {
+        current_level = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<int>(g_aszElevationIcons[level]));
+            ELEVATION_TOGGLE_ID, reinterpret_cast<int>(button_sprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
@@ -1165,19 +1159,6 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
     }
     return false;
 }
-
-// The sleep button swaps both its DEF and its active keyboard command.
-// The two scancodes are the only contents of this retail .rdata row.
-// Defined here, between the two functions: retail's .data runs
-// g_aszElevationIcons (0x65f22c), SetElevationToggleImage's previousLevel
-// (0x65f234), g_aszSleepIcons (0x65f238), SetSleepImage's previousImage
-// (0x65f240), and a function's local static is emitted where the function
-// is compiled, between the file-scope objects defined around it.
-DATA(0x0063a570)
-static const int g_aiSleepHotkeys[2] = { 44, 17 };
-
-DATA(0x0065f238)
-static const char* g_aszSleepIcons[2] = { "iam005.def", "iam011.def" };
 
 // The older TAdvMenu::SetSleepImage at dc 0x2a74 calls clear_hotkeys and
 // set_hotkey on consecutive button.h source lines. Preserve both wrappers.
@@ -1189,11 +1170,17 @@ DC_ADDRESS(0x00118c, 0x4)
 MAC_ADDRESS(0x003aa4, 0xf4)  // anchor-global
 void TAdventureMapWindow::SetSleepImage(int image)
 {
-    DATA(0x0065f240) static int previousImage = -1;
-    if (image != previousImage) {
-        previousImage = image;
+    DATA(0x0065f238)
+    static const char* button_sprites[2] = { "iam005.def", "iam011.def" };
+
+    DATA(0x0063a570)
+    static const int button_keys[2] = { 44, 17 };
+
+    DATA(0x0065f240) static int current_image = -1;
+    if (image != current_image) {
+        current_image = image;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            SLEEP_ID, reinterpret_cast<int>(g_aszSleepIcons[image]));
+            SLEEP_ID, reinterpret_cast<int>(button_sprites[image]));
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());
@@ -1202,7 +1189,7 @@ void TAdventureMapWindow::SetSleepImage(int image)
 
         button* sleepButton = static_cast<button*>(GetWidget(SLEEP_ID));
         sleepButton->clear_hotkeys();
-        sleepButton->set_hotkey(g_aiSleepHotkeys[image]);
+        sleepButton->set_hotkey(button_keys[image]);
     }
 }
 

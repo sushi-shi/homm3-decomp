@@ -18,16 +18,12 @@
 // active dialog here and its destructor clears it after deleting the widgets.
 DATA(0x006972d8) static TGameTypeWindow* g_gameTypeWindow;
 
-// Defined ahead of g_lastImHoverId: retail's .data has the two background
+// Defined ahead of the handler's hover ID: retail's .data has the two background
 // names at 0x6780e8 and the hover id behind them at 0x6780f0.
 DATA(0x006780e8)
 static const char* NewLoadPic[2] = {
     "newgame.pcx", "loadgame.pcx"
 };
-
-// Source-private, DC-attested local name; retail data contains the -1
-// initializer and this handler is its only image-wide consumer.
-DATA(0x006780f0) static int g_lastImHoverId = -1;
 
 DATA(0x0063e6b0)
 static const TGameTypeButtonRect g_gameTypeButtonRects[5] = {
@@ -124,6 +120,8 @@ DC_ADDRESS(0x0c9524, 0x230)
 MAC_ADDRESS(0x0f1640, 0x2c0)
 static int GameTypeWindowHandler(message& msg)
 {
+    DATA(0x006780f0) static int lastIMHoverID = -1;
+
     unsigned char exitFlag = 0;
     unsigned char redraw = 0;
 
@@ -166,9 +164,9 @@ static int GameTypeWindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_gameTypeWindow->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != g_lastImHoverId) {
+        if (hoverID != lastIMHoverID) {
             redraw = 1;
-            g_lastImHoverId = hoverID;
+            lastIMHoverID = hoverID;
 
             if (!gbNoCDRom) {
                 for (int id = TGameTypeWindow::SINGLE_ID;

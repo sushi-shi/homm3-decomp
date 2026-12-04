@@ -33,7 +33,6 @@ DATA(0x00699634) static TLevelUpWindow* g_levelUpWindow;
 // its -1 cell directly before the one this handler reads, and no code reads
 // it. The distinct file-scope name is invented.
 DATA(0x0067fa30) static int g_otherImHoverId = -1;
-DATA(0x0067fa34) static int g_lastImHoverId = -1;
 
 // Text tables the constructor reads. The shared four-entry primary-skill
 // table is declared with the other game-wide data in game.h.
@@ -188,6 +187,8 @@ DC_ADDRESS(0x0e8c64, 0x3f4)
 MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder
 int TLevelUpWindow::WindowHandler(message& msg)
 {
+    DATA(0x0067fa34) static int lastIMHoverID = -1;
+
     if (!giDialogTimeout) {
         int result = CAdvPopup::WindowHandler(msg);
         if (result) {
@@ -246,8 +247,8 @@ int TLevelUpWindow::WindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_levelUpWindow->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != g_lastImHoverId) {
-            g_lastImHoverId = hoverID;
+        if (hoverID != lastIMHoverID) {
+            lastIMHoverID = hoverID;
             if (hoverID != -1)
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         }

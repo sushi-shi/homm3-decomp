@@ -108,21 +108,6 @@ DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS
     43
 }
 };
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00688e84) int g_townInitArmyChance[4] = { 33, 33, 20, 13 };
-DATA(0x00688e94) int g_townInitArmyLow[4] = { 8, 5, 3, 1 };
-DATA(0x00688ea4) int g_townInitArmyHigh[4] = { 15, 7, 5, 3 };
-DATA(0x00688eb4) int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
-    { 1, 0, 1, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 1, 0, 0 },
-    { 0, 0, 0, 0, 0, 1, 0 },
-    { 0, 1, 0, 0, 0, 0, 0 },
-    { 1, 0, 1, 0, 0, 0, 0 },
-    { 0, 0, 0, 1, 0, 0, 0 },
-    { 1, 0, 1, 0, 0, 0, 0 },
-    { 1, 0, 1, 0, 0, 0, 0 },
-    { 0, 1, 0, 0, 0, 0, 0 }
-};
 DATA(0x00642e20) const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS] = { type_building_id(18), type_building_id(19), type_building_id(24), type_building_id(25) };
 
 // Retail scalar state; startup initial values come from the pinned image.
@@ -1557,6 +1542,12 @@ DC_ADDRESS(0x168330, 0xfc)
 MAC_ADDRESS(0x1b648c, 0x1ac)
 static void initialize_army(town* current_town, const TownExtra* town_setup)
 {
+    DATA(0x00688e84) static long probability[4] = { 33, 33, 20, 13 };
+
+    DATA(0x00688e94) static long quantity_low[4] = { 8, 5, 3, 1 };
+
+    DATA(0x00688ea4) static long quantity_high[4] = { 15, 7, 5, 3 };
+
     if (town_setup->bCustomArmies) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             current_town->get_army().numTroops[slot] =
@@ -1581,16 +1572,28 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
         }
         if (current_town->playerOwner < 0) {
             for (int tier = 0; tier < 4; tier++) {
-                if (Random(1, 100) <= g_townInitArmyChance[tier]) {
+                if (Random(1, 100) <= probability[tier]) {
                     int creature = gDwellingType[current_town->townType][tier];
                     current_town->get_army().Add(creature,
-                        Random(g_townInitArmyLow[tier], g_townInitArmyHigh[tier]),
+                        Random(quantity_low[tier], quantity_high[tier]),
                         -1);
                 }
             }
         }
     }
 }
+
+DATA(0x00688eb4) int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
+    { 1, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 1, 0, 0 },
+    { 0, 0, 0, 0, 0, 1, 0 },
+    { 0, 1, 0, 0, 0, 0, 0 },
+    { 1, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 1, 0, 0, 0 },
+    { 1, 0, 1, 0, 0, 0, 0 },
+    { 1, 0, 1, 0, 0, 0, 0 },
+    { 0, 1, 0, 0, 0, 0, 0 }
+};
 
 VA(0x005c0670, 0x24E)
 DC_ADDRESS(0x16842c, 0x66)

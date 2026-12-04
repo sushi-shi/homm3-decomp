@@ -19,10 +19,6 @@
 // rows at 0x6a6530 (the sixth row is unused by this dialog's ID mapping).
 // Do not conflate it with Dreamcast's separate gAdventureWindowHelp table.
 
-// File-static hover latch: the retail initializer at 0x65f46c is -1 and the
-// handler is its only image-wide reader/writer.
-DATA(0x0065f46c) static int g_lastImHoverId = -1;
-
 VA(0x004051d0, 0x4AA)
 DC_ADDRESS(0x004cf4, 0x458)
 MAC_ADDRESS(0x005054, 0x828)
@@ -152,6 +148,8 @@ DC_ADDRESS(0x005204, 0x1dc)
 MAC_ADDRESS(0x0059ac, 0x220)  // derived vtable slot 9
 int TAdventureOptionsWindow::WindowHandler(message& msg)
 {
+    DATA(0x0065f46c) static int lastIMHoverID = -1;
+
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -175,8 +173,8 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != g_lastImHoverId) {
-            g_lastImHoverId = hoverID;
+        if (hoverID != lastIMHoverID) {
+            lastIMHoverID = hoverID;
             const char* rollover = "";
             if (hoverID != -1) {
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);

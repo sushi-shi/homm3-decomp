@@ -1571,8 +1571,8 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
             armyValue * g_aiPathfindingMapFactor[level] / 4.0);
     case eSecSkillArchery: {
         DATA(0x00640380)
-        static const int constArcheryValue[3] = {16, 7, 11};
-        scaled = rangedValue * constArcheryValue[level];
+        static const int const_archery_value[3] = {16, 7, 11};
+        scaled = rangedValue * const_archery_value[level];
         break;
     }
     case eSecSkillLogistics:

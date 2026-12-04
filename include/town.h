@@ -717,13 +717,6 @@ SIZE(town, 360);
 // levels in TQuickTownWindow. text.cpp owns the definition.
 extern const char* gTownSizeNames[4];
 
-// The three int[4] columns behind town::initialize's random starting
-// garrison (retail .data 0x688e84/0x688e94/0x688ea4): per dwelling
-// tier 0..3, a percent chance and the low/high Random bounds. Names
-// INVENTED (no DC symbols); town.cpp owns them and is the only consumer.
-extern int g_townInitArmyChance[4];
-extern int g_townInitArmyLow[4];
-extern int g_townInitArmyHigh[4];
 
 
 

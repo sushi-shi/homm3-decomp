@@ -23,10 +23,6 @@
 DATA(0x006aad20) int g_dialogNestCount;
 
 
-// Original file-static currScreenShot, DC data section 3:0x1fc74.
-// Only the unclaimed release screenshot helper uses this counter.
-static int g_currScreenShot;
-
 // Original ScreenLimits/NullLimits, DC winmgr.cpp:54/56. Retail startup
 // 0x602110/0x602140 constructs these immediately before the manager ctor.
 // NullLimits is the empty accumulator copied by combat drawing callers.
@@ -532,9 +528,10 @@ void heroWindowManager::FadeScreen(int inOut, int speed, unsigned char expect_fa
 DC_ADDRESS(0x19b490, 0x2c)
 void heroWindowManager::ScreenShot()
 {
+    static int currScreenShot;
     char name[16];
-    sprintf(name, "SHOT%04d.PCX", g_currScreenShot);
-    ++g_currScreenShot;
+    sprintf(name, "SHOT%04d.PCX", currScreenShot);
+    ++currScreenShot;
     gpInputManager->Flush();
 }
 

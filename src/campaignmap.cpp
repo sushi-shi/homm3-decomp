@@ -21,7 +21,7 @@ namespace {
 // from 0x660eb8 to the campaign table at 0x663538. Names use the asset codes.
 DATA(0x00660eb8)
 // Dreamcast original: aGood1RegionTraits.
-TCampaignMapTraits::TRegionTraits g_good1RegionTraits[3] = {
+TCampaignMapTraits::TRegionTraits aGood1RegionTraits[3] = {
     { NULL, 58, 314,
       { "G1A_enR.pcx", "G1A_enB.pcx", "G1A_enN.pcx", "G1A_enG.pcx", "G1A_enO.pcx", "G1A_enV.pcx", "G1A_enT.pcx", "G1A_enP.pcx" },
       { "G1A_seR.pcx", "G1A_seB.pcx", "G1A_seN.pcx", "G1A_seG.pcx", "G1A_seO.pcx", "G1A_seV.pcx", "G1A_seT.pcx", "G1A_seP.pcx" },
@@ -41,7 +41,7 @@ TCampaignMapTraits::TRegionTraits g_good1RegionTraits[3] = {
 
 DATA(0x00661000)
 // Dreamcast original: aGood2RegionTraits.
-TCampaignMapTraits::TRegionTraits g_good2RegionTraits[4] = {
+TCampaignMapTraits::TRegionTraits aGood2RegionTraits[4] = {
     { NULL, 57, 90,
       { "G2A_enR.pcx", "G2A_enB.pcx", "G2A_enN.pcx", "G2A_enG.pcx", "G2A_enO.pcx", "G2A_enV.pcx", "G2A_enT.pcx", "G2A_enP.pcx" },
       { "G2A_seR.pcx", "G2A_seB.pcx", "G2A_seN.pcx", "G2A_seG.pcx", "G2A_seO.pcx", "G2A_seV.pcx", "G2A_seT.pcx", "G2A_seP.pcx" },
@@ -66,7 +66,7 @@ TCampaignMapTraits::TRegionTraits g_good2RegionTraits[4] = {
 
 DATA(0x006611b0)
 // Dreamcast original: aGood3RegionTraits.
-TCampaignMapTraits::TRegionTraits g_good3RegionTraits[3] = {
+TCampaignMapTraits::TRegionTraits aGood3RegionTraits[3] = {
     { NULL, 290, 376,
       { "G3A_enR.pcx", "G3A_enB.pcx", "G3A_enN.pcx", "G3A_enG.pcx", "G3A_enO.pcx", "G3A_enV.pcx", "G3A_enT.pcx", "G3A_enP.pcx" },
       { "G3A_seR.pcx", "G3A_seB.pcx", "G3A_seN.pcx", "G3A_seG.pcx", "G3A_seO.pcx", "G3A_seV.pcx", "G3A_seT.pcx", "G3A_seP.pcx" },
@@ -86,7 +86,7 @@ TCampaignMapTraits::TRegionTraits g_good3RegionTraits[3] = {
 
 DATA(0x006612f8)
 // Dreamcast original: aEvil1RegionTraits.
-TCampaignMapTraits::TRegionTraits g_evil1RegionTraits[7] = {
+TCampaignMapTraits::TRegionTraits aEvil1RegionTraits[7] = {
     { NULL, 271, 332,
       { "E1A_enR.pcx", "E1A_enB.pcx", "E1A_enN.pcx", "E1A_enG.pcx", "E1A_enO.pcx", "E1A_enV.pcx", "E1A_enT.pcx", "E1A_enP.pcx" },
       { "E1A_seR.pcx", "E1A_seB.pcx", "E1A_seN.pcx", "E1A_seG.pcx", "E1A_seO.pcx", "E1A_seV.pcx", "E1A_seT.pcx", "E1A_seP.pcx" },
@@ -126,7 +126,7 @@ TCampaignMapTraits::TRegionTraits g_evil1RegionTraits[7] = {
 
 DATA(0x006615f0)
 // Dreamcast original: aEvil2RegionTraits.
-TCampaignMapTraits::TRegionTraits g_evil2RegionTraits[4] = {
+TCampaignMapTraits::TRegionTraits aEvil2RegionTraits[4] = {
     { NULL, 132, 202,
       { "E2A_enR.pcx", "E2A_enB.pcx", "E2A_enN.pcx", "E2A_enG.pcx", "E2A_enO.pcx", "E2A_enV.pcx", "E2A_enT.pcx", "E2A_enP.pcx" },
       { "E2A_seR.pcx", "E2A_seB.pcx", "E2A_seN.pcx", "E2A_seG.pcx", "E2A_seO.pcx", "E2A_seV.pcx", "E2A_seT.pcx", "E2A_seP.pcx" },
@@ -151,7 +151,7 @@ TCampaignMapTraits::TRegionTraits g_evil2RegionTraits[4] = {
 
 DATA(0x006617a0)
 // Dreamcast original: aNeutral1RegionTraits.
-TCampaignMapTraits::TRegionTraits g_neutral1RegionTraits[3] = {
+TCampaignMapTraits::TRegionTraits aNeutral1RegionTraits[3] = {
     { NULL, 43, 94,
       { "N1A_enR.pcx", "N1A_enB.pcx", "N1A_enN.pcx", "N1A_enG.pcx", "N1A_enO.pcx", "N1A_enV.pcx", "N1A_enT.pcx", "N1A_enP.pcx" },
       { "N1A_seR.pcx", "N1A_seB.pcx", "N1A_seN.pcx", "N1A_seG.pcx", "N1A_seO.pcx", "N1A_seV.pcx", "N1A_seT.pcx", "N1A_seP.pcx" },
@@ -171,7 +171,7 @@ TCampaignMapTraits::TRegionTraits g_neutral1RegionTraits[3] = {
 
 DATA(0x006618e8)
 // Dreamcast original: aSecret1RegionTraits.
-TCampaignMapTraits::TRegionTraits g_secret1RegionTraits[3] = {
+TCampaignMapTraits::TRegionTraits aSecret1RegionTraits[3] = {
     { NULL, 264, 199,
       { "S1A_enR.pcx", "S1A_enB.pcx", "S1A_enN.pcx", "S1A_enG.pcx", "S1A_enO.pcx", "S1A_enV.pcx", "S1A_enT.pcx", "S1A_enP.pcx" },
       { "S1A_seR.pcx", "S1A_seB.pcx", "S1A_seN.pcx", "S1A_seG.pcx", "S1A_seO.pcx", "S1A_seV.pcx", "S1A_seT.pcx", "S1A_seP.pcx" },
@@ -566,13 +566,13 @@ DATA(0x00663538)
 // Dreamcast original: aCampaignMapTraitsImp.
 TCampaignMapTraits aCampaignMapTraitsImp[21] = {
     { NULL, NULL, 0, NULL },
-    { NULL, "G1_bg.pcx", 3, g_good1RegionTraits },
-    { NULL, "G2_bg.pcx", 4, g_good2RegionTraits },
-    { NULL, "G3_bg.pcx", 3, g_good3RegionTraits },
-    { NULL, "E1_bg.pcx", 7, g_evil1RegionTraits },
-    { NULL, "E2_bg.pcx", 4, g_evil2RegionTraits },
-    { NULL, "N1_bg.pcx", 3, g_neutral1RegionTraits },
-    { NULL, "S1_bg.pcx", 3, g_secret1RegionTraits },
+    { NULL, "G1_bg.pcx", 3, aGood1RegionTraits },
+    { NULL, "G2_bg.pcx", 4, aGood2RegionTraits },
+    { NULL, "G3_bg.pcx", 3, aGood3RegionTraits },
+    { NULL, "E1_bg.pcx", 7, aEvil1RegionTraits },
+    { NULL, "E2_bg.pcx", 4, aEvil2RegionTraits },
+    { NULL, "N1_bg.pcx", 3, aNeutral1RegionTraits },
+    { NULL, "S1_bg.pcx", 3, aSecret1RegionTraits },
     { NULL, "BR_bg.pcx", 4, g_brRegionTraits },
     { NULL, "IS_bg.pcx", 4, g_isRegionTraits },
     { NULL, "KR_bg.pcx", 4, g_krRegionTraits },
@@ -599,13 +599,13 @@ const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
 DATA(0x0063bc50)
 TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
     NULL,
-    g_good1RegionTraits,
-    g_good2RegionTraits,
-    g_good3RegionTraits,
-    g_evil1RegionTraits,
-    g_evil2RegionTraits,
-    g_neutral1RegionTraits,
-    g_secret1RegionTraits,
+    aGood1RegionTraits,
+    aGood2RegionTraits,
+    aGood3RegionTraits,
+    aEvil1RegionTraits,
+    aEvil2RegionTraits,
+    aNeutral1RegionTraits,
+    aSecret1RegionTraits,
     g_brRegionTraits,
     g_isRegionTraits,
     g_krRegionTraits,
