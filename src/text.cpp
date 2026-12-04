@@ -7,9 +7,12 @@
 #include "exec.h"
 #include "hiscore.h"
 #include "objnames.h"
+#include "primaryskill.h"
 #include "resourcemanager.h"
 #include "terrain.h"
+#include "terrain_type.h"
 #include "textresource.h"
+#include "town_type.h"
 
 // --- the resource holders and destination tables the loaders below
 // write.  Every address is read off the retail loader that stores
@@ -26,7 +29,7 @@ DATA(0x006a5328)
 TTextResource* g_resourceNamesResource;
 
 DATA(0x006a5390)
-const char* gStatNames[4];
+const char* gStatNames[kNumPrimarySkills];
 
 DATA(0x006a53d0)
 TTextResource* g_mineNames;
@@ -73,7 +76,7 @@ DATA(0x006a5e64)
 const char* gResourceNames[8];
 
 DATA(0x006a5e84)
-const char* gTerrainNames[10];
+const char* gTerrainNames[kNumTerrainTypes];
 
 DATA(0x006a5eac)
 TTextResource* g_hallText;
@@ -90,7 +93,7 @@ TSpreadsheetResource* g_specialBuildingText;
 // Retail's writer (0x5b9647) and reader (0x4cad13) share this table,
 // with sixteen pointers per faction. Keep its sole definition here.
 DATA(0x006a6048)
-const char* gTownNames[9][16];
+const char* gTownNames[kNumTownTypes][16];
 
 DATA(0x006a6288)
 TSpreadsheetResource* g_dwellingText;
@@ -311,7 +314,7 @@ const char* g_rumourTerrainDescriptions[10];
 // invention (cmbtmgr.h declares the same datum under it), but it is the
 // role the retail bytes prove.
 DATA(0x006a5d60)
-const char* g_moatDamageMessages[9];
+const char* g_moatDamageMessages[kNumTownTypes];
 
 DATA(0x006a5e14)
 const char* AGRText[3];
@@ -332,7 +335,7 @@ DATA(0x006a74f0)
 const char* gTownTypeNames[10];
 
 DATA(0x006a7540)
-const char* gStatDesc[4];
+const char* gStatDesc[kNumPrimarySkills];
 
 DATA(0x006a7710)
 const char* gWeekNames[15];
@@ -464,7 +467,7 @@ unsigned char InitializeTerrainNames()
         DATA_COMPGEN(0x00688648, terrainNamesName, "terrname.txt"));
     if (!g_terrainNamesResource)
         return 0;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < kNumTerrainTypes; i++)
         gTerrainNames[i] = g_terrainNamesResource->GetText(i);
     return 1;
 }
@@ -537,7 +540,7 @@ unsigned char InitializePrimaryStatNames()
         DATA_COMPGEN(0x00688688, primaryStatNamesName, "priskill.txt"));
     if (!g_primaryStatNames)
         return 0;
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < kNumPrimarySkills; i++)
         gStatNames[i] = g_primaryStatNames->GetText(i);
     return 1;
 }
@@ -648,7 +651,7 @@ unsigned char InitializeTownNameText()
     if (!g_townNameText)
         return 0;
     int n = 0;
-    for (int faction = 0; faction < 9; faction++) {
+    for (int faction = 0; faction < kNumTownTypes; faction++) {
         for (int slot = 0; slot < 16; slot++) {
             if (g_townNameText->GetNumberOfColumns(n) > 0)
                 gTownNames[faction][slot] = g_townNameText->GetSpreadsheet(n, 0);
@@ -1044,7 +1047,7 @@ unsigned char InitializeArrayText()
 
     i = 2;
     CheckTextResource(*g_arrayText, i - 1, "gStatDesc");
-    for (j = 0; j < 4; j++, i++)
+    for (j = 0; j < kNumPrimarySkills; j++, i++)
         gStatDesc[j] = g_arrayText->GetText(i);
     i++;
     CheckTextResource(*g_arrayText, i - 1, "gLuckText");
@@ -1139,7 +1142,7 @@ unsigned char InitializeArrayText()
     for (j = 0; j < 4; j++, i++)
         gTownSizeNames[j] = g_arrayText->GetText(i);
     i++;
-    for (j = 0; j < 9; j++, i++)
+    for (j = 0; j < kNumTownTypes; j++, i++)
         g_moatDamageMessages[j] = g_arrayText->GetText(i);
     return 1;
 }
