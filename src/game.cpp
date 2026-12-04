@@ -605,9 +605,9 @@ void game::calculate_production()
         long (&production)[NUM_RESOURCES] =
             player[currHero.playerOwner].ai.turnProductionResource;
         if (akHeroSpecificAbilities[i].m_type == eHeroAbilityResource) {
-            if (akHeroSpecificAbilities[i].m_skill >= WOOD
-                && akHeroSpecificAbilities[i].m_skill <= GEMS)
-                ++production[akHeroSpecificAbilities[i].m_skill];
+            if (akHeroSpecificAbilities[i].m_subject >= WOOD
+                && akHeroSpecificAbilities[i].m_subject <= GEMS)
+                ++production[akHeroSpecificAbilities[i].m_subject];
         }
     }
 

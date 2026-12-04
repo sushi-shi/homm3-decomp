@@ -5571,7 +5571,7 @@ int hero::GetEstatesBonus() const
             bonus = static_cast<int>((Level * 0.05f + 1.0f) * bonus);
     }
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
-        && static_cast<int>(akHeroSpecificAbilities[id].m_skill) == GOLD)
+        && akHeroSpecificAbilities[id].m_subject == GOLD)
         bonus += 350;
     return bonus;
 }
