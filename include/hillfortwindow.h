@@ -153,7 +153,9 @@ public:
 
 private:
     TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];   // +0x4c
-    long totalCost[armyGroup::ARMY_GROUP_SLOT_COUNT];      // +0x27c
+    // The summed upgrade cost of every upgradable slot: a resource row
+    // (GOLD-indexed, checked by CanAfford against the player's resources).
+    long totalCost[NUM_RESOURCES];                         // +0x27c
     int UpgradeAllButtonState;                             // +0x298
     widget* RolloverWidget;                                // +0x29c
 

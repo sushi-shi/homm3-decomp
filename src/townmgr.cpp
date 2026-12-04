@@ -8225,7 +8225,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         iBestMonsterValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
             town* t = gpGame->GetTown(gpGame->player[playerIndex].towns[i]);
-            for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
+            for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
                 if (t->get_army().m_armies[index2] != -1
                     && t->get_army().numTroops[index2] > 0
                     && akCreatureTypeTraits[t->get_army().m_armies[index2]]
@@ -8241,7 +8241,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         }
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
             hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
-            for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
+            for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
                 if (h->heroArmy.m_armies[index2] != -1
                     && h->heroArmy.numTroops[index2] > 0
                     && akCreatureTypeTraits[h->heroArmy.m_armies[index2]]
