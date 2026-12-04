@@ -48,6 +48,20 @@ void clean() { DATA(0x00401000) static int values[3] = { 1, 2, 3 }; }
         self.assertFalse(facts)
         self.assertTrue(errors)
 
+    def test_sdk_inline_asm_operand_keeps_source_local_type(self):
+        facts, errors = self.parse('''
+#include "dependency.h"
+void clean() { DATA(0x00401000) static int values[3] = { 1, 2, 3 }; }
+''', '''inline void increment(void* value) {
+    __asm {
+        mov eax, [value]
+        lock inc [eax]
+    }
+}
+''')
+        self.assertEqual(facts[0x1000]['size'], 12)
+        self.assertTrue(any("ambiguous operand size" in error for error in errors))
+
     def test_signature_error_does_not_certify_local_types(self):
         facts, errors = self.parse('''
 void broken(Unknown value) {}

@@ -43,7 +43,16 @@ def _error_bodies(tu, path, diagnostics):
     bad = set()
     for diagnostic in diagnostics:
         location = diagnostic.location
-        if not location.file or Path(location.file.name).resolve() != path:
+        if not location.file:
+            return None
+        if Path(location.file.name).resolve() != path:
+            # VC6 accepts implicit operand sizes in the RAD SDK's inline
+            # assembly. Clang drops the invalid asm statement and reports
+            # its enclosing compound statement. Its diagnostic concerns
+            # instruction encoding alone, so unrelated DATA types survive.
+            if (diagnostic.spelling.startswith("ambiguous operand size for instruction '")
+                    and cx.Cursor.from_location(tu, location).kind == cx.CursorKind.COMPOUND_STMT):
+                continue
             return None
         owners = [(start, end) for start, end in bodies
                   if start <= location.offset < end]
