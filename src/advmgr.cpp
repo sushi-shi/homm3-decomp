@@ -2365,14 +2365,9 @@ DC_ADDRESS(0x00c094, 0xa6)
 MAC_ADDRESS(0x00c154, 0x94)
 void advManager::DrawRolloverText(char* text)
 {
-    union {
-        char* m_pointer;
-        int m_value;
-    } extra;
-    extra.m_pointer = text;
     advWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   TAdventureMapWindow::ROLLOVER_ID,
-                                  extra.m_value);
+                                  reinterpret_cast<int>(text));
     advWindow->DrawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 

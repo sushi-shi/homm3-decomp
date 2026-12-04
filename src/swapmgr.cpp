@@ -2210,13 +2210,8 @@ void swapManager::SetRolloverText(int codeY)
         break;
     }
 
-    union {
-        char* m_pointer;
-        int m_payload;
-    } converted;
-    converted.m_pointer = gText;
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             0x7b, converted.m_payload);
+                             0x7b, reinterpret_cast<int>(gText));
     m_parent->DrawWindow(false, 0x7a, 0x7b);
     gpWindowManager->UpdateScreen(4, 0x242, 0x2d4, 0x12);
 }

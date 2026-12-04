@@ -4276,13 +4276,8 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
         localPlayer->heroes[m_topHero + iWhich]);
     const char* portraitName =
         akHeroTraits[displayedHero->portrait].m_small_portrait_name;
-    union {
-        const char* m_pointer;
-        int m_value;
-    } portraitMessage;
-    portraitMessage.m_pointer = portraitName;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
-                     iWhich + HERO_LOCATOR_0_ID, portraitMessage.m_value);
+                     iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<int>(portraitName));
 
     if (m_topHero + iWhich == g_heroScreenHeroPosition) {
         WidgetSetStatus(0x8a, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -4445,14 +4440,9 @@ void THeroScreenWindow::SetupHeroView()
                          widget::WIDGET_DIMMED_NODRAW);
     }
 
-    union {
-        const char* m_pointer;
-        int m_value;
-    } portraitMessage;
-    portraitMessage.m_pointer =
-        akHeroTraits[g_currentHero->portrait].m_large_portrait_name;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
-                     portraitMessage.m_value);
+                     reinterpret_cast<int>(
+                         akHeroTraits[g_currentHero->portrait].m_large_portrait_name));
 
     g_currentHero->UpdateStats();
 
