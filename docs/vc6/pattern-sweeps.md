@@ -137,7 +137,9 @@ Results over the tree at 411813804:
 
 - **Forwarding overloads: none left.** Run against e4b1a5f69's parent the
   command lists exactly `UpdateScreen()` (grade C, with Dreamcast's
-  no-argument body). 57 other functions forward to an overload of their own
+  no-argument body). The one row it lists now is the restored
+  `townManager::DoCommand(int, unsigned char)` below (grade C: Dreamcast
+  declares both forms). 57 other functions forward to an overload of their own
   name with a computed argument (`SaveFizzleSource(const SLimitData&)`,
   `CSprite::Draw*(..., Bitmap16Bit*, ...)`, `hero::GetManaCost(int)`); every
   one has a retail body or is in a native overload set, except
@@ -159,12 +161,18 @@ Results over the tree at 411813804:
   `GetNumSeqs(get_resType())`), the `Bitmap16Bit*` destination forms of six
   `CSprite::Draw*Scaled25/50` and `DrawAdvObjWithFlagAlpha`, two short
   `DrawTile` forms, `CDPlayPlayer::GetName(DPNAME*)`,
-  `heroWindowManager::UpdateScreen(const SLimitData&)`
-  (`combatManager::UpdateCombatArea(const SLimitData&)` writes its four
-  arguments out) and `townManager::DoCommand(int, unsigned char)` beside the
-  three-parameter body (two callers pass `NULL` third; Dreamcast's `Main`
-  shows no inline row for it, so it reads as a declaration left behind).
-  Loki adds `TMapEditWnd::brushMode()` beside `brushMode(const CSize&)`.
+  `heroWindowManager::UpdateScreen(const SLimitData&)` and
+  `townManager::DoCommand(int, unsigned char)` beside the three-parameter
+  body. Those two are restored as in-class forwarding overloads:
+  `combatManager::UpdateCombatArea(const SLimitData&)` wrote the first one's
+  four arguments out and `townManager::Main` passed `NULL` third at two
+  sites. Of 3,279 functions in the 85 units that include either header only
+  `oldmain` moves (89.05 to 89.13, a count-sensitive row); the ten exact
+  callers of `UpdateCombatArea`'s extent overload, the missile animators
+  among them, keep their bytes. Loki emits `TMapEditWnd::brushMode()`
+  (`_setMode` alone, no caller) beside `brushMode(const CSize&)`; retail's
+  `selectionMode`, `brushMode(const CSize&)` and `fillMode` are contiguous,
+  so Complete has no such body.
 - **`wrappers`: 208, four unproven:** three `TGameMap::_TImpl` tag-dispatch
   overloads taking `TNoObjectTypes*` and `reportMissingSample`.
 

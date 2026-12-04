@@ -1985,7 +1985,7 @@ inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)
 
 inline void combatManager::UpdateCombatArea(const SLimitData& area)
 {
-    gpWindowManager->UpdateScreen(area.iMinX, area.iMinY, area.Width(), area.Height());
+    gpWindowManager->UpdateScreen(area);
 }
 
 inline bool combatManager::ScrollTo(SLimitData, bool, bool, bool)

@@ -107,6 +107,15 @@ public:
     //   body emitted) and advManager::SetHeroContext (96.65%) are exact, and
     //   the other 35 no-argument callers in 16 units keep their bytes.
     void UpdateScreen(int x = 0, int y = 0, int width = 800, int height = 600);
+    // Dreamcast's heroWindowManager declares UpdateScreen(const SLimitData&)
+    // with the rectangle overloads of the fizzle functions below (WinMgr.h)
+    // and emits no body for it. combatManager::UpdateCombatArea's extent
+    // overload is its caller here; every function of the 84 units that
+    // include this header keeps its bytes with it.
+    void UpdateScreen(const SLimitData& limits)
+    {
+        UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
+    }
     void ScreenShot();
     void SaveFizzleSource(int startX, int startY, int width, int height);
     void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);

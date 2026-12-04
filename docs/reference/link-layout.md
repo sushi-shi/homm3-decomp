@@ -526,6 +526,7 @@ does not hold back a change that retail proves.
 | `army::do_attack(army*, int)` (0x441610) | game | 100 | 99.96 | lane RF: `dxplay.h`'s send-error aliases removed (2026-12-04) |
 | `vector<THeroID>::capacity` (0x423e40) | h3ccmped | 100 | 0 (not emitted) | lane E2, bb99815b4 (2026-12-04): campaign `readBitset` at its 86 tuples; the map header reader (0x422b70) now expands `capacity` in `reserve`, where retail keeps the call. Returns when that reader's root fits (its comment has the replay window) |
 | `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.05 | the same removal: bytes move, score unchanged |
+| `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.13 | lane DA (2026-12-04), `winmgr.h`: Dreamcast's `UpdateScreen(const SLimitData&)` overload restored in the class (one member more); `oldmain` calls neither form. The only one of 3,279 functions in the 84 includers that moves |
 | `type_random_map_generator::writeMapHeader` (0x549cb0, not exact) | game | 99.99 | 100 | measured by lane RM2 (2026-12-04), not committed: any two unreferenced `static inline` helpers ahead of it in `rmg.cpp`; `compile-m` gives 100 for 58 of its 158 states (declaration offsets), 99.99 for the tree's |
 | `type_random_map_generator::repairWaterZoneBorders` (0x53fcb0, not exact) | game | 99.95 | 99.99 | not reachable by a count: `compile-m` gives retail's bytes for phase 0 at every declaration offset and 99.95 for phase 1 at every offset ([phase flag](../vc6/phase-flag.md), the `AI_enter_town` case); the remaining 0.01 is the folded `insert` twin's name |
 
