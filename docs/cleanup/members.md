@@ -37,6 +37,12 @@ editor record's `aReserved[kNum...Reserved]` and the RMG writer's
 `reserved` buffers, read or written as one block), `LODHeader::reserved[80]`
 (Dreamcast `LODHeader::reserved`) and the PCX header's `m_reserved` byte.
 
+Renamed: `CSwapMgrNetMsgHandler::m_field0c` is `m_exitRequested` (set when
+the trade request completes or the other owner drops; the swap loop leaves
+on it; swapmgr 24/24 exact). Kept: `multiplayerwindow.cpp`'s `field1` and
+`field2`, the generic two-input dialog's edits beside `header1`/`header2`
+and `FIELD1_ID`/`FIELD2_ID`.
+
 Open, with what the source says about readers:
 
 | Member | Readers in the tree | Note |
@@ -46,8 +52,7 @@ Open, with what the source says about readers:
 | `TTradingPost::m_field80` (tradpost.h) | none | object-size proof only |
 | `m_field68` (townmgr.h, campaignbrief.h) | `townmgr.cpp:4188` | one reader: name it from that use |
 | `hero.h` `m_field64` | `hero.cpp:3820` | one reader |
-| `swapmgr.cpp` `m_field0c` | four uses in swapmgr.cpp | readers exist: name it |
-| `hiscore.h` `field1`, `multiplayerwindow.cpp` `field1`/`field2` | the dialogs' edit fields | name by the edit each holds |
+| `hiscore.h` `field1` | the high-score dialog's edit | name by the edit it holds |
 | `rmg.h` `m_unknown30`, `m_unknown05`, `m_unknown28`; `rmg_terrain.h` `m_unknown14` | none | bit-field and word remainders of RMG records |
 | `HeroPropsGeneralPage.h` `_m_unknown440[4]`, `_m_unused` | none | editor dialog layout |
 | `mapcell.h` twelve `m_unused : N` | none | bit-field remainders; an unnamed bit-field says the same |
