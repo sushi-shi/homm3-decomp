@@ -37,7 +37,7 @@ DATA(0x00641228) static const long g_slotDefinitions[kNumArtifactSlots + 1][2] =
 DATA(0x006412c0) static const long g_rowStart[5][2] = {
     {314, 50}, {314, 120}, {314, 190}, {314, 260}, {395, 330}
 };
-DATA(0x006412e8) static const long g_rowSize[5] = {5, 5, 5, 5, 2};
+DATA(0x006412e8) static const long row_size[5] = {5, 5, 5, 5, 2};
 
 // Skeleton transformer targets, indexed by creature type; retail .rdata
 // 0x6412fc directly after the row sizes (read by update, creatureClick,
@@ -398,7 +398,7 @@ void type_sacrifice_window::create_artifact_widgets(
         int itemY = g_rowStart[j][1];
         long textX = itemX - 2;
         long textY = itemY + 47;
-        for (count = g_rowSize[j]; count > 0; --count) {
+        for (count = row_size[j]; count > 0; --count) {
             currentTextWidget = new textWidget(
                 textX, textY, 48, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
