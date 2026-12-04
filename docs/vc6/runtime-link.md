@@ -165,6 +165,17 @@ see the note in cspriteframe.cpp), with `<string>` forced or precompiled
 `gzfile`, `tiles` and `log` have no guard in retail, so they did not see
 the header at all.
 
+For cspriteframe alone, forcing `<iosfwd>` before the source preserves
+`$S12` but emits no ctype guard. `<xlocale>` gives `$S20`, `<ios>` and
+`<streambuf>` give `$S23`, and `<ostream>` gives `$S24`, all without
+the guard. The public headers that do emit it are `<istream>` and
+`<string>` (`$S25`) and `<locale>` (`$S26`). After DrawSpellEffect the
+eight scaled functions in the unoptimized Loki editor call only their
+clippers, assertions and the Linux pixel conversion `convert555to565`.
+Those calls identify no later Windows stream or locale dependency. The
+initializer table proves the guard at 0x47f3e0 ran. Its exact include path
+and position in the original game source remain unknown.
+
 Six more game objects take the forced header (2026-12-03): `font`,
 `csprite`, `palette`, `sample`, `resource` and `csequence`. Both editors
 link the same six from the Libraries archive and neither retail image runs

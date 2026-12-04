@@ -421,3 +421,13 @@ The dropped code also named `GetProcAddress`, `LoadLibraryA` and
 `GetVersion` (the second KERNEL32 run of the import pull order starts with
 them, ahead of the allocation member's `GlobalFree`) and loaded `malloc`
 ahead of `calloc`; neither is reproduced.
+
+The surviving game code only reads the DIB mode at 0x603590 and calls
+through the two GDI pointers at 0x603720, 0x603871 and 0x603a93. No
+direct write to these three commons survives. The game contains no
+`CreateDIBSection` or `SetDIBColorTable` name string. The Windows map
+editor's extra `GDI32.DLL` literal at the calls in 0x5085eb and 0x508621
+belongs to MFC's `CDC::GetLayout` and `SetLayout`. Its
+`CreateDIBSection` name is part of the import table. These images do not
+identify a Victor lookup by name versus ordinal, or a particular
+function or archive member containing the lookups.

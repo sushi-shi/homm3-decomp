@@ -336,6 +336,15 @@ Open items, in the order they block a byte-identical link:
   editor retains `LODFile::addItem` with a call to `compress` before
   `LODFile::read` calls `uncompress`. Its recovered desktop writer gives
   this order in the Windows archive-resolution model too.
+- **Dropped CRT members.** The LOD writer's printf adds one 10/8168
+  member to the archive model, leaving two unnamed. The pinned LIBCMT
+  includes `div.obj`, `ldiv.obj`, `lfind.obj` and `wcsrev.obj`, among
+  others, that have this compiler ID, only discardable code, and no
+  external references. None appears in the retained retail contribution
+  list or the current candidate's loaded members. If a dropped caller
+  named any two, the count would be identical and neither would leave
+  a code or import reference. Their identities require evidence from
+  callers or the original link map.
 - **No-CD code edits.** `SetupCDDrive`'s source returns 7 in six bytes;
   retail keeps the original body behind the patched entry
   (`0x50c1c6..0x50c599`), so the original function is the source a
