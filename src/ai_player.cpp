@@ -4700,7 +4700,7 @@ long type_school_artifact::get_value(const hero* owner, unsigned char equipped,
     for (SpellID spell = 0; spell < kNumSpells; spell++) {
         if (!owner->SpellIsAvailable(spell))
             continue;
-        if (!(akSpellTraits[spell].m_schoolBits & m_school))
+        if (!(akSpellTraits[spell].m_school & m_school))
             continue;
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE))
             continue;
@@ -4788,7 +4788,7 @@ long type_tome_artifact::get_value(const hero* owner, unsigned char equipped,
             continue;
         if (!equipped && owner->SpellIsAvailable(spell))
             continue;
-        if (!(akSpellTraits[spell].m_schoolBits & m_school))
+        if (!(akSpellTraits[spell].m_school & m_school))
             continue;
 
         long value = caster.get_raw_spell_value(spell);

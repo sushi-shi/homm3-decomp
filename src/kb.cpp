@@ -3856,8 +3856,8 @@ int HandleAppSpecificMenuCommands(int idItem)
                 case APP_MENU_SPELL_SCHOOL_THIRD:
                 case APP_MENU_SPELL_SCHOOL_FOURTH: {
                     for (int spell = 0; spell < kNumSpells; spell++) {
-                        if (akSpellTraits[spell].m_schoolBits
-                                & (1 << (idItem - APP_MENU_SPELL_SCHOOL_FIRST)))
+                        if (akSpellTraits[spell].m_school
+                                & (eSchoolAir << (idItem - APP_MENU_SPELL_SCHOOL_FIRST)))
                             currentHero->AddSpell(spell);
                     }
                     break;

@@ -1424,7 +1424,7 @@ std::bitset<kNumSpells> mark_spells(TSpellSchool school)
 {
     std::bitset<kNumSpells> granted;
     for (int spell = 0; spell < kNumSpells; spell++) {
-        if ((akSpellTraits[spell].m_schoolBits & school) != 0)
+        if ((akSpellTraits[spell].m_school & school) != 0)
             granted[spell] = true;
     }
     return granted;

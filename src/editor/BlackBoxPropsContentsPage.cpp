@@ -1176,7 +1176,7 @@ BOOL TSelectSpellDlg::OnInitDialog()
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
     CDialog::OnInitDialog();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_schoolBits != 0
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && _m_abAvailableSpell[spell])
             _m_list.SetItemData(_m_list.AddString(akSpellTraits[spell].m_name), spell);
     }
@@ -1263,7 +1263,7 @@ BOOL TSpellsDlg::OnInitDialog()
     _m_aSpell = _m_pBlackBox->getContents().getSpells();
     _m_abAvailableSpell.set();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) || akSpellTraits[spell].m_schoolBits == 0)
+        if ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) || akSpellTraits[spell].m_school == const_invalid_school)
             _m_abAvailableSpell.set(spell, false);
     }
     CDialog::OnInitDialog();

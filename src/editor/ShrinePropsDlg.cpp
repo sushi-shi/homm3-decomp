@@ -80,7 +80,7 @@ BOOL TShrinePropsDlg::OnInitDialog()
     text.Format(format, level);
     _m_spellGroup.SetWindowText(text);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_schoolBits != 0
+        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == level)
             _m_spellList.SetItemData(_m_spellList.AddString(akSpellTraits[spell].m_name), spell);
     }

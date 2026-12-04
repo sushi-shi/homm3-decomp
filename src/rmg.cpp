@@ -2798,14 +2798,14 @@ type_object* type_spell_scroll_def::generate(TRmgObjectPropertiesRef* properties
     int spell;
     for (spell = 0; spell < kNumSpells; ++spell) {
         if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
-            && akSpellTraits[spell].m_schoolBits
+            && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == m_spellLevel)
             ++count;
     }
     int selected = rand() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
         if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
-            && akSpellTraits[spell].m_schoolBits
+            && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == m_spellLevel) {
             if (selected-- <= 0)
                 break;

@@ -44,7 +44,7 @@ void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
     TTownType townType = pNewTown->getTownType();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
         const TSpellTraits& traits = akSpellTraits[spell];
-        if (!(traits.m_flags & 0x2000) && traits.m_schoolBits != 0 && traits.m_level - 1 == level) {
+        if (!(traits.m_flags & 0x2000) && traits.m_school != const_invalid_school && traits.m_level - 1 == level) {
             int index = _m_obligatorySpellsList.AddString(traits.m_name);
             _m_obligatorySpellsList.SetItemData(index, spell);
             if (_m_newMap.getVersion() >= GAME_VERSION_AB) {

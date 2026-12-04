@@ -2179,7 +2179,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             for (ESpellId spell = eSpellSummonBoat;
                  spell < kNumSpells;
                  spell = H3_ENUM_DECODE(ESpellId, spell + 1)) {
-                if (akSpellTraits[spell].m_schoolBits
+                if (akSpellTraits[spell].m_school
                     && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);
             }

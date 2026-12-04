@@ -4399,19 +4399,19 @@ long combatManager::ModifySpellDamageForSpells(long damage, SpellID spell,
 {
     if (!target)
         return damage;
-    if ((akSpellTraits[spell].m_schoolBits & eSchoolEarth)
+    if ((akSpellTraits[spell].m_school & eSchoolEarth)
         && target->get_spell_time(eSpellProtectionFromEarth))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromEarthFactor);
-    if ((akSpellTraits[spell].m_schoolBits & eSchoolAir)
+    if ((akSpellTraits[spell].m_school & eSchoolAir)
         && target->get_spell_time(eSpellProtectionFromAir))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromAirFactor);
-    if ((akSpellTraits[spell].m_schoolBits & eSchoolFire)
+    if ((akSpellTraits[spell].m_school & eSchoolFire)
         && target->get_spell_time(eSpellProtectionFromFire))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromFireFactor);
-    if ((akSpellTraits[spell].m_schoolBits & eSchoolWater)
+    if ((akSpellTraits[spell].m_school & eSchoolWater)
         && target->get_spell_time(eSpellProtectionFromWater))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromWaterFactor);

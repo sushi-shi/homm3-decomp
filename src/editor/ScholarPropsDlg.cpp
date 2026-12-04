@@ -100,7 +100,7 @@ BOOL TScholarPropsDlg::OnInitDialog()
     _m_secondarySkillCombo.SetCurSel(index);
     _m_secondarySkillCombo.EnableWindow(FALSE);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_schoolBits != 0)
+        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
     index = 0;

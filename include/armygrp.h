@@ -694,10 +694,7 @@ struct TSpellTraits {
     // sptraits.txt column 1 into this pointer.
     const char* m_abbreviated_name;
     int m_level;                // the dragons' magic-immunity gate
-    union {
-        TSpellSchool m_school;  // typed consumer view
-        unsigned int m_schoolBits;  // loader's OR-accumulator view
-    };                        // +0x1c
+    TSpellSchool m_school;      // +0x1c, Dreamcast TSpellTraits (0x1f65)
     // +0x20, the per-mastery MANA COST row: GetManaCost indexes it
     // `[base + 4*(mastery + spell*34) + 0x20]` with the mastery
     // get_spell_level just returned.

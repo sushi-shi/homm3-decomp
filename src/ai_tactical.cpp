@@ -63,13 +63,13 @@ static unsigned char spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
     case COMBAT_SPELL_RESTRICTION_ALL_EXPERT:
         return 1;
     case COMBAT_SPELL_RESTRICTION_WATER_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & eSchoolWater) != 0;
+        return (akSpellTraits[spell].m_school & eSchoolWater) != 0;
     case COMBAT_SPELL_RESTRICTION_FIRE_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & eSchoolFire) != 0;
+        return (akSpellTraits[spell].m_school & eSchoolFire) != 0;
     case COMBAT_SPELL_RESTRICTION_EARTH_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & eSchoolEarth) != 0;
+        return (akSpellTraits[spell].m_school & eSchoolEarth) != 0;
     case COMBAT_SPELL_RESTRICTION_AIR_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & eSchoolAir) != 0;
+        return (akSpellTraits[spell].m_school & eSchoolAir) != 0;
     }
     return 0;
 }
@@ -1651,7 +1651,7 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
     armyGroup* group = gpCombatManager->ArmyGroups[enemy_group];
     TSkillMastery mastery;  // DC records enemy_mastery at procedure scope.
     for (long i = 0; i < kNumSpells; i++) {
-        if ((school & akSpellTraits[i].m_schoolBits) == 0)
+        if ((school & akSpellTraits[i].m_school) == 0)
             continue;
         if ((akSpellTraits[i].m_flags & SPELL_FLAG_DAMAGE) == 0)
             continue;

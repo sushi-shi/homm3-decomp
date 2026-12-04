@@ -850,7 +850,7 @@ TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, int version)
         int newSpell = spell;
         if (newSpell != eSpellNone
             && (akSpellTraits[newSpell].m_level != getSpellLevel() || (akSpellTraits[newSpell].m_flags & 0x2000)
-                || akSpellTraits[newSpell].m_schoolBits == 0))
+                || akSpellTraits[newSpell].m_school == const_invalid_school))
             newSpell = eSpellNone;
         setSpell(ESpellId(newSpell));
         signed char aReserved[kNumShrineReserved];

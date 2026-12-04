@@ -61,7 +61,7 @@ BOOL TSpellScrollPropsGeneralPage::OnInitDialog()
     if (_m_mapVersion == GAME_VERSION_ROE)
         _m_messageEdit.LimitText(TTreasure::s_kMaxMessageLen);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_schoolBits != 0)
+        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
     int index = 0;

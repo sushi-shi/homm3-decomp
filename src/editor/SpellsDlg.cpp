@@ -76,7 +76,7 @@ BOOL TSpellsDlg::OnInitDialog()
     _m_spellsList.GetClientRect(&rect);
     _m_spellsList.SetColumnWidth(rect.Width() / 2);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_schoolBits != 0)
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellsList.SetItemData(_m_spellsList.AddString(akSpellTraits[spell].m_name), spell);
     }
     _m_bEnabled = true;
