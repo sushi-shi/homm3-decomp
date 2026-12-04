@@ -103,3 +103,31 @@ necessary. Editor sources are reviewed by the separate editor lane.
 
 No artificial booleans, dummy operations, inlining controls, or source spelling
 changes solely to steer compiler state are introduced by this pass.
+
+## Bare blocks (lane C3, 2026-12-04)
+
+`homm3 debt` row `bare-blocks`: 246 sites at the start, 127 after the pass,
+each kept one with a `config/reviews/debt.tsv` row (a lone `{` site is named
+by its first statement line). Every removal was gated by object identity
+against the previous tree in each image that compiles the file; a changed
+object was kept only where every changed function measured at or above its
+MAX.
+
+Removed (119): VC6 for-scope blocks around loops that re-declare their index
+(the index is declared once before the loops: VC6 6.0 leaks a `for`
+variable into the enclosing scope), plain scopes, and read scopes
+`{ T v; f->read(&v, sizeof v); x = v; }`, which are the inline
+`readValue<T>(f)` reader (customcampaign bonus readers, seerhut quest
+loaders, `CGameHeaderInfoMsg::read`, `readVictoryCondition`).
+
+Kept with a reason row:
+
+| Kind | Sites | Reason |
+| --- | ---: | --- |
+| RAII scope | 74 | a modal window, DC, GDI selector, file or resource pointer is destroyed at the block's end, before the following code; the destructor point is in retail's object |
+| case-arm scope | 8 | the arm's declarations follow guard `break`s, so later case labels must not jump past their initialization |
+| EH region / local static | 7 | editor scopes whose removal changes the unwind tables or a local static's scope-numbered decorated name |
+| Dreamcast lexical scope | 1 | `TSingleSelectionWindow` team headings (DC lines 2126..2143) |
+| separate locals | 2 | `TNewMapDlg`'s two `CRect rect` scopes |
+| flagged lever | 32 | a `FLAGGED FOR CLEANUP` note above the block gives the measured removal score of the exact function it keeps (seerhut quest loaders and writers, `readVictoryCondition`, `SCampaign::save`, the rmg object writers, `createWaterZoneIsland` 73.96, `TAdventureMapWindow`'s icon columns 98.49), or names a helper lead without a native boundary (rmg neighbourhood bounds) |
+| left to the matching lane | 3 | not measured alone, or lowering a non-exact function |
