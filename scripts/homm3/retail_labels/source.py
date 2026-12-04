@@ -2183,6 +2183,12 @@ def vc6_function_name(mangled: str, candidates, unit: str) -> str | None:
     if not clang_anon.search(mangled):
         return None
     expected = clang_anon.sub("@?anonymous@", mangled)
+    # In a constructor of an anonymous-namespace class, a nested parameter
+    # type can reuse both enclosing names. Clang repeats the namespace hash
+    # after class back-reference 0; VC6 reuses the namespace at slot 1.
+    ctor = re.match(r"^\?\?0\w+@(\?A0x[0-9A-Fa-f]+@)@", mangled)
+    if ctor:
+        expected = expected.replace("@0" + ctor[1] + "@", "@01@")
     # VC6 counts its `?%` scope as a name for back-references and Clang does
     # not count `?A0x`, so a later class name reused in the signature can
     # carry a different back-reference digit (`ABV2@` against `ABV1@`).

@@ -209,7 +209,7 @@ other orientations.
 | Id | Enumerator | Neighbourhood | Meaning |
 | --- | --- | --- | --- |
 | 0 | `LINE_END_S` | `? . ?`<br>`. C .`<br>`? # ?` | end leading south; flipY for north. An isolated tile also uses this flipped. |
-| 1 | `LINE_END_E` | `? . ?`<br>`. C #`<br>`? . ?` | end leading east; flipX for west |
+| 1 | `eLS_e` | `? . ?`<br>`. C #`<br>`? . ?` | end leading east; flipX for west |
 | 2 | `LINE_NS` | `? # ?`<br>`. C .`<br>`? # ?` | straight north-south |
 | 3 | `LINE_EW` | `? . ?`<br>`# C #`<br>`? . ?` | straight east-west |
 | 4 | `LINE_SE` | `? . ?`<br>`. C #`<br>`? # ?` | bend joining E and S (reflections give the others) |
@@ -225,7 +225,7 @@ rivers, use straight pieces instead: EW when E or W connects, NS otherwise.
 | Line shape | River frames (13) | Road frames (17) |
 | --- | --- | --- |
 | `LINE_END_S` | - | 14 |
-| `LINE_END_E` | - | 15 |
+| `eLS_e` | - | 15 |
 | `LINE_NS` | 9-10 | 10-11 |
 | `LINE_EW` | 11-12 | 12-13 |
 | `LINE_SE` | 0-3 | 0-1 |

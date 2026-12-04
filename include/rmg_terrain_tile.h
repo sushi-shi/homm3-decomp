@@ -25,12 +25,6 @@ struct TRmgTerrainTile {
     TRmgTerrainTile() {}
     TRmgTerrainTile(s32 newTerrain, s32 newFrame)
         : m_terrain(newTerrain), m_frame(newFrame), m_flipX(false), m_flipY(false) {}
-    // Frame and flip accessors: the line refresh compares the current tile
-    // through them so its neighbour helper keeps retail's three retained
-    // calls; the painters' own copies still use the fields.
-    s32 getFrame() const { return m_frame; }
-    bool getFlipX() const { return m_flipX; }
-    bool getFlipY() const { return m_flipY; }
     // 0x55edc0 constructs its snapshot separately from adapter return values.
     // Those returns keep an implicit copy boundary: a custom copy constructor
     // changes the retained 0x5b3dd0 fill and its expanded terrain callers.

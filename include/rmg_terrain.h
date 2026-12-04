@@ -65,11 +65,6 @@ enum ERmgTerrainNeighbourKind {
     RMG_NEIGHBOUR_HARD_EDGE = 2
 };
 
-struct TRmgTerrainPatternEntry {
-    ERmgTerrainShape m_transition;
-    b8 m_special;
-};
-
 struct TRmgTerrainTransitionEntry {
     ERmgTerrainShape m_transition;
     b8 m_flipX;

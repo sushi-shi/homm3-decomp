@@ -20,11 +20,14 @@
 // these beside that destructor instead expands delete into the callbacks;
 // keep the ordinary library boundary, with no inline controls or new helpers.
 DATA(0x00641140)
-static const int g_rmgRiverPatterns[13] = {
-    4, 4, 4, 4, 8, 7, 7, 6, 6, 2, 2, 3, 3
+static const TLineShape g_rmgRiverPatterns[13] = {
+    LINE_SE, LINE_SE, LINE_SE, LINE_SE,
+    LINE_CROSS, LINE_ESW, LINE_ESW, LINE_NES,
+    LINE_NES, LINE_NS, LINE_NS, LINE_EW,
+    LINE_EW
 };
 DATA(0x0069E5D0)
-TRmgLinePatternTable g_rmgRiverPatternTable(13, g_rmgRiverPatterns);
+TLineTilesetTraits g_rmgRiverPatternTable(13, g_rmgRiverPatterns);
 
 VA_COMPGEN(0x0055ED70, 0x1D, STATIC_CTOR, g_rmgRiverPatternTable)
 
@@ -41,9 +44,9 @@ TRiverPlacementOp::~TRiverPlacementOp()
 VA(0x0055edb0, 0x08)
 MAC_ADDRESS(0x253ad8, 0x8)  // vtables 0x641174/0x641190; Complete-only
 VA_AT(h3maped, 0x004b3bb5, 0x08)
-TRmgLinePatternTable* TRiverOp::getPatternTable(s32)
+const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 {
-    return &g_rmgRiverPatternTable;
+    return g_rmgRiverPatternTable;
 }
 
 VA(0x0055edc0, 0x36)

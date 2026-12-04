@@ -478,7 +478,7 @@ entry validation bounds what they are built from.
 | `assignRmgTeams` | Team and player counts fit the arrays; a positive number of nonempty teams. | `writeMapHeader` makes the human and computer-only masks disjoint, recounts players (≤ 8), and clamps teams to 1..players before calling. |
 | `placeSeerHutForArtifact` | Every eligible artifact has a prototype; nonempty seer family for the modulus. | Family check. Seer quests exist only for seer prototypes, so the modulus runs only when the family is nonempty. |
 | `writeMap` | `RANDOM_MONSTER` and `TERRAIN_HOLE` entry zero. Only the final write result is checked. | Family check. Unlatched short writes are an output issue, not input. |
-| `TRmgLinePatternTable` / terrain pattern tables and selectors | Fixed tables are well formed. | Internal fixed tables. |
+| `TLineTilesetTraits` / terrain pattern tables and selectors | Fixed tables are well formed. | Internal fixed tables. |
 | Voronoi geometry / vector operators | 32-bit differences, squares and cross products stay representable; triangles noncollinear. | Internal; sites are scaled map positions. The unscaled layout (`canPlaceZone`, `canConnect`, radial positions) has no upper bound on template sizes: **not covered**. |
 | `TRmgVoronoi::removeEdge` | Both half-edges belong to the owner. | Internal topology. |
 | `TRmgVoronoi::locate` | Sites inside the triangulation; valid rings. See [Voronoi provenance](rmg-voronoi-provenance.md). | Internal topology. |

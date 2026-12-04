@@ -20,9 +20,11 @@
 //   . # .  . . .  . # .  . . .  . # .  . # .  . # .  . # .
 // SE_VARIANT is SE with the NE or SW diagonal also a line tile.
 // END_S also covers an isolated tile.
-enum ERmgLinePattern {
+// Loki LinePlacement.h names TLineShape and the kNumLineShapes bound.
+// Loki computeLineShape checks getNumTilesOfLineShape(eLS_e) with argument 1.
+enum TLineShape {
     LINE_END_S = 0,
-    LINE_END_E = 1,
+    eLS_e = 1,
     LINE_NS = 2,
     LINE_EW = 3,
     LINE_SE = 4,
@@ -30,7 +32,7 @@ enum ERmgLinePattern {
     LINE_NES = 6,
     LINE_ESW = 7,
     LINE_CROSS = 8,
-    LINE_PATTERN_COUNT = 9
+    kNumLineShapes = 9
 };
 
 // Cinit 0x55ed70/0x55f2f0 passes a frame count and an array of frame pattern IDs to
@@ -41,25 +43,32 @@ struct TRmgLinePatternRange {
     // Role-derived names: the constructor writes index/count at an 8-byte
     // stride, not two separate nine-element arrays.
     unsigned int m_firstFrame;
-    unsigned int m_frameCount;
+    unsigned int m_numTiles;
 };
 SIZE(TRmgLinePatternRange, 0x8);
 
-struct TRmgLinePatternTable {
-    unsigned int m_frameCount;
-    int* m_framePatterns;
-    TRmgLinePatternRange m_ranges[LINE_PATTERN_COUNT];
+// Loki asserts _m_numTiles > 0 in the constructor at 0x8162ce1,
+// and names _m_aLineShapeProps[lineShape].m_numTiles in pickRandom.
+struct TLineTilesetTraits {
+    unsigned int _m_numTiles;
+    TLineShape* m_framePatterns;
+    TRmgLinePatternRange _m_aLineShapeProps[kNumLineShapes];
 
-    TRmgLinePatternTable(unsigned int frameCount, const int* framePatterns);
-    ~TRmgLinePatternTable();
-    unsigned int selectFrame(int pattern);
+    TLineTilesetTraits(unsigned int frameCount, const TLineShape* akTileLineShape);
+    ~TLineTilesetTraits();
+    unsigned int pickRandom(TLineShape lineShape) const;
+    TLineShape getLineShape(unsigned int tileNum) const { return m_framePatterns[tileNum]; }
+    unsigned int getNumTilesOfLineShape(TLineShape lineShape) const
+    {
+        return _m_aLineShapeProps[lineShape].m_numTiles;
+    }
 };
-SIZE(TRmgLinePatternTable, 0x50);
+SIZE(TLineTilesetTraits, 0x50);
 
 // The generator owns the real globals. Their constructor and destructor
 // remain ordinary support-library bodies, retained by both init/exit paths.
-extern TRmgLinePatternTable g_rmgRiverPatternTable;
-extern TRmgLinePatternTable g_rmgRoadPatternTable;
+extern TLineTilesetTraits g_rmgRiverPatternTable;
+extern TLineTilesetTraits g_rmgRoadPatternTable;
 
 struct TRmgLinePainterTile;
 
@@ -85,7 +94,7 @@ public:
     unsigned int getWidth() const { return m_size.x(); }
     unsigned int getHeight() const { return m_size.y(); }
 
-    virtual TRmgLinePatternTable* getPatternTable(int value) = 0;
+    virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const = 0;
     virtual void setTile(const TTilePoint& point, const TRmgTerrainTile& tile) = 0;
     virtual void setLineType(const TTilePoint& point, int value) = 0;
     virtual int isBlocked(const TTilePoint& point) = 0;
@@ -157,7 +166,7 @@ public:
     // still expanded in ~TRiverPlacementOp (vptr store at 0x55eda0).
     virtual ~TRiverOp() = 0;
 
-    virtual TRmgLinePatternTable* getPatternTable(int value);
+    virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
     virtual void setTile(
         const TTilePoint& point, const TRmgTerrainTile& tile);
     virtual void setLineType(const TTilePoint& point, int value);
@@ -290,7 +299,7 @@ public:
     // ??_GTRoadPlacementOp there).
     virtual ~TRoadOp() = 0;
 
-    virtual TRmgLinePatternTable* getPatternTable(int value);
+    virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
     virtual void setTile(
         const TTilePoint& point, const TRmgTerrainTile& tile);
     virtual void setLineType(const TTilePoint& point, int value);

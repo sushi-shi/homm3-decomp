@@ -170,7 +170,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000d18f	0x33	func	??1?$T16bppBitmapBase@K@@UAE@XZ	DIBSection	external	masked body (51 bytes, 6 relocations) at 2 census starts; its referents agree with retail's at this one only
 0x0000d396	0x1d	func	??_G?$TBitmapBase@G@@UAEPAXI@Z	DIBSection	external	vtable of ?$TBitmapBase@G (RTTI) slot 0
 0x0000d3b3	0x1c	func	??_G?$TBitmap@GK@@UAEPAXI@Z	DIBSection	external	vtable of ?$TBitmap@GK (RTTI) slot 0
-0x0000d513	0x17	func	??0TAllocationFailure@@QAE@XZ	rmg_support	external	referenced by ??0TRmgLinePatternTable@@QAE@IPBH@Z at +0x27
+0x0000d513	0x17	func	??0TAllocationFailure@@QAE@XZ	rmg_support	external	referenced by ??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z at +0x27
 0x0000d6cd	0x8	func	??_ET16bppDIBSection@@WBE@AEPAXI@Z	DIBSection	external	vtable ??_7T16bppDIBSection@@6BCBitmap@@@ stored by ??0T16bppDIBSection@@QAE@XZ slot 1
 0x0000dd78	0x35	func	?find_if@std@@YA?AV?$TConstBitsetIterator@$0BD@@@V2@0V?$binder2nd@U?$not_equal_to@_N@std@@@1@@Z	EditArtifactDlg	external	referenced by ??0TEditArtifactDlg@@QAE@PAVCWnd@@ABV?$bitset@$0BD@@std@@ABV?$TArray@H$0P@@@_NW4EGameVersion@@@Z at +0xbb
 0x0000ddad	0x2c	func	??Breference@?$bitset@$0BD@@std@@QBE_NXZ	SelectHeroClassDlg	external	masked body (44 bytes, 1 relocations) unique at a census start; ICF-folded with 1 identical bodies
@@ -1521,7 +1521,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00054c8d	0x8	func	?onDisableOK@TNonRandomHeroPropsSheet@@WEM@AEXXZ	HeroPropsSheet	external	vtable of TNonRandomHeroPropsSheet (RTTI) slot 1; ICF-folded with 1 identical bodies
 0x00055acb	0x23	func	??8std@@YA_NPBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z	HeroPrototypePropsGeneralPage	external	masked body (35 bytes, 2 relocations) unique at a census start
 0x0005726f	0x3	func	?setStoredHeroID@TRandomHero@@UAEXE@Z	Hero	external	vtable ??_7TRandomHero@@6BTLinkableObject@@@ stored by ??0TRandomHero@@QAE@ABUTObjectType@@W4TPlayer@@@Z slot 2; ICF-folded with 5 identical bodies
-0x00058755	0x98	func	??0TRmgLinePatternTable@@QAE@IPBH@Z	rmg_support	external	masked body (152 bytes, 4 relocations) unique at a census start
+0x00058755	0x98	func	??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z	rmg_support	external	masked body (152 bytes, 4 relocations) unique at a census start
 0x00058d37	0x2f	func	??0TRmgLineWalker@@QAE@PAVTMapLineFilter@@HABV?$TPoint@I@@@Z	rmg_support	external	masked body (47 bytes, 1 relocations) unique at a census start
 0x00058d66	0xfb	func	?drawTo@TRmgLineWalker@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (251 bytes, 3 relocations) unique at a census start
 0x00058e61	0xf1	func	?paintPoint@TRmgLineWalker@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (241 bytes, 6 relocations) unique at a census start
@@ -2300,7 +2300,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b9541	0x17	func	__h3cg$spelldefs$static_dtor$spellDescriptions	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x22c
 0x000b9558	0x14	func	__h3cg$spelldefs$static_dtor$abbreviatedSpellNames	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xa9
 0x000b956c	0x14	func	__h3cg$spelldefs$static_dtor$spellNames	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x41
-0x000ba868	0x8f	func	??0TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@QAE@EEHIPBUTRmgTerrainPatternEntry@@@Z	rmg_terrain	external	masked body (143 bytes, 2 relocations) unique at a census start
+0x000ba868	0x8f	func	??0TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@QAE@EEHIPBUTTileProps@01@@Z	rmg_terrain	external	masked body (143 bytes, 2 relocations) unique at a census start
 0x000ba8f7	0xa	func	?hasSpecialTiles@TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEEXZ	rmg_terrain	external	vtable of TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156 (RTTI) slot 1
 0x000ba901	0x1c	func	??_GTNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEPAXI@Z	rmg_terrain	external	vtable of TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156 (RTTI) slot 0; ICF-folded with 1 identical bodies
 0x000ba91d	0xe	func	?isTileSpecial@TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEEH@Z	rmg_terrain	external	masked body (14 bytes, 0 relocations) unique at a census start
@@ -2914,7 +2914,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0015c590	0x1c	data	__CT??_R0?AVTDebugBreak@@@8129	rmg_support	external	referenced by __CTA5?AVTAllocationFailure@@ at +0xc
 0x0015c5b0	0x1c	data	__CT??_R0?AVTRuntimeError@@@8??0TRuntimeError@@QAE@ABV0@@Z32	rmg_support	external	referenced by __CTA5?AVTAllocationFailure@@ at +0x8
 0x0015c5d0	0x14	data	__CTA4?AVTRuntimeError@@	objecttype	external	referenced by __TI4?AVTRuntimeError@@ at +0xc
-0x0015c5e8	0x10	data	__TI5?AVTAllocationFailure@@	rmg_support	external	referenced by ??0TRmgLinePatternTable@@QAE@IPBH@Z at +0x2f
+0x0015c5e8	0x10	data	__TI5?AVTAllocationFailure@@	rmg_support	external	referenced by ??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z at +0x2f
 0x0015c5f8	0x10	data	__TI4?AVTRuntimeError@@	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPAD@Z at +0x39
 0x0015c630	0xc	data	__CTA2?AVruntime_error@std@@	rmg_support	external	referenced by __TI2?AVruntime_error@std@@ at +0xc
 0x0015c640	0x10	data	__TI2?AVruntime_error@std@@	rmg_support	external	referenced by ?_copySelectedObject@TMapEditWnd@@AAE_NXZ at +0x5f
@@ -4089,8 +4089,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a26e4	0x3a0	data	?g_rmgMapObjectLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x203
 0x001a2a8c	0x3a0	data	?g_rmgZoneObjectLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x1f7
 0x001a2e34	0x1	data	_?$S66@?CB@??createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4EA	rmg	internal	referenced by ?createRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3f7 (retail +0x3e4, by operand order)
-0x001a2ee8	0x50	data	?g_rmgRiverPatternTable@@3UTRmgLinePatternTable@@A	rmg_river	external	referenced by ?getPatternTable@TRiverOp@@UAEPAUTRmgLinePatternTable@@H@Z at +0x1
-0x001a2f80	0x50	data	?g_rmgRoadPatternTable@@3UTRmgLinePatternTable@@A	rmg_road	external	referenced by ?getPatternTable@TRoadOp@@UAEPAUTRmgLinePatternTable@@H@Z at +0x1
+0x001a2ee8	0x50	data	?g_rmgRiverPatternTable@@3UTLineTilesetTraits@@A	rmg_river	external	referenced by ?getTilesetTraits@TRiverOp@@UBEABUTLineTilesetTraits@@I@Z at +0x1
+0x001a2f80	0x50	data	?g_rmgRoadPatternTable@@3UTLineTilesetTraits@@A	rmg_road	external	referenced by ?getTilesetTraits@TRoadOp@@UBEABUTLineTilesetTraits@@I@Z at +0x1
 0x001a310c	0x1	data	_?$S22@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a
 0x001a3110	0x144	data	_?spellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\spelldefs.cpp513615303@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x37
 0x001a3254	0x510	data	_?spellDescriptions@?BC@??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY03VTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\spelldefs.cpp513615303@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x222

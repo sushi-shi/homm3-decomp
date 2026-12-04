@@ -29,27 +29,27 @@
 
 VA(0x004f9be0, 0xb7)
 MAC_ADDRESS(0x22210c, 0x1ec)
-TRmgLinePatternTable::TRmgLinePatternTable(u32 frameCount, const s32* framePatterns)
-    : m_frameCount(frameCount), m_framePatterns(NULL)
+TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileLineShape)
+    : _m_numTiles(frameCount), m_framePatterns(NULL)
 {
-    s32* allocated = new s32[m_frameCount];
+    TLineShape* allocated = new TLineShape[_m_numTiles];
     m_framePatterns = allocated;
     if (!allocated)
         throw TAllocationFailure();
-    std::copy(framePatterns, framePatterns + m_frameCount, m_framePatterns);
-    for (u32 value = LINE_END_S; value < LINE_PATTERN_COUNT; ++value) {
-        m_ranges[value].m_firstFrame = 0;
-        m_ranges[value].m_frameCount = 0;
+    std::copy(akTileLineShape, akTileLineShape + _m_numTiles, m_framePatterns);
+    for (u32 value = LINE_END_S; value < kNumLineShapes; ++value) {
+        _m_aLineShapeProps[value].m_firstFrame = 0;
+        _m_aLineShapeProps[value].m_numTiles = 0;
     }
     // Each pattern occupies one contiguous frame range.
-    s32 runPattern = m_framePatterns[0];
-    ++m_ranges[runPattern].m_frameCount;
-    for (u32 index = 1; index < m_frameCount; ++index) {
+    TLineShape runPattern = m_framePatterns[0];
+    ++_m_aLineShapeProps[runPattern].m_numTiles;
+    for (u32 index = 1; index < _m_numTiles; ++index) {
         if (m_framePatterns[index] != runPattern) {
             runPattern = m_framePatterns[index];
-            m_ranges[runPattern].m_firstFrame = index;
+            _m_aLineShapeProps[runPattern].m_firstFrame = index;
         }
-        ++m_ranges[runPattern].m_frameCount;
+        ++_m_aLineShapeProps[runPattern].m_numTiles;
     }
 }
 
@@ -59,7 +59,7 @@ TRmgLinePatternTable::TRmgLinePatternTable(u32 frameCount, const s32* framePatte
 VA(0x004f9ca0, 0x0b)
 MAC_ADDRESS(0x2222f8, 0x54)  // cinit cleanups 0x55ed90/0x55f310; Complete-only
 VA_AT(h3maped, 0x004587ed, 0x0a)
-TRmgLinePatternTable::~TRmgLinePatternTable()
+TLineTilesetTraits::~TLineTilesetTraits()
 {
     delete[] m_framePatterns;
 }
@@ -101,83 +101,83 @@ static const bool g_rmgLineReflections[4][2] = {
 // other translation unit of Complete calls them, so they stay file-private.
 namespace {
 
-// The RoE form writes through pointers and reads a tileset-traits table.
+// Loki 0x816341c names the tileset reference and all three output pointers.
 VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
 VA_AT(h3maped, 0x00458893, 0x19c)
 void computeLineShape(
-    const bool* neighbours, const TRmgLinePatternTable* table,
-    s32& pattern, bool& flipX, bool& flipY)
+    const bool* neighbours, const TLineTilesetTraits& traits,
+    TLineShape* pattern, bool* flipX, bool* flipY)
 {
     if (neighbours[TILE_DIR_NORTH] && neighbours[TILE_DIR_EAST]
         && neighbours[TILE_DIR_SOUTH] && neighbours[TILE_DIR_WEST]) {
-        pattern = LINE_CROSS;
-        flipX = false;
-        flipY = false;
+        *pattern = LINE_CROSS;
+        *flipX = false;
+        *flipY = false;
         return;
     }
     if (neighbours[TILE_DIR_NORTH] && neighbours[TILE_DIR_SOUTH]) {
         if (neighbours[TILE_DIR_EAST]) {
-            pattern = LINE_NES;
-            flipX = false;
+            *pattern = LINE_NES;
+            *flipX = false;
         } else if (neighbours[TILE_DIR_WEST]) {
-            pattern = LINE_NES;
-            flipX = true;
+            *pattern = LINE_NES;
+            *flipX = true;
         } else {
-            pattern = LINE_NS;
-            flipX = false;
+            *pattern = LINE_NS;
+            *flipX = false;
         }
-        flipY = false;
+        *flipY = false;
         return;
     }
     if (neighbours[TILE_DIR_EAST] && neighbours[TILE_DIR_WEST]) {
         if (neighbours[TILE_DIR_SOUTH]) {
-            pattern = LINE_ESW;
-            flipY = false;
+            *pattern = LINE_ESW;
+            *flipY = false;
         } else if (neighbours[TILE_DIR_NORTH]) {
-            pattern = LINE_ESW;
-            flipY = true;
+            *pattern = LINE_ESW;
+            *flipY = true;
         } else {
-            pattern = LINE_EW;
-            flipY = false;
+            *pattern = LINE_EW;
+            *flipY = false;
         }
-        flipX = false;
+        *flipX = false;
         return;
     }
-    b8 hasCornerVariant = table->m_ranges[LINE_SE_VARIANT].m_frameCount > 0;
+    b8 hasCornerVariant = traits.getNumTilesOfLineShape(LINE_SE_VARIANT) > 0;
     for (u32 reflection = 0; reflection < 4; ++reflection) {
         const s32* order = g_rmgLineReflectedNeighbours
             [g_rmgLineReflections[reflection][0]][g_rmgLineReflections[reflection][1]];
         if (neighbours[order[TILE_DIR_EAST]] && neighbours[order[TILE_DIR_SOUTH]]) {
             if (hasCornerVariant && (neighbours[order[TILE_DIR_NORTHEAST]] || neighbours[order[TILE_DIR_SOUTHWEST]]))
-                pattern = LINE_SE_VARIANT;
+                *pattern = LINE_SE_VARIANT;
             else
-                pattern = LINE_SE;
-            flipX = g_rmgLineReflections[reflection][0];
-            flipY = g_rmgLineReflections[reflection][1];
+                *pattern = LINE_SE;
+            *flipX = g_rmgLineReflections[reflection][0];
+            *flipY = g_rmgLineReflections[reflection][1];
             return;
         }
     }
-    if (table->m_ranges[LINE_END_S].m_frameCount > 0) {
+    if (traits.getNumTilesOfLineShape(LINE_END_S) > 0) {
         if (neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST]) {
-            pattern = LINE_END_E;
-            flipX = neighbours[TILE_DIR_WEST];
-            flipY = false;
+            *pattern = eLS_e;
+            *flipX = neighbours[TILE_DIR_WEST];
+            *flipY = false;
         } else {
             if (neighbours[TILE_DIR_SOUTH]) {
-                pattern = LINE_END_S;
-                flipX = false;
-                flipY = false;
+                *pattern = LINE_END_S;
+                *flipX = false;
+                *flipY = false;
             } else {
-                pattern = LINE_END_S;
-                flipX = false;
-                flipY = true;
+                *pattern = LINE_END_S;
+                *flipX = false;
+                *flipY = true;
             }
         }
     } else {
-        pattern = neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST] ? LINE_EW : LINE_NS;
-        flipX = false;
-        flipY = false;
+        *pattern = neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST] ? LINE_EW : LINE_NS;
+        *flipX = false;
+        *flipY = false;
     }
 }
 
@@ -233,10 +233,10 @@ TRmgGridRectangle::TRmgGridRectangle(const TTilePoint& origin, const TTilePoint&
 // mask helper; recalcLineShape calls it at 0x222850. Its Windows expansion
 // is local to this TU, so keep an ordinary source body visible to that caller.
 MAC_ADDRESS(0x22234c, 0x54)
-u32 TRmgLinePatternTable::selectFrame(s32 pattern)
+u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
 {
-    return m_ranges[pattern].m_firstFrame
-        + rand() % m_ranges[pattern].m_frameCount;
+    return _m_aLineShapeProps[lineShape].m_firstFrame
+        + rand() % _m_aLineShapeProps[lineShape].m_numTiles;
 }
 
 namespace {
@@ -264,7 +264,8 @@ void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
 // Shared fastcall refresh reached by the rectangle clear and point walker
 // (Loki's recalcLineShape also returns whether the cell changed).
 // Windows and Mac keep the selected pattern separate from the old tile type.
-// Loki also calls the canonical output-reference selector directly.
+// Loki 0x816387e calls getLineShape with the frame from TCellInfo, then
+// compares its two flip fields directly.
 VA(0x004f9f00, 0x146)
 MAC_ADDRESS(0x22273c, 0x168) // anchor-caller 0x4fa080/0x4fa3c0; fastcall, no stack args
 VA_AT(h3maped, 0x00458a2f, 0xc7)
@@ -274,15 +275,15 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
     s32 oldType = tile.getType();
     bool matches[TILE_DIR_COUNT];
     computeAdjacentLines(painter, point, oldType, matches);
-    TRmgLinePatternTable* table = painter->getPatternTable(oldType);
-    s32 selected;
+    const TLineTilesetTraits& traits = painter->getTilesetTraits(oldType);
+    TLineShape selected;
     bool flipX, flipY;
-    computeLineShape(matches, table, selected, flipX, flipY);
+    computeLineShape(matches, traits, &selected, &flipX, &flipY);
     TRmgTerrainTile current;
     tile.getTile(current);
-    if (table->m_framePatterns[current.getFrame()] != selected
-        || current.getFlipX() != flipX || current.getFlipY() != flipY) {
-        u32 frame = table->selectFrame(selected);
+    if (traits.getLineShape(current.m_frame) != selected
+        || current.m_flipX != flipX || current.m_flipY != flipY) {
+        u32 frame = traits.pickRandom(selected);
         current.m_frame = frame;
         current.m_flipX = flipX;
         current.m_flipY = flipY;

@@ -65,24 +65,31 @@ public:
 // vtable 0x642c98.
 class TNormalTerrainTypeTraits : public TTerrainTypeTraits {
 public:
+    // Loki 0x817cea8 takes this nested description and checks _m_akTileProps.
+    // Its shape reader at 0x8183574 checks tileNum against _m_numTiles.
+    struct TTileProps {
+        ERmgTerrainShape m_transition;
+        b8 m_special;
+    };
+
     // Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first frame and
-    // frame count of one shape's plain or special run of m_entries.
+    // frame count of one shape's plain or special run of _m_akTileProps.
     struct _TGroundShapeProps {
         s32 m_firstFrame;
-        u32 m_frameCount;
+        u32 m_numTiles;
 
         // The constructor clears each range before the body's scan.
-        _TGroundShapeProps() : m_firstFrame(0), m_frameCount(0) {}
+        _TGroundShapeProps() : m_firstFrame(0), m_numTiles(0) {}
     };
 
     s32 m_specialFrameChance;                 // +0x08: percentage at full strength
-    u32 m_entryCount;                         // +0x0c
-    const TRmgTerrainPatternEntry* m_entries; // +0x10
+    u32 _m_numTiles;                         // +0x0c
+    const TTileProps* _m_akTileProps; // +0x10
     _TGroundShapeProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2]; // +0x14, [shape][special]
 
     TNormalTerrainTypeTraits(b8 blendsWithOtherTerrain,
         b8 allowsSeparatedNeighbours, s32 specialFrameChance,
-        u32 entryCount, const TRmgTerrainPatternEntry* entries);
+        u32 entryCount, const TTileProps* entries);
 
     // Implicit destruction shares the base's retained cleanup at 0x5b3850;
     // both concrete rule vtables use the deleting wrapper at 0x5b3a50.
@@ -99,7 +106,7 @@ public:
 private:
     // Loki TNormalTerrainTypeTraits::_getGroundShape(unsigned int) const
     // (0x08183574), called by pickFullTile and pickTransitionTile.
-    s32 _getGroundShape(s32 frame) const { return m_entries[frame].m_transition; }
+    s32 _getGroundShape(s32 frame) const { return _m_akTileProps[frame].m_transition; }
 };
 
 // Vtable 0x642cb0 is the stateless, table-backed rock traits, whose remaining
@@ -113,9 +120,9 @@ public:
     // _s_akTileProps.
     struct _TTileSubsetProps {
         s32 m_firstFrame;
-        u32 m_frameCount;
+        u32 m_numTiles;
 
-        _TTileSubsetProps() : m_firstFrame(0), m_frameCount(0) {}
+        _TTileSubsetProps() : m_firstFrame(0), m_numTiles(0) {}
     };
 
     // The constructor at 0x5b3940 builds 116 first/count pairs from the
@@ -164,20 +171,20 @@ VA(0x005b3780, 0xb3)
 MAC_ADDRESS(0x254be0, 0xf4)
 TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
     b8 blendsWithOtherTerrain, b8 allowsSeparatedNeighbours,
-    s32 specialFrameChance, u32 entryCount, const TRmgTerrainPatternEntry* entries)
+    s32 specialFrameChance, u32 entryCount, const TTileProps* entries)
     : TTerrainTypeTraits(blendsWithOtherTerrain, allowsSeparatedNeighbours),
-      m_specialFrameChance(specialFrameChance), m_entryCount(entryCount), m_entries(entries)
+      m_specialFrameChance(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
 {
-    s32 transition = m_entries[0].m_transition;
-    b8 special = m_entries[0].m_special;
-    ++m_ranges[transition][special].m_frameCount;
-    for (u32 index = 1; index < m_entryCount; ++index) {
-        if (m_entries[index].m_transition != transition || m_entries[index].m_special != special) {
-            transition = m_entries[index].m_transition;
-            special = m_entries[index].m_special;
+    s32 transition = _m_akTileProps[0].m_transition;
+    b8 special = _m_akTileProps[0].m_special;
+    ++m_ranges[transition][special].m_numTiles;
+    for (u32 index = 1; index < _m_numTiles; ++index) {
+        if (_m_akTileProps[index].m_transition != transition || _m_akTileProps[index].m_special != special) {
+            transition = _m_akTileProps[index].m_transition;
+            special = _m_akTileProps[index].m_special;
             m_ranges[transition][special].m_firstFrame = index;
         }
-        ++m_ranges[transition][special].m_frameCount;
+        ++m_ranges[transition][special].m_numTiles;
     }
 }
 
@@ -187,7 +194,7 @@ VA(0x005b3840, 0x0c)
 MAC_ADDRESS(0x259dac, 0x14)  // Complete-only pattern terrain rule
 b8 TNormalTerrainTypeTraits::hasSpecialTiles()
 {
-    return 0 < m_ranges[SHAPE_FILL][1].m_frameCount;
+    return 0 < m_ranges[SHAPE_FILL][1].m_numTiles;
 }
 
 VA(0x005b3850, 0x07)
@@ -202,7 +209,7 @@ VA(0x005b3860, 0x11)
 MAC_ADDRESS(0x254ce4, 0x14)  // Complete-only pattern terrain rule
 b8 TNormalTerrainTypeTraits::isTileSpecial(s32 frame)
 {
-    return m_entries[frame].m_special;
+    return _m_akTileProps[frame].m_special;
 }
 
 // Each source entry is two dwords. Vtable 0x642c98 slot 3 returns
@@ -211,7 +218,7 @@ VA(0x005b3880, 0x10)
 MAC_ADDRESS(0x254cf8, 0x10)  // Complete-only pattern terrain rule
 s32 TNormalTerrainTypeTraits::getTileGroundShape(s32 frame)
 {
-    return m_entries[frame].m_transition;
+    return _m_akTileProps[frame].m_transition;
 }
 
 // The base-frame selector keeps an old frame that is already a full tile.
@@ -224,7 +231,7 @@ s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
 {
     if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != SHAPE_FILL) {
         _TGroundShapeProps* range;
-        if (m_ranges[SHAPE_FILL][1].m_frameCount > 0) {
+        if (m_ranges[SHAPE_FILL][1].m_numTiles > 0) {
             u32 chance =
                 static_cast<u32>(m_specialFrameChance * strength) / RMG_FULL_BRUSH_STRENGTH;
             if (static_cast<u32>(rand() % 100) < chance)
@@ -234,7 +241,7 @@ s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
         } else {
             range = &m_ranges[SHAPE_FILL][0];
         }
-        oldFrame = rand() % range->m_frameCount + range->m_firstFrame;
+        oldFrame = rand() % range->m_numTiles + range->m_firstFrame;
     }
     return oldFrame;
 }
@@ -254,7 +261,7 @@ s32 TNormalTerrainTypeTraits::pickTransitionTile(
     s32 frame;
     if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != transition) {
         _TGroundShapeProps& range = m_ranges[transition][0];
-        frame = rand() % range.m_frameCount + range.m_firstFrame;
+        frame = rand() % range.m_numTiles + range.m_firstFrame;
     } else
         frame = oldFrame;
     selectedFlip = requestedFlip;
@@ -270,7 +277,7 @@ TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
     b8 flipY = _s_akTileProps[0].m_flipY;
     _TTileSubsetProps* range =
         &m_ranges[transition][flipX][flipY];
-    ++range->m_frameCount;
+    ++range->m_numTiles;
     for (u32 index = 1; index < RMG_FIXED_TRANSITION_FRAME_COUNT; ++index) {
         if (_s_akTileProps[index].m_transition != transition || _s_akTileProps[index].m_flipX != flipX
             || _s_akTileProps[index].m_flipY != flipY) {
@@ -280,7 +287,7 @@ TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
             range = &m_ranges[transition][flipX][flipY];
             range->m_firstFrame = index;
         }
-        ++range->m_frameCount;
+        ++range->m_numTiles;
     }
 }
 
@@ -324,7 +331,7 @@ s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
         || _s_akTileProps[oldFrame].m_transition != SHAPE_FILL) {
         const _TTileSubsetProps& range =
             _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TRmgTerrainFlip(false, false));
-        oldFrame = rand() % range.m_frameCount + range.m_firstFrame;
+        oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
     }
     return oldFrame;
 }
@@ -341,7 +348,7 @@ s32 TRockTraits::pickTransitionTile(
         || _s_akTileProps[oldFrame].m_flipY != requestedFlip.m_flipY) {
         const _TTileSubsetProps& range =
             _s_kGroundShapeMap.getSubsetProps(transition, requestedFlip);
-        oldFrame = rand() % range.m_frameCount + range.m_firstFrame;
+        oldFrame = rand() % range.m_numTiles + range.m_firstFrame;
     }
     selectedFlip = TRmgTerrainFlip(false, false);
     return oldFrame;
@@ -391,7 +398,7 @@ const TRmgTerrainTransitionEntry TRockTraits::_s_akTileProps[RMG_FIXED_TRANSITIO
 };
 
 DATA(0x00642628)
-static const TRmgTerrainPatternEntry g_rmgLandPatternEntries[79] = {
+static const TNormalTerrainTypeTraits::TTileProps g_rmgLandPatternEntries[79] = {
     {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false},
     {SHAPE_N_W_BLEND, false},
     {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false},
@@ -421,7 +428,7 @@ static const TRmgTerrainPatternEntry g_rmgLandPatternEntries[79] = {
 };
 
 DATA(0x006428a0)
-static const TRmgTerrainPatternEntry g_rmgDirtPatternEntries[46] = {
+static const TNormalTerrainTypeTraits::TTileProps g_rmgDirtPatternEntries[46] = {
     {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
     {SHAPE_N_W_HARD, false},
     {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
@@ -439,7 +446,7 @@ static const TRmgTerrainPatternEntry g_rmgDirtPatternEntries[46] = {
 };
 
 DATA(0x00642a10)
-static const TRmgTerrainPatternEntry g_rmgSandPatternEntries[24] = {
+static const TNormalTerrainTypeTraits::TTileProps g_rmgSandPatternEntries[24] = {
     {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
     {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
     {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
@@ -449,7 +456,7 @@ static const TRmgTerrainPatternEntry g_rmgSandPatternEntries[24] = {
 };
 
 DATA(0x00642ad0)
-static const TRmgTerrainPatternEntry g_rmgWaterPatternEntries[33] = {
+static const TNormalTerrainTypeTraits::TTileProps g_rmgWaterPatternEntries[33] = {
     {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
     {SHAPE_N_W_HARD, false},
     {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},

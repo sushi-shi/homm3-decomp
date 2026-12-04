@@ -13,11 +13,15 @@
 #include "tiles.h"
 
 DATA(0x006411AC)
-static const int g_rmgRoadPatterns[17] = {
-    4, 4, 5, 5, 5, 5, 6, 6, 7, 7, 2, 2, 3, 3, 0, 1, 8
+static const TLineShape g_rmgRoadPatterns[17] = {
+    LINE_SE, LINE_SE, LINE_SE_VARIANT, LINE_SE_VARIANT,
+    LINE_SE_VARIANT, LINE_SE_VARIANT, LINE_NES, LINE_NES,
+    LINE_ESW, LINE_ESW, LINE_NS, LINE_NS,
+    LINE_EW, LINE_EW, LINE_END_S, eLS_e,
+    LINE_CROSS
 };
 DATA(0x0069E650)
-TRmgLinePatternTable g_rmgRoadPatternTable(17, g_rmgRoadPatterns);
+TLineTilesetTraits g_rmgRoadPatternTable(17, g_rmgRoadPatterns);
 
 VA_COMPGEN(0x0055F2F0, 0x1D, STATIC_CTOR, g_rmgRoadPatternTable)
 
@@ -28,9 +32,9 @@ VA_COMPGEN(0x0055F310, 0x0A, STATIC_DTOR, g_rmgRoadPatternTable)
 VA(0x0055f320, 0x08)
 MAC_ADDRESS(0x253fc0, 0x8)  // vtables 0x6411f0/0x64120c; Complete-only
 VA_AT(h3maped, 0x004b421b, 0x08)
-TRmgLinePatternTable* TRoadOp::getPatternTable(s32)
+const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 {
-    return &g_rmgRoadPatternTable;
+    return g_rmgRoadPatternTable;
 }
 
 MAC_ADDRESS(0x253fc8, 0x54)

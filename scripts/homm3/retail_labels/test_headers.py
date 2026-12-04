@@ -208,6 +208,17 @@ class AnonymousNamespaceIdentityTest(unittest.TestCase):
     clang = '??0t_initializer@?A0xCC6F802@@QAE@PAX0@Z'
     vc6 = r'??0t_initializer@?%Z:\tmp\lane\src\forcefeedback.cpp2829932257@@QAE@PAX0@Z'
 
+    def test_constructor_parameter_reuses_class_and_namespace_scope(self):
+        from homm3.retail_labels.source import vc6_function_name
+        clang = '??0TTraits@?A0x123@@QAE@IPBUTTileProps@0?A0x123@@@Z'
+        vc6 = r'??0TTraits@?%C:\src\rmg_terrain.cpp123@@QAE@IPBUTTileProps@01@@Z'
+        self.assertEqual(vc6_function_name(clang, [vc6], 'rmg_terrain'), vc6)
+        for wrong in (vc6.replace('@01@', '@02@'), vc6.replace('PBU', 'PAU'),
+                      vc6.replace('TTileProps', 'TOtherProps')):
+            self.assertIsNone(vc6_function_name(clang, [wrong], 'rmg_terrain'))
+        self.assertIsNone(vc6_function_name(clang.replace('@0?A0x123', '@0?A0x456'),
+                                            [vc6], 'rmg_terrain'))
+
     def test_namespace_encoding_requires_unique_module_and_exact_signature(self):
         from homm3.retail_labels.source import vc6_function_name
         self.assertEqual(vc6_function_name(self.clang, [self.vc6], 'forcefeedback'), self.vc6)
