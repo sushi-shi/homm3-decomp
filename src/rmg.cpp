@@ -10253,22 +10253,21 @@ void type_random_map_generator::markRiverOutletTargets()
 // table index is scaled differently; the g_rmgDirections loop bound that
 // retail labels as the adjacent shipyard offsets and the ICF-folded
 // ~vector label (retail names the vector<unsigned char> twin) are labels.
-// The same translation passed as addObject's argument emits identical
-// bytes in both images; Mac's slot reuse favours the assignment.
 // Mac 0x24d524..0x24d544 stores the three seeds' (-1, -1, -1) predecessor
 // in the slot (0x1ac) that later holds the popped and drawn position, and
 // 0x24db88/0x24dbc0 read the level map's plane and the painter's start from
 // it: one position variable serves both roles.
-// Mac's delta and step shapes (2026-12-04): `nextPosition = nextPosition +
-// riverDeltaOffsets[direction]; addObject(riverDelta, nextPosition);` then
-// `nextPosition = position + g_rmgDirections[direction * 2];` (0x24dd44..
-// 0x24de24: both translations copy their by-value operands and store into
-// slot 0x188; the step reads position's slot 0x1ac) measure game 86.61,
-// editor 93.65 (now 93.55 / 90.53): the depth-2 position constructors inside
-// both operator+ sites expand (nested budgets 55 and 52 against cb 48) where
-// retail calls them, as does vector<int>'s _Destroy at the early return
-// (63 against 49). Delta assignment with the explicit step constructor read
-// from position: 93.40 / 91.12.
+// The delta and the step follow Mac 0x24dd44..0x24de24: both translations
+// copy their by-value operator+ operands and store the sum into
+// nextPosition's slot (0x188), the delta before addObject reads it, and the
+// step translates position (slot 0x1ac). The explicit TRmgMapPosition(
+// nextPosition.m_x + ...) step this replaced (game 93.55, editor 90.53) was
+// field arithmetic standing in for that operator; this form measures game
+// 86.61, editor 93.65 (2026-12-04). Game residue is the inline budget:
+// retail calls the position constructor inside both operator+ sites (our
+// nested budgets 55 and 52 against its cb 48) and keeps vector<int>'s
+// _Destroy at the early return (63 against 49), which needs about 430 less
+// depth-1 budget by then (caller cb 1616, initial budget 3232).
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
@@ -10415,12 +10414,10 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
 
         type_object* riverDelta = new type_object(
             m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]);
-        addObject(riverDelta, nextPosition + riverDeltaOffsets[direction]);
+        nextPosition = nextPosition + riverDeltaOffsets[direction];
+        addObject(riverDelta, nextPosition);
 
-        nextPosition = TRmgMapPosition(
-            nextPosition.m_x + g_rmgDirections[direction * 2].m_x,
-            nextPosition.m_y + g_rmgDirections[direction * 2].m_y,
-            nextPosition.m_z);
+        nextPosition = position + g_rmgDirections[direction * 2];
         riverPainter.m_walker.drawTo(TTilePoint(nextPosition.getX(), nextPosition.getY()));
         mapItem = m_map.getMapItem(nextPosition);
         mapItem->m_tileData.m_riverOutletTarget = 1;
