@@ -205,3 +205,141 @@ locals	src/singleselectionwindow.cpp	*tempBack*	the Dreamcast local name in TSin
 locals	src/singleselectionwindow.cpp	*tempName*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
 locals	src/singleselectionwindow.cpp	*tempText*	the Dreamcast local name in SaveValid, SavedGameExists, TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
 locals	src/winmgr.cpp	*tempRect*	the Dreamcast local name in heroWindowManager::BlitToScreenWithPointer, heroWindowManager::Open: an original spelling, not a slot holder
+bool-returns	src/advmgr.cpp	*advManager::InMapArea(*	Dreamcast public ?InMapArea@advManager@@QAAHHH@Z returns int (H): the interface is int
+bool-returns	src/advmgr.cpp	*advManager::ProcessKeyPress(*	Dreamcast public ?ProcessKeyPress@advManager@@QAAHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z returns int (H): the interface is int
+bool-returns	src/advmgr.cpp	*advManager::MouseInScrollZone(*	Dreamcast public ?MouseInScrollZone@advManager@@QAAHXZ returns int (H): the interface is int
+bool-returns	src/advmgr.cpp	*MapExtraPosAndAdjacentsSet(*	Dreamcast public ?MapExtraPosAndAdjacentsSet@@YAHHHHE@Z returns int (H): the interface is int
+bool-returns	src/ai_player.cpp	*can_take_town(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/ai_player.cpp	*check_move_spell(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/ai_player.cpp	*attempt_teleport(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/ai_player.cpp	*get_map_shipyard(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/ai_player.cpp	*add_artifact(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/ai_tactical.cpp	*spellIsExpertOnMagicTerrain(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/army.cpp	*army::CanFit(*	Dreamcast public ?CanFit@army@@QBAHHHPAH@Z returns int (H): the interface is int
+bool-returns	src/army.cpp	*army::castEnchanterSpell(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/armygrp.cpp	*armyGroup::CanJoin(*	Dreamcast public ?CanJoin@armyGroup@@QBAHH@Z returns int (H): the interface is int
+bool-returns	src/armygrp.cpp	*armyGroup::Add(*	Dreamcast public ?Add@armyGroup@@QAAHHHH@Z returns int (H): the interface is int
+bool-returns	src/campaignmovie.cpp	*initializeCampaignMovieTraitsTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/campaignmusic.cpp	*initializeCampaignMusicTable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/castle.cpp	*CanBuy(*	Dreamcast public ?CanBuy@@YAHPBVtown@@H@Z returns int (H): the interface is int
+bool-returns	src/cmbtmgr.cpp	*combatManager::CheckApplyBadMorale(*	Dreamcast public ?CheckApplyBadMorale@combatManager@@QAAHHH@Z returns int (H): the interface is int
+bool-returns	src/cmbtmgr.cpp	*combatManager::applyAzureDragonFear(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/cmbtmgr.cpp	*combatManager::ShotIsThroughWall(*	Dreamcast public ?ShotIsThroughWall@combatManager@@QBAHHHH@Z returns int (H); the Windows source returns a byte: bool is not proven, restoring int is left to the matching lane
+bool-returns	src/cmbtmgr.cpp	*combatManager::applyMoatDamage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/combatwindow.cpp	*TCombatWindow::scroll_up(*	Dreamcast public ?scroll_up@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/combatwindow.cpp	*TCombatWindow::scroll_down(*	Dreamcast public ?scroll_down@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/command.cpp	*combatManager::CheckSetMouseDirection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/command.cpp	*combatManager::CheckWin(*	Dreamcast public ?CheckWin@combatManager@@QAAHPAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/command.cpp	*combatManager::DoSurrender(*	Dreamcast public ?DoSurrender@combatManager@@QAAHXZ returns int (H): the interface is int
+bool-returns	src/cursor.cpp	*advManager::GetMoveShowIt(*	Dreamcast public ?GetMoveShowIt@advManager@@QAAHPAVhero@@H@Z returns int (H): the interface is int
+bool-returns	src/cursor.cpp	*advManager::ValidMove(*	Dreamcast public ?ValidMove@advManager@@QAAHPBVhero@@HH_N@Z returns int (H): the interface is int
+bool-returns	src/customcampaignwindow.cpp	*TCustomCampaignWindow::OnWidgetDeselect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/drawing.cpp	*combatManager::DrawArcher(*	Dreamcast public ?DrawArcher@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawCreature(*	Dreamcast public ?DrawCreature@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@H_NH@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawCreatureAlpha(*	Dreamcast public ?DrawCreatureAlpha@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_NH@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawCombatHero(*	Dreamcast public ?DrawCombatHero@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawSpellEffect(*	Dreamcast public ?DrawSpellEffect@combatManager@@QAAHPBVCSprite@@HHH_N1@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawSpriteObject(*	Dreamcast public ?DrawSpriteObject@combatManager@@QAAHPBVCSprite@@HHH_N@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawWall(*	Dreamcast public ?DrawWall@combatManager@@QAAHPBVBitmap816@@HHHHHH@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawObject(*	Dreamcast public ?DrawObject@combatManager@@QAAHPBVBitmap816@@HH@Z returns int (H): the interface is int
+bool-returns	src/drawing.cpp	*combatManager::DrawMoatOverlay(*	Dreamcast public ?DrawMoatOverlay@combatManager@@QAAHH@Z returns int (H): the interface is int
+bool-returns	src/events.cpp	*advManager::CreatureBankEvent(*	Dreamcast public ?CreatureBankEvent@advManager@@AAAHPAVhero@@PAVNewmapCell@@PADUtype_point@@_N@Z returns int (H): the interface is int
+bool-returns	src/findpath.cpp	*GetTerrainCost(*	Dreamcast public ?GetTerrainCost@@YAHPAVhero@@Utype_point@@HH@Z returns int (H): the interface is int
+bool-returns	src/forcefeedback.cpp	*initImmMouse(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/forcefeedback.cpp	*playImmEffect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/game.cpp	*game::LoadGame(*	Dreamcast public ?LoadGame@game@@QAAHPBDHH@Z returns int (H): the interface is int
+bool-returns	src/game.cpp	*game::NewMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/game.cpp	*game::TransmitSaveGame(*	Dreamcast public ?TransmitSaveGame@game@@QAAHHH_N0@Z returns int (H): the interface is int
+bool-returns	src/game.cpp	*game::ReceiveSaveGame(*	Dreamcast public ?ReceiveSaveGame@game@@QAAHHHH_N0@Z returns int (H): the interface is int
+bool-returns	src/hero.cpp	*initialize_move_constants(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/hero.cpp	*hero::HasArtifact(*	Dreamcast public ?HasArtifact@hero@@QBAHH@Z returns int (H); the Windows source returns a byte: bool is not proven, restoring int is left to the matching lane
+bool-returns	src/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldingArtifact@hero@@QBAHH@Z returns int (H); the Windows source returns a byte: bool is not proven, restoring int is left to the matching lane
+bool-returns	src/hero.cpp	*HeroView(*	Dreamcast public ?HeroView@@YAHHHH_N@Z returns int (H): the interface is int
+bool-returns	src/hero.cpp	*hero::canEquipArtifactInEmptySlot(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/hero.cpp	*hero::GetMobility(*	Dreamcast public ?GetMobility@hero@@QBAHXZ returns int (H): the interface is int
+bool-returns	src/hiscore.cpp	*CHSInputDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CHSInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/inputmgr.cpp	*KeyboardMessageHandler(*	Dreamcast public ?KeyboardMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
+bool-returns	src/inputmgr.cpp	*MouseMessageHandler(*	Dreamcast public ?MouseMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
+bool-returns	src/kb.cpp	*EarlySetup(*	Dreamcast public ?EarlySetup@@YAHXZ returns int (H): the interface is int
+bool-returns	src/kb.cpp	*DoNewGame(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*DoCampaignWindow(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/kb.cpp	*DoSinglePlayerWindow(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*DoMultiPlayerWindow(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*DoLoadGame(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*PickLoadGame(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*GameUnsaved(*	Dreamcast public ?GameUnsaved@@YAHXZ returns int (H): the interface is int
+bool-returns	src/kb.cpp	*HandleAppSpecificMenuCommands(*	Dreamcast public ?HandleAppSpecificMenuCommands@@YAHH@Z returns int (H): the interface is int
+bool-returns	src/kbwin.cpp	*AppInit(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/lodfile.cpp	*LODFile::open(*	Dreamcast public ?open@LODFile@@QAAHPBDH@Z returns int (H): the interface is int
+bool-returns	src/misc.cpp	*IsCDDrive(*	Dreamcast public ?IsCDDrive@@YAHH@Z returns int (H): the interface is int
+bool-returns	src/multiplayerwindow.cpp	*CMPInputDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CMPInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/multiplayerwindow.cpp	*CHotSeatDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CHotSeatDlg@@UAAHHAA_N@Z returns int (H): the interface is int
+bool-returns	src/netmsg.cpp	*t_complex_net_message::sendToDPID(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/netmsg.cpp	*t_complex_net_message::send(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/netmsg.cpp	*t_complex_net_message::readMessage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/overview.cpp	*game::ProcessIconSelect(*	Dreamcast public ?ProcessIconSelect@game@@QAAHH_N@Z returns int (H): the interface is int
+bool-returns	src/path.cpp	*army::ValidAttack(*	Dreamcast public ?ValidAttack@army@@QBAHHHHHPAH@Z returns int (H): the interface is int
+bool-returns	src/philai.cpp	*should_garrison_town(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/philai.cpp	*wants_skill(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/puzzlewindow.cpp	*mark_AI_puzzle(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map::hasConnectedOutline(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map::isPlacementBlocked(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map::canPlaceObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*TRmgZone::canConnect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_key_tent::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*t_quest_artifact::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*TRmgTreasureGroup::objectsAllowEntrances(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*TRmgTreasureGroup::addGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*TRmgTreasureGroup::canFitObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*TRmgTreasureGroup::tryAddObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::canPlaceZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::createGroundConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::canPlaceShipyard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::createShipyardConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::createSubterraneanGate(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeObjectInZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeMonolithBorderGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::tryPlacePrimaryTown(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeMineSite(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::tryPlaceMine(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::assembleTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::canPlaceTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeTreasureGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::generate(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeQuestGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeSeerHutForArtifact(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg.cpp	*type_random_map_generator::placeKeyTentGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/rmg_voronoi.cpp	*TRmgHalfEdge::isPointOnSegment(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/search.cpp	*check_summon_boat(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/seerhut.cpp	*type_quest::hasExpired(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_experience_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_skill_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_monster_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_artifact_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_creature_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_resource_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_be_hero_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/seerhut.cpp	*type_belong_to_player_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*HasNonRandomHero(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*HasRandomHero(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::write(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*TSingleSelectionWindow::generateRandomMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/text.cpp	*initializeTentColorText(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/town.cpp	*town::HasGarrison(*	Dreamcast public ?HasGarrison@town@@QAAHXZ returns int (H): the interface is int
+bool-returns	src/town.cpp	*check_shipyard_square(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/townmgr.cpp	*townManager::BuyBuild(*	Dreamcast public ?BuyBuild@townManager@@QAAHHHH@Z returns int (H): the interface is int
+bool-returns	src/townmgr.cpp	*DoTavern(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/university_window.cpp	*type_university_window::cancel_click(*	Dreamcast public ?cancel_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/university_window.cpp	*type_university_window::purchase_click(*	Dreamcast public ?purchase_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
+bool-returns	src/victorylossconditions.cpp	*VictoryConditionStruct::checkForTimeSurvival(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/victorylossconditions.cpp	*LossConditionStruct::heroKilled(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/viewwrld.cpp	*viewWorldSurfaceHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/viewwrld.cpp	*viewWorldUndergroundHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/abstractfile.h	*writeScalar(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/csprite.h	*IsValidSeq(*	Dreamcast public ?IsValidSeq@CSprite@@QBAHH@Z returns int (H): the interface is int
+bool-returns	include/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/rmg.h	*isPassable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/victorylossconditions.h	*IsGrailTarget(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven

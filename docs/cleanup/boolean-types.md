@@ -70,3 +70,42 @@ The existing non-exact TransmitSaveGame residual is unchanged.
 `homm3 status update --write-readme` migrated the four emitted predicate
 symbols, reported zero MAX resets, and preserved their 100% HIST values; the
 README score block remained unchanged.
+
+## The 0/1 result census (lane D2, 2026-12-04)
+
+`homm3 debt` row `bool-returns` lists 239 integer functions whose every
+return is 0/1 or a comparison (177 `unsigned char`, 62 `int`). The verdict
+per function comes from its Dreamcast public (`build/debt-d2/dcpub.py` maps
+each Dreamcast procedure to its decorated `S_PUB32` name; the source's
+`DC_ADDRESS` claim pairs it):
+
+| Dreamcast evidence | Sites | Verdict |
+| --- | ---: | --- |
+| `_N` (bool) result | 97 `unsigned char`, 2 `int` | bool: restored family by family (below) |
+| `H` (int) result | 48 `int` | int is the interface; kept rows in `config/reviews/debt.tsv` |
+| `H` result, source byte | 3 (`hero::HasArtifact`, `hero::IsWieldingArtifact`, `combatManager::ShotIsThroughWall`) | bool not proven; restoring int is left to the matching lane |
+| file-static, no decorated public | 20 | CodeView's byte primitive does not distinguish bool; kept |
+| no Dreamcast counterpart | 68 (mostly the Complete-only RMG and seer-hut code) | no native interface evidence; kept |
+
+Mac code cannot decide these: CodeWarrior's `bool` is a byte, so a byte
+result and a bool result compile alike.
+
+### Families restored to bool
+
+None yet; they stay open in `homm3 debt --sites bool-returns`. A return-type
+change renames the symbol (`E` -> `_N`), so each family needs its owning
+units delinked before the comparison. The families, in order:
+
+- the 36 startup loaders (`Initialize*Text`, `Initialize*Table`,
+  `LoadAnimHeaders`/`LoadSoundHeaders`, `initialize_creature_bank_traits`),
+  each called once from `kb.cpp`'s startup with `if (!f())`;
+- the virtual `textEntryWidget::IgnoreKey` family (`CChatEdit`,
+  `CSingleSelectionChatEdit`, `CSaveGameEdit`), `CHeroWindowEx::ProcessHover`
+  and the `ProcessRightSelect` family (`CHeroWindowEx`, `CScenarioInfoDlg`,
+  `TSingleSelectionWindow`; `TAdventureMapWindow`, `TCombatWindow`), all
+  `_N` in their Dreamcast publics, overrides with their base;
+- the remaining predicates (`armyGroup`, `combatManager`,
+  `VictoryConditionStruct`, `CChatManager`, the remote/DirectPlay helpers,
+  `CAutoArray`'s `Put`/`Delete`/`Insert`, the editor-shared
+  `creaturetype`/`herodefs`/`spelldefs`/`campaignmap` loaders, which need the
+  editor images built too).
