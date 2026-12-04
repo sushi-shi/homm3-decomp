@@ -110,7 +110,7 @@ public:
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
     TCSLock(CRITICAL_SECTION* lpCriticalSection) {
-        assert(lpCriticalSection != 0);
+        assert(lpCriticalSection != NULL);
         m_lpCriticalSection = lpCriticalSection;
         EnterCriticalSection(m_lpCriticalSection);
     }

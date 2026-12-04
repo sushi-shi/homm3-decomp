@@ -73,7 +73,7 @@ TGzDeflateBuf::TGzDeflateBuf(std::streambuf* pDestBuf, int level, int strategy)
       _m_pOutBuf(NULL),
       m_crc(crc32(0, NULL, 0))
 {
-    assert(pDestBuf != 0);
+    assert(pDestBuf != NULL);
 
     _m_pInBuf = new char[2 * GZ_WINDOW_SIZE];
     if (_m_pInBuf == NULL)
@@ -286,7 +286,7 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
       m_sourceEof(false),
       m_inflating(false)
 {
-    assert(pSrcBuf != 0);
+    assert(pSrcBuf != NULL);
     _m_pInBuf = new char[2 * GZ_WINDOW_SIZE];
     if (_m_pInBuf == NULL)
         throw TAllocationFailure();
@@ -326,7 +326,7 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
         m_ok = false;
     }
     if (m_ok) {
-        assert(_m_pSrcBuf != 0);
+        assert(_m_pSrcBuf != NULL);
         if (_mustGetC() != Z_DEFLATED)
             throw TDataError();
         // gzio.c's flag bits: RESERVED 0xe0, EXTRA_FIELD 0x04, ORIG_NAME
@@ -467,7 +467,7 @@ int TGzInflateBuf::underflow()
                 _m_zstream.avail_out -= count;
             }
         } else {
-            assert(_m_pSrcBuf == 0);
+            assert(_m_pSrcBuf == NULL);
         }
     }
     setg(_m_pOutBuf,

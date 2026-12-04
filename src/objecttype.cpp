@@ -601,7 +601,7 @@ VA(0x00514d80, 0x284)
 MAC_ADDRESS(0x224224, 0x244)  // anchor-callee ResourceManager::GetText + anchor-bracket NewfullMap::loadObjectTypeTemplates; retail-only
 void TObjectTypeTable::load(char* fileName)
 {
-    assert(fileName != 0);
+    assert(fileName != NULL);
     TTextResource* pTextResource = ResourceManager::GetText(fileName);
     if (pTextResource == NULL)
         throw TRuntimeError();
