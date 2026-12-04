@@ -16,7 +16,7 @@ COLORREF getTransparentColor(CBitmap* pBitmap)
     CDC dc;
     dc.CreateCompatibleDC(NULL);
     TGDIObjectSelector<CBitmap> selector(&dc, pBitmap);
-    return ::GetPixel(dc.m_hDC, 0, 0);
+    return dc.GetPixel(0, 0);
 }
 
 VA(0x0048701e, 0x12)
@@ -91,7 +91,7 @@ bool isPixelColor(CBitmap* pBitmap, int x, int y, COLORREF color)
     CDC dc;
     dc.CreateCompatibleDC(NULL);
     TGDIObjectSelector<CBitmap> selector(&dc, pBitmap);
-    return ::GetPixel(dc.m_hDC, x, y) == color;
+    return dc.GetPixel(x, y) == color;
 }
 
 VA(0x004875b5, 0x1f)
