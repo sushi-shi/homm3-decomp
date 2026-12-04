@@ -74,8 +74,8 @@ DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.
 // River and road tilesets are indexed by type; type 0 (none) names "".
 // Retail stores the empty-string pointer at 0x65f584 and 0x65f598 and the
 // loaders walk from entry 1 (0x65f588..0x65f598, 0x65f59c..0x65f5a8).
-DATA(0x0065f584) const char* g_riverTilesetNames[5] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
-DATA(0x0065f598) const char* g_roadTilesetNames[4] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
+DATA(0x0065f584) const char* g_riverTilesetNames[kNumRiverTypes] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
+DATA(0x0065f598) const char* g_roadTilesetNames[kNumRoadTypes] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
 DATA(0x0065f5a8) const char* g_cursorIconNames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
 DATA(0x0065f5f0) const char* g_flagIconNames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
 DATA(0x0065f610) const char* g_boatFlagIconNames[3][kNumPlayers] = {
@@ -564,9 +564,9 @@ advManager::advManager()
         cursorSamples[i] = NULL;
     }
     int river;
-    MEMSET(&riverTileset[1], 0, 4 * sizeof(riverTileset[0]), river);
+    MEMSET(&riverTileset[1], 0, (kNumRiverTypes - 1) * sizeof(riverTileset[0]), river);
     int road;
-    MEMSET(&roadTileset[1], 0, 3 * sizeof(roadTileset[0]), road);
+    MEMSET(&roadTileset[1], 0, (kNumRoadTypes - 1) * sizeof(roadTileset[0]), road);
     borderTileset = NULL;
     arrowTileset = NULL;
     gemIcons[0] = NULL;
@@ -692,10 +692,10 @@ int advManager::Open(int newPriority)
     for (i = 0; i < kNumTerrainTypes; i++)
         groundTileset[i] = ResourceManager::GetSprite(g_groundTilesetNames[i]);
     IncProgressBar(true);
-    for (i = 1; i < 5; i++)
+    for (i = 1; i < kNumRiverTypes; i++)
         riverTileset[i] = ResourceManager::GetSprite(g_riverTilesetNames[i]);
     IncProgressBar(true);
-    for (i = 1; i < 4; i++)
+    for (i = 1; i < kNumRoadTypes; i++)
         roadTileset[i] = ResourceManager::GetSprite(g_roadTilesetNames[i]);
     IncProgressBar(true);
     borderTileset =
@@ -880,11 +880,11 @@ void advManager::Close()
             loopedSample[i] = NULL;
         }
     }
-    for (i = 1; i < 5; i++) {
+    for (i = 1; i < kNumRiverTypes; i++) {
         ResourceManager::Dispose(riverTileset[i]);
         riverTileset[i] = NULL;
     }
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < kNumRoadTypes; i++) {
         ResourceManager::Dispose(roadTileset[i]);
         roadTileset[i] = NULL;
     }
@@ -4575,18 +4575,18 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex += 8 - baseX;
-        tilew -= 8 - baseX;
-        baseX = 8;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex += ADVENTURE_VIEW_LEFT - baseX;
+        tilew -= ADVENTURE_VIEW_LEFT - baseX;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley -= baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > 600) {
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT) {
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     }
     if (baseY + tileh > 544) {
         tileh = 544 - baseY;
@@ -4809,18 +4809,18 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex += 8 - baseX;
-        tilew -= 8 - baseX;
-        baseX = 8;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex += ADVENTURE_VIEW_LEFT - baseX;
+        tilew -= ADVENTURE_VIEW_LEFT - baseX;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley -= baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4978,18 +4978,18 @@ void advManager::DrawRiver(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex = 8 - baseX;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex = ADVENTURE_VIEW_LEFT - baseX;
         tilew = baseX + 24;
-        baseX = 8;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley = -baseY;
         tileh = baseY + 32;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -5021,18 +5021,18 @@ void advManager::DrawRoad(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex = 8 - baseX;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex = ADVENTURE_VIEW_LEFT - baseX;
         tilew = baseX + 24;
-        baseX = 8;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley = -baseY;
         tileh = baseY + 32;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (srcY == MAP_HEIGHT - 1)
@@ -5072,18 +5072,18 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex = 8 - baseX;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex = ADVENTURE_VIEW_LEFT - baseX;
         tilew = baseX + 24;
-        baseX = 8;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley = -baseY;
         tileh = baseY + 32;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -5117,18 +5117,18 @@ void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex = 8 - baseX;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex = ADVENTURE_VIEW_LEFT - baseX;
         tilew = baseX + 24;
-        baseX = 8;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley = -baseY;
         tileh = baseY + 32;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -5163,18 +5163,18 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex = 8 - baseX;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex = ADVENTURE_VIEW_LEFT - baseX;
         tilew = baseX + 24;
-        baseX = 8;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley = -baseY;
         tileh = baseY + 32;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -5245,18 +5245,18 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     tilew = 32;
     tileh = 32;
 
-    if (baseX < 8) {
-        tilex += 8 - baseX;
-        tilew -= 8 - baseX;
-        baseX = 8;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex += ADVENTURE_VIEW_LEFT - baseX;
+        tilew -= ADVENTURE_VIEW_LEFT - baseX;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley -= baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -5334,18 +5334,18 @@ void advManager::DrawGround(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    if (baseX < 8) {
-        tilex = 8 - baseX;
+    if (baseX < ADVENTURE_VIEW_LEFT) {
+        tilex = ADVENTURE_VIEW_LEFT - baseX;
         tilew = baseX + 24;
-        baseX = 8;
+        baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
         tiley = -baseY;
         tileh = baseY + 32;
         baseY = 0;
     }
-    if (baseX + tilew > 600)
-        tilew = 600 - baseX;
+    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
+        tilew = ADVENTURE_VIEW_RIGHT - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
     if (tilew <= 0 || tileh <= 0)

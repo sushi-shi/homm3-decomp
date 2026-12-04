@@ -822,8 +822,8 @@ public:
     // Retail tile-set rows. Dreamcast supplies the surviving names and
     // extents; the retail Draw* passes prove every offset reached here.
     CSprite* groundTileset[kNumTerrainTypes];  // +0x60
-    CSprite* riverTileset[5];  // +0x88
-    CSprite* roadTileset[4];  // +0x9c
+    CSprite* riverTileset[kNumRiverTypes];  // +0x88
+    CSprite* roadTileset[kNumRoadTypes];  // +0x9c
     CSprite* borderTileset;  // +0xac
     CSprite* arrowTileset;  // +0xb0
     CSprite* gemIcons[4];  // +0xb4
