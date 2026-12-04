@@ -456,8 +456,8 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
         sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
                     dpidTo, guaranteed);
         if ((!sent
-             && GetLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER)
-            || GetLastError() == DPLAY_SEND_ERROR_INVALID_PARAMETER) {
+             && GetLastError() == DPERR_INVALIDPLAYER)
+            || GetLastError() == DPERR_INVALIDPARAMS) {
             char errorDescription[256];
             GetErrorDesc(GetLastError(), errorDescription);
             logFile.Log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
@@ -466,7 +466,7 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
             logFile.Log(DATA_COMPGEN(0x00682abc, invalidSendPlayerLog,
                                     "Sending to invalid player? [%d]"),
                         dpidTo);
-            if (GetLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER) {
+            if (GetLastError() == DPERR_INVALIDPLAYER) {
                 DestroyPlayer(dpidTo);
                 HandlePlayerDrop(dpidTo);
             }

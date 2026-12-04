@@ -36,15 +36,16 @@ enum EDPlaySessionFlags {
     DPLAY_SESSION_KEEP_ALIVE = 0x40
 };
 
-// Game-facing send errors retain their SDK HRESULT values.
-enum EDPlaySendError {
-    DPLAY_SEND_ERROR_INVALID_PARAMETER = 0x80070057,
-    DPLAY_SEND_ERROR_INVALID_PLAYER = 0x88770096
-};
-
 // The receive path's own SDK immediate, the one HRESULT its drain loop
-// treats as success: MAKE_DPHRESULT(190). remote.obj's PollRemote compares
-// m_hRes against it before deciding the session is broken.
+// treats as success: DPERR_NOMESSAGES, MAKE_DPHRESULT(190).
+// CDPlayHeroes::PollRemote compares m_hRes against it before deciding the
+// session is broken. Spelled DPERR_NOMESSAGES there, the comparison is
+// cheaper (no enum-to-long conversion), and VC6 then inlines the member
+// into its one caller, the global PollRemote (0x5546b0, exact), where
+// retail calls it out of line (measured 2026-12-04: the caller falls to
+// 0%; GetLastError() != DPERR_NOMESSAGES instead takes the member to
+// 53.71%). The original spelling that keeps the member out of line is not
+// recovered; this alias holds the measured cost.
 enum EDPlayReceiveError {
     DPLAY_RECEIVE_ERROR_NO_MESSAGES = 0x887700be
 };

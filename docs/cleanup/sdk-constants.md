@@ -23,23 +23,28 @@ names nearly everywhere; the census found six sites.
 | `inputmgr.cpp` `MouseMessageHandler` | `static_cast<short>(lParam)`, `static_cast<short>(static_cast<unsigned long>(lParam) >> 16)` | `static_cast<short>(LOWORD(lParam))`, `static_cast<short>(HIWORD(lParam))` | `inputmgr` 12/12 exact |
 | `wingraph.cpp` `DDError` report | `iDDErr & 0xffff` | `HRESULT_CODE(iDDErr)` | `wingraph` 18/18 exact |
 | `cmbtmgr.cpp` combat setup | `CheckMenuItem(hmnuApp, 0xb798, 0)` and two more | the `EAppMenuCommand` enumerators and `MF_UNCHECKED`, as `kb.cpp` spells them | `cmbtmgr` 85/85 exact |
-| `dxplay.h` `EDPlaySendError`, `EDPlayReceiveError` | `0x80070057`, `0x88770096`, `0x887700be` | kept | see below |
+| `dxplay.h` `EDPlaySendError`, `EDPlayReceiveError` | `0x80070057`, `0x88770096`, `0x887700be` | send pair: `DPERR_INVALIDPARAMS`, `DPERR_INVALIDPLAYER`; receive alias kept | see below |
 
 `dxplay.h`'s three aliases of `DPERR_INVALIDPARAMS`, `DPERR_INVALIDPLAYER`
-and `DPERR_NOMESSAGES` stay, with a kept row in `config/reviews/debt.tsv`.
-Probes, each built over the header's 35 game includers:
+and `DPERR_NOMESSAGES` were first kept, with a row in
+`config/reviews/debt.tsv`. Lane RF (2026-12-04) settled them, building the
+header's 35 game includers:
 
-- `remote.cpp` comparing `m_hRes != DPERR_NOMESSAGES` drops the global
-  `PollRemote` (0x5546b0) from 100% to 0%: its inlined receive drain changes
-  shape (31 blocks against retail's 14).
-- `remote.cpp`'s send-error comparisons spelled `DPERR_INVALIDPLAYER` and
-  `DPERR_INVALIDPARAMS` keep `remote` at 135/135, but leave the header's
-  send pair unused, and removing that pair from `dxplay.h` lowers four exact
-  functions in other units to 99.96-99.98%: `heroWindowManager::DoDialog`,
-  `DoDialogDraw`, `DoQuickView` (winmgr) and
-  `advManager::ReceiveHeroTownData` (events). Spelling the receive value as
-  `= DPERR_NOMESSAGES` in the header has the same effect. With the header
-  unchanged, all four stay exact; the use sites were left on the enum.
+- `remote.cpp`'s send-error comparisons spell `DPERR_INVALIDPLAYER` and
+  `DPERR_INVALIDPARAMS`, and the send pair leaves `dxplay.h`. `remote` is
+  identical. Removing the pair moves unchanged-token functions only
+  (`army::do_attack(army*, int)` 100 -> 99.96, `oldmain`'s bytes; the
+  earlier probe's winmgr and events dips are already present on the
+  base tree), recorded in link-layout.md.
+- The receive alias stays. Spelled `m_hRes != DPERR_NOMESSAGES`,
+  `CDPlayHeroes::PollRemote` is unchanged but VC6 inlines it into the
+  global `PollRemote` (0x5546b0, exact), where retail calls it out of line:
+  the caller falls to 0% (real bytes, not a claim or label issue;
+  `homm3 vc6 predict-inline` reports the over-inline). The enum's
+  conversion is what keeps the member above VC6's single-call-site inline
+  cost. `GetLastError() != DPERR_NOMESSAGES` keeps the caller exact but
+  takes the member to 53.71% (its own callees stop inlining). The
+  original spelling is not recovered.
 
 The census also counts menu-item calls with numeric command or flag
 arguments (`menu number`), which found the `cmbtmgr.cpp` site.
