@@ -107,8 +107,8 @@ g_dungeonBuildingInclusions	counterpart-unnamed		DC create_included_masks passes
 g_strongholdBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b26b4 for Stronghold. All 8 32-bit entries match the Windows list.
 g_fortressBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b26d4 for Fortress. All 8 32-bit entries match the Windows list.
 g_confluxBuildingInclusions	no-native-counterpart		Complete adds the Conflux mask at town index 8. The DC create_included_masks returns after Fortress.
-g_rmgLineReflectedNeighbours	no-native-counterpart	
-g_rmgLineReflections	no-native-counterpart	
+g_rmgLineReflectedNeighbours	no-compatible-dc-ref		Retail 0x63fe9c, 128 bytes. computeLineShape uses the 2x2x8 flip permutation. Loki 0x81635e1 indexes the identical private table at 0x83a3040.
+g_rmgLineReflections	no-compatible-dc-ref		Retail 0x63ff1c, 8 bytes. The four flip pairs select a permutation and set the returned flags. Loki computeLineShape loads the identical bytes at 0x83a30c0.
 g_mainMenuButtonRects	no-compatible-dc-ref	
 g_prefRegKey	no-compatible-dc-ref		Windows 0x0063ff74 points to the registry path "SOFTWARE\New World Computing\Heroes of Might and Magic® III\1.0" at 0x0067fe28. A registry routine loads the pointer at 0x50b69e.
 g_prefWalkSpeed	no-compatible-dc-ref		Windows 0x0063ff78 points to the registry value name "Walk Speed" at 0x0067fe1c. A registry routine loads the pointer at 0x50b8e8.
@@ -154,12 +154,12 @@ g_overviewHelpIds	no-native-counterpart
 g_spellValueCurve	no-compatible-dc-ref	
 g_legionArtifacts	proven	legion_artifacts
 g_skillLoc	proven	skill_loc
-g_rmgMapObjectLimitOverrides	no-native-counterpart	
-g_rmgZoneObjectLimitOverrides	no-native-counterpart	
-g_rmgTownNativeTerrains	no-native-counterpart	
-g_rmgDecorationTypes	no-native-counterpart	
-g_rmgLandRiverDeltaIndex	no-native-counterpart	
-g_rmgSnowRiverDeltaIndex	no-native-counterpart	
+g_rmgMapObjectLimitOverrides	no-native-counterpart		Retail 0x640718, 240 bytes. The generator constructor at 0x537b10 scatters 30 (object type, map cap) pairs into the map-wide limit array.
+g_rmgZoneObjectLimitOverrides	no-native-counterpart		Retail 0x640808, 192 bytes. The 24 (object type, zone cap) pairs in the second constructor loop at 0x537b10 patch the per-zone limits.
+g_rmgTownNativeTerrains	no-native-counterpart		Retail 0x6408c8, 36 bytes. TRmgZone::chooseTerrain at 0x532ab0 selects a default terrain by alignment from nine entries.
+g_rmgDecorationTypes	no-native-counterpart		Retail 0x6408ec, 180 bytes. decorateMapCell at 0x5373a0 visits 45 object type IDs when selecting a decoration for a cell.
+g_rmgLandRiverDeltaIndex	no-native-counterpart		Retail 0x6409a0, 16 bytes. createRiverToOutlet at 0x548df0 maps a cardinal direction through [2,0,3,1] for a land delta.
+g_rmgSnowRiverDeltaIndex	no-native-counterpart		Retail 0x6409b0, 16 bytes. The snow arm in createRiverToOutlet at 0x548df0 maps the same four directions to delta frames [7,5,4,6].
 g_dplayRegistryKey	only-count-differs	
 g_icdName	no-compatible-dc-ref	
 g_executableName	proven	cEXECUTABLE_NAME
@@ -176,8 +176,8 @@ g_context2Sounds	no-native-counterpart
 g_context3Sprites	no-native-counterpart	
 g_context3Bitmaps	no-native-counterpart	
 g_context3Sounds	no-native-counterpart	
-g_rmgRiverPatterns	no-native-counterpart	
-g_rmgRoadPatterns	no-native-counterpart	
+g_rmgRiverPatterns	no-compatible-dc-ref		Retail 0x641140, 52 bytes. Loki startup at 0x8179e25 passes the identical 13 TLineShape entries at 0x83aa2c0 to TLineTilesetTraits. Its ELF has no object name there.
+g_rmgRoadPatterns	no-compatible-dc-ref		Retail 0x6411ac, 68 bytes. Loki startup at 0x817abc5 passes the identical 17 TLineShape entries at 0x83ab200 to TLineTilesetTraits. Its ELF has no object name there.
 g_slotDefinitions	no-compatible-dc-ref	
 g_rowStart	no-compatible-dc-ref	
 g_rowSize	proven	row_size
@@ -198,13 +198,13 @@ g_disruptingRayAngles	proven	angles	DC CastSpell passes angles with ray_files at
 g_berserkRadius	proven	radius
 g_chainLightningTargets	proven	max_affected
 g_earthquakeShakeOffsets	proven	iOff
-g_rmgTerrainPatterns	no-native-counterpart	
-g_rmgLandPatternEntries	no-native-counterpart	
-g_rmgDirtPatternEntries	no-native-counterpart	
-g_rmgSandPatternEntries	no-native-counterpart	
-g_rmgWaterPatternEntries	no-native-counterpart	
-g_rmgTerrainRules	no-native-counterpart	
-g_rmgReflectedNeighbours	no-native-counterpart	
+g_rmgTerrainPatterns	proven	TRockTraits::_s_akTileProps	Loki exports the 384-byte rock tile property table at 0x83adc00. Retail 0x6424a8 already uses that class member.
+g_rmgLandPatternEntries	no-compatible-dc-ref		Retail 0x642628, 632 bytes. The 79 pairs of ground shape and special flag match Loki 0x83af840. Its initializer at 0x818334f passes that private array to the TNormalTerrainTypeTraits constructor.
+g_rmgDirtPatternEntries	no-compatible-dc-ref		Retail 0x6428a0, 368 bytes. The 46 pairs of ground shape and special flag match Loki 0x83afac0. Its initializer at 0x8183301 passes that private array to the TNormalTerrainTypeTraits constructor.
+g_rmgSandPatternEntries	no-compatible-dc-ref		Retail 0x642a10, 192 bytes. The 24 pairs of ground shape and special flag match Loki 0x83afc40. Its initializer at 0x8183328 passes that private array to the TNormalTerrainTypeTraits constructor.
+g_rmgWaterPatternEntries	no-compatible-dc-ref		Retail 0x642ad0, 264 bytes. The 33 pairs of ground shape and special flag match Loki 0x83afd00. Its initializer at 0x8183439 passes that private array to the TNormalTerrainTypeTraits constructor.
+g_rmgTerrainRules	no-compatible-dc-ref		Retail 0x642bd8, 40 bytes. The ten terrain-indexed trait pointers lead to nine normal objects and the rock object. The same ordered pointer array is private at Loki 0x83afe20.
+g_rmgReflectedNeighbours	no-compatible-dc-ref		Retail 0x642c00, 128 bytes. The terrain shape tests index their own 2x2x8 permutation. Loki terrain code at 0x817e5f2 uses the separate identical table at 0x83ae380.
 g_hordeBuildings	no-compatible-dc-ref	
 g_resourceHelpIndices	no-compatible-dc-ref	
 g_blacksmithMachines	no-compatible-dc-ref	
@@ -359,17 +359,17 @@ g_lastImHoverId	no-native-counterpart
 g_puzzleGuessThreshold	proven	minimum_percentage
 g_armyPos	proven	army_pos
 g_quickTownArmyPositions	proven	army_pos
-g_rmgGuardThresholdLow	no-native-counterpart	
-g_rmgGuardThresholdHigh	no-native-counterpart	
-g_rmgGuardScaleLow	no-native-counterpart	
-g_rmgGuardScaleHigh	no-native-counterpart	
-g_rmgTerrainTownChoices	no-native-counterpart	
-g_rmgCreatureValueByLevel	no-native-counterpart	
-g_rmgDirectionCosines	no-native-counterpart	
-g_rmgDirectionSines	no-native-counterpart	
-g_rmgWaterNames	no-native-counterpart	
-g_rmgPlayerNames	no-native-counterpart	
-g_rmgTownNames	no-native-counterpart	
+g_rmgGuardThresholdLow	no-native-counterpart		Retail 0x6823f0, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the first threshold subtracted from the object value.
+g_rmgGuardThresholdHigh	no-native-counterpart		Retail 0x682408, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the threshold for adding a second contribution.
+g_rmgGuardScaleLow	no-native-counterpart		Retail 0x682420, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the multiplier on the first excess before division by four.
+g_rmgGuardScaleHigh	no-native-counterpart		Retail 0x682438, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the multiplier on the second excess before division by four.
+g_rmgTerrainTownChoices	no-native-counterpart		Retail 0x682450, 144 bytes. TRmgZone construction at 0x5329e0 counts then randomly selects from the row of four town alignments for a terrain.
+g_rmgCreatureValueByLevel	no-native-counterpart		Retail 0x6824e0, 28 bytes. The black-box creature definition at 0x534250 indexes seven encounter values with the selected creature traits level.
+g_rmgDirectionCosines	no-native-counterpart		Retail 0x682500, 256 bytes. appendZonePositions at 0x53ae80 scales the 32 double cosines by radius to produce the x displacement.
+g_rmgDirectionSines	no-native-counterpart		Retail 0x682600, 256 bytes. appendZonePositions at 0x53ae80 uses the parallel 32-double sine table for the y displacement.
+g_rmgWaterNames	no-native-counterpart		Retail 0x682700, 12 bytes. writeMapHeader at 0x549cb0 indexes three water-content strings with the generation setting.
+g_rmgPlayerNames	no-native-counterpart		Retail 0x68270c, 32 bytes. writeMapHeader at 0x549cb0 indexes eight player color strings for both the human-player and town-choice clauses.
+g_rmgTownNames	no-native-counterpart		Retail 0x68272c, 36 bytes. writeMapHeader at 0x549fba uses the player index to select a town string from the nine town names.
 g_followPlayerMode	proven	?gbFollowPlayerMode@@3_NA
 g_soundFileCampaign	no-compatible-dc-ref	
 g_constCreatureSources	no-compatible-dc-ref	
@@ -589,10 +589,10 @@ g_curPlayerBit	proven	?giCurPlayerBit@@3EA
 g_aiHeroMoveActive	proven	?giShowComputerRoute@@3HA
 g_unnamed69ccd8	no-native-counterpart	
 g_questLogWindow	no-compatible-dc-ref	
-g_rmgDirections	no-native-counterpart	
-g_rmgShipyardWaterOffsets	no-native-counterpart	
-g_rmgMapObjectLimits	no-native-counterpart	
-g_rmgZoneObjectLimits	no-native-counterpart	
+g_rmgDirections	no-native-counterpart		Retail 0x69cdc0, 64 bytes. floodConnectionCosts at 0x531460 steps across neighboring cells using eight initialized (x,y) offsets.
+g_rmgShipyardWaterOffsets	no-native-counterpart		Retail 0x69ce00, 32 bytes. canPlaceShipyard at 0x541960 adds one of four offsets to the shipyard to check the water cell.
+g_rmgMapObjectLimits	no-native-counterpart		Retail 0x69ce4c, 928 bytes. The generator initializes 232 map-wide caps at 0x537b10. createTreasureObject at 0x546190 indexes them with the map object count.
+g_rmgZoneObjectLimits	no-native-counterpart		Retail 0x69d1f4, 928 bytes. The 232 per-zone caps initialized at 0x537b10 are compared with the current zone object count at 0x546190.
 g_recruitWindow	no-compatible-dc-ref	
 g_recruitSavedMenu	proven	?hmnuRecruitSave@@3PAXA
 g_thisNetPlayerInfo	proven	?gsThisNetPlayerInfo@@3VCNetPlayerInfo@@A
@@ -613,8 +613,8 @@ g_resourceArchiveContexts	no-compatible-dc-ref
 g_soundCountCd	no-compatible-dc-ref	
 g_soundCount	no-compatible-dc-ref	
 g_soundCountCampaign	no-compatible-dc-ref	
-g_rmgRiverPatternTable	no-native-counterpart	
-g_rmgRoadPatternTable	no-native-counterpart	
+g_rmgRiverPatternTable	no-compatible-dc-ref		Retail 0x69e5d0, 80 bytes. Loki TRiverOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x85098a0. Complete returns this 80-byte instance.
+g_rmgRoadPatternTable	no-compatible-dc-ref		Retail 0x69e650, 80 bytes. Loki TRoadOp::getTilesetTraits returns its private TLineTilesetTraits object at 0x8509940. Complete returns this 80-byte instance.
 g_seerHutTextA	no-compatible-dc-ref	
 g_seerHutTextB	no-compatible-dc-ref	
 g_seerHutNames	no-compatible-dc-ref	
@@ -670,17 +670,17 @@ g_sacrificeBeneficiaryValidTarget	proven	valid_target
 g_sacrificeIndexIsValid	proven	index_is_valid
 g_splitArmyMode	no-compatible-dc-ref	
 g_swapManager	no-compatible-dc-ref	
-g_rmgGrassRule	no-native-counterpart	
-g_rmgSnowRule	no-native-counterpart	
-g_rmgTerrainPatternRanges	no-native-counterpart	
-g_rmgSandRule	no-native-counterpart	
-g_rmgSwampRule	no-native-counterpart	
-g_rmgRockRule	no-native-counterpart	
-g_rmgDirtRule	no-native-counterpart	
-g_rmgRoughRule	no-native-counterpart	
-g_rmgWaterRule	no-native-counterpart	
-g_rmgLavaRule	no-native-counterpart	
-g_rmgSubterraneanRule	no-compatible-dc-ref	
+g_rmgGrassRule	no-compatible-dc-ref		Retail 0x6a3d88, 484 bytes. Terrain slot 2 selects this object. Retail initializer 0x5b3be0 passes 79 frames and special-tile chance 50. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850aa20.
+g_rmgSnowRule	no-compatible-dc-ref		Retail 0x6a3f70, 484 bytes. Terrain slot 3 selects this object. Retail initializer 0x5b3c20 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850ac20.
+g_rmgTerrainPatternRanges	proven	TRockTraits::_s_kGroundShapeMap	Loki exports the 928-byte rock ground-shape map at 0x850a280. The retail constructor fills the same 116 ranges.
+g_rmgSandRule	no-compatible-dc-ref		Retail 0x6a44f8, 484 bytes. Terrain slot 1 selects this object. Retail initializer 0x5b3ba0 passes 24 frames and special-tile chance 70. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850a820.
+g_rmgSwampRule	no-compatible-dc-ref		Retail 0x6a46e0, 484 bytes. Terrain slot 4 selects this object. Retail initializer 0x5b3c60 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850ae20.
+g_rmgRockRule	no-compatible-dc-ref		Retail 0x6a48c8, 8 bytes. Terrain slot 9 selects the 8-byte TRockTraits constructed at 0x5b3da0. Loki constructs the unnamed concrete object at 0x850b804 separately from its two named static members.
+g_rmgDirtRule	no-compatible-dc-ref		Retail 0x6a48d0, 484 bytes. Terrain slot 0 selects this object. Retail initializer 0x5b3b60 passes 46 frames and special-tile chance 50. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850a620.
+g_rmgRoughRule	no-compatible-dc-ref		Retail 0x6a4ab8, 484 bytes. Terrain slot 5 selects this object. Retail initializer 0x5b3ca0 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b020.
+g_rmgWaterRule	no-compatible-dc-ref		Retail 0x6a4ca0, 484 bytes. Terrain slot 8 selects this object. Retail initializer 0x5b3d60 passes 33 frames and special-tile chance 0. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b620.
+g_rmgLavaRule	no-compatible-dc-ref		Retail 0x6a4e88, 484 bytes. Terrain slot 7 selects this object. Retail initializer 0x5b3d20 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b420.
+g_rmgSubterraneanRule	no-compatible-dc-ref		Retail 0x6a5070, 484 bytes. Terrain slot 6 selects this object. Retail initializer 0x5b3ce0 passes 79 frames and special-tile chance 60. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b220.
 g_resourceNamesResource	proven	?ResourceNames@@3PBVTTextResource@@B
 g_luckInfo	proven	?cLuckInfo@@3PAPBDA
 g_mineNames	no-compatible-dc-ref	
