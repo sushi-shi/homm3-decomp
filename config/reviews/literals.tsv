@@ -243,3 +243,23 @@ include/cmbtmgr.h	dimension	3	static const float CombatSpeedMod[[]3];	the three 
 include/cmbtmgr.h	dimension	8	signed char m_extraHexOffsets[[]8];	the capacity of an obstacle's extra-hex offset list (retail layout)
 include/cmbtmgr.h	dimension	25	short m_blockedSquares[[]25];	the capacity of an obstacle's blocked-hex list (Dreamcast type 0x4328: 25 entries)
 include/cmbtmgr.h	dimension	5	const char* m_filenames[[]5];	the five wall-damage images of a wall section's traits (retail layout); see MAX_WALL_LEVELS (lane M)
+src/hero.cpp	bound	*	*GetNumberOfRows() < *	the row count of the text resource this loader reads (MOVEMENT.TXT, BALLIST.TXT); the TXT file fixes it
+src/hero.cpp	bound	20	for (i = 0; i <= 20; ++i)	the row count of the text resource this loader reads (MOVEMENT.TXT: type_movement_constants::m_land[21])
+src/hero.cpp	bound	4	for (i = 0; i < 4; ++i) {	the row count of the text resource this loader reads (BALLIST.TXT: g_ballisticsTraits[4], one row per mastery)
+src/hero.cpp	bound	3	for (level = 0; level < 3; ++level)	the three damage-chance columns of a ballistics row (chance_to_inflict_damage[3])
+src/hero.cpp	bound	12	*<= 12*	the experience table's length (g_experienceForLevel[12], retail data); past level 12 a formula takes over
+src/hero.cpp	dimension	12	static short g_experienceForLevel[[]12] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/hero.cpp	bound	8	for (int locator = 0; locator < 8; locator++)	the eight hero locator buttons of the hero screen
+src/hero.cpp	bound	5	for (int i = 0; i < 5; i++)	the five backpack slots the hero screen shows at once (UpdateBackpackItem)
+src/hero.cpp	bound	5	*get_last_backpack_index() + 1 > 5	the five backpack slots the hero screen shows at once: the arrows appear past them
+src/hero.cpp	bound	6	*playerOwner < 6 &&*	a retail bug kept as written: the bound is six, not kNumPlayers, so computer players 6 and 7 never get the bonus (comment above)
+src/hero.cpp	bound	145	*currentMana < 145*	the mana gauge's frame bands (game art)
+src/hero.cpp	bound	3	if (range < 3)	the Visions spell's minimum range in tiles (game rule)
+src/hero.cpp	dimension	15	int counts[[]15];	one count per artifact slot class (m_artifactSlotCounts[15]); no named class count
+src/hero.cpp	template	*	*std::bitset<*>::*	the width of the compiler-generated bitset instantiation this body reproduces (VA_COMPGEN)
+src/hero.cpp	template	48	*readPackedBits<48>*	the width of hero::TownSpecialGrantedMask (Dreamcast std::bitset<48>)
+include/hero.h	template	48	std::bitset<48> TownSpecialGrantedMask;*	the width of the town-special grant mask (Dreamcast std::bitset<48>)
+include/hero.h	dimension	15	unsigned char m_artifactSlotCounts[[]15];*	one count per artifact slot class (retail layout at +0x1c5); no named class count
+include/hero.h	bound	99	if (stats[[]skill] > 99)	the displayed primary-skill ceiling (game rule)
+include/hero.h	dimension	21	int m_land[[]21];	the row count of MOVEMENT.TXT's land costs this table holds
+include/hero.h	dimension	4	int m_sea[[]4];	the row count of MOVEMENT.TXT's sea costs this table holds

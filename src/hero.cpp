@@ -4514,7 +4514,7 @@ void THeroScreenWindow::SetupHeroView()
 
     g_currentHero->UpdateArmies();
 
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kNumSecSkillsPerHero; i++) {
         if (i < g_currentHero->numSSs) {
             int skill = g_currentHero->GetNthSS(i);
 
@@ -4638,8 +4638,8 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
             numSSs++;
         }
     }
-    if (SSLevel[iWhichSS] > 3)
-        SSLevel[iWhichSS] = 3;
+    if (SSLevel[iWhichSS] > eMasteryExpert)
+        SSLevel[iWhichSS] = eMasteryExpert;
     return SSLevel[iWhichSS] - oldLevel;
 }
 
@@ -5409,7 +5409,7 @@ MAC_ADDRESS(0x104904, 0x84)  // MAC_ABSTRACTION_FROM(tokens1:1e1c32ce6d8d,53.030
 TCreatureType hero::getNecromancyCreature()
 {
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
-        if (get_secondary_skill(eSecSkillNecromancy) >= 3)
+        if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryExpert)
             return eCreatureLich;
         if (get_secondary_skill(eSecSkillNecromancy) >= 2)
             return eCreatureWight;
