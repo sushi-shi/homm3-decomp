@@ -210,11 +210,11 @@ bool-returns	src/advmgr.cpp	*advManager::InMapArea(*	Dreamcast public ?InMapArea
 bool-returns	src/advmgr.cpp	*advManager::ProcessKeyPress(*	Dreamcast public ?ProcessKeyPress@advManager@@QAAHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z returns int (H): the interface is int
 bool-returns	src/advmgr.cpp	*advManager::MouseInScrollZone(*	Dreamcast public ?MouseInScrollZone@advManager@@QAAHXZ returns int (H): the interface is int
 bool-returns	src/advmgr.cpp	*MapExtraPosAndAdjacentsSet(*	Dreamcast public ?MapExtraPosAndAdjacentsSet@@YAHHHHE@Z returns int (H): the interface is int
-bool-returns	src/ai_player.cpp	*can_take_town(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/ai_player.cpp	*check_move_spell(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/ai_player.cpp	*attempt_teleport(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/ai_player.cpp	*get_map_shipyard(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/ai_player.cpp	*add_artifact(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/ai_player.cpp	*can_take_town(*	Dreamcast file-static can_take_town at 0x2dc00 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/ai_player.cpp	*check_move_spell(*	Dreamcast file-static check_move_spell at 0x34508 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/ai_player.cpp	*attempt_teleport(*	Dreamcast file-static attempt_teleport at 0x34630 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/ai_player.cpp	*get_map_shipyard(*	Dreamcast file-static get_map_shipyard at 0x35888 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/ai_player.cpp	*add_artifact(*	Dreamcast file-static add_artifact at 0x37898 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/ai_tactical.cpp	*spellIsExpertOnMagicTerrain(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/army.cpp	*army::CanFit(*	Dreamcast public ?CanFit@army@@QBAHHHPAH@Z returns int (H): the interface is int
 bool-returns	src/army.cpp	*army::castEnchanterSpell(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
@@ -225,7 +225,7 @@ bool-returns	src/campaignmusic.cpp	*initializeCampaignMusicTable(*	no Dreamcast 
 bool-returns	src/castle.cpp	*CanBuy(*	Dreamcast public ?CanBuy@@YAHPBVtown@@H@Z returns int (H): the interface is int
 bool-returns	src/cmbtmgr.cpp	*combatManager::CheckApplyBadMorale(*	Dreamcast public ?CheckApplyBadMorale@combatManager@@QAAHHH@Z returns int (H): the interface is int
 bool-returns	src/cmbtmgr.cpp	*combatManager::applyAzureDragonFear(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/cmbtmgr.cpp	*combatManager::ShotIsThroughWall(*	Dreamcast public ?ShotIsThroughWall@combatManager@@QBAHHHH@Z returns int (H); the Windows source returns a byte: bool is not proven, restoring int is left to the matching lane
+bool-returns	src/cmbtmgr.cpp	*combatManager::ShotIsThroughWall(*	Dreamcast public ?ShotIsThroughWall@combatManager@@QBAHHHH@Z returns int (H); Complete clears only AL at 0x004675f3 and callers 0x0043bac3 and 0x00443c79 test AL. Windows specifies a byte result; its exact source spelling is unknown.
 bool-returns	src/cmbtmgr.cpp	*combatManager::applyMoatDamage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/combatwindow.cpp	*TCombatWindow::scroll_up(*	Dreamcast public ?scroll_up@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
 bool-returns	src/combatwindow.cpp	*TCombatWindow::scroll_down(*	Dreamcast public ?scroll_down@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
@@ -234,7 +234,7 @@ bool-returns	src/command.cpp	*combatManager::CheckWin(*	Dreamcast public ?CheckW
 bool-returns	src/command.cpp	*combatManager::DoSurrender(*	Dreamcast public ?DoSurrender@combatManager@@QAAHXZ returns int (H): the interface is int
 bool-returns	src/cursor.cpp	*advManager::GetMoveShowIt(*	Dreamcast public ?GetMoveShowIt@advManager@@QAAHPAVhero@@H@Z returns int (H): the interface is int
 bool-returns	src/cursor.cpp	*advManager::ValidMove(*	Dreamcast public ?ValidMove@advManager@@QAAHPBVhero@@HH_N@Z returns int (H): the interface is int
-bool-returns	src/customcampaignwindow.cpp	*TCustomCampaignWindow::OnWidgetDeselect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/customcampaignwindow.cpp	*TCustomCampaignWindow::OnWidgetDeselect(*	Override of CHeroWindowEx::OnWidgetDeselect(int, bool&); its original ?OnWidgetDeselect@CHeroWindowEx@@MAAHHAA_N@Z returns int.
 bool-returns	src/drawing.cpp	*combatManager::DrawArcher(*	Dreamcast public ?DrawArcher@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
 bool-returns	src/drawing.cpp	*combatManager::DrawCreature(*	Dreamcast public ?DrawCreature@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@H_NH@Z returns int (H): the interface is int
 bool-returns	src/drawing.cpp	*combatManager::DrawCreatureAlpha(*	Dreamcast public ?DrawCreatureAlpha@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_NH@Z returns int (H): the interface is int
@@ -249,12 +249,13 @@ bool-returns	src/findpath.cpp	*GetTerrainCost(*	Dreamcast public ?GetTerrainCost
 bool-returns	src/forcefeedback.cpp	*initImmMouse(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/forcefeedback.cpp	*playImmEffect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/game.cpp	*game::LoadGame(*	Dreamcast public ?LoadGame@game@@QAAHPBDHH@Z returns int (H): the interface is int
-bool-returns	src/game.cpp	*game::NewMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/game.cpp	*game::NewMap(*	Complete initializer taking two paths returns a byte. Dreamcast ?NewMap@game@@QAAXPADPAW4THeroID@@@Z returns void and has a different parameter list.
 bool-returns	src/game.cpp	*game::TransmitSaveGame(*	Dreamcast public ?TransmitSaveGame@game@@QAAHHH_N0@Z returns int (H): the interface is int
 bool-returns	src/game.cpp	*game::ReceiveSaveGame(*	Dreamcast public ?ReceiveSaveGame@game@@QAAHHHH_N0@Z returns int (H): the interface is int
-bool-returns	src/hero.cpp	*initialize_move_constants(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/hero.cpp	*hero::HasArtifact(*	Dreamcast public ?HasArtifact@hero@@QBAHH@Z returns int (H); the Windows source returns a byte: bool is not proven, restoring int is left to the matching lane
-bool-returns	src/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldingArtifact@hero@@QBAHH@Z returns int (H); the Windows source returns a byte: bool is not proven, restoring int is left to the matching lane
+bool-returns	src/hero.cpp	*hero::GiveArtifact(*	Dreamcast ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z returns void. Complete adds a placement result, sets AL at 0x004e3399, and callers 0x0046a0f8 and 0x00487b41 test AL. Its exact source spelling is unknown.
+bool-returns	src/hero.cpp	*initialize_move_constants(*	Dreamcast file-static initialize_move_constants at 0xca7e8 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/hero.cpp	*hero::HasArtifact(*	Dreamcast public ?HasArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d91e1/0x004d91e8 and caller 0x0040254e tests AL. Windows specifies a byte result; its exact source spelling is unknown.
+bool-returns	src/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldingArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d9252 and the recursive caller tests AL at 0x004d9244. Windows specifies a byte result; its exact source spelling is unknown.
 bool-returns	src/hero.cpp	*HeroView(*	Dreamcast public ?HeroView@@YAHHHH_N@Z returns int (H): the interface is int
 bool-returns	src/hero.cpp	*hero::canEquipArtifactInEmptySlot(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/hero.cpp	*hero::GetMobility(*	Dreamcast public ?GetMobility@hero@@QBAHXZ returns int (H): the interface is int
@@ -262,15 +263,15 @@ bool-returns	src/hiscore.cpp	*CHSInputDlg::OnWidgetDeselect(*	Dreamcast public ?
 bool-returns	src/inputmgr.cpp	*KeyboardMessageHandler(*	Dreamcast public ?KeyboardMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
 bool-returns	src/inputmgr.cpp	*MouseMessageHandler(*	Dreamcast public ?MouseMessageHandler@@YAHPAXIIJ@Z returns int (H): the interface is int
 bool-returns	src/kb.cpp	*EarlySetup(*	Dreamcast public ?EarlySetup@@YAHXZ returns int (H): the interface is int
-bool-returns	src/kb.cpp	*DoNewGame(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*DoNewGame(*	Dreamcast file-static DoNewGame at 0xe130c has CodeView result 0x74 (int).
 bool-returns	src/kb.cpp	*DoCampaignWindow(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/kb.cpp	*DoSinglePlayerWindow(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/kb.cpp	*DoMultiPlayerWindow(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/kb.cpp	*DoLoadGame(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/kb.cpp	*PickLoadGame(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kb.cpp	*DoSinglePlayerWindow(*	Dreamcast file-static DoSinglePlayerWindow at 0xe1630 has CodeView result 0x74 (int).
+bool-returns	src/kb.cpp	*DoMultiPlayerWindow(*	Dreamcast file-static DoMultiPlayerWindow at 0xe1740 has CodeView result 0x74 (int).
+bool-returns	src/kb.cpp	*DoLoadGame(*	Dreamcast file-static DoLoadGame at 0xe1778 has CodeView result 0x74 (int).
+bool-returns	src/kb.cpp	*PickLoadGame(*	Dreamcast file-static PickLoadGame at 0xe1950 has CodeView result 0x74 (int).
 bool-returns	src/kb.cpp	*GameUnsaved(*	Dreamcast public ?GameUnsaved@@YAHXZ returns int (H): the interface is int
 bool-returns	src/kb.cpp	*HandleAppSpecificMenuCommands(*	Dreamcast public ?HandleAppSpecificMenuCommands@@YAHH@Z returns int (H): the interface is int
-bool-returns	src/kbwin.cpp	*AppInit(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/kbwin.cpp	*AppInit(*	Dreamcast file-static AppInit at 0xe7d20 has CodeView result 0x74 (int).
 bool-returns	src/lodfile.cpp	*LODFile::open(*	Dreamcast public ?open@LODFile@@QAAHPBDH@Z returns int (H): the interface is int
 bool-returns	src/misc.cpp	*IsCDDrive(*	Dreamcast public ?IsCDDrive@@YAHH@Z returns int (H): the interface is int
 bool-returns	src/multiplayerwindow.cpp	*CMPInputDlg::OnWidgetDeselect(*	Dreamcast public ?OnWidgetDeselect@CMPInputDlg@@UAAHHAA_N@Z returns int (H): the interface is int
@@ -280,9 +281,9 @@ bool-returns	src/netmsg.cpp	*t_complex_net_message::send(*	no Dreamcast counterp
 bool-returns	src/netmsg.cpp	*t_complex_net_message::readMessage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/overview.cpp	*game::ProcessIconSelect(*	Dreamcast public ?ProcessIconSelect@game@@QAAHH_N@Z returns int (H): the interface is int
 bool-returns	src/path.cpp	*army::ValidAttack(*	Dreamcast public ?ValidAttack@army@@QBAHHHHHPAH@Z returns int (H): the interface is int
-bool-returns	src/philai.cpp	*should_garrison_town(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/philai.cpp	*wants_skill(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/puzzlewindow.cpp	*mark_AI_puzzle(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/philai.cpp	*should_garrison_town(*	Dreamcast file-static should_garrison_town at 0x10e298 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/philai.cpp	*wants_skill(*	Dreamcast file-static wants_skill at 0x113ae4 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/puzzlewindow.cpp	*mark_AI_puzzle(*	Dreamcast file-static mark_AI_puzzle at 0x115838 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/rmg.cpp	*type_random_map::hasConnectedOutline(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/rmg.cpp	*type_random_map::isPlacementBlocked(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/rmg.cpp	*type_random_map::canPlaceObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
@@ -311,7 +312,7 @@ bool-returns	src/rmg.cpp	*type_random_map_generator::placeQuestGroup(*	no Dreamc
 bool-returns	src/rmg.cpp	*type_random_map_generator::placeSeerHutForArtifact(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/rmg.cpp	*type_random_map_generator::placeKeyTentGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/rmg_voronoi.cpp	*TRmgHalfEdge::isPointOnSegment(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/search.cpp	*check_summon_boat(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/search.cpp	*check_summon_boat(*	Dreamcast file-static check_summon_boat at 0x12bedc has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/seerhut.cpp	*type_quest::hasExpired(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/seerhut.cpp	*type_experience_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/seerhut.cpp	*type_skill_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
@@ -321,17 +322,17 @@ bool-returns	src/seerhut.cpp	*type_creature_quest::isSatisfied(*	no Dreamcast co
 bool-returns	src/seerhut.cpp	*type_resource_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/seerhut.cpp	*type_be_hero_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/seerhut.cpp	*type_belong_to_player_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/singleselectionwindow.cpp	*HasNonRandomHero(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
-bool-returns	src/singleselectionwindow.cpp	*HasRandomHero(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/singleselectionwindow.cpp	*HasNonRandomHero(*	Dreamcast file-static HasNonRandomHero at 0x12fe84 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
+bool-returns	src/singleselectionwindow.cpp	*HasRandomHero(*	Dreamcast file-static HasRandomHero at 0x12feb0 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/singleselectionwindow.cpp	*GameSelectionHeadersStruct::write(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/singleselectionwindow.cpp	*CNewMapHeaderInfoMsg::read(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/singleselectionwindow.cpp	*TSingleSelectionWindow::generateRandomMap(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/text.cpp	*initializeTentColorText(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/town.cpp	*town::HasGarrison(*	Dreamcast public ?HasGarrison@town@@QAAHXZ returns int (H): the interface is int
-bool-returns	src/town.cpp	*check_shipyard_square(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/town.cpp	*check_shipyard_square(*	Dreamcast file-static check_shipyard_square at 0x167f68 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/townmgr.cpp	*townManager::BuyBuild(*	Dreamcast public ?BuyBuild@townManager@@QAAHHHH@Z returns int (H): the interface is int
-bool-returns	src/townmgr.cpp	*DoTavern(*	file-static: no decorated Dreamcast public, and CodeView's byte primitive does not distinguish bool; bool unproven
+bool-returns	src/townmgr.cpp	*DoTavern(*	Dreamcast file-static DoTavern at 0x17ad8c has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/university_window.cpp	*type_university_window::cancel_click(*	Dreamcast public ?cancel_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
 bool-returns	src/university_window.cpp	*type_university_window::purchase_click(*	Dreamcast public ?purchase_click@type_university_window@@KAHAAUmessage@@@Z returns int (H): the interface is int
 bool-returns	src/victorylossconditions.cpp	*VictoryConditionStruct::checkForTimeSurvival(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
@@ -343,7 +344,7 @@ bool-returns	include/csprite.h	*IsValidSeq(*	Dreamcast public ?IsValidSeq@CSprit
 bool-returns	include/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/rmg.h	*isPassable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	include/victorylossconditions.h	*IsGrailTarget(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	include/victorylossconditions.h	*IsGrailTarget(*	The three-point comparison expands inside the Mac town and victory helpers. The native ?IsGrailTarget@VictoryConditionStruct@@QAA_NPAVtown@@@Z identifies the town-pointer overload only; there is no independent type record for this static helper.
 varargs:va_start	src/artifact.cpp	va_start(slots, count);	0x44c720 reads count at [ebp+0xc] and walks slot indices from [ebp+0x10] for the slot-table initializer
 varargs:va_start	src/artifact.cpp	va_start(components, count);	0x44c830 walks the counted tail of component IDs for the combination-artifact initializer
 varargs:va_start	src/misc.cpp	va_start(arguments, format);	Dreamcast format_string's public ends in PBDZZ (const char*, ...); vsprintf consumes the list
