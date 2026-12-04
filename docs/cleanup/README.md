@@ -32,6 +32,7 @@ literal result is a completed H2 review, not an assertion about H3.
 | Game code review | Round 2 whole-file review of game sources: domain reuse, names, comments, header ownership | [Game code review](code-review.md) |
 | Enum census | Every enum declaration with its uses, look-alikes and native counterpart; the ledger of per-enum decisions | [Enum census](enum-census.md) |
 | Compiler expansions | `new`/`delete` expansions, static guards, ctor/dtor bodies, sizeof copies, conversions, EH state and rotated loops written out as source (`homm3 compgen-search`) | [Compiler expansions](compiler-expansions.md) |
+| Null constants | `NULL` for null pointers, `0`/`FALSE` for numbers and Booleans; MEMSET fill values and `0` terminators kept (`homm3 null-constants`) | [Null constants](null-constants.md) |
 | Reconstruction debt | One measured row per debt category (`homm3 debt`, the README checklist): casts, unions, placeholder members, locals, warnings, compiler settings, SDK and MFC spellings, varargs | [Casts](casts.md), [unions](unions.md), [members](members.md), [locals](locals.md), [compiler warnings](compiler-warnings.md), [compiler settings](inline-configuration.md), [levers](levers.md), [SDK constants](sdk-constants.md), [MFC helpers](mfc-inline-helpers.md), [varargs](varargs.md) |
 
 Each record distinguishes adopted changes, retained source, rejected probes
