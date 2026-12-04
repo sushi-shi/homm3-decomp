@@ -211,7 +211,7 @@ static void IncrementHourGlass()
         ++iCurHourGlassPhase;
     }
     if (numHeroes == philAI::TWO_ACTIVE_HEROES
-        && iCurHourGlassPhase != philAI::ONE_ACTIVE_HERO)
+        && iCurHourGlassPhase != philAI::FIRST_HOURGLASS_PHASE)
         ++iCurHourGlassPhase;
     if (numHeroes == philAI::THREE_ACTIVE_HEROES
         && (iCurHourGlassPhase == philAI::THIRD_HOURGLASS_PHASE
