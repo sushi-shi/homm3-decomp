@@ -61,12 +61,14 @@ review against Dreamcast and Mac, not proof.
 | `TSingleSelectionWindow::Update` | `i = 0; if (rows > 0) do {...; ++i} while (i < rows)` | `for (int i = 0; i < rows; ++i)` | 100 -> 100 |
 | `hero::canEquipArtifactInEmptySlot` | `for (; src != end; ++dst, ++src) *dst = *src;` | `std::copy` (the Dinkumware loop) | 100 -> 100 |
 
-## Flagged (kept for 100%)
+## Additional recovered loops
 
-| Function | Construct | Natural form measured |
-| --- | --- | --- |
-| `hero::canEquipArtifactInEmptySlot` slot scan | `for (; remaining != 0; ++slot, --remaining)` | 98.73 |
-| `type_random_map_generator::repairWaterZoneBorders` column scan | `for (nearby.m_x = min; nearby.m_x < max; ++nearby.m_x)` | 99.83 (game) |
+The outer slot scan in `hero::canEquipArtifactInEmptySlot` now tests its
+remaining count in the loop header (98.73% Windows). Its inner component
+scan retains the native post-test. `repairWaterZoneBorders` uses its
+rectangle's minimum and maximum x in the column loop header (99.83%
+game, 97.66% map-editor CUR). Finding the first eligible tile still
+breaks the column scan before incrementing its position.
 
 ## Checklist row (proposal)
 
@@ -75,4 +77,4 @@ construction, minus the reviewed natural ones: `new/*+if-init`, `new/new+init`,
 `new/assign?:`, `guard/bit-guard`, `ctor/vfptr-store`, `ctor/memset-this`,
 `ctor/ctor-call-stmt`, `conversion/null-guarded-adjust`, `conversion/not-not`,
 `conversion/ftol`, `eh/state-local`, and `loop/if-do-while` sites without a
-`FLAGGED FOR CLEANUP` comment in the function. Current value: 0 (2 flagged).
+`FLAGGED FOR CLEANUP` comment in the function. The two explicitly flagged loop expansions above have been removed.
