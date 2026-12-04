@@ -120,7 +120,7 @@ static const int g_confluxBuildingRequirements[] = {
 // dwelling / guild tier includes its base (37 includes 30, 12 includes
 // 11, ...). create_included_mask adds this before the per-town list.
 DATA(0x0063fbc4)
-static const int g_commonIncludeList[] = {
+static const int g_commonBuildingInclusions[] = {
     1, 0, -1, 2, 1, -1, 3, 2, -1, 4, 3, -1, 8, 7, -1, 9, 8, -1, 11, 10, -1,
     12, 11, -1, 13, 12, -1, 19, 18, -1, 25, 24, -1, 37, 30, -1, 38, 31, -1,
     39, 32, -1, 40, 33, -1, 41, 34, -1, 42, 35, -1, 43, 36, -1,
@@ -128,55 +128,55 @@ static const int g_commonIncludeList[] = {
 };
 
 DATA(0x0063fca0)
-static const int g_town0IncludeList[] = {
+static const int g_castleBuildingInclusions[] = {
     22, 5, -1, 18, 32, -1, 19, 39, 18, -1,
     -100,
 };
 
 DATA(0x0063fccc)
-static const int g_town1IncludeList[] = {
+static const int g_rampartBuildingInclusions[] = {
     18, 31, -1, 19, 38, 18, -1, 24, 34, -1, 25, 41, 24, -1, 21, 17, -1,
     -100,
 };
 
 DATA(0x0063fd14)
-static const int g_town2IncludeList[] = {
+static const int g_towerBuildingInclusions[] = {
     18, 31, -1, 19, 38, 18, -1,
     -100,
 };
 
 DATA(0x0063fd34)
-static const int g_town3IncludeList[] = {
+static const int g_infernoBuildingInclusions[] = {
     18, 30, -1, 19, 37, 18, -1, 24, 32, -1, 25, 39, 24, -1,
     -100,
 };
 
 DATA(0x0063fd70)
-static const int g_town4IncludeList[] = {
+static const int g_necropolisBuildingInclusions[] = {
     18, 30, -1, 19, 37, 18, -1,
     -100,
 };
 
 DATA(0x0063fd90)
-static const int g_town5IncludeList[] = {
+static const int g_dungeonBuildingInclusions[] = {
     18, 30, -1, 19, 37, 18, -1,
     -100,
 };
 
 DATA(0x0063fdb0)
-static const int g_town6IncludeList[] = {
+static const int g_strongholdBuildingInclusions[] = {
     18, 30, -1, 19, 37, 18, -1,
     -100,
 };
 
 DATA(0x0063fdd0)
-static const int g_town7IncludeList[] = {
+static const int g_fortressBuildingInclusions[] = {
     18, 30, -1, 19, 37, 18, -1,
     -100,
 };
 
 DATA(0x0063fdf0)
-static const int g_town8IncludeList[] = {
+static const int g_confluxBuildingInclusions[] = {
     18, 30, -1, 19, 37, 18, -1,
     -100,
 };
@@ -202,7 +202,7 @@ DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
 static void create_included_mask(const int* include_list, __int64* included_buildings)
 {
-    const int* const commonList = g_commonIncludeList;
+    const int* const commonList = g_commonBuildingInclusions;
     MEMSET_LOCAL(included_buildings, 0,
                  MAX_BUILDING_TYPE * sizeof(included_buildings[0]),
                  MAX_BUILDING_TYPE, index);
@@ -220,15 +220,15 @@ DC_ADDRESS(0x0dc448, 0x5c)
 MAC_ADDRESS(0x10d794, 0x94)
 static void create_included_masks()
 {
-    create_included_mask(g_town0IncludeList, town::included_buildings[0]);
-    create_included_mask(g_town1IncludeList, town::included_buildings[1]);
-    create_included_mask(g_town3IncludeList, town::included_buildings[3]);
-    create_included_mask(g_town2IncludeList, town::included_buildings[2]);
-    create_included_mask(g_town4IncludeList, town::included_buildings[4]);
-    create_included_mask(g_town5IncludeList, town::included_buildings[5]);
-    create_included_mask(g_town6IncludeList, town::included_buildings[6]);
-    create_included_mask(g_town7IncludeList, town::included_buildings[7]);
-    create_included_mask(g_town8IncludeList, town::included_buildings[8]);
+    create_included_mask(g_castleBuildingInclusions, town::included_buildings[TOWN_CASTLE]);
+    create_included_mask(g_rampartBuildingInclusions, town::included_buildings[TOWN_RAMPART]);
+    create_included_mask(g_infernoBuildingInclusions, town::included_buildings[TOWN_INFERNO]);
+    create_included_mask(g_towerBuildingInclusions, town::included_buildings[TOWN_TOWER]);
+    create_included_mask(g_necropolisBuildingInclusions, town::included_buildings[TOWN_NECROPOLIS]);
+    create_included_mask(g_dungeonBuildingInclusions, town::included_buildings[TOWN_DUNGEON]);
+    create_included_mask(g_strongholdBuildingInclusions, town::included_buildings[TOWN_STRONGHOLD]);
+    create_included_mask(g_fortressBuildingInclusions, town::included_buildings[TOWN_FORTRESS]);
+    create_included_mask(g_confluxBuildingInclusions, town::included_buildings[TOWN_CONFLUX]);
 }
 
 // DC 579 tests the list entry; 581 advances the list before the two mask

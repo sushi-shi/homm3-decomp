@@ -88,25 +88,25 @@ g_slayerSpecialtyBonus	proven	slayer_bonus
 g_aszUpgradeIcons	no-compatible-dc-ref	
 g_aszUpgradeAllIcons	no-compatible-dc-ref	
 g_afUpgradeCostFactor	proven	?hill_fort_discount@@3QBMB
-g_castleBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1734 to create_requirement_masks for the Castle mask at town index 0.
-g_rampartBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b18d8 to create_requirement_masks for the Rampart mask at town index 1.
-g_towerBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1a98 to create_requirement_masks for the Tower mask at town index 2.
-g_infernoBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1c54 to create_requirement_masks for the Inferno mask at town index 3.
-g_necropolisBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1e18 to create_requirement_masks for the Necropolis mask at town index 4.
-g_dungeonBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1fd0 to create_requirement_masks for the Dungeon mask at town index 5.
-g_strongholdBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b2184 to create_requirement_masks for the Stronghold mask at town index 6.
-g_fortressBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b2324 to create_requirement_masks for the Fortress mask at town index 7.
+g_castleBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1734 to create_requirement_masks for the Castle mask at town index 0. All 105 32-bit entries match the Windows list.
+g_rampartBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b18d8 to create_requirement_masks for the Rampart mask at town index 1. All 112 32-bit entries match the Windows list.
+g_towerBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1a98 to create_requirement_masks for the Tower mask at town index 2. All 111 32-bit entries match the Windows list.
+g_infernoBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1c54 to create_requirement_masks for the Inferno mask at town index 3. All 113 32-bit entries match the Windows list.
+g_necropolisBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1e18 to create_requirement_masks for the Necropolis mask at town index 4. All 110 32-bit entries match the Windows list.
+g_dungeonBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b1fd0 to create_requirement_masks for the Dungeon mask at town index 5. All 109 32-bit entries match the Windows list.
+g_strongholdBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b2184 to create_requirement_masks for the Stronghold mask at town index 6. All 104 32-bit entries match the Windows list.
+g_fortressBuildingRequirements	counterpart-unnamed		DC create_building_masks passes unnamed 0x1b2324 to create_requirement_masks for the Fortress mask at town index 7. All 105 32-bit entries match the Windows list.
 g_confluxBuildingRequirements	no-native-counterpart		Complete adds Conflux at town index 8. The DC create_building_masks ends after Fortress (dc 0xdc5a6).
-g_commonIncludeList	no-compatible-dc-ref	
-g_town0IncludeList	no-native-counterpart	
-g_town1IncludeList	no-native-counterpart	
-g_town2IncludeList	no-native-counterpart	
-g_town3IncludeList	no-native-counterpart	
-g_town4IncludeList	no-native-counterpart	
-g_town5IncludeList	no-native-counterpart	
-g_town6IncludeList	no-native-counterpart	
-g_town7IncludeList	no-native-counterpart	
-g_town8IncludeList	no-native-counterpart	
+g_commonBuildingInclusions	counterpart-unnamed		DC create_included_mask passes unnamed 0x1b24c8 before every faction list. All 55 32-bit entries match Windows 0x63fbc4.
+g_castleBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b25a4 for Castle. All 11 32-bit entries match the Windows list.
+g_rampartBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b25d0 for Rampart. All 18 32-bit entries match the Windows list.
+g_towerBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b2618 for Tower. All 8 32-bit entries match the Windows list.
+g_infernoBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b2638 for Inferno. All 15 32-bit entries match the Windows list.
+g_necropolisBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b2674 for Necropolis. All 8 32-bit entries match the Windows list.
+g_dungeonBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b2694 for Dungeon. All 8 32-bit entries match the Windows list.
+g_strongholdBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b26b4 for Stronghold. All 8 32-bit entries match the Windows list.
+g_fortressBuildingInclusions	counterpart-unnamed		DC create_included_masks passes unnamed 0x1b26d4 for Fortress. All 8 32-bit entries match the Windows list.
+g_confluxBuildingInclusions	no-native-counterpart		Complete adds the Conflux mask at town index 8. The DC create_included_masks returns after Fortress.
 g_rmgLineReflectedNeighbours	no-native-counterpart	
 g_rmgLineReflections	no-native-counterpart	
 g_mainMenuButtonRects	no-compatible-dc-ref	
