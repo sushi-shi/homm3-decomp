@@ -83,11 +83,6 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
     long pathfinding, long endRoad, long flying, long waterWalking,
     long nativeTerrain, unsigned char param9);
 
-// CheckDoMain's two TU-local frame-pacing cells. Dreamcast CodeView names the
-// second one iLastFrameRateTimer; no readable symbol names the first flag.
-DATA(0x0069cca4) static unsigned char g_mainLoopInitFlags;
-DATA(0x0069ccac) static unsigned long iLastFrameRateTimer;
-
 // Not this compiland's (src/playvideo.cpp defines it): retail CRT root 0x52bda0
 // default-constructs a 16-byte object at 0x69ccd8 (allocator byte, then
 // three zeroed words) and registers cleanup 0x52bdd0, which deletes the
@@ -137,10 +132,10 @@ DC_ADDRESS(0x10d47c, 0x92)
 MAC_ADDRESS(0x13d5b8, 0xc8)
 void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
 {
-    if (!(g_mainLoopInitFlags & 1)) {
-        g_mainLoopInitFlags |= 1;
-        iLastFrameRateTimer = GameTime::Get();
-    }
+    // Dreamcast's local static; its dynamic initializer is the guard bit
+    // test at entry.
+    DATA_COMPGEN_GUARD(0x0069cca4, iLastFrameRateTimerGuard, iLastFrameRateTimer)
+    DATA(0x0069ccac) static unsigned long iLastFrameRateTimer = GameTime::Get();
 
     if (GameTime::ElapsedSince(iLastFrameRateTimer) > 15
         || GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
@@ -3338,9 +3333,12 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
                                eCreatureCavalier, eCreatureChampion) + value;
 }
 
-// E:\gamedcs\philai.cpp's CodeView global record names this exact static
-// five-piece row. Retail .rdata 0x640558 is the consecutive 118..122 run,
-// and value_of_town walks it by pointer from begin to one-past-end.
+// Dreamcast declares this as value_of_town's local static: the consecutive
+// 118..122 run (retail .rdata 0x640558), walked by pointer from begin to
+// one-past-end. Kept at file scope: inside value_of_town the DATA claim
+// loses its label, because clang (the claim tooling's typer) rejects that
+// body (its ambiguous `min` call) and so cannot type the declaration. The
+// move itself measured neutral (code, data, bss-conflicts).
 DATA(0x00640558) static const TArtifact legion_artifacts[5] = {
     eArtifactLegsOfLegion, eArtifactHipsOfLegion,
     eArtifactTorsoOfLegion, eArtifactArmsOfLegion,
