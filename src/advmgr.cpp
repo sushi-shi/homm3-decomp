@@ -7758,13 +7758,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     if (draw_changes && bShowIt) {
         UpdateRadar(false, true, false, false, false);
         CompleteDraw(false);
-        // Dreamcast calls the full-screen heroWindowManager::UpdateScreen()
-        // here; spelling that call drops this function 100 -> 96.65 (the
-        // helper's depth-1 site), so the expanded arguments stay.
-        // FLAGGED FOR CLEANUP (accepted for 100%): a native helper call
-        // written out to keep an exact function exact.
-        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                      WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->UpdateScreen();
     }
 
     type_point viewCentre = get_map_center();

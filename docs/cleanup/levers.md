@@ -115,3 +115,14 @@ row selection have no second operation to recover.
 The duplicate's downcast to a derived access type had no corresponding
 game object. Dreamcast town.cpp:2087 copies the mask before the loop. The
 Windows rebuild measures 99.58%.
+
+`SetHeroContext` and `DrawSwapWin` use the full-screen `UpdateScreen()`
+that Dreamcast identifies. Both Mac callers expand the same arguments
+before calling the rectangle overload at 0x20df2c (0x0186d8 and
+0x1a61c0). In Windows, `SetHeroContext` now measures 96.65%.
+`DrawSwapWin` expands into the swap dispatcher, changing
+`OnWidgetDeselect` to 88.95% and causing VC6 to expand `IsLeftHero`
+at all calls. `heroWindow::RestoreBackground` again calls the bitmap
+destination overload identified by Dreamcast window.cpp:686 and Mac.
+The resulting VC6 expansion into `heroWindow::Close` scores 0.00%.
+The retail call boundaries remain open.

@@ -151,3 +151,10 @@ In `mark_AI_puzzle`, Mac 0x147f94..0x147fb4 selects the player's alignment
 or the sentinel -1 before testing that sentinel. Splitting the assignment
 out of the condition preserves the guarded lookup and the Windows caller
 `AI_attempt_puzzle_guess` remains byte-exact.
+
+The quest guard reads its quest type through `readValue<unsigned char>`
+and passes that value to the factory. The savegame reader stages the last
+byte and returns its read count. Mac 0x1698f8 and 0x169948 load separate
+byte slots in that order. Its score rises from 96.11% to 97.78%. The map
+reader reaches 100% on Mac (98.44% previously). Windows retains an exact
+map reader and measures 94.14% for the savegame reader.

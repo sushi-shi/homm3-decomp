@@ -819,21 +819,13 @@ void swapManager::Reset()
 }
 
 // E:\gamedcs\swapmgr.cpp:655
-// The WinCE no-argument screen update became an explicit full-screen update
-// in Complete; the window draw boundary and return value remain shared.
 DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
 int swapManager::DrawSwapWin()
 {
     m_parent->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                          heroWindow::MAX_WIDGET_ID);
-    // Dreamcast calls the full-screen heroWindowManager::UpdateScreen()
-    // here; spelling it changes this unit's inlining (IsLeftHero 100 -> 0,
-    // OnWidgetDeselect 100 -> 88.95), so the expanded arguments stay.
-    // FLAGGED FOR CLEANUP (accepted for 100%): a native helper call
-    // written out to keep an exact function exact.
-    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                  WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
     return 0;
 }
 

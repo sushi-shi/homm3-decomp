@@ -1853,21 +1853,14 @@ VA(0x00573480, 0x52)
 MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
 int TQuestGuard::load(TAbstractFile* infile, int saveVersion)
 {
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal with the visited scope: 94.14)
-    {
-        unsigned char questType;
-        infile->read(&questType, sizeof(questType));
-        m_quest = createQuest(questType, false);
-        if (m_quest)
-            m_quest->load(infile, saveVersion);
-    }
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal with the quest-type scope: 94.14)
-    {
-        unsigned char visited;
-        int result = infile->read(&visited, sizeof(visited));
-        m_visitedPlayers = visited;
-        return result;
-    }
+    m_quest = createQuest(readValue<unsigned char>(infile), false);
+    if (m_quest)
+        m_quest->load(infile, saveVersion);
+
+    unsigned char visited;
+    int result = readValue(infile, visited);
+    m_visitedPlayers = visited;
+    return result;
 }
 
 // The guard's h3m reader and its savegame writer, both reached from
@@ -1879,10 +1872,7 @@ VA(0x005734e0, 0x3B)
 MAC_ADDRESS(0x16996c, 0x80)
 void TQuestGuard::read(TAbstractFile* infile)
 {
-    unsigned char questType;
-
-    infile->read(&questType, sizeof(questType));
-    m_quest = createQuest(questType, false);
+    m_quest = createQuest(readValue<unsigned char>(infile), false);
     if (m_quest)
         m_quest->loadFromMap(infile);
 }
