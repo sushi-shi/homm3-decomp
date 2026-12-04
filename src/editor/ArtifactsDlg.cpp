@@ -241,19 +241,17 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
     return insertedIndex;
 }
 
-// Residual: retail gives the slot its own home (-0x10) beside the erase
-// result (-0x8) where VC6 shares one. Loki's find_if loop with temporary end
-// iterators (as in _insertItem) is byte-identical; declaring the slot before
-// the artifact scores 88.24%. Loki's decode (data & 0xffff,
-// (data & 0xffff0000) >> 16, HeroPropsArtifactsPage) scores 91.00%. A decode
-// helper with reference or pointer out-parameters is byte-identical here
-// and in OnEditButton: the expansion promotes them.
+// The row comes back as one item (_getItem): retail keeps that two-word
+// aggregate in the frame below the iterator, reads the slot from its second
+// word (-0x10) and never stores the first (-0x14); the artifact has its own
+// addressable home (-0x4) for find(). Loki's find_if loop with temporary end
+// iterators (as in _insertItem) is byte-identical.
 VA(0x0040510b, 0x113)
 void TArtifactsDlg::_removeItem(int index)
 {
-    DWORD data = _m_list.GetItemData(index);
-    TArtifact artifact = TArtifact(LOWORD(data));
-    TArtifactSlot slot = TArtifactSlot(HIWORD(data));
+    TItem item = _getItem(index);
+    TArtifact artifact = item.m_artifact;
+    TArtifactSlot slot = item.m_slot;
     _m_list.DeleteItem(index);
     if (slot >= s_kBackpackSlot)
         _m_artifacts.getPBackpack()->erase(_m_artifacts.getPBackpack()->find(artifact));
@@ -373,16 +371,16 @@ void TArtifactsDlg::OnAddButton()
     }
 }
 
-// Residual: retail's frame is four bytes larger and swaps the new artifact
-// and slot homes; declaring the new slot first scores 86.39%, Loki's
-// decode (data & 0xffff, (data & 0xffff0000) >> 16) 97.49%.
+// The edited row is the same item: its slot is read from the aggregate
+// (-0x1c) beside the unwritten artifact word (-0x20), below the two
+// replacement values.
 VA(0x00405681, 0xe5)
 void TArtifactsDlg::OnEditButton()
 {
     int index = _m_list.GetNextItem(-1, LVNI_SELECTED);
-    DWORD data = _m_list.GetItemData(index);
-    TArtifact artifact = TArtifact(LOWORD(data));
-    TArtifactSlot slot = TArtifactSlot(HIWORD(data));
+    TItem item = _getItem(index);
+    TArtifact artifact = item.m_artifact;
+    TArtifactSlot slot = item.m_slot;
     TArtifact newArtifact = artifact;
     TArtifactSlot newSlot = slot;
     _removeItem(index);

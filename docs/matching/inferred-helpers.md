@@ -144,3 +144,13 @@ place gives that pattern.
 | helper | sites | arithmetic | in-place forms measured |
 | --- | --- | --- | --- |
 | `TScenarioCrossover::setBRetained(TRetained)` (`m_retained[retained] = true`, 43 tuples) | the constructor's four defaults, h3ccmped 0x407e90 | Retail expands bits 0, 2 and 3 and calls `bitset<5>::set` for bit 1 (0x407ecd). The root is at the 1000 floor (cb 109); the three bitset constructors leave 784. A setter of cost c hands `(B - c) / remaining` to `operator[]` (41), `reference::operator=` (43) and `set` (91), so a site expands `set` when that share is at least 175. Four identical sites give expand, call, expand, expand only for 4c + 609 <= 784 < 2c + 700 with 41 <= c <= 45: c = 43. The two-argument `setBRetained` is 46 (expand, call, expand, call; 84.07%). | `m_retained.set(e)` and `set(e, true)`: root cb 113, all four expand, 53.21%. `m_retained[e] = true`: root cb 145, all four expand, 53.21%. `m_retained.set(a).set(b)...` chained: 53.21%. `: m_retained(0x0f)`: calls `bitset(unsigned long)`, 0%. |
+
+## Helpers inferred from a retained frame aggregate (2026-12-04)
+
+A helper here has no native name or body either. Retail's frame keeps a
+whole aggregate where statements written in place leave only scalars, and
+the field retail never stores dates the aggregate to a by-value return.
+
+| helper | sites | frame evidence | in-place and other forms measured |
+| --- | --- | --- | --- |
+| `TArtifactsDlg::_getItem(int)` returning `TItem { m_artifact, m_slot }` (in-class; reads the row's item data and fills the two members) | `_removeItem` (h3maped 0x40510b), `OnEditButton` (0x405681) | `_removeItem`: slot read from `[ebp-0x10]`, the word beside it `[ebp-0x14]` never written, both below the nested-scope iterator; the artifact's own home is `[ebp-0x4]`. `OnEditButton`: slot `[ebp-0x1c]`, unwritten word `[ebp-0x20]`, frame 0x13c. Both read the slot from that word at each use. | Scalars decoded in place: 99.91 / 99.86 (frames 4 bytes short, slot shares the erase result's home). Reference or pointer out-parameters: the same bytes as in place. `std::pair` built by its constructor in the return: 100 / 82.83 or lower over sixteen caller spellings (the pair is scalarized, the slot takes EDI). A file-local `decodeItem(DWORD)` with the member-by-member body: 100 / 100, but the sort callback through it falls 100 -> 65.09, so the reader takes the row index and the callback keeps its in-place decode. |

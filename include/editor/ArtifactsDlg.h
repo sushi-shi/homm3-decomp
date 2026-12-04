@@ -51,6 +51,26 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
+    // One list row, as its item data packs it (low word the artifact, high
+    // word its slot). No native name: retail's _removeItem (0x40510b) and
+    // OnEditButton (0x405681) each keep a two-word aggregate whose slot word
+    // is read from the frame and whose artifact word is never stored, which
+    // a by-value item filled member by member gives; see
+    // docs/matching/inferred-helpers.md. The sort callback decodes its two
+    // LPARAMs in place.
+    struct TItem {
+        TArtifact m_artifact;
+        TArtifactSlot m_slot;
+    };
+
+    TItem _getItem(int index) const
+    {
+        DWORD data = _m_list.GetItemData(index);
+        TItem item;
+        item.m_artifact = TArtifact(LOWORD(data));
+        item.m_slot = TArtifactSlot(HIWORD(data));
+        return item;
+    }
     void _enableControls();
     void _disableControls();
     int _insertItem(int index, TArtifact artifact, TArtifactSlot slot);
