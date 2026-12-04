@@ -69,3 +69,23 @@ recovered:
   `TimedEvent.cpp:63` (direct flag stores versus Loki's setters),
   `GameMap.cpp:3668` and `GameMapHeader.cpp:157` (`writeValue<T>` recovered
   from h3ccmped, absent from Loki h3maped's symbols).
+
+## Release VERIFYs (lane C2, 2026-12-04)
+
+`homm3 debt` row `inline-budget` counts 8 `HOMM3_RELEASE_VERIFY` uses and 2
+`__forceinline` accessors. Removing each VERIFY was measured under VC6:
+
+- `ai_player.cpp` `type_AI_creature_purchaser::do_purchase` (two null
+  checks of the army and funds parameters), `game.cpp` `game::saveString`
+  (the file pointer) and `kb.cpp` 0x4f2960 (the two `localPos !=
+  playerLoser` checks in the same-team else arms): recovered invariants.
+  Dreamcast leaves unrecorded lines exactly where each assertion stands
+  (do_purchase 2627..2628 after the opening line, saveString 2532, the
+  empty braced else arms 3473..3486 / 3528..3538), and removal changes the
+  objects (ai_player 6 sections, game 8, kb 2): VC6 counts them toward the
+  inline budget as the original asserts did. They stay.
+- `seerhut.cpp` 170/228/475: flagged budget levers (see the inventory
+  above); their functions are exact and the natural forms measure lower.
+  They stay with their comments.
+- `hero.h` `get_value_of_knowledge` / `get_value_of_power` `__forceinline`:
+  not probed in this pass (hero.h has about a hundred includers).
