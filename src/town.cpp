@@ -123,7 +123,7 @@ DATA(0x00688eb4) int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
     { 1, 0, 1, 0, 0, 0, 0 },
     { 0, 1, 0, 0, 0, 0, 0 }
 };
-DATA(0x00642e20) const type_building_id g_hordeBuildings[4] = { type_building_id(18), type_building_id(19), type_building_id(24), type_building_id(25) };
+DATA(0x00642e20) const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS] = { type_building_id(18), type_building_id(19), type_building_id(24), type_building_id(25) };
 
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x006aa5f0) int bEnteringTown;
@@ -579,7 +579,7 @@ MAC_ADDRESS(0x1b3358, 0xbc)
 void town::initialize_hordes()
 {
     for (short typeIndex = 0; typeIndex < kNumTownTypes; typeIndex++) {
-        for (short entry = 0; entry < 4; entry += 2) {
+        for (short entry = 0; entry < TOWN_HORDE_SLOTS; entry += 2) {
             type_horde_effect* effect = &const_horde_effects[typeIndex][entry];
             TCreatureType creature = effect->creature;
             type_horde_effect* upgrade = effect + 1;
@@ -1950,7 +1950,7 @@ int town::NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 DATA(0x006a82dc)
 int town::SpecialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
 DATA(0x006a9818)
-int town::DwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
+int town::DwellingCosts[kNumTownTypes][TOWN_DWELLING_SLOTS][NUM_RESOURCES];
 
 VA(0x005c14c0, 0x1F6)
 DC_ADDRESS(0x168c3c, 0x112)
@@ -1981,7 +1981,7 @@ bool town::InitializeBuildingCostsTables()
     row += 2;
     for (int dwellingType = 0; dwellingType < kNumTownTypes; ++dwellingType) {
         row += 2;
-        for (int dwelling = 0; dwelling < 14; ++dwelling) {
+        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             InitializeBuildingCosts(DwellingCosts[dwellingType][dwelling],
                                     sheet->GetRow(row));
             ++row;

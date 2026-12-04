@@ -815,6 +815,6 @@ extern signed char gSpellLimits[5];
 // assigns a row entry to its type_building_id result, which
 // the enum element type carries without a cast, while every int reader
 // (get_horde's return, the bitNumber indexes) narrows implicitly.
-extern const type_building_id g_hordeBuildings[4];
+extern const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS];
 
 #endif  /* HOMM3_TOWN_H */
