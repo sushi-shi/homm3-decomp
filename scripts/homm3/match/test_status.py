@@ -561,8 +561,10 @@ class UpdateRowsTest(unittest.TestCase):
                     {key: 0x2000}, after)
                 self.assertEqual((rows[key].max, rows[key].hist), (85, 100))
                 self.assertEqual(stats["reset"], 1)
+                # The campaign editor has no claim there: it places the same
+                # body, found by name, and fingerprints it identically.
                 with mock.patch("homm3.core.paths.image_key", return_value="h3ccmped"):
-                    self.assertEqual(status.source_hashes(source_root=root), {})
+                    self.assertEqual(status.source_hashes(source_root=root), after)
 
     def test_shared_header_image_claim_owns_its_source_hash(self):
         # include/objecttype.h carries a VA_AT(h3maped, ...) body: editing it
@@ -624,6 +626,120 @@ class UpdateRowsTest(unittest.TestCase):
             {key: MatchRow(80.0, 80.0, 80.0, 0x1234)}, {0x1234: 99.0})
         self.assertEqual(rows[key], MatchRow(80.0, 80.0, 99.0, 0x1234))
         self.assertEqual(recovered, 1)
+
+
+class PlacedSourceHashTest(unittest.TestCase):
+    """An editor's placed functions (no VA claim) fingerprint their unit
+    source's definition, found by decorated name, like a claimed one."""
+
+    UNITS = [{"unit": "unit", "source": "src/unit.cpp"}]
+
+    def hashes(self, root, identities, text, *, image="h3maped", demangled=None):
+        (root / "src").mkdir(exist_ok=True)
+        (root / "include").mkdir(exist_ok=True)
+        (root / "src/unit.cpp").write_text(text)
+        with mock.patch.object(status, "function_rvas", return_value=identities), \
+                mock.patch("homm3.build.configure.load_manifest",
+                           return_value=({}, {}, self.UNITS)), \
+                mock.patch("homm3.retail_labels.source.shared_image_source",
+                           return_value=True), \
+                mock.patch("homm3.core.paths.image_key", return_value=image), \
+                mock.patch("homm3.core.undname.demangle",
+                           return_value=dict(demangled or {})):
+            return status.source_hashes(source_root=root)
+
+    def test_placed_shared_function_hashes_and_resets_on_edit(self):
+        key = ("unit", "??0TRequest@@QAE@HH@Z")
+        demangled = {key[1]: "public: __thiscall TRequest::TRequest(int,int)"}
+        text = ("VA(0x0054BF00, 0x57)\nMAC_ADDRESS(0x250fe0, 0x90) // note\n"
+                "TRequest::TRequest(int width, int height)\n"
+                "    : m_width(width)\n{\n    m_height = height;\n}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            before = self.hashes(root, {key: 0x9e000}, text, demangled=demangled)
+            self.assertEqual(set(before), {key})
+            # Formatting and comments are not an edit.
+            same = self.hashes(root, {key: 0x9e000}, text.replace(
+                "    m_height", "    // kept\n    m_height"), demangled=demangled)
+            self.assertEqual(before, same)
+            after = self.hashes(root, {key: 0x9e000}, text.replace(
+                "= height", "= height + 1"), demangled=demangled)
+            self.assertNotEqual(before[key], after[key])
+            rows, stats = update_rows({key: 90}, {key: MatchRow(98, 98, 100, 0x9e000,
+                                                                 before[key])},
+                                      {key: 0x9e000}, after)
+            self.assertEqual((rows[key].max, rows[key].hist), (90, 100))
+            self.assertEqual(stats["reset"], 1)
+            # The game names its bodies by claim only.
+            self.assertEqual(self.hashes(root, {key: 0x14bf00}, "TRequest::TRequest"
+                                         "(int a, int b) { }\n", image="game",
+                                         demangled=demangled), {})
+
+    def test_unhashed_row_takes_its_hash_with_max_held(self):
+        key = ("unit", "?run@@YAHXZ")
+        with tempfile.TemporaryDirectory() as directory:
+            hashes = self.hashes(Path(directory), {key: 0x1000},
+                                 "int run() { return 1; }\n",
+                                 demangled={key[1]: "int __cdecl run(void)"})
+        rows, stats = update_rows({key: 80}, {key: MatchRow(80, 95, 99, 0x1000, None)},
+                                  {key: 0x1000}, hashes)
+        self.assertEqual((rows[key].cur, rows[key].max, rows[key].hist), (80, 95, 99))
+        self.assertEqual(rows[key].src_hash, hashes[key])
+        self.assertEqual(stats["reset"], 0)
+
+    def test_placed_hash_survives_a_later_claim(self):
+        key = ("unit", "?draw@TView@@QAEXH@Z")
+        demangled = {key[1]: "public: void __thiscall TView::draw(int)"}
+        body = "void TView::draw(int x)\n{\n    paint(x);\n}\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            placed = self.hashes(root, {key: 0x2000},
+                                 "VA(0x00501000, 4)\n" + body, demangled=demangled)
+            claimed = self.hashes(root, {key: 0x2000},
+                                  "VA(0x00501000, 4)\nVA_AT(h3maped, 0x00402000, 4)\n"
+                                  + body, demangled=demangled)
+            self.assertEqual(placed, claimed)
+
+    def test_overloads_need_matching_parameter_types(self):
+        copy = ("unit", "??0TItem@@QAE@ABV0@@Z")
+        single = ("unit", "??0TItem@@QAE@H@Z")
+        reader = ("unit", "?get@TItem@@QBEHXZ")
+        writer = ("unit", "?get@TItem@@QAEHXZ")
+        demangled = {copy[1]: "public: __thiscall TItem::TItem(class TItem const &)",
+                     single[1]: "public: __thiscall TItem::TItem(int)",
+                     reader[1]: "public: int __thiscall TItem::get(void) const",
+                     writer[1]: "public: int __thiscall TItem::get(void)"}
+        text = ("TItem::TItem(int value) : m_value(value) { }\n"
+                "TItem::TItem(long a, long b) : m_value(a + b) { }\n"
+                "int TItem::get() const { return m_value; }\n"
+                "int TItem::get() { return ++m_value; }\n")
+        identities = {copy: 0x1000, single: 0x2000, reader: 0x3000, writer: 0x4000}
+        with tempfile.TemporaryDirectory() as directory:
+            hashes = self.hashes(Path(directory), identities, text, demangled=demangled)
+        # The implicit copy constructor is not the user's int constructor.
+        self.assertEqual(set(hashes), {single, reader, writer})
+        self.assertNotEqual(hashes[reader], hashes[writer])
+
+    def test_thunks_and_foreign_class_bodies_stay_unknown(self):
+        thunk = ("unit", "?hasText@TBox@@$4PPPPPPPM@A@BE_NXZ")
+        member = ("unit", "?hasText@TBox@@UBE_NXZ")
+        other = ("unit", "?show@TOther@@QAEXXZ")
+        demangled = {
+            thunk[1]: "[thunk]: public: virtual bool __thiscall "
+                      "TBox::hasText`vtordisp{-4, 0}'(void) const",
+            member[1]: "public: virtual bool __thiscall TBox::hasText(void) const",
+            other[1]: "public: void __thiscall TOther::show(void)"}
+        text = ("class TBox {\npublic:\n    bool hasText() const { return true; }\n"
+                "};\nclass TPanel {\npublic:\n    void show() { }\n};\n")
+        identities = {thunk: 0x1000, member: 0x2000, other: 0x3000}
+        with tempfile.TemporaryDirectory() as directory:
+            hashes = self.hashes(Path(directory), identities, text, demangled=demangled)
+        self.assertEqual(set(hashes), {member})
+        # The access label belongs to the class: the in-class body's text is
+        # the member's own, as a claim above it would extract.
+        from homm3.core.cpp_tokens import fingerprint
+        self.assertEqual(hashes[member],
+                         fingerprint("bool hasText() const { return true; }"))
 
 
 class BankedRowsTest(unittest.TestCase):

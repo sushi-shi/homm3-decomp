@@ -539,6 +539,8 @@ def _source_definitions(*, source_root: Path | None = None,
 
     _build, _profiles, units = configure.load_manifest()
     va_head, _arity, _prototype = source.MACRO_HEADS["VA"]
+    claimed: set[tuple[str, str]] = set()
+    views: dict[Path, str] = {}
     for unit in units:
         unit_name = unit["unit"]
         if only_units is not None and unit_name not in only_units:
@@ -548,6 +550,7 @@ def _source_definitions(*, source_root: Path | None = None,
         if source.shared_image_source(common.HOMM3_DIR / unit["source"]):
             from homm3.core import paths as image_paths
             raw = source.image_view(raw, image_paths.image_key())
+        views[path] = raw
         masked = source.mask_lexical_noise(raw)
         for _start, end, args, _raw_args in source.macro_invocations(
                 masked, va_head, raw):
@@ -563,6 +566,7 @@ def _source_definitions(*, source_root: Path | None = None,
                     raw, masked, _after_windows_claim(masked, end), key[1])
                 if definition is None:
                     continue
+                claimed.add(key)
                 yield key, definition
     # Canonical header bodies carry their own VA annotations. Their retail
     # comparison carrier may be any emitted TU; identity is the RVA, while
@@ -588,7 +592,212 @@ def _source_definitions(*, source_root: Path | None = None,
                 definition = _canonical_definition_text(
                     raw, masked, _after_windows_claim(masked, end), key[1])
                 if definition is not None:
+                    claimed.add(key)
                     yield key, definition
+    # An editor image names most of its bodies by placement (a retail body
+    # matched to the unit's compiled one, config/retail/<image>/placements.tsv),
+    # not by a VA claim: the shared game sources carry the game's VA and only
+    # some VA_AT claims. Such a function is still the unit's own definition,
+    # so it fingerprints the same way, found by its decorated name instead.
+    from homm3.core import paths as image_paths
+    if image_paths.is_game():
+        return
+    sources = {unit["unit"]: root / unit["source"] for unit in units}
+    placed = [key for key in _identity_keys(by_identity)
+              if key not in claimed and key[0] in sources]
+    yield from _placed_definitions(placed, sources, views)
+
+
+def _identity_keys(by_identity: dict) -> list[tuple[str, str]]:
+    """Every (unit, label) key of an identity map, in a stable order."""
+    return sorted({key for keys in by_identity.values() for key in keys})
+
+
+# Claim and evidence annotations that may stand between a definition and the
+# declaration before it; a definition's own text starts after the last one.
+_ANNOTATION_HEAD = re.compile(
+    r"\b(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DATA|DC_ADDRESS|MAC_ADDRESS|"
+    r"MAC_COMPGEN_ADDRESS)\s*\(")
+
+
+# An in-class body's access label belongs to the class, not to the member.
+_ACCESS_LABEL = re.compile(r"\b(?:public|protected|private)\s*:(?!:)")
+
+
+def _declaration_start(masked: str, head: int) -> int:
+    """Start of the definition whose name begins at `head`: just after the
+    preceding declaration, block, access label or annotation. That is the
+    text a VA claim's extraction starts at, so a later VA_AT claim on the
+    same body keeps its fingerprint (and its MAX)."""
+    from homm3.vc6 import _source
+    start = max(masked.rfind(char, 0, head) for char in ";{}") + 1
+    boundary = start
+    for match in _ANNOTATION_HEAD.finditer(masked, start, head):
+        close = _source._match_paren(masked, match.end() - 1)
+        if close is not None and close < head:
+            boundary = max(boundary, close + 1)
+    for match in _ACCESS_LABEL.finditer(masked, start, head):
+        boundary = max(boundary, match.end())
+    return boundary
+
+
+_TYPE_NOISE = frozenset(("class", "struct", "union", "enum", "const", "volatile",
+                         "unsigned", "signed", "__ptr64", "__cdecl", "__stdcall",
+                         "__thiscall", "__fastcall"))
+
+
+def _split_parameters(parameters: str) -> list[str] | None:
+    """Top-level parameters of a declaration's list; None when ambiguous."""
+    parameters = parameters.strip()
+    if parameters in ("", "void"):
+        return []
+    if any(token in parameters for token in ("=", "...", "{", "}")):
+        return None
+    parts, depth, current = [], 0, []
+    for char in parameters:
+        if char in "(<[":
+            depth += 1
+        elif char in ")>]":
+            depth -= 1
+            if depth < 0:
+                return None
+        if char == "," and depth == 0:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return None if depth else parts
+
+
+def _type_word(parameter: str) -> str | None:
+    """The innermost named type of a demangled parameter (`class std::
+    basic_string<...> const &` -> `basic_string`, `unsigned char &` -> `char`)."""
+    depth, kept = 0, []
+    for char in parameter:
+        if char == "<":
+            depth += 1
+        elif char == ">":
+            depth -= 1
+        elif depth == 0:
+            kept.append(char)
+    words = [word for word in re.findall(r"[A-Za-z_]\w*", "".join(kept))
+             if word not in _TYPE_NOISE]
+    return words[-1] if words else None
+
+
+def _demangled_shape(demangled: str | None) -> tuple[list[str] | None, bool] | None:
+    """(parameter type words, const member) of an llvm-undname declaration.
+
+    Raises LookupError for a compiler thunk (`[thunk]: ... vtordisp`), which
+    names a source method but is not its body."""
+    if not demangled:
+        return None
+    if demangled.startswith("[thunk]"):
+        raise LookupError(demangled)
+    close = demangled.rfind(")")
+    if close < 0:
+        return None
+    depth = 0
+    for index in range(close, -1, -1):
+        if demangled[index] == ")":
+            depth += 1
+        elif demangled[index] == "(":
+            depth -= 1
+            if depth == 0:
+                break
+    else:
+        return None
+    parameters = _split_parameters(demangled[index + 1:close])
+    words = None if parameters is None else [_type_word(part) for part in parameters]
+    const = re.search(r"\bconst\b", demangled[close + 1:]) is not None
+    return words, const
+
+
+def _encloses_class(masked: str, position: int, name: str) -> bool:
+    """Whether `position` sits directly in the body of class/struct `name`."""
+    depth = 0
+    for index in range(position - 1, -1, -1):
+        char = masked[index]
+        if char == "}":
+            depth += 1
+        elif char == "{":
+            if depth == 0:
+                cut = max(masked.rfind(";", 0, index), masked.rfind("}", 0, index)) + 1
+                before = masked[cut:index]
+                return re.search(r"\b(?:class|struct|union)\s+" + re.escape(name)
+                                 + r"\b", before) is not None
+            depth -= 1
+    return False
+
+
+def _parameters_agree(words: list[str | None], parameters: str) -> bool:
+    """Whether a source parameter list spells the decorated name's types: the
+    same count, and each parameter names its type's innermost word. A typedef
+    spelling (`BYTE` for `unsigned char`) disagrees and stays unknown."""
+    parts = _split_parameters(parameters)
+    if parts is None or len(parts) != len(words):
+        return False
+    return all(word is not None and word in re.findall(r"[A-Za-z_]\w*", part)
+               for word, part in zip(words, parts))
+
+
+def _placed_definition(raw: str, masked: str, fn: str,
+                       shape: tuple[int | None, bool] | None) -> str | None:
+    """The unit source's unique definition of decorated `fn`, or None.
+
+    Most-qualified spelling first (`_source.find_definitions`). An overload
+    must agree in parameter count and const qualification with the decorated
+    name; an unqualified in-class body must sit in its class. Anything else
+    stays unknown, which holds MAX rather than misreading an edit.
+    """
+    from homm3.vc6 import _source
+    mangled = _source.demangle(fn)
+    if mangled.base is None or mangled.note:
+        return None
+    definitions = _source.find_definitions(raw, fn, masked)
+    if mangled.scope:
+        definitions = [definition for definition in definitions
+                       if "::" in definition.name
+                       or _encloses_class(masked, definition.head, mangled.scope[0])]
+    if shape is not None:
+        words, const = shape
+        matching = []
+        for definition in definitions:
+            suffix = masked[definition.par_close + 1:definition.init or definition.body_open]
+            if (re.search(r"\bconst\b", suffix) is not None) != const:
+                continue
+            if words is not None and not _parameters_agree(
+                    words, masked[definition.par_open + 1:definition.par_close]):
+                continue
+            matching.append(definition)
+        definitions = matching
+    if len(definitions) != 1:
+        return None
+    definition = definitions[0]
+    return raw[_declaration_start(masked, definition.head):definition.body_close + 1]
+
+
+def _placed_definitions(keys, sources: dict, views: dict):
+    """Yield (key, definition) for placed functions found in their unit source."""
+    from homm3.core import undname
+    from homm3.vc6 import _source
+    demangled = undname.demangle(key[1] for key in keys)
+    masked_views: dict[Path, str] = {}
+    for key in keys:
+        path = sources[key[0]]
+        raw = views.get(path)
+        if raw is None:
+            continue
+        if path not in masked_views:
+            masked_views[path] = _source.mask(raw)
+        try:
+            shape = _demangled_shape(demangled.get(key[1]))
+        except LookupError:
+            continue
+        definition = _placed_definition(raw, masked_views[path], key[1], shape)
+        if definition is not None:
+            yield key, definition
 
 
 def _legacy_hash(definition: str) -> str:

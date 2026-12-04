@@ -398,14 +398,15 @@ def _definition_at(s: str, start: int, name: str) -> Definition | None:
     return Definition(name, start, par_open, par_close, init, i, close)
 
 
-def find_definitions(text: str, fn: str) -> list[Definition]:
+def find_definitions(text: str, fn: str, masked: str | None = None) -> list[Definition]:
     """Every definition of `fn` in `text`, in source order.
 
     Candidate names are tried MOST QUALIFIED FIRST and the first name that
     yields any definition wins, so `Foo::bar` is never confused with a
-    same-named free `bar`.
+    same-named free `bar`. `masked`, when given, is `mask(text)` computed
+    once by a caller searching one file for many functions.
     """
-    s = mask(text)
+    s = mask(text) if masked is None else masked
     for name in source_names(fn):
         # An undecorated member selector (``UpdateArmies``) must also find
         # ``hero::UpdateArmies``.  `_definition_at` rejects declarations and
