@@ -617,9 +617,9 @@ int combatManager::Open(int newPriority)
                                    heroWindow::MAX_WIDGET_ID);
         glTimers[0] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B798, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79B, MF_UNCHECKED);
+        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
+        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
+        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
         gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = savedShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;

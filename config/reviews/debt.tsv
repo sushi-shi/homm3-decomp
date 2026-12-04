@@ -340,3 +340,23 @@ bool-returns	include/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (
 bool-returns	include/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/rmg.h	*isPassable(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/victorylossconditions.h	*IsGrailTarget(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+varargs:va_start	src/artifact.cpp	va_start(slots, count);	0x44c720 reads count at [ebp+0xc] and walks slot indices from [ebp+0x10] for the slot-table initializer
+varargs:va_start	src/artifact.cpp	va_start(components, count);	0x44c830 walks the counted tail of component IDs for the combination-artifact initializer
+varargs:va_start	src/misc.cpp	va_start(arguments, format);	Dreamcast format_string's public ends in PBDZZ (const char*, ...); vsprintf consumes the list
+varargs:va_start	src/remote.cpp	va_start(args, cChatMsg);	the five CChatManager publics named in docs/cleanup/varargs.md have the Dreamcast signature QAAXPBDZZ and pass the tail to vsprintf
+varargs:va_start	include/editor/FormattedString.h	va_start(argList, lpszFormat);	h3maped 0x402f00 passes [ebp+0x10] by address with the format at [ebp+0xc] to CString::FormatV
+varargs:va_start	include/editor/FormattedStdString.h	va_start(args, format);	h3maped 0x43e6ae passes [ebp+0x10] by address with the format at [ebp+0xc] to _formatV
+this-arithmetic	src/diff.cpp	return static_cast<unsigned char*>(static_cast<void*>(this + 1));	CDiffFile::GetData advances past the serialized four-byte size to the payload in the same allocation (DC 0x0822e4)
+this-arithmetic	src/editor/ToolkitBase.cpp	WORD* items() { return (WORD*)(this + 1); }	the RT_TOOLBAR button IDs follow the four-WORD header; _loadToolBar reads m_itemCount IDs from LockResource's buffer
+negative-offsets	src/bitmap16.cpp	color = s[[]-[1-4]];	GrabAndBlur samples up to four pixels left: the interior path tests the full radius and the edge path tests each horizontal coordinate (DC 0x051f88)
+negative-offsets	src/textresource.cpp	while (end > *it && end[[]-1] == )	the text resource trims trailing tabs in both field forms; end > *it guards the preceding byte
+negative-offsets	src/textresource.cpp	next[[]-1] = 0;	the spreadsheet reader skips the opening quote, scans to the delimiter and terminates the quoted field in the preceding byte
+negative-offsets	src/townmgr.cpp	namePos[[]-1] = ;	set_prerequisite_text writes a line break in the separator preceding a building name; the first name follows the heading and later names follow the separator
+negative-offsets	src/window.cpp	widget* found = it[[]-1];	findWidgetPtr visits widgets from front to back in draw order by scanning the vector from end(), testing it != begin() before each read
+dead-declarations	include/army.h	void ResetPath();	Dreamcast army field list, type 0x1fec: public void ResetPath()
+dead-declarations	include/army.h	int ValidRange(int destIndex);	Dreamcast army field list, type 0x1ff4: public int ValidRange(int)
+dead-declarations	include/army.h	void DoHydraAttack(int direction);	Dreamcast army field list, type 0x1ff9: private void DoHydraAttack(int)
+dead-declarations	include/campaignbrief.h	void ShowTerritorySmacker(unsigned char evilPost);	Dreamcast TCampaignBrief field list, type 0x444b: private member, distinct from the file-scope function
+dead-declarations	include/game.h	const char* GetCode() const;	Dreamcast TCheatCode field list, type 0x3dcb: public const char* GetCode() const
+dead-declarations	include/seerhut.h	static void SetRandomName(TSeerHut& thisHut);	Dreamcast TSeerHut field list, type 0x2657, and its static member body at 0x12d084
+dead-declarations	include/spellbookwindow.h	int GetPage() const;	Dreamcast TSpellbookWindow field list, type 0x1ef4: public int GetPage() const

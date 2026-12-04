@@ -3748,13 +3748,13 @@ int HandleAppSpecificMenuCommands(int idItem)
         break;
     }
 
-    case APP_MENU_COMBAT_ORDINAL_B798:
+    case APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT:
         markGameAsCheated();
         gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
         if (gpCombatManager->DebugNoSpellLimit)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B798, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_CHECKED);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B798, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
         break;
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
@@ -3767,23 +3767,23 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpCombatManager->cheatKillSide(gpCombatManager->currControl);
         break;
 
-    case APP_MENU_COMBAT_ORDINAL_B79B:
+    case APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS:
         markGameAsCheated();
         gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
         if (gpCombatManager->DebugShowHiddenObjects)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79B, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_CHECKED);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79B, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
 
-    case APP_MENU_COMBAT_ORDINAL_B79C:
+    case APP_MENU_COMBAT_SHOW_BLOCKED_HEXES:
         markGameAsCheated();
         gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
         if (gpCombatManager->DebugShowBlockedHexes)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79C, MF_CHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_CHECKED);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
+            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
         gpCombatManager->bBackgroundDrawn = 0;
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;

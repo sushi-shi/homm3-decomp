@@ -115,8 +115,8 @@ enum EKbTeamNameCount {
 // HandleAppSpecificMenuCommands' command domain. The shared names and values
 // come from the original HoMM2 source lineage; Complete retail independently
 // proves every retained value through its two jump tables and four range
-// guards. The combat-debug members whose source names did not survive keep
-// ordinal spellings instead of acquiring guessed semantics.
+// guards. Combat menu 113 supplies the captions for the three debug toggles.
+// The empty 0xb79e arm has no entry in that menu.
 enum EAppMenuCommand {
     APP_MENU_FORCE_VICTORY = 0x9c7b,
     APP_MENU_FORCE_DEFEAT = 0x9c7c,
@@ -133,11 +133,11 @@ enum EAppMenuCommand {
     APP_MENU_ARTIFACT_FIRST = 0xafc8,
     APP_MENU_ARTIFACT_LAST = 0xb058,
 
-    APP_MENU_COMBAT_ORDINAL_B798 = 0xb798,
+    APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT = 0xb798,
     APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY = 0xb799,
     APP_MENU_COMBAT_DESTROY_ACTING_ARMY = 0xb79a,
-    APP_MENU_COMBAT_ORDINAL_B79B = 0xb79b,
-    APP_MENU_COMBAT_ORDINAL_B79C = 0xb79c,
+    APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS = 0xb79b,
+    APP_MENU_COMBAT_SHOW_BLOCKED_HEXES = 0xb79c,
     APP_MENU_COMBAT_REBUILD_OBSTACLES = 0xb79d,
     APP_MENU_COMBAT_ORDINAL_B79E = 0xb79e,
 
