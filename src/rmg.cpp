@@ -4404,10 +4404,13 @@ void readRmgTemplateZones(
 //   r30 but the seer-hut creature loop in r27. CodeWarrior gives one shared
 //   counter r27 in both loops (compiled) and r30/r27 for two declarations:
 //   the seer-hut loop declares its own counter.
-// - The root's cost must be 8011..8013 for the game's pattern (replay), two
-//   more than the statements above give. A compound statement costs two;
-//   the braced dwelling loop body is one spelling that supplies it, and a
-//   block around the first creature loop measures the same in both images.
+// - The root's cost must be 8011..8013 for the game's pattern (replay): at
+//   8010 the expansion of insert(pos, value) starts one site late (the
+//   artifact 0x45 and resource 0x4c registrations swap their retained call).
+//   The two creature loops are the same text, braced alike (the loop and
+//   its test), and the one-statement dwelling loop is not: 8012. That count
+//   is the retail fact; braces on either test alone or a closing `return;`
+//   (8011) measure the same, and the editor's bytes do not move with any.
 // Both creature loops assign the count with if/else straight into the loop
 // counter: Mac branches to two separate count loads (unlike the dwelling
 // loop's one-armed overwrite), and the retail loop entries (mov/dec/test)
@@ -4433,9 +4436,10 @@ void type_random_map_generator::initializeObjectGenerators()
     else
         creature = kNumRoECreatureTypes;
     for (; creature--;) {
-        if (akCreatureTypeTraits[creature].level >= 0)
+        if (akCreatureTypeTraits[creature].level >= 0) {
             m_objectGenerators.push_back(
                 new type_black_box_creature_def(creature));
+        }
     }
 
     m_objectGenerators.push_back(
@@ -4492,9 +4496,8 @@ void type_random_map_generator::initializeObjectGenerators()
     int dwelling = RMG_DWELLING_SUBTYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
         dwelling = RMG_ROE_DWELLING_SUBTYPE_COUNT;
-    for (; dwelling--;) {
+    for (; dwelling--;)
         m_objectGenerators.push_back(new type_map_dwelling_def(dwelling));
-    }
 
     m_objectGenerators.push_back(new type_treasure_def(DEAD_GUY, 0, 500, 100));
     m_objectGenerators.push_back(new type_treasure_def(DEFENSE_TOWER, 0, 1500, 100));
@@ -4554,9 +4557,10 @@ void type_random_map_generator::initializeObjectGenerators()
         else
             creature = kNumRoECreatureTypes;
         for (; creature--;) {
-            if (akCreatureTypeTraits[creature].level >= 0)
+            if (akCreatureTypeTraits[creature].level >= 0) {
                 m_objectGenerators.push_back(
                     new type_quest_creature_def(creature, seerSubtype));
+            }
         }
 
         m_objectGenerators.push_back(
