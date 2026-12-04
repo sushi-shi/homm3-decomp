@@ -112,7 +112,7 @@ const long g_dplayErrorUserCancel = DPERR_USERCANCEL;
 // The sole retail read at 0x50fade promotes the DirectPlay session from the
 // mandatory migrate-host flag to migrate-host|keep-alive. Dreamcast original:
 // gbKeepAlive, an external bool of multiplayerwindow.obj (`?gbKeepAlive@@3_NA`).
-DATA(0x00681628) unsigned char g_sessionKeepAlive = 1;
+DATA(0x00681628) unsigned char gbKeepAlive = 1;
 
 // Dialog help comes from gMPHelp, populated by InitializeHelpText at
 // 0x6a7750: row 1 edit, 2 OK, 3 Back, 4 name, 5 password, 6 label,
@@ -989,7 +989,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
             sessName, 0xfa, gConfig.cNetName);
 
     unsigned long flags = DPSESSION_MIGRATEHOST;
-    if (g_sessionKeepAlive)
+    if (gbKeepAlive)
         flags |= DPSESSION_KEEPALIVE;
     if (iMPNetProtocol != MP_TCP)
         flags |= DPSESSION_DIRECTPLAYPROTOCOL;
