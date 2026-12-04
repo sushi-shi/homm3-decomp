@@ -88,7 +88,7 @@ DATA(0x0069fb24) THeroID playerHeroFaces[8];
 // randtvrn.txt itself, kept alive because cRandomTavernText points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
 // image reads the slot.
-DATA(0x00697294) TTextResource* g_randomTavernText;
+DATA(0x00697294) const TTextResource* RandomTavernText;
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: g_playerTurn; StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
@@ -211,12 +211,12 @@ DC_ADDRESS(0x0a2af8, 0x62)
 MAC_ADDRESS(0x0c9fa8, 0xa0)
 bool InitializeRandomTavernText()
 {
-    g_randomTavernText = ResourceManager::GetText(
+    RandomTavernText = ResourceManager::GetText(
         DATA_COMPGEN(0x00677d20, randomTavernTextName, "randtvrn.txt"));
-    if (g_randomTavernText == NULL)
+    if (RandomTavernText == NULL)
         return false;
     for (int x = 0; x < 256; x++)
-        cRandomTavernText[x] = g_randomTavernText->GetText(x);
+        cRandomTavernText[x] = RandomTavernText->GetText(x);
     return true;
 }
 
@@ -391,7 +391,7 @@ void generator::Initialize(long new_owner)
     int typeCount;
     if (genClass == CREATURE_GENERATOR_1) {
         int generatorType = genType;
-        types = &g_creatureGenerator1Types[generatorType];
+        types = &gCreatureGenerator1Types[generatorType];
         typeCount = 1;
     } else {
         int generatorType = genType;

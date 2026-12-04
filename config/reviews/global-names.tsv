@@ -1,5 +1,6 @@
 # Lane N's global-name census (h3-editor-link build/names-n/census.tsv, 2026-12-04): each project-named
 # g_ global's status against its native counterpart. homm3 debt splits the project-named-globals row by it.
+# A fourth column records the per-identifier evidence for retaining the current spelling.
 name	status	dc_name	evidence
 g_aiSleepHotkeys	no-compatible-dc-ref	
 g_soundVolumes	no-compatible-dc-ref	
@@ -595,12 +596,12 @@ g_rmgZoneObjectLimits	no-native-counterpart
 g_recruitWindow	no-compatible-dc-ref	
 g_recruitSavedMenu	proven	?hmnuRecruitSave@@3PAXA
 g_thisNetPlayerInfo	proven	?gsThisNetPlayerInfo@@3VCNetPlayerInfo@@A
-g_turnDuration	no-compatible-dc-ref	
+g_turnDuration	proven	?g_turnDuration@@3VCTurnDuration@@A	advManager::Main uses the retail object at 0x4087b0 and references the Dreamcast object 0x1e94e8 in its paired procedure at 0x8644.
 g_dPlay	proven	?pDPlay@@3PAVCDPlayHeroes@@A
-g_lobbyLaunched	ambiguous	
+g_lobbyLaunched	proven	?g_lobbyLaunched@@3_NA	game::TransmitSaveGame uses the retail object at 0x4cafd0 and references the Dreamcast object 0x1ce784 in its paired procedure at 0xb7560.
 g_playerDrop	proven	?gbPlayerDrop@@3_NA
-g_weMoved	no-compatible-dc-ref	
-g_playerTurn	no-compatible-dc-ref	
+g_weMoved	proven	?g_weMoved@@3_NA	advManager::StartLocalPlayerTurn uses the retail object at 0x419e00 and references the Dreamcast object 0x1ce78c in its paired procedure at 0x1d30c. The original public encodes bool as _N.
+g_playerTurn	proven	?g_playerTurn@@3HA	CAdvMgrNetMsgHandler::HandleNetMsg uses the retail object at 0x405e30 and references the Dreamcast object 0x1ce790 in its paired procedure at 0x58f0.
 g_inside	no-compatible-dc-ref	
 g_lastActiveUpdate	proven	lastActiveUpdate
 g_soundHeaderCampaign	no-compatible-dc-ref	
@@ -629,7 +630,7 @@ g_lossConditionDesc	proven	LossText	The selected-scenario initialization copies 
 g_victoryConditionText	proven	?VCDescriptions@@3PBVTTextResource@@B
 g_saveGameName	proven	?saved_game_filename@@3PADA
 g_selectionCampaignMode	ambiguous	
-g_wasHuman	no-compatible-dc-ref	
+g_wasHuman	proven	?g_wasHuman@@3PAHA	TSingleSelectionWindow::UpdateGameVars uses the retail object at 0x583580 and references the Dreamcast object 0x1cf04c in its paired procedure at 0x139090.
 g_scenarioListVisibleRows	proven	?iFileNumber@@3HA
 g_mouseThread	no-compatible-dc-ref	
 g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
@@ -797,3 +798,10 @@ g_victorLock7	no-native-counterpart
 g_victorUseDibSection	no-native-counterpart	
 g_victorCreateDibSection	no-native-counterpart	
 g_victorSetDibColorTable	no-native-counterpart	
+g_chatSample	proven	g_chatSample	Dreamcast CChatManager field g_chatSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
+g_playerDropSample	proven	g_playerDropSample	Dreamcast CChatManager field g_playerDropSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
+g_sysMsgSample	proven	g_sysMsgSample	Dreamcast CChatManager field g_sysMsgSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
+g_turnDurSample	proven	g_turnDurSample	Dreamcast CChatManager field g_turnDurSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
+g_playerEnterSample	proven	g_playerEnterSample	Dreamcast CChatManager field g_playerEnterSample; docs/reference/original-member-names.tsv pairs its CodeView declaration with its Windows member offset.
+g_viewportLeftMargin	no-compatible-dc-ref		Windows centers the scaled width in pixels at 0x6aac18. The Dreamcast offset used at 0x195e24 holds the visible tile half-extent, a separate Windows object.
+g_viewportTopMargin	no-compatible-dc-ref		Windows centers the scaled height in pixels at 0x6aac1c. The Dreamcast offset used at 0x195e2c holds the visible tile half-extent, a separate Windows object.

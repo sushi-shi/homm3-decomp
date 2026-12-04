@@ -32,13 +32,13 @@ DATA(0x006a5390)
 const char* gStatNames[kNumPrimarySkills];
 
 DATA(0x006a53d0)
-TTextResource* g_mineNames;
+const TTextResource* MineNames;
 
 DATA(0x006a53d4)
 const char* gSpecialBuildingNames[10][11];
 
 DATA(0x006a57b8)
-TTextResource* g_heroBioText;
+const TTextResource* HeroBioText;
 
 DATA(0x006a58b8)
 const char* custom_camp_rclick[67];
@@ -79,7 +79,7 @@ DATA(0x006a5e84)
 const char* gTerrainNames[kNumTerrainTypes];
 
 DATA(0x006a5eac)
-TTextResource* g_hallText;
+const TTextResource* HallText;
 
 DATA(0x006a5ecc)
 char* gHighScoreCampaignDefault[11][4];
@@ -88,7 +88,7 @@ DATA(0x006a5f7c)
 TTextResource* mine_event_text;
 
 DATA(0x006a6040)
-TSpreadsheetResource* g_specialBuildingText;
+const TSpreadsheetResource* SpecialBuildingText;
 
 // Retail's writer (0x5b9647) and reader (0x4cad13) share this table,
 // with sixteen pointers per faction. Keep its sole definition here.
@@ -96,13 +96,13 @@ DATA(0x006a6048)
 const char* gTownNames[kNumTownTypes][16];
 
 DATA(0x006a6288)
-TSpreadsheetResource* g_dwellingText;
+const TSpreadsheetResource* DwellingText;
 
 DATA(0x006a628c)
 TTextResource* g_tentColorText;
 
 DATA(0x006a6290)
-TTextResource* g_townText;
+const TTextResource* TownText;
 
 DATA(0x006a62a8)
 const char* gDwellingNames[10][14];
@@ -111,7 +111,7 @@ DATA(0x006a64e4)
 const char* gNeutralBuildingNames[19];
 
 DATA(0x006a6568)
-TSpreadsheetResource* g_neutralBuildingText;
+const TSpreadsheetResource* NeutralBuildingText;
 
 DATA(0x006a66d8)
 const char* gHeroBio[163];
@@ -120,31 +120,31 @@ DATA(0x006a69c4)
 const char* gDwellingInfo[10][14];
 
 DATA(0x006a6bf4)
-TTextResource* g_primaryStatNames;
+const TTextResource* PrimaryStatNames;
 
 DATA(0x006a6c48)
-TTextResource* g_advObjNames;
+const TTextResource* AdvObjNames;
 
 DATA(0x006a6c78)
-TTextResource* g_customCampText;
+const TTextResource* custom_camp_text;
 
 DATA(0x006a7428)
 const char* cHallInfo[10];
 
 DATA(0x006a7450)
-TTextResource* g_creditsText;
+const TTextResource* CreditsText;
 
 DATA(0x006a74d0)
 const char* gMineDescriptions[8];
 
 DATA(0x006a751c)
-TTextResource* g_playerColors;
+const TTextResource* PlayerColors;
 
 DATA(0x006a7520)
 const char* gBorderGuardColors[8];
 
 DATA(0x006a7550)
-TTextResource* g_ovText;
+const TTextResource* OVText;
 
 DATA(0x006a7570)
 const char* gSecondarySkillLevels[3];
@@ -153,16 +153,16 @@ DATA(0x006a7700)
 const char* Credits[2];
 
 DATA(0x006a7708)
-TTextResource* g_castleText;
+const TTextResource* CastleText;
 
 DATA(0x006a770c)
 TTextResource* TerrainNames;
 
 DATA(0x006a77c8)
-TTextResource* g_heroText;
+const TTextResource* HeroText;
 
 DATA(0x006a77e8)
-TSpreadsheetResource* g_highScoreDefaults;
+const TSpreadsheetResource* HighScoreDefaults;
 
 DATA(0x006a780c)
 const char* gBuildingInfoSpecial[10][11];
@@ -171,10 +171,10 @@ DATA(0x006a79ec)
 const char* gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
 
 DATA(0x006a7d8c)
-TSpreadsheetResource* g_townNameText;
+const TSpreadsheetResource* TownNameText;
 
 DATA(0x006a7d90)
-TTextResource* g_tavernText;
+const TTextResource* TavernText;
 
 DATA(0x006a7df8)
 const char* gColors[kNumPlayers];
@@ -191,7 +191,7 @@ DATA(0x006a7ec0)
 const char* cOverviewText[16];
 
 DATA(0x006a7f00)
-TTextResource* g_secondarySkillLevelNames;
+const TTextResource* SecondarySkillLevelNames;
 
 DATA(0x006a7f08)
 char* gHighScoreStandardDefault[11][4];
@@ -255,7 +255,7 @@ DATA(0x006a7458)
 THelpText gViewArmyHelp[15];
 
 DATA(0x006a7518)
-TSpreadsheetResource* g_helpText;
+const TSpreadsheetResource* HelpText;
 
 DATA(0x006a7558)
 THelpText gRecruitHelp[3];
@@ -323,7 +323,7 @@ DATA(0x006a5eb0)
 const char* gMoraleText[7];
 
 DATA(0x006a6044)
-TTextResource* g_arrayText;
+const TTextResource* ArrayText;
 
 DATA(0x006a6294)
 const char* gTownSizeNames[4];
@@ -395,12 +395,12 @@ DC_ADDRESS(0x16101c, 0x4c)
 MAC_ADDRESS(0x1ad404, 0xa4)
 bool InitializeCustomCampaignText()
 {
-    g_customCampText = ResourceManager::GetText(
+    custom_camp_text = ResourceManager::GetText(
         DATA_COMPGEN(0x0068860c, campaignButtonTextName, "campbttn.txt"));
-    if (!g_customCampText)
+    if (!custom_camp_text)
         return false;
     for (int i = 1; i <= 67; i++)
-        custom_camp_rclick[i - 1] = g_customCampText->GetText(i);
+        custom_camp_rclick[i - 1] = custom_camp_text->GetText(i);
     return true;
 }
 
@@ -437,22 +437,22 @@ DC_ADDRESS(0x16115c, 0xd4)
 MAC_ADDRESS(0x1ad5ec, 0x1f0)
 bool InitializeHighScoreDefaults()
 {
-    g_highScoreDefaults = ResourceManager::GetSpreadsheet(
+    HighScoreDefaults = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688638, highScoreDefaultsName, "CampHigh.txt"));
-    if (!g_highScoreDefaults)
+    if (!HighScoreDefaults)
         return false;
     int i;
     for (i = 0; i < 11; i++) {
-        gHighScoreStandardDefault[i][0] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 1, 1));
-        gHighScoreStandardDefault[i][1] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 1, 2));
-        gHighScoreStandardDefault[i][2] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 1, 3));
-        gHighScoreStandardDefault[i][3] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 1, 4));
+        gHighScoreStandardDefault[i][0] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 1));
+        gHighScoreStandardDefault[i][1] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 2));
+        gHighScoreStandardDefault[i][2] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 3));
+        gHighScoreStandardDefault[i][3] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 4));
     }
     for (i = 0; i < 11; i++) {
-        gHighScoreCampaignDefault[i][0] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 1));
-        gHighScoreCampaignDefault[i][1] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 2));
-        gHighScoreCampaignDefault[i][2] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 3));
-        gHighScoreCampaignDefault[i][3] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 4));
+        gHighScoreCampaignDefault[i][0] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 1));
+        gHighScoreCampaignDefault[i][1] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 2));
+        gHighScoreCampaignDefault[i][2] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 3));
+        gHighScoreCampaignDefault[i][3] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 4));
     }
     gpHighScoreManager->ResetHighScores();
     return true;
@@ -477,12 +477,12 @@ DC_ADDRESS(0x16127c, 0x4a)
 MAC_ADDRESS(0x1ad87c, 0xa0)
 bool InitializeAdvObjNames()
 {
-    g_advObjNames = ResourceManager::GetText(
+    AdvObjNames = ResourceManager::GetText(
         DATA_COMPGEN(0x006604b4, advObjNamesName, "objnames.txt"));
-    if (!g_advObjNames)
+    if (!AdvObjNames)
         return false;
     for (int i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
-        gQuickViewText[i] = g_advObjNames->GetText(i);
+        gQuickViewText[i] = AdvObjNames->GetText(i);
     return true;
 }
 
@@ -505,12 +505,12 @@ DC_ADDRESS(0x161314, 0x4a)
 MAC_ADDRESS(0x1ad9bc, 0xa0)
 bool InitializeMineNames()
 {
-    g_mineNames = ResourceManager::GetText(
+    MineNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688668, mineNamesName, "minename.txt"));
-    if (!g_mineNames)
+    if (!MineNames)
         return false;
     for (int i = 0; i < 8; i++)
-        gMineDescriptions[i] = g_mineNames->GetText(i);
+        gMineDescriptions[i] = MineNames->GetText(i);
     return true;
 }
 
@@ -519,12 +519,12 @@ DC_ADDRESS(0x161360, 0xc6)
 MAC_ADDRESS(0x1ada5c, 0xb4)
 bool InitializePlayerColors()
 {
-    g_playerColors = ResourceManager::GetText(
+    PlayerColors = ResourceManager::GetText(
         DATA_COMPGEN(0x00688678, playerColorsName, "plcolors.txt"));
-    if (!g_playerColors)
+    if (!PlayerColors)
         return false;
     for (int i = 0; i < 8; i++) {
-        char* color = const_cast<char*>(g_playerColors->GetText(i));
+        char* color = const_cast<char*>(PlayerColors->GetText(i));
         *color = static_cast<char>(toupper(*color));
         gColors[i] = color;
     }
@@ -536,12 +536,12 @@ DC_ADDRESS(0x161428, 0x4a)
 MAC_ADDRESS(0x1adb10, 0xa0)
 bool InitializePrimaryStatNames()
 {
-    g_primaryStatNames = ResourceManager::GetText(
+    PrimaryStatNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688688, primaryStatNamesName, "priskill.txt"));
-    if (!g_primaryStatNames)
+    if (!PrimaryStatNames)
         return false;
     for (int i = 0; i < kNumPrimarySkills; i++)
-        gStatNames[i] = g_primaryStatNames->GetText(i);
+        gStatNames[i] = PrimaryStatNames->GetText(i);
     return true;
 }
 
@@ -550,14 +550,14 @@ DC_ADDRESS(0x161474, 0x6e)
 MAC_ADDRESS(0x1adbb0, 0xdc)
 bool InitializeSecondarySkillLevelNames()
 {
-    g_secondarySkillLevelNames = ResourceManager::GetText(
+    SecondarySkillLevelNames = ResourceManager::GetText(
         DATA_COMPGEN(0x00688698, skillLevelNamesName, "skilllev.txt"));
-    if (!g_secondarySkillLevelNames)
+    if (!SecondarySkillLevelNames)
         return false;
     for (int i = 0; i < 3; i++)
-        gSecondarySkillLevels[i] = g_secondarySkillLevelNames->GetText(i);
+        gSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i);
     for (int j = 0; j < 3; j++)
-        gAbbSecondarySkillLevels[j] = g_secondarySkillLevelNames->GetText(j + 3);
+        gAbbSecondarySkillLevels[j] = SecondarySkillLevelNames->GetText(j + 3);
     return true;
 }
 
@@ -566,19 +566,19 @@ DC_ADDRESS(0x1614e4, 0xa8)
 MAC_ADDRESS(0x1adc8c, 0x13c)
 bool InitializeNeutralBuildingText()
 {
-    g_neutralBuildingText = ResourceManager::GetSpreadsheet(
+    NeutralBuildingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886a8, neutralBuildingTextName, "bldgneut.txt"));
-    if (!g_neutralBuildingText)
+    if (!NeutralBuildingText)
         return false;
     for (int i = 0; i < 19; i++) {
-        if (g_neutralBuildingText->GetNumberOfColumns(i) > 1)
-            gNeutralBuildingNames[i] = g_neutralBuildingText->GetSpreadsheet(i, 0);
+        if (NeutralBuildingText->GetNumberOfColumns(i) > 1)
+            gNeutralBuildingNames[i] = NeutralBuildingText->GetSpreadsheet(i, 0);
         else
             gNeutralBuildingNames[i] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
     for (int j = 0; j < 28; j++) {
-        if (g_neutralBuildingText->GetNumberOfColumns(j) > 1)
-            cBuildingInfoNeutral[j] = g_neutralBuildingText->GetSpreadsheet(j, 1);
+        if (NeutralBuildingText->GetNumberOfColumns(j) > 1)
+            cBuildingInfoNeutral[j] = NeutralBuildingText->GetSpreadsheet(j, 1);
         else
             cBuildingInfoNeutral[j] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
@@ -590,18 +590,18 @@ DC_ADDRESS(0x16158c, 0x10c)
 MAC_ADDRESS(0x1addc8, 0x118)
 bool InitializeSpecialBuildingText()
 {
-    g_specialBuildingText = ResourceManager::GetSpreadsheet(
+    SpecialBuildingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886b8, specialBuildingTextName, "bldgspec.txt"));
-    if (!g_specialBuildingText)
+    if (!SpecialBuildingText)
         return false;
     int n = 0;
     for (int faction = 0; faction < 10; faction++) {
         for (int slot = 0; slot < 11; slot++) {
-            if (g_specialBuildingText->GetNumberOfColumns(n) > 1) {
+            if (SpecialBuildingText->GetNumberOfColumns(n) > 1) {
                 gSpecialBuildingNames[faction][slot] =
-                    g_specialBuildingText->GetSpreadsheet(n, 0);
+                    SpecialBuildingText->GetSpreadsheet(n, 0);
                 gBuildingInfoSpecial[faction][slot] =
-                    g_specialBuildingText->GetSpreadsheet(n, 1);
+                    SpecialBuildingText->GetSpreadsheet(n, 1);
             } else {
                 gSpecialBuildingNames[faction][slot] =
                     DATA_COMPGEN(0x00691210, textEmptyText, "");
@@ -619,16 +619,16 @@ DC_ADDRESS(0x161698, 0xae)
 MAC_ADDRESS(0x1adee0, 0x118)
 bool InitializeDwellingText()
 {
-    g_dwellingText = ResourceManager::GetSpreadsheet(
+    DwellingText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886c8, dwellingTextName, "dwelling.txt"));
-    if (!g_dwellingText)
+    if (!DwellingText)
         return false;
     int n = 0;
     for (int faction = 0; faction < 10; faction++) {
         for (int slot = 0; slot < 14; slot++) {
-            if (g_dwellingText->GetNumberOfColumns(n) > 0) {
-                gDwellingNames[faction][slot] = g_dwellingText->GetSpreadsheet(n, 0);
-                gDwellingInfo[faction][slot] = g_dwellingText->GetSpreadsheet(n, 1);
+            if (DwellingText->GetNumberOfColumns(n) > 0) {
+                gDwellingNames[faction][slot] = DwellingText->GetSpreadsheet(n, 0);
+                gDwellingInfo[faction][slot] = DwellingText->GetSpreadsheet(n, 1);
             } else {
                 gDwellingNames[faction][slot] =
                     DATA_COMPGEN(0x00691210, textEmptyText, "");
@@ -646,15 +646,15 @@ DC_ADDRESS(0x161748, 0x8e)
 MAC_ADDRESS(0x1adff8, 0xdc)
 bool InitializeTownNameText()
 {
-    g_townNameText = ResourceManager::GetSpreadsheet(
+    TownNameText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006886d8, townNameTextName, "townname.txt"));
-    if (!g_townNameText)
+    if (!TownNameText)
         return false;
     int n = 0;
     for (int faction = 0; faction < kNumTownTypes; faction++) {
         for (int slot = 0; slot < 16; slot++) {
-            if (g_townNameText->GetNumberOfColumns(n) > 0)
-                gTownNames[faction][slot] = g_townNameText->GetSpreadsheet(n, 0);
+            if (TownNameText->GetNumberOfColumns(n) > 0)
+                gTownNames[faction][slot] = TownNameText->GetSpreadsheet(n, 0);
             else
                 gTownNames[faction][slot] =
                     DATA_COMPGEN(0x00691210, textEmptyText, "");
@@ -669,12 +669,12 @@ DC_ADDRESS(0x1617d8, 0x4a)
 MAC_ADDRESS(0x1ae0d4, 0xa0)
 bool InitializeHeroBioText()
 {
-    g_heroBioText = ResourceManager::GetText(
+    HeroBioText = ResourceManager::GetText(
         DATA_COMPGEN(0x006886e8, heroBioTextName, "HeroBios.txt"));
-    if (!g_heroBioText)
+    if (!HeroBioText)
         return false;
     for (int i = 0; i < 163; i++)
-        gHeroBio[i] = g_heroBioText->GetText(i);
+        gHeroBio[i] = HeroBioText->GetText(i);
     return true;
 }
 
@@ -683,12 +683,12 @@ DC_ADDRESS(0x161824, 0x4a)
 MAC_ADDRESS(0x1ae174, 0xa0)
 bool InitializeCastleText()
 {
-    g_castleText = ResourceManager::GetText(
+    CastleText = ResourceManager::GetText(
         DATA_COMPGEN(0x006886f8, castleTextName, "CastInfo.txt"));
-    if (!g_castleText)
+    if (!CastleText)
         return false;
     for (int i = 0; i < 7; i++)
-        cCastleInfo[i] = g_castleText->GetText(i);
+        cCastleInfo[i] = CastleText->GetText(i);
     return true;
 }
 
@@ -697,12 +697,12 @@ DC_ADDRESS(0x161870, 0x4a)
 MAC_ADDRESS(0x1ae214, 0xa0)
 bool InitializeTavernText()
 {
-    g_tavernText = ResourceManager::GetText(
+    TavernText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688708, tavernTextName, "TvrnInfo.txt"));
-    if (!g_tavernText)
+    if (!TavernText)
         return false;
     for (int i = 0; i < 8; i++)
-        cTavernInfo[i] = g_tavernText->GetText(i);
+        cTavernInfo[i] = TavernText->GetText(i);
     return true;
 }
 
@@ -711,12 +711,12 @@ DC_ADDRESS(0x1618bc, 0xae)
 MAC_ADDRESS(0x1ae2b4, 0xa0)
 bool InitializeHallText()
 {
-    g_hallText = ResourceManager::GetText(
+    HallText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688718, hallTextName, "HallInfo.txt"));
-    if (!g_hallText)
+    if (!HallText)
         return false;
     for (int i = 0; i < 10; i++)
-        cHallInfo[i] = g_hallText->GetText(i);
+        cHallInfo[i] = HallText->GetText(i);
     return true;
 }
 
@@ -725,12 +725,12 @@ DC_ADDRESS(0x16196c, 0x4a)
 MAC_ADDRESS(0x1ae354, 0xa0)
 bool InitializeTownText()
 {
-    g_townText = ResourceManager::GetText(
+    TownText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688728, townTextName, "TCommand.txt"));
-    if (!g_townText)
+    if (!TownText)
         return false;
     for (int i = 0; i < 35; i++)
-        cTownCommand[i] = g_townText->GetText(i);
+        cTownCommand[i] = TownText->GetText(i);
     return true;
 }
 
@@ -739,12 +739,12 @@ DC_ADDRESS(0x1619b8, 0x4a)
 MAC_ADDRESS(0x1ae3f4, 0xa0)
 bool InitializeOverviewText()
 {
-    g_ovText = ResourceManager::GetText(
+    OVText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688738, overviewTextName, "Overview.txt"));
-    if (!g_ovText)
+    if (!OVText)
         return false;
     for (int i = 0; i < 16; i++)
-        cOverviewText[i] = g_ovText->GetText(i);
+        cOverviewText[i] = OVText->GetText(i);
     return true;
 }
 
@@ -753,12 +753,12 @@ DC_ADDRESS(0x161a04, 0x4a)
 MAC_ADDRESS(0x1ae494, 0xa0)
 bool InitializeHeroText()
 {
-    g_heroText = ResourceManager::GetText(
+    HeroText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688748, heroTextName, "HeroScrn.txt"));
-    if (!g_heroText)
+    if (!HeroText)
         return false;
     for (int i = 0; i < 33; i++)
-        cHeroScreen[i] = g_heroText->GetText(i);
+        cHeroScreen[i] = HeroText->GetText(i);
     return true;
 }
 
@@ -781,12 +781,12 @@ DC_ADDRESS(0x161aa4, 0x40)
 MAC_ADDRESS(0x1ae5dc, 0x84)
 bool InitializeCreditsText()
 {
-    g_creditsText = ResourceManager::GetText(
+    CreditsText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688768, creditsTextName, "Credits.txt"));
-    if (!g_creditsText)
+    if (!CreditsText)
         return false;
-    Credits[0] = g_creditsText->GetText(CREDITS_TEXT_STAFF);
-    Credits[1] = g_creditsText->GetText(CREDITS_TEXT_LEGAL);
+    Credits[0] = CreditsText->GetText(CREDITS_TEXT_STAFF);
+    Credits[1] = CreditsText->GetText(CREDITS_TEXT_LEGAL);
     return true;
 }
 
@@ -815,219 +815,219 @@ bool InitializeHelpText()
     int i;
     unsigned int j;
 
-    g_helpText = ResourceManager::GetSpreadsheet(
+    HelpText = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688784, helpTextName, "Help.txt"));
-    if (!g_helpText)
+    if (!HelpText)
         return false;
 
     i = 3;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Main Menu");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Main Menu");
     for (j = 0; j < 5; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gMainMenuHelp[j].Rollover = row[0];
         gMainMenuHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "New Game");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "New Game");
     for (j = 0; j < 5; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gNewGameHelp[j].Rollover = row[0];
         gNewGameHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Single Scenario Selection");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Single Scenario Selection");
     for (j = 0; j < 245; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gSingleSelectionHelp[j].Rollover = row[0];
         gSingleSelectionHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Multiplayer Selection");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Multiplayer Selection");
     for (j = 0; j < 25; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gMultiSelectionHelp[j].Rollover = row[0];
         gMultiSelectionHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Adventure Map Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Adventure Map Window");
     for (j = 0; j < 27; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gAdventureWindowHelp[j].Rollover = row[0];
         gAdventureWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "System Options");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "System Options");
     for (j = 0; j < 48; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gSystemOptionsHelp[j].Rollover = row[0];
         gSystemOptionsHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Adventure Options");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Adventure Options");
     for (j = 0; j < 7; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gAdventureOptionsHelp[j].Rollover = row[0];
         gAdventureOptionsHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Combat Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Combat Window");
     for (j = 0; j < 11; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gCombatWindowHelp[j].Rollover = row[0];
         gCombatWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Combat Options");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Combat Options");
     for (j = 0; j < 39; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gCombatOptionsHelp[j].Rollover = row[0];
         gCombatOptionsHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "View Army");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "View Army");
     for (j = 0; j < 15; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gViewArmyHelp[j].Rollover = row[0];
         gViewArmyHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Spell Book");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Spell Book");
     for (j = 0; j < 11; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gSpellbookHelp[j].Rollover = row[0];
         gSpellbookHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "CampaignBrief");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "CampaignBrief");
     for (j = 0; j < 62; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gCampaignBriefHelp[j].Rollover = row[0];
         gCampaignBriefHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "CampaignWindow");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "CampaignWindow");
     for (j = 0; j < 24; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gCampaignWindowHelp[j].Rollover = row[0];
         gCampaignWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Recruit");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Recruit");
     for (j = 0; j < 3; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gRecruitHelp[j].Rollover = row[0];
         gRecruitHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Multiplayer");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Multiplayer");
     for (j = 0; j < 8; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gMPHelp[j].Rollover = row[0];
         gMPHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Sacrifice Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sacrifice Window");
     for (j = 0; j < 20; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gSacrificeWindowHelp[j].Rollover = row[0];
         gSacrificeWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Skeleton Transformer");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Skeleton Transformer");
     for (j = 0; j < 3; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gTransformerWindowHelp[j].Rollover = row[0];
         gTransformerWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Trade Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Trade Window");
     for (j = 0; j < 6; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gResourceWindowHelp[j].Rollover = row[0];
         gResourceWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Give Resource Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Give Resource Window");
     for (j = 0; j < 5; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gGiveResourceWindowHelp[j].Rollover = row[0];
         gGiveResourceWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Buy Artifact Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Buy Artifact Window");
     for (j = 0; j < 5; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gBuyArtifactWindowHelp[j].Rollover = row[0];
         gBuyArtifactWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Sell Artifact Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sell Artifact Window");
     for (j = 0; j < 5; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gSellArtifactWindowHelp[j].Rollover = row[0];
         gSellArtifactWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "Sell Creature Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "Sell Creature Window");
     for (j = 0; j < 5; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gSellCreatureWindowHelp[j].Rollover = row[0];
         gSellCreatureWindowHelp[j].RightClick = row[1];
     }
     i += 2;
-    CheckSpreadsheetResource(*g_helpText, i - 1, 0, "University Window");
+    CheckSpreadsheetResource(*HelpText, i - 1, 0, "University Window");
     for (j = 0; j < 4; j++, i++) {
         const TSpreadsheetResource::TStringVector& row =
-            g_helpText->GetRow(i);
+            HelpText->GetRow(i);
 
         gUniversityWindowHelp[j].Rollover = row[0];
         gUniversityWindowHelp[j].RightClick = row[1];
     }
-    CheckSpreadsheetResource(*g_helpText, i, 0,
+    CheckSpreadsheetResource(*HelpText, i, 0,
         "Insert all data before this line. Do not alter or delete this line.");
     return true;
 }
@@ -1040,109 +1040,109 @@ bool InitializeArrayText()
     int i;
     int j;
 
-    g_arrayText = ResourceManager::GetText(
+    ArrayText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688790, arrayTextName, "Arraytxt.txt"));
-    if (!g_arrayText)
+    if (!ArrayText)
         return false;
 
     i = 2;
-    CheckTextResource(*g_arrayText, i - 1, "gStatDesc");
+    CheckTextResource(*ArrayText, i - 1, "gStatDesc");
     for (j = 0; j < kNumPrimarySkills; j++, i++)
-        gStatDesc[j] = g_arrayText->GetText(i);
+        gStatDesc[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gLuckText");
+    CheckTextResource(*ArrayText, i - 1, "gLuckText");
     for (j = 0; j < 7; j++, i++)
-        gLuckText[j] = g_arrayText->GetText(i);
+        gLuckText[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gMoraleText");
+    CheckTextResource(*ArrayText, i - 1, "gMoraleText");
     for (j = 0; j < 7; j++, i++)
-        gMoraleText[j] = g_arrayText->GetText(i);
+        gMoraleText[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gOwnedByColor");
+    CheckTextResource(*ArrayText, i - 1, "gOwnedByColor");
     for (j = 0; j < 8; j++, i++)
-        gOwnedByColor[j] = g_arrayText->GetText(i);
+        gOwnedByColor[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gMonthNames");
+    CheckTextResource(*ArrayText, i - 1, "gMonthNames");
     for (j = 0; j < 10; j++, i++)
-        gMonthNames[j] = g_arrayText->GetText(i);
+        gMonthNames[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gWeekNames");
+    CheckTextResource(*ArrayText, i - 1, "gWeekNames");
     for (j = 0; j < 15; j++, i++)
-        gWeekNames[j] = g_arrayText->GetText(i);
+        gWeekNames[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cLuckInfo");
+    CheckTextResource(*ArrayText, i - 1, "cLuckInfo");
     for (j = 0; j < 25; j++, i++)
-        cLuckInfo[j] = g_arrayText->GetText(i);
+        cLuckInfo[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cMoraleInfo");
+    CheckTextResource(*ArrayText, i - 1, "cMoraleInfo");
     for (j = 0; j < 42; j++, i++)
-        cMoraleInfo[j] = g_arrayText->GetText(i);
+        cMoraleInfo[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cNewTurn");
+    CheckTextResource(*ArrayText, i - 1, "cNewTurn");
     for (j = 0; j < 8; j++, i++)
-        cNewTurn[j] = g_arrayText->GetText(i);
+        cNewTurn[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cMapSize");
+    CheckTextResource(*ArrayText, i - 1, "cMapSize");
     for (j = 0; j < 4; j++, i++)
-        cMapSize[j] = g_arrayText->GetText(i);
+        cMapSize[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cDifficulty");
+    CheckTextResource(*ArrayText, i - 1, "cDifficulty");
     for (j = 0; j < 5; j++, i++)
-        cDifficulty[j] = g_arrayText->GetText(i);
+        cDifficulty[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cDirections");
+    CheckTextResource(*ArrayText, i - 1, "cDirections");
     for (j = 0; j < 9; j++, i++)
-        cDirections[j] = g_arrayText->GetText(i);
+        cDirections[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cRumourTerrainDescriptions");
+    CheckTextResource(*ArrayText, i - 1, "cRumourTerrainDescriptions");
     for (j = 0; j < 10; j++, i++)
-        cRumourTerrainDescriptions[j] = g_arrayText->GetText(i);
+        cRumourTerrainDescriptions[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "cPersonality");
+    CheckTextResource(*ArrayText, i - 1, "cPersonality");
     for (j = 0; j < 4; j++, i++)
-        cPersonality[j] = g_arrayText->GetText(i);
+        cPersonality[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gArmySizeNames");
+    CheckTextResource(*ArrayText, i - 1, "gArmySizeNames");
     for (j = 0; j < 9; j++) {
         int k;
 
         for (k = 0; k < 3; i++, k++)
-            gArmySizeNames[j][k] = g_arrayText->GetText(i);
+            gArmySizeNames[j][k] = ArrayText->GetText(i);
     }
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "const_wise_tree_price_text");
+    CheckTextResource(*ArrayText, i - 1, "const_wise_tree_price_text");
     for (j = 0; j < 3; j++, i++)
-        const_wise_tree_price_text[j] = g_arrayText->GetText(i);
+        const_wise_tree_price_text[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "HumanCPU");
+    CheckTextResource(*ArrayText, i - 1, "HumanCPU");
     for (j = 0; j < 3; j++, i++)
-        HumanCPU[j] = g_arrayText->GetText(i);
+        HumanCPU[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "HandiText");
+    CheckTextResource(*ArrayText, i - 1, "HandiText");
     for (j = 0; j < 3; j++, i++)
-        HandiText[j] = g_arrayText->GetText(i);
+        HandiText[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "AGRText");
+    CheckTextResource(*ArrayText, i - 1, "AGRText");
     for (j = 0; j < 3; j++, i++)
-        AGRText[j] = g_arrayText->GetText(i);
+        AGRText[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "gTownTypeNames");
+    CheckTextResource(*ArrayText, i - 1, "gTownTypeNames");
     for (j = 0; j < 10; j++, i++)
-        gTownTypeNames[j] = g_arrayText->GetText(i);
+        gTownTypeNames[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "NewLoadSave");
+    CheckTextResource(*ArrayText, i - 1, "NewLoadSave");
     for (j = 0; j < 3; j++, i++)
-        NewLoadSaveText[j] = g_arrayText->GetText(i);
+        NewLoadSaveText[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "Army Speed Names");
+    CheckTextResource(*ArrayText, i - 1, "Army Speed Names");
     for (j = 0; j < 21; j++, i++)
-        gSpeedNames[j] = g_arrayText->GetText(i);
+        gSpeedNames[j] = ArrayText->GetText(i);
     i++;
-    CheckTextResource(*g_arrayText, i - 1, "Town Size Names");
+    CheckTextResource(*ArrayText, i - 1, "Town Size Names");
     for (j = 0; j < 4; j++, i++)
-        gTownSizeNames[j] = g_arrayText->GetText(i);
+        gTownSizeNames[j] = ArrayText->GetText(i);
     i++;
     for (j = 0; j < kNumTownTypes; j++, i++)
-        g_moatDamageMessages[j] = g_arrayText->GetText(i);
+        g_moatDamageMessages[j] = ArrayText->GetText(i);
     return true;
 }

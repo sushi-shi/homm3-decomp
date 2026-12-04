@@ -235,7 +235,7 @@ DATA(0x0069d80c) bool g_lobbyLaunched;
 // game::NextPlayer. No surviving symbol attests a semantic name.
 DATA(0x0069d804) unsigned char GameMode;
 DATA(0x0069d80d) unsigned char gbPlayerDrop;
-DATA(0x0069d80e) unsigned char g_weMoved;
+DATA(0x0069d80e) bool g_weMoved;
 DATA(0x00682a38) unsigned char gbFollowPlayerMode = 1;
 
 static const long g_playerActiveUpdateInterval = 600000;
@@ -1142,7 +1142,7 @@ unsigned char InitRemote(eNetGameType iMPType, const char* sUserName)
 {
     GameMode = static_cast<unsigned char>(iMPType);
     gbFollowPlayerMode = 0;
-    g_weMoved = 0;
+    g_weMoved = false;
 
     gsThisNetPlayerInfo = CNetPlayerInfo();
 

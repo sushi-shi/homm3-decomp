@@ -77,7 +77,7 @@ DATA(0x00683454) int lastDiff = 1;
 // The disk-list pattern table selected by GetFileSpecNbr. The declaration
 // order explains the reverse literal run at 0x683474..0x683494. Dreamcast
 // publishes it as the external global fileSpec (`?fileSpec@@3PAPAGA`).
-DATA(0x00683458) const char* g_fileSpec[5] = {
+DATA(0x00683458) const char* fileSpec[5] = {
     DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
     DATA_COMPGEN(0x0068348c, savedGameFileSpec, "*.gm?"),
     DATA_COMPGEN(0x00683484, campaignGameFileSpec, "*.cgm"),
@@ -4016,7 +4016,7 @@ void TSingleSelectionWindow::GetHeaders(
     int gameFileProblem;
     int x;
     chdir(getHeaderDirectory());
-    findHandle = _findfirst(g_fileSpec[GetFileSpecNbr()], mapNames);
+    findHandle = _findfirst(fileSpec[GetFileSpecNbr()], mapNames);
     if (findHandle != -1) {
         count = 1;
         while (_findnext(findHandle, &mapNames[count]) == 0)

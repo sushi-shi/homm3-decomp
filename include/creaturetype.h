@@ -11,7 +11,7 @@
 
 // The creature generators' 80 creature types; creaturetype.cpp defines it
 // (advmgr_objects.h declares it too, for rmg, which does not include this).
-extern const TCreatureType g_creatureGenerator1Types[];
+extern const TCreatureType gCreatureGenerator1Types[];
 
 // Complete Mac expands this four-valued town classifier in armyGroup's
 // morale/luck getters and descriptions and army::SetMorale/SetLuck. Examples:

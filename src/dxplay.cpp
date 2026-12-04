@@ -36,7 +36,7 @@ int __stdcall EnumPlayersCallback(unsigned long, unsigned long, const DPNAME*, u
 // process the first time any DirectPlay object is built. Retail's inlined copy
 // in the CDPlayLobby constructor tests and sets this byte around CoInitialize
 // (0x4988ca/0x4988d9).
-DATA(0x006969d8) static unsigned char g_coInitialized = 0;
+DATA(0x006969d8) static unsigned char bCoInitialized = 0;
 
 // E:\gamedcs\dxplay.cpp:66 - inlined into the CDPlayLobby (and CDPlayHeroes)
 // constructors. The process is CoInitialized once, guarded by a file-scope
@@ -55,9 +55,9 @@ CDPlay::CDPlay()
     m_pGroupArray = NULL;
     m_pPlayerArray = NULL;
     memset(&m_caps, 0, sizeof(m_caps));
-    if (!g_coInitialized) {
+    if (!bCoInitialized) {
         CoInitialize(NULL);
-        g_coInitialized = 1;
+        bCoInitialized = 1;
     }
 }
 

@@ -3341,7 +3341,7 @@ DC_ADDRESS(0x00b3bc, 0x3cc)
 MAC_ADDRESS(0x00b2a8, 0x19c)  // anchor-callee
 static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, long player_id, const char* separator, unsigned char show_full_list)
 {
-    strcpy(buffer, g_constCreatureBankTraits[type].m_name.c_str());
+    strcpy(buffer, const_creature_bank_traits[type].m_name.c_str());
     strcat(buffer, separator);
 
     if (!cell->PlayerKnowsCell(player_id)) {
@@ -8060,7 +8060,7 @@ e_looping_sound_id advManager::GetSoundId(int x, int y, int z)
         case HILL_FORT:
             return hill_fort_sound;
         case CREATURE_GENERATOR_1:
-            switch (g_creatureGenerator1Types[thisCell->objectIndex]) {
+            switch (gCreatureGenerator1Types[thisCell->objectIndex]) {
             case eCreatureBasilisk: return basilisk_generator_sound;
             case eCreatureBehemoth: return behemoth_generator_sound;
             case eCreatureBeholder: return beholder_generator_sound;
@@ -8674,7 +8674,7 @@ void advManager::StartLocalPlayerTurn()
         g_turnDuration.Start();
         PopupPlayerTurnInfo();
         g_playerTurn = gpGame->GetLocalPlayerGamePos();
-        g_weMoved = 1;
+        g_weMoved = true;
     }
 
     if ((gpGame->day != 1

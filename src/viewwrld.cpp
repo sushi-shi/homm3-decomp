@@ -58,8 +58,8 @@ bool iVWResources;
 // three view-world readers below consume. Only viewwrld.obj references
 // either address (four dir32 sites each: init writes both, and
 // update_view_world / update_radar / WindowHandler read them), which is
-// what makes them file statics rather than shared globals. The names are
-// role-based house placeholders; neither CodeView corpus spells them.
+// the Complete storage used by these readers. Dreamcast init likewise halves
+// the two visible tile counts into iVWCenterOffsetH and iVWCenterOffsetW.
 DATA(0x006aab7c)
 static int iVWCenterOffsetH;
 DATA(0x006aab80)
@@ -70,11 +70,14 @@ bool iVWArtifacts;
 // Original DC name: eVWLevel. Unreferenced by retail and Dreamcast code; the
 // Dreamcast public sits between iVWArtifacts and iVWTowns at the same offsets
 // as these two retail flags.
-DATA(0x006aac10) TSkillMastery g_vwLevel;
+DATA(0x006aac10) TSkillMastery eVWLevel;
 DATA(0x006aac14)
 bool iVWTowns;
-DATA(0x006aac18) int g_vwCenterOffsetW;
-DATA(0x006aac1c) int g_vwCenterOffsetH;
+// Complete centers the scaled map in a 608 x 544 viewport. The DC
+// iVWCenterOffsetW/H stores at 0x195e24/0x195e2c halve the visible tile
+// extents; those cells are separate from these pixel margins.
+DATA(0x006aac18) int g_viewportLeftMargin;
+DATA(0x006aac1c) int g_viewportTopMargin;
 DATA(0x006aac20) CSprite* csVWIcons;
 DATA(0x006aac28) Bitmap16Bit* memoryBuffer;
 DATA(0x006aac30)
@@ -464,8 +467,8 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
     unsigned char explored =
         (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     switch (thisCell->type) {
     case ARTIFACT:
@@ -525,8 +528,8 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     // project's. One reassigned playerBit measured 96.50%.
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW,
-        baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin,
+        baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
@@ -791,8 +794,8 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH,
-        baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin,
+        baseX = destX * giViewWorldScale + g_viewportLeftMargin;
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
@@ -903,8 +906,8 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->RiverSet)
         return;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -952,8 +955,8 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->RoadSet)
         return;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -1015,8 +1018,8 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     int lookup = 0;
     bool hflip = false;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     unsigned char drawShroud;
 
@@ -1087,8 +1090,8 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
         return;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -1139,8 +1142,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
         return;
 
-    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
 
     // Original quirk: the guard above already returned for every cell
     // outside the map, so this border arm never runs (and its last test
@@ -1573,8 +1576,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
             origin.y = MAP_HEIGHT - viewable_height;
     }
 
-    g_vwCenterOffsetW = (608 - viewable_width * giViewWorldScale) >> 1;
-    g_vwCenterOffsetH = (544 - viewable_height * giViewWorldScale) >> 1;
+    g_viewportLeftMargin = (608 - viewable_width * giViewWorldScale) >> 1;
+    g_viewportTopMargin = (544 - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);

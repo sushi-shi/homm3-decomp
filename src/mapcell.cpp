@@ -3143,7 +3143,7 @@ void NewfullMap::resolveRandomDwellings()
             newGenerator.genClass = CREATURE_GENERATOR_1;
             generatorType = 79;
             do {
-            } while (g_creatureGenerator1Types[generatorType] != creature
+            } while (gCreatureGenerator1Types[generatorType] != creature
                      && generatorType--);
             if (generatorType < 0)
                 continue;

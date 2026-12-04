@@ -1968,7 +1968,7 @@ void combatManager::KeepAttack(int towerPos)
         break;
     }
     TArcher* archer = &Archers[archerIndex];
-    const SMonFrameInfo* info = &g_monFrameInfo[archer->type];
+    const SMonFrameInfo* info = &gMonFrameInfo[archer->type];
     army* target = &Armies[0][towerPos];
 
     SAMPLE2 sample;
@@ -3510,7 +3510,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
                                 int* start_y, int* army_dir,
                                 int* missile_frame)
 {
-    const SMonFrameInfo& monFrameInfo = g_monFrameInfo[army_type];
+    const SMonFrameInfo& monFrameInfo = gMonFrameInfo[army_type];
     if (!facing)
         *start_x = x - monFrameInfo.iMissileOffset[1][0];
     else

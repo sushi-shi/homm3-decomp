@@ -73,6 +73,17 @@ class Tree(unittest.TestCase):
         self.assertEqual(sorted(s.kind for s in self.sites("globals").sites),
                          ["ambiguous", "not in census"])
 
+    def test_global_verdict_keeps_only_the_exact_spelling(self):
+        self.write("src/a.cpp", "int g_sound, g_soundExtra;\n")
+        self.write("config/reviews/global-names.tsv",
+                   "name\tstatus\tdc_name\tevidence\n"
+                   "g_sound\tproven\tg_sound\tCodeView global g_sound at 0x1234.\n"
+                   "g_soundExtra\tno-compatible-dc-ref\t\t\n")
+        row = self.sites("globals")
+        self.assertEqual((row.open, row.total), (1, 2))
+        self.assertEqual(row.sites[0].kind, "no-compatible-dc-ref")
+        self.assertEqual(row.kept[0][1].reason, "CodeView global g_sound at 0x1234.")
+
     def test_placeholder_members_skip_uses_and_find_reserved_locals(self):
         self.write("include/a.h", "struct S {\n  int m_unknown14;\n  char m_padding0[3];\n"
                                   "  char reserved[80];\n  long reserved_funds[7];\n"

@@ -263,7 +263,7 @@ void army::LoadResources()
     if (gpCombatManager->IsQuickCombat())
         return;
 
-    sMonFrameInfo = g_monFrameInfo[armyType];
+    sMonFrameInfo = gMonFrameInfo[armyType];
     origWalkCycleTime = sMonFrameInfo.iWalkCycleTime;
 
     sample* s;

@@ -27,7 +27,7 @@ static SMonFrameInfo g_monFrameInfoTable[150];
 // "cranim.txt" literal (monframeinfo.obj's whole .data contribution).
 // The DC bound is 122 (RoE-era roster); retail's extent proves 150.
 DATA(0x0067ff24)
-const SMonFrameInfo (&g_monFrameInfo)[150] = g_monFrameInfoTable;
+const SMonFrameInfo (&gMonFrameInfo)[150] = g_monFrameInfoTable;
 
 VA(0x0050c810, 0x1E9)
 DC_ADDRESS(0x0fe598, 0x1cc)

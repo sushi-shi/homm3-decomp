@@ -262,7 +262,7 @@ enum ERmgDensityLimit {
     RMG_MAXIMUM_DENSITY_PRODUCT = 0x3fffffff
 };
 
-// Creature dwelling subtypes offered as treasures (g_creatureGenerator1Types).
+// Creature dwelling subtypes offered as treasures (gCreatureGenerator1Types).
 enum ERmgDwellingSubtypeCounts {
     RMG_DWELLING_SUBTYPE_COUNT = 80,
     RMG_ROE_DWELLING_SUBTYPE_COUNT = 58
@@ -2564,7 +2564,7 @@ MAC_ADDRESS(0x23237c, 0x88)
 int type_map_dwelling_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
     const TCreatureTypeTraits& creature =
-        akCreatureTypeTraits[g_creatureGenerator1Types[m_subtype]];
+        akCreatureTypeTraits[gCreatureGenerator1Types[m_subtype]];
     if (creature.townType != zone->m_creatureTownType)
         return RMG_TREASURE_NOT_OFFERED;
 

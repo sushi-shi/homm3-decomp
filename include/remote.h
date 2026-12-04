@@ -411,7 +411,7 @@ extern CTurnDuration g_turnDuration;
 // Written together by advManager::StartLocalPlayerTurn (the acting
 // player's game position and an armed byte) and read back by
 // CAdvMgrNetMsgHandler::HandleNetMsg.
-extern unsigned char g_weMoved;
+extern bool g_weMoved;
 
 // Retail's constructor/destructor pair stores and tests only this byte;
 // Dreamcast supplies the class and member names.

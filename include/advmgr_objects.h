@@ -50,7 +50,7 @@ enum EGarrisonType {
     GARRISON_ANTI_MAGIC = 1
 };
 
-extern const TCreatureType g_creatureGenerator1Types[];
+extern const TCreatureType gCreatureGenerator1Types[];
 extern TCreatureType gCreatureGenerator4Types[][4];
 
 class CObjectType;

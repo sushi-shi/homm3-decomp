@@ -168,6 +168,7 @@ class Site:
     line: int
     text: str
     kind: str = ""      # the row's sub-kind (detail column)
+    evidence: str = ""  # an exact identifier verdict from its native-name census
 
 
 def _sites(pattern: re.Pattern, *, field_: str = "code", kind="",
@@ -375,17 +376,15 @@ def _placeholder_names(tree):
     return sorted(seen.values(), key=lambda s: (s.rel, s.line))
 
 
-# project-named globals: `g_` spellings (Dreamcast and Loki names are kept as
-# written, so a g_ prefix marks a name the project chose)
+# Some original globals and external interfaces also carry the g_ prefix.
 _PROJECT_GLOBAL = re.compile(r"\bg_[A-Za-z]\w*")
 
 
 GLOBAL_NAMES = Path("config/reviews/global-names.tsv")
 
 
-def _global_statuses(root: Path) -> dict[str, str]:
-    """{name: status} from lane N's global-name census snapshot
-    (config/reviews/global-names.tsv: name, status, dc_name)."""
+def _global_statuses(root: Path) -> dict[str, tuple[str, str]]:
+    """Read each identifier's status and optional evidence for retaining it."""
     path = root / GLOBAL_NAMES
     if not path.is_file():
         return {}
@@ -395,7 +394,7 @@ def _global_statuses(root: Path) -> dict[str, str]:
             continue
         fields = line.split("\t")
         if len(fields) >= 2 and fields[0] != "name":
-            out[fields[0]] = fields[1]
+            out[fields[0]] = fields[1], fields[3].strip() if len(fields) > 3 else ""
     return out
 
 
@@ -407,7 +406,7 @@ def _project_globals(tree, root: Path | None = None):
             name = m.group()
             if name not in seen:
                 seen[name] = Site(src.rel, src.line(m.start()), src.text(m.start()),
-                                  statuses.get(name, "not in census"))
+                                  *statuses.get(name, ("not in census", "")))
     return sorted(seen.values(), key=lambda s: (s.rel, s.line))
 
 
@@ -1103,6 +1102,8 @@ def measure(root: Path | None = None, *, keys=None, literals: bool = True) -> li
         open_sites, kept, deferred = [], [], {}
         for s in sites:
             row = next((r for r in own if r.keeps(s)), None)
+            if row is None and s.evidence:
+                row = Review(0, cat.key, s.rel, s.text, s.evidence)
             if row is not None and row.deferred:
                 deferred[s] = row
                 kept.append((s, row))

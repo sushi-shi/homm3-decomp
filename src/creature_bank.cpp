@@ -22,7 +22,7 @@ DATA(0x00695038)
 static type_creature_bank_traits g_creatureBankTraits[const_creature_bank_types];
 
 DATA(0x0067029c)
-const type_creature_bank_traits* g_constCreatureBankTraits =
+const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types] =
     g_creatureBankTraits;
 
 // E:\gamedcs\creature_bank.cpp:25
@@ -185,13 +185,13 @@ void initialize_creature_bank(type_creature_bank& bank,
     int roll = Random(1, 100);
     int which;
     for (which = 0; which < CREATURE_BANK_LEVEL_COUNT - 1; ++which) {
-        roll -= g_constCreatureBankTraits[type].m_levels[which].m_chance;
+        roll -= const_creature_bank_traits[type].m_levels[which].m_chance;
         if (roll <= 0)
             break;
     }
 
     const type_creature_bank_level* level =
-        &g_constCreatureBankTraits[type].m_levels[which];
+        &const_creature_bank_traits[type].m_levels[which];
     bank.guards = level->m_guards;
     memcpy(bank.resources, level->m_resources, sizeof(bank.resources));
     bank.reward_creature = level->m_rewardCreature;

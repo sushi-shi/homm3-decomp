@@ -78,7 +78,7 @@ struct type_creature_bank_traits {
 };
 SIZE(type_creature_bank_traits, 0x190);
 
-extern const type_creature_bank_traits* g_constCreatureBankTraits;
+extern const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types];
 
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type);
