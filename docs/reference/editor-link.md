@@ -510,9 +510,13 @@ layout differs under its first symbol. Read that way
 - The mage guild level table `5 4 3 2 1` (0x54404c), which only the town
   spells page reads, is `Town.cpp`'s: it lies in front of `TTown`'s vtables
   (0x544064), 0x61c bytes from the page's own message map (0x544668).
-- `GameMap`: retail holds a 4-byte zero ahead of `_s_akDimension` (0x535210)
-  and another behind it (0x535224) before `TLayer::s_kInvalidObjID`
-  (0x535228); the tree defines two zeros behind the table. Open.
+- `GameMap`: Loki exports four distinct `s_kInvalidObjID` objects. Windows
+  has their four zero words in the same order. The map's constant is at
+  0x535210, then its implementation's four dimensions at 0x535214 and
+  invalid ID at 0x535224. The layer and its implementation follow at
+  0x535228 and 0x53522c. Windows references the layer's ID from other
+  objects. The comparison at 0x41f3f5 uses the dimension array's end
+  address, which coincides with the map implementation's constant.
 - `resourcemanager` (both editors and the game): retail holds a second,
   unreferenced `"dfault24.pcx"` between `"default.pcx"` and the referenced
   one (game 0x641098, h3ccmped 0x4913a0): a loader with its own fallback name

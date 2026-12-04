@@ -376,6 +376,7 @@ public:
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxRumors = 30 };
 
     static const unsigned int _s_akDimension[TGameMap::s_kNumSizes];
+    static const TMapLayerObjectID s_kInvalidObjID;
     // The factory every map creates its objects with (TGameMap::
     // setObjectFactory).
     static const TObjectFactory* _s_pObjectFactory;
@@ -4592,8 +4593,14 @@ TPlayerInfo::TTownTypes TGameMap::getDefaultTownTypes(TPlayer player) const
     return _m_pImpl->getDefaultTownTypes(player);
 }
 
+DATA(0x00535210)
+const TMapLayerObjectID TGameMap::s_kInvalidObjID = 0;
+
 DATA(0x00535214)
 const unsigned int TGameMap::_TImpl::_s_akDimension[TGameMap::s_kNumSizes] = { 36, 72, 108, 144 };
+
+DATA(0x00535224)
+const TMapLayerObjectID TGameMap::_TImpl::s_kInvalidObjID = 0;
 
 DATA(0x00535228)
 const TMapLayerObjectID TGameMap::TLayer::s_kInvalidObjID = 0;
@@ -4776,6 +4783,7 @@ private:
     TMapLayerObjectID _m_floatingObjID;
 };
 
+DATA(0x0053522c)
 const TMapLayerObjectID TGameMap::TLayer::_TImpl::s_kInvalidObjID = 0;
 
 VA(0x0042a48c, 0x44)

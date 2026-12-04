@@ -354,6 +354,8 @@ public:
     class TLayer;
     class TObjectFactory;
 
+    static const TMapLayerObjectID s_kInvalidObjID;
+
     // Public here: the layer's implementation reads the map's dimension
     // table (TGameMap::_TImpl::_s_akDimension), which g++ 2.95 let Loki's
     // private declaration grant and VC6 does not.
