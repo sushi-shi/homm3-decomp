@@ -6322,6 +6322,16 @@ void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position
 // editor that add (99.93) but takes the game's base register (96.65); the
 // three-coordinate overload, either operand spelling of its product, the
 // generator's forwarder and a cost accessor are byte-equal to this form.
+// Diagnosis, not adopted: the scan written as
+// m_map.getMapItem(position.getX(), position.getY(), position.m_z) gives
+// retail's level-first multiply in both images (game 100, editor 99.20,
+// where only the base add remains; with a named cell on top the editor is
+// 100 and the game 95.40). The accessor-read x and y are what turn the
+// product: the same overload with bare fields is byte-equal to this form.
+// Mac copies the whole position once at this lookup (0x2415f0..0x241604),
+// the by-value position overload, so the scalar call is not written here;
+// reading x and y through accessors inside that overload's body turns
+// every caller (prepareJunctionZone 75.45, 20 game functions lower).
 VA(0x0053F470, 0x409)
 MAC_ADDRESS(0x24123c, 0x638)
 VA_AT(h3maped, 0x004a4913, 0x37b)

@@ -400,6 +400,11 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
 // numerator, while retail keeps it in EAX through both scaled components.
 // A named scaled vector (perpendicular * dot) scores 87.35%; a named
 // offset (scaled / denominator) is flat: the denominator is still summed first.
+// Retail forms both scaled components from the numerator in EAX
+// (mov ebx,[perp.x]; imul ebx,eax) and sums the denominator after them.
+// A named numerator is flat; a named denominator 57.55, both named 80.49
+// (buildVertices in the game 83.46 with either), a named sum ahead of the
+// halving leaves the editor flat and lowers the game's buildVertices 89.08.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
 VA_AT(h3maped, 0x004ccd69, 0x93)
 static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
