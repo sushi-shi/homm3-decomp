@@ -28,7 +28,7 @@
 // difficulty byte. AI_value_of_combat uses the row when either combat
 // side belongs to a human. DC's static-global roster supplies the name;
 // retail fixes the extent and every value before the next datum at +0x28.
-DATA(0x006604d0) static double g_defenseEstimates[5] = {
+DATA(0x006604d0) static double defense_estimates[5] = {
     0.5, 0.5, 1.0, 1.25, 1.25
 };
 
@@ -1372,7 +1372,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     if ((defending_town && defending_town->playerOwner >= 0
          && gpGame->IsHuman(defending_town->playerOwner))
         || humanCombat)
-        defenderLuck = g_defenseEstimates[gpGame->sSetup.difficulty];
+        defenderLuck = defense_estimates[gpGame->sSetup.difficulty];
 
     type_AI_combat_data attacker(attacking_hero, &localArmy, aggression,
                                  defending_hero, defending_town, cell);
