@@ -462,6 +462,8 @@ public:
         // section.
         MAX_COMBAT_ARMIES = 20,
         MAX_WALL_LEVELS = 5,
+        NUM_SIDES = 2,
+        INVALID_HEX_INDEX = -1,
         // DrawFrame's passes DP_MIN .. DP_MAX (walls, corpses and
         // obstacles first) and each army's iDrawPriority by animation,
         // walking up 3 .. walking down 7. DrawOccupant draws every
@@ -499,13 +501,15 @@ public:
         MAIN_BUILDING_GRIDINDEX = 0xfe,
         UPPER_TOWER_GRIDINDEX = 0xff,
         LOWER_TOWER_DRAW_GRIDINDEX = 0xfb,
+        LOWER_WALL_RIGHT_GRIDINDEX = 200,
         // The gate's row and hex. SetupAndLoadObstacles compares the row
         // directly: it lays a mine in every moat row of a Tower except
         // this one, testing the row index before loading gMoatColumns.
         DRAWBRIDGE_HEX_Y = 5,
         DOOR_GRIDINDEX = 0x60,
         // The idle time before a combat hero fidgets (CycleCombatScreen).
-        COMBAT_HERO_FIDGET_TIME = 4500
+        COMBAT_HERO_FIDGET_TIME = 4500,
+        BASE_COMBAT_ANIMATION_PERIOD = 50
     };
     // One placed obstacle. Stride 0x18 is byte-proven by RemoveObstacle
     // (0x466b30), which divides the manager's obstacle vector extent
@@ -712,21 +716,21 @@ public:
     // the Orb of Inhibition, and army::get_controller (0x442690) /
     // army::get_owner (0x4426d0) do the same lookup off
     // gpCombatManager, with and without the hypnotize flip.
-    hero* Heroes[2];  // +0x53cc
-    int iSideSpellPower[2];  // +0x53d4
+    hero* Heroes[NUM_SIDES];  // +0x53cc
+    int iSideSpellPower[NUM_SIDES];  // +0x53d4
     // A per-side latch berserk_attack (0x4222c0) raises, indexed by
     // SIDE as a byte, on exactly one path: when a berserked stack's
     // chosen target turns out to be on its OWN side. Name awaits a
     // writer - no roster or string reaches the pair.
-    unsigned char PlayDoh[2];  // +0x53dc
+    unsigned char PlayDoh[NUM_SIDES];  // +0x53dc
     // Three more per-side byte pairs, all cleared together by
     // InitNonVisualVars (0x463c60) in the order (0x53e0, 0x53e1),
     // (0x53e2, 0x53e3), (0x53dc, 0x53dd), (0x53de, 0x53df) - each pair
     // written HIGH slot first, which is the `x[0] = x[1] = 0` chained
     // form. No reader is decoded for any of them.
-    unsigned char PlayYeah[2];  // +0x53de
-    unsigned char DohPlayedThisRound[2];  // +0x53e0
-    unsigned char YeahPlayedThisRound[2];  // +0x53e2
+    unsigned char PlayYeah[NUM_SIDES];  // +0x53de
+    unsigned char DohPlayedThisRound[NUM_SIDES];  // +0x53e0
+    unsigned char YeahPlayedThisRound[NUM_SIDES];  // +0x53e2
     // The two combat heroes' battlefield animation, indexed by side, in the
     // original Dreamcast spellings (cmbtHero... at +0x53f4 there; retail
     // shifts the run by -0x10). LoadIcons loads cmbtHero from the hero's
@@ -736,19 +740,19 @@ public:
     // CycleCombatScreen advances them. ResetCycleTimers stamps both
     // cmbtHeroLastFidgetTime entries from one GameTime::Get (the x86 stores
     // at 0x479f43/0x479f49). cmbtHeroDataSet is unread in retail.
-    int cmbtHeroFrameType[2];  // +0x53e4
-    int cmbtHeroFrameIndex[2];  // +0x53ec
-    int cmbtHeroDataSet[2];  // +0x53f4
-    unsigned long cmbtHeroLastFidgetTime[2];  // +0x53fc
-    CSprite* cmbtHero[2];  // +0x5404
-    CSprite* cmbtHeroFlag[2];  // +0x540c
-    int cmbtHeroFlagFrame[2];  // +0x5414
-    SLimitData sCmbtHeroLimitData[2];  // +0x541c
-    SLimitData sCmbtHeroFlagLimitData[2];  // +0x543c
+    int cmbtHeroFrameType[NUM_SIDES];  // +0x53e4
+    int cmbtHeroFrameIndex[NUM_SIDES];  // +0x53ec
+    int cmbtHeroDataSet[NUM_SIDES];  // +0x53f4
+    unsigned long cmbtHeroLastFidgetTime[NUM_SIDES];  // +0x53fc
+    CSprite* cmbtHero[NUM_SIDES];  // +0x5404
+    CSprite* cmbtHeroFlag[NUM_SIDES];  // +0x540c
+    int cmbtHeroFlagFrame[NUM_SIDES];  // +0x5414
+    SLimitData sCmbtHeroLimitData[NUM_SIDES];  // +0x541c
+    SLimitData sCmbtHeroFlagLimitData[NUM_SIDES];  // +0x543c
     // Per-side spells observed during combat and eligible for Eagle Eye.
     // LearnSpellFromEagleEye proves two adjacent 16-byte Dinkumware sets:
     // `(side + 0x546) << 4` addresses the selected set at +0x5460.
-    std::set<SpellID> EagleEyeSpellLearned[2];  // +0x545c; set roots at +0x5460
+    std::set<SpellID> EagleEyeSpellLearned[NUM_SIDES];  // +0x545c; set roots at +0x5460
     // Per-stack "this stack has already been affected" marks, indexed
     // [combatSide][army slot]. THREE independent readings agree on the
     // shape:
@@ -765,46 +769,46 @@ public:
     // Original ShowMassSpell's AAY11BE@_N parameter proves bool [2][20];
     // every source caller supplies this member, whose stores are 0 or 1.
     // Dreamcast name.
-    bool ArmyEffected[2][MAX_COMBAT_ARMIES];  // +0x547c
+    bool ArmyEffected[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x547c
     // Per-side "this side is played by a human" latches, the original
     // Dreamcast IsHuman/IsLocalHuman. SetupCombat stamps them with
     // game::IsHuman and game::IsLocalHuman of the side's player, and with 0
     // for a side without one. On the easiest difficulty the combat AI skips
     // part of its lookahead, except while it fights for a human side.
-    unsigned char IsHuman[2];  // +0x54a4
-    unsigned char IsLocalHuman[2];  // +0x54a6
+    unsigned char IsHuman[NUM_SIDES];  // +0x54a4
+    unsigned char IsLocalHuman[NUM_SIDES];  // +0x54a6
     // The adventure-map player ids behind the two combat sides. LowerDoor's
     // inlined IsQuickCombat indexes the 360-byte gpGame->players row with
     // each value and reads that player's +0xe4 quickCombat preference;
     // UpdateArmyGroup applies its creatureId bit-22 exclusion only while
     // the selected id is not -1.
-    int iPlayer[2];  // +0x54a8
+    int iPlayer[NUM_SIDES];  // +0x54a8
     // Per-side latch for the start-of-combat artifact casts: SetupCombat
     // raises it for both sides, and SetNextArmy casts the Angelic
     // Alliance's Prayer and the Armor of the Damned's four curses at the
     // side's first turn and then clears it.
-    unsigned char m_artifactCastPending[2];  // +0x54b0
+    unsigned char m_artifactCastPending[NUM_SIDES];  // +0x54b0
     // Passed as the final, byte-wide SetMorale input for every stack
     // controlled by the indexed side. Its meaning and public name are
     // not attested by the available symbols. SetupCombat (0x4639f0)
     // sets it from hasGivenArtifact(0x81), Angelic Alliance; this
     // role-derived name records the exact artifact test.
-    unsigned char m_hasAngelicAlliance[2];  // +0x54b2
+    unsigned char m_hasAngelicAlliance[NUM_SIDES];  // +0x54b2
     // Per-side "this side's hero has already cast this round" latch:
     // DoCommand (0x476bd0) refuses to open the spell book, and shows
     // genrltxt entry 129 instead, while the acting side's word is set
     // and DebugNoSpellLimit is clear. Name role-derived - no roster
     // or string reaches the pair.
-    int bSpellsCast[2];  // +0x54b4
+    int bSpellsCast[NUM_SIDES];  // +0x54b4
     // Live stack count per side; every ai_tactical walk of armies[side]
     // bounds itself with it (type_AI_spellcaster ctor 0x4369c0,
     // set_melee_enemies 0x43bf20).
-    int numArmies[2];  // +0x54bc
+    int numArmies[NUM_SIDES];  // +0x54bc
     // The two persistent army groups combat was initialized from.
     // RaiseSkeletons indexes this pair by side and tries to merge the
     // post-combat raised stack into the selected group.
-    armyGroup* ArmyGroups[2];  // +0x54c4
-    army Armies[2][21];  // +0x54cc
+    armyGroup* ArmyGroups[NUM_SIDES];  // +0x54c4
+    army Armies[NUM_SIDES][21];  // +0x54cc
     // C1XX numbers member handles from the declarator count, so slicing a
     // pad declarator into several, or adding a member declarator, changes
     // command.obj's GetCommand; retyping a pad in place does not.
@@ -814,12 +818,12 @@ public:
     // Original Dreamcast OnNativeTerrain (+0x12970): retail
     // InitNonVisualVars scans each side for an army on native terrain;
     // quicksand and landmine creation use it to set enemy visibility.
-    unsigned char OnNativeTerrain[2];  // +0x1329c
+    unsigned char OnNativeTerrain[NUM_SIDES];  // +0x1329c
     // Per-side dword SetupCombat initialises to 30000 (0x7530) for both
     // sides, in the same loop as playerIds and m_artifactCastPending - retail
     // reaches it as `[&playerIds[side] + 0xddf8]`, which is what proves
     // the stride and the pair.
-    int m_turnSinceLastEnchanter[2];  // +0x132a0
+    int m_turnSinceLastEnchanter[NUM_SIDES];  // +0x132a0
     // Two dwords InitNonVisualVars sets to -1.
     // A PER-SIDE PAIR, by combatManager:: SummonElemental (0x5a7080), which
     // stamps the summoned creature's
@@ -830,7 +834,7 @@ public:
     // Original Dreamcast SummonedElemental (+0x12974): retail
     // SummonElemental (0x5a7080) writes the creature type, and the
     // spell eligibility check rejects a different elemental type.
-    int SummonedElemental[2];  // +0x132a8 .. +0x132af
+    int SummonedElemental[NUM_SIDES];  // +0x132a8 .. +0x132af
     // Two per-side "this side has already lost / fled" latches, byte
     // proven by CombatIsOver (0x465830) and IsWinner (0x4658b0): both
     // index them by SIDE as bytes (`byte [this + side + 0x132b2]`,
@@ -841,10 +845,10 @@ public:
     // and surrender writers distinguish the pair names below.
     // Original Dreamcast SideRetreated (+0x1297c): retail
     // DoCommand sets this pair in the retreat action, also used on peer drop.
-    unsigned char SideRetreated[2];  // +0x132b0
+    unsigned char SideRetreated[NUM_SIDES];  // +0x132b0
     // Original Dreamcast SideSurrendered (+0x1297e): retail
     // DoCommand sets this pair in the surrender action before transferring gold.
-    unsigned char SideSurrendered[2];  // +0x132b2
+    unsigned char SideSurrendered[NUM_SIDES];  // +0x132b2
     // Read as a full dword by is_computer_action (0x474bf0) and paired
     // there with the gbGoSolo byte: when that byte is set and
     // this slot is non-zero the acting stack is computer-driven no
@@ -942,7 +946,7 @@ public:
     // (combatManager field list 0x4429). PowEffect, ResetRound, Armageddon
     // and ShowMassSpell clear both before their death sweep and run
     // MakeCreaturesVanish when bSomeCreaturesVanish is set.
-    unsigned char bCreatureVanish[2][MAX_COMBAT_ARMIES];  // +0x13438
+    unsigned char bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x13438
     unsigned char bSomeCreaturesVanish;  // +0x13460
     // The battlefield background image name. SetupCombat caches
     // GetBackgroundName()'s answer here as its very last act; the pointer
@@ -1058,9 +1062,9 @@ private:
     // Original private bCreatureEffect/bHeroEffect/bFlagEffect/bArcherEffect.
     // Marked drawables contribute to the next limited repaint extent;
     // ResetLimitCreature clears these flags before that set is rebuilt.
-    unsigned char bCreatureEffect[2][MAX_COMBAT_ARMIES];  // +0x14000
-    unsigned char bHeroEffect[2];  // +0x14028
-    unsigned char bFlagEffect[2];  // +0x1402a
+    unsigned char bCreatureEffect[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x14000
+    unsigned char bHeroEffect[NUM_SIDES];  // +0x14028
+    unsigned char bFlagEffect[NUM_SIDES];  // +0x1402a
     unsigned char bArcherEffect[3];  // +0x1402c
 
 public:
@@ -1585,7 +1589,7 @@ public:
     //     creature domain.
     //   * Earthquake's `level` indexes akSpellTraits' mastery_bonus row
     //     for the number of wall sections to bring down.
-    void ShowMassSpell(bool (&bEffected)[2][20], int spellEffect,
+    void ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES], int spellEffect,
                        bool bShowWince);  // 0x5a67c0
     void SummonElemental(SpellID spell, TCreatureType iMonType,
                          int iSpellPower, int level);  // 0x5a7080

@@ -231,7 +231,7 @@ bool combatManager::AICheckRetreat()
     // Keep their acquisitions at their original statements below.
     long surrenderCost;
     long combatValue;
-    int fightValues[2];
+    int fightValues[NUM_SIDES];
     if (!Heroes[currControl])
         return false;
     if (!IsHuman[currControl]) {
@@ -316,7 +316,7 @@ bool combatManager::AICheckRetreat()
         return true;
     if (player->resources[GOLD] < surrenderCost + 2500)
         return false;
-    for (long side = 0; side < 2; side++) {
+    for (long side = 0; side < NUM_SIDES; side++) {
         combatValue = 0;
         for (long i = 0; i < combatManager::MAX_COMBAT_ARMIES; i++) {
             army* sideArmy = &Armies[side][i];
@@ -613,7 +613,7 @@ MAC_ADDRESS(0x020b94, 0x2b4)
 void combatManager::find_move_order(std::vector<army*>* result)
 {
     std::vector<army*> order;
-    for (long side = 0; side < 2; side++) {
+    for (long side = 0; side < NUM_SIDES; side++) {
         for (long i = 0; i < numArmies[side]; i++) {
             army* currentArmy = &Armies[side][i];
             if (currentArmy->armyType == eCreatureArrowTower)
@@ -1322,10 +1322,10 @@ DC_ADDRESS(0x025df8, 0x214)
 MAC_ADDRESS(0x0229c4, 0x28c)
 bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 {
-    long totalValue[2];
-    long shooterValue[2];
+    long totalValue[NUM_SIDES];
+    long shooterValue[NUM_SIDES];
 
-    for (long side = 0; side < 2; side++) {
+    for (long side = 0; side < NUM_SIDES; side++) {
         shooterValue[side] = 0;
         totalValue[side] = 0;
         const army* stack = Armies[side];

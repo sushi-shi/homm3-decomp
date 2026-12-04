@@ -1135,7 +1135,8 @@ void army::range_attack(army* armyToAttack)
                 x + spr->GetWidth() / 2,
                 y + spr->GetHeight() / 2, true, true, true);
             for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
-                gpCombatManager->DrawFrame(false, false, false, 50, true, true);
+                gpCombatManager->DrawFrame(false, false, false,
+                    combatManager::BASE_COMBAT_ANIMATION_PERIOD, true, true);
                 gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
                 gpCombatManager->UpdateCombatArea();
             }
@@ -1477,7 +1478,7 @@ void army::do_fire_shield(long damage)
     gpCombatManager->ResetLimitCreature();
     // Direct side read: DC DoFireShield has no get_owning_side call.
     gpCombatManager->MarkCreatureEffect(group, index);
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
         a = &gpCombatManager->Armies[side][0];
         for (i = gpCombatManager->numArmies[side]; i-- > 0; a++) {
             if (a->show_fire_shield) {
@@ -1486,7 +1487,7 @@ void army::do_fire_shield(long damage)
             }
         }
     }
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
         a = &gpCombatManager->Armies[side][0];
         for (i = gpCombatManager->numArmies[side]; i-- > 0; a++)
             a->show_fire_shield = 0;
@@ -3269,7 +3270,7 @@ void army::get_berserk_targets(std::vector<army*>& armies) const
         canShootTarget = 0;
         gpSearchArray->SeedCombatPosition(this, -1, 127, false, -1);
     }
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
         target = gpCombatManager->Armies[side];
         long count = gpCombatManager->numArmies[side];
         for (; count-- > 0; target++) {

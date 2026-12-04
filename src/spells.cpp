@@ -261,7 +261,7 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
     std::vector<army*> targets;
     unsigned char changed = 0;
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
         army* thisArmy = gpCombatManager->Armies[side];
         for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
@@ -1408,7 +1408,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 break;
             ResetLimitCreature();
             int side;
-            for (side = 0; side < 2; ++side) {
+            for (side = 0; side < NUM_SIDES; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index]) {
                         Armies[side][index].sMonInfo.attributes |= creatureRedColoring;
@@ -1420,7 +1420,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
             int frame;
             for (frame = 0; frame < 10; ++frame) {
-                for (side = 0; side < 2; ++side) {
+                for (side = 0; side < NUM_SIDES; ++side) {
                     for (int index = 0; index < numArmies[side]; ++index) {
                         if (ArmyEffected[side][index])
                             Armies[side][index].PaletteEffect = frame * 0.1;
@@ -1429,7 +1429,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 DrawFrame(true, true, false, 100, true, true);
             }
             for (frame = 10; frame > 0; --frame) {
-                for (side = 0; side < 2; ++side) {
+                for (side = 0; side < NUM_SIDES; ++side) {
                     for (int index = 0; index < numArmies[side]; ++index) {
                         if (ArmyEffected[side][index])
                             Armies[side][index].PaletteEffect = frame * 0.1;
@@ -1437,7 +1437,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 }
                 DrawFrame(true, true, false, 100, true, true);
             }
-            for (side = 0; side < 2; ++side) {
+            for (side = 0; side < NUM_SIDES; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index])
                         Armies[side][index].sMonInfo.attributes &= ~creatureRedColoring;
@@ -1476,7 +1476,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowSpellMessage(isMonsterSpell, spellId, target);
         } else {
             ClearEffects();
-            for (int side = 0; side < 2; ++side) {
+            for (int side = 0; side < NUM_SIDES; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     // DC this_army is army& in the lexical scope at
                     // 0x151080..0x1510e2, spells.cpp:1452.
@@ -1758,7 +1758,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // after both successful casts and ShowSpellCastFailure. Complete's
     // +0x2228 walk proves the four surviving reset stores and omits two
     // older Dreamcast-only animation flags.
-    for (int side = 0; side < 2; ++side) {
+    for (int side = 0; side < NUM_SIDES; ++side) {
         for (int index = 0; index < numArmies[side]; ++index) {
             army* currentArmy = &Armies[side][index];
             currentArmy->bSomeUnitsDamaged = 0;
@@ -1797,7 +1797,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         int numFamiliars = 0;
         // Both row scans use the opposing side's count (DC line 1760,
         // retail +0x2382), even though the army row advances separately.
-        for (int side = 0; side < 2; ++side) {
+        for (int side = 0; side < NUM_SIDES; ++side) {
             for (int index = 0; index < numArmies[otherSide]; ++index) {
                 army* currentArmy = &Armies[side][index];
                 if (currentArmy->armyType == eCreatureFamiliar
@@ -2031,7 +2031,7 @@ DC_ADDRESS(0x152484, 0xd4)
 MAC_ADDRESS(0x193750, 0x90)
 static void clear_area_highlights()
 {
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
         army* thisArmy = gpCombatManager->Armies[side];
         for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
@@ -2902,7 +2902,7 @@ void combatManager::Armageddon(int level, int power)
     damageDone = 0;
 
     int side;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (i = 0; i < numArmies[side]; i++) {
             if (SpellCastWorks(eSpellArmageddon, currControl,
                                &Armies[side][i], false, 0)) {
@@ -2926,7 +2926,7 @@ void combatManager::Armageddon(int level, int power)
         // Every stack the spell landed on drops into its wince or its
         // death sequence, and the animation runs for however many frames
         // the LONGEST of them needs - the fire sheet included.
-        for (int side = 0; side < 2; side++) {
+        for (int side = 0; side < NUM_SIDES; side++) {
             for (i = 0; i < numArmies[side]; i++) {
                 army* currentArmy = &Armies[side][i];
                 if (ArmyEffected[side][i]) {
@@ -2955,7 +2955,7 @@ void combatManager::Armageddon(int level, int power)
         const int xtiles = (twidth + 799) / twidth;
         const int ytiles = (theight + 599) / theight;
         for (int frame = 0; frame < maxFrames; frame++) {
-            for (int side = 0; side < 2; side++) {
+            for (int side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
                     army* currentArmy = &Armies[side][i];
                     if (ArmyEffected[side][i]) {
@@ -2993,7 +2993,7 @@ void combatManager::Armageddon(int level, int power)
         }
     }
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (i = 0; i < numArmies[side]; i++)
             Armies[side][i].bShowPowEffect = 0;
     }
@@ -3001,7 +3001,7 @@ void combatManager::Armageddon(int level, int power)
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
     unsigned char deaths = 0;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (i = 0; i < numArmies[side]; i++) {
             army* currentArmy = &Armies[side][i];
             if (ArmyEffected[side][i] && currentArmy->numTroops == 0) {
@@ -3592,7 +3592,7 @@ int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
     int bestIndex = -1;
     int curX = lastTargetArmy->MidX();
     int curY = lastTargetArmy->MidY();
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int i = 0; i < numArmies[side]; i++) {
             army* target = &Armies[side][i];
             if (ArmyEffected[side][i])
@@ -3716,7 +3716,7 @@ void combatManager::ChainLightning(int index, int level, int power)
         }
     }
 
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int i = 0; i < numArmies[side]; i++)
             Armies[side][i].bShowPowEffect = ArmyEffected[side][i];
     }
@@ -3753,7 +3753,7 @@ void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell
                                           long creatureSpell)
 {
     ClearEffects();
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int i = 0; i < numArmies[side]; i++) {
             if (Armies[side][i].get_spell_time(eSpellHypnotize))
                 continue;
@@ -3804,7 +3804,7 @@ void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell
 VA(0x005a67c0, 0x4AC)
 DC_ADDRESS(0x155b28, 0x3e2)
 MAC_ADDRESS(0x1976b8, 0x588)  // order-map+arity
-void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
+void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES],
                                   int spellEffect, bool bShowWince)
 {
     int frames;
@@ -3815,7 +3815,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
         else
             frames = 0;
         int side;
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (int i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (bEffected[side][i] && gCurLoadedSpellIcon)
@@ -3834,7 +3834,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
                 }
             }
         }
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (int i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (bShowWince && bEffected[side][i]) {
@@ -3854,7 +3854,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
         }
         playImmEffect(akSpellEffectTraits[spellEffect].m_immName, 1);
         for (int frame = 0; frame < frames; frame++) {
-            for (int side = 0; side < 2; side++) {
+            for (int side = 0; side < NUM_SIDES; side++) {
                 for (int i = 0; i < numArmies[side]; i++) {
                     army& stack = Armies[side][i];
                     if (bShowWince && bEffected[side][i]) {
@@ -3874,7 +3874,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
             }
             DrawFrame(true, false, false, 100, true, true);
         }
-        for (side = 0; side < 2; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (int i = 0; i < numArmies[side]; i++)
                 Armies[side][i].bShowPowEffect = 0;
         }
@@ -3883,7 +3883,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
     int anyDied = 0;
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int i = 0; i < numArmies[side]; i++) {
             army& stack = Armies[side][i];
             if (bEffected[side][i] && stack.numTroops == 0) {
@@ -3976,7 +3976,7 @@ void combatManager::MirrorImage(int targetIndex, int level)
                         for (int frame = 0; frame < 16; frame++) {
                             mirror->xSpecialMod = dx * (16 - frame) / 16;
                             mirror->ySpecialMod = dy * (16 - frame) / 16;
-                            DrawFrame(true, true, false, 50, true, true);
+                            DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
                         }
                         mirror->xSpecialMod = 0;
                         mirror->ySpecialMod = 0;

@@ -928,7 +928,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpWindowManager->ConvertToHover(msg);
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-            lastCellIndex = -1;
+            lastCellIndex = INVALID_HEX_INDEX;
             lastCommand = -99;
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -937,7 +937,7 @@ int combatManager::ProcessCombatMsg(message& msg)
         // an unchanged real cell from the unchanged -1 sentinel. The
         // sentinel still refreshes command state; only information-window
         // updates require a changed cell.
-        if (gridIndex == lastCellIndex && gridIndex != -1) {
+        if (gridIndex == lastCellIndex && gridIndex != INVALID_HEX_INDEX) {
             if (combatCommand == SELECT_ATTACK)
                 pointerChanged = CheckSetMouseDirection(mouseX, mouseY,
                                                         gridIndex);
@@ -1151,7 +1151,7 @@ void combatManager::ResetRound()
     bSomeCreaturesVanish = 0;
     CastleAttackDone = 0;
 
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         DohPlayedThisRound[side] = 0;
         YeahPlayedThisRound[side] = 0;
         PlayDoh[side] = 0;
@@ -1202,15 +1202,15 @@ void combatManager::auto_resolve_combat()
                         armyGroup& attacking_army, armyGroup& defending_army,
                         const town* defending_town, NewmapCell* cell);
 
-    armyGroup localArmies[2];
+    armyGroup localArmies[NUM_SIDES];
     int side;
-    for (side = 0; side < 2; side++)
+    for (side = 0; side < NUM_SIDES; side++)
         localArmies[side] = *ArmyGroups[side];
 
     AI_auto_combat(Heroes[0], Heroes[1], localArmies[0], localArmies[1],
                    combatTown, EventCell);
 
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->numTroops > 0
@@ -1713,7 +1713,7 @@ void combatManager::DoVictory(int winningGroup)
             Heroes[1]->remove_artifact(eArtifactHolyGrail);
     }
 
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         int survivingTroops = 0;
         int lastAliveSlot = -1;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
@@ -2125,7 +2125,7 @@ DC_ADDRESS(0x06f198, 0x45c)
 MAC_ADDRESS(0x08674c, 0x5ac)  // exhaustive command order-map + body MAC_ABSTRACTION_FROM(tokens1:839c88458f96,27.4105): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void combatManager::GetControl()
 {
-    lastCellIndex = -1;
+    lastCellIndex = INVALID_HEX_INDEX;
     lastCommand = -99;
 
     if (!autoCombatOn && !gbGoSolo)
@@ -2260,7 +2260,7 @@ void combatManager::ResetMouse()
 
     if (gbThisNetHasControl && iPlayer[currControl] >= 0
             && gpGame->IsHuman(iPlayer[currControl])) {
-        lastCellIndex = -1;
+        lastCellIndex = INVALID_HEX_INDEX;
         if (mainWindow)
             mainWindow->ClearCombatMessages();
         gpInputManager->ForceMouseMove();
@@ -2602,7 +2602,7 @@ MAC_ADDRESS(0x087d0c, 0x164)
 void combatManager::ResetCyclingCreatures()
 {
     int cyclingCreatures = 0;
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (!stack->Is(creatureImmobilized)
@@ -2615,7 +2615,7 @@ void combatManager::ResetCyclingCreatures()
 
     if (cyclingCreatures) {
         ComputeMaxExtent();
-        for (int side = 0; side < 2; side++) {
+        for (int side = 0; side < NUM_SIDES; side++) {
             for (int slot = 0; slot < numArmies[side]; slot++) {
                 army* stack = &Armies[side][slot];
                 if (!stack->Is(creatureImmobilized)) {
@@ -2640,7 +2640,7 @@ void combatManager::ResetCycleTimers()
     cmbtHeroLastFidgetTime[0] = now;
     cmbtHeroLastFidgetTime[1] = now;
 
-    for (int side = 0; side < 2; side++) {
+    for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->sMonFrameInfo.iFidgetFrequency > 51) {
