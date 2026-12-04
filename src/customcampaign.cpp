@@ -1887,18 +1887,14 @@ bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 // A named proxy in the shared readPackedBits changes the nested code generation
 // in all three expansions (87.4222 -> 89.4456); the proxy-call boundary itself
 // remains unfinished.
-// Native Mac +0x28/+0x40 addresses distinct byte locals (SP+0x3d/0x3c).
-// The shared-buffer spelling aliases these fields; keep their independent
-// read lifetimes. A readValue-return wrapper retains two extra Mac calls.
+// Mac 0x93ec8/0x93ee0 gives each byte its own slot (SP+0x3d/0x3c).
+// The value readers end those lifetimes before the subtitle temporary at
+// SP+0x40. Direct stream or reference reads put that string at SP+0x38.
 MAC_ADDRESS(0x093ea0, 0xa8)
 void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
 {
-    unsigned char video;
-    infile->read(&video, sizeof(video));
-    m_video = video;
-    unsigned char audio;
-    infile->read(&audio, sizeof(audio));
-    m_audio = audio;
+    m_video = readValue<unsigned char>(infile);
+    m_audio = readValue<unsigned char>(infile);
     m_subtitles = readLengthPrefixedString(infile);
 }
 
