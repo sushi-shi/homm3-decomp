@@ -368,11 +368,13 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   - `CChatManager::playChatSample` passed `AIL_SAMPLE_PLAYING` to
     `getSampleInfo`, whose argument is the operation
     `SAMPLE_INFO_PLAYING`. Both are 4.
-  - Using the Mss.h macros directly drops three exact `winmgr` functions
-    to 99.97% (the header's declaration count), so the enums stay.
 - **Changed:** `AIL_SAMPLE_DONE` and `AIL_SAMPLE_STOPPED`, all
   enumerators bound to the Mss.h macros; `SAMPLE_INFO_PLAYING` in the
-  chat call.
+  chat call. Lane RF (2026-12-04) then retired the copies: the status
+  tests spell Mss.h's `SMP_DONE`, `SMP_PLAYING` and `SMP_STOPPED`. The
+  copies had stayed because dropping them moved three exact `winmgr`
+  functions (their tokens unchanged) to 99.97%, a declaration-count
+  effect, not a reason to keep a copy of an SDK domain.
 
 ### The volume and modify-sample codes
 - **Old reading:** `VOLUME_TYPE_100`/`VOLUME_TYPE_101` and

@@ -56,22 +56,6 @@ SAMPLE2 LoadPlaySample(const char* cSampleName);
 void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
 void launch_sample(const char* sample_name, int max_time, int channel);
 
-// AIL_sample_status's return domain: Miles' SAMPLE.status flags (Mss.h,
-// vendor/miles-5.0e). The values are Mss.h's SMP_DONE (2, finished or
-// never started - MemorySample reuses such a slot), SMP_PLAYING (4) and
-// SMP_STOPPED (8, the state PauseSamples leaves and ResumeSamples
-// resumes); the names follow them.
-enum EAilSampleStatus {
-    AIL_SAMPLE_DONE = SMP_DONE,
-    AIL_SAMPLE_PLAYING = SMP_PLAYING,
-    AIL_SAMPLE_STOPPED = SMP_STOPPED
-};
-
-// AIL_stream_status returns the same flags.
-enum EAilStreamStatus {
-    AIL_STREAM_PLAYING = SMP_PLAYING
-};
-
 // The sample channel domain. PROVEN extent: the range table at
 // 0x684ab8 holds exactly four rows, and MemorySample's "no free slot"
 // path compares sample::memSample.memCindex against 4 - one past the last

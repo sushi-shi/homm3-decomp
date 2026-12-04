@@ -2578,7 +2578,7 @@ void TCampaignBrief::MapTextStruct::play()
                         speechEnd = GameTime::Get();
                 }
             } else if (music && AIL_stream_status(MP3stream)
-                                    != AIL_STREAM_PLAYING) {
+                                    != SMP_PLAYING) {
                 gConfig.musicOn /= 2;
                 gpSoundManager->StartMP3(music, 0, 1);
                 mp3Started = 1;

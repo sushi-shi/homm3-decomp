@@ -626,8 +626,6 @@ include/singleselectionwindow.h:CNetPlayerHandler::<MAX_PLAYERS>	MAX_PLAYERS=8	r
 include/slider.h:slider::EGraphics	BROWN=0;BLUE=1	canonical	include/slider.h:slider::EGraphics		Dreamcast CodeView enum slider::EGraphics: all 2 members by name and value. The native owner of this domain.
 include/smackmgr.h:EVideoId	VIDEO_ID_FIRST_TABLED=28;VIDEO_ID_OVERLAY_BLIT=29;VIDEO_ID_STATE_GATED=33;VIDEO_ID_PAGE_TURN_LEFT=36;VIDEO_ID_PAGE_TURN_RIGHT=37;VIDEO_ID_PROGRESS_BAR=63	retain	include/smackmgr.h:EVideoId		Video ids with special handling in smackmgr: own.
 include/smackmgr.h:EVideoPixelFormat	VIDEO_PIXEL_FORMAT_RGB565=6	retain	include/smackmgr.h:EVideoPixelFormat		Smacker blit format 6 (565): own.
-include/soundmgr.h:EAilSampleStatus	AIL_SAMPLE_DONE=2;AIL_SAMPLE_PLAYING=4;AIL_SAMPLE_STOPPED=8	retain	include/soundmgr.h:EAilSampleStatus		Miles AIL_sample_status values, bound to Mss.h's SMP_DONE/SMP_PLAYING/SMP_STOPPED: SDK constants, own.
-include/soundmgr.h:EAilStreamStatus	AIL_STREAM_PLAYING=4	retain	include/soundmgr.h:EAilStreamStatus		Miles AIL_stream_status playing (SMP_PLAYING): SDK constant, own.
 include/soundmgr.h:ESoundChannel	SOUND_CHANNEL_COUNT=4	retain	include/soundmgr.h:ESoundChannel		The four sound channels: own.
 include/soundmgr.h:ESoundBitsPerSample	SOUND_BITS_PER_SAMPLE_8=8;SOUND_BITS_PER_SAMPLE_16=16	retain	include/soundmgr.h:ESoundBitsPerSample		g_soundBitsPerSample: own.
 include/soundmgr.h:EVolumeType	VOLUME_TYPE_SOUND=100;VOLUME_TYPE_MUSIC=101	retain	include/soundmgr.h:EVolumeType		ConvertVolume volume type: 100 sound, 101 music (HoMM2 descendant). No native roster.

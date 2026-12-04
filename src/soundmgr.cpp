@@ -310,7 +310,7 @@ void soundManager::resumeSamples()
         return;
     EnterCriticalSection(&section_sound_call);
     for (int i = 0; i < m_sampleNum; i++)
-        if (g_sampleWasPlaying[i] && AIL_sample_status(m_sampleHandles[i]) == AIL_SAMPLE_STOPPED)
+        if (g_sampleWasPlaying[i] && AIL_sample_status(m_sampleHandles[i]) == SMP_STOPPED)
             AIL_resume_sample(m_sampleHandles[i]);
     LeaveCriticalSection(&section_sound_call);
     memset(g_sampleWasPlaying, 0, sizeof(g_sampleWasPlaying));
@@ -451,7 +451,7 @@ int soundManager::getSampleInfo(ds_memsample* inSample, short operation)
         result = AIL_sample_volume(inSample);
         break;
     case SAMPLE_INFO_PLAYING:
-        result = AIL_sample_status(inSample) == AIL_SAMPLE_PLAYING;
+        result = AIL_sample_status(inSample) == SMP_PLAYING;
         break;
     }
     LeaveCriticalSection(&section_sound_call);
@@ -512,7 +512,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
         EnterCriticalSection(&section_sound_call);
         int slot = range->m_first;
         while (slot < range->m_last) {
-            if (AIL_sample_status(m_sampleHandles[slot]) == AIL_SAMPLE_DONE)
+            if (AIL_sample_status(m_sampleHandles[slot]) == SMP_DONE)
                 break;
             slot++;
         }
@@ -828,7 +828,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, unsigned char b
             EnterCriticalSection(&section_sound_call);
             int streamStatus = AIL_stream_status(MP3stream);
             LeaveCriticalSection(&section_sound_call);
-            if (streamStatus == AIL_STREAM_PLAYING)
+            if (streamStatus == SMP_PLAYING)
                 return;
             if (bStopSamples)
                 StopAllSamples(1);
@@ -859,7 +859,7 @@ void soundManager::StopMP3()
 {
     EnterCriticalSection(&section_MP3_change);
     EnterCriticalSection(&section_sound_call);
-    if (MP3stream && AIL_stream_status(MP3stream) == AIL_STREAM_PLAYING) {
+    if (MP3stream && AIL_stream_status(MP3stream) == SMP_PLAYING) {
         AIL_serve();
         Sleep(5);
         if (!g_shutDownDone)

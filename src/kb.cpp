@@ -888,7 +888,7 @@ void LostGame()
         // Complete calls the Miles stream-status import here (Mac calls
         // MusicPlaying).
         status = AIL_stream_status(MP3stream);
-    } while (MP3stream && !done && status == AIL_STREAM_PLAYING);
+    } while (MP3stream && !done && status == SMP_PLAYING);
 }
 
 // Complete's front-end keeps these process globals beside the multiplayer
