@@ -40,6 +40,8 @@ int LODFile::GetFileSize()
 // Loki h3maped 0x08196628 writes a default header and reserves 10,000
 // directory records. Its body stands between GetFileSize and getDataPtr.
 // Complete's CRT loads ftell and fopen before the comparison routine.
+// Dreamcast's LODFile record declares create (type 0x46a5) and emits no body.
+// @dc-unemitted-body: 0x46a5 loki:0x08196628 create__7LODFilePCc
 int LODFile::create(const char* filename)
 {
     if (opened)
@@ -170,6 +172,9 @@ char* LODFile::getErrorString(int LODErr)
 // Loki h3maped 0x08196b34. Complete pulls zlib's compress.obj before
 // uncompr.obj. The archive writer can reuse an existing entry's file
 // extent and stores incompressible data without a compression header.
+// Dreamcast's LODFile record declares addItem (type 0x46ab) and emits no
+// body; Loki's mangled name gives the last formal as bool (`b`).
+// @dc-unemitted-body: 0x46ab loki:0x08196b34 addItem__7LODFileR8LODEntryPvib
 int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem)
 {
     if (!opened)

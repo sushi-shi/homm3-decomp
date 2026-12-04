@@ -1466,5 +1466,195 @@ class CollectInstanceTest(unittest.TestCase):
         self.assertIn("'Owner<Town::Building>::~Owner' resolves to", errors[0])
 
 
+class UnemittedBodyTest(unittest.TestCase):
+    """An out-of-line body of a member Dreamcast declares and never emits."""
+
+    NATIVE = 'loki:0x08196b34 addItem__6WidgetR5EntryPvib'
+
+    def fixture(self):
+        from dataclasses import replace
+        d = Definition('src/widget.cpp', 40, 400, 420, 'Widget::addItem',
+                       'int (Entry &, void *, int, bool)', 4, True, False, None, '',
+                       argument_types=('Entry &', 'void *', 'int', 'bool'),
+                       return_type='int', unemitted_body_type=0x1234,
+                       unemitted_body_native=self.NATIVE)
+        declaration = Origin('', 'Widget::addItem', 0, 4, '', '',
+                             ('Entry &', 'void *', 'int', 'unsigned char'),
+                             declaration_only=True, type_index=0x1234, return_type='int')
+        located = Origin('widget.cpp', 'Widget::open', 30, 1, 'widget.obj', '0x1000',
+                         ('const char *',), return_type='int')
+        return replace, d, declaration, located
+
+    def test_reviewed_body_needs_no_line_and_makes_no_order_claim(self):
+        replace, d, declaration, located = self.fixture()
+        self.assertEqual(compare([d], [declaration, located], {}, {}),
+                         ([], {'reviewed_unemitted': 1}))
+        # It stands ahead of a body the roster places first: no ORDER entry.
+        opened = Definition('src/widget.cpp', 60, 600, 620, 'Widget::open',
+                            'int (const char *)', 1, True, False, None, '',
+                            argument_types=('const char *',), return_type='int')
+        closed = replace(opened, line=80, offset=800, end=820, name='Widget::close')
+        errors, counts = compare(
+            [opened, replace(d, line=70, offset=700, end=720), closed],
+            [declaration, located, replace(located, name='Widget::close', line=20)], {}, {})
+        self.assertEqual([e for e in errors if not e.startswith('ORDER src/widget.cpp:80 ')], [])
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(counts['reviewed_unemitted'], 1)
+
+    def test_class_must_have_located_procedures_in_the_same_source(self):
+        replace, d, declaration, located = self.fixture()
+        for origins in ([declaration],
+                        [declaration, replace(located, file='gadget.cpp')],
+                        [declaration, replace(located, name='Gadget::open')],
+                        [declaration, replace(located, generated=True)],
+                        [declaration, replace(located, declaration_only=True, file='', line=0)],
+                        [declaration, replace(located, name="Widget::`scalar deleting destructor'")]):
+            errors, _ = compare([d], origins, {}, {})
+            self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors), origins)
+        # The body itself must stand in that source, out of line.
+        for bad in (replace(d, file='src/gadget.cpp'), replace(d, file='include/widget.h'),
+                    replace(d, inline=True), replace(d, class_offset=1),
+                    replace(d, member=False), replace(d, template=True)):
+            errors, _ = compare([bad], [declaration, located], {}, {})
+            self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors), bad)
+
+    def test_interface_must_be_the_declared_one(self):
+        replace, d, declaration, located = self.fixture()
+        for bad in (replace(d, unemitted_body_type=0x5678),
+                    replace(d, return_type='long'), replace(d, const=True),
+                    replace(d, argument_types=('Entry &', 'void *', 'long', 'bool')),
+                    replace(d, argument_types=('Entry &', 'void *', 'bool'), parameters=3),
+                    replace(d, variadic=True)):
+            errors, _ = compare([bad], [declaration, located], {}, {})
+            self.assertTrue(errors, bad)
+        for other in (replace(declaration, return_type=''), replace(declaration, const=True),
+                      replace(declaration, argument_types=None),
+                      replace(declaration, name='Widget::other')):
+            self.assertTrue(compare([d], [other, located], {}, {})[0], other)
+        # A located procedure or a second declaration is not an unemitted body.
+        emitted = replace(declaration, declaration_only=False, file='widget.cpp',
+                          line=50, module='widget.obj', offset='0x2000')
+        self.assertTrue(any(e.startswith('UNEMITTED_BODY ')
+                            for e in compare([d], [emitted, located], {}, {})[0]))
+        self.assertTrue(compare([d], [declaration, replace(declaration, type_index=0x5678),
+                                      located], {}, {})[0])
+
+    def test_lowered_bool_needs_the_native_symbol_to_say_bool(self):
+        replace, d, declaration, located = self.fixture()
+        for native in ('loki:0x08196b34 addItem__6WidgetR5EntryPviUc',   # unsigned char
+                       'loki:0x08196b34 addItem__6WidgetR5EntryPvii',    # int
+                       'loki:0x08196b34 addItem__6WidgetR5EntryPvbi',    # bool elsewhere
+                       'loki:0x08196b34 addItem__6WidgetR5EntryPviPb'):  # pointer to bool
+            errors, _ = compare([replace(d, unemitted_body_native=native)],
+                                [declaration, located], {}, {})
+            self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors), native)
+        # The allowance is that one primitive, in that direction, for a parameter.
+        plain = replace(d, argument_types=('Entry &', 'void *', 'int', 'unsigned char'),
+                        unemitted_body_native='loki:0x08196b34 addItem__6WidgetR5EntryPviUc')
+        self.assertEqual(compare([plain], [declaration, located], {}, {})[0], [])
+        self.assertTrue(compare(
+            [plain], [replace(declaration, argument_types=('Entry &', 'void *', 'int', 'bool')),
+                      located], {}, {})[0])
+        self.assertTrue(compare(
+            [replace(d, argument_types=('Entry &', 'void *', 'bool', 'bool'))],
+            [replace(declaration,
+                     argument_types=('Entry &', 'void *', 'unsigned char', 'unsigned char')),
+             located], {}, {})[0])
+        self.assertTrue(compare([replace(d, return_type='bool')],
+                                [replace(declaration, return_type='unsigned char'), located],
+                                {}, {})[0])
+
+    def test_cited_native_symbol_must_name_the_same_member(self):
+        from homm3.match.source_ownership import gnu2_member
+        replace, d, declaration, located = self.fixture()
+        self.assertEqual(gnu2_member('addItem__6WidgetR5EntryPvib'),
+                         ('addItem', 'Widget', False,
+                          (('R', 'Entry'), ('P', 'void'), ('', 'int'), ('', 'bool'))))
+        self.assertEqual(gnu2_member('create__7LODFilePCc'),
+                         ('create', 'LODFile', False, (('PC', 'char'),)))
+        self.assertEqual(gnu2_member('size__CQ25Outer5Innerv'),
+                         ('size', 'Outer::Inner', True, ()))
+        for unread in ('', 'addItem', '__6Widget', '_._6Widget', 'addItem__6Widget',
+                       'addItem__6Widgetiv', 'addItem__6Widgetie', 'addItem__9Widgeti',
+                       'addItem__6WidgetT1', 'addItem__6WidgetPFi_v', 'addItem__6WidgetA4_i',
+                       'addItem__t6Widget1Zii', 'addItem__Q16Widgeti', 'addItem__6WidgetiP'):
+            self.assertIsNone(gnu2_member(unread), unread)
+        for native in ('', 'loki:0x08196b34',
+                       'loki:0x08196b34 create__6WidgetR5EntryPvib',     # another member
+                       'loki:0x08196b34 addItem__6GadgetR5EntryPvib',    # another class
+                       'loki:0x08196b34 addItem__C6WidgetR5EntryPvib',   # const member
+                       'loki:0x08196b34 addItem__6WidgetR5EntryPvi',     # another arity
+                       'loki:0x08196b34 addItem__6WidgetR5EntryPvibe'):  # unread symbol
+            errors, _ = compare([replace(d, unemitted_body_native=native)],
+                                [declaration, located], {}, {})
+            self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors), native)
+        # The citation is required on its own, not only as the bool witness.
+        plain = replace(d, argument_types=('Entry &', 'void *', 'int', 'unsigned char'))
+        for native, admitted in (('loki:0x08196b34 addItem__6WidgetR5EntryPviUc', True),
+                                 ('loki:0x08196b34 create__6WidgetR5EntryPviUc', False),
+                                 ('loki:0x08196b34 addItem__6GadgetR5EntryPviUc', False),
+                                 ('loki:0x08196b34 addItem__6WidgetR5EntryPvi', False),
+                                 ('loki:0x08196b34 addItem__6WidgetR5EntryPviUce', False),
+                                 ('', False)):
+            errors, _ = compare([replace(plain, unemitted_body_native=native)],
+                                [declaration, located], {}, {})
+            self.assertEqual(not errors, admitted, native)
+
+    def test_review_cannot_join_another_claim_or_duplicate_a_body(self):
+        replace, d, declaration, located = self.fixture()
+        for bad in (replace(d, declaration_only_type=0x1234), replace(d, dc_offset='0x1000'),
+                    replace(d, dc_addresses=((0x1000, 4),))):
+            self.assertTrue(compare([bad], [declaration, located], {}, {})[0], bad)
+        errors, counts = compare([d, replace(d, offset=900)], [declaration, located], {}, {})
+        self.assertTrue(any(e.startswith('DUPLICATE ') for e in errors))
+        self.assertEqual(counts['duplicate'], 1)
+        # The header route and this one share the declaration.
+        exact = replace(declaration, argument_types=('Entry &', 'void *', 'int', 'bool'))
+        header = replace(d, file='include/widget.h', inline=True, class_offset=1,
+                         unemitted_body_type=0, unemitted_body_native='',
+                         declaration_only_type=0x1234)
+        errors, _ = compare([header, d], [exact, located], {}, {})
+        self.assertTrue(any(e.startswith('DUPLICATE ') for e in errors))
+        # A Windows-only row still cannot stand in for the review.
+        bare = replace(d, unemitted_body_type=0, unemitted_body_native='')
+        errors, _ = compare([bare], [exact, located], {},
+                            {(bare.file, bare.name, bare.signature): 'No emitted procedure'})
+        self.assertTrue(any('hides a CodeView counterpart' in e for e in errors))
+
+    def test_annotation_requires_type_native_address_and_symbol(self):
+        from homm3.match.source_ownership import scan_unit, unemitted_body_hint
+        good = '// @dc-unemitted-body: 0x1234 loki:0x08196628 create__6WidgetPCc\n'
+        self.assertEqual(unemitted_body_hint(good, len(good)),
+                         (0x1234, 'loki:0x08196628 create__6WidgetPCc', False))
+        self.assertEqual(unemitted_body_hint('// no annotation\n', 17), (0, '', False))
+        for bad in (good + good, '// @dc-unemitted-body: 0x1234\n',
+                    '// @dc-unemitted-body: 0x1234 loki:0x08196628\n',
+                    '// @dc-unemitted-body: 0x1234 create__6WidgetPCc\n',
+                    '// @dc-unemitted-body: 0x1234 mac:0x08196628 create__6WidgetPCc\n',
+                    '// @dc-unemitted-body: 0x1234 loki:0x8196628 create__6WidgetPCc\n',
+                    '// @dc-unemitted-body: loki:0x08196628 create__6WidgetPCc\n',
+                    '// @dc-unemitted-body: 0x1234 loki:0x08196628 create__6WidgetPCc order 3\n'):
+            self.assertTrue(unemitted_body_hint(bad, len(bad))[2], bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parsing_project(root)
+            (root / 'src').mkdir()
+            (root / 'src/widget.cpp').write_text(
+                'struct Widget { int create(const char* name); };\n'
+                + good + 'int Widget::create(const char* name) { return 0; }\n')
+            definitions, errors, _ = scan_unit({'source': 'src/widget.cpp'}, root)
+            self.assertEqual(errors, [])
+            self.assertEqual((definitions[0].unemitted_body_type,
+                              definitions[0].unemitted_body_native),
+                             (0x1234, 'loki:0x08196628 create__6WidgetPCc'))
+            self.assertIsNone(definitions[0].class_offset)
+            (root / 'src/widget.cpp').write_text(
+                'struct Widget { int create(const char* name); };\n'
+                '// @dc-unemitted-body: 0x1234\n'
+                'int Widget::create(const char* name) { return 0; }\n')
+            _, errors, _ = scan_unit({'source': 'src/widget.cpp'}, root)
+            self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors))
+
+
 if __name__ == '__main__':
     unittest.main()

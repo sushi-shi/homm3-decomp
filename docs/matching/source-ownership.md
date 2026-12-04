@@ -262,6 +262,44 @@ exact reviewed `win_only.tsv` entry can also document that the body's DC
 owner/order is unknown. Such an entry must state that evidence limit; it is not
 proof of Windows-only semantics and cannot waive a conflicting signature or an
 available procedure origin.
+
+An out-of-line member that the Dreamcast class record declares and the image
+never emits (its linker dropped the unreferenced body) has its own reviewed
+binding. Attach it immediately above the definition, with the evidence comment:
+
+```cpp
+// Loki h3maped 0x08196628 writes a default header and reserves 10,000
+// directory records. Its body stands between GetFileSize and getDataPtr.
+// @dc-unemitted-body: 0x46a5 loki:0x08196628 create__7LODFilePCc
+int LODFile::create(const char* filename)
+```
+
+The first value is the exact CodeView field-list function type. The second
+cites the native body that evidences the definition: the Loki editor's address
+and its g++ 2.95 mangled symbol. The gate admits the body only when all of
+these hold:
+
+1. The Dreamcast roster locates written procedures of that class in the very
+   source that holds the definition (deleting destructors and other compiler
+   emissions do not count), and the definition is an ordinary non-inline,
+   non-template member defined out of line there.
+2. Name, field-list type, formal types, constness and return type are the
+   declared ones. CodeView primitive `0x20` reads `unsigned char` for a lowered
+   `bool`; that one difference is accepted for a parameter, and only where the
+   cited symbol's own parameter is `b`. A return type has no such witness and
+   must agree as written.
+3. The cited symbol names the same operation, class, constness and arity. The
+   reader takes ordinary named members with builtin, class and enum parameters
+   behind pointer, reference, const and sign modifiers; any other symbol is
+   unread and proves nothing.
+4. The body has no line, so it joins no source-order comparison and may not
+   carry `DC_ADDRESS`, `@dc-inline-origin` or `@dc-declaration-only`.
+
+One declaration binds one body across this route and `@dc-declaration-only`.
+As there, an exact `win_only.tsv` row stating the evidence limit accounts for
+the body in the inventory; the row alone still "hides a CodeView counterpart".
+The route cannot bind a declaration that has a procedure or a recovered inline
+row, and a missing or malformed annotation leaves the `UNLOCATED` finding.
 For example, the `TAutoArrayPtr<char>` and `TResourcePtr<TTextResource>` copy
 constructors have distinct ordinary field-list declarations, while only their
 pointer constructors have procedure records. Their unused, guessed transfer

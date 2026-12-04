@@ -71,6 +71,11 @@ class Definition:
     # The nearest enclosing class template's parameter names (T for
     # TResourcePtr<T>::release), which CodeView spells as the instantiation.
     template_parameters: tuple[str, ...] = ()
+    # `// @dc-unemitted-body: 0xTYPE loki:0xADDRESS mangled`: an out-of-line
+    # body of a member the Dreamcast class record declares and never emits,
+    # with the native symbol that evidences the definition.
+    unemitted_body_type: int = 0
+    unemitted_body_native: str = ""
 
 
 def claimed_only_elsewhere(definition: Definition) -> bool:
@@ -416,6 +421,85 @@ def declaration_only_hint(raw: str | LineIndex, start: int) -> tuple[int, bool]:
     if len(rows) != 1 or not match:
         return 0, True
     return int(match.group(1), 16), False
+
+
+def unemitted_body_hint(raw: str | LineIndex, start: int) -> tuple[int, str, bool]:
+    """A reviewed out-of-line body cites its declaration and a native symbol."""
+    rows = [line.strip() for line in attached_prefix(raw, start)
+            if '@dc-unemitted-body:' in line]
+    if not rows:
+        return 0, '', False
+    match = re.fullmatch(r'//\s*@dc-unemitted-body:\s*(0x[0-9a-fA-F]+)\s+'
+                         r'(loki:0x[0-9a-fA-F]{8})\s+(\S+)', rows[0])
+    if len(rows) != 1 or not match:
+        return 0, '', True
+    return int(match.group(1), 16), f'{match.group(2)} {match.group(3)}', False
+
+
+GNU2_BUILTINS = {'v': 'void', 'c': 'char', 's': 'short', 'i': 'int', 'l': 'long',
+                 'x': 'long long', 'f': 'float', 'd': 'double', 'r': 'long double',
+                 'b': 'bool', 'w': 'wchar_t'}
+
+
+def gnu2_member(mangled: str):
+    """Read `operation__[C]Class<parameters>` of a g++ 2.95 member symbol.
+
+    Returns (operation, class scope, const, parameters), each parameter a
+    (modifiers, base type) pair, or None. Only ordinary named members with
+    builtin, class and enum parameters behind pointer, reference, const,
+    volatile and sign modifiers are read. Constructors, operators,
+    templates, repeated-type codes, arrays, function pointers and an
+    ellipsis are refused: an unread symbol proves nothing.
+    """
+    head = re.match(r'([A-Za-z_]\w*?)__(C?)(?=[1-9Q])', mangled)
+    if not head:
+        return None
+
+    def name(at):
+        length = re.match(r'[1-9]\d*', mangled[at:])
+        if not length:
+            raise ValueError(mangled)
+        start = at + length.end()
+        end = start + int(length.group())
+        if end > len(mangled) or not re.fullmatch(r'[A-Za-z_]\w*', mangled[start:end]):
+            raise ValueError(mangled)
+        return mangled[start:end], end
+
+    def qualified(at):
+        if mangled[at:at + 1] != 'Q':
+            return name(at)
+        count = mangled[at + 1:at + 2]
+        if count not in tuple('23456789'):
+            raise ValueError(mangled)
+        parts, at = [], at + 2
+        for _ in range(int(count)):
+            part, at = name(at)
+            parts.append(part)
+        return '::'.join(parts), at
+
+    try:
+        scope, position = qualified(head.end())
+        parameters = []
+        while position < len(mangled):
+            start = position
+            while mangled[position:position + 1] in tuple('PRCVUS'):
+                position += 1
+            modifiers = mangled[start:position]
+            code = mangled[position:position + 1]
+            if code in GNU2_BUILTINS:
+                base, position = GNU2_BUILTINS[code], position + 1
+            elif code == 'Q' or code.isdigit():
+                base, position = qualified(position)
+            else:
+                raise ValueError(mangled)
+            parameters.append((modifiers, base))
+    except ValueError:
+        return None
+    if parameters == [('', 'void')]:
+        parameters = []
+    elif not parameters or ('', 'void') in parameters:
+        return None
+    return head.group(1), scope, bool(head.group(2)), tuple(parameters)
 
 
 def inline_origins(definitions: list[Definition], origins: list[Origin], symbols):
@@ -976,6 +1060,10 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
                 line_indexes[relative], char_offset(cursor.extent.start.offset))
             if invalid:
                 errors.append(f'DECLARATION_ONLY {relative}:{loc.line}: malformed or repeated annotation')
+            unemitted_type, unemitted_native, invalid = unemitted_body_hint(
+                line_indexes[relative], char_offset(cursor.extent.start.offset))
+            if invalid:
+                errors.append(f'UNEMITTED_BODY {relative}:{loc.line}: malformed or repeated annotation')
             first = len(definitions)
             definitions.append(Definition(
                 relative, loc.line, char_offset(cursor.extent.start.offset),
@@ -993,6 +1081,7 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
                 return_type=('void' if cursor.kind in {k.CONSTRUCTOR, k.DESTRUCTOR}
                              else cursor.result_type.spelling),
                 inline_origin=inline_origin, declaration_only_type=declaration_type,
+                unemitted_body_type=unemitted_type, unemitted_body_native=unemitted_native,
                 original_name=original_name_hint(
                     line_indexes[relative], char_offset(cursor.location.offset)),
                 template=template,
@@ -1364,6 +1453,13 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                 if o.offset == d.dc_offset and not o.declaration_only:
                     explicit_owner.setdefault((o.file, o.name, o.line), set()).add(
                         (d.file, d.offset))
+    # The sources where the Dreamcast roster locates a written procedure of
+    # each class: the only owner an unemitted member of that class can have.
+    # Deleting destructors and other backquoted emissions are not written.
+    class_sources = {(family_name(o.name).rpartition('::')[0], o.file) for o in origins
+                     if not o.declaration_only and not o.generated and o.file and o.line
+                     and '::' in family_name(o.name)
+                     and '`' not in family_name(o.name).rpartition('::')[2]}
     matches = []
     bindings = {}
     counts = Counter()
@@ -1454,6 +1550,63 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             # give them precedence over the existing procedure candidates.
             candidates = [o for o in candidates if not o.declaration_only]
         written = [o for o in candidates if not o.generated]
+        if d.unemitted_body_type:
+            # An out-of-line member the Dreamcast class record declares and
+            # never emits (its linker dropped the unreferenced body) has no
+            # procedure, line or order. The review admits it only where the
+            # roster locates that class's other procedures in this very
+            # source, the interface is the declared one, and a cited native
+            # symbol names the same member. CodeView's 0x20 primitive reads
+            # `unsigned char` for a lowered bool; that one difference is
+            # accepted per parameter, and only where the cited symbol's own
+            # parameter is `bool`. A return type has no such witness.
+            scope = family_name(d.name).rpartition('::')[0]
+            native = gnu2_member(d.unemitted_body_native.rpartition(' ')[2])
+            cited = bool(native) and (native[0], native[1], native[2], len(native[3])) == (
+                d.name.rpartition('::')[2], scope, d.const, d.parameters)
+            proven_bool = ({i for i, parameter in enumerate(native[3])
+                            if parameter == ('', 'bool')} if cited else set())
+
+            def declared(o):
+                return (len(o.argument_types) == len(definition_arguments) and all(
+                    type_identity(theirs) == type_identity(ours)
+                    or (type_identity(theirs), type_identity(ours), i in proven_bool)
+                    == ('unsignedchar', 'bool', True)
+                    for i, (theirs, ours) in enumerate(zip(o.argument_types,
+                                                           definition_arguments))))
+            exact = [o for o in written if o.declaration_only
+                     and o.type_index == d.unemitted_body_type
+                     and o.argument_types is not None and declared(o)
+                     and o.const == d.const and o.return_type and d.return_type
+                     and type_identity(o.return_type) == type_identity(d.return_type)]
+            owner = definition_owner(d).split('/', 1)[1].lower()
+            if (len(exact) != 1 or len(written) != 1 or not cited or not scope
+                    or (scope, owner) not in class_sources
+                    or d.inline or not d.member or d.class_offset is not None
+                    or not d.file.startswith('src/') or d.template or d.variadic
+                    or d.inline_origin or d.declaration_only_type
+                    or d.dc_offset or d.dc_addresses):
+                errors.append(f'UNEMITTED_BODY {where}: review must identify one unlocated '
+                              'declaration with this interface, a native symbol naming the '
+                              'same member, and an out-of-line body in the source that '
+                              "owns the class's located procedures")
+                continue
+            # Both reviewed routes share the declaration: a header body and
+            # an out-of-line one cannot each own it.
+            identity = ('declaration', procedure_name(exact[0].name), exact[0].type_index)
+            prior = bindings.get(identity)
+            if prior and (prior.file, prior.offset) != (d.file, d.offset):
+                errors.append(f'DUPLICATE {where}: reviewed declaration already binds '
+                              f'{prior.file}:{prior.line}')
+                counts['duplicate'] += 1
+            else:
+                bindings[identity] = d
+                counts['reviewed_unemitted'] += 1
+                if key in win_only:
+                    used_win.add(key)
+                if matched_out is not None:
+                    matched_out.append((d, tuple(exact)))
+            continue  # No line, so no entry in the source-order stream.
         if d.declaration_only_type:
             # An explicitly reviewed coverage gap carries no invented source
             # line. Require the exact declared interface and one in-class
@@ -1755,6 +1908,10 @@ def run_gate(*, origins=None) -> list[str]:
     if result['counts'].get('reviewed_unlocated'):
         print(f"[build] source-ownership: {result['counts']['reviewed_unlocated']} "
               "reviewed declaration-only bodies; source location/order remain unknown")
+    if result['counts'].get('reviewed_unemitted'):
+        print(f"[build] source-ownership: {result['counts']['reviewed_unemitted']} "
+              "reviewed out-of-line bodies of declared, unemitted Dreamcast members; "
+              "source line/order remain unknown")
     print(f"[build] source-ownership: {result['definitions']} canonical definitions; "
           f"{len(result['violations'])} violations")
     if result['unpaired_generated_claims']:

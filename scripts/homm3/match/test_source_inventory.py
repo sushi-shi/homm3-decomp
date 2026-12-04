@@ -299,6 +299,37 @@ class SourceInventoryTest(unittest.TestCase):
             {(d.file, d.name, d.signature): 'Unproven type'})
         self.assertTrue(any(e.startswith('DECLARATION_ONLY ') for e in errors))
 
+    def test_unemitted_body_review_requires_an_explicit_table_disposition(self):
+        d = Definition('src/widget.cpp', 20, 20, 30, 'Widget::create', 'int (const char *)',
+                       1, True, False, None, '?create', argument_types=('const char *',),
+                       return_type='int', unemitted_body_type=0x1234,
+                       unemitted_body_native='loki:0x08196628 create__6WidgetPCc')
+        opened = replace(d, line=40, offset=40, end=50, name='Widget::open', va=0x401000,
+                         unemitted_body_type=0, unemitted_body_native='')
+        declaration = Origin('', 'Widget::create', 0, 1, '', '', ('const char *',),
+                             declaration_only=True, type_index=0x1234, return_type='int')
+        located = Origin('widget.cpp', 'Widget::open', 30, 1, 'widget.obj', '0x1000',
+                         ('const char *',), return_type='int')
+        key = (d.file, d.name, d.signature)
+        rows, errors = reconcile([d, opened], [declaration, located], {}, {})
+        self.assertEqual(errors, [])
+        self.assertEqual({r['source_name']: r['status'] for r in rows},
+                         {'Widget::create': 'invalid_source', 'Widget::open': 'matched'})
+        rows, errors = reconcile([d, opened], [declaration, located], {},
+                                 {key: 'Exact DC declaration; body evidenced by Loki'})
+        self.assertEqual(errors, [])
+        self.assertEqual({r['source_name']: r['status'] for r in rows},
+                         {'Widget::create': 'documented_win_only', 'Widget::open': 'matched'})
+        # Neither the table nor the annotation stands in for the other's proof.
+        bare = replace(d, unemitted_body_type=0, unemitted_body_native='')
+        _, errors = reconcile([bare, opened], [declaration, located], {}, {key: 'No procedure'})
+        self.assertTrue(any('hides a CodeView counterpart' in e for e in errors))
+        _, errors = reconcile([replace(d, unemitted_body_type=0x9999), opened],
+                              [declaration, located], {}, {key: 'Unproven type'})
+        self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors))
+        _, errors = reconcile([d], [declaration], {}, {key: 'No located class procedure'})
+        self.assertTrue(any(e.startswith('UNEMITTED_BODY ') for e in errors))
+
     def test_class_template_declared_body_gap_instantiates_its_parameters(self):
         disposition = 'Exact DC declaration; body provenance unknown'
         d = replace(definition('Ptr::operator='), file='include/widget.h', inline=True,
