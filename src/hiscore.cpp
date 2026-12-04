@@ -350,7 +350,16 @@ public:
         field1->SetAutoDraw(1);
     }
 
-    virtual ~CHSInputDlg();
+    // DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,
+    // copies its result to the edit, then synthesizes dialog close. Complete
+    // uses native text entry through the inherited CHeroWindowEx::WindowHandler.
+    VA(0x004e9740, 0x4E)
+    DC_ADDRESS(0x0d914c, 0x44)
+    MAC_ADDRESS(0x10af38, 0x78)
+    virtual ~CHSInputDlg()
+    {
+        delete_widgets();
+    }
 
     VA(0x004e9790, 0x53)
     DC_ADDRESS(0x0d9190, 0x3c)
@@ -552,17 +561,6 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
 
     gbShowHighScore = 1;
     return 0;
-}
-
-// DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,
-// copies its result to the edit, then synthesizes dialog close. Complete
-// uses native text entry through the inherited CHeroWindowEx::WindowHandler.
-VA(0x004e9740, 0x4E)
-DC_ADDRESS(0x0d914c, 0x44)
-MAC_ADDRESS(0x10af38, 0x78)
-CHSInputDlg::~CHSInputDlg()
-{
-    delete_widgets();
 }
 
 VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)

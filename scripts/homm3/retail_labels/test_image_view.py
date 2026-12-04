@@ -153,6 +153,17 @@ class ImageViewTest(unittest.TestCase):
             rows = source.scan_file(path, {0x1000}, [])
         self.assertEqual([(r["rva"], r["name"]) for r in rows], [(0x1000, "draw")])
 
+    def test_ir_destructor_annotation_ignores_generated_deleting_wrappers(self):
+        annotation = '@.str = private constant [27 x i8] c"va:0x004e9740 size:0x4e\\00"\n'
+        dtor = "??1Dialog@@UAE@XZ"
+        wrappers = ["??_GDialog@@UAEPAXI@Z", "??_EDialog@@UAEPAXI@Z"]
+        for names in ([dtor, *wrappers], [*wrappers, dtor], wrappers):
+            with self.subTest(names=names):
+                entries = ", ".join(f'{{ ptr @"{name}", ptr @.str, ptr null, i32 1, ptr null }}'
+                                    for name in names)
+                ir = annotation + "@llvm.global.annotations = appending global [" + entries + "]\n"
+                self.assertEqual(source.ir_va_names(ir), {0xe9740: dtor} if dtor in names else {})
+
     def test_ir_names_follow_the_selected_image(self):
         ir = ('@.str = private constant [27 x i8] c"va:0x0055ee50 size:0x76\\00"\n'
               '@.str.1 = private constant [36 x i8] c"va_at:h3maped 0x004b3c4e size:0x61\\00"\n'

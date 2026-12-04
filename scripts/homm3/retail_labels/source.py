@@ -1121,7 +1121,11 @@ def ir_va_names(ir: str, image: str | None = None) -> dict:
                 address = m.group(2) if m and m.group(1) == image else None
             if address:
                 rva = int(address, 16) - common.IMAGE_BASE
-                out[rva] = _ir_symbol_name(sym_ref)
+                name = _ir_symbol_name(sym_ref)
+                # Clang copies a virtual destructor's annotation onto its
+                # generated deleting wrappers. VA identifies the written body.
+                if not name.startswith(("??_G", "??_E")):
+                    out[rva] = name
     return out
 
 
