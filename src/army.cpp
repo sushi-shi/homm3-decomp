@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Retail army.obj emits GetArmyName immediately before get_controlling_side.
+#include "creaturetype.h"
 #include "army.h"
 
 #include "ai.h"
@@ -13,7 +15,6 @@
 #include "bitmap16.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
-#include "creaturetype.h"
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "drawing.h"

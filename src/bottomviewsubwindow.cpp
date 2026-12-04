@@ -37,6 +37,18 @@
 // the includes) and include-list mutations all reach the front end
 // (`homm3 vc6 il-diff`) but leave the constructors' object code unchanged.
 // See TBottomViewKingdom for what the wall actually is.
+
+// Dreamcast bottomviewsubwindow.cpp:39 precedes the destructor at line 47.
+// The base constructor, inlined in all seven derived constructors and
+// otherwise unreferenced: TSubWindow's default constructor, then this
+// class's vptr, then the one body statement.
+DC_ADDRESS(0x0550b8, 0x5c)
+MAC_ADDRESS(0x05f188, 0x68)
+type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
+{
+    initialize(614, 400, 176, 166, parent_window);
+}
+
 VA_COMPGEN(0x00450d20, 0x21, SCALAR_DELETING_DTOR, type_bottom_view_window)
 
 VA(0x00450d50, 0x78)
@@ -68,16 +80,6 @@ type_bottom_view_window::~type_bottom_view_window()
 // while the other five share the base's 0x5bc690.
 
 // 0x4521f0 is TBottomViewTown's constructor, not type_bottom_view_window's.
-
-// The base constructor, inlined in all seven derived constructors and
-// otherwise unreferenced: TSubWindow's default constructor, then this
-// class's vptr, then the one body statement.
-DC_ADDRESS(0x0550b8, 0x5c)
-MAC_ADDRESS(0x05f188, 0x68)
-type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
-{
-    initialize(614, 400, 176, 166, parent_window);
-}
 
 // Original: type_bottom_view_window::animate; bottomviewsubwindow.cpp:64.
 // The empty base hook is shared (folded) with five presentation-only
