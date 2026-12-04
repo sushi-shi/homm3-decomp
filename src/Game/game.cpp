@@ -3941,8 +3941,9 @@ static void randomize_wagon(NewmapCell* cell)
     // Keep them there; the conversion itself has no recovered helper.
     cell->SetWagon(EGameResource(Random(0, 5)),
         static_cast<short>(Random(2, 5)));
-    if (i < 10)
+    if (i < 10) {
         cell->EmptyWagon();
+    }
     else if (i < 50) {
         TArtifact artifact = gpGame->GetRandomArtifactId(
             ArtifactClassTreasure | ArtifactClassMinor);
@@ -3971,12 +3972,15 @@ static void RandomizeTreasure(NewmapCell* cell)
     if (gpGame->is_tutorial)
         i = 60;
     cell->treasure_info.m_hasArtifact = 0;
-    if (i < 32)
+    if (i < 32) {
         cell->treasure_info.m_gold = 2;
-    else if (i < 64)
+    }
+    else if (i < 64) {
         cell->treasure_info.m_gold = 3;
-    else if (i < 95)
+    }
+    else if (i < 95) {
         cell->treasure_info.m_gold = 4;
+    }
     else {
         cell->treasure_info.artifact =
             gpGame->GetRandomArtifactId(ArtifactClassTreasure);
@@ -3992,14 +3996,18 @@ static void randomize_tomb(NewmapCell* cell)
 {
     int level;
     int i = Random(0, 99);
-    if (i < 30)
+    if (i < 30) {
         level = ArtifactClassTreasure;
-    else if (i < 80)
+    }
+    else if (i < 80) {
         level = ArtifactClassMinor;
-    else if (i < 95)
+    }
+    else if (i < 95) {
         level = ArtifactClassMajor;
-    else
+    }
+    else {
         level = ArtifactClassRelic;
+    }
     cell->set_tomb(gpGame->GetRandomArtifactId(level));
 }
 
