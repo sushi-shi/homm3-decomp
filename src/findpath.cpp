@@ -115,7 +115,12 @@ void searchArray::Clear(long fly_level, long start_z, long stop_z)
 
 // THE TERRAIN COST TABLES, all four in findpath's own .rdata/.data
 // run and all four read only from CalcTerrainCost (0x4b1740), which
-// is why they are claimed here. Every read is a scaled index off the
+// is why they are claimed here. Dreamcast declares terrain_cost,
+// road_terrain_map and magic_costs as CalcTerrainCost's local statics, and
+// g_diagonalCost sits behind them in retail, so it is one too; moved into
+// the function they measure neutral (code, data), but their DATA claims
+// lose their labels there: clang (the claim tooling's typer) rejects that
+// body (its ambiguous `min` call) and so cannot type the declarations. Every read is a scaled index off the
 // symbol with a ZERO addend, so each table pairs cleanly.
 
 // gTerrainCost is thirteen four-wide rows because the same table
