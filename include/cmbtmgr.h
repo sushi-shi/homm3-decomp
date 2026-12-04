@@ -11,6 +11,7 @@
 #include "basemgr.h"
 #include "hexcell.h"
 #include "struct.h"
+#include "town_type.h"
 #include "winmgr.h"
 
 class Bitmap16Bit;
@@ -1973,7 +1974,7 @@ extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];
 // INVENTION - no roster attests it.
 extern const int g_moatDamage[];
 
-extern const char* g_moatDamageMessages[9];
+extern const char* g_moatDamageMessages[kNumTownTypes];
 
 // The thirty-two hexes two facing boats occupy, at .rdata 0x63d368.
 // SetupAndLoadObstacles walks it as a POINTER and ends the walk on the
