@@ -276,6 +276,7 @@ _ADDRESS_LABEL = re.compile(r"(?:^|_)(?:LAB|lab|loc|label|L|block)_?(?:0x)?[0-9A
 
 # placeholder and padding members: declarations of placeholder-named data
 _MEMBER_NAME = (r"(?:_?m_(?:unknown|unk|pad|padding|field|reserved|gap|spare|unused)\w*"
+                r"|_?m_[a-z]\w*Padding\w*"
                 r"|(?:unknown|unk|pad|padding|field|gap)_?(?:0x)?[0-9A-Fa-f]+\w*"
                 r"|[A-Za-z_]*[Rr]eserved(?:_?(?:0x)?[0-9A-Fa-f]+)?(?![\w])|_?[Uu]nknown\w*)")
 _MEMBER_DECL = re.compile(
@@ -958,7 +959,7 @@ CATEGORIES = (
              _sites(_GOTO, kind=lambda m: "address label" if _ADDRESS_LABEL.search(m.group(1))
                     else "goto"), lane="C2"),
     Category("members", "Placeholder and padding members", "docs/cleanup/members.md",
-             "`m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `reserved*` declarations: "
+             "`m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: "
              "name them from their readers or record why they are unused",
              _placeholder_members),
     Category("names", "Placeholder names", "docs/cleanup/naming-ownership.md",

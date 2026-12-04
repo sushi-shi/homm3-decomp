@@ -56,7 +56,6 @@ Open, with what the source says about readers:
 | `rmg.h` `m_unknown30`, `m_unknown05`, `m_unknown28`; `rmg_terrain.h` `m_unknown14` | none | bit-field and word remainders of RMG records |
 | `HeroPropsGeneralPage.h` `_m_unknown440[4]`, `_m_unused` | none | editor dialog layout |
 | `mapcell.h` twelve `m_unused : N` | none | bit-field remainders; an unnamed bit-field says the same |
-| `cmbtmgr.h` `TWallTraits::m_paddingBeforeFilenames` | none | alignment; the static table initializes it positionally |
 
 ## Alignment members (lane D2, 2026-12-04)
 
@@ -75,7 +74,7 @@ the [period-64 handle effect](../vc6/handle-period.md). Their MAX holds;
 they are listed in [link-layout.md](../reference/link-layout.md#count-sensitive-functions).
 An earlier pass kept 21 pads to hold those scores; that steering was dropped.
 
-Nine pads change the layout when deleted and are not alignment:
+Eight pads change the layout when deleted and are not alignment:
 
 | Member | Disposition |
 | --- | --- |
@@ -85,7 +84,6 @@ Nine pads change the layout when deleted and are not alignment:
 | `singleselectionwindow.h` `m_pad358` | the pointer slot between `HeroPix[164]` and `randomTown`; no retail access located; kept |
 | `smackmgr.h` `m_padC[8]` | the 20-byte video descriptor's tail; no reader; kept |
 | `strip.h` `m_pad00[0x1c]`, `m_pad30[0x34]` | untouched by the five retail `strip` bodies; the Dreamcast build has only a forward reference; kept |
-| `cmbtmgr.h` `TWallTraits::m_paddingBeforeFilenames` | alignment, but `s_wallTraits`' initializer gives it a positional value; open |
 
 Builds, against origin 0488df1d8 built from the same units: `homm3 build
 --fast` over the 111 game units that reach the edited files; CUR moved in
@@ -122,8 +120,11 @@ They are kept with rows in `config/reviews/debt.tsv`:
   hero's free artifact slots) and the high-score dialog's `field1` (its one
   text entry, paired with `header1` and `FIELD1_ID`).
 
-Open: `TWallTraits::m_paddingBeforeFilenames`, whose static table gives it
-a positional initializer.
+Tail paddings (`m_tailPadding`, which the census now counts) and
+`TWallTraits::m_paddingBeforeFilenames` are alignment too: the seven tails
+in `cmbtmgr.h`, `creature_bank.h`, `rmg.h`, `singleselectionwindow.h`/`.cpp`,
+`townmgr.h` and `rmg_terrain.cpp` and the wall pad were removed, and
+`s_wallTraits`' 162 rows lost their two positional zeros.
 
 Every rename or removal here is a header edit: `cmbtmgr.h`, `hero.h`,
 `mapcell.h` and `rmg.h` reach dozens of units in all three images, and

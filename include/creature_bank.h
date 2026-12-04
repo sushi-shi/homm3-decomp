@@ -57,8 +57,6 @@ struct type_creature_bank_level {
     signed char m_majorArtifacts;
     signed char m_relicArtifacts;
     // The trait loader stores relicArtifacts as the last byte at +0x5e.
-    // The retail table walks 0x60-byte records; this byte aligns their extent.
-    char m_tailPadding;
 
     type_creature_bank_level();
 };

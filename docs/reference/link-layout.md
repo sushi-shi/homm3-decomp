@@ -464,6 +464,7 @@ does not hold back a change that retail proves.
 | `hero::GiveArtifact` (0x4e3070) | game | 100 | 99.91 | the same pad removals |
 | `initialize_game_data` (0x4eb730) | game | 100 | 97.04 | the same pad removals: `armygrp.h`'s `m_paddingAfterHordeGrowth` alone (-1 handle before `town.h:496`; handle-period.md §5) |
 | `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | the same pad removals |
+| `hero::GiveArtifact` (0x4e3070) | game | 99.91 | 100 | the seven `m_tailPadding` members and `TWallTraits`' pad removed after them |
 | `TGameMap::_TImpl::_placeTypedObject` (10 instantiations), `basic_istream::get`, `getline` | h3maped | 100 | 99.92-99.95 | the same pad removals: `artifact.h` or `herotraits.h` alone moves them |
 | `makeArtifactComponentMask`, `makeArtifactSlotMask` (artifact) | h3maped | 100 | 99.85-99.89 | the same pad removals (`artifact.h`) |
 | `TMapView::OnEditFindNext`, `OnEditFindPrev` (not exact) | h3maped | 99.97 | 99.93 | the same pad removals (`artifact.h`) |

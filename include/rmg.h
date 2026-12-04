@@ -930,7 +930,6 @@ public:
     unsigned char m_overlapsCandidate;
     // Placement scorer 0x536bc0 marks this relation.
     unsigned char m_blockedByCandidate;
-    char m_tailPadding[3];
 
     type_object(TRmgObjectPropertiesRef* newProperties);
     // Footprint mask cell (column, row)

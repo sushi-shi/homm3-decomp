@@ -475,9 +475,7 @@ public:
     // rides it through both troop runs as select_army's third argument
     // and SetArmyCommand's second.
     unsigned char is_join_dialog;
-    // Dreamcast is_join_dialog is a byte at +0x64; retail places it
-    // at +0x6c. These three bytes align the 0x70-byte base extent.
-    char m_tailPadding[3];
+    // Dreamcast is_join_dialog is a byte at +0x64; retail places it at +0x6c.
     type_garrison_base_window(hero* inHero, int garrison_owner,
                               armyGroup& garrison_army);
     virtual ~type_garrison_base_window();

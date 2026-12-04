@@ -843,7 +843,6 @@ class CGameHeaderInfoInitMsg : public CNetMsg {
 public:
     unsigned long m_numMaps;   // +0x14
     unsigned char m_netGame;   // +0x18
-    char m_tailPadding[3];
 
     DC_ADDRESS(0x1478a4, 0x40)
     CGameHeaderInfoInitMsg(unsigned long numMaps,

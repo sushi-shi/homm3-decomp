@@ -466,15 +466,10 @@ public:
         short x;
         short y;
         short hex;
-        // Dreamcast x/y/hex are shorts at 0/2/4, followed by filenames
-        // at +8. These two bytes align the retail pointer array.
-        short m_paddingBeforeFilenames;
+        // Dreamcast x/y/hex are shorts at 0/2/4, followed by filenames at +8.
         const char* filenames[5];
         const char* name;
         short hitpoints;
-        // Dreamcast hitpoints is a short at +0x20; the retail table
-        // uses a 0x24-byte record stride. These two bytes align its extent.
-        short m_tailPadding;
     };
 
 private:

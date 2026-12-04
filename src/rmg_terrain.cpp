@@ -41,7 +41,6 @@ public:
     // isInvalid and repairTerrainPoint consult this byte before joining
     // separated neighbour regions.
     b8 m_allowsSeparatedNeighbours; // +0x05
-    char m_tailPadding[2];
 
     TTerrainTypeTraits(b8 blendsWithOtherTerrain = 0,
         b8 allowsSeparatedNeighbours = 0)
