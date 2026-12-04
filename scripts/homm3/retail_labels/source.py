@@ -491,7 +491,7 @@ COMPGEN_KINDS = {"STATIC_INIT_DISPATCH", "STATIC_ATEXIT", "STATIC_DTOR",
                  "TREE_INSERT", "TREE_NODE_INSERT",
                  "TREE_CONST_ITERATOR_DEC", "TREE_CONST_ITERATOR_INC",
                  "TREE_COPY", "TREE_COPY_NODE", "TREE_ERASE",
-                 "TREE_BUYNODE", "TREE_INIT", "TREE_COPY_ASSIGN",
+                 "TREE_BUYNODE", "TREE_INIT", "TREE_CTOR", "TREE_COPY_ASSIGN",
                  "TREE_BEGIN",
                  "STRINGBUF_OVERFLOW", "STRINGBUF_INIT",
                  "DEQUE_FREEFRONT", "DEQUE_FREEBACK", "DEQUE_BUYBACK",
@@ -1505,6 +1505,12 @@ def _demangle_key(mangled: str):
     # `?$_tree_?$_tree_operator`.
     if mangled.startswith("?_Init@?$_Tree@") and tree_owner:
         return f"{tree_owner.lower()}@tree_init"
+    # The constructor `map`'s own constructor calls when it keeps it out of
+    # line (GameMap's TCappedObjectTypeInfoMap, h3maped 0x42db19). The
+    # generic `??0` arm keys every instantiation as `_tree__tree`, a group
+    # whose same-length bodies no oracle can split.
+    if mangled.startswith("??0?$_Tree@") and tree_owner:
+        return f"{tree_owner.lower()}@tree_ctor"
     if mangled.startswith("??4?$_Tree@") and tree_owner:
         return f"{tree_owner.lower()}@tree_copy_assign"
     # Dinkumware's bidirectional `distance` path retains both the public
@@ -2023,18 +2029,40 @@ def _parse_base_authority(data: bytes) -> tuple:
         aux = data[o + 17]
         o += 18 * (1 + aux)
         i += 1 + aux
-    groups, digests = {}, {}
+    groups, sections = {}, {}
     for section, key, name, content in sorted(ordered):
         groups.setdefault(key, []).append((name, content))
+        sections[name] = section
+    # A relocation's target is read the way /OPT:ICF compares it: a code
+    # symbol this object defines stands for its own digest, so two
+    # instantiations that differ only in WHICH identical helper they call
+    # (CampaignDoc's two TChoice vectors: `_Construct`, `_Ufill` and
+    # `_Ucopy` of either element) are one body, while bodies whose targets
+    # really differ (remote's two `CAutoArray` vftables) stay apart.
+    digests: dict = {}
+
+    def digest(name: str, visiting: frozenset) -> str:
+        if name in digests:
+            return digests[name]
+        section = sections[name]
         body = section_bytes.get(section)
         if body is None:
             digests[name] = ""
-            continue
+            return ""
         stream = hashlib.sha1(body)
         for offset, symbol_index, kind in section_relocs.get(section, ()):
             target = symname(symoff + symbol_index * 18)
+            if (target in sections and target not in visiting
+                    and section_bytes.get(sections[target]) is not None):
+                target = "=" + digest(target, visiting | {name})
             stream.update(f"|{offset:x},{kind:x},{target}".encode())
-        digests[name] = stream.hexdigest()
+        value = stream.hexdigest()
+        if not visiting:
+            digests[name] = value
+        return value
+
+    for name in sections:
+        digest(name, frozenset())
     return groups, digests
 
 
@@ -2704,15 +2732,25 @@ def _bind_vector_insert_signatures(candidates: list[dict],
         for name, declaration in undname.demangle(
             n for n, _ in mangled_group if n.startswith("?insert@?$vector@")
         ).items()}
+    # One claim against several names of its overload stays in the group
+    # with exactly those names: only the last oracle, `_icf_group_pairing`,
+    # can bind it, and only when the names are byte-identical twins that
+    # /OPT:ICF folded onto the one retail row (CampaignDoc's two TChoice
+    # vectors). Different bodies still decline there.
+    twins, twin_rows = set(), []
     for kind, rows in requested.items():
         names = [n for n, _ in mangled_group if signatures.get(n) == kind]
         if len(rows) == 1 and len(names) == 1:
             rows[0]["joined"] = names[0]
             rows[0]["channel"] = "src-VA+base"
+        elif len(rows) == 1 and len(names) > 1:
+            twins.update(names)
+            twin_rows.extend(rows)
     return (
         [r for r in candidates
-         if not any(f"${kind}$" in r["name"] for kind in requested)],
-        [(n, c) for n, c in mangled_group if signatures.get(n) not in requested])
+         if not any(f"${kind}$" in r["name"] for kind in requested)] + twin_rows,
+        [(n, c) for n, c in mangled_group
+         if signatures.get(n) not in requested or n in twins])
 
 
 def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
@@ -2969,7 +3007,7 @@ def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
                                "tree_erase_key",
                                "tree_lbound", "tree_ubound", "tree_find",
                                "tree_const_end",
-                               "tree_init", "tree_copy_assign",
+                               "tree_init", "tree_ctor", "tree_copy_assign",
                                "tree_const_iterator_ctor",
                                "tree_iterator_equal", "tree_lower_bound",
                                "tree_upper_bound", "tree_equal_range",
