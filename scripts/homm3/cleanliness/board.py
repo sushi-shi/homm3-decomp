@@ -78,6 +78,11 @@ The rows (ratcheted unless noted; floors start at the tree's current counts):
                       RTTI type descriptor spells that file as its scope
                       (`Name@?%C:\\Dev\\...\\File.cpp<n>`, the image's
                       vtables.tsv).
+                      A type such a class declares as a direct
+                      member stays with it, as its member enums do: the
+                      owner's proof covers `Owner::Nested`, which has no
+                      procedure of its own to prove it when it is plain
+                      data (TNormalTerrainTypeTraits::TTileProps).
   .cpp-local enums    the enum twin: a cross-TU domain stranded in a .cpp
                       gets re-declared by the next TU that needs it. Member
                       enums stay with their proven source-local class.
@@ -274,14 +279,31 @@ def _cpp_extern_sites(code: str, _ctx) -> list:
 
 
 def _cpp_local_view_sites(code: str, ctx) -> list:
-    """A source-proven local class is not a per-TU reconstruction view."""
+    """A source-proven local class is not a per-TU reconstruction view, and
+    neither is a type it declares as a direct member (the twin of the
+    member-enum rule below).
+
+    Only direct members qualify: a class in a method body, in another nested
+    class, or after the closing class brace is still checked.
+    """
     allowed = ctx.get("dc_local_classes", frozenset()) if isinstance(ctx, dict) else frozenset()
     feature_only = _feature_arm_spans(code)
+    classes = {match.end() - 1: match for match in _CPP_LOCAL_DEF.finditer(code)}
     out = []
-    for match in _CPP_LOCAL_DEF.finditer(code):
-        name = match.group('name').rsplit('::', 1)[-1]
-        if name not in allowed and not _within(match.start(), feature_only):
+    stack = []  # one entry per open brace: the body of a proven local class?
+    for brace in re.finditer(r"[{}]", code):
+        if brace.group() == "}":
+            if stack:
+                stack.pop()
+            continue
+        match = classes.get(brace.start())
+        proven = (match is not None
+                  and match.group('name').rsplit('::', 1)[-1] in allowed)
+        member = bool(stack) and stack[-1]
+        if (match is not None and not proven and not member
+                and not _within(match.start(), feature_only)):
             out.append(match.start())
+        stack.append(proven)
     return out
 
 

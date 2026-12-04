@@ -2,6 +2,7 @@ import contextlib
 import io
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -316,6 +317,58 @@ class VolatileAllowlist(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NestedLocalTypes(unittest.TestCase):
+    """A type declared as a direct member of a proven source-local class
+    stays with its owner; the proof does not reach any further."""
+
+    PROVEN = {"dc_local_classes": frozenset({"TOwner"})}
+
+    def sites(self, text, ctx=None):
+        code = board._strip(text)
+        return [code[site:code.index("{", site)].strip()
+                for site in board._cpp_local_view_sites(code, ctx or self.PROVEN)]
+
+    def test_a_direct_member_type_stays_with_its_proven_owner(self):
+        self.assertEqual(self.sites(
+            "class TOwner {\npublic:\n    struct TProps { int shape; };\n"
+            "    class TRange { int first; };\n    const TProps* props;\n};\n"), [])
+
+    def test_an_unproven_owner_admits_nothing(self):
+        self.assertEqual(self.sites(
+            "struct TView {\n    struct TProps { int shape; };\n};\n"),
+            ["struct TView", "struct TProps"])
+        self.assertEqual(self.sites(
+            "class TOwner {\n    struct TProps { int shape; };\n};\n",
+            {"dc_local_classes": frozenset()}),
+            ["class TOwner", "struct TProps"])
+
+    def test_only_direct_members_qualify(self):
+        self.assertEqual(self.sites(
+            "class TOwner {\n    struct TProps {\n        struct TDeep { int a; };\n    };\n"
+            "    void run() {\n        struct TScratch { int b; };\n    }\n};\n"
+            "struct TAfter { int c; };\n"),
+            ["struct TDeep", "struct TScratch", "struct TAfter"])
+
+    def test_the_board_counts_through_the_owners_proof(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "src").mkdir()
+            (root / "include").mkdir()
+            (root / "src/sample.cpp").write_text(
+                "namespace {\nclass TOwner {\npublic:\n    struct TProps { int shape; };\n"
+                "    void run();\n};\n}\nstruct TView { int a; };\n")
+            owner = SimpleNamespace(name="TOwner::run", file="sample.cpp",
+                                    declaration_only=False)
+            with patch.object(board, "REPO", root), \
+                    patch.object(board, "BASELINE", root / "baseline.tsv"):
+                rows, offenders = board.count(per_file=True, dc_origins=[owner])
+                unproven, _ = board.count(per_file=True, dc_origins=[])
+        self.assertEqual(dict(rows)[".cpp-local views"], 1)
+        self.assertEqual([where for label, where in offenders if label == ".cpp-local views"],
+                         ["src/sample.cpp:8: struct TView { int a; };"])
+        self.assertEqual(dict(unproven)[".cpp-local views"], 3)
 
 
 class EditorRttiLocalClasses(unittest.TestCase):
