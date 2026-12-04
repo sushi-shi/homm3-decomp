@@ -126,6 +126,36 @@ A by-value temporary adds none (`TeleportTo`'s guarded
 `SetEnvironmentOrigin(GetMapCenter(), 1)` at advspells.cpp:811 has one). So
 a body is braced only where `show` lists a coincident scope pair.
 
+**Reading recipe.** Do not count scopes per statement from the `show` list:
+the statement's own scope and its substatement's are two records in both
+forms, and "two scopes" has been misread as "braced" (a reverted
+`heroWindow::RestoreBackground` commit, 2026-12-04). Read the depth instead.
+`homm3 dreamcast asm <VA> --blocks` prints `scope-depth=N` on each line row;
+compare the row of the `if` with the row of its body:
+
+- **+1: unbraced** (the substatement scope only);
+- **+2: braced** (the substatement scope and the block that coincides with
+  it);
+- each `else if` link adds two levels before its own body (the else
+  substatement and the nested `if`): the second body of a chain is +3
+  unbraced or +4 braced from the chain's first `if`, the third +5 or +6;
+- a loop has no substatement scope: body rows are +1 for a braced loop and
+  +0 for an unbraced one.
+
+Two worked examples. `heroWindow::RestoreBackground` (dc 0x1977dc):
+window.cpp:682 `if` at depth 1, its return at 683 depth 2; 687 `if` at
+depth 1, its call at 688 depth 2. Both guards are unbraced.
+`advManager::VWDrawGround` (dc 0x194fb0): the guard returns are 1175 depth
+1 -> 1176 depth 2 and 1185 depth 1 -> 1186 depth 2 (unbraced), while the
+nine frame bodies are 1199 depth 7 -> 1201 depth 9, 1203 depth 7 -> 1205
+depth 11 (else substatement, nested `if`, substatement, block), 1207 depth
+9 -> 1209 depth 13, 1214 depth 9 -> 1216 depth 11, 1218 depth 9 -> 1220
+depth 13, 1222 depth 11 -> 1224 depth 15, 1229 depth 11 -> 1231 depth 13,
+1236 depth 13 -> 1238 depth 15 and 1242 depth 4 -> 1244 depth 6 (all
+braced). The row of an `else if` test can print the depth left by the
+scopes just closed rather than its own, so take the body row's depth
+against the chain's first `if`.
+
 ## What the artifact proves about optimization
 
 It does **not** prove a `/Od`-equivalent build. The embedded object paths name
