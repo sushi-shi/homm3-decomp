@@ -2605,12 +2605,8 @@ void philAI::GetTurnAIVars(int whichPlayer)
                 AI_get_value_of_artifact(artifact, whichPlayer);
         }
     }
-    // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the embedded assignment pins the numerator's
-    // reload ahead of the divisor's conversion, as in CombatMonsterEvent,
-    // ResetBoltAngle and get_frenzy_value. It is not a developer spelling.
-    double numerator;
     gpCurPlayer->ai.turnValueOfAvgArtifact =
-        static_cast<float>((numerator = static_cast<double>(totalArtifactValue))
+        static_cast<float>(static_cast<double>(totalArtifactValue)
                            / static_cast<double>(artifactCount));
 
     signed char difficulty = gpGame->sSetup.difficulty;

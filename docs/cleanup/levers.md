@@ -126,3 +126,22 @@ at all calls. `heroWindow::RestoreBackground` again calls the bitmap
 destination overload identified by Dreamcast window.cpp:686 and Mac.
 The resulting VC6 expansion into `heroWindow::Close` scores 0.00%.
 The retail call boundaries remain open.
+
+The combat mouse-direction ratio no longer uses a volatile numerator.
+Mac retains the horizontal and vertical float conversions in the nonzero
+arm. In this checkout the delinker supplies a lexical name at 0x474a00
+while VC6 emits the decorated member. Pairing those symbols in a copy
+of the comparison object gives 98.45%.
+
+`game::SetupPuzzlePieces` again divides using its two Dreamcast float
+locals (98.96% Windows). `philAI::GetTurnAIVars` no longer assigns its
+numerator to a dead local inside the division (97.87%).
+`GetBitmapResourceSize` walks the index list until it finds the bitmap.
+The loop's unused counter and its decrement are gone (96.77%).
+
+`game::Save` uses Dreamcast's unbraced error returns for the eighteen
+scalar and array guards changed in 807cd3b6f (91.77%). The main menu
+compares its hovered widget ID directly (93.48%). The selected map header
+supplies its two saved player tables directly in `UpdateGameVars`
+(74.82%). The artificial reference to the menu local and the two
+unsubstantiated saved-table accessors have been removed.

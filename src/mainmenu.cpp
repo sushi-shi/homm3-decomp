@@ -252,13 +252,7 @@ static int MainMenuHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
-        // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): binding a reference to this later local
-        // makes it a stack-memory symbol for C2, which is promoted again but
-        // lets the two format_string temporaries above share [ebp-0x20]
-        // (docs/vc6/regalloc.md). No native build shows which later local
-        // had its address taken; helpID, id and w work the same way.
-        const int& hoverRef = hoverID;
-        if (hoverRef != lastImHoverId) {
+        if (hoverID != lastImHoverId) {
             updatePlease = 1;
             lastImHoverId = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;

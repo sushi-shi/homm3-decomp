@@ -618,12 +618,9 @@ unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
     if (yDifference == 0)
         slope = 100.0f;
     else {
-        // FLAGGED FOR CLEANUP: `volatile` is a codegen lever here; nothing
-        // shares the value. It pins the numerator's load between the two
-        // int->float conversions (100%). The natural float components
-        // `horizontal / vertical` are Mac-exact and score 98.5874%.
-        volatile float horizontal = static_cast<float>(xDifference);
-        slope = horizontal / yDifference;
+        float horizontal = static_cast<float>(xDifference);
+        float vertical = static_cast<float>(yDifference);
+        slope = horizontal / vertical;
     }
 
     if (direction == COMBAT_ATTACK_ANGLE_0

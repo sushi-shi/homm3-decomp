@@ -1786,13 +1786,8 @@ int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
 
     piecesRemoved = GetNumObelisks(whichPlayer);
     extraPieces = g_obeliskCount - numObelisks;
-    // FLAGGED FOR CLEANUP: `volatile` is a codegen lever here; nothing
-    // shares the value. The natural form, static_cast<float>(
-    // GetNumObelisks(whichPlayer)) / numObelisks, scores 98.9637%;
-    // Dreamcast names only the two float locals declared above.
-    volatile float foundObelisks =
-        static_cast<float>(GetNumObelisks(whichPlayer));
-    percentObelisksFound = foundObelisks / numObelisks;
+    percentObelisksFound =
+        static_cast<float>(GetNumObelisks(whichPlayer)) / numObelisks;
     percentExtraPieces =
         (percentObelisksFound * percentObelisksFound + percentObelisksFound) / 2.0f;
     piecesRemoved = static_cast<int>(
@@ -3001,12 +2996,8 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // three units inside that; reusing i falls below the window's floor for the
 // first lith-loop destructor (91.22%). Twenty braced error returns overshoot
 // (cb 1730, 89.67%).
-// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the eighteen
-// scalar and array write guards below have braced returns only to supply
-// the missing root cost; Dreamcast's scopes show those returns unbraced.
-// Best natural form: the same body unbraced, 98.97% (91.77% with the
-// writeValue grail write); twelve braced guards with the staging char give
-// 99.99%. The source fact that carries retail's extra cost is not found.
+// The eighteen scalar and array short-write guards follow Dreamcast's
+// unbraced returns. They leave the enclosing Windows inline budget open.
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
@@ -3090,69 +3081,57 @@ int game::Save(TAbstractFile* outfile)
     // would sign- or zero-extend on the load instead.
     byteValue = bNewCampaignStarted;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue)) {
+    if (count < sizeof(byteValue))
         return -1;
-    }
     byteValue = numPlayers;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue)) {
+    if (count < sizeof(byteValue))
         return -1;
-    }
 
     shortValue = ultimateX;
     count = outfile->write(&shortValue, sizeof(shortValue));
-    if (count < sizeof(shortValue)) {
+    if (count < sizeof(shortValue))
         return -1;
-    }
     shortValue = ultimateY;
     count = outfile->write(&shortValue, sizeof(shortValue));
-    if (count < sizeof(shortValue)) {
+    if (count < sizeof(shortValue))
         return -1;
-    }
 
     extraByteValue = ultimateZ;
     count = outfile->write(&extraByteValue, sizeof(extraByteValue));
-    if (count < sizeof(extraByteValue)) {
+    if (count < sizeof(extraByteValue))
         return -1;
-    }
     extraByteValue = ultimateRadius;
     count = outfile->write(&extraByteValue, sizeof(extraByteValue));
-    if (count < sizeof(extraByteValue)) {
+    if (count < sizeof(extraByteValue))
         return -1;
-    }
 
     byteValue = ultimateValid;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue)) {
+    if (count < sizeof(byteValue))
         return -1;
-    }
     // m_gameVersion is an int member and retail writes only its low byte.
     byteValue = static_cast<char>(m_gameVersion);
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue)) {
+    if (count < sizeof(byteValue))
         return -1;
-    }
     byteValue = bIsCheater;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue)) {
+    if (count < sizeof(byteValue))
         return -1;
-    }
 
     extraShortValue = day;
     count = outfile->write(&extraShortValue, sizeof(extraShortValue));
-    if (count < sizeof(extraShortValue)) {
+    if (count < sizeof(extraShortValue))
         return -1;
-    }
     extraShortValue = week;
     count = outfile->write(&extraShortValue, sizeof(extraShortValue));
-    if (count < sizeof(extraShortValue)) {
+    if (count < sizeof(extraShortValue))
         return -1;
-    }
     extraShortValue = month;
     count = outfile->write(&extraShortValue, sizeof(extraShortValue));
-    if (count < sizeof(extraShortValue)) {
+    if (count < sizeof(extraShortValue))
         return -1;
-    }
 
     // Six array writes. The first is retail's own inconsistency: it ASKS
     // for sizeof(cUniqueSystemID) == 0x20 and accepts 8. The compare is
@@ -3161,29 +3140,23 @@ int game::Save(TAbstractFile* outfile)
     // The original expression is not recoverable from the bytes - only
     // its value and its unsignedness are.
     count = outfile->write(cUniqueSystemID, sizeof(cUniqueSystemID));
-    if (count < sizeof(GuardFlags)) {
+    if (count < sizeof(GuardFlags))
         return -1;
-    }
     count = outfile->write(marketArtifacts, sizeof(marketArtifacts));
-    if (count < sizeof(marketArtifacts)) {
+    if (count < sizeof(marketArtifacts))
         return -1;
-    }
     count = outfile->write(InfoFlags, sizeof(InfoFlags));
-    if (count < sizeof(InfoFlags)) {
+    if (count < sizeof(InfoFlags))
         return -1;
-    }
     count = outfile->write(GuardFlags, sizeof(GuardFlags));
-    if (count < sizeof(GuardFlags)) {
+    if (count < sizeof(GuardFlags))
         return -1;
-    }
     count = outfile->write(cartographerMask, sizeof(cartographerMask));
-    if (count < sizeof(cartographerMask)) {
+    if (count < sizeof(cartographerMask))
         return -1;
-    }
     count = outfile->write(cartographerFlags, sizeof(cartographerFlags));
-    if (count < sizeof(cartographerFlags)) {
+    if (count < sizeof(cartographerFlags))
         return -1;
-    }
 
     zero = 0;
     count = outfile->write(&zero, sizeof(zero));
