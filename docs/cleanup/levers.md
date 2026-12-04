@@ -269,3 +269,10 @@ a call as well. The loop reads the link map through a const handle
 reference, the form the function already uses for its bookkeeping; the
 earlier `pConstThis` view is not needed. Loki's RoE build has no link IDs.
 This is a judgment the owner can reverse.
+
+`TGameMapHeader::_writeVictoryCondition` writes the switch's scalars
+through `writeValue<T>` (h3maped 99.97% -> 100%). Retail stores each of
+them to the dead version parameter's home (`[ebp+0x10]` at 0x43af75,
+0x43afa0, 0x43afc2, 0x43afde); the scoped scalar locals that stood in for
+the by-value parameter put the creature quantity in the data parameter's
+slot.
