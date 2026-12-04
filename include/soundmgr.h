@@ -56,21 +56,20 @@ SAMPLE2 LoadPlaySample(const char* cSampleName);
 void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
 void launch_sample(const char* sample_name, int max_time, int channel);
 
-// The AIL_sample_status return domain. Only the three members this TU
-// compares against are modelled, and each one's ROLE is byte-proven -
-// but the NAMES are unattested (the Miles headers' own spellings are
-// not in evidence in this tree), so they are role placeholders.
+// AIL_sample_status's return domain: Miles' SAMPLE.status flags (Mss.h,
+// vendor/miles-5.0e). The values are Mss.h's SMP_DONE (2, finished or
+// never started - MemorySample reuses such a slot), SMP_PLAYING (4) and
+// SMP_STOPPED (8, the state PauseSamples leaves and ResumeSamples
+// resumes); the names follow them.
 enum EAilSampleStatus {
-    AIL_SAMPLE_SLOT_FREE = 2,  // MemorySample takes the slot on this
-    AIL_SAMPLE_PLAYING = 4,    // every "is it still running" test
-    AIL_SAMPLE_RESUMABLE = 8   // ResumeSamples only resumes on this
+    AIL_SAMPLE_DONE = SMP_DONE,
+    AIL_SAMPLE_PLAYING = SMP_PLAYING,
+    AIL_SAMPLE_STOPPED = SMP_STOPPED
 };
 
-// The AIL_stream_status twin; a separate function, so a separate
-// domain. Name unattested, role byte-proven (StopMP3 only serves and
-// re-spawns when the stream reads this).
+// AIL_stream_status returns the same flags.
 enum EAilStreamStatus {
-    AIL_STREAM_PLAYING = 4
+    AIL_STREAM_PLAYING = SMP_PLAYING
 };
 
 // The sample channel domain. PROVEN extent: the range table at
@@ -90,23 +89,24 @@ enum ESoundBitsPerSample {
 };
 
 // The soundManager::ConvertVolume iVolumeType domain. Byte-proven:
-// 101 selects gConfig.musicOn and every other value the sound
-// volume;
-// SetMusicVolume passes 101, MemorySample and ModifySample pass 100.
-// NAMES are unattested ordinal placeholders.
+// 101 scales by gConfig.musicOn and every other value by the sound
+// volume gConfig.soundOn. SetMusicVolume passes 101, MemorySample and
+// ModifySample pass 100. HoMM2's descendant keeps the same pair
+// (100 effect, 101 music). Names are the project's.
 enum EVolumeType {
-    VOLUME_TYPE_100 = 100,
-    VOLUME_TYPE_101 = 101
+    VOLUME_TYPE_SOUND = 100,
+    VOLUME_TYPE_MUSIC = 101
 };
 
 // The soundManager::ModifySample sFunction domain. Byte-proven arms:
-// 1 and 100 share a body (set the sample volume; 100 additionally
-// writes the value back into gAilDriverState), 5 starts the sample.
-// NAMES are unattested ordinal placeholders.
+// 1 and 100 share a body (set the sample volume and remember it in
+// g_ailDriverState), 5 starts the sample. AdjustSoundVolumes reapplies
+// each playing sample's remembered volume with 100 and mutes with 1 when
+// sound is off. Names are the project's.
 enum ESampleModifyFunction {
-    SAMPLE_MODIFY_1 = 1,
-    SAMPLE_MODIFY_5 = 5,
-    SAMPLE_MODIFY_100 = 100
+    SAMPLE_MODIFY_SET_VOLUME = 1,
+    SAMPLE_MODIFY_START = 5,
+    SAMPLE_MODIFY_RESTORE_VOLUME = 100
 };
 
 // soundManager (baseManager base = 0x38, basemgr.h SIZE-asserted).

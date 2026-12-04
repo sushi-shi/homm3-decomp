@@ -775,7 +775,7 @@ void CChatManager::playChatSample(sample* preferred)
 {
     if (m_chatMemSample
         && gpSoundManager->getSampleInfo(
-            m_chatMemSample, AIL_SAMPLE_PLAYING))
+            m_chatMemSample, soundManager::SAMPLE_INFO_PLAYING))
         return;
     if (!preferred)
         preferred = g_chatSample;

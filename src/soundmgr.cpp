@@ -58,7 +58,7 @@ void soundManager::SetMusicVolume()
     if (gbNoSound)
         return;
 
-    int vol = ConvertVolume(127, VOLUME_TYPE_101);
+    int vol = ConvertVolume(127, VOLUME_TYPE_MUSIC);
 
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
@@ -92,7 +92,7 @@ MAC_ADDRESS(0x218434, 0xdc)
 int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
 {
     int result = 0;
-    if (iVolumeType == VOLUME_TYPE_101) {
+    if (iVolumeType == VOLUME_TYPE_MUSIC) {
         const int& setting = gConfig.musicOn;
         if (setting >= 1 && setting <= 10) {
             result = (setting + 1) * iVolumeValue / 10;
@@ -310,7 +310,7 @@ void soundManager::resumeSamples()
         return;
     EnterCriticalSection(&section_sound_call);
     for (int i = 0; i < m_sampleNum; i++)
-        if (g_sampleWasPlaying[i] && AIL_sample_status(m_sampleHandles[i]) == AIL_SAMPLE_RESUMABLE)
+        if (g_sampleWasPlaying[i] && AIL_sample_status(m_sampleHandles[i]) == AIL_SAMPLE_STOPPED)
             AIL_resume_sample(m_sampleHandles[i]);
     LeaveCriticalSection(&section_sound_call);
     memset(g_sampleWasPlaying, 0, sizeof(g_sampleWasPlaying));
@@ -414,13 +414,13 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
         if (inSample == m_sampleHandles[i])
             found = i;
         switch (sFunction) {
-        case SAMPLE_MODIFY_1:
-        case SAMPLE_MODIFY_100:
-            AIL_set_sample_volume(inSample, ConvertVolume(value, VOLUME_TYPE_100));
+        case SAMPLE_MODIFY_SET_VOLUME:
+        case SAMPLE_MODIFY_RESTORE_VOLUME:
+            AIL_set_sample_volume(inSample, ConvertVolume(value, VOLUME_TYPE_SOUND));
             if (found >= 0)
                 g_ailDriverState[found] = static_cast<short>(value);
             break;
-        case SAMPLE_MODIFY_5:
+        case SAMPLE_MODIFY_START:
             AIL_start_sample(inSample);
             break;
         }
@@ -473,9 +473,9 @@ void soundManager::AdjustSoundVolumes()
         ds_memsample* handle = m_sampleHandles[i];
         if (gConfig.soundOn) {
             if (getSampleInfo(handle, SAMPLE_INFO_PLAYING))
-                ModifySample(handle, SAMPLE_MODIFY_100, g_ailDriverState[i]);
+                ModifySample(handle, SAMPLE_MODIFY_RESTORE_VOLUME, g_ailDriverState[i]);
         } else {
-            ModifySample(handle, SAMPLE_MODIFY_1, 0);
+            ModifySample(handle, SAMPLE_MODIFY_SET_VOLUME, 0);
         }
     }
 }
@@ -512,7 +512,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
         EnterCriticalSection(&section_sound_call);
         int slot = range->m_first;
         while (slot < range->m_last) {
-            if (AIL_sample_status(m_sampleHandles[slot]) == AIL_SAMPLE_SLOT_FREE)
+            if (AIL_sample_status(m_sampleHandles[slot]) == AIL_SAMPLE_DONE)
                 break;
             slot++;
         }
@@ -534,7 +534,7 @@ ds_memsample* soundManager::MemorySample(sample* sPtr)
         AIL_set_sample_file(handle, sPtr->memSample.m_data, 0);
         AIL_set_sample_loop_count(handle, sPtr->memSample.memLooping);
         if (gConfig.soundOn)
-            AIL_set_sample_volume(handle, ConvertVolume(sPtr->memSample.memVolume, VOLUME_TYPE_100));
+            AIL_set_sample_volume(handle, ConvertVolume(sPtr->memSample.memVolume, VOLUME_TYPE_SOUND));
         else
             AIL_set_sample_volume(handle, 0);
         AIL_start_sample(handle);
@@ -701,7 +701,7 @@ DC_ADDRESS(0x14b7f4, 0xf4)
 void __cdecl ProcessStopAndPlayMP3(void* arglist)
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
-    int volume = gpSoundManager->ConvertVolume(127, VOLUME_TYPE_101);
+    int volume = gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC);
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
     if (!waitingStream[0]) {
         LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);

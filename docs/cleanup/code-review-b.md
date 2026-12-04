@@ -77,7 +77,7 @@ hand-applied names:
 | `(TCreatureType)-1` | `CREATURE_NONE` |
 | recruit status and creature-frame ids | `RECRUIT_STATUS_ID`, `RECRUIT_CREATURE_0_ID` |
 | Miles preferences 15/33/34 | `DIG_USE_WAVEOUT`, `DIG_USE_MSS_MIXER`, `DIG_DS_FRAGMENT_SIZE` (Mss.h) |
-| `ConvertVolume(..., 100)` | `VOLUME_TYPE_100` |
+| `ConvertVolume(..., 100)` | `VOLUME_TYPE_SOUND` |
 | copied extents | `sizeof` of the field (the two `REG_SZ` writes, `SetWinText`'s table bound) |
 
 ## Files fully reviewed (first worker; the Coverage table above supersedes this)
