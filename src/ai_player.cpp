@@ -3989,8 +3989,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
     for (long step = 0; step < path.size(); ++step) {
         if (path[step].castle_gate) {
-            type_point gatePoint = current_hero->get_location();
-            check_gate_purchase(gatePoint);
+            check_gate_purchase(current_hero->get_location());
             check_gate_purchase(path[step]);
             current_hero->currMobility = max(current_hero->currMobility - 100, 0);
             gpAdvManager->TeleportTo(current_hero, path[step], NULL,
