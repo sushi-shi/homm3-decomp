@@ -295,10 +295,14 @@ def scan_text(raw: str, path: str) -> tuple[list[Claim], list[WindowsClaim], lis
 
 
 def source_paths(root: Path) -> list[Path]:
-    """Authored sources directly under src/, and project headers."""
-    paths = sorted(path for path in (root / "src").iterdir()
-                   if path.is_file() and path.suffix.lower() in {".c", ".cc", ".cpp", ".cxx"})
+    """The game's authored sources (src/ without the other images' own
+    trees), and project headers."""
     from homm3.core import images
+    paths = sorted(path for path in (root / "src").rglob("*")
+                   if path.is_file() and path.suffix.lower() in {".c", ".cc", ".cpp", ".cxx"}
+                   and not any(part.startswith(".")
+                               for part in path.relative_to(root / "src").parts)
+                   and not images.foreign(path, root))
     paths += sorted(path for path in (root / "include").rglob("*")
                     if path.is_file() and path.suffix.lower() in {".h", ".hpp", ".inl"}
                     and not images.foreign(path, root))

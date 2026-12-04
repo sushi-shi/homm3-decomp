@@ -11,6 +11,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import json
+import re
 from pathlib import Path
 
 from homm3.core import common, inputs
@@ -209,7 +210,8 @@ def audit(root=common.HOMM3_DIR, *, modules=(), jobs=None, fresh=False, origins=
         errors = [error for error in errors if error in collection_errors
                   or error.startswith(('FILTER ', 'MODULE ', 'DC-ROSTER '))
                   or any(f'{file}:' in error for file in files)
-                  or any(f'src/{m}.cpp' in error for m in selected)]
+                  or any(re.search(rf'\bsrc/(?:[\w.-]+/)*{re.escape(m)}\.cpp', error)
+                         for m in selected)]
     counts = dict(Counter(row['status'] for row in rows))
     missing = sum(counts.get(status, 0) for status in UNRESOLVED)
     return dict(complete=not errors and missing == 0, counts=counts,

@@ -3294,8 +3294,15 @@ def src_files() -> list:
     Another image extracts only the sources it alone compiles."""
     from homm3.core import paths as image_paths
     if image_paths.is_game():
-        paths = sorted(p for p in SRC_DIR.iterdir()
-                       if p.is_file() and p.suffix.lower() in SOURCE_SUFFIXES)
+        # Every source below src/ but the other images' own trees: the
+        # game's sources stand in src/, the Libraries archive's and
+        # Victor's in directories of their own (src/libraries/..., src/victor).
+        from homm3.core import images
+        paths = sorted(p for p in SRC_DIR.rglob("*")
+                       if p.is_file() and p.suffix.lower() in SOURCE_SUFFIXES
+                       and not any(part.startswith(".")
+                                   for part in p.relative_to(SRC_DIR).parts)
+                       and not images.foreign(p, common.HOMM3_DIR))
     else:
         paths = image_owned_sources() + image_shared_sources()
     stems = [p.stem for p in paths]

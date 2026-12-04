@@ -95,7 +95,7 @@ def _function_descriptors(root: Path, pef: PEF, loader: Loader, toc: Address,
             continue
         kind = ("IMPLICIT_DTOR" if name.startswith("__dt__") else "CLASS_CTOR")
         matches = [claim for claim in claims
-                   if claim.path == f"src/{unit}.cpp"
+                   if claim.path.startswith("src/") and claim.path.endswith(f"/{unit}.cpp")
                    and (claim.compgen == (kind, owner)
                         or (claim.compgen is None and claim.label == qualified
                             and (not name.endswith("Fv") or claim.parameters == "()")))]
