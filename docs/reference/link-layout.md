@@ -291,7 +291,7 @@ Applied (each object's initializers now pair with retail's):
   `g_rmgTerrainRules` between `TRockTraits::pickTransitionTile` and
   `initializePackedCell`, ahead of `g_rmgReflectedNeighbours` in `.rdata`.
 - `resourcemanager` (all three images): `g_resourceLodSlots` (0x559150),
-  `g_resourcePath` (0x559230), `g_soundHeaderDescriptors` (0x5592b0),
+  `LODPath` (0x559230), `g_soundHeaderDescriptors` (0x5592b0),
   `g_resourceArchiveContexts` (0x559320), `g_resourceCache` (0x559400),
   all between the two adapter `read` functions and `AddToCache`; both
   editors keep the same order.

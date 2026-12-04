@@ -10,7 +10,7 @@ mac_section = 1
 mac_offset = 0x5494
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The archive pathname helper at code 0:0x15221c computes the address of the four-byte Mac std::string object directly from TOC 1+0x5494. The same direct TOC address is used at 0:0x152c1c and 0:0x154f40. Windows src/resourcemanager.cpp owns the uninitialized file-static DATA(0x0069e4f0) g_resourcePath definition in this TU. A file-static source probe changes the candidate relocation from indirect HUNK_XREF_16BIT_IL to the retained direct HUNK_XREF_16BIT while preserving five Windows exact functions. The stored bytes are checked but the runtime constructor and string contents are not scored."
+evidence = "The archive pathname helper at code 0:0x15221c computes the address of the four-byte Mac std::string object directly from TOC 1+0x5494. The same direct TOC address is used at 0:0x152c1c and 0:0x154f40. Windows src/resourcemanager.cpp owns the uninitialized file-static DATA(0x0069e4f0) LODPath definition in this TU. A file-static source probe changes the candidate relocation from indirect HUNK_XREF_16BIT_IL to the retained direct HUNK_XREF_16BIT while preserving five Windows exact functions. The stored bytes are checked but the runtime constructor and string contents are not scored."
 
 [[data]]
 retail_va = 0x0069e5b0

@@ -190,9 +190,9 @@ VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 
 // Only this TU uses the path. File-static linkage makes CodeWarrior address
 // the same-TU object directly through TOC 1+0x5494, as at Mac 0:0x15221c.
-DATA(0x0069e4f0) static std::string g_resourcePath;
-VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, g_resourcePath)
-VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, g_resourcePath)
+DATA(0x0069e4f0) static std::string LODPath;
+VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, LODPath)
+VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, LODPath)
 
 DATA(0x00682e7c) HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
 // The sound archive state is this object's: the game's handles sit in .data
@@ -303,7 +303,7 @@ bool openArchiveResource(int archiveIndex)
 {
     const char* archiveName = g_resourceLodSlots[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodSlots[archiveIndex].m_file;
-    bool opened = file->open((g_resourcePath + archiveName).c_str(), 0) == 0;
+    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
     return opened;
 }
 
@@ -675,7 +675,7 @@ VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, int)
 // result drops to 90.02% and adds three blocks. The Mac caller keeps thirteen
 // ordered calls but is 516 bytes versus retail's 528 at this TU's measured
 // -O3 profile, with a different vector frame/cleanup layout. File-static
-// g_resourcePath now emits its retained direct TOC address. A shared slot
+// LODPath now emits its retained direct TOC address. A shared slot
 // expression removes the Mac helper's extra index multiplication, but loses
 // Complete's exact inlined lowering; both field expressions remain. Explicit
 // else arms emit the two Mac post-throw
@@ -762,11 +762,11 @@ MAC_ADDRESS(0x152bfc, 0x3c)
 void ResourceManager::SetPath(const char* path)
 {
 #if defined(HOMM3_TARGET_MAC)
-    g_resourcePath = path;
+    LODPath = path;
 #else
     char fullpath[_MAX_PATH + 1];
     _fullpath(fullpath, path, _MAX_PATH);
-    g_resourcePath = fullpath;
+    LODPath = fullpath;
 #endif
 }
 
@@ -835,7 +835,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (cached)
         return cached;
 
-    FILE* file = fopen((g_resourcePath + name).c_str(), "rb");
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     struct {
         int m_dataSize;
@@ -846,7 +846,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (file) {
         fclose(file);
         result = new Bitmap816(
-            name, g_resourcePath.c_str(),
+            name, LODPath.c_str(),
             RedBits, RedShift,
             GreenBits, GreenShift,
             BlueBits, BlueShift);
@@ -918,13 +918,13 @@ MAC_ADDRESS(0x152fc8, 0x1b4)
 Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
 {
     Bitmap16Bit* result = NULL;
-    FILE* file = fopen((g_resourcePath + name).c_str(), "rb");
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
         fclose(file);
 
         std::auto_ptr<Bitmap24Bit> source(
-            new Bitmap24Bit(name, g_resourcePath.c_str()));
+            new Bitmap24Bit(name, LODPath.c_str()));
         if (SaturatedGraphicsEasterEgg)
             source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
@@ -1015,7 +1015,7 @@ VA(0x0055b060, 0x377)
 MAC_ADDRESS(0x15335c, 0x84)  // public GetPalette callee + retail conversion tuple
 TPalette16* ResourceManager::loadPalette(const char* name)
 {
-    FILE* file = fopen((g_resourcePath + name).c_str(), "rb");
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
         try {
@@ -1102,7 +1102,7 @@ DC_ADDRESS(0x121ec8, 0xe4)
 MAC_ADDRESS(0x1534dc, 0x84)  // dc/hd public identity + retail palette-file shape
 TPalette24* ResourceManager::GetPalette24(const char* name)
 {
-    FILE* file = fopen((g_resourcePath + name).c_str(), "rb");
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
     if (file) {
         try {
             t_stdio_file_adapter stream(file);
@@ -1184,7 +1184,7 @@ VA(0x0055b8d0, 0x229)
 MAC_ADDRESS(0x1538a8, 0x9c)
 font* ResourceManager::loadFont(const char* name)
 {
-    FILE* file = fopen((g_resourcePath + name).c_str(), "rb");
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
         try {
@@ -1261,7 +1261,7 @@ MAC_ADDRESS(0x153a4c, 0x8c)
 TTextResource* ResourceManager::loadText(const char* name)
 {
     FILE* file = fopen(
-        (g_resourcePath + name).c_str(),
+        (LODPath + name).c_str(),
         DATA_COMPGEN(0x00677d6c, resourceReadMode, "rb"));
 
     if (file) {
@@ -1328,7 +1328,7 @@ VA(0x0055be60, 0x240)
 MAC_ADDRESS(0x153be0, 0x8c)
 TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
 {
-    FILE* file = fopen((g_resourcePath + name).c_str(), "rb");
+    FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
         try {
@@ -1488,7 +1488,7 @@ MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav gra
 sample* ResourceManager::loadSample(const char* name)
 {
     FILE* file = fopen(
-        (g_resourcePath + name).c_str(),
+        (LODPath + name).c_str(),
         DATA_COMPGEN(0x00677d6c, sampleReadMode, "rb"));
 
     if (file) {

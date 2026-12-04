@@ -120,7 +120,7 @@ its initializer is never scored against retail bytes.
 When a global is actually defined in the compiled source TU and the Mac code
 uses its direct TOC address, set `same_tu_definition = true` instead of
 `declaration_only`. The source must contain one ordinary uninitialized DATA
-definition such as `DATA(...) std::string g_resourcePath;`. The reviewed Mac
+definition such as `DATA(...) std::string LODPath;`. The reviewed Mac
 storage bytes and emitted candidate storage still have to agree. This option does not create a second source definition or claim a
 runtime initializer match.
 For externally linked scalar storage, add `same_tu_external = true`: the
