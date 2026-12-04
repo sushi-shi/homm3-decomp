@@ -3959,26 +3959,26 @@ void combatManager::MirrorImage(int targetIndex, int level)
                         for (int dirCount = 0; dirCount < COMBAT_DIRECTION_COUNT;
                              dirCount++) {
                             int dir;
-                            if (source->facing == 1)
+                            if (source->facing == FACING_RIGHT)
                                 dir = dirCount;
                             else
                                 dir = 5 - dirCount;
-                            if (source->facing == 1 && dir == COMBAT_DIRECTION_EAST &&
+                            if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_EAST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->facing == 1 && dir == COMBAT_DIRECTION_WEST &&
+                            if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_WEST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->facing == 1 && dir == COMBAT_DIRECTION_WEST &&
+                            if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_WEST &&
                                 sourceHexCount == 1 && distance <= 2)
                                 continue;
-                            if (source->facing == 0 && dir == COMBAT_DIRECTION_WEST &&
+                            if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_WEST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->facing == 0 && dir == COMBAT_DIRECTION_EAST &&
+                            if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_EAST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->facing == 0 && dir == COMBAT_DIRECTION_EAST &&
+                            if (source->facing == FACING_LEFT && dir == COMBAT_DIRECTION_EAST &&
                                 sourceHexCount == 1 && distance <= 2)
                                 continue;
                             hex = sourceHexIndex;
