@@ -1,10 +1,15 @@
 # MANUALLY MANAGED - the linker that wrote each vendor import library
 # (homm3.build.import_libraries rebuilds them from the retail import table).
 # `linker` is a config/project.toml compiler whose LINK.EXE runs the stub's
-# /IMPLIB link. Retail's Rich header counts four Linker600 8168 objects: the
-# import descriptor and null thunk of two libraries written by LINK 6.00 RTM.
+# /IMPLIB link, or `long-format`: homm3.build.import_libraries writes the
+# library itself in the old long format without `@comp.id`. Retail's Rich
+# header counts four Linker600 8168 objects: the import descriptor and null
+# thunk of two libraries written by LINK 6.00 RTM. Its 69 objects without
+# `@comp.id` are 21 Victor members, cguid, dxguid and the mss32 and smackw32
+# libraries' 31 + 11 import objects with a descriptor and a null thunk each
+# (docs/reference/link-layout.md, "Import libraries and dropped imports").
 dll	linker	evidence
 binkw32.dll	msvc6-rtm	Rich Linker600 8168 x4: two libraries' descriptor and null thunk
 IFC20.dll	msvc6-rtm	Rich Linker600 8168 x4: two libraries' descriptor and null thunk
-mss32.dll	msvc6-rtm	PROVISIONAL: retail counts no third and fourth Linker600 8168 library
-smackw32.dll	msvc6-rtm	PROVISIONAL: retail counts no third and fourth Linker600 8168 library
+mss32.dll	long-format	Rich: 46 of retail's 69 unmarked objects are mss32's and smackw32's long-format members; no Linker600 8168 pair for them
+smackw32.dll	long-format	Rich: 46 of retail's 69 unmarked objects are mss32's and smackw32's long-format members; no Linker600 8168 pair for them

@@ -28,7 +28,10 @@ reaches the image. Every produced library is re-read and its import names,
 hints and DLL name are checked against retail.
 
 The linker that wrote each library is a reviewed fact,
-config/retail/import-libraries.tsv.
+config/retail/import-libraries.tsv. Retail's mss32 and smackw32 libraries
+were of the old long format, written by a tool that left no `@comp.id`;
+`write_long_library` writes those (its hints are explicit, so it needs no
+stub and no filler exports).
 """
 from __future__ import annotations
 
@@ -44,6 +47,9 @@ from homm3.core.pe_layout import Layout
 ROOT = common.HOMM3_DIR
 FORMATS = ROOT / "config/retail/import-libraries.tsv"
 VENDOR_DLLS = ('BINKW32.DLL', 'MSS32.DLL', 'SMACKW32.DLL', 'IFC20.dll')
+#: `linker` value of config/retail/import-libraries.tsv for a library this
+#: module writes itself in the long format without `@comp.id`.
+LONG_FORMAT = "long-format"
 
 #: `_name@n` = __stdcall with n argument bytes.
 STDCALL = re.compile(r"^_(?P<name>[A-Za-z_][A-Za-z0-9_]*)@(?P<bytes>\d+)$")
@@ -242,6 +248,145 @@ def verify_library(library: Path, dll: str, hints: dict[str, int]) -> None:
                          + ", ".join(f"{n} {w}/{g}" for n, (w, g) in list(bad.items())[:8]))
 
 
+# -------------------------------------------------------------- long format --
+#
+# An import library of the old long format, as linkers before Visual C++ 5.0
+# SP3 wrote it: every import is a COFF object of its own, and no member
+# carries `@comp.id`. Retail's Rich header counts 69 objects without one: 21
+# Victor members, cguid and dxguid, and mss32's and smackw32's libraries in
+# this format (31 + 11 imports, a descriptor and a null thunk each). The
+# member layout is LINK 5.10's (/IMPLIB, /DEF), the earliest writer at hand,
+# less its `@comp.id`.
+
+_IMAGE_REL_I386_DIR32, _IMAGE_REL_I386_DIR32NB = 6, 7
+_DATA_4 = 0xC0300040                  # initialized, read/write, 4-aligned
+_DATA_2 = 0xC0200040                  # the same, 2-aligned
+_COMDAT = 0x1000
+_TEXT_2 = 0x60201020                  # code, execute/read, 2-aligned, COMDAT
+_SECTION_CLASS, _STATIC, _EXTERNAL = 104, 3, 2
+
+
+def _coff(sections, symbols) -> bytes:
+    """A COFF object. `sections`: (name, flags, data, [(offset, symbol, type)]);
+    `symbols`: (name, value, section number, type, class, [aux records])."""
+    strings = bytearray(4)
+
+    def short(name: str) -> bytes:
+        raw = name.encode("latin-1")
+        if len(raw) <= 8:
+            return raw.ljust(8, b"\0")
+        offset = len(strings)
+        strings.extend(raw + b"\0")
+        return struct.pack("<II", 0, offset)
+
+    count = sum(1 + len(aux) for *_rest, aux in symbols)
+    at = 20 + 40 * len(sections)
+    headers, bodies = b"", b""
+    for name, flags, data, relocations in sections:
+        raw_at = at if data else 0
+        at += len(data)
+        reloc_at = at if relocations else 0
+        at += 10 * len(relocations)
+        headers += short(name) + struct.pack("<IIIIIIHHI", 0, 0, len(data), raw_at, reloc_at,
+                                              0, len(relocations), 0, flags)
+        bodies += data + b"".join(struct.pack("<IIH", offset, symbol, kind)
+                                  for offset, symbol, kind in relocations)
+    table = b""
+    for name, value, number, kind, storage, aux in symbols:
+        table += short(name) + struct.pack("<IhHBB", value, number, kind, storage, len(aux))
+        table += b"".join(aux)
+    struct.pack_into("<I", strings, 0, len(strings))
+    return struct.pack("<HHIIIHH", 0x14C, len(sections), 0, at, count, 0, 0) \
+        + headers + bodies + table + bytes(strings)
+
+
+def _section_aux(length: int, relocations: int, number: int = 0, selection: int = 0) -> bytes:
+    return struct.pack("<IHHIHBxxx", length, relocations, 0, 0, number, selection)
+
+
+def _hint_name(hint: int, name: str) -> bytes:
+    raw = struct.pack("<H", hint) + name.encode("latin-1") + b"\0"
+    return raw + b"\0" * (len(raw) & 1)
+
+
+def long_members(dll: str, hints: dict[str, int]) -> list[tuple[bytes, list[str]]]:
+    """[(object, public symbols)] of `dll`'s long-format library: the import
+    descriptor, the null import descriptor, the null thunk, then one object
+    per import in name order. A member's import name is its public symbol
+    (`_AIL_startup@0`, `__imp__AIL_startup@0`), so the name reaches the
+    hint/name table as retail spells it."""
+    base = dll.rsplit(".", 1)[0]
+    descriptor, null_thunk = f"__IMPORT_DESCRIPTOR_{base}", f"\x7f{base}_NULL_THUNK_DATA"
+    out = [(_coff([(".idata$2", _DATA_4, bytes(20), [(0xC, 2, _IMAGE_REL_I386_DIR32NB),
+                                                        (0x0, 3, _IMAGE_REL_I386_DIR32NB),
+                                                        (0x10, 4, _IMAGE_REL_I386_DIR32NB)]),
+                   (".idata$6", _DATA_2, _hint_name(0, dll)[2:], [])],
+                  [(descriptor, 0, 1, 0, _EXTERNAL, []),
+                   (".idata$2", 0xC0000040, 1, 0, _SECTION_CLASS, []),
+                   (".idata$6", 0, 2, 0, _STATIC, []),
+                   (".idata$4", 0xC0000040, 0, 0, _SECTION_CLASS, []),
+                   (".idata$5", 0xC0000040, 0, 0, _SECTION_CLASS, []),
+                   ("__NULL_IMPORT_DESCRIPTOR", 0, 0, 0, _EXTERNAL, []),
+                   (null_thunk, 0, 0, 0, _EXTERNAL, [])]), [descriptor]),
+           (_coff([(".idata$3", _DATA_4, bytes(20), [])],
+                  [("__NULL_IMPORT_DESCRIPTOR", 0, 1, 0, _EXTERNAL, [])]),
+            ["__NULL_IMPORT_DESCRIPTOR"]),
+           (_coff([(".idata$5", _DATA_4, bytes(4), []), (".idata$4", _DATA_4, bytes(4), [])],
+                  [(null_thunk, 0, 1, 0, _EXTERNAL, [])]), [null_thunk])]
+    for name in sorted(hints):
+        names = _hint_name(hints[name], name)
+        imp = f"__imp_{name}"
+        out.append((_coff(
+            [(".text", _TEXT_2, b"\xff\x25" + bytes(4), [(2, 5, _IMAGE_REL_I386_DIR32)]),
+             (".idata$5", _DATA_4 | _COMDAT, bytes(4), [(0, 8, _IMAGE_REL_I386_DIR32NB)]),
+             (".idata$4", _DATA_4 | _COMDAT, bytes(4), [(0, 8, _IMAGE_REL_I386_DIR32NB)]),
+             (".idata$6", _DATA_2 | _COMDAT, names, [])],
+            [(".text", 0, 1, 0, _STATIC, [_section_aux(6, 1, 0, 1)]),
+             (name, 0, 1, 0x20, _EXTERNAL, []),
+             (".idata$5", 0, 2, 0, _STATIC, [_section_aux(4, 1, 0, 1)]),
+             (imp, 0, 2, 0, _EXTERNAL, []),
+             (".idata$4", 0, 3, 0, _STATIC, [_section_aux(4, 1, 2, 5)]),
+             (".idata$6", 0, 4, 0, _STATIC, [_section_aux(len(names), 0, 2, 5)]),
+             (descriptor, 0, 0, 0, _EXTERNAL, [])]), [name, imp]))
+    return out
+
+
+def _member_header(name: str, size: int) -> bytes:
+    return (name.ljust(16) + "0".ljust(12) + " " * 12 + "0".ljust(8)
+            + str(size).ljust(10) + "`\n").encode("latin-1")
+
+
+def write_long_library(path: Path, dll: str, hints: dict[str, int]) -> Path:
+    """Write `dll`'s long-format import library: the two linker members
+    (LINK reads the second, sorted one), then the members, each named for
+    the DLL."""
+    members = long_members(dll, hints)
+    if len(f"{dll}/") > 16:
+        raise ValueError(f"{dll}: member name needs a long-names member")
+    symbols = [(name, index) for index, (_body, names) in enumerate(members) for name in names]
+    names_blob = b"".join(name.encode("latin-1") + b"\0" for name, _index in symbols)
+    first_size = 4 + 4 * len(symbols) + len(names_blob)
+    ordered = sorted(symbols, key=lambda item: item[0].encode("latin-1"))
+    sorted_blob = b"".join(name.encode("latin-1") + b"\0" for name, _index in ordered)
+    second_size = 4 + 4 * len(members) + 4 + 2 * len(symbols) + len(sorted_blob)
+    pad = lambda size: size + (size & 1)
+    offset = 8 + 60 + pad(first_size) + 60 + pad(second_size)
+    starts = []
+    for body, _names in members:
+        starts.append(offset)
+        offset += 60 + pad(len(body))
+    first = struct.pack(f">I{len(symbols)}I", len(symbols),
+                        *(starts[index] for _name, index in symbols)) + names_blob
+    second = struct.pack(f"<I{len(members)}I", len(members), *starts) \
+        + struct.pack(f"<I{len(symbols)}H", len(symbols), *(index + 1 for _n, index in ordered)) \
+        + sorted_blob
+    out = bytearray(b"!<arch>\n")
+    for name, body in [("/", first), ("/", second)] + [(f"{dll}/", body) for body, _ in members]:
+        out += _member_header(name, len(body)) + body + (b"\n" if len(body) & 1 else b"")
+    path.write_bytes(bytes(out))
+    return path
+
+
 # -------------------------------------------------------------------- build --
 
 def _linker(name: str) -> Path:
@@ -258,6 +403,13 @@ def synthesize(dll: str, hints: dict[str, int], data_exports: set[str],
     from homm3.build.link import run_wine
     from homm3.core.cc_wrap import find_ci, msvc_dir, winepath_w
     stem = Path(dll).stem.lower()
+    if linker == LONG_FORMAT:
+        library = directory / f"{stem}.lib"
+        staged = directory / f"{stem}.lib.tmp"
+        write_long_library(staged, dll, hints)
+        verify_library(staged, dll, hints)
+        staged.replace(library)
+        return library
     work = directory / f"{stem}-stub"
     work.mkdir(parents=True, exist_ok=True)
     library = directory / f"{stem}.lib"
