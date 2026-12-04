@@ -37,18 +37,18 @@ with its Dreamcast callers and their source claims).
 | platform | SDK, CRT, STLport, zlib, Bink, DirectX, GTK/glade/libxml, compiler-generated (`$E`, `` `vftable' ``) or a Dreamcast platform compiland (`DC_*`, `ResSw`, `ds_engine` callers aside) |
 | unused | nothing in the source names it |
 
-## Counts (2026-12-04)
+## Counts (2026-12-04, after the lane M renames)
 
 | source | kind | total | claimed | used | recorded | respelled | comment | platform | unused |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| dreamcast | class | 806 | 0 | 359 | 0 | 3 | 10 | 412 | 22 |
-| dreamcast | data | 489 | 0 | 91 | 3 | 65 | 22 | 199 | 109 |
-| dreamcast | enum | 170 | 0 | 107 | 0 | 0 | 0 | 56 | 7 |
-| dreamcast | enumerator | 3059 | 0 | 2526 | 0 | 27 | 61 | 65 | 380 |
-| dreamcast | member | 5342 | 0 | 2148 | 12 | 140 | 144 | 2721 | 177 |
-| dreamcast | method | 7167 | 0 | 3170 | 1 | 23 | 75 | 3693 | 205 |
+| dreamcast | class | 806 | 0 | 359 | 0 | 8 | 9 | 412 | 18 |
+| dreamcast | data | 489 | 0 | 177 | 12 | 41 | 2 | 198 | 59 |
+| dreamcast | enum | 170 | 0 | 109 | 0 | 0 | 0 | 56 | 5 |
+| dreamcast | enumerator | 3059 | 0 | 2676 | 0 | 26 | 61 | 65 | 231 |
+| dreamcast | member | 5342 | 0 | 2288 | 17 | 2 | 142 | 2721 | 172 |
+| dreamcast | method | 7167 | 0 | 3192 | 1 | 1 | 75 | 3693 | 205 |
 | dreamcast | module | 141 | 0 | 121 | 0 | 0 | 0 | 19 | 1 |
-| dreamcast | procedure | 9684 | 4322 | 167 | 0 | 18 | 74 | 4979 | 124 |
+| dreamcast | procedure | 9684 | 4322 | 183 | 0 | 2 | 74 | 4979 | 124 |
 | dreamcast | typedef | 381 | 0 | 54 | 0 | 0 | 2 | 298 | 27 |
 | loki | data | 550 | 0 | 238 | 0 | 1 | 1 | 285 | 25 |
 | loki | procedure | 6592 | 0 | 1676 | 3 | 1 | 89 | 4251 | 572 |
@@ -83,3 +83,14 @@ engine) maps onto a source file of the same name.
 - **Loki**: the unused rest is the GTK port (`_TImpl` pimpls, property-page
   signal handlers) and small accessors (`THero::getProtoNum`) that the MFC
   editor writes inline.
+
+## Applied (lane M)
+
+Methods without a claim, nested and small-struct members, static data
+members (rows in `original-function-names.tsv`, `original-member-names.tsv`
+and `original-names.tsv`), `TSex`/`TRace` as the types of
+`THeroTraits::m_sex`/`m_race`, and `TSingleSelectionWindow::EOtherWidgetIDs`.
+Still open: `widget::ETypes`/`EQualifiers` and `button::TButtonStates` (no
+typed Dreamcast field records which values carry them), `TSeerData`'s twelve
+fields (need offset pairing), the typedefs (CodeView keeps underlying types at
+their uses), and the per-slot widget ids of the other windows.
