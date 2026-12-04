@@ -2577,7 +2577,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         UpdateAllyEnemyFlags(false);
     }
     if (saveGameMode || loadMode) {
-        for (int i = SSW_DIFFICULTY_FIRST; i <= SSW_DIFFICULTY_LAST; ++i)
+        for (int i = EASY_ID; i <= IMPOSSIBLE_ID; ++i)
             GetWidget(i)->enable(0);
     }
 }
@@ -3814,20 +3814,20 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
 {
     // File rows consume right clicks without opening a popup. Dreamcast's
     // first two source rows prove this guard precedes the detail dispatch.
-    if (id >= SSW_FILE_ROW_FIRST && id <= SSW_FILE_ROW_LAST)
+    if (id >= SCENARIO_NAME_1_ID && id <= SCENARIO_NAME_18_ID)
         return 1;
 
     switch (id) {
-    case SSW_HERO_DETAIL_FIRST:
-    case SSW_HERO_DETAIL_FIRST + 1:
-    case SSW_HERO_DETAIL_FIRST + 2:
-    case SSW_HERO_DETAIL_FIRST + 3:
-    case SSW_HERO_DETAIL_FIRST + 4:
-    case SSW_HERO_DETAIL_FIRST + 5:
-    case SSW_HERO_DETAIL_FIRST + 6:
-    case SSW_HERO_DETAIL_LAST: {
+    case FACE_ID_1:
+    case FACE_ID_2:
+    case FACE_ID_3:
+    case FACE_ID_4:
+    case FACE_ID_5:
+    case FACE_ID_6:
+    case FACE_ID_7:
+    case FACE_ID_8: {
         if (loadMode) {
-            int nbr = id - SSW_HERO_DETAIL_FIRST;
+            int nbr = id - FACE_ID_1;
             int heroId = gpGame->sSetup.startingHero[nbr];
             int displayFace = GetDisplayFace(nbr);
             const char* faceName = GetHeroName(nbr);
@@ -3842,21 +3842,21 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
             }
         } else {
             CNetPlayerHandlerPlayer* player =
-                m_players.GetPlayerInPos(id - SSW_HERO_DETAIL_FIRST);
+                m_players.GetPlayerInPos(id - FACE_ID_1);
             if (!player)
-                player = m_players.GetCompPlayerInPos(id - SSW_HERO_DETAIL_FIRST);
+                player = m_players.GetCompPlayerInPos(id - FACE_ID_1);
             if (!player)
                 break;
 
             unsigned char noHero = 0;
             if (player->m_heroIndex == -1
-                && !HasRandomHero(id - SSW_HERO_DETAIL_FIRST)
-                && !HasNonRandomHero(id - SSW_HERO_DETAIL_FIRST))
+                && !HasRandomHero(id - FACE_ID_1)
+                && !HasNonRandomHero(id - FACE_ID_1))
                 noHero = 1;
             if (noHero)
                 break;
 
-            int displayFace = GetDisplayFace(id - SSW_HERO_DETAIL_FIRST);
+            int displayFace = GetDisplayFace(id - FACE_ID_1);
             if (player->m_heroIndex == -1 && displayFace == -1) {
                 CBonusDlg dlg(!saveGameMode && !loadMode);
                 dlg.CreateWin((*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
@@ -3864,12 +3864,12 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
                               (*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_DESCRIPTION]);
                 dlg.DoModal(false);
             } else {
-                int heroNbr = GetHeroInPos(id - SSW_HERO_DETAIL_FIRST);
+                int heroNbr = GetHeroInPos(id - FACE_ID_1);
                 if (heroNbr != -1) {
                     hero* theHero = &gpGame->getHeroReference(heroNbr);
                     CHeroDlg dlg(!saveGameMode && !loadMode);
                     dlg.CreateWin(HeroPix[displayFace],
-                                  GetHeroName(id - SSW_HERO_DETAIL_FIRST),
+                                  GetHeroName(id - FACE_ID_1),
                                   heroSpecificAbility, heroNbr,
                                   theHero->GetSpecificAbilityTextShort(),
                                   theHero->getClassName());
@@ -3883,15 +3883,15 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
         break;
     }
 
-    case SSW_TOWN_DETAIL_FIRST:
-    case SSW_TOWN_DETAIL_FIRST + 1:
-    case SSW_TOWN_DETAIL_FIRST + 2:
-    case SSW_TOWN_DETAIL_FIRST + 3:
-    case SSW_TOWN_DETAIL_FIRST + 4:
-    case SSW_TOWN_DETAIL_FIRST + 5:
-    case SSW_TOWN_DETAIL_FIRST + 6:
-    case SSW_TOWN_DETAIL_LAST: {
-        int gamePos = id - SSW_TOWN_DETAIL_FIRST;
+    case TOWN_ID_1:
+    case TOWN_ID_2:
+    case TOWN_ID_3:
+    case TOWN_ID_4:
+    case TOWN_ID_5:
+    case TOWN_ID_6:
+    case TOWN_ID_7:
+    case TOWN_ID_8: {
+        int gamePos = id - TOWN_ID_1;
         TTownType townType;
         if (loadMode)
             townType = gpGame->sSetup.alignment[gamePos];
@@ -3916,14 +3916,14 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
         break;
     }
 
-    case SSW_BONUS_DETAIL_FIRST:
-    case SSW_BONUS_DETAIL_FIRST + 1:
-    case SSW_BONUS_DETAIL_FIRST + 2:
-    case SSW_BONUS_DETAIL_FIRST + 3:
-    case SSW_BONUS_DETAIL_FIRST + 4:
-    case SSW_BONUS_DETAIL_FIRST + 5:
-    case SSW_BONUS_DETAIL_FIRST + 6:
-    case SSW_BONUS_DETAIL_LAST: {
+    case BONUS_ID_1:
+    case BONUS_ID_2:
+    case BONUS_ID_3:
+    case BONUS_ID_4:
+    case BONUS_ID_5:
+    case BONUS_ID_6:
+    case BONUS_ID_7:
+    case BONUS_ID_8: {
         CBonusDlg dlg(!saveGameMode && !loadMode);
         int sprite = 9;
         const char* header = "";
@@ -3933,17 +3933,17 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
         int townType = 0;
 
         if (loadMode) {
-            bonus = gpGame->sSetup.startingBonus[id - SSW_BONUS_DETAIL_FIRST];
-            townType = gpGame->sSetup.alignment[id - SSW_BONUS_DETAIL_FIRST];
+            bonus = gpGame->sSetup.startingBonus[id - BONUS_ID_1];
+            townType = gpGame->sSetup.alignment[id - BONUS_ID_1];
         } else {
             CNetPlayerHandlerPlayer* player =
-                m_players.GetPlayerInPos(id - SSW_BONUS_DETAIL_FIRST);
+                m_players.GetPlayerInPos(id - BONUS_ID_1);
             if (!player)
-                player = m_players.GetCompPlayerInPos(id - SSW_BONUS_DETAIL_FIRST);
+                player = m_players.GetCompPlayerInPos(id - BONUS_ID_1);
             if (!player)
                 break;
             bonus = player->m_startBonusIndex;
-            townType = GetDisplayTown(id - SSW_BONUS_DETAIL_FIRST);
+            townType = GetDisplayTown(id - BONUS_ID_1);
         }
 
         switch (bonus) {
@@ -3986,7 +3986,7 @@ unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
         break;
     }
 
-    case SSW_TEAM_ALIGNMENT: {
+    case FLAG_RCLICK_ID: {
         CTeamAlignmentDlg dlg(!saveGameMode && !loadMode);
         dlg.CreateWin();
         dlg.DoModal(false);
@@ -5282,12 +5282,12 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
     select.id = MESSAGE_WIDGET;
     select.codeX = widget::WIDGET_CLEAR_STATUS;
     select.extra = widget::WIDGET_HIGHLIGHTED;
-    for (int i = SSW_DIFFICULTY_FIRST; i <= SSW_DIFFICULTY_LAST; ++i) {
+    for (int i = EASY_ID; i <= IMPOSSIBLE_ID; ++i) {
         select.codeY = i;
         GetWidget(i)->Main(select);
     }
     select.codeX = widget::WIDGET_SET_STATUS;
-    select.codeY = SSW_DIFFICULTY_FIRST + gpGame->sSetup.difficulty;
+    select.codeY = EASY_ID + gpGame->sSetup.difficulty;
     BroadcastMessage(select);
 }
 
@@ -5504,22 +5504,22 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
 {
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg->codeY) {
-        case SSW_DIFFICULTY_FIRST:
-        case SSW_DIFFICULTY_FIRST + 1:
-        case SSW_DIFFICULTY_FIRST + 2:
-        case SSW_DIFFICULTY_FIRST + 3:
-        case SSW_DIFFICULTY_LAST:
-        case SSW_SCENARIO_OPTIONS:
-        case SSW_ADVANCED_OPTIONS:
+        case EASY_ID:
+        case NORMAL_ID:
+        case HARD_ID:
+        case EXPERT_ID:
+        case IMPOSSIBLE_ID:
+        case SCENARIO_OPTIONS_ID:
+        case ADVANCED_OPTIONS_ID:
         case SSW_RANDOM_MAP_OPTIONS:
-        case SSW_HANDICAP_FIRST:
-        case SSW_HANDICAP_FIRST + 1:
-        case SSW_HANDICAP_FIRST + 2:
-        case SSW_HANDICAP_FIRST + 3:
-        case SSW_HANDICAP_FIRST + 4:
-        case SSW_HANDICAP_FIRST + 5:
-        case SSW_HANDICAP_FIRST + 6:
-        case SSW_HANDICAP_LAST:
+        case HANDICAP1_ID:
+        case HANDICAP2_ID:
+        case HANDICAP3_ID:
+        case HANDICAP4_ID:
+        case HANDICAP5_ID:
+        case HANDICAP6_ID:
+        case HANDICAP7_ID:
+        case HANDICAP8_ID:
         case SSW_RANDOM_MAP_HUMANS_FIRST:
         case SSW_RANDOM_MAP_HUMANS_FIRST + 1:
         case SSW_RANDOM_MAP_HUMANS_FIRST + 2:
@@ -5574,7 +5574,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     }
 
     switch (msg->codeY) {
-    case SSW_BACK:
+    case BACK_ID:
         msg->codeY = DIALOG_RETURN_CANCEL;
         *exitFlag = 1;
         if (IsMultiPlayer() && !saveGameMode)
@@ -5583,7 +5583,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             memset(saved_game_filename, 0, sizeof(saved_game_filename));
         break;
 
-    case SSW_BEGIN:
+    case BEGIN_ID:
         if (saveGameMode) {
             *exitFlag = SaveValid(saveGameEdit->GetText());
             if (*exitFlag)
@@ -5595,15 +5595,15 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
 
     // Both town arms read townIndex back from the player record for
     // UpdateTown.
-    case SSW_TOWN_PREV_FIRST:
-    case SSW_TOWN_PREV_FIRST + 1:
-    case SSW_TOWN_PREV_FIRST + 2:
-    case SSW_TOWN_PREV_FIRST + 3:
-    case SSW_TOWN_PREV_FIRST + 4:
-    case SSW_TOWN_PREV_FIRST + 5:
-    case SSW_TOWN_PREV_FIRST + 6:
-    case SSW_TOWN_PREV_LAST: {
-        int i = msg->codeY - SSW_TOWN_PREV_FIRST;
+    case TOWN_LEFT1_ID:
+    case TOWN_LEFT2_ID:
+    case TOWN_LEFT3_ID:
+    case TOWN_LEFT4_ID:
+    case TOWN_LEFT5_ID:
+    case TOWN_LEFT6_ID:
+    case TOWN_LEFT7_ID:
+    case TOWN_LEFT8_ID: {
+        int i = msg->codeY - TOWN_LEFT1_ID;
         CNetPlayerHandlerPlayer* thisPlayer = m_players.GetPlayerInPos(i);
         if (!thisPlayer)
             thisPlayer = m_players.GetCompPlayerInPos(i);
@@ -5624,15 +5624,15 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         }
         break;
     }
-    case SSW_TOWN_NEXT_FIRST:
-    case SSW_TOWN_NEXT_FIRST + 1:
-    case SSW_TOWN_NEXT_FIRST + 2:
-    case SSW_TOWN_NEXT_FIRST + 3:
-    case SSW_TOWN_NEXT_FIRST + 4:
-    case SSW_TOWN_NEXT_FIRST + 5:
-    case SSW_TOWN_NEXT_FIRST + 6:
-    case SSW_TOWN_NEXT_LAST: {
-        int i = msg->codeY - SSW_TOWN_NEXT_FIRST;
+    case TOWN_RITE1_ID:
+    case TOWN_RITE2_ID:
+    case TOWN_RITE3_ID:
+    case TOWN_RITE4_ID:
+    case TOWN_RITE5_ID:
+    case TOWN_RITE6_ID:
+    case TOWN_RITE7_ID:
+    case TOWN_RITE8_ID: {
+        int i = msg->codeY - TOWN_RITE1_ID;
         CNetPlayerHandlerPlayer* thisPlayer = m_players.GetPlayerInPos(i);
         if (!thisPlayer)
             thisPlayer = m_players.GetCompPlayerInPos(i);
@@ -5654,19 +5654,19 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         break;
     }
 
-    case SSW_HERO_PREV_FIRST:
-    case SSW_HERO_PREV_FIRST + 1:
-    case SSW_HERO_PREV_FIRST + 2:
-    case SSW_HERO_PREV_FIRST + 3:
-    case SSW_HERO_PREV_FIRST + 4:
-    case SSW_HERO_PREV_FIRST + 5:
-    case SSW_HERO_PREV_FIRST + 6:
-    case SSW_HERO_PREV_LAST: {
+    case HERO_LEFT1_ID:
+    case HERO_LEFT2_ID:
+    case HERO_LEFT3_ID:
+    case HERO_LEFT4_ID:
+    case HERO_LEFT5_ID:
+    case HERO_LEFT6_ID:
+    case HERO_LEFT7_ID:
+    case HERO_LEFT8_ID: {
         if (!IsHost()) {
             CRequestHeroFaceMsg netMsg(-1);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
-            int clickPos = msg->codeY - SSW_HERO_PREV_FIRST;
+            int clickPos = msg->codeY - HERO_LEFT1_ID;
             CNetPlayerHandlerPlayer* thisPlayer =
                 m_players.GetPlayerInPos(clickPos);
             if (thisPlayer) {
@@ -5679,19 +5679,19 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         }
         break;
     }
-    case SSW_HERO_NEXT_FIRST:
-    case SSW_HERO_NEXT_FIRST + 1:
-    case SSW_HERO_NEXT_FIRST + 2:
-    case SSW_HERO_NEXT_FIRST + 3:
-    case SSW_HERO_NEXT_FIRST + 4:
-    case SSW_HERO_NEXT_FIRST + 5:
-    case SSW_HERO_NEXT_FIRST + 6:
-    case SSW_HERO_NEXT_LAST: {
+    case HERO_RITE1_ID:
+    case HERO_RITE2_ID:
+    case HERO_RITE3_ID:
+    case HERO_RITE4_ID:
+    case HERO_RITE5_ID:
+    case HERO_RITE6_ID:
+    case HERO_RITE7_ID:
+    case HERO_RITE8_ID: {
         if (!IsHost()) {
             CRequestHeroFaceMsg netMsg(1);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
-            int clickPos = msg->codeY - SSW_HERO_NEXT_FIRST;
+            int clickPos = msg->codeY - HERO_RITE1_ID;
             CNetPlayerHandlerPlayer* thisPlayer =
                 m_players.GetPlayerInPos(clickPos);
             if (thisPlayer) {
@@ -5705,13 +5705,13 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         break;
     }
 
-    case SSW_DIFFICULTY_FIRST:
-    case SSW_DIFFICULTY_FIRST + 1:
-    case SSW_DIFFICULTY_FIRST + 2:
-    case SSW_DIFFICULTY_FIRST + 3:
-    case SSW_DIFFICULTY_LAST:
+    case EASY_ID:
+    case NORMAL_ID:
+    case HARD_ID:
+    case EXPERT_ID:
+    case IMPOSSIBLE_ID:
         gpGame->sSetup.difficulty =
-            static_cast<signed char>(msg->codeY - SSW_DIFFICULTY_FIRST);
+            static_cast<signed char>(msg->codeY - EASY_ID);
         lastDiff = gpGame->sSetup.difficulty;
         SetDifficultyHiLite();
         SendSetupInfo(0);
@@ -5719,12 +5719,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         this->Update();
         break;
 
-    case SSW_SCENARIO_OPTIONS:
+    case SCENARIO_OPTIONS_ID:
         SetupScenarioOptions(0);
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
-    case SSW_ADVANCED_OPTIONS:
+    case ADVANCED_OPTIONS_ID:
         SetupAdvancedOptions();
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
@@ -5850,7 +5850,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         toggleGeneratedMapList();
         break;
 
-    case SSW_CHAT_TOGGLE:
+    case CHAT_DESC_ID:
         if (gbRemoteOn && !receivingMaps) {
             if (chatShowing)
                 TurnChatOff(1);
@@ -5859,16 +5859,16 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         }
         break;
 
-    case SSW_HANDICAP_FIRST:
-    case SSW_HANDICAP_FIRST + 1:
-    case SSW_HANDICAP_FIRST + 2:
-    case SSW_HANDICAP_FIRST + 3:
-    case SSW_HANDICAP_FIRST + 4:
-    case SSW_HANDICAP_FIRST + 5:
-    case SSW_HANDICAP_FIRST + 6:
-    case SSW_HANDICAP_LAST: {
+    case HANDICAP1_ID:
+    case HANDICAP2_ID:
+    case HANDICAP3_ID:
+    case HANDICAP4_ID:
+    case HANDICAP5_ID:
+    case HANDICAP6_ID:
+    case HANDICAP7_ID:
+    case HANDICAP8_ID: {
         if (!gbRemoteOn || IsHost() || remoteClick) {
-            int pos = msg->codeY - SSW_HANDICAP_FIRST;
+            int pos = msg->codeY - HANDICAP1_ID;
             CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(pos);
             if (!player)
                 player = m_players.GetCompPlayerInPos(pos);
@@ -5889,69 +5889,69 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         break;
     }
 
-    case SSW_NAME_FIRST:
-    case SSW_NAME_FIRST + 1:
-    case SSW_NAME_FIRST + 2:
-    case SSW_NAME_FIRST + 3:
-    case SSW_NAME_FIRST + 4:
-    case SSW_NAME_FIRST + 5:
-    case SSW_NAME_FIRST + 6:
-    case SSW_NAME_LAST:
-        OnNameClick(msg->codeY - SSW_NAME_FIRST);
+    case HERO_SETTING_1_ID:
+    case HERO_SETTING_2_ID:
+    case HERO_SETTING_3_ID:
+    case HERO_SETTING_4_ID:
+    case HERO_SETTING_5_ID:
+    case HERO_SETTING_6_ID:
+    case HERO_SETTING_7_ID:
+    case HERO_SETTING_8_ID:
+        OnNameClick(msg->codeY - HERO_SETTING_1_ID);
         break;
 
-    case SSW_PLAYER_POS_FIRST:
-    case SSW_PLAYER_POS_FIRST + 1:
-    case SSW_PLAYER_POS_FIRST + 2:
-    case SSW_PLAYER_POS_FIRST + 3:
-    case SSW_PLAYER_POS_FIRST + 4:
-    case SSW_PLAYER_POS_FIRST + 5:
-    case SSW_PLAYER_POS_FIRST + 6:
-    case SSW_PLAYER_POS_LAST:
-        OnPlayerPosClick(msg->codeY - SSW_PLAYER_POS_FIRST);
+    case HERO_POSITION_1_ID:
+    case HERO_POSITION_2_ID:
+    case HERO_POSITION_3_ID:
+    case HERO_POSITION_4_ID:
+    case HERO_POSITION_5_ID:
+    case HERO_POSITION_6_ID:
+    case HERO_POSITION_7_ID:
+    case HERO_POSITION_8_ID:
+        OnPlayerPosClick(msg->codeY - HERO_POSITION_1_ID);
         this->Update();
         break;
 
-    case SSW_SORT_NAME:
+    case SORT_ALPHA_ID:
         OnSortMaps(SORT_MAPS_BY_NAME);
         break;
-    case SSW_SORT_PLAYERS:
+    case SORT_NUMBER_ID:
         OnSortMaps(SORT_MAPS_BY_PLAYERS);
         break;
     case SSW_SORT_VERSION:
         OnSortMaps(SORT_MAPS_BY_VERSION);
         break;
-    case SSW_SORT_SIZE:
+    case SORT_SIZE_ID:
         OnSortMaps(SORT_MAPS_BY_SIZE);
         break;
-    case SSW_SORT_VICTORY:
+    case SORT_VICTORY_ID:
         OnSortMaps(SORT_MAPS_BY_VICTORY);
         break;
-    case SSW_SORT_LOSS:
+    case SORT_LOSS_ID:
         OnSortMaps(SORT_MAPS_BY_LOSS);
         break;
 
-    case SSW_FILE_ROW_FIRST:
-    case SSW_FILE_ROW_FIRST + 1:
-    case SSW_FILE_ROW_FIRST + 2:
-    case SSW_FILE_ROW_FIRST + 3:
-    case SSW_FILE_ROW_FIRST + 4:
-    case SSW_FILE_ROW_FIRST + 5:
-    case SSW_FILE_ROW_FIRST + 6:
-    case SSW_FILE_ROW_FIRST + 7:
-    case SSW_FILE_ROW_FIRST + 8:
-    case SSW_FILE_ROW_FIRST + 9:
-    case SSW_FILE_ROW_FIRST + 10:
-    case SSW_FILE_ROW_FIRST + 11:
-    case SSW_FILE_ROW_FIRST + 12:
-    case SSW_FILE_ROW_FIRST + 13:
-    case SSW_FILE_ROW_FIRST + 14:
-    case SSW_FILE_ROW_FIRST + 15:
-    case SSW_FILE_ROW_FIRST + 16:
-    case SSW_FILE_ROW_LAST: {
-        unsigned int map = msg->codeY - SSW_FILE_ROW_FIRST + currentIndex;
+    case SCENARIO_NAME_1_ID:
+    case SCENARIO_NAME_2_ID:
+    case SCENARIO_NAME_3_ID:
+    case SCENARIO_NAME_4_ID:
+    case SCENARIO_NAME_5_ID:
+    case SCENARIO_NAME_6_ID:
+    case SCENARIO_NAME_7_ID:
+    case SCENARIO_NAME_8_ID:
+    case SCENARIO_NAME_9_ID:
+    case SCENARIO_NAME_10_ID:
+    case SCENARIO_NAME_11_ID:
+    case SCENARIO_NAME_12_ID:
+    case SCENARIO_NAME_13_ID:
+    case SCENARIO_NAME_14_ID:
+    case SCENARIO_NAME_15_ID:
+    case SCENARIO_NAME_16_ID:
+    case SCENARIO_NAME_17_ID:
+    case SCENARIO_NAME_18_ID: {
+        unsigned int map = msg->codeY - SCENARIO_NAME_1_ID + currentIndex;
         if (saveGameMode) {
-            textIndex = msg->codeY - SSW_FILE_ROW_FIRST;
+            textIndex = msg->codeY - SCENARIO_NAME_1_ID;
             SetCurrentMap(textIndex + currentIndex, true);
         } else if (map < SelectionHeaders.size()) {
             unsigned long lastClick = clickTime;
@@ -5967,15 +5967,15 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         break;
     }
 
-    case SSW_BONUS_PREV_FIRST:
-    case SSW_BONUS_PREV_FIRST + 1:
-    case SSW_BONUS_PREV_FIRST + 2:
-    case SSW_BONUS_PREV_FIRST + 3:
-    case SSW_BONUS_PREV_FIRST + 4:
-    case SSW_BONUS_PREV_FIRST + 5:
-    case SSW_BONUS_PREV_FIRST + 6:
-    case SSW_BONUS_PREV_LAST: {
-        int i = msg->codeY - SSW_BONUS_PREV_FIRST;
+    case RES_LEFT1_ID:
+    case RES_LEFT2_ID:
+    case RES_LEFT3_ID:
+    case RES_LEFT4_ID:
+    case RES_LEFT5_ID:
+    case RES_LEFT6_ID:
+    case RES_LEFT7_ID:
+    case RES_LEFT8_ID: {
+        int i = msg->codeY - RES_LEFT1_ID;
         CNetPlayerHandlerPlayer* thisPlayer = m_players.GetPlayerInPos(i);
         if (!thisPlayer)
             thisPlayer = m_players.GetCompPlayerInPos(i);
@@ -5999,15 +5999,15 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         }
         break;
     }
-    case SSW_BONUS_NEXT_FIRST:
-    case SSW_BONUS_NEXT_FIRST + 1:
-    case SSW_BONUS_NEXT_FIRST + 2:
-    case SSW_BONUS_NEXT_FIRST + 3:
-    case SSW_BONUS_NEXT_FIRST + 4:
-    case SSW_BONUS_NEXT_FIRST + 5:
-    case SSW_BONUS_NEXT_FIRST + 6:
-    case SSW_BONUS_NEXT_LAST: {
-        int i = msg->codeY - SSW_BONUS_NEXT_FIRST;
+    case RES_RITE1_ID:
+    case RES_RITE2_ID:
+    case RES_RITE3_ID:
+    case RES_RITE4_ID:
+    case RES_RITE5_ID:
+    case RES_RITE6_ID:
+    case RES_RITE7_ID:
+    case RES_RITE8_ID: {
+        int i = msg->codeY - RES_RITE1_ID;
         CNetPlayerHandlerPlayer* thisPlayer = m_players.GetPlayerInPos(i);
         if (!thisPlayer)
             thisPlayer = m_players.GetCompPlayerInPos(i);
@@ -6032,19 +6032,19 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         break;
     }
 
-    case SSW_SIZE_FILTER_SMALL:
+    case SMALL_FILTER_ID:
         SetFilter(MAP_DIMENSION_SMALL);
         break;
-    case SSW_SIZE_FILTER_MEDIUM:
+    case MEDIUM_FILTER_ID:
         SetFilter(MAP_DIMENSION_MEDIUM);
         break;
-    case SSW_SIZE_FILTER_LARGE:
+    case LARGE_FILTER_ID:
         SetFilter(MAP_DIMENSION_LARGE);
         break;
-    case SSW_SIZE_FILTER_XLARGE:
+    case EXTRALARGE_FILTER_ID:
         SetFilter(MAP_DIMENSION_EXTRA_LARGE);
         break;
-    case SSW_SIZE_FILTER_ALL:
+    case ALL_FILTER_ID:
         SetFilter(0);
         break;
 
@@ -6270,26 +6270,26 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             int id = findWidget(msg.mouseX, msg.mouseY);
             if (id != g_lastImHoverId) {
-                if (id >= SSW_PLAYER_POS_FIRST && id <= SSW_PLAYER_POS_LAST) {
+                if (id >= HERO_POSITION_1_ID && id <= HERO_POSITION_8_ID) {
                     if (g_lastImHoverId != -1) {
                         widget* previous = GetWidget(g_lastImHoverId);
                         previous->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(
-                            g_lastImHoverId - SSW_PLAYER_POS_FIRST, 1, -1);
+                            g_lastImHoverId - HERO_POSITION_1_ID, 1, -1);
                     }
                     if (IsHost()) {
                         widget* hovered = GetWidget(id);
                         hovered->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
-                        DrawHeroAdvancedOption(id - SSW_PLAYER_POS_FIRST, 1, -1);
+                        DrawHeroAdvancedOption(id - HERO_POSITION_1_ID, 1, -1);
                     }
                     g_lastImHoverId = id;
                 } else if (g_lastImHoverId != -1) {
                     widget* previous = GetWidget(g_lastImHoverId);
                     previous->send_message(
                         widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-                    DrawHeroAdvancedOption(g_lastImHoverId - SSW_PLAYER_POS_FIRST, 1, -1);
+                    DrawHeroAdvancedOption(g_lastImHoverId - HERO_POSITION_1_ID, 1, -1);
                     g_lastImHoverId = -1;
                 }
             }
