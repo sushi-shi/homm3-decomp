@@ -843,3 +843,19 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   The cleanup stays exact. Relinks: game `rich` 8, `imports` 161,
   `code-order` 216 to 228; h3maped `code-order` 490 to 487; h3ccmped
   `code-order` 129 to 124; Rich 1/0 unchanged (264, 526, 503).
+- `victor_wtaverage` (lock 0) and `victor_cover` (lock 1) gain
+  `wtaverage` (0x4161e8) with its row kernel (0x416198) and `cover`
+  (0x404058) with its row kernel (0x403fc0). Both call the two-image row
+  driver 0x414e80 and, through it, its palette helper 0x415258. In
+  repfiles98 those two stand directly ahead of `usetable`, `victowinpal`
+  and `wintovicpal` (0x4152d4..), so they go into the linked
+  `victor_palconv` member as `victorCombineImages` (declared in
+  `victor.h`): Rich 0/0 stays 69/80/80. The driver reaches the colour
+  cascade members already linked (`victorExpandPalette`,
+  `convertrgbtopalex`, `convertpaltorgb`, `allocDIB`, the bit helpers).
+  No imports change (game 1/0 264, h3maped 526, h3ccmped 503); game
+  `rich` 8, `imports` 161, `data` 18, `code-order` 228; h3maped `rich`
+  2, `imports` 0, `data` 26 (vtable and temporary fold noise only),
+  `code-order` 476; h3ccmped `rich` 4, `imports` 241, `data` 0,
+  `code-order` 130. All retained Victor functions stay exact in the
+  three images.

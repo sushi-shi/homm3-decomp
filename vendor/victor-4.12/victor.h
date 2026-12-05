@@ -124,6 +124,16 @@ void __stdcall victorDitherRow(unsigned char* destination, const unsigned char* 
 void __stdcall victorDiffuseRow(unsigned char* destination, unsigned char* errors,
                                 int width, int y);
 
+// The row-combining driver of the two-image operations (addimage,
+// wtaverage, cover and the rest): each row of the two sources, palette
+// rows expanded to RGB, goes through the operation into the destination.
+typedef void (__stdcall* VictorRowOperation)(const unsigned char* first,
+                                             const unsigned char* second,
+                                             unsigned char* destination,
+                                             unsigned int count);
+int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destination,
+                                  VictorRowOperation operation, int allowMonochrome);
+
 // Provisional role name. The allocation worker uses the fifth argument to
 // select a DIB section versus a single global-memory allocation.
 extern unsigned int g_victorUseDibSection;
