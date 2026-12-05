@@ -836,6 +836,7 @@ public:
     TResourceDisplay* m_resourceDisplay;  // DC: pResourceDisplay, +0x0c
 
     // Inlined in townManager::Open.
+    // E:\gamedcs\townmgr.cpp:1830
     DC_ADDRESS(0x181418, 0x50)
     CTownNetMsgHandler(TResourceDisplay* pResourceDisplay)
     {
@@ -843,6 +844,7 @@ public:
     }
 
     // Inlined at both DoHall hand-over sites.
+    // E:\gamedcs\townmgr.cpp:1836
     DC_ADDRESS(0x181468, 0x4)
     void SetResourceDisplay(TResourceDisplay* pResourceDisplay)
     {
@@ -1435,6 +1437,7 @@ void TTownScreenWindow::UpdateTownLocators()
 // help_text/right_text/iOffsetToMon/i/creature. The neighbouring
 // DoTownKnob/bonus_right_click helpers serve townManager::Main.
 // Only positive extra growth enters the breakdown.
+// E:\gamedcs\townmgr.cpp:2562
 VA(0x005c5b40, 0x878)
 DC_ADDRESS(0x16b0e8, 0x630)
 MAC_ADDRESS(0x1bd8d0, 0x95c)  // order-map(UpdateTownLocators 0x5c5aa0 .. HandleGiftMsg 0x5c66b0) + body(get_growth_rate/get_castle_growth_bonus/GetBuildingName/format_string) + arity(ret 4, town*)
@@ -1744,6 +1747,7 @@ void townManager::UpdateTownInfo()
 }
 
 // Ordinary members proven by the DC declarations and calls; inlined in Main.
+// E:\gamedcs\townmgr.cpp:2526
 DC_ADDRESS(0x16b030, 0x52)
 MAC_ADDRESS(0x1bd774, 0x90)
 void TTownScreenWindow::DoTownKnob(bool up)
@@ -1762,6 +1766,7 @@ void TTownScreenWindow::DoTownKnob(bool up)
 // TTownScreenWindow::bonus_right_click (`(long id)`):
 // the growth-bonus popup, keyed by the BONUS INDEX (0..7), which is why
 // both the icon and the text row subtract their own first id.
+// E:\gamedcs\townmgr.cpp:2547
 DC_ADDRESS(0x16b084, 0x62)
 MAC_ADDRESS(0x1bd804, 0xcc)
 void TTownScreenWindow::bonus_right_click(long id)
@@ -1824,6 +1829,7 @@ void townManager::ChangeTown(bool fade)
 // built, which is what the +7 slot shift is, and the picture itself
 // comes from the creature-traits table's sprite name.
 
+// E:\gamedcs\townmgr.cpp:2897
 // DC records one function-local `objToLoad`, reused by both building loops.
 VA(0x005c6870, 0x59F)
 DC_ADDRESS(0x16bba4, 0x540)
@@ -2232,6 +2238,7 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
 // army, divide and town-locator arms format or dispatch instead
 // (SetHeroCommand / SetArmyCommand / select_army). The tail is the
 // ordinary ShowText helper, inlined here.
+// E:\gamedcs\townmgr.cpp:3383
 VA(0x005c77a0, 0x8DD)
 DC_ADDRESS(0x16c940, 0x572)
 MAC_ADDRESS(0x1bfbd0, 0x9e0)  // order-map + anchor-callee(SetHeroCommand 0x5c7250) + arity(ret 4, message&)
@@ -2728,6 +2735,7 @@ DATA(0x006aa634) int g_bestCreatureArmySlot[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
 DATA(0x006aa820) char g_buildingInfoText[400];
 
+// E:\gamedcs\townmgr.cpp:4070
 VA(0x005c9710, 0x21F)
 DC_ADDRESS(0x16e2f4, 0x148)
 MAC_ADDRESS(0x1c2b20, 0x230)  // anchor-caller(WindowHandler 0x5c9930 hover arm) + body(sprintf rollover text + adventureRolloverEmptyText) + arity(ret 4)
@@ -2784,6 +2792,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
 // moves refresh the rollover line through the window manager's hover latch.
 // The creature row hands game::ViewArmy a whole armyGroup out of the same
 // storage SetRolloverText reads one slot from.
+// E:\gamedcs\townmgr.cpp:4154
 VA(0x005c9930, 0x2AC)
 DC_ADDRESS(0x16e43c, 0x28e)
 MAC_ADDRESS(0x1c2d50, 0x300)  // anchor-vtable 0x643764 slot 9 + anchor-callee(SetRolloverText 0x5c9710 + ViewArmy/HeroView/ConvertToHover) + arity(ret 4)
@@ -3979,6 +3988,7 @@ int type_garrison_base_window::WindowHandler(message& msg)
 
 // The third parameter is a byte; both entry points pass 0.
 
+// E:\gamedcs\townmgr.cpp:5136
 VA(0x005d0b40, 0x21F)
 DC_ADDRESS(0x172f34, 0x184)
 MAC_ADDRESS(0x1ccb80, 0x284)  // anchor-vtable 0x643854 + ??_G call edge + arity
@@ -4229,6 +4239,7 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
 // then one rollover line and one right-click line, then the war
 // machine's idle animation on every message that got that far.
 
+// E:\gamedcs\townmgr.cpp:5323
 VA(0x005d1c60, 0xC2)
 DC_ADDRESS(0x173bc8, 0x116)
 MAC_ADDRESS(0x1ce180, 0x158)  // anchor-vtable 0x6438cc slot 9 + arity + the two text call edges
@@ -4281,6 +4292,7 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 // other six terms are zero.
 // Dreamcast lines 5364 and 5378 prove a text lookup and game::GetHero call.
 
+// E:\gamedcs\townmgr.cpp:5361
 VA(0x005d1d30, 0x1BE)
 DC_ADDRESS(0x173ce0, 0x202)
 MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) + arity
@@ -4317,6 +4329,7 @@ void DoBlacksmith(int heroID, int type)
 
 // The shipyard dialog, same recipe as TBuyBuildWindow's (below).
 
+// E:\gamedcs\townmgr.cpp:5394
 VA(0x005d1ef0, 0x60C)
 DC_ADDRESS(0x173ee4, 0x704)
 MAC_ADDRESS(0x1ce510, 0xd18)  // anchor-vtable 0x643908 + anchor-string TPShip.pcx
@@ -4455,6 +4468,7 @@ void TShipWindow::SetRolloverText(int codeY)
 // its own - the blacksmith keeps its own at +0x60, this dialog uses the
 // global one.
 
+// E:\gamedcs\townmgr.cpp:5486
 VA(0x005d25a0, 0x17A)
 DC_ADDRESS(0x1746dc, 0x11e)
 MAC_ADDRESS(0x1cf3dc, 0x1c8)  // anchor-vtable 0x643908 slot 9 + arity + boatIcon/boatFrame edges
@@ -4544,6 +4558,7 @@ void townManager::DoHall()
 // fort page's summoning row: the generic recruit dialog over the town's
 // own garrison, with the portal's creature and its stock as slot one.
 
+// E:\gamedcs\townmgr.cpp:5685
 VA(0x005d2950, 0xEF)
 DC_ADDRESS(0x174bfc, 0x120)
 MAC_ADDRESS(0x1cf7c4, 0x12c)
@@ -4768,6 +4783,7 @@ void townManager::handle_hall_click()
 // expansions into the return-2 block at 0x5d32c7; absence of a retained
 // body does not change the proven external declaration into a static.
 // Mac retains the body at 0:0x1d008c and calls it at both head checks.
+// E:\gamedcs\townmgr.cpp:5778
 DC_ADDRESS(0x174f60, 0x18)
 MAC_ADDRESS(0x1d008c, 0x34)
 int ExitTownManager(message& msg)
@@ -4803,6 +4819,7 @@ void townManager::SwapHeroes()
 // here - the PC build also polls the mixer between objects.
 // RedrawTownScreen dc 0x176eb0 calls DrawTown(0, 1, 1); Main's pacing tick
 // is (1, 1, 0).
+// E:\gamedcs\townmgr.cpp:6931
 DC_ADDRESS(0x177044, 0x76)
 MAC_ADDRESS(0x1d25c4, 0xb8)
 void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
@@ -4835,6 +4852,7 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 // first test. HasBuilding with an unbraced arm, an implicit bool return, an
 // if/else pair of `return true` tests (its own body 99.41%) or one
 // conditional return leaves both chains unchanged.
+// E:\gamedcs\townmgr.cpp:5854
 VA(0x005d3240, 0x19CF)
 DC_ADDRESS(0x175160, 0x14d2)
 MAC_ADDRESS(0x1d00c0, 0x19e4)  // anchor-caller(the three pure managers Open/Close/Main) + order-map(handle_hall_click 0x5d30d0 .. DoCommand 0x5d4c10) + anchor-callee(service_sounds/IsExpired/GetLocalPlayer) + arity(ret 4, message&)
@@ -5908,6 +5926,7 @@ TBuyBuildWindow::~TBuyBuildWindow()
 // capitol and hierarchy conditions.
 
 // The line start is reset after the heading, as in Mac.
+// E:\gamedcs\townmgr.cpp:7272
 VA(0x005d5be0, 0x34C)
 DC_ADDRESS(0x179090, 0x324)
 MAC_ADDRESS(0x1d3224, 0x380)  // order-map(~TBuyBuildWindow 0x5d5b70 .. BuyBuild 0x5d5f30) + anchor-callee(get_string_width/GetBuildingName) + arity(ret 8, 2 args)
@@ -6202,6 +6221,7 @@ void TBuyBuildWindow::SetRightClickText(int)
 // Both rollover helpers are ordinary members, inlined at the hover-change
 // calls.
 
+// E:\gamedcs\townmgr.cpp:7513
 VA(0x005d6810, 0xFB)
 DC_ADDRESS(0x1799bc, 0xa8)
 MAC_ADDRESS(0x1d3c04, 0xcc)  // anchor-vtable 0x643944 slot 9 + arity
@@ -6277,6 +6297,7 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 // the later calls draw with hotspots before their respective fizzle runs.
 // The extra building ID is assigned only in the three hall cases.
 
+// E:\gamedcs\townmgr.cpp:7564
 VA(0x005d6a80, 0x46F)
 DC_ADDRESS(0x179b28, 0x34a)
 MAC_ADDRESS(0x1d3ddc, 0x5e8)  // linkorder(dc row after CycleOutline) + arity(ret 4) + BuildBuilding/CycleOutline edges
@@ -6761,6 +6782,7 @@ void DoMapTavern(type_point point)
 // pointing at whichever hero the panel is showing so DoMapTavern/DoTownTavern
 // can hire it. Returns whether the player confirmed (dialogReturn == recruit
 // widget 0xc). Human-only text is gated on IsLocalHuman for network play.
+// E:\gamedcs\townmgr.cpp:8055
 VA(0x005d7ec0, 0x3EA)
 DC_ADDRESS(0x17ad8c, 0x35a)
 MAC_ADDRESS(0x1d5cdc, 0x4a4)  // anchor-caller(DoMapTavern 0x5d7e90) + anchor-callee(TTavernWindow ctor 0x5d70b0 + BroadcastMessage) + arity(bare ret)
@@ -6914,6 +6936,7 @@ void townManager::DoTownTavern()
 
 // Dreamcast calls MoveHero (dc 0x17b428) and ChangeTown (dc 0x16b9e4).
 
+// E:\gamedcs\townmgr.cpp:8203
 VA(0x005d8480, 0x261)
 DC_ADDRESS(0x17b318, 0x10e)
 MAC_ADDRESS(0x1d63bc, 0x1f8)  // anchor-callee TTownGateWindow ctor/AddTown/DoModal + arity(bare ret)
@@ -7594,6 +7617,7 @@ void TCastleWindow::SetRolloverText(message& msg)
     ShowText();
 }
 
+// E:\gamedcs\townmgr.cpp:8833
 // One dwelling row's buy button. `i` is the fort page's ROW, and the
 // dwelling it currently shows is the manager's own column byte; the row
 // does nothing at all unless that dwelling is active in the town.
@@ -7623,6 +7647,7 @@ void TCastleWindow::Recruit(int i)
 // The fort page's handler, slot 9 of vtable 0x6439bc. Three jobs: the
 // rollover line, the row clicks, and the dwelling animations.
 
+// E:\gamedcs\townmgr.cpp:8851
 VA(0x005dcf80, 0x401)
 DC_ADDRESS(0x17f818, 0x4f0)
 MAC_ADDRESS(0x1e1048, 0x538)  // anchor-vtable 0x6439bc slot 9 + arity
@@ -8003,6 +8028,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // source reads as a field. getHero's else arm is needed by other callers.
 // Mac 0x1e2288 calls vector operator[] for the primary-skill caption where
 // GetText leaves data(); the subscript spelling is byte-flat.
+// E:\gamedcs\townmgr.cpp:9206
 VA(0x005dda10, 0x145F)
 DC_ADDRESS(0x180204, 0xeaa)
 MAC_ADDRESS(0x1e1c44, 0x1140)  // order-map(SetupWell 0x5dd390 .. GetCategoryStats 0x5dee70) + anchor-callee(GetNumThievesGuilds/GetLocalPlayerGamePos) + arity(ret 4)

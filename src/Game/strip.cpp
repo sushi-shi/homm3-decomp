@@ -88,6 +88,7 @@ void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
         m_win->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
+// E:\gamedcs\strip.cpp:124
 // DC125 constructs message, 126 sets its id; inlined in DrawIcons.
 DC_ADDRESS(0x158a00, 0x80)
 MAC_ADDRESS(0x19b19c, 0xa8)
@@ -107,6 +108,7 @@ void strip::DrawNumber(int i)
     m_win->BroadcastMessage(msg);
 }
 
+// E:\gamedcs\strip.cpp:139
 VA(0x005aa060, 0x1CE)
 DC_ADDRESS(0x158a80, 0x180)
 MAC_ADDRESS(0x19b244, 0x24c)  // linkorder + body: akHeroTraits[frame] portrait via WIDGET_SET_IMAGE, owner widgets 100/122/123 (pos==0) and 124/125;
@@ -211,6 +213,7 @@ void strip::DrawMonster(int i, int frame)
     m_win->BroadcastMessage(msg);
 }
 
+// E:\gamedcs\strip.cpp:253
 // Ordinary helper inlined at all three DrawIcons call sites. DC254
 // constructs message and 255 sets its id. i counts 1..7 for army slots and
 // zero for the owner's selector widget.

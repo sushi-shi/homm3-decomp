@@ -56,6 +56,7 @@ DATA(0x00693858) int giWalkingYMod;
 #undef max
 #endif
 
+// E:\gamedcs\army.cpp:52
 VA(0x0043d250, 0x1A8)
 DC_ADDRESS(0x0436b8, 0xf4)
 MAC_ADDRESS(0x048b38, 0x1ac)  // anchor-global + member-construction run
@@ -161,6 +162,7 @@ void army::InitClean()
     aura_clients.clear();
 }
 
+// E:\gamedcs\army.cpp:109
 // Inlined in range_attack; Mac retains the body.
 DC_ADDRESS(0x0438a8, 0x3e)
 MAC_ADDRESS(0x048f98, 0x70)
@@ -537,6 +539,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
     iMorale = value;
 }
 
+// E:\gamedcs\army.cpp:596
 // One stack onto the combat buffer: the MirrorImage slide pair joins
 // the caller's point, a mid-step walk displacement (44/42 pixels per
 // full walk cycle, halved on the diagonals, the vertical half
@@ -779,6 +782,7 @@ double army::ComputeKarma() const
 //
 // The membership test is std::find (DC army.obj carries its `army**`
 // instantiation).
+// E:\gamedcs\army.cpp:917
 DC_ADDRESS(0x044e14, 0xac)
 MAC_ADDRESS(0x04a7b0, 0xdc)
 bool add_item(std::vector<army*>& array, army* arg)
@@ -913,6 +917,7 @@ bool army::set_inside_area_effect(unsigned char arg)
     return 1;
 }
 
+// E:\gamedcs\army.cpp:1062
 // DC EndWalk, called at Walk:1163 and WalkTo:2439.
 // Inlined; no standalone retail body.
 DC_ADDRESS(0x045204, 0x50)
@@ -1097,6 +1102,7 @@ void army::animate_missile(army* armyToAttack)
     }
 }
 
+// E:\gamedcs\army.cpp:1356
 // One landed volley: the luck roll (CheckLuck, as in doAttack), then the
 // missile flies (animate_missile), the ammo counts down unless the owner
 // wields the Ammo Cart, and the damage routes three ways: the Magog's
@@ -1497,6 +1503,7 @@ void army::do_fire_shield(long damage)
         WaitEndSample(sample, -1);
 }
 
+// E:\gamedcs\army.cpp:1896
 // The blow has landed; now the attacker's aftermath, one arm per
 // special: the Vampire Lord drains min(damage, victim life, missing
 // life) back into its own stack and resurrects a Lord per full
@@ -1696,6 +1703,7 @@ void army::markForEffect()
     gpCombatManager->MarkCreatureEffect(get_owning_side(), slot);
 }
 
+// E:\gamedcs\army.cpp:2044
 // One swing, fully resolved: mark who gets hit (the hydra's whole
 // adjacency mask - widened by the Cerberus's two ring neighbours - or
 // the struck stack plus the dragon's-breath cell behind it), roll the
@@ -1918,6 +1926,7 @@ bool army::check_obstacle_attacks(bool is_walking)
     return gpCombatManager->checkObstacleAttacks(this, is_walking);
 }
 
+// E:\gamedcs\army.cpp:2386
 // The whole walk: path to the destination, tear the stack out of the
 // aura and bind graphs, then step the path cell by cell - lowering the
 // drawbridge when the next cell asks for it, stopping dead (result 0)
@@ -2014,6 +2023,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     return succeeded;
 }
 
+// E:\gamedcs\army.cpp:2528
 // Dreamcast line 2535 tests get_controller and line 2536 is that test's
 // unbraced return: its scope pair closes before the luck load, which sits at
 // function level ahead of the roll's own scope. The load stays in r11 across
@@ -2154,6 +2164,7 @@ hero* army::get_owner() const
     return gpCombatManager->Heroes[get_owning_side()];
 }
 
+// E:\gamedcs\army.cpp:2708
 DC_ADDRESS(0x047944, 0xd0)
 MAC_ADDRESS(0x04e538, 0xe4)
 bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
@@ -2265,6 +2276,7 @@ bool army::enemy_is_adjacent(const army* excluded) const
     return false;
 }
 
+// E:\gamedcs\army.cpp:2820
 // Dreamcast recovers the source boundaries: attack/defense modifiers,
 // defense-damage adjustment, can_shoot(0), three independent controller
 // reads, get_average_damage, and two get_total_hit_points(0) calls.
@@ -2617,6 +2629,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
     return result;
 }
 
+// E:\gamedcs\army.cpp:3230
 DC_ADDRESS(0x048c10, 0x50)
 MAC_ADDRESS(0x04fab8, 0x8)
 inline int army::ComputeDefenderDamageBonuses(int base_damage) const
@@ -2746,6 +2759,7 @@ long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
     return total_damage;
 }
 
+// E:\gamedcs\army.cpp:3406
 // Original DC public ?DamageEnemy@army@@QAAJPAV1@PAH1_N@Z proves bool.
 DC_ADDRESS(0x049260, 0x68)
 MAC_ADDRESS(0x04ffb4, 0x98)
@@ -2797,6 +2811,7 @@ unsigned long army::Strength()
     return numTroops * akCreatureTypeTraits[armyType].baseFightValue;
 }
 
+// E:\gamedcs\army.cpp:3492
 // cell2 and gi2 (DC pCell2, iGI2) are function-scope locals assigned only
 // in the two-hex arm, and every read is behind a two-hex test; retail
 // leaves them uninitialised on the one-hex path - do not initialise them.
@@ -3001,6 +3016,7 @@ void army::CancelIndividualSpell(int spell)
 
 // Cancel spells with positive durations. Complete has 81 spell entries;
 // Dreamcast has 80.
+// E:\gamedcs\army.cpp:3802
 // Mac 0x50c48 reads row i; DC makes no get_spell_time call (see army.h).
 DC_ADDRESS(0x0499ac, 0x3a)
 MAC_ADDRESS(0x050c24, 0x68)
@@ -3441,6 +3457,7 @@ bool army::attack_hex(int hex, bool restore_facing)
     return true;
 }
 
+// E:\gamedcs\army.cpp:4436
 // STATIC: no retail out-of-line copy; inlined at its one call site,
 // attack_wall.
 DC_ADDRESS(0x04a8c8, 0xb2)
@@ -3575,6 +3592,7 @@ void army::attack_wall(TWallTargetId wall,
     attack_wall(wall, levels);
 }
 
+// E:\gamedcs\army.cpp:4577
 // The landed shot: aim from the catapult's launch point at the
 // segment's own impact point (wallTargets' +0x4/+0x6 pair, sliced by
 // this body), pick the ranged pose from the same +-25-degree atan the
@@ -4446,6 +4464,7 @@ bool is_valid_caliph_spell(SpellID spell, const army* target)
     return isCreatureSpellUsefulOnTarget(spell, target);
 }
 
+// E:\gamedcs\army.cpp:5546
 // Inlined in both callers; no standalone retail body.
 DC_ADDRESS(0x04c374, 0x38)
 MAC_ADDRESS(0x05455c, 0x68)

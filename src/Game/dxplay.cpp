@@ -1034,6 +1034,7 @@ DPLCONNECTION* CDPlayLobby::GetConnectionSettings(unsigned long dwAppId, unsigne
 // byte results, FAILED/SUCCEEDED, goto, nested guards, trailing returns; a
 // `?:` between the two flags scores 66.58%). The buffer is never freed, as
 // retail shows. Dreamcast (no lobby) compiles 1352..1379 out to `return 1`.
+// E:\gamedcs\dxplay.cpp:1351
 VA(0x00498b70, 0x6E)  // anchor-callee IDirectPlayLobby::GetConnectionSettings probe + GlobalAlloc/GlobalLock; ret 0, src-order
 DC_ADDRESS(0x08b69c, 0x4)
 bool CDPlayLobby::TestLobbied()

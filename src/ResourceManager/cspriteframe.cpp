@@ -892,6 +892,7 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
     sy -= CroppedY;
 }
 
+// E:\gamedcs\cspriteframe.cpp:1357
 // General-RLE lines begin with a dword offset table.  Each line then contains
 // (code,count-minus-one) runs; code 255 denotes a literal byte string, while
 // other codes denote a repeated palette index.  Raw/tile and adventure-object

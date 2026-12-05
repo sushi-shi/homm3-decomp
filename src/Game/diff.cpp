@@ -23,11 +23,13 @@ public:
     }
 };
 
+// E:\gamedcs\diff.cpp:52
 DC_ADDRESS(0x0822e0, 0x4)
 CDiffFile::CDiffFile()
 {
 }
 
+// E:\gamedcs\diff.cpp:57
 DC_ADDRESS(0x0822e4, 0x6)
 MAC_ADDRESS(0x0a25c8, 0x8)
 unsigned char* CDiffFile::GetData()
@@ -135,6 +137,7 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
     }
 }
 
+// E:\gamedcs\diff.cpp:174
 // DC lines 175 and 185 keep diffOffset as a zero-initialized local and then
 // advance it past the serialized size word.
 // DC lines 204/211, 222/226 and 237 address the whole allocation plus

@@ -194,6 +194,7 @@ public:
         m_version = g_installedGameContext;
     }
 
+    // E:\gamedcs\struct.h:346
     DC_ADDRESS(0x1473cc, 0x2c)
     CNetPlayerInfo(char* _sName, unsigned long _dpid)
     {

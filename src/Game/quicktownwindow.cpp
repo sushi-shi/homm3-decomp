@@ -21,6 +21,7 @@
 // The shared includes.h limit wrapper passes copies to t_limit before
 // center selects an operand address and loads the coordinate.
 
+// E:\gamedcs\quicktownwindow.cpp:39
 // DC 0x117fda loads HasBuilding into r11 for all seven hall, silo and fort
 // tests. The capitol test is represented by IsCapitol's nested call.
 VA(0x00530120, 0x67D)

@@ -80,6 +80,7 @@ public:
     DC_ADDRESS(0x074060, 0x6)
     const char* get_Name() const { return Name; }
 
+    // E:\gamedcs\resrce.h:36
     DC_ADDRESS(0x122af0, 0x8)
     int AddRef() { return ++ReferenceCount; }
 

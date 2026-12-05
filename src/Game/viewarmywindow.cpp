@@ -87,6 +87,7 @@ const int g_luckHelpIndex = 10;
 // operator= discussion was wrong for this battle constructor; the group
 // constructor really does use assignment. No union is needed to work
 // around a de-inlined enum adapter once the owning member is typed.
+// E:\gamedcs\viewarmywindow.cpp:55
 VA(0x005f3360, 0x7B5)
 DC_ADDRESS(0x190abc, 0x3bc)
 MAC_ADDRESS(0x1ff748, 0x650)  // direct caller + CrStkPU.pcx
@@ -254,6 +255,7 @@ VA_COMPGEN(0x005f3b20, 0x21, SCALAR_DELETING_DTOR, TViewArmyWindow)
 //    button. Only ShowingOkButton is initialised.
 //  * `Upgrade` is written from the BODY, because the !show_ok early
 //    clean-up rewrites its incoming value first.
+// E:\gamedcs\viewarmywindow.cpp:140
 VA(0x005f3b50, 0x6B2)
 DC_ADDRESS(0x190e78, 0x614)
 MAC_ADDRESS(0x1ffd98, 0x4f8)  // vtable-store + builder call set + describer pair
@@ -494,6 +496,7 @@ void TViewArmyWindow::DoModal()
 // Influence slot, and the dialog/rollover texts call GetText directly
 // (the Dreamcast build uses operator=, TTextResource::operator[] and a
 // copied spell value).
+// E:\gamedcs\viewarmywindow.cpp:404
 VA(0x005f4850, 0x7D7)
 DC_ADDRESS(0x191804, 0x604)
 MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
@@ -723,6 +726,7 @@ void TViewArmyWindow::create_name_widget(const char* name)
 // Original public create_portrait_widget encodes W4TTownType; the DC
 // formal independently names TTownType town_type. Keep caller integer
 // domains separate and convert at this recovered helper boundary.
+// E:\gamedcs\viewarmywindow.cpp:646
 VA(0x005f5060, 0x2D6)
 DC_ADDRESS(0x191f2c, 0x154)
 MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt
@@ -802,6 +806,7 @@ void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
 // TTextResource::operator[]; the shots helper has the same reference/accessor
 // evidence at rows 735/738.
 //
+// E:\gamedcs\viewarmywindow.cpp:707
 VA(0x005f5860, 0x2C2)
 DC_ADDRESS(0x19226c, 0x154)
 MAC_ADDRESS(0x201928, 0x270)  // widget IDs + text-record field + "%d - %d"
@@ -837,6 +842,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
 // The ammunition row exists only for a shooter: a melee stack gets neither
 // the label nor the count. Inside, the base/modified pair is the same
 // presentation the primary skills use, on one shared y.
+// E:\gamedcs\viewarmywindow.cpp:735
 VA(0x005f5b30, 0x29D)
 DC_ADDRESS(0x1923c0, 0xf0)
 MAC_ADDRESS(0x201b98, 0x210)  // widget IDs + text-record field + format literals
@@ -958,6 +964,7 @@ void TViewArmyWindow::create_luck_widget(int new_luck)
 
 // DC lines 849--862 prove an xp-controlled three-slot loop, natural deque
 // subscripting and separate advances of the widget id, queue index and x.
+// E:\gamedcs\viewarmywindow.cpp:837
 VA(0x005f65b0, 0x2B5)
 DC_ADDRESS(0x192900, 0x128)
 MAC_ADDRESS(0x20262c, 0x1b0)  // queue iterator arithmetic + SpellInt.def + widget ids

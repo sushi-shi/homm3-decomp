@@ -32,6 +32,7 @@ public:
     // RS_CLICK constructs this 32-byte local before setting codeY and
     // passing it to OnWidgetDeselect. The body zeroes offsets +0 through
     // +0x1c.
+    // E:\gamedcs\struct.h:42
     VA(0x00589190, 0x1c)
     DC_ADDRESS(0x002d58, 0x1a)
     MAC_ADDRESS(0x10e0e4, 0x28)  // RS_CLICK constructor + field stores

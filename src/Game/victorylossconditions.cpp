@@ -487,6 +487,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
 // across the artifact calls. The final explicit ID branch and constant
 // returns are ordinary Boolean control flow, also present in DC lines
 // 488..491; Complete separates checking from recording the loss.
+// E:\gamedcs\victorylossconditions.cpp:463
 VA(0x005f2a40, 0x3C8)
 DC_ADDRESS(0x1906d4, 0x78)
 MAC_ADDRESS(0x1fee5c, 0x448)  // anchor-global

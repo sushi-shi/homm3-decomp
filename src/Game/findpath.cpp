@@ -1033,6 +1033,7 @@ bool searchArray::build_combat_path(const army* current_army,
     return result.size() > 0;
 }
 
+// E:\gamedcs\findpath.cpp:1172
 DC_ADDRESS(0x0a0a44, 0x48)
 MAC_ADDRESS(0x0c6d48, 0x58)
 void searchArray::mark_enemy(long hex, long cost)
@@ -1045,6 +1046,7 @@ void searchArray::mark_enemy(long hex, long cost)
     cell->cost = static_cast<unsigned short>(cost);
 }
 
+// E:\gamedcs\findpath.cpp:1187
 // Both of FindCombatPath's expansions are here; the DC body's own range
 // check is not. It answers "the hex this enemy stands on IS the
 // destination".
@@ -1067,6 +1069,7 @@ bool searchArray::check_enemy_armies(long hex, long cost,
     return hex == destination;
 }
 
+// E:\gamedcs\findpath.cpp:1218
 // The siege-pressure preamble is absent from the older DC body. Defending-
 // town computer stacks compare HP with moat damage and may press blocked cells.
 // Preserve the repeated town/type and get_total_hit_points reads.

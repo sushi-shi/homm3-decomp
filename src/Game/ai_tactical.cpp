@@ -361,6 +361,7 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
     our_strength = (attack_army->sMonInfo.hitPoints + ourHits - 1) / attack_army->sMonInfo.hitPoints;
 }
 
+// E:\gamedcs\ai_tactical.cpp:511
 VA(0x00436180, 0x17A)
 DC_ADDRESS(0x03cf50, 0x204)
 MAC_ADDRESS(0x03da90, 0x1f0)  // anchor-global
@@ -404,6 +405,7 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
     return value;
 }
 
+// E:\gamedcs\ai_tactical.cpp:575
 // How many turns this stack needs to reach the hex `cell` describes.
 // Inlined into check_adjacent_hexes.
 DC_ADDRESS(0x03d154, 0x8e)
@@ -671,6 +673,7 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
     win_likely = 0;
 }
 
+// E:\gamedcs\ai_tactical.cpp:817
 DC_ADDRESS(0x03d6f0, 0x72)
 MAC_ADDRESS(0x03e41c, 0x84)
 type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
@@ -727,6 +730,7 @@ type_AI_spellcaster::~type_AI_spellcaster()
         delete enemy_caster;
 }
 
+// E:\gamedcs\ai_tactical.cpp:837
 // DC's ordinary const helper precedes should_attack_now in this TU; its
 // GetCurrentArmy, Is and IsIncapacitated calls remain canonical and it is
 // inlined at its callers. DC reloads numArmies at the loop test.
@@ -817,6 +821,7 @@ long type_AI_spellcaster::get_damage_spell_value(const army* enemy, type_enchant
     return get_damage_value(caster.spell, base_damage, enemy_hero, enemy);
 }
 
+// E:\gamedcs\ai_tactical.cpp:965
 // The per-GROUP half of every mass-damage pricer: sum get_damage_value
 // over one side's stacks, walking BACKWARDS; inlined, with no retail body.
 // DC row 973 forms the army address before row 975's damage call.
@@ -873,6 +878,7 @@ long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage,
     return get_mass_damage_effect(enemyDamage, friendlyDamage);
 }
 
+// E:\gamedcs\ai_tactical.cpp:1035
 // The area-effect sweep, inlined into consider_spell. It tries every hex on
 // the field and keeps the best get_area_effect_value, skipping only the two
 // off-field margin columns, and re-tests the 0..187 range in front of that
@@ -955,6 +961,7 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
     }
 }
 
+// E:\gamedcs\ai_tactical.cpp:1126
 // DC proves this const/reference helper and both ordered group calls;
 // inlined in its caller.
 DC_ADDRESS(0x03de90, 0x98)
@@ -2546,6 +2553,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     choice.cast_now = 1;
 }
 
+// E:\gamedcs\ai_tactical.cpp:3093
 // DC dispatcher line 3167 retains the call to this helper. Line 3098 calls
 // get_mastery_value; line 3107 writes cast_now after both valuation branches.
 DC_ADDRESS(0x041e5c, 0x78)
@@ -2628,6 +2636,7 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
         consider_enchantment(choice, enemy_group);
 }
 
+// E:\gamedcs\ai_tactical.cpp:3191
 // Both retail builds ask the first army for target time: this census reuses
 // that same first army across iterations, and neither increments its
 // pointer.
@@ -2830,6 +2839,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
     return 0;
 }
 
+// E:\gamedcs\ai_tactical.cpp:3377
 // The scan itself: walk the OTHER side's stacks and answer "the fight
 // is already decided" in win_likely unless some enemy is still mobile
 // (creatureImmobilized, bit 21, clear), still alive, and not a siege
@@ -2854,6 +2864,7 @@ void type_AI_spellcaster::check_simulation()
     win_likely = 1;
 }
 
+// E:\gamedcs\ai_tactical.cpp:3398
 // DC proves the const helper and early returns; cast_spell calls it at line
 // 3436. Complete also excludes Arrow Towers. Inlined; no retail body.
 DC_ADDRESS(0x042610, 0xa0)

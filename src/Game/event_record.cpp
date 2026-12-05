@@ -69,6 +69,7 @@ static void set_player(char new_player)
     giCurPlayerBit = 1 << new_player;
 }
 
+// E:\gamedcs\event_record.cpp:81
 // The retail base slot is the shared empty `ret 4` body.
 DC_ADDRESS(0x08c708, 0x4)
 MAC_ADDRESS(0x0bf0f8, 0x4)
@@ -76,6 +77,7 @@ void type_event_record::replay(bool draw)
 {
 }
 
+// E:\gamedcs\event_record.cpp:88
 // The retail base slot is the shared empty body.
 DC_ADDRESS(0x08c70c, 0x4)
 MAC_ADDRESS(0x0bf0fc, 0x4)
@@ -83,6 +85,7 @@ void type_event_record::undo()
 {
 }
 
+// E:\gamedcs\event_record.cpp:96
 // Inlined at record_move and record_teleport; Mac retains it. Dreamcast
 // gives seven ordered source rows and proves that line 100 obtains source
 // through type_obscuring_object::get_location.
@@ -177,6 +180,7 @@ void type_record_move_hero::replay(bool draw)
                                m_destination.y - m_source.y);
 }
 
+// E:\gamedcs\event_record.cpp:186
 // Slot 5 of type_record_move_hero's vtable, shared with
 // type_record_teleport. The hero's `valid` byte is sampled BEFORE
 // restore_cell clears it.
@@ -195,6 +199,7 @@ void type_record_move_hero::undo()
         m_currentHero->obscure_cell();
 }
 
+// E:\gamedcs\event_record.cpp:204
 // Inlined into record_teleport (Mac retains it). Dreamcast line 204 proves
 // this is a derived-to-base delegation rather than a flattened duplicate of
 // type_record_move_hero's assignments.
@@ -232,6 +237,7 @@ void type_record_teleport::replay(bool draw)
     gpAdvManager->TeleportTo(m_currentHero, m_destination, NULL, false, draw, true);
 }
 
+// E:\gamedcs\event_record.cpp:237
 // Inlined into record_claim_mine (Mac retains it); record_claim_town instead
 // invokes the distinct default constructor at dc:0x8eda0. Dreamcast
 // preserves this definition site and the field order.
@@ -245,6 +251,7 @@ type_record_claim_mine::type_record_claim_mine(long _id,
     m_oldOwner = gpGame->GetMine(_id)->playerOwner;
 }
 
+// E:\gamedcs\event_record.cpp:255
 // The retail slot folds to the shared `mov eax,3; ret` body.
 DC_ADDRESS(0x08cbb0, 0x4)
 MAC_ADDRESS(0x0bf838, 0x8)
@@ -319,6 +326,7 @@ type_event_record::~type_event_record()
 {
 }
 
+// E:\gamedcs\event_record.cpp:321
 // Dreamcast resolves the base boundary specifically to the default header
 // constructor at dc:0x8eda0, not the parameterized constructor at
 // dc:0x8cb2c. The derived body then assigns the three claim fields, with
@@ -334,6 +342,7 @@ type_record_claim_town::type_record_claim_town(long _id,
     m_oldOwner = gpGame->townPool[_id].playerOwner;
 }
 
+// E:\gamedcs\event_record.cpp:339
 // type_record_claim_town::get_type has no retail body of its own: its slot
 // folds to the shared `mov eax,4; ret` body.
 DC_ADDRESS(0x08cd84, 0x54)
@@ -476,6 +485,7 @@ void type_record_hide_boat::undo()
     m_currentBoat->obscure_cell();
 }
 
+// E:\gamedcs\event_record.cpp:449
 // DC line 450 calls type_obscuring_object::get_location.
 DC_ADDRESS(0x08cfa8, 0x9a)
 MAC_ADDRESS(0x0c0148, 0x94)
@@ -573,6 +583,7 @@ type_record_erase::type_record_erase(type_point _location,
     m_objectIndex = _object_index;
 }
 
+// E:\gamedcs\event_record.cpp:544
 VA(0x0049b150, 0x27)
 DC_ADDRESS(0x08d290, 0x26)
 MAC_ADDRESS(0x0c05a8, 0x48)
@@ -646,6 +657,7 @@ void type_record_erase::undo()
     cell->objectIndex = m_objectIndex;
 }
 
+// E:\gamedcs\event_record.cpp:646
 // The retail slot folds to the shared `mov eax,8; ret` body.
 DC_ADDRESS(0x08d528, 0x4)
 type_event_record_type type_record_hide_hero::get_type() const
@@ -665,6 +677,7 @@ inline type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
     m_townGarrison = townGarrison;
 }
 
+// E:\gamedcs\event_record.cpp:638
 VA(0x0049b400, 0x27)
 DC_ADDRESS(0x08d500, 0x26)
 MAC_ADDRESS(0x0c0a5c, 0x48)
@@ -764,6 +777,7 @@ inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
     m_location = _location;
 }
 
+// E:\gamedcs\event_record.cpp:736
 VA(0x0049b6a0, 0x27)
 DC_ADDRESS(0x08d7c0, 0x26)
 MAC_ADDRESS(0x0c0f64, 0x50)
@@ -772,6 +786,7 @@ type_event_record* type_record_show_hero::create()
     return new type_record_show_hero();
 }
 
+// E:\gamedcs\event_record.cpp:744
 // The retail slot folds to the shared `mov eax,9; ret` body.
 DC_ADDRESS(0x08d7e8, 0x4)
 type_event_record_type type_record_show_hero::get_type() const
@@ -857,6 +872,7 @@ void type_record_show_hero::undo()
         m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 }
 
+// E:\gamedcs\event_record.cpp:842
 // DC843 stores the requested player at+8, distinct from the base acting-seat byte at+4.
 DC_ADDRESS(0x08da80, 0x40)
 type_record_player_death::type_record_player_death(char _player_id)
@@ -915,6 +931,7 @@ void type_record_player_death::replay(bool draw)
     }
 }
 
+// E:\gamedcs\event_record.cpp:905
 // The player-death undo slot shares the empty base undo body.
 DC_ADDRESS(0x08dc20, 0x4)
 MAC_ADDRESS(0x0c1630, 0x4)
@@ -929,6 +946,7 @@ void type_record_player_death::undo()
 // type_record_player_death::undo and create). VC6 expands it at its three
 // callers, and /OPT:REF then drops the unreferenced body, which is why
 // retail has no bytes for it.
+// E:\gamedcs\event_record.cpp:912
 DC_ADDRESS(0x08dc24, 0x8c)
 MAC_ADDRESS(0x0c1634, 0x5c)
 type_record_shroud::type_record_shroud()
@@ -1000,6 +1018,7 @@ bool type_record_shroud::save(TAbstractFile* outfile)
     return true;
 }
 
+// E:\gamedcs\event_record.cpp:978
 // No retail body: Complete inlines this DC-named member into its two
 // callers.
 DC_ADDRESS(0x08ddec, 0x84)
@@ -1073,6 +1092,7 @@ void game::record_claim_town(long id, long new_owner)
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
 }
 
+// E:\gamedcs\event_record.cpp:1061
 VA(0x0049c390, 0x1C2)
 DC_ADDRESS(0x08e0b8, 0x4e)
 MAC_ADDRESS(0x0c1cd0, 0xec)  // anchor-vtable (constructs 0x63df1c)
@@ -1084,6 +1104,7 @@ void game::record_erase_object(NewmapCell* cell, type_point point)
                                                  cell->objectIndex));
 }
 
+// E:\gamedcs\event_record.cpp:1071
 // Complete takes THREE arguments, not the Dreamcast's one: the replay state
 // goes in the record's +0xc/+0x10 pair while the constructor snapshots the
 // boat's current state into +0xd/+0x14 for undo.
@@ -1134,6 +1155,7 @@ void game::record_move(hero* current_hero, int direction, type_point destination
                                                      destination));
 }
 
+// E:\gamedcs\event_record.cpp:1115
 // No retail body: the PC revision does not record player death through an
 // out-of-line recorder here. DC1116 constructs the typed record and calls
 // push_back.
@@ -1151,6 +1173,7 @@ void game::record_teleport(hero* current_hero, type_point destination)
     recorded_events.push_back(new type_record_teleport(current_hero, destination));
 }
 
+// E:\gamedcs\event_record.cpp:1136
 // The DC RECT, distance and teamMask locals; both DC and retail branch
 // around add_change and the map-cell store, so unchanged cells are not
 // rewritten. get_change_count and push_back stay canonical source calls.
@@ -1198,6 +1221,7 @@ void game::SetVisibility(const int startX, const int startY, const int z,
     }
 }
 
+// E:\gamedcs\event_record.cpp:1189
 // SetVisibility's negative twin, and it is NOT a complement: the surviving
 // mask is `GetTeamMask(whichPlayer) | 0x100` ANDed into every cell, so a
 // named player keeps its own team's bit and everyone else loses theirs -

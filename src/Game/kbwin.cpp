@@ -259,6 +259,7 @@ void Process1WindowsMessage()
     insideProcessMessage = 0;
 }
 
+// E:\gamedcs\kbwin.cpp:648
 // homm2 lineage kept the three non-size menu commands; the About
 // template is the ordinal 0x67 (homm2 passed the string "HEROES").
 VA(0x004f8060, 0xD4)

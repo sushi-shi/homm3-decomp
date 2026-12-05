@@ -931,10 +931,12 @@ public:
     virtual ~TTextResource();
     virtual unsigned int getSize() const;
 
+    // E:\gamedcs\TextResource.h:66
     VA(0x005cc8d0, 0x10)  // anchor-callee THallWindow ctor + /Gy COMDAT
     DC_ADDRESS(0x002d74, 0x18)
     const char* GetText(int r) const { return Text[r]; }
 
+    // E:\gamedcs\TextResource.h:73
     DC_ADDRESS(0x002d8c, 0x18)
     const char* operator[](int i) const { return GetText(i); }
 

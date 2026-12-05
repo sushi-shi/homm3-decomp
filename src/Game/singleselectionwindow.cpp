@@ -356,6 +356,7 @@ public:
 // message& (not message*) so it binds the int(*)(message&) TDialogHandler.
 static int Update(message& msg);
 
+// E:\gamedcs\singleselectionwindow.cpp:164
 // DC keeps GetResourceBonusCaption and GetResourceBonusDescription in this
 // TU at lines 164/187; ProcessRightSelect inlines both.
 VA(0x00576e00, 0x80)
@@ -378,6 +379,7 @@ const char* GetResourceBonusCaption(int townType)
     }
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:187
 VA(0x00576e80, 0x80)
 DC_ADDRESS(0x12f790, 0xbc)
 MAC_ADDRESS(0x16d5a4, 0xb0)
@@ -632,6 +634,7 @@ void StartMouseThread()
     }
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:344
 // Out of line at SetupScenarioOptions, inlined in GenerateRandomMap.
 VA(0x00577810, 0x61)
 DC_ADDRESS(0x12fdd4, 0x1c)
@@ -651,6 +654,7 @@ void StopMouseThread()
 
 // DC preserves this source helper; Complete inlines it into the selection
 // window constructor.
+// E:\gamedcs\singleselectionwindow.cpp:368
 // Original locals: file_version_info and product_version.
 DC_ADDRESS(0x12fdf0, 0x92)
 MAC_ADDRESS(0x16e388, 0x24)
@@ -666,6 +670,7 @@ void GetGameVersion(char* version)
         version[0] = 0;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:382
 // Original HasNonRandomHero is DC S_LPROC32. Complete internal linkage
 // follows its same-TU ownership; retail does not independently distinguish it.
 // DC 383..386 names the mp and slotAtt locals; retail processRightSelect's
@@ -680,6 +685,7 @@ static inline unsigned char HasNonRandomHero(int gamePos)
     return slotAtt->nonRandomHeroId != -1;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:390
 // Original HasRandomHero is DC S_LPROC32, with the same ownership inference.
 DC_ADDRESS(0x12feb0, 0x90)
 MAC_ADDRESS(0x16e3e0, 0x40)
@@ -866,12 +872,14 @@ public:
     }
 };
 
+// E:\gamedcs\singleselectionwindow.cpp:532
 DC_ADDRESS(0x147acc, 0x28)
 CGameHeaderInfoEndMsg::CGameHeaderInfoEndMsg()
     : CNetMsg(RS_GAME_HEADER_INFO_END, sizeof(CGameHeaderInfoEndMsg))
 {
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:544
 DC_ADDRESS(0x147af4, 0xfc)
 CNewSetupInfoMsg::CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions)
     : CNetMsg(RS_NEW_SETUP_INFO, sizeof(CNewSetupInfoMsg))
@@ -879,6 +887,7 @@ CNewSetupInfoMsg::CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions)
     m_gameSetupOptions = *pGameSetupOptions;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:557
 DC_ADDRESS(0x147bf0, 0x38)
 CScrollMsg::CScrollMsg(int map, int index)
     : CNetMsg(RS_SCROLL, sizeof(CScrollMsg))
@@ -912,6 +921,7 @@ public:
     FileTime m_fileTime;          // +0x7c
 
     // Complete adds the transfer-list flag at +0x14 before the DC payload.
+    // E:\gamedcs\singleselectionwindow.cpp:587
     DC_ADDRESS(0x147c78, 0x74)
     CMapFileNameMsg(unsigned char flag, int number, char* fileName,
                     TTownType* townTypes, FileTime fileTime)
@@ -933,6 +943,7 @@ public:
 
     // Retail widened the DC (nbr) ctor with the list-select flag; number is
     // stored before flag.
+    // E:\gamedcs\singleselectionwindow.cpp:605
     DC_ADDRESS(0x147cec, 0x30)
     CMapHeaderRequestMsg(unsigned char flag, int number)
         : CNetMsg(RS_MAP_HEADER_REQUEST, sizeof(CMapHeaderRequestMsg))
@@ -980,6 +991,7 @@ public:
     }
 };
 
+// E:\gamedcs\singleselectionwindow.cpp:651
 DC_ADDRESS(0x147da4, 0x30)
 CSetFilterMsg::CSetFilterMsg(int size)
     : CNetMsg(RS_SET_FILTER, sizeof(CSetFilterMsg))
@@ -1059,6 +1071,7 @@ public:
                         CNetPlayerHandlerPlayer* pCompPlayers);
 };
 
+// E:\gamedcs\singleselectionwindow.cpp:730
 DC_ADDRESS(0x147f28, 0x30)
 CClickMsg::CClickMsg(int widgetId)
     : CNetMsg(RS_CLICK, sizeof(CClickMsg))
@@ -1155,6 +1168,7 @@ public:
 
     // Both source builds construct the header, then copy the two bounded
     // strings (20/80 bytes).
+    // E:\gamedcs\singleselectionwindow.cpp:773
     DC_ADDRESS(0x148038, 0x54)
     CBadVersionMsg(const char* version, const char* errText)
         : CNetMsg(RS_BAD_VERSION, sizeof(CBadVersionMsg))
@@ -1211,6 +1225,7 @@ bool InitializeTurnDurationText()
 // of CNetPlayerHandler) and Mac. VC6 defers each file-static body until
 // the window constructor takes its address, so retail links them behind
 // that constructor's first inline callees (0x57c7d0..0x57c990).
+// E:\gamedcs\singleselectionwindow.cpp:985
 VA(0x0057C7D0, 0x1B)
 DC_ADDRESS(0x13035c, 0x1e)
 MAC_ADDRESS(0x16ec50, 0x28)
@@ -1219,6 +1234,7 @@ static void SliderChatWindow(int state, heroWindow* parent_window)
     g_singleSelectionWindow->OnChatWindowSlider(state);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:989
 VA(0x0057C7F0, 0x194)
 DC_ADDRESS(0x13037c, 0x60)
 MAC_ADDRESS(0x16ec78, 0x28)
@@ -1227,6 +1243,7 @@ static void SliderDuration(int state, heroWindow* parent_window)
     g_singleSelectionWindow->OnDurationSlider(state);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:994
 VA(0x0057C990, 0x1C)
 DC_ADDRESS(0x1303dc, 0x1e)
 MAC_ADDRESS(0x16eca0, 0x28)
@@ -1235,6 +1252,7 @@ static void SliderFileMenu(int state, heroWindow* parent_window)
     g_singleSelectionWindow->OnFileMenuSlider(state);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1005
 // Dreamcast: the two seat-array constructions, the four seat counters and
 // the human-seat colour / computer-seat name loop. DC1014 stores at
 // this+i*120+112 (humanPlayers[i].m_color); DC1015 copies into the second
@@ -1313,6 +1331,7 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayerInPos(int pos)
 
 // DC GetCompPlayerInPos; OnUpdatePlayerPosMsg calls it at DC source line
 // 7644.
+// E:\gamedcs\singleselectionwindow.cpp:1089
 DC_ADDRESS(0x130654, 0x1a)
 MAC_ADDRESS(0x16ef6c, 0x14)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::GetCompPlayerInPos(int pos)
@@ -1359,6 +1378,7 @@ bool CNetPlayerHandler::DeletePlayer(unsigned long dpid)
 
 // DC GetGamePos: the netPos local, an early `return -1` on the not-found
 // arm and the playerPos load as the fall-through.
+// E:\gamedcs\singleselectionwindow.cpp:1138
 DC_ADDRESS(0x130778, 0x3c)
 MAC_ADDRESS(0x16f0b4, 0x48)
 int CNetPlayerHandler::GetGamePos(unsigned long dpid)
@@ -1411,6 +1431,7 @@ bool CNetPlayerHandler::IsFaceTaken(int face, int exclude)
     return false;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1193
 DC_ADDRESS(0x130898, 0x40)
 MAC_ADDRESS(0x16f20c, 0x34)
 int CNetPlayerHandler::GetNetPos(unsigned long dpid)
@@ -1433,6 +1454,7 @@ bool CNetPlayerHandler::SetComputer(int pos)
     return true;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1214
 DC_ADDRESS(0x130904, 0x64)
 MAC_ADDRESS(0x16f240, 0x58)
 int CNetPlayerHandler::GetUnassignedPlayerPos()
@@ -1475,6 +1497,7 @@ void t_map_list_update::Go()
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1262
 DC_ADDRESS(0x14808c, 0x40)
 inline CNewPlayerUpdateProc::CNewPlayerUpdateProc(unsigned long dpid)
 {
@@ -1484,6 +1507,7 @@ inline CNewPlayerUpdateProc::CNewPlayerUpdateProc(unsigned long dpid)
     m_lastSendTime = 0;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1341
 DC_ADDRESS(0x148338, 0x10)
 inline bool CNewPlayerUpdateProc::IsFinished() { return m_finished; }
 
@@ -1509,6 +1533,7 @@ void CNewPlayerUpdateProc::HeaderConfirmed()
 
 // DC keeps this source helper out of Tick; inlined at the base-Tick call
 // sites.
+// E:\gamedcs\singleselectionwindow.cpp:1369
 DC_ADDRESS(0x1483a8, 0x50)
 inline void CNewPlayerUpdateProc::RequestConfirmation()
 {
@@ -1612,6 +1637,7 @@ void CNewPlayerUpdateProc::Go()
 // CGameHeaderInfoMsg/CMapFileNameMsg constructors, request-drain helper and
 // confirmation helper. The header row is bound once, as in the
 // t_map_list_update override.
+// E:\gamedcs\singleselectionwindow.cpp:1282
 VA(0x00578A90, 0x370)
 DC_ADDRESS(0x148130, 0x208)
 MAC_ADDRESS(0x16ffc0, 0x68c)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot1
@@ -1680,6 +1706,7 @@ CNewPlayerUpdateMan::~CNewPlayerUpdateMan()
     }
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1466
 DC_ADDRESS(0x148790, 0xa8)
 void CNewPlayerUpdateMan::Tick()
 {
@@ -1695,6 +1722,7 @@ void CNewPlayerUpdateMan::Tick()
 }
 
 // DC IsSendingHeaders; inlined in each sort-button arm.
+// E:\gamedcs\singleselectionwindow.cpp:1517
 DC_ADDRESS(0x148928, 0x38)
 inline bool CNewPlayerUpdateMan::IsSendingHeaders()
 {
@@ -1705,6 +1733,7 @@ inline bool CNewPlayerUpdateMan::IsSendingHeaders()
 }
 
 // DC GetFirstAvailable; inlined in HandleNetMsg's transfer-start arm.
+// E:\gamedcs\singleselectionwindow.cpp:1533
 DC_ADDRESS(0x148960, 0x38)
 inline int CNewPlayerUpdateMan::GetFirstAvailable()
 {
@@ -1715,6 +1744,7 @@ inline int CNewPlayerUpdateMan::GetFirstAvailable()
 }
 
 // DC GetProc (protected there); inlined in HeaderConfirmed.
+// E:\gamedcs\singleselectionwindow.cpp:1544
 DC_ADDRESS(0x148998, 0x56)
 MAC_ADDRESS(0x1809b0, 0x40)
 inline CNewPlayerUpdateProc* CNewPlayerUpdateMan::GetProc(unsigned long dpid)
@@ -1911,6 +1941,7 @@ public:
 // the flag and the eight random-map options into the message one field at
 // a time; memcpy (rep movsd) or passing them through the CNewSetupInfoMsg
 // constructor do not match.
+// E:\gamedcs\singleselectionwindow.cpp:1393
 VA(0x005795A0, 0x2CA)
 DC_ADDRESS(0x1484c8, 0x1b0)
 MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot2
@@ -1959,6 +1990,7 @@ CUpdatePlayerPosMsg::CUpdatePlayerPosMsg(
     memcpy(m_compPlayer, pCompPlayers, sizeof(m_compPlayer));
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1953
 // DC's allies/enemies and generic flag widget are widget*, not pointers to
 // their allocated subclasses. Retail and DC2055 require a boolean backdrop
 // choice, not Random(0,50). DC2187/2383/2404/2405 and retail pass null
@@ -2591,6 +2623,7 @@ CChatWidget::~CChatWidget()
     delete m_save;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:1746
 VA(0x0057CC00, 0xF5)
 DC_ADDRESS(0x149054, 0x2c)
 MAC_ADDRESS(0x186624, 0x2c)
@@ -3408,6 +3441,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
 // caching the table across both message arms had lowered Windows to 97.24%.
 // Both authored message lifetimes remain; Mac retains the same 74 ordered
 // call sites (exact references remain incomplete).
+// E:\gamedcs\singleselectionwindow.cpp:2933
 VA(0x00581100, 0x897)
 DC_ADDRESS(0x136388, 0x86c)
 MAC_ADDRESS(0x178ed0, 0x790)  // anchor-callee OnWidgetDeselect 0x5865b0 calls it (site 0x586d43) - the DC edge; size 1.02x
@@ -3733,6 +3767,7 @@ void TSingleSelectionWindow::hideRandomMapOptions()
     m_inFilterOptions = 0;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:3219
 // DC has no function-scope position: nbr is local to the hero load path
 // (3236), gamePos to the town arm (3316), and the hero-player and bonus paths
 // spell `id - first` at each use. DC 3414..3417 tests sprite == -1 after the
@@ -3966,6 +4001,7 @@ char* TSingleSelectionWindow::getHeaderDirectory()
     return const_cast<char*>(DATA_COMPGEN(0x006772d0, mapsDir, "maps"));
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:3475
 VA(0x00582B40, 0x345)
 DC_ADDRESS(0x137da8, 0x916)
 MAC_ADDRESS(0x17a914, 0x204)  // anchor-global dir ternary m_randomMapMode/64/65 over "random_maps"(0x6836ac)/"maps"(0x6772d0)/"games"(0x677d70) + _chdir - the directory-scan opener; order-map GetHeaders..MakeHeroFilter onto 0x582b40..0x583890 (GetFileSpecNbr excluded by arity below), size 0.36x
@@ -4504,6 +4540,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
             gpWindowManager->screenBitmap, 420, 365, false, true);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:4239
 VA(0x00584550, 0x698)
 DC_ADDRESS(0x13a380, 0xd84)
 MAC_ADDRESS(0x17c0ac, 0x7b4)  // anchor-callee OnGameTransmitInitMsg (0x589b20) calls it no-arg after DrawWindow; owns the '%d/%d' literal; also tailed by SliderDuration 0x57c7f0 + WindowHandler, size 0.49x
@@ -4689,6 +4726,7 @@ void TSingleSelectionWindow::DoModal(bool fade)
 // first human-only slot (converting the rest to computer-only and
 // seeding townIndex from the row's alignment), else first human
 // slot, else the first enabled slot with its CanBeComputer dropped.
+// E:\gamedcs\singleselectionwindow.cpp:4470
 // MATCHING (2026-09-04): 91.0411% with GetThisPlayer in its DC asm shape
 // (early return in the then-arm, pPlayer only on the GetPlayer path - see
 // the helper's own note). The 2026-09-01 if/else-assign reading of that
@@ -4840,6 +4878,7 @@ inline void TSingleSelectionWindow::OnSortMaps(int how)
 // are std::sort over the module-local per-column functors; the
 // refill is the vector erase/insert pair whose element operator= and
 // _Destroy retail keeps out of line.
+// E:\gamedcs\singleselectionwindow.cpp:4646
 // DC 4678 names IsHost; restoring that call together with push_back
 // removes the append pin and raises 91.6682% to 92.68%. push_back alone
 // gives 90.68%: it over-expands clear's _Destroy. The name/version
@@ -5366,6 +5405,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
 }
 
 // Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:5085
 DC_ADDRESS(0x13c724, 0x78)
 MAC_ADDRESS(0x17de80, 0x60)
 bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
@@ -5389,6 +5429,7 @@ void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 
 // Dreamcast kept these ordinary helpers in newgame.cpp; Windows inlines both
 // in onWidgetDeselect. Complete uses the nine-town alignment mask for both.
+// E:\gamedcs\newgame.cpp:355
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
 TTownType pick_prev_alignment(int legalAlignments, TTownType type)
@@ -5403,6 +5444,7 @@ TTownType pick_prev_alignment(int legalAlignments, TTownType type)
     return type;
 }
 
+// E:\gamedcs\newgame.cpp:368
 DC_ADDRESS(0x10380c, 0x16)
 MAC_ADDRESS(0x17e394, 0x30)
 TTownType pick_next_alignment(int legalAlignments, TTownType type)
@@ -5429,6 +5471,7 @@ void TSingleSelectionWindow::toggleGeneratedMapList()
 // cached-id local.
 
 // The first switch also broadcasts the computer-row label (306).
+// E:\gamedcs\singleselectionwindow.cpp:5100
 VA(0x005865b0, 0x13EA)
 DC_ADDRESS(0x13c79c, 0x22d4)
 MAC_ADDRESS(0x17e644, 0xd5c)  // anchor-callee WindowHandler's id==0x200/codeX==13 arm calls it (msg, &redraw, 0) - the DC signature exactly; size 0.57x
@@ -6046,6 +6089,7 @@ std::string getRandomMapName()
 // clear the chat pane, and dump the final seat map into the network
 // log (CLogFile::Log is empty in retail). The tail rewrites the message into
 // the shared end-dialog command exactly as the tradpost handlers do.
+// E:\gamedcs\singleselectionwindow.cpp:5933
 VA(0x00587bc0, 0x138)
 DC_ADDRESS(0x13ea70, 0x150)
 MAC_ADDRESS(0x17f3a0, 0x130)  // anchor-vtable vtbl 0x241cac slot14 (ExitDialog override; cf sibling THeroScreenWindow slot14 ExitDialog); label "starting_multiplayer_game"
@@ -6089,6 +6133,7 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
 // network queue, then dispatch the local message - the key arms page the
 // file list, the 0x200 arm forwards widget deselects, and the mouse arm
 // tracks the hero-face hover highlight through lastIMHoverID.
+// E:\gamedcs\singleselectionwindow.cpp:5976
 VA(0x00587d00, 0x624)
 DC_ADDRESS(0x13ebc0, 0xb86)
 MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandler override; cf sibling THeroScreenWindow slot9 WindowHandler) + fingerprint w2.43
@@ -6246,6 +6291,7 @@ inline int TSingleSelectionWindow::GetThisPlayerGamePos()
     return m_players.GetGamePos(gsThisNetPlayerInfo.dpid);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:6301
 // Native UpdatePlayerPositions public: QAAX_N@Z (DC file 0x5cf27f).
 VA(0x00588330, 0x462)
 DC_ADDRESS(0x13f770, 0x602)
@@ -6613,6 +6659,7 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
     return missing;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:6723
 // DC's body is a ten-byte return-1 stub (6723, 6769, 6770), so the
 // Windows transfer path is reconstructed from retail, not missing DC text.
 // Windows reuses the request-message slot across both failure arms. The
@@ -6694,6 +6741,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 }
 
 // Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:6664
 DC_ADDRESS(0x140508, 0x46)
 MAC_ADDRESS(0x18092c, 0x84)
 bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
@@ -6708,6 +6756,7 @@ bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
 }
 
 // Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:6677
 DC_ADDRESS(0x140550, 0x38)
 MAC_ADDRESS(0x1809f0, 0x68)
 bool TSingleSelectionWindow::OnHeaderConfirmMsg(CNetMsg* pNetMsg)
@@ -6719,6 +6768,7 @@ bool TSingleSelectionWindow::OnHeaderConfirmMsg(CNetMsg* pNetMsg)
 }
 
 // Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:6709
 DC_ADDRESS(0x14060c, 0x56)
 MAC_ADDRESS(0x180ba4, 0x80)
 bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
@@ -6745,6 +6795,7 @@ inline void UpdateTurnDuration()
 
 // DC HandleNetMsg calls this ordinary bool helper; its pPlayer local is
 // CNetPlayerInfo*, not the derived handler record. Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:6937
 DC_ADDRESS(0x140c88, 0xc6)
 MAC_ADDRESS(0x181910, 0x12c)
 bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
@@ -6764,6 +6815,7 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 
 // DC line 6529 calls this ordinary helper; line 6968 owns its definition.
 // Complete adds the serialized receiver; the receive result is not tested.
+// E:\gamedcs\singleselectionwindow.cpp:6968
 DC_ADDRESS(0x140d50, 0x22)
 MAC_ADDRESS(0x181a3c, 0xac)
 bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
@@ -6776,6 +6828,7 @@ bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
 
 // DC keeps these helpers out of line; inlined at the advanced-options call
 // sites.
+// E:\gamedcs\singleselectionwindow.cpp:6980
 DC_ADDRESS(0x140d74, 0x48)
 MAC_ADDRESS(0x181bac, 0xc4)
 bool TSingleSelectionWindow::SendPlayerPositions(
@@ -6789,6 +6842,7 @@ bool TSingleSelectionWindow::SendPlayerPositions(
 
 // DC keeps this source helper out of line; Complete's larger setup message
 // adds the window's mode byte and eight filter dwords. Inlined in Finish.
+// E:\gamedcs\singleselectionwindow.cpp:7009
 DC_ADDRESS(0x140ee4, 0x40)
 MAC_ADDRESS(0x181c70, 0x110)
 bool TSingleSelectionWindow::SendSetupInfo(
@@ -6809,6 +6863,7 @@ bool TSingleSelectionWindow::SendSetupInfo(
 }
 
 // Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:7094
 DC_ADDRESS(0x1412fc, 0xc8)
 MAC_ADDRESS(0x1824f4, 0xd0)
 bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
@@ -6827,6 +6882,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
 }
 
 // Inlined in HandleNetMsg.
+// E:\gamedcs\singleselectionwindow.cpp:7118
 DC_ADDRESS(0x1413c4, 0x4a)
 MAC_ADDRESS(0x1825c4, 0x68)
 bool TSingleSelectionWindow::OnScrollMsg(CNetMsg* pNetMsg)
@@ -6980,6 +7036,7 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
 // them on the advanced pane (first free human-legal seat) or re-seat
 // the main pane, then broadcast the full roster and announce them in
 // chat.
+// E:\gamedcs\singleselectionwindow.cpp:6884
 VA(0x00589FA0, 0x2D9)
 DC_ADDRESS(0x140a74, 0x214)
 MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNewPlayerMsg %d' log line, size 1.37x
@@ -7054,6 +7111,7 @@ VA_COMPGEN(0x0058A300, 0x13F, IMPLICIT_DTOR, CNewMapHeaderInfoMsg)
 // Reject incompatible sender versions before starting the header transfer.
 // The short message form has no version string, so it uses "1.0".
 // Starting a transfer resizes both header lists and clears their received flags.
+// E:\gamedcs\singleselectionwindow.cpp:7017
 VA(0x0058A440, 0x33E)
 DC_ADDRESS(0x140f24, 0x1f8)
 MAC_ADDRESS(0x181d80, 0x14c)
@@ -7193,6 +7251,7 @@ inline void TSingleSelectionWindow::SendChat(
     TransmitRemoteDataDPID(&msg, dpid, false, true);
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:7212
 VA(0x0058AE10, 0x63)
 DC_ADDRESS(0x14169c, 0x56)
 MAC_ADDRESS(0x1828a8, 0x74)
@@ -7265,6 +7324,7 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
     pPlayer->m_heroIndex = currFace;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:7298
 DC_ADDRESS(0x14196c, 0xa8)
 MAC_ADDRESS(0x182b38, 0xdc)
 void TSingleSelectionWindow::OnRequestHeroFaceMsg(
@@ -7315,6 +7375,7 @@ void TSingleSelectionWindow::OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg, bool in
     }
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:7356
 DC_ADDRESS(0x141af0, 0xa8)
 MAC_ADDRESS(0x182cec, 0x8c)
 void TSingleSelectionWindow::OnSetAGRMsg(
@@ -7425,6 +7486,7 @@ void TSingleSelectionWindow::OnNameClick(int pos)
 // DC proves the IsHost/IsMultiPlayer split, setup/header/player locals and
 // the helper sequence; the local seat exchange uses the PC setup.playerPos
 // byte array.
+// E:\gamedcs\singleselectionwindow.cpp:7512
 VA(0x0058B790, 0x2A3)
 DC_ADDRESS(0x142028, 0x180)
 MAC_ADDRESS(0x183224, 0x150)  // shared helper sequence + Complete seat data
@@ -7551,6 +7613,7 @@ void TSingleSelectionWindow::SendPlayerFaces()
 // two seated players in a network game - before the pointer/session/progress
 // preamble hands off to BeginSavedGame or BeginNewGame.
 
+// E:\gamedcs\singleselectionwindow.cpp:7698
 VA(0x0058BCE0, 0x5AF)
 DC_ADDRESS(0x142674, 0x1fc)
 MAC_ADDRESS(0x183698, 0x51c)  // begin-button caller and DC source shape
@@ -7784,6 +7847,7 @@ bool TSingleSelectionWindow::BeginNewGame()
     return true;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:7889
 // Original public ?IsMultiPlayer@TSingleSelectionWindow@@QAA_NXZ.
 DC_ADDRESS(0x142c9c, 0x22)
 MAC_ADDRESS(0x184098, 0x34)
@@ -7870,6 +7934,7 @@ void TSingleSelectionWindow::TurnChatOff(unsigned char update)
     }
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:7990
 DC_ADDRESS(0x1430cc, 0x6c)
 MAC_ADDRESS(0x184508, 0x30)
 void TSingleSelectionWindow::OnTownUpdateMsg(
@@ -8006,6 +8071,7 @@ int TSingleSelectionWindow::GetDisplayFace(int gamePos)
 // getHeroName. DC's early-return order: generated/random hero first, then
 // the fixed hero and finally the selected available hero (lines
 // 8151..8162).
+// E:\gamedcs\singleselectionwindow.cpp:8143
 DC_ADDRESS(0x143548, 0xb0)
 MAC_ADDRESS(0x184a1c, 0xc8)
 inline int TSingleSelectionWindow::GetHeroInPos(int gamePos)
@@ -8027,6 +8093,7 @@ inline int TSingleSelectionWindow::GetHeroInPos(int gamePos)
 
 // The selected seat's town. Dreamcast falls back to pick_alignment when a
 // multi-town slot has no committed town; Complete returns -1 instead.
+// E:\gamedcs\singleselectionwindow.cpp:8166
 DC_ADDRESS(0x1435f8, 0xbc)
 MAC_ADDRESS(0x184ae4, 0xb0)
 TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
@@ -8084,6 +8151,7 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     return gpGame->heroPool[heroId].name;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:8230
 // Inlined in both CEnterNameEdit overrides. DC line 8231 overrides gamePos
 // from a platform-specific field and line 8252 reads a stored icon
 // position; Complete keeps the supplied row and passes -1 to
@@ -8146,6 +8214,7 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
     return 0;
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:8297
 // DC 8299/8434 recover CalcPosition/GetDisplayTown; 8504/8511 name
 // HasRandomHero/HasNonRandomHero, and 8603/8631 name
 // IsHost/IsHuman/IsMultiPlayer. Complete's GetDisplayTown keeps -1 for an
@@ -8370,6 +8439,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 // ordered eligibility tests); Complete inlines it into OnNameClick. The
 // first byte is setup.playerPos; the second PC-only veto is the game's
 // per-seat disabled byte when the network header mode is active.
+// E:\gamedcs\singleselectionwindow.cpp:8643
 DC_ADDRESS(0x145008, 0xa0)
 MAC_ADDRESS(0x185cbc, 0x58)
 inline int TSingleSelectionWindow::CalcPosition(int playerPos)
@@ -8447,6 +8517,7 @@ static int Update(message& msg)
     return g_singleSelectionWindow->Update();
 }
 
+// E:\gamedcs\singleselectionwindow.cpp:8758
 DC_ADDRESS(0x14514c, 0x52)
 MAC_ADDRESS(0x186028, 0x40)
 inline CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
@@ -8527,6 +8598,7 @@ CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 // Dreamcast lines 4013..4071 recover the ownership phases and named helper
 // boundaries; Complete adds the 164-entry hero bank, three random plates,
 // the VersionIcon, and the saveHeader/game teardown below.
+// E:\gamedcs\singleselectionwindow.cpp:4012
 DC_ADDRESS(0x1396d8, 0x348)
 TSingleSelectionWindow::~TSingleSelectionWindow()
 {

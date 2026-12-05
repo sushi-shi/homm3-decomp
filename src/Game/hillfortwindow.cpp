@@ -213,6 +213,7 @@ void THillFortWindow::DoModal()
     gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
 }
 
+// E:\gamedcs\hillfortwindow.cpp:192
 DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
 inline bool CanAfford(const long* cost, const long* playerRes)
@@ -224,6 +225,7 @@ inline bool CanAfford(const long* cost, const long* playerRes)
     return true;
 }
 
+// E:\gamedcs\hillfortwindow.cpp:203
 // Dreamcast's loop block names six ID locals, in emission order: res_cost_id,
 // res_icon_id, button_id, gold_icon_id, num_id, gold_cost_id; it names no i.
 // The clear order at entry is szGoldCost, szResourceCost, resourceIndex,
@@ -466,6 +468,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
     }
 }
 
+// E:\gamedcs\hillfortwindow.cpp:500..519. Original: UpgradeAll.
 // DC504/508 owns the two dialogs; 514..515 loops over seven UpgradeSlot
 // calls. Inlined in the handler.
 DC_ADDRESS(0x0d7258, 0x9c)
@@ -541,6 +544,7 @@ void THillFortWindow::HandleClick(message& msg)
     }
 }
 
+// E:\gamedcs\hillfortwindow.cpp:612
 VA(0x004e8850, 0x369)
 DC_ADDRESS(0x0d7458, 0x294)
 MAC_ADDRESS(0x10a0c8, 0x32c)  // DoModal address-take
@@ -660,6 +664,7 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// E:\gamedcs\hillfortwindow.cpp:763..780. Original: UpdateHillFort.
 // DC764 branches on firstUpdate: 766..773 builds the initial palette message;
 // 777..778 recalculates and redraws. These are the constructor's final block
 // and the handler's post-upgrade block; it has no retail body.

@@ -717,6 +717,7 @@ void town::remove_garrison_hero()
     PlaceInMap(pGarrisonHero->id, player, false);
 }
 
+// E:\gamedcs\town.cpp:1111
 // Exchanges the two resident heroes, removes the departing visitor from the
 // acting player's roster and map cell, broadcasts the hide change, then
 // places the departing garrison hero on the town tile. The two
@@ -830,6 +831,7 @@ void town::initialize_spells(const TownExtra* townSetup)
     set_spells_available();
 }
 
+// E:\gamedcs\town.cpp:1206
 DC_ADDRESS(0x166b64, 0xa4)
 MAC_ADDRESS(0x1b3d54, 0xe8)
 void town::set_spells_available()
@@ -846,6 +848,7 @@ void town::set_spells_available()
     }
 }
 
+// E:\gamedcs\town.cpp:1226
 // Keep the requested building separate from the installed result: upgrading
 // a horde changes the result, while population and later building checks
 // still use the request.
@@ -952,6 +955,7 @@ void town::destroy_extra_capitol()
 // ConvertObject on 1373. All are byte-neutral under VC6, as are a bool or
 // initialised form of the three leading locals and the helper's loop index
 // declared outside the for or as long (99.58% in every case).
+// E:\gamedcs\town.cpp:1340
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
 MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global
@@ -1361,6 +1365,7 @@ static void show_building_rewards(const town* this_town,
     rewards.clear();
 }
 
+// E:\gamedcs\town.cpp:1760
 // The first count belongs to the outer sentence; only subsequent rewards
 // append a count after their separator. One shared count local.
 VA(0x005c0400, 0x26F)
@@ -1391,6 +1396,7 @@ static void show_creature_rewards(const town* this_town,
     rewards.clear();
 }
 
+// E:\gamedcs\town.cpp:1793
 // Population is updated before writing each reward, and the eight-row
 // dialog flush is checked after every dwelling iteration, including a
 // zero-bonus one. Complete translates all 44 building IDs despite the legacy
@@ -1650,6 +1656,7 @@ static unsigned char check_shipyard_square(town* current_town, long x, long y)
     return 0;
 }
 
+// E:\gamedcs\town.cpp:2084
 // DC records three scopes here and no more: the for statement and the if
 // statement, coincident at line 2089, and the if's arm at line 2090. A
 // braced body adds a block that coincides with its statement's scope
@@ -1666,6 +1673,7 @@ void town::update_full_building_mask()
             full_building_mask |= included_buildings[townType][i];
 }
 
+// E:\gamedcs\town.cpp:2097
 // DC names the short parameter building_id and the 64-bit local
 // building_mask. Its source rows retain TownAlreadyBuiltOn,
 // is_legal_building, CanBuildDock and get_building_mask.

@@ -96,6 +96,7 @@ public:
         return NOTHING;
     }
 
+    // E:\gamedcs\Hero.h:157
     VA(0x0042ec70, 0x4f)  // exact body/callers x2
     DC_ADDRESS(0x01fb2c, 0x60)
     type_point get_location() const
@@ -1026,12 +1027,14 @@ public:
 
     // The header helper used by GetManaCost's own-stack discount
     // (armyGroup::IsMember).
+    // E:\gamedcs\Hero.h:702
     DC_ADDRESS(0x0d58f8, 0x1c)
     bool HasArmy(TCreatureType type) const
     {
         return heroArmy.IsMember(type);
     }
 
+    // E:\gamedcs\Hero.h:707
     DC_ADDRESS(0x023058, 0x34)
     int GetManaCost(int iWhichSpell) const
     {
@@ -1049,6 +1052,7 @@ public:
         return GetSpellSchoolLevel(school_mask, get_special_terrain());
     }
 
+    // E:\gamedcs\Hero.h:718
     DC_ADDRESS(0x02308c, 0x30)
     TSkillMastery get_spell_level(SpellID spell) const
     {
@@ -1074,12 +1078,14 @@ public:
 
     // LF_MFUNCTION returns const type_artifact&, with TArtifactSlot as the
     // equipped-slot domain. UI-decoded indices convert to that domain at use.
+    // E:\gamedcs\Hero.h:965
     DC_ADDRESS(0x027e8c, 0x10)
     const type_artifact& get_artifact(TArtifactSlot slot) const
     {
         return equipped[slot];
     }
 
+    // E:\gamedcs\Hero.h:970
     DC_ADDRESS(0x027e9c, 0x10)
     const type_artifact& get_backpack(long slot) const
     {
@@ -1151,30 +1157,35 @@ public:
 
     // Dreamcast keeps these five source-visible setter boundaries; inlined in
     // AI_set_hero_bonuses.
+    // E:\gamedcs\Hero.h:1021
     DC_ADDRESS(0x114b98, 0x8)
     void set_value_of_duration(long arg)
     {
         value_of_duration = arg;
     }
 
+    // E:\gamedcs\Hero.h:1026
     DC_ADDRESS(0x114ba0, 0x8)
     void set_value_of_knowledge(long arg)
     {
         value_of_knowledge = arg;
     }
 
+    // E:\gamedcs\Hero.h:1031
     DC_ADDRESS(0x114ba8, 0x8)
     void set_value_of_power(long arg)
     {
         value_of_power = arg;
     }
 
+    // E:\gamedcs\Hero.h:1036
     DC_ADDRESS(0x114bb0, 0x8)
     void set_value_of_spring(long arg)
     {
         value_of_spring = arg;
     }
 
+    // E:\gamedcs\Hero.h:1041
     DC_ADDRESS(0x114bb8, 0x8)
     void set_value_of_well(long arg)
     {

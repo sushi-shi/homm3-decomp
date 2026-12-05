@@ -167,6 +167,7 @@ void TQuestLogWindow::UpdateQuestLocators()
         UpdateQuestLocator(i);
 }
 
+// E:\gamedcs\questlogwindow.cpp:111
 VA(0x0052e410, 0x1d)
 DC_ADDRESS(0x116ca4, 0x26)
 MAC_ADDRESS(0x14a240, 0x40)  // source-order map + both retail call edges
@@ -178,6 +179,7 @@ int TQuestLogWindow::WindowHandler(message& msg)
     return result;
 }
 
+// E:\gamedcs\questlogwindow.cpp:142
 VA(0x0052e430, 0x27E)
 DC_ADDRESS(0x116ccc, 0x15c)
 MAC_ADDRESS(0x14a280, 0x3e0)  // ; Complete adds QuestGuardList

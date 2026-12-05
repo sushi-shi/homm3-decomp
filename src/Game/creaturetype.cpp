@@ -332,17 +332,21 @@ namespace {
 class TAutoStrPtr {
 public:
 
+    // E:\gamedcs\creaturetype.cpp:399
     DC_ADDRESS(0x071eec, 0x8)
     TAutoStrPtr() : m_string(NULL) {}
 
+    // E:\gamedcs\creaturetype.cpp:402
     // Identical private copies fold to this COMDAT.
     VA(0x0047b7b0, 0xA)
     DC_ADDRESS(0x071ef4, 0x18)
     ~TAutoStrPtr() { delete[] m_string; }
 
+    // E:\gamedcs\creaturetype.cpp:404
     DC_ADDRESS(0x071f0c, 0x4)
     void set(char* pStr) { m_string = pStr; }
 
+    // E:\gamedcs\creaturetype.cpp:406
     DC_ADDRESS(0x071f10, 0x4)
     char* get() const { return m_string; }
 

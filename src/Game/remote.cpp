@@ -659,6 +659,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     }
 }
 
+// E:\gamedcs\remote.cpp:904
 // Variadic member ownership follows DC. The display guard is IsClose(59000)
 // with the adventure-suspended and popup checks; the sound tail prefers
 // timeover.wav and falls back to chat.wav.
@@ -813,6 +814,7 @@ int CChatManager::GetNextFreeMsgNbr()
     return (currMsg + msgCount) % maxLines;
 }
 
+// E:\gamedcs\remote.cpp:1065.
 // Inlined at both KillOldChat call sites.
 DC_ADDRESS(0x11c738, 0x1a)
 MAC_ADDRESS(0x211b54, 0x18)
@@ -1301,6 +1303,7 @@ CAnimatedDlg::CAnimatedDlg()
 VA_COMPGEN(0x00554a80, 0x21, SCALAR_DELETING_DTOR, CAnimatedDlg)
 MAC_COMPGEN_ADDRESS(0x213028, 0x8c, SCALAR_DELETING_DTOR, CAnimatedDlg)
 
+// E:\gamedcs\remote.cpp:1547
 // WaitForReadyToPlayMsg calls this destructor out of line.
 VA(0x00554ab0, 0x55)
 DC_ADDRESS(0x11d250, 0x40)
@@ -1470,6 +1473,7 @@ public:
         lastMsg = 0;
     }
 
+    // E:\gamedcs\remote.cpp:1718
     // DC1729/1734 preserve the text subscript and TransmitRemoteData wrappers.
     DC_ADDRESS(0x11f928, 0xc8)
     void Wait()
@@ -2500,6 +2504,7 @@ void CGameTransferSmack::SetPercentage(float pct)
 
 // DC retains an empty body on the console; the Windows helper draws the
 // video frame.
+// E:\gamedcs\remote.cpp:2784
 DC_ADDRESS(0x11ede8, 0x4)
 MAC_ADDRESS(0x2152b8, 0x24)
 inline void CGameTransferSmack::DrawCurrentFrame()
@@ -2507,6 +2512,7 @@ inline void CGameTransferSmack::DrawCurrentFrame()
     SmackManager::drawSmackerFrame();
 }
 
+// E:\gamedcs\remote.cpp:2789
 VA(0x005575e0, 0x15)
 DC_ADDRESS(0x11edec, 0x18)
 MAC_ADDRESS(0x2152dc, 0x40)
@@ -2562,6 +2568,7 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
     smack.Setup(winX + 15, winY + 15, m_sending, 1);
 }
 
+// E:\gamedcs\remote.cpp:1293
 VA(0x005577f0, 0x11)
 DC_ADDRESS(0x11ef34, 0x2a)
 MAC_ADDRESS(0x215484, 0x18)
@@ -2610,6 +2617,7 @@ CNetMsgHandler::~CNetMsgHandler()
         pDPlay->SetNetMsgHandler(NULL);
 }
 
+// E:\gamedcs\remote.cpp:2875
 VA(0x00557910, 0xD)
 DC_ADDRESS(0x11efcc, 0x4)
 MAC_ADDRESS(0x2155f4, 0x8)
@@ -2685,6 +2693,7 @@ bool CTurnDuration::IsExpired()
     return false;
 }
 
+// E:\gamedcs\remote.cpp:2950
 // DC lines 2951 and 2964 call IsOn and GameTime::ElapsedSince.
 // Three spellings look odd and are retail's:
 // `((m_currDuration >> 1) << 1) > 120000` rather than

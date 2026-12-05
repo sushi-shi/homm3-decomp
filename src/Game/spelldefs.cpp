@@ -161,15 +161,19 @@ namespace {
 class TAutoStrPtr {
 public:
 
+    // E:\gamedcs\spelldefs.cpp:320
     DC_ADDRESS(0x14e78c, 0x8)
     TAutoStrPtr() : m_string(NULL) {}
 
+    // E:\gamedcs\spelldefs.cpp:321
     DC_ADDRESS(0x14e794, 0x18)
     ~TAutoStrPtr() { delete[] m_string; }
 
+    // E:\gamedcs\spelldefs.cpp:323
     DC_ADDRESS(0x14e7ac, 0x4)
     void set(char* pStr) { m_string = pStr; }
 
+    // E:\gamedcs\spelldefs.cpp:325
     DC_ADDRESS(0x14e7b0, 0x4)
     char* get() const { return m_string; }
 

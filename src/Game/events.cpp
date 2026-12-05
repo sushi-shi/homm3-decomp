@@ -114,6 +114,7 @@ void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
     ColorCyclingEnabled = savedFlag;
 }
 
+// E:\gamedcs\events.cpp:317.
 // DC 320 reads the signed shipyard owner byte directly, and 330 reads
 // the unsigned boat-coordinate bytes for type_point's constructor.
 // Mac 0xa95b8..0xa95c0 and 0xa961c..0xa9648 retain those field accesses.
@@ -646,6 +647,7 @@ static void add_reward(std::string& text, const std::string& alternate,
     show_rewards(text, rewards, 8);
 }
 
+// E:\gamedcs\events.cpp:852
 // DC locals include experience_gained, reward_given, msg, amount,
 // join_dialog_needed and new_creatures. Both flag locals have ambiguous
 // primitive 0x20 records and exclusively boolean use. A bool rewardGiven
@@ -2761,6 +2763,7 @@ void advManager::DoEventSiren(hero* current_hero, NewmapCell* cell,
     current_hero->flags |= hero::HERO_FLAG_VISITED_SIRENS;
 }
 
+// E:\gamedcs\events.cpp:3133
 VA(0x004a5a80, 0x41E)
 DC_ADDRESS(0x095b54, 0x2c0)
 MAC_ADDRESS(0x0b24fc, 0x328)  // dc-bracket forced, ret 0x10=p5
@@ -4960,6 +4963,7 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
 // monsters_sell_out use the declaration above.
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
+// E:\gamedcs\events.cpp:5661
 // DC proves the original cText parameter is char*, even though this version
 // never reads it. All three active source callers supply an empty literal.
 // Native reward-list review: Mac 0xb906c..0xb90b0 retains two separate
@@ -5127,6 +5131,7 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                       human_player);
 }
 
+// E:\gamedcs\events.cpp:5851.
 // The ratio's numerator is an assignment inside the divide expression,
 // `ratio = (ratio = double(AI value)) / combatValue` (see the note at the
 // statement). Mac 0xb95e8 is a plain fdiv with no helper around it, so no
@@ -5556,6 +5561,7 @@ unsigned char CCombatInitMsg::write(TAbstractFile* outfile) const
 // entry and at each of its two returns: Pause() plus the solo-seat marking
 // on the way in; Resume() plus the seat clearing - gated on this machine
 // still being the solo seat - on the way out.
+// E:\gamedcs\events.cpp:6248
 DC_ADDRESS(0x09ce40, 0x70)
 inline CTurnDurationPause::CTurnDurationPause()
 {
@@ -5566,6 +5572,7 @@ inline CTurnDurationPause::CTurnDurationPause()
     }
 }
 
+// E:\gamedcs\events.cpp:6261
 // This is a written destructor.
 VA(0x004ae9b0, 0x50)
 DC_ADDRESS(0x09ceb0, 0x74)

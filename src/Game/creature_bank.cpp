@@ -25,11 +25,13 @@ DATA(0x0067029c)
 const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types] =
     g_creatureBankTraits;
 
+// E:\gamedcs\creature_bank.cpp:25
 // Mac array-construction descriptor at TOC-0x75bc names this member ctor.
 DC_ADDRESS(0x07152c, 0x1c)
 MAC_ADDRESS(0x089fe4, 0x30)
 type_creature_bank_level::type_creature_bank_level() {}
 
+// E:\gamedcs\creature_bank.cpp:25
 VA(0x0047aad0, 0x5E)
 DC_ADDRESS(0x0714e0, 0x34)
 MAC_ADDRESS(0x089f90, 0x54)

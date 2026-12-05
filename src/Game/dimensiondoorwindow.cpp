@@ -54,6 +54,7 @@ TDimensionDoorWindow::~TDimensionDoorWindow()
 // dimension-door passability mask, and it arms cursor 42 instead of 41.
 
 
+// E:\gamedcs\dimensiondoorwindow.cpp:100
 VA(0x00491900, 0x1B9)
 DC_ADDRESS(0x0829a0, 0x1e2)
 MAC_ADDRESS(0x0a2da0, 0x26c)  // vtable slot 9 + source order
@@ -144,6 +145,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
 // The twin of the skuttle-boat window's exit path: the two classes share
 // it verbatim.
 
+// E:\gamedcs\dimensiondoorwindow.cpp:208
 VA(0x00491ac0, 0x2C)
 DC_ADDRESS(0x082b84, 0x16)
 MAC_ADDRESS(0x0a300c, 0x2c)  // vtable slot 14 + source order
@@ -189,6 +191,7 @@ TSkuttleBoatWindow::~TSkuttleBoatWindow()
     }
 }
 
+// E:\gamedcs\dimensiondoorwindow.cpp:280
 // DC uses the same exit-flag/common message tail, with no gotos.
 VA(0x00491d00, 0x1A9)
 DC_ADDRESS(0x082d14, 0x1bc)
@@ -271,6 +274,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// E:\gamedcs\dimensiondoorwindow.cpp:395
 VA(0x00491eb0, 0x2c)
 DC_ADDRESS(0x082ed0, 0x1c)
 MAC_ADDRESS(0x0a348c, 0x2c)  // vtable slot 14 + source order

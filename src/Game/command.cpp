@@ -46,6 +46,7 @@ static const int COMBAT_ACTION_ARMY_WAIT = 8;
 static const int COMBAT_ACTION_CATAPULT_SHOOT = 9;
 static const int COMBAT_ACTION_FIRST_AID_TENT_CURE = 11;
 
+// E:\gamedcs\command.cpp:63
 // Dreamcast CodeView names this private nullary member and its two static
 // TWallTargetId arrays; Complete adds the fourth tower target. Original
 // automate_catapult@@AAA_NXZ proves bool. The first scan rejects a siege
@@ -252,6 +253,7 @@ void combatManager::finishCreaturePlacement()
     ResetRound();
 }
 
+// E:\gamedcs\command.cpp:291
 VA(0x004740d0, 0x5AB)
 DC_ADDRESS(0x06b318, 0x352)
 MAC_ADDRESS(0x0823fc, 0x39c)  // anchor-vtable combatManager slot02 + dispatcher: calls automate_catapult/first_aid + ProcessCombatMsg/CheckWin/ResetRound
@@ -644,6 +646,7 @@ unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
     return 1;
 }
 
+// E:\gamedcs\command.cpp:928
 // Mac retains this wrapper at all thirteen command/drawing call sites. The
 // current-army argument is named.
 // Original is_computer_action@@AAA_NXZ proves a private bool predicate.
@@ -2116,6 +2119,7 @@ void combatManager::CheckGetAIMove()
     DoCompAI(currControl);
 }
 
+// E:\gamedcs\command.cpp:3131
 VA(0x004782d0, 0x5B5)
 DC_ADDRESS(0x06f198, 0x45c)
 MAC_ADDRESS(0x08674c, 0x5ac)  // exhaustive command order-map + body MAC_ABSTRACTION_FROM(tokens1:839c88458f96,27.4105): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.

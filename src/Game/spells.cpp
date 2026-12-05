@@ -2024,6 +2024,7 @@ static int HandleCastSacrifice(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// E:\gamedcs\spells.cpp:2133
 // Inlined at both of its Complete call sites (the two exit arms of
 // HandleCastSpell).
 DC_ADDRESS(0x152484, 0xd4)
@@ -2079,6 +2080,7 @@ static int HandleCastSpell(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// E:\gamedcs\spells.cpp:2266
 // THE WALL CASTS (Force Field / Fire Wall). The spell comes from the pending
 // order's giNextActionExtra; a valid hex draws the wall's own hexes on the
 // mouse grid behind the "Show Combat Mouse Hex" preference, and Force Field
@@ -2334,6 +2336,7 @@ army* combatManager::find_spell_target(ESpellId spell, long side, long hex,
     return target;
 }
 
+// E:\gamedcs\spells.cpp:2645
 // "Could this spell be aimed at this cell": three independent rules over
 // one shared pair of exits.
 // - The stack-targeting family (flag bits 4/5/6 and 17, the spells that
@@ -2605,6 +2608,7 @@ bool combatManager::HasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
 }
 
 // The full CodeView class field lists mark these methods static.
+// E:\gamedcs\spells.cpp:3103
 DC_ADDRESS(0x153638, 0x54)
 MAC_ADDRESS(0x194b48, 0x64)
 tagPOINT combatManager::hex_to_point(long hex)
@@ -2617,6 +2621,7 @@ tagPOINT combatManager::hex_to_point(long hex)
     return point;
 }
 
+// E:\gamedcs\spells.cpp:3121
 DC_ADDRESS(0x15368c, 0x48)
 MAC_ADDRESS(0x194bac, 0x5c)
 long combatManager::point_to_hex(tagPOINT point)
@@ -2629,6 +2634,7 @@ long combatManager::point_to_hex(tagPOINT point)
     return -1;
 }
 
+// E:\gamedcs\spells.cpp:3138
 DC_ADDRESS(0x1536d4, 0x60)
 MAC_ADDRESS(0x194c08, 0xd0)
 long combatManager::get_distance(tagPOINT start, tagPOINT stop)
@@ -2695,6 +2701,7 @@ void combatManager::mark_berserk_area_effect(long hex, long mastery,
     }
 }
 
+// E:\gamedcs\spells.cpp:3214
 // The wall's own hex list: the target row, the row above (side-shifted
 // by the hex grid's odd/even stagger) and, from Advanced mastery, the
 // row above that. Inlined into HandleCastWallSpell, its only caller;
@@ -3024,6 +3031,7 @@ void combatManager::Armageddon(int level, int power)
     checkRebirth();
 }
 
+// E:\gamedcs\spells.cpp:3572
 // Mac retains the same five direct calls as this source (abs twice, sqrt,
 // atan2, random). Windows differs first in the FPU spill order for the
 // progress fraction; naming its numerator and denominator, or naming only
@@ -4229,6 +4237,7 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
     DrawFrame(true, false, false, 0, true, false);
 }
 
+// E:\gamedcs\spells.cpp:4984
 // Dreamcast's helper boundary and nine-statement body are preserved here;
 // inlined into CastSpell. The original DC public encodes W4SpellID and
 // W4TSkillMastery.
@@ -4252,6 +4261,7 @@ inline void combatManager::Resurrect(ESpellId spell, int targetHex,
     }
 }
 
+// E:\gamedcs\spells.cpp:5041
 // Dreamcast emits this inline helper separately and CastSpell calls it at
 // line 1713; Complete inlines it. The unused spellId parameter is kept
 // because CodeView and the decorated Dreamcast signature both prove it.
@@ -4969,6 +4979,7 @@ bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 
 // DC line 5934 calls the canonical GridY and RowIsOdd header helpers. One
 // result variable, defaulted before the row test.
+// E:\gamedcs\spells.cpp:5928
 DC_ADDRESS(0x158108, 0x78)
 MAC_ADDRESS(0x19ab30, 0x60)
 int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)

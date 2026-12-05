@@ -50,6 +50,7 @@ type_university_skill_button::type_university_skill_button(
     m_click = 0;
 }
 
+// E:\gamedcs\university_window.cpp:75
 // The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x005ef490, 0x6A)
 DC_ADDRESS(0x18e728, 0x66)
@@ -382,6 +383,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
+// E:\gamedcs\university_window.cpp:404
 // DC 405/407/408/411 proves the base-handler result guard followed by
 // ConvertToHover for mouse movement. It shares
 // type_skeleton_window::WindowHandler's body; inheriting CAdvPopup's handler
@@ -465,6 +467,7 @@ int type_university_window::exit_click(message& msg)
 
 // Dreamcast CodeView records the branch-local `result` string and the shared
 // set_selection_mode helper.
+// E:\gamedcs\university_window.cpp:479
 VA(0x005f0f60, 0x21D)
 DC_ADDRESS(0x18f97c, 0x128)
 MAC_ADDRESS(0x1fcf5c, 0x164)  // constructor callback xref + selected-skill tail
@@ -500,6 +503,7 @@ int type_university_window::purchase_click(message& msg)
     return 0;
 }
 
+// E:\gamedcs\university_window.cpp:515
 VA(0x005f1180, 0x2D)
 DC_ADDRESS(0x18faa4, 0x34)
 MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14

@@ -351,6 +351,7 @@ void generator::update_bonus()
     }
 }
 
+// E:\gamedcs\game.cpp:557
 DC_ADDRESS(0x0a3250, 0x38)
 MAC_ADDRESS(0x0ca71c, 0x5c)
 void generator::set_owner(long owner)
@@ -1249,6 +1250,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
+// E:\gamedcs\game.cpp:1548
 // The write side of load, minus the version remap: a saver only ever
 // emits the current format. The tavern pair is written longhand here
 // where load loops over it, and the trailing combination-artifact word
@@ -1427,6 +1429,7 @@ int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
+// E:\gamedcs\game.cpp:1722
 // Dreamcast names the serialized count uchar_buffer. Inlined in game::Save.
 DC_ADDRESS(0x0a5af8, 0xa4)
 MAC_ADDRESS(0x0cd41c, 0xb8)
@@ -1945,6 +1948,7 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     return heroArray[Random(1, top) - 1];
 }
 
+// E:\gamedcs\game.cpp:2275
 // Mac counterpart 0:0xce398 has five ordered zero-fill/bitset/random calls;
 // the 18-class and 156-hero loops identify its full 1932-byte span. Its
 // zero-fill is the two-argument bzero ABI. ZeroMemory preserves the ordinary
@@ -2289,6 +2293,7 @@ int game::LoadRumours(TAbstractFile* infile)
     return 1;
 }
 
+// E:\gamedcs\Game.h:1301
 VA(0x004bc0e0, 0x251)
 DC_ADDRESS(0x0bceb4, 0x4c)
 MAC_ADDRESS(0x0cf490, 0x260)
@@ -2299,6 +2304,7 @@ SavedGameHeader::SavedGameHeader()
     version = 42;
 }
 
+// E:\gamedcs\Game.h:1312
 VA(0x004bc350, 0x271)
 DC_ADDRESS(0x0bcf00, 0x6c)
 MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
@@ -2330,6 +2336,7 @@ void SavedGameHeader::Reset()
 }
 
 // Complete serializes the expanded snapshot through its abstract stream.
+// E:\gamedcs\Game.h:1325
 VA(0x004bc5d0, 0x17A)
 DC_ADDRESS(0x0bcf6c, 0x78)
 MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
@@ -2370,6 +2377,7 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
     return 0;
 }
 
+// E:\gamedcs\game.cpp:2975
 // Rebuilds the per-player shipyard indices after loading a map. DC
 // constructs location before the two obscurer pointers and names
 // vector::push_back directly.
@@ -2547,6 +2555,7 @@ bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
     return true;
 }
 
+// E:\gamedcs\game.cpp:2774
 // Inlined into load_object_vector. The fixed bands are the 0x38-byte army,
 // seven 4-byte resources, the creature id and reward count; DC2783 then
 // delegates the short-count artifact tail to load_vector.
@@ -3434,6 +3443,7 @@ void game::GiveTroopsToNeutralTowns()
     }
 }
 
+// E:\gamedcs\game.cpp:4050
 // Mac 0xd5290..0xd53bc tests each campaign/scenario pair in order and
 // joins them at one disabled-normal-victory store (0xd53c8). Preserve that
 // disjunction rather than a nested per-campaign assignment chain. VC6
@@ -3598,6 +3608,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     }
 }
 
+// E:\gamedcs\game.cpp:4236
 // Original NewMap takes a THeroID pointer for playerHeroFaces.
 // DC hasHero is an unsigned byte.
 VA(0x004bfe70, 0x6A8)
@@ -3868,6 +3879,7 @@ void game::SetupFirstPlayer()
     g_playerTurn = startingPos;
 }
 
+// E:\gamedcs\game.cpp:4509.
 DC_ADDRESS(0x0ab96c, 0x66)
 MAC_ADDRESS(0x0d64cc, 0xb4)
 static void RandomizeScholar(NewmapCell* cell)
@@ -3880,6 +3892,7 @@ static void RandomizeScholar(NewmapCell* cell)
     }
 }
 
+// E:\gamedcs\game.cpp:4524
 // DC 4538 frees the artifact through artifact_info->price (and #-16); Mac
 // 0xd65b4 stores zero into the same four-bit field.
 DC_ADDRESS(0x0ab9d4, 0x2c8)
@@ -3902,6 +3915,7 @@ static void randomizeRefugeeCamp(NewmapCell* cell)
     cell->extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
 
+// E:\gamedcs\game.cpp:4613.
 DC_ADDRESS(0x0abc9c, 0xb0)
 MAC_ADDRESS(0x0d662c, 0x9c)
 static void RandomizeSeaChest(NewmapCell* cell)
@@ -3932,6 +3946,7 @@ static void RandomizeShrine(NewmapCell* cell, const int level)
     cell->clear_visited_bits();
 }
 
+// E:\gamedcs\game.cpp:4654
 // Inlined in RandomizeEvents.
 DC_ADDRESS(0x0abda8, 0x86)
 MAC_ADDRESS(0x0d672c, 0x118)
@@ -3954,6 +3969,7 @@ static void randomize_wagon(NewmapCell* cell)
 
 // DC 4682..4684 writes the id, clears visit bits, then draws the price.
 // Complete's TREE_OF_KNOWLEDGE arm preserves those same packed lanes.
+// E:\gamedcs\game.cpp:4681
 DC_ADDRESS(0x0abe30, 0x5e)
 MAC_ADDRESS(0x0d6844, 0x60)
 static void RandomizeWiseTree(short id, NewmapCell* cell)
@@ -3963,6 +3979,7 @@ static void RandomizeWiseTree(short id, NewmapCell* cell)
     cell->tree_info.price = WiseTreePrices(Random(0, 2));
 }
 
+// E:\gamedcs\game.cpp:4691.
 DC_ADDRESS(0x0abe90, 0xe6)
 MAC_ADDRESS(0x0d68a4, 0xe8)
 static void RandomizeTreasure(NewmapCell* cell)
@@ -3988,6 +4005,7 @@ static void RandomizeTreasure(NewmapCell* cell)
 }
 
 // CodeView names separate i/level locals and the set_tomb boundary.
+// E:\gamedcs\game.cpp:4724
 DC_ADDRESS(0x0abf78, 0x6e)
 MAC_ADDRESS(0x0d698c, 0xa0)
 static void randomize_tomb(NewmapCell* cell)
@@ -4009,6 +4027,7 @@ static void randomize_tomb(NewmapCell* cell)
     cell->set_tomb(gpGame->GetRandomArtifactId(level));
 }
 
+// E:\gamedcs\game.cpp:4753.
 DC_ADDRESS(0x0abfe8, 0x60)
 MAC_ADDRESS(0x0d6a2c, 0x118)
 static void randomize_pyramid(NewmapCell* cell)
@@ -4029,6 +4048,7 @@ static void randomize_pyramid(NewmapCell* cell)
     cell->clear_visited_bits();
 }
 
+// E:\gamedcs\game.cpp:4770
 // Retail builds one availability bit per secondary skill from the
 // scenario's disabled-skill row, draws four distinct set bits, and appends
 // those four skills as one native university record.
@@ -4245,6 +4265,7 @@ void game::match_underground_gates()
     }
 }
 
+// E:\gamedcs\game.cpp:5003
 // Assign every stateful adventure-map object its new-game payload.  The
 // Dreamcast line table supplies the source identity and local roster; the PC
 // switch domain, every call, every constant and every packed-field write are
@@ -6735,6 +6756,7 @@ void game::TurnOffAIMusic()
     gpSoundManager->m_playSounds = 1;
 }
 
+// E:\gamedcs\game.cpp:7603
 // The HoMM2 turn-transition skeleton plus Complete's victory-condition
 // sweep, local-human turn timer, network-state transfer/retry and
 // visiting/recruit hero refreshes.
@@ -7327,6 +7349,7 @@ void game::set_recruits()
     }
 }
 
+// E:\gamedcs\game.cpp:8398
 // Complete's weekly pass keeps the Dreamcast phase order and call graph;
 // its creature domain includes the Complete roster and its map-cell
 // monster count uses the split 16-bit encoding.
@@ -7597,6 +7620,7 @@ void game::PerMonth()
     gpAdvManager->CompleteDraw(false);
 }
 
+// E:\gamedcs\game.cpp:8707
 // Roll a creature id whose level falls in [minLevel, maxLevel], out of a
 // bitset that starts all-ones and is punched down by the expansion and
 // campaign filters.
@@ -7892,6 +7916,7 @@ DATA(0x00677a0c) const char* gTownSpriteNames[kNumTownTypes] = { "AVCcast0.def",
 DATA(0x00677a30) const char* gCastleSpriteNames[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
 DATA(0x00677a54) const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
 
+// E:\gamedcs\game.cpp:9195
 // The materializer ProcessRandomObjects hands each rolled cell. It CLONES
 // the object's current CObjectType onto the back of objectTypes,
 // overwrites the clone's .def name / type / extra for the concrete
@@ -8117,6 +8142,7 @@ void game::ProcessRandomObjects()
     }
 }
 
+// E:\gamedcs\game.cpp:9455
 // The town-search loop is game::GetTownId inlined. DC line 9464 passes
 // GetTownId directly to GetTown and records thisTown.
 VA(0x004ca040, 0x1F1)
@@ -8394,6 +8420,7 @@ DATA(0x006971a0)
 // Previous project spelling: gRandomTownNames.
 static TPickRandomTownName g_randomTownNames[kNumTownTypes];
 
+// E:\gamedcs\game.cpp:9803
 // Inlined in ProcessOnMapTowns; Mac retains it.
 DC_ADDRESS(0x0b6944, 0x72)
 MAC_ADDRESS(0x0e1f18, 0x80)
@@ -8407,6 +8434,7 @@ const char* GetRandomTownName(int townType)
     return gTownNames[townType][guess];
 }
 
+// E:\gamedcs\game.cpp:9821
 // Inlined at its source call; Mac retains it.
 DC_ADDRESS(0x0b69b8, 0x3a)
 MAC_ADDRESS(0x0e1f98, 0x8c)
@@ -8425,6 +8453,7 @@ void game::CheckHeroConsistency()
 {
 }
 
+// E:\gamedcs\game.cpp:9833
 // Complete's town-name lookup has a 16-pointer faction stride, matching
 // InitializeTownNameText. townPool is subscripted directly and the string
 // assigned.
@@ -9900,6 +9929,7 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
     return exitPoint;
 }
 
+// E:\gamedcs\game.cpp:11684
 // Member construction follows the shared class declaration order; SCampaign's
 // ordinary constructor remains out of line. cartographerFlags is cleared
 // before cartographerMask is assigned.
@@ -9958,6 +9988,7 @@ MAC_COMPGEN_ADDRESS(0x0e667c, 0x58, IMPLICIT_DTOR, HeroExtra)
 VA_COMPGEN(0x004ce570, 0x32, IMPLICIT_DTOR, playerData)
 MAC_COMPGEN_ADDRESS(0x0e65b0, 0x68, IMPLICIT_DTOR, playerData)
 
+// E:\gamedcs\game.cpp:11749
 VA(0x004ce5b0, 0x346)
 DC_ADDRESS(0x0bbd28, 0x140)
 MAC_ADDRESS(0x0e67ac, 0x3f4)

@@ -374,10 +374,6 @@ A definition's comment stands above its claim macros (`VA`, `VA_AT`,
 `DC_ADDRESS`, `MAC_ADDRESS`, `VA_COMPGEN`...), never between them and the
 definition: comment, then claims, then definition. The build fails otherwise;
 `homm3 claim-comments --fix` moves a misplaced comment up.
-Do not add a bare `// E:\gamedcs\file.cpp:N` comment above a claim block
-that has `DC_ADDRESS`: the claim already locates the Dreamcast function, and
-`homm3 dreamcast show`/`lines` print its file and lines. Write `// Original:
-Name.` only when the original spelling differs from the definition's name.
 
 Source annotations own names; build regenerates labels. Do not maintain a second
 symbol ledger. `config/` contains hand-admitted retail inventories and manifests.

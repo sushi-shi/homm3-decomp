@@ -51,6 +51,7 @@ void BackupGameHeaders(game* dest, game* src);
 int decreaseCampaignDifficulty(message& msg);
 int increaseCampaignDifficulty(message& msg);
 
+// E:\gamedcs\campaignbrief.cpp:392
 // Complete adds the game-setup / map-header copy into gpGame (skipped in
 // the in-game view), the WHICHMAP frame chosen by the map's Size, the OK
 // button enable when the scenario's options record has no choice to
@@ -477,6 +478,7 @@ void TCampaignBrief::updateDifficultyButtons()
     }
 }
 
+// E:\gamedcs\campaignbrief.cpp:764
 // Dreamcast supplies the original helper, local, scope, and statement order;
 // Complete independently fixes the PC-only campaign preview layout, widget
 // constructors, campaign-header ABI, and every branch below.  The otherwise

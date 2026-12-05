@@ -430,6 +430,7 @@ bool VideoPlaying()
     return false;
 }
 
+// E:\gamedcs\smackmgr.cpp:328
 // Mac 0x25ea64 takes an update flag and presents individual dirty rectangles
 // from its indexed conversion buffer. Windows decodes directly into the
 // back surface and has the nullary, merged-rectangle path below.

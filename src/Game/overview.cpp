@@ -162,6 +162,7 @@ static void UpdateBackpack(int iSlot);
 //   `lookup += TOWN_DWELLING_COUNT` was +0.01 but Mac 0x134420 adds 7 to
 //   item; creature in the dwelling loop and an unsigned m_extra constant
 //   were byte-flat.
+// E:\gamedcs\overview.cpp:220
 // DC records `iOffsetToSS` at sp+0x54 in the hero-row scope. Its
 // pixel offset is recovered below as item * 36 + 433 (DC 0x1061f2).
 // Restoring this native local was VC6 score-flat.
@@ -1006,6 +1007,7 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
 // Original: UpdateFlaggableIcons; overview.cpp:1279
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
+// E:\gamedcs\overview.cpp:1279
 VA(0x0051e7c0, 0x2A)
 DC_ADDRESS(0x106d98, 0x32)
 MAC_ADDRESS(0x1362b0, 0x74)  // called by WindowHandler and DoFlaggableButtons
@@ -1824,6 +1826,7 @@ void OverviewSliderCallback(int state, heroWindow* parent_window)
 // retail operator-new state sequence, constructor arguments, string relocs,
 // vtable store, exact following destructor and address-taken slider callback
 // jointly fix this identity and extent.
+// E:\gamedcs\overview.cpp:2017
 // The Complete-only flaggable passes index the game vectors directly rather
 // than through record references. Retail proves it in the generator pass:
 // its creature-generator test STORES 0x11 into the record's class byte
@@ -2082,6 +2085,7 @@ void TOverviewWindow::addFlaggableItem(int itemType)
 // private helper boundary. Its literal pool fixes the three highlighted
 // controls at slot+128, slot+129 and slot+138. Complete has no surviving
 // standalone copy; WindowHandler is expected to expand this helper.
+// E:\gamedcs\overview.cpp:2096
 DC_ADDRESS(0x108fdc, 0x50)
 void TOverviewWindow::ClearButtons(int slot)
 {
@@ -2100,6 +2104,7 @@ void TOverviewWindow::ClearButtons(int slot)
 // the four assignments and the final BroadcastMessage/DrawWindow pair.
 // Complete retains precisely that sequence at the tail of DoRollover, but
 // VC6 /Ob2 folds the helper body into its only caller.
+// E:\gamedcs\overview.cpp:2103
 DC_ADDRESS(0x10902c, 0x40)
 MAC_ADDRESS(0x139f84, 0x94)
 void TOverviewWindow::UpdateRollover(char* cText)
@@ -2126,6 +2131,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
 // null result: ESI holds top here, while retail reuses overviewType == 0.
 // Declaring top after slot reaches 98.51; equal aggregate block counts alone
 // do not settle this register-lifetime difference. Keep every helper call.
+// E:\gamedcs\overview.cpp:2115
 VA(0x00520e30, 0xB2C)
 DC_ADDRESS(0x10906c, 0x90e)
 MAC_ADDRESS(0x13a018, 0xc18)  // vtable/caller/order-map + exhaustive body
@@ -2630,6 +2636,7 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
 // Retail's flaggable jump-table order is HOME/PREVIOUS/NEXT/END/control, its
 // keyboard order is PRIOR/NEXT/HOME/END, and all page arms read overviewTop[0].
 // The mouse cache-hit return precedes the store, rollover, and second return.
+// E:\gamedcs\overview.cpp:2546
 VA(0x00521960, 0xB03)
 DC_ADDRESS(0x10997c, 0x87c)
 MAC_ADDRESS(0x13aca4, 0x690)  // vtable slot 9 + exhaustive call/CFG identity

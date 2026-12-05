@@ -42,6 +42,7 @@
 // outer operator on the corresponding label and confirmation statements.
 // The status loops share one widget-ID counter across the disjoint button
 // groups; each slider computes its x coordinate in the constructor call.
+// E:\gamedcs\systemoptionswindow.cpp:43
 VA(0x005b1790, 0x187C)
 DC_ADDRESS(0x15f588, 0x10ac)
 MAC_ADDRESS(0x1aa2ec, 0x2534)  // sole sysopbck.pcx reference + vtable block
@@ -283,6 +284,7 @@ TSystemOptionsWindow::~TSystemOptionsWindow()
     }
 }
 
+// E:\gamedcs\systemoptionswindow.cpp:205
 // Inlined into WindowHandler.
 DC_ADDRESS(0x160698, 0x68)
 MAC_ADDRESS(0x1ac8cc, 0x98)
@@ -326,6 +328,7 @@ void TSystemOptionsWindow::DoModal()
     }
 }
 
+// E:\gamedcs\systemoptionswindow.cpp:260
 // The dc 0x160698 helper owns, in order, the negative-id return, the
 // 201..242 range return, and the six-command switch assigning a local for
 // one final return. UpdateSystemOptions sets bPrefsChanged BEFORE it
@@ -620,6 +623,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// E:\gamedcs\systemoptionswindow.cpp:667
 // Original public ?UpdateSystemOptions@TSystemOptionsWindow@@QAAX_N@Z
 // proves bool firstUpdate; the lowered CodeView byte is not a byte contract.
 DC_ADDRESS(0x160ce8, 0xa8)

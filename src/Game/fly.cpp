@@ -41,6 +41,7 @@
 // scanned, and the -1 pair is the "no target selected" case that falls
 // through to the literal reachability test.
 
+// E:\gamedcs\fly.cpp:35
 DC_ADDRESS(0x0a1360, 0x88)
 MAC_ADDRESS(0x0c7f1c, 0xcc)
 bool army::find_flyer_attack_cell(int start, int target) const
@@ -56,6 +57,7 @@ bool army::find_flyer_attack_cell(int start, int target) const
     return false;
 }
 
+// E:\gamedcs\fly.cpp:58
 DC_ADDRESS(0x0a13e8, 0x46)
 MAC_ADDRESS(0x0c7fe8, 0x88)
 bool army::find_flyer_attack_cell(int target) const

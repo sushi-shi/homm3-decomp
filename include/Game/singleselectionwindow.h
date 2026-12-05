@@ -196,6 +196,7 @@ public:
     signed char m_handicap;  // +0x78
     // Retail constructor 0x57c790 writes handicap as a byte at +0x78.
 
+    // E:\gamedcs\SingleSelectionWindow.h:108
     VA(0x0057C790, 0x40)
     DC_ADDRESS(0x147574, 0x68)
     MAC_ADDRESS(0x16ed9c, 0x78)
@@ -211,6 +212,7 @@ public:
         memset(m_availableHeroes, 0, sizeof(m_availableHeroes));
     }
 
+    // E:\gamedcs\SingleSelectionWindow.h:122
     // Native IsHuman public: QAA_NXZ (DC file 0x5fdce3).
     DC_ADDRESS(0x1475dc, 0x12)
     bool IsHuman()
@@ -220,6 +222,7 @@ public:
         return false;
     }
 
+    // E:\gamedcs\SingleSelectionWindow.h:130
     DC_ADDRESS(0x1475f0, 0x20)
     void Clear()
     {

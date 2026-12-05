@@ -16,6 +16,7 @@
 // DC struct.h proves the const-reference comparison operators; their
 // canonical definitions live in struct.h.
 
+// E:\gamedcs\search.cpp:32
 // The point-mismatch and unvisited paths clear independently, agreeing with
 // DC's separate 71/79 source groups. Flying is Boolean state passed to the
 // Boolean getCell parameter. DC lines 32/36 construct both points with
@@ -80,6 +81,7 @@ int AI_resource_cost(const playerData* player, const int* resources);
 #undef min
 #endif
 
+// E:\gamedcs\search.cpp:113
 // A monster guarding the cell being entered: the pathCell's `monster`
 // slot remembers the one already charged for, so a second sighting of the
 // same stack costs nothing. The enemy-only search never prices it.
@@ -122,6 +124,7 @@ bool check_adjacent_monster(const hero* current_hero,
     return false;
 }
 
+// E:\gamedcs\search.cpp:155
 // Every exit of a lith family (or whirlpool) is seeded from the entry
 // cell. The AI first prices the worst monster guarding any exit into the
 // shared barrier, then pushes one exit cell per list entry: an enemy hero
@@ -233,6 +236,7 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
     get_cell(cell, !cell.can_stop)->in_boat = 1;
 }
 
+// E:\gamedcs\search.cpp:283
 // Castle Gate travel between the player's Inferno towns. The AI search
 // counts how many gates the treasury can still afford (capped at two:
 // one here, one at the far end) and charges each unbuilt gate's cost
@@ -447,6 +451,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
     return akAdvObjectTypeTraits[type].m_blocksLanding == 0;
 }
 
+// E:\gamedcs\search.cpp:494
 // Dreamcast retains this file-static helper as a separate procedure and
 // SeedPosition calls it; inlined at the only call site.
 DC_ADDRESS(0x12bedc, 0x104)
@@ -560,6 +565,7 @@ void searchArray::enterStartTrigger(const hero* currentHero,
     }
 }
 
+// E:\gamedcs\search.cpp:621
 VA(0x0056b440, 0x8EC)
 DC_ADDRESS(0x12c36c, 0x728)
 MAC_ADDRESS(0x1631a0, 0xbac)  // exhaustive search.obj order-map

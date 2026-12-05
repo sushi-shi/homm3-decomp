@@ -83,6 +83,7 @@ DATA(0x006aac28) Bitmap16Bit* memoryBuffer;
 DATA(0x006aac30)
 bool iVWHeroes;
 
+// E:\gamedcs\viewwrld.cpp:100
 // The magic-number float-to-int conversion: the Dreamcast row is `static`,
 // and TViewWorldWindow::init's scale-table loop is its only call site,
 // where it is inlined. Dreamcast names the local `const unsigned long
@@ -228,6 +229,7 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
     }
 }
 
+// E:\gamedcs\viewwrld.cpp:226
 // This is the caller-facing half of the same source boundary; inlined into
 // VWDrawAdvObj, including the nested clipped helper above.
 // VWDrawRoad's residual (99.54%) is this row-offset product's operand
@@ -722,6 +724,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
+// E:\gamedcs\viewwrld.cpp:822
 // The scaled shadow layer. It is VWDrawAdvObj without the six-row draw-layer
 // split: one flat pass over the cell's objects behind the same two filters,
 // then the cursor shadows, then the hero and boat part shadows. advmgr.cpp's
@@ -877,6 +880,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
+// E:\gamedcs\viewwrld.cpp:946
 // The scaled river layer. Dreamcast supplies the statement order, the two
 // guards and the single tile blit: the four bounds, the
 // GetMapExtra/iVWTerrains disjunction, the RiverSet test through the
@@ -916,6 +920,7 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
+// E:\gamedcs\viewwrld.cpp:985
 // The scaled road layer - the river layer's twin, differing only in the
 // tested bitfield (RoadSet, byte-aligned at the head of its own allocation
 // unit), the tileset array and the two flip bits (4 and 5 instead of 2 and
@@ -964,6 +969,7 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
+// E:\gamedcs\viewwrld.cpp:1026
 // Preserve the latched shroud decision and the star arm's early return;
 // moving that arm behind a forward goto changes VC6's block placement.
 // Mac 0x205b88/0x205ba4 explicitly assigns lookup in both branches, and
@@ -1203,6 +1209,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
+// E:\gamedcs\viewwrld.cpp:1307
 // The shared source shape is Dreamcast's 41-line constructor dossier: popup
 // base, explicit window bounds, vector reserve, ordered widget construction,
 // AddWidget/MemError sweep, and the final MESSAGE_WIDGET broadcast. Complete
@@ -1536,6 +1543,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     gpWindowManager->colorCyclingOn = 1;
 }
 
+// E:\gamedcs\viewwrld.cpp:1496
 // Recentres the view-world map on new_center and repaints the radar.
 // Every division by two is written `>> 1`. The scale table is the one call
 // site of the file's `ftol`, and the two clamped extents are compared
@@ -1725,6 +1733,7 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     gpWindowManager->UpdateScreen(8, 8, 592, 544);
 }
 
+// E:\gamedcs\viewwrld.cpp:1710
 // The message-id test is an if-chain; the two codeX tests, the widget-id
 // test and the map-dimension divisor are switches. The accept arm and the
 // key arm share their last two statements.

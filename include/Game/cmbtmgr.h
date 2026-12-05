@@ -1770,6 +1770,7 @@ public:
     }
 
     // LF_MFUNCTION has no this type: this is a static header helper.
+    // E:\gamedcs\CmbtMgr.h:1513
     DC_ADDRESS(0x027f34, 0x18)
     static int GridY(int index) { return index / COMBAT_GRID_ROW_STRIDE; }
 

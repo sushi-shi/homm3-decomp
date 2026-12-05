@@ -51,6 +51,7 @@ int Random(int min, int max)
     return min + rand() % (max - min + 1);
 }
 
+// E:\gamedcs\misc.cpp:151
 DC_ADDRESS(0x0fd8a4, 0xb4)
 MAC_ADDRESS(0x130d60, 0x100)
 void GenerateUniqueSystemID()
@@ -69,6 +70,7 @@ void GenerateUniqueSystemID()
     gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
 }
 
+// E:\gamedcs\misc.cpp:170
 // DC misc.cpp:172..206 preserve the flag order, including the second
 // animateSpellBook mask. The final four are window menu/fullscreen,
 // first-time, then first-install (DC 201/202/204/206). The settings are
@@ -132,6 +134,7 @@ void CheckConfigFile()
         GenerateUniqueSystemID();
 }
 
+// E:\gamedcs\misc.cpp:352
 // No retail body: its one call site expands it and /OPT:REF drops the
 // unreferenced copy. Dreamcast records an external (S_GPROC32) misc.obj
 // procedure. Mac retains this helper; SetGameDefaults calls it there. Its
@@ -375,6 +378,7 @@ void ReadPrefs()
     WritePrefsToRegistry();
 }
 
+// E:\gamedcs\misc.cpp:525
 // Retail's query order is deliberately kept distinct from the writer's
 // order. One shared cbData is reused without being reset after every
 // call; only the three differently-sized values reset it. The first music
@@ -711,6 +715,7 @@ static char g_driveRoot[] = "A:\\";
 // SetupCDDrive's tests store the letter into the root and compare
 // GetDriveTypeA with DRIVE_CDROM. /Ob2 expands both calls and /OPT:REF
 // drops the unreferenced body, so retail keeps no standalone copy.
+// E:\gamedcs\misc.cpp:603
 DC_ADDRESS(0x0fe060, 0x4)
 int IsCDDrive(int drive)
 {
@@ -854,6 +859,7 @@ void SRand(int iSeed)
 // CodeView proves both degenerate-range returns, then rand at line 805 and
 // the inclusive remainder at 806. This ordinary source body shares
 // Random's retained code; no second RVA is claimed.
+// E:\gamedcs\misc.cpp:796
 DC_ADDRESS(0x0fe0d0, 0x3c)
 MAC_ADDRESS(0x1314b4, 0x6c)
 int SRandom(int iLower, int iUpper)
@@ -893,6 +899,7 @@ TPickANumber::TPickANumber(int low, int high)
 {
 }
 
+// E:\gamedcs\misc.cpp:849.
 VA(0x0050c740, 0x52)
 DC_ADDRESS(0x0fe190, 0x78)
 MAC_ADDRESS(0x1315f0, 0xcc)

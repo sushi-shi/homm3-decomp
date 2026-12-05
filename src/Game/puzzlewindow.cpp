@@ -105,6 +105,7 @@ DATA(0x00681f64) short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_P
       34, 21, 16, 38, 22, 26, 29, 20 }
 };
 
+// E:\gamedcs\puzzlewindow.cpp:103
 DC_ADDRESS(0x114f14, 0x2a)
 MAC_ADDRESS(0x14723c, 0x40)
 static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
@@ -203,6 +204,7 @@ int TPuzzleWindow::convertID2HelpID(int id) const
     }
 }
 
+// E:\gamedcs\puzzlewindow.cpp:203
 VA(0x0052c640, 0x78)
 DC_ADDRESS(0x115328, 0x7e)
 MAC_ADDRESS(0x1478d0, 0xfc)  // vtable slot 9 + CAdvPopup delegation
@@ -353,6 +355,7 @@ bool type_AI_puzzle_tile::operator==(
         && diggable == arg.diggable;
 }
 
+// E:\gamedcs\puzzlewindow.cpp:334
 // DC puzzlewindow.cpp:390/391/393 advance sample/row cursors
 // unconditionally, an original defect: a 33x33 bitmap at dest(16,16) forms
 // a final source row at byte offset 2112 beyond its 1089-byte allocation,
@@ -402,6 +405,7 @@ void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
     }
 }
 
+// E:\gamedcs\puzzlewindow.cpp:403.
 // Complete reads setup alignment directly and disposes through the bitmap
 // vtable, overriding the older DC callees.
 DC_ADDRESS(0x115838, 0x10a)
@@ -430,6 +434,7 @@ static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
     return 1;
 }
 
+// E:\gamedcs\puzzlewindow.cpp:445.
 // DC proves the array reference and point local.
 // Complete's tile dimensions are 19x17.
 DC_ADDRESS(0x115944, 0x12c)
@@ -454,6 +459,7 @@ static void create_AI_puzzle_map(long player, unsigned char* visible,
     }
 }
 
+// E:\gamedcs\puzzlewindow.cpp:614
 // The result is constructed at this first-use boundary; DC 668/669 spans
 // put the point assignment before the scalar best update.
 VA(0x0052c9b0, 0x55B)

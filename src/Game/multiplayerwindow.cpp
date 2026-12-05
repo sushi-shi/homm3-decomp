@@ -48,6 +48,7 @@ void AddHelp(THelpText* pHelpText, const char* rollover, const char* RightClick)
 class CMultiPlayerWindowEdit : public textEntryWidget {
 public:
 
+    // E:\gamedcs\multiplayerwindow.cpp:141
     DC_ADDRESS(0x101e00, 0x98)
     CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                            const char* text, const char* fontName,
@@ -63,6 +64,7 @@ public:
     virtual int OnKeyPress(message* msg);  // slot 15, retail 0x50ed60
 };
 
+// E:\gamedcs\multiplayerwindow.cpp:174
 DC_ADDRESS(0x101f34, 0xe0)
 inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
                                           char* userName, int& numPlayers,
@@ -132,10 +134,12 @@ public:
             int textWidgetStyle, int readType, int insetX, int insetY);
 
     // DC 0x1020b8 stores the argument at this+0x70.
+    // E:\gamedcs\multiplayerwindow.cpp:269
     DC_ADDRESS(0x1020b4, 0x6)
     void SetNextEdit(CMPEdit* pNextEdit) { m_nextEdit = pNextEdit; }
 
     // DC 0x1020c0 stores the argument at this+0x74.
+    // E:\gamedcs\multiplayerwindow.cpp:274
     DC_ADDRESS(0x1020bc, 0x6)
     void SetPrevEdit(CMPEdit* pPrevEdit) { m_prevEdit = pPrevEdit; }
     virtual void SetFocus(bool state);
@@ -147,6 +151,7 @@ public:
 class CMPInputEdit : public CMPEdit {
 public:
 
+    // E:\gamedcs\multiplayerwindow.cpp:383
     VA(0x00511cd0, 0x62)  // exact body + selected-COMDAT ownership
     DC_ADDRESS(0x102210, 0x98)
     CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
@@ -291,6 +296,7 @@ inline bool CMPInputDlg::OnOK()
     return true;
 }
 
+// E:\gamedcs\multiplayerwindow.cpp:521
 DC_ADDRESS(0x10286c, 0x24)
 inline void CMPInputDlg::DisableOK()
 {
@@ -301,6 +307,7 @@ inline void CMPInputDlg::DisableOK()
 // UpdateOK, OnKillFocus), inlined into CHotSeatEdit's two overrides below.
 // DC proves that UpdateOK only updates widget 519; OnKillFocus performs the
 // full-window redraw.
+// E:\gamedcs\multiplayerwindow.cpp:729
 DC_ADDRESS(0x102cc8, 0x30)
 void CHotSeatDlg::OnKillFocus(int id)
 {
@@ -521,6 +528,7 @@ VA_COMPGEN(0x00558350, 0x54, IMPLICIT_DTOR, CHeroSessions)
 
 VA_COMPGEN(0x0050edb0, 0x21, SCALAR_DELETING_DTOR, TMultiPlayerWindow)
 
+// E:\gamedcs\multiplayerwindow.cpp:1005
 // The slider's callback. Both builds use the global window, store its
 // index, redraw, then call update; the parent is unused.
 VA(0x0050ee10, 0x2a)
@@ -725,6 +733,7 @@ void TMultiPlayerWindow::CheckSessions()
     }
 }
 
+// E:\gamedcs\multiplayerwindow.cpp:1461
 // Complete inlines this body into OnHost; the nested member InitRemote call
 // stays out of line.
 DC_ADDRESS(0x100ed0, 0xc2)
@@ -1021,6 +1030,7 @@ bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra
     return true;
 }
 
+// E:\gamedcs\multiplayerwindow.cpp:2043
 DC_ADDRESS(0x101ca4, 0x56)
 inline bool TMultiPlayerWindow::OnDirect()
 {
@@ -1448,6 +1458,7 @@ bool TMultiPlayerWindow::OnTCP()
     return true;
 }
 
+// E:\gamedcs\multiplayerwindow.cpp:1944
 // DC lines 1947/1948 look up the two headers; keep Complete's getText calls.
 // Complete expands CMPInputDlg's constructor at this site, asks for a TCP
 // address, tears down the browser's current DirectPlay connection, and runs

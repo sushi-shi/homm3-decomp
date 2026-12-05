@@ -276,6 +276,7 @@ void TSplitWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x138, 0x11a, 0x11);
 }
 
+// E:\gamedcs\armygrp.cpp:229
 VA(0x0044a180, 0x2DF)
 DC_ADDRESS(0x04e428, 0x21a)
 MAC_ADDRESS(0x057634, 0x280)  //  (+ 0x4e388 inlined)
@@ -373,6 +374,7 @@ const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
     return groupedAlignments;
 }
 
+// E:\gamedcs\armygrp.cpp:341
 // The two switches share branch destinations: Resurrection only tests
 // undead; Bless adds the damage-high test used by Fortune/Misfortune/Slayer;
 // Precision shares Forgetfulness's shooter test. Stone tests the Troglodyte
@@ -631,6 +633,7 @@ bool armyGroup::HasAllUndead() const
     return true;
 }
 
+// E:\gamedcs\armygrp.cpp:668
 // Inlined at its morale consumers; no retail body.
 DC_ADDRESS(0x04eb88, 0x36)
 MAC_ADDRESS(0x058194, 0x48)

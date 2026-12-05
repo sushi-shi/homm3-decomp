@@ -76,6 +76,7 @@ void textWidget::initialize(int x, int y, int w, int h, int id, int style,
     Color = _color;
 }
 
+// E:\gamedcs\textwdgt.cpp:120
 VA(0x005bc440, 0x1AD)
 DC_ADDRESS(0x164dd4, 0x1a8)
 MAC_ADDRESS(0x1b15d0, 0x260)  // vtable 0x642db0 slot 2 + widget-message protocol

@@ -13,6 +13,7 @@
 #include "town.h"
 #include "window.h"
 
+// E:\gamedcs\resourcedisplay.cpp:40
 // `isSmall(is_small)` is a real member initializer.
 VA(0x00558ba0, 0x2A1)
 DC_ADDRESS(0x120c54, 0x294)
@@ -99,6 +100,7 @@ TResourceDisplay::~TResourceDisplay()
     }
 }
 
+// E:\gamedcs\resourcedisplay.cpp:150
 // Dreamcast has three parameters (draw, update, inMap); Complete takes two,
 // as recruitUnit::Close's two-argument call shows. DC's third parameter
 // guards `hide()` calls for each resource widget and the status widget;

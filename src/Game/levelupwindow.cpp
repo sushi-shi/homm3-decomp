@@ -177,6 +177,7 @@ TLevelUpWindow::~TLevelUpWindow()
     delete_widgets();
 }
 
+// E:\gamedcs\levelupwindow.cpp:170
 VA(0x004f9780, 0x440)
 DC_ADDRESS(0x0e8c64, 0x3f4)
 MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder

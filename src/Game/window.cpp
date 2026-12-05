@@ -229,6 +229,7 @@ void heroWindow::RemoveAndDeleteWidget(int inID)
     }
 }
 
+// E:\gamedcs\window.cpp:381
 // DC's message& parameter and GetWidget(focusId) call at 391 are
 // canonical; GetWidget's tailWidget/prevWidget walk is inlined. DC413's
 // combat-over handling is absent from Complete: the focused widget's result
@@ -413,6 +414,7 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
     gpWindowManager->UpdateScreen(startX, startY, startW, startH);
 }
 
+// E:\gamedcs\window.cpp:778
 // DC 825 calls GetWidth/GetHeight and the bitmap-pointer Draw overload;
 // 836 calls the bitmap-pointer Grab overload. The null-background arm stores
 // X then Y at 814/815, and the drawing arm is an else scope ending at 852.
@@ -535,6 +537,7 @@ void heroWindow::SetFocus(int id)
     }
 }
 
+// E:\gamedcs\window.cpp:934
 // doModal passes its address to the window manager. The STATIC member DC's
 // fieldlist marks it as: it dispatches message::window's vtable slot 3
 // (handle_message).

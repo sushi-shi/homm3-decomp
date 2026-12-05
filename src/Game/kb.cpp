@@ -440,6 +440,7 @@ static unsigned char LoadGameData();
 static void InitVars();
 static int CheckMem();
 
+// E:\gamedcs\kb.cpp:645
 // WinMain's first gate, and the Dreamcast line program matches it row for
 // row: the once-only latch, the log directory, the twelve
 // manager singletons, the desktop probe, the preferences round trip, the
@@ -1873,6 +1874,7 @@ static int PickLoadGame()
     return 0;
 }
 
+// E:\gamedcs\kb.cpp:2174
 // EarlySetup's last gate: reset the process-wide session flags, take the
 // default scenario name from general text, then walk the upper-cased
 // command line once. A space followed by `?`/`h`/`H` asks for the usage
@@ -1952,6 +1954,7 @@ int NullHandler(message& msg)
     return 1;
 }
 
+// E:\gamedcs\kb.cpp:2332
 // The dialog's forced answer: the default button for the message-box
 // type (a coin toss between the two choices of the choose dialogs), then
 // standard OK-widget message. Inlined into both of the handler's exits. DC
@@ -2017,6 +2020,7 @@ int NormalDialogHandler(message& msg)
     return EventWindowHandler(msg);
 }
 
+// E:\gamedcs\kb.cpp:2442
 DC_ADDRESS(0x0e1de4, 0x74)
 MAC_ADDRESS(0x111ebc, 0x6c)
 type_normal_dialog_frame::type_normal_dialog_frame(
@@ -2032,6 +2036,7 @@ VA_COMPGEN(0x004f0ae0, 0x21, SCALAR_DELETING_DTOR, type_normal_dialog_frame)
 
 VA_COMPGEN(0x004f0b10, 0x5, IMPLICIT_DTOR, type_normal_dialog_frame)
 
+// E:\gamedcs\kb.cpp:2452
 // The dialog picture's click handler: `this` carries an EGameResource at
 // +0x38 and a long qualifier at +0x3c, and the switch covers the whole
 // EGameResource domain (WOOD=0 .. RES_SMALL_GOLD=0x24), arm for arm as in
@@ -3569,6 +3574,7 @@ short game::get_map_score() const
 
 std::string get_campaign_name();
 
+// E:\gamedcs\kb.cpp:4102
 // The victory screen.  The four numbers the high-score table wants are
 // gathered per high-score type - a scenario win reads the map score
 // family and the calendar, a campaign win the campaign's own score and
@@ -4236,6 +4242,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     }
 }
 
+// E:\gamedcs\kb.cpp:5206
 // The whole geometry pass over a TNormalDialogInfo, in four stages.
 // (1) The icon grid: at most two rows of at most four, so the row count is
 // ceil(icons/4) and the per-row count ceil(icons/rows); the widest sprite
@@ -4503,6 +4510,7 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
                  iResType3, iResExtra3);
 }
 
+// E:\gamedcs\kb.cpp:5499
 // The twelve-argument front door: fill a TNormalDialogInfo (the three
 // named icons, five empty slots, the 256x128 default box with its 20/30
 // text inset), size it, and run DoNormalDialog on a by-value copy.

@@ -28,6 +28,7 @@ DATA(0x0063d6dc) static const int g_scrollDelayValues[5] = { 100, 50, 50, 50, 10
 // surviving DC name establishes its role. Keep the uncertainty explicit.
 DATA(0x006968e8) unsigned char g_unnamed6968e8;
 
+// E:\gamedcs\cursor.cpp:52
 DC_ADDRESS(0x079a48, 0x3c)
 MAC_ADDRESS(0x08e514, 0x60)
 void advManager::StartCursor(int direction)
@@ -386,6 +387,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 
 // `oldBoat` keeps the Dreamcast procedure scope it has at dc sp+0x34
 // (positive DC evidence; byte-flat when tested on 2026-09-06).
+// E:\gamedcs\cursor.cpp:570
 // Access recovery: DC cursor.cpp:731/750/905 switches to hero.h:641/645
 // for IsFlying, including its can_land call. Complete expands that same
 // checkTerrain=1 wrapper; can_land is private, not a direct cursor API.
@@ -872,6 +874,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
         DoAIEvent(eventCell, currentHero, triggerPoint);
 }
 
+// E:\gamedcs\cursor.cpp:1158
 DC_ADDRESS(0x07c2e0, 0x48)
 MAC_ADDRESS(0x0913a0, 0x64)
 void advManager::OnTeleportHero(CMapChange* pMapChange)
@@ -881,6 +884,7 @@ void advManager::OnTeleportHero(CMapChange* pMapChange)
     TeleportTo(currentHero, change->m_point, NULL, true, true, false);
 }
 
+// E:\gamedcs\cursor.cpp:1167
 DC_ADDRESS(0x07c328, 0x68)
 MAC_ADDRESS(0x091404, 0x64)
 void advManager::OnClaimMine(CMapChange* pMapChange)
@@ -892,6 +896,7 @@ void advManager::OnClaimMine(CMapChange* pMapChange)
     UpdateScreen(0, 0);
 }
 
+// E:\gamedcs\cursor.cpp:1177
 DC_ADDRESS(0x07c390, 0x36)
 MAC_ADDRESS(0x091468, 0x68)
 void advManager::OnClaimTown(CMapChange* pMapChange)
@@ -902,6 +907,7 @@ void advManager::OnClaimTown(CMapChange* pMapChange)
     UpdateScreen(0, 0);
 }
 
+// E:\gamedcs\cursor.cpp:1186
 DC_ADDRESS(0x07c3c8, 0x58)
 MAC_ADDRESS(0x0914d0, 0x84)
 void advManager::OnBuildBoat(CMapChange* pMapChange)
@@ -913,6 +919,7 @@ void advManager::OnBuildBoat(CMapChange* pMapChange)
     UpdateScreen(0, 0);
 }
 
+// E:\gamedcs\cursor.cpp:1196
 DC_ADDRESS(0x07c420, 0x4e)
 MAC_ADDRESS(0x091554, 0x6c)
 void advManager::OnEraseObject(CMapChange* pMapChange)
@@ -924,6 +931,7 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
     UpdateScreen(0, 0);
 }
 
+// E:\gamedcs\cursor.cpp:1208
 DC_ADDRESS(0x07c470, 0xac)
 MAC_ADDRESS(0x0915c0, 0x148)
 void advManager::OnDeadHero(CMapChange* pMapChange)
@@ -937,6 +945,7 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
     UpdateScreen(0, 0);
 }
 
+// E:\gamedcs\cursor.cpp:1224
 DC_ADDRESS(0x07c51c, 0x66)
 MAC_ADDRESS(0x091708, 0xa0)
 void advManager::OnRecruitHero(CMapChange* pMapChange)
@@ -953,6 +962,7 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
     currentHero->obscure_cell();
 }
 
+// E:\gamedcs\cursor.cpp:1245
 DC_ADDRESS(0x07c584, 0x5c)
 MAC_ADDRESS(0x0917a8, 0xb4)
 void advManager::OnDeadPlayer(CMapChange* pMapChange)
@@ -965,6 +975,7 @@ void advManager::OnDeadPlayer(CMapChange* pMapChange)
                  -1, -1, -1, 5000, -1, 0);
 }
 
+// E:\gamedcs\cursor.cpp:1253
 DC_ADDRESS(0x07c5e0, 0x68)
 MAC_ADDRESS(0x09185c, 0x34)
 void advManager::OnClaimGenerator(CMapChange* pMapChange)
@@ -974,6 +985,7 @@ void advManager::OnClaimGenerator(CMapChange* pMapChange)
     gpGame->ClaimGenerator(change->m_generatorId, change->m_playerPos);
 }
 
+// E:\gamedcs\cursor.cpp:1260
 DC_ADDRESS(0x07c648, 0x1a)
 MAC_ADDRESS(0x091890, 0x34)
 void advManager::OnClaimGarrison(CMapChange* pMapChange)
@@ -983,6 +995,7 @@ void advManager::OnClaimGarrison(CMapChange* pMapChange)
     gpGame->ClaimGarrison(change->m_garrisonId, change->m_playerPos);
 }
 
+// E:\gamedcs\cursor.cpp:1267
 DC_ADDRESS(0x07c664, 0x24)
 MAC_ADDRESS(0x0918c4, 0x34)
 void advManager::OnClaimShipYard(CMapChange* pMapChange)

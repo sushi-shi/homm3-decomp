@@ -41,6 +41,7 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
     return static_cast<long>(spellValue * turns * total_value * chance / 500.0);
 }
 
+// E:\gamedcs\ai_combat.cpp:56
 // Reconstructed from its two inlined copies inside cast_enchantment: the
 // pre-image total_hit_points*damage_modifier is taken BEFORE the update,
 // the per-creature delta is a 64-bit division, and damage_modifier is
@@ -84,6 +85,7 @@ long type_monster_data::get_resurrection_value(type_spell_choice& choice, const 
     return resurrected * value;
 }
 
+// E:\gamedcs\ai_combat.cpp:110
 // Inlined at cast_spell's selected target; the Dreamcast supplies the
 // helper boundary/name.
 DC_ADDRESS(0x029cac, 0x32)
@@ -192,6 +194,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
     initialize_creatures(base_modifier, enemy_hero);
 }
 
+// E:\gamedcs\ai_combat.cpp:221
 // DC places these six named locals in the outer scope (its record order
 // does not prove declaration order). Line 222 copies base_modifier before
 // the tactics stores. The sort takes the vector's begin/end.
@@ -332,6 +335,7 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
         wall_speed_limit = 4;
 }
 
+// E:\gamedcs\ai_combat.cpp:381
 // DC proves the const receiver and this source position; inlined in
 // initialize_creatures.
 DC_ADDRESS(0x02a52c, 0x5c)
@@ -375,6 +379,7 @@ void type_AI_combat_data::adjust_army(unsigned char dismiss_hero)
     }
 }
 
+// E:\gamedcs\ai_combat.cpp:437
 VA(0x00424960, 0x65)
 DC_ADDRESS(0x02a644, 0x4e)
 MAC_ADDRESS(0x026d84, 0x64)
@@ -416,6 +421,7 @@ long type_AI_combat_data::get_next_chain_lightning_target(long excluded, const t
     return -1;
 }
 
+// E:\gamedcs\ai_combat.cpp:498
 // Reconstructed from its one inlined copy in get_damage_spell_value; the
 // value-side mirror of cast_chain_lightning.
 DC_ADDRESS(0x02a764, 0x80)
@@ -582,6 +588,7 @@ long type_AI_combat_data::get_mass_damage_value(type_spell_choice& choice, const
     return value;
 }
 
+// E:\gamedcs\ai_combat.cpp:731
 // Inlined inside cast_spell; DC proves the const receiver.
 DC_ADDRESS(0x02ac18, 0x3e)
 MAC_ADDRESS(0x027538, 0x84)
@@ -595,6 +602,7 @@ void type_AI_combat_data::get_mass_damage_value(
         choice.value = defenderDamage - ownDamage;
 }
 
+// E:\gamedcs\ai_combat.cpp:747
 // Original cast_mass_damage_spell: one ordinary helper, two cast_spell calls.
 // Line 758 assigns take_damage's return to the running value, which then
 // subtracts that capped value. Separate subscripts across get_spell_damage.
@@ -617,6 +625,7 @@ void type_AI_combat_data::cast_mass_damage_spell(
     }
 }
 
+// E:\gamedcs\ai_combat.cpp:768
 // Reconstructed from its four inlined copies in the two-side overload
 // below; the const signature is DC's.
 DC_ADDRESS(0x02ace4, 0x72)
@@ -692,6 +701,7 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero
     }
 }
 
+// E:\gamedcs\ai_combat.cpp:871
 VA(0x00425b10, 0xB4)
 DC_ADDRESS(0x02af04, 0xb2)
 MAC_ADDRESS(0x027958, 0x114)
@@ -771,6 +781,7 @@ void type_AI_combat_data::cast_summoning(type_spell_choice& choice)
 // (not through getArmy/getHero). Mac retains the same 18 direct game calls
 // in the same order, including both get_damage_spell_value arms and the four
 // cast helpers.
+// E:\gamedcs\ai_combat.cpp:965
 VA(0x00425bd0, 0x593)
 DC_ADDRESS(0x02b094, 0x296)
 MAC_ADDRESS(0x027b88, 0x3c0)  // anchor-global
@@ -863,6 +874,7 @@ void type_AI_combat_data::cast_spell(
     }
 }
 
+// E:\gamedcs\ai_combat.cpp:1082
 // Reconstructed from its inlined uses; the Dreamcast contributes the
 // helper's name/signature and keeps it out of line.
 DC_ADDRESS(0x02b32c, 0x52)
@@ -984,6 +996,7 @@ long type_AI_combat_data::get_final_melee_value() const
     return value;
 }
 
+// E:\gamedcs\ai_combat.cpp:1224
 // Reconstructed from its inlined uses; the Dreamcast contributes the
 // helper's name/signature and keeps it out of line.
 DC_ADDRESS(0x02b890, 0x3a)
@@ -997,6 +1010,7 @@ void type_AI_combat_data::do_ranged_combat(
     defender.inflict_damage(ourAttack, 0);
 }
 
+// E:\gamedcs\ai_combat.cpp:1240
 // Inlined at every use; the Dreamcast body survives out of line.
 DC_ADDRESS(0x02b8cc, 0x3e)
 MAC_ADDRESS(0x028578, 0x8c)
@@ -1010,6 +1024,7 @@ void type_AI_combat_data::do_melee_combat(
     defender.inflict_damage(ourAttack, 0);
 }
 
+// E:\gamedcs\ai_combat.cpp:1255
 // Inlined at every use; the Dreamcast body survives out of line.
 DC_ADDRESS(0x02b90c, 0x3a)
 MAC_ADDRESS(0x028604, 0x84)
@@ -1157,6 +1172,7 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
     do_general_melee(defender);
 }
 
+// E:\gamedcs\ai_combat.cpp:1398
 DC_ADDRESS(0x02bcd8, 0x92)
 MAC_ADDRESS(0x028bf0, 0xdc)
 static void do_eagle_eye(hero* winner, hero* loser)
@@ -1182,6 +1198,7 @@ static void do_eagle_eye(hero* winner, hero* loser)
     }
 }
 
+// E:\gamedcs\ai_combat.cpp:1424
 // The DC `short amount` prototype does not survive: the second argument is
 // an armyGroup the body walks slot by slot, i.e. the losing side's stacks.
 VA(0x00426df0, 0xED)
@@ -1214,6 +1231,7 @@ void create_skeletons(const hero* currentHero, const armyGroup* deadArmy, armyGr
     destination.Add(skeleton, total, -1);
 }
 
+// E:\gamedcs\ai_combat.cpp:1440
 VA(0x00426ee0, 0x1D8)
 DC_ADDRESS(0x02be54, 0x1b0)
 MAC_ADDRESS(0x028dfc, 0x204)  // anchor-global
@@ -1272,6 +1290,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         defeatedHero->ApplyBattleLossTemps();
 }
 
+// E:\gamedcs\ai_combat.cpp:1511
 // The two stack-local type_AI_combat_data objects give the function its EH
 // frame.
 // Original DC public ?AI_quick_combat@@YA_NPAVhero@@0AAVarmyGroup@@PAVtown@@PAVNewmapCell@@@Z
@@ -1297,6 +1316,7 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
     return false;
 }
 
+// E:\gamedcs\ai_combat.cpp:1539
 // Same EH shape as AI_quick_combat.
 VA(0x00427210, 0x113)
 DC_ADDRESS(0x02c140, 0x13c)
@@ -1426,6 +1446,7 @@ long AI_approximate_strength(const hero* current_hero)
     return AI_approximate_strength(current_hero, current_hero->heroArmy);
 }
 
+// E:\gamedcs\ai_combat.cpp:1674
 // Same body as DC's, with the group in edx.
 VA(0x00427690, 0x2F)
 DC_ADDRESS(0x02c628, 0x40)

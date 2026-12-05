@@ -66,6 +66,7 @@ void advManager::CheckCastSpell()
     UpdBottomView(1, 1, 1);
 }
 
+// E:\gamedcs\advspells.cpp:93
 // The dispatcher, and the ONE place every adventure spell is charged from.
 // Ten ascending cases; four of the arms are Dreamcast handlers inlined here
 // because each has exactly this one call site. Each arm re-derives its own
@@ -244,6 +245,7 @@ void advManager::SummonBoat(TSkillMastery level)
     who->UseSpell(who->GetManaCost(eSpellSummonBoat));
 }
 
+// E:\gamedcs\advspells.cpp:328
 VA(0x0041cdf0, 0x29D)
 DC_ADDRESS(0x022054, 0x206)
 MAC_ADDRESS(0x01d9b4, 0x310)  // anchor-vtable TSkuttleBoatWindow ctor/dtor
@@ -304,6 +306,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
     who->UseSpell(who->GetManaCost(eSpellScuttleBoat));
 }
 
+// E:\gamedcs\advspells.cpp:397
 // The handler order SkuttleBoat / DimensionDoor / TownGate follows the
 // Dreamcast's own advspells.cpp line order. The four small DC handlers
 // between TownGate and TeleportTo (Identify, WaterWalk, Disguise, Flight)
@@ -495,6 +498,7 @@ void advManager::TownGate(TSkillMastery level)
     }
 }
 
+// E:\gamedcs\advspells.cpp:605
 // Visions. Raises the caster's own visions level, posts the confirmation
 // line and charges the mana; the sample runs across all of it.
 DC_ADDRESS(0x0228e8, 0xdc)
@@ -512,6 +516,7 @@ void advManager::Identify(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
+// E:\gamedcs\advspells.cpp:629
 // Water Walk. hero::CanWalkOnWater is the whole gate - already walking, or
 // wearing the boots (artifact 0x5a), and nothing happens; aboard a boat the
 // helper answers no and the spell runs.
@@ -531,6 +536,7 @@ void advManager::WaterWalk(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
+// E:\gamedcs\advspells.cpp:654
 // Disguise. The shortest of the four: set the level, charge, wait.
 DC_ADDRESS(0x022a40, 0x5a)
 MAC_ADDRESS(0x01e9f8, 0xc8)
@@ -543,6 +549,7 @@ void advManager::Disguise(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
+// E:\gamedcs\advspells.cpp:674
 // Fly. hero::IsFlying gates it exactly as CanWalkOnWater gates Water Walk,
 // but the boat case is not silent here - it gets its own refusal line, with
 // the boat bit re-read for that second test. hero::Fly charges the mana

@@ -818,6 +818,7 @@ TBottomViewKingdom::~TBottomViewKingdom()
 {
 }
 
+// E:\gamedcs\bottomviewsubwindow.cpp:599
 // The enemy-turn banner. Read off the body:
 //
 //   * the backdrop is 'AdStatNx.pcx' - the Nx twin of the Ot bitmap the
@@ -894,6 +895,7 @@ TBottomViewEnemyTurn::~TBottomViewEnemyTurn()
 {
 }
 
+// E:\gamedcs\bottomviewsubwindow.cpp:646
 // `player` is a local, not a repeated `gpGame->players[player_id]`.
 DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)

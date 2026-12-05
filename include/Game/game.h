@@ -1832,6 +1832,7 @@ void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 
 // Complete reads versioned nested records through the abstract stream;
 // Dreamcast uses gzread directly and records the checked ID-read count.
+// E:\gamedcs\Game.h:1344
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
@@ -1972,6 +1973,7 @@ inline const std::vector<type_point>& game::get_lith_exits(long color) const
     return lith_exits[color];
 }
 
+// E:\gamedcs\Game.h:1405.
 DC_ADDRESS(0x12cabc, 0xc)
 inline const std::vector<type_point>& game::get_whirlpools() const
 {
@@ -2030,6 +2032,7 @@ private:
 };
 SIZE(TCheatCode, 200);
 
+// E:\gamedcs\Game.h:1439
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)

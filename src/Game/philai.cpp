@@ -114,6 +114,7 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
 #undef max
 #endif
 
+// E:\gamedcs\philai.cpp:58
 DC_ADDRESS(0x10d458, 0x22)
 MAC_ADDRESS(0x13d554, 0x64)
 static int OnMySide(int iWhichPlayer)
@@ -194,6 +195,7 @@ void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
     buy_artifacts(current_hero, black_market->artifacts, 5);
 }
 
+// E:\gamedcs\philai.cpp:123
 // Inlined at both known calls; DC marks IncrementHourGlass static.
 DC_ADDRESS(0x10d518, 0x62)
 MAC_ADDRESS(0x13d688, 0x9c)
@@ -216,6 +218,7 @@ static void IncrementHourGlass()
         iCurHourGlassPhase = philAI::LAST_HOURGLASS_PHASE;
 }
 
+// E:\gamedcs\philai.cpp:150
 // DC retains this ordinary static helper; inlined at MoveHero's sole call
 // site.
 DC_ADDRESS(0x10d57c, 0x38)
@@ -230,6 +233,7 @@ static void RestoreMouse(unsigned char mouse_was_visible)
     }
 }
 
+// E:\gamedcs\philai.cpp:165
 // DC retains this ordinary static helper; the 170/171 negative-ID return
 // closes before GetTown/AI_enter_town. Inlined.
 DC_ADDRESS(0x10d5b4, 0x8c)
@@ -469,6 +473,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
 static long value_of_war_factory(const hero* current_hero,
                                  TArtifact engine, long move_cost);
 
+// E:\gamedcs\philai.cpp:561
 DC_ADDRESS(0x10e064, 0x94)
 MAC_ADDRESS(0x13f254, 0x118)
 static void visit_war_factory(hero* current_hero, TArtifact engine)
@@ -484,6 +489,7 @@ static void visit_war_factory(hero* current_hero, TArtifact engine)
     }
 }
 
+// E:\gamedcs\philai.cpp:636
 DC_ADDRESS(0x10e22c, 0x6a)
 MAC_ADDRESS(0x13f628, 0xb0)
 static const hero* get_best_hero(long player_id)
@@ -502,6 +508,7 @@ static const hero* get_best_hero(long player_id)
     return bestHero;
 }
 
+// E:\gamedcs\philai.cpp:662
 DC_ADDRESS(0x10e298, 0x9a)
 MAC_ADDRESS(0x13f6d8, 0xac)
 static unsigned char should_garrison_town(const hero* current_hero,
@@ -520,6 +527,7 @@ static unsigned char should_garrison_town(const hero* current_hero,
     return 0;
 }
 
+// E:\gamedcs\philai.cpp:833
 // Inlined into MoveHero. The loops and `cost` local are fixed by the
 // Dreamcast line/scope table. DC: the resource return (839/840), absent dock
 // (851/852), and absent boat (882/883) all end before the following work;
@@ -576,6 +584,7 @@ static void mark_shipyards(playerData* player)
     }
 }
 
+// E:\gamedcs\philai.cpp:896
 // Inlined into MoveHero immediately after the second set_danger_zones
 // statement. DC: the 920/921 absent-boat continue closes before the 925/926
 // cell update.
@@ -2071,6 +2080,7 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero)
     AI_swap_artifacts(second_hero, current_hero);
 }
 
+// E:\gamedcs\philai.cpp:1261
 // Keep the two movement phases, nested player guards, and canonical helper
 // chain. DC proves both moveHero helpers are file-static, take exploreMode
 // by reference, and precede the selector.
@@ -2292,6 +2302,7 @@ void type_spellvalue::fill_creature_value_list()
               std::greater<type_creature_value>());
 }
 
+// E:\gamedcs\philai.cpp:1339
 VA(0x00526d40, 0x393)
 DC_ADDRESS(0x10f37c, 0x86)
 MAC_ADDRESS(0x140e1c, 0x174)  // anchor-global
