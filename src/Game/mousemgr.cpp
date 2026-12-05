@@ -121,6 +121,7 @@ public:
     LOC(298, 3)
     ~TCSLock() { LeaveCriticalSection(m_lpCriticalSection); }
 
+private:
     CRITICAL_SECTION* m_lpCriticalSection;
 };
 
