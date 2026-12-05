@@ -994,7 +994,7 @@ public:
     // directly to the original _N SeedCombatPosition/FindCombatPath flags.
     bool InPlacementPhase;  // +0x13d68
     // Cleared by Open just before the acting pair is stamped. Ordinal.
-    int turn_number;  // +0x13d6c
+    long turn_number;  // +0x13d6c
     // Placement inset measured in combat-grid columns. command.obj's
     // is_outside_placement_boundry reads it at +0x13d70 and forms the
     // two side limits as 2*n+1 and 2*n+15 respectively.
