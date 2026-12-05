@@ -155,27 +155,27 @@ public:
     char Owner;  // +0x00
     int id;  // +0x04
     int m_objRef;  // +0x08 - copied to hero::m_order (+0x1e)
-    unsigned char bCustomName;  // +0x0c
+    char bCustomName;  // +0x0c
     char Name[13];  // +0x0d - Complete strcpy destination
     unsigned char m_customExperience;  // +0x1a
     int Experience;  // +0x1c
-    unsigned char bCustomPortraitNumber;  // +0x20
+    char bCustomPortraitNumber;  // +0x20
     unsigned char PortraitNumber;  // +0x21
-    unsigned char bCustomSecondarySkills;  // +0x22
+    char bCustomSecondarySkills;  // +0x22
     int NumSecondarySkills;  // +0x24 - signed, the loop bound
     char secondarySkill[kNumSecSkillsPerHero];  // +0x28 - movsx, so plain char
     char secondarySkillLevel[kNumSecSkillsPerHero];  // +0x30
-    unsigned char bCustomArmies;  // +0x38
+    char bCustomArmies;  // +0x38
     TCreatureType armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c, DC HeroExtra (0x3d89)
     short numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x58 - movsx word
-    unsigned char GroupFormation;  // +0x66 - no retail body reads it
-    unsigned char bCustomArtifacts;  // +0x67
+    char GroupFormation;  // +0x66 - no retail body reads it
+    char bCustomArtifacts;  // +0x67
     type_artifact artifacts[kNumArtifactSlots + 1];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
     #pragma pack(push, 1)
     unsigned char numInBackpack;  // +0x300 - no retail body reads it
     type_point location;  // +0x301 - unaligned, hence the band
-    signed char PatrolRadius;  // +0x305 - sign gates the patrol XY
+    char PatrolRadius;  // +0x305 - sign gates the patrol XY
     // The custom BIOGRAPHY: readHeroData and readMapHeroSetups read the
     // flag and text from the map's biography slot, and hero::initialize
     // copies them into the hero's biography pair (see hero::getBiography).
@@ -1103,9 +1103,9 @@ public:
     // +0x4e3e9, one signed byte of per-player visit bits per obelisk;
     // GetNumObelisks tests `(1 << player) & flags[i]` over exactly 48
     // entries.
-    signed char obeliskPool[0x30];
+    char obeliskPool[0x30];
     char cCurRumour[0x12d];  // +0x4e419
-    char rumourAllocInfo[0x100];  // +0x4e546
+    unsigned char rumourAllocInfo[0x100];  // +0x4e546
     std::vector<TRumour> MapRumours;  // +0x4e648
     char m_ssDisabled[kNumSecSkills];
     // Dreamcast armyWindow: heroWindow*.
