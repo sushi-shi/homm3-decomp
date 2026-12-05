@@ -48,12 +48,11 @@ private:
     // PC +0x34/+0x38 offsets.
 
     textWidget* ResourceWidgets[NUM_RESOURCES];
-
-public:
     border* ResourceIconWidgets[NUM_RESOURCES];
     bitmapBorder* BackgroundWidget;
     textWidget* DayWidget;
 
+public:
     TResourceDisplay(heroWindow* parent, bool is_small);
     virtual ~TResourceDisplay();
     void Update(bool drawRequested, bool update);

@@ -666,7 +666,9 @@ private:
 public:
     // The scenario size filter (0 = all, else an EMapDimension):
     // SortMaps admits a row into SelectionHeaders only when it is clear
-    // or equal to the row's Size; SetFilter stores it.
+    // or equal to the row's Size; SetFilter stores it. Dreamcast records it
+    // private; Complete's t_map_list_update::Finish (0x578930), absent from
+    // Dreamcast, reads it directly to send the filter message.
     int filterSize;  // 0x1860
 
 private:

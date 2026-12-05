@@ -10,9 +10,6 @@
 // pointer at +0; callers allocate four bytes for the object.
 class TFileVersionInfo {
 public:
-    char* VersionData;
-
-public:
     TFileVersionInfo(const char* filename);
     ~TFileVersionInfo();
 
@@ -45,6 +42,8 @@ public:
 
 private:
     bool GetVersionInfo(const char* name, std::string* buffer) const;
+
+    char* VersionData;
 };
 SIZE(TFileVersionInfo, 4);
 

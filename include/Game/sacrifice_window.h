@@ -143,13 +143,13 @@ private:
     textWidget* experience_total_widget;     // +0x80
     textWidget* current_artifact_value;       // +0x84
     textWidget* creature_name_widget;         // +0x88
-
-public:
     // +0x8c: handle_widget_hover 0x5653f0 reads it and dispatches slot 13
     // (textWidget::SetText) through it - the same rollover pointer
     // type_skeleton_window keeps at +0x60 and type_university_window at
     // +0x70. Offsets either side of it are unchanged.
     textWidget* rollover_widget;
+
+public:
     // The two mode switches DoModal picks between. Located by an exhaustive
     // order-map of the Dreamcast roster over the segment between the
     // destructor and DoModal: set_artifact_mode 0x562a20, set_creature_mode
@@ -294,9 +294,10 @@ SIZE(type_army_slot_widget, 0x50);
 // handle_widget_hover, exactly type_sacrifice_window's set). Retail accesses
 // the derived fields at the offsets recorded below.
 class type_skeleton_window : public CAdvPopup {
-public:
+private:
     textWidget* rollover_widget;  // +0x60
 
+public:
     type_skeleton_window(armyGroup* new_army);
 
     virtual ~type_skeleton_window();
