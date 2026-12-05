@@ -1329,7 +1329,7 @@ TTownScreenWindow::TTownScreenWindow()
     Widgets.push_back(new bitmapBackedTextWidget(
         7, 555, 734, 19, NULL,
         "smalfont.fnt", "TStatBar.pcx",
-        font::PRIMARY, 151, 1, 0));
+        font::PRIMARY, TOWN_TEXT_ID, 1, 0));
     Widgets.push_back(new textWidget(
         85, 387, 147, 20, NULL, "medfont.fnt",
         font::PRIMARY, 149, font::LEFT_JUSTIFIED, 0, 8));
