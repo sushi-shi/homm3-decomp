@@ -438,7 +438,7 @@ void SetWinText(heroWindow* win, int winId);
 VA(0x004d71a0, 0x71)
 DC_ADDRESS(0x0ca728, 0x96)
 MAC_ADDRESS(0x0f1cac, 0xec)
-LOC(219, 32)
+DC_LOC(219, 32)
 bool InitializeHeroSpecificAbilitiesTable()
 {
     TSpreadsheetResource* text = ResourceManager::GetSpreadsheet(
@@ -464,7 +464,7 @@ bool InitializeHeroSpecificAbilitiesTable()
 // of line), as Dreamcast's line 3718 does; Windows retail has no body and
 // expands it either way (byte-flat).
 DC_ADDRESS(0x0ca7c0, 0x12)
-LOC(254, 2)
+DC_LOC(254, 2)
 inline const char* hero::GetSpecificAbilityText()
 {
     return akHeroSpecificAbilities[id].m_longText;
@@ -473,7 +473,7 @@ inline const char* hero::GetSpecificAbilityText()
 VA(0x004d7220, 0x11)
 DC_ADDRESS(0x0ca7d4, 0x12)
 MAC_ADDRESS(0x0f1d98, 0x1c)
-LOC(259, 2)
+DC_LOC(259, 2)
 const char* hero::GetSpecificAbilityTextShort()
 {
     return akHeroSpecificAbilities[id].m_shortText;
@@ -483,7 +483,7 @@ const char* hero::GetSpecificAbilityTextShort()
 // tail of initialize_ballistics_table; inlined there.
 DC_ADDRESS(0x0ca7e8, 0x19c)
 MAC_ADDRESS(0x0f1db4, 0x294)
-LOC(267, 53)
+DC_LOC(267, 53)
 static unsigned char initialize_move_constants()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -524,7 +524,7 @@ static unsigned char initialize_move_constants()
 VA(0x004d7240, 0x223)
 DC_ADDRESS(0x0ca984, 0x11c)
 MAC_ADDRESS(0x0f2048, 0x1cc)
-LOC(329, 39)
+DC_LOC(329, 39)
 unsigned char initialize_ballistics_table()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -560,14 +560,14 @@ unsigned char initialize_ballistics_table()
 VA(0x004d7470, 0x1F)
 DC_ADDRESS(0x0caaa0, 0x28)
 MAC_ADDRESS(0x0f2214, 0x30)
-LOC(375, 3)
+DC_LOC(375, 3)
 type_obscuring_object::type_obscuring_object()
 {
     initialize();
 }
 
 DC_ADDRESS(0x0caac8, 0x3a)
-LOC(380, 4)
+DC_LOC(380, 4)
 mine* type_obscuring_object::get_obscured_mine() const
 {
     if (valid && type == MINE && was_trigger)
@@ -578,7 +578,7 @@ mine* type_obscuring_object::get_obscured_mine() const
 VA(0x004d7490, 0x35)
 DC_ADDRESS(0x0cab04, 0x36)
 MAC_ADDRESS(0x0f2244, 0x60)
-LOC(390, 4)
+DC_LOC(390, 4)
 town* type_obscuring_object::get_obscured_town() const
 {
     if (valid && type == TOWN && was_trigger)
@@ -589,7 +589,7 @@ town* type_obscuring_object::get_obscured_town() const
 VA(0x004d74d0, 0x1D)
 DC_ADDRESS(0x0cab3c, 0x18)
 MAC_ADDRESS(0x0f22a4, 0x3c)
-LOC(403, 8)
+DC_LOC(403, 8)
 void type_obscuring_object::initialize()
 {
     mapX = -1;
@@ -604,7 +604,7 @@ void type_obscuring_object::initialize()
 VA(0x004d74f0, 0xD6)
 DC_ADDRESS(0x0cab54, 0x102)
 MAC_ADDRESS(0x0f22e0, 0x194)
-LOC(418, 18)
+DC_LOC(418, 18)
 bool type_obscuring_object::load(void* infile)
 {
     TAbstractFile* inputFile = static_cast<TAbstractFile*>(infile);
@@ -641,7 +641,7 @@ bool type_obscuring_object::load(void* infile)
 VA(0x004d75d0, 0x10A)
 DC_ADDRESS(0x0cac58, 0xa4)
 MAC_ADDRESS(0x0f2474, 0x170)
-LOC(443, 25)
+DC_LOC(443, 25)
 void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 {
     if (valid)
@@ -667,7 +667,7 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 VA(0x004d76e0, 0xD0)
 DC_ADDRESS(0x0cacfc, 0x82)
 MAC_ADDRESS(0x0f25e4, 0x104)
-LOC(473, 19)
+DC_LOC(473, 19)
 void type_obscuring_object::restore_cell()
 {
     if (valid) {
@@ -685,7 +685,7 @@ void type_obscuring_object::restore_cell()
 VA(0x004d77b0, 0xD6)
 DC_ADDRESS(0x0cad80, 0xe0)
 MAC_ADDRESS(0x0f26e8, 0x194)
-LOC(498, 18)
+DC_LOC(498, 18)
 bool type_obscuring_object::save(void* outfile)
 {
     TAbstractFile* outputFile = static_cast<TAbstractFile*>(outfile);
@@ -714,7 +714,7 @@ bool type_obscuring_object::save(void* outfile)
 VA(0x004d7890, 0x64)
 DC_ADDRESS(0x0cae60, 0x7a)
 MAC_ADDRESS(0x0f287c, 0xac)
-LOC(523, 23)
+DC_LOC(523, 23)
 void hero::hire(int iPlayer, type_point point)
 {
     playerData* player = &gpGame->player[iPlayer];
@@ -733,7 +733,7 @@ void hero::hire(int iPlayer, type_point point)
 VA(0x004d7900, 0x11B)
 DC_ADDRESS(0x0caedc, 0xbc)
 MAC_ADDRESS(0x0f2928, 0x18c)
-LOC(549, 25)
+DC_LOC(549, 25)
 void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 {
     playerData* player = &gpGame->player[iPlayer];
@@ -772,7 +772,7 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 VA(0x004d7a20, 0x69F)
 DC_ADDRESS(0x0caf98, 0x700)
 MAC_ADDRESS(0x0f2ab4, 0xa04)  // linkorder
-LOC(577, 332)
+DC_LOC(577, 332)
 int hero::load(TAbstractFile* infile, int saveVersion)
 {
     if (!type_obscuring_object::load(infile))
@@ -874,7 +874,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
 VA(0x004d80c0, 0x526)
 DC_ADDRESS(0x0cb698, 0x720)
 MAC_ADDRESS(0x0f34b8, 0x974)
-LOC(914, 288)
+DC_LOC(914, 288)
 int hero::save(TAbstractFile* outfile)
 {
     if (!type_obscuring_object::save(outfile))
@@ -962,7 +962,7 @@ int hero::save(TAbstractFile* outfile)
 VA(0x004d85f0, 0x12E)
 DC_ADDRESS(0x0cbdb8, 0xc8)
 MAC_ADDRESS(0x0f3e2c, 0x1b8)  // anchor-bracket
-LOC(1208, 19)
+DC_LOC(1208, 19)
 hero::hero()
 {
     id = eHeroNone;
@@ -1008,7 +1008,7 @@ hero::hero()
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
-LOC(1233, 65)
+DC_LOC(1233, 65)
 void hero::initialize(short index)
 {
     const TSex& initialSex = akHeroTraits[index].m_sex;
@@ -1117,7 +1117,7 @@ void hero::initialize(short index)
 VA(0x004d8b30, 0x434)
 DC_ADDRESS(0x0b6c84, 0x57e)
 MAC_ADDRESS(0x0f454c, 0x528)  // Complete member interface, ret 4
-LOC(9912, 143)  // game.cpp
+DC_LOC(9912, 143)  // game.cpp
 void hero::initialize(const HeroExtra* setup)
 {
     long i;
@@ -1257,7 +1257,7 @@ const char* hero::getBiography()
 VA(0x004d9050, 0x20)
 DC_ADDRESS(0x0cc0bc, 0x26)
 MAC_ADDRESS(0x0f4bc0, 0x5c)
-LOC(1303, 3)
+DC_LOC(1303, 3)
 bool hero::belongs_to_human() const
 {
     if (playerOwner < 0)
@@ -1270,7 +1270,7 @@ bool hero::belongs_to_human() const
 VA(0x004d9070, 0x45)
 DC_ADDRESS(0x0cc0e4, 0x52)
 MAC_ADDRESS(0x0f4c1c, 0x68)
-LOC(1314, 20)
+DC_LOC(1314, 20)
 long hero::get_equipped_artifacts(bool countWarMachines) const
 {
     long count = 0;
@@ -1288,7 +1288,7 @@ long hero::get_equipped_artifacts(bool countWarMachines) const
 VA(0x004d90c0, 0x4A)
 DC_ADDRESS(0x0cc138, 0x78)
 MAC_ADDRESS(0x0f4c84, 0x6c)
-LOC(1338, 20)
+DC_LOC(1338, 20)
 long hero::get_number_in_backpack(bool countWarMachines) const
 {
     long count = 0;
@@ -1306,7 +1306,7 @@ long hero::get_number_in_backpack(bool countWarMachines) const
 VA(0x004d9110, 0x4C)
 DC_ADDRESS(0x0cc1b0, 0x38)
 MAC_ADDRESS(0x0f4cf0, 0x50)
-LOC(1362, 23)
+DC_LOC(1362, 23)
 hero_seqid hero::GetStandSequence()
 {
     switch (facing) {
@@ -1327,7 +1327,7 @@ hero_seqid hero::GetStandSequence()
 VA(0x004d9160, 0x4C)
 DC_ADDRESS(0x0cc1e8, 0x38)
 MAC_ADDRESS(0x0f4d40, 0x54)
-LOC(1389, 23)
+DC_LOC(1389, 23)
 hero_seqid boat::GetStandSequence()
 {
     switch (facing) {
@@ -1350,7 +1350,7 @@ hero_seqid boat::GetStandSequence()
 VA(0x004d91b0, 0x3F)
 DC_ADDRESS(0x0cc220, 0x4a)
 MAC_ADDRESS(0x0f4d94, 0x68)
-LOC(1422, 20)
+DC_LOC(1422, 20)
 unsigned char hero::HasArtifact(int whichArtifact) const
 {
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
@@ -1369,7 +1369,7 @@ unsigned char hero::HasArtifact(int whichArtifact) const
 VA(0x004d91f0, 0x70)
 DC_ADDRESS(0x0cc26c, 0x3c)
 MAC_ADDRESS(0x0f4dfc, 0xc4)
-LOC(1446, 16)
+DC_LOC(1446, 16)
 unsigned char hero::IsWieldingArtifact(int whichArtifact) const
 {
     if (whichArtifact == eArtifactSpellbook) {
@@ -1389,7 +1389,7 @@ unsigned char hero::IsWieldingArtifact(int whichArtifact) const
 VA(0x004d9260, 0x68)
 DC_ADDRESS(0x0cc2a8, 0x56)
 MAC_ADDRESS(0x0f4ec0, 0x8c)  // dc-bracket forced
-LOC(1466, 32)
+DC_LOC(1466, 32)
 void hero::DestroySiegeWeaponArtifact(int creature_type)
 {
     int artifact;
@@ -1420,7 +1420,7 @@ void hero::DestroySiegeWeaponArtifact(int creature_type)
 VA(0x004d92d0, 0x59)
 DC_ADDRESS(0x0cc300, 0x48)
 MAC_ADDRESS(0x0f4f4c, 0xa0)
-LOC(1504, 6)
+DC_LOC(1504, 6)
 void hero::UseSpell(int cost)
 {
     int remainingMana = max(mana - cost, 0);
@@ -1433,7 +1433,7 @@ void hero::UseSpell(int cost)
 VA(0x004d9330, 0x1A)
 DC_ADDRESS(0x0cc348, 0x18)
 MAC_ADDRESS(0x0f4fec, 0x1c)
-LOC(1515, 6)
+DC_LOC(1515, 6)
 void hero::AddSpell(int whichSpell)
 {
     in_spellbook[whichSpell] = 1;
@@ -1445,7 +1445,7 @@ void hero::AddSpell(int whichSpell)
 // returned bitset.
 DC_ADDRESS(0x0cc360, 0x2c)
 MAC_ADDRESS(0x0f5008, 0xb4)
-LOC(1527, 9)
+DC_LOC(1527, 9)
 std::bitset<kNumSpells> mark_spells(TSpellSchool school)
 {
     std::bitset<kNumSpells> granted;
@@ -1506,7 +1506,7 @@ std::bitset<kNumSpells> markArtifactSpells(int artifactId)
 VA(0x004d95d0, 0x212)
 DC_ADDRESS(0x0cc38c, 0x10e)
 MAC_ADDRESS(0x0f52d0, 0x298)
-LOC(1542, 48)
+DC_LOC(1542, 48)
 void hero::update_spell_list()
 {
     std::copy(in_spellbook, in_spellbook + kNumSpells, available_spells);
@@ -1549,7 +1549,7 @@ void hero::update_spell_list()
 
 DC_ADDRESS(0x0cc49c, 0x44)
 MAC_ADDRESS(0x0f5568, 0xb4)
-LOC(1594, 10)
+DC_LOC(1594, 10)
 void THeroScreenWindow::HeroMessageUpdate(char* cText)
 {
     message msg;
@@ -1564,7 +1564,7 @@ void THeroScreenWindow::HeroMessageUpdate(char* cText)
 
 DC_ADDRESS(0x0cc4e0, 0x60)
 MAC_ADDRESS(0x0f561c, 0x9c)
-LOC(1606, 24)
+DC_LOC(1606, 24)
 void hero::HeroScreenUpdate()
 {
     // DC1607 constructs this message before UpdateArmies at1609, although
@@ -1598,7 +1598,7 @@ void hero::HeroScreenUpdate()
 VA(0x004d97f0, 0x1A0)
 DC_ADDRESS(0x0cc540, 0x1c8)
 MAC_ADDRESS(0x0f56b8, 0x240)  // source-shape + retail body
-LOC(1632, 74)
+DC_LOC(1632, 74)
 void hero::UpdateArmies()
 {
     message msg;
@@ -1660,7 +1660,7 @@ void hero::UpdateArmies()
 VA(0x004d9990, 0x65)
 DC_ADDRESS(0x0cc708, 0x54)
 MAC_ADDRESS(0x0f58f8, 0xd0)  // stat-dialog semantics and two-argument ABI
-LOC(1709, 5)
+DC_LOC(1709, 5)
 void hero::ViewStat(int whichStat, int isQuickView)
 {
     unsigned short statValue = GetPrimarySkill(whichStat);
@@ -1677,7 +1677,7 @@ void hero::ViewStat(int whichStat, int isQuickView)
 VA(0x004d9a00, 0x128)
 DC_ADDRESS(0x0cc75c, 0xa2)
 MAC_ADDRESS(0x0f59c8, 0x124)
-LOC(1717, 9)
+DC_LOC(1717, 9)
 void hero::ViewArtifact(const type_artifact& artifact, int isQuickView)
 {
     if (artifact.type == eArtifactSpellScroll)
@@ -1739,7 +1739,7 @@ int hero::showAssembleArtifactDialog(int artifact)
 VA(0x004d9ec0, 0x4D3)
 DC_ADDRESS(0x0cc800, 0x380)
 MAC_ADDRESS(0x0f5d3c, 0x554)
-LOC(1732, 95)
+DC_LOC(1732, 95)
 void hero::Deallocate(bool bGameLoaded, bool remote_move)
 {
     unsigned char freedTownVisitor = 0;
@@ -1839,7 +1839,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
 VA(0x004da3a0, 0x76)
 DC_ADDRESS(0x0ccb80, 0xe8)
 MAC_ADDRESS(0x0f6290, 0xb8)
-LOC(1836, 17)
+DC_LOC(1836, 17)
 int hero::GetExperience(int iLevel)
 {
     if (iLevel <= 12)
@@ -1857,7 +1857,7 @@ int hero::GetExperience(int iLevel)
 VA(0x004da420, 0xE4)
 DC_ADDRESS(0x0ccc68, 0x22)
 MAC_ADDRESS(0x0f6348, 0x48)
-LOC(1857, 2)
+DC_LOC(1857, 2)
 int hero::GetExperienceIncrement(int level)
 {
     return GetExperience(level + 1) - GetExperience(level);
@@ -1868,7 +1868,7 @@ int hero::GetExperienceIncrement(int level)
 // Classic Mac and Dreamcast retain a callable GetLevel body.
 DC_ADDRESS(0x0ccc8c, 0x110)
 MAC_ADDRESS(0x0f6390, 0xd0)
-LOC(1862, 20)
+DC_LOC(1862, 20)
 int hero::GetLevel(int iExperience)
 {
     int heroLevel;
@@ -1890,7 +1890,7 @@ int hero::GetLevel(int iExperience)
 VA(0x004da510, 0x1F1)
 DC_ADDRESS(0x0ccd9c, 0x1ca)
 MAC_ADDRESS(0x0f6460, 0x220)
-LOC(1886, 113)
+DC_LOC(1886, 113)
 void hero::ApplyBattleWinTemps()
 {
     moraleBonus = luckBonus = 0;
@@ -1943,7 +1943,7 @@ void hero::ApplyBattleWinTemps()
 VA(0x004da710, 0x5)
 DC_ADDRESS(0x0ccf68, 0x10)
 MAC_ADDRESS(0x0f6680, 0x20)
-LOC(2001, 4)
+DC_LOC(2001, 4)
 void hero::ApplyBattleLossTemps()
 {
     ApplyBattleWinTemps();
@@ -1985,7 +1985,7 @@ bool hero::isLevelUpCampaignOverride() const
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
-LOC(2147, 188)
+DC_LOC(2147, 188)
 void hero::CheckLevel()
 {
     int newLevel = GetLevel(experience);
@@ -2142,7 +2142,7 @@ void hero::CheckLevel()
 VA(0x004dad00, 0x283)
 DC_ADDRESS(0x0ccf78, 0x204)
 MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
-LOC(2014, 126)
+DC_LOC(2014, 126)
 static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
 {
     // Dreamcast's local static `schools`, retail .DATA 0x679cbc. NOT const:
@@ -2274,7 +2274,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
 // zero initialization; lines 2349/2358 set WIDGET_DRAWN inside each arm.
 DC_ADDRESS(0x0cd68c, 0x5c)
 MAC_ADDRESS(0x0f7124, 0xc8)
-LOC(2340, 23)
+DC_LOC(2340, 23)
 void update_artifact_slot(long id, TArtifact artifact)
 {
     message msg;
@@ -2296,7 +2296,7 @@ void update_artifact_slot(long id, TArtifact artifact)
 VA(0x004daf90, 0x23A)
 DC_ADDRESS(0x0cd6e8, 0x58)
 MAC_ADDRESS(0x0f71ec, 0x124)
-LOC(2365, 16)
+DC_LOC(2365, 16)
 void THeroScreenWindow::update_slot(TArtifactSlot slot)
 {
     TArtifact artifact = TArtifact(g_currentHero->get_artifact(slot).type);
@@ -2341,7 +2341,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
 VA(0x004db1d0, 0x17)
 DC_ADDRESS(0x0cd740, 0x2a)
 MAC_ADDRESS(0x0f7310, 0x50)
-LOC(2383, 6)
+DC_LOC(2383, 6)
 void THeroScreenWindow::update_all_slots()
 {
     for (long slot = ARTIFACT_SLOT_FIRST;
@@ -2352,7 +2352,7 @@ void THeroScreenWindow::update_all_slots()
 // No retail row: inlined into UpdateBackpack, its one call site.
 DC_ADDRESS(0x0cd76c, 0x22)
 MAC_ADDRESS(0x0f7360, 0x38)
-LOC(2393, 4)
+DC_LOC(2393, 4)
 inline void UpdateBackpackItem(int i)
 {
     update_artifact_slot(i + 0x28,
@@ -2362,7 +2362,7 @@ inline void UpdateBackpackItem(int i)
 VA(0x004db1f0, 0x160)
 DC_ADDRESS(0x0cd790, 0xdc)
 MAC_ADDRESS(0x0f7398, 0x13c)
-LOC(2399, 28)
+DC_LOC(2399, 28)
 void UpdateBackpack()
 {
     message arrows;
@@ -2400,7 +2400,7 @@ void UpdateBackpack()
 VA(0x004db350, 0x86)
 DC_ADDRESS(0x0cd86c, 0x4c)
 MAC_ADDRESS(0x0f74d4, 0x7c)
-LOC(2432, 13)
+DC_LOC(2432, 13)
 void type_artifact::get_rollover_text(char* buffer) const
 {
     if (type == eArtifactNone)
@@ -2423,7 +2423,7 @@ void type_artifact::get_rollover_text(char* buffer) const
 VA(0x004db3e0, 0x277)
 DC_ADDRESS(0x0cd8b8, 0x10a)
 MAC_ADDRESS(0x0f7550, 0x15c)  // anchor-bracket
-LOC(2450, 19)
+DC_LOC(2450, 19)
 std::string type_artifact::get_description() const
 {
     if (type != eArtifactSpellScroll)
@@ -2447,7 +2447,7 @@ std::string type_artifact::get_description() const
 VA(0x004db660, 0x728)
 DC_ADDRESS(0x0cd9c4, 0x56c)
 MAC_ADDRESS(0x0f76ac, 0x7b8)
-LOC(2477, 244)
+DC_LOC(2477, 244)
 void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 {
     if (holding_artifact.type != eArtifactNone)
@@ -2648,7 +2648,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 // combined guard follows both tests attributed to DC 2765.
 DC_ADDRESS(0x0cdf30, 0x20e)
 MAC_ADDRESS(0x0f7e64, 0x42c)
-LOC(2726, 65)
+DC_LOC(2726, 65)
 static void handle_artifact_click(long code, unsigned char right_mouse)
 {
     // DC locals: old_artifact, spell_book_window.
@@ -2760,7 +2760,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
 VA(0x004dbd90, 0x1E)
 DC_ADDRESS(0x0ce140, 0x28)
 MAC_ADDRESS(0x0f8290, 0x38)
-LOC(2796, 6)
+DC_LOC(2796, 6)
 long hero::get_last_backpack_index() const
 {
     for (long slot = HERO_BACKPACK_CAPACITY; slot--; ) {
@@ -2773,7 +2773,7 @@ long hero::get_last_backpack_index() const
 VA(0x004dbdb0, 0x57)
 DC_ADDRESS(0x0ce168, 0x62)
 MAC_ADDRESS(0x0f82c8, 0x94)
-LOC(2809, 16)
+DC_LOC(2809, 16)
 void hero::rotate_backpack_left()
 {
     long last = get_last_backpack_index();
@@ -2788,7 +2788,7 @@ void hero::rotate_backpack_left()
 VA(0x004dbe10, 0x68)
 DC_ADDRESS(0x0ce1cc, 0x94)
 MAC_ADDRESS(0x0f835c, 0x90)
-LOC(2830, 14)
+DC_LOC(2830, 14)
 void hero::rotate_backpack_right()
 {
     long last = get_last_backpack_index();
@@ -2922,7 +2922,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
 VA(0x004dc320, 0x793)
 DC_ADDRESS(0x0ce260, 0x3e8)
 MAC_ADDRESS(0x0f88cc, 0x5dc)  // anchor-caller (armyGroup::get_morale_description)
-LOC(2849, 165)
+DC_LOC(2849, 165)
 std::string hero::get_morale_description() const
 {
     int morale = 0;
@@ -3060,7 +3060,7 @@ std::string hero::get_morale_description() const
 VA(0x004dcac0, 0x7E0)
 DC_ADDRESS(0x0ce648, 0x3f2)
 MAC_ADDRESS(0x0f8ea8, 0x5d4)  // anchor-caller (armyGroup::get_luck_description)
-LOC(3021, 152)
+DC_LOC(3021, 152)
 std::string hero::get_luck_description() const
 {
     int luck = 0;
@@ -3183,7 +3183,7 @@ std::string hero::get_luck_description() const
 // gives 87.9454%, helpers + order without the named msg gives 88.5720%.
 DC_ADDRESS(0x0cea3c, 0x1a4)
 MAC_ADDRESS(0x0f947c, 0x208)
-LOC(3181, 46)
+DC_LOC(3181, 46)
 static void handle_backpack_click(long code, unsigned char right_mouse)
 {
     // DC locals: old_artifact and msg.
@@ -3237,7 +3237,7 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
 VA(0x004dd2a0, 0x2C)
 DC_ADDRESS(0x0cebe0, 0x3c)
 MAC_ADDRESS(0x0f9684, 0x2c)  // anchor-vtable (slot 14 of 0x63eae8)
-LOC(3229, 5)
+DC_LOC(3229, 5)
 int THeroScreenWindow::ExitDialog(message& msg)
 {
     gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
@@ -3445,7 +3445,7 @@ int THeroScreenWindow::ExitDialog(message& msg)
 VA(0x004dd2d0, 0x143E)
 DC_ADDRESS(0x0cf54c, 0xc38)
 MAC_ADDRESS(0x0f96b0, 0xf40)  // anchor-bracket + absent-callees
-LOC(3486, 473)
+DC_LOC(3486, 473)
 int THeroScreenWindow::WindowHandler(message& msg)
 {
     int exitFlag = 0;
@@ -3814,7 +3814,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
 VA(0x004de710, 0x2C52)
 DC_ADDRESS(0x0d0184, 0x2a64)
 MAC_ADDRESS(0x0fa5f0, 0x78b4)
-LOC(3964, 223)
+DC_LOC(3964, 223)
 THeroScreenWindow::THeroScreenWindow()
     : CAdvPopup(0x40, 7, 0x2a0, 0x24a,
                 SAVEBACK | DROP_SHADOW)
@@ -4246,7 +4246,7 @@ VA_COMPGEN(0x004e1520, 0x21, SCALAR_DELETING_DTOR, THeroScreenWindow)
 VA(0x004e1550, 0xA2)
 DC_ADDRESS(0x0d2be8, 0x98)
 MAC_ADDRESS(0x101ea4, 0xfc)
-LOC(4191, 15)
+DC_LOC(4191, 15)
 THeroScreenWindow::~THeroScreenWindow()
 {
     if (holding_artifact.type != eArtifactNone) {
@@ -4265,7 +4265,7 @@ THeroScreenWindow::~THeroScreenWindow()
 VA(0x004e1600, 0xCB)
 DC_ADDRESS(0x0d2c80, 0xa2)
 MAC_ADDRESS(0x101fa0, 0x110)
-LOC(4208, 21)
+DC_LOC(4208, 21)
 void THeroScreenWindow::UpdateHeroLocator(int iWhich)
 {
     playerData* localPlayer = gpGame->GetLocalPlayer();
@@ -4290,7 +4290,7 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
 
 DC_ADDRESS(0x0d2d24, 0x32)
 MAC_ADDRESS(0x1020b0, 0x5c)
-LOC(4231, 5)
+DC_LOC(4231, 5)
 void THeroScreenWindow::UpdateHeroLocators()
 {
     WidgetClearStatus(0x8a,
@@ -4302,7 +4302,7 @@ void THeroScreenWindow::UpdateHeroLocators()
 VA(0x004e16d0, 0x130)
 DC_ADDRESS(0x0d2d58, 0x128)
 MAC_ADDRESS(0x10210c, 0x224)
-LOC(4240, 28)
+DC_LOC(4240, 28)
 void hero::UpdateStats()
 {
     message msg;
@@ -4331,7 +4331,7 @@ void hero::UpdateStats()
 VA(0x004e1800, 0x24F)
 DC_ADDRESS(0x0d2e80, 0x230)
 MAC_ADDRESS(0x102330, 0x27c)
-LOC(4273, 72)
+DC_LOC(4273, 72)
 int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuickView)
 {
     gbNoDismiss = bNoDismiss;
@@ -4385,7 +4385,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
 VA(0x004e1a50, 0x7BB)
 DC_ADDRESS(0x0d30b0, 0x630)
 MAC_ADDRESS(0x1025ac, 0x918)
-LOC(4349, 238)
+DC_LOC(4349, 238)
 void THeroScreenWindow::SetupHeroView()
 {
     int noDismiss = gbNoDismiss;
@@ -4592,7 +4592,7 @@ void THeroScreenWindow::SetupHeroView()
 
 VA(0x004e2210, 0x3F)
 DC_ADDRESS(0x0d36e0, 0x50)
-LOC(4589, 8)
+DC_LOC(4589, 8)
 void hero::SetSS(int iWhichSS, int iLevelToSet)
 {
     if (iLevelToSet == 0) {
@@ -4608,7 +4608,7 @@ void hero::SetSS(int iWhichSS, int iLevelToSet)
 
 VA(0x004e2250, 0x76)
 DC_ADDRESS(0x0d3730, 0x8e)
-LOC(4600, 23)
+DC_LOC(4600, 23)
 int hero::TakeSS(int iWhichSS, int iNumLevelsToTake)
 {
     int oldLevel = SSLevel[iWhichSS];
@@ -4631,7 +4631,7 @@ int hero::TakeSS(int iWhichSS, int iNumLevelsToTake)
 VA(0x004e22d0, 0x61)
 DC_ADDRESS(0x0d37c0, 0x70)
 MAC_ADDRESS(0x102ec4, 0x98)
-LOC(4627, 23)
+DC_LOC(4627, 23)
 int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
 {
     assert(iWhichSS >= 0
@@ -4654,7 +4654,7 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
 // The DC formal type is non-const, and its source body tests skillOrder.
 DC_ADDRESS(0x0d38d8, 0x12)
 MAC_ADDRESS(0x103018, 0x20)
-LOC(4689, 2)
+DC_LOC(4689, 2)
 bool hero::HasSecondarySkill(int iWhich)
 {
     return SSOrder[iWhich] > 0;
@@ -4663,7 +4663,7 @@ bool hero::HasSecondarySkill(int iWhich)
 VA(0x004e2340, 0x2A)
 DC_ADDRESS(0x0d3830, 0x44)
 MAC_ADDRESS(0x102f5c, 0x4c)
-LOC(4653, 11)
+DC_LOC(4653, 11)
 int hero::CreatureTypeCount(int creatureType)
 {
     int count = 0;
@@ -4677,7 +4677,7 @@ int hero::CreatureTypeCount(int creatureType)
 VA(0x004e2370, 0x26)
 DC_ADDRESS(0x0d3874, 0x3a)
 MAC_ADDRESS(0x102fa8, 0x38)
-LOC(4667, 7)
+DC_LOC(4667, 7)
 void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
 {
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
@@ -4689,7 +4689,7 @@ void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
 VA(0x004e23a0, 0x27)
 DC_ADDRESS(0x0d38b0, 0x28)
 MAC_ADDRESS(0x102fe0, 0x38)
-LOC(4677, 9)
+DC_LOC(4677, 9)
 int hero::GetNthSS(int iWhich)
 {
     for (int skill = 0; skill < kNumSecSkills; skill++) {
@@ -4702,7 +4702,7 @@ int hero::GetNthSS(int iWhich)
 VA(0x004e23d0, 0x176)
 DC_ADDRESS(0x0d38ec, 0xea)
 MAC_ADDRESS(0x103038, 0x198)
-LOC(4828, 48)
+DC_LOC(4828, 48)
 void hero::TransferArtifacts(hero* src)
 {
     if (!src)
@@ -4918,7 +4918,7 @@ unsigned char hero::canReplaceArtifactInSlot(long artifact, long slot)
 VA(0x004e2a00, 0x1C7)
 DC_ADDRESS(0x0d39d8, 0xf6)
 MAC_ADDRESS(0x1035fc, 0x258)
-LOC(4883, 30)
+DC_LOC(4883, 30)
 bool hero::equip_artifact(const type_artifact& artifact, long slot)
 {
     if (slot == -1) {
@@ -4993,7 +4993,7 @@ bool hero::equip_artifact(const type_artifact& artifact, long slot)
 VA(0x004e2bd0, 0x174)
 DC_ADDRESS(0x0d3ad0, 0xa2)
 MAC_ADDRESS(0x103854, 0x200)  // anchor-bracket
-LOC(4919, 19)
+DC_LOC(4919, 19)
 void hero::remove_artifact(long slot)
 {
     type_artifact artifact = equipped[slot];
@@ -5038,7 +5038,7 @@ void hero::remove_artifact(long slot)
 VA(0x004e2d50, 0x7E)
 DC_ADDRESS(0x0d3b74, 0x76)
 MAC_ADDRESS(0x103a54, 0xb0)
-LOC(4943, 14)
+DC_LOC(4943, 14)
 void hero::remove_backpack_artifact(short slot)
 {
     if (backpack[slot].type == eArtifactNone)
@@ -5057,7 +5057,7 @@ void hero::remove_backpack_artifact(short slot)
 VA(0x004e2dd0, 0xFC)
 DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)
-LOC(4960, 28)
+DC_LOC(4960, 28)
 bool hero::remove_artifact(TArtifact artifact)
 {
     if (artifact == eArtifactSpellScroll) {
@@ -5083,7 +5083,7 @@ bool hero::remove_artifact(TArtifact artifact)
 VA(0x004e2ed0, 0xB2)
 DC_ADDRESS(0x0d3c64, 0x98)
 MAC_ADDRESS(0x103bd8, 0x9c)
-LOC(4994, 5)
+DC_LOC(4994, 5)
 std::string hero::get_backpack_error(TArtifact artifact) const
 {
     if (backpack_count >= HERO_BACKPACK_CAPACITY) {
@@ -5099,7 +5099,7 @@ std::string hero::get_backpack_error(TArtifact artifact) const
 VA(0x004e2f90, 0xD1)
 DC_ADDRESS(0x0d3cfc, 0xe8)
 MAC_ADDRESS(0x103c74, 0x134)
-LOC(5005, 33)
+DC_LOC(5005, 33)
 bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 {
     if (backpack_count >= HERO_BACKPACK_CAPACITY)
@@ -5199,7 +5199,7 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
-LOC(5044, 13)
+DC_LOC(5044, 13)
 unsigned char hero::GiveArtifact(const type_artifact& artifact,
                                  unsigned char announce,
                                  unsigned char checkEnd)
@@ -5252,7 +5252,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
 }
 
 DC_ADDRESS(0x0d3e40, 0x46)
-LOC(5064, 12)
+DC_LOC(5064, 12)
 int hero::GiveRandomArtifact()
 {
     type_artifact artifact(gpGame->GetRandomArtifactId(
@@ -5269,7 +5269,7 @@ int hero::GiveRandomArtifact()
 VA(0x004e33b0, 0x24A)
 DC_ADDRESS(0x0d3e88, 0x130)
 MAC_ADDRESS(0x104098, 0x18c)
-LOC(5085, 43)
+DC_LOC(5085, 43)
 int hero::GiveExperience(int howMuch, int bCheckLevel,
                          bool show_cap_window)
 {
@@ -5309,7 +5309,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
 VA(0x004e3600, 0xB2)
 DC_ADDRESS(0x0d3fb8, 0xb8)
 MAC_ADDRESS(0x104224, 0x128)
-LOC(5136, 17)
+DC_LOC(5136, 17)
 void hero::GiveResource(int whichRes, int howMuch)
 {
     if (whichRes >= 0 && whichRes <= NUM_RESOURCES - 1) {
@@ -5337,7 +5337,7 @@ void hero::GiveResource(int whichRes, int howMuch)
 VA(0x004e36c0, 0x2E8)
 DC_ADDRESS(0x0d4070, 0x18c)
 MAC_ADDRESS(0x10434c, 0x300)
-LOC(5165, 77)
+DC_LOC(5165, 77)
 int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const
 {
@@ -5392,7 +5392,7 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
 VA(0x004e39b0, 0x2A9)
 DC_ADDRESS(0x0d41fc, 0x194)
 MAC_ADDRESS(0x10464c, 0x2b8)
-LOC(5254, 69)
+DC_LOC(5254, 69)
 int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
                     bool apply_limits) const
 {
@@ -5457,7 +5457,7 @@ TCreatureType hero::getNecromancyCreature()
 VA(0x004e3cd0, 0x268)
 DC_ADDRESS(0x0d4390, 0x112)
 MAC_ADDRESS(0x104988, 0x280)
-LOC(5332, 46)
+DC_LOC(5332, 46)
 float hero::GetNecromancyFactor(unsigned char apply_limit) const
 {
     DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries] =
@@ -5499,7 +5499,7 @@ float hero::GetNecromancyFactor(unsigned char apply_limit) const
 VA(0x004e3f40, 0x12F)
 DC_ADDRESS(0x0d44a4, 0xbc)
 MAC_ADDRESS(0x104c08, 0x138)
-LOC(5387, 28)
+DC_LOC(5387, 28)
 int hero::GetMysticismBonus() const
 {
     DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries] = { 1, 2, 3, 4 };
@@ -5523,7 +5523,7 @@ int hero::GetMysticismBonus() const
 VA(0x004e4070, 0xEF)
 DC_ADDRESS(0x0d4560, 0x78)
 MAC_ADDRESS(0x104d40, 0x11c)
-LOC(5424, 22)
+DC_LOC(5424, 22)
 int hero::GetVisibility() const
 {
     DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries] = { 5, 6, 7, 8 };
@@ -5543,7 +5543,7 @@ int hero::GetVisibility() const
 VA(0x004e4160, 0x143)
 DC_ADDRESS(0x0d45d8, 0x8c)
 MAC_ADDRESS(0x104e5c, 0x114)
-LOC(5455, 25)
+DC_LOC(5455, 25)
 float hero::GetArcheryFactor() const
 {
     DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries] =
@@ -5567,7 +5567,7 @@ float hero::GetArcheryFactor() const
 VA(0x004e42b0, 0x60)
 DC_ADDRESS(0x0d4664, 0x44)
 MAC_ADDRESS(0x104f70, 0x90)
-LOC(5489, 16)
+DC_LOC(5489, 16)
 float hero::GetOffenseFactor() const
 {
     DATA(0x0063e9f8) static const float offense_factor[kNumMasteries] =
@@ -5584,7 +5584,7 @@ float hero::GetOffenseFactor() const
 VA(0x004e4310, 0x7D)
 DC_ADDRESS(0x0d46a8, 0x4e)
 MAC_ADDRESS(0x105000, 0xa8)
-LOC(5514, 19)
+DC_LOC(5514, 19)
 float hero::GetDefenseFactor() const
 {
     DATA(0x0063ea08) static const float defense_factor[kNumMasteries] =
@@ -5603,7 +5603,7 @@ float hero::GetDefenseFactor() const
 VA(0x004e4390, 0x89)
 DC_ADDRESS(0x0d46f8, 0x6e)
 MAC_ADDRESS(0x1050a8, 0xf8)
-LOC(5542, 19)
+DC_LOC(5542, 19)
 int hero::GetEstatesBonus() const
 {
     DATA(0x0063ea18) static const int estates_bonus[kNumMasteries] = { 0, 125, 250, 500 };
@@ -5623,7 +5623,7 @@ int hero::GetEstatesBonus() const
 VA(0x004e4420, 0x15A)
 DC_ADDRESS(0x0d4768, 0xc4)
 MAC_ADDRESS(0x1051a0, 0x124)
-LOC(5570, 28)
+DC_LOC(5570, 28)
 float hero::GetEagleEyeChance() const
 {
     DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries] =
@@ -5648,7 +5648,7 @@ float hero::GetEagleEyeChance() const
 VA(0x004e4580, 0x15C)
 DC_ADDRESS(0x0d482c, 0x9a)
 MAC_ADDRESS(0x1052c4, 0x128)
-LOC(5607, 32)
+DC_LOC(5607, 32)
 float hero::GetSurrenderCostFactor() const
 {
     DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries] =
@@ -5673,7 +5673,7 @@ float hero::GetSurrenderCostFactor() const
 VA(0x004e46e0, 0x15C)
 DC_ADDRESS(0x0d48c8, 0x96)
 MAC_ADDRESS(0x1053ec, 0x128)
-LOC(5647, 28)
+DC_LOC(5647, 28)
 float hero::GetMagicResistanceFactor() const
 {
     DATA(0x0063ea48) static const float resistance_factor[kNumMasteries] =
@@ -5698,7 +5698,7 @@ float hero::GetMagicResistanceFactor() const
 VA(0x004e4840, 0x66)
 DC_ADDRESS(0x0d4960, 0x48)
 MAC_ADDRESS(0x105514, 0x98)
-LOC(5684, 16)
+DC_LOC(5684, 16)
 float hero::GetExperienceBonusFactor() const
 {
     DATA(0x0063ea58) static const float learning_factor[kNumMasteries] =
@@ -5714,7 +5714,7 @@ float hero::GetExperienceBonusFactor() const
 
 DC_ADDRESS(0x0d49a8, 0x48)
 MAC_ADDRESS(0x1055ac, 0x98)
-LOC(5709, 16)
+DC_LOC(5709, 16)
 float hero::GetLogisticsFactor() const
 {
     DATA(0x0063ea68) static const float logistics_factor[kNumMasteries] =
@@ -5730,7 +5730,7 @@ float hero::GetLogisticsFactor() const
 
 DC_ADDRESS(0x0d49f0, 0x4e)
 MAC_ADDRESS(0x105644, 0x8c)
-LOC(5734, 15)
+DC_LOC(5734, 15)
 long hero::GetNavigationFactor() const
 {
     long movement = move_constants.m_sea[get_secondary_skill(eSecSkillNavigation)];
@@ -5744,7 +5744,7 @@ long hero::GetNavigationFactor() const
 
 DC_ADDRESS(0x0d4a40, 0x48)
 MAC_ADDRESS(0x1056d0, 0x98)
-LOC(5758, 16)
+DC_LOC(5758, 16)
 float hero::GetSorceryFactor() const
 {
     DATA(0x0063ea78) static const float sorcery_factor[kNumMasteries] =
@@ -5761,7 +5761,7 @@ float hero::GetSorceryFactor() const
 VA(0x004e48b0, 0x66)
 DC_ADDRESS(0x0d4a88, 0x80)
 MAC_ADDRESS(0x105768, 0x98)
-LOC(5783, 16)
+DC_LOC(5783, 16)
 float hero::GetIntelligenceFactor() const
 {
     DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries] =
@@ -5778,7 +5778,7 @@ float hero::GetIntelligenceFactor() const
 VA(0x004e4920, 0x66)
 DC_ADDRESS(0x0d4b08, 0x48)
 MAC_ADDRESS(0x105800, 0x98)
-LOC(5808, 16)
+DC_LOC(5808, 16)
 float hero::GetFirstAidFactor() const
 {
     DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries] =
@@ -5796,7 +5796,7 @@ float hero::GetFirstAidFactor() const
 VA(0x004e4990, 0x3F6)
 DC_ADDRESS(0x0d4b50, 0x210)
 MAC_ADDRESS(0x105898, 0x348)
-LOC(5833, 90)
+DC_LOC(5833, 90)
 int hero::GetMobility(bool sea_movement) const
 {
     if (flags & HERO_FLAG_CHEAT_MOVEMENT)
@@ -5870,7 +5870,7 @@ int hero::GetMobility(bool sea_movement) const
 VA(0x004e4d90, 0x12)
 DC_ADDRESS(0x0d4d60, 0x50)
 MAC_ADDRESS(0x105be0, 0x38)
-LOC(5932, 2)
+DC_LOC(5932, 2)
 int hero::GetMobility() const
 {
     return GetMobility((flags & HERO_FLAG_IN_BOAT) != 0);
@@ -5879,7 +5879,7 @@ int hero::GetMobility() const
 VA(0x004e4db0, 0x10D)
 DC_ADDRESS(0x0d4db0, 0x40)
 MAC_ADDRESS(0x105c18, 0x94)
-LOC(5943, 13)
+DC_LOC(5943, 13)
 int hero::GetSpellDurationBonus() const
 {
     int bonus = 0;
@@ -5912,7 +5912,7 @@ TAdventureObjectType hero::getSpecialTerrainObjectType()
 VA(0x004e4fa0, 0xD7)
 DC_ADDRESS(0x0d4df0, 0x5a)
 MAC_ADDRESS(0x105e5c, 0x1b0)
-LOC(5962, 9)
+DC_LOC(5962, 9)
 inline int hero::get_special_terrain() const
 {
     type_point location = get_location();
@@ -5925,7 +5925,7 @@ inline int hero::get_special_terrain() const
 VA(0x004e5080, 0x7D)
 DC_ADDRESS(0x0d4e4c, 0x1c)
 MAC_ADDRESS(0x10600c, 0x84)
-LOC(5977, 2)
+DC_LOC(5977, 2)
 TSkillMastery hero::get_spell_level(SpellID spell, int magicTerrain) const
 {
     if (spell == eSpellArmageddon
@@ -5937,7 +5937,7 @@ TSkillMastery hero::get_spell_level(SpellID spell, int magicTerrain) const
 VA(0x004e5100, 0xBC)
 DC_ADDRESS(0x0d4e68, 0x68)
 MAC_ADDRESS(0x106090, 0xf8)
-LOC(5987, 29)
+DC_LOC(5987, 29)
 TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool schoolMask,
                                         int magicTerrain) const
 {
@@ -5987,7 +5987,7 @@ TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool schoolMask,
 VA(0x004e51c0, 0x73)
 DC_ADDRESS(0x0d4ed0, 0x94)
 MAC_ADDRESS(0x106188, 0x94)  // anchor-global
-LOC(6025, 37)
+DC_LOC(6025, 37)
 TSpellSchool hero::GetHighestSchool(TSpellSchool school_mask) const
 {
     int bestLevel = -1;
@@ -6019,7 +6019,7 @@ TSpellSchool hero::GetHighestSchool(TSpellSchool school_mask) const
 VA(0x004e5240, 0xEF)
 DC_ADDRESS(0x0d4f64, 0x7a)
 MAC_ADDRESS(0x10621c, 0xec)
-LOC(6071, 23)
+DC_LOC(6071, 23)
 int hero::GetManaCost(int whichSpell, const armyGroup* enemy,
     int magicTerrain) const
 {
@@ -6042,7 +6042,7 @@ int hero::GetManaCost(int whichSpell, const armyGroup* enemy,
 VA(0x004e5330, 0x43)
 DC_ADDRESS(0x0d4fe0, 0x44)
 MAC_ADDRESS(0x106308, 0x70)
-LOC(6103, 18)
+DC_LOC(6103, 18)
 int hero::GetMobilityFrame() const
 {
     int frame;
@@ -6060,7 +6060,7 @@ int hero::GetMobilityFrame() const
 VA(0x004e5380, 0x3E)
 DC_ADDRESS(0x0d5024, 0x3c)
 MAC_ADDRESS(0x106378, 0x60)
-LOC(6129, 18)
+DC_LOC(6129, 18)
 int hero::GetManaFrame() const
 {
     short currentMana = mana;
@@ -6077,7 +6077,7 @@ int hero::GetManaFrame() const
 VA(0x004e53c0, 0x1E)
 DC_ADDRESS(0x0d5060, 0x12)
 MAC_ADDRESS(0x1063d8, 0x28)
-LOC(6155, 2)
+DC_LOC(6155, 2)
 bool hero::VisitedArena(const NewmapCell* cell) const
 {
     return (ArenaFlags & (1 << cell->extraInfo)) != 0;
@@ -6086,7 +6086,7 @@ bool hero::VisitedArena(const NewmapCell* cell) const
 VA(0x004e53e0, 0x18)
 DC_ADDRESS(0x0d5074, 0x2c)
 MAC_ADDRESS(0x106400, 0x1c)
-LOC(6163, 2)
+DC_LOC(6163, 2)
 void hero::SetVisitedArena(const NewmapCell* cell)
 {
     ArenaFlags |= 1 << cell->extraInfo;
@@ -6096,7 +6096,7 @@ void hero::SetVisitedArena(const NewmapCell* cell)
 VA(0x004e5400, 0x93)
 DC_ADDRESS(0x0d50a0, 0xfa)
 MAC_ADDRESS(0x10641c, 0xec)
-LOC(6171, 3)
+DC_LOC(6171, 3)
 float hero::get_combat_value_modifier() const
 {
     int attackValue = GetPrimarySkill(ePriSkillAttack);
@@ -6108,7 +6108,7 @@ float hero::get_combat_value_modifier() const
 VA(0x004e54a0, 0xAA)
 DC_ADDRESS(0x0d519c, 0xb0)
 MAC_ADDRESS(0x106508, 0x10c)
-LOC(6180, 33)
+DC_LOC(6180, 33)
 boat* hero::find_summonable_boat() const
 {
     boat* result = gpGame->GetHeroBoat(id, false);
@@ -6134,7 +6134,7 @@ boat* hero::find_summonable_boat() const
 VA(0x004e5550, 0x15E)
 DC_ADDRESS(0x0d524c, 0x64)
 MAC_ADDRESS(0x106614, 0xd0)
-LOC(6219, 14)
+DC_LOC(6219, 14)
 bool hero::can_summon_boat() const
 {
     if (!SpellIsAvailable(eSpellSummonBoat))
@@ -6156,7 +6156,7 @@ bool hero::can_summon_boat() const
 VA(0x004e56b0, 0x21)
 DC_ADDRESS(0x0d52b0, 0x20)
 MAC_ADDRESS(0x1066e4, 0x38)
-LOC(6241, 3)
+DC_LOC(6241, 3)
 playerData* hero::get_player() const
 {
     if (playerOwner < 0)
@@ -6168,7 +6168,7 @@ playerData* hero::get_player() const
 VA(0x004e56e0, 0x7C)
 DC_ADDRESS(0x0d52d0, 0xd0)
 MAC_ADDRESS(0x10671c, 0xd0)
-LOC(6251, 10)
+DC_LOC(6251, 10)
 bool hero::is_in_patrol_radius(type_point point) const
 {
     if (patrolRadius < 0 || patrolX == kPatrolNone)
@@ -6182,7 +6182,7 @@ bool hero::is_in_patrol_radius(type_point point) const
 VA(0x004e5760, 0x1F2)
 DC_ADDRESS(0x0d53a0, 0xac)
 MAC_ADDRESS(0x1067ec, 0x15c)
-LOC(6267, 23)
+DC_LOC(6267, 23)
 long hero::modify_spell_damage(SpellID spell, int damage,
                                const class army* target_army) const
 {
@@ -6206,7 +6206,7 @@ long hero::modify_spell_damage(SpellID spell, int damage,
 VA(0x004e5960, 0x38)
 DC_ADDRESS(0x0d544c, 0x3c)
 MAC_ADDRESS(0x106948, 0x88)
-LOC(6296, 7)
+DC_LOC(6296, 7)
 short hero::get_primary_skill_total() const
 {
     short total = 0;
@@ -6219,7 +6219,7 @@ short hero::get_primary_skill_total() const
 VA(0x004e59a0, 0xF8)
 DC_ADDRESS(0x0d5488, 0x22)
 MAC_ADDRESS(0x1069d0, 0x50)
-LOC(6310, 4)
+DC_LOC(6310, 4)
 void hero::Fly(int level)
 {
     // The original setter takes int; the stored field has the mastery domain.
@@ -6230,7 +6230,7 @@ void hero::Fly(int level)
 VA(0x004e5aa0, 0xE0)
 DC_ADDRESS(0x0d54ac, 0x5c)
 MAC_ADDRESS(0x106a20, 0x9c)
-LOC(6319, 11)
+DC_LOC(6319, 11)
 long hero::get_combat_speed_bonus() const
 {
     long bonus = 0;
@@ -6248,7 +6248,7 @@ long hero::get_combat_speed_bonus() const
 VA(0x004e5b80, 0x15C)
 DC_ADDRESS(0x0d5508, 0x40)
 MAC_ADDRESS(0x106abc, 0xdc)
-LOC(6336, 13)
+DC_LOC(6336, 13)
 long hero::get_hit_point_bonus(int creatureType) const
 {
     long bonus = 0;
@@ -6268,7 +6268,7 @@ long hero::get_hit_point_bonus(int creatureType) const
 VA(0x004e5ce0, 0xE7)
 DC_ADDRESS(0x0d5548, 0x70)
 MAC_ADDRESS(0x106b98, 0x140)
-LOC(6355, 13)
+DC_LOC(6355, 13)
 bool hero::can_land() const
 {
     NewmapCell* cell = gpGame->get_cell(get_location());
@@ -6286,7 +6286,7 @@ bool hero::can_land() const
 VA(0x004e5dd0, 0x10)
 DC_ADDRESS(0x0d55b8, 0x6)
 MAC_ADDRESS(0x106cd8, 0x8)
-LOC(6376, 2)
+DC_LOC(6376, 2)
 void hero::WalkOnWater(int level)
 {
     // The original setter takes int; the stored field has the mastery domain.
@@ -6310,7 +6310,7 @@ TSkillMastery hero::getIdentifyLevel() const
 VA(0x004e5e10, 0x11C)
 DC_ADDRESS(0x0d55c0, 0x82)
 MAC_ADDRESS(0x106d34, 0x138)
-LOC(6385, 14)
+DC_LOC(6385, 14)
 bool hero::IsInIdentifyRange(const type_point& location) const
 {
     TSkillMastery identifyMastery = getIdentifyLevel();
@@ -6336,7 +6336,7 @@ bool hero::IsInIdentifyRange(const type_point& location) const
 VA(0x004e5f30, 0xBF)
 DC_ADDRESS(0x0d5644, 0xca)
 MAC_ADDRESS(0x106e6c, 0x12c)
-LOC(6406, 14)
+DC_LOC(6406, 14)
 bool hero::IsMobile() const
 {
     NewmapCell* cell = gpAdvManager->GetCell(get_location());
@@ -6356,7 +6356,7 @@ bool hero::IsMobile() const
 VA(0x004e5ff0, 0x123)
 DC_ADDRESS(0x0d5710, 0xf0)
 MAC_ADDRESS(0x106f98, 0x108)
-LOC(6428, 56)
+DC_LOC(6428, 56)
 int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
 {
     DATA(0x0063eaa8) static const int spell_bonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
@@ -6453,7 +6453,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
 }
 
 DC_ADDRESS(0x0d5800, 0xcc)
-LOC(6493, 30)
+DC_LOC(6493, 30)
 void hero::reset_artifacts()
 {
     type_artifact artifact;

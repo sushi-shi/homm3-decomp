@@ -45,7 +45,7 @@
 VA(0x005b1790, 0x187C)
 DC_ADDRESS(0x15f588, 0x10ac)
 MAC_ADDRESS(0x1aa2ec, 0x2534)  // sole sysopbck.pcx reference + vtable block
-LOC(43, 152)
+DC_LOC(43, 152)
 TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(159, 56, 481, 487,
                 SAVEBACK | DROP_SHADOW),
@@ -276,7 +276,7 @@ VA_COMPGEN(0x005b3010, 0x21, SCALAR_DELETING_DTOR, TSystemOptionsWindow)
 VA(0x005b3040, 0x6B)
 DC_ADDRESS(0x160634, 0x62)
 MAC_ADDRESS(0x1ac820, 0xac)
-LOC(198, 3)
+DC_LOC(198, 3)
 TSystemOptionsWindow::~TSystemOptionsWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -288,7 +288,7 @@ TSystemOptionsWindow::~TSystemOptionsWindow()
 // Inlined into WindowHandler.
 DC_ADDRESS(0x160698, 0x68)
 MAC_ADDRESS(0x1ac8cc, 0x98)
-LOC(205, 22)
+DC_LOC(205, 22)
 int TSystemOptionsWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
@@ -312,7 +312,7 @@ int TSystemOptionsWindow::convertID2HelpID(int id) const
 VA(0x005b30b0, 0x8E)
 DC_ADDRESS(0x160700, 0x6e)
 MAC_ADDRESS(0x1ac964, 0xcc)
-LOC(230, 20)
+DC_LOC(230, 20)
 void TSystemOptionsWindow::DoModal()
 {
     bPrefsChanged = 0;
@@ -340,7 +340,7 @@ void TSystemOptionsWindow::DoModal()
 VA(0x005b3140, 0x61E)
 DC_ADDRESS(0x160770, 0x578)
 MAC_ADDRESS(0x1aca30, 0x6a4)  // vtable slot 9 + inlined help switch
-LOC(260, 398)
+DC_LOC(260, 398)
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
     // DC records one procedure-local save, used in both slider arms.
@@ -629,7 +629,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
 // proves bool firstUpdate; the lowered CodeView byte is not a byte contract.
 DC_ADDRESS(0x160ce8, 0xa8)
 MAC_ADDRESS(0x1ad0d4, 0x12c)
-LOC(667, 32)
+DC_LOC(667, 32)
 void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
 {
     message msg;

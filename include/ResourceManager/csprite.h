@@ -119,14 +119,14 @@ public:
     // CSprite.h:145. DrawWallAt inlines this DC header accessor at its
     // archer site.
     DC_ADDRESS(0x01f148, 0x2c)
-    LOC(145, 1)
+    DC_LOC(145, 1)
     int GetWidth() const { return Width; }
 
     // The adjacent size accessor is inlined throughout drawing's
     // hex-targeted spell animation; Dreamcast retains out-of-line copies of
     // both accessors.
     DC_ADDRESS(0x01f174, 0x2c)
-    LOC(146, 1)
+    DC_LOC(146, 1)
     int GetHeight() const { return Height; }
     void clear();
     void AllocateSeq(int seqnum, int numFrames);
@@ -160,28 +160,28 @@ public:
     // CSprite.h:148-151. The Dreamcast image carries out-of-line copies;
     // inlined in the remote caller.
     DC_ADDRESS(0x04cb9c, 0x44)
-    LOC(148, 1)
+    DC_LOC(148, 1)
     int GetCroppedX(int seq, int frame) const
     {
         return s[seq]->f[frame]->GetCroppedX();
     }
 
     DC_ADDRESS(0x04cbe0, 0x44)
-    LOC(149, 1)
+    DC_LOC(149, 1)
     int GetCroppedY(int seq, int frame) const
     {
         return s[seq]->f[frame]->GetCroppedY();
     }
 
     DC_ADDRESS(0x04cc24, 0x44)
-    LOC(150, 1)
+    DC_LOC(150, 1)
     int GetCroppedWidth(int seq, int frame) const
     {
         return s[seq]->f[frame]->GetCroppedWidth();
     }
 
     DC_ADDRESS(0x087350, 0x44)
-    LOC(151, 1)
+    DC_LOC(151, 1)
     int GetCroppedHeight(int seq, int frame) const
     {
         return s[seq]->f[frame]->GetCroppedHeight();
@@ -196,14 +196,14 @@ public:
     // DC CSprite.h:154 proves this non-const header accessor.
     // Inlined in Complete's dispose frame loop.
     DC_ADDRESS(0x122ba8, 0xe)
-    LOC(154, 1)
+    DC_LOC(154, 1)
     CSpriteFrame* GetFrame(int seqnum, int framenum)
     {
         return s[seqnum]->f[framenum];
     }
 
     DC_ADDRESS(0x122bb8, 0x18)
-    LOC(157, 4)
+    DC_LOC(157, 4)
     static void SetPixelFormat(unsigned int rmask, unsigned int gmask, unsigned int bmask)
     {
         CSpriteFrame::SetPixelFormat(rmask, gmask, bmask);
@@ -281,7 +281,7 @@ public:
 
     // Inlined in ResetPalette.
     DC_ADDRESS(0x0744e4, 0x64)
-    LOC(259, 8)
+    DC_LOC(259, 8)
     void SetPalette(TPalette16& pal)
     {
         if (p)
@@ -316,13 +316,13 @@ public:
 
     // Original GetPalette24, CSprite.h:284.
     DC_ADDRESS(0x057dbc, 0x24)
-    LOC(284, 1)
+    DC_LOC(284, 1)
     TPalette24& GetPalette24() { return *p24; }
 
     // Complete keeps the sprite resident; inlined twice in UpdateRadar.
     // DC's removed reload/cache guard is absent.
     DC_ADDRESS(0x01f1a0, 0x3c)
-    LOC(287, 1)
+    DC_LOC(287, 1)
     unsigned short GetPaletteColor(unsigned char index) const
     {
         return p->Palette[index];
@@ -334,7 +334,7 @@ public:
     // expression. The preceding DC SpriteDataReload guard belongs to its
     // removed cache fields.
     DC_ADDRESS(0x01f1dc, 0x58)
-    LOC(293, 1)
+    DC_LOC(293, 1)
     int GetNumFrames(int seqnum) const
     {
         return IsValidSeq(seqnum) ? s[seqnum]->numFrames : 0;
@@ -343,7 +343,7 @@ public:
     // The attack-frame chooser uses this header boundary rather than reading
     // numSequences/validSeqMask directly.
     DC_ADDRESS(0x01f234, 0x32)
-    LOC(294, 1)
+    DC_LOC(294, 1)
     int IsValidSeq(int seqnum) const
     {
         return seqnum < numSequences && validSeqMask[seqnum];
@@ -351,7 +351,7 @@ public:
 
     VA(0x004f0050, 0x47)  // COMDAT owner (kb.obj emits ?Draw@CSprite@@QBEXHHHHHHPAVBitmap16Bit@@HHEE@Z), body in csprite.h
     DC_ADDRESS(0x01f268, 0xbc)
-    LOC(324, 3)
+    DC_LOC(324, 3)
     void Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
               Bitmap16Bit* dst, int dx, int dy, bool hflip,
               bool tblit) const
@@ -363,7 +363,7 @@ public:
 
     // CSprite.h:342 header wrapper (DC retains its own copy); inlined in remote.
     DC_ADDRESS(0x087394, 0xa4)
-    LOC(342, 3)
+    DC_LOC(342, 3)
     void DrawCreature(int seqnum, int framenum, int sx, int sy, int sw,
                       int sh, Bitmap16Bit* dst, int dx, int dy,
                       bool hflip, unsigned short outcolor) const
@@ -373,7 +373,7 @@ public:
     }
 
     DC_ADDRESS(0x087438, 0xa4)
-    LOC(348, 3)
+    DC_LOC(348, 3)
     void DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy, int sw,
         int sh, Bitmap16Bit* dst, int dx, int dy, bool hflip,
         unsigned short outcolor) const
@@ -386,7 +386,7 @@ public:
     // DC CSprite.h:355 calls all four Bitmap16Bit accessors before the
     // raw-map overload.
     DC_ADDRESS(0x01f324, 0xa4)
-    LOC(354, 3)
+    DC_LOC(354, 3)
     void DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
                     Bitmap16Bit* dst, int dx, int dy, bool hflip) const
     {
@@ -395,7 +395,7 @@ public:
     }
 
     DC_ADDRESS(0x01f3c8, 0xb8)
-    LOC(360, 3)
+    DC_LOC(360, 3)
     void DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw, int sh,
                             Bitmap16Bit* dst, int dx, int dy,
                             unsigned short outcolor, bool hflip) const
@@ -406,7 +406,7 @@ public:
     }
 
     DC_ADDRESS(0x01f480, 0xa4)
-    LOC(372, 3)
+    DC_LOC(372, 3)
     void DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                           Bitmap16Bit* dst, int dx, int dy,
                           bool hflip) const
@@ -417,7 +417,7 @@ public:
 
     // CSprite.h:378..381: bitmap DrawPointer facade.
     DC_ADDRESS(0x0d9f98, 0x80)
-    LOC(378, 4)
+    DC_LOC(378, 4)
     void DrawPointer(int framenum, Bitmap16Bit* dst, int dx, int dy,
                      bool hflip) const
     {
@@ -428,7 +428,7 @@ public:
     // Header wrapper (DC CSprite.h:385); inlined at KeyAccel's four call
     // sites.
     DC_ADDRESS(0x01f524, 0xa4)
-    LOC(385, 4)
+    DC_LOC(385, 4)
     void DrawInterface(int framenum, int sx, int sy, int sw, int sh,
                        Bitmap16Bit* dst, int dx, int dy,
                        bool hflip) const
@@ -439,7 +439,7 @@ public:
 
     // DC CSprite.h:393 forwards through the same four bitmap accessors.
     DC_ADDRESS(0x01f5c8, 0xb8)
-    LOC(392, 3)
+    DC_LOC(392, 3)
     void DrawTile(int tilenum, int sx, int sy, int sw, int sh,
                   Bitmap16Bit* dst, int dx, int dy, bool hflip,
                   bool vflip) const
@@ -450,7 +450,7 @@ public:
     }
 
     DC_ADDRESS(0x01f680, 0xb8)
-    LOC(404, 3)
+    DC_LOC(404, 3)
     void DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                         Bitmap16Bit* dst, int dx, int dy,
                         bool hFlipped, bool vFlipped) const
@@ -460,7 +460,7 @@ public:
     }
 
     DC_ADDRESS(0x01f738, 0xb8)
-    LOC(421, 3)
+    DC_LOC(421, 3)
     void DrawShroudTile(int tilenum, int sx, int sy, int sw, int sh,
                         Bitmap16Bit* dst, int dx, int dy,
                         bool hflip, bool vflip) const
@@ -472,7 +472,7 @@ public:
     // Header wrapper (DC CSprite.h:426), inlined in advmgr before the
     // raw-map overload above.
     DC_ADDRESS(0x01f7f0, 0xb4)
-    LOC(426, 3)
+    DC_LOC(426, 3)
     void DrawHero(int seqnum, int framenum, int sx, int sy, int sw, int sh,
                   Bitmap16Bit* dst, int dx, int dy, bool hflip) const
     {
@@ -483,7 +483,7 @@ public:
     // DC publics at 0x1f8a4 and 0x72d98 encode _N for hflip in both
     // DrawHeroShadow overloads; T_UCHAR debug lowering is not source uchar.
     DC_ADDRESS(0x01f8a4, 0xb4)
-    LOC(432, 3)
+    DC_LOC(432, 3)
     void DrawHeroShadow(int seqnum, int framenum, int sx, int sy, int sw,
                         int sh, Bitmap16Bit* dst, int dx, int dy,
                         bool hflip) const
@@ -513,7 +513,7 @@ public:
     // CSprite::DrawCreature with color zero, bypassing the older raw-map
     // DrawCombatHero overload.
     DC_ADDRESS(0x0874dc, 0xa0)
-    LOC(444, 3)
+    DC_LOC(444, 3)
     void DrawCombatHero(int seqnum, int framenum, int sx, int sy, int sw,
                         int sh, Bitmap16Bit* dst, int dx, int dy,
                         bool hflip) const
@@ -527,7 +527,7 @@ public:
     // bitmap forwarding boundary. The public suffix HH_N1@Z proves both
     // Boolean parameters; its four bitmap accessors remain source calls.
     DC_ADDRESS(0x08757c, 0xa4)
-    LOC(450, 3)
+    DC_LOC(450, 3)
     void DrawSpellEffect(int seqnum, int framenum, int sx, int sy, int sw,
                          int sh, Bitmap16Bit* dst, int dx, int dy,
                          bool hflip, bool alpha) const

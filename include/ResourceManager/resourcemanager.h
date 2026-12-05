@@ -70,7 +70,7 @@ resource* GetFromCache(const char* name);
 // destructor keeps only the member virtual calls), so their bodies are
 // visible here.
 DC_ADDRESS(0x122530, 0x90)
-LOC(2141, 52)  // resourcemanager.cpp
+DC_LOC(2141, 52)  // resourcemanager.cpp
 inline void Dispose(resource* kill) { kill->dispose(); }
 
 // Original: ResourceManager::Dispose(sample*).
@@ -80,7 +80,7 @@ inline void Dispose(resource* kill) { kill->dispose(); }
 // visibility and inline linkage are inferred for Complete, not a DC-proven
 // explicit qualifier (all three DC overload flags are zero).
 DC_ADDRESS(0x1225c0, 0x1c)
-LOC(2196, 5)  // resourcemanager.cpp
+DC_LOC(2196, 5)  // resourcemanager.cpp
 inline void Dispose(sample* sam)
 {
     if (sam)
@@ -88,14 +88,14 @@ inline void Dispose(sample* sam)
 }
 
 DC_ADDRESS(0x1225dc, 0xf6)
-LOC(2204, 73)  // resourcemanager.cpp
+DC_LOC(2204, 73)  // resourcemanager.cpp
 inline void Dispose(CSprite* kill) { kill->dispose(); }
 
 // Older DC resourcemanager.cpp:2280 had the cache sweep.
 // Complete has no cache-sweep work in the selection teardown; the original
 // call stays, with the empty helper visible across translation units.
 DC_ADDRESS(0x1226d4, 0x1d6)
-LOC(2280, 71)  // resourcemanager.cpp
+DC_LOC(2280, 71)  // resourcemanager.cpp
 inline void del_Spr_from_Cache() {}
 
 LODFile* PointToSpriteResource(const char* name);

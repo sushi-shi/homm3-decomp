@@ -32,9 +32,9 @@ class SpanTest(unittest.TestCase):
         self.assertEqual(loc.source_name("c:\\wcedreamcast\\inc\\x.h"), "x.h")
 
     def test_header_owner_gets_a_trailing_comment(self):
-        self.assertEqual(loc.loc_text(SPANS[0x400], "src/Game/misc.cpp"), "LOC(70, 1)  // terrain.h")
-        self.assertEqual(loc.loc_text(SPANS[0x400], "include/Game/terrain.h"), "LOC(70, 1)")
-        self.assertEqual(loc.loc_text(SPANS[0x100], "src/Game/MISC.CPP"), "LOC(58, 10)")
+        self.assertEqual(loc.loc_text(SPANS[0x400], "src/Game/misc.cpp"), "DC_LOC(70, 1)  // terrain.h")
+        self.assertEqual(loc.loc_text(SPANS[0x400], "include/Game/terrain.h"), "DC_LOC(70, 1)")
+        self.assertEqual(loc.loc_text(SPANS[0x100], "src/Game/MISC.CPP"), "DC_LOC(58, 10)")
 
 
 class InsertTest(unittest.TestCase):
@@ -42,7 +42,7 @@ class InsertTest(unittest.TestCase):
         text = "VA(0x0050b230, 0x28)\nDC_ADDRESS(0x100, 0x3c)\nMAC_ADDRESS(0x1, 0x6c)\nint Random();\n"
         new, report = rewrite(text)
         self.assertEqual(new, "VA(0x0050b230, 0x28)\nDC_ADDRESS(0x100, 0x3c)\n"
-                              "MAC_ADDRESS(0x1, 0x6c)\nLOC(58, 10)\nint Random();\n")
+                              "MAC_ADDRESS(0x1, 0x6c)\nDC_LOC(58, 10)\nint Random();\n")
         self.assertEqual((report.claims, report.inserted), (1, 1))
         self.assertEqual(len(report.findings), 1)
         again, report = rewrite(new)
@@ -50,31 +50,31 @@ class InsertTest(unittest.TestCase):
 
     def test_indentation_follows_the_claim(self):
         new, _ = rewrite("struct S {\n    DC_ADDRESS(0x500, 0x4)\n    void f() {}\n};\n")
-        self.assertIn("\n    DC_ADDRESS(0x500, 0x4)\n    LOC(784, 8)\n", new)
+        self.assertIn("\n    DC_ADDRESS(0x500, 0x4)\n    DC_LOC(784, 8)\n", new)
 
     def test_stale_and_misplaced_loc_are_rewritten(self):
-        text = "LOC(1, 1)\nDC_ADDRESS(0x100, 0x3c)\nLOC(57, 10)\nint Random();\n"
+        text = "DC_LOC(1, 1)\nDC_ADDRESS(0x100, 0x3c)\nDC_LOC(57, 10)\nint Random();\n"
         new, report = rewrite(text)
-        self.assertEqual(new, "DC_ADDRESS(0x100, 0x3c)\nLOC(58, 10)\nint Random();\n")
+        self.assertEqual(new, "DC_ADDRESS(0x100, 0x3c)\nDC_LOC(58, 10)\nint Random();\n")
         self.assertEqual((report.updated, report.removed), (1, 1))
 
     def test_identical_positions_share_one_loc(self):
         text = "DC_ADDRESS(0x400, 0x28)\nDC_ADDRESS(0x401, 0x28)\nvoid f() {}\n"
         new, _ = rewrite(text, "include/Game/terrain.h")
-        self.assertEqual(new, "DC_ADDRESS(0x400, 0x28)\nDC_ADDRESS(0x401, 0x28)\nLOC(70, 1)\nvoid f() {}\n")
+        self.assertEqual(new, "DC_ADDRESS(0x400, 0x28)\nDC_ADDRESS(0x401, 0x28)\nDC_LOC(70, 1)\nvoid f() {}\n")
 
     def test_different_positions_each_get_one(self):
         text = "DC_ADDRESS(0x100, 0x3c)\nDC_ADDRESS(0x200, 0xb4)\nvoid f() {}\n"
         new, _ = rewrite(text)
         self.assertEqual(new, "DC_ADDRESS(0x100, 0x3c)\nDC_ADDRESS(0x200, 0xb4)\n"
-                              "LOC(58, 10)\nLOC(151, 17)\nvoid f() {}\n")
+                              "DC_LOC(58, 10)\nDC_LOC(151, 17)\nvoid f() {}\n")
 
     def test_loc_before_another_claim_moves_last(self):
-        text = ("VA(0x0050b230, 0x28)\nDC_ADDRESS(0x100, 0x3c)\nLOC(58, 10)\n"
+        text = ("VA(0x0050b230, 0x28)\nDC_ADDRESS(0x100, 0x3c)\nDC_LOC(58, 10)\n"
                 "MAC_ADDRESS(0x1, 0x6c)\nVA_AT(h3maped, 0x2, 0x3)\nint Random();\n")
         new, report = rewrite(text)
         self.assertEqual(new, "VA(0x0050b230, 0x28)\nDC_ADDRESS(0x100, 0x3c)\n"
-                              "MAC_ADDRESS(0x1, 0x6c)\nVA_AT(h3maped, 0x2, 0x3)\nLOC(58, 10)\n"
+                              "MAC_ADDRESS(0x1, 0x6c)\nVA_AT(h3maped, 0x2, 0x3)\nDC_LOC(58, 10)\n"
                               "int Random();\n")
         self.assertEqual(len(report.findings), 1)
         self.assertIn("last line", report.findings[0])
@@ -84,7 +84,7 @@ class InsertTest(unittest.TestCase):
         text = ("// first\nDC_ADDRESS(0x400, 0x28)\n// second emission\n"
                 "DC_ADDRESS(0x401, 0x28)\nvoid f() {}\n")
         new, _ = rewrite(text, "include/Game/terrain.h")
-        self.assertEqual(new, text.replace("void f", "LOC(70, 1)\nvoid f"))
+        self.assertEqual(new, text.replace("void f", "DC_LOC(70, 1)\nvoid f"))
 
     def test_unknown_offset_and_comments_are_ignored(self):
         text = "// DC_ADDRESS(0x100, 0x3c)\nDC_ADDRESS(0x999, 0x4)\nvoid f() {}\n"
@@ -95,7 +95,7 @@ class CommentTest(unittest.TestCase):
     def test_bare_path_comment_is_replaced(self):
         text = "// E:\\gamedcs\\misc.cpp:151\nDC_ADDRESS(0x200, 0xb4)\nvoid GenerateUniqueSystemID()\n{\n}\n"
         new, report = rewrite(text)
-        self.assertEqual(new, "DC_ADDRESS(0x200, 0xb4)\nLOC(151, 17)\nvoid GenerateUniqueSystemID()\n{\n}\n")
+        self.assertEqual(new, "DC_ADDRESS(0x200, 0xb4)\nDC_LOC(151, 17)\nvoid GenerateUniqueSystemID()\n{\n}\n")
         self.assertEqual(report.comments, {("path", "removed"): 1})
 
     def test_range_and_same_original_are_replaced(self):
@@ -127,7 +127,7 @@ class CommentTest(unittest.TestCase):
                 "    void MarkOut(int n) {}\n};\n")
         new, report = rewrite(text)
         self.assertNotIn("Original", new)
-        self.assertIn("    DC_ADDRESS(0x300, 0x40)\n    LOC(884, 7)\n", new)
+        self.assertIn("    DC_ADDRESS(0x300, 0x40)\n    DC_LOC(884, 7)\n", new)
         self.assertEqual(report.comments, {("original", "removed"): 1})
 
     def test_original_qualified_definition_is_dropped(self):
@@ -229,3 +229,16 @@ class GapTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StubMarkerTest(unittest.TestCase):
+    def test_a_dreamcast_stub_is_marked(self):
+        stub = loc.Span(0x10dc, "adventuremapwindow.obj", "TAdventureMapWindow::DoHeroKnob",
+                        "E:\\gamedcs\\adventuremapwindow.cpp", 805, 2, (805, 806), stub=True)
+        self.assertEqual(loc.loc_text(stub, "src/Game/adventuremapwindow.cpp"),
+                         "DC_LOC(805, 2)  // DC stub")
+
+    def test_a_stub_in_another_file_names_both(self):
+        stub = loc.Span(0x10, "army.obj", "f", "E:\\gamedcs\\terrain.h", 70, 1, (70,), stub=True)
+        self.assertEqual(loc.loc_text(stub, "src/Game/army.cpp"),
+                         "DC_LOC(70, 1)  // terrain.h, DC stub")

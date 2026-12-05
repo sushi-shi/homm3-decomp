@@ -35,7 +35,7 @@ DATA(0x00699634) static TLevelUpWindow* g_levelUpWindow;
 VA(0x004f8880, 0xE7E)
 DC_ADDRESS(0x0e8344, 0x8e8)
 MAC_ADDRESS(0x119b74, 0x1280)
-LOC(48, 108)
+DC_LOC(48, 108)
 TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
                                int first_choice, int second_choice)
     : CAdvPopup(205, 65, 385, 470,
@@ -173,7 +173,7 @@ VA_COMPGEN(0x004f9700, 0x21, SCALAR_DELETING_DTOR, TLevelUpWindow)
 VA(0x004f9730, 0x4E)
 DC_ADDRESS(0x0e8c2c, 0x38)
 MAC_ADDRESS(0x11adf4, 0x68)
-LOC(159, 3)
+DC_LOC(159, 3)
 TLevelUpWindow::~TLevelUpWindow()
 {
     delete_widgets();
@@ -182,7 +182,7 @@ TLevelUpWindow::~TLevelUpWindow()
 VA(0x004f9780, 0x440)
 DC_ADDRESS(0x0e8c64, 0x3f4)
 MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder
-LOC(170, 154)
+DC_LOC(170, 154)
 int TLevelUpWindow::WindowHandler(message& msg)
 {
     // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.

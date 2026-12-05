@@ -28,7 +28,7 @@ const int g_saveVersionBoatFieldsAbsent = 0x1c;
 // sites.
 DC_ADDRESS(0x08c624, 0x34)
 MAC_ADDRESS(0x0bef5c, 0x1c)
-LOC(36, 3)
+DC_LOC(36, 3)
 type_event_record::type_event_record()
 {
     m_playerId = giCurPlayer;
@@ -41,7 +41,7 @@ VA_COMPGEN(0x0049a5b0, 0x23, SCALAR_DELETING_DTOR, type_event_record)
 VA(0x0049a5e0, 0x1D)
 DC_ADDRESS(0x08c678, 0x1e)
 MAC_ADDRESS(0x0befc0, 0x48)
-LOC(51, 2)
+DC_LOC(51, 2)
 bool type_event_record::load(TAbstractFile* infile, int version)
 {
     return infile->read(&m_playerId, 1) == 1;
@@ -50,7 +50,7 @@ bool type_event_record::load(TAbstractFile* infile, int version)
 VA(0x0049a600, 0x1D)
 DC_ADDRESS(0x08c698, 0x1e)
 MAC_ADDRESS(0x0bf008, 0x48)
-LOC(60, 2)
+DC_LOC(60, 2)
 bool type_event_record::save(TAbstractFile* outfile)
 {
     return outfile->write(&m_playerId, 1) == 1;
@@ -61,7 +61,7 @@ bool type_event_record::save(TAbstractFile* outfile)
 // saved seat at the latter call; each replay passes m_playerId.
 DC_ADDRESS(0x08c6b8, 0x50)
 MAC_ADDRESS(0x0bf050, 0xa8)
-LOC(65, 11)
+DC_LOC(65, 11)
 static void set_player(char new_player)
 {
     if (giCurPlayer != new_player) {
@@ -76,7 +76,7 @@ static void set_player(char new_player)
 // The retail base slot is the shared empty `ret 4` body.
 DC_ADDRESS(0x08c708, 0x4)
 MAC_ADDRESS(0x0bf0f8, 0x4)
-LOC(81, 2)
+DC_LOC(81, 2)  // DC stub
 void type_event_record::replay(bool draw)
 {
 }
@@ -84,7 +84,7 @@ void type_event_record::replay(bool draw)
 // The retail base slot is the shared empty body.
 DC_ADDRESS(0x08c70c, 0x4)
 MAC_ADDRESS(0x0bf0fc, 0x4)
-LOC(88, 2)
+DC_LOC(88, 2)  // DC stub
 void type_event_record::undo()
 {
 }
@@ -94,7 +94,7 @@ void type_event_record::undo()
 // through type_obscuring_object::get_location.
 DC_ADDRESS(0x08c710, 0xae)
 MAC_ADDRESS(0x0bf100, 0xa8)
-LOC(96, 7)
+DC_LOC(96, 7)
 type_record_move_hero::type_record_move_hero(hero* _hero,
                                              char _direction,
                                              type_point _destination)
@@ -115,7 +115,7 @@ MAC_COMPGEN_ADDRESS(0x0bf660, 0x60, SCALAR_DELETING_DTOR, type_record_move_hero)
 VA(0x0049a650, 0x27)
 DC_ADDRESS(0x08c7c0, 0x26)
 MAC_ADDRESS(0x0bf1a8, 0x48)
-LOC(108, 2)
+DC_LOC(108, 2)
 type_event_record* type_record_move_hero::create()
 {
     return new type_record_move_hero();
@@ -124,7 +124,7 @@ type_event_record* type_record_move_hero::create()
 VA(0x0049a680, 0x6)
 DC_ADDRESS(0x08c7e8, 0x4)
 MAC_ADDRESS(0x0bf1f0, 0x8)
-LOC(116, 2)
+DC_LOC(116, 2)  // DC stub
 type_event_record_type type_record_move_hero::get_type() const
 {
     return const_record_move_hero;
@@ -133,7 +133,7 @@ type_event_record_type type_record_move_hero::get_type() const
 VA(0x0049a690, 0xB1)
 DC_ADDRESS(0x08c7ec, 0xce)
 MAC_ADDRESS(0x0bf1f8, 0x148)
-LOC(124, 14)
+DC_LOC(124, 14)
 bool type_record_move_hero::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -153,7 +153,7 @@ bool type_record_move_hero::load(TAbstractFile* infile, int version)
 VA(0x0049a750, 0x63)
 DC_ADDRESS(0x08c8bc, 0x60)
 MAC_ADDRESS(0x0bf340, 0xe4)
-LOC(145, 9)
+DC_LOC(145, 9)
 bool type_record_move_hero::save(TAbstractFile* outfile)
 {
     int heroId = m_currentHero->id;
@@ -168,7 +168,7 @@ bool type_record_move_hero::save(TAbstractFile* outfile)
 VA(0x0049a7c0, 0x144)
 DC_ADDRESS(0x08c91c, 0xce)
 MAC_ADDRESS(0x0bf424, 0x15c)
-LOC(161, 20)
+DC_LOC(161, 20)
 void type_record_move_hero::replay(bool draw)
 {
     set_player(m_playerId);
@@ -196,7 +196,7 @@ void type_record_move_hero::replay(bool draw)
 VA(0x0049a910, 0x65)
 DC_ADDRESS(0x08c9ec, 0x66)
 MAC_ADDRESS(0x0bf580, 0x9c)  // anchor-vtable
-LOC(186, 12)
+DC_LOC(186, 12)
 void type_record_move_hero::undo()
 {
     unsigned char wasOnMap = m_currentHero->is_on_map();
@@ -214,7 +214,7 @@ void type_record_move_hero::undo()
 // type_record_move_hero's assignments.
 DC_ADDRESS(0x08ca54, 0x70)
 MAC_ADDRESS(0x0bf61c, 0x44)
-LOC(204, 2)
+DC_LOC(204, 2)
 type_record_teleport::type_record_teleport(hero* _hero,
                                            type_point _destination)
     : type_record_move_hero(_hero, _hero->facing, _destination)
@@ -224,7 +224,7 @@ type_record_teleport::type_record_teleport(hero* _hero,
 VA(0x0049a980, 0x27)
 DC_ADDRESS(0x08cac4, 0x26)
 MAC_ADDRESS(0x0bf6c0, 0x50)
-LOC(211, 2)
+DC_LOC(211, 2)
 type_event_record* type_record_teleport::create()
 {
     return new type_record_teleport();
@@ -238,7 +238,7 @@ MAC_COMPGEN_ADDRESS(0x0c347c, 0x6c, IMPLICIT_DTOR, type_record_teleport)
 VA(0x0049a9b0, 0x6)
 DC_ADDRESS(0x08caec, 0x4)
 MAC_ADDRESS(0x0bf710, 0x8)
-LOC(219, 2)
+DC_LOC(219, 2)  // DC stub
 type_event_record_type type_record_teleport::get_type() const
 {
     return const_record_teleport;
@@ -247,7 +247,7 @@ type_event_record_type type_record_teleport::get_type() const
 VA(0x0049a9c0, 0x7B)
 DC_ADDRESS(0x08caf0, 0x3c)
 MAC_ADDRESS(0x0bf718, 0x60)
-LOC(227, 5)
+DC_LOC(227, 5)
 void type_record_teleport::replay(bool draw)
 {
     set_player(m_playerId);
@@ -260,7 +260,7 @@ void type_record_teleport::replay(bool draw)
 // preserves this definition site and the field order.
 DC_ADDRESS(0x08cb2c, 0x5c)
 MAC_ADDRESS(0x0bf778, 0x78)
-LOC(237, 5)
+DC_LOC(237, 5)
 type_record_claim_mine::type_record_claim_mine(long _id,
                                                char _owner)
 {
@@ -272,7 +272,7 @@ type_record_claim_mine::type_record_claim_mine(long _id,
 // The retail slot folds to the shared `mov eax,3; ret` body.
 DC_ADDRESS(0x08cbb0, 0x4)
 MAC_ADDRESS(0x0bf838, 0x8)
-LOC(255, 2)
+DC_LOC(255, 2)  // DC stub
 type_event_record_type type_record_claim_mine::get_type() const
 {
     return const_record_claim_mine;
@@ -286,7 +286,7 @@ MAC_COMPGEN_ADDRESS(0x0bfb54, 0x60, IMPLICIT_DTOR, type_record_claim_mine)
 VA(0x0049aa40, 0x27)
 DC_ADDRESS(0x08cb88, 0x26)
 MAC_ADDRESS(0x0bf7f0, 0x48)
-LOC(247, 2)
+DC_LOC(247, 2)
 type_event_record* type_record_claim_mine::create()
 {
     return new type_record_claim_mine();
@@ -295,7 +295,7 @@ type_event_record* type_record_claim_mine::create()
 VA(0x0049aa70, 0x71)
 DC_ADDRESS(0x08cbb4, 0x66)
 MAC_ADDRESS(0x0bf840, 0xec)
-LOC(263, 9)
+DC_LOC(263, 9)
 bool type_record_claim_mine::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -311,7 +311,7 @@ bool type_record_claim_mine::load(TAbstractFile* infile, int version)
 VA(0x0049aaf0, 0x4A)
 DC_ADDRESS(0x08cc1c, 0x4e)
 MAC_ADDRESS(0x0bf92c, 0xbc)
-LOC(279, 6)
+DC_LOC(279, 6)
 bool type_record_claim_mine::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
@@ -324,7 +324,7 @@ bool type_record_claim_mine::save(TAbstractFile* outfile)
 VA(0x0049ab40, 0x74)
 DC_ADDRESS(0x08cc6c, 0x6c)
 MAC_ADDRESS(0x0bf9e8, 0xc4)
-LOC(292, 15)
+DC_LOC(292, 15)
 void type_record_claim_mine::replay(bool draw)
 {
     gpGame->ClaimMine(m_id, m_newOwner, const_recorded_action);
@@ -341,7 +341,7 @@ void type_record_claim_mine::replay(bool draw)
 VA(0x0049abc0, 0x19)
 DC_ADDRESS(0x08ccd8, 0x24)
 MAC_ADDRESS(0x0bfaac, 0x24)
-LOC(312, 4)
+DC_LOC(312, 4)
 void type_record_claim_mine::undo()
 {
     gpGame->GetMine(m_id)->playerOwner = m_oldOwner;
@@ -350,7 +350,7 @@ void type_record_claim_mine::undo()
 VA(0x0049abe0, 0x7)
 DC_ADDRESS(0x08c658, 0x20)
 MAC_ADDRESS(0x0bef78, 0x48)
-LOC(44, 2)
+DC_LOC(44, 2)
 type_event_record::~type_event_record()
 {
 }
@@ -361,7 +361,7 @@ type_event_record::~type_event_record()
 // old_owner coming from gpGame->towns.
 DC_ADDRESS(0x08ccfc, 0x60)
 MAC_ADDRESS(0x0bfad0, 0x84)
-LOC(321, 5)
+DC_LOC(321, 5)
 type_record_claim_town::type_record_claim_town(long _id,
                                                char _new_owner)
     : type_record_claim_mine()
@@ -375,7 +375,7 @@ type_record_claim_town::type_record_claim_town(long _id,
 // folds to the shared `mov eax,4; ret` body.
 DC_ADDRESS(0x08cd84, 0x54)
 MAC_ADDRESS(0x0bfc04, 0x8)
-LOC(339, 2)
+DC_LOC(339, 2)
 type_event_record_type type_record_claim_town::get_type() const
 {
     return const_record_claim_town;
@@ -389,7 +389,7 @@ MAC_COMPGEN_ADDRESS(0x0c3410, 0x6c, IMPLICIT_DTOR, type_record_claim_town)
 VA(0x0049abf0, 0x27)
 DC_ADDRESS(0x08cd5c, 0x26)
 MAC_ADDRESS(0x0bfbb4, 0x50)
-LOC(331, 2)
+DC_LOC(331, 2)
 type_event_record* type_record_claim_town::create()
 {
     return new type_record_claim_town();
@@ -398,7 +398,7 @@ type_event_record* type_record_claim_town::create()
 VA(0x0049ac20, 0x7E)
 DC_ADDRESS(0x08cdd8, 0x70)
 MAC_ADDRESS(0x0bfc0c, 0xac)
-LOC(347, 15)
+DC_LOC(347, 15)
 void type_record_claim_town::replay(bool draw)
 {
     gpGame->townPool[m_id].playerOwner = m_newOwner;
@@ -415,7 +415,7 @@ void type_record_claim_town::replay(bool draw)
 VA(0x0049aca0, 0x1D)
 DC_ADDRESS(0x08ce48, 0x2a)
 MAC_ADDRESS(0x0bfcb8, 0x28)
-LOC(367, 4)
+DC_LOC(367, 4)
 void type_record_claim_town::undo()
 {
     gpGame->townPool[m_id].playerOwner = m_oldOwner;
@@ -441,7 +441,7 @@ type_record_hide_boat::type_record_hide_boat(boat* currentBoat,
 VA(0x0049acc0, 0x27)
 DC_ADDRESS(0x08ceb0, 0x26)
 MAC_ADDRESS(0x0bfd60, 0x48)
-LOC(384, 2)
+DC_LOC(384, 2)
 type_event_record* type_record_hide_boat::create()
 {
     return new type_record_hide_boat();
@@ -455,7 +455,7 @@ MAC_COMPGEN_ADDRESS(0x0c01dc, 0x60, IMPLICIT_DTOR, type_record_hide_boat)
 VA(0x0049acf0, 0x6)
 DC_ADDRESS(0x08ced8, 0x4)
 MAC_ADDRESS(0x0bfda8, 0x8)
-LOC(392, 2)
+DC_LOC(392, 2)  // DC stub
 type_event_record_type type_record_hide_boat::get_type() const
 {
     return const_record_hide_boat;
@@ -464,7 +464,7 @@ type_event_record_type type_record_hide_boat::get_type() const
 VA(0x0049ad00, 0xE7)
 DC_ADDRESS(0x08cedc, 0x4e)
 MAC_ADDRESS(0x0bfdb0, 0x1c0)  // MAC_ABSTRACTION_FROM(tokens1:9dd849be89a9,45.0893): the only change since this checkpoint is the bool return that retail's _N mangling proves (b7ae6bcb4, was unsigned char); CW normalizes and spills the bool result differently.
-LOC(400, 9)
+DC_LOC(400, 9)
 bool type_record_hide_boat::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -491,7 +491,7 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
 VA(0x0049adf0, 0x8A)
 DC_ADDRESS(0x08cf2c, 0x36)
 MAC_ADDRESS(0x0bff70, 0x11c)
-LOC(415, 5)
+DC_LOC(415, 5)
 bool type_record_hide_boat::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
@@ -507,7 +507,7 @@ bool type_record_hide_boat::save(TAbstractFile* outfile)
 VA(0x0049ae80, 0x44)
 DC_ADDRESS(0x08cf64, 0x2e)
 MAC_ADDRESS(0x0c008c, 0x78)
-LOC(427, 8)
+DC_LOC(427, 8)
 void type_record_hide_boat::replay(bool draw)
 {
     m_currentBoat->occupied = m_occupied;
@@ -525,7 +525,7 @@ void type_record_hide_boat::replay(bool draw)
 VA(0x0049aed0, 0x23)
 DC_ADDRESS(0x08cf94, 0x12)
 MAC_ADDRESS(0x0c0104, 0x44)
-LOC(440, 3)
+DC_LOC(440, 3)
 void type_record_hide_boat::undo()
 {
     m_currentBoat->occupied = m_previousOccupied;
@@ -536,7 +536,7 @@ void type_record_hide_boat::undo()
 // DC line 450 calls type_obscuring_object::get_location.
 DC_ADDRESS(0x08cfa8, 0x9a)
 MAC_ADDRESS(0x0c0148, 0x94)
-LOC(449, 4)
+DC_LOC(449, 4)
 inline type_record_show_boat::type_record_show_boat(boat* _current_boat,
                                                     type_point _location)
     : type_record_hide_boat(_current_boat, 0,
@@ -554,7 +554,7 @@ MAC_COMPGEN_ADDRESS(0x0c33a4, 0x6c, IMPLICIT_DTOR, type_record_show_boat)
 VA(0x0049af00, 0x27)
 DC_ADDRESS(0x08d044, 0x26)
 MAC_ADDRESS(0x0c023c, 0x50)
-LOC(458, 2)
+DC_LOC(458, 2)
 type_event_record* type_record_show_boat::create()
 {
     return new type_record_show_boat();
@@ -563,7 +563,7 @@ type_event_record* type_record_show_boat::create()
 VA(0x0049af30, 0x6)
 DC_ADDRESS(0x08d06c, 0x4)
 MAC_ADDRESS(0x0c028c, 0x8)
-LOC(466, 2)
+DC_LOC(466, 2)  // DC stub
 type_event_record_type type_record_show_boat::get_type() const
 {
     return const_record_show_boat;
@@ -572,7 +572,7 @@ type_event_record_type type_record_show_boat::get_type() const
 VA(0x0049af40, 0x51)
 DC_ADDRESS(0x08d070, 0xa0)
 MAC_ADDRESS(0x0c0294, 0xa8)
-LOC(474, 7)
+DC_LOC(474, 7)
 bool type_record_show_boat::load(TAbstractFile* infile, int version)
 {
     if (!type_record_hide_boat::load(infile, version))
@@ -587,7 +587,7 @@ bool type_record_show_boat::load(TAbstractFile* infile, int version)
 VA(0x0049afa0, 0x9F)
 DC_ADDRESS(0x08d110, 0x3a)
 MAC_ADDRESS(0x0c033c, 0x88)
-LOC(488, 5)
+DC_LOC(488, 5)
 bool type_record_show_boat::save(TAbstractFile* outfile)
 {
     type_record_hide_boat::save(outfile);
@@ -600,7 +600,7 @@ bool type_record_show_boat::save(TAbstractFile* outfile)
 VA(0x0049b040, 0xB5)
 DC_ADDRESS(0x08d14c, 0x8a)
 MAC_ADDRESS(0x0c03c4, 0xf8)
-LOC(500, 15)
+DC_LOC(500, 15)
 void type_record_show_boat::replay(bool draw)
 {
     m_currentBoat->occupied = m_occupied;
@@ -618,7 +618,7 @@ void type_record_show_boat::replay(bool draw)
 VA(0x0049b100, 0x4E)
 DC_ADDRESS(0x08d1d8, 0x46)
 MAC_ADDRESS(0x0c04bc, 0x78)
-LOC(520, 7)
+DC_LOC(520, 7)
 void type_record_show_boat::undo()
 {
     m_currentBoat->occupied = m_previousOccupied;
@@ -631,7 +631,7 @@ void type_record_show_boat::undo()
 // DC cpp:533 defaults m_location before the line-534 assignment.
 DC_ADDRESS(0x08d220, 0x70)
 MAC_ADDRESS(0x0c0534, 0x74)
-LOC(533, 6)
+DC_LOC(533, 6)
 type_record_erase::type_record_erase(type_point _location,
                                             long _object_id,
                                             unsigned long _extra_info,
@@ -646,7 +646,7 @@ type_record_erase::type_record_erase(type_point _location,
 VA(0x0049b150, 0x27)
 DC_ADDRESS(0x08d290, 0x26)
 MAC_ADDRESS(0x0c05a8, 0x48)
-LOC(544, 2)
+DC_LOC(544, 2)
 type_event_record* type_record_erase::create()
 {
     return new type_record_erase();
@@ -660,7 +660,7 @@ MAC_COMPGEN_ADDRESS(0x0c3344, 0x60, IMPLICIT_DTOR, type_record_erase)
 VA(0x0049b180, 0x6)
 DC_ADDRESS(0x08d2b8, 0x4)
 MAC_ADDRESS(0x0c05f0, 0x8)
-LOC(552, 2)
+DC_LOC(552, 2)  // DC stub
 type_event_record_type type_record_erase::get_type() const
 {
     return const_record_erase;
@@ -669,7 +669,7 @@ type_event_record_type type_record_erase::get_type() const
 VA(0x0049b190, 0x8B)
 DC_ADDRESS(0x08d2bc, 0x7a)
 MAC_ADDRESS(0x0c05f8, 0x118)
-LOC(560, 11)
+DC_LOC(560, 11)
 bool type_record_erase::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -687,7 +687,7 @@ bool type_record_erase::load(TAbstractFile* infile, int version)
 VA(0x0049b220, 0x57)
 DC_ADDRESS(0x08d338, 0x90)
 MAC_ADDRESS(0x0c0710, 0xd8)
-LOC(578, 7)
+DC_LOC(578, 7)
 bool type_record_erase::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
@@ -701,7 +701,7 @@ bool type_record_erase::save(TAbstractFile* outfile)
 VA(0x0049b280, 0xEA)
 DC_ADDRESS(0x08d3c8, 0xa4)
 MAC_ADDRESS(0x0c07e8, 0x144)
-LOC(592, 17)
+DC_LOC(592, 17)
 void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->get_cell(m_location);
@@ -718,7 +718,7 @@ void type_record_erase::replay(bool draw)
 VA(0x0049b370, 0x83)
 DC_ADDRESS(0x08d46c, 0x42)
 MAC_ADDRESS(0x0c092c, 0xc0)
-LOC(614, 8)
+DC_LOC(614, 8)
 void type_record_erase::undo()
 {
     gpGame->worldMap.PlaceObject(m_objectId, 0);
@@ -730,7 +730,7 @@ void type_record_erase::undo()
 // The retail slot folds to the shared `mov eax,8; ret` body.
 DC_ADDRESS(0x08d528, 0x4)
 MAC_ADDRESS(0x0c0aa4, 0x8)
-LOC(646, 2)
+DC_LOC(646, 2)  // DC stub
 type_event_record_type type_record_hide_hero::get_type() const
 {
     return const_record_hide_hero;
@@ -756,7 +756,7 @@ inline type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
 VA(0x0049b400, 0x27)
 DC_ADDRESS(0x08d500, 0x26)
 MAC_ADDRESS(0x0c0a5c, 0x48)
-LOC(638, 2)
+DC_LOC(638, 2)
 type_event_record* type_record_hide_hero::create()
 {
     return new type_record_hide_hero();
@@ -765,7 +765,7 @@ type_event_record* type_record_hide_hero::create()
 VA(0x0049b430, 0xC8)
 DC_ADDRESS(0x08d52c, 0x72)
 MAC_ADDRESS(0x0c0aac, 0x150)
-LOC(654, 12)
+DC_LOC(654, 12)
 bool type_record_hide_hero::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -790,7 +790,7 @@ bool type_record_hide_hero::load(TAbstractFile* infile, int version)
 VA(0x0049b500, 0x61)
 DC_ADDRESS(0x08d5a0, 0x4e)
 MAC_ADDRESS(0x0c0bfc, 0xdc)
-LOC(673, 6)
+DC_LOC(673, 6)
 bool type_record_hide_hero::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
@@ -806,7 +806,7 @@ bool type_record_hide_hero::save(TAbstractFile* outfile)
 VA(0x0049b570, 0x102)
 DC_ADDRESS(0x08d5f0, 0x96)
 MAC_ADDRESS(0x0c0cd8, 0x130)
-LOC(687, 20)
+DC_LOC(687, 20)
 void type_record_hide_hero::replay(bool draw)
 {
     set_player(m_playerId);
@@ -836,7 +836,7 @@ void type_record_hide_hero::replay(bool draw)
 VA(0x0049b680, 0x1F)
 DC_ADDRESS(0x08d688, 0x80)
 MAC_ADDRESS(0x0c0e08, 0x44)
-LOC(712, 6)
+DC_LOC(712, 6)
 void type_record_hide_hero::undo()
 {
     m_currentHero->playerOwner = m_prevOwner;
@@ -846,7 +846,7 @@ void type_record_hide_hero::undo()
 
 DC_ADDRESS(0x08d708, 0xb6)
 MAC_ADDRESS(0x0c0e4c, 0xb8)
-LOC(725, 6)
+DC_LOC(725, 6)
 inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
                                                     type_point _location,
                                                     unsigned char _is_boat)
@@ -866,7 +866,7 @@ MAC_COMPGEN_ADDRESS(0x0c32d8, 0x6c, IMPLICIT_DTOR, type_record_show_hero)
 VA(0x0049b6a0, 0x27)
 DC_ADDRESS(0x08d7c0, 0x26)
 MAC_ADDRESS(0x0c0f64, 0x50)
-LOC(736, 2)
+DC_LOC(736, 2)
 type_event_record* type_record_show_hero::create()
 {
     return new type_record_show_hero();
@@ -875,7 +875,7 @@ type_event_record* type_record_show_hero::create()
 // The retail slot folds to the shared `mov eax,9; ret` body.
 DC_ADDRESS(0x08d7e8, 0x4)
 MAC_ADDRESS(0x0c0fb4, 0x8)
-LOC(744, 2)
+DC_LOC(744, 2)  // DC stub
 type_event_record_type type_record_show_hero::get_type() const
 {
     return const_record_show_hero;
@@ -884,7 +884,7 @@ type_event_record_type type_record_show_hero::get_type() const
 VA(0x0049b6d0, 0x85)
 DC_ADDRESS(0x08d7ec, 0x72)
 MAC_ADDRESS(0x0c0fbc, 0x100)
-LOC(752, 11)
+DC_LOC(752, 11)
 bool type_record_show_hero::load(TAbstractFile* infile, int version)
 {
     if (!type_record_hide_hero::load(infile, version))
@@ -902,7 +902,7 @@ bool type_record_show_hero::load(TAbstractFile* infile, int version)
 VA(0x0049b760, 0x95)
 DC_ADDRESS(0x08d860, 0x52)
 MAC_ADDRESS(0x0c10bc, 0xc0)
-LOC(770, 7)
+DC_LOC(770, 7)
 bool type_record_show_hero::save(TAbstractFile* outfile)
 {
     type_record_hide_hero::save(outfile);
@@ -916,7 +916,7 @@ bool type_record_show_hero::save(TAbstractFile* outfile)
 VA(0x0049b800, 0x15E)
 DC_ADDRESS(0x08d8b4, 0x140)
 MAC_ADDRESS(0x0c117c, 0x178)
-LOC(784, 28)
+DC_LOC(784, 28)
 void type_record_show_hero::replay(bool draw)
 {
     set_player(m_playerId);
@@ -945,7 +945,7 @@ void type_record_show_hero::replay(bool draw)
 VA(0x0049b960, 0x9E)
 DC_ADDRESS(0x08d9f4, 0x8c)
 MAC_ADDRESS(0x0c12f4, 0xe0)
-LOC(817, 20)
+DC_LOC(817, 20)
 void type_record_show_hero::undo()
 {
     m_currentHero->restore_cell();
@@ -965,7 +965,7 @@ void type_record_show_hero::undo()
 
 // DC843 stores the requested player at+8, distinct from the base acting-seat byte at+4.
 DC_ADDRESS(0x08da80, 0x40)
-LOC(842, 3)
+DC_LOC(842, 3)
 type_record_player_death::type_record_player_death(char _player_id)
 {
     m_extra = _player_id;
@@ -974,7 +974,7 @@ type_record_player_death::type_record_player_death(char _player_id)
 VA(0x0049ba00, 0x27)
 DC_ADDRESS(0x08dac0, 0x26)
 MAC_ADDRESS(0x0c13d4, 0x48)
-LOC(850, 2)
+DC_LOC(850, 2)
 type_event_record* type_record_player_death::create()
 {
     return new type_record_player_death();
@@ -988,7 +988,7 @@ MAC_COMPGEN_ADDRESS(0x0c3278, 0x60, IMPLICIT_DTOR, type_record_player_death)
 VA(0x0049ba30, 0x6)
 DC_ADDRESS(0x08dae8, 0x4)
 MAC_ADDRESS(0x0c141c, 0x8)
-LOC(858, 2)
+DC_LOC(858, 2)  // DC stub
 type_event_record_type type_record_player_death::get_type() const
 {
     return const_record_player_death;
@@ -997,7 +997,7 @@ type_event_record_type type_record_player_death::get_type() const
 VA(0x0049ba40, 0x3D)
 DC_ADDRESS(0x08daec, 0x3e)
 MAC_ADDRESS(0x0c1424, 0x94)
-LOC(866, 5)
+DC_LOC(866, 5)
 bool type_record_player_death::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -1009,7 +1009,7 @@ bool type_record_player_death::load(TAbstractFile* infile, int version)
 VA(0x0049ba80, 0x30)
 DC_ADDRESS(0x08db2c, 0x68)
 MAC_ADDRESS(0x0c14b8, 0x84)
-LOC(878, 4)
+DC_LOC(878, 4)
 bool type_record_player_death::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
@@ -1020,7 +1020,7 @@ bool type_record_player_death::save(TAbstractFile* outfile)
 VA(0x0049bab0, 0x11A)
 DC_ADDRESS(0x08db94, 0x8a)
 MAC_ADDRESS(0x0c153c, 0xf4)
-LOC(889, 11)
+DC_LOC(889, 11)
 void type_record_player_death::replay(bool draw)
 {
     if (draw) {
@@ -1035,7 +1035,7 @@ void type_record_player_death::replay(bool draw)
 // The player-death undo slot shares the empty base undo body.
 DC_ADDRESS(0x08dc20, 0x4)
 MAC_ADDRESS(0x0c1630, 0x4)
-LOC(905, 2)
+DC_LOC(905, 2)  // DC stub
 void type_record_player_death::undo()
 {
 }
@@ -1049,7 +1049,7 @@ void type_record_player_death::undo()
 // retail has no bytes for it.
 DC_ADDRESS(0x08dc24, 0x8c)
 MAC_ADDRESS(0x0c1634, 0x5c)
-LOC(912, 2)
+DC_LOC(912, 2)
 type_record_shroud::type_record_shroud()
 {
 }
@@ -1069,7 +1069,7 @@ MAC_COMPGEN_ADDRESS(0x0c26d0, 0x7c, IMPLICIT_DTOR, type_record_shroud)
 VA(0x0049bc30, 0x42)
 DC_ADDRESS(0x08dcb0, 0x24)
 MAC_ADDRESS(0x0c1698, 0x40)
-LOC(919, 2)
+DC_LOC(919, 2)
 type_event_record* type_record_shroud::create()
 {
     return new type_record_shroud();
@@ -1078,7 +1078,7 @@ type_event_record* type_record_shroud::create()
 VA(0x0049bc80, 0x6)
 DC_ADDRESS(0x08dcd4, 0x4)
 MAC_ADDRESS(0x0c16d8, 0x8)
-LOC(927, 2)
+DC_LOC(927, 2)  // DC stub
 type_event_record_type type_record_shroud::get_type() const
 {
     return const_record_shroud;
@@ -1087,7 +1087,7 @@ type_event_record_type type_record_shroud::get_type() const
 VA(0x0049bc90, 0x151)
 DC_ADDRESS(0x08dcd8, 0xb0)
 MAC_ADDRESS(0x0c16e0, 0xf4)
-LOC(935, 19)
+DC_LOC(935, 19)
 bool type_record_shroud::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
@@ -1112,7 +1112,7 @@ bool type_record_shroud::load(TAbstractFile* infile, int version)
 VA(0x0049bdf0, 0x66)
 DC_ADDRESS(0x08dd88, 0x62)
 MAC_ADDRESS(0x0c17d4, 0xcc)
-LOC(960, 12)
+DC_LOC(960, 12)
 bool type_record_shroud::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
@@ -1127,7 +1127,7 @@ bool type_record_shroud::save(TAbstractFile* outfile)
 // callers.
 DC_ADDRESS(0x08ddec, 0x84)
 MAC_ADDRESS(0x0c18a0, 0x60)
-LOC(978, 10)
+DC_LOC(978, 10)
 void type_record_shroud::add_change(int x, int y, int z,
                                     short old_value, short new_value)
 {
@@ -1143,7 +1143,7 @@ void type_record_shroud::add_change(int x, int y, int z,
 VA(0x0049be60, 0xBA)
 DC_ADDRESS(0x08de70, 0xf0)
 MAC_ADDRESS(0x0c1900, 0xe4)
-LOC(993, 20)
+DC_LOC(993, 20)
 void type_record_shroud::replay(bool draw)
 {
     unsigned char changed = 0;
@@ -1165,7 +1165,7 @@ void type_record_shroud::replay(bool draw)
 VA(0x0049bf20, 0x6E)
 DC_ADDRESS(0x08df60, 0x7e)
 MAC_ADDRESS(0x0c19e4, 0xa4)
-LOC(1018, 10)
+DC_LOC(1018, 10)
 void type_record_shroud::undo()
 {
     int i = m_changes.size();
@@ -1178,7 +1178,7 @@ void type_record_shroud::undo()
 VA(0x0049bf90, 0x1F1)
 DC_ADDRESS(0x08dfe0, 0x78)
 MAC_ADDRESS(0x0c1a88, 0x124)
-LOC(1034, 10)
+DC_LOC(1034, 10)
 void game::record_claim_mine(long id, long new_owner)
 {
     mine& currentMine = minePool[id];
@@ -1192,7 +1192,7 @@ void game::record_claim_mine(long id, long new_owner)
 VA(0x0049c190, 0x1FE)
 DC_ADDRESS(0x08e058, 0x60)
 MAC_ADDRESS(0x0c1bac, 0x124)
-LOC(1049, 7)
+DC_LOC(1049, 7)
 void game::record_claim_town(long id, long new_owner)
 {
     GetTown(id);
@@ -1204,7 +1204,7 @@ void game::record_claim_town(long id, long new_owner)
 VA(0x0049c390, 0x1C2)
 DC_ADDRESS(0x08e0b8, 0x4e)
 MAC_ADDRESS(0x0c1cd0, 0xec)  // anchor-vtable (constructs 0x63df1c)
-LOC(1061, 5)
+DC_LOC(1061, 5)
 void game::record_erase_object(NewmapCell* cell, type_point point)
 {
     recorded_events.push_back(new type_record_erase(point,
@@ -1219,7 +1219,7 @@ void game::record_erase_object(NewmapCell* cell, type_point point)
 VA(0x0049c560, 0x1B8)
 DC_ADDRESS(0x08e108, 0x3e)
 MAC_ADDRESS(0x0c1dbc, 0xdc)  // anchor-vtable (constructs 0x63deec)
-LOC(1071, 3)
+DC_LOC(1071, 3)
 void game::record_hide_boat(boat* currentBoat, unsigned char occupied,
                             THeroID occupyingHero)
 {
@@ -1230,7 +1230,7 @@ void game::record_hide_boat(boat* currentBoat, unsigned char occupied,
 VA(0x0049c720, 0x1DD)
 DC_ADDRESS(0x08e148, 0x44)
 MAC_ADDRESS(0x0c1e98, 0xdc)
-LOC(1079, 3)
+DC_LOC(1079, 3)
 void game::record_hide_hero(hero* who, char newOwner,
                             unsigned char townGarrison)
 {
@@ -1241,7 +1241,7 @@ void game::record_hide_hero(hero* who, char newOwner,
 VA(0x0049c900, 0x217)
 DC_ADDRESS(0x08e18c, 0x42)
 MAC_ADDRESS(0x0c1f74, 0xe4)
-LOC(1087, 3)
+DC_LOC(1087, 3)
 void game::record_show_boat(boat* current_boat, type_point point)
 {
     recorded_events.push_back(new type_record_show_boat(current_boat, point));
@@ -1250,7 +1250,7 @@ void game::record_show_boat(boat* current_boat, type_point point)
 VA(0x0049cb20, 0x226)
 DC_ADDRESS(0x08e1d0, 0xa0)
 MAC_ADDRESS(0x0c2058, 0xe4)
-LOC(1096, 4)
+DC_LOC(1096, 4)
 void game::record_show_hero(hero* who, signed char owner, type_point point,
                             unsigned char reset)
 {
@@ -1261,7 +1261,7 @@ void game::record_show_hero(hero* who, signed char owner, type_point point,
 VA(0x0049cd50, 0x1FA)
 DC_ADDRESS(0x08e270, 0x4a)
 MAC_ADDRESS(0x0c213c, 0xf4)
-LOC(1106, 4)
+DC_LOC(1106, 4)
 void game::record_move(hero* current_hero, int direction, type_point destination)
 {
     recorded_events.push_back(new type_record_move_hero(current_hero, direction,
@@ -1272,7 +1272,7 @@ void game::record_move(hero* current_hero, int direction, type_point destination
 // out-of-line recorder here. DC1116 constructs the typed record and calls
 // push_back.
 DC_ADDRESS(0x08e2bc, 0x3c)
-LOC(1115, 3)
+DC_LOC(1115, 3)
 void game::record_player_death(char player_id)
 {
     recorded_events.push_back(new type_record_player_death(player_id));
@@ -1281,7 +1281,7 @@ void game::record_player_death(char player_id)
 VA(0x0049cf50, 0x20B)
 DC_ADDRESS(0x08e2f8, 0x42)
 MAC_ADDRESS(0x0c2230, 0xe4)
-LOC(1123, 3)
+DC_LOC(1123, 3)
 void game::record_teleport(hero* current_hero, type_point destination)
 {
     recorded_events.push_back(new type_record_teleport(current_hero, destination));
@@ -1293,7 +1293,7 @@ void game::record_teleport(hero* current_hero, type_point destination)
 VA(0x0049d160, 0x268)
 DC_ADDRESS(0x08e33c, 0x210)
 MAC_ADDRESS(0x0c2314, 0x3bc)  // anchor-global (0x63df7c + GetMapExtraPtr)
-LOC(1136, 44)
+DC_LOC(1136, 44)
 void game::SetVisibility(const int startX, const int startY, const int z,
                          const int whichPlayer,
                          int range, unsigned char remote_move)
@@ -1346,7 +1346,7 @@ void game::SetVisibility(const int startX, const int startY, const int z,
 VA(0x0049d3d0, 0x260)
 DC_ADDRESS(0x08e54c, 0x1e4)
 MAC_ADDRESS(0x0c274c, 0x39c)  // anchor-global (0x63df7c + GetMapExtraPtr)
-LOC(1189, 45)
+DC_LOC(1189, 45)
 void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
                            int range)
 {
@@ -1389,7 +1389,7 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
 VA(0x0049d630, 0x8C)
 DC_ADDRESS(0x08e730, 0x4a)
 MAC_ADDRESS(0x0c2ae8, 0x90)
-LOC(1239, 7)
+DC_LOC(1239, 7)
 void game::clear_event_records()
 {
     int i = recorded_events.size();
@@ -1401,7 +1401,7 @@ void game::clear_event_records()
 VA(0x0049d6c0, 0xD3)
 DC_ADDRESS(0x08e77c, 0xb2)
 MAC_ADDRESS(0x0c2b78, 0x12c)
-LOC(1251, 26)
+DC_LOC(1251, 26)
 void game::clear_event_records(char player_id)
 {
     int i = 0;
@@ -1419,7 +1419,7 @@ void game::clear_event_records(char player_id)
 VA(0x0049d7a0, 0x2C1)
 DC_ADDRESS(0x08e830, 0x258)
 MAC_ADDRESS(0x0c2ca4, 0x2f4)
-LOC(1282, 80)
+DC_LOC(1282, 80)
 void game::play_recorded_events()
 {
     int savedPlayer = giCurPlayer;
@@ -1495,7 +1495,7 @@ void game::play_recorded_events()
 VA(0x0049da70, 0x41)
 DC_ADDRESS(0x08ea88, 0x46)
 MAC_ADDRESS(0x0c2f98, 0x50)
-LOC(1367, 6)
+DC_LOC(1367, 6)
 bool game::replay_available() const
 {
     for (unsigned i = 0; i < recorded_events.size(); ++i) {
@@ -1508,7 +1508,7 @@ bool game::replay_available() const
 VA(0x0049dac0, 0x19C)
 DC_ADDRESS(0x08ead0, 0xf4)
 MAC_ADDRESS(0x0c2fe8, 0x19c)
-LOC(1380, 40)
+DC_LOC(1380, 40)
 bool game::load_recorded_events(TAbstractFile* infile, int version)
 {
     // The record factory table (Dreamcast's local static), retail .data
@@ -1555,7 +1555,7 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
 VA(0x0049dc60, 0x8C)
 DC_ADDRESS(0x08ebc4, 0x98)
 MAC_ADDRESS(0x0c3184, 0xf4)
-LOC(1426, 15)
+DC_LOC(1426, 15)
 bool game::save_recorded_events(TAbstractFile* outfile)
 {
     long count = recorded_events.size();

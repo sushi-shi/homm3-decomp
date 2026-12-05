@@ -54,7 +54,7 @@ inline int classifyTownAlignment(int townType)
 // (docs/vc6/inliner.md).
 VA(0x00440100, 0x3E)  // two-register /Gr ABI + trait lookup
 DC_ADDRESS(0x01ef94, 0x5c)
-LOC(296, 12)
+DC_LOC(296, 12)
 inline const char* GetArmyName(int type, int count)
 {
     if (type < 0 || type > g_creatureTypeLast) {
@@ -83,7 +83,7 @@ inline const char* GetArmyName(int type, int count)
 // have no such fallback; their two loops supply valid dwelling indices.
 // Complete's behavior for an invalid dwelling index remains unproven.
 DC_ADDRESS(0x0718dc, 0x20)
-LOC(202, 6)  // creaturetype.cpp
+DC_LOC(202, 6)  // creaturetype.cpp
 inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
 {
     assert(townType != eTownNeutral);

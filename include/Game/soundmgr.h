@@ -124,7 +124,7 @@ public:
     // the three DeleteCriticalSection calls on +0x90 / +0xa8 / +0xc0 in that
     // order. Non-virtual: the vftable has only baseManager's three slots.
     DC_ADDRESS(0x0e6ebc, 0x38)
-    LOC(124, 8)
+    DC_LOC(124, 8)
     ~soundManager()
     {
         DeleteCriticalSection(&section_sound_call);

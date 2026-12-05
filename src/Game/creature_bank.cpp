@@ -28,13 +28,13 @@ const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_ban
 // Mac array-construction descriptor at TOC-0x75bc names this member ctor.
 DC_ADDRESS(0x07152c, 0x1c)
 MAC_ADDRESS(0x089fe4, 0x30)
-LOC(25, 1)
+DC_LOC(25, 1)
 type_creature_bank_level::type_creature_bank_level() {}
 
 VA(0x0047aad0, 0x5E)
 DC_ADDRESS(0x0714e0, 0x34)
 MAC_ADDRESS(0x089f90, 0x54)
-LOC(25, 1)
+DC_LOC(25, 1)
 type_creature_bank_traits::type_creature_bank_traits()
 {
 }
@@ -44,7 +44,7 @@ type_creature_bank_traits::type_creature_bank_traits()
 // initialize_creature_bank_traits.
 DC_ADDRESS(0x070fe0, 0x14a)
 MAC_ADDRESS(0x0893bc, 0x19c)
-LOC(32, 30)
+DC_LOC(32, 30)
 static void initialize_creature_bank_level(type_creature_bank_level& traits,
                                        const std::vector<char*>& resource)
 {
@@ -78,7 +78,7 @@ static void initialize_creature_bank_level(type_creature_bank_level& traits,
 VA(0x0047ab30, 0x254)
 DC_ADDRESS(0x07112c, 0xec)
 MAC_ADDRESS(0x089558, 0x1ac)
-LOC(67, 75)
+DC_LOC(67, 75)
 bool initialize_creature_bank_traits()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
@@ -149,7 +149,7 @@ bool initialize_creature_bank_traits()
 // slot being split and is carried across the whole run.
 DC_ADDRESS(0x071218, 0xb8)
 MAC_ADDRESS(0x089704, 0x9c)
-LOC(146, 16)
+DC_LOC(146, 16)
 static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
 {
     long freeSlot = slot;
@@ -182,7 +182,7 @@ static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
 VA(0x0047ad90, 0x36E)
 DC_ADDRESS(0x0712d0, 0x210)
 MAC_ADDRESS(0x0897a0, 0x348)
-LOC(166, 61)
+DC_LOC(166, 61)
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type)
 {

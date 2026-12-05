@@ -367,7 +367,7 @@ public:
         VA(0x0045a950, 0x3F)
         DC_ADDRESS(0x05ac3c, 0x44)
         MAC_ADDRESS(0x067194, 0x80)  // retained retail body
-        LOC(234, 13)
+        DC_LOC(234, 13)
         TPlayerSlotAttributes()
         {
             CanBeHuman = 0;
@@ -468,7 +468,7 @@ public:
     VA(0x0045a7a0, 0x1A3)
     DC_ADDRESS(0x05ac80, 0x70)
     MAC_ADDRESS(0x067648, 0x104)  // retained retail body
-    LOC(287, 22)
+    DC_LOC(287, 22)
     NewSMapHeader()
     {
         iVersion = 0;
@@ -488,7 +488,7 @@ public:
     // containers, so it is memberwise where DC game.h:312 used memcpy. DC
     // lines 314/315 preserve the two string operator= boundaries.
     DC_ADDRESS(0x14741c, 0x50)
-    LOC(311, 6)
+    DC_LOC(311, 6)
     void AssignData(CMapHeaderData* pData, char* sName, char* sDesc)
     {
         static_cast<CMapHeaderData&>(*this) = *pData;
@@ -509,7 +509,7 @@ public:
     // DC clears its 13-byte name array at +0x55; Complete's record holds a
     // std::string and both spell bitsets.
     DC_ADDRESS(0x0f4af0, 0x48)
-    LOC(377, 4)
+    DC_LOC(377, 4)
     TownExtra() {}
     int m_objRef;
     char playerOwner;
@@ -573,7 +573,7 @@ public:
     // Dreamcast's generator-event xref records three calls to get_owner;
     // inlined in retail.
     DC_ADDRESS(0x01feac, 0xe)
-    LOC(419, 3)
+    DC_LOC(419, 3)
     inline long get_owner() const { return playerOwner; }
     // Raw DC publics for load/save return bool (QAA_N); Complete ports the file argument.
     bool load(TAbstractFile* infile);
@@ -614,7 +614,7 @@ public:
     unsigned char mapZ;
 
     DC_ADDRESS(0x0bce00, 0x52)
-    LOC(458, 2)
+    DC_LOC(458, 2)
     mine()
         : playerOwner(-1), type(-1), is_abandoned(0)
     {
@@ -650,7 +650,7 @@ public:
     VA(0x0045ac20, 0xD2)
     DC_ADDRESS(0x05ad18, 0xb8)
     MAC_ADDRESS(0x067430, 0x168)  // retained retail body
-    LOC(546, 23)
+    DC_LOC(546, 23)
     SGameSetupOptions()
     {
         for (int i = 0; i < kNumPlayers; ++i) {
@@ -730,7 +730,7 @@ public:
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > signText;
 
     DC_ADDRESS(0x0bce54, 0x28)
-    LOC(578, 1)
+    DC_LOC(578, 1)
     Sign() : hasText(0) {}
 };
 SIZE(Sign, 0x14);
@@ -1427,7 +1427,7 @@ public:
     // Dreamcast's public symbol is `?OnSameTeam@game@@QBA_NHH@Z`: bool.
     VA(0x005296d0, 0x37)  // hd-crossbuild + anchor-callee x3
     DC_ADDRESS(0x01febc, 0x40)
-    LOC(785, 10)
+    DC_LOC(785, 10)
     bool OnSameTeam(int player1, int player2) const
     {
         if (player1 < 0 || player2 < 0)
@@ -1473,7 +1473,7 @@ public:
     VA(0x0042b9e0, 0x45)
     DC_ADDRESS(0x037f64, 0x58)
     MAC_ADDRESS(0x02d3e4, 0x94)  // guarded team scan + named IsHuman callee
-    LOC(839, 12)
+    DC_LOC(839, 12)
     bool IsHumanTeam(int teamNum) const
     {
         if (teamNum >= 0) {
@@ -1490,7 +1490,7 @@ public:
     // boundary, a wrapper over IsHumanTeam. The DC public
     // ?IsComputerTeam@game@@QBA_NH@Z proves bool.
     DC_ADDRESS(0x0bce7c, 0x38)
-    LOC(856, 7)
+    DC_LOC(856, 7)
     inline bool IsComputerTeam(int teamNum) const
     {
         if (teamNum < 0)
@@ -1500,7 +1500,7 @@ public:
 
     VA(0x004a5960, 0x16)  // exact selected events.obj COMDAT
     DC_ADDRESS(0x037fbc, 0x1c)
-    LOC(865, 8)
+    DC_LOC(865, 8)
     int GetTeam(int playerNum) const
     {
         if (playerNum < 0)
@@ -1511,7 +1511,7 @@ public:
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
     // and its nested GetTeam; both are inlined there.
     DC_ADDRESS(0x08f270, 0x58)
-    LOC(877, 16)
+    DC_LOC(877, 16)
     unsigned char GetTeamMask(int playerNum) const
     {
         unsigned char mask = 0;
@@ -1529,7 +1529,7 @@ public:
     // TTownGateWindow's constructor.
     DC_ADDRESS(0x169c0c, 0x54)
     MAC_ADDRESS(0x1b840c, 0x138)
-    LOC(897, 16)
+    DC_LOC(897, 16)
     unsigned char GetNumAllies(int playerNum) const
     {
         unsigned char numAllies = 0;
@@ -1552,7 +1552,7 @@ public:
     // advmgr.h supplies its definition, retaining the attested parameter
     // domain even in this include order.
     DC_ADDRESS(0x09ca1c, 0x68)
-    LOC(917, 12)
+    DC_LOC(917, 12)
     void SetInfoFlag(enum GlobalInfoFlags flag, const int playerNum)
     {
         if (playerNum < 0 || playerNum >= kNumPlayers)
@@ -1568,7 +1568,7 @@ public:
     // proves bool; a signed [0,8) player guard and the byte bitset at
     // +0x4e344.
     DC_ADDRESS(0x01fefc, 0x44)
-    LOC(933, 7)
+    DC_LOC(933, 7)
     bool GetInfoFlag(enum GlobalInfoFlags flag, const int playerNum) const
     {
         if (playerNum < 0 || playerNum >= kNumPlayers)
@@ -1601,7 +1601,7 @@ public:
     // Original Game.h:973/974/979 separates the null and valid return paths.
     VA(0x004317d0, 0x26)  // hd-crossbuild + exact body/callers x15
     DC_ADDRESS(0x002eb0, 0x24)
-    LOC(972, 8)
+    DC_LOC(972, 8)
     hero* GetHero(int which)
     {
         if (which == -1)
@@ -1627,7 +1627,7 @@ public:
     // DC retains GetCurrHeroId inside this helper, and GetCurrTownId inside
     // GetCurrTown.
     DC_ADDRESS(0x002ed4, 0x44)
-    LOC(991, 1)
+    DC_LOC(991, 1)
     hero* GetCurrHero()
     {
         if (GetCurrHeroId() != -1)
@@ -1637,7 +1637,7 @@ public:
 
     // DC-attested inline Game.h member, inlined in CheckCastSpell.
     DC_ADDRESS(0x002f18, 0xc)
-    LOC(992, 1)
+    DC_LOC(992, 1)
     int GetCurrHeroId()
     {
         return gpCurPlayer->m_currHeroId;
@@ -1645,7 +1645,7 @@ public:
 
     VA(0x0042ba30, 0x24)  // hd-crossbuild + exact body/callers x5
     DC_ADDRESS(0x002f24, 0x28)
-    LOC(1016, 3)
+    DC_LOC(1016, 3)
     town* GetTown(int which)
     {
         if (which == -1)
@@ -1656,11 +1656,11 @@ public:
     // The const overload indexes directly; the non-const overload above
     // separately handles the -1 sentinel.
     DC_ADDRESS(0x169c60, 0x1c)
-    LOC(1022, 1)
+    DC_LOC(1022, 1)
     const town* GetTown(int which) const { return &townPool[which]; }
 
     DC_ADDRESS(0x01ff40, 0x58)
-    LOC(1023, 1)
+    DC_LOC(1023, 1)
     town* GetCurrTown()
     {
         if (GetCurrTownId() != -1)
@@ -1669,7 +1669,7 @@ public:
     }
 
     DC_ADDRESS(0x01ff98, 0x14)
-    LOC(1024, 1)
+    DC_LOC(1024, 1)
     int GetCurrTownId() { return gpCurPlayer->currTown; }
     bool TownAlreadyBuiltOn(int id) const;
 
@@ -1677,25 +1677,25 @@ public:
     // retains the const GetTown overload, which indexes without the
     // non-const overload's -1 sentinel check.
     DC_ADDRESS(0x169c7c, 0x1c)
-    LOC(1027, 1)
+    DC_LOC(1027, 1)
     const char* GetTownName(int iTownId) const
     {
         return GetTown(iTownId)->cName.c_str();
     }
 
     DC_ADDRESS(0x09ca84, 0x1c)
-    LOC(1036, 1)
+    DC_LOC(1036, 1)
     mine* GetMine(int which) { return &minePool[which]; }
 
     // Game.h:1056; inlined in DispatchEvent and philai's value_of_garrison.
     DC_ADDRESS(0x01ffac, 0x30)
-    LOC(1056, 1)
+    DC_LOC(1056, 1)
     garrison* GetGarrison(int which) { return &garrisonPool[which]; }
 
     // DC `game::GetBoat`, declared inline in Game.h; inlined at the map-cell
     // call sites.
     DC_ADDRESS(0x01ffdc, 0x30)
-    LOC(1070, 1)
+    DC_LOC(1070, 1)
     boat* GetBoat(int which)
     {
         return &boatPool[which];
@@ -1711,7 +1711,7 @@ public:
     // DC Game.h:1197; inlined at both cheat loops (the map's byte flag plus
     // one).
     DC_ADDRESS(0x002f4c, 0x1c)
-    LOC(1197, 1)
+    DC_LOC(1197, 1)
     int GetNumMapLevels() { return worldMap.GetNumLevels(); }
     void ShowScenInfo();
 
@@ -1863,7 +1863,7 @@ void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
-LOC(1344, 22)
+DC_LOC(1344, 22)
 inline int SavedGameHeader::Load(TAbstractFile* infile)
 {
     std::string openedName;
@@ -1941,7 +1941,7 @@ inline int SavedGameHeader::Load(TAbstractFile* infile)
 // calls are GetTeam followed by IsHumanTeam; this wrapper takes a player,
 // not a team. No standalone Windows VA is claimed for the wrapper.
 DC_ADDRESS(0x037fd8, 0x28)
-LOC(1370, 2)
+DC_LOC(1370, 2)
 inline bool game::is_human_ally(int player_number) const
 {
     return IsHumanTeam(GetTeam(player_number));
@@ -1964,7 +1964,7 @@ inline int game::getAlignment(int creature) const
 // ?get_alignment@game@@QBA?AW4TTownType@@H@Z proves the const member,
 // player-id parameter and town-type result.
 DC_ADDRESS(0x02000c, 0x58)
-LOC(1375, 3)
+DC_LOC(1375, 3)
 inline TTownType game::get_alignment(int player_id) const
 {
     return player_id >= 0
@@ -1975,7 +1975,7 @@ inline TTownType game::get_alignment(int player_id) const
 // inlines it.
 VA(0x0042ed80, 0x4D)  // anchor-global
 DC_ADDRESS(0x038000, 0x3c)
-LOC(1380, 2)
+DC_LOC(1380, 2)
 inline NewmapCell* game::get_cell(type_point point)
 {
     return worldMap.cell(point.x, point.y, point.z);
@@ -1985,28 +1985,28 @@ inline NewmapCell* game::get_cell(type_point point)
 // DC and Mac completeCurrentMap preserve day + (week - 1) * 7 +
 // (month - 1) * 28 before the signed-short return.
 DC_ADDRESS(0x0bd05c, 0x44)
-LOC(1390, 3)
+DC_LOC(1390, 3)
 inline short game::get_current_turn() const
 {
     return day + (week - 1) * 7 + (month - 1) * 28;
 }
 
 DC_ADDRESS(0x12ca94, 0x14)
-LOC(1395, 2)
+DC_LOC(1395, 2)
 inline const std::vector<type_point>& game::get_liths(long color) const
 {
     return two_way_liths[color];
 }
 
 DC_ADDRESS(0x12caa8, 0x14)
-LOC(1400, 2)
+DC_LOC(1400, 2)
 inline const std::vector<type_point>& game::get_lith_exits(long color) const
 {
     return lith_exits[color];
 }
 
 DC_ADDRESS(0x12cabc, 0xc)
-LOC(1405, 2)
+DC_LOC(1405, 2)
 inline const std::vector<type_point>& game::get_whirlpools() const
 {
     return whirlpools;
@@ -2015,7 +2015,7 @@ inline const std::vector<type_point>& game::get_whirlpools() const
 // Dreamcast Game.h:1410 names this ordinary inline query; ai_player.obj
 // retains a copy and THallWindow inlines it.
 DC_ADDRESS(0x03803c, 0x28)
-LOC(1410, 2)
+DC_LOC(1410, 2)
 inline bool game::TownAlreadyBuiltOn(int id) const
 {
     return townPool[id].builtThisTurn != 0;
@@ -2048,11 +2048,11 @@ public:
     TCheatCode();
 
     DC_ADDRESS(0x002f68, 0x1c)
-    LOC(1423, 4)
+    DC_LOC(1423, 4)
     TCheatCode(const char* _code) { encode(_code); }
 
     DC_ADDRESS(0x002f84, 0x1c)
-    LOC(1429, 2)
+    DC_LOC(1429, 2)
     bool compare(const char* arg) const
     {
         return strcmpi(code, arg) == 0;
@@ -2070,7 +2070,7 @@ SIZE(TCheatCode, 200);
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)
-LOC(1439, 14)
+DC_LOC(1439, 14)
 inline void TCheatCode::encode(const char* _code)
 {
     int i;

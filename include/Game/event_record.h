@@ -57,7 +57,7 @@ public:
     virtual void undo();
 
     DC_ADDRESS(0x08ec5c, 0x4)
-    LOC(64, 2)
+    DC_LOC(64, 2)  // DC stub
     char get_player_id() const { return m_playerId; }
 
     signed char m_playerId;  // +0x04
@@ -82,7 +82,7 @@ public:
     type_record_move_hero(hero* who, char _direction, type_point _destination);
 
     DC_ADDRESS(0x08ec60, 0x6c)
-    LOC(85, 1)
+    DC_LOC(85, 1)
     type_record_move_hero() {}
 
     hero* m_currentHero;          // +0x08
@@ -103,7 +103,7 @@ public:
     type_record_teleport(hero* who, type_point _destination);
 
     DC_ADDRESS(0x08ed18, 0x3c)
-    LOC(108, 1)
+    DC_LOC(108, 1)
     type_record_teleport() {}
 
     static type_event_record* create();
@@ -126,7 +126,7 @@ public:
     type_record_claim_mine(long _id, char _owner);
 
     DC_ADDRESS(0x08eda0, 0x3c)
-    LOC(128, 1)
+    DC_LOC(128, 1)
     type_record_claim_mine() {}
 
     int m_id;                 // +0x08
@@ -141,7 +141,7 @@ public:
     type_record_claim_town(long _id, char _new_owner);
 
     DC_ADDRESS(0x08ee28, 0x3c)
-    LOC(149, 1)
+    DC_LOC(149, 1)
     type_record_claim_town() {}
 
     static type_event_record* create();
@@ -170,7 +170,7 @@ public:
                           THeroID occupyingHero);
 
     DC_ADDRESS(0x08eeb0, 0x3c)
-    LOC(169, 1)
+    DC_LOC(169, 1)
     type_record_hide_boat() {}
 
     boat* m_currentBoat;      // +0x08
@@ -200,7 +200,7 @@ public:
     type_record_show_boat(boat* _current_boat, type_point _location);
 
     DC_ADDRESS(0x08ef38, 0x6c)
-    LOC(190, 1)
+    DC_LOC(190, 1)
     type_record_show_boat() {}
 
     type_point m_location;           // +0x18 - replay destination
@@ -222,7 +222,7 @@ public:
                       unsigned long _extra_info, long _object_index);
 
     DC_ADDRESS(0x08eff0, 0x54)
-    LOC(214, 1)
+    DC_LOC(214, 1)
     type_record_erase() {}
 
     type_point m_location;         // +0x08
@@ -247,7 +247,7 @@ public:
                           unsigned char townGarrison);
 
     DC_ADDRESS(0x08f090, 0x3c)
-    LOC(238, 1)
+    DC_LOC(238, 1)
     type_record_hide_hero() {}
 
     hero* m_currentHero;          // +0x08
@@ -271,7 +271,7 @@ public:
                           unsigned char _is_boat);
 
     DC_ADDRESS(0x08f118, 0x6c)
-    LOC(262, 1)
+    DC_LOC(262, 1)
     type_record_show_hero() {}
 
     type_point m_location;          // +0x10 - replay destination
@@ -289,7 +289,7 @@ public:
     virtual void replay(bool draw) OVERRIDE;
 
     DC_ADDRESS(0x08f1d0, 0x3c)
-    LOC(286, 1)
+    DC_LOC(286, 1)
     type_record_player_death() {}
     type_record_player_death(char _player_id);
     virtual void undo() OVERRIDE;
@@ -325,7 +325,7 @@ public:
     void add_change(int x, int y, int z, short old_value, short new_value);
 
     DC_ADDRESS(0x08f258, 0x18)
-    LOC(319, 2)
+    DC_LOC(319, 2)
     long get_change_count() const { return m_changes.size(); }
 
     std::vector<type_shroud_change> m_changes;  // +0x08 (allocator at +0x08)

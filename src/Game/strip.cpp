@@ -21,7 +21,7 @@
 VA(0x005a9d20, 0x57)
 DC_ADDRESS(0x158880, 0x62)
 MAC_ADDRESS(0x19af44, 0x6c)
-LOC(53, 13)
+DC_LOC(53, 13)
 strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
              long new_owner, hero* new_hero, armyGroup* groupToDraw,
              int firstId, unsigned char update, heroWindow* inWin)
@@ -41,7 +41,7 @@ strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
 
 DC_ADDRESS(0x1588e4, 0x4)
 MAC_ADDRESS(0x19afb0, 0x40)
-LOC(70, 2)
+DC_LOC(70, 2)  // DC stub
 strip::~strip()
 {
 }
@@ -49,7 +49,7 @@ strip::~strip()
 VA(0x005a9d80, 0x30)
 DC_ADDRESS(0x1588e8, 0x28)
 MAC_ADDRESS(0x19aff0, 0x50)
-LOC(75, 4)
+DC_LOC(75, 4)
 void strip::Draw(TCreatureType divide_creature)
 {
     DrawIcons(1, divide_creature);
@@ -61,7 +61,7 @@ void strip::Draw(TCreatureType divide_creature)
 VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
-LOC(81, 41)
+DC_LOC(81, 41)
 void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
 {
     int i;
@@ -94,7 +94,7 @@ void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
 // DC125 constructs message, 126 sets its id; inlined in DrawIcons.
 DC_ADDRESS(0x158a00, 0x80)
 MAC_ADDRESS(0x19b19c, 0xa8)
-LOC(124, 13)
+DC_LOC(124, 13)
 void strip::DrawNumber(int i)
 {
     message msg;
@@ -114,7 +114,7 @@ void strip::DrawNumber(int i)
 VA(0x005aa060, 0x1CE)
 DC_ADDRESS(0x158a80, 0x180)
 MAC_ADDRESS(0x19b244, 0x24c)  // linkorder + body: akHeroTraits[frame] portrait via WIDGET_SET_IMAGE, owner widgets 100/122/123 (pos==0) and 124/125;
-LOC(139, 80)
+DC_LOC(139, 80)
 void strip::DrawOwner(int frame)
 {
     message msg;
@@ -182,7 +182,7 @@ void strip::DrawOwner(int frame)
 VA(0x005aa230, 0xEE)
 DC_ADDRESS(0x158c00, 0xba)
 MAC_ADDRESS(0x19b490, 0x13c)
-LOC(221, 30)
+DC_LOC(221, 30)
 void strip::DrawMonster(int i, int frame)
 {
     message msg;
@@ -222,7 +222,7 @@ void strip::DrawMonster(int i, int frame)
 // zero for the owner's selector widget.
 DC_ADDRESS(0x158cbc, 0x78)
 MAC_ADDRESS(0x19b5cc, 0xac)
-LOC(253, 23)
+DC_LOC(253, 23)
 void strip::DrawSelector(int i)
 {
     message msg;

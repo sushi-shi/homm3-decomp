@@ -27,7 +27,7 @@ DATA(0x00694f90) static TCombatOptionsWindow* g_combatOptionsWindow;
 VA(0x0046e3b0, 0x1320)
 DC_ADDRESS(0x066c48, 0xd64)
 MAC_ADDRESS(0x07b3b0, 0x2068)
-LOC(60, 112)
+DC_LOC(60, 112)
 TCombatOptionsWindow::TCombatOptionsWindow()
     : heroWindow(159, 84, 481, 431,
                  SAVEBACK | DROP_SHADOW)
@@ -222,7 +222,7 @@ VA_COMPGEN(0x0046f6d0, 0x21, SCALAR_DELETING_DTOR, TCombatOptionsWindow)
 VA(0x0046f700, 0x75)
 DC_ADDRESS(0x0679ac, 0x68)
 MAC_ADDRESS(0x07d418, 0xb4)
-LOC(180, 5)
+DC_LOC(180, 5)
 TCombatOptionsWindow::~TCombatOptionsWindow()
 {
     g_combatOptionsWindow = NULL;
@@ -235,7 +235,7 @@ TCombatOptionsWindow::~TCombatOptionsWindow()
 // Inlined into CombatOptionsWindowHandler.
 DC_ADDRESS(0x067a14, 0x2c)
 MAC_ADDRESS(0x07d4cc, 0x40)
-LOC(194, 9)
+DC_LOC(194, 9)
 int TCombatOptionsWindow::convertID2HelpID(int id) const
 {
     if (id == DIALOG_RETURN_OK)
@@ -250,7 +250,7 @@ static void UpdateCombatOptions(int bFirstUpdate);
 VA(0x0046f780, 0x28)
 DC_ADDRESS(0x067a40, 0x38)
 MAC_ADDRESS(0x07d50c, 0x60)
-LOC(214, 9)
+DC_LOC(214, 9)
 void TCombatOptionsWindow::DoModal()
 {
     bPrefsChanged = 0;
@@ -265,7 +265,7 @@ void TCombatOptionsWindow::DoModal()
 // loops.
 DC_ADDRESS(0x067a78, 0x52)
 MAC_ADDRESS(0x07d56c, 0x78)
-LOC(230, 6)
+DC_LOC(230, 6)
 void TCombatOptionsWindow::HighlightCombatSpeed()
 {
     for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
@@ -277,7 +277,7 @@ void TCombatOptionsWindow::HighlightCombatSpeed()
 
 DC_ADDRESS(0x067acc, 0x22)
 MAC_ADDRESS(0x07d5e4, 0x34)
-LOC(243, 3)
+DC_LOC(243, 3)
 void TCombatOptionsWindow::HighlightGrid()
 {
     GetWidget(VIEW_HEX_ID)->send_message(widget::WIDGET_SET_ICON_FRAME,
@@ -286,7 +286,7 @@ void TCombatOptionsWindow::HighlightGrid()
 
 DC_ADDRESS(0x067af0, 0x22)
 MAC_ADDRESS(0x07d618, 0x34)
-LOC(254, 3)
+DC_LOC(254, 3)
 void TCombatOptionsWindow::HighlightMovementShadow()
 {
     GetWidget(MOVEMENT_SHADOW_ID)->send_message(widget::WIDGET_SET_ICON_FRAME,
@@ -295,7 +295,7 @@ void TCombatOptionsWindow::HighlightMovementShadow()
 
 DC_ADDRESS(0x067b14, 0x68)
 MAC_ADDRESS(0x07d64c, 0x34)
-LOC(265, 3)
+DC_LOC(265, 3)
 void TCombatOptionsWindow::HighlightMouseShadow()
 {
     GetWidget(SHADOW_CURSOR_ID)->send_message(widget::WIDGET_SET_ICON_FRAME,
@@ -314,7 +314,7 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 VA(0x0046f7b0, 0x72A)
 DC_ADDRESS(0x067b7c, 0x51c)
 MAC_ADDRESS(0x07d680, 0x6f4)  // DoModal address-take + complete message CFG
-LOC(278, 362)
+DC_LOC(278, 362)
 static int CombatOptionsWindowHandler(message& msg)
 {
     unsigned char exitFlag = 0;
@@ -623,7 +623,7 @@ static int CombatOptionsWindowHandler(message& msg)
 // DC combatoptionswindow.cpp:651..654, source-private ordinary helper.
 DC_ADDRESS(0x068098, 0x38)
 MAC_ADDRESS(0x07dd74, 0x4c)
-LOC(651, 4)
+DC_LOC(651, 4)
 static void UpdateCombatOptions(int bFirstUpdate)
 {
     if (!bFirstUpdate) {

@@ -56,7 +56,7 @@ DATA(0x0069d630) CTurnDuration g_turnDuration;
 // helper; inlined at both call sites in InitConnection (three beeps, a
 // 200-byte local error buffer and a recursion guard).
 DC_ADDRESS(0x11b8c4, 0x7a)
-LOC(102, 20)
+DC_LOC(102, 20)
 void DPSD(int iDPErr, char* cFile, int iLine)
 {
     DATA(0x0069d814)
@@ -88,7 +88,7 @@ void DPSD(int iDPErr, char* cFile, int iLine)
 VA(0x005522d0, 0x1E)
 DC_ADDRESS(0x11b940, 0x2a)
 MAC_ADDRESS(0x210260, 0x50)  // Mac and retail both call crc32 twice.
-LOC(129, 6)
+DC_LOC(129, 6)
 unsigned long calc_crc_long(const unsigned char* buf, unsigned len)
 {
     unsigned long seed = crc32(0, NULL, 0);
@@ -102,7 +102,7 @@ VA_COMPGEN(0x005522f0, 0x21, SCALAR_DELETING_DTOR, CDPlayHeroes)
 // class field list; the PC tail sits at +0x98/+0xe8/+0xec/+0xf0 after the
 // wider VC6 deque. currMessageId is deliberately not initialized.
 DC_ADDRESS(0x11b96c, 0xcc)
-LOC(146, 7)
+DC_LOC(146, 7)
 CDPlayHeroes::CDPlayHeroes()
 {
     sLocalIPAddress[0] = 0;
@@ -117,7 +117,7 @@ CDPlayHeroes::CDPlayHeroes()
 // destructor.
 DC_ADDRESS(0x11ba80, 0x58)
 MAC_ADDRESS(0x210814, 0x80)
-LOC(160, 15)
+DC_LOC(160, 15)
 void CDPlayHeroes::DestroyMsgQueue()
 {
     while (!msgQueue.empty()) {
@@ -130,7 +130,7 @@ void CDPlayHeroes::DestroyMsgQueue()
 VA(0x00552320, 0x205)
 DC_ADDRESS(0x11ba38, 0x46)
 MAC_ADDRESS(0x210770, 0xa4)
-LOC(155, 3)
+DC_LOC(155, 3)
 CDPlayHeroes::~CDPlayHeroes()
 {
     DestroyMsgQueue();
@@ -138,7 +138,7 @@ CDPlayHeroes::~CDPlayHeroes()
 
 VA(0x00552530, 0x20E)
 DC_ADDRESS(0x11bad8, 0x48)
-LOC(179, 10)
+DC_LOC(179, 10)
 bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
                               unsigned long toID)
 {
@@ -152,7 +152,7 @@ bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
 
 VA(0x00552740, 0x1DE)
 DC_ADDRESS(0x11bb20, 0x20)
-LOC(192, 9)
+DC_LOC(192, 9)
 bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
                                      unsigned long toID)
 {
@@ -165,7 +165,7 @@ bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
 // then returns true; other object kinds go through the base dispatcher.
 VA(0x00552920, 0x216)  // anchor-string(playerDroppedLog) + dc-order-map
 DC_ADDRESS(0x11bb40, 0x20)
-LOC(204, 5)
+DC_LOC(204, 5)
 bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
     DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
@@ -180,7 +180,7 @@ bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
 // empty HandleNewPlayer hook before forwarding to the base dispatcher.
 VA(0x00552b40, 0x14)
 DC_ADDRESS(0x11bb60, 0x3a)
-LOC(214, 5)
+DC_LOC(214, 5)
 bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
     DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
@@ -197,7 +197,7 @@ bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
 VA(0x00552b60, 0x24B)
 DC_ADDRESS(0x11bb9c, 0xec)
 MAC_ADDRESS(0x210944, 0xa0)
-LOC(222, 79)
+DC_LOC(222, 79)
 bool CDPlayHeroes::PollRemote()
 {
     unsigned long fromID;
@@ -253,7 +253,7 @@ static const long g_playerActiveUpdateInterval = 600000;
 VA(0x00552db0, 0x28F)
 DC_ADDRESS(0x11bc88, 0xd2)
 MAC_ADDRESS(0x2109e4, 0x1a0)
-LOC(304, 43)
+DC_LOC(304, 43)
 bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType) {
@@ -317,7 +317,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 VA(0x00553040, 0x1D1)
 DC_ADDRESS(0x11bd5c, 0xf4)
 MAC_ADDRESS(0x210b84, 0x14c)  // anchor-caller(the free GetRemoteData wrapper, CheckHandleNet) + dc-order-map
-LOC(350, 54)
+DC_LOC(350, 54)
 CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
                                      bool* wasCompressed)
 {
@@ -352,7 +352,7 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
 VA(0x00553220, 0x89)
 DC_ADDRESS(0x11be50, 0x44)
 MAC_ADDRESS(0x210cd0, 0x58)
-LOC(407, 13)
+DC_LOC(407, 13)
 bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, int toWho,
                                       bool compressMsg, bool guaranteed)
 {
@@ -371,7 +371,7 @@ bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, int toWho,
 VA(0x005532b0, 0xB9)
 DC_ADDRESS(0x11be94, 0xaa)
 MAC_ADDRESS(0x210d28, 0x100)
-LOC(425, 32)
+DC_LOC(425, 32)
 CNetMsg* CDPlayHeroes::CompressMsg(CNetMsg* pNetMsg)
 {
     unsigned long compressedSize =
@@ -404,7 +404,7 @@ CNetMsg* CDPlayHeroes::CompressMsg(CNetMsg* pNetMsg)
 // Inlined in GetRemoteData: header copy, zlib call and cleanup.
 DC_ADDRESS(0x11bf40, 0xac)
 MAC_ADDRESS(0x210e28, 0xbc)
-LOC(463, 30)
+DC_LOC(463, 30)
 CNetMsg* CDPlayHeroes::UncompressMsg(CNetMsg* pNetMsg)
 {
     unsigned long destSize = pNetMsg->m_UncompressedSize + sizeof(CNetMsg);
@@ -427,7 +427,7 @@ CNetMsg* CDPlayHeroes::UncompressMsg(CNetMsg* pNetMsg)
 VA(0x00553370, 0x5C)
 DC_ADDRESS(0x11bfec, 0x60)
 MAC_ADDRESS(0x210ee4, 0xb4)
-LOC(496, 79)
+DC_LOC(496, 79)
 bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
                                           unsigned long dpidTo,
                                           bool compressMsg, bool guaranteed)
@@ -457,7 +457,7 @@ bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
 VA(0x005533d0, 0x1AB)
 DC_ADDRESS(0x11c04c, 0x18a)
 MAC_ADDRESS(0x210f98, 0x74)  // anchor-strings + virtual-slots + dc-order-map
-LOC(578, 74)
+DC_LOC(578, 74)
 bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
                           bool guaranteed)
 {
@@ -515,7 +515,7 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
 }
 
 DC_ADDRESS(0x11c1d8, 0x1e)
-LOC(685, 3)
+DC_LOC(685, 3)
 void CDPlayHeroes::HandleHostXFer()
 {
     CSetAsHostMsg msg;
@@ -523,7 +523,7 @@ void CDPlayHeroes::HandleHostXFer()
 }
 
 DC_ADDRESS(0x11c228, 0x4)
-LOC(697, 3)
+DC_LOC(697, 3)  // DC stub
 void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
 {
 }
@@ -533,7 +533,7 @@ void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
 VA(0x00553580, 0x1F0)
 DC_ADDRESS(0x11c1f8, 0x30)
 MAC_ADDRESS(0x21100c, 0x7c)
-LOC(690, 5)
+DC_LOC(690, 5)
 void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
 {
     logFile.Log(DATA_COMPGEN(0x00682a78, playerDroppedLog,
@@ -547,7 +547,7 @@ void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
 // stores the copied buffer into its CNetMsg* local before 709 queues it.
 DC_ADDRESS(0x11c22c, 0x3a)
 MAC_ADDRESS(0x211088, 0x64)
-LOC(702, 9)
+DC_LOC(702, 9)
 void CDPlayHeroes::QueueMsg(CNetMsg* pNetMsg)
 {
     void* storage = new char[pNetMsg->m_size];
@@ -560,7 +560,7 @@ void CDPlayHeroes::QueueMsg(CNetMsg* pNetMsg)
 VA(0x00553770, 0x30)
 DC_ADDRESS(0x11c268, 0x28)
 MAC_ADDRESS(0x2110ec, 0x60)
-LOC(783, 8)
+DC_LOC(783, 8)
 void CDPlayHeroes::SetNetMsgHandler(CNetMsgHandler* pNetMsgHandler)
 {
     CNetMsgHandler* old = m_pNetMsgHandler;
@@ -572,7 +572,7 @@ void CDPlayHeroes::SetNetMsgHandler(CNetMsgHandler* pNetMsgHandler)
 VA(0x005537a0, 0x7)
 DC_ADDRESS(0x11c290, 0x6)
 MAC_ADDRESS(0x21114c, 0x8)
-LOC(793, 2)
+DC_LOC(793, 2)
 CNetMsgHandler* CDPlayHeroes::GetNetMsgHandler()
 {
     return m_pNetMsgHandler;
@@ -582,7 +582,7 @@ CNetMsgHandler* CDPlayHeroes::GetNetMsgHandler()
 // +0x28 between isSysMsg and the five sample stores.
 DC_ADDRESS(0x11c298, 0x7c)
 MAC_ADDRESS(0x2113a0, 0x7c)
-LOC(804, 23)
+DC_LOC(804, 23)
 CChatManager::CChatManager(int maxChatLines)
 {
     currMsg = 0;
@@ -606,7 +606,7 @@ CChatManager::CChatManager(int maxChatLines)
 
 // Retail's registered cleanup 0x552240 deletes these two arrays in order.
 DC_ADDRESS(0x11c314, 0x1c)
-LOC(829, 4)
+DC_LOC(829, 4)
 CChatManager::~CChatManager()
 {
     delete[] widgetText;
@@ -616,7 +616,7 @@ CChatManager::~CChatManager()
 VA(0x005537b0, 0x46)
 DC_ADDRESS(0x11c330, 0x42)
 MAC_ADDRESS(0x211484, 0x64)
-LOC(835, 7)
+DC_LOC(835, 7)
 void CChatManager::Init()
 {
     g_chatSample = ResourceManager::GetSample(
@@ -634,7 +634,7 @@ void CChatManager::Init()
 VA(0x00553800, 0x31)
 DC_ADDRESS(0x11c374, 0x34)
 MAC_ADDRESS(0x2114e8, 0x9c)
-LOC(844, 10)
+DC_LOC(844, 10)
 void CChatManager::ShutDown()
 {
     if (g_chatSample) {
@@ -649,7 +649,7 @@ void CChatManager::ShutDown()
 VA(0x00553840, 0x11B)
 DC_ADDRESS(0x11c3a8, 0x104)
 MAC_ADDRESS(0x211584, 0x148)
-LOC(857, 45)
+DC_LOC(857, 45)
 void CChatManager::AddChat(const char* cChatMsg, ...)
 {
     char chatText[1024];
@@ -687,7 +687,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
 VA(0x00553960, 0x136)
 DC_ADDRESS(0x11c4ac, 0xaa)
 MAC_ADDRESS(0x2116cc, 0x120)  // anchor-callees + arity/order-map
-LOC(904, 41)
+DC_LOC(904, 41)
 void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
 {
     char chatText[1024];
@@ -725,7 +725,7 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
 VA(0x00553aa0, 0xC0)
 DC_ADDRESS(0x11c558, 0x64)
 MAC_ADDRESS(0x2117ec, 0xa4)
-LOC(947, 19)
+DC_LOC(947, 19)
 void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
 {
     char chatText[1024];
@@ -748,7 +748,7 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
 VA(0x00553b60, 0xCA)
 DC_ADDRESS(0x11c5bc, 0x9c)
 MAC_ADDRESS(0x211890, 0xa4)
-LOC(968, 20)
+DC_LOC(968, 20)
 void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
 {
     char chatText[1024];
@@ -771,7 +771,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
 VA(0x00553c30, 0xCA)
 DC_ADDRESS(0x11c658, 0x64)
 MAC_ADDRESS(0x211934, 0xa4)
-LOC(990, 20)
+DC_LOC(990, 20)
 void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
 {
     char chatText[1024];
@@ -814,7 +814,7 @@ void CChatManager::playChatSample(sample* preferred)
 VA(0x00553d00, 0xA1)
 DC_ADDRESS(0x11c6bc, 0x5e)
 MAC_ADDRESS(0x211a78, 0xbc)
-LOC(1033, 25)
+DC_LOC(1033, 25)
 void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
 {
     if (pauseTime == 0) {
@@ -835,7 +835,7 @@ void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
 // call sites.
 DC_ADDRESS(0x11c71c, 0x1a)
 MAC_ADDRESS(0x211b34, 0x20)
-LOC(1060, 2)
+DC_LOC(1060, 2)
 int CChatManager::GetNextFreeMsgNbr()
 {
     return (currMsg + msgCount) % maxLines;
@@ -844,7 +844,7 @@ int CChatManager::GetNextFreeMsgNbr()
 // Inlined at both KillOldChat call sites.
 DC_ADDRESS(0x11c738, 0x1a)
 MAC_ADDRESS(0x211b54, 0x18)
-LOC(1065, 2)
+DC_LOC(1065, 2)
 int CChatManager::GetNextMsgNbr(int msgNbr)
 {
     return (msgNbr + 1) % maxLines;
@@ -853,7 +853,7 @@ int CChatManager::GetNextMsgNbr(int msgNbr)
 VA(0x00553db0, 0x33)
 DC_ADDRESS(0x11c754, 0x5c)
 MAC_ADDRESS(0x211b6c, 0x6c)
-LOC(1070, 7)
+DC_LOC(1070, 7)
 bool CChatManager::HasOldChat()
 {
     if (msgCount == 0)
@@ -865,7 +865,7 @@ bool CChatManager::HasOldChat()
 VA(0x00553df0, 0xE4)
 DC_ADDRESS(0x11c7b0, 0xcc)
 MAC_ADDRESS(0x211bd8, 0x11c)
-LOC(1080, 33)
+DC_LOC(1080, 33)
 void CChatManager::KillOldChat()
 {
     chatKilled = 0;
@@ -899,7 +899,7 @@ void CChatManager::KillOldChat()
 
 DC_ADDRESS(0x11c87c, 0x52)
 MAC_ADDRESS(0x211cf4, 0x90)
-LOC(1115, 10)
+DC_LOC(1115, 10)
 void CChatManager::UpdateNewChat()
 {
     int msgNbr = currMsg;
@@ -913,7 +913,7 @@ void CChatManager::UpdateNewChat()
 VA(0x00553ee0, 0x163)
 DC_ADDRESS(0x11c8d0, 0x12a)
 MAC_ADDRESS(0x211d84, 0x16c)
-LOC(1128, 65)
+DC_LOC(1128, 65)
 void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 {
     int lineCounts[20];
@@ -963,7 +963,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 VA(0x00554050, 0xD)
 DC_ADDRESS(0x11c9fc, 0x18)
 MAC_ADDRESS(0x211ef0, 0x30)
-LOC(1195, 3)
+DC_LOC(1195, 3)
 void CChatManager::PauseTimeOuts()
 {
     pauseTime = GameTime::Get();
@@ -972,7 +972,7 @@ void CChatManager::PauseTimeOuts()
 VA(0x00554060, 0x4B)
 DC_ADDRESS(0x11ca14, 0x4c)
 MAC_ADDRESS(0x211f20, 0x78)
-LOC(1200, 11)
+DC_LOC(1200, 11)
 void CChatManager::ResumeTimeOuts()
 {
     for (int i = 0; i < 20; i++) {
@@ -983,7 +983,7 @@ void CChatManager::ResumeTimeOuts()
 }
 
 DC_ADDRESS(0x11ca60, 0x10)
-LOC(1213, 3)
+DC_LOC(1213, 3)
 bool CChatManager::HasChat()
 {
     return msgCount > 0;
@@ -992,7 +992,7 @@ bool CChatManager::HasChat()
 VA(0x005540b0, 0x20)
 DC_ADDRESS(0x11ca70, 0x4c)
 MAC_ADDRESS(0x211f98, 0xc0)
-LOC(1221, 7)
+DC_LOC(1221, 7)
 void CChatManager::ClearChat()
 {
     msgCount = 0;
@@ -1006,7 +1006,7 @@ void CChatManager::ClearChat()
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
 MAC_ADDRESS(0x212058, 0xc0)
-LOC(1231, 12)
+DC_LOC(1231, 12)
 void CChatManager::SetMaxLines(int maxChatLines)
 {
     if (widgetText)
@@ -1021,7 +1021,7 @@ void CChatManager::SetMaxLines(int maxChatLines)
 VA(0x00554170, 0x23)
 DC_ADDRESS(0x11cb24, 0x22)
 MAC_ADDRESS(0x21212c, 0x30)
-LOC(1245, 9)
+DC_LOC(1245, 9)
 void CChatManager::SetPosition(int newPos)
 {
     if (newPos < 0)
@@ -1035,7 +1035,7 @@ void CChatManager::SetPosition(int newPos)
 VA(0x005541a0, 0x5A)
 DC_ADDRESS(0x11cb48, 0xac)
 MAC_ADDRESS(0x21215c, 0x84)
-LOC(1293, 2)
+DC_LOC(1293, 2)
 CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
     char* textFontName, int colorIndex, font::EJustify justification,
     char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
@@ -1050,7 +1050,7 @@ CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int 
 VA(0x00554200, 0x36)
 DC_ADDRESS(0x11cbf4, 0x38)
 MAC_ADDRESS(0x2121e0, 0x68)
-LOC(1297, 4)
+DC_LOC(1297, 4)
 void CChatEdit::UpdateScreen()
 {
     Draw();
@@ -1066,7 +1066,7 @@ MAC_COMPGEN_ADDRESS(0x002080, 0x60, IMPLICIT_DTOR, CChatEdit)
 VA(0x00554240, 0xEA)
 DC_ADDRESS(0x11cc2c, 0xe6)
 MAC_ADDRESS(0x212248, 0x59c)
-LOC(1303, 25)
+DC_LOC(1303, 25)
 int CChatEdit::OnKeyPress(message* msg)
 {
     int key = GetCharPressed(msg);
@@ -1115,7 +1115,7 @@ int CChatEdit::OnKeyPress(message* msg)
 VA(0x00554330, 0x44)
 DC_ADDRESS(0x11cd14, 0x50)
 MAC_ADDRESS(0x2127e4, 0x7c)
-LOC(1331, 11)
+DC_LOC(1331, 11)
 int CChatEdit::OnFunctionKey(message msg, int toWho)
 {
     if (Text.size() > 0)
@@ -1129,7 +1129,7 @@ int CChatEdit::OnFunctionKey(message msg, int toWho)
 VA(0x00554380, 0x3E)
 DC_ADDRESS(0x11cd64, 0x4a)
 MAC_ADDRESS(0x212860, 0x7c)
-LOC(1345, 11)
+DC_LOC(1345, 11)
 int CChatEdit::OnEnter(message msg)
 {
     if (Text.size() > 0)
@@ -1143,7 +1143,7 @@ int CChatEdit::OnEnter(message msg)
 VA(0x005543c0, 0x1F)
 DC_ADDRESS(0x11cdb0, 0x2a)
 MAC_ADDRESS(0x2128dc, 0x4c)
-LOC(1359, 5)
+DC_LOC(1359, 5)
 int CChatEdit::OnEscape(message msg)
 {
     SetupDisplayString(
@@ -1155,7 +1155,7 @@ int CChatEdit::OnEscape(message msg)
 VA(0x005543e0, 0x9)
 DC_ADDRESS(0x11cddc, 0x1a)
 MAC_ADDRESS(0x212928, 0x1c)
-LOC(1367, 3)
+DC_LOC(1367, 3)
 bool CChatEdit::IsOpen()
 {
     if (Text.size() > 0)
@@ -1166,7 +1166,7 @@ bool CChatEdit::IsOpen()
 VA(0x005543f0, 0x5)
 DC_ADDRESS(0x11cdf8, 0x4)
 MAC_ADDRESS(0x212944, 0x8)
-LOC(1375, 2)
+DC_LOC(1375, 2)  // DC stub
 bool CChatEdit::IgnoreKey(message* msg)
 {
     return false;
@@ -1175,7 +1175,7 @@ bool CChatEdit::IgnoreKey(message* msg)
 VA(0x00554400, 0xF)
 DC_ADDRESS(0x11cdfc, 0x18)
 MAC_ADDRESS(0x21294c, 0x30)
-LOC(1384, 2)
+DC_LOC(1384, 2)
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
                        bool* wasCompressed)
 {
@@ -1185,7 +1185,7 @@ CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
 VA(0x00554410, 0x93)
 DC_ADDRESS(0x11ce14, 0x54)
 MAC_ADDRESS(0x21297c, 0xd4)
-LOC(1390, 18)
+DC_LOC(1390, 18)
 unsigned char InitRemote(eNetGameType iMPType, const char* sUserName)
 {
     GameMode = static_cast<unsigned char>(iMPType);
@@ -1205,7 +1205,7 @@ unsigned char InitRemote(eNetGameType iMPType, const char* sUserName)
 VA(0x005544b0, 0xAA)
 DC_ADDRESS(0x11ce68, 0xcc)
 MAC_ADDRESS(0x212a50, 0x138)
-LOC(1411, 25)
+DC_LOC(1411, 25)
 void RemoteCleanup()
 {
     GameMode = 0;
@@ -1230,7 +1230,7 @@ void RemoteCleanup()
 VA(0x00554560, 0x82)
 DC_ADDRESS(0x11cf34, 0x30)
 MAC_ADDRESS(0x212b88, 0x68)
-LOC(1438, 3)
+DC_LOC(1438, 3)
 int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed)
 {
@@ -1243,7 +1243,7 @@ int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
 VA(0x005545f0, 0xBA)
 DC_ADDRESS(0x11cf64, 0x30)
 MAC_ADDRESS(0x212bf0, 0x68)
-LOC(1446, 3)
+DC_LOC(1446, 3)
 int TransmitRemoteData(CNetMsg* pMsg, int toWho,
                        bool compressMsg, bool guaranteed)
 {
@@ -1256,7 +1256,7 @@ int TransmitRemoteData(CNetMsg* pMsg, int toWho,
 VA(0x005546b0, 0x103)
 DC_ADDRESS(0x11cf94, 0x8a)
 MAC_ADDRESS(0x212c58, 0x118)
-LOC(1454, 25)
+DC_LOC(1454, 25)
 void PollRemote()
 {
     // Dreamcast's local static.
@@ -1283,7 +1283,7 @@ void PollRemote()
 VA(0x005547c0, 0x25A)
 DC_ADDRESS(0x11d020, 0x1a6)
 MAC_ADDRESS(0x212d70, 0x220)
-LOC(1490, 37)
+DC_LOC(1490, 37)
 void SendChat(const char* cChat, int toWho)
 {
     if (strcmpi(cChat,
@@ -1337,7 +1337,7 @@ void SendChat(const char* cChat, int toWho)
 VA(0x00554a20, 0x21)
 DC_ADDRESS(0x11d1c8, 0x22)
 MAC_ADDRESS(0x212f90, 0x48)
-LOC(1529, 3)
+DC_LOC(1529, 3)
 void ReceiveChat(char* cChat, int fromWho)
 {
     chatMan.AddChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
@@ -1347,7 +1347,7 @@ void ReceiveChat(char* cChat, int fromWho)
 VA(0x00554a50, 0x22)
 DC_ADDRESS(0x11d1ec, 0x64)
 MAC_ADDRESS(0x212fd8, 0x50)
-LOC(1539, 6)
+DC_LOC(1539, 6)
 CAnimatedDlg::CAnimatedDlg()
     : CTextDialog(0x12)
 {
@@ -1363,7 +1363,7 @@ MAC_COMPGEN_ADDRESS(0x213028, 0x8c, SCALAR_DELETING_DTOR, CAnimatedDlg)
 // WaitForReadyToPlayMsg calls this destructor out of line.
 VA(0x00554ab0, 0x55)
 DC_ADDRESS(0x11d250, 0x40)
-LOC(1547, 4)
+DC_LOC(1547, 4)
 CAnimatedDlg::~CAnimatedDlg()
 {
     if (m_pSprite)
@@ -1373,7 +1373,7 @@ CAnimatedDlg::~CAnimatedDlg()
 VA(0x00554b10, 0x20)
 DC_ADDRESS(0x11d290, 0x20)
 MAC_ADDRESS(0x2130b4, 0x28)
-LOC(1553, 7)
+DC_LOC(1553, 7)
 unsigned char CAnimatedDlg::Setup(
     const char* cText, font* pFont, const char* sSprite, int seq)
 {
@@ -1385,7 +1385,7 @@ unsigned char CAnimatedDlg::Setup(
 VA(0x00554b30, 0xF5)
 DC_ADDRESS(0x11d2b0, 0xe2)
 MAC_ADDRESS(0x2130dc, 0x10c)
-LOC(1563, 41)
+DC_LOC(1563, 41)
 void CAnimatedDlg::CalcSpriteDimensions(
     CSprite* pSprite, int& maxWidth, int& maxHeight, int& minY)
 {
@@ -1422,7 +1422,7 @@ void CAnimatedDlg::CalcSpriteDimensions(
 VA(0x00554c30, 0xB8)
 DC_ADDRESS(0x11d394, 0xfc)
 MAC_ADDRESS(0x2131e8, 0xfc)
-LOC(1606, 25)
+DC_LOC(1606, 25)
 void CAnimatedDlg::CalcDimensions(
     const char* cText, font* pFont, int& winX, int& winY,
     int& winWidth, int& winHeight)
@@ -1451,7 +1451,7 @@ void CAnimatedDlg::CalcDimensions(
 VA(0x00554cf0, 0x94)
 DC_ADDRESS(0x11d490, 0xc8)
 MAC_ADDRESS(0x2132e4, 0xd8)
-LOC(1634, 15)
+DC_LOC(1634, 15)
 void CAnimatedDlg::DrawSprite()
 {
     int s0x = m_pSprite->GetCroppedX(m_seq, m_spriteFrame);
@@ -1468,7 +1468,7 @@ void CAnimatedDlg::DrawSprite()
 VA(0x00554d90, 0x80)
 DC_ADDRESS(0x11d558, 0x12)
 MAC_ADDRESS(0x2133bc, 0x24)
-LOC(1651, 4)
+DC_LOC(1651, 4)
 int CAnimatedDlg::handle_message(message& msg)
 {
     TickAnimation();
@@ -1478,7 +1478,7 @@ int CAnimatedDlg::handle_message(message& msg)
 VA(0x00554e10, 0x7C)
 DC_ADDRESS(0x11d56c, 0x70)
 MAC_ADDRESS(0x2133e0, 0xf0)
-LOC(1658, 13)
+DC_LOC(1658, 13)
 void CAnimatedDlg::TickAnimation()
 {
     unsigned long currentTime = GameTime::Get();
@@ -1495,7 +1495,7 @@ void CAnimatedDlg::TickAnimation()
 VA(0x00554e90, 0x7D)
 DC_ADDRESS(0x11d5dc, 0xec)
 MAC_ADDRESS(0x2134d0, 0xc4)
-LOC(1673, 24)
+DC_LOC(1673, 24)
 void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
 {
     if (!m_palUpdated) {
@@ -1529,7 +1529,7 @@ public:
     // Clear/mark playerReady first, then clear the
     // timestamps; Dreamcast gives the member identities.
     DC_ADDRESS(0x11f8b0, 0x78)
-    LOC(1708, 8)
+    DC_LOC(1708, 8)
     CWaitForReadyPlayersDlg()
     {
         memset(playerReady, 0, sizeof(playerReady));
@@ -1540,7 +1540,7 @@ public:
 
     // DC1729/1734 preserve the text subscript and TransmitRemoteData wrappers.
     DC_ADDRESS(0x11f928, 0xc8)
-    LOC(1718, 18)
+    DC_LOC(1718, 18)
     void Wait()
     {
         startTime = GameTime::Get();
@@ -1563,7 +1563,7 @@ public:
     VA(0x00555190, 0x319)
     DC_ADDRESS(0x11f9f0, 0x200)
     MAC_ADDRESS(0x215e2c, 0x2e4)
-    LOC(1738, 57)
+    DC_LOC(1738, 57)
     virtual int handle_message(message& msg)
     {
         CAnimatedDlg::handle_message(msg);
@@ -1620,7 +1620,7 @@ public:
     // Dreamcast's `_N` return mangling proves bool.
     DC_ADDRESS(0x11fbf0, 0x4c)
     MAC_ADDRESS(0x216110, 0x7c)
-    LOC(1798, 8)
+    DC_LOC(1798, 8)
     bool AllPlayersReady()
     {
         for (int i = 0; i < kNumPlayers; ++i) {
@@ -1636,7 +1636,7 @@ protected:
     // forget the dropped player's DirectPlay
     // identity and close only once every remaining human has checked in.
     DC_ADDRESS(0x11fc3c, 0x70)
-    LOC(1813, 8)
+    DC_LOC(1813, 8)
     int OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
     {
         int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
@@ -1658,7 +1658,7 @@ SIZE(CWaitForReadyPlayersDlg, 0x98);
 VA(0x00554f10, 0x23A)
 DC_ADDRESS(0x11d6c8, 0x40)
 MAC_ADDRESS(0x213594, 0x1ec)  // anchor-vtable + dc-order-map
-LOC(1829, 8)
+DC_LOC(1829, 8)
 void WaitForReadyToPlayMsg()
 {
     CWaitForReadyPlayersDlg dlg;
@@ -1679,7 +1679,7 @@ MAC_COMPGEN_ADDRESS(0x213780, 0x6c, IMPLICIT_DTOR, CWaitForReadyPlayersDlg)
 
 VA(0x005555b0, 0x126)
 DC_ADDRESS(0x11d708, 0x68)
-LOC(1841, 14)
+DC_LOC(1841, 14)
 bool CreateDPlayObject()
 {
     if (pDPlay)
@@ -1697,7 +1697,7 @@ bool CreateDPlayObject()
 
 VA(0x005556e0, 0x224)
 DC_ADDRESS(0x11d770, 0x17c)
-LOC(1858, 47)
+DC_LOC(1858, 47)
 bool InitConnection(char* IpAddressOrPhoneNbr,
                     _DPCOMPORTADDRESS* comportInfo)
 {
@@ -1769,7 +1769,7 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
 VA(0x00555910, 0x08)
 DC_ADDRESS(0x11d8ec, 0x12)
 MAC_ADDRESS(0x21393c, 0x20)
-LOC(1908, 5)
+DC_LOC(1908, 5)
 void DestroyMsg(CNetMsg* pNetMsg)
 {
     delete pNetMsg;
@@ -1787,7 +1787,7 @@ DATA(0x00640cf8) static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
 // DC ?TestIfLobbyLaunched@@YA_NXZ proves the native bool return.
 VA(0x00555920, 0x171)
 DC_ADDRESS(0x11d900, 0xac)
-LOC(1916, 41)
+DC_LOC(1916, 41)
 bool TestIfLobbyLaunched()
 {
     HKEY key;
@@ -1829,7 +1829,7 @@ bool TestIfLobbyLaunched()
 // CAutoArray destructor only matters on the two failure exits.
 VA(0x00555aa0, 0x443)  // anchor-IAT/vtable/data + dc-xref/order-map
 DC_ADDRESS(0x11d9ac, 0x210)
-LOC(1960, 82)
+DC_LOC(1960, 82)
 bool HandleMPlayerLaunch()
 {
     logFile.Log(DATA_COMPGEN(0x00682c50, remoteMPlayerDetected,
@@ -1901,7 +1901,7 @@ bool HandleMPlayerLaunch()
 
 VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
-LOC(2045, 99)
+DC_LOC(2045, 99)
 bool LobbyLaunchConnect()
 {
     strcpy(gMapName, gpGame->sSetup.cFilename);
@@ -1988,7 +1988,7 @@ bool LobbyLaunchConnect()
 // -1 as its not-found sentinel.
 DC_ADDRESS(0x11dde8, 0xb4)
 MAC_ADDRESS(0x213ba4, 0xec)
-LOC(2150, 8)
+DC_LOC(2150, 8)
 int GetPlayerPos(unsigned long dpid)
 {
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -2002,7 +2002,7 @@ int GetPlayerPos(unsigned long dpid)
 // zero and ask game::IsHuman until the prior human seat is found.
 DC_ADDRESS(0x11de9c, 0x2c)
 MAC_ADDRESS(0x213c90, 0x58)
-LOC(2161, 10)
+DC_LOC(2161, 10)
 int GetPriorPlayer(int gamePos)
 {
     do {
@@ -2017,7 +2017,7 @@ int GetPriorPlayer(int gamePos)
 // CDPlayPlayer member names; inlined into UpdateCurrentPlayers.
 DC_ADDRESS(0x11dec8, 0x48)
 MAC_ADDRESS(0x213ce8, 0x94)
-LOC(2174, 10)
+DC_LOC(2174, 10)
 inline bool IsValidHuman(
     CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
 {
@@ -2031,7 +2031,7 @@ inline bool IsValidHuman(
 VA(0x005562e0, 0x14E)
 DC_ADDRESS(0x11df10, 0x10c)
 MAC_ADDRESS(0x213d7c, 0x168)
-LOC(2187, 24)
+DC_LOC(2187, 24)
 void UpdateCurrentPlayers()
 {
     CAutoArray<CDPlayPlayer> playerArray;
@@ -2056,7 +2056,7 @@ void UpdateCurrentPlayers()
 VA(0x00556430, 0x1A1)
 DC_ADDRESS(0x11e01c, 0xd6)
 MAC_ADDRESS(0x213ee4, 0x178)
-LOC(2227, 51)
+DC_LOC(2227, 51)
 void HandlePlayerDrop(unsigned long dpid)
 {
     int playerPos = GetPlayerPos(dpid);
@@ -2102,7 +2102,7 @@ void HandlePlayerDrop(unsigned long dpid)
 // CNetMsgHandler::HandleNetMsg.
 DC_ADDRESS(0x11e0f4, 0xd8)
 MAC_ADDRESS(0x21405c, 0xe0)
-LOC(2289, 21)
+DC_LOC(2289, 21)
 void HandleNewHost()
 {
     logFile.Log(DATA_COMPGEN(0x00682e14, handleNewHostLog,
@@ -2127,7 +2127,7 @@ void HandleNewHost()
 VA(0x005565e0, 0x19E)
 DC_ADDRESS(0x11e1cc, 0x1d0)
 MAC_ADDRESS(0x21413c, 0x1d4)  // anchor-string + callgraph + dc-order-map
-LOC(2317, 55)
+DC_LOC(2317, 55)
 void OnPlayerDropUpdateMsg(unsigned long dpid)
 {
     logFile.Log(DATA_COMPGEN(0x00682e24, playerDropUpdateLog,
@@ -2175,7 +2175,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
 VA(0x00556780, 0x1C0)
 DC_ADDRESS(0x11e39c, 0xf6)
 MAC_ADDRESS(0x214310, 0x1ac)
-LOC(2375, 38)
+DC_LOC(2375, 38)
 void HandlePlayerDead(int deadGuy, unsigned char showMsg)
 {
     gpGame->playerDead[deadGuy] = 1;
@@ -2211,7 +2211,7 @@ void HandlePlayerDead(int deadGuy, unsigned char showMsg)
 VA(0x00556940, 0x5E)
 DC_ADDRESS(0x11e494, 0x6a)
 MAC_ADDRESS(0x2144bc, 0xb8)
-LOC(2419, 19)
+DC_LOC(2419, 19)
 void HandlePlayerWon(CNetMsg* pNetMsg)
 {
     CPlayerWonMsg* message = static_cast<CPlayerWonMsg*>(pNetMsg);
@@ -2233,7 +2233,7 @@ void HandlePlayerWon(CNetMsg* pNetMsg)
 VA(0x005569a0, 0x4B)
 DC_ADDRESS(0x11e500, 0x98)
 MAC_ADDRESS(0x214574, 0x74)
-LOC(2441, 14)
+DC_LOC(2441, 14)
 void HandlePlayerLost(CNetMsg* pNetMsg)
 {
     CPlayerLostMsg* message = static_cast<CPlayerLostMsg*>(pNetMsg);
@@ -2252,7 +2252,7 @@ void HandlePlayerLost(CNetMsg* pNetMsg)
 VA(0x005569f0, 0xB4)
 DC_ADDRESS(0x11e598, 0x96)
 MAC_ADDRESS(0x2145e8, 0x160)
-LOC(2458, 17)
+DC_LOC(2458, 17)
 void HandleNormalWinMsg(CNetMsg* pNetMsg)
 {
     CNormalWinMsg* message = static_cast<CNormalWinMsg*>(pNetMsg);
@@ -2274,7 +2274,7 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
 VA(0x00556ab0, 0xB6)
 DC_ADDRESS(0x11e630, 0x74)
 MAC_ADDRESS(0x214748, 0x58)
-LOC(2479, 4)
+DC_LOC(2479, 4)
 CLevelPickWaitDlg::CLevelPickWaitDlg()
 {
     m_fromWho = -1;
@@ -2284,7 +2284,7 @@ CLevelPickWaitDlg::CLevelPickWaitDlg()
 VA(0x00556ba0, 0x72)
 DC_ADDRESS(0x11e6a4, 0x74)
 MAC_ADDRESS(0x2147a0, 0xd4)
-LOC(2485, 16)
+DC_LOC(2485, 16)
 void CLevelPickWaitDlg::WaitForLevels(int fromWho)
 {
     m_fromWho = fromWho;
@@ -2304,7 +2304,7 @@ VA_COMPGEN(0x00556b70, 0x21, SCALAR_DELETING_DTOR, CLevelPickWaitDlg)
 VA(0x00556c20, 0x2F5)
 DC_ADDRESS(0x11e718, 0x130)
 MAC_ADDRESS(0x214874, 0x178)
-LOC(2503, 39)
+DC_LOC(2503, 39)
 int CLevelPickWaitDlg::handle_message(message& msg)
 {
     CAnimatedDlg::handle_message(msg);
@@ -2346,7 +2346,7 @@ int CLevelPickWaitDlg::handle_message(message& msg)
 // modal and closes it; every other drop is still handed to the global handler.
 DC_ADDRESS(0x11e848, 0x4c)
 MAC_ADDRESS(0x2149ec, 0x88)
-LOC(2546, 18)
+DC_LOC(2546, 18)
 int CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
     int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
@@ -2372,7 +2372,7 @@ void hero::setPrimarySkills(const signed char* newStats)
 // hero before replacing the secondary-skill count.
 DC_ADDRESS(0x11e894, 0x4a)
 MAC_ADDRESS(0x214a74, 0x8c)
-LOC(2567, 17)
+DC_LOC(2567, 17)
 void CLevelPickWaitDlg::OnHeroLevelUpdate(CNetMsg* pNetMsg)
 {
     CHeroLevelUpdateMsg* levelMsg =
@@ -2389,7 +2389,7 @@ void CLevelPickWaitDlg::OnHeroLevelUpdate(CNetMsg* pNetMsg)
 VA(0x00556f20, 0x13C)
 DC_ADDRESS(0x11e8e0, 0x68)
 MAC_ADDRESS(0x214b00, 0x104)
-LOC(2592, 4)
+DC_LOC(2592, 4)
 CWaitForRemoteBattleDlg::CWaitForRemoteBattleDlg()
 {
     m_playerPos = 0;
@@ -2404,7 +2404,7 @@ VA_COMPGEN(0x00557060, 0x21, SCALAR_DELETING_DTOR,
 VA(0x00557090, 0x5C)
 DC_ADDRESS(0x11e948, 0x56)
 MAC_ADDRESS(0x214c04, 0xac)
-LOC(2600, 11)
+DC_LOC(2600, 11)
 void CWaitForRemoteBattleDlg::Wait(int playerPos)
 {
     m_playerPos = playerPos;
@@ -2417,7 +2417,7 @@ void CWaitForRemoteBattleDlg::Wait(int playerPos)
 VA(0x005570f0, 0x1E9)
 DC_ADDRESS(0x11e9a0, 0x158)
 MAC_ADDRESS(0x214cb0, 0x1b8)
-LOC(2613, 44)
+DC_LOC(2613, 44)
 int CWaitForRemoteBattleDlg::handle_message(message& msg)
 {
     CAnimatedDlg::handle_message(msg);
@@ -2463,7 +2463,7 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
 // player is the combat peer it is waiting for.
 DC_ADDRESS(0x11eaf8, 0x46)
 MAC_ADDRESS(0x214e68, 0x84)
-LOC(2660, 7)
+DC_LOC(2660, 7)
 int CWaitForRemoteBattleDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
     int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
@@ -2476,7 +2476,7 @@ int CWaitForRemoteBattleDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 VA(0x005572e0, 0x2D)
 DC_ADDRESS(0x11eb40, 0x5c)
 MAC_ADDRESS(0x214eec, 0x48)
-LOC(2673, 5)
+DC_LOC(2673, 5)
 CSaveScreen::CSaveScreen(int w, int h)
     : Bitmap16Bit(w, h)
 {
@@ -2493,7 +2493,7 @@ MAC_COMPGEN_ADDRESS(0x17b904, 0x60, IMPLICIT_DTOR, CSaveScreen)
 VA(0x00557350, 0x3A)
 DC_ADDRESS(0x11eb9c, 0x2c)
 MAC_ADDRESS(0x214f34, 0x54)
-LOC(2680, 7)
+DC_LOC(2680, 7)
 void CSaveScreen::Save(int x, int y)
 {
     m_x = x;
@@ -2505,7 +2505,7 @@ void CSaveScreen::Save(int x, int y)
 VA(0x00557390, 0x69)
 DC_ADDRESS(0x11ebc8, 0x92)
 MAC_ADDRESS(0x214f88, 0xb8)
-LOC(2689, 10)
+DC_LOC(2689, 10)
 void CSaveScreen::Restore(unsigned char updateScreen)
 {
     if (screenSaved) {
@@ -2519,7 +2519,7 @@ void CSaveScreen::Restore(unsigned char updateScreen)
 VA(0x00557400, 0x4)
 DC_ADDRESS(0x11ec5c, 0x8)
 MAC_ADDRESS(0x215040, 0x8)
-LOC(2701, 2)
+DC_LOC(2701, 2)
 unsigned char CSaveScreen::IsSaved()
 {
     return screenSaved;
@@ -2528,7 +2528,7 @@ unsigned char CSaveScreen::IsSaved()
 VA(0x00557410, 0x1E)
 DC_ADDRESS(0x11ec64, 0x22)
 MAC_ADDRESS(0x215048, 0x2c)
-LOC(2713, 9)
+DC_LOC(2713, 9)
 CGameTransferSmack::CGameTransferSmack()
 {
     m_x = 0;
@@ -2543,7 +2543,7 @@ CGameTransferSmack::CGameTransferSmack()
 VA(0x00557430, 0x22)
 DC_ADDRESS(0x11ec88, 0x32)
 MAC_ADDRESS(0x215074, 0x84)
-LOC(2724, 7)
+DC_LOC(2724, 7)
 CGameTransferSmack::~CGameTransferSmack()
 {
     if (m_started)
@@ -2554,7 +2554,7 @@ CGameTransferSmack::~CGameTransferSmack()
 VA(0x00557460, 0x1E)
 DC_ADDRESS(0x11ecbc, 0x1c)
 MAC_ADDRESS(0x2150f8, 0x14)
-LOC(2733, 6)
+DC_LOC(2733, 6)
 void CGameTransferSmack::Setup(int x, int y, unsigned char sending,
                                unsigned char drawText)
 {
@@ -2567,7 +2567,7 @@ void CGameTransferSmack::Setup(int x, int y, unsigned char sending,
 VA(0x00557480, 0x25)
 DC_ADDRESS(0x11ecd8, 0xc)
 MAC_ADDRESS(0x21510c, 0x4c)
-LOC(2741, 4)
+DC_LOC(2741, 4)
 void CGameTransferSmack::Start()
 {
     m_started = 1;
@@ -2581,7 +2581,7 @@ void CGameTransferSmack::Start()
 VA(0x005574b0, 0x12D)
 DC_ADDRESS(0x11ece4, 0x102)
 MAC_ADDRESS(0x215158, 0x160)
-LOC(2747, 35)
+DC_LOC(2747, 35)
 void CGameTransferSmack::SetPercentage(float pct)
 {
     m_lastFrame = static_cast<int>(pct * 20.0f);
@@ -2612,7 +2612,7 @@ void CGameTransferSmack::SetPercentage(float pct)
 // video frame.
 DC_ADDRESS(0x11ede8, 0x4)
 MAC_ADDRESS(0x2152b8, 0x24)
-LOC(2784, 3)
+DC_LOC(2784, 3)  // DC stub
 inline void CGameTransferSmack::DrawCurrentFrame()
 {
     SmackManager::drawSmackerFrame();
@@ -2621,7 +2621,7 @@ inline void CGameTransferSmack::DrawCurrentFrame()
 VA(0x005575e0, 0x15)
 DC_ADDRESS(0x11edec, 0x18)
 MAC_ADDRESS(0x2152dc, 0x40)
-LOC(2789, 8)
+DC_LOC(2789, 8)
 void CGameTransferSmack::Stop()
 {
     if (m_started) {
@@ -2633,7 +2633,7 @@ void CGameTransferSmack::Stop()
 VA(0x00557600, 0xAB)
 DC_ADDRESS(0x11ee04, 0x38)
 MAC_ADDRESS(0x21531c, 0x70)
-LOC(2799, 6)
+DC_LOC(2799, 6)
 void CGameTransferSmack::SaveScreen()
 {
     if (!m_saveScreen)
@@ -2644,7 +2644,7 @@ void CGameTransferSmack::SaveScreen()
 VA(0x005576b0, 0x61)
 DC_ADDRESS(0x11ee3c, 0x16)
 MAC_ADDRESS(0x21538c, 0x30)
-LOC(2807, 6)
+DC_LOC(2807, 6)
 void CGameTransferSmack::RestoreScreen()
 {
     if (m_saveScreen)
@@ -2654,7 +2654,7 @@ void CGameTransferSmack::RestoreScreen()
 VA(0x00557720, 0x3C)
 DC_ADDRESS(0x11ee54, 0x84)
 MAC_ADDRESS(0x2153bc, 0x54)
-LOC(2816, 3)
+DC_LOC(2816, 3)
 CGameTransferDlg::CGameTransferDlg(unsigned char sending)
     : CTextDialog(0x12)
 {
@@ -2666,7 +2666,7 @@ VA_COMPGEN(0x00557760, 0x21, SCALAR_DELETING_DTOR, CGameTransferDlg)
 VA(0x00557790, 0x51)
 DC_ADDRESS(0x11eed8, 0x5c)
 MAC_ADDRESS(0x215410, 0x74)
-LOC(2821, 10)
+DC_LOC(2821, 10)
 void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
                                       int& winX, int& winY,
                                       int& winWidth, int& winHeight)
@@ -2682,7 +2682,7 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
 VA(0x005577f0, 0x11)
 DC_ADDRESS(0x11ef34, 0x2a)
 MAC_ADDRESS(0x215484, 0x18)
-LOC(2834, 4)
+DC_LOC(2834, 4)
 CNetMsgHandler::CNetMsgHandler()
 {
     m_inPopup = 0;
@@ -2697,7 +2697,7 @@ MAC_COMPGEN_ADDRESS(0x215568, 0x84, SCALAR_DELETING_DTOR, CNetMsgHandler)
 VA(0x00557860, 0x70)
 DC_ADDRESS(0x11ef60, 0x6c)
 MAC_ADDRESS(0x21549c, 0xcc)
-LOC(2840, 32)
+DC_LOC(2840, 32)
 CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
                                         bool* msgReceived)
 {
@@ -2732,7 +2732,7 @@ CNetMsgHandler::~CNetMsgHandler()
 VA(0x00557910, 0xD)
 DC_ADDRESS(0x11efcc, 0x4)
 MAC_ADDRESS(0x2155f4, 0x8)
-LOC(2875, 4)
+DC_LOC(2875, 4)  // DC stub
 void CNetMsgHandler::SetAbortPopupMsg(CNetMsg* pNetMsg)
 {
     m_pAbortPopupMsg = pNetMsg;
@@ -2741,7 +2741,7 @@ void CNetMsgHandler::SetAbortPopupMsg(CNetMsg* pNetMsg)
 VA(0x00557920, 0x157)
 DC_ADDRESS(0x11efd0, 0x8e)
 MAC_ADDRESS(0x2155fc, 0xd0)
-LOC(2882, 22)
+DC_LOC(2882, 22)
 CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType) {
@@ -2769,7 +2769,7 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 // Retail initializer 0x5522b0 leaves nextWarning untouched, as does DC.
 DC_ADDRESS(0x11f060, 0xe)
 MAC_ADDRESS(0x2156cc, 0x18)
-LOC(2912, 6)
+DC_LOC(2912, 6)
 CTurnDuration::CTurnDuration()
 {
     m_lastWarned = 0;
@@ -2781,7 +2781,7 @@ CTurnDuration::CTurnDuration()
 VA(0x00557a80, 0x15)
 DC_ADDRESS(0x11f070, 0x1e)
 MAC_ADDRESS(0x2156e4, 0x28)
-LOC(2920, 6)
+DC_LOC(2920, 6)
 bool CTurnDuration::IsOn()
 {
     // DC remote.cpp:2921/2922 and 2925 retain two separate early-outs.
@@ -2795,7 +2795,7 @@ bool CTurnDuration::IsOn()
 VA(0x00557aa0, 0x4D)
 DC_ADDRESS(0x11f090, 0x78)
 MAC_ADDRESS(0x21570c, 0xac)
-LOC(2931, 13)
+DC_LOC(2931, 13)
 bool CTurnDuration::IsExpired()
 {
     if ((!gpCurPlayer || gpCurPlayer->IsLocalHuman())
@@ -2817,7 +2817,7 @@ bool CTurnDuration::IsExpired()
 VA(0x00557af0, 0x208)
 DC_ADDRESS(0x11f108, 0x1f4)
 MAC_ADDRESS(0x2157b8, 0x284)  // anchor-global
-LOC(2950, 68)
+DC_LOC(2950, 68)
 void CTurnDuration::CheckForWarning()
 {
     if (!IsOn())
@@ -2882,7 +2882,7 @@ void CTurnDuration::CheckForWarning()
 VA(0x00557d00, 0x55)
 DC_ADDRESS(0x11f2fc, 0xa0)
 MAC_ADDRESS(0x215a3c, 0x9c)
-LOC(3020, 12)
+DC_LOC(3020, 12)
 bool CTurnDuration::IsClose(unsigned long howClose)
 {
     if (!IsOn())
@@ -2899,7 +2899,7 @@ bool CTurnDuration::IsClose(unsigned long howClose)
 VA(0x00557d60, 0xB)
 DC_ADDRESS(0x11f39c, 0xa)
 MAC_ADDRESS(0x215ad8, 0x14)
-LOC(3037, 4)
+DC_LOC(3037, 4)
 void CTurnDuration::Clear()
 {
     m_nextWarning = m_lastWarned = m_turnStartTime = 0;
@@ -2908,7 +2908,7 @@ void CTurnDuration::Clear()
 VA(0x00557d70, 0x14)
 DC_ADDRESS(0x11f3a8, 0x8)
 MAC_ADDRESS(0x215aec, 0x10)
-LOC(3044, 3)
+DC_LOC(3044, 3)
 void CTurnDuration::SetDuration(unsigned long ms)
 {
     m_turnStartTime = 0;
@@ -2918,7 +2918,7 @@ void CTurnDuration::SetDuration(unsigned long ms)
 VA(0x00557d90, 0x3D)
 DC_ADDRESS(0x11f3b0, 0x3a)
 MAC_ADDRESS(0x215afc, 0x6c)
-LOC(3050, 18)
+DC_LOC(3050, 18)
 void CTurnDuration::Start()
 {
     if (IsOn()) {
@@ -2933,7 +2933,7 @@ void CTurnDuration::Start()
 
 DC_ADDRESS(0x11f3ec, 0xe)
 MAC_ADDRESS(0x215b68, 0x1c)
-LOC(3070, 3)
+DC_LOC(3070, 3)
 void CTurnDuration::AddTime(unsigned long howMuch)
 {
     m_turnStartTime += howMuch;
@@ -2943,7 +2943,7 @@ void CTurnDuration::AddTime(unsigned long howMuch)
 VA(0x00557dd0, 0x14)
 DC_ADDRESS(0x11f3fc, 0x1e)
 MAC_ADDRESS(0x215b84, 0x3c)
-LOC(3076, 6)
+DC_LOC(3076, 6)
 void CTurnDuration::Pause()
 {
     if (m_turnStartTime != 0)
@@ -2953,7 +2953,7 @@ void CTurnDuration::Pause()
 VA(0x00557df0, 0x31)
 DC_ADDRESS(0x11f41c, 0x2c)
 MAC_ADDRESS(0x215bc0, 0x68)
-LOC(3084, 7)
+DC_LOC(3084, 7)
 void CTurnDuration::Resume()
 {
     if (m_pauseTime != 0 && m_turnStartTime != 0) {
@@ -2965,7 +2965,7 @@ void CTurnDuration::Resume()
 VA(0x00557e30, 0x7A)
 DC_ADDRESS(0x11f448, 0x50)
 MAC_ADDRESS(0x215c28, 0x6c)
-LOC(3095, 8)
+DC_LOC(3095, 8)
 CNetMsgHandlerPause::CNetMsgHandlerPause()
 {
     if (pDPlay) {
@@ -2994,7 +2994,7 @@ VA_COMPGEN(0x00558500, 0x142, DEQUE_BUYBACK, CNetMsg)
 
 VA(0x00557ee0, 0x91)
 DC_ADDRESS(0x11f498, 0x38)
-LOC(3105, 6)
+DC_LOC(3105, 6)
 CNetMsgHandlerPause::~CNetMsgHandlerPause()
 {
     if (pDPlay)
@@ -3004,7 +3004,7 @@ CNetMsgHandlerPause::~CNetMsgHandlerPause()
 VA(0x00557f80, 0x31)
 DC_ADDRESS(0x11f4d0, 0x16)
 MAC_ADDRESS(0x215d0c, 0x34)
-LOC(3114, 4)
+DC_LOC(3114, 4)
 CHourGlass::CHourGlass(bool thread)
     : m_thread(thread)
 {
@@ -3014,7 +3014,7 @@ CHourGlass::CHourGlass(bool thread)
 VA(0x00557fc0, 0x1A)
 DC_ADDRESS(0x11f4e8, 0x10)
 MAC_ADDRESS(0x215d40, 0x54)
-LOC(3120, 3)
+DC_LOC(3120, 3)
 CHourGlass::~CHourGlass()
 {
     Stop();
@@ -3028,7 +3028,7 @@ CHourGlass::~CHourGlass()
 // destructor both stop the thread.
 DC_ADDRESS(0x11f4f8, 0x2a)
 MAC_ADDRESS(0x215d94, 0x44)
-LOC(3125, 7)
+DC_LOC(3125, 7)
 void CHourGlass::Stop()
 {
     if (m_thread)
@@ -3039,7 +3039,7 @@ void CHourGlass::Stop()
 
 DC_ADDRESS(0x11f524, 0x2a)
 MAC_ADDRESS(0x215dd8, 0x44)
-LOC(3134, 6)
+DC_LOC(3134, 6)
 void CHourGlass::Start()
 {
     if (m_thread)
@@ -3049,7 +3049,7 @@ void CHourGlass::Start()
 }
 
 DC_ADDRESS(0x11f550, 0x94)
-LOC(3142, 13)
+DC_LOC(3142, 13)
 bool GetQueueSize(int toWho, unsigned long& numMsgs,
                   unsigned long& queueSize)
 {

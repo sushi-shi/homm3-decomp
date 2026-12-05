@@ -37,7 +37,7 @@ DATA(0x006a3d30) static swapManager* g_swapManager;
 // constructor signature; the CNetMsg base carries two complete hero
 // snapshots (0x938-byte wire extent).
 DC_ADDRESS(0x15efd4, 0x90)
-LOC(120, 4)
+DC_LOC(120, 4)
 CHeroUpdateMsg::CHeroUpdateMsg(hero* left, hero* right)
     : CNetMsg(RS_HERO_UPDATE, sizeof(CHeroUpdateMsg))
 {
@@ -46,21 +46,21 @@ CHeroUpdateMsg::CHeroUpdateMsg(hero* left, hero* right)
 }
 
 DC_ADDRESS(0x15f064, 0x20)
-LOC(130, 2)
+DC_LOC(130, 2)
 CTradeRequestDoneMsg::CTradeRequestDoneMsg()
     : CNetMsg(RS_TRADE_REQUEST_DONE, sizeof(CTradeRequestDoneMsg))
 {
 }
 
 DC_ADDRESS(0x15f084, 0x20)
-LOC(151, 2)
+DC_LOC(151, 2)
 CGiveMeStuffMsg::CGiveMeStuffMsg()
     : CNetMsg(RS_GIVE_ME_STUFF, sizeof(CGiveMeStuffMsg))
 {
 }
 
 DC_ADDRESS(0x15f0a4, 0x98)
-LOC(192, 2)
+DC_LOC(192, 2)
 inline CSwapManagerChatEdit::CSwapManagerChatEdit(
     int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     font::TColor color, font::EJustify justification, char* backgroundIcon,
@@ -85,7 +85,7 @@ MAC_COMPGEN_ADDRESS(0x1a9fc8, 0x80, IMPLICIT_DTOR, CSwapManagerChatEdit)
 VA(0x005aaa80, 0x38E9)
 DC_ADDRESS(0x159328, 0x2ff8)
 MAC_ADDRESS(0x19be6c, 0x9d30)
-LOC(210, 245)
+DC_LOC(210, 245)
 TSwapWindow::TSwapWindow(hero** heroes)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                  BACKDROP)
@@ -682,7 +682,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
 VA(0x005ae370, 0x1D)
 DC_ADDRESS(0x15f13c, 0x28)
 MAC_ADDRESS(0x1aa048, 0x48)
-LOC(196, 6)
+DC_LOC(196, 6)
 void CSwapManagerChatEdit::SendChat(const char* sChat, int toWho)
 {
     ::SendChat(sChat, toWho);
@@ -694,7 +694,7 @@ VA_COMPGEN(0x005ae390, 0x21, SCALAR_DELETING_DTOR, TSwapWindow)
 VA(0x005ae3c0, 0x6B)
 DC_ADDRESS(0x15c320, 0x62)
 MAC_ADDRESS(0x1a5b9c, 0xb0)
-LOC(457, 5)
+DC_LOC(457, 5)
 TSwapWindow::~TSwapWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -706,7 +706,7 @@ TSwapWindow::~TSwapWindow()
 VA(0x005ae430, 0xCB)
 DC_ADDRESS(0x15c384, 0xec)
 MAC_ADDRESS(0x1a5c4c, 0x12c)
-LOC(465, 40)
+DC_LOC(465, 40)
 void TSwapWindow::UpdateArrows()
 {
     if (!m_leftArrow)
@@ -753,7 +753,7 @@ class CSwapMgrNetMsgHandler : public CNetMsgHandler {
 public:
 
     DC_ADDRESS(0x15f1e4, 0x44)
-    LOC(512, 4)
+    DC_LOC(512, 4)
     CSwapMgrNetMsgHandler() { m_exitRequested = 0; }
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
 
@@ -764,7 +764,7 @@ SIZE(CSwapMgrNetMsgHandler, 0x10);
 VA(0x005ae500, 0xA9)
 DC_ADDRESS(0x15c470, 0xc4)
 MAC_ADDRESS(0x1a5d78, 0x13c)
-LOC(583, 32)
+DC_LOC(583, 32)
 swapManager::swapManager(hero* leftHero, hero* rightHero)
 {
     m_heroes[0] = leftHero;
@@ -796,7 +796,7 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
 VA(0x005ae5b0, 0x19B)
 DC_ADDRESS(0x15c534, 0x114)
 MAC_ADDRESS(0x1a5eb4, 0x2c0)
-LOC(617, 36)
+DC_LOC(617, 36)
 void swapManager::Reset()
 {
     message msg;
@@ -833,7 +833,7 @@ void swapManager::Reset()
 
 DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
-LOC(655, 7)
+DC_LOC(655, 7)
 int swapManager::DrawSwapWin()
 {
     m_parent->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
@@ -851,7 +851,7 @@ int swapManager::DrawSwapWin()
 VA(0x005ae750, 0x3A2)
 DC_ADDRESS(0x15c66c, 0x3d8)
 MAC_ADDRESS(0x1a61d8, 0x478)  // full retail body +  dossier
-LOC(665, 120)
+DC_LOC(665, 120)
 int swapManager::Open(int newPriority)
 {
     holding_artifact.type = eArtifactNone;
@@ -955,7 +955,7 @@ int swapManager::Open(int newPriority)
 VA(0x005aeb00, 0x213)
 DC_ADDRESS(0x15f228, 0x100)
 MAC_ADDRESS(0x1a9e84, 0x144)
-LOC(518, 55)
+DC_LOC(518, 55)
 CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType)
@@ -1014,7 +1014,7 @@ MAC_COMPGEN_ADDRESS(0x1a6778, 0x60, IMPLICIT_DTOR, CSwapMgrNetMsgHandler)
 VA(0x005aed20, 0x9B)
 DC_ADDRESS(0x15ca44, 0x98)
 MAC_ADDRESS(0x1a6650, 0x128)
-LOC(789, 24)
+DC_LOC(789, 24)
 void swapManager::Close()
 {
     if (holding_artifact.type != eArtifactNone)
@@ -1037,7 +1037,7 @@ void swapManager::Close()
 VA(0x005aedc0, 0x140)
 DC_ADDRESS(0x15cadc, 0x1ee)
 MAC_ADDRESS(0x1a67d8, 0x204)
-LOC(816, 94)
+DC_LOC(816, 94)
 void swapManager::DrawSelector()
 {
     int x = 0;
@@ -1099,7 +1099,7 @@ void swapManager::DrawSelector()
 
 DC_ADDRESS(0x15cccc, 0x5e)
 MAC_ADDRESS(0x1a69dc, 0xc4)
-LOC(914, 24)
+DC_LOC(914, 24)
 inline void swapManager::update_artifact_widget(long id, TArtifact artifact)
 {
     message msg;
@@ -1124,7 +1124,7 @@ inline void swapManager::update_artifact_widget(long id, TArtifact artifact)
 VA(0x005aef00, 0x24C)
 DC_ADDRESS(0x15cd2c, 0x8e)
 MAC_ADDRESS(0x1a6aa0, 0x17c)
-LOC(940, 20)
+DC_LOC(940, 20)
 void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 {
     int artifact = m_heroes[iHero]->get_artifact(TArtifactSlot(slot)).type;
@@ -1183,7 +1183,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 // UpdateSlot walk; inlined into both callers.
 DC_ADDRESS(0x15cdbc, 0x64)
 MAC_ADDRESS(0x1a6c1c, 0x70)
-LOC(962, 10)
+DC_LOC(962, 10)
 void swapManager::update_all_slots()
 {
     for (int hero = 0; hero < 2; ++hero)
@@ -1200,7 +1200,7 @@ void swapManager::update_all_slots()
 // in UpdateBackpack, with the parameterized subscript.
 DC_ADDRESS(0x15ce20, 0x84)
 MAC_ADDRESS(0x1a6c8c, 0x108)
-LOC(977, 25)
+DC_LOC(977, 25)
 void swapManager::UpdateBackpackItem(int iHero, int i)
 {
     message msg;
@@ -1228,7 +1228,7 @@ void swapManager::UpdateBackpackItem(int iHero, int i)
 VA(0x005af150, 0x157)
 DC_ADDRESS(0x15cea4, 0xb0)
 MAC_ADDRESS(0x1a6d94, 0x160)
-LOC(1004, 25)
+DC_LOC(1004, 25)
 void swapManager::UpdateBackpack(int iHero)
 {
     message msg;
@@ -1259,7 +1259,7 @@ void swapManager::UpdateBackpack(int iHero)
 VA(0x005af2b0, 0x2DD)
 DC_ADDRESS(0x15cf54, 0x1fc)
 MAC_ADDRESS(0x1a6ef4, 0x2b0)
-LOC(1031, 70)
+DC_LOC(1031, 70)
 void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift)
 {
     if (bRightMouse)
@@ -1330,7 +1330,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 VA(0x005af590, 0x3F7)
 DC_ADDRESS(0x15d150, 0x190)
 MAC_ADDRESS(0x1a71a4, 0x450)  // Main roster/callees + full retail body
-LOC(1106, 57)
+DC_LOC(1106, 57)
 void swapManager::handle_artifact_click(long side, long id, bool right_click)
 {
     TArtifactSlot slot =
@@ -1446,7 +1446,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 VA(0x005af990, 0x251)
 DC_ADDRESS(0x15d2e0, 0x160)
 MAC_ADDRESS(0x1a75f4, 0x1a8)  // roster bracket + body/callees
-LOC(1168, 38)
+DC_LOC(1168, 38)
 void swapManager::handle_backpack_click(long side, long id, bool right_click)
 {
     hero* ourHero = m_heroes[side];
@@ -1486,7 +1486,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
 VA(0x005afbf0, 0x17A)
 DC_ADDRESS(0x15d440, 0x6a)
 MAC_ADDRESS(0x1a779c, 0x144)
-LOC(1208, 12)
+DC_LOC(1208, 12)
 void swapManager::SendHeroUpdate()
 {
     if (gbRemoteOn && m_humanPlayerTrade && m_givingToAlly) {
@@ -1504,7 +1504,7 @@ void swapManager::SendHeroUpdate()
 // inlined into both exits of Main.
 DC_ADDRESS(0x15de34, 0xc)
 MAC_ADDRESS(0x1a8714, 0x18)
-LOC(1660, 3)
+DC_LOC(1660, 3)
 inline int swapManager::ExitSwapManager(message& msg)
 {
     msg.id = MESSAGE_EXECUTIVE;
@@ -1516,7 +1516,7 @@ inline int swapManager::ExitSwapManager(message& msg)
 // dispatcher has no corresponding instructions at Main's attested call site;
 // keep the source boundary while recording that proven revision removal.
 DC_ADDRESS(0x15de40, 0x4c8)
-LOC(1667, 124)
+DC_LOC(1667, 124)
 inline void swapManager::swap_side()
 {
 }
@@ -1538,7 +1538,7 @@ VA_COMPGEN(0x005afd70, 0x7B, IMPLICIT_DTOR, CHeroUpdateMsg)
 VA(0x005afdf0, 0xABB)
 DC_ADDRESS(0x15d4ac, 0x986)
 MAC_ADDRESS(0x1a7954, 0xdc0)  // full retail dispatcher + DC dossier
-LOC(1222, 433)
+DC_LOC(1222, 433)
 int swapManager::Main(message& msg)
 {
     int exitFlag = 0;
@@ -2052,7 +2052,7 @@ int swapManager::Main(message& msg)
 VA(0x005b08b0, 0x4EF)
 DC_ADDRESS(0x15e308, 0x552)
 MAC_ADDRESS(0x1a872c, 0x5a8)  // retail byte table + DC statement roster
-LOC(1793, 229)
+DC_LOC(1793, 229)
 void swapManager::SetRolloverText(int codeY)
 {
     if (m_parent->m_chatEdit->focus)
@@ -2234,7 +2234,7 @@ void swapManager::SetRolloverText(int codeY)
 // order.
 DC_ADDRESS(0x15e85c, 0x5e)
 MAC_ADDRESS(0x1a8cd4, 0xa0)
-LOC(2024, 3)
+DC_LOC(2024, 3)
 void swapManager::ViewMon()
 {
     gpGame->ViewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
@@ -2245,7 +2245,7 @@ void swapManager::ViewMon()
 VA(0x005b0da0, 0x141)
 DC_ADDRESS(0x15e8bc, 0x142)
 MAC_ADDRESS(0x1a8d74, 0x1ac)
-LOC(2030, 39)
+DC_LOC(2030, 39)
 void swapManager::SwapMons()
 {
     int nonemptyTroops = 0;
@@ -2279,7 +2279,7 @@ void swapManager::SwapMons()
 VA(0x005b0ef0, 0x1D4)
 DC_ADDRESS(0x15ea00, 0x190)
 MAC_ADDRESS(0x1a8f20, 0x2a4)  // body/callee corroborates
-LOC(2072, 63)
+DC_LOC(2072, 63)
 void swapManager::Update()
 {
     message msg;
@@ -2348,7 +2348,7 @@ void swapManager::Update()
 // boundary; Complete inlines it at Main's chat-refresh site.
 DC_ADDRESS(0x15eb90, 0x1a)
 MAC_ADDRESS(0x1a91c4, 0x34)
-LOC(2140, 4)
+DC_LOC(2140, 4)
 inline void swapManager::OnChatUpdate()
 {
     DrawSwapWin();
@@ -2359,7 +2359,7 @@ inline void swapManager::OnChatUpdate()
 // UpdateBackpack(0/1), Update, DrawSwapWin helper order; inlined.
 DC_ADDRESS(0x15ebac, 0xaa)
 MAC_ADDRESS(0x1a91f8, 0x7a0)
-LOC(2147, 16)
+DC_LOC(2147, 16)
 void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(pNetMsg);
@@ -2381,7 +2381,7 @@ void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
 VA(0x005b10d0, 0x2A8)
 DC_ADDRESS(0x15ec58, 0x1a0)
 MAC_ADDRESS(0x1a9998, 0x234)  // switch ids/callees + ret 8
-LOC(2165, 64)
+DC_LOC(2165, 64)
 void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 {
     switch (msg.codeY)
@@ -2452,7 +2452,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 VA(0x005b1380, 0x1C)
 DC_ADDRESS(0x15edf8, 0x2a)
 MAC_ADDRESS(0x1a9bcc, 0x4c)
-LOC(2231, 5)
+DC_LOC(2231, 5)
 inline bool swapManager::IsLeftHero()
 {
     if (m_heroes[0]->playerOwner == gpGame->GetLocalPlayerGamePos())
@@ -2463,7 +2463,7 @@ inline bool swapManager::IsLeftHero()
 // Original public ?IsRightHero@swapManager@@QAA_NXZ proves bool; keep inline placement.
 DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
-LOC(2241, 5)
+DC_LOC(2241, 5)
 inline bool swapManager::IsRightHero()
 {
     if (m_heroes[1]->playerOwner == gpGame->GetLocalPlayerGamePos())
@@ -2473,7 +2473,7 @@ inline bool swapManager::IsRightHero()
 
 DC_ADDRESS(0x15ee50, 0x22)
 MAC_ADDRESS(0x1a9c64, 0x40)
-LOC(2251, 3)
+DC_LOC(2251, 3)
 inline hero* swapManager::GetOtherHero()
 {
     if (IsLeftHero())
@@ -2482,7 +2482,7 @@ inline hero* swapManager::GetOtherHero()
 }
 
 DC_ADDRESS(0x15ee74, 0x22)
-LOC(2259, 3)
+DC_LOC(2259, 3)
 hero* swapManager::GetOurHero()
 {
     if (IsLeftHero())
@@ -2492,7 +2492,7 @@ hero* swapManager::GetOurHero()
 
 DC_ADDRESS(0x15ee98, 0x82)
 MAC_ADDRESS(0x1a9ca4, 0x110)
-LOC(2267, 11)
+DC_LOC(2267, 11)
 bool swapManager::CanModHero(int hero)
 {
     // Complete lowers this helper as false guards followed by one true tail in
@@ -2513,7 +2513,7 @@ bool swapManager::CanModHero(int hero)
 
 DC_ADDRESS(0x15ef1c, 0x44)
 MAC_ADDRESS(0x1a9db4, 0x90)
-LOC(2287, 9)
+DC_LOC(2287, 9)
 void swapManager::OnReceiveFromAlly()
 {
     m_givingToAlly = 0;
@@ -2528,7 +2528,7 @@ void swapManager::OnReceiveFromAlly()
 // dispatcher arm.
 DC_ADDRESS(0x15ef60, 0x70)
 MAC_ADDRESS(0x1a9e44, 0x40)
-LOC(2298, 5)
+DC_LOC(2298, 5)
 void swapManager::OnGiveMeStuffMsg()
 {
     m_givingToAlly = 1;

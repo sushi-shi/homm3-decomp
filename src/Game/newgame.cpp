@@ -22,7 +22,7 @@
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
-LOC(191, 9)
+DC_LOC(191, 9)
 long get_alignment_count(int legalAlignments)
 {
     long count = 0;
@@ -38,7 +38,7 @@ long get_alignment_count(int legalAlignments)
 VA(0x005132d0, 0x50)
 DC_ADDRESS(0x1034b4, 0x48)
 MAC_ADDRESS(0x13221c, 0x184)
-LOC(204, 16)
+DC_LOC(204, 16)
 TTownType pick_alignment(int legalAlignments, bool getFirstAvail)
 {
     long count = get_alignment_count(legalAlignments);
@@ -66,7 +66,7 @@ const int g_setupPlayerPosComputer = 10;
 VA(0x00513320, 0x41A)
 DC_ADDRESS(0x1034fc, 0x2f8)
 MAC_ADDRESS(0x1323a0, 0x3bc)
-LOC(224, 111)
+DC_LOC(224, 111)
 void game::InitNewGame(int difficulty, int campaignMap,
                        NewSMapHeader* mapHeader, TAbstractFile* infile)
 {
@@ -146,7 +146,7 @@ void game::InitNewGame(int difficulty, int campaignMap,
 VA(0x00513740, 0xBC)
 DC_ADDRESS(0x103824, 0x64)
 MAC_ADDRESS(0x13275c, 0x94)
-LOC(610, 16)
+DC_LOC(610, 16)
 void game::ShowScenInfo()
 {
     if (gbInCampaign) {
@@ -163,7 +163,7 @@ void game::ShowScenInfo()
 VA(0x00513800, 0x1D5)
 DC_ADDRESS(0x103888, 0x17e)
 MAC_ADDRESS(0x1327f0, 0x278)
-LOC(628, 37)
+DC_LOC(628, 37)
 void game::GetLossConditionText(char* rText)
 {
     // Dreamcast lines 646, 655 and 662 retain TTextResource::operator[]
@@ -207,7 +207,7 @@ void game::GetLossConditionText(char* rText)
 VA(0x005139e0, 0x64C)
 DC_ADDRESS(0x103a08, 0x5ac)
 MAC_ADDRESS(0x132a68, 0x820)
-LOC(668, 156)
+DC_LOC(668, 156)
 void game::GetVictoryConditionText(char* rText)
 {
     VictoryConditionStruct& victory = sMapHeader.m_victoryCondition;

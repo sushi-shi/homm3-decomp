@@ -20,21 +20,21 @@ using namespace std;
 // The wrapper owns argument
 // copies, then dereferences the selector's returned argument address.
 DC_ADDRESS(0x01ef28, 0x34)
-LOC(97, 1)
+DC_LOC(97, 1)
 inline int max(int a, int b)
 {
     return cppMax(a, b);
 }
 
 DC_ADDRESS(0x002da4, 0x28)
-LOC(114, 1)
+DC_LOC(114, 1)
 inline int min(int a, int b)
 {
     return cppMin(a, b);
 }
 
 DC_ADDRESS(0x04c9c0, 0x2c)
-LOC(117, 1)
+DC_LOC(117, 1)
 inline double min(double a, double b)
 {
     return cppMin(a, b);
@@ -47,7 +47,7 @@ inline double min(double a, double b)
 // small-window TUs.
 template <class T>
 DC_ADDRESS(0x020d2c, 0x38)
-LOC(124, 8)
+DC_LOC(124, 8)
 inline const T& t_limit(const T& minimum, const T& value,
                        const T& maximum)
 {
@@ -61,7 +61,7 @@ inline const T& t_limit(const T& minimum, const T& value,
 }
 
 DC_ADDRESS(0x01ef5c, 0x38)
-LOC(134, 1)
+DC_LOC(134, 1)
 inline int limit(int min, int value, int max)
 {
     return t_limit(min, value, max);
@@ -89,7 +89,7 @@ public:
     // The public
     // ?IsAvailable@TPickANumber@@QBA_NH@Z proves bool.
     DC_ADDRESS(0x0fe374, 0x24)
-    LOC(166, 3)
+    DC_LOC(166, 3)
     bool IsAvailable(int number) const
     {
         return Available[number - Low];
@@ -107,11 +107,11 @@ public:
     // game.cpp's array initializer takes this constructor's address.
     VA(0x004caa10, 0x10)
     DC_ADDRESS(0x0bc7c8, 0x24)
-    LOC(175, 1)
+    DC_LOC(175, 1)
     TPickRandomTownName() : TPickANumber(0, 15) {}
 
     DC_ADDRESS(0x0bc7ec, 0x7c)
-    LOC(178, 7)
+    DC_LOC(178, 7)
     void Reset()
     {
         for (int x = 0; x < Available.size(); ++x)

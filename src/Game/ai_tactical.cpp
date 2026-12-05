@@ -77,7 +77,7 @@ static unsigned char spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
 VA(0x00435830, 0x1E)
 DC_ADDRESS(0x03c55c, 0x22)
 MAC_ADDRESS(0x03cca4, 0x28)
-LOC(83, 3)
+DC_LOC(83, 3)
 double AI_value_of_morale(long morale, long change)
 {
     return value_of_luck_and_morale(morale, change, g_aiGoodMoraleValue,
@@ -87,7 +87,7 @@ double AI_value_of_morale(long morale, long change)
 VA(0x00435850, 0x102)
 DC_ADDRESS(0x03c29c, 0x2be)
 MAC_ADDRESS(0x03cb04, 0x1a0)
-LOC(34, 37)
+DC_LOC(34, 37)
 static double value_of_luck_and_morale(long value, long change, double good_value_multiplier, double bad_value_multiplier)
 {
     if (change > 0) {
@@ -117,7 +117,7 @@ static double value_of_luck_and_morale(long value, long change, double good_valu
 VA(0x00435960, 0x1E)
 DC_ADDRESS(0x03c580, 0x88)
 MAC_ADDRESS(0x03cccc, 0x28)
-LOC(97, 3)
+DC_LOC(97, 3)
 double AI_value_of_luck(long luck, long change)
 {
     return value_of_luck_and_morale(luck, change, g_aiGoodLuckValue,
@@ -134,7 +134,7 @@ VA_COMPGEN(0x00437a00, 0x6FA, IMPLICIT_COPY_CTOR, army)
 VA(0x00435980, 0x2A)
 DC_ADDRESS(0x03c810, 0x44)
 MAC_ADDRESS(0x03cfd8, 0x44)
-LOC(200, 4)
+DC_LOC(200, 4)
 long AI_get_attack_damage(const army& current_army, long our_hits, const army& enemy, bool ranged, long distance)
 {
     long troops = (current_army.sMonInfo.hitPoints + our_hits - 1)
@@ -146,7 +146,7 @@ long AI_get_attack_damage(const army& current_army, long our_hits, const army& e
 // no retail body of its own.
 DC_ADDRESS(0x03c854, 0x88)
 MAC_ADDRESS(0x03d01c, 0xc0)
-LOC(215, 24)
+DC_LOC(215, 24)
 void type_AI_combat_parameters::simulate_single_attack(const army& current_army, long& our_hits, const army& enemy, long& enemy_hits, bool ranged, long distance) const
 {
     // Mac 0x3d054 retains this call; VC6 expands the same source helper.
@@ -169,7 +169,7 @@ void type_AI_combat_parameters::simulate_single_attack(const army& current_army,
 VA(0x004359b0, 0x1D5)
 DC_ADDRESS(0x03c8dc, 0xd0)
 MAC_ADDRESS(0x03d0dc, 0x19c)
-LOC(249, 31)
+DC_LOC(249, 31)
 void type_AI_combat_parameters::simulate_attack(const army& current_army, long& our_hits, const army& enemy, long& enemy_hits, bool ranged, long distance) const
 {
     if (ranged)
@@ -190,7 +190,7 @@ void type_AI_combat_parameters::simulate_attack(const army& current_army, long& 
 VA(0x00435b90, 0xD2)
 DC_ADDRESS(0x03c9ac, 0xe8)
 MAC_ADDRESS(0x03d278, 0x108)
-LOC(290, 30)
+DC_LOC(290, 30)
 long type_AI_combat_parameters::get_simple_attack_effect(const army& current_army, long our_total, const army& enemy, long enemy_total, bool ranged, long distance) const
 {
     long ourHits;
@@ -220,7 +220,7 @@ long type_AI_combat_parameters::get_simple_attack_effect(const army& current_arm
 VA(0x00435c70, 0x3D)
 DC_ADDRESS(0x03ca94, 0x4e)
 MAC_ADDRESS(0x03d380, 0x7c)
-LOC(329, 6)
+DC_LOC(329, 6)
 long type_AI_combat_parameters::get_simple_attack_effect(const army& current_army, const army& enemy, bool ranged, long distance) const
 {
     long ourTotal = current_army.get_total_hit_points(false);
@@ -231,7 +231,7 @@ long type_AI_combat_parameters::get_simple_attack_effect(const army& current_arm
 VA(0x00435cb0, 0x10E)
 DC_ADDRESS(0x03cae4, 0xbc)
 MAC_ADDRESS(0x03d3fc, 0x1dc)
-LOC(342, 17)
+DC_LOC(342, 17)
 long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army, const army& enemy) const
 {
     long value = get_simple_attack_effect(current_army, enemy, true, 0);
@@ -249,7 +249,7 @@ long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army
 VA(0x00435dc0, 0xF3)
 DC_ADDRESS(0x03cba0, 0xea)
 MAC_ADDRESS(0x03d5d8, 0x144)
-LOC(367, 19)
+DC_LOC(367, 19)
 long type_AI_combat_parameters::get_exchange_effect(const army& current_army, const army& enemy, long distance) const
 {
     bool ranged = current_army.can_shoot(NULL);
@@ -279,7 +279,7 @@ long type_AI_combat_parameters::get_exchange_effect(const army& current_army, co
 VA(0x00435ec0, 0x1F7)
 DC_ADDRESS(0x03cc8c, 0x22c)
 MAC_ADDRESS(0x03d71c, 0x290)
-LOC(393, 79)
+DC_LOC(393, 79)
 type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat, long side)
 {
     // The odds ladder: how lopsided the two sides' live combat values have
@@ -352,7 +352,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
 VA(0x004360c0, 0xBC)
 DC_ADDRESS(0x03ceb8, 0x98)
 MAC_ADDRESS(0x03d9ac, 0xe4)
-LOC(482, 23)
+DC_LOC(482, 23)
 type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, const army* enemy_army, const long* enemy_attack_array, searchArray* search_data, const type_AI_combat_parameters& data)
     : estimate(data)
 {
@@ -376,7 +376,7 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
 VA(0x00436180, 0x17A)
 DC_ADDRESS(0x03cf50, 0x204)
 MAC_ADDRESS(0x03da90, 0x1f0)  // anchor-global
-LOC(511, 58)
+DC_LOC(511, 58)
 long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
 {
     double combatValue;
@@ -421,7 +421,7 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
 // Inlined into check_adjacent_hexes.
 DC_ADDRESS(0x03d154, 0x8e)
 MAC_ADDRESS(0x03dc80, 0x6c)
-LOC(575, 16)
+DC_LOC(575, 16)
 long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 {
     if (speed == 0)
@@ -448,7 +448,7 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 VA(0x00436300, 0x31C)
 DC_ADDRESS(0x03d1e4, 0x25c)
 MAC_ADDRESS(0x03dcec, 0x384)
-LOC(599, 101)
+DC_LOC(599, 101)
 void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start_direction, long stop_direction)
 {
     // DC records enemy_value, direction, checked and attack_time at
@@ -539,7 +539,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
 VA(0x00436620, 0x13A)
 DC_ADDRESS(0x03c608, 0xfe)
 MAC_ADDRESS(0x03ccf4, 0x184)
-LOC(109, 37)
+DC_LOC(109, 37)
 static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     long alreadyChecked = 1 << enemy->index;
@@ -573,7 +573,7 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
 VA(0x00436760, 0xDF)
 DC_ADDRESS(0x03c708, 0x108)
 MAC_ADDRESS(0x03ce78, 0x160)
-LOC(155, 33)
+DC_LOC(155, 33)
 static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
@@ -600,7 +600,7 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
 VA(0x00436840, 0xEA)
 DC_ADDRESS(0x03d440, 0xe2)
 MAC_ADDRESS(0x03e070, 0x1a0)
-LOC(706, 34)
+DC_LOC(706, 34)
 unsigned char type_AI_attack_hex_chooser::find_attack_hex()
 {
     best_value = 0;
@@ -634,7 +634,7 @@ unsigned char type_AI_attack_hex_chooser::find_attack_hex()
 // agrees with the native enum field contract.
 DC_ADDRESS(0x03d524, 0x48)
 MAC_ADDRESS(0x03e210, 0x1c)
-LOC(744, 7)
+DC_LOC(744, 7)
 type_enchant_data::type_enchant_data(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
 {
     spell = newSpell;
@@ -647,7 +647,7 @@ type_enchant_data::type_enchant_data(ESpellId newSpell, TSkillMastery newMastery
 VA(0x00436930, 0x1A)
 DC_ADDRESS(0x03d56c, 0x18)
 MAC_ADDRESS(0x03e22c, 0x28)
-LOC(753, 2)
+DC_LOC(753, 2)
 long type_enchant_data::get_mastery_value() const
 {
     return akSpellTraits[spell].m_mastery_bonus[mastery];
@@ -656,7 +656,7 @@ long type_enchant_data::get_mastery_value() const
 VA(0x00436950, 0x23)
 DC_ADDRESS(0x03d584, 0x2a)
 MAC_ADDRESS(0x03e254, 0x58)
-LOC(758, 6)
+DC_LOC(758, 6)
 type_spell_choice::type_spell_choice()
     : type_enchant_data(eSpellNone, eMasteryNone, 0, 0)
 {
@@ -670,7 +670,7 @@ type_spell_choice::type_spell_choice()
 VA(0x00436980, 0x35)
 DC_ADDRESS(0x03d5b0, 0x2a)
 MAC_ADDRESS(0x03e2ac, 0x48)
-LOC(768, 6)
+DC_LOC(768, 6)
 type_spell_choice::type_spell_choice(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
     : type_enchant_data(newSpell, newMastery, newPower, newDuration)
 {
@@ -683,7 +683,7 @@ type_spell_choice::type_spell_choice(ESpellId newSpell, TSkillMastery newMastery
 // Both constructors call this ordinary helper in DC; Complete inlines it.
 DC_ADDRESS(0x03d5dc, 0x28)
 MAC_ADDRESS(0x03e2f4, 0x3c)
-LOC(779, 6)
+DC_LOC(779, 6)
 void type_AI_spellcaster::initialize(combatManager* combat, long side)
 {
     our_group = side;
@@ -695,7 +695,7 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
 
 DC_ADDRESS(0x03d6f0, 0x72)
 MAC_ADDRESS(0x03e41c, 0x84)
-LOC(817, 9)
+DC_LOC(817, 9)
 type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
                                                 combatManager* combat, long side,
                                                 unsigned char creature_spell)
@@ -722,7 +722,7 @@ type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
 VA(0x004369c0, 0x22B)
 DC_ADDRESS(0x03d604, 0xec)
 MAC_ADDRESS(0x03e330, 0xec)  // anchor-callee
-LOC(793, 15)
+DC_LOC(793, 15)
 type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
                                          unsigned char creature_spell)
     : estimate(combat, side)
@@ -745,7 +745,7 @@ VA_COMPGEN(0x00436bf0, 0x3A, SCALAR_DELETING_DTOR, type_AI_spellcaster)
 VA(0x00436c30, 0x21)
 DC_ADDRESS(0x03d764, 0x4a)
 MAC_ADDRESS(0x03e4a0, 0x88)
-LOC(828, 4)
+DC_LOC(828, 4)
 type_AI_spellcaster::~type_AI_spellcaster()
 {
     if (enemy_caster && owns_enemy_caster)
@@ -757,7 +757,7 @@ type_AI_spellcaster::~type_AI_spellcaster()
 // inlined at its callers. DC reloads numArmies at the loop test.
 DC_ADDRESS(0x03d7b0, 0x86)
 MAC_ADDRESS(0x03e528, 0xd8)
-LOC(837, 19)
+DC_LOC(837, 19)
 bool type_AI_spellcaster::is_last_action() const
 {
     const army* current = gpCombatManager->get_current_army();
@@ -776,7 +776,7 @@ bool type_AI_spellcaster::is_last_action() const
 VA(0x00436c60, 0x1C4)
 DC_ADDRESS(0x03d838, 0x132)
 MAC_ADDRESS(0x03e600, 0x1d4) // MAC_ABSTRACTION_FROM(tokens1:aa0e7a89ae41,95.7265): IsIncapacitated now reads durations through get_spell_time; native Mac 0x3e738 expands spell slots 62/70/74.
-LOC(862, 42)
+DC_LOC(862, 42)
 bool type_AI_spellcaster::should_attack_now(const army& enemy) const
 {
     if (estimate.kills_only)
@@ -809,7 +809,7 @@ bool type_AI_spellcaster::should_attack_now(const army& enemy) const
 VA(0x00436e30, 0x125)
 DC_ADDRESS(0x03d96c, 0x110)
 MAC_ADDRESS(0x03e7d4, 0x234) // MAC_ABSTRACTION_FROM(tokens1:8acf25749253,18.4397): IsIncapacitated now reads durations through get_spell_time; native Mac 0x3e930 expands spell slots 62/70/74.
-LOC(912, 34)
+DC_LOC(912, 34)
 long type_AI_spellcaster::get_damage_value(SpellID spell, long base_damage, const hero* target_hero, const army* target) const
 {
     if (target->Is(creatureImmobilized) || target->armyType == eCreatureArrowTower)
@@ -838,7 +838,7 @@ long type_AI_spellcaster::get_damage_value(SpellID spell, long base_damage, cons
 VA(0x00436f60, 0x45)
 DC_ADDRESS(0x03da7c, 0x40)
 MAC_ADDRESS(0x03ea08, 0x84)
-LOC(953, 4)
+DC_LOC(953, 4)
 long type_AI_spellcaster::get_damage_spell_value(const army* enemy, type_enchant_data caster) const
 {
     long base_damage = akSpellTraits[caster.spell].m_power_factor * caster.power
@@ -851,7 +851,7 @@ long type_AI_spellcaster::get_damage_spell_value(const army* enemy, type_enchant
 // DC row 973 forms the army address before row 975's damage call.
 DC_ADDRESS(0x03dabc, 0x6e)
 MAC_ADDRESS(0x03ea8c, 0x98)
-LOC(965, 13)
+DC_LOC(965, 13)
 long type_AI_spellcaster::get_group_damage_value(SpellID spell, long base_damage,
                                                         long group, hero* target_hero) const
 {
@@ -867,7 +867,7 @@ long type_AI_spellcaster::get_group_damage_value(SpellID spell, long base_damage
 VA(0x00436fb0, 0x8A)
 DC_ADDRESS(0x03db2c, 0x58)
 MAC_ADDRESS(0x03eb24, 0xc4)
-LOC(986, 14)
+DC_LOC(986, 14)
 long type_AI_spellcaster::get_mass_damage_effect(long enemy_damage, long friendly_damage) const
 {
     if (enemy_damage <= 0)
@@ -888,7 +888,7 @@ long type_AI_spellcaster::get_mass_damage_effect(long enemy_damage, long friendl
 VA(0x00437040, 0x141)
 DC_ADDRESS(0x03db84, 0xca)
 MAC_ADDRESS(0x03ebe8, 0x100)
-LOC(1008, 21)
+DC_LOC(1008, 21)
 long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage, TSkillMastery mastery, long hex) const
 {
     long friendlyDamage = 0;
@@ -911,7 +911,7 @@ long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage,
 // column test. DC1039/1042 name get_mastery_value and InInvisibleColumn.
 DC_ADDRESS(0x03dc50, 0x72)
 MAC_ADDRESS(0x03ece8, 0x100)
-LOC(1035, 18)
+DC_LOC(1035, 18)
 void type_AI_spellcaster::consider_area_effect(type_spell_choice& choice) const
 {
     long baseDamage = akSpellTraits[choice.spell].m_power_factor * choice.power
@@ -937,7 +937,7 @@ void type_AI_spellcaster::consider_area_effect(type_spell_choice& choice) const
 VA(0x00437190, 0x17D)
 DC_ADDRESS(0x03dcc4, 0x124)
 MAC_ADDRESS(0x03ede8, 0x148)
-LOC(1059, 29)
+DC_LOC(1059, 29)
 long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery mastery, army* target) const
 {
     // Dreamcast's local static: chain lightning bounces by mastery.
@@ -968,7 +968,7 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
 VA(0x00437310, 0xD1)
 DC_ADDRESS(0x03dde8, 0xa8)
 MAC_ADDRESS(0x03ef30, 0xe8)
-LOC(1094, 25)
+DC_LOC(1094, 25)
 void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) const
 {
     long targetSide = 1 - our_group;
@@ -994,7 +994,7 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
 // inlined in its caller.
 DC_ADDRESS(0x03de90, 0x98)
 MAC_ADDRESS(0x03f018, 0xc0)
-LOC(1126, 10)
+DC_LOC(1126, 10)
 void type_AI_spellcaster::consider_mass_damage(
     type_spell_choice& choice) const
 {
@@ -1012,7 +1012,7 @@ void type_AI_spellcaster::consider_mass_damage(
 VA(0x004373f0, 0x34)
 DC_ADDRESS(0x03df28, 0x32)
 MAC_ADDRESS(0x03f0d8, 0x58)
-LOC(1142, 6)
+DC_LOC(1142, 6)
 long type_AI_spellcaster::get_age_value(const army* enemy, type_enchant_data caster) const
 {
     if (win_likely)
@@ -1025,7 +1025,7 @@ long type_AI_spellcaster::get_age_value(const army* enemy, type_enchant_data cas
 // callers.
 DC_ADDRESS(0x03df5c, 0x1c4)
 MAC_ADDRESS(0x03f130, 0x148)
-LOC(1158, 19)
+DC_LOC(1158, 19)
 long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     const army* enemy, long old_damage, long duration, double increase) const
 {
@@ -1045,7 +1045,7 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
 
 DC_ADDRESS(0x03e120, 0x5c)
 MAC_ADDRESS(0x03f278, 0x9c)
-LOC(1186, 4)
+DC_LOC(1186, 4)
 long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     const army* enemy, long duration, double increase) const
 {
@@ -1057,7 +1057,7 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
 VA(0x00437430, 0x198)
 DC_ADDRESS(0x03e17c, 0x104)
 MAC_ADDRESS(0x03f314, 0xe8)
-LOC(1197, 14)
+DC_LOC(1197, 14)
 long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_data caster) const
 {
     const army* target = our_army->get_AI_target();
@@ -1101,7 +1101,7 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
-LOC(1218, 29)
+DC_LOC(1218, 29)
 long type_AI_spellcaster::get_frenzy_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
@@ -1125,7 +1125,7 @@ long type_AI_spellcaster::get_frenzy_value(const army* our_army, type_enchant_da
 VA(0x00437800, 0x1F5)
 DC_ADDRESS(0x03e3bc, 0xe4)
 MAC_ADDRESS(0x03f570, 0x598)
-LOC(1256, 18)
+DC_LOC(1256, 18)
 long type_AI_spellcaster::get_attack_skill_value(const army* our_army, const army* enemy, long duration, long bonus) const
 {
     if (win_likely)
@@ -1142,7 +1142,7 @@ long type_AI_spellcaster::get_attack_skill_value(const army* our_army, const arm
 VA(0x00438100, 0x64)
 DC_ADDRESS(0x03e4a0, 0x6a)
 MAC_ADDRESS(0x03fc4c, 0xd0)
-LOC(1281, 14)
+DC_LOC(1281, 14)
 long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchant_data caster) const
 {
     if (!our_army->can_shoot(NULL)) {
@@ -1159,7 +1159,7 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
 VA(0x00438170, 0x142)
 DC_ADDRESS(0x03e50c, 0x14c)
 MAC_ADDRESS(0x03fd1c, 0x14c)
-LOC(1302, 18)
+DC_LOC(1302, 18)
 long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_data caster) const
 {
     if (our_army->Is(creatureNoMorale))
@@ -1177,7 +1177,7 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
 VA(0x004382c0, 0x1C6)
 DC_ADDRESS(0x03e658, 0x224)
 MAC_ADDRESS(0x03fe68, 0x1e8)
-LOC(1327, 36)
+DC_LOC(1327, 36)
 long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data caster) const
 {
     if (enemy->Is(creatureNoMorale))
@@ -1213,7 +1213,7 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
 VA(0x00438490, 0x32B)
 DC_ADDRESS(0x03e87c, 0x15c)
 MAC_ADDRESS(0x040050, 0x1a0)
-LOC(1370, 52)
+DC_LOC(1370, 52)
 long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_data caster) const
 {
     const army* target = our_army->get_AI_target();
@@ -1253,7 +1253,7 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
 VA(0x004387c0, 0x14A)
 DC_ADDRESS(0x03e9d8, 0x236)
 MAC_ADDRESS(0x0401f0, 0x1d0)
-LOC(1429, 35)
+DC_LOC(1429, 35)
 long type_AI_spellcaster::get_defense_boost_value(const army* our_army, const army* enemy, long duration, double increase) const
 {
     long damage = enemy->get_average_damage(*our_army, enemy->can_shoot(NULL),
@@ -1283,7 +1283,7 @@ long type_AI_spellcaster::get_defense_boost_value(const army* our_army, const ar
 VA(0x00438910, 0xFB)
 DC_ADDRESS(0x03ec10, 0x124)
 MAC_ADDRESS(0x0403c0, 0x5a0)
-LOC(1472, 19)
+DC_LOC(1472, 19)
 long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long duration, long bonus) const
 {
     const army* enemy = worst_enemies[our_army->index].enemy;
@@ -1303,7 +1303,7 @@ long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long dur
 VA(0x00438a10, 0xAD)
 DC_ADDRESS(0x03ed34, 0x174)
 MAC_ADDRESS(0x040960, 0x174)
-LOC(1498, 18)
+DC_LOC(1498, 18)
 long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) == 0)
@@ -1326,7 +1326,7 @@ long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data
 VA(0x00438ac0, 0x85)
 DC_ADDRESS(0x03eea8, 0x7c)
 MAC_ADDRESS(0x040ad4, 0xcc)
-LOC(1523, 15)
+DC_LOC(1523, 15)
 long type_AI_spellcaster::get_prayer_value(const army* our_army, type_enchant_data caster) const
 {
     long bonus = akSpellTraits[eSpellPrayer].m_mastery_bonus[caster.mastery];
@@ -1342,7 +1342,7 @@ long type_AI_spellcaster::get_prayer_value(const army* our_army, type_enchant_da
 VA(0x00438b50, 0x64)
 DC_ADDRESS(0x03ef24, 0x6a)
 MAC_ADDRESS(0x040ba0, 0xd0)
-LOC(1545, 14)
+DC_LOC(1545, 14)
 long type_AI_spellcaster::get_precision_value(const army* our_army, type_enchant_data caster) const
 {
     if (our_army->can_shoot(NULL)) {
@@ -1359,7 +1359,7 @@ long type_AI_spellcaster::get_precision_value(const army* our_army, type_enchant
 VA(0x00438bc0, 0x99)
 DC_ADDRESS(0x03ef90, 0xf0)
 MAC_ADDRESS(0x040c70, 0xd4)
-LOC(1566, 13)
+DC_LOC(1566, 13)
 long type_AI_spellcaster::get_air_shield_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = ranged_enemies[our_army->index].enemy;
@@ -1376,7 +1376,7 @@ long type_AI_spellcaster::get_air_shield_value(const army* our_army, type_enchan
 VA(0x00438c60, 0x99)
 DC_ADDRESS(0x03f080, 0xd6)
 MAC_ADDRESS(0x040d44, 0xd4)
-LOC(1586, 13)
+DC_LOC(1586, 13)
 long type_AI_spellcaster::get_shield_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = melee_enemies[our_army->index].enemy;
@@ -1393,7 +1393,7 @@ long type_AI_spellcaster::get_shield_value(const army* our_army, type_enchant_da
 VA(0x00438d00, 0x81)
 DC_ADDRESS(0x03f158, 0xb0)
 MAC_ADDRESS(0x040e18, 0xe8)
-LOC(1606, 13)
+DC_LOC(1606, 13)
 long type_AI_spellcaster::get_slayer_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
@@ -1414,7 +1414,7 @@ long type_AI_spellcaster::get_slayer_value(const army* our_army, type_enchant_da
 VA(0x00438d90, 0x25)
 DC_ADDRESS(0x03f208, 0x22)
 MAC_ADDRESS(0x040f00, 0x50)
-LOC(1626, 3)
+DC_LOC(1626, 3)
 long type_AI_spellcaster::get_tough_skin_value(const army* our_army, type_enchant_data caster) const
 {
     return get_defense_skill_value(our_army, caster.duration,
@@ -1424,7 +1424,7 @@ long type_AI_spellcaster::get_tough_skin_value(const army* our_army, type_enchan
 VA(0x00438dc0, 0x109)
 DC_ADDRESS(0x03f22c, 0x1dc)
 MAC_ADDRESS(0x040f50, 0x1c4)
-LOC(1638, 26)
+DC_LOC(1638, 26)
 long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_enchant_data caster) const
 {
     const combatManager* combat = gpCombatManager;
@@ -1455,7 +1455,7 @@ long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_encha
 VA(0x00438ed0, 0x8D)
 DC_ADDRESS(0x03f408, 0x1e8)
 MAC_ADDRESS(0x041114, 0x114)
-LOC(1671, 19)
+DC_LOC(1671, 19)
 long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) != 0 && !estimate.kills_only) {
@@ -1475,7 +1475,7 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
 VA(0x00438f60, 0x199)
 DC_ADDRESS(0x03f5f0, 0x200)
 MAC_ADDRESS(0x041228, 0x1c0)
-LOC(1697, 28)
+DC_LOC(1697, 28)
 long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) == 0)
@@ -1500,7 +1500,7 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
 VA(0x00439100, 0x169)
 DC_ADDRESS(0x03f7f0, 0x1e0)
 MAC_ADDRESS(0x0413e8, 0x1d8)
-LOC(1732, 29)
+DC_LOC(1732, 29)
 long type_AI_spellcaster::get_blind_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) == 0)
@@ -1529,7 +1529,7 @@ long type_AI_spellcaster::get_blind_value(const army* enemy, type_enchant_data c
 // Inlined in both callers, get_muck_and_mire_value and get_speed_value.
 DC_ADDRESS(0x03f9d0, 0x52)
 MAC_ADDRESS(0x0415c0, 0x8c)
-LOC(1767, 14)
+DC_LOC(1767, 14)
 long type_AI_spellcaster::get_move_order_change_value(const army* our_army) const
 {
     const army* enemy = our_army->get_AI_target();
@@ -1566,7 +1566,7 @@ long type_AI_spellcaster::get_move_order_change_value(const army* our_army) cons
 VA(0x00439270, 0x28B)
 DC_ADDRESS(0x03fa24, 0x1fa)
 MAC_ADDRESS(0x04164c, 0x330)  // anchor-vtable
-LOC(1788, 89)
+DC_LOC(1788, 89)
 long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchant_data caster) const
 {
     if (enemy->get_AI_target() == NULL)
@@ -1627,7 +1627,7 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
 VA(0x00439500, 0x4C)
 DC_ADDRESS(0x03fc20, 0x5e)
 MAC_ADDRESS(0x04197c, 0x8c)
-LOC(1884, 11)
+DC_LOC(1884, 11)
 long type_AI_spellcaster::get_poison_value(const army* enemy, type_enchant_data caster) const
 {
     if (win_likely)
@@ -1642,7 +1642,7 @@ long type_AI_spellcaster::get_poison_value(const army* enemy, type_enchant_data 
 VA(0x00439550, 0x153)
 DC_ADDRESS(0x03fc80, 0x138)
 MAC_ADDRESS(0x041a08, 0x16c)
-LOC(1902, 56)
+DC_LOC(1902, 56)
 long type_AI_spellcaster::get_speed_value(const army* our_army, long increase, long duration) const
 {
     if (our_army->get_AI_target() == NULL)
@@ -1683,7 +1683,7 @@ long type_AI_spellcaster::get_speed_value(const army* our_army, long increase, l
 VA(0x004396b0, 0x2E)
 DC_ADDRESS(0x03fdb8, 0x2c)
 MAC_ADDRESS(0x041b74, 0x64)
-LOC(1965, 2)
+DC_LOC(1965, 2)
 long type_AI_spellcaster::get_haste_value(const army* our_army, type_enchant_data caster) const
 {
     return get_speed_value(our_army, caster.get_mastery_value(),
@@ -1695,7 +1695,7 @@ long type_AI_spellcaster::get_haste_value(const army* our_army, type_enchant_dat
 VA(0x004396e0, 0x2BC)
 DC_ADDRESS(0x03fde4, 0x27c)
 MAC_ADDRESS(0x041bd8, 0x2d8)
-LOC(1975, 95)
+DC_LOC(1975, 95)
 long type_AI_spellcaster::get_protection_value(const army* our_army,
     TSpellSchool school, long level, long duration, long amount) const
 {
@@ -1756,7 +1756,7 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
 VA(0x004399a0, 0x29)
 DC_ADDRESS(0x040060, 0x2a)
 MAC_ADDRESS(0x041eb0, 0x58)
-LOC(2077, 3)
+DC_LOC(2077, 3)
 long type_AI_spellcaster::get_air_protection_value(const army* our_army, type_enchant_data caster) const
 {
     return get_protection_value(
@@ -1767,7 +1767,7 @@ long type_AI_spellcaster::get_air_protection_value(const army* our_army, type_en
 VA(0x004399d0, 0x29)
 DC_ADDRESS(0x04008c, 0x2a)
 MAC_ADDRESS(0x041f08, 0x58)
-LOC(2087, 3)
+DC_LOC(2087, 3)
 long type_AI_spellcaster::get_fire_protection_value(const army* our_army, type_enchant_data caster) const
 {
     return get_protection_value(
@@ -1778,7 +1778,7 @@ long type_AI_spellcaster::get_fire_protection_value(const army* our_army, type_e
 VA(0x00439a00, 0x32)
 DC_ADDRESS(0x0400b8, 0x3a)
 MAC_ADDRESS(0x041f60, 0x6c)
-LOC(2097, 3)
+DC_LOC(2097, 3)
 long type_AI_spellcaster::get_earth_protection_value(const army* our_army, type_enchant_data caster) const
 {
     long amount = caster.get_mastery_value();
@@ -1788,7 +1788,7 @@ long type_AI_spellcaster::get_earth_protection_value(const army* our_army, type_
 VA(0x00439a40, 0x32)
 DC_ADDRESS(0x0400f4, 0x3a)
 MAC_ADDRESS(0x041fcc, 0x6c)
-LOC(2107, 3)
+DC_LOC(2107, 3)
 long type_AI_spellcaster::get_water_protection_value(const army* our_army, type_enchant_data caster) const
 {
     long amount = caster.get_mastery_value();
@@ -1799,7 +1799,7 @@ long type_AI_spellcaster::get_water_protection_value(const army* our_army, type_
 // valuations (Mac retains it).
 DC_ADDRESS(0x040130, 0x118)
 MAC_ADDRESS(0x042038, 0x94)
-LOC(2116, 14)
+DC_LOC(2116, 14)
 double type_AI_spellcaster::get_duration(long turns, unsigned char moved_this_turn) const
 {
     double result;
@@ -1818,7 +1818,7 @@ double type_AI_spellcaster::get_duration(long turns, unsigned char moved_this_tu
 VA(0x00439a80, 0x135)
 DC_ADDRESS(0x040248, 0xfe)
 MAC_ADDRESS(0x0420cc, 0x18c)
-LOC(2136, 37)
+DC_LOC(2136, 37)
 long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badSpellsOnly) const
 {
     long value = 0;
@@ -1855,7 +1855,7 @@ long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badS
 VA(0x00439bc0, 0x6E)
 DC_ADDRESS(0x040348, 0x78)
 MAC_ADDRESS(0x042258, 0x4f0)
-LOC(2180, 4)
+DC_LOC(2180, 4)
 long type_AI_spellcaster::get_dispel_value(const army* our_army, type_enchant_data caster) const
 {
     army current_army = *our_army;
@@ -1866,7 +1866,7 @@ long type_AI_spellcaster::get_dispel_value(const army* our_army, type_enchant_da
 VA(0x00439c30, 0x10F)
 DC_ADDRESS(0x0403c0, 0x1b0)
 MAC_ADDRESS(0x042748, 0x61c)
-LOC(2191, 22)
+DC_LOC(2191, 22)
 long type_AI_spellcaster::get_cure_value(const army* our_army, type_enchant_data caster) const
 {
     army currentArmy = *our_army;
@@ -1892,7 +1892,7 @@ long type_AI_spellcaster::get_cure_value(const army* our_army, type_enchant_data
 VA(0x00439d40, 0x94)
 DC_ADDRESS(0x040570, 0x64)
 MAC_ADDRESS(0x042d64, 0x538)
-LOC(2220, 8)
+DC_LOC(2220, 8)
 long type_AI_spellcaster::get_antimagic_value(const army* our_army, type_enchant_data caster) const
 {
     army testArmy = *our_army;
@@ -1906,7 +1906,7 @@ long type_AI_spellcaster::get_antimagic_value(const army* our_army, type_enchant
 VA(0x00439de0, 0x94)
 DC_ADDRESS(0x0405d4, 0x54)
 MAC_ADDRESS(0x04329c, 0x520)
-LOC(2235, 7)
+DC_LOC(2235, 7)
 long type_AI_spellcaster::get_backlash_value(const army* our_army, type_enchant_data caster) const
 {
     army current_army = *our_army;
@@ -1930,7 +1930,7 @@ long type_AI_spellcaster::get_backlash_value(const army* our_army, type_enchant_
 VA(0x00439e80, 0x290)
 DC_ADDRESS(0x040628, 0x1be)
 MAC_ADDRESS(0x0437bc, 0x20c)
-LOC(2249, 58)
+DC_LOC(2249, 58)
 long type_AI_spellcaster::get_counterstroke_value(const army* our_army, type_enchant_data caster) const
 {
     long mult = 1;
@@ -1970,7 +1970,7 @@ long type_AI_spellcaster::get_counterstroke_value(const army* our_army, type_enc
 VA(0x0043a110, 0x222)
 DC_ADDRESS(0x0407e8, 0x140)
 MAC_ADDRESS(0x0439c8, 0x1ac)
-LOC(2314, 39)
+DC_LOC(2314, 39)
 long type_AI_spellcaster::get_fire_shield_value(const army* our_army, type_enchant_data caster) const
 {
     if (win_likely)
@@ -1999,7 +1999,7 @@ long type_AI_spellcaster::get_fire_shield_value(const army* our_army, type_encha
 VA(0x0043a340, 0xBE)
 DC_ADDRESS(0x040928, 0xde)
 MAC_ADDRESS(0x043b74, 0xf0)
-LOC(2360, 26)
+DC_LOC(2360, 26)
 long type_AI_spellcaster::get_traitor_value(const army* enemy, const army* target) const
 {
     bool ranged = enemy->can_shoot(NULL);
@@ -2023,7 +2023,7 @@ long type_AI_spellcaster::get_traitor_value(const army* enemy, const army* targe
 VA(0x0043a400, 0xF8)
 DC_ADDRESS(0x040a08, 0xb6)
 MAC_ADDRESS(0x043c64, 0xdc)
-LOC(2393, 16)
+DC_LOC(2393, 16)
 long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data caster) const
 {
     std::vector<army*> targets;
@@ -2043,7 +2043,7 @@ long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data
 VA(0x0043a500, 0x16E)
 DC_ADDRESS(0x040ac0, 0xf6)
 MAC_ADDRESS(0x043d40, 0x228)
-LOC(2416, 32)
+DC_LOC(2416, 32)
 long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_data caster) const
 {
     if (win_likely || enemy->cannot_attack())
@@ -2073,7 +2073,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
 VA(0x0043a670, 0x291)
 DC_ADDRESS(0x040bb8, 0x210)
 MAC_ADDRESS(0x043f68, 0x2cc)
-LOC(2455, 52)
+DC_LOC(2455, 52)
 void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice, long group) const
 {
     TEnchantValue valueFunc = get_enchantment_function(choice.spell);
@@ -2122,7 +2122,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
 VA(0x0043a910, 0x150)
 DC_ADDRESS(0x040dc8, 0xf6)
 MAC_ADDRESS(0x044234, 0x1dc)
-LOC(2513, 35)
+DC_LOC(2513, 35)
 void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long group) const
 {
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
@@ -2169,7 +2169,7 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
 VA(0x0043aa60, 0x235)
 DC_ADDRESS(0x040ec0, 0x15c)
 MAC_ADDRESS(0x044410, 0x218)  // anchor-callee // MAC_ABSTRACTION_FROM(tokens1:d3c7e499796f,32.4627): IsIncapacitated now reads durations through get_spell_time; native Mac 0x44568 expands spell slots 62/70/74.
-LOC(2553, 48)
+DC_LOC(2553, 48)
 void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
 {
     unsigned char moved = 0;
@@ -2234,7 +2234,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
 VA(0x0043aca0, 0x2AE)
 DC_ADDRESS(0x04101c, 0x25c)
 MAC_ADDRESS(0x044628, 0x2e0)  // anchor-callee; MAC_ABSTRACTION_FROM(tokens1:4d0275565ac1,28.9402): the only change since this checkpoint is the DC-proven akSpellTraits table and field spelling (2245b30a8, 72ee10712); CW addresses the restored table declaration differently.
-LOC(2608, 69)
+DC_LOC(2608, 69)
 void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
 {
     const army* ourArmy = gpCombatManager->Armies[our_group];
@@ -2306,7 +2306,7 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
 VA(0x0043af50, 0x284)
 DC_ADDRESS(0x041278, 0x228)
 MAC_ADDRESS(0x044908, 0x274)  // anchor-callee
-LOC(2685, 60)
+DC_LOC(2685, 60)
 void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const army* healed_army, long target_hex) const
 {
     const army* victim = gpCombatManager->Armies[our_group];
@@ -2357,7 +2357,7 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
 VA(0x0043b1e0, 0xF2)
 DC_ADDRESS(0x0414a0, 0xb8)
 MAC_ADDRESS(0x044b7c, 0x134)
-LOC(2751, 31)
+DC_LOC(2751, 31)
 void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
 {
     const army* candidateHealedArmy = gpCombatManager->Armies[our_group];
@@ -2388,7 +2388,7 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
 VA(0x0043b2e0, 0x85)
 DC_ADDRESS(0x041558, 0xcc)
 MAC_ADDRESS(0x044cb0, 0xe4)
-LOC(2788, 18)
+DC_LOC(2788, 18)
 long type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_data caster) const
 {
     if (!win_likely) {
@@ -2411,7 +2411,7 @@ long type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_dat
 VA(0x0043b370, 0x18E)
 DC_ADDRESS(0x041624, 0x26c)
 MAC_ADDRESS(0x044d94, 0x1f8)
-LOC(2813, 27)
+DC_LOC(2813, 27)
 long type_AI_spellcaster::get_curse_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) != 0 && !estimate.kills_only && !win_likely) {
@@ -2439,7 +2439,7 @@ long type_AI_spellcaster::get_curse_value(const army* enemy, type_enchant_data c
 VA(0x0043b500, 0x17D)
 DC_ADDRESS(0x041890, 0x1e2)
 MAC_ADDRESS(0x044f8c, 0x1e0)
-LOC(2847, 23)
+DC_LOC(2847, 23)
 long type_AI_spellcaster::get_forgetfulness_value(const army* enemy, type_enchant_data caster) const
 {
     if (enemy->can_shoot(NULL)) {
@@ -2467,7 +2467,7 @@ long type_AI_spellcaster::get_forgetfulness_value(const army* enemy, type_enchan
 VA(0x0043b680, 0x10)
 DC_ADDRESS(0x041a74, 0x8)
 MAC_ADDRESS(0x04516c, 0x8)
-LOC(2876, 2)
+DC_LOC(2876, 2)
 long type_AI_spellcaster::unimplemented(const army* enemy,
                                         type_enchant_data caster) const
 {
@@ -2477,7 +2477,7 @@ long type_AI_spellcaster::unimplemented(const army* enemy,
 VA(0x0043b690, 0x251)
 DC_ADDRESS(0x041a7c, 0x1b2)
 MAC_ADDRESS(0x045174, 0x500)
-LOC(2884, 124)
+DC_LOC(2884, 124)
 type_AI_spellcaster::TEnchantValue type_AI_spellcaster::get_enchantment_function(SpellID spell) const
 {
     switch (spell) {
@@ -2577,7 +2577,7 @@ type_AI_spellcaster::TEnchantValue type_AI_spellcaster::get_enchantment_function
 VA(0x0043b8f0, 0x224)
 DC_ADDRESS(0x041c30, 0x22c)
 MAC_ADDRESS(0x045674, 0x330) // MAC_ABSTRACTION_FROM(tokens1:ef626e7189f7,20.2206): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45858 expands spell slots 62/70/74.
-LOC(3016, 72)
+DC_LOC(3016, 72)
 void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
 {
     if (our_group == 1)
@@ -2641,7 +2641,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
 // get_mastery_value; line 3107 writes cast_now after both valuation branches.
 DC_ADDRESS(0x041e5c, 0x78)
 MAC_ADDRESS(0x0459a4, 0xb0)
-LOC(3093, 16)
+DC_LOC(3093, 16)
 void type_AI_spellcaster::consider_summon(type_spell_choice& choice) const
 {
     if (win_likely)
@@ -2661,7 +2661,7 @@ void type_AI_spellcaster::consider_summon(type_spell_choice& choice) const
 VA(0x0043bb20, 0x3FC)
 DC_ADDRESS(0x041ed4, 0x1d8)
 MAC_ADDRESS(0x045a54, 0x22c)
-LOC(3114, 70)
+DC_LOC(3114, 70)
 void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
 {
     switch (choice.spell) {
@@ -2727,7 +2727,7 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
 VA(0x0043bf20, 0x119)
 DC_ADDRESS(0x0420ac, 0xc4)
 MAC_ADDRESS(0x045c80, 0x190)  // anchor-global // MAC_ABSTRACTION_FROM(tokens1:153aae567bb6,36.0000): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45cc4 expands spell slots 62/70/74.
-LOC(3191, 24)
+DC_LOC(3191, 24)
 void type_AI_spellcaster::set_melee_enemies()
 {
     const army* ourArmy = &gpCombatManager->Armies[our_group][0];
@@ -2748,7 +2748,7 @@ void type_AI_spellcaster::set_melee_enemies()
 
 DC_ADDRESS(0x042170, 0xae)
 MAC_ADDRESS(0x045e10, 0x84)
-LOC(3221, 9)
+DC_LOC(3221, 9)
 void type_AI_spellcaster::set_worst_enemies()
 {
     for (long i = 0; i < gpCombatManager->numArmies[our_group]; i++) {
@@ -2761,7 +2761,7 @@ void type_AI_spellcaster::set_worst_enemies()
 // Original DC public ?add_enemy@type_AI_spellcaster@@IAAXAAUtype_AI_enemy_data@@PBVarmy@@1_N@Z.
 DC_ADDRESS(0x042220, 0x5a)
 MAC_ADDRESS(0x045e94, 0xa0)
-LOC(3237, 12)
+DC_LOC(3237, 12)
 void type_AI_spellcaster::add_enemy(type_AI_enemy_data& sum, const army* our_army,
                                  const army* enemy, bool ranged)
 {
@@ -2788,7 +2788,7 @@ void type_AI_spellcaster::add_enemy(type_AI_enemy_data& sum, const army* our_arm
 VA(0x0043c040, 0x2E6)
 DC_ADDRESS(0x04227c, 0x178)
 MAC_ADDRESS(0x045f34, 0x244)  // anchor-global
-LOC(3254, 52)
+DC_LOC(3254, 52)
 void type_AI_spellcaster::find_enemy_attacks()
 {
     can_be_attacked = 0;
@@ -2832,7 +2832,7 @@ void type_AI_spellcaster::find_enemy_attacks()
 VA(0x0043c330, 0x16C)
 DC_ADDRESS(0x0423f4, 0xd0)
 MAC_ADDRESS(0x046178, 0xd8)
-LOC(3311, 17)
+DC_LOC(3311, 17)
 long type_AI_spellcaster::get_ogre_mage_value(const army* target) const
 {
     if (target->get_spell_time(eSpellBloodLust))
@@ -2851,7 +2851,7 @@ long type_AI_spellcaster::get_ogre_mage_value(const army* target) const
 VA(0x0043c4a0, 0x180)
 DC_ADDRESS(0x0424c4, 0xe4)
 MAC_ADDRESS(0x046250, 0x140)
-LOC(3335, 35)
+DC_LOC(3335, 35)
 long type_AI_spellcaster::get_caliph_value(const army* target) const
 {
     long total = 0;
@@ -2934,7 +2934,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
 // `count-- > 0` pointer form, as in consider_teleport.
 DC_ADDRESS(0x0425a8, 0x68)
 MAC_ADDRESS(0x046528, 0xb0)
-LOC(3377, 15)
+DC_LOC(3377, 15)
 void type_AI_spellcaster::check_simulation()
 {
     const army* enemy = gpCombatManager->Armies[enemy_group];
@@ -2956,7 +2956,7 @@ void type_AI_spellcaster::check_simulation()
 // 3436. Complete also excludes Arrow Towers. Inlined; no retail body.
 DC_ADDRESS(0x042610, 0xa0)
 MAC_ADDRESS(0x0465d8, 0x8c)
-LOC(3398, 16)
+DC_LOC(3398, 16)
 bool type_AI_spellcaster::spells_not_required() const
 {
     if (!win_likely)
@@ -2988,7 +2988,7 @@ bool type_AI_spellcaster::spells_not_required() const
 VA(0x0043c800, 0x308)
 DC_ADDRESS(0x0426b0, 0x2e4)
 MAC_ADDRESS(0x046664, 0x350)
-LOC(3420, 74)
+DC_LOC(3420, 74)
 bool type_AI_spellcaster::cast_spell(bool retreating)
 {
     type_spell_choice best;

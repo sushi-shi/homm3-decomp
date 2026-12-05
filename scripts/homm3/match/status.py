@@ -443,7 +443,7 @@ def _after_windows_claim(masked: str, end: int) -> int:
 
     The Mac address is a second target's location, not part of the function's
     implementation, so adding or correcting it must not reset MAX; neither
-    must the Dreamcast address or its LOC line evidence.
+    must the Dreamcast address or its DC_LOC line evidence.
     """
     after = end + 1
     while match := _MAC_ADDRESS_TAIL.match(masked, after):

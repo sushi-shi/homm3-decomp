@@ -12,7 +12,7 @@ public:
     // (__check_eh_spec with a zero type list at 0x833fe0a, 0x83401a3,
     // and 0x8340225). The destructor has no such specification.
     DC_ADDRESS(0x05b1f8, 0xe)
-    LOC(37, 3)
+    DC_LOC(37, 3)
     TAutoArrayPtr(T* ptr = NULL) throw() : _m_bOwns(ptr != NULL), _m_ptr(ptr) {}
     // CodeView 0x57b9 declares this ordinary copy constructor, but has no
     // procedure/source location for its body. Current consumers construct
@@ -21,13 +21,13 @@ public:
     TAutoArrayPtr(const TAutoArrayPtr& rhs);
 
     DC_ADDRESS(0x05b208, 0x20)
-    LOC(47, 4)
+    DC_LOC(47, 4)
     ~TAutoArrayPtr() { if (_m_bOwns) delete [] _m_ptr; }
 
     // Loki's h3maped form: an empty exception specification, the
     // self-assignment test and release().
     DC_ADDRESS(0x05b228, 0x58)
-    LOC(54, 14)
+    DC_LOC(54, 14)
     TAutoArrayPtr& operator=(const TAutoArrayPtr& rhs) throw()
     {
         if (this != &rhs) {
@@ -44,12 +44,12 @@ public:
     }
 
     DC_ADDRESS(0x05b280, 0x4)
-    LOC(71, 1)
+    DC_LOC(71, 1)  // DC stub
     T* get() const throw() { return _m_ptr; }
 
     // Original: TAutoArrayPtr<char>::release.
     DC_ADDRESS(0x05b2d4, 0x8)
-    LOC(77, 1)
+    DC_LOC(77, 1)
     T* release() const throw() { _m_bOwns = 0; return _m_ptr; }
 
 private:

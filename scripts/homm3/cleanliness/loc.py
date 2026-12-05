@@ -1,6 +1,6 @@
 """Dreamcast source-line claims (`homm3 loc`).
 
-Every claim block with a `DC_ADDRESS(offset, size)` ends with `LOC(line,
+Every claim block with a `DC_ADDRESS(offset, size)` ends with `DC_LOC(line,
 size)`, the last line directly above the definition: the Dreamcast
 procedure's position and extent in its owning source file, read from the
 embedded NB11 line program (include/Game/va.h defines both):
@@ -13,13 +13,13 @@ embedded NB11 line program (include/Game/va.h defines both):
 It is an observed span, not the function's exact length (closing braces and
 trailing lines are not recorded; docs/matching/dc-line-tables.md). A trailing
 comment names the owning Dreamcast file when its name differs from the file
-the claim is in (`LOC(70, 1)  // terrain.h`). DC_ADDRESS claims of one block
-with the same position (template emissions) share one LOC; distinct
-positions give one LOC each, in DC_ADDRESS order.
+the claim is in (`DC_LOC(70, 1)  // terrain.h`). DC_ADDRESS claims of one block
+with the same position (template emissions) share one DC_LOC; distinct
+positions give one DC_LOC each, in DC_ADDRESS order.
 
-    homm3 loc              report missing, stale or misplaced LOC lines and
+    homm3 loc              report missing, stale or misplaced DC_LOC lines and
                            path comments the macro now carries; exit 1 on any
-    homm3 loc --write      write them: insert or update every LOC and convert
+    homm3 loc --write      write them: insert or update every DC_LOC and convert
                            the `// E:\\gamedcs\\file.cpp:N[..M]` and
                            `// Original: name; file.cpp:N` comments
     homm3 loc --gaps       Dreamcast source-line ranges no procedure covers,
@@ -53,6 +53,9 @@ class Span:
     size: int
     #: distinct owning-source lines recorded inside the procedure, >= line
     recorded: tuple[int, ...] = field(default=(), compare=False)
+    #: a 4-byte SH4 body (`rts; nop`): the Dreamcast build kept only an empty
+    #: stub here, so the span covers the braces, not the Windows body
+    stub: bool = False
 
     @property
     def gaps(self) -> list[tuple[int, int]]:
@@ -110,14 +113,20 @@ def dc_spans(symbols=None, rows=None) -> dict[int, Span]:
         last = max(max(lines), first)
         spans.setdefault(offset, Span(offset, row["module"], row["name"], row["file"],
                                       first, last - first + 1,
-                                      tuple(sorted({x for x in lines if x >= first}))))
+                                      tuple(sorted({x for x in lines if x >= first})),
+                                      stub=extent == 4))
     return spans
 
 
 def loc_text(span: Span, path: str) -> str:
-    text = f"LOC({span.line}, {span.size})"
+    text = f"DC_LOC({span.line}, {span.size})"
+    notes = []
     if basename(span.source) != basename(path):
-        text += f"  // {span.file}"
+        notes.append(span.file)
+    if span.stub:
+        notes.append("DC stub")
+    if notes:
+        text += "  // " + ", ".join(notes)
     return text
 
 
@@ -154,7 +163,7 @@ class Report:
     #: an unclaimed member, local or datum). outcome: `removed` (the line said
     #: nothing else), `trimmed` (prose kept), `renamed` (`// Original: X.` kept,
     #: X differs from ours), `left` (prose that cannot be separated, or a
-    #: position that is not LOC's).
+    #: position that is not DC_LOC's).
     comments: Counter = field(default_factory=Counter)
     kept_lines: list[str] = field(default_factory=list)
 
@@ -265,7 +274,7 @@ def _convert(line: str, spans: list[Span], ours: str | None, report: Report,
 
 
 def rewrite(text: str, path: str, spans: dict[int, Span]) -> tuple[str, Report]:
-    """`text` with every LOC line regenerated and position comments converted."""
+    """`text` with every DC_LOC line regenerated and position comments converted."""
     from homm3.retail_labels.source import mask_lexical_noise
     report = Report()
     lines = text.split("\n")
@@ -325,12 +334,12 @@ def rewrite(text: str, path: str, spans: dict[int, Span]) -> tuple[str, Report]:
         if new != [line]:
             replacement[i] = new
 
-    # 2. LOC lines: each claim block with a positioned DC_ADDRESS ends with
-    # its LOC lines (one per distinct position, in DC_ADDRESS order).
+    # 2. DC_LOC lines: each claim block with a positioned DC_ADDRESS ends with
+    # its DC_LOC lines (one per distinct position, in DC_ADDRESS order).
     count = len(lines)
     is_address = [is_claim[i] and not is_loc[i] for i in range(count)]
-    expected: dict[int, list[str]] = {}       # block's last claim line -> LOC lines
-    owned: set[int] = set()                   # LOC lines inside some block
+    expected: dict[int, list[str]] = {}       # block's last claim line -> DC_LOC lines
+    owned: set[int] = set()                   # DC_LOC lines inside some block
     i = 0
     while i < count:
         if not is_address[i]:
@@ -364,7 +373,7 @@ def rewrite(text: str, path: str, spans: dict[int, Span]) -> tuple[str, Report]:
         where = f"{path}:{end + 1}"
         if present != list(range(end + 1, end + 1 + len(present))):
             report.updated += 1
-            report.findings.append(f"{where}: LOC must be the claim block's last line")
+            report.findings.append(f"{where}: DC_LOC must be the claim block's last line")
         elif [lines[k] for k in present] != wanted:
             if not present:
                 report.inserted += len(wanted)
@@ -389,7 +398,7 @@ def rewrite(text: str, path: str, spans: dict[int, Span]) -> tuple[str, Report]:
         out.extend(replacement.get(i, [line]))
         out.extend(expected.get(i, ()))
     for i, new in sorted(replacement.items()):
-        report.findings.append(f"{path}:{i + 1}: comment repeats LOC: {lines[i].strip()}")
+        report.findings.append(f"{path}:{i + 1}: comment repeats DC_LOC: {lines[i].strip()}")
     return "\n".join(out), report
 
 
@@ -403,7 +412,7 @@ def run(root: Path, *, write: bool, spans: dict[int, Span] | None = None) -> Rep
     total = Report()
     for path in source_files(root):
         text = path.read_text(encoding="utf-8", errors="surrogateescape")
-        if "DC_ADDRESS" not in text and "LOC" not in text and "Original:" not in text:
+        if "DC_ADDRESS" not in text and "DC_LOC" not in text and "Original:" not in text:
             continue
         relative = path.relative_to(root).as_posix()
         new, report = rewrite(text, relative, spans)
@@ -842,7 +851,7 @@ def _body_lines(lines: list[str], start: int, end: int) -> int | None:
 
 def sizes(root: Path, *, modules: list[str] | None = None,
           spans: dict[int, Span] | None = None, functions=None) -> list[Size]:
-    """Every LOC function's Dreamcast span beside our body, ranked by how far
+    """Every DC_LOC function's Dreamcast span beside our body, ranked by how far
     its span/body ratio sits from its module's median."""
     import math
     import statistics
@@ -922,11 +931,11 @@ def render_sizes(found: list[Size], *, limit: int, flagged: bool, out=sys.stdout
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="homm3 loc", description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true",
-                    help="insert or update every LOC and convert position comments")
+                    help="insert or update every DC_LOC and convert position comments")
     ap.add_argument("--gaps", action="store_true",
                     help="list Dreamcast source-line ranges no procedure covers")
     ap.add_argument("--sizes", action="store_true",
-                    help="compare each LOC function's Dreamcast span with our body "
+                    help="compare each DC_LOC function's Dreamcast span with our body "
                          "(needs `homm3 helper-search extract` trees)")
     ap.add_argument("--flagged", action="store_true",
                     help="with --sizes: only dc-longer/dc-shorter rows")
@@ -942,7 +951,7 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true", help="with --gaps: JSON output")
     ap.add_argument("--kept", action="store_true",
                     help="list the position comments left as written (prose that "
-                         "cannot be separated, or a position that is not LOC's)")
+                         "cannot be separated, or a position that is not DC_LOC's)")
     ap.add_argument("--root", type=Path, default=None,
                     help="checkout to scan (default: this checkout)")
     args = ap.parse_args(argv)
@@ -977,7 +986,7 @@ def main(argv=None) -> int:
             print(f"kept: {row}")
     if args.write:
         print(f"loc: {report.claims} DC_ADDRESS claim(s) with a position; "
-              f"{report.inserted} LOC inserted, {report.updated} updated, "
+              f"{report.inserted} DC_LOC inserted, {report.updated} updated, "
               f"{report.removed} removed")
         for (form, outcome), count in sorted(report.comments.items()):
             print(f"loc: {form} comments {outcome}: {count}")

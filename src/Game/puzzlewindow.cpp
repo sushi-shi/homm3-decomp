@@ -107,7 +107,7 @@ DATA(0x00681f64) short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_P
 
 DC_ADDRESS(0x114f14, 0x2a)
 MAC_ADDRESS(0x14723c, 0x40)
-LOC(103, 6)
+DC_LOC(103, 6)
 static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
 {
     char pieceName[40];
@@ -118,7 +118,7 @@ static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
 VA(0x0052c1e0, 0x388)
 DC_ADDRESS(0x114f40, 0x328)
 MAC_ADDRESS(0x14727c, 0x548)
-LOC(115, 45)
+DC_LOC(115, 45)
 TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -175,7 +175,7 @@ VA_COMPGEN(0x0052c570, 0x21, SCALAR_DELETING_DTOR, TPuzzleWindow)
 VA(0x0052c5a0, 0x96)
 DC_ADDRESS(0x115268, 0xa2)
 MAC_ADDRESS(0x1477c4, 0x10c)
-LOC(162, 15)
+DC_LOC(162, 15)
 TPuzzleWindow::~TPuzzleWindow()
 {
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
@@ -195,7 +195,7 @@ TPuzzleWindow::~TPuzzleWindow()
 // The old help-index query remains separate from Complete's window handler,
 // whose hover handling now delegates to CAdvPopup.
 DC_ADDRESS(0x11530c, 0x1a)
-LOC(179, 14)
+DC_LOC(179, 14)
 int TPuzzleWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
@@ -209,7 +209,7 @@ int TPuzzleWindow::convertID2HelpID(int id) const
 VA(0x0052c640, 0x78)
 DC_ADDRESS(0x115328, 0x7e)
 MAC_ADDRESS(0x1478d0, 0xfc)  // vtable slot 9 + CAdvPopup delegation
-LOC(203, 43)
+DC_LOC(203, 43)
 int TPuzzleWindow::WindowHandler(message& msg)
 {
     // Dreamcast's local static (-1 in both builds). No Windows code reads
@@ -245,7 +245,7 @@ int TPuzzleWindow::WindowHandler(message& msg)
 VA(0x0052c6c0, 0xAD)
 DC_ADDRESS(0x1153a8, 0x11c)
 MAC_ADDRESS(0x1479cc, 0xec)
-LOC(255, 18)
+DC_LOC(255, 18)
 int TPuzzleWindow::UpdatePuzzle(int full)
 {
     int piecesNotFound = 0;
@@ -297,7 +297,7 @@ SIZE(type_AI_puzzle_tile, 0x10);
 // in match_puzzle's first-tile local.
 DC_ADDRESS(0x1154c4, 0x74)
 MAC_ADDRESS(0x147ab8, 0x70)
-LOC(279, 10)
+DC_LOC(279, 10)
 type_AI_puzzle_tile::type_AI_puzzle_tile()
 {
     object_type = 0;
@@ -315,7 +315,7 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19]
 VA(0x0052c770, 0x140)
 DC_ADDRESS(0x115538, 0x184)
 MAC_ADDRESS(0x147b28, 0x1e0)
-LOC(294, 23)
+DC_LOC(294, 23)
 type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 {
     object_type = 0;
@@ -348,7 +348,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 // Native DC ??8type_AI_puzzle_tile@@QBA_NABU0@@Z proves const bool return.
 DC_ADDRESS(0x1156bc, 0xc0)
 MAC_ADDRESS(0x147d08, 0x178)
-LOC(319, 8)
+DC_LOC(319, 8)
 bool type_AI_puzzle_tile::operator==(
     const type_AI_puzzle_tile& arg) const
 {
@@ -370,7 +370,7 @@ bool type_AI_puzzle_tile::operator==(
 VA(0x0052c8b0, 0xFC)
 DC_ADDRESS(0x11577c, 0xbc)
 MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
-LOC(334, 63)
+DC_LOC(334, 63)
 void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
 {
     int offsetX = (-16 - dest_x) & 31;
@@ -415,7 +415,7 @@ void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
 // vtable, overriding the older DC callees.
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
-LOC(403, 32)
+DC_LOC(403, 32)
 static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
 {
     long puzzle = player >= 0 ? gpGame->sSetup.alignment[player] : -1;
@@ -444,7 +444,7 @@ static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
 // Complete's tile dimensions are 19x17.
 DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
-LOC(445, 18)
+DC_LOC(445, 18)
 static void create_AI_puzzle_map(long player, unsigned char* visible,
                             long puzzleX, long puzzleY,
                             type_AI_puzzle_tile (&puzzleMap)[19][17])
@@ -470,7 +470,7 @@ static void create_AI_puzzle_map(long player, unsigned char* visible,
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
-LOC(614, 61)
+DC_LOC(614, 61)
 type_point AI_attempt_puzzle_guess(long player)
 {
     // Dreamcast's local static: the uncovered fraction the AI needs before
@@ -538,7 +538,7 @@ type_point AI_attempt_puzzle_guess(long player)
 // zero immediately.
 DC_ADDRESS(0x115a70, 0x176)
 MAC_ADDRESS(0x148248, 0x240)
-LOC(472, 39)
+DC_LOC(472, 39)
 static long check_match(long player, long firstX, long firstY,
                         type_point origin,
                         type_AI_puzzle_tile (&puzzleMap)[19][17])
@@ -598,7 +598,7 @@ static long check_match(long player, long firstX, long firstY,
 VA(0x0052cf10, 0x5B4)
 DC_ADDRESS(0x115be8, 0x37c)
 MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d
-LOC(520, 87)
+DC_LOC(520, 87)
 static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     type_AI_puzzle_tile first;

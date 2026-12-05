@@ -624,7 +624,7 @@ TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
 VA(0x0045dee0, 0x310)
 DC_ADDRESS(0x05af64, 0x22c)
 MAC_ADDRESS(0x069734, 0x424)
-LOC(161, 96)
+DC_LOC(161, 96)
 bool InitializeCampaignMapTraitsTable()
 {
     // Dreamcast's local static of this name (TAutoArrayPtr<char> pAutoTextBuf).

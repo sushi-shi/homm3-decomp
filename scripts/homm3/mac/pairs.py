@@ -146,7 +146,7 @@ def _fingerprint(root: Path, definition) -> str:
     from homm3.core.cpp_tokens import fingerprint
     text = (root / definition.file).read_text()[definition.offset:definition.end]
     # Address annotations name the target, not the implementation.
-    # LOC is Dreamcast line evidence: it strips with them.
+    # DC_LOC is Dreamcast line evidence: it strips with them.
     from homm3.core.claim_macros import NON_WINDOWS_MACROS, alternation, strip_loc
     heads = alternation(("VA", "VA_COMPGEN", *NON_WINDOWS_MACROS))
     text = re.sub(r"\A(?:\s*%s\s*\([^)]*\)[^\n]*\n)+" % heads, "", strip_loc(text))

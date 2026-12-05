@@ -54,7 +54,7 @@ DATA(0x00694e2c) static TCampaignWindow* g_campaignWindow;
 // guard).
 DC_ADDRESS(0x05b53c, 0x34)
 MAC_ADDRESS(0x069d8c, 0x60)
-LOC(78, 5)
+DC_LOC(78, 5)
 void TCampaignWindow::HideText()
 {
     for (int line = PREVIEW_FIRST_ID; line <= PREVIEW_LAST_ID; ++line) {
@@ -118,7 +118,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 VA(0x0045ea40, 0x692)
 DC_ADDRESS(0x05b570, 0x790)
 MAC_ADDRESS(0x069f7c, 0xb58)  // campbkx2.pcx + vtable/global stores; Complete narrows the reset flag and adds the campaign-set slot;
-LOC(86, 173)
+DC_LOC(86, 173)
 TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -262,7 +262,7 @@ VA_COMPGEN(0x0045f9e0, 0x265, VECTOR_COPY_ASSIGN, CampaignScenarioInfo)
 VA(0x0045f210, 0xAE)
 DC_ADDRESS(0x05bd00, 0x68)
 MAC_ADDRESS(0x06abbc, 0x18c)
-LOC(261, 17)
+DC_LOC(261, 17)
 TCampaignWindow::~TCampaignWindow()
 {
     // Six Complete campaign previews retain independent copies of the Bink
@@ -295,7 +295,7 @@ static int CampaignWindowHandler(message& msg);
 VA(0x0045f2c0, 0x2C)
 DC_ADDRESS(0x05bd68, 0x2c)
 MAC_ADDRESS(0x06ad48, 0x58)
-LOC(284, 5)
+DC_LOC(284, 5)
 void TCampaignWindow::DoModal()
 {
     gpSoundManager->StartMP3("MainMenu", 0, 1);
@@ -307,7 +307,7 @@ void TCampaignWindow::DoModal()
 VA(0x0045f2f0, 0x26C)
 DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG
-LOC(291, 125)
+DC_LOC(291, 125)
 static int CampaignWindowHandler(message& msg)
 {
     DATA(0x0066cad8) static int lastIMHoverID = -1;

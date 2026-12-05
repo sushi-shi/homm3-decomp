@@ -11,7 +11,7 @@
 // Its header definition and get_spell_work_chance line 505 establish the
 // canonical accessor boundary; inlined in the caller.
 DC_ADDRESS(0x04fd34, 0x20)
-LOC(345, 2)
+DC_LOC(345, 2)
 inline bool IsMindSpell(int spell)
 {
     return (akSpellTraits[spell].m_flags & SPELL_FLAG_MIND) != 0;

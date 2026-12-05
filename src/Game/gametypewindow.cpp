@@ -38,7 +38,7 @@ static const TGameTypeButtonRect g_gameTypeButtonRects[5] = {
 VA(0x004d54c0, 0x39B)
 DC_ADDRESS(0x0c9164, 0x32c)
 MAC_ADDRESS(0x0f0fa4, 0x590)
-LOC(59, 34)
+DC_LOC(59, 34)
 TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     : heroWindow(0, 0, 800, 600, 0)
 {
@@ -94,7 +94,7 @@ VA_COMPGEN(0x004d5860, 0x21, SCALAR_DELETING_DTOR, TGameTypeWindow)
 VA(0x004d5890, 0x75)
 DC_ADDRESS(0x0c9490, 0x68)
 MAC_ADDRESS(0x0f1534, 0xb4)
-LOC(96, 6)
+DC_LOC(96, 6)
 TGameTypeWindow::~TGameTypeWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -110,7 +110,7 @@ static int GameTypeWindowHandler(message& msg);
 VA(0x004d5910, 0x2C)
 DC_ADDRESS(0x0c94f8, 0x2c)
 MAC_ADDRESS(0x0f15e8, 0x58)
-LOC(105, 5)
+DC_LOC(105, 5)
 void TGameTypeWindow::DoModal()
 {
     gpSoundManager->StartMP3(
@@ -121,7 +121,7 @@ void TGameTypeWindow::DoModal()
 VA(0x004d5940, 0x220)
 DC_ADDRESS(0x0c9524, 0x230)
 MAC_ADDRESS(0x0f1640, 0x2c0)
-LOC(138, 94)
+DC_LOC(138, 94)
 static int GameTypeWindowHandler(message& msg)
 {
     DATA(0x006780f0) static int lastIMHoverID = -1;

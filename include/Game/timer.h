@@ -15,14 +15,14 @@ public:
     // Dreamcast timer.h:33; used by oldmain's debug-only startup arm
     // (GlobalTimer+13).
     DC_ADDRESS(0x0e70a0, 0xc)
-    LOC(33, 1)
+    DC_LOC(33, 1)
     void enable()
     {
         enabled = 1;
     }
 
     DC_ADDRESS(0x0bd428, 0x34)
-    LOC(39, 1)
+    DC_LOC(39, 1)
     CTimer(unsigned char _enabled)
         : startTime(0), stopTime(0), elapsedTime(0),
           _IsRunning(0), enabled(_enabled)
@@ -30,7 +30,7 @@ public:
     }
 
     DC_ADDRESS(0x0bd45c, 0x38)
-    LOC(49, 9)
+    DC_LOC(49, 9)
     void start()
     {
         if (enabled) {
@@ -40,7 +40,7 @@ public:
     }
 
     DC_ADDRESS(0x0bd494, 0x68)
-    LOC(60, 14)
+    DC_LOC(60, 14)
     void stop()
     {
         if (_IsRunning && enabled) {

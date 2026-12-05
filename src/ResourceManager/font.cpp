@@ -9,7 +9,7 @@
 #include "bitmap16.h"
 
 DC_ADDRESS(0x0a1ba8, 0x5c)
-LOC(33, 3)
+DC_LOC(33, 3)
 font::font() : resource("", RType_font), Data(NULL)
 {
 }
@@ -21,7 +21,7 @@ VA_COMPGEN(0x004b5040, 0x21, SCALAR_DELETING_DTOR, font)
 VA(0x004b5070, 0x9B)
 DC_ADDRESS(0x0a1c04, 0x90)
 MAC_ADDRESS(0x0c8cdc, 0xb8)  // anchor-global
-LOC(41, 7)
+DC_LOC(41, 7)
 font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
            unsigned char* d)
     : resource(name, RType_font), fs(fontspec)
@@ -35,7 +35,7 @@ font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
 VA(0x004b5110, 0x67)
 DC_ADDRESS(0x0a1c94, 0x4e)
 MAC_ADDRESS(0x0c8d94, 0x7c)
-LOC(50, 4)
+DC_LOC(50, 4)
 font::~font()
 {
     if (Data)
@@ -48,7 +48,7 @@ font::~font()
 // nested highlight stay.
 DC_ADDRESS(0x0a1ce4, 0x30)
 MAC_ADDRESS(0x0c8e10, 0x3c)
-LOC(56, 21)
+DC_LOC(56, 21)
 int font::GetColor(font::TColor color_scheme, bool highlighted)
 {
     int color;
@@ -67,7 +67,7 @@ int font::GetColor(font::TColor color_scheme, bool highlighted)
 VA(0x004b5180, 0x16)
 DC_ADDRESS(0x0a1d14, 0x44)
 MAC_ADDRESS(0x0c8e4c, 0x24)  // anchor-global
-LOC(81, 3)
+DC_LOC(81, 3)
 void font::SetPalette(const TPalette16& new_palette)
 {
     // DC82 calls the reference copy assignment; Complete calls the pointer
@@ -78,7 +78,7 @@ void font::SetPalette(const TPalette16& new_palette)
 VA(0x004b51a0, 0xA9)
 DC_ADDRESS(0x0a1d58, 0xd6)
 MAC_ADDRESS(0x0c8e70, 0xd0)
-LOC(86, 33)
+DC_LOC(86, 33)
 void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
 {
     assert(c >= 0 && c < 256);
@@ -121,7 +121,7 @@ unsigned int font::getSize() const
 // The decorated bool (_N) remains the highlight interface.
 DC_ADDRESS(0x0a1e30, 0x2c)
 MAC_ADDRESS(0x0c8f40, 0x44)
-LOC(123, 3)
+DC_LOC(123, 3)
 void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
                       int clipX, int clipY, int clipWidth, int clipHeight,
                       bool highlighted)
@@ -132,7 +132,7 @@ void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
 VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)
-LOC(138, 106)
+DC_LOC(138, 106)
 void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
                              int x, int y, font::TColor color_scheme, int clipX,
                              int clipY, int clipWidth, int clipHeight,
@@ -208,7 +208,7 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
 }
 
 DC_ADDRESS(0x0a209c, 0x6a)
-LOC(246, 3)
+DC_LOC(246, 3)
 void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       int x, int y, TColor color)
 {
@@ -230,7 +230,7 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 VA(0x004b5490, 0x308)
 DC_ADDRESS(0x0a2108, 0x316)
 MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
-LOC(254, 156)
+DC_LOC(254, 156)
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
                              font::TColor color_scheme, unsigned justification,
@@ -350,7 +350,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
 VA(0x004b57a0, 0x25)
 DC_ADDRESS(0x0a2420, 0x18)
 MAC_ADDRESS(0x0c9600, 0x28)
-LOC(413, 4)
+DC_LOC(413, 4)
 int font::GetCharacterWidth(unsigned char currChar) const
 {
     const TFontSpec::myABC* record = &fs.abc[currChar];
@@ -360,7 +360,7 @@ int font::GetCharacterWidth(unsigned char currChar) const
 VA(0x004b57d0, 0x44)
 DC_ADDRESS(0x0a2438, 0x34)
 MAC_ADDRESS(0x0c9628, 0x68)
-LOC(420, 6)
+DC_LOC(420, 6)
 long font::get_string_width(const char* arg) const
 {
     long width = 0;
@@ -372,7 +372,7 @@ long font::get_string_width(const char* arg) const
 VA(0x004b5820, 0xF2)
 DC_ADDRESS(0x0a246c, 0xe6)
 MAC_ADDRESS(0x0c9690, 0x14c)
-LOC(435, 57)
+DC_LOC(435, 57)
 int font::LineLength(const char* str, int boxWidth) const
 {
     int limit = strlen(str);
@@ -416,7 +416,7 @@ int font::LineLength(const char* str, int boxWidth) const
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)
 MAC_ADDRESS(0x0c97dc, 0xac)
-LOC(496, 29)
+DC_LOC(496, 29)
 int font::LineWidth(const char* text) const
 {
     int len = strlen(text);
@@ -435,7 +435,7 @@ int font::LineWidth(const char* text) const
 VA(0x004b5990, 0x76)
 DC_ADDRESS(0x0a25c8, 0x86)
 MAC_ADDRESS(0x0c9888, 0xc4)
-LOC(535, 33)
+DC_LOC(535, 33)
 int font::LongestLineWidth(const char* str) const
 {
     int len = strlen(str);
@@ -458,7 +458,7 @@ int font::LongestLineWidth(const char* str) const
 VA(0x004b5a10, 0x6F)
 DC_ADDRESS(0x0a2650, 0x84)
 MAC_ADDRESS(0x0c994c, 0xd4)
-LOC(572, 21)
+DC_LOC(572, 21)
 int font::longest_word_length(const char* str) const
 {
     int best = 0;
@@ -481,7 +481,7 @@ int font::longest_word_length(const char* str) const
 VA(0x004b5a80, 0x110)
 DC_ADDRESS(0x0a26d4, 0xf0)
 MAC_ADDRESS(0x0c9a20, 0x158)
-LOC(602, 60)
+DC_LOC(602, 60)
 int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 {
     int limit = strlen(str);

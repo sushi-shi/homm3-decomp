@@ -30,7 +30,7 @@ DATA(0x006968e8) unsigned char g_unnamed6968e8;
 
 DC_ADDRESS(0x079a48, 0x3c)
 MAC_ADDRESS(0x08e514, 0x60)
-LOC(52, 29)
+DC_LOC(52, 29)
 void advManager::StartCursor(int direction)
 {
     cursorDirection = direction;
@@ -60,7 +60,7 @@ void advManager::StartCursor(int direction)
 VA(0x0047f7d0, 0x82)
 DC_ADDRESS(0x079a84, 0x86)
 MAC_ADDRESS(0x08e574, 0xc4)
-LOC(85, 22)
+DC_LOC(85, 22)
 void advManager::StopCursor(bool standEnd)
 {
     if (standEnd) {
@@ -82,7 +82,7 @@ void advManager::StopCursor(bool standEnd)
 VA(0x0047f860, 0x2D9)
 DC_ADDRESS(0x079b0c, 0x39c)
 MAC_ADDRESS(0x08e638, 0x37c)
-LOC(110, 85)
+DC_LOC(110, 85)
 void advManager::DrawCursor(int CellX, int CellY)
 {
     if (!bShowIt)
@@ -135,7 +135,7 @@ void advManager::DrawCursor(int CellX, int CellY)
 VA(0x0047fb40, 0x140)
 DC_ADDRESS(0x079ea8, 0x17c)
 MAC_ADDRESS(0x08e9b4, 0x198)
-LOC(199, 46)
+DC_LOC(199, 46)
 void advManager::DrawCursorShadow(int CellX, int CellY)
 {
     if (!bShowIt)
@@ -168,7 +168,7 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
 VA(0x0047fc80, 0x35A)
 DC_ADDRESS(0x07a024, 0x402)
 MAC_ADDRESS(0x08eb4c, 0x404)
-LOC(247, 131)
+DC_LOC(247, 131)
 void advManager::DrawCursorAlpha()
 {
     if (bShowIt) {
@@ -241,7 +241,7 @@ void advManager::DrawCursorAlpha()
 VA(0x0047ffe0, 0x1A)
 DC_ADDRESS(0x07a428, 0x34)
 MAC_ADDRESS(0x08ef50, 0x28)
-LOC(386, 4)
+DC_LOC(386, 4)
 void advManager::TurnTo(int newDirection)
 {
     cursorDirection = newDirection;
@@ -251,7 +251,7 @@ void advManager::TurnTo(int newDirection)
 VA(0x00480000, 0x84)
 DC_ADDRESS(0x07a45c, 0x74)
 MAC_ADDRESS(0x08ef78, 0xd0)
-LOC(393, 17)
+DC_LOC(393, 17)
 int advManager::GetMoveShowIt(hero* currHero, int direction)
 {
     int xInc = normalDirTable[direction].m_x;
@@ -274,7 +274,7 @@ int advManager::GetMoveShowIt(hero* currHero, int direction)
 VA(0x00480090, 0x1A4)
 DC_ADDRESS(0x07a4d0, 0x1f4)
 MAC_ADDRESS(0x08f048, 0x268)
-LOC(420, 29)
+DC_LOC(420, 29)
 NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool bIsRemoteMove, long iOrigX, long iOrigY, bool standEnd, int* bFoughtBattle)
 {
     UpdateRadar(true, true, false, false, false);
@@ -303,7 +303,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
 VA(0x00480240, 0x131)
 DC_ADDRESS(0x07a6c4, 0x130)
 MAC_ADDRESS(0x08f2b0, 0x108)
-LOC(458, 25)
+DC_LOC(458, 25)
 NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell, bool bIsRemoteMove, bool standEnd, int* bFoughtBattle, long curMoveCost, long nextMoveMinCost)
 {
     StopCursor(true);
@@ -335,7 +335,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
 VA(0x00480380, 0x25C)
 DC_ADDRESS(0x07a7f4, 0x25e)
 MAC_ADDRESS(0x08f3b8, 0x1e8)  // exhaustive order + timeGetTime call
-LOC(490, 69)
+DC_LOC(490, 69)
 void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 {
     scrollX = scrollY = 0;
@@ -406,7 +406,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 VA(0x004805e0, 0x131C)
 DC_ADDRESS(0x07aa54, 0x1166)
 MAC_ADDRESS(0x08f5a0, 0x1578)  // ret 0x1c + caller arg order/call set
-LOC(570, 781)
+DC_LOC(570, 781)
 NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigger_point, int* bNoMove, bool bComputerMove, int* bFoughtBattle, bool bIsRemoteMove)
 {
     unsigned char becameBoat = 0;
@@ -735,7 +735,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 VA(0x00481900, 0x1C1)
 DC_ADDRESS(0x07bbbc, 0x210)
 MAC_ADDRESS(0x090b18, 0x1a4)  // exhaustive cursor-tail order/call set
-LOC(961, 25)
+DC_LOC(961, 25)
 void advManager::CheckAdjacentMon(int* bFoughtBattle)
 {
     hero* curr = gpGame->GetCurrHero();
@@ -761,7 +761,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
 VA(0x00481ad0, 0x10D)
 DC_ADDRESS(0x07bdcc, 0x116)
 MAC_ADDRESS(0x090cbc, 0x130)
-LOC(989, 31)
+DC_LOC(989, 31)
 int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
 {
     int destX = thisHero->mapX + normalDirTable[direction].m_x;
@@ -789,7 +789,7 @@ int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
 VA(0x00481be0, 0x2ED)
 DC_ADDRESS(0x07bee4, 0x2f4)
 MAC_ADDRESS(0x090dec, 0x3f8)
-LOC(1027, 94)
+DC_LOC(1027, 94)
 int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
                           bool normal_move_only)
 {
@@ -867,7 +867,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
 VA(0x00481ed0, 0xF9)
 DC_ADDRESS(0x07c1d8, 0x108)
 MAC_ADDRESS(0x0911e4, 0x1bc)
-LOC(1124, 32)
+DC_LOC(1124, 32)
 void advManager::OnMoveHero(CMapChange* pMapChange)
 {
     CMCMoveHero* change = static_cast<CMCMoveHero*>(pMapChange);
@@ -889,7 +889,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c2e0, 0x48)
 MAC_ADDRESS(0x0913a0, 0x64)
-LOC(1158, 7)
+DC_LOC(1158, 7)
 void advManager::OnTeleportHero(CMapChange* pMapChange)
 {
     CMCTeleportHero* change = static_cast<CMCTeleportHero*>(pMapChange);
@@ -899,7 +899,7 @@ void advManager::OnTeleportHero(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c328, 0x68)
 MAC_ADDRESS(0x091404, 0x64)
-LOC(1167, 8)
+DC_LOC(1167, 8)
 void advManager::OnClaimMine(CMapChange* pMapChange)
 {
     CMCClaimMine* change = static_cast<CMCClaimMine*>(pMapChange);
@@ -911,7 +911,7 @@ void advManager::OnClaimMine(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c390, 0x36)
 MAC_ADDRESS(0x091468, 0x68)
-LOC(1177, 7)
+DC_LOC(1177, 7)
 void advManager::OnClaimTown(CMapChange* pMapChange)
 {
     CMCClaimTown* change = static_cast<CMCClaimTown*>(pMapChange);
@@ -922,7 +922,7 @@ void advManager::OnClaimTown(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c3c8, 0x58)
 MAC_ADDRESS(0x0914d0, 0x84)
-LOC(1186, 8)
+DC_LOC(1186, 8)
 void advManager::OnBuildBoat(CMapChange* pMapChange)
 {
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(pMapChange);
@@ -934,7 +934,7 @@ void advManager::OnBuildBoat(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c420, 0x4e)
 MAC_ADDRESS(0x091554, 0x6c)
-LOC(1196, 10)
+DC_LOC(1196, 10)
 void advManager::OnEraseObject(CMapChange* pMapChange)
 {
     CMCEraseObject* change = static_cast<CMCEraseObject*>(pMapChange);
@@ -946,7 +946,7 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c470, 0xac)
 MAC_ADDRESS(0x0915c0, 0x148)
-LOC(1208, 13)
+DC_LOC(1208, 13)
 void advManager::OnDeadHero(CMapChange* pMapChange)
 {
     CMCDeadHero* change = static_cast<CMCDeadHero*>(pMapChange);
@@ -960,7 +960,7 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c51c, 0x66)
 MAC_ADDRESS(0x091708, 0xa0)
-LOC(1224, 19)
+DC_LOC(1224, 19)
 void advManager::OnRecruitHero(CMapChange* pMapChange)
 {
     CMCRecruitHero* change = static_cast<CMCRecruitHero*>(pMapChange);
@@ -977,7 +977,7 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c584, 0x5c)
 MAC_ADDRESS(0x0917a8, 0xb4)
-LOC(1245, 6)
+DC_LOC(1245, 6)
 void advManager::OnDeadPlayer(CMapChange* pMapChange)
 {
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(pMapChange);
@@ -990,7 +990,7 @@ void advManager::OnDeadPlayer(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c5e0, 0x68)
 MAC_ADDRESS(0x09185c, 0x34)
-LOC(1253, 5)
+DC_LOC(1253, 5)
 void advManager::OnClaimGenerator(CMapChange* pMapChange)
 {
     CMCClaimGenerator* change =
@@ -1000,7 +1000,7 @@ void advManager::OnClaimGenerator(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c648, 0x1a)
 MAC_ADDRESS(0x091890, 0x34)
-LOC(1260, 5)
+DC_LOC(1260, 5)
 void advManager::OnClaimGarrison(CMapChange* pMapChange)
 {
     CMCClaimGarrison* change =
@@ -1010,7 +1010,7 @@ void advManager::OnClaimGarrison(CMapChange* pMapChange)
 
 DC_ADDRESS(0x07c664, 0x24)
 MAC_ADDRESS(0x0918c4, 0x34)
-LOC(1267, 5)
+DC_LOC(1267, 5)
 void advManager::OnClaimShipYard(CMapChange* pMapChange)
 {
     CMCClaimShipYard* change =
@@ -1021,7 +1021,7 @@ void advManager::OnClaimShipYard(CMapChange* pMapChange)
 VA(0x00481fd0, 0x32)
 DC_ADDRESS(0x07c688, 0x32)
 MAC_ADDRESS(0x0918f8, 0x54)
-LOC(1274, 10)
+DC_LOC(1274, 10)
 void advManager::OnHideHero(CMapChange* pMapChange)
 {
     CMCHideHero* change = static_cast<CMCHideHero*>(pMapChange);
@@ -1033,7 +1033,7 @@ void advManager::OnHideHero(CMapChange* pMapChange)
 VA(0x00482010, 0x328)
 DC_ADDRESS(0x07c6bc, 0x33c)
 MAC_ADDRESS(0x09194c, 0xa4)
-LOC(1286, 55)
+DC_LOC(1286, 55)
 void advManager::ProcessMapChangeNew(CMapChange* pMapChange)
 {
     switch (pMapChange->m_subType) {
@@ -1082,7 +1082,7 @@ void advManager::ProcessMapChangeNew(CMapChange* pMapChange)
 VA(0x00482390, 0x21)
 DC_ADDRESS(0x07c9f8, 0x34)
 MAC_ADDRESS(0x0919f0, 0x4c)
-LOC(1343, 11)
+DC_LOC(1343, 11)
 void SendMapChange(CMapChange* pMapChange)
 {
     if (gbThisNetGotAdventureControl && gbRemoteOn)

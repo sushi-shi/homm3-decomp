@@ -148,7 +148,7 @@ public:
 
     VA(0x00578E00, 0x25F)  // retained retail body
     DC_ADDRESS(0x1474b8, 0xbc)
-    LOC(73, 8)
+    DC_LOC(73, 8)
     GameSelectionHeadersStruct()
     {
         memset(m_title, 0, sizeof(m_title));
@@ -200,7 +200,7 @@ public:
     VA(0x0057C790, 0x40)
     DC_ADDRESS(0x147574, 0x68)
     MAC_ADDRESS(0x16ed9c, 0x78)
-    LOC(108, 12)
+    DC_LOC(108, 12)
     CNetPlayerHandlerPlayer()
     {
         m_heroIndex = -1;
@@ -215,7 +215,7 @@ public:
 
     // Native IsHuman public: QAA_NXZ (DC file 0x5fdce3).
     DC_ADDRESS(0x1475dc, 0x12)
-    LOC(122, 6)
+    DC_LOC(122, 6)
     bool IsHuman()
     {
         if (dpid)
@@ -224,7 +224,7 @@ public:
     }
 
     DC_ADDRESS(0x1475f0, 0x20)
-    LOC(130, 6)
+    DC_LOC(130, 6)
     void Clear()
     {
         dpid = 0;
@@ -237,7 +237,7 @@ public:
     // SetupAdvancedOptions. Complete changes the three independent stores
     // from DC's hero/player/town order to town/player/hero.
     DC_ADDRESS(0x147610, 0x1a)
-    LOC(138, 5)
+    DC_LOC(138, 5)
     void ResetAdvancedOptions()
     {
         m_townIndex = -1;

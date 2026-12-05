@@ -63,7 +63,7 @@ int increaseCampaignDifficulty(message& msg);
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor); MAC_ABSTRACTION_FROM(tokens1:a3b0da7ff4ad,16.5939): scenario count query now preserves nested getStartOptions and private option ownership; native count dispatch remains expanded.
-LOC(392, 42)
+DC_LOC(392, 42)
 void TCampaignBrief::Select(int which)
 {
     if (m_scenarios[which].m_available) {
@@ -158,7 +158,7 @@ VA_COMPGEN(0x0054DEB0, 0x13, VECTOR_CAPACITY, THeroID)
 // scroller (type_text_scroller::SetText) instead.
 DC_ADDRESS(0x058938, 0x6a)
 MAC_ADDRESS(0x06439c, 0xb0)
-LOC(437, 13)
+DC_LOC(437, 13)
 void TCampaignBrief::ResetMapAndDescription(int which)
 {
     message msg;
@@ -174,7 +174,7 @@ void TCampaignBrief::ResetMapAndDescription(int which)
 // ResetMapAndDescription.
 DC_ADDRESS(0x0589a4, 0x84)
 MAC_ADDRESS(0x06444c, 0x88)
-LOC(452, 6)
+DC_LOC(452, 6)
 void TCampaignBrief::ClearSelected()
 {
     for (int i = 0; i < m_campaign->getScenarioCount(); i++) {
@@ -189,7 +189,7 @@ void TCampaignBrief::ClearSelected()
 // line 913).
 DC_ADDRESS(0x058a28, 0x74)
 MAC_ADDRESS(0x0644d4, 0xb0)
-LOC(462, 14)
+DC_LOC(462, 14)
 void TCampaignBrief::SetupCurrentTerritory()
 {
     if (g_campaignBriefViewFromGame) {
@@ -244,7 +244,7 @@ int playerSlot;
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
-LOC(481, 36)
+DC_LOC(481, 36)
 void TCampaignBrief::UpdateAllyEnemyFlags()
 {
     playerSlot =
@@ -287,7 +287,7 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)
-LOC(584, 57)
+DC_LOC(584, 57)
 void TCampaignBrief::AddBonusIcons()
 {
     int i;
@@ -400,7 +400,7 @@ void TCampaignBrief::AddBonusIcons()
 VA(0x00458d40, 0x297)
 DC_ADDRESS(0x058c00, 0x1ac)
 MAC_ADDRESS(0x0650a4, 0x2f0)  // Select callee, dc-order-map after AddBonusIcons
-LOC(520, 62)
+DC_LOC(520, 62)
 void TCampaignBrief::UpdateBonusIcons()
 {
     int selectedScenario = m_selectedScenario;
@@ -548,7 +548,7 @@ void TCampaignBrief::updateDifficultyButtons()
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
-LOC(764, 244)
+DC_LOC(764, 244)
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -937,7 +937,7 @@ VA_COMPGEN(0x0045DA40, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0045afb0, 0x18F)
 DC_ADDRESS(0x05a11c, 0x198)
 MAC_ADDRESS(0x0677d4, 0x164)
-LOC(1011, 40)
+DC_LOC(1011, 40)
 TCampaignBrief::~TCampaignBrief()
 {
     if (saveHeader) {
@@ -964,7 +964,7 @@ TCampaignBrief::~TCampaignBrief()
 // id groups; inlined in CampaignBriefHandler.
 DC_ADDRESS(0x05a2b4, 0x54)
 MAC_ADDRESS(0x067938, 0x68)
-LOC(1054, 12)
+DC_LOC(1054, 12)
 int TCampaignBrief::convertID2HelpID(int id) const
 {
     if (id <= BACKGROUND_ID || id >= WIDGET_ID_END)
@@ -981,7 +981,7 @@ int TCampaignBrief::convertID2HelpID(int id) const
 VA(0x0045b1b0, 0x28)
 DC_ADDRESS(0x05a308, 0x1a)
 MAC_ADDRESS(0x0679a0, 0x50)
-LOC(1071, 3)
+DC_LOC(1071, 3)
 void TCampaignBrief::DoModal()
 {
     if (!m_campaign) {
@@ -1030,7 +1030,7 @@ void TCampaignBrief::DoModal()
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
-LOC(1076, 316)
+DC_LOC(1076, 316)
 static int CampaignBriefHandler(message& msg)
 {
     // Dreamcast's local statics, in its order. No Windows code reads the
@@ -1302,7 +1302,7 @@ std::string TCampaignBrief::ScenarioStruct::getRegionDescription() const
 VA(0x0045bc10, 0xC0)
 DC_ADDRESS(0x05ab48, 0x3a)
 MAC_ADDRESS(0x06824c, 0x94)
-LOC(1401, 5)
+DC_LOC(1401, 5)
 std::string get_campaign_name()
 {
     const char* fileName = gpGame->sCampaign.getCampaignFileName().c_str();

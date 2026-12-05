@@ -8,7 +8,7 @@
 // E:\gamedcs\DC_precompiledheaders.h:33
 template<class T>
 DC_ADDRESS(0x020d04, 0x28)
-LOC(33, 1)
+DC_LOC(33, 1)
 inline const T& cppMax(const T& left, const T& right)
 {
     return left < right ? right : left;
@@ -20,7 +20,7 @@ inline const T& cppMax(const T& left, const T& right)
 template<class T>
 DC_ADDRESS(0x003b88, 0xe)
 DC_ADDRESS(0x04d044, 0x38)
-LOC(41, 1)
+DC_LOC(41, 1)
 inline const T& cppMin(const T& left, const T& right)
 {
     return right < left ? right : left;

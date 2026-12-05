@@ -26,7 +26,7 @@
 VA(0x0056a0d0, 0x282)
 DC_ADDRESS(0x12b2e0, 0x110)
 MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
-LOC(32, 72)
+DC_LOC(32, 72)
 int searchArray::BuildPath(const hero* current_hero, long limit)
 {
     type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
@@ -98,7 +98,7 @@ int AI_resource_cost(const playerData* player, const int* resources);
 VA(0x0056a360, 0x9E)
 DC_ADDRESS(0x12b3f0, 0xb6)
 MAC_ADDRESS(0x1618b4, 0xe4)  // exhaustive search.obj order-map
-LOC(113, 32)
+DC_LOC(113, 32)
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
                             type_search_type search_type)
@@ -135,7 +135,7 @@ bool check_adjacent_monster(const hero* current_hero,
 VA(0x0056a400, 0x32F)
 DC_ADDRESS(0x12b4a8, 0x34c)
 MAC_ADDRESS(0x161998, 0x3e4)  // exhaustive search.obj order-map
-LOC(155, 82)
+DC_LOC(155, 82)
 void searchArray::enter_lith(const hero* current_hero,
                              const std::vector<type_point>& list,
                              long cell_type, long excluded,
@@ -202,7 +202,7 @@ void searchArray::enter_lith(const hero* current_hero,
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
 MAC_ADDRESS(0x161d7c, 0x1b8)
-LOC(244, 15)
+DC_LOC(244, 15)
 void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
@@ -224,7 +224,7 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
 // Inlined in enter_trigger's boat arm.
 DC_ADDRESS(0x12b900, 0x88)
 MAC_ADDRESS(0x161f34, 0xf8)
-LOC(264, 12)
+DC_LOC(264, 12)
 void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 {
     if (pay_transition_costs && !cell.in_boat) {
@@ -247,7 +247,7 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 VA(0x0056a850, 0x27E)
 DC_ADDRESS(0x12b988, 0x240)
 MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-LOC(283, 77)
+DC_LOC(283, 77)
 void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
@@ -310,7 +310,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
 VA(0x0056aad0, 0x68)
 DC_ADDRESS(0x12bbc8, 0x74)
 MAC_ADDRESS(0x162388, 0x104)
-LOC(367, 18)
+DC_LOC(367, 18)
 bool searchArray::enter_hostile_trigger(const hero* current_hero,
                                               pathCell& cell)
 {
@@ -349,7 +349,7 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
 VA(0x0056ab40, 0x50C)
 DC_ADDRESS(0x12bc3c, 0x29e)
 MAC_ADDRESS(0x16248c, 0x560)  // exhaustive search.obj order-map
-LOC(393, 95)
+DC_LOC(393, 95)
 bool searchArray::enter_trigger(const hero* current_hero,
                                 pathCell& cell, long limit,
                                 type_search_type search_type)
@@ -458,7 +458,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
 // SeedPosition calls it; inlined at the only call site.
 DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
-LOC(494, 20)
+DC_LOC(494, 20)
 static unsigned char check_summon_boat(const hero* current_hero)
 {
     if (!current_hero->can_summon_boat())
@@ -487,7 +487,7 @@ static unsigned char check_summon_boat(const hero* current_hero)
 VA(0x0056b050, 0x3E7)
 DC_ADDRESS(0x12bfe0, 0x38c)
 MAC_ADDRESS(0x162c18, 0x45c)
-LOC(535, 74)
+DC_LOC(535, 74)
 void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
                                     long maxMobility)
@@ -572,7 +572,7 @@ void searchArray::enterStartTrigger(const hero* currentHero,
 VA(0x0056b440, 0x8EC)
 DC_ADDRESS(0x12c36c, 0x728)
 MAC_ADDRESS(0x1631a0, 0xbac)  // exhaustive search.obj order-map
-LOC(621, 193)
+DC_LOC(621, 193)
 void searchArray::SeedPosition(hero* current_hero, type_point start,
                                type_point target, int maxMobility,
                                bool is_boat,

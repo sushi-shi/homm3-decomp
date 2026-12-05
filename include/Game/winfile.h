@@ -90,7 +90,7 @@ private:
     // contributor segment is attributed to winfile.h); inlined into the
     // constructor.
     DC_ADDRESS(0x198864, 0xc)
-    LOC(90, 3)
+    DC_LOC(90, 3)
     void Init()
     {
         m_hFile = NULL;

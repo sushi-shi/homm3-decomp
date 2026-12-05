@@ -51,7 +51,7 @@ static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
 VA(0x004fb2a0, 0x385)
 DC_ADDRESS(0x0ea2ec, 0x28c)
 MAC_ADDRESS(0x11c674, 0x550)
-LOC(66, 44)
+DC_LOC(66, 44)
 TMainMenu::TMainMenu()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -102,7 +102,7 @@ VA_COMPGEN(0x004fb630, 0x21, SCALAR_DELETING_DTOR, TMainMenu)
 VA(0x004fb660, 0x75)
 DC_ADDRESS(0x0ea578, 0x72)
 MAC_ADDRESS(0x11cbc4, 0xb4)
-LOC(113, 7)
+DC_LOC(113, 7)
 TMainMenu::~TMainMenu()
 {
     mainMenu = NULL;
@@ -115,7 +115,7 @@ TMainMenu::~TMainMenu()
 VA(0x004fb6e0, 0x2C)
 DC_ADDRESS(0x0ea5ec, 0x2c)
 MAC_ADDRESS(0x11cc78, 0x58)
-LOC(122, 4)
+DC_LOC(122, 4)
 void TMainMenu::DoModal()
 {
     gpSoundManager->StartMP3("MainMenu", 0, 1);
@@ -159,7 +159,7 @@ void TMainMenu::DoModal()
 VA(0x004fb710, 0x484)
 DC_ADDRESS(0x0ea618, 0x398)
 MAC_ADDRESS(0x11ccd0, 0x574)  // admitted row includes the jump table/padding; decoded body ends at +0x46d
-LOC(135, 165)
+DC_LOC(135, 165)
 static int MainMenuHandler(message& msg)
 {
     // Original DC names: lastIMHoverID, check_disk_space.

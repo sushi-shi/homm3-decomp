@@ -5,7 +5,7 @@
 
 VA(0x005eeda0, 0x4C)
 DC_ADDRESS(0x18e3b0, 0x4)
-LOC(33, 20)
+DC_LOC(33, 20)  // DC stub
 TFileVersionInfo::TFileVersionInfo(const char* filename)
 {
     unsigned long ignoredHandle;
@@ -22,7 +22,7 @@ TFileVersionInfo::TFileVersionInfo(const char* filename)
 
 VA(0x005eedf0, 0xE)
 DC_ADDRESS(0x18e3b4, 0x4)
-LOC(56, 4)
+DC_LOC(56, 4)  // DC stub
 TFileVersionInfo::~TFileVersionInfo()
 {
     if (VersionData)
@@ -31,7 +31,7 @@ TFileVersionInfo::~TFileVersionInfo()
 
 VA(0x005eee00, 0x265)
 DC_ADDRESS(0x18e3b8, 0x4)
-LOC(63, 29)
+DC_LOC(63, 29)  // DC stub
 bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) const
 {
     // The PC implementation is absent from DC's stub. Both WinAPI results

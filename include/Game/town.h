@@ -511,7 +511,7 @@ public:
     // DC Town.h:299/300 returns full_building_mask (+0x150 in DC);
     // Complete's is at +0x158. Inlined in get_buildable_mask.
     DC_ADDRESS(0x037f50, 0x12)
-    LOC(299, 2)
+    DC_LOC(299, 2)
     __int64 get_building_mask() const { return full_building_mask; }
     long get_castle_growth_bonus(TCreatureType creature) const;
 
@@ -520,7 +520,7 @@ public:
     // header helper; inlined. A const long& return costs set_bonus_display
     // 100 -> 96.47% (its HasBuilding masks stay cached, retail reloads them).
     DC_ADDRESS(0x181404, 0x12)
-    LOC(305, 2)
+    DC_LOC(305, 2)
     long get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
     // Original ?get_gold_income@town@@QBAF_N@Z proves bool includeSilo.
     short get_gold_income(bool include_silo) const;
@@ -538,7 +538,7 @@ public:
     // The CodeView constructor call stands; can_take_town does not need a
     // second helper definition.
     DC_ADDRESS(0x01fdac, 0x68)
-    LOC(311, 3)
+    DC_LOC(311, 3)
     type_point get_location() const
     {
         return type_point(mapX, mapY, mapZ);
@@ -559,7 +559,7 @@ public:
     // nine and sixty exact callers.
     VA(0x004305a0, 0x66)  // hd-crossbuild + exact body/callers x18
     DC_ADDRESS(0x01fe14, 0x98)
-    LOC(324, 5)
+    DC_LOC(324, 5)
     bool HasBuilding(int buildingId, bool check_included) const
     {
         if (check_included) {
@@ -569,7 +569,7 @@ public:
     }
 
     DC_ADDRESS(0x168dfc, 0x28)
-    LOC(331, 4)
+    DC_LOC(331, 4)
     void set_mask(__int64 new_mask)
     {
         populationMask = new_mask;
@@ -579,7 +579,7 @@ public:
     // Public ?IsCastle@town@@QBA_NXZ proves bool;
     // the DC T_UCHAR return record is lowered, as for HasBuilding.
     DC_ADDRESS(0x0bcc40, 0x74)
-    LOC(337, 3)
+    DC_LOC(337, 3)
     bool IsCastle() const
     {
         return HasBuilding(CASTLE_FORT_ID, false)
@@ -590,7 +590,7 @@ public:
     // Public ?IsCapitol@town@@QBA_NXZ likewise
     // proves native bool.
     DC_ADDRESS(0x0bccb4, 0x28)
-    LOC(342, 3)
+    DC_LOC(342, 3)
     bool IsCapitol() const
     {
         return HasBuilding(HALL_CAPITOL_ID, false);

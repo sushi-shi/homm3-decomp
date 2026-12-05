@@ -184,7 +184,7 @@ static const int g_confluxBuildingInclusions[] = {
 VA(0x004ebb10, 0x5A)
 DC_ADDRESS(0x0dc368, 0x64)
 MAC_ADDRESS(0x10d630, 0x88)
-LOC(496, 22)
+DC_LOC(496, 22)
 static void add_to_included_mask(const int* include_list, __int64* included_buildings)
 {
     do {
@@ -201,7 +201,7 @@ static void add_to_included_mask(const int* include_list, __int64* included_buil
 VA(0x004ebb70, 0xD8)
 DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
-LOC(524, 9)
+DC_LOC(524, 9)
 static void create_included_mask(const int* include_list, __int64* included_buildings)
 {
     const int* const commonList = g_commonBuildingInclusions;
@@ -219,7 +219,7 @@ static void create_included_mask(const int* include_list, __int64* included_buil
 // at 0x4eba42/0x4eba7d).
 DC_ADDRESS(0x0dc448, 0x5c)
 MAC_ADDRESS(0x10d794, 0x94)
-LOC(538, 18)
+DC_LOC(538, 18)
 static void create_included_masks()
 {
     create_included_mask(g_castleBuildingInclusions, town::included_buildings[TOWN_CASTLE]);
@@ -240,7 +240,7 @@ static void create_included_masks()
 VA(0x004ebc50, 0x99)
 DC_ADDRESS(0x0dc4a4, 0x90)
 MAC_ADDRESS(0x10d828, 0xc4)
-LOC(565, 24)
+DC_LOC(565, 24)
 static void create_requirement_masks(const int* town_buildings, __int64* requirements, __int64& legal_buildings)
 {
     legal_buildings = 0;
@@ -261,7 +261,7 @@ static void create_requirement_masks(const int* town_buildings, __int64* require
 // calls to 0x4ebc50), then dropped as an unreferenced static.
 DC_ADDRESS(0x0dc534, 0xe0)
 MAC_ADDRESS(0x10d8ec, 0xc4)
-LOC(594, 26)
+DC_LOC(594, 26)
 static void create_building_masks()
 {
     create_requirement_masks(g_castleBuildingRequirements, gHierarchyMask[TOWN_CASTLE],
@@ -289,7 +289,7 @@ static void create_building_masks()
 // 37..46, and the current 90.14 at 0..19 and 50..63. `#include "game.h"`
 // reaches 97.04; no evidence names the original header set.
 DC_ADDRESS(0x0dc614, 0x20)
-LOC(625, 5)
+DC_LOC(625, 5)
 void initialize_game_data()
 {
     create_building_masks();

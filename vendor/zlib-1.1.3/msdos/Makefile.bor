@@ -8,7 +8,7 @@
 # MAX_WBITS and MAX_MEM_LEVEL. For example:
 #    -DMAX_WBITS=11 -DDEF_WBITS=11 -DMAX_MEM_LEVEL=3
 # If you wish to reduce the memory requirements (default 256K for big
-# objects plus a few K), you can add to the LOC macro below:
+# objects plus a few K), you can add to the DC_LOC macro below:
 #   -DMAX_MEM_LEVEL=7 -DMAX_WBITS=14
 # See zconf.h for details about the memory requirements.
 
@@ -16,8 +16,8 @@
 
 #    Optional nonstandard preprocessor flags (e.g. -DMAX_MEM_LEVEL=7)
 #    should be added to the environment via "set LOCAL_ZLIB=-DFOO" or added
-#    to the declaration of LOC here:
-LOC = $(LOCAL_ZLIB)
+#    to the declaration of DC_LOC here:
+DC_LOC = $(LOCAL_ZLIB)
 
 # Type for CPU required: 0: 8086, 1: 80186, 2: 80286, 3: 80386, etc.
 CPU_TYP = 0
@@ -31,7 +31,7 @@ LD=$(CC)
 AR=tlib
 
 # compiler flags
-CFLAGS=-O2 -Z -m$(MODEL) $(LOC)
+CFLAGS=-O2 -Z -m$(MODEL) $(DC_LOC)
 #   replace "-O2" by "-O -G -a -d" for Turbo C++ 1.0
 
 LDFLAGS=-m$(MODEL)

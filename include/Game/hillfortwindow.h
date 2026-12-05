@@ -177,7 +177,7 @@ private:
 
     // const receiver proven.
     DC_ADDRESS(0x0d7764, 0x10)
-    LOC(170, 1)
+    DC_LOC(170, 1)
     TCreatureType GetCreatureType(int slotnum) const { return slot[slotnum].m_type; }
 };
 SIZE(THillFortWindow, 0x2a0);

@@ -43,7 +43,7 @@
 
 DC_ADDRESS(0x0a1360, 0x88)
 MAC_ADDRESS(0x0c7f1c, 0xcc)
-LOC(35, 17)
+DC_LOC(35, 17)
 bool army::find_flyer_attack_cell(int start, int target) const
 {
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
@@ -59,7 +59,7 @@ bool army::find_flyer_attack_cell(int start, int target) const
 
 DC_ADDRESS(0x0a13e8, 0x46)
 MAC_ADDRESS(0x0c7fe8, 0x88)
-LOC(58, 6)
+DC_LOC(58, 6)
 bool army::find_flyer_attack_cell(int target) const
 {
     if (find_flyer_attack_cell(gridIndex, target))
@@ -73,7 +73,7 @@ bool army::find_flyer_attack_cell(int target) const
 VA(0x004b46c0, 0x2F9)
 DC_ADDRESS(0x0a1430, 0xe4)
 MAC_ADDRESS(0x0c8070, 0x14c)
-LOC(76, 29)
+DC_LOC(76, 29)
 bool army::ValidFlight(int destIndex, bool bLiteralTest) const
 {
     if (!combatManager::ValidHex(destIndex))
@@ -101,7 +101,7 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
 VA(0x004b49c0, 0x76)
 DC_ADDRESS(0x0a1514, 0x7c)
 MAC_ADDRESS(0x0c81bc, 0xe4)
-LOC(114, 30)
+DC_LOC(114, 30)
 int army::FlyTo(int destIndex, bool restore_facing)
 {
     if (combatManager::ValidHex(destIndex)) {
@@ -133,7 +133,7 @@ int army::FlyTo(int destIndex, bool restore_facing)
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
 MAC_ADDRESS(0x0c82a0, 0x5dc)
-LOC(147, 148)
+DC_LOC(147, 148)
 int army::Fly(int destIndex)
 {
     unsigned char turn;
@@ -243,7 +243,7 @@ int army::Fly(int destIndex)
 VA(0x004b4e90, 0x76)
 DC_ADDRESS(0x0a19a0, 0xdc)
 MAC_ADDRESS(0x0c887c, 0xe4)
-LOC(300, 25)
+DC_LOC(300, 25)
 int army::TeleportTo(int destIndex, bool restore_facing)
 {
     if (combatManager::ValidHex(destIndex)) {
@@ -264,7 +264,7 @@ int army::TeleportTo(int destIndex, bool restore_facing)
 VA(0x004b4f10, 0x102)
 DC_ADDRESS(0x0a1a7c, 0x12c)
 MAC_ADDRESS(0x0c8960, 0x1bc)
-LOC(328, 57)
+DC_LOC(328, 57)
 int army::Teleport(int destIndex)
 {
     unsigned char turn;

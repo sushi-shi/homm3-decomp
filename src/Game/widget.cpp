@@ -14,7 +14,7 @@
 VA(0x005fe340, 0x62)
 DC_ADDRESS(0x196b4c, 0x88)
 MAC_ADDRESS(0x20a504, 0x54)
-LOC(43, 52)
+DC_LOC(43, 52)
 widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeight, short widgetId, short widgetStyle)
     : m_sleepCount(0)
 {
@@ -39,7 +39,7 @@ VA_COMPGEN(0x005fe3b0, 0x5C, SCALAR_DELETING_DTOR, widget)
 VA(0x005fe410, 0x1D)
 DC_ADDRESS(0x196bd4, 0x3a)
 MAC_ADDRESS(0x20a558, 0x28)
-LOC(106, 10)
+DC_LOC(106, 10)
 widget::widget()
     : m_sleepCount(0)
 {
@@ -52,7 +52,7 @@ widget::widget()
 VA(0x005fe430, 0x45)
 DC_ADDRESS(0x196c10, 0x5a)
 MAC_ADDRESS(0x20a580, 0x98)
-LOC(127, 13)
+DC_LOC(127, 13)
 widget::~widget()
 {
     if (last_hover_widget == this)
@@ -68,7 +68,7 @@ widget::~widget()
 VA(0x005fe480, 0x4E)
 DC_ADDRESS(0x196c6c, 0x50)
 MAC_ADDRESS(0x20a618, 0x54)
-LOC(152, 51)
+DC_LOC(152, 51)
 void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
 {
     parentWindow = NULL;
@@ -87,7 +87,7 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
 VA(0x005fe4d0, 0x17)
 DC_ADDRESS(0x196cbc, 0xe)
 MAC_ADDRESS(0x20a66c, 0x14)
-LOC(214, 6)
+DC_LOC(214, 6)
 int widget::Open(int newPriority, heroWindow* parent)
 {
     priority = newPriority;
@@ -98,7 +98,7 @@ int widget::Open(int newPriority, heroWindow* parent)
 // heroWindow::RemoveWidget calls it; it shares the empty no-argument body.
 DC_ADDRESS(0x196ccc, 0x4)
 MAC_ADDRESS(0x20a680, 0x4)
-LOC(235, 2)
+DC_LOC(235, 2)  // DC stub
 void widget::Close()
 {
 }
@@ -106,7 +106,7 @@ void widget::Close()
 VA(0x005fe4f0, 0x2C8)
 DC_ADDRESS(0x196cd0, 0x2b8)
 MAC_ADDRESS(0x20a684, 0x388)
-LOC(249, 222)
+DC_LOC(249, 222)
 int widget::Main(message& msg)
 {
     if (m_sleepCount > 0)
@@ -196,7 +196,7 @@ int widget::Main(message& msg)
 VA(0x005fe7c0, 0x40)
 DC_ADDRESS(0x196f88, 0x40)
 MAC_ADDRESS(0x20aa0c, 0x74)
-LOC(477, 9)
+DC_LOC(477, 9)
 int widget::send_message(widget::ECommands command, int extra)
 {
     message msg;
@@ -211,7 +211,7 @@ int widget::send_message(widget::ECommands command, int extra)
 VA(0x005fe800, 0x32)
 DC_ADDRESS(0x196fc8, 0x34)
 MAC_ADDRESS(0x20aa80, 0x54)
-LOC(494, 9)
+DC_LOC(494, 9)
 void widget::Dim() const
 {
     gpWindowManager->screenBitmap->Darken(
@@ -221,7 +221,7 @@ void widget::Dim() const
 VA(0x005fe840, 0xE9)
 DC_ADDRESS(0x196ffc, 0xaa)
 MAC_ADDRESS(0x20aad4, 0x110)
-LOC(511, 42)
+DC_LOC(511, 42)
 void widget::set_help_text(const char* text, const char* rclick, bool copyText)
 {
     if (RollOver) {
@@ -254,7 +254,7 @@ void widget::set_help_text(const char* text, const char* rclick, bool copyText)
 VA(0x005fe930, 0xC)
 DC_ADDRESS(0x1970a8, 0x18)
 MAC_ADDRESS(0x20abe4, 0x34)
-LOC(555, 3)
+DC_LOC(555, 3)
 void widget::process_hover()
 {
     parentWindow->handle_widget_hover(this);
@@ -265,7 +265,7 @@ void widget::process_hover()
 VA(0x005fe940, 0x83)
 DC_ADDRESS(0x1970c0, 0x44)
 MAC_ADDRESS(0x20ac18, 0x40)
-LOC(560, 12)
+DC_LOC(560, 12)
 void widget::enable(unsigned char arg)
 {
     if (arg)

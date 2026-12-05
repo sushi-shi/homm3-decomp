@@ -206,7 +206,7 @@ public:
     VA(0x00405680, 0x10)
     DC_ADDRESS(0x002dcc, 0x16)
     MAC_ADDRESS(0x005c18, 0x2c)  // shared slot-3 header forwarder
-    LOC(210, 1)
+    DC_LOC(210, 1)
     virtual int handle_message(message& msg)
     {
         return WindowHandler(msg);

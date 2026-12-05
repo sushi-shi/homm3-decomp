@@ -33,11 +33,11 @@ private:
 public:
     // ()
     DC_ADDRESS(0x16370c, 0x44)
-    LOC(38, 4)
+    DC_LOC(38, 4)
     CTextEntrySave(int w, int h) : Bitmap16Bit(w, h) { m_saved = 0; }
 
     DC_ADDRESS(0x163750, 0x2c)
-    LOC(44, 4)
+    DC_LOC(44, 4)
     void Save(int x, int y)
     {
         m_saved = 1;
@@ -45,12 +45,12 @@ public:
     }
 
     DC_ADDRESS(0x16377c, 0xa)
-    LOC(50, 2)
+    DC_LOC(50, 2)
     unsigned char IsSaved() { return m_saved; }
 };
 
 DC_ADDRESS(0x16298c, 0x5c)
-LOC(60, 12)
+DC_LOC(60, 12)
 textEntryWidget::textEntryWidget() : textWidget()
 {
     cursorIndex = 0;
@@ -69,7 +69,7 @@ textEntryWidget::textEntryWidget() : textWidget()
 VA(0x005ba920, 0x1B5)
 DC_ADDRESS(0x1629e8, 0x10e)
 MAC_ADDRESS(0x1af7b0, 0x174)
-LOC(92, 37)
+DC_LOC(92, 37)
 textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
     const char* text, const char* fontName, font::TColor color,
     unsigned justification, const char* backgroundIcon, int backgroundFrame,
@@ -110,7 +110,7 @@ VA_COMPGEN(0x005ba8f0, 0x21, SCALAR_DELETING_DTOR, textEntryWidget)
 VA(0x005baae0, 0x62)
 DC_ADDRESS(0x162af8, 0x58)
 MAC_ADDRESS(0x1af924, 0xa0)
-LOC(158, 9)
+DC_LOC(158, 9)
 textEntryWidget::~textEntryWidget()
 {
     if (textBack)
@@ -124,7 +124,7 @@ textEntryWidget::~textEntryWidget()
 VA(0x005bab50, 0x49)
 DC_ADDRESS(0x162b50, 0x6c)
 MAC_ADDRESS(0x1afa24, 0x7c)
-LOC(170, 9)
+DC_LOC(170, 9)
 void textEntryWidget::SetFocus(bool state)
 {
     focus = state;
@@ -138,7 +138,7 @@ void textEntryWidget::SetFocus(bool state)
 VA(0x005baba0, 0xA4)
 DC_ADDRESS(0x162bbc, 0x6e)
 MAC_ADDRESS(0x1afaa0, 0xa4)
-LOC(181, 29)
+DC_LOC(181, 29)
 char textEntryWidget::GetCharPressed(message* msg)
 {
     char pressed = 0;
@@ -220,7 +220,7 @@ char textEntryWidget::GetCharPressed(message* msg)
 VA(0x005bac50, 0x4FD)
 DC_ADDRESS(0x162c2c, 0x2fe)
 MAC_ADDRESS(0x1afb44, 0x38c)
-LOC(213, 119)
+DC_LOC(213, 119)
 int textEntryWidget::OnKeyPress(message* msg)
 {
     if (!focus)
@@ -315,7 +315,7 @@ int textEntryWidget::OnKeyPress(message* msg)
 VA(0x005bb150, 0x2A6)
 DC_ADDRESS(0x162f2c, 0x222)
 MAC_ADDRESS(0x1afed0, 0x328)
-LOC(335, 136)
+DC_LOC(335, 136)
 int textEntryWidget::Main(message& msg)
 {
     if (m_sleepCount > 0)
@@ -411,7 +411,7 @@ int textEntryWidget::Main(message& msg)
 VA(0x005bb400, 0x254)
 DC_ADDRESS(0x163150, 0x288)
 MAC_ADDRESS(0x1b01f8, 0x318)
-LOC(477, 88)
+DC_LOC(477, 88)
 void textEntryWidget::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
@@ -462,7 +462,7 @@ void textEntryWidget::Draw() const
 VA(0x005bb660, 0x2E7)
 DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)
-LOC(568, 55)
+DC_LOC(568, 55)
 void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorIndex)
 {
     if (GameTime::IsPast(glTimers[0])) {
@@ -500,7 +500,7 @@ void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorInd
 VA(0x005bb950, 0xD0)
 DC_ADDRESS(0x1635dc, 0x24)
 MAC_ADDRESS(0x1b0740, 0x58)
-LOC(628, 5)
+DC_LOC(628, 5)
 void textEntryWidget::SetText(const char* new_text)
 {
     textWidget::SetText(new_text);
@@ -510,7 +510,7 @@ void textEntryWidget::SetText(const char* new_text)
 VA(0x005bba20, 0x22)
 DC_ADDRESS(0x163600, 0x1e)
 MAC_ADDRESS(0x1b0798, 0x38)
-LOC(635, 10)
+DC_LOC(635, 10)
 bool textEntryWidget::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
@@ -525,7 +525,7 @@ bool textEntryWidget::IgnoreKey(message* msg)
 VA(0x005bba50, 0x8)
 DC_ADDRESS(0x163620, 0x16)
 MAC_ADDRESS(0x1b07d0, 0x30)
-LOC(648, 3)
+DC_LOC(648, 3)
 void textEntryWidget::OnSetFocus()
 {
     SetFocus(true);
@@ -534,7 +534,7 @@ void textEntryWidget::OnSetFocus()
 VA(0x005bba60, 0x8)
 DC_ADDRESS(0x163638, 0x16)
 MAC_ADDRESS(0x1b0800, 0x30)
-LOC(653, 3)
+DC_LOC(653, 3)
 void textEntryWidget::OnKillFocus()
 {
     SetFocus(false);
@@ -543,7 +543,7 @@ void textEntryWidget::OnKillFocus()
 VA(0x005bba70, 0x44)
 DC_ADDRESS(0x163650, 0x2a)
 MAC_ADDRESS(0x1b0830, 0x70)
-LOC(658, 6)
+DC_LOC(658, 6)
 void textEntryWidget::SaveBackground() const
 {
     if (saveBack)
@@ -553,7 +553,7 @@ void textEntryWidget::SaveBackground() const
 VA(0x005bbac0, 0x82)
 DC_ADDRESS(0x16367c, 0x90)
 MAC_ADDRESS(0x1b08a0, 0x8c)
-LOC(666, 20)
+DC_LOC(666, 20)
 void textEntryWidget::SetAutoDraw(unsigned char b)
 {
     autoDraw = b;

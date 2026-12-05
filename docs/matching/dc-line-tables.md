@@ -81,9 +81,9 @@ remain null. Minimal four-byte SH4 bodies retain their raw observations without
 inferring a body span. No original whitespace is synthesized and no MSVC source
 structure is compared or required to have equal line counts.
 
-### `LOC(line, size)`: the position in the claim block
+### `DC_LOC(line, size)`: the position in the claim block
 
-A claim block with a `DC_ADDRESS` ends with `LOC(line, size)`
+A claim block with a `DC_ADDRESS` ends with `DC_LOC(line, size)`
 (include/Game/va.h), its last line directly above the definition, generated
 by `homm3 loc --write` from the same line program:
 
@@ -97,18 +97,18 @@ by `homm3 loc --write` from the same line program:
 VA(0x0050b230, 0x28)
 DC_ADDRESS(0x0fd868, 0x3c)
 MAC_ADDRESS(0x130cf4, 0x6c)
-LOC(58, 10)
+DC_LOC(58, 10)
 int Random(int min, int max)
 ```
 
 A trailing comment names the owning Dreamcast file when it is not the file
-the claim is in (`LOC(70, 1)  // terrain.h`). `DC_ADDRESS` claims of one block
-with the same position (template emissions) share one `LOC`; distinct
-positions give one `LOC` each, in `DC_ADDRESS` order, all at the block's end.
+the claim is in (`DC_LOC(70, 1)  // terrain.h`). `DC_ADDRESS` claims of one block
+with the same position (template emissions) share one `DC_LOC`; distinct
+positions give one `DC_LOC` each, in `DC_ADDRESS` order, all at the block's end.
 The macro expands to nothing under VC6 and CodeWarrior and is excluded from
 ledger fingerprints and Mac/Windows source comparisons like the address
 claims. `homm3 loc` (no flag) is a build gate: it reports a missing, stale or
-misplaced `LOC` and a comment that restates the position.
+misplaced `DC_LOC` and a comment that restates the position.
 
 **The caveat above applies unchanged.** `size` is an observed span, not the
 function's length: the closing brace and trailing lines are not recorded,
@@ -134,7 +134,7 @@ hidden unless `--leading`. `misc.cpp:68..150`, between `Random` (58..67) and
 `GenerateUniqueSystemID` (151..167), is the motivating example; the current
 top findings are in docs/reference/native-symbol-coverage.md.
 
-`homm3 loc --sizes [--module M] [--flagged] [--json]` sets each `LOC`
+`homm3 loc --sizes [--module M] [--flagged] [--json]` sets each `DC_LOC`
 function's Dreamcast span and recorded-row count beside our body's line count
 (opening to closing brace) and statement count (libclang trees from
 `homm3 helper-search extract`), with the span/body ratio and the unrecorded
@@ -143,7 +143,7 @@ median. `dc-longer` (ratio above twice the median and at least six lines over
 the expectation) suggests missing statements, a helper Windows expands that
 Dreamcast called, or RoE code Complete removed; `dc-shorter` the reverse:
 Windows code Dreamcast lacks, or a helper pasted into the body. Example:
-`advManager::Identify` spans Dreamcast advspells.cpp 605..620 (`LOC(605, 16)`,
+`advManager::Identify` spans Dreamcast advspells.cpp 605..620 (`DC_LOC(605, 16)`,
 nine recorded lines, unrecorded runs at 607..609, 611, 614, 616 and 618)
 against our 11-line body (brace to brace) with seven statements, ratio 1.45
 against an advspells median of 1.11. Rows smaller than a few lines rank

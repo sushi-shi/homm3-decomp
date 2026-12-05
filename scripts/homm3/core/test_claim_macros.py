@@ -1,4 +1,4 @@
-"""Every claim-block scanner steps over LOC(line, size) like the claims around it."""
+"""Every claim-block scanner steps over DC_LOC(line, size) like the claims around it."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,29 +9,29 @@ from homm3.core import claim_macros
 BLOCK = ("VA(0x00401000, 0x10)\n"
          "DC_ADDRESS(0x0fd868, 0x3c)\n"
          "MAC_ADDRESS(0x130cf4, 0x6c)\n"
-         "LOC(58, 10)\n"
+         "DC_LOC(58, 10)\n"
          "int Random(int min, int max)\n"
          "{\n"
          "    return min;\n"
          "}\n")
-PLAIN = BLOCK.replace("LOC(58, 10)\n", "")
+PLAIN = BLOCK.replace("DC_LOC(58, 10)\n", "")
 
 
 class ClaimMacrosTest(unittest.TestCase):
     def test_definitions(self):
-        self.assertIn("LOC", claim_macros.CLAIM_MACROS)
-        self.assertNotIn("LOC", claim_macros.ADDRESS_MACROS)
-        self.assertTrue(claim_macros.CLAIM_LINE_RE.match("    LOC(70, 1)  // terrain.h"))
-        self.assertEqual(claim_macros.LOC_LINE_RE.match("    LOC(70, 1)  // terrain.h").groups(),
+        self.assertIn("DC_LOC", claim_macros.CLAIM_MACROS)
+        self.assertNotIn("DC_LOC", claim_macros.ADDRESS_MACROS)
+        self.assertTrue(claim_macros.CLAIM_LINE_RE.match("    DC_LOC(70, 1)  // terrain.h"))
+        self.assertEqual(claim_macros.LOC_LINE_RE.match("    DC_LOC(70, 1)  // terrain.h").groups(),
                          ("70", "1"))
-        self.assertIsNone(claim_macros.LOC_LINE_RE.match("LOC(0x10, 1)"))
+        self.assertIsNone(claim_macros.LOC_LINE_RE.match("DC_LOC(0x10, 1)"))
         self.assertIsNone(claim_macros.LOC_LINE_RE.match("BLOC(1, 1)"))
 
     def test_va_header_defines_loc_empty_for_the_matching_compilers(self):
         header = (Path(__file__).resolve().parents[3] / "include/Game/va.h").read_text()
         clang, _, other = header.partition("#else")
-        self.assertIn('#define LOC(line, size) \\\n    __attribute__((annotate("loc:"', clang)
-        self.assertIn("\n#define LOC(line, size)\n", other)
+        self.assertIn('#define DC_LOC(line, size) \\\n    __attribute__((annotate("loc:"', clang)
+        self.assertIn("\n#define DC_LOC(line, size)\n", other)
 
 
 class ScannerTest(unittest.TestCase):
@@ -45,10 +45,10 @@ class ScannerTest(unittest.TestCase):
             return status._definition_text(raw, masked, status._after_windows_claim(masked, end))
         self.assertEqual(definition(BLOCK), definition(PLAIN))
         self.assertTrue(definition(BLOCK).lstrip().startswith("int Random"))
-        # Behind a VA_AT the extracted text keeps the claims; the hash drops LOC.
+        # Behind a VA_AT the extracted text keeps the claims; the hash drops DC_LOC.
         from homm3.core.cpp_tokens import fingerprint
         shared = PLAIN.replace("int Random", "VA_AT(h3maped, 0x1, 0x2)\nint Random")
-        located = shared.replace("int Random", "LOC(58, 10)  // misc.cpp\nint Random")
+        located = shared.replace("int Random", "DC_LOC(58, 10)  // misc.cpp\nint Random")
         self.assertNotEqual(definition(shared), definition(located))
         self.assertEqual(fingerprint(claim_macros.strip_loc(definition(located))),
                          fingerprint(definition(shared)))
@@ -56,7 +56,7 @@ class ScannerTest(unittest.TestCase):
     def test_dc_claims_pair_across_loc(self):
         from homm3.analysis.dc_claims import claims
         self.assertEqual([c.va for c in claims(BLOCK)], [0x00401000])
-        reordered = "DC_ADDRESS(0x100, 0x4)\nLOC(1, 1)\nVA(0x00402000, 0x8)\nvoid f() {}\n"
+        reordered = "DC_ADDRESS(0x100, 0x4)\nDC_LOC(1, 1)\nVA(0x00402000, 0x8)\nvoid f() {}\n"
         self.assertEqual([c.va for c in claims(reordered)], [0x00402000])
 
     def test_mac_address_pairs_its_va_across_loc(self):
@@ -68,12 +68,12 @@ class ScannerTest(unittest.TestCase):
 
     def test_retail_label_walk_skips_loc(self):
         from homm3.retail_labels import source
-        self.assertTrue(source.ANNOTATION_RE.match("LOC(58, 10)"))
+        self.assertTrue(source.ANNOTATION_RE.match("DC_LOC(58, 10)"))
 
     def test_source_ownership_reads_loc_and_short_original(self):
         from homm3.match.source_ownership import origin_hint, original_name_hint
         raw = "// Original: random.\n" + PLAIN.replace(
-            "int Random", "LOC(58, 10)  // misc.cpp\nint Random")
+            "int Random", "DC_LOC(58, 10)  // misc.cpp\nint Random")
         start = raw.index("int Random")
         self.assertEqual(origin_hint(raw, start)[:2], ("misc.cpp", 58))
         self.assertEqual(origin_hint(BLOCK, BLOCK.index("int Random"), "src/Game/Misc.cpp")[:2],
@@ -89,7 +89,7 @@ class ScannerTest(unittest.TestCase):
         cache = {"x.cpp": lines}
         self.assertEqual(helper_search.annotations(Path("."), "x.cpp", 1, cache), expected)
         self.assertEqual(helper_search.annotations(Path("."), "x.cpp", 5, cache), expected)
-        commented = BLOCK.replace("LOC(58, 10)", "LOC(58, 10)  // misc.cpp").split("\n")
+        commented = BLOCK.replace("DC_LOC(58, 10)", "DC_LOC(58, 10)  // misc.cpp").split("\n")
         self.assertEqual(default_args.claims(commented, 5), expected)
         cache["y.cpp"] = commented
         self.assertEqual(helper_search.annotations(Path("."), "y.cpp", 5, cache), expected)
@@ -97,7 +97,7 @@ class ScannerTest(unittest.TestCase):
     def test_claim_comments_treats_loc_as_a_claim(self):
         from homm3.cleanliness import claim_comments
         self.assertEqual(claim_comments.findings(BLOCK), [])
-        bad = BLOCK.replace("LOC(58, 10)\n", "LOC(58, 10)\n// note\n")
+        bad = BLOCK.replace("DC_LOC(58, 10)\n", "DC_LOC(58, 10)\n// note\n")
         self.assertEqual(len(claim_comments.findings(bad)), 1)
 
     def test_mac_pair_fingerprint_strips_loc(self):

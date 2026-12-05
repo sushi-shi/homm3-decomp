@@ -48,7 +48,7 @@ BinkManager::BinkManagerStruct BinkManager::playingBINK;
 // BinkDDSurfaceType in OpenBink and VideoRealignBuffers; display-mask
 // dispatch calls only ResourceManager and SmackManager.
 DC_ADDRESS(0x050a80, 0x4)
-LOC(123, 2)
+DC_LOC(123, 2)  // DC stub
 void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
                                  unsigned long blueMask)
 {
@@ -62,7 +62,7 @@ void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
 VA(0x0044d5a0, 0x283)
 DC_ADDRESS(0x050a7c, 0x4)
 MAC_ADDRESS(0x25d430, 0x27c)
-LOC(79, 32)
+DC_LOC(79, 32)  // DC stub
 HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 {
     char name[40];
@@ -121,7 +121,7 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 VA(0x0044D830, 0x1A3)
 DC_ADDRESS(0x050a84, 0x4)
 MAC_ADDRESS(0x25d6ac, 0x19c)
-LOC(132, 64)
+DC_LOC(132, 64)  // DC stub
 void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
                    bool useDirtyRects)
 {
@@ -174,7 +174,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
 VA(0x0044d9e0, 0x6E)
 DC_ADDRESS(0x050a88, 0x4)
 MAC_ADDRESS(0x25d848, 0xe8)
-LOC(204, 21)
+DC_LOC(204, 21)  // DC stub
 void BinkManager::DrawCurrentBinkFrame()
 {
     if (playingBINK.bink && PlayingBink) {
@@ -193,7 +193,7 @@ void BinkManager::DrawCurrentBinkFrame()
 VA(0x0044da50, 0x4D)
 DC_ADDRESS(0x050a8c, 0x4)
 MAC_ADDRESS(0x25d930, 0x78)
-LOC(232, 13)
+DC_LOC(232, 13)  // DC stub
 void BinkManager::RestartBink()
 {
     if (playingBINK.bink) {
@@ -210,7 +210,7 @@ void BinkManager::RestartBink()
 VA(0x0044DAA0, 0x21A)
 DC_ADDRESS(0x050a90, 0x4)
 MAC_ADDRESS(0x25d9a8, 0x278)  // dc-order-map + caller (smackmgr VideoNextFrame)
-LOC(252, 85)
+DC_LOC(252, 85)  // DC stub
 void BinkManager::NextBinkFrame()
 {
     HBINK video = playingBINK.bink;
@@ -265,7 +265,7 @@ void BinkManager::NextBinkFrame()
 VA(0x0044dcc0, 0x60)
 DC_ADDRESS(0x050a94, 0x4)
 MAC_ADDRESS(0x25dc20, 0x9c)
-LOC(345, 22)
+DC_LOC(345, 22)  // DC stub
 void BinkManager::CloseBink()
 {
     if (playingBINK.bink) {
@@ -295,7 +295,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h);
 VA(0x0044DD20, 0x227)
 DC_ADDRESS(0x050a98, 0x4)
 MAC_ADDRESS(0x25dcbc, 0x50)  // dc-order-map + caller (smackmgr VideoPlay)
-LOC(376, 13)
+DC_LOC(376, 13)  // DC stub
 int BinkManager::PlayBink(int id, int x, int y, int w, int h)
 {
     gpSoundManager->m_playSounds = 1;

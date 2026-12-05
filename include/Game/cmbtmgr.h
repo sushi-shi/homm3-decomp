@@ -340,7 +340,7 @@ public:
     // drawing.cpp; its original ?ScrollTo@combatManager@@QAA_NHH_N00@Z proves
     // bool for result/flags.
     DC_ADDRESS(0x0841d4, 0x52)
-    LOC(666, 2)  // drawing.cpp
+    DC_LOC(666, 2)  // drawing.cpp
     bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y)
     {
         return ScrollTo(SLimitData(x, y, x + 1, y + 1), draw,
@@ -544,7 +544,7 @@ public:
         // Dreamcast CodeView names this one-argument const member and fixes
         // its bool result; inlined in DrawFrame (bytes +0x9/+0xa).
         DC_ADDRESS(0x0a1144, 0x16)
-        LOC(327, 2)
+        DC_LOC(327, 2)
         bool IsVisible(int side) const
         {
             return side == owner || is_visible;
@@ -563,7 +563,7 @@ public:
         TWallSection wall;            // +0x8
 
         DC_ADDRESS(0x027eac, 0x1c)
-        LOC(1150, 2)
+        DC_LOC(1150, 2)
         int get_blocked_hex() const
         {
             if (blocked_row != -1)
@@ -1141,7 +1141,7 @@ public:
     // a body.
     void MassSpellEffect(int, army*, int, bool);
     DC_ADDRESS(0x04cc74, 0x18)
-    LOC(1555, 2)
+    DC_LOC(1555, 2)
     void MarkCreatureEffect(int group, int index)
     {
         if (Armies[group][index].armyType == eCreatureArrowTower)
@@ -1252,7 +1252,7 @@ public:
     // ?ValidHex@combatManager@@SA_NH@Z: static bool. Inlined twice in
     // place_shooter, on the loop index and on the adjacent hex.
     DC_ADDRESS(0x027ec8, 0x12)
-    LOC(1460, 2)
+    DC_LOC(1460, 2)
     static bool ValidHex(int iHex)
     {
         return iHex >= 0 && iHex < COMBAT_GRID_CELLS;
@@ -1734,7 +1734,7 @@ public:
     // W4SpellID@@JJ_N@Z proves the enum and bool here; Complete's three-argument leaf
     // retains its wider creature-spell domain.
     DC_ADDRESS(0x042a3c, 0x38)
-    LOC(1466, 3)
+    DC_LOC(1466, 3)
     army* find_resurrection_target(ESpellId spell, long group, long hex,
                                    bool creatureSpell)
     {
@@ -1746,7 +1746,7 @@ public:
     // DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
     // wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
     DC_ADDRESS(0x027edc, 0x20)
-    LOC(1473, 2)
+    DC_LOC(1473, 2)
     long get_wall_strength(TWallTargetId target) const
     {
         return wallLevel[wallTargets[target].wall];
@@ -1755,11 +1755,11 @@ public:
     // DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among
     // DoCompAI's callees. Inlined.
     DC_ADDRESS(0x027efc, 0x2c)
-    LOC(1478, 2)
+    DC_LOC(1478, 2)
     army* get_current_army() { return &Armies[currArmyGroup][currArmyIndex]; }
 
     DC_ADDRESS(0x1581b8, 0x2c)
-    LOC(1483, 2)
+    DC_LOC(1483, 2)
     const army* get_current_army() const
     {
         return &Armies[currArmyGroup][currArmyIndex];
@@ -1771,7 +1771,7 @@ public:
     // DC has x/y only, no receiver: this is static. The original public
     // ?InCombatArea@combatManager@@SA_NHH@Z proves the bool result.
     DC_ADDRESS(0x070a2c, 0x2a)
-    LOC(1488, 2)
+    DC_LOC(1488, 2)
     static bool InCombatArea(int x, int y)
     {
         return x >= 0 && x < 800 && y >= 0 && y < 556;
@@ -1780,7 +1780,7 @@ public:
     // Its original ?is_in_second_phase@combatManager@@QBA_NXZ public
     // proves bool even though CodeView lowers the result to primitive 0x20.
     DC_ADDRESS(0x027f28, 0xc)
-    LOC(1494, 2)
+    DC_LOC(1494, 2)
     bool is_in_second_phase() const { return in_second_phase; }
 
     // Dreamcast S_PUB32 fixes this entire inline band: GetHexIndex and GridX
@@ -1788,14 +1788,14 @@ public:
     // InInvisibleColumn is static bool. Their CodeView lines also fix this
     // definition order (1500, 1506, 1519, 1525, 1537, 1542).
     DC_ADDRESS(0x063a44, 0xa)
-    LOC(1500, 2)
+    DC_LOC(1500, 2)
     static int GetHexIndex(int x, int y)
     {
         return y * COMBAT_GRID_ROW_STRIDE + x;
     }
 
     DC_ADDRESS(0x063a50, 0xa)
-    LOC(1506, 2)
+    DC_LOC(1506, 2)
     bool RowIsOdd(int y) const
     {
         return (y & 1) != 0;
@@ -1803,11 +1803,11 @@ public:
 
     // LF_MFUNCTION has no this type: this is a static header helper.
     DC_ADDRESS(0x027f34, 0x18)
-    LOC(1513, 2)
+    DC_LOC(1513, 2)
     static int GridY(int index) { return index / COMBAT_GRID_ROW_STRIDE; }
 
     DC_ADDRESS(0x027f4c, 0x18)
-    LOC(1519, 2)
+    DC_LOC(1519, 2)
     static int GridX(int index)
     {
         return index % COMBAT_GRID_ROW_STRIDE;
@@ -1816,7 +1816,7 @@ public:
     // DC header inline (cmbtmgr.h:1525); inlined in mark_teleport. The
     // invisible edge columns are 0 and 16 of each 17-cell row.
     DC_ADDRESS(0x027f64, 0x3c)
-    LOC(1525, 7)
+    DC_LOC(1525, 7)
     static bool InInvisibleColumn(int index)
     {
         if (!ValidHex(index))
@@ -1828,7 +1828,7 @@ public:
     // Returns a REFERENCE on its own public
     // (?GetCell@combatManager@@QAAAAVhexcell@@HH@Z).
     DC_ADDRESS(0x063a5c, 0x2c)
-    LOC(1537, 2)
+    DC_LOC(1537, 2)
     hexcell& GetCell(int x, int y)
     {
         return cell[GetHexIndex(x, y)];
@@ -1837,7 +1837,7 @@ public:
     // DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
     // the accessor.
     DC_ADDRESS(0x027fa0, 0x34)
-    LOC(1542, 5)
+    DC_LOC(1542, 5)
     TObstacle& GetObstacle(int index) { return Obstacles[index]; }
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
@@ -2046,7 +2046,7 @@ inline bool combatManager::ScrollTo(SLimitData, bool, bool, bool)
 // The seven-coordinate facade of DC drawing.cpp:679/680; its Windows body is
 // the same fixed-viewport stub.
 DC_ADDRESS(0x084248, 0x60)
-LOC(679, 2)  // drawing.cpp
+DC_LOC(679, 2)  // drawing.cpp
 inline bool combatManager::ScrollTo(int x, int y, int width, int height, bool draw,
                                     bool doscroll_x, bool doscroll_y)
 {

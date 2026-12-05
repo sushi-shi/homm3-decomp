@@ -189,7 +189,7 @@ compiler calibration and exact-comparison constraints.
 ## Source addresses and executable inventory
 
 Mac function addresses live in source in the function's annotation block:
-`VA`, `DC_ADDRESS`, then `MAC_ADDRESS` (and the generated `LOC` last), one macro per line, omitting platforms
+`VA`, `DC_ADDRESS`, then `MAC_ADDRESS` (and the generated `DC_LOC` last), one macro per line, omitting platforms
 without a claim. Keep evidence comments attached to the block, with a blank
 line before them. `MAC_COMPGEN_ADDRESS` follows its `VA_COMPGEN` on a separate
 line. Offsets are relative to PEF code section 0; the macros

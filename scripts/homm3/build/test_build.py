@@ -62,7 +62,7 @@ class BuildModeTest(unittest.TestCase):
             ("origins", source_ownership, "read_dc", []),
             ("banked", banked_rows, "run_gate", []),
             ("claims", verify_va_claims, "run_gate", []),
-            # The LOC gate reads the staged Dreamcast symbols, which these
+            # The DC_LOC gate reads the staged Dreamcast symbols, which these
             # tests do not stage.
             ("loc", loc, "run_gate", []),
             ("single_view", single_view, "run_gate", []),

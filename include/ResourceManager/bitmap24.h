@@ -38,17 +38,17 @@ public:
     void clear();
 
     DC_ADDRESS(0x122b24, 0x4)
-    LOC(70, 1)
+    DC_LOC(70, 1)  // DC stub
     int GetWidth() const { return m_width; }
 
     DC_ADDRESS(0x122b28, 0x4)
-    LOC(71, 1)
+    DC_LOC(71, 1)  // DC stub
     int GetHeight() const { return m_height; }
 
     // Dreamcast bitmap24.h:72; inlined at both row advances in the raw Draw
     // body.
     DC_ADDRESS(0x0533b0, 0xa)
-    LOC(72, 1)
+    DC_LOC(72, 1)
     int GetPitch() const { return m_width * 3; }
     void Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
               int dx, int dy) const;
@@ -59,7 +59,7 @@ public:
                    float value_adjust);
 
     DC_ADDRESS(0x122b2c, 0x60)
-    LOC(98, 3)
+    DC_LOC(98, 3)
     void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,
                    float value_adjust)
     {

@@ -119,7 +119,7 @@ public:
     void UnShow();
 
     DC_ADDRESS(0x087344, 0x8)
-    LOC(148, 1)
+    DC_LOC(148, 1)
     bool IsShown() const { return m_shown; }
 };
 SIZE(TCombatHeroSubWindow, 0x5c);

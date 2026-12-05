@@ -5,7 +5,7 @@
 # To compile in small model, set below: MODEL=S
 
 # If you wish to reduce the memory requirements (default 256K for big
-# objects plus a few K), you can add to the LOC macro below:
+# objects plus a few K), you can add to the DC_LOC macro below:
 #   -DMAX_MEM_LEVEL=7 -DMAX_WBITS=14
 # See zconf.h for details about the memory requirements.
 
@@ -13,8 +13,8 @@
 
 #    Optional nonstandard preprocessor flags (e.g. -DMAX_MEM_LEVEL=7)
 #    should be added to the environment via "set LOCAL_ZLIB=-DFOO" or added
-#    to the declaration of LOC here:
-LOC = $(LOCAL_ZLIB)
+#    to the declaration of DC_LOC here:
+DC_LOC = $(LOCAL_ZLIB)
 
 # Type for CPU required: 0: 8086, 1: 80186, 2: 80286, 3: 80386, etc.
 CPU_TYP = 0
@@ -23,7 +23,7 @@ CPU_TYP = 0
 MODEL=L
 
 CC=cl
-CFLAGS=-nologo -A$(MODEL) -G$(CPU_TYP) -W3 -Oait -Gs $(LOC)
+CFLAGS=-nologo -A$(MODEL) -G$(CPU_TYP) -W3 -Oait -Gs $(DC_LOC)
 #-Ox generates bad code with MSC 5.1
 LIB_CFLAGS=-Zl $(CFLAGS)
 

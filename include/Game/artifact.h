@@ -152,7 +152,7 @@ extern const TArtifactSlotTraits (&akArtifactSlotTraits)[19];
 // richer hero member also checks displaced/combination artifacts. DC public
 // ?artifactAllowedInSlot@@YA_NW4TArtifact@@W4TArtifactSlot@@@Z proves bool.
 DC_ADDRESS(0x037d88, 0x2c)
-LOC(229, 5)
+DC_LOC(229, 5)
 inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)
 {
     assert(artifact >= 0 && artifact < kNumArtifacts);

@@ -12,7 +12,7 @@ class TResourcePtr {
 public:
 
     DC_ADDRESS(0x05b284, 0xe)
-    LOC(36, 2)
+    DC_LOC(36, 2)
     TResourcePtr(T* ptr = NULL) : m_owns(ptr != NULL), m_ptr(ptr) {}
     // auto_ptr's transfer. The campaign editor expands it in its region
     // image vector (h3ccmped 0x41b4e0, under /O2 which expands only inline
@@ -27,7 +27,7 @@ public:
     // VA instance: TResourcePtr<TTextResource>::~TResourcePtr
     VA(0x0041bd90, 0x12)  // anchor-eh 0x627890 for 0x41b500
     DC_ADDRESS(0x05b294, 0x24)
-    LOC(44, 4)
+    DC_LOC(44, 4)
     ~TResourcePtr()
     {
         if (m_owns && m_ptr)
@@ -56,11 +56,11 @@ public:
     }
 
     DC_ADDRESS(0x05b2b8, 0x4)
-    LOC(68, 1)
+    DC_LOC(68, 1)  // DC stub
     T* get() const { return m_ptr; }
 
     DC_ADDRESS(0x05b2bc, 0x18)
-    LOC(71, 1)
+    DC_LOC(71, 1)
     T* operator->() const { return get(); }
 
     // auto_ptr's release: the pointer leaves with its ownership. Loki's

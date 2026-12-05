@@ -933,11 +933,11 @@ public:
 
     VA(0x005cc8d0, 0x10)  // anchor-callee THallWindow ctor + /Gy COMDAT
     DC_ADDRESS(0x002d74, 0x18)
-    LOC(66, 2)
+    DC_LOC(66, 2)
     const char* GetText(int r) const { return Text[r]; }
 
     DC_ADDRESS(0x002d8c, 0x18)
-    LOC(73, 2)
+    DC_LOC(73, 2)
     const char* operator[](int i) const { return GetText(i); }
 
     // Loki h3maped TTextResource::GetNumberOfStrings; the map editor's
@@ -973,11 +973,11 @@ public:
     virtual unsigned int getSize() const;
 
     DC_ADDRESS(0x05088c, 0x18)
-    LOC(108, 2)
+    DC_LOC(108, 2)
     int GetNumberOfRows() const { return Spreadsheet.size(); }
 
     DC_ADDRESS(0x162910, 0x24)
-    LOC(113, 4)
+    DC_LOC(113, 4)
     int GetNumberOfColumns(int r) const
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
@@ -988,7 +988,7 @@ public:
     // indexes the row and cell vectors directly. High-score defaults call
     // this accessor; their char* table entries require the explicit cast.
     DC_ADDRESS(0x162934, 0x28)
-    LOC(120, 5)
+    DC_LOC(120, 5)
     const char* GetSpreadsheet(int r, int c) const
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
@@ -997,7 +997,7 @@ public:
     }
 
     DC_ADDRESS(0x0508a4, 0x18)
-    LOC(128, 4)
+    DC_LOC(128, 4)
     const TStringVector& GetRow(int r) const
     {
         assert((r >= 0) && (r < Spreadsheet.size()));

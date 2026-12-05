@@ -35,7 +35,7 @@ public:
     VA(0x00589190, 0x1c)
     DC_ADDRESS(0x002d58, 0x1a)
     MAC_ADDRESS(0x10e0e4, 0x28)  // RS_CLICK constructor + field stores
-    LOC(42, 13)  // struct.h
+    DC_LOC(42, 13)  // struct.h
     message()
     {
         id = 0;

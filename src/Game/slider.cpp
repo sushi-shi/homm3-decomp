@@ -23,7 +23,7 @@ static int iLeftRightSave;
 VA_COMPGEN(0x00596020, 0x21, SCALAR_DELETING_DTOR, slider)
 
 DC_ADDRESS(0x1499f0, 0x58)
-LOC(35, 10)
+DC_LOC(35, 10)
 slider::slider() : widget(0, 0, 0, 0, 0, 0)
 {
     numStates = 0;
@@ -37,7 +37,7 @@ slider::slider() : widget(0, 0, 0, 0, 0, 0)
 VA(0x00596050, 0x7D)
 DC_ADDRESS(0x149a48, 0xa0)
 MAC_ADDRESS(0x1892ac, 0xb4)
-LOC(50, 22)
+DC_LOC(50, 22)
 void slider::initialize(const char* resource_name)
 {
     if (width > height) {
@@ -65,7 +65,7 @@ void slider::initialize(const char* resource_name)
 VA(0x005960D0, 0xA8)
 DC_ADDRESS(0x149ae8, 0xbc)
 MAC_ADDRESS(0x189360, 0xc8)
-LOC(96, 26)
+DC_LOC(96, 26)
 slider::slider(int x, int y, int w, int h, int id, int num,
                TSliderFunction func, EGraphics graphics, int page,
                bool hotKey)
@@ -95,7 +95,7 @@ slider::slider(int x, int y, int w, int h, int id, int num,
 VA(0x00596180, 0x59)
 DC_ADDRESS(0x149ba4, 0x46)
 MAC_ADDRESS(0x189428, 0x88)
-LOC(124, 4)
+DC_LOC(124, 4)
 slider::~slider()
 {
     ResourceManager::Dispose(sliderBitmap);
@@ -105,7 +105,7 @@ slider::~slider()
 VA(0x005961E0, 0x4C)
 DC_ADDRESS(0x149bec, 0xa4)
 MAC_ADDRESS(0x1894b0, 0x68)
-LOC(143, 14)
+DC_LOC(143, 14)
 void slider::SetState(int state)
 {
     if (state < 0)
@@ -124,7 +124,7 @@ void slider::SetState(int state)
 VA(0x00596230, 0x2A2)
 DC_ADDRESS(0x149c90, 0x272)
 MAC_ADDRESS(0x18951c, 0x3e8)
-LOC(159, 83)
+DC_LOC(159, 83)
 void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 {
     status |= WIDGET_SELECTED;
@@ -201,7 +201,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 VA(0x005964E0, 0x4A0)
 DC_ADDRESS(0x149f04, 0x47a)
 MAC_ADDRESS(0x189904, 0x620)
-LOC(244, 228)
+DC_LOC(244, 228)
 int slider::Main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
@@ -356,7 +356,7 @@ int slider::Main(message& msg)
 VA(0x00596980, 0x167)
 DC_ADDRESS(0x14a380, 0x188)
 MAC_ADDRESS(0x189f24, 0x264)
-LOC(477, 64)
+DC_LOC(477, 64)
 int slider::Select(message* msg, unsigned char dragging)
 {
     status |= WIDGET_SELECTED;
@@ -412,7 +412,7 @@ int slider::Select(message* msg, unsigned char dragging)
 VA(0x00596AF0, 0x143)
 DC_ADDRESS(0x14a508, 0x174)
 MAC_ADDRESS(0x18a188, 0x260)
-LOC(545, 54)
+DC_LOC(545, 54)
 int slider::Deselect(message* msg)
 {
     if (!(status & WIDGET_SELECTED))
@@ -464,19 +464,19 @@ int slider::Deselect(message* msg)
 // These accessors share iconWidget's bodies.
 DC_ADDRESS(0x14a67c, 0x16)
 MAC_ADDRESS(0x18a3e8, 0xc)
-LOC(602, 2)
+DC_LOC(602, 2)
 int slider::GetRealWidth() const { return sliderSprite->GetWidth(); }
 
 DC_ADDRESS(0x14a694, 0x16)
 MAC_ADDRESS(0x18a3f4, 0xc)
-LOC(606, 2)
+DC_LOC(606, 2)
 int slider::GetRealHeight() const { return sliderSprite->GetHeight(); }
 
 // CodeView's formal type proves this two-argument const hook; it shares the
 // empty two-argument body.
 DC_ADDRESS(0x14a6ac, 0x4)
 MAC_ADDRESS(0x18a400, 0x4)
-LOC(610, 2)
+DC_LOC(610, 2)  // DC stub
 void slider::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -484,7 +484,7 @@ void slider::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x00596C40, 0x3D5)
 DC_ADDRESS(0x14a6b0, 0x3f0)
 MAC_ADDRESS(0x18a404, 0x5e0)
-LOC(613, 91)
+DC_LOC(613, 91)
 void slider::Draw() const
 {
     if (width > height) {
@@ -565,7 +565,7 @@ void slider::Draw() const
 VA(0x00597020, 0x84)
 DC_ADDRESS(0x14aaa0, 0xaa)
 MAC_ADDRESS(0x18a9e4, 0xc4)
-LOC(706, 18)
+DC_LOC(706, 18)
 void slider::SetKnob(int inX)
 {
     if (width > height)
@@ -588,7 +588,7 @@ void slider::SetKnob(int inX)
 VA(0x005970B0, 0x35)
 DC_ADDRESS(0x14ab4c, 0x2e)
 MAC_ADDRESS(0x18aaa8, 0x54)
-LOC(726, 11)
+DC_LOC(726, 11)
 void slider::UpdateResolution(int num)
 {
     if (num != numStates) {
@@ -603,7 +603,7 @@ void slider::UpdateResolution(int num)
 VA(0x005970F0, 0x2A)
 DC_ADDRESS(0x14ab7c, 0x22)
 MAC_ADDRESS(0x18aafc, 0x30)
-LOC(739, 10)
+DC_LOC(739, 10)
 void slider::SetResolution(int num)
 {
     knobPos = knob_start;
@@ -618,7 +618,7 @@ void slider::SetResolution(int num)
 VA(0x00597120, 0x5)
 DC_ADDRESS(0x14aba0, 0x8)
 MAC_ADDRESS(0x18ab2c, 0xc)
-LOC(751, 2)
+DC_LOC(751, 2)
 void slider::OnSetFocus()
 {
     scrolling = 1;
@@ -627,7 +627,7 @@ void slider::OnSetFocus()
 VA(0x00597130, 0x5)
 DC_ADDRESS(0x14aba8, 0x8)
 MAC_ADDRESS(0x18ab38, 0xc)
-LOC(756, 2)
+DC_LOC(756, 2)
 void slider::OnKillFocus()
 {
     scrolling = 0;
@@ -636,7 +636,7 @@ void slider::OnKillFocus()
 VA(0x00597140, 0x45)
 DC_ADDRESS(0x14abb0, 0x4c)
 MAC_ADDRESS(0x18ab44, 0x74)
-LOC(761, 12)
+DC_LOC(761, 12)
 void slider::enable(unsigned char arg)
 {
     if (arg) {

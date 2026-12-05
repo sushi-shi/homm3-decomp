@@ -17,7 +17,7 @@
 VA(0x0052f8c0, 0x430)
 DC_ADDRESS(0x11787c, 0x2e0)
 MAC_ADDRESS(0x14b6bc, 0x514)
-LOC(31, 47)
+DC_LOC(31, 47)
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     TCreatureType id, int count, TDisposition disposition, int cost)
     : TDialogBox(0, 0, 256, 256,
@@ -79,7 +79,7 @@ VA_COMPGEN(0x0052fcf0, 0x21, SCALAR_DELETING_DTOR, TQuickCreatureWindow)
 VA(0x0052fd20, 0xB)
 DC_ADDRESS(0x117b5c, 0x2e)
 MAC_ADDRESS(0x14bbd0, 0x60)
-LOC(81, 4)
+DC_LOC(81, 4)
 TQuickCreatureWindow::~TQuickCreatureWindow()
 {
 }
@@ -88,7 +88,7 @@ TQuickCreatureWindow::~TQuickCreatureWindow()
 // ordinary wrapper.
 DC_ADDRESS(0x117b8c, 0x28)
 MAC_ADDRESS(0x14bc30, 0x2c)
-LOC(88, 3)
+DC_LOC(88, 3)
 void TQuickCreatureWindow::QuickWindowWait()
 {
     gpWindowManager->DoQuickView(this);

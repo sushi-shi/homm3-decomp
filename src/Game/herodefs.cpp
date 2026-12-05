@@ -213,19 +213,19 @@ class TAutoStrPtr {
 public:
 
     DC_ADDRESS(0x0d60d4, 0x8)
-    LOC(391, 3)
+    DC_LOC(391, 3)
     TAutoStrPtr() : m_string(NULL) {}
 
     DC_ADDRESS(0x0d60dc, 0x18)
-    LOC(394, 1)
+    DC_LOC(394, 1)
     ~TAutoStrPtr() { delete[] m_string; }
 
     DC_ADDRESS(0x0d60f4, 0x4)
-    LOC(396, 1)
+    DC_LOC(396, 1)  // DC stub
     void set(char* pStr) { m_string = pStr; }
 
     DC_ADDRESS(0x0d60f8, 0x4)
-    LOC(398, 1)
+    DC_LOC(398, 1)  // DC stub
     char* get() const { return m_string; }
 
 private:
@@ -241,7 +241,7 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
 VA(0x004e67a0, 0x176)
 DC_ADDRESS(0x0d5a40, 0x72)
 MAC_ADDRESS(0x1077f8, 0xd4)
-LOC(204, 29)
+DC_LOC(204, 29)
 bool InitializeHeroTraitsTable()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -268,7 +268,7 @@ bool InitializeHeroTraitsTable()
 VA(0x004e6920, 0x1E2)
 DC_ADDRESS(0x0d5ab4, 0x72)
 MAC_ADDRESS(0x1078cc, 0xd4)
-LOC(238, 108)
+DC_LOC(238, 108)
 bool InitializeHeroClassTraitsTable()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -295,7 +295,7 @@ bool InitializeHeroClassTraitsTable()
 VA(0x004e6b10, 0x1C8)
 DC_ADDRESS(0x0d5b28, 0x98)
 MAC_ADDRESS(0x1079a0, 0xd4)
-LOC(351, 29)
+DC_LOC(351, 29)
 bool InitializeSSkillTraitsTable()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -324,7 +324,7 @@ bool InitializeSSkillTraitsTable()
 // including the expanded static initialization and destruction families.
 DC_ADDRESS(0x0d5bc0, 0x10c)
 MAC_ADDRESS(0x107a74, 0x134)
-LOC(409, 29)
+DC_LOC(409, 29)
 static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumHeroes);
@@ -350,7 +350,7 @@ static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVect
 
 DC_ADDRESS(0x0d5d28, 0x1a6)
 MAC_ADDRESS(0x107c38, 0x1d8)
-LOC(441, 44)
+DC_LOC(441, 44)
 static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumHeroClasses);
@@ -388,7 +388,7 @@ static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStrin
 
 DC_ADDRESS(0x0d5ee8, 0x194)
 MAC_ADDRESS(0x107e40, 0x16c)
-LOC(489, 25)
+DC_LOC(489, 25)
 static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumSecSkills);

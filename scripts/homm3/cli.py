@@ -114,12 +114,12 @@ Subcommands
 
   loc [--write | --gaps | --sizes] [--module M] [--json]
         Dreamcast source-line claims (homm3.cleanliness.loc): every
-        DC_ADDRESS is followed by LOC(line, size), the procedure's boundary
+        DC_ADDRESS is followed by DC_LOC(line, size), the procedure's boundary
         line and observed span in its owning source; the gate reports a
         missing, stale or misplaced one, --write writes them. --gaps lists
         source-line ranges no Dreamcast procedure (or no claim of ours)
         covers, with neighbours, our position and native candidates;
-        --sizes ranks each LOC function's span against our body.
+        --sizes ranks each DC_LOC function's span against our body.
 
   debt [--sites KEY ...] [--kept KEY ...] [--stale] [--json] [--readme]
         Reconstruction-debt census (homm3.cleanliness.debt): one row per
@@ -552,7 +552,7 @@ def _dispatch(argv: list[str]) -> int:
                    help="enumerators where Dreamcast types a position as an enum "
                         "(homm3 enum-literals --fix rewrites them)")
     sub.add_parser("loc", add_help=False,
-                   help="gate: every DC_ADDRESS carries its LOC(line, size); --write "
+                   help="gate: every DC_ADDRESS carries its DC_LOC(line, size); --write "
                         "writes them, --gaps and --sizes report Dreamcast line leads "
                         "(homm3 loc --help)")
     sub.add_parser("native-types", add_help=False,

@@ -35,7 +35,7 @@ static void SetMenus(HMENU menu, int enabled);
 
 VA(0x004f7a30, 0x1CF)
 DC_ADDRESS(0x0e7c90, 0x8e)
-LOC(102, 58)
+DC_LOC(102, 58)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine, int sw)
 {
     DWORD lastError;
@@ -70,7 +70,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
 // DC uses wide WinCE APIs and its own DirectInput/sound initialization.
 // Inlined into WinMain.
 DC_ADDRESS(0x0e7d20, 0x118)
-LOC(166, 126)
+DC_LOC(166, 126)
 static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
 {
     WNDCLASSA appClass;
@@ -117,7 +117,7 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
 // AppWndProc retains its AppCommand call at +0x359 without an inline fence.
 VA(0x004f7c00, 0x394)
 DC_ADDRESS(0x0e7e38, 0x180)
-LOC(335, 152)
+DC_LOC(335, 152)
 static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
 {
     switch (message) {
@@ -225,7 +225,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
 
 VA(0x004f7fa0, 0xA)
 DC_ADDRESS(0x0e7fb8, 0x18)
-LOC(567, 5)
+DC_LOC(567, 5)
 void AppExit()
 {
     CleanUpWinGraphics();
@@ -237,7 +237,7 @@ void AppExit()
 VA(0x004f7fb0, 0xAA)
 DC_ADDRESS(0x0e7fd0, 0x42)
 MAC_ADDRESS(0x20f90c, 0x350)
-LOC(585, 51)
+DC_LOC(585, 51)
 void Process1WindowsMessage()
 {
     MSG winMsg;
@@ -267,7 +267,7 @@ void Process1WindowsMessage()
 // template is the ordinal 0x67 (homm2 passed the string "HEROES").
 VA(0x004f8060, 0xD4)
 DC_ADDRESS(0x0e8014, 0x4)
-LOC(648, 29)
+DC_LOC(648, 29)  // DC stub
 LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
 {
     int command;
@@ -303,7 +303,7 @@ LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
 // The released menu-update hook has an empty body; the adjacent procedure
 // is the four-argument About callback, not this one-argument hook.
 DC_ADDRESS(0x0e8018, 0x4)
-LOC(680, 38)
+DC_LOC(680, 38)  // DC stub
 void UpdateDfltMenu(HMENU menu)
 {
 }
@@ -328,7 +328,7 @@ BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM me
 
 VA(0x004f8180, 0x5C)
 DC_ADDRESS(0x0e801c, 0x4)
-LOC(721, 27)
+DC_LOC(721, 27)  // DC stub
 void KBChangeMenu(HMENU newMenu)
 {
     if (!newMenu)
@@ -350,7 +350,7 @@ void KBChangeMenu(HMENU newMenu)
 VA(0x004f81e0, 0x31)
 DC_ADDRESS(0x0e8020, 0x34)
 MAC_ADDRESS(0x20ff48, 0x38)
-LOC(752, 13)
+DC_LOC(752, 13)
 void SetNoDialogMenus(int bEnabled)
 {
     if (gbNoDialogMenusOn && !bEnabled)
@@ -365,7 +365,7 @@ void SetNoDialogMenus(int bEnabled)
 
 VA(0x004f8220, 0xB2)
 DC_ADDRESS(0x0e8054, 0x4)
-LOC(779, 40)
+DC_LOC(779, 40)  // DC stub
 static void SetMenus(HMENU menu, int enabled)
 {
     int count;
@@ -408,7 +408,7 @@ static void SetMenus(HMENU menu, int enabled)
 VA(0x004f82e0, 0x6)
 DC_ADDRESS(0x0e8058, 0x12)
 MAC_ADDRESS(0x20fc5c, 0xc)
-LOC(823, 4)
+DC_LOC(823, 4)
 unsigned long GameTime::Get()
 {
     return timeGetTime();
@@ -417,7 +417,7 @@ unsigned long GameTime::Get()
 VA(0x004f82f0, 0xCD)
 DC_ADDRESS(0x0e806c, 0x2c)
 MAC_ADDRESS(0x20fc68, 0x40)
-LOC(830, 6)
+DC_LOC(830, 6)
 void GameTime::DelayTil(unsigned long time)
 {
     while (!GameTime::IsPast(time)) {
@@ -429,7 +429,7 @@ void GameTime::DelayTil(unsigned long time)
 VA(0x004f83c0, 0xD0)
 DC_ADDRESS(0x0e8098, 0x1a)
 MAC_ADDRESS(0x20fca8, 0x34)
-LOC(839, 3)
+DC_LOC(839, 3)
 void GameTime::Delay(int interval)
 {
     GameTime::DelayTil(GameTime::Get() + interval);
@@ -438,7 +438,7 @@ void GameTime::Delay(int interval)
 // Empty hook; heroWindowManager::Open still calls it.
 DC_ADDRESS(0x0e80b4, 0x30)
 MAC_ADDRESS(0x20fcdc, 0x4)
-LOC(851, 1)
+DC_LOC(851, 1)
 void InitVideo()
 {
 }

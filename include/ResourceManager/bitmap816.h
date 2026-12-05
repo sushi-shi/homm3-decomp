@@ -59,39 +59,39 @@ public:
     // Bitmap816.h:70/71 header accessors. DrawBackground's Dreamcast xref
     // graph records both inlined uses.
     DC_ADDRESS(0x020164, 0xc)
-    LOC(69, 1)
+    DC_LOC(69, 1)
     int GetWidth() const { return Width; }
 
     DC_ADDRESS(0x020170, 0xc)
-    LOC(70, 1)
+    DC_LOC(70, 1)
     int GetHeight() const { return Height; }
 
     // DC Bitmap816.h:71 returns Width, while GetMap below addresses rows
     // through Pitch; masked Darken depends on that distinction.
     DC_ADDRESS(0x05256c, 0x4)
-    LOC(71, 1)
+    DC_LOC(71, 1)  // DC stub
     int GetPitch() const { return Width; }
 
     DC_ADDRESS(0x02017c, 0x10)
-    LOC(72, 1)
+    DC_LOC(72, 1)
     TPalette16& GetPalette() { return Palette; }
 
     DC_ADDRESS(0x19c5e8, 0x8)
-    LOC(73, 1)
+    DC_LOC(73, 1)
     const TPalette16& GetPalette() const { return Palette; }
 
     // Complete embeds both palettes; DC stored pointers to the same types.
     DC_ADDRESS(0x054300, 0x8)
-    LOC(74, 1)
+    DC_LOC(74, 1)
     TPalette24& GetPalette24() { return Palette24; }
 
     // DC Bitmap816.h:98/99; inlined in masked Darken.
     DC_ADDRESS(0x052570, 0xe)
-    LOC(98, 2)
+    DC_LOC(98, 2)
     unsigned char* GetMap(int x, int y) { return map + Pitch * y + x; }
 
     DC_ADDRESS(0x19c5f0, 0xe)
-    LOC(104, 2)
+    DC_LOC(104, 2)
     const unsigned char* GetMap(int x, int y) const
     {
         return map + Pitch * y + x;

@@ -361,7 +361,7 @@ static int Update(message& msg);
 VA(0x00576e00, 0x80)
 DC_ADDRESS(0x12f6d4, 0xbc)
 MAC_ADDRESS(0x16d4f4, 0xb0)
-LOC(164, 20)
+DC_LOC(164, 20)
 const char* GetResourceBonusCaption(int townType)
 {
     switch (townType) {
@@ -382,7 +382,7 @@ const char* GetResourceBonusCaption(int townType)
 VA(0x00576e80, 0x80)
 DC_ADDRESS(0x12f790, 0xbc)
 MAC_ADDRESS(0x16d5a4, 0xb0)
-LOC(187, 19)
+DC_LOC(187, 19)
 const char* GetResourceBonusDescription(int townType)
 {
     switch (townType) {
@@ -505,7 +505,7 @@ void type_map_creation_bar::setTotal(int totalSteps)
 // read-only, restores the parent directory, then closes a found file.
 DC_ADDRESS(0x12f84c, 0x20)
 MAC_ADDRESS(0x16dc00, 0x84)
-LOC(209, 19)
+DC_LOC(209, 19)
 bool SavedGameExists(char* filename)
 {
     char tempText[100];
@@ -525,7 +525,7 @@ bool SavedGameExists(char* filename)
 VA(0x00577360, 0x1C5)
 DC_ADDRESS(0x12f86c, 0x15c)
 MAC_ADDRESS(0x16dc84, 0x18c)
-LOC(230, 36)
+DC_LOC(230, 36)
 unsigned char SaveValid(const char* filename)
 {
     unsigned char exitFlag = 0;
@@ -567,7 +567,7 @@ DATA(0x0069fb0c) int saveCurPlayer;
 VA(0x00577530, 0x20C)
 DC_ADDRESS(0x12f9c8, 0x3a0)
 MAC_ADDRESS(0x16de10, 0x320)
-LOC(268, 26)
+DC_LOC(268, 26)
 void BackupGameHeaders(game* dest, game* src)
 {
     int i;
@@ -605,7 +605,7 @@ DATA(0x0069fdd0) HANDLE hEndMouseThreadEvent;
 
 VA(0x00577740, 0x4E)
 DC_ADDRESS(0x12fd68, 0x4e)
-LOC(299, 13)
+DC_LOC(299, 13)
 unsigned __stdcall ProcessMouse(void* nothing)
 {
     while (WaitForSingleObject(hEndMouseThreadEvent, 41) == WAIT_TIMEOUT &&
@@ -618,7 +618,7 @@ unsigned __stdcall ProcessMouse(void* nothing)
 VA(0x00577790, 0x7B)
 DC_ADDRESS(0x12fdb8, 0x1c)
 MAC_ADDRESS(0x16e31c, 0x3c)
-LOC(314, 28)
+DC_LOC(314, 28)
 void StartMouseThread()
 {
     unsigned threadId;
@@ -642,7 +642,7 @@ void StartMouseThread()
 VA(0x00577810, 0x61)
 DC_ADDRESS(0x12fdd4, 0x1c)
 MAC_ADDRESS(0x16e358, 0x30)
-LOC(344, 21)
+DC_LOC(344, 21)
 void StopMouseThread()
 {
     if (hMouseThread) {
@@ -661,7 +661,7 @@ void StopMouseThread()
 // Original locals: file_version_info and product_version.
 DC_ADDRESS(0x12fdf0, 0x92)
 MAC_ADDRESS(0x16e388, 0x24)
-LOC(368, 12)
+DC_LOC(368, 12)
 void GetGameVersion(char* version)
 {
     char filename[351];
@@ -680,7 +680,7 @@ void GetGameVersion(char* version)
 // expansion indexes gpGame afresh for each of these helpers.
 DC_ADDRESS(0x12fe84, 0x2c)
 MAC_ADDRESS(0x16e3ac, 0x34)
-LOC(382, 6)
+DC_LOC(382, 6)
 static inline unsigned char HasNonRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -692,7 +692,7 @@ static inline unsigned char HasNonRandomHero(int gamePos)
 // Original HasRandomHero is DC S_LPROC32, with the same ownership inference.
 DC_ADDRESS(0x12feb0, 0x90)
 MAC_ADDRESS(0x16e3e0, 0x40)
-LOC(390, 6)
+DC_LOC(390, 6)
 static inline unsigned char HasRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -772,7 +772,7 @@ class CHostWaitDlg : public CAnimatedDlg {
 public:
 
     DC_ADDRESS(0x14767c, 0x60)
-    LOC(429, 6)
+    DC_LOC(429, 6)
     CHostWaitDlg()
     {
         m_pNetMsg = NULL;
@@ -811,7 +811,7 @@ public:
     VA(0x005891b0, 0x45)
     DC_ADDRESS(0x1477b0, 0x78)
     MAC_ADDRESS(0x186528, 0x88)
-    LOC(454, 12)
+    DC_LOC(454, 12)
     virtual int handle_message(message& msg)  // slot 3
     {
         int ret = CAnimatedDlg::handle_message(msg);
@@ -833,7 +833,7 @@ class CLaunchingGameMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x14787c, 0x28)
-    LOC(473, 4)
+    DC_LOC(473, 4)
     CLaunchingGameMsg()
         : CNetMsg(RS_LAUNCHING_GAME, sizeof(CLaunchingGameMsg))
     {
@@ -853,7 +853,7 @@ public:
     unsigned char m_netGame;   // +0x18
 
     DC_ADDRESS(0x1478a4, 0x40)
-    LOC(487, 5)
+    DC_LOC(487, 5)
     CGameHeaderInfoInitMsg(unsigned long numMaps,
                            unsigned char loadGameMode,
                            unsigned long msgSize)
@@ -870,7 +870,7 @@ public:
     char m_version[20];        // +0x1c
 
     DC_ADDRESS(0x1478e4, 0x5c)
-    LOC(505, 5)
+    DC_LOC(505, 5)
     CGameHeaderInfoInitMsgEx(const char* version, unsigned long numMaps,
                              unsigned char loadGameMode)
         : CGameHeaderInfoInitMsg(numMaps, loadGameMode,
@@ -882,14 +882,14 @@ public:
 };
 
 DC_ADDRESS(0x147acc, 0x28)
-LOC(532, 3)
+DC_LOC(532, 3)
 CGameHeaderInfoEndMsg::CGameHeaderInfoEndMsg()
     : CNetMsg(RS_GAME_HEADER_INFO_END, sizeof(CGameHeaderInfoEndMsg))
 {
 }
 
 DC_ADDRESS(0x147af4, 0xfc)
-LOC(544, 4)
+DC_LOC(544, 4)
 CNewSetupInfoMsg::CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions)
     : CNetMsg(RS_NEW_SETUP_INFO, sizeof(CNewSetupInfoMsg))
 {
@@ -897,7 +897,7 @@ CNewSetupInfoMsg::CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions)
 }
 
 DC_ADDRESS(0x147bf0, 0x38)
-LOC(557, 5)
+DC_LOC(557, 5)
 CScrollMsg::CScrollMsg(int map, int index)
     : CNetMsg(RS_SCROLL, sizeof(CScrollMsg))
 {
@@ -908,7 +908,7 @@ CScrollMsg::CScrollMsg(int map, int index)
 // Dreamcast proves the
 // pointer-taking constructor and NewSMapHeader assignment.
 DC_ADDRESS(0x147c28, 0x50)
-LOC(571, 4)
+DC_LOC(571, 4)
 inline CNewMapHeaderInfoMsg::CNewMapHeaderInfoMsg(
     NewSMapHeader* pMapHeader)
     : t_complex_net_message(RS_NEW_MAP_HEADER_INFO)
@@ -932,7 +932,7 @@ public:
 
     // Complete adds the transfer-list flag at +0x14 before the DC payload.
     DC_ADDRESS(0x147c78, 0x74)
-    LOC(587, 10)
+    DC_LOC(587, 10)
     CMapFileNameMsg(unsigned char flag, int number, char* fileName,
                     TTownType* townTypes, FileTime fileTime)
         : CNetMsg(RS_MAP_FILE_NAME, sizeof(CMapFileNameMsg))
@@ -954,7 +954,7 @@ public:
     // Retail widened the DC (nbr) ctor with the list-select flag; number is
     // stored before flag.
     DC_ADDRESS(0x147cec, 0x30)
-    LOC(605, 4)
+    DC_LOC(605, 4)
     CMapHeaderRequestMsg(unsigned char flag, int number)
         : CNetMsg(RS_MAP_HEADER_REQUEST, sizeof(CMapHeaderRequestMsg))
     {
@@ -968,7 +968,7 @@ class CReqHeaderConfirmMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x147d1c, 0x28)
-    LOC(616, 3)
+    DC_LOC(616, 3)
     CReqHeaderConfirmMsg()
         : CNetMsg(RS_REQ_HEADER_CONFIRM, sizeof(CReqHeaderConfirmMsg))
     {
@@ -980,7 +980,7 @@ class CHeaderConfirmMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x147d44, 0x28)
-    LOC(626, 3)
+    DC_LOC(626, 3)
     CHeaderConfirmMsg()
         : CNetMsg(RS_HEADER_CONFIRM, sizeof(CHeaderConfirmMsg))
     {
@@ -995,7 +995,7 @@ public:
 
     // Inlined at SortMaps's host-broadcast site.
     DC_ADDRESS(0x147d6c, 0x38)
-    LOC(638, 5)
+    DC_LOC(638, 5)
     CSortMapsMsg(int how, int direction)
         : CNetMsg(RS_SORT_MAPS, sizeof(CSortMapsMsg))
     {
@@ -1005,7 +1005,7 @@ public:
 };
 
 DC_ADDRESS(0x147da4, 0x30)
-LOC(651, 4)
+DC_LOC(651, 4)
 CSetFilterMsg::CSetFilterMsg(int size)
     : CNetMsg(RS_SET_FILTER, sizeof(CSetFilterMsg))
 {
@@ -1018,7 +1018,7 @@ public:
     int m_which;  // +0x14
 
     DC_ADDRESS(0x147dd4, 0x30)
-    LOC(663, 4)
+    DC_LOC(663, 4)
     CRequestHeroFaceMsg(int which)
         : CNetMsg(RS_REQUEST_HERO_FACE, sizeof(CRequestHeroFaceMsg))
     {
@@ -1034,7 +1034,7 @@ public:
 
     VA(0x0058e6c0, 0x31)  // retained retail body
     DC_ADDRESS(0x147e04, 0x38)
-    LOC(676, 5)
+    DC_LOC(676, 5)
     CRequestHeroFaceReplyMsg(int pos, int face)
         : CNetMsg(RS_REQUEST_HERO_FACE_REPLY,
                   sizeof(CRequestHeroFaceReplyMsg))
@@ -1051,7 +1051,7 @@ public:
     int m_agr;      // +0x18
 
     DC_ADDRESS(0x147e3c, 0x38)
-    LOC(690, 5)
+    DC_LOC(690, 5)
     CSetAGRMsg(int gamePos, int agr)
         : CNetMsg(RS_SETAGR, sizeof(CSetAGRMsg))
     {
@@ -1066,7 +1066,7 @@ public:
     unsigned long m_dpidHost;  // +0x14
 
     DC_ADDRESS(0x147e74, 0x30)
-    LOC(703, 4)
+    DC_LOC(703, 4)
     CNewHostMsg(unsigned long dpidNewHost)
         : CNetMsg(RS_NEW_HOST, sizeof(CNewHostMsg))
     {
@@ -1089,7 +1089,7 @@ public:
 };
 
 DC_ADDRESS(0x147f28, 0x30)
-LOC(730, 5)
+DC_LOC(730, 5)
 CClickMsg::CClickMsg(int widgetId)
     : CNetMsg(RS_CLICK, sizeof(CClickMsg))
 {
@@ -1103,7 +1103,7 @@ public:
     TTownType m_town;  // +0x18
 
     DC_ADDRESS(0x147f58, 0x38)
-    LOC(744, 5)
+    DC_LOC(744, 5)
     CTownUpdateMsg(int gamePos, TTownType town)
         : CNetMsg(RS_TOWN_UPDATE, sizeof(CTownUpdateMsg))
     {
@@ -1115,7 +1115,7 @@ public:
 // Inlined into SetupNewGameMode;
 // its CNetPlayerInfo member's default constructor stays out of line.
 DC_ADDRESS(0x147f90, 0xa8)
-LOC(758, 5)
+DC_LOC(758, 5)
 inline CNewPlayerMsg::CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo,
                                     char* version)
     : CNetMsg(RS_NEW_PLAYER, sizeof(CNewPlayerMsg))
@@ -1188,7 +1188,7 @@ public:
     // Both source builds construct the header, then copy the two bounded
     // strings (20/80 bytes).
     DC_ADDRESS(0x148038, 0x54)
-    LOC(773, 6)
+    DC_LOC(773, 6)
     CBadVersionMsg(const char* version, const char* errText)
         : CNetMsg(RS_BAD_VERSION, sizeof(CBadVersionMsg))
     {
@@ -1201,7 +1201,7 @@ public:
 VA(0x00577a50, 0x30)
 DC_ADDRESS(0x12ff40, 0x62)
 MAC_ADDRESS(0x16e7b4, 0x94)
-LOC(821, 13)
+DC_LOC(821, 13)
 bool InitializeVCDescriptions()
 {
     VCDescriptions = ResourceManager::GetText(
@@ -1216,7 +1216,7 @@ bool InitializeVCDescriptions()
 VA(0x00577a80, 0x30)
 DC_ADDRESS(0x12ffa4, 0x62)
 MAC_ADDRESS(0x16e848, 0x94)
-LOC(841, 13)
+DC_LOC(841, 13)
 bool InitializeLCDescriptions()
 {
     LCDescriptions = ResourceManager::GetText(
@@ -1231,7 +1231,7 @@ bool InitializeLCDescriptions()
 VA(0x00577ab0, 0x30)
 DC_ADDRESS(0x130008, 0x62)
 MAC_ADDRESS(0x16e8dc, 0x94)
-LOC(867, 13)
+DC_LOC(867, 13)
 bool InitializeTurnDurationText()
 {
     TurnDurationText = ResourceManager::GetText(
@@ -1250,7 +1250,7 @@ bool InitializeTurnDurationText()
 VA(0x0057C7D0, 0x1B)
 DC_ADDRESS(0x13035c, 0x1e)
 MAC_ADDRESS(0x16ec50, 0x28)
-LOC(985, 3)
+DC_LOC(985, 3)
 static void SliderChatWindow(int state, heroWindow* parent_window)
 {
     g_singleSelectionWindow->OnChatWindowSlider(state);
@@ -1259,7 +1259,7 @@ static void SliderChatWindow(int state, heroWindow* parent_window)
 VA(0x0057C7F0, 0x194)
 DC_ADDRESS(0x13037c, 0x60)
 MAC_ADDRESS(0x16ec78, 0x28)
-LOC(989, 3)
+DC_LOC(989, 3)
 static void SliderDuration(int state, heroWindow* parent_window)
 {
     g_singleSelectionWindow->OnDurationSlider(state);
@@ -1268,7 +1268,7 @@ static void SliderDuration(int state, heroWindow* parent_window)
 VA(0x0057C990, 0x1C)
 DC_ADDRESS(0x1303dc, 0x1e)
 MAC_ADDRESS(0x16eca0, 0x28)
-LOC(994, 3)
+DC_LOC(994, 3)
 static void SliderFileMenu(int state, heroWindow* parent_window)
 {
     g_singleSelectionWindow->OnFileMenuSlider(state);
@@ -1280,7 +1280,7 @@ static void SliderFileMenu(int state, heroWindow* parent_window)
 // array. Inlined in the window constructor.
 DC_ADDRESS(0x1303fc, 0xac)
 MAC_ADDRESS(0x16ecc8, 0xd4)
-LOC(1005, 13)
+DC_LOC(1005, 13)
 CNetPlayerHandler::CNetPlayerHandler()
 {
     m_playersCount = 0;
@@ -1297,7 +1297,7 @@ CNetPlayerHandler::CNetPlayerHandler()
 VA(0x00577ae0, 0xd0)
 DC_ADDRESS(0x1304a8, 0x15c)
 MAC_ADDRESS(0x16ee14, 0x120)
-LOC(1020, 56)
+DC_LOC(1020, 56)
 bool CNetPlayerHandler::SetNextPlayer(int pos)
 {
     CNetPlayerHandlerPlayer* player = GetPlayerInPos(pos);
@@ -1344,7 +1344,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
 VA(0x00577bb0, 0x2f)
 DC_ADDRESS(0x130604, 0x4e)
 MAC_ADDRESS(0x16ef34, 0x38)
-LOC(1078, 9)
+DC_LOC(1078, 9)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayerInPos(int pos)
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -1357,7 +1357,7 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayerInPos(int pos)
 // 7644.
 DC_ADDRESS(0x130654, 0x1a)
 MAC_ADDRESS(0x16ef6c, 0x14)
-LOC(1089, 3)
+DC_LOC(1089, 3)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::GetCompPlayerInPos(int pos)
 {
     return &m_computerPlayers[pos];
@@ -1367,7 +1367,7 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetCompPlayerInPos(int pos)
 VA(0x00577be0, 0xaf)
 DC_ADDRESS(0x130670, 0xc8)
 MAC_ADDRESS(0x16ef80, 0xd4)
-LOC(1095, 27)
+DC_LOC(1095, 27)
 bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
 {
     if (m_playersCount >= kNumPlayers) {
@@ -1390,7 +1390,7 @@ bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
 VA(0x00577c90, 0x4d)
 DC_ADDRESS(0x130738, 0x40)
 MAC_ADDRESS(0x16f054, 0x60)
-LOC(1125, 10)
+DC_LOC(1125, 10)
 bool CNetPlayerHandler::DeletePlayer(unsigned long dpid)
 {
     int netPos = GetNetPos(dpid);
@@ -1406,7 +1406,7 @@ bool CNetPlayerHandler::DeletePlayer(unsigned long dpid)
 // arm and the playerPos load as the fall-through.
 DC_ADDRESS(0x130778, 0x3c)
 MAC_ADDRESS(0x16f0b4, 0x48)
-LOC(1138, 8)
+DC_LOC(1138, 8)
 int CNetPlayerHandler::GetGamePos(unsigned long dpid)
 {
     int netPos = GetNetPos(dpid);
@@ -1419,7 +1419,7 @@ int CNetPlayerHandler::GetGamePos(unsigned long dpid)
 // Native PlayerExists public: QAA_NK@Z (DC file 0x5f186b).
 DC_ADDRESS(0x1307b4, 0x26)
 MAC_ADDRESS(0x16f0fc, 0x34)
-LOC(1148, 6)
+DC_LOC(1148, 6)
 bool CNetPlayerHandler::PlayerExists(unsigned long dpid)
 {
     if (GetNetPos(dpid) != -1)
@@ -1430,7 +1430,7 @@ bool CNetPlayerHandler::PlayerExists(unsigned long dpid)
 VA(0x00577ce0, 0x2e)
 DC_ADDRESS(0x1307dc, 0x4c)
 MAC_ADDRESS(0x16f130, 0x38)
-LOC(1156, 9)
+DC_LOC(1156, 9)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayer(unsigned long dpid)
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -1443,7 +1443,7 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayer(unsigned long dpid)
 VA(0x00577d10, 0x5a)
 DC_ADDRESS(0x130828, 0x70)
 MAC_ADDRESS(0x16f168, 0xa4)
-LOC(1167, 24)
+DC_LOC(1167, 24)
 bool CNetPlayerHandler::IsFaceTaken(int face, int exclude)
 {
     CNetPlayerHandlerPlayer* pPlayer;
@@ -1461,7 +1461,7 @@ bool CNetPlayerHandler::IsFaceTaken(int face, int exclude)
 
 DC_ADDRESS(0x130898, 0x40)
 MAC_ADDRESS(0x16f20c, 0x34)
-LOC(1193, 9)
+DC_LOC(1193, 9)
 int CNetPlayerHandler::GetNetPos(unsigned long dpid)
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -1473,7 +1473,7 @@ int CNetPlayerHandler::GetNetPos(unsigned long dpid)
 // DC1205 obtains the human in this seat and DC1208 unassigns it.
 // Native SetComputer public: QAA_NH@Z (DC file 0x615eaf).
 DC_ADDRESS(0x1308d8, 0x2c)
-LOC(1204, 8)
+DC_LOC(1204, 8)
 bool CNetPlayerHandler::SetComputer(int pos)
 {
     CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
@@ -1484,7 +1484,7 @@ bool CNetPlayerHandler::SetComputer(int pos)
 
 DC_ADDRESS(0x130904, 0x64)
 MAC_ADDRESS(0x16f240, 0x58)
-LOC(1214, 9)
+DC_LOC(1214, 9)
 int CNetPlayerHandler::GetUnassignedPlayerPos()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -1498,7 +1498,7 @@ int CNetPlayerHandler::GetUnassignedPlayerPos()
 // Native GetPlayerCount public: QAAH_N@Z (DC file 0x5681af).
 DC_ADDRESS(0x130968, 0x88)
 MAC_ADDRESS(0x16f298, 0x68)
-LOC(1225, 19)
+DC_LOC(1225, 19)
 int CNetPlayerHandler::GetPlayerCount(bool assignedOnly)
 {
     int count = 0;
@@ -1526,7 +1526,7 @@ void t_map_list_update::Go()
 }
 
 DC_ADDRESS(0x14808c, 0x40)
-LOC(1262, 8)
+DC_LOC(1262, 8)
 inline CNewPlayerUpdateProc::CNewPlayerUpdateProc(unsigned long dpid)
 {
     m_dpid = dpid;
@@ -1536,7 +1536,7 @@ inline CNewPlayerUpdateProc::CNewPlayerUpdateProc(unsigned long dpid)
 }
 
 DC_ADDRESS(0x148338, 0x10)
-LOC(1341, 3)
+DC_LOC(1341, 3)
 inline bool CNewPlayerUpdateProc::IsFinished() { return m_finished; }
 
 // DC HeaderRequested (0x148348), singleselectionwindow.cpp:1346.
@@ -1553,7 +1553,7 @@ void CNewPlayerUpdateProc::HeaderRequested(unsigned char flag, int number)
 
 // DC HeaderConfirmed, lines 1360/1362.
 DC_ADDRESS(0x148384, 0x24)
-LOC(1355, 9)
+DC_LOC(1355, 9)
 void CNewPlayerUpdateProc::HeaderConfirmed()
 {
     m_finished = 1;
@@ -1563,7 +1563,7 @@ void CNewPlayerUpdateProc::HeaderConfirmed()
 // DC keeps this source helper out of Tick; inlined at the base-Tick call
 // sites.
 DC_ADDRESS(0x1483a8, 0x50)
-LOC(1369, 4)
+DC_LOC(1369, 4)
 inline void CNewPlayerUpdateProc::RequestConfirmation()
 {
     logFile.Log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
@@ -1609,7 +1609,7 @@ void t_map_list_update::Tick()
 
 VA(0x00578010, 0x272)
 DC_ADDRESS(0x1483f8, 0xd0)
-LOC(1375, 16)
+DC_LOC(1375, 16)
 inline void CNewPlayerUpdateProc::HandleRequests()
 {
     int count = m_requests.size();
@@ -1653,7 +1653,7 @@ void t_map_list_update::Finish()
 VA(0x005789F0, 0x9E)
 DC_ADDRESS(0x1480cc, 0x64)
 MAC_ADDRESS(0x16ff14, 0xac)
-LOC(1272, 8)
+DC_LOC(1272, 8)
 void CNewPlayerUpdateProc::Go()
 {
     CGameHeaderInfoInitMsgEx initMsg(
@@ -1671,7 +1671,7 @@ void CNewPlayerUpdateProc::Go()
 VA(0x00578A90, 0x370)
 DC_ADDRESS(0x148130, 0x208)
 MAC_ADDRESS(0x16ffc0, 0x68c)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot1
-LOC(1282, 57)
+DC_LOC(1282, 57)
 void CNewPlayerUpdateProc::Tick()
 {
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
@@ -1712,7 +1712,7 @@ void CNewPlayerUpdateProc::Tick()
 // Canonical body and VA: include/Game/singleselectionwindow.h.
 VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
 DC_ADDRESS(0x147940, 0x18c)
-LOC(520, 5)
+DC_LOC(520, 5)
 CGameHeaderInfoMsg::CGameHeaderInfoMsg(
     unsigned char flag, int number, GameSelectionHeadersStruct* header)
     : t_complex_net_message(RS_GAME_HEADER_INFO)
@@ -1730,7 +1730,7 @@ MAC_COMPGEN_ADDRESS(0x17064c, 0x2c8, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
 // The manager owns eight
 // CNewPlayerUpdateProc pointers.
 DC_ADDRESS(0x1486a8, 0x64)
-LOC(1443, 7)
+DC_LOC(1443, 7)
 CNewPlayerUpdateMan::~CNewPlayerUpdateMan()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -1740,7 +1740,7 @@ CNewPlayerUpdateMan::~CNewPlayerUpdateMan()
 }
 
 DC_ADDRESS(0x148790, 0xa8)
-LOC(1466, 16)
+DC_LOC(1466, 16)
 void CNewPlayerUpdateMan::Tick()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -1756,7 +1756,7 @@ void CNewPlayerUpdateMan::Tick()
 
 // DC IsSendingHeaders; inlined in each sort-button arm.
 DC_ADDRESS(0x148928, 0x38)
-LOC(1517, 11)
+DC_LOC(1517, 11)
 inline bool CNewPlayerUpdateMan::IsSendingHeaders()
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -1767,7 +1767,7 @@ inline bool CNewPlayerUpdateMan::IsSendingHeaders()
 
 // DC GetFirstAvailable; inlined in HandleNetMsg's transfer-start arm.
 DC_ADDRESS(0x148960, 0x38)
-LOC(1533, 9)
+DC_LOC(1533, 9)
 inline int CNewPlayerUpdateMan::GetFirstAvailable()
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -1779,7 +1779,7 @@ inline int CNewPlayerUpdateMan::GetFirstAvailable()
 // DC GetProc (protected there); inlined in HeaderConfirmed.
 DC_ADDRESS(0x148998, 0x56)
 MAC_ADDRESS(0x1809b0, 0x40)
-LOC(1544, 10)
+DC_LOC(1544, 10)
 inline CNewPlayerUpdateProc* CNewPlayerUpdateMan::GetProc(unsigned long dpid)
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -1798,7 +1798,7 @@ class CChatSlider : public slider {
 public:
 
     DC_ADDRESS(0x148a48, 0x90)
-    LOC(1569, 4)
+    DC_LOC(1569, 4)
     CChatSlider(int x, int y, int w, int h, int id, int num,
                 TSliderFunction func, EGraphics graphics, int page)
         : slider(x, y, w, h, id, num, func, graphics, page, false)
@@ -1822,7 +1822,7 @@ public:
 
         // DC1618 constructs the base; DC1621 assigns the flag in the body.
         DC_ADDRESS(0x148bec, 0x64)
-        LOC(1618, 5)
+        DC_LOC(1618, 5)
         CChatSave(int w, int h) : Bitmap16Bit(w, h)
         {
             m_saved = 0;
@@ -1832,7 +1832,7 @@ public:
         // singleselectionwindow.cpp:1625. DC1626 sets the
         // flag before DC1627 calls Bitmap16Bit's bitmap overload.
         DC_ADDRESS(0x148c50, 0x3c)
-        LOC(1625, 4)
+        DC_LOC(1625, 4)
         void Save(int x, int y)
         {
             m_saved = 1;
@@ -1840,12 +1840,12 @@ public:
         }
 
         DC_ADDRESS(0x148c8c, 0x12)
-        LOC(1631, 3)
+        DC_LOC(1631, 3)
         unsigned char IsSaved() { return m_saved; }
     };
 
     DC_ADDRESS(0x148ca0, 0xd8)
-    LOC(1664, 4)
+    DC_LOC(1664, 4)
     CChatWidget(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, const char* textString,
                 const char* textFontName, font::TColor color, int textWidgetId,
                 unsigned justify, int back_color, int textWidgetStyle)
@@ -1862,7 +1862,7 @@ public:
     // singleselectionwindow.cpp:1685. DC1686/1687 is the
     // null-return guard; DC1689 calls the nested Save with parent offsets.
     DC_ADDRESS(0x148e48, 0x50)
-    LOC(1685, 6)
+    DC_LOC(1685, 6)
     void SaveBackground() const
     {
         if (!m_save)
@@ -1875,7 +1875,7 @@ public:
     // singleselectionwindow.cpp:1693. DC1695 calls the bitmap-object Draw
     // overload.
     DC_ADDRESS(0x148e98, 0x74)
-    LOC(1693, 4)
+    DC_LOC(1693, 4)
     void RestoreBackground() const
     {
         m_save->Draw(0, 0, width, height,
@@ -1894,7 +1894,7 @@ class CSingleSelectionChatEdit : public CChatEdit {
 public:
 
     DC_ADDRESS(0x148f98, 0xbc)
-    LOC(1741, 3)
+    DC_LOC(1741, 3)
     CSingleSelectionChatEdit(
         int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
         const char* fontName, font::TColor color,
@@ -1923,7 +1923,7 @@ public:
     // DC1805's public proves EJustify here; the base independently takes
     // unsigned justification. Preserve that ordinary enum conversion.
     DC_ADDRESS(0x149124, 0xbc)
-    LOC(1805, 3)
+    DC_LOC(1805, 3)
     CEnterNameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                    const char* text, const char* fontName,
                    font::TColor color, font::EJustify justification,
@@ -1947,7 +1947,7 @@ public:
 // (id pos+345). player->sName on the not-found path is address arithmetic
 // only, exactly as retail compiles it.
 DC_ADDRESS(0x149238, 0x58)
-LOC(1820, 8)
+DC_LOC(1820, 8)
 int CEnterNameEdit::OnEnter()
 {
     int pos;
@@ -1964,7 +1964,7 @@ class CSaveGameEdit : public textEntryWidget {
 public:
 
     DC_ADDRESS(0x14930c, 0xbc)
-    LOC(1887, 3)
+    DC_LOC(1887, 3)
     CSaveGameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                   const char* text, const char* fontName,
                   font::TColor color, unsigned justification,
@@ -1987,7 +1987,7 @@ public:
 VA(0x005795A0, 0x2CA)
 DC_ADDRESS(0x1484c8, 0x1b0)
 MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot2
-LOC(1393, 34)
+DC_LOC(1393, 34)
 void CNewPlayerUpdateProc::Finish()
 {
     CGameHeaderInfoEndMsg endMsg;
@@ -2024,7 +2024,7 @@ void CNewPlayerUpdateProc::Finish()
 
 VA(0x00579870, 0xEA)
 DC_ADDRESS(0x147ea4, 0x84)
-LOC(717, 5)
+DC_LOC(717, 5)
 CUpdatePlayerPosMsg::CUpdatePlayerPosMsg(
     CNetPlayerHandlerPlayer* pNetPlayers,
     CNetPlayerHandlerPlayer* pCompPlayers)
@@ -2054,7 +2054,7 @@ CUpdatePlayerPosMsg::CUpdatePlayerPosMsg(
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
-LOC(1953, 680)
+DC_LOC(1953, 680)
 TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     : CAdvPopup(0, 0, 800, 600, 0)
 {
@@ -2597,7 +2597,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
 VA(0x0057C9B0, 0x12)
 DC_ADDRESS(0x148678, 0x30)
-LOC(1435, 6)
+DC_LOC(1435, 6)
 CNewPlayerUpdateMan::CNewPlayerUpdateMan()
 {
     int i;
@@ -2607,7 +2607,7 @@ CNewPlayerUpdateMan::CNewPlayerUpdateMan()
 VA(0x0057c9d0, 0x2A)
 DC_ADDRESS(0x148ad8, 0x44)
 MAC_ADDRESS(0x1866fc, 0x38)
-LOC(1575, 12)
+DC_LOC(1575, 12)
 void CChatSlider::SetResolution(int num)
 {
     if (num > 0)
@@ -2623,7 +2623,7 @@ void CChatSlider::SetResolution(int num)
 VA(0x0057ca00, 0x43)
 DC_ADDRESS(0x148b1c, 0x7c)
 MAC_ADDRESS(0x186734, 0x60)
-LOC(1589, 12)
+DC_LOC(1589, 12)
 void CChatSlider::SetState(int state)
 {
     int n = numStates;
@@ -2649,7 +2649,7 @@ MAC_COMPGEN_ADDRESS(0x18669c, 0x60, IMPLICIT_DTOR, CChatSlider)
 VA(0x0057ca90, 0xA9)
 DC_ADDRESS(0x148df4, 0x54)
 MAC_ADDRESS(0x186874, 0xfc)
-LOC(1675, 8)
+DC_LOC(1675, 8)
 void CChatWidget::Draw() const
 {
     if (!m_save->IsSaved())
@@ -2666,7 +2666,7 @@ VA_COMPGEN(0x0057cb70, 0x21, SCALAR_DELETING_DTOR, CChatWidget)
 VA(0x0057cba0, 0x56)
 DC_ADDRESS(0x148d78, 0x7c)
 MAC_ADDRESS(0x1867f4, 0x80)
-LOC(1670, 3)
+DC_LOC(1670, 3)
 CChatWidget::~CChatWidget()
 {
     delete m_save;
@@ -2675,7 +2675,7 @@ CChatWidget::~CChatWidget()
 VA(0x0057CC00, 0xF5)
 DC_ADDRESS(0x149054, 0x2c)
 MAC_ADDRESS(0x186624, 0x2c)
-LOC(1746, 4)
+DC_LOC(1746, 4)
 void CSingleSelectionChatEdit::SendChat(const char* sChat, int toWho)
 {
     g_singleSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
@@ -2684,7 +2684,7 @@ void CSingleSelectionChatEdit::SendChat(const char* sChat, int toWho)
 VA(0x0057CD00, 0x85)
 DC_ADDRESS(0x149080, 0x50)
 MAC_ADDRESS(0x186650, 0x4c)
-LOC(1752, 13)
+DC_LOC(1752, 13)
 bool CSingleSelectionChatEdit::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
@@ -2708,7 +2708,7 @@ MAC_COMPGEN_ADDRESS(0x1865b8, 0x6c, SCALAR_DELETING_DTOR, CSingleSelectionChatEd
 VA(0x0057cdc0, 0x11D)
 DC_ADDRESS(0x1491e0, 0x58)
 MAC_ADDRESS(0x1869d0, 0x88)
-LOC(1810, 8)
+DC_LOC(1810, 8)
 int CEnterNameEdit::OnKeyPress(message* msg)
 {
     if (GetCharPressed(msg) == KEYCODE_ENTER)
@@ -2724,7 +2724,7 @@ int CEnterNameEdit::OnKeyPress(message* msg)
 VA(0x0057cee0, 0xFD)
 DC_ADDRESS(0x149290, 0x28)
 MAC_ADDRESS(0x186a58, 0x64)
-LOC(1830, 5)
+DC_LOC(1830, 5)
 void CEnterNameEdit::OnKillFocus()
 {
     OnEnter();
@@ -2736,7 +2736,7 @@ void CEnterNameEdit::OnKillFocus()
 VA(0x0057cfe0, 0xCF)
 DC_ADDRESS(0x1493c8, 0x14c)
 MAC_ADDRESS(0x186b1c, 0xec)
-LOC(1892, 37)
+DC_LOC(1892, 37)
 bool CSaveGameEdit::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
@@ -2781,7 +2781,7 @@ MAC_COMPGEN_ADDRESS(0x186abc, 0x60, IMPLICIT_DTOR, CSaveGameEdit)
 VA(0x0057d0b0, 0x50)
 DC_ADDRESS(0x149514, 0x7c)
 MAC_ADDRESS(0x186c08, 0x68)
-LOC(1931, 11)
+DC_LOC(1931, 11)
 int CSaveGameEdit::OnKeyPress(message* msg)
 {
     int ret = textEntryWidget::OnKeyPress(msg);
@@ -3074,7 +3074,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
 VA(0x0057F330, 0x3E3)
 DC_ADDRESS(0x13575c, 0x348)
 MAC_ADDRESS(0x17778c, 0x344)
-LOC(2635, 90)
+DC_LOC(2635, 90)
 void TSingleSelectionWindow::SetupLoadGameMode()
 {
     durationIndex = gpGame->sSetup.turnDuration;
@@ -3136,7 +3136,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
 VA(0x0057F740, 0x3D5)
 DC_ADDRESS(0x135aa4, 0x304)
 MAC_ADDRESS(0x177c3c, 0x328)
-LOC(2727, 80)
+DC_LOC(2727, 80)
 void TSingleSelectionWindow::SetupNewGameMode()
 {
     gpGame->sSetup.turnDuration = 10;
@@ -3195,7 +3195,7 @@ void TSingleSelectionWindow::SetupNewGameMode()
 VA(0x0057FB20, 0x66)
 DC_ADDRESS(0x135da8, 0xd8)
 MAC_ADDRESS(0x177f64, 0x90)
-LOC(2809, 10)
+DC_LOC(2809, 10)
 void TSingleSelectionWindow::ShowWidget(int id)
 {
     widget* pWidget = GetWidget(id);
@@ -3208,7 +3208,7 @@ void TSingleSelectionWindow::ShowWidget(int id)
 VA(0x0057FB90, 0x31C)
 DC_ADDRESS(0x135e80, 0x84)
 MAC_ADDRESS(0x177ff4, 0xf0)
-LOC(2821, 15)
+DC_LOC(2821, 15)
 void TSingleSelectionWindow::UpdateMainWindow()
 {
     ShowWidget(SCENARIO_OPTIONS_ID);
@@ -3409,7 +3409,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 VA(0x00580A70, 0x68B)
 DC_ADDRESS(0x135f04, 0x484)
 MAC_ADDRESS(0x178b94, 0x33c)
-LOC(2838, 93)
+DC_LOC(2838, 93)
 void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
 {
     // DC 2839 constructs msg at procedure scope (DC local sp+0x4c) for
@@ -3510,7 +3510,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
 VA(0x00581100, 0x897)
 DC_ADDRESS(0x136388, 0x86c)
 MAC_ADDRESS(0x178ed0, 0x790)  // anchor-callee OnWidgetDeselect 0x5865b0 calls it (site 0x586d43) - the DC edge; size 1.02x
-LOC(2933, 191)
+DC_LOC(2933, 191)
 void TSingleSelectionWindow::SetupAdvancedOptions()
 {
     if (loadMode && !IsMultiPlayer())
@@ -3703,7 +3703,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
 VA(0x005819a0, 0x171)
 DC_ADDRESS(0x136bf4, 0x2a0)
 MAC_ADDRESS(0x179660, 0x1ac)
-LOC(3126, 38)
+DC_LOC(3126, 38)
 void TSingleSelectionWindow::TurnOffScenarioOptions()
 {
     GetWidget(SCENARIO_BACKGROUND_ID)->hide();
@@ -3728,7 +3728,7 @@ void TSingleSelectionWindow::TurnOffScenarioOptions()
 VA(0x00581b20, 0x253)
 DC_ADDRESS(0x136e94, 0x368)
 MAC_ADDRESS(0x17980c, 0x29c)
-LOC(3166, 51)
+DC_LOC(3166, 51)
 void TSingleSelectionWindow::TurnOffAdvancedOptions()
 {
     if (loadMode && !IsMultiPlayer())
@@ -3846,7 +3846,7 @@ void TSingleSelectionWindow::hideRandomMapOptions()
 VA(0x005822d0, 0x868)
 DC_ADDRESS(0x1371fc, 0xb2c)
 MAC_ADDRESS(0x17a05c, 0x844)  // anchor-vtable TSingleSelectionWindow vtbl 0x241cac slot11 (ProcessRightSelect override; cf sibling THeroScreenWindow slot11 ProcessRightSelect@CHeroWindowEx)
-LOC(3219, 240)
+DC_LOC(3219, 240)
 bool TSingleSelectionWindow::ProcessRightSelect(int id)
 {
     // File rows consume right clicks without opening a popup. Dreamcast's
@@ -4047,7 +4047,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
 
 DC_ADDRESS(0x137d28, 0x80)
 MAC_ADDRESS(0x17a8a0, 0x74)
-LOC(3461, 11)
+DC_LOC(3461, 11)
 int TSingleSelectionWindow::GetFileSpecNbr()
 {
     if (gpGame->is_tutorial) {
@@ -4073,7 +4073,7 @@ char* TSingleSelectionWindow::getHeaderDirectory()
 VA(0x00582B40, 0x345)
 DC_ADDRESS(0x137da8, 0x916)
 MAC_ADDRESS(0x17a914, 0x204)  // anchor-global dir ternary m_randomMapMode/64/65 over "random_maps"(0x6836ac)/"maps"(0x6772d0)/"games"(0x677d70) + _chdir - the directory-scan opener; order-map GetHeaders..MakeHeroFilter onto 0x582b40..0x583890 (GetFileSpecNbr excluded by arity below), size 0.36x
-LOC(3475, 261)
+DC_LOC(3475, 261)
 void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>* headers)
 {
@@ -4148,7 +4148,7 @@ void TSingleSelectionWindow::setMapHeaders(
 VA(0x00583170, 0x40E)
 DC_ADDRESS(0x1386c0, 0x9d0)
 MAC_ADDRESS(0x17ac88, 0x428)
-LOC(3739, 130)
+DC_LOC(3739, 130)
 int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHeadersStruct* header)
 {
     int gameFileProblem = 0;
@@ -4302,7 +4302,7 @@ void TSingleSelectionWindow::applyHeaderToGame(
 VA(0x00583580, 0x30C)
 DC_ADDRESS(0x139090, 0x408)
 MAC_ADDRESS(0x17b1c4, 0x140)  // anchor-global copies the selected header's planes into gpGame (+0x1f6a0 header band, +0x4df18 setup band) off the SelectionHeaders row - the DC UpdateGameVars body shape; size 0.76x
-LOC(3871, 52)
+DC_LOC(3871, 52)
 void TSingleSelectionWindow::UpdateGameVars()
 {
     if (SelectionHeaders.size() == 0)
@@ -4360,7 +4360,7 @@ void TSingleSelectionWindow::UpdateGameVars()
 VA(0x00583890, 0x2B0)
 DC_ADDRESS(0x139498, 0x23e)
 MAC_ADDRESS(0x17b304, 0x200)
-LOC(3927, 83)
+DC_LOC(3927, 83)
 void TSingleSelectionWindow::MakeHeroFilter()
 {
     THeroClass heroClass1;
@@ -4466,7 +4466,7 @@ VA_COMPGEN(0x00583ef0, 0x26, IMPLICIT_DTOR, CNewPlayerUpdateProc)  // anchor-cal
 VA(0x00583f20, 0xEF)
 DC_ADDRESS(0x139a20, 0xe6)
 MAC_ADDRESS(0x17b964, 0xe8)
-LOC(4074, 23)
+DC_LOC(4074, 23)
 const char* TSingleSelectionWindow::GetFileName(int which)
 {
     if (which == -1) {
@@ -4489,7 +4489,7 @@ const char* TSingleSelectionWindow::GetFileName(int which)
 VA(0x00584010, 0xDF)
 DC_ADDRESS(0x139b08, 0x10a)
 MAC_ADDRESS(0x17ba4c, 0x108)
-LOC(4099, 21)
+DC_LOC(4099, 21)
 const char* TSingleSelectionWindow::GetMapName(int which)
 {
     if (m_randomMapSelected != 0)
@@ -4514,7 +4514,7 @@ const char* TSingleSelectionWindow::GetMapName(int which)
 // calls operator[] for the "or" word. Inlined in DrawBasicMapInfo.
 DC_ADDRESS(0x139c14, 0x90)
 MAC_ADDRESS(0x17bb54, 0xd0)
-LOC(4122, 12)
+DC_LOC(4122, 12)
 void GetVCText(VictoryConditionStruct* vc, char* sText)
 {
     signed char vcType = vc->Type;
@@ -4532,7 +4532,7 @@ void GetVCText(VictoryConditionStruct* vc, char* sText)
 // DC4137 copies the indexed loss description.
 DC_ADDRESS(0x139ca4, 0x28)
 MAC_ADDRESS(0x17bc24, 0x3c)
-LOC(4136, 3)
+DC_LOC(4136, 3)
 void GetLCText(LossConditionStruct* lc, char* sText)
 {
     strcpy(sText, LossText[lc->Type + 1]);
@@ -4541,7 +4541,7 @@ void GetLCText(LossConditionStruct* lc, char* sText)
 VA(0x005840f0, 0x45C)
 DC_ADDRESS(0x139ccc, 0x62a)
 MAC_ADDRESS(0x17bc60, 0x44c)
-LOC(4141, 74)
+DC_LOC(4141, 74)
 void TSingleSelectionWindow::DrawBasicMapInfo()
 {
     if (SelectionHeaders.size() == 0 && saveGameMode == 0)
@@ -4618,7 +4618,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
 VA(0x00584550, 0x698)
 DC_ADDRESS(0x13a380, 0xd84)
 MAC_ADDRESS(0x17c0ac, 0x7b4)  // anchor-callee OnGameTransmitInitMsg (0x589b20) calls it no-arg after DrawWindow; owns the '%d/%d' literal; also tailed by SliderDuration 0x57c7f0 + WindowHandler, size 0.49x
-LOC(4239, 179)
+DC_LOC(4239, 179)
 int TSingleSelectionWindow::Update()
 {
     if (netPlayerHandler == 0) {
@@ -4784,7 +4784,7 @@ int TSingleSelectionWindow::Update()
 VA(0x00584bf0, 0x50)
 DC_ADDRESS(0x13b104, 0x74)
 MAC_ADDRESS(0x17c860, 0x90)
-LOC(4420, 24)
+DC_LOC(4420, 24)
 void TSingleSelectionWindow::DoModal(bool fade)
 {
     // DC4425 calls the ordinary IsMultiPlayer helper.
@@ -4825,7 +4825,7 @@ void TSingleSelectionWindow::DoModal(bool fade)
 VA(0x00584C40, 0x40D)
 DC_ADDRESS(0x13b22c, 0x4d8)
 MAC_ADDRESS(0x17c9b0, 0x384)  // anchor-callee OnNewPlayerMsg 0x589fa0 + SetCurrentMap call it no-arg; head calls UpdateGameVars 0x583580; body is DC SetHumanSlot's seat walk verbatim, size 0.84x
-LOC(4470, 148)
+DC_LOC(4470, 148)
 void TSingleSelectionWindow::SetHumanSlot()
 {
     CNetPlayerHandlerPlayer* player;
@@ -4934,7 +4934,7 @@ void TSingleSelectionWindow::SetHumanSlot()
 // flips direction, and a new column resets it before sorting and reselection.
 DC_ADDRESS(0x13b704, 0x7c)
 MAC_ADDRESS(0x17cd34, 0xb4)
-LOC(4621, 23)
+DC_LOC(4621, 23)
 inline void TSingleSelectionWindow::OnSortMaps(int how)
 {
     if (pNewPlayerUpdateMan && pNewPlayerUpdateMan->IsSendingHeaders())
@@ -4975,7 +4975,7 @@ inline void TSingleSelectionWindow::OnSortMaps(int how)
 VA(0x00585050, 0x2A8)
 DC_ADDRESS(0x13b780, 0x27a)
 MAC_ADDRESS(0x17cea0, 0x338)  // anchor-callee HandleNetMsg's RS_SORT_MAPS arm calls it (how, 1, 1) - the DC 3-arg signature; size 1.07x
-LOC(4646, 56)
+DC_LOC(4646, 56)
 void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                                       bool bUpdate)
 {
@@ -5032,7 +5032,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
 VA(0x00585300, 0x1FA)
 DC_ADDRESS(0x13b9fc, 0x262)
 MAC_ADDRESS(0x17d1d8, 0x240)
-LOC(4704, 67)
+DC_LOC(4704, 67)
 void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 {
     long allyCount = 0;
@@ -5092,7 +5092,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 VA(0x00585500, 0x889)
 DC_ADDRESS(0x13bc60, 0x7d2)
 MAC_ADDRESS(0x17d418, 0x708)
-LOC(4773, 225)
+DC_LOC(4773, 225)
 void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 {
     int i;
@@ -5272,7 +5272,7 @@ std::vector<GameSelectionHeadersStruct>* TSingleSelectionWindow::getSourceHeader
 VA(0x00585d90, 0x2C5)
 DC_ADDRESS(0x13c434, 0x262)
 MAC_ADDRESS(0x17db3c, 0x258)
-LOC(5000, 62)
+DC_LOC(5000, 62)
 void TSingleSelectionWindow::SetFilter(int size)
 {
     std::vector<GameSelectionHeadersStruct>* src = getSourceHeaders();
@@ -5329,7 +5329,7 @@ void TSingleSelectionWindow::SetFilter(int size)
 VA(0x00586060, 0x79)
 DC_ADDRESS(0x13c698, 0x8c)
 MAC_ADDRESS(0x17dd94, 0xec)
-LOC(5064, 19)
+DC_LOC(5064, 19)
 void TSingleSelectionWindow::SetDifficultyHiLite()
 {
     message select;
@@ -5488,7 +5488,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
 // Inlined in HandleNetMsg.
 DC_ADDRESS(0x13c724, 0x78)
 MAC_ADDRESS(0x17de80, 0x60)
-LOC(5085, 12)
+DC_LOC(5085, 12)
 bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 {
     CClickMsg* pMsg = static_cast<CClickMsg*>(pNetMsg);
@@ -5512,7 +5512,7 @@ void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 // in onWidgetDeselect. Complete uses the nine-town alignment mask for both.
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
-LOC(355, 8)  // newgame.cpp
+DC_LOC(355, 8)  // newgame.cpp
 TTownType pick_prev_alignment(int legalAlignments, TTownType type)
 {
     do {
@@ -5527,7 +5527,7 @@ TTownType pick_prev_alignment(int legalAlignments, TTownType type)
 
 DC_ADDRESS(0x10380c, 0x16)
 MAC_ADDRESS(0x17e394, 0x30)
-LOC(368, 8)  // newgame.cpp
+DC_LOC(368, 8)  // newgame.cpp
 TTownType pick_next_alignment(int legalAlignments, TTownType type)
 {
     do {
@@ -5555,7 +5555,7 @@ void TSingleSelectionWindow::toggleGeneratedMapList()
 VA(0x005865b0, 0x13EA)
 DC_ADDRESS(0x13c79c, 0x22d4)
 MAC_ADDRESS(0x17e644, 0xd5c)  // anchor-callee WindowHandler's id==0x200/codeX==13 arm calls it (msg, &redraw, 0) - the DC signature exactly; size 0.57x
-LOC(5100, 831)
+DC_LOC(5100, 831)
 int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                                               unsigned char* exitFlag,
                                               unsigned char remoteClick)
@@ -6173,7 +6173,7 @@ std::string getRandomMapName()
 VA(0x00587bc0, 0x138)
 DC_ADDRESS(0x13ea70, 0x150)
 MAC_ADDRESS(0x17f3a0, 0x130)  // anchor-vtable vtbl 0x241cac slot14 (ExitDialog override; cf sibling THeroScreenWindow slot14 ExitDialog); label "starting_multiplayer_game"
-LOC(5933, 41)
+DC_LOC(5933, 41)
 int TSingleSelectionWindow::ExitDialog(message& msg)
 {
     if (!loadMode && !saveGameMode) {
@@ -6217,7 +6217,7 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
 VA(0x00587d00, 0x624)
 DC_ADDRESS(0x13ebc0, 0xb86)
 MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandler override; cf sibling THeroScreenWindow slot9 WindowHandler) + fingerprint w2.43
-LOC(5976, 318)
+DC_LOC(5976, 318)
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
     // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
@@ -6367,7 +6367,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
 // Like GetThisPlayer above: inlined at every caller.
 DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
-LOC(6296, 3)
+DC_LOC(6296, 3)
 inline int TSingleSelectionWindow::GetThisPlayerGamePos()
 {
     return m_players.GetGamePos(gsThisNetPlayerInfo.dpid);
@@ -6377,7 +6377,7 @@ inline int TSingleSelectionWindow::GetThisPlayerGamePos()
 VA(0x00588330, 0x462)
 DC_ADDRESS(0x13f770, 0x602)
 MAC_ADDRESS(0x17fba4, 0x44c)
-LOC(6301, 140)
+DC_LOC(6301, 140)
 void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
 {
     giNumHumanPlayers = 0;
@@ -6467,7 +6467,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
 VA(0x005887a0, 0x9ED)
 DC_ADDRESS(0x13fd74, 0x6a0)
 MAC_ADDRESS(0x17fff0, 0x7e0)
-LOC(6443, 204)
+DC_LOC(6443, 204)
 bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
 {
     if (!netPlayerHandler) {
@@ -6657,7 +6657,7 @@ t_map_list_update::t_map_list_update(unsigned long dpid)
 
 VA(0x00589270, 0x3E)
 DC_ADDRESS(0x148838, 0x34)
-LOC(1484, 6)
+DC_LOC(1484, 6)
 void CNewPlayerUpdateMan::HeaderConfirmed(unsigned long dpid)
 {
     CNewPlayerUpdateProc* pProc = GetProc(dpid);
@@ -6667,7 +6667,7 @@ void CNewPlayerUpdateMan::HeaderConfirmed(unsigned long dpid)
 
 VA(0x005892b0, 0x1C1)
 DC_ADDRESS(0x14886c, 0x38)
-LOC(1492, 6)
+DC_LOC(1492, 6)
 void CNewPlayerUpdateMan::HeaderRequested(unsigned long dpid, unsigned char flag, int number)
 {
     CNewPlayerUpdateProc* pProc = GetProc(dpid);
@@ -6677,7 +6677,7 @@ void CNewPlayerUpdateMan::HeaderRequested(unsigned long dpid, unsigned char flag
 
 VA(0x00589480, 0x44)
 DC_ADDRESS(0x1488a4, 0x84)
-LOC(1500, 10)
+DC_LOC(1500, 10)
 void CNewPlayerUpdateMan::PlayerDropped(unsigned long dpid)
 {
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -6694,7 +6694,7 @@ void CNewPlayerUpdateMan::PlayerDropped(unsigned long dpid)
 VA(0x005894D0, 0x40)
 DC_ADDRESS(0x140414, 0x3c)
 MAC_ADDRESS(0x180844, 0x5c)
-LOC(6649, 4)
+DC_LOC(6649, 4)
 void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 {
     CPingResponseMsg response(static_cast<CPingMsg*>(pNetMsg)->m_pingTime,
@@ -6708,7 +6708,7 @@ void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 VA(0x00589510, 0xA3)
 DC_ADDRESS(0x140450, 0xb8)
 MAC_ADDRESS(0x1808a0, 0x8c)
-LOC(6655, 7)
+DC_LOC(6655, 7)
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
 {
     CPingResponseMsg* msg = static_cast<CPingResponseMsg*>(pNetMsg);
@@ -6721,7 +6721,7 @@ void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
 VA(0x005895C0, 0x14F)
 DC_ADDRESS(0x140588, 0x82)
 MAC_ADDRESS(0x180a58, 0x14c)
-LOC(6689, 18)
+DC_LOC(6689, 18)
 bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
 {
     bool missing = false;
@@ -6782,7 +6782,7 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
 VA(0x00589710, 0x40F)
 DC_ADDRESS(0x140664, 0xa)
 MAC_ADDRESS(0x180c24, 0x668)  // anchor-callee HandleNetMsg's RS_MAP_FILE_NAME arm forwards the msg
-LOC(6723, 48)
+DC_LOC(6723, 48)
 bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 {
     if (m_fileHeaders.size() == 0 || !receivingMaps)
@@ -6833,7 +6833,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 // Inlined in HandleNetMsg.
 DC_ADDRESS(0x140508, 0x46)
 MAC_ADDRESS(0x18092c, 0x84)
-LOC(6664, 11)
+DC_LOC(6664, 11)
 bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
 {
     CMapHeaderRequestMsg* pMsg = static_cast<CMapHeaderRequestMsg*>(pNetMsg);
@@ -6848,7 +6848,7 @@ bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
 // Inlined in HandleNetMsg.
 DC_ADDRESS(0x140550, 0x38)
 MAC_ADDRESS(0x1809f0, 0x68)
-LOC(6677, 10)
+DC_LOC(6677, 10)
 bool TSingleSelectionWindow::OnHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     pNewPlayerUpdateMan->HeaderConfirmed(pNetMsg->m_dpidFrom);
@@ -6860,7 +6860,7 @@ bool TSingleSelectionWindow::OnHeaderConfirmMsg(CNetMsg* pNetMsg)
 // Inlined in HandleNetMsg.
 DC_ADDRESS(0x14060c, 0x56)
 MAC_ADDRESS(0x180ba4, 0x80)
-LOC(6709, 11)
+DC_LOC(6709, 11)
 bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     if (!CheckMissingHeaders(pNetMsg->m_dpidFrom)) {
@@ -6877,7 +6877,7 @@ bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 // sites.
 DC_ADDRESS(0x140670, 0x7c)
 MAC_ADDRESS(0x18128c, 0x50)
-LOC(6773, 3)
+DC_LOC(6773, 3)
 inline void UpdateTurnDuration()
 {
     g_turnDuration.SetDuration(
@@ -6888,7 +6888,7 @@ inline void UpdateTurnDuration()
 // CNetPlayerInfo*, not the derived handler record. Inlined in HandleNetMsg.
 DC_ADDRESS(0x140c88, 0xc6)
 MAC_ADDRESS(0x181910, 0x12c)
-LOC(6937, 29)
+DC_LOC(6937, 29)
 bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 {
     CNetPlayerInfo* player = m_players.GetPlayer(pNetMsg->m_dpidFrom);
@@ -6908,7 +6908,7 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 // Complete adds the serialized receiver; the receive result is not tested.
 DC_ADDRESS(0x140d50, 0x22)
 MAC_ADDRESS(0x181a3c, 0xac)
-LOC(6968, 10)
+DC_LOC(6968, 10)
 bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
 {
     CNewMapHeaderInfoMsg msg;
@@ -6921,7 +6921,7 @@ bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
 // sites.
 DC_ADDRESS(0x140d74, 0x48)
 MAC_ADDRESS(0x181bac, 0xc4)
-LOC(6980, 8)
+DC_LOC(6980, 8)
 bool TSingleSelectionWindow::SendPlayerPositions(
     unsigned long dpidTo)
 {
@@ -6935,7 +6935,7 @@ bool TSingleSelectionWindow::SendPlayerPositions(
 // adds the window's mode byte and eight filter dwords. Inlined in Finish.
 DC_ADDRESS(0x140ee4, 0x40)
 MAC_ADDRESS(0x181c70, 0x110)
-LOC(7009, 6)
+DC_LOC(7009, 6)
 bool TSingleSelectionWindow::SendSetupInfo(
     unsigned long dpid)
 {
@@ -6956,7 +6956,7 @@ bool TSingleSelectionWindow::SendSetupInfo(
 // Inlined in HandleNetMsg.
 DC_ADDRESS(0x1412fc, 0xc8)
 MAC_ADDRESS(0x1824f4, 0xd0)
-LOC(7094, 22)
+DC_LOC(7094, 22)
 bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
 {
     netPlayerHandler = true;
@@ -6975,7 +6975,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
 // Inlined in HandleNetMsg.
 DC_ADDRESS(0x1413c4, 0x4a)
 MAC_ADDRESS(0x1825c4, 0x68)
-LOC(7118, 11)
+DC_LOC(7118, 11)
 bool TSingleSelectionWindow::OnScrollMsg(CNetMsg* pNetMsg)
 {
     CScrollMsg* pMsg = static_cast<CScrollMsg*>(pNetMsg);
@@ -6987,7 +6987,7 @@ bool TSingleSelectionWindow::OnScrollMsg(CNetMsg* pNetMsg)
 
 // DC's body only returns; the original callback performs no operation.
 DC_ADDRESS(0x141448, 0x8)
-LOC(7139, 2)
+DC_LOC(7139, 2)
 void TSingleSelectionWindow::OnNameSlider(int newIndex)
 {
 }
@@ -6996,7 +6996,7 @@ void TSingleSelectionWindow::OnNameSlider(int newIndex)
 VA(0x00589b20, 0x13C)
 DC_ADDRESS(0x1406ec, 0x1ac)
 MAC_ADDRESS(0x1812dc, 0x168)
-LOC(6778, 56)
+DC_LOC(6778, 56)
 bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 {
     CGameTransmitInitMsg* msg =
@@ -7044,7 +7044,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 VA(0x00589C60, 0xCE)
 DC_ADDRESS(0x140898, 0x13a)
 MAC_ADDRESS(0x181444, 0x108)
-LOC(6837, 17)
+DC_LOC(6837, 17)
 bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 {
     CNewSetupInfoMsg* msg = static_cast<CNewSetupInfoMsg*>(pNetMsg);
@@ -7068,7 +7068,7 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 VA(0x00589D30, 0x265)
 DC_ADDRESS(0x1409d4, 0xa0)
 MAC_ADDRESS(0x18154c, 0x148)
-LOC(6861, 21)
+DC_LOC(6861, 21)
 bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
 {
     if (strcmpi(gameVersion,
@@ -7133,7 +7133,7 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
 VA(0x00589FA0, 0x2D9)
 DC_ADDRESS(0x140a74, 0x214)
 MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNewPlayerMsg %d' log line, size 1.37x
-LOC(6884, 51)
+DC_LOC(6884, 51)
 bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
 {
     CNewPlayerMsg* msg = static_cast<CNewPlayerMsg*>(pNetMsg);
@@ -7180,7 +7180,7 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
 
 VA(0x0058A280, 0x7B)
 DC_ADDRESS(0x14870c, 0x84)
-LOC(1452, 12)
+DC_LOC(1452, 12)
 void CNewPlayerUpdateMan::NewPlayer(unsigned long dpid)
 {
     int index = GetFirstAvailable();
@@ -7209,7 +7209,7 @@ VA_COMPGEN(0x0058A300, 0x13F, IMPLICIT_DTOR, CNewMapHeaderInfoMsg)
 VA(0x0058A440, 0x33E)
 DC_ADDRESS(0x140f24, 0x1f8)
 MAC_ADDRESS(0x181d80, 0x14c)
-LOC(7017, 58)
+DC_LOC(7017, 58)
 bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
 {
     CGameHeaderInfoInitMsgEx* msg =
@@ -7256,7 +7256,7 @@ void TSingleSelectionWindow::onGameHeaderInfoInitMsgEx(CNetMsg* netMsg)
 VA(0x0058AA40, 0x3AE)
 DC_ADDRESS(0x14111c, 0x1e0)
 MAC_ADDRESS(0x181f64, 0x590)
-LOC(7077, 15)
+DC_LOC(7077, 15)
 bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
 {
     CGameHeaderInfoMsg msg;
@@ -7283,7 +7283,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
 VA(0x0058ADF0, 0x1A)
 DC_ADDRESS(0x141410, 0x38)
 MAC_ADDRESS(0x18262c, 0x40)
-LOC(7131, 6)
+DC_LOC(7131, 6)
 bool TSingleSelectionWindow::IsHost()
 {
     if (!gbRemoteOn)
@@ -7295,7 +7295,7 @@ bool TSingleSelectionWindow::IsHost()
 // below.
 DC_ADDRESS(0x141450, 0x68)
 MAC_ADDRESS(0x18266c, 0x38)
-LOC(7143, 4)
+DC_LOC(7143, 4)
 inline void TSingleSelectionWindow::OnChatWindowSlider(int newIndex)
 {
     chatMan.SetPosition(newIndex);
@@ -7306,7 +7306,7 @@ inline void TSingleSelectionWindow::OnChatWindowSlider(int newIndex)
 // callback below.
 DC_ADDRESS(0x1414b8, 0x2a)
 MAC_ADDRESS(0x1826a4, 0x2c)
-LOC(7149, 5)
+DC_LOC(7149, 5)
 inline void TSingleSelectionWindow::OnFileMenuSlider(int newIndex)
 {
     currentIndex = newIndex;
@@ -7317,7 +7317,7 @@ inline void TSingleSelectionWindow::OnFileMenuSlider(int newIndex)
 // full-window redraw and duration-clock refresh.
 DC_ADDRESS(0x1414e4, 0xc4)
 MAC_ADDRESS(0x1826d0, 0xa0)
-LOC(7156, 20)
+DC_LOC(7156, 20)
 inline void TSingleSelectionWindow::OnDurationSlider(int newIndex)
 {
     durationIndex = newIndex;
@@ -7334,7 +7334,7 @@ inline void TSingleSelectionWindow::OnDurationSlider(int newIndex)
 // broadcast.
 DC_ADDRESS(0x1415a8, 0xf4)
 MAC_ADDRESS(0x182770, 0x138)
-LOC(7178, 32)
+DC_LOC(7178, 32)
 inline void TSingleSelectionWindow::SendChat(
     unsigned long dpid, const char* cChat)
 {
@@ -7355,7 +7355,7 @@ inline void TSingleSelectionWindow::SendChat(
 VA(0x0058AE10, 0x63)
 DC_ADDRESS(0x14169c, 0x56)
 MAC_ADDRESS(0x1828a8, 0x74)
-LOC(7212, 12)
+DC_LOC(7212, 12)
 void TSingleSelectionWindow::ReceiveChat(
     unsigned long dpid, char* cChat, bool inPopup)
 {
@@ -7372,7 +7372,7 @@ void TSingleSelectionWindow::ReceiveChat(
 VA(0x0058AE80, 0x93)
 DC_ADDRESS(0x1416f4, 0x12e)
 MAC_ADDRESS(0x18291c, 0x104)
-LOC(7226, 17)
+DC_LOC(7226, 17)
 void TSingleSelectionWindow::DisplayChat()
 {
     if (gbRemoteOn) {
@@ -7391,7 +7391,7 @@ void TSingleSelectionWindow::DisplayChat()
 VA(0x0058AF20, 0x182)
 DC_ADDRESS(0x141824, 0x146)
 MAC_ADDRESS(0x182a20, 0x118)
-LOC(7245, 51)
+DC_LOC(7245, 51)
 void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPlayer)
 {
     int currFace = pPlayer->m_heroIndex;
@@ -7429,7 +7429,7 @@ void TSingleSelectionWindow::GetHeroFace(int which, CNetPlayerHandlerPlayer* pPl
 
 DC_ADDRESS(0x14196c, 0xa8)
 MAC_ADDRESS(0x182b38, 0xdc)
-LOC(7298, 23)
+DC_LOC(7298, 23)
 void TSingleSelectionWindow::OnRequestHeroFaceMsg(
         CNetMsg* pNetMsg, bool inPopup)
 {
@@ -7452,7 +7452,7 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
 // then-arm (only the GetPlayer path stores pPlayer).
 DC_ADDRESS(0x141a14, 0x60)
 MAC_ADDRESS(0x182c14, 0x44)
-LOC(7323, 12)
+DC_LOC(7323, 12)
 CNetPlayerHandlerPlayer* TSingleSelectionWindow::GetThisPlayer()
 {
     CNetPlayerHandlerPlayer* pPlayer;
@@ -7465,7 +7465,7 @@ CNetPlayerHandlerPlayer* TSingleSelectionWindow::GetThisPlayer()
 VA(0x0058B0B0, 0x67)
 DC_ADDRESS(0x141a74, 0x7c)
 MAC_ADDRESS(0x182c58, 0x94)
-LOC(7337, 17)
+DC_LOC(7337, 17)
 void TSingleSelectionWindow::OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg, bool inPopup)
 {
     CRequestHeroFaceReplyMsg* msg =
@@ -7482,7 +7482,7 @@ void TSingleSelectionWindow::OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg, bool in
 
 DC_ADDRESS(0x141af0, 0xa8)
 MAC_ADDRESS(0x182cec, 0x8c)
-LOC(7356, 18)
+DC_LOC(7356, 18)
 void TSingleSelectionWindow::OnSetAGRMsg(
         CNetMsg* pNetMsg, bool inPopup)
 {
@@ -7501,7 +7501,7 @@ void TSingleSelectionWindow::OnSetAGRMsg(
 VA(0x0058B120, 0x3E8)
 DC_ADDRESS(0x141b98, 0x1c4)
 MAC_ADDRESS(0x182d78, 0x218)
-LOC(7377, 38)
+DC_LOC(7377, 38)
 bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
 {
     chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
@@ -7532,7 +7532,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
 VA(0x0058B510, 0x10D)
 DC_ADDRESS(0x141d5c, 0x13e)
 MAC_ADDRESS(0x182f90, 0x140)
-LOC(7417, 36)
+DC_LOC(7417, 36)
 void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
 {
     netPlayerHandler = 0;
@@ -7564,7 +7564,7 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
 VA(0x0058B620, 0x16F)
 DC_ADDRESS(0x141e9c, 0x18c)
 MAC_ADDRESS(0x1830d0, 0x154)
-LOC(7455, 55)
+DC_LOC(7455, 55)
 void TSingleSelectionWindow::OnNameClick(int pos)
 {
     if (IsMultiPlayer())
@@ -7597,7 +7597,7 @@ void TSingleSelectionWindow::OnNameClick(int pos)
 VA(0x0058B790, 0x2A3)
 DC_ADDRESS(0x142028, 0x180)
 MAC_ADDRESS(0x183224, 0x150)  // shared helper sequence + Complete seat data
-LOC(7512, 77)
+DC_LOC(7512, 77)
 void TSingleSelectionWindow::OnPlayerPosClick(int pos)
 {
     if (!IsHost())
@@ -7643,7 +7643,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
 VA(0x0058BA40, 0x175)
 DC_ADDRESS(0x1421a8, 0x38c)
 MAC_ADDRESS(0x183374, 0x1c8)
-LOC(7591, 71)
+DC_LOC(7591, 71)
 void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
 {
     UpdateNameLists();
@@ -7686,7 +7686,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
 VA(0x0058BBC0, 0xAC)
 DC_ADDRESS(0x142534, 0xbc)
 MAC_ADDRESS(0x18353c, 0x9c)
-LOC(7665, 15)
+DC_LOC(7665, 15)
 void TSingleSelectionWindow::CheckFaces()
 {
     // DC 7673 gates the player; 7675 separately tests the occupied face.
@@ -7702,7 +7702,7 @@ void TSingleSelectionWindow::CheckFaces()
 VA(0x0058BC70, 0x66)
 DC_ADDRESS(0x1425f0, 0x84)
 MAC_ADDRESS(0x1835d8, 0xc0)
-LOC(7682, 14)
+DC_LOC(7682, 14)
 void TSingleSelectionWindow::SendPlayerFaces()
 {
     for (int i = 1; i < kNumPlayers; ++i) {
@@ -7727,7 +7727,7 @@ void TSingleSelectionWindow::SendPlayerFaces()
 VA(0x0058BCE0, 0x5AF)
 DC_ADDRESS(0x142674, 0x1fc)
 MAC_ADDRESS(0x183698, 0x51c)  // begin-button caller and DC source shape
-LOC(7698, 55)
+DC_LOC(7698, 55)
 bool TSingleSelectionWindow::OnBeginGame()
 {
     if (m_randomMapSelected) {
@@ -7841,7 +7841,7 @@ bool TSingleSelectionWindow::OnBeginGame()
 VA(0x0058C290, 0x2D2)
 DC_ADDRESS(0x142870, 0x176)
 MAC_ADDRESS(0x183bb4, 0x1a8)
-LOC(7756, 63)
+DC_LOC(7756, 63)
 bool TSingleSelectionWindow::BeginSavedGame()
 {
     IncProgressBar(true);
@@ -7906,7 +7906,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
 VA(0x0058C570, 0x3E7)
 DC_ADDRESS(0x1429e8, 0x2b4)
 MAC_ADDRESS(0x183d5c, 0x33c)
-LOC(7822, 65)
+DC_LOC(7822, 65)
 bool TSingleSelectionWindow::BeginNewGame()
 {
     int gameVersionClass;
@@ -7963,7 +7963,7 @@ bool TSingleSelectionWindow::BeginNewGame()
 // Original public ?IsMultiPlayer@TSingleSelectionWindow@@QAA_NXZ.
 DC_ADDRESS(0x142c9c, 0x22)
 MAC_ADDRESS(0x184098, 0x34)
-LOC(7889, 9)
+DC_LOC(7889, 9)
 bool TSingleSelectionWindow::IsMultiPlayer()
 {
     if (gbRemoteOn)
@@ -7976,7 +7976,7 @@ bool TSingleSelectionWindow::IsMultiPlayer()
 VA(0x0058C960, 0x11C)
 DC_ADDRESS(0x142cc0, 0x17c)
 MAC_ADDRESS(0x1840cc, 0x128)
-LOC(7900, 33)
+DC_LOC(7900, 33)
 void TSingleSelectionWindow::UpdateNameLists()
 {
     char names[256];
@@ -8004,7 +8004,7 @@ void TSingleSelectionWindow::UpdateNameLists()
 VA(0x0058ca80, 0x162)
 DC_ADDRESS(0x142e3c, 0x170)
 MAC_ADDRESS(0x1841f4, 0x190)
-LOC(7935, 26)
+DC_LOC(7935, 26)
 void TSingleSelectionWindow::TurnChatOn(bool update)
 {
     chatToggle->SetText(GameText->GetText(GENERAL_TEXT_HIDE_CHAT));
@@ -8029,7 +8029,7 @@ void TSingleSelectionWindow::TurnChatOn(bool update)
 VA(0x0058cbf0, 0x152)
 DC_ADDRESS(0x142fac, 0x11e)
 MAC_ADDRESS(0x184384, 0x184)
-LOC(7964, 24)
+DC_LOC(7964, 24)
 void TSingleSelectionWindow::TurnChatOff(unsigned char update)
 {
     chatToggle->SetText(GameText->GetText(GENERAL_TEXT_SHOW_CHAT));
@@ -8052,7 +8052,7 @@ void TSingleSelectionWindow::TurnChatOff(unsigned char update)
 
 DC_ADDRESS(0x1430cc, 0x6c)
 MAC_ADDRESS(0x184508, 0x30)
-LOC(7990, 5)
+DC_LOC(7990, 5)
 void TSingleSelectionWindow::OnTownUpdateMsg(
         CNetMsg* pNetMsg, bool inPopup)
 {
@@ -8063,7 +8063,7 @@ void TSingleSelectionWindow::OnTownUpdateMsg(
 VA(0x0058CD50, 0x119)
 DC_ADDRESS(0x143138, 0x84)
 MAC_ADDRESS(0x184538, 0xac)
-LOC(7997, 19)
+DC_LOC(7997, 19)
 void TSingleSelectionWindow::UpdateTown(
         int pos, TTownType town, unsigned char inPopup)
 {
@@ -8083,7 +8083,7 @@ void TSingleSelectionWindow::UpdateTown(
 VA(0x0058CE70, 0x40)
 DC_ADDRESS(0x1431bc, 0x58)
 MAC_ADDRESS(0x1845e4, 0x6c)
-LOC(8018, 14)
+DC_LOC(8018, 14)
 bool TSingleSelectionWindow::HasMultipleTowns(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
@@ -8101,7 +8101,7 @@ bool TSingleSelectionWindow::HasMultipleTowns(int gamePos)
 VA(0x0058CEB0, 0xF7)
 DC_ADDRESS(0x143214, 0x116)
 MAC_ADDRESS(0x184650, 0x14c)
-LOC(8034, 31)
+DC_LOC(8034, 31)
 bool TSingleSelectionWindow::CanChooseTown(int gamePos)
 {
     if (loadMode)
@@ -8127,7 +8127,7 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
 VA(0x0058CFB0, 0x129)
 DC_ADDRESS(0x14332c, 0x116)
 MAC_ADDRESS(0x18479c, 0x154)
-LOC(8067, 36)
+DC_LOC(8067, 36)
 bool TSingleSelectionWindow::CanChooseHero(int gamePos)
 {
     if (loadMode)
@@ -8156,7 +8156,7 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
 VA(0x0058D0E0, 0x10A)
 DC_ADDRESS(0x143444, 0x104)
 MAC_ADDRESS(0x1848f0, 0x12c)
-LOC(8107, 34)
+DC_LOC(8107, 34)
 int TSingleSelectionWindow::GetDisplayFace(int gamePos)
 {
     CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(gamePos);
@@ -8194,7 +8194,7 @@ int TSingleSelectionWindow::GetDisplayFace(int gamePos)
 // 8151..8162).
 DC_ADDRESS(0x143548, 0xb0)
 MAC_ADDRESS(0x184a1c, 0xc8)
-LOC(8143, 21)
+DC_LOC(8143, 21)
 inline int TSingleSelectionWindow::GetHeroInPos(int gamePos)
 {
     CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(gamePos);
@@ -8216,7 +8216,7 @@ inline int TSingleSelectionWindow::GetHeroInPos(int gamePos)
 // multi-town slot has no committed town; Complete returns -1 instead.
 DC_ADDRESS(0x1435f8, 0xbc)
 MAC_ADDRESS(0x184ae4, 0xb0)
-LOC(8166, 16)
+DC_LOC(8166, 16)
 TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
 {
     CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(gamePos);
@@ -8233,7 +8233,7 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
 VA(0x0058D1F0, 0x1E7)
 DC_ADDRESS(0x1436b4, 0x15c)
 MAC_ADDRESS(0x184b94, 0x200)
-LOC(8201, 27)
+DC_LOC(8201, 27)
 const char* TSingleSelectionWindow::GetHeroName(int gamePos)
 {
     CMapHeaderData::TPlayerSlotAttributes* slot =
@@ -8279,7 +8279,7 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
 // DrawHeroAdvancedOption.
 DC_ADDRESS(0x143810, 0xa8)
 MAC_ADDRESS(0x184d94, 0xbc)
-LOC(8230, 24)
+DC_LOC(8230, 24)
 void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
 {
     CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(gamePos);
@@ -8300,7 +8300,7 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
 // computer label or player name.
 DC_ADDRESS(0x1438b8, 0x9a)
 MAC_ADDRESS(0x184e50, 0xb0)
-LOC(8256, 15)
+DC_LOC(8256, 15)
 void TSingleSelectionWindow::UpdateNames()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -8316,7 +8316,7 @@ void TSingleSelectionWindow::UpdateNames()
 VA(0x0058D3E0, 0x122)
 DC_ADDRESS(0x143954, 0x128)
 MAC_ADDRESS(0x184f00, 0xf0)
-LOC(8273, 21)
+DC_LOC(8273, 21)
 bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
     int len = strlen(filename);
@@ -8346,7 +8346,7 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
 VA(0x0058d510, 0xA40)
 DC_ADDRESS(0x143a7c, 0x158a)
 MAC_ADDRESS(0x184ff0, 0xccc)  // anchor-callee both CEnterNameEdit overrides call it (pos, 1, -1) after the name commit, matching DC OnNameChange->DrawHeroAdvancedOption; also called from WindowHandler per DC edge; size 0.48x
-LOC(8297, 344)
+DC_LOC(8297, 344)
 void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                                                     unsigned char update,
                                                     int position)
@@ -8565,7 +8565,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 // per-seat disabled byte when the network header mode is active.
 DC_ADDRESS(0x145008, 0xa0)
 MAC_ADDRESS(0x185cbc, 0x58)
-LOC(8643, 16)
+DC_LOC(8643, 16)
 inline int TSingleSelectionWindow::CalcPosition(int playerPos)
 {
     int nextColor = 0;
@@ -8582,7 +8582,7 @@ inline int TSingleSelectionWindow::CalcPosition(int playerPos)
 VA(0x0058DF50, 0x57)
 DC_ADDRESS(0x1450a8, 0x76)
 MAC_ADDRESS(0x185d14, 0x98)
-LOC(8662, 11)
+DC_LOC(8662, 11)
 bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 {
     CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
@@ -8596,7 +8596,7 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 VA(0x0058dfb0, 0x320)
 DC_ADDRESS(0x145120, 0x6)
 MAC_ADDRESS(0x185dac, 0x258)
-LOC(8675, 53)
+DC_LOC(8675, 53)
 void TSingleSelectionWindow::OnDeleteFile()
 {
     if (SelectionHeaders.size() == 0)
@@ -8637,7 +8637,7 @@ void TSingleSelectionWindow::OnDeleteFile()
 VA(0x0058e2d0, 0xB)
 DC_ADDRESS(0x145128, 0x22)
 MAC_ADDRESS(0x186004, 0x24)  // anchor-address-take DoModal + tail target
-LOC(8749, 3)
+DC_LOC(8749, 3)
 static int Update(message& msg)
 {
     return g_singleSelectionWindow->Update();
@@ -8645,7 +8645,7 @@ static int Update(message& msg)
 
 DC_ADDRESS(0x14514c, 0x52)
 MAC_ADDRESS(0x186028, 0x40)
-LOC(8758, 4)
+DC_LOC(8758, 4)
 inline CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
 {
     m_wasCompressed = false;
@@ -8664,7 +8664,7 @@ MAC_COMPGEN_ADDRESS(0x1755b0, 0x60, SCALAR_DELETING_DTOR, CSingleSelectionNetMsg
 VA(0x0058e310, 0x21)
 DC_ADDRESS(0x1451a0, 0x48)
 MAC_ADDRESS(0x186068, 0x58)
-LOC(8764, 8)
+DC_LOC(8764, 8)
 CNetMsg* CSingleSelectionNetMsgHandler::CheckHandleNet(bool inPopup, bool* msgReceived)
 {
     CNetMsg* pNetMsg = GetRemoteData(false, &m_wasCompressed);
@@ -8676,7 +8676,7 @@ CNetMsg* CSingleSelectionNetMsgHandler::CheckHandleNet(bool inPopup, bool* msgRe
 VA(0x0058e340, 0x379)
 DC_ADDRESS(0x1451e8, 0x204)
 MAC_ADDRESS(0x1860c0, 0x164)
-LOC(8775, 61)
+DC_LOC(8775, 61)
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     CNetMsg* msg;
@@ -8728,7 +8728,7 @@ CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 // boundaries; Complete adds the 164-entry hero bank, three random plates,
 // the VersionIcon, and the saveHeader/game teardown below.
 DC_ADDRESS(0x1396d8, 0x348)
-LOC(4012, 60)
+DC_LOC(4012, 60)
 TSingleSelectionWindow::~TSingleSelectionWindow()
 {
     int i;
@@ -8818,7 +8818,7 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 VA(0x0058e700, 0x2F9)
 DC_ADDRESS(0x13b178, 0xb4)
 MAC_ADDRESS(0x186224, 0x1e8)  // header-declared identity + anchor-callee AddNewPlayer/TurnOffAdvancedOptions, retail-only
-LOC(4446, 22)
+DC_LOC(4446, 22)
 void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
 {
     m_players.AddNewPlayer(playerInfo);

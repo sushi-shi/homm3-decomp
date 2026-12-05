@@ -17,7 +17,7 @@ public:
     unsigned char m_copy;
 
     DC_ADDRESS(0x0825b8, 0xe)
-    LOC(43, 6)
+    DC_LOC(43, 6)
     CDiffHeader(int numBytes, bool copy, int oldNumBytes)
         : m_numBytes(numBytes), m_oldNumBytes(oldNumBytes), m_copy(copy)
     {
@@ -25,14 +25,14 @@ public:
 };
 
 DC_ADDRESS(0x0822e0, 0x4)
-LOC(52, 3)
+DC_LOC(52, 3)  // DC stub
 CDiffFile::CDiffFile()
 {
 }
 
 DC_ADDRESS(0x0822e4, 0x6)
 MAC_ADDRESS(0x0a25c8, 0x8)
-LOC(57, 2)
+DC_LOC(57, 2)
 unsigned char* CDiffFile::GetData()
 {
     // Payload follows the serialized size word in the same allocation.
@@ -42,7 +42,7 @@ unsigned char* CDiffFile::GetData()
 VA(0x00490f60, 0xc5)
 DC_ADDRESS(0x0822ec, 0x8a)
 MAC_ADDRESS(0x0a25d0, 0xcc)
-LOC(62, 41)
+DC_LOC(62, 41)
 void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
 {
     unsigned char* newSaveGame = new unsigned char[m_numBytes];
@@ -78,7 +78,7 @@ void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
 VA(0x00491030, 0x20)
 DC_ADDRESS(0x082378, 0x14)
 MAC_ADDRESS(0x0a269c, 0x14)
-LOC(107, 6)
+DC_LOC(107, 6)
 CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
                        unsigned char* newData, int newSize)
     : m_oldData(oldData), m_newData(newData),
@@ -89,7 +89,7 @@ CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
 // Ordinary helper defined before MakeDiff.
 DC_ADDRESS(0x08238c, 0x4c)
 MAC_ADDRESS(0x0a26b0, 0x5c)
-LOC(115, 15)
+DC_LOC(115, 15)
 int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 {
     int count = 0;
@@ -109,7 +109,7 @@ int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 VA(0x00491050, 0xed)
 DC_ADDRESS(0x0823d8, 0xae)
 MAC_ADDRESS(0x0a270c, 0x108)
-LOC(133, 35)
+DC_LOC(133, 35)
 bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
                               int& oldCount, int& newCount)
 {
@@ -152,7 +152,7 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
 VA(0x00491140, 0x1bf)
 DC_ADDRESS(0x082488, 0x130)
 MAC_ADDRESS(0x0a2814, 0x1c0)  // linkorder + calls FindNextSame and emits 12-byte records
-LOC(174, 79)
+DC_LOC(174, 79)
 CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
 {
     diffSize = 0;

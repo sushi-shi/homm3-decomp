@@ -136,7 +136,7 @@ public:
                         int iFadeTime);
 
     DC_ADDRESS(0x0230bc, 0x48)
-    LOC(181, 3)
+    DC_LOC(181, 3)
     void SaveFizzleSource(const SLimitData& limits)
     {
         SaveFizzleSource(limits.iMinX, limits.iMinY,
@@ -144,7 +144,7 @@ public:
     }
 
     DC_ADDRESS(0x023104, 0x50)
-    LOC(187, 3)
+    DC_LOC(187, 3)
     void FizzleForward(const SLimitData& limits, int fadeTime)
     {
         FizzleForward(limits.iMinX, limits.iMinY,
@@ -155,7 +155,7 @@ public:
     // rectangle overloads and their Width/Height calls. Complete uses the X
     // pixel path at the adventure-spell sites as well as in combat drawing.
     DC_ADDRESS(0x070af0, 0x50)
-    LOC(193, 3)
+    DC_LOC(193, 3)
     void FizzleForwardX(const SLimitData& limits, int fadeTime)
     {
         FizzleForwardX(limits.iMinX, limits.iMinY,
@@ -163,7 +163,7 @@ public:
     }
 
     DC_ADDRESS(0x070b40, 0x48)
-    LOC(198, 3)
+    DC_LOC(198, 3)
     void SaveFizzleSourceX(const SLimitData& limits)
     {
         SaveFizzleSourceX(limits.iMinX, limits.iMinY,

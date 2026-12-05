@@ -34,12 +34,12 @@ public:
     short z : 4;
 
     DC_ADDRESS(0x01eda8, 0x8)
-    LOC(100, 1)
+    DC_LOC(100, 1)
     type_point() {}
 
     VA(0x004192b0, 0x44)  // anchor-callee
     DC_ADDRESS(0x01edb0, 0x6e)
-    LOC(102, 6)
+    DC_LOC(102, 6)
     type_point(short new_x, short new_y, short new_z)
     {
         x = new_x;
@@ -53,7 +53,7 @@ public:
     // const member, const-reference operand.
     VA(0x0042ec20, 0x45)  // exact body + sole caller
     DC_ADDRESS(0x01ee20, 0x7a)
-    LOC(110, 3)
+    DC_LOC(110, 3)
     bool operator==(const type_point& arg) const
     {
         return x == arg.x && y == arg.y && z == arg.z;
@@ -61,7 +61,7 @@ public:
 
     VA(0x00482340, 0x45)  // call edge + byte-identical point comparison
     DC_ADDRESS(0x037d2c, 0x5a)
-    LOC(114, 2)
+    DC_LOC(114, 2)
     bool operator!=(const type_point& arg) const
     {
         return x != arg.x || y != arg.y || z != arg.z;
@@ -73,7 +73,7 @@ public:
     // no part, which is what makes it a MAP distance. DC struct.h:120 proves
     // const type_point& p2.
     DC_ADDRESS(0x022fe4, 0x2e)
-    LOC(120, 5)
+    DC_LOC(120, 5)
     int DistanceSquared(const type_point& p2) const
     {
         int dx = x - p2.x;
@@ -117,24 +117,24 @@ public:
     int iMaxY;
 
     DC_ADDRESS(0x0639e8, 0x4)
-    LOC(270, 1)
+    DC_LOC(270, 1)  // DC stub
     SLimitData() {}
 
     DC_ADDRESS(0x01ee9c, 0x26)
-    LOC(273, 2)
+    DC_LOC(273, 2)
     SLimitData(int minx, int miny, int maxx, int maxy)
         : iMinX(minx), iMinY(miny), iMaxX(maxx), iMaxY(maxy) {}
 
     DC_ADDRESS(0x023014, 0xa)
-    LOC(277, 1)
+    DC_LOC(277, 1)
     int Width() const { return iMaxX - iMinX + 1; }
 
     DC_ADDRESS(0x023020, 0xa)
-    LOC(280, 1)
+    DC_LOC(280, 1)
     int Height() const { return iMaxY - iMinY + 1; }
 
     DC_ADDRESS(0x0872a8, 0x32)
-    LOC(284, 5)
+    DC_LOC(284, 5)
     bool Intersects(const SLimitData& check_limits) const
     {
         return iMinX <= check_limits.iMaxX
@@ -146,7 +146,7 @@ public:
     // Its native DC public
     // ?Contains@SLimitData@@QBA_NHH@Z proves the bool result.
     DC_ADDRESS(0x0639ec, 0x2a)
-    LOC(293, 3)
+    DC_LOC(293, 3)
     bool Contains(int x, int y) const
     {
         return iMinX <= x && x <= iMaxX
@@ -154,14 +154,14 @@ public:
     }
 
     DC_ADDRESS(0x0872dc, 0x16)
-    LOC(300, 2)
+    DC_LOC(300, 2)
     bool IsEmpty() const
     {
         return iMaxX < iMinX || iMaxY < iMinY;
     }
 
     DC_ADDRESS(0x02302c, 0x2c)
-    LOC(306, 6)
+    DC_LOC(306, 6)
     void Clip(const SLimitData& clip_limits)
     {
         if (iMinX < clip_limits.iMinX)
@@ -175,7 +175,7 @@ public:
     }
 
     DC_ADDRESS(0x04c968, 0x2c)
-    LOC(315, 6)
+    DC_LOC(315, 6)
     void Include(const SLimitData& include_limits)
     {
         if (iMinX > include_limits.iMinX)
@@ -201,7 +201,7 @@ public:
 
     VA(0x0057F720, 0x18)
     DC_ADDRESS(0x11f5e4, 0xe)
-    LOC(340, 5)
+    DC_LOC(340, 5)
     CNetPlayerInfo()
     {
         dpid = 0;
@@ -210,7 +210,7 @@ public:
     }
 
     DC_ADDRESS(0x1473cc, 0x2c)
-    LOC(346, 5)
+    DC_LOC(346, 5)
     CNetPlayerInfo(char* _sName, unsigned long _dpid)
     {
         dpid = _dpid;
@@ -234,7 +234,7 @@ namespace GameTime {
     // family, inlined everywhere. The deadline is tested by the SIGN of the
     // difference, not an unsigned `Get() >= deadline`.
     DC_ADDRESS(0x01eec4, 0x10)
-    LOC(403, 3)
+    DC_LOC(403, 3)
     inline long Elapsed(unsigned long stop, unsigned long start)
     {
         return static_cast<long>(stop - start);
@@ -242,7 +242,7 @@ namespace GameTime {
 
     // DC struct.h:412 explicitly calls Get then Elapsed(stop, start).
     DC_ADDRESS(0x01eed4, 0x30)
-    LOC(411, 3)
+    DC_LOC(411, 3)
     inline long ElapsedSince(unsigned long time)
     {
         return Elapsed(Get(), time);
@@ -252,7 +252,7 @@ namespace GameTime {
     // NB11 lowers its return record to T_UCHAR. DC struct.h:420 calls
     // ElapsedSince then tests the sign.
     DC_ADDRESS(0x01ef04, 0x24)
-    LOC(419, 3)
+    DC_LOC(419, 3)
     inline bool IsPast(unsigned long time)
     {
         return ElapsedSince(time) >= 0;
@@ -263,7 +263,7 @@ namespace GameTime {
     // `interval` on the left. DC struct.h:439 calls ElapsedSince before the
     // clamp/add at line442.
     DC_ADDRESS(0x04c994, 0x2c)
-    LOC(438, 5)
+    DC_LOC(438, 5)
     inline unsigned long NextFrameTime(unsigned long this_frame,
                                        long interval)
     {

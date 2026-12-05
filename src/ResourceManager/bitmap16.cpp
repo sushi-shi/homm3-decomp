@@ -13,7 +13,7 @@
 
 // Convert using the low word of the biased double representation.
 DC_ADDRESS(0x050a9c, 0x62)
-LOC(59, 5)
+DC_LOC(59, 5)
 static long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
@@ -29,7 +29,7 @@ VA_COMPGEN(0x0044e020, 0x21, SCALAR_DELETING_DTOR, Bitmap16Bit)
 VA(0x0044df70, 0xA3)
 DC_ADDRESS(0x050b00, 0x104)
 MAC_ADDRESS(0x05be20, 0xc4)
-LOC(71, 37)
+DC_LOC(71, 37)
 Bitmap16Bit::Bitmap16Bit(int w, int h)
     : resource(NULL, RType_null),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
@@ -47,7 +47,7 @@ Bitmap16Bit::Bitmap16Bit(int w, int h)
 VA(0x0044e050, 0xA5)
 DC_ADDRESS(0x050c04, 0x104)
 MAC_ADDRESS(0x05bee4, 0xc0)  // in-span, name/type base ctor + vftable 0x63b9c8
-LOC(117, 31)
+DC_LOC(117, 31)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
     : resource(name, RType_bitmap16),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2),
@@ -66,7 +66,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
 // Complete's 0x38-byte bitmap keeps the heap-buffer arm of DC's allocation
 // path; DDSURFACEDESC, BMCreateSurface and the locked-surface owner are absent.
 DC_ADDRESS(0x050d08, 0xfa)
-LOC(152, 30)
+DC_LOC(152, 30)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
                          const unsigned short* data, int size)
     : resource(name, RType_bitmap16),
@@ -80,7 +80,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
 }
 
 DC_ADDRESS(0x050e04, 0xb8)
-LOC(187, 16)
+DC_LOC(187, 16)
 Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     : resource(name, RType_bitmap16),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
@@ -95,7 +95,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
 VA(0x0044e100, 0x29)
 DC_ADDRESS(0x050ebc, 0x76)
 MAC_ADDRESS(0x05bfa4, 0x7c)
-LOC(208, 13)
+DC_LOC(208, 13)
 Bitmap16Bit::~Bitmap16Bit()
 {
     if (map && !referenced)
@@ -106,7 +106,7 @@ Bitmap16Bit::~Bitmap16Bit()
 // the compiland's own Remap runs the surface through, all four inlined at
 // Remap's two arms.
 DC_ADDRESS(0x050f34, 0x2c)
-LOC(224, 6)
+DC_LOC(224, 6)
 unsigned long color1555to8888(unsigned short color)
 {
     return ((((((color & 0xffff8000) << 7 | (color & 0x7c00)) << 3)
@@ -117,7 +117,7 @@ unsigned long color1555to8888(unsigned short color)
 }
 
 DC_ADDRESS(0x050f60, 0x20)
-LOC(234, 5)
+DC_LOC(234, 5)
 unsigned long color0565to8888(unsigned short color)
 {
     return ((((color & 0xf800) << 3 | (color & 0x7e0)) << 2 | (color & 0x1f))
@@ -125,7 +125,7 @@ unsigned long color0565to8888(unsigned short color)
 }
 
 DC_ADDRESS(0x050f80, 0x2e)
-LOC(243, 7)
+DC_LOC(243, 7)
 unsigned short color8888to1555(unsigned long color)
 {
     return static_cast<unsigned short>(((color >> 9) & 0x7c00)
@@ -135,7 +135,7 @@ unsigned short color8888to1555(unsigned long color)
 }
 
 DC_ADDRESS(0x050fb0, 0x22)
-LOC(253, 6)
+DC_LOC(253, 6)
 unsigned short color8888to0565(unsigned long color)
 {
     return static_cast<unsigned short>(((color >> 8) & 0xf800)
@@ -145,7 +145,7 @@ unsigned short color8888to0565(unsigned long color)
 
 VA(0x0044e130, 0x110)
 DC_ADDRESS(0x050fd4, 0xa4)
-LOC(262, 28)
+DC_LOC(262, 28)
 void Bitmap16Bit::Remap(int old_green_bits)
 {
     if (old_green_bits == BITMAP_GREEN_BITS_565)
@@ -172,7 +172,7 @@ unsigned int Bitmap16Bit::getSize() const
 }
 
 DC_ADDRESS(0x051078, 0xda)
-LOC(294, 39)
+DC_LOC(294, 39)
 void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
 {
     clear();
@@ -190,7 +190,7 @@ void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
 VA(0x0044e250, 0x5D)
 DC_ADDRESS(0x051154, 0x44)
 MAC_ADDRESS(0x05c02c, 0x68)
-LOC(335, 19)
+DC_LOC(335, 19)
 void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
 {
     clear();
@@ -210,7 +210,7 @@ void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
 // guard.
 DC_ADDRESS(0x051198, 0x90)
 MAC_ADDRESS(0x05c094, 0x64)
-LOC(358, 25)
+DC_LOC(358, 25)
 void Bitmap16Bit::clear()
 {
     Width = 0;
@@ -226,7 +226,7 @@ void Bitmap16Bit::clear()
 }
 
 DC_ADDRESS(0x051228, 0x150)
-LOC(472, 65)
+DC_LOC(472, 65)
 int Bitmap16Bit::importPCXFile(const char* filename)
 {
     PcxData pdat;
@@ -266,7 +266,7 @@ int Bitmap16Bit::importPCXFile(const char* filename)
 VA(0x0044e2b0, 0x139)
 DC_ADDRESS(0x051378, 0xf0)
 MAC_ADDRESS(0x05c0f8, 0x158)  // MAC_ABSTRACTION_FROM(tokens1:172e459daefb,41.2791): canonical getPitch calls replace the two direct row-stride loads; Windows remains exact.
-LOC(541, 81)
+DC_LOC(541, 81)
 void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
                        unsigned short* dst, int dx, int dy, int dw,
                        int dh, int dpitch, bool alpha) const
@@ -324,7 +324,7 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)
-LOC(625, 50)
+DC_LOC(625, 50)
 void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
                        int sw, int sh, int spitch)
 {
@@ -370,7 +370,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
 VA(0x0044e4c0, 0x7D)
 DC_ADDRESS(0x05150c, 0x70)
 MAC_ADDRESS(0x05c348, 0xec)  // anchor-caller(textWidget::Draw, FadeToBlack) + order-map(DC bitmap16.obj)
-LOC(679, 22)
+DC_LOC(679, 22)
 void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
 {
     if (w > GetWidth() - x)
@@ -396,7 +396,7 @@ void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
 VA(0x0044e540, 0xA3)
 DC_ADDRESS(0x05157c, 0x98)
 MAC_ADDRESS(0x05c434, 0x11c)
-LOC(705, 32)
+DC_LOC(705, 32)
 void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
                             unsigned short color)
 {
@@ -428,7 +428,7 @@ void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
 VA(0x0044E5F0, 0xA4)
 DC_ADDRESS(0x051614, 0x94)
 MAC_ADDRESS(0x05c550, 0x1a8)
-LOC(742, 28)
+DC_LOC(742, 28)
 void Bitmap16Bit::Darken(int x, int y, int w, int h)
 {
     if (w > GetWidth() - x)
@@ -466,7 +466,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
 VA(0x0044e6a0, 0xE0)
 DC_ADDRESS(0x0516a8, 0xd4)
 MAC_ADDRESS(0x05c6f8, 0x10c)  // MAC_ABSTRACTION_FROM(tokens1:ad3fb507f76d,31.1644): canonical dimension/pitch getters replace the expanded field reads; Windows remains exact.
-LOC(778, 33)
+DC_LOC(778, 33)
 void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
                          int sx, int sy)
 {
@@ -504,7 +504,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
 VA(0x0044e780, 0x1BF)
 DC_ADDRESS(0x05177c, 0x246)
 MAC_ADDRESS(0x05c804, 0x1b0)
-LOC(815, 49)
+DC_LOC(815, 49)
 void Bitmap16Bit::Colorize(int x, int y, int width, int height,
                            unsigned short color)
 {
@@ -554,7 +554,7 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
 VA(0x0044e940, 0x3B8)
 DC_ADDRESS(0x0519c4, 0x47c)
 MAC_ADDRESS(0x05c9b4, 0x328)  // anchor-caller(the 16-bit Colorize tail call) + order-map(DC bitmap16.obj)
-LOC(873, 58)
+DC_LOC(873, 58)
 void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
                            float saturation)
 {
@@ -639,7 +639,7 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
 }
 
 DC_ADDRESS(0x051e40, 0x148)
-LOC(934, 41)
+DC_LOC(934, 41)
 void Bitmap16Bit::Gray(int x, int y, int w, int h)
 {
     if (w > Width - x)
@@ -675,7 +675,7 @@ void Bitmap16Bit::Gray(int x, int y, int w, int h)
 // pixels on each axis, excluding the center; 1109..1241 checks those same
 // sixteen samples individually at the image edges and divides by their count.
 DC_ADDRESS(0x051f88, 0x5e4)
-LOC(979, 274)
+DC_LOC(979, 274)
 void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)
 {
     int w = Width;

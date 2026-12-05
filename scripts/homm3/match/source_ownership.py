@@ -362,8 +362,8 @@ class LineIndex:
 
 
 # Standalone Mac address lines sit between a definition and its comments,
-# as do the Dreamcast address and its LOC(line, size) line evidence.
-MAC_ANNOTATION_PREFIXES = ('MAC_ADDRESS(', 'MAC_COMPGEN_ADDRESS(', 'DC_ADDRESS(', 'LOC(')
+# as do the Dreamcast address and its DC_LOC(line, size) line evidence.
+MAC_ANNOTATION_PREFIXES = ('MAC_ADDRESS(', 'MAC_COMPGEN_ADDRESS(', 'DC_ADDRESS(', 'DC_LOC(')
 
 
 def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
@@ -388,7 +388,7 @@ def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
 def origin_hint(raw: str | LineIndex, start: int, relative: str = '') -> tuple[str, int, str]:
     """The Dreamcast (file, line, dc offset) the attached prefix names.
 
-    `LOC(line, size)` gives the line; its trailing comment names the owning
+    `DC_LOC(line, size)` gives the line; its trailing comment names the owning
     file when it is not the claim's own file (`relative`), as the older
     `// E:\\gamedcs\\file.cpp:N` comments did."""
     from homm3.core.claim_macros import LOC_LINE_RE
@@ -421,7 +421,7 @@ def origin_hint(raw: str | LineIndex, start: int, relative: str = '') -> tuple[s
 
 _ORIGINAL_NAME = (
     re.compile(r"//\s+Original:\s+([^;]+);\s+[^;,]+\.(?:cpp|h):\d+(?:,\s+dc\s+0x[0-9a-fA-F]+)?\.?(?:\s.*)?"),
-    # The LOC macro carries the position: `// Original: name.` (prose may follow).
+    # The DC_LOC macro carries the position: `// Original: name.` (prose may follow).
     re.compile(r"//\s+Original:\s+([A-Za-z_~][\w:~<>]*)\.(?:\s.*)?"),
 )
 

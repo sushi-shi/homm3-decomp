@@ -371,10 +371,10 @@ one or delay helper recovery when no spelling survives. Preserve required
 external ABI spellings at their boundaries.
 
 A definition's comment stands above its claim macros (`VA`, `VA_AT`,
-`DC_ADDRESS`, `MAC_ADDRESS`, `VA_COMPGEN`, `LOC`...), never between them and the
+`DC_ADDRESS`, `MAC_ADDRESS`, `VA_COMPGEN`, `DC_LOC`...), never between them and the
 definition: comment, then claims, then definition. The build fails otherwise;
 `homm3 claim-comments --fix` moves a misplaced comment up. A block with a
-`DC_ADDRESS` ends with its generated `LOC(line, size)` (Dreamcast source line
+`DC_ADDRESS` ends with its generated `DC_LOC(line, size)` (Dreamcast source line
 and observed span), the last line above the definition: run
 `homm3 loc --write` after adding or changing a claim, and do not restate that
 position in a comment.

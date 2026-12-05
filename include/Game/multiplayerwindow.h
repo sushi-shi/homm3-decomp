@@ -139,7 +139,7 @@ public:
     VA(0x0050ed50, 0x7)
     DC_ADDRESS(0x101da0, 0x8)
     MAC_ADDRESS(0x21cfdc, 0x8)
-    LOC(91, 1)
+    DC_LOC(91, 1)
     virtual textWidget* GetRolloverWidget()
     {
         return RolloverWidget;

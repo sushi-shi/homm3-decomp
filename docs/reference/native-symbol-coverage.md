@@ -87,7 +87,7 @@ engine) maps onto a source file of the same name.
 
 ## Line-range gaps
 
-`homm3 loc --gaps` (docs/matching/dc-line-tables.md) reads the `LOC(line,
+`homm3 loc --gaps` (docs/matching/dc-line-tables.md) reads the `DC_LOC(line,
 size)` positions across the Dreamcast corpus: per game source file, the line
 ranges no Dreamcast procedure covers. A gap is a lead, not proof: it can hold
 includes, globals, data tables, comments, `#if` blocks, or functions the
@@ -165,7 +165,7 @@ Largest runs of Dreamcast procedures we have no source for, all reviewed
 `game.cpp:2806..2969` `game::GetSaveGameHeaders`.
 
 Twenty-one position comments the conversion left as written disagree with the
-procedure's `LOC` line or name two positions (for example
+procedure's `DC_LOC` line or name two positions (for example
 `recruit.cpp:472` cites DC 492, `remote.cpp:2571` cites 1293 for a procedure
 at 2834); `homm3 loc --kept` lists them for review.
 

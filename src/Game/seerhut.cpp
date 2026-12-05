@@ -1951,7 +1951,7 @@ int TQuestGuard::save(TAbstractFile* outfile)
 VA(0x00573580, 0x13)
 DC_ADDRESS(0x0f4b38, 0x2a)
 MAC_ADDRESS(0x169ac4, 0x48)
-LOC(108, 2)  // seerhut.h
+DC_LOC(108, 2)  // seerhut.h
 TSeerHut::TSeerHut()
 {
     m_quest = NULL;
@@ -1993,7 +1993,7 @@ int TSeerHut::getValue(hero* currentHero)
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
-LOC(148, 29)
+DC_LOC(148, 29)
 void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
@@ -2036,7 +2036,7 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
 // in the TU; Complete replaces its fixed-buffer sprintf with a
 // string-returning formatter. Inlined in the caller.
 DC_ADDRESS(0x12d158, 0x4e)
-LOC(179, 4)
+DC_LOC(179, 4)
 void TSeerHut::DoEmptyDialog()
 {
     std::string text;
@@ -2054,7 +2054,7 @@ void TSeerHut::DoEmptyDialog()
 // human/AI reward tail supersedes this older helper boundary in DoSeerEvent;
 // retain the boundary here as Dreamcast source evidence.
 DC_ADDRESS(0x12d1a8, 0x8e)
-LOC(185, 17)
+DC_LOC(185, 17)
 void TSeerHut::DoCompletionDialog(
     hero* current_hero, bool human_player)
 {
@@ -2074,7 +2074,7 @@ void TSeerHut::DoCompletionDialog(
 // Dreamcast owns this older private boundary on the hut. Complete moves the
 // operation to its separate reward object, as it does for GetRewardExtra.
 DC_ADDRESS(0x12d758, 0x90)
-LOC(414, 62)
+DC_LOC(414, 62)
 int TSeerHut::GetRewardType()
 {
     return m_reward.getRewardType();
@@ -2333,7 +2333,7 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
 VA(0x00573fd0, 0x91)
 DC_ADDRESS(0x12d8c0, 0x22)
 MAC_ADDRESS(0x16a588, 0x13c)  // MAC_ABSTRACTION_FROM(tokens1:c67872b5021d,99.0506): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
-LOC(526, 4)
+DC_LOC(526, 4)
 int TSeerHut::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
@@ -2572,7 +2572,7 @@ void TSeerHut::read(TAbstractFile* infile)
 VA(0x00574A90, 0x24A)
 DC_ADDRESS(0x12d8e4, 0x40)
 MAC_ADDRESS(0x16b01c, 0x27c)
-LOC(535, 4)
+DC_LOC(535, 4)
 void TSeerHut::load(TAbstractFile* infile, int saveVersion)
 {
     if (saveVersion < 28) {

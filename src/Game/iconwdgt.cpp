@@ -15,7 +15,7 @@
 
 
 DC_ADDRESS(0x0d92fc, 0x54)
-LOC(35, 7)
+DC_LOC(35, 7)
 iconWidget::iconWidget() : widget(0, 0, 0, 0, 0, 0)
 {
     Sprite = NULL;
@@ -30,7 +30,7 @@ VA_COMPGEN(0x004ea6f0, 0x21, SCALAR_DELETING_DTOR, iconWidget)
 VA(0x004ea720, 0x8C)
 DC_ADDRESS(0x0d9350, 0xa2)
 MAC_ADDRESS(0x10c3f0, 0xa8)
-LOC(63, 9)
+DC_LOC(63, 9)
 iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
                        int frame, int sequence, bool flipped,
                        unsigned backColor, int style)
@@ -47,7 +47,7 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
 // Complete removed widget's focusable field (DC +0x20); preserve the
 // source interface without writing that obsolete controller-state slot.
 DC_ADDRESS(0x0d93f4, 0x6e)
-LOC(75, 11)
+DC_LOC(75, 11)
 void iconWidget::initialize(int x, int y, int w, int h, int id,
     const char* image, int frame, int sequence, unsigned char flipped,
     unsigned int back_color, int style, unsigned char focusable)
@@ -64,7 +64,7 @@ void iconWidget::initialize(int x, int y, int w, int h, int id,
 VA(0x004ea7b0, 0x55)
 DC_ADDRESS(0x0d9464, 0x3e)
 MAC_ADDRESS(0x10c498, 0x7c)
-LOC(88, 4)
+DC_LOC(88, 4)
 iconWidget::~iconWidget()
 {
     if (Sprite)
@@ -82,7 +82,7 @@ iconWidget::~iconWidget()
 VA(0x004ea810, 0x2F4)
 DC_ADDRESS(0x0d94a4, 0x212)
 MAC_ADDRESS(0x10c514, 0x33c)  // vtable 0x63ec48 slot 2
-LOC(119, 134)
+DC_LOC(119, 134)
 int iconWidget::Main(message& msg)
 {
     if (m_sleepCount > 0) {
@@ -184,7 +184,7 @@ int iconWidget::Main(message& msg)
 // two-argument return body.
 DC_ADDRESS(0x0d96e4, 0x4)
 MAC_ADDRESS(0x10c870, 0x4)
-LOC(275, 2)
+DC_LOC(275, 2)  // DC stub
 void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -196,7 +196,7 @@ void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x004eab10, 0x5)
 DC_ADDRESS(0x0d96b8, 0x4)
 MAC_ADDRESS(0x10c850, 0x8)  // anchor-vtable (slot 13 of 0x63ec48)
-LOC(257, 2)
+DC_LOC(257, 2)  // DC stub
 bool iconWidget::handle_click(bool down_click, bool right_click)
 {
     return false;
@@ -205,7 +205,7 @@ bool iconWidget::handle_click(bool down_click, bool right_click)
 VA(0x004eab20, 0x7)
 DC_ADDRESS(0x0d96bc, 0x12)
 MAC_ADDRESS(0x10c858, 0xc)
-LOC(263, 2)
+DC_LOC(263, 2)
 int iconWidget::GetRealWidth() const
 {
     return Sprite->GetWidth();
@@ -214,7 +214,7 @@ int iconWidget::GetRealWidth() const
 VA(0x004eab30, 0x7)
 DC_ADDRESS(0x0d96d0, 0x12)
 MAC_ADDRESS(0x10c864, 0xc)
-LOC(269, 2)
+DC_LOC(269, 2)
 int iconWidget::GetRealHeight() const
 {
     return Sprite->GetHeight();
@@ -229,7 +229,7 @@ int iconWidget::GetRealHeight() const
 VA(0x004eab40, 0x4B0)
 DC_ADDRESS(0x0d96e8, 0x592)
 MAC_ADDRESS(0x10c874, 0x6ec)
-LOC(280, 154)
+DC_LOC(280, 154)
 void iconWidget::Draw() const
 {
     int drawX = x + parentWindow->x;
@@ -361,7 +361,7 @@ void iconWidget::Draw() const
 VA(0x004eaff0, 0x3E)
 DC_ADDRESS(0x0d9c7c, 0x28)
 MAC_ADDRESS(0x10cf60, 0x50)
-LOC(437, 5)
+DC_LOC(437, 5)
 void iconWidget::SetIconFrame(int newFrame)
 {
     Frame = newFrame % Sprite->GetNumFrames(seqId);
@@ -371,7 +371,7 @@ void iconWidget::SetIconFrame(int newFrame)
 // as Main's inlined WIDGET_SET_ICON_SEQUENCE arm does.
 DC_ADDRESS(0x0d9ca4, 0x8)
 MAC_ADDRESS(0x10cfb0, 0x10)
-LOC(444, 5)
+DC_LOC(444, 5)
 void iconWidget::SetIconSequence(int new_sequence)
 {
     seqId = new_sequence;
@@ -380,7 +380,7 @@ void iconWidget::SetIconSequence(int new_sequence)
 
 DC_ADDRESS(0x0d9cac, 0x32)
 MAC_ADDRESS(0x10cfc0, 0x60)
-LOC(452, 8)
+DC_LOC(452, 8)
 void iconWidget::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
@@ -392,7 +392,7 @@ void iconWidget::SetPalette(const char* palette_name)
 
 DC_ADDRESS(0x0d9ce0, 0x84)
 MAC_ADDRESS(0x10d020, 0x54)
-LOC(462, 5)
+DC_LOC(462, 5)
 void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 {
     ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
@@ -403,7 +403,7 @@ void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 VA(0x004eb030, 0x22)
 DC_ADDRESS(0x0d9d64, 0x2a)
 MAC_ADDRESS(0x10d074, 0x5c)
-LOC(470, 6)
+DC_LOC(470, 6)
 void iconWidget::SetSprite(const char* new_sprite)
 {
     if (Sprite)
@@ -414,7 +414,7 @@ void iconWidget::SetSprite(const char* new_sprite)
 VA(0x004eb060, 0x1EB)
 DC_ADDRESS(0x0d9d90, 0x158)
 MAC_ADDRESS(0x10d0d0, 0x210)
-LOC(478, 92)
+DC_LOC(478, 92)
 void iconWidget::NextRandomFrame()
 {
     if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
@@ -469,7 +469,7 @@ void iconWidget::NextRandomFrame()
 VA(0x004eb250, 0xED)
 DC_ADDRESS(0x0d9ee8, 0xac)
 MAC_ADDRESS(0x10d2e0, 0x190)
-LOC(572, 46)
+DC_LOC(572, 46)
 void iconWidget::NextRandomSiegeEngineFrame()
 {
     if (Frame + 1 < Sprite->GetNumFrames(seqId)) {

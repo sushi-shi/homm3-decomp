@@ -1030,7 +1030,7 @@ SIZE(army, 0x548);
 // source-line run.
 
 DC_ADDRESS(0x027c78, 0x24)
-LOC(718, 3)
+DC_LOC(718, 3)
 inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
@@ -1039,14 +1039,14 @@ inline bool army::can_cast_resurrect() const
     }
 
 DC_ADDRESS(0x0429c0, 0x34)
-LOC(724, 2)
+DC_LOC(724, 2)
 inline int army::GetMorale(unsigned char apply_limits) const
     {
         return apply_limits ? limit(-3, iMorale, 3) : iMorale;
     }
 
 DC_ADDRESS(0x0429f4, 0x34)
-LOC(730, 2)
+DC_LOC(730, 2)
 inline int army::GetLuck(unsigned char apply_limits) const
     {
         return apply_limits ? limit(-3, iLuck, 3) : iLuck;
@@ -1054,7 +1054,7 @@ inline int army::GetLuck(unsigned char apply_limits) const
 
 VA(0x00445cd0, 0x38)  // anchor-caller + exact header-inline body
 DC_ADDRESS(0x027c9c, 0x30)
-LOC(736, 9)
+DC_LOC(736, 9)
 inline int army::OffsetToFront(int direction) const
     {
         if (direction >= 0 && direction <= 2)
@@ -1069,7 +1069,7 @@ inline int army::OffsetToFront(int direction) const
     // clears target, value, possibleTargets and time in this order, leaving
     // expectedDamage intact.
 DC_ADDRESS(0x027ccc, 0x16)
-LOC(752, 5)
+DC_LOC(752, 5)
 inline void army::clear_AI_values()
     {
         AI_target = NULL;
@@ -1079,7 +1079,7 @@ inline void army::clear_AI_values()
     }
 
 DC_ADDRESS(0x04c9ec, 0x20)
-LOC(760, 2)
+DC_LOC(760, 2)
 inline bool army::NeedToTurn(int direction) const
     {
         return direction < COMBAT_DIRECTION_COUNT && (facing == 0) != (direction >= 3);
@@ -1089,49 +1089,49 @@ inline bool army::NeedToTurn(int direction) const
     // Native DC public ?Is@army@@QBA_NI@Z proves bool despite the debug
     // type record lowering that result to the unsigned-char primitive.
 DC_ADDRESS(0x027ce4, 0xe)
-LOC(765, 2)
+DC_LOC(765, 2)
 inline bool army::Is(unsigned attribute) const
     {
         return (sMonInfo.attributes & attribute) != 0;
     }
 
 DC_ADDRESS(0x027cf4, 0x8)
-LOC(770, 2)
+DC_LOC(770, 2)
 inline long army::get_AI_expected_damage() const
     {
         return AI_expected_damage;
     }
 
 DC_ADDRESS(0x027cfc, 0x8)
-LOC(775, 2)
+DC_LOC(775, 2)
 inline const army* army::get_AI_target() const
     {
         return AI_target;
     }
 
 DC_ADDRESS(0x027d04, 0x8)
-LOC(780, 2)
+DC_LOC(780, 2)
 inline long army::get_AI_target_value() const
     {
         return AI_target_value;
     }
 
 DC_ADDRESS(0x027d0c, 0x28)
-LOC(785, 2)
+DC_LOC(785, 2)
 inline long army::get_AI_target_time() const
     {
         return get_AI_target_time(GetSpeed());
     }
 
 DC_ADDRESS(0x027d34, 0x8)
-LOC(790, 2)
+DC_LOC(790, 2)
 inline long army::get_AI_possible_targets() const
     {
         return AI_possible_targets;
     }
 
 DC_ADDRESS(0x027d3c, 0x8)
-LOC(795, 2)
+DC_LOC(795, 2)
 inline int army::get_owning_side() const
     {
         return group;
@@ -1142,7 +1142,7 @@ inline int army::get_owning_side() const
 // so that call is a return after the if, not a conditional-expression arm.
 VA(0x00440140, 0x1F)  // anchor-callee + body identity, retail-only slot
 DC_ADDRESS(0x027d44, 0x30)
-LOC(800, 5)
+DC_LOC(800, 5)
 inline int army::get_controlling_side() const
     {
         if (spellInfluence[60])
@@ -1151,14 +1151,14 @@ inline int army::get_controlling_side() const
     }
 
 DC_ADDRESS(0x04ca0c, 0x20)
-LOC(810, 2)
+DC_LOC(810, 2)
 inline const char* army::GetName() const
     {
         return GetArmyName(armyType, numTroops);
     }
 
 DC_ADDRESS(0x04ca2c, 0x18)
-LOC(815, 2)
+DC_LOC(815, 2)
 inline const char* army::GetName(int count) const
     {
         return GetArmyName(armyType, count);
@@ -1173,14 +1173,14 @@ inline const char* army::GetName(int count) const
     // records (ai, spells, findpath, path, command, viewarmywindow) and to
     // Complete-only code.
 DC_ADDRESS(0x027d74, 0x12)
-LOC(820, 2)
+DC_LOC(820, 2)
 inline long army::get_spell_time(int spell) const
     {
         return spellInfluence[spell];
     }
 
 DC_ADDRESS(0x042a28, 0x12)
-LOC(825, 2)
+DC_LOC(825, 2)
 inline TSkillMastery army::get_spell_level(int spell) const
     {
         return TSkillMastery(spell_level[spell]);
@@ -1188,14 +1188,14 @@ inline TSkillMastery army::get_spell_level(int spell) const
 
     // Native DC public ?IsActive@army@@QBA_NXZ proves the bool result.
 DC_ADDRESS(0x027d88, 0x14)
-LOC(830, 2)
+DC_LOC(830, 2)
 inline bool army::IsActive() const
     {
         return armyType >= 0 && numTroops > 0;
     }
 
 DC_ADDRESS(0x158180, 0x20)
-LOC(835, 2)
+DC_LOC(835, 2)
 inline bool army::is_in_aura() const
     {
         return aura_sources.size() > 0;
@@ -1203,7 +1203,7 @@ inline bool army::is_in_aura() const
 
 VA(0x0041f380, 0x27)  // anchor-callee
 DC_ADDRESS(0x027d9c, 0x3a)
-LOC(840, 4)
+DC_LOC(840, 4)
 inline bool army::IsIncapacitated() const
     {
         return spellInfluence[62] || spellInfluence[70]
@@ -1211,7 +1211,7 @@ inline bool army::IsIncapacitated() const
     }
 
 DC_ADDRESS(0x027dd8, 0x44)
-LOC(847, 4)
+DC_LOC(847, 4)
 inline bool army::can_retaliate(const army& attacker) const
     {
         return !attacker.Is(creatureFreeAttack) && !spellInfluence[70]
@@ -1222,7 +1222,7 @@ inline bool army::can_retaliate(const army& attacker) const
 // Dreamcast's final Psychic/Magic Elemental pair with First Aid Tent and
 // Ammo Cart.
 DC_ADDRESS(0x027e1c, 0x54)
-LOC(855, 6)
+DC_LOC(855, 6)
 inline bool army::cannot_attack() const
     {
         return IsIncapacitated() || Is(creatureImmobilized)
@@ -1231,28 +1231,28 @@ inline bool army::cannot_attack() const
     }
 
 DC_ADDRESS(0x027e70, 0x1c)
-LOC(864, 2)
+DC_LOC(864, 2)
 inline long army::get_adjacent_hex(long direction) const
     {
         return get_adjacent_hex(gridIndex, direction);
     }
 
 DC_ADDRESS(0x04ca44, 0x1c)
-LOC(869, 2)
+DC_LOC(869, 2)
 inline long army::get_attack_direction(const army* enemy) const
     {
         return get_attack_direction(gridIndex, enemy);
     }
 
 DC_ADDRESS(0x04ca60, 0x1c)
-LOC(875, 2)
+DC_LOC(875, 2)
 inline bool army::LeavesNoBody() const
     {
         return Is(creatureSummoned | creatureSacrificed);
     }
 
 DC_ADDRESS(0x0872f4, 0xa)
-LOC(881, 2)
+DC_LOC(881, 2)
 inline bool army::is_in_area_highlight() const
     {
         return is_area_effect_target;

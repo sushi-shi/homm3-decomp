@@ -7,7 +7,7 @@
 #include "textresource.h"
 
 DC_ADDRESS(0x163808, 0x50)
-LOC(33, 2)
+DC_LOC(33, 2)
 TTextResource::TTextResource() : resource(NULL, RType_null), Data(NULL)
 {
 }
@@ -17,7 +17,7 @@ VA_COMPGEN(0x005bbb70, 0x21, SCALAR_DELETING_DTOR, TTextResource)
 VA(0x005bbba0, 0x227)
 DC_ADDRESS(0x163858, 0x14c)
 MAC_ADDRESS(0x1b0b70, 0x21c)
-LOC(38, 98)
+DC_LOC(38, 98)
 TTextResource::TTextResource(const char* name, int size, const char* data)
     : resource(name, RType_text)
 {
@@ -81,7 +81,7 @@ TTextResource::TTextResource(const char* name, int size, const char* data)
 VA(0x005bbdd0, 0x4D)
 DC_ADDRESS(0x1639a4, 0x46)
 MAC_ADDRESS(0x1b0d8c, 0x8c)
-LOC(143, 4)
+DC_LOC(143, 4)
 TTextResource::~TTextResource()
 {
     // Array delete for the character buffer.
@@ -97,7 +97,7 @@ unsigned int TTextResource::getSize() const
 }
 
 DC_ADDRESS(0x1639ec, 0x84)
-LOC(177, 2)
+DC_LOC(177, 2)
 TSpreadsheetResource::TSpreadsheetResource()
     : resource(NULL, RType_null), Data(NULL)
 {
@@ -108,7 +108,7 @@ VA_COMPGEN(0x005bbe40, 0x21, SCALAR_DELETING_DTOR, TSpreadsheetResource)
 VA(0x005bbe70, 0x2E6)
 DC_ADDRESS(0x163a70, 0x1c0)
 MAC_ADDRESS(0x1b0ea8, 0x270)
-LOC(182, 106)
+DC_LOC(182, 106)
 TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
                                             const char* data)
     : resource(name, RType_text)
@@ -187,7 +187,7 @@ unsigned int TSpreadsheetResource::getSize() const
 VA(0x005bc170, 0x7F)
 DC_ADDRESS(0x163c30, 0xc8)
 MAC_ADDRESS(0x1b1124, 0xe4)
-LOC(292, 7)
+DC_LOC(292, 7)
 TSpreadsheetResource::~TSpreadsheetResource()
 {
     for (TStringVector** it = Spreadsheet.begin(); it != Spreadsheet.end();

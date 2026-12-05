@@ -29,7 +29,7 @@ public:
     int status;
 
     DC_ADDRESS(0x15efd0, 0x4)
-    LOC(41, 1)
+    DC_LOC(41, 1)  // DC stub
     void SetStatus(short newStatus) { status = newStatus; }
 
     baseManager();

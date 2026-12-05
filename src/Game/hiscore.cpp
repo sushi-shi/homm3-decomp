@@ -240,7 +240,7 @@ public:
     // font::TColor where the Dreamcast constructor takes int.
     VA(0x004e96a0, 0x62)
     DC_ADDRESS(0x0d8d2c, 0xa0)
-    LOC(179, 4)
+    DC_LOC(179, 4)
     CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
         char* text, char* fontName, font::TColor color,
         font::EJustify justification, char* backgroundIcon, int backgroundFrame,
@@ -256,7 +256,7 @@ public:
     VA(0x004e9710, 0x2C)
     DC_ADDRESS(0x0d8dcc, 0x3c)
     MAC_ADDRESS(0x10c0dc, 0x34)
-    LOC(195, 27)
+    DC_LOC(195, 27)
     virtual int OnKeyPress(message* msg)
     {
         if (!focus)
@@ -268,7 +268,7 @@ public:
     // Shares CMPEdit's two edit-link bodies, which have the same offsets.
     DC_ADDRESS(0x0d8e08, 0x28)
     MAC_ADDRESS(0x10c110, 0x40)
-    LOC(225, 12)
+    DC_LOC(225, 12)
     virtual void OnNextEdit()
     {
         if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
@@ -277,7 +277,7 @@ public:
 
     DC_ADDRESS(0x0d8e30, 0x28)
     MAC_ADDRESS(0x10c150, 0x40)
-    LOC(239, 11)
+    DC_LOC(239, 11)
     virtual void OnPrevEdit()
     {
         if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
@@ -287,7 +287,7 @@ public:
     // Shares CMPEdit's forwarding body.
     DC_ADDRESS(0x0d8e58, 0x18)
     MAC_ADDRESS(0x10afb0, 0x20)
-    LOC(252, 5)
+    DC_LOC(252, 5)
     virtual void SetFocus(bool state)
     {
         textEntryWidget::SetFocus(state);
@@ -313,7 +313,7 @@ public:
     // Complete's CHeroWindowEx is four bytes wider, putting them at
     // +0x50/+0x54/+0x58.
     DC_ADDRESS(0x0d8ebc, 0x290)
-    LOC(293, 34)
+    DC_LOC(293, 34)
     CHSInputDlg(int maxChars1)
         : CHeroWindowEx(284, 194, 232, 212,
                         SAVEBACK | DROP_SHADOW)
@@ -359,7 +359,7 @@ public:
     VA(0x004e9740, 0x4E)
     DC_ADDRESS(0x0d914c, 0x44)
     MAC_ADDRESS(0x10af38, 0x78)
-    LOC(329, 3)
+    DC_LOC(329, 3)
     virtual ~CHSInputDlg()
     {
         delete_widgets();
@@ -368,7 +368,7 @@ public:
     VA(0x004e9790, 0x53)
     DC_ADDRESS(0x0d9190, 0x3c)
     MAC_ADDRESS(0x10c190, 0x90)
-    LOC(334, 20)
+    DC_LOC(334, 20)
     virtual int OnWidgetDeselect(int id, bool& bExitFlag)
     {
         if (id == OKAY_ID) {
@@ -386,7 +386,7 @@ public:
     // public is QAA_NXZ (bool); SH4 debug types expose the underlying byte as
     // unsigned char.
     DC_ADDRESS(0x0d91cc, 0x38)
-    LOC(357, 10)
+    DC_LOC(357, 10)
     bool OnOK()
     {
         if (field1->status & widget::WIDGET_ACTIVE) {
@@ -399,7 +399,7 @@ public:
     VA(0x004e97f0, 0x04)
     DC_ADDRESS(0x0d9204, 0x6)
     MAC_ADDRESS(0x10c228, 0x8)
-    LOC(369, 1)
+    DC_LOC(369, 1)
     virtual textWidget* GetRolloverWidget()
     {
         return rollover;
@@ -410,7 +410,7 @@ SIZE(CHSInputDlg, 0x5c);
 VA(0x004e8fb0, 0xBD)
 DC_ADDRESS(0x0d7a08, 0xc4)
 MAC_ADDRESS(0x10a668, 0xe4)
-LOC(615, 14)
+DC_LOC(615, 14)
 void highScoreManager::ResetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
@@ -434,7 +434,7 @@ void highScoreManager::ResetHighScores()
 VA(0x004e9070, 0x1C)
 DC_ADDRESS(0x0d7acc, 0x3a)
 MAC_ADDRESS(0x10a74c, 0x40)
-LOC(637, 3)
+DC_LOC(637, 3)
 highScoreManager::highScoreManager()
 {
     m_highScoreType = 1;
@@ -443,7 +443,7 @@ highScoreManager::highScoreManager()
 VA(0x004e9090, 0x07)
 DC_ADDRESS(0x0d7b08, 0x20)
 MAC_ADDRESS(0x10a78c, 0x48)
-LOC(648, 2)
+DC_LOC(648, 2)
 highScoreManager::~highScoreManager()
 {
 }
@@ -451,7 +451,7 @@ highScoreManager::~highScoreManager()
 VA(0x004e90a0, 0x66)
 DC_ADDRESS(0x0d7b28, 0x5e)
 MAC_ADDRESS(0x10a7d4, 0xa4)
-LOC(658, 44)
+DC_LOC(658, 44)
 int highScoreManager::Open(int newPriority)
 {
     char path[351];
@@ -470,7 +470,7 @@ int highScoreManager::Open(int newPriority)
 // Shares the empty close body.
 DC_ADDRESS(0x0d7b88, 0x44)
 MAC_ADDRESS(0x10a878, 0x4)
-LOC(711, 2)
+DC_LOC(711, 2)
 void highScoreManager::Close()
 {
 }
@@ -478,7 +478,7 @@ void highScoreManager::Close()
 // Shares the zero-return body.
 DC_ADDRESS(0x0d7bcc, 0x4)
 MAC_ADDRESS(0x10a87c, 0x8)
-LOC(721, 2)
+DC_LOC(721, 2)  // DC stub
 int highScoreManager::Main(message& msg)
 {
     return 0;
@@ -487,7 +487,7 @@ int highScoreManager::Main(message& msg)
 VA(0x004e9110, 0xC0)
 DC_ADDRESS(0x0d7bd0, 0x22)
 MAC_ADDRESS(0x10a884, 0x38)
-LOC(732, 4)
+DC_LOC(732, 4)
 void highScoreManager::ViewHiScore()
 {
     // Original local: high_score_window. DC733/734 retains this modal call.
@@ -503,7 +503,7 @@ void highScoreManager::ViewHiScore()
 // callers.
 DC_ADDRESS(0x0d7bf4, 0x46)
 MAC_ADDRESS(0x10a8bc, 0xc4)
-LOC(738, 28)
+DC_LOC(738, 28)
 void WriteHighScores()
 {
     char path[351];
@@ -525,7 +525,7 @@ void WriteHighScores()
 VA(0x004e91d0, 0x4CC)
 DC_ADDRESS(0x0d7c3c, 0x1d0)
 MAC_ADDRESS(0x10a980, 0x5b8)
-LOC(772, 54)
+DC_LOC(772, 54)
 int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     int iDiffRating, int iHighScoreType, const char* cLand)
 {
@@ -583,7 +583,7 @@ VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
 VA(0x004e9830, 0x48)
 DC_ADDRESS(0x0d7e0c, 0x2e)
 MAC_ADDRESS(0x10afd0, 0x54)
-LOC(837, 12)
+DC_LOC(837, 12)
 int highScoreManager::GetMonType(int iScore, int iScoreType)
 {
     if (!iScoreType)
@@ -614,7 +614,7 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 VA(0x004e9880, 0x506)
 DC_ADDRESS(0x0d7e3c, 0x5c4)
 MAC_ADDRESS(0x10b084, 0x684)  // vtable/global/widget/resource xrefs
-LOC(858, 72)
+DC_LOC(858, 72)
 THighScoreWindow::THighScoreWindow()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -689,7 +689,7 @@ THighScoreWindow::THighScoreWindow()
 // helper at DC734; inlined.
 DC_ADDRESS(0x0d8400, 0x22)
 MAC_ADDRESS(0x10b708, 0x44)
-LOC(940, 5)
+DC_LOC(940, 5)
 void THighScoreWindow::DoModal()
 {
     Update();
@@ -702,7 +702,7 @@ VA_COMPGEN(0x004e9d90, 0x21, SCALAR_DELETING_DTOR, THighScoreWindow)
 VA(0x004e9dc0, 0x81)
 DC_ADDRESS(0x0d8424, 0x76)
 MAC_ADDRESS(0x10b74c, 0xd4)
-LOC(953, 7)
+DC_LOC(953, 7)
 THighScoreWindow::~THighScoreWindow()
 {
     ResourceManager::Dispose(hiScoreBack[1]);
@@ -719,7 +719,7 @@ THighScoreWindow::~THighScoreWindow()
 VA(0x004e9e50, 0x372)
 DC_ADDRESS(0x0d849c, 0x3ac)
 MAC_ADDRESS(0x10b820, 0x474)
-LOC(969, 42)
+DC_LOC(969, 42)
 void THighScoreWindow::Update()
 {
     GetWidget(STANDARD_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
@@ -824,7 +824,7 @@ void THighScoreWindow::Update()
 // rows, replacing the Dreamcast port's separate hide and five-row show loops.
 DC_ADDRESS(0x0d8848, 0x126)
 MAC_ADDRESS(0x10bc94, 0xe8)
-LOC(1014, 18)
+DC_LOC(1014, 18)
 static void UpdateCreatures()
 {
     for (int row = 0; row < 11; ++row) {
@@ -843,7 +843,7 @@ static void UpdateCreatures()
 VA(0x004ea1d0, 0x458)
 DC_ADDRESS(0x0d8970, 0x3a4)
 MAC_ADDRESS(0x10bd7c, 0x300)
-LOC(1034, 151)
+DC_LOC(1034, 151)
 static int HighScoreWindowHandler(message& msg)
 {
     bool endDialog = false;

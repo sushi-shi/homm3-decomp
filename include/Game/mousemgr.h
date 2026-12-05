@@ -95,31 +95,31 @@ public:
     // DC MouseMgr.h:189-200 (Enable/Disable) returns DisableCount without
     // mutating it in this build. SetPointer discards both results.
     DC_ADDRESS(0x01f0d0, 0xe)
-    LOC(189, 6)
+    DC_LOC(189, 6)
     int Enable() { return DisableCount; }
 
     DC_ADDRESS(0x01f0e0, 0xe)
-    LOC(197, 4)
+    DC_LOC(197, 4)
     int Disable() { return DisableCount; }
 
 private:
 
     // DC MouseMgr.h:204/205: header-inline busy test.
     DC_ADDRESS(0x0ff774, 0xc)
-    LOC(204, 2)
+    DC_LOC(204, 2)
     bool isBusy() const { return Busy != 0; }
 
 public:
 
     DC_ADDRESS(0x01f0f0, 0xe)
-    LOC(210, 3)
+    DC_LOC(210, 3)
     int GetFrame() const
     {
         return Frame;
     }
 
     DC_ADDRESS(0x0e6eb4, 0x6)
-    LOC(215, 2)
+    DC_LOC(215, 2)
     EPointerSet GetSet() const
     {
         return Set;
@@ -128,7 +128,7 @@ public:
     // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
     // helper (the iHideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
     DC_ADDRESS(0x038064, 0xa)
-    LOC(221, 2)
+    DC_LOC(221, 2)
     bool IsVis() const { return iHideCount == 0; }
 
 private:

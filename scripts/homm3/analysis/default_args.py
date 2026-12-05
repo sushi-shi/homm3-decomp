@@ -659,7 +659,7 @@ def claims(lines: list[str], line: int) -> dict:
     index = line - 1
     while 0 <= index < len(lines) and (take(lines[index].strip())
                                        or LOC_LINE_RE.match(lines[index])):
-        index += 1  # LOC(line, size) is evidence inside the block, not a claim
+        index += 1  # DC_LOC(line, size) is evidence inside the block, not a claim
     index = line - 2
     while 0 <= index < len(lines):
         text = lines[index].strip()

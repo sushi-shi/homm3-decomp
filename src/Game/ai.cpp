@@ -33,7 +33,7 @@
 VA(0x0041e190, 0x2A8)
 DC_ADDRESS(0x023450, 0x2fe)
 MAC_ADDRESS(0x01f2b4, 0x3b0)  // order-map(DC ai.obj head) + anchor-callee find_AI_targets // MAC_ABSTRACTION_FROM(tokens1:faad412b5038,97.9873): IsIncapacitated now reads durations through get_spell_time; native Mac 0x1f38c expands spell slots 62/70/74.
-LOC(43, 64)
+DC_LOC(43, 64)
 int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int average_damage)
 {
     long bestValue = 0;
@@ -104,7 +104,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
 VA(0x0041e440, 0x129)
 DC_ADDRESS(0x023750, 0x14c)
 MAC_ADDRESS(0x01f664, 0x210)
-LOC(113, 45)
+DC_LOC(113, 45)
 bool combatManager::failed_siege()
 {
     DATA(0x0063abc0) static const TWallTargetId walls[4] = {
@@ -226,7 +226,7 @@ bool combatManager::failed_siege()
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
-LOC(162, 167)
+DC_LOC(162, 167)
 bool combatManager::AICheckRetreat()
 {
     // Native NB11 records these scalar/array declarations outside S_BLOCK32.
@@ -375,7 +375,7 @@ bool combatManager::AICheckRetreat()
 VA(0x0041eac0, 0xB8)
 DC_ADDRESS(0x023f2c, 0xe0)
 MAC_ADDRESS(0x020058, 0x128)
-LOC(339, 18)
+DC_LOC(339, 18)
 long combatManager::get_total_combat_value(long side, long lowest_attack, long lowest_defense, bool include_cripples) const
 {
     long total = 0;
@@ -399,7 +399,7 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
 VA(0x0041eda0, 0xFD)
 DC_ADDRESS(0x02400c, 0xd8)
 MAC_ADDRESS(0x020180, 0x114)
-LOC(365, 24)
+DC_LOC(365, 24)
 static long get_area_attack_value(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
 {
     std::vector<army*> targets;
@@ -423,7 +423,7 @@ static long get_area_attack_value(const army& current_army, long hex, long our_g
 VA(0x0041eb80, 0x220)
 DC_ADDRESS(0x0240e4, 0x1b8)
 MAC_ADDRESS(0x020318, 0x2ac)
-LOC(397, 71)
+DC_LOC(397, 71)
 long combatManager::choose_shooter_target(const army* current_army, type_AI_combat_parameters& data, long& best_value) const
 {
     long bestTarget = -1;
@@ -484,7 +484,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
 VA(0x0041eea0, 0x1B9)
 DC_ADDRESS(0x02429c, 0x28e)
 MAC_ADDRESS(0x0205c4, 0x3cc)
-LOC(475, 72)
+DC_LOC(475, 72)
 bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_combat_parameters& estimate)
 {
     DATA(0x0063abd0) static const TWallTargetId walls[4] = {
@@ -551,7 +551,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
 VA(0x0041f060, 0xD1)
 DC_ADDRESS(0x02452c, 0xd8)
 MAC_ADDRESS(0x020990, 0x124)
-LOC(558, 31)
+DC_LOC(558, 31)
 void combatManager::choose_shooter_action(const army* current_army, bool simulated, long side)
 {
     long bestValue = 0;
@@ -597,7 +597,7 @@ struct func_moves_before {
 // the two disabled counters is the retail test.
 DC_ADDRESS(0x024604, 0x90)
 MAC_ADDRESS(0x020ab4, 0xe0)
-LOC(610, 15)
+DC_LOC(610, 15)
 static long get_move_order(const army* current_army)
 {
     if (current_army->armyType == eCreatureFirstAidTent
@@ -617,7 +617,7 @@ static long get_move_order(const army* current_army)
 VA(0x0041f140, 0x23F)
 DC_ADDRESS(0x024694, 0x21e)
 MAC_ADDRESS(0x020b94, 0x2b4)
-LOC(633, 55)
+DC_LOC(633, 55)
 void combatManager::find_move_order(std::vector<army*>* result)
 {
     std::vector<army*> order;
@@ -661,7 +661,7 @@ void combatManager::find_move_order(std::vector<army*>* result)
 // in get_attack_change below.
 DC_ADDRESS(0x0248b4, 0x180)
 MAC_ADDRESS(0x020e48, 0x14c)
-LOC(696, 24)
+DC_LOC(696, 24)
 static long get_attack_value(const army* current_army, const army* enemy,
                            long enemy_hit_points, type_AI_combat_parameters& data)
 {
@@ -683,7 +683,7 @@ static long get_attack_value(const army* current_army, const army* enemy,
 VA(0x0041f3b0, 0x1C2)
 DC_ADDRESS(0x024a34, 0x12e)
 MAC_ADDRESS(0x020f94, 0x15c)
-LOC(731, 41)
+DC_LOC(731, 41)
 long combatManager::get_attack_change(const army* current_army, const army* enemy, type_AI_combat_parameters& data)
 {
     if (enemy->get_spell_time(eSpellStone) || enemy->retaliationCount == 0)
@@ -718,7 +718,7 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
 VA(0x0041f580, 0x304)
 DC_ADDRESS(0x024b64, 0x2f8)
 MAC_ADDRESS(0x0210f0, 0x3cc)
-LOC(779, 112)
+DC_LOC(779, 112)
 bool combatManager::move_toward(const army* current_army, long target_hex, const long* enemy_attacks, bool consider_waiting)
 {
     if (!current_army->get_spell_time(eSpellBind) && current_army->GetSpeed()) {
@@ -814,7 +814,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
 VA(0x0041f890, 0x8F)
 DC_ADDRESS(0x024e5c, 0x98)
 MAC_ADDRESS(0x0214bc, 0xd8)
-LOC(897, 18)
+DC_LOC(897, 18)
 bool combatManager::can_cast_spells(long side, bool hero_spell) const
 {
     if (!hero_spell && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS)
@@ -836,7 +836,7 @@ bool combatManager::can_cast_spells(long side, bool hero_spell) const
 VA(0x0041f920, 0x234)
 DC_ADDRESS(0x024ef4, 0x1ec)
 MAC_ADDRESS(0x021594, 0x254)
-LOC(926, 67)
+DC_LOC(926, 67)
 long combatManager::get_area_effect(long side, const army* our_army, long marked_enemies, const type_AI_combat_parameters& estimate) const
 {
     long total = 0;
@@ -888,7 +888,7 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
 
 DC_ADDRESS(0x0250e0, 0x42)
 MAC_ADDRESS(0x0217e8, 0x78)
-LOC(1000, 7)
+DC_LOC(1000, 7)
 static long get_enemy_attack_limit(const army* our_army,
                                 const type_AI_combat_parameters& estimate)
 {
@@ -901,7 +901,7 @@ static long get_enemy_attack_limit(const army* our_army,
 VA(0x0041fb60, 0x1F6)
 DC_ADDRESS(0x025124, 0x1e4)
 MAC_ADDRESS(0x021860, 0x23c)
-LOC(1014, 73)
+DC_LOC(1014, 73)
 void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attacks, long marked_enemies, const type_AI_combat_parameters& estimate) const
 {
     long enemySide = estimate.get_enemy_group();
@@ -975,7 +975,7 @@ static void find_attack_hexes(const army* ourArmy, long targetHex, long start,
 // a reference in DC CodeView.
 DC_ADDRESS(0x0253a8, 0xa4)
 MAC_ADDRESS(0x021bc0, 0x100)
-LOC(1121, 22)
+DC_LOC(1121, 22)
 static void find_attack_hexes(const army* our_army, const army* enemy, const searchArray* search_array, std::vector<long>& result)
 {
     result.clear();
@@ -1007,7 +1007,7 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
 VA(0x0041fd60, 0x2F6)
 DC_ADDRESS(0x02544c, 0x254)
 MAC_ADDRESS(0x021cc0, 0x27c)  // anchor-callee
-LOC(1152, 82)
+DC_LOC(1152, 82)
 void combatManager::mark_multiheaded_enemy(const army* our_army, const army* enemy, long* enemy_attacks, long limit_value, searchArray* search_array, const type_AI_combat_parameters& estimate) const
 {
     const army* other = Armies[estimate.get_group()];
@@ -1061,7 +1061,7 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
 VA(0x00420060, 0x1FB)
 DC_ADDRESS(0x025308, 0x9e)
 MAC_ADDRESS(0x021a9c, 0x124)
-LOC(1097, 16)
+DC_LOC(1097, 16)
 static void find_attack_hexes(const army* ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray* currentSearchArray, std::vector<long>* result)
 {
     for (long direction = start; direction < stop; direction++) {
@@ -1080,7 +1080,7 @@ static void find_attack_hexes(const army* ourArmy, long targetHex, long start, l
 VA(0x00420260, 0x368)
 DC_ADDRESS(0x0256a0, 0x2f8)
 MAC_ADDRESS(0x021fc0, 0x424)
-LOC(1241, 104)
+DC_LOC(1241, 104)
 void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks, long& dangerous_enemies, const type_AI_combat_parameters& estimate) const
 {
     long side = estimate.get_group();
@@ -1168,7 +1168,7 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
 VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
 MAC_ADDRESS(0x0223e4, 0x1ec)  // linkorder
-LOC(1357, 80)
+DC_LOC(1357, 80)
 bool combatManager::choose_defense_hex(const army* currentArmy, const army* client, long* bestHex, long* openHexes, searchArray* currentSearchArray)
 {
     long bestTravelTime;
@@ -1226,7 +1226,7 @@ bool combatManager::choose_defense_hex(const army* currentArmy, const army* clie
 VA(0x00420760, 0x187)
 DC_ADDRESS(0x025b0c, 0x174)
 MAC_ADDRESS(0x0225d0, 0x1ac)
-LOC(1445, 61)
+DC_LOC(1445, 61)
 bool combatManager::attempt_shooter_defense(const army* currentArmy, searchArray* currentSearchArray, const type_AI_combat_parameters* estimate)
 {
     long hex;
@@ -1281,7 +1281,7 @@ bool combatManager::attempt_shooter_defense(const army* currentArmy, searchArray
 VA(0x004208f0, 0x184)
 DC_ADDRESS(0x025c80, 0x178)
 MAC_ADDRESS(0x02277c, 0x248)
-LOC(1513, 51)
+DC_LOC(1513, 51)
 bool combatManager::choose_to_run(const army* our_army, const long* enemy_attacks, const searchArray* search_array)
 {
     if (gpGame->sSetup.difficulty < 2
@@ -1339,7 +1339,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
 VA(0x00420a80, 0x264)
 DC_ADDRESS(0x025df8, 0x214)
 MAC_ADDRESS(0x0229c4, 0x28c)
-LOC(1572, 55)
+DC_LOC(1572, 55)
 bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 {
     long totalValue[NUM_SIDES];
@@ -1410,7 +1410,7 @@ VA_COMPGEN(0x00420cf0, 0x26, IMPLICIT_DTOR, type_spellvalue)
 VA(0x00420d20, 0x1D5)
 DC_ADDRESS(0x02600c, 0x132)
 MAC_ADDRESS(0x022cb8, 0x1ac)  // anchor-callee
-LOC(1635, 51)
+DC_LOC(1635, 51)
 bool combatManager::choose_creature_spell(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
     // Dreamcast calls get_group again in the loop; Complete caches the side
@@ -1513,7 +1513,7 @@ bool combatManager::chooseFaerieDragonSpellTarget(
 VA(0x00421000, 0x275)
 DC_ADDRESS(0x026140, 0x324)
 MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
-LOC(1694, 93)
+DC_LOC(1694, 93)
 bool combatManager::choose_resurrect_action(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
     long bestTargetHex = -1;  // Original: best_target_hex.
@@ -1587,7 +1587,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
 VA(0x00421280, 0x166)
 DC_ADDRESS(0x026464, 0x96)
 MAC_ADDRESS(0x023278, 0x148)
-LOC(1794, 22)
+DC_LOC(1794, 22)
 bool combatManager::choose_spell_action(const army* currentArmy, long* bestValue, type_AI_combat_parameters* estimate)
 {
     if (InPlacementPhase)
@@ -1624,7 +1624,7 @@ bool combatManager::choose_spell_action(const army* currentArmy, long* bestValue
 VA(0x004213f0, 0xF5)
 DC_ADDRESS(0x0264fc, 0x102)
 MAC_ADDRESS(0x0233c0, 0x160)
-LOC(1822, 36)
+DC_LOC(1822, 36)
 bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
 {
     DATA(0x0063abe0) static const TWallSection walls[5] = {
@@ -1660,7 +1660,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
 VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)
 MAC_ADDRESS(0x023520, 0xdc)
-LOC(1866, 22)
+DC_LOC(1866, 22)
 void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
 {
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
@@ -1740,7 +1740,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 VA(0x00421680, 0x8F9)
 DC_ADDRESS(0x0266d4, 0x80c)
 MAC_ADDRESS(0x023724, 0xbb0)  // linkorder
-LOC(1896, 256)
+DC_LOC(1896, 256)
 bool combatManager::choose_melee_target(const army* current_army, bool teleport, long& action_value, type_AI_combat_parameters& estimate)
 {
     long enemyAttacks[COMBAT_GRID_CELLS];
@@ -1957,7 +1957,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 VA(0x00421f80, 0xD5)
 DC_ADDRESS(0x026ee0, 0xc6)
 MAC_ADDRESS(0x0242d4, 0x124)
-LOC(2159, 22)
+DC_LOC(2159, 22)
 long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, long side)
 {
     type_AI_combat_parameters data(this, side);
@@ -1980,7 +1980,7 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
 VA(0x00422060, 0x18E)
 DC_ADDRESS(0x026fa8, 0x18e)
 MAC_ADDRESS(0x0243f8, 0x1ec)
-LOC(2187, 79)
+DC_LOC(2187, 79)
 void combatManager::place_shooter(const army* current_army)
 {
     long bestHex;
@@ -2049,7 +2049,7 @@ void combatManager::place_shooter(const army* current_army)
 VA(0x004221f0, 0xD0)
 DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee
-LOC(2272, 37)
+DC_LOC(2272, 37)
 void combatManager::DoCompAI(int whichGroup)
 {
     m_selectorArmy = NULL;
@@ -2091,7 +2091,7 @@ void combatManager::DoCompAI(int whichGroup)
 VA(0x004222c0, 0x175)
 DC_ADDRESS(0x027200, 0x116)
 MAC_ADDRESS(0x0246f4, 0x1f0)
-LOC(2313, 51)
+DC_LOC(2313, 51)
 void combatManager::berserk_attack(army* current_army, const army* target)
 {
     current_army->groupToAttack = target->group;
@@ -2133,7 +2133,7 @@ void combatManager::berserk_attack(army* current_army, const army* target)
 VA(0x00422440, 0x99)
 DC_ADDRESS(0x027318, 0xc0)
 MAC_ADDRESS(0x0248e4, 0x120)
-LOC(2372, 18)
+DC_LOC(2372, 18)
 long combatManager::compute_fire_shield_damage(long damage, const army* attacker, const army* target, long target_hits) const
 {
     if (!target->get_spell_time(eSpellFireShield)
@@ -2154,7 +2154,7 @@ long combatManager::compute_fire_shield_damage(long damage, const army* attacker
 // breath_attack, before computing fire-shield retaliation.
 DC_ADDRESS(0x0273d8, 0x92)
 MAC_ADDRESS(0x024a04, 0xc4)
-LOC(2397, 29)
+DC_LOC(2397, 29)
 static void simulate_simple_attack(army* current_army, army* target,
                                    long distance, unsigned char ranged,
                                    unsigned char breath_attack)
@@ -2177,7 +2177,7 @@ static void simulate_simple_attack(army* current_army, army* target,
 VA(0x004224e0, 0x2B4)
 DC_ADDRESS(0x02746c, 0x17c)
 MAC_ADDRESS(0x024ac8, 0x1f0)
-LOC(2433, 51)
+DC_LOC(2433, 51)
 void combatManager::simulate_melee_attack(army* current_army, long hex,
                                           army* target, long enemy_hex,
                                           long our_group)
@@ -2227,7 +2227,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
 VA(0x004227a0, 0xDB)
 DC_ADDRESS(0x0275e8, 0xb0)
 MAC_ADDRESS(0x024cb8, 0x140)
-LOC(2490, 21)
+DC_LOC(2490, 21)
 void combatManager::simulate_melee_attack(army* current_army, army* target,
                                           long our_group)
 {
@@ -2252,7 +2252,7 @@ void combatManager::simulate_melee_attack(army* current_army, army* target,
 VA(0x00422880, 0x1B5)
 DC_ADDRESS(0x027698, 0x15c)
 MAC_ADDRESS(0x024df8, 0x22c) // MAC_ABSTRACTION_FROM(tokens1:bd8843fe9317,99.6403): IsIncapacitated now reads durations through get_spell_time; native Mac 0x24e4c expands spell slots 62/70/74.
-LOC(2516, 62)
+DC_LOC(2516, 62)
 long combatManager::simulate_actions(std::vector<army*>& list, long i,
                                      long our_group)
 {
@@ -2298,7 +2298,7 @@ long combatManager::simulate_actions(std::vector<army*>& list, long i,
 VA(0x00422a40, 0xD8)
 DC_ADDRESS(0x0277f4, 0x92)
 MAC_ADDRESS(0x025024, 0xdc)
-LOC(2584, 15)
+DC_LOC(2584, 15)
 void combatManager::simulate_combat(long our_group, unsigned char checking_surrender)
 {
     std::vector<army*> order;
@@ -2327,7 +2327,7 @@ void combatManager::simulate_combat(long our_group, unsigned char checking_surre
 VA(0x00422b20, 0x278)
 DC_ADDRESS(0x027888, 0x28e)
 MAC_ADDRESS(0x025100, 0x2d4)  // anchor-caller(choose_shooter_action/choose_melee_action) + anchor-callee(SeedCombatPosition)
-LOC(2608, 86)
+DC_LOC(2608, 86)
 void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
                                     unsigned char meleeOnly,
                                     const type_AI_combat_parameters* data,
@@ -2406,7 +2406,7 @@ void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
 VA(0x00422da0, 0x1AD)
 DC_ADDRESS(0x027b18, 0x15c)
 MAC_ADDRESS(0x0253d4, 0x170)
-LOC(2699, 21)
+DC_LOC(2699, 21)
 bool combatManager::DoSpellAI()
 {
     giNextAction = 0;
@@ -2452,7 +2452,7 @@ VA_COMPGEN(0x004237c0, 0x5E, STD_UNGUARDED_INSERT, army_ptr_func_moves_before)
 
 VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
 DC_ADDRESS(0x028024, 0x2a)
-LOC(597, 5)
+DC_LOC(597, 5)
 unsigned char func_moves_before::operator()(const army* first, const army* second)
 {
     if (first->expected_move_order > second->expected_move_order)

@@ -1,7 +1,7 @@
 /* va.h - the annotation contract, v2 (port plan P0.2; homm2-decomp
  * vocabulary adopted per the delink lessons, decision log 2026-08-04).
  *
- * Two arms. Under clang (analysis/clangd only) VA, DC_ADDRESS, LOC, MAC_ADDRESS and DATA
+ * Two arms. Under clang (analysis/clangd only) VA, DC_ADDRESS, DC_LOC, MAC_ADDRESS and DATA
  * become real annotate attributes so libclang can read them off the AST;
  * under VC6 and CodeWarrior (the matching compilers) every macro expands to
  * nothing - EXCEPT DATA_COMPGEN, which expands to its value argument in BOTH
@@ -58,7 +58,7 @@
  *                                  Verified against embedded debug symbols;
  *                                  not a Windows address or byte-match claim.
  *                                  Repeat for retained template emissions.
- *   LOC(line, size)                the Dreamcast function's source position:
+ *   DC_LOC(line, size)                the Dreamcast function's source position:
  *                                  `line` is its procedure boundary line in
  *                                  its owning source file (the first line row
  *                                  at the procedure's address), `size` is the
@@ -84,7 +84,7 @@
  *   MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
  *                                  compiler-generated Mac body; below the
  *                                  VA_COMPGEN it pairs with, same kind/owner
- * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT order, then LOC last,
+ * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT order, then DC_LOC last,
  * one macro per line.
  * Leave a blank line before the block's evidence comments (or its first
  * macro when there are no comments), keeping comments attached to the block.
@@ -127,7 +127,7 @@
 #define VA_COMPGEN_AT(image, addr, size, kind, owner)
 #define DC_ADDRESS(offset, size) \
     __attribute__((annotate("dc:" #offset " size:" #size)))
-#define LOC(line, size) \
+#define DC_LOC(line, size) \
     __attribute__((annotate("loc:" #line " size:" #size)))
 #define MAC_ADDRESS(offset, size) \
     __attribute__((annotate("mac:" #offset " size:" #size)))
@@ -147,7 +147,7 @@
 #define VA_COMPGEN(addr, size, kind, owner)
 #define VA_COMPGEN_AT(image, addr, size, kind, owner)
 #define DC_ADDRESS(offset, size)
-#define LOC(line, size)
+#define DC_LOC(line, size)
 #define MAC_ADDRESS(offset, size)
 #define MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
 #define DATA(addr)

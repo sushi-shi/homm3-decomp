@@ -39,7 +39,7 @@
 VA(0x0046b610, 0x570)
 DC_ADDRESS(0x064a84, 0x468)
 MAC_ADDRESS(0x07765c, 0x894)
-LOC(44, 73)
+DC_LOC(44, 73)
 type_combat_sub_window::type_combat_sub_window(
     heroWindow* parent, const char* background_sprite_name)
     : TSubWindow(0, 556, 800, 44, parent)
@@ -129,7 +129,7 @@ VA_COMPGEN(0x0046bb80, 0x21, SCALAR_DELETING_DTOR, type_combat_sub_window)
 VA(0x0046bbb0, 0x78)
 DC_ADDRESS(0x064eec, 0x74)
 MAC_ADDRESS(0x077ef0, 0xcc)
-LOC(122, 11)
+DC_LOC(122, 11)
 type_combat_sub_window::~type_combat_sub_window()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -159,13 +159,13 @@ type_combat_sub_window::~type_combat_sub_window()
 // DC136/140 and their retained publics prove these empty virtual methods;
 // keep the bodies and original long arguments (JJ).
 DC_ADDRESS(0x064f60, 0x4)
-LOC(136, 2)
+DC_LOC(136, 2)  // DC stub
 void type_combat_sub_window::set_rollover(const char*)
 {
 }
 
 DC_ADDRESS(0x064f64, 0x4)
-LOC(140, 2)
+DC_LOC(140, 2)  // DC stub
 void type_combat_sub_window::set_rollover_buttons(long, long)
 {
 }
@@ -173,7 +173,7 @@ void type_combat_sub_window::set_rollover_buttons(long, long)
 VA(0x0046bc30, 0x26D)
 DC_ADDRESS(0x064fcc, 0x278)
 MAC_ADDRESS(0x0780a0, 0x3f8)
-LOC(177, 38)
+DC_LOC(177, 38)
 TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     : type_combat_sub_window(parent, "cbar.pcx")
 {
@@ -222,14 +222,14 @@ VA_COMPGEN(0x0046bea0, 0x21, SCALAR_DELETING_DTOR, TCombatControlSubWindow)
 VA(0x0046bed0, 0x78)
 DC_ADDRESS(0x065244, 0x2c)
 MAC_ADDRESS(0x07851c, 0x60)
-LOC(222, 2)
+DC_LOC(222, 2)
 TCombatControlSubWindow::~TCombatControlSubWindow()
 {
 }
 
 // DC227..246 retains an empty derived override with the same JJ ABI.
 DC_ADDRESS(0x065270, 0x4)
-LOC(227, 20)
+DC_LOC(227, 20)  // DC stub
 void TCombatControlSubWindow::set_rollover_buttons(long, long)
 {
 }
@@ -237,7 +237,7 @@ void TCombatControlSubWindow::set_rollover_buttons(long, long)
 VA(0x0046bf50, 0x32)
 DC_ADDRESS(0x065274, 0x24)
 MAC_ADDRESS(0x078580, 0x5c)  // vtable 0x63d420 slot 1 + rollover widget at +0x34
-LOC(249, 5)
+DC_LOC(249, 5)
 void TCombatControlSubWindow::set_rollover(const char* new_text)
 {
     m_rolloverWidget->SetText(new_text);
@@ -248,7 +248,7 @@ void TCombatControlSubWindow::set_rollover(const char* new_text)
 VA(0x0046bf90, 0xB2)
 DC_ADDRESS(0x064f68, 0x64)
 MAC_ADDRESS(0x077fc4, 0xdc)
-LOC(148, 21)
+DC_LOC(148, 21)
 void type_combat_sub_window::DisableAllButtons()
 {
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
@@ -274,7 +274,7 @@ void type_combat_sub_window::DisableAllButtons()
 // canonical source call stay.
 DC_ADDRESS(0x065298, 0x10)
 MAC_ADDRESS(0x0785dc, 0x20)
-LOC(261, 12)
+DC_LOC(261, 12)
 void TCombatControlSubWindow::DisableAllButtons()
 {
     type_combat_sub_window::DisableAllButtons();
@@ -286,7 +286,7 @@ void TCombatControlSubWindow::DisableAllButtons()
 VA(0x0046c050, 0x18C)
 DC_ADDRESS(0x0652a8, 0x1a4)
 MAC_ADDRESS(0x0785fc, 0x2d8)
-LOC(282, 27)
+DC_LOC(282, 27)
 TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     : type_combat_sub_window(parent, "CoPlacbr.pcx")
 {
@@ -324,7 +324,7 @@ VA_COMPGEN(0x0046c1e0, 0x21, SCALAR_DELETING_DTOR, TCombatPlacementSubWindow)
 VA(0x0046c210, 0x78)
 DC_ADDRESS(0x06544c, 0x2c)
 MAC_ADDRESS(0x0788d4, 0x60)
-LOC(317, 2)
+DC_LOC(317, 2)
 TCombatPlacementSubWindow::~TCombatPlacementSubWindow()
 {
 }
@@ -332,7 +332,7 @@ TCombatPlacementSubWindow::~TCombatPlacementSubWindow()
 VA(0x0046c290, 0xD6)
 DC_ADDRESS(0x065478, 0x28)
 MAC_ADDRESS(0x078934, 0x50)
-LOC(327, 8)
+DC_LOC(327, 8)
 void TCombatPlacementSubWindow::DisableAllButtons()
 {
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
@@ -345,7 +345,7 @@ void TCombatPlacementSubWindow::DisableAllButtons()
 VA(0x0046c370, 0x7FC)
 DC_ADDRESS(0x0654a0, 0x638)
 MAC_ADDRESS(0x078984, 0xd0c)
-LOC(343, 54)
+DC_LOC(343, 54)
 TCombatHeroSubWindow::TCombatHeroSubWindow(
     int x, int y, int w, int h, heroWindow* parent)
     : TSubWindow(x, y, w, h, parent)
@@ -436,7 +436,7 @@ VA_COMPGEN(0x0046cb70, 0x21, SCALAR_DELETING_DTOR, TCombatHeroSubWindow)
 VA(0x0046cba0, 0x6B)
 DC_ADDRESS(0x065ad8, 0x68)
 MAC_ADDRESS(0x079690, 0xb0)
-LOC(407, 11)
+DC_LOC(407, 11)
 TCombatHeroSubWindow::~TCombatHeroSubWindow()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -449,7 +449,7 @@ TCombatHeroSubWindow::~TCombatHeroSubWindow()
 VA(0x0046cc10, 0x1D7)
 DC_ADDRESS(0x065b40, 0x144)
 MAC_ADDRESS(0x079740, 0x29c)
-LOC(428, 31)
+DC_LOC(428, 31)
 void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
                                   bool on_cursed_ground)
 {
@@ -481,7 +481,7 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
 VA(0x0046cdf0, 0x74)
 DC_ADDRESS(0x065c84, 0x74)
 MAC_ADDRESS(0x0799dc, 0xd0)
-LOC(472, 39)
+DC_LOC(472, 39)
 void TCombatHeroSubWindow::Show()
 {
     if (!m_shown) {
@@ -504,7 +504,7 @@ void TCombatHeroSubWindow::Show()
 VA(0x0046ce70, 0x3A)
 DC_ADDRESS(0x065cf8, 0xc4)
 MAC_ADDRESS(0x079aac, 0x80)
-LOC(523, 25)
+DC_LOC(523, 25)
 void TCombatHeroSubWindow::UnShow()
 {
     if (m_shown) {
@@ -534,7 +534,7 @@ void TCombatHeroSubWindow::UnShow()
 VA(0x0046ceb0, 0xCD1)
 DC_ADDRESS(0x065dbc, 0x824)
 MAC_ADDRESS(0x079b2c, 0x10ec)  // roster order + vtable 0x63d444 + CCrPop/SpellInf
-LOC(562, 94)
+DC_LOC(562, 94)
 TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     int x, int y, int w, int h, heroWindow* parent, int view_level)
     : TSubWindow(x, y, w, h, parent), m_viewLevel(view_level)
@@ -660,7 +660,7 @@ VA_COMPGEN(0x0046db90, 0x21, SCALAR_DELETING_DTOR, TCombatCreatureSubWindow)
 VA(0x0046dbc0, 0x6B)
 DC_ADDRESS(0x0665e0, 0x68)
 MAC_ADDRESS(0x07ac18, 0xb0)
-LOC(666, 11)
+DC_LOC(666, 11)
 TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -673,7 +673,7 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 VA(0x0046dc30, 0x2C2)
 DC_ADDRESS(0x066648, 0x2a0)
 MAC_ADDRESS(0x07acc8, 0x3b4)  // roster order + "%d(%d)" pair + the three spell icons
-LOC(688, 74)
+DC_LOC(688, 74)
 void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 {
     char buffer[64];
@@ -738,7 +738,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 VA(0x0046df00, 0x73)
 DC_ADDRESS(0x0668e8, 0x88)
 MAC_ADDRESS(0x07b07c, 0xcc)  // MAC_ABSTRACTION_FROM(tokens1:c25970ff8440,100.0000): restore DC 0x6695c's combat update facade; Mac expands the same rectangle, but the extra source boundary grows the candidate frame by 16 bytes.
-LOC(773, 35)
+DC_LOC(773, 35)
 void TCombatCreatureSubWindow::Show()
 {
     if (!m_shown) {
@@ -760,7 +760,7 @@ void TCombatCreatureSubWindow::Show()
 VA(0x0046df80, 0x3A)
 DC_ADDRESS(0x066970, 0x84)
 MAC_ADDRESS(0x07b148, 0x80)
-LOC(820, 26)
+DC_LOC(820, 26)
 void TCombatCreatureSubWindow::UnShow()
 {
     if (m_shown) {

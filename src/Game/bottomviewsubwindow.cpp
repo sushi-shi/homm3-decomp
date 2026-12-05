@@ -44,7 +44,7 @@
 // class's vptr, then the one body statement.
 DC_ADDRESS(0x0550b8, 0x5c)
 MAC_ADDRESS(0x05f188, 0x68)
-LOC(39, 3)
+DC_LOC(39, 3)
 type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
 {
     initialize(614, 400, 176, 166, parent_window);
@@ -55,7 +55,7 @@ VA_COMPGEN(0x00450d20, 0x21, SCALAR_DELETING_DTOR, type_bottom_view_window)
 VA(0x00450d50, 0x78)
 DC_ADDRESS(0x055114, 0x74)
 MAC_ADDRESS(0x05f1f0, 0xcc)
-LOC(47, 11)
+DC_LOC(47, 11)
 type_bottom_view_window::~type_bottom_view_window()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -86,7 +86,7 @@ type_bottom_view_window::~type_bottom_view_window()
 // The empty base hook is shared (folded) with five presentation-only
 // subclasses.
 DC_ADDRESS(0x055188, 0x4)
-LOC(64, 2)
+DC_LOC(64, 2)  // DC stub
 void type_bottom_view_window::animate()
 {
 }
@@ -113,7 +113,7 @@ void type_bottom_view_window::animate()
 VA(0x00450dd0, 0x319)
 DC_ADDRESS(0x05518c, 0x2bc)
 MAC_ADDRESS(0x05f2c0, 0x400)
-LOC(77, 42)
+DC_LOC(77, 42)
 TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
@@ -166,7 +166,7 @@ VA_COMPGEN(0x004510f0, 0x21, SCALAR_DELETING_DTOR, TBottomViewNewTurn)
 VA(0x00451120, 0x78)
 DC_ADDRESS(0x056ea4, 0x18)
 MAC_ADDRESS(0x062898, 0x60)
-LOC(118, 1)
+DC_LOC(118, 1)
 TBottomViewNewTurn::~TBottomViewNewTurn()
 {
 }
@@ -174,7 +174,7 @@ TBottomViewNewTurn::~TBottomViewNewTurn()
 VA(0x004511a0, 0x79)
 DC_ADDRESS(0x055448, 0x64)
 MAC_ADDRESS(0x05f6c0, 0xe4)
-LOC(121, 11)
+DC_LOC(121, 11)
 void TBottomViewNewTurn::animate()
 {
     if (m_frame == m_icon->Sprite->GetNumFrames(0) - 1)
@@ -218,7 +218,7 @@ void TBottomViewNewTurn::animate()
 VA(0x00451220, 0x393)
 DC_ADDRESS(0x0554ac, 0x2bc)
 MAC_ADDRESS(0x05f7a4, 0x41c)  // anchor-vtable 0x63bb1c + advManager::UpdBottomViewResMsg
-LOC(146, 38)
+DC_LOC(146, 38)
 TBottomViewResourceMessage::TBottomViewResourceMessage(
     heroWindow* parent, int res, int quantity,
     const std::string* message)
@@ -288,7 +288,7 @@ VA_COMPGEN(0x00451770, 0x21, SCALAR_DELETING_DTOR, TBottomViewResourceMessage)
 VA(0x004517a0, 0x78)
 DC_ADDRESS(0x056ef0, 0x18)
 MAC_ADDRESS(0x062838, 0x60)
-LOC(183, 1)
+DC_LOC(183, 1)
 TBottomViewResourceMessage::~TBottomViewResourceMessage()
 {
 }
@@ -296,7 +296,7 @@ TBottomViewResourceMessage::~TBottomViewResourceMessage()
 VA(0x00451820, 0x1DC)
 DC_ADDRESS(0x055768, 0x140)
 MAC_ADDRESS(0x05fbc0, 0x214)
-LOC(197, 13)
+DC_LOC(197, 13)
 TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
                                        const std::string* message)
     : type_bottom_view_window(parent)
@@ -320,7 +320,7 @@ VA_COMPGEN(0x00451a00, 0x21, SCALAR_DELETING_DTOR, TBottomViewMessage)
 VA(0x00451a30, 0x78)
 DC_ADDRESS(0x056f3c, 0x18)
 MAC_ADDRESS(0x0627d8, 0x60)
-LOC(209, 1)
+DC_LOC(209, 1)
 TBottomViewMessage::~TBottomViewMessage()
 {
 }
@@ -381,7 +381,7 @@ static int g_heroStatCoords[kNumPrimarySkills][2] = {
 VA(0x00451ab0, 0x68A)
 DC_ADDRESS(0x0558a8, 0x54c)
 MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomViewHero
-LOC(222, 118)
+DC_LOC(222, 118)
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
@@ -468,7 +468,7 @@ VA_COMPGEN(0x00452140, 0x21, SCALAR_DELETING_DTOR, TBottomViewHero)
 VA(0x00452170, 0x78)
 DC_ADDRESS(0x056f88, 0x18)
 MAC_ADDRESS(0x062778, 0x60)
-LOC(339, 1)
+DC_LOC(339, 1)
 TBottomViewHero::~TBottomViewHero()
 {
 }
@@ -617,7 +617,7 @@ TBottomViewHero::~TBottomViewHero()
 VA(0x004521f0, 0x8D4)
 DC_ADDRESS(0x055df4, 0x5c4)
 MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomViewTown
-LOC(352, 152)
+DC_LOC(352, 152)
 TBottomViewTown::TBottomViewTown(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
@@ -738,7 +738,7 @@ VA_COMPGEN(0x00452ad0, 0x21, SCALAR_DELETING_DTOR, TBottomViewTown)
 VA(0x00452b00, 0x78)
 DC_ADDRESS(0x056fd4, 0x18)
 MAC_ADDRESS(0x062718, 0x60)
-LOC(503, 1)
+DC_LOC(503, 1)
 TBottomViewTown::~TBottomViewTown()
 {
 }
@@ -754,7 +754,7 @@ TBottomViewTown::~TBottomViewTown()
 VA(0x00452b80, 0x620)
 DC_ADDRESS(0x0563b8, 0x4c8)
 MAC_ADDRESS(0x061434, 0x8a4)  // anchor-vtable 0x63bb3c + advManager::UpdBottomViewKingdom
-LOC(515, 72)
+DC_LOC(515, 72)
 TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
@@ -828,7 +828,7 @@ VA_COMPGEN(0x004531a0, 0x21, SCALAR_DELETING_DTOR, TBottomViewKingdom)
 VA(0x004531d0, 0x78)
 DC_ADDRESS(0x057020, 0x18)
 MAC_ADDRESS(0x0626b8, 0x60)
-LOC(586, 1)
+DC_LOC(586, 1)
 TBottomViewKingdom::~TBottomViewKingdom()
 {
 }
@@ -847,7 +847,7 @@ TBottomViewKingdom::~TBottomViewKingdom()
 VA(0x00453250, 0x3EE)
 DC_ADDRESS(0x056880, 0x33c)
 MAC_ADDRESS(0x061cd8, 0x5fc)
-LOC(599, 45)
+DC_LOC(599, 45)
 TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
@@ -906,7 +906,7 @@ VA_COMPGEN(0x00455820, 0x10B, CLASS_CTOR, numpunct)
 VA(0x00453670, 0x78)
 DC_ADDRESS(0x05706c, 0x18)
 MAC_ADDRESS(0x062658, 0x60)
-LOC(643, 1)
+DC_LOC(643, 1)
 TBottomViewEnemyTurn::~TBottomViewEnemyTurn()
 {
 }
@@ -914,7 +914,7 @@ TBottomViewEnemyTurn::~TBottomViewEnemyTurn()
 // `player` is a local, not a repeated `gpGame->players[player_id]`.
 DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)
-LOC(646, 12)
+DC_LOC(646, 12)
 long TBottomViewEnemyTurn::sum_mobility(long player_id)
 {
     playerData* player = &gpGame->player[player_id];
@@ -929,7 +929,7 @@ long TBottomViewEnemyTurn::sum_mobility(long player_id)
 VA(0x004536f0, 0x271)
 DC_ADDRESS(0x056c14, 0x1e4)
 MAC_ADDRESS(0x06236c, 0x2ec)
-LOC(661, 63)
+DC_LOC(661, 63)
 void TBottomViewEnemyTurn::animate()
 {
     unsigned long lastStep = m_lastStepTime;

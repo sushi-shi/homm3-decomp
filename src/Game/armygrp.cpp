@@ -50,7 +50,7 @@ static TSplitWindow* g_splitWindow;
 VA(0x004496a0, 0x16)
 DC_ADDRESS(0x04dae4, 0x22)
 MAC_ADDRESS(0x056454, 0x94)
-LOC(54, 4)
+DC_LOC(54, 4)
 bool armyGroup::HasCreatures() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -64,7 +64,7 @@ bool armyGroup::HasCreatures() const
 // HasCreatures and SplitSliderCallback; inlined at the same-TU calls.
 DC_ADDRESS(0x04db08, 0x80)
 MAC_ADDRESS(0x0564e8, 0xf4)
-LOC(62, 18)
+DC_LOC(62, 18)
 void TSplitWindow::UpdateSplitArmy(unsigned char bUpdate)
 {
     message msg;
@@ -88,7 +88,7 @@ void TSplitWindow::UpdateSplitArmy(unsigned char bUpdate)
 VA(0x004496c0, 0xC3)
 DC_ADDRESS(0x04db88, 0x2e)
 MAC_ADDRESS(0x0565dc, 0x50)
-LOC(82, 5)
+DC_LOC(82, 5)
 void SplitSliderCallback(int state, heroWindow* parent_window)
 {
     g_splitWindow->m_destinationTroops =
@@ -101,7 +101,7 @@ void SplitSliderCallback(int state, heroWindow* parent_window)
 VA(0x00449790, 0x65B)
 DC_ADDRESS(0x04dbb8, 0x564)
 MAC_ADDRESS(0x05662c, 0xb2c)
-LOC(90, 42)
+DC_LOC(90, 42)
 TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     : CAdvPopup(x2, y2, 0x12a, 0x151,
                 SAVEBACK | DROP_SHADOW)
@@ -177,7 +177,7 @@ VA_COMPGEN(0x0044c680, 0x60, BITSET_SET, Bitset9)
 VA(0x00449e20, 0x6B)
 DC_ADDRESS(0x04e11c, 0x62)
 MAC_ADDRESS(0x057158, 0xac)
-LOC(135, 5)
+DC_LOC(135, 5)
 TSplitWindow::~TSplitWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -189,7 +189,7 @@ TSplitWindow::~TSplitWindow()
 VA(0x00449e90, 0x2EF)
 DC_ADDRESS(0x04e180, 0x206)
 MAC_ADDRESS(0x057204, 0x318)
-LOC(143, 63)
+DC_LOC(143, 63)
 void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned char inSrcRestricted, unsigned char inDestRestricted)
 {
     g_splitWindow = new TSplitWindow(0xb1, 0x14, armies[srcIndex]);
@@ -260,7 +260,7 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
 // it.
 DC_ADDRESS(0x04e388, 0xa0)
 MAC_ADDRESS(0x05751c, 0x118)
-LOC(208, 19)
+DC_LOC(208, 19)
 void TSplitWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -286,7 +286,7 @@ void TSplitWindow::SetRolloverText(int codeY)
 VA(0x0044a180, 0x2DF)
 DC_ADDRESS(0x04e428, 0x21a)
 MAC_ADDRESS(0x057634, 0x280)  //  (+ 0x4e388 inlined)
-LOC(229, 104)
+DC_LOC(229, 104)
 int TSplitWindow::WindowHandler(message& msg)
 {
     unsigned char closeDialog = false, updateArmy = false;
@@ -395,7 +395,7 @@ const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
 VA(0x0044a4d0, 0x52E)
 DC_ADDRESS(0x04e644, 0x3f2)
 MAC_ADDRESS(0x0579bc, 0x574)  // linkorder
-LOC(341, 238)
+DC_LOC(341, 238)
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
 {
     float chance;
@@ -573,7 +573,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
 VA(0x0044aa00, 0x3A)
 DC_ADDRESS(0x04ea38, 0x40)
 MAC_ADDRESS(0x057f30, 0x90)
-LOC(585, 10)
+DC_LOC(585, 10)
 int armyGroup::save(TAbstractFile* outfile)
 {
     if (outfile->write(armies, sizeof(armies)) < sizeof(armies))
@@ -586,7 +586,7 @@ int armyGroup::save(TAbstractFile* outfile)
 VA(0x0044aa40, 0x3A)
 DC_ADDRESS(0x04ea78, 0x40)
 MAC_ADDRESS(0x057fc0, 0x90)
-LOC(601, 10)
+DC_LOC(601, 10)
 int armyGroup::load(TAbstractFile* infile)
 {
     if (infile->read(armies, sizeof(armies)) < sizeof(armies))
@@ -599,7 +599,7 @@ int armyGroup::load(TAbstractFile* infile)
 VA(0x0044aa80, 0x1F)
 DC_ADDRESS(0x04eab8, 0x16)
 MAC_ADDRESS(0x058050, 0x30)
-LOC(616, 3)
+DC_LOC(616, 3)
 armyGroup::armyGroup()
 {
     Initialize();
@@ -608,7 +608,7 @@ armyGroup::armyGroup()
 VA(0x0044aaa0, 0x5A)
 DC_ADDRESS(0x04ead0, 0x5a)
 MAC_ADDRESS(0x058080, 0x8c)
-LOC(622, 11)
+DC_LOC(622, 11)
 armyGroup::armyGroup(TCreatureType type, int amount)
 {
     Initialize();
@@ -624,7 +624,7 @@ armyGroup::armyGroup(TCreatureType type, int amount)
 VA(0x0044ab00, 0x1D)
 DC_ADDRESS(0x04eb2c, 0x24)
 MAC_ADDRESS(0x05810c, 0x40)
-LOC(636, 10)
+DC_LOC(636, 10)
 void armyGroup::Initialize()
 {
     memset(armies, 0xFF, sizeof(armies));
@@ -634,7 +634,7 @@ void armyGroup::Initialize()
 VA(0x0044ab20, 0x3A)
 DC_ADDRESS(0x04eb50, 0x36)
 MAC_ADDRESS(0x05814c, 0x48)
-LOC(653, 12)
+DC_LOC(653, 12)
 bool armyGroup::HasAllUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -649,7 +649,7 @@ bool armyGroup::HasAllUndead() const
 // Inlined at its morale consumers; no retail body.
 DC_ADDRESS(0x04eb88, 0x36)
 MAC_ADDRESS(0x058194, 0x48)
-LOC(668, 10)
+DC_LOC(668, 10)
 bool armyGroup::HasSomeUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -664,7 +664,7 @@ bool armyGroup::HasSomeUndead() const
 VA(0x0044ab60, 0x19)
 DC_ADDRESS(0x04ebc0, 0x10)
 MAC_ADDRESS(0x0581dc, 0x1c)
-LOC(684, 3)
+DC_LOC(684, 3)
 void armyGroup::Dismiss(int whichIndex)
 {
     armies[whichIndex] = eCreatureNone;
@@ -674,7 +674,7 @@ void armyGroup::Dismiss(int whichIndex)
 VA(0x0044ab80, 0x21)
 DC_ADDRESS(0x04ebd0, 0x20)
 MAC_ADDRESS(0x0581f8, 0x94)
-LOC(691, 8)
+DC_LOC(691, 8)
 bool armyGroup::IsMember(TCreatureType monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -689,7 +689,7 @@ bool armyGroup::IsMember(TCreatureType monType) const
 VA(0x0044abb0, 0x97)
 DC_ADDRESS(0x04ebf0, 0xa6)
 MAC_ADDRESS(0x05828c, 0x17c)
-LOC(706, 33)
+DC_LOC(706, 33)
 int armyGroup::GetAlignments(unsigned char* alignments) const
 {
     unsigned char local[kNumTownTypes + 1];
@@ -717,7 +717,7 @@ int armyGroup::GetAlignments(unsigned char* alignments) const
 // Complete getMorale additionally groups allied alignments before applying
 // this adjustment, through getMoraleAlignmentCount's shared census.
 DC_ADDRESS(0x04ec98, 0x16)
-LOC(748, 11)
+DC_LOC(748, 11)
 int armyGroup::GetHomogeneityMoraleAdjust() const
 {
     return 2 - GetAlignments(NULL);
@@ -726,7 +726,7 @@ int armyGroup::GetHomogeneityMoraleAdjust() const
 VA(0x0044ac50, 0x2E)
 DC_ADDRESS(0x04ecb0, 0x2a)
 MAC_ADDRESS(0x058408, 0xcc)
-LOC(768, 11)
+DC_LOC(768, 11)
 int armyGroup::CanJoin(int monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -739,7 +739,7 @@ int armyGroup::CanJoin(int monType) const
 VA(0x0044ac80, 0x39)
 DC_ADDRESS(0x04ecdc, 0x4a)
 MAC_ADDRESS(0x0584d4, 0x54)
-LOC(785, 13)
+DC_LOC(785, 13)
 long armyGroup::get_AI_value() const
 {
     long value = 0;
@@ -756,7 +756,7 @@ long armyGroup::get_AI_value() const
 VA(0x0044acc0, 0x14)
 DC_ADDRESS(0x04ed28, 0x24)
 MAC_ADDRESS(0x058528, 0x7c)
-LOC(804, 9)
+DC_LOC(804, 9)
 int armyGroup::GetNumArmies() const
 {
     int numArmies = 0;
@@ -770,7 +770,7 @@ int armyGroup::GetNumArmies() const
 VA(0x0044ace0, 0x76)
 DC_ADDRESS(0x04ed4c, 0x80)
 MAC_ADDRESS(0x0585a4, 0x16c)
-LOC(819, 42)
+DC_LOC(819, 42)
 int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
 {
     if (newIndex == -1) {
@@ -801,7 +801,7 @@ int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
 VA(0x0044ad60, 0x36)
 DC_ADDRESS(0x04edcc, 0x3a)
 MAC_ADDRESS(0x058710, 0x3c)
-LOC(865, 18)
+DC_LOC(865, 18)
 void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
 {
     TCreatureType army = armies[srcIndex];
@@ -813,7 +813,7 @@ void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
 }
 
 DC_ADDRESS(0x04ee08, 0x180)
-LOC(885, 32)
+DC_LOC(885, 32)
 void armyGroup::DamageGroup(float casualtyRate)
 {
     int limit = static_cast<int>(casualtyRate * 100.0);
@@ -842,7 +842,7 @@ void armyGroup::DamageGroup(float casualtyRate)
 VA(0x0044ada0, 0x16)
 DC_ADDRESS(0x04ef88, 0x2e)
 MAC_ADDRESS(0x05874c, 0x94)
-LOC(921, 10)
+DC_LOC(921, 10)
 int armyGroup::get_creature_total() const
 {
     int total = 0;
@@ -856,7 +856,7 @@ int armyGroup::get_creature_total() const
 VA(0x0044adc0, 0x20)
 DC_ADDRESS(0x04efb8, 0x32)
 MAC_ADDRESS(0x0587e0, 0x94)
-LOC(935, 10)
+DC_LOC(935, 10)
 int armyGroup::get_creature_total(TCreatureType monType) const
 {
     int total = 0;
@@ -870,7 +870,7 @@ int armyGroup::get_creature_total(TCreatureType monType) const
 VA(0x0044ade0, 0x79)
 DC_ADDRESS(0x04efec, 0x8a)
 MAC_ADDRESS(0x058874, 0xd0)
-LOC(949, 18)
+DC_LOC(949, 18)
 const char* armyGroup::GetArmySizeName(int howMany, int iNameSet)
 {
     if (howMany < 5)
@@ -895,7 +895,7 @@ const char* armyGroup::GetArmySizeName(int howMany, int iNameSet)
 VA(0x0044ae60, 0x29A)
 DC_ADDRESS(0x04f078, 0xe8)
 MAC_ADDRESS(0x058944, 0x21c)  // MAC_ABSTRACTION_FROM(tokens1:d9fa6c33b77e,90.7407): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-LOC(977, 45)
+DC_LOC(977, 45)
 int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
                          const hero* otherHero, const armyGroup* otherGroup,
                          bool onCursedGround,
@@ -945,7 +945,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
 VA(0x0044b100, 0x1C9)
 DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)
-LOC(1030, 33)
+DC_LOC(1030, 33)
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
                              const town* ownerTown, int mode,
                              unsigned char groupAlignments,
@@ -987,7 +987,7 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
 VA(0x0044b2d0, 0xEB)
 DC_ADDRESS(0x04f20c, 0xdc)
 MAC_ADDRESS(0x058dd0, 0x178)
-LOC(1072, 33)
+DC_LOC(1072, 33)
 int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
 {
     if (on_cursed_ground)
@@ -1015,7 +1015,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
 VA(0x0044b3c0, 0xED)
 DC_ADDRESS(0x04f2e8, 0x3e)
 MAC_ADDRESS(0x058f48, 0x178)
-LOC(1113, 2)
+DC_LOC(1113, 2)
 int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, unsigned char applyLimits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
@@ -1037,7 +1037,7 @@ int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTo
 VA(0x0044b4b0, 0x162)
 DC_ADDRESS(0x04f328, 0xa4)
 MAC_ADDRESS(0x0590c0, 0x140)
-LOC(1124, 54)
+DC_LOC(1124, 54)
 long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
 {
     switch (creature) {
@@ -1091,7 +1091,7 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
 VA(0x0044b620, 0x1FE)
 DC_ADDRESS(0x04f3cc, 0x21e)
 MAC_ADDRESS(0x059200, 0x3c4)
-LOC(1182, 88)
+DC_LOC(1182, 88)
 bool armyGroup::Merge(armyGroup* ag)
 {
     armyGroup ag1;
@@ -1161,7 +1161,7 @@ bool armyGroup::Merge(armyGroup* ag)
 VA(0x0044b820, 0x140)
 DC_ADDRESS(0x04f5ec, 0x11a)
 MAC_ADDRESS(0x0595c4, 0x170)
-LOC(1276, 60)
+DC_LOC(1276, 60)
 void armyGroup::merge_armies(armyGroup& source)
 {
     for (;;) {
@@ -1214,7 +1214,7 @@ void armyGroup::merge_armies(armyGroup& source)
 VA(0x0044b960, 0x859)
 DC_ADDRESS(0x04f708, 0x3aa)
 MAC_ADDRESS(0x059734, 0x714)  // retail-body signature
-LOC(1347, 105)
+DC_LOC(1347, 105)
 std::string armyGroup::get_morale_description(
     TCreatureType creature, int morale, const hero* ownerHero,
     const town* ownerTown, const hero* other_hero,
@@ -1354,7 +1354,7 @@ std::string armyGroup::get_morale_description(
 VA(0x0044c1c0, 0x3C5)
 DC_ADDRESS(0x04fab4, 0x1e2)
 MAC_ADDRESS(0x059e48, 0x3a8)  // retail-body signature
-LOC(1464, 44)
+DC_LOC(1464, 44)
 std::string armyGroup::get_luck_description(
     TCreatureType creature, int luck, const hero* ourHero,
     const town* ourTown, const hero* enemyHero,
@@ -1424,7 +1424,7 @@ std::string armyGroup::get_luck_description(
 VA(0x0044c590, 0x76)
 DC_ADDRESS(0x04fc98, 0x9c)
 MAC_ADDRESS(0x05a1f0, 0x90)
-LOC(1516, 30)
+DC_LOC(1516, 30)
 TTerrainType armyGroup::GetNativeTerrain() const
 {
     TTerrainType native = eTerrainNone;

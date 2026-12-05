@@ -102,7 +102,7 @@ public:
     // DC Palette.h:137-140. No receiver; three mask stores. Inlined in
     // ResourceManager::SetPixelFormat.
     DC_ADDRESS(0x122b08, 0x1c)
-    LOC(137, 4)
+    DC_LOC(137, 4)
     static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
     {
         red_mask = red;

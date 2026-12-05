@@ -26,7 +26,7 @@
 VA(0x004fbf90, 0x61)
 DC_ADDRESS(0x0eb6a4, 0x98)
 MAC_ADDRESS(0x11d404, 0x130)
-LOC(46, 14)
+DC_LOC(46, 14)
 void ExtraInfoUnion::SetCellVisited(short player)
 {
     if (player < 0 || player >= kNumPlayers)
@@ -44,7 +44,7 @@ void ExtraInfoUnion::SetCellVisited(short player)
 VA(0x004fc000, 0x19A)
 DC_ADDRESS(0x0eb73c, 0x94)
 MAC_ADDRESS(0x11d534, 0xbc)
-LOC(62, 20)
+DC_LOC(62, 20)
 int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
 {
     int count;
@@ -79,7 +79,7 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
 VA(0x004fc1a0, 0x1EE)
 DC_ADDRESS(0x0eb7d0, 0x1ce)
 MAC_ADDRESS(0x11d5f0, 0x284)  // order-map: callers readTimedEventList + readTownData (inlined TTownEvent::Read), calls readString 0x4c6010; EH-bearing
-LOC(85, 39)
+DC_LOC(85, 39)
 int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
 {
     int count;
@@ -128,7 +128,7 @@ int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
 VA(0x004fc390, 0xA5)
 DC_ADDRESS(0x0eb9a0, 0x98)
 MAC_ADDRESS(0x11d874, 0xc4)
-LOC(126, 20)
+DC_LOC(126, 20)
 int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
 {
     int int_buffer;
@@ -152,7 +152,7 @@ int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
 VA(0x004fc440, 0xB7)
 DC_ADDRESS(0x0eba38, 0xd4)
 MAC_ADDRESS(0x11d938, 0x1e4)
-LOC(148, 29)
+DC_LOC(148, 29)
 int TTimedEvent::Save(TAbstractFile* outfile)
 {
     if (game::saveString(outfile, Message) < 0)
@@ -175,7 +175,7 @@ int TTimedEvent::Save(TAbstractFile* outfile)
 VA(0x004fc500, 0x19A)
 DC_ADDRESS(0x0ebb0c, 0xb0)
 MAC_ADDRESS(0x11db1c, 0xbc)
-LOC(179, 20)
+DC_LOC(179, 20)
 int NewfullMap::loadTimedEventList(TAbstractFile* infile, int saveVersion)
 {
     int count;
@@ -193,7 +193,7 @@ int NewfullMap::loadTimedEventList(TAbstractFile* infile, int saveVersion)
 VA(0x004fc6a0, 0xC8)
 DC_ADDRESS(0x0ebbbc, 0xd4)
 MAC_ADDRESS(0x11dbd8, 0x1f0)  // MAC_ABSTRACTION_FROM(tokens1:c60394e17b2f,33.0645): only DC member spellings changed in this body (615ff6cdd); retail's 496-byte body expands more of the string read than the shared canonical game::loadString call.
-LOC(201, 29)
+DC_LOC(201, 29)
 int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
 {
     if (game::loadString(infile, Message) < 0)
@@ -219,7 +219,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
 
 DC_ADDRESS(0x0ebc90, 0x92)
 MAC_ADDRESS(0x11ddc8, 0x148)
-LOC(232, 27)
+DC_LOC(232, 27)
 int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 {
     unsigned char inBuf[6];
@@ -245,7 +245,7 @@ int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 VA(0x004fc770, 0xFA)
 DC_ADDRESS(0x0ebd24, 0x98)
 MAC_ADDRESS(0x11df10, 0xbc)
-LOC(261, 20)
+DC_LOC(261, 20)
 int NewfullMap::saveTownEventList(TAbstractFile* outfile)
 {
     int int_buffer;
@@ -270,7 +270,7 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
 // inlined in saveTownEventList.
 DC_ADDRESS(0x0ebdbc, 0x7e)
 MAC_ADDRESS(0x11dfcc, 0xc0)
-LOC(283, 22)
+DC_LOC(283, 22)
 int TTownEvent::Save(TAbstractFile* outfile)
 {
     TTimedEvent::Save(outfile);
@@ -291,7 +291,7 @@ int TTownEvent::Save(TAbstractFile* outfile)
 VA(0x004fc870, 0x1E4)
 DC_ADDRESS(0x0ebe3c, 0xb0)
 MAC_ADDRESS(0x11e08c, 0xb0)
-LOC(307, 20)
+DC_LOC(307, 20)
 int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
 {
     int count;
@@ -310,7 +310,7 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
 // list caller. CodeView calls the base at dc 0xebefa and ignores its result.
 DC_ADDRESS(0x0ebeec, 0x7e)
 MAC_ADDRESS(0x11e13c, 0xc0)
-LOC(329, 22)
+DC_LOC(329, 22)
 int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
 {
     TTimedEvent::Load(infile, saveVersion);
@@ -332,7 +332,7 @@ int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
 // inline this ordinary lookup.
 DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
-LOC(354, 3)
+DC_LOC(354, 3)
 CObject* NewmapCell::TObjectCell::get_object() const
 {
     return &gpGame->worldMap.Objects[ObjectIndex];
@@ -343,7 +343,7 @@ VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
 VA(0x004fcaa0, 0x12F)
 DC_ADDRESS(0x0ebf98, 0xfe)
 MAC_ADDRESS(0x11e21c, 0x130)
-LOC(361, 23)
+DC_LOC(361, 23)
 NewmapCell* NewmapCell::get_trigger_cell()
 {
     if (is_trigger)
@@ -368,7 +368,7 @@ NewmapCell* NewmapCell::get_trigger_cell()
 VA(0x004fcbd0, 0x5C)
 DC_ADDRESS(0x0ec098, 0x7c)
 MAC_ADDRESS(0x11e34c, 0x98)
-LOC(387, 15)
+DC_LOC(387, 15)
 TAdventureObjectType NewmapCell::get_map_object() const
 {
     if (type == HERO) {
@@ -385,7 +385,7 @@ TAdventureObjectType NewmapCell::get_map_object() const
 VA(0x004fcc30, 0x4D)
 DC_ADDRESS(0x0ec114, 0xb4)
 MAC_ADDRESS(0x11e3e4, 0x70)
-LOC(404, 13)
+DC_LOC(404, 13)
 unsigned long NewmapCell::get_map_extraInfo() const
 {
     if (type == HERO)
@@ -399,7 +399,7 @@ unsigned long NewmapCell::get_map_extraInfo() const
 VA(0x004fcc80, 0x65)
 DC_ADDRESS(0x0ec1c8, 0x8c)
 MAC_ADDRESS(0x11e454, 0xc0)
-LOC(420, 14)
+DC_LOC(420, 14)
 bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
@@ -417,7 +417,7 @@ bool NewmapCell::cell_is_trigger() const
 VA(0x004fccf0, 0xD0)
 DC_ADDRESS(0x0ec254, 0xd0)
 MAC_ADDRESS(0x11e514, 0xe4)
-LOC(436, 24)
+DC_LOC(436, 24)
 bool NewmapCell::is_diggable() const
 {
     if (GroundSet == eTerrainWater || GroundSet == eTerrainRock)
@@ -443,7 +443,7 @@ bool NewmapCell::is_diggable() const
 VA(0x004fcdc0, 0x58)
 DC_ADDRESS(0x0ec324, 0x8e)
 MAC_ADDRESS(0x11e5f8, 0xb4)
-LOC(464, 20)
+DC_LOC(464, 20)
 const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
@@ -462,7 +462,7 @@ const bool NewmapCell::HasTriggerableEvent() const
 VA(0x004fce20, 0x116)
 DC_ADDRESS(0x0ec3b4, 0x146)
 MAC_ADDRESS(0x11e6ac, 0x14c)
-LOC(490, 29)
+DC_LOC(490, 29)
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && (cellFlags & 0x1000)) {
@@ -520,7 +520,7 @@ int NewmapCell::getMagicTerrainType()
 VA(0x004fd060, 0x15C)
 DC_ADDRESS(0x0ec4fc, 0x1a8)
 MAC_ADDRESS(0x11e880, 0x19c)
-LOC(524, 3)
+DC_LOC(524, 3)
 NewfullMap::NewfullMap()
     : cellData(NULL)
 {
@@ -533,7 +533,7 @@ VA_COMPGEN(0x004fd1c0, 0x18, DEFAULT_CTOR_CLOSURE, CObjectType)
 VA(0x004fd1e0, 0x271)
 DC_ADDRESS(0x0ec6a4, 0x80)
 MAC_ADDRESS(0x11ef58, 0x22c)  // anchor-global
-LOC(530, 4)
+DC_LOC(530, 4)
 NewfullMap::~NewfullMap()
 {
     Close();
@@ -550,7 +550,7 @@ NewfullMap::~NewfullMap()
 // destructor and init share; sprite disposal stays destructor-only.
 DC_ADDRESS(0x0ec724, 0xe8)
 MAC_ADDRESS(0x11f184, 0xa0)
-LOC(537, 8)
+DC_LOC(537, 8)
 void NewfullMap::Close()
 {
     if (cellData) {
@@ -571,7 +571,7 @@ VA_COMPGEN(0x004fd4c0, 0x26, IMPLICIT_DTOR, NewmapCell)
 VA(0x004fd4f0, 0x160)
 DC_ADDRESS(0x0ec80c, 0xe6)
 MAC_ADDRESS(0x11f28c, 0xc8)
-LOC(550, 61)
+DC_LOC(550, 61)
 void NewfullMap::Init(int size, unsigned char two_layers)
 {
     Size = size;
@@ -593,7 +593,7 @@ void NewfullMap::Init(int size, unsigned char two_layers)
 VA(0x004fd690, 0x2B3)
 DC_ADDRESS(0x0ec8f4, 0x2a0)
 MAC_ADDRESS(0x11f3dc, 0x1f0)
-LOC(614, 62)
+DC_LOC(614, 62)
 int NewfullMap::Read(TAbstractFile* infile, int size, unsigned char twoLayers,
                      int mapVersion)
 {
@@ -730,7 +730,7 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 VA(0x004fdbc0, 0x371)
 DC_ADDRESS(0x0ecb94, 0x264)
 MAC_ADDRESS(0x11f948, 0x274)  // order-map: calls loadTimedEventList 0xfc500, loadTownEventList 0xfc870, Init 0xfd4f0, loadMapLayer 0xfe920 x2, loadBlackBoxList/loadMonsterList/loadMapObjects
-LOC(679, 78)
+DC_LOC(679, 78)
 int NewfullMap::Load(TAbstractFile* infile, int size, unsigned char twoLayers,
                      int saveVersion)
 {
@@ -813,7 +813,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, unsigned char twoLayers,
 VA(0x004fdf40, 0x2D1)
 DC_ADDRESS(0x0ecdf8, 0x19e)
 MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, TQuestGuard::save
-LOC(759, 46)
+DC_LOC(759, 46)
 int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char twoLayers)
 {
     int count;
@@ -875,7 +875,7 @@ int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char twoLayers)
 VA(0x004fe220, 0x26B)
 DC_ADDRESS(0x0ecf98, 0x3ea)
 MAC_ADDRESS(0x11fd20, 0x394)  // order-map: leaf (file I/O devirtualized-inline); called x2 by Read 0xfd690 in the layer slot
-LOC(809, 96)
+DC_LOC(809, 96)
 int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 {
     NewmapCell* thisCell = cell(0, 0, layer);
@@ -944,7 +944,7 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 VA(0x004fe490, 0x22A)
 DC_ADDRESS(0x0ed384, 0x302)
 MAC_ADDRESS(0x1200b4, 0x334)
-LOC(908, 85)
+DC_LOC(908, 85)
 int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 {
     NewmapCell* thisCell = cell(0, 0, layer);
@@ -1125,7 +1125,7 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 VA(0x004fe920, 0x2E5)
 DC_ADDRESS(0x0ed688, 0x2fc)
 MAC_ADDRESS(0x1206c0, 0x354)
-LOC(995, 96)
+DC_LOC(995, 96)
 int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
                              int saveVersion)
 {
@@ -1199,7 +1199,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
 // Inlined in readObject's BOAT arm, which discards the status.
 DC_ADDRESS(0x0ed984, 0x98)
 MAC_ADDRESS(0x120a14, 0x84)
-LOC(1095, 10)
+DC_LOC(1095, 10)
 int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 {
     signed char boatType = static_cast<signed char>(
@@ -1215,7 +1215,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 VA(0x004fec10, 0x1D)
 DC_ADDRESS(0x0eda1c, 0x2e)
 MAC_ADDRESS(0x120a98, 0x20)
-LOC(1110, 3)
+DC_LOC(1110, 3)
 CObjectType* CObject::get_object_type_ptr() const
 {
     return &gpGame->worldMap.ObjectTypes[TypeID];
@@ -1225,7 +1225,7 @@ CObjectType* CObject::get_object_type_ptr() const
 // line; Complete inlines its uses.
 DC_ADDRESS(0x0eda4c, 0x6c)
 MAC_ADDRESS(0x120ab8, 0x80)
-LOC(1119, 7)
+DC_LOC(1119, 7)
 type_point CObject::get_trigger() const
 {
     int result_x;
@@ -1237,7 +1237,7 @@ type_point CObject::get_trigger() const
 VA(0x004fec30, 0x106)
 DC_ADDRESS(0x0edab8, 0x140)
 MAC_ADDRESS(0x120b38, 0x114)
-LOC(1131, 28)
+DC_LOC(1131, 28)
 void CObject::FindTrigger(int& result_x, int& result_y) const
 {
     result_x = -1;
@@ -1265,7 +1265,7 @@ void CObject::FindTrigger(int& result_x, int& result_y) const
 VA(0x004fed40, 0x102)
 DC_ADDRESS(0x0edbf8, 0x11a)
 MAC_ADDRESS(0x120c4c, 0x148)
-LOC(1162, 34)
+DC_LOC(1162, 34)
 int NewfullMap::readGeneratorData(
     TAbstractFile* infile, CObject* generatorObject)
 {
@@ -1298,7 +1298,7 @@ int NewfullMap::readGeneratorData(
 // readObject discards the -1/0 status.
 DC_ADDRESS(0x0edd14, 0xd2)
 MAC_ADDRESS(0x120d94, 0xdc)
-LOC(1199, 23)
+DC_LOC(1199, 23)
 int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
 {
     char charBuffer;
@@ -1321,7 +1321,7 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
 // readObject discards the final status.
 DC_ADDRESS(0x0edde8, 0x70)
 MAC_ADDRESS(0x120e70, 0xa4)
-LOC(1224, 20)
+DC_LOC(1224, 20)
 int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
 {
     char charBuffer;
@@ -1341,7 +1341,7 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
 VA(0x004fee50, 0xBC)
 DC_ADDRESS(0x0ede58, 0x128)
 MAC_ADDRESS(0x120f14, 0x180)
-LOC(1246, 44)
+DC_LOC(1246, 44)
 int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 {
     NewSMapHeader::readString(infile, treasure->Message);
@@ -1381,7 +1381,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 // Inlined in Save. The file interface replaces DC gzwrite through void*.
 DC_ADDRESS(0x0edf80, 0xa0)
 MAC_ADDRESS(0x121094, 0xc4)
-LOC(1293, 20)
+DC_LOC(1293, 20)
 int NewfullMap::saveTreasureList(TAbstractFile* outfile)
 {
     if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(CustomTreasureList.size()))) < 2)
@@ -1396,7 +1396,7 @@ int NewfullMap::saveTreasureList(TAbstractFile* outfile)
 VA(0x004fef10, 0x4D)
 DC_ADDRESS(0x0ee020, 0x70)
 MAC_ADDRESS(0x121158, 0x90)
-LOC(1316, 19)
+DC_LOC(1316, 19)
 int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreasure)
 {
     game::saveString(outfile, thisTreasure->Message);
@@ -1412,7 +1412,7 @@ int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreas
 VA(0x004fef60, 0x1BD)
 DC_ADDRESS(0x0ee090, 0x9c)
 MAC_ADDRESS(0x1211e8, 0xc4)
-LOC(1338, 21)
+DC_LOC(1338, 21)
 int NewfullMap::loadTreasureList(TAbstractFile* infile)
 {
     short count;
@@ -1434,7 +1434,7 @@ int NewfullMap::loadTreasureList(TAbstractFile* infile)
 // before the scalar read guard.
 DC_ADDRESS(0x0ee12c, 0x76)
 MAC_ADDRESS(0x1212ac, 0xa0)
-LOC(1362, 19)
+DC_LOC(1362, 19)
 int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasure)
 {
     int count;
@@ -1453,7 +1453,7 @@ int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
 VA(0x004ff120, 0x1C9)
 DC_ADDRESS(0x0ee1a4, 0x13a)
 MAC_ADDRESS(0x12134c, 0x118)
-LOC(1385, 33)
+DC_LOC(1385, 33)
 int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 {
     int treasureIndex = CustomTreasureList.size();
@@ -1482,7 +1482,7 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 VA(0x004ff2f0, 0x1D8)
 DC_ADDRESS(0x0ee2e0, 0x130)
 MAC_ADDRESS(0x1214bc, 0x168)
-LOC(1421, 47)
+DC_LOC(1421, 47)
 int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject)
 {
     int listSize = CustomTreasureList.size();
@@ -1526,7 +1526,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
 VA(0x004ff4d0, 0x1DA)
 DC_ADDRESS(0x0ee410, 0x15a)
 MAC_ADDRESS(0x121624, 0x17c)
-LOC(1470, 48)
+DC_LOC(1470, 48)
 int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 {
     int listSize = CustomTreasureList.size();
@@ -1645,7 +1645,7 @@ static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 VA(0x004ff6b0, 0x535)
 DC_ADDRESS(0x0ee56c, 0x4f2)
 MAC_ADDRESS(0x121878, 0x570)  // order-map: calls armyGroup::Initialize + readTreasureData 0x4fee50; callers readBlackBoxData + readEventData (DC-isomorphic)
-LOC(1524, 181)
+DC_LOC(1524, 181)
 int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int mapVersion)
 {
@@ -1797,7 +1797,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
 VA(0x004ffbf0, 0x1F5)
 DC_ADDRESS(0x0eea60, 0xdc)
 MAC_ADDRESS(0x121de8, 0x180)
-LOC(1708, 18)
+DC_LOC(1708, 18)
 int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
                                  int mapVersion)
 {
@@ -1823,7 +1823,7 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
 // statement row.
 DC_ADDRESS(0x0eeb3c, 0xa0)
 MAC_ADDRESS(0x1220f8, 0xc4)
-LOC(1729, 20)
+DC_LOC(1729, 20)
 int NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
 {
     short short_buffer;
@@ -1856,7 +1856,7 @@ VA_COMPGEN(0x004ffdf0, 0xB0, IMPLICIT_DTOR, BlackBoxData)
 VA(0x004ffea0, 0x35A)
 DC_ADDRESS(0x0eebdc, 0x4c2)
 MAC_ADDRESS(0x1221bc, 0x4b0)
-LOC(1751, 137)
+DC_LOC(1751, 137)
 int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
 {
     char char_buffer = thisBox->HasCustomTreasure;
@@ -1941,7 +1941,7 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
 VA(0x00500200, 0x222)
 DC_ADDRESS(0x0ef0a0, 0xb8)
 MAC_ADDRESS(0x12266c, 0xb4)
-LOC(1891, 21)
+DC_LOC(1891, 21)
 int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
 {
     short count;
@@ -1989,7 +1989,7 @@ int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
 VA(0x00500430, 0x478)
 DC_ADDRESS(0x0ef158, 0x484)
 MAC_ADDRESS(0x122720, 0x49c)  // order-map: calls armyGroup::load + Initialize + loadString 0x4bb990 (loadTreasureData inlined); sole caller loadBlackBoxList (DC-isomorphic)
-LOC(1914, 156)
+DC_LOC(1914, 156)
 int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int saveVersion)
 {
@@ -2099,7 +2099,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
 VA(0x005008b0, 0x27A)
 DC_ADDRESS(0x0ef5dc, 0x1ea)
 MAC_ADDRESS(0x122bbc, 0x3b0)
-LOC(2073, 48)
+DC_LOC(2073, 48)
 int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
                               int mapVersion)
 {
@@ -2143,7 +2143,7 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
 // pool insertion and map-object index, and now registers the polymorphic quest.
 DC_ADDRESS(0x0ef7c8, 0x3f0)
 MAC_ADDRESS(0x1255f0, 0xe8)
-LOC(2124, 173)
+DC_LOC(2124, 173)
 int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 {
     TSeerHut seerData;
@@ -2166,7 +2166,7 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 VA(0x00500b30, 0x2AE)
 DC_ADDRESS(0x0efbb8, 0x26e)
 MAC_ADDRESS(0x122f6c, 0x318)
-LOC(2300, 80)
+DC_LOC(2300, 80)
 int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 {
     ScholarInfo* scholarInfo = &scholarObject->scholar_info;
@@ -2246,7 +2246,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 // the two boat coordinates after the reads, then discards the status.
 DC_ADDRESS(0x0efe28, 0x1c2)
 MAC_ADDRESS(0x12354c, 0xa4)
-LOC(2383, 59)
+DC_LOC(2383, 59)
 int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
 {
     char charBuffer;
@@ -2328,7 +2328,7 @@ void NewfullMap::initializeShipyardBoatPositions()
 VA(0x00501020, 0x110)
 DC_ADDRESS(0x0effec, 0x150)
 MAC_ADDRESS(0x1235f0, 0x154)
-LOC(2445, 41)
+DC_LOC(2445, 41)
 int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
 {
     mine tempMine;
@@ -2362,7 +2362,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
 VA(0x00501130, 0x132)
 DC_ADDRESS(0x0f013c, 0x168)
 MAC_ADDRESS(0x123744, 0x2e0)
-LOC(2489, 60)
+DC_LOC(2489, 60)
 int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
                                       CObject* mineObject)
 {
@@ -2413,7 +2413,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
 VA(0x00501270, 0x138)
 DC_ADDRESS(0x0f02a4, 0xec)
 MAC_ADDRESS(0x123a24, 0xec)
-LOC(2552, 22)
+DC_LOC(2552, 22)
 int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 {
     Sign tempSign;
@@ -2456,7 +2456,7 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 VA(0x005013b0, 0x3DC)
 DC_ADDRESS(0x0f0390, 0x358)
 MAC_ADDRESS(0x123b10, 0x3dc)  // order-map: calls Random 0x50b230 + readString 0x4c6010 + vector<MonsterData> grow 0x506d70; called by readObject; EH-bearing; MAC_ABSTRACTION_FROM(tokens1:e0d3baad5b6f,42.5703): native little-endian readers replace the pasted read/swap pairs; Mac swaps before its count test, so the reader order costs masked 180 -> 172 of 247.
-LOC(2579, 114)
+DC_LOC(2579, 114)
 int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 {
     int customIndex = CustomMonsterList.size();
@@ -2569,7 +2569,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 // statement row.
 DC_ADDRESS(0x0f06e8, 0xa0)
 MAC_ADDRESS(0x123f44, 0xc4)
-LOC(2695, 20)
+DC_LOC(2695, 20)
 int NewfullMap::saveMonsterList(TAbstractFile* outfile)
 {
     short short_buffer;
@@ -2593,7 +2593,7 @@ int NewfullMap::saveMonsterList(TAbstractFile* outfile)
 VA(0x00501790, 0x1E3)
 DC_ADDRESS(0x0f0788, 0x9c)
 MAC_ADDRESS(0x124008, 0xc4)
-LOC(2717, 21)
+DC_LOC(2717, 21)
 int NewfullMap::loadMonsterList(TAbstractFile* infile)
 {
     short count;
@@ -2611,7 +2611,7 @@ int NewfullMap::loadMonsterList(TAbstractFile* infile)
 VA(0x00501980, 0x6B)
 DC_ADDRESS(0x0f0824, 0x92)
 MAC_ADDRESS(0x1240cc, 0xd8)
-LOC(2740, 26)
+DC_LOC(2740, 26)
 int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster)
 {
     game::saveString(outfile, thisMonster->Message);
@@ -2630,7 +2630,7 @@ int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster
 // record is a reference in the formal list.
 DC_ADDRESS(0x0f08b8, 0x94)
 MAC_ADDRESS(0x1241a4, 0xd4)
-LOC(2768, 28)
+DC_LOC(2768, 28)
 int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 {
     game::loadString(infile, thisMonster.Message);
@@ -2680,7 +2680,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 VA(0x005019f0, 0x7CC)
 DC_ADDRESS(0x0f094c, 0x4a8)
 MAC_ADDRESS(0x124278, 0x700)  // order-map: calls TTimedEvent::Read 0x4fc1a0 (TTownEvent::Read inlined) + bitset<70> throw helper + vector<TTownEvent> grow 0x508250 + vector<TownExtra> grow 0x508cf0; called by readObject; EH-bearing
-LOC(2798, 150)
+DC_LOC(2798, 150)
 int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                              int mapVersion)
 {
@@ -2867,7 +2867,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 VA(0x005021c0, 0x835)
 DC_ADDRESS(0x0f0df4, 0x726)
 MAC_ADDRESS(0x124a84, 0x998)  // order-map: calls GetStartingHeroId 0x4bb400 (DC-unique callee) + FindTrigger 0x4fec30 (get_trigger inlined); called by readObject
-LOC(2951, 275)
+DC_LOC(2951, 275)
 int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                              int mapVersion)
 {
@@ -3119,7 +3119,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 VA(0x00502a00, 0x151)
 DC_ADDRESS(0x0f151c, 0x1ac)
 MAC_ADDRESS(0x12541c, 0x1d4)
-LOC(3229, 58)
+DC_LOC(3229, 58)
 int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
                                  int mapVersion)
 {
@@ -3379,7 +3379,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 VA(0x00502e00, 0x832)
 DC_ADDRESS(0x0f16c8, 0x454)
 MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + TQuestGuard::read (retail quest path); readHolyGrail/readShrine/readShipyard inlined
-LOC(3290, 150)
+DC_LOC(3290, 150)
 int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
                            int mapVersion)
 {
@@ -3549,7 +3549,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
 VA(0x00503640, 0x8D)
 DC_ADDRESS(0x0f1b1c, 0xda)
 MAC_ADDRESS(0x126268, 0x108)
-LOC(3443, 31)
+DC_LOC(3443, 31)
 int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 {
     unsigned short ushort_buffer;
@@ -3581,7 +3581,7 @@ int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 VA(0x005036d0, 0xA4)
 DC_ADDRESS(0x0f1bf8, 0xde)
 MAC_ADDRESS(0x126370, 0x108)
-LOC(3476, 35)
+DC_LOC(3476, 35)
 int NewfullMap::loadObject(TAbstractFile* infile, CObject* tempObject)
 {
     unsigned char value;
@@ -3641,7 +3641,7 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject* tempObject)
 VA(0x00503780, 0x4C0)
 DC_ADDRESS(0x0f1cd8, 0x5f2)
 MAC_ADDRESS(0x126478, 0x528)  // order-map: calls _strrev + sprintf + PointToSpriteResource 0x55cf50 x2 + the 0x55d0d0 resource reader x4 (DC call counts match exactly); called by readMapObjects
-LOC(3514, 141)
+DC_LOC(3514, 141)
 int NewfullMap::readObjectType(TAbstractFile* infile,
                                CObjectType& tempObjectType)
 {
@@ -3758,7 +3758,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
 VA(0x00503c40, 0x2B9)
 DC_ADDRESS(0x0f22cc, 0x4b6)
 MAC_ADDRESS(0x1269a0, 0x3a0)
-LOC(3658, 90)
+DC_LOC(3658, 90)
 int NewfullMap::saveObjectType(TAbstractFile* outfile,
                                CObjectType* tempObjectType)
 {
@@ -3827,7 +3827,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 VA(0x00503f00, 0x35D)
 DC_ADDRESS(0x0f2784, 0x3fa)
 MAC_ADDRESS(0x126d40, 0x380)
-LOC(3752, 82)
+DC_LOC(3752, 82)
 int NewfullMap::loadObjectType(TAbstractFile* infile,
                                CObjectType* tempObjectType)
 {
@@ -3963,7 +3963,7 @@ void NewfullMap::rebuildObjectTypeIndex()
 VA(0x00504470, 0x5C9)
 DC_ADDRESS(0x0f2c20, 0x3f6)
 MAC_ADDRESS(0x127278, 0x440)  // order-map: calls readObject 0x502e00 + readObjectType 0x503780 + GetSprite 0x55c7b0 + Random x2 (CObject ctor inlined) + progress-bar helpers; $E482-$E485 pair sits just before at 0x104260/0x104290 matching DC link order; EH-bearing
-LOC(3838, 84)
+DC_LOC(3838, 84)
 int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 {
     int intBuffer;
@@ -4056,7 +4056,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 VA(0x00504a40, 0x127)
 DC_ADDRESS(0x0f3018, 0x174)
 MAC_ADDRESS(0x1276b8, 0x138)
-LOC(3924, 36)
+DC_LOC(3924, 36)
 int NewfullMap::saveMapObjects(TAbstractFile* outfile)
 {
     int int_buffer;
@@ -4094,7 +4094,7 @@ int NewfullMap::saveMapObjects(TAbstractFile* outfile)
 VA(0x00504b70, 0x4E9)
 DC_ADDRESS(0x0f318c, 0x270)
 MAC_ADDRESS(0x1277f0, 0x2a8)
-LOC(3962, 54)
+DC_LOC(3962, 54)
 int NewfullMap::loadMapObjects(TAbstractFile* infile)
 {
     int intBuffer;
@@ -4159,7 +4159,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 VA(0x00505060, 0x1CD)
 DC_ADDRESS(0x0f33fc, 0x2b4)
 MAC_ADDRESS(0x127a98, 0x1a0)
-LOC(4018, 32)
+DC_LOC(4018, 32)
 void NewfullMap::GenerateHeightMap(const CObject* object,
                                    signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
@@ -4192,7 +4192,7 @@ void NewfullMap::GenerateHeightMap(const CObject* object,
 VA(0x00505230, 0x3D9)
 DC_ADDRESS(0x0f36b0, 0x372)
 MAC_ADDRESS(0x127c4c, 0x320)
-LOC(4053, 107)
+DC_LOC(4053, 107)
 void NewfullMap::StampObject(NewmapCell* thisCell,
                              NewmapCell::TObjectCell* objectCell)
 {
@@ -4275,7 +4275,7 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
 VA(0x00505610, 0x3F8)
 DC_ADDRESS(0x0f3a24, 0x8ca)
 MAC_ADDRESS(0x127f6c, 0x48c)
-LOC(4167, 138)
+DC_LOC(4167, 138)
 void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInfo)
 {
     if (setExtraInfo) {
@@ -4380,7 +4380,7 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
 VA(0x00505a10, 0x108)
 DC_ADDRESS(0x0f42f0, 0xf6)
 MAC_ADDRESS(0x128408, 0x104)
-LOC(4310, 33)
+DC_LOC(4310, 33)
 void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 {
     hero* obscuringHero = NULL;
@@ -4426,7 +4426,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)
-LOC(4346, 55)
+DC_LOC(4346, 55)
 int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
 {
     CObject* object = &Objects[ObjectIndex];
@@ -4749,7 +4749,7 @@ VA_COMPGEN(0x0050adb0, 0x2B, STD_COPY, SecondarySkillData)
 // compared with vector::size() as in DC.
 DC_ADDRESS(0x0f4740, 0x50)
 MAC_ADDRESS(0x128708, 0x5c)
-LOC(4404, 14)
+DC_LOC(4404, 14)
 int NewfullMap::placeObjects()
 {
     for (int x = 0; x < Objects.size(); ++x)

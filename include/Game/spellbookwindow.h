@@ -95,7 +95,7 @@ public:
     public:
 
         DC_ADDRESS(0x14d320, 0xa)
-        LOC(209, 1)
+        DC_LOC(209, 1)
         TSpellbookEntry(SpellID id_, TSpellSchool school_,
                         TSkillMastery mastery_)
             : Id(id_), School(school_), Mastery(mastery_)
@@ -114,7 +114,7 @@ public:
     virtual void Close(unsigned char update);
 
     DC_ADDRESS(0x14d32c, 0x10)
-    LOC(222, 4)
+    DC_LOC(222, 4)
     void SetSchool(TSpellSchool school)
     {
         School = school;
@@ -122,14 +122,14 @@ public:
     }
 
     DC_ADDRESS(0x14d33c, 0x6)
-    LOC(230, 2)
+    DC_LOC(230, 2)
     unsigned GetSchool() const
     {
         return School;
     }
 
     DC_ADDRESS(0x14d344, 0x20)
-    LOC(236, 9)
+    DC_LOC(236, 9)
     void SetContext(TSpellContext context)
     {
         if (context == eContextAdventure)
@@ -140,7 +140,7 @@ public:
     }
 
     DC_ADDRESS(0x14d364, 0x6)
-    LOC(248, 2)
+    DC_LOC(248, 2)
     unsigned GetContextMask() const
     {
         return ContextMask;
@@ -149,14 +149,14 @@ public:
     int GetPage() const;
 
     DC_ADDRESS(0x14d36c, 0x1c)
-    LOC(258, 3)
+    DC_LOC(258, 3)
     void PreviousPage()
     {
         GotoPage(Page - 1);
     }
 
     DC_ADDRESS(0x14d388, 0x1c)
-    LOC(264, 3)
+    DC_LOC(264, 3)
     void NextPage()
     {
         GotoPage(Page + 1);

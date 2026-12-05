@@ -10,7 +10,7 @@
 VA(0x00566da0, 0x8E)
 DC_ADDRESS(0x129b3c, 0xe)
 MAC_ADDRESS(0x15da8c, 0x84)
-LOC(55, 18)
+DC_LOC(55, 18)
 sample::sample(const char* newName, const void* src, long len,
                long channel, long volume, long loop)
     : resource(newName, RType_sfx)
@@ -29,7 +29,7 @@ VA_COMPGEN(0x00566e30, 0x21, SCALAR_DELETING_DTOR, sample)
 VA(0x00566e60, 0x29)
 DC_ADDRESS(0x129b4c, 0x6)
 MAC_ADDRESS(0x15db68, 0x8c)
-LOC(84, 6)
+DC_LOC(84, 6)
 sample::~sample()
 {
     delete[] memSample.m_data;

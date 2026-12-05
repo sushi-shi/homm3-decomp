@@ -273,7 +273,7 @@ static const int g_dialogIconMaxRows = 2;
 VA(0x004ed230, 0x6A)
 DC_ADDRESS(0x0df160, 0x7c)
 MAC_ADDRESS(0x10e850, 0xb8)
-LOC(240, 8)
+DC_LOC(240, 8)
 void DrawProgressCount()
 {
     if (!progDots)
@@ -290,7 +290,7 @@ void DrawProgressCount()
 VA(0x004ed2a0, 0xA7)
 DC_ADDRESS(0x0df1dc, 0x4a)
 MAC_ADDRESS(0x10e908, 0x90)
-LOC(252, 15)
+DC_LOC(252, 15)
 void IncProgressBar(bool bUpdate)
 {
     if (!progDots)
@@ -306,7 +306,7 @@ void IncProgressBar(bool bUpdate)
 VA(0x004ed350, 0xF3)
 DC_ADDRESS(0x0df228, 0x7c)
 MAC_ADDRESS(0x10e998, 0xd8)
-LOC(269, 20)
+DC_LOC(269, 20)
 void ShowProgressBar()
 {
     if (!loadBar) {
@@ -328,7 +328,7 @@ void ShowProgressBar()
 VA(0x004ed450, 0x3D)
 DC_ADDRESS(0x0df2a4, 0x8c)
 MAC_ADDRESS(0x10ea70, 0x80)
-LOC(292, 11)
+DC_LOC(292, 11)
 void UnloadProgressBar()
 {
     if (loadBar)
@@ -343,7 +343,7 @@ void UnloadProgressBar()
 VA(0x004ed490, 0x1B5)
 DC_ADDRESS(0x0df330, 0x1b4)
 MAC_ADDRESS(0x10eaf0, 0x1e0)
-LOC(318, 81)
+DC_LOC(318, 81)
 void PollSound()
 {
     if (!gbInPollSound) {
@@ -477,7 +477,7 @@ static int CheckMem();
 VA(0x004ed650, 0x4E8)
 DC_ADDRESS(0x0df91c, 0x11e)
 MAC_ADDRESS(0x10f24c, 0x208)  // anchor-caller (kbwin WinMain) + dc-order-map
-LOC(645, 73)
+DC_LOC(645, 73)
 int EarlySetup()
 {
     int openResult;
@@ -557,7 +557,7 @@ int EarlySetup()
 VA(0x004edb40, 0x256)
 DC_ADDRESS(0x0df4e4, 0x1ec)
 MAC_ADDRESS(0x10ecd0, 0x1ac)
-LOC(431, 39)
+DC_LOC(431, 39)
 static void InitMainClasses()
 {
     gpExec = new executive;
@@ -577,7 +577,7 @@ static void InitMainClasses()
 VA(0x004edda0, 0x407)
 DC_ADDRESS(0x0dfa3c, 0x520)
 MAC_ADDRESS(0x10f454, 0x430)
-LOC(722, 90)
+DC_LOC(722, 90)
 void CreditsWait()
 {
     message msg;
@@ -684,7 +684,7 @@ void CreditsWait()
 // are trivially destructible.
 DC_ADDRESS(0x0df6d0, 0x170)
 MAC_ADDRESS(0x10ee7c, 0x248)
-LOC(481, 62)
+DC_LOC(481, 62)
 static void DeleteMainClasses()
 {
     if (gpPhilAI)
@@ -730,7 +730,7 @@ static void DeleteMainClasses()
 // corresponding paths inline the Win32 MessageBoxA body and then exit.
 DC_ADDRESS(0x0df840, 0x12)
 MAC_ADDRESS(0x10f0c4, 0x30)
-LOC(553, 4)
+DC_LOC(553, 4)
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
     MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
@@ -742,7 +742,7 @@ static void EarlyShutdown(const char* cTitle, const char* cBody)
 // helper real so its source boundary participates in the inliner naturally.
 DC_ADDRESS(0x0df854, 0xc6)
 MAC_ADDRESS(0x10f0f4, 0x158)
-LOC(580, 50)
+DC_LOC(580, 50)
 static void SetupCDRom()
 {
     int oldNoSound = gbNoSound;
@@ -830,7 +830,7 @@ void playFramedVideo(int videoId, const char* frameName)
 VA(0x004ee2b0, 0x121)
 DC_ADDRESS(0x0dffe4, 0x174)
 MAC_ADDRESS(0x10fafc, 0x1a4)
-LOC(879, 68)
+DC_LOC(879, 68)
 void LostGame()
 {
     unsigned char done = 0;
@@ -934,7 +934,7 @@ static void openCampaignVideo()
 // /Ob2 decision that must remain expressed as one source-level operation.
 DC_ADDRESS(0x0dff5c, 0x86)
 MAC_ADDRESS(0x10f884, 0xdc)
-LOC(814, 10)
+DC_LOC(814, 10)
 void ShowCredits()
 {
     VideoDrawCurrentFrame();
@@ -1045,7 +1045,7 @@ void ShowCredits()
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
-LOC(962, 876)
+DC_LOC(962, 876)
 int oldmain()
 {
     int command = -1;
@@ -1500,7 +1500,7 @@ int oldmain()
 // tutorial-player setup below and skips VideoPause before the campaign arm.
 DC_ADDRESS(0x0e130c, 0x2a4)
 MAC_ADDRESS(0x11128c, 0x490)
-LOC(1841, 119)
+DC_LOC(1841, 119)
 static int DoNewGame()
 {
     gbInSetupDialog = 1;
@@ -1747,7 +1747,7 @@ static unsigned char DoCampaignWindow()
 VA(0x004f0490, 0xFB)
 DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
-LOC(1988, 45)
+DC_LOC(1988, 45)
 static int DoSinglePlayerWindow()
 {
     gpGame->is_tutorial = false;
@@ -1782,7 +1782,7 @@ done:
 VA(0x004f0590, 0x71)
 DC_ADDRESS(0x0e1740, 0x36)
 MAC_ADDRESS(0x111808, 0x58)
-LOC(2036, 20)
+DC_LOC(2036, 20)
 static int DoMultiPlayerWindow()
 {
     {
@@ -1798,7 +1798,7 @@ static int DoMultiPlayerWindow()
 // x86 jump table independently fixes each command-to-arm mapping.
 DC_ADDRESS(0x0e1778, 0x1d8)
 MAC_ADDRESS(0x111860, 0x25c)
-LOC(2059, 82)
+DC_LOC(2059, 82)
 static int DoLoadGame()
 {
     gbInSetupDialog = 1;
@@ -1880,7 +1880,7 @@ static int DoLoadGame()
 VA(0x004f0610, 0x77)
 DC_ADDRESS(0x0e1950, 0x3e)
 MAC_ADDRESS(0x111abc, 0x60)
-LOC(2145, 18)
+DC_LOC(2145, 18)
 static int PickLoadGame()
 {
     {
@@ -1906,7 +1906,7 @@ static int PickLoadGame()
 VA(0x004f0690, 0x238)
 DC_ADDRESS(0x0e1990, 0x1fe)
 MAC_ADDRESS(0x111b1c, 0x84)  // anchor-caller (EarlySetup) + gcCommandLine walk
-LOC(2174, 89)
+DC_LOC(2174, 89)
 static int InterpretCommandLine()
 {
     int showUsage;
@@ -1966,7 +1966,7 @@ static int g_normalDialogSelection;
 
 // The complete SH4 body returns one. No distinct retail address is claimed.
 DC_ADDRESS(0x0e1b90, 0x4)
-LOC(2270, 2)
+DC_LOC(2270, 2)  // DC stub
 int NullHandler(message& msg)
 {
     return 1;
@@ -1978,7 +1978,7 @@ int NullHandler(message& msg)
 // records message& and a zero-remainder first arm at kb.cpp:2345/2346.
 DC_ADDRESS(0x0e1bf8, 0xd4)
 MAC_ADDRESS(0x111c64, 0xd4)
-LOC(2332, 28)
+DC_LOC(2332, 28)
 int ExitNormalDialog(message& msg)
 {
     switch (giNormalDialogMBType) {
@@ -2009,7 +2009,7 @@ int ExitNormalDialog(message& msg)
 VA(0x004f08d0, 0x20C)
 DC_ADDRESS(0x0e1ccc, 0x118)
 MAC_ADDRESS(0x111d38, 0x184)
-LOC(2367, 47)
+DC_LOC(2367, 47)
 int NormalDialogHandler(message& msg)
 {
     if (gpAdvManager && gpAdvManager->advWindow)
@@ -2041,7 +2041,7 @@ int NormalDialogHandler(message& msg)
 
 DC_ADDRESS(0x0e1de4, 0x74)
 MAC_ADDRESS(0x111ebc, 0x6c)
-LOC(2442, 4)
+DC_LOC(2442, 4)
 type_normal_dialog_frame::type_normal_dialog_frame(
     long _x, long _y, long _w, long _h, long _id,
     EGameResource _resource, long _qualifier)
@@ -2064,7 +2064,7 @@ MAC_COMPGEN_ADDRESS(0x11979c, 0x6c, IMPLICIT_DTOR, type_normal_dialog_frame)
 VA(0x004f0b20, 0x491)
 DC_ADDRESS(0x0e1e58, 0x214)
 MAC_ADDRESS(0x111f28, 0x4dc)  // anchor-vtable + jump-table domain
-LOC(2452, 90)
+DC_LOC(2452, 90)
 bool type_normal_dialog_frame::handle_click(bool down_click,
                                                      bool right_click)
 {
@@ -2159,7 +2159,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
 VA(0x004f0fc0, 0x1C3)
 DC_ADDRESS(0x0e206c, 0x1ee)
 MAC_ADDRESS(0x112404, 0x25c)
-LOC(2549, 76)
+DC_LOC(2549, 76)
 int EventWindowHandler(message& msg)
 {
     if (giDialogTimeout && GameTime::IsPast(giDialogTimeout)) {
@@ -2234,7 +2234,7 @@ int EventWindowHandler(message& msg)
 VA(0x004f1190, 0x5)
 DC_ADDRESS(0x0e225c, 0x10)
 MAC_ADDRESS(0x112660, 0x20)
-LOC(2630, 2)
+DC_LOC(2630, 2)
 int TrueFalseDialogHandler(message* msg)
 {
     return EventWindowHandler(*msg);
@@ -2243,7 +2243,7 @@ int TrueFalseDialogHandler(message* msg)
 VA(0x004f11a0, 0x2bc)
 DC_ADDRESS(0x0e226c, 0x234)
 MAC_ADDRESS(0x112680, 0x36c)
-LOC(2636, 79)
+DC_LOC(2636, 79)
 void PlayerDead(int iWhichPlayer)
 {
     int level;
@@ -2315,7 +2315,7 @@ void PlayerDead(int iWhichPlayer)
 // countdown store.
 DC_ADDRESS(0x0e24a0, 0x366)
 MAC_ADDRESS(0x1129ec, 0x3e8)
-LOC(2720, 89)
+DC_LOC(2720, 89)
 static void check_player_loss()
 {
     if (!gbThisNetGotAdventureControl)
@@ -2387,7 +2387,7 @@ static void check_player_loss()
 VA(0x004f1460, 0x172)
 DC_ADDRESS(0x0e2808, 0x128)
 MAC_ADDRESS(0x112dd4, 0x294)
-LOC(2811, 52)
+DC_LOC(2811, 52)
 bool GetTeamNames(int player, char* sNames)
 {
     unsigned short teamMask = gpGame->GetTeamMask(player);
@@ -2435,7 +2435,7 @@ bool GetTeamNames(int player, char* sNames)
 // ordinary SendPlayerLost helper immediately below.
 DC_ADDRESS(0x0e2930, 0x3a)
 MAC_ADDRESS(0x113068, 0xc4)
-LOC(2867, 8)
+DC_LOC(2867, 8)
 void SendPlayerWon()
 {
     if (gbRemoteOn) {
@@ -2456,7 +2456,7 @@ void SendPlayerWon()
 // layout and its constructor's statement order.
 DC_ADDRESS(0x0e296c, 0x3a)
 MAC_ADDRESS(0x11312c, 0xdc)
-LOC(2878, 8)
+DC_LOC(2878, 8)
 void SendPlayerLost()
 {
     if (gbRemoteOn) {
@@ -2493,7 +2493,7 @@ void SendPlayerLost()
 VA(0x004f15e0, 0x1348)
 DC_ADDRESS(0x0e29a8, 0xb1a)
 MAC_ADDRESS(0x113208, 0x154c)  // linkorder + anchor-string/callee
-LOC(2888, 526)
+DC_LOC(2888, 526)
 bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
@@ -2928,7 +2928,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 // GetTeamMask's byte return is consumed as int.
 DC_ADDRESS(0x0e34c4, 0x92)
 MAC_ADDRESS(0x114754, 0x1d0)
-LOC(3419, 18)
+DC_LOC(3419, 18)
 int GetEnemyCount()
 {
     int enemyCount = 0;
@@ -2964,7 +2964,7 @@ int GetEnemyCount()
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
-LOC(3440, 121)
+DC_LOC(3440, 121)
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
@@ -3047,7 +3047,7 @@ void PlayerDead(int gamePos);
 VA(0x004f2ce0, 0x5BA)
 DC_ADDRESS(0x0e3780, 0x282)
 MAC_ADDRESS(0x114cdc, 0x380)
-LOC(3566, 195)
+DC_LOC(3566, 195)
 void CheckEndGame(int bForceWin)
 {
     DATA(0x0069958c)
@@ -3152,7 +3152,7 @@ void CheckEndGame(int bForceWin)
 VA(0x004f32a0, 0x29c)
 DC_ADDRESS(0x0e3a64, 0x11e)
 MAC_ADDRESS(0x11513c, 0x1dc)
-LOC(3798, 29)
+DC_LOC(3798, 29)
 void game::ShowMoraleInfo(hero* thisHero, int iMBType)
 {
     int icon;
@@ -3183,7 +3183,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
 VA(0x004f3540, 0x14B)
 DC_ADDRESS(0x0e3b84, 0x160)
 MAC_ADDRESS(0x115318, 0x130)
-LOC(3830, 29)
+DC_LOC(3830, 29)
 void game::ShowLuckInfo(hero* thisHero, int iMBType)
 {
     int icon;
@@ -3214,7 +3214,7 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
 // LoadGameData is: retail expands the whole reset into EarlySetup's tail.
 DC_ADDRESS(0x0e3a04, 0x60)
 MAC_ADDRESS(0x11505c, 0xe0)
-LOC(3763, 33)
+DC_LOC(3763, 33)
 static void InitVars()
 {
     NULL_SAMPLE2.resSample = NULL;
@@ -3241,7 +3241,7 @@ static void InitVars()
 VA(0x004f3690, 0x2A2)
 DC_ADDRESS(0x0e3ce4, 0x116)
 MAC_ADDRESS(0x115448, 0x1c4)
-LOC(3867, 85)
+DC_LOC(3867, 85)
 void ShutDown(const char* cInExitMessage)
 {
     DATA(0x0069958d)
@@ -3311,7 +3311,7 @@ VA_COMPGEN(0x004f39f0, 0x6D, IMPLICIT_DTOR, advManager)
 // Complete's body is empty (see kb.h).
 DC_ADDRESS(0x0e4530, 0x78)
 MAC_ADDRESS(0x115f68, 0x4)
-LOC(4187, 7)
+DC_LOC(4187, 7)
 void EarlyShutDownSystem()
 {
 }
@@ -3323,7 +3323,7 @@ void EarlyShutDownSystem()
 // creature tables and once after.
 DC_ADDRESS(0x0e45dc, 0x3d4)
 MAC_ADDRESS(0x115f6c, 0x484)
-LOC(4214, 258)
+DC_LOC(4214, 258)
 static unsigned char LoadGameData()
 {
     if (!InitializeGeneralText())
@@ -3444,7 +3444,7 @@ static unsigned char LoadGameData()
 // it; retail therefore contains these two stores solely in the caller.
 DC_ADDRESS(0x0e52a8, 0x10)
 MAC_ADDRESS(0x116780, 0x20)
-LOC(4855, 3)
+DC_LOC(4855, 3)
 static int CheckMem()
 {
     giTotalHighMem = 16000;
@@ -3455,7 +3455,7 @@ static int CheckMem()
 VA(0x004f3a60, 0x4D)
 DC_ADDRESS(0x0e3dfc, 0x4c)
 MAC_ADDRESS(0x11560c, 0x88)
-LOC(3954, 11)
+DC_LOC(3954, 11)
 void FileError(const char* cBuf)
 {
     char cTemp[500];
@@ -3468,7 +3468,7 @@ void FileError(const char* cBuf)
 VA(0x004f3ab0, 0x374)
 DC_ADDRESS(0x0e3e48, 0x450)
 MAC_ADDRESS(0x115694, 0x458)
-LOC(3970, 102)
+DC_LOC(3970, 102)
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
     message msg;
@@ -3586,7 +3586,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 VA(0x004f3e30, 0x7A)
 DC_ADDRESS(0x0e4298, 0x66)
 MAC_ADDRESS(0x115aec, 0xd0)
-LOC(4077, 12)
+DC_LOC(4077, 12)
 short game::get_base_map_score() const
 {
     short turn = get_current_turn();
@@ -3606,7 +3606,7 @@ short game::get_base_map_score() const
 VA(0x004f3eb0, 0xA7)
 DC_ADDRESS(0x0e4300, 0x2e)
 MAC_ADDRESS(0x115bbc, 0x78)
-LOC(4095, 3)
+DC_LOC(4095, 3)
 short game::get_map_score() const
 {
     short baseScore = get_base_map_score();
@@ -3630,7 +3630,7 @@ std::string get_campaign_name();
 VA(0x004f3f60, 0x357)
 DC_ADDRESS(0x0e4330, 0x1be)
 MAC_ADDRESS(0x115c34, 0x2a8)  // anchor-callee (CongratsWait/AddScoreToHighScore) + "Win Scenario"
-LOC(4102, 55)
+DC_LOC(4102, 55)
 static void ShowCongrats(int hsType)
 {
     std::string landName;
@@ -3677,7 +3677,7 @@ static void ShowCongrats(int hsType)
 VA(0x004f42c0, 0x43)
 DC_ADDRESS(0x0e44f0, 0x40)
 MAC_ADDRESS(0x115edc, 0x8c)
-LOC(4168, 8)
+DC_LOC(4168, 8)
 void MemError()
 {
     DATA(0x0069958e)
@@ -3696,7 +3696,7 @@ void MemError()
 
 VA(0x004f4310, 0x35)
 DC_ADDRESS(0x0e45a8, 0x34)
-LOC(4197, 9)
+DC_LOC(4197, 9)
 int GameUnsaved()
 {
     if (gpAdvManager && gpAdvManager->status == baseManager::STATUS_ACTIVE)
@@ -3713,7 +3713,7 @@ int GameUnsaved()
 // helper.
 VA(0x004f4350, 0x7F2)
 DC_ADDRESS(0x0e49b0, 0x79c)
-LOC(4477, 280)
+DC_LOC(4477, 280)
 int HandleAppSpecificMenuCommands(int idItem)
 {
     hero* currentHero = NULL;
@@ -3915,7 +3915,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
 VA(0x004f4b50, 0x42)
 DC_ADDRESS(0x0e514c, 0x50)
-LOC(4761, 17)
+DC_LOC(4761, 17)
 void CleanUpMenus()
 {
     if (hmnuApp) {
@@ -3934,7 +3934,7 @@ void CleanUpMenus()
 VA(0x004f4ba0, 0x5F)
 DC_ADDRESS(0x0e519c, 0x76)
 MAC_ADDRESS(0x1163f0, 0xcc)  // anchor-caller (remote 0x556780)
-LOC(4781, 20)
+DC_LOC(4781, 20)
 int GetNextHumanPlayer(int start)
 {
     // The incoming seat is mutated; there is no separate player local.
@@ -3958,7 +3958,7 @@ int GetNextHumanPlayer(int start)
 VA(0x004f4c00, 0x2AA)
 DC_ADDRESS(0x0e5214, 0x94)
 MAC_ADDRESS(0x1164bc, 0x2c4)
-LOC(4806, 38)
+DC_LOC(4806, 38)
 void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
 {
     if (gbRemoteOn) {
@@ -4025,7 +4025,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
 VA(0x004f4eb0, 0xEC9)
 DC_ADDRESS(0x0e52b8, 0x6a8)
 MAC_ADDRESS(0x1167a0, 0xa80)  // linkorder + anchor-callee
-LOC(4897, 234)
+DC_LOC(4897, 234)
 void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 {
     // Dreamcast 4938/4952/5027 has text lookups and 5086 calls
@@ -4330,7 +4330,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 VA(0x004f5d80, 0x51C)
 DC_ADDRESS(0x0e5960, 0x574)
 MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog) + dc-order-map
-LOC(5206, 229)
+DC_LOC(5206, 229)
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
     long widestIcon = 0;
@@ -4512,7 +4512,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 VA(0x004f62a0, 0x162)
 DC_ADDRESS(0x0e5ed4, 0x8c)
 MAC_ADDRESS(0x117cac, 0xec)
-LOC(5441, 26)
+DC_LOC(5441, 26)
 void get_quickview_size(const char* text, int* width, int* height)
 {
     TNormalDialogInfo dialogInfo;
@@ -4530,7 +4530,7 @@ void get_quickview_size(const char* text, int* width, int* height)
 // DC kb.cpp:5478..5479 returns gpNormalDialogWindow.
 DC_ADDRESS(0x0e5f60, 0x6)
 MAC_ADDRESS(0x117eb0, 0x8)
-LOC(5478, 2)
+DC_LOC(5478, 2)
 TDialogBox* GetCurrentNormalDialog()
 {
     return g_normalDialogWindow;
@@ -4552,7 +4552,7 @@ MAC_COMPGEN_ADDRESS(0x117e04, 0x64, IMPLICIT_DTOR, type_dialog_icon)
 VA(0x004f6530, 0x34)
 DC_ADDRESS(0x0e5f68, 0x52)
 MAC_ADDRESS(0x117eb8, 0x58)
-LOC(5488, 3)
+DC_LOC(5488, 3)
 void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
     int x, int y, int iResType1, int iResExtra1, int iResType2,
     int iResExtra2, int iSpecial, int iResType3, int iResExtra3)
@@ -4568,7 +4568,7 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
 VA(0x004f6570, 0x29B)
 DC_ADDRESS(0x0e5fbc, 0x120)
 MAC_ADDRESS(0x117f10, 0x224)  // anchor-callee
-LOC(5499, 30)
+DC_LOC(5499, 30)
 void NormalDialog(const char* cText, int iMBType, int x, int y,
     int iResType1, int iResExtra1, int iResType2, int iResExtra2,
     int iSpecial, int iTimeout, int iResType3, int iResExtra3)
@@ -4609,7 +4609,7 @@ MAC_COMPGEN_ADDRESS(0x118134, 0xac, IMPLICIT_COPY_CTOR, type_dialog_icon)
 VA(0x004f6990, 0xC8C)
 DC_ADDRESS(0x0e60dc, 0xc14)
 MAC_ADDRESS(0x1181e0, 0x12f8)
-LOC(5531, 370)
+DC_LOC(5531, 370)
 void DoNormalDialog(TNormalDialogInfo dialog_info)
 {
     if (!gbRemoteOn
@@ -4903,7 +4903,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 VA(0x004f7620, 0x66)
 DC_ADDRESS(0x0e1b94, 0x62)
 MAC_ADDRESS(0x111ba0, 0xc4)
-LOC(2279, 45)
+DC_LOC(2279, 45)
 static int WaitHandler(message& msg)
 {
     gbFunctionComplete = 1;
@@ -4932,7 +4932,7 @@ static int WaitHandler(message& msg)
 VA(0x004f7690, 0x312)
 DC_ADDRESS(0x0e6cf0, 0x13a)
 MAC_ADDRESS(0x1194d8, 0x254)  // anchor-global + dc parameter list
-LOC(5909, 42)
+DC_LOC(5909, 42)
 void extended_dialog(const char* text,
                      std::vector<type_dialog_resource>& resources,
                      long x, long y, long timeout)
@@ -4975,7 +4975,7 @@ void extended_dialog(const char* text,
 VA(0x004f79b0, 0x25)
 DC_ADDRESS(0x0e6e2c, 0x24)
 MAC_ADDRESS(0x11972c, 0x38)  // decorated identity + map-extents arithmetic
-LOC(5954, 3)
+DC_LOC(5954, 3)
 unsigned short GetMapExtra(int x, int y, int z)
 {
     return mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
@@ -4984,7 +4984,7 @@ unsigned short GetMapExtra(int x, int y, int z)
 VA(0x004f79e0, 0x24)
 DC_ADDRESS(0x0e6e50, 0x64)
 MAC_ADDRESS(0x119764, 0x38)  // decorated identity + map-extents arithmetic
-LOC(5960, 3)
+DC_LOC(5960, 3)
 unsigned short* GetMapExtraPtr(int x, int y, int z)
 {
     return &mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];

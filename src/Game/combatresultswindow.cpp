@@ -124,7 +124,7 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWindow;
 VA(0x004702d0, 0x176D)
 DC_ADDRESS(0x068364, 0xe34)
 MAC_ADDRESS(0x07df80, 0x1aec)  // CPResult.pcx + vtable/global stores
-LOC(72, 263)
+DC_LOC(72, 263)
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     const hero* defender, int my_side, int winning_side,
     bool is_siege, int experience)
@@ -410,7 +410,7 @@ VA_COMPGEN(0x00471a40, 0x21, SCALAR_DELETING_DTOR, TCombatResultsWindow)
 VA(0x00471a70, 0x75)
 DC_ADDRESS(0x069198, 0x68)
 MAC_ADDRESS(0x07fa6c, 0xb4)
-LOC(347, 5)
+DC_LOC(347, 5)
 TCombatResultsWindow::~TCombatResultsWindow()
 {
     g_combatResultsWindow = NULL;
@@ -423,7 +423,7 @@ TCombatResultsWindow::~TCombatResultsWindow()
 VA(0x00471af0, 0x54)
 DC_ADDRESS(0x069200, 0x44)
 MAC_ADDRESS(0x07fb20, 0x98)  // MAC_ABSTRACTION_FROM(tokens1:331cdd680fdd,100.0000): DC-proven bool update and the full-screen updateScreen facade; same instructions, but the canonical call grows the CW frame by 16 bytes.
-LOC(361, 9)
+DC_LOC(361, 9)
 int TCombatResultsWindow::Open(int newPriority, bool update)
 {
     int result = heroWindow::Open(newPriority, false);
@@ -437,7 +437,7 @@ int TCombatResultsWindow::Open(int newPriority, bool update)
 VA(0x00471b50, 0x1B)
 DC_ADDRESS(0x069244, 0x24)
 MAC_ADDRESS(0x07fbb8, 0x44)
-LOC(379, 5)
+DC_LOC(379, 5)
 void TCombatResultsWindow::Close(unsigned char update)
 {
     VideoClose();
@@ -450,7 +450,7 @@ static int CombatResultsWindowHandler(message& msg);
 VA(0x00471b70, 0x14)
 DC_ADDRESS(0x069268, 0x64)
 MAC_ADDRESS(0x07fbfc, 0x34)
-LOC(392, 11)
+DC_LOC(392, 11)
 void TCombatResultsWindow::DoModal()
 {
     gpWindowManager->DoDialog(this, CombatResultsWindowHandler, 0);
@@ -459,7 +459,7 @@ void TCombatResultsWindow::DoModal()
 VA(0x00471b90, 0x84)
 DC_ADDRESS(0x0692cc, 0xd8)
 MAC_ADDRESS(0x07fc30, 0x104)
-LOC(417, 44)
+DC_LOC(417, 44)
 static int CombatResultsWindowHandler(message& msg)
 {
     unsigned char exitFlag = 0;

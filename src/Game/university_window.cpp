@@ -28,7 +28,7 @@
 // ?set_skill@type_university_skill_button@@QAAXW4TSecondarySkill@@_N@Z
 // proves the Boolean click parameter.
 DC_ADDRESS(0x18fad8, 0xa)
-LOC(50, 3)
+DC_LOC(50, 3)
 void type_university_skill_button::set_skill(TSecondarySkill new_skill,
                                              bool new_click)
 {
@@ -41,7 +41,7 @@ void type_university_skill_button::set_skill(TSecondarySkill new_skill,
 // skill/click stores.
 DC_ADDRESS(0x18e6ac, 0x7c)
 MAC_ADDRESS(0x1fa678, 0x70)
-LOC(65, 4)
+DC_LOC(65, 4)
 type_university_skill_button::type_university_skill_button(
     long _x, long _y, long _width, long _height, long new_id,
     const char* _image, TSecondarySkill new_skill)
@@ -56,7 +56,7 @@ type_university_skill_button::type_university_skill_button(
 VA(0x005ef490, 0x6A)
 DC_ADDRESS(0x18e728, 0x66)
 MAC_ADDRESS(0x1fa6e8, 0xb4)  // vtable slot 13 + skill_click call
-LOC(75, 18)
+DC_LOC(75, 18)
 bool type_university_skill_button::handle_click(
     bool down_click, bool right_click)
 {
@@ -88,7 +88,7 @@ bool type_university_skill_button::handle_click(
 VA(0x005ef500, 0x1252)
 DC_ADDRESS(0x18e790, 0xb68)
 MAC_ADDRESS(0x1fa79c, 0x1e68)  // Univers1.pcx + two call-site modes
-LOC(102, 176)
+DC_LOC(102, 176)
 type_university_window::type_university_window(
     hero* newHero, const type_university* university,
     unsigned char townUniversity)
@@ -280,7 +280,7 @@ type_university_window::type_university_window(
 // into DoModal and cancel_click.
 DC_ADDRESS(0x18f428, 0xe0)
 MAC_ADDRESS(0x1fc830, 0xe4)
-LOC(327, 12)
+DC_LOC(327, 12)
 void type_university_window::set_selection_mode()
 {
     int i;
@@ -302,7 +302,7 @@ MAC_COMPGEN_ADDRESS(0x1fd0ec, 0x60, SCALAR_DELETING_DTOR, type_university_skill_
 VA(0x005f0790, 0x284)
 DC_ADDRESS(0x18f2f8, 0x130)
 MAC_ADDRESS(0x1fc604, 0x22c)
-LOC(285, 36)
+DC_LOC(285, 36)
 void type_university_window::update_skill_button(type_university_skill& skill)
 {
     std::string text;
@@ -335,7 +335,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
 VA(0x005f0a20, 0x92)
 DC_ADDRESS(0x18f508, 0x22)
 MAC_ADDRESS(0x1fc914, 0x44)
-LOC(344, 5)
+DC_LOC(344, 5)
 
 void type_university_window::DoModal(bool bFade)
 {
@@ -346,7 +346,7 @@ void type_university_window::DoModal(bool bFade)
 VA(0x005f0ac0, 0x2F2)
 DC_ADDRESS(0x18f52c, 0x2b6)
 MAC_ADDRESS(0x1fc958, 0x39c)
-LOC(354, 44)
+DC_LOC(354, 44)
 void type_university_window::skill_click(TSecondarySkill skill)
 {
     std::string helpText;
@@ -397,7 +397,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
 // would lose this derived hover step.
 DC_ADDRESS(0x18f7e4, 0x84)
 MAC_ADDRESS(0x1fccf4, 0x5c)
-LOC(404, 8)
+DC_LOC(404, 8)
 int type_university_window::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -413,7 +413,7 @@ int type_university_window::WindowHandler(message& msg)
 VA(0x005f0dc0, 0x38)
 DC_ADDRESS(0x18f868, 0x48)
 MAC_ADDRESS(0x1fcd50, 0x8c)
-LOC(419, 9)
+DC_LOC(419, 9)
 void type_university_window::handle_widget_hover(widget* current_widget)
 {
     // DC 420 obtains the help pointer once before the 422..425 arms.
@@ -428,7 +428,7 @@ void type_university_window::handle_widget_hover(widget* current_widget)
 VA(0x005f0e00, 0xE4)
 DC_ADDRESS(0x18f8b0, 0x6c)
 MAC_ADDRESS(0x1fcddc, 0xcc)
-LOC(433, 16)
+DC_LOC(433, 16)
 int type_university_window::cancel_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -452,7 +452,7 @@ int type_university_window::cancel_click(message& msg)
 VA(0x005f0ef0, 0x65)
 DC_ADDRESS(0x18f91c, 0x5e)
 MAC_ADDRESS(0x1fcea8, 0xb4)
-LOC(457, 12)
+DC_LOC(457, 12)
 int type_university_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -481,7 +481,7 @@ int type_university_window::exit_click(message& msg)
 VA(0x005f0f60, 0x21D)
 DC_ADDRESS(0x18f97c, 0x128)
 MAC_ADDRESS(0x1fcf5c, 0x164)  // constructor callback xref + selected-skill tail
-LOC(479, 29)
+DC_LOC(479, 29)
 int type_university_window::purchase_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -517,7 +517,7 @@ int type_university_window::purchase_click(message& msg)
 VA(0x005f1180, 0x2D)
 DC_ADDRESS(0x18faa4, 0x34)
 MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14
-LOC(515, 4)
+DC_LOC(515, 4)
 int type_university_window::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;

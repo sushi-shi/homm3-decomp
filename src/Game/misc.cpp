@@ -27,7 +27,7 @@ static void ReadPrefsFromRegistry();
 VA(0x0050b1d0, 0x54)
 DC_ADDRESS(0x0fd81c, 0x4c)
 MAC_ADDRESS(0x130c68, 0x8c)
-LOC(41, 13)
+DC_LOC(41, 13)
 int SafeRandom(int min, int max)
 {
     if (!gbRemoteOn)
@@ -43,7 +43,7 @@ int SafeRandom(int min, int max)
 VA(0x0050b230, 0x28)
 DC_ADDRESS(0x0fd868, 0x3c)
 MAC_ADDRESS(0x130cf4, 0x6c)
-LOC(58, 10)
+DC_LOC(58, 10)
 int Random(int min, int max)
 {
     if (min == max)
@@ -55,7 +55,7 @@ int Random(int min, int max)
 
 DC_ADDRESS(0x0fd8a4, 0xb4)
 MAC_ADDRESS(0x130d60, 0x100)
-LOC(151, 17)
+DC_LOC(151, 17)
 void GenerateUniqueSystemID()
 {
     long value;
@@ -82,7 +82,7 @@ void GenerateUniqueSystemID()
 VA(0x0050b260, 0x26C)
 DC_ADDRESS(0x0fd958, 0x134)
 MAC_ADDRESS(0x130e60, 0x21c)  // body + sole retail caller
-LOC(170, 120)
+DC_LOC(170, 120)
 void CheckConfigFile()
 {
     gConfig.AnimateSpellBook &= 1;
@@ -143,7 +143,7 @@ void CheckConfigFile()
 // that initialization.
 DC_ADDRESS(0x0fdb78, 0x20)
 MAC_ADDRESS(0x131144, 0x3c)
-LOC(352, 10)
+DC_LOC(352, 10)
 void SetDefaultSystemOptions()
 {
     gConfig.AnimateSpellBook = 1;
@@ -308,7 +308,7 @@ static const char* const g_prefShowIntro =
 VA(0x0050b4d0, 0x222)
 DC_ADDRESS(0x0fda8c, 0xec)
 MAC_ADDRESS(0x13107c, 0xc8)
-LOC(300, 44)
+DC_LOC(300, 44)
 void SetGameDefaults()
 {
     gConfig.musicOn = 5;
@@ -345,7 +345,7 @@ void SetGameDefaults()
 VA(0x0050b700, 0x44)
 DC_ADDRESS(0x0fdb98, 0x28)
 MAC_ADDRESS(0x131180, 0x3c)
-LOC(371, 13)
+DC_LOC(371, 13)
 void SetDefaultCombatOptions()
 {
     gConfig.AnimateSpellBook = 1;
@@ -366,7 +366,7 @@ void SetDefaultCombatOptions()
 VA(0x0050b750, 0x59)
 DC_ADDRESS(0x0fdbd0, 0x7c)
 MAC_ADDRESS(0x1311bc, 0x10c)
-LOC(525, 11)
+DC_LOC(525, 11)
 void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
@@ -395,7 +395,7 @@ void ReadPrefs()
 // (config/retail/post-link-edits.tsv); the target is LINK's bytes.
 VA(0x0050b7b0, 0x657)  // anchor-callgraph (called by ReadPrefs)
 DC_ADDRESS(0x0fdbc0, 0x10)
-LOC(403, 120)
+DC_LOC(403, 120)
 static void ReadPrefsFromRegistry()
 {
     DWORD cbData;
@@ -587,7 +587,7 @@ static void ReadPrefsFromRegistry()
 VA(0x0050be10, 0x399)
 DC_ADDRESS(0x0fdc4c, 0x404)
 MAC_ADDRESS(0x1312c8, 0xb4)
-LOC(538, 58)
+DC_LOC(538, 58)
 void WritePrefsToRegistry()
 {
     HKEY key = NULL;
@@ -707,7 +707,7 @@ void WritePrefsToRegistry()
 
 VA(0x0050c1b0, 0x5)
 DC_ADDRESS(0x0fe050, 0x10)
-LOC(598, 3)
+DC_LOC(598, 3)
 void WritePrefs()
 {
     WritePrefsToRegistry();
@@ -724,7 +724,7 @@ static char g_driveRoot[] = "A:\\";
 // GetDriveTypeA with DRIVE_CDROM. /Ob2 expands both calls and /OPT:REF
 // drops the unreferenced body, so retail keeps no standalone copy.
 DC_ADDRESS(0x0fe060, 0x4)
-LOC(603, 9)
+DC_LOC(603, 9)  // DC stub
 int IsCDDrive(int drive)
 {
     g_driveRoot[0] = static_cast<char>(drive + 'A');
@@ -748,7 +748,7 @@ int IsCDDrive(int drive)
 VA(0x0050c1c0, 0x3d9)
 DC_ADDRESS(0x0fe064, 0x4)
 MAC_ADDRESS(0x13137c, 0x114)
-LOC(634, 125)
+DC_LOC(634, 125)  // DC stub
 int SetupCDDrive()
 {
     int count;
@@ -836,7 +836,7 @@ int SetupCDDrive()
 
 VA(0x0050c5a0, 0x49)
 DC_ADDRESS(0x0fe068, 0x50)
-LOC(764, 14)
+DC_LOC(764, 14)
 long FileSize(char* filename)
 {
     FILE* stream = fopen(filename, DATA_COMPGEN(0x0067ff20, fileSizeOpenMode, "r+b"));
@@ -860,7 +860,7 @@ static int g_randomSeed = 0x08156a03;
 VA(0x0050c5f0, 0xE)
 DC_ADDRESS(0x0fe0b8, 0x18)
 MAC_ADDRESS(0x131490, 0x24)
-LOC(784, 8)
+DC_LOC(784, 8)
 void SRand(int iSeed)
 {
     g_randomSeed = iSeed;
@@ -872,7 +872,7 @@ void SRand(int iSeed)
 // Random's retained code; no second RVA is claimed.
 DC_ADDRESS(0x0fe0d0, 0x3c)
 MAC_ADDRESS(0x1314b4, 0x6c)
-LOC(796, 17)
+DC_LOC(796, 17)
 int SRandom(int iLower, int iUpper)
 {
     if (iLower == iUpper)
@@ -886,7 +886,7 @@ int SRandom(int iLower, int iUpper)
 VA(0x0050c600, 0xDD)
 DC_ADDRESS(0x0fe10c, 0x42)
 MAC_ADDRESS(0x131520, 0x70)
-LOC(820, 8)
+DC_LOC(820, 8)
 std::string format_string(const char* format, ...)
 {
     // Dreamcast CodeView types format_string's function static `buffer` as
@@ -904,7 +904,7 @@ std::string format_string(const char* format, ...)
 VA(0x0050c6e0, 0x55)
 DC_ADDRESS(0x0fe150, 0x3e)
 MAC_ADDRESS(0x131590, 0x60)
-LOC(838, 3)
+DC_LOC(838, 3)
 TPickANumber::TPickANumber(int low, int high)
     : Low(low),
       NumbersLeft(high - low + 1),
@@ -915,7 +915,7 @@ TPickANumber::TPickANumber(int low, int high)
 VA(0x0050c740, 0x52)
 DC_ADDRESS(0x0fe190, 0x78)
 MAC_ADDRESS(0x1315f0, 0xcc)
-LOC(849, 26)
+DC_LOC(849, 26)
 int TPickANumber::Pick()
 {
     if (NumbersLeft <= 0)
@@ -937,7 +937,7 @@ int TPickANumber::Pick()
 }
 
 DC_ADDRESS(0x0fe208, 0x40)
-LOC(884, 7)
+DC_LOC(884, 7)
 void TPickANumber::MarkOut(int number)
 {
     if (IsAvailable(number)) {
@@ -949,7 +949,7 @@ void TPickANumber::MarkOut(int number)
 VA(0x0050c7a0, 0x42)
 DC_ADDRESS(0x0fe248, 0x70)
 MAC_ADDRESS(0x1316bc, 0x4c)
-LOC(893, 15)
+DC_LOC(893, 15)
 unsigned long get_available_disk_space()
 {
     unsigned long sectorsPerCluster = 0;

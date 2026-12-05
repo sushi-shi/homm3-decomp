@@ -50,7 +50,7 @@ public:
 
     // DC ai_player.h:263; inlined into AI_initialize (the team-word store).
     DC_ADDRESS(0x037dec, 0x4)
-    LOC(263, 2)
+    DC_LOC(263, 2)  // DC stub
     void init(short new_team) { team = new_team; }
     static float get_attack_bonus(short player);  // 0x428710
 
@@ -67,12 +67,12 @@ public:
     void end_turn();  // 0x428dd0
 
     DC_ADDRESS(0x114bc0, 0x4)
-    LOC(268, 2)
+    DC_LOC(268, 2)  // DC stub
     long get_magus_hut_value() const { return magus_hut_value; }
 
     // DC ai_player.h:273-274: clear the cached value.
     DC_ADDRESS(0x037df0, 0x6)
-    LOC(273, 2)
+    DC_LOC(273, 2)
     void clear_magus_hut_value() { magus_hut_value = 0; }
     // DC ai_player.h:278 (dc 0x37df8, ?...@@QBANW4EGameResource@@@Z);
     // inlined into type_income_artifact::get_value, whose by-value double
@@ -80,7 +80,7 @@ public:
     long get_resource_value(int* const resources) const;
 
     DC_ADDRESS(0x037df8, 0xe)
-    LOC(278, 2)
+    DC_LOC(278, 2)
     double get_resource_value(enum EGameResource resource) const
     {
         return resource_value[resource];
@@ -88,7 +88,7 @@ public:
     void start_turn();  // 0x4297c0
 
     DC_ADDRESS(0x114bc4, 0x14)
-    LOC(284, 3)
+    DC_LOC(284, 3)
     static void set_attack_bonuses(float computer_bonus,
                                    float human_bonus)
     {
@@ -138,7 +138,7 @@ public:
 
     VA(0x004286b0, 0x21)  // DC signature/layout + retail stores;
     DC_ADDRESS(0x037e08, 0x16)
-    LOC(299, 3)
+    DC_LOC(299, 3)
     type_creature_source(TCreatureType new_type, short* new_amount,
                          bool _is_free)
         : type(new_type), ptr(new_amount), is_free(_is_free)
@@ -192,7 +192,7 @@ public:
                         unsigned char newHasAngelicAlliance);
 
     DC_ADDRESS(0x114bd8, 0x4)
-    LOC(307, 2)
+    DC_LOC(307, 2)  // DC stub
     long get_army_increase() const { return army_value_increase; }
 };
 SIZE(type_AI_creature_swapper, 0x20);
@@ -230,7 +230,7 @@ public:
     // Original DC ?set_subtract_mode@type_AI_creature_purchaser@@QAAX_N@Z
     // proves the bool argument independently of the lowered byte record.
     DC_ADDRESS(0x037e20, 0x6)
-    LOC(313, 2)
+    DC_LOC(313, 2)
     void set_subtract_mode(bool arg) { subtract_cost_mode = arg; }
 };
 SIZE(type_AI_creature_purchaser, 0x3c);

@@ -43,7 +43,7 @@ DATA(0x006969d4) int bGridWasShowing;
 // and four shared cases are the helper's.
 DC_ADDRESS(0x0831b4, 0x124)
 MAC_ADDRESS(0x0a3678, 0x624)
-LOC(47, 37)
+DC_LOC(47, 37)
 static void get_creature_spell_message(char* buffer,
                                        const army* current_army,
                                        long current_hex)
@@ -118,7 +118,7 @@ static void get_creature_spell_message(char* buffer,
 }
 
 DC_ADDRESS(0x0832d8, 0xda)
-LOC(122, 12)
+DC_LOC(122, 12)
 static std::string format_rounded(long amount, long high)
 {
     if (high < 1000)
@@ -148,7 +148,7 @@ static std::string format_rounded(long amount, long high)
 }
 
 DC_ADDRESS(0x0833b4, 0x196)
-LOC(145, 26)
+DC_LOC(145, 26)
 static std::string get_estimated_damage(const army* currentArmy,
                                         army* targetArmy,
                                         bool ranged,
@@ -186,7 +186,7 @@ static std::string get_estimated_damage(const army* currentArmy,
 VA(0x004922f0, 0x54C)
 DC_ADDRESS(0x08354c, 0x3a2)
 MAC_ADDRESS(0x0a3f84, 0x724)
-LOC(178, 142)
+DC_LOC(178, 142)
 bool combatManager::show_creature_spell_error(
     char* buffer, const army* current_army)
 {
@@ -315,7 +315,7 @@ bool combatManager::show_creature_spell_error(
 VA(0x00492840, 0xB8E)
 DC_ADDRESS(0x0838f0, 0x4c0)
 MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape
-LOC(326, 133)
+DC_LOC(326, 133)
 void combatManager::CombatMessage(int command)
 {
     if (!bCombatShowIt
@@ -461,7 +461,7 @@ static std::string format_rounded(long amount, long high);
 VA(0x00493710, 0x63)
 DC_ADDRESS(0x083db0, 0xa8)
 MAC_ADDRESS(0x0a4e6c, 0x84)
-LOC(467, 17)
+DC_LOC(467, 17)
 void combatManager::ResetLimitCreature()
 {
     memset(bCreatureEffect, 0, sizeof bCreatureEffect);
@@ -476,7 +476,7 @@ void combatManager::ResetLimitCreature()
 VA(0x00493780, 0x44)
 DC_ADDRESS(0x083e58, 0x34)
 MAC_ADDRESS(0x0a4ef0, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:a5bce575ad68,100.0000): restore DC 0x83e80's coordinate update overload; Mac expands the same bounds, but the wrapper changes width/height instruction scheduling.
-LOC(492, 11)
+DC_LOC(492, 11)
 void combatManager::UpdateCombatArea()
 {
     if (!IsQuickCombat()
@@ -503,7 +503,7 @@ void combatManager::UpdateCombatArea()
 VA(0x004937d0, 0x155)
 DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
-LOC(689, 55)
+DC_LOC(689, 55)
 void combatManager::SetupGridForArmy(const army* thisArmy)
 {
     if (IsQuickCombat())
@@ -542,7 +542,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
 VA(0x00493930, 0x3c0)
 DC_ADDRESS(0x084420, 0x3bc)
 MAC_ADDRESS(0x0a5134, 0x4b8)
-LOC(755, 155)
+DC_LOC(755, 155)
 int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 {
     if (IsQuickCombat())
@@ -662,7 +662,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 VA(0x00493cf0, 0x1ab)
 DC_ADDRESS(0x0847dc, 0x1e8)
 MAC_ADDRESS(0x0a55ec, 0x230)
-LOC(919, 54)
+DC_LOC(919, 54)
 void combatManager::DrawBackground()
 {
     if (IsQuickCombat())
@@ -717,7 +717,7 @@ void combatManager::DrawBackground()
 VA(0x00493ea0, 0x4ca)
 DC_ADDRESS(0x0849c4, 0x3d4)
 MAC_ADDRESS(0x0a581c, 0x5d8)
-LOC(982, 122)
+DC_LOC(982, 122)
 void combatManager::UpdateMouseGrid(int newMouseGridIndex,
                                     std::vector<long>& hexes,
                                     unsigned char forceUpdate)
@@ -819,7 +819,7 @@ VA(0x00494390, 0xA7)
 DC_ADDRESS(0x084dac, 0x80)
 // DC retains ValidHex and InInvisibleColumn; both inlined.
 MAC_ADDRESS(0x0a5df4, 0x178)
-LOC(1113, 13)
+DC_LOC(1113, 13)
 void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     int bAllowDuringAction)
 {
@@ -857,7 +857,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 VA(0x00494440, 0x7d5)
 DC_ADDRESS(0x084e2c, 0x5c8)
 MAC_ADDRESS(0x0a5f6c, 0x758)  // anchor-global + retail arity
-LOC(1141, 250)
+DC_LOC(1141, 250)
 void combatManager::DrawFrame(bool update,
                               bool bLimitCreatureEffect,
                               bool bLimitDraw, int iDelay,
@@ -1049,7 +1049,7 @@ void combatManager::DrawFrame(bool update,
 // Dreamcast drawing.cpp:1399; inlined in DrawFrame.
 DC_ADDRESS(0x0853f4, 0x84)
 MAC_ADDRESS(0x0a66c4, 0xb4)
-LOC(1399, 19)
+DC_LOC(1399, 19)
 void combatManager::DrawObstacleAt(int hex_index)
 {
     hexcell& tcell = cell[hex_index];
@@ -1070,7 +1070,7 @@ void combatManager::DrawObstacleAt(int hex_index)
 VA(0x00494c20, 0x31c)
 DC_ADDRESS(0x085478, 0x35a)
 MAC_ADDRESS(0x0a6778, 0x36c)
-LOC(1426, 145)
+DC_LOC(1426, 145)
 void combatManager::DrawWallAt(int hex_index, int dx)
 {
     const TWallTraits* const wtTable = s_wallTraits[combatTown->townType];
@@ -1182,7 +1182,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 // Dreamcast drawing.cpp:1581; the corpse walk is inlined in DrawFrame.
 DC_ADDRESS(0x0857d4, 0x70)
 MAC_ADDRESS(0x0a6ae4, 0x84)
-LOC(1581, 12)
+DC_LOC(1581, 12)
 void combatManager::DrawDeadOccupants(int index)
 {
     hexcell& tcell = cell[index];
@@ -1196,7 +1196,7 @@ void combatManager::DrawDeadOccupants(int index)
 VA(0x00494f40, 0x147)
 DC_ADDRESS(0x085844, 0x134)
 MAC_ADDRESS(0x0a6b68, 0x194)
-LOC(1602, 50)
+DC_LOC(1602, 50)
 void combatManager::DrawOccupant(int index, int iDrawPriority,
                                  int bNumBoxOnly)
 {
@@ -1239,7 +1239,7 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
 VA(0x00495090, 0x114)
 DC_ADDRESS(0x085978, 0xce)
 MAC_ADDRESS(0x0a6cfc, 0x1bc)
-LOC(1661, 28)
+DC_LOC(1661, 28)
 int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
                               int x, int y, SLimitData* limits,
                               bool isFlipped,
@@ -1274,7 +1274,7 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
 VA(0x004951b0, 0xfd)
 DC_ADDRESS(0x085a48, 0x108)
 MAC_ADDRESS(0x0a6eb8, 0x19c)
-LOC(1699, 29)
+DC_LOC(1699, 29)
 int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
                                 int x, int y, SLimitData* psLimitData, int id,
                                 bool isFlipped, int iColor)
@@ -1303,7 +1303,7 @@ int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
 }
 
 DC_ADDRESS(0x085b50, 0xda)
-LOC(1738, 24)
+DC_LOC(1738, 24)
 int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
     int frame, int x, int y, SLimitData* psLimitData, bool isFlipped, int iColor)
 {
@@ -1329,7 +1329,7 @@ int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
 VA(0x004952b0, 0xfb)
 DC_ADDRESS(0x085c2c, 0xd2)
 MAC_ADDRESS(0x0a7054, 0x198)
-LOC(1772, 23)
+DC_LOC(1772, 23)
 int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
                                   int frame, int x, int y,
                                   SLimitData* psLimitData,
@@ -1361,7 +1361,7 @@ int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
 VA(0x004953b0, 0x144)
 DC_ADDRESS(0x085d00, 0x13c)
 MAC_ADDRESS(0x0a71ec, 0x1f8)
-LOC(1804, 22)
+DC_LOC(1804, 22)
 int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
                                    int x, int y,
                                    bool isFlipped,
@@ -1397,7 +1397,7 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
 VA(0x00495500, 0x142)
 DC_ADDRESS(0x085e3c, 0xde)
 MAC_ADDRESS(0x0a73e4, 0x1f4)
-LOC(1836, 18)
+DC_LOC(1836, 18)
 int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
                                     int x, int y,
                                     bool isFlipped)
@@ -1429,7 +1429,7 @@ int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
 VA(0x00495650, 0xD9)
 DC_ADDRESS(0x085f1c, 0x54)
 MAC_ADDRESS(0x0a75d8, 0x14c)
-LOC(1865, 74)
+DC_LOC(1865, 74)
 int combatManager::DrawCreatureAndHeroSubwindows()
 {
     if (mainWindow->m_heroSubWindows[0]->IsShown())
@@ -1458,7 +1458,7 @@ int combatManager::DrawCreatureAndHeroSubwindows()
 VA(0x00495730, 0x73)
 DC_ADDRESS(0x085f70, 0x64)
 MAC_ADDRESS(0x0a7724, 0x9c)
-LOC(1948, 5)
+DC_LOC(1948, 5)
 int combatManager::DrawObstacle(const hexcell& c)
 {
     TObstacle& obstacle = GetObstacle(c.obstacleIndex);
@@ -1472,7 +1472,7 @@ int combatManager::DrawObstacle(const hexcell& c)
 VA(0x004957b0, 0x125)
 DC_ADDRESS(0x085fd4, 0xc2)
 MAC_ADDRESS(0x0a77c0, 0x1bc)
-LOC(1963, 18)
+DC_LOC(1963, 18)
 int combatManager::DrawWall(const Bitmap816* image, int x, int y,
                             int w, int h, int dx, int dy)
 {
@@ -1500,7 +1500,7 @@ int combatManager::DrawWall(const Bitmap816* image, int x, int y,
 VA(0x004958e0, 0x129)
 DC_ADDRESS(0x086098, 0x134)
 MAC_ADDRESS(0x0a797c, 0x1b0)
-LOC(1991, 18)
+DC_LOC(1991, 18)
 int combatManager::DrawObject(const Bitmap816* image, int x, int y)
 {
     SLimitData psLimitData(x, y,
@@ -1529,7 +1529,7 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
 VA(0x00495a10, 0x1d7)
 DC_ADDRESS(0x0861cc, 0x1b2)
 MAC_ADDRESS(0x0a7b2c, 0x28c)
-LOC(2019, 65)
+DC_LOC(2019, 65)
 int combatManager::DrawMoatOverlay(int index)
 {
     const hexcell& tcell = cell[index];
@@ -1583,7 +1583,7 @@ int combatManager::DrawMoatOverlay(int index)
 VA(0x00495bf0, 0x35e)
 DC_ADDRESS(0x086380, 0x32c)
 MAC_ADDRESS(0x0a7db8, 0x408)
-LOC(2093, 113)
+DC_LOC(2093, 113)
 void combatManager::ComputeMaxExtent()
 {
     int side;
@@ -1664,7 +1664,7 @@ void combatManager::ComputeMaxExtent()
 VA(0x00495f50, 0x17c)
 DC_ADDRESS(0x0866ac, 0x10e)
 MAC_ADDRESS(0x0a81c0, 0x1e8)
-LOC(2214, 35)
+DC_LOC(2214, 35)
 void combatManager::ComputeExtent(const CSprite* sprite, int sequence,
                                   int frame, int x, int y,
                                   SLimitData* psLimitData, int isFlipped,
@@ -1697,7 +1697,7 @@ void combatManager::ComputeExtent(const CSprite* sprite, int sequence,
 VA(0x004960d0, 0x76a)
 DC_ADDRESS(0x0867bc, 0x6e2)
 MAC_ADDRESS(0x0a83a8, 0x8ec)
-LOC(2257, 260)
+DC_LOC(2257, 260)
 void combatManager::CycleCombatScreen()
 {
     ResetLimitCreature();
@@ -1877,7 +1877,7 @@ void combatManager::CycleCombatScreen()
 VA(0x00496840, 0x1c5)
 DC_ADDRESS(0x086ea0, 0x19c)
 MAC_ADDRESS(0x0a8c94, 0x29c)
-LOC(2524, 62)
+DC_LOC(2524, 62)
 void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
                                 bool bDoWince)
 {
@@ -1929,7 +1929,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
 VA(0x00496a10, 0x23d)
 DC_ADDRESS(0x08703c, 0x23a)
 MAC_ADDRESS(0x0a8f30, 0x278)
-LOC(2593, 67)
+DC_LOC(2593, 67)
 void combatManager::SpellEffect(int effect, int hex, int iDelay,
                                 bool leave_last_frame)
 {

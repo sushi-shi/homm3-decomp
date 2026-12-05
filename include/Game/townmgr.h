@@ -719,7 +719,7 @@ public:
 
     // Inlined in town::View (Complete's +0x38 field).
     DC_ADDRESS(0x168e24, 0x6)
-    LOC(686, 1)
+    DC_LOC(686, 1)
     void SetTown(town* townToView) { currTown = townToView; }
 
     // Original: townManager::TownNativeTerrains; ten entries including
@@ -727,14 +727,14 @@ public:
     static const TTerrainType TownNativeTerrains[10];
 
     DC_ADDRESS(0x020280, 0x18)
-    LOC(738, 5)
+    DC_LOC(738, 5)
     static const char* GetTownTypeName(int type)
     {
         return gTownTypeNames[type + 1];
     }
 
     DC_ADDRESS(0x04cc8c, 0x10)
-    LOC(745, 4)
+    DC_LOC(745, 4)
     static TTerrainType GetNativeTerrain(int type)
     {
         return TownNativeTerrains[type + 1];

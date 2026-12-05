@@ -10,11 +10,11 @@ the SH4 body extent. Neither value is a Windows VA. For example:
 ```cpp
 DC_ADDRESS(0x041e5c, 0x78)
 MAC_ADDRESS(0x0459a4, 0xb0)
-LOC(3093, 16)
+DC_LOC(3093, 16)
 void type_AI_spellcaster::consider_summon(type_spell_choice& choice) const
 ```
 
-Use `VA(...)`, `DC_ADDRESS(...)`, `MAC_ADDRESS(...)`, then `LOC(...)` order, one macro per
+Use `VA(...)`, `DC_ADDRESS(...)`, `MAC_ADDRESS(...)`, then `DC_LOC(...)` order, one macro per
 line, omitting platforms without a claim. Leave a blank line before the
 block's evidence comments, or before its first macro if there are no comments.
 Keep the comments directly attached to the block and omit addresses already
@@ -22,7 +22,7 @@ recorded by its macros. Header helpers without Windows or Mac claims use the sam
 macro. Repeat it for distinct retained emissions of one template body. Under
 VC6 and CodeWarrior it expands to nothing; Clang exposes the claim to the
 source inventory. Address annotations do not change function score hashes.
-`LOC(line, size)`, written by `homm3 loc --write`, records the procedure's
+`DC_LOC(line, size)`, written by `homm3 loc --write`, records the procedure's
 Dreamcast source position (docs/matching/dc-line-tables.md); it is evidence,
 not an address, and does not change score hashes either.
 

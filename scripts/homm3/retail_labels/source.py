@@ -136,7 +136,7 @@ IDENT_ARG_RE = re.compile(r"[A-Za-z_]\w*$")
 #: A VA_COMPGEN owner may name a datum in a namespace (`SNewCampaignDlgText::
 #: kCaptionStr`): its claim name spells the path with `__` separators.
 OWNER_ARG_RE = re.compile(r"[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*$")
-#: Claim lines a VA's declarator walk steps over (LOC is evidence, no label).
+#: Claim lines a VA's declarator walk steps over (DC_LOC is evidence, no label).
 ANNOTATION_RE = re.compile(
     r"^\s*%s\s*\(" % alternation((*CLAIM_MACROS, "DATA")))
 #: `VA_AT(image, addr, size)`: where a shared source's definition sits in

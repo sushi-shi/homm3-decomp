@@ -54,9 +54,9 @@ SIZE_RE = re.compile(r"0x[0-9a-fA-F]+$|\d+$")
 IDENT_RE = re.compile(r"[A-Za-z_]\w*$")
 ACCESS_LABEL_RE = re.compile(r"(?:(?:public|protected|private)\s*:(?!:)\s*)+")
 #: Source lines a backward or forward declarator walk steps over.
-ANNOTATION_LINE_PREFIXES = ("MAC_ADDRESS(", "MAC_COMPGEN_ADDRESS(", "DC_ADDRESS(", "LOC(")
+ANNOTATION_LINE_PREFIXES = ("MAC_ADDRESS(", "MAC_COMPGEN_ADDRESS(", "DC_ADDRESS(", "DC_LOC(")
 #: The claim lines between a VA and its MAC_ADDRESS (Dreamcast address and line).
-DC_LINE_RE = re.compile(r"\s*(?:DC_ADDRESS|LOC)\s*\([^)]*\)")
+DC_LINE_RE = re.compile(r"\s*(?:DC_ADDRESS|DC_LOC)\s*\([^)]*\)")
 
 
 class AddressError(TableError):
@@ -204,7 +204,7 @@ def scan_text(raw: str, path: str) -> tuple[list[Claim], list[WindowsClaim], lis
                 (args[2], args[3]) if compgen else None, label)))
     by_end = {end: claim for _start, end, claim in windows}
     windows_ends = sorted(by_end)
-    dc_gap = re.compile(r"(?:\s|(?:DC_ADDRESS|LOC)\s*\([^()]*\))*")
+    dc_gap = re.compile(r"(?:\s|(?:DC_ADDRESS|DC_LOC)\s*\([^()]*\))*")
 
     claims: list[Claim] = []
     for head, compgen in ((MAC_HEAD_RE, False), (MAC_COMPGEN_HEAD_RE, True)):

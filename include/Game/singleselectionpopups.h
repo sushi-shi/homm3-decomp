@@ -63,7 +63,7 @@ public:
     unsigned char m_gameMode;
 
     DC_ADDRESS(0x12eeac, 0x48)
-    LOC(34, 3)
+    DC_LOC(34, 3)
     CSingleSelPopup(int type, bool newGameMode)
         : TDialogBox(type)
     {
@@ -73,7 +73,7 @@ public:
     // Inlined into every CreateWin: push the widget onto the window's vector
     // and register it with priority -1.
     DC_ADDRESS(0x12eef4, 0x34)
-    LOC(39, 4)
+    DC_LOC(39, 4)
     void Add(widget* w)
     {
         Widgets.push_back(w);
@@ -83,7 +83,7 @@ public:
     VA(0x00575430, 0x8f)
     DC_ADDRESS(0x12ef28, 0x98)
     MAC_ADDRESS(0x160ca4, 0x68)
-    LOC(45, 27)
+    DC_LOC(45, 27)
     virtual int handle_message(message& msg)
     {
         if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
@@ -103,7 +103,7 @@ public:
 
     // Inlined at both handleMessage exits with this message rewrite.
     DC_ADDRESS(0x12efc0, 0x1c)
-    LOC(75, 5)
+    DC_LOC(75, 5)
     int ExitDialog(message& msg)
     {
         msg.id = MESSAGE_WIDGET;
@@ -127,11 +127,11 @@ public:
     virtual int Main(message& msg);  // slot 2
 
     DC_ADDRESS(0x12f010, 0x4)
-    LOC(120, 1)
+    DC_LOC(120, 1)  // DC stub
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const {}
 
     DC_ADDRESS(0x12f014, 0x4)
-    LOC(121, 1)
+    DC_LOC(121, 1)  // DC stub
     virtual void Draw() const {}
 };
 

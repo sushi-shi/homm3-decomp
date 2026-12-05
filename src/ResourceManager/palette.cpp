@@ -16,7 +16,7 @@
 // bitmap24.cpp's body because the editors' /Ob1 Libraries build expands it
 // too.
 DC_ADDRESS(0x10a244, 0x62)
-LOC(45, 5)
+DC_LOC(45, 5)
 static inline long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
@@ -35,7 +35,7 @@ static void HSVToRGB(float h, float s, float v,
 VA(0x00522650, 0x16)
 DC_ADDRESS(0x10a2a8, 0x48)
 MAC_ADDRESS(0x13b73c, 0x40)
-LOC(56, 2)
+DC_LOC(56, 2)
 TPalette16::TPalette16()
     : resource(NULL, RType_null)
 {
@@ -48,7 +48,7 @@ VA_COMPGEN(0x00522670, 0x21, SCALAR_DELETING_DTOR, TPalette16)
 VA(0x005226a0, 0x2D)
 DC_ADDRESS(0x10a2f0, 0x48)
 MAC_ADDRESS(0x13b77c, 0x68)
-LOC(61, 3)
+DC_LOC(61, 3)
 TPalette16::TPalette16(const unsigned short* data)
     : resource(NULL, RType_null)
 {
@@ -58,7 +58,7 @@ TPalette16::TPalette16(const unsigned short* data)
 VA(0x005226d0, 0x9D)
 DC_ADDRESS(0x10a338, 0x72)
 MAC_ADDRESS(0x13b7e4, 0x88)
-LOC(67, 3)
+DC_LOC(67, 3)
 TPalette16::TPalette16(const TPalette24& p24, int rbits, int rshift,
                        int gbits, int gshift, int bbits, int bshift)
     : resource(NULL, RType_null)
@@ -68,7 +68,7 @@ TPalette16::TPalette16(const TPalette24& p24, int rbits, int rshift,
 }
 
 DC_ADDRESS(0x10a3ac, 0x6e)
-LOC(73, 3)
+DC_LOC(73, 3)
 TPalette16::TPalette16(const TRGBA* rgba, int rbits, int rshift,
                        int gbits, int gshift, int bbits, int bshift)
     : resource(NULL, RType_null)
@@ -77,7 +77,7 @@ TPalette16::TPalette16(const TRGBA* rgba, int rbits, int rshift,
 }
 
 DC_ADDRESS(0x10a41c, 0x7c)
-LOC(79, 3)
+DC_LOC(79, 3)
 TPalette16::TPalette16(const tagRGBQUAD* quad, int rbits, int rshift,
                        int gbits, int gshift, int bbits, int bshift)
     : resource(NULL, RType_null)
@@ -88,7 +88,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad, int rbits, int rshift,
 VA(0x00522770, 0x9F)
 DC_ADDRESS(0x10a498, 0x70)
 MAC_ADDRESS(0x13b86c, 0x84)
-LOC(86, 3)
+DC_LOC(86, 3)
 TPalette16::TPalette16(const char* name, const TPalette24& p24,
                        int rbits, int rshift, int gbits, int gshift,
                        int bbits, int bshift)
@@ -101,7 +101,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24,
 VA(0x00522810, 0xC6)
 DC_ADDRESS(0x10a508, 0xd8)
 MAC_ADDRESS(0x13b8f0, 0x120)
-LOC(92, 20)
+DC_LOC(92, 20)
 TPalette16::TPalette16(const TPalette24& p24)
     : resource(NULL, RType_null)
 {
@@ -120,7 +120,7 @@ TPalette16::TPalette16(const TPalette24& p24)
 }
 
 DC_ADDRESS(0x10a5e0, 0xc2)
-LOC(116, 20)
+DC_LOC(116, 20)
 TPalette16::TPalette16(const TRGBA* rgba)
     : resource(NULL, RType_null)
 {
@@ -138,7 +138,7 @@ TPalette16::TPalette16(const TRGBA* rgba)
 }
 
 DC_ADDRESS(0x10a6a4, 0xd8)
-LOC(140, 20)
+DC_LOC(140, 20)
 TPalette16::TPalette16(const tagRGBQUAD* quad)
     : resource(NULL, RType_null)
 {
@@ -156,7 +156,7 @@ TPalette16::TPalette16(const tagRGBQUAD* quad)
 }
 
 DC_ADDRESS(0x10a77c, 0xd6)
-LOC(165, 20)
+DC_LOC(165, 20)
 TPalette16::TPalette16(const char* name, const TPalette24& p24)
     : resource(name, RType_palette)
 {
@@ -179,7 +179,7 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24)
 VA(0x005228e0, 0x30)
 DC_ADDRESS(0x10a854, 0x4a)
 MAC_ADDRESS(0x13ba10, 0x68)
-LOC(189, 3)
+DC_LOC(189, 3)
 TPalette16::TPalette16(const TPalette16* copy)
     : resource(NULL, RType_null)
 {
@@ -189,7 +189,7 @@ TPalette16::TPalette16(const TPalette16* copy)
 VA(0x00522910, 0x21)
 DC_ADDRESS(0x10a8a0, 0x40)
 MAC_ADDRESS(0x13ba78, 0x48)
-LOC(194, 7)
+DC_LOC(194, 7)
 TPalette16* TPalette16::operator=(const TPalette16* from)
 {
     if (this != from)
@@ -200,7 +200,7 @@ TPalette16* TPalette16::operator=(const TPalette16* from)
 VA(0x00522940, 0xB)
 DC_ADDRESS(0x10a8e0, 0x2e)
 MAC_ADDRESS(0x13bac0, 0x60)
-LOC(204, 2)
+DC_LOC(204, 2)
 TPalette16::~TPalette16()
 {
 }
@@ -212,7 +212,7 @@ TPalette16::~TPalette16()
 // final OR, here named ushort channels.
 DC_ADDRESS(0x10a910, 0x88)
 MAC_ADDRESS(0x13bb20, 0xa0)
-LOC(210, 22)
+DC_LOC(210, 22)
 void TPalette16::Convert24to16(const unsigned char* p24, int rbits, int rshift,
                                int gbits, int gshift, int bbits, int bshift)
 {
@@ -230,7 +230,7 @@ void TPalette16::Convert24to16(const unsigned char* p24, int rbits, int rshift,
 }
 
 DC_ADDRESS(0x10a998, 0x7e)
-LOC(236, 22)
+DC_LOC(236, 22)
 void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
                                  int gbits, int gshift, int bbits, int bshift)
 {
@@ -248,7 +248,7 @@ void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
 }
 
 DC_ADDRESS(0x10aa18, 0x7e)
-LOC(262, 22)
+DC_LOC(262, 22)
 void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
                                     int rshift, int gbits, int gshift,
                                     int bbits, int bshift)
@@ -269,7 +269,7 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
 VA(0x00522950, 0xBE)
 DC_ADDRESS(0x10aa98, 0xac)
 MAC_ADDRESS(0x13bbc0, 0xe0)
-LOC(288, 24)
+DC_LOC(288, 24)
 void TPalette16::Cycle(int begin, int end, int step)
 {
     if (step > 0) {
@@ -290,7 +290,7 @@ void TPalette16::Cycle(int begin, int end, int step)
 }
 
 DC_ADDRESS(0x10ab44, 0x416)
-LOC(315, 41)
+DC_LOC(315, 41)
 void TPalette16::Colorize(float hue, float saturation)
 {
     const unsigned int redNorm = std::numeric_limits<int>::max() / red_mask;
@@ -321,7 +321,7 @@ void TPalette16::Colorize(float hue, float saturation)
 }
 
 DC_ADDRESS(0x10af5c, 0x28e)
-LOC(360, 48)
+DC_LOC(360, 48)
 void TPalette16::AdjustHue(float hue, float amount)
 {
     const unsigned int redNorm = std::numeric_limits<int>::max() / red_mask;
@@ -356,7 +356,7 @@ void TPalette16::AdjustHue(float hue, float amount)
 VA(0x00522a10, 0x122)
 DC_ADDRESS(0x10b1ec, 0x134)
 MAC_ADDRESS(0x13bca0, 0x160)
-LOC(412, 38)
+DC_LOC(412, 38)
 void TPalette16::AdjustSaturation(float amount)
 {
     const unsigned int redNorm =
@@ -399,7 +399,7 @@ unsigned int TPalette16::getSize() const
 }
 
 DC_ADDRESS(0x10b320, 0x164)
-LOC(454, 38)
+DC_LOC(454, 38)
 void TPalette16::AdjustValue(float amount)
 {
     const unsigned int redNorm = std::numeric_limits<int>::max() / red_mask;
@@ -431,7 +431,7 @@ void TPalette16::AdjustValue(float amount)
 VA(0x00522b50, 0x1F5)
 DC_ADDRESS(0x10b484, 0x328)
 MAC_ADDRESS(0x13be08, 0x274)
-LOC(496, 71)
+DC_LOC(496, 71)
 void TPalette16::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
 {
@@ -495,7 +495,7 @@ void TPalette16::AdjustHSV(float hue, float hue_adjust,
 VA(0x00522d50, 0xD6)
 DC_ADDRESS(0x10b7ac, 0xea)
 MAC_ADDRESS(0x13c07c, 0x170)
-LOC(571, 23)
+DC_LOC(571, 23)
 void TPalette16::Gray()
 {
     const unsigned int redNorm =
@@ -524,7 +524,7 @@ void TPalette16::Gray()
 VA(0x00522e30, 0x16)
 DC_ADDRESS(0x10b898, 0x6c)
 MAC_ADDRESS(0x13c1ec, 0x40)  // null-name resource ctor + TPalette24 vtable
-LOC(598, 2)
+DC_LOC(598, 2)
 TPalette24::TPalette24()
     : resource(NULL, RType_null)
 {
@@ -535,7 +535,7 @@ VA_COMPGEN(0x00522e50, 0x21, SCALAR_DELETING_DTOR, TPalette24)
 VA(0x00522e80, 0x2D)
 DC_ADDRESS(0x10b904, 0x48)
 MAC_ADDRESS(0x13c22c, 0x68)
-LOC(603, 3)
+DC_LOC(603, 3)
 TPalette24::TPalette24(const unsigned char* data)
     : resource(NULL, RType_null)
 {
@@ -545,7 +545,7 @@ TPalette24::TPalette24(const unsigned char* data)
 VA(0x00522eb0, 0x42)
 DC_ADDRESS(0x10b94c, 0x78)
 MAC_ADDRESS(0x13c294, 0x124)
-LOC(609, 9)
+DC_LOC(609, 9)
 TPalette24::TPalette24(const TRGBA* rgba)
     : resource(NULL, RType_null)
 {
@@ -558,7 +558,7 @@ TPalette24::TPalette24(const TRGBA* rgba)
 }
 
 DC_ADDRESS(0x10b9c4, 0x78)
-LOC(622, 9)
+DC_LOC(622, 9)
 TPalette24::TPalette24(const tagRGBQUAD* quad)
     : resource(NULL, RType_null)
 {
@@ -573,7 +573,7 @@ TPalette24::TPalette24(const tagRGBQUAD* quad)
 VA(0x00522f00, 0x30)
 DC_ADDRESS(0x10ba3c, 0x4a)
 MAC_ADDRESS(0x13c3b8, 0x68)
-LOC(635, 3)
+DC_LOC(635, 3)
 TPalette24::TPalette24(const TPalette24* copy)
     : resource(NULL, RType_null)
 {
@@ -583,7 +583,7 @@ TPalette24::TPalette24(const TPalette24* copy)
 VA(0x00522f30, 0x21)
 DC_ADDRESS(0x10ba88, 0x22)
 MAC_ADDRESS(0x13c420, 0x48)  // payload-only assignment; resource identity retained
-LOC(640, 7)
+DC_LOC(640, 7)
 TPalette24& TPalette24::operator=(const TPalette24& from)
 {
     if (this != &from)
@@ -594,7 +594,7 @@ TPalette24& TPalette24::operator=(const TPalette24& from)
 VA(0x00522f60, 0x0b)
 DC_ADDRESS(0x10baac, 0x44)
 MAC_ADDRESS(0x13c468, 0x60)  // TPalette24 vtable 0x640374 + resource dtor tail
-LOC(650, 2)
+DC_LOC(650, 2)
 TPalette24::~TPalette24()
 {
 }
@@ -607,7 +607,7 @@ unsigned int TPalette24::getSize() const
 }
 
 DC_ADDRESS(0x10baf0, 0x102)
-LOC(655, 27)
+DC_LOC(655, 27)
 void TPalette24::Cycle(int begin, int end, int step)
 {
     begin *= 3;
@@ -636,7 +636,7 @@ void TPalette24::Cycle(int begin, int end, int step)
 }
 
 DC_ADDRESS(0x10bbf4, 0x364)
-LOC(685, 34)
+DC_LOC(685, 34)
 void TPalette24::Colorize(float hue, float saturation)
 {
     for (int i = 10; i < 256; ++i) {
@@ -664,7 +664,7 @@ void TPalette24::Colorize(float hue, float saturation)
 }
 
 DC_ADDRESS(0x10bf58, 0x7a)
-LOC(723, 13)
+DC_LOC(723, 13)
 void TPalette24::Gray()
 {
     for (int i = 10; i < 256; ++i) {
@@ -681,7 +681,7 @@ void TPalette24::Gray()
 VA(0x00522f80, 0x20E)
 DC_ADDRESS(0x10bfd4, 0x39c)
 MAC_ADDRESS(0x13c4d0, 0x2c4)
-LOC(740, 82)
+DC_LOC(740, 82)
 void TPalette24::AdjustHSV(float hue, float hue_adjust,
                            float saturation_adjust, float value_adjust)
 {
@@ -746,7 +746,7 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
 VA(0x00523190, 0x160)
 DC_ADDRESS(0x10c370, 0x1f2)
 MAC_ADDRESS(0x13c794, 0x1c8)
-LOC(827, 32)
+DC_LOC(827, 32)
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v)
 {
@@ -789,7 +789,7 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
 VA(0x005232f0, 0x2EC)
 DC_ADDRESS(0x10c564, 0x34c)
 MAC_ADDRESS(0x13c95c, 0x248)
-LOC(862, 25)
+DC_LOC(862, 25)
 static void HSVToRGB(float h, float s, float v,
                      unsigned int* r, unsigned int* g, unsigned int* b)
 {

@@ -22,7 +22,7 @@ long AI_get_ship_cost(const hero* our_hero, type_point point);
 
 VA(0x004b1330, 0x3B)
 DC_ADDRESS(0x09ed40, 0x48)
-LOC(36, 2)
+DC_LOC(36, 2)
 bool type_point::is_valid() const
 {
     return x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT;
@@ -31,7 +31,7 @@ bool type_point::is_valid() const
 VA(0x004b1370, 0x62)
 DC_ADDRESS(0x09ed88, 0x80)
 MAC_ADDRESS(0x0c4594, 0xc8)
-LOC(45, 18)
+DC_LOC(45, 18)
 searchArray::searchArray()
 {
     cellData = NULL;
@@ -53,7 +53,7 @@ searchArray::searchArray()
 VA(0x004b13e0, 0x78)
 DC_ADDRESS(0x09ee08, 0x2c)
 MAC_ADDRESS(0x0c465c, 0xa8)
-LOC(65, 3)
+DC_LOC(65, 3)
 searchArray::~searchArray()
 {
     Close();
@@ -64,7 +64,7 @@ searchArray::~searchArray()
 VA(0x004b1460, 0x9F)
 DC_ADDRESS(0x09ee34, 0xb4)
 MAC_ADDRESS(0x0c4704, 0x128)
-LOC(71, 9)
+DC_LOC(71, 9)
 void searchArray::Init()
 {
     Close();
@@ -80,7 +80,7 @@ void searchArray::Init()
 VA(0x004b1500, 0x2F)
 DC_ADDRESS(0x09eee8, 0x36)
 MAC_ADDRESS(0x0c4830, 0xb0)
-LOC(82, 10)
+DC_LOC(82, 10)
 void searchArray::Close()
 {
     if (cellData)
@@ -95,7 +95,7 @@ void searchArray::Close()
 VA(0x004b1530, 0x20F)
 DC_ADDRESS(0x09ef20, 0x112)
 MAC_ADDRESS(0x0c48e0, 0x198)
-LOC(95, 24)
+DC_LOC(95, 24)
 void searchArray::Clear(long fly_level, long start_z, long stop_z)
 {
     queue.clear();
@@ -126,7 +126,7 @@ void searchArray::Clear(long fly_level, long start_z, long stop_z)
 VA(0x004b1740, 0x13E)
 DC_ADDRESS(0x09f034, 0x11e)
 MAC_ADDRESS(0x0c4a78, 0x204)
-LOC(131, 83)
+DC_LOC(131, 83)
 int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
@@ -195,7 +195,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
 VA(0x004b1880, 0x33)
 DC_ADDRESS(0x09f154, 0x30)
 MAC_ADDRESS(0x0c4c7c, 0x4c)
-LOC(223, 3)
+DC_LOC(223, 3)
 int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
                        TSkillMastery water_walking, unsigned char hasNomad)
@@ -210,7 +210,7 @@ int MinimumTerrainCost(const NewmapCell* cell, int points_left,
 VA(0x004b18c0, 0x1A2)
 DC_ADDRESS(0x09f184, 0x120)
 MAC_ADDRESS(0x0c4cc8, 0x204)
-LOC(233, 27)
+DC_LOC(233, 27)
 int GetTerrainCost(hero* current_hero, type_point start, int direction, int move_left)
 {
     const int dest_x = start.x + normalDirTable[direction].m_x;
@@ -250,7 +250,7 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
 VA(0x004b1a70, 0x88D)
 DC_ADDRESS(0x09f2a4, 0x472)
 MAC_ADDRESS(0x0c4ecc, 0x65c)  // anchor-bracket
-LOC(271, 177)
+DC_LOC(271, 177)
 void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
                             int direction, int move_cost, int limit,
                             long barrier_value, type_point monster,
@@ -502,7 +502,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
 VA(0x004b2300, 0xA94)
 DC_ADDRESS(0x09f718, 0xbb0)
 MAC_ADDRESS(0x0c552c, 0xf80)  // anchor-callee
-LOC(461, 410)
+DC_LOC(461, 410)
 void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& source,
                                          long turn_mobility, long maxMobility,
                                          bool adjacent_monster,
@@ -818,7 +818,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 // The two ordinary predicates test reachable, non-moat hexes next to either
 // half of an enemy; no standalone retail body.
 DC_ADDRESS(0x0a02c8, 0xc6)
-LOC(877, 22)
+DC_LOC(877, 22)
 bool searchArray::valid_move_adjacent(const army* current_army, int hex)
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
@@ -839,7 +839,7 @@ bool searchArray::valid_move_adjacent(const army* current_army, int hex)
 }
 
 DC_ADDRESS(0x0a0390, 0x6c)
-LOC(905, 7)
+DC_LOC(905, 7)
 bool searchArray::valid_move_adjacent(const army* current_army,
                                       const army& enemy)
 {
@@ -863,7 +863,7 @@ bool searchArray::valid_move_adjacent(const army* current_army,
 VA(0x004b2da0, 0x24B)
 DC_ADDRESS(0x0a03fc, 0x232)
 MAC_ADDRESS(0x0c64ac, 0x2c0)  // anchor-global
-LOC(921, 76)
+DC_LOC(921, 76)
 void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, long limit, bool in_placement_phase, long base_speed)
 {
     if (cellData == NULL)
@@ -922,7 +922,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
 VA(0x004b2ff0, 0x298)
 DC_ADDRESS(0x0a0630, 0x1d2)
 MAC_ADDRESS(0x0c676c, 0x29c)
-LOC(1004, 67)
+DC_LOC(1004, 67)
 void searchArray::mark_teleport(const army* current_army, long current_group)
 {
     if (cellData == NULL)
@@ -985,7 +985,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
 VA(0x004b3290, 0x16F)
 DC_ADDRESS(0x0a0804, 0x16a)
 MAC_ADDRESS(0x0c6a08, 0x1d0)
-LOC(1080, 50)
+DC_LOC(1080, 50)
 void searchArray::set_moat(const army* current_army)
 {
     memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
@@ -1026,7 +1026,7 @@ void searchArray::set_moat(const army* current_army)
 // destination check at 1147.
 DC_ADDRESS(0x0a0970, 0xd4)
 MAC_ADDRESS(0x0c6bd8, 0x170)
-LOC(1136, 30)
+DC_LOC(1136, 30)
 bool searchArray::build_combat_path(const army* current_army,
                                  int start_hex, int end_hex, int destination)
 {
@@ -1050,7 +1050,7 @@ bool searchArray::build_combat_path(const army* current_army,
 
 DC_ADDRESS(0x0a0a44, 0x48)
 MAC_ADDRESS(0x0c6d48, 0x58)
-LOC(1172, 9)
+DC_LOC(1172, 9)
 void searchArray::mark_enemy(long hex, long cost)
 {
     hexcell* combatCell = &gpCombatManager->cell[hex];
@@ -1066,7 +1066,7 @@ void searchArray::mark_enemy(long hex, long cost)
 // destination".
 DC_ADDRESS(0x0a0a8c, 0x8c)
 MAC_ADDRESS(0x0c6da0, 0xd8)
-LOC(1187, 19)
+DC_LOC(1187, 19)
 bool searchArray::check_enemy_armies(long hex, long cost,
                                   long current_group, long destination)
 {
@@ -1102,7 +1102,7 @@ bool searchArray::check_enemy_armies(long hex, long cost,
 VA(0x004b3400, 0x787)
 DC_ADDRESS(0x0a0b18, 0x43a)
 MAC_ADDRESS(0x0c6e78, 0x720)  // anchor-global
-LOC(1218, 149)
+DC_LOC(1218, 149)
 bool searchArray::FindCombatPath(const army* current_army,
                                           long current_group, long destination,
                                           bool in_placement_phase,
@@ -1259,7 +1259,7 @@ bool searchArray::FindCombatPath(const army* current_army,
 VA(0x004b3bb0, 0x35C)
 DC_ADDRESS(0x0a0f54, 0x15c)
 MAC_ADDRESS(0x0c7598, 0x194)
-LOC(1372, 53)
+DC_LOC(1372, 53)
 void searchArray::PushCombatPoint(int index, int direction, int cost, int flight_cost, int limit)
 {
     if (!combatManager::ValidHex(index))
@@ -1305,7 +1305,7 @@ void searchArray::PushCombatPoint(int index, int direction, int cost, int flight
 VA(0x004b3f10, 0xF)
 DC_ADDRESS(0x0a10b0, 0x12)
 MAC_ADDRESS(0x0c772c, 0x18)
-LOC(1427, 3)
+DC_LOC(1427, 3)
 void searchArray::lower_door()
 {
     bIsMoatSlowed[0x5f] = false;
@@ -1316,7 +1316,7 @@ void searchArray::lower_door()
 VA(0x004b3f20, 0x41)
 DC_ADDRESS(0x0a10c4, 0x78)
 MAC_ADDRESS(0x0c7744, 0x64)
-LOC(1434, 9)
+DC_LOC(1434, 9)
 long searchArray::get_travel_time(const army* current_army, long hex) const
 {
     pathCell* cell = get_hex(hex);

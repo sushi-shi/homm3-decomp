@@ -64,7 +64,7 @@ static const int g_hallHelpIndices[8] = {19, 20, 21, 22, 23, 24, 18, 25};
 VA(0x004610e0, 0x49)
 DC_ADDRESS(0x05c1d8, 0x4e)
 MAC_ADDRESS(0x06c9b0, 0x70)
-LOC(285, 12)
+DC_LOC(285, 12)
 const char* GetBuildingName(int townType, int buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
@@ -80,7 +80,7 @@ const char* GetBuildingName(int townType, int buildingId)
 VA(0x00461130, 0x5C)
 DC_ADDRESS(0x05c228, 0x50)
 MAC_ADDRESS(0x06ca20, 0x108)
-LOC(307, 16)
+DC_LOC(307, 16)
 int CanBuy(const town* currTown, int buildingId)
 {
     int cost[NUM_RESOURCES];
@@ -100,7 +100,7 @@ int CanBuy(const town* currTown, int buildingId)
 VA(0x00461190, 0x91C)
 DC_ADDRESS(0x05c278, 0x60c)
 MAC_ADDRESS(0x06cb28, 0xa14)  // source-order + sole DoHall caller
-LOC(328, 241)
+DC_LOC(328, 241)
 void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 {
     int i;
@@ -318,7 +318,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 VA(0x00461AB0, 0x767)
 DC_ADDRESS(0x05c884, 0x77c)
 MAC_ADDRESS(0x06d53c, 0x74c)  // THallWindow vtable 0x6437a0 slot 9
-LOC(572, 309)
+DC_LOC(572, 309)
 int THallWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);

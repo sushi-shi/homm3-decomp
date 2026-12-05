@@ -617,7 +617,7 @@ CALL_RULES: dict[str, Rule] = {
     "VA_COMPGEN": Rule("VA_COMPGEN(addr, size, kind, owner)", 4, _drop),
     "VA_COMPGEN_AT": Rule("VA_COMPGEN_AT(image, addr, size, kind, owner)", 5, _drop),
     "DC_ADDRESS": Rule("DC_ADDRESS(offset, size)", 2, _drop),
-    "LOC": Rule("LOC(line, size)", 2, _drop),
+    "DC_LOC": Rule("DC_LOC(line, size)", 2, _drop),
     "MAC_ADDRESS": Rule("MAC_ADDRESS(offset, size)", 2, _drop),
     "MAC_COMPGEN_ADDRESS": Rule("MAC_COMPGEN_ADDRESS(offset, size, kind, owner)", 4, _drop),
     "DATA": Rule("DATA(addr)", 1, _drop),
