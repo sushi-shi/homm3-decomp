@@ -9273,9 +9273,17 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
 // map; later objects use the fit helper. Generation and fit have independent
 // three-attempt limits. Failed fits release the object before retrying;
 // accepted values accumulate until the target or a small remainder stops us.
-// Mac 0x24a584 initializes the first position once before retrying creation.
-// Its third failed fit releases and deletes the object before clearing the
-// selection and leaving the loop; bounds are updated once after all attempts.
+// Mac 0x24a5bc..0x24a5e4 stores the unspecified (-1, -1, -1) position at the
+// top of every creation attempt, in a slot apart from the centered position
+// (0x60), and 0x24a768 clears the selection after every failed fit, before
+// the attempt count is tested; bounds are updated once after all attempts.
+// One object pointer serves both phases (Mac keeps it in r31 throughout;
+// attempts in r29 and the total, zero from the start and accumulated in both
+// phases, in r30), and the centered anchor is a TRmgPoint declared up front
+// (no level store; its slot 0x60 lies above the first attempt's position).
+// Exact in both Windows images, Mac 55.76 -> 99.28 (left: one load pair of
+// the anchor's y sum in the other order). A hoisted position cleared only
+// on the third failed fit measured h3maped 97.84.
 VA(0x00546520, 0x1B6)
 MAC_ADDRESS(0x24a584, 0x22c) // anchor-callee 0x54678a; thiscall, ret 0x10
 VA_AT(h3maped, 0x004aa1db, 0x179)
@@ -9283,34 +9291,32 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
     TRmgTreasureGroup* group, unsigned char compact, int value)
 {
     int objectValue = 0;
+    type_object* object;
+    int total = 0;
     int attempts;
-    int total;
-    type_object* selected;
-    TRmgMapPosition position;
-    position.m_x = -1;
-    position.m_y = -1;
-    position.m_z = -1;
+    TRmgPoint position;
     for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
-        selected = createTreasureObject(zone, value / 4, value, &objectValue,
-            1, 1, compact, position);
-        if (selected)
+        TRmgMapPosition unspecified;
+        unspecified.m_x = -1;
+        unspecified.m_y = -1;
+        unspecified.m_z = -1;
+        object = createTreasureObject(zone, value / 4, value, &objectValue,
+            1, 1, compact, unspecified);
+        if (object)
             break;
     }
-    if (!selected)
+    if (!object)
         return 0;
-    TObjectType* prototype = selected->m_properties->m_prototype;
-    type_object* object = selected;
+    TObjectType* prototype = object->m_properties->m_prototype;
     position.m_x = (group->m_map.m_mapWidth + static_cast<unsigned>(prototype->getWidth())) / 2;
     position.m_y = (group->m_map.m_mapHeight + static_cast<unsigned>(prototype->getHeight())) / 2;
-    position.m_z = 0;
     group->addObject(object, position);
-    total = objectValue;
+    total += objectValue;
     while (total < value) {
         int remainder = value - total;
         if (remainder < RMG_TREASURE_MINIMUM_REMAINDER && remainder < total / 2)
             break;
-        type_object* nextObject;
-        for (attempts = 0; ; ) {
+        for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
             int creationAttempts;
             for (creationAttempts = 0; creationAttempts < RMG_TREASURE_ATTEMPTS;
                  ++creationAttempts) {
@@ -9318,23 +9324,20 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
                 unspecified.m_x = -1;
                 unspecified.m_y = -1;
                 unspecified.m_z = -1;
-                nextObject = createTreasureObject(zone, remainder / 4, 5 * remainder / 4,
+                object = createTreasureObject(zone, remainder / 4, 5 * remainder / 4,
                     &objectValue, 0, 1, compact, unspecified);
-                if (nextObject)
+                if (object)
                     break;
             }
-            if (!nextObject)
+            if (!object)
                 break;
-            if (group->tryAddObject(nextObject))
+            if (group->tryAddObject(object))
                 break;
-            nextObject->releaseReservation();
-            delete nextObject;
-            if (++attempts >= RMG_TREASURE_ATTEMPTS) {
-                nextObject = NULL;
-                break;
-            }
+            object->releaseReservation();
+            delete object;
+            object = NULL;
         }
-        if (!nextObject)
+        if (!object)
             break;
         total += objectValue;
     }
