@@ -156,6 +156,17 @@ measured each removal separately against the current source.
   inlining (the Dreamcast out-of-line copies at 0x037dcc/0x037dd4 are
   ordinary emitted inlines).
 
+- `advManager::CombatMonsterEvent` (events.cpp, flagged 2026-12-05 by
+  lane HG; exact): `ratio = (ratio = double(AI value)) / combatValue`, an
+  assignment inside the divide expression. Mac 0xb95e8 divides plainly
+  with no helper; the form is the only one found whose IL loads the
+  numerator before the divisor's conversion, retail's one-slot x87
+  schedule. Flagged for cleanup.
+- `type_AI_spellcaster::get_frenzy_value` (ai_tactical.cpp, flagged
+  2026-12-05 by lane HG; exact): `increase = (combined = newDamage +
+  oldDamage) / oldDamage`, the same assignment-in-divide ordering form.
+  Mac 0x3f554 divides plainly with no helper. Flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with

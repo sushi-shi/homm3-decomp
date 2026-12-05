@@ -5132,6 +5132,13 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
 }
 
 // E:\gamedcs\events.cpp:5851.
+// The ratio's numerator is an assignment inside the divide expression,
+// `ratio = (ratio = double(AI value)) / combatValue` (see the note at the
+// statement). Mac 0xb95e8 is a plain fdiv with no helper around it, so no
+// native body shows this form; it is the one spelling found whose IL loads
+// the numerator before the divisor's conversion, the x87 schedule retail has
+// (one qword slot for numerator, divisor and result).
+// FLAGGED FOR CLEANUP (accepted for 100%): assignment inside the divide expression orders the x87 loads.
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)

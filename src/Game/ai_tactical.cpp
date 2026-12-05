@@ -1061,6 +1061,10 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
 // `combined` is the named numerator temporary; DC CodeView's four local
 // records (enemy, our_hits, enemy_hits, increase) are a lower bound and do
 // not list old/new damage locals either.
+// Mac 0x3f554 is a plain fdiv with no helper around it, so no native body
+// shows the assignment form; only this ordering form reaches retail's x87
+// schedule.
+// FLAGGED FOR CLEANUP (accepted for 100%): assignment inside the divide expression orders the x87 loads.
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
