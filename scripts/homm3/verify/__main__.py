@@ -17,6 +17,7 @@ COMMANDS = {
     'link-diff': 'link_diff',
     'icf-survivors': 'icf_survivors',
     'rtti': 'rtti',
+    'equivalence': 'equivalence',
 }
 
 

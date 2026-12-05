@@ -1572,6 +1572,29 @@ def generated_code_table(category: dict, tally: dict) -> list[list[str]]:
     return rows
 
 
+def proven_equivalent_note(rows: dict) -> str:
+    """`; N non-exact proven equivalent` from config/matching/equivalence.tsv:
+    rows of this image whose banked MAX is still below 100 and whose verdict
+    is `equivalent` (`homm3 verify equivalence`; `--check` keeps the rows
+    current). A separate number, never folded into exact."""
+    from homm3.core.images import selected
+    path = common.HOMM3_DIR / "config/matching/equivalence.tsv"
+    if not path.is_file():
+        return ""
+    image = selected(common.HOMM3_DIR)
+    count = 0
+    for line in path.read_text().splitlines():
+        if not line or line.startswith("#") or line.startswith("image\t"):
+            continue
+        f = line.split("\t")
+        if len(f) < 9 or f[0] != image or f[8] != "equivalent":
+            continue
+        row = rows.get((f[1], f[2]))
+        if row is not None and row.max < 100.0 - 1e-6:
+            count += 1
+    return f"; {count:,} non-exact proven equivalent" if count else ""
+
+
 def readme_block(rows: dict, *, data_accounting: dict | None = None,
                  previous_accountability: str | None = None) -> list[str]:
     """The README score block: a pure function of the banked ledger rows.
@@ -1643,7 +1666,8 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
     link_short, link_detail = image_link_lines()
     block = [start, "",
              f"**{image_title()}: {exe_pct:.2f}% matched (MAX)**", "",
-             f"- Functions exact: {total('exact_max'):,} / {denominator:,} ({pct_max:.1f}%)",
+             f"- Functions exact: {total('exact_max'):,} / {denominator:,} ({pct_max:.1f}%)"
+             + proven_equivalent_note(rows),
              f"- Linked executable: {link_short}"]
     block += ["", "<details><summary>Details</summary>", "",
               f"Weighted by size over {unfiltered_bytes:,} bytes of code. "

@@ -1,0 +1,15 @@
+# Negative-gate controls for `homm3 verify equivalence --gate` (hand-maintained).
+# Each row is a real non-exact function the prover calls `equivalent`. The
+# gate injects each mutation of homm3.equiv.gate into OUR body and fails
+# unless the prover rejects every mutant. Keep at least three live controls
+# that together offer a site for every mutation; replace a control that
+# stops being `equivalent`.
+image	unit	function
+game	viewarmywindow	??0TViewArmyWindow@@QAE@PBVarmy@@HH_N@Z
+game	army	?do_attack@army@@AAE_NPAV1@H@Z
+game	customcampaign	?pruneCrossoverHeroes@SCampaign@@QAEXPBUCampaignHeaderStruct@TCampaignBrief@@@Z
+game	game	?LoadMap@game@@QAE_NPAVTAbstractFile@@@Z
+game	townmgr	?BuyBuild@townManager@@QAEHHHH@Z
+game	campaignbrief	?UpdateAllyEnemyFlags@TCampaignBrief@@QAEXXZ
+h3maped	TimedEvent	?read@TTimedEvent@@QAEXPAVTRawIStream@@H@Z
+h3ccmped	Campaign	??0_TImpl@TCampaign@@QAE@H@Z
