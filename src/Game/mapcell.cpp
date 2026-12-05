@@ -37,7 +37,7 @@ void ExtraInfoUnion::SetCellVisited(short player)
 
     for (int x = 0; x < kNumPlayers; ++x) {
         if (gpGame->sMapHeader.teamInfo[x] == team)
-            m_cellVisitedInfo.m_visited |= 1 << x;
+            item_id.visited_bits |= 1 << x;
     }
 }
 
@@ -1063,10 +1063,10 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     case DEAD_GUY:
         legacy.m_value = cell->extraInfo;
-        cell->skeleton_info.m_artifact = legacy.m_skeletonInfo.m_artifact;
-        cell->skeleton_info.m_hasTreasure =
+        cell->skeleton_info.artifact = legacy.m_skeletonInfo.m_artifact;
+        cell->skeleton_info.has_treasure =
             legacy.m_skeletonInfo.m_hasTreasure;
-        cell->skeleton_info.m_id = legacy.m_skeletonInfo.m_id;
+        cell->skeleton_info.id = legacy.m_skeletonInfo.m_id;
         break;
 
     case MONSTER:
@@ -1083,7 +1083,7 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
     case PYRAMID:
         legacy.m_value = cell->extraInfo;
         cell->pyramid_info.guarded = legacy.m_pyramidInfo.m_guarded;
-        cell->m_cellVisitedInfo.m_visited =
+        cell->pyramid_info.visited_bits =
             legacy.m_pyramidInfo.m_visitedBits;
         cell->pyramid_info.spell = legacy.m_pyramidInfo.m_spell;
         break;
@@ -1091,9 +1091,9 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
     case TREASURE_CHEST:
         legacy.m_value = cell->extraInfo;
         cell->treasure_info.artifact = legacy.m_treasureInfo.m_artifact;
-        cell->treasure_info.m_hasArtifact =
+        cell->treasure_info.is_artifact =
             legacy.m_treasureInfo.m_isArtifact;
-        cell->treasure_info.m_gold = legacy.m_treasureInfo.m_goldAmount;
+        cell->treasure_info.gold_amount = legacy.m_treasureInfo.m_goldAmount;
         break;
 
     case WAGON:
@@ -1106,14 +1106,14 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
             legacy.m_wagonInfo.m_resource;
         cell->wagon_info.resource_amount =
             legacy.m_wagonInfo.m_resourceAmount;
-        cell->m_cellVisitedInfo.m_visited = legacy.m_wagonInfo.m_visitedBits;
+        cell->wagon_info.visited_bits = legacy.m_wagonInfo.m_visitedBits;
         break;
 
     case WARRIOR_TOMB:
         legacy.m_value = cell->extraInfo;
-        cell->tomb_info.m_hasArtifact = legacy.m_tombInfo.m_full;
-        cell->m_cellVisitedInfo.m_visited = legacy.m_tombInfo.m_visitedBits;
-        cell->tomb_info.m_artifact = legacy.m_tombInfo.m_artifact;
+        cell->tomb_info.full = legacy.m_tombInfo.m_full;
+        cell->tomb_info.visited_bits = legacy.m_tombInfo.m_visitedBits;
+        cell->tomb_info.artifact = legacy.m_tombInfo.m_artifact;
         break;
     }
 }
@@ -2179,27 +2179,27 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 
     unsigned char isRandom = 0;
     if (value == -1) {
-        scholarInfo->m_award = Random(0, 2);
+        scholarInfo->award_type = Random(0, 2);
         isRandom = 1;
     } else {
-        scholarInfo->m_award = value;
+        scholarInfo->award_type = value;
     }
 
     count = infile->read(&value, sizeof(value));
     if (count < sizeof(value))
         return -1;
 
-    scholarInfo->m_primary = 3;
-    scholarInfo->m_secondary = -1;
+    scholarInfo->primary_skill = 3;
+    scholarInfo->secondary_skill = -1;
     scholarInfo->spell = -1;
 
     // Dreamcast mapcell.cpp:2333 calls ExtraInfoUnion::GetScholarAward.
     switch (scholarObject->GetScholarAward()) {
     case const_scholar_primary_skill:
         if (isRandom)
-            scholarInfo->m_primary = Random(0, 3);
+            scholarInfo->primary_skill = Random(0, 3);
         else
-            scholarInfo->m_primary = value;
+            scholarInfo->primary_skill = value;
         break;
 
     case const_scholar_secondary_skill:
@@ -2211,10 +2211,10 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                 if (!gpGame->m_ssDisabled[skill])
                     candidates.push_back(skill);
             }
-            scholarInfo->m_secondary =
+            scholarInfo->secondary_skill =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholarInfo->m_secondary = value;
+            scholarInfo->secondary_skill = value;
         }
         break;
 

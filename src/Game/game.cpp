@@ -2304,7 +2304,7 @@ int game::SaveRumours(TAbstractFile* outfile)
         return -1;
 
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
-        count = saveString(outfile, rit->m_text);
+        count = saveString(outfile, rit->RumourText);
         if (count < 0)
             return -1;
         boolBuffer = rit->Unavailable;
@@ -2337,7 +2337,7 @@ int game::LoadRumours(TAbstractFile* infile)
 
     MapRumours.resize(count);
     for (TRumour* it = MapRumours.begin(); it != MapRumours.end(); ++it) {
-        if (loadString(infile, it->m_text) < 0)
+        if (loadString(infile, it->RumourText) < 0)
             return -1;
         if (readValue(infile, value) < sizeof(value))
             return -1;
@@ -4054,20 +4054,20 @@ static void RandomizeTreasure(NewmapCell* cell)
     int i = Random(0, 99);
     if (gpGame->is_tutorial)
         i = 60;
-    cell->treasure_info.m_hasArtifact = 0;
+    cell->treasure_info.is_artifact = 0;
     if (i < 32) {
-        cell->treasure_info.m_gold = 2;
+        cell->treasure_info.gold_amount = 2;
     }
     else if (i < 64) {
-        cell->treasure_info.m_gold = 3;
+        cell->treasure_info.gold_amount = 3;
     }
     else if (i < 95) {
-        cell->treasure_info.m_gold = 4;
+        cell->treasure_info.gold_amount = 4;
     }
     else {
         cell->treasure_info.artifact =
             gpGame->GetRandomArtifactId(ArtifactClassTreasure);
-        cell->treasure_info.m_hasArtifact = 1;
+        cell->treasure_info.is_artifact = 1;
     }
 }
 
@@ -4751,9 +4751,9 @@ void game::RandomizeEvents()
                     {
                         int luck_bonus = Random(0, 3);
                         if (luck_bonus == 0)
-                            tempCell->m_fountainInfo.m_luck = -1;
+                            tempCell->fountain_of_fortune_info.luck_bonus = -1;
                         else
-                            tempCell->m_fountainInfo.m_luck = luck_bonus;
+                            tempCell->fountain_of_fortune_info.luck_bonus = luck_bonus;
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -5187,7 +5187,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
         int hr = NewSMapHeader::readString(mapFile, throwAway);
         if (hr < 0)
             return false;
-        hr = NewSMapHeader::readString(mapFile, rit->m_text);
+        hr = NewSMapHeader::readString(mapFile, rit->RumourText);
         if (hr < 0)
             return false;
         rit->Unavailable = 0;
@@ -7599,9 +7599,9 @@ void game::PerWeek()
                 case FOUNTAIN_OF_FORTUNE: {
                     luckBonus = Random(0, 3);
                     if (luckBonus == 0)
-                        mapCell->m_fountainInfo.m_luck = -1;
+                        mapCell->fountain_of_fortune_info.luck_bonus = -1;
                     else
-                        mapCell->m_fountainInfo.m_luck = luckBonus;
+                        mapCell->fountain_of_fortune_info.luck_bonus = luckBonus;
                     break;
                 }
                 }
@@ -9703,7 +9703,7 @@ void game::SetMapRumour()
             ++numValidRumours;
         if (numValidRumours == rumourIndex) {
             MapRumours[x].Unavailable = 1;
-            strcpy(cCurRumour, MapRumours[x].m_text.c_str());
+            strcpy(cCurRumour, MapRumours[x].RumourText.c_str());
             return;
         }
     }

@@ -144,31 +144,18 @@ public:
 #endif
 SIZE(MonsterInfo, 4);
 
-// The campfire's arm of the same dword. advManager::DoEventCampfire
-// (0x4a1120) fixes both lanes: a four-bit UNSIGNED resource id at bits
-// 0..3 (`and eax,0xf`, no sign extension - the lean-to's lane again) and
-// the count in EVERYTHING above it, read as `shr ecx,4 / movsx edi,cx`.
-// That pair is the signature of a WIDE unsigned field truncated by a
-// `short` return, not of a sixteen-bit signed bitfield, which would have
-// been `shl / sar`.
-struct CampfireInfo {
-public:
-    unsigned long m_resource : 4;
-    unsigned long m_size : 28;
-};
-SIZE(CampfireInfo, 4);
-
 // The treasure chest's arm. advManager::DoEventTreasure (0x4a6520) fixes
 // three lanes: a SIGNED ten-bit artifact id at bits 0..9 (`shl eax,0x16 /
 // sar eax,0x16`), the "this chest holds an artifact" flag at bit 10 (`shr
 // ecx,0xa / test cl,1`) and a four-bit UNSIGNED gold count at bits 11..14
-// (`shr eax,0xb / and eax,0xf`) in units of 500.
+// (`shr eax,0xb / and eax,0xf`) in units of 500. Dreamcast CodeView
+// (0x2da5) names the three lanes artifact, is_artifact and gold_amount;
+// Complete widens its eight-bit artifact to ten bits.
 struct TreasureInfo {
 public:
     signed long artifact : 10;
-    unsigned long m_hasArtifact : 1;
-    unsigned long m_gold : 4;
-    unsigned long m_tail : 17;
+    unsigned int is_artifact : 1;
+    unsigned int gold_amount : 4;
 };
 SIZE(TreasureInfo, 4);
 
@@ -186,13 +173,14 @@ enum ScholarAwards {
     const_scholar_spell = 2
 };
 
+// Dreamcast CodeView (0x2f83) names the lanes award_type, primary_skill,
+// secondary_skill and spell.
 struct ScholarInfo {
 public:
-    signed long m_award : 3;
-    signed long m_primary : 3;
-    signed long m_secondary : 7;
+    signed long award_type : 3;
+    signed long primary_skill : 3;
+    signed long secondary_skill : 7;
     signed long spell : 10;
-    unsigned long m_tail : 9;
 };
 SIZE(ScholarInfo, 4);
 
@@ -202,12 +190,13 @@ SIZE(ScholarInfo, 4);
 // clearing the same window first (`and edx, 0xff801fff`) - a SIGNED ten-bit
 // field at bits 13..22, which is bit-for-bit where ScholarInfo puts its own
 // `spell`. Carried as its own arm rather than borrowed from the scholar's:
-// the two objects share a lane, not a record.
+// the two objects share a lane, not a record. Dreamcast CodeView (0x2f8d)
+// names the lanes below the spell unused and visited_bits.
 struct ShrineInfo {
 public:
-    unsigned long m_head : 13;
+    unsigned int unused : 5;
+    unsigned int visited_bits : 8;
     signed long spell : 10;
-    unsigned long m_tail : 9;
 };
 SIZE(ShrineInfo, 4);
 
@@ -232,123 +221,171 @@ enum ArtifactPrices {
 // do_event_water_wheel (0x4a7de0) loads bits 0..4 with `mov al,[cell] /
 // and eax,0x1f`, multiplies the result by 500 and clears the same bits
 // again with `and al,0xe0` after paying - an UNSIGNED five-bit count of
-// 500-gold units.
-struct type_water_wheel_info {
+// 500-gold units. Dreamcast CodeView (0x2fa0): amount, visited_bits.
+struct WaterWheelInfo {
 public:
-    unsigned long m_gold : 5;
-    unsigned long m_tail : 27;
+    unsigned int amount : 5;
+    unsigned int visited_bits : 8;
 };
-SIZE(type_water_wheel_info, 4);
+SIZE(WaterWheelInfo, 4);
 
 // do_event_windmill (0x4a7fc0) reads a SIGNED four-bit resource id at
 // bits 0..3 (`shl eax,0x1c / sar eax,0x1c`) and an UNSIGNED four-bit
 // amount at bits 13..16 (`shr esi,0xd / and esi,0xf`); the payout
 // clears both with `and eax,0xfffe1ff0` and re-inserts the resource.
-struct type_windmill_info {
+// Dreamcast CodeView (0x2fa4): resource, unused:1, visited_bits:8, amount.
+struct WindMillInfo {
 public:
-    EGameResource m_resource : 4;
-    unsigned long m_unused : 9;
-    unsigned long m_amount : 4;
-    unsigned long m_tail : 15;
+    EGameResource resource : 4;
+    unsigned int unused : 1;
+    unsigned int visited_bits : 8;
+    unsigned int amount : 4;
 };
-SIZE(type_windmill_info, 4);
+SIZE(WindMillInfo, 4);
 
 // DoEventLeanTo (0x4a31a0) reads a five-bit id at bits 0..4 (`mov al,
 // [cell] / and eax,0x1f`), an UNSIGNED four-bit amount at bits 6..9 and
 // an UNSIGNED four-bit resource id at bits 10..13 (`shr eax,N / and
 // eax,0xf` both times). Emptying the lean-to rewrites all three fields at
 // once - `and eax,0xffffc020 / or eax,id` - which is what pins bit 5 as
-// nobody's and puts the tail at 14.
-struct type_lean_to_info {
+// nobody's. Dreamcast CodeView LeanToInfo (0x2f76) names the four lanes.
+struct LeanToInfo {
 public:
-    unsigned long m_id : 5;
-    unsigned long m_unused : 1;
-    unsigned long m_amount : 4;
-    unsigned long m_resource : 4;
-    unsigned long m_tail : 18;
+    unsigned int id : 5;
+    unsigned int unused : 1;
+    unsigned int amount : 4;
+    unsigned int resource : 4;
 };
-SIZE(type_lean_to_info, 4);
+SIZE(LeanToInfo, 4);
 
 // DoEventMagicSpring (0x4a3590) shares the same id lane and carries one
 // "still full" bit at 6 (`shr eax,6 / test al,1`); drinking clears it
 // alone (`and dword ptr [cell], 0xffffffbf`).
-// Original MagicSpringInfo (DC 0x2f78) uses unsigned int for id, unused
-// and full.
-struct type_magic_spring_info {
+// Dreamcast CodeView MagicSpringInfo (0x2f78).
+struct MagicSpringInfo {
 public:
-    unsigned int m_id : 5;
-    unsigned int m_unused : 1;
-    unsigned int m_full : 1;
-    unsigned long m_tail : 25;
+    unsigned int id : 5;
+    unsigned int unused : 1;
+    unsigned int full : 1;
 };
-SIZE(type_magic_spring_info, 4);
+SIZE(MagicSpringInfo, 4);
 
 // DoEventMysticalGarden (0x4a3bc0) shares the id lane but puts a SIGNED
 // four-bit resource at bits 6..9 (`shl edi,0x16 / sar edi,0x1c`) and a
 // one-bit "still full" flag at bit 10 (`shr eax,0xa / test al,1`);
 // emptying it clears that bit alone (`and ah,0xfb`).
-// Original MysticGardenInfo (DC 0x2f7b) uses unsigned int for id, unused
-// and full.
-struct type_garden_info {
+// Dreamcast CodeView MysticGardenInfo (0x2f7b).
+struct MysticGardenInfo {
 public:
-    unsigned int m_id : 5;
-    unsigned int m_unused : 1;
-    EGameResource m_resource : 4;
-    unsigned int m_full : 1;
-    unsigned long m_tail : 21;
+    unsigned int id : 5;
+    unsigned int unused : 1;
+    EGameResource resource : 4;
+    unsigned int full : 1;
 };
-SIZE(type_garden_info, 4);
+SIZE(MysticGardenInfo, 4);
 
 // do_event_warrior_tomb (0x4a7c30) reads a ONE-BIT occupancy flag at bit 0
 // (`test byte ptr [cell],1`) and a SIGNED ten-bit artifact id at bits
 // 13..22 (`shl eax,9 / sar eax,0x16`); emptying the tomb clears bit 0
 // alone (`and al,0xfe` over the whole dword), so the two lanes are
-// separate fields rather than one packed value.
-struct type_tomb_info {
+// separate fields rather than one packed value. Dreamcast CodeView TombInfo
+// (0x2f9e): full, unused:4, visited_bits:8, artifact; Complete widens the
+// artifact from eight to ten bits.
+struct TombInfo {
 public:
-    unsigned long m_hasArtifact : 1;
-    unsigned long m_unused : 12;
-    signed long m_artifact : 10;
-    unsigned long m_tail : 9;
+    unsigned int full : 1;
+    unsigned int unused : 4;
+    unsigned int visited_bits : 8;
+    signed long artifact : 10;
 };
-SIZE(type_tomb_info, 4);
+SIZE(TombInfo, 4);
 
 // do_event_witch_hut (0x4a8080) reads a SIGNED seven-bit secondary-skill
 // id at bits 13..19 (`shl esi,0xc / sar esi,0x19`) and compares it with
 // -1 - the all-ones encoding this header already names
 // WitchHutNoSkillMask (0x000fe000), i.e. exactly these seven bits.
-struct type_witch_hut_info {
+// Dreamcast CodeView WitchHutInfo (0x2fa7): unused, visited_bits, skill.
+struct WitchHutInfo {
 public:
-    unsigned long m_unused : 13;
-    signed long m_skill : 7;
-    unsigned long m_tail : 12;
+    unsigned int unused : 5;
+    unsigned int visited_bits : 8;
+    signed long skill : 7;
 };
-SIZE(type_witch_hut_info, 4);
+SIZE(WitchHutInfo, 4);
 
 // The Fountain of Fortune's luck tier, a SIGNED four-bit field at bits
 // 13..16. DoEventFountain (0x4a2480) proves both ends of it: the value
 // reads are `shl eax,0xf / sar eax,0x1c`, the signature of a signed
 // bitfield at bit 13, and the range check that guards the jump table is
 // `lea eax,[luck+1] / cmp eax,4 / ja`, i.e. a dense -1..3 domain.
-struct type_fountain_info {
+// Dreamcast CodeView FountainOfFortuneInfo (0x2f5c): unused, visited_bits,
+// luck_bonus.
+struct FountainOfFortuneInfo {
 public:
-    unsigned long m_unused : 13;
-    signed long m_luck : 4;
-    unsigned long m_tail : 15;
+    unsigned int unused : 5;
+    unsigned int visited_bits : 8;
+    int luck_bonus : 4;
 };
-SIZE(type_fountain_info, 4);
+SIZE(FountainOfFortuneInfo, 4);
 
-// The eight-bit team-visibility lane SetCellVisited writes. Proven from
-// the READER side here: do_event_warrior_tomb's inlined PlayerKnowsCell
-// narrows the AND to one byte (`mov ecx,[cell] / shr ecx,5 / test cl,al`),
-// which is only legal because the field is exactly eight bits wide.
-struct type_cell_visited_info {
+// Dreamcast CodeView MapIdInfo (0x2f59), the generic arm: the object's id,
+// the eight-bit team-visibility lane SetCellVisited writes, and the custom
+// treasure index. The visibility width is proven from the READER side:
+// do_event_warrior_tomb's inlined PlayerKnowsCell narrows the AND to one
+// byte (`mov ecx,[cell] / shr ecx,5 / test cl,al`), which is only legal
+// because the field is exactly eight bits wide. readArtifactData's
+// `(index | 0xfffff000) << 19` keeps the twelve-bit index and the custom
+// bit in Complete.
+struct MapIdInfo {
 public:
-    unsigned long m_unused : 5;
-    unsigned long m_visited : 8;
-    unsigned long m_tail : 19;
+    unsigned int id : 5;
+    unsigned int visited_bits : 8;
+    unsigned int unused : 6;
+    unsigned int custom_index : 12;
+    unsigned int custom : 1;
 };
-SIZE(type_cell_visited_info, 4);
+SIZE(MapIdInfo, 4);
+
+// Dreamcast CodeView BlackBoxInfo (0x2f65): the BlackBoxList index of a
+// Pandora's box; advManager::get_black_box (0x4a0c20) masks it to ten bits.
+struct BlackBoxInfo {
+public:
+    unsigned int index : 10;
+};
+SIZE(BlackBoxInfo, 4);
+
+// Dreamcast CodeView EventInfo (0x2f72). readEventData (0x5008b0) writes
+// allow_player at bits 10..17, allow_computer at 18 and cancel_after_visit
+// at 19 in Complete too.
+struct EventInfo {
+public:
+    unsigned int index : 10;
+    unsigned int allow_player : 8;
+    unsigned int allow_computer : 1;
+    unsigned int cancel_after_visit : 1;
+};
+SIZE(EventInfo, 4);
+
+// Dreamcast CodeView CustomMapArtifactInfo (0x2f6e) and
+// CustomSpellScrollInfo (0x2f91). readArtifactData (0x4ff120) and
+// readSpellScrollData (0x4ff2f0) keep the index at bits 19..30, the custom
+// flag at 31 and the scroll's spell in the low byte.
+struct CustomMapArtifactInfo {
+public:
+    unsigned int unused : 19;
+    unsigned int index : 12;
+    unsigned int custom : 1;
+};
+SIZE(CustomMapArtifactInfo, 4);
+
+struct CustomSpellScrollInfo {
+public:
+    unsigned int spell : 8;
+    unsigned int unused : 11;
+    unsigned int index : 12;
+    unsigned int custom : 1;
+};
+SIZE(CustomSpellScrollInfo, 4);
 
 // The Pyramid's guarded flag at bit 0 and signed eight-bit spell lane at
 // bits 13..20. Retail's out-of-line set_pyramid merges the two bitfield
@@ -360,12 +397,13 @@ SIZE(type_cell_visited_info, 4);
 // esi,0xb / sar esi,0x18`). Emptying it writes both at once: `and
 // edx,0xffe01ffe / or edx,(spell & 0xff) << 0xd`, and that mask names the
 // two lanes and nothing between them.
+// Dreamcast CodeView (0x2d36): guarded, unused:4, visited_bits:8, spell.
 struct type_pyramid_info {
 public:
     unsigned long guarded : 1;
-    unsigned long unused : 12;
+    unsigned long unused : 4;
+    unsigned long visited_bits : 8;
     signed long spell : 8;
-    unsigned long m_tail : 11;
 };
 SIZE(type_pyramid_info, 4);
 
@@ -403,17 +441,16 @@ SIZE(WagonInfo, 4);
 // stores into `and eax,0xfffeffe0 / xor eax,id / or eax,0xffc0`, a mask
 // that spares bit 5 while clearing the id lane and bit 16, and an OR
 // rather than a masked insert because the artifact is set to -1.
-// Original SkeletonInfo (DC 0x2f8b) uses unsigned int for id, unused and
-// has_treasure; Complete widens and signs the intervening artifact lane.
-struct type_skeleton_info {
+// Dreamcast CodeView SkeletonInfo (0x2f8b) uses unsigned int for id, unused
+// and has_treasure; Complete widens and signs the intervening artifact lane.
+struct SkeletonInfo {
 public:
-    unsigned int m_id : 5;
-    unsigned int m_unused : 1;
-    signed long m_artifact : 10;
-    unsigned int m_hasTreasure : 1;
-    unsigned long m_tail : 15;
+    unsigned int id : 5;
+    unsigned int unused : 1;
+    signed long artifact : 10;
+    unsigned int has_treasure : 1;
 };
-SIZE(type_skeleton_info, 4);
+SIZE(SkeletonInfo, 4);
 
 // Dreamcast CodeView publishes all five MapArtifactInfo fields and their
 // order. Complete retains that record but expands the guard lane from eight
@@ -480,11 +517,12 @@ SIZE(CustomResourceInfo, 4);
 #endif
 
 // Retail's university getter extracts bits 13..24 as a pool index.
+// Dreamcast CodeView (0x2f96): unused, visited_bits, index.
 struct type_university_info {
 public:
-    unsigned long unused : 13;
+    unsigned long unused : 5;
+    unsigned long visited_bits : 8;
     unsigned long index : 12;
-    unsigned long m_tail : 7;
 };
 SIZE(type_university_info, 4);
 
@@ -497,7 +535,6 @@ struct SeaChestInfo {
 public:
     signed long reward : 3;
     signed long artifact : 10;
-    unsigned long m_tail : 19;
 };
 SIZE(SeaChestInfo, 4);
 
@@ -507,35 +544,37 @@ SIZE(SeaChestInfo, 4);
 // SetCellVisited (0x4fbf90) and get_black_box (0x405de0).
 struct ExtraInfoUnion {
 public:
+    // Dreamcast CodeView names every arm and their order; it has no campfire
+    // arm (GetCampfireSize and GetCampfireResource shift extraInfo).
     union {
-        unsigned long m_value;
-        MapArtifactInfo artifact_info;
-        type_water_wheel_info water_wheel_info;
-        type_windmill_info wind_mill_info;
-        type_lean_to_info lean_to_info;
-        type_magic_spring_info magic_spring_info;
-        type_garden_info m_gardenInfo;
-        type_tomb_info tomb_info;
-        type_witch_hut_info witch_hut_info;
-        type_fountain_info m_fountainInfo;
-        type_cell_visited_info m_cellVisitedInfo;
-        type_pyramid_info pyramid_info;
-        WagonInfo wagon_info;
-        type_skeleton_info skeleton_info;
-        WiseTreeInfo tree_info;
-        ShrineInfo shrine_info;
-        type_creature_bank_info creature_bank_info;
-        CustomResourceInfo custom_resource_info;
-        type_university_info university_info;
-        // Original CodeView arm names: extraInfo, monster_info, campfire_info,
-        // treasure_info, scholar_info, sea_chest_info, shipyard_info.
         unsigned long extraInfo;
+        MapIdInfo item_id;
+        FountainOfFortuneInfo fountain_of_fortune_info;
+        ShipyardInfo shipyard_info;
+        BlackBoxInfo black_box_info;
+        MapArtifactInfo artifact_info;
+        type_creature_bank_info creature_bank_info;
+        CustomMapArtifactInfo custom_artifact_info;
+        EventInfo event_info;
+        LeanToInfo lean_to_info;
+        MagicSpringInfo magic_spring_info;
         MonsterInfo monster_info;
-        CampfireInfo m_campfireInfo;
-        TreasureInfo treasure_info;
+        MysticGardenInfo mystic_garden_info;
+        type_pyramid_info pyramid_info;
+        CustomResourceInfo custom_resource_info;
         ScholarInfo scholar_info;
         SeaChestInfo sea_chest_info;
-        ShipyardInfo shipyard_info;
+        SkeletonInfo skeleton_info;
+        ShrineInfo shrine_info;
+        CustomSpellScrollInfo custom_spell_scroll_info;
+        TreasureInfo treasure_info;
+        WiseTreeInfo tree_info;
+        type_university_info university_info;
+        WagonInfo wagon_info;
+        TombInfo tomb_info;
+        WaterWheelInfo water_wheel_info;
+        WindMillInfo wind_mill_info;
+        WitchHutInfo witch_hut_info;
     };
     bool IsCustomized() const;
     TCreatureType GetArtifactDefender() const;
@@ -1320,7 +1359,7 @@ inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
 {
     if (player < 0 || player >= kNumPlayers)
         return false;
-    return (m_cellVisitedInfo.m_visited & (1 << player)) != 0;
+    return (item_id.visited_bits & (1 << player)) != 0;
 }
 
 // MapCell.h:923-945. These are source-real accessors: Dreamcast publishes
@@ -1359,25 +1398,28 @@ inline bool ExtraInfoUnion::IsDefendedArtifact() const
     return artifact_info.price == const_artifact_defended;
 }
 
-// DC MapCell.h:959/964; DoEventCampfire proves the short size truncation and
-// unsigned resource lane. The DC public
+// DC MapCell.h:959/964. Dreamcast has no campfire arm: its bodies shift
+// and mask extraInfo (`shlr2; shlr2; exts.w` and `and #15`), and
+// advManager::DoEventCampfire (0x4a1120) reads the same unsigned four-bit
+// resource (`and eax,0xf`) and the short-truncated count above it (`shr
+// ecx,4 / movsx edi,cx`). The DC public
 // ?GetCampfireResource@ExtraInfoUnion@@QBA?AW4EGameResource@@XZ returns the
 // enum; its conversion is what takes DoEventCampfire past the /Ob2 save
 // cliff.
 DC_ADDRESS(0x09c7b4, 0xa)
 DC_LOC(959, 2)
-inline short ExtraInfoUnion::GetCampfireSize() const { return m_campfireInfo.m_size; }
+inline short ExtraInfoUnion::GetCampfireSize() const { return static_cast<short>(extraInfo >> 4); }
 
 DC_ADDRESS(0x09c7c0, 0x6)
 DC_LOC(964, 2)
 inline enum EGameResource ExtraInfoUnion::GetCampfireResource() const
 {
-    return EGameResource(m_campfireInfo.m_resource);
+    return EGameResource(extraInfo & 0xf);
 }
 
 DC_ADDRESS(0x0bc95c, 0x16)
 DC_LOC(969, 3)
-inline void ExtraInfoUnion::clear_visited_bits() { m_cellVisitedInfo.m_visited = 0; }
+inline void ExtraInfoUnion::clear_visited_bits() { item_id.visited_bits = 0; }
 
 // Complete narrows MonsterInfo::index from DC's 12 bits to eight; retail
 // MonstersGiveReward (0x4a6b30) and DoWanderingMonsterResult (0x4a7740)
@@ -1392,16 +1434,16 @@ inline short ExtraInfoUnion::get_custom_index() const { return monster_info.inde
 // result loses DoEventSkeleton's exact match.
 DC_ADDRESS(0x01fa80, 0x12)
 DC_LOC(979, 3)
-inline short ExtraInfoUnion::GetItemId() const { return skeleton_info.m_id; }
+inline short ExtraInfoUnion::GetItemId() const { return item_id.id; }
 
 // Dreamcast ?SetLeanTo@ExtraInfoUnion@@QAAXFFW4EGameResource@@@Z.
 DC_ADDRESS(0x09c7d4, 0x32)
 DC_LOC(985, 4)
 inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource resource)
 {
-    lean_to_info.m_id = id;
-    lean_to_info.m_amount = amount;
-    lean_to_info.m_resource = resource;
+    lean_to_info.id = id;
+    lean_to_info.amount = amount;
+    lean_to_info.resource = resource;
 }
 
 // The lean-to trio, all three DC-published (MapCell.h:985/992/997).
@@ -1411,13 +1453,13 @@ inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource reso
 // accessor and is read off the arm directly.
 DC_ADDRESS(0x09c808, 0xc)
 DC_LOC(992, 2)
-inline short ExtraInfoUnion::GetLeanToAmount() const { return lean_to_info.m_amount; }
+inline short ExtraInfoUnion::GetLeanToAmount() const { return lean_to_info.amount; }
 
 DC_ADDRESS(0x09c814, 0xa)
 DC_LOC(997, 2)
 inline EGameResource ExtraInfoUnion::GetLeanToResource() const
 {
-    return EGameResource(lean_to_info.m_resource);
+    return EGameResource(lean_to_info.resource);
 }
 
 // Original DC publics MagicSpringIsFull@ExtraInfoUnion@@QBA_NXZ and
@@ -1425,11 +1467,11 @@ inline EGameResource ExtraInfoUnion::GetLeanToResource() const
 // MapCell.h:1002/1007 reads or assigns the single full bit.
 DC_ADDRESS(0x09c820, 0xa)
 DC_LOC(1002, 2)
-inline bool ExtraInfoUnion::MagicSpringIsFull() const { return magic_spring_info.m_full; }
+inline bool ExtraInfoUnion::MagicSpringIsFull() const { return magic_spring_info.full; }
 
 DC_ADDRESS(0x09c82c, 0x14)
 DC_LOC(1007, 2)
-inline void ExtraInfoUnion::FillMagicSpring(bool full) { magic_spring_info.m_full = full; }
+inline void ExtraInfoUnion::FillMagicSpring(bool full) { magic_spring_info.full = full; }
 
 // DC MapCell.h:1012..1015 records the resource store followed by the full
 // flag store, and game::PerWeek calls this canonical helper.
@@ -1437,20 +1479,20 @@ DC_ADDRESS(0x0bc974, 0x3a)
 DC_LOC(1012, 4)
 inline void ExtraInfoUnion::FillGarden(enum EGameResource resource)
 {
-    m_gardenInfo.m_resource = resource;
-    m_gardenInfo.m_full = 1;
+    mystic_garden_info.resource = resource;
+    mystic_garden_info.full = 1;
 }
 
 // Original DC public GardenIsFull@ExtraInfoUnion@@QBA_NXZ proves bool.
 DC_ADDRESS(0x09c840, 0xa)
 DC_LOC(1018, 2)
-inline bool ExtraInfoUnion::GardenIsFull() const { return m_gardenInfo.m_full; }
+inline bool ExtraInfoUnion::GardenIsFull() const { return mystic_garden_info.full; }
 
 DC_ADDRESS(0x09c84c, 0xc)
 DC_LOC(1023, 2)
 inline enum EGameResource ExtraInfoUnion::GetGardenResource() const
 {
-    return H3_ENUM_DECODE(EGameResource, m_gardenInfo.m_resource);
+    return H3_ENUM_DECODE(EGameResource, mystic_garden_info.resource);
 }
 
 // Original SetGarden, MapCell.h:1028..1032.
@@ -1458,14 +1500,14 @@ DC_ADDRESS(0x0bc9b0, 0x54)
 DC_LOC(1028, 5)
 inline void ExtraInfoUnion::SetGarden(short id, EGameResource resource)
 {
-    m_gardenInfo.m_id = id;
-    m_gardenInfo.m_resource = resource;
-    m_gardenInfo.m_full = 1;
+    mystic_garden_info.id = id;
+    mystic_garden_info.resource = resource;
+    mystic_garden_info.full = 1;
 }
 
 DC_ADDRESS(0x09c858, 0xc)
 DC_LOC(1035, 2)
-inline void ExtraInfoUnion::SetGardenEmpty() { m_gardenInfo.m_full = 0; }
+inline void ExtraInfoUnion::SetGardenEmpty() { mystic_garden_info.full = 0; }
 
 // Original SetMagicSpring, MapCell.h:1040..1043. The native public
 // ?SetMagicSpring@ExtraInfoUnion@@QAAXF_N@Z proves the Boolean flag.
@@ -1473,8 +1515,8 @@ DC_ADDRESS(0x0bca04, 0x48)
 DC_LOC(1040, 4)
 inline void ExtraInfoUnion::SetMagicSpring(short id, bool full)
 {
-    magic_spring_info.m_id = id;
-    magic_spring_info.m_full = full;
+    magic_spring_info.id = id;
+    magic_spring_info.full = full;
 }
 
 // DC MapCell.h:1046/1051; do_event_pyramid proves the signed spell lane and
@@ -1503,21 +1545,21 @@ DC_ADDRESS(0x09c898, 0xc)
 DC_LOC(1063, 2)
 inline ScholarAwards ExtraInfoUnion::GetScholarAward() const
 {
-    return ScholarAwards(scholar_info.m_award);
+    return ScholarAwards(scholar_info.award_type);
 }
 
 DC_ADDRESS(0x09c8a4, 0xc)
 DC_LOC(1068, 2)
 inline TPrimarySkill ExtraInfoUnion::GetScholarPrimarySkill() const
 {
-    return TPrimarySkill(scholar_info.m_primary);
+    return TPrimarySkill(scholar_info.primary_skill);
 }
 
 DC_ADDRESS(0x09c8b0, 0xc)
 DC_LOC(1073, 2)
 inline TSecondarySkill ExtraInfoUnion::GetScholarSecondarySkill() const
 {
-    return TSecondarySkill(scholar_info.m_secondary);
+    return TSecondarySkill(scholar_info.secondary_skill);
 }
 
 DC_ADDRESS(0x09c8bc, 0xc)
@@ -1533,9 +1575,9 @@ DC_LOC(1084, 6)
 inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primary,
                                       TSecondarySkill secondary, SpellID spell)
 {
-    scholar_info.m_award = award;
-    scholar_info.m_primary = primary;
-    scholar_info.m_secondary = secondary;
+    scholar_info.award_type = award;
+    scholar_info.primary_skill = primary;
+    scholar_info.secondary_skill = secondary;
     scholar_info.spell = spell;
 }
 
@@ -1550,19 +1592,19 @@ inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primar
 // merge order of the three folded stores needs it).
 DC_ADDRESS(0x09c8c8, 0xe)
 DC_LOC(1092, 2)
-inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.m_hasTreasure; }
+inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.has_treasure; }
 
 DC_ADDRESS(0x09c8d8, 0xc)
 DC_LOC(1097, 2)
-inline int ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.m_artifact; }
+inline int ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.artifact; }
 
 DC_ADDRESS(0x09c8e4, 0x32)
 DC_LOC(1104, 4)
 inline void ExtraInfoUnion::SetSkeleton(int id, bool hasTreasure, short artifact)
 {
-    skeleton_info.m_id = id;
-    skeleton_info.m_artifact = artifact;
-    skeleton_info.m_hasTreasure = hasTreasure;
+    skeleton_info.id = id;
+    skeleton_info.artifact = artifact;
+    skeleton_info.has_treasure = hasTreasure;
 }
 
 // DC MapCell.h:1111/1116. The original return domains
@@ -1598,11 +1640,11 @@ inline TArtifact ExtraInfoUnion::GetTreasureArtifact() const
 
 DC_ADDRESS(0x09c934, 0x14)
 DC_LOC(1131, 2)
-inline short ExtraInfoUnion::GetTreasureSize() const { return treasure_info.m_gold * 500; }
+inline short ExtraInfoUnion::GetTreasureSize() const { return treasure_info.gold_amount * 500; }
 
 DC_ADDRESS(0x09c948, 0x8)
 DC_LOC(1136, 2)
-inline bool ExtraInfoUnion::TreasureIsArtifact() const { return treasure_info.m_hasArtifact; }
+inline bool ExtraInfoUnion::TreasureIsArtifact() const { return treasure_info.is_artifact; }
 
 // Original public ?GetTreePrice@ExtraInfoUnion@@QBA?AW4WiseTreePrices@@XZ
 // fixes the enum result used by the event and AI consumers.
@@ -1681,18 +1723,18 @@ inline void ExtraInfoUnion::SetWagon(TArtifact artifact)
 
 DC_ADDRESS(0x09c998, 0xa)
 DC_LOC(1193, 2)
-inline void ExtraInfoUnion::empty_tomb() { tomb_info.m_hasArtifact = 0; }
+inline void ExtraInfoUnion::empty_tomb() { tomb_info.full = 0; }
 
 DC_ADDRESS(0x09c9a4, 0xa)
 DC_LOC(1198, 2)
 inline TArtifact ExtraInfoUnion::get_tomb_artifact() const
 {
-    return TArtifact(tomb_info.m_artifact);
+    return TArtifact(tomb_info.artifact);
 }
 
 DC_ADDRESS(0x09c9b0, 0x6)
 DC_LOC(1203, 2)
-inline unsigned char ExtraInfoUnion::tomb_is_full() const { return tomb_info.m_hasArtifact; }
+inline unsigned char ExtraInfoUnion::tomb_is_full() const { return tomb_info.full; }
 
 // DC 1209..1211 writes artifact, fullness, visit bits; Complete widens the
 // artifact to ten bits.
@@ -1700,9 +1742,9 @@ DC_ADDRESS(0x0bcb94, 0x48)
 DC_LOC(1208, 5)
 inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
 {
-    tomb_info.m_artifact = artifact;
-    tomb_info.m_hasArtifact = 1;
-    m_cellVisitedInfo.m_visited = 0;
+    tomb_info.artifact = artifact;
+    tomb_info.full = 1;
+    tomb_info.visited_bits = 0;
 }
 
 // The five MapCell.h accessors the two mill handlers inline. The wheel's
@@ -1715,36 +1757,36 @@ inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
 // the same pair.
 DC_ADDRESS(0x01fabc, 0x1a)
 DC_LOC(1220, 3)
-inline short ExtraInfoUnion::get_wheel_gold() const { return water_wheel_info.m_gold * 500; }
+inline short ExtraInfoUnion::get_wheel_gold() const { return water_wheel_info.amount * 500; }
 
 DC_ADDRESS(0x09c9b8, 0x2c)
 DC_LOC(1225, 3)
-inline void ExtraInfoUnion::set_wheel_gold(short amount) { water_wheel_info.m_gold = amount / 500; }
+inline void ExtraInfoUnion::set_wheel_gold(short amount) { water_wheel_info.amount = amount / 500; }
 
 DC_ADDRESS(0x01fad8, 0x16)
 DC_LOC(1230, 3)
-inline short ExtraInfoUnion::get_windmill_amount() const { return wind_mill_info.m_amount; }
+inline short ExtraInfoUnion::get_windmill_amount() const { return wind_mill_info.amount; }
 
 DC_ADDRESS(0x09c9e4, 0xc)
 DC_LOC(1235, 2)
 inline enum EGameResource ExtraInfoUnion::get_windmill_resource() const
 {
-    return H3_ENUM_DECODE(EGameResource, wind_mill_info.m_resource);
+    return H3_ENUM_DECODE(EGameResource, wind_mill_info.resource);
 }
 
 DC_ADDRESS(0x09c9f0, 0x24)
 DC_LOC(1240, 3)
 inline void ExtraInfoUnion::set_windmill(enum EGameResource resource, short amount)
 {
-    wind_mill_info.m_resource = resource;
-    wind_mill_info.m_amount = amount;
+    wind_mill_info.resource = resource;
+    wind_mill_info.amount = amount;
 }
 
 DC_ADDRESS(0x01faf0, 0x14)
 DC_LOC(1246, 3)
 inline TSecondarySkill ExtraInfoUnion::get_witch_skill() const
 {
-    return TSecondarySkill(witch_hut_info.m_skill);
+    return TSecondarySkill(witch_hut_info.skill);
 }
 
 // DC lines 1252/1253 assign the typed skill, then clear visits.
@@ -1753,8 +1795,8 @@ DC_ADDRESS(0x0bcbdc, 0x3c)
 DC_LOC(1251, 4)
 inline void ExtraInfoUnion::set_witch_skill(TSecondarySkill skill)
 {
-    witch_hut_info.m_skill = skill;
-    m_cellVisitedInfo.m_visited = 0;
+    witch_hut_info.skill = skill;
+    witch_hut_info.visited_bits = 0;
 }
 
 // MapCell.h:1260. Dreamcast returns TArtifact; this foundational header

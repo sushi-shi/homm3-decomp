@@ -2524,7 +2524,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             if (currHero) {
-                visited = (currHero->ArenaFlags & (1UL << testCell->skeleton_info.m_id));
+                visited = (currHero->ArenaFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2649,7 +2649,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             if (currHero) {
-                visited = (player->DeadGuyFlags & (1UL << testCell->skeleton_info.m_id));
+                visited = (player->DeadGuyFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2673,7 +2673,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             }
             if (currHero) {
                 visited = (currHero->DefenseTowerFlags
-                    & (1UL << testCell->skeleton_info.m_id));
+                    & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2803,7 +2803,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             }
             if (currHero) {
                 visited = (currHero->GardenOfRevelationFlags
-                    & (1UL << testCell->skeleton_info.m_id));
+                    & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2859,7 +2859,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             if (currHero) {
-                visited = (player->LeanToFlags & (1UL << testCell->skeleton_info.m_id));
+                visited = (player->LeanToFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2882,7 +2882,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->LibraryFlags & (1UL << testCell->skeleton_info.m_id));
+                visited = (currHero->LibraryFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2919,7 +2919,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             }
             if (currHero) {
                 visited = (currHero->MagicSchoolFlags
-                    & (1UL << testCell->skeleton_info.m_id));
+                    & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2943,7 +2943,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             }
             if (currHero) {
                 visited = player->MagicSpringFlags
-                    & (1UL << testCell->skeleton_info.m_id);
+                    & (1UL << testCell->item_id.id);
                 if (visited && !testCell->MagicSpringIsFull()) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2989,7 +2989,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->MercCampFlags & (1UL << testCell->skeleton_info.m_id));
+                visited = (currHero->MercCampFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3047,7 +3047,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             visited = player->MysticalGardenFlags
-                & (1UL << testCell->skeleton_info.m_id);
+                & (1UL << testCell->item_id.id);
             if (visited && !testCell->GardenIsFull()) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3108,7 +3108,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             }
             if (currHero) {
                 visited = (currHero->PowerSchoolFlags
-                    & (1UL << testCell->skeleton_info.m_id));
+                    & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3240,7 +3240,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             }
             if (currHero) {
                 visited = (currHero->TrainingGroundFlags
-                    & (1UL << testCell->skeleton_info.m_id));
+                    & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3281,7 +3281,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->WarSchoolFlags & (1UL << testCell->skeleton_info.m_id));
+                visited = (currHero->WarSchoolFlags & (1UL << testCell->item_id.id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -6082,7 +6082,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = currHero->ArenaFlags
-                            & (1UL << testCell->skeleton_info.m_id);
+                            & (1UL << testCell->item_id.id);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6218,7 +6218,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = (gpCurPlayer->DeadGuyFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6245,7 +6245,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->DefenseTowerFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6386,7 +6386,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->GardenOfRevelationFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6450,7 +6450,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 if (testCell->is_trigger) {
                     if (currHero) {
                         visited = gpCurPlayer->LeanToFlags
-                            & (1UL << testCell->skeleton_info.m_id);
+                            & (1UL << testCell->item_id.id);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x0066034c, quickInfoLeanToFormat, " %s"),
@@ -6477,7 +6477,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->LibraryFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6519,7 +6519,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->MagicSchoolFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6546,7 +6546,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = gpCurPlayer->MagicSpringFlags
-                            & (1UL << testCell->skeleton_info.m_id);
+                            & (1UL << testCell->item_id.id);
                         if (visited && !testCell->MagicSpringIsFull()) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6599,7 +6599,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->MercCampFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6718,7 +6718,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->PowerSchoolFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6863,7 +6863,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->TrainingGroundFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6910,7 +6910,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited = (currHero->WarSchoolFlags
-                            & (1UL << testCell->skeleton_info.m_id));
+                            & (1UL << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),

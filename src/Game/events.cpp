@@ -945,7 +945,7 @@ MAC_ADDRESS(0x0ab730, 0x1c)  // decorated identity + event-pool index arithmetic
 DC_LOC(1114, 2)
 BlackBoxData* advManager::get_black_box(const ExtraInfoUnion* cell) const
 {
-    unsigned index = cell->m_value & 0x3ff;
+    unsigned index = cell->black_box_info.index;
     return &map->BlackBoxList[index];
 }
 
@@ -1465,7 +1465,7 @@ void advManager::DoEventFountain(hero* currentHero, ExtraInfoUnion* cell,
     }
 
     if (humanPlayer) {
-        if (cell->m_fountainInfo.m_luck > 0)
+        if (cell->fountain_of_fortune_info.luck_bonus > 0)
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE],
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_GOOD_LUCK, 0, -1, 0, -1, 0,
@@ -1477,7 +1477,7 @@ void advManager::DoEventFountain(hero* currentHero, ExtraInfoUnion* cell,
                 -1, 0);
     }
 
-    switch (cell->m_fountainInfo.m_luck) {
+    switch (cell->fountain_of_fortune_info.luck_bonus) {
     case FOUNTAIN_LUCK_CURSED:
         currentHero->flags |= hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1;
         break;
@@ -1494,7 +1494,7 @@ void advManager::DoEventFountain(hero* currentHero, ExtraInfoUnion* cell,
 
     game* g = gpGame;
     g->SetInfoFlag(FountainOfFortuneInfo, giCurPlayer);
-    currentHero->luckBonus += cell->m_fountainInfo.m_luck;
+    currentHero->luckBonus += cell->fountain_of_fortune_info.luck_bonus;
 }
 
 VA(0x004a25f0, 0x113)
@@ -2058,7 +2058,7 @@ void advManager::DoEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
         return;
     }
 
-    cell->m_value = 0;
+    cell->extraInfo = 0;
     int cap = currentHero->GetMaxMana();
     if (currentHero->mana >= cap) {
         if (humanPlayer)
@@ -3622,7 +3622,7 @@ DC_LOC(3970, 63)
 void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
                                   bool humanPlayer)
 {
-    if (currentHero->WarSchoolFlags & (1 << cell->m_value)) {
+    if (currentHero->WarSchoolFlags & (1 << cell->extraInfo)) {
         if (humanPlayer)
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_WAR_SCHOOL_VISITED],
@@ -3668,7 +3668,7 @@ void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
     }
 
     currentHero->AdjustPrimarySkill(whichStat, 1);
-    currentHero->WarSchoolFlags |= 1 << cell->m_value;
+    currentHero->WarSchoolFlags |= 1 << cell->extraInfo;
     gpCurPlayer->resources[GOLD] -= 1000;
 }
 

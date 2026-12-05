@@ -151,7 +151,7 @@ types and layout. The five getter returns now use:
 | --- | --- |
 | `GetArtifactDefender` | `H3_ENUM_DECODE(TCreatureType, m_artifactInfo.m_guard)` |
 | `GetArtifactPrice` | `H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.m_price)` |
-| `GetGardenResource` | `H3_ENUM_DECODE(EGameResource, m_gardenInfo.m_resource)` |
+| `GetGardenResource` | `H3_ENUM_DECODE(EGameResource, mystic_garden_info.resource)` |
 | `GetWagonResource` | `H3_ENUM_DECODE(EGameResource, m_wagonInfo.m_resource)` |
 | `get_windmill_resource` | `H3_ENUM_DECODE(EGameResource, m_windmillInfo.m_resource)` |
 

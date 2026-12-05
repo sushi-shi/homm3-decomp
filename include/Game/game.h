@@ -959,7 +959,7 @@ public:
     game();
     ~game();
     struct TRumour {
-        std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_text;
+        std::basic_string<char, std::char_traits<char>, std::allocator<char> > RumourText;
         unsigned char Unavailable;
     };
     // Dreamcast game::newGameWin is heroWindow* at +0; spellAllocInfo

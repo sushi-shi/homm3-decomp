@@ -3922,7 +3922,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         if (cell->PlayerKnowsCell(current_hero->playerOwner))
             return static_cast<int>(AI_value_of_luck(
                 current_hero->GetLuck(NULL, false, true),
-                cell->m_fountainInfo.m_luck));
+                cell->fountain_of_fortune_info.luck_bonus));
         return static_cast<int>(AI_value_of_luck(
             current_hero->GetLuck(NULL, false, true), 1));
     case FOUNTAIN_OF_YOUTH:
