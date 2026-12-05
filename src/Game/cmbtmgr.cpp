@@ -2150,7 +2150,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (overlap)
             continue;
 
-        if (gpGame->m_gameVersion < 2 && fortificationLevel >= 2
+        if (gpGame->m_gameVersion < 2 && fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == TOWN_STRONGHOLD) {
             int wallColumn = wallCell[row];
             if (wallColumn == DOOR_GRIDINDEX)
@@ -2552,7 +2552,7 @@ MAC_ADDRESS(0x073328, 0xa8)
 bool combatManager::should_lower_door(army* this_army, long hex) const
 {
     int side = this_army->get_controlling_side();
-    if (side != 1 || fortificationLevel == 0 || iDoorStatus != DOOR_UP)
+    if (side != 1 || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
         return false;
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
