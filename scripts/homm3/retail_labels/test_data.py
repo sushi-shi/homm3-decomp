@@ -41,6 +41,40 @@ int g() { DATA(0x0040100c) static int x = 5; return x; }
             0x1008: '_?x@?1??f@@YAHH@Z@4HA$DECL2',
             0x100c: '_?x@?1??g@@YAHXZ@4HA'})
 
+    def test_an_inline_functions_local_static_is_external(self):
+        # cl gives the static of an externally visible inline function or
+        # in-class method an external symbol (objecttype's imageCache,
+        # retail 0x6aba80); libclang reports no linkage for it
+        facts, errors = self.parse('''
+struct C {
+    static int& cache();
+    int inClass() { DATA(0x00401004) static int y = 2; return y; }
+};
+inline int& C::cache() { DATA(0x00401000) static int x = 1; return x; }
+inline int freeInline() { DATA(0x00401008) static int z = 3; return z; }
+int use() { C c; return C::cache() + c.inClass() + freeInline(); }
+''')
+        self.assertEqual(errors, [])
+        self.assertEqual({rva: (facts[rva]['name'], facts[rva]['internal'])
+                          for rva in facts}, {
+            0x1000: ('?x@?1??cache@C@@SAAAHXZ@4HA', False),
+            0x1004: ('?y@?1??inClass@C@@QAEHXZ@4HA', False),
+            0x1008: ('?z@?1??freeInline@@YAHXZ@4HA', False)})
+
+    def test_a_non_inline_or_tu_local_functions_static_is_internal(self):
+        facts, errors = self.parse('''
+struct C { static int& cache(); };
+int& C::cache() { DATA(0x00401000) static int x = 1; return x; }
+static inline int fileInline() { DATA(0x00401004) static int y = 2; return y; }
+namespace { struct D { int f() { DATA(0x00401008) static int z = 3; return z; } }; }
+int use() { D d; return C::cache() + fileInline() + d.f(); }
+''')
+        self.assertEqual(errors, [])
+        self.assertEqual(facts[0x1000]['name'], '_?x@?1??cache@C@@SAAAHXZ@4HA')
+        self.assertEqual(facts[0x1004]['name'][:4], '_?y@')
+        self.assertEqual(facts[0x1008]['name'][:4], '_?z@')
+        self.assertTrue(all(fact['internal'] for fact in facts.values()))
+
     def test_unrelated_body_error_keeps_clean_local_type(self):
         facts, errors = self.parse('''
 void broken() { missing(); }

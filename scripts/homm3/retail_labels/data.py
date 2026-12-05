@@ -72,13 +72,53 @@ def in_bodies(offset: int, bodies) -> bool:
     return any(start <= offset < end for start, end in bodies or ())
 
 
+def internal_linkage(cursor) -> bool:
+    """Whether cl gives the object `cursor` declares internal linkage, the
+    `_`-prefixed name of `msvc_names.data(internal=True)`.
+
+    libclang reports no linkage for every function-local static. C++ makes
+    the static of an externally visible inline function, in-class method or
+    template one object program-wide, so cl gives it an external symbol
+    under its plain name (objecttype.obj's
+    `?imageCache@?1??_getAImageInfo@TObjectType@@...`, retail 0x6aba80,
+    a communal .bss object); the static of any other function is TU-local
+    (`_?emptyImageName@?1??getImageName@TObjectType@@...`, storage class
+    static). Clang applies the same rule (LinkageComputer::getLVForLocalDecl):
+    the outermost enclosing function decides, through its own linkage.
+    """
+    import ctypes
+
+    import clang.cindex as cx
+
+    if cursor.linkage == cx.LinkageKind.EXTERNAL:
+        return False
+    functions = {cx.CursorKind.FUNCTION_DECL, cx.CursorKind.CXX_METHOD,
+                 cx.CursorKind.CONSTRUCTOR, cx.CursorKind.DESTRUCTOR,
+                 cx.CursorKind.CONVERSION_FUNCTION, cx.CursorKind.FUNCTION_TEMPLATE}
+    templates = {cx.CursorKind.FUNCTION_TEMPLATE, cx.CursorKind.CLASS_TEMPLATE,
+                 cx.CursorKind.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION}
+    owner, templated = None, False
+    parent = cursor.semantic_parent
+    while parent is not None and parent.kind != cx.CursorKind.TRANSLATION_UNIT:
+        if parent.kind in functions:
+            owner, templated = parent, False   # the outermost one decides
+        templated |= parent.kind in templates
+        parent = parent.semantic_parent
+    if owner is None or cursor.storage_class != cx.StorageClass.STATIC:
+        return True
+    inlined = cx.conf.lib.clang_Cursor_isFunctionInlined
+    inlined.argtypes, inlined.restype = [cx.Cursor], ctypes.c_uint
+    return not ((inlined(owner) or templated)
+                and owner.linkage == cx.LinkageKind.EXTERNAL)
+
+
 def label_name(cursor, ranks: dict[int, int], compiler: str) -> str:
     """cl's own spelling of the object a source VAR_DECL defines: the DATA
     label, and the key the layout harvest (`verify.layout`) files it under.
     `ranks` is `static_local_ranks` of its TU, `compiler` its unit's."""
     import clang.cindex as cx
 
-    internal = cursor.linkage != cx.LinkageKind.EXTERNAL
+    internal = internal_linkage(cursor)
     parent = cursor.semantic_parent
     if (cursor.canonical.storage_class == cx.StorageClass.STATIC
             and parent is not None and parent.kind == cx.CursorKind.NAMESPACE):
@@ -175,7 +215,7 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
         if size < 0 or not cursor.mangled_name:
             errors.append(f'{cursor.location}: DATA declaration has no complete type/name')
             continue
-        internal = cursor.linkage != cx.LinkageKind.EXTERNAL
+        internal = internal_linkage(cursor)
         name = label_name(cursor, ranks, profiles.compiler_for_source(path))
         # A source annotation can redeclare an object whose actual definition
         # is in an included header. That is a definition in this TU, unlike
