@@ -62,7 +62,15 @@ int TEditCrossoverScenarioOptionDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// Retail checks the current map's region count on entry and after each iteration.
+// Retail checks the current map's region count on entry and after each
+// iteration, re-reading the campaign type each time. The entry test loads the
+// count into a register (`mov eax,[eax+4]; cmp eax,ebx`) where the count in
+// the for condition compares memory (`cmp [eax+4],ebx`, 99.26%); the count
+// named in the body and tested before the work gives retail's load (100%,
+// the pre-cleanup form restored by lane HG 2026-12-05). The test written
+// inline in the body (no local) or with its operands swapped (98.91%) does
+// not. The campaign editor has no native record to decide the spelling.
+// FLAGGED FOR CLEANUP (accepted for 100%): the region count named in the loop body and tested by a break.
 VA(0x0041dcb0, 0x2c0)
 BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
 {
@@ -72,7 +80,10 @@ BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
     GetDlgItem(IDC_SCENARIO_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kScenarioStaticStr);
     GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kPlayerStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {
+    for (unsigned int scenario = 0; ; scenario++) {
+        unsigned int numRegions = _m_pCampaign->getMapTraits().m_numRegions;
+        if (scenario >= numRegions)
+            break;
         if (_m_abScenarioAllowed[scenario]) {
             const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
             int item = _m_scenarioCombo.AddString(

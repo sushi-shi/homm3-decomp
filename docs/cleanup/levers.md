@@ -175,6 +175,12 @@ measured each removal separately against the current source.
   local in the prerequisite loop too measures 97.82%. No native record for
   the campaign editor: flagged for cleanup.
 
+- `TEditCrossoverScenarioOptionDlg::OnInitDialog` (campaign editor,
+  restored 2026-12-05 by lane HG for 100%): the scenario loop names the
+  region count in its body and breaks on it (the pre-cleanup form). Retail
+  loads the count into a register for the entry test; the for-condition
+  spelling compares memory (99.26%). No native record: flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with
