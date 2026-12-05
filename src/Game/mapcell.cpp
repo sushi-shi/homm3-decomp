@@ -4193,23 +4193,23 @@ VA(0x00505230, 0x3D9)
 DC_ADDRESS(0x0f36b0, 0x372)
 MAC_ADDRESS(0x127c4c, 0x320)
 DC_LOC(4053, 107)
-void NewfullMap::StampObject(NewmapCell* thisCell,
-                             NewmapCell::TObjectCell* objectCell)
+void NewfullMap::StampObject(NewmapCell& thisCell,
+                             NewmapCell::TObjectCell& objectCell)
 {
-    std::vector<NewmapCell::TObjectCell>& objectList = thisCell->ObjectCellList;
+    std::vector<NewmapCell::TObjectCell>& objectList = thisCell.ObjectCellList;
     std::vector<NewmapCell::TObjectCell>::iterator position
         = objectList.end();
-    CObject* newObject = &Objects[objectCell->ObjectIndex];
+    CObject* newObject = &Objects[objectCell.ObjectIndex];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     GenerateHeightMap(newObject, heightMap);
 
     while (position != objectList.begin()) {
         NewmapCell::TObjectCell& nextCellObjInfo = *(position - 1);
-        if (objectCell->Height > nextCellObjInfo.Height)
+        if (objectCell.Height > nextCellObjInfo.Height)
             break;
 
-        if (objectCell->Height == nextCellObjInfo.Height) {
+        if (objectCell.Height == nextCellObjInfo.Height) {
             unsigned char mustCover = 0;
             CObject* belowObject = &Objects[nextCellObjInfo.ObjectIndex];
 
@@ -4267,7 +4267,7 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
         --position;
     }
 
-    objectList.insert(position, *objectCell);
+    objectList.insert(position, objectCell);
 }
 
 // DC record 0x30b7 declares four-bit char CellX at bit 0 and CellY at bit 4,
@@ -4276,35 +4276,35 @@ VA(0x00505610, 0x3F8)
 DC_ADDRESS(0x0f3a24, 0x8ca)
 MAC_ADDRESS(0x127f6c, 0x48c)
 DC_LOC(4167, 138)
-void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInfo)
+void NewfullMap::calc_cell_extra(NewmapCell& thisCell, unsigned char setExtraInfo)
 {
     if (setExtraInfo) {
-        short storedIndex = thisCell->object_type_index;
+        short storedIndex = thisCell.object_type_index;
         if (storedIndex >= 0 && storedIndex < Objects.size())
-            Objects[storedIndex].extraInfo = thisCell->extraInfo;
+            Objects[storedIndex].extraInfo = thisCell.extraInfo;
     }
 
-    thisCell->IsBlocked = 0;
-    thisCell->object_type_index = -1;
-    if (thisCell->GroundSet == eTerrainRock)
-        thisCell->IsBlocked = 1;
+    thisCell.IsBlocked = 0;
+    thisCell.object_type_index = -1;
+    if (thisCell.GroundSet == eTerrainRock)
+        thisCell.IsBlocked = 1;
 
-    thisCell->type = NOTHING;
-    thisCell->is_trigger = 0;
-    thisCell->Passable = 1;
-    if (thisCell->IsBeachBorder && thisCell->GroundSet != eTerrainWater)
-        thisCell->type = ANCHOR_POINT;
+    thisCell.type = NOTHING;
+    thisCell.is_trigger = 0;
+    thisCell.Passable = 1;
+    if (thisCell.IsBeachBorder && thisCell.GroundSet != eTerrainWater)
+        thisCell.type = ANCHOR_POINT;
 
     std::vector<NewmapCell::TObjectCell>::reverse_iterator it;
 
-    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
+    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
         if (Sprites[object->TypeID]->GetNumFrames(0) > 1)
-            thisCell->Animated = 1;
+            thisCell.Animated = 1;
     }
 
-    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
+    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4312,17 +4312,17 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
         int col = it->CellX;
         if (objectType->TriggerMask.test(
                 CObjectType::_getBitPos(col, row))) {
-            thisCell->object_type_index = it->ObjectIndex;
-            thisCell->type = objectType->Type;
-            thisCell->is_trigger = 1;
-            thisCell->objectIndex = static_cast<short>(objectType->Extra);
+            thisCell.object_type_index = it->ObjectIndex;
+            thisCell.type = objectType->Type;
+            thisCell.is_trigger = 1;
+            thisCell.objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
-                thisCell->extraInfo = object->extraInfo;
+                thisCell.extraInfo = object->extraInfo;
             return;
         }
     }
 
-    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
+    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4331,19 +4331,19 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
             int col = it->CellX;
             if (!objectType->PassableMask.test(
                     CObjectType::_getBitPos(col, row))) {
-                thisCell->object_type_index = it->ObjectIndex;
-                thisCell->type = objectType->Type;
-                thisCell->objectIndex = static_cast<short>(objectType->Extra);
+                thisCell.object_type_index = it->ObjectIndex;
+                thisCell.type = objectType->Type;
+                thisCell.objectIndex = static_cast<short>(objectType->Extra);
                 if (setExtraInfo)
-                    thisCell->extraInfo = object->extraInfo;
-                thisCell->Passable = 0;
-                thisCell->IsBlocked = 1;
+                    thisCell.extraInfo = object->extraInfo;
+                thisCell.Passable = 0;
+                thisCell.IsBlocked = 1;
                 return;
             }
         }
     }
 
-    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
+    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4351,27 +4351,27 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
         int col = it->CellX;
         if (!objectType->PassableMask.test(
                 CObjectType::_getBitPos(col, row))) {
-            thisCell->object_type_index = it->ObjectIndex;
-            thisCell->type = objectType->Type;
-            thisCell->objectIndex = static_cast<short>(objectType->Extra);
+            thisCell.object_type_index = it->ObjectIndex;
+            thisCell.type = objectType->Type;
+            thisCell.objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
-                thisCell->extraInfo = object->extraInfo;
-            thisCell->Passable = 0;
-            thisCell->IsBlocked = 1;
+                thisCell.extraInfo = object->extraInfo;
+            thisCell.Passable = 0;
+            thisCell.IsBlocked = 1;
             return;
         }
     }
 
-    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
+    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
         if (objectType->Type == TERRAIN_HOLE) {
-            thisCell->object_type_index = it->ObjectIndex;
-            thisCell->type = objectType->Type;
-            thisCell->objectIndex = static_cast<short>(objectType->Extra);
+            thisCell.object_type_index = it->ObjectIndex;
+            thisCell.type = objectType->Type;
+            thisCell.objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
-                thisCell->extraInfo = object->extraInfo;
+                thisCell.extraInfo = object->extraInfo;
             return;
         }
     }
@@ -4381,25 +4381,25 @@ VA(0x00505a10, 0x108)
 DC_ADDRESS(0x0f42f0, 0xf6)
 MAC_ADDRESS(0x128408, 0x104)
 DC_LOC(4310, 33)
-void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
+void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtraInfo)
 {
     hero* obscuringHero = NULL;
     boat* obscuringBoat = NULL;
     unsigned char restoreHero = 0;
     unsigned char restoreBoat = 0;
-    TAdventureObjectType visibleType = thisCell->get_map_object();
+    TAdventureObjectType visibleType = thisCell.get_map_object();
 
     if (visibleType == EVENT)
         return;
 
-    if (thisCell->type == HERO) {
-        obscuringHero = gpGame->GetHero(thisCell->extraInfo);
+    if (thisCell.type == HERO) {
+        obscuringHero = gpGame->GetHero(thisCell.extraInfo);
         restoreHero = 1;
         obscuringHero->restore_cell();
     }
 
-    if (thisCell->type == BOAT) {
-        obscuringBoat = gpGame->GetBoat(thisCell->extraInfo);
+    if (thisCell.type == BOAT) {
+        obscuringBoat = gpGame->GetBoat(thisCell.extraInfo);
         restoreBoat = 1;
         obscuringBoat->restore_cell();
     }
@@ -4469,8 +4469,8 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
             objectCell.CellX = col;
             objectCell.CellY = row;
             objectCell.Height = heightMap[col][row];
-            StampObject(cell, &objectCell);
-            CalculateCellExtra(cell, setExtraInfo);
+            StampObject(*cell, objectCell);
+            CalculateCellExtra(*cell, setExtraInfo);
         }
     }
     return 0;

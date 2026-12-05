@@ -8115,7 +8115,7 @@ void game::ConvertObject(NewmapCell* tempCell)
                         newCell->type = type;
                 }
             }
-            gpGame->worldMap.CalculateCellExtra(newCell, 0);
+            gpGame->worldMap.CalculateCellExtra(*newCell, 0);
         }
     }
 }

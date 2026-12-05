@@ -4680,7 +4680,7 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                     break;
                 }
             }
-            map->CalculateCellExtra(cell, 0);
+            map->CalculateCellExtra(*cell, 0);
         }
     }
 

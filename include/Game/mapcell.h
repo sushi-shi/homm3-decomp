@@ -1257,14 +1257,14 @@ public:
                          int mapVersion);
     // 0x505a10. advManager::EraseObj re-derives every touched cell's extra
     // info through it once the object's entry has been spliced out.
-    void CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo);
+    void CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtraInfo);
     int readSignData(TAbstractFile* infile, CObject* signObject);
     int readMineData(TAbstractFile* infile, CObject* mineObject);
     int readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
     int loadTreasureList(TAbstractFile* infile);
 
 private:
-    void calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInfo);
+    void calc_cell_extra(NewmapCell& thisCell, unsigned char setExtraInfo);
 
 public:
     // Role-based names. DoCombat (0x4ad470) broadcasts the defeated hero
@@ -1291,7 +1291,7 @@ public:
     CObjectType* findObjectType(int objectType, int extra);
     NewfullMap();
     ~NewfullMap();
-    void StampObject(NewmapCell* thisCell, NewmapCell::TObjectCell* objectCell);
+    void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objectCell);
     void GenerateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
     int placeObjects();
     int PlaceObject(int ObjectIndex, unsigned char setExtraInfo);
