@@ -1798,7 +1798,7 @@ build build/objdiff/base/tiles.obj: cl src/Game/tiles.cpp | $
   retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\tiles.cpp' $
       --compiled 967766400
 build tiles: phony build/objdiff/base/tiles.obj
-build build/objdiff/base/victor.obj: cl vendor/victor/victor.cpp | $
+build build/objdiff/base/victor.obj: cl vendor/victor-4.12/victor.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
@@ -1809,7 +1809,7 @@ build build/objdiff/base/victor.obj: cl vendor/victor/victor.cpp | $
   retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\vendor\victor\victor.cpp' $
       --compiled 967766400
 build victor: phony build/objdiff/base/victor.obj
-build build/objdiff/base/victor_flip.obj: cl vendor/victor/victor_flip.cpp $
+build build/objdiff/base/victor_flip.obj: cl vendor/victor-4.12/victor_flip.cpp $
     | scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
@@ -1821,7 +1821,7 @@ build build/objdiff/base/victor_flip.obj: cl vendor/victor/victor_flip.cpp $
       2\vendor\victor\victor_flip.cpp' --compiled 967766400
 build victor_flip: phony build/objdiff/base/victor_flip.obj
 build build/objdiff/base/victor_loadpcx.obj: cl $
-    vendor/victor/victor_loadpcx.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_loadpcx.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1832,7 +1832,7 @@ build build/objdiff/base/victor_loadpcx.obj: cl $
       2\vendor\victor\victor_loadpcx.cpp' --compiled 967766400
 build victor_loadpcx: phony build/objdiff/base/victor_loadpcx.obj
 build build/objdiff/base/victor_pcxinfo.obj: cl $
-    vendor/victor/victor_pcxinfo.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_pcxinfo.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1843,7 +1843,7 @@ build build/objdiff/base/victor_pcxinfo.obj: cl $
       2\vendor\victor\victor_pcxinfo.cpp' --compiled 967766400
 build victor_pcxinfo: phony build/objdiff/base/victor_pcxinfo.obj
 build build/objdiff/base/victor_pcx_kernels.obj: cl $
-    vendor/victor/victor_pcx_kernels.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_pcx_kernels.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1853,7 +1853,7 @@ build build/objdiff/base/victor_pcx_kernels.obj: cl $
   retail = --retail-source 'C:\Dev\Heroes 3 Exp $
       2\vendor\victor\victor_pcx_kernels.cpp' --compiled 967766400
 build victor_pcx_kernels: phony build/objdiff/base/victor_pcx_kernels.obj
-build build/objdiff/base/victor_jpeg.obj: cl vendor/victor/victor_jpeg.cpp $
+build build/objdiff/base/victor_jpeg.obj: cl vendor/victor-4.12/victor_jpeg.cpp $
     | scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
@@ -1864,7 +1864,7 @@ build build/objdiff/base/victor_jpeg.obj: cl vendor/victor/victor_jpeg.cpp $
   retail = --retail-source 'C:\Dev\Heroes 3 Exp $
       2\vendor\victor\victor_jpeg.cpp' --compiled 967766400
 build victor_jpeg: phony build/objdiff/base/victor_jpeg.obj
-build build/objdiff/base/victor_tiff.obj: cl vendor/victor/victor_tiff.cpp $
+build build/objdiff/base/victor_tiff.obj: cl vendor/victor-4.12/victor_tiff.cpp $
     | scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
@@ -1875,7 +1875,7 @@ build build/objdiff/base/victor_tiff.obj: cl vendor/victor/victor_tiff.cpp $
   retail = --retail-source 'C:\Dev\Heroes 3 Exp $
       2\vendor\victor\victor_tiff.cpp' --compiled 967766400
 build victor_tiff: phony build/objdiff/base/victor_tiff.obj
-build build/objdiff/base/victor_tga.obj: cl vendor/victor/victor_tga.cpp | $
+build build/objdiff/base/victor_tga.obj: cl vendor/victor-4.12/victor_tga.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
@@ -1887,7 +1887,7 @@ build build/objdiff/base/victor_tga.obj: cl vendor/victor/victor_tga.cpp | $
       2\vendor\victor\victor_tga.cpp' --compiled 967766400
 build victor_tga: phony build/objdiff/base/victor_tga.obj
 build build/objdiff/base/victor_lock3.obj: cl $
-    vendor/victor/victor_lock3.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_lock3.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1898,7 +1898,7 @@ build build/objdiff/base/victor_lock3.obj: cl $
       2\vendor\victor\victor_lock3.cpp' --compiled 967766400
 build victor_lock3: phony build/objdiff/base/victor_lock3.obj
 build build/objdiff/base/victor_lock4.obj: cl $
-    vendor/victor/victor_lock4.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_lock4.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1909,7 +1909,7 @@ build build/objdiff/base/victor_lock4.obj: cl $
       2\vendor\victor\victor_lock4.cpp' --compiled 967766400
 build victor_lock4: phony build/objdiff/base/victor_lock4.obj
 build build/objdiff/base/victor_lock5.obj: cl $
-    vendor/victor/victor_lock5.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_lock5.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1920,7 +1920,7 @@ build build/objdiff/base/victor_lock5.obj: cl $
       2\vendor\victor\victor_lock5.cpp' --compiled 967766400
 build victor_lock5: phony build/objdiff/base/victor_lock5.obj
 build build/objdiff/base/victor_lock6.obj: cl $
-    vendor/victor/victor_lock6.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_lock6.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1931,7 +1931,7 @@ build build/objdiff/base/victor_lock6.obj: cl $
       2\vendor\victor\victor_lock6.cpp' --compiled 967766400
 build victor_lock6: phony build/objdiff/base/victor_lock6.obj
 build build/objdiff/base/victor_lock7.obj: cl $
-    vendor/victor/victor_lock7.cpp | scripts/homm3/core/cc_wrap.py $
+    vendor/victor-4.12/victor_lock7.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
@@ -1941,7 +1941,7 @@ build build/objdiff/base/victor_lock7.obj: cl $
   retail = --retail-source 'C:\Dev\Heroes 3 Exp $
       2\vendor\victor\victor_lock7.cpp' --compiled 967766400
 build victor_lock7: phony build/objdiff/base/victor_lock7.obj
-build build/objdiff/base/victor_bits.obj: cl vendor/victor/victor_bits.cpp $
+build build/objdiff/base/victor_bits.obj: cl vendor/victor-4.12/victor_bits.cpp $
     | scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
@@ -3226,7 +3226,7 @@ build build/mac/obj/tiles.o: mwcc src/Game/tiles.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = tiles
 build mac$:tiles: phony build/mac/obj/tiles.o
-build build/mac/obj/victor.o: mwcc vendor/victor/victor.cpp | $
+build build/mac/obj/victor.o: mwcc vendor/victor-4.12/victor.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3234,7 +3234,7 @@ build build/mac/obj/victor.o: mwcc vendor/victor/victor.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor
 build mac$:victor: phony build/mac/obj/victor.o
-build build/mac/obj/victor_flip.o: mwcc vendor/victor/victor_flip.cpp | $
+build build/mac/obj/victor_flip.o: mwcc vendor/victor-4.12/victor_flip.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3242,7 +3242,7 @@ build build/mac/obj/victor_flip.o: mwcc vendor/victor/victor_flip.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_flip
 build mac$:victor_flip: phony build/mac/obj/victor_flip.o
-build build/mac/obj/victor_loadpcx.o: mwcc vendor/victor/victor_loadpcx.cpp $
+build build/mac/obj/victor_loadpcx.o: mwcc vendor/victor-4.12/victor_loadpcx.cpp $
     | scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3250,7 +3250,7 @@ build build/mac/obj/victor_loadpcx.o: mwcc vendor/victor/victor_loadpcx.cpp $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_loadpcx
 build mac$:victor_loadpcx: phony build/mac/obj/victor_loadpcx.o
-build build/mac/obj/victor_pcxinfo.o: mwcc vendor/victor/victor_pcxinfo.cpp $
+build build/mac/obj/victor_pcxinfo.o: mwcc vendor/victor-4.12/victor_pcxinfo.cpp $
     | scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3259,14 +3259,14 @@ build build/mac/obj/victor_pcxinfo.o: mwcc vendor/victor/victor_pcxinfo.cpp $
   unit = victor_pcxinfo
 build mac$:victor_pcxinfo: phony build/mac/obj/victor_pcxinfo.o
 build build/mac/obj/victor_pcx_kernels.o: mwcc $
-    vendor/victor/victor_pcx_kernels.cpp | scripts/homm3/mac/cc_wrap.py $
+    vendor/victor-4.12/victor_pcx_kernels.cpp | scripts/homm3/mac/cc_wrap.py $
     config/units.toml config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
     scripts/homm3/mac/toolchain.py scripts/homm3/mac/sdk.py $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_pcx_kernels
 build mac$:victor_pcx_kernels: phony build/mac/obj/victor_pcx_kernels.o
-build build/mac/obj/victor_jpeg.o: mwcc vendor/victor/victor_jpeg.cpp | $
+build build/mac/obj/victor_jpeg.o: mwcc vendor/victor-4.12/victor_jpeg.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3274,7 +3274,7 @@ build build/mac/obj/victor_jpeg.o: mwcc vendor/victor/victor_jpeg.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_jpeg
 build mac$:victor_jpeg: phony build/mac/obj/victor_jpeg.o
-build build/mac/obj/victor_tiff.o: mwcc vendor/victor/victor_tiff.cpp | $
+build build/mac/obj/victor_tiff.o: mwcc vendor/victor-4.12/victor_tiff.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3282,7 +3282,7 @@ build build/mac/obj/victor_tiff.o: mwcc vendor/victor/victor_tiff.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_tiff
 build mac$:victor_tiff: phony build/mac/obj/victor_tiff.o
-build build/mac/obj/victor_tga.o: mwcc vendor/victor/victor_tga.cpp | $
+build build/mac/obj/victor_tga.o: mwcc vendor/victor-4.12/victor_tga.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3290,7 +3290,7 @@ build build/mac/obj/victor_tga.o: mwcc vendor/victor/victor_tga.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_tga
 build mac$:victor_tga: phony build/mac/obj/victor_tga.o
-build build/mac/obj/victor_lock3.o: mwcc vendor/victor/victor_lock3.cpp | $
+build build/mac/obj/victor_lock3.o: mwcc vendor/victor-4.12/victor_lock3.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3298,7 +3298,7 @@ build build/mac/obj/victor_lock3.o: mwcc vendor/victor/victor_lock3.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_lock3
 build mac$:victor_lock3: phony build/mac/obj/victor_lock3.o
-build build/mac/obj/victor_lock4.o: mwcc vendor/victor/victor_lock4.cpp | $
+build build/mac/obj/victor_lock4.o: mwcc vendor/victor-4.12/victor_lock4.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3306,7 +3306,7 @@ build build/mac/obj/victor_lock4.o: mwcc vendor/victor/victor_lock4.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_lock4
 build mac$:victor_lock4: phony build/mac/obj/victor_lock4.o
-build build/mac/obj/victor_lock5.o: mwcc vendor/victor/victor_lock5.cpp | $
+build build/mac/obj/victor_lock5.o: mwcc vendor/victor-4.12/victor_lock5.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3314,7 +3314,7 @@ build build/mac/obj/victor_lock5.o: mwcc vendor/victor/victor_lock5.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_lock5
 build mac$:victor_lock5: phony build/mac/obj/victor_lock5.o
-build build/mac/obj/victor_lock6.o: mwcc vendor/victor/victor_lock6.cpp | $
+build build/mac/obj/victor_lock6.o: mwcc vendor/victor-4.12/victor_lock6.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3322,7 +3322,7 @@ build build/mac/obj/victor_lock6.o: mwcc vendor/victor/victor_lock6.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_lock6
 build mac$:victor_lock6: phony build/mac/obj/victor_lock6.o
-build build/mac/obj/victor_lock7.o: mwcc vendor/victor/victor_lock7.cpp | $
+build build/mac/obj/victor_lock7.o: mwcc vendor/victor-4.12/victor_lock7.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
@@ -3330,7 +3330,7 @@ build build/mac/obj/victor_lock7.o: mwcc vendor/victor/victor_lock7.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = victor_lock7
 build mac$:victor_lock7: phony build/mac/obj/victor_lock7.o
-build build/mac/obj/victor_bits.o: mwcc vendor/victor/victor_bits.cpp | $
+build build/mac/obj/victor_bits.o: mwcc vendor/victor-4.12/victor_bits.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $

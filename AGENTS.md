@@ -385,6 +385,6 @@ A type is `bool` where a native decorated name says so (Dreamcast `_N`, Loki
 
 Source annotations own names; build regenerates labels. Do not maintain a second
 symbol ledger. `config/` contains hand-admitted retail inventories and manifests.
-Keep `vendor/` pristine, except `vendor/victor/`, whose sources are
+Keep `vendor/` pristine, except `vendor/victor-4.12/`, whose sources are
 reconstructed from the retail objects (see its README). zlib's
 address-to-symbol mapping belongs in `config/retail/zlib-map.tsv`.

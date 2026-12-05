@@ -109,17 +109,17 @@ class ImagesTest(unittest.TestCase):
     def test_reconstructed_vendor_sources_are_sources(self):
         self.assertTrue(images.is_source("src/hero.cpp"))
         self.assertTrue(images.is_source("src/Game/hero.cpp"))
-        self.assertTrue(images.is_source("vendor/victor/victor.cpp"))
+        self.assertTrue(images.is_source("vendor/victor-4.12/victor.cpp"))
         self.assertFalse(images.is_source("vendor/zlib-1.1.3/inflate.c"))
         self.assertFalse(images.is_source("include/hero.h"))
         self.assertFalse(images.is_source("vendor/victory/x.cpp"))
         (self.root / "src").mkdir()
         self.assertEqual(images.claim_roots(self.root), [self.root / "src"])
-        (self.root / "vendor/victor").mkdir(parents=True)
+        (self.root / "vendor/victor-4.12").mkdir(parents=True)
         (self.root / "vendor/zlib-1.1.3").mkdir()
         self.assertEqual(images.claim_roots(self.root),
-                         [self.root / "src", self.root / "vendor/victor"])
-        self.assertEqual(images.claim_roots(self.root, ()), [self.root / "vendor/victor"])
+                         [self.root / "src", self.root / "vendor/victor-4.12"])
+        self.assertEqual(images.claim_roots(self.root, ()), [self.root / "vendor/victor-4.12"])
 
     def test_only_image_pins_are_images(self):
         self.assertEqual(images.images(self.root), ["game", "h3maped", "h3ccmped"])

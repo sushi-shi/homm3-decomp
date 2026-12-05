@@ -3,8 +3,8 @@
 The former PCX exclusion conflated missing vendor source with inability to
 reconstruct its identified functions. `imgdes`, the public PCX API and the
 Win32 ownership calls establish Victor Image Processing Library ownership.
-The reconstructed C++ functions live in `vendor/victor/victor.cpp`, and the assembly
-kernels in `vendor/victor/victor_pcx_kernels.cpp`, with explicitly provisional grouping
+The reconstructed C++ functions live in `vendor/victor-4.12/victor.cpp`, and the assembly
+kernels in `vendor/victor-4.12/victor_pcx_kernels.cpp`, with explicitly provisional grouping
 filenames and separate profiles. Original library source and object filenames
 remain unknown; the vendor directory is unchanged.
 
@@ -17,7 +17,7 @@ editor build carries 80 unmarked objects whatever its own compiler (RoE VC6
 RTM through Buka 2003 VC6 SP5), and the SoD-era editors contain the same
 Victor bytes as the game: a prebuilt library linked unchanged.
 
-Compiling the unchanged `vendor/victor/victor.cpp` with each available compiler and
+Compiling the unchanged `vendor/victor-4.12/victor.cpp` with each available compiler and
 `/O2 /Ob2 /ML /Gd` gives 11 exact functions under VC6 SP3 (VC6 RTM is
 identical), 2 under VC4.0 and VC4.1, and 14 under VC5.0 SP3 (C1XX/C2
 11.00.7303). VC5 alone makes `freeimage` and `victorMinimumDimensions` exact:
@@ -75,7 +75,7 @@ matches all three bodies, so these results do not determine the other original
 optimization switches. `/O2 /Os` and `/O1 /Oi` instead shorten the RLE body to
 79 bytes and change the ordinary allocation wrapper from 37 to 33 bytes.
 
-The three consecutive kernels now share `vendor/victor/victor_pcx_kernels.cpp` and the
+The three consecutive kernels now share `vendor/victor-4.12/victor_pcx_kernels.cpp` and the
 profile with global optimization disabled. This is a provisional semantic
 grouping, not a claim that the original library's object boundaries or source
 filename have been recovered. The ordinary C++ wrappers retain their `/O2`
@@ -362,7 +362,7 @@ the cleanup table) remain unclaimed padding. The `.bss` gaps between the
 locks (12 to 492 bytes) are the lock members' other statics; nothing linked
 reads them and they are not declared.
 
-The cleanup table points at nine bodies: `vendor/victor/victor.cpp` claims
+The cleanup table points at nine bodies: `vendor/victor-4.12/victor.cpp` claims
 `victorReleaseNothing`, a bare `ret` at 0x603b10, and each lock member
 claims its own `victorDestroyLock<n>`, eight 31-byte `if (m_initialized) {
 DeleteCriticalSection(&m_section); m_initialized = 0; }` cleanups at
@@ -548,6 +548,12 @@ entry points, including the internal helpers `checkrange_`, `checkrange1_`,
 | `demvic32` (demo 4.11) | 1996-07-03 | 2.23 | OpenFile, `_lread` | dynamic | 9 |
 | `repfiles98` (= `mm35`, rebased) | 1997-02-03 | 2.23 | OpenFile, `_lread`, `_lwrite` | dynamic | 9 |
 | `setupr6`, `radtools` | 1999 | 5.0 | CreateFileA, ReadFile | imported | 11 |
+
+Their version resources read FileVersion 4.05 (`corel8`), 4.08
+(`dv95_124`), 4.10 (`demvic32`), 4.12 (`repfiles98`, `mm35`) and 5.00
+(`radtools`). The source directory is named after 4.12
+(`vendor/victor-4.12`), the closest build available; retail may be a
+nearby 4.1x build (see the GDI32 surplus below).
 
 Retail's retained `loadpcx` and `pcxinfo` use OpenFile, `_llseek`, `_lread`
 and `_lclose`, and its allocation worker calls CreateDIBSection through a

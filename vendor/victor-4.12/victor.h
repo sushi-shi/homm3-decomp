@@ -93,7 +93,7 @@ SIZE(VictorLock, 0x1c);
 // Victor module cleanups reached only through g_victorModuleCleanups:
 // 0x603b10 is a bare `ret`; victorDestroyLock<N> is the cleanup of the Nth
 // VictorLock by address, defined with its lock in the member that owns it
-// (vendor/victor/victor_jpeg.cpp, victor_tiff.cpp, victor_tga.cpp, victor_lock3.cpp ..
+// (vendor/victor-4.12/victor_jpeg.cpp, victor_tiff.cpp, victor_tga.cpp, victor_lock3.cpp ..
 // victor_lock7.cpp). Names are invented.
 void __cdecl victorReleaseNothing();
 void __cdecl victorDestroyLock0();

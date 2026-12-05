@@ -68,7 +68,7 @@ def _is_source(relative: str) -> bool:
 
 def _tree_identity(path: str) -> str | None:
     """The checkout-relative path of a source spelled with its checkout
-    (`.../src/Game/hero.cpp`, `.../vendor/victor/victor.cpp`): from its last
+    (`.../src/Game/hero.cpp`, `.../vendor/victor-4.12/victor.cpp`): from its last
     `src` or reconstructed vendor directory on. None for any other path."""
     from homm3.core import images
     padded = "/" + path

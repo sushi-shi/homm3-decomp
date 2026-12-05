@@ -460,11 +460,11 @@ include/Game/puzzlewindow.h	dimension	9	extern short g_puzzleCoordinates[[]9][[]
 include/Game/quest.h	dimension	4	signed char m_requiredSkills[[]4];*	one requirement per primary skill (kNumPrimarySkills names the value; retail layout)
 include/ResourceManager/resourcemanager_archive.h	dimension	4	extern TResourceArchiveContext g_resourceArchiveContexts[[]4];	a retail data table's length (resourcemanager.cpp)
 include/Game/tradpost.h	dimension	7	int m_slotPlayerColor[[]7];*	the seven other players a transfer can go to (retail layout)
-vendor/victor/victor.h	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
-vendor/victor/victor_tiff.cpp	dimension	3	unsigned short m_bitsPerSample[[]3];	one sample width per RGB channel (TIFF BitsPerSample)
-vendor/victor/victor_tiff.cpp	dimension	32	unsigned char m_beforeCompression[[]32];	The codec record starts at 0x68d658. Its first TIFF compression tag is at 0x68d678, following this 32-byte initialized prefix.
-vendor/victor/victor_tiff.cpp	dimension	15	VictorTiffCompressionOption m_options[[]15];	The four sentinel-terminated compression option lists at 0x68d678 occupy five, three, four and three tag/option pairs. Each pair occupies eight bytes.
-vendor/victor/victor_tiff.cpp	dimension	80	unsigned char m_afterCompression[[]80];	The fourth list terminates at 0x68d6e8. The trailing 80-byte initializer starts at 0x68d6f0 and fills the remainder of the codec record through 0x68d73f.
+vendor/victor-4.12/victor.h	dimension	*	*[[]*];	a fixed field of the Victor TIFF reader (palette bytes, directory entries)
+vendor/victor-4.12/victor_tiff.cpp	dimension	3	unsigned short m_bitsPerSample[[]3];	one sample width per RGB channel (TIFF BitsPerSample)
+vendor/victor-4.12/victor_tiff.cpp	dimension	32	unsigned char m_beforeCompression[[]32];	The codec record starts at 0x68d658. Its first TIFF compression tag is at 0x68d678, following this 32-byte initialized prefix.
+vendor/victor-4.12/victor_tiff.cpp	dimension	15	VictorTiffCompressionOption m_options[[]15];	The four sentinel-terminated compression option lists at 0x68d678 occupy five, three, four and three tag/option pairs. Each pair occupies eight bytes.
+vendor/victor-4.12/victor_tiff.cpp	dimension	80	unsigned char m_afterCompression[[]80];	The fourth list terminates at 0x68d6e8. The trailing 80-byte initializer starts at 0x68d6f0 and fills the remainder of the codec record through 0x68d73f.
 src/Game/advspells.cpp	dimension	4	const int movementCost[[]4] = {300, 300, 300, 200};	the Dimension Door / Fly movement cost per spell mastery (kNumMasteries rows; game rule)
 src/Game/cursor.cpp	bound	*	*map_origin.* + * >= MAP_*	the adventure view's extent in tiles (eleven by nine around the cursor)
 src/Game/cursor.cpp	dimension	3	static const int startVals[[]3] = { -32, 0, 32 };	a retail data table's length (DATA on the line above)

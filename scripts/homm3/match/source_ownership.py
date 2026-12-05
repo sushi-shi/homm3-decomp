@@ -155,7 +155,7 @@ def tree_file(path: str, root: Path | None = None) -> str:
 
     A file whose claims are the game's is its file name, in whichever
     project folder it stands (`src/Game/hero.cpp`, `include/Editor/rmg.h`,
-    `vendor/victor/victor.cpp`): Dreamcast's `E:\\gamedcs\\` is flat.
+    `vendor/victor-4.12/victor.cpp`): Dreamcast's `E:\\gamedcs\\` is flat.
     Another image's own file keeps its directory (`Editor/hero.h`), which no
     Dreamcast file has, so it never takes a game file's row."""
     from homm3.core import images

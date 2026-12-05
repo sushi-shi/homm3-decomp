@@ -710,7 +710,7 @@ class TreeFileTest(unittest.TestCase):
             for path, name in (('src/hero.cpp', 'hero.cpp'),
                                ('src/Game/Hero.cpp', 'hero.cpp'),
                                ('include/ResourceManager/CSprite.h', 'csprite.h'),
-                               ('vendor/victor/victor.cpp', 'victor.cpp'),
+                               ('vendor/victor-4.12/victor.cpp', 'victor.cpp'),
                                # the editor's project, the game's claims
                                ('include/Editor/rmg.h', 'rmg.h'),
                                # the editor's own: no Dreamcast file has a directory

@@ -8,7 +8,7 @@ unions:m_value	src/Game/mapcell.cpp	*	variant: the old map format's extra-info r
 unions:m_subject	include/Game/herospec.h	*	variant: m_type selects the skill or creature subject; m_subject is the initializer table's raw word (docs/cleanup/unions.md)
 members:reserved local	*	*	a file format's reserved bytes, read or written as one block by the record's serializer (docs/cleanup/members.md)
 members:reserved	include/ResourceManager/lodfile.h	*	the LOD archive header's reserved bytes (docs/cleanup/members.md)
-members:reserved	vendor/victor/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
+members:reserved	vendor/victor-4.12/victor.h	unsigned char m_reserved, m_planes;	the PCX file header's Reserved byte (docs/cleanup/members.md)
 members:field	src/Game/hiscore.cpp	CHighScoreEdit* field1;	Dreamcast CHSInputDlg type record 0x4ad2 names field1 immediately before header1 and rollover; Complete reads the player name from this edit
 members:field	src/Game/multiplayerwindow.cpp	CMPInputEdit* field?;*	the generic two-input dialog's edits, paired with header1/header2 and FIELD1_ID/FIELD2_ID: a role name, not a placeholder
 members:pad	include/Game/combatcontrolsubwindow.h	*m_pad038*	TCombatPlacementSubWindow's four bytes past its base: 0x4721d0 allocates 0x3c against the base's 0x38 and no body in any image reads or writes them (docs/cleanup/members.md)
@@ -33,7 +33,7 @@ members:field	include/Game/swapmgr.h	int m_field60;*	TSwapWindow's Complete-only
 members:field	include/Game/townmgr.h	int m_field60;*	THallWindow +0x60, proven only by the allocation size; neither constructor nor destructor touches it (docs/cleanup/members.md)
 members:field	include/Game/townmgr.h	int m_field68;*	write-only: cleared by the constructor, never read (docs/cleanup/members.md)
 members:field	include/Game/tradpost.h	int m_field80;*	TTradingPost +0x80, proven only by the 0x8c object size (docs/cleanup/members.md)
-members:reserved	vendor/victor/victor.h	unsigned long m_reserved;	the TIFF default tag row's last dword: zero in every retail row, no reader (docs/cleanup/members.md)
+members:reserved	vendor/victor-4.12/victor.h	unsigned long m_reserved;	the TIFF default tag row's last dword: zero in every retail row, no reader (docs/cleanup/members.md)
 bare-blocks	src/Game/advmgr.cpp	{ sample[*] sampleToPlay =	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
 bare-blocks	src/Game/advmgr.cpp	{ playerData[*] viewingPlayer = gpGame->GetLocalPlayer();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
 bare-blocks	src/Game/advmgr.cpp	{ TSingleSelectionWindow selection(SINGLE_SELECTION_SAVE_GAME);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
@@ -411,8 +411,8 @@ gotos:goto	src/Game/spells.cpp	*goto done;*	the completed-bolt flag leaves the a
 gotos:goto	src/Game/swapmgr.cpp	*goto show_secondary_skill;*	left and right skill controls share the secondary-skill popup and its arguments; introducing a selector flag changes the retail branch layout (docs/reconstruction/goto-audit.md)
 gotos:goto	src/Game/townmgr.cpp	*goto building_popup;*	eleven building-specific arms converge on one C-buffer popup with a shared window lifetime; separate bodies and an added result flag change retail code (docs/reconstruction/goto-audit.md)
 gotos:goto	src/Game/townmgr.cpp	*goto nextPlayer;*	DC lines 9389/9427/9500/9520 each skip later report bands to the single player increment at line 9588; a for-increment continue changes retail placement (docs/reconstruction/goto-audit.md)
-gotos:goto	vendor/victor/victor_loadpcx.cpp	*goto copyRow;*	decoded scanline paths join the indexed row copy; splitting or moving the copy changes VC5 code generation (docs/reconstruction/goto-audit.md)
-gotos:goto	vendor/victor/victor_pcxinfo.cpp	*goto copy;*	the palette branches converge on the header copy; a header selector changes the retained VC5 body (docs/reconstruction/goto-audit.md)
+gotos:goto	vendor/victor-4.12/victor_loadpcx.cpp	*goto copyRow;*	decoded scanline paths join the indexed row copy; splitting or moving the copy changes VC5 code generation (docs/reconstruction/goto-audit.md)
+gotos:goto	vendor/victor-4.12/victor_pcxinfo.cpp	*goto copy;*	the palette branches converge on the header copy; a header selector changes the retained VC5 body (docs/reconstruction/goto-audit.md)
 gotos:goto	src/Editor/GameMap.cpp	*goto heroMoved;*	a successful hero relocation exits the nested search before version conversion continues; propagating a flag changes map-editor block layout (docs/reconstruction/goto-audit.md)
 gotos:goto	src/Editor/MapValidation.cpp	*goto reachable;*	finding a reachable adjacent object exits the nested reachability search; propagating the flag changes map-editor code (docs/reconstruction/goto-audit.md)
 inline-budget:verify	src/Game/game.cpp	HOMM3_RELEASE_VERIFY(outfile != NULL);	DC game.cpp:2532 is unrecorded before the mandatory stream write. Removing the precondition expands six retail saveString calls, including SaveSignPool at 0x4b9301 and SaveRumours at 0x4bbca1 and 0x4bbd88.
