@@ -331,3 +331,48 @@ Still open after lane NS:
   `TTime`, `TCustomCampaignMapTraits`, `TGeneralRLEOffset`,
   `TTilesetRLEOffset`, `TAdvObjRLEOffset`, `TObjectHeightMap`.
 - Loki: 547 procedures, not started.
+
+## Dreamcast debug information: utilization (lane DX, 2026-12-05)
+
+Every record kind the Dreamcast NB11 stream holds, how much of it the source
+agrees with, and what checks it. `homm3 dreamcast records` lists the kinds
+present with their counts and readers (`--modules`: each compiland's section
+contributions, line-table files, compiler record and import thunks). The
+stream has no `S_LABEL32`, `S_REGISTER`, `S_BPREL32`, friend
+(`LF_FRIENDFCN`/`LF_FRIENDCLS`) or virtual-base records, and every
+`S_BLOCK32` is unnamed. Counts are from tree 6ba313d81; the audit row is the
+raw report (`--no-suppressions`, 590 reviewed rows in
+`config/source/dreamcast-audit-suppressions.tsv` explain part of it).
+
+| record kind | count | agreeing | disagreeing | unchecked | checked by |
+|---|---:|---|---|---|---|
+| procedures (`S_GPROC32`/`S_LPROC32`) | 9,684 | 4,346 of 4,705 game procedures claimed | - | 359 unclaimed | source-inventory, native_census |
+| parameters (`S_REGREL32` before `S_ENDARG`, `LF_ARGLIST`) | 19,174 | 4,884 parameter and 2,738 return types checked | 1,260 type findings (all kinds); 300 signatures recorded in parameter-differences.tsv | functions with Clang errors (1,013), header bodies without one profile (535) | `dreamcast audit`, `native-types` |
+| locals (`S_REGREL32` after `S_ENDARG`) | 5,333 | 2,901 of 3,932 in 2,600 audited functions matched by name; 2,175 local types checked | 1,031 Dreamcast-only names; 6,407 of our 9,308 locals and temporaries have no record | lifetimes | `dreamcast diff-locals`, audit, `native-types` |
+| shared frame slots | 109 slots in 87 procedures | - | - | all | manual (`show`) |
+| lexical scopes (`S_BLOCK32`) | 53,470 in 3,841 procedures | - | - | all: AGENTS.md rules out an automated scope comparator | manual (`asm --blocks` scope-depth) |
+| helper calls (line rows of named callees) | 11,942 helper groups, 33,219 order pairs | | 1,663 helper, 140 order findings | | audit |
+| classes (complete `LF_CLASS`/`STRUCTURE`/`UNION` by name) | 522 | 315 authored under that name: 172 sizes agree, 135 layouts identical | 143 sizes differ (Complete fields; STLport `vector` 12 / `deque` 40 bytes against VC6's 16 / 48) | 207 not authored under that name | `dreamcast layout` |
+| data members (`LF_MEMBER`) | 6,231 (2,181 in authored classes) | 1,994 paired by name, 877 at the same offset | 310 shift events (57 library sizes, 51 member sizes, 202 inserted or removed members); 96 storage sizes, 16 bit-fields | 187 unpaired, 8 same-offset rename leads | layout, `native-types` (types) |
+| bases (`LF_BCLASS`) | 471 | all but 4 | 3 net messages derive `t_complex_net_message` in Complete; `sample` | - | layout |
+| vtable slots (introducing virtuals) | 143 compared | 142 in the same relative order | `heroWindow::DrawWindowX` (Dreamcast only); 3 Complete-only virtuals (`widget::Open`/`onSleepChange`, `slider::onValueChanged`) account for the 9 shifted base counts | - | layout |
+| special members (`compgenx`) | per class | | 3 destructors (`army`, `CAdvPopup`: retail bodies; `CNetMsgHandler`), 1 `operator=` (`resource`), 31 constructor-arity sets (the widget family's extra Dreamcast constructors) | copy constructors (never marked) | layout |
+| member access | 12,650 recorded | 4,929 | 108 (100 ours looser, 8 stricter with recorded evidence) | 348 name, 94 signature gaps; 991 Dreamcast members of our classes not authored | access_facts |
+| method properties | 11,458 methods, 2,200 overload groups | 2,991 | 6, each recorded | - | access_facts |
+| declaration order (field-list order) | 619 classes | 550 | 69 classes in 48 headers would reorder | 7 conflicting records | member_order (dry run) |
+| nested types (`LF_NESTTYPE`) | 2,397 | names via census | | positions | native_census |
+| function-local statics (`S_LDATA32` in a procedure) | 202 | 158 in the claimed owner | 2 in another function, 2 at file scope, 6 renamed, 13 missing | 14 unclaimed owners | `dreamcast statics` |
+| file statics (`S_LDATA32`) | 135 | 16, 40 header statics (terrain masks), 48 compiler `$S` | 7 missing (bink/smack flags, mouse `XData`/`YData`) | 28 in platform modules | statics |
+| globals (`S_GDATA32`) | 751 | 235 used of 489 named data | 8 respelled, 42 unused | | native_census (lane NS) |
+| `S_CONSTANT` | 1,640 unique | every one is an enumerator; no numeric named constants exist | | | census, enum-literals |
+| enums / enumerators | 170 / 3,041 | 109 / 2,682 used | 26 respelled | 225 unused | census, enum-literals |
+| typedefs (`S_UDT` naming another type) | 381 (32 inside procedures) | 52 used | | 27 unused game typedefs | census |
+| modules (`sstModule`) | 299 (141 compiled) | link order alphabetical, used | | | link-layout.md |
+| line-table files (`sstSrcModule`) | 234 files in 141 modules | 526 headers in the unit's include closure | 4 not reached: `kbwin`/`wingraph` `terrain.h` (retail has no mask-initializer run before 0x4f7a30 / 0x5ffe20: Complete dropped the include), `campaignbrief` `SingleSelectionPopups.h` (Complete removed the popup arm), `adventuremapwindow` `includes.h` (Dreamcast's `TCheatCode::encode` calls `::min(int, int)`; ours `cppMin<int>`, exact) | 4 STLport-only files | `dreamcast includes` |
+| compile records | 141 + 153 linker records | all 141 game modules identical (SH4, flags 0x80a00) | | nothing distinguishes units | records |
+| unread before this lane | `S_OBJNAME` 294, `S_THUNK32` 138, `sstLibraries`, `sstSegMap`, `sstFileIndex` | | | `LF_DERIVED` 215 still unread | records |
+
+`homm3 native-types` (2026-12-05) applies the types these records give:
+integer 254, const 73, indirection 190, pointee 310, record 14 and category
+11 findings across the three images before the first fixes (bool and enum
+bases stay with bool-literals and enum-literals).
