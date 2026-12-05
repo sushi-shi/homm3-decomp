@@ -19,9 +19,9 @@ public:
     // with plain char NewSMapHeader::Save's type copy and -1 tests compile
     // to different code (95.45 -> 94.57), while signed char reproduces the
     // retail body.
-    signed char Type;
-    signed char AllowNormalVictory;
-    signed char AppliesToComputer;
+    char Type;
+    char AllowNormalVictory;
+    char AppliesToComputer;
     // CheckForArtifactTransportWin and AI_get_value_of_artifact both read
     // the full retail dword at +4 as the requested artifact ordinal.
     // Dreamcast CodeView carries the source enum type; value_of_town is the
@@ -55,8 +55,8 @@ public:
     // value_of_hall reads HallLevel + HALL_TOWN_ID as its victory bar,
     // value_of_castle_upgrade indexes bitNumber[CASTLE_FORT_ID +
     // CastleLevel].
-    signed char HallLevel;
-    signed char CastleLevel;
+    char HallLevel;
+    char CastleLevel;
     // ValidateVictoryLossConditions constructs a type_point from these
     // three dwords at +0x28/+0x2c/+0x30 before resolving HeroID.  They are
     // the retail-widened form of the DC HeroX/HeroY/HeroZ trio.
@@ -74,7 +74,7 @@ public:
     // against the full dword at +0x44.
     int m_numDays;
     unsigned char GameWon;
-    signed char playerWinner;
+    char playerWinner;
 
     // E:\gamedcs\VictoryLossConditions.h
     VA(0x004bc340, 0xE)  // anchor-caller (SavedGameHeader ctor)
@@ -124,7 +124,7 @@ SIZE(VictoryConditionStruct, 0x4C);
 // Original DisplayLCWinLoss and CPlayerLostMsg publics use AAU: source struct.
 struct LossConditionStruct {
 public:
-    signed char Type;
+    char Type;
     int TownX;
     int TownY;
     int TownZ;
@@ -136,7 +136,7 @@ public:
     // Bool inferred from the native direct return through the proven bool
     // town-loss interface; all writers assign zero or one. DC 0x20 is lowered.
     bool GameLost;
-    signed char playerLoser;
+    char playerLoser;
 
     VA(0x0045bac0, 0xE)  // retained retail body
     DC_ADDRESS(0x0bccfc, 0x22)
