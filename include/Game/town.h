@@ -354,7 +354,7 @@ public:
     // UNSIGNED: show_creature_rewards
     // splits the packed count|creature dword with `shr 16`, which a
     // signed long cannot produce.
-    unsigned long qualifier;
+    long qualifier;
 };
 SIZE(type_dialog_resource, 8);
 
@@ -439,7 +439,7 @@ public:
     // and guards them with `cmp cl,1 / jl`.
     signed char mageLevel;
     short population[14];
-    char bIsGrouped;
+    signed char bIsGrouped;
     unsigned char ManaVortexFull;
     // UNSIGNED, byte-proven by game::calculate_production's special-
     // building arm: retail tests it `mov al,[esi+0x34] / test al,al /
