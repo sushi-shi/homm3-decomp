@@ -43,6 +43,10 @@ public:
     MAC_ADDRESS(0x005bcc, 0x4c)  // textWidget vtable slot 13 + DC header COMDAT
     virtual void SetText(const char* new_text) { Text = new_text; }
 
+    // Dreamcast declares SetJustification between SetText and GetText and
+    // never calls it; no native image has a body.
+    void SetJustification(unsigned int justify);
+
     // E:\gamedcs\TextWdgt.h:67, class-inline; DC emits this header helper
     // out of line, while Complete inlines the c_str() access into its
     // callers.
@@ -52,6 +56,11 @@ public:
     // E:\gamedcs\TextWdgt.h:78
     DC_ADDRESS(0x1652f4, 0x6)
     void SetColor(font::TColor new_color) { Color = new_color; }
+
+    // Dreamcast declares SetBackColor after SetColor and never calls it, so
+    // it has no Dreamcast body; written as SetColor's twin for BackColor.
+    // @dc-declaration-only: 0x3dfa
+    void SetBackColor(int new_color) { BackColor = new_color; }
 };
 
 class CSprite;
@@ -67,6 +76,10 @@ public:
                          int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
+    // Dreamcast declares this setter after Draw and never calls it, so it
+    // has no Dreamcast body; written as the BackgroundFrame store.
+    // @dc-declaration-only: 0x357f
+    void SetBackgroundFrame(int frame) { BackgroundFrame = frame; }
 private:
     CSprite* Background;
     int BackgroundFrame;

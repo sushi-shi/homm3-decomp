@@ -130,6 +130,9 @@ public:
     void Update();
     void GoSessionList();
     void GoMainMenu();
+    // Dreamcast declares ClearButtons here and never calls it; no native
+    // image has a body.
+    void ClearButtons();
     virtual int WindowHandler(message& msg);
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);
 

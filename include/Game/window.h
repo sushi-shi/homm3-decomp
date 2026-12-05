@@ -106,8 +106,14 @@ public:
     int findWidget(int mx, int my) const;
     void AddWidget(widget* newWidget, int newPriority);
     void RemoveWidget(widget* killWidget);
+    // Dreamcast declares ExpungeWidgets here and never calls it; no native image has
+    // a body.
+    void ExpungeWidgets();
     widget* GetWidget(int id);
     void SetFocus(int id);
+    // Dreamcast declares GetFocus here and never calls it; no native image has
+    // a body.
+    int GetFocus();
 
 protected:
     // DC: protected STATIC (no vfptr slot). /Gr makes it fastcall, which

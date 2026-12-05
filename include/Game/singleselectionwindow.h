@@ -771,6 +771,11 @@ public:
     void toggleGeneratedMapList();
     // Retail 0x584c40 (no DC row proven): the post-join roster
     // re-seat OnNewPlayerMsg's non-advanced arm runs. Ordinal name.
+    // Dreamcast declares SetupSecondMenu and RestoreFirstMenu between
+    // SortMaps and SetHumanSlot and never calls them; no native image has a
+    // body.
+    void SetupSecondMenu();
+    void RestoreFirstMenu();
     // DC SetHumanSlot (dc 0x13b22c, 0.84x): re-seat the human players
     // against the refreshed slot attributes.
     void SetHumanSlot();

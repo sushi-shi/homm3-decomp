@@ -113,6 +113,11 @@ public:
     // and the expansion is register-visible - the hoisted `this` is the EBX
     // the handler's two preview sweeps share (see campaignwindow.cpp).
     void HideText();
+
+private:
+    // Dreamcast declares convertID2HelpID last in the class record and never
+    // calls it; no native image has a body.
+    int convertID2HelpID(int id) const;
 };
 
 // Complete-only initialized campaign-preview table at retail 0x66c498:

@@ -126,6 +126,10 @@ public:
     void Flash(int startX, int startY, int width, int height, int iFadeTime);
     void FadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
                   int dx, int dy, unsigned char tblit, int nframes, int period);
+    // Dreamcast declares DissolveBlit here and never calls it; no native image has
+    // a body.
+    void DissolveBlit(int, int, int, int, const Bitmap816*, int, int, bool,
+                      unsigned long);
     void FadeScreen(int inOut, int speed, unsigned char expect_fadein);
     void SaveFizzleSourceX(int startX, int startY, int width, int height);
     void FizzleForwardX(int startX, int startY, int width, int height,
@@ -173,6 +177,9 @@ public:
 
 private:
     void BlitToScreenWithPointer(int x, int y, int w, int h);
+    // Dreamcast declares BlitToScreen here and never calls it; no native image has
+    // a body.
+    void BlitToScreen(int x, int y, int w, int h);
 
     // The window list, byte-proven by RemoveWindow: headWindow@0x50,
     // tailWindow@0x54, lastActive@0x58, activeWindow@0x5c.

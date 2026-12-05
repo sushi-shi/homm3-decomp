@@ -89,7 +89,14 @@ public:
     friend int CombatOptionsWindowHandler(message& msg);
 
 private:
+    // Dreamcast declares these four, and HighlightCreatureInfo after
+    // HighlightCombatSpeed, and never calls them; no native image has a body.
+    void HighlightMusicVolume();
+    void HighlightEffectsVolume();
+    void HighlightMusicType();
+    void HighlightAutoCombat();
     void HighlightCombatSpeed();
+    void HighlightCreatureInfo();
     void HighlightGrid();
     void HighlightMovementShadow();
     void HighlightMouseShadow();

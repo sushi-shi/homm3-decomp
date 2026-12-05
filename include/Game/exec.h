@@ -23,6 +23,10 @@ public:
     void RemoveManager(baseManager* killManager);
     void CallManager(baseManager* newManager);
     void MainLoop();
+    // Dreamcast declares Terminate and PrintManagerList here and never calls them; no native image has
+    // a body.
+    void Terminate();
+    void PrintManagerList();
 };
 
 // events.obj's refugee camp (0x4a4600) runs its recruit dialog through

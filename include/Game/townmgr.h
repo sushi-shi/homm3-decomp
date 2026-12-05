@@ -856,6 +856,9 @@ public:
     heroWindow* multiWin;  // +0x1c0
     int divideStatus;  // +0x1c4  ResetStrips
     char recruitSelected[0x4];  // +0x1c8  untouched by the retail bodies
+    // Dreamcast declares GetLHWidget here and never calls it; no native
+    // image has a body.
+    void GetLHWidget(int);
     // Retail 0x5d8480 (dc 0x17b318). Inferno's Castle Gate.
     void DoTownGate();
     void MoveHero(town* fromTown, town* toTown);
@@ -904,7 +907,13 @@ public:
     // re-syncs every panorama object's visibility, fizzles the new
     // building in over the saved rectangle and cycles its outline.
     void BuildObj(int buildingId);
+    // Dreamcast declares RecruitHero here and never calls it; no native image has
+    // a body.
+    int RecruitHero(int, int);
     void RedrawTownScreen();
+    // Dreamcast declares Toggle here and never calls it; no native image has
+    // a body.
+    void Toggle(int);
     // castle.obj's, retail 0x461190 (dc 0x5c278) - the carve row
     // directly after castle.cpp's two claimed ones, and DoHall is its
     // only caller in the image. Declared here, defined over there.

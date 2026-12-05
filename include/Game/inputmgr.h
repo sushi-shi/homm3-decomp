@@ -155,6 +155,9 @@ public:
     void Flush();
     message GetEvent();
     message PeekEvent();
+    // Dreamcast declares SetMouseCoords here and never calls it; no native image has
+    // a body.
+    void SetMouseCoords(int x, int y);
     int GetCurrQuals();
     void SetKeyCodeType(int newType);
     void ForceMouseMove();
