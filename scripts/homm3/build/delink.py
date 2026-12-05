@@ -18,6 +18,8 @@ code against our compiled base objs, name-paired per symbol.
 from __future__ import annotations
 
 import argparse
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +32,10 @@ from homm3.delink import data_manifest
 from homm3.core import common, post_link
 from homm3.retail_labels import source as labels_source
 from homm3.core.images import path as _image_path
+
+# The slow-run hold's opt-in (homm3.cli.SLOW_ENV); spelled here because the
+# CLI imports this module.
+SLOW_ENV = "HOMM3_ALLOW_SLOW"
 
 DELINK_DIR = common.HOMM3_DIR / _image_path("build/delink")
 TARGET_DIR = common.HOMM3_DIR / _image_path("build/objdiff/target")
@@ -67,7 +73,33 @@ class DelinkResult:
 REFRESH_JOBS = 8
 
 
-def refresh_base_objects(run_ninja=None) -> list[str]:
+# Above this many stale objects the refresh is a whole-image compile in all
+# but name; the slow-run hold (homm3.cli.SLOW_ENV) then limits it to the
+# units the delink names.
+REFRESH_LIMIT = 40
+
+
+def _stale_edges(present: list[str]) -> int:
+    """How many build steps Ninja would run for these units (`ninja -n`)."""
+    def dry_run() -> str:
+        return subprocess.run(["ninja", *configure.ninja_selection(), "-n", *present],
+                              cwd=common.HOMM3_DIR, capture_output=True, text=True).stdout
+    out = dry_run()
+    if "CONFIGURE" in out:
+        # A dry run stops at a build file that must be regenerated first;
+        # only Ninja regenerating it records that it is current.
+        selection = configure.ninja_selection()
+        build_file = selection[selection.index("-f") + 1] if "-f" in selection \
+            else "build.ninja"
+        subprocess.run(["ninja", *selection, build_file], cwd=common.HOMM3_DIR,
+                       capture_output=True)
+        out = dry_run()
+    totals = re.findall(r"^\[\d+/(\d+)\]", out, re.M)
+    return int(totals[-1]) if totals else 0
+
+
+def refresh_base_objects(run_ninja=None, only_units: list[str] | None = None,
+                         stale_edges=None) -> list[str]:
     """Bring the existing candidate objects up to date before the carve.
 
     The delink reads build/objdiff/base: relocation-pairing votes, EH
@@ -79,6 +111,12 @@ def refresh_base_objects(run_ninja=None) -> list[str]:
     Ninja rebuilds exactly the stale ones; a missing object stays missing
     (an editor tree compiles only the units it names). Returns the units
     handed to Ninja.
+
+    When more than REFRESH_LIMIT steps are stale (objects copied into a
+    tree without Ninja's log, an edit to a header everything includes),
+    that refresh is a whole-image compile: under the slow-run hold only the
+    named units are rebuilt, and the others keep their old names until
+    they are built by name.
     """
     _build, _profiles, units = configure.load_manifest()
     base = common.HOMM3_DIR / _image_path("build/objdiff/base")
@@ -90,6 +128,21 @@ def refresh_base_objects(run_ninja=None) -> list[str]:
             return subprocess.run(["ninja", *configure.ninja_selection(),
                                    "-j", str(REFRESH_JOBS), *names],
                                   cwd=common.HOMM3_DIR).returncode
+        if stale_edges is None:
+            stale_edges = _stale_edges
+    if stale_edges is not None and only_units and os.environ.get(SLOW_ENV) != "1":
+        stale = stale_edges(present)
+        if stale > REFRESH_LIMIT:
+            named = sorted(set(only_units) & set(present))
+            print(f"[build delink] {stale} build step(s) are stale across "
+                  f"{len(present)} compiled unit(s): rebuilding only the named "
+                  f"unit(s) ({', '.join(named) or 'none compiled yet'}); the "
+                  "others keep the names they were compiled with until they are "
+                  f"built by name (or set {SLOW_ENV}=1 to rebuild them all)",
+                  file=sys.stderr)
+            present = named
+            if not present:
+                return []
     print(f"[build delink] bringing {len(present)} compiled unit object(s) up to date",
           flush=True)
     if run_ninja(*present):
@@ -100,7 +153,7 @@ def refresh_base_objects(run_ninja=None) -> list[str]:
 
 
 def run(only_units: list[str] | None = None) -> DelinkResult:
-    refresh_base_objects()
+    refresh_base_objects(only_units=only_units)
     rc = labels_source.extract(only_units)   # src macros -> claim fragments
     if rc:
         raise RuntimeError("source label extraction failed; delinking stopped")
