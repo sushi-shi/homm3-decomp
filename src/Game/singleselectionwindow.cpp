@@ -4183,7 +4183,8 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
 // arm's _Eos. By the traced budgets (floor 1000, cb 274) retail has four
 // depth-1 candidates from the second applyHeaderToGame on where this has
 // two; rebuildRandomMapPlayerSetup's retail decisions rule out extra sites
-// inside applyHeaderToGame. The two missing sites are not yet identified.
+// inside applyHeaderToGame. The load-mode release check supplies the two
+// missing sites (see the note on UpdateGameVars).
 // The bounds, from the traced budgets: the first expansion's nested budget
 // must stay below 133 (seven root candidates from it on) and the second's in
 // 133..178 (four from it on), so both extra candidates are free (cb <= 40)
@@ -4213,6 +4214,21 @@ void TSingleSelectionWindow::applyHeaderToGame(
     m_descriptionWidget->setText(header->m_description);
 }
 
+// Load mode re-resolves the selected row after the description's setText
+// has run widget code, so it checks that the row is still inside the
+// table. Written with the vector's begin() and end(), the check adds the
+// two free root candidates after the second applyHeaderToGame that the
+// residual above needs (cb 274 -> 299): 74.82 -> 100%, every other row of
+// the unit unchanged. The same bound through size() is one candidate
+// (85.52%); a second size() check after the selected arm's transfer also
+// reaches 100% (cb 307) with two statements. Not evidence: Dreamcast's
+// braced block runs from `if (loadMode)` (3914) to the first copy (3916)
+// with one unrecorded line, most likely the opening brace, so its table
+// neither places nor refutes the check; the Mac body (80 aligned
+// instructions with or without it) cannot show a discarded release check.
+// FLAGGED FOR CLEANUP (accepted for 100%): HOMM3_RELEASE_VERIFY of the
+// re-resolved row's bound, spelled with begin()/end() for its two inline
+// candidates.
 VA(0x00583580, 0x30C)
 DC_ADDRESS(0x139090, 0x408)
 MAC_ADDRESS(0x17b1c4, 0x140)  // anchor-global copies the selected header's planes into gpGame (+0x1f6a0 header band, +0x4df18 setup band) off the SelectionHeaders row - the DC UpdateGameVars body shape; size 0.76x
@@ -4258,9 +4274,10 @@ void TSingleSelectionWindow::UpdateGameVars()
         // SetText can run widget code; retail resolves this row afterwards.
         // Measured, not adopted (lane GM2): indexing SelectionHeaders
         // [currentMap] in each copy below, with no `loaded` reference, gives
-        // 79.95% against 74.82% (one more trailing inline candidate; the
-        // removed saved-table accessors had supplied two more). Dreamcast
-        // rows 3916/3917 do not show which spelling the copies had.
+        // 79.95% against 74.82% (one more trailing inline candidate).
+        // Dreamcast rows 3916/3917 do not show which spelling the copies had.
+        HOMM3_RELEASE_VERIFY(SelectionHeaders.begin() + currentMap <
+                             SelectionHeaders.end());
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
         memcpy(gpGame->playerDead, loaded.m_saved.m_deadPlayer,
                sizeof(loaded.m_saved.m_deadPlayer));

@@ -99,6 +99,16 @@ measured each removal separately against the current source.
   unchanged. Dreamcast's body is the older `push_back`/`back()` version
   and the Mac pair has no comparison (TOC literal), so neither places nor
   refutes the checks: flagged for cleanup.
+- `TSingleSelectionWindow::UpdateGameVars` (singleselectionwindow.cpp,
+  adopted 2026-12-05 for 100%): in the load-mode block, before the row is
+  re-resolved after `setText` ran widget code,
+  `HOMM3_RELEASE_VERIFY(SelectionHeaders.begin() + currentMap <
+  SelectionHeaders.end())`. Its `begin()`/`end()` are the two free root
+  candidates after the second `applyHeaderToGame` that retail's refused
+  string assigns need (cb 274 -> 299, 74.82 -> 100%; the unit's other 232
+  rows unchanged). The `size()` spelling is one candidate (85.52%). The
+  Dreamcast block has only its brace line free and the Mac pair is
+  unavailable (masked shape identical either way): flagged for cleanup.
 - `type_AI_creature_purchaser::do_purchase` now has no release checks.
   Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
   ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body
