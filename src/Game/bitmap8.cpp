@@ -29,16 +29,16 @@ int __stdcall savepcx(const char* filename, imgdes* image);
 
 enum { bitmap8PaletteColors = 256 };
 
-// Original: Bitmap8Bit::Bitmap8Bit; bitmap8.cpp:32
 DC_ADDRESS(0x0533f0, 0x58)
+LOC(32, 3)
 Bitmap8Bit::Bitmap8Bit()
     : resource(NULL, RType_null),
       m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
 {
 }
 
-// Original: Bitmap8Bit::Bitmap8Bit; bitmap8.cpp:40
 DC_ADDRESS(0x053448, 0x84)
+LOC(40, 10)
 Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
                        const TPalette24& p24, int csize)
     : resource(name, RType_bitmap),
@@ -50,8 +50,8 @@ Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
         memcpy(m_data, data, m_dataSize);
 }
 
-// Original: Bitmap8Bit::Bitmap8Bit; bitmap8.cpp:55
 DC_ADDRESS(0x0534cc, 0x74)
+LOC(55, 9)
 Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     : resource(name, RType_bitmap),
       m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
@@ -62,16 +62,16 @@ Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     importPCXFile(fileName);
 }
 
-// Original: Bitmap8Bit::~Bitmap8Bit; bitmap8.cpp:68
 DC_ADDRESS(0x053540, 0x46)
+LOC(68, 4)
 Bitmap8Bit::~Bitmap8Bit()
 {
     if (m_data)
         delete[] m_data;
 }
 
-// Original: Bitmap8Bit::import; bitmap8.cpp:75
 DC_ADDRESS(0x053588, 0x64)
+LOC(75, 22)
 void Bitmap8Bit::import(int w, int h, unsigned char* data, const TPalette24& p24,
                         int csize)
 {
@@ -86,8 +86,8 @@ void Bitmap8Bit::import(int w, int h, unsigned char* data, const TPalette24& p24
     m_palette = p24;
 }
 
-// Original: Bitmap8Bit::clear; bitmap8.cpp:102
 DC_ADDRESS(0x0535ec, 0x2a)
+LOC(102, 13)
 void Bitmap8Bit::clear()
 {
     m_width = 0;
@@ -102,8 +102,8 @@ void Bitmap8Bit::clear()
 
 // Dreamcast stores the second palette byte in rgbBlue and the third in
 // rgbGreen, the reverse of importPCXFile's order; kept as compiled.
-// Original: Bitmap8Bit::exportPCXFile; bitmap8.cpp:208
 DC_ADDRESS(0x053618, 0xf0)
+LOC(208, 35)
 int Bitmap8Bit::exportPCXFile(const char* filename)
 {
     imgdes pcxfile;
@@ -125,8 +125,8 @@ int Bitmap8Bit::exportPCXFile(const char* filename)
     return 0;
 }
 
-// Original: Bitmap8Bit::importPCXFile; bitmap8.cpp:248
 DC_ADDRESS(0x053708, 0x118)
+LOC(248, 55)
 int Bitmap8Bit::importPCXFile(const char* filename)
 {
     PcxData pdat;
