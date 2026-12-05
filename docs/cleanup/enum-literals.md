@@ -74,7 +74,7 @@ Statuses:
 | ambiguous | several enumerators, none decided by the rules above | report |
 | count | the only enumerator is a count and the position is not a bound | report |
 | loop | a `for` statement's start, or the start of a local counter stepped by `++`, `+= n` or `x = x + n` | report |
-| zero | `E(0)`, an explicit cast of zero: no particular member | report |
+| zero | `x = E(0)`, an explicit cast of zero stored: a reset to no particular member | report |
 
 The enumerator is written bare inside its scope (the enclosing class, its
 bases, the enclosing namespace). Elsewhere it is qualified, for example

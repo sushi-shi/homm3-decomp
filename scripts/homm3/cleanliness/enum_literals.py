@@ -60,8 +60,9 @@ one native E also spells with that value wins, else the only one.
   loop       a `for` statement's start, or the start value of a local counter
              stepped by `++`, `+= n` or `x = x + n`: an iteration start, left
              to review
-  zero       `E(0)`, an explicit cast of zero: written as no particular member
-             though the first enumerator was there, left to review
+  zero       `x = E(0)`, an explicit cast of zero stored: a reset to no
+             particular member though the first enumerator was there, left to
+             review
 
 `--fix` writes the enumerator, qualified as its scope requires at the site
 (`widget::BITMAP_BORDER` outside widget and its derived classes), and
@@ -927,7 +928,8 @@ def resolve(sites: list, table: dict, visible: dict, native: dict) -> list:
         if site["role"] == "loop" and status in ("fix", "ambiguous", "count"):
             row["names"], row["status"] = names, "loop"   # a counter's start, not a value
             continue
-        if site.get("cast") and site["value"] == 0 and status in ("fix", "ambiguous"):
+        if site.get("cast") and site["value"] == 0 and site["role"] == "store" and \
+                status in ("fix", "ambiguous"):
             row["names"], row["status"] = names, "zero"   # `E(0)`: no particular member
             continue
         flag = False
