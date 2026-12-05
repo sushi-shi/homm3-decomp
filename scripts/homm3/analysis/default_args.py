@@ -82,7 +82,6 @@ FACTS_DIR = "build/default-args"
 UNITS = {"game": "config/units.toml", "h3maped": "config/units.h3maped.toml",
          "h3ccmped": "config/units.h3ccmped.toml"}
 LOKI_SYMBOLS = ("orig/editors/loki-1.0/h3maped.dynsym.tsv",)
-LOKI_FALLBACK = Path("/mnt/hdd/Projects/homm3/orig/editors/loki-1.0/h3maped.dynsym.tsv")
 
 FUNCTION_KINDS = ("FUNCTION_DECL", "CXX_METHOD", "CONSTRUCTOR", "DESTRUCTOR",
                   "FUNCTION_TEMPLATE", "CONVERSION_FUNCTION")
@@ -880,9 +879,9 @@ class Native:
                         name_key(f"{owner}::{entry['name']}"), [])
                     if signature not in bucket:
                         bucket.append(signature)
-        for candidate in (*(root / p for p in LOKI_SYMBOLS),
-                          *(root.parent / p for p in LOKI_SYMBOLS), LOKI_FALLBACK):
-            if candidate.is_file():
+        from homm3.core import inputs
+        for candidate in (*(root / p for p in LOKI_SYMBOLS), inputs.loki_dynsym(root)):
+            if candidate is not None and candidate.is_file():
                 native.loki = read_loki(candidate.read_text(errors="replace"))
                 break
         return native

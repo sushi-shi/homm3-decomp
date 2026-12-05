@@ -149,7 +149,7 @@ the spellings and the second.
 Proof: thirteen units (six of the map editor, two of the campaign editor,
 five of the game, among them `GUIGameObject`, `ArmyDlg`, `Campaign`,
 `creaturetype`, a zlib and a Victor source) were compiled in two checkouts,
-`/home/sheep/src/h3-anon` and one whose path is 40 characters longer,
+one worktree and another whose path is 40 characters longer,
 through the same wrapper. Under the fixed spellings all thirteen pairs are
 the same file, byte for byte. Under checkout spellings none is: 15 to 701
 sections stand at another place in six of the eight editor units, and `GUIGameObject`, `creaturetype` and `forcefeedback` have

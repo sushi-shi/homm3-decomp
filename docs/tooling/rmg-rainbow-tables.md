@@ -27,9 +27,8 @@ Run the following commands in the repository's Nix build environment
 (`nix develop .#build`) with `PYTHONPATH=scripts`, or through the installed
 wrapper as `homm3 rmg rainbow …`. `python -m homm3.rmg.corpus` remains an
 alias with the same arguments. Choose an absolute directory so different
-worktrees can share it. In this development session the tables live at
-`/home/sheep/Projects/homm3/homm3-decomp/build/rmg-reference` (the directory
-keeps its original name).
+worktrees can share it, for example the main checkout's
+`build/rmg-reference`.
 
 ```sh
 export RMG_RAINBOW=/absolute/path/to/build/rmg-reference

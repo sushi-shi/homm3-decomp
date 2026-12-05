@@ -261,11 +261,8 @@ def _undname(names: list[str]) -> list[str]:
 
 
 def _loki_path(root: Path) -> Path | None:
-    env = os.environ.get("HOMM3_LOKI_DYNSYM")
-    candidates = [Path(env)] if env else []
-    for base in (root.parent, Path("/mnt/hdd/Projects/homm3")):
-        candidates += [base / tail for tail in LOKI]
-    return next((p for p in candidates if p.is_file()), None)
+    from homm3.core import inputs
+    return inputs.loki_dynsym(root)
 
 
 def natives(root: Path) -> list[dict]:

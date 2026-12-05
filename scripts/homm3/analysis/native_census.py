@@ -534,9 +534,9 @@ def main(argv: list[str] | None = None) -> int:
     recorded = recorded_names()
     platform = platform_tokens()
     items = dreamcast_inventory(symbols, types)
-    loki = Path("/mnt/hdd/Projects/homm3/orig/editors/loki-1.0/h3maped.dynsym.tsv")
-    for candidate in (args.loki, loki):
-        if candidate.is_file():
+    from homm3.core import inputs
+    for candidate in (args.loki, inputs.loki_dynsym()):
+        if candidate is not None and candidate.is_file():
             items.extend(loki_inventory(candidate))
             break
     for item in items:

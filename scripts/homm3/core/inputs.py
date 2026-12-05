@@ -116,3 +116,30 @@ def dreamcast_symbols(project: Project | None = None):
     """Read NB11 records embedded in the verified Dreamcast executable."""
     from homm3.core import nb11
     return nb11.parse(read_dreamcast_exe(project))
+
+
+LOKI_DYNSYM = "orig/editors/loki-1.0/h3maped.dynsym.tsv"
+
+
+def loki_dynsym(root: Path | None = None) -> Path | None:
+    """The Loki map editor's dynamic-symbol table, or None when absent.
+
+    It is not a staged input: it sits in the `orig/` folder beside the main
+    checkout. `HOMM3_LOKI_DYNSYM` names it explicitly; otherwise it is looked
+    up beside this checkout and beside the main checkout of a worktree (the
+    parent of git's common directory), so no machine path is written down.
+    """
+    import os
+    import subprocess
+    env = os.environ.get("HOMM3_LOKI_DYNSYM")
+    if env:
+        return Path(env) if Path(env).is_file() else None
+    root = Path(root or common.HOMM3_DIR)
+    bases = [root.parent]
+    common_dir = subprocess.run(["git", "rev-parse", "--path-format=absolute",
+                                 "--git-common-dir"], cwd=root,
+                                capture_output=True, text=True).stdout.strip()
+    if common_dir:
+        bases.append(Path(common_dir).parent.parent)
+    return next((base / LOKI_DYNSYM for base in bases
+                 if (base / LOKI_DYNSYM).is_file()), None)
