@@ -112,10 +112,51 @@ def internal_linkage(cursor) -> bool:
                 and owner.linkage == cx.LinkageKind.EXTERNAL)
 
 
-def label_name(cursor, ranks: dict[int, int], compiler: str) -> str:
+#: clang's spelling of an anonymous namespace: a hash of the declaring
+#: file's path, so it differs between checkouts
+CLANG_ANONYMOUS_NAMESPACE = re.compile(r"\?A0x[0-9A-Fa-f]+@")
+
+
+def own_anonymous_namespace(cursor, name: str, unit: str) -> str:
+    """`name` with clang's anonymous namespace respelled as the project's
+    canonical identity when the namespace is first declared in the source
+    `cursor` is in.
+
+    VC6 names an anonymous namespace after the file of its first
+    declaration (`?%<path><n>@`), and every join compares the
+    path-derived identity `compare.canonicalize.normalize_anon_ns_name`
+    gives it (`?A0x<sha256 of src/...>@`, or the scope a reviewed retail
+    path supplies). That identity needs no object: a tree that has not
+    compiled the unit, or a TU clang rejects in part, still spells the
+    label as config/retail/reloc-aliases.tsv does. A namespace first opened
+    in a header keeps clang's spelling for the object bridge
+    (`model.data_spelling`) to resolve."""
+    import clang.cindex as cx
+
+    if not CLANG_ANONYMOUS_NAMESPACE.search(name):
+        return name
+    parent = cursor.semantic_parent
+    while parent is not None and not (parent.kind == cx.CursorKind.NAMESPACE
+                                      and not parent.spelling):
+        parent = parent.semantic_parent
+    first = parent.canonical.location.file if parent is not None else None
+    if (first is None or cursor.location.file is None
+            or Path(first.name).resolve() != Path(cursor.location.file.name).resolve()):
+        return name
+    from homm3.compare.canonicalize import normalize_anon_ns_name
+    # the number VC6 appends is volatile; every spelling below drops it
+    scope = f"?%{Path(first.name).resolve().as_posix()}1@"
+    canonical = normalize_anon_ns_name(scope, unit)
+    if canonical == scope:
+        return name                     # not a repository source
+    return CLANG_ANONYMOUS_NAMESPACE.sub(lambda _match: canonical, name)
+
+
+def label_name(cursor, ranks: dict[int, int], compiler: str, unit: str) -> str:
     """cl's own spelling of the object a source VAR_DECL defines: the DATA
     label, and the key the layout harvest (`verify.layout`) files it under.
-    `ranks` is `static_local_ranks` of its TU, `compiler` its unit's."""
+    `ranks` is `static_local_ranks` of its TU, `compiler` and `unit` its
+    unit's."""
     import clang.cindex as cx
 
     internal = internal_linkage(cursor)
@@ -126,6 +167,7 @@ def label_name(cursor, ranks: dict[int, int], compiler: str) -> str:
     else:
         name = msvc_names.data(cursor.mangled_name, decorated=True, internal=internal,
                                rank=ranks.get(cursor.location.offset))
+        name = own_anonymous_namespace(cursor, name, unit)
     if compiler == 'msvc5.0':
         name = msvc_names.vc5_data(name, internal=internal)
     return name
@@ -177,6 +219,8 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
     if errors and (not bodies or bad_bodies is None):
         return {}, errors
     facts = {}
+    relative = path.relative_to(profiles.project.root).as_posix()
+    unit = (getattr(profiles, 'by_source', {}).get(relative) or {}).get('unit', path.stem)
     source = path.read_bytes()
     ranks = static_local_ranks(tu, path) if bodies else {}
     pending = list(tu.cursor.get_children())
@@ -216,7 +260,7 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
             errors.append(f'{cursor.location}: DATA declaration has no complete type/name')
             continue
         internal = internal_linkage(cursor)
-        name = label_name(cursor, ranks, profiles.compiler_for_source(path))
+        name = label_name(cursor, ranks, profiles.compiler_for_source(path), unit)
         # A source annotation can redeclare an object whose actual definition
         # is in an included header. That is a definition in this TU, unlike
         # a bare extern whose storage lives in an unauthored compiland.

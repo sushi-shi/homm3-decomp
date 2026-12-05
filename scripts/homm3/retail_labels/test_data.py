@@ -7,14 +7,15 @@ from homm3.retail_labels.data import _uncached_declarations
 
 
 class LocalDataTypesTest(unittest.TestCase):
-    def parse(self, source, header=None):
+    def parse(self, source, header=None, directory='.'):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            path = root / 'probe.cpp'
+            path = root / directory / 'probe.cpp'
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('#define DATA(x) __attribute__((annotate("data:" #x)))\n'
                             + source)
             if header is not None:
-                (root / 'dependency.h').write_text(header)
+                (path.parent / 'dependency.h').write_text(header)
             profiles = SimpleNamespace(
                 project=SimpleNamespace(root=root, image=SimpleNamespace(image_base=0x400000)),
                 for_source=lambda _: ['-x', 'c++', '-std=c++98',
@@ -74,6 +75,29 @@ int use() { D d; return C::cache() + fileInline() + d.f(); }
         self.assertEqual(facts[0x1004]['name'][:4], '_?y@')
         self.assertEqual(facts[0x1008]['name'][:4], '_?z@')
         self.assertTrue(all(fact['internal'] for fact in facts.values()))
+
+    def test_own_anonymous_namespace_takes_the_canonical_identity(self):
+        # clang hashes the checkout path (`?A0x7437D766`); the label carries
+        # the path-derived identity reloc-aliases.tsv and every join use,
+        # with no object to bridge it and when clang rejects another body
+        import hashlib
+        facts, errors = self.parse('''
+namespace { DATA(0x00401000) int g_table[2] = { 1, 2 }; }
+void broken() { missing(); }
+int clean() { DATA(0x00401008) static int s = 1; return s; }
+''', directory='src/Game')
+        digest = hashlib.sha256(b'src/Game/probe.cpp').hexdigest()[:16]
+        self.assertEqual(facts[0x1000]['name'], f'?g_table@?A0x{digest}@@3PAHA')
+        self.assertTrue(any('missing' in error for error in errors))
+
+    def test_header_anonymous_namespace_keeps_clangs_spelling(self):
+        # VC6 names it after the header that opened it first; only the
+        # emitting object can tell that spelling
+        facts, _errors = self.parse('''
+#include "dependency.h"
+namespace { DATA(0x00401000) int g_table[2] = { 1, 2 }; }
+''', 'namespace { int g_first; }\n', directory='src/Game')
+        self.assertRegex(facts[0x1000]['name'], r'^\?g_table@\?A0x[0-9A-F]{8}@@3PAHA$')
 
     def test_unrelated_body_error_keeps_clean_local_type(self):
         facts, errors = self.parse('''

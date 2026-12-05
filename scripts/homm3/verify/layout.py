@@ -321,7 +321,7 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None,
         clang_name = cur.mangled_name
         if not clang_name:
             continue
-        got = label_name(cur, ranks, compiler)
+        got = label_name(cur, ranks, compiler, unit)
         node = builder.node_of(cur.type)
         if got in out and out[got]["t"] != node:
             continue                          # conflicting decls: state nothing
