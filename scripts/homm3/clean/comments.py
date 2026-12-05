@@ -183,7 +183,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                  r"|\bepilogue\b|\bprologue\b|\bstack slots?\b|\binstructions?\b|\bopcodes?\b"
                  r"|\bthiscall\b|\bcdecl\b|\bstdcall\b|\bfastcall\b|\bret (?:0x[0-9a-fA-F]+|\d+)\b"
                  r"|\bABI\b|\bstack footprint\b"
-                 r"|\b(?:in|into|from) (?:a|the) register\b|\bdword\b", _I),
+                 r"|\b(?:in|into|from) (?:a|the) register\b", _I),
     # Scores and the matching process.
     ("score", r"\b\d+\.\d{2,}%?|\b\d{2,3}%|\bMAX\b|\bCUR\b|\bHIST\b", 0),
     ("score", r"\bscor(?:e|es|ed|ing) (?:\d|of \d|at \d|drops?|rises?|moves?|falls?|flat|neutral)"
@@ -193,7 +193,8 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
               r"|\bexact(?:ly)? (?:match|body)|\bmatch(?:es|ed|ing)? (?:retail|exactly)\b"
               r"|\bmatching (?:tree|build|source)\b|\bsimilarity\b|\bscore-neutral\b", _I),
     ("process", r"\bFLAGGED\b|\bPROVEN\b|\bTODO\b|\bFIXME\b|\bXXX\b", 0),
-    ("process", r"\bprob(?:e|es|ed|ing)\b|\bmeasured\b|\bthe candidate\b|\blevers?\b"
+    ("process", r"\bprob(?:e|es|ed|ing)\b|\bmeasured (?:at|form|alternatives?|variants?|\d)"
+                r"|\bmeasures \d|\bwas measured\b|\bthe candidate\b|\blevers?\b"
                 r"|\bbudget\b|\btuples?\b|\bC1's\b|\blane\b|\bcommit [0-9a-f]{7,}|\bhomm3 |\bobjdiff\b"
                 r"|\bdelink|\bclaim(?:s|ed)?\b|\banchor-[\w-]+|\border-map\b|\bcensus\b"
                 r"|\bprov(?:e|es|ed|en|ing)\b|\bproof\b|\bevidenc(?:e|ed)\b|\bcorroborat"
@@ -376,6 +377,7 @@ def evidence(text: str) -> str | None:
 # deleted from the kept text, unless the noun it qualifies is about code.
 EVIDENCE_ADJECTIVE = _rx(
     r"\b((?:the|The|a|A|an|An|its|Its|their|this|This|that|by|in|of|for|from|on|with|to"
+    r"|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|\d+"
     r"|\w+'s|\w+s') )"
     r"(retail|retained|recovered|canonical|provisional|native|restored|reconstructed) "
     r"(?!(?:through|to|from|in|on|at|of|and|or|is|are|was|were|by|with|body|bodies|code|callers?|switch|image|bytes|build|object|function|compares?"
