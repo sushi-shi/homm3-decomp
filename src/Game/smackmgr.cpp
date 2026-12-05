@@ -203,6 +203,12 @@ DATA(0x0069fdf8) SmackManager::SmackManagerStruct SmackManager::g_playingSmack;
 // DC bSmackNum. ShowVideo uses this descriptor row's audio-track flag; it is
 // distinct from the video id latched above.
 DATA(0x0069fdec) static unsigned char bSmackNum;
+// DC file statics with no retail reference. Their cells follow Dreamcast's
+// .bss order (bSmackNum, gbPlayedThrough, updateScreen, needsUpdate,
+// bMainDone), which VC6 derives from the names; cl stores neither unless
+// a compiled body refers to it, so this source emits no storage for them.
+DATA(0x0069fdf0) static int gbPlayedThrough;
+DATA(0x0069fdf6) static unsigned char bMainDone;
 // DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
 DATA(0x0069fe58) static int bSmackSound;

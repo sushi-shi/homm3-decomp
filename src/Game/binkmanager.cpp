@@ -30,6 +30,17 @@ DATA(0x00694ca0)
 int BinkManager::SurfaceType;
 DATA(0x00694ca8)
 bool BinkManager::updateScreen;
+// DC file statics with no retail reference. Their cells follow Dreamcast's
+// .bss order (SurfaceType, gbPlayedThrough, updateScreen, bBinkNum,
+// playingBINK, needsUpdate, bMainDone, BinkSummary), which VC6 derives from
+// the names; cl stores none of them unless a compiled body refers to it, so
+// this source emits no storage for them.
+DATA(0x00694ca4)
+static int gbPlayedThrough;
+DATA(0x00694ca9)
+static char bBinkNum;
+DATA(0x00694ce1)
+static char bMainDone;
 DATA(0x00694ce0)
 bool BinkManager::needsUpdate;
 DATA(0x00694d5c)
