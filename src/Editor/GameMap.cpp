@@ -1139,11 +1139,11 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // header's reserved bytes go through readMapReserved: retail's buffer
 // shares its slot with the later TRumor temporary, the frame of an
 // expanded helper's local (95.46 -> 95.96). The team loop counter is signed
-// (retail jl). Residual: retail selects the edition's availability offset
-// once before both loops (setge + 0x38, kept in the version parameter's
-// slot), as in the new-map constructor; that constructor's flagged member
-// pointer reproduces it here too (97.82) but is not adopted for a partial
-// gain. With a heavier root cost in the replay, retail also expands the
+// (retail jl). The edition is selected once before both hero loops, as in
+// the new-map constructor (retail's setge kept in the version parameter's
+// slot; 96.59 -> 97.75). Residual: retail keeps the availability array's
+// offset in that value (setge + 0x38), which the removed member pointer gave
+// (97.82). With a heavier root cost in the replay, retail also expands the
 // default TRumor's first string constructor (a _Tidy call), the team info's
 // and the loss holder's _TProperties get() splits. Failed probes: Loki's
 // in-place timed-event count
@@ -1307,12 +1307,14 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     }
     _m_pProperties->m_pVictoryCondition = _reconstructVictoryCondition(header.m_vcData);
     _m_pProperties->m_pLossCondition = _reconstructLossCondition(header.m_lcData);
+    THeroTraits::TMapEdition edition = _m_version >= GAME_VERSION_AB
+        ? THeroTraits::eExpansionMaps : THeroTraits::eOriginalMaps;
     if (fileVersion >= 18) {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (!header.m_availableHeroes[heroID]
-                    || !akHeroTraits[heroID].m_available[_m_version >= GAME_VERSION_AB]
+                    || !akHeroTraits[heroID].m_available[edition]
                     || (fileVersion < 20 && akHeroTraits[heroID].m_special)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
@@ -1321,7 +1323,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (akHeroTraits[heroID].m_special
-                    || !akHeroTraits[heroID].m_available[_m_version >= GAME_VERSION_AB]))
+                    || !akHeroTraits[heroID].m_available[edition]))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
     }
