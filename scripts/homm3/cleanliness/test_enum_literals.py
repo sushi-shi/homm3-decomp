@@ -48,6 +48,10 @@ int hero::get_skill(int which)
     mastery = 7;                // no enumerator: no-value
     for (int m = 0; m < 3; ++m) {} // loop start
     for (mastery = 1; mastery != 2; ) {} // a member's for start
+    int id = which;
+    if (id == 2) {}             // native `id` is an array: a scalar is not a site
+    int ids[2] = { 0, 0 };
+    if (ids[1] == 2) {}         // an element of the native array: fix
     take(TSkillMastery(0));     // a zero cast passed: fix
     mastery = TSkillMastery(0); // a zero cast stored: review
     switch (get_skill(0)) {
@@ -79,7 +83,9 @@ NATIVE = {
                          "return": ["integer", None], "variadic": False}]},
     "members": {"hero": {"iMastery": "TSkillMastery", "plain": None},
                 "box": {"style": "widget::ETypes"}},
-    "variables": {"hero::get_skill": [{"arity": 1, "vars": {"m": "TSkillMastery"}}]},
+    "variables": {"hero::get_skill": [{"arity": 1, "vars": {"m": "TSkillMastery",
+                                                            "id": "TSkillMastery[]",
+                                                            "ids": "TSkillMastery[]"}}]},
     "globals": {},
 }
 
@@ -243,7 +249,9 @@ class ScanTest(unittest.TestCase):
                          [("limit", "fix"), ("loop", "loop")])     # m < 3 is a bound
 
     def test_non_sites(self):
-        for text in ("takeCount(2)", "WRAP(1)", "mastery >= 0", "mastery & 1", "plain = 2",
+        self.assertEqual([(r["status"], r["new"]) for r in self.find("ids[1] == 2")],
+                         [("fix", "eMasteryAdvanced")])
+        for text in ("id == 2", "takeCount(2)", "WRAP(1)", "mastery >= 0", "mastery & 1", "plain = 2",
                      "generic(T value)"):
             self.assertEqual(self.find(text), [], text)
 

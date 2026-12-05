@@ -92,7 +92,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 4
+VERSION = 5
 CACHE = "build/enum-literals"
 DREAMCAST = bl.DREAMCAST
 IMAGES = bl.IMAGES
@@ -249,6 +249,12 @@ def _native_build() -> dict:
             return ["record", None]
         return ["other", None]
 
+    def stored(index) -> str | None:
+        """The enum a variable or member of this type holds: `E`, `E[]` for
+        an array of E (only an element access is E-typed), else None."""
+        kind, enum = describe(index)
+        return f"{enum}[]" if enum and kind == "array" else enum
+
     def signature(index) -> dict | None:
         item = types.get(index)
         if item["kind"] != "function":
@@ -284,8 +290,7 @@ def _native_build() -> dict:
             continue
         for field in types.fields(item["fields"]):
             if field["kind"] in ("member", "static_member"):
-                kind, enum = describe(field["type"])
-                members[owner].setdefault(field["name"], enum)
+                members[owner].setdefault(field["name"], stored(field["type"]))
             elif field["kind"] == "method":
                 add_function(f"{owner}::{field['name']}", signature(field["type"]))
     variables: dict = defaultdict(list)
@@ -304,10 +309,10 @@ def _native_build() -> dict:
         for variable in procedure.variables:
             if variable.name in ("this", "__$ReturnUdt"):
                 continue
-            named.setdefault(variable.name, describe(variable.type_index)[1])
+            named.setdefault(variable.name, stored(variable.type_index))
         for row in symbols.module_info.get(procedure.module, []):
             if row.get("kind") == "static" and row.get("procedure") == procedure.record_offset:
-                named.setdefault(row["name"], describe(row["type_index"])[1])
+                named.setdefault(row["name"], stored(row["type_index"]))
         if any(named.values()) and sig:
             entry = {"arity": len(sig["params"]), "vars": named}
             if entry not in variables[procedure.name]:
@@ -316,7 +321,7 @@ def _native_build() -> dict:
     for rows in symbols.module_info.values():
         for row in rows:
             if row.get("kind") in ("global", "static") and row.get("procedure") is None:
-                enum = describe(row["type_index"])[1]
+                enum = stored(row["type_index"])
                 if enum:
                     globals_.setdefault(row["name"], enum)
     return {"enums": enums,
@@ -367,10 +372,22 @@ def _compatible(native: list, ours: list) -> bool:
     return True
 
 
+def _held(enum: str | None, element: bool) -> str | None:
+    """A stored native type seen through our access: an array's element is
+    its enum only through a subscript, a scalar's only without one."""
+    if not enum:
+        return None
+    if enum.endswith("[]"):
+        return enum[:-2] if element else None
+    return None if element else enum
+
+
 def native_enum(index: dict, target: list) -> str | None:
     """The native enum typing a site's target, or None (no evidence or the
-    candidates disagree)."""
+    candidates disagree). A field, global or local target ending in "[]" is
+    an element of that array."""
     kind = target[0]
+    element = target[-1] == "[]"
     if kind in ("param", "return"):
         name, arity, categories = target[1], target[2], target[3]
         sigs = [s for s in index["functions"].get(name, [])
@@ -384,12 +401,12 @@ def native_enum(index: dict, target: list) -> str | None:
         return found.pop() if len(found) == 1 else None
     if kind == "field":
         table = index["members"].get(target[1])
-        return lookup_name(table, target[2]) if table else None
+        return _held(lookup_name(table, target[2]), element) if table else None
     if kind == "global":
-        return index["globals"].get(target[1])
+        return _held(index["globals"].get(target[1]), element)
     if kind == "local":
         name, arity, _categories, variable = target[1], target[2], target[3], target[4]
-        found = {lookup_name(entry["vars"], variable)
+        found = {_held(lookup_name(entry["vars"], variable), element)
                  for entry in index["variables"].get(name, []) if entry["arity"] == arity}
         return found.pop() if len(found) == 1 else None
     return None
@@ -521,6 +538,8 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         if expr.kind == K.ARRAY_SUBSCRIPT_EXPR:
             children = list(expr.get_children())
             target, _ = target_of(children[0]) if children else (None, None)
+            if target and target[0] in ("field", "global", "local") and target[-1] != "[]":
+                target = target + ["[]"]              # an element of that array
             return target, ours(expr.type)
         if expr.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
             ref = expr.referenced
