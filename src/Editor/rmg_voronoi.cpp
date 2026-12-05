@@ -423,13 +423,7 @@ static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmg
         / perpendicular.dot(thirdSide)) / 2;
 }
 
-// The independently recovered helper interface makes the map editor's
-// 153-byte caller exact. The game expands that same ordinary helper; its
-// residual is the input load/register schedule, which an inferred
-// third/origin/second interface matched better. Preserve the proven order.
-// Explicit caller snapshots, scalar-product/projection locals, embedding
-// secondSide, and reversing dot-product terms do not recover the game's input
-// load/register schedule. Keep the canonical vector operations and setters.
+// The game inlines computeRmgCircumcenter. The map editor calls it out of line.
 VA(0x005FDB40, 0x16E)
 VA_AT(h3maped, 0x004ccdfc, 0x99)
 MAC_ADDRESS(0x25d144, 0x12c) // anchor-caller 0x53e050; Complete-only, thiscall ret 0
@@ -438,10 +432,9 @@ void TRmgVoronoi::buildVertices()
     for (unsigned int index = 0; index < m_edges.size(); ++index) {
         TRmgHalfEdge* edge = m_edges[index];
         if (edge->getZone() && !edge->isPositionComputed()) {
-            TRmgPoint second = edge->getOppositeSitePosition();
-            TRmgPoint origin = edge->getSitePosition();
-            TRmgPoint position = computeRmgCircumcenter(origin, second,
-                edge->getNext()->getOppositeSitePosition());
+            const TRmgPoint& second = edge->getOppositeSitePosition();
+            TRmgPoint position = computeRmgCircumcenter(
+                edge->getSitePosition(), second, edge->getNext()->getOppositeSitePosition());
             edge->setPosition(position);
             edge = edge->getNext()->getTwin();
             edge->setPosition(position);
