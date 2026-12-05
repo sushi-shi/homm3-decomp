@@ -796,3 +796,25 @@ IsBadHugeReadPtr, lstrcmpA, GetTempPathA, GetTempFileNameA and lstrcpyA:
 261 + 5 against retail's 270; the rest are the game's own open items in
 docs/reference/link-layout.md.) The count does not prove the same set; the
 `imports` order metric settles that once the modules are in.
+
+### Lane VR3: the JPEG, TIFF, TGA and BMP modules
+
+- `victor_jpeg` (lock 4) gains the JPEG module (repfiles98
+  0x40b9e0..0x40f1d0): `loadjpg`, `loadjpgfrombuffer`, `savejpg`,
+  `savejpgtobuffer`, `jpeginfo`, `jpeginfofrombuffer` and their workers, a
+  baseline decoder and encoder (header parser, Huffman build, decode and
+  encode, the integer DCTs, colour conversion, subsampling) and the
+  memory-file channels the buffer variants read and write through. Its
+  scan loops catch the exceptions (RaiseException) that read and write
+  errors raise. The header parser reads the JFIF identifier and the
+  encoder the standard tables and the EOI bytes, all of them the
+  member's retained data. Its state is `.bss`. The lock cleanup stays
+  exact in all three images.
+  Relinks: game `rich` 11 to 9, `imports` 171 to 170, `data` 14 to 18,
+  `code-order` 214 to 215, Rich 1/0 261 to 263 (IsBadHugeReadPtr,
+  lstrcmpA); h3maped `rich` 3 to 2, `imports` 252 to **0** (the whole
+  import table equals retail's), `data` 18, `code-order` 486 to 490, Rich
+  1/0 equal (526); h3ccmped `rich` 5 to 4, `imports` 119 to 241, `data` 0,
+  `code-order` 124 to 131, Rich 1/0 503 of 504 (GetTempPathA, the TIFF
+  writer's, remains). h3maped's remaining `rich` entries are LIBCMT's
+  11/8447 and 12/7291, not Victor's.
