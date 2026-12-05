@@ -59,6 +59,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from homm3.core import common
+from homm3.core.claim_macros import CLAIM_MACROS, NON_WINDOWS_MACROS, alternation, strip_loc
 from homm3.core.images import path as _image_path
 
 OBJDIFF_DIR = common.HOMM3_DIR / _image_path("build/objdiff")
@@ -434,14 +435,15 @@ def _definition_text(raw: str, masked: str, after: int) -> str | None:
     return raw[start:i] if depth == 0 else None
 
 
-_MAC_ADDRESS_TAIL = re.compile(r"\s*(?:DC_ADDRESS|MAC_(?:COMPGEN_)?ADDRESS)\s*\([^()]*\)")
+_MAC_ADDRESS_TAIL = re.compile(r"\s*%s\s*\([^()]*\)" % alternation(NON_WINDOWS_MACROS))
 
 
 def _after_windows_claim(masked: str, end: int) -> int:
     """Offset after a VA claim and the Mac address written on its line.
 
     The Mac address is a second target's location, not part of the function's
-    implementation, so adding or correcting it must not reset MAX.
+    implementation, so adding or correcting it must not reset MAX; neither
+    must the Dreamcast address or its LOC line evidence.
     """
     after = end + 1
     while match := _MAC_ADDRESS_TAIL.match(masked, after):
@@ -615,9 +617,7 @@ def _identity_keys(by_identity: dict) -> list[tuple[str, str]]:
 
 # Claim and evidence annotations that may stand between a definition and the
 # declaration before it; a definition's own text starts after the last one.
-_ANNOTATION_HEAD = re.compile(
-    r"\b(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DATA|DC_ADDRESS|MAC_ADDRESS|"
-    r"MAC_COMPGEN_ADDRESS)\s*\(")
+_ANNOTATION_HEAD = re.compile(r"\b%s\s*\(" % alternation((*CLAIM_MACROS, "DATA")))
 
 
 # An in-class body's access label belongs to the class, not to the member.
@@ -810,7 +810,7 @@ def source_hashes(*, legacy: bool = False, source_root: Path | None = None,
     """Fingerprint live or isolated candidate definitions using admitted RVAs."""
     from homm3.core.cpp_tokens import fingerprint
     digest = _legacy_hash if legacy else fingerprint
-    return {key: digest(definition) for key, definition in
+    return {key: digest(strip_loc(definition)) for key, definition in
             _source_definitions(source_root=source_root, only_units=only_units)}
 
 
@@ -819,6 +819,7 @@ def source_hash_pair(*, only_units: set[str] | None = None) -> tuple[dict, dict]
     from homm3.core.cpp_tokens import fingerprint
     current, legacy = {}, {}
     for key, definition in _source_definitions(only_units=only_units):
+        definition = strip_loc(definition)  # Dreamcast line evidence, not code
         current[key] = fingerprint(definition)
         legacy[key] = _legacy_hash(definition)
     return current, legacy

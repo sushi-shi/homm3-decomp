@@ -63,6 +63,8 @@ import subprocess
 import sys
 from typing import Any, Iterable, Iterator
 
+from homm3.core.claim_macros import LOC_LINE_RE
+
 TREES_VERSION = 5
 TREES_DIR = "build/helper-search"
 UNITS = {"game": "config/units.toml", "h3maped": "config/units.h3maped.toml",
@@ -652,6 +654,9 @@ def annotations(root: Path, path: str, line: int, cache: dict) -> dict:
     while 0 <= index < len(lines):
         match = _ANNOTATION.match(lines[index].strip())
         if not match:
+            if LOC_LINE_RE.match(lines[index]):  # line evidence inside the block
+                index += 1
+                continue
             break
         found.setdefault(match.group(1), int(match.group(2), 16))
         index += 1
@@ -662,7 +667,7 @@ def annotations(root: Path, path: str, line: int, cache: dict) -> dict:
         if match:
             found.setdefault(match.group(1), int(match.group(2), 16))
         elif not (text.startswith("//") or text.startswith("template")
-                  or re.match(r"^[A-Z_][A-Z0-9_]*\(.*\)$", text)):
+                  or re.match(r"^[A-Z_][A-Z0-9_]*\(.*\)$", text) or LOC_LINE_RE.match(text)):
             break
         index -= 1
     return found

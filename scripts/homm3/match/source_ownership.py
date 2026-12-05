@@ -361,8 +361,9 @@ class LineIndex:
             index = first - 1
 
 
-# Standalone Mac address lines sit between a definition and its comments.
-MAC_ANNOTATION_PREFIXES = ('MAC_ADDRESS(', 'MAC_COMPGEN_ADDRESS(', 'DC_ADDRESS(')
+# Standalone Mac address lines sit between a definition and its comments,
+# as do the Dreamcast address and its LOC(line, size) line evidence.
+MAC_ANNOTATION_PREFIXES = ('MAC_ADDRESS(', 'MAC_COMPGEN_ADDRESS(', 'DC_ADDRESS(', 'LOC(')
 
 
 def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
@@ -384,10 +385,23 @@ def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
     return prefix
 
 
-def origin_hint(raw: str | LineIndex, start: int) -> tuple[str, int, str]:
+def origin_hint(raw: str | LineIndex, start: int, relative: str = '') -> tuple[str, int, str]:
+    """The Dreamcast (file, line, dc offset) the attached prefix names.
+
+    `LOC(line, size)` gives the line; its trailing comment names the owning
+    file when it is not the claim's own file (`relative`), as the older
+    `// E:\\gamedcs\\file.cpp:N` comments did."""
+    from homm3.core.claim_macros import LOC_LINE_RE
     prefix = attached_prefix(raw, start)
     origin_file, origin_line, dc_offset = '', 0, ''
     for line in prefix:
+        loc = LOC_LINE_RE.match(line)
+        if loc:
+            comment = line.partition('//')[2].strip()
+            named = comment or (relative.replace('\\', '/').rsplit('/', 1)[-1] if relative else '')
+            if named:
+                origin_file, origin_line = source_file(named), int(loc.group(1))
+            continue
         renamed = re.fullmatch(
             r"//\s+Original:\s+[^;]+;\s+([^;,]+\.(?:cpp|h)):(\d+)(?:,\s+dc\s+(0x[0-9a-fA-F]+))?\.?(?:\s.*)?",
             line.strip())
@@ -405,12 +419,18 @@ def origin_hint(raw: str | LineIndex, start: int) -> tuple[str, int, str]:
     return origin_file, origin_line, dc_offset
 
 
+_ORIGINAL_NAME = (
+    re.compile(r"//\s+Original:\s+([^;]+);\s+[^;,]+\.(?:cpp|h):\d+(?:,\s+dc\s+0x[0-9a-fA-F]+)?\.?(?:\s.*)?"),
+    # The LOC macro carries the position: `// Original: name.` (prose may follow).
+    re.compile(r"//\s+Original:\s+([A-Za-z_~][\w:~<>]*)\.(?:\s.*)?"),
+)
+
+
 def original_name_hint(raw: str | LineIndex, start: int) -> str:
     """Only an explicit Original: comment authorizes a semantic rename."""
     names = [match.group(1).strip() for line in attached_prefix(raw, start)
-             if (match := re.fullmatch(
-                r"//\s+Original:\s+([^;]+);\s+[^;,]+\.(?:cpp|h):\d+(?:,\s+dc\s+0x[0-9a-fA-F]+)?\.?(?:\s.*)?",
-                 line.strip()))]
+             for pattern in _ORIGINAL_NAME
+             if (match := pattern.fullmatch(line.strip()))]
     return names[-1] if names else ''
 
 
@@ -1041,7 +1061,7 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
                 else:
                     dcs.append((int(match[1], 16), int(match[2], 0)))
             origin_file, origin_line, old_dc = origin_hint(
-                line_indexes[relative], char_offset(cursor.location.offset))
+                line_indexes[relative], char_offset(cursor.location.offset), relative)
             if dcs and old_dc and int(old_dc, 16) not in {offset for offset, _ in dcs}:
                 errors.append(f'DC_ADDRESS {relative}:{loc.line}: legacy comment {old_dc} disagrees with annotation')
             member = cursor.kind in {k.CXX_METHOD, k.CONSTRUCTOR, k.DESTRUCTOR,

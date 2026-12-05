@@ -2,7 +2,7 @@
 
 The matching tree carries scaffolding that exists only to prove the source
 reproduces retail object code: address claims for three binaries (`VA`,
-`DC_ADDRESS`, `MAC_ADDRESS` and their compiler-generated forms), delinker
+`DC_ADDRESS`, `LOC`, `MAC_ADDRESS` and their compiler-generated forms), delinker
 metadata (`DATA`, `DATA_COMPGEN`, `DATA_COMPGEN_GUARD`, `SIZE`), claim-only
 `#if 0 // @carcass` blocks, the Classic Mac reference arms that let
 CodeWarrior compile the same files, the clang analysis arms read by the label
@@ -53,6 +53,7 @@ Counts are sites (files) at `94583a2`, 707 generated files.
 | `VA(addr, size)`, `VA_AT(image, addr, size)` | deleted | 7,086 (362), 110 (15) |
 | `VA_COMPGEN(...)`, `VA_COMPGEN_AT(...)` | deleted | 1,847 (246), 39 (9) |
 | `DC_ADDRESS(offset, size)` | deleted | 4,321 (177) |
+| `LOC(line, size)` | deleted | 4,313 (179), counted later than the rest |
 | `MAC_ADDRESS(offset, size)`, `MAC_COMPGEN_ADDRESS(...)` | deleted | 4,119 (153), 54 (16) |
 | `DATA(addr)` | deleted | 2,691 (196) |
 | `DATA_COMPGEN(addr, name, value)` | `value` | 1,666 (63) |

@@ -1,7 +1,7 @@
 /* va.h - the annotation contract, v2 (port plan P0.2; homm2-decomp
  * vocabulary adopted per the delink lessons, decision log 2026-08-04).
  *
- * Two arms. Under clang (analysis/clangd only) VA, DC_ADDRESS, MAC_ADDRESS and DATA
+ * Two arms. Under clang (analysis/clangd only) VA, DC_ADDRESS, LOC, MAC_ADDRESS and DATA
  * become real annotate attributes so libclang can read them off the AST;
  * under VC6 and CodeWarrior (the matching compilers) every macro expands to
  * nothing - EXCEPT DATA_COMPGEN, which expands to its value argument in BOTH
@@ -58,6 +58,21 @@
  *                                  Verified against embedded debug symbols;
  *                                  not a Windows address or byte-match claim.
  *                                  Repeat for retained template emissions.
+ *   LOC(line, size)                the Dreamcast function's source position:
+ *                                  `line` is its procedure boundary line in
+ *                                  its owning source file (the first line row
+ *                                  at the procedure's address), `size` is the
+ *                                  last line that file records inside the
+ *                                  procedure minus `line`, plus one. Decimal.
+ *                                  An observed span, not the function's exact
+ *                                  length (docs/matching/dc-line-tables.md).
+ *                                  A trailing comment names the owning file
+ *                                  when it is not the file the claim is in.
+ *                                  Written by `homm3 loc --write` as the
+ *                                  claim block's LAST line, directly above
+ *                                  the definition (one per distinct position
+ *                                  of the block's DC_ADDRESS claims);
+ *                                  evidence only, never an address or target
  *   MAC_ADDRESS(offset, size)      the same function's body in the pinned
  *                                  Classic Mac PEF: start and extent relative
  *                                  to its single code section (section 0),
@@ -69,8 +84,8 @@
  *   MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
  *                                  compiler-generated Mac body; below the
  *                                  VA_COMPGEN it pairs with, same kind/owner
- * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT order, one macro per
- * line.
+ * Address blocks use VA, DC_ADDRESS, MAC_ADDRESS, VA_AT order, then LOC last,
+ * one macro per line.
  * Leave a blank line before the block's evidence comments (or its first
  * macro when there are no comments), keeping comments attached to the block.
  *
@@ -112,6 +127,8 @@
 #define VA_COMPGEN_AT(image, addr, size, kind, owner)
 #define DC_ADDRESS(offset, size) \
     __attribute__((annotate("dc:" #offset " size:" #size)))
+#define LOC(line, size) \
+    __attribute__((annotate("loc:" #line " size:" #size)))
 #define MAC_ADDRESS(offset, size) \
     __attribute__((annotate("mac:" #offset " size:" #size)))
 #define MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
@@ -130,6 +147,7 @@
 #define VA_COMPGEN(addr, size, kind, owner)
 #define VA_COMPGEN_AT(image, addr, size, kind, owner)
 #define DC_ADDRESS(offset, size)
+#define LOC(line, size)
 #define MAC_ADDRESS(offset, size)
 #define MAC_COMPGEN_ADDRESS(offset, size, kind, owner)
 #define DATA(addr)

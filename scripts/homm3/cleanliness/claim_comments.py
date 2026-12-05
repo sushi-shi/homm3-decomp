@@ -26,9 +26,10 @@ import re
 import sys
 from pathlib import Path
 
+from homm3.core.claim_macros import CLAIM_MACROS
+
 #: The claim macros of include/Game/va.h that annotate the declaration under them.
-MACROS = ("VA", "VA_AT", "VA_COMPGEN", "VA_COMPGEN_AT", "DC_ADDRESS",
-          "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS", "DATA_COMPGEN_GUARD")
+MACROS = (*CLAIM_MACROS, "DATA_COMPGEN_GUARD")
 _CLAIM = re.compile(r"^\s*(?:%s)\s*\(.*\)\s*(?://.*|/\*.*\*/\s*)?$" % "|".join(MACROS))
 _ROOTS = ("src", "include", "vendor/victor-4.12")
 _SUFFIXES = (".cpp", ".c", ".h", ".inl")

@@ -192,6 +192,7 @@ class ContextTest(unittest.TestCase):
     def test_annotation_trailer_and_directive_interior(self):
         self.assertEqual(decide("MAC_ADDRESS(0x1, 0x2)  // switch ids\n").category,
                          "annotation trailer")
+        self.assertEqual(decide("    LOC(70, 1)  // terrain.h\n").category, "annotation trailer")
         self.assertEqual(decide("#define A 1 /* one\ntwo */ + 2\n").category, "inside a directive")
         self.assertEqual(decide("x; // hidden \\\nreturn 1;\n").category, "continued line comment")
 

@@ -83,7 +83,7 @@ CACHE_VERSION = 2
 #: retail image rather than program quantities.
 ANNOTATIONS = frozenset({
     "VA", "VA_COMPGEN", "DATA", "DATA_COMPGEN", "DATA_COMPGEN_GUARD",
-    "DC_ADDRESS", "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS", "SIZE", "OFFSET",
+    "DC_ADDRESS", "LOC", "MAC_ADDRESS", "MAC_COMPGEN_ADDRESS", "SIZE", "OFFSET",
     "static_assert", "HOMM3_STATIC_ASSERT",
 })
 COUNT_NAME = re.compile(

@@ -278,7 +278,7 @@ SEPARATOR = _rx(r"^[-=*/#~_+]{4,}$")
 
 # A comment trailing a line that holds only an annotation macro.
 ANNOTATION_LINE = _rx(r"^(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DC_ADDRESS|MAC_ADDRESS"
-                      r"|MAC_COMPGEN_ADDRESS|DATA_COMPGEN_GUARD|SIZE)\s*\(.*\)\s*;?\s*$")
+                      r"|MAC_COMPGEN_ADDRESS|DATA_COMPGEN_GUARD|SIZE|LOC)\s*\(.*\)\s*;?\s*$")
 
 # Layout tags: a struct member's offset, a virtual function's slot.
 OFFSET_TAG = _rx(r"^(?:\+\s?0x[0-9a-fA-F]+|\+\d+|slots? \d+(?:\s*(?:and|,|/)\s*\d+)*)"

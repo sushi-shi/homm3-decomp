@@ -14,9 +14,12 @@ class Claim:
     va: int | None = None
 
 
+# LOC(line, size) carries decimal Dreamcast lines: it claims nothing, but it
+# stands inside the block, so it must not split a VA from its DC_ADDRESS.
 _ANNOTATION = re.compile(r'\b(VA|MAC_ADDRESS|DC_ADDRESS)\s*\(\s*'
                          r'(0[xX][0-9a-fA-F]+)\s*,\s*'
-                         r'(0[xX][0-9a-fA-F]+|[0-9]+)\s*\)')
+                         r'(0[xX][0-9a-fA-F]+|[0-9]+)\s*\)'
+                         r'|\b(LOC)\s*\(\s*([0-9]+)\s*,\s*([0-9]+)\s*\)')
 
 
 def claims(text: str) -> list[Claim]:

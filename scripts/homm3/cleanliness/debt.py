@@ -61,6 +61,7 @@ from typing import Callable
 
 from homm3.cleanliness import board
 from homm3.core import common
+from homm3.core.claim_macros import CLAIM_LINE_PREFIXES
 
 REPO = common.HOMM3_DIR
 ROOTS = ("src", "include")
@@ -497,8 +498,7 @@ def _function_flagged(lines: list[str], first: int, last: int) -> bool:
     """A FLAGGED FOR CLEANUP note in the function (1-based first..last) or
     in the comment block directly above its first line."""
     start = first - 1
-    while start > 0 and lines[start - 1].lstrip().startswith(("//", "VA(", "VA_AT(",
-                                                               "DC_ADDRESS(", "MAC_ADDRESS(")):
+    while start > 0 and lines[start - 1].lstrip().startswith(("//", *CLAIM_LINE_PREFIXES)):
         start -= 1
     return any(_FLAGGED.search(x) for x in lines[start:last])
 

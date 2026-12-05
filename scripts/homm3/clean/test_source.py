@@ -106,10 +106,12 @@ class ConditionalTest(unittest.TestCase):
 
 class RuleTest(unittest.TestCase):
     def test_annotation_lines_are_deleted(self):
-        text = ("VA(0x0047bc00, 0xb8)\nDC_ADDRESS(0x072538, 0x52)\nMAC_ADDRESS(0x08a684, 0xa8)\n"
-                "VA_AT(h3maped, 0x1, 0x2)\nvoid f()\n{\n}\n")
+        text = ("VA(0x0047bc00, 0xb8)\nDC_ADDRESS(0x072538, 0x52)\nLOC(605, 16)\n"
+                "MAC_ADDRESS(0x08a684, 0xa8)\nVA_AT(h3maped, 0x1, 0x2)\nvoid f()\n{\n}\n")
         self.assertEqual(clean(text), "void f()\n{\n}\n")
         self.assertEqual(clean("VA_COMPGEN(0x1, 0x2, STATIC_CTOR, g_x)\nint y;\n"), "int y;\n")
+        self.assertEqual(clean("DC_ADDRESS(0x1, 0x2)\nLOC(70, 1)  // terrain.h\nint z();\n"),
+                         "int z();\n")
         self.assertEqual(clean("MAC_COMPGEN_ADDRESS(0x1, 0x2, STATIC_CTOR, g_x)\nint y;\n"),
                          "int y;\n")
         self.assertEqual(clean("VA_COMPGEN_AT(h3maped, 0x1, 0x2, STATIC_CTOR, g_x)\nint y;\n"),

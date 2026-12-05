@@ -77,6 +77,8 @@ import re
 import subprocess
 import sys
 
+from homm3.core.claim_macros import LOC_LINE_RE
+
 FACTS_VERSION = 5
 FACTS_DIR = "build/default-args"
 UNITS = {"game": "config/units.toml", "h3maped": "config/units.h3maped.toml",
@@ -655,13 +657,14 @@ def claims(lines: list[str], line: int) -> dict:
         return bool(match)
 
     index = line - 1
-    while 0 <= index < len(lines) and take(lines[index].strip()):
-        index += 1
+    while 0 <= index < len(lines) and (take(lines[index].strip())
+                                       or LOC_LINE_RE.match(lines[index])):
+        index += 1  # LOC(line, size) is evidence inside the block, not a claim
     index = line - 2
     while 0 <= index < len(lines):
         text = lines[index].strip()
         if not (take(text) or text.startswith("//") or text.startswith("template")
-                or _MACRO_LINE.match(text)):
+                or _MACRO_LINE.match(text) or LOC_LINE_RE.match(text)):
             break
         index -= 1
     return found

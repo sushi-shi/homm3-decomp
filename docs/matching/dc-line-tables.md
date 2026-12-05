@@ -81,6 +81,76 @@ remain null. Minimal four-byte SH4 bodies retain their raw observations without
 inferring a body span. No original whitespace is synthesized and no MSVC source
 structure is compared or required to have equal line counts.
 
+### `LOC(line, size)`: the position in the claim block
+
+A claim block with a `DC_ADDRESS` ends with `LOC(line, size)`
+(include/Game/va.h), its last line directly above the definition, generated
+by `homm3 loc --write` from the same line program:
+
+* `line` is the procedure's **boundary line** in its owning source file: the
+  first line row at the procedure's address (`boundary_line` in
+  `homm3 dreamcast lines --json`, the corpus `line` column);
+* `size` is the last line that owning file records inside the procedure,
+  minus `line`, plus one (`last_recorded_line - boundary_line + 1`).
+
+```cpp
+VA(0x0050b230, 0x28)
+DC_ADDRESS(0x0fd868, 0x3c)
+MAC_ADDRESS(0x130cf4, 0x6c)
+LOC(58, 10)
+int Random(int min, int max)
+```
+
+A trailing comment names the owning Dreamcast file when it is not the file
+the claim is in (`LOC(70, 1)  // terrain.h`). `DC_ADDRESS` claims of one block
+with the same position (template emissions) share one `LOC`; distinct
+positions give one `LOC` each, in `DC_ADDRESS` order, all at the block's end.
+The macro expands to nothing under VC6 and CodeWarrior and is excluded from
+ledger fingerprints and Mac/Windows source comparisons like the address
+claims. `homm3 loc` (no flag) is a build gate: it reports a missing, stale or
+misplaced `LOC` and a comment that restates the position.
+
+**The caveat above applies unchanged.** `size` is an observed span, not the
+function's length: the closing brace and trailing lines are not recorded,
+inline attributions and borrowed boundaries move the ends, and a four-byte
+`rts; nop` body records only its frame row. Use it as a size and position
+clue, never as a line count to reproduce.
+
+### Line-range gaps and size outliers
+
+Two reports read the positions across the corpus. Both are leads, not proof.
+
+`homm3 loc --gaps [--module M] [--leading] [--json]` lists, per Dreamcast
+game source file, the line ranges no procedure covers (`no DC procedure`) and
+runs of procedures no source of ours claims (`unclaimed`), largest first. Each
+row names the neighbouring procedures, our file and the line where the gap
+falls in it (after the previous neighbour's body), and candidates: line rows
+of the gap recorded inside other procedures (a helper defined there and
+expanded into its callers), unclaimed Mac bodies between the neighbours' Mac
+claims, and Loki `h3maped` functions between the neighbours' Loki symbols. A
+gap can just as well hold includes, globals, data tables, comments or `#if`
+blocks; leading gaps (before the first procedure) are mostly includes and are
+hidden unless `--leading`. `misc.cpp:68..150`, between `Random` (58..67) and
+`GenerateUniqueSystemID` (151..167), is the motivating example; the current
+top findings are in docs/reference/native-symbol-coverage.md.
+
+`homm3 loc --sizes [--module M] [--flagged] [--json]` sets each `LOC`
+function's Dreamcast span and recorded-row count beside our body's line count
+(opening to closing brace) and statement count (libclang trees from
+`homm3 helper-search extract`), with the span/body ratio and the unrecorded
+runs inside the span, ranked by how far the ratio sits from its module's
+median. `dc-longer` (ratio above twice the median and at least six lines over
+the expectation) suggests missing statements, a helper Windows expands that
+Dreamcast called, or RoE code Complete removed; `dc-shorter` the reverse:
+Windows code Dreamcast lacks, or a helper pasted into the body. Example:
+`advManager::Identify` spans Dreamcast advspells.cpp 605..620 (`LOC(605, 16)`,
+nine recorded lines, unrecorded runs at 607..609, 611, 614, 616 and 618)
+against our 11-line body (brace to brace) with seven statements, ratio 1.45
+against an advspells median of 1.11. Rows smaller than a few lines rank
+high on ratio alone; `--flagged` keeps only the rows that also differ by six
+lines or more. Different builds, formatting and inlining all move these numbers;
+a ranking only says where to look.
+
 ### Raw source records
 
 The dump is `../homm3-symbols/HoMM3-Dreamcast-Dump/dump.txt`.

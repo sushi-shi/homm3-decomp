@@ -112,6 +112,15 @@ Subcommands
         src/include, plus Dreamcast CodeView and NH3API enumerators.
         --literals ranks bare integer literals that should be tied to one.
 
+  loc [--write | --gaps | --sizes] [--module M] [--json]
+        Dreamcast source-line claims (homm3.cleanliness.loc): every
+        DC_ADDRESS is followed by LOC(line, size), the procedure's boundary
+        line and observed span in its owning source; the gate reports a
+        missing, stale or misplaced one, --write writes them. --gaps lists
+        source-line ranges no Dreamcast procedure (or no claim of ours)
+        covers, with neighbours, our position and native candidates;
+        --sizes ranks each LOC function's span against our body.
+
   debt [--sites KEY ...] [--kept KEY ...] [--stale] [--json] [--readme]
         Reconstruction-debt census (homm3.cleanliness.debt): one row per
         category with its open count, measured over src/ and include/;
@@ -484,6 +493,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.cleanliness.bool_literals", *argv[1:])
     if argv and argv[0] == "enum-literals":
         return run_module("homm3.cleanliness.enum_literals", *argv[1:])
+    if argv and argv[0] == "loc":
+        return run_module("homm3.cleanliness.loc", *argv[1:])
     if argv and argv[0] == "enums":
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
@@ -538,6 +549,10 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("enum-literals", add_help=False,
                    help="enumerators where Dreamcast types a position as an enum "
                         "(homm3 enum-literals --fix rewrites them)")
+    sub.add_parser("loc", add_help=False,
+                   help="gate: every DC_ADDRESS carries its LOC(line, size); --write "
+                        "writes them, --gaps and --sizes report Dreamcast line leads "
+                        "(homm3 loc --help)")
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")

@@ -88,6 +88,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from homm3.core import clang, common, msvc_names
+from homm3.core.claim_macros import CLAIM_MACROS, alternation
 from homm3.core.tsv import write as write_tsv
 from homm3.retail_labels.fragments import FRAGMENTS, HEADER, fragment_path
 from homm3.core.images import path as _image_path
@@ -135,8 +136,9 @@ IDENT_ARG_RE = re.compile(r"[A-Za-z_]\w*$")
 #: A VA_COMPGEN owner may name a datum in a namespace (`SNewCampaignDlgText::
 #: kCaptionStr`): its claim name spells the path with `__` separators.
 OWNER_ARG_RE = re.compile(r"[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*$")
+#: Claim lines a VA's declarator walk steps over (LOC is evidence, no label).
 ANNOTATION_RE = re.compile(
-    r"^\s*(?:VA|VA_AT|VA_COMPGEN|VA_COMPGEN_AT|DATA|DC_ADDRESS|MAC_ADDRESS|MAC_COMPGEN_ADDRESS)\s*\(")
+    r"^\s*%s\s*\(" % alternation((*CLAIM_MACROS, "DATA")))
 #: `VA_AT(image, addr, size)`: where a shared source's definition sits in
 #: another image. The game never reads it; that image reads it as its VA.
 VA_AT_HEAD_RE = re.compile(r"(?m)^[ \t]*VA_AT\s*\(")
