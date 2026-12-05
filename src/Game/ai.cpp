@@ -1574,27 +1574,27 @@ VA(0x00421280, 0x166)
 DC_ADDRESS(0x026464, 0x96)
 MAC_ADDRESS(0x023278, 0x148)
 DC_LOC(1794, 22)
-bool combatManager::choose_spell_action(const army* currentArmy, long* bestValue, type_AI_combat_parameters* estimate)
+bool combatManager::choose_spell_action(const army* currentArmy, long& bestValue, type_AI_combat_parameters& estimate)
 {
     if (InPlacementPhase)
         return false;
-    if (!can_cast_spells(estimate->get_group(), false))
+    if (!can_cast_spells(estimate.get_group(), false))
         return false;
     if (currentArmy->sMonInfo.m_hasSpell == 0)
         return false;
     switch (currentArmy->armyType) {
     case eCreatureArchangel:
     case eCreaturePitLord:
-        if (choose_resurrect_action(currentArmy, *bestValue, *estimate))
+        if (choose_resurrect_action(currentArmy, bestValue, estimate))
             return true;
         break;
     case eCreatureMasterGenie:
     case eCreatureOgreMage:
-        if (choose_creature_spell(currentArmy, *bestValue, *estimate))
+        if (choose_creature_spell(currentArmy, bestValue, estimate))
             return true;
         break;
     case eCreatureFaerieDragon:
-        if (chooseFaerieDragonSpellTarget(currentArmy, *bestValue, *estimate))
+        if (chooseFaerieDragonSpellTarget(currentArmy, bestValue, estimate))
             return true;
         break;
     }
@@ -1647,7 +1647,7 @@ VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)
 MAC_ADDRESS(0x023520, 0xdc)
 DC_LOC(1866, 22)
-void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
+void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters& estimate)
 {
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
         if ((cell[i].attributes & hexcell::IS_FIREWALL) == 0)
@@ -1656,11 +1656,11 @@ void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, 
         long base = obstacle->damage;
         long damage = ModifySpellDamage(base, eSpellFireWall,
                                         Heroes[obstacle->owner],
-                                        Heroes[estimate->get_group()],
+                                        Heroes[estimate.get_group()],
                                         currentArmy, 0);
         enemyAttacks[i] -= currentArmy->get_loss_combat_value(
-                estimate->lowest_attack, estimate->lowest_attack, false, damage,
-                estimate->kills_only);
+                estimate.lowest_attack, estimate.lowest_attack, false, damage,
+                estimate.kills_only);
     }
 }
 
@@ -1741,7 +1741,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     long budget = 127;
     memset(enemyAttacks, 0, sizeof(enemyAttacks));
 
-    mark_firewalls(current_army, enemyAttacks, &estimate);
+    mark_firewalls(current_army, enemyAttacks, estimate);
     if (gpGame->m_gameVersion >= 2)
         markMoat(current_army, enemyAttacks, &estimate);
     if (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup])
@@ -1869,7 +1869,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         return true;
     }
     if (!estimate.simulated && !InPlacementPhase
-            && choose_spell_action(current_army, &action_value, &estimate))
+            && choose_spell_action(current_army, action_value, estimate))
         return true;
     if (bestIsBlockingAction) {
         action_value = bestHexValue;
@@ -1950,7 +1950,7 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
     long actionValue = 0;
     if (choose_melee_target(current_army, teleport, actionValue, data))
         return actionValue;
-    if (!simulated && choose_spell_action(current_army, &actionValue, &data))
+    if (!simulated && choose_spell_action(current_army, actionValue, data))
         return actionValue;
     if (!in_second_phase && (gpGame->sSetup.difficulty >= 2 || IsHuman[side])) {
         giNextAction = 8;

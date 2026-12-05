@@ -2416,7 +2416,7 @@ void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
     UpdBottomView(1, 1, 1);
 }
 
-void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short* number);
+void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short& number);
 
 VA(0x004a4600, 0x17C)
 DC_ADDRESS(0x094d84, 0x11e)
@@ -4982,7 +4982,7 @@ short advManager::RecruitEvent(hero* who, TCreatureType creature, short availabl
                            eCreatureNone, NULL);
         gpExec->DoDialog(&dialog);
     } else {
-        AI_RecruitRefugees(who, creature, &available);
+        AI_RecruitRefugees(who, creature, available);
     }
     return available;
 }

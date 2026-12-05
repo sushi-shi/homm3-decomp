@@ -2690,7 +2690,7 @@ void AI_arrange_army(armyGroup& current_army)
     }
 }
 
-static long split_army(armyGroup* currentArmy, short index, short limit,
+static long split_army(armyGroup& currentArmy, short index, short limit,
                       short openSlots);
 
 // This static ordinary helper owns only splitting and its early returns.
@@ -2743,7 +2743,7 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
         TCreatureType type = currentArmy.armies[slot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
-            openSlots -= split_army(&currentArmy, slot, enemyMaxValue * 5,
+            openSlots -= split_army(currentArmy, slot, enemyMaxValue * 5,
                                      openSlots);
             if (openSlots == 0) {
                 return;
@@ -2786,7 +2786,7 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
             continue;
         if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
             continue;
-        openSlots -= split_army(&currentArmy, slot, enemyMaxValue,
+        openSlots -= split_army(currentArmy, slot, enemyMaxValue,
                                openSlots);
         if (openSlots == 0)
             return;
@@ -2811,24 +2811,24 @@ VA(0x0042dd70, 0xdc)
 DC_ADDRESS(0x0325bc, 0xb4)
 MAC_ADDRESS(0x031150, 0xf8)
 DC_LOC(2778, 32)
-static long split_army(armyGroup* currentArmy, short index, short limit,
+static long split_army(armyGroup& currentArmy, short index, short limit,
                       short openSlots)
 {
-    TCreatureType type = currentArmy->armies[index];
+    TCreatureType type = currentArmy.armies[index];
     int pieces = akCreatureTypeTraits[type].AI_value
-        * currentArmy->numTroops[index] / limit;
+        * currentArmy.numTroops[index] / limit;
     if (pieces > openSlots + 1)
         pieces = openSlots + 1;
-    if (pieces > currentArmy->numTroops[index])
-        pieces = currentArmy->numTroops[index];
+    if (pieces > currentArmy.numTroops[index])
+        pieces = currentArmy.numTroops[index];
     if (pieces <= 1)
         return 0;
     int remaining = pieces;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (currentArmy->armies[slot] == eCreatureNone) {
-            long per = currentArmy->numTroops[index] / remaining;
-            currentArmy->Add(type, per, slot);
-            currentArmy->numTroops[index] -= per;
+        if (currentArmy.armies[slot] == eCreatureNone) {
+            long per = currentArmy.numTroops[index] / remaining;
+            currentArmy.Add(type, per, slot);
+            currentArmy.numTroops[index] -= per;
             --remaining;
             if (remaining <= 1)
                 return pieces - 1;
@@ -5355,7 +5355,7 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
 static long remove_negative_artifacts(hero* our_hero);
 static long get_full_value(const hero* our_hero);
 static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
-                                 long* baseValue, hero* sourceHero,
+                                 long& baseValue, hero* sourceHero,
                                  long sourceSlot, long* sourceValue,
                                  long bestChange);
 
@@ -5371,7 +5371,7 @@ void AI_equip_artifacts(hero* our_hero)
     while (backpackSlot-- > 0) {
         artifact = our_hero->get_backpack(backpackSlot);
         if (artifact.type != eArtifactNone
-            && add_artifact(our_hero, artifact, &baseValue, NULL, 19, NULL, 0)) {
+            && add_artifact(our_hero, artifact, baseValue, NULL, 19, NULL, 0)) {
             our_hero->remove_backpack_artifact(backpackSlot);
         }
     }
@@ -5467,7 +5467,7 @@ DC_ADDRESS(0x037898, 0x1c0)
 MAC_ADDRESS(0x0390fc, 0x248)
 DC_LOC(5835, 98)
 static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
-                                 long* baseValue, hero* sourceHero,
+                                 long& baseValue, hero* sourceHero,
                                  long sourceSlot, long* sourceValue,
                                  long bestChange)
 {
@@ -5508,7 +5508,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
 
         ourHero->equip_artifact(artifact, slot);
         long newValue = get_full_value(ourHero);
-        value += newValue - *baseValue;
+        value += newValue - baseValue;
         ourHero->remove_artifact(slot);
         if (oldArtifact.type != eArtifactNone)
             ourHero->equip_artifact(oldArtifact, slot);
@@ -5538,7 +5538,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
         }
     }
     ourHero->equip_artifact(artifact, bestSlot);
-    *baseValue = bestValue;
+    baseValue = bestValue;
     return 1;
 }
 
@@ -5557,7 +5557,7 @@ void AI_swap_artifacts(hero* source, hero* dest)
         if (artifact.type != eArtifactNone) {
             source->remove_artifact(slot);
             long newSourceValue = get_full_value(source);
-            if (add_artifact(dest, artifact, &destValue, source, slot,
+            if (add_artifact(dest, artifact, destValue, source, slot,
                              &newSourceValue,
                              sourceValue - newSourceValue)) {
                 sourceValue = newSourceValue;
@@ -5571,7 +5571,7 @@ void AI_swap_artifacts(hero* source, hero* dest)
     while (backpackSlot-- > 0) {
         artifact = source->get_backpack(backpackSlot);
         if (artifact.type != eArtifactNone
-            && add_artifact(dest, artifact, &destValue, NULL, 19, NULL, 0)) {
+            && add_artifact(dest, artifact, destValue, NULL, 19, NULL, 0)) {
             source->remove_backpack_artifact(backpackSlot);
         }
     }

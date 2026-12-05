@@ -48,7 +48,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode);
 static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero);
 static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
-                                 EGameResource* bestResource);
+                                 EGameResource& bestResource);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
 TCreatureType UpgradedCreatureType(TCreatureType type);
 
@@ -316,7 +316,7 @@ static long get_artifact_purchase_value(
 
     EGameResource resource;
     long price = get_artifact_purchase_price(
-        artifact, market_count, &resource);
+        artifact, market_count, resource);
     if (price > funds[resource])
         return 0;
 
@@ -367,7 +367,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
 
         if (bestArtifact >= 0) {
             long price = get_artifact_purchase_price(
-                artifact_list[bestArtifact], market_count, &resource);
+                artifact_list[bestArtifact], market_count, resource);
             gpCurPlayer->resources[resource] -= price;
 
             current_hero->GiveArtifact(artifact_list[bestArtifact], 1, 1);
@@ -1439,10 +1439,10 @@ DC_ADDRESS(0x10d7b8, 0x164)
 MAC_ADDRESS(0x13daa8, 0x140)
 DC_LOC(263, 28)
 static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
-    EGameResource* bestResource)
+    EGameResource& bestResource)
 {
     long price = akArtifactTraits[artifact].m_cost;
-    *bestResource = GOLD;
+    bestResource = GOLD;
     price = static_cast<long>(static_cast<float>(price)
         / fArtifactEfficency[marketCount]);
     long bestPrice = price;
@@ -1458,7 +1458,7 @@ static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
             if (value <= bestValue) {
                 bestValue = value;
                 bestPrice = amount;
-                *bestResource = resource;
+                bestResource = resource;
             }
         }
     }
@@ -2798,9 +2798,9 @@ VA(0x00527e10, 0xab)
 DC_ADDRESS(0x112208, 0x58)
 MAC_ADDRESS(0x144744, 0xd4)
 DC_LOC(2891, 6)
-void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short* number)
+void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short& number)
 {
-    type_AI_creature_purchaser purchaser(currentHero->playerOwner, type, number,
+    type_AI_creature_purchaser purchaser(currentHero->playerOwner, type, &number,
                                          false);
     unsigned char hasAngelicAlliance =
         gpGame->player[currentHero->playerOwner].hasGivenArtifact(

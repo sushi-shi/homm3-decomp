@@ -302,7 +302,7 @@ protected:
     long get_bless_value(const army* our_army, type_enchant_data caster) const;
     long get_blood_lust_value(const army* our_army, type_enchant_data caster) const;
     long get_blind_value(const army* enemy, type_enchant_data caster) const;
-    long get_cancel_value(army* currentArmy, unsigned char badSpellsOnly) const;
+    long get_cancel_value(army& currentArmy, unsigned char badSpellsOnly) const;
     long get_chain_lightning_value(long power, TSkillMastery mastery,
                                    army* target) const;
     long get_clone_value(const army* our_army, type_enchant_data caster) const;

@@ -1815,12 +1815,12 @@ VA(0x00439a80, 0x135)
 DC_ADDRESS(0x040248, 0xfe)
 MAC_ADDRESS(0x0420cc, 0x18c)
 DC_LOC(2136, 37)
-long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badSpellsOnly) const
+long type_AI_spellcaster::get_cancel_value(army& currentArmy, unsigned char badSpellsOnly) const
 {
     long value = 0;
     for (long spell = eSpellFirstCombatSpell;
          spell < kNumSpellsAndCreatureEffects; spell++) {
-        long duration = currentArmy->get_spell_time(spell);
+        long duration = currentArmy.get_spell_time(spell);
         if (duration == 0)
             continue;
         if (badSpellsOnly) {
@@ -1834,16 +1834,16 @@ long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badS
         if (valueOf == NULL)
             continue;
         type_enchant_data caster(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                                 currentArmy->get_spell_level(spell),
+                                 currentArmy.get_spell_level(spell),
                                  duration, duration);
         caster.check_resistance = 0;
-        currentArmy->CancelIndividualSpell(spell);
-        long ours = currentArmy->get_owning_side() == our_group;
+        currentArmy.CancelIndividualSpell(spell);
+        long ours = currentArmy.get_owning_side() == our_group;
         long bad = akSpellTraits[spell].m_karma < 0;
         if (bad == ours)
-            value += (enemy_caster->*valueOf)(currentArmy, caster);
+            value += (enemy_caster->*valueOf)(&currentArmy, caster);
         else
-            value -= (this->*valueOf)(currentArmy, caster);
+            value -= (this->*valueOf)(&currentArmy, caster);
     }
     return value;
 }
@@ -1855,7 +1855,7 @@ DC_LOC(2180, 4)
 long type_AI_spellcaster::get_dispel_value(const army* our_army, type_enchant_data caster) const
 {
     army current_army = *our_army;
-    return get_cancel_value(&current_army, 0);
+    return get_cancel_value(current_army, 0);
 }
 
 // DC ai_tactical.cpp:2199 names the by-value min wrapper.
@@ -1866,7 +1866,7 @@ DC_LOC(2191, 22)
 long type_AI_spellcaster::get_cure_value(const army* our_army, type_enchant_data caster) const
 {
     army currentArmy = *our_army;
-    long value = get_cancel_value(&currentArmy, 1);
+    long value = get_cancel_value(currentArmy, 1);
     int mastery = caster.get_mastery_value();
     int damage = our_army->residualDamage;
     int healed = min(mastery + akSpellTraits[eSpellCure].m_power_factor * caster.power,
@@ -1892,7 +1892,7 @@ DC_LOC(2220, 8)
 long type_AI_spellcaster::get_antimagic_value(const army* our_army, type_enchant_data caster) const
 {
     army testArmy = *our_army;
-    long value = get_cancel_value(&testArmy, 0);
+    long value = get_cancel_value(testArmy, 0);
     value += get_protection_value(our_army, eSchoolAll,
                                   akSpellTraits[eSpellAntiMagic].m_mastery_bonus[caster.mastery],
                                   caster.duration, 0);

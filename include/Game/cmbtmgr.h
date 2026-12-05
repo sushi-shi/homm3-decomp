@@ -1331,7 +1331,7 @@ private:
     long get_attack_change(const army* current_army, const army* enemy,
                            type_AI_combat_parameters& data);  // 0x41f3b0
     void mark_firewalls(const army* currentArmy, long* enemyAttacks,
-                        type_AI_combat_parameters* estimate);  // 0x4214f0
+                        type_AI_combat_parameters& estimate);  // 0x4214f0
     bool move_toward(const army* current_army, long target_hex,
                               const long* enemy_attacks,
                               bool consider_waiting);  // 0x41f580
@@ -1357,8 +1357,8 @@ private:
                                type_AI_combat_parameters& data,
                                long& best_value) const;  // 0x41eb80
     bool choose_spell_action(const army* currentArmy,
-                                      long* bestValue,
-                                      type_AI_combat_parameters* estimate);
+                                      long& bestValue,
+                                      type_AI_combat_parameters& estimate);
     long get_area_effect(long side, const army* our_army,
                          long marked_enemies,
                          const type_AI_combat_parameters& estimate) const;  // 0x41f920
