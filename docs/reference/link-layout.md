@@ -341,13 +341,14 @@ derived in [victor-library.md](../vc6/victor-library.md), "Library members".
 Fourteen units stand for retail's fifteen members with linked content (the
 colour-reduction member's tables are written in `victor_bits`). Bytes copied
 from retail preserve the parts of four records whose consumers were discarded.
-The table records the four inferred placements.
+The table records the two inferred placements that remain. The lock
+assignment (lock 0 `wtaverage` .. 7 BMP) and the print member's 64 bytes of
+`.rdata` and 120 bytes of `.data` are no longer inferred: the period Victor
+DLLs fix both (victor-library.md, "Period copies of the library").
 
 | choice | window | measured | what would replace it |
 | --- | --- | --- | --- |
-| JPEG, TIFF and TGA data with locks 0, 1, 2 (`victor_jpeg`, `victor_tiff`, `victor_tga`; locks 3..7 in `victor_lock3`..`victor_lock7`) | any three of the eight lock members, in this order | `.data` and `.rdata` bytes are the same for every choice; only `.bss` (not compared) moves | the lock members' other `.bss` statics (the 12..492-byte gaps between retail's locks) or the original module order |
 | colour tables (0x644130..0x644450), the 8 bytes at 0x68d768 and the low-bit masks in `victor_bits` | behind the bits' masks, ahead of zlib; retail's member that held them was pulled by dropped code after the bits member | same bytes and order; one member fewer than retail | the colour-reduction member and a retained reference that pulls it behind `victor_bits` |
-| 120 bytes at 0x68d2d8 in `victor_loadpcx` | the `loadpcx` or the `pcxinfo` member | same bytes either way | the code that read them |
 | 40 bytes at 0x68d628 and 232 bytes at 0x68d658 in `victor_tiff` | the TIFF member, or a lock member's of its own ahead of the TGA member | same bytes either way | the code that read them (both share TIFF's PackBits code 0x8005) |
 
 ## Import libraries and dropped imports

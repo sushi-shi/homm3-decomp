@@ -1029,6 +1029,38 @@ compiler = "msvc5.0"
 flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 
 [[unit]]
+unit = "victor_wtaverage"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_wtaverage.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_cover"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_cover.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_colormatch"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_colormatch.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_print"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_print.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
 unit = "victor_jpeg"
 module = "victor"
 library = "victor"
@@ -1053,42 +1085,10 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_lock3"
+unit = "victor_bmp"
 module = "victor"
 library = "victor"
-source = "vendor/victor-4.12/victor_lock3.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_lock4"
-module = "victor"
-library = "victor"
-source = "vendor/victor-4.12/victor_lock4.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_lock5"
-module = "victor"
-library = "victor"
-source = "vendor/victor-4.12/victor_lock5.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_lock6"
-module = "victor"
-library = "victor"
-source = "vendor/victor-4.12/victor_lock6.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_lock7"
-module = "victor"
-library = "victor"
-source = "vendor/victor-4.12/victor_lock7.cpp"
+source = "vendor/victor-4.12/victor_bmp.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -1105,6 +1105,24 @@ unit = "victor_savepcx"
 module = "victor"
 library = "victor"
 source = "vendor/victor-4.12/victor_savepcx.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_copyimage"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_copyimage.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_resize"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_resize.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false

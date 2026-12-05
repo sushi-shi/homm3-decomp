@@ -76,6 +76,29 @@ void __stdcall victorInsertBits(unsigned char* destination,
 void __stdcall victorExtractBits(unsigned char* destination,
                                  const unsigned char* source, int offset, int count);
 
+// Functions without a retail body (dropped by /OPT:REF) that other members'
+// dropped code calls; reconstructed from repfiles98.dll (addresses at the
+// definitions). Internal names are ours.
+int __stdcall victorBitmapColors(const BITMAPINFOHEADER* header);
+int __stdcall copyimage(imgdes* source, imgdes* destination);
+int __stdcall copyimagebits(imgdes* source, imgdes* destination);
+void __stdcall copyimagepalette(imgdes* source, imgdes* destination);
+void __stdcall victorClearBits(unsigned char* destination, int offset, int count);
+// A resampling bit map: bit i of m_steps (from the top bit of the first
+// byte) says whether step i takes a new pixel. m_enlarge is 1 when the
+// target is the longer length.
+struct VictorScaleMap {
+    unsigned char* m_steps;
+    unsigned int m_count;
+    int m_enlarge;
+};
+void __stdcall victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength);
+void __stdcall victorSetupDiffusion(int stride, int step);
+void __stdcall victorDitherRow(unsigned char* destination, const unsigned char* source,
+                               unsigned int width, int y, const unsigned char* matrix);
+void __stdcall victorDiffuseRow(unsigned char* destination, unsigned char* errors,
+                                int width, int y);
+
 // Provisional role name. The allocation worker uses the fifth argument to
 // select a DIB section versus a single global-memory allocation.
 extern unsigned int g_victorUseDibSection;
@@ -93,8 +116,9 @@ SIZE(VictorLock, 0x1c);
 // Victor module cleanups reached only through g_victorModuleCleanups:
 // 0x603b10 is a bare `ret`; victorDestroyLock<N> is the cleanup of the Nth
 // VictorLock by address, defined with its lock in the member that owns it
-// (vendor/victor-4.12/victor_jpeg.cpp, victor_tiff.cpp, victor_tga.cpp, victor_lock3.cpp ..
-// victor_lock7.cpp). Names are invented.
+// (locks 0..7: victor_wtaverage.cpp, victor_cover.cpp, victor_colormatch.cpp,
+// victor_print.cpp, victor_jpeg.cpp, victor_tiff.cpp, victor_tga.cpp,
+// victor_bmp.cpp). Names are invented.
 void __cdecl victorReleaseNothing();
 void __cdecl victorDestroyLock0();
 void __cdecl victorDestroyLock1();

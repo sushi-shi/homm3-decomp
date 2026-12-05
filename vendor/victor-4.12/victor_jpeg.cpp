@@ -1,23 +1,17 @@
 // Reconstructed Victor Image Processing Library member (Catenary Systems):
-// the JPEG module, of which only the data and the lock cleanup are linked.
+// the JPEG module (lock 4), of which only the data and the lock cleanup are
+// linked.
 // The original source and object names are unknown; see "Library members"
 // in docs/vc6/victor-library.md for how retail fixes this member's place.
 #include "va.h"
 
 #include "victor.h"
 
-// JPEG .rdata. Every table starts 8-byte aligned; the zero bytes after an
-// unaligned end (four after each 12-entry value list, six after each
-// 162-entry list) are that alignment and remain unclaimed. Extents come from
-// each table's content; all names are invented.
-// A complete permutation of the 64 coefficient positions, as byte offsets of
-// 32-bit coefficients.
-DATA(0x00643e38) extern const unsigned char g_victorJpegCoefficientOffsets[64] = {
-    112, 40, 72, 104, 144, 176, 208, 136, 88, 8, 16, 48, 192, 232, 240, 168,
-    56, 24, 0, 80, 160, 224, 248, 200, 96, 64, 32, 120, 128, 216, 184, 152,
-    148, 180, 212, 140, 116, 44, 76, 108, 196, 236, 244, 172, 92, 12, 20, 52,
-    164, 228, 252, 204, 60, 28, 4, 84, 132, 220, 188, 156, 100, 68, 36, 124
-};
+// JPEG .rdata, behind the print member's dither matrix. Every table starts
+// 8-byte aligned; the zero bytes after an unaligned end (four after each
+// 12-entry value list, six after each 162-entry list) are that alignment and
+// remain unclaimed. Extents come from each table's content; all names are
+// invented.
 // JPEG zigzag scan position -> natural (row-major) coefficient index.
 DATA(0x00643e78) extern const unsigned char g_victorJpegZigzagOrder[64] = {
     0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5,
@@ -99,18 +93,18 @@ DATA(0x0068d350) const char* g_victorJfifIdentifier =
     DATA_COMPGEN(0x0068d358, victorJfifText, "JFIF");
 DATA(0x0068d354) unsigned char g_victorJpegEndOfImage[2] = { 0xff, 0xd9 };
 
-// The module's lock and its cleanup, entry 8 of g_victorModuleCleanups:
+// The module's lock and its cleanup, entry 4 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss. Only its cleanup survives.
-DATA(0x006aad38) static VictorLock g_victorLock0;
+// Retail places the lock in this member's .bss.
+DATA(0x006aafe8) static VictorLock g_victorLock4;
 
-VA(0x00604620, 0x1f)  // g_victorModuleCleanups[8]; external Victor library
-VA_AT(h3maped, 0x004fce60, 0x1f)
-VA_AT(h3ccmped, 0x00463bc0, 0x1f)
-void __cdecl victorDestroyLock0()
+VA(0x006046a0, 0x1f)  // g_victorModuleCleanups[4]; external Victor library
+VA_AT(h3maped, 0x004fcee0, 0x1f)
+VA_AT(h3ccmped, 0x00463c40, 0x1f)
+void __cdecl victorDestroyLock4()
 {
-    if (g_victorLock0.m_initialized) {
-        DeleteCriticalSection(&g_victorLock0.m_section);
-        g_victorLock0.m_initialized = 0;
+    if (g_victorLock4.m_initialized) {
+        DeleteCriticalSection(&g_victorLock4.m_section);
+        g_victorLock4.m_initialized = 0;
     }
 }

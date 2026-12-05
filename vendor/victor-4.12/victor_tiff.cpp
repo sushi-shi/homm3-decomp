@@ -1,7 +1,7 @@
 // Reconstructed Victor Image Processing Library member (Catenary Systems): the
-// TIFF module with its CCITT Group 3 code tables, of which only the data and
-// the lock cleanup are linked. The original source and object names are
-// unknown; see "Library members" in docs/vc6/victor-library.md for how retail
+// TIFF module (lock 5) with its CCITT Group 3 code tables, of which only the
+// data and the lock cleanup are linked. The original source and object names
+// are unknown; see "Library members" in docs/vc6/victor-library.md for how retail
 // fixes this member's place.
 #include "va.h"
 
@@ -177,18 +177,18 @@ DATA(0x0068d658) VictorTiffCodecOptions g_victorTiffCodecOptions = {
     }
 };
 
-// The module's lock and its cleanup, entry 7 of g_victorModuleCleanups:
+// The module's lock and its cleanup, entry 3 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss. Only its cleanup survives.
-DATA(0x006aad60) static VictorLock g_victorLock1;
+// Retail places the lock in this member's .bss.
+DATA(0x006ab0c0) static VictorLock g_victorLock5;
 
-VA(0x00604640, 0x1f)  // g_victorModuleCleanups[7]; external Victor library
-VA_AT(h3maped, 0x004fce80, 0x1f)
-VA_AT(h3ccmped, 0x00463be0, 0x1f)
-void __cdecl victorDestroyLock1()
+VA(0x006046c0, 0x1f)  // g_victorModuleCleanups[3]; external Victor library
+VA_AT(h3maped, 0x004fcf00, 0x1f)
+VA_AT(h3ccmped, 0x00463c60, 0x1f)
+void __cdecl victorDestroyLock5()
 {
-    if (g_victorLock1.m_initialized) {
-        DeleteCriticalSection(&g_victorLock1.m_section);
-        g_victorLock1.m_initialized = 0;
+    if (g_victorLock5.m_initialized) {
+        DeleteCriticalSection(&g_victorLock5.m_section);
+        g_victorLock5.m_initialized = 0;
     }
 }

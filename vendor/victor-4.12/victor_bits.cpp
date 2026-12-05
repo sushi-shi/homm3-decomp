@@ -65,6 +65,26 @@ void __stdcall victorExtractBits(unsigned char* destination,
     *destination &= ~mask;
 }
 
+// No retail body (only the resize member's dropped monochrome resampler
+// calls it; /OPT:REF drops it). repfiles98 0x40624c: clears an inclusive
+// bit range, keeping the bits outside it, the insertion's loop with zero
+// for the source. The name is ours.
+void __stdcall victorClearBits(unsigned char* destination, int offset, int count)
+{
+    int shift = offset & 7;
+    unsigned char mask = g_victorTrailingBits[(shift + count - 1) & 7];
+    unsigned char saved = destination[(shift + count - 1) / 8] & mask;
+    *destination &= g_victorLeadingBits[shift];
+    while (count > 0) {
+        count += shift - 8;
+        if (count <= 0)
+            break;
+        *++destination = 0;
+        count -= shift;
+    }
+    *destination = (*destination & ~mask) | saved;
+}
+
 // The colour-reduction tables follow the bit masks in retail's .rdata
 // (0x644130..0x644450) and nothing linked reads them. Retail pulls this
 // member last of the lock members' successors, so its .rdata stands behind
