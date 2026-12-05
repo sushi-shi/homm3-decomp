@@ -1120,47 +1120,47 @@ TTownScreenWindow::TTownScreenWindow()
 
     Widgets.reserve(96);
 
-    Widgets.push_back(new border(0, 0, 800, 375, 147, 1));
-    Widgets.push_back(new bitmapBorder(0, 374, 800, 226, 148,
+    Widgets.push_back(new border(0, 0, 800, 375, PANORAMA_ID, 1));
+    Widgets.push_back(new bitmapBorder(0, 374, 800, 226, TOWN_BOTTOM_ID,
                                        "townscrn.pcx", 0x800));
 
-    Widgets.push_back(new iconWidget(241, 387, 58, 64, 100, "crest58.def",
+    Widgets.push_back(new iconWidget(241, 387, 58, 64, CREST_ID, "crest58.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new bitmapBorder(241, 387, 58, 64, 122, NULL, 0x800));
-    Widgets.push_back(new iconWidget(241, 387, 58, 64, 123, "twcrport.def",
+    Widgets.push_back(new bitmapBorder(241, 387, 58, 64, GARRISON_PORTRAIT_ID, NULL, 0x800));
+    Widgets.push_back(new iconWidget(241, 387, 58, 64, GARRISON_PORTRAIT_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new bitmapBorder(241, 483, 58, 64, 124, NULL, 0x800));
-    Widgets.push_back(new iconWidget(241, 483, 58, 64, 125, "twcrport.def",
-                                     1, 0, false, 0,
-                                     iconWidget::ICON_STYLE_PLAIN));
-
-    Widgets.push_back(new iconWidget(744, 430, 48, 32, 155, "ITPA.def",
-                                     0, 0, false, 0,
-                                     iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(744, 462, 48, 32, 156, "ITPA.def",
-                                     0, 0, false, 0,
-                                     iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(744, 494, 48, 32, 157, "ITPA.def",
-                                     0, 0, false, 0,
-                                     iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(744, 494, 48, 32, 163, "ITPA.def",
+    Widgets.push_back(new bitmapBorder(241, 483, 58, 64, PORTRAIT_ID, NULL, 0x800));
+    Widgets.push_back(new iconWidget(241, 483, 58, 64, VISITING_PORTRAIT_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
-    Widgets.push_back(new iconWidget(15, 387, 58, 64, 150, "itpt.def",
+    Widgets.push_back(new iconWidget(744, 430, 48, 32, TOWN_0_ID, "ITPA.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(80, 413, 38, 38, 158, "itmtl.def",
+    Widgets.push_back(new iconWidget(744, 462, 48, 32, TOWN_1_ID, "ITPA.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(122, 413, 38, 38, 159, "itmcl.def",
+    Widgets.push_back(new iconWidget(744, 494, 48, 32, TOWN_2_ID, "ITPA.def",
+                                     0, 0, false, 0,
+                                     iconWidget::ICON_STYLE_PLAIN));
+    Widgets.push_back(new iconWidget(744, 494, 48, 32, SELECTOR_ID, "ITPA.def",
+                                     1, 0, false, 0,
+                                     iconWidget::ICON_STYLE_PLAIN));
+
+    Widgets.push_back(new iconWidget(15, 387, 58, 64, TOWN_PORTRAIT_ID, "itpt.def",
+                                     0, 0, false, 0,
+                                     iconWidget::ICON_STYLE_PLAIN));
+    Widgets.push_back(new iconWidget(80, 413, 38, 38, HALL_ICON_ID, "itmtl.def",
+                                     0, 0, false, 0,
+                                     iconWidget::ICON_STYLE_PLAIN));
+    Widgets.push_back(new iconWidget(122, 413, 38, 38, CASTLE_ICON_ID, "itmcl.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new textWidget(
         163, 434, 64, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 160,
+        font::PRIMARY, INCOME_TEXT_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // Dreamcast's local bonus_location places each growth icon and its label.
@@ -1180,145 +1180,145 @@ TTownScreenWindow::TTownScreenWindow()
         Widgets.push_back(growth_bonus_text[i]);
     }
 
-    Widgets.push_back(new iconWidget(305, 387, 58, 64, 101, "twcrport.def",
+    Widgets.push_back(new iconWidget(305, 387, 58, 64, TOWN_GARRISON_0_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(367, 387, 58, 64, 102, "twcrport.def",
+    Widgets.push_back(new iconWidget(367, 387, 58, 64, TOWN_GARRISON_1_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(429, 387, 58, 64, 103, "twcrport.def",
+    Widgets.push_back(new iconWidget(429, 387, 58, 64, TOWN_GARRISON_2_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(491, 387, 58, 64, 104, "twcrport.def",
+    Widgets.push_back(new iconWidget(491, 387, 58, 64, TOWN_GARRISON_3_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(553, 387, 58, 64, 105, "twcrport.def",
+    Widgets.push_back(new iconWidget(553, 387, 58, 64, TOWN_GARRISON_4_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(615, 387, 58, 64, 106, "twcrport.def",
+    Widgets.push_back(new iconWidget(615, 387, 58, 64, TOWN_GARRISON_5_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(677, 387, 58, 64, 107, "twcrport.def",
+    Widgets.push_back(new iconWidget(677, 387, 58, 64, TOWN_GARRISON_6_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
         305, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 108, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_0_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         367, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 109, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_1_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         429, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 110, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_2_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         491, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 111, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_3_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         553, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 112, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_4_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         615, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 113, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_5_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         677, 436, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 114, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, TOWN_GARRISON_6_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new iconWidget(305, 387, 58, 64, 115, "twcrport.def",
+    Widgets.push_back(new iconWidget(305, 387, 58, 64, TOWN_GARRISON_0_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(367, 387, 58, 64, 116, "twcrport.def",
+    Widgets.push_back(new iconWidget(367, 387, 58, 64, TOWN_GARRISON_1_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(429, 387, 58, 64, 117, "twcrport.def",
+    Widgets.push_back(new iconWidget(429, 387, 58, 64, TOWN_GARRISON_2_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(491, 387, 58, 64, 118, "twcrport.def",
+    Widgets.push_back(new iconWidget(491, 387, 58, 64, TOWN_GARRISON_3_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(553, 387, 58, 64, 119, "twcrport.def",
+    Widgets.push_back(new iconWidget(553, 387, 58, 64, TOWN_GARRISON_4_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(615, 387, 58, 64, 120, "twcrport.def",
+    Widgets.push_back(new iconWidget(615, 387, 58, 64, TOWN_GARRISON_5_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(677, 387, 58, 64, 121, "twcrport.def",
+    Widgets.push_back(new iconWidget(677, 387, 58, 64, TOWN_GARRISON_6_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
-    Widgets.push_back(new iconWidget(305, 483, 58, 64, 126, "twcrport.def",
+    Widgets.push_back(new iconWidget(305, 483, 58, 64, HERO_ARMY_0_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(367, 483, 58, 64, 127, "twcrport.def",
+    Widgets.push_back(new iconWidget(367, 483, 58, 64, HERO_ARMY_1_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(429, 483, 58, 64, 128, "twcrport.def",
+    Widgets.push_back(new iconWidget(429, 483, 58, 64, HERO_ARMY_2_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(491, 483, 58, 64, 129, "twcrport.def",
+    Widgets.push_back(new iconWidget(491, 483, 58, 64, HERO_ARMY_3_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(553, 483, 58, 64, 130, "twcrport.def",
+    Widgets.push_back(new iconWidget(553, 483, 58, 64, HERO_ARMY_4_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(615, 483, 58, 64, 131, "twcrport.def",
+    Widgets.push_back(new iconWidget(615, 483, 58, 64, HERO_ARMY_5_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(677, 483, 58, 64, 132, "twcrport.def",
+    Widgets.push_back(new iconWidget(677, 483, 58, 64, HERO_ARMY_6_ID, "twcrport.def",
                                      0, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
         305, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 133, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_0_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         367, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 134, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_1_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         429, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 135, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_2_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         491, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 136, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_3_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         553, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 137, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_4_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         615, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 138, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_5_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         677, 532, 58, 20, "0", "Verd10B.fnt",
-        font::WHITE, 139, font::RIGHT_JUSTIFIED, 0, 8));
+        font::WHITE, HERO_ARMY_6_TEXT_ID, font::RIGHT_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new iconWidget(305, 483, 58, 64, 140, "twcrport.def",
+    Widgets.push_back(new iconWidget(305, 483, 58, 64, HERO_ARMY_0_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(367, 483, 58, 64, 141, "twcrport.def",
+    Widgets.push_back(new iconWidget(367, 483, 58, 64, HERO_ARMY_1_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(429, 483, 58, 64, 142, "twcrport.def",
+    Widgets.push_back(new iconWidget(429, 483, 58, 64, HERO_ARMY_2_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(491, 483, 58, 64, 143, "twcrport.def",
+    Widgets.push_back(new iconWidget(491, 483, 58, 64, HERO_ARMY_3_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(553, 483, 58, 64, 144, "twcrport.def",
+    Widgets.push_back(new iconWidget(553, 483, 58, 64, HERO_ARMY_4_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(615, 483, 58, 64, 145, "twcrport.def",
+    Widgets.push_back(new iconWidget(615, 483, 58, 64, HERO_ARMY_5_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
-    Widgets.push_back(new iconWidget(677, 483, 58, 64, 146, "twcrport.def",
+    Widgets.push_back(new iconWidget(677, 483, 58, 64, HERO_ARMY_6_SELECTOR_ID, "twcrport.def",
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
-    button* control = new button(744, 414, 48, 16, 152, "iam014.def",
+    button* control = new button(744, 414, 48, 16, TOWN_UP_ARROW_ID, "iam014.def",
                              0, 1, false, 0, 2);
     Widgets.push_back(control);
-    control = new button(744, 526, 48, 16, 153, "iam015.def",
+    control = new button(744, 526, 48, 16, TOWN_DOWN_ARROW_ID, "iam015.def",
                          0, 1, false, 0, 2);
     Widgets.push_back(control);
-    control = new button(744, 382, 48, 30, 154, "tsbtns.def",
+    control = new button(744, 382, 48, 30, DIVIDE_ID, "tsbtns.def",
                          0, 1, false, 32, 2);
     Widgets.push_back(control);
     control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
@@ -1332,7 +1332,7 @@ TTownScreenWindow::TTownScreenWindow()
         font::PRIMARY, TOWN_TEXT_ID, 1, 0));
     Widgets.push_back(new textWidget(
         85, 387, 147, 20, NULL, "medfont.fnt",
-        font::PRIMARY, 149, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, TOWN_NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     widget** it = Widgets.begin();
     while (it != Widgets.end()) {
