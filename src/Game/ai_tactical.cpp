@@ -893,7 +893,7 @@ long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage,
 {
     long friendlyDamage = 0;
     long enemyDamage = 0;
-    std::vector<army*> targets;
+    army_array targets;
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
     for (long i = targets.size(); i-- > 0; ) {
         army* target = targets[i];
@@ -2026,7 +2026,7 @@ MAC_ADDRESS(0x043c64, 0xdc)
 DC_LOC(2393, 16)
 long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data caster) const
 {
-    std::vector<army*> targets;
+    army_array targets;
     if (win_likely)
         return 0;
     enemy->get_berserk_targets(targets);

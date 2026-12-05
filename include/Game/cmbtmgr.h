@@ -1343,7 +1343,7 @@ public:
     void damage_message(const char* attacker, long attacker_qty,
                         long damage, const army* defender,
                         long deaths);  // 0x469a90
-    void find_move_order(std::vector<army*>* result);
+    void find_move_order(army_array* result);
     long get_total_combat_value(long side, long lowest_attack,
                                 long lowest_defense,
                                 bool include_cripples) const;
@@ -1472,7 +1472,7 @@ private:
     void show_eagle_eye(int winning_group, int dialog_timeout);
     void show_looted_artifacts(std::vector<type_artifact>& looted_artifacts,
                                int dialog_timeout);
-    long simulate_actions(std::vector<army*>& list, long i,
+    long simulate_actions(army_array& list, long i,
                           long our_group);
     void simulate_melee_attack(army* current_army, long hex, army* target,
                                long enemy_hex, long our_group);  // 0x4224e0
@@ -1845,12 +1845,12 @@ public:
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
     void mark_area_effect(SpellID spell, long hex, long mastery,
-                          std::vector<army*>& targets);
+                          army_array& targets);
     void mark_area_effect(long target_hex, long radius,
                               unsigned char include_center,
-                              std::vector<army*>& result);
+                              army_array& result);
     void mark_berserk_area_effect(long hex, long mastery,
-                                  std::vector<army*>& targets);
+                                  army_array& targets);
     // DC ?SetupCombat@combatManager@@QAAXUtype_point@@PAVhero@@PAVarmyGroup@@
     // JPAVtown@@12HHH_N@Z - the S_PUB32 run proves the final flag bool.
     void SetupCombat(type_point point, hero* leftHero,

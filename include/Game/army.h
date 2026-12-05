@@ -203,6 +203,11 @@ public:
     T* operator->() const { return m_resource; }
 };
 
+// Dreamcast's typedef for a list of combat stacks (S_UDT army_array in
+// ai, adventuremapwindow, fly, hexcell and iconwdgt).
+class army;
+typedef std::vector<army*> army_array;
+
 class army {
 public:
     // Dreamcast Army.h enum; retail Teleport passes the two corresponding
@@ -840,7 +845,7 @@ public:
     double get_average_damage() const;
     long getEstimatedDamage(const army* target, long amount,
                               bool ranged, long distance) const;
-    void get_berserk_targets(std::vector<army*>& armies) const;
+    void get_berserk_targets(army_array& armies) const;
     int get_owning_side() const;
     void markForEffect();
     int get_controlling_side() const;
@@ -994,10 +999,10 @@ private:
     int iLuck;                             // +0x4ec, DC iLuck
     unsigned char reset_this_round;              // +0x4f0, DC reset_this_round
     unsigned char is_area_effect_target;  // +0x4f1
-    std::vector<army*> bound_armies;      // +0x4f4
-    std::vector<army*> binders;           // +0x504
-    std::vector<army*> aura_clients;      // +0x514
-    std::vector<army*> aura_sources;      // +0x524
+    army_array bound_armies;      // +0x4f4
+    army_array binders;           // +0x504
+    army_array aura_clients;      // +0x514
+    army_array aura_sources;      // +0x524
     // The combat AI's per-stack target record, in the original Dreamcast
     // spellings. consider_attack keeps the best enemy, its value and the
     // attack DISTANCE in hexes; getAITargetTime divides that distance by

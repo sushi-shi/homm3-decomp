@@ -793,7 +793,7 @@ double army::ComputeKarma() const
 DC_ADDRESS(0x044e14, 0xac)
 MAC_ADDRESS(0x04a7b0, 0xdc)
 DC_LOC(917, 5)
-bool add_item(std::vector<army*>& array, army* arg)
+bool add_item(army_array& array, army* arg)
 {
     if (std::find(array.begin(), array.end(), arg) != array.end())
         return false;
@@ -806,7 +806,7 @@ VA(0x0043ea00, 0x67)
 DC_ADDRESS(0x044ec0, 0x4a)
 MAC_ADDRESS(0x04a88c, 0x78)
 DC_LOC(930, 10)
-void erase_item(std::vector<army*>& array, const army* arg)
+void erase_item(army_array& array, const army* arg)
 {
     unsigned i = array.size();
     while (i-- != 0) {
@@ -3310,7 +3310,7 @@ VA(0x00445490, 0x23B)
 DC_ADDRESS(0x04a348, 0x138)
 MAC_ADDRESS(0x0514cc, 0x1d0)  // anchor-global
 DC_LOC(4158, 42)
-void army::get_berserk_targets(std::vector<army*>& armies) const
+void army::get_berserk_targets(army_array& armies) const
 {
     long closest = 0;
     unsigned char canShootTarget;
@@ -3358,7 +3358,7 @@ MAC_ADDRESS(0x05169c, 0x118)
 DC_LOC(4208, 35)
 void army::GoBerserk()
 {
-    std::vector<army*> berserkTargets;
+    army_array berserkTargets;
     get_berserk_targets(berserkTargets);
     int count = berserkTargets.size();
     if (count == 0) {

@@ -32,6 +32,13 @@ DATA(0x006968b0) static const unsigned int kGeneralRLEMaxRunLength =
 VA_COMPGEN_AT(h3maped, 0x004dec40, 0xb, STATIC_CTOR, kGeneralRLEMaxRunLength)
 VA_COMPGEN_AT(h3ccmped, 0x0044b280, 0xb, STATIC_CTOR, kGeneralRLEMaxRunLength)
 
+// Dreamcast's typedefs for the three RLE encodings' line/cell offset
+// tables: 32-bit for the general encoding, 16-bit for tilesets and
+// adventure objects.
+typedef unsigned int TGeneralRLEOffset;
+typedef unsigned short TTilesetRLEOffset;
+typedef unsigned short TAdvObjRLEOffset;
+
 // Original: kCellWidth (Loki h3maped's CSpriteFrame.cpp asserts); the pixel
 // width of an adventure-object cell. Its unsigned type also recovers the
 // logical cell-division shifts retained by the editor renderers.
@@ -313,8 +320,8 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
         pixel = map[y * Pitch + x];
         break;
     case eEncodeGeneralRLE: {
-        const unsigned int* lineOffsets =
-            static_cast<const unsigned int*>(static_cast<const void*>(map));
+        const TGeneralRLEOffset* lineOffsets =
+            static_cast<const TGeneralRLEOffset*>(static_cast<const void*>(map));
         const unsigned char* source = map + lineOffsets[y];
         unsigned int position = 0;
         unsigned char code = *source++;
@@ -333,8 +340,8 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
         break;
     }
     case eEncodeTilesetRLE: {
-        const unsigned short* lineOffsets =
-            static_cast<const unsigned short*>(static_cast<const void*>(map));
+        const TTilesetRLEOffset* lineOffsets =
+            static_cast<const TTilesetRLEOffset*>(static_cast<const void*>(map));
         const unsigned char* source = map + lineOffsets[y];
         unsigned int position = 0;
         unsigned char control = *source;
@@ -359,8 +366,8 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
     case eEncodeAdvObjRLE: {
         assert(CroppedWidth % kCellWidth == 0);
         unsigned int cellsPerRow = static_cast<unsigned int>(CroppedWidth) >> 5;
-        const unsigned short* cellOffsets =
-            static_cast<const unsigned short*>(static_cast<const void*>(map));
+        const TAdvObjRLEOffset* cellOffsets =
+            static_cast<const TAdvObjRLEOffset*>(static_cast<const void*>(map));
         const unsigned char* source = map + cellOffsets[y * cellsPerRow + (static_cast<unsigned int>(x) >> 5)];
         unsigned int position = x - (x & 31);
         unsigned char control = *source;

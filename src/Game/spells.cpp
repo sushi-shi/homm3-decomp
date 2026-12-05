@@ -260,7 +260,7 @@ MAC_ADDRESS(0x18f2b0, 0x288)  // retail caller+CFG role
 DC_LOC(2061, 67)
 static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
 {
-    std::vector<army*> targets;
+    army_array targets;
     unsigned char changed = 0;
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
     for (int side = 0; side < combatManager::NUM_SIDES; side++) {
@@ -1705,9 +1705,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // final mass animation. Complete expands SpellCastWorks here while
     // retaining its separate retail body at 0x5a8640.
     case eSpellBerserk: {
-        std::vector<army*> targets;
+        army_array targets;
         mark_berserk_area_effect(targetIndex, mastery, targets);
-        for (std::vector<army*>::iterator it = targets.begin();
+        for (army_array::iterator it = targets.begin();
              it != targets.end(); ++it) {
             army* thisArmy = *it;
             if (!SpellCastWorks(spellId, currControl, thisArmy, false,
@@ -2751,7 +2751,7 @@ MAC_ADDRESS(0x1950a8, 0x190)
 DC_LOC(3227, 33)
 void combatManager::mark_area_effect(long target_hex, long radius,
                                          unsigned char include_center,
-                                         std::vector<army*>& result)
+                                         army_array& result)
 {
     std::vector<long> hexes;
     mark_area_effect(target_hex, radius, include_center, hexes);
@@ -2777,7 +2777,7 @@ DC_ADDRESS(0x1539fc, 0xee)
 MAC_ADDRESS(0x195238, 0x188)
 DC_LOC(3265, 33)
 void combatManager::mark_berserk_area_effect(long hex, long mastery,
-                                             std::vector<army*>& targets)
+                                             army_array& targets)
 {
     std::vector<long> hexes;
     mark_berserk_area_effect(hex, mastery, hexes);
@@ -2803,7 +2803,7 @@ DC_ADDRESS(0x153aec, 0x72)
 MAC_ADDRESS(0x1953c0, 0x64)
 DC_LOC(3303, 13)
 void combatManager::mark_area_effect(SpellID spell, long hex, long mastery,
-                                     std::vector<army*>& targets)
+                                     army_array& targets)
 {
     if (spell == eSpellBerserk) {
         mark_berserk_area_effect(hex, mastery, targets);
@@ -2851,7 +2851,7 @@ void combatManager::AreaEffect(long targetCell, SpellID spellType,
     hero* castingHero;
     unsigned char multipleTargets;
     SpellEffect(akSpellTraits[spellType].m_effect, targetCell, 100, false);
-    std::vector<army*> targets;
+    army_array targets;
     int damage;
     mark_area_effect(spellType, targetCell, mastery, targets);
     long deaths = 0;

@@ -402,7 +402,7 @@ MAC_ADDRESS(0x020180, 0x114)
 DC_LOC(365, 24)
 static long get_area_attack_value(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
 {
-    std::vector<army*> targets;
+    army_array targets;
     long total = 0;
     gpCombatManager->mark_area_effect(hex, 1, 1, targets);
     for (unsigned i = targets.size(); i-- != 0; ) {
@@ -432,7 +432,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     long enemyGroup = data.get_enemy_group();
     unsigned char isAreaEffect = 0;
     const army* bestArmy = NULL;
-    std::vector<army*> targets;
+    army_array targets;
 
     if (current_army->armyType == eCreatureMagog
             || current_army->armyType == eCreatureLich
@@ -618,9 +618,9 @@ VA(0x0041f140, 0x23F)
 DC_ADDRESS(0x024694, 0x21e)
 MAC_ADDRESS(0x020b94, 0x2b4)
 DC_LOC(633, 55)
-void combatManager::find_move_order(std::vector<army*>* result)
+void combatManager::find_move_order(army_array* result)
 {
-    std::vector<army*> order;
+    army_array order;
     for (long side = 0; side < NUM_SIDES; side++) {
         for (long i = 0; i < numArmies[side]; i++) {
             army* currentArmy = &Armies[side][i];
@@ -2253,7 +2253,7 @@ VA(0x00422880, 0x1B5)
 DC_ADDRESS(0x027698, 0x15c)
 MAC_ADDRESS(0x024df8, 0x22c) // MAC_ABSTRACTION_FROM(tokens1:bd8843fe9317,99.6403): IsIncapacitated now reads durations through get_spell_time; native Mac 0x24e4c expands spell slots 62/70/74.
 DC_LOC(2516, 62)
-long combatManager::simulate_actions(std::vector<army*>& list, long i,
+long combatManager::simulate_actions(army_array& list, long i,
                                      long our_group)
 {
     type_AI_combat_parameters data(this, our_group);
@@ -2301,7 +2301,7 @@ MAC_ADDRESS(0x025024, 0xdc)
 DC_LOC(2584, 15)
 void combatManager::simulate_combat(long our_group, unsigned char checking_surrender)
 {
-    std::vector<army*> order;
+    army_array order;
     long savedAction = giNextAction;
     long savedExtra = giNextActionExtra;
     long savedGridIndex = giNextActionGridIndex;
