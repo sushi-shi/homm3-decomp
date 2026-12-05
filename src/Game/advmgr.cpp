@@ -806,7 +806,7 @@ int advManager::Open(int newPriority)
         pNetMsgHandler = new CAdvMgrNetMsgHandler();
         pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
-    if (gpCurPlayer->heroes[0] != -1)
+    if (gpCurPlayer->heroes[0] != eHeroNone)
         SetHeroContext(gpCurPlayer->heroes[0], 0, false, true);
     return 0;
 }

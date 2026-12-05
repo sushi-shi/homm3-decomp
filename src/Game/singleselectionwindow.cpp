@@ -682,7 +682,7 @@ static inline unsigned char HasNonRandomHero(int gamePos)
     NewSMapHeader* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
-    return slotAtt->nonRandomHeroId != -1;
+    return slotAtt->nonRandomHeroId != eHeroNone;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:390
@@ -8054,15 +8054,15 @@ int TSingleSelectionWindow::GetDisplayFace(int gamePos)
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     int heroId;
     if (loadMode) {
-        if (slotAtt->nonRandomHeroCustomPortrait != -1)
+        if (slotAtt->nonRandomHeroCustomPortrait != eHeroNone)
             return slotAtt->nonRandomHeroCustomPortrait;
         heroId = gpGame->sSetup.startingHero[gamePos];
     } else if (slotAtt->GenerateHero || slotAtt->hasRandomHero) {
         if (player->m_heroIndex == -1)
-            return -1;
+            return eHeroNone;
         heroId = player->m_availableHeroes[player->m_heroIndex];
     } else {
-        if (slotAtt->nonRandomHeroCustomPortrait != -1)
+        if (slotAtt->nonRandomHeroCustomPortrait != eHeroNone)
             return slotAtt->nonRandomHeroCustomPortrait;
         // The portrait is -1 here (tested above); GetHeroInPos reads
         // nonRandomHeroId in the same position. Retail.
@@ -8092,10 +8092,10 @@ inline int TSingleSelectionWindow::GetHeroInPos(int gamePos)
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (slotAtt->GenerateHero || slotAtt->hasRandomHero) {
         if (player->m_heroIndex == -1)
-            return -1;
+            return eHeroNone;
         return player->m_availableHeroes[player->m_heroIndex];
     }
-    if (slotAtt->nonRandomHeroId != -1)
+    if (slotAtt->nonRandomHeroId != eHeroNone)
         return slotAtt->nonRandomHeroId;
     return player->m_availableHeroes[player->m_heroIndex];
 }
@@ -8126,12 +8126,12 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slot =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (loadMode) {
-        if (slot->nonRandomHeroId != -1) {
+        if (slot->nonRandomHeroId != eHeroNone) {
             if (strlen(slot->nonRandomHeroCustomName) != 0)
                 return slot->nonRandomHeroCustomName;
         }
         int heroId = gpGame->sSetup.startingHero[gamePos];
-        if (heroId == -1)
+        if (heroId == eHeroNone)
             return GameText->GetText(GENERAL_TEXT_NO_HERO);
         std::map<int, type_map_hero_info>& setups =
             gpGame->sMapHeader.m_heroPlayerSetups;
@@ -8142,13 +8142,13 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         return gpGame->heroPool[heroId].name;
     }
     int heroId = GetHeroInPos(gamePos);
-    if (heroId == -1)
+    if (heroId == eHeroNone)
         return GameText->GetText(GENERAL_TEXT_NO_HERO);
-    if (slot->nonRandomHeroId != -1) {
+    if (slot->nonRandomHeroId != eHeroNone) {
         if (strlen(slot->nonRandomHeroCustomName) != 0)
             return slot->nonRandomHeroCustomName;
     }
-    if (slot->nonRandomHeroId != -1 && !slot->GenerateHero
+    if (slot->nonRandomHeroId != eHeroNone && !slot->GenerateHero
             && !slot->hasRandomHero)
         heroId = slot->nonRandomHeroId;
     std::map<int, type_map_hero_info>& setups =

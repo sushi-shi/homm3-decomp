@@ -309,7 +309,7 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     case kGeneratedHero:
         if (player->numHeroes == 0)
             return NULL;
-        if (player->heroes[0] == -1)
+        if (player->heroes[0] == eHeroNone)
             return NULL;
         return gpGame->GetHero(player->heroes[0]);
     case eHeroNone:

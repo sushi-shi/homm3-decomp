@@ -3937,7 +3937,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                     }
                     for (i = 0; i < 2; i++) {
                         if (gpGame->player[giCurPlayer].recruits[i]
-                            != -1) {
+                            != eHeroNone) {
                             hero* currentHero = gpGame->GetHero(
                                 gpGame->player[giCurPlayer]
                                     .recruits[i]);

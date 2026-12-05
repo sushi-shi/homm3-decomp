@@ -6569,7 +6569,7 @@ void TTavernWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case RECRUIT_0_ID:
     case RECRUIT_1_ID:
-        if (player->recruits[codeY - RECRUIT_0_ID] == -1)
+        if (player->recruits[codeY - RECRUIT_0_ID] == eHeroNone)
             gText[0] = 0;
         else
             sprintf(gText, cTavernInfo[4],
@@ -6590,7 +6590,7 @@ void TTavernWindow::SetRolloverText(int codeY)
             } else if (!g_mapTavern
                        && gpTownManager->currTown->occupyingHero != -1) {
                 strcpy(gText, cTavernInfo[2]);
-            } else if (player->recruits[m_selectedRecruit] == -1) {
+            } else if (player->recruits[m_selectedRecruit] == eHeroNone) {
                 gText[0] = 0;
             } else {
                 hero* recruit = gpGame->GetHero(player->recruits[m_selectedRecruit]);
