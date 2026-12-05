@@ -1922,7 +1922,7 @@ MAC_ADDRESS(0x1932a8, 0x238)
 LOC(1862, 90)
 static int handle_sacrifice_beneficiary(message& msg)
 {
-    DATA(0x0068831c) static long last_index = -1;
+    DATA(0x0068831c) static int last_index = -1;
     DATA(0x006a3cd4) static unsigned char valid_target;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1980,7 +1980,7 @@ MAC_ADDRESS(0x1934e0, 0x270)
 LOC(1961, 94)
 static int HandleCastSacrifice(message& msg)
 {
-    DATA(0x00688320) static long last_index = -1;
+    DATA(0x00688320) static int last_index = -1;
     DATA(0x006a3cd8) static int index_is_valid;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -2057,7 +2057,7 @@ MAC_ADDRESS(0x1937e0, 0x148)
 LOC(2159, 98)
 static int HandleCastSpell(message& msg)
 {
-    DATA(0x00688324) static long indexToCastOn = -1;
+    DATA(0x00688324) static int indexToCastOn = -1;
     gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
@@ -2105,7 +2105,7 @@ MAC_ADDRESS(0x193928, 0x2a8)  // retail order+handler call
 LOC(2266, 91)
 static int HandleCastWallSpell(message& msg)
 {
-    DATA(0x00688328) static long indexToCastOn = -1;
+    DATA(0x00688328) static int indexToCastOn = -1;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -2174,8 +2174,8 @@ MAC_ADDRESS(0x193bd0, 0x228)
 LOC(2367, 90)
 static int HandleCastTeleport(message& msg)
 {
-    DATA(0x0068832c) static long army_hex = -1;
-    DATA(0x00688330) static long previous_hex = -1;
+    DATA(0x0068832c) static int army_hex = -1;
+    DATA(0x00688330) static int previous_hex = -1;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
@@ -2264,8 +2264,8 @@ MAC_ADDRESS(0x193f0c, 0x214)
 LOC(2497, 94)
 static int HandleGetTeleportDestination(message& msg)
 {
-    DATA(0x00688334) static long destination_hex = -1;
-    DATA(0x00688338) static long previous_hex = -1;
+    DATA(0x00688334) static int destination_hex = -1;
+    DATA(0x00688338) static int previous_hex = -1;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
@@ -2706,7 +2706,7 @@ void combatManager::mark_berserk_area_effect(long hex, long mastery,
 {
     // The spell's own rule - none and Basic reach only the target hex,
     // Advanced one ring, Expert two.
-    DATA(0x00642264) static const long radius[kNumMasteries] = { 0, 0, 1, 2 };
+    DATA(0x00642264) static const int radius[kNumMasteries] = { 0, 0, 1, 2 };
     tagPOINT center = hex_to_point(hex);
     tagPOINT point;
     for (point.x = center.x - radius[mastery];
