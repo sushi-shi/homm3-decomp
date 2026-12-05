@@ -255,6 +255,13 @@ public:
         DrawAdvObjWithFlagAlpha(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
                                 pal, 0, hflip);
     }
+
+    // Dreamcast declares this wrapper between DrawHeroAlpha and
+    // DrawSpellEffect and never calls it; cspriteframe.cpp holds the body
+    // Loki compiles.
+    void DrawCombatHero(int sx, int sy, int sw, int sh, unsigned short* dst,
+                        int dx, int dy, int dw, int dh, int dpitch,
+                        TPalette16& pal, bool hflip) const;
     void DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, unsigned short flagcolor) const;

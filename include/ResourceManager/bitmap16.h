@@ -88,6 +88,15 @@ public:
     void Gray(int x, int y, int w, int h);
     void GrabAndBlur(const Bitmap16Bit* src, int sx, int sy);
 
+    // Dreamcast's class record lists these two between GrabAndBlur and
+    // GetWidth; nothing calls them there, so no Dreamcast body. Loki h3maped
+    // compiles both (0x08194e50/0x08194e64), returning +0x1c and +0x20. No
+    // Complete caller is known.
+    // @dc-declaration-only: 0x106a
+    int GetDataSize() const { return DataSize; }
+    // @dc-declaration-only: 0x106a
+    int GetImageSize() const { return ImageSize; }
+
     // Header accessors (DC Bitmap16.h:111-113, 150/156), inlined in
     // ResourceManager's bitmap-remap blit.
     DC_ADDRESS(0x01f100, 0xc)

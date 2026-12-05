@@ -241,6 +241,36 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
     return LOD_NO_ERROR;
 }
 
+// Loki h3maped 0x08196fc4, between addItem and LODEntry's constructor as
+// here. Nothing calls it in any native image. It drops the entry from the
+// directory, rewrites the header and directory, and writes one blank entry
+// over the old last slot; the item's data stays in the file. When the name
+// is absent it skips the search and erases the last match, as Loki does.
+// Dreamcast's LODFile record declares deleteItem (type 0x46a5) and emits no
+// body.
+// @dc-unemitted-body: 0x46a5 loki:0x08196fc4 deleteItem__7LODFilePCc
+int LODFile::deleteItem(const char* item_name)
+{
+    if (!opened)
+        return LOD_NOT_OPEN;
+
+    if (exist(item_name)) {
+        Find(0, numEntries, item_name);
+        if (matchindex < 0)
+            return LOD_ITEM_NOT_FOUND;
+    }
+
+    subindex.erase(subindex.begin() + matchindex);
+    header.numEntries = numEntries = subindex.size();
+    fseek(fileptr, 0, SEEK_SET);
+    fwrite(&header, sizeof(header), 1, fileptr);
+    fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
+    LODEntry blank;
+    fwrite(&blank, sizeof(LODEntry), 1, fileptr);
+    printf("%s deleted\n", item_name);
+    return LOD_NO_ERROR;
+}
+
 // E:\gamedcs\lodfile.cpp:226. DC's seven source rows prove these five
 // stores; inlined in open's vector-resize temporary.
 DC_ADDRESS(0x0e92f8, 0x38)

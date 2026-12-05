@@ -181,6 +181,12 @@ public:
         return s[seq]->f[frame]->GetCroppedHeight();
     }
 
+    // Dreamcast's class record lists this sequence accessor between
+    // GetCroppedHeight and GetFrame; nothing calls it there, so it has no
+    // Dreamcast body. Loki h3maped compiles it (0x0819a88c): s[seqnum].
+    // @dc-declaration-only: 0x17dd
+    CSequence* GetSequence(int seqnum) { return s[seqnum]; }
+
     // DC CSprite.h:154 proves this non-const header accessor.
     // Inlined in Complete's dispose frame loop.
     DC_ADDRESS(0x122ba8, 0xe)
@@ -202,6 +208,14 @@ public:
     void Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
               unsigned short* dst, int dx, int dy, int dw, int dh,
               int dpitch, bool hflip, bool tblit) const;
+    // Dreamcast declares this cropped pair after Draw (Bitmap16Bit and raw
+    // overloads, one flag each); nothing calls them in any native image, and
+    // no body survives.
+    void DrawCropped(int seqnum, int framenum, int sx, int sy, int sw, int sh,
+                     Bitmap16Bit* dst, int dx, int dy, bool hflip) const;
+    void DrawCropped(int seqnum, int framenum, int sx, int sy, int sw, int sh,
+                     unsigned short* dst, int dx, int dy, int dw, int dh,
+                     int dpitch, bool hflip) const;
     void DrawCreature(int seqnum, int framenum, int sx, int sy, int sw,
                       int sh, unsigned short* dst, int dx, int dy, int dw,
                       int dh, int dpitch, bool hflip,

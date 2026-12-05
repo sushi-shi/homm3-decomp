@@ -2717,6 +2717,20 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 }
 
 // E:\gamedcs\cspriteframe.cpp:3776
+// Loki h3maped 0x081a4c0c, among the header wrappers DrawHeroAlpha precedes:
+// DrawCreature with outcolor 0. Dreamcast's class record declares it
+// (type 0x1794) between DrawHeroAlpha and DrawSpellEffect and emits no body,
+// since CSprite::DrawCombatHero calls DrawCreature itself; nothing calls it
+// in any native image.
+// @dc-unemitted-body: 0x1794 loki:0x081a4c0c DrawCombatHero__C12CSpriteFrameiiiiPUsiiiiiR10TPalette16b
+void CSpriteFrame::DrawCombatHero(int sx, int sy, int sw, int sh,
+                                  unsigned short* dst, int dx, int dy,
+                                  int dw, int dh, int dpitch,
+                                  TPalette16& pal, bool hflip) const
+{
+    DrawCreature(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
+}
+
 // The general-RLE spell-effect pass. Without alpha it is Draw's transparent
 // blit verbatim (`tblit` true), so the whole body below is the alpha case:
 // literal runs are blended half-and-half against what is already on the
