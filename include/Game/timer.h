@@ -54,9 +54,9 @@ public:
     }
 
 private:
-    unsigned long startTime;
-    unsigned long stopTime;
-    unsigned long elapsedTime;
+    unsigned int startTime;
+    unsigned int stopTime;
+    unsigned int elapsedTime;
     unsigned char _IsRunning;
     unsigned char enabled;
 };
