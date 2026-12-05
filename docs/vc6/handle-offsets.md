@@ -28,15 +28,15 @@ plus one per parameter, a struct 9 plus one per member).
 Units swept: every unit with a ledger row of MAX at or above 90 that is not
 exact, every unit of the count-sensitive table
 ([link layout](../reference/link-layout.md#count-sensitive-functions)), and
-the editor units with an exact row whose CUR has dipped. In 44 of them no
+the editor units with an exact row whose CUR has dipped: 69 units. In 51 of them no
 function varies over the 64 offsets; their residuals are source. Those units:
 game advmgr, ai, ai_player, artifact, bottomviewsubwindow, castle,
 combatresultswindow, exec, mainmenu, overview, puzzlewindow, recruit,
 resourcemanager, rmg_terrain, rmg_voronoi, search, seerhut, smackmgr, spells,
 town, townmgr, tradpost, viewarmywindow, viewwrld, winmgr; h3maped
-ArtifactsDlg, artifact, DIBSection, FindDlg, GameMapHeader, Hero,
-HeroPropsGeneralPage, MainFrame, MapEditWnd, MapView, random_object_placer,
-rmg_terrain, rmg_voronoi, TimedEvent, Town; h3ccmped CampaignDoc,
+ArtifactsDlg, artifact, BlackBoxPropsContentsPage, cspriteframe, DIBSection, FindDlg, GameMap, GameMapHeader, Generator, GUIGameObject, Hero,
+HeroPropsGeneralPage, MainFrame, MapEditWnd, MapView, objecttype, random_object_placer,
+rmg (every non-exact row of the editor's random map generator), rmg_terrain, rmg_voronoi, TimedEvent, Town; h3ccmped CampaignDoc,
 EditCrossoverScenarioOptionDlg, MainFrame, ScenarioPropsStartingOptionsPage.
 `executive::CallManager`, `town::initialize_spells` and the editor's
 `makeArtifactComponentMask`/`makeArtifactSlotMask` from the count-sensitive
@@ -57,6 +57,8 @@ table no longer vary at all.
 | game | initialize | `initialize_game_data` | 90.14 | 21..22, 27..29 | 97.04: 20, 23..26, 31..32, 37..46; 96.06: 47..49; 94.07: 33..35; 63.19: 36; 26.16: 30 |
 | game | kb | `oldmain` | 89.13 | - | 89.13 (other bytes): 43..47; 89.06: 6..42, 59..63 |
 | game | philai | `AI_enter_town` | 100 | 0..5, 17..63 | 99.97: 6..16 |
+| game | rmg | `type_random_map_generator::writeMapHeader` | 99.99 | 1..4, 13..16, 37..47, 55..56 | - |
+| game | rmg | `type_quest_creature_def::generate` | 100 | 0..2, 14..63 | 99.73: 3..13 |
 | game | sacrifice_window | `type_sacrifice_window::create_artifact_widgets` | 100 | 0..4, 7, 10..17, 19..63 | 99.59: 5..6, 8..9, 18 |
 | game | singleselectionwindow | `CEnterNameEdit::OnKeyPress` | 100 | 0..25, 31..57, 61..63 | 99.89: 26..30, 58..60 |
 | game | singleselectionwindow | `CEnterNameEdit::OnKillFocus` | 100 | 0..27, 58..63 | 99.87: 28..57 |
@@ -80,6 +82,7 @@ function's window. Where a unit has several, the exact rows must stay exact:
 | singleselectionwindow | 0..25, 61..63 | none needed |
 | army | all | `do_attack` at 8..11, 26..27, 48..51, 59 |
 | initialize | all | `initialize_game_data` at 21..22, 27..29 |
+| rmg (game) | 0..2, 14..63 | `writeMapHeader` at 1..2, 14..16, 37..47, 55..56 |
 | game | all | `TransmitSaveGame` at 9..29, 42..45, 49..51, 53, 57..59 |
 | Campaign (h3ccmped) | all | `importText` at 2..4, 22..26, 39..41 |
 | MapDoc (h3maped) | all | `TMapDoc()` at 6..10, 15, 18 (top of the source; see below) |
@@ -116,7 +119,15 @@ edit is evidenced, so the original had other declarations here that the tree
 lacks, 21..22 or 27..29 handles of them (or 35..37 or 42..43 fewer in total).
 The Dreamcast census (`homm3.analysis.native_census`) lists one undecided
 Dreamcast record in these headers: `TCreatureType::kNumAlignedCreatureTypes`
-(1 handle). Open.
+(1 handle). Restoring the union on today's tree was measured (2026-12-05):
+it costs 9 handles (front-end high-water 253 against 244), gives `do_attack`
+100, leaves `initialize_game_data` (90.14), `TransmitSaveGame` (99.98) and the
+`TCampaignBrief` constructor (99.78) where they are, and drops the exact
+`AI_enter_town` (99.97) and `create_artifact_widgets` (99.59), as their
+windows predict. At 9eded0bbe the union fitted `initialize_game_data` and
+`TransmitSaveGame` (both 100; `do_attack` 99.96), so no state of the tree had
+the three agree on it: their common residue +27 is not this header's count.
+Not restored. Open.
 
 **`army::do_attack`.** Measured with real compiles: 9 typedefs at the top,
 after the includes, or directly above `do_attack` (line 1736) all give 100;
@@ -138,12 +149,22 @@ the precompiled MFC headers (`stdafx.h`), the two `TMapDoc` vftables and
 `TGameMap::TClient`'s from the sources behind it. Real compiles with typedefs
 placed directly behind `#include "Editor/stdafx.h"` give 100 at +3..7, 12 and
 15 (all 63 counts tried), which is the window for any edit in `MapDoc.cpp`'s
-own include chain. Whether the original `GameMap.h` read `artifact_type.h` is
+own include chain. The same sweep on each commit's own tree gives -1..7, 12,
+15 at a4644cb41 and 1..9, 14, 17 at 25b471bf8: the commit moved the unit by
+-2 handles modulo 64 (the old `GameMap.h` declared `enum { kNumArtifacts =
+144 }` and `enum { kNumRoEArtifacts = 127, kNumABArtifacts = 129 }`, 5
+handles, and did not read `artifact_type.h`, about 150). Undoing it alone
+gives +2 today, outside the window. Whether the original `GameMap.h` read `artifact_type.h` is
 not known either way. Loki's `TMapDoc::onPlacingRiver(bool, unsigned int,
 unsigned int)` and `onPlacingRoad` (4 handles each) are undecided native
 records of this class; Windows routes those updates through private
 `TRiverMap`/`TRoadMap` bases (RTTI), so they are not adopted on count alone.
 Open; flagged as an exact row with a CUR dip.
+
+**`type_random_map_generator::writeMapHeader`.** Mostly literals in its own
+body, so the whole of `rmg.cpp` ahead of it counts; `generate` (exact, safe
+-50..+2) rules out +3..13. The other non-exact rows of both images' random
+map generators do not vary. Open.
 
 **`TCampaign::_TImpl::importText` (h3ccmped).** HIST 100; its ledger CUR has
 alternated between 100 and 99.9866 with header churn since 2026-11-29.
@@ -167,6 +188,7 @@ row (CUR only; the MAX rule applies):
 | `create_artifact_widgets` | -45..+4 |
 | `OnKeyPress` | -3..+25 |
 | `OnKillFocus` | -6..+27 |
+| `type_quest_creature_def::generate` | -50..+2 |
 | `TTileVRuler` constructor | -2..+5 |
 | `TScenarioPropsSheet` constructor (h3ccmped) | -13..+15 |
 
@@ -178,4 +200,6 @@ Each is a precise target for whoever finds the declarations the original had:
 * `army.cpp` ahead of `CheckLuck`: +8..11, +26..27, -16..-13 or -5.
 * `game.cpp` ahead of `TransmitSaveGame`'s literals: +9..+29 (and other windows above).
 * `MapDoc.cpp` behind the precompiled header: +3..7, +12 or +15.
+* `rmg.cpp` (game) ahead of `writeMapHeader`'s literals: +1..2, +14..16, +37..47 or -9..-8
+  (keeping `generate` exact).
 * `Campaign.cpp` (h3ccmped) ahead of `importText`: +2..4, +22..26 or -25..-23.
