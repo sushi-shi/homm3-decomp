@@ -1110,9 +1110,10 @@ private:
     int loadMapObjects(TAbstractFile* infile);
 
 public:
+    // Load reaches it, and only when the save version is at least 25.
+    //
     // 0x4fd950, `ret 8`. One of the four retail-only rows this compiland's
-    // span audit already flags as having no Dreamcast counterpart; Load
-    // reaches it, and only when the save version is at least 25.
+    // span audit already flags as having no Dreamcast counterpart.
     void loadQuestGuardList(TAbstractFile* infile, int saveVersion);
     // 0x5042c0, nullary. Reached by BOTH readMapObjects and loadMapObjects,
     // right after the object-type list is deserialized. It rebuilds the
@@ -1230,16 +1231,20 @@ public:
     void notifyHeroDefeated(int heroId, int player);
     void notifyMonsterDefeated(type_point point, int player);
     void loadObjectTypeTemplates();
-    // Retail-only helper at 0x505f20. Its behavior selects or appends the
-    // matching object-type/sprite pair and writes the resulting type index.
-    // No surviving symbol names it; setObjectType describes its retail role.
+    // Its behavior selects or appends the matching object-type/sprite pair
+    // and writes the resulting type index.
+    //
+    // Retail-only helper at 0x505f20. No surviving symbol names it;
+    // setObjectType describes its retail role.
     void setObjectType(CObject* object, int objectType,
                                int objectIndex, int terrain);
-    // Retail-only helper at 0x505ea0, used by ConvertObject and hiscore.
-    // It scans object_type_index[objectType] backwards for a matching extra
-    // and returns its address. The array is a Complete addition absent in
-    // CodeView NewfullMap type 0x3450. No surviving symbol names the helper;
-    // findObjectType is a provisional role-based name.
+    // Used by ConvertObject and hiscore. It scans
+    // object_type_index[objectType] backwards for a matching extra and
+    // returns its address.
+    //
+    // Retail-only helper at 0x505ea0. The array is a Complete addition
+    // absent in CodeView NewfullMap type 0x3450. No surviving symbol names
+    // the helper; findObjectType is a provisional role-based name.
     CObjectType* findObjectType(int objectType, int extra);
     NewfullMap();
     ~NewfullMap();
@@ -1648,12 +1653,14 @@ inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
     m_cellVisitedInfo.m_visited = 0;
 }
 
-// The five MapCell.h accessors the two mill handlers inline. The
-// Dreamcast publishes all five with their signatures - get_wheel_gold
+// The five MapCell.h accessors the two mill handlers inline. The wheel's
+// *500 lives inside get_wheel_gold (hence the short truncation of the
+// product), and set_windmill writes both fields.
+//
+// The Dreamcast publishes all five with their signatures - get_wheel_gold
 // and get_windmill_amount return `short` (?...@@QBAFXZ),
 // get_windmill_resource returns EGameResource, and both setters take
-// the same pair. The wheel's *500 lives inside get_wheel_gold (hence the
-// short truncation of the product), and set_windmill writes both fields.
+// the same pair.
 DC_ADDRESS(0x01fabc, 0x1a)
 inline short ExtraInfoUnion::get_wheel_gold() const { return water_wheel_info.m_gold * 500; }
 
