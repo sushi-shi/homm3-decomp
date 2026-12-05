@@ -25,7 +25,7 @@ protected:
 
 class TToolkitBaseToolBar : public CToolBarCtrl {
 public:
-    TToolkitBaseToolBar(CWnd* pParent, UINT id, int numRows);
+    TToolkitBaseToolBar(CWnd* pParent, UINT id, unsigned int numRows);
 
     CSize getSize() const
     {

@@ -20,7 +20,7 @@ public:
     ~TTileVRuler();
 
     void move(const CPoint& pos, unsigned int height);
-    void setStartTile(unsigned int startTile);
+    void setStartTile(int startTile);
     void setZoom(TZoom zoom);
     void setRange(unsigned int range);
     void setHighlight(unsigned int tile);

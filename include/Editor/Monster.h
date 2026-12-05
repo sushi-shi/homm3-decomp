@@ -72,7 +72,7 @@ private:
 
 // The name of a number of creatures of a type, as the game spells it
 // (GetArmyName, creaturetype.h): nothing past the last type.
-inline const char* GetArmyName(TCreatureType type, unsigned int count)
+inline const char* GetArmyName(TCreatureType type, int count)
 {
     if (type < 0 || type > g_creatureTypeLast)
         return "";

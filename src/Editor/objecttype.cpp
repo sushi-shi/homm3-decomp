@@ -597,7 +597,7 @@ bool std::less<TObjectType>::operator()(const TObjectType& lhs, const TObjectTyp
 // the canonical ResourceManager::dispose(resource*).
 VA(0x00514d80, 0x284)
 MAC_ADDRESS(0x224224, 0x244)  // anchor-callee ResourceManager::GetText + anchor-bracket NewfullMap::loadObjectTypeTemplates; retail-only
-void TObjectTypeTable::load(char* fileName)
+void TObjectTypeTable::load(const char* fileName)
 {
     assert(fileName != NULL);
     TTextResource* pTextResource = ResourceManager::GetText(fileName);

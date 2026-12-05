@@ -18,7 +18,7 @@ SERVICES = {
     '?computeAdjacentDirs@@YIXIIIIAAY07_N@Z',
     '?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ',
     '?GetSpreadsheet@ResourceManager@@YIPAVTSpreadsheetResource@@PBD@Z',
-    '?load@TObjectTypeTable@@QAEXPAD@Z',
+    '?load@TObjectTypeTable@@QAEXPBD@Z',
 }
 DATA_SERVICES = {
     'akAdvObjectTypeTraits', 'TAllocationFailure::_s_kMessage', 'akArtifactTraits',

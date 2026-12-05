@@ -99,7 +99,7 @@ void TToolBarCmdUI::SetRadio(BOOL bOn)
 }  // namespace
 
 VA(0x004c0ad3, 0xca)
-TToolkitBaseToolBar::TToolkitBaseToolBar(CWnd* pParent, UINT id, int numRows)
+TToolkitBaseToolBar::TToolkitBaseToolBar(CWnd* pParent, UINT id, unsigned int numRows)
     : _m_hInst(NULL),
       _m_hRsrc(NULL)
 {

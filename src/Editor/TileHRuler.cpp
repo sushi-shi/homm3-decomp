@@ -58,7 +58,7 @@ void TTileHRuler::move(const CPoint& pos, unsigned int width)
     MoveWindow(pos.x, pos.y, width, _m_height);
 }
 
-void TTileHRuler::setStartTile(unsigned int startTile)
+void TTileHRuler::setStartTile(int startTile)
 {
     if (startTile != _m_startTileX) {
         _m_startTileX = startTile;

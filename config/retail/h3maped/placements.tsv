@@ -30,7 +30,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00001f42	0x3d	func	??1runtime_error@std@@UAE@XZ	rmg_support	external	referenced by ??_Gruntime_error@std@@UAEPAXI@Z at +0x4
 0x00001f7f	0x1c	func	??_Gruntime_error@std@@UAEPAXI@Z	rmg_support	external	vtable of runtime_error@std (RTTI) slot 0
 0x00001f9b	0x5d	func	??0runtime_error@std@@QAE@ABV01@@Z	rmg_support	external	referenced by ?_Doraise@runtime_error@std@@MBEXXZ at +0xb
-0x00001ff8	0x5d	func	??0TRuntimeError@@QAE@XZ	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPAD@Z at +0x31
+0x00001ff8	0x5d	func	??0TRuntimeError@@QAE@XZ	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPBD@Z at +0x31
 0x00002055	0x64	func	??0runtime_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	objecttype	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x2e
 0x000020b9	0x1c	func	??_GTRuntimeError@@UAEPAXI@Z	rmg_support	external	vtable of TRuntimeError (RTTI) slot 0
 0x000020d5	0x3d	func	??1TRuntimeError@@UAE@XZ	rmg_support	external	referenced by ??_GTRuntimeError@@UAEPAXI@Z at +0x4
@@ -410,7 +410,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0002bc12	0x11f	func	??5?$basic_istream@DU?$char_traits@D@std@@@std@@QAEAAV01@AAH@Z	objecttype	external	referenced by ??5@YAAAV?$basic_istream@DU?$char_traits@D@std@@@std@@AAV01@AAUTObjectType@@@Z at +0x93
 0x0002bd31	0xb8	func	?get@?$basic_istream@DU?$char_traits@D@std@@@std@@QAEHXZ	GameMap	external	masked body (184 bytes, 8 relocations) unique at a census start
 0x0002bde9	0x32	func	?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH0@Z	rmg	external	masked body (50 bytes, 0 relocations) unique at a census start; ICF-folded with 5 identical bodies
-0x0002be1b	0x6c	func	?resize@?$vector@UTObjectType@@V?$allocator@UTObjectType@@@std@@@std@@QAEXIABUTObjectType@@@Z	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPAD@Z at +0x67
+0x0002be1b	0x6c	func	?resize@?$vector@UTObjectType@@V?$allocator@UTObjectType@@@std@@@std@@QAEXIABUTObjectType@@@Z	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPBD@Z at +0x67
 0x0002be87	0x58	func	??1?$_Tree@UTObjectType@@U?$pair@$$CBUTObjectType@@I@std@@U_Kfn@?$map@UTObjectType@@IU?$less@UTObjectType@@@std@@V?$allocator@I@3@@3@U?$less@UTObjectType@@@3@V?$allocator@I@3@@std@@QAE@XZ	GameMap	external	referenced by ??1?$map@UTObjectType@@IU?$less@UTObjectType@@@std@@V?$allocator@I@3@@std@@QAE@XZ at +0x1
 0x0002bedf	0x58	func	??1?$_Tree@W4TSecondarySkill@@U?$pair@$$CBW4TSecondarySkill@@W4TSkillMastery@@@std@@U_Kfn@?$map@W4TSecondarySkill@@W4TSkillMastery@@U?$less@W4TSecondarySkill@@@std@@V?$allocator@W4TSkillMastery@@@4@@3@U?$less@W4TSecondarySkill@@@3@V?$allocator@W4TSkillMastery@@@3@@std@@QAE@XZ	GameMap	external	referenced by 0x0004a8b5 at +0x244
 0x0002bf37	0x12	func	??0?$bitset@$0EG@@std@@QAE@XZ	GameMap	external	masked body (18 bytes, 0 relocations) unique at a census start
@@ -1834,7 +1834,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000906d1	0xd	func	__h3cg$objecttype$static_dtor$emptyImageName	objecttype	external	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x2b
 0x000906de	0x1d	func	?setTerrainMask@TObjectType@@QAEAAU1@ABV?$bitset@$09@std@@@Z	objecttype	external	masked body (29 bytes, 1 relocations) unique at a census start
 0x000907c9	0x17b	func	??5@YAAAV?$basic_istream@DU?$char_traits@D@std@@@std@@AAV01@AAUTObjectType@@@Z	objecttype	external	masked body (379 bytes, 26 relocations) unique at a census start
-0x00090c4c	0xe5	func	?load@TObjectTypeTable@@QAEXPAD@Z	objecttype	external	masked body (229 bytes, 14 relocations) unique at a census start
+0x00090c4c	0xe5	func	?load@TObjectTypeTable@@QAEXPBD@Z	objecttype	external	masked body (229 bytes, 14 relocations) unique at a census start
 0x00090d31	0x72	func	??0istrstream@std@@QAE@PBD@Z	objecttype	external	masked body (114 bytes, 8 relocations) unique at a census start
 0x00090da3	0x59	func	??0strstreambuf@std@@QAE@PBDH@Z	objecttype	external	masked body (89 bytes, 8 relocations) unique at a census start
 0x00090dfc	0x1c	func	??_Gstrstreambuf@std@@UAEPAXI@Z	objecttype	external	vtable of strstreambuf@std (RTTI) slot 0
@@ -2548,7 +2548,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000dc830	0x2e	func	?GetPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z	resourcemanager	external	referenced by ?initColors@@YAXXZ at +0x3f
 0x000dc860	0x96	func	?loadTextData@ResourceManager@@YAPAVTTextResource@@PBDPAVTAbstractFile@@H@Z	resourcemanager	external	masked body (150 bytes, 8 relocations) unique at a census start
 0x000dc900	0x159	func	?loadText@ResourceManager@@YAPAVTTextResource@@PBD@Z	resourcemanager	external	referenced by ?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z at +0x14
-0x000dca60	0x2e	func	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	resourcemanager	external	referenced by ?load@TObjectTypeTable@@QAEXPAD@Z at +0x1d
+0x000dca60	0x2e	func	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	resourcemanager	external	referenced by ?load@TObjectTypeTable@@QAEXPBD@Z at +0x1d
 0x000dca90	0x96	func	?loadSpreadsheetData@ResourceManager@@YAPAVTSpreadsheetResource@@PBDPAVTAbstractFile@@H@Z	resourcemanager	external	masked body (150 bytes, 8 relocations) unique at a census start
 0x000dcb30	0x159	func	?loadSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z at +0x14
 0x000dcc90	0x25	func	?setf@ios_base@std@@QAEHHH@Z	resourcemanager	external	masked body (37 bytes, 0 relocations) unique at a census start
@@ -2912,7 +2912,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0015c5b0	0x1c	data	__CT??_R0?AVTRuntimeError@@@8??0TRuntimeError@@QAE@ABV0@@Z32	rmg_support	external	referenced by __CTA5?AVTAllocationFailure@@ at +0x8
 0x0015c5d0	0x14	data	__CTA4?AVTRuntimeError@@	objecttype	external	referenced by __TI4?AVTRuntimeError@@ at +0xc
 0x0015c5e8	0x10	data	__TI5?AVTAllocationFailure@@	rmg_support	external	referenced by ??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z at +0x2f
-0x0015c5f8	0x10	data	__TI4?AVTRuntimeError@@	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPAD@Z at +0x39
+0x0015c5f8	0x10	data	__TI4?AVTRuntimeError@@	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPBD@Z at +0x39
 0x0015c630	0xc	data	__CTA2?AVruntime_error@std@@	rmg_support	external	referenced by __TI2?AVruntime_error@std@@ at +0xc
 0x0015c640	0x10	data	__TI2?AVruntime_error@std@@	rmg_support	external	referenced by ?_copySelectedObject@TMapEditWnd@@AAE_NXZ at +0x5f
 0x0015c778	0x1c	data	__CT??_R0?AVTReadFailure@TRawIStream@@@8??0TReadFailure@TRawIStream@@QAE@ABV01@@Z36	objecttype	external	referenced by __CTA5?AVTReadFailure@TRawIStream@@ at +0x4

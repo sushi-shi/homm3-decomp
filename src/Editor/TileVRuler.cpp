@@ -56,7 +56,7 @@ void TTileVRuler::move(const CPoint& pos, unsigned int height)
 }
 
 VA(0x004bf839, 0x29)
-void TTileVRuler::setStartTile(unsigned int startTile)
+void TTileVRuler::setStartTile(int startTile)
 {
     if (startTile != _m_startTileY) {
         _m_startTileY = startTile;
