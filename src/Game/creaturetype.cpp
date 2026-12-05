@@ -232,6 +232,7 @@ static int getCreatureDwellingIndex(TCreatureType type)
 VA(0x0047b120, 0x5D)
 DC_ADDRESS(0x0718fc, 0x36)
 MAC_ADDRESS(0x088940, 0x3c)
+LOC(213, 11)
 bool IsBaseCreature(TCreatureType monType)
 {
     int creatureIndex = getCreatureDwellingIndex(monType);
@@ -241,6 +242,7 @@ bool IsBaseCreature(TCreatureType monType)
 VA(0x0047b180, 0x16)
 DC_ADDRESS(0x071934, 0x12)
 MAC_ADDRESS(0x08897c, 0x24)
+LOC(228, 10)
 bool IsSiegeWeapon(TCreatureType creature)
 {
     if (creature >= eCreatureCatapult && creature <= eCreatureAmmoCart)
@@ -251,6 +253,7 @@ bool IsSiegeWeapon(TCreatureType creature)
 VA(0x0047b1a0, 0x71)
 DC_ADDRESS(0x071948, 0x20)
 MAC_ADDRESS(0x0889a0, 0x6c)
+LOC(246, 5)
 TCreatureType UpgradedCreatureType(TCreatureType type)
 {
     int creatureIndex = getCreatureDwellingIndex(type);
@@ -272,6 +275,7 @@ TCreatureType downgradedCreatureType(TCreatureType type)
 VA(0x0047b290, 0x1E9)
 DC_ADDRESS(0x071968, 0x1d8)
 MAC_ADDRESS(0x088a70, 0x37c)
+LOC(259, 130)
 bool InitializeCreatureTypeTraitsTable()
 {
     TSpreadsheetResource* traitsSheet = ResourceManager::GetSpreadsheet(
@@ -332,22 +336,22 @@ namespace {
 class TAutoStrPtr {
 public:
 
-    // E:\gamedcs\creaturetype.cpp:399
     DC_ADDRESS(0x071eec, 0x8)
+    LOC(399, 3)
     TAutoStrPtr() : m_string(NULL) {}
 
-    // E:\gamedcs\creaturetype.cpp:402
     // Identical private copies fold to this COMDAT.
     VA(0x0047b7b0, 0xA)
     DC_ADDRESS(0x071ef4, 0x18)
+    LOC(402, 1)
     ~TAutoStrPtr() { delete[] m_string; }
 
-    // E:\gamedcs\creaturetype.cpp:404
     DC_ADDRESS(0x071f0c, 0x4)
+    LOC(404, 1)
     void set(char* pStr) { m_string = pStr; }
 
-    // E:\gamedcs\creaturetype.cpp:406
     DC_ADDRESS(0x071f10, 0x4)
+    LOC(406, 1)
     char* get() const { return m_string; }
 
 private:
@@ -360,6 +364,7 @@ private:
 VA(0x0047b480, 0x322)
 DC_ADDRESS(0x071b40, 0x350)
 MAC_ADDRESS(0x088dec, 0x320)
+LOC(416, 54)
 static void InitializeCreatureTypeTraits(int id,
     const std::vector<char*, std::allocator<char*> >& resource)
 {

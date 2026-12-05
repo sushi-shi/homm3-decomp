@@ -28,8 +28,8 @@ public:
     char cMgrName[32];
     int status;
 
-    // Original: baseManager::SetStatus; basemgr.h:41
     DC_ADDRESS(0x15efd0, 0x4)
+    LOC(41, 1)
     void SetStatus(short newStatus) { status = newStatus; }
 
     baseManager();

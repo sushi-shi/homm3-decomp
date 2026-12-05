@@ -162,7 +162,6 @@ static void UpdateBackpack(int iSlot);
 //   `lookup += TOWN_DWELLING_COUNT` was +0.01 but Mac 0x134420 adds 7 to
 //   item; creature in the dwelling loop and an unsigned m_extra constant
 //   were byte-flat.
-// E:\gamedcs\overview.cpp:220
 // DC records `iOffsetToSS` at sp+0x54 in the hero-row scope. Its
 // pixel offset is recovered below as item * 36 + 433 (DC 0x1061f2).
 // Restoring this native local was VC6 score-flat.
@@ -181,6 +180,7 @@ static void UpdateBackpack(int iSlot);
 VA(0x0051bd50, 0x25DC)
 DC_ADDRESS(0x104458, 0x25a4)
 MAC_ADDRESS(0x133448, 0x290c)  // exhaustive body/caller identity
+LOC(220, 947)
 void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 {
     int curBitmap;
@@ -880,13 +880,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
 }
 
-// E:\gamedcs\overview.cpp:1170. The DC name/locals and HoMM2 lineage give
+// The DC name/locals and HoMM2 lineage give
 // the source vocabulary; Complete changes the player fields, slider update,
 // two-message protocol, per-mode title counts, and geometry.
 // Original DC public SetupNewOverviewType@@QAAXH_N@Z proves bool update.
 VA(0x0051e330, 0x33A)
 DC_ADDRESS(0x1069fc, 0x31a)
 MAC_ADDRESS(0x135d54, 0x3d4)
+LOC(1170, 81)
 void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 {
     giOverviewType = iWhichType;
@@ -968,12 +969,12 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         overWin->DrawWindow(bUpdate, 100, 999);
 }
 
-// Original: UpdateFlaggableIcon; overview.cpp:1254
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
 VA(0x0051e670, 0x14D)
 DC_ADDRESS(0x106d18, 0x7e)
 MAC_ADDRESS(0x136128, 0x188)
+LOC(1254, 23)
 void TOverviewWindow::UpdateFlaggableIcon(int i)
 {
     message msg;
@@ -1004,13 +1005,12 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
 
 // Complete refreshes seven items through this window; Dreamcast refreshes two
 // through the global overview-window pointer.
-// Original: UpdateFlaggableIcons; overview.cpp:1279
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
-// E:\gamedcs\overview.cpp:1279
 VA(0x0051e7c0, 0x2A)
 DC_ADDRESS(0x106d98, 0x32)
 MAC_ADDRESS(0x1362b0, 0x74)  // called by WindowHandler and DoFlaggableButtons
+LOC(1279, 6)
 void TOverviewWindow::UpdateFlaggableIcons()
 {
     for (int i = 0; i < 7; ++i)
@@ -1018,12 +1018,12 @@ void TOverviewWindow::UpdateFlaggableIcons()
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Original: DoFlaggableButtons; overview.cpp:1287
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
 VA(0x0051e7f0, 0xE0)
 DC_ADDRESS(0x106dcc, 0xc2)
 MAC_ADDRESS(0x136324, 0xc0)
+LOC(1287, 25)
 void TOverviewWindow::DoFlaggableButtons(int which)
 {
     switch (which) {
@@ -1065,6 +1065,7 @@ void TOverviewWindow::DoFlaggableButtons(int which)
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)
+LOC(1314, 212)
 void game::Overview()
 {
     giOverviewReturnAction = -1;
@@ -1210,11 +1211,11 @@ void game::Overview()
     textButtonDynamic = NULL;
 }
 
-// Original: UpdateArtifacts; overview.cpp:1562
 // The older two-page equipped-artifact refresh remains an ordinary helper.
 // Complete's page buttons rebuild the overview (SetupNewOverviewType) because
 // its third page contains the backpack; those callers do not use this path.
 DC_ADDRESS(0x1077e8, 0x100)
+LOC(1562, 30)
 static void UpdateArtifacts(int iSlot)
 {
     int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
@@ -1246,6 +1247,7 @@ static void UpdateArtifacts(int iSlot)
 VA(0x00522470, 0x15E)
 DC_ADDRESS(0x107668, 0x180)
 MAC_ADDRESS(0x136cb0, 0x1cc)
+LOC(1528, 32)
 static void UpdateBackpack(int iSlot)
 {
     int i = 0;
@@ -1289,6 +1291,7 @@ static void UpdateBackpack(int iSlot)
 VA(0x005225d0, 0x55)
 DC_ADDRESS(0x1078e8, 0x8c)
 MAC_ADDRESS(0x136e7c, 0x90)
+LOC(1597, 8)
 static long get_last_backpack_index(long hero_number)
 {
     if (hero_number >= gpGame->GetLocalPlayer()->numHeroes)
@@ -1312,6 +1315,7 @@ static long get_last_backpack_index(long hero_number)
 // each expansion.
 DC_ADDRESS(0x107974, 0x42)
 MAC_ADDRESS(0x136f0c, 0x84)
+LOC(1612, 12)
 static void increment_backpack_start(long slot)
 {
     long heroNumber = giOverviewTop[giOverviewType] + slot;
@@ -1325,6 +1329,7 @@ static void increment_backpack_start(long slot)
 
 DC_ADDRESS(0x1079b8, 0x42)
 MAC_ADDRESS(0x136f90, 0x84)
+LOC(1629, 12)
 static void decrement_backpack_start(long slot)
 {
     long heroNumber = giOverviewTop[giOverviewType] + slot;
@@ -1337,13 +1342,14 @@ static void decrement_backpack_start(long slot)
     }
 }
 
-// E:\gamedcs\overview.cpp:1647. Dreamcast proves this helper boundary, its
+// Dreamcast proves this helper boundary, its
 // const-reference artifact parameter and the block-scoped spellbook window.
 // Complete emits no standalone body: VC6 expands both calls below, preserving
 // the helper while producing the two retail constructor/dialog/destructor
 // sequences. Open-coding either site is the negative source-shape control.
 DC_ADDRESS(0x1079fc, 0x94)
 MAC_ADDRESS(0x137014, 0xe8)
+LOC(1647, 13)
 static void show_artifact(hero* currHero,
                                  const type_artifact& artifact,
                                  unsigned char right_mouse)
@@ -1362,7 +1368,7 @@ static void show_artifact(hero* currHero,
     }
 }
 
-// E:\gamedcs\overview.cpp:1663. Dreamcast proves the signature, sole named
+// Dreamcast proves the signature, sole named
 // local, helper boundaries, case order and nested scopes. Complete proves the
 // widened four-row id bands, the two hero-army presentations, backpack and
 // equipped-artifact rules, the added experience/mana/specialty cases, the
@@ -1371,6 +1377,7 @@ static void show_artifact(hero* currHero,
 VA(0x0051ee50, 0xBD0)
 DC_ADDRESS(0x107a90, 0xa10)
 MAC_ADDRESS(0x1370fc, 0xd90)  // exhaustive body/caller identity
+LOC(1663, 344)
 int game::ProcessIconSelect(int codeY, bool bRightMouse)
 {
     int iSlot;
@@ -1813,6 +1820,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 VA(0x0051fa20, 0x1C)
 DC_ADDRESS(0x1084a0, 0x50)
 MAC_ADDRESS(0x137e8c, 0x44)
+LOC(2010, 4)
 void OverviewSliderCallback(int state, heroWindow* parent_window)
 {
     giOverviewTop[giOverviewType] = state;
@@ -1826,7 +1834,6 @@ void OverviewSliderCallback(int state, heroWindow* parent_window)
 // retail operator-new state sequence, constructor arguments, string relocs,
 // vtable store, exact following destructor and address-taken slider callback
 // jointly fix this identity and extent.
-// E:\gamedcs\overview.cpp:2017
 // The Complete-only flaggable passes index the game vectors directly rather
 // than through record references. Retail proves it in the generator pass:
 // its creature-generator test STORES 0x11 into the record's class byte
@@ -1847,6 +1854,7 @@ void OverviewSliderCallback(int state, heroWindow* parent_window)
 VA(0x0051fa40, 0x1311)
 DC_ADDRESS(0x1084f0, 0xa84)
 MAC_ADDRESS(0x137ed0, 0x1e48)  // exhaustive ctor/callback/dtor identity
+LOC(2017, 67)
 TOverviewWindow::TOverviewWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -2051,6 +2059,7 @@ VA_COMPGEN(0x00520d60, 0x21, SCALAR_DELETING_DTOR, TOverviewWindow)
 VA(0x00520d90, 0x9C)
 DC_ADDRESS(0x108f74, 0x68)
 MAC_ADDRESS(0x139e00, 0xe4)
+LOC(2086, 8)
 TOverviewWindow::~TOverviewWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -2085,8 +2094,8 @@ void TOverviewWindow::addFlaggableItem(int itemType)
 // private helper boundary. Its literal pool fixes the three highlighted
 // controls at slot+128, slot+129 and slot+138. Complete has no surviving
 // standalone copy; WindowHandler is expected to expand this helper.
-// E:\gamedcs\overview.cpp:2096
 DC_ADDRESS(0x108fdc, 0x50)
+LOC(2096, 5)
 void TOverviewWindow::ClearButtons(int slot)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -2104,9 +2113,9 @@ void TOverviewWindow::ClearButtons(int slot)
 // the four assignments and the final BroadcastMessage/DrawWindow pair.
 // Complete retains precisely that sequence at the tail of DoRollover, but
 // VC6 /Ob2 folds the helper body into its only caller.
-// E:\gamedcs\overview.cpp:2103
 DC_ADDRESS(0x10902c, 0x40)
 MAC_ADDRESS(0x139f84, 0x94)
+LOC(2103, 10)
 void TOverviewWindow::UpdateRollover(char* cText)
 {
     message msg;
@@ -2131,10 +2140,10 @@ void TOverviewWindow::UpdateRollover(char* cText)
 // null result: ESI holds top here, while retail reuses overviewType == 0.
 // Declaring top after slot reaches 98.51; equal aggregate block counts alone
 // do not settle this register-lifetime difference. Keep every helper call.
-// E:\gamedcs\overview.cpp:2115
 VA(0x00520e30, 0xB2C)
 DC_ADDRESS(0x10906c, 0x90e)
 MAC_ADDRESS(0x13a018, 0xc18)  // vtable/caller/order-map + exhaustive body
+LOC(2115, 429)
 void TOverviewWindow::DoRollover(int codeY)
 {
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= 999) {
@@ -2636,10 +2645,10 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
 // Retail's flaggable jump-table order is HOME/PREVIOUS/NEXT/END/control, its
 // keyboard order is PRIOR/NEXT/HOME/END, and all page arms read overviewTop[0].
 // The mouse cache-hit return precedes the store, rollover, and second return.
-// E:\gamedcs\overview.cpp:2546
 VA(0x00521960, 0xB03)
 DC_ADDRESS(0x10997c, 0x87c)
 MAC_ADDRESS(0x13aca4, 0x690)  // vtable slot 9 + exhaustive call/CFG identity
+LOC(2546, 362)
 int TOverviewWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);

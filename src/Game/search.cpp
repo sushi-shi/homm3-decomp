@@ -16,7 +16,6 @@
 // DC struct.h proves the const-reference comparison operators; their
 // canonical definitions live in struct.h.
 
-// E:\gamedcs\search.cpp:32
 // The point-mismatch and unvisited paths clear independently, agreeing with
 // DC's separate 71/79 source groups. Flying is Boolean state passed to the
 // Boolean getCell parameter. DC lines 32/36 construct both points with
@@ -27,6 +26,7 @@
 VA(0x0056a0d0, 0x282)
 DC_ADDRESS(0x12b2e0, 0x110)
 MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
+LOC(32, 72)
 int searchArray::BuildPath(const hero* current_hero, long limit)
 {
     type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
@@ -81,7 +81,6 @@ int AI_resource_cost(const playerData* player, const int* resources);
 #undef min
 #endif
 
-// E:\gamedcs\search.cpp:113
 // A monster guarding the cell being entered: the pathCell's `monster`
 // slot remembers the one already charged for, so a second sighting of the
 // same stack costs nothing. The enemy-only search never prices it.
@@ -99,6 +98,7 @@ int AI_resource_cost(const playerData* player, const int* resources);
 VA(0x0056a360, 0x9E)
 DC_ADDRESS(0x12b3f0, 0xb6)
 MAC_ADDRESS(0x1618b4, 0xe4)  // exhaustive search.obj order-map
+LOC(113, 32)
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
                             type_search_type search_type)
@@ -124,7 +124,6 @@ bool check_adjacent_monster(const hero* current_hero,
     return false;
 }
 
-// E:\gamedcs\search.cpp:155
 // Every exit of a lith family (or whirlpool) is seeded from the entry
 // cell. The AI first prices the worst monster guarding any exit into the
 // shared barrier, then pushes one exit cell per list entry: an enemy hero
@@ -136,6 +135,7 @@ bool check_adjacent_monster(const hero* current_hero,
 VA(0x0056a400, 0x32F)
 DC_ADDRESS(0x12b4a8, 0x34c)
 MAC_ADDRESS(0x161998, 0x3e4)  // exhaustive search.obj order-map
+LOC(155, 82)
 void searchArray::enter_lith(const hero* current_hero,
                              const std::vector<type_point>& list,
                              long cell_type, long excluded,
@@ -202,6 +202,7 @@ void searchArray::enter_lith(const hero* current_hero,
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
 MAC_ADDRESS(0x161d7c, 0x1b8)
+LOC(244, 15)
 void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
@@ -220,10 +221,10 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
     }
 }
 
-// Original: searchArray::board_boat; search.cpp:264
 // Inlined in enter_trigger's boat arm.
 DC_ADDRESS(0x12b900, 0x88)
 MAC_ADDRESS(0x161f34, 0xf8)
+LOC(264, 12)
 void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 {
     if (pay_transition_costs && !cell.in_boat) {
@@ -236,7 +237,6 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
     get_cell(cell, !cell.can_stop)->in_boat = 1;
 }
 
-// E:\gamedcs\search.cpp:283
 // Castle Gate travel between the player's Inferno towns. The AI search
 // counts how many gates the treasury can still afford (capped at two:
 // one here, one at the far end) and charges each unbuilt gate's cost
@@ -247,6 +247,7 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 VA(0x0056a850, 0x27E)
 DC_ADDRESS(0x12b988, 0x240)
 MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(283, 77)
 void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
@@ -309,6 +310,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
 VA(0x0056aad0, 0x68)
 DC_ADDRESS(0x12bbc8, 0x74)
 MAC_ADDRESS(0x162388, 0x104)
+LOC(367, 18)
 bool searchArray::enter_hostile_trigger(const hero* current_hero,
                                               pathCell& cell)
 {
@@ -347,6 +349,7 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
 VA(0x0056ab40, 0x50C)
 DC_ADDRESS(0x12bc3c, 0x29e)
 MAC_ADDRESS(0x16248c, 0x560)  // exhaustive search.obj order-map
+LOC(393, 95)
 bool searchArray::enter_trigger(const hero* current_hero,
                                 pathCell& cell, long limit,
                                 type_search_type search_type)
@@ -451,11 +454,11 @@ bool searchArray::enter_trigger(const hero* current_hero,
     return akAdvObjectTypeTraits[type].m_blocksLanding == 0;
 }
 
-// E:\gamedcs\search.cpp:494
 // Dreamcast retains this file-static helper as a separate procedure and
 // SeedPosition calls it; inlined at the only call site.
 DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
+LOC(494, 20)
 static unsigned char check_summon_boat(const hero* current_hero)
 {
     if (!current_hero->can_summon_boat())
@@ -484,6 +487,7 @@ static unsigned char check_summon_boat(const hero* current_hero)
 VA(0x0056b050, 0x3E7)
 DC_ADDRESS(0x12bfe0, 0x38c)
 MAC_ADDRESS(0x162c18, 0x45c)
+LOC(535, 74)
 void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
                                     long maxMobility)
@@ -565,10 +569,10 @@ void searchArray::enterStartTrigger(const hero* currentHero,
     }
 }
 
-// E:\gamedcs\search.cpp:621
 VA(0x0056b440, 0x8EC)
 DC_ADDRESS(0x12c36c, 0x728)
 MAC_ADDRESS(0x1631a0, 0xbac)  // exhaustive search.obj order-map
+LOC(621, 193)
 void searchArray::SeedPosition(hero* current_hero, type_point start,
                                type_point target, int maxMobility,
                                bool is_boat,

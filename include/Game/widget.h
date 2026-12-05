@@ -146,11 +146,13 @@ public:
     VA(0x004021d0, 0x5)
     DC_ADDRESS(0x002de4, 0x4)
     MAC_ADDRESS(0x0041b4, 0x8)  // vtable slot 5 + exact height read, retail-only
+    LOC(144, 1)
     virtual int GetRealHeight() const { return height; }  // slot 5
 
     VA(0x004021e0, 0x5)
     DC_ADDRESS(0x002de8, 0x4)
     MAC_ADDRESS(0x0041bc, 0x8)  // vtable slot 6 + exact width read, retail-only
+    LOC(147, 1)
     virtual int GetRealWidth() const { return width; }  // slot 6
     virtual void process_hover();  // slot 7
     virtual void Dim() const;  // slot 8
@@ -162,21 +164,26 @@ public:
     VA(0x00404df0, 0x1)
     DC_ADDRESS(0x054d1c, 0x4)
     MAC_ADDRESS(0x05ef60, 0x4)  // shared empty focus hook, vtable slots 10/11;
+    LOC(186, 1)
     virtual void OnSetFocus() {}  // slot 10
 
     DC_ADDRESS(0x054d20, 0x4)
+    LOC(187, 1)
     virtual void OnKillFocus() {}  // slot 11
 
     // DC Widget.h:225-226: static hover reset.
     DC_ADDRESS(0x12859c, 0xc)
+    LOC(225, 2)
     static void clear_hover_widget() { last_hover_widget = NULL; }
 
     // Dreamcast Widget.h:231; inlined in every caller.
     DC_ADDRESS(0x06a3e8, 0x4)
+    LOC(231, 2)
     const char* get_help_text() const { return RollOver; }
 
     // Dreamcast Widget.h:236 header inline; inlined in CampaignBriefHandler.
     DC_ADDRESS(0x05abe4, 0x10)
+    LOC(236, 3)
     const char* get_rclick_text() const
     {
         return RightClick ? RightClick : RollOver;
@@ -187,6 +194,7 @@ public:
     // send_message, Complete's is the nest counter below. Header-inline in
     // both builds; inlined in heroWindow's slot-8 body.
     DC_ADDRESS(0x002dec, 0x24)
+    LOC(244, 4)
     void sleep(unsigned char go_to_sleep)
     {
         if (go_to_sleep) {
@@ -200,12 +208,14 @@ public:
 
     // Dreamcast header inlines used by mode-switch paths.
     DC_ADDRESS(0x05abf4, 0x24)
+    LOC(251, 4)
     void hide()
     {
         send_message(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
     }
 
     DC_ADDRESS(0x05ac18, 0x24)
+    LOC(257, 4)
     void show()
     {
         send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
@@ -214,6 +224,7 @@ public:
     // Original set_visible@@QAAX_N proves the Boolean visibility argument.
     VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
     DC_ADDRESS(0x056df8, 0x28)
+    LOC(263, 6)
     void set_visible(bool arg)
     {
         if (arg)
@@ -222,9 +233,9 @@ public:
             send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
     }
 
-    // Original: widget::force_update; Widget.h:271
     // Inlined in the bottom-view updates.
     DC_ADDRESS(0x056e20, 0x1c)
+    LOC(271, 3)
     void force_update() { send_message(WIDGET_SET_STATUS, WIDGET_UPDATE); }
 
     // DC field-list order puts the data after the methods; CodeWarrior then

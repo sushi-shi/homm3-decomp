@@ -29,12 +29,15 @@ public:
     char names[kNumPlayers][PLAYER_NAME_SIZE];
 
     DC_ADDRESS(0x101da8, 0x1c)
+    LOC(186, 4)
     CHotSeatMan() { Clear(); }
 
     DC_ADDRESS(0x101dc4, 0x6)
+    LOC(192, 2)
     void Clear() { playerCount = 0; }
 
     DC_ADDRESS(0x101dcc, 0x34)
+    LOC(197, 8)
     void AddPlayer(const char* sName)
     {
         if (playerCount < kNumPlayers) {
@@ -43,9 +46,10 @@ public:
         }
     }
 
-    // E:\gamedcs\remote.h:207. The DC build retains this tiny accessor call;
+    // The DC build retains this tiny accessor call;
     // inlined in the hot-seat loop.
     DC_ADDRESS(0x147478, 0x28)
+    LOC(207, 6)
     char* GetName(int player)
     {
         if (player >= playerCount)
@@ -63,8 +67,8 @@ extern CHotSeatMan* pHotSeatMan;
 class CLogFile {
 public:
 
-    // E:\gamedcs\remote.h:224
     DC_ADDRESS(0x11f7b4, 0x1c)
+    LOC(224, 4)
     CLogFile(char* sLogFileName)
     {
         strcpy(m_logFileName, sLogFileName);
@@ -74,15 +78,15 @@ public:
     // InitLogFile and never calls it; no native image has a body.
     void SetLogFileName(char* sLogFileName);
 
-    // Original: CLogFile::InitLogFile; remote.h:235
     // Both release builds keep the logging hooks empty; they share the
     // no-argument return body.
     DC_ADDRESS(0x0e709c, 0x4)
+    LOC(235, 11)
     void InitLogFile() {}
 
-    // Original: CLogFile::Log; remote.h:249
     DC_ADDRESS(0x070ac4, 0x4)
     MAC_ADDRESS(0x082798, 0x1c)
+    LOC(249, 25)
     void Log(char* format, ...) {}
 
 protected:
@@ -177,6 +181,7 @@ public:
         // the deadline at +0x80; its descriptor is at data +0x8918.
         DC_ADDRESS(0x11f7d0, 0xe)
         MAC_ADDRESS(0x212118, 0x14)
+        LOC(291, 6)
         CChatStr()
         {
             sText[0] = 0;
@@ -232,14 +237,17 @@ public:
 
     // DC remote.h:320-321; inlined in the lobby slider.
     DC_ADDRESS(0x1474a0, 0xc)
+    LOC(320, 1)
     int GetCount() { return msgCount; }
 
     DC_ADDRESS(0x1474ac, 0xc)
+    LOC(321, 1)
     int GetPosition() { return position; }
     void SetPosition(int newPos);
     void SetMaxLines(int maxChatLines);
 
     DC_ADDRESS(0x087620, 0x20)
+    LOC(326, 1)
     bool ChatChanged() { return changed || chatKilled; }
     bool HasOldChat();
     bool HasChat();
@@ -319,8 +327,8 @@ public:
     unsigned char activated;
 };
 
-// E:\gamedcs\remote.h:441
 DC_ADDRESS(0x003028, 0xa0)
+LOC(441, 3)
 inline CGameChatEdit::CGameChatEdit(
     int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString, char* textFontName,
     int colorIndex, font::EJustify justification, char* backgroundIconName,
@@ -333,10 +341,10 @@ inline CGameChatEdit::CGameChatEdit(
     activated = 0;
 }
 
-// E:\gamedcs\remote.h:446
 VA(0x004021f0, 0x42)
 DC_ADDRESS(0x0030c8, 0x48)
 MAC_ADDRESS(0x003f8c, 0x74)
+LOC(446, 8)
 inline int CGameChatEdit::OnKeyPress(message* msg)
 {
     if (activated)
@@ -349,10 +357,10 @@ inline int CGameChatEdit::OnKeyPress(message* msg)
     return 0;
 }
 
-// E:\gamedcs\remote.h:460
 VA(0x00402240, 0x3C)
 DC_ADDRESS(0x003110, 0x68)
 MAC_ADDRESS(0x004000, 0xd4)
+LOC(460, 8)
 inline int CGameChatEdit::OnEscape(message msg)
 {
     activated = 0;
@@ -361,10 +369,10 @@ inline int CGameChatEdit::OnEscape(message msg)
     return CChatEdit::OnEscape(msg);
 }
 
-// E:\gamedcs\remote.h:471
 VA(0x00402280, 0x23)
 DC_ADDRESS(0x003178, 0x34)
 MAC_ADDRESS(0x0040d4, 0x68)
+LOC(471, 6)
 inline void CGameChatEdit::SendChatCleanup()
 {
     parentWindow->SetFocus(-1);
@@ -373,10 +381,10 @@ inline void CGameChatEdit::SendChatCleanup()
     Draw();
 }
 
-// E:\gamedcs\remote.h:479
 VA(0x004022b0, 0x2B)
 DC_ADDRESS(0x0031ac, 0x40)
 MAC_ADDRESS(0x00413c, 0x78)
+LOC(479, 11)
 inline void CGameChatEdit::Activate()
 {
     activated = 1;
@@ -446,11 +454,13 @@ class CMessageKill {
 public:
 
     DC_ADDRESS(0x070ac8, 0x6)
+    LOC(537, 4)
     CMessageKill(CNetMsg* pNetMsg) : m_pNetMsg(pNetMsg) {}
 
     VA(0x00474680, 0xC)
     DC_ADDRESS(0x070ad0, 0x1c)
     MAC_ADDRESS(0x0827b4, 0x5c)  // exact selected header COMDAT
+    LOC(548, 4)
     ~CMessageKill()
     {
         if (m_pNetMsg)
@@ -458,6 +468,7 @@ public:
     }
 
     DC_ADDRESS(0x070aec, 0x4)
+    LOC(554, 2)
     void SetMessage(CNetMsg* pNetMsg) { m_pNetMsg = pNetMsg; }
 
 protected:
@@ -479,12 +490,13 @@ public:
     // and ?CheckHandleNet@CNetMsgHandler@@UAAPAVCNetMsg@@_NPA_N@Z prove the
     // bool flag, parameter and out-parameter.
     DC_ADDRESS(0x0201e8, 0x10)
+    LOC(628, 1)
     bool IsInPopup() { return m_inPopup; }
 
-    // E:\gamedcs\remote.h:629
     VA(0x00557900, 0x4)
     DC_ADDRESS(0x0201f8, 0xc)
     MAC_ADDRESS(0x2155ec, 0x8)
+    LOC(629, 1)
     virtual CNetMsg* GetAbortPopupMsg()
     {
         return m_pAbortPopupMsg;
@@ -492,6 +504,7 @@ public:
 
     VA(0x00555150, 0x1C)  // anchor-vtable (slot 2 call of 0x640f14)
     DC_ADDRESS(0x11f7e0, 0x2c)
+    LOC(632, 4)
     void Copy(CNetMsgHandler* pOtherNetMsgHandler)
     {
         m_inPopup = pOtherNetMsgHandler->IsInPopup();
@@ -500,6 +513,7 @@ public:
     void SetAbortPopupMsg(CNetMsg* pNetMsg);
 
     DC_ADDRESS(0x020204, 0x16)
+    LOC(638, 1)
     void SetInPopup(bool b) { m_inPopup = b; }
 
 protected:
@@ -533,20 +547,20 @@ public:
     CNetMsgHandlerPause();
     virtual ~CNetMsgHandlerPause();
 
-    // E:\gamedcs\remote.h:658
     VA(0x00555170, 0x5)
     DC_ADDRESS(0x11f80c, 0x4)
     MAC_ADDRESS(0x215e1c, 0x8)
+    LOC(658, 1)
     virtual CNetMsg* CheckHandleNet(bool inPopup,
                                                  bool* msgReceived)
     {
         return NULL;
     }
 
-    // E:\gamedcs\remote.h:659
     VA(0x00555180, 0x5)
     DC_ADDRESS(0x11f810, 0x4)
     MAC_ADDRESS(0x215e24, 0x8)
+    LOC(659, 1)
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg)
     {
         return NULL;

@@ -19,10 +19,11 @@
 
 #include "genericresource.h"
 
-// E:\gamedcs\genericresource.cpp:26-30. Dreamcast stores Size with the
+// Dreamcast stores Size with the
 // base construction (line 26) and allocates on line 27; Loki copies only
 // when the allocation succeeded.
 DC_ADDRESS(0x0c9788, 0x68)
+LOC(26, 5)
 TGenericResource::TGenericResource(const char* name, int s, const void* d)
     : resource(name, RType_data), Size(s)
 {
@@ -31,8 +32,8 @@ TGenericResource::TGenericResource(const char* name, int s, const void* d)
         memcpy(Data, d, s);
 }
 
-// E:\gamedcs\genericresource.cpp:34-37.
 DC_ADDRESS(0x0c97f0, 0x4c)
+LOC(34, 4)
 TGenericResource::~TGenericResource()
 {
     if (Data)

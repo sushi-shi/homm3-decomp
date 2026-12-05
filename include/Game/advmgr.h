@@ -484,6 +484,7 @@ public:
     int id;
 
     DC_ADDRESS(0x01eff0, 0xe)
+    LOC(187, 1)
     TDrawParts() : IsValid(false) {}
 };
 SIZE(TDrawParts, 0x10);
@@ -1304,9 +1305,10 @@ private:
 
 public:
 
-    // E:\gamedcs\AdvMgr.h:1245. DC's fixed viewport center is (6,5);
+    // DC's fixed viewport center is (6,5);
     // Complete's wider view uses (9,8).
     DC_ADDRESS(0x01f000, 0x84)
+    LOC(1245, 4)
     type_point get_map_center() const
     {
         return type_point(map_origin.x + HERO_VIEW_TILE_X,
@@ -1493,6 +1495,7 @@ private:
 };
 
 DC_ADDRESS(0x01f084, 0x4c)
+LOC(1254, 3)
 inline int GetMapExtra(type_point point)
 {
     return ::GetMapExtra(point.x, point.y, point.z);

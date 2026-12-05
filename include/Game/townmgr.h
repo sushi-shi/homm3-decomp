@@ -717,24 +717,24 @@ class CTownNetMsgHandler;
 class townManager : public baseManager {
 public:
 
-    // Original: townManager::SetTown; TownMgr.h:686
     // Inlined in town::View (Complete's +0x38 field).
     DC_ADDRESS(0x168e24, 0x6)
+    LOC(686, 1)
     void SetTown(town* townToView) { currTown = townToView; }
 
     // Original: townManager::TownNativeTerrains; ten entries including
     // the neutral town type -1. Complete retains the table at 0x643694.
     static const TTerrainType TownNativeTerrains[10];
 
-    // Original: townManager::GetTownTypeName; TownMgr.h:738
     DC_ADDRESS(0x020280, 0x18)
+    LOC(738, 5)
     static const char* GetTownTypeName(int type)
     {
         return gTownTypeNames[type + 1];
     }
 
-    // Original: townManager::GetNativeTerrain; TownMgr.h:745
     DC_ADDRESS(0x04cc8c, 0x10)
+    LOC(745, 4)
     static TTerrainType GetNativeTerrain(int type)
     {
         return TownNativeTerrains[type + 1];

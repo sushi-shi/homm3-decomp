@@ -1024,8 +1024,8 @@ SIZE(army, 0x548);
 // interspersed through the class roster while the bodies form this later
 // source-line run.
 
-    // E:\gamedcs\Army.h:718
 DC_ADDRESS(0x027c78, 0x24)
+LOC(718, 3)
 inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
@@ -1033,23 +1033,23 @@ inline bool army::can_cast_resurrect() const
                && sMonInfo.m_hasSpell > 0;
     }
 
-    // E:\gamedcs\Army.h:724
 DC_ADDRESS(0x0429c0, 0x34)
+LOC(724, 2)
 inline int army::GetMorale(unsigned char apply_limits) const
     {
         return apply_limits ? limit(-3, iMorale, 3) : iMorale;
     }
 
-    // E:\gamedcs\Army.h:730
 DC_ADDRESS(0x0429f4, 0x34)
+LOC(730, 2)
 inline int army::GetLuck(unsigned char apply_limits) const
     {
         return apply_limits ? limit(-3, iLuck, 3) : iLuck;
     }
 
-    // E:\gamedcs\Army.h:736
 VA(0x00445cd0, 0x38)  // anchor-caller + exact header-inline body
 DC_ADDRESS(0x027c9c, 0x30)
+LOC(736, 9)
 inline int army::OffsetToFront(int direction) const
     {
         if (direction >= 0 && direction <= 2)
@@ -1059,11 +1059,12 @@ inline int army::OffsetToFront(int direction) const
         return facing ? 1 : -1;
     }
 
-    // E:\gamedcs\Army.h:752 The older DC helper clears
+    // The older DC helper clears
     // expectedDamage, target, time and value; Complete's find_AI_targets
     // clears target, value, possibleTargets and time in this order, leaving
     // expectedDamage intact.
 DC_ADDRESS(0x027ccc, 0x16)
+LOC(752, 5)
 inline void army::clear_AI_values()
     {
         AI_target = NULL;
@@ -1072,71 +1073,71 @@ inline void army::clear_AI_values()
         AI_target_distance = 0;
     }
 
-    // E:\gamedcs\Army.h:760
 DC_ADDRESS(0x04c9ec, 0x20)
+LOC(760, 2)
 inline bool army::NeedToTurn(int direction) const
     {
         return direction < COMBAT_DIRECTION_COUNT && (facing == 0) != (direction >= 3);
     }
 
-    // Original: army::Is; E:\gamedcs\Army.h:765
     // Any requested attribute suffices, including a combined trait mask.
     // Native DC public ?Is@army@@QBA_NI@Z proves bool despite the debug
     // type record lowering that result to the unsigned-char primitive.
 DC_ADDRESS(0x027ce4, 0xe)
+LOC(765, 2)
 inline bool army::Is(unsigned attribute) const
     {
         return (sMonInfo.attributes & attribute) != 0;
     }
 
-    // E:\gamedcs\Army.h:770
 DC_ADDRESS(0x027cf4, 0x8)
+LOC(770, 2)
 inline long army::get_AI_expected_damage() const
     {
         return AI_expected_damage;
     }
 
-    // E:\gamedcs\Army.h:775
 DC_ADDRESS(0x027cfc, 0x8)
+LOC(775, 2)
 inline const army* army::get_AI_target() const
     {
         return AI_target;
     }
 
-    // E:\gamedcs\Army.h:780
 DC_ADDRESS(0x027d04, 0x8)
+LOC(780, 2)
 inline long army::get_AI_target_value() const
     {
         return AI_target_value;
     }
 
-    // E:\gamedcs\Army.h:785
 DC_ADDRESS(0x027d0c, 0x28)
+LOC(785, 2)
 inline long army::get_AI_target_time() const
     {
         return get_AI_target_time(GetSpeed());
     }
 
-    // E:\gamedcs\Army.h:790
 DC_ADDRESS(0x027d34, 0x8)
+LOC(790, 2)
 inline long army::get_AI_possible_targets() const
     {
         return AI_possible_targets;
     }
 
-    // E:\gamedcs\Army.h:795
 DC_ADDRESS(0x027d3c, 0x8)
+LOC(795, 2)
 inline int army::get_owning_side() const
     {
         return group;
     }
 
-    // E:\gamedcs\Army.h:800
 // DC line 803 records the condition and line 804 the first owning-side
 // call. DC's lexical scopes close the if statement before the second call,
 // so that call is a return after the if, not a conditional-expression arm.
 VA(0x00440140, 0x1F)  // anchor-callee + body identity, retail-only slot
 DC_ADDRESS(0x027d44, 0x30)
+LOC(800, 5)
 inline int army::get_controlling_side() const
     {
         if (spellInfluence[60])
@@ -1144,22 +1145,21 @@ inline int army::get_controlling_side() const
         return get_owning_side();
     }
 
-    // E:\gamedcs\Army.h:810
 DC_ADDRESS(0x04ca0c, 0x20)
+LOC(810, 2)
 inline const char* army::GetName() const
     {
         return GetArmyName(armyType, numTroops);
     }
 
-    // E:\gamedcs\Army.h:815
 DC_ADDRESS(0x04ca2c, 0x18)
+LOC(815, 2)
 inline const char* army::GetName(int count) const
     {
         return GetArmyName(armyType, count);
     }
 
     // SpellID is still represented by its retail-width int domain here.
-    // E:\gamedcs\Army.h:820
     // Dreamcast's army.obj and ai.obj call even tiny header inlines out of
     // line, yet only is_valid_caliph_spell calls get_spell_time in army.obj;
     // the is_incapacitated, can_retaliate and get_controlling_side copies
@@ -1168,28 +1168,29 @@ inline const char* army::GetName(int count) const
     // records (ai, spells, findpath, path, command, viewarmywindow) and to
     // Complete-only code.
 DC_ADDRESS(0x027d74, 0x12)
+LOC(820, 2)
 inline long army::get_spell_time(int spell) const
     {
         return spellInfluence[spell];
     }
 
-    // E:\gamedcs\Army.h:825
 DC_ADDRESS(0x042a28, 0x12)
+LOC(825, 2)
 inline TSkillMastery army::get_spell_level(int spell) const
     {
         return TSkillMastery(spell_level[spell]);
     }
 
-    // E:\gamedcs\Army.h:830
     // Native DC public ?IsActive@army@@QBA_NXZ proves the bool result.
 DC_ADDRESS(0x027d88, 0x14)
+LOC(830, 2)
 inline bool army::IsActive() const
     {
         return armyType >= 0 && numTroops > 0;
     }
 
-    // E:\gamedcs\Army.h:835
 DC_ADDRESS(0x158180, 0x20)
+LOC(835, 2)
 inline bool army::is_in_aura() const
     {
         return aura_sources.size() > 0;
@@ -1197,25 +1198,26 @@ inline bool army::is_in_aura() const
 
 VA(0x0041f380, 0x27)  // anchor-callee
 DC_ADDRESS(0x027d9c, 0x3a)
+LOC(840, 4)
 inline bool army::IsIncapacitated() const
     {
         return spellInfluence[62] || spellInfluence[70]
                || spellInfluence[74];
     }
 
-    // E:\gamedcs\Army.h:847
 DC_ADDRESS(0x027dd8, 0x44)
+LOC(847, 4)
 inline bool army::can_retaliate(const army& attacker) const
     {
         return !attacker.Is(creatureFreeAttack) && !spellInfluence[70]
                && retaliationCount > 0;
     }
 
-    // E:\gamedcs\Army.h:855
 // Complete keeps the recovered incapacity/attribute prefix but replaces
 // Dreamcast's final Psychic/Magic Elemental pair with First Aid Tent and
 // Ammo Cart.
 DC_ADDRESS(0x027e1c, 0x54)
+LOC(855, 6)
 inline bool army::cannot_attack() const
     {
         return IsIncapacitated() || Is(creatureImmobilized)
@@ -1223,29 +1225,29 @@ inline bool army::cannot_attack() const
                || armyType == eCreatureAmmoCart;
     }
 
-    // E:\gamedcs\Army.h:864
 DC_ADDRESS(0x027e70, 0x1c)
+LOC(864, 2)
 inline long army::get_adjacent_hex(long direction) const
     {
         return get_adjacent_hex(gridIndex, direction);
     }
 
-    // E:\gamedcs\Army.h:869
 DC_ADDRESS(0x04ca44, 0x1c)
+LOC(869, 2)
 inline long army::get_attack_direction(const army* enemy) const
     {
         return get_attack_direction(gridIndex, enemy);
     }
 
-    // E:\gamedcs\Army.h:875
 DC_ADDRESS(0x04ca60, 0x1c)
+LOC(875, 2)
 inline bool army::LeavesNoBody() const
     {
         return Is(creatureSummoned | creatureSacrificed);
     }
 
-    // E:\gamedcs\Army.h:881
 DC_ADDRESS(0x0872f4, 0xa)
+LOC(881, 2)
 inline bool army::is_in_area_highlight() const
     {
         return is_area_effect_target;

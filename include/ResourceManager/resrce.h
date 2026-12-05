@@ -75,16 +75,19 @@ public:
     virtual ~resource();  // slot 0
 
     DC_ADDRESS(0x0d9f94, 0x4)
+    LOC(33, 1)
     EResourceType get_resType() const { return resType; }
 
     DC_ADDRESS(0x074060, 0x6)
+    LOC(34, 1)
     const char* get_Name() const { return Name; }
 
-    // E:\gamedcs\resrce.h:36
     DC_ADDRESS(0x122af0, 0x8)
+    LOC(36, 1)
     int AddRef() { return ++ReferenceCount; }
 
     DC_ADDRESS(0x122af8, 0x10)
+    LOC(37, 1)
     int Release()
     {
         if (ReferenceCount > 0)

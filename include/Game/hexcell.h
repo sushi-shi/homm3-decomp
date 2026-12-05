@@ -110,6 +110,7 @@ public:
     // DC HexCell.h:85; inlined in UpdateGrid's union loop with
     // SLimitData::Include.
     DC_ADDRESS(0x087300, 0x44)
+    LOC(85, 2)
     SLimitData limits() const
     {
         return SLimitData(hexULX, hexULY, hexBRX, fullHexBRY);
@@ -121,6 +122,7 @@ public:
     // DoorCanBeLowered to call it. Original public ?HasArmy@hexcell@@QBA_NXZ
     // proves the bool result.
     DC_ADDRESS(0x04cc68, 0xa)
+    LOC(90, 2)
     bool HasArmy() const
     {
         return armyGroup >= 0;

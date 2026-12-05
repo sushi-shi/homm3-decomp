@@ -41,20 +41,22 @@ public:
     VA(0x0057C6D0, 0xAC)
     DC_ADDRESS(0x1473f8, 0x24)
     MAC_ADDRESS(0x005bcc, 0x4c)  // textWidget vtable slot 13 + DC header COMDAT
+    LOC(64, 1)
     virtual void SetText(const char* new_text) { Text = new_text; }
 
     // Dreamcast declares SetJustification between SetText and GetText and
     // never calls it; no native image has a body.
     void SetJustification(unsigned int justify);
 
-    // E:\gamedcs\TextWdgt.h:67, class-inline; DC emits this header helper
+    // class-inline; DC emits this header helper
     // out of line, while Complete inlines the c_str() access into its
     // callers.
     DC_ADDRESS(0x0d8d14, 0x18)
+    LOC(67, 1)
     const char* GetText() { return Text.c_str(); }
 
-    // E:\gamedcs\TextWdgt.h:78
     DC_ADDRESS(0x1652f4, 0x6)
+    LOC(78, 4)
     void SetColor(font::TColor new_color) { Color = new_color; }
 
     // Dreamcast declares SetBackColor after SetColor and never calls it, so

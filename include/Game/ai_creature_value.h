@@ -18,12 +18,14 @@ public:
 
     DC_ADDRESS(0x037e28, 0xa)
     MAC_ADDRESS(0x03c048, 0x20)
+    LOC(29, 2)
     bool operator<(const type_creature_value& arg) const
     {
         return value < arg.value;
     }
 
     DC_ADDRESS(0x037e34, 0xa)
+    LOC(35, 2)
     bool operator>(const type_creature_value& arg) const
     {
         return value > arg.value;

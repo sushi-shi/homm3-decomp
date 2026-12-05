@@ -17,8 +17,8 @@
 // bitmap24.cpp:40 initializes magic, line 42 updates d, and line 43 reads
 // its low word. Declared inline because the editors' /Ob1 Libraries build
 // still expands it in HSVToRGB.
-// Original: ftol; bitmap24.cpp:39
 DC_ADDRESS(0x0525b4, 0x62)
+LOC(39, 5)
 static inline long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
@@ -33,8 +33,8 @@ static void HSVToRGB(float h, float s, float v,
 
 VA_COMPGEN(0x0044ed20, 0x21, SCALAR_DELETING_DTOR, Bitmap24Bit)
 
-// Original: Bitmap24Bit::Bitmap24Bit; bitmap24.cpp:55
 DC_ADDRESS(0x052618, 0x54)
+LOC(55, 4)
 Bitmap24Bit::Bitmap24Bit()
     : resource(NULL, RType_null),
       m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
@@ -44,6 +44,7 @@ Bitmap24Bit::Bitmap24Bit()
 VA(0x0044ed50, 0xAA)
 DC_ADDRESS(0x05266c, 0x7a)
 MAC_ADDRESS(0x05ce9c, 0xc4)
+LOC(64, 11)
 Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
                          const unsigned char* data, int size)
     : resource(name, RType_bitmap24),
@@ -57,6 +58,7 @@ Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
 
 VA(0x0044ee00, 0xC0)
 DC_ADDRESS(0x0526e8, 0x6c)
+LOC(80, 9)
 Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
     : resource(name, RType_bitmap24),
       m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
@@ -70,14 +72,15 @@ Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
 VA(0x0044eec0, 0x22)
 DC_ADDRESS(0x052754, 0x3e)
 MAC_ADDRESS(0x05cf60, 0x70)
+LOC(94, 4)
 Bitmap24Bit::~Bitmap24Bit()
 {
     if (m_data)
         delete[] m_data;
 }
 
-// Original: Bitmap24Bit::import; bitmap24.cpp:101
 DC_ADDRESS(0x052794, 0x5a)
+LOC(101, 17)
 void Bitmap24Bit::import(int w, int h, const unsigned char* data, int size)
 {
     clear();
@@ -90,8 +93,8 @@ void Bitmap24Bit::import(int w, int h, const unsigned char* data, int size)
         memcpy(m_data, data, m_dataSize);
 }
 
-// Original: Bitmap24Bit::clear; bitmap24.cpp:123
 DC_ADDRESS(0x0527f0, 0x2a)
+LOC(123, 13)
 void Bitmap24Bit::clear()
 {
     m_width = 0;
@@ -106,6 +109,7 @@ void Bitmap24Bit::clear()
 
 VA(0x0044eef0, 0xDB)
 DC_ADDRESS(0x05281c, 0xdc)
+LOC(225, 46)
 int Bitmap24Bit::importPCXFile(const char* filename)
 {
     PcxData pdat;
@@ -140,6 +144,7 @@ int Bitmap24Bit::importPCXFile(const char* filename)
 VA(0x0044efd0, 0x37)
 DC_ADDRESS(0x0528f8, 0x70)
 MAC_ADDRESS(0x05cfd0, 0x3c)
+LOC(274, 3)
 void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
                        int dx, int dy) const
 {
@@ -147,13 +152,14 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
          dst->GetWidth(), dst->GetHeight(), dst->GetPitch());
 }
 
-// E:\gamedcs\bitmap24.cpp:280. Dreamcast proves the clipped rectangle,
+// Dreamcast proves the clipped rectangle,
 // source pointer, three channel-scale locals, nested row/pixel scopes and the
 // two GetPitch boundaries; Complete converts 24-bit to 16-bit channels.
 // Dreamcast line 342 advances both row pointers after the inner pixel loop.
 VA(0x0044f010, 0x161)
 DC_ADDRESS(0x052968, 0x13e)
 MAC_ADDRESS(0x05d00c, 0x210)  // source-order bracket + RGB mask/data flow
+LOC(280, 65)
 void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch) const
 {
@@ -211,10 +217,10 @@ unsigned int Bitmap24Bit::getSize() const
     return m_dataSize + sizeof(Bitmap24Bit);
 }
 
-// E:\gamedcs\bitmap24.cpp:349
 VA(0x0044f190, 0x5F8)
 DC_ADDRESS(0x052aa8, 0x424)
 MAC_ADDRESS(0x05d228, 0x2f8)  // source-order bracket + inlined HSV helpers
+LOC(349, 92)
 void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
                             float hue_adjust, float saturation_adjust,
                             float value_adjust)
@@ -283,9 +289,9 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
     }
 }
 
-// Original: RGBToHSV; bitmap24.cpp:446
 DC_ADDRESS(0x052ecc, 0x1b6)
 MAC_ADDRESS(0x05d520, 0x1c8)
+LOC(446, 32)
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v)
 {
@@ -323,9 +329,9 @@ static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
     }
 }
 
-// Original: HSVToRGB; bitmap24.cpp:481
 DC_ADDRESS(0x053084, 0x32c)
 MAC_ADDRESS(0x05d6e8, 0x248)
+LOC(481, 25)
 static void HSVToRGB(float h, float s, float v,
                      unsigned int* r, unsigned int* g, unsigned int* b)
 {

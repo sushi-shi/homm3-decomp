@@ -21,12 +21,12 @@
 // The shared includes.h limit wrapper passes copies to t_limit before
 // center selects an operand address and loads the coordinate.
 
-// E:\gamedcs\quicktownwindow.cpp:39
 // DC 0x117fda loads HasBuilding into r11 for all seven hall, silo and fort
 // tests. The capitol test is represented by IsCapitol's nested call.
 VA(0x00530120, 0x67D)
 DC_ADDRESS(0x117e48, 0x570)
 MAC_ADDRESS(0x14be1c, 0xa90)  // townqvbk/itpt literals + town helpers
+LOC(39, 101)
 TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
                  SAVEBACK | DROP_SHADOW)
@@ -140,6 +140,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 VA(0x005307d0, 0x145)
 DC_ADDRESS(0x1183b8, 0x10c)
 MAC_ADDRESS(0x14c8ac, 0x234)
+LOC(149, 12)
 TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
                                    TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, 188, 182,
@@ -163,6 +164,7 @@ VA_COMPGEN(0x005307a0, 0x21, SCALAR_DELETING_DTOR, TQuickTownWindow)
 VA(0x00530920, 0x6B)
 DC_ADDRESS(0x1184c4, 0xa0)
 MAC_ADDRESS(0x14cae0, 0xac)
+LOC(170, 3)
 TQuickTownWindow::~TQuickTownWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -177,6 +179,7 @@ TQuickTownWindow::~TQuickTownWindow()
 VA(0x00530990, 0x303)
 DC_ADDRESS(0x118564, 0x22e)
 MAC_ADDRESS(0x14cb8c, 0x340)
+LOC(177, 73)
 void TQuickTownWindow::initialize_army_display(
     const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
 {
@@ -236,6 +239,7 @@ void TQuickTownWindow::initialize_army_display(
 VA(0x00530ca0, 0x84)
 DC_ADDRESS(0x118794, 0x64)
 MAC_ADDRESS(0x14cecc, 0xe4)
+LOC(254, 4)
 void TQuickTownWindow::center(long new_x, long new_y)
 {
     x = limit(width / 2, new_x,
@@ -247,6 +251,7 @@ void TQuickTownWindow::center(long new_x, long new_y)
 VA(0x00530d30, 0xD)
 DC_ADDRESS(0x1187f8, 0x50)
 MAC_ADDRESS(0x14cfb0, 0x2c)
+LOC(260, 3)
 void TQuickTownWindow::QuickWindowWait()
 {
     gpWindowManager->DoQuickView(this);

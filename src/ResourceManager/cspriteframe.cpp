@@ -37,8 +37,8 @@ VA_COMPGEN_AT(h3ccmped, 0x0044b280, 0xb, STATIC_CTOR, kGeneralRLEMaxRunLength)
 // logical cell-division shifts retained by the editor renderers.
 static const unsigned int kCellWidth = 32;
 
-// Original: CSpriteFrame::CSpriteFrame; cspriteframe.cpp:67
 DC_ADDRESS(0x074600, 0x64)
+LOC(67, 3)
 CSpriteFrame::CSpriteFrame()
     : resource(NULL, RType_null),
       DataSize(0), ImageSize(0), EncodingMethod(eEncodeRaw),
@@ -50,6 +50,7 @@ CSpriteFrame::CSpriteFrame()
 VA(0x0047c2b0, 0xa7)
 DC_ADDRESS(0x074664, 0xaa)
 MAC_ADDRESS(0x08b24c, 0xc8)
+LOC(76, 47)
 CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
                            unsigned char* data, int csize,
                            TEncodingMethod encoding)
@@ -68,6 +69,7 @@ CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
 VA(0x0047c360, 0xc9)
 DC_ADDRESS(0x074710, 0xba)
 MAC_ADDRESS(0x08b314, 0xd4)
+LOC(130, 51)
 CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
                            unsigned char* data, int csize,
                            TEncodingMethod encoding,
@@ -85,8 +87,8 @@ CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
         memcpy(map, data, DataSize);
 }
 
-// Original: CSpriteFrame::CSpriteFrame; cspriteframe.cpp:188
 DC_ADDRESS(0x0747cc, 0x6e)
+LOC(188, 11)
 CSpriteFrame::CSpriteFrame(const char* name, bool cropped)
     : resource(name, RType_sprite),
       DataSize(0), ImageSize(0), EncodingMethod(eEncodeRaw),
@@ -104,16 +106,17 @@ VA_COMPGEN(0x0047c280, 0x21, SCALAR_DELETING_DTOR, CSpriteFrame)
 VA(0x0047c430, 0x22)
 DC_ADDRESS(0x07483c, 0x6e)
 MAC_ADDRESS(0x08b3e8, 0x70)  // vtable 0x63d6bc + resource::~resource
+LOC(202, 11)
 CSpriteFrame::~CSpriteFrame()
 {
     if (map)
         delete[] map;
 }
 
-// Original: CSpriteFrame::clear; cspriteframe.cpp:217
 // Complete removes the DC DirectDraw surface tail. As in its retained
 // destructor, the remaining map is always an owned byte allocation.
 DC_ADDRESS(0x0748ac, 0x6a)
+LOC(217, 25)
 void CSpriteFrame::clear()
 {
     Width = 0;
@@ -135,6 +138,7 @@ void CSpriteFrame::clear()
 VA(0x0047c460, 0xF7)
 DC_ADDRESS(0x074918, 0xfe)
 MAC_ADDRESS(0x08b458, 0x2ac)
+LOC(245, 34)
 void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
                                   unsigned bmask)
 {
@@ -160,11 +164,11 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
         | (((1 << bBits) - 1) / 4);
 }
 
-// Original: CSpriteFrame::importPCXFile; cspriteframe.cpp:283
 // The ordinary file importer shares Complete's retained Victor PCX ABI with
 // Bitmap816::importPCXFile. DC's DirectDraw surface descriptor is absent from
 // the Complete frame layout; its owned byte buffer remains.
 DC_ADDRESS(0x074a18, 0xdc)
+LOC(283, 80)
 int CSpriteFrame::importPCXFile(const char* filename)
 {
     PcxData pdat;
@@ -196,8 +200,8 @@ int CSpriteFrame::importPCXFile(const char* filename)
     return 0;
 }
 
-// Original: CSpriteFrame::importCroppedPCXFile; cspriteframe.cpp:368
 DC_ADDRESS(0x074af4, 0x26a)
+LOC(368, 170)
 int CSpriteFrame::importCroppedPCXFile(const char* filename)
 {
     PcxData pdat;
@@ -291,9 +295,9 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     return 0;
 }
 
-// Original: CSpriteFrame::GetPixel; cspriteframe.cpp:542
 // Row directories use the same dword/word formats as the retained renderers.
 DC_ADDRESS(0x074d60, 0x16a)
+LOC(542, 97)
 unsigned char CSpriteFrame::GetPixel(int x, int y) const
 {
     x -= CroppedX;
@@ -382,9 +386,9 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
     return pixel;
 }
 
-// Original: CSpriteFrame::Crop; cspriteframe.cpp:645
 // This editing operation accepts the raw map and retains the full-image stride.
 DC_ADDRESS(0x074ecc, 0x1c6)
+LOC(645, 118)
 int CSpriteFrame::Crop()
 {
     int x;
@@ -462,8 +466,8 @@ int CSpriteFrame::Crop()
     return 0;
 }
 
-// Original: CSpriteFrame::Encode; cspriteframe.cpp:768
 DC_ADDRESS(0x075094, 0x44)
+LOC(768, 21)
 void CSpriteFrame::Encode(TEncodingMethod method)
 {
     assert(EncodingMethod == eEncodeRaw);
@@ -476,8 +480,8 @@ void CSpriteFrame::Encode(TEncodingMethod method)
     }
 }
 
-// Original: CSpriteFrame::EncodeGeneral; cspriteframe.cpp:791
 DC_ADDRESS(0x0750d8, 0x1b2)
+LOC(791, 101)
 void CSpriteFrame::EncodeGeneral()
 {
     typedef unsigned int TOffset;
@@ -555,8 +559,8 @@ void CSpriteFrame::EncodeGeneral()
     EncodingMethod = eEncodeGeneralRLE;
 }
 
-// Original: CSpriteFrame::EncodeTileset; cspriteframe.cpp:894
 DC_ADDRESS(0x07528c, 0x1b2)
+LOC(894, 116)
 void CSpriteFrame::EncodeTileset()
 {
     typedef unsigned short TOffset;
@@ -641,8 +645,8 @@ void CSpriteFrame::EncodeTileset()
     }
 }
 
-// Original: CSpriteFrame::EncodeAdvObj; cspriteframe.cpp:1012
 DC_ADDRESS(0x075440, 0x3d0)
+LOC(1012, 250)
 void CSpriteFrame::EncodeAdvObj()
 {
     typedef unsigned short TOffset;
@@ -826,6 +830,7 @@ unsigned int CSpriteFrame::getSize() const
 // `width - (x + w)` and form the cropped limits as origin plus extent;
 // VC6 emits the same bytes for either spelling.
 DC_ADDRESS(0x079294, 0x184)
+LOC(1265, 89)
 inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
                                int& dx, int& dy, int dw, int dh,
                                bool bHFlip,
@@ -892,7 +897,6 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
     sy -= CroppedY;
 }
 
-// E:\gamedcs\cspriteframe.cpp:1357
 // General-RLE lines begin with a dword offset table.  Each line then contains
 // (code,count-minus-one) runs; code 255 denotes a literal byte string, while
 // other codes denote a repeated palette index.  Raw/tile and adventure-object
@@ -907,6 +911,7 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
 VA(0x0047c570, 0x465)
 DC_ADDRESS(0x075810, 0x310)
 MAC_ADDRESS(0x08b710, 0x430)  // unique PC/DC renderer identity; retail byte verdict
+LOC(1357, 196)
 void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
                         int dpitch, TPalette16& pal, bool hflip,
@@ -1074,6 +1079,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 VA(0x0047c9e0, 0x6BC)
 DC_ADDRESS(0x075b20, 0x540)
 MAC_ADDRESS(0x08bb40, 0x6f4)  // unique PC/DC renderer identity; retail byte verdict
+LOC(1878, 353)
 void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                                     unsigned short* dst, int dx, int dy,
                                     int dw, int dh, int dpitch,
@@ -1341,7 +1347,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:2234.  Adventure-object rows are divided into
+// Adventure-object rows are divided into
 // 32-pixel cells.  Each cell has a word offset into map and contains packed
 // (three-bit control, five-bit count-minus-one) runs.  Control seven carries
 // literal palette indexes; control five optionally draws the caller's flag
@@ -1352,6 +1358,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
 VA(0x0047d0a0, 0x44B)
 DC_ADDRESS(0x076060, 0x324)
 MAC_ADDRESS(0x08c234, 0x460) // retail packed-cell decoder + DC source identity
+LOC(2234, 207)
 void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                                   unsigned short* dst, int dx, int dy, int dw,
                                   int dh, int dpitch, TPalette16& pal,
@@ -1543,6 +1550,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
 VA(0x0047d4f0, 0x43C)
 DC_ADDRESS(0x076384, 0x302)
 MAC_ADDRESS(0x08c694, 0x450)  // anchor-caller (DrawSpellEffect 0x47efca) + DC source identity
+LOC(2444, 198)
 void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                                            unsigned short* dst, int dx, int dy,
                                            int dw, int dh, int dpitch,
@@ -1736,6 +1744,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 VA(0x0047d930, 0x40F)
 DC_ADDRESS(0x076688, 0x2fe)
 MAC_ADDRESS(0x08cae4, 0x440)  // anchor-callee (CSprite::DrawAdvObjShadow/DrawHeroShadow) + DC source identity
+LOC(2645, 208)
 void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                                         unsigned short* dst, int dx, int dy,
                                         int dw, int dh, int dpitch,
@@ -1930,6 +1939,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
 VA(0x0047dd40, 0xAD8)
 DC_ADDRESS(0x076988, 0x762)
 MAC_ADDRESS(0x08cf24, 0x834) // retail raw/tileset decoder + DC source identity
+LOC(2856, 506)
 void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                             int dx, int dy, int dw, int dh, int dpitch,
                             TPalette16& pal, bool hFlipped,
@@ -2384,6 +2394,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 VA(0x0047e820, 0x740)
 DC_ADDRESS(0x0770ec, 0x576)
 MAC_ADDRESS(0x08d758, 0x7a0)  // anchor-callee (CSprite::DrawTileShadow/DrawShroudTile) + DC source identity
+LOC(3365, 408)
 void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                                   unsigned short* dst, int dx, int dy, int dw,
                                   int dh, int dpitch, TPalette16& pal,
@@ -2745,6 +2756,7 @@ void CSpriteFrame::DrawCombatHero(int sx, int sy, int sw, int sh,
 VA(0x0047ef60, 0x47C)
 DC_ADDRESS(0x077664, 0x338)
 MAC_ADDRESS(0x08def8, 0x44c)  // anchor-callee (CSprite::DrawSpellEffect) + DC source identity
+LOC(3776, 170)
 void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                                    unsigned short* dst, int dx, int dy, int dw,
                                    int dh, int dpitch, TPalette16& pal,
@@ -2891,8 +2903,8 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     }
 }
 
-// Original: CSpriteFrame::ClipScaled50; cspriteframe.cpp:3949
 DC_ADDRESS(0x07799c, 0x1d0)
+LOC(3949, 103)
 void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
                                     int& dx, int& dy, int dw, int dh,
                                     bool bHFlip, bool bVFlip) const
@@ -2966,8 +2978,8 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
 // Loki's row/packet model with DC's typed pixel-row cursor, unsigned cell
 // division, separate packet reads and a byte skip flag; the tail tests are
 // positive (`count > 0`) where Loki writes `count != 0`.
-// Original: CSpriteFrame::DrawAdvObjWithFlagScaled50; cspriteframe.cpp:4054
 DC_ADDRESS(0x077b6c, 0x1ea)
+LOC(4054, 129)
 void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
                                               unsigned short* dst, int dx, int dy,
                                               int dw, int dh, int dpitch,
@@ -3080,8 +3092,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
 // storage is four-aligned, while the current local-static allocation places
 // the ushort at 2 mod 4.
 // Preserve the proven mask type and encoder statics (the game layout agrees).
-// Original: CSpriteFrame::DrawAdvObjShadowScaled50; cspriteframe.cpp:4187
 DC_ADDRESS(0x077d58, 0x240)
+LOC(4187, 140)
 void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                                             unsigned short* dst, int dx, int dy,
                                             int dw, int dh, int dpitch,
@@ -3201,8 +3213,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
 
 // Loki's row/RLE cursors and four flip branches, with byte skip flags and
 // positive tail tests (Loki writes `count != 0`).
-// Original: CSpriteFrame::DrawTileScaled50; cspriteframe.cpp:4330
 DC_ADDRESS(0x077f98, 0x606)
+LOC(4330, 469)
 void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                                     unsigned short* dst, int dx, int dy,
                                     int dw, int dh, int dpitch,
@@ -3571,8 +3583,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
     }
 }
 
-// Original: CSpriteFrame::ClipScaled25; cspriteframe.cpp:4802
 DC_ADDRESS(0x0785a0, 0x1d4)
+LOC(4802, 103)
 void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
                                     int& dx, int& dy, int dw, int dh,
                                     bool bHFlip, bool bVFlip) const
@@ -3648,8 +3660,8 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
 // `count != 0` and `(count & 3) ? ...`. DC 5118..5119 record the remainder
 // and its four-complement select on consecutive lines; Loki's single
 // conditional statement is kept.
-// Original: CSpriteFrame::DrawAdvObjWithFlagScaled25; cspriteframe.cpp:4907
 DC_ADDRESS(0x078774, 0x208)
+LOC(4907, 143)
 void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                                               unsigned short* dst, int dx, int dy,
                                               int dw, int dh, int dpitch,
@@ -3776,8 +3788,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
 // require. Residual (99.96%): as in the half-size shadow pass, only two
 // div4mask AND widths differ because existing local-static storage is
 // ordered differently.
-// Original: CSpriteFrame::DrawAdvObjShadowScaled25; cspriteframe.cpp:5054
 DC_ADDRESS(0x07897c, 0x262)
+LOC(5054, 144)
 void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                                             unsigned short* dst, int dx, int dy,
                                             int dw, int dh, int dpitch,
@@ -3905,8 +3917,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
 
 // Loki's row/packet model with positive count/remainder tests (Loki writes
 // `!= 0`).
-// Original: CSpriteFrame::DrawTileScaled25; cspriteframe.cpp:5201
 DC_ADDRESS(0x078be0, 0x67e)
+LOC(5201, 517)
 void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                                     unsigned short* dst, int dx, int dy,
                                     int dw, int dh, int dpitch,

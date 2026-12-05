@@ -247,7 +247,7 @@ const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
 static inline void InitializeArtifactTraits(int id,
     const TSpreadsheetResource::TStringVector& resource);
 
-// E:\gamedcs\artifact.cpp:56 Complete requires 146 rows,
+// Complete requires 146 rows,
 // packs names/descriptions into one owned buffer, derives the slot classes,
 // applies disabled/spell/combination metadata, and loads 19 slot names.
 //
@@ -302,6 +302,7 @@ VA_AT(h3ccmped, 0x004028d0, 0x5f7)
 VA(0x0044cd50, 0x5E8)
 DC_ADDRESS(0x04fec0, 0x126)
 MAC_ADDRESS(0x05a70c, 0x7ec)  // anchor-strings/caller
+LOC(56, 53)
 bool InitializeArtifactTraitsTable()
 {
     {
@@ -430,6 +431,7 @@ bool InitializeArtifactTraitsTable()
 // DC 0x050058 proves the ordinary static two-argument row parser; the
 // pooled string copies and added default fields remain owned by the caller.
 DC_ADDRESS(0x050058, 0x7ba)
+LOC(112, 63)
 static inline void InitializeArtifactTraits(int id,
     const TSpreadsheetResource::TStringVector& resource)
 {

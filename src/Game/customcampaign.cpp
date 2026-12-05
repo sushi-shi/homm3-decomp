@@ -205,12 +205,12 @@ int TStreamBufFile::write(const void* data, int size)
     return m_buffer->sputn(static_cast<const char*>(data), size);
 }
 
-// Original: hero_power; game.cpp:3275
 // The primary-total plus 28 secondary-skill sum moved with campaign hero
 // sorting into this TU.
 VA(0x00483f50, 0x26)
 DC_ADDRESS(0x0a8ba0, 0xcc)
 MAC_ADDRESS(0x091c5c, 0xdc)
+LOC(3275, 11)  // game.cpp
 int hero_power(hero* this_hero)
 {
     int primary = this_hero->get_primary_skill_total();
@@ -1295,6 +1295,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
 VA(0x00486440, 0x145)
 DC_ADDRESS(0x07d22c, 0x148)
 MAC_ADDRESS(0x0944d8, 0x170)  // ; MAC_ABSTRACTION_FROM(tokens1:fb3d7c91633f,15.4891): canonical getCrossoverHeroes owns both indexed pool queries; private pool storage, availability writes and rehome helper calls are preserved.
+LOC(147, 49)
 void SCampaign::DoPreLoadCustomization()
 {
     unsigned int poolIndex;
@@ -2097,6 +2098,7 @@ TCampaignBrief::CampaignHeaderStruct::CampaignHeaderStruct(
 VA(0x004886a0, 0x132)
 DC_ADDRESS(0x05ade8, 0x28)
 MAC_ADDRESS(0x096a68, 0x94)  // retained body and cross-TU callers
+LOC(192, 1)  // campaignbrief.cpp
 TCampaignBrief::CampaignHeaderStruct::~CampaignHeaderStruct()
 {
     clearScenarios();
@@ -2655,6 +2657,7 @@ void CampaignScenarioInfo::write(TAbstractFile* outfile) const
 VA(0x00489500, 0x88)
 DC_ADDRESS(0x0bcd90, 0x70)
 MAC_ADDRESS(0x098064, 0xe8)
+LOC(199, 6)  // CustomCampaign.h
 SCampaign::SCampaign()
 {
     bIsCheater = 0;
@@ -2691,6 +2694,7 @@ void SCampaign::selectCampaign(int campaignIndex, const char* filename)
 VA(0x004897d0, 0x43)
 DC_ADDRESS(0x0e6ef8, 0x3a)
 MAC_ADDRESS(0x098448, 0x3c)
+LOC(212, 10)  // CustomCampaign.h
 bool SCampaign::CampaignComplete()
 {
     for (unsigned int i = 0; i < m_mapScores.size(); ++i) {
@@ -3249,6 +3253,7 @@ VA_COMPGEN(0x0054D330, 0x246, VECTOR_INSERT, type_artifact)
 VA(0x0048b200, 0x80)
 DC_ADDRESS(0x07d374, 0x4a)
 MAC_ADDRESS(0x0999c0, 0x74)
+LOC(198, 8)
 int SCampaign::get_score() const
 {
     int totalScore = 0;
@@ -3269,6 +3274,7 @@ int SCampaign::get_score() const
 VA(0x0048b280, 0x57)
 DC_ADDRESS(0x07d3c0, 0x60)
 MAC_ADDRESS(0x099a34, 0x44)
+LOC(209, 8)
 int SCampaign::get_total_time() const
 {
     int totalTime = 0;

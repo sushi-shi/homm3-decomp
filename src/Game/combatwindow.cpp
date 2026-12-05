@@ -28,13 +28,13 @@
 // the corresponding compiland-local pointer at 0x1bf12c.
 DATA(0x00695000) static TCombatWindow* g_combatWindow;
 
-// E:\gamedcs\combatwindow.cpp:42
 // DC records only the TCheatCode local, and DC line93 records text-resource
 // indexing followed by string assignment; the shared markGameAsCheated
 // operation follows the assignment.
 VA(0x00472010, 0x1C0)
 DC_ADDRESS(0x069638, 0x218)
 MAC_ADDRESS(0x07fef4, 0x198)  // anchor-caller SendChat + three cheat arms
+LOC(42, 59)
 void CheckCombatCheatCode(std::string& chatString)
 {
     // Every cheat code is its own array in source order (the combat copies
@@ -79,6 +79,7 @@ void CheckCombatCheatCode(std::string& chatString)
 // Inlined into TCombatWindow. The canonical CGameChatEdit base owns the
 // +0x70 clear.
 DC_ADDRESS(0x06a3ec, 0x98)
+LOC(139, 2)
 CCombatChatEdit::CCombatChatEdit(
     int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     font::TColor color, font::EJustify justification, char* backgroundIcon,
@@ -93,6 +94,7 @@ CCombatChatEdit::CCombatChatEdit(
 VA(0x004721d0, 0x42A)
 DC_ADDRESS(0x069850, 0x2dc)
 MAC_ADDRESS(0x08008c, 0x52c)
+LOC(221, 58)
 TCombatWindow::TCombatWindow(unsigned char do_placement)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                  BACKDROP)
@@ -153,6 +155,7 @@ TCombatWindow::TCombatWindow(unsigned char do_placement)
 VA(0x00472600, 0xA5)
 DC_ADDRESS(0x06a484, 0x4)
 MAC_ADDRESS(0x08146c, 0x118)
+LOC(143, 24)
 int CCombatChatEdit::OnKeyPress(message* msg)
 {
     if (activated)
@@ -171,10 +174,10 @@ int CCombatChatEdit::OnKeyPress(message* msg)
     return 0;
 }
 
-// E:\gamedcs\combatwindow.cpp:171
 VA(0x004726b0, 0x131)
 DC_ADDRESS(0x06a488, 0xb8)
 MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
+LOC(171, 20)
 void CCombatChatEdit::SendChat(const char* sChat, int toWho)
 {
     std::string chatString(sChat);
@@ -193,6 +196,7 @@ void CCombatChatEdit::SendChat(const char* sChat, int toWho)
 VA(0x004727f0, 0x5E)
 DC_ADDRESS(0x06a540, 0x50)
 MAC_ADDRESS(0x081634, 0x78)
+LOC(193, 11)
 int CCombatChatEdit::OnEscape(message msg)
 {
     activated = 0;
@@ -207,6 +211,7 @@ int CCombatChatEdit::OnEscape(message msg)
 VA(0x00472850, 0x3D)
 DC_ADDRESS(0x06a590, 0x4c)
 MAC_ADDRESS(0x0816ac, 0x78)
+LOC(207, 7)
 void CCombatChatEdit::UpdateScreen()
 {
     if (activated) {
@@ -225,6 +230,7 @@ VA_COMPGEN(0x004728a0, 0x21, SCALAR_DELETING_DTOR, TCombatWindow)
 VA(0x004728d0, 0x2A)
 DC_ADDRESS(0x069b2c, 0x40)
 MAC_ADDRESS(0x08063c, 0x6c)
+LOC(281, 9)
 void TCombatWindow::Close(unsigned char update)
 {
     if (m_controlSubWindow) {
@@ -237,6 +243,7 @@ void TCombatWindow::Close(unsigned char update)
 VA(0x00472900, 0x14E)
 DC_ADDRESS(0x069b6c, 0x104)
 MAC_ADDRESS(0x0806a8, 0x1ec)
+LOC(293, 21)
 TCombatWindow::~TCombatWindow()
 {
     if (m_controlSubWindow)
@@ -263,6 +270,7 @@ TCombatWindow::~TCombatWindow()
 // The two scroll arrows deliberately share help row 5.
 DC_ADDRESS(0x069c70, 0x6a)
 MAC_ADDRESS(0x080894, 0xe0)
+LOC(322, 25)
 inline int TCombatWindow::convertID2HelpID(int id)
 {
     if (id < 0)
@@ -289,6 +297,7 @@ inline int TCombatWindow::convertID2HelpID(int id)
 VA(0x00472a50, 0x124)
 DC_ADDRESS(0x069cdc, 0x7e)
 MAC_ADDRESS(0x080974, 0xb4)
+LOC(356, 19)
 bool TCombatWindow::ProcessRightSelect(const message& msg)
 {
     int helpID = convertID2HelpID(msg.codeY);
@@ -310,6 +319,7 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
 // editor's +0x6d focus byte prove the two member types.
 DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
+LOC(382, 9)
 inline void TCombatWindow::set_rollover(const char* new_text)
 {
     if (m_controlSubWindow && !m_chatEdit->focus)
@@ -319,6 +329,7 @@ inline void TCombatWindow::set_rollover(const char* new_text)
 VA(0x00472b80, 0x67)
 DC_ADDRESS(0x069da8, 0x56)
 MAC_ADDRESS(0x080a74, 0x68)
+LOC(393, 15)
 void TCombatWindow::handle_widget_hover(widget* current_widget)
 {
     const char* newText = current_widget->get_help_text();
@@ -337,6 +348,7 @@ void TCombatWindow::handle_widget_hover(widget* current_widget)
 VA(0x00472bf0, 0x36)
 DC_ADDRESS(0x069e00, 0x3a)
 MAC_ADDRESS(0x080adc, 0x6c)
+LOC(417, 9)
 void TCombatWindow::ClearCombatMessages()
 {
     if (m_combatMessageCount
@@ -350,6 +362,7 @@ void TCombatWindow::ClearCombatMessages()
 VA(0x00472c30, 0x173)
 DC_ADDRESS(0x069e3c, 0xe8)
 MAC_ADDRESS(0x080b48, 0x110)
+LOC(431, 20)
 void TCombatWindow::show_messages(long start)
 {
     if (start < m_combatMessages.size()) {
@@ -371,6 +384,7 @@ void TCombatWindow::show_messages(long start)
 VA(0x00472db0, 0x40)
 DC_ADDRESS(0x069f24, 0x46)
 MAC_ADDRESS(0x080c58, 0x58)
+LOC(456, 14)
 void TCombatWindow::scroll_rollover(long delta)
 {
     if (m_controlSubWindow) {
@@ -388,6 +402,7 @@ void TCombatWindow::scroll_rollover(long delta)
 VA(0x00472df0, 0x50)
 DC_ADDRESS(0x069f6c, 0x26)
 MAC_ADDRESS(0x080cb0, 0x4c)
+LOC(475, 8)
 int TCombatWindow::scroll_up(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -401,6 +416,7 @@ int TCombatWindow::scroll_up(message& msg)
 VA(0x00472e40, 0x50)
 DC_ADDRESS(0x069f94, 0x26)
 MAC_ADDRESS(0x080cfc, 0x4c)
+LOC(491, 8)
 int TCombatWindow::scroll_down(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -414,6 +430,7 @@ int TCombatWindow::scroll_down(message& msg)
 VA(0x00472e90, 0x35E)
 DC_ADDRESS(0x069fbc, 0x242)
 MAC_ADDRESS(0x080d48, 0x400)
+LOC(508, 67)
 void TCombatWindow::combat_message(const char* new_text,
                                    bool keep, bool priority)
 {
@@ -465,6 +482,7 @@ void TCombatWindow::combat_message(const char* new_text,
 VA(0x004731f0, 0x99)
 DC_ADDRESS(0x06a200, 0x62)
 MAC_ADDRESS(0x081148, 0xc0)
+LOC(583, 12)
 void TCombatWindow::EndPlacementPhase()
 {
     if (m_controlSubWindow) {
@@ -479,6 +497,7 @@ void TCombatWindow::EndPlacementPhase()
 VA(0x00473290, 0x52)
 DC_ADDRESS(0x06a264, 0x5c)
 MAC_ADDRESS(0x081208, 0x8c)
+LOC(603, 10)
 void TCombatWindow::DrawChatText(unsigned char update)
 {
     if (m_chatWidget) {
@@ -492,9 +511,9 @@ void TCombatWindow::DrawChatText(unsigned char update)
     }
 }
 
-// Original: TCombatWindow::DrawChatEdit; combatwindow.cpp:615
 DC_ADDRESS(0x06a2c0, 0x50)
 MAC_ADDRESS(0x081294, 0x84)
+LOC(615, 11)
 void TCombatWindow::DrawChatEdit(unsigned char update)
 {
     if (m_chatEdit && m_chatEdit->focus) {
@@ -510,16 +529,18 @@ void TCombatWindow::DrawChatEdit(unsigned char update)
 VA(0x004732f0, 0x59)
 DC_ADDRESS(0x06a3c0, 0x28)
 MAC_ADDRESS(0x0813b0, 0x44)
+LOC(652, 4)
 void TCombatWindow::DrawWindow(bool update, int low, int high)
 {
     heroWindow::DrawWindow(update, low, high);
     DrawChatEdit(update);
 }
 
-// E:\gamedcs\combatwindow.cpp:633..649. Original name: OnChatActivate.
+// Original name: OnChatActivate.
 // DC calls this ordinary member from SendChat:189 and OnEscape:201; inlined.
 DC_ADDRESS(0x06a310, 0xb0)
 MAC_ADDRESS(0x081318, 0x98)
+LOC(633, 17)
 void TCombatWindow::OnChatActivate(unsigned char active)
 {
     if (!active) {

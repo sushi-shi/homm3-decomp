@@ -118,15 +118,19 @@ public:
     // CSpriteFrame.h:87-90. DC emits standalone copies; inlined in the
     // consumers.
     DC_ADDRESS(0x04cb90, 0x4)
+    LOC(87, 1)
     int GetCroppedWidth() const { return CroppedWidth; }
 
     DC_ADDRESS(0x08734c, 0x4)
+    LOC(88, 1)
     int GetCroppedHeight() const { return CroppedHeight; }
 
     DC_ADDRESS(0x04cb94, 0x4)
+    LOC(89, 1)
     int GetCroppedX() const { return CroppedX; }
 
     DC_ADDRESS(0x04cb98, 0x4)
+    LOC(90, 1)
     int GetCroppedY() const { return CroppedY; }
 
     // @dc-declaration-only: 0x1799
@@ -138,6 +142,7 @@ public:
     // CSpriteFrame.h:147-148. Dreamcast emits this header wrapper as a
     // standalone function; inlined.
     DC_ADDRESS(0x074068, 0x68)
+    LOC(147, 3)
     void DrawCreature(int sx, int sy, int sw, int sh,
                       unsigned short* dst, int dx, int dy, int dw, int dh,
                       int dpitch, TPalette16& pal, bool hflip,
@@ -147,8 +152,8 @@ public:
                          pal, hflip, outcolor, false);
     }
 
-    // Original: CSpriteFrame::DrawCreatureAlpha; CSpriteFrame.h:152
     DC_ADDRESS(0x0740d0, 0x68)
+    LOC(152, 3)
     void DrawCreatureAlpha(int sx, int sy, int sw, int sh,
                            unsigned short* dst, int dx, int dy, int dw, int dh,
                            int dpitch, TPalette16& pal, bool hflip,
@@ -161,6 +166,7 @@ public:
     // DC CSpriteFrame.h:157..179 records each public forwarding boundary.
     // Inlined in CSprite's draw members, which call the private impls.
     DC_ADDRESS(0x074138, 0x60)
+    LOC(157, 3)
     void DrawAdvObj(int sx, int sy, int sw, int sh, unsigned short* dst,
                  int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
     {
@@ -168,6 +174,7 @@ public:
     }
 
     DC_ADDRESS(0x074198, 0x64)
+    LOC(162, 3)
     void DrawAdvObjWithFlag(int sx, int sy, int sw, int sh, unsigned short* dst,
                  int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, unsigned short flagcolor, bool hflip) const
     {
@@ -180,6 +187,7 @@ public:
                                  bool hflip) const;
 
     DC_ADDRESS(0x0741fc, 0x5c)
+    LOC(167, 3)
     void DrawAdvObjShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
                  int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
     {
@@ -195,6 +203,7 @@ public:
                         bool vFlipped) const;
 
     DC_ADDRESS(0x074258, 0x60)
+    LOC(172, 3)
     void DrawHero(int sx, int sy, int sw, int sh, unsigned short* dst,
                  int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
     {
@@ -202,6 +211,7 @@ public:
     }
 
     DC_ADDRESS(0x0742b8, 0x5c)
+    LOC(177, 3)
     void DrawHeroShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
                  int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
     {
@@ -212,9 +222,9 @@ public:
                          int dpitch, TPalette16& pal, bool hflip,
                          bool alpha) const;
 
-    // Original: CSpriteFrame::DrawPointer; CSpriteFrame.h:182
     // Inlined in CSprite::DrawPointer.
     DC_ADDRESS(0x074314, 0x68)
+    LOC(182, 3)
     void DrawPointer(unsigned short* dst, int dx, int dy, int dw, int dh,
                      int dpitch, TPalette16& pal, bool hflip) const
     {
@@ -222,8 +232,8 @@ public:
              pal, hflip, true);
     }
 
-    // Original: CSpriteFrame::DrawInterface; CSpriteFrame.h:187
     DC_ADDRESS(0x07437c, 0x60)
+    LOC(187, 3)
     void DrawInterface(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch,
                        TPalette16& pal, bool hflip) const
@@ -231,10 +241,10 @@ public:
         Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, true);
     }
 
-    // Original: CSpriteFrame::DrawShroudTile; CSpriteFrame.h:192
     // The original public ends in _N2: both flip parameters are bool.
     // Its palette/frame parameter lifetimes span both calls.
     DC_ADDRESS(0x0743dc, 0xa8)
+    LOC(192, 4)
     void DrawShroudTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
                         TPalette16& pal, bool hFlipped,
@@ -248,6 +258,7 @@ public:
     // DrawSpellEffect calls it at DC line 3792; inlined there, calling
     // DrawAdvObjWithFlagAlpha with flagcolor=0.
     DC_ADDRESS(0x074484, 0x60)
+    LOC(198, 3)
     void DrawHeroAlpha(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch,
                        TPalette16& pal, bool hflip) const

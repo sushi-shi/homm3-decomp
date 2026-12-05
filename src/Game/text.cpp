@@ -367,14 +367,14 @@ const char* NewLoadSaveText[3];
 // These checks have empty release bodies in the DC image. The named calls
 // in the help/array initializers preserve their source boundaries and labels;
 // the checker body itself has no recovered debug behavior.
-// Original: CheckTextResource; text.cpp:49
 DC_ADDRESS(0x160ff4, 0x4)
+LOC(49, 25)
 static void CheckTextResource(const TTextResource&, int, const char*)
 {
 }
 
-// Original: CheckSpreadsheetResource; text.cpp:86
 DC_ADDRESS(0x160ff8, 0x4)
+LOC(86, 25)
 static void CheckSpreadsheetResource(const TSpreadsheetResource&, int, int,
                                      const char*)
 {
@@ -383,6 +383,7 @@ static void CheckSpreadsheetResource(const TSpreadsheetResource&, int, int,
 VA(0x005b90f0, 0x19)
 DC_ADDRESS(0x160ffc, 0x20)
 MAC_ADDRESS(0x1ad3c0, 0x44)
+LOC(116, 3)
 bool InitializeGeneralText()
 {
     GameText = ResourceManager::GetText(
@@ -393,6 +394,7 @@ bool InitializeGeneralText()
 VA(0x005b9110, 0x3d)
 DC_ADDRESS(0x16101c, 0x4c)
 MAC_ADDRESS(0x1ad404, 0xa4)
+LOC(125, 12)
 bool InitializeCustomCampaignText()
 {
     custom_camp_text = ResourceManager::GetText(
@@ -407,6 +409,7 @@ bool InitializeCustomCampaignText()
 VA(0x005b9150, 0x30)
 DC_ADDRESS(0x161068, 0xa4)
 MAC_ADDRESS(0x1ad4a8, 0xa0)
+LOC(143, 12)
 bool InitializeMineEventText()
 {
     mine_event_text = ResourceManager::GetText(
@@ -421,6 +424,7 @@ bool InitializeMineEventText()
 VA(0x005b9180, 0x43)
 DC_ADDRESS(0x16110c, 0x4e)
 MAC_ADDRESS(0x1ad548, 0xa4)
+LOC(160, 12)
 bool InitializeCampaignRegionNames()
 {
     CampaignRegionNames = ResourceManager::GetSpreadsheet(
@@ -435,6 +439,7 @@ bool InitializeCampaignRegionNames()
 VA(0x005b91d0, 0xd0)
 DC_ADDRESS(0x16115c, 0xd4)
 MAC_ADDRESS(0x1ad5ec, 0x1f0)
+LOC(179, 28)
 bool InitializeHighScoreDefaults()
 {
     HighScoreDefaults = ResourceManager::GetSpreadsheet(
@@ -461,6 +466,7 @@ bool InitializeHighScoreDefaults()
 VA(0x005b92a0, 0x30)
 DC_ADDRESS(0x161230, 0x4a)
 MAC_ADDRESS(0x1ad7dc, 0xa0)
+LOC(213, 12)
 bool InitializeTerrainNames()
 {
     TerrainNames = ResourceManager::GetText(
@@ -475,6 +481,7 @@ bool InitializeTerrainNames()
 VA(0x005b92d0, 0x33)
 DC_ADDRESS(0x16127c, 0x4a)
 MAC_ADDRESS(0x1ad87c, 0xa0)
+LOC(231, 12)
 bool InitializeAdvObjNames()
 {
     AdvObjNames = ResourceManager::GetText(
@@ -489,6 +496,7 @@ bool InitializeAdvObjNames()
 VA(0x005b9310, 0x30)
 DC_ADDRESS(0x1612c8, 0x4a)
 MAC_ADDRESS(0x1ad91c, 0xa0)
+LOC(249, 12)
 bool InitializeResourceNames()
 {
     ResourceNames = ResourceManager::GetText(
@@ -503,6 +511,7 @@ bool InitializeResourceNames()
 VA(0x005b9340, 0x30)
 DC_ADDRESS(0x161314, 0x4a)
 MAC_ADDRESS(0x1ad9bc, 0xa0)
+LOC(267, 12)
 bool InitializeMineNames()
 {
     MineNames = ResourceManager::GetText(
@@ -517,6 +526,7 @@ bool InitializeMineNames()
 VA(0x005b9370, 0x48)
 DC_ADDRESS(0x161360, 0xc6)
 MAC_ADDRESS(0x1ada5c, 0xb4)
+LOC(285, 16)
 bool InitializePlayerColors()
 {
     PlayerColors = ResourceManager::GetText(
@@ -534,6 +544,7 @@ bool InitializePlayerColors()
 VA(0x005b93c0, 0x30)
 DC_ADDRESS(0x161428, 0x4a)
 MAC_ADDRESS(0x1adb10, 0xa0)
+LOC(308, 12)
 bool InitializePrimaryStatNames()
 {
     PrimaryStatNames = ResourceManager::GetText(
@@ -548,6 +559,7 @@ bool InitializePrimaryStatNames()
 VA(0x005b93f0, 0x55)
 DC_ADDRESS(0x161474, 0x6e)
 MAC_ADDRESS(0x1adbb0, 0xdc)
+LOC(328, 18)
 bool InitializeSecondarySkillLevelNames()
 {
     SecondarySkillLevelNames = ResourceManager::GetText(
@@ -564,6 +576,7 @@ bool InitializeSecondarySkillLevelNames()
 VA(0x005b9450, 0x8f)
 DC_ADDRESS(0x1614e4, 0xa8)
 MAC_ADDRESS(0x1adc8c, 0x13c)
+LOC(353, 20)
 bool InitializeNeutralBuildingText()
 {
     NeutralBuildingText = ResourceManager::GetSpreadsheet(
@@ -588,6 +601,7 @@ bool InitializeNeutralBuildingText()
 VA(0x005b94e0, 0x8d)
 DC_ADDRESS(0x16158c, 0x10c)
 MAC_ADDRESS(0x1addc8, 0x118)
+LOC(380, 24)
 bool InitializeSpecialBuildingText()
 {
     SpecialBuildingText = ResourceManager::GetSpreadsheet(
@@ -617,6 +631,7 @@ bool InitializeSpecialBuildingText()
 VA(0x005b9570, 0x90)
 DC_ADDRESS(0x161698, 0xae)
 MAC_ADDRESS(0x1adee0, 0x118)
+LOC(411, 24)
 bool InitializeDwellingText()
 {
     DwellingText = ResourceManager::GetSpreadsheet(
@@ -644,6 +659,7 @@ bool InitializeDwellingText()
 VA(0x005b9600, 0x73)
 DC_ADDRESS(0x161748, 0x8e)
 MAC_ADDRESS(0x1adff8, 0xdc)
+LOC(441, 18)
 bool InitializeTownNameText()
 {
     TownNameText = ResourceManager::GetSpreadsheet(
@@ -667,6 +683,7 @@ bool InitializeTownNameText()
 VA(0x005b9680, 0x33)
 DC_ADDRESS(0x1617d8, 0x4a)
 MAC_ADDRESS(0x1ae0d4, 0xa0)
+LOC(465, 10)
 bool InitializeHeroBioText()
 {
     HeroBioText = ResourceManager::GetText(
@@ -681,6 +698,7 @@ bool InitializeHeroBioText()
 VA(0x005b96c0, 0x30)
 DC_ADDRESS(0x161824, 0x4a)
 MAC_ADDRESS(0x1ae174, 0xa0)
+LOC(481, 9)
 bool InitializeCastleText()
 {
     CastleText = ResourceManager::GetText(
@@ -695,6 +713,7 @@ bool InitializeCastleText()
 VA(0x005b96f0, 0x30)
 DC_ADDRESS(0x161870, 0x4a)
 MAC_ADDRESS(0x1ae214, 0xa0)
+LOC(496, 9)
 bool InitializeTavernText()
 {
     TavernText = ResourceManager::GetText(
@@ -709,6 +728,7 @@ bool InitializeTavernText()
 VA(0x005b9720, 0x30)
 DC_ADDRESS(0x1618bc, 0xae)
 MAC_ADDRESS(0x1ae2b4, 0xa0)
+LOC(511, 9)
 bool InitializeHallText()
 {
     HallText = ResourceManager::GetText(
@@ -723,6 +743,7 @@ bool InitializeHallText()
 VA(0x005b9750, 0x33)
 DC_ADDRESS(0x16196c, 0x4a)
 MAC_ADDRESS(0x1ae354, 0xa0)
+LOC(526, 9)
 bool InitializeTownText()
 {
     TownText = ResourceManager::GetText(
@@ -737,6 +758,7 @@ bool InitializeTownText()
 VA(0x005b9790, 0x30)
 DC_ADDRESS(0x1619b8, 0x4a)
 MAC_ADDRESS(0x1ae3f4, 0xa0)
+LOC(541, 9)
 bool InitializeOverviewText()
 {
     OVText = ResourceManager::GetText(
@@ -751,6 +773,7 @@ bool InitializeOverviewText()
 VA(0x005b97c0, 0x33)
 DC_ADDRESS(0x161a04, 0x4a)
 MAC_ADDRESS(0x1ae494, 0xa0)
+LOC(556, 9)
 bool InitializeHeroText()
 {
     HeroText = ResourceManager::GetText(
@@ -765,6 +788,7 @@ bool InitializeHeroText()
 VA(0x005b9800, 0x36)
 DC_ADDRESS(0x161a50, 0x54)
 MAC_ADDRESS(0x1ae534, 0xa8)
+LOC(571, 12)
 bool InitializeCampaignDialogText()
 {
     CampaignDialog = ResourceManager::GetSpreadsheet(
@@ -779,6 +803,7 @@ bool InitializeCampaignDialogText()
 VA(0x005b9840, 0x31)
 DC_ADDRESS(0x161aa4, 0x40)
 MAC_ADDRESS(0x1ae5dc, 0x84)
+LOC(590, 9)
 bool InitializeCreditsText()
 {
     CreditsText = ResourceManager::GetText(
@@ -810,6 +835,7 @@ unsigned char initializeTentColorText()
 VA(0x005b98b0, 0x405)
 DC_ADDRESS(0x161ae4, 0x822)
 MAC_ADDRESS(0x1ae700, 0x830)
+LOC(641, 340)
 bool InitializeHelpText()
 {
     int i;
@@ -1035,6 +1061,7 @@ bool InitializeHelpText()
 VA(0x005b9cc0, 0x2BC)
 DC_ADDRESS(0x162308, 0x608)
 MAC_ADDRESS(0x1aef30, 0x6c0)
+LOC(1010, 232)
 bool InitializeArrayText()
 {
     int i;

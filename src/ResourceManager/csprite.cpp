@@ -17,10 +17,10 @@
 // CSprite vtable slot 0.
 VA_COMPGEN(0x0047b8f0, 0x21, SCALAR_DELETING_DTOR, CSprite)
 
-// Original: CSprite::CSprite; csprite.cpp:82
 // Complete omits the DC heap-allocated Sp_loaded cache flag. The seven
 // remaining owned fields have the same null/zero initial state.
 DC_ADDRESS(0x07215c, 0x80)
+LOC(82, 5)
 CSprite::CSprite()
     : resource(NULL, RType_null), s(NULL), p(NULL), p24(NULL),
       numSequences(0), validSeqMask(NULL), Width(0), Height(0)
@@ -33,6 +33,7 @@ CSprite::CSprite()
 VA(0x0047b920, 0x118)
 DC_ADDRESS(0x0721dc, 0xa6)
 MAC_ADDRESS(0x08a37c, 0xd4)
+LOC(92, 21)
 CSprite::CSprite(const char* name, int sprtype, int w, int h)
     : resource(name, (EResourceType)sprtype),
       s(NULL), p(NULL), p24(NULL), numSequences(0), Width(w), Height(h)
@@ -51,6 +52,7 @@ CSprite::CSprite(const char* name, int sprtype, int w, int h)
 VA(0x0047ba40, 0xae)
 DC_ADDRESS(0x072284, 0xc8)
 MAC_ADDRESS(0x08a450, 0x108)  // vtable identity + complete owned-field teardown
+LOC(116, 27)
 CSprite::~CSprite()
 {
     for (int i = 0; i < numSequences; ++i) {
@@ -67,10 +69,10 @@ CSprite::~CSprite()
         delete[] validSeqMask;
 }
 
-// Original: CSprite::clear; csprite.cpp:147
 // The reusable clear operation nulls each released pointer. Both DC and
 // Complete destructors instead perform their own final teardown.
 DC_ADDRESS(0x07234c, 0x8c)
+LOC(147, 30)
 void CSprite::clear()
 {
     for (int i = 0; i < numSequences; ++i)
@@ -96,6 +98,7 @@ void CSprite::clear()
 VA(0x0047baf0, 0x67)
 DC_ADDRESS(0x0723d8, 0x40)
 MAC_ADDRESS(0x08a558, 0x7c)
+LOC(180, 4)
 void CSprite::AllocateSeq(int seqnum, int numFrames)
 {
     s[seqnum] = new CSequence(numFrames);
@@ -105,20 +108,21 @@ void CSprite::AllocateSeq(int seqnum, int numFrames)
 VA(0x0047bb60, 0x19)
 DC_ADDRESS(0x0724c8, 0x18)
 MAC_ADDRESS(0x08a5d4, 0x30)
+LOC(206, 2)
 int CSprite::AddFrame(int seqnum, CSpriteFrame* frame)
 {
     return s[seqnum]->AddFrame(frame);
 }
 
-// Original: CSprite::AddFrame; csprite.cpp:187
 DC_ADDRESS(0x072418, 0x18)
+LOC(187, 3)
 void CSprite::AddFrame(int seqnum, const char* name)
 {
     s[seqnum]->AddFrame(name);
 }
 
-// Original: CSprite::AddFrame; csprite.cpp:194
 DC_ADDRESS(0x072430, 0x5c)
+LOC(194, 2)
 int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
                       unsigned char* data, int csize, TEncodingMethod encoding,
                       int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY)
@@ -127,8 +131,8 @@ int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
                                 CroppedWidth, CroppedHeight, CroppedX, CroppedY);
 }
 
-// Original: CSprite::AddFrame; csprite.cpp:200
 DC_ADDRESS(0x07248c, 0x3a)
+LOC(200, 2)
 int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
                       unsigned char* data, int csize, TEncodingMethod encoding)
 {
@@ -138,6 +142,7 @@ int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
 VA(0x0047bb80, 0x79)
 DC_ADDRESS(0x0724e0, 0x56)
 MAC_ADDRESS(0x08a604, 0x80)
+LOC(212, 6)
 void CSprite::SetPalette(const unsigned short* pal)
 {
     if (p)
@@ -148,6 +153,7 @@ void CSprite::SetPalette(const unsigned short* pal)
 VA(0x0047bc00, 0xb8)
 DC_ADDRESS(0x072538, 0x52)
 MAC_ADDRESS(0x08a684, 0xa8)
+LOC(220, 4)
 void CSprite::ResetPalette()
 {
     TPalette24 palette24(p24->Palette);
@@ -159,22 +165,22 @@ void CSprite::ResetPalette()
 #endif
 }
 
-// E:\gamedcs\csprite.cpp:226
 // DC 228 returns the unsigned-short table, not the bootstrap palette view.
 // The older SpriteDataReload guard depends on cache fields absent from this
 // class (as in its GetNumFrames and IsValidSeq accessors).
 VA(0x0047bcc0, 0x0e)
 DC_ADDRESS(0x07258c, 0x2c)
 MAC_ADDRESS(0x08a72c, 0x1c)  // vtable-era TU order + p/data layout
+LOC(226, 3)
 unsigned short* CSprite::GetPalette()
 {
     return p ? p->Palette : NULL;
 }
 
-// Original: CSprite::GetPalette; csprite.cpp:232
 // As in the retained non-const overload, Complete owns its palette directly;
 // the DC Sp_loaded/SpriteDataReload cache guard has no Complete fields.
 DC_ADDRESS(0x0725b8, 0x70)
+LOC(232, 3)
 const unsigned short* CSprite::GetPalette() const
 {
     return p ? p->Palette : NULL;
@@ -183,6 +189,7 @@ const unsigned short* CSprite::GetPalette() const
 VA(0x0047bcd0, 0x1b)
 DC_ADDRESS(0x072628, 0x3c)
 MAC_ADDRESS(0x08a748, 0x24)
+LOC(238, 4)
 void CSprite::ColorCycle(int begin, int end, int step)
 {
     p->Cycle(begin, end, step);
@@ -191,6 +198,7 @@ void CSprite::ColorCycle(int begin, int end, int step)
 VA(0x0047bcf0, 0x52)
 DC_ADDRESS(0x072664, 0x90)
 MAC_ADDRESS(0x08a76c, 0xa4)
+LOC(244, 6)
 void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
                    unsigned short* dst, int dx, int dy, int dw, int dh,
                    int dpitch, bool hflip, bool tblit) const
@@ -209,6 +217,7 @@ unsigned int CSprite::getSize() const
 VA(0x0047bd60, 0x54)
 DC_ADDRESS(0x0726f4, 0x90)
 MAC_ADDRESS(0x08a818, 0xb4)
+LOC(265, 6)
 void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy,
                            int sw, int sh, unsigned short* dst,
                            int dx, int dy, int dw, int dh, int dpitch,
@@ -219,8 +228,8 @@ void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy,
         *p, hflip, outcolor);
 }
 
-// Original: CSprite::DrawCreatureAlpha; csprite.cpp:274
 DC_ADDRESS(0x072784, 0x90)
+LOC(274, 5)
 void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
                                 int sw, int sh, unsigned short* dst,
                                 int dx, int dy, int dw, int dh, int dpitch,
@@ -233,6 +242,7 @@ void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
 VA(0x0047bdc0, 0x4c)
 DC_ADDRESS(0x072814, 0x86)
 MAC_ADDRESS(0x08a8cc, 0x94)  // sequence zero + adv-object implementation
+LOC(282, 5)
 void CSprite::DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
                          unsigned short* dst, int dx, int dy, int dw, int dh,
                          int dpitch, bool hflip) const
@@ -244,6 +254,7 @@ void CSprite::DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047be10, 0x4e)
 DC_ADDRESS(0x07289c, 0xa8)
 MAC_ADDRESS(0x08a960, 0x94)  // sequence zero + adv-object flag forwarding
+LOC(290, 5)
 void CSprite::DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw,
                                  int sh, unsigned short* dst, int dx, int dy,
                                  int dw, int dh, int dpitch,
@@ -254,8 +265,8 @@ void CSprite::DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
 
-// Original: CSprite::DrawAdvObjWithFlagAlpha; csprite.cpp:298
 DC_ADDRESS(0x072944, 0x8c)
+LOC(298, 5)
 void CSprite::DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy,
                                      int sw, int sh, unsigned short* dst,
                                      int dx, int dy, int dw, int dh, int dpitch,
@@ -269,6 +280,7 @@ void CSprite::DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy,
 VA(0x0047be60, 0x4a)
 DC_ADDRESS(0x0729d0, 0x86)
 MAC_ADDRESS(0x08a9f4, 0x84)  // sequence zero + shadow implementation
+LOC(306, 5)
 void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                                unsigned short* dst, int dx, int dy, int dw,
                                int dh, int dpitch, bool hflip) const
@@ -280,6 +292,7 @@ void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047beb0, 0x4a)
 DC_ADDRESS(0x072a58, 0x6a)
 MAC_ADDRESS(0x08aa78, 0x8c)  // full-frame pointer draw through sequence zero
+LOC(314, 8)
 void CSprite::DrawPointer(int framenum, unsigned short* dst, int dx, int dy,
                           int dw, int dh, int dpitch, bool hflip) const
 {
@@ -290,6 +303,7 @@ void CSprite::DrawPointer(int framenum, unsigned short* dst, int dx, int dy,
 VA(0x0047bf00, 0x4c)
 DC_ADDRESS(0x072ac4, 0x86)
 MAC_ADDRESS(0x08ab04, 0x94)  // sequence zero + transparent draw forwarding
+LOC(325, 5)
 void CSprite::DrawInterface(int framenum, int sx, int sy, int sw, int sh,
                             unsigned short* dst, int dx, int dy, int dw,
                             int dh, int dpitch, bool hflip) const
@@ -301,6 +315,7 @@ void CSprite::DrawInterface(int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047bf50, 0x4e)
 DC_ADDRESS(0x072b4c, 0x8c)
 MAC_ADDRESS(0x08ab98, 0x94)  // sequence zero + tile forwarding
+LOC(338, 5)
 void CSprite::DrawTile(int framenum, int sx, int sy, int sw, int sh,
                        unsigned short* dst, int dx, int dy, int dw, int dh,
                        int dpitch, bool hflip, bool vflip) const
@@ -312,6 +327,7 @@ void CSprite::DrawTile(int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047bfa0, 0x4e)
 DC_ADDRESS(0x072bd8, 0x8c)
 MAC_ADDRESS(0x08ac2c, 0x94)  // sequence zero + tile-shadow forwarding
+LOC(346, 5)
 void CSprite::DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                              unsigned short* dst, int dx, int dy, int dw,
                              int dh, int dpitch, bool hflip,
@@ -324,6 +340,7 @@ void CSprite::DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047bff0, 0x8b)
 DC_ADDRESS(0x072c64, 0xac)
 MAC_ADDRESS(0x08acc0, 0xe4)  // paired tile + shadow calls on one selected frame
+LOC(365, 5)
 void CSprite::DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
                              unsigned short* dst, int dx, int dy, int dw,
                              int dh, int dpitch, bool hflip,
@@ -336,6 +353,7 @@ void CSprite::DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047c080, 0x50)
 DC_ADDRESS(0x072d10, 0x88)
 MAC_ADDRESS(0x08ada4, 0xac)  // selected sequence + adv-object implementation
+LOC(372, 5)
 void CSprite::DrawHero(int seqnum, int framenum, int sx, int sy, int sw,
                        int sh, unsigned short* dst, int dx, int dy, int dw,
                        int dh, int dpitch, bool hflip) const
@@ -347,6 +365,7 @@ void CSprite::DrawHero(int seqnum, int framenum, int sx, int sy, int sw,
 VA(0x0047c0d0, 0x4e)
 DC_ADDRESS(0x072d98, 0x88)
 MAC_ADDRESS(0x08ae50, 0x9c)  // selected sequence + shadow implementation
+LOC(380, 5)
 void CSprite::DrawHeroShadow(int seqnum, int framenum, int sx, int sy,
                              int sw, int sh, unsigned short* dst,
                              int dx, int dy, int dw, int dh, int dpitch,
@@ -359,6 +378,7 @@ void CSprite::DrawHeroShadow(int seqnum, int framenum, int sx, int sy,
 VA(0x0047c120, 0x50)
 DC_ADDRESS(0x072e20, 0x88)
 MAC_ADDRESS(0x08aeec, 0xac)  // selected sequence + hero-alpha implementation
+LOC(388, 5)
 void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy,
                             int sw, int sh, unsigned short* dst,
                             int dx, int dy, int dw, int dh, int dpitch,
@@ -368,9 +388,9 @@ void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-// Original: CSprite::DrawCombatHero; csprite.cpp:396
 // The retained Complete bitmap facade instead uses DrawCreature(..., 0).
 DC_ADDRESS(0x072ea8, 0x8c)
+LOC(396, 5)
 void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy,
                              int sw, int sh, unsigned short* dst,
                              int dx, int dy, int dw, int dh, int dpitch,
@@ -383,6 +403,7 @@ void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy,
 VA(0x0047c170, 0x52)
 DC_ADDRESS(0x072f34, 0x8e)
 MAC_ADDRESS(0x08af98, 0xa4)  // selected sequence + spell-effect implementation
+LOC(404, 5)
 void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy,
                               int sw, int sh, unsigned short* dst,
                               int dx, int dy, int dw, int dh, int dpitch,
@@ -392,8 +413,8 @@ void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, alpha);
 }
 
-// Original: CSprite::DrawAdvObjWithFlagScaled50; csprite.cpp:411
 DC_ADDRESS(0x072fc4, 0x9c)
+LOC(411, 5)
 void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     unsigned short outcolor) const
@@ -402,8 +423,8 @@ void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor);
 }
 
-// Original: CSprite::DrawAdvObjShadowScaled50; csprite.cpp:418
 DC_ADDRESS(0x073060, 0x78)
+LOC(418, 5)
 void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
@@ -411,8 +432,8 @@ void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
 
-// Original: CSprite::DrawTileScaled50; csprite.cpp:425
 DC_ADDRESS(0x0730d8, 0x8a)
+LOC(425, 5)
 void CSprite::DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
     unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     bool hFlipped, bool vFlipped) const
@@ -421,8 +442,8 @@ void CSprite::DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
-// Original: CSprite::DrawAdvObjWithFlagScaled25; csprite.cpp:432
 DC_ADDRESS(0x073164, 0x84)
+LOC(432, 5)
 void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     unsigned short outcolor) const
@@ -431,8 +452,8 @@ void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor);
 }
 
-// Original: CSprite::DrawAdvObjShadowScaled25; csprite.cpp:439
 DC_ADDRESS(0x0731e8, 0x78)
+LOC(439, 5)
 void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
@@ -440,8 +461,8 @@ void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
 
-// Original: CSprite::DrawTileScaled25; csprite.cpp:446
 DC_ADDRESS(0x073260, 0x8a)
+LOC(446, 5)
 void CSprite::DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
     unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
     bool hFlipped, bool vFlipped) const
@@ -450,8 +471,8 @@ void CSprite::DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
-// Original: CSprite::GetSpriteType; csprite.cpp:454
 DC_ADDRESS(0x0732ec, 0xc8)
+LOC(454, 39)
 int CSprite::GetSpriteType(const char* name)
 {
     if (!stricmp(name, "sprite"))
@@ -473,8 +494,8 @@ int CSprite::GetSpriteType(const char* name)
     return RType_invalid;
 }
 
-// Original: CSprite::GetSpriteTypeName; csprite.cpp:506
 DC_ADDRESS(0x0733b4, 0x78)
+LOC(506, 63)
 const char* CSprite::GetSpriteTypeName(const int type)
 {
     switch (type) {
@@ -497,6 +518,7 @@ const char* CSprite::GetSpriteTypeName(const int type)
 VA(0x0047c1d0, 0x6c)
 DC_ADDRESS(0x07342c, 0x3a)
 MAC_ADDRESS(0x08b03c, 0x50)
+LOC(574, 27)
 int CSprite::GetNumSeqs(int type)
 {
     switch (type) {
@@ -526,9 +548,9 @@ int CSprite::GetNumSeqs(int type)
     }
 }
 
-// Original: CSprite::GetSequenceID; csprite.cpp:605
 // The debug strings and switch tables retain the animation-file vocabulary.
 DC_ADDRESS(0x073468, 0x416)
+LOC(605, 165)
 int CSprite::GetSequenceID(int type, const char* name)
 {
     switch (type) {
@@ -598,8 +620,8 @@ int CSprite::GetSequenceID(int type, const char* name)
     return -1;
 }
 
-// Original: CSprite::GetSequenceName; csprite.cpp:774
 DC_ADDRESS(0x073880, 0x290)
+LOC(774, 168)
 const char* CSprite::GetSequenceName(int type, int num)
 {
     switch (type) {

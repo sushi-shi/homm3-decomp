@@ -142,6 +142,7 @@ public:
 
     VA(0x004f2930, 0x23)  // anchor-callee + exact body, retail-only slot
     DC_ADDRESS(0x02018c, 0x2a)
+    LOC(167, 10)
     CNetMsg(eRS_Messages subType, unsigned long size)
     {
         this->m_subType = subType;
@@ -151,9 +152,10 @@ public:
         m_UncompressedSize = 0;
     }
 
-    // Original: CNetMsg::IsCompressed; netmsg.h:179. The native public
+    // The native public
     // ?IsCompressed@CNetMsg@@QAA_NXZ proves bool despite lowered CV 0x20.
     DC_ADDRESS(0x11f5f4, 0x16)
+    LOC(179, 3)
     bool IsCompressed()
     {
         return m_UncompressedSize && m_UncompressedSize != m_size;
@@ -165,6 +167,7 @@ class CReadyToPlayMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x11f60c, 0x20)
+    LOC(191, 2)
     CReadyToPlayMsg()
         : CNetMsg(RS_READY_TO_PLAY, sizeof(CReadyToPlayMsg)) {}
 };
@@ -175,6 +178,7 @@ public:
 
     // DC netmsg.h:199 (0x11f638) calls the canonical CNetMsg ctor.
     DC_ADDRESS(0x11f62c, 0x20)
+    LOC(199, 2)
     CAllReadyToPlayMsg()
         : CNetMsg(RS_ALL_READY_TO_PLAY, sizeof(CAllReadyToPlayMsg)) {}
 };
@@ -192,6 +196,7 @@ public:
     int m_seed;
 
     DC_ADDRESS(0x070a58, 0x4c)
+    LOC(217, 8)
     CCombatMainMsg(int nextAction, int nextActionExtra,
                    int nextActionGridIndex, int nextActionGridIndex2,
                    int seed)
@@ -248,8 +253,8 @@ class CCombatInitMsg : public t_complex_net_message {
 public:
 
     // Inlined in DoNetCombat and the wait dialog.
-    // E:\gamedcs\netmsg.h:264
     DC_ADDRESS(0x09caa0, 0xd8)
+    LOC(264, 17)
     CCombatInitMsg()
         : t_complex_net_message(RS_COMBAT_INIT)
     {
@@ -308,6 +313,7 @@ public:
     // Original public ??0CGameTransmitInitMsg@@QAA@KKK_N0@Z proves
     // Boolean inputs; CodeView lowers both parameters to its byte type.
     DC_ADDRESS(0x0bd0b4, 0x58)
+    LOC(295, 7)
     CGameTransmitInitMsg(unsigned long fileSize,
                          unsigned long fullGameCRC,
                          unsigned long thisPlayerDead,
@@ -332,6 +338,7 @@ public:
     int m_blockNbr;
 
     DC_ADDRESS(0x0bd10c, 0x30)
+    LOC(312, 3)
     CGameTransmitReqMsg(int blockNbr)
         : CNetMsg(RS_GAME_TRANSMIT_REQ, sizeof(CGameTransmitReqMsg)),
           m_blockNbr(blockNbr)
@@ -346,6 +353,7 @@ public:
     unsigned long m_blockSize;
 
     DC_ADDRESS(0x0bd13c, 0x48)
+    LOC(324, 11)
     static CGameTransmitMainMsg* CreateMsg(unsigned long maxSize)
     {
         // DC netmsg.h:325 allocates a header plus payload through the scalar
@@ -361,6 +369,7 @@ public:
     }
 
     DC_ADDRESS(0x0bd184, 0x44)
+    LOC(337, 12)
     void Update(unsigned char* pData, unsigned long blockSize)
     {
         m_blockSize = blockSize;
@@ -375,9 +384,11 @@ public:
     }
 
     DC_ADDRESS(0x0bd1c8, 0xe)
+    LOC(351, 4)
     unsigned long GetSize() { return m_blockSize + sizeof(*this); }
 
     DC_ADDRESS(0x0bd1d8, 0xc)
+    LOC(357, 3)
     unsigned char* GetData()
     {
         return static_cast<unsigned char*>(static_cast<void*>(this))
@@ -393,6 +404,7 @@ class CGameTransmitConfirmEndMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x0bd1e4, 0x28)
+    LOC(374, 2)
     CGameTransmitConfirmEndMsg()
         : CNetMsg(RS_GAME_XFER_CONFIRM_END,
                   sizeof(CGameTransmitConfirmEndMsg))
@@ -410,6 +422,7 @@ public:
     unsigned long m_diffSize;
 
     DC_ADDRESS(0x0bd20c, 0x4c)
+    LOC(389, 7)
     CGameTransmitEndMsg(int iMonthType, int iMonthTypeExtra,
                         int iWeekType, int iWeekTypeExtra,
                         unsigned long diffSize)
@@ -430,6 +443,7 @@ public:
     char m_sMsg[128];
 
     DC_ADDRESS(0x11f64c, 0x44)
+    LOC(405, 4)
     CChatMsg(const char* sMsg)
         : CNetMsg(RS_CHAT_MSG, 0)
     {
@@ -439,6 +453,7 @@ public:
 
     // The wire extent; readers consume only the address of m_text.
     DC_ADDRESS(0x11f690, 0x18)
+    LOC(411, 2)
     unsigned long GetSize()
     {
         return strlen(m_sMsg) + sizeof(CNetMsg) + 1;
@@ -453,6 +468,7 @@ public:
     unsigned long m_dpid;
 
     DC_ADDRESS(0x11f6a8, 0x2c)
+    LOC(423, 4)
     CPlayerDropMsg(unsigned long dpid)
         : CNetMsg(RS_PLAYER_DROPPED, sizeof(CPlayerDropMsg)),
           m_dpid(dpid)
@@ -465,8 +481,8 @@ SIZE(CPlayerDropMsg, 0x18);
 class CSetAsHostMsg : public CNetMsg {
 public:
 
-    // Original: CSetAsHostMsg::CSetAsHostMsg; netmsg.h:433
     DC_ADDRESS(0x11f6d4, 0x20)
+    LOC(433, 2)
     CSetAsHostMsg() : CNetMsg(RS_SET_AS_HOST, sizeof(CSetAsHostMsg)) {}
 };
 SIZE(CSetAsHostMsg, 0x14);
@@ -484,6 +500,7 @@ public:
     int m_gamePos;
 
     DC_ADDRESS(0x0201b8, 0x30)
+    LOC(444, 3)
     CTurnUpdateMsg(int gamePos)
         : CNetMsg(RS_TURN_UPDATE, sizeof(CTurnUpdateMsg)),
           m_gamePos(gamePos) {}
@@ -497,6 +514,7 @@ public:
     // DC netmsg.h:461 supplies the constructor and payload name; inlined
     // in both HandleNewHost copies (RS_PLAYER_DROP_UPDATE, 0x18 bytes).
     DC_ADDRESS(0x11f6f4, 0x28)
+    LOC(461, 3)
     CPlayerDropUpdateMsg(unsigned long dpidDropped)
         : CNetMsg(RS_PLAYER_DROP_UPDATE, sizeof(CPlayerDropUpdateMsg)),
           m_dpidDropped(dpidDropped) {}
@@ -511,6 +529,7 @@ public:
     // its transmit sites: RS_PLAYER_DEAD, 0x18 bytes, the seat number at
     // +0x14.
     DC_ADDRESS(0x0e6f34, 0x28)
+    LOC(472, 3)
     CPlayerDeadMsg(int who)
         : CNetMsg(RS_PLAYER_DEAD, sizeof(CPlayerDeadMsg)),
           m_deadGuy(who) {}
@@ -532,6 +551,7 @@ public:
     // before its first opaque BlockMoveData call (0xbbf98), and DC fills
     // that copy's delay slot with the store (rows 490/491 share it).
     DC_ADDRESS(0x09cb78, 0x58)
+    LOC(488, 7)
     CHeroLevelUpdateMsg(int hero, int numSSs,
                         signed char* ssLevel,
                         signed char* stats)
@@ -557,6 +577,7 @@ public:
     // Dreamcast netmsg.h:505 fixes the reference parameter and statement
     // order; inlined in DisplayVCWinLoss.
     DC_ADDRESS(0x0e6f5c, 0x60)
+    LOC(505, 4)
     CPlayerWonMsg(int gamePos,
                   VictoryConditionStruct& victoryConditionStruct)
       : CNetMsg(RS_PLAYER_WON, sizeof(CPlayerWonMsg))
@@ -576,6 +597,7 @@ public:
     // arms. The member's own default constructor runs before the body's
     // assignment: a two-statement body, not a member initialiser.
     DC_ADDRESS(0x0e6fbc, 0x68)
+    LOC(519, 4)
     CPlayerLostMsg(int loser, LossConditionStruct& lossConditionStruct)
       : CNetMsg(RS_PLAYER_LOST, sizeof(CPlayerLostMsg))
     {
@@ -591,6 +613,7 @@ public:
     // Dreamcast netmsg.h:532 names the parameters `id` and `size` and keeps
     // this CNetMsg construction as a distinct source boundary.
     DC_ADDRESS(0x023154, 0x1c)
+    LOC(532, 2)
     CMapChange(eRS_Messages id, unsigned long size)
         : CNetMsg(id, size) {}
 };
@@ -636,6 +659,7 @@ public:
     // 0x2318a calls type_point's default constructor before the id/point
     // assignments; keep that lifetime even though it is empty.
     DC_ADDRESS(0x023170, 0x54)
+    LOC(563, 4)
     CMCTeleportHero(int id, type_point location)
         : CMapChange(RS_TELEPORT_HERO, 0x1c)
     {
@@ -656,6 +680,7 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x08f2c8, 0x34)
+    LOC(577, 4)
     CMCClaimMine(signed char mineId, int playerPos)
         : CMapChange(RS_CLAIM_MINE, sizeof(CMCClaimMine))
     {
@@ -671,6 +696,7 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x08f2fc, 0x34)
+    LOC(591, 4)
     CMCClaimTown(signed char townId, int playerPos)
         : CMapChange(RS_CLAIM_TOWN, sizeof(CMCClaimTown))
     {
@@ -686,6 +712,7 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x0bd258, 0x38)
+    LOC(605, 4)
     CMCClaimGenerator(int generatorId, int playerPos)
         : CMapChange(RS_CLAIM_GENERATOR, sizeof(CMCClaimGenerator)),
           m_generatorId(generatorId), m_playerPos(playerPos) {}
@@ -700,6 +727,7 @@ public:
     // out-of-line copy is in game.obj.
     VA(0x004c23e0, 0x31)  // retained game.obj copy
     DC_ADDRESS(0x0bd290, 0x38)
+    LOC(619, 4)
     CMCClaimGarrison(int garrisonId, int playerPos)
         : CMapChange(RS_CLAIM_GARRISON, sizeof(CMCClaimGarrison)),
           m_garrisonId(garrisonId), m_playerPos(playerPos)
@@ -714,6 +742,7 @@ public:
 
     // DC netmsg.h:633 default-constructs the point before the two assignments.
     DC_ADDRESS(0x0bd2c8, 0x6c)
+    LOC(633, 4)
     CMCClaimShipYard(type_point point, int playerPos)
         : CMapChange(RS_CLAIM_SHIPYARD, sizeof(CMCClaimShipYard))
     {
@@ -729,6 +758,7 @@ public:
 
     // DC netmsg.h:649 likewise default-constructs the point before assignment.
     DC_ADDRESS(0x0bd334, 0x6c)
+    LOC(649, 4)
     CMCBuildBoat(type_point point, int playerPos)
         : CMapChange(RS_BUILD_BOAT, sizeof(CMCBuildBoat))
     {
@@ -750,6 +780,7 @@ public:
     // DC 0x9cbe6 calls the empty default point constructor, then copies
     // the location in the body.
     DC_ADDRESS(0x09cbd0, 0x4c)
+    LOC(662, 3)
     CMCEraseObject(type_point point)
         : CMapChange(RS_ERASE_OBJECT, sizeof(CMCEraseObject))
     {
@@ -769,6 +800,7 @@ public:
 
     // DC 0xd597e default-constructs m_point before id/location assignment.
     DC_ADDRESS(0x0d5964, 0x54)
+    LOC(675, 4)
     CMCDeadHero(int id, type_point location)
         : CMapChange(RS_DEAD_HERO, sizeof(CMCDeadHero))
     {
@@ -786,6 +818,7 @@ public:
 
     // DC 0x9cc3a constructs m_point before the id/location/player stores.
     DC_ADDRESS(0x09cc1c, 0x5c)
+    LOC(690, 5)
     CMCRecruitHero(int id, type_point location, int player)
         : CMapChange(RS_RECRUIT_HERO, sizeof(CMCRecruitHero))
     {
@@ -805,6 +838,7 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x0e7024, 0x28)
+    LOC(705, 3)
     CMCDeadPlayer(int playerPos)
         : CMapChange(RS_DEAD_PLAYER, sizeof(CMCDeadPlayer)),
           m_playerPos(playerPos) {}
@@ -820,6 +854,7 @@ public:
     // DC netmsg.h:717-718 calls CMapChange before storing the hero ID;
     // CodeView records the int parameter heroId.
     DC_ADDRESS(0x0bd3a0, 0x30)
+    LOC(717, 3)
     CMCHideHero(int heroId)
         : CMapChange(RS_HIDE_HERO, sizeof(CMCHideHero))
     {
@@ -846,6 +881,7 @@ public:
     // DC 0x9cc96/0x9ccf2 call the empty default point constructor in
     // both visibility messages, then assign point/player/range in that order.
     DC_ADDRESS(0x09cc78, 0x5c)
+    LOC(731, 5)
     CSetVisibilityMsg(type_point point, int playerPos, int range)
         : CNetMsg(RS_SET_VISIBILITY, sizeof(CSetVisibilityMsg))
     {
@@ -869,6 +905,7 @@ public:
     int m_range;
 
     DC_ADDRESS(0x09ccd4, 0x5c)
+    LOC(747, 5)
     CResetVisibilityMsg(type_point point, int playerPos, int range)
         : CNetMsg(RS_RESET_VISIBILITY, sizeof(CResetVisibilityMsg))
     {
@@ -885,6 +922,7 @@ class CEndPlacementPhaseMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x070aa4, 0x20)
+    LOC(758, 2)
     CEndPlacementPhaseMsg()
         : CNetMsg(RS_COMBAT_END_PLACEMENT,
                   sizeof(CEndPlacementPhaseMsg)) {}
@@ -901,6 +939,7 @@ public:
     // DC netmsg.h:770/771 calls CNetMsg before assigning quick; inlined in
     // oldmain.
     DC_ADDRESS(0x0e704c, 0x28)
+    LOC(770, 3)
     CCombatTypeMsg(int quick)
         : CNetMsg(RS_COMBAT_TYPE, sizeof(CCombatTypeMsg))
     {
@@ -920,6 +959,7 @@ public:
     hero m_right;
 
     DC_ADDRESS(0x09cd30, 0x90)
+    LOC(782, 4)
     CTradeRequestMsg(hero* left, hero* right)
         : CNetMsg(RS_TRADE_REQUEST, sizeof(CTradeRequestMsg))
     {
@@ -932,8 +972,8 @@ SIZE(CTradeRequestMsg, 0x938);
 class CPlayerActiveMsg : public CNetMsg {
 public:
 
-    // Original: CPlayerActiveMsg::CPlayerActiveMsg; netmsg.h:793
     DC_ADDRESS(0x11f71c, 0x20)
+    LOC(793, 2)
     CPlayerActiveMsg() : CNetMsg(RS_PLAYER_ACTIVE, sizeof(CPlayerActiveMsg)) {}
 };
 SIZE(CPlayerActiveMsg, 0x14);
@@ -945,6 +985,7 @@ public:
     unsigned long m_pingTime;
 
     DC_ADDRESS(0x11f73c, 0x28)
+    LOC(804, 3)
     CPingMsg(unsigned long pingTime, eRS_Messages id)
         : CNetMsg(id, sizeof(CPingMsg)), m_pingTime(pingTime) {}
 };
@@ -960,6 +1001,7 @@ public:
     unsigned long m_pingTime;
 
     DC_ADDRESS(0x11f764, 0x28)
+    LOC(815, 3)
     CPingResponseMsg(unsigned long pingTime, eRS_Messages id)
         : CNetMsg(id, sizeof(CPingResponseMsg)), m_pingTime(pingTime) {}
 };
@@ -975,6 +1017,7 @@ public:
     int m_qty;
 
     DC_ADDRESS(0x038070, 0x38)
+    LOC(828, 5)
     CGiftMsg(int niceGuy, int resource, int qty)
         : CNetMsg(RS_GIFT, sizeof(CGiftMsg)), m_niceGuy(niceGuy),
           m_resource(resource), m_qty(qty) {}
@@ -987,6 +1030,7 @@ public:
     int m_resource;
 
     DC_ADDRESS(0x0380a8, 0x30)
+    LOC(842, 4)
     CGiftRequestMsg(int greedyGuy, int resource)
         : CNetMsg(RS_GIFT_REQUEST, sizeof(CGiftRequestMsg)),
           m_greedyGuy(greedyGuy),
@@ -998,8 +1042,8 @@ SIZE(CGiftRequestMsg, 28);
 class CSessionLostMsg : public CNetMsg {
 public:
 
-    // Original: CSessionLostMsg::CSessionLostMsg; netmsg.h:852
     DC_ADDRESS(0x11f78c, 0x20)
+    LOC(852, 2)
     CSessionLostMsg() : CNetMsg(RS_SESSION_LOST, sizeof(CSessionLostMsg)) {}
 };
 SIZE(CSessionLostMsg, 0x14);
@@ -1014,6 +1058,7 @@ public:
     // kb.obj's CheckEndGame builds this message on the last-team-standing
     // path: RS_NORMAL_WIN, 0x18 bytes, the winning seat at +0x14.
     DC_ADDRESS(0x0e7074, 0x28)
+    LOC(862, 3)
     CNormalWinMsg(int gamePos) : CNetMsg(RS_NORMAL_WIN, sizeof(CNormalWinMsg))
     {
         this->m_gamePos = gamePos;
@@ -1026,6 +1071,7 @@ public:
     unsigned long m_dpid;
 
     DC_ADDRESS(0x0bd3d0, 0x30)
+    LOC(873, 3)
     CDestroyPlayerMsg(unsigned long dpid)
         : CNetMsg(RS_DESTROY_PLAYER, sizeof(CDestroyPlayerMsg)),
           m_dpid(dpid)
@@ -1041,6 +1087,7 @@ class CGameXferAckMsg : public CNetMsg {
 public:
 
     DC_ADDRESS(0x0bd400, 0x28)
+    LOC(882, 2)
     CGameXferAckMsg()
         : CNetMsg(RS_GAME_TRANSMIT_ACK, sizeof(CGameXferAckMsg))
     {

@@ -83,13 +83,13 @@ DATA(0x006aac28) Bitmap16Bit* memoryBuffer;
 DATA(0x006aac30)
 bool iVWHeroes;
 
-// E:\gamedcs\viewwrld.cpp:100
 // The magic-number float-to-int conversion: the Dreamcast row is `static`,
 // and TViewWorldWindow::init's scale-table loop is its only call site,
 // where it is inlined. Dreamcast names the local `const unsigned long
 // magic`; its 0x59c00000 bits are read as a float and added to the double
 // argument through a named double temporary.
 DC_ADDRESS(0x192ee8, 0x62)
+LOC(100, 5)
 static long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
@@ -133,6 +133,7 @@ static long ftol(double d)
 VA(0x005f73b0, 0x14D)
 DC_ADDRESS(0x192f4c, 0x140)
 MAC_ADDRESS(0x202fa4, 0x1ac)  // exhaustive dc-order-map inside the VWDrawAdvObj bracket
+LOC(110, 52)
 void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int y, int z)
 {
     int offset = (32.0f - giViewWorldScaleFloat) / 2.0f;
@@ -179,6 +180,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 }
 
 DC_ADDRESS(0x1968d0, 0x148)
+LOC(166, 57)
 inline void VWClipScaleToScreenBuffer(int destX, int destY)
 {
     if (destX + giViewWorldScale < ADVENTURE_VIEW_LEFT
@@ -229,12 +231,12 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
     }
 }
 
-// E:\gamedcs\viewwrld.cpp:226
 // This is the caller-facing half of the same source boundary; inlined into
 // VWDrawAdvObj, including the nested clipped helper above.
 // VWDrawRoad's residual (99.54%) is this row-offset product's operand
 // registers; swapping the factors here is byte-flat in every expansion.
 DC_ADDRESS(0x196a18, 0x100)
+LOC(226, 34)
 inline void VWScaleToScreenBuffer(int destX, int destY)
 {
     if (destX < ADVENTURE_VIEW_LEFT
@@ -270,6 +272,7 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
 VA(0x005f7500, 0x3F7)
 DC_ADDRESS(0x19308c, 0x34c)
 MAC_ADDRESS(0x203150, 0x530)
+LOC(265, 77)
 void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
     hero* currHero = gpGame->GetHero(heroParts.id);
@@ -332,6 +335,7 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 VA(0x005f7900, 0x3F7)
 DC_ADDRESS(0x1933d8, 0x34c)
 MAC_ADDRESS(0x203680, 0x530)
+LOC(346, 77)
 void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
     hero* currHero = gpGame->GetHero(heroParts.id);
@@ -394,6 +398,7 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
 VA(0x005f7d00, 0x1E1)
 DC_ADDRESS(0x193724, 0x1a8)
 MAC_ADDRESS(0x203bb0, 0x298)
+LOC(427, 33)
 void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
     boat* currBoat = gpGame->GetBoat(boatParts.id);
@@ -424,6 +429,7 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
 VA(0x005f7ef0, 0x1E1)
 DC_ADDRESS(0x1938cc, 0x1a8)
 MAC_ADDRESS(0x203e48, 0x298)
+LOC(464, 34)
 void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
     boat* currBoat = gpGame->GetBoat(boatParts.id);
@@ -454,6 +460,7 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
 VA(0x005f80e0, 0x1F6)
 DC_ADDRESS(0x193a74, 0x200)
 MAC_ADDRESS(0x2040e0, 0x27c)
+LOC(510, 60)
 void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -511,6 +518,7 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005f82e0, 0x8F1)
 DC_ADDRESS(0x193c74, 0x778)
 MAC_ADDRESS(0x20435c, 0x9bc)  // link order + signature/callee/CFG corroboration
+LOC(578, 235)
 void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -724,7 +732,6 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// E:\gamedcs\viewwrld.cpp:822
 // The scaled shadow layer. It is VWDrawAdvObj without the six-row draw-layer
 // split: one flat pass over the cell's objects behind the same two filters,
 // then the cursor shadows, then the hero and boat part shadows. advmgr.cpp's
@@ -784,6 +791,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005f8be0, 0x636)
 DC_ADDRESS(0x1943ec, 0x462)
 MAC_ADDRESS(0x204ea0, 0x5e4)  // exhaustive dc-order-map + VWCompleteDraw call order (5th layer)
+LOC(822, 114)
 void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -880,7 +888,6 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// E:\gamedcs\viewwrld.cpp:946
 // The scaled river layer. Dreamcast supplies the statement order, the two
 // guards and the single tile blit: the four bounds, the
 // GetMapExtra/iVWTerrains disjunction, the RiverSet test through the
@@ -891,6 +898,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 VA(0x005f9220, 0x38A)
 DC_ADDRESS(0x194850, 0x17c)
 MAC_ADDRESS(0x205484, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (2nd layer)
+LOC(946, 31)
 void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -920,7 +928,6 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// E:\gamedcs\viewwrld.cpp:985
 // The scaled road layer - the river layer's twin, differing only in the
 // tested bitfield (RoadSet, byte-aligned at the head of its own allocation
 // unit), the tileset array and the two flip bits (4 and 5 instead of 2 and
@@ -940,6 +947,7 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005f95b0, 0x38B)
 DC_ADDRESS(0x1949cc, 0x17c)
 MAC_ADDRESS(0x205750, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (3rd layer)
+LOC(985, 33)
 void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -969,7 +977,6 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// E:\gamedcs\viewwrld.cpp:1026
 // Preserve the latched shroud decision and the star arm's early return;
 // moving that arm behind a forward goto changes VC6's block placement.
 // Mac 0x205b88/0x205ba4 explicitly assigns lookup in both branches, and
@@ -988,6 +995,7 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005f9940, 0x44A)
 DC_ADDRESS(0x194b48, 0x284)
 MAC_ADDRESS(0x205a1c, 0x4dc)  // exhaustive dc-order-map + VWCompleteDraw call order (the iVWTerrains-gated layer)
+LOC(1026, 79)
 void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0) {
@@ -1078,6 +1086,7 @@ void VWClipScaleToScreenBuffer(int destX, int destY);
 VA(0x005f9ed0, 0x310)
 DC_ADDRESS(0x194dcc, 0x1e2)
 MAC_ADDRESS(0x205ef8, 0x370)
+LOC(1114, 51)
 void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -1138,6 +1147,7 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005fa1e0, 0x41F)
 DC_ADDRESS(0x194fb0, 0x308)
 MAC_ADDRESS(0x206268, 0x574)
+LOC(1174, 87)
 void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
@@ -1209,7 +1219,6 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
-// E:\gamedcs\viewwrld.cpp:1307
 // The shared source shape is Dreamcast's 41-line constructor dossier: popup
 // base, explicit window bounds, vector reserve, ordered widget construction,
 // AddWidget/MemError sweep, and the final MESSAGE_WIDGET broadcast. Complete
@@ -1219,6 +1228,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005fa600, 0x1726)
 DC_ADDRESS(0x1952b8, 0x80c)
 MAC_ADDRESS(0x2067dc, 0x2594)  // caller stack extent + vtable 0x643c54
+LOC(1307, 86)
 TViewWorldWindow::TViewWorldWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -1413,6 +1423,7 @@ VA_COMPGEN(0x005fbd30, 0x21, SCALAR_DELETING_DTOR, TViewWorldWindow)
 VA(0x005fbd60, 0x86)
 DC_ADDRESS(0x195ac4, 0x84)
 MAC_ADDRESS(0x208d70, 0xe8)
+LOC(1396, 10)
 TViewWorldWindow::~TViewWorldWindow()
 {
     delete memoryBuffer;
@@ -1474,6 +1485,7 @@ int viewWorldUndergroundHandler(message& msg)
 VA(0x005fbf90, 0x2A3)
 DC_ADDRESS(0x195b48, 0x1e6)
 MAC_ADDRESS(0x209020, 0x27c)
+LOC(1409, 84)
 void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 {
     gbInViewWorld = 1;
@@ -1543,7 +1555,6 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     gpWindowManager->colorCyclingOn = 1;
 }
 
-// E:\gamedcs\viewwrld.cpp:1496
 // Recentres the view-world map on new_center and repaints the radar.
 // Every division by two is written `>> 1`. The scale table is the one call
 // site of the file's `ftol`, and the two clamped extents are compared
@@ -1554,6 +1565,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 VA(0x005fc240, 0x274)
 DC_ADDRESS(0x195d30, 0x2ca)
 MAC_ADDRESS(0x20929c, 0x514)  // anchor-caller ViewWorld, anchor-callee UpdateRadar
+LOC(1496, 51)
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
     int i;
@@ -1605,12 +1617,13 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     }
 }
 
-// E:\gamedcs\viewwrld.cpp:1549. This ordinary method's only source
+// This ordinary method's only source
 // operation is the five-argument adventure repaint; the Mac build retains
 // six calls across the level callbacks, ViewWorld, update_view_world,
 // updateRadar and the puzzle path in the window handler.
 DC_ADDRESS(0x195ffc, 0x42)
 MAC_ADDRESS(0x2097b0, 0x58)
+LOC(1549, 4)
 void TViewWorldWindow::draw_window()
 {
     gpAdvManager->VWCompleteDraw(origin.x, origin.y, origin.z,
@@ -1620,6 +1633,7 @@ void TViewWorldWindow::draw_window()
 VA(0x005fc4c0, 0x2E0)
 DC_ADDRESS(0x196040, 0x1e8)
 MAC_ADDRESS(0x209808, 0x2b8)
+LOC(1558, 82)
 void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
                                 int drawheight)
 {
@@ -1669,6 +1683,7 @@ void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
 VA(0x005fc7a0, 0x147)
 DC_ADDRESS(0x196228, 0xd4)
 MAC_ADDRESS(0x209ac0, 0x178)
+LOC(1646, 24)
 void TViewWorldWindow::update_view_world(message& msg)
 {
     message msg2;
@@ -1699,6 +1714,7 @@ void TViewWorldWindow::update_view_world(message& msg)
 VA(0x005fc8f0, 0x213)
 DC_ADDRESS(0x1962fc, 0x1e0)
 MAC_ADDRESS(0x209c38, 0x2a8)
+LOC(1675, 30)
 void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 {
     const widget* radar = gpAdvManager->advWindow->RadarWidget;
@@ -1733,7 +1749,6 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     gpWindowManager->UpdateScreen(8, 8, 592, 544);
 }
 
-// E:\gamedcs\viewwrld.cpp:1710
 // The message-id test is an if-chain; the two codeX tests, the widget-id
 // test and the map-dimension divisor are switches. The accept arm and the
 // key arm share their last two statements.
@@ -1742,6 +1757,7 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 VA(0x005fcb10, 0x37F)
 DC_ADDRESS(0x1964dc, 0x3f4)
 MAC_ADDRESS(0x209ee0, 0x464)  // vtable slot 9 + anchor-callee update_view_world/update_radar
+LOC(1710, 116)
 int TViewWorldWindow::WindowHandler(message& msg)
 {
     message rMsg;

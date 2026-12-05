@@ -109,6 +109,7 @@ public:
     // CheckUpdate's nested HidePointer expansion; its text is not recovered.
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
+    LOC(291, 4)
     TCSLock(CRITICAL_SECTION* lpCriticalSection) {
         assert(lpCriticalSection != NULL);
         m_lpCriticalSection = lpCriticalSection;
@@ -117,6 +118,7 @@ public:
 
     VA(0x0050cd80, 0xA)  // anchor-import (__imp__LeaveCriticalSection@4)
     DC_ADDRESS(0x0ff800, 0x18)
+    LOC(298, 3)
     ~TCSLock() { LeaveCriticalSection(m_lpCriticalSection); }
 
     CRITICAL_SECTION* m_lpCriticalSection;
@@ -125,6 +127,7 @@ public:
 VA(0x0050cb50, 0x6F)
 DC_ADDRESS(0x0fe9d4, 0x7c)
 MAC_ADDRESS(0x216dc8, 0x7c)
+LOC(315, 18)
 mouseManager::mouseManager()
 {
     Busy = 0;
@@ -138,10 +141,10 @@ mouseManager::mouseManager()
     InitializeCriticalSection(&CriticalSection);
 }
 
-// E:\gamedcs\mousemgr.cpp:344
 // The written ordinary destructor precedes Open; inlined into the scalar
 // deleting destructor.
 DC_ADDRESS(0x0fea50, 0x2e)
+LOC(344, 3)
 mouseManager::~mouseManager()
 {
     DeleteCriticalSection(&CriticalSection);
@@ -154,6 +157,7 @@ VA_COMPGEN(0x0050cbc0, 0x2C, SCALAR_DELETING_DTOR, mouseManager)
 VA(0x0050cbf0, 0x4A)
 DC_ADDRESS(0x0fea80, 0x34)
 MAC_ADDRESS(0x216e8c, 0x88)
+LOC(357, 15)
 int mouseManager::Open(int newPriority)
 {
     bNoChangePointer = 0;
@@ -169,6 +173,7 @@ int mouseManager::Open(int newPriority)
 VA(0x0050cc40, 0x38)
 DC_ADDRESS(0x0feab4, 0x46)
 MAC_ADDRESS(0x216f14, 0x7c)
+LOC(386, 24)
 void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
@@ -187,6 +192,7 @@ void mouseManager::Close()
 VA(0x0050cc80, 0x1B)
 DC_ADDRESS(0x0feafc, 0x1a)
 MAC_ADDRESS(0x216f90, 0x28)
+LOC(412, 9)
 void mouseManager::Reset()
 {
     LastDraw.left = 0;
@@ -199,10 +205,10 @@ void mouseManager::Reset()
     CurrentY = 0;
 }
 
-// Original: mouseManager::Main; mousemgr.cpp:431
 // Shares inputManager::Main's return-zero body.
 DC_ADDRESS(0x0feb18, 0x4)
 MAC_ADDRESS(0x216fb8, 0x8)
+LOC(431, 2)
 int mouseManager::Main(message& msg)
 {
     return 0;
@@ -211,6 +217,7 @@ int mouseManager::Main(message& msg)
 VA(0x0050cca0, 0xE0)
 DC_ADDRESS(0x0feb1c, 0x136)
 MAC_ADDRESS(0x216fc0, 0x160)
+LOC(445, 66)
 void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
     // The re-entrancy latch tested and set around the whole swap:
@@ -262,6 +269,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 VA(0x0050cd90, 0x770)
 DC_ADDRESS(0x0fec54, 0x5d8)
 MAC_ADDRESS(0x217120, 0x62c)  // anchor-global
+LOC(526, 236)
 void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
@@ -440,6 +448,7 @@ void mouseManager::Update(bool bForceIt)
 VA(0x0050d500, 0x3F)
 DC_ADDRESS(0x0ff22c, 0x3a)
 MAC_ADDRESS(0x21774c, 0xa8)
+LOC(774, 10)
 void mouseManager::MouseCoords(int& x, int& y)
 {
     POINT Point;
@@ -450,10 +459,11 @@ void mouseManager::MouseCoords(int& x, int& y)
     y = Point.y;
 }
 
-// E:\gamedcs\mousemgr.cpp:798. The signature proves const RECT&, and lines
+// The signature proves const RECT&, and lines
 // 805/809 construct save_rect then copy it into src_rect; inlined.
 DC_ADDRESS(0x0ff268, 0xbe)
 MAC_ADDRESS(0x2177f4, 0x150)
+LOC(798, 36)
 void mouseManager::SaveAndDraw(
     IDirectDrawSurface* dstSurface,
     IDirectDrawSurface* saveSurface,
@@ -471,10 +481,11 @@ void mouseManager::SaveAndDraw(
     }
 }
 
-// E:\gamedcs\mousemgr.cpp:844: ordinary helper, const RECT&, one
+// ordinary helper, const RECT&, one
 // block-local src_rect; inlined at both call sites in Update.
 DC_ADDRESS(0x0ff328, 0x80)
 MAC_ADDRESS(0x217944, 0x9c)
+LOC(844, 9)
 void mouseManager::RestoreUnderlying(
     IDirectDrawSurface* surface, const RECT& dstRect)
 {
@@ -492,6 +503,7 @@ void mouseManager::RestoreUnderlying(
 VA(0x0050d540, 0x6F)
 DC_ADDRESS(0x0ff3a8, 0x38)
 MAC_ADDRESS(0x2179e0, 0x54)
+LOC(865, 13)
 void mouseManager::HidePointer()
 {
     TCSLock lock(&CriticalSection);
@@ -502,6 +514,7 @@ void mouseManager::HidePointer()
 VA(0x0050d5b0, 0xD0)
 DC_ADDRESS(0x0ff3e0, 0x68)
 MAC_ADDRESS(0x217a34, 0x88)
+LOC(889, 34)
 void mouseManager::ShowPointer(bool force)
 {
     TCSLock lock(&CriticalSection);
@@ -516,11 +529,11 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
-// E:\gamedcs\mousemgr.cpp:934
 // DC proves the TCSLock, x/y locals, MouseCoords call and member stores in
 // this order; inlined in Update and ShowPointer.
 DC_ADDRESS(0x0ff448, 0x3a)
 MAC_ADDRESS(0x217abc, 0x44)
+LOC(934, 12)
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
@@ -533,6 +546,7 @@ void mouseManager::GetPointerPosition()
 VA(0x0050d680, 0x210)
 DC_ADDRESS(0x0ff484, 0x18c)
 MAC_ADDRESS(0x217b00, 0x168)  // anchor-global
+LOC(955, 63)
 void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
@@ -579,6 +593,7 @@ void mouseManager::CheckUpdate()
 VA(0x0050d8b0, 0x16B)
 DC_ADDRESS(0x0ff610, 0xf6)
 MAC_ADDRESS(0x217c68, 0x150)
+LOC(1026, 36)
 void mouseManager::LoadFrame(int new_frame)
 {
     TCSLock lock(&CriticalSection);
@@ -606,13 +621,13 @@ void mouseManager::LoadFrame(int new_frame)
     }
 }
 
-// E:\gamedcs\mousemgr.cpp:1120
 // Public ?ShowSystemCursor@mouseManager@@QAAX_N@Z proves bool; the NB11
 // T_UCHAR formal is its lowered storage record. DC1123/1124 and 1128/1129
 // keep the separate helper calls.
 VA(0x0050da20, 0x37)
 DC_ADDRESS(0x0ff708, 0x64)
 MAC_ADDRESS(0x217db8, 0x58)  // anchor-global
+LOC(1120, 12)
 void mouseManager::ShowSystemCursor(bool show_it)
 {
     if (show_it) {

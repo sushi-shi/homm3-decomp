@@ -29,6 +29,7 @@ public:
     DC_ADDRESS(0x103054, 0x30)
     DC_ADDRESS(0x11ff34, 0x30)
     DC_ADDRESS(0x149674, 0x54)
+    LOC(37, 7)
     CAutoArray()
     {
         step = 25;
@@ -46,6 +47,7 @@ public:
     DC_ADDRESS(0x103084, 0x38)
     DC_ADDRESS(0x11ff64, 0x38)
     DC_ADDRESS(0x1496c8, 0x50)
+    LOC(46, 3)
     virtual ~CAutoArray()
     {
         Destroy(1);
@@ -57,6 +59,7 @@ public:
     DC_ADDRESS(0x08c0c0, 0x58)
     DC_ADDRESS(0x08c180, 0x64)
     DC_ADDRESS(0x149718, 0x88)
+    LOC(51, 15)
     void Destroy(unsigned char deleteData = 1)
     {
         for (unsigned long i = 0; i < size; ++i) {
@@ -84,6 +87,8 @@ public:
     DC_ADDRESS(0x1030bc, 0x68)
     DC_ADDRESS(0x11ff9c, 0x68)
     DC_ADDRESS(0x1497a0, 0xb0)
+    LOC(73, 19)
+    LOC(73, 20)
     virtual bool Add(T* element)
     {
         if (allocSize <= size) {
@@ -103,6 +108,8 @@ public:
     DC_ADDRESS(0x103124, 0x14)
     DC_ADDRESS(0x120004, 0x14)
     DC_ADDRESS(0x149850, 0x26)
+    LOC(95, 3)
+    LOC(95, 6)
     virtual T* Get(unsigned long elementNbr)
     {
         if (elementNbr >= size)
@@ -114,6 +121,8 @@ public:
     DC_ADDRESS(0x103138, 0x16)
     DC_ADDRESS(0x120018, 0x16)
     DC_ADDRESS(0x149878, 0x2a)
+    LOC(103, 7)
+    LOC(103, 8)
     virtual bool Put(unsigned long elementNbr, T* element)
     {
         if (elementNbr >= size)
@@ -122,12 +131,14 @@ public:
         return true;
     }
 
-    // Original: CAutoArray::Delete; array.h:113
+    // Original: CAutoArray::Delete.
     // The semantic suffix avoids the C++ keyword delete after case normalization.
     DC_ADDRESS(0x08c278, 0x3a)
     DC_ADDRESS(0x103150, 0x3a)
     DC_ADDRESS(0x120030, 0x3a)
     DC_ADDRESS(0x1498a4, 0x64)
+    LOC(113, 11)
+    LOC(113, 12)
     virtual bool Delete(unsigned long elementNbr)
     {
         if (elementNbr >= size)
@@ -142,6 +153,8 @@ public:
     DC_ADDRESS(0x10318c, 0x6e)
     DC_ADDRESS(0x12006c, 0x6e)
     DC_ADDRESS(0x149908, 0xa2)
+    LOC(127, 15)
+    LOC(127, 16)
     virtual bool Insert(unsigned long nextElementNbr, T* element)
     {
         if (nextElementNbr >= size)
@@ -158,6 +171,7 @@ public:
     DC_ADDRESS(0x1031fc, 0x4)
     DC_ADDRESS(0x1200dc, 0x4)
     DC_ADDRESS(0x1499ac, 0xc)
+    LOC(144, 1)
     virtual unsigned long GetCount() { return size; }
 
 protected:

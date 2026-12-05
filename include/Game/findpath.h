@@ -133,9 +133,9 @@ public:
 
     // Null-checks the pathCell array, then indexes it. FindCombatPath's four
     // calls are the four expansions of DC mark_enemy's get_hex call.
-    // E:\gamedcs\FindPath.h:194
     VA(0x004b3b90, 0x20)  // caller/get_hex correlation
     DC_ADDRESS(0x027fe8, 0x16)
+    LOC(194, 3)
     pathCell* get_hex(long x) const
     {
         if (cellData == NULL)
@@ -145,6 +145,7 @@ public:
 
     VA(0x0042ecc0, 0x62)  // hd-crossbuild + exact body/callers x2
     DC_ADDRESS(0x020064, 0x84)
+    LOC(202, 7)
     pathCell* get_cell(type_point point, bool flying) const
     {
         if (!cellData)
@@ -161,8 +162,9 @@ public:
                       bool bSeedContinuation);
     int BuildPath(const hero* current_hero, long limit);
 
-    // E:\gamedcs\FindPath.h:211-213: vector::clear.
+    // vector::clear.
     DC_ADDRESS(0x0200e8, 0x20)
+    LOC(211, 3)
     void clear_path()
     {
         result.clear();
@@ -171,6 +173,7 @@ public:
     // Dreamcast FindPath.h:216/226. Both const header helpers retain public
     // SH4 copies; inlined in build_path.
     DC_ADDRESS(0x020108, 0x24)
+    LOC(216, 3)
     long get_path_steps() const
     {
         return result.size();
@@ -179,12 +182,14 @@ public:
     // DC FindPath.h:221-223, get_step: the route direction is a byte result
     // read from the indexed pathCell, distinct from get_step_cell's pointer.
     DC_ADDRESS(0x02012c, 0x38)
+    LOC(221, 3)
     unsigned char get_step(long i) const
     {
         return result[i]->direction;
     }
 
     DC_ADDRESS(0x028000, 0x18)
+    LOC(226, 2)
     const pathCell* get_step_cell(long i) const
     {
         return result[i];
@@ -193,9 +198,11 @@ public:
     // Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
     // into ai_player.obj's destination chooser.
     DC_ADDRESS(0x037e4c, 0x18)
+    LOC(231, 2)
     long get_visited_count() const { return visited_points.size(); }
 
     DC_ADDRESS(0x037e64, 0x18)
+    LOC(236, 2)
     pathCell* get_visited_cell(long index) { return visited_points[index]; }
     long get_travel_time(const army* current_army, long hex) const;
 
@@ -204,12 +211,14 @@ public:
     // FindCombatPath does the neighbour's `+/- 1` in 16-bit arithmetic. Its
     // raw-byte return and the 0/1 setters identify a bool map.
     DC_ADDRESS(0x028018, 0xa)
+    LOC(242, 2)
     bool is_moat(short index) const { return bIsMoatSlowed[index]; }
 
     // E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
     // AI_choose_destination. ?limit_was_reached@searchArray@@QBA_NXZ proves
     // bool; the flag it returns is typed to match (byte-flat).
     DC_ADDRESS(0x037e7c, 0x8)
+    LOC(247, 2)
     bool limit_was_reached() const { return limit_reached; }
     // 0x4b3f10. Clears the two drawbridge hexes in the moat map.
     void lower_door();
@@ -226,13 +235,14 @@ public:
     // Dreamcast FindPath.h:252. MoveHero brackets its move_hero call with
     // this setter; both calls inlined.
     DC_ADDRESS(0x114be4, 0x6)
+    LOC(252, 2)
     void set_danger_zones(long* danger_zone_map)
     {
         danger_zones = danger_zone_map;
     }
 
-    // E:\gamedcs\FindPath.h:257
     DC_ADDRESS(0x037e84, 0x12)
+    LOC(257, 2)
     void set_rectangle(tagRECT& rect)
     {
         valid_rectangle = rect;
@@ -320,17 +330,17 @@ private:
     long* danger_zones;
 };
 
-// Original: get_danger_cell; E:\gamedcs\FindPath.h:265
 // CodeView proves a long& result referring to the existing map element.
 DC_ADDRESS(0x037e98, 0x54)
+LOC(265, 2)
 inline long& get_danger_cell(long* danger_zones, type_point point)
 {
     return danger_zones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
 }
 
-// E:\gamedcs\FindPath.h:270
 VA(0x0042ed30, 0x4E)
 DC_ADDRESS(0x037eec, 0x64)
+LOC(270, 3)
 inline long searchArray::get_danger_value(type_point point) const
 {
     if (!danger_zones)

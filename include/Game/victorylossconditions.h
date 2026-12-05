@@ -79,6 +79,7 @@ public:
     // E:\gamedcs\VictoryLossConditions.h
     VA(0x004bc340, 0xE)  // anchor-caller (SavedGameHeader ctor)
     DC_ADDRESS(0x0bccdc, 0x1e)
+    LOC(77, 1)
     VictoryConditionStruct()
       : Type(eVCNone), GameWon(0), playerWinner(-1) {}
     bool applies_to_player(long player_id) const;
@@ -139,6 +140,7 @@ public:
 
     VA(0x0045bac0, 0xE)  // retained retail body
     DC_ADDRESS(0x0bccfc, 0x22)
+    LOC(141, 1)
     LossConditionStruct()
       : Type(eLCNone), GameLost(false), playerLoser(-1) {}
     bool CheckForDefeatedHeroLoss(const hero* loser);

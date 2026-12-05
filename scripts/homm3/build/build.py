@@ -261,9 +261,9 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
             failures.append("candidate link")
         else:
             failures += _link_diff()
-    from homm3.cleanliness import claim_comments
+    from homm3.cleanliness import claim_comments, loc
     from homm3.match import banked_rows, verify_va_claims
-    for gate in (banked_rows, verify_va_claims, claim_comments):
+    for gate in (banked_rows, verify_va_claims, claim_comments, loc):
         try:
             fatal = (gate.run_gate(history_patch=history_patch) if gate is banked_rows
                      else gate.run_gate())

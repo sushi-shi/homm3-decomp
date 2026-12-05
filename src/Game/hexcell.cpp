@@ -9,6 +9,7 @@
 VA(0x004e7150, 0x20)
 DC_ADDRESS(0x0d60fc, 0x3a)
 MAC_ADDRESS(0x1081cc, 0x2c)
+LOC(26, 10)
 hexcell::hexcell()
 {
     int none = -1;
@@ -25,6 +26,7 @@ hexcell::hexcell()
 VA(0x004e7170, 0x3C)
 DC_ADDRESS(0x0d6138, 0x3e)
 MAC_ADDRESS(0x1081f8, 0x40)
+LOC(38, 2)
 army* hexcell::get_army() const
 {
     // Dreamcast hexcell.cpp:39 calls the canonical HexCell.h helper.
@@ -36,6 +38,7 @@ army* hexcell::get_army() const
 VA(0x004e71b0, 0x4D)
 DC_ADDRESS(0x0d6178, 0x44)
 MAC_ADDRESS(0x108238, 0x44)
+LOC(43, 3)
 army* hexcell::get_dead_army(int i) const
 {
     if (deadArmyGroup[i] < 0)

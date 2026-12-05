@@ -16,6 +16,7 @@
 VA(0x004b0900, 0x10)
 DC_ADDRESS(0x09e510, 0xe)
 MAC_ADDRESS(0x0c3910, 0x18)
+LOC(37, 3)
 executive::executive()
 {
     headManager = NULL;
@@ -28,6 +29,7 @@ executive::executive()
 VA(0x004b0910, 0x79)
 DC_ADDRESS(0x09e520, 0x74)
 MAC_ADDRESS(0x0c3928, 0xdc)
+LOC(43, 14)
 int executive::InitSystem()
 {
     if (gpInputManager->Open(-1))
@@ -42,6 +44,7 @@ int executive::InitSystem()
 VA(0x004b0990, 0x78)
 DC_ADDRESS(0x09e594, 0xd8)
 MAC_ADDRESS(0x0c3a04, 0xf0)
+LOC(63, 32)
 void executive::ShutDownSystem()
 {
     bInShutDown = true;
@@ -65,6 +68,7 @@ void executive::ShutDownSystem()
 VA(0x004b0a10, 0x10B)
 DC_ADDRESS(0x09e66c, 0x10a)
 MAC_ADDRESS(0x0c3af4, 0x2c0)
+LOC(103, 41)
 int executive::DoDialog(baseManager* newDialog)
 {
     executive dialogExec;
@@ -101,6 +105,7 @@ int executive::DoDialog(baseManager* newDialog)
 VA(0x004b0b20, 0xCB)
 DC_ADDRESS(0x09e778, 0xc0)
 MAC_ADDRESS(0x0c3db4, 0x14c)
+LOC(147, 60)
 int executive::AddManager(baseManager* newManager, int newPriority)
 {
     if (!newManager)
@@ -143,6 +148,7 @@ int executive::AddManager(baseManager* newManager, int newPriority)
 VA(0x004b0bf0, 0x79)
 DC_ADDRESS(0x09e838, 0x60)
 MAC_ADDRESS(0x0c3f00, 0xc8)
+LOC(219, 45)
 void executive::RemoveManager(baseManager* killManager)
 {
     if (!killManager)
@@ -173,6 +179,7 @@ void executive::RemoveManager(baseManager* killManager)
 VA(0x004b0c70, 0x1D0)
 DC_ADDRESS(0x09e898, 0x118)
 MAC_ADDRESS(0x0c3fc8, 0x258)
+LOC(268, 55)
 void executive::CallManager(baseManager* newManager)
 {
     baseManager* saved = currentManager;
@@ -229,6 +236,7 @@ void executive::CallManager(baseManager* newManager)
 VA(0x004b0e40, 0xF5)
 DC_ADDRESS(0x09e9b0, 0x130)
 MAC_ADDRESS(0x0c4220, 0x198)
+LOC(340, 84)
 void executive::MainLoop()
 {
     message msg;

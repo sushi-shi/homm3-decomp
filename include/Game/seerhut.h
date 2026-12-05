@@ -184,6 +184,7 @@ public:
     // reload the quest after the visit test because the virtual text access
     // can change the hut.
     DC_ADDRESS(0x003250, 0x22)
+    LOC(112, 2)
     bool QuestActiveforPlayer(
         const unsigned char playerNum) const
     {
@@ -193,17 +194,18 @@ public:
             && m_quest;
     }
 
-    // Original: TSeerHut::PlayerHasInfo; SeerHut.h:117.
     // Native DC ?PlayerHasInfo@TSeerHut@@QBA_NE@Z proves bool return.
     DC_ADDRESS(0x02021c, 0x26)
+    LOC(117, 3)
     bool PlayerHasInfo(const unsigned char playerNum) const
     {
         return (m_visitedPlayers & (1 << playerNum)) != 0;
     }
 
-    // E:\gamedcs\seerhut.h:121. The signed NameIndex load, 16-byte vector
+    // The signed NameIndex load, 16-byte vector
     // stride and c_str() fallback.
     DC_ADDRESS(0x020244, 0x1c)
+    LOC(121, 1)
     const char* GetName() const
     {
         return g_seerHutNameList[NameIndex].c_str();

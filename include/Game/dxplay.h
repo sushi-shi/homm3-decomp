@@ -53,8 +53,8 @@ public:
     unsigned long dwUser3;  // +0x104
     unsigned long dwUser4;  // +0x108
 
-    // E:\gamedcs\dxplay.h:57
     DC_ADDRESS(0x08bca0, 0x8c)
+    LOC(57, 23)
     CDPlaySession(const DPSESSIONDESC2* lpSession)
     {
         if (lpSession) {
@@ -78,6 +78,7 @@ public:
     // DC dxplay.h:90 retains the third early success arm.
     VA(0x005112c0, 0x1C)  // exact selected COMDAT
     DC_ADDRESS(0x101d58, 0x2a)
+    LOC(82, 9)
     bool IsJoinDisabled()
     {
         if (dwFlags & 0x20)
@@ -90,6 +91,7 @@ public:
     }
 
     DC_ADDRESS(0x101d84, 0x14)
+    LOC(96, 3)
     bool IsPasswordProtected()
     {
         if (dwFlags & 0x400)
@@ -110,6 +112,7 @@ public:
     unsigned long size;  // +0x94
 
     DC_ADDRESS(0x08bd2c, 0x64)
+    LOC(113, 10)
     CDPlayConnection(const GUID* lpGuid, unsigned long connSize, void* lpConn,
         char* name)
     {
@@ -121,6 +124,7 @@ public:
     }
 
     DC_ADDRESS(0x08bd90, 0x18)
+    LOC(125, 3)
     ~CDPlayConnection()
     {
         delete [] pConnection;
@@ -141,6 +145,7 @@ public:
     // rows prove body assignments rather than an initializer list; inlined
     // in its callers.
     DC_ADDRESS(0x08bda8, 0xa)
+    LOC(137, 6)
     CDPlayMsg()
     {
         pData = NULL;
@@ -152,6 +157,7 @@ public:
     // unresolved.
     VA(0x00497790, 0x21)  // annotation-only anchor for the active header-inline COMDAT
     DC_ADDRESS(0x08bdb4, 0x18)
+    LOC(145, 3)
     ~CDPlayMsg()
     {
         Destroy();
@@ -160,6 +166,7 @@ public:
     // Dreamcast dxplay.h:150 (dc 0x8bdcc) proves the early size guard,
     // conditional delete, allocation, and size store.
     DC_ADDRESS(0x08bdcc, 0x40)
+    LOC(150, 9)
     bool AllocSize(unsigned long dSize)
     {
         if (dSize < dataSize)
@@ -172,6 +179,7 @@ public:
     }
 
     DC_ADDRESS(0x08be0c, 0x2c)
+    LOC(164, 8)
     bool Destroy()
     {
         if (!pData)
@@ -182,10 +190,10 @@ public:
         return true;
     }
 
-    // Original: CDPlayMsg::GetId; dxplay.h:177
     // Inlined in ReceiveSystemMsg: the null-data sentinel and the payload's
     // first dword. The bytes are a DirectPlay message.
     DC_ADDRESS(0x08be38, 0x10)
+    LOC(177, 8)
     unsigned long GetId()
     {
         if (!pData)
@@ -208,6 +216,7 @@ class CDPlayPlayer {
 public:
 
     DC_ADDRESS(0x08be48, 0x28)
+    LOC(203, 6)
     CDPlayPlayer(char* sName, unsigned long dpid)
     {
         strcpy(m_sName, sName);
@@ -215,10 +224,12 @@ public:
     }
 
     DC_ADDRESS(0x14746c, 0xa)
+    LOC(210, 1)
     char* GetName() { return m_sName; }
 
          // DC dxplay.h:210
     DC_ADDRESS(0x11f7ac, 0x8)
+    LOC(211, 1)
     unsigned long GetId() { return m_dpid; }
 
 protected:
@@ -236,6 +247,7 @@ class CDPlayGroup : public CDPlayPlayer {
 public:
 
     DC_ADDRESS(0x08be70, 0x1c)
+    LOC(231, 3)
     CDPlayGroup(char* sName, unsigned long dpid)
         : CDPlayPlayer(sName, dpid)
     {
@@ -254,6 +266,7 @@ public:
     char* m_pData;  // +0x10
 
     DC_ADDRESS(0x08be8c, 0x44)
+    LOC(244, 11)
     CDPlayAddressElement(const GUID* lpGuid, const void* pData,
         unsigned long dataSize)
     {
@@ -264,6 +277,7 @@ public:
     }
 
     DC_ADDRESS(0x08bed0, 0x18)
+    LOC(257, 3)
     ~CDPlayAddressElement()
     {
         delete [] m_pData;
@@ -337,6 +351,7 @@ public:
 
     VA(0x00496c70, 0x21)
     DC_ADDRESS(0x08bee8, 0x1c)
+    LOC(371, 1)
     virtual void SetGuid(GUID guid)
     {
         m_guid = guid;
@@ -344,13 +359,14 @@ public:
 
     VA(0x00496ca0, 0x4)
     DC_ADDRESS(0x08bf04, 0x6)
+    LOC(372, 1)
     virtual GUID* GetGuid()
     {
         return &m_guid;
     }
 
-    // E:\gamedcs\dxplay.h:375
     DC_ADDRESS(0x101d98, 0x6)
+    LOC(375, 1)
     long GetLastError() { return m_hRes; }
     virtual bool Send(void* lpData, unsigned long dwSize,
         unsigned long idFrom, unsigned long idTo, bool guaranteed);
@@ -362,6 +378,7 @@ public:
 
     VA(0x00496cb0, 0x4)
     DC_ADDRESS(0x08bf0c, 0x8)
+    LOC(403, 1)
     virtual bool IsHost()
     {
         return m_isHost;
@@ -393,6 +410,7 @@ protected:
 
     VA(0x00496cc0, 0x5)
     DC_ADDRESS(0x08bf14, 0x4)
+    LOC(434, 1)
     virtual bool ReceiveMsg(unsigned long from, unsigned long to, CDPlayMsg* pMsg)
     {
         return true;
@@ -402,6 +420,7 @@ protected:
 
     VA(0x00496cd0, 0x5)
     DC_ADDRESS(0x08bf18, 0x4)
+    LOC(440, 1)
     virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
@@ -409,80 +428,80 @@ protected:
 
     // These Complete base/lobby vtable slots share one return-true body;
     // DC's distinct in-class virtual defaults remain distinct source methods.
-    // Original: CDPlay::SysMsgAddPlayerToGroup; dxplay.h:441
     DC_ADDRESS(0x08bf1c, 0x4)
+    LOC(441, 1)
     virtual bool SysMsgAddPlayerToGroup(
         DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgChat; dxplay.h:442
     DC_ADDRESS(0x08bf20, 0x4)
+    LOC(442, 1)
     virtual bool SysMsgChat(
         DPMSG_CHAT* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgDeleteGroupFromGroup; dxplay.h:443
     DC_ADDRESS(0x08bf24, 0x4)
+    LOC(443, 1)
     virtual bool SysMsgDeleteGroupFromGroup(
         DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgDeletePlayerFromGroup; dxplay.h:444
     DC_ADDRESS(0x08bf28, 0x4)
+    LOC(444, 1)
     virtual bool SysMsgDeletePlayerFromGroup(
         DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgSecureMessage; dxplay.h:445
     DC_ADDRESS(0x08bf2c, 0x4)
+    LOC(445, 1)
     virtual bool SysMsgSecureMessage(
         DPMSG_SECUREMESSAGE* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgSessionLost; dxplay.h:446
     DC_ADDRESS(0x08bf30, 0x4)
+    LOC(446, 1)
     virtual bool SysMsgSessionLost(
         DPMSG_GENERIC* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgSetPlayerOrGroupData; dxplay.h:447
     DC_ADDRESS(0x08bf34, 0x4)
+    LOC(447, 1)
     virtual bool SysMsgSetPlayerOrGroupData(
         DPMSG_SETPLAYERORGROUPDATA* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgSetPlayerOrGroupName; dxplay.h:448
     DC_ADDRESS(0x08bf38, 0x4)
+    LOC(448, 1)
     virtual bool SysMsgSetPlayerOrGroupName(
         DPMSG_SETPLAYERORGROUPNAME* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgSetSessionDesc; dxplay.h:449
     DC_ADDRESS(0x08bf3c, 0x4)
+    LOC(449, 1)
     virtual bool SysMsgSetSessionDesc(
         DPMSG_SETSESSIONDESC* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // Original: CDPlay::SysMsgStartSession; dxplay.h:450
     DC_ADDRESS(0x08bf40, 0x4)
+    LOC(450, 1)
     virtual bool SysMsgStartSession(
         DPMSG_STARTSESSION* pSysMsg, unsigned long toID)
     {

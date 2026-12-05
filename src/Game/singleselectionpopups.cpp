@@ -58,6 +58,7 @@
 VA(0x00575220, 0x40)
 DC_ADDRESS(0x12de28, 0x80)
 MAC_ADDRESS(0x16ba44, 0x74)
+LOC(114, 8)
 CHotspotWidget::CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId)
 {
     x = xPos;
@@ -81,6 +82,7 @@ MAC_COMPGEN_ADDRESS(0x16d2cc, 0x60, SCALAR_DELETING_DTOR, CHotspotWidget)
 VA(0x00575290, 0x179)
 DC_ADDRESS(0x12dea8, 0x100)
 MAC_ADDRESS(0x16bab8, 0x1a4)  // anchor-vtable CHotspotWidget vtbl 0x6419a4 slot2 (Main override), ret 4
+LOC(124, 81)
 int CHotspotWidget::Main(message& msg)
 {
     if (m_sleepCount > 0)
@@ -139,6 +141,7 @@ int CHotspotWidget::Main(message& msg)
 VA(0x00575410, 0x20)
 DC_ADDRESS(0x12dfa8, 0x48)
 MAC_ADDRESS(0x16bc5c, 0x54)
+LOC(214, 2)
 CBonusDlg::CBonusDlg(bool newGameMode)
     : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
@@ -151,6 +154,7 @@ MAC_COMPGEN_ADDRESS(0x160a30, 0x6c, SCALAR_DELETING_DTOR, CBonusDlg)
 VA(0x005754f0, 0x254)
 DC_ADDRESS(0x12dff0, 0x1dc)
 MAC_ADDRESS(0x16bcb0, 0x2a4)
+LOC(218, 13)
 bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description)
 {
     if (!Setup(300, 225, 200, 150))
@@ -171,6 +175,7 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const c
 VA(0x00575750, 0x54)
 DC_ADDRESS(0x12f0c8, 0x54)
 MAC_ADDRESS(0x16d230, 0x9c)
+LOC(71, 3)
 void CSpriteWidget::Draw() const
 {
     m_sprite->Draw(0, m_frame, 0, 0, width, height,
@@ -178,10 +183,11 @@ void CSpriteWidget::Draw() const
         y + parentWindow->y, false, true);
 }
 
-// E:\gamedcs\singleselectionpopups.cpp:47 - inlined into every CreateWin
+// inlined into every CreateWin
 // that builds a sprite icon. Stores the sprite/frame past the widget base
 // and normalises frame against sequence 0's count.
 DC_ADDRESS(0x12f018, 0x94)
+LOC(47, 12)
 CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
 {
     m_sprite = pSprite;
@@ -193,9 +199,9 @@ CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
     m_frame %= pSprite->GetNumFrames(0);
 }
 
-// Original: CSpriteWidget::zBufferDraw; singleselectionpopups.cpp:67
 // Shares the empty two-argument body.
 DC_ADDRESS(0x12f0c4, 0x4)
+LOC(67, 2)
 void CSpriteWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -206,6 +212,7 @@ MAC_COMPGEN_ADDRESS(0x16d1ac, 0x60, SCALAR_DELETING_DTOR, CSpriteWidget)
 VA(0x005757e0, 0x226)
 DC_ADDRESS(0x12e1cc, 0x1d4)
 MAC_ADDRESS(0x16bf54, 0x25c)
+LOC(234, 12)
 bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description)
 {
     if (!Setup(300, 225, 200, 150))
@@ -223,6 +230,7 @@ bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botT
 VA(0x00575a10, 0x10)
 DC_ADDRESS(0x12f0ac, 0x18)
 MAC_ADDRESS(0x16d20c, 0x20)
+LOC(61, 2)
 int CSpriteWidget::Main(message& msg)
 {
     return widget::Main(msg);
@@ -234,6 +242,7 @@ int CSpriteWidget::Main(message& msg)
 VA(0x00575a20, 0x3e)
 DC_ADDRESS(0x12f1fc, 0x70)
 MAC_ADDRESS(0x16d144, 0x68)
+LOC(103, 4)
 void CBitmapWidget::Draw() const
 {
     m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
@@ -241,10 +250,11 @@ void CBitmapWidget::Draw() const
         y + parentWindow->y, true);
 }
 
-// E:\gamedcs\singleselectionpopups.cpp:82 - inlined into the bitmap
+// inlined into the bitmap
 // CreateWin callers. Stores the image past the widget base with the
 // bitmap's own extent.
 DC_ADDRESS(0x12f168, 0x78)
+LOC(82, 9)
 CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
 {
     m_image = pImage;
@@ -255,17 +265,17 @@ CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:121
-// Original: CBitmapWidget::Main; singleselectionpopups.cpp:93
 // Shares CSpriteWidget::Main's body.
 DC_ADDRESS(0x12f1e0, 0x18)
 MAC_ADDRESS(0x16d120, 0x20)
+LOC(93, 2)
 int CBitmapWidget::Main(message& msg)
 {
     return widget::Main(msg);
 }
 
-// Original: CBitmapWidget::zBufferDraw; singleselectionpopups.cpp:99
 DC_ADDRESS(0x12f1f8, 0x4)
+LOC(99, 2)
 void CBitmapWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -279,6 +289,7 @@ MAC_COMPGEN_ADDRESS(0x16d0c0, 0x60, IMPLICIT_DTOR, CBitmapWidget)
 VA(0x00575a70, 0x20)
 DC_ADDRESS(0x12e3a0, 0x50)
 MAC_ADDRESS(0x16c1b0, 0x54)
+LOC(255, 2)
 CHeroDlg::CHeroDlg(bool newGameMode)
     : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
@@ -288,6 +299,7 @@ CHeroDlg::CHeroDlg(bool newGameMode)
 VA(0x00575a90, 0x380)
 DC_ADDRESS(0x12e3f0, 0x29e)
 MAC_ADDRESS(0x16c204, 0x3e4)
+LOC(260, 23)
 bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc)
 {
     char sTemp[256];
@@ -322,6 +334,7 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* spe
 VA(0x00575e10, 0x20)
 DC_ADDRESS(0x12e690, 0x78)
 MAC_ADDRESS(0x16c5e8, 0x54)
+LOC(298, 2)
 CTownDlg::CTownDlg(bool newGameMode)
     : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
@@ -331,7 +344,7 @@ CTownDlg::CTownDlg(bool newGameMode)
 VA_COMPGEN(0x00575e30, 0x21, SCALAR_DELETING_DTOR, CHeroDlg)  // vtbl 0x641a68/0x641a90/0x641ab8 slot0; ICF folds CTownDlg (dc 0x12f36c) + CTeamAlignmentDlg (dc 0x12f3a0) dtors, dc 0x12f338
 MAC_COMPGEN_ADDRESS(0x160a9c, 0x6c, SCALAR_DELETING_DTOR, CHeroDlg)
 
-// E:\gamedcs\singleselectionpopups.cpp:302. DC lines 304/311 use
+// DC lines 304/311 use
 // text lookups for both captions and GetTownTypeName for the label.
 // Complete keeps its getText calls and the town-name helper. The two
 // GetBaseCreature calls survive as expanded Complete lookups; only the
@@ -346,6 +359,7 @@ MAC_COMPGEN_ADDRESS(0x160a9c, 0x6c, SCALAR_DELETING_DTOR, CHeroDlg)
 VA(0x00575e60, 0x670)
 DC_ADDRESS(0x12e708, 0x3be)
 MAC_ADDRESS(0x16c63c, 0x52c)  // anchor-vtable CTownDlg::CreateWin inlines CSpriteWidget ctor (stores vtbl 0x641a00), ret 0xc (3 args)
+LOC(302, 53)
 bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 {
     if (!Setup(272, 140, 256, 320))
@@ -409,6 +423,7 @@ MAC_COMPGEN_ADDRESS(0x160b08, 0x6c, IMPLICIT_DTOR, CTownDlg)
 VA(0x005764d0, 0x53)
 DC_ADDRESS(0x12eac8, 0x5c)
 MAC_ADDRESS(0x16cb68, 0x64)
+LOC(359, 3)
 CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
     : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
@@ -419,13 +434,14 @@ CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
 VA_COMPGEN(0x00576530, 0x5, IMPLICIT_DTOR, CTeamAlignmentDlg)  // dc 0x12b038
 MAC_COMPGEN_ADDRESS(0x160b74, 0x6c, IMPLICIT_DTOR, CTeamAlignmentDlg)
 
-// E:\gamedcs\singleselectionpopups.cpp:365. DC lines 376/383 use
+// DC lines 376/383 use
 // text lookups for the heading and team-number format; Complete keeps getText.
 // Dreamcast names xStart as T_INT4 and sTemp as char[256], in this
 // declaration order; retail keeps xStart in one stack slot.
 VA(0x00576540, 0x3e8)
 DC_ADDRESS(0x12eb24, 0x256)
 MAC_ADDRESS(0x16cbcc, 0x2b0)  // anchor-vtable
+LOC(365, 43)
 bool CTeamAlignmentDlg::CreateWin()
 {
     int xStart;
@@ -464,6 +480,7 @@ bool CTeamAlignmentDlg::CreateWin()
 
 DC_ADDRESS(0x12ed7c, 0x58)
 MAC_ADDRESS(0x16ce7c, 0xd4)
+LOC(411, 9)
 int CTeamAlignmentDlg::CountNumPlayers(int teamNbr)
 {
     int count = 0;
@@ -477,6 +494,7 @@ int CTeamAlignmentDlg::CountNumPlayers(int teamNbr)
 VA(0x00576930, 0xd1)
 DC_ADDRESS(0x12edd4, 0xd8)
 MAC_ADDRESS(0x16cf50, 0x170)
+LOC(424, 31)
 void CTeamAlignmentDlg::GetTeams()
 {
     unsigned char assigned[kNumPlayers] = { 0 };

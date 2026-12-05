@@ -175,8 +175,9 @@ private:
     // Original: UpgradeAll, hillfortwindow.cpp:500.
     void UpgradeAll();
 
-    // Original: GetCreatureType, HillFortWindow.h:170; const receiver proven.
+    // const receiver proven.
     DC_ADDRESS(0x0d7764, 0x10)
+    LOC(170, 1)
     TCreatureType GetCreatureType(int slotnum) const { return slot[slotnum].m_type; }
 };
 SIZE(THillFortWindow, 0x2a0);

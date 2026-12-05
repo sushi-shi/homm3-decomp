@@ -106,13 +106,13 @@ public:
 };
 SIZE(CScenarioPlayerInfoWidget, 0x60);
 
-// E:\gamedcs\scenarioinfo.cpp:258
 // 2026-10-07 trace: retail expands one nested size() in each of the last two
 // button push_backs; ours sees depth-4 budgets 10/15 against cost 42, the
 // same late-budget class as TAdventureMapWindow's constructor.
 VA(0x00567290, 0x2109)
 DC_ADDRESS(0x129db4, 0xcbc)
 MAC_ADDRESS(0x15ddc0, 0x2640)  // anchor CAdvPopup ctor + GSelPop1.pcx + DC source shape
+LOC(258, 216)
 CScenarioInfoDlg::CScenarioInfoDlg()
     // DC 258 centers against SCREEN_WIDTH/HEIGHT; retail +0x2f/+0x31
     // pushes y=7 then x=18 for the fixed 800x600 screen.
@@ -504,6 +504,7 @@ VA_COMPGEN(0x005697d0, 0x21, SCALAR_DELETING_DTOR, CScenarioInfoDlg)
 VA(0x00569800, 0x98)
 DC_ADDRESS(0x12aa70, 0x8e)
 MAC_ADDRESS(0x160400, 0x114)
+LOC(477, 12)
 CScenarioInfoDlg::~CScenarioInfoDlg()
 {
     ResourceManager::Dispose(VictoryIcon);
@@ -521,6 +522,7 @@ CScenarioInfoDlg::~CScenarioInfoDlg()
 VA(0x005698a0, 0x1E)
 DC_ADDRESS(0x12ab00, 0x20)
 MAC_ADDRESS(0x160514, 0x34)
+LOC(493, 11)
 int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     if (id == SCENARIO_INFO_ACCEPT_ID)
@@ -531,6 +533,7 @@ int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 VA(0x005698c0, 0xF2)
 DC_ADDRESS(0x12ab20, 0x108)
 MAC_ADDRESS(0x160548, 0x158)
+LOC(508, 27)
 void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 {
     int localPlayer = gpGame->GetLocalPlayerGamePos();
@@ -568,6 +571,7 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 // Complete's constructor (the five-widget/message sequence).
 DC_ADDRESS(0x12af90, 0x74)
 MAC_ADDRESS(0x160be0, 0xc4)
+LOC(661, 16)
 void CScenarioInfoDlg::SetDifficultyHiLite()
 {
     message msg;
@@ -585,6 +589,7 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
 VA(0x005699C0, 0x320)
 DC_ADDRESS(0x12ac28, 0x368)
 MAC_ADDRESS(0x1606a0, 0x390)
+LOC(538, 120)
 bool CScenarioInfoDlg::ProcessRightSelect(int id)
 {
     switch (id) {

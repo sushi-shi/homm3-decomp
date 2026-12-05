@@ -75,11 +75,13 @@ public:
     // Dreamcast homes SetText and set_hotkey in Button.h itself; the
     // wrapper is inlined at its call sites.
     DC_ADDRESS(0x057da4, 0x18)
+    LOC(78, 1)
     void SetText(const char* new_text) { Text = new_text; }
 
     // Dreamcast button.h:99 (one store); used in the six loops of
     // TSingleSelectionWindow::CreateFilterWidgets.
     DC_ADDRESS(0x0669f4, 0x6)
+    LOC(99, 2)
     void set_disabled_frame(long frame) { disabled_frame = frame; }
     // The later private highlight frame has no Dreamcast field; its outside
     // writer (TSingleSelectionWindow::createRandomMapOptionWidgets) takes the same
@@ -88,6 +90,7 @@ public:
 
     VA(0x004e1370, 0x1AF)
     DC_ADDRESS(0x002e10, 0x20)
+    LOC(104, 3)
     void set_hotkey(int code)
     {
         hotKeyCodes.push_back(code);
@@ -96,6 +99,7 @@ public:
     // Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.
     // TAdvMenu::SetSleepImage retains this call in its source line table.
     DC_ADDRESS(0x002e30, 0x18)
+    LOC(120, 3)
     void clear_hotkeys() { hotKeyCodes.clear(); }
     virtual int Main(message& msg);  // slot 2, retail 0x456190
 
@@ -120,10 +124,10 @@ public:
     textButton();
     textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color);
 
-    // Original: textButton::SetText; button.h:136
     // DC assigns the inherited Text string directly, distinct from
     // button::SetText; inlined in TurnChatOn/Off.
     DC_ADDRESS(0x14762c, 0x24)
+    LOC(136, 1)
     void SetText(const char* new_text) { Text = new_text; }
 
     virtual void Draw() const;    // slot 4, retail 0x456ca0

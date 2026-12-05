@@ -12,6 +12,7 @@
 VA(0x004fa590, 0x77)
 DC_ADDRESS(0x0e908c, 0x34)
 MAC_ADDRESS(0x11b598, 0x5c)
+LOC(38, 12)
 void LODFile::clear()
 {
     if (opened) {
@@ -25,6 +26,7 @@ void LODFile::clear()
 // Loki h3maped 0x081965b4 preserves the stdio backend. The Dreamcast
 // implementation uses DCftell and its mapped-file cursor instead.
 DC_ADDRESS(0x0e90c0, 0x3e)
+LOC(53, 13)
 int LODFile::GetFileSize()
 {
     if (!opened)
@@ -65,11 +67,11 @@ int LODFile::create(const char* filename)
     return 0;
 }
 
-// E:\gamedcs\lodfile.cpp:72
 // DC's getDataPtr is an ordinary helper called at pointAt line 431. The PC
 // version seeks the archive stream before returning its handle.
 DC_ADDRESS(0x0e9100, 0x54)
 MAC_ADDRESS(0x11b5f4, 0x8c)
+LOC(72, 14)
 void* LODFile::getDataPtr(const char* item_name)
 {
     if (!opened)
@@ -86,6 +88,7 @@ void* LODFile::getDataPtr(const char* item_name)
 VA(0x004fa610, 0x45)
 DC_ADDRESS(0x0e9154, 0x42)
 MAC_ADDRESS(0x11b680, 0x70)
+LOC(93, 11)
 LODEntry* LODFile::getItemIndex(const char* item_name)
 {
     if (!opened)
@@ -96,9 +99,9 @@ LODEntry* LODFile::getItemIndex(const char* item_name)
     return NULL;
 }
 
-// Original: LODFile::exist; lodfile.cpp:112
 // Loki h3maped (exist__7LODFilePCc) returns bool through an explicit pair.
 DC_ADDRESS(0x0e9198, 0x26)
+LOC(112, 6)
 bool LODFile::exist(const char* item_name)
 {
     Find(0, numEntries, item_name);
@@ -113,6 +116,7 @@ bool LODFile::exist(const char* item_name)
 VA(0x004fa660, 0x113)
 DC_ADDRESS(0x0e91c0, 0xf2)
 MAC_ADDRESS(0x11b6f0, 0x148)
+LOC(125, 60)
 void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
 {
     if (begin == end) {
@@ -154,8 +158,8 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
     }
 }
 
-// Original: LODFile::getErrorString; lodfile.cpp:189
 DC_ADDRESS(0x0e92b4, 0x44)
+LOC(189, 29)
 char* LODFile::getErrorString(int LODErr)
 {
     switch (LODErr) {
@@ -271,10 +275,11 @@ int LODFile::deleteItem(const char* item_name)
     return LOD_NO_ERROR;
 }
 
-// E:\gamedcs\lodfile.cpp:226. DC's seven source rows prove these five
+// DC's seven source rows prove these five
 // stores; inlined in open's vector-resize temporary.
 DC_ADDRESS(0x0e92f8, 0x38)
 MAC_ADDRESS(0x11b838, 0x1c)
+LOC(226, 10)
 LODEntry::LODEntry()
 {
     name[0] = 0;
@@ -284,9 +289,10 @@ LODEntry::LODEntry()
     csize = 0;
 }
 
-// E:\gamedcs\lodfile.cpp:266. Inlined into the one call site below.
+// Inlined into the one call site below.
 DC_ADDRESS(0x0e93bc, 0x60)
 MAC_ADDRESS(0x11b9b0, 0x50)
+LOC(266, 7)
 LODHeader::LODHeader()
 {
     strcpy(LOD_ID, DATA_COMPGEN(0x0067fa58, lodSignature, "LOD"));
@@ -298,6 +304,7 @@ LODHeader::LODHeader()
 VA(0x004fa780, 0x7B)
 DC_ADDRESS(0x0e9330, 0x42)
 MAC_ADDRESS(0x11b854, 0x7c)
+LOC(240, 9)
 LODFile::LODFile()
 {
     fileptr = NULL;
@@ -309,6 +316,7 @@ LODFile::LODFile()
 VA(0x004fa800, 0x97)
 DC_ADDRESS(0x0e9374, 0x48)
 MAC_ADDRESS(0x11b934, 0x7c)
+LOC(252, 10)
 LODFile::~LODFile()
 {
     clear();
@@ -317,6 +325,7 @@ LODFile::~LODFile()
 VA(0x004fa8a0, 0x1C4)
 DC_ADDRESS(0x0e941c, 0x140)
 MAC_ADDRESS(0x11ba00, 0x174)
+LOC(277, 61)
 int LODFile::open(const char* filename, int flags)
 {
     if (opened)
@@ -345,16 +354,16 @@ int LODFile::open(const char* filename, int flags)
 // +0x188/+0x18c/+0x190 and opens a wide WinCE mapping. Complete's LODFile
 // ends at +0x18c and uses stdio for its archive operations.
 
-// Original: compare; lodfile.cpp:393
 DC_ADDRESS(0x0e9654, 0x12)
+LOC(393, 5)
 int __cdecl compare(const void* arg1, const void* arg2)
 {
     return _strcmpi(static_cast<const LODEntry*>(arg1)->name,
                      static_cast<const LODEntry*>(arg2)->name);
 }
 
-// Original: LODFile::sort; lodfile.cpp:402
 DC_ADDRESS(0x0e9668, 0x28)
+LOC(402, 21)
 void LODFile::sort()
 {
     qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
@@ -387,6 +396,7 @@ int LODFile::squishme()
 VA(0x004faa70, 0xAB)
 DC_ADDRESS(0x0e9690, 0x4e)
 MAC_ADDRESS(0x11bb74, 0x80)
+LOC(430, 16)
 bool LODFile::pointAt(const char* itemName)
 {
     if (!getDataPtr(itemName)) {
@@ -406,6 +416,7 @@ bool LODFile::pointAt(const char* itemName)
 VA(0x004fab20, 0x114)
 DC_ADDRESS(0x0e96e0, 0x188)
 MAC_ADDRESS(0x11bbf4, 0x174)
+LOC(452, 47)
 int LODFile::read(void* dest, int numBytes)
 {
     if (!opened)

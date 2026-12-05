@@ -33,6 +33,7 @@
 
 VA(0x005ffb20, 0x14)
 DC_ADDRESS(0x198434, 0x34)
+LOC(33, 4)
 File::File()
 {
     Init();
@@ -40,6 +41,7 @@ File::File()
 
 VA(0x005ffb40, 0x15)
 DC_ADDRESS(0x198468, 0x34)
+LOC(39, 4)
 File::~File()
 {
     if (m_hFile)
@@ -48,6 +50,7 @@ File::~File()
 
 VA(0x005ffb60, 0xB)
 DC_ADDRESS(0x19849c, 0xa)
+LOC(45, 2)
 bool File::IsOpen()
 {
     return m_hFile != NULL;
@@ -55,6 +58,7 @@ bool File::IsOpen()
 
 VA(0x005ffb70, 0x20)
 DC_ADDRESS(0x1984a8, 0x26)
+LOC(50, 7)
 bool File::Close()
 {
     if (!m_hFile)
@@ -65,25 +69,26 @@ bool File::Close()
     return true;
 }
 
-// E:\gamedcs\winfile.cpp:60
 DC_ADDRESS(0x1984d0, 0x6)
+LOC(60, 2)
 char* File::GetLastError()
 {
     return sLastError;
 }
 
-// E:\gamedcs\winfile.cpp:65
 DC_ADDRESS(0x1984d8, 0x12)
+LOC(65, 3)
 void File::UpdateError(char* errorText)
 {
     strcpy(sLastError, errorText);
 }
 
-// E:\gamedcs\winfile.cpp:70 - inlined into Delete and Open below, so the
+// inlined into Delete and Open below, so the
 // body precedes its callers.
 // _access, not the OLDNAMES alias: retail's LIBCMT pulls access.obj
 // directly ahead of wincrt0, where this object names it.
 DC_ADDRESS(0x1984ec, 0x4)
+LOC(70, 4)
 inline bool File::Exists(const char* sFilename)
 {
     return _access(sFilename, 0) == 0;
@@ -93,6 +98,7 @@ inline bool File::Exists(const char* sFilename)
 // winfile.cpp:77; the normalized deleteFile spelling was project-authored.
 VA(0x005ffb90, 0x24)
 DC_ADDRESS(0x1984f0, 0x18)
+LOC(77, 8)
 bool File::Delete(const char* sFilename)
 {
     bool deleted;
@@ -104,10 +110,11 @@ bool File::Delete(const char* sFilename)
     return deleted;
 }
 
-// E:\gamedcs\winfile.cpp:88-106. Dreamcast keeps both existence checks
+// Dreamcast keeps both existence checks
 // with their messages and emits nothing between the second check and the
 // final `return true` (lines 98-105).
 DC_ADDRESS(0x198508, 0x3c)
+LOC(88, 19)
 bool File::Rename(char* oldName, char* newName)
 {
     if (!Exists(oldName)) {
@@ -123,18 +130,20 @@ bool File::Rename(char* oldName, char* newName)
     return true;
 }
 
-// E:\gamedcs\winfile.cpp:114-119: Dreamcast's whole body is the failure
+// Dreamcast's whole body is the failure
 // return.
 DC_ADDRESS(0x198544, 0x4)
+LOC(114, 6)
 bool File::SetAttribute(char* filename, FileAttribute fileAttribute)
 {
     return false;
 }
 
-// E:\gamedcs\winfile.cpp:123-133. Dreamcast tests the attribute word
+// Dreamcast tests the attribute word
 // against -1 and reports the failure; the Windows object names
 // GetFileAttributesA here (retail's pull order, above).
 DC_ADDRESS(0x198548, 0x1e)
+LOC(123, 9)
 FileAttribute File::GetAttribute(char* filename)
 {
     FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(filename)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -149,6 +158,7 @@ FileAttribute File::GetAttribute(char* filename)
 
 VA(0x005ffbc0, 0x84)
 DC_ADDRESS(0x198568, 0x4e)
+LOC(139, 39)
 bool File::Open(const char* sFilename, FileMode mode)
 {
     File::Close();
@@ -172,6 +182,7 @@ bool File::Open(const char* sFilename, FileMode mode)
 
 VA(0x005ffc50, 0x30)
 DC_ADDRESS(0x1985b8, 0x2c)
+LOC(184, 10)
 unsigned long File::Write(void* pData, unsigned long dBytes)
 {
     unsigned long dBytesWritten;
@@ -184,6 +195,7 @@ unsigned long File::Write(void* pData, unsigned long dBytes)
 
 VA(0x005ffc80, 0x30)
 DC_ADDRESS(0x1985e4, 0x2c)
+LOC(199, 8)
 unsigned long File::Read(void* pData, unsigned long dBytes)
 {
     unsigned long dBytesRead;
@@ -196,6 +208,7 @@ unsigned long File::Read(void* pData, unsigned long dBytes)
 
 VA(0x005ffcb0, 0x16)
 DC_ADDRESS(0x198610, 0x20)
+LOC(212, 3)
 unsigned long File::SeekEnd()
 {
     if (!m_hFile)
@@ -206,6 +219,7 @@ unsigned long File::SeekEnd()
 
 VA(0x005ffcd0, 0x16)
 DC_ADDRESS(0x198630, 0x20)
+LOC(220, 5)
 unsigned long File::SeekBegin()
 {
     if (!m_hFile)
@@ -216,6 +230,7 @@ unsigned long File::SeekBegin()
 
 VA(0x005ffcf0, 0x21)
 DC_ADDRESS(0x198650, 0x1e)
+LOC(230, 5)
 unsigned long File::SeekCur(int seekAmt)
 {
     if (!m_hFile)
@@ -226,6 +241,7 @@ unsigned long File::SeekCur(int seekAmt)
 
 VA(0x005ffd20, 0x4E)
 DC_ADDRESS(0x198670, 0x74)
+LOC(240, 12)
 unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
 {
     if (!m_hFile)
@@ -240,6 +256,7 @@ unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
 
 VA(0x005ffd70, 0x16)
 DC_ADDRESS(0x1986e4, 0x20)
+LOC(255, 5)
 unsigned long File::GetPosition()
 {
     if (!m_hFile)
@@ -250,6 +267,7 @@ unsigned long File::GetPosition()
 
 VA(0x005ffd90, 0x32)
 DC_ADDRESS(0x198704, 0x44)
+LOC(265, 14)
 unsigned long File::GetLength()
 {
     unsigned long dPosition;
@@ -264,9 +282,10 @@ unsigned long File::GetLength()
     return dLength;
 }
 
-// E:\gamedcs\winfile.cpp:370-485, a FindFirstFileA wrapper the game never
+// a FindFirstFileA wrapper the game never
 // uses (see the head of this file).
 DC_ADDRESS(0x198748, 0x20)
+LOC(370, 6)
 CFindFile::CFindFile()
 {
     m_searchHandle = INVALID_HANDLE_VALUE;
@@ -274,6 +293,7 @@ CFindFile::CFindFile()
 }
 
 DC_ADDRESS(0x198768, 0x10)
+LOC(378, 3)
 CFindFile::~CFindFile()
 {
     Close();
@@ -282,6 +302,7 @@ CFindFile::~CFindFile()
 // Dreamcast emits only `return true` (lines 384-392 leave no code); the
 // Windows object names FindFirstFileA here.
 DC_ADDRESS(0x198778, 0x4)
+LOC(383, 11)
 bool CFindFile::FindFile(const char* sFile)
 {
     Close();
@@ -293,6 +314,7 @@ bool CFindFile::FindFile(const char* sFile)
 }
 
 DC_ADDRESS(0x19877c, 0x1c)
+LOC(397, 3)
 bool CFindFile::FindNext()
 {
     if (!FindNextFileA(m_searchHandle, &m_findData))
@@ -302,6 +324,7 @@ bool CFindFile::FindNext()
 }
 
 DC_ADDRESS(0x198798, 0x22)
+LOC(405, 6)
 void CFindFile::Close()
 {
     if (m_searchHandle != INVALID_HANDLE_VALUE)
@@ -311,6 +334,7 @@ void CFindFile::Close()
 }
 
 DC_ADDRESS(0x1987bc, 0x18)
+LOC(413, 3)
 unsigned long CFindFile::GetLength()
 {
     if (m_searchHandle == INVALID_HANDLE_VALUE)
@@ -320,12 +344,14 @@ unsigned long CFindFile::GetLength()
 }
 
 DC_ADDRESS(0x1987d4, 0x6)
+LOC(421, 9)
 char* CFindFile::GetFilename()
 {
     return m_findData.cFileName;
 }
 
 DC_ADDRESS(0x1987dc, 0x10)
+LOC(433, 3)
 bool CFindFile::IsReadOnly()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_READONLY)
@@ -334,6 +360,7 @@ bool CFindFile::IsReadOnly()
 }
 
 DC_ADDRESS(0x1987ec, 0x10)
+LOC(441, 3)
 bool CFindFile::IsSystem()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
@@ -342,6 +369,7 @@ bool CFindFile::IsSystem()
 }
 
 DC_ADDRESS(0x1987fc, 0x12)
+LOC(449, 3)
 bool CFindFile::IsNormal()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_NORMAL)
@@ -351,12 +379,14 @@ bool CFindFile::IsNormal()
 
 // Dreamcast: `return false` behind four lines that emit nothing (458-461).
 DC_ADDRESS(0x198810, 0x4)
+LOC(457, 6)
 bool CFindFile::IsDots()
 {
     return false;
 }
 
 DC_ADDRESS(0x198814, 0x1a)
+LOC(466, 3)
 bool CFindFile::IsDirectory()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
@@ -365,6 +395,7 @@ bool CFindFile::IsDirectory()
 }
 
 DC_ADDRESS(0x198830, 0x10)
+LOC(474, 3)
 bool CFindFile::IsHidden()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)
@@ -373,6 +404,7 @@ bool CFindFile::IsHidden()
 }
 
 DC_ADDRESS(0x198840, 0x24)
+LOC(482, 3)
 bool CFindFile::IsArchived()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE)

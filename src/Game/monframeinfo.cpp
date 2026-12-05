@@ -32,6 +32,7 @@ const SMonFrameInfo (&gMonFrameInfo)[150] = g_monFrameInfoTable;
 VA(0x0050c810, 0x1E9)
 DC_ADDRESS(0x0fe598, 0x1cc)
 MAC_ADDRESS(0x131a88, 0x37c)
+LOC(36, 130)
 bool InitializeCreatureAnimationTraitsTable()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
@@ -123,6 +124,7 @@ bool InitializeCreatureAnimationTraitsTable()
 VA(0x0050ca00, 0x126)
 DC_ADDRESS(0x0fe764, 0x270)
 MAC_ADDRESS(0x131e04, 0x194)
+LOC(170, 31)
 static void InitializeCreatureAnimationTraits(int id,
     const std::vector<char*, std::allocator<char*> >& row)
 {

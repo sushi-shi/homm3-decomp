@@ -43,10 +43,10 @@
 DATA(0x00694da8)
 static int g_leftRightSave;
 
-// E:\gamedcs\button.cpp:43
 // No claim: inlined at the head of the textButton constructor.
 DC_ADDRESS(0x0570a4, 0x8c)
 MAC_ADDRESS(0x062ab8, 0xb0)
+LOC(43, 9)
 button::button()
     : widget(0, 0, 0, 0, 0, 0)
 {
@@ -62,7 +62,6 @@ button::button()
 // (dc 0x57de0).
 VA_COMPGEN(0x00455ec0, 0x21, SCALAR_DELETING_DTOR, button)
 
-// E:\gamedcs\button.cpp:69
 // Complete drops DC's trailing focus parameter. The DC publics encode
 // native bool (_N) for end throughout the constructor/initialize forwarding
 // chain, unlike the lowered CodeView byte; endDialog and its ==1
@@ -70,6 +69,7 @@ VA_COMPGEN(0x00455ec0, 0x21, SCALAR_DELETING_DTOR, button)
 VA(0x00455ef0, 0x1F7)
 DC_ADDRESS(0x057130, 0xbc)
 MAC_ADDRESS(0x062c6c, 0x12c)  // linkorder bracket; GetSprite/widget-ctor callees byte-proven
+LOC(69, 11)
 button::button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style)
     : widget(x, y, w, h, id, style)
 {
@@ -85,16 +85,18 @@ button::button(int x, int y, int w, int h, int id, const char* image, int normal
 VA(0x004560f0, 0x9A)
 DC_ADDRESS(0x0571ec, 0x48)
 MAC_ADDRESS(0x062d98, 0x9c)
+LOC(82, 3)
 inline button::~button()
 {
     ResourceManager::Dispose(buttonIcon);
 }
 
-// E:\gamedcs\button.cpp:104..111. Original name: SetPalette.
+// Original name: SetPalette.
 // Main:163 calls this ordinary helper; inlined. The icon reload/disposal
 // belongs to Main's separate SET_ICON_NAME arm.
 DC_ADDRESS(0x057234, 0x32)
 MAC_ADDRESS(0x062e34, 0x60)
+LOC(104, 8)
 void button::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
@@ -104,12 +106,13 @@ void button::SetPalette(const char* palette_name)
     }
 }
 
-// E:\gamedcs\button.cpp:115..127. TextButton:509 calls this ordinary
+// TextButton:509 calls this ordinary
 // eleven-argument initializer. DC118..124 proves the disabled/normal/
 // selected/end stores, direct vector push_back, then GetSprite; Complete
 // additionally initializes its highlighted frame before selected.
 DC_ADDRESS(0x057268, 0x66)
 MAC_ADDRESS(0x062e94, 0xd4)
+LOC(115, 13)
 void button::initialize(int x, int y, int w, int h, int id,
                         const char* image, int normal, int selected,
                         bool end, int hotkey, int style)
@@ -124,11 +127,11 @@ void button::initialize(int x, int y, int w, int h, int id,
     buttonIcon = ResourceManager::GetSprite(image);
 }
 
-// E:\gamedcs\button.cpp:131
 // E:\gamedcs\struct.h:411
 VA(0x00456190, 0x6CF)
 DC_ADDRESS(0x0572d0, 0x460)
 MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager callees byte-proven
+LOC(131, 229)
 int button::Main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
@@ -268,7 +271,6 @@ int button::Main(message& msg)
     return widget::Main(msg);
 }
 
-// E:\gamedcs\button.cpp:366
 // The click sample plays through MemorySample with soundManager
 // m_playSounds forced on around the call, then the widget-select message is
 // stamped and the repeat timer armed - homm2's KBTickCount idiom with
@@ -277,6 +279,7 @@ int button::Main(message& msg)
 VA(0x00456860, 0xDA)
 DC_ADDRESS(0x057730, 0x122)
 MAC_ADDRESS(0x0634bc, 0x124)  // linkorder bracket; MemorySample/UpdateScreen callees byte-proven
+LOC(366, 29)
 int button::Select(message& msg)
 {
     status |= WIDGET_SELECTED;
@@ -300,9 +303,9 @@ int button::Select(message& msg)
 }
 
 // Complete omits the combat-screen offset adjustment used in Dreamcast.
-// E:\gamedcs\button.cpp:401
 DC_ADDRESS(0x057854, 0xbc)
 MAC_ADDRESS(0x0635e0, 0xd8)
+LOC(401, 23)
 int button::Deselect(message& msg)
 {
     if (!(status & WIDGET_SELECTED))
@@ -321,40 +324,40 @@ int button::Deselect(message& msg)
     return 2;
 }
 
-// E:\gamedcs\button.cpp:429
 // DC GetRealWidth and GetRealHeight query the sprite, not the widget box.
 // These distinct source overrides share iconWidget's bodies, claimed by
 // iconwdgt.cpp.
 DC_ADDRESS(0x057910, 0x12)
 MAC_ADDRESS(0x0636b8, 0xc)
+LOC(429, 2)
 int button::GetRealWidth() const
 {
     return buttonIcon->GetWidth();
 }
 
-// E:\gamedcs\button.cpp:435
 DC_ADDRESS(0x057924, 0x12)
 MAC_ADDRESS(0x0636c4, 0xc)
+LOC(435, 2)
 int button::GetRealHeight() const
 {
     return buttonIcon->GetHeight();
 }
 
-// E:\gamedcs\button.cpp:441
 // DC57938 is an empty const two-argument override (textWidget's body).
 DC_ADDRESS(0x057938, 0x4)
 MAC_ADDRESS(0x0636d0, 0x4)
+LOC(441, 2)
 void button::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
 
-// E:\gamedcs\button.cpp:446
 // Frame choice: highlighted unless selected; dimmed or disabled fall to
 // the disabled frame; selected to the selected frame; any frame past the
 // sequence-0 count clamps to 0.
 VA(0x00456940, 0x99)
 DC_ADDRESS(0x05793c, 0xe6)
 MAC_ADDRESS(0x0636d4, 0x110)  // vtable-slot 4 of button (0x63bb54)
+LOC(446, 22)
 void button::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
@@ -377,19 +380,19 @@ void button::Draw() const
                               false);
 }
 
-// E:\gamedcs\button.cpp:471
 // DC57a24 is empty (textWidget's body). Inheriting widget::Dim instead
 // would introduce its screen-darkening operation.
 DC_ADDRESS(0x057a24, 0x4)
 MAC_ADDRESS(0x0637e4, 0x4)
+LOC(471, 3)
 void button::Dim() const
 {
 }
 
-// E:\gamedcs\button.cpp:477
 VA(0x004569e0, 0x2E)
 DC_ADDRESS(0x057a28, 0x32)
 MAC_ADDRESS(0x0637e8, 0x54)  // anchor-global
+LOC(477, 6)
 void button::SetPlayerPaletteColors(int whichPlayer)
 {
     ::SetPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
@@ -411,8 +414,8 @@ void button::onSleepChange(int on)
 VA_COMPGEN(0x00456a20, 0x21, SCALAR_DELETING_DTOR, textButton)
 
 // E:\gamedcs\button.cpp:508
-// Original: textButton::textButton; button.cpp:487
 DC_ADDRESS(0x057a5c, 0x58)
+LOC(487, 2)
 textButton::textButton() : button()
 {
 }
@@ -420,6 +423,7 @@ textButton::textButton() : button()
 VA(0x00456a50, 0x193)
 DC_ADDRESS(0x057ab4, 0xa8)
 MAC_ADDRESS(0x06385c, 0xd4)  // linkorder bracket; initialize/GetSprite/GetFont callees byte-proven
+LOC(508, 9)
 textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color)
     : button()
 {
@@ -429,10 +433,10 @@ textButton::textButton(int x, int y, int w, int h, int id, const char* image, co
     textColor = new_color;
 }
 
-// E:\gamedcs\button.cpp:519
 VA(0x00456bf0, 0xAB)
 DC_ADDRESS(0x057b5c, 0x3a)
 MAC_ADDRESS(0x063930, 0x74)  // anchor-global
+LOC(519, 3)
 textButton::~textButton()
 {
     ResourceManager::Dispose(Font);
@@ -441,6 +445,7 @@ textButton::~textButton()
 VA(0x00456ca0, 0x82)
 DC_ADDRESS(0x057b98, 0xb4)
 MAC_ADDRESS(0x0639a4, 0xf4)
+LOC(525, 15)
 void textButton::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
@@ -470,6 +475,7 @@ void textButton::Draw() const
 VA(0x00456d30, 0x46)
 DC_ADDRESS(0x057c4c, 0x90)
 MAC_ADDRESS(0x063a98, 0x6c)
+LOC(557, 3)
 type_func_button::type_func_button(long _x, long _y, long w, long h, long _id,
                                    const char* image,
                                    handler_type newHandler,
@@ -479,8 +485,8 @@ type_func_button::type_func_button(long _x, long _y, long w, long h, long _id,
     m_handler = newHandler;
 }
 
-// Original: type_func_button::type_func_button; button.cpp:565
 DC_ADDRESS(0x057cdc, 0x6a)
+LOC(565, 3)
 type_func_button::type_func_button(const type_icon_definition& def, int _id,
                                    handler_type handler)
     : button(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
@@ -493,18 +499,18 @@ type_func_button::type_func_button(const type_icon_definition& def, int _id,
 // destructor' (dc 0x57e48).
 VA_COMPGEN(0x00456d80, 0x21, SCALAR_DELETING_DTOR, type_func_button)
 
-// E:\gamedcs\button.cpp:559
 VA(0x00456db0, 0x9A)
 DC_ADDRESS(0x057e7c, 0x18)
 MAC_ADDRESS(0x063b94, 0x60)  // anchor-global
+LOC(559, 1)
 type_func_button::~type_func_button()
 {
 }
 
-// E:\gamedcs\button.cpp:574
 VA(0x00456e50, 0x44)
 DC_ADDRESS(0x057d48, 0x5c)
 MAC_ADDRESS(0x063b04, 0x90)  // vtable-slot 2 of type_func_button (0x63bbbc)
+LOC(574, 10)
 int type_func_button::Main(message& msg)
 {
     int result = button::Main(msg);

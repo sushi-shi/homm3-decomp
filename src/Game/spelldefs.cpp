@@ -106,6 +106,7 @@ static void InitializeSpellTraits(
 VA(0x0059e060, 0x30)
 DC_ADDRESS(0x14e278, 0x50)
 MAC_ADDRESS(0x18e73c, 0x7c)
+LOC(215, 6)
 bool SpellTargetsASingleArmy(int spell, int sslevel)
 {
     unsigned int flags = akSpellTraits[spell].m_flags;
@@ -117,6 +118,7 @@ bool SpellTargetsASingleArmy(int spell, int sslevel)
 VA(0x0059e090, 0xB7)
 DC_ADDRESS(0x14e2c8, 0xd4)
 MAC_ADDRESS(0x18e7b8, 0x13c)
+LOC(230, 79)
 bool InitializeSpellTraitsTable()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
@@ -161,20 +163,20 @@ namespace {
 class TAutoStrPtr {
 public:
 
-    // E:\gamedcs\spelldefs.cpp:320
     DC_ADDRESS(0x14e78c, 0x8)
+    LOC(320, 1)
     TAutoStrPtr() : m_string(NULL) {}
 
-    // E:\gamedcs\spelldefs.cpp:321
     DC_ADDRESS(0x14e794, 0x18)
+    LOC(321, 1)
     ~TAutoStrPtr() { delete[] m_string; }
 
-    // E:\gamedcs\spelldefs.cpp:323
     DC_ADDRESS(0x14e7ac, 0x4)
+    LOC(323, 1)
     void set(char* pStr) { m_string = pStr; }
 
-    // E:\gamedcs\spelldefs.cpp:325
     DC_ADDRESS(0x14e7b0, 0x4)
+    LOC(325, 1)
     char* get() const { return m_string; }
 
 private:
@@ -186,6 +188,7 @@ private:
 VA(0x0059e150, 0x35F)
 DC_ADDRESS(0x14e39c, 0x362)
 MAC_ADDRESS(0x18e8f4, 0x3a4)
+LOC(335, 90)
 static void InitializeSpellTraits(
     int id, const std::vector<char*, std::allocator<char*> >& resource)
 {

@@ -30,6 +30,7 @@ static void update_offering(iconWidget* artifact_widget,
 VA(0x0055fc30, 0xab)
 DC_ADDRESS(0x123e8c, 0x7c)
 MAC_ADDRESS(0x1552ec, 0xe0)
+LOC(125, 28)
 void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
                                  const hero* this_hero)
 {
@@ -60,10 +61,10 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     value *= this_hero->GetExperienceBonusFactor();
 }
 
-// E:\gamedcs\sacrifice_window.cpp:170
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x123f08, 0x80)
 MAC_ADDRESS(0x1553cc, 0x80)
+LOC(170, 3)
 inline type_doll_slot_widget::type_doll_slot_widget(
     const type_doll_slot_definition& def, long _id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
@@ -77,10 +78,10 @@ inline type_doll_slot_widget::type_doll_slot_widget(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d604, 0x60, IMPLICIT_DTOR, type_doll_slot_widget)
 
-// E:\gamedcs\sacrifice_window.cpp:204
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x123fb0, 0x78)
 MAC_ADDRESS(0x15548c, 0x80)
+LOC(204, 3)
 inline type_backpack_slot_widget::type_backpack_slot_widget(
     const type_icon_definition& def, long _slot, long _id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
@@ -94,10 +95,10 @@ inline type_backpack_slot_widget::type_backpack_slot_widget(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d5a4, 0x60, IMPLICIT_DTOR, type_backpack_slot_widget)
 
-// E:\gamedcs\sacrifice_window.cpp:235
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x124050, 0x74)
 MAC_ADDRESS(0x15554c, 0x6c)
+LOC(235, 3)
 inline type_artifact_offering_widget::type_artifact_offering_widget(
     long new_x, long new_y, long new_width, long new_height, long new_item_number,
     long new_id, const char* image)
@@ -112,7 +113,6 @@ inline type_artifact_offering_widget::type_artifact_offering_widget(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d544, 0x60, IMPLICIT_DTOR, type_artifact_offering_widget)
 
-// E:\gamedcs\sacrifice_window.cpp:178
 // The doll-slot twin of the two below, in the Dreamcast roster's own order
 // (doll, backpack, offering, army), forwarding to artifact_click - the
 // equipped-slot handler.
@@ -120,6 +120,7 @@ MAC_COMPGEN_ADDRESS(0x15d544, 0x60, IMPLICIT_DTOR, type_artifact_offering_widget
 VA(0x0055fce0, 0x26)
 DC_ADDRESS(0x123f88, 0x28)
 MAC_ADDRESS(0x15544c, 0x40)  // linkorder + iconWidget parent/+0x48 read
+LOC(178, 7)
 bool type_doll_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
@@ -135,6 +136,7 @@ bool type_doll_slot_widget::handle_click(
 VA(0x0055fd10, 0x26)
 DC_ADDRESS(0x124028, 0x28)
 MAC_ADDRESS(0x15550c, 0x40)
+LOC(213, 7)
 bool type_backpack_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
@@ -150,6 +152,7 @@ bool type_backpack_slot_widget::handle_click(
 VA(0x0055fd40, 0x26)
 DC_ADDRESS(0x1240c4, 0x28)
 MAC_ADDRESS(0x1555b8, 0x40)
+LOC(243, 7)
 bool type_artifact_offering_widget::handle_click(
     bool down_click, bool right_click)
 {
@@ -167,7 +170,6 @@ bool type_artifact_offering_widget::handle_click(
 VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR,
            type_transformer_slot)
 
-// E:\gamedcs\sacrifice_window.cpp:272
 // The army-slot member of the same family; it forwards a THIRD value, the
 // byte at +0x4c alongside the dword at +0x48: creature_click's (slot,
 // right_click, left_pane), matching the Dreamcast constructor's (new_slot,
@@ -176,6 +178,7 @@ VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0055fda0, 0x2a)
 DC_ADDRESS(0x12416c, 0x30)
 MAC_ADDRESS(0x155674, 0x44)  // linkorder + the +0x48/+0x4c pair
+LOC(272, 7)
 bool type_army_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
@@ -192,10 +195,10 @@ bool type_army_slot_widget::handle_click(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d4e4, 0x60, IMPLICIT_DTOR, type_army_slot_widget)
 
-// E:\gamedcs\sacrifice_window.cpp:263
 // Inlined at both calls in create_creature_icons.
 DC_ADDRESS(0x1240ec, 0x80)
 MAC_ADDRESS(0x1555f8, 0x7c)
+LOC(263, 4)
 type_army_slot_widget::type_army_slot_widget(
     long new_x, long new_y, long new_w, long new_h, long new_slot,
     long new_id, const char* image, unsigned char _left_pane)
@@ -209,6 +212,7 @@ type_army_slot_widget::type_army_slot_widget(
 VA(0x0055fdd0, 0x574)
 DC_ADDRESS(0x12419c, 0x51c)
 MAC_ADDRESS(0x1556b8, 0x820)
+LOC(287, 66)
 type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
@@ -281,10 +285,10 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 
 // These labels use the public text subscript (DC names operator[] in both
 // widget builders).
-// E:\gamedcs\sacrifice_window.cpp:360
 VA(0x00560380, 0xD67)
 DC_ADDRESS(0x1246b8, 0x7a8)
 MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals
+LOC(360, 170)
 void type_sacrifice_window::create_artifact_widgets(
     long& widget_id, int cur_player)
 {
@@ -457,6 +461,7 @@ void type_sacrifice_window::create_artifact_widgets(
 VA(0x005610f0, 0xE73)
 DC_ADDRESS(0x124e60, 0x76a)
 MAC_ADDRESS(0x157428, 0x14c8)
+LOC(536, 150)
 void type_sacrifice_window::create_creature_widgets(
     long& widget_id, int cur_player)
 {
@@ -627,6 +632,7 @@ void type_sacrifice_window::create_creature_widgets(
 VA(0x00561f70, 0x427)
 DC_ADDRESS(0x1255cc, 0x258)
 MAC_ADDRESS(0x1588f0, 0x46c)
+LOC(699, 47)
 long type_sacrifice_window::create_creature_icons(
     long icon_x, long icon_y, long columns, long rows, long item_number,
     long& widget_id, iconWidget** icon_widgets,
@@ -681,6 +687,7 @@ VA_COMPGEN(0x00560350, 0x21, SCALAR_DELETING_DTOR,
 VA(0x005623a0, 0x15b)
 DC_ADDRESS(0x125824, 0x88)
 MAC_ADDRESS(0x158d5c, 0x148)
+LOC(752, 3)
 type_sacrifice_window::~type_sacrifice_window()
 {
     delete_widgets();
@@ -689,6 +696,7 @@ type_sacrifice_window::~type_sacrifice_window()
 // Dreamcast emits convert_with_commas, update_artifact_widget and
 // sacrifice_value as S_LPROC32 file-static helpers of this compiland.
 DC_ADDRESS(0x1258ac, 0xec)
+LOC(760, 18)
 static std::string convert_with_commas(long value)
 {
     long digits = 0;
@@ -709,6 +717,7 @@ static std::string convert_with_commas(long value)
 VA(0x00562500, 0x15a)
 DC_ADDRESS(0x125998, 0xb2)
 MAC_ADDRESS(0x158f98, 0x118)
+LOC(784, 11)
 void type_sacrifice_window::update_experience()
 {
     std::string text;
@@ -727,6 +736,7 @@ MAC_ADDRESS(0x158ea4, 0xf4)
 static std::string convert_with_commas(long value);
 
 DC_ADDRESS(0x125a4c, 0x5e)
+LOC(800, 13)
 static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifact)
 {
     if (artifact.type == eArtifactNone) {
@@ -743,6 +753,7 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
 VA(0x00562840, 0x166)
 DC_ADDRESS(0x125b3c, 0xf6)
 MAC_ADDRESS(0x159248, 0x144)
+LOC(841, 19)
 void type_sacrifice_window::update_slot(long slot)
 {
     type_artifact artifact =
@@ -771,6 +782,7 @@ void type_sacrifice_window::update_slot(long slot)
 VA(0x005629e0, 0x33)
 DC_ADDRESS(0x125c34, 0x2a)
 MAC_ADDRESS(0x15938c, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:9acbb51c4bc7,94.3548): canonical game::getGameVersion replaces the direct version read; same instructions, but the inline boundary grows the CW frame by 16 bytes.
+LOC(865, 8)
 void type_sacrifice_window::update_all_slots()
 {
     long slotCount = gpGame->getGameVersion() >= 2 ? 19 : 18;
@@ -781,6 +793,7 @@ void type_sacrifice_window::update_all_slots()
 VA(0x00562a20, 0x24e)
 DC_ADDRESS(0x125c60, 0x17e)
 MAC_ADDRESS(0x159408, 0x1d8)
+LOC(880, 29)
 void type_sacrifice_window::set_artifact_mode()
 {
     unsigned long i;
@@ -818,6 +831,7 @@ void type_sacrifice_window::set_artifact_mode()
 VA(0x00562c70, 0x124)
 DC_ADDRESS(0x125aac, 0x90)
 MAC_ADDRESS(0x159150, 0xf8)
+LOC(821, 15)
 static void update_offering(iconWidget* artifact_widget,
                            textWidget* value_widget,
                            const type_artifact_offering& offering)
@@ -839,17 +853,16 @@ static void update_offering(iconWidget* artifact_widget,
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:914
 // Inlined at both callers: the AI value at +0x40, divided by forty, times
 // five.
 DC_ADDRESS(0x125de0, 0x28)
 MAC_ADDRESS(0x1595e0, 0x34)
+LOC(914, 2)
 static long sacrifice_value(TCreatureType creature)
 {
     return akCreatureTypeTraits[creature].AI_value / 40 * 5;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:924
 // The two general-text indices are rows 0x7b and 0x1e2 of gpGeneralText's
 // pointer table. DC's parameter record names type_creature_offering&
 // creature. Complete's three return paths are source returns, and the
@@ -857,6 +870,7 @@ static long sacrifice_value(TCreatureType creature)
 VA(0x00562da0, 0x3a2)
 DC_ADDRESS(0x125e08, 0x25a)
 MAC_ADDRESS(0x159614, 0x3a8)  // dc order/name/signature + retail field graph
+LOC(924, 60)
 void type_sacrifice_window::update_creature_offering(
     type_creature_offering& creature)
 {
@@ -921,6 +935,7 @@ void type_sacrifice_window::update_creature_offering(
 VA(0x00563150, 0x141)
 DC_ADDRESS(0x126064, 0x180)
 MAC_ADDRESS(0x1599bc, 0x1f4)
+LOC(990, 39)
 void type_sacrifice_window::set_creature_mode()
 {
     unsigned long i;
@@ -953,11 +968,11 @@ void type_sacrifice_window::set_creature_mode()
     update_experience();
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1036
 // Inlined at the click sites; the DC line map fixes the source order and
 // argument ABI.
 DC_ADDRESS(0x1261e4, 0x70)
 MAC_ADDRESS(0x159bb0, 0xc4)
+LOC(1036, 12)
 void type_sacrifice_window::pick_up_artifact(
     type_artifact artifact, long slot, unsigned char newArtifact)
 {
@@ -974,12 +989,12 @@ void type_sacrifice_window::pick_up_artifact(
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1053
 // The Dreamcast line table and xref graph prove this helper boundary at each
 // artifact-drop site; Complete folds the false change-experience arm into
 // sacrifice.
 DC_ADDRESS(0x126254, 0x90)
 MAC_ADDRESS(0x159c74, 0xa4)
+LOC(1053, 12)
 void type_sacrifice_window::put_down_artifact(
     unsigned char change_experience)
 {
@@ -998,6 +1013,7 @@ void type_sacrifice_window::put_down_artifact(
 VA(0x005632a0, 0x417)
 DC_ADDRESS(0x1262e4, 0x13a)
 MAC_ADDRESS(0x159d18, 0x1d4)
+LOC(1071, 50)
 void type_sacrifice_window::artifact_click(
     long slot, unsigned char rightClick)
 {
@@ -1048,11 +1064,11 @@ void type_sacrifice_window::artifact_click(
         pick_up_artifact(old_artifact, slot, 1);
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1127
 // Inlined in set_artifact_mode and both halves of backpack_click; Dreamcast
 // names update_backpack on source line 895.
 DC_ADDRESS(0x126420, 0xba)
 MAC_ADDRESS(0x159eec, 0xb8)
+LOC(1127, 17)
 void type_sacrifice_window::update_backpack()
 {
     for (unsigned long i = 0; i < backpack_widgets.size(); ++i)
@@ -1068,10 +1084,10 @@ void type_sacrifice_window::update_backpack()
 
 // Picking up an artifact removes its backpack record. Putting one down inserts
 // it or displays the backpack error.
-// E:\gamedcs\sacrifice_window.cpp:1150
 VA(0x005636c0, 0x31a)
 DC_ADDRESS(0x1264dc, 0xdc)
 MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
+LOC(1150, 32)
 void type_sacrifice_window::backpack_click(
     long slot, unsigned char right_click)
 {
@@ -1110,6 +1126,7 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
 VA(0x00563a40, 0x31)
 DC_ADDRESS(0x1265b8, 0x88)
 MAC_ADDRESS(0x15a0e0, 0x40)
+LOC(1189, 5)
 void type_sacrifice_window::update_artifact_offering(long slot)
 {
     update_offering(artifact_offering_widgets[slot],
@@ -1120,6 +1137,7 @@ void type_sacrifice_window::update_artifact_offering(long slot)
 VA(0x00563a80, 0x31b)
 DC_ADDRESS(0x126640, 0xdc)
 MAC_ADDRESS(0x15a120, 0x118)
+LOC(1200, 31)
 void type_sacrifice_window::offering_click(
     long slot, unsigned char right_click)
 {
@@ -1149,6 +1167,7 @@ void type_sacrifice_window::offering_click(
 VA(0x00563da0, 0x152)
 DC_ADDRESS(0x12671c, 0x90)
 MAC_ADDRESS(0x15a238, 0xd4)
+LOC(1236, 18)
 int type_sacrifice_window::scroll_backpack_left(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1175,6 +1194,7 @@ int type_sacrifice_window::scroll_backpack_left(message& msg)
 VA(0x00563f00, 0x152)
 DC_ADDRESS(0x1267ac, 0x6e)
 MAC_ADDRESS(0x15a30c, 0xd4)
+LOC(1262, 18)
 int type_sacrifice_window::scroll_backpack_right(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1198,7 +1218,6 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
     return 0;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1289
 // Inlined in both artifact-batch callbacks. It fills the first empty
 // offering, adds that record's scaled value, and refreshes the corresponding
 // pair of offering widgets. DC's native decoration proves bool (_N) and
@@ -1206,6 +1225,7 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
 // add_artifact@@AAA_NUtype_artifact@@W4TArtifactSlot.
 DC_ADDRESS(0x12681c, 0x88)
 MAC_ADDRESS(0x15a3e0, 0xd4)
+LOC(1289, 14)
 bool type_sacrifice_window::add_artifact(
     type_artifact artifact, TArtifactSlot source)
 {
@@ -1223,11 +1243,12 @@ bool type_sacrifice_window::add_artifact(
     return true;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1310. Inlined at each callback (Mac
+// Inlined at each callback (Mac
 // retains it): scan the fixed 64-record backpack for its next occupied slot
 // and stop if the offering pane fills.
 DC_ADDRESS(0x1268a4, 0xa0)
 MAC_ADDRESS(0x15a4b4, 0x158)
+LOC(1310, 22)
 void type_sacrifice_window::empty_backpack()
 {
     type_artifact artifact;
@@ -1249,6 +1270,7 @@ void type_sacrifice_window::empty_backpack()
 VA(0x00564060, 0x2d3)
 DC_ADDRESS(0x126944, 0x68)
 MAC_ADDRESS(0x15a60c, 0xd4)
+LOC(1338, 18)
 int type_sacrifice_window::empty_backpack(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1271,7 +1293,6 @@ int type_sacrifice_window::empty_backpack(message& msg)
     return 0;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1365
 // The all-artifacts callback first offers each of the sixteen admissible doll
 // slots, then expands empty_backpack to fill whatever offering slots remain.
 // all_artifacts inlines UpdateBackpack after emptyBackpack's nested
@@ -1281,6 +1302,7 @@ int type_sacrifice_window::empty_backpack(message& msg)
 VA(0x00564340, 0x35f)
 DC_ADDRESS(0x1269ac, 0xc4)
 MAC_ADDRESS(0x15a6e0, 0x154)  // callback address-take + dc name/signature/order
+LOC(1365, 34)
 int type_sacrifice_window::all_artifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1316,6 +1338,7 @@ int type_sacrifice_window::all_artifacts(message& msg)
 VA(0x005646a0, 0x269)
 DC_ADDRESS(0x126a70, 0x1ec)
 MAC_ADDRESS(0x15a834, 0x2a8)
+LOC(1407, 57)
 int type_sacrifice_window::sacrifice(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1380,6 +1403,7 @@ int type_sacrifice_window::sacrifice(message& msg)
 VA(0x00564910, 0x164)
 DC_ADDRESS(0x126c5c, 0x66)
 MAC_ADDRESS(0x15aadc, 0xd4)
+LOC(1472, 18)
 int type_sacrifice_window::sacrifice_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1409,6 +1433,7 @@ int type_sacrifice_window::sacrifice_creatures(message& msg)
 // equipped-slot fallback.
 DC_ADDRESS(0x126cc4, 0x5a)
 MAC_ADDRESS(0x15abb0, 0x94)
+LOC(1499, 16)
 void type_sacrifice_window::return_artifact(
     const type_artifact_offering& artifact)
 {
@@ -1427,6 +1452,7 @@ void type_sacrifice_window::return_artifact(
 // sacrifice_artifacts.
 DC_ADDRESS(0x126d20, 0x78)
 MAC_ADDRESS(0x15ac44, 0xb0)
+LOC(1521, 18)
 void type_sacrifice_window::clear()
 {
     for (unsigned long i = 0; i < artifact_offerings.size(); ++i) {
@@ -1446,6 +1472,7 @@ void type_sacrifice_window::clear()
 VA(0x00564a80, 0x171)
 DC_ADDRESS(0x126d98, 0x8a)
 MAC_ADDRESS(0x15acf4, 0xc8)
+LOC(1544, 18)
 int type_sacrifice_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1472,6 +1499,7 @@ int type_sacrifice_window::exit_click(message& msg)
 VA(0x00564c00, 0xe6)
 DC_ADDRESS(0x126e24, 0xb2)
 MAC_ADDRESS(0x15adbc, 0x110)
+LOC(1572, 21)
 void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
 {
     if (creature_offerings[slot].m_amount == new_amount)
@@ -1494,11 +1522,11 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1599
 // Inlined at both callers (Mac retains it). The scan preserves one troop
 // only when every other army slot has already been offered to its limit.
 DC_ADDRESS(0x126ed8, 0x54)
 MAC_ADDRESS(0x15aecc, 0x114)
+LOC(1599, 20)
 long type_sacrifice_window::get_max_amount(long slot) const
 {
     long amount = current_hero->heroArmy.numTroops[slot];
@@ -1520,6 +1548,7 @@ long type_sacrifice_window::get_max_amount(long slot) const
 VA(0x00564cf0, 0xe9)
 DC_ADDRESS(0x126f2c, 0xbe)
 MAC_ADDRESS(0x15afe0, 0x120)
+LOC(1626, 28)
 int type_sacrifice_window::all_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1549,6 +1578,7 @@ int type_sacrifice_window::all_creatures(message& msg)
 VA(0x00564de0, 0x88)
 DC_ADDRESS(0x126fec, 0x78)
 MAC_ADDRESS(0x15b100, 0xd0)
+LOC(1663, 20)
 int type_sacrifice_window::max_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1573,6 +1603,7 @@ int type_sacrifice_window::max_creatures(message& msg)
 VA(0x00564e70, 0x164)
 DC_ADDRESS(0x127064, 0x8c)
 MAC_ADDRESS(0x15b1d0, 0xd4)
+LOC(1692, 18)
 int type_sacrifice_window::sacrifice_artifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -1599,6 +1630,7 @@ int type_sacrifice_window::sacrifice_artifacts(message& msg)
 VA(0x00564fe0, 0x394)
 DC_ADDRESS(0x1270f0, 0x29e)
 MAC_ADDRESS(0x15b2a4, 0x374)
+LOC(1721, 69)
 void type_sacrifice_window::creature_click(
     long slot, unsigned char right_click, unsigned char left_pane)
 {
@@ -1664,6 +1696,7 @@ void type_sacrifice_window::creature_click(
 VA(0x00565380, 0x2e)
 DC_ADDRESS(0x127390, 0x74)
 MAC_ADDRESS(0x15b618, 0x68)
+LOC(1796, 13)
 void type_sacrifice_window::creature_slider_change(
     int state, heroWindow* parent_window)
 {
@@ -1678,6 +1711,7 @@ void type_sacrifice_window::creature_slider_change(
 VA(0x005653b0, 0x37)
 DC_ADDRESS(0x127404, 0x38)
 MAC_ADDRESS(0x15b680, 0x60)
+LOC(1815, 10)
 void type_sacrifice_window::DoModal(bool fadeIn)
 {
     if (can_sacrifice_artifacts)
@@ -1690,6 +1724,7 @@ void type_sacrifice_window::DoModal(bool fadeIn)
 VA(0x005653f0, 0x3b)
 DC_ADDRESS(0x12743c, 0x48)
 MAC_ADDRESS(0x15b6e0, 0x8c)
+LOC(1830, 9)
 void type_sacrifice_window::handle_widget_hover(widget* current_widget)
 {
     if (!current_widget->get_help_text())
@@ -1704,6 +1739,7 @@ void type_sacrifice_window::handle_widget_hover(widget* current_widget)
 // methods stay, with one RVA claim.
 DC_ADDRESS(0x127484, 0x36)
 MAC_ADDRESS(0x15b76c, 0x5c)
+LOC(1846, 8)
 int type_sacrifice_window::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -1714,7 +1750,6 @@ int type_sacrifice_window::WindowHandler(message& msg)
     return 0;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1859
 // Complete returns any held artifact to its original equipped slot where
 // possible, then tries an arbitrary equipped slot, the backpack, and finally
 // the arbitrary equipped path once more before closing the modal dialog.
@@ -1722,6 +1757,7 @@ int type_sacrifice_window::WindowHandler(message& msg)
 VA(0x00565430, 0x80)
 DC_ADDRESS(0x1274bc, 0x38)
 MAC_ADDRESS(0x15b7c8, 0x70)  // anchor-vtable slot 14
+LOC(1859, 13)
 int type_sacrifice_window::ExitDialog(message& msg)
 {
     type_artifact_offering* artifact = &holding_artifact;
@@ -1744,6 +1780,7 @@ MAC_COMPGEN_ADDRESS(0x15d484, 0x60, IMPLICIT_DTOR, type_transformer_slot)
 VA(0x005654c0, 0x2a)
 DC_ADDRESS(0x127598, 0x26)
 MAC_ADDRESS(0x15b8b8, 0x48)  // linkorder + the +0x48/+0x4c pair
+LOC(1900, 8)
 bool type_transformer_slot::handle_click(
     bool down_click, bool right_click)
 {
@@ -1792,10 +1829,10 @@ DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] =
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
 
-// E:\gamedcs\sacrifice_window.cpp:1891
 // Inlined at both calls in the transformer icon grid.
 DC_ADDRESS(0x1274f4, 0xa4)
 MAC_ADDRESS(0x15b838, 0x80)
+LOC(1891, 4)
 type_transformer_slot::type_transformer_slot(
     long new_x, long new_y, long new_w, long new_h, long new_group,
     long new_slot, long new_id, const char* image)
@@ -1813,6 +1850,7 @@ VA_COMPGEN(0x00565f30, 0x21, SCALAR_DELETING_DTOR, type_skeleton_window)
 VA(0x005654f0, 0xA3C)
 DC_ADDRESS(0x1275c0, 0x448)
 MAC_ADDRESS(0x15b900, 0x99c)
+LOC(2056, 68)
 type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     : CAdvPopup(100, 67, 600, 485,
                 SAVEBACK | DROP_SHADOW)
@@ -1899,6 +1937,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 VA(0x00565f60, 0xC2)
 DC_ADDRESS(0x127a08, 0x84)
 MAC_ADDRESS(0x15c320, 0xd8)
+LOC(2129, 10)
 type_skeleton_window::~type_skeleton_window()
 {
     for (unsigned int i = 0; i < death_samples.size(); i++) {
@@ -1913,6 +1952,7 @@ type_skeleton_window::~type_skeleton_window()
 // CreatureClick also hides a border but interleaves update/hover
 // operations; no call here.
 DC_ADDRESS(0x127a8c, 0x3e)
+LOC(2144, 8)
 void type_skeleton_window::unselect()
 {
     if (selected_group < 0)
@@ -1922,11 +1962,11 @@ void type_skeleton_window::unselect()
     selected_index = -1;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:2157
 // All Complete callers inline this ordinary source helper (Mac retains it):
 // the transformed-army scan and the two terminal button states.
 DC_ADDRESS(0x127acc, 0x9c)
 MAC_ADDRESS(0x15c3f8, 0x178)
+LOC(2157, 10)
 void type_skeleton_window::update_buttons()
 {
     long i;
@@ -1944,6 +1984,7 @@ void type_skeleton_window::update_buttons()
 VA(0x00566030, 0x45D)
 DC_ADDRESS(0x127b68, 0x2e8)
 MAC_ADDRESS(0x15c570, 0x3e4)
+LOC(2172, 39)
 void type_skeleton_window::update(long group, long index)
 {
     TCreatureType type = armies[group]->armies[index];
@@ -2000,6 +2041,7 @@ void type_skeleton_window::update(long group, long index)
 VA(0x00566490, 0x258)
 DC_ADDRESS(0x127e50, 0x1f6)
 MAC_ADDRESS(0x15c954, 0x294)
+LOC(2216, 51)
 void type_skeleton_window::creature_click(
     long side, long slot, unsigned char right_click)
 {
@@ -2052,11 +2094,11 @@ void type_skeleton_window::creature_click(
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:2281
 // Slot 9, after creature_click in the Dreamcast roster's order.
 VA(0x005666f0, 0x2e)
 DC_ADDRESS(0x128048, 0x36)
 MAC_ADDRESS(0x15cbe8, 0x5c)  // anchor-callee (CAdvPopup slot 9) + linkorder
+LOC(2281, 8)
 int type_skeleton_window::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -2072,6 +2114,7 @@ int type_skeleton_window::WindowHandler(message& msg)
 // type_university_window::ExitDialog; both classes own this override.
 DC_ADDRESS(0x128080, 0x16)
 MAC_ADDRESS(0x15cc44, 0x2c)
+LOC(2293, 4)
 int type_skeleton_window::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
@@ -2083,6 +2126,7 @@ int type_skeleton_window::ExitDialog(message& msg)
 VA(0x00566720, 0x38)
 DC_ADDRESS(0x128098, 0x48)
 MAC_ADDRESS(0x15cc70, 0x8c)
+LOC(2306, 9)
 void type_skeleton_window::handle_widget_hover(widget* current_widget)
 {
     if (!current_widget->get_help_text())
@@ -2095,6 +2139,7 @@ void type_skeleton_window::handle_widget_hover(widget* current_widget)
 VA(0x00566760, 0x28f)
 DC_ADDRESS(0x1280e0, 0x1ce)
 MAC_ADDRESS(0x15ccfc, 0x32c)
+LOC(2326, 44)
 void type_skeleton_window::create_creature_icons(
     long icon_x, long icon_y, long columns, long rows,
     long group_number, long item_number, long& widget_id,
@@ -2138,12 +2183,12 @@ void type_skeleton_window::create_creature_icons(
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:2385
 // DC records move_all_armies as file-static and both transformer callbacks
 // as callers; inlined in both. Occupied source slots move into the same
 // destination slot when free, otherwise armyGroup::Add chooses a slot.
 DC_ADDRESS(0x1282b0, 0x5e)
 MAC_ADDRESS(0x15d028, 0x84)
+LOC(2385, 15)
 static void move_all_armies(armyGroup* source, armyGroup* dest)
 {
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -2160,6 +2205,7 @@ static void move_all_armies(armyGroup* source, armyGroup* dest)
 VA(0x005669f0, 0x137)
 DC_ADDRESS(0x128310, 0x9a)
 MAC_ADDRESS(0x15d0ac, 0x11c)
+LOC(2407, 26)
 int type_skeleton_window::all_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
@@ -2190,6 +2236,7 @@ int type_skeleton_window::all_creatures(message& msg)
 VA(0x00566b30, 0xE4)
 DC_ADDRESS(0x1283ac, 0xbc)
 MAC_ADDRESS(0x15d1c8, 0xdc)
+LOC(2441, 20)
 int type_skeleton_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
@@ -2217,6 +2264,7 @@ int type_skeleton_window::exit_click(message& msg)
 VA(0x00566c20, 0x15F)
 DC_ADDRESS(0x128468, 0x134)
 MAC_ADDRESS(0x15d2a4, 0x1e0)
+LOC(2471, 38)
 int type_skeleton_window::sacrifice(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT

@@ -46,6 +46,7 @@ DATA(0x006aaabc) static TSellCreatureWindow* g_sellCreatureWindow;
 VA(0x005e1600, 0x14)
 DC_ADDRESS(0x181a34, 0x1a)
 MAC_ADDRESS(0x1e3560, 0x30)
+LOC(74, 4)
 static void TradeResourceSlider(int state, heroWindow* parentWindow)
 {
     g_tradeUnits = state;
@@ -55,6 +56,7 @@ static void TradeResourceSlider(int state, heroWindow* parentWindow)
 VA(0x005e3670, 0x14)
 DC_ADDRESS(0x181a50, 0x1a)
 MAC_ADDRESS(0x1e3590, 0x30)
+LOC(80, 4)
 static void GiveResourceSlider(int state, heroWindow* parentWindow)
 {
     g_tradeUnits = state;
@@ -64,6 +66,7 @@ static void GiveResourceSlider(int state, heroWindow* parentWindow)
 VA(0x005e9c60, 0x14)
 DC_ADDRESS(0x181a6c, 0x1a)
 MAC_ADDRESS(0x1e35c0, 0x30)
+LOC(86, 4)
 static void SellCreatureSlider(int state, heroWindow* parentWindow)
 {
     g_tradeUnits = state;
@@ -81,6 +84,7 @@ static void SellCreatureSlider(int state, heroWindow* parentWindow)
 VA(0x005df5f0, 0x200c)
 DC_ADDRESS(0x181a88, 0x1338)
 MAC_ADDRESS(0x1e35f0, 0x3378)
+LOC(93, 91)
 TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
@@ -283,6 +287,7 @@ VA_COMPGEN(0x005e1620, 0x21, SCALAR_DELETING_DTOR, TTradeResourceWindow)
 VA(0x005e1650, 0x6B)
 DC_ADDRESS(0x182dc0, 0x62)
 MAC_ADDRESS(0x1e6968, 0xb0)
+LOC(187, 5)
 TTradeResourceWindow::~TTradeResourceWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -294,6 +299,7 @@ TTradeResourceWindow::~TTradeResourceWindow()
 VA(0x005e16c0, 0x1fab)
 DC_ADDRESS(0x182e24, 0x10a8)
 MAC_ADDRESS(0x1e6a18, 0x3288)
+LOC(196, 91)
 TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
@@ -498,6 +504,7 @@ VA_COMPGEN(0x005e3690, 0x21, SCALAR_DELETING_DTOR, TGiveResourceWindow)
 VA(0x005e36c0, 0x6B)
 DC_ADDRESS(0x183ecc, 0x62)
 MAC_ADDRESS(0x1e9ca0, 0xb0)
+LOC(290, 5)
 TGiveResourceWindow::~TGiveResourceWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -509,6 +516,7 @@ TGiveResourceWindow::~TGiveResourceWindow()
 VA(0x005e3730, 0x1f56)
 DC_ADDRESS(0x183f30, 0x1274)
 MAC_ADDRESS(0x1e9d50, 0x31a4)
+LOC(299, 82)
 TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
@@ -709,6 +717,7 @@ VA_COMPGEN(0x005e5690, 0x21, SCALAR_DELETING_DTOR, TBuyArtifactWindow)
 VA(0x005e56c0, 0x6B)
 DC_ADDRESS(0x1851a4, 0x62)
 MAC_ADDRESS(0x1ecef4, 0xb0)
+LOC(384, 5)
 TBuyArtifactWindow::~TBuyArtifactWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -720,6 +729,7 @@ TBuyArtifactWindow::~TBuyArtifactWindow()
 VA(0x005e5730, 0x24a7)
 DC_ADDRESS(0x185208, 0x1a2c)
 MAC_ADDRESS(0x1ecfa4, 0x4748)
+LOC(393, 117)
 TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
@@ -1003,6 +1013,7 @@ VA_COMPGEN(0x005e7be0, 0x21, SCALAR_DELETING_DTOR, TSellArtifactWindow)
 VA(0x005e7c10, 0x6B)
 DC_ADDRESS(0x186c34, 0x62)
 MAC_ADDRESS(0x1f16ec, 0xb0)
+LOC(513, 5)
 TSellArtifactWindow::~TSellArtifactWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -1014,6 +1025,7 @@ TSellArtifactWindow::~TSellArtifactWindow()
 VA(0x005e7c80, 0x1fd5)
 DC_ADDRESS(0x186c98, 0x16f4)
 MAC_ADDRESS(0x1f179c, 0x3288)
+LOC(522, 85)
 TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
@@ -1232,6 +1244,7 @@ VA_COMPGEN(0x005e9c80, 0x21, SCALAR_DELETING_DTOR, TSellCreatureWindow)
 VA(0x005e9cb0, 0x6B)
 DC_ADDRESS(0x18838c, 0x64)
 MAC_ADDRESS(0x1f4a24, 0xb0)
+LOC(610, 5)
 TSellCreatureWindow::~TSellCreatureWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -1330,12 +1343,12 @@ DATA(0x0068c4c0) static int g_creatureRowY[8] = {
 // 0x6a7d40 = 0x6a79ec + 213*sizeof(char*), Mac base +0x354.
 // This table cell is not separately allocated market storage.
 
-// E:\gamedcs\tradpost.cpp:618
 // Inlined in the retail entry points: count every owned town whose
 // Marketplace bit is active, then cap the efficiency index at ten. DC row
 // 621 calls GetTown then HasBuilding(14, true).
 DC_ADDRESS(0x1883f0, 0x62)
 MAC_ADDRESS(0x1f4ad4, 0xcc)
+LOC(618, 9)
 static void CountMarkets()
 {
     g_marketCount = 0;
@@ -1351,6 +1364,7 @@ static void CountMarkets()
 VA(0x005e9d20, 0x139)
 DC_ADDRESS(0x188454, 0xc4)
 MAC_ADDRESS(0x1f4ba0, 0x138)
+LOC(629, 17)
 void DoArtifactMerchants()
 {
     if (gpTownManager->currTown->occupyingHero == -1) {
@@ -1387,6 +1401,7 @@ void doFreelancersGuild(hero* inHero)
 VA(0x005e9ea0, 0x13b)
 DC_ADDRESS(0x188518, 0x126)
 MAC_ADDRESS(0x1f4d28, 0x120)
+LOC(648, 17)
 void DoFreelancersGuild(town* currentTown)
 {
     if (currentTown->occupyingHero == -1) {
@@ -1408,6 +1423,7 @@ void DoFreelancersGuild(town* currentTown)
 VA(0x005e9fe0, 0xdc)
 DC_ADDRESS(0x188640, 0x5c)
 MAC_ADDRESS(0x1f4e48, 0xb0)
+LOC(667, 14)
 void DoMarketplace()
 {
     g_marketArtifacts = gpGame->marketArtifacts;
@@ -1422,6 +1438,7 @@ void DoMarketplace()
 VA(0x005ea0c0, 0x32)
 DC_ADDRESS(0x18869c, 0x36)
 MAC_ADDRESS(0x1f4ef8, 0x4c)
+LOC(683, 8)
 void DoTradingPost()
 {
     g_marketCount = 5;
@@ -1434,6 +1451,7 @@ void DoTradingPost()
 VA(0x005ea100, 0x2A)
 DC_ADDRESS(0x1886d4, 0x32)
 MAC_ADDRESS(0x1f4f44, 0x40)
+LOC(693, 9)
 void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts)
 {
     g_marketHero = inHero;
@@ -1444,7 +1462,6 @@ void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts)
     DoMarket();
 }
 
-// E:\gamedcs\tradpost.cpp:704
 // The shared marketplace modal loop every entry point tails into. It builds
 // the dialog g_marketWindowId selects, seeds the shared trade selection, runs the
 // dialog modally, then follows gpWindowManager->dialogReturn from one pane to
@@ -1460,6 +1477,7 @@ void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts)
 VA(0x005ea130, 0x49c)
 DC_ADDRESS(0x188708, 0x4cc)
 MAC_ADDRESS(0x1f4f84, 0x5d8)  // anchor-callee (from 6 entry points) + linkorder
+LOC(704, 150)
 static void DoMarket()
 {
     message msg;
@@ -1589,6 +1607,7 @@ static void DoMarket()
 VA(0x005ea5d0, 0x103)
 DC_ADDRESS(0x188bd4, 0xf4)
 MAC_ADDRESS(0x1f555c, 0x194)
+LOC(860, 43)
 void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
 {
     type_artifact art;
@@ -1629,9 +1648,9 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
 // 0x188d00, lines 913-914). Complete removes that field from widget's
 // proved layout; its retained Update bodies only contain the broadcasts.
 // These are ordinary TU helpers even where VC6 expands their calls.
-// Original: TTradeResourceWindow::SetWidgetOn; tradpost.cpp:905
 DC_ADDRESS(0x188cc8, 0x38)
 MAC_ADDRESS(0x1f56f0, 0x60)
+LOC(905, 4)
 void TTradeResourceWindow::SetWidgetOn(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
@@ -1640,9 +1659,9 @@ void TTradeResourceWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TTradeResourceWindow::SetWidgetOff; tradpost.cpp:911
 DC_ADDRESS(0x188d00, 0x34)
 MAC_ADDRESS(0x1f5750, 0x34)
+LOC(911, 5)
 void TTradeResourceWindow::SetWidgetOff(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
@@ -1650,18 +1669,18 @@ void TTradeResourceWindow::SetWidgetOff(short id)
                          | widget::WIDGET_DRAWN);
 }
 
-// Original: TTradeResourceWindow::SetWidgetDisabled; tradpost.cpp:918
 DC_ADDRESS(0x188d34, 0x1c)
 MAC_ADDRESS(0x1f5784, 0x34)
+LOC(918, 3)
 void TTradeResourceWindow::SetWidgetDisabled(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TGiveResourceWindow::SetWidgetOn; tradpost.cpp:923
 DC_ADDRESS(0x188d50, 0x38)
 MAC_ADDRESS(0x1f57b8, 0x60)
+LOC(923, 4)
 void TGiveResourceWindow::SetWidgetOn(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
@@ -1670,9 +1689,9 @@ void TGiveResourceWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TGiveResourceWindow::SetWidgetOff; tradpost.cpp:929
 DC_ADDRESS(0x188d88, 0x34)
 MAC_ADDRESS(0x1f5818, 0x34)
+LOC(929, 5)
 void TGiveResourceWindow::SetWidgetOff(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
@@ -1680,18 +1699,18 @@ void TGiveResourceWindow::SetWidgetOff(short id)
                          | widget::WIDGET_DRAWN);
 }
 
-// Original: TGiveResourceWindow::SetWidgetDisabled; tradpost.cpp:936
 DC_ADDRESS(0x188dbc, 0x1c)
 MAC_ADDRESS(0x1f584c, 0x34)
+LOC(936, 3)
 void TGiveResourceWindow::SetWidgetDisabled(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TBuyArtifactWindow::SetWidgetOn; tradpost.cpp:941
 DC_ADDRESS(0x188dd8, 0x38)
 MAC_ADDRESS(0x1f5880, 0x60)
+LOC(941, 4)
 void TBuyArtifactWindow::SetWidgetOn(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
@@ -1700,9 +1719,9 @@ void TBuyArtifactWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TBuyArtifactWindow::SetWidgetOff; tradpost.cpp:947
 DC_ADDRESS(0x188e10, 0x68)
 MAC_ADDRESS(0x1f58e0, 0x34)
+LOC(947, 5)
 void TBuyArtifactWindow::SetWidgetOff(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
@@ -1710,18 +1729,18 @@ void TBuyArtifactWindow::SetWidgetOff(short id)
                          | widget::WIDGET_DRAWN);
 }
 
-// Original: TBuyArtifactWindow::SetWidgetDisabled; tradpost.cpp:954
 DC_ADDRESS(0x188e78, 0x1c)
 MAC_ADDRESS(0x1f5914, 0x34)
+LOC(954, 3)
 void TBuyArtifactWindow::SetWidgetDisabled(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TSellArtifactWindow::SetWidgetOn; tradpost.cpp:959
 DC_ADDRESS(0x188e94, 0x38)
 MAC_ADDRESS(0x1f5948, 0x60)
+LOC(959, 4)
 void TSellArtifactWindow::SetWidgetOn(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
@@ -1730,9 +1749,9 @@ void TSellArtifactWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TSellArtifactWindow::SetWidgetOff; tradpost.cpp:965
 DC_ADDRESS(0x188ecc, 0x34)
 MAC_ADDRESS(0x1f59a8, 0x34)
+LOC(965, 5)
 void TSellArtifactWindow::SetWidgetOff(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
@@ -1740,18 +1759,18 @@ void TSellArtifactWindow::SetWidgetOff(short id)
                          | widget::WIDGET_DRAWN);
 }
 
-// Original: TSellArtifactWindow::SetWidgetDisabled; tradpost.cpp:972
 DC_ADDRESS(0x188f00, 0x1c)
 MAC_ADDRESS(0x1f59dc, 0x34)
+LOC(972, 3)
 void TSellArtifactWindow::SetWidgetDisabled(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TSellCreatureWindow::SetWidgetOn; tradpost.cpp:977
 DC_ADDRESS(0x188f1c, 0x38)
 MAC_ADDRESS(0x1f5a10, 0x60)
+LOC(977, 4)
 void TSellCreatureWindow::SetWidgetOn(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
@@ -1760,9 +1779,9 @@ void TSellCreatureWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Original: TSellCreatureWindow::SetWidgetOff; tradpost.cpp:983
 DC_ADDRESS(0x188f54, 0x34)
 MAC_ADDRESS(0x1f5a70, 0x34)
+LOC(983, 5)
 void TSellCreatureWindow::SetWidgetOff(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
@@ -1770,16 +1789,15 @@ void TSellCreatureWindow::SetWidgetOff(short id)
                          | widget::WIDGET_DRAWN);
 }
 
-// Original: TSellCreatureWindow::SetWidgetDisabled; tradpost.cpp:990
 DC_ADDRESS(0x188f88, 0x1c)
 MAC_ADDRESS(0x1f5aa4, 0x34)
+LOC(990, 3)
 void TSellCreatureWindow::SetWidgetDisabled(short id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// E:\gamedcs\tradpost.cpp:995
 // Refreshes the resource-trade dialog: the exchange-description line (with
 // singular/plural agreement on both sides), the market title, the panel
 // enable-dim state, the Artifact-Merchant and Freelancer's-Guild tab gates, and
@@ -1815,6 +1833,7 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 VA(0x005ea6e0, 0x862)
 DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
+LOC(995, 243)
 void TTradeResourceWindow::Update(bool bUpdate)
 {
     int iTempMaxUnitsToTrade;
@@ -2024,6 +2043,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
 VA(0x005eaf50, 0x744)
 DC_ADDRESS(0x1895a8, 0x504)
 MAC_ADDRESS(0x1f63d8, 0x794)
+LOC(1240, 224)
 void TGiveResourceWindow::Update(bool bUpdate)
 {
     message msg;
@@ -2214,7 +2234,6 @@ void TGiveResourceWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\tradpost.cpp:1466
 // Refreshes the buy-artifact dialog: the exchange-rate/idle title, the market
 // subtitle, the panel enable-dim state, and a two-column loop over the paying
 // resources and the artifact-for-sale slots (icon, per-artifact price via the
@@ -2226,6 +2245,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
 VA(0x005eb6a0, 0x7d9)
 DC_ADDRESS(0x189aac, 0x580)
 MAC_ADDRESS(0x1f6b6c, 0x774)  // ordermap clean run + arity ret 4
+LOC(1466, 248)
 void TBuyArtifactWindow::Update(bool bUpdate)
 {
     int iTempMaxUnitsToTrade;
@@ -2415,6 +2435,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
 VA(0x005ebe80, 0x6cb)
 DC_ADDRESS(0x18a02c, 0x522)
 MAC_ADDRESS(0x1f72e0, 0x684)
+LOC(1716, 202)
 void TSellArtifactWindow::Update(bool bUpdate)
 {
     int iTempMaxUnitsToTrade;
@@ -2572,7 +2593,6 @@ void TSellArtifactWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\tradpost.cpp:1920
 // Refreshes every widget of the sell-creature dialog from the current trade
 // selection: the header line, the fixed labels, the enable/dim state of the
 // panels and slider, and, in a two-pane loop, each army slot (creature icon +
@@ -2583,6 +2603,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
 VA(0x005ec550, 0x7ba)
 DC_ADDRESS(0x18a550, 0x63a)
 MAC_ADDRESS(0x1f7964, 0x7e0)  // ordermap clean run + arity ret 4
+LOC(1920, 235)
 void TSellCreatureWindow::Update(bool bUpdate)
 {
     int iTempMaxUnitsToTrade;
@@ -2813,6 +2834,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
 VA(0x005ecd10, 0x0B)
 DC_ADDRESS(0x18ab8c, 0xe)
 MAC_ADDRESS(0x1f8144, 0x14)
+LOC(2160, 2)
 long get_market_value(EGameResource resource)
 {
     return g_marketValues[resource + 1];
@@ -2821,6 +2843,7 @@ long get_market_value(EGameResource resource)
 VA(0x005ecd20, 0x94)
 DC_ADDRESS(0x18ab9c, 0x1ac)
 MAC_ADDRESS(0x1f8158, 0xe4)
+LOC(2168, 10)
 double get_trade_ratio(EGameResource source, EGameResource dest, double efficiency)
 {
     double result = static_cast<double>(g_marketValues[dest + 1])
@@ -2832,12 +2855,12 @@ double get_trade_ratio(EGameResource source, EGameResource dest, double efficien
     return result;
 }
 
-// E:\gamedcs\tradpost.cpp:2181
 // bInLeftDenominated, iInMaxUnitsToTrade. DC 2184..2197 proves both
 // rounded ratios and the resource-limited maximum. Complete expands this
 // ordinary helper in Update; the discarded maximum then disappears.
 DC_ADDRESS(0x18ad48, 0x140)
 MAC_ADDRESS(0x1f823c, 0xc0)
+LOC(2181, 19)
 void TTradeResourceWindow::ComputeTradeRatios(int inLeftResource,
     int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
     int* iInMaxUnitsToTrade)
@@ -2857,9 +2880,9 @@ void TTradeResourceWindow::ComputeTradeRatios(int inLeftResource,
     }
 }
 
-// Original: TGiveResourceWindow::ComputeTradeRatios; tradpost.cpp:2202
 DC_ADDRESS(0x18ae88, 0x6c)
 MAC_ADDRESS(0x1f833c, 0x2c)
+LOC(2202, 4)
 void TGiveResourceWindow::ComputeTradeRatios(int inLeftResource,
     int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
     int* iInMaxUnitsToTrade)
@@ -2869,10 +2892,10 @@ void TGiveResourceWindow::ComputeTradeRatios(int inLeftResource,
     *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource];
 }
 
-// Original: TBuyArtifactWindow::ComputeTradeRatios; tradpost.cpp:2209
 // Both DC and Complete use 0.5.
 DC_ADDRESS(0x18aef4, 0xe0)
 MAC_ADDRESS(0x1f8368, 0xf4)
+LOC(2209, 18)
 void TBuyArtifactWindow::ComputeTradeRatios(int inLeftResource,
     int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
     int* iInMaxUnitsToTrade)
@@ -2901,6 +2924,7 @@ void TBuyArtifactWindow::ComputeTradeRatios(int inLeftResource,
 VA(0x005ecdc0, 0xbb)
 DC_ADDRESS(0x18afd4, 0x140)
 MAC_ADDRESS(0x1f845c, 0x118)
+LOC(2229, 19)
 void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
 {
     type_artifact artifact;
@@ -2926,7 +2950,6 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     *iInMaxUnitsToTrade = 1;
 }
 
-// E:\gamedcs\tradpost.cpp:2250
 // The left column is the hero's army; the exchange is the resource's market
 // value over the creature's gold cost scaled by efficiency. When each creature
 // buys at least one unit of the resource the ratio is left-denominated; below
@@ -2936,6 +2959,7 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
 VA(0x005ece80, 0x157)
 DC_ADDRESS(0x18b114, 0x1d4)
 MAC_ADDRESS(0x1f8574, 0x1e4)  // anchor-callee (TSellCreatureWindow::Update+WindowHandler) + GetNumArmies
+LOC(2250, 34)
 void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
 {
     float denominator = static_cast<float>(akCreatureTypeTraits[
@@ -2976,9 +3000,9 @@ void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
 // their placement here restores the original source order after both surviving
 // ComputeTradeRatios definitions.
 
-// Original: TTradeResourceWindow::SetupNewTrade; tradpost.cpp:2286
 DC_ADDRESS(0x18b2e8, 0x40)
 MAC_ADDRESS(0x1f8758, 0x64)
+LOC(2286, 6)
 void TTradeResourceWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
@@ -2987,9 +3011,9 @@ void TTradeResourceWindow::SetupNewTrade()
     g_tradeUnits = 0;
 }
 
-// Original: TGiveResourceWindow::SetupNewTrade; tradpost.cpp:2294
 DC_ADDRESS(0x18b328, 0x40)
 MAC_ADDRESS(0x1f87bc, 0x64)
+LOC(2294, 6)
 void TGiveResourceWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
@@ -2998,9 +3022,9 @@ void TGiveResourceWindow::SetupNewTrade()
     g_tradeUnits = 0;
 }
 
-// Original: TBuyArtifactWindow::SetupNewTrade; tradpost.cpp:2302
 DC_ADDRESS(0x18b368, 0x40)
 MAC_ADDRESS(0x1f8820, 0x6c)
+LOC(2302, 8)
 void TBuyArtifactWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
@@ -3009,9 +3033,9 @@ void TBuyArtifactWindow::SetupNewTrade()
         >= g_tradeRatio;
 }
 
-// E:\gamedcs\tradpost.cpp:2312
 DC_ADDRESS(0x18b3a8, 0x2a)
 MAC_ADDRESS(0x1f888c, 0x3c)
+LOC(2312, 5)
 void TSellArtifactWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
@@ -3019,9 +3043,9 @@ void TSellArtifactWindow::SetupNewTrade()
     g_tradeUnits = 1;
 }
 
-// Original: TSellCreatureWindow::SetupNewTrade; tradpost.cpp:2319
 DC_ADDRESS(0x18b3d4, 0x40)
 MAC_ADDRESS(0x1f88c8, 0x64)
+LOC(2319, 6)
 void TSellCreatureWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
@@ -3030,13 +3054,13 @@ void TSellCreatureWindow::SetupNewTrade()
     g_tradeUnits = 0;
 }
 
-// E:\gamedcs\tradpost.cpp:2327
 // The shared message constructor owns the zero fields.
 // DC names the local `msg`, tests the loop at 2334 and increments on its own
 // body line 2339: a while loop over a counter that is zero before the
 // backpack count is read (DC 0x18b424, retail 0x5ee17a ahead of the call).
 DC_ADDRESS(0x18b414, 0x76)
 MAC_ADDRESS(0x1f892c, 0xf4)
+LOC(2327, 14)
 void TSellArtifactWindow::UpdateMarketBackpack()
 {
     int k = 0;
@@ -3053,9 +3077,9 @@ void TSellArtifactWindow::UpdateMarketBackpack()
     }
 }
 
-// E:\gamedcs\tradpost.cpp:2344
 DC_ADDRESS(0x18b48c, 0x3a)
 MAC_ADDRESS(0x1f8a20, 0x60)
+LOC(2344, 10)
 void TSellArtifactWindow::increment_backpack_start()
 {
     long numInBackpack = g_marketHero->get_number_in_backpack(true);
@@ -3066,9 +3090,9 @@ void TSellArtifactWindow::increment_backpack_start()
     }
 }
 
-// E:\gamedcs\tradpost.cpp:2356
 DC_ADDRESS(0x18b4c8, 0x78)
 MAC_ADDRESS(0x1f8a80, 0x64)
+LOC(2356, 10)
 void TSellArtifactWindow::decrement_backpack_start()
 {
     long numInBackpack = g_marketHero->get_number_in_backpack(true);
@@ -3079,7 +3103,6 @@ void TSellArtifactWindow::decrement_backpack_start()
     }
 }
 
-// E:\gamedcs\tradpost.cpp:2368
 // The resource-trade dialog handler. Widget subtype 0xd carries the two trade
 // panels (execute the pending trade, jump the slider to max) and the tab
 // buttons that hand the next pane back to DoMarket; subtype 0xc carries the
@@ -3089,6 +3112,7 @@ void TSellArtifactWindow::decrement_backpack_start()
 VA(0x005ecfe0, 0x3ba)
 DC_ADDRESS(0x18b540, 0x284)
 MAC_ADDRESS(0x1f8ae4, 0x2c8)  // anchor-vtable 0x6439f8 slot 9
+LOC(2368, 133)
 int TTradeResourceWindow::WindowHandler(message& msg)
 {
     int r = CAdvPopup::WindowHandler(msg);
@@ -3194,6 +3218,7 @@ int TTradeResourceWindow::WindowHandler(message& msg)
 VA(0x005ed3a0, 0x1a2)
 DC_ADDRESS(0x18b7c4, 0x110)
 MAC_ADDRESS(0x1f8dac, 0x1a4)
+LOC(2507, 57)
 void TTradeResourceWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -3225,7 +3250,6 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
-// E:\gamedcs\tradpost.cpp:2566
 // The give-resource dialog handler. Subtype 0xc selects the resource to give
 // (0x1c..0x22) or the recipient player slot (0x46..0x4c), arming a 1:1 transfer;
 // subtype 0xd runs the give/max panels and the tab-command buttons. Executing
@@ -3236,6 +3260,7 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
 VA(0x005ed550, 0x2f1)
 DC_ADDRESS(0x18b8d4, 0x26c)
 MAC_ADDRESS(0x1f8f50, 0x314)  // anchor-vtable 0x643a34 slot 9
+LOC(2566, 116)
 int TGiveResourceWindow::WindowHandler(message& msg)
 {
     int r = CAdvPopup::WindowHandler(msg);
@@ -3351,6 +3376,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
 VA(0x005ed850, 0x190)
 DC_ADDRESS(0x18bb40, 0x124)
 MAC_ADDRESS(0x1f9264, 0x1b8)
+LOC(2688, 53)
 void TGiveResourceWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -3382,7 +3408,6 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
-// E:\gamedcs\tradpost.cpp:2743
 // The buy-artifact dialog handler. Subtype 0xc picks the paying resource or an
 // artifact-for-sale slot (each re-selection re-runs the inlined artifact-price
 // ComputeTradeRatios); subtype 0xd commits the purchase (spend resources, give
@@ -3391,6 +3416,7 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
 VA(0x005ed9e0, 0x3e2)
 DC_ADDRESS(0x18bc64, 0x284)
 MAC_ADDRESS(0x1f941c, 0x30c)  // anchor-vtable 0x643a70 slot 9
+LOC(2743, 122)
 int TBuyArtifactWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -3510,6 +3536,7 @@ int TBuyArtifactWindow::WindowHandler(message& msg)
 VA(0x005eddd0, 0x188)
 DC_ADDRESS(0x18bee8, 0x124)
 MAC_ADDRESS(0x1f9728, 0x1b4)
+LOC(2871, 59)
 void TBuyArtifactWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -3568,6 +3595,7 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
 VA(0x005edf60, 0x75f)
 DC_ADDRESS(0x18c00c, 0x36c)
 MAC_ADDRESS(0x1f98dc, 0x40c)  // anchor-vtable 0x643aac slot 9
+LOC(2932, 171)
 int TSellArtifactWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -3730,6 +3758,7 @@ int TSellArtifactWindow::WindowHandler(message& msg)
 VA(0x005ee6c0, 0x1cf)
 DC_ADDRESS(0x18c378, 0x144)
 MAC_ADDRESS(0x1f9ce8, 0x210)
+LOC(3109, 78)
 void TSellArtifactWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -3778,7 +3807,6 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
-// E:\gamedcs\tradpost.cpp:3189
 // The sell-creature dialog handler. Subtype 0xc picks the buy-side resource or
 // an army slot (each re-selection re-runs ComputeTradeRatios); subtype 0xd runs
 // the sell/max panels and the two tab-command buttons; subtype 0xe right-clicks
@@ -3786,6 +3814,7 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
 VA(0x005ee890, 0x33f)
 DC_ADDRESS(0x18c4bc, 0x2f4)
 MAC_ADDRESS(0x1f9ef8, 0x368)  // anchor-vtable 0x643ae8 slot 9
+LOC(3189, 129)
 int TSellCreatureWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -3912,6 +3941,7 @@ int TSellCreatureWindow::WindowHandler(message& msg)
 VA(0x005eebd0, 0x1a1)
 DC_ADDRESS(0x18c7b0, 0x134)
 MAC_ADDRESS(0x1fa260, 0x1bc)
+LOC(3324, 56)
 void TSellCreatureWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {

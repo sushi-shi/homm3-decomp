@@ -3,8 +3,8 @@
 
 #include "csequence.h"
 
-// Original: CSequence::CSequence; csequence.cpp:32
 DC_ADDRESS(0x071f14, 0xc)
+LOC(32, 2)
 CSequence::CSequence()
     : numFrames(0), allocatedFrames(0), f(0)
 {
@@ -13,6 +13,7 @@ CSequence::CSequence()
 VA(0x0047b840, 0x44)
 DC_ADDRESS(0x071f20, 0x40)
 MAC_ADDRESS(0x08a014, 0x118)
+LOC(39, 7)
 CSequence::CSequence(int num)
 {
     numFrames = 0;
@@ -24,14 +25,15 @@ CSequence::CSequence(int num)
 VA(0x0047b890, 0x0F)
 DC_ADDRESS(0x071f60, 0x18)
 MAC_ADDRESS(0x08a12c, 0x5c)
+LOC(50, 15)
 CSequence::~CSequence()
 {
     if (f)
         delete[] f;
 }
 
-// Original: CSequence::AddFrame; csequence.cpp:68
 DC_ADDRESS(0x071f78, 0x4e)
+LOC(68, 5)
 int CSequence::AddFrame(const char* name)
 {
     if (numFrames < allocatedFrames) {
@@ -41,8 +43,8 @@ int CSequence::AddFrame(const char* name)
     return 0;
 }
 
-// Original: CSequence::AddFrame; csequence.cpp:79
 DC_ADDRESS(0x071fc8, 0x72)
+LOC(79, 5)
 int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
                         int csize, TEncodingMethod encoding)
 {
@@ -53,8 +55,8 @@ int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
     return 0;
 }
 
-// Original: CSequence::AddFrame; csequence.cpp:91
 DC_ADDRESS(0x07203c, 0x8a)
+LOC(91, 5)
 int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
                         int csize, TEncodingMethod encoding,
                         int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY)
@@ -71,6 +73,7 @@ int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
 VA(0x0047b8a0, 0x26)
 DC_ADDRESS(0x0720c8, 0x38)
 MAC_ADDRESS(0x08a188, 0x34)
+LOC(102, 5)
 int CSequence::AddFrame(CSpriteFrame* frame)
 {
     if (numFrames < allocatedFrames) {

@@ -85,6 +85,90 @@ engine) maps onto a source file of the same name.
   signal handlers) and small accessors (`THero::getProtoNum`) that the MFC
   editor writes inline.
 
+## Line-range gaps
+
+`homm3 loc --gaps` (docs/matching/dc-line-tables.md) reads the `LOC(line,
+size)` positions across the Dreamcast corpus: per game source file, the line
+ranges no Dreamcast procedure covers. A gap is a lead, not proof: it can hold
+includes, globals, data tables, comments, `#if` blocks, or functions the
+Dreamcast build never emitted (inlined everywhere, unused, or compiled out).
+Leading gaps, gaps right after a static initializer (`$E`) and header files
+are left out by default (`--leading`, `--headers`). Snapshot 2026-12-05: 3,718
+gaps in `.cpp` files covering 27,611 lines, and 179 runs of procedures we
+have no source for (all reviewed `dc_only` exclusions).
+
+Largest `.cpp` gaps (misc.cpp first, the motivating case; "ours" is the line
+after the preceding neighbour's body in our source):
+
+| Dreamcast range | lines | after | before | ours | native leads |
+|---|---:|---|---|---|---|
+| `misc.cpp:68..150` | 83 | `Random` (58..67) | `GenerateUniqueSystemID` (151..167) | `src/Game/misc.cpp:55` | - |
+| `cspriteframe.cpp:1553..1877` | 325 | `CSpriteFrame::Draw` (1357..1552) | `CSpriteFrame::DrawCreatureImpl` (1878..2230) | `src/ResourceManager/cspriteframe.cpp:1063` | - |
+| `advmgr.cpp:5226..5504` | 279 | `advManager::CompleteDraw` (5223..5225) | `advManager::GetCloudLookup` (5505..5568) | `src/Game/advmgr.cpp:4217` | - |
+| `newgame.cpp:376..609` | 234 | `pick_next_alignment` (368..375) | `game::ShowScenInfo` (610..625) | `src/Game/newgame.cpp:147` | - |
+| `hiscore.cpp:383..614` | 232 | `CHSInputDlg::WindowHandler` (371..382) | `highScoreManager::ResetHighScores` (615..628) | `src/Game/hiscore.cpp:411` | - |
+| `events.cpp:66..264` | 199 | `InitializeAdventureEventText` (61..65) | `InitializeArtifactEventText` (265..276) | `src/Game/events.cpp:68` | - |
+| `resourcemanager.cpp:1692..1887` | 196 | `ResourceManager::GetSample` (1606..1691) | `ResourceManager::GetSprite` (1888..2069) | `src/ResourceManager/resourcemanager.cpp:1637` | - |
+| `resourcemanager.cpp:536..728` | 193 | `ResourceManager::GetResource` (438..535) | `ResourceManager::GetBitmap816` (729..805) | `src/ResourceManager/resourcemanager.cpp:868` | - |
+| `wingraph.cpp:541..718` | 178 | `DDAppBlitX` (529..540) | `DDRestoreFrontBuffer` (719..792) | `src/Game/wingraph.cpp:386` | - |
+| `game.cpp:8969..9145` | 177 | `game::SetRandomHeroArmies` (8924..8968) | `game::InsertObject` (9146..9192) | `src/Game/game.cpp:7981` | - |
+| `path.cpp:292..468` | 177 | `GetAdjacentCellIndexNoArmy` (278..291) | `OppositeDirection` (469..475) | `src/Game/path.cpp:174` | - |
+| `ai_player.cpp:4764..4923` | 160 | `AI_value_of_observatory` (4728..4763) | `$E508` (4924..4924) | `src/Game/ai_player.cpp:4564` | - |
+| `smackmgr.cpp:655..810` | 156 | `DeleteSoundHeaders` (631..654) | `SmackManager::SetPixelFormat` (811..855) | `src/Game/smackmgr.cpp:817` | - |
+| `smackmgr.cpp:331..484` | 154 | `VideoDrawRects` (328..330) | `VideoShutDown` (485..487) | `src/Game/smackmgr.cpp:587` | Mac mac:0x25ecd0 |
+| `wingraph.cpp:379..528` | 150 | `DDAppBlit` (370..378) | `DDAppBlitX` (529..540) | - | - |
+| `sacrifice_window.cpp:1908..2055` | 148 | `type_transformer_slot::handle_click` (1900..1907) | `type_skeleton_window::type_skeleton_window` (2056..2123) | `src/Game/sacrifice_window.cpp:1794` | - |
+| `smackmgr.cpp:856..1000` | 145 | `SmackManager::SetPixelFormat` (811..855) | `SmackManager::NextSmackerFrame` (1001..1065) | `src/Game/smackmgr.cpp:920` | - |
+| `hero.cpp:4691..4827` | 137 | `hero::HasSecondarySkill` (4689..4690) | `hero::TransferArtifacts` (4828..4875) | `src/Game/hero.cpp:4662` | - |
+| `soundmgr.cpp:190..321` | 132 | `soundManager::soundManager` (165..189) | `soundManager::Open` (322..377) | `src/Game/soundmgr.cpp:139` | - |
+| `game.cpp:221..347` | 127 | `InitializeRandomTavernText` (208..220) | `Buffer::Buffer` (348..354) | `src/Game/game.cpp:211` | - |
+
+`misc.cpp:68..150`: 83 Dreamcast lines between `Random` and
+`GenerateUniqueSystemID` with no procedure; our misc.cpp goes straight from
+one to the other (line 55). Candidates include RoE helpers inlined at every
+call site or never called on Dreamcast; none of the other natives names one
+between the neighbours.
+
+Gaps with a native lead between the neighbours (selection; `--gaps` lists
+all 69):
+
+- `resourcemanager.cpp:806..905` (100 lines) between `GetBitmap816` and
+  `GetBitmap16`: Loki `ResourceManager::GetBitmap24`.
+- `resourcemanager.cpp:2092..2109` between `GetBackdrop` and
+  `PointToSpriteResource`: Loki `ResourceManager::GetBackdrop24`, not named
+  in our source.
+- `resourcemanager.cpp:345..356` between `Close` and `SetPath`: Loki
+  `ResourceManager::_fullpath`.
+- `lodfile.cpp:218..225` between `LODFile::getErrorString` and
+  `LODEntry::LODEntry`: Loki `LODFile::addItem`, `LODFile::deleteItem` (the
+  latter not named in our source).
+- `textresource.cpp:147..176` between `~TTextResource` and
+  `TSpreadsheetResource::TSpreadsheetResource`: Loki `TTextResource::GetText`.
+- `smackmgr.cpp:331..484` (154 lines) between `VideoDrawRects` and
+  `VideoShutDown`: an unclaimed Mac body at `mac:0x25ecd0`.
+- `soundmgr.cpp:933..975` (`WaitEndSample` / `launch_sample`) and
+  `soundmgr.cpp:1313..1342` (`ResumeStream` / `StartMP3`): unclaimed Mac
+  bodies `mac:0x2190a0`, `mac:0x219378`.
+- `button.cpp:52..68` between the two `button::button` overloads: unclaimed
+  Mac bodies `mac:0x62b68`, `mac:0x62bec`.
+- `army.cpp:3794..3801` (`CancelIndividualSpell` / `CancelAllSpells`):
+  three unclaimed Mac bodies.
+
+Largest runs of Dreamcast procedures we have no source for, all reviewed
+`dc_only` exclusions (Dreamcast controller, VMU and menu code):
+`customcampaign.cpp:222..935` `SCampaign::give_custom_items`,
+`inputmgr.cpp:274..519` `inputManager::FocusTheWidget`,
+`adventuremapwindow.cpp:1486..1697` `TAdvMenu::WindowHandler`,
+`csprite.cpp:998..1204` `CSprite::SpriteDataReload`,
+`singleselectionwindow.cpp:8878..9081` `VMSaveFile`,
+`hero.cpp:3239..3417` `THeroScreenWindow::ShowWidgets`,
+`game.cpp:2806..2969` `game::GetSaveGameHeaders`.
+
+Twenty-one position comments the conversion left as written disagree with the
+procedure's `LOC` line or name two positions (for example
+`recruit.cpp:472` cites DC 492, `remote.cpp:2571` cites 1293 for a procedure
+at 2834); `homm3 loc --kept` lists them for review.
+
 ## Applied (lane M)
 
 Methods without a claim, nested and small-struct members, static data

@@ -48,6 +48,7 @@ public:
     // AI_get_spell_value applies before appraising anything.
     // Original ?can_cast_spells@type_spellvalue@@QBA_NXZ proves bool.
     DC_ADDRESS(0x037e40, 0x8)
+    LOC(84, 2)
     bool can_cast_spells() const { return power > 0; }
 
     // Dreamcast declares get_duration/get_power here, get_stack_value after
@@ -64,6 +65,7 @@ public:
     // DC ai_spellvalue.h:99 (philai.obj). AI_set_hero_bonuses reads this
     // initial pool for the well/spring valuations.
     DC_ADDRESS(0x114bdc, 0x4)
+    LOC(99, 2)
     long get_mana() const { return mana; }
     // @dc-declaration-only: 0x4078
     long get_stack_value() const { return stack_value; }
@@ -83,11 +85,13 @@ public:
     // DC ai_spellvalue.h:114 - the one-store setter, inlined at both
     // type_school_artifact::get_value call sites.
     DC_ADDRESS(0x037e48, 0x4)
+    LOC(114, 2)
     void set_power(long arg) { power = arg; }
 
     // DC ai_spellvalue.h:119 (philai.obj). The same consumer
     // reseeds the valuer from hero::mana through this setter.
     DC_ADDRESS(0x114be0, 0x4)
+    LOC(119, 2)
     void set_mana(long arg) { mana = arg; }
 
     // DC ai_spellvalue.h:124 - the one-store setter, inlined at every call
@@ -95,6 +99,7 @@ public:
     // combatManager::do_combat_ai writes the side's whole combat value
     // here before asking for a spell value.
     DC_ADDRESS(0x027c74, 0x4)
+    LOC(124, 2)
     void set_stack_value(long arg) { stack_value = arg; }
 
 protected:

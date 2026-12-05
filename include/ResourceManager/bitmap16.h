@@ -100,16 +100,19 @@ public:
     // Header accessors (DC Bitmap16.h:111-113, 150/156), inlined in
     // ResourceManager's bitmap-remap blit.
     DC_ADDRESS(0x01f100, 0xc)
+    LOC(111, 1)
     int GetWidth() const { return Width; }
 
     DC_ADDRESS(0x01f10c, 0xc)
+    LOC(112, 1)
     int GetHeight() const { return Height; }
 
     DC_ADDRESS(0x01f118, 0xc)
+    LOC(113, 1)
     int GetPitch() const { return Pitch; }
 
-    // Original: Bitmap16Bit::SetPixelFormat; Bitmap16.h:142
     DC_ADDRESS(0x122b8c, 0x1c)
+    LOC(142, 4)
     static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
     {
         red_mask = red;
@@ -119,6 +122,7 @@ public:
 
     VA(0x004efff0, 0x19)  // COMDAT owner (kb.obj emits ?GetMap@Bitmap16Bit@@QAEPAGHH@Z), body in bitmap16.h
     DC_ADDRESS(0x01f124, 0x22)
+    LOC(150, 3)
     unsigned short* GetMap(int x, int y)
     {
         // Bitmap16.h:151 (dc 0x1f124): add the byte row stride, then the
@@ -131,6 +135,7 @@ public:
     // DC Bitmap16.h:156-157 has the same one-expression pixel address:
     // y advances bytes by pitch; x advances unsigned-short pixels.
     DC_ADDRESS(0x04ca7c, 0x10)
+    LOC(156, 2)
     const unsigned short* GetMap(int x, int y) const
     {
         return reinterpret_cast<const unsigned short*>(
@@ -140,6 +145,7 @@ public:
 
     VA(0x004f0010, 0x3B)  // COMDAT owner + anchor-callee the 0x44e2b0 raw Draw, body in bitmap16.h
     DC_ADDRESS(0x04ca8c, 0x90)
+    LOC(162, 3)
     void Draw(int sx, int sy, int sw, int sh,
               Bitmap16Bit* dst, int dx, int dy, bool alpha) const
     {
@@ -152,6 +158,7 @@ public:
     // overload calls GetMap/GetWidth/GetHeight/GetPitch and then the raw
     // six-argument Grab; inlined in ShootAnimatedMissile.
     DC_ADDRESS(0x04cb1c, 0x74)
+    LOC(168, 3)
     void Grab(const Bitmap16Bit* src, int sx, int sy)
     {
         Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),

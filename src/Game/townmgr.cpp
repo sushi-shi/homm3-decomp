@@ -838,16 +838,16 @@ public:
     TResourceDisplay* m_resourceDisplay;  // DC: pResourceDisplay, +0x0c
 
     // Inlined in townManager::Open.
-    // E:\gamedcs\townmgr.cpp:1830
     DC_ADDRESS(0x181418, 0x50)
+    LOC(1830, 4)
     CTownNetMsgHandler(TResourceDisplay* pResourceDisplay)
     {
         SetResourceDisplay(pResourceDisplay);
     }
 
     // Inlined at both DoHall hand-over sites.
-    // E:\gamedcs\townmgr.cpp:1836
     DC_ADDRESS(0x181468, 0x4)
+    LOC(1836, 2)
     void SetResourceDisplay(TResourceDisplay* pResourceDisplay)
     {
         m_resourceDisplay = pResourceDisplay;
@@ -859,6 +859,7 @@ SIZE(CTownNetMsgHandler, 0x10);
 VA(0x005c2ea0, 0x147)
 DC_ADDRESS(0x16a0b0, 0xf4)
 MAC_ADDRESS(0x1b8d90, 0x1c4)
+LOC(1855, 42)
 townObject::townObject(int iTownType, int iObjPos, const char* basename)
 {
     char defName[16];
@@ -899,11 +900,11 @@ townObject::townObject(int iTownType, int iObjPos, const char* basename)
     }
 }
 
-// Original: townObject::~townObject; townmgr.cpp:1900
 // The border is owned outright; the icon, outline and hotspot are shared
 // ResourceManager objects. Inlined in UnloadTown.
 DC_ADDRESS(0x16a1a4, 0x80)
 MAC_ADDRESS(0x1b8f54, 0xcc)
+LOC(1900, 11)
 townObject::~townObject()
 {
     delete objBorder;
@@ -915,9 +916,9 @@ townObject::~townObject()
     ResourceManager::del_Spr_from_Cache();
 }
 
-// Original: townObject::DrawOutline; townmgr.cpp:1913
 DC_ADDRESS(0x16a224, 0x42)
 MAC_ADDRESS(0x1b9020, 0x70)
+LOC(1913, 4)
 void townObject::DrawOutline()
 {
     if (objOutline && gConfig.TownOutlines)
@@ -925,9 +926,9 @@ void townObject::DrawOutline()
                            gpWindowManager->screenBitmap, x, y, true);
 }
 
-// Original: townObject::DrawHotspot; townmgr.cpp:1919
 DC_ADDRESS(0x16a268, 0x48)
 MAC_ADDRESS(0x1b9090, 0x74)
+LOC(1919, 4)
 void townObject::DrawHotspot()
 {
     if (objHotspot)
@@ -952,6 +953,7 @@ void townObject::DrawHotspot()
 VA(0x005c2ff0, 0x31F)
 DC_ADDRESS(0x16a2b0, 0x2ea)
 MAC_ADDRESS(0x1b9104, 0x580)  // anchor-global 0x698784 ("Town Outlines") + anchor-callee CSprite::Draw/Bitmap816::Draw
+LOC(1925, 70)
 void townObject::Draw(int incFrame, bool drawHotspots)
 {
     if (visible) {
@@ -1029,6 +1031,7 @@ void townObject::Draw(int incFrame, bool drawHotspots)
 VA(0x005c3310, 0xDF)
 DC_ADDRESS(0x16a59c, 0xa8)
 MAC_ADDRESS(0x1b9684, 0x154)
+LOC(1999, 46)
 townManager::townManager()
 {
     currTown = NULL;
@@ -1073,6 +1076,7 @@ townManager::townManager()
 VA(0x005c33f0, 0xDC)
 DC_ADDRESS(0x16a644, 0xe8)
 MAC_ADDRESS(0x1b97d8, 0x174)
+LOC(2047, 210)
 void townManager::SetupExtraStuff()
 {
     if (townCheat) {
@@ -1101,6 +1105,7 @@ void townManager::SetupExtraStuff()
 VA(0x005c34d0, 0x23D2)
 DC_ADDRESS(0x16a72c, 0x6c4)
 MAC_ADDRESS(0x1b994c, 0x3a7c)
+LOC(2261, 178)
 TTownScreenWindow::TTownScreenWindow()
     : heroWindow(0, 0, 800, 600, BACKDROP)
 {
@@ -1344,6 +1349,7 @@ VA_COMPGEN(0x005c58b0, 0x21, SCALAR_DELETING_DTOR, TTownScreenWindow)
 VA(0x005c58e0, 0x82)
 DC_ADDRESS(0x16adf0, 0x76)
 MAC_ADDRESS(0x1bd3c8, 0xcc)
+LOC(2444, 14)
 TTownScreenWindow::~TTownScreenWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -1359,6 +1365,7 @@ TTownScreenWindow::~TTownScreenWindow()
 VA(0x005c5970, 0x124)
 DC_ADDRESS(0x16ae68, 0xf0)
 MAC_ADDRESS(0x1bd494, 0x1c4)
+LOC(2460, 44)
 void TTownScreenWindow::UpdateTownLocator(int i)
 {
     message msg;
@@ -1408,6 +1415,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
 VA(0x005c5aa0, 0x95)
 DC_ADDRESS(0x16af58, 0xd8)
 MAC_ADDRESS(0x1bd658, 0x11c)
+LOC(2506, 18)
 void TTownScreenWindow::UpdateTownLocators()
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0xa3,
@@ -1439,10 +1447,10 @@ void TTownScreenWindow::UpdateTownLocators()
 // help_text/right_text/iOffsetToMon/i/creature. The neighbouring
 // DoTownKnob/bonus_right_click helpers serve townManager::Main.
 // Only positive extra growth enters the breakdown.
-// E:\gamedcs\townmgr.cpp:2562
 VA(0x005c5b40, 0x878)
 DC_ADDRESS(0x16b0e8, 0x630)
 MAC_ADDRESS(0x1bd8d0, 0x95c)  // order-map(UpdateTownLocators 0x5c5aa0 .. HandleGiftMsg 0x5c66b0) + body(get_growth_rate/get_castle_growth_bonus/GetBuildingName/format_string) + arity(ret 4, town*)
+LOC(2562, 152)
 void TTownScreenWindow::set_bonus_display(town* currTown)
 {
     int count = 0;
@@ -1605,6 +1613,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
 VA(0x005c63c0, 0x2E1)
 DC_ADDRESS(0x16b718, 0x2ca)
 MAC_ADDRESS(0x1be22c, 0x2f4)
+LOC(2716, 114)
 int townManager::Open(int newPriority)
 {
     gpInputManager->Flush();
@@ -1687,6 +1696,7 @@ int townManager::Open(int newPriority)
 VA(0x005c66b0, 0x20)
 DC_ADDRESS(0x18146c, 0x2c)
 MAC_ADDRESS(0x1e3208, 0x3c)
+LOC(1844, 6)
 void CTownNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 {
     CAdvMgrNetMsgHandler::HandleGiftMsg(pNetMsg);
@@ -1708,6 +1718,7 @@ MAC_COMPGEN_ADDRESS(0x1bf520, 0x70, IMPLICIT_DTOR, CTownNetMsgHandler)
 VA(0x005c66d0, 0x199)
 DC_ADDRESS(0x16ba90, 0x114)
 MAC_ADDRESS(0x1be5cc, 0x2bc)
+LOC(2855, 39)
 void townManager::UpdateTownInfo()
 {
     message msg;
@@ -1754,9 +1765,9 @@ void townManager::UpdateTownInfo()
 }
 
 // Ordinary members proven by the DC declarations and calls; inlined in Main.
-// E:\gamedcs\townmgr.cpp:2526
 DC_ADDRESS(0x16b030, 0x52)
 MAC_ADDRESS(0x1bd774, 0x90)
+LOC(2526, 16)
 void TTownScreenWindow::DoTownKnob(bool up)
 {
     playerData* player = gpGame->GetLocalPlayer();
@@ -1773,9 +1784,9 @@ void TTownScreenWindow::DoTownKnob(bool up)
 // TTownScreenWindow::bonus_right_click (`(long id)`):
 // the growth-bonus popup, keyed by the BONUS INDEX (0..7), which is why
 // both the icon and the text row subtract their own first id.
-// E:\gamedcs\townmgr.cpp:2547
 DC_ADDRESS(0x16b084, 0x62)
 MAC_ADDRESS(0x1bd804, 0xcc)
+LOC(2547, 10)
 void TTownScreenWindow::bonus_right_click(long id)
 {
     int creature = bonus_creatures[id];
@@ -1792,10 +1803,10 @@ void TTownScreenWindow::bonus_right_click(long id)
     }
 }
 
-// Original: townManager::ChangeTown; townmgr.cpp:2833
 // DC 0x16b9f2 first evicts the console sprite cache, as in open/UnloadTown.
 DC_ADDRESS(0x16b9e4, 0xac)
 MAC_ADDRESS(0x1be520, 0xac)
+LOC(2833, 20)
 void townManager::ChangeTown(bool fade)
 {
     ResourceManager::del_Spr_from_Cache();
@@ -1836,11 +1847,11 @@ void townManager::ChangeTown(bool fade)
 // built, which is what the +7 slot shift is, and the picture itself
 // comes from the creature-traits table's sprite name.
 
-// E:\gamedcs\townmgr.cpp:2897
 // DC records one function-local `objToLoad`, reused by both building loops.
 VA(0x005c6870, 0x59F)
 DC_ADDRESS(0x16bba4, 0x540)
 MAC_ADDRESS(0x1be888, 0x738)  // anchor-caller(Open 0x5c63c0 + Main) + anchor-callee(UnloadTown/NewStrips/RedrawTownScreen) + anchor-string %sBack.pcx
+LOC(2897, 163)
 void townManager::SetupTown(bool fade)
 {
     message msg;
@@ -1983,6 +1994,7 @@ void townManager::SetupTown(bool fade)
 VA(0x005c6e10, 0x29B)
 DC_ADDRESS(0x16c0e4, 0x1f4)
 MAC_ADDRESS(0x1befc0, 0x308)  // MAC_ABSTRACTION_FROM(tokens1:dfa462667662,13.7887): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(3062, 79)
 void townManager::NewStrips()
 {
     if (currTown->garrisonHero != -1) {
@@ -2037,6 +2049,7 @@ void townManager::NewStrips()
 VA(0x005c70b0, 0xFA)
 DC_ADDRESS(0x16c2d8, 0x110)
 MAC_ADDRESS(0x1bf2c8, 0x13c)
+LOC(3143, 29)
 void townManager::UnloadTown()
 {
     int i;
@@ -2072,6 +2085,7 @@ void townManager::UnloadTown()
 VA(0x005c71b0, 0x9C)
 DC_ADDRESS(0x16c3e8, 0x130)
 MAC_ADDRESS(0x1bf404, 0x11c)
+LOC(3175, 35)
 void townManager::Close()
 {
     UnloadTown();
@@ -2108,6 +2122,7 @@ void townManager::Close()
 VA(0x005c7250, 0x1AB)
 DC_ADDRESS(0x16c518, 0x18e)
 MAC_ADDRESS(0x1bf590, 0x1ec)
+LOC(3213, 59)
 void townManager::SetHeroCommand()
 {
     if (!srcStrip)
@@ -2158,6 +2173,7 @@ void townManager::SetHeroCommand()
 VA(0x005c7400, 0x391)
 DC_ADDRESS(0x16c6a8, 0x296)
 MAC_ADDRESS(0x1bf77c, 0x454)
+LOC(3274, 104)
 void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
 {
     command = -1;
@@ -2245,10 +2261,10 @@ void townManager::SetArmyCommand(int splitEnabled, unsigned char join_dialog)
 // army, divide and town-locator arms format or dispatch instead
 // (SetHeroCommand / SetArmyCommand / select_army). The tail is the
 // ordinary ShowText helper, inlined here.
-// E:\gamedcs\townmgr.cpp:3383
 VA(0x005c77a0, 0x8DD)
 DC_ADDRESS(0x16c940, 0x572)
 MAC_ADDRESS(0x1bfbd0, 0x9e0)  // order-map + anchor-callee(SetHeroCommand 0x5c7250) + arity(ret 4, message&)
+LOC(3383, 296)
 void townManager::SetCommandAndText(message& msg)
 {
     int code = msg.codeY;
@@ -2525,6 +2541,7 @@ void townManager::SetCommandAndText(message& msg)
 VA(0x005c8080, 0x108)
 DC_ADDRESS(0x16d0dc, 0x104)
 MAC_ADDRESS(0x1c05b0, 0x154)
+LOC(3787, 35)
 void townManager::select_army(strip* whichStrip, long i,
                               unsigned char join_dialog)
 {
@@ -2559,6 +2576,7 @@ void townManager::select_army(strip* whichStrip, long i,
 // SetCommandAndText slot arms.
 DC_ADDRESS(0x16d1e0, 0x5a)
 MAC_ADDRESS(0x1c0704, 0x88)
+LOC(3825, 14)
 void townManager::ArmyCommand(strip* whichStrip, int i, int shift,
                               unsigned char join_dialog)
 {
@@ -2573,10 +2591,10 @@ void townManager::ArmyCommand(strip* whichStrip, int i, int shift,
     }
 }
 
-// Original: townManager::ShowText; townmgr.cpp:3841
 // Complete's status bar occupies (7,555,734,19).
 DC_ADDRESS(0x16d23c, 0x5a)
 MAC_ADDRESS(0x1c078c, 0xd0)
+LOC(3841, 14)
 void townManager::ShowText()
 {
     message msg;
@@ -2592,6 +2610,7 @@ void townManager::ShowText()
 VA(0x005c8190, 0x14C8)
 DC_ADDRESS(0x16d298, 0xbf8)
 MAC_ADDRESS(0x1c085c, 0x21f4)
+LOC(3859, 78)
 TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
     : CAdvPopup(0, 0, 800, 600, SAVEBACK)
 {
@@ -2724,6 +2743,7 @@ VA_COMPGEN(0x005c9660, 0x21, SCALAR_DELETING_DTOR, TThievesGuildWindow)
 VA(0x005c9690, 0x7B)
 DC_ADDRESS(0x16de90, 0x7c)
 MAC_ADDRESS(0x1c2a50, 0xd0)
+LOC(3939, 10)
 TThievesGuildWindow::~TThievesGuildWindow()
 {
     delete m_resourceDisplay;
@@ -2742,10 +2762,10 @@ DATA(0x006aa634) int g_bestCreatureArmySlot[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
 DATA(0x006aa820) char g_buildingInfoText[400];
 
-// E:\gamedcs\townmgr.cpp:4070
 VA(0x005c9710, 0x21F)
 DC_ADDRESS(0x16e2f4, 0x148)
 MAC_ADDRESS(0x1c2b20, 0x230)  // anchor-caller(WindowHandler 0x5c9930 hover arm) + body(sprintf rollover text + adventureRolloverEmptyText) + arity(ret 4)
+LOC(4070, 82)
 void TThievesGuildWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -2799,10 +2819,10 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
 // moves refresh the rollover line through the window manager's hover latch.
 // The creature row hands game::ViewArmy a whole armyGroup out of the same
 // storage SetRolloverText reads one slot from.
-// E:\gamedcs\townmgr.cpp:4154
 VA(0x005c9930, 0x2AC)
 DC_ADDRESS(0x16e43c, 0x28e)
 MAC_ADDRESS(0x1c2d50, 0x300)  // anchor-vtable 0x643764 slot 9 + anchor-callee(SetRolloverText 0x5c9710 + ViewArmy/HeroView/ConvertToHover) + arity(ret 4)
+LOC(4154, 143)
 int TThievesGuildWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -2872,6 +2892,7 @@ int TThievesGuildWindow::WindowHandler(message& msg)
 VA(0x005c9be0, 0x2CF0)
 DC_ADDRESS(0x16e6cc, 0x19f4)
 MAC_ADDRESS(0x1c3050, 0x351c)
+LOC(4302, 160)
 THallWindow::THallWindow(int which)
     : CAdvPopup(0, 0, 800, 600, 0)
 {
@@ -3137,6 +3158,7 @@ VA_COMPGEN(0x005cc8e0, 0x21, SCALAR_DELETING_DTOR, THallWindow)
 VA(0x005cc910, 0x6B)
 DC_ADDRESS(0x1700c0, 0x68)
 MAC_ADDRESS(0x1c656c, 0xb0)
+LOC(4465, 8)
 THallWindow::~THallWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -3149,6 +3171,7 @@ THallWindow::~THallWindow()
 VA(0x005cc980, 0x179F)
 DC_ADDRESS(0x170128, 0xe90)
 MAC_ADDRESS(0x1c661c, 0x2804)
+LOC(4476, 128)
 TMageGuildWindow::TMageGuildWindow()
     : CAdvPopup(0, 0, 800, 600, 0)
 {
@@ -3313,6 +3336,7 @@ VA_COMPGEN(0x005ce120, 0x21, SCALAR_DELETING_DTOR, TMageGuildWindow)
 VA(0x005ce150, 0x6B)
 DC_ADDRESS(0x170fb8, 0x68)
 MAC_ADDRESS(0x1c8e20, 0xb0)
+LOC(4607, 7)
 TMageGuildWindow::~TMageGuildWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -3331,6 +3355,7 @@ TMageGuildWindow::~TMageGuildWindow()
 VA(0x005ce1c0, 0x1AB)
 DC_ADDRESS(0x171020, 0xf8)
 MAC_ADDRESS(0x1c8ed0, 0x21c)
+LOC(4617, 33)
 void TMageGuildWindow::SetRolloverText(int codeY)
 {
     int cell = -1;
@@ -3399,6 +3424,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
 VA(0x005ce370, 0x1F0)
 DC_ADDRESS(0x171118, 0x1ac)
 MAC_ADDRESS(0x1c90ec, 0x2f0)  // anchor-vtable 0x6437dc slot 9 + anchor-callee(SetRolloverText 0x5ce1c0, whose sole caller this is) + arity(ret 4)
+LOC(4652, 66)
 int TMageGuildWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -3457,9 +3483,9 @@ int TMageGuildWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// Original: townManager::create_popup_bank; townmgr.cpp:4728
 DC_ADDRESS(0x1712c4, 0x5a)
 MAC_ADDRESS(0x1c93dc, 0xa4)
+LOC(4728, 9)
 void townManager::create_popup_bank(heroWindow* parent)
 {
     if (townPopupBank) {
@@ -3488,6 +3514,7 @@ void townManager::create_popup_bank(heroWindow* parent)
 VA(0x005ce560, 0x2CC)
 DC_ADDRESS(0x171320, 0x234)
 MAC_ADDRESS(0x1c9480, 0x380)
+LOC(4740, 60)
 void townManager::handle_mage_guild_click()
 {
     hero* currentHero;
@@ -3543,6 +3570,7 @@ void townManager::handle_mage_guild_click()
 VA(0x005ce830, 0x1D20)
 DC_ADDRESS(0x171554, 0x1530)
 MAC_ADDRESS(0x1c9800, 0x2d70)
+LOC(4806, 124)
 type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                                      int garrison_owner,
                                                      armyGroup& garrison_army)
@@ -3757,6 +3785,7 @@ VA_COMPGEN(0x005d0550, 0x21, SCALAR_DELETING_DTOR, type_garrison_base_window)
 VA(0x005d0580, 0x6B)
 DC_ADDRESS(0x172a84, 0x6a)
 MAC_ADDRESS(0x1cc570, 0xb0)
+LOC(4932, 6)
 type_garrison_base_window::~type_garrison_base_window()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -3786,6 +3815,7 @@ type_garrison_base_window::~type_garrison_base_window()
 VA(0x005d05f0, 0x31B)
 DC_ADDRESS(0x172af0, 0x178)
 MAC_ADDRESS(0x1cc620, 0x1ac)  // anchor-caller(the page's WindowHandler 0x5d0910, its only caller) + anchor-callee(SetArmyCommand/select_army) + arity(ret 4)
+LOC(4940, 56)
 void type_garrison_base_window::SetCommandAndText(message& msg)
 {
     int code = msg.codeY;
@@ -3848,9 +3878,9 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
     ShowText();
 }
 
-// Original: type_garrison_base_window::ShowText; townmgr.cpp:4998
 DC_ADDRESS(0x172c68, 0x38)
 MAC_ADDRESS(0x1cc7cc, 0xe0)
+LOC(4998, 12)
 void type_garrison_base_window::ShowText()
 {
     message msg;
@@ -3863,9 +3893,9 @@ void type_garrison_base_window::ShowText()
     gpWindowManager->UpdateScreen(x + 7, y + 0x171, 0x217, 0x13);
 }
 
-// Original: type_garrison_base_window::ViewArmy; townmgr.cpp:5012
 DC_ADDRESS(0x172ca0, 0x52)
 MAC_ADDRESS(0x1cc8ac, 0x78)
+LOC(5012, 13)
 void type_garrison_base_window::ViewArmy()
 {
     strip* thisStrip = gpTownManager->currStrip;
@@ -3892,6 +3922,7 @@ void type_garrison_base_window::ViewArmy()
 VA(0x005d0910, 0x228)
 DC_ADDRESS(0x172cf4, 0x240)
 MAC_ADDRESS(0x1cc924, 0x25c)  // anchor-vtable 0x643818 slot 9 + anchor-callee(SetCommandAndText 0x5d05f0 + DoCommand) + arity(ret 4)
+LOC(5027, 101)
 int type_garrison_base_window::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -3995,10 +4026,10 @@ int type_garrison_base_window::WindowHandler(message& msg)
 
 // The third parameter is a byte; both entry points pass 0.
 
-// E:\gamedcs\townmgr.cpp:5136
 VA(0x005d0b40, 0x21F)
 DC_ADDRESS(0x172f34, 0x184)
 MAC_ADDRESS(0x1ccb80, 0x284)  // anchor-vtable 0x643854 + ??_G call edge + arity
+LOC(5136, 21)
 type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    armyGroup* monsters,
                                                    unsigned char flags)
@@ -4036,6 +4067,7 @@ MAC_COMPGEN_ADDRESS(0x1cd1b4, 0x60, IMPLICIT_DTOR, type_monster_join_window)
 VA(0x005d0e00, 0x28C)
 DC_ADDRESS(0x1730b8, 0x154)
 MAC_ADDRESS(0x1cce04, 0x238)
+LOC(5164, 14)
 TGarrisonWindow::TGarrisonWindow(hero* inHero, int garrison_owner,
                                  armyGroup& garrison_army)
     : type_garrison_base_window(inHero, garrison_owner, garrison_army)
@@ -4065,6 +4097,7 @@ MAC_COMPGEN_ADDRESS(0x1cd0ac, 0x60, IMPLICIT_DTOR, TGarrisonWindow)
 VA(0x005d1130, 0x96)
 DC_ADDRESS(0x17320c, 0x2c)
 MAC_ADDRESS(0x1cd03c, 0x70)
+LOC(5180, 5)
 void DoEventGarrison(hero* inHero, garrison* thisGarrison)
 {
     int owner = thisGarrison->playerOwner;
@@ -4077,6 +4110,7 @@ void DoEventGarrison(hero* inHero, garrison* thisGarrison)
 VA(0x005d11d0, 0xDA)
 DC_ADDRESS(0x173238, 0x70)
 MAC_ADDRESS(0x1cd10c, 0xa8)
+LOC(5187, 12)
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount)
 {
     armyGroup monsters;
@@ -4092,6 +4126,7 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount)
 VA(0x005d12b0, 0xA5)
 DC_ADDRESS(0x1732a8, 0x3e)
 MAC_ADDRESS(0x1cd214, 0x84)
+LOC(5201, 7)
 void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flags)
 {
     type_monster_join_window monster_window(inHero, monsters, flags);
@@ -4103,6 +4138,7 @@ void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flags)
 VA(0x005d1360, 0x69A)
 DC_ADDRESS(0x1732e8, 0x734)
 MAC_ADDRESS(0x1cd298, 0xc54)
+LOC(5214, 71)
 TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     : CAdvPopup(235, 106, 329, 388,
                 SAVEBACK | DROP_SHADOW)
@@ -4193,6 +4229,7 @@ VA_COMPGEN(0x005d1a00, 0x21, SCALAR_DELETING_DTOR, TBlacksmithWindow)
 VA(0x005d1a30, 0x6B)
 DC_ADDRESS(0x173a1c, 0x6a)
 MAC_ADDRESS(0x1cdeec, 0xb0)
+LOC(5287, 7)
 TBlacksmithWindow::~TBlacksmithWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -4205,6 +4242,7 @@ TBlacksmithWindow::~TBlacksmithWindow()
 VA(0x005d1aa0, 0xB3)
 DC_ADDRESS(0x173a88, 0x78)
 MAC_ADDRESS(0x1cdf9c, 0x9c)
+LOC(5296, 4)
 void TBlacksmithWindow::SetRightClickText(int codeY)
 {
     type_artifact artifact = blacksmithArtifactType[m_townType];
@@ -4219,6 +4257,7 @@ void TBlacksmithWindow::SetRightClickText(int codeY)
 VA(0x005d1b60, 0xF6)
 DC_ADDRESS(0x173b00, 0xc8)
 MAC_ADDRESS(0x1ce038, 0x148)
+LOC(5302, 19)
 void TBlacksmithWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -4248,10 +4287,10 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
 // then one rollover line and one right-click line, then the war
 // machine's idle animation on every message that got that far.
 
-// E:\gamedcs\townmgr.cpp:5323
 VA(0x005d1c60, 0xC2)
 DC_ADDRESS(0x173bc8, 0x116)
 MAC_ADDRESS(0x1ce180, 0x158)  // anchor-vtable 0x6438cc slot 9 + arity + the two text call edges
+LOC(5323, 35)
 int TBlacksmithWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -4301,10 +4340,10 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 //
 // Dreamcast lines 5364 and 5378 prove a text lookup and game::GetHero call.
 
-// E:\gamedcs\townmgr.cpp:5361
 VA(0x005d1d30, 0x1BE)
 DC_ADDRESS(0x173ce0, 0x202)
 MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) + arity
+LOC(5361, 30)
 void DoBlacksmith(int heroID, int type)
 {
     if (heroID == -1) {
@@ -4338,10 +4377,10 @@ void DoBlacksmith(int heroID, int type)
 
 // The shipyard dialog, same recipe as TBuyBuildWindow's (below).
 
-// E:\gamedcs\townmgr.cpp:5394
 VA(0x005d1ef0, 0x60C)
 DC_ADDRESS(0x173ee4, 0x704)
 MAC_ADDRESS(0x1ce510, 0xd18)  // anchor-vtable 0x643908 + anchor-string TPShip.pcx
+LOC(5394, 56)
 TShipWindow::TShipWindow(int townType)
     : CAdvPopup(235, 106, 329, 388,
                 SAVEBACK | DROP_SHADOW)
@@ -4426,6 +4465,7 @@ VA_COMPGEN(0x005d2500, 0x21, SCALAR_DELETING_DTOR, TShipWindow)
 VA(0x005d2530, 0x6B)
 DC_ADDRESS(0x1745e8, 0x6a)
 MAC_ADDRESS(0x1cf228, 0xb0)
+LOC(5452, 7)
 TShipWindow::~TShipWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -4435,16 +4475,16 @@ TShipWindow::~TShipWindow()
     ResourceManager::del_Spr_from_Cache();
 }
 
-// Original: TShipWindow::SetRightClickText; townmgr.cpp:5461
 DC_ADDRESS(0x174654, 0x4)
 MAC_ADDRESS(0x1cf2d8, 0x4)
+LOC(5461, 2)
 void TShipWindow::SetRightClickText(int)
 {
 }
 
-// Original: TShipWindow::SetRolloverText; townmgr.cpp:5465
 DC_ADDRESS(0x174658, 0x84)
 MAC_ADDRESS(0x1cf2dc, 0x100)
+LOC(5465, 19)
 void TShipWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -4477,10 +4517,10 @@ void TShipWindow::SetRolloverText(int codeY)
 // its own - the blacksmith keeps its own at +0x60, this dialog uses the
 // global one.
 
-// E:\gamedcs\townmgr.cpp:5486
 VA(0x005d25a0, 0x17A)
 DC_ADDRESS(0x1746dc, 0x11e)
 MAC_ADDRESS(0x1cf3dc, 0x1c8)  // anchor-vtable 0x643908 slot 9 + arity + boatIcon/boatFrame edges
+LOC(5486, 41)
 int TShipWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -4522,6 +4562,7 @@ int TShipWindow::WindowHandler(message& msg)
 VA(0x005d2720, 0x84)
 DC_ADDRESS(0x1747fc, 0x4e)
 MAC_ADDRESS(0x1cf5a4, 0x98)
+LOC(5530, 7)
 void DoShipyard(int type)
 {
     g_shipWindow = new TShipWindow(type);
@@ -4534,6 +4575,7 @@ void DoShipyard(int type)
 VA(0x005d27b0, 0x195)
 DC_ADDRESS(0x17484c, 0x144)
 MAC_ADDRESS(0x1cf63c, 0x188)
+LOC(5540, 39)
 void townManager::DoHall()
 {
     dialogWindow = new THallWindow(currTown->townType);
@@ -4567,10 +4609,10 @@ void townManager::DoHall()
 // fort page's summoning row: the generic recruit dialog over the town's
 // own garrison, with the portal's creature and its stock as slot one.
 
-// E:\gamedcs\townmgr.cpp:5685
 VA(0x005d2950, 0xEF)
 DC_ADDRESS(0x174bfc, 0x120)
 MAC_ADDRESS(0x1cf7c4, 0x12c)
+LOC(5685, 18)
 void townManager::DoPortalOfSummoning()
 {
     if (currTown->summoningType == eCreatureNone)
@@ -4595,6 +4637,7 @@ void townManager::DoPortalOfSummoning()
 VA(0x005d2a40, 0x335)
 DC_ADDRESS(0x174f78, 0x1e8)
 MAC_ADDRESS(0x1cf8f0, 0x208)
+LOC(5789, 61)
 static char* GetBuildingInfo(const town* this_town, int buildingId, unsigned char bIncludeTitle, unsigned char extended)
 {
     char buffer[400];
@@ -4718,6 +4761,7 @@ void townManager::doUniversity()
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
+LOC(5705, 23)
 void townManager::DoSkeletonTransformer()
 {
     armyGroup* transformGroup;
@@ -4756,6 +4800,7 @@ void townManager::DoSkeletonTransformer()
 VA(0x005d30d0, 0x168)
 DC_ADDRESS(0x174da0, 0x1be)
 MAC_ADDRESS(0x1cfe38, 0x254)
+LOC(5733, 43)
 void townManager::handle_hall_click()
 {
     hero* townHero;
@@ -4792,9 +4837,9 @@ void townManager::handle_hall_click()
 // expansions into the return-2 block at 0x5d32c7; absence of a retained
 // body does not change the proven external declaration into a static.
 // Mac retains the body at 0:0x1d008c and calls it at both head checks.
-// E:\gamedcs\townmgr.cpp:5778
 DC_ADDRESS(0x174f60, 0x18)
 MAC_ADDRESS(0x1d008c, 0x34)
+LOC(5778, 6)
 int ExitTownManager(message& msg)
 {
     gpWindowManager->dialogReturn = DIALOG_RETURN_CLOSE;
@@ -4804,10 +4849,10 @@ int ExitTownManager(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// Original: townManager::SwapHeroes, townmgr.cpp:6778.
 // Mac 0x1d20a8 calls town::SwapHeroes (0x1b3910).
 DC_ADDRESS(0x176b88, 0x66)
 MAC_ADDRESS(0x1d207c, 0x74)
+LOC(6778, 12)
 void townManager::SwapHeroes()
 {
     if (!gpCurPlayer->IsLocalHuman())
@@ -4828,9 +4873,9 @@ void townManager::SwapHeroes()
 // here - the PC build also polls the mixer between objects.
 // RedrawTownScreen dc 0x176eb0 calls DrawTown(0, 1, 1); Main's pacing tick
 // is (1, 1, 0).
-// E:\gamedcs\townmgr.cpp:6931
 DC_ADDRESS(0x177044, 0x76)
 MAC_ADDRESS(0x1d25c4, 0xb8)
+LOC(6931, 19)
 void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
@@ -4861,10 +4906,10 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 // first test. HasBuilding with an unbraced arm, an implicit bool return, an
 // if/else pair of `return true` tests (its own body 99.41%) or one
 // conditional return leaves both chains unchanged.
-// E:\gamedcs\townmgr.cpp:5854
 VA(0x005d3240, 0x19CF)
 DC_ADDRESS(0x175160, 0x14d2)
 MAC_ADDRESS(0x1d00c0, 0x19e4)  // anchor-caller(the three pure managers Open/Close/Main) + order-map(handle_hall_click 0x5d30d0 .. DoCommand 0x5d4c10) + anchor-callee(service_sounds/IsExpired/GetLocalPlayer) + arity(ret 4, message&)
+LOC(5854, 708)
 int townManager::Main(message& msg)
 {
     int exitFlag = 0;
@@ -5573,6 +5618,7 @@ building_popup:
 VA(0x005d4c10, 0x53C)
 DC_ADDRESS(0x176634, 0x552)
 MAC_ADDRESS(0x1d1aa4, 0x5d8)
+LOC(6598, 178)
 void townManager::DoCommand(int inCommand, unsigned char isGarrison,
                             type_garrison_base_window* garrisonWindow)
 {
@@ -5716,6 +5762,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
 VA(0x005d5150, 0xC2)
 DC_ADDRESS(0x176bf0, 0x108)
 MAC_ADDRESS(0x1d20f0, 0x108)
+LOC(6792, 19)
 void townManager::MoveHeroToGarrison()
 {
     playerData* player = &gpGame->player[currTown->playerOwner];
@@ -5747,6 +5794,7 @@ void townManager::MoveHeroToGarrison()
 VA(0x005d5220, 0x1E7)
 DC_ADDRESS(0x176cf8, 0x1b8)
 MAC_ADDRESS(0x1d21f8, 0x1d4)
+LOC(6813, 28)
 void townManager::MoveHeroFromGarrison()
 {
     playerData* player = &gpGame->player[currTown->playerOwner];
@@ -5786,6 +5834,7 @@ void townManager::MoveHeroFromGarrison()
 VA(0x005d5410, 0x11C)
 DC_ADDRESS(0x176eb0, 0x72)
 MAC_ADDRESS(0x1d23cc, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:09500412f306,25.3012): restore the full-screen updateScreen facade expanded at Mac 0x1d24e4..0x1d24fc; the canonical call changes the PPC frame.
+LOC(6843, 21)
 void townManager::RedrawTownScreen()
 {
     DrawTown(0, 1, true);
@@ -5822,6 +5871,7 @@ void townManager::RedrawTownScreen()
 VA(0x005d5530, 0x86)
 DC_ADDRESS(0x176f24, 0x120)
 MAC_ADDRESS(0x1d2518, 0xac)
+LOC(6866, 37)
 void townManager::ResetStrips()
 {
     if (srcStrip)
@@ -5843,6 +5893,7 @@ void townManager::ResetStrips()
 VA(0x005d55c0, 0x578)
 DC_ADDRESS(0x178ab8, 0x56c)
 MAC_ADDRESS(0x1d267c, 0xaf8)
+LOC(7210, 50)
 TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
     : CAdvPopup(x2, y2, 0x18b, 0x208,
                 SAVEBACK | DROP_SHADOW)
@@ -5908,6 +5959,7 @@ VA_COMPGEN(0x005d5b40, 0x21, SCALAR_DELETING_DTOR, TBuyBuildWindow)
 VA(0x005d5b70, 0x6B)
 DC_ADDRESS(0x179024, 0x6a)
 MAC_ADDRESS(0x1d3174, 0xb0)
+LOC(7262, 7)
 TBuyBuildWindow::~TBuyBuildWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -5935,10 +5987,10 @@ TBuyBuildWindow::~TBuyBuildWindow()
 // capitol and hierarchy conditions.
 
 // The line start is reset after the heading, as in Mac.
-// E:\gamedcs\townmgr.cpp:7272
 VA(0x005d5be0, 0x34C)
 DC_ADDRESS(0x179090, 0x324)
 MAC_ADDRESS(0x1d3224, 0x380)  // order-map(~TBuyBuildWindow 0x5d5b70 .. BuyBuild 0x5d5f30) + anchor-callee(get_string_width/GetBuildingName) + arity(ret 8, 2 args)
+LOC(7272, 77)
 void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int building)
 {
     int count = 0;
@@ -6090,6 +6142,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 VA(0x005d5f30, 0x8DA)
 DC_ADDRESS(0x1793b4, 0x54a)
 MAC_ADDRESS(0x1d35a4, 0x53c)  // arity(ret 0xc, 3 args) + anchor-callee TBuyBuildWindow ctor
+LOC(7354, 132)
 int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
 {
     int resourceX[NUM_RESOURCES][NUM_RESOURCES] = {
@@ -6188,9 +6241,9 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     return gpWindowManager->dialogReturn == DIALOG_RETURN_OK;
 }
 
-// Original: TBuyBuildWindow::SetRolloverText; townmgr.cpp:7489
 DC_ADDRESS(0x179900, 0xb6)
 MAC_ADDRESS(0x1d3ae0, 0x120)
+LOC(7489, 18)
 void TBuyBuildWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
@@ -6217,9 +6270,9 @@ void TBuyBuildWindow::SetRolloverText(int codeY)
     DrawWindow(true, 6, 7);
 }
 
-// Original: TBuyBuildWindow::SetRightClickText; townmgr.cpp:7509
 DC_ADDRESS(0x1799b8, 0x4)
 MAC_ADDRESS(0x1d3c00, 0x4)
+LOC(7509, 2)
 void TBuyBuildWindow::SetRightClickText(int)
 {
 }
@@ -6231,10 +6284,10 @@ void TBuyBuildWindow::SetRightClickText(int)
 // Both rollover helpers are ordinary members, inlined at the hover-change
 // calls.
 
-// E:\gamedcs\townmgr.cpp:7513
 VA(0x005d6810, 0xFB)
 DC_ADDRESS(0x1799bc, 0xa8)
 MAC_ADDRESS(0x1d3c04, 0xcc)  // anchor-vtable 0x643944 slot 9 + arity
+LOC(7513, 23)
 int TBuyBuildWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -6266,6 +6319,7 @@ int TBuyBuildWindow::WindowHandler(message& msg)
 VA(0x005d6910, 0x16E)
 DC_ADDRESS(0x179a64, 0xc4)
 MAC_ADDRESS(0x1d3cd0, 0x10c)
+LOC(7539, 23)
 void townManager::CycleOutline(const int objectIndex, const int x, const int y,
                                const int w, const int h)
 {
@@ -6307,10 +6361,10 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 // the later calls draw with hotspots before their respective fizzle runs.
 // The extra building ID is assigned only in the three hall cases.
 
-// E:\gamedcs\townmgr.cpp:7564
 VA(0x005d6a80, 0x46F)
 DC_ADDRESS(0x179b28, 0x34a)
 MAC_ADDRESS(0x1d3ddc, 0x5e8)  // linkorder(dc row after CycleOutline) + arity(ret 4) + BuildBuilding/CycleOutline edges
+LOC(7564, 126)
 void townManager::BuildObj(int buildingId)
 {
     if (currTown->HasBuilding(buildingId, true))
@@ -6431,6 +6485,7 @@ void townManager::BuildObj(int buildingId)
 VA(0x005d6ef0, 0x1BD)
 DC_ADDRESS(0x179e74, 0x1a8)
 MAC_ADDRESS(0x1d43c4, 0x2bc)  // MAC_ABSTRACTION_FROM(tokens1:4683f38cbe85,16.7143): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(7693, 103)
 void townManager::SetupMage(heroWindow* mageWin)
 {
     message msg;
@@ -6492,6 +6547,7 @@ void townManager::SetupMage(heroWindow* mageWin)
 VA(0x005d70b0, 0x7C8)
 DC_ADDRESS(0x17a01c, 0x718)
 MAC_ADDRESS(0x1d4680, 0xed0)
+LOC(7803, 33)
 TTavernWindow::TTavernWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 0x18b, 0x1f8,
                 SAVEBACK | DROP_SHADOW)
@@ -6553,6 +6609,7 @@ VA_COMPGEN(0x005d7880, 0x21, SCALAR_DELETING_DTOR, TTavernWindow)
 VA(0x005d78b0, 0x6B)
 DC_ADDRESS(0x17a734, 0x6a)
 MAC_ADDRESS(0x1d5550, 0xb0)
+LOC(7839, 6)
 TTavernWindow::~TTavernWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -6565,6 +6622,7 @@ TTavernWindow::~TTavernWindow()
 VA(0x005d7920, 0x20A)
 DC_ADDRESS(0x17a7a0, 0x288)
 MAC_ADDRESS(0x1d5600, 0x270)
+LOC(7847, 54)
 void TTavernWindow::SetRolloverText(int codeY)
 {
     playerData* player = gpGame->GetLocalPlayer();
@@ -6659,6 +6717,7 @@ void TTavernWindow::SetRolloverText(int codeY)
 VA(0x005d7b30, 0x2E1)
 DC_ADDRESS(0x17aa28, 0x314)
 MAC_ADDRESS(0x1d5870, 0x3a4)  // anchor-vtable 0x643980 slot 9 + anchor-callee(SetRolloverText 0x5d7920 + TThievesGuildWindow ctor) + arity(ret 4)
+LOC(7903, 131)
 int TTavernWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -6755,6 +6814,7 @@ int TTavernWindow::WindowHandler(message& msg)
 VA(0x005d7e20, 0x42)
 DC_ADDRESS(0x17ad3c, 0x3a)
 MAC_ADDRESS(0x1d5c14, 0x84)
+LOC(8037, 8)
 int TTavernWindow::Open(int newPriority, bool update)
 {
     ResourceManager::del_Spr_from_Cache();
@@ -6768,6 +6828,7 @@ int TTavernWindow::Open(int newPriority, bool update)
 VA(0x005d7e70, 0x1B)
 DC_ADDRESS(0x17ad78, 0x12)
 MAC_ADDRESS(0x1d5c98, 0x44)
+LOC(8048, 5)
 void TTavernWindow::Close(unsigned char update)
 {
     VideoClose();
@@ -6777,6 +6838,7 @@ void TTavernWindow::Close(unsigned char update)
 VA(0x005d7e90, 0x30)
 DC_ADDRESS(0x17b0e8, 0x6c)
 MAC_ADDRESS(0x1d6180, 0x48)
+LOC(8157, 5)
 void DoMapTavern(type_point point)
 {
     g_mapTavern = 1;
@@ -6792,10 +6854,10 @@ void DoMapTavern(type_point point)
 // pointing at whichever hero the panel is showing so DoMapTavern/DoTownTavern
 // can hire it. Returns whether the player confirmed (dialogReturn == recruit
 // widget 0xc). Human-only text is gated on IsLocalHuman for network play.
-// E:\gamedcs\townmgr.cpp:8055
 VA(0x005d7ec0, 0x3EA)
 DC_ADDRESS(0x17ad8c, 0x35a)
 MAC_ADDRESS(0x1d5cdc, 0x4a4)  // anchor-caller(DoMapTavern 0x5d7e90) + anchor-callee(TTavernWindow ctor 0x5d70b0 + BroadcastMessage) + arity(bare ret)
+LOC(8055, 99)
 static unsigned char DoTavern()
 {
     castleOpen = 1;
@@ -6907,6 +6969,7 @@ static unsigned char DoTavern()
 VA(0x005d82b0, 0x1D0)
 DC_ADDRESS(0x17b154, 0x1c4)
 MAC_ADDRESS(0x1d61c8, 0x1f4)
+LOC(8164, 37)
 void townManager::DoTownTavern()
 {
     g_mapTavern = 0;
@@ -6946,10 +7009,10 @@ void townManager::DoTownTavern()
 
 // Dreamcast calls MoveHero (dc 0x17b428) and ChangeTown (dc 0x16b9e4).
 
-// E:\gamedcs\townmgr.cpp:8203
 VA(0x005d8480, 0x261)
 DC_ADDRESS(0x17b318, 0x10e)
 MAC_ADDRESS(0x1d63bc, 0x1f8)  // anchor-callee TTownGateWindow ctor/AddTown/DoModal + arity(bare ret)
+LOC(8203, 38)
 void townManager::DoTownGate()
 {
     TTownGateWindow* gateWindow = new TTownGateWindow(false);
@@ -6988,9 +7051,9 @@ void townManager::DoTownGate()
     }
 }
 
-// Original: townManager::MoveHero; townmgr.cpp:8243
 DC_ADDRESS(0x17b428, 0x62)
 MAC_ADDRESS(0x1d65b4, 0xb4)
+LOC(8243, 8)
 void townManager::MoveHero(town* fromTown, town* toTown)
 {
     int heroId = fromTown->occupyingHero;
@@ -7041,6 +7104,7 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 VA(0x005d86f0, 0x445A)
 DC_ADDRESS(0x17b48c, 0x3c68)
 MAC_ADDRESS(0x1d6668, 0xa4e0)
+LOC(8254, 375)
 TCastleWindow::TCastleWindow()
     : CAdvPopup(0, 0, 800, 600, 0)
 {
@@ -7520,6 +7584,7 @@ VA_COMPGEN(0x005dcb50, 0x21, SCALAR_DELETING_DTOR, TCastleWindow)
 VA(0x005dcb80, 0x6B)
 DC_ADDRESS(0x17f0f4, 0x6a)
 MAC_ADDRESS(0x1e0b48, 0xb0)
+LOC(8633, 7)
 TCastleWindow::~TCastleWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -7535,9 +7600,9 @@ TCastleWindow::~TCastleWindow()
 // CastleBank at +0x64 and SpriteWidget at +0x68.
 // ---------------------------------------------------------------------
 
-// Original: TCastleWindow::ShowText; townmgr.cpp:8762
 DC_ADDRESS(0x17f4f8, 0x54)
 MAC_ADDRESS(0x1e0bf8, 0xd0)
+LOC(8762, 12)
 void TCastleWindow::ShowText()
 {
     message msg;
@@ -7575,6 +7640,7 @@ void TCastleWindow::ShowText()
 VA(0x005dcbf0, 0x25A)
 DC_ADDRESS(0x17f54c, 0x19c)
 MAC_ADDRESS(0x1e0cc8, 0x238)  // anchor-bracket + `ret 4` arity + ShowText tail
+LOC(8776, 55)
 void TCastleWindow::SetRolloverText(message& msg)
 {
     if (msg.codeY > 0x38 && msg.codeY < 0x69) {
@@ -7628,7 +7694,6 @@ void TCastleWindow::SetRolloverText(message& msg)
     ShowText();
 }
 
-// E:\gamedcs\townmgr.cpp:8833
 // One dwelling row's buy button. `i` is the fort page's ROW, and the
 // dwelling it currently shows is the manager's own column byte; the row
 // does nothing at all unless that dwelling is active in the town.
@@ -7638,6 +7703,7 @@ void TCastleWindow::SetRolloverText(message& msg)
 VA(0x005dce50, 0x126)
 DC_ADDRESS(0x17f6e8, 0x130)
 MAC_ADDRESS(0x1e0f00, 0x148)  // anchor-callee(recruitUnit ctor 0x551560) + arity
+LOC(8833, 16)
 void TCastleWindow::Recruit(int i)
 {
     int dwelling = gpTownManager->currentDwellingIDOff[i];
@@ -7658,10 +7724,10 @@ void TCastleWindow::Recruit(int i)
 // The fort page's handler, slot 9 of vtable 0x6439bc. Three jobs: the
 // rollover line, the row clicks, and the dwelling animations.
 
-// E:\gamedcs\townmgr.cpp:8851
 VA(0x005dcf80, 0x401)
 DC_ADDRESS(0x17f818, 0x4f0)
 MAC_ADDRESS(0x1e1048, 0x538)  // anchor-vtable 0x6439bc slot 9 + arity
+LOC(8851, 213)
 int TCastleWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -7850,6 +7916,7 @@ int TCastleWindow::WindowHandler(message& msg)
 VA(0x005dd390, 0x67E)
 DC_ADDRESS(0x17fd08, 0x4fa)
 MAC_ADDRESS(0x1e1580, 0x6c4)  // anchor-bracket + arity + townManager thiscall
+LOC(9067, 136)
 void townManager::SetupWell(TCastleWindow* wellWin)
 {
     message msg;
@@ -8039,10 +8106,10 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // source reads as a field. getHero's else arm is needed by other callers.
 // Mac 0x1e2288 calls vector operator[] for the primary-skill caption where
 // GetText leaves data(); the subscript spelling is byte-flat.
-// E:\gamedcs\townmgr.cpp:9206
 VA(0x005dda10, 0x145F)
 DC_ADDRESS(0x180204, 0xeaa)
 MAC_ADDRESS(0x1e1c44, 0x1140)  // order-map(SetupWell 0x5dd390 .. GetCategoryStats 0x5dee70) + anchor-callee(GetNumThievesGuilds/GetLocalPlayerGamePos) + arity(ret 4)
+LOC(9206, 389)
 void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
 {
     int flagPosX[kNumPlayers][kNumPlayers] = {
@@ -8289,6 +8356,7 @@ int GetNumObelisks(int whichPlayer);
 VA(0x005dee70, 0x2F0)
 DC_ADDRESS(0x1810b0, 0x29e)
 MAC_ADDRESS(0x1e2d84, 0x3e0)
+LOC(9597, 93)
 void GetCategoryStats(int whichCat, long* value, signed char* index)
 {
     for (int i = 0; i < gpGame->numPlayers; i++) {
@@ -8361,6 +8429,7 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
 VA(0x005df160, 0x9F)
 DC_ADDRESS(0x181350, 0xb4)
 MAC_ADDRESS(0x1e3164, 0xa4)
+LOC(9698, 24)
 void SortStats(long* value, signed char* index)
 {
     for (int i = 0; i < gpGame->numPlayers - 1; ++i) {

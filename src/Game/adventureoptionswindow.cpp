@@ -22,6 +22,7 @@
 VA(0x004051d0, 0x4AA)
 DC_ADDRESS(0x004cf4, 0x458)
 MAC_ADDRESS(0x005054, 0x828)
+LOC(40, 62)
 TAdventureOptionsWindow::TAdventureOptionsWindow()
     : CAdvPopup(255, 106, 289, 387,
                 SAVEBACK | DROP_SHADOW)
@@ -107,6 +108,7 @@ VA_COMPGEN(0x00405690, 0x21, SCALAR_DELETING_DTOR, TAdventureOptionsWindow)
 VA(0x004056c0, 0x6B)
 DC_ADDRESS(0x00514c, 0x62)
 MAC_ADDRESS(0x00587c, 0xac)
+LOC(105, 3)
 TAdventureOptionsWindow::~TAdventureOptionsWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -115,13 +117,13 @@ TAdventureOptionsWindow::~TAdventureOptionsWindow()
     }
 }
 
-// E:\gamedcs\adventureoptionswindow.cpp:112
 // Dreamcast emits this const helper out of line; inlined at both handler
 // calls. DC proves the early negative return followed by a switch assigning
 // one result for the final return; Complete adds the upper-bound fast
 // reject.
 DC_ADDRESS(0x0051b0, 0x54)
 MAC_ADDRESS(0x005928, 0x84)
+LOC(112, 19)
 int TAdventureOptionsWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
@@ -142,10 +144,10 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
     return helpID;
 }
 
-// E:\gamedcs\adventureoptionswindow.cpp:143
 VA(0x00405730, 0x1FC)
 DC_ADDRESS(0x005204, 0x1dc)
 MAC_ADDRESS(0x0059ac, 0x220)  // derived vtable slot 9
+LOC(143, 100)
 int TAdventureOptionsWindow::WindowHandler(message& msg)
 {
     DATA(0x0065f46c) static int lastIMHoverID = -1;

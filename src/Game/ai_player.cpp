@@ -244,9 +244,9 @@ protected:
 public:
     int current_player_id;
 
-    // E:\gamedcs\ai_player.cpp:89
     DC_ADDRESS(0x02dd40, 0x22)
     MAC_ADDRESS(0x02ae18, 0x10)
+    LOC(89, 3)
     type_town_threat_checker(int newPlayer) { current_player_id = newPlayer; }
     void check_towns();
     virtual void clear_marks() const;
@@ -257,6 +257,7 @@ public:
 VA(0x004280e0, 0x171)
 DC_ADDRESS(0x02dd64, 0x104)
 MAC_ADDRESS(0x02ae28, 0x1d0)
+LOC(97, 30)
 void type_town_threat_checker::check_towns()
 {
     clear_marks();
@@ -285,6 +286,7 @@ void type_town_threat_checker::check_towns()
 VA(0x00428260, 0x4E)
 DC_ADDRESS(0x02de68, 0x42)
 MAC_ADDRESS(0x02aff8, 0x44)
+LOC(134, 5)
 void type_town_threat_checker::clear_marks() const
 {
     for (unsigned int i = 0; i < gpGame->townPool.size(); ++i)
@@ -294,6 +296,7 @@ void type_town_threat_checker::clear_marks() const
 VA(0x004282b0, 0x157)
 DC_ADDRESS(0x02deac, 0xf2)
 MAC_ADDRESS(0x02b03c, 0x1ac)
+LOC(146, 27)
 void type_town_threat_checker::mark_towns(hero* enemy_hero,
                                          searchArray* search_array)
 {
@@ -315,6 +318,7 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
 VA(0x00428410, 0x160)
 DC_ADDRESS(0x02dc00, 0x140)
 MAC_ADDRESS(0x02abe0, 0x238)
+LOC(69, 14)
 static unsigned char can_take_town(const hero* attacking_hero, const town* defending_town)
 {
     armyGroup attackingArmy = attacking_hero->heroArmy;
@@ -329,9 +333,9 @@ static unsigned char can_take_town(const hero* attacking_hero, const town* defen
     return attacker.get_total() > 0;
 }
 
-// Original: type_town_threat_checker::is_marked; ai_player.cpp:179
 // DC returns false at source180 (retail shares a folded false body).
 DC_ADDRESS(0x02dfa0, 0x4)
+LOC(179, 2)
 unsigned char type_town_threat_checker::is_marked(const town* our_town) const
 {
     return 0;
@@ -340,6 +344,7 @@ unsigned char type_town_threat_checker::is_marked(const town* our_town) const
 VA(0x00428570, 0x0D)
 DC_ADDRESS(0x02dfa4, 0x12)
 MAC_ADDRESS(0x02b1f0, 0x10)
+LOC(186, 3)
 void type_town_threat_checker::mark_town(town* our_town) const
 {
     ++our_town->threatening_heroes;
@@ -348,9 +353,9 @@ void type_town_threat_checker::mark_town(town* our_town) const
 class type_garrison_purchaser : public type_town_threat_checker {
 public:
 
-    // E:\gamedcs\ai_player.cpp:195
     DC_ADDRESS(0x02dfb8, 0x32)
     MAC_ADDRESS(0x02b200, 0x38)
+    LOC(195, 2)
     type_garrison_purchaser(int newPlayer)
         : type_town_threat_checker(newPlayer) {}
     virtual void clear_marks() const;
@@ -358,9 +363,9 @@ public:
     virtual void mark_town(town* our_town) const;
 };
 
-// Original: type_garrison_purchaser::clear_marks; ai_player.cpp:202
 // The retail slot is the shared empty return.
 DC_ADDRESS(0x02dfec, 0x4)
+LOC(202, 2)
 void type_garrison_purchaser::clear_marks() const
 {
 }
@@ -370,9 +375,9 @@ void type_garrison_purchaser::clear_marks() const
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x02b238, 0x4, IMPLICIT_DTOR, type_garrison_purchaser)
 
-// Original: type_garrison_purchaser::is_marked; ai_player.cpp:209
 // The retail slot shares the folded false body.
 DC_ADDRESS(0x02dff0, 0x4)
+LOC(209, 2)
 unsigned char type_garrison_purchaser::is_marked(const town* our_town) const
 {
     return 0;
@@ -381,6 +386,7 @@ unsigned char type_garrison_purchaser::is_marked(const town* our_town) const
 VA(0x00428580, 0x121)
 DC_ADDRESS(0x02dff4, 0xa0)
 MAC_ADDRESS(0x02b244, 0xc0)
+LOC(217, 8)
 void type_garrison_purchaser::mark_town(town* our_town) const
 {
     type_AI_creature_purchaser purchaser(current_player_id, our_town);
@@ -394,7 +400,6 @@ void type_garrison_purchaser::mark_town(town* our_town) const
 VA_COMPGEN(0x004286e0, 0x26, IMPLICIT_DTOR, type_AI_creature_purchaser)
 MAC_COMPGEN_ADDRESS(0x02b304, 0x68, IMPLICIT_DTOR, type_AI_creature_purchaser)
 
-// Original: type_AI_player::get_resource_value; ai_player.cpp:230
 // DC235/236 sums seven resources with conversion back to long each turn;
 // GetTotalValue calls it at DC1359 and inlines it. The indexed double reads
 // are direct: DC 236 has no call to the ai_player.h:278 getter.
@@ -403,6 +408,7 @@ MAC_COMPGEN_ADDRESS(0x02b304, 0x68, IMPLICIT_DTOR, type_AI_creature_purchaser)
 // (int *resources) shows this definition without top-level const.
 DC_ADDRESS(0x02e094, 0xc8)
 MAC_ADDRESS(0x02b36c, 0x78)
+LOC(230, 8)
 long type_AI_player::get_resource_value(int* resources) const
 {
     long value = 0;
@@ -415,6 +421,7 @@ long type_AI_player::get_resource_value(int* resources) const
 VA(0x00428710, 0x2D)
 DC_ADDRESS(0x02e15c, 0x2c)
 MAC_ADDRESS(0x02b3e4, 0x58)
+LOC(245, 6)
 float type_AI_player::get_attack_bonus(short player)
 {
     if (player < 0)
@@ -457,6 +464,7 @@ float type_AI_player::get_attack_bonus(short player)
 VA(0x00428740, 0x68E)
 DC_ADDRESS(0x02e188, 0x64e)
 MAC_ADDRESS(0x02b43c, 0x704)  // linkorder
+LOC(258, 151)
 void type_AI_player::calculate_demand()
 {
     // Preserve the named DC procedure locals and their separate lifetimes.
@@ -587,6 +595,7 @@ void type_AI_player::calculate_demand()
 VA(0x00428dd0, 0x33E)
 DC_ADDRESS(0x02e7d8, 0x248)
 MAC_ADDRESS(0x02bba4, 0x3a8)
+LOC(414, 85)
 void type_AI_player::end_turn()
 {
     playerData* player = &gpGame->player[team];
@@ -661,6 +670,7 @@ void type_AI_player::end_turn()
 VA(0x00429110, 0x6AC)
 DC_ADDRESS(0x02ea20, 0x5a6)
 MAC_ADDRESS(0x02bf4c, 0x6e0)  // linkorder
+LOC(504, 155)
 void type_AI_player::make_gift(long player_id)
 {
     playerData& player = gpGame->player[team];
@@ -790,6 +800,7 @@ void type_AI_player::make_gift(long player_id)
 VA(0x004297c0, 0x149)
 DC_ADDRESS(0x02f148, 0x11e)
 MAC_ADDRESS(0x02c7f0, 0x1b0)
+LOC(695, 47)
 void type_AI_player::start_turn()
 {
     playerData* player = &gpGame->player[team];
@@ -826,6 +837,7 @@ void type_AI_player::start_turn()
 VA(0x00429910, 0x195)
 DC_ADDRESS(0x02efc8, 0x17e)
 MAC_ADDRESS(0x02c62c, 0x1c4)
+LOC(664, 24)
 static long find_magus_hut_value(long player_id, unsigned char explore_mode)
 {
     long value = 0;
@@ -847,6 +859,7 @@ static long find_magus_hut_value(long player_id, unsigned char explore_mode)
 VA(0x00429ab0, 0x12)
 DC_ADDRESS(0x02f268, 0x18)
 MAC_ADDRESS(0x02c9a0, 0x38)
+LOC(744, 3)
 void type_AI_player::reset_magus_hut_value()
 {
     magus_hut_value = find_magus_hut_value(team, 0);
@@ -860,6 +873,7 @@ void type_AI_player::reset_magus_hut_value()
 VA(0x00429ad0, 0x280)
 DC_ADDRESS(0x02f280, 0x22e)
 MAC_ADDRESS(0x02c9d8, 0x2ac)  // anchor-callee
+LOC(752, 62)
 void type_AI_player::calculate_reserve()
 {
     playerData* player = &gpGame->player[team];
@@ -912,6 +926,7 @@ void type_AI_player::calculate_reserve()
 // long parameter; inlined at both calls in fill_prohibited_array.
 DC_ADDRESS(0x02f5fc, 0x98)
 MAC_ADDRESS(0x02cf4c, 0xf0)
+LOC(895, 25)
 static long sum_player_dwellings(long player_id)
 {
     long value = 0;
@@ -932,6 +947,7 @@ static long sum_player_dwellings(long player_id)
 VA(0x00429d50, 0x3F9)
 DC_ADDRESS(0x02f694, 0x20c)
 MAC_ADDRESS(0x02d03c, 0x3a8)
+LOC(926, 73)
 static void fill_prohibited_array(playerData* player, bool* prohibited)
 {
     long humanStrength;
@@ -1001,6 +1017,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
 VA(0x0042a150, 0x157)
 DC_ADDRESS(0x0301c4, 0x11c)
 MAC_ADDRESS(0x02df5c, 0x13c)
+LOC(1337, 23)
 long type_AI_player::get_total_value(long basic_value, int* cost)
 {
     playerData* player = &gpGame->player[team];
@@ -1030,12 +1047,12 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
 // Failed probes: named reserve local with if (85.8), int/bool flags, limit
 // declared in-branch, push_back of the expression, postincrement, swapped
 // guard order, avail-first local, ternary/min()/max() clamps, negated demand.
-// E:\gamedcs\ai_player.cpp:1383
 // Original DC public IAA_NQBHJQAH... proves the header's const pointer
 // parameters; DC's CodeView records the definition's as const int* / int*.
 VA(0x0042a2b0, 0x1BF)
 DC_ADDRESS(0x030334, 0x196)
 MAC_ADDRESS(0x02e1b4, 0x284)  // retail link order + arity
+LOC(1383, 56)
 bool type_AI_player::check_trade_supply(const int* cost, long number,
                                       int* supply,
                                       std::vector<long>& trade_qty)
@@ -1083,6 +1100,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
 VA(0x0042a470, 0x110)
 DC_ADDRESS(0x0304cc, 0xe6)
 MAC_ADDRESS(0x02e438, 0x148)
+LOC(1446, 19)
 void type_AI_player::trade_resources(const int* cost, long number)
 {
     std::vector<long> tradeQty;
@@ -1101,13 +1119,13 @@ void type_AI_player::trade_resources(const int* cost, long number)
     do_resource_trade(supply);
 }
 
-// E:\gamedcs\ai_player.cpp:1474
 // Original DC public IAA_NQBH QAH... proves the header's const pointers;
 // DC's CodeView parameters (const int *cost, int *supply) show the
 // definition without them. The const definition measured 86.12%.
 VA(0x0042a580, 0x5BE)
 DC_ADDRESS(0x0305b4, 0x41e)
 MAC_ADDRESS(0x02e580, 0x424)  // retail link order + arity
+LOC(1474, 107)
 bool type_AI_player::can_trade_resources(const int* cost, int* supply,
                                        std::vector<long>& trade_qty)
 {
@@ -1213,6 +1231,7 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
 VA(0x0042ab40, 0xD1)
 DC_ADDRESS(0x0309d4, 0x9a)
 MAC_ADDRESS(0x02e9a4, 0x124)  // MAC_ABSTRACTION_FROM(tokens1:fd4723e15545,94.1781): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(1587, 26)
 bool type_AI_player::build_markets(int* supply)
 {
     playerData* player = &gpGame->player[team];
@@ -1235,6 +1254,7 @@ bool type_AI_player::build_markets(int* supply)
 VA(0x0042ac20, 0x1DE)
 DC_ADDRESS(0x030a70, 0x2fa)
 MAC_ADDRESS(0x02eac8, 0x290)
+LOC(1620, 61)
 void type_AI_player::do_resource_trade(int* supply)
 {
     int marketCount = 0;
@@ -1289,17 +1309,16 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
                                 bool* prohibited, int* extra_cost);
 static long value_of_hall(town* current_town, type_building_id building);
 
-// E:\gamedcs\ai_player.cpp:1045
 // Single-call-site static: /Ob2 folds it into value_of_building below,
 // which is itself folded into purchase_building - no retail body.
 DC_ADDRESS(0x02f998, 0x24)
 MAC_ADDRESS(0x02d634, 0x40)
+LOC(1045, 4)
 static long value_of_silo(town* current_town, playerData* player)
 {
     return 7 * AI_resource_cost(player, current_town->get_silo_income());
 }
 
-// E:\gamedcs\ai_player.cpp:1147
 // Prices one candidate building for the town, seeding extra_cost with the
 // creature costs the dwelling/horde helpers accumulate. -1 refuses
 // illegal, built, and Grail slots and every threatened growth building.
@@ -1307,6 +1326,7 @@ static long value_of_silo(town* current_town, playerData* player)
 // between Tower's and Necropolis'). Single call site - no retail body.
 DC_ADDRESS(0x02fdac, 0x29c)
 MAC_ADDRESS(0x02dacc, 0x290)
+LOC(1147, 126)
 static long value_of_building(town* current_town, type_building_id building,
                             bool* prohibited_creatures,
                             int* extra_cost)
@@ -1425,6 +1445,7 @@ static long value_of_building(town* current_town, type_building_id building,
 // a scan reset to 0 before the loop drops the while's top test.
 DC_ADDRESS(0x030048, 0x106)
 MAC_ADDRESS(0x02dd5c, 0x10c)
+LOC(1279, 27)
 static __int64 get_requirements(const town* current_town,
                                type_building_id building)
 {
@@ -1446,10 +1467,10 @@ static __int64 get_requirements(const town* current_town,
     return requirements;
 }
 
-// E:\gamedcs\ai_player.cpp:1313
 // Single call site - no retail body.
 DC_ADDRESS(0x030150, 0x74)
 MAC_ADDRESS(0x02de68, 0xf4)
+LOC(1313, 15)
 static void get_full_cost(const town* current_town, int* result,
                         __int64 requirements)
 {
@@ -1463,12 +1484,12 @@ static void get_full_cost(const town* current_town, int* result,
     }
 }
 
-// E:\gamedcs\ai_player.cpp:1367
 // Single call site - no retail body. `k` is a SIGNED int: retail's
 // strength-reduced back edge is `cmp <ptr>, <end> / jl`, and an unsigned
 // counter can only ever emit `jb` (97.32 -> 97.42, branches clean).
 DC_ADDRESS(0x0302e0, 0x54)
 MAC_ADDRESS(0x02e098, 0x11c)
+LOC(1367, 8)
 static void mark_values(long* full_value, long total_value,
                        __int64 requirements)
 {
@@ -1520,6 +1541,7 @@ static void mark_values(long* full_value, long total_value,
 VA(0x0042ae00, 0x718)
 DC_ADDRESS(0x030d6c, 0x2c2)
 MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
+LOC(1686, 113)
 bool type_AI_player::purchase_building(
     bool* prohibited_creatures)
 {
@@ -1610,6 +1632,7 @@ bool type_AI_player::purchase_building(
 VA(0x0042b520, 0x8b)
 DC_ADDRESS(0x02f4b0, 0x96)
 MAC_ADDRESS(0x02cc84, 0x138)
+LOC(834, 24)
 static long value_of_dwelling(town* current_town, short dwelling, bool* prohibited, int* extra_cost)
 {
     TCreatureType creature = gDwellingType[current_town->townType][dwelling];
@@ -1627,6 +1650,7 @@ static long value_of_dwelling(town* current_town, short dwelling, bool* prohibit
 VA(0x0042b5b0, 0xbe)
 DC_ADDRESS(0x02f548, 0xb4)
 MAC_ADDRESS(0x02cdbc, 0x190)
+LOC(865, 24)
 static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* extra_cost)
 {
     short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
@@ -1646,6 +1670,7 @@ static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* e
 VA(0x0042b670, 0x111)
 DC_ADDRESS(0x02f8a0, 0xf8)
 MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.5676): original gDwellingType and akCreatureTypeTraits tables replace the flattened dwelling index; masked shape rises from 51 to 72 of 111 instructions.
+LOC(1006, 33)
 static int value_of_castle_upgrade(town* current_town, int* extra_cost)
 {
     long value = 0;
@@ -1676,6 +1701,7 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
 VA(0x0042b790, 0x62)
 DC_ADDRESS(0x02f9bc, 0xcc)
 MAC_ADDRESS(0x02d674, 0x124)
+LOC(1056, 17)
 static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
@@ -1691,6 +1717,7 @@ static long value_of_horde(town* current_town, type_building_id building, bool* 
 VA(0x0042b800, 0xa2)
 DC_ADDRESS(0x02fa88, 0xa2)
 MAC_ADDRESS(0x02d798, 0x17c)
+LOC(1082, 21)
 static long value_of_horde_upgrade(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
@@ -1710,6 +1737,7 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
 VA(0x0042b8b0, 0x130)
 DC_ADDRESS(0x02fb2c, 0x280)
 MAC_ADDRESS(0x02d914, 0x1b8)
+LOC(1109, 30)
 static long value_of_hall(town* current_town, type_building_id building)
 {
     long value = 0;
@@ -1742,7 +1770,7 @@ static long value_of_hall(town* current_town, type_building_id building)
     }
 }
 
-// E:\gamedcs\ai_player.cpp:1808 (DC 0x31030..0x31092): the static
+// (DC 0x31030..0x31092): the static
 // MaxBuyableCreatures(const long*, TCreatureType, int). Classic Mac retains
 // the same helper at code 0:0x2f178..0x2f20c (0x94 bytes): it calls
 // GetMonsterCost at 0:0x2f1a0, loops exactly seven costs, divides positive
@@ -1750,6 +1778,7 @@ static long value_of_hall(town* current_town, type_building_id building)
 // call sites branch to 0:0x2f178. No Windows retail VA is established.
 DC_ADDRESS(0x031030, 0x62)
 MAC_ADDRESS(0x02f178, 0x94)
+LOC(1808, 24)
 static int __cdecl MaxBuyableCreatures(
     const long* funds, TCreatureType type, int limit)
 {
@@ -1769,10 +1798,10 @@ static int __cdecl MaxBuyableCreatures(
     return limit;
 }
 
-// E:\gamedcs\ai_player.cpp:1838
 // Complete extends the prohibited-creature table to 145 entries.
 DC_ADDRESS(0x031094, 0x60)
 MAC_ADDRESS(0x02f20c, 0x60)
+LOC(1838, 6)
 void type_AI_player::purchase_buildings()
 {
     bool prohibitedCreatures[kNumCreatureTypes];
@@ -1781,7 +1810,6 @@ void type_AI_player::purchase_buildings()
     }
 }
 
-// E:\gamedcs\ai_player.cpp:1850
 // Retail expands the purchaser ctor, do_swap, both set overloads,
 // TownAlreadyBuiltOn (builtThisTurn) and is_human_ally in place while
 // keeping set(town-ctor path)/do_purchase/get_purchase_value/AI_arrange_army
@@ -1791,6 +1819,7 @@ void type_AI_player::purchase_buildings()
 VA(0x0042ba60, 0x447)
 DC_ADDRESS(0x0310f4, 0x2a2)
 MAC_ADDRESS(0x02f26c, 0x3f4)  // retail callee set + arity
+LOC(1850, 98)
 void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 {
     playerData* player = &gpGame->player[team];
@@ -1889,6 +1918,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 VA(0x0042beb0, 0x187)
 DC_ADDRESS(0x031398, 0x17c)
 MAC_ADDRESS(0x02f660, 0x214)
+LOC(1954, 63)
 void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
 {
     int building;
@@ -1930,10 +1960,10 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
         current_town->buy_building(type_building_id(building));
 }
 
-// Original: move_creatures; ai_player.cpp:2022
 // AddCreatures calls this static ordinary helper at DC2086 and inlines it.
 DC_ADDRESS(0x031514, 0xa8)
 MAC_ADDRESS(0x02f874, 0x100)
+LOC(2022, 34)
 static void move_creatures(armyGroup* army, TCreatureType type, short amount)
 {
     if (!army)
@@ -1960,6 +1990,7 @@ static void move_creatures(armyGroup* army, TCreatureType type, short amount)
 VA(0x0042c040, 0x15)
 DC_ADDRESS(0x0315bc, 0x1a)
 MAC_ADDRESS(0x02f974, 0x1c)
+LOC(2061, 7)
 type_AI_creature_swapper::type_AI_creature_swapper()
 {
     army = NULL;
@@ -2013,6 +2044,7 @@ void type_AI_creature_swapper::getAlignments()
 VA(0x0042c130, 0x146)
 DC_ADDRESS(0x0315d8, 0x92)
 MAC_ADDRESS(0x02fad0, 0xe0)
+LOC(2074, 17)
 void type_AI_creature_swapper::add_creatures(
     TCreatureType type, short amount, short slot)
 {
@@ -2032,6 +2064,7 @@ void type_AI_creature_swapper::add_creatures(
 VA(0x0042c280, 0x126)
 DC_ADDRESS(0x03166c, 0x168)
 MAC_ADDRESS(0x02fbb0, 0x190)
+LOC(2096, 68)
 long type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
     long bestValue = 0;
@@ -2084,7 +2117,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
     return bestValue;
 }
 
-// E:\gamedcs\ai_player.cpp:2171. Dreamcast retains this source helper;
+// Dreamcast retains this source helper;
 // Complete's /Ob2 folds it into both swap entry points. Retail independently
 // proves the two short totals, optional subtraction, and zero floor.
 // DC declares an ordinary static helper with const hero receivers; retain it.
@@ -2092,6 +2125,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
 // buy_creatures expansion, so it stays an ordinary static.
 DC_ADDRESS(0x0317d4, 0x34)
 MAC_ADDRESS(0x02fd40, 0x5c)
+LOC(2171, 8)
 static short calculate_improvement(
     const hero* current_hero, const hero* second_hero)
 {
@@ -2108,6 +2142,7 @@ static short calculate_improvement(
 VA(0x0042c3b0, 0xe3)
 DC_ADDRESS(0x031808, 0x5c)
 MAC_ADDRESS(0x02fd9c, 0xc4)
+LOC(2187, 15)
 void type_AI_creature_swapper::do_swap(hero* currentHero,
                                       armyGroup* sourceArmy,
                                       hero* secondHero,
@@ -2125,7 +2160,7 @@ void type_AI_creature_swapper::do_swap(hero* currentHero,
     AI_arrange_army(*army);
 }
 
-// E:\gamedcs\ai_player.cpp:2209. The two 56-byte locals, six helper
+// The two 56-byte locals, six helper
 // boundaries, and positive-value loop come from the Dreamcast dossier.
 // Complete adds the Angelic-Alliance byte used by the three philai callers;
 // calculate_improvement and the consolidation helper are inlined here. The
@@ -2133,6 +2168,7 @@ void type_AI_creature_swapper::do_swap(hero* currentHero,
 VA(0x0042c4a0, 0x108)
 DC_ADDRESS(0x031864, 0xc0)
 MAC_ADDRESS(0x02fe60, 0x19c)  // DC method/locals + Complete parameter
+LOC(2209, 18)
 long type_AI_creature_swapper::get_swap_value(
     const hero* currentHero, const armyGroup* sourceArmy,
     const hero* secondHero, unsigned char newHasAngelicAlliance)
@@ -2161,6 +2197,7 @@ long type_AI_creature_swapper::get_swap_value(
 VA(0x0042c5b0, 0xD1)
 DC_ADDRESS(0x031924, 0xda)
 MAC_ADDRESS(0x02fffc, 0x11c)
+LOC(2233, 42)
 void type_AI_creature_swapper::dump_extra_creature()
 {
     if (!adjacent_army
@@ -2210,6 +2247,7 @@ void type_AI_creature_swapper::dump_extra_creature()
 VA(0x0042c690, 0x192)
 DC_ADDRESS(0x031a00, 0xf2)
 MAC_ADDRESS(0x030118, 0x198)  // DC method + retail body/caller;
+LOC(2282, 60)
 long type_AI_creature_swapper::choose_weakest_army(
     bool is_shooter, bool check_alignments)
 {
@@ -2274,6 +2312,7 @@ long type_AI_creature_swapper::choose_weakest_army(
 VA(0x0042c830, 0x33F)
 DC_ADDRESS(0x031af4, 0x346)
 MAC_ADDRESS(0x0302b0, 0x3d4)  // DC method/callgraph + retail Complete body;
+LOC(2350, 104)
 long type_AI_creature_swapper::value_of_adding_army(
     TCreatureType type, short count, short& slot,
     bool must_replace_creature)
@@ -2373,6 +2412,7 @@ long type_AI_creature_swapper::value_of_adding_army(
 VA(0x0042cb70, 0x2b9)
 DC_ADDRESS(0x031e3c, 0x98)
 MAC_ADDRESS(0x030684, 0xe8)
+LOC(2461, 16)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, generator* current_generator)
 {
@@ -2392,6 +2432,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 VA(0x0042ce30, 0x114)
 DC_ADDRESS(0x031ed4, 0x4e)
 MAC_ADDRESS(0x0307d0, 0x90)
+LOC(2483, 6)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, town* current_town)
 {
@@ -2401,12 +2442,13 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     set(current_town);
 }
 
-// E:\gamedcs\ai_player.cpp:2495. Both architectures default-construct
+// Both architectures default-construct
 // the swapper base and creature vector, initialize the same scalar tail, and
 // push exactly one source carrying the supplied creature, amount and bool.
 VA(0x0042cf50, 0x25a)
 DC_ADDRESS(0x031f24, 0x6e)
 MAC_ADDRESS(0x030860, 0x94)
+LOC(2495, 6)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, TCreatureType type, short* amount, bool is_free)
 {
@@ -2419,6 +2461,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 VA(0x0042d1b0, 0x268)
 DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
+LOC(2506, 12)
 void type_AI_creature_purchaser::set(town* current_town)
 {
     creatures.clear();
@@ -2436,6 +2479,7 @@ void type_AI_creature_purchaser::set(town* current_town)
 
 DC_ADDRESS(0x031ffc, 0x3a)
 MAC_ADDRESS(0x03099c, 0x6c)
+LOC(2524, 4)
 void type_AI_creature_purchaser::set(TCreatureType type,
                                      short* amount)
 {
@@ -2457,6 +2501,7 @@ void type_AI_creature_purchaser::set(TCreatureType type,
 VA(0x0042d420, 0x264)
 DC_ADDRESS(0x032038, 0x250)
 MAC_ADDRESS(0x030a08, 0x2a0)  // DC method/callgraph + exact retail caller;
+LOC(2535, 80)
 long type_AI_creature_purchaser::do_best_purchase(
     bool trade_allowed)
 {
@@ -2531,6 +2576,7 @@ long type_AI_creature_purchaser::do_best_purchase(
 VA(0x0042d690, 0xE1)
 DC_ADDRESS(0x032288, 0x70)
 MAC_ADDRESS(0x030ca8, 0xa4)
+LOC(2626, 21)
 void type_AI_creature_purchaser::do_purchase(
     armyGroup* new_army, short new_morale, armyGroup* new_adjacent_army,
     long* const new_funds, bool allow_trade,
@@ -2565,6 +2611,7 @@ void type_AI_creature_purchaser::do_purchase(
 VA(0x0042d780, 0xEF)
 DC_ADDRESS(0x0322f8, 0xc2)
 MAC_ADDRESS(0x030d4c, 0x194)  // DC method/locals + retail Complete tail;
+LOC(2657, 29)
 long type_AI_creature_purchaser::get_purchase_value(
     const armyGroup* newArmy, short newMorale,
     const armyGroup* newAdjacentArmy, const long* const newFunds,
@@ -2601,6 +2648,7 @@ long type_AI_creature_purchaser::get_purchase_value(
 VA(0x0042d870, 0x67)
 DC_ADDRESS(0x0323bc, 0x72)
 MAC_ADDRESS(0x030ee0, 0x94)
+LOC(2692, 17)
 void AI_consolidate_army(armyGroup& current_army)
 {
     for (int first = 0; first < armyGroup::ARMY_GROUP_SLOT_COUNT - 1;
@@ -2623,6 +2671,7 @@ void AI_consolidate_army(armyGroup& current_army)
 VA(0x0042d8e0, 0x239)
 DC_ADDRESS(0x032430, 0x18a)
 MAC_ADDRESS(0x030f74, 0x1dc)
+LOC(2718, 53)
 void AI_arrange_army(armyGroup& current_army)
 {
     std::vector<type_creature_value> values;
@@ -2667,7 +2716,6 @@ void AI_arrange_army(armyGroup& current_army)
 static long split_army(armyGroup* currentArmy, short index, short limit,
                       short openSlots);
 
-// Original: split_armies; ai_player.cpp:2817
 // This static ordinary helper owns only splitting and its early returns.
 // DC2820 binds current_army;2823 counts free slots;2880/2939 return when
 // the split loops exhaust those slots. Consolidation and final arrangement
@@ -2675,6 +2723,7 @@ static long split_army(armyGroup* currentArmy, short index, short limit,
 // DC2832..2834 initializes max value, shooter count, then shooter value.
 DC_ADDRESS(0x032670, 0x1ec)
 MAC_ADDRESS(0x031248, 0x258)
+LOC(2817, 124)
 static void split_armies(hero* current_hero, const hero* enemy_hero,
                         const armyGroup& enemy)
 {
@@ -2767,12 +2816,12 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     }
 }
 
-// Original: AI_arrange_army_for_combat; ai_player.cpp:2952
 // DC2953..2955 calls consolidate, split_armies and arrange in this order.
 // events::DoCombat calls this wrapper, not its static splitting helper.
 VA(0x0042db20, 0x249)
 DC_ADDRESS(0x03285c, 0x36)
 MAC_ADDRESS(0x0314a0, 0x60)  // anchor-events DoCombat + canonical wrapper call sequence
+LOC(2952, 5)
 void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
                             const armyGroup& enemy)
 {
@@ -2784,6 +2833,7 @@ void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
 VA(0x0042dd70, 0xdc)
 DC_ADDRESS(0x0325bc, 0xb4)
 MAC_ADDRESS(0x031150, 0xf8)
+LOC(2778, 32)
 static long split_army(armyGroup* currentArmy, short index, short limit,
                       short openSlots)
 {
@@ -2810,13 +2860,13 @@ static long split_army(armyGroup* currentArmy, short index, short limit,
     return pieces - 1;
 }
 
-// E:\gamedcs\ai_player.cpp:2975
 // CodeView makes mark_danger_zones a static three-argument helper and names
 // GetMobility, GetLocation, SeedPosition and the visited-cell accessors.
 // Inlined in AI_mark_danger_zones; the outer player/hero census belongs to
 // that two-argument wrapper.
 DC_ADDRESS(0x032894, 0x164)
 MAC_ADDRESS(0x031500, 0x1f4)
+LOC(2975, 32)
 static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
                             long* danger_zones)
 {
@@ -2846,10 +2896,10 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
     }
 }
 
-// E:\gamedcs\ai_player.cpp:3013
 VA(0x0042de50, 0x25c)
 DC_ADDRESS(0x0329f8, 0x8a)
 MAC_ADDRESS(0x0316f4, 0x118)  // outer census + MoveHero caller
+LOC(3013, 21)
 void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
 {
     for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
@@ -2871,7 +2921,7 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
 // boundaries are reconstruction facts: keeping them here preserves the same
 // helper calls without manufacturing retail-only out-of-line slots.
 
-// E:\gamedcs\ai_player.cpp:3164 Dreamcast preserves this
+// Dreamcast preserves this
 // static helper boundary, vector-reference parameter and local `point`;
 // Complete adds the build-grail value change but expands the helper into
 // its sole caller. DC lines 3181/3205 call game::get_cell and construct the
@@ -2886,6 +2936,7 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
 // declaration inside an `if (guess >= 0)` block did not.
 DC_ADDRESS(0x032e30, 0x208)
 MAC_ADDRESS(0x031cc0, 0x2bc)
+LOC(3164, 50)
 static void check_holy_grail(
     const hero* current_hero, const searchArray* search_array,
     std::vector<HeroDestination>& destinations,
@@ -2931,9 +2982,9 @@ static void check_holy_grail(
         destinations.push_back(point);
 }
 
-// E:\gamedcs\ai_player.cpp:3390
 DC_ADDRESS(0x033404, 0x450)
 MAC_ADDRESS(0x0324d4, 0x5bc)
+LOC(3390, 97)
 static void mark_strategic_map(
     hero* current_hero, long* strategic_map,
     std::vector<HeroDestination>& destinations)
@@ -3012,9 +3063,9 @@ static void mark_strategic_map(
     }
 }
 
-// E:\gamedcs\ai_player.cpp:3573
 DC_ADDRESS(0x033a4c, 0x2ac)
 MAC_ADDRESS(0x032ee4, 0x414)
+LOC(3573, 62)
 static void unblock_lith(hero* current_hero,
                         HeroDestination& destination,
                         long& best_distance)
@@ -3076,7 +3127,7 @@ static void unblock_lith(hero* current_hero,
         current_hero->obscure_cell();
 }
 
-// E:\gamedcs\ai_player.cpp:3645. The DC decorated signature
+// The DC decorated signature
 // ?AI_choose_destination@@YAHPAVhero@@JAAUHeroDestination@@AAJ_N3@Z proves
 // both output operands are references and both final flags bool, despite
 // their lowered byte debug records; move_hero's retail /Gr call passes the
@@ -3121,6 +3172,7 @@ static void unblock_lith(hero* current_hero,
 VA(0x0042e0b0, 0xb6e)
 DC_ADDRESS(0x033cf8, 0x46a)
 MAC_ADDRESS(0x0332f8, 0x71c)  // anchor-caller move_hero + order bracket
+LOC(3645, 162)
 int AI_choose_destination(hero* current_hero, long max_distance,
                         HeroDestination& best_point,
                         long& best_raw_value,
@@ -3300,6 +3352,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
 VA(0x0042edd0, 0x79b)
 DC_ADDRESS(0x033038, 0x3ca)
 MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
+LOC(3225, 157)
 static long find_all_destinations(hero* current_hero, searchArray* search_array,
                                 std::vector<HeroDestination>& destinations,
                                 long max_distance, unsigned char hiring_hero,
@@ -3405,7 +3458,6 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
     return currentValue;
 }
 
-// E:\gamedcs\ai_player.cpp:3044
 // Seeds the hero's own search, then for every OTHER hero of the current
 // player seeds a friendly allied search from that hero's path target (or
 // position when the target is invalid) and folds each visited cell's cost
@@ -3435,6 +3487,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
 VA(0x0042f570, 0x40e)
 DC_ADDRESS(0x032a84, 0x3ac)
 MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
+LOC(3044, 111)
 static long mark_destinations(hero* current_hero, long max_distance,
                              searchArray* search_array,
                              unsigned short* friendly_distances,
@@ -3521,7 +3574,6 @@ static long mark_destinations(hero* current_hero, long max_distance,
 // locals both belong to function scope; currentPathCell is reused after the
 // refund. DC3510 groups the three refund guards; its monster local is
 // declared at 3531, after danger accumulation.
-// E:\gamedcs\ai_player.cpp:3498
 // Prices one candidate destination: a pickupable trigger already visited by
 // this player refunds the final step (move_cost re-based to last_point's
 // cost), the strategic map plus the path's barrier/danger fields give the
@@ -3531,6 +3583,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
 VA(0x0042f980, 0x2c9)
 DC_ADDRESS(0x033854, 0x1f6)
 MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
+LOC(3498, 69)
 int net_value_of_location(hero* current_hero, HeroDestination& destination,
                        long* strategic_map, pathCell* path_cell,
                        searchArray* search_array)
@@ -3605,12 +3658,12 @@ static unsigned char attempt_teleport(hero* currentHero,
                                      std::vector<pathCell>& path,
                                      long step);
 
-// Original: ConsiderHidingMouse; ai_player.cpp:3813
 // DC3815 calls IsVis/GetMoveShowIt;3819..3822 saves, enables, hides and
 // restores the drawing flag. AttemptStep calls this ordinary static helper
 // at DC3838 and inlines it.
 DC_ADDRESS(0x034164, 0x90)
 MAC_ADDRESS(0x033a78, 0x80)
+LOC(3813, 12)
 static void ConsiderHidingMouse(hero* current_hero, int direction)
 {
     if (gpMouseManager->IsVis()
@@ -3622,12 +3675,12 @@ static void ConsiderHidingMouse(hero* current_hero, int direction)
     }
 }
 
-// E:\gamedcs\ai_player.cpp:3832
 // Original DC public ?attempt_step@@YA_NPAVhero@@AAUpathCell@@_N2@Z
 // proves bool result/flags and a non-null path-cell reference.
 VA(0x0042fc50, 0x285)
 DC_ADDRESS(0x0341f4, 0x1ce)
 MAC_ADDRESS(0x033af8, 0x300)
+LOC(3832, 71)
 bool attempt_step(hero* current_hero, pathCell& path_cell,
                  bool bStandEnd, bool first_step)
 {
@@ -3695,6 +3748,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
 }
 
 DC_ADDRESS(0x0343c4, 0x142)
+LOC(3910, 35)
 static void build_path(hero* current_hero, searchArray* search_array,
                       std::vector<pathCell>& path,
                       HeroDestination& destination)
@@ -3726,6 +3780,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
 }
 
 DC_ADDRESS(0x034508, 0x126)
+LOC(3951, 42)
 static unsigned char check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
@@ -3767,6 +3822,7 @@ static unsigned char check_move_spell(hero* current_hero,
 // EDX mana-cost argument after teleportTo; passing the path cell's point
 // directly leaves that argument in EAX. Keep the recorded DC local spellings.
 DC_ADDRESS(0x034630, 0x44a)
+LOC(4000, 148)
 static unsigned char attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
                                      long step)
@@ -3891,12 +3947,12 @@ static unsigned char attempt_teleport(hero* current_hero,
     return 1;
 }
 
-// E:\gamedcs\ai_player.cpp:4155
 // An ordinary static helper: Mac AI_attempt_move calls its retained body
 // twice (0x34b4c/0x34b58), which CodeWarrior does only for a non-inline
 // function; VC6 still expands both sites (byte-flat against `inline`).
 DC_ADDRESS(0x034a7c, 0x8c)
 MAC_ADDRESS(0x034618, 0xbc)
+LOC(4155, 18)
 static void check_gate_purchase(type_point point)
 {
     int townId = gpGame->GetTownId(point.x, point.y, point.z);
@@ -3907,7 +3963,7 @@ static void check_gate_purchase(type_point point)
     }
 }
 
-// E:\gamedcs\ai_player.cpp:4179. Original public
+// Original public
 // ?AI_AttemptMove@@YAXPAVhero@@AAUHeroDestination@@AAJ_N@Z proves the
 // reference pair and bool exploreMode. Keep the philai declaration equal;
 // retail's /Gr call at move_hero+0x219 corroborates the references. The body
@@ -3941,6 +3997,7 @@ static void check_gate_purchase(type_point point)
 VA(0x0042fee0, 0x6b8)
 DC_ADDRESS(0x034b08, 0x4b0)
 MAC_ADDRESS(0x0346d4, 0x938)  // anchor-caller move_hero + order bracket
+LOC(4179, 135)
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                    long& best_raw_value, bool explore_mode)
 {
@@ -4094,7 +4151,7 @@ static unsigned char attempt_teleport(hero* currentHero,
                                      std::vector<pathCell>& path,
                                      long step);
 
-// E:\gamedcs\ai_player.cpp:4457. Dreamcast proves two lexical artifact
+// Dreamcast proves two lexical artifact
 // loops, with construction and valuation grouped in each statement, and the
 // source helper remains real even though Complete inlines both calls below.
 // The direct TArtifact construction preserves Dreamcast's proved field type.
@@ -4104,6 +4161,7 @@ static unsigned char attempt_teleport(hero* currentHero,
 // source-false null guard.
 DC_ADDRESS(0x035400, 0xbc)
 MAC_ADDRESS(0x035864, 0xa8)
+LOC(4457, 13)
 static long total_artifact_value(hero* candidate, long player_id)
 {
     long total = 0;
@@ -4121,12 +4179,12 @@ static long total_artifact_value(hero* candidate, long player_id)
     return total;
 }
 
-// E:\gamedcs\ai_player.cpp:4565
 // The Dreamcast roster marks both coordinate lookups static, and its
 // AI_build_ship xrefs mark both calls inlined. Retail retains those two
 // source-level passes: owned town docks first, then claimed map shipyards.
 DC_ADDRESS(0x0357ec, 0x9c)
 MAC_ADDRESS(0x035e34, 0x84)
+LOC(4565, 12)
 static town* get_shipyard_town(const playerData* player, long x, long y,
                              long z)
 {
@@ -4139,9 +4197,9 @@ static town* get_shipyard_town(const playerData* player, long x, long y,
     return NULL;
 }
 
-// E:\gamedcs\ai_player.cpp:4583
 DC_ADDRESS(0x035888, 0x86)
 MAC_ADDRESS(0x035eb8, 0xc4)
+LOC(4583, 15)
 static unsigned char get_map_shipyard(const playerData* player, long x,
                                     long y, long z)
 {
@@ -4157,10 +4215,10 @@ static unsigned char get_map_shipyard(const playerData* player, long x,
     return 0;
 }
 
-// E:\gamedcs\ai_player.cpp:4607
 VA(0x00430f80, 0x1d2)
 DC_ADDRESS(0x035910, 0xfe)
 MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(4607, 31)
 void AI_build_ship(const hero* our_hero, long x, long y, long z)
 {
     if (our_hero->belongs_to_human() && !gbGoSolo)
@@ -4187,6 +4245,7 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z)
 VA(0x00431160, 0x1f3)
 DC_ADDRESS(0x035a10, 0xb6)
 MAC_ADDRESS(0x0360c8, 0x12c)  // MAC_ABSTRACTION_FROM(tokens1:43a2ba7d1807,51.3158): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(4643, 20)
 long AI_get_ship_cost(const hero* our_hero, type_point point)
 {
     const playerData* player = &gpGame->player[our_hero->playerOwner];
@@ -4210,6 +4269,7 @@ long AI_get_ship_cost(const hero* our_hero, type_point point)
 VA(0x00431360, 0x463)
 DC_ADDRESS(0x035ac8, 0x178)
 MAC_ADDRESS(0x0361f4, 0x240)
+LOC(4670, 50)
 bool type_AI_player::hire_heroes()
 {
     // Dreamcast's local statics; retail .data holds them right behind
@@ -4275,6 +4335,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
 VA(0x00431800, 0x3c2)
 DC_ADDRESS(0x0354bc, 0x32e)
 MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(4476, 83)
 static bool consider_hiring(long player_id, hero* candidate)
 {
     playerData& player = gpGame->player[player_id];
@@ -4333,7 +4394,6 @@ static bool consider_hiring(long player_id, hero* candidate)
     return true;
 }
 
-// E:\gamedcs\ai_player.cpp:4320
 // value_of_hiring (1094 B static) grew to retail's 1611 B.
 // Double anchor: consider_hiring calls it at 0x432bce with (town ECX,
 // candidate EDX, &searchArray stacked) - the DC three-argument signature -
@@ -4373,6 +4433,7 @@ static bool consider_hiring(long player_id, hero* candidate)
 VA(0x00431bd0, 0x64b)
 DC_ADDRESS(0x034fb8, 0x446)
 MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_arrange_army 0x431d9d)
+LOC(4320, 131)
 static long value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array)
 {
@@ -4466,6 +4527,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
 VA(0x00432220, 0x233)
 DC_ADDRESS(0x035c40, 0x210)
 MAC_ADDRESS(0x036434, 0x314)
+LOC(4728, 36)
 long AI_value_of_observatory(type_point origin, long player_id, long range)
 {
     long value = 0;
@@ -4518,6 +4580,7 @@ VA_COMPGEN(0x004324d0, 0x23, SCALAR_DELETING_DTOR, type_artifact_effect)
 // This source-order recovery is byte-flat.
 DC_ADDRESS(0x0361c8, 0x2c)
 MAC_ADDRESS(0x036bfc, 0xc)
+LOC(5043, 2)
 type_artifact_effect::type_artifact_effect()
 {
 }
@@ -4525,6 +4588,7 @@ type_artifact_effect::type_artifact_effect()
 VA(0x00432500, 0x7)
 DC_ADDRESS(0x0361f4, 0x20)
 MAC_ADDRESS(0x036c08, 0x48)
+LOC(5050, 2)
 type_artifact_effect::~type_artifact_effect()
 {
 }
@@ -4532,6 +4596,7 @@ type_artifact_effect::~type_artifact_effect()
 VA(0x00432510, 0x24)
 DC_ADDRESS(0x036258, 0x1c)
 MAC_ADDRESS(0x036c98, 0x28)
+LOC(5065, 2)
 long type_scouting_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
 {
     return owner->maxMobility * m_bonus / 100;
@@ -4545,6 +4610,7 @@ MAC_COMPGEN_ADDRESS(0x039f5c, 0x60, IMPLICIT_DTOR, type_scouting_artifact)
 VA(0x00432540, 0x15)
 DC_ADDRESS(0x036274, 0x44)
 MAC_ADDRESS(0x036cc0, 0x48)
+LOC(5073, 3)
 type_combat_artifact::type_combat_artifact(long new_bonus)
 {
     m_bonus = new_bonus;
@@ -4553,6 +4619,7 @@ type_combat_artifact::type_combat_artifact(long new_bonus)
 VA(0x00432560, 0x32)
 DC_ADDRESS(0x0362b8, 0x26)
 MAC_ADDRESS(0x036d08, 0x50)
+LOC(5081, 2)
 long type_combat_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
 {
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
@@ -4561,6 +4628,7 @@ long type_combat_artifact::get_value(const hero* owner, unsigned char, unsigned 
 VA(0x004325a0, 0x40)
 DC_ADDRESS(0x036320, 0x2e)
 MAC_ADDRESS(0x036df0, 0x60)
+LOC(5098, 3)
 long type_might_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
 {
     if (exact)
@@ -4576,6 +4644,7 @@ MAC_COMPGEN_ADDRESS(0x0381cc, 0x6c, IMPLICIT_DTOR, type_might_artifact)
 VA(0x004325e0, 0x21)
 DC_ADDRESS(0x036390, 0x24)
 MAC_ADDRESS(0x036e88, 0x20)
+LOC(5116, 3)
 long type_power_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
 {
     if (exact)
@@ -4591,6 +4660,7 @@ MAC_COMPGEN_ADDRESS(0x037478, 0x6c, IMPLICIT_DTOR, type_power_artifact)
 VA(0x00432610, 0x21)
 DC_ADDRESS(0x0363f0, 0x24)
 MAC_ADDRESS(0x036ee0, 0x20)
+LOC(5134, 3)
 long type_knowledge_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
 {
     if (exact)
@@ -4628,12 +4698,12 @@ long type_base_necromancy_artifact::get_value(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x03706c, 0x6c, IMPLICIT_DTOR, type_base_necromancy_artifact)
 
-// E:\gamedcs\ai_player.cpp:5152
 // DC's older body contains the calculation directly; its std::min call
 // corroborates the shared evaluator's minimum operation.
 VA(0x00432640, 0x97)
 DC_ADDRESS(0x036450, 0x8a)
 MAC_ADDRESS(0x0370d8, 0x34)  // artifact get_value cluster order-map + get_AI_value
+LOC(5152, 20)
 long type_necromancy_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char __formal) const
 {
     if (owner->SSLevel[eSecSkillNecromancy] == 0)
@@ -4649,6 +4719,7 @@ MAC_COMPGEN_ADDRESS(0x039e78, 0x78, IMPLICIT_DTOR, type_necromancy_artifact)
 VA(0x004326e0, 0x38)
 DC_ADDRESS(0x03652c, 0x2a)
 MAC_ADDRESS(0x037144, 0x54)
+LOC(5189, 2)
 long type_movement_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
 {
     return (owner->heroArmy.get_AI_value() + 2500) * m_bonus / 100;
@@ -4662,6 +4733,7 @@ MAC_COMPGEN_ADDRESS(0x039e0c, 0x6c, IMPLICIT_DTOR, type_movement_artifact)
 VA(0x00432720, 0x54)
 DC_ADDRESS(0x03659c, 0x46)
 MAC_ADDRESS(0x0371d0, 0x78)
+LOC(5205, 5)
 long type_spellcaster_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
 {
     if (owner->get_value_of_power() == 0)
@@ -4686,6 +4758,7 @@ double AI_value_of_luck(long luck, long change);
 VA(0x00432780, 0x68)
 DC_ADDRESS(0x03662c, 0xaa)
 MAC_ADDRESS(0x037280, 0xc4)
+LOC(5226, 10)
 long type_morale_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     if (exact)
@@ -4705,6 +4778,7 @@ MAC_COMPGEN_ADDRESS(0x039d34, 0x6c, IMPLICIT_DTOR, type_morale_artifact)
 VA(0x004327f0, 0x68)
 DC_ADDRESS(0x036720, 0xaa)
 MAC_ADDRESS(0x03737c, 0xc4)
+LOC(5250, 10)
 long type_luck_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     if (exact)
@@ -4724,6 +4798,7 @@ MAC_COMPGEN_ADDRESS(0x039cc8, 0x6c, IMPLICIT_DTOR, type_luck_artifact)
 VA(0x00432860, 0x21)
 DC_ADDRESS(0x036814, 0x24)
 MAC_ADDRESS(0x0374e4, 0x20)
+LOC(5274, 3)
 long type_duration_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
 {
     if (exact)
@@ -4739,6 +4814,7 @@ MAC_COMPGEN_ADDRESS(0x039c50, 0x78, IMPLICIT_DTOR, type_duration_artifact)
 VA(0x00432890, 0x1b2)
 DC_ADDRESS(0x03687c, 0x160)
 MAC_ADDRESS(0x037550, 0x1e4)
+LOC(5293, 48)
 long type_school_artifact::get_value(const hero* owner, unsigned char equipped,
                                     unsigned char exact) const
 {
@@ -4788,6 +4864,7 @@ MAC_COMPGEN_ADDRESS(0x039bd8, 0x78, IMPLICIT_DTOR, type_school_artifact)
 VA(0x00432a50, 0xc3)
 DC_ADDRESS(0x036a1c, 0x98)
 MAC_ADDRESS(0x03777c, 0x110)
+LOC(5355, 16)
 long type_antimagic_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     long value;
@@ -4815,6 +4892,7 @@ MAC_COMPGEN_ADDRESS(0x039b78, 0x60, IMPLICIT_DTOR, type_antimagic_artifact)
 VA(0x00432b20, 0x78)
 DC_ADDRESS(0x036afc, 0x142)
 MAC_ADDRESS(0x0378c4, 0xe4)
+LOC(5387, 13)
 long type_antimorale_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
 {
     long army = owner->heroArmy.get_AI_value();
@@ -4835,6 +4913,7 @@ MAC_COMPGEN_ADDRESS(0x039b18, 0x60, IMPLICIT_DTOR, type_antimorale_artifact)
 VA(0x00432ba0, 0x78)
 DC_ADDRESS(0x036c90, 0x142)
 MAC_ADDRESS(0x0379e0, 0xe4)
+LOC(5413, 13)
 long type_antiluck_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     long army = owner->heroArmy.get_AI_value();
@@ -4855,6 +4934,7 @@ MAC_COMPGEN_ADDRESS(0x039ab8, 0x60, IMPLICIT_DTOR, type_antiluck_artifact)
 VA(0x00432c20, 0xf5)
 DC_ADDRESS(0x036e28, 0xbe)
 MAC_ADDRESS(0x037b10, 0x130)
+LOC(5441, 30)
 long type_tome_artifact::get_value(const hero* owner, unsigned char equipped,
                                   unsigned char exact) const
 {
@@ -4888,6 +4968,7 @@ MAC_COMPGEN_ADDRESS(0x039a4c, 0x6c, IMPLICIT_DTOR, type_tome_artifact)
 VA(0x00432d20, 0x49)
 DC_ADDRESS(0x036f54, 0x96)
 MAC_ADDRESS(0x037c98, 0x64)
+LOC(5486, 2)
 long type_income_artifact::get_value(const hero* owner, unsigned char,
                                     unsigned char) const
 {
@@ -4903,6 +4984,7 @@ MAC_COMPGEN_ADDRESS(0x0399ec, 0x60, IMPLICIT_DTOR, type_income_artifact)
 VA(0x00432d70, 0x219)
 DC_ADDRESS(0x03704c, 0x148)
 MAC_ADDRESS(0x037d54, 0x278)  // MAC_ABSTRACTION_FROM(tokens1:948ededbbe52,51.5823): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+LOC(5505, 45)
 long type_creature_growth_artifact::get_value(const hero* owner,
                                              unsigned char equipped,
                                              unsigned char exact) const
@@ -5141,7 +5223,6 @@ long type_statue_of_legion_artifact::get_value(
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039710, 0x60, IMPLICIT_DTOR, type_statue_of_legion_artifact)
 
-// E:\gamedcs\ai_player.cpp:5557
 // The contiguous 1..6 jump table separates the scroll and three war-machine
 // appraisals from the ordinary effect-vector path; Dreamcast independently
 // names the function, its four parameters and const_artifact_effects. The
@@ -5151,6 +5232,7 @@ MAC_COMPGEN_ADDRESS(0x039710, 0x60, IMPLICIT_DTOR, type_statue_of_legion_artifac
 VA(0x004336c0, 0x320)
 DC_ADDRESS(0x037194, 0x2d0)
 MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
+LOC(5557, 80)
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigned char equipped, unsigned char exact)
 {
     if (artifact.type == eArtifactNone)
@@ -5256,6 +5338,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigne
 VA(0x004339e0, 0xb8)
 DC_ADDRESS(0x037464, 0xae)
 MAC_ADDRESS(0x038bc4, 0x130)
+LOC(5643, 35)
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
                      unsigned char exact)
 {
@@ -5287,6 +5370,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
 VA(0x00433aa0, 0x9e)
 DC_ADDRESS(0x037514, 0x72)
 MAC_ADDRESS(0x038cf4, 0xc4)
+LOC(5684, 18)
 long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
 {
     if (artifact.type == eArtifactNone)
@@ -5312,6 +5396,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
 VA(0x00433b40, 0x6d)
 DC_ADDRESS(0x037a58, 0x74)
 MAC_ADDRESS(0x039344, 0xb8)
+LOC(5940, 21)
 void AI_equip_artifacts(hero* our_hero)
 {
     long baseValue = remove_negative_artifacts(our_hero);
@@ -5331,6 +5416,7 @@ void AI_equip_artifacts(hero* our_hero)
 VA(0x00433bb0, 0xad)
 DC_ADDRESS(0x0377f0, 0xa8)
 MAC_ADDRESS(0x038ffc, 0x100)
+LOC(5792, 33)
 static long remove_negative_artifacts(hero* our_hero)
 {
     type_artifact artifact(eArtifactNone);
@@ -5363,6 +5449,7 @@ static long remove_negative_artifacts(hero* our_hero)
 VA(0x00433c60, 0x1b3)
 DC_ADDRESS(0x037588, 0x266)
 MAC_ADDRESS(0x038db8, 0x244)
+LOC(5708, 42)
 static long get_full_value(const hero* our_hero)
 {
     type_spellvalue caster(our_hero);
@@ -5412,6 +5499,7 @@ static long get_full_value(const hero* our_hero)
 VA(0x00433e20, 0x1bf)
 DC_ADDRESS(0x037898, 0x1c0)
 MAC_ADDRESS(0x0390fc, 0x248)
+LOC(5835, 98)
 static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
                                  long* baseValue, hero* sourceHero,
                                  long sourceSlot, long* sourceValue,
@@ -5491,6 +5579,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
 VA(0x00433fe0, 0xf5)
 DC_ADDRESS(0x037acc, 0xee)
 MAC_ADDRESS(0x0393fc, 0x164)
+LOC(5967, 41)
 void AI_swap_artifacts(hero* source, hero* dest)
 {
     type_artifact artifact(eArtifactNone);
@@ -5535,6 +5624,7 @@ void AI_swap_artifacts(hero* source, hero* dest)
 // and statue constructors remain inline: Mac retains their effect-base calls.
 DC_ADDRESS(0x036214, 0x44)
 MAC_ADDRESS(0x036c50, 0x48)
+LOC(5057, 3)
 type_scouting_artifact::type_scouting_artifact(long new_bonus)
 {
     m_bonus = new_bonus;
@@ -5542,6 +5632,7 @@ type_scouting_artifact::type_scouting_artifact(long new_bonus)
 
 DC_ADDRESS(0x0362e0, 0x40)
 MAC_ADDRESS(0x036d58, 0x38)
+LOC(5090, 2)
 type_might_artifact::type_might_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5549,6 +5640,7 @@ type_might_artifact::type_might_artifact(long new_bonus)
 
 DC_ADDRESS(0x036350, 0x40)
 MAC_ADDRESS(0x036e50, 0x38)
+LOC(5109, 2)
 type_power_artifact::type_power_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5556,6 +5648,7 @@ type_power_artifact::type_power_artifact(long new_bonus)
 
 DC_ADDRESS(0x0363b4, 0x3c)
 MAC_ADDRESS(0x036ea8, 0x38)
+LOC(5127, 2)
 type_knowledge_artifact::type_knowledge_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5570,6 +5663,7 @@ type_base_necromancy_artifact::type_base_necromancy_artifact(
 
 DC_ADDRESS(0x036414, 0x3c)
 MAC_ADDRESS(0x037034, 0x38)
+LOC(5145, 2)
 type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
     : type_base_necromancy_artifact(new_bonus)
 {
@@ -5577,6 +5671,7 @@ type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
 
 DC_ADDRESS(0x0364dc, 0x50)
 MAC_ADDRESS(0x03710c, 0x38)
+LOC(5182, 2)
 type_movement_artifact::type_movement_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5584,6 +5679,7 @@ type_movement_artifact::type_movement_artifact(long new_bonus)
 
 DC_ADDRESS(0x036558, 0x44)
 MAC_ADDRESS(0x037198, 0x38)
+LOC(5198, 2)
 type_spellcaster_artifact::type_spellcaster_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5591,6 +5687,7 @@ type_spellcaster_artifact::type_spellcaster_artifact(long new_bonus)
 
 DC_ADDRESS(0x0365e4, 0x48)
 MAC_ADDRESS(0x037248, 0x38)
+LOC(5219, 2)
 type_morale_artifact::type_morale_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5598,6 +5695,7 @@ type_morale_artifact::type_morale_artifact(long new_bonus)
 
 DC_ADDRESS(0x0366d8, 0x48)
 MAC_ADDRESS(0x037344, 0x38)
+LOC(5243, 2)
 type_luck_artifact::type_luck_artifact(long new_bonus)
     : type_combat_artifact(new_bonus)
 {
@@ -5605,6 +5703,7 @@ type_luck_artifact::type_luck_artifact(long new_bonus)
 
 DC_ADDRESS(0x0367cc, 0x48)
 MAC_ADDRESS(0x037440, 0x38)
+LOC(5267, 2)
 type_duration_artifact::type_duration_artifact(long new_bonus)
     : type_power_artifact(new_bonus)
 {
@@ -5612,6 +5711,7 @@ type_duration_artifact::type_duration_artifact(long new_bonus)
 
 DC_ADDRESS(0x036838, 0x44)
 MAC_ADDRESS(0x037504, 0x4c)
+LOC(5285, 3)
 type_school_artifact::type_school_artifact(TSpellSchool new_school,
                                            long new_bonus)
     : type_power_artifact(new_bonus)
@@ -5621,6 +5721,7 @@ type_school_artifact::type_school_artifact(TSpellSchool new_school,
 
 DC_ADDRESS(0x0369dc, 0x40)
 MAC_ADDRESS(0x037734, 0x48)
+LOC(5347, 3)
 type_antimagic_artifact::type_antimagic_artifact(long _max_level)
 {
     m_bonus = _max_level;
@@ -5628,18 +5729,21 @@ type_antimagic_artifact::type_antimagic_artifact(long _max_level)
 
 DC_ADDRESS(0x036ab4, 0x48)
 MAC_ADDRESS(0x03788c, 0x38)
+LOC(5380, 2)
 type_antimorale_artifact::type_antimorale_artifact()
 {
 }
 
 DC_ADDRESS(0x036c40, 0x50)
 MAC_ADDRESS(0x0379a8, 0x38)
+LOC(5406, 2)
 type_antiluck_artifact::type_antiluck_artifact()
 {
 }
 
 DC_ADDRESS(0x036dd4, 0x54)
 MAC_ADDRESS(0x037ac4, 0x4c)
+LOC(5433, 3)
 type_tome_artifact::type_tome_artifact(TSpellSchool new_school)
     : type_combat_artifact(0)
 {
@@ -5648,6 +5752,7 @@ type_tome_artifact::type_tome_artifact(TSpellSchool new_school)
 
 DC_ADDRESS(0x036ee8, 0x6c)
 MAC_ADDRESS(0x037c40, 0x58)
+LOC(5477, 4)
 type_income_artifact::type_income_artifact(
     long new_amount, EGameResource new_resource)
 {
@@ -5657,6 +5762,7 @@ type_income_artifact::type_income_artifact(
 
 DC_ADDRESS(0x036fec, 0x60)
 MAC_ADDRESS(0x037cfc, 0x58)
+LOC(5495, 4)
 type_creature_growth_artifact::type_creature_growth_artifact(
     long new_level, long new_bonus)
 {
@@ -5698,7 +5804,6 @@ inline type_statue_of_legion_artifact::type_statue_of_legion_artifact()
 
 static void initialize_artifact_effects();
 
-// Original: type_AI_initializer::type_AI_initializer; ai_player.cpp:6012
 // DC6014/6034/6039/6087..6090 and retail startup0x428070 prove the two
 // zero-fills and sentinel-table loops. Table contents come from the pinned
 // retail .data allocations0x660540/0x6605d8; bounds232 are the retail clear
@@ -5707,6 +5812,7 @@ static void initialize_artifact_effects();
 // The startup dispatcher is already admitted as cinit79; this constructor
 // has no separately claimed retained retail body.
 DC_ADDRESS(0x037bbc, 0x7a)
+LOC(6012, 80)
 type_AI_initializer::type_AI_initializer()
 {
     // Original: const_one_use_events.
@@ -5749,6 +5855,7 @@ type_AI_initializer::type_AI_initializer()
 VA(0x004340e0, 0x20)
 DC_ADDRESS(0x037c38, 0x36)
 MAC_ADDRESS(0x039624, 0x64)
+LOC(6096, 7)
 void AI_initialize()
 {
     for (short i = 0; i < kNumPlayers; ++i)
@@ -5790,6 +5897,7 @@ void AI_initialize()
 VA(0x00434100, 0x490)
 DC_ADDRESS(0x035f08, 0x2be)
 MAC_ADDRESS(0x036748, 0x4b4)  // tail target/fresh frame + DC helper
+LOC(4930, 106)
 static void initialize_artifact_effects()
 {
     const int* definition = g_aiArtifactEffectDefinitions;
@@ -5893,6 +6001,7 @@ static void initialize_artifact_effects()
 VA(0x00434590, 0x62)
 DC_ADDRESS(0x037c70, 0xbc)
 MAC_ADDRESS(0x039688, 0x88)
+LOC(6105, 9)
 void AI_shut_down()
 {
     for (int i = 0; i < kNumArtifacts; ++i) {

@@ -86,10 +86,11 @@ protected:
 
 private:
 
-    // E:\gamedcs\winfile.h:90-92 - the one header-defined method (the DC
+    // the one header-defined method (the DC
     // contributor segment is attributed to winfile.h); inlined into the
     // constructor.
     DC_ADDRESS(0x198864, 0xc)
+    LOC(90, 3)
     void Init()
     {
         m_hFile = NULL;

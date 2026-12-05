@@ -148,6 +148,7 @@ public:
 
     VA(0x00578E00, 0x25F)  // retained retail body
     DC_ADDRESS(0x1474b8, 0xbc)
+    LOC(73, 8)
     GameSelectionHeadersStruct()
     {
         memset(m_title, 0, sizeof(m_title));
@@ -196,10 +197,10 @@ public:
     signed char m_handicap;  // +0x78
     // Retail constructor 0x57c790 writes handicap as a byte at +0x78.
 
-    // E:\gamedcs\SingleSelectionWindow.h:108
     VA(0x0057C790, 0x40)
     DC_ADDRESS(0x147574, 0x68)
     MAC_ADDRESS(0x16ed9c, 0x78)
+    LOC(108, 12)
     CNetPlayerHandlerPlayer()
     {
         m_heroIndex = -1;
@@ -212,9 +213,9 @@ public:
         memset(m_availableHeroes, 0, sizeof(m_availableHeroes));
     }
 
-    // E:\gamedcs\SingleSelectionWindow.h:122
     // Native IsHuman public: QAA_NXZ (DC file 0x5fdce3).
     DC_ADDRESS(0x1475dc, 0x12)
+    LOC(122, 6)
     bool IsHuman()
     {
         if (dpid)
@@ -222,8 +223,8 @@ public:
         return false;
     }
 
-    // E:\gamedcs\SingleSelectionWindow.h:130
     DC_ADDRESS(0x1475f0, 0x20)
+    LOC(130, 6)
     void Clear()
     {
         dpid = 0;
@@ -236,6 +237,7 @@ public:
     // SetupAdvancedOptions. Complete changes the three independent stores
     // from DC's hero/player/town order to town/player/hero.
     DC_ADDRESS(0x147610, 0x1a)
+    LOC(138, 5)
     void ResetAdvancedOptions()
     {
         m_townIndex = -1;

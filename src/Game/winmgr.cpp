@@ -32,6 +32,7 @@ DATA(0x006aace8) const SLimitData heroWindowManager::NullLimits(799, 599, 0, 0);
 VA(0x00602170, 0x38)
 DC_ADDRESS(0x19a7ec, 0x54)
 MAC_ADDRESS(0x20d13c, 0x6c)
+LOC(66, 24)
 heroWindowManager::heroWindowManager()
 {
     status = 0;
@@ -50,6 +51,7 @@ heroWindowManager::heroWindowManager()
 VA(0x006021b0, 0x114)
 DC_ADDRESS(0x19a840, 0x11a)
 MAC_ADDRESS(0x20d1a8, 0x10c)
+LOC(101, 29)
 int heroWindowManager::Open(int newPriority)
 {
     InitVideo();
@@ -85,6 +87,7 @@ int heroWindowManager::Open(int newPriority)
 VA(0x006022d0, 0x46)
 DC_ADDRESS(0x19a95c, 0x62)
 MAC_ADDRESS(0x20d2b4, 0xac)
+LOC(142, 28)
 void heroWindowManager::Close()
 {
     if (status != STATUS_ACTIVE)
@@ -105,6 +108,7 @@ void heroWindowManager::Close()
 VA(0x00602320, 0x36)
 DC_ADDRESS(0x19a9c0, 0x46)
 MAC_ADDRESS(0x20d360, 0x78)
+LOC(181, 23)
 int heroWindowManager::Main(message& msg)
 {
     int result = 0;
@@ -122,6 +126,7 @@ int heroWindowManager::Main(message& msg)
 VA(0x00602360, 0x10)
 DC_ADDRESS(0x19aa08, 0x16)
 MAC_ADDRESS(0x20d3d8, 0x2c)
+LOC(216, 4)
 int heroWindowManager::ConvertToHover(message& msg)
 {
     return Main(msg);
@@ -130,6 +135,7 @@ int heroWindowManager::ConvertToHover(message& msg)
 VA(0x00602370, 0x3B)
 DC_ADDRESS(0x19aa20, 0x44)
 MAC_ADDRESS(0x20d404, 0x64)
+LOC(234, 9)
 int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra)
 {
     message msg;
@@ -146,6 +152,7 @@ int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
 VA(0x006023b0, 0xE7)
 DC_ADDRESS(0x19aa64, 0x1b0)
 MAC_ADDRESS(0x20d468, 0x154)
+LOC(267, 99)
 void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
                                   bool update)
 {
@@ -194,6 +201,7 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
 VA(0x006024a0, 0x78)
 DC_ADDRESS(0x19ac14, 0x104)
 MAC_ADDRESS(0x20d5bc, 0x104)
+LOC(387, 59)
 void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
@@ -221,13 +229,13 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
     lastActive = activeWindow ? activeWindow : tailWindow;
 }
 
-// E:\gamedcs\winmgr.cpp:461
 // FOUR try levels, each re-running one cleanup and rethrowing. Innermost
 // first they are: RemoveWindow, the SleepAllWidgets(0) walk, gbInDialog =
 // 0, and the nest-count decrement.
 VA(0x00602520, 0x280)
 DC_ADDRESS(0x19ad18, 0x1dc)
 MAC_ADDRESS(0x20d6c0, 0x308)  // anchor-global
+LOC(461, 179)
 int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                                 TDialogHandler dialogFunction, int fadeIn)
 {
@@ -310,7 +318,6 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
     return 0;
 }
 
-// E:\gamedcs\winmgr.cpp:645
 // DoDialog's sibling, with the same four try levels. Four deliberate
 // divergences from DoDialog: the draw callback runs once before the fade;
 // the window's CONSUME verdict does NOT short-circuit the handler; the
@@ -319,6 +326,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
 VA(0x006027a0, 0x29A)
 DC_ADDRESS(0x19aef4, 0x208)
 MAC_ADDRESS(0x20d9c8, 0x340)  // anchor-global
+LOC(645, 141)
 int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                                     TDialogHandler dialogFunction,
                                     TDialogHandler dialogDrawFunction,
@@ -413,6 +421,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
 VA(0x00602a40, 0x188)
 DC_ADDRESS(0x19b0fc, 0xf2)
 MAC_ADDRESS(0x20dd08, 0x224)
+LOC(795, 36)
 void heroWindowManager::DoQuickView(heroWindow* window)
 {
     gpMouseManager->HidePointer();
@@ -465,6 +474,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
 VA(0x00602bd0, 0x7C)
 DC_ADDRESS(0x19b230, 0xf8)
 MAC_ADDRESS(0x20df2c, 0x9c)
+LOC(856, 47)
 void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
 {
     if (isWaitingForFadeIn)
@@ -484,12 +494,12 @@ void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
     PollSound();
 }
 
-// Original: heroWindowManager::BlitToScreenWithPointer; winmgr.cpp:964
 // Inlined in UpdateScreen, FadeToBlack and FadeIn, which call RobAppBlit.
 // The older DC DDAppBlit(const RECT&) null/global-mdr1 wrapper is
 // console-only.
 DC_ADDRESS(0x19b3c4, 0x2a)
 MAC_ADDRESS(0x20dfc8, 0x74)
+LOC(964, 10)
 void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
 {
     RECT tempRect;
@@ -505,6 +515,7 @@ void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
 VA(0x00602c50, 0x63)
 DC_ADDRESS(0x19b428, 0x66)
 MAC_ADDRESS(0x20e03c, 0xb4)
+LOC(1007, 33)
 void heroWindowManager::FadeScreen(int inOut, int speed, unsigned char expect_fadein)
 {
     if (inOut == 1) {
@@ -521,11 +532,11 @@ void heroWindowManager::FadeScreen(int inOut, int speed, unsigned char expect_fa
     }
 }
 
-// Original: heroWindowManager::ScreenShot; winmgr.cpp:1051
 // DC release retains only the counter/name and input flush; it emits no image
 // export call. Preserve that observed operation without inventing an exporter
 // or assigning an unproven Complete address to the counter.
 DC_ADDRESS(0x19b490, 0x2c)
+LOC(1051, 21)
 void heroWindowManager::ScreenShot()
 {
     static int currScreenShot;
@@ -535,10 +546,10 @@ void heroWindowManager::ScreenShot()
     gpInputManager->Flush();
 }
 
-// Original: heroWindowManager::SaveFizzleSource; winmgr.cpp:1085
 // The ordinary non-X interface shares the saved bitmap with the X family;
 // no distinct Complete body is claimed.
 DC_ADDRESS(0x19b4bc, 0x104)
+LOC(1085, 37)
 void heroWindowManager::SaveFizzleSource(int startX, int startY, int width, int height)
 {
     if (!bShowIt)
@@ -566,6 +577,7 @@ void heroWindowManager::SaveFizzleSource(int startX, int startY, int width, int 
 VA(0x00602cc0, 0xF2)
 DC_ADDRESS(0x19b5c0, 0xaa)
 MAC_ADDRESS(0x20e0f0, 0x110) // MAC_ABSTRACTION_FROM(tokens1:bede0a020786,56.9853): restore the DC-proven bitmap Grab overload; Mac 0x20e1e8 expands its map/width/height/pitch forwarding.
+LOC(1125, 37)
 void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
                                           int height)
 {
@@ -592,10 +604,10 @@ void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
     }
 }
 
-// Original: heroWindowManager::FizzleForward; winmgr.cpp:1194
 // DC proves four frames and a 10ms default for this non-X operation. The
 // retained X interface independently has eight frames and a 33ms default.
 DC_ADDRESS(0x19b66c, 0x28e)
+LOC(1194, 117)
 void heroWindowManager::FizzleForward(int startX, int startY, int width,
                                      int height, int iFadeTime)
 {
@@ -681,6 +693,7 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
 VA(0x00602dc0, 0x2F7)
 DC_ADDRESS(0x19b8fc, 0x2aa)
 MAC_ADDRESS(0x20e200, 0x3e0)  // anchor-import + exhaustive tail order
+LOC(1314, 122)
 void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                                        int height, int iFadeTime)
 {
@@ -774,6 +787,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
 VA(0x006030c0, 0x19)
 DC_ADDRESS(0x19bba8, 0x2c)
 MAC_ADDRESS(0x20e5e0, 0x54)
+LOC(1447, 6)
 void heroWindowManager::ReleaseFizzleSource()
 {
     if (bmpFizzleSource)
@@ -781,8 +795,8 @@ void heroWindowManager::ReleaseFizzleSource()
     bmpFizzleSource = NULL;
 }
 
-// Original: heroWindowManager::NextFlashFrame; winmgr.cpp:1455
 DC_ADDRESS(0x19bbd4, 0x80)
+LOC(1455, 6)
 void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
                                       int height, int iFadeTime)
 {
@@ -792,8 +806,8 @@ void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
     GameTime::DelayTil(next_frame_time);
 }
 
-// Original: heroWindowManager::Flash; winmgr.cpp:1463
 DC_ADDRESS(0x19bc54, 0x1d2)
+LOC(1463, 71)
 void heroWindowManager::Flash(int startX, int startY, int width, int height,
                              int iFadeTime)
 {
@@ -835,11 +849,11 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
     ReleaseFizzleSource();
 }
 
-// Original: heroWindowManager::FadeBlit; winmgr.cpp:1545
 // DC records separate transparent/opaque loops, palette lookup and three
 // component interpolation; no standalone address is claimed for this older
 // entry point.
 DC_ADDRESS(0x19be28, 0x394)
+LOC(1545, 154)
 void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                                  const Bitmap816* src_bmp, int dx, int dy,
                                  unsigned char tblit, int nframes, int period)
@@ -951,6 +965,7 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
 VA(0x006030e0, 0x1F9)
 DC_ADDRESS(0x19c1bc, 0x1fa)
 MAC_ADDRESS(0x20e634, 0x444) // MAC_ABSTRACTION_FROM(tokens1:a24615a82ad2,6.7766): restore bitmap Grab/Draw wrappers; Mac 0x20e6a8/0x20e7b8 and 0x20e8c8/0x20ea54 expand them in its separate fade paths.
+LOC(1707, 150)
 void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
 {
     const unsigned int redMask2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
@@ -1022,6 +1037,7 @@ void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
 VA(0x006032e0, 0x1E5)
 DC_ADDRESS(0x19c3b8, 0x230)
 MAC_ADDRESS(0x20ea78, 0x26c)  // anchor-caller
+LOC(1866, 155)
 void heroWindowManager::FadeFromBlack(int speed)
 {
     const unsigned int maskRed = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;

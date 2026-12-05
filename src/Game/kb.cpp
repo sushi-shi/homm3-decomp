@@ -273,6 +273,7 @@ static const int g_dialogIconMaxRows = 2;
 VA(0x004ed230, 0x6A)
 DC_ADDRESS(0x0df160, 0x7c)
 MAC_ADDRESS(0x10e850, 0xb8)
+LOC(240, 8)
 void DrawProgressCount()
 {
     if (!progDots)
@@ -289,6 +290,7 @@ void DrawProgressCount()
 VA(0x004ed2a0, 0xA7)
 DC_ADDRESS(0x0df1dc, 0x4a)
 MAC_ADDRESS(0x10e908, 0x90)
+LOC(252, 15)
 void IncProgressBar(bool bUpdate)
 {
     if (!progDots)
@@ -304,6 +306,7 @@ void IncProgressBar(bool bUpdate)
 VA(0x004ed350, 0xF3)
 DC_ADDRESS(0x0df228, 0x7c)
 MAC_ADDRESS(0x10e998, 0xd8)
+LOC(269, 20)
 void ShowProgressBar()
 {
     if (!loadBar) {
@@ -325,6 +328,7 @@ void ShowProgressBar()
 VA(0x004ed450, 0x3D)
 DC_ADDRESS(0x0df2a4, 0x8c)
 MAC_ADDRESS(0x10ea70, 0x80)
+LOC(292, 11)
 void UnloadProgressBar()
 {
     if (loadBar)
@@ -339,6 +343,7 @@ void UnloadProgressBar()
 VA(0x004ed490, 0x1B5)
 DC_ADDRESS(0x0df330, 0x1b4)
 MAC_ADDRESS(0x10eaf0, 0x1e0)
+LOC(318, 81)
 void PollSound()
 {
     if (!gbInPollSound) {
@@ -440,7 +445,6 @@ static unsigned char LoadGameData();
 static void InitVars();
 static int CheckMem();
 
-// E:\gamedcs\kb.cpp:645
 // WinMain's first gate, and the Dreamcast line program matches it row for
 // row: the once-only latch, the log directory, the twelve
 // manager singletons, the desktop probe, the preferences round trip, the
@@ -473,6 +477,7 @@ static int CheckMem();
 VA(0x004ed650, 0x4E8)
 DC_ADDRESS(0x0df91c, 0x11e)
 MAC_ADDRESS(0x10f24c, 0x208)  // anchor-caller (kbwin WinMain) + dc-order-map
+LOC(645, 73)
 int EarlySetup()
 {
     int openResult;
@@ -552,6 +557,7 @@ int EarlySetup()
 VA(0x004edb40, 0x256)
 DC_ADDRESS(0x0df4e4, 0x1ec)
 MAC_ADDRESS(0x10ecd0, 0x1ac)
+LOC(431, 39)
 static void InitMainClasses()
 {
     gpExec = new executive;
@@ -571,6 +577,7 @@ static void InitMainClasses()
 VA(0x004edda0, 0x407)
 DC_ADDRESS(0x0dfa3c, 0x520)
 MAC_ADDRESS(0x10f454, 0x430)
+LOC(722, 90)
 void CreditsWait()
 {
     message msg;
@@ -669,7 +676,7 @@ void CreditsWait()
     ResourceManager::Dispose(creditsFont);
 }
 
-// E:\gamedcs\kb.cpp:481. Inlined at its single call site, ShutDown (the
+// Inlined at its single call site, ShutDown (the
 // Dreamcast keeps it out of line). The delete order is the Dreamcast's
 // statement order exactly; combatManager and advManager have
 // compiler-generated destructors, soundManager's is the header inline, and
@@ -677,6 +684,7 @@ void CreditsWait()
 // are trivially destructible.
 DC_ADDRESS(0x0df6d0, 0x170)
 MAC_ADDRESS(0x10ee7c, 0x248)
+LOC(481, 62)
 static void DeleteMainClasses()
 {
     if (gpPhilAI)
@@ -717,22 +725,24 @@ static void DeleteMainClasses()
     gpExec = NULL;
 }
 
-// E:\gamedcs\kb.cpp:553. The WinCE body reduces to exit(0), but the two
+// The WinCE body reduces to exit(0), but the two
 // parameter names and SetupCDRom call sites survive in CodeView. Retail's
 // corresponding paths inline the Win32 MessageBoxA body and then exit.
 DC_ADDRESS(0x0df840, 0x12)
 MAC_ADDRESS(0x10f0c4, 0x30)
+LOC(553, 4)
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
     MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
     exit(0);
 }
 
-// E:\gamedcs\kb.cpp:580. This is source-static in CodeView and retail has no
+// This is source-static in CodeView and retail has no
 // standalone body: VC6 /Ob2 folds it into oldmain at +0xd7..+0x245. Keep the
 // helper real so its source boundary participates in the inliner naturally.
 DC_ADDRESS(0x0df854, 0xc6)
 MAC_ADDRESS(0x10f0f4, 0x158)
+LOC(580, 50)
 static void SetupCDRom()
 {
     int oldNoSound = gbNoSound;
@@ -820,6 +830,7 @@ void playFramedVideo(int videoId, const char* frameName)
 VA(0x004ee2b0, 0x121)
 DC_ADDRESS(0x0dffe4, 0x174)
 MAC_ADDRESS(0x10fafc, 0x1a4)
+LOC(879, 68)
 void LostGame()
 {
     unsigned char done = 0;
@@ -916,13 +927,14 @@ static void openCampaignVideo()
     VideoOpen(33, 0, 0, 800, 600, 1, false, true);
 }
 
-// E:\gamedcs\kb.cpp:814. Dreamcast exposes this source boundary and its
+// Dreamcast exposes this source boundary and its
 // five statement rows; Complete expands it into oldmain's credits arm.  The
 // first Draw lowers inline while the later identical Draw reaches the
 // compiler-emitted forwarding wrapper, exactly the kind of site-specific
 // /Ob2 decision that must remain expressed as one source-level operation.
 DC_ADDRESS(0x0dff5c, 0x86)
 MAC_ADDRESS(0x10f884, 0xdc)
+LOC(814, 10)
 void ShowCredits()
 {
     VideoDrawCurrentFrame();
@@ -1033,6 +1045,7 @@ void ShowCredits()
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
+LOC(962, 876)
 int oldmain()
 {
     int command = -1;
@@ -1481,12 +1494,13 @@ int oldmain()
     return 0;
 }
 
-// E:\gamedcs\kb.cpp:1841. Dreamcast proves the source-static helper,
+// Dreamcast proves the source-static helper,
 // the one TGameTypeWindow lifetime, all five command arms, and the retry
 // loop. Complete expands this body into oldmain at +0x834; retail adds the
 // tutorial-player setup below and skips VideoPause before the campaign arm.
 DC_ADDRESS(0x0e130c, 0x2a4)
 MAC_ADDRESS(0x11128c, 0x490)
+LOC(1841, 119)
 static int DoNewGame()
 {
     gbInSetupDialog = 1;
@@ -1719,7 +1733,7 @@ static unsigned char DoCampaignWindow()
     }
 }
 
-// E:\gamedcs\kb.cpp:1988. Complete retains this static helper out of line
+// Complete retains this static helper out of line
 // at 0x4f0490. Retail independently proves the modal object's 0x1970 size,
 // the cancel/okay pair, the map-header refresh, and the final boolean.
 // DC 2003 (CANCEL test, then OK test, shared return at 2032) and Mac's
@@ -1733,6 +1747,7 @@ static unsigned char DoCampaignWindow()
 VA(0x004f0490, 0xFB)
 DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
+LOC(1988, 45)
 static int DoSinglePlayerWindow()
 {
     gpGame->is_tutorial = false;
@@ -1767,6 +1782,7 @@ done:
 VA(0x004f0590, 0x71)
 DC_ADDRESS(0x0e1740, 0x36)
 MAC_ADDRESS(0x111808, 0x58)
+LOC(2036, 20)
 static int DoMultiPlayerWindow()
 {
     {
@@ -1776,12 +1792,13 @@ static int DoMultiPlayerWindow()
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
-// E:\gamedcs\kb.cpp:2059. Dreamcast proves the source-static helper, its
+// Dreamcast proves the source-static helper, its
 // one TGameTypeWindow lifetime, five command arms, retry loop, and final
 // cancel/quit predicate. Complete expands it into oldmain at +0xb64; the
 // x86 jump table independently fixes each command-to-arm mapping.
 DC_ADDRESS(0x0e1778, 0x1d8)
 MAC_ADDRESS(0x111860, 0x25c)
+LOC(2059, 82)
 static int DoLoadGame()
 {
     gbInSetupDialog = 1;
@@ -1863,6 +1880,7 @@ static int DoLoadGame()
 VA(0x004f0610, 0x77)
 DC_ADDRESS(0x0e1950, 0x3e)
 MAC_ADDRESS(0x111abc, 0x60)
+LOC(2145, 18)
 static int PickLoadGame()
 {
     {
@@ -1874,7 +1892,6 @@ static int PickLoadGame()
     return 0;
 }
 
-// E:\gamedcs\kb.cpp:2174
 // EarlySetup's last gate: reset the process-wide session flags, take the
 // default scenario name from general text, then walk the upper-cased
 // command line once. A space followed by `?`/`h`/`H` asks for the usage
@@ -1889,6 +1906,7 @@ static int PickLoadGame()
 VA(0x004f0690, 0x238)
 DC_ADDRESS(0x0e1990, 0x1fe)
 MAC_ADDRESS(0x111b1c, 0x84)  // anchor-caller (EarlySetup) + gcCommandLine walk
+LOC(2174, 89)
 static int InterpretCommandLine()
 {
     int showUsage;
@@ -1946,21 +1964,21 @@ static int InterpretCommandLine()
 DATA(0x006993d4)
 static int g_normalDialogSelection;
 
-// Original: NullHandler; kb.cpp:2270
 // The complete SH4 body returns one. No distinct retail address is claimed.
 DC_ADDRESS(0x0e1b90, 0x4)
+LOC(2270, 2)
 int NullHandler(message& msg)
 {
     return 1;
 }
 
-// E:\gamedcs\kb.cpp:2332
 // The dialog's forced answer: the default button for the message-box
 // type (a coin toss between the two choices of the choose dialogs), then
 // standard OK-widget message. Inlined into both of the handler's exits. DC
 // records message& and a zero-remainder first arm at kb.cpp:2345/2346.
 DC_ADDRESS(0x0e1bf8, 0xd4)
 MAC_ADDRESS(0x111c64, 0xd4)
+LOC(2332, 28)
 int ExitNormalDialog(message& msg)
 {
     switch (giNormalDialogMBType) {
@@ -1991,6 +2009,7 @@ int ExitNormalDialog(message& msg)
 VA(0x004f08d0, 0x20C)
 DC_ADDRESS(0x0e1ccc, 0x118)
 MAC_ADDRESS(0x111d38, 0x184)
+LOC(2367, 47)
 int NormalDialogHandler(message& msg)
 {
     if (gpAdvManager && gpAdvManager->advWindow)
@@ -2020,9 +2039,9 @@ int NormalDialogHandler(message& msg)
     return EventWindowHandler(msg);
 }
 
-// E:\gamedcs\kb.cpp:2442
 DC_ADDRESS(0x0e1de4, 0x74)
 MAC_ADDRESS(0x111ebc, 0x6c)
+LOC(2442, 4)
 type_normal_dialog_frame::type_normal_dialog_frame(
     long _x, long _y, long _w, long _h, long _id,
     EGameResource _resource, long _qualifier)
@@ -2037,7 +2056,6 @@ VA_COMPGEN(0x004f0ae0, 0x21, SCALAR_DELETING_DTOR, type_normal_dialog_frame)
 VA_COMPGEN(0x004f0b10, 0x5, IMPLICIT_DTOR, type_normal_dialog_frame)
 MAC_COMPGEN_ADDRESS(0x11979c, 0x6c, IMPLICIT_DTOR, type_normal_dialog_frame)
 
-// E:\gamedcs\kb.cpp:2452
 // The dialog picture's click handler: `this` carries an EGameResource at
 // +0x38 and a long qualifier at +0x3c, and the switch covers the whole
 // EGameResource domain (WOOD=0 .. RES_SMALL_GOLD=0x24), arm for arm as in
@@ -2046,6 +2064,7 @@ MAC_COMPGEN_ADDRESS(0x11979c, 0x6c, IMPLICIT_DTOR, type_normal_dialog_frame)
 VA(0x004f0b20, 0x491)
 DC_ADDRESS(0x0e1e58, 0x214)
 MAC_ADDRESS(0x111f28, 0x4dc)  // anchor-vtable + jump-table domain
+LOC(2452, 90)
 bool type_normal_dialog_frame::handle_click(bool down_click,
                                                      bool right_click)
 {
@@ -2140,6 +2159,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
 VA(0x004f0fc0, 0x1C3)
 DC_ADDRESS(0x0e206c, 0x1ee)
 MAC_ADDRESS(0x112404, 0x25c)
+LOC(2549, 76)
 int EventWindowHandler(message& msg)
 {
     if (giDialogTimeout && GameTime::IsPast(giDialogTimeout)) {
@@ -2214,6 +2234,7 @@ int EventWindowHandler(message& msg)
 VA(0x004f1190, 0x5)
 DC_ADDRESS(0x0e225c, 0x10)
 MAC_ADDRESS(0x112660, 0x20)
+LOC(2630, 2)
 int TrueFalseDialogHandler(message* msg)
 {
     return EventWindowHandler(*msg);
@@ -2222,6 +2243,7 @@ int TrueFalseDialogHandler(message* msg)
 VA(0x004f11a0, 0x2bc)
 DC_ADDRESS(0x0e226c, 0x234)
 MAC_ADDRESS(0x112680, 0x36c)
+LOC(2636, 79)
 void PlayerDead(int iWhichPlayer)
 {
     int level;
@@ -2293,6 +2315,7 @@ void PlayerDead(int iWhichPlayer)
 // countdown store.
 DC_ADDRESS(0x0e24a0, 0x366)
 MAC_ADDRESS(0x1129ec, 0x3e8)
+LOC(2720, 89)
 static void check_player_loss()
 {
     if (!gbThisNetGotAdventureControl)
@@ -2364,6 +2387,7 @@ static void check_player_loss()
 VA(0x004f1460, 0x172)
 DC_ADDRESS(0x0e2808, 0x128)
 MAC_ADDRESS(0x112dd4, 0x294)
+LOC(2811, 52)
 bool GetTeamNames(int player, char* sNames)
 {
     unsigned short teamMask = gpGame->GetTeamMask(player);
@@ -2405,12 +2429,13 @@ bool GetTeamNames(int player, char* sNames)
     return true;
 }
 
-// E:\gamedcs\kb.cpp:2867. Dreamcast preserves this source helper and its
+// Dreamcast preserves this source helper and its
 // two calls. Complete expands it at every DisplayVCWinLoss site, including
 // the nested CPlayerWonMsg constructor. Mac retains the call, matching the
 // ordinary SendPlayerLost helper immediately below.
 DC_ADDRESS(0x0e2930, 0x3a)
 MAC_ADDRESS(0x113068, 0xc4)
+LOC(2867, 8)
 void SendPlayerWon()
 {
     if (gbRemoteOn) {
@@ -2422,7 +2447,7 @@ void SendPlayerWon()
     }
 }
 
-// E:\gamedcs\kb.cpp:2878, SendPlayerWon's twin. Dreamcast emits one retained
+// SendPlayerWon's twin. Dreamcast emits one retained
 // global body, Mac calls that body at all three loss arms, and VC6 auto-inlines
 // the ordinary visible definition at each arm. The record it builds -
 // RS_PLAYER_LOST, 0x3c bytes,
@@ -2431,6 +2456,7 @@ void SendPlayerWon()
 // layout and its constructor's statement order.
 DC_ADDRESS(0x0e296c, 0x3a)
 MAC_ADDRESS(0x11312c, 0xdc)
+LOC(2878, 8)
 void SendPlayerLost()
 {
     if (gbRemoteOn) {
@@ -2441,7 +2467,7 @@ void SendPlayerLost()
     }
 }
 
-// E:\gamedcs\kb.cpp:2888. The DC line program supplies the reference ABI,
+// The DC line program supplies the reference ABI,
 // 256-byte sNames local, switch/source order, helper boundaries and all ten
 // RoE-era message families. Retail corroborates those facts and adds the two
 // Complete-only victory kinds plus three campaign-specific artifact texts.
@@ -2467,6 +2493,7 @@ void SendPlayerLost()
 VA(0x004f15e0, 0x1348)
 DC_ADDRESS(0x0e29a8, 0xb1a)
 MAC_ADDRESS(0x113208, 0x154c)  // linkorder + anchor-string/callee
+LOC(2888, 526)
 bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
@@ -2901,6 +2928,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 // GetTeamMask's byte return is consumed as int.
 DC_ADDRESS(0x0e34c4, 0x92)
 MAC_ADDRESS(0x114754, 0x1d0)
+LOC(3419, 18)
 int GetEnemyCount()
 {
     int enemyCount = 0;
@@ -2936,6 +2964,7 @@ int GetEnemyCount()
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
+LOC(3440, 121)
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
@@ -3018,6 +3047,7 @@ void PlayerDead(int gamePos);
 VA(0x004f2ce0, 0x5BA)
 DC_ADDRESS(0x0e3780, 0x282)
 MAC_ADDRESS(0x114cdc, 0x380)
+LOC(3566, 195)
 void CheckEndGame(int bForceWin)
 {
     DATA(0x0069958c)
@@ -3122,6 +3152,7 @@ void CheckEndGame(int bForceWin)
 VA(0x004f32a0, 0x29c)
 DC_ADDRESS(0x0e3a64, 0x11e)
 MAC_ADDRESS(0x11513c, 0x1dc)
+LOC(3798, 29)
 void game::ShowMoraleInfo(hero* thisHero, int iMBType)
 {
     int icon;
@@ -3152,6 +3183,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
 VA(0x004f3540, 0x14B)
 DC_ADDRESS(0x0e3b84, 0x160)
 MAC_ADDRESS(0x115318, 0x130)
+LOC(3830, 29)
 void game::ShowLuckInfo(hero* thisHero, int iMBType)
 {
     int icon;
@@ -3178,10 +3210,11 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
                  -1, 0, -1, 0, -1, 0);
 }
 
-// E:\gamedcs\kb.cpp:3763. Source-static and single-call for the same reason
+// Source-static and single-call for the same reason
 // LoadGameData is: retail expands the whole reset into EarlySetup's tail.
 DC_ADDRESS(0x0e3a04, 0x60)
 MAC_ADDRESS(0x11505c, 0xe0)
+LOC(3763, 33)
 static void InitVars()
 {
     NULL_SAMPLE2.resSample = NULL;
@@ -3208,6 +3241,7 @@ static void InitVars()
 VA(0x004f3690, 0x2A2)
 DC_ADDRESS(0x0e3ce4, 0x116)
 MAC_ADDRESS(0x115448, 0x1c4)
+LOC(3867, 85)
 void ShutDown(const char* cInExitMessage)
 {
     DATA(0x0069958d)
@@ -3274,20 +3308,22 @@ VA_COMPGEN(0x004f3940, 0xA9, IMPLICIT_DTOR, combatManager)
 
 VA_COMPGEN(0x004f39f0, 0x6D, IMPLICIT_DTOR, advManager)
 
-// E:\gamedcs\kb.cpp:4187; Complete's body is empty (see kb.h).
+// Complete's body is empty (see kb.h).
 DC_ADDRESS(0x0e4530, 0x78)
 MAC_ADDRESS(0x115f68, 0x4)
+LOC(4187, 7)
 void EarlyShutDownSystem()
 {
 }
 
-// E:\gamedcs\kb.cpp:4214. Source-static and single-call: retail has no
+// Source-static and single-call: retail has no
 // standalone body because /Ob2 expands the whole run into EarlySetup, where
 // every `return 0` lands on the one ShutDown. The order is retail's; the
 // four event/sign/tavern rows genuinely appear TWICE, once before the
 // creature tables and once after.
 DC_ADDRESS(0x0e45dc, 0x3d4)
 MAC_ADDRESS(0x115f6c, 0x484)
+LOC(4214, 258)
 static unsigned char LoadGameData()
 {
     if (!InitializeGeneralText())
@@ -3404,10 +3440,11 @@ static unsigned char LoadGameData()
     return initializeCampaignMusicTable();
 }
 
-// E:\gamedcs\kb.cpp:4855. The helper is source-static and only oldmain calls
+// The helper is source-static and only oldmain calls
 // it; retail therefore contains these two stores solely in the caller.
 DC_ADDRESS(0x0e52a8, 0x10)
 MAC_ADDRESS(0x116780, 0x20)
+LOC(4855, 3)
 static int CheckMem()
 {
     giTotalHighMem = 16000;
@@ -3418,6 +3455,7 @@ static int CheckMem()
 VA(0x004f3a60, 0x4D)
 DC_ADDRESS(0x0e3dfc, 0x4c)
 MAC_ADDRESS(0x11560c, 0x88)
+LOC(3954, 11)
 void FileError(const char* cBuf)
 {
     char cTemp[500];
@@ -3430,6 +3468,7 @@ void FileError(const char* cBuf)
 VA(0x004f3ab0, 0x374)
 DC_ADDRESS(0x0e3e48, 0x450)
 MAC_ADDRESS(0x115694, 0x458)
+LOC(3970, 102)
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
     message msg;
@@ -3547,6 +3586,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 VA(0x004f3e30, 0x7A)
 DC_ADDRESS(0x0e4298, 0x66)
 MAC_ADDRESS(0x115aec, 0xd0)
+LOC(4077, 12)
 short game::get_base_map_score() const
 {
     short turn = get_current_turn();
@@ -3566,6 +3606,7 @@ short game::get_base_map_score() const
 VA(0x004f3eb0, 0xA7)
 DC_ADDRESS(0x0e4300, 0x2e)
 MAC_ADDRESS(0x115bbc, 0x78)
+LOC(4095, 3)
 short game::get_map_score() const
 {
     short baseScore = get_base_map_score();
@@ -3575,7 +3616,6 @@ short game::get_map_score() const
 
 std::string get_campaign_name();
 
-// E:\gamedcs\kb.cpp:4102
 // The victory screen.  The four numbers the high-score table wants are
 // gathered per high-score type - a scenario win reads the map score
 // family and the calendar, a campaign win the campaign's own score and
@@ -3590,6 +3630,7 @@ std::string get_campaign_name();
 VA(0x004f3f60, 0x357)
 DC_ADDRESS(0x0e4330, 0x1be)
 MAC_ADDRESS(0x115c34, 0x2a8)  // anchor-callee (CongratsWait/AddScoreToHighScore) + "Win Scenario"
+LOC(4102, 55)
 static void ShowCongrats(int hsType)
 {
     std::string landName;
@@ -3636,6 +3677,7 @@ static void ShowCongrats(int hsType)
 VA(0x004f42c0, 0x43)
 DC_ADDRESS(0x0e44f0, 0x40)
 MAC_ADDRESS(0x115edc, 0x8c)
+LOC(4168, 8)
 void MemError()
 {
     DATA(0x0069958e)
@@ -3654,6 +3696,7 @@ void MemError()
 
 VA(0x004f4310, 0x35)
 DC_ADDRESS(0x0e45a8, 0x34)
+LOC(4197, 9)
 int GameUnsaved()
 {
     if (gpAdvManager && gpAdvManager->status == baseManager::STATUS_ACTIVE)
@@ -3670,6 +3713,7 @@ int GameUnsaved()
 // helper.
 VA(0x004f4350, 0x7F2)
 DC_ADDRESS(0x0e49b0, 0x79c)
+LOC(4477, 280)
 int HandleAppSpecificMenuCommands(int idItem)
 {
     hero* currentHero = NULL;
@@ -3871,6 +3915,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
 VA(0x004f4b50, 0x42)
 DC_ADDRESS(0x0e514c, 0x50)
+LOC(4761, 17)
 void CleanUpMenus()
 {
     if (hmnuApp) {
@@ -3883,12 +3928,13 @@ void CleanUpMenus()
     hmnuApp = NULL;
 }
 
-// E:\gamedcs\kb.cpp:4781. DC supplies the public identity and signature.
+// DC supplies the public identity and signature.
 // The walk is modulo eight, calls IsHuman, honours the disabled flag at
 // game+0x1f636 and stops when the scan wraps to its starting seat.
 VA(0x004f4ba0, 0x5F)
 DC_ADDRESS(0x0e519c, 0x76)
 MAC_ADDRESS(0x1163f0, 0xcc)  // anchor-caller (remote 0x556780)
+LOC(4781, 20)
 int GetNextHumanPlayer(int start)
 {
     // The incoming seat is mutated; there is no separate player local.
@@ -3912,6 +3958,7 @@ int GetNextHumanPlayer(int start)
 VA(0x004f4c00, 0x2AA)
 DC_ADDRESS(0x0e5214, 0x94)
 MAC_ADDRESS(0x1164bc, 0x2c4)
+LOC(4806, 38)
 void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
 {
     if (gbRemoteOn) {
@@ -3971,13 +4018,14 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
     }
 }
 
-// E:\gamedcs\kb.cpp:4897. Dreamcast supplies the switch order, helper
+// Dreamcast supplies the switch order, helper
 // boundaries, statement groups and text-wrapping scopes. Retail corroborates
 // the Complete-only Conflux enum insertion, every field offset, packed
 // qualifier interpretation, table stride, literal, and the final CFG.
 VA(0x004f4eb0, 0xEC9)
 DC_ADDRESS(0x0e52b8, 0x6a8)
 MAC_ADDRESS(0x1167a0, 0xa80)  // linkorder + anchor-callee
+LOC(4897, 234)
 void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 {
     // Dreamcast 4938/4952/5027 has text lookups and 5086 calls
@@ -4243,7 +4291,6 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     }
 }
 
-// E:\gamedcs\kb.cpp:5206
 // The whole geometry pass over a TNormalDialogInfo, in four stages.
 // (1) The icon grid: at most two rows of at most four, so the row count is
 // ceil(icons/4) and the per-row count ceil(icons/rows); the widest sprite
@@ -4283,6 +4330,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 VA(0x004f5d80, 0x51C)
 DC_ADDRESS(0x0e5960, 0x574)
 MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog) + dc-order-map
+LOC(5206, 229)
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
     long widestIcon = 0;
@@ -4464,6 +4512,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 VA(0x004f62a0, 0x162)
 DC_ADDRESS(0x0e5ed4, 0x8c)
 MAC_ADDRESS(0x117cac, 0xec)
+LOC(5441, 26)
 void get_quickview_size(const char* text, int* width, int* height)
 {
     TNormalDialogInfo dialogInfo;
@@ -4481,6 +4530,7 @@ void get_quickview_size(const char* text, int* width, int* height)
 // DC kb.cpp:5478..5479 returns gpNormalDialogWindow.
 DC_ADDRESS(0x0e5f60, 0x6)
 MAC_ADDRESS(0x117eb0, 0x8)
+LOC(5478, 2)
 TDialogBox* GetCurrentNormalDialog()
 {
     return g_normalDialogWindow;
@@ -4502,6 +4552,7 @@ MAC_COMPGEN_ADDRESS(0x117e04, 0x64, IMPLICIT_DTOR, type_dialog_icon)
 VA(0x004f6530, 0x34)
 DC_ADDRESS(0x0e5f68, 0x52)
 MAC_ADDRESS(0x117eb8, 0x58)
+LOC(5488, 3)
 void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
     int x, int y, int iResType1, int iResExtra1, int iResType2,
     int iResExtra2, int iSpecial, int iResType3, int iResExtra3)
@@ -4511,13 +4562,13 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
                  iResType3, iResExtra3);
 }
 
-// E:\gamedcs\kb.cpp:5499
 // The twelve-argument front door: fill a TNormalDialogInfo (the three
 // named icons, five empty slots, the 256x128 default box with its 20/30
 // text inset), size it, and run DoNormalDialog on a by-value copy.
 VA(0x004f6570, 0x29B)
 DC_ADDRESS(0x0e5fbc, 0x120)
 MAC_ADDRESS(0x117f10, 0x224)  // anchor-callee
+LOC(5499, 30)
 void NormalDialog(const char* cText, int iMBType, int x, int y,
     int iResType1, int iResExtra1, int iResType2, int iResExtra2,
     int iSpecial, int iTimeout, int iResType3, int iResExtra3)
@@ -4558,6 +4609,7 @@ MAC_COMPGEN_ADDRESS(0x118134, 0xac, IMPLICIT_COPY_CTOR, type_dialog_icon)
 VA(0x004f6990, 0xC8C)
 DC_ADDRESS(0x0e60dc, 0xc14)
 MAC_ADDRESS(0x1181e0, 0x12f8)
+LOC(5531, 370)
 void DoNormalDialog(TNormalDialogInfo dialog_info)
 {
     if (!gbRemoteOn
@@ -4851,6 +4903,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 VA(0x004f7620, 0x66)
 DC_ADDRESS(0x0e1b94, 0x62)
 MAC_ADDRESS(0x111ba0, 0xc4)
+LOC(2279, 45)
 static int WaitHandler(message& msg)
 {
     gbFunctionComplete = 1;
@@ -4869,7 +4922,7 @@ static int WaitHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// E:\gamedcs\kb.cpp:5909. The Dreamcast supplies the identity, the exact
+// The Dreamcast supplies the identity, the exact
 // parameter list and the eight-icon paging shape. Complete uses 256x128 with
 // the text widget at 25,30, the NORMAL_DIALOG_DEFAULT type and the -1
 // special, and leaves the two text-widget extents and the expansion flag for
@@ -4879,6 +4932,7 @@ static int WaitHandler(message& msg)
 VA(0x004f7690, 0x312)
 DC_ADDRESS(0x0e6cf0, 0x13a)
 MAC_ADDRESS(0x1194d8, 0x254)  // anchor-global + dc parameter list
+LOC(5909, 42)
 void extended_dialog(const char* text,
                      std::vector<type_dialog_resource>& resources,
                      long x, long y, long timeout)
@@ -4921,6 +4975,7 @@ void extended_dialog(const char* text,
 VA(0x004f79b0, 0x25)
 DC_ADDRESS(0x0e6e2c, 0x24)
 MAC_ADDRESS(0x11972c, 0x38)  // decorated identity + map-extents arithmetic
+LOC(5954, 3)
 unsigned short GetMapExtra(int x, int y, int z)
 {
     return mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
@@ -4929,6 +4984,7 @@ unsigned short GetMapExtra(int x, int y, int z)
 VA(0x004f79e0, 0x24)
 DC_ADDRESS(0x0e6e50, 0x64)
 MAC_ADDRESS(0x119764, 0x38)  // decorated identity + map-extents arithmetic
+LOC(5960, 3)
 unsigned short* GetMapExtraPtr(int x, int y, int z)
 {
     return &mapExtra[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];

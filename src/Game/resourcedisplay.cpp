@@ -13,11 +13,11 @@
 #include "town.h"
 #include "window.h"
 
-// E:\gamedcs\resourcedisplay.cpp:40
 // `isSmall(is_small)` is a real member initializer.
 VA(0x00558ba0, 0x2A1)
 DC_ADDRESS(0x120c54, 0x294)
 MAC_ADDRESS(0x151684, 0x328)  // anchor-global
+LOC(40, 62)
 TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     : IsSmall(is_small)
 {
@@ -84,6 +84,7 @@ VA_COMPGEN(0x00558e50, 0x21, SCALAR_DELETING_DTOR, TResourceDisplay)
 VA(0x00558e80, 0x95)
 DC_ADDRESS(0x120ee8, 0xb8)
 MAC_ADDRESS(0x1519ac, 0x120)
+LOC(112, 25)
 TResourceDisplay::~TResourceDisplay()
 {
     if (BackgroundWidget)
@@ -100,7 +101,6 @@ TResourceDisplay::~TResourceDisplay()
     }
 }
 
-// E:\gamedcs\resourcedisplay.cpp:150
 // Dreamcast has three parameters (draw, update, inMap); Complete takes two,
 // as recruitUnit::Close's two-argument call shows. DC's third parameter
 // guards `hide()` calls for each resource widget and the status widget;
@@ -111,6 +111,7 @@ TResourceDisplay::~TResourceDisplay()
 VA(0x00558f20, 0xF3)
 DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
+LOC(150, 30)
 void TResourceDisplay::Update(bool drawRequested, bool update)
 {
     // Dreamcast's local static (retail .rdata 0x641008): maps display
@@ -142,6 +143,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
 VA(0x00559020, 0xA4)
 DC_ADDRESS(0x1210b4, 0x138)
 MAC_ADDRESS(0x151c24, 0x110)
+LOC(183, 23)
 void TResourceDisplay::Clear()
 {
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);

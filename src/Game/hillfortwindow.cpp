@@ -59,6 +59,7 @@ const float hill_fort_discount[7] = {
 VA(0x004e75f0, 0x7E9)
 DC_ADDRESS(0x0d641c, 0x710)
 MAC_ADDRESS(0x10843c, 0xe20)
+LOC(65, 101)
 THillFortWindow::THillFortWindow()
     : heroWindow(0x32, 0x32, 0x28c, 0x15c, SAVEBACK)
 {
@@ -184,6 +185,7 @@ VA_COMPGEN(0x004e7de0, 0x21, SCALAR_DELETING_DTOR, THillFortWindow)
 VA(0x004e7e10, 0x75)
 DC_ADDRESS(0x0d6b2c, 0x68)
 MAC_ADDRESS(0x10925c, 0xb4)
+LOC(169, 5)
 THillFortWindow::~THillFortWindow()
 {
     g_hillFortWindow = NULL;
@@ -193,10 +195,10 @@ THillFortWindow::~THillFortWindow()
     }
 }
 
-// Original: THillFortWindow::convertID2HelpID; hillfortwindow.cpp:178
 // Complete's handler uses named widget cases directly; this source query
 // retains the DC help-table range, including every background and cost row.
 DC_ADDRESS(0x0d6b94, 0x1a)
+LOC(178, 3)
 int THillFortWindow::convertID2HelpID(int id) const
 {
     if (id < BACKGROUND_ID || id > UPGRADE_BUTTON_7_ID)
@@ -207,15 +209,16 @@ int THillFortWindow::convertID2HelpID(int id) const
 VA(0x004e7e90, 0x1F)
 DC_ADDRESS(0x0d6bb0, 0x22)
 MAC_ADDRESS(0x109310, 0x48)
+LOC(186, 4)
 void THillFortWindow::DoModal()
 {
     Recalculate(0);
     gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
 }
 
-// E:\gamedcs\hillfortwindow.cpp:192
 DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
+LOC(192, 7)
 inline bool CanAfford(const long* cost, const long* playerRes)
 {
     for (int i = 0; i < NUM_RESOURCES; i++) {
@@ -225,7 +228,6 @@ inline bool CanAfford(const long* cost, const long* playerRes)
     return true;
 }
 
-// E:\gamedcs\hillfortwindow.cpp:203
 // Dreamcast's loop block names six ID locals, in emission order: res_cost_id,
 // res_icon_id, button_id, gold_icon_id, num_id, gold_cost_id; it names no i.
 // The clear order at entry is szGoldCost, szResourceCost, resourceIndex,
@@ -236,6 +238,7 @@ inline bool CanAfford(const long* cost, const long* playerRes)
 VA(0x004e7eb0, 0x64D)
 DC_ADDRESS(0x0d6bf8, 0x52a)
 MAC_ADDRESS(0x109408, 0x734)  // source/call order + DoModal/handler call sites
+LOC(203, 246)
 void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
 {
     message msg;
@@ -436,6 +439,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
 VA(0x004e8500, 0x18F)
 DC_ADDRESS(0x0d7124, 0x134)
 MAC_ADDRESS(0x109b3c, 0x260)
+LOC(458, 32)
 void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
 {
     switch (slot[which].m_state) {
@@ -468,11 +472,12 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
     }
 }
 
-// E:\gamedcs\hillfortwindow.cpp:500..519. Original: UpgradeAll.
+// Original: UpgradeAll.
 // DC504/508 owns the two dialogs; 514..515 loops over seven UpgradeSlot
 // calls. Inlined in the handler.
 DC_ADDRESS(0x0d7258, 0x9c)
 MAC_ADDRESS(0x109d9c, 0x11c)
+LOC(500, 20)
 void THillFortWindow::UpgradeAll()
 {
     switch (UpgradeAllButtonState) {
@@ -494,6 +499,7 @@ void THillFortWindow::UpgradeAll()
 VA(0x004e8690, 0x1B8)
 DC_ADDRESS(0x0d72f4, 0x162)
 MAC_ADDRESS(0x109eb8, 0x210)
+LOC(530, 73)
 void THillFortWindow::HandleClick(message& msg)
 {
     unsigned char rightClick =
@@ -544,10 +550,10 @@ void THillFortWindow::HandleClick(message& msg)
     }
 }
 
-// E:\gamedcs\hillfortwindow.cpp:612
 VA(0x004e8850, 0x369)
 DC_ADDRESS(0x0d7458, 0x294)
 MAC_ADDRESS(0x10a0c8, 0x32c)  // DoModal address-take
+LOC(612, 143)
 static int HillFortWindowHandler(message& msg)
 {
     DATA(0x0067f184) static int lastIMHoverID = -1;
@@ -664,12 +670,13 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// E:\gamedcs\hillfortwindow.cpp:763..780. Original: UpdateHillFort.
+// Original: UpdateHillFort.
 // DC764 branches on firstUpdate: 766..773 builds the initial palette message;
 // 777..778 recalculates and redraws. These are the constructor's final block
 // and the handler's post-upgrade block; it has no retail body.
 DC_ADDRESS(0x0d76ec, 0x78)
 MAC_ADDRESS(0x10a3f4, 0xb4)
+LOC(763, 18)
 static void UpdateHillFort(unsigned char bFirstUpdate)
 {
     if (bFirstUpdate) {

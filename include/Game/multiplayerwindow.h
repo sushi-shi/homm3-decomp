@@ -136,10 +136,10 @@ public:
     virtual int WindowHandler(message& msg);
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);
 
-    // E:\gamedcs\MultiPlayerWindow.h:91
     VA(0x0050ed50, 0x7)
     DC_ADDRESS(0x101da0, 0x8)
     MAC_ADDRESS(0x21cfdc, 0x8)
+    LOC(91, 1)
     virtual textWidget* GetRolloverWidget()
     {
         return RolloverWidget;

@@ -49,8 +49,8 @@ DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
 // The positive mastery branch reads the three abbreviated labels owned by
 // text.cpp.
 
-// E:\gamedcs\spellbookwindow.cpp:82
 DC_ADDRESS(0x14d3a4, 0x28)
+LOC(82, 12)
 int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
 {
     if (school_mask == eSchoolAll)
@@ -62,10 +62,11 @@ int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
     return 0;
 }
 
-// E:\gamedcs\spellbookwindow.cpp:103. Dreamcast retains both calls from
+// Dreamcast retains both calls from
 // DisplayNewSchool; inlined in its caller, which still emits a separate
 // body.
 DC_ADDRESS(0x14d3cc, 0x12)
+LOC(103, 3)
 TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
 {
     return j < kNumSpellSchools ? (TSpellSchool)(1 << j)
@@ -75,6 +76,7 @@ TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
 VA(0x0059ba80, 0x1D)
 DC_ADDRESS(0x14bc58, 0x28)
 MAC_ADDRESS(0x18ad78, 0x2c)
+LOC(69, 5)
 void TSpellbookWindow::Reset()
 {
     LastSchool = const_invalid_school;
@@ -87,6 +89,7 @@ void TSpellbookWindow::Reset()
 // inlined in get_spell_description.
 DC_ADDRESS(0x14bc80, 0x74)
 MAC_ADDRESS(0x18ada4, 0xec)
+LOC(115, 5)
 static const char* get_level_string(SpellID spell)
 {
     // Retail: construction guard 0x6a34dc and the five label pointers at
@@ -109,11 +112,11 @@ static const char* get_level_string(SpellID spell)
     return level_strings[index];
 }
 
-// E:\gamedcs\spellbookwindow.cpp:128
 // The ordinary get_level_string helper takes the bound lookup index.
 VA(0x0059baa0, 0x341)
 DC_ADDRESS(0x14bcf4, 0x194)
 MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
+LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
     SpellID spell, const hero* currentHero, unsigned char rollover)
 {
@@ -147,10 +150,10 @@ std::string TSpellbookWindow::get_spell_description(
     return result;
 }
 
-// E:\gamedcs\spellbookwindow.cpp:180
 VA(0x0059bdf0, 0xAC9)
 DC_ADDRESS(0x14be88, 0x9dc)
 MAC_ADDRESS(0x18b0ac, 0x1424)  // anchor-bracket: immediately precedes scalar-del-dtor 0x59c8c0; EH, ret 0x10 = 4 args; spelback.pcx setup;
+LOC(180, 286)
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context, int magicTerrain)
     : CAdvPopup(90, 2, 620, 595,
                 SAVEBACK | DROP_SHADOW),
@@ -356,6 +359,7 @@ VA_COMPGEN(0x0059def0, 0x170, INSERTION_SORT_1, TSpellbookEntry)
 VA(0x0059c8f0, 0x75)
 DC_ADDRESS(0x14c864, 0x6e)
 MAC_ADDRESS(0x18c4d0, 0xb4)
+LOC(474, 8)
 TSpellbookWindow::~TSpellbookWindow()
 {
     g_spellbookWindow = NULL;
@@ -369,6 +373,7 @@ TSpellbookWindow::~TSpellbookWindow()
 VA(0x0059c970, 0x1B)
 DC_ADDRESS(0x14c8d4, 0x1a)
 MAC_ADDRESS(0x18c584, 0x34)
+LOC(490, 6)
 int TSpellbookWindow::Open(int newPriority, bool update)
 {
     return heroWindow::Open(newPriority, update) ? 3 : 0;
@@ -377,6 +382,7 @@ int TSpellbookWindow::Open(int newPriority, bool update)
 VA(0x0059c990, 0x10)
 DC_ADDRESS(0x14c8f0, 0x12)
 MAC_ADDRESS(0x18c5b8, 0x20)
+LOC(510, 9)
 void TSpellbookWindow::Close(unsigned char update)
 {
     heroWindow::Close(update);
@@ -387,6 +393,7 @@ void TSpellbookWindow::Close(unsigned char update)
 VA(0x0059c9a0, 0x691)
 DC_ADDRESS(0x14c904, 0x50c)
 MAC_ADDRESS(0x18c5d8, 0x5c4)
+LOC(526, 146)
 void TSpellbookWindow::GotoPage(int page)
 {
     DATA(0x00641d94) static const char* const level_sprites[] = {
@@ -526,6 +533,7 @@ void TSpellbookWindow::GotoPage(int page)
 
 DC_ADDRESS(0x14ce10, 0x58)
 MAC_ADDRESS(0x18cc00, 0xec)
+LOC(680, 14)
 void TSpellbookWindow::DisplayNewSchool(int position)
 {
     if (GetSchool() == GetSchoolFromPosition(position))
@@ -539,9 +547,9 @@ void TSpellbookWindow::DisplayNewSchool(int position)
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\spellbookwindow.cpp:702
 DC_ADDRESS(0x14ce68, 0x64)
 MAC_ADDRESS(0x18ccec, 0xcc)
+LOC(702, 42)
 int TSpellbookWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
@@ -562,7 +570,6 @@ int TSpellbookWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-// E:\gamedcs\spellbookwindow.cpp:755
 // The widget dispatch (spells, schools, combat, adventure, previous, next,
 // cancel), real exit flag, mana-ok SpellMap re-subscript, and rollover
 // cache guard. dialogReturn is stored after the id, and a rollover cache
@@ -572,6 +579,7 @@ int TSpellbookWindow::convertID2HelpID(int id) const
 VA(0x0059d040, 0xBA0)
 DC_ADDRESS(0x14cecc, 0x3c2)
 MAC_ADDRESS(0x18cdb8, 0xaa0)  // anchor-callee: calls GotoPage/get_spell_description/GetManaCost/SetIconFrame, msg jump-table, ret 4; absorbs inlined DisplayNewSchool+convertID2HelpID;
+LOC(755, 279)
 int TSpellbookWindow::WindowHandler(message& msg)
 {
     DATA(0x00641da4) static const int tab_map[] = {0, 2, 3, 1, 4};
@@ -806,6 +814,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
 VA(0x0059dbe0, 0x84)
 DC_ADDRESS(0x14d290, 0x90)
 MAC_ADDRESS(0x18d858, 0xa8)
+LOC(1049, 19)
 bool TSpellbookWindow::TSpellbookEntry::operator<(const TSpellbookEntry& y) const
 {
     const TSpellTraits* traits = &akSpellTraits[Id];

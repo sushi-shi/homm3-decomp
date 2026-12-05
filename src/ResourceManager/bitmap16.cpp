@@ -12,8 +12,8 @@
 #include "pcx.h"
 
 // Convert using the low word of the biased double representation.
-// Original: ftol; bitmap16.cpp:59
 DC_ADDRESS(0x050a9c, 0x62)
+LOC(59, 5)
 static long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
@@ -29,6 +29,7 @@ VA_COMPGEN(0x0044e020, 0x21, SCALAR_DELETING_DTOR, Bitmap16Bit)
 VA(0x0044df70, 0xA3)
 DC_ADDRESS(0x050b00, 0x104)
 MAC_ADDRESS(0x05be20, 0xc4)
+LOC(71, 37)
 Bitmap16Bit::Bitmap16Bit(int w, int h)
     : resource(NULL, RType_null),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
@@ -46,6 +47,7 @@ Bitmap16Bit::Bitmap16Bit(int w, int h)
 VA(0x0044e050, 0xA5)
 DC_ADDRESS(0x050c04, 0x104)
 MAC_ADDRESS(0x05bee4, 0xc0)  // in-span, name/type base ctor + vftable 0x63b9c8
+LOC(117, 31)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
     : resource(name, RType_bitmap16),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2),
@@ -61,10 +63,10 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
         map = NULL;
 }
 
-// Original: Bitmap16Bit::Bitmap16Bit; bitmap16.cpp:152
 // Complete's 0x38-byte bitmap keeps the heap-buffer arm of DC's allocation
 // path; DDSURFACEDESC, BMCreateSurface and the locked-surface owner are absent.
 DC_ADDRESS(0x050d08, 0xfa)
+LOC(152, 30)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
                          const unsigned short* data, int size)
     : resource(name, RType_bitmap16),
@@ -77,8 +79,8 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
         memcpy(map, data, DataSize);
 }
 
-// Original: Bitmap16Bit::Bitmap16Bit; bitmap16.cpp:187
 DC_ADDRESS(0x050e04, 0xb8)
+LOC(187, 16)
 Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     : resource(name, RType_bitmap16),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
@@ -93,6 +95,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
 VA(0x0044e100, 0x29)
 DC_ADDRESS(0x050ebc, 0x76)
 MAC_ADDRESS(0x05bfa4, 0x7c)
+LOC(208, 13)
 Bitmap16Bit::~Bitmap16Bit()
 {
     if (map && !referenced)
@@ -103,6 +106,7 @@ Bitmap16Bit::~Bitmap16Bit()
 // the compiland's own Remap runs the surface through, all four inlined at
 // Remap's two arms.
 DC_ADDRESS(0x050f34, 0x2c)
+LOC(224, 6)
 unsigned long color1555to8888(unsigned short color)
 {
     return ((((((color & 0xffff8000) << 7 | (color & 0x7c00)) << 3)
@@ -113,6 +117,7 @@ unsigned long color1555to8888(unsigned short color)
 }
 
 DC_ADDRESS(0x050f60, 0x20)
+LOC(234, 5)
 unsigned long color0565to8888(unsigned short color)
 {
     return ((((color & 0xf800) << 3 | (color & 0x7e0)) << 2 | (color & 0x1f))
@@ -120,6 +125,7 @@ unsigned long color0565to8888(unsigned short color)
 }
 
 DC_ADDRESS(0x050f80, 0x2e)
+LOC(243, 7)
 unsigned short color8888to1555(unsigned long color)
 {
     return static_cast<unsigned short>(((color >> 9) & 0x7c00)
@@ -129,6 +135,7 @@ unsigned short color8888to1555(unsigned long color)
 }
 
 DC_ADDRESS(0x050fb0, 0x22)
+LOC(253, 6)
 unsigned short color8888to0565(unsigned long color)
 {
     return static_cast<unsigned short>(((color >> 8) & 0xf800)
@@ -138,6 +145,7 @@ unsigned short color8888to0565(unsigned long color)
 
 VA(0x0044e130, 0x110)
 DC_ADDRESS(0x050fd4, 0xa4)
+LOC(262, 28)
 void Bitmap16Bit::Remap(int old_green_bits)
 {
     if (old_green_bits == BITMAP_GREEN_BITS_565)
@@ -163,8 +171,8 @@ unsigned int Bitmap16Bit::getSize() const
     return sizeof(*this) + DataSize;
 }
 
-// Original: Bitmap16Bit::import; bitmap16.cpp:294
 DC_ADDRESS(0x051078, 0xda)
+LOC(294, 39)
 void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
 {
     clear();
@@ -182,6 +190,7 @@ void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
 VA(0x0044e250, 0x5D)
 DC_ADDRESS(0x051154, 0x44)
 MAC_ADDRESS(0x05c02c, 0x68)
+LOC(335, 19)
 void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
 {
     clear();
@@ -201,6 +210,7 @@ void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
 // guard.
 DC_ADDRESS(0x051198, 0x90)
 MAC_ADDRESS(0x05c094, 0x64)
+LOC(358, 25)
 void Bitmap16Bit::clear()
 {
     Width = 0;
@@ -215,8 +225,8 @@ void Bitmap16Bit::clear()
     }
 }
 
-// Original: Bitmap16Bit::importPCXFile; bitmap16.cpp:472
 DC_ADDRESS(0x051228, 0x150)
+LOC(472, 65)
 int Bitmap16Bit::importPCXFile(const char* filename)
 {
     PcxData pdat;
@@ -250,13 +260,13 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     return 0;
 }
 
-// E:\gamedcs\bitmap16.cpp:541
 // The draw/grab/rectangle family reads dimension and byte pitch through the
 // canonical Bitmap16.h getters (DC header lines 111-113); the source-call
 // spelling is inferred.
 VA(0x0044e2b0, 0x139)
 DC_ADDRESS(0x051378, 0xf0)
 MAC_ADDRESS(0x05c0f8, 0x158)  // MAC_ABSTRACTION_FROM(tokens1:172e459daefb,41.2791): canonical getPitch calls replace the two direct row-stride loads; Windows remains exact.
+LOC(541, 81)
 void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
                        unsigned short* dst, int dx, int dy, int dw,
                        int dh, int dpitch, bool alpha) const
@@ -311,10 +321,10 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\bitmap16.cpp:625
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)
+LOC(625, 50)
 void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
                        int sw, int sh, int spitch)
 {
@@ -351,7 +361,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
     }
 }
 
-// E:\gamedcs\bitmap16.cpp:679. FrameRect's sibling, and the same clipped
+// FrameRect's sibling, and the same clipped
 // rectangle walk with the interior filled instead of outlined. DC
 // bitmap16.cpp:699 advances the row cursor unconditionally, so a
 // bottom-edge rectangle with x > 0 leaves an unused out-of-range row
@@ -360,6 +370,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
 VA(0x0044e4c0, 0x7D)
 DC_ADDRESS(0x05150c, 0x70)
 MAC_ADDRESS(0x05c348, 0xec)  // anchor-caller(textWidget::Draw, FadeToBlack) + order-map(DC bitmap16.obj)
+LOC(679, 22)
 void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
 {
     if (w > GetWidth() - x)
@@ -378,13 +389,14 @@ void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
     }
 }
 
-// E:\gamedcs\bitmap16.cpp:705. The Dreamcast record proves the clipped
+// The Dreamcast record proves the clipped
 // width/height, one GetMap call, row loop, full top/bottom rows, and two
 // endpoint stores on interior rows; Pitch is a byte stride. The row step
 // also runs after the last row, forming end+x at the bottom edge.
 VA(0x0044e540, 0xA3)
 DC_ADDRESS(0x05157c, 0x98)
 MAC_ADDRESS(0x05c434, 0x11c)
+LOC(705, 32)
 void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
                             unsigned short color)
 {
@@ -409,13 +421,14 @@ void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
     }
 }
 
-// E:\gamedcs\bitmap16.cpp:742. Dreamcast proves the clipped rectangle, one
+// Dreamcast proves the clipped rectangle, one
 // GetMap expression, RGB shift-mask construction, and nested row/pixel
 // loops; Pitch is a byte stride. The row pointer advances after every row,
 // including the last.
 VA(0x0044E5F0, 0xA4)
 DC_ADDRESS(0x051614, 0x94)
 MAC_ADDRESS(0x05c550, 0x1a8)
+LOC(742, 28)
 void Bitmap16Bit::Darken(int x, int y, int w, int h)
 {
     if (w > GetWidth() - x)
@@ -444,7 +457,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
     }
 }
 
-// E:\gamedcs\bitmap16.cpp:778. The masked Darken overload: the same halve-
+// The masked Darken overload: the same halve-
 // and-mask pass as the plain one, applied only where the 8-bit companion
 // bitmap has a non-zero byte. The mask row stride is its WIDTH, not its
 // Pitch, while the starting row is still taken through Pitch. Dreamcast line
@@ -453,6 +466,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
 VA(0x0044e6a0, 0xE0)
 DC_ADDRESS(0x0516a8, 0xd4)
 MAC_ADDRESS(0x05c6f8, 0x10c)  // MAC_ABSTRACTION_FROM(tokens1:ad3fb507f76d,31.1644): canonical dimension/pitch getters replace the expanded field reads; Windows remains exact.
+LOC(778, 33)
 void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
                          int sx, int sy)
 {
@@ -490,6 +504,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
 VA(0x0044e780, 0x1BF)
 DC_ADDRESS(0x05177c, 0x246)
 MAC_ADDRESS(0x05c804, 0x1b0)
+LOC(815, 49)
 void Bitmap16Bit::Colorize(int x, int y, int width, int height,
                            unsigned short color)
 {
@@ -529,7 +544,7 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
     Colorize(x, y, width, height, hue, saturation);
 }
 
-// E:\gamedcs\bitmap16.cpp:873. The float Colorize, tail-called by the
+// The float Colorize, tail-called by the
 // 16-bit-colour overload above. Each pixel's three channels are prescaled to
 // a full 31-bit range by INT_MAX/mask, their maximum becomes the HSV value,
 // and the hue's sextant selects which of v/p/q/t each channel takes back.
@@ -539,6 +554,7 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
 VA(0x0044e940, 0x3B8)
 DC_ADDRESS(0x0519c4, 0x47c)
 MAC_ADDRESS(0x05c9b4, 0x328)  // anchor-caller(the 16-bit Colorize tail call) + order-map(DC bitmap16.obj)
+LOC(873, 58)
 void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
                            float saturation)
 {
@@ -622,8 +638,8 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
     }
 }
 
-// Original: Bitmap16Bit::Gray; bitmap16.cpp:934
 DC_ADDRESS(0x051e40, 0x148)
+LOC(934, 41)
 void Bitmap16Bit::Gray(int x, int y, int w, int h)
 {
     if (w > Width - x)
@@ -655,11 +671,11 @@ void Bitmap16Bit::Gray(int x, int y, int w, int h)
     }
 }
 
-// Original: Bitmap16Bit::GrabAndBlur; bitmap16.cpp:979
 // The recorded 1017..1103 interior path explicitly sums the four neighboring
 // pixels on each axis, excluding the center; 1109..1241 checks those same
 // sixteen samples individually at the image edges and divides by their count.
 DC_ADDRESS(0x051f88, 0x5e4)
+LOC(979, 274)
 void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)
 {
     int w = Width;

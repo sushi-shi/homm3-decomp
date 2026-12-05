@@ -83,6 +83,7 @@ public:
     virtual void onValueChanged();
 
     DC_ADDRESS(0x1285a8, 0x8)
+    LOC(104, 2)
     int get_maximum() const { return numStates; }
     // Dreamcast declares get_state after get_maximum and never calls it; no
     // native image has a body.

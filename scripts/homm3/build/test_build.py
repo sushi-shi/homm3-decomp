@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from homm3.build import build, configure, delink, normalize_objs
-from homm3.cleanliness import board
+from homm3.cleanliness import board, loc
 from homm3.verify import byte_accounting
 from homm3.core import inputs
 from homm3.core.nb11 import NB11Error
@@ -62,6 +62,9 @@ class BuildModeTest(unittest.TestCase):
             ("origins", source_ownership, "read_dc", []),
             ("banked", banked_rows, "run_gate", []),
             ("claims", verify_va_claims, "run_gate", []),
+            # The LOC gate reads the staged Dreamcast symbols, which these
+            # tests do not stage.
+            ("loc", loc, "run_gate", []),
             ("single_view", single_view, "run_gate", []),
             ("ownership", source_ownership, "run_gate", []),
             ("inventory", source_inventory, "run_gate", []),

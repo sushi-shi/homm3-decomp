@@ -26,6 +26,7 @@
 VA(0x0041c2f0, 0x192)
 DC_ADDRESS(0x02194c, 0xe0)
 MAC_ADDRESS(0x01cf84, 0x224)
+LOC(47, 38)
 void advManager::CheckCastSpell()
 {
     if (gpGame->GetCurrHeroId() == -1)
@@ -66,7 +67,6 @@ void advManager::CheckCastSpell()
     UpdBottomView(1, 1, 1);
 }
 
-// E:\gamedcs\advspells.cpp:93
 // The dispatcher, and the ONE place every adventure spell is charged from.
 // Ten ascending cases; four of the arms are Dreamcast handlers inlined here
 // because each has exactly this one call site. Each arm re-derives its own
@@ -76,6 +76,7 @@ void advManager::CheckCastSpell()
 VA(0x0041c490, 0x404)
 DC_ADDRESS(0x021a2c, 0x158)
 MAC_ADDRESS(0x01d1a8, 0x1bc)  // linkorder + anchor-callee hero::Fly / get_spell_level
+LOC(93, 70)
 void advManager::CastSpell(SpellID whichSpell)
 {
     hero* who = gpGame->GetCurrHero();
@@ -143,6 +144,7 @@ void advManager::CastSpell(SpellID whichSpell)
 VA(0x0041c8a0, 0x54D)
 DC_ADDRESS(0x021b84, 0x4d0)
 MAC_ADDRESS(0x01d364, 0x650)  // anchor-callee hero::find_summonable_boat + game::CreateBoat
+LOC(171, 149)
 void advManager::SummonBoat(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellSummonBoat];
@@ -245,10 +247,10 @@ void advManager::SummonBoat(TSkillMastery level)
     who->UseSpell(who->GetManaCost(eSpellSummonBoat));
 }
 
-// E:\gamedcs\advspells.cpp:328
 VA(0x0041cdf0, 0x29D)
 DC_ADDRESS(0x022054, 0x206)
 MAC_ADDRESS(0x01d9b4, 0x310)  // anchor-vtable TSkuttleBoatWindow ctor/dtor
+LOC(328, 61)
 void advManager::SkuttleBoat(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellScuttleBoat];
@@ -306,7 +308,6 @@ void advManager::SkuttleBoat(TSkillMastery level)
     who->UseSpell(who->GetManaCost(eSpellScuttleBoat));
 }
 
-// E:\gamedcs\advspells.cpp:397
 // The handler order SkuttleBoat / DimensionDoor / TownGate follows the
 // Dreamcast's own advspells.cpp line order. The four small DC handlers
 // between TownGate and TeleportTo (Identify, WaterWalk, Disguise, Flight)
@@ -317,6 +318,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 VA(0x0041d090, 0x2C6)
 DC_ADDRESS(0x02225c, 0x2b4)
 MAC_ADDRESS(0x01dcc4, 0x404)  // anchor-vtable TDimensionDoorWindow ctor/dtor + anchor-callee TeleportTo
+LOC(397, 80)
 void advManager::DimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionDoor];
@@ -404,6 +406,7 @@ void advManager::DimensionDoor(TSkillMastery level)
 VA(0x0041d360, 0x5C8)
 DC_ADDRESS(0x022510, 0x3d6)
 MAC_ADDRESS(0x01e0c8, 0x6c0)  // anchor-vtable TTownGateWindow ctor/dtor
+LOC(485, 112)
 void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellTownPortal];
@@ -498,11 +501,11 @@ void advManager::TownGate(TSkillMastery level)
     }
 }
 
-// E:\gamedcs\advspells.cpp:605
 // Visions. Raises the caster's own visions level, posts the confirmation
 // line and charges the mana; the sample runs across all of it.
 DC_ADDRESS(0x0228e8, 0xdc)
 MAC_ADDRESS(0x01e798, 0x138)
+LOC(605, 16)
 void advManager::Identify(TSkillMastery level)
 {
     hero* who = gpGame->GetCurrHero();
@@ -516,12 +519,12 @@ void advManager::Identify(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// E:\gamedcs\advspells.cpp:629
 // Water Walk. hero::CanWalkOnWater is the whole gate - already walking, or
 // wearing the boots (artifact 0x5a), and nothing happens; aboard a boat the
 // helper answers no and the spell runs.
 DC_ADDRESS(0x0229c4, 0x7a)
 MAC_ADDRESS(0x01e8d0, 0x128)
+LOC(629, 17)
 void advManager::WaterWalk(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
@@ -536,10 +539,10 @@ void advManager::WaterWalk(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// E:\gamedcs\advspells.cpp:654
 // Disguise. The shortest of the four: set the level, charge, wait.
 DC_ADDRESS(0x022a40, 0x5a)
 MAC_ADDRESS(0x01e9f8, 0xc8)
+LOC(654, 12)
 void advManager::Disguise(TSkillMastery level)
 {
     hero* who = gpGame->GetCurrHero();
@@ -549,13 +552,13 @@ void advManager::Disguise(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// E:\gamedcs\advspells.cpp:674
 // Fly. hero::IsFlying gates it exactly as CanWalkOnWater gates Water Walk,
 // but the boat case is not silent here - it gets its own refusal line, with
 // the boat bit re-read for that second test. hero::Fly charges the mana
 // itself.
 DC_ADDRESS(0x022a9c, 0xec)
 MAC_ADDRESS(0x01eac0, 0x160)
+LOC(674, 20)
 void advManager::Flight(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellFly];
@@ -584,6 +587,7 @@ void advManager::Flight(TSkillMastery level)
 VA(0x0041d930, 0x464)
 DC_ADDRESS(0x022b88, 0x45c)
 MAC_ADDRESS(0x01ec20, 0x4d4)
+LOC(703, 127)
 void advManager::TeleportTo(hero* who, type_point destination,
                             const char* sample_name,
                             bool bIsRemoteMove,

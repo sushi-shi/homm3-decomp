@@ -16,6 +16,7 @@
 VA(0x004916f0, 0x164)
 DC_ADDRESS(0x0827f8, 0x140)
 MAC_ADDRESS(0x0a2b94, 0x160)
+LOC(53, 19)
 TDimensionDoorWindow::TDimensionDoorWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                 BACKDROP)
@@ -39,6 +40,7 @@ VA_COMPGEN(0x00491860, 0x21, SCALAR_DELETING_DTOR, TDimensionDoorWindow)
 VA(0x00491890, 0x6B)
 DC_ADDRESS(0x082938, 0x68)
 MAC_ADDRESS(0x0a2cf4, 0xac)
+LOC(74, 6)
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -54,10 +56,10 @@ TDimensionDoorWindow::~TDimensionDoorWindow()
 // dimension-door passability mask, and it arms cursor 42 instead of 41.
 
 
-// E:\gamedcs\dimensiondoorwindow.cpp:100
 VA(0x00491900, 0x1B9)
 DC_ADDRESS(0x0829a0, 0x1e2)
 MAC_ADDRESS(0x0a2da0, 0x26c)  // vtable slot 9 + source order
+LOC(100, 102)
 int TDimensionDoorWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -145,10 +147,10 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
 // The twin of the skuttle-boat window's exit path: the two classes share
 // it verbatim.
 
-// E:\gamedcs\dimensiondoorwindow.cpp:208
 VA(0x00491ac0, 0x2C)
 DC_ADDRESS(0x082b84, 0x16)
 MAC_ADDRESS(0x0a300c, 0x2c)  // vtable slot 14 + source order
+LOC(208, 6)
 int TDimensionDoorWindow::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
@@ -160,6 +162,7 @@ int TDimensionDoorWindow::ExitDialog(message& msg)
 VA(0x00491af0, 0x164)
 DC_ADDRESS(0x082b9c, 0x114)
 MAC_ADDRESS(0x0a3038, 0x160)
+LOC(235, 16)
 TSkuttleBoatWindow::TSkuttleBoatWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                 BACKDROP)
@@ -183,6 +186,7 @@ VA_COMPGEN(0x00491c60, 0x21, SCALAR_DELETING_DTOR, TSkuttleBoatWindow)
 VA(0x00491c90, 0x6B)
 DC_ADDRESS(0x082cb0, 0x62)
 MAC_ADDRESS(0x0a3198, 0xac)
+LOC(254, 3)
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -191,11 +195,11 @@ TSkuttleBoatWindow::~TSkuttleBoatWindow()
     }
 }
 
-// E:\gamedcs\dimensiondoorwindow.cpp:280
 // DC uses the same exit-flag/common message tail, with no gotos.
 VA(0x00491d00, 0x1A9)
 DC_ADDRESS(0x082d14, 0x1bc)
 MAC_ADDRESS(0x0a3244, 0x248)  // vtable slot 9 + source order
+LOC(280, 109)
 int TSkuttleBoatWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
@@ -274,10 +278,10 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// E:\gamedcs\dimensiondoorwindow.cpp:395
 VA(0x00491eb0, 0x2c)
 DC_ADDRESS(0x082ed0, 0x1c)
 MAC_ADDRESS(0x0a348c, 0x2c)  // vtable slot 14 + source order
+LOC(395, 6)
 int TSkuttleBoatWindow::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;

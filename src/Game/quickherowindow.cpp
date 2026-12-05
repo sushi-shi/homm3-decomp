@@ -39,6 +39,7 @@
 VA(0x0052ead0, 0x8C8)
 DC_ADDRESS(0x1170bc, 0x6f8)
 MAC_ADDRESS(0x14a820, 0xc04)  // heroqvbk.pcx + vtable/allocation block
+LOC(37, 173)
 TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
                  SAVEBACK | DROP_SHADOW)
@@ -196,6 +197,7 @@ VA_COMPGEN(0x0052f3a0, 0x21, SCALAR_DELETING_DTOR, TQuickHeroWindow)
 VA(0x0052f3d0, 0x6B)
 DC_ADDRESS(0x1177b4, 0x62)
 MAC_ADDRESS(0x14b424, 0xac)
+LOC(214, 3)
 TQuickHeroWindow::~TQuickHeroWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -206,11 +208,11 @@ TQuickHeroWindow::~TQuickHeroWindow()
 
 VA_COMPGEN(0x0052f440, 0x47, BASIC_IOS_INIT, char)
 
-// Original: TQuickHeroWindow::QuickWindowWait; quickherowindow.cpp:221
 // Identical quick-window wrappers share one body. Mac retains this
 // ordinary wrapper; hero and townmgr call it.
 DC_ADDRESS(0x117818, 0x30)
 MAC_ADDRESS(0x14b4d0, 0x2c)
+LOC(221, 3)
 void TQuickHeroWindow::QuickWindowWait()
 {
     gpWindowManager->DoQuickView(this);

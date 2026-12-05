@@ -81,6 +81,7 @@ public:
     char name[13];
     VA(0x0055ac20, 0x20)
     DC_ADDRESS(0x122bd0, 0x28)
+    LOC(121, 1)
     TCacheMapKey(const char* n)
     {
         strncpy(name, n, 12);
@@ -275,6 +276,7 @@ VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 VA(0x005594b0, 0x40)
 DC_ADDRESS(0x122984, 0x72)
 MAC_ADDRESS(0x1521d0, 0x40)
+LOC(2397, 5)
 void ResourceManager::AddToCache(resource* r)
 {
     assert(*r->get_Name() != 0);
@@ -537,6 +539,7 @@ void reportMissingSpriteResource(const char* caller,
 VA(0x00559e30, 0x1E5)
 DC_ADDRESS(0x1213a0, 0x182)
 MAC_ADDRESS(0x1523fc, 0x1f4)
+LOC(158, 59)
 void ResourceManager::RemapGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCache.begin();
@@ -591,6 +594,7 @@ void ResourceManager::RemapGraphics()
 VA(0x0055a020, 0x221)
 DC_ADDRESS(0x121524, 0x216)
 MAC_ADDRESS(0x152700, 0x224)
+LOC(222, 61)
 void ResourceManager::SaturateGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCache.begin();
@@ -685,6 +689,7 @@ VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, int)
 VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
 MAC_ADDRESS(0x152924, 0x210)  // sole retail caller + two flags/error output
+LOC(298, 30)
 bool ResourceManager::Open(bool openSprites, bool openBitmaps, int* errorCode)
 {
     try {
@@ -747,6 +752,7 @@ bool ResourceManager::Open(bool openSprites, bool openBitmaps, int* errorCode)
 VA(0x0055a550, 0x67)
 DC_ADDRESS(0x121880, 0x1c)
 MAC_ADDRESS(0x152b9c, 0x60)
+LOC(338, 7)
 void ResourceManager::Close()
 {
     Expunge();
@@ -758,6 +764,7 @@ void ResourceManager::Close()
 VA(0x0055a5c0, 0xE2)
 DC_ADDRESS(0x12189c, 0x26)
 MAC_ADDRESS(0x152bfc, 0x3c)
+LOC(357, 7)
 void ResourceManager::SetPath(const char* path)
 {
 #if defined(HOMM3_TARGET_MAC)
@@ -772,6 +779,7 @@ void ResourceManager::SetPath(const char* path)
 VA(0x0055a6b0, 0xEF)
 DC_ADDRESS(0x1218c4, 0x168)
 MAC_ADDRESS(0x152c38, 0x16c)
+LOC(374, 54)
 void ResourceManager::SetPixelFormat(unsigned long red_mask,
                                      unsigned long green_mask,
                                      unsigned long blue_mask)
@@ -817,7 +825,7 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
     }
 }
 
-// E:\gamedcs\resourcemanager.cpp:438-535; Loki h3maped 0x0818e828 between
+// Loki h3maped 0x0818e828 between
 // SetPixelFormat and GetBitmap816, as here. Nothing calls it, so /OPT:REF
 // drops it from every Complete image, but it is the one reference to
 // TGenericResource: the editors' Libraries archive loads genericresource
@@ -827,6 +835,7 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 // for that archive, as in loadText. Loki's loose-file branch is dead (its
 // FILE pointer and flag are never set) and is not written.
 DC_ADDRESS(0x121a2c, 0x9c)
+LOC(438, 98)
 TGenericResource* ResourceManager::GetResource(const char* name)
 {
     TGenericResource* result = static_cast<TGenericResource*>(GetFromCache(name));
@@ -868,6 +877,7 @@ VA_COMPGEN(0x0055a7d0, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0055a800, 0x41F)
 DC_ADDRESS(0x121ac8, 0x194)
 MAC_ADDRESS(0x152df8, 0x1d0)  // bitmapBorder::SetImage loader;
+LOC(729, 77)
 Bitmap816* ResourceManager::GetBitmap816(const char* name)
 {
     Bitmap816* cached = static_cast<Bitmap816*>(GetFromCache(name));
@@ -985,6 +995,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 }
 
 DC_ADDRESS(0x122bf8, 0x1c)
+LOC(126, 2)
 bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) const
 {
     return stricmp(name, y.name) < 0;
@@ -1139,6 +1150,7 @@ TPalette16* ResourceManager::loadPalette(const char* name)
 VA(0x0055b3e0, 0x8A)
 DC_ADDRESS(0x121d90, 0x138)
 MAC_ADDRESS(0x1533e0, 0x54)  // dc public GetPalette + retail getter family
+LOC(1027, 97)
 TPalette16* ResourceManager::GetPalette(const char* name)
 {
     TPalette16* cached = static_cast<TPalette16*>(GetFromCache(name));
@@ -1177,6 +1189,7 @@ TPalette24* ResourceManager::loadPalette24Data(const char* name,
 VA(0x0055b470, 0x2D1)
 DC_ADDRESS(0x121ec8, 0xe4)
 MAC_ADDRESS(0x1534dc, 0x84)  // dc/hd public identity + retail palette-file shape
+LOC(1133, 75)
 TPalette24* ResourceManager::GetPalette24(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
@@ -1309,6 +1322,7 @@ font* ResourceManager::loadFont(const char* name)
 VA(0x0055bb00, 0x8A)
 DC_ADDRESS(0x121fac, 0xe0)
 MAC_ADDRESS(0x153944, 0x54)
+LOC(1221, 125)
 font* ResourceManager::GetFont(const char* name)
 {
     font* cached = static_cast<font*>(GetFromCache(name));
@@ -1379,6 +1393,7 @@ TTextResource* ResourceManager::loadText(const char* name)
 VA(0x0055bdd0, 0x8A)
 DC_ADDRESS(0x12208c, 0xd8)
 MAC_ADDRESS(0x153ad8, 0x54)
+LOC(1356, 95)
 TTextResource* ResourceManager::GetText(const char* name)
 {
     TTextResource* cached = static_cast<TTextResource*>(GetFromCache(name));
@@ -1446,6 +1461,7 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
 VA(0x0055c0a0, 0x8A)
 DC_ADDRESS(0x122164, 0x98)
 MAC_ADDRESS(0x153c6c, 0x54)
+LOC(1461, 96)
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 {
     TSpreadsheetResource* cached = static_cast<TSpreadsheetResource*>(GetFromCache(name));
@@ -1458,9 +1474,9 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
     return loaded;
 }
 
-// Original: ResourceManager::Expunge; resourcemanager.cpp:2359
 DC_ADDRESS(0x1228ac, 0x7c)
 MAC_ADDRESS(0x154748, 0x7c)
+LOC(2359, 10)
 void ResourceManager::Expunge()
 {
     TCacheMap::iterator position = g_resourceCache.begin();
@@ -1481,6 +1497,7 @@ void ResourceManager::Expunge()
 // test, resource extraction and AddRef; inlined in the getters.
 DC_ADDRESS(0x122928, 0x5c)
 MAC_ADDRESS(0x152194, 0x3c)
+LOC(2377, 17)
 resource* ResourceManager::GetFromCache(const char* name)
 {
     TCacheMap::iterator found = g_resourceCache.find(name);
@@ -1491,9 +1508,9 @@ resource* ResourceManager::GetFromCache(const char* name)
     return value;
 }
 
-// Original: ResourceManager::Report; resourcemanager.cpp:2404
 // Optimized release hook: the executable body is only return true.
 DC_ADDRESS(0x1229f8, 0x68)
+LOC(2404, 18)
 unsigned char ResourceManager::Report(const char* filename)
 {
     return 1;
@@ -1508,6 +1525,7 @@ bool GetSoundFile(const char* localName, std::auto_ptr<char>& data, int* size);
 VA(0x0055c130, 0x28F)
 DC_ADDRESS(0x1221fc, 0xe4)
 MAC_ADDRESS(0x153cc0, 0x144)  // dc GetSoundFile + caller/record layout
+LOC(1566, 37)
 bool ResourceManager::GetSoundFile(const char* localName,
                                    std::auto_ptr<char>& data,
                                    int* size)
@@ -1604,6 +1622,7 @@ sample* ResourceManager::loadSample(const char* name)
 VA(0x0055c720, 0x8A)
 DC_ADDRESS(0x1222e0, 0x40)
 MAC_ADDRESS(0x153f78, 0x54)
+LOC(1606, 86)
 sample* ResourceManager::GetSample(const char* name)
 {
     sample* cached = static_cast<sample*>(GetFromCache(name));
@@ -1616,12 +1635,12 @@ sample* ResourceManager::GetSample(const char* name)
     return loaded;
 }
 
-// Original: addPal16; csprite.cpp:978
 // Complete moved DEF parsing from CSprite::SpriteDataReload into getSprite,
 // which inlines this body (deleting the old palette and constructing from
 // the new value); the inline keyword is a source-model inference.
 // Complete's palette copy interface takes a pointer, where DC takes a ref.
 DC_ADDRESS(0x073b64, 0x48)
+LOC(978, 7)  // csprite.cpp
 inline void addPal16(CSprite* sprite, const TPalette16* pal)
 {
     if (sprite->p)
@@ -1629,8 +1648,8 @@ inline void addPal16(CSprite* sprite, const TPalette16* pal)
     sprite->p = new TPalette16(pal);
 }
 
-// Original: addPal24; csprite.cpp:986
 DC_ADDRESS(0x073bac, 0x48)
+LOC(986, 9)  // csprite.cpp
 inline void addPal24(CSprite* sprite, const TPalette24* pal)
 {
     if (sprite->p24)
@@ -1661,6 +1680,7 @@ VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
 MAC_ADDRESS(0x153fcc, 0x618)  // anchor-caller/body records; wall
+LOC(1888, 182)
 CSprite* ResourceManager::GetSprite(const char* name)
 {
     CSprite* sprite = static_cast<CSprite*>(GetFromCache(name));
@@ -1855,6 +1875,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
 VA(0x0055cf00, 0x4B)
 DC_ADDRESS(0x122434, 0x4e)
 MAC_ADDRESS(0x1545e4, 0x7c)
+LOC(2080, 12)
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
 {
     Bitmap816* source = GetBitmap816(resName);
@@ -1872,6 +1893,7 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
 VA(0x0055cf50, 0x83)
 DC_ADDRESS(0x122484, 0x16)
 MAC_ADDRESS(0x154660, 0x20)
+LOC(2110, 2)
 LODFile* ResourceManager::PointToSpriteResource(const char* name)
 {
     return findSpriteResource(name);
@@ -1880,6 +1902,7 @@ LODFile* ResourceManager::PointToSpriteResource(const char* name)
 VA(0x0055cfe0, 0x83)
 DC_ADDRESS(0x1224b4, 0x16)
 MAC_ADDRESS(0x154680, 0x20)  // bitmap-field twin of PointToSpriteResource
+LOC(2120, 2)
 LODFile* ResourceManager::PointToBitmapResource(const char* name)
 {
     return findBitmapResource(name);
@@ -1891,6 +1914,7 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 VA(0x0055d070, 0x5C)
 DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration
+LOC(2130, 2)
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
     const int* archive = g_resourceArchiveContexts[g_installedGameContext].m_bitmaps.m_indices;
@@ -1906,6 +1930,7 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
 VA(0x0055d0d0, 0x11)
 DC_ADDRESS(0x1224cc, 0x18)
 MAC_ADDRESS(0x154728, 0x20)  // caller-family merge + explicit LOD receiver/ret 4
+LOC(2125, 2)
 int ResourceManager::ReadFromBitmapResource(LODFile* resource, void* data,
                                              int numBytes)
 {

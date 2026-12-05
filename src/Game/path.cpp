@@ -9,6 +9,7 @@
 VA(0x005239d0, 0x96)
 DC_ADDRESS(0x10c918, 0x8a)
 MAC_ADDRESS(0x13cd64, 0xe8)
+LOC(30, 13)
 int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlimited, unsigned char bLiteralTarget)
 {
     if (!combatManager::ValidHex(fpTargetCellIndex))
@@ -29,6 +30,7 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlim
 VA(0x00523a70, 0xA8)
 DC_ADDRESS(0x10c9a4, 0x48)
 MAC_ADDRESS(0x13ce4c, 0x9c)
+LOC(51, 9)
 bool army::ValidPath(int destIndex, bool bLiteralTest)
 {
     if (!combatManager::ValidHex(destIndex))
@@ -42,6 +44,7 @@ bool army::ValidPath(int destIndex, bool bLiteralTest)
 VA(0x00523b20, 0x89)
 DC_ADDRESS(0x10c9ec, 0x7e)
 MAC_ADDRESS(0x13cee8, 0xa8)
+LOC(97, 16)
 unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
     int testCellIndex;
@@ -61,6 +64,7 @@ unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetInde
 VA(0x00523bb0, 0x1DF)
 DC_ADDRESS(0x10ca6c, 0x18a)
 MAC_ADDRESS(0x13cf90, 0x240)
+LOC(159, 65)
 int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIndex, int* testCellIndex) const
 {
     if (!combatManager::ValidHex(currIndex))
@@ -118,6 +122,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
 VA(0x00523d90, 0x57)
 DC_ADDRESS(0x10cbf8, 0x88)
 MAC_ADDRESS(0x13d1d0, 0x90)
+LOC(238, 14)
 int army::GetAdjacentCellIndex(int currIndex, int direction) const
 {
     if (!combatManager::ValidHex(currIndex))
@@ -134,6 +139,7 @@ int army::GetAdjacentCellIndex(int currIndex, int direction) const
 VA(0x00523df0, 0x86)
 DC_ADDRESS(0x10cc80, 0x5a)
 MAC_ADDRESS(0x13d260, 0x8c)
+LOC(259, 16)
 long army::get_adjacent_hex(long hex, long direction) const
 {
     // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
@@ -154,6 +160,7 @@ long army::get_adjacent_hex(long hex, long direction) const
 VA(0x00523e80, 0x3B)
 DC_ADDRESS(0x10ccdc, 0x4c)
 MAC_ADDRESS(0x13d2ec, 0x68)
+LOC(278, 14)
 int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
 {
     if (!combatManager::ValidHex(currIndex))
@@ -168,6 +175,7 @@ int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
 VA(0x00523ec0, 0x1F)
 DC_ADDRESS(0x10cd28, 0x28)
 MAC_ADDRESS(0x13d354, 0x40)
+LOC(469, 7)
 int OppositeDirection(int direction)
 {
     if (direction < COMBAT_DIRECTION_COUNT)
@@ -176,12 +184,12 @@ int OppositeDirection(int direction)
                ? COMBAT_DIRECTION_WIDE_LOWER : COMBAT_DIRECTION_WIDE_UPPER;
 }
 
-// Original: army::GetBestDirection; path.cpp:480
 // The blocked-direction mask is searched in a source-proven priority order:
 // vertical targets distinguish odd/even staggered rows, then diagonal and
 // horizontal targets prefer the nearest heading. No retained Complete RVA or
 // fabricated caller is assigned to this ordinary legacy member.
 DC_ADDRESS(0x10cd50, 0x4a8)
+LOC(480, 239)
 int army::GetBestDirection(int currIndex, int destIndex, int currMask)
 {
     if (!combatManager::ValidHex(currIndex)

@@ -164,6 +164,7 @@ DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] 
 VA(0x0059e900, 0x34F)
 DC_ADDRESS(0x14ea14, 0x2a8)
 MAC_ADDRESS(0x18ef48, 0x368)  // anchor-callee DoCommand's spell-book case and ProcessCombatMsg call it with `this` only and forward the result to InitiateSpell; anchor-callee TSpellbookWindow's ctor/DoModal/dtor triple; the row ends exactly where the claimed InitiateSpell begins, dc-order spells.cpp:97
+LOC(97, 69)
 int combatManager::ViewSpells() const
 {
     int i;
@@ -256,6 +257,7 @@ int combatManager::ViewSpells() const
 VA(0x0059f8a0, 0x293)
 DC_ADDRESS(0x152240, 0x242)
 MAC_ADDRESS(0x18f2b0, 0x288)  // retail caller+CFG role
+LOC(2061, 67)
 static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
 {
     std::vector<army*> targets;
@@ -342,6 +344,7 @@ static int updateSpellTargetFromMouse()
 VA(0x0059ec50, 0xAA8)
 DC_ADDRESS(0x14ecbc, 0x85e)
 MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
+LOC(176, 335)
 void combatManager::InitiateSpell(ESpellId spellToCast, int creatureSpell)
 {
     if (bSpellsCast[currControl] && !DebugNoSpellLimit)
@@ -659,6 +662,7 @@ static int updateSpellTarget(long hex)
 VA(0x0059fb40, 0x182)
 DC_ADDRESS(0x14f51c, 0x18e)
 MAC_ADDRESS(0x190164, 0x1f4)
+LOC(517, 47)
 bool combatManager::check_landmine(long hex, army* current_army,
                                       bool is_walking)
 {
@@ -712,6 +716,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
 VA(0x0059fcd0, 0x10E)
 DC_ADDRESS(0x14f6ac, 0x12e)
 MAC_ADDRESS(0x190358, 0x170)
+LOC(570, 34)
 bool combatManager::check_fire_wall(long hex, army* current_army,
                                       bool is_walking)
 {
@@ -806,6 +811,7 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 VA(0x0059fe30, 0x2A4F)
 DC_ADDRESS(0x14f7dc, 0x2366)
 MAC_ADDRESS(0x190540, 0x29f4)  // retail largest-unadmitted row
+LOC(616, 1184)
 void combatManager::CastSpell(SpellID spellId, int targetIndex,
                               int isMonsterSpell,
                               int secondaryIndex, TSkillMastery monsterSkill,
@@ -1845,6 +1851,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 VA(0x005a2880, 0x3D5)
 DC_ADDRESS(0x151b44, 0x310)
 MAC_ADDRESS(0x192f34, 0x304)
+LOC(1807, 40)
 std::string combatManager::get_failure_reason(ESpellId spell, const char* msg,
                                               long hex)
 {
@@ -1892,6 +1899,7 @@ std::string combatManager::get_failure_reason(ESpellId spell, const char* msg,
 VA(0x005a2c60, 0x9B)
 DC_ADDRESS(0x151e54, 0x40)
 MAC_ADDRESS(0x193238, 0x70)
+LOC(1852, 3)
 void combatManager::display_failure_reason(ESpellId spell, const char* msg,
                                            long hex)
 {
@@ -1911,6 +1919,7 @@ void combatManager::display_failure_reason(ESpellId spell, const char* msg,
 VA(0x005a2d00, 0x184)
 DC_ADDRESS(0x151e94, 0x1c6)
 MAC_ADDRESS(0x1932a8, 0x238)
+LOC(1862, 90)
 static int handle_sacrifice_beneficiary(message& msg)
 {
     DATA(0x0068831c) static long last_index = -1;
@@ -1968,6 +1977,7 @@ static int handle_sacrifice_beneficiary(message& msg)
 VA(0x005a2e90, 0x1D4)
 DC_ADDRESS(0x15205c, 0x1e2)
 MAC_ADDRESS(0x1934e0, 0x270)
+LOC(1961, 94)
 static int HandleCastSacrifice(message& msg)
 {
     DATA(0x00688320) static long last_index = -1;
@@ -2024,11 +2034,11 @@ static int HandleCastSacrifice(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// E:\gamedcs\spells.cpp:2133
 // Inlined at both of its Complete call sites (the two exit arms of
 // HandleCastSpell).
 DC_ADDRESS(0x152484, 0xd4)
 MAC_ADDRESS(0x193750, 0x90)
+LOC(2133, 15)
 static void clear_area_highlights()
 {
     for (int side = 0; side < combatManager::NUM_SIDES; side++) {
@@ -2044,6 +2054,7 @@ static void clear_area_highlights()
 VA(0x005a3070, 0x1D8)
 DC_ADDRESS(0x152558, 0x262)
 MAC_ADDRESS(0x1937e0, 0x148)
+LOC(2159, 98)
 static int HandleCastSpell(message& msg)
 {
     DATA(0x00688324) static long indexToCastOn = -1;
@@ -2080,7 +2091,6 @@ static int HandleCastSpell(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// E:\gamedcs\spells.cpp:2266
 // THE WALL CASTS (Force Field / Fire Wall). The spell comes from the pending
 // order's giNextActionExtra; a valid hex draws the wall's own hexes on the
 // mouse grid behind the "Show Combat Mouse Hex" preference, and Force Field
@@ -2092,6 +2102,7 @@ static int HandleCastSpell(message& msg)
 VA(0x005a3250, 0x31C)
 DC_ADDRESS(0x1527bc, 0x258)
 MAC_ADDRESS(0x193928, 0x2a8)  // retail order+handler call
+LOC(2266, 91)
 static int HandleCastWallSpell(message& msg)
 {
     DATA(0x00688328) static long indexToCastOn = -1;
@@ -2160,6 +2171,7 @@ static int HandleCastWallSpell(message& msg)
 VA(0x005a3570, 0x184)
 DC_ADDRESS(0x152a14, 0x166)
 MAC_ADDRESS(0x193bd0, 0x228)
+LOC(2367, 90)
 static int HandleCastTeleport(message& msg)
 {
     DATA(0x0068832c) static long army_hex = -1;
@@ -2217,6 +2229,7 @@ static int HandleCastTeleport(message& msg)
 VA(0x005a3700, 0xC3)
 DC_ADDRESS(0x152b7c, 0x102)
 MAC_ADDRESS(0x193df8, 0x114)
+LOC(2463, 24)
 bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
 {
     int oldHex = this_army->gridIndex;
@@ -2248,6 +2261,7 @@ bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
 VA(0x005a37d0, 0x17C)
 DC_ADDRESS(0x152c80, 0x16c)
 MAC_ADDRESS(0x193f0c, 0x214)
+LOC(2497, 94)
 static int HandleGetTeleportDestination(message& msg)
 {
     DATA(0x00688334) static long destination_hex = -1;
@@ -2309,6 +2323,7 @@ static int HandleGetTeleportDestination(message& msg)
 VA(0x005a3950, 0x68)
 DC_ADDRESS(0x152dec, 0xee)
 MAC_ADDRESS(0x194120, 0xd8)
+LOC(2604, 30)
 army* combatManager::find_spell_target(ESpellId spell, long side, long hex,
                                      bool firstTarget,
                                      long creatureSpell)
@@ -2336,7 +2351,6 @@ army* combatManager::find_spell_target(ESpellId spell, long side, long hex,
     return target;
 }
 
-// E:\gamedcs\spells.cpp:2645
 // "Could this spell be aimed at this cell": three independent rules over
 // one shared pair of exits.
 // - The stack-targeting family (flag bits 4/5/6 and 17, the spells that
@@ -2371,6 +2385,7 @@ army* combatManager::find_spell_target(ESpellId spell, long side, long hex,
 VA(0x005a39c0, 0x2B4)
 DC_ADDRESS(0x152edc, 0x228)
 MAC_ADDRESS(0x1941f8, 0x3a4)  // order-map+arity
+LOC(2645, 107)
 bool combatManager::ValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
                                      int targetIndex,
                                      int castingSide,
@@ -2435,6 +2450,7 @@ bool combatManager::ValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
 VA(0x005a3c80, 0x3A)
 DC_ADDRESS(0x153104, 0x54)
 MAC_ADDRESS(0x19459c, 0x3c)
+LOC(2768, 3)
 bool combatManager::ValidSpellTargetArmy(SpellID spellId,
                                          int castingSide,
                                          const army* targetArmy,
@@ -2449,6 +2465,7 @@ bool combatManager::ValidSpellTargetArmy(SpellID spellId,
 VA(0x005a3cc0, 0x175)
 DC_ADDRESS(0x153158, 0x1a0)
 MAC_ADDRESS(0x1945d8, 0x1b0)
+LOC(2781, 77)
 army* combatManager::find_resurrection_target(int side, int hex,
                                               long creatureSpell)
 {
@@ -2503,6 +2520,7 @@ army* combatManager::find_resurrection_target(int side, int hex,
 VA(0x005a3e40, 0x10D)
 DC_ADDRESS(0x1532f8, 0x108)
 MAC_ADDRESS(0x194788, 0x100)
+LOC(2866, 51)
 army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int targetIndex)
 {
     if (!ValidHex(targetIndex))
@@ -2539,6 +2557,7 @@ army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int target
 VA(0x005a3f50, 0x171)
 DC_ADDRESS(0x153400, 0x180)
 MAC_ADDRESS(0x194888, 0x1ac)
+LOC(2926, 82)
 army* combatManager::find_animate_dead_target(int iArmyGroup, int targetIndex)
 {
     if (!ValidHex(targetIndex))
@@ -2589,6 +2608,7 @@ army* combatManager::find_animate_dead_target(int iArmyGroup, int targetIndex)
 VA(0x005a40d0, 0x9B)
 DC_ADDRESS(0x153580, 0xb8)
 MAC_ADDRESS(0x194a34, 0x114)
+LOC(3078, 18)
 bool combatManager::HasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
                                         int castingSide,
                                         bool firstTarget,
@@ -2608,9 +2628,9 @@ bool combatManager::HasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
 }
 
 // The full CodeView class field lists mark these methods static.
-// E:\gamedcs\spells.cpp:3103
 DC_ADDRESS(0x153638, 0x54)
 MAC_ADDRESS(0x194b48, 0x64)
+LOC(3103, 12)
 tagPOINT combatManager::hex_to_point(long hex)
 {
     long col = GridX(hex);
@@ -2621,9 +2641,9 @@ tagPOINT combatManager::hex_to_point(long hex)
     return point;
 }
 
-// E:\gamedcs\spells.cpp:3121
 DC_ADDRESS(0x15368c, 0x48)
 MAC_ADDRESS(0x194bac, 0x5c)
+LOC(3121, 10)
 long combatManager::point_to_hex(tagPOINT point)
 {
     long col = (point.x + point.y + 1) / 2;
@@ -2634,9 +2654,9 @@ long combatManager::point_to_hex(tagPOINT point)
     return -1;
 }
 
-// E:\gamedcs\spells.cpp:3138
 DC_ADDRESS(0x1536d4, 0x60)
 MAC_ADDRESS(0x194c08, 0xd0)
+LOC(3138, 13)
 long combatManager::get_distance(tagPOINT start, tagPOINT stop)
 {
     long dx = stop.x - start.x;
@@ -2653,6 +2673,7 @@ long combatManager::get_distance(tagPOINT start, tagPOINT stop)
 VA(0x005a4170, 0x2B4)
 DC_ADDRESS(0x153734, 0xa4)
 MAC_ADDRESS(0x194cd8, 0x170)
+LOC(3159, 18)
 void combatManager::mark_area_effect(long target_hex, long radius,
                                      unsigned char include_center,
                                      std::vector<long>& result)
@@ -2679,6 +2700,7 @@ void combatManager::mark_area_effect(long target_hex, long radius,
 VA(0x005a4430, 0x2B8)
 DC_ADDRESS(0x1537d8, 0xac)
 MAC_ADDRESS(0x194e48, 0x184)
+LOC(3185, 21)
 void combatManager::mark_berserk_area_effect(long hex, long mastery,
                                              std::vector<long>& hexes)
 {
@@ -2701,13 +2723,13 @@ void combatManager::mark_berserk_area_effect(long hex, long mastery,
     }
 }
 
-// E:\gamedcs\spells.cpp:3214
 // The wall's own hex list: the target row, the row above (side-shifted
 // by the hex grid's odd/even stagger) and, from Advanced mastery, the
 // row above that. Inlined into HandleCastWallSpell, its only caller;
 // GetSpellWallHex is inlined inside it in turn.
 DC_ADDRESS(0x153884, 0x80)
 MAC_ADDRESS(0x194fcc, 0xdc)
+LOC(3214, 5)
 void combatManager::mark_wall_area_effect(long target_hex,
                                           TSkillMastery mastery,
                                           std::vector<long>& result)
@@ -2726,6 +2748,7 @@ void combatManager::mark_wall_area_effect(long target_hex,
 VA(0x005a46f0, 0x113)
 DC_ADDRESS(0x153904, 0xf8)
 MAC_ADDRESS(0x1950a8, 0x190)
+LOC(3227, 33)
 void combatManager::mark_area_effect(long target_hex, long radius,
                                          unsigned char include_center,
                                          std::vector<army*>& result)
@@ -2752,6 +2775,7 @@ void combatManager::mark_area_effect(long target_hex, long radius,
 VA(0x005a4810, 0x10F)
 DC_ADDRESS(0x1539fc, 0xee)
 MAC_ADDRESS(0x195238, 0x188)
+LOC(3265, 33)
 void combatManager::mark_berserk_area_effect(long hex, long mastery,
                                              std::vector<army*>& targets)
 {
@@ -2777,6 +2801,7 @@ void combatManager::mark_berserk_area_effect(long hex, long mastery,
 VA(0x005a4920, 0x42)
 DC_ADDRESS(0x153aec, 0x72)
 MAC_ADDRESS(0x1953c0, 0x64)
+LOC(3303, 13)
 void combatManager::mark_area_effect(SpellID spell, long hex, long mastery,
                                      std::vector<army*>& targets)
 {
@@ -2819,6 +2844,7 @@ void combatManager::mark_area_effect(SpellID spell, long hex, long mastery,
 VA(0x005a4970, 0x249)
 DC_ADDRESS(0x153b60, 0x1cc)
 MAC_ADDRESS(0x195424, 0x21c)  // order-map+arity
+LOC(3324, 56)
 void combatManager::AreaEffect(long targetCell, SpellID spellType,
                                long mastery, long power)
 {
@@ -2895,6 +2921,7 @@ void combatManager::AreaEffect(long targetCell, SpellID spellType,
 VA(0x005a4bc0, 0x699)
 DC_ADDRESS(0x153d2c, 0x588)
 MAC_ADDRESS(0x195640, 0x6e0)  // order-map+arity
+LOC(3389, 168)
 void combatManager::Armageddon(int level, int power)
 {
     const TSpellTraits& spellTraits = akSpellTraits[eSpellArmageddon];
@@ -3031,7 +3058,6 @@ void combatManager::Armageddon(int level, int power)
     checkRebirth();
 }
 
-// E:\gamedcs\spells.cpp:3572
 // Mac retains the same five direct calls as this source (abs twice, sqrt,
 // atan2, random). Windows differs first in the FPU spill order for the
 // progress fraction; naming its numerator and denominator, or naming only
@@ -3046,6 +3072,7 @@ void combatManager::Armageddon(int level, int power)
 VA(0x005a5260, 0x1DC)
 DC_ADDRESS(0x1542b4, 0x3ca)
 MAC_ADDRESS(0x195d20, 0x348)  // order-map+arity
+LOC(3572, 80)
 void combatManager::ResetBoltAngle(SBolt* psBolt)
 {
     float wobble = 0;
@@ -3136,6 +3163,7 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
 VA(0x005a5440, 0x64C)
 DC_ADDRESS(0x154680, 0x440)
 MAC_ADDRESS(0x196068, 0x51c)
+LOC(3702, 140)
 void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 {
     int useThicknessStopOffset;
@@ -3306,6 +3334,7 @@ unsigned char g_boltSpectrumColors[15][3] = {
 VA(0x005a5a90, 0x183)
 DC_ADDRESS(0x154ac0, 0x190)
 MAC_ADDRESS(0x196584, 0x210)
+LOC(3864, 51)
 void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
                             int iDestX, int iDestY, int iSplitFrequency,
                             int iStartThickness, int iEndThickness,
@@ -3382,6 +3411,7 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
 VA(0x005a5c20, 0x5C2)
 DC_ADDRESS(0x154c50, 0x82c)
 MAC_ADDRESS(0x196794, 0x80c)
+LOC(3940, 254)
 void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
                            int iDestX, int iDestY, int iSplitFrequency,
                            int iMaxSplitLength, int iStartThickness,
@@ -3587,6 +3617,7 @@ done:
 VA(0x005a61f0, 0x163)
 DC_ADDRESS(0x15547c, 0x1e8)
 MAC_ADDRESS(0x196fa0, 0x198)
+LOC(4202, 44)
 int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
                                                 int bUseSRandom)
 {
@@ -3657,6 +3688,7 @@ const int g_earthquakeImpactFrame = 5;
 VA(0x005a6360, 0x34A)
 DC_ADDRESS(0x155664, 0x3a4)
 MAC_ADDRESS(0x197138, 0x46c)  // order-map+arity
+LOC(4255, 124)
 void combatManager::ChainLightning(int index, int level, int power)
 {
     // How many stacks Chain Lightning reaches, by mastery (Dreamcast's local
@@ -3736,6 +3768,7 @@ void combatManager::ChainLightning(int index, int level, int power)
 VA(0x005a66b0, 0x14)
 DC_ADDRESS(0x155a08, 0x18)
 MAC_ADDRESS(0x1975a4, 0x28)
+LOC(4387, 3)
 void combatManager::ClearEffects()
 {
     memset(ArmyEffected, 0, sizeof(ArmyEffected));
@@ -3749,6 +3782,7 @@ void combatManager::ClearEffects()
 VA(0x005a66d0, 0xE5)
 DC_ADDRESS(0x155a20, 0x108)
 MAC_ADDRESS(0x1975cc, 0xec)
+LOC(4399, 16)
 void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell,
                                           TSkillMastery level, long power,
                                           long castingSide,
@@ -3806,6 +3840,7 @@ void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell
 VA(0x005a67c0, 0x4AC)
 DC_ADDRESS(0x155b28, 0x3e2)
 MAC_ADDRESS(0x1976b8, 0x588)  // order-map+arity
+LOC(4424, 143)
 void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES],
                                   int spellEffect, bool bShowWince)
 {
@@ -3907,6 +3942,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
 VA(0x005a6c70, 0x405)
 DC_ADDRESS(0x155f0c, 0x370)
 MAC_ADDRESS(0x197c40, 0x4c4)
+LOC(4576, 122)
 void combatManager::MirrorImage(int targetIndex, int level)
 {
     if (!ValidHex(targetIndex))
@@ -4018,6 +4054,7 @@ void combatManager::MirrorImage(int targetIndex, int level)
 VA(0x005a7080, 0x29A)
 DC_ADDRESS(0x15627c, 0x248)
 MAC_ADDRESS(0x198104, 0x2d8)  // order-map+arity
+LOC(4705, 53)
 void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                                     int iSpellPower, int level)
 {
@@ -4073,6 +4110,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
 VA(0x005a7320, 0x68)
 DC_ADDRESS(0x1565e4, 0xa8)
 MAC_ADDRESS(0x1983dc, 0x90)
+LOC(4815, 18)
 void combatManager::remove_corpse(hexcell& hex, long group, long index)
 {
     int i;
@@ -4090,10 +4128,10 @@ void combatManager::remove_corpse(hexcell& hex, long group, long index)
     hex.iBodiesInHex--;
 }
 
-// Original: combatManager::remove_corpse; spells.cpp:4838
 // Inlined in both resurrection paths.
 DC_ADDRESS(0x15668c, 0x6a)
 MAC_ADDRESS(0x19846c, 0x80)
+LOC(4838, 6)
 void combatManager::remove_corpse(army* corpse)
 {
     remove_corpse(cell[corpse->gridIndex], corpse->group,
@@ -4110,6 +4148,7 @@ void combatManager::remove_corpse(army* corpse)
 VA(0x005a7390, 0x1CB)
 DC_ADDRESS(0x1566f8, 0x148)
 MAC_ADDRESS(0x1984ec, 0x200)
+LOC(4850, 31)
 void combatManager::demonic_resurrection(const army* caster, army* target)
 {
     SAMPLE2 sound;
@@ -4166,6 +4205,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 VA(0x005a7560, 0x32F)
 DC_ADDRESS(0x156840, 0x228)
 MAC_ADDRESS(0x1986ec, 0x3b4)  // order-map+arity
+LOC(4888, 87)
 void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
                               bool temporary)
 {
@@ -4237,12 +4277,12 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
     DrawFrame(true, false, false, 0, true, false);
 }
 
-// E:\gamedcs\spells.cpp:4984
 // Dreamcast's helper boundary and nine-statement body are preserved here;
 // inlined into CastSpell. The original DC public encodes W4SpellID and
 // W4TSkillMastery.
 DC_ADDRESS(0x156a68, 0x84)
 MAC_ADDRESS(0x198aa0, 0xd8)
+LOC(4984, 22)
 inline void combatManager::Resurrect(ESpellId spell, int targetHex,
                                      int power, TSkillMastery mastery,
                                      const hero* castingHero)
@@ -4261,7 +4301,6 @@ inline void combatManager::Resurrect(ESpellId spell, int targetHex,
     }
 }
 
-// E:\gamedcs\spells.cpp:5041
 // Dreamcast emits this inline helper separately and CastSpell calls it at
 // line 1713; Complete inlines it. The unused spellId parameter is kept
 // because CodeView and the decorated Dreamcast signature both prove it.
@@ -4269,6 +4308,7 @@ inline void combatManager::Resurrect(ESpellId spell, int targetHex,
 // +0x2178), so the ternary selects between two GetText calls.
 DC_ADDRESS(0x156aec, 0xa8)
 MAC_ADDRESS(0x198b78, 0x144)
+LOC(5041, 13)
 inline void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
 {
     if (!IsQuickCombat()) {
@@ -4287,6 +4327,7 @@ inline void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
 VA(0x005a7890, 0x4D)
 DC_ADDRESS(0x156b94, 0x9c)
 MAC_ADDRESS(0x198cbc, 0x5c)
+LOC(5065, 7)
 long combatManager::ComputeSpellDamage(SpellID spell, long spellPower, long mastery,
                                        hero* castingHero, hero* targetHero,
                                        const army* target, unsigned char printResult) const
@@ -4315,6 +4356,7 @@ long combatManager::ComputeSpellDamage(SpellID spell, long spellPower, long mast
 VA(0x005a78e0, 0x2CD)
 DC_ADDRESS(0x156c30, 0x192)
 MAC_ADDRESS(0x198d18, 0x35c)  // anchor-callee+arity
+LOC(5086, 38)
 long combatManager::ModifySpellDamage(long baseDamage, SpellID spellType,
                                       const hero* castingHero,
                                       const hero* affectedHero,
@@ -4368,6 +4410,7 @@ long combatManager::ModifySpellDamage(long baseDamage, SpellID spellType,
 VA(0x005a7bb0, 0xC5)
 DC_ADDRESS(0x156dc4, 0xfe)
 MAC_ADDRESS(0x199074, 0x15c)
+LOC(5134, 20)
 long combatManager::ModifySpellDamageForSpells(long damage, SpellID spell,
                                                const army* target) const
 {
@@ -4417,6 +4460,7 @@ long combatManager::ModifySpellDamageForSpells(long damage, SpellID spell,
 VA(0x005a7c80, 0x408)
 DC_ADDRESS(0x156ec4, 0x490)
 MAC_ADDRESS(0x1991d0, 0x688)  // order-map+arity
+LOC(5164, 148)
 void combatManager::Earthquake(int level)
 {
     // The screen-shake path (Dreamcast's local static; .rdata 0x642284):
@@ -4524,6 +4568,7 @@ void combatManager::Earthquake(int level)
 VA(0x005a8090, 0x5A4)
 DC_ADDRESS(0x157354, 0x4d2)
 MAC_ADDRESS(0x199858, 0x5a0)
+LOC(5419, 229)
 float combatManager::SpellCastWorkChance(SpellID spell, long side,
                                          const army* target,
                                          bool redirected,
@@ -4674,6 +4719,7 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
 VA(0x005a8640, 0x49)
 DC_ADDRESS(0x157828, 0x8c)
 MAC_ADDRESS(0x199df8, 0x60)
+LOC(5660, 4)
 bool combatManager::SpellCastWorks(SpellID spell, long side,
                                    const army* target,
                                    bool redirected,
@@ -4693,6 +4739,7 @@ bool combatManager::SpellCastWorks(SpellID spell, long side,
 VA(0x005a8690, 0x2BD)
 DC_ADDRESS(0x1578b4, 0x22e)
 MAC_ADDRESS(0x199e58, 0x384)
+LOC(5674, 66)
 void combatManager::SpellTargetMessage(SpellID spellId, int targetIndex,
                                        bool first_target)
 {
@@ -4803,6 +4850,7 @@ void combatManager::SpellTargetMessage(SpellID spellId, int targetIndex,
 VA(0x005a8950, 0x999)
 DC_ADDRESS(0x157ae4, 0x548)
 MAC_ADDRESS(0x19a1dc, 0x7f0)  // order-map+arity
+LOC(5749, 102)
 void combatManager::ShowSpellMessage(int bIsMonsterSpell, SpellID spellId,
                                      army* targetArmy)
 {
@@ -4931,6 +4979,7 @@ void combatManager::ShowSpellMessage(int bIsMonsterSpell, SpellID spellId,
 VA(0x005a92f0, 0x63)
 DC_ADDRESS(0x15802c, 0x64)
 MAC_ADDRESS(0x19a9cc, 0xa0)
+LOC(5858, 24)
 CSprite* combatManager::LoadSpellEffect(int effect)
 {
     if (gCurLoadedSpellEffect != effect) {
@@ -4949,6 +4998,7 @@ CSprite* combatManager::LoadSpellEffect(int effect)
 VA(0x005a9360, 0x3C)
 DC_ADDRESS(0x158090, 0x32)
 MAC_ADDRESS(0x19aa6c, 0x50)
+LOC(5890, 14)
 TCreatureType get_elemental_type(SpellID spell)
 {
     switch (spell) {
@@ -4968,6 +5018,7 @@ TCreatureType get_elemental_type(SpellID spell)
 VA(0x005A93A0, 0xA4)
 DC_ADDRESS(0x1580c4, 0x42)
 MAC_ADDRESS(0x19aabc, 0x74)
+LOC(5912, 6)
 bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 {
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
@@ -4979,9 +5030,9 @@ bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 
 // DC line 5934 calls the canonical GridY and RowIsOdd header helpers. One
 // result variable, defaulted before the row test.
-// E:\gamedcs\spells.cpp:5928
 DC_ADDRESS(0x158108, 0x78)
 MAC_ADDRESS(0x19ab30, 0x60)
+LOC(5928, 23)
 int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
 {
     int hex = base_index;

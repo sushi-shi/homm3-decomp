@@ -86,6 +86,7 @@ public:
 
     DC_ADDRESS(0x02c698, 0xa)
     MAC_ADDRESS(0x02a760, 0x20)
+    LOC(62, 2)
     bool operator<(const type_monster_data& arg) const
     {
         return value < arg.value;
@@ -239,24 +240,28 @@ protected:
 
 // Getter body order recorded at ai_combat.h:245, 250, 255 and 260.
 DC_ADDRESS(0x02c6a4, 0x4)
+LOC(245, 2)
 inline long type_AI_combat_data::get_mana() const
 {
     return mana;
 }
 
 DC_ADDRESS(0x02c6a8, 0x4)
+LOC(250, 2)
 inline armyGroup* type_AI_combat_data::get_army() const
 {
     return current_army;
 }
 
 DC_ADDRESS(0x02c6ac, 0x4)
+LOC(255, 2)
 inline long type_AI_combat_data::get_total() const
 {
     return total_combat_value;
 }
 
 DC_ADDRESS(0x02c6b0, 0x4)
+LOC(260, 2)
 inline hero* type_AI_combat_data::get_hero() const
 {
     return current_hero;

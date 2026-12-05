@@ -119,11 +119,12 @@ public:
     long get_exchange_effect(const army& current_army, const army& enemy,
                              long distance) const;
 
-    // Original: type_AI_combat_parameters::get_enemy_group; ai_tactical.h:82
     DC_ADDRESS(0x027fd4, 0x4)
+    LOC(82, 2)
     long get_enemy_group() const { return enemy_group; }
 
     DC_ADDRESS(0x027fd8, 0x4)
+    LOC(87, 2)
     long get_group() const { return our_group; }
     long get_ranged_attack_value(const army& current_army, const army& enemy) const;
     long get_simple_attack_effect(const army& current_army, long our_total,
@@ -188,12 +189,15 @@ public:
     // DC ai_tactical.h:471..482 returns best_attack_time, best_hex and
     // best_value.
     DC_ADDRESS(0x027fdc, 0x4)
+    LOC(471, 2)
     long get_attack_time() const { return best_attack_time; }
 
     DC_ADDRESS(0x027fe0, 0x4)
+    LOC(476, 2)
     long get_best_hex() const { return best_hex; }
 
     DC_ADDRESS(0x027fe4, 0x4)
+    LOC(481, 2)
     long get_hex_value() const { return best_value; }
 
 protected:

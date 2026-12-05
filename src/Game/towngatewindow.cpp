@@ -27,6 +27,7 @@ static void TownGateSliderCallback(int state, heroWindow* parent_window);
 VA(0x005c1ab0, 0x882)
 DC_ADDRESS(0x1690b0, 0x774)
 MAC_ADDRESS(0x1b7448, 0xfc4)
+LOC(40, 59)
 TTownGateWindow::TTownGateWindow(bool _adventure_spell)
   : CAdvPopup(247, 65, 306, 469,
               SAVEBACK | DROP_SHADOW),
@@ -128,6 +129,7 @@ VA_COMPGEN(0x005c2340, 0x21, SCALAR_DELETING_DTOR, TTownGateWindow)
 VA(0x005c2370, 0x8f)
 DC_ADDRESS(0x169824, 0x6a)
 MAC_ADDRESS(0x1b8544, 0xc8)
+LOC(101, 5)
 TTownGateWindow::~TTownGateWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -139,6 +141,7 @@ TTownGateWindow::~TTownGateWindow()
 VA(0x005c2400, 0x1AF)
 DC_ADDRESS(0x169890, 0x1c)
 MAC_ADDRESS(0x1b860c, 0x94)
+LOC(110, 3)
 void TTownGateWindow::AddTown(int new_town)
 {
     Towns.push_back(new_town);
@@ -147,6 +150,7 @@ void TTownGateWindow::AddTown(int new_town)
 VA(0x005c25b0, 0x1B5)
 DC_ADDRESS(0x1698ac, 0x13c)
 MAC_ADDRESS(0x1b86a0, 0x214)
+LOC(115, 51)
 void TTownGateWindow::UpdateTownLocator(int i)
 {
     message msg;
@@ -190,11 +194,11 @@ void TTownGateWindow::UpdateTownLocator(int i)
     BroadcastMessage(msg);
 }
 
-// E:\gamedcs\towngatewindow.cpp:168
 // Inlined in DoModal, WindowHandler, and TownGateSliderCallback. Dreamcast
 // preserves the call boundary and one loop scope.
 DC_ADDRESS(0x1699e8, 0x9e)
 MAC_ADDRESS(0x1b88bc, 0xc0)
+LOC(168, 14)
 void TTownGateWindow::UpdateTownLocators()
 {
     message msg;
@@ -213,6 +217,7 @@ void TTownGateWindow::UpdateTownLocators()
 VA(0x005c2770, 0xC8)
 DC_ADDRESS(0x169a88, 0x58)
 MAC_ADDRESS(0x1b897c, 0xac)
+LOC(184, 21)
 void TTownGateWindow::DoModal()
 {
     message msg;
@@ -228,7 +233,6 @@ void TTownGateWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
-// E:\gamedcs\towngatewindow.cpp:208
 // The two widget verdicts this window answers: a list-row select moves the
 // highlight, and a button deselect stamps gpWindowManager->dialogReturn with
 // the chosen town id (or -1 for Cancel) and rewrites the message into the
@@ -238,6 +242,7 @@ void TTownGateWindow::DoModal()
 VA(0x005c2840, 0x13B)
 DC_ADDRESS(0x169ae0, 0xc6)
 MAC_ADDRESS(0x1b8a28, 0x154)  // anchor-vtable (slot 9) + CAdvPopup::WindowHandler
+LOC(208, 48)
 int TTownGateWindow::WindowHandler(message& msg)
 {
     int handled = CAdvPopup::WindowHandler(msg);
@@ -278,6 +283,7 @@ int TTownGateWindow::WindowHandler(message& msg)
 VA(0x005c2980, 0x89)
 DC_ADDRESS(0x169ba8, 0x64)
 MAC_ADDRESS(0x1b8b7c, 0x54)
+LOC(259, 5)
 static void TownGateSliderCallback(int state, heroWindow* parent_window)
 {
     g_townGateWindow->topTown = state;

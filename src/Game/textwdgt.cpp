@@ -12,8 +12,8 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Original: textWidget::textWidget; textwdgt.cpp:36
 DC_ADDRESS(0x164c14, 0x6c)
+LOC(36, 7)
 textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
 {
     Font = NULL;
@@ -25,13 +25,14 @@ textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
 
 VA_COMPGEN(0x005bc250, 0x21, SCALAR_DELETING_DTOR, textWidget)
 
-// E:\gamedcs\textwdgt.cpp:62 - the twelve-argument constructor the whole
+// the twelve-argument constructor the whole
 // image builds its labels with. The base call is widget(x, y, w, h, id, 8)
 // with the style argument a LITERAL 8; the trailing `style` parameter is
 // read nowhere in the body.
 VA(0x005bc280, 0x12D)
 DC_ADDRESS(0x164c80, 0xa4)
 MAC_ADDRESS(0x1b149c, 0xb4)  // anchor-vtable 0x642db0 + ret 0x2c
+LOC(62, 12)
 textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
                        const char* fontName, font::TColor color, int textWidgetId,
                        unsigned justify, int backColor, int textWidgetStyle)
@@ -53,15 +54,16 @@ textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const cha
 VA(0x005bc3b0, 0x8A)
 DC_ADDRESS(0x164d24, 0x44)
 MAC_ADDRESS(0x1b1550, 0x80)
+LOC(95, 3)
 textWidget::~textWidget()
 {
     ResourceManager::Dispose(Font);
 }
 
-// Original: textWidget::initialize; textwdgt.cpp:102
 // Complete has no widget::focusable member; the remaining fields and calls
 // are shared with the retained parameterized constructor.
 DC_ADDRESS(0x164d68, 0x6c)
+LOC(102, 14)
 void textWidget::initialize(int x, int y, int w, int h, int id, int style,
                              const char* _text, const char* _font,
                              font::TColor _color, unsigned int _justify,
@@ -76,10 +78,10 @@ void textWidget::initialize(int x, int y, int w, int h, int id, int style,
     Color = _color;
 }
 
-// E:\gamedcs\textwdgt.cpp:120
 VA(0x005bc440, 0x1AD)
 DC_ADDRESS(0x164dd4, 0x1a8)
 MAC_ADDRESS(0x1b15d0, 0x260)  // vtable 0x642db0 slot 2 + widget-message protocol
+LOC(120, 109)
 int textWidget::Main(message& msg)
 {
     if (m_sleepCount > 0) {
@@ -173,6 +175,7 @@ int textWidget::Main(message& msg)
 VA(0x005bc7e0, 0x3)
 DC_ADDRESS(0x164f7c, 0x4)
 MAC_ADDRESS(0x1b1830, 0x4)
+LOC(232, 2)
 void textWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -180,6 +183,7 @@ void textWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x005bc5f0, 0x92)
 DC_ADDRESS(0x164f80, 0xb2)
 MAC_ADDRESS(0x1b1834, 0xfc)
+LOC(235, 19)
 void textWidget::Draw() const
 {
     if (status & WIDGET_DRAWN) {
@@ -204,19 +208,20 @@ void textWidget::Draw() const
 VA(0x005bc690, 0x1)
 DC_ADDRESS(0x165034, 0x4)
 MAC_ADDRESS(0x1b1930, 0x4)
+LOC(257, 3)
 void textWidget::Dim() const
 {
 }
 
-// Original: iconBackedTextWidget::iconBackedTextWidget; textwdgt.cpp:266
 DC_ADDRESS(0x165038, 0x58)
+LOC(266, 2)
 iconBackedTextWidget::iconBackedTextWidget()
     : Background(NULL), BackgroundFrame(0)
 {
 }
 
-// Original: iconBackedTextWidget::iconBackedTextWidget; textwdgt.cpp:272
 DC_ADDRESS(0x165090, 0x7e)
+LOC(272, 4)
 iconBackedTextWidget::iconBackedTextWidget(
     int x, int y, int w, int h, const char* text, const char* font,
     const char* back, font::TColor color, int id, unsigned int justify,
@@ -227,12 +232,12 @@ iconBackedTextWidget::iconBackedTextWidget(
     BackgroundFrame = 0;
 }
 
-// Original: iconBackedTextWidget::zBufferDraw; textwdgt.cpp:295
 DC_ADDRESS(0x165110, 0x4)
+LOC(295, 2)
 void iconBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
-// Original: iconBackedTextWidget::Draw; textwdgt.cpp:299
 DC_ADDRESS(0x165114, 0x6e)
+LOC(299, 13)
 void iconBackedTextWidget::Draw() const
 {
     int drawX = x + parentWindow->x;
@@ -243,8 +248,8 @@ void iconBackedTextWidget::Draw() const
     textWidget::Draw();
 }
 
-// Original: bitmapBackedTextWidget::bitmapBackedTextWidget; textwdgt.cpp:319
 DC_ADDRESS(0x165184, 0x54)
+LOC(319, 2)
 bitmapBackedTextWidget::bitmapBackedTextWidget() : Background(NULL) {}
 
 VA_COMPGEN(0x005bc6a0, 0x21, SCALAR_DELETING_DTOR, bitmapBackedTextWidget)
@@ -258,6 +263,7 @@ MAC_COMPGEN_ADDRESS(0x1b1a7c, 0x60, IMPLICIT_DTOR, bitmapBackedTextWidget)
 VA(0x005bc760, 0x7B)
 DC_ADDRESS(0x1651d8, 0x7a)
 MAC_ADDRESS(0x1b1934, 0x74)
+LOC(325, 3)
 bitmapBackedTextWidget::bitmapBackedTextWidget(
     int x, int y, int w, int h, const char* text, const char* font,
     const char* back, font::TColor color, int id, unsigned justify,
@@ -267,10 +273,11 @@ bitmapBackedTextWidget::bitmapBackedTextWidget(
     Background = ResourceManager::GetBitmap816(back);
 }
 
-// E:\gamedcs\textwdgt.cpp:345. Dreamcast proves a separate ordinary empty
+// Dreamcast proves a separate ordinary empty
 // override; it shares textWidget's body above.
 DC_ADDRESS(0x165254, 0x4)
 MAC_ADDRESS(0x1b19a8, 0x4)
+LOC(345, 2)
 void bitmapBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -278,6 +285,7 @@ void bitmapBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x005bc7f0, 0x7c)
 DC_ADDRESS(0x165258, 0x9c)
 MAC_ADDRESS(0x1b19ac, 0xd0)
+LOC(348, 15)
 void bitmapBackedTextWidget::Draw() const
 {
     int drawX = x + parentWindow->x;

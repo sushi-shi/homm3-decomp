@@ -9,6 +9,7 @@
 VA(0x0044d530, 0x45)
 DC_ADDRESS(0x050a28, 0x54)
 MAC_ADDRESS(0x05bc04, 0x5c)
+LOC(24, 6)
 baseManager::baseManager()
     : nextManager(NULL),
       prevManager(NULL)

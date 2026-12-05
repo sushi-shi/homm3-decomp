@@ -22,6 +22,7 @@ class Bitmap16Bit;
 extern Bitmap16Bit InitWin;
 
 DC_ADDRESS(0x0ff780, 0x60)
+LOC(55, 8)
 inline unsigned RGBto16(int r, int g, int b)
 {
     unsigned color;

@@ -58,20 +58,20 @@ DATA(0x006aac70) Bitmap16Bit InitWin(0, 0);
 // and the destination offsets (0x1c0 and 0x2bc) fix entry 224 as the
 // range's first colour in each layout. DC proves unsigned short* and
 // TPalette24& parameters.
-// E:\gamedcs\wingraph.cpp:72
 VA(0x005ffe20, 0x1E)
 DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
+LOC(72, 9)
 void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 {
     memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
            32 * sizeof(unsigned short));
 }
 
-// E:\gamedcs\wingraph.cpp:83
 VA(0x005ffe40, 0x22)
 DC_ADDRESS(0x198b1c, 0x2a)
 MAC_ADDRESS(0x20c6c8, 0x44)  // anchor-caller(bitmapBorder::SetPlayerPaletteColors) + dc-order-map
+LOC(83, 7)
 void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 {
     memcpy(pal.Palette + 224 * 3, gPlayerPalette24->Palette + whichPlayer * 32 * 3,
@@ -90,8 +90,8 @@ static void DDCleanUpWinGraphics();
 // of the port's Surface4 API. The WinCE DDSetupClipper body is empty, while
 // the PC clipper calls are live.
 // Original names: DDCreatePrimary, DDSetupClipper.
-// E:\gamedcs\wingraph.cpp:109
 DC_ADDRESS(0x198b48, 0x1e)
+LOC(109, 18)
 static void DDCreatePrimary()
 {
     HRESULT result;
@@ -108,8 +108,8 @@ static void DDCreatePrimary()
     }
 }
 
-// E:\gamedcs\wingraph.cpp:130
 DC_ADDRESS(0x198b68, 0x64)
+LOC(130, 23)
 static void DDSetupClipper()
 {
     HRESULT result;
@@ -151,10 +151,10 @@ static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // the saved mouse rectangle the pointer has to be composited into the back
 // buffer first and lifted out again afterwards, which is the whole middle of
 // the body; the empty spin on the mouse manager's busy word is retail's.
-// E:\gamedcs\wingraph.cpp:260
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
+LOC(260, 107)
 void RobAppBlit(tagRECT* comb_rect)
 {
     if (IsIconic(hwndApp))
@@ -263,8 +263,8 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 // empty there. The source rectangle arrives by value because the
 // DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
 // implied source, re-read at each use.
-// E:\gamedcs\wingraph.cpp:861
 DC_ADDRESS(0x19916c, 0x4)
+LOC(861, 2)
 static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
                             const tagRECT& dstRect, tagRECT srcRect,
                             unsigned long flags)
@@ -309,10 +309,10 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 // DDBlit keeps its source interface and retry scopes with the Windows
 // surface type. DC's signature also proves both rectangles are const
 // references (udst_rect/usrc_rect), not nullable pointers.
-// E:\gamedcs\wingraph.cpp:931
 VA(0x006001d0, 0x1E1)
 DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
+LOC(931, 80)
 void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             IDirectDrawSurface* srcSurface, const tagRECT& srcRect,
             unsigned long flags)
@@ -382,9 +382,9 @@ void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // windowed-mode/clipper path WinCE elides. DC's mutable tagRECT& parameter
 // fits the OffsetRect use. GetDesktopInfo is an ordinary same-TU call,
 // inlined.
-// E:\gamedcs\wingraph.cpp:719
 VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
+LOC(719, 74)
 static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 {
     if (gConfig.wc.bFullScreen) {
@@ -450,6 +450,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 
 VA(0x006005f0, 0xE4)
 DC_ADDRESS(0x1992b0, 0x1e0)
+LOC(1013, 91)
 IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
                                     int primary)
 {
@@ -503,8 +504,8 @@ IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
 // DDSURFACEDESC2. Original names: DDCreateMouseSurfaces,
 // DDReleaseMouseSurfaces; locals ddsd and color_key. DC:1256 calls RGBto16
 // separately for both key endpoints.
-// E:\gamedcs\wingraph.cpp:1238
 DC_ADDRESS(0x199598, 0x134)
+LOC(1238, 49)
 static void DDCreateMouseSurfaces()
 {
     HRESULT result;
@@ -566,8 +567,8 @@ static void DDCreateMouseSurfaces()
              0x2aa);
 }
 
-// E:\gamedcs\wingraph.cpp:1289
 DC_ADDRESS(0x1996cc, 0x58)
+LOC(1289, 21)
 static void DDReleaseMouseSurfaces()
 {
     if (MouseSurface) {
@@ -589,9 +590,9 @@ static void DDReleaseMouseSurfaces()
 // statements: a 200-byte cTemp, every HRESULT case, one MessageBeep, the
 // low-word error code passed to wsprintfA, and the final guard reset. The
 // shared HoMM2 DDSD body supplies the source lineage.
-// E:\gamedcs\wingraph.cpp:1313
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
+LOC(1313, 160)
 static void DDSD(int iDDErr, char* cFile, int iLine)
 {
     // The re-entry latch: Dreamcast's local static.
@@ -1141,6 +1142,7 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
 
 VA(0x006013a0, 0xC0)
 DC_ADDRESS(0x19a114, 0xf6)
+LOC(1627, 54)
 long DDRestoreSurfaces()
 {
     long result;
@@ -1176,7 +1178,7 @@ long DDRestoreSurfaces()
     return 0;
 }
 
-// E:\gamedcs\wingraph.cpp:1691..1707. Original name: ResizeWindow.
+// Original name: ResizeWindow.
 // The decorated DC signature is void(int, int), and DDSetFullScreenStatus
 // line 1791 passes the saved window coordinates. The WinCE body is empty;
 // Complete inlines the windowed AdjustWindowRectEx/MoveWindow/WritePrefs
@@ -1188,6 +1190,7 @@ long DDRestoreSurfaces()
 // so the object listed this body's externals ahead of AppPaint's (0x601820);
 // see docs/vc6/external-order.md.
 DC_ADDRESS(0x19a20c, 0x28)
+LOC(1691, 17)
 void ResizeWindow(int windowX, int windowY)
 {
     if (!gConfig.wc.bFullScreen) {
@@ -1202,6 +1205,7 @@ void ResizeWindow(int windowX, int windowY)
 
 VA(0x00601460, 0x52)
 DC_ADDRESS(0x19a418, 0x4)
+LOC(1833, 13)
 bool GetDesktopInfo()
 {
     HDC desktopDC = GetDC(NULL);
@@ -1217,6 +1221,7 @@ bool GetDesktopInfo()
 
 VA(0x006014c0, 0x6)
 DC_ADDRESS(0x19a41c, 0x6)
+LOC(1857, 2)
 int GetDesktopWidth()
 {
     return g_desktopWidth;
@@ -1224,6 +1229,7 @@ int GetDesktopWidth()
 
 VA(0x006014d0, 0x6)
 DC_ADDRESS(0x19a424, 0x6)
+LOC(1870, 2)
 int GetDesktopHeight()
 {
     return g_desktopHeight;
@@ -1231,6 +1237,7 @@ int GetDesktopHeight()
 
 VA(0x006014e0, 0x5)
 DC_ADDRESS(0x19a42c, 0x14)
+LOC(1876, 3)
 void InitGraphics()
 {
     DDInitGraphics();
@@ -1289,6 +1296,7 @@ void DDInitGraphics()
 
 VA(0x00601820, 0x70)
 DC_ADDRESS(0x19a440, 0x4)
+LOC(1882, 30)
 int AppPaint(void* hwnd, void* hdc)
 {
     PAINTSTRUCT ps;
@@ -1309,6 +1317,7 @@ int AppPaint(void* hwnd, void* hdc)
 
 VA(0x00601890, 0x5)
 DC_ADDRESS(0x19a444, 0x10)
+LOC(1916, 4)
 void CleanUpWinGraphics()
 {
     DDCleanUpWinGraphics();
@@ -1316,6 +1325,7 @@ void CleanUpWinGraphics()
 
 VA(0x006018a0, 0x100)  // wrapper tail-jump + DirectDraw release chain
 DC_ADDRESS(0x19a09c, 0x76)
+LOC(1476, 59)
 static void DDCleanUpWinGraphics()
 {
     if (lpDD) {
@@ -1358,6 +1368,7 @@ static void DDCleanUpWinGraphics()
 
 VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
+LOC(1922, 24)
 unsigned char SetFullScreenStatus(int bFullScreenOn)
 {
     if (gbInSmackMgr)
@@ -1373,7 +1384,7 @@ unsigned char SetFullScreenStatus(int bFullScreenOn)
     return changed;
 }
 
-// E:\gamedcs\wingraph.cpp:1712 - the mode change itself, one linear
+// the mode change itself, one linear
 // sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
 // re-query the desktop, restyle the window, bring DirectDraw back up, remap
 // and blit the scratch back, then reset the pointer and re-place the window
@@ -1385,6 +1396,7 @@ unsigned char SetFullScreenStatus(int bFullScreenOn)
 // pixel format. GetDesktopInfo's result is a named local.
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
+LOC(1712, 97)
 static unsigned char DDSetFullScreenStatus(int iNewStatus)
 {
     int status = iNewStatus;

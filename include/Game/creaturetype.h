@@ -47,13 +47,14 @@ inline int classifyTownAlignment(int townType)
     }
 }
 
-// E:\gamedcs\CreatureType.h:296. Complete retains the army.obj copy;
+// Complete retains the army.obj copy;
 // events.cpp also inlines it at monsters_flee/join/sell_out with a literal
 // count. DC 299..307 keeps the else arm (row 303 is its own jump). Loki's
 // range assert (DC leaves 297..298 unrecorded) is not ported
 // (docs/vc6/inliner.md).
 VA(0x00440100, 0x3E)  // two-register /Gr ABI + trait lookup
 DC_ADDRESS(0x01ef94, 0x5c)
+LOC(296, 12)
 inline const char* GetArmyName(int type, int count)
 {
     if (type < 0 || type > g_creatureTypeLast) {
@@ -82,6 +83,7 @@ inline const char* GetArmyName(int type, int count)
 // have no such fallback; their two loops supply valid dwelling indices.
 // Complete's behavior for an invalid dwelling index remains unproven.
 DC_ADDRESS(0x0718dc, 0x20)
+LOC(202, 6)  // creaturetype.cpp
 inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
 {
     assert(townType != eTownNeutral);

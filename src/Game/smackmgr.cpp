@@ -233,6 +233,7 @@ DATA(0x0069fe5c) bool SmackManager::PlayingSmacker;   // SmackDoFrame is allowed
 VA(0x005971b0, 0x3B)
 DC_ADDRESS(0x14ac30, 0x4)
 MAC_ADDRESS(0x25e3f8, 0x6c)
+LOC(75, 28)
 void VideoSoundOnOff(int on)
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
@@ -244,6 +245,7 @@ void VideoSoundOnOff(int on)
 VA(0x005971f0, 0xD9)
 DC_ADDRESS(0x14ac34, 0x4)
 MAC_ADDRESS(0x25e464, 0x104)
+LOC(105, 23)
 void VideoRealignBuffers()
 {
     SmackManager::g_playingSmack.m_bufferFlags = (GreenBits == VIDEO_PIXEL_FORMAT_RGB565)
@@ -268,6 +270,7 @@ void VideoRealignBuffers()
 VA(0x005972d0, 0x29D)
 DC_ADDRESS(0x14ac38, 0x4)
 MAC_ADDRESS(0x25e568, 0x7c)
+LOC(130, 3)
 int VideoPlay(int id, int x, int y, int w, int h)
 {
     if (id >= VIDEO_ID_FIRST_TABLED
@@ -286,6 +289,7 @@ int VideoPlay(int id, int x, int y, int w, int h)
 VA(0x00597570, 0x75)
 DC_ADDRESS(0x14ac3c, 0x4)
 MAC_ADDRESS(0x25e5e4, 0x7c)
+LOC(143, 3)
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
@@ -303,6 +307,7 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
 VA(0x005975f0, 0xE1)
 DC_ADDRESS(0x14ac40, 0x4)
 MAC_ADDRESS(0x25e660, 0x50)
+LOC(156, 3)
 void VideoClose()
 {
     while (g_videoPauseCount != 0)
@@ -315,6 +320,7 @@ void VideoClose()
 VA(0x005976e0, 0x5E)
 DC_ADDRESS(0x14ac44, 0x4)
 MAC_ADDRESS(0x25e6b0, 0x98)
+LOC(176, 3)
 void VideoNextFrame()
 {
     if (insideNextFrame)
@@ -345,6 +351,7 @@ void SmackManager::drawSmackerFrame()
 VA(0x00597740, 0x53)
 DC_ADDRESS(0x14ac48, 0x4)
 MAC_ADDRESS(0x25e748, 0x80)
+LOC(196, 3)
 void VideoDrawCurrentFrame()
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) {
@@ -360,6 +367,7 @@ void VideoDrawCurrentFrame()
 VA(0x005977a0, 0xA6)
 DC_ADDRESS(0x14ac4c, 0x4)
 MAC_ADDRESS(0x25e7c8, 0xbc)
+LOC(209, 3)
 void VideoPause()
 {
     if (++g_videoPauseCount > 1)
@@ -380,6 +388,7 @@ void VideoPause()
 VA(0x00597850, 0xAB)
 DC_ADDRESS(0x14ac50, 0x4)
 MAC_ADDRESS(0x25e884, 0xc4)
+LOC(238, 3)
 void VideoResume()
 {
     if (!g_videoPauseCount || --g_videoPauseCount)
@@ -400,6 +409,7 @@ void VideoResume()
 VA(0x00597900, 0x23)
 DC_ADDRESS(0x14ac54, 0x4)
 MAC_ADDRESS(0x25e948, 0x24)
+LOC(265, 3)
 void VideoRestart()
 {
     SmackManager::restartSmacker();
@@ -409,6 +419,7 @@ void VideoRestart()
 VA(0x00597930, 0x5A)
 DC_ADDRESS(0x14ac58, 0x4)
 MAC_ADDRESS(0x25e96c, 0x90)
+LOC(274, 3)
 bool VideoNeedsUpdate()
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
@@ -421,6 +432,7 @@ bool VideoNeedsUpdate()
 VA(0x00597990, 0x3F)
 DC_ADDRESS(0x14ac5c, 0x4)
 MAC_ADDRESS(0x25e9fc, 0x68)
+LOC(288, 3)
 bool VideoPlaying()
 {
     if ((SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) && !SmackManager::g_playingSmack.m_paused)
@@ -430,7 +442,6 @@ bool VideoPlaying()
     return false;
 }
 
-// E:\gamedcs\smackmgr.cpp:328
 // Mac 0x25ea64 takes an update flag and presents individual dirty rectangles
 // from its indexed conversion buffer. Windows decodes directly into the
 // back surface and has the nullary, merged-rectangle path below.
@@ -485,6 +496,7 @@ bool VideoPlaying()
 VA(0x005979d0, 0x294)
 DC_ADDRESS(0x14ac60, 0x4)
 MAC_ADDRESS(0x25ea64, 0x26c)  // anchor-global
+LOC(328, 3)
 void VideoDrawRects()
 {
     POINT pt;
@@ -576,6 +588,7 @@ void VideoDrawRects()
 VA(0x00597c70, 0x84)
 DC_ADDRESS(0x14ac64, 0x4)
 MAC_ADDRESS(0x25ed20, 0x4c)
+LOC(485, 3)
 void VideoShutDown()
 {
     SmackManager::CloseSmacker();
@@ -657,6 +670,7 @@ std::string getDriveArchivePath()
 VA(0x00598210, 0x223)
 DC_ADDRESS(0x14ac68, 0x4)
 MAC_ADDRESS(0x25ed6c, 0x2c4)
+LOC(535, 31)
 bool LoadAnimHeaders()
 {
     DWORD nread;
@@ -703,6 +717,7 @@ bool LoadAnimHeaders()
 VA(0x00598440, 0x55)
 DC_ADDRESS(0x14ac6c, 0x32)
 MAC_ADDRESS(0x25f030, 0x88)
+LOC(569, 13)
 void DeleteAnimHeaders()
 {
     if (g_discVideoHeaders) {
@@ -722,6 +737,7 @@ void DeleteAnimHeaders()
 VA(0x005984a0, 0x240)
 DC_ADDRESS(0x14aca0, 0x26)
 MAC_ADDRESS(0x25f0b8, 0x31c)
+LOC(585, 43)
 bool LoadSoundHeaders()
 {
     DWORD nread;
@@ -770,6 +786,7 @@ bool LoadSoundHeaders()
 VA(0x005986e0, 0xA2)
 DC_ADDRESS(0x14acc8, 0x5a)
 MAC_ADDRESS(0x25f3d4, 0xa0)
+LOC(631, 24)
 void DeleteSoundHeaders()
 {
     if (SoundFile != INVALID_HANDLE_VALUE) {
@@ -862,6 +879,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
 VA(0x00598a40, 0xA2)
 DC_ADDRESS(0x14ad24, 0xd8)
+LOC(811, 45)
 void SmackManager::SetPixelFormat(unsigned long red_mask,
                                   unsigned long green_mask,
                                   unsigned long blue_mask)
@@ -995,6 +1013,7 @@ void restartSmacker()
 VA(0x00598eb0, 0x193)
 DC_ADDRESS(0x14adfc, 0x4)
 MAC_ADDRESS(0x25fa54, 0x224)
+LOC(1001, 65)
 void NextSmackerFrame()
 {
     Smack* smk = SmackManager::g_playingSmack.m_smack;
@@ -1037,6 +1056,7 @@ void NextSmackerFrame()
 VA(0x00599050, 0x43)
 DC_ADDRESS(0x14ae00, 0x4c)
 MAC_ADDRESS(0x25fc78, 0x74)
+LOC(1074, 21)
 void CloseSmacker()
 {
     if (SmackManager::g_playingSmack.m_smack)
