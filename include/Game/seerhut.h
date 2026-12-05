@@ -145,7 +145,7 @@ private:
     // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
     // this older boundary forwards to that canonical helper.
     int GetRewardType();
-    signed char NameIndex;
+    char NameIndex;
 
 public:
     // DC save 0x12d8c0 writes the old object in member order. Retail load
