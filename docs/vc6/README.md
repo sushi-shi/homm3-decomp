@@ -14,7 +14,7 @@ Wine remains the verdict. Do not use leaked compiler source as evidence.
 | Forwarding overload or default arguments (inline cost and site count) | [Inliner](inliner.md#a-forwarding-overload-is-not-a-default-argument-2026-12-04), [sweep](pattern-sweeps.md#default-arguments-and-overload-sets-2026-12-04) |
 | Why unchanged functions change (overview) | [Instability findings](instability-findings.md) |
 | Global optimizer phase flag (first-function effect) | [Phase flag](phase-flag.md) |
-| Period-64 declaration-count effect | [Handle period](handle-period.md) |
+| Period-64 declaration-count effect | [Handle period](handle-period.md), [measured offset windows](handle-offsets.md) |
 | Order of an object's external references (import and library pull order) | [External order](external-order.md) |
 | Which functions a source edit moves (predictor) | [State impact](state-impact.md) |
 | Register allocation | [Register allocator](regalloc.md), [handle order](handle-order.md) |

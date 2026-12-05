@@ -609,6 +609,8 @@ header gained or lost a declaration or a body and the count reached them
 ([C15](../vc6/behavior-catalog.md), [handle period](../vc6/handle-period.md)).
 Kept together for the final verification; a current-score dip of this kind
 does not hold back a change that retail proves.
+The offset windows of every row still sensitive, measured 2026-12-05, are in
+[handle offsets](../vc6/handle-offsets.md).
 
 | function | image | before | after | moved by |
 | --- | --- | --- | --- | --- |
@@ -643,6 +645,7 @@ does not hold back a change that retail proves.
 | `type_random_map_generator::writeMapHeader` (0x549cb0, not exact) | game | 99.99 | 100 | measured by lane RM2 (2026-12-04), not committed: any two unreferenced `static inline` helpers ahead of it in `rmg.cpp`; `compile-m` gives 100 for 58 of its 158 states (declaration offsets), 99.99 for the tree's |
 | `type_random_map_generator::repairWaterZoneBorders` (0x53fcb0, not exact) | game | 99.95 | 99.99 | not reachable by a count: `compile-m` gives retail's bytes for phase 0 at every declaration offset and 99.95 for phase 1 at every offset ([phase flag](../vc6/phase-flag.md), the `AI_enter_town` case); the remaining 0.01 is the folded `insert` twin's name |
 | `CEnterNameEdit::OnKillFocus` (0x57cee0) | game | 100 | 99.87 | lane RM3 (2026-12-04), `rmg.h`: `TRmgMapPosition::getPoint` and `TRmgZone::addEntrance` (two members more), which make `createMonolithConnection` exact in both images; the same two-slot swap as 51df9ebc5's row. The only one of the game's nine `rmg.h` readers' functions that loses; the map editor's six show none |
+| `TMapDoc::TMapDoc()` (0x45efe4) | h3maped | 100 | 96.29 | 25b471bf8 (2026-12-03), `editor/GameMap.h` reads `artifact_type.h` and drops its own artifact counts (bisected: a4644cb41 100). 100 again with +3..7, 12 or 15 handles behind the precompiled header ([handle offsets](../vc6/handle-offsets.md)) |
 | `type_random_map_generator::writeMapHeader` (0x549cb0, not exact) | game | 99.99 | 100 | the same two members: one of the 58 exact declaration offsets `compile-m` listed for it |
 | `type_random_map_generator::writeMapHeader` (0x549cb0, not exact) | game | 100 | 99.99 | lane RM3 (2026-12-04), `rmg.h`: `getRmgSquaredDistance` written as one expression (its two difference locals gone), which makes the map editor's `TRmgHalfEdge::isPointOnSegment` exact; back to the offset it had before the two members |
 | `CEnterNameEdit::OnKeyPress` (0x57cdc0) | game | 100 | 99.89 | lane RM4 (2026-12-04), `rmg.h`: the by-value inline `getRmgPerpendicular` (one free function more) with `TRmgVector::operator*` as one expression (its result local gone), which make the map editor's `computeRmgCircumcenter` exact; the dip 505's row measured for another pair of header inlines. `OnKillFocus` stays at 99.87 and `writeMapHeader` at 99.99; the only function of the ten game units reading `rmg.h` that loses; the map editor's seven show none |

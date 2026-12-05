@@ -1,0 +1,181 @@
+# Handle offsets as constraints on the original translation units
+
+A function that is sensitive to the period-64 handle numbering
+([handle period](handle-period.md)) is exact only for some residues of the
+number of declarations ahead of its relevant handles. The original source had
+one such number, so the residues at which a sensitive function is exact are a
+constraint on the original translation unit: every sensitive function of a
+unit has to fit the same story. This page records the measured residues for
+all three images and what they say (lane TS, 2026-12-05, tree 615018541).
+
+## Method
+
+For each unit, the IL is captured once and replayed through the trace shim at
+declaration offsets k = 0..63 (every handle of the unit raised by k, as k
+declarations at the top of the source would; [unstable state](unstable-state.md)).
+The phase flag is left as captured: a declaration edit cannot give a function
+that is not first in its unit phase 0. Every distinct assembly is scored with
+the build's objdiff, so the numbers are the ones the ledger banks.
+`homm3 vc6 compile-m UNIT --score` measures the same axis together with the
+phase and callee-order axes.
+
+Offsets are relative to the tree: k = 0 is the current source, k = 21 means 21
+handles more ahead of the relevant handles, and k = 43 is the same as 21
+handles fewer. Handle costs per declaration are in
+[handle order](handle-order.md) §2 (a typedef 1, an enumerator 1, a prototype 1
+plus one per parameter, a struct 9 plus one per member).
+
+Units swept: every unit with a ledger row of MAX at or above 90 that is not
+exact, every unit of the count-sensitive table
+([link layout](../reference/link-layout.md#count-sensitive-functions)), and
+the editor units with an exact row whose CUR has dipped. In 44 of them no
+function varies over the 64 offsets; their residuals are source. Those units:
+game advmgr, ai, ai_player, artifact, bottomviewsubwindow, castle,
+combatresultswindow, exec, mainmenu, overview, puzzlewindow, recruit,
+resourcemanager, rmg_terrain, rmg_voronoi, search, seerhut, smackmgr, spells,
+town, townmgr, tradpost, viewarmywindow, viewwrld, winmgr; h3maped
+ArtifactsDlg, artifact, DIBSection, FindDlg, GameMapHeader, Hero,
+HeroPropsGeneralPage, MainFrame, MapEditWnd, MapView, random_object_placer,
+rmg_terrain, rmg_voronoi, TimedEvent, Town; h3ccmped CampaignDoc,
+EditCrossoverScenarioOptionDlg, MainFrame, ScenarioPropsStartingOptionsPage.
+`executive::CallManager`, `town::initialize_spells` and the editor's
+`makeArtifactComponentMask`/`makeArtifactSlotMask` from the count-sensitive
+table no longer vary at all.
+
+## The functions that vary
+
+| image | unit | function | k=0 | exact at k | other classes (score: k) |
+| --- | --- | --- | ---: | --- | --- |
+| game | army | `army::do_attack(army*, int)` | 99.96 | 8..11, 26..27, 48..51, 59 | - |
+| game | campaignbrief | `TCampaignBrief::TCampaignBrief` | 99.78 | - | 99.96: 45 |
+| game | command | `combatManager::GetCommand` | 100 | 0..16, 38, 40..63 | 99.95: 17..37, 39 |
+| game | customcampaign | `TCampaignStartCrossoverOption::getText` | 95.31 | - | 95.95: 60..62 |
+| game | events | `advManager::DoCombat` | 100 | 0..31, 34..55, 58..63 | 99.62: 32..33, 56..57 |
+| game | events | `advManager::monsters_sell_out` | 100 | 0..1, 3..63 | 99.95: 2 |
+| game | game | `game::TransmitSaveGame` | 99.98 | 9..29, 42..45, 49..51, 53, 57..59 | - |
+| game | hero | `hero::GiveArtifact` | 100 | 0..5, 25..63 | 99.91: 6..24 |
+| game | initialize | `initialize_game_data` | 90.14 | 21..22, 27..29 | 97.04: 20, 23..26, 31..32, 37..46; 96.06: 47..49; 94.07: 33..35; 63.19: 36; 26.16: 30 |
+| game | kb | `oldmain` | 89.13 | - | 89.13 (other bytes): 43..47; 89.06: 6..42, 59..63 |
+| game | philai | `AI_enter_town` | 100 | 0..5, 17..63 | 99.97: 6..16 |
+| game | sacrifice_window | `type_sacrifice_window::create_artifact_widgets` | 100 | 0..4, 7, 10..17, 19..63 | 99.59: 5..6, 8..9, 18 |
+| game | singleselectionwindow | `CEnterNameEdit::OnKeyPress` | 100 | 0..25, 31..57, 61..63 | 99.89: 26..30, 58..60 |
+| game | singleselectionwindow | `CEnterNameEdit::OnKillFocus` | 100 | 0..27, 58..63 | 99.87: 28..57 |
+| h3ccmped | Campaign | `TCampaign::_TImpl::importText` | 99.99 | 2..4, 22..26, 39..41 | - |
+| h3ccmped | ScenarioPropsSheet | `TScenarioPropsSheet::TScenarioPropsSheet` | 100 | 0..15, 18..29, 39..49, 51..63 | 99.98: 16..17, 30..38, 50 |
+| h3ccmped | CampaignMapWnd | `TCampaignMapWnd::initialUpdate` | 90.41 | - | 89.00: 10..14 |
+| h3maped | MapDoc | `TMapDoc::TMapDoc()` (MAX 100, CUR dip) | 96.29 | 6..10, 15, 18 | - |
+| h3maped | TileVRuler | `TTileVRuler::TTileVRuler` | 100 | 0..5, 10, 14..27, 40..52, 57..60, 62..63 | 99.63: the rest |
+
+`CEnterNameEdit::OnEnter` also has two assemblies (k = 31..60 differ) but no
+ledger row to score.
+
+## Joint constraints per unit
+
+A unit with one sensitive function has no internal constraint beyond that
+function's window. Where a unit has several, the exact rows must stay exact:
+
+| unit | offsets that keep every exact row exact | non-exact row that fits |
+| --- | --- | --- |
+| events | all but 2, 32..33, 56..57 | none needed |
+| singleselectionwindow | 0..25, 61..63 | none needed |
+| army | all | `do_attack` at 8..11, 26..27, 48..51, 59 |
+| initialize | all | `initialize_game_data` at 21..22, 27..29 |
+| game | all | `TransmitSaveGame` at 9..29, 42..45, 49..51, 53, 57..59 |
+| Campaign (h3ccmped) | all | `importText` at 2..4, 22..26, 39..41 |
+| MapDoc (h3maped) | all | `TMapDoc()` at 6..10, 15, 18 (top of the source; see below) |
+
+Every unit with a non-exact sensitive row therefore has a single consistent
+shift; no unit needs different shifts for different functions. The offset
+axis is a uniform shift, though, and most of these functions' relevant handles
+are not created in one place (where they are: [state impact](state-impact.md)
+§4). A real edit is uniform for a function only when it lies ahead of all of
+that function's relevant handles.
+
+**Across units.** A shared header edited by d handles moves every includer
+whose relevant handles follow it. `initialize_game_data`, `do_attack` and
+`TransmitSaveGame` all accept d = 27 (and `hero`, `philai`, `events`,
+`sacrifice_window` keep their exact rows there), but `GetCommand` (exact only
+at 0..16, 38, 40..63) and the `CEnterNameEdit` pair (0..25, 61..63) do not, so
+such a d must come from a header that `command.cpp` reads behind `cmbtmgr.h`'s
+`wallTargets` (or not at all) and that `singleselectionwindow.cpp` reads behind
+its relevant handles.
+
+## What each window says
+
+**`initialize_game_data`.** Its 22 relevant handles are created in `town.h`
+(`town::included_buildings` at the class, the two externs) and by the file
+statics of `initialize.cpp`, which follow the includes directly, so any
+declaration count change in the chain ahead of `town.h:496` is a uniform
+shift: `va.h`, `terrain.h`, `town.h`'s head and its chain (`town_type.h`,
+`armygrp.h`, `abstractfile.h`, `artifact_type.h`, `creature_flags.h`,
+`spellschool.h`, `spelleffect_type.h`, `struct.h`, `message_record.h`,
+`videogamestate.h`, `terrain_type.h`). The last flip: exact at 9eded0bbe,
+90.14 at 06a3b86be, which replaced `message`'s invented anonymous union
+(`extra`/`m_extraText`) by Dreamcast's plain `int extra` (type 0x4821). That
+edit is evidenced, so the original had other declarations here that the tree
+lacks, 21..22 or 27..29 handles of them (or 35..37 or 42..43 fewer in total).
+The Dreamcast census (`homm3.analysis.native_census`) lists one undecided
+Dreamcast record in these headers: `TCreatureType::kNumAlignedCreatureTypes`
+(1 handle). Open.
+
+**`army::do_attack`.** Measured with real compiles: 9 typedefs at the top,
+after the includes, or directly above `do_attack` (line 1736) all give 100;
+27 directly above it gives 99.96. The window is set by string literals created
+after line 1736 (`CheckLuck`'s `"goodluck.82m"`, [state impact](state-impact.md)
+§4), so every declaration, local and block in `army.cpp`'s bodies ahead of
+`CheckLuck` counts as well as the headers. Open.
+
+**`game::TransmitSaveGame`.** Mostly literals first used in its own body; the
+window (21 of 64 residues) is reached by any count change ahead of line 8622
+of `game.cpp`. Open.
+
+**`TMapDoc::TMapDoc()` (h3maped).** Exact in the ledger (MAX 100); CUR fell to
+96.29 at 25b471bf8 (measured by compiling each commit's source and headers:
+a4644cb41 100, 25b471bf8 96.29). That commit made `editor/GameMap.h` include
+`artifact_type.h` and retired the editor's own `kNumArtifacts` and edition
+counts. The function's relevant handles are split: `_afxPchNil` comes from
+the precompiled MFC headers (`stdafx.h`), the two `TMapDoc` vftables and
+`TGameMap::TClient`'s from the sources behind it. Real compiles with typedefs
+placed directly behind `#include "Editor/stdafx.h"` give 100 at +3..7, 12 and
+15 (all 63 counts tried), which is the window for any edit in `MapDoc.cpp`'s
+own include chain. Whether the original `GameMap.h` read `artifact_type.h` is
+not known either way. Loki's `TMapDoc::onPlacingRiver(bool, unsigned int,
+unsigned int)` and `onPlacingRoad` (4 handles each) are undecided native
+records of this class; Windows routes those updates through private
+`TRiverMap`/`TRoadMap` bases (RTTI), so they are not adopted on count alone.
+Open; flagged as an exact row with a CUR dip.
+
+**`TCampaign::_TImpl::importText` (h3ccmped).** HIST 100; its ledger CUR has
+alternated between 100 and 99.9866 with header churn since 2026-11-29.
+
+**Not reachable by a count:** `TCampaignBrief` constructor (best 99.96),
+`TCampaignStartCrossoverOption::getText` (95.95 at -2..-4; a MAX lead if a
+natural edit of that size turns up), `oldmain`, `TCampaignMapWnd::initialUpdate`.
+
+## Margins of the exact rows
+
+A header edit that moves a unit by an amount outside these windows breaks the
+row (CUR only; the MAX rule applies):
+
+| function | safe shifts |
+| --- | --- |
+| `GetCommand` | -24..+16 |
+| `DoCombat` | -6..+31 |
+| `monsters_sell_out` | -61..+1 (not +2) |
+| `hero::GiveArtifact` | -39..+5 |
+| `AI_enter_town` | -47..+5 |
+| `create_artifact_widgets` | -45..+4 |
+| `OnKeyPress` | -3..+25 |
+| `OnKillFocus` | -6..+27 |
+| `TTileVRuler` constructor | -2..+5 |
+| `TScenarioPropsSheet` constructor (h3ccmped) | -13..+15 |
+
+## Open items
+
+Each is a precise target for whoever finds the declarations the original had:
+
+* `initialize.cpp` chain ahead of `town.h:496`: +21..22 or +27..29 handles.
+* `army.cpp` ahead of `CheckLuck`: +8..11, +26..27, -16..-13 or -5.
+* `game.cpp` ahead of `TransmitSaveGame`'s literals: +9..+29 (and other windows above).
+* `MapDoc.cpp` behind the precompiled header: +3..7, +12 or +15.
+* `Campaign.cpp` (h3ccmped) ahead of `importText`: +2..4, +22..26 or -25..-23.
