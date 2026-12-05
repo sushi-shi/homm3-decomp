@@ -1846,8 +1846,8 @@ DC_LOC(1807, 40)
 std::string combatManager::get_failure_reason(ESpellId spell, const char* msg,
                                               long hex)
 {
-    const TSpellTraits* spellTraits = &akSpellTraits[spell];
-    if (spellTraits->m_flags
+    const TSpellTraits& spellTraits = akSpellTraits[spell];
+    if (spellTraits.m_flags
             & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
                | SPELL_TARGET_MASS_AT_EXPERT)) {
         if (!ValidHex(hex))
@@ -1856,33 +1856,33 @@ std::string combatManager::get_failure_reason(ESpellId spell, const char* msg,
         if (!target)
             return msg;
         if (target->get_spell_time(eSpellAntiMagic)
-            && spellTraits->m_level < target->antiMagicSpellLevel)
+            && spellTraits.m_level < target->antiMagicSpellLevel)
             return format_string((*GameText)[GENERAL_TEXT_SPELL_PROTECTS_TARGET_FORMAT],
                                  akSpellTraits[eSpellAntiMagic].m_name,
                                  target->GetName());
-        if (spellTraits->m_karma < 0
+        if (spellTraits.m_karma < 0
             && target->get_owning_side() == currControl)
             return format_string((*GameText)[GENERAL_TEXT_SPELL_HOSTILE_TARGET_ONLY_FORMAT],
-                                 spellTraits->m_name);
-        if (spellTraits->m_karma > 0
+                                 spellTraits.m_name);
+        if (spellTraits.m_karma > 0
             && target->get_owning_side() != currControl)
             return format_string((*GameText)[GENERAL_TEXT_SPELL_FRIENDLY_TARGET_ONLY_FORMAT],
-                                 spellTraits->m_name);
+                                 spellTraits.m_name);
         if (get_spell_work_chance(spell, target->armyType,
                                   Heroes[currControl], NULL) <= 0.0) {
             if (spell == eSpellResurrection || spell == eSpellAnimateDead
                 || spell == eSpellSacrifice)
                 return format_string((*GameText)[GENERAL_TEXT_SPELL_NO_EFFECT_ON_TARGET_FORMAT],
-                                     spellTraits->m_name, target->GetName(2));
+                                     spellTraits.m_name, target->GetName(2));
             else
                 return format_string((*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
-                                     target->GetName(2), spellTraits->m_name);
+                                     target->GetName(2), spellTraits.m_name);
         }
         return msg;
     } else {
         if (spell == eSpellFireWall || spell == eSpellForceField)
             return format_string((*GameText)[GENERAL_TEXT_SUMMON_NO_ROOM_FORMAT],
-                                 spellTraits->m_name);
+                                 spellTraits.m_name);
         return msg;
     }
 }

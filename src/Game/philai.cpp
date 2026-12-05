@@ -2436,7 +2436,7 @@ DC_LOC(1472, 51)
 long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery,
     long times_castable) const
 {
-    const TSpellTraits* traits = &akSpellTraits[spell];
+    const TSpellTraits& traits = akSpellTraits[spell];
     unsigned char coversWholeArmy = !SpellTargetsASingleArmy(spell, mastery);
     long totalDuration = duration * times_castable;
     if (coversWholeArmy) {
@@ -2454,10 +2454,10 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
 
     long total = 0;
     for (long i = 0; i < list.size() && i < times_castable; i++) {
-        if (traits->m_karma > 0
+        if (traits.m_karma > 0
             && get_spell_work_chance(ESpellId(spell), list[i].type, our_hero, NULL) == 0.0)
             continue;
-        total += traits->m_AI_value[mastery] * list[i].value
+        total += traits.m_AI_value[mastery] * list[i].value
             * totalDuration;
     }
     return total / 700;
