@@ -3876,7 +3876,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             townType = GetDisplayTown(gamePos);
         }
 
-        if (townType == -1) {
+        if (townType == eTownNeutral) {
             CBonusDlg dlg(!saveGameMode && !loadMode);
             dlg.CreateWin((*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], randomTown,
                           (*GameText)[GENERAL_TEXT_RANDOM_HERO],
@@ -3907,7 +3907,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
         const char* bonusEx = "";
         const char* desc = "";
         int bonus = NEW_MAP_BONUS_RANDOM;
-        int townType = 0;
+        int townType = TOWN_CASTLE;
 
         if (loadMode) {
             bonus = gpGame->sSetup.startingBonus[id - BONUS_ID_1];
@@ -4317,7 +4317,7 @@ void TSingleSelectionWindow::MakeHeroFilter()
         if (!player)
             continue;
         town = GetDisplayTown(i);
-        if (town == -1)
+        if (town == eTownNeutral)
             continue;
         switch (town) {
         case TOWN_RAMPART:
@@ -5446,7 +5446,7 @@ TTownType pick_prev_alignment(int legalAlignments, TTownType type)
         type = static_cast<TTownType>(type - 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
         if (type < -1)
             type = TOWN_CONFLUX;
-        else if (type == -1)
+        else if (type == eTownNeutral)
             break;
     } while (!(legalAlignments & (1 << type)));
     return type;
@@ -5461,7 +5461,7 @@ TTownType pick_next_alignment(int legalAlignments, TTownType type)
         type = static_cast<TTownType>(type + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
         if (type >= TOWN_CONFLUX + 1)
             type = static_cast<TTownType>(-1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    } while (type != -1 && !(legalAlignments & (1 << type)));
+    } while (type != eTownNeutral && !(legalAlignments & (1 << type)));
     return type;
 }
 
@@ -5973,7 +5973,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             if (thisPlayer->m_startBonusIndex < 0
                     || (thisPlayer->m_startBonusIndex == 0 && noHero))
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
-            if (GetDisplayTown(i) == -1
+            if (GetDisplayTown(i) == eTownNeutral
                     && thisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
             if (gbRemoteOn) {
@@ -6005,7 +6005,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 (thisPlayer->m_startBonusIndex + 1) % 4;
             if (thisPlayer->m_startBonusIndex == 0 && noHero)
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
-            if (GetDisplayTown(i) == -1
+            if (GetDisplayTown(i) == eTownNeutral
                     && thisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (gbRemoteOn) {
@@ -8032,7 +8032,7 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
     if (!isHotSeat && player->IsHuman()
             && player->dpid != gsThisNetPlayerInfo.dpid)
         return 0;
-    if (GetDisplayTown(gamePos) == -1)
+    if (GetDisplayTown(gamePos) == eTownNeutral)
         return 0;
     if (!player->IsHuman())
         return 0;

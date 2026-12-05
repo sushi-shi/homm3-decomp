@@ -320,7 +320,7 @@ void generator::remove_bonus()
 
     playerData& player = gpGame->player[playerOwner];
     int alignment = gpGame->getAlignment(type[0]);
-    if (alignment == -1)
+    if (alignment == eTownNeutral)
         return;
 
     for (long i = 0; i < player.numTowns; i++) {
