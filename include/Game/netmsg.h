@@ -628,9 +628,9 @@ public:
 #pragma pack(push, 1)
 class CMCMoveHero : public CMapChange {
 public:
-    unsigned char m_heroId;
+    signed char m_heroId;
     signed char m_dir;
-    unsigned char m_standEnd;
+    signed char m_standEnd;
     type_point m_point;
     // netmsg.h:547-551 in Dreamcast. The wire-size field is rounded to the
     // retail record's dword boundary although Complete packs the point at
