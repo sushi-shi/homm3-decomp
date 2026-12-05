@@ -170,7 +170,8 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
     ("linker", r"\bfunclets?\b|\bunwind|\bthunks?\b|\blinker\b|\blink[- ]?order\b"
                r"|\brelocations?\b|\brelocs?\b|\bfold(?:ed|s|ing)?\b|\.(?:rdata|data|bss|text)\b"
                r"|\bimport (?:table|thunk)\b|\bv(?:f)?table\b|\bvptr\b|\bdeleting destructor\b"
-               r"|\bscalar deleting\b", _I),
+               r"|\bscalar deleting\b|\bdeleting wrapper\b"
+               r"|\b(?:no|its own|a) (?:separate |standalone |distinct )?(?:body|bodies)\b", _I),
     ("inline", r"\binlin(?:e|ed|er|es|ing)\b|\bexpan(?:d|ds|ded|ding)\b"
                r"|\b(?:inline|macro|body) expansions?\b|\bout[- ]of[- ]line\b"
                r"|\bauto[_-]inline\b|\binline_depth\b", _I),
@@ -180,7 +181,8 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                  r"|imul|idiv|cdq|sar|shl|shr|sub|add|xor|and|or|inc|dec|ret|fld|fstp|fild"
                  r"|rep|stos|neg|sbb|adc)\b|\bjump[- ]tables?\b|\bCFG\b|\bbasic blocks?\b"
                  r"|\bepilogue\b|\bprologue\b|\bstack slots?\b|\binstructions?\b|\bopcodes?\b"
-                 r"|\bthiscall\b|\bcdecl\b|\bstdcall\b|\bfastcall\b|\bret \d+\b|\bABI\b"
+                 r"|\bthiscall\b|\bcdecl\b|\bstdcall\b|\bfastcall\b|\bret (?:0x[0-9a-fA-F]+|\d+)\b"
+                 r"|\bABI\b|\bstack footprint\b"
                  r"|\b(?:in|into|from) (?:a|the) register\b|\bdword\b", _I),
     # Scores and the matching process.
     ("score", r"\b\d+\.\d{2,}%?|\b\d{2,3}%|\bMAX\b|\bCUR\b|\bHIST\b", 0),
@@ -218,6 +220,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                 r"|\bearlier (?:\w+ )?(?:placeholder|spelling|form|name|candidate|model)\b"
                 r"|\bparameter's slot\b|\b(?:home|frame) slots?\b"
                 r"|\b(?:project-)?inferred\b|\bnative-public\b|\bnamespace-qualified call\b"
+                r"|\bthe project's\b|\bproject(?:-owned)? (?:names?|spellings?|boundary)\b"
                 r"|\b(?:const-reference|const|by-value|recorded) interface\b"
                 r"|\bbody shared\b|\bshares? (?:the|a|one|its) (?:empty |same )?body\b"
                 r"|\b(?:\d+|[a-z]+)-byte (?:body|bodies|function|helper|thunk|stub|_\w+)\b"
@@ -501,6 +504,7 @@ def _sentence_results(text: str, pieces: list[Piece], state: dict,
         parts = clauses(sentence)
         sentence_start = len(pieces)
         first_dropped = False
+        head_dropped = False
         for c_index, clause in enumerate(parts):
             pruned, removed = _prune(clause)
             for piece_text, rule in removed:
@@ -525,8 +529,10 @@ def _sentence_results(text: str, pieces: list[Piece], state: dict,
                 state["dropped"] = True
                 # A sentence opening with evidence goes on about it, unless
                 # the opening was a bare location (an address, a path).
-                if c_index == 0 and _words(body) >= 2:
-                    first_dropped = True
+                if c_index == 0:
+                    head_dropped = True
+                    if _words(body) >= 2 or rule not in LOCATION_RULES | {"offset"}:
+                        first_dropped = True
                 continue
             words = len(re.findall(r"\w+", body))
             pieces.append(Piece(body, True, "tag" if words <= TAG_WORDS else "explanation"))
@@ -547,7 +553,7 @@ def _sentence_results(text: str, pieces: list[Piece], state: dict,
                     piece.keep, piece.rule = False, "stub"
             results.append((None, False, sentence_start, len(pieces)))
             continue
-        if first_dropped:
+        if head_dropped:
             joined = _capitalize(joined)
         joined = re.sub(r"[;,:\-\u2014\s]+$", "", joined)
         if re.search(r"[.!?][\"')`]*$", sentence.rstrip()) \
@@ -582,7 +588,7 @@ LOCATION_RULES = frozenset(("dc-path", "source-line", "native-name", "address"))
 # Evidence a short label before a colon may carry ("Inlined into every
 # CreateWin: push the widget ..."); the explanation after it is kept.
 LABEL_RULES = frozenset(("inline", "address", "dreamcast", "mac", "loki", "retail", "native-name",
-                         "offset", "source-line", "dc-path"))
+                         "offset", "source-line", "dc-path", "register"))
 
 
 _BULLET = _rx(r"\s*(?:[-*\u2022]\s|\d+[.)]\s|[A-Za-z]\)\s)")
