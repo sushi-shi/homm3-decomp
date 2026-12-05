@@ -217,6 +217,10 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                 r"|\bprior role\b|\bformerly\b|\bpreviously named\b"
                 r"|\bearlier (?:\w+ )?(?:placeholder|spelling|form|name|candidate|model)\b"
                 r"|\bparameter's slot\b|\b(?:home|frame) slots?\b"
+                r"|\b(?:project-)?inferred\b|\bnative-public\b|\bnamespace-qualified call\b"
+                r"|\b(?:const-reference|const|by-value|recorded) interface\b"
+                r"|\bbody shared\b|\bshares? (?:the|a|one|its) (?:empty |same )?body\b"
+                r"|\b(?:\d+|[a-z]+)-byte (?:body|bodies|function|helper|thunk|stub|_\w+)\b"
                 r"|\b(?:coordinate|final|scratch|callee-saved|saved) registers?\b", _I),
     # Native names: original spellings, mangled and decorated names.
     ("native-name", r"\bOriginal\b(?! (?:eight|towns?|game|campaign|maps?|heroes))", 0),
