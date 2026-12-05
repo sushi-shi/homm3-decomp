@@ -408,6 +408,9 @@ class SourceNameRewriteControls(unittest.TestCase):
                 "test_every_source_claim_is_cls_own_spelling")
             result = unittest.TextTestRunner(stream=io.StringIO()).run(
                 unittest.TestSuite([case]))
+        if result.skipped:
+            # the control itself cannot run (claims without base objects)
+            self.skipTest(result.skipped[0][1])
         self.assertEqual(len(result.failures), 1,
                          "a broken rewrite rule did not fail the corpus control")
         self.assertIn("rewrite rules are incomplete", result.failures[0][1])
