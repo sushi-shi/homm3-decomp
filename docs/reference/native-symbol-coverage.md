@@ -426,7 +426,7 @@ raw report (`--no-suppressions`, 590 reviewed rows in
 | record kind | count | agreeing | disagreeing | unchecked | checked by |
 |---|---:|---|---|---|---|
 | procedures (`S_GPROC32`/`S_LPROC32`) | 9,684 | 4,346 of 4,705 game procedures claimed | - | 359 unclaimed | source-inventory, native_census |
-| parameters (`S_REGREL32` before `S_ENDARG`, `LF_ARGLIST`) | 19,174 | 4,884 parameter and 2,738 return types checked | 1,260 type findings (all kinds); 300 signatures recorded in parameter-differences.tsv | functions with Clang errors (1,013), header bodies without one profile (535) | `dreamcast audit`, `native-types` |
+| parameters (`S_REGREL32` before `S_ENDARG`, `LF_ARGLIST`) | 19,174 | 4,884 parameter and 2,738 return types checked | 1,260 type findings (all kinds); 189 signatures recorded in parameter-differences.tsv (2026-12-06) | functions with Clang errors (1,013), header bodies without one profile (535) | `dreamcast audit`, `native-types` |
 | locals (`S_REGREL32` after `S_ENDARG`) | 5,333 | 2,901 of 3,932 in 2,600 audited functions matched by name; 2,175 local types checked | 1,031 Dreamcast-only names; 6,407 of our 9,308 locals and temporaries have no record | lifetimes | `dreamcast diff-locals`, audit, `native-types` |
 | shared frame slots | 109 slots in 87 procedures | - | - | all | manual (`show`) |
 | lexical scopes (`S_BLOCK32`) | 53,470 in 3,841 procedures | - | - | all: AGENTS.md rules out an automated scope comparator | manual (`asm --blocks` scope-depth) |
