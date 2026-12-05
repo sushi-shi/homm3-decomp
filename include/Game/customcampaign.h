@@ -126,6 +126,8 @@ public:
     unsigned char bIsCheater;
     unsigned char bSecretActive;
     // Before normalization (Dreamcast): iCurMap.
+    // Dreamcast types it char; Complete's DoCampaignWindow is exact only with
+    // signed char (99.89% as char).
     signed char iCurMap;
     // The alignment gaps after currentMap, crossoverArrayIndex and
     // campaignCompleted are deliberately IMPLICIT. Retail's generated
