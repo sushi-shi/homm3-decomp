@@ -1889,7 +1889,7 @@ TWallTargetId combatManager::GetTargetWallIndex(int grid_index)
         if (combatManager::wallTargets[i].target_hex == grid_index)
             return TWallTargetId(i);
     }
-    return TWallTargetId(-1);
+    return const_no_wall_target;
 }
 
 VA(0x00465990, 0x140)

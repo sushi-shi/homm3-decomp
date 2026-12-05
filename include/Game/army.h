@@ -71,14 +71,16 @@ enum EAttackCriteria {
 
 // The eight rows of combatManager::wallTargets. Retail DamageWall dispatches
 // on all eight values. The names are Dreamcast CodeView's TWallTargetId
-// enumerators (it also has const_no_wall_target = -1 and
-// const_first_wall_target = 0); the ballistics chances and DamageWall's
-// arms agree: 0 and 6 the towers, 3 the drawbridge, 7 the main building.
+// enumerators (it also has const_first_wall_target = 0, not taken: it would
+// alias eTargetUpperTower); the ballistics chances and DamageWall's arms
+// agree: 0 and 6 the towers, 3 the drawbridge, 7 the main building.
+// GetTargetWallIndex returns const_no_wall_target for a hex no row targets.
 
 // DECLARED HERE RATHER THAN IN cmbtmgr.h, WHICH IS WHERE IT READS: that
 // header INCLUDES this one, so a domain army's own members take by value
 // - attack_wall's `wall` - cannot be named there and seen here.
 enum TWallTargetId {
+    const_no_wall_target = -1,
     eTargetUpperTower = 0,
     eTargetUpperWall = 1,
     eTargetMidUpperWall = 2,
