@@ -167,6 +167,14 @@ measured each removal separately against the current source.
   oldDamage) / oldDamage`, the same assignment-in-divide ordering form.
   Mac 0x3f554 divides plainly with no helper. Flagged for cleanup.
 
+- `TScenarioPropsGeneralPage::OnOK` (campaign editor, restored 2026-12-05
+  by lane HG for 100%): `int scenarioIndex = _m_scenario;` before the old
+  campaign is read, used for its `getScenario` only (the pre-cleanup form).
+  Retail has the document in ECX and the index in EAX there; the direct
+  member read gives EAX/EDX (99.92%), the getter 91.07% (budget). Using the
+  local in the prerequisite loop too measures 97.82%. No native record for
+  the campaign editor: flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with

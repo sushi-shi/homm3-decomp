@@ -199,10 +199,16 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
 // register. The old scenario's lookup reads the member too: a getter there
 // is one more inline site after the string temporary and leaves its _Tidy
 // 141 of budget where retail's expansion needs 152 (91.07%).
-// Residual (99.92%): before 0x42b98e retail has the document in ECX and the
-// index in EAX, the registers of a getter or of a local snapshot taken
-// before the document is read; the direct read has them in EAX and EDX.
-// With the getter retail's _Tidy expansion needs a root cost of 544 (513).
+// Before 0x42b98e retail has the document in ECX and the index in EAX, the
+// registers of a getter or of a local snapshot taken before the document is
+// read; the direct member read has them in EAX and EDX (99.92%). With the
+// getter retail's _Tidy expansion needs a root cost of 544 against 513
+// (91.07%; one pointer check adds 7). The index copied to a local before the
+// document is read gives retail's registers and nothing else moves (100%,
+// lane HG 2026-12-05). The campaign editor has no native record to decide
+// it, and the prerequisite loop still reads the member (the local used there
+// too measures 97.82%), so the copy is a spelling, not a recovered fact.
+// FLAGGED FOR CLEANUP (accepted for 100%): the scenario index copied to a local before the old campaign is read.
 VA(0x0042b7c0, 0x34a)
 void TScenarioPropsGeneralPage::OnOK()
 {
@@ -218,8 +224,9 @@ void TScenarioPropsGeneralPage::OnOK()
         regionDesc.Replace("\r\n", "\n");
         _m_pCampaign->modifyScenario(_getScenarioIndex()).setRegionDesc(std::string(regionDesc));
     }
+    int scenarioIndex = _m_scenario;
     const TCampaign* pOldCampaign = _m_pDoc->getCampaign();
-    const TScenario& oldScenario = pOldCampaign->getScenario(_m_scenario);
+    const TScenario& oldScenario = pOldCampaign->getScenario(scenarioIndex);
     const TScenario& newScenario = _getScenario();
     _m_bModified = _m_bModified || _m_bMapChanged || newScenario.getRegionColor() != oldScenario.getRegionColor();
     if (!_m_bModified && scenario.getMap() != NULL) {
