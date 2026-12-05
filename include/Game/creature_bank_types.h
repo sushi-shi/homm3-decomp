@@ -23,7 +23,7 @@ public:
     armyGroup guards;
     int resources[NUM_RESOURCES];
     TCreatureType reward_creature;
-    signed char reward_creatures;
+    char reward_creatures;
     std::vector<TArtifact> artifacts;
     // Raw DC publics encode bool (QAA_N) for both record operations.
     bool load(void* infile);
