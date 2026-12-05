@@ -711,6 +711,9 @@ public:
     // Original ?Deallocate@hero@@QAAX_N0@Z proves both bool parameters.
     void Deallocate(bool bGameLoaded, bool remote_move);
     void HeroScreenUpdate();
+    // Dreamcast declares GetArmyStrengths here and never calls it; no native image has a
+    // body.
+    void GetArmyStrengths(unsigned long*);
     // 0x4d97f0, `ret 0` with no arguments and `this` a HERO. Its message
     // construction, seven-slot loop and widget branches are the retail
     // lowering of Dreamcast hero::UpdateArmies (dc 0xcc540).
@@ -950,6 +953,10 @@ public:
             && (!check_terrain || !can_land());
     }
 
+    // Dreamcast declares IsDisguised here and never calls it; no native image has a
+    // body.
+    bool IsDisguised() const;
+
     // E:\gamedcs\Hero.h:664. Dreamcast emits this header helper from
     // overview.obj; ProcessIconSelect inlines it and keeps the
     // get_obscured_town call.
@@ -1075,6 +1082,10 @@ public:
     // AI_value_of_combat.
     DC_ADDRESS(0x02c690, 0x8)
     float get_aggression() const { return aggression; }
+
+    // Dreamcast declares set_aggression here and never calls it; no native image has a
+    // body.
+    void set_aggression();
 
     // LF_MFUNCTION returns const type_artifact&, with TArtifactSlot as the
     // equipped-slot domain. UI-decoded indices convert to that domain at use.

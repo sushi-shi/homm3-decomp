@@ -1244,6 +1244,9 @@ public:
                              signed char* iWinner,
                              unsigned char* bRetreatWin,
                              unsigned char* bCombatSurrender);
+    // Dreamcast declares DrawCell here and never calls it; no native image has a
+    // body.
+    void DrawCell(int, int, int, int, int, int, bool);
     void DrawGround(int srcX, int srcY, int z, int destX, int destY);
     void DrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
     void DrawRoad(int srcX, int srcY, int z, int destX, int destY);
@@ -1264,6 +1267,9 @@ public:
     void VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
     bool ScanForHeroOrBoat(int srcX, int srcY, int z, unsigned short type,
                            TDrawParts (&parts)[6]);
+    // Dreamcast declares CheckAdvObjCellRow here and never calls it; no native image has a
+    // body.
+    bool CheckAdvObjCellRow(int, int, int, int, int, int);
     // Original CompleteDraw publics encode _N for these draw latches.
     void CompleteDraw(int start_x, int start_y, int z,
                       bool bForceDraw,
@@ -1271,6 +1277,9 @@ public:
     void CompleteDraw(bool bForceDraw);
     void EventSound(NewmapCell* cell);
     void EventSound(int eventID, int extraInfo);
+    // Dreamcast declares EventWindow here and never calls it; no native image has a
+    // body.
+    void EventWindow(int, int, const char*, int, int, int, int, int);
     short RecruitEvent(hero* who, TCreatureType creature, short available);
     void SetEnvironmentOrigin(type_point point, int reset);
     // HeroView (0x4e1800) calls this on the dismiss path.
@@ -1305,6 +1314,9 @@ public:
                           map_origin.z);
     }
     void TurnTo(int newDirection);
+    // Dreamcast declares MoveOrigin here and never calls it; no native image has a
+    // body.
+    void MoveOrigin(int, int);
     // cursor.cpp:52 (dc 0x79a48). Complete has no retained body, but
     // animate_move contains this ordinary helper's complete expansion.
     // Keep the source call and let VC6 make that per-build inline decision.
@@ -1400,6 +1412,12 @@ public:
                              type_point excluded);
     void LoadRemote(unsigned char makeOrig);
     void StartLocalPlayerTurn();
+    // Dreamcast declares AutoResolveCombat here and never calls it; no native image has a
+    // body.
+    int AutoResolveCombat(type_point point, class hero* leftHero,
+                          armyGroup* leftArmyGroup, class town* rightTown,
+                          class hero* rightHero, armyGroup* rightArmyGroup,
+                          int x, int y);
     int GetCloudLookup(int srcX, int srcY, int z);
     void CheckCastSpell();
     void TrimLoopingSounds(int iMaxSoundsAllowed);

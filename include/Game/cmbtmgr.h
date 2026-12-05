@@ -1133,6 +1133,9 @@ public:
                      bool leave_last_frame);          // 0x496a10
     void SpellEffect(int effect, army* target_army, int iDelay,
                      bool bDoWince);
+    // Dreamcast declares MassSpellEffect here and never calls it; no native image has
+    // a body.
+    void MassSpellEffect(int, army*, int, bool);
     DC_ADDRESS(0x04cc74, 0x18)
     void MarkCreatureEffect(int group, int index)
     {
@@ -1167,6 +1170,9 @@ public:
                                           int* start_y, int* army_dir,
                                           int* missile_frame);
     bool HexIsBlocked(int index) const;
+    // Dreamcast declares is_affected here and never calls it; no native image has
+    // a body.
+    bool is_affected(const army*) const;
     bool IsInMoat(int hex, int* index);
 
 private:
@@ -1426,6 +1432,9 @@ public:
     bool AbleToSummonElemental(SpellID spell, long side);
     int GetNextChainLightningTarget(army* lastTargetArmy,
                                     int bUseSRandom);  // 0x5a61f0
+    // Dreamcast declares EffectSpellCreateCreature here and never calls it; no native image has
+    // a body.
+    int EffectSpellCreateCreature(int, int);
     // command.obj's leaf (0x4763f0, claimed in src/Game/command.cpp); ai.cpp
     // and findpath.cpp are both located callers and both reach it
     // through gpCombatManager with (army::group, hex).
@@ -1574,7 +1583,18 @@ public:
     // supplies all three parameter names; `level` indexes both the
     // spell's mastery_bonus row and the per-mastery bounce table.
     void ChainLightning(int index, int level, int power);  // 0x5a6360
+    // Dreamcast declares these HoMM II spell helpers here and never calls
+    // them; no native image has a body.
+    void EffectSpellCure(int*, int, int, int);
+    void EffectSpellResurrect(int*, int, int);
+    void TurnToStone(army*, int, int);
+    void BloodLustEffect(army*, int);
     void Earthquake(int level);
+    // Dreamcast declares these three here and never calls them; no native
+    // image has a body.
+    void VaporizeCreature(int, int);
+    void RippleCreature(int, int, int);
+    void CastMassSpell(int, int);
     void MirrorImage(int targetIndex, int level);  // 0x5a6c70
     // The last three spells.obj bodies this header had no declarator for.
     // Every parameter name is the DC prototype's (spells.cpp:4424 / 4705
@@ -1838,13 +1858,23 @@ public:
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
     int ProcessNextAction(message& msg, bool automaticTurn);
+    // Dreamcast declares ValidHexToStandOn here and never calls it; no native image has
+    // a body.
+    int ValidHexToStandOn(int) const;
     void SetCombatDirections(int hex);
     // DC command.cpp:2800. Complete likewise expands its sole call, while
     // retaining the helper's source-level surrender-dialog boundary.
     int DoSurrender();
     int CheckWin(message* msg);
+    // Dreamcast declares DoLoseWindow here and never calls it; no native image has
+    // a body.
+    void DoLoseWindow();
     void finishCreaturePlacement();
     void ResetRound();
+    // Dreamcast declares these two here and never calls them; no native image has
+    // a body.
+    void ClearWinLoseBottom(heroWindow*);
+    void ShowWinLoseArtifact(heroWindow*, int);
     // The named command rearm helper. 0x4782d0 (1461 B, command.obj) is
     // Dreamcast's named GetControl method; SetNextArmy calls it immediately
     // after clearing lastMovedArmy, re-arming the command bar for the new
@@ -1855,6 +1885,9 @@ public:
     // carries this two-compare helper expanded at its sole retail site.
     int GetPointer(int inCombatCommand, int hexIndex);
     void ResetMouse();
+    // Dreamcast declares NoShowCombatLog here and never calls it; no native image has
+    // a body.
+    void NoShowCombatLog(char*);
     void ResetCycleTimers();
     void ResetCyclingCreatures();
     // drawing.cpp:326. Dreamcast retains the source member and Complete
