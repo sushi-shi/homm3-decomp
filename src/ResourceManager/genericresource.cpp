@@ -39,6 +39,17 @@ TGenericResource::~TGenericResource()
         delete[] Data;
 }
 
+// Loki h3maped 0x081b4308 and 0x081b4324, behind the destructor.
+int TGenericResource::get_Size() const
+{
+    return Size;
+}
+
+const void* TGenericResource::get_Data() const
+{
+    return Data;
+}
+
 // No native body: the override Complete's pure resource::getSize requires,
 // written as its siblings' fixed extent plus owned bytes.
 unsigned int TGenericResource::getSize() const

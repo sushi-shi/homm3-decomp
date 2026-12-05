@@ -14,8 +14,8 @@ public:
     TGenericResource(const char* name, int s, const void* d);
     virtual ~TGenericResource();
 
-    int get_Size() const { return Size; }
-    const void* get_Data() const { return Data; }
+    int get_Size() const;
+    const void* get_Data() const;
 
     // Complete's resource declares getSize pure (slot 2); a concrete
     // resource needs it on Windows. Dreamcast and Loki predate the virtual.

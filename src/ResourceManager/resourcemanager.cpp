@@ -840,7 +840,7 @@ TGenericResource* ResourceManager::GetResource(const char* name)
     }
 
     LODEntry* entry = lodFile->getItemIndex(name);
-    if (entry->attrib != RType_data) {
+    if (!entry || entry->attrib != RType_data) {
         reportMissingTypedResource("GetResource", RType_data, name);
         return NULL;
     }
