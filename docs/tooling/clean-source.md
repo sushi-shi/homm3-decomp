@@ -6,13 +6,16 @@ reproduces retail object code: address claims for three binaries (`VA`,
 metadata (`DATA`, `DATA_COMPGEN`, `DATA_COMPGEN_GUARD`, `SIZE`), claim-only
 `#if 0 // @carcass` blocks, the Classic Mac reference arms that let
 CodeWarrior compile the same files, the clang analysis arms read by the label
-tooling, the dual-build enum machinery and most comments, which record
+tooling, the dual-build enum machinery and the comments that record
 reconstruction evidence. `homm3 clean` resolves all of it to what the pinned
-VC6 compiler already sees and writes ordinary C++.
+VC6 compiler already sees and writes ordinary C++, keeping the comments that
+explain the game (see [Comments](#comments)).
 
 ```sh
 homm3 clean                                   # generate build/clean
 homm3 clean --constructs                      # ... and print the construct counts
+homm3 clean --comments --sample 20            # ... and the comment decisions, with examples
+homm3 clean --keep-offsets                    # ... keeping `// +0x1c` / `// slot 4` layout tags
 homm3 clean --verify                          # ... and prove it with VC6
 homm3 clean --verify --unit game:csprite --unit h3maped:Army
 homm3 clean --publish source-complete-4.0     # commit onto a LOCAL generated branch
@@ -21,8 +24,9 @@ homm3 clean --publish source-complete-4.0     # commit onto a LOCAL generated br
 `homm3 clean` used to delete `build/`; that is now `homm3 distclean`.
 
 The generator lives in `scripts/homm3/clean/` (`source.py` the passes, rule
-table and self-checks; `verify.py` the VC6 comparison; `publish.py` the
-branch flow; `project/` the files the tree carries verbatim). Keep its rule
+table and self-checks; `comments.py` the comment classifier; `fallthrough.py`
+the break-less `case` markers; `verify.py` the VC6 comparison; `publish.py`
+the branch flow; `project/` the files the tree carries verbatim). Keep its rule
 table in step with `include/Game/va.h`, `include/Game/domains.h` and `include/Game/platform.h`;
 a test fails when either annotation header defines a macro the table does not
 cover.
@@ -44,7 +48,8 @@ Counts are sites (files) at `94583a2`, 707 generated files.
 
 | Construct | Becomes | Sites (files) |
 |---|---|---|
-| `// ...`, `/* ... */` | deleted; a block comment leaves its line breaks, or one space inside a directive | 43,248 (707) |
+| `// ...`, `/* ... */` | kept, rewritten or deleted by the [comment rules](#comments); a deleted own-line comment takes its line, another block comment leaves its line breaks, or one space inside a directive | 13,670 units at `189d5e4`: 2,244 kept, 3,391 rewritten, 8,035 deleted |
+| break-less `case` | `// fall through` added | 17 |
 | `VA(addr, size)`, `VA_AT(image, addr, size)` | deleted | 7,086 (362), 110 (15) |
 | `VA_COMPGEN(...)`, `VA_COMPGEN_AT(...)` | deleted | 1,847 (246), 39 (9) |
 | `DC_ADDRESS(offset, size)` | deleted | 4,321 (177) |
@@ -109,11 +114,13 @@ run naming the file. None are needed today.
 
 Two self-checks run after generation and fail the run:
 
-- residue: no comment, rule-macro call, `OVERRIDE`, resolved switch name,
+- residue: no rule-macro call, `OVERRIDE`, resolved switch name,
   strict-enum helper (`H3EnumIndex`, ...), include of a dropped header,
   steering pragma or `#if 0` survives in any generated file, counted with the
   same lexer so literals such as `"VA(1)"` and the Windows `SIZE` type do not
-  count;
+  count; and every surviving comment is one the classifier keeps exactly as
+  it stands, so the rules are a fixed point (a rewritten comment, read
+  again, loses nothing more);
 - stranded punctuation: no line reduced to `;` or `,` beyond those the input
   already has, measured as a delta against the comment-free input because a
   lone `;` can be a real empty statement.
@@ -124,6 +131,96 @@ must carry the generator's marker from a previous run; a Git worktree, a
 symlink, the repository or one of its ancestors is never a valid output.
 `--verify` keeps its objects in its own marked scratch directory and refuses
 the matching build's state (`build/objdiff`, `gen`, `delink`, `exe`, `pdb`).
+
+## Comments
+
+Each comment is decided as a unit: a run of `//` lines on consecutive lines,
+a trailing comment (with the aligned `//` lines under it), or a block
+comment. `comments.py` holds the rule table; every decision names the rule
+that made it, and `homm3 clean --comments` counts them (`--sample N` prints N
+examples of each decision with the rule behind every dropped sentence), so
+the table can be reviewed against the tree.
+
+**Whole-unit rules**, in order:
+
+| Rule | Decision |
+|---|---|
+| trailing an annotation line (`MAC_ADDRESS(...) // order-map`) | dropped |
+| inside a directive (not trailing it) | dropped |
+| a `//` comment continued onto the next line by `\` | dropped |
+| licence or copyright notice | kept verbatim |
+| `// namespace` closer, `#endif // GUARD` closer, `----` separator | kept verbatim |
+| fall-through marker (`fall through`, `FALLS THROUGH ...`, `no break`) | normalized to `// fall through`, or `// fall through: <explanation>` |
+| layout tag at the start (`+0x1c`, `slot 4`; a bare small hex number on a member's line) | dropped, unless `--keep-offsets`; the rest of the tag is classified as below (`// +0x24, defaults to gold` becomes `// defaults to gold`) |
+| `Retail bug:` / `Retail quirk:` note | kept, its evidence sentences removed; the sentence that names the bug is always kept |
+| anything else | sentence by sentence, below |
+
+**Sentences.** The text is split into paragraphs (blank `//` lines), list
+items and table rows (indented lines), sentences, and clauses (`;`, ` - `).
+Before a clause is judged, evidence inside an explanation is pruned: a
+parenthetical that holds evidence (`(h3maped 0x4395c8 stores the word 8)`),
+an address phrase (`at 0x699240`), an evidence word used as an adjective
+(`the retail artslots.txt table`, `the retained TeleportTo call`), a
+trailing phrase that cites evidence (`, as in DC 0x44d0c and Mac 0x4a570`),
+a leading one (`In DC, ...`), a short evidence label before a colon
+(`Inlined into every CreateWin: push the widget ...`) and a leading offset
+(`+0x60, the boat animation's current frame`). A clause is then dropped when
+it hits an **evidence marker**:
+
+| Marker | Examples |
+|---|---|
+| address | `0x4d1230`, `0x0057c780` (five or more hex digits) |
+| offset | `+0x2c`, `-0x1c`, `@68`, `sp+0x20`, `at 0x5c` |
+| dc-path, source-line | `E:\gamedcs\army.cpp`, `army.cpp:4864`, `line 457`, `DC 5410`, `1017..1103` |
+| dreamcast, mac, loki | `Dreamcast`, `DC` (not an MFC device context), `CodeView`, `LF_ENUM`, `Mac`, `CodeWarrior`, PowerPC mnemonics, `Loki`, `h3maped`, `h3ccmped` |
+| retail, build-variant | `retail`, `pinned`, `Complete-only`, `Complete adds ...`, `GOG only` |
+| compiler, linker | `VC6`, `/Ob2`, `/OPT:ICF`, `codegen`, `COMDAT`, `ICF`, `fold`, `unwind`, `thunk`, `.rdata`, `RTTI`, `vtable`, `foo.obj` |
+| inline | `inline`, `inlined`, `expands`, `out of line` |
+| register | `EAX`, `[ebp+8]`, an instruction in backticks, `jump table`, `CFG`, `epilogue`, `thiscall`, `ret 8`, `ABI` |
+| score | `97.8723%`, `MAX`, `CUR`, `scores 93`, `byte-exact`, `residual` |
+| process | `probe`, `measured`, `lever`, `FLAGGED`, `budget`, `claim`, `proves`, `evidence`, `recovered`, `provisional`, `canonical`, `retains`, `role-derived`, `source order`, `TODO` |
+| native-name | `Original: ...`, `original name`, `?Turn@@QAAX_N@Z`, `_N`, `symbol name` |
+| annotation | `VA`, `DC_ADDRESS`, `MAC_ADDRESS`, `DATA_COMPGEN`, `LOC`, `@carcass` |
+
+A clause that hits none is an explanation (or a tag, at five words or
+fewer) and is kept, except that:
+
+- the rest of a sentence that opens with evidence is dropped (`DC records it;
+  the hero uses it`), unless the opening was a bare location;
+- a piece that opens with a connective (`Both`, `Then`, `Also`, ...) after a
+  dropped piece, or with a pronoun (`It`, `This`, `Their`, ...) when short, is
+  dropped as its continuation;
+- an instruction to the matcher (`Keep ...`, `Preserve ...`, `Do not ...`)
+  is dropped;
+- a sentence that lost clauses and keeps fewer than three words is a stub
+  (`CampaignEditor.rc.`) and is dropped;
+- a table whose rows were partly dropped is dropped whole;
+- a **dense** unit, with at least two dropped sentences and more dropped than
+  kept, keeps only its lead: the run of kept sentences it opens with (after
+  any location notes such as a Dreamcast path). The scraps after the
+  evidence explain the evidence.
+
+A unit kept whole is written as it was. A rewritten unit keeps every
+unchanged paragraph, list item and table row as written and rewraps the rest
+at the unit's own width (at least 72 columns); a trailing comment stays on
+its line.
+
+**Fall through.** After the other passes, `fallthrough.py` marks every
+non-empty `case`/`default` arm whose statements can complete normally with a
+`// fall through` line after its last statement, at that statement's indent,
+unless a comment between them already says so. The analysis is the "can
+complete normally" rule on the lexer's tokens: `break`, `continue`,
+`return`, `goto` and `throw` end a path, `if` completes when either branch
+does or it has no `else`, a nested `switch` completes unless it has a
+`default`, no `break` and an unreachable end, and loops complete unless
+infinite. An arm it cannot judge (`try`, inline assembly, an infinite loop)
+is left unmarked, as is a switch holding a preprocessor directive, a label
+that shares its line with code, and a label nested inside another statement
+(Duff's device in `cspriteframe.cpp`, the hall and castle labels inside
+`if` blocks in `townmgr.cpp`). Against `clang -Wimplicit-fallthrough` on the
+300 units clang parses at `189d5e4`, the markers cover every warning but
+those nested labels, and add three genuine ones clang does not report
+(`if (key != ESCAPE) break;` arms in `spells.cpp`).
 
 ## Choices
 
@@ -198,7 +295,7 @@ Each object pair is reported in `report.tsv` as:
 - `different`, naming each differing section.
 
 The sources use no `__FILE__`, `__LINE__`, `__DATE__`, `__TIME__` or
-`__COUNTER__`, so deleting comments, and with them line numbers, cannot reach
+`__COUNTER__`, so keeping, rewriting or deleting comments, and with them line numbers, cannot reach
 the code.
 
 `homm3 clean --parse` is the complement: it parses every unit from both trees

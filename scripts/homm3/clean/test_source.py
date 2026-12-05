@@ -18,7 +18,7 @@ def clean(text: str, counts=None) -> str:
 class CommentTest(unittest.TestCase):
     def test_comments_never_join_tokens(self):
         self.assertEqual(source.strip_comments("a/**/b")[0], "a b")
-        self.assertEqual(clean("int/* x */value;\n"), "int value;\n")
+        self.assertEqual(clean("int/* 0x00401000 */value;\n"), "int value;\n")
 
     def test_literals_are_untouched(self):
         text = 'const char* a = "// not a comment /* nor this */";\nchar b = \'/\';\n'
@@ -37,8 +37,13 @@ class CommentTest(unittest.TestCase):
 
     def test_comment_count(self):
         counts = collections.Counter()
-        clean("// a\nint x; /* b */\n", counts)
-        self.assertEqual(counts["comment"], 2)
+        clean("// DC 0x1234\nint x; /* b */\n// The map width.\nint w;\n", counts)
+        self.assertEqual(counts["comment (dropped)"], 1)
+        self.assertEqual(counts["comment (kept)"], 2)
+
+    def test_dropped_own_line_comment_takes_its_line(self):
+        self.assertEqual(clean("a;\n    // Mac 0x123456 calls it.\n    b;\n"), "a;\n    b;\n")
+        self.assertEqual(clean("a; // retail 0x4d1230\nb;\n"), "a;\nb;\n")
 
 
 class ConditionalTest(unittest.TestCase):
@@ -235,10 +240,12 @@ class TidyTest(unittest.TestCase):
 
 class SelfCheckTest(unittest.TestCase):
     def test_residue_finds_scaffolding(self):
-        text = ('// left\n#include "va.h"\nVA(0x1, 0x2)\n#if defined(HOMM3_TARGET_MAC)\n#endif\n'
-                "#pragma inline_depth(0)\n#if 0\n#endif\nH3EnumIndex(x);\nint y OVERRIDE;\n")
+        text = ('// DC 0x1234\n#include "va.h"\nVA(0x1, 0x2)\n#if defined(HOMM3_TARGET_MAC)\n'
+                "#endif\n#pragma inline_depth(0)\n#if 0\n#endif\nH3EnumIndex(x);\n"
+                "int y OVERRIDE;\n")
         found = source.residue_in_text(text)
-        for name in ("comment", '#include va.h', "VA", "HOMM3_TARGET_MAC",
+        for name in ("comment the classifier would change", '#include va.h', "VA",
+                     "HOMM3_TARGET_MAC",
                      "#pragma inline_depth", "#if 0", "H3EnumIndex", "OVERRIDE"):
             with self.subTest(name=name):
                 self.assertIn(name, found)

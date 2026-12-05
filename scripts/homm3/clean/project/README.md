@@ -4,8 +4,12 @@ This tree is generated from the `decomp-complete-4.0` branch of the
 byte-matching reconstruction by `homm3 clean`. It holds the same C++ with the
 reconstruction machinery resolved away: address and delinker annotations,
 claim-only carcass blocks, the Classic Mac reference arms, the clang analysis
-arms, compiler-steering pragmas and every comment. What remains is what the
-pinned Visual C++ 6.0 SP3 compiler sees when it builds the retail objects.
+arms, compiler-steering pragmas and the comments that record reconstruction
+evidence. What remains is what the pinned Visual C++ 6.0 SP3 compiler sees
+when it builds the retail objects, with the comments that explain the game:
+what code, fields, constants and tables mean, the original program's bugs
+(`Retail bug:`), and a `// fall through` on every `case` that runs into the
+next.
 
 Do not edit this tree or its branch by hand: it is a pure function of the
 matching tree. Every change belongs upstream, in the matching source or the
