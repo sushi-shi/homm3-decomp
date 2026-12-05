@@ -420,7 +420,7 @@ void combatManager::SetCombatDirections(int hex)
     for (attackAngle = COMBAT_ATTACK_ANGLE_0;
          attackAngle < COMBAT_ATTACK_ANGLE_COUNT; attackAngle++) {
         targetIndex = attackAngle / 2;
-        firstHex = gAdjacentIndex[hex][targetIndex];
+        firstHex = gAdjacentIndex[hex].adjacent[targetIndex];
         if (!ValidHex(firstHex))
             continue;
         firstIsValid = cell[firstHex].bValidMove

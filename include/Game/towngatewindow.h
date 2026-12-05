@@ -31,7 +31,8 @@ public:
     };
 
 private:
-    std::vector<int> Towns;
+    typedef std::vector<int> TownVector;
+    TownVector Towns;
     int topTown;
     int selectedTown;
     bool adventure_spell;

@@ -385,7 +385,7 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
         && !gpCombatManager->IsHuman[estimate.get_group()])
         return 0;
     for (long direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-        long index = gpCombatManager->gAdjacentIndex[hex][direction];
+        long index = gpCombatManager->gAdjacentIndex[hex].adjacent[direction];
         if (!gpCombatManager->ValidHex(index))
             continue;
         army* neighbor = gpCombatManager->cell[index].get_army();
@@ -459,7 +459,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
     long checked;
     long turns;
     for (direction = start_direction; direction < stop_direction; direction++) {
-        long hex = gpCombatManager->gAdjacentIndex[enemy_hex][direction];
+        long hex = gpCombatManager->gAdjacentIndex[enemy_hex].adjacent[direction];
         if (!gpCombatManager->ValidHex(hex))
             continue;
         const pathCell* cell = search_array->get_hex(hex);
@@ -616,11 +616,11 @@ unsigned char type_AI_attack_hex_chooser::find_attack_hex()
                 && offset == enemy->OffsetToFront(-1))
             hex = enemy->get_second_grid_index();
         if (offset < 0) {
-            long second = gpCombatManager->gAdjacentIndex[hex][4];
+            long second = gpCombatManager->gAdjacentIndex[hex].adjacent[4];
             if (gpCombatManager->ValidHex(second))
                 check_adjacent_hexes(second, 3, COMBAT_DIRECTION_COUNT);
         } else {
-            long second = gpCombatManager->gAdjacentIndex[hex][1];
+            long second = gpCombatManager->gAdjacentIndex[hex].adjacent[1];
             if (gpCombatManager->ValidHex(second))
                 check_adjacent_hexes(second, 0, 3);
         }
@@ -1834,7 +1834,7 @@ long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badS
             if (spell == eSpellPoison)
                 continue;
         }
-        TEnchantValue valueOf = get_enchantment_function(spell);
+        type_enchant_func valueOf = get_enchantment_function(spell);
         if (valueOf == NULL)
             continue;
         type_enchant_data caster(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
@@ -2076,7 +2076,7 @@ MAC_ADDRESS(0x043f68, 0x2cc)
 DC_LOC(2455, 52)
 void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice, long group) const
 {
-    TEnchantValue valueFunc = get_enchantment_function(choice.spell);
+    type_enchant_func valueFunc = get_enchantment_function(choice.spell);
     const army* best = NULL;
     for (long i = 0; i < gpCombatManager->numArmies[group]; i++) {
         const army* target = &gpCombatManager->Armies[group][i];
@@ -2129,7 +2129,7 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
         consider_single_enchantment(choice, group);
         return;
     }
-    TEnchantValue valueOf = get_enchantment_function(choice.spell);
+    type_enchant_func valueOf = get_enchantment_function(choice.spell);
     long value = 0;
     for (long i = 0; i < gpCombatManager->numArmies[group]; i++) {
         const army* target = &gpCombatManager->Armies[group][i];
@@ -2478,7 +2478,7 @@ VA(0x0043b690, 0x251)
 DC_ADDRESS(0x041a7c, 0x1b2)
 MAC_ADDRESS(0x045174, 0x500)
 DC_LOC(2884, 124)
-type_AI_spellcaster::TEnchantValue type_AI_spellcaster::get_enchantment_function(SpellID spell) const
+type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_function(SpellID spell) const
 {
     switch (spell) {
     case eSpellAge:
@@ -2864,7 +2864,7 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
                                        gpCombatManager->m_magicTerrain))
             mastery = eMasteryExpert;
         count++;
-        TEnchantValue valueOf = get_enchantment_function(spell);
+        type_enchant_func valueOf = get_enchantment_function(spell);
         if (valueOf != NULL) {
             type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                       mastery, 6, 6);

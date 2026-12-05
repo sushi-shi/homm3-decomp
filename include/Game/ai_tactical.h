@@ -362,7 +362,7 @@ protected:
     // pointer-to-member-function, which is one code address wide. CodeView
     // declares these pricers const; their callback type keeps that receiver
     // qualifier too (get_enchantment_function, ai_tactical.cpp:2884).
-    typedef long (type_AI_spellcaster::*TEnchantValue)(const army*,
+    typedef long (type_AI_spellcaster::*type_enchant_func)(const army*,
                                                        type_enchant_data) const;
 
 public:
@@ -386,7 +386,7 @@ protected:
     void consider_mass_damage(type_spell_choice& choice) const;
     void consider_teleport(type_spell_choice& choice) const;
     void find_enemy_attacks();
-    TEnchantValue get_enchantment_function(SpellID spell) const;
+    type_enchant_func get_enchantment_function(SpellID spell) const;
     // These pricers expand into consider_spell (0x43bb20), and the carve
     // has no retained row for them. That does not itself prove source inline;
     // the group, mass and summon definitions are ordinary source helpers.

@@ -686,6 +686,8 @@ SIZE(SecondarySkillData, 8);
 
 class BlackBoxData : public TreasureData {
 public:
+    typedef std::vector<SecondarySkillData> TSecSkillList;
+    typedef std::vector<TArtifact> TArtifactList;
     // DC types 0x2f4a/0x63be name TSpellList and public Spells as a vector
     // of enum SpellID. ESpellId owns that domain; the legacy SpellID alias
     // is int and would select a different vector specialization.
@@ -698,10 +700,10 @@ public:
     char LuckBonus;  // +0x59
     int ResQty[NUM_RESOURCES];  // +0x5c
     char PrimarySkillBonus[kNumPrimarySkills];  // +0x78
-    std::vector<SecondarySkillData> SecondarySkills;  // +0x7c
+    TSecSkillList SecondarySkills;  // +0x7c
     // CodeView preserves vector<TArtifact> and vector<SpellID>.
     // loadBlackBox widens the serialized identifiers at the read boundary.
-    std::vector<TArtifact> Artifacts;  // +0x8c
+    TArtifactList Artifacts;  // +0x8c
     TSpellList Spells;  // +0x9c
     armyGroup Creatures;  // +0xac
 
@@ -979,7 +981,8 @@ public:
 
         CObject* get_object() const;
     };
-    std::vector<TObjectCell> ObjectCellList;
+    typedef std::vector<TObjectCell> TObjectCellList;
+    TObjectCellList ObjectCellList;
     // loadMapLayer widens the serialized unsigned short into this enum.
     TAdventureObjectType type;  // +0x1e
     short objectIndex;  // +0x22

@@ -553,6 +553,7 @@ public:
         int duration;                      // +0x10
         TSpellEffectID dispel_effect;        // +0x14
     };
+    typedef std::vector<TObstacle> TObstacleVector;
     // Dreamcast CodeView records this exact nested type and the public static
     // `combatManager::wallTargets` member. Retail independently proves the
     // 0xc-byte row, all five fields, and the eight-row extent. Keeping the
@@ -961,7 +962,10 @@ public:
     // Adjacency table [cell][direction] of int16 cell indexes (-1 =
     // off-grid); path.cpp's whole direction system reads it. Slots
     // 6/7 are resolved to real directions by facing first.
-    short gAdjacentIndex[COMBAT_GRID_CELLS][COMBAT_DIRECTION_COUNT];  // +0x13468
+    struct adjacency_array {
+        short adjacent[COMBAT_DIRECTION_COUNT];
+    };
+    adjacency_array gAdjacentIndex[COMBAT_GRID_CELLS];  // +0x13468
     bool SaveBiggestExtent;        // +0x13d2c
     int LimitToExtent;  // +0x13d30
     int ComputeExtentOnly;  // +0x13d34
@@ -987,7 +991,7 @@ public:
     // this really is a vector; only its first two members are proven.
     // Complete uses Dinkumware: allocator at +0,
     // pointers at +4/+8/+0xc; TObstacle remains a 0x18-byte value.
-    std::vector<TObstacle> Obstacles;  // +0x13d58
+    TObstacleVector Obstacles;  // +0x13d58
     // Placement-phase latch: FindPath/ValidPath forward it into
     // FindCombatPath's in_placement_phase and lift the speed limit
     // to 99 while it is set. Name provisional.

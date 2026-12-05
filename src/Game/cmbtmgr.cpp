@@ -1172,7 +1172,7 @@ void combatManager::SetupAdjacencyArray()
                 direction++) {
             // DC cmbtmgr.cpp:1541 names InInvisibleColumn here.
             if (InInvisibleColumn(hex)) {
-                gAdjacentIndex[hex][direction] = -1;
+                gAdjacentIndex[hex].adjacent[direction] = -1;
                 if (column == 0) {
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         continue;
@@ -1206,12 +1206,12 @@ void combatManager::SetupAdjacencyArray()
                 int adjacentColumn = GridX(adjacent);
                 if (adjacentColumn != 0
                         && adjacentColumn != COMBAT_GRID_LAST_COLUMN) {
-                    gAdjacentIndex[hex][direction] =
+                    gAdjacentIndex[hex].adjacent[direction] =
                         static_cast<short>(adjacent);
                     continue;
                 }
             }
-            gAdjacentIndex[hex][direction] = -1;
+            gAdjacentIndex[hex].adjacent[direction] = -1;
         }
     }
 }
@@ -2696,7 +2696,7 @@ bool combatManager::is_adjacent(int first, int second) const
 {
     if (ValidHex(first) && ValidHex(second)) {
         for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-            if (gAdjacentIndex[first][i] == second)
+            if (gAdjacentIndex[first].adjacent[i] == second)
                 return true;
         }
     }
@@ -3502,7 +3502,7 @@ bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
                                     const army* excluded) const
 {
     for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int hex = gAdjacentIndex[grid_index][i];
+        int hex = gAdjacentIndex[grid_index].adjacent[i];
         if (hex >= 0) {
             army* a = cell[hex].get_army();
             if (current_army->is_enemy(a) && a != excluded)

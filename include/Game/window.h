@@ -165,7 +165,8 @@ public:
     int height;
     widget* headWidget;
     widget* tailWidget;
-    std::vector<widget*> Widgets;
+    typedef std::vector<widget*> TWidgetVector;
+    TWidgetVector Widgets;
 
 protected:
     int focusId;

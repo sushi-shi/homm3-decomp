@@ -133,7 +133,7 @@ int army::GetAdjacentCellIndex(int currIndex, int direction) const
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = (facing == FACING_RIGHT)
             ? COMBAT_DIRECTION_SOUTHWEST : COMBAT_DIRECTION_SOUTHEAST;
-    return gpCombatManager->gAdjacentIndex[currIndex][direction];
+    return gpCombatManager->gAdjacentIndex[currIndex].adjacent[direction];
 }
 
 VA(0x00523df0, 0x86)
@@ -169,7 +169,7 @@ int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
         direction = COMBAT_DIRECTION_NORTHWEST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = COMBAT_DIRECTION_SOUTHWEST;
-    return gpCombatManager->gAdjacentIndex[currIndex][direction];
+    return gpCombatManager->gAdjacentIndex[currIndex].adjacent[direction];
 }
 
 VA(0x00523ec0, 0x1F)

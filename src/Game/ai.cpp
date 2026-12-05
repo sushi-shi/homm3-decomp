@@ -1138,7 +1138,7 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
                     continue;
                 if (gpSearchArray->is_moat(static_cast<short>(hex)))
                     continue;
-                long adjacent = gAdjacentIndex[hex][direction];
+                long adjacent = gAdjacentIndex[hex].adjacent[direction];
                 if (!ValidHex(adjacent))
                     continue;
                 const pathCell* other = gpSearchArray->get_hex(adjacent);

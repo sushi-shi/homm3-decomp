@@ -47,7 +47,7 @@ DC_LOC(35, 17)
 bool army::find_flyer_attack_cell(int start, int target) const
 {
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
-        long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
+        long adjacent = gpCombatManager->gAdjacentIndex[target].adjacent[dir];
         long hex = adjacent - start + gridIndex;
         if (adjacent >= 0 && combatManager::ValidHex(hex)
                 && combatManager::get_distance(start, adjacent) <= GetSpeed()

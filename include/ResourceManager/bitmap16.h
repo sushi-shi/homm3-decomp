@@ -32,6 +32,8 @@ enum {
 // const); Darken's retail body is 0x44e5f0 (called by widget::Dim).
 class Bitmap16Bit : public resource {
 public:
+    typedef unsigned short TPixel;
+
     // Slot 0 is the scalar deleting destructor: heroWindow deletes its
     // background through [vptr]+flag 1. Slot 2 reports the resource's
     // total in-memory extent: the 0x38-byte object plus DataSize.

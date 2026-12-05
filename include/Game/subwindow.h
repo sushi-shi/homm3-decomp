@@ -36,7 +36,8 @@ public:
     int Height;
 
 protected:
-    std::vector<widget*> Widgets;
+    typedef std::vector<widget*> TWidgetVector;
+    TWidgetVector Widgets;
     heroWindow* ParentWindow;
 
 private:

@@ -822,7 +822,7 @@ DC_LOC(877, 22)
 bool searchArray::valid_move_adjacent(const army* current_army, int hex)
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int adjacent = gpCombatManager->gAdjacentIndex[hex][i];
+        int adjacent = gpCombatManager->gAdjacentIndex[hex].adjacent[i];
         if (combatManager::ValidHex(adjacent)
             && gpCombatManager->cell[adjacent].bValidMove
             && !is_moat(adjacent))
