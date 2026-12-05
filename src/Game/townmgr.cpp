@@ -248,14 +248,16 @@ DATA(0x0068a340) static const char* g_shipyardBoatSpriteNames[kNumTownTypes] = {
     "", "AB01_.def",       "",
     "", "AB03_.def",       "AB01_.def"
 };
-// Retail .data 0x68a364 / 0x68a378: per-town-type dwelling slots for
-// the two horde-building pairs, [type][id - HORDE_ID] and
-// [type][id - HORDE_2_ID]. Values read from the pinned image:
-// {2,9},{1,8},{1,8},{0,7}x6 and {0,0},{4,11},{0,0},{2,9},{0,0}x5 -
-// Castle's Griffin Bastion is dwelling 2/9, Rampart's dwarves 1/8 and
-// dendroids 4/11, and so on. SetCommandAndText's HORDE arms fold the
-// -HORDE_ID bias into the relocation (0x68a352 / 0x68a360). DC publishes
-// hordeDwelling and hordeDwelling2; their original eight rows match exactly.
+// Per-town-type dwelling slots for the two horde-building pairs,
+// [type][id - HORDE_ID] and [type][id - HORDE_2_ID]: Castle's Griffin
+// Bastion is dwelling 2/9, Rampart's dwarves 1/8 and dendroids 4/11, and so
+// on.
+//
+// Retail .data 0x68a364 / 0x68a378. Values read from the pinned image:
+// {2,9},{1,8},{1,8},{0,7}x6 and {0,0},{4,11},{0,0},{2,9},{0,0}x5.
+// SetCommandAndText's HORDE arms fold the -HORDE_ID bias into the
+// relocation (0x68a352 / 0x68a360). DC publishes hordeDwelling and
+// hordeDwelling2; their original eight rows match exactly.
 DATA(0x0068a364) unsigned char hordeDwelling[kNumTownTypes][2] = {
     { 2, 9 },
     { 1, 8 },
@@ -4292,11 +4294,11 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 // goes to the hero whole - the address of the table row is what
 // hero::GiveArtifact takes.
 
-// The price loop is retail's own, quirk included: it walks all seven
-// entries of the machine's cost row but subtracts every one of them
-// from GOLD, never from the matching resource. It is
-// harmless because a war machine costs gold and nothing else, so the
-// other six terms are zero.
+// Retail quirk: the price loop walks all seven entries of the machine's
+// cost row but subtracts every one of them from GOLD, never from the
+// matching resource. It is harmless because a war machine costs gold and
+// nothing else, so the other six terms are zero.
+//
 // Dreamcast lines 5364 and 5378 prove a text lookup and game::GetHero call.
 
 // E:\gamedcs\townmgr.cpp:5361
@@ -6005,6 +6007,14 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 }
 
 // E:\gamedcs\townmgr.cpp:7354
+// The buy-a-building transaction: put up TBuyBuildWindow, price the
+// building, run the dialog and debit the player. The cost is two parallel
+// arrays the town fills - one resource id and one amount per row - and
+// the dialog shows an amount/icon pair per row, laid out from two stack
+// tables giving the pixel x and y of the i-th of n rows. One to four rows
+// sit on a single line (y 340); five, six and seven wrap onto two (303
+// and 377), which is what makes the tables int[7][7].
+//
 // DC locals iThisWidth, resourceIcon and resources name the icon width,
 // cached sprite and resource-type array. Its line 7429 calls the canonical
 // ResourceManager::Dispose wrapper after adding the last icon.
@@ -6020,13 +6030,6 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 // the resource* overload or nested in the CSprite* one, and the sprite and
 // width assigned in the for-init after the counter (before it: 99.66%).
 // `message msg` at the top lowers it to 97.73%.
-// The buy-a-building transaction: put up TBuyBuildWindow, price the
-// building, run the dialog and debit the player. The cost is two parallel
-// arrays the town fills - one resource id and one amount per row - and
-// the dialog shows an amount/icon pair per row, laid out from two stack
-// tables giving the pixel x and y of the i-th of n rows. One to four rows
-// sit on a single line (y 340); five, six and seven wrap onto two (303
-// and 377), which is what makes the tables int[7][7].
 
 // Located by arity: `ret 0xc` plus the ecx spill is thiscall with three
 // arguments, matching the Dreamcast roster's four-parameter declarator,
@@ -7547,15 +7550,16 @@ void TCastleWindow::ShowText()
     gpWindowManager->UpdateScreen(10, 0x22c, 0x2d6, 0x13);
 }
 
-// Mac 0x1e0df8..0x1e0e20 expands the plural GetArmyName guard;
-// DC townmgr.cpp:8788 names that helper and the public text accessor.
-// Keep both calls in the format expression, as in the retained source row.
 // E:\gamedcs\townmgr.cpp:8776
 // The fort page's rollover line. `msg->codeY` is the widget under the
 // cursor and each band of codes names a different thing: the six cost
 // columns, the seven dwelling rows (whose creature name only appears
 // once the dwelling is actually built), the two town-screen building
 // bands, and the exit button. Anything else clears the line.
+//
+// Mac 0x1e0df8..0x1e0e20 expands the plural GetArmyName guard;
+// DC townmgr.cpp:8788 names that helper and the public text accessor.
+// Keep both calls in the format expression, as in the retained source row.
 
 // Complete expands the ordinary ShowText member at the shared tail.
 
