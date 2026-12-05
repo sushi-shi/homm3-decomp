@@ -7856,7 +7856,7 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
     }
 
     i = 1;
-    if (Random(1, 100) <= 88 && traits->m_2ndStack != -1) {
+    if (Random(1, 100) <= 88 && traits->m_2ndStack != eCreatureNone) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
             heroPool[iHero].GiveArtifact(artifact, 0, 0);
@@ -7871,7 +7871,7 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
         }
     }
 
-    if (Random(1, 100) <= 25 && traits->m_3rdStack != -1) {
+    if (Random(1, 100) <= 25 && traits->m_3rdStack != eCreatureNone) {
         currentArmy->armies[i] = traits->m_3rdStack;
         currentArmy->numTroops[i] = Random(traits->m_3rdStackLow,
                                             traits->m_3rdStackHigh);

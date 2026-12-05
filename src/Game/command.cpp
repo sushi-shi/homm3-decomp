@@ -2710,7 +2710,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
     int slot = -1;
     for (long candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
         const army* stack = &Armies[iSide][candidate];
-        if (stack->armyType == -1) {
+        if (stack->armyType == eCreatureNone) {
             slot = candidate;
             break;
         }

@@ -4972,7 +4972,7 @@ bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 {
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
-    if (SummonedElemental[side] == -1)
+    if (SummonedElemental[side] == eCreatureNone)
         return true;
     return get_elemental_type(spell) == SummonedElemental[side];
 }

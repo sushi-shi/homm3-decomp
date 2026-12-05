@@ -7048,12 +7048,12 @@ TCastleWindow::TCastleWindow()
 
     if (gpTownManager->currTown->townType == TOWN_DUNGEON
         && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
-        && gpTownManager->currTown->summoningType == -1)
+        && gpTownManager->currTown->summoningType == eCreatureNone)
         gpTownManager->currTown->SetSummoningGenerator();
 
     if (gpTownManager->currTown->townType == TOWN_DUNGEON
         && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
-        && gpTownManager->currTown->summoningType != -1) {
+        && gpTownManager->currTown->summoningType != eCreatureNone) {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl8.pcx", 0x800));
         use8 = 1;
     } else {

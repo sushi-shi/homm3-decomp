@@ -246,14 +246,14 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::WallObstacleI
 };
 DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
 DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = {
-    { static_cast<TCreatureType>(2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
+    { eCreatureArcher, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
     { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
     { eCreatureMage, 753, 251, 609, 578, 600, 92, "pmagex.def" },
-    { static_cast<TCreatureType>(44) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 765, 230, 623, 565, 595, 80, "cprgogx.def" },
+    { eCreatureGog, 765, 230, 623, 565, 595, 80, "cprgogx.def" },
     { eCreatureLich, 755, 365, 625, 570, 593, 90, "PLICH.def" },
     { eCreatureMedusa, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
-    { static_cast<TCreatureType>(88) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 785, 222, 615, 557, 596, 80, "porchx.def" },
-    { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
+    { eCreatureOrc, 785, 222, 615, 557, 596, 80, "porchx.def" },
+    { eCreatureLizardman, 795, 230, 626, 575, 580, 85, "pplizax.def" },
     { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
 DATA(0x0066d840) int g_combatSeed = 1;
@@ -1125,8 +1125,8 @@ void combatManager::InitNonVisualVars()
     EagleEyeSpellLearned[1].clear();
 
     giNextAction = 0;
-    SummonedElemental[0] = -1;
-    SummonedElemental[1] = -1;
+    SummonedElemental[0] = eCreatureNone;
+    SummonedElemental[1] = eCreatureNone;
     lastCellIndex = INVALID_HEX_INDEX;
     lastCommand = -99;
     currControl = 1;
