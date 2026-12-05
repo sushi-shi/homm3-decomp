@@ -1,5 +1,5 @@
 // The abstract progress sink driven by Complete's random-map generator
-// (the game's TRandomMapProgress and the map editor's generation dialog
+// (the game's type_map_creation_bar and the map editor's generation dialog
 // derive from it).
 // Retail constructor 0x530e20 stores vtable 0x6409c0, the step total at +4,
 // and zero at +8. The vtable holds a scalar deleting destructor at 0x530e40,

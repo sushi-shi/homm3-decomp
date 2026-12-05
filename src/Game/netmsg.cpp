@@ -31,7 +31,8 @@
 // The class name is provisional. Retail vtable 0x640264 proves the three
 // TAbstractFile slots; constructor expansions at 0x512cad and 0x512e28 prove
 // the owned and borrowed forms. No original header location is established.
-class t_memory_file : public TAbstractFile {
+// Mac RTTI names this class t_net_file (type_info of vtable data+0x5c108); formerly t_memory_file.
+class t_net_file : public TAbstractFile {
 public:
 
     // Both constructors are defined inline in this module-local class: the
@@ -42,7 +43,7 @@ public:
     // The four members are assigned in the body, not a member-initialiser
     // list.
     MAC_ADDRESS(0x223168, 0x64)
-    t_memory_file()
+    t_net_file()
     {
         m_ownsBuffer = 1;
         m_buffer = new char[100];
@@ -52,14 +53,14 @@ public:
 
     // Capacity comes from netMsg+0xc.
     MAC_ADDRESS(0x2231cc, 0x2c)
-    t_memory_file(CNetMsg* netMsg)
+    t_net_file(CNetMsg* netMsg)
     {
         m_ownsBuffer = 0;
         m_buffer = static_cast<char*>(static_cast<void*>(netMsg));
         m_capacity = netMsg->m_size;
         m_position = 0;
     }
-    virtual ~t_memory_file();
+    virtual ~t_net_file();
     virtual int read(void* data, int size);
     virtual int write(const void* data, int size);
 
@@ -70,11 +71,11 @@ public:
     unsigned int m_capacity;     // +0x0c
     unsigned int m_position;     // +0x10
 };
-SIZE(t_memory_file, 0x14);
+SIZE(t_net_file, 0x14);
 
 VA(0x00512b00, 0x24)
 MAC_ADDRESS(0x2231f8, 0x78)
-t_memory_file::~t_memory_file()
+t_net_file::~t_net_file()
 {
     if (m_ownsBuffer) {
         delete[] m_buffer;
@@ -83,7 +84,7 @@ t_memory_file::~t_memory_file()
 
 VA(0x00512b30, 0x43)
 MAC_ADDRESS(0x223270, 0x70)
-int t_memory_file::read(void* data, int size)
+int t_net_file::read(void* data, int size)
 {
     if (m_position + size > m_capacity) {
         size = m_capacity - m_position;
@@ -95,7 +96,7 @@ int t_memory_file::read(void* data, int size)
 
 VA(0x00512b80, 0x9D)
 MAC_ADDRESS(0x2232e0, 0xb8)
-int t_memory_file::write(const void* data, int size)
+int t_net_file::write(const void* data, int size)
 {
     if (m_position + size > m_capacity) {
         unsigned int grown = m_capacity + 100;
@@ -135,7 +136,7 @@ MAC_ADDRESS(0x2233ec, 0xb4)
 unsigned char t_complex_net_message::sendToDPID(
     unsigned long dpid, bool compressMsg, bool guaranteed)
 {
-    t_memory_file outfile;
+    t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
     write(&outfile);
     CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.m_buffer));
@@ -148,7 +149,7 @@ MAC_ADDRESS(0x2234a0, 0xb4)
 unsigned char t_complex_net_message::send(
     int toWho, bool compressMsg, bool guaranteed)
 {
-    t_memory_file outfile;
+    t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
     write(&outfile);
     CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.m_buffer));
@@ -160,7 +161,7 @@ VA(0x00512e00, 0xBF)
 MAC_ADDRESS(0x223554, 0x84)
 unsigned char t_complex_net_message::readMessage(CNetMsg* netMsg)
 {
-    t_memory_file infile(netMsg);
+    t_net_file infile(netMsg);
     infile.read(&m_netmsg, sizeof(CNetMsg));
     if (!read(&infile)) {
         return 0;
@@ -168,4 +169,4 @@ unsigned char t_complex_net_message::readMessage(CNetMsg* netMsg)
     return 1;
 }
 
-VA_COMPGEN(0x00512ad0, 0x21, SCALAR_DELETING_DTOR, t_memory_file)
+VA_COMPGEN(0x00512ad0, 0x21, SCALAR_DELETING_DTOR, t_net_file)

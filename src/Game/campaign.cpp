@@ -74,7 +74,7 @@ DATA(0x0063bc00) static const short g_campaignSetExitRect[4] = { 576, 464, 126, 
 // with the declare-then-push spelling, best 99.9639% with wrong slots.
 VA(0x00456ec0, 0x337)
 MAC_ADDRESS(0x21e104, 0x4cc)  // anchor-string CSSsod.def + anchor-vtable 0x63bc08 + DoCampaignWindow's stack object, retail-only
-TCampaignSetWindow::TCampaignSetWindow()
+t_campaign_type_window::t_campaign_type_window()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     Widgets.reserve(4);
@@ -120,11 +120,11 @@ TCampaignSetWindow::TCampaignSetWindow()
     AddWidgetsToMessageStream();
 }
 
-VA_COMPGEN(0x00457200, 0x21, SCALAR_DELETING_DTOR, TCampaignSetWindow)
+VA_COMPGEN(0x00457200, 0x21, SCALAR_DELETING_DTOR, t_campaign_type_window)
 
 VA(0x00457230, 0x4E)
 MAC_ADDRESS(0x21e5d0, 0x68)
-TCampaignSetWindow::~TCampaignSetWindow()
+t_campaign_type_window::~t_campaign_type_window()
 {
     delete_widgets();
 }
@@ -145,7 +145,7 @@ static int campaignSetSodHandler(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.id = MESSAGE_WIDGET;
-        msg.codeY = TCampaignSetWindow::CAMPAIGN_SET_SOD_ID;
+        msg.codeY = t_campaign_type_window::CAMPAIGN_SET_SOD_ID;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -165,7 +165,7 @@ static int campaignSetArmHandler(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.id = MESSAGE_WIDGET;
-        msg.codeY = TCampaignSetWindow::CAMPAIGN_SET_AB_ID;
+        msg.codeY = t_campaign_type_window::CAMPAIGN_SET_AB_ID;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -185,7 +185,7 @@ static int campaignSetCusHandler(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.id = MESSAGE_WIDGET;
-        msg.codeY = TCampaignSetWindow::CUSTOM_CAMPAIGN_ID;
+        msg.codeY = t_campaign_type_window::CUSTOM_CAMPAIGN_ID;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -225,7 +225,7 @@ static int campaignSetRoeHandler(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.id = MESSAGE_WIDGET;
-        msg.codeY = TCampaignSetWindow::CAMPAIGN_SET_ROE_ID;
+        msg.codeY = t_campaign_type_window::CAMPAIGN_SET_ROE_ID;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -234,7 +234,7 @@ static int campaignSetRoeHandler(message& msg)
 
 VA(0x004574a0, 0x2C)
 MAC_ADDRESS(0x21e9d0, 0x58)
-void TCampaignSetWindow::doModal()
+void t_campaign_type_window::doModal()
 {
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, 1);
@@ -243,7 +243,7 @@ void TCampaignSetWindow::doModal()
 
 VA(0x004574d0, 0xC4)
 MAC_ADDRESS(0x21ea28, 0x144)
-int TCampaignSetWindow::handle_message(message& msg)
+int t_campaign_type_window::handle_message(message& msg)
 {
     unsigned char hoverChanged = 0;
 

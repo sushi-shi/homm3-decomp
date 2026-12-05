@@ -49,7 +49,7 @@ table no longer vary at all.
 | game | army | `army::do_attack(army*, int)` | 99.96 | 8..11, 26..27, 48..51, 59 | - |
 | game | campaignbrief | `TCampaignBrief::TCampaignBrief` | 99.78 | - | 99.96: 45 |
 | game | command | `combatManager::GetCommand` | 100 | 0..16, 38, 40..63 | 99.95: 17..37, 39 |
-| game | customcampaign | `TCampaignStartCrossoverOption::getText` | 95.31 | - | 95.95: 60..62 |
+| game | customcampaign | `t_crossover_options::getText` | 95.31 | - | 95.95: 60..62 |
 | game | events | `advManager::DoCombat` | 100 | 0..31, 34..55, 58..63 | 99.62: 32..33, 56..57 |
 | game | events | `advManager::monsters_sell_out` | 100 | 0..1, 3..63 | 99.95: 2 |
 | game | game | `game::TransmitSaveGame` | 99.98 | 9..29, 42..45, 49..51, 53, 57..59 | - |
@@ -170,7 +170,7 @@ map generators do not vary. Open.
 alternated between 100 and 99.9866 with header churn since 2026-11-29.
 
 **Not reachable by a count:** `TCampaignBrief` constructor (best 99.96),
-`TCampaignStartCrossoverOption::getText` (95.95 at -2..-4; a MAX lead if a
+`t_crossover_options::getText` (95.95 at -2..-4; a MAX lead if a
 natural edit of that size turns up), `oldmain`, `TCampaignMapWnd::initialUpdate`.
 
 ## Margins of the exact rows

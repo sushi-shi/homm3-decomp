@@ -20,7 +20,8 @@ class type_text_scroller;
 // scroll origin at +0xec, the selection at +0xf0, the double-click
 // timestamp at +0xf4 (GameTime::Get) and the header vector at +0xf8.
 // Names INVENTED (no Dreamcast twin).
-class TCustomCampaignWindow : public CHeroWindowEx {
+// Mac RTTI names this class t_custom_campaign_window (type_info of vtable data+0x5bd84); formerly TCustomCampaignWindow.
+class t_custom_campaign_window : public CHeroWindowEx {
 public:
     enum {
         CAMPAIGN_LIST_ROWS = 18
@@ -38,14 +39,14 @@ public:
     // void* element would have copied through a temporary first.
     std::vector<TCampaignBrief::CampaignHeaderStruct*> m_campaignHeaders;  // +0xf8
 
-    TCustomCampaignWindow();
-    virtual ~TCustomCampaignWindow();
+    t_custom_campaign_window();
+    virtual ~t_custom_campaign_window();
     virtual int OnWidgetDeselect(int id, bool& exitFlag);
     void loadCampaignList();
     void updateList();
     bool acceptSelection();
 };
-SIZE(TCustomCampaignWindow, 0x108);
+SIZE(t_custom_campaign_window, 0x108);
 
 // Complete's custom-campaign list orders its header pointers through this
 // predicate. The predicate body is a separate retail helper; this owner

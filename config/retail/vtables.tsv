@@ -134,7 +134,7 @@ rva	function_count	class
 0x23bb88	13	textButton
 0x23bbbc	13	type_func_button
 # ??_7 site paired in order: 0x456ec0 ??0TCampaignSetWindow@@QAE@XZ; 0x457230 ??1TCampaignSetWindow@@UAE@XZ
-0x23bc08	9	TCampaignSetWindow
+0x23bc08	9	t_campaign_type_window
 # retail 0x459112: ??0TCampaignBrief@@QAE@_N0@Z stores this vptr
 0x23bc2c	9	TCampaignBrief
 # ??_7 site paired in order: 0x45ea40 ??0TCampaignWindow@@QAE@EH@Z; 0x45f210 ??1TCampaignWindow@@UAE@XZ
@@ -160,37 +160,37 @@ rva	function_count	class
 # retail 0x47c30f: ??0CSpriteFrame@@QAE@PBDHHPAEHW4TEncodingMethod@@@Z stores this vptr
 0x23d6bc	3	CSpriteFrame
 # ??_7 site paired in order: 0x4827b0 ??0TCustomCampaignWindow@@QAE@XZ; 0x482f10 ??1TCustomCampaignWindow@@UAE@XZ
-0x23d6fc	14	TCustomCampaignWindow
+0x23d6fc	14	t_custom_campaign_window
 # ??_7 site paired in order: 0x484020 ??_GTCampaignBonus@@UAEPAXI@Z; 0x485370 ??1TCampaignBonus@@UAE@XZ
-0x23d938	8	TCampaignBonus
+0x23d938	8	t_start_bonus
 # ??_7 site paired in order: 0x484f40 ??1TCampaignStartOption@@UAE@XZ; 0x484f50 ??_GTCampaignStartOption@@UAEPAXI@Z (+3 more)
-0x23d958	13	TCampaignStartOption
+0x23d958	13	t_scenario_start_options
 # ??_7 site paired in order: 0x4850a0 ??1TCampaignStartBonusOption@@UAE@XZ
-0x23d98c	13	TCampaignStartBonusOption
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23d9c0	8	TCampaignResourceBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23d9e0	8	TCampaignSecondarySkillBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23da00	8	TCampaignPrimarySkillBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23da20	8	TCampaignSpellScrollBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23da40	8	TCampaignArtifactBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23da60	8	TCampaignBuildingBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23da80	8	TCampaignCreatureBonus
-# ??_7 site paired in order: 0x485190 ?read@TCampaignStartBonusOption@@UAEXPAVTAbstractFile@@@Z
-0x23daa0	8	TCampaignSpellBonus
+0x23d98c	13	t_bonus_options
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23d9c0	8	t_start_resource_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23d9e0	8	t_start_secondary_skill_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23da00	8	t_start_primary_skill_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23da20	8	t_start_spell_scroll_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23da40	8	t_start_artifact_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23da60	8	t_start_building_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23da80	8	t_start_creature_bonus
+# ??_7 site paired in order: 0x485190 ?read@t_bonus_options@@UAEXPAVTAbstractFile@@@Z
+0x23daa0	8	t_start_spell_bonus
 # retail 0x487ddb: ??_GTAbstractFile@@UAEPAXI@Z stores this vptr
 0x23dac0	3	TAbstractFile
 # retail slots 1/2 -> 0x483f10 read / 0x483f30 write; src/Game/customcampaign.cpp TStreamBufFile
 0x23dacc	3	TStreamBufFile
-# retail slots 1:0x485a30, 2:0x4854a0, 3:0x4854c0, 5:0x4859b0, 6:0x485530, 7:0x485090, 8:0x485790, 9:0x4857b0, 12:0x4859e0 are the candidate TCampaignStartCrossoverOption slot functions; no other census row pairs
-0x23dad8	13	TCampaignStartCrossoverOption
+# retail slots 1:0x485a30, 2:0x4854a0, 3:0x4854c0, 5:0x4859b0, 6:0x485530, 7:0x485090, 8:0x485790, 9:0x4857b0, 12:0x4859e0 are the candidate t_crossover_options slot functions; no other census row pairs
+0x23dad8	13	t_crossover_options
 # ??_7 site paired in order: 0x4883d0 ??0TCampaignStartHeroOption@@QAE@XZ
-0x23db0c	13	TCampaignStartHeroOption
+0x23db0c	13	t_start_hero_options
 # retail 0x48fe0f: ??0TDialogBox@@QAE@HHHHI@Z stores this vptr
 0x23db40	10	TDialogBox
 # retail 0x4907fd: ??0CTextDialog@@QAE@I@Z stores this vptr
@@ -290,7 +290,7 @@ rva	function_count	class
 # ??_7 site paired in order: 0x511e20 ??0CHotSeatDlg@@QAE@XZ
 0x240210	21	CHotSeatEdit
 # ??_7 site paired in order: 0x512b00 ??1t_memory_file@@UAE@XZ; 0x512c80 ?sendToDPID@t_complex_net_message@@QAEEK_N0@Z (+2 more)
-0x240264	3	t_memory_file
+0x240264	3	t_net_file
 # ??_7 site paired in order: 0x512c20 ??0t_complex_net_message@@QAE@XZ; 0x512c50 ??0t_complex_net_message@@QAE@W4eRS_Messages@@@Z
 0x240270	2	t_complex_net_message
 # ??_7 site paired in order: 0x5142a0 ??0TTerrainSlotTraits@?A0x7b5f0c826b394a8f@@QAE@W4TTerrainType@@@Z
@@ -469,7 +469,7 @@ rva	function_count	class
 0x241694	15	type_skeleton_window
 0x2416d0	3	sample
 # ??_7 site paired in order: 0x567290 ??0CScenarioInfoDlg@@QAE@XZ; 0x569770 ??1CScenarioPlayerInfoWidget@@UAE@XZ
-0x2416dc	13	CScenarioPlayerInfoWidget
+0x2416dc	13	CAdvancedOption
 0x241710	15	CScenarioInfoDlg
 # ??_7 site paired in order: 0x56cb80 ??0type_quest@@QAE@E@Z; 0x56cc10 ??1type_quest@@UAE@XZ (+4 more)
 0x24174c	15	type_quest
@@ -506,7 +506,7 @@ rva	function_count	class
 # ??_7 site paired in order: 0x5764d0 ??0CTeamAlignmentDlg@@QAE@E@Z
 0x241ab8	10	CTeamAlignmentDlg
 # ??_7 site paired in order: 0x576f00 ??0TRandomMapProgress@@QAE@H@Z; 0x5770c0 ??1TRandomMapProgress@@UAE@XZ
-0x241b14	3	TRandomMapProgress
+0x241b14	3	type_map_creation_bar
 # ??_7 site paired in order: 0x578010 ?HandleRequests@CNewPlayerUpdateProc@@QAEXXZ; 0x578a90 ?Tick@CNewPlayerUpdateProc@@UAEXXZ (+2 more)
 0x241b20	2	CGameHeaderInfoMsg
 # ??_7 site paired in order: 0x579960 ??0TSingleSelectionWindow@@QAE@H@Z

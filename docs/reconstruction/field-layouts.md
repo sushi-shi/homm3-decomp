@@ -642,7 +642,7 @@ checkpoint; it does not imply the new compiler state still reproduces it.
 
 ## Progress-object extent audit
 
-The remaining TRandomMapProgress::pad_28 declaration needs correction before
+The remaining type_map_creation_bar::pad_28 declaration needs correction before
 it can be resolved. Retail constructs the object at ebp-0x5c (0x5862ef),
 then reads the independent monsterStrength local at ebp-0x30 (0x586306).
 It later writes a min-expression temporary to that same local (0x586437)
@@ -996,7 +996,7 @@ are:
   resource-transfer +0x80, campaign brief +0x68, swap +0x60, and selection
   +0x358: missing member definitions; existing stores, allocation extents,
   or neighboring members do not distinguish a semantic role.
-- SBolt +0x1c and TRandomMapProgress +0x28: no established bolt-member
+- SBolt +0x1c and type_map_creation_bar +0x28: no established bolt-member
   consumer, and a remaining uncertainty in the progress object's extent.
 - RMG template +0x20, zone +0x3d, generator +0xee0, and three trailing
   bitfields: unresolved aggregate boundaries or bits whose semantics cannot

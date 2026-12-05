@@ -33,7 +33,8 @@
 // complete 0x60-byte layout, vtable shape, and owned portrait are retail
 // facts from 0x5680fd..0x56822c and 0x5693a0..0x5697c4. The class is
 // private to this dialog module; no original header location is established.
-class CScenarioPlayerInfoWidget : public widget {
+// Mac RTTI names this class CAdvancedOption (type_info of vtable data+0x4d698); formerly CScenarioPlayerInfoWidget.
+class CAdvancedOption : public widget {
 public:
     Bitmap816* m_panel;                 // +0x30
     Bitmap816* m_flag;                  // +0x34
@@ -55,7 +56,7 @@ public:
     // allocation-succeeded arm, so it is the constructor's, not the caller's.
     // Retail stores the vtable before town (+0x38), so town is a body
     // assignment; a mem-initializer stores it ahead of the vptr.
-    CScenarioPlayerInfoWidget(CSprite* town, int widgetId)
+    CAdvancedOption(CSprite* town, int widgetId)
     {
         m_townSprite = town;
         m_townType = 0;
@@ -99,12 +100,12 @@ public:
             : "hpsrand6.pcx");
     }
 
-    virtual ~CScenarioPlayerInfoWidget();
+    virtual ~CAdvancedOption();
     virtual int Main(message& msg) { return widget::Main(msg); }
     virtual void zBufferDraw(unsigned short*, int) const {}
     virtual void Draw() const;
 };
-SIZE(CScenarioPlayerInfoWidget, 0x60);
+SIZE(CAdvancedOption, 0x60);
 
 // 2026-10-07 trace: retail expands one nested size() in each of the last two
 // button push_backs; ours sees depth-4 budgets 10/15 against cost 42, the
@@ -319,7 +320,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         int startingHeroId = gpGame->sSetup.startingHero[i];
         if (startingHeroId != -1)
             startingHero = gpGame->GetHero(startingHeroId);
-        CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
+        CAdvancedOption* row = new CAdvancedOption(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
         row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
@@ -390,7 +391,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 // The player name uses smallFont and every later label tinyFont.
 VA(0x005693a0, 0x394)
 MAC_ADDRESS(0x160de8, 0x4cc)
-void CScenarioPlayerInfoWidget::Draw() const
+void CAdvancedOption::Draw() const
 {
     int windowX = parentWindow->x;
     int windowY = parentWindow->y;
@@ -489,11 +490,11 @@ void CScenarioPlayerInfoWidget::Draw() const
 
 // Slot 0 of the Complete-only vtable.
 VA_COMPGEN(0x00569740, 0x21, SCALAR_DELETING_DTOR,
-           CScenarioPlayerInfoWidget)
+           CAdvancedOption)
 
 VA(0x00569770, 0x55)
 MAC_ADDRESS(0x160d6c, 0x7c)
-CScenarioPlayerInfoWidget::~CScenarioPlayerInfoWidget()
+CAdvancedOption::~CAdvancedOption()
 {
     if (m_heroPortrait)
         m_heroPortrait->dispose();
@@ -631,8 +632,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
         int playerPosition = id - SCENARIO_INFO_HERO_FIRST_ID;
         int heroId = gpGame->sSetup.startingHero[playerPosition];
         if (heroId != -1) {
-            CScenarioPlayerInfoWidget* row =
-                static_cast<CScenarioPlayerInfoWidget*>(GetWidget(
+            CAdvancedOption* row =
+                static_cast<CAdvancedOption*>(GetWidget(
                     playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
             hero* startingHero = gpGame->GetHero(heroId);
             CHeroDlg dlg(false);

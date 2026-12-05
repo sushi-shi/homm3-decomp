@@ -407,7 +407,7 @@ void TCampaignBrief::UpdateBonusIcons()
     ScenarioStruct* scenario = m_campaign->m_scenarios[selectedScenario];
     int i;
 
-    if (scenario->getStartOptionCount() == TCampaignStartOption::CHOICE_COUNT_PAIR) {
+    if (scenario->getStartOptionCount() == t_scenario_start_options::CHOICE_COUNT_PAIR) {
         m_startBonusBorders[0]->x = 509;
         m_startBonusBorders[1]->x = 577;
     } else {

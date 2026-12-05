@@ -1673,12 +1673,12 @@ static unsigned char DoCampaignWindow()
 
     while (1) {
         {
-            TCampaignSetWindow campaignSetWindow;
+            t_campaign_type_window campaignSetWindow;
             campaignSetWindow.doModal();
         }
 
         switch (gpWindowManager->dialogReturn) {
-        case TCampaignSetWindow::CAMPAIGN_SET_SOD_ID: {
+        case t_campaign_type_window::CAMPAIGN_SET_SOD_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 2))
                 return 1;
@@ -1686,7 +1686,7 @@ static unsigned char DoCampaignWindow()
             break;
         }
 
-        case TCampaignSetWindow::CAMPAIGN_SET_AB_ID: {
+        case t_campaign_type_window::CAMPAIGN_SET_AB_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 1))
                 return 1;
@@ -1694,7 +1694,7 @@ static unsigned char DoCampaignWindow()
             break;
         }
 
-        case TCampaignSetWindow::CAMPAIGN_SET_ROE_ID: {
+        case t_campaign_type_window::CAMPAIGN_SET_ROE_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 0))
                 return 1;
@@ -1702,9 +1702,9 @@ static unsigned char DoCampaignWindow()
             break;
         }
 
-        case TCampaignSetWindow::CUSTOM_CAMPAIGN_ID: {
+        case t_campaign_type_window::CUSTOM_CAMPAIGN_ID: {
             VideoPause();
-            TCustomCampaignWindow customCampaignWindow;
+            t_custom_campaign_window customCampaignWindow;
             customCampaignWindow.DoModal(false);
             if (gpWindowManager->dialogReturn) {
                 gbInCampaign = true;

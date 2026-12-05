@@ -869,7 +869,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_CAMPAIGN_WOOD_AND_ORE = 722,
     GENERAL_TEXT_CAMPAIGN_RARE_RESOURCES = 723,
     GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT = 724,
-    // The campaign-set window's plate help (TCampaignSetWindow, right-click):
+    // The campaign-set window's plate help (t_campaign_type_window, right-click):
     // retail folds them into the load offset (`[ecx + 0xb7c]` = GetText(735)).
     GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP = 725,
     GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP = 726,

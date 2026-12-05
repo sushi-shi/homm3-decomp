@@ -86,7 +86,7 @@ extern unsigned long difficultyRating[5];
 // Starting-bonus labels shared by the selection window and the Complete-only
 // scenario-info row renderer. No source symbol survives for the retail table.
 
-// TRandomMapProgress and its abstract base now live in
+// type_map_creation_bar and its abstract base now live in
 // singleselectionpopups.h - singleselectionpopups.obj owns every one of their
 // retail bodies (0x576f00..0x577320) and this TU already includes that header.
 

@@ -74,7 +74,7 @@ SIZE(CampaignScenarioInfo, 0x14);
 // after those files: Restoration of Erathia's seven (0..6), Armageddon's
 // Blade's six (7..12) and Shadow of Death's seven (13..19), the split
 // TCampaignWindow's pages and the save list's version icons follow.
-// TCustomCampaignWindow::acceptSelection selects a campaign file of the
+// t_custom_campaign_window::acceptSelection selects a campaign file of the
 // player's as CAMPAIGN_CUSTOM (saves before version 36 stored it as 13,
 // which SCampaign::load moves), and the constructor's CAMPAIGN_NONE is no
 // campaign. Invented names: no source spelling of this enum survives.
@@ -257,11 +257,12 @@ SIZE(SCampaign, 0x7c);
 // this longhand) and no RTTI descriptor names any of these classes.
 class TAbstractFile;
 
-class TCampaignBonus {
+// Mac RTTI names this class t_start_bonus (type_info of vtable data+0x41314); formerly TCampaignBonus.
+class t_start_bonus {
 public:
     // Out of line at 0x485370, seven bytes of vftable restore; its
     // scalar deleting destructor is 0x484020.
-    virtual ~TCampaignBonus();
+    virtual ~t_start_bonus();
     virtual bool usesBitmapIcon() const = 0;
     virtual const char* getIconResourceName() const = 0;
     virtual int getIconIndex() const = 0;
@@ -275,7 +276,8 @@ public:
 
 // Spell: the hero id it is granted to and the spell. Read takes a SIGNED
 // word then an unsigned byte (0x484050).
-class TCampaignSpellBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_spell_bonus (type_info of vtable data+0x412ec); formerly TCampaignSpellBonus.
+class t_start_spell_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -293,7 +295,8 @@ public:
 // the apply, which is what puts its Read, icon name and icon frame at the
 // SAME addresses in both vftables (0x484050 / 0x484090 / the folded
 // three-byte getter).
-class TCampaignSpellScrollBonus : public TCampaignSpellBonus {
+// Mac RTTI names this class t_start_spell_scroll_bonus (type_info of vtable data+0x412c4); formerly TCampaignSpellScrollBonus.
+class t_start_spell_scroll_bonus : public t_start_spell_bonus {
 public:
     virtual std::string getText() const;
     virtual void apply(int whichPlayer) const;
@@ -301,7 +304,8 @@ public:
 
 // Creature: hero, creature type and count, all three read as words
 // (0x4844f0) - the first two signed, the count unsigned.
-class TCampaignCreatureBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_creature_bonus (type_info of vtable data+0x4123c); formerly TCampaignCreatureBonus.
+class t_start_creature_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -321,7 +325,8 @@ public:
 // Building: the only bonus whose Read fills ONE field (0x4845f0 reads a
 // single byte into the building slot); the town arrives later through
 // SetTown, which is also where the building index is remapped.
-class TCampaignBuildingBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_building_bonus (type_info of vtable data+0x411e8); formerly TCampaignBuildingBonus.
+class t_start_building_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -336,7 +341,8 @@ public:
 };
 
 // Artifact: hero and artifact, both signed words (0x4848a0).
-class TCampaignArtifactBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_artifact_bonus (type_info of vtable data+0x41194); formerly TCampaignArtifactBonus.
+class t_start_artifact_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -354,7 +360,8 @@ public:
 // read as raw bytes straight into the object (0x484bf0's `add edi,8`
 // before a four-byte Read is what proves the array is the member, not
 // four ints).
-class TCampaignPrimarySkillBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_primary_skill_bonus (type_info of vtable data+0x41140); formerly TCampaignPrimarySkillBonus.
+class t_start_primary_skill_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -371,7 +378,8 @@ public:
 
 // Secondary skill: a signed word hero id, then the skill and its mastery
 // as unsigned bytes (0x484cf0).
-class TCampaignSecondarySkillBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_secondary_skill_bonus (type_info of vtable data+0x410e8); formerly TCampaignSecondarySkillBonus.
+class t_start_secondary_skill_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -389,7 +397,8 @@ public:
 // Resource: a SIGNED byte selector and a full dword amount (0x484f00).
 // The negative selectors are the two mixed rows the icon frame folds onto
 // 7 and 8 (0x484d70).
-class TCampaignResourceBonus : public TCampaignBonus {
+// Mac RTTI names this class t_start_resource_bonus (type_info of vtable data+0x4108c); formerly TCampaignResourceBonus.
+class t_start_resource_bonus : public t_start_bonus {
 public:
     virtual bool usesBitmapIcon() const;
     virtual const char* getIconResourceName() const;
@@ -404,7 +413,8 @@ public:
 
 };
 
-class TCampaignStartOption {
+// Mac RTTI names this class t_scenario_start_options (type_info of vtable data+0x4100c); formerly TCampaignStartOption.
+class t_scenario_start_options {
 public:
     // UpdateBonusIcons centres the frames when there are two choices.
     enum EChoiceCount {
@@ -415,7 +425,7 @@ public:
     // Defined out of line in the .cpp so the plain body is emitted at all;
     // 0x484f50, the root's `??_G`, then inlines it, as does every derived
     // destructor.
-    virtual ~TCampaignStartOption();
+    virtual ~t_scenario_start_options();
     virtual bool usesBitmapIcon(int which) const = 0;
     virtual int getCount() const = 0;
     // The briefing passes the campaign being played (gpGame->sCampaign, an
@@ -458,9 +468,10 @@ inline int TCampaignBrief::ScenarioStruct::getStartOptionPlayer(int choice) cons
 }
 
 // Vftable 0x63d98c, 0x18 bytes: the player at +4 and the bonus list at +8.
-class TCampaignStartBonusOption : public TCampaignStartOption {
+// Mac RTTI names this class t_bonus_options (type_info of vtable data+0x40fd0); formerly TCampaignStartBonusOption.
+class t_bonus_options : public t_scenario_start_options {
 public:
-    virtual ~TCampaignStartBonusOption();
+    virtual ~t_bonus_options();
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
     virtual const char* getIconResourceName(void* activeCampaign, int which) const;
@@ -472,9 +483,9 @@ public:
     virtual void setTown(CMapHeaderData* header);
 
     int m_player;
-    std::vector<TCampaignBonus*> m_bonuses;
+    std::vector<t_start_bonus*> m_bonuses;
 };
-SIZE(TCampaignStartBonusOption, 0x18);
+SIZE(t_bonus_options, 0x18);
 
 // The scenario's OTHER two starting-options records, both 0x14 bytes and
 // both one std::vector at +4 behind the shared 13-slot base. The type byte
@@ -500,7 +511,8 @@ struct TCampaignCrossoverChoice {
 
 // Vftable 0x63dad8. Its implicit constructor is inlined at ScenarioStruct::
 // Read's `new` site, so no declarator is needed here.
-class TCampaignStartCrossoverOption : public TCampaignStartOption {
+// Mac RTTI names this class t_crossover_options (type_info of vtable data+0x40f70); formerly TCampaignStartCrossoverOption.
+class t_crossover_options : public t_scenario_start_options {
 public:
     hero* getFirstCrossoverHero(SCampaign* campaign, int which) const;
     virtual bool usesBitmapIcon(int which) const;
@@ -520,7 +532,7 @@ public:
 private:
     int getCrossoverSlot(SCampaign& campaign, int which) const;
 };
-SIZE(TCampaignStartCrossoverOption, 0x14);
+SIZE(t_crossover_options, 0x14);
 
 // One starting-hero choice: the player position and the hero id, both read
 // as a signed byte and a signed word but held as ints - GetPlayer reads the
@@ -535,7 +547,8 @@ struct TCampaignHeroChoice {
 // base and derived vptr stores and calls the vector constructor, in the
 // same pattern as the bonus and crossover arms.
 // This class overrides slot 7 and inherits slots 5 and 12 unchanged.
-class TCampaignStartHeroOption : public TCampaignStartOption {
+// Mac RTTI names this class t_start_hero_options (type_info of vtable data+0x40f0c); formerly TCampaignStartHeroOption.
+class t_start_hero_options : public t_scenario_start_options {
 public:
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
@@ -550,7 +563,7 @@ public:
 
     std::vector<TCampaignHeroChoice> m_choices;
 };
-SIZE(TCampaignStartHeroOption, 0x14);
+SIZE(t_start_hero_options, 0x14);
 
 // The starting-options type byte ScenarioStruct::Read switches on, in its
 // own `dec/je` chain order, is campaignmap.h's TScenarioOptionsType. Zero

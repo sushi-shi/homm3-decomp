@@ -9,7 +9,7 @@
 class TAbstractFile {
 public:
     // Retail expands this body in TGzFile::~TGzFile (0x4d6d60) and
-    // t_memory_file::~t_memory_file (0x512b00). Their constructor cleanups
+    // t_net_file::~t_net_file (0x512b00). Their constructor cleanups
     // also emit it out of line, identical in bytes AND vftable relocation
     // to the implicit stream/resource-adapter destructors folded at
     // 0x487e00. A retained copy therefore does not imply an ordinary

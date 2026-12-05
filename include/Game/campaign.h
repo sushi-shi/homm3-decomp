@@ -15,7 +15,8 @@ class message;
 // The owning module is src/Game/campaign.cpp, in the retail link-order gap
 // between button and campaignbrief. The module and class names remain
 // provisional because this chooser has no Dreamcast counterpart.
-class TCampaignSetWindow : public heroWindow {
+// Mac RTTI names this class t_campaign_type_window (type_info of vtable data+0x5bc88); formerly TCampaignSetWindow.
+class t_campaign_type_window : public heroWindow {
 public:
     // Its modal result selects the TCampaignWindow page passed by each
     // retail arm; the fourth result opens the Complete-only custom chooser.
@@ -35,8 +36,8 @@ public:
         LAST_PLATE_ID = 103,
         LAST_PLATE_WITH_AB_ID = 104
     };
-    TCampaignSetWindow();
-    virtual ~TCampaignSetWindow();
+    t_campaign_type_window();
+    virtual ~t_campaign_type_window();
     virtual int handle_message(message& msg);
     void doModal();
 
@@ -45,6 +46,6 @@ public:
     // four, and no other site sizes the class. Name and type are inferred.
     int m_unused;
 };
-SIZE(TCampaignSetWindow, 0x50);
+SIZE(t_campaign_type_window, 0x50);
 
 #endif  // HOMM3_CAMPAIGN_H

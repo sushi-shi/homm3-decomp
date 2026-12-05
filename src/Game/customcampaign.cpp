@@ -249,15 +249,15 @@ bool CrossoverHeroStronger::operator()(hero& lhs, hero& rhs) const
 // base deleting destructor precedes SpellBonus::read at 0x484020.
 VA(0x00485370, 0x7)
 MAC_ADDRESS(0x091df4, 0x48)
-TCampaignBonus::~TCampaignBonus()
+t_start_bonus::~t_start_bonus()
 {
 }
 
-VA_COMPGEN(0x00484020, 0x23, SCALAR_DELETING_DTOR, TCampaignBonus)
+VA_COMPGEN(0x00484020, 0x23, SCALAR_DELETING_DTOR, t_start_bonus)
 
 VA(0x00484050, 0x3D)
 MAC_ADDRESS(0x091f98, 0x84)
-void TCampaignSpellBonus::read(TAbstractFile* file)
+void t_start_spell_bonus::read(TAbstractFile* file)
 {
     m_hero = readValue<short>(file);
     m_spell = readValue<unsigned char>(file);
@@ -266,21 +266,21 @@ void TCampaignSpellBonus::read(TAbstractFile* file)
 // The concrete false predicates share one folded body; the abstract base's
 // slot is __purecall.
 MAC_ADDRESS(0x09201c, 0x8)
-bool TCampaignSpellBonus::usesBitmapIcon() const
+bool t_start_spell_bonus::usesBitmapIcon() const
 {
     return false;
 }
 
 VA(0x00484090, 0x6)
 MAC_ADDRESS(0x092024, 0x8)
-const char* TCampaignSpellBonus::getIconResourceName() const
+const char* t_start_spell_bonus::getIconResourceName() const
 {
     return DATA_COMPGEN(0x00677248, spellBonusDefName, "SpellBon.def");
 }
 
 VA(0x004840a0, 0x25)
 MAC_ADDRESS(0x092034, 0x40)
-void TCampaignSpellBonus::apply(int whichPlayer) const
+void t_start_spell_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL)
@@ -324,21 +324,21 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
 // carries it.
 VA(0x00484230, 0x46)
 MAC_ADDRESS(0x092074, 0x70)
-std::string TCampaignSpellBonus::getText() const
+std::string t_start_spell_bonus::getText() const
 {
     return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), akSpellTraits[m_spell].m_name);
 }
 
 VA(0x00484280, 0x46)
 MAC_ADDRESS(0x0920e4, 0x70)
-std::string TCampaignSpellScrollBonus::getText() const
+std::string t_start_spell_scroll_bonus::getText() const
 {
     return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SCROLL_FORMAT), akSpellTraits[m_spell].m_name);
 }
 
 VA(0x004842d0, 0x3B)
 MAC_ADDRESS(0x092154, 0x58)
-void TCampaignSpellScrollBonus::apply(int whichPlayer) const
+void t_start_spell_scroll_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL) {
@@ -350,7 +350,7 @@ void TCampaignSpellScrollBonus::apply(int whichPlayer) const
 
 VA(0x00484310, 0x1D5)
 MAC_ADDRESS(0x0921ac, 0x218)
-void TCampaignCreatureBonus::apply(int whichPlayer) const
+void t_start_creature_bonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
     if ((gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GOOD2 &&
@@ -387,7 +387,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
 
 VA(0x004844f0, 0x51)
 MAC_ADDRESS(0x0923c4, 0xb8)
-void TCampaignCreatureBonus::read(TAbstractFile* file)
+void t_start_creature_bonus::read(TAbstractFile* file)
 {
     m_hero = readValue<short>(file);
     m_creature = readValue<short>(file);
@@ -395,21 +395,21 @@ void TCampaignCreatureBonus::read(TAbstractFile* file)
 }
 
 MAC_ADDRESS(0x09247c, 0x8)
-bool TCampaignCreatureBonus::usesBitmapIcon() const
+bool t_start_creature_bonus::usesBitmapIcon() const
 {
     return false;
 }
 
 VA(0x00484550, 0x6)
 MAC_ADDRESS(0x092484, 0x8)
-const char* TCampaignCreatureBonus::getIconResourceName() const
+const char* t_start_creature_bonus::getIconResourceName() const
 {
     return "twcrport.def";
 }
 
 VA(0x00484560, 0x7)
 MAC_ADDRESS(0x09248c, 0xc)
-int TCampaignCreatureBonus::getIconIndex() const
+int t_start_creature_bonus::getIconIndex() const
 {
     return m_creature + 2;
 }
@@ -418,7 +418,7 @@ int TCampaignCreatureBonus::getIconIndex() const
 // for any creature outside the 0..150 table.
 VA(0x00484570, 0x7A)
 MAC_ADDRESS(0x092498, 0xac)
-std::string TCampaignCreatureBonus::getText() const
+std::string t_start_creature_bonus::getText() const
 {
     const char* name;
     if (m_creature < 0 || m_creature > g_creatureTypeLast)
@@ -432,7 +432,7 @@ std::string TCampaignCreatureBonus::getText() const
 
 VA(0x004845f0, 0x24)
 MAC_ADDRESS(0x092544, 0x4c)
-void TCampaignBuildingBonus::read(TAbstractFile* file)
+void t_start_building_bonus::read(TAbstractFile* file)
 {
     unsigned char building;
     file->read(&building, sizeof(unsigned char));
@@ -441,21 +441,21 @@ void TCampaignBuildingBonus::read(TAbstractFile* file)
 
 VA(0x00484620, 0x3)
 MAC_ADDRESS(0x092590, 0x8)
-bool TCampaignBuildingBonus::usesBitmapIcon() const
+bool t_start_building_bonus::usesBitmapIcon() const
 {
     return true;
 }
 
 VA(0x00484630, 0x17)
 MAC_ADDRESS(0x092598, 0x20)
-const char* TCampaignBuildingBonus::getIconResourceName() const
+const char* t_start_building_bonus::getIconResourceName() const
 {
     return g_campaignBuildingIconNames[m_town][m_building];
 }
 
 VA(0x00484650, 0x146)
 MAC_ADDRESS(0x0925b8, 0x1d0)
-void TCampaignBuildingBonus::apply(int whichPlayer) const
+void t_start_building_bonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
     CMapHeaderData::TPlayerSlotAttributes* slot =
@@ -487,7 +487,7 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
 
 VA(0x004847a0, 0x3C)
 MAC_ADDRESS(0x092790, 0x70)
-std::string TCampaignBuildingBonus::getText() const
+std::string t_start_building_bonus::getText() const
 {
     const char* format = GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT);
     return format_string(format, GetBuildingName(m_town, m_building));
@@ -495,28 +495,28 @@ std::string TCampaignBuildingBonus::getText() const
 
 VA(0x004847e0, 0x22)
 MAC_ADDRESS(0x092800, 0x28)
-void TCampaignBuildingBonus::setTown(int town)
+void t_start_building_bonus::setTown(int town)
 {
     m_town = town;
     m_building = g_eventBuildingIds[town][m_building];
 }
 
 MAC_ADDRESS(0x092828, 0x8)
-bool TCampaignArtifactBonus::usesBitmapIcon() const
+bool t_start_artifact_bonus::usesBitmapIcon() const
 {
     return false;
 }
 
 VA(0x00484810, 0x6)
 MAC_ADDRESS(0x092830, 0x8)
-const char* TCampaignArtifactBonus::getIconResourceName() const
+const char* t_start_artifact_bonus::getIconResourceName() const
 {
     return DATA_COMPGEN(0x00677258, artifactBonusDefName, "ArtifBon.def");
 }
 
 VA(0x00484820, 0x40)
 MAC_ADDRESS(0x092840, 0x6c)
-std::string TCampaignArtifactBonus::getText() const
+std::string t_start_artifact_bonus::getText() const
 {
     return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
                          akArtifactTraits[m_artifact].m_name);
@@ -524,7 +524,7 @@ std::string TCampaignArtifactBonus::getText() const
 
 VA(0x00484860, 0x3B)
 MAC_ADDRESS(0x0928ac, 0x58)
-void TCampaignArtifactBonus::apply(int whichPlayer) const
+void t_start_artifact_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL) {
@@ -536,7 +536,7 @@ void TCampaignArtifactBonus::apply(int whichPlayer) const
 
 VA(0x004848a0, 0x38)
 MAC_ADDRESS(0x092904, 0x8c)
-void TCampaignArtifactBonus::read(TAbstractFile* file)
+void t_start_artifact_bonus::read(TAbstractFile* file)
 {
     short value;
     file->read(&value, sizeof(short));
@@ -546,14 +546,14 @@ void TCampaignArtifactBonus::read(TAbstractFile* file)
 }
 
 MAC_ADDRESS(0x092990, 0x8)
-bool TCampaignPrimarySkillBonus::usesBitmapIcon() const
+bool t_start_primary_skill_bonus::usesBitmapIcon() const
 {
     return false;
 }
 
 VA(0x004848e0, 0x6)
 MAC_ADDRESS(0x092998, 0x8)
-const char* TCampaignPrimarySkillBonus::getIconResourceName() const
+const char* t_start_primary_skill_bonus::getIconResourceName() const
 {
     return DATA_COMPGEN(0x00677268, primarySkillBonusDefName, "PSkilBon.def");
 }
@@ -563,7 +563,7 @@ const char* TCampaignPrimarySkillBonus::getIconResourceName() const
 // all-negative row still answers 0.
 VA(0x004848f0, 0x1E)
 MAC_ADDRESS(0x0929a0, 0x6c)
-int TCampaignPrimarySkillBonus::getIconIndex() const
+int t_start_primary_skill_bonus::getIconIndex() const
 {
     int best = 0;
     int bestValue = 0;
@@ -578,7 +578,7 @@ int TCampaignPrimarySkillBonus::getIconIndex() const
 
 VA(0x00484910, 0x275)
 MAC_ADDRESS(0x092a0c, 0x19c)
-std::string TCampaignPrimarySkillBonus::getText() const
+std::string t_start_primary_skill_bonus::getText() const
 {
     std::string list;
     int remaining = 0;
@@ -608,7 +608,7 @@ std::string TCampaignPrimarySkillBonus::getText() const
 // and defence, one for power and knowledge.
 VA(0x00484b90, 0x5D)
 MAC_ADDRESS(0x092ba8, 0xf0)  // anchor-vtable (0x63da00+0x14), retail-only
-void TCampaignPrimarySkillBonus::apply(int whichPlayer) const
+void t_start_primary_skill_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL) {
@@ -621,7 +621,7 @@ void TCampaignPrimarySkillBonus::apply(int whichPlayer) const
 
 VA(0x00484bf0, 0x31)
 MAC_ADDRESS(0x092c98, 0x7c)
-void TCampaignPrimarySkillBonus::read(TAbstractFile* file)
+void t_start_primary_skill_bonus::read(TAbstractFile* file)
 {
     short heroId;
     file->read(&heroId, sizeof(short));
@@ -630,28 +630,28 @@ void TCampaignPrimarySkillBonus::read(TAbstractFile* file)
 }
 
 MAC_ADDRESS(0x092d14, 0x8)
-bool TCampaignSecondarySkillBonus::usesBitmapIcon() const
+bool t_start_secondary_skill_bonus::usesBitmapIcon() const
 {
     return false;
 }
 
 VA(0x00484c30, 0x6)
 MAC_ADDRESS(0x092d1c, 0x8)
-const char* TCampaignSecondarySkillBonus::getIconResourceName() const
+const char* t_start_secondary_skill_bonus::getIconResourceName() const
 {
     return DATA_COMPGEN(0x00677280, secondarySkillBonusDefName, "SSkilBon.def");
 }
 
 VA(0x00484c40, 0xE)
 MAC_ADDRESS(0x092d24, 0x18)
-int TCampaignSecondarySkillBonus::getIconIndex() const
+int t_start_secondary_skill_bonus::getIconIndex() const
 {
     return m_skill * 3 + m_level - 1;
 }
 
 VA(0x00484c50, 0x4B)
 MAC_ADDRESS(0x092d3c, 0x80)
-std::string TCampaignSecondarySkillBonus::getText() const
+std::string t_start_secondary_skill_bonus::getText() const
 {
     return format_string(GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SKILL_FORMAT),
                          gSecondarySkillLevels[m_level - 1],
@@ -663,7 +663,7 @@ std::string TCampaignSecondarySkillBonus::getText() const
 // way a hero who is already better keeps what he has.
 VA(0x00484ca0, 0x4F)
 MAC_ADDRESS(0x092dbc, 0x6c)
-void TCampaignSecondarySkillBonus::apply(int whichPlayer) const
+void t_start_secondary_skill_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL
@@ -677,7 +677,7 @@ void TCampaignSecondarySkillBonus::apply(int whichPlayer) const
 
 VA(0x00484cf0, 0x56)
 MAC_ADDRESS(0x092e28, 0xa8)
-void TCampaignSecondarySkillBonus::read(TAbstractFile* file)
+void t_start_secondary_skill_bonus::read(TAbstractFile* file)
 {
     m_hero = readValue<short>(file);
     m_skill = readValue<unsigned char>(file);
@@ -686,21 +686,21 @@ void TCampaignSecondarySkillBonus::read(TAbstractFile* file)
 
 VA(0x00484d50, 0x3)
 MAC_ADDRESS(0x092ed0, 0x8)
-bool TCampaignResourceBonus::usesBitmapIcon() const
+bool t_start_resource_bonus::usesBitmapIcon() const
 {
     return false;
 }
 
 VA(0x00484d60, 0x6)
 MAC_ADDRESS(0x092ed8, 0x8)
-const char* TCampaignResourceBonus::getIconResourceName() const
+const char* t_start_resource_bonus::getIconResourceName() const
 {
     return DATA_COMPGEN(0x00677290, resourceBonusDefName, "BoRes.def");
 }
 
 VA(0x00484d70, 0x15)
 MAC_ADDRESS(0x092ee0, 0x24)
-int TCampaignResourceBonus::getIconIndex() const
+int t_start_resource_bonus::getIconIndex() const
 {
     if (m_resource < 0)
         return (m_resource != kWoodAndOre) + 7;
@@ -712,7 +712,7 @@ int TCampaignResourceBonus::getIconIndex() const
 // null for format_string to print as an empty %s.
 VA(0x00484d90, 0x8E)
 MAC_ADDRESS(0x092f04, 0xd4)
-std::string TCampaignResourceBonus::getText() const
+std::string t_start_resource_bonus::getText() const
 {
     const char* name = NULL;
     switch (m_resource) {
@@ -739,7 +739,7 @@ std::string TCampaignResourceBonus::getText() const
 
 VA(0x00484e20, 0xDE)
 MAC_ADDRESS(0x092fd8, 0xc4)
-void TCampaignResourceBonus::apply(int whichPlayer) const
+void t_start_resource_bonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
     switch (m_resource) {
@@ -769,7 +769,7 @@ void TCampaignResourceBonus::apply(int whichPlayer) const
 
 VA(0x00484f00, 0x37)
 MAC_ADDRESS(0x09309c, 0x84)
-void TCampaignResourceBonus::read(TAbstractFile* file)
+void t_start_resource_bonus::read(TAbstractFile* file)
 {
     m_resource = readValue<char>(file);
     m_amount = readValue<int>(file);
@@ -781,13 +781,13 @@ void TCampaignResourceBonus::read(TAbstractFile* file)
 // and both sibling destructors expand the vptr store).
 VA(0x00484f40, 0x7)
 MAC_ADDRESS(0x093120, 0x48)
-TCampaignStartOption::~TCampaignStartOption()
+t_scenario_start_options::~t_scenario_start_options()
 {
 }
 
 // The root's scalar deleting destructor: the base teardown is one vptr
 // store, so nothing is called.
-VA_COMPGEN(0x00484f50, 0x23, SCALAR_DELETING_DTOR, TCampaignStartOption)
+VA_COMPGEN(0x00484f50, 0x23, SCALAR_DELETING_DTOR, t_scenario_start_options)
 
 // Slot 5, inherited by the bonus list and the starting-hero option (the
 // crossover option overrides it at 0x4859b0). The answer is the campaign's
@@ -796,7 +796,7 @@ VA_COMPGEN(0x00484f50, 0x23, SCALAR_DELETING_DTOR, TCampaignStartOption)
 // this option's own player - and -1 otherwise.
 VA(0x00484f80, 0x7F)
 MAC_ADDRESS(0x093168, 0xc4)
-int TCampaignStartOption::getCrossoverPoolIndex(
+int t_scenario_start_options::getCrossoverPoolIndex(
     const TCampaignBrief::ScenarioStruct* scenario, int which) const
 {
     int player = getPlayer(which);
@@ -815,7 +815,7 @@ int TCampaignStartOption::getCrossoverPoolIndex(
 // no choices at all is asked with -1.
 VA(0x00485000, 0x8B)
 MAC_ADDRESS(0x09322c, 0xd4)
-bool TCampaignStartOption::canUseCrossoverPool(
+bool t_scenario_start_options::canUseCrossoverPool(
     const TCampaignBrief::ScenarioStruct* scenario, int value) const
 {
     if (!scenario->prerequisitesMet())
@@ -836,40 +836,40 @@ bool TCampaignStartOption::canUseCrossoverPool(
 // Slot 7, inherited unchanged by all three concrete options.
 VA(0x00485090, 0x6)
 MAC_ADDRESS(0x093300, 0x8)
-int TCampaignStartOption::getStartingHeroId(int which) const
+int t_scenario_start_options::getStartingHeroId(int which) const
 {
     return -1;
 }
 
 // The bonus list's own destructor: every element is deleted through
-// TCampaignBonus's virtual destructor, then the vector's own teardown.
+// t_start_bonus's virtual destructor, then the vector's own teardown.
 VA(0x004850a0, 0x8E)
 MAC_ADDRESS(0x093308, 0xd0)
-TCampaignStartBonusOption::~TCampaignStartBonusOption()
+t_bonus_options::~t_bonus_options()
 {
     for (unsigned int i = 0; i < m_bonuses.size(); ++i)
         delete m_bonuses[i];
 }
 
-VA_COMPGEN(0x00485130, 0x21, SCALAR_DELETING_DTOR, TCampaignStartBonusOption)
+VA_COMPGEN(0x00485130, 0x21, SCALAR_DELETING_DTOR, t_bonus_options)
 
 VA(0x00485160, 0x13)
 MAC_ADDRESS(0x0933d8, 0x8)
-int TCampaignStartBonusOption::getCount() const
+int t_bonus_options::getCount() const
 {
     return m_bonuses.size();
 }
 
 VA(0x00485180, 0x6)
 MAC_ADDRESS(0x0933e0, 0x8)
-int TCampaignStartBonusOption::getPlayer(int which) const
+int t_bonus_options::getPlayer(int which) const
 {
     return m_player;
 }
 
 VA(0x00485190, 0x1B0)
 MAC_ADDRESS(0x0933e8, 0x260)
-void TCampaignStartBonusOption::read(TAbstractFile* file)
+void t_bonus_options::read(TAbstractFile* file)
 {
     int count;
     m_player = readValue<unsigned char>(file);
@@ -877,31 +877,31 @@ void TCampaignStartBonusOption::read(TAbstractFile* file)
     while (count--) {
         unsigned char type;
         file->read(&type, sizeof(unsigned char));
-        TCampaignBonus* bonus;
+        t_start_bonus* bonus;
         switch (type) {
         case eBonusSpell:
-            bonus = new TCampaignSpellBonus;
+            bonus = new t_start_spell_bonus;
             break;
         case eBonusCreature:
-            bonus = new TCampaignCreatureBonus;
+            bonus = new t_start_creature_bonus;
             break;
         case eBonusBuilding:
-            bonus = new TCampaignBuildingBonus;
+            bonus = new t_start_building_bonus;
             break;
         case eBonusArtifact:
-            bonus = new TCampaignArtifactBonus;
+            bonus = new t_start_artifact_bonus;
             break;
         case eBonusSpellScroll:
-            bonus = new TCampaignSpellScrollBonus;
+            bonus = new t_start_spell_scroll_bonus;
             break;
         case eBonusPrimarySkill:
-            bonus = new TCampaignPrimarySkillBonus;
+            bonus = new t_start_primary_skill_bonus;
             break;
         case eBonusSecondarySkill:
-            bonus = new TCampaignSecondarySkillBonus;
+            bonus = new t_start_secondary_skill_bonus;
             break;
         case eBonusResource:
-            bonus = new TCampaignResourceBonus;
+            bonus = new t_start_resource_bonus;
             break;
         }
         // Quirk: there is no default arm, so an unknown bonus type reads
@@ -913,25 +913,25 @@ void TCampaignStartBonusOption::read(TAbstractFile* file)
 
 // The scalar deleting destructor the seven derived bonus classes share;
 // every derived vftable's slot 0 points here.
-VA_COMPGEN(0x00485340, 0x21, SCALAR_DELETING_DTOR, TCampaignSpellBonus)
-MAC_COMPGEN_ADDRESS(0x093648, 0x60, SCALAR_DELETING_DTOR, TCampaignSpellBonus)
+VA_COMPGEN(0x00485340, 0x21, SCALAR_DELETING_DTOR, t_start_spell_bonus)
+MAC_COMPGEN_ADDRESS(0x093648, 0x60, SCALAR_DELETING_DTOR, t_start_spell_bonus)
 
 // Mac emits a destructor (with the delete flag) for each bonus class's
 // vtable slot 0. Its RTTI spells the classes t_start_<kind>_bonus, for
 // example t_start_spell_bonus. Windows shares the deleting wrapper above.
-MAC_COMPGEN_ADDRESS(0x099c38, 0x60, IMPLICIT_DTOR, TCampaignResourceBonus)
-MAC_COMPGEN_ADDRESS(0x099c98, 0x60, IMPLICIT_DTOR, TCampaignSecondarySkillBonus)
-MAC_COMPGEN_ADDRESS(0x099cf8, 0x60, IMPLICIT_DTOR, TCampaignPrimarySkillBonus)
-MAC_COMPGEN_ADDRESS(0x099d58, 0x60, IMPLICIT_DTOR, TCampaignArtifactBonus)
-MAC_COMPGEN_ADDRESS(0x099db8, 0x60, IMPLICIT_DTOR, TCampaignBuildingBonus)
-MAC_COMPGEN_ADDRESS(0x099e18, 0x60, IMPLICIT_DTOR, TCampaignCreatureBonus)
-MAC_COMPGEN_ADDRESS(0x099e78, 0x6c, IMPLICIT_DTOR, TCampaignSpellScrollBonus)
+MAC_COMPGEN_ADDRESS(0x099c38, 0x60, IMPLICIT_DTOR, t_start_resource_bonus)
+MAC_COMPGEN_ADDRESS(0x099c98, 0x60, IMPLICIT_DTOR, t_start_secondary_skill_bonus)
+MAC_COMPGEN_ADDRESS(0x099cf8, 0x60, IMPLICIT_DTOR, t_start_primary_skill_bonus)
+MAC_COMPGEN_ADDRESS(0x099d58, 0x60, IMPLICIT_DTOR, t_start_artifact_bonus)
+MAC_COMPGEN_ADDRESS(0x099db8, 0x60, IMPLICIT_DTOR, t_start_building_bonus)
+MAC_COMPGEN_ADDRESS(0x099e18, 0x60, IMPLICIT_DTOR, t_start_creature_bonus)
+MAC_COMPGEN_ADDRESS(0x099e78, 0x6c, IMPLICIT_DTOR, t_start_spell_scroll_bonus)
 
 VA(0x00485380, 0x32)
 MAC_ADDRESS(0x0936a8, 0x58)
-void TCampaignStartBonusOption::apply(void* scenario)
+void t_bonus_options::apply(void* scenario)
 {
-    std::vector<TCampaignBonus*>& bonuses = m_bonuses;
+    std::vector<t_start_bonus*>& bonuses = m_bonuses;
     unsigned int chosen = gpGame->sCampaign.briefing_choice;
     if (chosen < bonuses.size())
         bonuses[chosen]->apply(m_player);
@@ -941,7 +941,7 @@ void TCampaignStartBonusOption::apply(void* scenario)
 // town type for this option's player.
 VA(0x004853c0, 0x46)
 MAC_ADDRESS(0x093700, 0x8c)
-void TCampaignStartBonusOption::setTown(CMapHeaderData* header)
+void t_bonus_options::setTown(CMapHeaderData* header)
 {
     for (unsigned int i = 0; i < m_bonuses.size(); ++i)
         m_bonuses[i]->setTown(header->PlayerSlotAttributes[m_player].m_mainTownType);
@@ -949,21 +949,21 @@ void TCampaignStartBonusOption::setTown(CMapHeaderData* header)
 
 VA(0x00485410, 0x15)
 MAC_ADDRESS(0x09378c, 0x38)
-int TCampaignStartBonusOption::getIconIndex(int which) const
+int t_bonus_options::getIconIndex(int which) const
 {
     return m_bonuses[which]->getIconIndex();
 }
 
 VA(0x00485430, 0x15)
 MAC_ADDRESS(0x0937c4, 0x38)
-bool TCampaignStartBonusOption::usesBitmapIcon(int which) const
+bool t_bonus_options::usesBitmapIcon(int which) const
 {
     return m_bonuses[which]->usesBitmapIcon();
 }
 
 VA(0x00485450, 0x15)
 MAC_ADDRESS(0x0937fc, 0x38)
-const char* TCampaignStartBonusOption::getIconResourceName(void* activeCampaign,
+const char* t_bonus_options::getIconResourceName(void* activeCampaign,
                                                      int which) const
 {
     return m_bonuses[which]->getIconResourceName();
@@ -971,7 +971,7 @@ const char* TCampaignStartBonusOption::getIconResourceName(void* activeCampaign,
 
 VA(0x00485470, 0x27)
 MAC_ADDRESS(0x093834, 0x44)
-std::string TCampaignStartBonusOption::getText(void* campaignHeader,
+std::string t_bonus_options::getText(void* campaignHeader,
                                                int which) const
 {
     return m_bonuses[which]->getText();
@@ -980,7 +980,7 @@ std::string TCampaignStartBonusOption::getText(void* campaignHeader,
 // --- the crossover-hero starting option (vftable 0x63dad8) ---
 VA(0x004854a0, 0x12)
 MAC_ADDRESS(0x0938cc, 0x8)
-int TCampaignStartCrossoverOption::getCount() const
+int t_crossover_options::getCount() const
 {
     return m_choices.size();
 }
@@ -990,7 +990,7 @@ int TCampaignStartCrossoverOption::getCount() const
 // This option-owned accessor's name and private boundary are inferred.
 // All three callers are in this TU, supporting an ordinary source body;
 // keep the existing virtual getCrossoverPoolIndex as the public option interface.
-inline int TCampaignStartCrossoverOption::getCrossoverSlot(
+inline int t_crossover_options::getCrossoverSlot(
     SCampaign& campaign, int which) const
 {
     return campaign.m_mapScores[m_choices[which].m_scenario].m_index;
@@ -998,7 +998,7 @@ inline int TCampaignStartCrossoverOption::getCrossoverSlot(
 
 // Mac keeps this pool lookup as a function; Windows inlines it.
 MAC_ADDRESS(0x093878, 0x4c)
-hero* TCampaignStartCrossoverOption::getFirstCrossoverHero(
+hero* t_crossover_options::getFirstCrossoverHero(
     SCampaign* campaign, int which) const
 {
     std::vector<hero>& pool = campaign->getCrossoverHeroes(
@@ -1008,7 +1008,7 @@ hero* TCampaignStartCrossoverOption::getFirstCrossoverHero(
 
 VA(0x004854c0, 0x6E)
 MAC_ADDRESS(0x0938d4, 0x48)
-const char* TCampaignStartCrossoverOption::getIconResourceName(void* activeCampaign,
+const char* t_crossover_options::getIconResourceName(void* activeCampaign,
                                                           int which) const
 {
     hero* first = getFirstCrossoverHero(static_cast<SCampaign*>(activeCampaign), which);
@@ -1047,7 +1047,7 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* activeCampa
 // wants the same _Destroy expanded.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
-std::string TCampaignStartCrossoverOption::getText(void* campaignHeader,
+std::string t_crossover_options::getText(void* campaignHeader,
                                                    int which) const
 {
     TCampaignBrief::CampaignHeaderStruct* campaign =
@@ -1068,7 +1068,7 @@ std::string TCampaignStartCrossoverOption::getText(void* campaignHeader,
 // option carries no choices at all, which reads the first slot instead.
 VA(0x00485790, 0x17)
 MAC_ADDRESS(0x093af0, 0x20)
-int TCampaignStartCrossoverOption::getPlayer(int which) const
+int t_crossover_options::getPlayer(int which) const
 {
     if (which < 0)
         which = 0;
@@ -1077,7 +1077,7 @@ int TCampaignStartCrossoverOption::getPlayer(int which) const
 
 VA(0x004857b0, 0x1F4)
 MAC_ADDRESS(0x093b10, 0xc0)
-void TCampaignStartCrossoverOption::read(TAbstractFile* file)
+void t_crossover_options::read(TAbstractFile* file)
 {
     int count;
     count = readValue<unsigned char>(file);
@@ -1095,7 +1095,7 @@ void TCampaignStartCrossoverOption::read(TAbstractFile* file)
 
 VA(0x004859b0, 0x24)
 MAC_ADDRESS(0x093bd8, 0x34)
-int TCampaignStartCrossoverOption::getCrossoverPoolIndex(
+int t_crossover_options::getCrossoverPoolIndex(
     const TCampaignBrief::ScenarioStruct* scenario, int which) const
 {
     return getCrossoverSlot(gpGame->sCampaign, which);
@@ -1103,7 +1103,7 @@ int TCampaignStartCrossoverOption::getCrossoverPoolIndex(
 
 VA(0x004859e0, 0x44)
 MAC_ADDRESS(0x093c0c, 0x90)
-bool TCampaignStartCrossoverOption::canUseCrossoverPool(
+bool t_crossover_options::canUseCrossoverPool(
     const TCampaignBrief::ScenarioStruct* scenario, int value) const
 {
     for (unsigned int choice = 0; choice < m_choices.size(); ++choice)
@@ -1117,7 +1117,7 @@ bool TCampaignStartCrossoverOption::canUseCrossoverPool(
 // left unclaimed).
 VA(0x00485a30, 0x5)
 MAC_ADDRESS(0x0938c4, 0x8)
-bool TCampaignStartCrossoverOption::usesBitmapIcon(int which) const
+bool t_crossover_options::usesBitmapIcon(int which) const
 {
     return true;
 }
@@ -1125,21 +1125,21 @@ bool TCampaignStartCrossoverOption::usesBitmapIcon(int which) const
 // --- the starting-hero option (vftable 0x63db0c) ---
 
 MAC_ADDRESS(0x093c9c, 0x8)
-bool TCampaignStartHeroOption::usesBitmapIcon(int which) const
+bool t_start_hero_options::usesBitmapIcon(int which) const
 {
     return true;
 }
 
 VA(0x00485a40, 0x13)
 MAC_ADDRESS(0x093ca4, 0x8)
-int TCampaignStartHeroOption::getCount() const
+int t_start_hero_options::getCount() const
 {
     return m_choices.size();
 }
 
 VA(0x00485a60, 0x30)
 MAC_ADDRESS(0x093cac, 0x3c)
-const char* TCampaignStartHeroOption::getIconResourceName(void* activeCampaign,
+const char* t_start_hero_options::getIconResourceName(void* activeCampaign,
                                                      int which) const
 {
     if (m_choices[which].m_hero == -1)
@@ -1149,7 +1149,7 @@ const char* TCampaignStartHeroOption::getIconResourceName(void* activeCampaign,
 
 VA(0x00485a90, 0xBA)
 MAC_ADDRESS(0x093cf0, 0xa4)
-std::string TCampaignStartHeroOption::getText(void* campaignHeader, int which) const
+std::string t_start_hero_options::getText(void* campaignHeader, int which) const
 {
     if (m_choices[which].m_hero == -1)
         return GameText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO);
@@ -1159,7 +1159,7 @@ std::string TCampaignStartHeroOption::getText(void* campaignHeader, int which) c
 
 VA(0x00485b50, 0x10)
 MAC_ADDRESS(0x093d94, 0x10)
-int TCampaignStartHeroOption::getPlayer(int which) const
+int t_start_hero_options::getPlayer(int which) const
 {
     return m_choices[which].m_player;
 }
@@ -1168,7 +1168,7 @@ int TCampaignStartHeroOption::getPlayer(int which) const
 // The reset is the canonical vector::clear.
 VA(0x00485b60, 0x1FB)
 MAC_ADDRESS(0x093da4, 0xe0)  // anchor-vtable (0x63db0c+0x24), retail-only
-void TCampaignStartHeroOption::read(TAbstractFile* file)
+void t_start_hero_options::read(TAbstractFile* file)
 {
     int count;
     count = readValue<signed char>(file);
@@ -1187,14 +1187,14 @@ void TCampaignStartHeroOption::read(TAbstractFile* file)
 
 VA(0x00485d60, 0x11)
 MAC_ADDRESS(0x093e84, 0x14)
-int TCampaignStartHeroOption::getStartingHeroId(int which) const
+int t_start_hero_options::getStartingHeroId(int which) const
 {
     return m_choices[which].m_hero;
 }
 
 VA(0x00485d80, 0x3)
 MAC_ADDRESS(0x091f94, 0x4)
-void TCampaignBonus::setTown(int)
+void t_start_bonus::setTown(int)
 {
 }
 
@@ -1880,7 +1880,7 @@ bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 // whichever one it built through its own slot 9.
 
 // Both the reader and campaign-brief window use the implemented
-// TCampaignStartOption hierarchy. Its retained bodies prove the const query
+// t_scenario_start_options hierarchy. Its retained bodies prove the const query
 // signatures and all thirteen vtable slots; no second interface is needed.
 
 // The retained destination dereference at 0x48eb40 is annotated on the
@@ -1923,13 +1923,13 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
     unsigned char optionType = readValue<unsigned char>(infile);
     switch (optionType) {
     case eOptionsBonus:
-        m_options = new TCampaignStartBonusOption;
+        m_options = new t_bonus_options;
         break;
     case eOptionsCrossoverScenario:
-        m_options = new TCampaignStartCrossoverOption;
+        m_options = new t_crossover_options;
         break;
     case eOptionsStartingHero:
-        m_options = new TCampaignStartHeroOption;
+        m_options = new t_start_hero_options;
         break;
     default:
         m_options = NULL;
@@ -1942,7 +1942,7 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // improvement over 84.5181%. Preserve the actual serialized widths and helpers.
 // Budget lead (2026-09-29 trace): retail calls vector<unsigned char>::insert
 // (the h3cg vector_insert_single COMDAT, 0% until emitted) from push_back and
-// keeps the TCampaignStartHeroOption constructor and both option vector
+// keeps the t_start_hero_options constructor and both option vector
 // constructors out of line. This body's cb 807 gives budget 1614: push_back's
 // child 1614/23 = 70 admits insert (62), and the hero-option site still has
 // 291. All three retail decisions fit a caller cb of at most about 615, so
@@ -1975,7 +1975,7 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // the bonus constructor in [164, 302) (ours 549). An inline option factory
 // (cost 160) calls all three constructors (93.51%), and its single return
 // store contradicts retail's per-arm `mov [esi+0xa4]` stores; not kept.
-// Retail has two TCampaignStartOption base cleanups and calls the hero
+// Retail has two t_scenario_start_options base cleanups and calls the hero
 // option constructor. Wrapping the per-arm m_options stores in a setter
 // preserved the current score. None of the 20 dispatch and setter variants
 // reproduced both the cleanup count and the retained constructor call.
@@ -2047,17 +2047,17 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         getStartOptions()->read(infile);
 }
 
-VA_COMPGEN(0x004883d0, 0x21, CLASS_CTOR, TCampaignStartHeroOption)
+VA_COMPGEN(0x004883d0, 0x21, CLASS_CTOR, t_start_hero_options)
 
-VA_COMPGEN(0x00488400, 0x21, SCALAR_DELETING_DTOR, TCampaignStartCrossoverOption)
+VA_COMPGEN(0x00488400, 0x21, SCALAR_DELETING_DTOR, t_crossover_options)
 
-VA_COMPGEN(0x00488430, 0x21, SCALAR_DELETING_DTOR, TCampaignStartHeroOption)
+VA_COMPGEN(0x00488430, 0x21, SCALAR_DELETING_DTOR, t_start_hero_options)
 
-VA_COMPGEN(0x00488460, 0x2C, IMPLICIT_DTOR, TCampaignStartCrossoverOption)
-MAC_COMPGEN_ADDRESS(0x099bbc, 0x7c, IMPLICIT_DTOR, TCampaignStartCrossoverOption)
+VA_COMPGEN(0x00488460, 0x2C, IMPLICIT_DTOR, t_crossover_options)
+MAC_COMPGEN_ADDRESS(0x099bbc, 0x7c, IMPLICIT_DTOR, t_crossover_options)
 
-VA_COMPGEN(0x00488490, 0x2C, IMPLICIT_DTOR, TCampaignStartHeroOption)
-MAC_COMPGEN_ADDRESS(0x099b40, 0x7c, IMPLICIT_DTOR, TCampaignStartHeroOption)
+VA_COMPGEN(0x00488490, 0x2C, IMPLICIT_DTOR, t_start_hero_options)
+MAC_COMPGEN_ADDRESS(0x099b40, 0x7c, IMPLICIT_DTOR, t_start_hero_options)
 
 VA(0x004884c0, 0x103)
 MAC_ADDRESS(0x0967f8, 0x13c)  // CampaignHeaderStruct::StartScenario sole caller

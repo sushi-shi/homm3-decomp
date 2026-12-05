@@ -2988,8 +2988,8 @@ CMPInputEdit	onKeyPress	OnKeyPress	0xffac0	renamed	claim	CMPInputEdit::OnKeyPres
 CMultiPlayerWindowEdit	onKeyPress	OnKeyPress	0x101e98	renamed	claim	CMultiPlayerWindowEdit::OnKeyPress	src/Game/multiplayerwindow.cpp:513
 CSaveGameEdit	ignoreKey	IgnoreKey	0x1493c8	renamed	claim	CSaveGameEdit::IgnoreKey	src/Game/singleselectionwindow.cpp:2713
 CSaveGameEdit	onKeyPress	OnKeyPress	0x149514	renamed	claim	CSaveGameEdit::OnKeyPress	src/Game/singleselectionwindow.cpp:2752
-CScenarioPlayerInfoWidget	draw	Draw		renamed	hierarchy	CHotspotWidget::draw	src/Game/scenarioinfo.cpp:105
-CScenarioPlayerInfoWidget	main	Main		renamed	hierarchy	border::main	src/Game/scenarioinfo.cpp:103
+CAdvancedOption	draw	Draw		renamed	hierarchy	CHotspotWidget::draw	src/Game/scenarioinfo.cpp:105
+CAdvancedOption	main	Main		renamed	hierarchy	border::main	src/Game/scenarioinfo.cpp:103
 CSingleSelectionChatEdit	ignoreKey	IgnoreKey	0x149080	renamed	claim	CSingleSelectionChatEdit::IgnoreKey	src/Game/singleselectionwindow.cpp:2665
 CSingleSelectionChatEdit	sendChat	SendChat	0x149054	renamed	claim	CSingleSelectionChatEdit::SendChat	src/Game/singleselectionwindow.cpp:2657
 CSpriteWidget	draw	Draw	0x12f0c8	renamed	claim	CSpriteWidget::Draw	src/Game/singleselectionpopups.cpp:170
@@ -3094,14 +3094,14 @@ TAdventureOptionsWindow	windowHandler	WindowHandler	0x5204	renamed	claim	TAdvent
 TBlacksmithWindow	windowHandler	WindowHandler	0x173bc8	renamed	claim	TBlacksmithWindow::WindowHandler	src/Game/townmgr.cpp:4254
 TBuyArtifactWindow	windowHandler	WindowHandler	0x18bc64	renamed	claim	TBuyArtifactWindow::WindowHandler	src/Game/tradpost.cpp:3394
 TBuyBuildWindow	windowHandler	WindowHandler	0x1799bc	renamed	claim	TBuyBuildWindow::WindowHandler	src/Game/townmgr.cpp:6219
-TCampaignSetWindow	handleMessage	handle_message		renamed	hierarchy	CSingleSelPopup::handleMessage	include/Game/campaign.h:40
+t_campaign_type_window	handleMessage	handle_message		renamed	hierarchy	CSingleSelPopup::handleMessage	include/Game/campaign.h:40
 TCastleWindow	windowHandler	WindowHandler	0x17f818	renamed	claim	TCastleWindow::WindowHandler	src/Game/townmgr.cpp:7653
 TCombatResultsWindow	close	Close	0x69244	renamed	claim	TCombatResultsWindow::Close	src/Game/combatresultswindow.cpp:435
 TCombatResultsWindow	open	Open	0x69200	renamed	claim	TCombatResultsWindow::Open	src/Game/combatresultswindow.cpp:422
 TCombatWindow	close	Close	0x69b2c	renamed	claim	TCombatWindow::Close	src/Game/combatwindow.cpp:225
 TCombatWindow	drawWindow	DrawWindow	0x6a3c0	renamed	claim	TCombatWindow::DrawWindow	src/Game/combatwindow.cpp:510
 TCombatWindow	handleWidgetHover	handle_widget_hover	0x69da8	renamed	claim	TCombatWindow::handle_widget_hover	src/Game/combatwindow.cpp:319
-TCustomCampaignWindow	onWidgetDeselect	OnWidgetDeselect		renamed	hierarchy	CHSInputDlg::onWidgetDeselect	include/Game/customcampaignwindow.h:43
+t_custom_campaign_window	onWidgetDeselect	OnWidgetDeselect		renamed	hierarchy	CHSInputDlg::onWidgetDeselect	include/Game/customcampaignwindow.h:43
 TDialogBox	setup	Setup	0x8185c	renamed	claim	TDialogBox::Setup	src/Game/dialogbox.cpp:46
 TDimensionDoorWindow	exitDialog	ExitDialog	0x82b84	renamed	claim	TDimensionDoorWindow::ExitDialog	src/Game/dimensiondoorwindow.cpp:150
 TDimensionDoorWindow	windowHandler	WindowHandler	0x829a0	renamed	claim	TDimensionDoorWindow::WindowHandler	src/Game/dimensiondoorwindow.cpp:59

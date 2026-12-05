@@ -26,9 +26,9 @@ g_faerieDragonSpells	no-compatible-dc-ref		Complete 0x63b850 (const int[17]) is 
 g_artifactSlotColumnBits	no-compatible-dc-ref		Complete 0x63b940 (const int[19]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. Converts an artifact spreadsheet column to its equipment-slot bit. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
 g_disabledArtifacts	no-compatible-dc-ref		Complete 0x63b98c (const int[3]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The trait initializer sets the disabled flag for each listed artifact ID. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
 g_spellGivingArtifacts	no-compatible-dc-ref		Complete 0x63b998 (const int[9]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The trait initializer sets the gives-spells flag for each listed artifact ID. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
-g_campaignSetRoeRect	no-native-counterpart		Complete 0x63bbf0 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the Restoration of Erathia campaign-selection button. No paired DC reader identifies this object.
-g_campaignSetCusRect	no-native-counterpart		Complete 0x63bbf8 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the custom-campaign selection button. No paired DC reader identifies this object.
-g_campaignSetExitRect	no-native-counterpart		Complete 0x63bc00 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the campaign-selection exit button. No paired DC reader identifies this object.
+g_campaignSetRoeRect	no-native-counterpart		Complete 0x63bbf0 (const short[4]) is referenced by 0x456ec0 t_campaign_type_window::t_campaign_type_window. Rectangle passed to the Restoration of Erathia campaign-selection button. No paired DC reader identifies this object.
+g_campaignSetCusRect	no-native-counterpart		Complete 0x63bbf8 (const short[4]) is referenced by 0x456ec0 t_campaign_type_window::t_campaign_type_window. Rectangle passed to the custom-campaign selection button. No paired DC reader identifies this object.
+g_campaignSetExitRect	no-native-counterpart		Complete 0x63bc00 (const short[4]) is referenced by 0x456ec0 t_campaign_type_window::t_campaign_type_window. Rectangle passed to the campaign-selection exit button. No paired DC reader identifies this object.
 g_campaignRegionTraits	only-count-differs	
 g_hallHelpIndices	counterpart-unnamed		Windows 0x63bcc8 pairs with unnamed DC 0x1aef38. THallWindow::WindowHandler indexes its private eight resource-help entries. Its 32 bytes match, including the gold entry 18.
 g_moatHexes	proven	?moatCell@combatManager@@2QBEB
@@ -271,7 +271,7 @@ g_combinationArtifacts	no-compatible-dc-ref		Complete 0x660b6c (const TCombinati
 g_heroStatCoords	no-compatible-dc-ref		Complete 0x660bb0 (int[4][2]) is referenced by 0x451ab0 TBottomViewHero::TBottomViewHero. Each primary skill indexes the x/y pair used to construct its bottom-view text widget. No matching named data reference in TBottomViewHero::TBottomViewHero (DC 0x558a8).
 g_heroArmyCoords	ambiguous	
 g_townArmyCoords	ambiguous	
-g_campaignSetHoverId	no-native-counterpart		Complete 0x660dc8 (int) is referenced by 0x4574d0 TCampaignSetWindow::handle_message. Tracks which widget was highlighted when the campaign-selection cursor last moved. No paired DC reader identifies this object.
+g_campaignSetHoverId	no-native-counterpart		Complete 0x660dc8 (int) is referenced by 0x4574d0 t_campaign_type_window::handle_message. Tracks which widget was highlighted when the campaign-selection cursor last moved. No paired DC reader identifies this object.
 g_lastIzHoverId	no-native-counterpart	
 g_lastImHoverId	proven	lastIMHoverID
 g_good1RegionTraits	no-native-counterpart	
@@ -309,7 +309,7 @@ g_hallBuildingCounts	counterpart-unnamed		Windows 0x66d03c pairs with unnamed DC
 g_combatResultMusic	proven	?combatMusicFile@@3PAPADA
 g_constCreatureBankTraits	no-compatible-dc-ref	
 g_creatureTypeTraitsStorage	no-compatible-dc-ref		Complete 0x6703b8 (TCreatureTypeTraits[150]) is referenced by 0x42ba60 type_AI_player::buy_creatures, 0x47b220 downgradedCreatureType. The native akCreatureTypeTraits is an array reference; the Complete trait loader mutates this backing array, distinct from its reference cell. No matching named data reference in game::ViewArmy (DC 0xb1c8c).
-g_campaignBuildingIconNames	no-native-counterpart		Complete 0x6755b8 (const char *[9][44]) is referenced by 0x484630 TCampaignBuildingBonus::getIconResourceName. Selects the campaign building bonus sprite by town and building ID. No paired DC reader identifies this object.
+g_campaignBuildingIconNames	no-native-counterpart		Complete 0x6755b8 (const char *[9][44]) is referenced by 0x484630 t_start_building_bonus::getIconResourceName. Selects the campaign building bonus sprite by town and building ID. No paired DC reader identifies this object.
 g_campaignVideoSounds	proven	CampaignVoice
 g_recordCreators	proven	create_funcs
 g_masteryTerrainCost	proven	magic_costs

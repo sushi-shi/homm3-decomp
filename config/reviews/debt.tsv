@@ -17,7 +17,7 @@ members:pad	include/Game/herotraits.h	*m_pad3c*	a retail-only dword at +0x3c tha
 members:pad	include/Game/singleselectionwindow.h	*m_pad358*	the pointer slot between HeroPix[164] and randomTown; no retail access located (docs/cleanup/members.md)
 members:pad	include/Game/smackmgr.h	*m_padC*	the video descriptor's last eight bytes: the .data rows fill the 20-byte stride and no reader uses them (docs/cleanup/members.md)
 members:pad	include/Game/strip.h	*m_pad[03]0*	untouched by the five retail strip bodies; the Dreamcast build has only a forward reference, so no layout names them (docs/cleanup/members.md)
-members:unused	include/Game/campaign.h	int m_unused;	TCampaignSetWindow's last four bytes: DoCampaignWindow's frame instance is 0x50 bytes and no retail instruction reads or writes them (docs/cleanup/members.md)
+members:unused	include/Game/campaign.h	int m_unused;	t_campaign_type_window's last four bytes: DoCampaignWindow's frame instance is 0x50 bytes and no retail instruction reads or writes them (docs/cleanup/members.md)
 members:unused	include/Game/singleselectionwindow.h	int m_unused;*	write-only: the constructor and SetNextPlayer store -1 beside m_playerPos/m_assignedPos; nothing reads it in any image, and the Dreamcast build has no layout for the class (docs/cleanup/members.md)
 members:unused	include/Game/mapcell.h	unsigned * m_unused : *	the bits of a packed extra-info word no retail reader or writer touches; the neighbouring fields are byte-proven (docs/cleanup/members.md)
 members:unused	include/Editor/ArtifactsDlg.h	TSlots _m_unusedSlots;	a role name in the editor's own `_m_` style: the hero's free artifact slots, not a placeholder
@@ -103,7 +103,7 @@ bare-blocks	src/Game/kb.cpp	{ TMainMenu mainMenu;	RAII scope: the object declare
 bare-blocks	src/Game/kb.cpp	{ TGameTypeWindow gameTypeWindow(false);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/Game/kb.cpp	{ TCampaignWindow campaignWindow(newGame, campaignSet);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/Game/kb.cpp	{ TCampaignBrief campaignBrief(newGame, false);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
-bare-blocks	src/Game/kb.cpp	{ TCampaignSetWindow campaignSetWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
+bare-blocks	src/Game/kb.cpp	{ t_campaign_type_window campaignSetWindow;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/Game/kb.cpp	{ TSingleSelectionWindow singleSelectionWindow(0);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/Game/kb.cpp	{ TMultiPlayerWindow multi_player_window;	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
 bare-blocks	src/Game/kb.cpp	{ TGameTypeWindow gameTypeWindow(true);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
@@ -231,7 +231,7 @@ bool-returns	src/Game/command.cpp	*combatManager::CheckWin(*	Dreamcast public ?C
 bool-returns	src/Game/command.cpp	*combatManager::DoSurrender(*	Dreamcast public ?DoSurrender@combatManager@@QAAHXZ returns int (H): the interface is int
 bool-returns	src/Game/cursor.cpp	*advManager::GetMoveShowIt(*	Dreamcast public ?GetMoveShowIt@advManager@@QAAHPAVhero@@H@Z returns int (H): the interface is int
 bool-returns	src/Game/cursor.cpp	*advManager::ValidMove(*	Dreamcast public ?ValidMove@advManager@@QAAHPBVhero@@HH_N@Z returns int (H): the interface is int
-bool-returns	src/Game/customcampaignwindow.cpp	*TCustomCampaignWindow::OnWidgetDeselect(*	Override of CHeroWindowEx::OnWidgetDeselect(int, bool&); its original ?OnWidgetDeselect@CHeroWindowEx@@MAAHHAA_N@Z returns int.
+bool-returns	src/Game/customcampaignwindow.cpp	*t_custom_campaign_window::OnWidgetDeselect(*	Override of CHeroWindowEx::OnWidgetDeselect(int, bool&); its original ?OnWidgetDeselect@CHeroWindowEx@@MAAHHAA_N@Z returns int.
 bool-returns	src/Game/drawing.cpp	*combatManager::DrawArcher(*	Dreamcast public ?DrawArcher@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_N@Z returns int (H): the interface is int
 bool-returns	src/Game/drawing.cpp	*combatManager::DrawCreature(*	Dreamcast public ?DrawCreature@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@H_NH@Z returns int (H): the interface is int
 bool-returns	src/Game/drawing.cpp	*combatManager::DrawCreatureAlpha(*	Dreamcast public ?DrawCreatureAlpha@combatManager@@QAAHPBVCSprite@@HHHHPAUSLimitData@@_NH@Z returns int (H): the interface is int

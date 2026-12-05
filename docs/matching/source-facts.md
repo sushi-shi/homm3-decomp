@@ -67,8 +67,8 @@ The RMG vtables provide concrete examples in the pinned Complete executable
 | --- | --- | --- | --- |
 | `TRockTraits::isTileSpecial(int)` | 0x642cb0 / 2 | 0x5543f0, false / ret 4 | `CChatEdit::IgnoreKey` |
 | `TRmgObject::releaseReservation()` | 0x640a74 / 1 | 0x5bc690, ret | `textWidget::Dim` |
-| `TRmgObject::completePlacement()` | 0x640a74 / 2 | 0x484620, true / ret | `TCampaignBuildingBonus::usesBitmapIcon` |
-| `TRmgTreasureDef::isTerrainDependent()` | 0x640b64 / 2 | 0x484d50, false / ret | `TCampaignBonus::usesBitmapIcon` |
+| `TRmgObject::completePlacement()` | 0x640a74 / 2 | 0x484620, true / ret | `t_start_building_bonus::usesBitmapIcon` |
+| `TRmgTreasureDef::isTerrainDependent()` | 0x640b64 / 2 | 0x484d50, false / ret | `t_start_bonus::usesBitmapIcon` |
 
 The creature, experience and gold quest vtables at 0x640c00, 0x640c0c and
 0x640c18, and key-tent vtable at 0x640c30, use the same true body in slot 2.

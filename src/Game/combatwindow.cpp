@@ -568,5 +568,5 @@ VA_COMPGEN(0x004734f0, 0x87, BASIC_STRING_FIND, char)
 VA_COMPGEN(0x00473580, 0x76, BASIC_STRING_FREEZE, char)
 
 // COMDAT pairing: vector<std::string*>::insert, reached from
-// TCombatWindow::combat_message and TCustomCampaignWindow's LoadCampaignList.
+// TCombatWindow::combat_message and t_custom_campaign_window's LoadCampaignList.
 VA_COMPGEN(0x00473600, 0x209, VECTOR_INSERT, string_ptr)

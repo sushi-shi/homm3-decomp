@@ -106,7 +106,7 @@ They are kept with rows in `config/reviews/debt.tsv`:
 - **Never touched**, proven only by an allocation size or a record extent:
   `THallWindow::m_field60`, `TSwapWindow::m_field60`,
   `TTradingPost::m_field80`, `TCampaignBrief::m_field68`, `SBolt::m_field1c`,
-  `TCampaignSetWindow::m_unused`, the RMG remainders `m_unknown30`,
+  `t_campaign_type_window::m_unused`, the RMG remainders `m_unknown30`,
   `m_unknown05`, `m_unknown28`, `m_unknown14`, the hero page's
   `_m_unused`/`_m_unknown440`, and the TIFF default tag row's `m_reserved`.
 - **Write-only**: `CNetPlayerHandler::m_unused` (set to -1 beside the seat

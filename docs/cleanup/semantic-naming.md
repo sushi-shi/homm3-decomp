@@ -286,7 +286,7 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 - **Changed:** `m_crossoverHeroCounts`, and the padding before it.
 
 ### The start options' untyped arguments
-- **Old reading:** `TCampaignStartOption`'s `getIconResourceName(void*
+- **Old reading:** `t_scenario_start_options`'s `getIconResourceName(void*
   scenario, ...)` and `getText(void* scenario, ...)`. The overrides
   spelled the same argument `campaign` and `campaignRecord`.
 - **Actual:** two different objects.

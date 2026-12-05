@@ -401,7 +401,7 @@ const char* GetResourceBonusDescription(int townType)
 }
 
 // ============================================================================
-// TRandomMapProgress - the modal progress bar around the generator run.
+// type_map_creation_bar - the modal progress bar around the generator run.
 // ============================================================================
 
 // Complete adds this random-map generation window. Retail (0x576f00..
@@ -415,7 +415,7 @@ const char* GetResourceBonusDescription(int townType)
 // is left unclaimed.
 VA(0x00576F00, 0x190)
 MAC_ADDRESS(0x16d654, 0x21c)
-TRandomMapProgress::TRandomMapProgress(int totalSteps)
+type_map_creation_bar::type_map_creation_bar(int totalSteps)
     : type_progress_bar(totalSteps)
 {
     m_barSprite = ResourceManager::GetSprite(
@@ -441,11 +441,11 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
 }
 
 // Slot 0 of the progress vtable.
-VA_COMPGEN(0x00577090, 0x21, SCALAR_DELETING_DTOR, TRandomMapProgress)
+VA_COMPGEN(0x00577090, 0x21, SCALAR_DELETING_DTOR, type_map_creation_bar)
 
 VA(0x005770C0, 0xBE)
 MAC_ADDRESS(0x16d870, 0x118)
-TRandomMapProgress::~TRandomMapProgress()
+type_map_creation_bar::~type_map_creation_bar()
 {
     gpWindowManager->RemoveWindow(m_window);
     delete m_window;
@@ -457,7 +457,7 @@ TRandomMapProgress::~TRandomMapProgress()
 
 VA(0x00577180, 0x17F)
 MAC_ADDRESS(0x16d988, 0x1fc) // MAC_ABSTRACTION_FROM(tokens1:adf3e602a908,33.7891): restore both CSprite bitmap-overload calls; native 0x16da90/0x16db18 expands the same map/width/height/pitch forwarding.
-void TRandomMapProgress::updateProgressBar()
+void type_map_creation_bar::updateProgressBar()
 {
     if (!m_barSprite)
         return;
@@ -493,7 +493,7 @@ void TRandomMapProgress::updateProgressBar()
 // The base's SetTotal override.
 VA(0x00577300, 0x12)
 MAC_ADDRESS(0x16db84, 0x24)
-void TRandomMapProgress::setTotal(int totalSteps)
+void type_map_creation_bar::setTotal(int totalSteps)
 {
     m_steps = totalSteps;
     updateProgressBar();
@@ -5431,7 +5431,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
     {
         TRandomMapRequest request(m_randomMapOptions.m_mapSize, m_randomMapOptions.m_mapSize,
                                   m_randomMapOptions.m_mapLevels);
-        TRandomMapProgress progress(1);
+        type_map_creation_bar progress(1);
 
         request.m_humanPlayerCount = humanPlayerCount;
         request.m_humanTeamCount = humanTeamCount;

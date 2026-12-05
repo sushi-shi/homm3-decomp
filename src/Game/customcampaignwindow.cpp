@@ -51,7 +51,7 @@ static void customCampaignSliderHandler(int state, heroWindow* window);
 // OnWidgetDeselect decodes.
 VA(0x004827b0, 0x727)
 MAC_ADDRESS(0x21ed2c, 0x82c)
-TCustomCampaignWindow::TCustomCampaignWindow()
+t_custom_campaign_window::t_custom_campaign_window()
     : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     int widgetId = 200;
@@ -120,11 +120,11 @@ TCustomCampaignWindow::TCustomCampaignWindow()
     m_lastClickTime = GameTime::Get();
 }
 
-VA_COMPGEN(0x00482ee0, 0x21, SCALAR_DELETING_DTOR, TCustomCampaignWindow)
+VA_COMPGEN(0x00482ee0, 0x21, SCALAR_DELETING_DTOR, t_custom_campaign_window)
 
 VA(0x00482f10, 0xB1)
 MAC_ADDRESS(0x21f5dc, 0xd4)
-TCustomCampaignWindow::~TCustomCampaignWindow()
+t_custom_campaign_window::~t_custom_campaign_window()
 {
     for (unsigned i = 0; i < m_campaignHeaders.size(); i++) {
         if (m_campaignHeaders[i])
@@ -135,7 +135,7 @@ TCustomCampaignWindow::~TCustomCampaignWindow()
 
 VA(0x00482fd0, 0x264)
 MAC_ADDRESS(0x21f6b0, 0x1d4)
-void TCustomCampaignWindow::loadCampaignList()
+void t_custom_campaign_window::loadCampaignList()
 {
     char currentDirectory[100];
     _finddata_t fileInfo;
@@ -196,7 +196,7 @@ bool CampaignHeaderPointerLess::operator()(
 // description scroller.
 VA(0x00483330, 0x281)
 MAC_ADDRESS(0x21f884, 0x21c)  // LoadCampaignList's tail callee, retail-only
-void TCustomCampaignWindow::updateList()
+void t_custom_campaign_window::updateList()
 {
     int i;
 
@@ -237,7 +237,7 @@ void TCustomCampaignWindow::updateList()
 
 VA(0x004835c0, 0xA4)
 MAC_ADDRESS(0x21faa0, 0xe8)
-int TCustomCampaignWindow::OnWidgetDeselect(int id, bool& exitFlag)
+int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 {
     if (id < 100 || id > 135)
         return 0;
@@ -266,7 +266,7 @@ int TCustomCampaignWindow::OnWidgetDeselect(int id, bool& exitFlag)
 // select_campaign reserves for a file chosen here.
 VA(0x00483670, 0xCE)
 MAC_ADDRESS(0x21fb88, 0x80)
-bool TCustomCampaignWindow::acceptSelection()
+bool t_custom_campaign_window::acceptSelection()
 {
     int index = m_selected + m_firstVisible;
     if (index >= m_campaignHeaders.size())
@@ -291,7 +291,7 @@ static int customCampaignBeginHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        if (static_cast<TCustomCampaignWindow*>(msg.window)
+        if (static_cast<t_custom_campaign_window*>(msg.window)
                 ->acceptSelection()) {
             msg.id = MESSAGE_WIDGET;
             msg.codeY = 1;
@@ -320,8 +320,8 @@ VA(0x004838f0, 0x25)
 MAC_ADDRESS(0x21fce8, 0x5c)
 static void customCampaignSliderHandler(int state, heroWindow* window)
 {
-    TCustomCampaignWindow* campaignWindow =
-        static_cast<TCustomCampaignWindow*>(window);
+    t_custom_campaign_window* campaignWindow =
+        static_cast<t_custom_campaign_window*>(window);
     campaignWindow->m_firstVisible = state;
     campaignWindow->updateList();
     campaignWindow->DrawWindow(true,

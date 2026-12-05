@@ -36,18 +36,18 @@ class type_text_scroller;
 // and whose slots 5, 7 and 12 carry real shared bodies (0x484f80,
 // 0x485090, 0x485000). The SLOT ROLES read straight off 0x63d98c, the
 // start-BONUS option, whose every override is a one-line forward to one
-// element of a std::vector<TCampaignBonus*> at this+8:
-//   slot 1 -> the element's building predicate (TCampaignBonus+0x04)
+// element of a std::vector<t_start_bonus*> at this+8:
+//   slot 1 -> the element's building predicate (t_start_bonus+0x04)
 //   slot 2 -> the element COUNT, `(_Last - _First) / 4`
-//   slot 3 -> the element's icon .def name (TCampaignBonus+0x08)
-//   slot 4 -> the element's icon frame  (TCampaignBonus+0x0c)
-//   slot 6 -> the element's description (TCampaignBonus+0x10)
+//   slot 3 -> the element's icon .def name (t_start_bonus+0x08)
+//   slot 4 -> the element's icon frame  (t_start_bonus+0x0c)
+//   slot 6 -> the element's description (t_start_bonus+0x10)
 //   slot 9 -> the list reader (the type byte 0..7 switch)
 //   slot 10 -> Apply on the element campaign.briefingChoice selects
 //   slot 11 -> SetTown from the map header's own main-town type
 // and the player the whole list belongs to is the dword at +4, byte-proven
 // three ways: the reader stores the FIRST byte it reads there, slot 10
-// hands it to TCampaignBonus::Apply as `whichPlayer`, and slot 11 indexes
+// hands it to t_start_bonus::Apply as `whichPlayer`, and slot 11 indexes
 // `header->playerSlotAttributes[+4]` with the 0x44 stride.
 // NAMES ARE ROLE INVENTIONS: customcampaign.obj has no Dreamcast twin and
 // no RTTI descriptor names any of these classes. Slots 5, 7 and 12 keep
@@ -55,7 +55,7 @@ class type_text_scroller;
 // decoded; their first parameter is the same opaque per-scenario record in
 // all three (it carries a byte vector at +0x18, an int row at +0x4c, a
 // vector at +0x70 and a five-dword bit block at +0x90).
-class TCampaignStartOption;
+class t_scenario_start_options;
 
 // Retail Complete diverges from the Dreamcast class after heroWindow, but
 // fixes every field used by the campaign constructor and destructor.
@@ -131,15 +131,15 @@ public:
         // Owned by this scenario: read constructs it and the destructor
         // deletes it. External setup mutates the option through its API;
         // callers never replace the owned pointer. Name/visibility inferred.
-        TCampaignStartOption* m_options;
+        t_scenario_start_options* m_options;
         void readStartOption(TAbstractFile* infile);
 
     public:
         // Native callers repeatedly expand this pointer lookup before the
         // option's virtual operation. Header placement serves both TUs;
         // the accessor name and const overload boundary remain inferred.
-        TCampaignStartOption* getStartOptions() { return m_options; }
-        const TCampaignStartOption* getStartOptions() const { return m_options; }
+        t_scenario_start_options* getStartOptions() { return m_options; }
+        const t_scenario_start_options* getStartOptions() const { return m_options; }
         int getStartOptionCount() const;
         // Forwards to the owned option record like getStartOptionCount and
         // getBonusText. UpdateAllyEnemyFlags' evaluation order needs the

@@ -187,7 +187,8 @@ protected:
 // 0x641b14 names three of its four bodies outright (0x577090 scalar deleting
 // destructor, 0x577300 SetTotal, 0x577320 Advance); the constructor 0x576f00
 // and the repaint 0x577180 reach the rest.  Ordinal name.
-class TRandomMapProgress : public type_progress_bar {
+// Mac RTTI names this class type_map_creation_bar (type_info of vtable data+0x4f340); formerly TRandomMapProgress.
+class type_map_creation_bar : public type_progress_bar {
 public:
     std::vector<widget*> m_widgets;   // +0x0c
     heroWindow* m_window;             // +0x1c
@@ -197,8 +198,8 @@ public:
     // `done * 256 / total` against it and returns when they agree.
     int m_drawnPosition;              // +0x24
 
-    TRandomMapProgress(int totalSteps);
-    virtual ~TRandomMapProgress();
+    type_map_creation_bar(int totalSteps);
+    virtual ~type_map_creation_bar();
     virtual void setTotal(int totalSteps);
 
     // The vtable body and GenerateRandomMap's inlined final step share this
@@ -218,6 +219,6 @@ public:
 // 0xa0 frame and progress receiver at ebp-0x5c (retail 0x5862ef); the
 // former speculative tail word enlarged both by four bytes. All retained
 // methods remain byte-identical without it.
-SIZE(TRandomMapProgress, 0x28);
+SIZE(type_map_creation_bar, 0x28);
 
 #endif  /* HOMM3_SINGLESELECTIONPOPUPS_H */

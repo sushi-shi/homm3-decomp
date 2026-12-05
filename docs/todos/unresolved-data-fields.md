@@ -32,7 +32,7 @@ The declarations describe the current model, including its uncertainties.
 | 11 | [TCampaignBrief::m_field68](../../include/Game/campaignbrief.h) | +0x68, int | Neighboring campaign and selected-scenario fields are identified, but inspected NH3API/DC evidence does not identify this slot. Seek a matching member record or runtime use. |
 | 12 | [TSwapWindow::m_field60](../../include/Game/swapmgr.h) | +0x60, int | Complete allocation proves a tail word; its role is unknown. H3API only forward-declares the corresponding dialog. Find a complete definition or meaningful access. |
 | 13 | [TSingleSelectionWindow::m_pad358](../../include/Game/singleselectionwindow.h) | +0x358, char[4] | H3API also calls this unknown. Its different portrait interpretation at +0x354 does not identify +0x358; retail indexes the preceding slot as heroPix[163]. Trace the remaining word separately. |
-| 14 | [TRandomMapProgress::m_pad28](../../include/Game/singleselectionpopups.h) | +0x28, char[4] | Known members fill 0x28 bytes; 0x2c is only an extent bound. Old 0x30 size overlapped a separate live local (0x5862ef, 0x586306, 0x586437). Establish whether retail sizeof is 0x28 or 0x2c before removing or naming the word. |
+| 14 | [type_map_creation_bar::m_pad28](../../include/Game/singleselectionpopups.h) | +0x28, char[4] | Known members fill 0x28 bytes; 0x2c is only an extent bound. Old 0x30 size overlapped a separate live local (0x5862ef, 0x586306, 0x586437). Establish whether retail sizeof is 0x28 or 0x2c before removing or naming the word. |
 
 ## Completion criteria
 
