@@ -91,7 +91,7 @@ DATA(0x0067f578) const char* townBuildingSpriteNames[kNumTownTypes] = {
     "HALLelem.def"
 };
 
-// Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
+// InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int giLimitPlayer;
 // Players.pal and game.pal results stored by oldmain, before any dialogs.
 DATA(0x006aaca8) TPalette16* gPlayerPalette;
@@ -99,10 +99,9 @@ DATA(0x006aacac) TPalette24* gPlayerPalette24;
 DATA(0x006aacb0) TPalette16* gGamePalette;
 
 // Retail scalar state; startup initial values come from the pinned image.
-// Original DC name: giTotalHighMem; CheckMem sets it beside giHighMemBuffer.
+// CheckMem sets it beside giHighMemBuffer.
 DATA(0x006994ec) int giTotalHighMem;
 
-// Original DC name: gLowPageScreenSelector.
 DATA(0x00699264) int gLowPageScreenSelector;
 
 // Manager pointer slots written by InitMainClasses, in its retail call
@@ -127,28 +126,28 @@ DATA(0x0069928c) philAI* gpPhilAI;
 // 3:0x2e240). In retail address order; a moved comment that argues for the
 // former owner predates this evidence.
 DATA(0x00699258) SAMPLE2 NULL_SAMPLE2;
-// Original DC name: giNumHumanPlayers; DoNewGame / DoLoadGame.
+// DoNewGame / DoLoadGame.
 DATA(0x00699274) int giNumHumanPlayers;
 // Armed by all three retail host paths before they create a DirectPlay
 // session. DC DoNewGame/DoLoadGame identifies iMPExtendedType.
-// Original DC name: iMPExtendedType; DoNewGame / DoLoadGame.
+// DoNewGame / DoLoadGame.
 DATA(0x0069927c) int iMPExtendedType;
 // Armed beside the two known multiplayer start flags by Complete's generic
 // join path. Its only other retail writes are in the adjacent host flows.
-// Original DC name: gbWaitForRemoteReceive; DoNewGame / DoLoadGame.
+// DoNewGame / DoLoadGame.
 DATA(0x00699288) int gbWaitForRemoteReceive;
 DATA(0x00699290) int gbNoSound;
 DATA(0x006993c0)
 int giShowIntro;
 DATA(0x006993cc) highScoreManager* gpHighScoreManager;
-// Original DC name: gbBlackoutPlayer; command-line initialization and hotseat handoff.
+// Command-line initialization and hotseat handoff.
 DATA(0x006993dc) int gbBlackoutPlayer;
 // Dreamcast types gMapName as char[260]; retail cannot: gpInputManager, in the
 // same compiland, starts 0x100 bytes in and VC6 places a pointer on 4 bytes,
 // so the retail array holds 253..256 bytes (256 fills the slot).
 // LobbyLaunchConnect copies the selected setup filename here.
 DATA(0x006993e0) char gMapName[256];
-// Original DC name: iMPBaseType; DoNewGame / DoLoadGame.
+// DoNewGame / DoLoadGame.
 DATA(0x006994e4) int iMPBaseType;
 DATA(0x0069950c) int iWhichPlayerFoundGrail;
 // Dreamcast's giEndSequence at this place of kb.obj's run: its CheckEndGame
@@ -192,16 +191,16 @@ DATA(0x00699534) int gbDoMemCheck = 0;
 // game::ShowComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
 // reference at all.
 DATA(0x00699538) int gbAllBlack = 0;
-// Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
+// DoNewGame / DoLoadGame.
 DATA(0x0069953c)
 int gbDirectConnect = 0;
 DATA(0x00699540) int gbInCombat = 0;
-// Original DC name: giForceSwitchMusic; StartLocalPlayerTurn timestamps the music switch.
+// StartLocalPlayerTurn timestamps the music switch.
 DATA(0x00699544) unsigned long giForceSwitchMusic = 0;
 DATA(0x00699548) int gAdvDisposeLevel = 0;
 // The network-session latch: it prevents local window deactivation from
 // pausing a live network game.
-// Original DC name: gbRemoteOn; StartLocalPlayerTurn and remote message paths.
+// StartLocalPlayerTurn and remote message paths.
 DATA(0x0069954c)
 int gbRemoteOn = 0;
 // These adjacent PC bytes are the packed counterparts of Dreamcast's bool
@@ -210,11 +209,11 @@ int gbRemoteOn = 0;
 DATA(0x00699550) bool gbMPlayer = false;
 DATA(0x00699551) bool gbMPlayerHost = false;
 DATA(0x00699554) int giThisGamePos = 0;
-// Original DC name: gbGameInitialized; oldmain sets it before entering the adventure loop.
+// oldmain sets it before entering the adventure loop.
 DATA(0x00699558)
 int gbGameInitialized = 0;
 DATA(0x0069955c) int gbShowHighScore = 0;
-// Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
+// ProcessDeselect drops/restores environment sounds around overview.
 DATA(0x00699560) int gbLowMemory = 0;
 // No retail reference. Dreamcast has giHighMemBuffer, gLowPage and
 // gbLowPageGrabbed between gbLowMemory and loadBar; Complete initializes
@@ -249,7 +248,6 @@ DATA(0x0069957c) int g_cdRomErr = 0;
 // store is its only reference anywhere. Dreamcast publishes both as external
 // globals: bEarlySetupDone (kb.obj) and gPalette (global.obj,
 // `?gPalette@@3PAVpalette@@A`).
-// Original DC name: bEarlySetupDone.
 DATA(0x00699580)
 int bEarlySetupDone = 0;
 DATA(0x00699584)
@@ -890,7 +888,7 @@ void LostGame()
 // the finished game's turn number. The extent is NOT proven - nothing
 // else in the image touches the 0x12c bytes up to gpSoundManager's
 // neighbour - so the declared width is a placeholder, not a claim.
-// Original DC name: gcWinText; oldmain formats the completed game turn count.
+// oldmain formats the completed game turn count.
 DATA(0x00699294)
 char gcWinText[300];
 

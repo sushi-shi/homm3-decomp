@@ -42,7 +42,6 @@ font::~font()
         delete[] Data;
 }
 
-// Original name: GetColor.
 // The decorated DC member signature uses TColor and bool (_N). Both string
 // renderers call this ordinary member (inlined); the shared return and
 // nested highlight stay.
@@ -115,7 +114,6 @@ unsigned int font::getSize() const
     return m_dataSize + sizeof(font);
 }
 
-// Original name: DrawCursor.
 // DC proves the ordinary nine-argument member and the underscore draw;
 // clip arguments are unused. Inlined at the string-rendering call sites.
 // The decorated bool (_N) remains the highlight interface.

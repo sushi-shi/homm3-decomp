@@ -409,7 +409,6 @@ public:
     unsigned char threatening_heroes;
     // Faction id (armyGroup::GetLuck gates the Fountain of Fortune on
     // type == 1, Rampart).
-    // Before normalization (Dreamcast): townType.
     signed char townType;
     // +5..+7, the town's map cell. can_take_town (0x428410) widens all
     // three with movzx from these bytes and packs them into a
@@ -428,11 +427,9 @@ public:
     // the CanBuildDock family tests.
     unsigned char boatX;
     unsigned char boatY;
-    // Before normalization (Dreamcast): garrisonHero.
     int garrisonHero;
     // The hero on the town's map tile, -1 for none. HasGarrison
     // short-circuits to "defended" on this one alone.
-    // Before normalization (Dreamcast): occupyingHero.
     int occupyingHero;
     // Mage guild level. SIGNED char:
     // BuildBuilding re-reads it with movsx at both spell-count loops

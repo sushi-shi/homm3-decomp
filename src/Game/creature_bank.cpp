@@ -177,7 +177,7 @@ static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
 // five groups and slot 2 is the candidate, two become 2+3 with slot 3, and
 // three become 2+2 with slot 0.
 
-// Original: initialize_creature_bank; DC records bank as
+// DC records bank as
 // type_creature_bank& (parameter sp+0x34).
 VA(0x0047ad90, 0x36E)
 DC_ADDRESS(0x0712d0, 0x210)

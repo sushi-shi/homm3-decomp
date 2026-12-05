@@ -208,7 +208,7 @@ DATA(0x00643064) const char* const g_townBuildingSprites[kNumTownTypes][MAX_BUIL
     "TbElUp_3", "TbElUp_4", "TbElUp_5", "TbElUp_6"
 }
 };
-// Original: townManager::TownNativeTerrains. Complete's full table is
+// Complete's full table is
 // {-1,2,2,3,7,0,6,5,4,2}; GetNativeTerrain biases town type -1 by one.
 DATA(0x00643694) const TTerrainType townManager::TownNativeTerrains[10] = {
     eTerrainNone, eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava,
@@ -744,7 +744,7 @@ DATA(0x0068a9bc) short g_townObjectPositions[kNumTownTypes][MAX_BUILDING_TYPE][3
     }
 };
 // Retail scalar state; startup initial values come from the pinned image.
-// Original DC name: castleOpen; DoTavern brackets the modal window lifetime.
+// DoTavern brackets the modal window lifetime.
 DATA(0x006aa9d8) int castleOpen;
 DATA(0x006aaa5c) unsigned char townCheat;
 
@@ -783,7 +783,7 @@ DATA(0x006aa660) armyGroup g_bestCreatureArmies[8];
 // SetRightClickText 0x5d1aa0 copies both dwords of a row into an 8-byte
 // local and calls type_artifact::get_description on it, which is the
 // artifact record's own member.
-// Original: blacksmithArtifactType (const type_artifact[] in Dreamcast).
+// const type_artifact[] in Dreamcast too.
 // Retail CRT initializer 0x5c2e20 constructs these nine records, in town
 // order, with the ordinary artifact constructor's -1 extra field.
 DATA(0x006aa9f8) const type_artifact blacksmithArtifactType[kNumTownTypes] = {

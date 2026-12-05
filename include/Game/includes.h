@@ -72,8 +72,6 @@ inline int limit(int min, int value, int max)
 // (allocator byte, _First, _Last, _End) and CodeWarrior's packed-bit
 // specialization (three words). Native Mac pick calls the word-mask
 // proxies at 0x99fb8/0xe73b8; no target-specific declaration is needed.
-// Original CodeView fields: Low, NumbersLeft, Available. Project spelling
-// follows the m_ scope prefix and lowerCamelCase convention.
 class TPickANumber {
 protected:
     int Low;

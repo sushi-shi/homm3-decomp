@@ -582,7 +582,6 @@ public:
     unsigned long clickTime;  // 0x60
     // DC loadMode; Complete's constructor separates load and save modes.
     unsigned char loadMode;  // 0x64
-    // Before normalization (Dreamcast): saveGameMode.
     unsigned char saveGameMode;  // 0x65
     // Third mode byte of the run: SortMaps (0x585050) sorts and refills
     // from m_randomMapHeaders when it is set, m_fileHeaders otherwise.
@@ -699,7 +698,6 @@ public:
     CNetPlayerHandler m_players;  // 0x1064
 
 private:
-    // Before normalization (Dreamcast): netPlayerHandler.
 
     unsigned char netPlayerHandler;  // 0x1834 (DC receivedMaps)
 

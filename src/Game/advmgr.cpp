@@ -98,13 +98,13 @@ DATA(0x0065f67c) const char* boatFrothFilenames[3] = { "abm01_.def", "abm02_.def
 // order), and the two unnamed values are .data 0x65f688 and 0x65f68c, between
 // the froth names and the FPS frame counter. No code in retail or Dreamcast
 // reads either unnamed value, and Dreamcast gives them no public name.
-// Original DC name: gbLastCheaterState; StartLocalPlayerTurn shows the
+// StartLocalPlayerTurn shows the
 // cheat-detected notice once.
 DATA(0x00691678) int gbLastCheaterState = 0;
-// Original DC name: gbLastDebugState; StartLocalPlayerTurn shows the
+// StartLocalPlayerTurn shows the
 // debug-level notice once.
 DATA(0x0069167c) int gbLastDebugState = 0;
-// Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
+// GetTurnAIVars resets it beside iCurHourGlassPhase.
 DATA(0x00691680) int iSandAnim = 0;
 DATA(0x0065f688) static int g_unnamed65f688 = -1;
 // Dreamcast public `iCurHourGlassPhase`: the hourglass animation phase;
@@ -159,7 +159,7 @@ DATA(0x0069136c) int g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
 DATA(0x006912ec) char g_completeDrawFpsText[100];
 
 // Retail scalar state; startup initial values come from the pinned image.
-// Original DC name: gbInViewWorld; ViewWorld owns its set/reset lifetime.
+// ViewWorld owns its set/reset lifetime.
 // An "adventure repaint suppressed" latch: DemobilizeCurrHero's draw gate,
 // ViewPuzzle's closing redraw and updateRadar (its in-popup early return
 // and its radar-icon frame select) read it.
@@ -168,18 +168,18 @@ DATA(0x006aac3c) int gbInViewWorld;
 // in ScreenScroll or CheckScreenScroll.
 DATA(0x00691674) static unsigned long g_lastMapScrollTime;
 DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
-// Original DC name: gbGoSoloTest; the GoSolo combat-display gate.
+// The GoSolo combat-display gate.
 // Original DC public ?gbGoSoloTest@@3_NA proves this replay flag bool.
 DATA(0x00691208) bool gbGoSoloTest;
 DATA(0x0069ccd4) int giShowComputerRoute;
-// Original DC name: hWalkSample; StopCursor stops and clears this playback handle.
+// StopCursor stops and clears this playback handle.
 DATA(0x006968e0) ds_memsample* hWalkSample;
-// Original DC name: newWalkSample; StopCursor clears the queued sample resource.
+// StopCursor clears the queued sample resource.
 DATA(0x006968e4) sample* newWalkSample;
-// Original DC name: gbGoSolo; StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
+// StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
 // Original DC public ?gbGoSolo@@3_NA; Complete writers retain its 0/1 domain.
 DATA(0x00691209) bool gbGoSolo;
-// Original DC name: giSoloPos; StartLocalPlayerTurn restores this player after GoSolo.
+// StartLocalPlayerTurn restores this player after GoSolo.
 DATA(0x0069120c) int giSoloPos;
 DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
 DATA(0x00696a04) unsigned char gbInReplay;
@@ -4036,7 +4036,7 @@ int advManager::ProcessSearch(int x, int y, int z)
     return 1;
 }
 
-// Original: USMsg. DC's adjacent initializer at 0x104f8
+// DC's adjacent initializer at 0x104f8
 // calls message::message; retail CRT 0x40f240 clears this object's eight
 // fields through that same constructor. No other retail references survive.
 DATA(0x00691648) message USMsg;

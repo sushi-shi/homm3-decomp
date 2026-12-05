@@ -36,11 +36,8 @@ enum EHeroBackpackLimit {
 // +0x07, one byte earlier than the naturally aligned Dreamcast build.
 struct type_obscuring_object {
 public:
-    // Before normalization (Dreamcast): mapX.
     short mapX;  // +0x00 (DC mapX)
-    // Before normalization (Dreamcast): mapY.
     short mapY;  // +0x02 (DC mapY)
-    // Before normalization (Dreamcast): mapZ.
     short mapZ;  // +0x04 (DC mapZ)
 
 private:
@@ -190,7 +187,6 @@ SIZE(boat, 0x28);
 
 struct type_artifact {
 public:
-    // Before normalization (Dreamcast): type.
     TArtifact type;
     int spell;
 
@@ -333,7 +329,6 @@ public:
     // Owning player. SIGNED char: town::View widens it with
     // `movsx edx, byte [gpGame + 1170*id + 0x21642]` before comparing
     // it against the acting-player id. Name provisional.
-    // Before normalization (Dreamcast): playerOwner.
     signed char playerOwner;  // +0x22
     // +0x23. hero::initialize_hero copies exactly thirteen bytes of the setup
     // record's name here; SetRolloverText passes this band to sprintf.
@@ -350,9 +345,7 @@ public:
     // two leading coordinates are dwords - their four-byte spacing
     // proves the stored type, and BuildPath's own load widths are
     // narrowed only by the destination bitfields.
-    // Before normalization (Dreamcast): targetX.
     int targetX;  // +0x35
-    // Before normalization (Dreamcast): targetY.
     int targetY;  // +0x39
     // +0x3d..+0x42, three SHORTS, proven by hero::save (0x4d80c0),
     // which serialises this band as `mov cx, word [this+0x3d]` /
@@ -363,7 +356,6 @@ public:
     // The short width is invisible to the only other consumer -
     // searchArray::BuildPath (0x56a0d0) takes `mov dl, byte [eax+0x3d]`
     // on BOTH sides because type_point's z is a four-bit bitfield.
-    // Before normalization (Dreamcast): targetZ.
     short targetZ;  // +0x3d
     // +0x3f, DC-attested (`hero,66,T_SHORT,last_magic_school_level`,
     // retail +0x3f under the same -5 repack). hero::CheckLevel writes the
@@ -417,7 +409,6 @@ public:
     // the <= 0 arm with `jg`, and divides it by 100 with the signed
     // 0x51eb851f reciprocal - an unsigned field would use the unsigned
     // magic instead. Name provisional.
-    // Before normalization (Dreamcast): currMobility.
     int currMobility;  // +0x4d
     int experience;  // +0x51 (DC name; retail packed)
     // +0x55, a SHORT the five specialty factor getters (0x4e42b0,
@@ -473,9 +464,7 @@ public:
     // walking from 0xad) - exactly armyGroup's 56-byte layout, and
     // AI_approximate_strength (0x427657) hands `hero + 0x91` straight
     // to armyGroup::get_AI_value as a this pointer.
-    // Before normalization (Dreamcast): heroArmy.
     armyGroup heroArmy;
-    // Before normalization (Dreamcast): SSLevel.
     signed char SSLevel[kNumSecSkills];  // +0xc9
     // Acquisition-order band. GetNthSS scans it for order iWhich+1 and
     // returns the slot index; GiveSS writes skillCount+1 into the
@@ -483,8 +472,7 @@ public:
     // vacated one before zeroing it.
     //
     // 28 entries at +0xe5, read UNSIGNED (TakeSS's renumbering sweep
-    // compares with `jbe`, not `jle`). Before normalization (Dreamcast):
-    // SSOrder.
+    // compares with `jbe`, not `jle`).
     unsigned char SSOrder[kNumSecSkills];  // +0xe5
     // Number of secondary skills known. A full DWORD: GiveSS's cap test
     // is `cmp dword [this+0x101],8` and both trio bodies increment /

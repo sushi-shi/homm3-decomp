@@ -1,7 +1,7 @@
 // prefs.h - the preferences block misc.obj reads from and writes to the
 // registry (retail .bss 0x698758).
 
-// Original DC names: configStruct and gConfig (ReadPrefs, misc.cpp:526).
+// ReadPrefs (DC misc.cpp:526) fills gConfig.
 // Consumers include this header to access the one preferences object;
 // its volume, display and multiplayer fields must not have separate storage.
 #ifndef HOMM3_PREFS_H
@@ -26,7 +26,7 @@ struct windowConfig {
 SIZE(windowConfig, 16);
 
 struct configStruct {
-    // Original DC member: int walkSpeed[2]. Index 0 is "Computer Walk
+    // Index 0 is "Computer Walk
     // Speed" and 1 is "Walk Speed"; animate_move indexes it with the local
     // human flag (`[eax*4+0x698758]`).
     int walkSpeed[2];             // +0x00

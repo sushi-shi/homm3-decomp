@@ -75,7 +75,7 @@ inline const char* GetArmyName(int type, int count)
         || (type) == eCreatureFireElemental \
         || (type) == eCreatureWaterElemental)
 
-// Original GetBaseCreature: creaturetype.cpp:202. The two
+// creaturetype.cpp:202. The two
 // CTownDlg::CreateWin calls are named at DC lines 326/342; inlined across
 // TUs, so a shared header body/inline linkage are inferred for Complete,
 // not proven by the older DC declaration.

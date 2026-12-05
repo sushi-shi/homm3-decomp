@@ -257,7 +257,6 @@ DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[
     { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
 DATA(0x0066d840) int g_combatSeed = 1;
-// Original DC name: akWallTraits.
 // LoadIcons computes 0x66d848 + town * 648; LoadWallTraitsTable writes
 // name/hitpoints at row + 0x1c/+0x20. Each 36-byte record starts with x/y.
 DATA(0x0066d848) combatManager::TWallTraits combatManager::akWallTraits[kNumTownTypes][combatManager::kNumWallSections] = {

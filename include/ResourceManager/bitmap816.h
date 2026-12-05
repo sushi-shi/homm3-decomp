@@ -28,9 +28,7 @@ private:
     unsigned char* map;  // +0x30
 
 public:
-    // Before normalization (Dreamcast): Palette.
     TPalette16 Palette;
-    // Before normalization (Dreamcast): Palette24.
     TPalette24 Palette24;
 
 public:

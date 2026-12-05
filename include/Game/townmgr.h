@@ -722,7 +722,7 @@ public:
     DC_LOC(686, 1)
     void SetTown(town* townToView) { currTown = townToView; }
 
-    // Original: townManager::TownNativeTerrains; ten entries including
+    // Ten entries including
     // the neutral town type -1. Complete retains the table at 0x643694.
     static const TTerrainType TownNativeTerrains[10];
 
@@ -740,7 +740,6 @@ public:
         return TownNativeTerrains[type + 1];
     }
 
-    // Before normalization (Dreamcast): currTown.
     town* currTown;  // +0x38
     // +0x3c: the panorama background, a bitmapBorder16 -
     // UpdateTownInfo builds it with `new bitmapBorder16(0, 0, 800,

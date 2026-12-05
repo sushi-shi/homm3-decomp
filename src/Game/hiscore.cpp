@@ -490,7 +490,7 @@ MAC_ADDRESS(0x10a884, 0x38)
 DC_LOC(732, 4)
 void highScoreManager::ViewHiScore()
 {
-    // Original local: high_score_window. DC733/734 retains this modal call.
+    // DC733/734 retains this modal call.
     THighScoreWindow high_score_window;
     high_score_window.DoModal();
 }

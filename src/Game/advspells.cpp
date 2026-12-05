@@ -401,8 +401,6 @@ void advManager::DimensionDoor(TSkillMastery level)
 // heroLocation; DC564 stores closest_distance_2 before DC565 stores
 // closest_town. DC 561 tests DistanceSquared and DC 564 calls it again with
 // no local between them.
-// Original local names: TGWindow, closest_town, closest_distance_2,
-// hero_loc, town_loc; normalized below without changing their scopes.
 VA(0x0041d360, 0x5C8)
 DC_ADDRESS(0x022510, 0x3d6)
 MAC_ADDRESS(0x01e0c8, 0x6c0)  // anchor-vtable TTownGateWindow ctor/dtor

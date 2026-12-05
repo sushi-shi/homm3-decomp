@@ -45,9 +45,7 @@ public:
     CTextEntrySave* saveBack;  // 0x54
     unsigned short cursorIndex;  // 0x58, = Text.size() after every edit
     unsigned short bufferSize;  // 0x5a, the ctor's textStringSize
-    // Before normalization (Dreamcast): textWidth.
     short textWidth;  // 0x5c, the inset text box
-    // Before normalization (Dreamcast): textHeight.
     short textHeight;  // 0x5e
     short textX;  // 0x60
     short textY;  // 0x62
@@ -73,7 +71,6 @@ public:
                                  // glTimers[0]. Nothing in the image
                                  // READS it in this class; Dreamcast
                                  // independently supplies its name.
-    // Before normalization (Dreamcast): focus.
     unsigned char focus;  // 0x6d, stored by SetFocus 0x5bab50
 
     unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw

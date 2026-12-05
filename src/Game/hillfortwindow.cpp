@@ -472,7 +472,6 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
     }
 }
 
-// Original: UpgradeAll.
 // DC504/508 owns the two dialogs; 514..515 loops over seven UpgradeSlot
 // calls. Inlined in the handler.
 DC_ADDRESS(0x0d7258, 0x9c)
@@ -670,7 +669,6 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Original: UpdateHillFort.
 // DC764 branches on firstUpdate: 766..773 builds the initial palette message;
 // 777..778 recalculates and redraws. These are the constructor's final block
 // and the handler's post-upgrade block; it has no retail body.

@@ -298,7 +298,7 @@ void IncProgressBar(bool bUpdate);
 void ShowProgressBar();
 void DrawProgressCount();
 void UnloadProgressBar();
-// Original: NullHandler, kb.cpp:2270.
+// kb.cpp:2270.
 int NullHandler(message& msg);
 
 #endif  /* HOMM3_KB_H */

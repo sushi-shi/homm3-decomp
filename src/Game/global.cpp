@@ -105,7 +105,7 @@ DATA(0x006781fc) int gInitResourcesComputer[5][NUM_RESOURCES] = {
 };
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00678288) int gMineCharacteristics[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
-// Original DC name: giDebugLevel; InterpretCommandLine and StartLocalPlayerTurn.
+// InterpretCommandLine and StartLocalPlayerTurn.
 DATA(0x006989c8) int giDebugLevel = 0;
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x006782a4) signed char gSpellLimits[5] = { 5, 4, 3, 2, 1 };
@@ -123,11 +123,9 @@ DATA(0x006989cc) int gbInDialog = 0;
 DATA(0x006989d0)
 int gbInSetupDialog = 0;
 // Retail SetFullScreenStatus returns before changing modes when this is set.
-// Original DC name by position: Dreamcast global.obj's .data holds
-// gbInSmackMgr here, and DC SetFullScreenStatus (wingraph.cpp:1923) tests it
+// Dreamcast global.obj's .data holds gbInSmackMgr here, and DC SetFullScreenStatus (wingraph.cpp:1923) tests it
 // first, as retail tests this cell.
 DATA(0x006989d4) int gbInSmackMgr = 0;
-// Original DC names: glBottomRefresh, gbBothMachinesWin95, gbGotFirstHeartbeat.
 DATA(0x006989d8) int glBottomRefresh = 0;
 DATA(0x006989dc) int gbBothMachinesWin95 = 0;
 DATA(0x006989e0) int gbGotFirstHeartbeat = 0;
@@ -151,8 +149,7 @@ DATA(0x0067831c) float gfSSAIArcheryMod[kNumMasteries] = { 1.0f, 1.04f, 1.1f, 1.
 // empty, 100 = build everything, else one building id).
 DATA(0x0067832c) int giDebugBuildingToBuild = -1;
 DATA(0x00678330) unsigned char giTerrainToMusicTrack[9] = { 8, 7, 3, 4, 5, 9, 10, 6, 2 };
-// Original DC names: giDeferObjDrawX, giDeferObjDrawY (int, -1 in both
-// builds). Dreamcast orders giDebugBuildingToBuild, giTerrainToMusicTrack,
+// Both int, -1 in both builds. Dreamcast orders giDebugBuildingToBuild, giTerrainToMusicTrack,
 // these two, fTradingPostEfficency at the same offsets as retail's
 // 0x67832c..0x678344; no Windows code reads them.
 DATA(0x0067833c) int giDeferObjDrawX = -1;
@@ -169,7 +166,7 @@ DATA(0x00678370) float fArtifactEfficency[11] = {
 DATA(0x0067839c) float fCreatureEfficency[11] = {
     0.0f, 0.3f, 0.45f, 0.5f, 0.65f, 0.7f, 0.85f, 0.9f, 1.0f, 1.0f, 1.0f
 };
-// Original DC name: gbDrawingPuzzle; PuzzleDraw brackets CompleteDraw with this flag.
+// PuzzleDraw brackets CompleteDraw with this flag.
 DATA(0x006989f4) int gbDrawingPuzzle = 0;
 DATA(0x006783c8) int MAP_WIDTH = 72;
 DATA(0x006783cc) int MAP_HEIGHT = 72;
@@ -191,7 +188,7 @@ DATA(0x00698a0c) font* medFont = NULL;
 DATA(0x00698a10) font* bigFont = NULL;
 DATA(0x00698a14) font* caligFont = NULL;
 DATA(0x006783d4) int gbAllowTextEntryEscape = 1;
-// Original DC name by position (Dreamcast global.obj's .data): retail assigns
+// Named by its position in Dreamcast global.obj's .data. Retail assigns
 // it the combat manager's cycle type and compares it with the fast cycle.
 DATA(0x00698a18) int giCycleType = 0;
 // Two write-only process cells whose ONLY retail reference in the whole
@@ -202,7 +199,7 @@ DATA(0x00698a18) int giCycleType = 0;
 DATA(0x006783d8)
 int giScreenScroll = 1;
 DATA(0x00698a1c) int gbSendMouseMoveMessages = 0;
-// Original DC name: giMapSizes; the S/M/L/XL map widths, byte for byte the
+// The S/M/L/XL map widths, byte for byte the
 // Dreamcast object. No Windows code reads it.
 DATA(0x006783dc) unsigned char giMapSizes[4] = { 36, 72, 108, 144 };
 DATA(0x00698a20) int gbDontTryRedbook = 0;
@@ -211,16 +208,15 @@ DATA(0x00698a28) int gbDontTryDigital = 0;
 // Dreamcast publishes gbNoCDRom, and retail oldmain writes the same address
 // from SetupCDRom before both front-end menus consume it.
 DATA(0x00698a2c) int gbNoCDRom = 0;
-// Original DC name: gbLeaveNetBoxAlone.
 DATA(0x00698a30) int gbLeaveNetBoxAlone = 0;
-// Original DC name: gbCheatMenus; the /NWCGRAIL command-line switch.
+// The /NWCGRAIL command-line switch.
 DATA(0x00698a34) int gbCheatMenus = 0;
 DATA(0x00698a38)
 int gbUseWaveout = 0;
 DATA(0x00698a3c) int gbShowAllMaps = 0;
 
 // Uninitialized objects (.bss 0x6972e8..0x6989c7), in retail address order.
-// Original DC name: giSetupGameType; zero for DoNewGame, one for DoLoadGame.
+// Zero for DoNewGame, one for DoLoadGame.
 DATA(0x006972e8)
 unsigned char giSetupGameType;
 // Unreferenced globals of the retail game-globals .bss run (0x6972ec..
@@ -232,19 +228,17 @@ unsigned char giSetupGameType;
 // the next object on 4 bytes, so three fewer elements would fit (seven for
 // gcTCPName before the 8-aligned gConfig; DC's gcTCPAddress is char[21]).
 // gLastFilename's 351 is proven: the byte flag at 0x6985a3 follows at once.
-// Original DC name: cOverrideMIDIDriver.
 DATA(0x006972f0) char cOverrideMIDIDriver[16];
-// Original DC name: bSaveMusicPosition.
 DATA(0x00697300) unsigned char bSaveMusicPosition[60];
-// Original DC name: gcBotViewText. Defined ahead of hMainWindow: the two
+// Defined ahead of hMainWindow: the two
 // names collide in VC6's order, and retail has hMainWindow first, which is
 // where the later declared of two colliding names goes.
 DATA(0x00697340) char gcBotViewText[152];
-// Original DC name: hMainWindow (void*).
+// void* in Dreamcast too.
 DATA(0x0069733c) void* hMainWindow;
-// Original gText is 768 bytes in DC; retail's next datum starts at +0x300.
+// gText is 768 bytes in DC; retail's next datum starts at +0x300.
 DATA(0x006973d8) char gText[768];
-// Original DC name: gGameCommand. The exit-command latch: ProcessKeyPress's
+// The exit-command latch: ProcessKeyPress's
 // N, L, ESC and I arms, ProcessDeSelect's adventure-options arm and
 // DoSystemOptions store the command the front end reads once the adventure
 // loop ends.
@@ -267,7 +261,7 @@ DATA(0x0069777c) int gbHitEvent;
 // table, and its two neighbours 0x697784/0x697788 are already other
 // units' claims, so the cell is textntry.obj's own. Retail retains only
 // the reset; the corresponding DC OnKeyPress store supplies its name.
-// Original DC name: gbTextEntryEscaped; OnKeyPress clears it after editing.
+// OnKeyPress clears it after editing.
 DATA(0x00697780) int gbTextEntryEscaped;
 // Shared absolute deadline used by retail dialogs. Its timer role is proven
 // by this handler and the other dialog handlers that compare GameTime::Get()
@@ -292,12 +286,10 @@ DATA(0x006983fc) int giWeekTypeExtra;
 // references image-wide, three in hero::CheckLevel. Dreamcast's
 // gbInNewGameSetup at this position.
 DATA(0x00698400) int gbInNewGameSetup;
-// Original DC name: bMusicIsLooping.
 DATA(0x00698404) unsigned char bMusicIsLooping[60];
-// Original DC name: gLastFilename.
 DATA(0x00698444) char gLastFilename[351];
 DATA(0x006985a3) unsigned char gbRetreatWin;
-// Original DC name: gPalette; InitVars clears it between gGameCommand and the view frame.
+// InitVars clears it between gGameCommand and the view frame.
 DATA(0x006985bc)
 palette* gPalette;
 // Dreamcast public symbols give these exact names; Complete's town-selection
@@ -305,16 +297,14 @@ palette* gPalette;
 DATA(0x006985c0) int giOverviewReturnAction;
 DATA(0x006985c4)
 char gcRegAppPath[351];
-// Original DC name: cOverrideDigitalDriver; the byte before it is padding
+// The byte before it is padding
 // after gcRegAppPath's 351 bytes.
 DATA(0x00698724) char cOverrideDigitalDriver[16];
 DATA(0x0069873c) int giOverviewReturnActionExtra;
-// Original DC name: gcTCPName.
 DATA(0x00698740) char gcTCPName[24];
-// Original DC name: gConfig / configStruct; ReadPrefs zeroes this complete object.
+// ReadPrefs zeroes this complete object.
 DATA(0x00698758)
 configStruct gConfig;
-// Original DC name: gbRemoteGameOpen.
 DATA(0x00698830) int gbRemoteGameOpen;
 // DC PerMonth stores the effect to giMonthType and the creature to
 // giMonthTypeExtra; retail PerMonth writes the effect to 0x698834.
@@ -323,7 +313,7 @@ DATA(0x00698838)
 char gcRegCDRomPath[350];
 // gTimers: ten shared deadlines; button::Select writes slot 2 at 0x6989a0.
 DATA(0x00698998) unsigned long glTimers[10];
-// Original DC name: bShowIt (its .bss name order confirms it); MoveHero saves
+// Dreamcast's .bss name order confirms this slot; MoveHero saves
 // it as saveShowIt and sets it from GetMoveShowIt.
 DATA(0x006989c0) int bShowIt;
 

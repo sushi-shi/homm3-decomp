@@ -362,7 +362,7 @@ void type_sacrifice_window::create_artifact_widgets(
     artifact_widgets.push_back(right_backpack_button);
 
     long itemCount = 0;
-    // Original local: artifact_offering; DC line 446 invokes the generated
+    // DC line 446 invokes the generated
     // default constructor, whose base call supplies TArtifact(-1). Line 444
     // initializes item_count before that constructor, and DC line 455 stores
     // -1 to the offering's id once more after construction. j is a
@@ -1734,7 +1734,7 @@ void type_sacrifice_window::handle_widget_hover(widget* current_widget)
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Original: type_sacrifice_window::WindowHandler; DC source line 1846.
+// DC source line 1846.
 // The retail slot is the skeleton window's identical override; both source
 // methods stay, with one RVA claim.
 DC_ADDRESS(0x127484, 0x36)
@@ -1948,7 +1948,7 @@ type_skeleton_window::~type_skeleton_window()
     delete_widgets();
 }
 
-// Original: type_skeleton_window::unselect; source line 2144
+// Source line 2144
 // CreatureClick also hides a border but interleaves update/hover
 // operations; no call here.
 DC_ADDRESS(0x127a8c, 0x3e)
@@ -2109,7 +2109,7 @@ int type_skeleton_window::WindowHandler(message& msg)
     return 0;
 }
 
-// Original: type_skeleton_window::ExitDialog; source line 2293
+// Source line 2293
 // The retail slot is the identical body claimed by
 // type_university_window::ExitDialog; both classes own this override.
 DC_ADDRESS(0x128080, 0x16)

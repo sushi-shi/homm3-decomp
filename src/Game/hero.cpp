@@ -1108,7 +1108,6 @@ void hero::initialize(short index)
 // Copies one map/scenario setup record into the hero; its single caller
 // walks the 156 records.
 
-// Original: initialize_hero.
 // Complete moved map-hero setup from the game.cpp free function into this
 // hero member. The expanded HeroExtra adds primary skills, spells, custom
 // name and sex; fixed DC campaign-trait carryover is handled by Complete's

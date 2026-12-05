@@ -226,7 +226,6 @@ public:
 static type_AI_initializer g_aiInitializer;
 
 // Retail startup0x428070 clears 232 one-byte flags and 232 long values.
-// Original visibility-array spelling: AI_event_visibility_values.
 DATA(0x00693718)
 unsigned char g_oneUseEvents[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x006925ac)
@@ -5804,7 +5803,6 @@ DC_ADDRESS(0x037bbc, 0x7a)
 DC_LOC(6012, 80)
 type_AI_initializer::type_AI_initializer()
 {
-    // Original: const_one_use_events.
     DATA(0x00660540)
     static int const_one_use_events[] = {
         5, 6, 9, 10, 12, 13, 16, 22, 24, 29, 37, 39,
@@ -5812,7 +5810,7 @@ type_AI_initializer::type_AI_initializer()
         80, 81, 82, 84, 85, 86, 93, 99, 101, 105, 108, 109,
         112, 0
     };
-    // Original: const_visibility_values; alternating event/value pairs,
+    // Alternating event/value pairs,
     // ended by a (0, 0) pair: Windows and the Mac data section both store
     // the second zero directly after the first, before the next object.
     DATA(0x006605d8)

@@ -602,8 +602,7 @@ public:
         eArcherUpperTower = 2,
         kNumArchers = 3
     };
-    // Original TArcherTraits (DC 0x4321): CreatureType, MainBuildingX/Y,
-    // LowerTowerX/Y, UpperTowerX/Y and MissileName. Complete retains its
+    // Dreamcast TArcherTraits (0x4321). Complete retains its
     // flat 0x20-byte row and adds the ninth faction at 0x63cf88.
     struct TArcherTraits {
         TCreatureType CreatureType;
@@ -822,7 +821,7 @@ public:
     // The per-side pair InitNonVisualVars' closing walk raises when a
     // side owns at least one stack with army::OnNativeTerrain set.
     // Byte-wide and indexed by side.
-    // Original Dreamcast OnNativeTerrain (+0x12970): retail
+    // Dreamcast OnNativeTerrain (+0x12970): retail
     // InitNonVisualVars scans each side for an army on native terrain;
     // quicksand and landmine creation use it to set enemy visibility.
     unsigned char OnNativeTerrain[NUM_SIDES];  // +0x1329c
@@ -838,7 +837,7 @@ public:
     // dwords are one row indexed by SIDE, exactly like the six other
     // per-side pairs this class already carries, and not two unrelated
     // ordinals. Dreamcast supplies the matching array name below.
-    // Original Dreamcast SummonedElemental (+0x12974): retail
+    // Dreamcast SummonedElemental (+0x12974): retail
     // SummonElemental (0x5a7080) writes the creature type, and the
     // spell eligibility check rejects a different elemental type.
     int SummonedElemental[NUM_SIDES];  // +0x132a8 .. +0x132af
@@ -850,17 +849,17 @@ public:
     // 0x132b2 pair FIRST in both functions. HandleCombatPlayerDrop writes
     // SideRetreated[1] when the remote combat player disappears. The retreat
     // and surrender writers distinguish the pair names below.
-    // Original Dreamcast SideRetreated (+0x1297c): retail
+    // Dreamcast SideRetreated (+0x1297c): retail
     // DoCommand sets this pair in the retreat action, also used on peer drop.
     unsigned char SideRetreated[NUM_SIDES];  // +0x132b0
-    // Original Dreamcast SideSurrendered (+0x1297e): retail
+    // Dreamcast SideSurrendered (+0x1297e): retail
     // DoCommand sets this pair in the surrender action before transferring gold.
     unsigned char SideSurrendered[NUM_SIDES];  // +0x132b2
     // Read as a full dword by is_computer_action (0x474bf0) and paired
     // there with the gbGoSolo byte: when that byte is set and
     // this slot is non-zero the acting stack is computer-driven no
     // matter whose side it is on, whatever the per-machine options say.
-    // Original Dreamcast gbThisNetHasControl (+0x12980): retail
+    // Dreamcast gbThisNetHasControl (+0x12980): retail
     // command dispatch derives this dword from local/network control and
     // gates locally issued actions on it.
     int gbThisNetHasControl;  // +0x132b4
@@ -967,7 +966,7 @@ public:
     bool SaveBiggestExtent;        // +0x13d2c
     int LimitToExtent;  // +0x13d30
     int ComputeExtentOnly;  // +0x13d34
-    // Original: Extent (SLimitData), public in DC combatManager records.
+    // Public in DC combatManager records.
     // The inclusive drawing extent is also replaced with the fixed bounds
     // at 0x694f30 before a drawbridge animation.
     SLimitData Extent;  // +0x13d38

@@ -1042,7 +1042,6 @@ public:
     SGameSetupOptions sSetup;  // +0x1f6a0
     NewSMapHeader sMapHeader;  // +0x1f86c
     NewfullMap worldMap;  // +0x1fb70
-    // Before normalization (Dreamcast): player.
     playerData player[kNumPlayers];
     // +0x21610. The scenario's town pool, and it is a std::vector, not
     // a bare pointer: game::GetTownId (0x4bb870) reads _First at
@@ -1053,9 +1052,7 @@ public:
     // town::can_build reads gpGame->towns[this->id].builtThisTurn and
     // town::Deallocate writes gpGame->towns[this->id].owner, both with
     // that same 360-byte stride.
-    // Before normalization (Dreamcast): townPool.
     std::vector<town> townPool;
-    // Before normalization (Dreamcast): heroPool.
     hero heroPool[kNumHeroes];
     // Original game::heroAllocInfo is signed char[128] in all four DC
     // records. Complete extends the same status array to 156 heroes.
@@ -1067,7 +1064,6 @@ public:
     unsigned char m_artifactUsed[kNumArtifacts];
     unsigned char m_artifactDisabled[kNumArtifacts];
 
-    // Before normalization (Dreamcast): InfoFlags.
     unsigned char InfoFlags[32];
     unsigned char GuardFlags[KEY_COLOR_COUNT];
     unsigned short cartographerMask[3];
@@ -1083,12 +1079,9 @@ public:
     // +0x4e3a0 pair with a 92-byte stride, and GetHeroBoat the
     // +0x4e3bc / +0x4e3c0 pair with a 40-byte one.
     std::vector<Sign> signPool;  // +0x4e378
-    // Before normalization (Dreamcast): minePool.
     std::vector<mine> minePool;  // +0x4e388
     std::vector<generator> generatorPool;  // +0x4e398
-    // Before normalization (Dreamcast): garrisonPool.
     std::vector<garrison> garrisonPool;  // +0x4e3a8
-    // Before normalization (Dreamcast): boatPool.
     std::vector<boat> boatPool;  // +0x4e3b8
     std::vector<type_university> university_pool;  // +0x4e3c8
     std::vector<type_creature_bank> creature_banks;  // +0x4e3d8

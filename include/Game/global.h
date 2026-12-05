@@ -6,9 +6,6 @@
 
 class palette;
 
-// Original DC names: gGameCommand, giDebugBuildingToBuild, giScreenScroll,
-// giSetupGameType, gbTextEntryEscaped, gPalette, gbUseWaveout, bShowIt,
-// giCycleType.
 // gGameCommand (0x6976d8) is the main loop's command latch; besides the
 // adventure-loop writers (global.cpp), ShowScenInfo latches the restart
 // command (107) into it on the campaign brief's 111 reply.

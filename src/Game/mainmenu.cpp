@@ -162,7 +162,6 @@ MAC_ADDRESS(0x11ccd0, 0x574)  // admitted row includes the jump table/padding; d
 DC_LOC(135, 165)
 static int MainMenuHandler(message& msg)
 {
-    // Original DC names: lastIMHoverID, check_disk_space.
     DATA(0x0067fa60) static int lastIMHoverID = -1;
     unsigned char done = 0;
     unsigned char updatePlease = 0;

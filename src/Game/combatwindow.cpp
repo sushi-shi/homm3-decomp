@@ -536,7 +536,6 @@ void TCombatWindow::DrawWindow(bool update, int low, int high)
     DrawChatEdit(update);
 }
 
-// Original name: OnChatActivate.
 // DC calls this ordinary member from SendChat:189 and OnEscape:201; inlined.
 DC_ADDRESS(0x06a310, 0xb0)
 MAC_ADDRESS(0x081318, 0x98)

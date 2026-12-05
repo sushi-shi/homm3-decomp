@@ -46,9 +46,7 @@ public:
     // Signed: get_army (0x4e7170) movsx-loads the pair and treats a
     // negative side as empty; the dead arrays hold 14 slots each and
     // get_dead_army (0x4e71b0) indexes both by the same i.
-    // Before normalization (Dreamcast): armyGroup.
     signed char armyGroup;         // +0x18
-    // Before normalization (Dreamcast): armyIndex.
     signed char armyIndex;         // +0x19
     // Signed like the pair above: the ctor feeds all four -1 byte
     // fields from the SAME register as the int -1 (cl); an unsigned
@@ -60,9 +58,7 @@ public:
     // bytes: it scans this many entries of the three parallel dead-army
     // rows, shifts the tail down over the match, and decrements it.
     int iBodiesInHex;             // +0x1c
-    // Before normalization (Dreamcast): deadArmyGroup.
     signed char deadArmyGroup[14]; // +0x20
-    // Before normalization (Dreamcast): deadArmyIndex.
     signed char deadArmyIndex[14]; // +0x2e
     // A THIRD parallel dead-army row: remove_corpse shifts +0x20, +0x2e and +0x3c together,
     // one byte per slot per iteration, so the third one is 14 bytes wide

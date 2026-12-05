@@ -125,7 +125,6 @@ public:
     typedef CampaignScenarioInfo MapScore;
     unsigned char bIsCheater;
     unsigned char bSecretActive;
-    // Before normalization (Dreamcast): iCurMap.
     // Dreamcast types it char; Complete's DoCampaignWindow is exact only with
     // signed char (99.89% as char).
     signed char iCurMap;

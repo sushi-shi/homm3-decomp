@@ -91,7 +91,6 @@ inline button::~button()
     ResourceManager::Dispose(buttonIcon);
 }
 
-// Original name: SetPalette.
 // Main:163 calls this ordinary helper; inlined. The icon reload/disposal
 // belongs to Main's separate SET_ICON_NAME arm.
 DC_ADDRESS(0x057234, 0x32)

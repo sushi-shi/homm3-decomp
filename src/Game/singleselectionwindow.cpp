@@ -658,7 +658,6 @@ void StopMouseThread()
 
 // DC preserves this source helper; Complete inlines it into the selection
 // window constructor.
-// Original locals: file_version_info and product_version.
 DC_ADDRESS(0x12fdf0, 0x92)
 MAC_ADDRESS(0x16e388, 0x24)
 DC_LOC(368, 12)
@@ -1828,7 +1827,6 @@ public:
             m_saved = 0;
         }
 
-        // Original: CChatWidget::CChatSave::Save;
         // singleselectionwindow.cpp:1625. DC1626 sets the
         // flag before DC1627 calls Bitmap16Bit's bitmap overload.
         DC_ADDRESS(0x148c50, 0x3c)
@@ -1858,7 +1856,6 @@ public:
     virtual ~CChatWidget();
     virtual void Draw() const;  // slot 4
 
-    // Original: CChatWidget::SaveBackground;
     // singleselectionwindow.cpp:1685. DC1686/1687 is the
     // null-return guard; DC1689 calls the nested Save with parent offsets.
     DC_ADDRESS(0x148e48, 0x50)
@@ -1871,7 +1868,6 @@ public:
                      y + parentWindow->y);
     }
 
-    // Original: CChatWidget::RestoreBackground;
     // singleselectionwindow.cpp:1693. DC1695 calls the bitmap-object Draw
     // overload.
     DC_ADDRESS(0x148e98, 0x74)
@@ -6688,7 +6684,7 @@ void CNewPlayerUpdateMan::PlayerDropped(unsigned long dpid)
     }
 }
 
-// Original: TSingleSelectionWindow::OnPingMsg; singleselectionwindow.cpp:6649,
+// singleselectionwindow.cpp:6649.
 // DC6651 constructs CPingResponseMsg, the distinct response class with the
 // same payload as CPingMsg.
 VA(0x005894D0, 0x40)
@@ -6702,7 +6698,6 @@ void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
     TransmitRemoteDataDPID(&response, pNetMsg->m_dpidFrom, false, true);
 }
 
-// Original: TSingleSelectionWindow::OnPingResponseMsg;
 // singleselectionwindow.cpp:6655. DC's typed pMsg is CPingResponseMsg*, and
 // DC6659 calls TTextResource::operator[].
 VA(0x00589510, 0xA3)
@@ -8294,7 +8289,6 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
     DrawHeroAdvancedOption(gamePos, 1, -1);
 }
 
-// Original: TSingleSelectionWindow::UpdateNames;
 // singleselectionwindow.cpp:8256. Update calls it at DC4340.
 // Each row resolves its seated player and name widget, then chooses the
 // computer label or player name.

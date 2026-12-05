@@ -417,8 +417,7 @@ SIZE(type_pyramid_info, 4);
 // at bits 25..28 (`shl esi,3 / sar esi,0x1c`). Emptying the wagon clears
 // bit 13 alone - `and ah,0xdf` over the dword, the same one-byte
 // read-modify-write SetGardenEmpty produces at bit 10.
-// Original CodeView WagonInfo has six fields: resource_amount, visited_bits,
-// full, has_artifact, artifact, resource; the first four use unsigned int.
+// CodeView WagonInfo's six fields, the first four unsigned int.
 // The linked artifact field type is unresolved, but its original getter and
 // setter both name TArtifact. Complete widens that lane from 8 to 10 bits.
 struct WagonInfo {
@@ -849,7 +848,6 @@ public:
     unsigned char x;
     unsigned char y;
     unsigned char z;
-    // Before normalization (Dreamcast): TypeID.
     unsigned short TypeID;
     unsigned char frameOffset;
     void FindTrigger(int& result_x, int& result_y) const;
@@ -1170,7 +1168,7 @@ public:
 
 private:
     void Init(int size, unsigned char two_layers);
-    void Close();  // Original: Close, mapcell.cpp:537, dc 0xec724.
+    void Close();  // mapcell.cpp:537, dc 0xec724.
     // `ret 0xc`: the layer index is the third argument, and the return is
     // the cell count (size * size), not a status.
     int readMapLayer(TAbstractFile* infile, int size, int layer);

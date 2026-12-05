@@ -172,7 +172,7 @@ private:
 private:
     // DC fieldlist 0x5209 marks these helpers private; the callback calls them.
     friend int HillFortWindowHandler(message& msg);
-    // Original: UpgradeAll, hillfortwindow.cpp:500.
+    // hillfortwindow.cpp:500.
     void UpgradeAll();
 
     // const receiver proven.

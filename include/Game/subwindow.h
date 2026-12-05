@@ -42,9 +42,7 @@ protected:
 private:
     // DC TSubWindow 0x1ec6 / field list 0x6efa explicitly records private
     // FirstWidgetID, LastWidgetID and Background, in this order.
-    // Original: FirstWidgetID.
     int FirstWidgetID;
-    // Original: LastWidgetID.
     int LastWidgetID;
     Bitmap16Bit* Background;
 };

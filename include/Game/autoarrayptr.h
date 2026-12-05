@@ -47,13 +47,12 @@ public:
     DC_LOC(71, 1)  // DC stub
     T* get() const throw() { return _m_ptr; }
 
-    // Original: TAutoArrayPtr<char>::release.
     DC_ADDRESS(0x05b2d4, 0x8)
     DC_LOC(77, 1)
     T* release() const throw() { _m_bOwns = 0; return _m_ptr; }
 
 private:
-    // Original names: Dreamcast CodeView 0x57b7, offsets 0 and 4.
+    // Dreamcast CodeView 0x57b7, offsets 0 and 4.
     // Primitive 0x20 does not distinguish unsigned char from lowered bool;
     // both reproduce the observed ownership byte operations.
     mutable unsigned char _m_bOwns;

@@ -43,7 +43,7 @@ DATA(0x006aacc0) IDirectDrawSurface* lpBackBuffer;
 DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper;
 DATA(0x006aacb4) static int g_switchingDisplayMode;
 
-// Original DC name: InitWin (winmgr.cpp:112). This shared bitmap references
+// Dreamcast winmgr.cpp:112. This shared bitmap references
 // the locked DirectDraw back surface. heroWindowManager::Open reads its
 // Width/Height/Pitch/map at +0x24/+0x28/+0x2c/+0x30; those interior addresses
 // are not independent globals. DirectDraw surface creation/recovery updates
@@ -89,7 +89,6 @@ static void DDCleanUpWinGraphics();
 // format publication; inlined in DDInitGraphics, with v1 interfaces in place
 // of the port's Surface4 API. The WinCE DDSetupClipper body is empty, while
 // the PC clipper calls are live.
-// Original names: DDCreatePrimary, DDSetupClipper.
 DC_ADDRESS(0x198b48, 0x1e)
 DC_LOC(109, 18)
 static void DDCreatePrimary()
@@ -1178,7 +1177,6 @@ long DDRestoreSurfaces()
     return 0;
 }
 
-// Original name: ResizeWindow.
 // The decorated DC signature is void(int, int), and DDSetFullScreenStatus
 // line 1791 passes the saved window coordinates. The WinCE body is empty;
 // Complete inlines the windowed AdjustWindowRectEx/MoveWindow/WritePrefs

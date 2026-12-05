@@ -91,7 +91,7 @@ public:
                      TDialogHandler dialogDrawFunction, int fadeIn);
     void DoQuickView(heroWindow* window);
     void sleepAllWindows(unsigned char sleep);
-    // Original: heroWindowManager::UpdateScreen; DC winmgr.cpp:844 and :856.
+    // DC winmgr.cpp:844 and :856.
     // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
     // that translates its combat viewport. Complete has one 800x600 client
     // surface and no such body: every `UpdateScreen()` caller, in every TU,

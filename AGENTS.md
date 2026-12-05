@@ -365,8 +365,10 @@ parameters, and ordinary functions use lowerCamelCase without these prefixes.
 For instance fields, `bShowTroopCount` becomes `m_showTroopCount`,
 `disabled_frame` becomes `m_disabledFrame`, and `Text` becomes `m_text`.
 Apply the convention throughout the code, updating declarations, definitions,
-and uses together. When an original spelling is known, retain it in the owning
-source's evidence comment so reference lookup remains possible. Do not invent
+and uses together. A proven original spelling is used, not recorded: keep an
+`Original: X` note only while our spelling still differs from X (an ABI
+boundary, a collision, a Complete rework), and drop it once the code says X.
+Do not invent
 one or delay helper recovery when no spelling survives. Preserve required
 external ABI spellings at their boundaries.
 

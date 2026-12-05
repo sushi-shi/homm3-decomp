@@ -131,7 +131,6 @@ public:
         return true;
     }
 
-    // Original: CAutoArray::Delete.
     // The semantic suffix avoids the C++ keyword delete after case normalization.
     DC_ADDRESS(0x08c278, 0x3a)
     DC_ADDRESS(0x103150, 0x3a)

@@ -138,7 +138,7 @@ public:
     unsigned long m_dpidFrom;
     eRS_Messages m_subType;
     unsigned long m_size;
-    unsigned long m_UncompressedSize; // Original: m_UncompressedSize.
+    unsigned long m_UncompressedSize;
 
     VA(0x004f2930, 0x23)  // anchor-callee + exact body, retail-only slot
     DC_ADDRESS(0x02018c, 0x2a)
@@ -439,7 +439,6 @@ SIZE(CGameTransmitEndMsg, 0x28);
 
 class CChatMsg : public CNetMsg {
 public:
-    // Before normalization (Dreamcast): m_sMsg.
     char m_sMsg[128];
 
     DC_ADDRESS(0x11f64c, 0x44)

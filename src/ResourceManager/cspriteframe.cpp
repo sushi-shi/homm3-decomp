@@ -24,7 +24,7 @@ DATA(0x006968a6) static const unsigned char kGeneralRLEOpaqueRunCode =
 VA_COMPGEN_AT(h3maped, 0x004dec20, 0x8, STATIC_CTOR, kGeneralRLEOpaqueRunCode)
 VA_COMPGEN_AT(h3ccmped, 0x0044b260, 0x8, STATIC_CTOR, kGeneralRLEOpaqueRunCode)
 
-// Original: kGeneralRLEMaxRunLength, file-static const unsigned int.
+// DC: a file-static const unsigned int.
 // DC cspriteframe.cpp:47 calls the same max helper, then adds one;
 // retail CRT 0x47c270 installs 256 in this otherwise unreferenced storage.
 DATA(0x006968b0) static const unsigned int kGeneralRLEMaxRunLength =
@@ -39,7 +39,7 @@ typedef unsigned int TGeneralRLEOffset;
 typedef unsigned short TTilesetRLEOffset;
 typedef unsigned short TAdvObjRLEOffset;
 
-// Original: kCellWidth (Loki h3maped's CSpriteFrame.cpp asserts); the pixel
+// Named by Loki h3maped's CSpriteFrame.cpp asserts; the pixel
 // width of an adventure-object cell. Its unsigned type also recovers the
 // logical cell-division shifts retained by the editor renderers.
 static const unsigned int kCellWidth = 32;

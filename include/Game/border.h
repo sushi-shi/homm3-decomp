@@ -60,7 +60,6 @@ class Bitmap816;
 // through ResourceManager::GetBitmap816).
 class bitmapBorder : public border {
 public:
-    // Before normalization (Dreamcast): borderBitmap.
     Bitmap816* borderBitmap;
     bitmapBorder(int x, int y, int w, int h, int id,
                  const char* image, int style);
@@ -81,7 +80,6 @@ class Bitmap16Bit;
 // Dispose vcall (0x450750).
 class bitmapBorder16 : public border {
 public:
-    // Before normalization (Dreamcast): borderBitmap16.
     Bitmap16Bit* borderBitmap16;
     bitmapBorder16(int x, int y, int w, int h, int id,
                    const char* image, int style);

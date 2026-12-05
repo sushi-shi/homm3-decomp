@@ -617,7 +617,7 @@ void type_AI_combat_data::get_mass_damage_value(
         choice.value = defenderDamage - ownDamage;
 }
 
-// Original cast_mass_damage_spell: one ordinary helper, two cast_spell calls.
+// One ordinary helper, two cast_spell calls.
 // Line 758 assigns take_damage's return to the running value, which then
 // subtracts that capped value. Separate subscripts across get_spell_damage.
 // Retail bug: `value` is never reset per creature, so each stack takes

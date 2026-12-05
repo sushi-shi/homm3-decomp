@@ -351,7 +351,7 @@ void DeleteTempSaveGame(const char* filename)
     }
 }
 
-// Original: CHeroSessions::CHeroSessions; multiplayerwindow.cpp:1000,
+// multiplayerwindow.cpp:1000.
 // Construction initializes its CAutoArray base; there are no
 // additional members. Inlined at new CHeroSessions.
 DC_ADDRESS(0x102fcc, 0x3c)
@@ -734,7 +734,7 @@ void TMultiPlayerWindow::Update()
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
-// Original: TMultiPlayerWindow::RefreshSessions; multiplayerwindow.cpp:1344,
+// multiplayerwindow.cpp:1344.
 // Expanded in OnTCP and the timed window handler.
 DC_ADDRESS(0x100c44, 0x5a)
 DC_LOC(1344, 13)
@@ -751,7 +751,7 @@ void TMultiPlayerWindow::RefreshSessions()
     Update();
 }
 
-// Original: TMultiPlayerWindow::CheckSessions; multiplayerwindow.cpp:1449,
+// multiplayerwindow.cpp:1449.
 // The second timer read follows the complete refresh operation.
 DC_ADDRESS(0x100e94, 0x3a)
 DC_LOC(1449, 10)
@@ -1583,7 +1583,6 @@ bool TMultiPlayerWindow::OnSearch()
         NormalDialog(
             GameText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        // Original DC local name: sErr.
         char sErr[256];
         pDPlay->GetErrorDesc(lastError, sErr);
         NormalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,

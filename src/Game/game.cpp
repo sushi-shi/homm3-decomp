@@ -90,7 +90,7 @@ DATA(0x0069fb24) THeroID playerHeroFaces[8];
 // image reads the slot.
 DATA(0x00697294) const TTextResource* RandomTavernText;
 // Retail scalar state; startup initial values come from the pinned image.
-// Original DC name: g_playerTurn; StartLocalPlayerTurn and remote turn handoff.
+// StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
 DATA(0x0069ccc4) unsigned char giCurPlayerBit;
 
@@ -957,7 +957,6 @@ int game::SaveBoatPool(TAbstractFile* outfile)
 
 // original LoadObeliskPool.
 // Inlined in game::Load.
-// Original locals: count, char_buffer.
 DC_ADDRESS(0x0a4c08, 0x5e)
 MAC_ADDRESS(0x0cc168, 0x9c)
 DC_LOC(1235, 18)
@@ -976,7 +975,6 @@ int game::LoadObeliskPool(TAbstractFile* infile)
 
 // original SaveObeliskPool.
 // The ordinary writer mirrors the reader; inlined in game::Save.
-// Original locals: count, char_buffer.
 DC_ADDRESS(0x0a4c68, 0x5e)
 MAC_ADDRESS(0x0cc204, 0x9c)
 DC_LOC(1256, 17)
@@ -2573,7 +2571,6 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
     return true;
 }
 
-// Original: load_object_vector.
 // Both DC instantiations have the same source rows and reference interface.
 // Raw public YA_N proves bool; the primitive type display uses a byte alias.
 // Complete uses TAbstractFile in place of the DC gz handle; generator calls
@@ -2595,7 +2592,6 @@ bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector)
     return true;
 }
 
-// Original: save_object_vector.
 // The matching reference writer preserves each record's own save boundary.
 // Both raw public symbols return bool (YA_N), like the record members (QAA_N).
 template <class T>
@@ -6694,7 +6690,6 @@ MAC_ADDRESS(0x0dd08c, 0x298)
 DC_LOC(7461, 43)
 void game::ClaimShipyard(type_point location, int newPlayerOwner)
 {
-    // Original DC locals: cell, this_hero, current_player, i.
     // DC 7462 acquires cell before 7464 initializes the hero pointer.
     NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
     hero* this_hero = NULL;
@@ -8010,7 +8005,7 @@ void game::InsertObject(int x, int y, int z, int objType, int objectIndex, int e
 // the local statics of calculate_production, GiveTroopsToNeutralTown and
 // NewMap (0x677978..0x6779e3), and VC6 emits a local static where its
 // function is compiled.
-// Original DC name: HoleSpriteFilenames. Terrain order is dirt through rock;
+// Terrain order is dirt through rock;
 // water and rock have no digging sprite. The retained retail table is unused.
 DATA(0x006779e4) const char* HoleSpriteFilenames[kNumTerrainTypes] = {
     "avlhold0.def", "avlhlds0.def", "avlholg0.def", "avlhlsn0.def",
@@ -9717,8 +9712,7 @@ MAC_ADDRESS(0x0e483c, 0x4fc)
 DC_LOC(11358, 84)
 void game::SetSpecialRumour()
 {
-    // Original DC locals: iRoll, value, iRetries, index, two iRoll2,
-    // iLoc, point and cell. The rolls are separate integer acquisitions
+    // The rolls are separate integer acquisitions
     // (11360/11362, 11401/11403), not floating-point threshold temporaries.
     int iRoll = Random(1, 100);
     if (iRoll < g_specialRumourChance && get_current_turn() > 1) {

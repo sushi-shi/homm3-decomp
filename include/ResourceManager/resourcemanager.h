@@ -73,7 +73,6 @@ DC_ADDRESS(0x122530, 0x90)
 DC_LOC(2141, 52)  // resourcemanager.cpp
 inline void Dispose(resource* kill) { kill->dispose(); }
 
-// Original: ResourceManager::Dispose(sample*).
 // DC releases a ds_engine cache entry; Complete's sample owns its sound
 // data and inherits reference-counted resource disposal. Inlined in
 // cast_spell (spells.cpp), the null guard and virtual call. Header

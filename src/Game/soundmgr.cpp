@@ -35,13 +35,13 @@ DATA(0x00684ae8) char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "La
 DATA(0x0069fea0) short iLastVolume[14];
 DATA(0x006a3258) int g_sampleWasPlaying[14];
 DATA(0x0069fe78) HSTREAM MP3stream;
-// Original DC name: currentStream; ResumeStream copies it into waitingStream.
+// ResumeStream copies it into waitingStream.
 DATA(0x006a3290) char currentStream[260];
-// Original DC name: waitingStream; StartMP3 publishes the requested filename.
+// StartMP3 publishes the requested filename.
 DATA(0x006a3394) char waitingStream[260];
-// Original DC name: currentLoop; ResumeStream and ProcessStopAndPlayMP3.
+// ResumeStream and ProcessStopAndPlayMP3.
 DATA(0x0069fe90) int currentLoop;
-// Original DC name: waitingLoop; StartMP3 publishes the requested loop count.
+// StartMP3 publishes the requested loop count.
 DATA(0x0069fe9c) int waitingLoop;
 
 

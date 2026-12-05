@@ -45,7 +45,7 @@
 // 0x6aab78/0x6aab79) and mines < artifacts < towns < heroes ascends the
 // same way in both. That correspondence is what fixes the two addresses
 // this file had no reader for until now.
-// Original DC name: giViewWorldScaleFloat; ViewWorld selects the floating
+// ViewWorld selects the floating
 // tile scale. viewwrld.obj's .data opens with it, beside giViewWorldScale.
 DATA(0x0068c6b8) float giViewWorldScaleFloat = 11.84f;
 DATA(0x0068c6bc) int giViewWorldScale = 11;
@@ -67,7 +67,7 @@ static int iVWCenterOffsetW;
 DATA(0x006aab84) int scaleLine[32];
 DATA(0x006aac08)
 bool iVWArtifacts;
-// Original DC name: eVWLevel. Unreferenced by retail and Dreamcast code; the
+// Unreferenced by retail and Dreamcast code; the
 // Dreamcast public sits between iVWArtifacts and iVWTowns at the same offsets
 // as these two retail flags.
 DATA(0x006aac10) TSkillMastery eVWLevel;

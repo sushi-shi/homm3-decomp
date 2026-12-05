@@ -1516,10 +1516,10 @@ MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
 DC_LOC(1694, 93)
 bool combatManager::choose_resurrect_action(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
-    long best_target_hex = -1;  // Original: best_target_hex.
+    long best_target_hex = -1;
     if (!current_army->can_cast_resurrect())
         return false;
-    army demon_army;  // Original: demon_army.
+    army demon_army;
     if (current_army->armyType == eCreaturePitLord)
         demon_army.initialize(eCreatureDemon, 1,
                              Heroes[estimate.get_group()],
