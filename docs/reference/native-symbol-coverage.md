@@ -339,6 +339,41 @@ dreamcast-unused.tsv. Census, after its out-of-line nested class fix
   a helper Windows expands (restore and call), dropped by the linker
   (restore the declaration), respelled (rename) or Loki-only (record).
 
+Lane LK (2026-12-05) closed the Loki procedure leads. Two census fixes
+first: a g++ `{anonymous}::name` is looked up as a free name (34 leads
+were existing source), and Loki's own `_private` spellings are no longer
+taken for generated names (245 procedures left platform: 147 used, 88
+new leads), so 353 were open. Each was read against its Loki body and
+callers:
+
+- Renamed to Loki's spelling: the terrain painter's methods and helpers
+  (getTransType, getTransitions, computeGroundShape, isOutsideDiag,
+  isInsideDiag, _placeTile, _validTilePlaced, _validateTile,
+  _processTransitions, _pickFullTile), the line filter's
+  `TMapLineFilter::TCellRef` and its setType, `getPQuestReward` and
+  `_isMapPlayable`.
+- Restored: TGameObject's four object-type forwarders, TGarrison's
+  getType/getTypeTraits (getTypeName calls them) and
+  THeroPropsSheet::getPCreaturesPage.
+- Recorded in loki-unused.tsv (status platform, loki-only or represented,
+  with Complete's form in the reason): the GTK port (glade handlers, the
+  CWnd emulation's UpdateData/OnCancel, signal blocking, X clipboard and
+  timers), the GTK property pages' per-widget handlers and read-back
+  getters (the MFC pages commit in OnOK), the RoE hero model (prototype
+  numbers, custom/default accessors), Loki's map notifications
+  (Complete's map takes setHeroOwner/setTownOwner itself), the line
+  operations' clients and per-field cell slots, the condition cloners and
+  dispatchers, and the find dialog's entry table.
+
+| source | kind | total | claimed | used | recorded | respelled | comment | platform | unused |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| loki | data | 550 | 0 | 241 | 1 | 1 | 1 | 275 | 31 |
+| loki | procedure | 6592 | 0 | 1984 | 519 | 2 | 75 | 4012 | 0 |
+
+The two respelled procedures (`TGameMap::_TImpl::onHeroAdded`,
+`TMapView::_animate`) are recorded too; a class-body near miss reports
+before a record. The 31 unused Loki data symbols were not reviewed.
+
 ## Dreamcast debug information: utilization (lane DX, 2026-12-05)
 
 Every record kind the Dreamcast NB11 stream holds, how much of it the source
