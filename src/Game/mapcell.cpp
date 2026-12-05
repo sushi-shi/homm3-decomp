@@ -403,11 +403,11 @@ LOC(420, 14)
 bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
-        hero* current_hero = gpGame->GetHero(extraInfo);
+        const hero* current_hero = gpGame->GetHero(extraInfo);
         return current_hero->get_obscured_trigger();
     }
     if (type == BOAT) {
-        boat* current_boat = gpGame->GetBoat(extraInfo);
+        const boat* current_boat = gpGame->GetBoat(extraInfo);
         return current_boat->get_obscured_trigger();
     }
     return is_trigger;
@@ -1270,7 +1270,7 @@ int NewfullMap::readGeneratorData(
     TAbstractFile* infile, CObject* generatorObject)
 {
     generator tempGenerator;
-    signed char owner;
+    char owner;
     char padding[3];
 
     if (infile->read(&owner, 1) != 1)
@@ -1324,7 +1324,7 @@ MAC_ADDRESS(0x120e70, 0xa4)
 LOC(1224, 20)
 int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
 {
-    signed char charBuffer;
+    char charBuffer;
     int count;
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
@@ -1346,7 +1346,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 {
     NewSMapHeader::readString(infile, treasure->Message);
 
-    unsigned char charBuffer;
+    char charBuffer;
     if (static_cast<unsigned>(infile->read(&charBuffer, 1)) < 1)
         return -1;
     treasure->HasCustomGuardians = charBuffer != 0;
@@ -1401,7 +1401,7 @@ int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreas
 {
     game::saveString(outfile, thisTreasure->Message);
 
-    unsigned char charBuffer = thisTreasure->HasCustomGuardians;
+    char charBuffer = thisTreasure->HasCustomGuardians;
     if (static_cast<unsigned>(outfile->write(&charBuffer, 1)) < 1)
         return -1;
     if (thisTreasure->HasCustomGuardians)
@@ -1458,7 +1458,7 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 {
     int treasureIndex = CustomTreasureList.size();
 
-    unsigned char charBuffer;
+    char charBuffer;
     artifactObject->extraInfo = 0;
     if (static_cast<unsigned>(infile->read(&charBuffer, 1)) < 1)
         return -1;
@@ -1516,7 +1516,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
         return -1;
     scrollObject->extraInfo ^= (scrollObject->extraInfo ^ charBuffer) & 0xff;
 
-    unsigned char padding[3];
+    char padding[3];
     count = infile->read(padding, 3);
     if (static_cast<unsigned>(count) < 3)
         return -1;
@@ -1531,7 +1531,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 {
     int listSize = CustomTreasureList.size();
 
-    unsigned char charBuffer;
+    char charBuffer;
     int count;
     resourceObject->extraInfo = 0;
     count = infile->read(&charBuffer, 1);
@@ -1557,7 +1557,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
         return -1;
     resourceObject->extraInfo ^= (resourceObject->extraInfo ^ intBuffer) & 0x7ffff;
 
-    unsigned char padding[4];
+    char padding[4];
     count = infile->read(padding, 4);
     if (static_cast<unsigned>(count) < 4)
         return -1;
@@ -2132,7 +2132,7 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
         eventObject->extraInfo ^= (eventObject->extraInfo ^ boxIndex) & 0x3ff;
     }
 
-    unsigned char padding[4];
+    char padding[4];
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))
         return -1;
     return 0;
@@ -2236,7 +2236,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
         break;
     }
 
-    unsigned char padding[6];
+    char padding[6];
     count = infile->read(padding, sizeof(padding));
     return count < sizeof(padding) ? -1 : 0;
 }
