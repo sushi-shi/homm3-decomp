@@ -79,7 +79,6 @@ enum { kMostPowerfulHero = -3, kGeneratedHero = -2 };
 enum { kWoodAndOre = -3, kRareResources = -2 };
 
 extern const TCampaignMapTraits (&akCampaignMapTraits)[21];
-extern TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21];
 
 bool InitializeCampaignMapTraitsTable();
 

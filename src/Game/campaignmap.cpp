@@ -592,33 +592,6 @@ TCampaignMapTraits aCampaignMapTraitsImp[21] = {
 DATA(0x00663688)
 const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
 
-// The region-name loader writes through this parallel pointer table.
-// Dreamcast spells this aaCampaignMapRegionTraits (aaCampaignMapRegionTraits); Complete changed the array length.
-DATA(0x0063bc50)
-TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
-    NULL,
-    aGood1RegionTraits,
-    aGood2RegionTraits,
-    aGood3RegionTraits,
-    aEvil1RegionTraits,
-    aEvil2RegionTraits,
-    aNeutral1RegionTraits,
-    aSecret1RegionTraits,
-    g_brRegionTraits,
-    g_isRegionTraits,
-    g_krRegionTraits,
-    g_niRegionTraits,
-    g_taRegionTraits,
-    g_arRegionTraits,
-    g_hsRegionTraits,
-    g_bbRegionTraits,
-    g_nbRegionTraits,
-    g_elRegionTraits,
-    g_rnRegionTraits,
-    g_uaRegionTraits,
-    g_spRegionTraits
-};
-
 VA(0x0045dee0, 0x310)
 DC_ADDRESS(0x05af64, 0x22c)
 MAC_ADDRESS(0x069734, 0x424)
@@ -631,6 +604,33 @@ bool InitializeCampaignMapTraitsTable()
     VA_COMPGEN(0x0045e1f0, 0x16, STATIC_DTOR, pAutoTextBuf)
     DATA(0x00694e00)
     static TAutoArrayPtr<char> pAutoTextBuf;
+
+    // The region-name loader writes through this parallel pointer table.
+    // Complete changed the array length.
+    DATA(0x0063bc50)
+    static TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
+        NULL,
+        aGood1RegionTraits,
+        aGood2RegionTraits,
+        aGood3RegionTraits,
+        aEvil1RegionTraits,
+        aEvil2RegionTraits,
+        aNeutral1RegionTraits,
+        aSecret1RegionTraits,
+        g_brRegionTraits,
+        g_isRegionTraits,
+        g_krRegionTraits,
+        g_niRegionTraits,
+        g_taRegionTraits,
+        g_arRegionTraits,
+        g_hsRegionTraits,
+        g_bbRegionTraits,
+        g_nbRegionTraits,
+        g_elRegionTraits,
+        g_rnRegionTraits,
+        g_uaRegionTraits,
+        g_spRegionTraits
+    };
 
     TResourcePtr<TTextResource> textResource(
         ResourceManager::GetText(
