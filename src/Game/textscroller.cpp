@@ -230,6 +230,7 @@ void type_text_scroller::setText(const char* text)
 
 // Retail vtable 0x642d0c slots 3/4 share the empty ret 8 / ret bodies
 // at 0x5bc7e0 / 0x5bc690. Child widgets draw the scroller's contents.
+MAC_ADDRESS(0x25b66c, 0x4)
 void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }

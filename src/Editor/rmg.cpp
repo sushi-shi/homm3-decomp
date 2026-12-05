@@ -659,6 +659,7 @@ static const char* g_rmgTownNames[kNumTownTypes] = {
 // ReadRmgTemplateZones repeatedly tests a nullable field for a nonempty,
 // non-space leading character. Keep the shared predicate as an ordinary
 // helper; its original name and declaration are not in the DC corpus.
+MAC_ADDRESS(0x23482c, 0x40)
 static bool isRmgTemplateFieldSet(const char* value)
 {
     return value && value[0] && value[0] != ' ';
@@ -1332,6 +1333,7 @@ void TRmgMapItem::setRoad(int roadType, int frame,
 // type_random_map::getFrame and ahead of setTile, so a constructor body in
 // this place was the first to need the vtable. VC6 expands it at its caller
 // (paintRoad) and /OPT:REF drops the body.
+MAC_ADDRESS(0x22ec80, 0x18)
 type_road_map::type_road_map(type_random_map* map)
 {
     m_map = map;
@@ -1385,6 +1387,7 @@ int type_road_map::getTerrain(const TTilePoint& point)
 // methods; the river method below owns their joint ICF representative.
 // VC6 accepts the temporary output at the non-const-reference slot; copy
 // its returned reference before the full expression ends, as in the painter.
+MAC_ADDRESS(0x22ed88, 0x3c)
 TTilePoint type_road_map::getSize()
 {
 #if defined(HOMM3_TARGET_MAC)
@@ -1423,6 +1426,7 @@ void TRmgMapItem::setRiver(int riverType, int frame,
 // Written out like the road adapter's: retail emits the class's deleting
 // destructor (0x5324e0) and destructor (0x532510) here, behind
 // type_road_map::getTerrain and ahead of setTile.
+MAC_ADDRESS(0x22eed4, 0x18)
 type_river_map::type_river_map(type_random_map* newMap) : m_map(newMap)
 {
 }
@@ -2742,6 +2746,7 @@ int type_quest_experience_def::getValue(TRmgZone*, type_random_map_generator* ge
     return m_value;
 }
 
+MAC_ADDRESS(0x232a48, 0x34)
 int type_quest_gold_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
     if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
@@ -4032,6 +4037,7 @@ type_random_map_generator::~type_random_map_generator()
 // the zone-file field predicate adds null tests retail lacks. Mac 0x237144
 // tests column 76 against ' ' again after column 77's nonempty test; VC6
 // folds that repeated test.
+MAC_ADDRESS(0x2370bc, 0x230)
 static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
     TRmgTemplate* mapTemplate, int firstRow, int endRow,
     int humanPlayers, int computerPlayers)
@@ -6130,6 +6136,7 @@ VA_COMPGEN(0x0054D9A0, 0x31, VECTOR_UFILL, TRmgNoiseRegion)
 // The inlined search at 0x53fe7a returns an element pointer and its caller
 // then tests that pointer, even on the found arm. Preserve that ordinary
 // helper boundary rather than reducing the search to a boolean.
+MAC_ADDRESS(0x22f77c, 0x48)
 TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone)
 {
     for (unsigned int i = 0; i < m_connections.size(); ++i) {

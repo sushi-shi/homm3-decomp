@@ -270,6 +270,7 @@ bitmapBackedTextWidget::bitmapBackedTextWidget(
 // E:\gamedcs\textwdgt.cpp:345. Dreamcast proves a separate ordinary empty
 // override; it shares textWidget's body above.
 DC_ADDRESS(0x165254, 0x4)
+MAC_ADDRESS(0x1b19a8, 0x4)
 void bitmapBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }

@@ -1683,6 +1683,7 @@ void type_sacrifice_window::handle_widget_hover(widget* current_widget)
 // The retail slot is the skeleton window's identical override; both source
 // methods stay, with one RVA claim.
 DC_ADDRESS(0x127484, 0x36)
+MAC_ADDRESS(0x15b76c, 0x5c)
 int type_sacrifice_window::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);

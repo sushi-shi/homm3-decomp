@@ -456,16 +456,19 @@ int slider::Deselect(message* msg)
 // Original: slider::GetRealWidth; slider.cpp:602
 // These accessors share iconWidget's bodies.
 DC_ADDRESS(0x14a67c, 0x16)
+MAC_ADDRESS(0x18a3e8, 0xc)
 int slider::GetRealWidth() const { return sliderSprite->GetWidth(); }
 
 // Original: slider::GetRealHeight; slider.cpp:606
 DC_ADDRESS(0x14a694, 0x16)
+MAC_ADDRESS(0x18a3f4, 0xc)
 int slider::GetRealHeight() const { return sliderSprite->GetHeight(); }
 
 // Original: slider::zBufferDraw; slider.cpp:610
 // CodeView's formal type proves this two-argument const hook; it shares the
 // empty two-argument body.
 DC_ADDRESS(0x14a6ac, 0x4)
+MAC_ADDRESS(0x18a400, 0x4)
 void slider::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }

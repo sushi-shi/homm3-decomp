@@ -115,6 +115,7 @@ int border::Main(message& msg)
 // UAA_N_N0 signature proves native bool for the return and both
 // parameters. Shares iconWidget's body.
 DC_ADDRESS(0x054590, 0x4)
+MAC_ADDRESS(0x05e57c, 0x8)
 bool border::handle_click(bool down_click, bool right_click)
 {
     return false;
@@ -123,6 +124,7 @@ bool border::handle_click(bool down_click, bool right_click)
 // Original: border::zBufferDraw; border.cpp:158
 // Shares textWidget's empty two-argument body.
 DC_ADDRESS(0x054594, 0x4)
+MAC_ADDRESS(0x05e584, 0x4)
 void border::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
 // Original: border::Draw; border.cpp:161
@@ -177,6 +179,7 @@ VA_COMPGEN(0x004501d0, 0xB, IMPLICIT_DTOR, coloredBorderFrame)
 // Original: coloredBorderFrame::zBufferDraw; border.cpp:210
 // Shares the empty two-argument body with border and textWidget.
 DC_ADDRESS(0x0546d0, 0x4)
+MAC_ADDRESS(0x05e614, 0x4)
 void coloredBorderFrame::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
 VA(0x004501e0, 0x5B)
@@ -379,6 +382,7 @@ bitmapBorder16::~bitmapBorder16()
 // Original: bitmapBorder16::zBufferDraw; border.cpp:415
 // Shares the empty two-argument body.
 DC_ADDRESS(0x054ba4, 0x4)
+MAC_ADDRESS(0x05ecfc, 0x4)
 void bitmapBorder16::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
 VA(0x004507b0, 0x55)

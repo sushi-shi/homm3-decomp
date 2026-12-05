@@ -265,6 +265,7 @@ void type_combat_sub_window::DisableAllButtons()
 // DC271 calls the ordinary base implementation; the override and its
 // canonical source call stay.
 DC_ADDRESS(0x065298, 0x10)
+MAC_ADDRESS(0x0785dc, 0x20)
 void TCombatControlSubWindow::DisableAllButtons()
 {
     type_combat_sub_window::DisableAllButtons();

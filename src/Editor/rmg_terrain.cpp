@@ -1713,6 +1713,7 @@ s32 TRmgTerrainPainter::getTransitionStrength(
 // tile and _pickFullTile(x, y, terrain, requestedTileNum) to keep one.
 // h3maped keeps the fresh-tile form out of line (0x4bcfc3, called by
 // paintRectangle and paintPoint) and expands the other in paintTransitions.
+MAC_ADDRESS(0x259944, 0x54)
 VA_AT(h3maped, 0x004bcfc3, 0x22)
 s32 TRmgTerrainPainter::selectBaseFrame(const TTilePoint& point, s32 terrain)
 {

@@ -1112,6 +1112,7 @@ bool TCampaignStartCrossoverOption::usesBitmapIcon(int which) const
 
 // --- the starting-hero option (vftable 0x63db0c) ---
 
+MAC_ADDRESS(0x093c9c, 0x8)
 bool TCampaignStartHeroOption::usesBitmapIcon(int which) const
 {
     return true;

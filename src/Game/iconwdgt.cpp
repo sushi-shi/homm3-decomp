@@ -181,6 +181,7 @@ int iconWidget::Main(message& msg)
 // CodeView's formal type proves two arguments; the empty hook shares the
 // two-argument return body.
 DC_ADDRESS(0x0d96e4, 0x4)
+MAC_ADDRESS(0x10c870, 0x4)
 void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }

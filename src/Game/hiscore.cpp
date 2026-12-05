@@ -466,6 +466,7 @@ void highScoreManager::Close()
 // Original: highScoreManager::Main; hiscore.cpp:721
 // Shares the zero-return body.
 DC_ADDRESS(0x0d7bcc, 0x4)
+MAC_ADDRESS(0x10a87c, 0x8)
 int highScoreManager::Main(message& msg)
 {
     return 0;

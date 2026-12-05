@@ -255,6 +255,7 @@ CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
 // Original: CBitmapWidget::Main; singleselectionpopups.cpp:93
 // Shares CSpriteWidget::Main's body.
 DC_ADDRESS(0x12f1e0, 0x18)
+MAC_ADDRESS(0x16d120, 0x20)
 int CBitmapWidget::Main(message& msg)
 {
     return widget::Main(msg);

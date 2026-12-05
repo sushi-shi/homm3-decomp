@@ -326,6 +326,7 @@ int button::Deselect(message& msg)
 // These distinct source overrides share iconWidget's bodies, claimed by
 // iconwdgt.cpp.
 DC_ADDRESS(0x057910, 0x12)
+MAC_ADDRESS(0x0636b8, 0xc)
 int button::GetRealWidth() const
 {
     return buttonIcon->GetWidth();
@@ -333,6 +334,7 @@ int button::GetRealWidth() const
 
 // E:\gamedcs\button.cpp:435
 DC_ADDRESS(0x057924, 0x12)
+MAC_ADDRESS(0x0636c4, 0xc)
 int button::GetRealHeight() const
 {
     return buttonIcon->GetHeight();
@@ -341,6 +343,7 @@ int button::GetRealHeight() const
 // E:\gamedcs\button.cpp:441
 // DC57938 is an empty const two-argument override (textWidget's body).
 DC_ADDRESS(0x057938, 0x4)
+MAC_ADDRESS(0x0636d0, 0x4)
 void button::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
@@ -378,6 +381,7 @@ void button::Draw() const
 // DC57a24 is empty (textWidget's body). Inheriting widget::Dim instead
 // would introduce its screen-darkening operation.
 DC_ADDRESS(0x057a24, 0x4)
+MAC_ADDRESS(0x0637e4, 0x4)
 void button::Dim() const
 {
 }

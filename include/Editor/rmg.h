@@ -1394,6 +1394,7 @@ inline void TRmgMapItem::removeObject(type_object* object)
 // removeObject (0x22d308), called by floodConnectionCosts (0x22dc10,
 // 0x22dd58) and buildRoadCostMap (0x24be20, 0x24c2a0) at their entrance
 // tests; Windows expands it. Role-derived name.
+MAC_ADDRESS(0x22d308, 0x18)
 inline int TRmgMapItem::getObjectType() const
 {
     return m_objects[0]->m_properties->m_prototype->getType();
