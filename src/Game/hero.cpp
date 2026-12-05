@@ -2723,7 +2723,7 @@ MAC_ADDRESS(0x0f8290, 0x38)
 long hero::get_last_backpack_index() const
 {
     for (long slot = HERO_BACKPACK_CAPACITY; slot--; ) {
-        if (backpack[slot].type != -1)
+        if (backpack[slot].type != eArtifactNone)
             return slot;
     }
     return -1;
@@ -4978,7 +4978,7 @@ DC_ADDRESS(0x0d3b74, 0x76)
 MAC_ADDRESS(0x103a54, 0xb0)
 void hero::remove_backpack_artifact(short slot)
 {
-    if (backpack[slot].type == -1)
+    if (backpack[slot].type == eArtifactNone)
         return;
     long last = get_last_backpack_index();
     while (slot < last) {
@@ -5045,11 +5045,11 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
         return false;
     if (slot < 0) {
         for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-            if (backpack[slot].type == -1)
+            if (backpack[slot].type == eArtifactNone)
                 break;
         }
     }
-    if (backpack[slot].type != -1) {
+    if (backpack[slot].type != eArtifactNone) {
         long last = get_last_backpack_index();
         for (long i = last; i >= slot; i--)
             backpack[i + 1] = backpack[i];
