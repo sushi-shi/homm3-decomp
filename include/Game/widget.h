@@ -190,10 +190,8 @@ public:
     {
         return RightClick ? RightClick : RollOver;
     }
-    // Original set_help_text@@QAAXPBD0_N proves Boolean text ownership.
     void set_help_text(const char* text, const char* rclick, bool copyText);
 
-    // Original set_visible@@QAAX_N proves the Boolean visibility argument.
     VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
     DC_ADDRESS(0x056df8, 0x28)
     DC_LOC(263, 6)
@@ -261,9 +259,8 @@ public:
     int m_sleepCount;
 
 protected:
-    // Dreamcast: protected static widget* last_hover_widget
-    // (?last_hover_widget@widget@@1PAV1@A); retail .bss 0x6aac68,
-    // cleared by the dtor when the dying widget is the hoveree.
+    // Retail .bss 0x6aac68, cleared by the dtor when the dying widget is
+    // the hoveree.
     static widget* last_hover_widget;
 
 public:

@@ -1,8 +1,8 @@
 // netgame.h - the multiplayer-protocol selector.
 
 // `eNetGameType` is a Dreamcast LF_ENUM (NB11 enum records),
-// and the DC roster also names the global that carries it:
-// ?iMPNetProtocol@@3W4eNetGameType@@A, dc 0xcc2c. On retail that global
+// and the DC roster also names the global that carries it,
+// iMPNetProtocol (dc 0xcc2c). On retail that global
 // is .bss 0x6989f0, byte-identified in game.obj - game::GetLocalPlayer,
 // game::GetLocalPlayerGamePos and game::IsMultiplayer all branch on
 // `== 3`, and 3 is MP_HOTSEAT, which is exactly the mode where "the

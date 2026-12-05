@@ -130,14 +130,11 @@ public:
     void sleepAllWidgets(unsigned char sleep);
 
     virtual ~heroWindow();
-    // Original DC public ?Open@heroWindow@@UAAHH_N@Z proves bool update.
     virtual int Open(int newPriority, bool update);
     virtual void Close(unsigned char update);         // slot 2, retail 0x5fec60
     virtual int handle_message(message& msg);         // slot 3, folded onto 0x4ec560
     virtual void handle_widget_hover(widget* current);      // slot 4, folded onto 0x485d80
-    // Original DC DrawWindow@@UAAX_NHH@Z proves bool despite lowered 0x20.
     virtual void DrawWindow(bool update, int iLowID, int iHighID);
-    // DC DoModal's UAAX_N public and all three overrides prove void(bool).
     // Retail callers discard EAX; the dispatcher's residual value is not
     // a returned dialog result. The virtual slot remains unchanged.
     virtual void DoModal(bool fadeIn);
@@ -212,7 +209,6 @@ public:
     virtual int WindowHandler(message& msg);                            // slot 9
     virtual bool ProcessHover(int mouseX, int mouseY);         // slot 10
     virtual bool ProcessRightSelect(int id);                   // slot 11
-    // Original SetHelpText@@QAAXPAUTHelpText@@HH_N forwards a bool.
     void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
 
 protected:

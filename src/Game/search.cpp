@@ -93,8 +93,6 @@ int AI_resource_cost(const playerData* player, const int* resources);
 // restores the full nine-block retail shape without a point-wrapper copy.
 // DC search.cpp:113 proves the pathCell reference; retail uses the
 // same cell address and the body requires its referent.
-// Native DC public ?check_adjacent_monster@@YA_N... proves bool;
-// CodeView proves the function and parameter spellings below.
 VA(0x0056a360, 0x9E)
 DC_ADDRESS(0x12b3f0, 0xb6)
 MAC_ADDRESS(0x1618b4, 0xe4)  // exhaustive search.obj order-map
@@ -344,8 +342,6 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
 // left MAX unchanged.
 // DC search.cpp:393 proves the pathCell reference; retail uses the
 // same cell address and the body requires its referent.
-// Native DC public ?enter_trigger@searchArray@@AAA_N... proves bool;
-// retain its original member and parameter spellings.
 VA(0x0056ab40, 0x50C)
 DC_ADDRESS(0x12bc3c, 0x29e)
 MAC_ADDRESS(0x16248c, 0x560)  // exhaustive search.obj order-map

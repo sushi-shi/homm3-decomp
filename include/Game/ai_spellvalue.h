@@ -46,7 +46,6 @@ public:
 
     // ai_spellvalue.h:84 in the Dreamcast roster - the guard
     // AI_get_spell_value applies before appraising anything.
-    // Original ?can_cast_spells@type_spellvalue@@QBA_NXZ proves bool.
     DC_ADDRESS(0x037e40, 0x8)
     DC_LOC(84, 2)
     bool can_cast_spells() const { return power > 0; }

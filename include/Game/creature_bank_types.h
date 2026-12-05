@@ -25,7 +25,6 @@ public:
     TCreatureType reward_creature;
     char reward_creatures;
     std::vector<TArtifact> artifacts;
-    // Raw DC publics encode bool (QAA_N) for both record operations.
     bool load(void* infile);
     bool save(void* outfile);
     // Implicit vector cleanup: DC 0xbd58c has only the borrowed game.cpp:5595

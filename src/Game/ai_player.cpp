@@ -1523,9 +1523,8 @@ static void mark_values(long* full_value, long total_value,
 // lifetimes is byte-flat at Windows 94.1381% and Mac 17.7083%; moving the
 // player initialization ahead of bestBuilding is also byte-flat, so its
 // recorded acquisition order is retained.
-// Original DC public ?purchase_building@type_AI_player@@IAA_NPA_N@Z
-// proves bool result/table. Its pointer type 0x420 is shared by the native
-// fill, dwelling, horde and value-of-building interfaces; retain that chain.
+// The table's DC pointer type 0x420 is shared by the native fill, dwelling,
+// horde and value-of-building interfaces; retain that chain.
 VA(0x0042ae00, 0x718)
 DC_ADDRESS(0x030d6c, 0x2c2)
 MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
@@ -2228,8 +2227,6 @@ void type_AI_creature_swapper::dump_extra_creature()
 // the first allied alignment it finds in separate locals.
 // The former direct alignment gate was byte-flat; Mac expands the same
 // game::getAlignment body here before normalizeAlignment.
-// Original DC ?choose_weakest_army@type_AI_creature_swapper@@IAAJ_N0@Z
-// proves both parameters are bool; its byte primitive is their lowered type.
 // Complete's sole caller supplies the shooter comparison and badMorale bool,
 // and uses the returned signed slot (including -1) without a bool conversion.
 VA(0x0042c690, 0x192)
@@ -2289,8 +2286,6 @@ long type_AI_creature_swapper::choose_weakest_army(
 // A new singleton alignment is rejected when its morale loss outweighs the
 // incoming stack; slowing the army also subtracts the proportional movement
 // loss before an existing, empty, or weakest slot is selected.
-// Original DC ?value_of_adding_army@type_AI_creature_swapper@@IAAJW4TCreatureType@@FAAF_N@Z
-// proves bool must_replace_creature; the byte debug primitive is lowered bool.
 // All five Complete call sites pass true/false and retain the short& slot.
 // DC records the min(int,int) wrapper at line 2404. Retail copies the current
 // minimum and creature speed to separate temporary homes before choosing
@@ -2480,8 +2475,6 @@ void type_AI_creature_purchaser::set(TCreatureType type,
 // edges. Retail proves the Complete purchaser tail: two independent cost
 // arrays, optional resource trading, a seven-resource affordability cap, and
 // the three-quarter cap on the cost penalty that selects the best source.
-// Original DC ?do_best_purchase@type_AI_creature_purchaser@@IAAJ_N@Z
-// proves bool tradeAllowed; its byte debug primitive is lowered bool.
 // Its callback `slot` and `best_slot` are function-scope shorts. Reusing
 // slot for the final resource deductions reproduces retail; the optimized
 // counter alone does not prove its original source type. Free and paid
@@ -2557,10 +2550,8 @@ long type_AI_creature_purchaser::do_best_purchase(
     return bestValue;
 }
 
-// Original DC ?do_purchase@type_AI_creature_purchaser@@QAAXPAVarmyGroup@@F0QAJ_N@Z
-// proves bool allowTrade and long* const funds (QAJ), forwarded to
-// do_best_purchase. All seven Complete
-// callers pass 0/1; its added Angelic-Alliance argument remains separate.
+// allow_trade is forwarded to do_best_purchase. All seven Complete callers
+// pass 0/1; its added Angelic-Alliance argument remains separate.
 VA(0x0042d690, 0xE1)
 DC_ADDRESS(0x032288, 0x70)
 MAC_ADDRESS(0x030ca8, 0xa4)
@@ -2589,8 +2580,6 @@ void type_AI_creature_purchaser::do_purchase(
         *creatures[source].ptr = creatures[source].number;
 }
 
-// Original DC public ?get_purchase_value@type_AI_creature_purchaser@@QAAJPBVarmyGroup@@F0QBJ@Z
-// proves const long* const funds (QBJ); the mutable purchase path uses QAJ.
 // Complete adds the final Angelic-Alliance byte to the DC signature. Both
 // armies and all seven resources are copied, so the valuation can run the
 // real purchaser loop without mutating caller-owned state; the adjacent
@@ -3115,13 +3104,8 @@ static void unblock_lith(hero* current_hero,
         current_hero->obscure_cell();
 }
 
-// The DC decorated signature
-// ?AI_choose_destination@@YAHPAVhero@@JAAUHeroDestination@@AAJ_N3@Z proves
-// both output operands are references and both final flags bool, despite
-// their lowered byte debug records; move_hero's retail /Gr call passes the
-// references' addresses in the same argument positions. Retail corroborates
-// the full helper/statement skeleton and folds mark_strategic_map plus
-// unblock_lith.
+// Retail corroborates the full helper/statement skeleton and folds
+// mark_strategic_map plus unblock_lith.
 // Source facts kept here. Ordinary static helpers, the original
 // game::get_cell call and searchArray's tagRECT assignment replace forced
 // inlining and eight statement pins (four separate bounds assignments are
@@ -3557,11 +3541,11 @@ static long mark_destinations(hero* current_hero, long max_distance,
     return heroDanger;
 }
 
-// Dreamcast proves HeroDestination&. Dreamcast line 3539 calls
-// type_point::operator!= after FindAdjacentMonster. DC's monster and point
-// locals both belong to function scope; currentPathCell is reused after the
-// refund. DC3510 groups the three refund guards; its monster local is
-// declared at 3531, after danger accumulation.
+// Dreamcast line 3539 calls type_point::operator!= after
+// FindAdjacentMonster. DC's monster and point locals both belong to function
+// scope; currentPathCell is reused after the refund. DC3510 groups the three
+// refund guards; its monster local is declared at 3531, after danger
+// accumulation.
 // Prices one candidate destination: a pickupable trigger already visited by
 // this player refunds the final step (move_cost re-based to last_point's
 // cost), the strategic map plus the path's barrier/danger fields give the
@@ -3663,8 +3647,6 @@ static void ConsiderHidingMouse(hero* current_hero, int direction)
     }
 }
 
-// Original DC public ?attempt_step@@YA_NPAVhero@@AAUpathCell@@_N2@Z
-// proves bool result/flags and a non-null path-cell reference.
 VA(0x0042fc50, 0x285)
 DC_ADDRESS(0x0341f4, 0x1ce)
 MAC_ADDRESS(0x033af8, 0x300)
@@ -3951,11 +3933,7 @@ static void check_gate_purchase(type_point point)
     }
 }
 
-// Original public
-// ?AI_AttemptMove@@YAXPAVhero@@AAUHeroDestination@@AAJ_N@Z proves the
-// reference pair and bool exploreMode. Keep the philai declaration equal;
-// retail's /Gr call at move_hero+0x219 corroborates the references. The body
-// lies after attempt_step and immediately before the Town.h COMDAT band.
+// Keep the philai.cpp declaration equal. The body lies after attempt_step and immediately before the Town.h COMDAT band.
 // Residual (84.83%, 2026-09-01): the Dreamcast statement groups now recover
 // the compound puzzle-guess test, both check_gate_purchase -> game::GetTown
 // boundaries, the Complete-only can-stop map lookup and its fresh location

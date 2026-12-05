@@ -96,8 +96,6 @@ public:
     bool IsTargetHeroDead();
     bool IsTownCaptureTarget(town* thisTown);
     bool CheckForTownCaptureWin();
-    // `?CheckForDefeatedMonsterWin@VictoryConditionStruct@@QAA_NPBVhero@@
-    // Utype_point@@@Z` fixes the whole signature - public, bool, a const
     bool CheckForDefeatedMonsterWin(const hero* thisHero,
                                     const type_point monster_loc);
     bool CheckForFlaggedGeneratorWin();

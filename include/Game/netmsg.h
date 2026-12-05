@@ -152,8 +152,6 @@ public:
         m_UncompressedSize = 0;
     }
 
-    // The native public
-    // ?IsCompressed@CNetMsg@@QAA_NXZ proves bool despite lowered CV 0x20.
     DC_ADDRESS(0x11f5f4, 0x16)
     DC_LOC(179, 3)
     bool IsCompressed()
@@ -310,8 +308,6 @@ public:
     unsigned char m_isDiff;
     unsigned char m_makeOrig;
 
-    // Original public ??0CGameTransmitInitMsg@@QAA@KKK_N0@Z proves
-    // Boolean inputs; CodeView lowers both parameters to its byte type.
     DC_ADDRESS(0x0bd0b4, 0x58)
     DC_LOC(295, 7)
     CGameTransmitInitMsg(unsigned long fileSize,

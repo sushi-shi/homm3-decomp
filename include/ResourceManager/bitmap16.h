@@ -27,9 +27,8 @@ enum {
 // (DataSize@0x1c, ImageSize@0x20, Width@0x24, Height@0x28, Pitch@0x2c,
 // map@0x30, referenced@0x34) lands on the exact offsets heroWindow/
 // CenterWindow read - retail dropped DC's per-bitmap DDSURFACEDESC/surface
-// tail. The resource base supplies +0x00..+0x1b. Method signatures are
-// DC-attested (?Grab@Bitmap16Bit@@QAAXPBGHHHHH@Z, ?Draw@...PAGHHHHH_N@Z
-// const); Darken's retail body is 0x44e5f0 (called by widget::Dim).
+// tail. The resource base supplies +0x00..+0x1b. Darken's retail body is
+// 0x44e5f0 (called by widget::Dim).
 class Bitmap16Bit : public resource {
 public:
     typedef unsigned short TPixel;

@@ -395,7 +395,6 @@ unsigned long NewmapCell::get_map_extraInfo() const
     return extraInfo;
 }
 
-// Original public: cell_is_trigger@NewmapCell@@QBA_NXZ.
 VA(0x004fcc80, 0x65)
 DC_ADDRESS(0x0ec1c8, 0x8c)
 MAC_ADDRESS(0x11e454, 0xc0)
@@ -413,7 +412,6 @@ bool NewmapCell::cell_is_trigger() const
     return is_trigger;
 }
 
-// Original DC public is_diggable@NewmapCell@@QBA_NXZ proves bool.
 VA(0x004fccf0, 0xD0)
 DC_ADDRESS(0x0ec254, 0xd0)
 MAC_ADDRESS(0x11e514, 0xe4)
@@ -439,7 +437,6 @@ bool NewmapCell::is_diggable() const
 }
 
 // DC 0xec354/0xec396 test giCurPlayerBit; retail reads 0x69ccc4.
-// Original public HasTriggerableEvent@NewmapCell@@QBA?B_NXZ returns const bool.
 VA(0x004fcdc0, 0x58)
 DC_ADDRESS(0x0ec324, 0x8e)
 MAC_ADDRESS(0x11e5f8, 0xb4)

@@ -389,7 +389,6 @@ SIZE(type_horde_effect, 8);
 // For give_event_reward's parameter below.
 class TTownEvent;
 
-// Original spelling: Dreamcast's decorated data symbol ?bitNumber@@3PA_JA.
 DATA(0x0066cd98)
 extern __int64 bitNumber[];
 
@@ -481,8 +480,6 @@ public:
     std::bitset<kNumSpells> SpellDisabledMask;
 
     void ApplySpecialBuildingEffect(hero* townHero);
-    // Original ?CanBuildDock@town@@QBA_NXZ proves bool; the DC
-    // byte primitive is lowered, as for the other building predicates.
     bool CanBuildDock() const;
 
     // DC Town.h:299 / :305 header inlines, declaration-only here
@@ -496,16 +493,14 @@ public:
     __int64 get_building_mask() const { return full_building_mask; }
     long get_castle_growth_bonus(TCreatureType creature) const;
 
-    // DC Town.h:305-306 returns generatorBonus[dwelling] by value
-    // (?get_generator_bonus@town@@QBAJJ@Z). set_bonus_display calls this
-    // header helper; inlined. A const long& return costs set_bonus_display
-    // 100 -> 96.47% (its HasBuilding masks stay cached, retail reloads them).
+    // DC Town.h:305-306 returns generatorBonus[dwelling] by value.
+    // set_bonus_display calls this header helper; inlined. A const long&
+    // return costs set_bonus_display 100 -> 96.47% (its HasBuilding masks
+    // stay cached, retail reloads them).
     DC_ADDRESS(0x181404, 0x12)
     DC_LOC(305, 2)
     long get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
-    // Original ?get_gold_income@town@@QBAF_N@Z proves bool includeSilo.
     short get_gold_income(bool include_silo) const;
-    // Original ?get_horde@town@@QBA?AW4type_building_id@@J@Z proves enum return.
     type_building_id get_horde(long dwelling) const;
     long get_horde_bonus(long dwelling) const;
 
@@ -529,8 +524,6 @@ protected:
 public:
     long getAssembledLegionBonus(long dwelling) const;
     town();
-    // Original town publics prove _N returns for can_build, can_ever_build,
-    // buy_building, is_legal_building, is_disabled and InitializeBuildingCostsTables.
     // Preserve retail parameter ABI: native can_ever_build used an older short.
     bool can_build(short building_id) const;
     bool can_ever_build(int buildingId) const;
@@ -620,8 +613,6 @@ public:
         return (populationMask & bitNumber[buildingId]) != 0;
     }
 
-    // Public ?IsCastle@town@@QBA_NXZ proves bool;
-    // the DC T_UCHAR return record is lowered, as for HasBuilding.
     DC_ADDRESS(0x0bcc40, 0x74)
     DC_LOC(337, 3)
     bool IsCastle() const
@@ -631,8 +622,6 @@ public:
             || HasBuilding(CASTLE_CASTLE_ID, false);
     }
 
-    // Public ?IsCapitol@town@@QBA_NXZ likewise
-    // proves native bool.
     DC_ADDRESS(0x0bccb4, 0x28)
     DC_LOC(342, 3)
     bool IsCapitol() const
@@ -665,12 +654,10 @@ public:
     void SwapHeroes();
     // 0x5be600. Rolls and publishes the five Mage Guild spell rows.
     void initialize_spells(const TownExtra* townSetup);
-    // DC public ?included_buildings@town@@2PAY0CM@_JA (44-slot __int64
-    // rows). Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818
+    // Retail .bss 0x6a8bb8, nine 0x160-stride rows of 44 __int64 to 0x6a9818
     // (the DC build carries eight); filled by initialize.cpp's
     // create_included_masks. Definition + DATA claim in src/Game/town.cpp.
     static __int64 included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
-    // ?get_army@town@@QAAAAVarmyGroup@@XZ / ...QBAABVarmyGroup@@XZ;
     const class armyGroup& get_army() const;
     // DC town.cpp:2375 proves the ordinary non-const reference twin. Its
     // Complete callers share the const twin's retained address 0x5c1460.
@@ -678,8 +665,8 @@ public:
     // 0x5be2d0. Removes this town from its owner's roster and marks
     // both this record and gpGame->towns[id] unowned.
     void Deallocate();
-    // Original ?PlaceInMap@town@@QAAXW4THeroID@@J_N@Z proves
-    // the bool flag; Complete retains its independently modeled int heroId.
+    // Dreamcast types heroId THeroID; Complete retains its independently
+    // modeled int heroId.
     void PlaceInMap(int heroId, long playerId, bool resetFlags);
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
@@ -704,9 +691,6 @@ protected:
     //   SpecialBuildingCosts 0x6a82dc, int[9][9][7]  -> +0x8dc =
     //   included_buildings   0x6a8bb8, __int64[9][44] -> +0xc60 =
     //   DwellingCosts        0x6a9818, int[9][14][7]
-    // and the DC's own mangled types agree member for member
-    // (?SpecialBuildingCosts@town@@1PAY186HA = int(*)[9][7],
-    // ?DwellingCosts@town@@1PAY1O@6HA = int(*)[14][7]).
     // The index arithmetic retail emits is the proof of the strides:
     // 9*type + (building-17) for the special row, 14*type +
     // (building-30) for the dwelling row. The three definitions sit in
@@ -719,8 +703,8 @@ protected:
 };
 SIZE(town, 360);
 
-// DC public gTownSizeNames; retail 0x6a6294 is indexed by the four hall
-// levels in TQuickTownWindow. text.cpp owns the definition.
+// Retail 0x6a6294 is indexed by the four hall levels in TQuickTownWindow.
+// text.cpp owns the definition.
 extern const char* gTownSizeNames[4];
 
 
@@ -764,13 +748,11 @@ enum ETownConstants {
 extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
 // Per-town-type legal-building rollup create_requirement_masks
-// accumulates (DC public ?gTownEligibleBuildMask@@3PA_JA; retail .bss
-// 0x6976f0, nine qwords), owned by global.cpp.
+// accumulates (retail .bss 0x6976f0, nine qwords), owned by global.cpp.
 extern __int64 gTownEligibleBuildMask[kNumTownTypes];
 
 // Transitive building-requirement masks, one 44-slot row per town type
-// (DC public ?gHierarchyMask@@3PAY0CM@_JA; retail .bss 0x697798,
-// 0x160-stride rows to 0x6983f8), owned by global.cpp.
+// (retail .bss 0x697798, 0x160-stride rows to 0x6983f8), owned by global.cpp.
 DATA(0x00697798)
 extern __int64 gHierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
@@ -794,9 +776,8 @@ enum ETownDwellingTier {
 // (no DC symbol covers this table); town.cpp owns it.
 extern int g_siloIncome[kNumTownTypes][NUM_RESOURCES];
 
-// Original gDwellingType: DC public ?gDwellingType@@3PAY0O@W4TCreatureType@@A
-// proves fourteen-entry rows. Retail has nine towns, with seven base dwelling
-// creatures followed by their seven upgrades in each row.
+// Retail has nine towns, with seven base dwelling creatures followed by
+// their seven upgrades in each row.
 DATA(0x006747b4)
 extern TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 

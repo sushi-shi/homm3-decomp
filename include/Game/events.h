@@ -23,7 +23,7 @@ struct spell_level_order {
 // recruit.cpp's own +0x1b0 note records the same trade).
 void DoEventGarrison(hero* inHero, garrison* thisGarrison);
 
-// Retail .data 0x691208; original DC public ?gbGoSoloTest@@3_NA.
+// Retail .data 0x691208.
 // DoCombat uses both GoSolo flags to select the replay path.
 extern bool gbGoSoloTest;
 

@@ -1320,8 +1320,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 
 // The two stack-local type_AI_combat_data objects give the function its EH
 // frame.
-// Original DC public ?AI_quick_combat@@YA_NPAVhero@@0AAVarmyGroup@@PAVtown@@PAVNewmapCell@@@Z
-// proves bool: DoCombat consumes the result as a win/loss predicate.
+// DoCombat consumes the result as a win/loss predicate.
 VA(0x004270c0, 0x149)
 DC_ADDRESS(0x02c004, 0x13c)
 MAC_ADDRESS(0x029000, 0x158)  // anchor-global

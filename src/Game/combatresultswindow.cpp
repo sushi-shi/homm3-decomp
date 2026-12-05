@@ -113,9 +113,6 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWindow;
 // mass axis has a three-statement window, and naming more widgets overshoots
 // it (M=20 is 95.5336, M=24 96.1640). What is left is the frame-slot
 // permutation described above, not the inliner.
-// Native bool is_siege is proved by DC public
-// ??0TCombatResultsWindow@@QAA@PBVhero@@0HH_NH@Z. The formal T_UCHAR
-// record is a lowered storage type; retail also consumes the flag as a byte.
 // The 99.86% residual is one home swap: retail keeps myHero in attacker's
 // dead parameter slot [ebp+8] (it even stores attacker back there at
 // 0x47032a) and the push_back temporary at [ebp-0x14]; this compile does

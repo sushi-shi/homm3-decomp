@@ -78,7 +78,6 @@ public:
         return NOTHING;
     }
 
-    // Original public: get_obscured_trigger@type_obscuring_object@@QBA_NXZ.
     DC_ADDRESS(0x0f4abc, 0x32)
     DC_LOC(167, 3)
     bool get_obscured_trigger() const { return valid && was_trigger; }
@@ -106,14 +105,12 @@ public:
 
     // E:\\gamedcs\\Hero.h:145. The DC tiny helper is the validity byte;
     // inlined in unblock_lith.
-    // Original public: is_on_map@type_obscuring_object@@QBA_NXZ.
     DC_ADDRESS(0x01fb1c, 0x10)
     DC_LOC(145, 3)
     bool is_on_map() const { return valid; }
     bool load(void* infile);
 
     // Dreamcast proves this Hero.h helper boundary; inlined in SetupHeroView.
-    // Original public: obscures_town@type_obscuring_object@@QBA_NXZ.
     DC_ADDRESS(0x0d58cc, 0x2a)
     DC_LOC(162, 2)
     bool obscures_town() const
@@ -166,8 +163,6 @@ public:
     DC_LOC(188, 1)
     boat() : allocated(0) {}
 
-    // Public ?GetHflip@boat@@QAA_NXZ proves bool despite the lowered T_UCHAR
-    // debug record.
     DC_ADDRESS(0x01fb8c, 0x12)
     DC_LOC(190, 1)
     bool GetHflip() { return facing > MAP_DIRECTION_SOUTH; }
@@ -536,9 +531,8 @@ public:
     unsigned long flags;  // +0x105
     float turnExperienceToRVRatio;  // +0x109 (DC name)
     char dWalkSpellsCast;  // +0x10d (DC name)
-    // Original public disguiseLevel, flightLevel and waterWalkLevel are
-    // TSkillMastery in all four DC hero records (0x1a6e/0x4d63/0x6311/0x71dc).
-    // Complete retains their dword widths at these shifted offsets. Disguise
+    // Complete retains the Dreamcast dword widths of disguiseLevel,
+    // flightLevel and waterWalkLevel at these shifted offsets. Disguise
     // controls the enemy-army view; flight/water-walking feed movement costs.
     TSkillMastery disguiseLevel;  // +0x10e
     TSkillMastery flightLevel;  // +0x112
@@ -563,9 +557,8 @@ public:
     // Packed retail counterpart of DC's std::bitset<48> member. Its reset
     // writes the two backing dwords at +0x121/+0x125.
     std::bitset<48> TownSpecialGrantedMask;  // +0x121 (DC name)
-    // Original public identifyLevel is TSkillMastery in all four DC hero
-    // records (0x1a6e/0x4d63/0x6311/0x71dc). Complete retains the dword
-    // at +0x129; its getter also grants expert identification to Rogues.
+    // Complete retains the Dreamcast identifyLevel dword at +0x129; its
+    // getter also grants expert identification to Rogues.
     TSkillMastery identifyLevel;  // +0x129
 
 private:
@@ -641,13 +634,10 @@ private:
     // byte [this+0x430] and then handles spell 0 = eSpellSummonBoat.
     // The retail x86 offsets are byte-proven here; only the names come
     // from the Dreamcast build.
-    // Both tables hold bool: their accessors return native bool
-    // (?is_in_spellbook@hero@@QBA_NW4SpellID@@@Z,
-    // ?SpellIsAvailable@hero@@QBA_NH@Z) and update_spell_list merges them
-    // with std::logical_or<bool>; DC's unsigned-char member primitive is the
-    // lowered bool. Retail needs the plain bool element read: byte tables
-    // compared `!= 0` let VC6 fold exchange_spells' repeated ownership test
-    // (99.24%) and reshape DoEventShrine (95.14%); both are exact with bool.
+    // Both tables hold bool. Retail needs the plain bool element read: byte
+    // tables compared `!= 0` let VC6 fold exchange_spells' repeated ownership
+    // test (99.24%) and reshape DoEventShrine (95.14%); both are exact with
+    // bool.
     // Their extent is the spell count, kNumSpells (DC SpellID::kNumSpells).
 
     bool in_spellbook[kNumSpells];  // +0x3ea
@@ -699,7 +689,6 @@ public:
     // 0x4d9330 - sets both per-spell byte tables for one spell.
     void AddSpell(int whichSpell);
 
-    // Original ?Deallocate@hero@@QAAX_N0@Z proves both bool parameters.
     void Deallocate(bool bGameLoaded, bool remote_move);
     // 0x4d97f0, `ret 0` with no arguments and `this` a HERO. Its message
     // construction, seven-slot loop and widget branches are the retail
@@ -746,9 +735,8 @@ public:
     // bracket assignment to ViewArtifact is disproved by that name's exact
     // retail identity at 0x4d9a00; this retail-only name is provisional.
     int showAssembleArtifactDialog(int artifact);
-    // Original ?ViewArtifact@hero@@QAAXABUtype_artifact@@H@Z proves
-    // const reference. The Windows body passes the same one-word address
-    // and never treats the artifact as optional.
+    // The Windows body passes the artifact's one-word address and never
+    // treats it as optional.
     void ViewArtifact(const type_artifact& artifact, int isQuickView);
     // 0x4e16d0 - repaints the hero screen's four primary-stat texts and
     // its luck and morale icon frames.
@@ -791,7 +779,6 @@ public:
 
 private:
     // 0x4e5ce0 - checks terrain, passability and blocking trigger objects.
-    // Original private can_land@hero@@ABA_NXZ returns bool.
     bool can_land() const;
 
 public:
@@ -873,8 +860,6 @@ public:
     // charges the standard gold cost and places the hero on the map.
     void hire(int iPlayer, type_point point);
     const char* getClassName();
-    // The DC public ?VisitedArena@hero@@QBA_NPBVNewmapCell@@@Z gives the
-    // const and the bool.
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);
     unsigned char IsWieldingArtifact(int whichArtifact) const;
@@ -1005,8 +990,7 @@ public:
 
     // Hero.h source helpers called by Dreamcast and inlined in Complete's
     // AI_AttemptMove and cursor movement family. check_terrain is honored by
-    // the Hero.h:645/654 can_land call. Original IsFlying@hero@@QBA_N_N@Z:
-    // Boolean result and terrain flag.
+    // the Hero.h:645/654 can_land call.
     DC_ADDRESS(0x01fbdc, 0x98)
     DC_LOC(641, 6)
     bool IsFlying(bool check_terrain) const
@@ -1016,7 +1000,6 @@ public:
             && (!check_terrain || !can_land());
     }
 
-    // Original CanWalkOnWater@hero@@QBA_N_N@Z has the same Boolean interface.
     DC_ADDRESS(0x01fc74, 0x98)
     DC_LOC(650, 6)
     bool CanWalkOnWater(bool check_terrain) const
@@ -1110,9 +1093,7 @@ public:
     DC_LOC(1011, 2)
     long get_value_of_well() const { return value_of_well; }
 
-    // DC hero.h:1016. The const-bool mangling
-    // (?is_in_spellbook@hero@@QBA_NW4SpellID@@@Z) proves this source-visible
-    // header inline.
+    // DC hero.h:1016: a source-visible header inline.
     DC_ADDRESS(0x037ddc, 0x10)
     DC_LOC(1016, 2)
     bool is_in_spellbook(SpellID spell) const
@@ -1169,8 +1150,7 @@ public:
     }
     TSpellSchool GetHighestSchool(TSpellSchool school_mask) const;
 
-    // DC-attested inline helper; inlined in SetShrineHelpText. The original
-    // public ?SpellIsAvailable@hero@@QBA_NH@Z proves the bool return.
+    // DC-attested inline helper; inlined in SetShrineHelpText.
     DC_ADDRESS(0x01fd90, 0x1a)
     DC_LOC(1046, 3)
     bool SpellIsAvailable(int spell) const
@@ -1225,7 +1205,6 @@ public:
     // Dreamcast retains this header helper as a
     // standalone inline body; Complete stores the resolved sex on the live
     // hero and inlines this test at its spells.cpp caller.
-    // ?IsMale@hero@@QBA_NXZ proves bool.
     DC_ADDRESS(0x1581a0, 0x18)
     DC_LOC(724, 2)
     bool IsMale() const

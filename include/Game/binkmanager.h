@@ -22,9 +22,8 @@ SIZE(BINKSUMMARY, 112);
 
 extern BINKSUMMARY BinkSummary;
 
-// Raw DC publics encode namespace functions (`YA`) and globals (`3`),
-// unlike class-static `SA` functions and `2` data. The sole named type
-// is BinkManagerStruct, the namespace-owned 48-byte state type.
+// The sole named type is BinkManagerStruct, the namespace-owned 48-byte
+// state type.
 namespace BinkManager {
     // DC BinkManagerStruct / playingBINK: members bink, bink2, screen,
     // pitch, height, x, y, w, h, id, loop, paused. Retail's 48-byte state
@@ -55,8 +54,8 @@ namespace BinkManager {
     void SetPixelFormat(unsigned long redMask,
                         unsigned long greenMask,
                         unsigned long blueMask);
-    // Raw DC OpenBink public proves bool; VideoOpen forwards the same
-    // Boolean flag, and retail stores its low byte without normalization.
+    // VideoOpen forwards the same Boolean flag, and retail stores its low
+    // byte without normalization.
     void OpenBink(int id, int x, int y, int w, int h, int loop,
                   bool useDirtyRects);
     void DrawCurrentBinkFrame();

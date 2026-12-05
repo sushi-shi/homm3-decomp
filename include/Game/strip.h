@@ -47,8 +47,7 @@ enum EStripWidgetIds {
 // have no name evidence: no retail body touches them, and the ctor's
 // firstId parameter is dead (never stored). Member names follow the
 // DC ctor parameter names; `current` is written only here (-2) -
-// townManager's selection machinery owns it afterwards
-// (?select_army@townManager@@AAAXPAVstrip@@J_N@Z).
+// townManager's selection machinery (select_army) owns it afterwards.
 class strip {
 public:
     char m_pad00[0x1c];  // +0x00 untouched by the five retail bodies

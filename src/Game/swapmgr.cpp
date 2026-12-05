@@ -2460,7 +2460,7 @@ inline bool swapManager::IsLeftHero()
     return false;
 }
 
-// Original public ?IsRightHero@swapManager@@QAA_NXZ proves bool; keep inline placement.
+// Keep inline placement.
 DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
 DC_LOC(2241, 5)

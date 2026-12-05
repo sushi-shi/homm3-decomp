@@ -62,9 +62,7 @@ button::button()
 // (dc 0x57de0).
 VA_COMPGEN(0x00455ec0, 0x21, SCALAR_DELETING_DTOR, button)
 
-// Complete drops DC's trailing focus parameter. The DC publics encode
-// native bool (_N) for end throughout the constructor/initialize forwarding
-// chain, unlike the lowered CodeView byte; endDialog and its ==1
+// Complete drops DC's trailing focus parameter; endDialog and its ==1
 // predicate stay unchanged.
 VA(0x00455ef0, 0x1F7)
 DC_ADDRESS(0x057130, 0xbc)

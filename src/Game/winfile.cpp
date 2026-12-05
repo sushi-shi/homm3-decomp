@@ -94,8 +94,6 @@ inline bool File::Exists(const char* sFilename)
     return _access(sFilename, 0) == 0;
 }
 
-// Original public ?Delete@File@@SA_NPBD@Z proves both spelling and bool.
-// winfile.cpp:77; the normalized deleteFile spelling was project-authored.
 VA(0x005ffb90, 0x24)
 DC_ADDRESS(0x1984f0, 0x18)
 DC_LOC(77, 8)

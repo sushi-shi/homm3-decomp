@@ -763,8 +763,6 @@ public:
     void LoadResources();
     void ResetRound();
     void EndWalk();
-    // Original Walk@@QAAXH_N0 and WalkTo@@QAA_NH_N publics prove
-    // bool flags/results. FlyTo/TeleportTo retain int results (QAAHH_N).
     void Walk(int direction, bool end_walk, bool initial_walk);
     bool WalkTo(int destIndex, bool restore_facing);
     int Fly(int destIndex);
@@ -775,11 +773,9 @@ public:
                        bool simulated, long distance,
                        long* fire_damage) const;
     void adjust_hitpoints();
-    // Original attack_hex@@QAA_NH_N; the facing restoration is boolean.
     bool attack_hex(int hex, bool restore_facing);
 
 private:
-    // Original public ?do_attack@army@@AAA_NPAV1@H@Z: private bool.
     // Keep this overload in its attested LF_FIELDLIST position.
     bool do_attack(army* armyToAttack, int direction);
 
@@ -793,13 +789,12 @@ public:
                               long* fire_damage);
 
 private:
-    // Original public ?range_attack@army@@AAAXPAV1@@Z: one private volley.
+    // One volley.
     void range_attack(army* armyToAttack);
 
 public:
     void range_attack();
     void AttackWall(int iTargetGridIndex);
-    // Original Turn@@QAAX_N.
     void Turn(bool play_animation);
     bool NeedToTurn(int direction) const;
     bool can_cast_resurrect(long hex) const;
@@ -873,7 +868,6 @@ public:
     bool is_adjacent(int arg) const;
     bool is_enemy(const army* arg) const;
     bool is_in_aura() const;
-    // Original move_to@@QAA_NH_N.
     bool move_to(int hex, bool restore_facing);
     void new_turn();
     void set_AI_expected_damage(long arg);
@@ -885,7 +879,6 @@ public:
                     int iLiteralIndex, int* testCellIndex) const;
     void ResetPath();
     bool ValidPath(int destIndex, bool bLiteralTest);
-    // Original ValidFlight@@QBA_NH_N.
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int ValidRange(int destIndex);
     inline long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
@@ -988,7 +981,6 @@ private:
     bool find_flyer_attack_cell(int start, int target) const;
     bool find_flyer_attack_cell(int target) const;
     bool LeavesNoBody() const;
-    // Original simple_move@@AAA_NH_N: private, bool result and flag.
     bool simple_move(int hex, bool restore_facing);
     double ComputeKarma() const;
 
@@ -1090,8 +1082,6 @@ inline bool army::NeedToTurn(int direction) const
     }
 
     // Any requested attribute suffices, including a combined trait mask.
-    // Native DC public ?Is@army@@QBA_NI@Z proves bool despite the debug
-    // type record lowering that result to the unsigned-char primitive.
 DC_ADDRESS(0x027ce4, 0xe)
 DC_LOC(765, 2)
 inline bool army::Is(unsigned attribute) const
@@ -1190,7 +1180,6 @@ inline TSkillMastery army::get_spell_level(int spell) const
         return TSkillMastery(spell_level[spell]);
     }
 
-    // Native DC public ?IsActive@army@@QBA_NXZ proves the bool result.
 DC_ADDRESS(0x027d88, 0x14)
 DC_LOC(830, 2)
 inline bool army::IsActive() const

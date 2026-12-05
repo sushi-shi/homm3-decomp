@@ -56,7 +56,6 @@ void advManager::StartCursor(int direction)
     }
 }
 
-// Original DC StopCursor@advManager public encodes _N: standEnd is bool.
 VA(0x0047f7d0, 0x82)
 DC_ADDRESS(0x079a84, 0x86)
 MAC_ADDRESS(0x08e574, 0xc4)
@@ -399,8 +398,6 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 // Access recovery: DC cursor.cpp:731/750/905 switches to hero.h:641/645
 // for IsFlying, including its can_land call. Complete expands that same
 // checkTerrain=1 wrapper; can_land is private, not a direct cursor API.
-// Original DC MoveHero public encodes H_NAAUtype_point@@PAH020:
-// standEnd, computerMove and isRemoteMove are bool, not byte integers.
 // Mac 90374..903d0 and 904fc..9055c construct the fixed viewport center
 // before GetCell and SetEnvironmentOrigin; preserve get_map_center there.
 VA(0x004805e0, 0x131C)
@@ -785,7 +782,6 @@ int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
 // DC cursor.cpp:1027 proves const hero* currHero; bWithEvent and
 // normal_move_only supply the two remaining semantic parameter names.
 // All hero accessors used here have recovered const contracts.
-// Original ValidMove@advManager@@QAAHPBVhero@@HH_N@Z: the final flag is bool.
 VA(0x00481be0, 0x2ED)
 DC_ADDRESS(0x07bee4, 0x2f4)
 MAC_ADDRESS(0x090dec, 0x3f8)

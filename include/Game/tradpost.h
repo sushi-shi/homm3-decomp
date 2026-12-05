@@ -155,9 +155,6 @@ class slider;
 // (0x68/0x8c/0x64/0x64/0x68) and each ctor's `push <size>`. Members past the
 // CAdvPopup base (0x60) are named where a reconstructed body attests the store
 // and left as field_NN placeholders where only the size is proven so far.
-// All five original native Update publics encode _N for bUpdate. The
-// byte primitive in their dossiers is lowered bool, not an unsigned-char
-// source contract. Keep the recovered bool interface across the family.
 class TTradeResourceWindow : public CAdvPopup {
     void SetWidgetOn(short id);
     void SetWidgetOff(short id);
@@ -232,8 +229,6 @@ SIZE(TBuyArtifactWindow, 0x64);
 class TSellArtifactWindow : public CAdvPopup {
 private:
     int m_lastHoverId;          // +0x60, last widget the hover handler rolled over
-    // Original SetWidgetOn/Off/Disabled and ComputeTradeRatios publics
-    // encode AAAX: private ordinary helpers, as in the other market windows.
     void SetWidgetOn(short id);
     void SetWidgetOff(short id);
     void SetWidgetDisabled(short id);
@@ -244,8 +239,6 @@ private:
     void UpdateMarketBackpack();
     void increment_backpack_start();
     void decrement_backpack_start();
-    // Original ?update_sell_artifact_widget@TSellArtifactWindow@@AAAXAAUmessage@@J@Z
-    // proves a private ordinary helper and a mutable message reference.
     void update_sell_artifact_widget(message& msg, long i);
 
 public:
@@ -259,8 +252,6 @@ SIZE(TSellArtifactWindow, 0x64);
 
 class TSellCreatureWindow : public CAdvPopup {
 private:
-    // Original SetWidgetOn/Off/Disabled and ComputeTradeRatios publics
-    // encode AAAX: private ordinary helpers, as in the other market windows.
     void SetWidgetOn(short id);
     void SetWidgetOff(short id);
     void SetWidgetDisabled(short id);

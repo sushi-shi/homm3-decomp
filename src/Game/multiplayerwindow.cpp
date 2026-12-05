@@ -1532,8 +1532,6 @@ bool TMultiPlayerWindow::OnTCP()
 // late destructor calls. A byte-identity-gated C2 trace reproduces those
 // decisions (caller cb 574, budget 1148). The missing late call sites in a
 // mismatching build come from merged cleanup paths, not over-inlining.
-// Native OnSearch public QAA_NXZ (DC file 0x5aceb7); protocol and
-// session helpers likewise return bool, including forwarded Host/Join arms.
 VA(0x00511660, 0x666)  // caller slot + complete TCP search flow
 DC_ADDRESS(0x10196c, 0x294)
 DC_LOC(1944, 58)

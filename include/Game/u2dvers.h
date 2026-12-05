@@ -26,8 +26,6 @@ public:
 
     // DC's source-visible wrapper, inlined at the selection window call
     // site into the ProductVersion GetVersionInfo call.
-    // Both DC publics return native bool (QBA_N / ABA_N), despite their
-    // lowered unsigned-char debug records.
     DC_ADDRESS(0x147650, 0x2c)
     DC_LOC(149, 3)
     bool GetProductVersion(std::string* productVersion) const

@@ -729,7 +729,6 @@ void hero::hire(int iPlayer, type_point point)
 }
 
 // Dreamcast hero.cpp:569 calls Hero.h's obscure_cell wrapper.
-// Original public ?PlaceInMap@hero@@QAAXHUtype_point@@_N@Z proves bool resetFlags.
 VA(0x004d7900, 0x11B)
 DC_ADDRESS(0x0caedc, 0xbc)
 MAC_ADDRESS(0x0f2928, 0x18c)
@@ -1264,8 +1263,6 @@ bool hero::belongs_to_human() const
     return gpGame->IsHuman(playerOwner) != 0;
 }
 
-// DC public ?get_equipped_artifacts@hero@@QBAJ_N@Z proves bool
-// countWarMachines.
 VA(0x004d9070, 0x45)
 DC_ADDRESS(0x0cc0e4, 0x52)
 MAC_ADDRESS(0x0f4c1c, 0x68)
@@ -1283,7 +1280,6 @@ long hero::get_equipped_artifacts(bool countWarMachines) const
     return count;
 }
 
-// DC public ?get_number_in_backpack@hero@@QBAJ_N@Z proves bool.
 VA(0x004d90c0, 0x4A)
 DC_ADDRESS(0x0cc138, 0x78)
 MAC_ADDRESS(0x0f4c84, 0x6c)
@@ -4911,9 +4907,7 @@ unsigned char hero::canReplaceArtifactInSlot(long artifact, long slot)
     return accepted;
 }
 
-// Original public ?equip_artifact@hero@@QAA_NABUtype_artifact@@J@Z
-// proves bool and const-reference formals. Complete dereferences the
-// supplied record without a null branch.
+// Complete dereferences the supplied record without a null branch.
 VA(0x004e2a00, 0x1C7)
 DC_ADDRESS(0x0d39d8, 0xf6)
 MAC_ADDRESS(0x1035fc, 0x258)
@@ -5051,8 +5045,6 @@ void hero::remove_backpack_artifact(short slot)
     backpack_count--;
 }
 
-// Original public ?remove_artifact@hero@@QAA_NW4TArtifact@@@Z
-// proves the by-id bool result; the slot overload remains void.
 VA(0x004e2dd0, 0xFC)
 DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)
@@ -5092,9 +5084,8 @@ std::string hero::get_backpack_error(TArtifact artifact) const
                          akArtifactTraits[artifact].m_name);
 }
 
-// Original public ?add_to_backpack@hero@@QAA_NABUtype_artifact@@J@Z
-// has the same bool/reference contract. Retail copies the complete
-// record after the capacity, war-machine and occupied-slot checks.
+// Retail copies the complete record after the capacity, war-machine and
+// occupied-slot checks.
 VA(0x004e2f90, 0xD1)
 DC_ADDRESS(0x0d3cfc, 0xe8)
 MAC_ADDRESS(0x103c74, 0x134)
@@ -5263,8 +5254,7 @@ int hero::GiveRandomArtifact()
     return artifact.type;
 }
 
-// Original DC public ?GiveExperience@hero@@QAAHHH_N@Z proves the final
-// parameter is bool. Both experience helpers are inlined here.
+// Both experience helpers are inlined here.
 VA(0x004e33b0, 0x24A)
 DC_ADDRESS(0x0d3e88, 0x130)
 MAC_ADDRESS(0x104098, 0x18c)
@@ -5791,7 +5781,6 @@ float hero::GetFirstAidFactor() const
     return factor + 1.0f;
 }
 
-// Original ?GetMobility@hero@@QBAH_N@Z proves the Boolean movement mode.
 VA(0x004e4990, 0x3F6)
 DC_ADDRESS(0x0d4b50, 0x210)
 MAC_ADDRESS(0x105898, 0x348)
@@ -6304,8 +6293,6 @@ TSkillMastery hero::getIdentifyLevel() const
     return identifyLevel;
 }
 
-// Original IsInIdentifyRange@hero@@QBA_NABUtype_point@@@Z proves the
-// Boolean result and const point reference; Complete retains that interface.
 VA(0x004e5e10, 0x11C)
 DC_ADDRESS(0x0d55c0, 0x82)
 MAC_ADDRESS(0x106d34, 0x138)
@@ -6331,7 +6318,6 @@ bool hero::IsInIdentifyRange(const type_point& location) const
 
 // Dreamcast hero.cpp:6407/6414/6418 calls get_location and the typed
 // get_secondary_skill accessor.
-// Original DC public IsMobile@hero@@QBA_NXZ proves the bool result.
 VA(0x004e5f30, 0xBF)
 DC_ADDRESS(0x0d5644, 0xca)
 MAC_ADDRESS(0x106e6c, 0x12c)

@@ -23,10 +23,7 @@
 // InitializeHelpText fills four gUniversityWindowHelp rows. Buttons consume
 // rows 0/1; the skill description uses row 2's right-click format.
 
-// The two-store latch setter, inlined
-// at its one call site in skill_click. Original public
-// ?set_skill@type_university_skill_button@@QAAXW4TSecondarySkill@@_N@Z
-// proves the Boolean click parameter.
+// The two-store latch setter, inlined at its one call site in skill_click.
 DC_ADDRESS(0x18fad8, 0xa)
 DC_LOC(50, 3)
 void type_university_skill_button::set_skill(TSecondarySkill new_skill,
@@ -52,7 +49,6 @@ type_university_skill_button::type_university_skill_button(
     m_click = 0;
 }
 
-// The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x005ef490, 0x6A)
 DC_ADDRESS(0x18e728, 0x66)
 MAC_ADDRESS(0x1fa6e8, 0xb4)  // vtable slot 13 + skill_click call

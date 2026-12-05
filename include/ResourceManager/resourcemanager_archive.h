@@ -24,8 +24,6 @@ SIZE(SoundHeaderStruct, 0x30);
 // ResourceManager's statics. The game's loader (LoadSoundHeaders,
 // smackmgr.cpp) fills them; GetSoundFile binds each header/count/handle
 // trio through its startup descriptor table.
-// Dreamcast decorates the handles ?SoundFile@@3PAXA; HANDLE is void* either
-// side of winnt.h's STRICT switch.
 extern SoundHeaderStruct* SoundHeader;
 extern SoundHeaderStruct* SoundHeaderCD;
 extern SoundHeaderStruct* g_discSoundHeaders;

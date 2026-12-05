@@ -75,10 +75,8 @@ public:
     // second, which is why screenBitmap lands at 0x40 here and 68
     // there. Byte-proven: DoDialog stores -1 into it right before
     // AddWindow, exactly where the buka twin writes m_lastHoverId.
-    // Native heroWindowManager field list 0x1893 proves lastHover public.
     int lastHover;
     Bitmap16Bit* screenBitmap;
-    // Original public const statics: ScreenLimits and NullLimits.
     static const SLimitData ScreenLimits;
     static const SLimitData NullLimits;
     int colorCyclingOn;
@@ -198,14 +196,13 @@ public:
     heroWindow* activeWindow;
 };
 
-// Retail .bss 0x699280 (DC ?gpWindowManager@@3PAVheroWindowManager@@A),
-// defined in kb.cpp.
+// Retail .bss 0x699280, defined in kb.cpp.
 DATA(0x00699280) extern heroWindowManager* gpWindowManager;
 
 // Three cross-TU dialog globals DoDialog drives, defined in winmgr.cpp.
-//   0x6989cc  DC public ?gbInDialog@@3HA (int) - set 1 on entry, 0 on
+//   0x6989cc  gbInDialog - set 1 on entry, 0 on
 //             the level-1 cleanup, both normal and unwind paths.
-//   0x698a1c  DC public ?gbSendMouseMoveMessages@@3HA (int) - gates
+//   0x698a1c  gbSendMouseMoveMessages - gates
 //             whether MESSAGE_MOUSE_MOVE reaches the dialog window.
 //   0x6aad20  the dialog nest counter: 0->1 arms SetNoDialogMenus(0),
 //             1->0 fires SetNoDialogMenus(1). No DC public; the name is

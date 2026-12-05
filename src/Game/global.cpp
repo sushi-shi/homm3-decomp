@@ -191,11 +191,10 @@ DATA(0x006783d4) int gbAllowTextEntryEscape = 1;
 // Named by its position in Dreamcast global.obj's .data. Retail assigns
 // it the combat manager's cycle type and compares it with the fast cycle.
 DATA(0x00698a18) int giCycleType = 0;
-// Two write-only process cells whose ONLY retail reference in the whole
-// image is the reset run below (verified with a reloc census). Dreamcast
-// publishes them as the external globals giScreenScroll and gbUseWaveout of
-// global.obj (`?giScreenScroll@@3HA`). The .data one ships initialized to 1
-// and is re-armed here.
+// Two write-only process cells whose ONLY retail reference in the whole image
+// is the reset run below (verified with a reloc census). Dreamcast publishes
+// them as the external globals giScreenScroll and gbUseWaveout of global.obj.
+// The .data one ships initialized to 1 and is re-armed here.
 DATA(0x006783d8)
 int giScreenScroll = 1;
 DATA(0x00698a1c) int gbSendMouseMoveMessages = 0;

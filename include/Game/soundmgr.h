@@ -41,7 +41,7 @@ struct LaunchedSample {
 // The delinker's function grouping does not establish source linkage.
 void __cdecl waitEndSampleThread(void* arglist);
 
-// Retail .bss 0x699258, DC-attested name (?NULL_SAMPLE2@@3USAMPLE2@@A):
+// Retail .bss 0x699258:
 // the empty pair LoadPlaySample returns on either failure path.
 extern SAMPLE2 NULL_SAMPLE2;
 
@@ -245,7 +245,7 @@ extern char* ambientFile[9];
 // bounds the id domain to 2..10. Name provisional.
 DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[9];
 
-// Retail .bss 0x2993c4 (DC ?gpSoundManager@@3PAVsoundManager@@A).
+// Retail .bss 0x2993c4.
 DATA(0x006993c4) extern soundManager* gpSoundManager;
 
 

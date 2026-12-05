@@ -177,7 +177,7 @@ char* LODFile::getErrorString(int LODErr)
 // uncompr.obj. The archive writer can reuse an existing entry's file
 // extent and stores incompressible data without a compression header.
 // Dreamcast's LODFile record declares addItem (type 0x46ab) and emits no
-// body; Loki's mangled name gives the last formal as bool (`b`).
+// body.
 // @dc-unemitted-body: 0x46ab loki:0x08196b34 addItem__7LODFileR8LODEntryPvib
 int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem)
 {
@@ -392,7 +392,6 @@ int LODFile::squishme()
     return LOD_NO_ERROR;
 }
 
-// Original public 0x593733 ?pointAt@LODFile@@QAA_NPBD@Z proves bool.
 VA(0x004faa70, 0xAB)
 DC_ADDRESS(0x0e9690, 0x4e)
 MAC_ADDRESS(0x11bb74, 0x80)

@@ -685,7 +685,6 @@ bool TAdventureMapWindow::ProcessRightSelect(const message* msg)
     }
 }
 
-// Original ProcessHover@TAdventureMapWindow@@QAA_NHH@Z proves bool.
 VA(0x00403010, 0x20A)
 DC_ADDRESS(0x000ed8, 0x204)
 MAC_ADDRESS(0x002720, 0x2ec)
@@ -1218,11 +1217,8 @@ void TAdventureMapWindow::ClearBottomView()
     }
 }
 
-// DC public ?UpdateResourceDisplay@TAdventureMapWindow@@QAAX_N0@Z
-// proves native bools despite the lowered T_UCHAR formal records. Both this
-// forwarding interface and TResourceDisplay::Update keep that ABI. Complete
-// has the !draw reset and unconditional two-argument Update only; DC1257's
-// update guard and DC1261's UpdateScreen call are port-specific.
+// Complete has the !draw reset and unconditional two-argument Update only;
+// DC1257's update guard and DC1261's UpdateScreen call are port-specific.
 VA(0x00403f00, 0x1E)
 DC_ADDRESS(0x0011bc, 0x38)
 MAC_ADDRESS(0x003bec, 0x30)  // anchor-global

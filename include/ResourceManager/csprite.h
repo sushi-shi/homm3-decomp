@@ -210,8 +210,6 @@ public:
     }
     // CodeView LF_MFUNCTION marks every Draw-family receiver const.
     // Drawing writes through the destination/frame pointers, not this object.
-    // Retained Draw* publics encode _N for flip/alpha/transparency flags
-    // in both raw-buffer and Bitmap16Bit overloads.
     void Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
               unsigned short* dst, int dx, int dy, int dw, int dh,
               int dpitch, bool hflip, bool tblit) const;
@@ -279,7 +277,6 @@ public:
         DrawAdvObj(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
                    dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
     }
-    // Original DrawAdvObjWithFlag public encodes G_N: color then bool flip.
     void DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw, int sh,
                             unsigned short* dst, int dx, int dy, int dw,
                             int dh, int dpitch, unsigned short outcolor,
@@ -352,7 +349,6 @@ public:
                  dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
                  hflip, vflip);
     }
-    // Both TileShadow/ShroudTile overload publics encode _N for both flips.
     void DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
                         int dpitch, bool hflip,
@@ -399,8 +395,6 @@ public:
                         int sh, unsigned short* dst, int dx, int dy, int dw,
                         int dh, int dpitch, bool hflip) const;
 
-    // DC publics at 0x1f8a4 and 0x72d98 encode _N for hflip in both
-    // DrawHeroShadow overloads; T_UCHAR debug lowering is not source uchar.
     DC_ADDRESS(0x01f8a4, 0xb4)
     DC_LOC(432, 3)
     void DrawHeroShadow(int seqnum, int framenum, int sx, int sy, int sw,
@@ -453,8 +447,8 @@ public:
                          bool alpha) const;
 
     // CSprite.h:450/451 (DC drawing.obj) preserves the same
-    // bitmap forwarding boundary. The public suffix HH_N1@Z proves both
-    // Boolean parameters; its four bitmap accessors remain source calls.
+    // bitmap forwarding boundary; its four bitmap accessors remain source
+    // calls.
     DC_ADDRESS(0x08757c, 0xa4)
     DC_LOC(450, 3)
     void DrawSpellEffect(int seqnum, int framenum, int sx, int sy, int sw,

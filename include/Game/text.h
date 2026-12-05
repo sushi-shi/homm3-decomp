@@ -52,11 +52,11 @@ extern THelpText gCombatWindowHelp[11];
 extern THelpText gRecruitHelp[3];
 extern THelpText gAdventureOptionsHelp[7];
 extern THelpText gViewArmyHelp[15];
-// The tavern page's eight lines, DC public `?cTavernInfo@@3PAPBDA`; the
-// tavern's SetRolloverText is the only reader. Slots: 0 not enough gold, 1
-// the eight-hero cap (takes the cap as a vararg), 2 the town square is
-// occupied, 3 the selected recruit's name and class, 4 a portrait's name,
-// 5 the thieves' guild button, 6 the rumour panel, 7 cancel.
+// The tavern page's eight lines; the tavern's SetRolloverText is the only
+// reader. Slots: 0 not enough gold, 1 the eight-hero cap (takes the cap as
+// a vararg), 2 the town square is occupied, 3 the selected recruit's name
+// and class, 4 a portrait's name, 5 the thieves' guild button, 6 the
+// rumour panel, 7 cancel.
 extern const char* cTavernInfo[8];
 // The four primary-stat descriptions (0x6a7540); Dreamcast supplies the
 // name and type, and hero.obj's four indexed readers fix the address.

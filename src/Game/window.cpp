@@ -23,7 +23,7 @@
 // 0x68c838 bounds the array independently.  SetWinText's +0/+2/+4 loads and
 // 8-byte stride prove the layout, and the values below are the pinned retail
 // initializer rather than an inferred enumeration. Dreamcast original:
-// gWinSetup, an external global of window.obj (`?gWinSetup@@3PAUSWinSetup@@A`).
+// gWinSetup, an external global of window.obj.
 DATA(0x0068c710)
 SWinSetup gWinSetup[37] = {
     { 0x06, 0x0067, NULL }, { 0x06, 0x0068, NULL },
@@ -79,7 +79,7 @@ heroWindow::~heroWindow()
         delete background;
 }
 
-// The native public records update as bool, forwarded as is to drawWindow.
+// update is forwarded as is to drawWindow.
 VA(0x005feae0, 0x17A)
 DC_ADDRESS(0x19721c, 0xc4)
 MAC_ADDRESS(0x20af50, 0x208)

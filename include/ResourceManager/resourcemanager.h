@@ -14,8 +14,7 @@ class sample;
 class TPalette24;
 class LODFile;
 
-// Dreamcast: ?GetSprite@ResourceManager@@YAPAVCSprite@@PBD@Z and
-// ?GetFont@ResourceManager@@YAPAVfont@@PBD@Z - the namespace-level
+// Dreamcast: ResourceManager::GetSprite and GetFont - the namespace-level
 // resource acquisition (retail bodies 0x55c7b0 / 0x55bb00, fastcall
 // under /Gr; called by the button ctors).
 class Bitmap816;

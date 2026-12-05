@@ -96,18 +96,16 @@ public:
     SLimitData cloudLimitData;    // +0x60
 
     hexcell();
-    // Const on their own S_PUB32 publics (?get_army@hexcell@@QBAPAVarmy@@XZ,
-    // ?get_dead_army@hexcell@@QBAPAVarmy@@H@Z) - the roster text at the
-    // foot of this header cannot express that, and combatManager's own
-    // const enemy_is_adjacent could not compile without it.
+    // Const per their Dreamcast publics, which the roster text at the foot
+    // of this header cannot express; combatManager's own const
+    // enemy_is_adjacent could not compile without it.
     army* get_army() const;
     army* get_dead_army(int i) const;
 
     // The DC roster's hexcell::HasArmy (HexCell.h:90), a class-body inline
     // on that build too; inlined everywhere (army::ProcessDeath tests the
     // sign of armySide). The DC const-this record also permits
-    // DoorCanBeLowered to call it. Original public ?HasArmy@hexcell@@QBA_NXZ
-    // proves the bool result.
+    // DoorCanBeLowered to call it.
     DC_ADDRESS(0x04cc68, 0xa)
     DC_LOC(90, 2)
     bool HasArmy() const

@@ -60,8 +60,6 @@ void slider::initialize(const char* resource_name)
     currentState = 0;
 }
 
-// DC's constructor public ends H_N@Z: hotKey is native bool, copied into
-// hotKeys unchanged.
 VA(0x005960D0, 0xA8)
 DC_ADDRESS(0x149ae8, 0xbc)
 MAC_ADDRESS(0x189360, 0xc8)

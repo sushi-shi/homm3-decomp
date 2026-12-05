@@ -496,9 +496,8 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
 // Mac's extra get_special_terrain calls are nested in getSpellLevel(spell),
 // not missing caller operations; its Nomad predicate follows the terrain
 // read and uses the retained canonical getCreatureTotal(eCreatureNomad).
-// Original TestPossibleDirections public at DC file 0x5e7d0b encodes
-// adjacent_monster as _N. Preserve the private bool interface and the
-// caller's 0/1 latch, which retail forwards without normalization.
+// Preserve the caller's 0/1 adjacent_monster latch, which retail forwards
+// without normalization.
 VA(0x004b2300, 0xA94)
 DC_ADDRESS(0x09f718, 0xbb0)
 MAC_ADDRESS(0x0c552c, 0xf80)  // anchor-callee
@@ -859,7 +858,6 @@ bool searchArray::valid_move_adjacent(const army* current_army,
 // Dreamcast findpath.cpp:943/952/960/963 calls army::get_spell_time,
 // FindPath.h get_hex, army::OffsetToFront and
 // combatManager::InInvisibleColumn; inlined.
-// Original SeedCombatPosition@@QAAXPBVarmy@@JJ_NJ: placement is bool.
 VA(0x004b2da0, 0x24B)
 DC_ADDRESS(0x0a03fc, 0x232)
 MAC_ADDRESS(0x0c64ac, 0x2c0)  // anchor-global
@@ -1098,7 +1096,6 @@ bool searchArray::check_enemy_armies(long hex, long cost,
 // DC best_dist/end_hex/move_cost are int; move_cost is the one-step
 // increment, not pc.cost. Mac computes the current front before the
 // adjacent front.
-// Original FindCombatPath@@QAA_NPBVarmy@@JJ_NJJ proves bool result/placement.
 VA(0x004b3400, 0x787)
 DC_ADDRESS(0x0a0b18, 0x43a)
 MAC_ADDRESS(0x0c6e78, 0x720)  // anchor-global

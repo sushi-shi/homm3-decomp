@@ -287,9 +287,6 @@ public:
 // CDPlay/CDPlayLobby/CDPlayHeroes vtables preserve it: in particular,
 // IsHost is slot 36 (+0x90), exactly the indirect call emitted by the main
 // menu and oldmain. Retail bodies also prove the complete base data layout.
-// Native DC public names encode these boolean interfaces with _N (for example
-// ?Send@CDPlay@@UAA_NPAXKKK_N@Z), not unsigned-char E. Preserve their original
-// method spellings too; CodeView's lowered primitive 0x20 alone is ambiguous.
 class CDPlay {
 public:
     DPCAPS m_caps;  // +0x04; first public field in DC field list 0x2a35.
@@ -385,7 +382,6 @@ public:
     virtual unsigned char* GetPlayerAddress(
         unsigned long dpid, unsigned long* pSize);
     virtual bool GetCaps(DPCAPS* dpCaps, bool guaranteed);
-    // Native publics use AAK0: two unsigned-long output references.
     virtual bool GetSendQueueSize(
         unsigned long from, unsigned long to,
         unsigned long& numMsgs, unsigned long& numBytes);

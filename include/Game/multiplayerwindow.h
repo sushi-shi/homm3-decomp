@@ -108,7 +108,6 @@ public:
 
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
-    // Original DC publics use QAA_N for the complete protocol/session result chain.
     bool InitRemote(eNetGameType netGameType, const char* sExtra,
                              _DPCOMPORTADDRESS* comportInfo);
     bool JoinSession(CDPlaySession* pSession, const char* password);

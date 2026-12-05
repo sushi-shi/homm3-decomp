@@ -292,19 +292,17 @@ DATA(0x0063bd00) extern const unsigned char wallCell[];
 
 class combatManager : public baseManager {
 public:
-    // Original public const statics. CombatAreaLimits_Visible has no
-    // independently identified Complete storage; ScreenLimits is owned by
-    // heroWindowManager and is not an alias for that older declaration.
+    // CombatAreaLimits_Visible has no independently identified Complete
+    // storage; ScreenLimits is owned by heroWindowManager and is not an
+    // alias for that older declaration.
     static const SLimitData CombatAreaLimits;
     static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
     static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
 
-    // Original public statics moatCell and moat2Cell (DC
-    // ?moatCell@combatManager@@2QBEB): the moat column of each row, one hex
+    // moatCell and moat2Cell: the moat column of each row, one hex
     // left of wallCell (0x63bce8), and the Fortress's second ring one hex
     // further left (0x63bcf4).
     static const unsigned char leftCell[COMBAT_GRID_ROW_COUNT];
-    // Original public CombatSpeedMod[3] (DC ?CombatSpeedMod@combatManager@@2QBMB).
     // Complete stores the three animation-speed factors at 0x63cf7c.
     static const float CombatSpeedMod[3];
     static const SLimitData s_visibleCombatAreaLimits;
@@ -313,8 +311,7 @@ public:
     // five-argument overload to center the Magog effect before animating it.
     // Complete inlines the fixed-viewport facade in army.cpp, so the
     // delegation is header-visible. Older DC owns the scrolling facade in
-    // drawing.cpp; its original ?ScrollTo@combatManager@@QAA_NHH_N00@Z proves
-    // bool for result/flags.
+    // drawing.cpp.
     DC_ADDRESS(0x0841d4, 0x52)
     DC_LOC(666, 2)  // drawing.cpp
     bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y)
@@ -400,10 +397,7 @@ private:
     };
     static const SCmbtHero sCmbtHero[][2];
     static const TObstacleInfo ObstacleInfo[];
-    // Dreamcast records all four as private static arrays. Their raw MSVC
-    // names (`@@0QBU...`) independently distinguish this declaration from
-    // both a singleton object and a public static member. Retail fixes the
-    // first elements at 0x63cee8, 0x63cf00 and 0x63cf18 respectively.
+    // Retail fixes the first elements at 0x63cee8, 0x63cf00 and 0x63cf18 respectively.
     static const TObstacleInfo QuicksandInfo[];
     static const TObstacleInfo LandMineInfo[];
     static const TObstacleInfo WallObstacleInfo[];
@@ -766,8 +760,8 @@ public:
     //     GetNextChainLightningTarget for the next hop - same indexing.
     // Named generally rather than for chain lightning: the mass-spell
     // writer and the chain-lightning writer both use it.
-    // Original ShowMassSpell's AAY11BE@_N parameter proves bool [2][20];
-    // every source caller supplies this member, whose stores are 0 or 1.
+    // Every source caller of ShowMassSpell supplies this member, whose
+    // stores are 0 or 1.
     // Dreamcast name.
     bool ArmyEffected[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x547c
     // Per-side "this side is played by a human" latches, the original
@@ -908,8 +902,8 @@ public:
     CSprite* gCurLoadedSpellIcon;  // +0x132e8
     int gCurLoadedSpellEffect;  // +0x132ec
     int gCurSpellEffectFrame;  // +0x132f0
-    // Original public fortificationLevel. HexIsBlocked and door routing
-    // use the same tier that selects the defending town's wall targets.
+    // HexIsBlocked and door routing use the same tier that selects the
+    // defending town's wall targets.
     TFortificationLevel fortificationLevel;  // +0x132f4
     // Cleared by InitNonVisualVars at full width. Ordinal.
     int bBattleOver;  // +0x132f8
@@ -942,10 +936,9 @@ public:
     // armies[2][21] is retail's own asymmetry, not a mis-slice: the walk
     // steps the byte arrays by 20 and the army index by 21 in the same
     // loop, and ResetLimitCreature memsets exactly 2x20 at +0x14000.
-    // Original public Dreamcast bCreatureVanish/bSomeCreaturesVanish
-    // (combatManager field list 0x4429). PowEffect, ResetRound, Armageddon
-    // and ShowMassSpell clear both before their death sweep and run
-    // MakeCreaturesVanish when bSomeCreaturesVanish is set.
+    // PowEffect, ResetRound, Armageddon and ShowMassSpell clear both before
+    // their death sweep and run MakeCreaturesVanish when bSomeCreaturesVanish
+    // is set.
     unsigned char bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x13438
     unsigned char bSomeCreaturesVanish;  // +0x13460
     // The battlefield background image name. SetupCombat caches
@@ -988,9 +981,8 @@ public:
     TObstacleVector Obstacles;  // +0x13d58
     // Placement-phase latch: FindPath/ValidPath forward it into
     // FindCombatPath's in_placement_phase and lift the speed limit
-    // to 99 while it is set. Name provisional.
-    // Original InPlacementPhase; boolean result set by Main and forwarded
-    // directly to the original _N SeedCombatPosition/FindCombatPath flags.
+    // to 99 while it is set. Main sets it, and the value is forwarded
+    // directly to the bool SeedCombatPosition/FindCombatPath flags.
     bool InPlacementPhase;  // +0x13d68
     // Cleared by Open just before the acting pair is stamped. Ordinal.
     long turn_number;  // +0x13d6c
@@ -1013,8 +1005,6 @@ private:
     // The three debug bytes end at +0x13d77; the retail archer records start
     // at +0x13d78.
 
-    // Original ArcherTraits public ?ArcherTraits@combatManager@@0QBUTArcherTraits@1@B
-    // independently proves this private static const table owner.
     static const TArcherTraits ArcherTraits[kNumTownTypes];
 
     // "Move order is reversed for this combat": find_move_order
@@ -1125,10 +1115,6 @@ public:
     bool IsQuickCombat() const;
 
 private:
-    // ?show_eagle_eye@combatManager@@AAAXHH@Z (two ints),
-    // ?DoVictory@combatManager@@QAAXH@Z (one int) and
-    // ?show_looted_artifacts@combatManager@@AAAXAAV?$vector@Utype_artifact@@...@Z,
-
     void FreeArmies();
 
 public:
@@ -1159,11 +1145,7 @@ public:
     void ShootAnimatedMissile(int startX, int startY, int destX, int destY,
                               int nsprites, const float* angles,
                               const char* const* file_names);
-    // The three missile animators. Every pointer parameter's constness
-    // is read off the DC S_PUB32 mangling rather than guessed:
-    // ?ShootMissile@combatManager@@QAAXHHHHPBMPBVCSprite@@@Z gives
-    // `const float*` (PBM) and `const CSprite*` (PBVCSprite), and
-    // ShootAnimatedMissile's PBQBD gives `const char* const*`.
+    // The three missile animators.
     void ShootBallisticMissile(int startX, int startY, int destX, int destY,
                                const CSprite* missile);
     bool ShotIsNotOptimal(const army* attacker,
@@ -1219,8 +1201,6 @@ public:
     int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
     void DrawBackground();
     void UpdateCombatArea();  // 0x493780
-    // Original HandleCombatPlayerDrop returns bool and takes message&;
-    // native public: ?HandleCombatPlayerDrop@combatManager@@QAA_NKAAUmessage@@@Z.
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
 
 private:
@@ -1250,9 +1230,8 @@ public:
                    int x, int y, SLimitData* limits,
                    bool isFlipped, unsigned char colorRow);
 
-    // DC header inline (cmbtmgr.h:1460). Its S_PUB32 identity is
-    // ?ValidHex@combatManager@@SA_NH@Z: static bool. Inlined twice in
-    // place_shooter, on the loop index and on the adjacent hex.
+    // DC header inline (cmbtmgr.h:1460). Inlined twice in place_shooter,
+    // on the loop index and on the adjacent hex.
     DC_ADDRESS(0x027ec8, 0x12)
     DC_LOC(1460, 2)
     static bool ValidHex(int iHex)
@@ -1302,10 +1281,8 @@ public:
     int GetSpellWallHex(int base_index, int row_offset, int side);
     void CheckChangeSelector();  // 0x477ac0
     void CheckChangeHighlighter(int current_index);  // 0x478040
-    // Original TurnOffSelector/TurnOffHighlighter publics use _N flags.
     void TurnOffSelector(bool draw_it);
     void TurnOffHighlighter(bool draw_it);  // 0x477e10
-    // Native ?SetCombatGrid@combatManager@@QAAXHHH_N@Z: draw flag is bool.
     void SetCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
                        bool draw_it_now);  // 0x479fc0
     // Complete adds the arrow-tower early return in army::range_attack
@@ -1338,7 +1315,6 @@ public:
     long compute_fire_shield_damage(long damage, const army* attacker,
                                     const army* target,
                                     long target_hits) const;
-    // (?damage_message@combatManager@@QAAXPBDJJPBVarmy@@J@Z) fixes both
     void damage_message(const char* attacker, long attacker_qty,
                         long damage, const army* defender,
                         long deaths);  // 0x469a90
@@ -1446,8 +1422,6 @@ public:
     // command.obj's leaf (0x4763f0, claimed in src/Game/command.cpp); ai.cpp
     // and findpath.cpp are both located callers and both reach it
     // through gpCombatManager with (army::group, hex).
-    // Original is_outside_placement_boundry has a bool result:
-    // ?is_outside_placement_boundry@combatManager@@QAA_NHH@Z.
     bool is_outside_placement_boundry(int group, int index);
 
 private:
@@ -1507,9 +1481,8 @@ public:
     void demonic_resurrection(const army* caster, army* target);
     void remove_corpse(army* corpse);
     void remove_corpse(hexcell& hex, long group, long index);  // 0x5a7320
-    // DC public symbols encode firstTarget, redirected and validation results
-    // as native bool (_N); the lowered debug records spell them T_UCHAR.
-    // Keep creatureSpell integral for Complete's artifact caster value 2.
+    // Dreamcast types creatureSpell bool; Complete keeps it integral for
+    // the artifact caster value 2.
     bool HasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
                              int castingSide,
                              bool firstTarget,
@@ -1522,20 +1495,16 @@ public:
     // (spells.cpp:2645 / 3078); DC spells mastery as TSkillMastery.
     // Hero getSpellLevel already returns this enum; callers forward it
     // directly, including eMasteryExpert for the artifact casts.
-    // Original publics encode H for the index/side here and the side above;
-    // find_spell_target independently encodes JJ and keeps its long parameters.
     bool ValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
                           int targetIndex, int castingSide,
                           bool firstTarget,
                           long creatureSpell);  // 0x5a39c0
     // Retained resurrection body 0x5a7560, also called by Archangels.
-    // Original DC ?Resurrect@combatManager@@QAAXPAVarmy@@J_N@Z proves bool.
     void Resurrect(army* target_army, long hit_points_resurrected,
                    bool temporary);
     // Dreamcast spells.cpp:4984. Complete has no separate retail body:
     // VC6 expands this source helper into CastSpell's shared
     // Resurrection/Animate Dead arm.
-    // Original DC public encodes W4SpellID and W4TSkillMastery domains.
     inline void Resurrect(ESpellId spell, int targetHex, int power,
                           TSkillMastery mastery, const hero* castingHero);
     int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
@@ -1667,9 +1636,7 @@ public:
     // body of its own.
     void mark_wall_area_effect(long target_hex, TSkillMastery mastery,
                                std::vector<long>& result);
-    // DC ?ValidSpellTargetArmy@combatManager@@QBA_NHHPBVarmy@@_N1@Z
-    // returns native bool; T_UCHAR is its lowered debug representation.
-    // Complete's creatureSpell is an integer: cast_spell also forwards the
+    // Dreamcast types creatureSpell bool; Complete's is an integer: cast_spell also forwards the
     // artifact caster value 2, and SpellCastWorkChance distinguishes == 1.
     bool ValidSpellTargetArmy(SpellID spellId, int castingSide,
                               const army* targetArmy,
@@ -1726,8 +1693,6 @@ public:
     // Dreamcast proves the single-expression
     // helper and its four ordered bounds. Complete widens the window to the
     // 800x556 combat area; ProcessCombatMsg's call is inlined.
-    // DC has x/y only, no receiver: this is static. The original public
-    // ?InCombatArea@combatManager@@SA_NHH@Z proves the bool result.
     DC_ADDRESS(0x070a2c, 0x2a)
     DC_LOC(1488, 2)
     static bool InCombatArea(int x, int y)
@@ -1763,9 +1728,7 @@ public:
                           army* targetArmy);  // 0x5a8950
 
     // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-    // Original DC ?find_resurrection_target@combatManager@@QAAPAVarmy@@
-    // W4SpellID@@JJ_N@Z proves the enum and bool here; Complete's three-argument leaf
-    // retains its wider creature-spell domain.
+    // Complete's three-argument leaf retains its wider creature-spell domain.
     DC_ADDRESS(0x042a3c, 0x38)
     DC_LOC(1466, 3)
     army* find_resurrection_target(ESpellId spell, long group, long hex,
@@ -1782,10 +1745,7 @@ public:
     // failure path at +0x2159.
     inline void ShowSpellCastFailure(army* targetArmy, int spellId);
 
-    // Dreamcast S_PUB32 fixes this entire inline band: GetHexIndex and GridX
-    // are static int helpers, RowIsOdd is a const bool member, and
-    // InInvisibleColumn is static bool. Their CodeView lines also fix this
-    // definition order (1500, 1506, 1519, 1525, 1537, 1542).
+    // Dreamcast CodeView lines fix this inline band's definition order (1500, 1506, 1519, 1525, 1537, 1542).
     DC_ADDRESS(0x063a44, 0xa)
     DC_LOC(1500, 2)
     static int GetHexIndex(int x, int y)
@@ -1800,8 +1760,6 @@ public:
         return (y & 1) != 0;
     }
 
-    // Returns a REFERENCE on its own public
-    // (?GetCell@combatManager@@QAAAAVhexcell@@HH@Z).
     DC_ADDRESS(0x063a5c, 0x2c)
     DC_LOC(1537, 2)
     hexcell& GetCell(int x, int y)
@@ -1839,8 +1797,6 @@ public:
         return column == 0 || column == COMBAT_GRID_LAST_COLUMN;
     }
 
-    // Its original ?is_in_second_phase@combatManager@@QBA_NXZ public
-    // proves bool even though CodeView lowers the result to primitive 0x20.
     DC_ADDRESS(0x027f28, 0xc)
     DC_LOC(1494, 2)
     bool is_in_second_phase() const { return in_second_phase; }
@@ -1851,14 +1807,11 @@ public:
                               army_array& result);
     void mark_berserk_area_effect(long hex, long mastery,
                                   army_array& targets);
-    // DC ?SetupCombat@combatManager@@QAAXUtype_point@@PAVhero@@PAVarmyGroup@@
-    // JPAVtown@@12HHH_N@Z - the S_PUB32 run proves the final flag bool.
     void SetupCombat(type_point point, hero* leftHero,
                      armyGroup* leftArmyGroup, long right_player,
                      town* rightTown, hero* rightHero,
                      armyGroup* rightArmyGroup, int x, int y, int iSeed,
                      bool is_surrounded);
-    // Original public ?NextArmy@combatManager@@QAA_N_N@Z: bool result/flag.
     bool NextArmy(bool checking_for_bad_morale);
     void SetNextArmy(int group, int index);
 
@@ -1867,9 +1820,8 @@ public:
 private:
     void CombineGroups(armyGroup* src, armyGroup* dest);
 
-    // DC ?LoadArmies@combatManager@@AAAX_N@Z - PRIVATE on the Dreamcast
-    // (`A` access), which costs nothing here and is recorded rather than
-    // acted on: this header keeps one public block.
+    // Dreamcast's is_surrounded is bool; a bool parameter drops
+    // InitNonVisualVars from 100% to 98.89%, so Complete keeps a byte.
     void LoadArmies(unsigned char is_surrounded);
     void CheckNativeTerrain();
 
@@ -1928,7 +1880,7 @@ private:
 };
 SIZE(combatManager::TWallTraits, 0x24);
 
-// Retail .bss 0x6993d0 (DC ?gpCombatManager@@3PAVcombatManager@@A).
+// Retail .bss 0x6993d0.
 extern combatManager* gpCombatManager;
 
 // Two single-byte .bss flags that are always read as a PAIR, in this
@@ -1967,9 +1919,7 @@ extern int g_combatSeed;
 // PowEffect (0x468990) forms the same row and hands +4 to the
 // Immersion helper at 0x4b69f0, so +4 is a force-feedback effect name.
 // The remaining dword is unread by anything decoded here and stays a
-// pad. The Dreamcast roster supplies the TYPE and the array name -
-// ?akSpellEffectTraits@@3QBUTSpellEffectTraits@@B, with m_name at 0 -
-// but its own record is EIGHT bytes, so the +4 Immersion slot is a
+// pad. The Dreamcast record is EIGHT bytes (m_name at 0), so the +4 Immersion slot is a
 // retail insertion and its name is a bootstrap invention.
 // The placement nibble (flags & 0xf) of a spell-effect row: where
 // army::DrawToBuffer (0x43e140) anchors the pow sprite against the

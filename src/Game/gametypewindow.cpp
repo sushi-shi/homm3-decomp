@@ -34,7 +34,6 @@ static const TGameTypeButtonRect g_gameTypeButtonRects[5] = {
     {582, 464, 127, 107}
 };
 
-// Original ??0TGameTypeWindow@@QAA@_N@Z proves the Boolean mode formal.
 VA(0x004d54c0, 0x39B)
 DC_ADDRESS(0x0c9164, 0x32c)
 MAC_ADDRESS(0x0f0fa4, 0x590)

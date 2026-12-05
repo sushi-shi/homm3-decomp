@@ -525,8 +525,6 @@ TCreatureType siege_artifact_to_creature(TArtifact engine)
     return eCreatureNone;
 }
 
-// Original DC public ?Update@recruitUnit@@QAAX_NJ@Z proves bool new_monster;
-// the dossier's unsigned byte is the lowered primitive 0x20, not source type.
 // Windows Update matches all 55 CFG blocks and 29 calls. The remaining
 // products at +0x390/+0x41c needed each per-troop cost's address expression
 // created before numberToBuy's. Reversing the multiplication is byte-flat;

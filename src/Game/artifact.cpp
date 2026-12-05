@@ -294,9 +294,8 @@ static inline void InitializeArtifactTraits(int id,
 // Residual: the slot-mask search keeps its counter in a register and the
 // equality word index in memory where h3maped does the reverse; the
 // editors' data labels for the traits tables are not yet claimed.
-// DC public ?InitializeArtifactTraitsTable@@YA_NXZ proves bool; the SH4
-// dossier renders its byte-sized procedure result as unsigned char. Complete
-// returns only AL 0/1, and the sole kb caller tests that Boolean result.
+// Complete returns only AL 0/1, and the sole kb caller tests that Boolean
+// result.
 VA_AT(h3maped, 0x004036a8, 0x457)
 VA_AT(h3ccmped, 0x004028d0, 0x5f7)
 VA(0x0044cd50, 0x5E8)

@@ -45,8 +45,6 @@ DATA(0x0068290c) const char* CreatureBackgroundNames[10] = {
 DATA(0x00693878)
 static TSplitWindow* g_splitWindow;
 
-// Original DC HasCreatures public QBA_NXZ proves bool; CodeView displays
-// the lowered unsigned-byte primitive.
 VA(0x004496a0, 0x16)
 DC_ADDRESS(0x04dae4, 0x22)
 MAC_ADDRESS(0x056454, 0x94)

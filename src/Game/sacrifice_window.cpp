@@ -1220,9 +1220,7 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
 
 // Inlined in both artifact-batch callbacks. It fills the first empty
 // offering, adds that record's scaled value, and refreshes the corresponding
-// pair of offering widgets. DC's native decoration proves bool (_N) and
-// TArtifactSlot for source:
-// add_artifact@@AAA_NUtype_artifact@@W4TArtifactSlot.
+// pair of offering widgets.
 DC_ADDRESS(0x12681c, 0x88)
 MAC_ADDRESS(0x15a3e0, 0xd4)
 DC_LOC(1289, 14)

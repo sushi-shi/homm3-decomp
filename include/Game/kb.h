@@ -202,10 +202,9 @@ extern unsigned short* mapExtra;
 // takes its y as `0x7c - font->height`, reading font+0x21, i.e.
 // TFontSpec::height at font+0x1c+5.
 class font;
-// DC ?Credits@@3PAPBDA / ?smallFont@@3PAVfont@@A. CreditsWait reads the
-// scrolling text from Credits[0] and its closing line from Credits[1]
-// (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp) and draws the
-// latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).
+// CreditsWait reads the scrolling text from Credits[0] and its closing line
+// from Credits[1] (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp)
+// and draws the latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).
 extern const char* Credits[];
 // The last cell of the run (Calli10R.fnt): army::DrawToBuffer (0x43e140)
 // draws the troop-count box's number with it.
@@ -293,7 +292,6 @@ DATA(0x006973d8) extern char gText[];
 // kb.cpp; kbwin is the only known writer).
 extern unsigned char gbForegroundApp;
 
-// Original IncProgressBar@@YAX_N@Z: the public symbol preserves native bool.
 void IncProgressBar(bool bUpdate);
 void ShowProgressBar();
 void DrawProgressCount();

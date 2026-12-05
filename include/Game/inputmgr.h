@@ -163,7 +163,6 @@ public:
     void ForceMouseMove();
 };
 
-// Retail .bss 0x6994e0 (DC ?gpInputManager@@3PAVinputManager@@A).
 DATA(0x006994e0) extern inputManager* gpInputManager;
 
 // The Windows-message bridges (inputmgr.cpp bodies; kbwin's

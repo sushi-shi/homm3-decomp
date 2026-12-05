@@ -345,7 +345,6 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 // below. The comparison masks each packed group: object_type, the two
 // four-bit offsets together, terrain, river and road together, and
 // diggable. has_grail and visible are deliberately NOT compared.
-// Native DC ??8type_AI_puzzle_tile@@QBA_NABU0@@Z proves const bool return.
 DC_ADDRESS(0x1156bc, 0xc0)
 MAC_ADDRESS(0x147d08, 0x178)
 DC_LOC(319, 8)

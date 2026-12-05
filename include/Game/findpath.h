@@ -91,8 +91,7 @@ SIZE(pathCell, 30);
 // get_danger_cell below is the smallest reader, game::get_cell the
 // nearest relative (it reads the map record's own square Size instead).
 // DECLARATIONS ONLY - game.h owns the DATA claims on the pair, and a second
-// claim on one RVA is a fatal duplicate at delink time. The names are the
-// Dreamcast roster's (`?MAP_WIDTH@@3HA` / `?MAP_HEIGHT@@3HA`).
+// claim on one RVA is a fatal duplicate at delink time.
 extern int MAP_WIDTH;
 extern int MAP_HEIGHT;
 
@@ -183,16 +182,15 @@ public:
     long get_travel_time(const army* current_army, long hex) const;
 
     // findpath.h:242 in the DC roster (ai.obj carries the only out-of-line
-    // copy). Original is_moat@@QBA_NF proves bool and a SHORT parameter;
-    // FindCombatPath does the neighbour's `+/- 1` in 16-bit arithmetic. Its
-    // raw-byte return and the 0/1 setters identify a bool map.
+    // copy). FindCombatPath does the neighbour's `+/- 1` on the short
+    // parameter in 16-bit arithmetic. Its raw-byte return and the 0/1 setters identify a bool map.
     DC_ADDRESS(0x028018, 0xa)
     DC_LOC(242, 2)
     bool is_moat(short index) const { return bIsMoatSlowed[index]; }
 
     // E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
-    // AI_choose_destination. ?limit_was_reached@searchArray@@QBA_NXZ proves
-    // bool; the flag it returns is typed to match (byte-flat).
+    // AI_choose_destination. The flag it returns is bool as well
+    // (byte-flat).
     DC_ADDRESS(0x037e7c, 0x8)
     DC_LOC(247, 2)
     bool limit_was_reached() const { return limit_reached; }

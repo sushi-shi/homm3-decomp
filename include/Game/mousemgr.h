@@ -73,7 +73,7 @@ public:
     int Disable() { return DisableCount; }
 
     // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
-    // helper (the iHideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
+    // helper (the iHideCount test).
     DC_ADDRESS(0x038064, 0xa)
     DC_LOC(221, 2)
     bool IsVis() const { return iHideCount == 0; }
@@ -158,7 +158,6 @@ private:
     void LoadFrame(int new_frame);
 };
 
-// Retail .bss 0x699260 (DC ?gpMouseManager@@3PAVmouseManager@@A).
 DATA(0x00699260) extern mouseManager* gpMouseManager;
 
 // The three DirectDraw surfaces owned and loaded by mousemgr.cpp. The

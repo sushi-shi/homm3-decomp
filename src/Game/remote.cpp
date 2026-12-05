@@ -231,8 +231,8 @@ bool CDPlayHeroes::PollRemote()
 // DC names the network singleton pDPlay; retail's remote/front-end call
 // graph locates the pointer at 0x69d808.
 DATA(0x0069d808) CDPlayHeroes* pDPlay;
-// Original public ?g_lobbyLaunched@@3_NA. Retail oldmain stores the native
-// TestIfLobbyLaunched result directly here; main-menu host handling agrees.
+// Retail oldmain stores the TestIfLobbyLaunched result directly here;
+// main-menu host handling agrees.
 DATA(0x0069d80c) bool g_lobbyLaunched;
 // Dreamcast publishes gcTCPAddress as char[21]; retail's client launch arm
 // passes this exact cell both to the log formatter and InitConnection.
@@ -810,7 +810,6 @@ void CChatManager::playChatSample(sample* preferred)
     }
 }
 
-// DC's UpdateWidget public encodes native bool for killOld.
 VA(0x00553d00, 0xA1)
 DC_ADDRESS(0x11c6bc, 0x5e)
 MAC_ADDRESS(0x211a78, 0xbc)
@@ -1617,7 +1616,6 @@ public:
         return 0;
     }
 
-    // Dreamcast's `_N` return mangling proves bool.
     DC_ADDRESS(0x11fbf0, 0x4c)
     MAC_ADDRESS(0x216110, 0x7c)
     DC_LOC(1798, 8)
@@ -1784,7 +1782,6 @@ DATA(0x00640ca0) static const char cDPLAY_REGISTRY_KEY[] =
 DATA(0x00640cec) static const char g_icdName[] = "Heroes3.icd";
 DATA(0x00640cf8) static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
 
-// DC ?TestIfLobbyLaunched@@YA_NXZ proves the native bool return.
 VA(0x00555920, 0x171)
 DC_ADDRESS(0x11d900, 0xac)
 DC_LOC(1916, 41)

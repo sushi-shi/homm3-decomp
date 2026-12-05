@@ -149,8 +149,7 @@ extern const TArtifactSlotTraits (&akArtifactSlotTraits)[19];
 // DC233 indexes the artifact's bitset18 with operator[]. Complete replaces
 // that inline mask with a slot-class index into bitset19; the primitive
 // survives as the initial mask test in hero::canReplaceArtifactInSlot. The
-// richer hero member also checks displaced/combination artifacts. DC public
-// ?artifactAllowedInSlot@@YA_NW4TArtifact@@W4TArtifactSlot@@@Z proves bool.
+// richer hero member also checks displaced/combination artifacts.
 DC_ADDRESS(0x037d88, 0x2c)
 DC_LOC(229, 5)
 inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)

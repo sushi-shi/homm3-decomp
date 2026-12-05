@@ -625,8 +625,6 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Original public ?UpdateSystemOptions@TSystemOptionsWindow@@QAAX_N@Z
-// proves bool firstUpdate; the lowered CodeView byte is not a byte contract.
 DC_ADDRESS(0x160ce8, 0xa8)
 MAC_ADDRESS(0x1ad0d4, 0x12c)
 DC_LOC(667, 32)

@@ -147,8 +147,7 @@ int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
     return Main(msg);
 }
 
-// Original DC public AddWindow ends PAVheroWindow@@H_N: update is bool,
-// forwarded directly to the virtual window opener.
+// update is forwarded directly to the virtual window opener.
 VA(0x006023b0, 0xE7)
 DC_ADDRESS(0x19aa64, 0x1b0)
 MAC_ADDRESS(0x20d468, 0x154)

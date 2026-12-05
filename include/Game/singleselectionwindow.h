@@ -265,7 +265,6 @@ public:
     CNetPlayerHandlerPlayer* GetPlayerInPos(int pos);
     CNetPlayerHandlerPlayer* GetCompPlayerInPos(int pos);
     CNetPlayerHandlerPlayer* GetPlayer(unsigned long dpid);
-    // Original native publics prove _N returns for these five predicates.
     bool IsFaceTaken(int face, int exclude);
     bool AddNewPlayer(CNetPlayerInfo* pNetPlayer);
     bool PlayerExists(unsigned long dpid);
@@ -810,7 +809,6 @@ public:
     void OnDurationSlider(int newIndex);
     void OnFileMenuSlider(int newIndex);
     void OnNameSlider(int newIndex);
-    // DC publics retain native bool (_N), although lowered CV says UCHAR.
     void UpdateAllyEnemyFlags(bool update);
 
 private:
@@ -822,11 +820,6 @@ public:
     const char* GetMapName(int which);
     const char* GetFileName(int which);
     void DrawBasicMapInfo();
-    // Native DC public names prove _N returns for this network callback
-    // family: OnGameTransmitInitMsg, OnNewSetupInfoMsg, OnNewPlayerMsg,
-    // OnGameHeaderInfoInitMsg, OnGameHeaderInfoMsg, OnSetAsHostMsg,
-    // OnBadVersionMsg, OnMapFileNameMsg and CheckMissingHeaders. Their
-    // primitive 0x20 formal records are lowered bool storage.
     bool OnGameTransmitInitMsg(CNetMsg* pNetMsg);
     void updateRandomMapOptionWidgets();
     void refreshRandomMapOptionWidgets();
@@ -862,7 +855,6 @@ public:
     void UpdateNames();
     bool HighlightFile(char* filename);
     void OnNameClick(int pos);
-    // Native ?IsVersionCompatible@TSingleSelectionWindow@@QAA_NPBD@Z.
     bool IsVersionCompatible(const char* otherVersion);
     // Complete-only random-map helpers at 0x5879a0 and 0x5860e0. Their
     // provisional role names describe the byte-decoded caller contract.
@@ -874,9 +866,9 @@ public:
     void OnDeleteFile();
     bool assignPlayerToOpenHumanSlot(unsigned long dpid);
     bool OnNewPlayerMsg(CNetMsg* pNetMsg);
-    // DC ordinary OnPlayerDroppedMsg, line 6937; QAA_N return.
+    // DC ordinary member, source line 6937.
     bool OnPlayerDroppedMsg(CNetMsg* pNetMsg);
-    // DC ordinary OnNewMapHeaderInfo, source line 6968; QAA_N return.
+    // DC ordinary member, source line 6968.
     bool OnNewMapHeaderInfo(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
     void onGameHeaderInfoInitMsgEx(CNetMsg* netMsg);
@@ -897,7 +889,6 @@ public:
     void OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg,
                                    bool inPopup);
     void OnPingMsg(CNetMsg* pNetMsg);
-    // Native ?OnPingResponseMsg@TSingleSelectionWindow@@QAAXPAVCNetMsg@@_N@Z.
     void OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup);
     void GetHeroFace(int which, CNetPlayerHandlerPlayer* pPlayer);
     void OnSetAGRMsg(CNetMsg* pNetMsg, bool inPopup);
@@ -954,7 +945,6 @@ public:
     // player slots from m_randomMapOptions, redraws, and broadcasts the
     // resulting setup. The role name is provisional.
     void rebuildRandomMapPlayerSetup();
-    // Native ?SendPlayerPositions@TSingleSelectionWindow@@QAA_NK@Z.
     bool SendPlayerPositions(unsigned long dpidTo);
     bool SendSetupInfo(unsigned long dpid);
     bool IsHost();

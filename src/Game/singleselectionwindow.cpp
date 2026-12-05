@@ -1158,10 +1158,10 @@ DATA(0x00641ae8) static const int g_turnDurationMinutes[10] = {
 // Descriptive name from the constructor and the callbacks; original unknown.
 DATA(0x0069fbe8) static TSingleSelectionWindow* g_singleSelectionWindow;
 
-// Dreamcast publishes the notice flag and campaign mode as external globals
-// `?notifyNoSaved@@3_NA` and `?campaignMode@@3_NA`. The one-shot
-// empty-save-list notice: WindowHandler tests and clears it before showing
-// general-text row 686.
+// The one-shot empty-save-list notice: WindowHandler tests and clears it
+// before showing general-text row 686. Dreamcast's notifyNoSaved is bool;
+// Complete keeps a byte, since a bool drops setMapHeaders, WindowHandler and
+// OnSetAsHostMsg from 100% (to 99.98/99.98/99.99%).
 DATA(0x0069fda0) unsigned char notifyNoSaved;
 // The eight-seat table SetHumanSlot consults in network load mode before
 // the plain unassigned fill.
@@ -1196,7 +1196,6 @@ public:
     }
 };
 
-// All three DC publics end in `_N`, the MSVC mangling for bool.
 VA(0x00577a50, 0x30)
 DC_ADDRESS(0x12ff40, 0x62)
 MAC_ADDRESS(0x16e7b4, 0x94)
@@ -1438,7 +1437,6 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayer(unsigned long dpid)
     return NULL;
 }
 
-// Original DC ?IsFaceTaken@CNetPlayerHandler@@QAA_NHH@Z proves bool.
 VA(0x00577d10, 0x5a)
 DC_ADDRESS(0x130828, 0x70)
 MAC_ADDRESS(0x16f168, 0xa4)
@@ -1494,7 +1492,6 @@ int CNetPlayerHandler::GetUnassignedPlayerPos()
 }
 
 // DC1226..1242 records count/i, IsHuman and the optional assigned-seat test.
-// Native GetPlayerCount public: QAAH_N@Z (DC file 0x5681af).
 DC_ADDRESS(0x130968, 0x88)
 MAC_ADDRESS(0x16f298, 0x68)
 DC_LOC(1225, 19)
@@ -6369,7 +6366,6 @@ inline int TSingleSelectionWindow::GetThisPlayerGamePos()
     return m_players.GetGamePos(gsThisNetPlayerInfo.dpid);
 }
 
-// Native UpdatePlayerPositions public: QAAX_N@Z (DC file 0x5cf27f).
 VA(0x00588330, 0x462)
 DC_ADDRESS(0x13f770, 0x602)
 MAC_ADDRESS(0x17fba4, 0x44c)
@@ -7955,7 +7951,6 @@ bool TSingleSelectionWindow::BeginNewGame()
     return true;
 }
 
-// Original public ?IsMultiPlayer@TSingleSelectionWindow@@QAA_NXZ.
 DC_ADDRESS(0x142c9c, 0x22)
 MAC_ADDRESS(0x184098, 0x34)
 DC_LOC(7889, 9)

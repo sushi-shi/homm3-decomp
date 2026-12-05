@@ -486,10 +486,10 @@ LONG g_appWindowStyle;
 DATA(0x00699598)
 RECT g_appWindowRect;
 
+// ShutDown sets its global after testing its private __inside__ latch;
+// AppWndProc and the sound routines also inspect this shared flag in both
+// versions.
 DATA(0x00699608)
-// DC ?bInShutDown@@3_NA at 0x1cbbfc. ShutDown sets its global
-// after testing its private __inside__ latch; AppWndProc and the sound
-// routines also inspect this shared flag in both versions.
 bool bInShutDown;
 
 DATA(0x00699609)

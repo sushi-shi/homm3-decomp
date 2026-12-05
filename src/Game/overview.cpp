@@ -37,8 +37,7 @@
 
 // The names are Dreamcast-attested; every retail address and extent below is
 // independently fixed by SetupNewOverviewType's indexed accesses.
-// Dreamcast publishes fourteen of them as external globals of overview.obj
-// (`?giOverviewTop@@3PAHA`, `?overWin@@3PAVTOverviewWindow@@A`, ...):
+// Dreamcast publishes fourteen of them as external globals of overview.obj:
 // giOverviewItems, overviewBank, iLastDynamicTop, textWidgetTitle,
 // iOverviewItems, overWin, the five *Dynamic arrays, giOverviewType,
 // giOverviewTop and iLastDynamicType. The rest stay file-static.
@@ -883,7 +882,6 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 // The DC name/locals and HoMM2 lineage give
 // the source vocabulary; Complete changes the player fields, slider update,
 // two-message protocol, per-mode title counts, and geometry.
-// Original DC public SetupNewOverviewType@@QAAXH_N@Z proves bool update.
 VA(0x0051e330, 0x33A)
 DC_ADDRESS(0x1069fc, 0x31a)
 MAC_ADDRESS(0x135d54, 0x3d4)
@@ -1373,7 +1371,6 @@ static void show_artifact(hero* currHero,
 // widened four-row id bands, the two hero-army presentations, backpack and
 // equipped-artifact rules, the added experience/mana/specialty cases, the
 // split visiting/garrison town cases, and the summoning-portal recruit pair.
-// Original DC public ProcessIconSelect@@QAAHH_N@Z proves bool rightMouse.
 VA(0x0051ee50, 0xBD0)
 DC_ADDRESS(0x107a90, 0xa10)
 MAC_ADDRESS(0x1370fc, 0xd90)  // exhaustive body/caller identity

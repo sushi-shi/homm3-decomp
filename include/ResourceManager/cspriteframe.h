@@ -77,7 +77,6 @@ public:
     enum { PixelSize = 1 };
 
     CSpriteFrame();
-    // Dreamcast public symbol: ??0CSpriteFrame@@QAA@PBD_N@Z.
     CSpriteFrame(const char* name, bool cropped);
     CSpriteFrame(const char* name, int w, int h, TPixel* data,
                  int csize, TEncodingMethod encoding);
@@ -90,9 +89,6 @@ public:
     void clear();
 
     virtual unsigned int getSize() const;
-    // Original Draw/Draw* and private Clip* publics encode _N for flip,
-    // transparency and alpha flags; repeated bools use mangling backreferences.
-    // Keep that domain through the public wrappers and private implementations.
     void Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
               int dx, int dy, int dw, int dh, int dpitch,
               TPalette16& pal, bool hflip,

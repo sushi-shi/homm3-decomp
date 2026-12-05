@@ -209,9 +209,9 @@ void TCampaignBrief::SetupCurrentTerritory()
     }
 }
 
-// The local player's slot in the selected scenario, DC ?playerSlot@@3HA;
-// retail .bss 0x694dcc. External linkage gives the retained Mac indirect TOC
-// access while VC6 still writes the same retail storage.
+// The local player's slot in the selected scenario, retail .bss 0x694dcc.
+// External linkage gives the retained Mac indirect TOC access while VC6
+// still writes the same retail storage.
 DATA(0x00694dcc)
 int playerSlot;
 
@@ -487,8 +487,6 @@ void TCampaignBrief::updateDifficultyButtons()
 // Complete independently fixes the PC-only campaign preview layout, widget
 // constructors, campaign-header ABI, and every branch below.  The otherwise
 // unused numPreReqs local is retained as a positive source-shape fact.
-// The DC public ??0TCampaignBrief@@QAA@_N0@Z proves two native bools;
-// its lowered unsigned-char parameter records do not override that signature.
 // Older insert(end(), value) experiments changed VC6's inline depth, but
 // did not establish original source spelling. Keep ordinary push_back
 // appends, as in the DC widget-construction sequence.

@@ -446,7 +446,7 @@ void combatManager::CombatMessage(int command)
 }
 
 // The tooltip's callers pass false/true shooting modes, forwarded unchanged
-// to adjust_damage, whose original DC public proves bool.
+// to adjust_damage's bool parameter.
 VA(0x004933d0, 0x27A)
 MAC_ADDRESS(0x0a3d7c, 0x208)
 static std::string get_estimated_damage(const army* currentArmy,
@@ -850,8 +850,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 // an explicit enclosing declaration (VC6's old for-scope lifetime). The
 // underlay and priority walks share one column counter, reinitialized at
 // each loop: DC1205/1207 and 1303/1305/1307 prove both walks but do not name
-// their counters. DrawFrame's DC public symbol ends _N00H00: five native
-// Boolean flags. DC1153 constructs temp_limits with the empty default
+// their counters. DC1153 constructs temp_limits with the empty default
 // constructor, but DC1378/1380 clips and passes the member rectangle
 // directly; the update goes through the const-reference Windows overload.
 VA(0x00494440, 0x7d5)

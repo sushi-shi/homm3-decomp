@@ -218,8 +218,7 @@ DATA(0x00699560) int gbLowMemory = 0;
 // No retail reference. Dreamcast has giHighMemBuffer, gLowPage and
 // gbLowPageGrabbed between gbLowMemory and loadBar; Complete initializes
 // giHighMemBuffer (retail .data 0x67f570 = 5, read by the sound and event
-// code), which leaves these two here, with
-// the types their Dreamcast decorated names give.
+// code), which leaves these two here.
 DATA(0x00699564) void* gLowPage = NULL;
 DATA(0x00699568) int gbLowPageGrabbed = 0;
 // The loading-screen progress bar, kb.obj's own .bss triple right below
@@ -235,8 +234,8 @@ DATA(0x00699570)
 CSprite* progDots = NULL;
 DATA(0x00699574)
 int progressCount = 0;
-// The re-entrancy latch PollSound holds while it runs; DC ?gbInPollSound@@3HA,
-// retail .bss 0x699578, kb.obj's own.
+// The re-entrancy latch PollSound holds while it runs; retail .bss
+// 0x699578, kb.obj's own.
 DATA(0x00699578)
 int gbInPollSound = 0;
 // SetupCDDrive's result is stored by kb.obj's startup path and consumed here
@@ -880,9 +879,8 @@ void LostGame()
 // Complete's front-end keeps these process globals beside the multiplayer
 // setup state. Their declarations live with their owning/domain headers;
 // gbDirectConnect and gbGameInitialized (in the explicit-zero tail above)
-// are only referenced by oldmain in retail, but Dreamcast publishes both
-// (`?gbDirectConnect@@3HA`, `?gbGameInitialized@@3HA`), as it does gcWinText
-// and giSetupGameType.
+// are only referenced by oldmain in retail, but Dreamcast publishes both,
+// as it does gcWinText and giSetupGameType.
 // oldmain's own scenario-summary scratch: the only retail reference to
 // this .bss cell is the sprintf that formats general text row 116 with
 // the finished game's turn number. The extent is NOT proven - nothing
@@ -2950,9 +2948,7 @@ int GetEnemyCount()
 // The member is default-constructed before the subsequent assignment:
 // CPlayerLostMsg's DC netmsg.h:519 calls both base/member ctors, then 520
 // stores loser and 521 copies the condition.
-// Original DC ?DisplayLCWinLoss@@YA_NAAULossConditionStruct@@AAH1_N@Z proves
-// bool return and remoteCheck, while gameWon/gameLost remain int&. DC
-// 3448/3452 and 3491/3493 record separate nested admission tests; both
+// DC 3448/3452 and 3491/3493 record separate nested admission tests; both
 // remote game-over arms are braced (DC 3467/3472, 3519/3524), and DC
 // 3473..3486 and 3528..3538 each hold an empty braced else of the same-team
 // test (zero-length scopes at 0xe3604 and 0xe36c4). CodeView also names

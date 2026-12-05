@@ -8,8 +8,6 @@
 
 // Dreamcast records this exact 12-byte sort key; retail calculate_reserve
 // copies it three dwords at a time and compares the value at +4.
-// The DC decorated comparison publics encode bool (_N), despite their
-// unsigned-byte debug storage records (ai_creature_value.h:29/35).
 struct type_creature_value {
 public:
     TCreatureType type;

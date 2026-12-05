@@ -132,9 +132,7 @@ extern const char* gMineDescriptions[8];
 
 // 0x678288 is the per-mine-type daily yield and its CONTENTS are the
 // proof: 2, 1, 2, 1, 1, 1, 1000 - wood, mercury, ore, sulfur, crystal,
-// gems, gold, HoMM3's published mine rates in resource order. The
-// Dreamcast publishes `?gMineCharacteristics@@3PAHA` and the shape
-// agrees exactly.
+// gems, gold, HoMM3's published mine rates in resource order.
 // 0x6a5e20 is the per-mine-type capture line, indexed by the same type
 // and handed straight to NormalDialog as its text. It has exactly ONE
 // code consumer image-wide. The Dreamcast publishes TWO char** mine
@@ -207,12 +205,11 @@ extern unsigned long giForceSwitchMusic;
 class philAI;
 extern philAI* gpPhilAI;
 
-// Retail .bss 0x6972b8, game.cpp's game-over latch (Dreamcast's
-// `?gbGameOver@@3HA`). Every CheckEndGame caller that then keeps touching
-// the adventure UI reads it right afterwards (36 references, most in kb.obj
-// beside CheckEndGame); advManager::Main tests it twice - once on entry and
-// once after the dispatch - and turns a set latch into the executive's
-// terminate-loop message.
+// Retail .bss 0x6972b8, game.cpp's game-over latch. Every CheckEndGame
+// caller that then keeps touching the adventure UI reads it right afterwards
+// (36 references, most in kb.obj beside CheckEndGame); advManager::Main
+// tests it twice - once on entry and once after the dispatch - and turns a
+// set latch into the executive's terminate-loop message.
 DATA(0x006972b8) extern int gbGameOver;
 
 // giOverviewReturnAction's domain. ONE value is byte-proven - the kingdom-
@@ -641,7 +638,6 @@ public:
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
-    // Original locator publics encode H_N0: index and two Boolean flags.
     void UpdateHeroLocators(int top, bool drawWin, bool update);
     void UpdateTownLocators(int top, bool drawWin, bool update);
     void UpdateHeroLocator(int which, bool drawWinSect, bool update);
@@ -689,8 +685,7 @@ enum EAdventureViewBounds {
 // baseManager::status (+0x34) as its suspend/resume mode.
 class advManager : public baseManager {
 public:
-    // The clip rectangle of the adventure map view (DC public static
-    // ?mapLimits@advManager@@2USLimitData@@B).
+    // The clip rectangle of the adventure map view.
     static const SLimitData mapLimits;
 
     // Dreamcast CodeView's advManager::EBottomViewType. OverrideBottomView
@@ -896,7 +891,6 @@ public:
     void ProcessRadarSelect(const message* msg);
     void ProcessMapSelect(const message& msg, type_point& trigger_point,
                           NewmapCell*& peventCell);
-    // Original EraseObj public ends in _N: the recording latch is bool.
     void EraseObj(NewmapCell* thisCell, type_point point,
                   bool record);
     void OverrideBottomView(EBottomViewType view, int time);
@@ -1060,8 +1054,6 @@ private:
                         type_point point, bool human_player);
     void DoEventBlackBox(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
-    // DC's original GiveBlackBoxReward symbol decorates both its result and
-    // human_player as _N (bool); primitive 0x20 alone is ambiguous.
     bool GiveBlackBoxReward(const char* text, class hero* current_hero,
                             NewmapCell* cell, type_point point,
                             bool human_player, class BlackBoxData* BlackBox);
@@ -1088,9 +1080,7 @@ private:
     // with the advManager in ECX, 1744 B against the DC's 1330 is 1.31 in
     // the SH4->x86 band, and the row sits in the events.obj bracket
     // [0x4ab410..0x4acbb0] that already carries EventSound before it and
-    // adjust_army after it, in DC roster order. DC decorates the original
-    // cText parameter as char*. The retail pointer ABI is unchanged; the
-    // unused parameter and string-literal callers do not prove constness.
+    // adjust_army after it, in DC roster order.
     int CreatureBankEvent(class hero* who, NewmapCell* cell,
                           char* cText, type_point point,
                           unsigned char human_player);
@@ -1289,7 +1279,6 @@ public:
     // Dreamcast declares CheckAdvObjCellRow here and never calls it; no native image has a
     // body.
     bool CheckAdvObjCellRow(int, int, int, int, int, int);
-    // Original CompleteDraw publics encode _N for these draw latches.
     void CompleteDraw(int start_x, int start_y, int z,
                       bool bForceDraw,
                       bool bUpdateBottomView);
@@ -1374,7 +1363,6 @@ public:
     void Disguise(TSkillMastery level);
     void WaterWalk(TSkillMastery level);
     void TownGate(TSkillMastery level);
-    // Original TeleportTo public ends in _N33: three bool latches.
     void TeleportTo(hero* who, type_point destination, const char* sample_name,
                     bool bIsRemoteMove, bool draw_changes,
                     bool is_replay);
@@ -1508,7 +1496,7 @@ inline int GetMapExtra(type_point point)
     return ::GetMapExtra(point.x, point.y, point.z);
 }
 
-// Retail .bss 0x699268 (DC ?gpAdvManager@@3PAVadvManager@@A).
+// Retail .bss 0x699268.
 DATA(0x00699268)
 extern advManager* gpAdvManager;
 extern int gbThisNetGotAdventureControl;
@@ -1532,8 +1520,8 @@ void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
                        const char* separator, unsigned char showFullList);
 
 // --- globals ---
-// Dreamcast public ?giHighMemBuffer@@3HA; retail TrimLoopingSounds fixes the
-// dword at 0x67f570 through its divide-by-100 adjustment.
+// Retail TrimLoopingSounds fixes the dword at 0x67f570 through its
+// divide-by-100 adjustment.
 extern int giHighMemBuffer;
 
 #endif  /* HOMM3_ADVMGR_H */

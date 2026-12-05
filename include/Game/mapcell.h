@@ -1354,8 +1354,7 @@ inline NewmapCell* NewfullMap::cell(type_point point)
     return zCell(point.x, point.y, point.z);
 }
 
-// DC public decoration `?PlayerKnowsCell@ExtraInfoUnion@@QBA_NF@Z`. The
-// visited-player mask is eight bits at +5.
+// The visited-player mask is eight bits at +5.
 VA(0x00529690, 0x33)  // hd-crossbuild + anchor-callee x3
 DC_ADDRESS(0x01fa40, 0x40)
 DC_LOC(914, 7)
@@ -1405,11 +1404,9 @@ inline bool ExtraInfoUnion::IsDefendedArtifact() const
 // DC MapCell.h:959/964. Dreamcast has no campfire arm: its bodies shift
 // and mask extraInfo (`shlr2; shlr2; exts.w` and `and #15`), and
 // advManager::DoEventCampfire (0x4a1120) reads the same unsigned four-bit
-// resource (`and eax,0xf`) and the short-truncated count above it (`shr
-// ecx,4 / movsx edi,cx`). The DC public
-// ?GetCampfireResource@ExtraInfoUnion@@QBA?AW4EGameResource@@XZ returns the
-// enum; its conversion is what takes DoEventCampfire past the /Ob2 save
-// cliff.
+// resource (`and eax,0xf`) and the short-truncated count above it (`shr ecx,4
+// / movsx edi,cx`). GetCampfireResource's enum conversion is what takes
+// DoEventCampfire past the /Ob2 save cliff.
 DC_ADDRESS(0x09c7b4, 0xa)
 DC_LOC(959, 2)
 inline short ExtraInfoUnion::GetCampfireSize() const { return static_cast<short>(extraInfo >> 4); }
@@ -1432,15 +1429,13 @@ DC_ADDRESS(0x09c7c8, 0xc)
 DC_LOC(974, 2)
 inline short ExtraInfoUnion::get_custom_index() const { return monster_info.index; }
 
-// Original public ?GetItemId@ExtraInfoUnion@@QBAFXZ returns short. The
-// short result is what narrows retail's id loads to a byte in DoEventSkeleton
-// (0x4a55e1), aiValueOfEvent (0x528723) and QuickInfo's garden; an int
+// The short result is what narrows retail's id loads to a byte in
+// DoEventSkeleton (0x4a55e1), aiValueOfEvent (0x528723) and QuickInfo's garden; an int
 // result loses DoEventSkeleton's exact match.
 DC_ADDRESS(0x01fa80, 0x12)
 DC_LOC(979, 3)
 inline short ExtraInfoUnion::GetItemId() const { return item_id.id; }
 
-// Dreamcast ?SetLeanTo@ExtraInfoUnion@@QAAXFFW4EGameResource@@@Z.
 DC_ADDRESS(0x09c7d4, 0x32)
 DC_LOC(985, 4)
 inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource resource)
@@ -1451,8 +1446,7 @@ inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource reso
 }
 
 // The lean-to trio, all three DC-published (MapCell.h:985/992/997).
-// GetLeanToAmount is decorated `short`; GetLeanToResource is decorated
-// EGameResource, and the field stays an unsigned bitfield (an enum bitfield
+// GetLeanToResource's field stays an unsigned bitfield (an enum bitfield
 // sign-extends under VC6) with the accessor converting it. The id has no DC
 // accessor and is read off the arm directly.
 DC_ADDRESS(0x09c808, 0xc)
@@ -1466,9 +1460,7 @@ inline EGameResource ExtraInfoUnion::GetLeanToResource() const
     return EGameResource(lean_to_info.resource);
 }
 
-// Original DC publics MagicSpringIsFull@ExtraInfoUnion@@QBA_NXZ and
-// FillMagicSpring@ExtraInfoUnion@@QAAX_N@Z prove the Boolean interfaces.
-// MapCell.h:1002/1007 reads or assigns the single full bit.
+// MapCell.h:1002/1007 reads or assigns the magic spring's single full bit.
 DC_ADDRESS(0x09c820, 0xa)
 DC_LOC(1002, 2)
 inline bool ExtraInfoUnion::MagicSpringIsFull() const { return magic_spring_info.full; }
@@ -1487,7 +1479,6 @@ inline void ExtraInfoUnion::FillGarden(enum EGameResource resource)
     mystic_garden_info.full = 1;
 }
 
-// Original DC public GardenIsFull@ExtraInfoUnion@@QBA_NXZ proves bool.
 DC_ADDRESS(0x09c840, 0xa)
 DC_LOC(1018, 2)
 inline bool ExtraInfoUnion::GardenIsFull() const { return mystic_garden_info.full; }
@@ -1513,8 +1504,6 @@ DC_ADDRESS(0x09c858, 0xc)
 DC_LOC(1035, 2)
 inline void ExtraInfoUnion::SetGardenEmpty() { mystic_garden_info.full = 0; }
 
-// Original SetMagicSpring, MapCell.h:1040..1043. The native public
-// ?SetMagicSpring@ExtraInfoUnion@@QAAXF_N@Z proves the Boolean flag.
 DC_ADDRESS(0x0bca04, 0x48)
 DC_LOC(1040, 4)
 inline void ExtraInfoUnion::SetMagicSpring(short id, bool full)
@@ -1585,15 +1574,13 @@ inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primar
     scholar_info.spell = spell;
 }
 
-// The corpse's four MapCell.h accessors, named and decorated by the
-// Dreamcast line table over DoEventSkeleton (dc 0x95650):
-// SkeletonHasTreasure is `_N`, GetItemId and GetSkeletonArtifact are
-// both `F` (short) and SetSkeleton is `void (short, bool, short)` -
-// MapCell.h:1104.
-// GetSkeletonArtifact is spelled `int`: the sign-extended ten-bit field goes
-// straight into the artifact record. SetSkeleton's id parameter is int-wide
-// where the Dreamcast's is `F`: short getter, int setter parameter (the
-// merge order of the three folded stores needs it).
+// The corpse's four MapCell.h accessors, named by the Dreamcast line table
+// over DoEventSkeleton (dc 0x95650) - MapCell.h:1104.
+// GetSkeletonArtifact is spelled `int` where the Dreamcast's is short: the
+// sign-extended ten-bit field goes straight into the artifact record.
+// SetSkeleton's id parameter is int-wide where the Dreamcast's is short:
+// short getter, int setter parameter (the merge order of the three folded
+// stores needs it).
 DC_ADDRESS(0x09c8c8, 0xe)
 DC_LOC(1092, 2)
 inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.has_treasure; }
@@ -1624,8 +1611,8 @@ inline TArtifact ExtraInfoUnion::GetSeaChestArtifact() const
     return TArtifact(sea_chest_info.artifact);
 }
 
-// Original public GetShrineSpell returns the SpellID enum (W4SpellID),
-// represented here by ESpellId rather than the legacy integer alias.
+// Dreamcast returns the SpellID enum; ESpellId stands in for it here
+// because SpellID is the legacy integer alias.
 DC_ADDRESS(0x01fa94, 0x14)
 DC_LOC(1121, 3)
 inline ESpellId ExtraInfoUnion::GetShrineSpell() const
@@ -1650,8 +1637,6 @@ DC_ADDRESS(0x09c948, 0x8)
 DC_LOC(1136, 2)
 inline bool ExtraInfoUnion::TreasureIsArtifact() const { return treasure_info.is_artifact; }
 
-// Original public ?GetTreePrice@ExtraInfoUnion@@QBA?AW4WiseTreePrices@@XZ
-// fixes the enum result used by the event and AI consumers.
 DC_ADDRESS(0x01faa8, 0x12)
 DC_LOC(1141, 3)
 inline WiseTreePrices ExtraInfoUnion::GetTreePrice() const
@@ -1685,12 +1670,8 @@ DC_ADDRESS(0x09c97c, 0xa)
 DC_LOC(1166, 2)
 inline bool ExtraInfoUnion::WagonHasArtifact() const { return wagon_info.has_artifact; }
 
-// The wagon's six MapCell.h accessors, all six named and decorated by
-// the Dreamcast line table over DoEventWagon (dc 0x96784):
-// WagonIsFull and WagonHasArtifact are `_N` - bool, not the unsigned
-// char the tomb's twin returns - GetWagonArtifact is `?AW4TArtifact`,
-// GetWagonResource `?AW4EGameResource`, GetWagonAmount `F` (short) and
-// EmptyWagon `void ()`. GetWagonArtifact returns its DC TArtifact.
+// The wagon's six MapCell.h accessors, all six named by the Dreamcast line
+// table over DoEventWagon (dc 0x96784).
 DC_ADDRESS(0x09c988, 0xe)
 DC_LOC(1171, 2)
 inline bool ExtraInfoUnion::WagonIsFull() const { return wagon_info.full; }
@@ -1712,8 +1693,7 @@ inline void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
 }
 
 // DC MapCell.h:1186..1189 assigns artifact, full, has_artifact, visited_bits
-// as four named stores. Original public
-// ?SetWagon@ExtraInfoUnion@@QAAXW4TArtifact@@@Z fixes the domain.
+// as four named stores.
 VA(0x004c2390, 0x21)
 DC_ADDRESS(0x0bcb3c, 0x58)
 DC_LOC(1185, 6)
@@ -1754,11 +1734,6 @@ inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
 // The five MapCell.h accessors the two mill handlers inline. The wheel's
 // *500 lives inside get_wheel_gold (hence the short truncation of the
 // product), and set_windmill writes both fields.
-//
-// The Dreamcast publishes all five with their signatures - get_wheel_gold
-// and get_windmill_amount return `short` (?...@@QBAFXZ),
-// get_windmill_resource returns EGameResource, and both setters take
-// the same pair.
 DC_ADDRESS(0x01fabc, 0x1a)
 DC_LOC(1220, 3)
 inline short ExtraInfoUnion::get_wheel_gold() const { return water_wheel_info.amount * 500; }

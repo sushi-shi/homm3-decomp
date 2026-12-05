@@ -66,8 +66,8 @@ enum ESacrificeArtifactSlotFrame {
 // text/right-click pairs from 0x6a6638 through 0x6a66d7.
 extern THelpText gSacrificeWindowHelp[SACRIFICE_HELP_COUNT];
 
-// DC public ?gTransformerWindowHelp@@3PAUTHelpText@@A supplies the name;
-// Complete references the three text/right-click pairs at 0x6a77d0..e7.
+// Dreamcast's public gTransformerWindowHelp supplies the name; Complete
+// references the three text/right-click pairs at 0x6a77d0..e7.
 enum ETransformerWindowHelp {
     TRANSFORMER_HELP_ALL_CREATURES = 0,
     TRANSFORMER_HELP_SACRIFICE = 1,

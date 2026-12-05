@@ -46,11 +46,8 @@ public:
         y = new_y;
         z = new_z;
     }
-    // DC S_PUB32 ?is_valid@type_point@@QBA_NXZ proves a const bool member.
     bool is_valid() const;
 
-    // Dreamcast S_PUB32 is ??8type_point@@QBA_NABU0@@Z: bool return,
-    // const member, const-reference operand.
     VA(0x0042ec20, 0x45)  // exact body + sole caller
     DC_ADDRESS(0x01ee20, 0x7a)
     DC_LOC(110, 3)
@@ -143,8 +140,6 @@ public:
             && iMaxY >= check_limits.iMinY;
     }
 
-    // Its native DC public
-    // ?Contains@SLimitData@@QBA_NHH@Z proves the bool result.
     DC_ADDRESS(0x0639ec, 0x2a)
     DC_LOC(293, 3)
     bool Contains(int x, int y) const
@@ -222,9 +217,6 @@ SIZE(CNetPlayerInfo, 32);
 
 // GameTime has header-inline helpers in struct.h (DC lines 411-438);
 // Get, DelayTil and Delay remain ordinary definitions in kbwin.cpp.
-// The public names use @@YA (namespace functions), and their NB11 records
-// are LF_PROCEDURE; static class members in the same corpus use @@SA and
-// member-function records. GameTime has no object type or instance users.
 namespace GameTime {
     unsigned long Get();             // 0x4f82e0
     void DelayTil(unsigned long time);  // 0x4f82f0
@@ -248,9 +240,7 @@ namespace GameTime {
         return Elapsed(Get(), time);
     }
 
-    // DC public ?IsPast@GameTime@@YA_NK@Z proves native bool although
-    // NB11 lowers its return record to T_UCHAR. DC struct.h:420 calls
-    // ElapsedSince then tests the sign.
+    // DC struct.h:420 calls ElapsedSince then tests the sign.
     DC_ADDRESS(0x01ef04, 0x24)
     DC_LOC(419, 3)
     inline bool IsPast(unsigned long time)

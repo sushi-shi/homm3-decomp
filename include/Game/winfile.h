@@ -52,9 +52,6 @@ public:
     File();
     ~File();
 
-    // Native publics encode bool (_N), not unsigned char (E); for example
-    // ?Close@File@@UAA_NXZ and ?Open@File@@UAA_NPBDW4FileMode@@@Z.
-    // Preserve their original spelling as well as their result type.
     // Defined inline in winfile.cpp: no retail body, it survives only
     // inlined into Delete and Open as `access(sFilename, 0) == 0`.
     static bool Exists(const char* sFilename);
@@ -110,7 +107,6 @@ class CFindFile {
 public:
     CFindFile();                              // dc 0x198748
     ~CFindFile();                             // dc 0x198768
-    // Native FindFile/FindNext and Is* publics all encode bool (_N).
     bool FindFile(const char* fileName);  // dc 0x198778
     bool FindNext();                 // dc 0x19877c
     void Close();                             // dc 0x198798

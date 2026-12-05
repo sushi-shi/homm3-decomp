@@ -74,14 +74,13 @@ protected:
     double resource_value[NUM_RESOURCES];
 
 public:
-    // DC ai_player.h:278 (dc 0x37df8, ?...@@QBANW4EGameResource@@@Z);
-    // inlined into type_income_artifact::get_value, whose by-value double
-    // return temp at [ebp-8] is what the retail bytes home under /Op.
     long get_resource_value(int* const resources) const;
 
     void buy_creatures(hero* current_hero, town* current_town);  // 0x42ba60
     void buy_mage_guild(hero* current_hero, town* current_town);  // 0x42beb0
 
+    // Inlined into type_income_artifact::get_value, whose by-value double
+    // return temp at [ebp-8] is what the retail bytes home under /Op.
     DC_ADDRESS(0x037df8, 0xe)
     DC_LOC(278, 2)
     double get_resource_value(enum EGameResource resource) const
@@ -116,8 +115,7 @@ protected:
     // DC LF_ONEMETHOD protected; retail 0x42ae00 (the per-town pricing
     // pass purchase_buildings drives).
     bool purchase_building(bool* prohibited_creatures);
-    // DC ?purchase_buildings@type_AI_player@@IAAXXZ: ordinary protected
-    // helper; the prohibited-creature array belongs to its body.
+    // Ordinary protected helper; the prohibited-creature array belongs to its body.
     void purchase_buildings();
     DATA(0x006604fc) static float attack_human_bonus;
     DATA(0x006604f8) static float attack_computer_bonus;
@@ -224,8 +222,6 @@ public:
                             const long* const newFunds,
                             unsigned char newHasAngelicAlliance);
 
-    // Original DC ?set_subtract_mode@type_AI_creature_purchaser@@QAAX_N@Z
-    // proves the bool argument independently of the lowered byte record.
     DC_ADDRESS(0x037e20, 0x6)
     DC_LOC(313, 2)
     void set_subtract_mode(bool arg) { subtract_cost_mode = arg; }

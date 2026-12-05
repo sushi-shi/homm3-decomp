@@ -11,7 +11,7 @@
 #include "quest.h"
 #include "seerrewardtype.h"
 
-// E:\gamedcs\seerhut.cpp:50; native ?InitializeSeerHutText@@YA_NXZ.
+// E:\gamedcs\seerhut.cpp:50.
 bool InitializeSeerHutText();
 
 class hero;
@@ -180,8 +180,6 @@ public:
     std::string getQuickInfoText(int player) const;
     std::string getSeerLogText();
 
-    // Native DC ?QuestActiveforPlayer@TSeerHut@@QBA_NE@Z proves a const
-    // bool-returning predicate with a byte argument (SeerHut.h:112).
     // Complete adds the live quest and quest-log text tests; both consumers
     // reload the quest after the visit test because the virtual text access
     // can change the hut.
@@ -196,7 +194,6 @@ public:
             && m_quest;
     }
 
-    // Native DC ?PlayerHasInfo@TSeerHut@@QBA_NE@Z proves bool return.
     DC_ADDRESS(0x02021c, 0x26)
     DC_LOC(117, 3)
     bool PlayerHasInfo(const unsigned char playerNum) const

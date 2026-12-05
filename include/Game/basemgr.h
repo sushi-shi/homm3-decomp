@@ -31,7 +31,7 @@ public:
     baseManager();
     virtual int Open(int) = 0;         // slot 0
     virtual void Close() = 0;          // slot 1
-    virtual int Main(message& msg) = 0;  // slot 2, DC ?Main@...@@UAAHAAUmessage@@@Z
+    virtual int Main(message& msg) = 0;  // slot 2
 
     DC_ADDRESS(0x15efd0, 0x4)
     DC_LOC(41, 1)  // DC stub

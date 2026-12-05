@@ -135,10 +135,6 @@ public:
     virtual void Draw() const {}
 };
 
-// Original DC publics use _N for the base and derived constructor flags and
-// every CreateWin result (for example ??0CSingleSelPopup@@QAA@H_N@Z and
-// ?CreateWin@CTownDlg@@QAA_NPAVCSprite@@HW4TTownType@@@Z). The stored
-// game-mode byte has no independent bool declaration evidence.
 // The four dialogs. Each ctor pushes 0x12 through TDialogBox, stores its own
 // vtable and the gameMode byte (the inlined CSingleSelPopup ctor). None adds
 // storage except CTeamAlignmentDlg (its team table below).

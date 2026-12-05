@@ -32,9 +32,8 @@ enum TSkillMastery {
     kNumMasteries = 4
 };
 
-// The hero-specialty record. DC public
-// ?akHeroSpecificAbilities@@3AAY0IA@$$CBUTHeroSpecificAbility@@A - a
-// REFERENCE to const THeroSpecificAbility[128], which is exactly how
+// The hero-specialty record. akHeroSpecificAbilities is a REFERENCE to
+// const THeroSpecificAbility[128], which is exactly how
 // retail addresses it: `mov edx,[0x679c80]` loads the storage cell and
 // then indexes it (the akHeroTraits reference-global precedent).
 // The 40-byte stride is byte-proven by the five factor getters'

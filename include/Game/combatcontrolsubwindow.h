@@ -45,9 +45,7 @@ public:
                            const char* background_sprite_name);
     virtual ~type_combat_sub_window();
     // Slots 1 and 2 inherit the image-wide empty-body folds at 0x485d80
-    // (`ret 4`) and 0x5bc7e0 (`ret 8`). The Dreamcast decorated publics
-    // independently preserve the same PBD/JJ arguments; only the generated
-    // prototype comments below lost them.
+    // (`ret 4`) and 0x5bc7e0 (`ret 8`).
     virtual void set_rollover(const char* newText);
     virtual void set_rollover_buttons(long first, long second);
     virtual void DisableAllButtons();

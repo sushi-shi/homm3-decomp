@@ -47,16 +47,15 @@ static const int COMBAT_ACTION_CATAPULT_SHOOT = 9;
 static const int COMBAT_ACTION_FIRST_AID_TENT_CURE = 11;
 
 // Dreamcast CodeView names this private nullary member and its two static
-// TWallTargetId arrays; Complete adds the fourth tower target. Original
-// automate_catapult@@AAA_NXZ proves bool. The first scan rejects a siege
-// with no live target. Trained Ballistics then aims at the keep when the
-// action is automatic; otherwise a basic catapult chooses a random weakest
-// wall, while the remaining cases prefer surviving towers. Every successful
-// arm writes the catapult order and its target combat hex. Manual
-// positive-skill control is rejected first, then the keep is tested
+// TWallTargetId arrays; Complete adds the fourth tower target. The first scan
+// rejects a siege with no live target. Trained Ballistics then aims at the
+// keep when the action is automatic; otherwise a basic catapult chooses a
+// random weakest wall, while the remaining cases prefer surviving towers.
+// Every successful arm writes the catapult order and its target combat hex.
+// Manual positive-skill control is rejected first, then the keep is tested
 // independently through valid_wall_target(eTargetGate); one index is reused
-// across the wall-array scans. DC 179..181 stores the order directly
-// (action, grid index, then extra).
+// across the wall-array scans. DC 179..181 stores the order directly (action,
+// grid index, then extra).
 VA(0x00473c00, 0x29F)
 DC_ADDRESS(0x06af98, 0x194)
 MAC_ADDRESS(0x081d04, 0x3f8)  // anchor-callee: Main's only automate callee w/ Random discriminator + order-map
@@ -159,7 +158,6 @@ issueCatapultOrder:
     return true;
 }
 
-// Original automate_first_aid_tent@@AAA_NXZ proves bool.
 // The DC signature and sole local identify the
 // current-stack scan. The final two stores follow DC's separate statement
 // groups: store the target grid first, then clear giNextActionExtra. The
@@ -371,16 +369,14 @@ process_action:
     return result;
 }
 
-// Build twelve legal approach records around
-// the target hex. Keep the canonical CanFit, IsMoat, OffsetToFront and swap
-// calls. DC562's ?swap@std@@YAXAA_N0@Z public proves bool validity flags
-// despite their lowered CodeView byte records. DC517/539 assign each flag
-// from one && expression; DC566..569 choose targetGroup with if/else;
-// DC573-578 clears one flag before DC580's final writes (Mac 0x82bac..0x82be0
-// agrees). The turn test is not army::NeedToTurn: DC, Mac and retail all
-// inline (m_facing == 0) == (targetIndex <= 2) with no direction < 6 guard,
-// while NeedToTurn's own DC body keeps the guard and >= 3/inequality form.
-// DC reuses attack_angle's register and retail its slot for the final
+// Build twelve legal approach records around the target hex. Keep the
+// canonical CanFit, IsMoat, OffsetToFront and swap calls. DC517/539 assign
+// each validity flag from one && expression; DC566..569 choose targetGroup
+// with if/else; DC573-578 clears one flag before DC580's final writes (Mac
+// 0x82bac..0x82be0 agrees). The turn test is not army::NeedToTurn: DC, Mac and
+// retail all inline (m_facing == 0) == (targetIndex <= 2) with no direction <
+// 6 guard, while NeedToTurn's own DC body keeps the guard and >= 3/inequality
+// form. DC reuses attack_angle's register and retail its slot for the final
 // nearest-direction loop, so that loop indexes by attackAngle (91.37 -> 100).
 VA(0x00474690, 0x36B)
 DC_ADDRESS(0x06b66c, 0x410)
@@ -652,7 +648,6 @@ unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
 
 // Mac retains this wrapper at all thirteen command/drawing call sites. The
 // current-army argument is named.
-// Original is_computer_action@@AAA_NXZ proves a private bool predicate.
 VA(0x00474ba0, 0x4A)
 DC_ADDRESS(0x06bebc, 0x1b4)
 MAC_ADDRESS(0x082ebc, 0x64)  // anchor-callee IsQuickCombat + current-army forwarding
@@ -2386,9 +2381,7 @@ void combatManager::process_first_aid(army* current_army)
 // timer/selector calls and the text-resource getters stay; DC3653's max is
 // the library's reference selector (std::max). DC3625's extra FullUpdate in
 // the surrender-error arm is absent in Complete, and TestRaiseDoor is
-// called here. Original DC public
-// ?ProcessNextAction@combatManager@@QAAHAAUmessage@@_N@Z proves bool
-// automaticTurn.
+// called here.
 VA(0x00478d80, 0x1054)
 DC_ADDRESS(0x06f984, 0x82a)
 MAC_ADDRESS(0x0871d0, 0xb3c)  // anchor-callee exhaustive + single-fn gap

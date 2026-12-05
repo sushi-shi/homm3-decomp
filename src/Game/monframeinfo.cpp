@@ -21,8 +21,7 @@ static void InitializeCreatureAnimationTraits(int id,
 DATA(0x006998e0)
 static SMonFrameInfo g_monFrameInfoTable[150];
 
-// Dreamcast public ?gMonFrameInfo@@3AAY0HK@$$CBUSMonFrameInfo@@A - the
-// const-reference view the rest of the game reads. Retail keeps it as
+// The const-reference view the rest of the game reads. Retail keeps it as
 // the .data cell 0x67ff24 -> 0x6998e0, directly before this TU's
 // "cranim.txt" literal (monframeinfo.obj's whole .data contribution).
 // The DC bound is 122 (RoE-era roster); retail's extent proves 150.

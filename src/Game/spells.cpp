@@ -336,11 +336,9 @@ static int updateSpellTargetFromMouse()
 // DC 201..212 and 217..228 records explicit dialog/action if/else scope
 // pairs for Land Mine and Earthquake. Complete Mac 0x18f8dc..0x18f9a4 keeps
 // both action alternatives.
-// Original ?InitiateSpell@combatManager@@QAAXW4SpellID@@@Z proves
-// the canonical spell enum; Complete adds the integer creature selector.
-// Focused VC6 enum restoration preserves all 2784 emitted section bytes.
-// The finder still expands here while retail and Mac retain it; the enum
-// fact fixes the interface without resolving that ordinary-helper boundary.
+// Complete adds the integer creature selector to the Dreamcast interface.
+// The finder still expands here while retail and Mac retain it; that
+// ordinary-helper boundary is unresolved.
 VA(0x0059ec50, 0xAA8)
 DC_ADDRESS(0x14ecbc, 0x85e)
 MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
@@ -657,8 +655,7 @@ static int updateSpellTarget(long hex)
     return result;
 }
 
-// Original check_landmine public QAA_NJPAVarmy@@_N proves result and
-// walking flag; Complete forwards that flag from the bool obstacle worker.
+// Complete forwards the walking flag from the bool obstacle worker.
 VA(0x0059fb40, 0x182)
 DC_ADDRESS(0x14f51c, 0x18e)
 MAC_ADDRESS(0x190164, 0x1f4)
@@ -711,8 +708,6 @@ bool combatManager::check_landmine(long hex, army* current_army,
     return true;
 }
 
-// Original check_fire_wall public QAA_NJPAVarmy@@_N proves both
-// boolean domains, matching the landmine predicate in the same chain.
 VA(0x0059fcd0, 0x10E)
 DC_ADDRESS(0x14f6ac, 0x12e)
 MAC_ADDRESS(0x190358, 0x170)
@@ -946,8 +941,6 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // retail +0x4e2 corroborates the byte lifetime with `setle al; test al`.
     // Keeping the expression fused into this `if` makes VC6 branch directly
     // and pulls the expanded failure helper in front of the spell switch.
-    // SpellCastWorks' public _N contract supports the bool result/redirect
-    // locals.
     bool spellWorks;
     if (isMonsterSpell == SPELL_CASTER_CREATURE || !target)
         spellWorks = true;
@@ -1846,8 +1839,6 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
 // The four `return msg;` sites are each one basic_string(const char*)
 // construction.
-// Original DC public at file 0x5d8827 proves the private SpellID enum formal;
-// DisplayFailureReason's public at 0x5b8e63 carries the same enum domain.
 VA(0x005a2880, 0x3D5)
 DC_ADDRESS(0x151b44, 0x310)
 MAC_ADDRESS(0x192f34, 0x304)
@@ -2313,8 +2304,7 @@ static int HandleGetTeleportDestination(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Original DC public ?find_spell_target@combatManager@@AAAPAVarmy@@W4SpellID@@JJ_N1@Z
-// proves the private enum parameter; Complete creatureSpell remains long.
+// Dreamcast types creatureSpell bool; Complete keeps it long.
 // DC 2614..2618 has Sacrifice's explicit two arms, then Resurrection
 // (2621), Animate Dead (2625), and the default GetArmy (2629); every arm's
 // result goes through one named result with a final return. The named
@@ -2375,9 +2365,6 @@ army* combatManager::find_spell_target(ESpellId spell, long side, long hex,
 // test. The cell pointer is named above the guards because retail
 // computes &cell[hex] before the range and column tests. Mac retains
 // find_spell_target, ValidSpellTargetArmy and GetSpellWallHex in this order.
-// The original ValidSpellTarget/HasValidSpellTarget DC publics encode
-// W4SpellID@@ and int index/side (H), unlike find_spell_target's long
-// side/hex (JJ); the bool result and firstTarget are native.
 // Rejected: `2 + (mastery > eMasteryBasic)` for the Fire Wall count
 // (99.74%, setg for setge). Before the function was exact, Mac's
 // zero-or-one normalization as a nested `return callee(...) != 0` or as a
@@ -3831,9 +3818,6 @@ void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell
 // `frames = sprite ? sprite->GetNumFrames(0) : 0` merges the null test
 // into GetNumFrames' own zero returns (rejected, 91.54%).
 
-// Original DC ?ShowMassSpell@combatManager@@QAAXAAY11BE@_NH_N@Z
-// proves bool [2][20] and bool showWince; CodeView's byte primitive is their
-// lowered encoding. All callers pass ArmyEffected, preserving its bool domain.
 // DC records iMaxFrames in procedure scope, outside the animation block.
 // Its assignment follows LoadSpellEffect; it is not initialized on entry.
 // Complete uses a dword death latch before clearing the vanish state.
@@ -4200,8 +4184,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 // its last frame for as long as the death sequence lasts, and the stack
 // drops to cs_wait once the (possibly longer) effect sprite outlives it.
 
-// Dreamcast attributes the name lookup to army::GetName. Original DC
-// ?Resurrect@combatManager@@QAAXPAVarmy@@J_N@Z proves bool temporary.
+// Dreamcast attributes the name lookup to army::GetName.
 VA(0x005a7560, 0x32F)
 DC_ADDRESS(0x156840, 0x228)
 MAC_ADDRESS(0x1986ec, 0x3b4)  // order-map+arity
@@ -4278,8 +4261,7 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
 }
 
 // Dreamcast's helper boundary and nine-statement body are preserved here;
-// inlined into CastSpell. The original DC public encodes W4SpellID and
-// W4TSkillMastery.
+// inlined into CastSpell.
 DC_ADDRESS(0x156a68, 0x84)
 MAC_ADDRESS(0x198aa0, 0xd8)
 DC_LOC(4984, 22)

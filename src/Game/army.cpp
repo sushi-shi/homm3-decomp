@@ -1393,7 +1393,6 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
 // in the target's iPostPowSpellToCast for the post-animation pow to
 // apply. Returns 1 only for the three incapacitators - blind, stone,
 // paralyze - which is what suppresses the retaliation.
-// Original public ?check_special_attack@army@@QAA_NPAV1@@Z proves bool.
 // The dendroid arm is two add_item calls, the first one guarded: an
 // already-bound target returns without re-raising the pending spell or the
 // mirror link.
@@ -1738,10 +1737,9 @@ void army::markForEffect()
 // Mac 0x4d3e8 expands the same owning-side accessor for this stack as for
 // the target and the stack behind it.
 //
-// Original public ?do_attack@army@@AAA_NPAV1@H@Z proves this overload is
-// private and returns bool. The direction overload is the public entry;
-// all calls to the single-swing helper remain inside army. Mac forwards
-// CheckSpecialAttack's byte result, replacing it with true for fresh blind.
+// The direction overload is the public entry; all calls to the single-swing
+// helper remain inside army. Mac forwards CheckSpecialAttack's byte result,
+// replacing it with true for fresh blind.
 // Mac 0x4d3e8, 0x4d488 and 0x4d4e4 load the same full-width side
 // returned by get_owning_side at each marking site. Residual: the EDI/EBX
 // reload order after the hydra call.
@@ -1936,8 +1934,7 @@ void army::do_attack(int direction)
 
 // The arrow-tower guard in front of the combat manager's landmine /
 // fire-wall worker (0x46a570). Two things worth recording.
-// Original ?check_obstacle_attacks@army@@QAA_N_N@Z proves both
-// boolean domains; Complete delegates the older inline operation.
+// Complete delegates the older inline operation.
 VA(0x00441f70, 0x26)
 DC_ADDRESS(0x047270, 0x84)
 MAC_ADDRESS(0x04dc2c, 0x44)
@@ -2076,8 +2073,6 @@ inline void army::CheckLuck()
     }
 }
 
-// Original DC ?get_adjusted_attack@army@@QBAJPBV1@_N@Z proves bool
-// rangedAttack, matching the predicate parameter used by the modifier leaf.
 VA(0x00442410, 0x13B)
 DC_ADDRESS(0x047690, 0x128)
 MAC_ADDRESS(0x04e174, 0x160)
@@ -2111,8 +2106,7 @@ long army::get_adjusted_attack(const army* enemy,
 }
 
 // DC2624/2626 separates the adjusted call from the base-skill subtraction.
-// Original DC ?get_attack_modifier@army@@QBAJPBV1@_N@Z proves the same
-// bool contract as get_adjusted_attack; preserve the call and named result.
+// Preserve the call and named result.
 VA(0x00442550, 0x35)
 DC_ADDRESS(0x0477b8, 0x30)
 MAC_ADDRESS(0x04e2d4, 0x48)
@@ -2124,8 +2118,6 @@ long army::get_attack_modifier(const army* enemy,
     return adjusted - akCreatureTypeTraits[armyType].attackSkill;
 }
 
-// Original public ?get_adjusted_defense@army@@QBAJPBV1@_N@Z proves the
-// Frenzy flag bool.
 VA(0x00442590, 0xC2)
 DC_ADDRESS(0x0477e8, 0xde)
 MAC_ADDRESS(0x04e31c, 0x17c)
@@ -2237,8 +2229,6 @@ double army::get_average_damage() const
     return (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
 }
 
-// Original DC public ?get_average_damage@army@@QBAJABV1@_NJ1J@Z proves
-// const army& and both bool flags.
 VA(0x00442780, 0x100)
 DC_ADDRESS(0x047af8, 0xd2)
 MAC_ADDRESS(0x04e6f4, 0xdc)
@@ -2259,7 +2249,6 @@ long army::get_average_damage(const army& enemy, bool ranged_attack, long amount
     return damage;
 }
 
-// Original ?is_enemy@army@@QBA_NPBV1@@Z proves the bool result.
 VA(0x00442880, 0x68)
 DC_ADDRESS(0x047bcc, 0x38)
 MAC_ADDRESS(0x04e7d0, 0x70)
@@ -2275,8 +2264,7 @@ bool army::is_enemy(const army* arg) const
     return true;
 }
 
-// DC public ?can_shoot@army@@QBA_NPBV1@@Z proves a native bool result. DC
-// line 2797 is a combined predicate; Complete adds the controller artifact
+// DC line 2797 is a combined predicate; Complete adds the controller artifact
 // exemption before adjacency.
 VA(0x004428f0, 0xF6)
 DC_ADDRESS(0x047c04, 0x6e)
@@ -2296,7 +2284,6 @@ bool army::can_shoot(const army* excluded) const
            && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
 }
 
-// Original ?enemy_is_adjacent@army@@QBA_NPBV1@@Z proves the bool result.
 VA(0x004429f0, 0x5C)
 DC_ADDRESS(0x047c74, 0x80)
 MAC_ADDRESS(0x04e958, 0x94)
@@ -2316,7 +2303,6 @@ bool army::enemy_is_adjacent(const army* excluded) const
 // reads, get_average_damage, and two get_total_hit_points(0) calls.
 // The side-mass exclusion mask is 0x600040: siege, immobilized and summoned
 // armies.
-// Original DC public ?get_unit_combat_value@army@@QBANJJ_NPBV1@@Z.
 VA(0x00442a50, 0x410)
 DC_ADDRESS(0x047cf4, 0x472)
 MAC_ADDRESS(0x04e9ec, 0x30c)  // anchor-global
@@ -2399,8 +2385,6 @@ long army::get_total_combat_value(long lowest_attack, long lowest_defense) const
                              * value / sMonInfo.hitPoints);
 }
 
-// Original DC public ?get_loss_combat_value@army@@QBAJJJ_NJ0@Z proves
-// both flags bool, with 0 backreferencing _N.
 VA(0x00442fd0, 0xA9)
 DC_ADDRESS(0x0482f0, 0x164)
 MAC_ADDRESS(0x04ee24, 0x114)
@@ -2421,7 +2405,6 @@ long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
     return static_cast<long>((lost + damage) * value / sMonInfo.hitPoints);
 }
 
-// Original DC public ?get_total_hit_points@army@@QBAJ_N@Z.
 VA(0x00443080, 0x50)
 DC_ADDRESS(0x048454, 0x4c)
 MAC_ADDRESS(0x04ef38, 0x68)
@@ -2606,8 +2589,6 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     return total;
 }
 
-// Original DC public ?ComputeAttackerDamageBonuses@army@@QBAHH_NPAV1@0J@Z
-// proves both flags bool.
 VA(0x00443840, 0x344)
 DC_ADDRESS(0x04868c, 0x582)
 MAC_ADDRESS(0x04f760, 0x358)
@@ -2679,8 +2660,6 @@ inline int army::ComputeDefenderDamageBonuses(int base_damage) const
     return 0;
 }
 
-// Original DC public ?ComputeAttackerDamageReduction@army@@QBANPBV1@_N@Z
-// proves the shooting parameter bool independently of its lowered debug type.
 VA(0x00443b90, 0x1FE)
 DC_ADDRESS(0x048c60, 0x364)
 MAC_ADDRESS(0x04fac0, 0x244)
@@ -2727,7 +2706,6 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     return reduction;
 }
 
-// Original DC public ?ComputeDefenderDamageReduction@army@@QBAN_N@Z.
 VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)
@@ -2773,8 +2751,6 @@ long army::getEstimatedDamage(const army* target, long amount,
     return damage;
 }
 
-// Original DC public ?adjust_damage@army@@QBAJPAV1@J_N1JPAJ@Z:
-// both flags bool (1 backreferences the earlier _N parameter).
 VA(0x00443f40, 0x14F)
 DC_ADDRESS(0x0490f4, 0x16c)
 MAC_ADDRESS(0x04fe80, 0x134)
@@ -2804,7 +2780,6 @@ long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
     return total_damage;
 }
 
-// Original DC public ?DamageEnemy@army@@QAAJPAV1@PAH1_N@Z proves bool.
 DC_ADDRESS(0x049260, 0x68)
 MAC_ADDRESS(0x04ffb4, 0x98)
 DC_LOC(3406, 26)
@@ -3940,7 +3915,6 @@ int army::OtherArmyAdjacent(int OAgroup, int OAindex)
     return is_adjacent(gpCombatManager->Armies[OAgroup][OAindex]);
 }
 
-// Original Turn@@QAAX_N proves the animation flag is bool.
 VA(0x00446720, 0x107)
 DC_ADDRESS(0x04b454, 0x104)
 MAC_ADDRESS(0x052938, 0x174)  // anchor-global
@@ -4341,7 +4315,6 @@ void army::chooseFaerieDragonSpell()
     }
 }
 
-// DC public ?can_cast_spell@army@@QBA_NJ@Z proves native bool.
 VA(0x004476c0, 0x3BA)
 DC_ADDRESS(0x04beec, 0x116)
 MAC_ADDRESS(0x053bc8, 0x338)
@@ -4525,7 +4498,6 @@ static bool enchanterSpellHasTarget(int spell)
     return false;
 }
 
-// DC public ?is_valid_caliph_spell@@YA_NW4SpellID@@PBVarmy@@@Z proves bool.
 VA(0x00447eb0, 0x21)
 DC_ADDRESS(0x04c210, 0x164)
 MAC_ADDRESS(0x054518, 0x44)

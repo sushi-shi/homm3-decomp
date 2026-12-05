@@ -113,8 +113,7 @@ DATA(0x00642e20) const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS] = { t
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x006aa5f0) int bEnteringTown;
 
-// DC public ?included_buildings@town@@2PAY0CM@_JA; retail .bss
-// 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC
+// Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC
 // data segment brackets it with town's other statics
 // (NeutralBuildingCosts 0003:35990 / DwellingCosts 0003:36e54), and
 // the retail .bss walk places it between smackmgr's tail (0x69fe5c)

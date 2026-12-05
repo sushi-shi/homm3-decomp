@@ -2007,8 +2007,8 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 // order. A named version snapshot and a separately nested version guard are
 // VC6-flat. CodeWarrior O2 and O4 and swapping the array declarations do
 // not improve the Mac comparison (27.90% at O3).
-// Original public returns THeroID and takes bool prefer_alignment (_N).
-// Complete adds player lookup and preferredClass but keeps those domains.
+// Complete adds the player lookup and preferredClass to the Dreamcast
+// interface.
 VA(0x004bb5e0, 0x282)
 DC_ADDRESS(0x0a6cd4, 0x2fe)
 MAC_ADDRESS(0x0ce398, 0x78c)  // anchor-global
@@ -2523,8 +2523,8 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
 // E:\gamedcs\game.cpp:2698; original load_vector / dest_vector.
 // The point, long and university instances share this source template.
 // DC gives these template emissions one source boundary, a short count,
-// resize(count), subscript(0), and two guarded reads. The S_PUB32 names
-// prove a bool result and vector reference; Complete uses TAbstractFile.
+// resize(count), subscript(0), and two guarded reads. Complete uses
+// TAbstractFile.
 // Retail Load's gate-pair arm zeroes its fill before resize:
 // that is the native long default, not the old point-vector pointer union.
 // Complete's native count reader preserves the short output and byte count.
@@ -2571,7 +2571,6 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
 }
 
 // Both DC instantiations have the same source rows and reference interface.
-// Raw public YA_N proves bool; the primitive type display uses a byte alias.
 // Complete uses TAbstractFile in place of the DC gz handle; generator calls
 // expand, while the creature-bank instantiation is retained at 0x4d2870.
 template <class T>
@@ -3235,8 +3234,6 @@ int game::Save(TAbstractFile* outfile)
     return 0;
 }
 
-// Original public ?SaveGame@game@@QAA_NPBD_N111@Z proves the Boolean
-// result and all four flag parameters, despite byte-lowered debug types.
 VA(0x004beea0, 0x2F6)
 DC_ADDRESS(0x0a99d0, 0x4b8)
 MAC_ADDRESS(0x0d44fc, 0x2e8)
@@ -3523,7 +3520,6 @@ void game::GiveTroopsToNeutralTowns()
 // The defeat-hero test intentionally passes the owner directly to IsHumanTeam:
 // DC4116 and Mac d5534..d5594 compare that owner with teamInfo[player]. Retail
 // +0x1eb..+0x246 does the same; inserting GetTeam changes the native behavior.
-// Original public ?ValidateVictoryLossConditions@game@@QAAX_N@Z proves bool.
 // DC constructs each pool hero's point with type_point(short,short,short)
 // from its coordinates (no get_location call): 96.28 -> 98.16%.
 // DC 4156..4160 tests the captured town as IsHumanTeam(GetTeam(owner))
@@ -6726,8 +6722,6 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     }
 }
 
-// Original DC public ?ViewArmy@game@@QAAXAAVarmyGroup@@HPBVhero@@PBVtown@@HH_N3@Z
-// proves both flag parameters are bool despite lowered byte CodeView records.
 VA(0x004c6c50, 0x2EB)
 DC_ADDRESS(0x0b1c8c, 0x28e)
 MAC_ADDRESS(0x0dd324, 0x3e8)
@@ -7042,8 +7036,6 @@ void game::NextPlayer()
         gpAdvManager->ForceNewHover();
 }
 
-// Original DC public ?ComputeDailyGold@game@@QAAHH_N@Z proves bool
-// includeSilo.
 VA(0x004c7930, 0x266)
 DC_ADDRESS(0x0b2ad4, 0x55c)
 MAC_ADDRESS(0x0de078, 0x308)
@@ -7093,8 +7085,7 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
     return iGold;
 }
 
-// DC game.cpp:7964/7970 uses town-vector accesses directly. The public's
-// _N return makes the result local bool.
+// DC game.cpp:7964/7970 uses town-vector accesses directly.
 VA(0x004c7ba0, 0xAC)
 DC_ADDRESS(0x0b3030, 0x14c)
 MAC_ADDRESS(0x0de380, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:dfc52e9173c5,100.0000): HasBuilding now delegates its active-mask read to canonical get_building_mask; CW changes expansion context of this false-arm call.
@@ -7841,8 +7832,7 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
     }
 }
 
-// Original public GetRandomSpell returns the SpellID enum. Complete adds
-// the level-mask overload while retaining that spell result domain.
+// Complete adds the level-mask overload.
 VA(0x004c95a0, 0x18E)
 DC_ADDRESS(0x0b4e04, 0x19c)
 MAC_ADDRESS(0x0e0610, 0x1e4)
@@ -8726,10 +8716,8 @@ void game::ProcessOnMapHeroes()
 // Preserve this native indexing despite its unusual broadcast behavior.
 // These lifetime/receiver corrections raise Windows 92.7077 -> 97.4264;
 // all 122 CFG blocks, 101 call entries and 172 relocations now agree.
-// Original publics prove bool inGame/makeOrig and both transfer-init flags.
 // Keep the matching isDiff Boolean state: a byte local adds normalization
 // at the canonical constructor call (96.63% versus 97.40% in isolation).
-// Original DC public ?TransmitSaveGame@game@@QAAHHH_N0@Z proves both bool flags.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
@@ -10117,7 +10105,6 @@ game::~game()
     clear_event_records();
 }
 
-// Original public ?GetHeroBoat@game@@QAAPAVboat@@H_N@Z proves occupied is bool.
 VA(0x004ce900, 0x3B)
 DC_ADDRESS(0x0bbe68, 0x7c)
 MAC_ADDRESS(0x0e6ba0, 0x54)

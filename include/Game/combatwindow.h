@@ -69,7 +69,6 @@ public:
     virtual ~TCombatWindow();
     virtual void Close(unsigned char update);
     virtual void handle_widget_hover(widget* current_widget);
-    // Original DC DrawWindow@TCombatWindow@@UAAX_NHH@Z proves bool.
     virtual void DrawWindow(bool update, int low, int high);
     void ClearCombatMessages();
     static int convertID2HelpID(int id);

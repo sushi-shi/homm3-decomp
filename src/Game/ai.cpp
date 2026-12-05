@@ -190,8 +190,7 @@ bool combatManager::failed_siege()
 // copy dies in that arm (folding the call into max, or DC's
 // `value = max(call, cost / 2)`, measures 88.44).
 // DC records iSideFV as int[2], not long[2]. Restoring that array is
-// byte-flat. Native DC publics prove Is/IsActive return bool; the debug
-// type records lower that bool to an unsigned-char primitive.
+// byte-flat.
 // DC line 248 is the whole stack walk header: it computes the army
 // pointer before the count and has no row for the pointer increment, so
 // the walk is a for loop whose initializers start with currentArmy. That
@@ -217,12 +216,6 @@ bool combatManager::failed_siege()
 // inline 97.99, `return ratio < threshold` 79.02, a double ratio 98.74, a
 // long or float denominator local 98.49/98.25, a named float numerator
 // 98.93 (two statements, unlike DC 324).
-// Original ?AICheckRetreat@combatManager@@QAA_NXZ proves bool. Its sole
-// value forwarding into AI spellcaster::cast_spell also has an original bool
-// parameter; byte return instructions and lowered debug primitives do not
-// establish an unsigned-char source interface.
-// Focused ai/ai_tactical builds accept the coherent interface; refreshed
-// target bindings are required for the renamed bodies before a new verdict.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
@@ -370,8 +363,6 @@ bool combatManager::AICheckRetreat()
     return false;
 }
 
-// Original DC public ?get_total_combat_value@combatManager@@QBAJJJJ_N@Z
-// proves bool includeCripples; the three numeric parameters remain long.
 VA(0x0041eac0, 0xB8)
 DC_ADDRESS(0x023f2c, 0xe0)
 MAC_ADDRESS(0x020058, 0x128)
@@ -547,7 +538,6 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     return true;
 }
 
-// Original DC public ?choose_shooter_action@combatManager@@AAAXPBVarmy@@_NJ@Z.
 VA(0x0041f060, 0xD1)
 DC_ADDRESS(0x02452c, 0xd8)
 MAC_ADDRESS(0x020990, 0x124)
@@ -809,8 +799,6 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     return 0;
 }
 
-// Original DC ?can_cast_spells@combatManager@@QBA_NJ_N@Z proves bool
-// result and heroSpell flag; long side and the const receiver are preserved.
 VA(0x0041f890, 0x8F)
 DC_ADDRESS(0x024e5c, 0x98)
 MAC_ADDRESS(0x0214bc, 0xd8)
@@ -1508,8 +1496,6 @@ bool combatManager::chooseFaerieDragonSpellTarget(
 // DC's can_cast_resurrect/get_group helpers stay, and Complete calls
 // find_demonic_resurrection_target for both Pit Lord probes; separate per-arm
 // assignments follow DC's branch shape.
-// Original DC public ?choose_resurrect_action@combatManager@@AAA_NPBVarmy@@AAJAAVtype_AI_combat_parameters@@@Z
-// proves a private bool result; the existing output references are native.
 VA(0x00421000, 0x275)
 DC_ADDRESS(0x026140, 0x324)
 MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
@@ -1735,8 +1721,6 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 // get_group/get_enemy_group; the incapacity assignment is conditional
 // (1925/1926). chooser.getAttackTime() stays at its query and acceptance
 // sites (1976, 2027/2028, 2052), with the by-value max at 2059.
-// Original DC public encodes private bool, bool teleport, and two references:
-// ?choose_melee_target@combatManager@@AAA_NPBVarmy@@_NAAJAAVtype_AI_combat_parameters@@@Z
 VA(0x00421680, 0x8F9)
 DC_ADDRESS(0x0266d4, 0x80c)
 MAC_ADDRESS(0x023724, 0xbb0)  // linkorder
@@ -1953,7 +1937,6 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     return true;
 }
 
-// Original DC public ?choose_melee_action@combatManager@@QAAJPBVarmy@@_N1J@Z.
 VA(0x00421f80, 0xD5)
 DC_ADDRESS(0x026ee0, 0xc6)
 MAC_ADDRESS(0x0242d4, 0x124)

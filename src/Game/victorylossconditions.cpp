@@ -13,8 +13,7 @@ inline void LossConditionStruct::recordLoss(signed char player)
     GameLost = true;
 }
 
-// Retail callers at 0x004275e2 and 0x00529bd7 test AL. The original
-// Dreamcast public ?applies_to_player@VictoryConditionStruct@@QBA_NJ@Z returns bool.
+// Retail callers at 0x004275e2 and 0x00529bd7 test AL.
 VA(0x005f15a0, 0x63)
 DC_ADDRESS(0x18fdc4, 0x34)
 MAC_ADDRESS(0x1fd30c, 0xc0)
@@ -28,8 +27,7 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
 // explicit GetTeam/IsHumanTeam calls (DC line 41). The ordinary path
 // rejects the wrong condition, an absent current player, and a disabled
 // player separately. DC's first guard returns from a braced block (line 34,
-// two nested scopes). Original DC public CheckForArtifactWin@@QAA_NXZ
-// proves a bool result.
+// two nested scopes).
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
@@ -494,8 +492,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
 // Campaign rules protect specific heroes and carried quest artifacts; the
 // ordinary lose-hero condition applies after those rules. DC's older body
 // writes the loss state here; Complete delegates those writes to heroKilled.
-// Original DC public CheckForDefeatedHeroLoss@@QAA_NPBVhero@@@Z proves bool
-// and const hero*. Keep that interface and the const HasArtifact calls.
+// Keep the const HasArtifact calls.
 //
 // Maps 3 and 4 are compared after the map-2 arm, with the map value kept
 // across the artifact calls. The final explicit ID branch and constant
@@ -636,8 +633,7 @@ unsigned char LossConditionStruct::heroKilled(const hero* loser)
 }
 
 // The early type guard, the returned-location temporary as the equality
-// operand and the stored loss member as the result. Original DC public
-// CheckForDefeatedTownLoss@@QAA_NHPBVtown@@@Z proves bool and const town*.
+// operand and the stored loss member as the result.
 // Dreamcast 510/511 store the loser and flag in place (no recordLoss).
 VA(0x005f2e40, 0xD9)
 DC_ADDRESS(0x19074c, 0x70)
@@ -657,8 +653,6 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
     return false;
 }
 
-// Original DC public ?CheckForTimeLimitExpired@LossConditionStruct@@QAA_NXZ
-// proves bool despite the lowered byte debug primitive.
 VA(0x005f2f20, 0x50)
 DC_ADDRESS(0x1907bc, 0xa0)
 MAC_ADDRESS(0x1ff444, 0x78)

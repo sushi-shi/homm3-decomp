@@ -78,8 +78,6 @@ public:
     int Pick();
     void MarkOut(int number);
 
-    // The public
-    // ?IsAvailable@TPickANumber@@QBA_NH@Z proves bool.
     DC_ADDRESS(0x0fe374, 0x24)
     DC_LOC(166, 3)
     bool IsAvailable(int number) const

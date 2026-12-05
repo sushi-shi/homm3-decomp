@@ -61,7 +61,6 @@ public:
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);  // slot 12
     virtual int handle_message(message& msg);  // slot 3
-    // Original DC DrawWindow@CAnimatedDlg@@UAAX_NHH@Z proves bool.
     virtual void DrawWindow(bool update, int iLowID,
                             int iHighIDtrue);  // slot 5
     void TickAnimation();

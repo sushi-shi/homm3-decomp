@@ -122,7 +122,6 @@ public:
     // - the four members it tears down need border.h, csprite.h and
     // bitmap816.h complete, and none of them may enter this header.
     ~townObject();
-    // DC public ?Draw@townObject@@QAAXH_N@Z proves the bool parameter.
     void Draw(int incFrame, bool drawHotspots);
     // Retail 0x5c2ff0 (dc 0x16a2b0), reconstructed in townmgr.cpp.
     // CycleOutline's two expansions of the town-redraw block are the
@@ -340,7 +339,6 @@ public:
     TTownScreenWindow();
     virtual ~TTownScreenWindow();
     void UpdateTownLocators();
-    // Original DC public ?DoTownKnob@TTownScreenWindow@@QAAX_N@Z proves bool up.
     void DoTownKnob(bool up);
     void bonus_right_click(long id);
     // Retail 0x5c5b40 (dc 0x16ad04). The faction-bonus panel of the
@@ -879,7 +877,6 @@ public:
     DC_ADDRESS(0x168e24, 0x6)
     DC_LOC(686, 1)
     void SetTown(town* townToView) { currTown = townToView; }
-    // DC public ?DrawTown@townManager@@QAAXHH_N@Z; NB11 lowers bool to a byte.
     void DrawTown(int update, int incFrame, bool drawHotspots);
     void CycleOutline(const int objectIndex, const int x, const int y,
                       const int w, const int h);
@@ -914,9 +911,7 @@ public:
     void ShowText();
     void ChangeTown(bool fade);
     void UnloadTown();
-    // Original publics SetupTown/ChangeTown are QAAX_N@Z, independently
-    // proving bool fade despite the lowered byte record. Complete retains
-    // the same Boolean domain; SetupTown owns the full retail 0x5c6870 body.
+    // SetupTown owns the full retail 0x5c6870 body.
     void SetupTown(bool fade);
     void SetupExtraStuff();
     void MoveHero(town* fromTown, town* toTown);

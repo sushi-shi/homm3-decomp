@@ -130,7 +130,6 @@ double AI_value_of_luck(long luck, long change)
 // refcounting members. Do not add an authored constructor.
 VA_COMPGEN(0x00437a00, 0x6FA, IMPLICIT_COPY_CTOR, army)
 
-// Original DC public ?AI_get_attack_damage@@YAJABVarmy@@J0_NJ@Z.
 VA(0x00435980, 0x2A)
 DC_ADDRESS(0x03c810, 0x44)
 MAC_ADDRESS(0x03cfd8, 0x44)
@@ -630,8 +629,6 @@ unsigned char type_AI_attack_hex_chooser::find_attack_hex()
 
 // Inlined in both type_spell_choice
 // constructors; no retail body.
-// Original DC ??0type_enchant_data@@QAA@W4SpellID@@W4TSkillMastery@@JJ@Z
-// agrees with the native enum field contract.
 DC_ADDRESS(0x03d524, 0x48)
 MAC_ADDRESS(0x03e210, 0x1c)
 DC_LOC(744, 7)
@@ -666,7 +663,6 @@ type_spell_choice::type_spell_choice()
     cast_now = 0;
 }
 
-// Original DC ??0type_spell_choice@@QAA@W4SpellID@@W4TSkillMastery@@JJ@Z.
 VA(0x00436980, 0x35)
 DC_ADDRESS(0x03d5b0, 0x2a)
 MAC_ADDRESS(0x03e2ac, 0x48)
@@ -1690,8 +1686,8 @@ long type_AI_spellcaster::get_haste_value(const army* our_army, type_enchant_dat
                            caster.duration);
 }
 
-// DC's ranged byte record is a lowered bool; canShoot's bool result goes
-// straight to get_loss_combat_value's bool parameter.
+// canShoot's bool result goes straight to get_loss_combat_value's bool
+// parameter.
 VA(0x004396e0, 0x2BC)
 DC_ADDRESS(0x03fde4, 0x27c)
 MAC_ADDRESS(0x041bd8, 0x2d8)
@@ -2758,7 +2754,6 @@ void type_AI_spellcaster::set_worst_enemies()
     }
 }
 
-// Original DC public ?add_enemy@type_AI_spellcaster@@IAAXAAUtype_AI_enemy_data@@PBVarmy@@1_N@Z.
 DC_ADDRESS(0x042220, 0x5a)
 MAC_ADDRESS(0x045e94, 0xa0)
 DC_LOC(3237, 12)
@@ -2983,8 +2978,6 @@ bool type_AI_spellcaster::spells_not_required() const
 // wearing Recanter's Cloak refuses every spell above level 2. The other
 // two are the spell's own traits bits: bit 0 gates it at all, and bit 9 (0x200, the damage spells get_protection_value also
 // selects) is all a RETREATING caster considers.
-// Original ?cast_spell@type_AI_spellcaster@@QAA_N_N@Z proves bool return and
-// bool retreating.
 VA(0x0043c800, 0x308)
 DC_ADDRESS(0x0426b0, 0x2e4)
 MAC_ADDRESS(0x046664, 0x350)

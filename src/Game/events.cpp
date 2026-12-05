@@ -46,7 +46,7 @@
 // the 194 references to that cell is inside events.obj's link bracket.
 // Dreamcast publishes all five as external globals of events.obj:
 // AdventureEventText, RandomSignText, gArtifactEvent, ArtifactEventText and
-// cRandomSignText (`?cRandomSignText@@3PAPBDA`).
+// cRandomSignText.
 DATA(0x00696a18) const TTextResource* AdventureEventText;
 DATA(0x00696a1c) const TTextResource* RandomSignText;
 DATA(0x00696a2c) const char* gArtifactEvent[kNumArtifacts];
@@ -438,8 +438,7 @@ TreasureData* advManager::get_treasure_data(NewmapCell* cell) const
 // four message strings (first_guard_amount / guards / first_guard / msg,
 // declared up front and assigned after) and the guard_list armyGroup. Both
 // exits inline advManager::GiveArtifact and end on one CheckLevel. DC
-// places treasure on line 657 and artifactId on line 659. Retail's `_N`
-// suffix proves humanPlayer is bool, not DC's unsigned char.
+// places treasure on line 657 and artifactId on line 659.
 VA(0x0049f070, 0x765)
 DC_ADDRESS(0x090d34, 0x3ce)
 MAC_ADDRESS(0x0aa38c, 0x590)  // dc-bracket forced, ret 0x10=p5
@@ -668,10 +667,7 @@ static void add_reward(std::string& text, const std::string& alternate,
 // primitive 0x20 records and exclusively boolean use. A bool rewardGiven
 // removes uchar-to-bool test/setne normalization absent from retail and
 // restores its two raw-byte return tails after string cleanup. This supports
-// the local type hypothesis independently of the interface's mangling.
-// Original DC public GiveBlackBoxReward@advManager@@AAA_N...@@_N...
-// proves a bool result and bool human_player; primitive 0x20's displayed
-// unsigned-char spelling cannot establish either declaration.
+// the local type hypothesis.
 // Removing throwaway enum-conversion aliases is byte-flat. Four expression
 // states reproduce four objects; the direct string assignment below restores
 // the native lifetime. Remaining vector/string inline decisions are unresolved.
@@ -1343,8 +1339,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
 }
 
 // DC1653/1661 call TTextResource::operator[], as do Garden (1858/1866),
-// MercenaryCamp (2303/2311) and PowerSchool (2492/2500). humanPlayer is
-// bool: the DC publics for all four handlers end in PAVNewmapCell@@_N@Z.
+// MercenaryCamp (2303/2311) and PowerSchool (2492/2500).
 VA(0x004a2050, 0xE4)
 DC_ADDRESS(0x092d40, 0xac)
 MAC_ADDRESS(0x0ad3b4, 0x224)
@@ -1683,8 +1678,6 @@ inline void advManager::DoEventFaerieRing(hero* current_hero,
     }
 }
 
-// Original ??Rspell_level_order@@QBA_NW4SpellID@@0@Z proves bool output,
-// enum operands and the const member qualifier.
 VA(0x004b0000, 0x8A)  // retained comparator
 DC_ADDRESS(0x09cdc0, 0x48)
 DC_LOC(1883, 7)
@@ -1882,7 +1875,6 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     extended_dialog(msg.c_str(), spellsExchanged, -1, -1, 0);
 }
 
-// GetLeanToAmount is decorated `short`.
 VA(0x004a31a0, 0xDF)
 DC_ADDRESS(0x093b18, 0xde)
 MAC_ADDRESS(0x0aec78, 0x170)
@@ -3519,7 +3511,6 @@ int advManager::get_force_modifier(float strength_ratio)
     return -3;
 }
 
-// `?AI_approximate_strength@@YIJPBVhero@@@Z`.
 long AI_approximate_strength(const hero* current_hero);
 
 // The Easy-difficulty bonus is the reason `setup.difficulty` is read at
@@ -5732,8 +5723,6 @@ inline CTurnDurationPause::~CTurnDurationPause()
 // threads the known winner, which puts retail's winner = 1 arm after the
 // epilogue. Windows retail has no draw arm there (Mac 0xbaf6c's draw check
 // is not folded: 90.81%).
-// Original DC public ?DoCombat@advManager@@QAAHUtype_point@@PAVhero@@
-// PAVarmyGroup@@JPAVtown@@12H_N4@Z proves both trailing flags bool.
 // Retail calls SRandom for the default seed. The replay flag is cleared and
 // then set under both solo conditions (retail `xor al,al` ahead of the
 // tests), not selected by a ternary: 95.53 -> 96.99%. DC 6255/6256 write the

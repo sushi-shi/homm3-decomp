@@ -12,8 +12,7 @@
 #include "textresource.h"
 
 // Dreamcast mangles the region tables and the campaign table in this file's
-// anonymous namespace without `static`
-// (`?aGood1RegionTraits@?%E:\gamedcs\campaignmap.cpp64671830@@3PAU...@@A`).
+// anonymous namespace without `static`.
 namespace {
 
 // Region offsets and the eight player-color images for each state are
@@ -561,9 +560,8 @@ TCampaignMapTraits::TRegionTraits g_spRegionTraits[4] = {
     }
 };
 
-// Dreamcast spells this aCampaignMapTraitsImp (?aCampaignMapTraitsImp@?%E:\gamedcs\campaignmap.cpp64671830@@3PAUTCampaignMapTraits@@A); Complete changed the array length.
+// Complete changed the array length.
 DATA(0x00663538)
-// Dreamcast original: aCampaignMapTraitsImp.
 TCampaignMapTraits aCampaignMapTraitsImp[21] = {
     { NULL, NULL, 0, NULL },
     { NULL, "G1_bg.pcx", 3, aGood1RegionTraits },
@@ -590,7 +588,7 @@ TCampaignMapTraits aCampaignMapTraitsImp[21] = {
 
 } // namespace
 
-// Dreamcast spells this akCampaignMapTraits (?akCampaignMapTraits@@3AAY07$$CBUTCampaignMapTraits@@A); Complete changed the array length.
+// Complete changed the array length from Dreamcast's eight.
 DATA(0x00663688)
 const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
 

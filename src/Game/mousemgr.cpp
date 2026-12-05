@@ -622,9 +622,7 @@ void mouseManager::LoadFrame(int new_frame)
     }
 }
 
-// Public ?ShowSystemCursor@mouseManager@@QAAX_N@Z proves bool; the NB11
-// T_UCHAR formal is its lowered storage record. DC1123/1124 and 1128/1129
-// keep the separate helper calls.
+// DC1123/1124 and 1128/1129 keep the separate helper calls.
 VA(0x0050da20, 0x37)
 DC_ADDRESS(0x0ff708, 0x64)
 MAC_ADDRESS(0x217db8, 0x58)  // anchor-global

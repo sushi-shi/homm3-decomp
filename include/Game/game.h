@@ -569,7 +569,7 @@ public:
     DC_ADDRESS(0x01feac, 0xe)
     DC_LOC(419, 3)
     inline long get_owner() const { return playerOwner; }
-    // Raw DC publics for load/save return bool (QAA_N); Complete ports the file argument.
+    // Dreamcast's load/save take void*; Complete ports the file argument.
     bool load(TAbstractFile* infile);
     // update_bonus's negative twin. Retail has no retained row between
     // generator::save and update_bonus; its known callers expand the body.
@@ -927,7 +927,6 @@ public:
     int FindHero(int id) const;
     int FindTown(int id) const;
     int BuildingsOwned(int townType, int buildingId, int mageLevel);
-    // ?IsHuman@playerData@@QBA_NXZ / ?IsLocalHuman@playerData@@QBA_NXZ
     bool IsLocalHuman() const;
     char* GetName();
     void SetName(char* cNewName);
@@ -1162,7 +1161,6 @@ public:
     int RandomScan(signed char* whichList, int start, int length,
                    signed char scanValue);
     int get_new_boat_id();  // 0x4bb170
-    // Original CreateBoat public encodes _NC: bool remote move, signed type.
     int CreateBoat(int x, int y, int z, int owner,
                    bool bIsRemoteMove, signed char type);  // 0x4bb250
     THeroID GetNewHeroId(int playerPos, THeroClass excluded,
@@ -1212,7 +1210,6 @@ public:
     int GetLocalPlayerGamePos() const;  // 0x4cea20
     int GetGamePosFromDPID(unsigned long dpid) const;  // 0x4cec20
     int GetLastHuman() const;
-    // Same `_N`-and-const family as playerData's pair above.
     bool IsLastHuman(int gamePos) const;  // 0x4cec50
     bool IsMultiplayer() const;  // 0x4cec90
     ESpellId GetRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
@@ -1287,7 +1284,6 @@ public:
     void ResetAllPlayerVisibility();
     void TurnOnAIMusic();  // 0x4c6f80
     void TurnOffAIMusic();
-    // The Dreamcast dump names it `?SetupAdjacentMons@game@@QAAXXZ`, public.
     void SetupAdjacentMons();
     void ShowComputerScreen();
     // Open hands it the formatted turn banner and the acting game position
@@ -1367,8 +1363,8 @@ private:
     void match_underground_gates();
     void randomize_university(NewmapCell* cell);
 
-    // Original DC clear_recruits and set_weekly_recruits carry private
-    // AAAX mangling. The Complete helpers are called only by game methods.
+    // The Complete helpers clear_recruits and set_weekly_recruits are
+    // called only by game methods.
     void set_weekly_recruits(int playerPos);
 
 public:
@@ -1431,7 +1427,6 @@ public:
     void record_hide_hero(hero* who, char newOwner,
                           unsigned char townGarrison);
 
-    // Dreamcast's public symbol is `?OnSameTeam@game@@QBA_NHH@Z`: bool.
     VA(0x005296d0, 0x37)  // hd-crossbuild + anchor-callee x3
     DC_ADDRESS(0x01febc, 0x40)
     DC_LOC(785, 10)
@@ -1494,8 +1489,7 @@ public:
     }
 
     // Dreamcast Game.h:856 proves ClaimTown's source-visible IsComputerTeam
-    // boundary, a wrapper over IsHumanTeam. The DC public
-    // ?IsComputerTeam@game@@QBA_NH@Z proves bool.
+    // boundary, a wrapper over IsHumanTeam.
     DC_ADDRESS(0x0bce7c, 0x38)
     DC_LOC(856, 7)
     inline bool IsComputerTeam(int teamNum) const
@@ -1571,9 +1565,7 @@ public:
         }
     }
 
-    // Original DC public GetInfoFlag@game@@QBA_NW4GlobalInfoFlags@@H@Z
-    // proves bool; a signed [0,8) player guard and the byte bitset at
-    // +0x4e344.
+    // A signed [0,8) player guard and the byte bitset at +0x4e344.
     DC_ADDRESS(0x01fefc, 0x44)
     DC_LOC(933, 7)
     bool GetInfoFlag(enum GlobalInfoFlags flag, const int playerNum) const
@@ -1590,8 +1582,7 @@ private:
     // Original AAA_N publics prove private bool results for both helpers.
     bool save_recorded_events(TAbstractFile* outfile);
     bool load_recorded_events(TAbstractFile* infile, int version);
-    // 0x4bcb30 (dc 0xa8144, E:\gamedcs\game.cpp:2975,
-    // `?setup_shipyards@game@@AAAXXZ`). Clears all eight
+    // 0x4bcb30 (dc 0xa8144, E:\gamedcs\game.cpp:2975). Clears all eight
     // players[i].shipyards and re-derives them by sweeping the map,
     // temporarily restoring any hero or boat obscuring a cell so the
     // shipyard underneath is visible. game::Load's tail is the caller
@@ -1680,9 +1671,9 @@ public:
     int GetCurrTownId() { return gpCurPlayer->currTown; }
     bool TownAlreadyBuiltOn(int id) const;
 
-    // DC `game::GetTownName` (?GetTownName@game@@QBAPBDH@Z), inline-only. DC
-    // retains the const GetTown overload, which indexes without the
-    // non-const overload's -1 sentinel check.
+    // DC `game::GetTownName` is inline-only. DC retains the const GetTown
+    // overload, which indexes without the non-const overload's -1 sentinel
+    // check.
     DC_ADDRESS(0x169c7c, 0x1c)
     DC_LOC(1027, 1)
     const char* GetTownName(int iTownId) const
@@ -1770,7 +1761,6 @@ extern WeekType giWeekType;
 extern int giWeekTypeExtra;
 extern int giMonthType;
 extern int giMonthTypeExtra;
-// Original bool gbInCampaign (DC public ?gbInCampaign@@3_NA, data 0x2c9cc).
 // Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::Reset and
 // game::Load copy it directly to/from the canonical saved-header bool.
 // This is not DC's separate campaignMode selection-window flag (0x327d8).
@@ -1778,12 +1768,12 @@ extern int giMonthTypeExtra;
 // global.obj's uninitialized objects, and retail places gbInCampaign
 // (0x69774c) first, as it does the later declared of two colliding names.
 extern bool gbInCampaign;
-// The map's live width and height, Dreamcast-named (`?MAP_WIDTH@@3HA` /
-// `?MAP_HEIGHT@@3HA` in kb.obj's PlayerDead scan) and initialised to 72 -
-// a Medium map - in retail's .data.  96 retail bodies reference the pair,
-// so it belongs in this header rather than any one consumer's; kb.obj's
-// PlayerDead is the byte-proven reader here, walking y over MAP_HEIGHT and
-// x over MAP_WIDTH while indexing worldMap by its own Size.
+// The map's live width and height, Dreamcast-named (in kb.obj's PlayerDead
+// scan) and initialised to 72 - a Medium map - in retail's .data.  96 retail
+// bodies reference the pair, so it belongs in this header rather than any one
+// consumer's; kb.obj's PlayerDead is the byte-proven reader here, walking y
+// over MAP_HEIGHT and x over MAP_WIDTH while indexing worldMap by its own
+// Size.
 extern int MAP_WIDTH;
 extern int MAP_HEIGHT;
 // NewMap's seven-resource rows, indexed by setup.difficulty.
@@ -1828,8 +1818,8 @@ extern int iSandAnim;
 // `1 << gNetLocalGamePos` (this machine's own seat). The name is project-assigned:
 // no Dreamcast or NH3API symbol covers this byte.
 extern unsigned char giCurPlayerBit;
-// E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
-// philai.cpp, called by game::NewMap and game::Load.
+// E:\gamedcs\philai.cpp:4126; defined in philai.cpp, called by game::NewMap
+// and game::Load.
 void __cdecl AI_examine_map();
 // hero.cpp owns the DATA claim on 0x698400 (name unattested,
 // address-ordinal placeholder) and game.obj is a second reader, so this
@@ -1967,9 +1957,6 @@ inline int game::getAlignment(int creature) const
     return akCreatureTypeTraits[creature].townType;
 }
 
-// The public
-// ?get_alignment@game@@QBA?AW4TTownType@@H@Z proves the const member,
-// player-id parameter and town-type result.
 DC_ADDRESS(0x02000c, 0x58)
 DC_LOC(1375, 3)
 inline TTownType game::get_alignment(int player_id) const

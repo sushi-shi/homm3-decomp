@@ -1621,10 +1621,8 @@ unsigned char combatManager::actsBefore(
 }
 
 // DC cmbtmgr.cpp:2349 calls CheckCastleAttack after this selection loop;
-// Complete does not. Original public ?NextArmy@combatManager@@QAA_N_N@Z
-// proves a bool result and checking-for-bad-morale flag. The morale check
-// passes the chosen army's side field directly (DC 4071 has no
-// GetOwningSide call).
+// Complete does not. The morale check passes the chosen army's side field
+// directly (DC 4071 has no GetOwningSide call).
 VA(0x00465080, 0x2A2)
 DC_ADDRESS(0x05f518, 0x41c)
 MAC_ADDRESS(0x070b74, 0x328)
@@ -2667,7 +2665,6 @@ void combatManager::TestRaiseDoor()
     RaiseDoor();
 }
 
-// Original ?InCastle@combatManager@@SA_NH@Z proves the bool result.
 VA(0x00467460, 0x22)
 DC_ADDRESS(0x061160, 0x20)
 MAC_ADDRESS(0x073610, 0x34)
@@ -2677,7 +2674,6 @@ bool combatManager::InCastle(int index)
     return index >= wallCell[GridY(index)];
 }
 
-// Original ?LeftOfMoat@combatManager@@SA_NH@Z proves the bool result.
 VA(0x00467490, 0x22)
 DC_ADDRESS(0x061180, 0x20)
 MAC_ADDRESS(0x073644, 0x38)
@@ -2687,7 +2683,6 @@ bool combatManager::LeftOfMoat(int index)
     return index < moatCell[GridY(index)];
 }
 
-// Original ?is_adjacent@combatManager@@QBA_NHH@Z proves the bool result.
 VA(0x004674c0, 0x4C)
 DC_ADDRESS(0x0611a0, 0x84)
 MAC_ADDRESS(0x07367c, 0xfc)
@@ -2728,7 +2723,6 @@ unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIn
     return InLineOfSight(sourceIndex, destIndex) == 0;
 }
 
-// Original ?ShotIsNotOptimal@combatManager@@QBA_NPBVarmy@@0@Z proves the bool result.
 VA(0x00467600, 0x23A)
 DC_ADDRESS(0x061284, 0x92)
 MAC_ADDRESS(0x07388c, 0x134)
@@ -2757,7 +2751,6 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
     return get_distance(source, dest) > 10;
 }
 
-// Original ?InLineOfSight@combatManager@@QBA_NHH@Z proves the bool result.
 VA(0x00467840, 0x1B6)
 DC_ADDRESS(0x061318, 0x1d8)
 MAC_ADDRESS(0x0739c0, 0x284)
@@ -3493,7 +3486,6 @@ void combatManager::checkRebirth()
     }
 }
 
-// Original ?enemy_is_adjacent@combatManager@@QBA_NPBVarmy@@H0@Z proves the bool result.
 VA(0x00469600, 0x6E)
 DC_ADDRESS(0x062db8, 0x94)
 MAC_ADDRESS(0x075c3c, 0x9c)
@@ -3634,7 +3626,6 @@ bool combatManager::DoorCanBeLowered() const
     return true;
 }
 
-// Original ?HexIsBlocked@combatManager@@QBA_NH@Z proves the bool result.
 VA(0x00469a10, 0x80)
 DC_ADDRESS(0x0632c4, 0x98)
 MAC_ADDRESS(0x07618c, 0x78)
@@ -3702,7 +3693,6 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
     mainWindow->combat_message(message.c_str(), true, false);
 }
 
-// Original ?IsInMoat@combatManager@@QAA_NHPAH@Z proves the bool result.
 VA(0x00469dc0, 0x8D)
 DC_ADDRESS(0x06351c, 0x7e)
 MAC_ADDRESS(0x0764c4, 0xd4)
@@ -3804,8 +3794,7 @@ void combatManager::LearnSpellFromEagleEye(int side)
 
 // DC owns both artifact loops and their local artifact copies. Lines
 // 4900/4922 call hero::get_artifact/get_backpack; lines 4914/4936 call
-// vector::push_back. The looted_artifacts parameter is a reference: DC's
-// public mangling has AAV (not PAV).
+// vector::push_back.
 VA(0x0046a070, 0x2D3)
 DC_ADDRESS(0x063704, 0x188)
 MAC_ADDRESS(0x0768f0, 0x1a4)

@@ -729,9 +729,8 @@ void TViewArmyWindow::create_name_widget(const char* name)
 // animated sprite kept in SpriteWidget, and the stack size printed under
 // them in the popup's one Verd10B row. The count line is suppressed for an
 // empty slot.
-// Original public create_portrait_widget encodes W4TTownType; the DC
-// formal independently names TTownType town_type. Keep caller integer
-// domains separate and convert at this recovered helper boundary.
+// Keep caller integer domains separate and convert to TTownType at this
+// recovered helper boundary.
 VA(0x005f5060, 0x2D6)
 DC_ADDRESS(0x191f2c, 0x154)
 MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt

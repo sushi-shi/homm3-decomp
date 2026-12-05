@@ -169,7 +169,6 @@ DATA(0x006aac3c) int gbInViewWorld;
 DATA(0x00691674) static unsigned long g_lastMapScrollTime;
 DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
 // The GoSolo combat-display gate.
-// Original DC public ?gbGoSoloTest@@3_NA proves this replay flag bool.
 DATA(0x00691208) bool gbGoSoloTest;
 DATA(0x0069ccd4) int giShowComputerRoute;
 // StopCursor stops and clears this playback handle.
@@ -177,7 +176,6 @@ DATA(0x006968e0) ds_memsample* hWalkSample;
 // StopCursor clears the queued sample resource.
 DATA(0x006968e4) sample* newWalkSample;
 // StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
-// Original DC public ?gbGoSolo@@3_NA; Complete writers retain its 0/1 domain.
 DATA(0x00691209) bool gbGoSolo;
 // StartLocalPlayerTurn restores this player after GoSolo.
 DATA(0x0069120c) int giSoloPos;
@@ -990,9 +988,8 @@ type_point advManager::get_mouse_map_point() const
 // former `while (1)` walk scored 99.22 with every other byte unchanged, and
 // there a direct get_obscured_town (DC 1398) in place of the GetOccupiedTown
 // wrapper flipped it back to 97.98.
-// DC original public ?DoAdvCommand@advManager@@QAAPAVNewmapCell@@AAUtype_point@@@Z
-// proves a type_point reference. Retail immediately accesses the supplied
-// point address; all thirteen adventure callers forward a valid point.
+// Retail immediately accesses the supplied point address; all thirteen
+// adventure callers forward a valid point.
 VA(0x00407b80, 0xBF0)
 DC_ADDRESS(0x007a8c, 0xbb8)
 MAC_ADDRESS(0x008258, 0xa44)  // anchor-global
@@ -1328,13 +1325,12 @@ int advManager::Main(message& msg)
 
 bool SaveGame(bool bCampaignWinMode);
 
-// Original publics prove const message& and bool& exitFlag. The direction
-// initializer precedes the chat-focus guard (DC1690/1692). The arms follow
-// source order, including the clockwise keypad directions: DC1711..1764
-// places those arms before the other commands, then DC1890..1928 places
-// movement after the switch, guarded by moveDir; scrolling and direction
-// assignment join before the keypad break (DC1718..1722), and other command
-// arms also break to the final guard.
+// The direction initializer precedes the chat-focus guard (DC1690/1692).
+// The arms follow source order, including the clockwise keypad directions:
+// DC1711..1764 places those arms before the other commands, then
+// DC1890..1928 places movement after the switch, guarded by moveDir;
+// scrolling and direction assignment join before the keypad break
+// (DC1718..1722), and other command arms also break to the final guard.
 // DC1898 constructs walkTrigger inside ValidMove's successful arm before
 // HideRoute. SPACE is Complete-only.
 VA(0x00408c40, 0xB9D)
@@ -5455,9 +5451,8 @@ NewmapCell* advManager::GetCell(type_point point)
 // Retail's own inconsistency, transcribed rather than tidied: the row
 // advance uses the LIVE screenBitmap->Pitch while the writes inside a
 // pixel block use a hardcoded 0x640-byte stride.
-// Original UpdateRadar publics encode _N for all five display flags in
-// both overloads. DC 0x15edc and Mac 0x14534..0x14564 retain the bitmap
-// DrawInterface boundary at the final marker blit.
+// DC 0x15edc and Mac 0x14534..0x14564 retain the bitmap DrawInterface
+// boundary at the final marker blit.
 VA(0x00412c40, 0xB41)
 DC_ADDRESS(0x014bec, 0x1390)
 MAC_ADDRESS(0x01382c, 0xd74)  // linkorder
@@ -7249,8 +7244,6 @@ static TSkillMastery get_identify_level(type_point point)
 
 // Dreamcast advmgr.cpp:9088 calls Hero.h get_location before
 // get_identify_level.
-// Original DC public HeroQuickView@advManager@@QAAXHHH_N@Z proves
-// displayDropShadow is bool.
 VA(0x00416590, 0x210)
 DC_ADDRESS(0x0194bc, 0x1b8)
 MAC_ADDRESS(0x016e24, 0x1e8)
@@ -7292,8 +7285,6 @@ const char* GetBuildingName(int townType, int buildingId);
 // infowin and view_level. The town is const, selecting the const getArmy
 // overload (DC and Mac use the mutable twin). DC 9192/9193 place first = 1
 // before calculate_production.
-// Original DC public TownQuickView@advManager@@QAAXHHH_N@Z likewise
-// proves displayDropShadow is bool.
 VA(0x004167a0, 0x7DB)
 DC_ADDRESS(0x019674, 0x668)
 MAC_ADDRESS(0x01700c, 0x638)  // anchor-callee
@@ -7545,9 +7536,6 @@ void advManager::RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSave
         gpWindowManager->UpdateScreen();
 }
 
-// Original DC public names prove bool context flags: DeactivateCurrTown/Hero
-// use QAAX_N@Z, DemobilizeCurrHero uses QAAX_N0@Z, and MobilizeCurrHero/
-// SetTownContext use QAAXH_N0@Z.
 VA(0x00417570, 0x2A)
 DC_ADDRESS(0x01a3b0, 0x3e)
 MAC_ADDRESS(0x017cc4, 0x54)
@@ -7704,8 +7692,6 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 // hero. DC 9571 nests get_location and GetCell.
 // Dreamcast proves the named hero::get_target boundary before SeedTo; DC
 // lines 9648/9671 also retain Reseed(0, 0) and get_map_center.
-// Original DC SetHeroContext@@QAAXHH_N0@Z proves two integer parameters
-// followed by two bool flags; keep the same boolean domain through its helpers.
 VA(0x00417b20, 0x63E)
 DC_ADDRESS(0x01a878, 0x5c0)
 MAC_ADDRESS(0x018220, 0x594)  // anchor-global
@@ -7821,7 +7807,6 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     }
 }
 
-// Original DC public SaveGame@@YA_N_N@Z proves the bool result and mode.
 VA(0x00418160, 0x270)
 DC_ADDRESS(0x01ae38, 0x32a)
 MAC_ADDRESS(0x0187b4, 0x288)
@@ -8929,8 +8914,6 @@ void advManager::EnableButtons()
                                widget::WIDGET_ACTIVE);
 }
 
-// Original DC ?FindAdjacentMonster@advManager@@QAA_NUtype_point@@AAU2@0@Z
-// proves the bool result and the type_point& result parameter.
 VA(0x0041a460, 0x1FB)
 DC_ADDRESS(0x01dc24, 0x1be)
 MAC_ADDRESS(0x01aed0, 0x300)
@@ -9135,7 +9118,6 @@ void advManager::DoAdventureOptions()
         MobilizeCurrHero(0, false, true);
 }
 
-// Original public ?DoSystemOptions@advManager@@QAA_NXZ proves bool.
 VA(0x0041ac00, 0x1AC)
 DC_ADDRESS(0x01e5e8, 0x284)
 MAC_ADDRESS(0x01b8c4, 0x1f0)

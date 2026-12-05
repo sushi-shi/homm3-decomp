@@ -104,10 +104,8 @@ TResourceDisplay::~TResourceDisplay()
 // Dreamcast has three parameters (draw, update, inMap); Complete takes two,
 // as recruitUnit::Close's two-argument call shows. DC's third parameter
 // guards `hide()` calls for each resource widget and the status widget;
-// Complete deletes both guard and calls. DC public
-// ?Update@TResourceDisplay@@QAAX_N00@Z proves native bool flags despite the
-// lowered T_UCHAR formal records. DC156 proves playerData&; DC168/201 prove
-// operator[] for the three date labels in Update/Clear.
+// Complete deletes both guard and calls. DC156 proves playerData&; DC168/201
+// prove operator[] for the three date labels in Update/Clear.
 VA(0x00558f20, 0xF3)
 DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global

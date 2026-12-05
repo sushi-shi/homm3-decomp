@@ -140,8 +140,8 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
                 // the bit. TBottomViewTown's and townManager::Main's hall
                 // chains differ the same way. Byte-flat in all three:
                 // HasBuilding with its AND operands swapped, with an implicit
-                // bool return, and the table under its original name
-                // (?bitNumber@@3PA_JA). DC 370..377 and Mac 0x6ccec..0x6cd6c
+                // bool return, and the table under its original name. DC
+                // 370..377 and Mac 0x6ccec..0x6cd6c
                 // spell this chain exactly like the mage-guild one below
                 // (unbraced arms in DC; byte-flat), which matches. The first
                 // optimized-function phase gives 83.38%. See "Which AND

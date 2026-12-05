@@ -112,7 +112,6 @@ public:
     bool PollRemote();
     // Reached from the free GetRemoteData wrapper (with a literal 0) and
     // from CNetMsgHandler::CheckHandleNet (with the literal pair (1, 0)).
-    // Native public: ?GetRemoteData@CDPlayHeroes@@QAAPAVCNetMsg@@_NPA_N@Z.
     CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
     bool TransmitRemoteData(CNetMsg* pMsg, int toWho,
                             bool compressMsg, bool guaranteed);
@@ -400,8 +399,6 @@ class CTurnDuration {
 public:
     CTurnDuration();
 
-    // Original IsOn/IsExpired/IsClose publics encode _N bool returns;
-    // byte primitive records describe the lowered representation.
     bool IsOn();
     bool IsExpired();
     bool IsClose(unsigned long howClose);
@@ -438,7 +435,6 @@ extern bool g_weMoved;
 // Dreamcast supplies the class and member names.
 class CHourGlass {
 public:
-    // Native constructor public: QAA@_N@Z (DC file 0x610863).
     CHourGlass(bool thread);
     ~CHourGlass();
     void Start();
@@ -490,9 +486,6 @@ public:
     virtual CNetMsg* CheckHandleNet(bool inPopup,
                                     bool* msgReceived);  // slot 1
 
-    // ?IsInPopup@CNetMsgHandler@@QAA_NXZ, ?SetInPopup@CNetMsgHandler@@QAAX_N@Z
-    // and ?CheckHandleNet@CNetMsgHandler@@UAAPAVCNetMsg@@_NPA_N@Z prove the
-    // bool flag, parameter and out-parameter.
     DC_ADDRESS(0x0201e8, 0x10)
     DC_LOC(628, 1)
     bool IsInPopup() { return m_inPopup; }
@@ -598,7 +591,6 @@ int TransmitRemoteData(CNetMsg* pMsg, int toWho,
                        bool compressMsg, bool guaranteed);
 int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed);
-// Native public: ?GetRemoteData@@YAPAVCNetMsg@@_NPA_N@Z.
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
 int calc_crc_long(unsigned char* buf, int len);
 // DC remote.cpp:1411, dc 0x11ce68; retail ReceiveSaveGame keeps this

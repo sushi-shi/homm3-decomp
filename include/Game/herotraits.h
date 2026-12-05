@@ -115,9 +115,8 @@ extern THeroClassTraits g_heroClassTraits[kNumHeroClasses];
 extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 
 // Retail .data 0x67dce8 (reloc-evidence datum; read by strip::DrawOwner
-// as pointer+index). The IDA-lineage mangling
-// ?akHeroTraits@@3AAY0KD@$$CBUTHeroTraits@@A types it as an array
-// reference. The parser loads the first 156 playable heroes at stride 0x5c.
+// as pointer+index). The parser loads the first 156 playable heroes at
+// stride 0x5c.
 // Seven additional portrait records follow at 0x67d5e0, ending at 0x67d864
 // before the aligned class table at 0x67d868. The complete array has 163 rows;
 // the reference cell points to 0x679dd0.
