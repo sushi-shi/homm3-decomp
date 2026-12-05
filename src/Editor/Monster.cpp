@@ -19,6 +19,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/Monster.h"
 #include "Editor/RawStream.h"
+#include "Editor/RawStreamWriteValue.h"
 
 // The reserved byte count of the map format record.
 const unsigned int kNumMonsterReserved = 2;
@@ -139,10 +140,16 @@ unsigned int TMonster::getResourceQuantity(TGameResourceType type) const
 }
 
 // Loki clears the reserved bytes with fill_n; retail expands that fill to
-// one word store. VC6 keeps the same source call
-// out of line in this body: it meets budget 34 against its cost 43. The
-// replay expands it with every scalar writer 2 tuples lighter or the string
-// writer at 58 or less (its long-length form costs 64).
+// one word store. The artifact goes through the editors' by-value scalar
+// writer (include/Editor/RawStreamWriteValue.h) at its edition-specific
+// width, as the victory and quest writers write theirs: retail stores the
+// short to a parameter home (the dead version slot), the expansion's
+// by-value formal. That also decides the fill: each writeValue site is
+// charged to the root as its own small body, not the stream operator's 71,
+// so fill_n meets its cost 43 (budget 179 at the site; with the two direct
+// operator<< writes it had 37 and stayed a call, 78.46%). The two flag
+// bytes stay one chained statement, as retail chains them (writeValue
+// there measures 92.30%).
 VA(0x00488be8, 0x18d)
 void TMonster::write(TRawOStream* pOStream, int version) const
 {
@@ -157,9 +164,9 @@ void TMonster::write(TRawOStream* pOStream, int version) const
         for (unsigned int type = 0; type < kNumGameResourceTypes; ++type)
             *pOStream << static_cast<long>(_m_resourceQuantities[type]);
         if (version >= GAME_VERSION_AB)
-            *pOStream << static_cast<short>(_m_artifact);
+            writeValue<short>(*pOStream, _m_artifact);
         else
-            *pOStream << static_cast<signed char>(_m_artifact);
+            writeValue<signed char>(*pOStream, _m_artifact);
     }
     *pOStream << static_cast<signed char>(_m_bNeverFlees) << static_cast<signed char>(_m_bNeverGrows);
     signed char aReserved[kNumMonsterReserved];

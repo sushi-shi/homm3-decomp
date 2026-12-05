@@ -246,8 +246,9 @@ VC6 emitted original file-qualified local names; pairing the corresponding
 
 The map editor now serializes rumor counts, town event counts and secondary
 skills with the Loki scalar casts (96.12%, 98.84% and 99.95%). Monsters clear
-their two reserved bytes with Loki's fill_n (78.46%): VC6 currently leaves
-that library call out of line. The drawing pass clamps its first road row
+their two reserved bytes with Loki's fill_n; with the artifact written
+through `writeValue` at its edition width (retail's parameter-home store)
+the fill expands as in retail (78.46% -> 100%, lane HG 2026-12-05). The drawing pass clamps its first road row
 with max (99.98%). The treasure dialog converts the unsigned quantity to
 its signed %d argument before constructing the CString (99.72%). Both
 portrait pages keep their rectangles beside the client DC and release the
