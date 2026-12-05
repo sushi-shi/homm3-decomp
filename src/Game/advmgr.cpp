@@ -456,30 +456,27 @@ MAC_ADDRESS(0x00649c, 0x1ac)  // anchor-callee + message payload
 DC_LOC(651, 23)
 void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
 {
-    // Before normalization: pMsg.
-    CGiftRequestMsg* gift = static_cast<CGiftRequestMsg*>(pNetMsg);
-    // Before normalization: msg.
-    std::string text;
-    if (gpGame->player[gift->m_greedyGuy].IsHuman()) {
-        text = format_string(
+    CGiftRequestMsg* pMsg = static_cast<CGiftRequestMsg*>(pNetMsg);
+    std::string msg;
+    if (gpGame->player[pMsg->m_greedyGuy].IsHuman()) {
+        msg = format_string(
             (*GameText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
-            gpGame->player[gift->m_greedyGuy].cName,
-            gResourceNames[gift->m_resource]);
+            gpGame->player[pMsg->m_greedyGuy].cName,
+            gResourceNames[pMsg->m_resource]);
     } else {
-        text = format_string(
+        msg = format_string(
             (*GameText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
-            gColors[gift->m_greedyGuy],
-            gResourceNames[gift->m_resource]);
+            gColors[pMsg->m_greedyGuy],
+            gResourceNames[pMsg->m_resource]);
     }
 
-    // Before normalization: list.
-    std::vector<type_dialog_resource> resources;
+    std::vector<type_dialog_resource> list;
     type_dialog_resource resource;
-    resource.resource = gift->m_resource;
+    resource.resource = pMsg->m_resource;
     resource.qualifier = 0;
-    resources.push_back(resource);
-    extended_dialog(text.c_str(), resources, -1, -1, 15000);
-    resources.clear();
+    list.push_back(resource);
+    extended_dialog(msg.c_str(), list, -1, -1, 15000);
+    list.clear();
 }
 
 // DC700/705 call GetLocalPlayer/UpdateResourceDisplay after crediting the
@@ -490,33 +487,29 @@ MAC_ADDRESS(0x0066ac, 0x1e4)  // anchor-vtable + town forward
 DC_LOC(677, 34)
 void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 {
-    // Before normalization: pMsg.
-    CGiftMsg* gift = static_cast<CGiftMsg*>(pNetMsg);
-    // Before normalization: msg.
-    std::string text;
-    if (gpGame->player[gift->m_niceGuy].IsHuman()) {
-        text = format_string(
+    CGiftMsg* pMsg = static_cast<CGiftMsg*>(pNetMsg);
+    std::string msg;
+    if (gpGame->player[pMsg->m_niceGuy].IsHuman()) {
+        msg = format_string(
             (*GameText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
-            gpGame->player[gift->m_niceGuy].cName);
+            gpGame->player[pMsg->m_niceGuy].cName);
     } else {
-        text = format_string(
+        msg = format_string(
             (*GameText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
-            gColors[gift->m_niceGuy]);
+            gColors[pMsg->m_niceGuy]);
     }
 
-    // Before normalization: list.
-    std::vector<type_dialog_resource> resources;
+    std::vector<type_dialog_resource> list;
     type_dialog_resource resource;
-    resource.resource = gift->m_resource;
-    resource.qualifier = gift->m_qty;
-    resources.push_back(resource);
-    extended_dialog(text.c_str(), resources, -1, -1, 15000);
-    resources.clear();
+    resource.resource = pMsg->m_resource;
+    resource.qualifier = pMsg->m_qty;
+    list.push_back(resource);
+    extended_dialog(msg.c_str(), list, -1, -1, 15000);
+    list.clear();
 
-    // Before normalization: player.
-    playerData* localPlayer = gpGame->GetLocalPlayer();
-    if (localPlayer) {
-        localPlayer->resources[gift->m_resource] += gift->m_qty;
+    playerData* player = gpGame->GetLocalPlayer();
+    if (player) {
+        player->resources[pMsg->m_resource] += pMsg->m_qty;
         gpAdvManager->advWindow->UpdateResourceDisplay(!IsInPopup(), true);
     }
 }
@@ -1007,60 +1000,58 @@ DC_LOC(1253, 241)
 NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 {
     town* newTown;
-    // Before normalization: curr.
-    hero* currHero;
-    // Before normalization: bSaveShowRoute.
-    int savedShowRoute;
+    hero* curr;
+    int bSaveShowRoute;
     NewmapCell* eventCell = NULL;
     message msg;
     trigger_point.x = -1;
     // DC 1262..1265 and Mac 0x82cc..0x82fc test the acting player's hero id
     // before GetCurrHero repeats its own -1 guard.
     if (gpCurPlayer->m_currHeroId == -1)
-        currHero = NULL;
+        curr = NULL;
     else
-        currHero = gpGame->GetCurrHero();
+        curr = gpGame->GetCurrHero();
 
     switch (advCommand) {
     case ADV_COMMAND_MOVE_HERO:
-        if (!currHero)
+        if (!curr)
             break;
-        currHero->targetX = last_map_hover.x;
-        currHero->targetY = last_map_hover.y;
-        currHero->targetZ = last_map_hover.z;
+        curr->targetX = last_map_hover.x;
+        curr->targetY = last_map_hover.y;
+        curr->targetZ = last_map_hover.z;
         /* FALLS THROUGH into ADV_COMMAND_WALK_ROUTE - retail's own */
 
     case ADV_COMMAND_WALK_ROUTE:
-        if (!currHero)
+        if (!curr)
             break;
-        if (currHero->targetX == -1 || currHero->targetY == -1)
+        if (curr->targetX == -1 || curr->targetY == -1)
             break;
 
         {
             // DC 1286 nests get_location and GetCell in the terrain sample lookup.
             sample* sampleToPlay =
-                cursorSamples[GetCell(currHero->get_location())->GroundSet];
-            if (currHero->IsFlying(false))
+                cursorSamples[GetCell(curr->get_location())->GroundSet];
+            if (curr->IsFlying(false))
                 sampleToPlay = cursorSamples[10];
             sampleToPlay->memSample.memLooping = 0;
             hWalkSample = gpSoundManager->MemorySample(sampleToPlay);
         }
 
-        SeedTo(currHero->get_target());
+        SeedTo(curr->get_target());
 
         gpSearchArray->BuildPath(
-            currHero,
-            (currHero->IsFlying(false) || currHero->CanWalkOnWater(false))
-                ? currHero->currMobility
+            curr,
+            (curr->IsFlying(false) || curr->CanWalkOnWater(false))
+                ? curr->currMobility
                 : 0xea5f);
 
-        currHero->IsSleeping = 0;
+        curr->IsSleeping = 0;
         advWindow->SetSleepImage(0);
 
         if (gpSearchArray->get_path_steps() > 0) {
-            savedShowRoute = bShowRoute;
+            bSaveShowRoute = bShowRoute;
             MobilizeCurrHero(1, false, false);
-            if (gConfig.ShowRoute || savedShowRoute) {
+            if (gConfig.ShowRoute || bSaveShowRoute) {
                 ShowRoute(1, 0, 1);
             } else if (bShowRoute && advCommand != ADV_COMMAND_WALK_ROUTE) {
                 HideRoute(1, 0, 1);
@@ -1069,24 +1060,21 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             gpMouseManager->HidePointer();
             gpInputManager->Flush();
 
-            // Before normalization: bBreak.
-            unsigned char interrupted = 0;
-            // Before normalization: bNoMove.
-            int noMove;
-            // Before normalization: bFoughtBattle.
-            int foughtBattle;
+            unsigned char bBreak = 0;
+            int bNoMove;
+            int bFoughtBattle;
             int i;
             for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
                 eventCell = MoveHero(gpSearchArray->get_step(i),
-                                     i == 0, trigger_point, &noMove, false,
-                                     &foughtBattle, false);
+                                     i == 0, trigger_point, &bNoMove, false,
+                                     &bFoughtBattle, false);
                 advWindow->UpdateHeroLocator(-1, true, true);
                 if (eventCell)
                     break;
-                if (noMove || foughtBattle || gbHitEvent)
+                if (bNoMove || bFoughtBattle || gbHitEvent)
                     break;
 
-                if (!currHero->IsFlying(true) && !currHero->CanWalkOnWater(true)) {
+                if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
@@ -1094,21 +1082,21 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                             || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                             || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
                             || msg.id == MESSAGE_WIDGET) {
-                            interrupted = 1;
+                            bBreak = 1;
                             StopCursor(true);
                             break;
                         }
                         Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                     }
-                    if (interrupted)
+                    if (bBreak)
                         break;
                 }
             }
             Reseed(0, 0);
-            if ((i <= 0 && currHero->mapX == currHero->targetX
-                 && currHero->mapY == currHero->targetY)
-                || (interrupted && !gConfig.ShowRoute) || eventCell) {
+            if ((i <= 0 && curr->mapX == curr->targetX
+                 && curr->mapY == curr->targetY)
+                || (bBreak && !gConfig.ShowRoute) || eventCell) {
                 HideRoute(0, 1, 1);
             } else if (advCommand == ADV_COMMAND_WALK_ROUTE || gConfig.ShowRoute) {
                 ShowRoute(0, 1, 1);
@@ -1134,7 +1122,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_VIEW_OBSCURED_TOWN:
         DemobilizeCurrHero(false, true);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        newTown = currHero->get_obscured_town();  // DC 1398, Mac 0x8920 call it directly
+        newTown = curr->get_obscured_town();  // DC 1398, Mac 0x8920 call it directly
         newTown->View(0);
         eventCell = NULL;
         break;
@@ -1144,37 +1132,32 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             DemobilizeCurrHero(false, true);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         {
-            // Before normalization: localPlayer.
-            playerData* viewingPlayer = gpGame->GetLocalPlayer();
-            if (viewingPlayer && viewingPlayer->currTown != -1) {
-                // Before normalization: currTown.
-                town* viewedTown = gpGame->GetTown(viewingPlayer->currTown);
+            playerData* localPlayer = gpGame->GetLocalPlayer();
+            if (localPlayer && localPlayer->currTown != -1) {
+                town* currTown = gpGame->GetTown(localPlayer->currTown);
                 // DC 1420 stores the town cell in eventCell before 1423 clears it.
-                eventCell = GetCell(viewedTown->get_location());
-                viewedTown->View(0);
+                eventCell = GetCell(currTown->get_location());
+                currTown->View(0);
                 eventCell = NULL;
             }
         }
         break;
 
     case ADV_COMMAND_VIEW_HERO: {
-        // Before normalization: localPlayer.
-        playerData* viewingPlayer = gpGame->GetLocalPlayer();
-        if (viewingPlayer && viewingPlayer->m_currHeroId != -1) {
-            // Before normalization: currHero.
-            hero* currentHero = gpGame->GetHero(viewingPlayer->m_currHeroId);
+        playerData* localPlayer = gpGame->GetLocalPlayer();
+        if (localPlayer && localPlayer->m_currHeroId != -1) {
+            hero* currHero = gpGame->GetHero(localPlayer->m_currHeroId);
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             if (gbLowMemory)
                 SetEnvironmentOrigin(type_point(-1, -1, 0), 1);
             TrimLoopingSounds(0);
-            HeroView(viewingPlayer->m_currHeroId, 0, 0, 0);
+            HeroView(localPlayer->m_currHeroId, 0, 0, 0);
             if (gbLowMemory)
                 SetEnvironmentOrigin(get_map_center(), 1);
             if (gbRemoteOn && pDPlay) {
-                // Before normalization: pNetMsgHandler.
-                CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
-                if (handler)
-                    handler->SetInPopup(0);
+                CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
+                if (pNetMsgHandler)
+                    pNetMsgHandler->SetInPopup(0);
             }
             RedrawAdvScreen(1, 0);
         }

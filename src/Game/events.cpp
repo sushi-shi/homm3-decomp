@@ -5356,11 +5356,10 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     if (numGroups > *numMons)
         numGroups = *numMons;
 
-    // Before normalization: army_group.
-    armyGroup armyGroupForCombat;
+    armyGroup army_group;
     for (int i = 0; i < numGroups; ++i) {
-        armyGroupForCombat.armies[i] = monType;
-        armyGroupForCombat.numTroops[i] = *numMons / numGroups
+        army_group.armies[i] = monType;
+        army_group.numTroops[i] = *numMons / numGroups
                                   + (*numMons % numGroups > i);
     }
 
@@ -5374,14 +5373,14 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         && monType3 == eCreatureNone
         && SRandom(1, 100) <= 50) {
         TCreatureType upgraded = gpGame->upgradedCreatureType(monType);
-        armyGroupForCombat.armies[numGroups / 2] = upgraded;
+        army_group.armies[numGroups / 2] = upgraded;
     }
 
     int totalGroups = numGroups;
     if (monType2 != eCreatureNone) {
         for (int i = 0; i < numGroups2; ++i) {
-            armyGroupForCombat.armies[numGroups + i] = monType2;
-            armyGroupForCombat.numTroops[numGroups + i] =
+            army_group.armies[numGroups + i] = monType2;
+            army_group.numTroops[numGroups + i] =
                 numMons2 / numGroups2 + (numMons2 % numGroups2 > i);
         }
         totalGroups += numGroups2;
@@ -5389,8 +5388,8 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     if (monType3 != eCreatureNone) {
         for (int i = 0; i < numGroups3; ++i) {
-            armyGroupForCombat.armies[totalGroups + i] = monType3;
-            armyGroupForCombat.numTroops[totalGroups + i] =
+            army_group.armies[totalGroups + i] = monType3;
+            army_group.numTroops[totalGroups + i] =
                 numMons3 / numGroups3 + (numMons3 % numGroups3 > i);
         }
     }
@@ -5400,20 +5399,20 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
         // DC names both arrays; Mac copies their slots without memcpy calls.
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            tempArmies[slot] = armyGroupForCombat.armies[slot];
-            tempNumTroops[slot] = armyGroupForCombat.numTroops[slot];
+            tempArmies[slot] = army_group.armies[slot];
+            tempNumTroops[slot] = army_group.numTroops[slot];
         }
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            armyGroupForCombat.armies[i] =
+            army_group.armies[i] =
                 tempArmies[reorderMap[numGroups][numGroups3][i]];
-            armyGroupForCombat.numTroops[i] =
+            army_group.numTroops[i] =
                 tempNumTroops[reorderMap[numGroups][numGroups3][i]];
         }
     }
 
     int result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
-                          &armyGroupForCombat, eventSeed, true, false);
-    *numMons = armyGroupForCombat.get_creature_total(monType);
+                          &army_group, eventSeed, true, false);
+    *numMons = army_group.get_creature_total(monType);
     MobilizeCurrHero(0, false, true);
     return result;
 }

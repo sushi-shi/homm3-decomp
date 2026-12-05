@@ -2502,7 +2502,6 @@ int game::SaveBlackMarkets(TAbstractFile* outfile)
 }
 
 // Inlined in game::Load; Mac retains it.
-// Original LoadBlackMarkets; black_market_list_size -> blackMarketListSize.
 // DC calls clear, resize and operator[].
 DC_ADDRESS(0x0a7a24, 0x98)
 MAC_ADDRESS(0x0cf228, 0xc8)
