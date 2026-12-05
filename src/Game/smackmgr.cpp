@@ -442,73 +442,16 @@ bool VideoPlaying()
     return false;
 }
 
-// Mac 0x25ea64 takes an update flag and presents individual dirty rectangles
-// from its indexed conversion buffer. Windows decodes directly into the
-// back surface and has the nullary, merged-rectangle path below.
-// Merges the pending dirty rects into one union rect and pushes it to
-// the screen; the id-0x1d bink instead Blts the whole 800x600 back
-// surface to the primary around an Unlock/Lock pair.
-// Residual (90.3379%): the SDK BinkRect bounds object and field references
-// remain; POINT, source RECT and DDSURFACEDESC belong to function scope,
-// while the destination RECT stays in the overlay branch. This natural
-// declaration-scope candidate improves the previous 89.9772% reconstruction.
-// DC retains a four-byte platform stub; it proves no body/local scopes.
-// The 36-state SDK field-result/geometry-scope family emitted 18 objects,
-// and the 16-state individual-object-scope family emitted eight. Capturing
-// rectangle fields in extra locals lost matching; the retained scope
-// reduces the frame from all-function 0xa8 to 0x98 (retail 0x9c).
-// A 25-state scope/bound-type family emitted 12 objects. Its long-scalar
-// parent db3d1eb678b25767ba0c04a1 reaches 89.7123% but reproduces every
-// DirectDraw address (POINT -0x10, dst -0x20, src -0x30, ddsd -0x9c).
-// Keep that reproduced parent as a lead: registers/scheduling still differ.
-// Recombining both parents with independent SDK captures and source-RECT
-// initialization stages exhausted 73 states/17 objects, with no further
-// gain. All 28 exact smackmgr siblings remain exact. The earlier 48-state
-// bound-storage/selection family, rect walkers and cached handles also
-// failed to close the union-loop register homes and Bink induction base.
-// Keep the original update order: changing x/y before the extent compares
-// is retail behavior, even though it is not a general rectangle-union API.
-// Naming both incoming endpoints before the comparisons adds alternate
-// coordinate-reload branches, spills Bink x/y and advances ESI instead of
-// retail's ECX rectangle cursor. Both aggregate/scalar models failed the
-// predicted register and frame recovery; retain the ordered expressions.
-// Separate arm-local signed scalars likewise preserve the CFG/calls but fall
-// to 89.6347%, so the shared SDK rectangle remains the strongest model.
-// Mac 0x25ea64 additionally consumes an incoming redraw flag and uses
-// native display-point/blit helpers. Its platform body cannot determine
-// the Windows Smack/Bink union-loop locals or DirectDraw frame.
-// Naming Unlock's HRESULT at branch/function scope is likewise byte-flat
-// or worse; it does not recover the missing union-loop register homes.
-// 2026-11-28: retail's frame argues for arm-local scalars over this shared
-// rectangle. [ebp-4] is x in the Smack arm (w at -8, h at -0xc, y in EDI) but
-// w in the Bink arm (h at -8, the loop count at -0xc, x in EBX), and POINT
-// sits at -0x10, below exactly two arm-scope dwords and overlapping the
-// count. `int x, y, w, h;` in each arm with POINT, both RECTs and the
-// surface description in the overlay block reproduces the 0x9c frame and
-// measures 89.63% (89.36% assigning x, w, h, y in retail's load order):
-// EBX then holds the Smack arm's x, where retail keeps x, w and h all in
-// memory and only forwards them through EBX. Eight more arm-local states
-// (int, long or unsigned long scalars; declaration orders xywh, whxy, xwhy,
-// yxwh; either assignment order; the DirectDraw objects at function or
-// overlay scope) give 89.36% or 89.63% (unsigned: 86.88%); retail's `push
-// ebx` for h after the loop shows h is not address-taken, so the three
-// memory homes are an allocator outcome this model does not reach.
+// The Dreamcast definition is a four-byte stub. Mac 0x25ea64 takes a redraw
+// flag and presents individual rectangles from its indexed conversion buffer.
+// Windows updates the origin before comparing the extents. The Bink overlay
+// blits the decoded surface to the 800x600 client area between Unlock and Lock.
 VA(0x005979d0, 0x294)
 DC_ADDRESS(0x14ac60, 0x4)
 MAC_ADDRESS(0x25ea64, 0x26c)  // anchor-global
 LOC(328, 3)
 void VideoDrawRects()
 {
-    POINT pt;
-    RECT src;
-    DDSURFACEDESC ddsd;
-
-    BINKRECT bounds;
-    long& x = bounds.Left;
-    long& y = bounds.Top;
-    long& w = bounds.Width;
-    long& h = bounds.Height;
-
     if ((SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) && !SmackManager::g_playingSmack.m_paused) {
         Smack* smk;
 
@@ -518,19 +461,21 @@ void VideoDrawRects()
         else if (SmackManager::g_playingSmack.m_smack2)
             smk = SmackManager::g_playingSmack.m_smack2;
         SmackToBufferRect(smk, SmackManager::g_playingSmack.m_bufferFlags);
-        w = smk->LastRectw;
-        h = smk->LastRecth;
-        x = smk->LastRectx;
-        y = smk->LastRecty;
+        long x = smk->LastRectx;
+        long y = smk->LastRecty;
+        long w = smk->LastRectw;
+        long h = smk->LastRecth;
         while (SmackToBufferRect(smk, SmackManager::g_playingSmack.m_bufferFlags)) {
             if (smk->LastRectx < x)
                 x = smk->LastRectx;
             if (smk->LastRecty < y)
                 y = smk->LastRecty;
-            if (smk->LastRectw + smk->LastRectx > w + x)
-                w = smk->LastRectw + smk->LastRectx - x;
-            if (smk->LastRecth + smk->LastRecty > h + y)
-                h = smk->LastRecth + smk->LastRecty - y;
+            const long right = smk->LastRectx + smk->LastRectw;
+            if (right > x + w)
+                w = right - x;
+            const long bottom = smk->LastRecty + smk->LastRecth;
+            if (bottom > y + h)
+                h = bottom - y;
         }
         gpWindowManager->UpdateScreen(x, y, w, h);
     } else if ((BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) && !BinkManager::playingBINK.paused) {
@@ -543,23 +488,30 @@ void VideoDrawRects()
             int i;
 
             BinkGetRects(bnk, BinkManager::SurfaceType);
-            w = bnk->FrameRects[0].Width;
-            h = bnk->FrameRects[0].Height;
-            x = bnk->FrameRects[0].Left;
-            y = bnk->FrameRects[0].Top;
+            long x = bnk->FrameRects[0].Left;
+            long y = bnk->FrameRects[0].Top;
+            long w = bnk->FrameRects[0].Width;
+            long h = bnk->FrameRects[0].Height;
             for (i = 1; i < bnk->NumRects; i++) {
-                if (bnk->FrameRects[i].Left < x)
-                    x = bnk->FrameRects[i].Left;
-                if (bnk->FrameRects[i].Top < y)
-                    y = bnk->FrameRects[i].Top;
-                if (bnk->FrameRects[i].Width + bnk->FrameRects[i].Left > w + x)
-                    w = bnk->FrameRects[i].Width + bnk->FrameRects[i].Left - x;
-                if (bnk->FrameRects[i].Height + bnk->FrameRects[i].Top > h + y)
-                    h = bnk->FrameRects[i].Height + bnk->FrameRects[i].Top - y;
+                const long rectLeft = bnk->FrameRects[i].Left;
+                if (rectLeft < x)
+                    x = rectLeft;
+                const long rectTop = bnk->FrameRects[i].Top;
+                if (rectTop < y)
+                    y = rectTop;
+                const long right = rectLeft + bnk->FrameRects[i].Width;
+                if (right > x + w)
+                    w = right - x;
+                const long bottom = rectTop + bnk->FrameRects[i].Height;
+                if (bottom > y + h)
+                    h = bottom - y;
             }
             gpWindowManager->UpdateScreen(BinkManager::playingBINK.x + x, BinkManager::playingBINK.y + y, w, h);
         } else {
+            POINT pt;
             RECT dst;
+            RECT src;
+            DDSURFACEDESC ddsd;
 
             pt.x = 0;
             pt.y = 0;
