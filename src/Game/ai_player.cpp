@@ -244,7 +244,7 @@ public:
     DC_ADDRESS(0x02dd40, 0x22)
     MAC_ADDRESS(0x02ae18, 0x10)
     DC_LOC(89, 3)
-    type_town_threat_checker(int newPlayer) { current_player_id = newPlayer; }
+    type_town_threat_checker(long newPlayer) { current_player_id = newPlayer; }
     void check_towns();
 
 protected:
@@ -358,7 +358,7 @@ public:
     DC_ADDRESS(0x02dfb8, 0x32)
     MAC_ADDRESS(0x02b200, 0x38)
     DC_LOC(195, 2)
-    type_garrison_purchaser(int newPlayer)
+    type_garrison_purchaser(long newPlayer)
         : type_town_threat_checker(newPlayer) {}
 
 protected:

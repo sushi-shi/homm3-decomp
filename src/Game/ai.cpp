@@ -1169,7 +1169,7 @@ VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
 MAC_ADDRESS(0x0223e4, 0x1ec)  // linkorder
 DC_LOC(1357, 80)
-bool combatManager::choose_defense_hex(const army* currentArmy, const army* client, long* bestHex, long* openHexes, searchArray* currentSearchArray)
+bool combatManager::choose_defense_hex(const army* currentArmy, const army* client, long* bestHex, long* openHexes, const searchArray* currentSearchArray)
 {
     long bestTravelTime;
     long bestHexesCovered;
@@ -1227,7 +1227,7 @@ VA(0x00420760, 0x187)
 DC_ADDRESS(0x025b0c, 0x174)
 MAC_ADDRESS(0x0225d0, 0x1ac)
 DC_LOC(1445, 61)
-bool combatManager::attempt_shooter_defense(const army* currentArmy, searchArray* currentSearchArray, const type_AI_combat_parameters* estimate)
+bool combatManager::attempt_shooter_defense(const army* currentArmy, const searchArray* currentSearchArray, const type_AI_combat_parameters* estimate)
 {
     long hex;
 

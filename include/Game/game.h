@@ -1389,7 +1389,7 @@ private:
 
 public:
     void clear_event_records();
-    void record_show_hero(hero* who, signed char owner, type_point point,
+    void record_show_hero(hero* who, char owner, type_point point,
                           unsigned char reset);  // 0x49cb20
     void ProcessRandomObjects();  // 0x4c9dd0
     // The random-object pass and the monster roll it drives. Both bodies

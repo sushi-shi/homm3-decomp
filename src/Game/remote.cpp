@@ -89,7 +89,7 @@ VA(0x005522d0, 0x1E)
 DC_ADDRESS(0x11b940, 0x2a)
 MAC_ADDRESS(0x210260, 0x50)  // Mac and retail both call crc32 twice.
 DC_LOC(129, 6)
-unsigned long calc_crc_long(const unsigned char* buf, unsigned len)
+int calc_crc_long(unsigned char* buf, int len)
 {
     unsigned long seed = crc32(0, NULL, 0);
     return crc32(seed, buf, len);

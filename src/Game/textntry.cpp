@@ -71,8 +71,8 @@ DC_ADDRESS(0x1629e8, 0x10e)
 MAC_ADDRESS(0x1af7b0, 0x174)
 DC_LOC(92, 37)
 textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
-    const char* text, const char* fontName, font::TColor color,
-    unsigned justification, const char* backgroundIcon, int backgroundFrame,
+    char* text, char* fontName, font::TColor color,
+    unsigned justification, char* backgroundIcon, int backgroundFrame,
     int textEntryWidgetId, int textEntryWidgetStyle, int readType, int insetX, int insetY)
     : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
 {

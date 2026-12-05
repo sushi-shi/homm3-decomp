@@ -76,7 +76,7 @@ long type_AI_creature_swapper::get_swap_value(
 long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     const armyGroup& defending_army, const town* defending_town,
     NewmapCell* cell);
-static long value_of_reinforcing(hero* current_hero, town* current_town,
+static long value_of_reinforcing(const hero* current_hero, town* current_town,
                                  short move_cost);
 long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
 
@@ -3531,7 +3531,7 @@ VA(0x0052b090, 0x14e)
 DC_ADDRESS(0x112830, 0xe4)
 MAC_ADDRESS(0x144e60, 0x1a0)
 DC_LOC(3096, 27)
-static long value_of_reinforcing(hero* current_hero, town* current_town, short move_cost)
+static long value_of_reinforcing(const hero* current_hero, town* current_town, short move_cost)
 {
     long playerId = current_hero->playerOwner;
     playerData* player = &gpGame->player[playerId];

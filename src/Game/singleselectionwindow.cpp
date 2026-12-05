@@ -870,7 +870,7 @@ public:
 
     DC_ADDRESS(0x1478e4, 0x5c)
     DC_LOC(505, 5)
-    CGameHeaderInfoInitMsgEx(const char* version, unsigned long numMaps,
+    CGameHeaderInfoInitMsgEx(char* version, unsigned long numMaps,
                              unsigned char loadGameMode)
         : CGameHeaderInfoInitMsg(numMaps, loadGameMode,
                                  sizeof(CGameHeaderInfoInitMsgEx))
@@ -1892,10 +1892,10 @@ public:
     DC_ADDRESS(0x148f98, 0xbc)
     DC_LOC(1741, 3)
     CSingleSelectionChatEdit(
-        int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
-        const char* fontName, font::TColor color,
+        int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
+        char* fontName, font::TColor color,
         font::EJustify justification,
-        const char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
+        char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int readType, int insetX, int insetY)
         : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, const_cast<char*>(text),
                     const_cast<char*>(fontName), color, justification,
@@ -1921,9 +1921,9 @@ public:
     DC_ADDRESS(0x149124, 0xbc)
     DC_LOC(1805, 3)
     CEnterNameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                   const char* text, const char* fontName,
+                   char* text, char* fontName,
                    font::TColor color, font::EJustify justification,
-                   const char* backgroundIcon, int backgroundFrame, int textWidgetId,
+                   char* backgroundIcon, int backgroundFrame, int textWidgetId,
                    int textWidgetStyle, int readType, int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
                           justification, backgroundIcon, backgroundFrame, textWidgetId,
@@ -1962,9 +1962,9 @@ public:
     DC_ADDRESS(0x14930c, 0xbc)
     DC_LOC(1887, 3)
     CSaveGameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                  const char* text, const char* fontName,
+                  char* text, char* fontName,
                   font::TColor color, unsigned justification,
-                  const char* backgroundIcon, int backgroundFrame, int textWidgetId,
+                  char* backgroundIcon, int backgroundFrame, int textWidgetId,
                   int textWidgetStyle, int readType, int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
                           justification, backgroundIcon, backgroundFrame, textWidgetId,

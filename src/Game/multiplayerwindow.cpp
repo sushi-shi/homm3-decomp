@@ -51,9 +51,9 @@ public:
     DC_ADDRESS(0x101e00, 0x98)
     DC_LOC(141, 2)
     CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                           const char* text, const char* fontName,
+                           char* text, char* fontName,
                            font::TColor color, unsigned justification,
-                           const char* backgroundIcon, int backgroundFrame,
+                           char* backgroundIcon, int backgroundFrame,
                            int textWidgetId, int textWidgetStyle, int readType, int insetX,
                            int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -128,9 +128,9 @@ private:
     CMPEdit* m_prevEdit;   // +0x74
 
 public:
-    CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
-            const char* fontName, font::TColor color, unsigned justification,
-            const char* backgroundIcon, int backgroundFrame, int textWidgetId,
+    CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
+            char* fontName, font::TColor color, unsigned justification,
+            char* backgroundIcon, int backgroundFrame, int textWidgetId,
             int textWidgetStyle, int readType, int insetX, int insetY);
 
     // DC 0x1020b8 stores the argument at this+0x70.
@@ -154,9 +154,9 @@ public:
     VA(0x00511cd0, 0x62)  // exact body + selected-COMDAT ownership
     DC_ADDRESS(0x102210, 0x98)
     DC_LOC(383, 2)
-    CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
-                 const char* fontName, font::TColor color,
-                 unsigned justification, const char* backgroundIcon,
+    CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
+                 char* fontName, font::TColor color,
+                 unsigned justification, char* backgroundIcon,
                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
         : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
@@ -176,9 +176,9 @@ public:
 // constructor forwards the canonical CMPEdit interface in this local class.
 class CHotSeatEdit : public CMPEdit {
 public:
-    CHotSeatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
-                 const char* fontName, font::TColor color,
-                 unsigned justification, const char* backgroundIcon,
+    CHotSeatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
+                 char* fontName, font::TColor color,
+                 unsigned justification, char* backgroundIcon,
                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
         : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -1152,9 +1152,9 @@ bool TMultiPlayerWindow::OnHost()
 VA(0x00510760, 0x62)
 DC_ADDRESS(0x102014, 0xa0)
 DC_LOC(263, 4)
-CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
-                 const char* fontName, font::TColor color,
-                 unsigned justification, const char* backgroundIcon,
+CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
+                 char* fontName, font::TColor color,
+                 unsigned justification, char* backgroundIcon,
                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
     : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,

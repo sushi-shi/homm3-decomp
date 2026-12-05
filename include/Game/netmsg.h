@@ -637,8 +637,8 @@ public:
     // DC MoveHero's 0x7b526..0x7b572 line run constructs CMapChange and
     // stores heroId, dir, standEnd and point in this declared overload.
     // @dc-inline-origin: 0x2d2e 0x7b526
-    CMCMoveHero(unsigned char heroId, signed char direction,
-                unsigned char standEnd, type_point point)
+    CMCMoveHero(signed char heroId, signed char direction,
+                signed char standEnd, type_point point)
         : CMapChange(RS_MOVE_HERO, 0x1c),
           m_heroId(heroId), m_dir(direction), m_standEnd(standEnd),
           m_point(point) {}
@@ -656,7 +656,9 @@ public:
 
     // Inlined in advManager::TeleportTo, the only constructor site. DC
     // 0x2318a calls type_point's default constructor before the id/point
-    // assignments; keep that lifetime even though it is empty.
+    // assignments; keep that lifetime even though it is empty. Dreamcast
+    // types the id signed char; that parameter moves TeleportTo (98.80%):
+    // Complete widened it with the field.
     DC_ADDRESS(0x023170, 0x54)
     DC_LOC(563, 4)
     CMCTeleportHero(int id, type_point location)
@@ -798,6 +800,7 @@ public:
     type_point m_point;
 
     // DC 0xd597e default-constructs m_point before id/location assignment.
+    // Dreamcast's id is signed char; that moves hero::Deallocate (99.83%).
     DC_ADDRESS(0x0d5964, 0x54)
     DC_LOC(675, 4)
     CMCDeadHero(int id, type_point location)
@@ -816,6 +819,8 @@ public:
     int m_playerPos;
 
     // DC 0x9cc3a constructs m_point before the id/location/player stores.
+    // Dreamcast's id is signed char; that moves hero::PlaceInMap (99.31%)
+    // and DoEventPrison (98.68%).
     DC_ADDRESS(0x09cc1c, 0x5c)
     DC_LOC(690, 5)
     CMCRecruitHero(int id, type_point location, int player)

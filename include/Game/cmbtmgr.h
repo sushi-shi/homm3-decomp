@@ -1453,12 +1453,12 @@ public:
 private:
     bool automate_catapult();  // 0x473c00
     bool attempt_shooter_defense(
-        const army* currentArmy, searchArray* currentSearchArray,
+        const army* currentArmy, const searchArray* currentSearchArray,
         const type_AI_combat_parameters* estimate);  // 0x420760
     bool choose_defense_hex(const army* currentArmy,
                                      const army* client, long* bestHex,
                                      long* openHexes,
-                                     searchArray* currentSearchArray);  // 0x4205d0
+                                     const searchArray* currentSearchArray);  // 0x4205d0
     void choose_shooter_action(const army* current_army,
                                bool simulated, long side);  // 0x41f060
     bool has_ranged_advantage(

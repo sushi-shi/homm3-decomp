@@ -620,6 +620,9 @@ public:
     short GetTreasureSize() const;
     bool TreasureIsArtifact() const;
     bool SkeletonHasTreasure() const;
+    // Dreamcast types the artifact return and the id parameter short; short
+    // moves DoEventSkeleton (94.46%) and game::RandomizeEvents: Complete
+    // passes ints.
     int GetSkeletonArtifact() const;
     void SetSkeleton(int id, bool hasTreasure, short artifact);
     int GetSeaChestReward() const;

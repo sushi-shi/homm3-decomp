@@ -1251,7 +1251,7 @@ VA(0x0049cb20, 0x226)
 DC_ADDRESS(0x08e1d0, 0xa0)
 MAC_ADDRESS(0x0c2058, 0xe4)
 DC_LOC(1096, 4)
-void game::record_show_hero(hero* who, signed char owner, type_point point,
+void game::record_show_hero(hero* who, char owner, type_point point,
                             unsigned char reset)
 {
     recorded_events.push_back(new type_record_show_hero(who, owner, point,

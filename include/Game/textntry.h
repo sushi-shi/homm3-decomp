@@ -79,9 +79,9 @@ public:
     // Dreamcast ends the 0x70-byte editor with autoDraw at +0x6e.
     textEntryWidget();
     textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
-                    const char* text, const char* fontName,
+                    char* text, char* fontName,
                     font::TColor color, unsigned justification,
-                    const char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
+                    char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
                     int textEntryWidgetStyle, int readType, int insetX, int insetY);
     virtual ~textEntryWidget();
     virtual int Main(message& msg);
