@@ -5374,9 +5374,9 @@ TCreatureType hero::getNecromancyCreature()
     if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
         if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryExpert)
             return eCreatureLich;
-        if (get_secondary_skill(eSecSkillNecromancy) >= 2)
+        if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryAdvanced)
             return eCreatureWight;
-        if (get_secondary_skill(eSecSkillNecromancy) >= 1)
+        if (get_secondary_skill(eSecSkillNecromancy) >= eMasteryBasic)
             return eCreatureWalkingDead;
     }
     return eCreatureSkeleton;

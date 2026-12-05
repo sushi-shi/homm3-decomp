@@ -2242,7 +2242,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     {
         int skill = m_value.m_secondarySkill.m_skillType;
         int bonus = m_value.m_secondarySkill.m_bonus;
-        if (currentHero->get_secondary_skill(TSecondarySkill(skill)) == 0) {
+        if (currentHero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
             if (currentHero->numSSs < kNumSecSkillsPerHero) {
                 currentHero->GiveSS(skill, bonus);
                 break;

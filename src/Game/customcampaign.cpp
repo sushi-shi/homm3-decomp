@@ -668,7 +668,7 @@ void TCampaignSecondarySkillBonus::apply(int whichPlayer) const
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL
         && target->get_secondary_skill(TSecondarySkill(m_skill)) <= m_level) {
-        if (target->get_secondary_skill(TSecondarySkill(m_skill)) == 0)
+        if (target->get_secondary_skill(TSecondarySkill(m_skill)) == eMasteryNone)
             target->GiveSS(m_skill, m_level);
         else
             target->SSLevel[m_skill] = m_level;

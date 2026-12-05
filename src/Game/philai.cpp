@@ -970,7 +970,7 @@ static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         TSecondarySkill skill =
             blackBox->SecondarySkills[secondaryIndex].type;
         int level = blackBox->SecondarySkills[secondaryIndex].level;
-        if (current_hero->get_secondary_skill(skill) == 0
+        if (current_hero->get_secondary_skill(skill) == eMasteryNone
             && current_hero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;
         else if (current_hero->get_secondary_skill(skill) > 0
@@ -1716,7 +1716,7 @@ static unsigned char wants_skill(const hero* our_hero, TSecondarySkill first,
     openSlots = kNumSecSkillsPerHero - our_hero->numSSs;
     for (i = kNumSecSkills; i-- > 0;) {
         int skill = skillIndex[i];
-        if (our_hero->get_secondary_skill(TSecondarySkill(skill)) == 0) {
+        if (our_hero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
             if (skill == first)
                 return 1;
             if (--openSlots <= 0)
@@ -4053,7 +4053,7 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
         return second;
     }
 
-    if (our_hero->get_secondary_skill(second) == 0) {
+    if (our_hero->get_secondary_skill(second) == eMasteryNone) {
         TSecondarySkill known = first;
         first = second;
         second = known;

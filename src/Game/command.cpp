@@ -710,7 +710,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return true;
         if (owner == NULL)
             return true;
-        if (owner->get_secondary_skill(eSecSkillBattlefieldBallistics) == 0)
+        if (owner->get_secondary_skill(eSecSkillBattlefieldBallistics) == eMasteryNone)
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;
@@ -720,7 +720,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return false;
         if (autoCombatOn && gConfig.AutoCatapult)
             return true;
-        if (owner->get_secondary_skill(eSecSkillSiegeBallistics) == 0)
+        if (owner->get_secondary_skill(eSecSkillSiegeBallistics) == eMasteryNone)
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;
@@ -730,7 +730,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return false;
         if (autoCombatOn && gConfig.AutoFirstAidTent)
             return true;
-        if (owner->get_secondary_skill(eSecSkillFirstAid) == 0)
+        if (owner->get_secondary_skill(eSecSkillFirstAid) == eMasteryNone)
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;

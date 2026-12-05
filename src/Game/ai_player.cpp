@@ -5057,7 +5057,7 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
                                                unsigned char equipped,
                                                unsigned char exact) const
 {
-    if (owner->get_secondary_skill(eSecSkillNecromancy) == 0)
+    if (owner->get_secondary_skill(eSecSkillNecromancy) == eMasteryNone)
         return type_base_necromancy_artifact::get_value(
             owner, equipped, exact);
 

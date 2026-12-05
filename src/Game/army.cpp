@@ -2259,7 +2259,7 @@ bool army::can_shoot(const army* excluded) const
     return ((controller
              && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
             || !enemy_is_adjacent(excluded))
-           && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < 2);
+           && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
 }
 
 // Original ?enemy_is_adjacent@army@@QBA_NPBV1@@Z proves the bool result.
@@ -2305,7 +2305,7 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
     if (armyType == eCreatureBallista) {
         if (get_controller()) {
             if (get_controller()
-                    ->get_secondary_skill(eSecSkillBattlefieldBallistics) > 1)
+                    ->get_secondary_skill(eSecSkillBattlefieldBallistics) > eMasteryBasic)
                 attack = attack + attack;
             attack =
                 attack
