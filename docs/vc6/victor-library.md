@@ -777,3 +777,22 @@ to 214; h3maped `rich` 4 to 3, `imports` 147 to 252, `data` 18,
 `code-order` 480 to 486; h3ccmped `rich` 6 to 5, `imports` 247 to 119,
 `data` 0, `code-order` 119 to 124. The `imports` swings follow the IAT
 qsort, which reorders whenever one more thunk is loaded.
+
+### Lane VR2: the GDI32 surplus does not stand in the link
+
+The import-run model left both editors one or two GDI32 imports over in
+every DLL version (the view's `CreatePalette` through `victowinpal`, the
+print frame's `CreatePen` and `Rectangle`). With the print and view
+cascades and the PCX writer linked, Rich 1/0 (import objects LINK loads)
+is retail -1 in h3maped (525 of 526) and -2 in h3ccmped (502 of 504), with
+all three of those GDI32 imports loaded. The modules still missing (JPEG,
+TIFF with its codecs, TGA, BMP, `wtaverage` and `cover` with the
+arithmetic helper 0x414e80) and their call closure import only two names
+the editors do not already load: IsBadHugeReadPtr (JPEG, both editors) and
+GetTempPathA (TIFF's `savetifpage`, h3ccmped only). That closes both
+counts exactly, so the 1997 build fits the editors with no GDI32 surplus
+and no source-level difference is needed. (The game would gain
+IsBadHugeReadPtr, lstrcmpA, GetTempPathA, GetTempFileNameA and lstrcpyA:
+261 + 5 against retail's 270; the rest are the game's own open items in
+docs/reference/link-layout.md.) The count does not prove the same set; the
+`imports` order metric settles that once the modules are in.
