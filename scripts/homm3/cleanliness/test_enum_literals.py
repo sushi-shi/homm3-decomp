@@ -44,6 +44,8 @@ int hero::get_skill(int which)
     plain = 2;                  // not natively typed
     mastery = 7;                // no enumerator: no-value
     for (int m = 0; m < 3; ++m) {} // loop start
+    for (mastery = 1; mastery != 2; ) {} // a member's for start
+    take(TSkillMastery(0));     // zero cast: review
     switch (get_skill(0)) {
     case 1: break;              // fix: case
     case 3: break;              // count, not a bound
@@ -225,6 +227,9 @@ class ScanTest(unittest.TestCase):
     def test_statuses(self):
         self.assertEqual([r["status"] for r in self.find("mastery = 7")], ["no-value"])
         self.assertEqual([r["status"] for r in self.find("case 3:")], ["count"])
+        self.assertEqual(sorted(r["status"] for r in self.find("member's for start")),
+                         ["fix", "loop"])      # mastery != 2 is a compare
+        self.assertEqual([r["status"] for r in self.find("TSkillMastery(0)")], ["zero"])
         rows = self.find("for (int m = 0")
         self.assertEqual(sorted((r["role"], r["status"]) for r in rows),
                          [("limit", "fix"), ("loop", "loop")])     # m < 3 is a bound

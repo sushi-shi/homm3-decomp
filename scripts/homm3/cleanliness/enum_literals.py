@@ -57,9 +57,11 @@ one native E also spells with that value wins, else the only one.
              other name, except as a bound)
   count      the only enumerator with the value is a count (`kNumArtifacts`)
              and the position is not a bound
-  loop       the start value of a local counter stepped by `++`, `+= n` or
-             `x = x + n` (`for (slot = 0; ...)`): an iteration start, left to
-             review
+  loop       a `for` statement's start, or the start value of a local counter
+             stepped by `++`, `+= n` or `x = x + n`: an iteration start, left
+             to review
+  zero       `E(0)`, an explicit cast of zero: written as no particular member
+             though the first enumerator was there, left to review
 
 `--fix` writes the enumerator, qualified as its scope requires at the site
 (`widget::BITMAP_BORDER` outside widget and its derived classes), and
@@ -89,7 +91,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 3
+VERSION = 4
 CACHE = "build/enum-literals"
 DREAMCAST = bl.DREAMCAST
 IMAGES = bl.IMAGES
@@ -797,6 +799,25 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                 for child in children:
                     visit(child, function, inner if child is body else switch, in_template)
                 return
+        if kind == K.FOR_STMT:
+            semicolon = None
+            depth = 0
+            for token in cursor.get_tokens():
+                if token.spelling == "(":
+                    depth += 1
+                elif token.spelling == ")":
+                    depth -= 1
+                elif token.spelling == ";" and depth == 1:
+                    semicolon = token.extent.start.offset
+                    break
+            for child in children:
+                before = set(sites)
+                visit(child, function, switch, in_template)
+                if semicolon is not None and child.extent.end.offset <= semicolon:
+                    for key in set(sites) - before:
+                        if sites[key]["role"] == "store":
+                            sites[key]["role"] = "loop"   # a for statement's start
+            return
         if kind in (K.TEMPLATE_REF, K.TYPE_REF):
             return
         for child in children:
@@ -905,6 +926,9 @@ def resolve(sites: list, table: dict, visible: dict, native: dict) -> list:
                                bound=site["role"] == "limit")
         if site["role"] == "loop" and status in ("fix", "ambiguous", "count"):
             row["names"], row["status"] = names, "loop"   # a counter's start, not a value
+            continue
+        if site.get("cast") and site["value"] == 0 and status in ("fix", "ambiguous"):
+            row["names"], row["status"] = names, "zero"   # `E(0)`: no particular member
             continue
         flag = False
         if status == "no-value" and is_flag_enum(block["members"]):
@@ -1058,6 +1082,9 @@ def describe_site(row: dict) -> str:
 # --------------------------------------------------------------------------
 # Rewrites
 
+_MARKER = re.compile(rb"\s*/\* HOMM3_ENUM_CAST_REVISION_BOUNDARY \*/")
+
+
 def rewrite_sites(root: Path, rows: list) -> tuple[int, list[str]]:
     problems, changed = [], 0
     by_file = defaultdict(list)
@@ -1071,6 +1098,10 @@ def rewrite_sites(root: Path, rows: list) -> tuple[int, list[str]]:
             if out[start:end].decode("latin-1") != row["old"]:
                 problems.append(f"{path}:{row['line']}:{row['column']}: stale (re-extract)")
                 continue
+            if row.get("cast"):
+                marker = _MARKER.match(out, end)
+                if marker:
+                    end = marker.end()            # the admission dies with its cast
             out = out[:start] + row["new"].encode() + out[end:]
             changed += 1
         if out != data:
@@ -1144,7 +1175,7 @@ def report(root: Path, images=None, *, enums=(), exclude=(), units=()):
 def summary(rows: list, findings: list) -> str:
     out = []
     statuses = ("fix", "no-value", "no-enum", "hidden", "conflict", "ambiguous", "count",
-                "loop", "id-fix", "id-no-value", "id-ambiguous", "id-no-enum", "id-hidden",
+                "loop", "zero", "id-fix", "id-no-value", "id-ambiguous", "id-no-enum", "id-hidden",
                 "id-conflict")
     per_enum = defaultdict(Counter)
     per_image = defaultdict(Counter)

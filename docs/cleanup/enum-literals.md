@@ -73,13 +73,15 @@ Statuses:
 | conflict | the position is typed as another C++ enum, or an OR would reach an enum-typed one | report |
 | ambiguous | several enumerators, none decided by the rules above | report |
 | count | the only enumerator is a count and the position is not a bound | report |
-| loop | the start of a local counter stepped by `++`, `+= n` or `x = x + n` | report |
+| loop | a `for` statement's start, or the start of a local counter stepped by `++`, `+= n` or `x = x + n` | report |
+| zero | `E(0)`, an explicit cast of zero: no particular member | report |
 
 The enumerator is written bare inside its scope (the enclosing class, its
 bases, the enclosing namespace). Elsewhere it is qualified, for example
 `combatManager::eWallSectionGate`. A cast to the same enum is replaced
 together with its literal: `static_cast<TCreatureType>(88)` becomes
-`eCreatureOrc`.
+`eCreatureOrc`. A `/* HOMM3_ENUM_CAST_REVISION_BOUNDARY */` admission after the cast
+is removed with it.
 
 ## Widget ids: the second tier
 
