@@ -86,6 +86,25 @@ Subcommands
         lexical scope trees, source rows, inline evidence and SH4 control flow.
         Defaults to all modules under build/dreamcast/structure/.
 
+  records [--modules] [--json]
+        Every subsection, symbol record, type leaf and field-list subleaf
+        present in the NB11 stream, with its count and the reader that
+        consumes it (or `unread`). --modules lists the compilands with their
+        section contributions, line-table source files and compiler record.
+
+  includes [UNIT ...] [--json]
+        Each Dreamcast module's line-table headers (a lower bound on its
+        include set) against clang's include closure for the same game unit.
+
+  layout [--class NAME ...] [--unit U ...] [--json]
+        Complete class records against the authored ones: size, member
+        offsets (shift-attributed), bit-fields, bases, user-declared special
+        members (compgenx) and each class's own vtable slots.
+
+  statics [--status S ...] [--json]
+        Function-local and file statics (S_LDATA32) against the claimed
+        owning function or the unit's file scope (lexical).
+
   compare-structure [SELECTOR ... | --unit U | --module M | --all]
                     [--non-exact] [--limit N] [--output PATH]
         For each Dreamcast-paired retail function, write <fn>.dc.cpp and
@@ -1417,6 +1436,14 @@ def _build_parser() -> argparse.ArgumentParser:
     dc_compare_calls.add_parser(sub)
     from homm3.analysis import dc_compare_structure
     dc_compare_structure.add_parser(sub)
+    from homm3.analysis import dc_records
+    dc_records.add_parser(sub)
+    from homm3.analysis import dc_includes
+    dc_includes.add_parser(sub)
+    from homm3.analysis import dc_layout
+    dc_layout.add_parser(sub)
+    from homm3.analysis import dc_statics
+    dc_statics.add_parser(sub)
     structure = sub.add_parser("structure", help="export annotated C++ stubs and debug records")
     structure.add_argument("--module", action="append", dest="modules", metavar="MODULE",
                            help="module[.obj] to export; repeatable (default all)")
@@ -1489,7 +1516,7 @@ def _match_banner(index: int, rows: list[dict[str, str]]) -> None:
 
 
 COMMANDS = ("show", "lines", "asm", "find", "gaps", "inline-clues", "stats", "structure",
-            "audit", "diff-locals", "compare-calls", "compare-structure")
+            "audit", "diff-locals", "compare-calls", "compare-structure", "records", "includes", "layout", "statics")
 
 # Wrong-namespace guesses the usage log recorded under `homm3 dreamcast`,
 # each with its real home.
@@ -1541,6 +1568,18 @@ def _dispatch(argv: list[str]) -> int:
                                       suppression_path=args.suppressions)
             except source_facts.SuppressionError as exc:
                 raise DreamcastError(str(exc)) from exc
+        elif args.command == "statics":
+            from homm3.analysis import dc_statics
+            rc = dc_statics.run(corpus, args)
+        elif args.command == "layout":
+            from homm3.analysis import dc_layout
+            rc = dc_layout.run(args)
+        elif args.command == "includes":
+            from homm3.analysis import dc_includes
+            rc = dc_includes.run(args)
+        elif args.command == "records":
+            from homm3.analysis import dc_records
+            rc = dc_records.run(args)
         elif args.command == "diff-locals":
             from homm3.analysis import dc_diff_locals
             rc = dc_diff_locals.run(corpus, args)

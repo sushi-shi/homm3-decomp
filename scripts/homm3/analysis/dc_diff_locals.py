@@ -294,6 +294,12 @@ def analyse(corpus, row, claim, *, dump, data, types, parser, ledger, sources) -
                  for local in dossier.shape.locals
                  if local.name not in ("this", "__$ReturnUdt")]
     mangled = corpus._retail_name(claim.va - common.IMAGE_BASE)
+    if not mangled and getattr(claim, "line", None):
+        # No built retail inventory: the claim's position names the definition.
+        try:
+            mangled = parser.locate(common.HOMM3_DIR / claim.path, claim.line)
+        except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError):
+            mangled = None
     if not mangled:
         item["gaps"].append("retail/source symbol binding unavailable; run homm3 build")
         return item

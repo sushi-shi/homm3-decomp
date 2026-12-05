@@ -940,6 +940,15 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
     output.update(retail_va=va, source=relative)
     mangled = corpus._retail_name(va - common.IMAGE_BASE)
     if not mangled:
+        # Without a built retail inventory (a fresh worktree), the claim's
+        # own position still names the definition, as for DC_ADDRESS-only bodies.
+        lines = sorted(item["line"] for item in dossier.retail_source_claims
+                       if (item["va"], item["path"]) == (va, relative) and item.get("line"))
+        try:
+            mangled = parser.locate(common.HOMM3_DIR / relative, lines[0]) if lines else None
+        except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError):
+            mangled = None
+    if not mangled:
         output["coverage_gaps"] = ["retail/source symbol binding unavailable; run homm3 build"]
         return output
     try:
