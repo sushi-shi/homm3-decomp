@@ -1691,6 +1691,11 @@ void CTownNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     m_resourceDisplay->Update(true, true);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x1bf520, 0x70, IMPLICIT_DTOR, CTownNetMsgHandler)
+
 // The town page's bottom info row: the hall icon, the fort icon and the
 // gold line, broadcast one after another through the SAME message
 // record, and then the faction-bonus panel the page's own window owns.

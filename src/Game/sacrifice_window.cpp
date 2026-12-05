@@ -72,6 +72,11 @@ inline type_doll_slot_widget::type_doll_slot_widget(
     m_slot = def.slot;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x15d604, 0x60, IMPLICIT_DTOR, type_doll_slot_widget)
+
 // E:\gamedcs\sacrifice_window.cpp:204
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x123fb0, 0x78)
@@ -83,6 +88,11 @@ inline type_backpack_slot_widget::type_backpack_slot_widget(
 {
     m_slot = _slot;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x15d5a4, 0x60, IMPLICIT_DTOR, type_backpack_slot_widget)
 
 // E:\gamedcs\sacrifice_window.cpp:235
 // Inlined in the artifact widget builder.
@@ -96,6 +106,11 @@ inline type_artifact_offering_widget::type_artifact_offering_widget(
 {
     m_itemNumber = new_item_number;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x15d544, 0x60, IMPLICIT_DTOR, type_artifact_offering_widget)
 
 // E:\gamedcs\sacrifice_window.cpp:178
 // The doll-slot twin of the two below, in the Dreamcast roster's own order
@@ -171,6 +186,11 @@ bool type_army_slot_widget::handle_click(
     }
     return false;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x15d4e4, 0x60, IMPLICIT_DTOR, type_army_slot_widget)
 
 // E:\gamedcs\sacrifice_window.cpp:263
 // Inlined at both calls in create_creature_icons.

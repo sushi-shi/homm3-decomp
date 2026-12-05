@@ -365,6 +365,11 @@ void type_garrison_purchaser::clear_marks() const
 {
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x02b238, 0x4, IMPLICIT_DTOR, type_garrison_purchaser)
+
 // Original: type_garrison_purchaser::is_marked; ai_player.cpp:209
 // The retail slot shares the folded false body.
 DC_ADDRESS(0x02dff0, 0x4)
@@ -4532,6 +4537,11 @@ long type_scouting_artifact::get_value(const hero* owner, unsigned char, unsigne
     return owner->maxMobility * m_bonus / 100;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039f5c, 0x60, IMPLICIT_DTOR, type_scouting_artifact)
+
 VA(0x00432540, 0x15)
 DC_ADDRESS(0x036274, 0x44)
 MAC_ADDRESS(0x036cc0, 0x48)
@@ -4558,6 +4568,11 @@ long type_might_artifact::get_value(const hero* owner, unsigned char, unsigned c
     return owner->heroArmy.get_AI_value() * m_bonus / 40;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0381cc, 0x6c, IMPLICIT_DTOR, type_might_artifact)
+
 VA(0x004325e0, 0x21)
 DC_ADDRESS(0x036390, 0x24)
 MAC_ADDRESS(0x036e88, 0x20)
@@ -4568,6 +4583,11 @@ long type_power_artifact::get_value(const hero* owner, unsigned char, unsigned c
     return owner->get_value_of_power() * m_bonus;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x037478, 0x6c, IMPLICIT_DTOR, type_power_artifact)
+
 VA(0x00432610, 0x21)
 DC_ADDRESS(0x0363f0, 0x24)
 MAC_ADDRESS(0x036ee0, 0x20)
@@ -4577,6 +4597,11 @@ long type_knowledge_artifact::get_value(const hero* owner, unsigned char, unsign
         return 0;
     return owner->get_value_of_knowledge() * m_bonus;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039ef0, 0x6c, IMPLICIT_DTOR, type_knowledge_artifact)
 
 // Mac retains this evaluator as a base-class call from both necromancy
 // artifacts; inlined in their getValue bodies.
@@ -4598,6 +4623,11 @@ long type_base_necromancy_artifact::get_value(
     return owner->heroArmy.get_AI_value() * effect / 250;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x03706c, 0x6c, IMPLICIT_DTOR, type_base_necromancy_artifact)
+
 // E:\gamedcs\ai_player.cpp:5152
 // DC's older body contains the calculation directly; its std::min call
 // corroborates the shared evaluator's minimum operation.
@@ -4611,6 +4641,11 @@ long type_necromancy_artifact::get_value(const hero* owner, unsigned char equipp
     return type_base_necromancy_artifact::get_value(owner, equipped, __formal);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039e78, 0x78, IMPLICIT_DTOR, type_necromancy_artifact)
+
 VA(0x004326e0, 0x38)
 DC_ADDRESS(0x03652c, 0x2a)
 MAC_ADDRESS(0x037144, 0x54)
@@ -4618,6 +4653,11 @@ long type_movement_artifact::get_value(const hero* owner, unsigned char, unsigne
 {
     return (owner->heroArmy.get_AI_value() + 2500) * m_bonus / 100;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039e0c, 0x6c, IMPLICIT_DTOR, type_movement_artifact)
 
 VA(0x00432720, 0x54)
 DC_ADDRESS(0x03659c, 0x46)
@@ -4630,6 +4670,11 @@ long type_spellcaster_artifact::get_value(const hero* owner, unsigned char, unsi
         return 0;
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039da0, 0x6c, IMPLICIT_DTOR, type_spellcaster_artifact)
 
 // The morale/luck effects weight AI_value_of_morale/AI_value_of_luck (fastcall
 // free functions defined in philai.cpp, declared there and in ai_tactical.h)
@@ -4652,6 +4697,11 @@ long type_morale_artifact::get_value(const hero* owner, unsigned char equipped, 
                              * owner->heroArmy.get_AI_value());
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039d34, 0x6c, IMPLICIT_DTOR, type_morale_artifact)
+
 VA(0x004327f0, 0x68)
 DC_ADDRESS(0x036720, 0xaa)
 MAC_ADDRESS(0x03737c, 0xc4)
@@ -4666,6 +4716,11 @@ long type_luck_artifact::get_value(const hero* owner, unsigned char equipped, un
                              * owner->heroArmy.get_AI_value());
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039cc8, 0x6c, IMPLICIT_DTOR, type_luck_artifact)
+
 VA(0x00432860, 0x21)
 DC_ADDRESS(0x036814, 0x24)
 MAC_ADDRESS(0x0374e4, 0x20)
@@ -4675,6 +4730,11 @@ long type_duration_artifact::get_value(const hero* owner, unsigned char, unsigne
         return 0;
     return owner->get_value_of_duration() * m_bonus;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039c50, 0x78, IMPLICIT_DTOR, type_duration_artifact)
 
 VA(0x00432890, 0x1b2)
 DC_ADDRESS(0x03687c, 0x160)
@@ -4720,6 +4780,11 @@ long type_school_artifact::get_value(const hero* owner, unsigned char equipped,
     return bestValue;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039bd8, 0x78, IMPLICIT_DTOR, type_school_artifact)
+
 VA(0x00432a50, 0xc3)
 DC_ADDRESS(0x036a1c, 0x98)
 MAC_ADDRESS(0x03777c, 0x110)
@@ -4742,6 +4807,11 @@ long type_antimagic_artifact::get_value(const hero* owner, unsigned char equippe
     return value - m * 25;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039b78, 0x60, IMPLICIT_DTOR, type_antimagic_artifact)
+
 VA(0x00432b20, 0x78)
 DC_ADDRESS(0x036afc, 0x142)
 MAC_ADDRESS(0x0378c4, 0xe4)
@@ -4757,6 +4827,11 @@ long type_antimorale_artifact::get_value(const hero* owner, unsigned char, unsig
     return result;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039b18, 0x60, IMPLICIT_DTOR, type_antimorale_artifact)
+
 VA(0x00432ba0, 0x78)
 DC_ADDRESS(0x036c90, 0x142)
 MAC_ADDRESS(0x0379e0, 0xe4)
@@ -4771,6 +4846,11 @@ long type_antiluck_artifact::get_value(const hero* owner, unsigned char equipped
         result = static_cast<long>(AI_value_of_luck(luck, -luck) * army + result);
     return result;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039ab8, 0x60, IMPLICIT_DTOR, type_antiluck_artifact)
 
 VA(0x00432c20, 0xf5)
 DC_ADDRESS(0x036e28, 0xbe)
@@ -4800,6 +4880,11 @@ long type_tome_artifact::get_value(const hero* owner, unsigned char equipped,
     return bestValue;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039a4c, 0x6c, IMPLICIT_DTOR, type_tome_artifact)
+
 VA(0x00432d20, 0x49)
 DC_ADDRESS(0x036f54, 0x96)
 MAC_ADDRESS(0x037c98, 0x64)
@@ -4809,6 +4894,11 @@ long type_income_artifact::get_value(const hero* owner, unsigned char,
     return static_cast<long>(
         m_amount * AI_player[owner->playerOwner].get_resource_value(m_resource) * 3.0);
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0399ec, 0x60, IMPLICIT_DTOR, type_income_artifact)
 
 VA(0x00432d70, 0x219)
 DC_ADDRESS(0x03704c, 0x148)
@@ -4852,6 +4942,11 @@ long type_creature_growth_artifact::get_value(const hero* owner,
     return value;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x03998c, 0x60, IMPLICIT_DTOR, type_creature_growth_artifact)
+
 // Complete extends initialize_artifact_effects from DC's effect kinds 0..17
 // to 0..23; the six new kinds construct these concrete effects, each with
 // the shared deleting destructor at slot 0 and its getValue at slot 1.
@@ -4875,6 +4970,11 @@ long type_spell_artifact::get_value(const hero* owner, unsigned char equipped,
     return value;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x03992c, 0x60, IMPLICIT_DTOR, type_spell_artifact)
+
 VA_COMPGEN(0x00433080, 0x21, SCALAR_DELETING_DTOR, type_combat_artifact)
 MAC_COMPGEN_ADDRESS(0x036d90, 0x60, SCALAR_DELETING_DTOR, type_combat_artifact)
 
@@ -4891,6 +4991,11 @@ long type_shooter_bonus_artifact::get_value(const hero* owner, unsigned char, un
     }
     return m_bonus * total / 100;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0398c0, 0x6c, IMPLICIT_DTOR, type_shooter_bonus_artifact)
 
 VA(0x00433130, 0x26f)
 MAC_ADDRESS(0x038238, 0x26c)
@@ -4940,6 +5045,11 @@ long type_angelic_alliance_artifact::get_value(
         + total * 5 / 100;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039848, 0x78, IMPLICIT_DTOR, type_angelic_alliance_artifact)
+
 // Mac calls the shared base evaluator twice, once for each mastery path.
 VA(0x004333a0, 0x174)
 MAC_ADDRESS(0x0384e0, 0x104)  // vtable slot 0x63b768, Mac 0:0x384e0
@@ -4973,6 +5083,11 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
     return static_cast<long>(value * multiplier);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0397d0, 0x78, IMPLICIT_DTOR, type_undead_king_cloak_artifact)
+
 VA(0x00433520, 0x5a)
 MAC_ADDRESS(0x0385e4, 0x58)
 long type_elixir_of_life_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
@@ -4985,6 +5100,11 @@ long type_elixir_of_life_artifact::get_value(const hero* owner, unsigned char, u
     }
     return total / 8;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039770, 0x60, IMPLICIT_DTOR, type_elixir_of_life_artifact)
 
 VA(0x00433580, 0x13a)
 MAC_ADDRESS(0x03863c, 0x160)
@@ -5015,6 +5135,11 @@ long type_statue_of_legion_artifact::get_value(
     }
     return total;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x039710, 0x60, IMPLICIT_DTOR, type_statue_of_legion_artifact)
 
 // E:\gamedcs\ai_player.cpp:5557
 // The contiguous 1..6 jump table separates the scroll and three war-machine

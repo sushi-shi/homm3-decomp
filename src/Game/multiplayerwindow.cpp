@@ -370,6 +370,11 @@ int CMPInputEdit::OnKeyPress(message* msg)
     return handled;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x21d124, 0x6c, IMPLICIT_DTOR, CMPInputEdit)
+
 VA(0x0050dee0, 0x7F)
 DC_ADDRESS(0x0ffaec, 0x20)
 MAC_ADDRESS(0x219c18, 0xa0)
@@ -378,6 +383,11 @@ void CHotSeatEdit::OnKillFocus()
     textEntryWidget::OnKillFocus();
     static_cast<CHotSeatDlg*>(parentWindow)->OnKillFocus(id);
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x21d0b8, 0x6c, IMPLICIT_DTOR, CHotSeatEdit)
 
 // CHotSeatEdit and CMPInputEdit share CMPEdit's ring layout and inherited
 // navigation slots. Preserve the qualified base call instead of casting between unrelated class copies.
@@ -521,6 +531,11 @@ int CMultiPlayerWindowEdit::OnKeyPress(message* msg)
     g_multiPlayerWindow->Update();
     return result;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x21cfe4, 0x60, IMPLICIT_DTOR, CMultiPlayerWindowEdit)
 
 VA_COMPGEN(0x0050ede0, 0x21, SCALAR_DELETING_DTOR, CHeroSessions)
 
@@ -1145,6 +1160,11 @@ int CMPEdit::OnKeyPress(message* msg)
 
     return textEntryWidget::OnKeyPress(msg);
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x21b77c, 0x60, IMPLICIT_DTOR, CMPEdit)
 
 VA(0x00510850, 0x1B)
 DC_ADDRESS(0x10215c, 0x28)

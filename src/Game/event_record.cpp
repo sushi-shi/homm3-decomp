@@ -220,6 +220,11 @@ type_event_record* type_record_teleport::create()
     return new type_record_teleport();
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c347c, 0x6c, IMPLICIT_DTOR, type_record_teleport)
+
 VA(0x0049a9b0, 0x6)
 DC_ADDRESS(0x08caec, 0x4)
 MAC_ADDRESS(0x0bf710, 0x8)
@@ -260,6 +265,11 @@ type_event_record_type type_record_claim_mine::get_type() const
 {
     return const_record_claim_mine;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0bfb54, 0x60, IMPLICIT_DTOR, type_record_claim_mine)
 
 VA(0x0049aa40, 0x27)
 DC_ADDRESS(0x08cb88, 0x26)
@@ -353,6 +363,11 @@ type_event_record_type type_record_claim_town::get_type() const
     return const_record_claim_town;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c3410, 0x6c, IMPLICIT_DTOR, type_record_claim_town)
+
 VA(0x0049abf0, 0x27)
 DC_ADDRESS(0x08cd5c, 0x26)
 MAC_ADDRESS(0x0bfbb4, 0x50)
@@ -409,6 +424,11 @@ type_event_record* type_record_hide_boat::create()
 {
     return new type_record_hide_boat();
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c01dc, 0x60, IMPLICIT_DTOR, type_record_hide_boat)
 
 VA(0x0049acf0, 0x6)
 DC_ADDRESS(0x08ced8, 0x4)
@@ -498,6 +518,11 @@ inline type_record_show_boat::type_record_show_boat(boat* _current_boat,
     m_previousLocation = _current_boat->get_location();
     m_location = _location;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c33a4, 0x6c, IMPLICIT_DTOR, type_record_show_boat)
 
 VA(0x0049af00, 0x27)
 DC_ADDRESS(0x08d044, 0x26)
@@ -593,6 +618,11 @@ type_event_record* type_record_erase::create()
     return new type_record_erase();
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c3344, 0x60, IMPLICIT_DTOR, type_record_erase)
+
 VA(0x0049b180, 0x6)
 DC_ADDRESS(0x08d2b8, 0x4)
 MAC_ADDRESS(0x0c05f0, 0x8)
@@ -665,6 +695,11 @@ type_event_record_type type_record_hide_hero::get_type() const
 {
     return const_record_hide_hero;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c0f04, 0x60, IMPLICIT_DTOR, type_record_hide_hero)
 
 MAC_ADDRESS(0x0c09ec, 0x70)
 inline type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
@@ -778,6 +813,11 @@ inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
     m_location = _location;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c32d8, 0x6c, IMPLICIT_DTOR, type_record_show_hero)
+
 // E:\gamedcs\event_record.cpp:736
 VA(0x0049b6a0, 0x27)
 DC_ADDRESS(0x08d7c0, 0x26)
@@ -888,6 +928,11 @@ type_event_record* type_record_player_death::create()
 {
     return new type_record_player_death();
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x0c3278, 0x60, IMPLICIT_DTOR, type_record_player_death)
 
 VA(0x0049ba30, 0x6)
 DC_ADDRESS(0x08dae8, 0x4)

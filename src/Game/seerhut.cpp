@@ -419,6 +419,11 @@ std::string type_skill_quest::getRequirementText()
     return skillRequirementText(m_requiredSkills);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x16b58c, 0x60, IMPLICIT_DTOR, type_skill_quest)
+
 VA(0x0056d990, 0xD3)
 MAC_ADDRESS(0x164cb4, 0xb8)
 std::string type_skill_quest::getQuestDescription()
@@ -627,6 +632,11 @@ std::string type_defeat_hero_quest::getRequirementText()
     return gpGame->GetHero(m_defeatedHero)->name;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x16b52c, 0x60, IMPLICIT_DTOR, type_defeat_hero_quest)
+
 VA(0x0056e340, 0x8B)
 MAC_ADDRESS(0x165574, 0xc8)
 std::string type_defeat_hero_quest::getQuestDescription()
@@ -756,6 +766,11 @@ std::string type_monster_quest::getRequirementText()
 {
     return GetArmyName(m_monsterId, 2);
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x16b4cc, 0x60, IMPLICIT_DTOR, type_monster_quest)
 
 VA(0x0056eb30, 0x90)
 MAC_ADDRESS(0x165bd0, 0xc8)
@@ -1352,6 +1367,11 @@ int type_resource_quest::getAIPaymentValue(int player)
     return AI_resource_cost(player, m_resources);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x16b358, 0x60, IMPLICIT_DTOR, type_resource_quest)
+
 VA(0x00571580, 0x15A)
 MAC_ADDRESS(0x167e5c, 0xe0)
 std::string type_resource_quest::getRequirementText()
@@ -1523,6 +1543,11 @@ unsigned char type_be_hero_quest::isSatisfied(hero* currentHero)
     return currentHero->id == m_requiredHero;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x16b2f8, 0x60, IMPLICIT_DTOR, type_be_hero_quest)
+
 VA(0x00571f20, 0x99)
 MAC_ADDRESS(0x168818, 0x74)
 void type_be_hero_quest::doProgressDialog(hero* currentHero)
@@ -1625,6 +1650,11 @@ unsigned char type_belong_to_player_quest::isSatisfied(hero* currentHero)
 {
     return currentHero->playerOwner == m_requiredOwner;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x16b298, 0x60, IMPLICIT_DTOR, type_belong_to_player_quest)
 
 VA(0x00572510, 0x99)
 MAC_ADDRESS(0x168d4c, 0x74)

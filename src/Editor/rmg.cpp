@@ -1961,6 +1961,11 @@ void type_monster::write(TAbstractFile* outfile, int version)
     writeLittleEndianCopy<short>(outfile, 0);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x2515d0, 0x60, IMPLICIT_DTOR, type_monster)
+
 // Retail Mac keeps the town constructor out of line before its writer
 // (0x230770); both town placements (0x248cb8, 0x24903c) pass the player,
 // fort byte and post-incremented object id in r5..r7, stored in that
@@ -2005,6 +2010,11 @@ void type_town::write(TAbstractFile* outfile, int version)
     outfile->write(reserved, sizeof(reserved));
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x251570, 0x60, IMPLICIT_DTOR, type_town)
+
 // Retail Mac keeps this constructor out of line just before the writer
 // (0x2309e4), called by the flaggable generator, the shipyard and mine
 // placement; both Windows images expand it.
@@ -2042,6 +2052,11 @@ void type_random_artifact::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, 0);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x230b54, 0x60, IMPLICIT_DTOR, type_random_artifact)
+
 // The base-sized default-payload classes retain separate serialization
 // vtables. Their ordinary constructors expand the same canonical base call.
 // These Complete generator classes have no Dreamcast RMG compiland or
@@ -2066,6 +2081,11 @@ void type_resource_lump::write(TAbstractFile* outfile, int version)
     writeValue<int>(outfile, 0);
     writeValue<int>(outfile, 0);
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x251504, 0x6c, IMPLICIT_DTOR, type_resource_lump)
 
 // The editor emits this constructor at 0x49bdfc, before both destructors
 // and write. The game retains the same order for the two destructors.
@@ -2172,6 +2192,11 @@ unsigned char type_key_tent::completePlacement()
     return 0;
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x251428, 0x60, IMPLICIT_DTOR, type_key_tent)
+
 MAC_ADDRESS(0x231098, 0x68)
 t_quest_artifact::t_quest_artifact(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, type_seer_hut* seerHut,
@@ -2267,6 +2292,11 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
     writeLittleEndianCopy<short>(outfile, 0);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x23119c, 0x60, IMPLICIT_DTOR, type_seer_hut)
+
 // The hero-object factory marks the selected index in disabledHeroes before
 // construction. Vtable 0x640b14 slot 1 clears that byte when the reservation
 // is released.
@@ -2288,6 +2318,11 @@ void type_hero::releaseReservation()
 {
     m_generator->m_disabledHeroes[m_heroIndex] = 0;
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 
 VA(0x00533C80, 0x1E4)
 MAC_ADDRESS(0x23165c, 0x318) // anchor-vtable + ordered versioned H3M writes; ret 8
@@ -2350,6 +2385,11 @@ void type_scholar::write(TAbstractFile* outfile, int version)
     writeLittleEndianCopy<short>(outfile, 0);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x251368, 0x60, IMPLICIT_DTOR, type_scholar)
+
 MAC_ADDRESS(0x231a68, 0x38)
 type_shrine::type_shrine(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
@@ -2365,6 +2405,11 @@ void type_shrine::write(TAbstractFile* outfile, int version)
     writeLittleEndianCopy<short>(outfile, 0);
     writeValue<char>(outfile, 0);
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x251308, 0x60, IMPLICIT_DTOR, type_shrine)
 
 // Assigned in the body: the map editor's expansion in
 // type_spell_scroll_def::generate stores the vtable before the spell, which
@@ -2387,6 +2432,11 @@ void type_spell_scroll::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, 0);
 }
 
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x2512a8, 0x60, IMPLICIT_DTOR, type_spell_scroll)
+
 MAC_ADDRESS(0x231c4c, 0x38)
 type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
@@ -2403,6 +2453,11 @@ void type_witch_hut::write(TAbstractFile* outfile, int version)
         outfile->write(&allowedSkills, sizeof(allowedSkills));
     }
 }
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x251248, 0x60, IMPLICIT_DTOR, type_witch_hut)
 
 // Complete-only helper called by InitializeObjectGenerators at 0x538b10.
 // The four argument loads, five stores, vtable relocation, and `ret 0x10`
