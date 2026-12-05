@@ -4401,6 +4401,12 @@ void game::match_underground_gates()
 // its nested resize loses the first size(); the statement rows equal
 // Dreamcast's one for one (242 against 241); all 92 conversions together are
 // worth 92.
+// 2026-12-05 (lane LB): randomize_witch_hut is the root's last candidate
+// (budget 598, nothing after it, cost 274: nested 324). Its own decisions
+// alone would follow from a cost of 516..556 or three to six free sites after
+// it; with the wagon's (nested under 71 so that both setWagon overloads stay
+// calls) only five or more trailing sites fit, which breaks other decisions.
+// The bitset<28>(unsigned long) constructor is the pinned SP3 <bitset> body.
 // 2026-11-28 budget census (`predict-inline --tu game --root RandomizeEvents`
 // with --cb, --add, --cost, --solve; docs/vc6/inliner.md, "A shared inline's
 // cost is a constraint from every TU"). Retail keeps five calls we expand:
@@ -5727,6 +5733,10 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // heroCount, and each index against size(); cb 694 -> 726) are byte-flat:
 // the root is above the 1000-unit floor, so their tuples raise the budget
 // as much as their two sites divide it.
+// 2026-12-05 (lane LB): the replay also fits with readHeroId at cost
+// 132..174 (now 78; game.cpp inlines it only here, mapcell calls it across
+// units). No byte-identical spelling that much heavier is known: a two-case
+// switch costs 76, and Mac's single-exit body is CodeWarrior's merged return.
 // 2026-11-28: staging every scalar through named char/uchar/short buffers
 // with direct stream calls, as Dreamcast's Read does for the fields it
 // shares, scores 86.87% here: retail homes each one-byte read in the dead

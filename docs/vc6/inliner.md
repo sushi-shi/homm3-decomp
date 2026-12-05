@@ -373,6 +373,26 @@ Consequences:
   directly), whatever the callee's size. A caller's cost moves by tens
   only through added statements, braces, arms or calls.
 
+Measured on real bodies (lane LB, 2026-12-05; `homm3 vc6 cb UNIT --fn F
+--explain`), as the change in the enclosing body's own count:
+
+| construct | tuples |
+|---|---|
+| two `if (x == c) return k;` tests (readHeroId's remap) against `switch (x) { case c: return k; ... }` | 78 against 76 for the whole body: the switch is 2 lighter |
+| one statement repeated at the end of both arms (`stream >> loc;`) against one copy after the `if`/`else` | -13: the statement's own cost, nothing else |
+| `unsigned char id = read(); slot.m_id = id; if (id != 0xff)` against `slot.m_id = read(); if (static_cast<unsigned char>(slot.m_id) != 0xff)` | 27 against 26 |
+| `!g_features[g_context][BIT]` (array of bitsets, subscript proxy, `operator bool`) | 30 |
+| `scalar = readValue<signed char>(f) != 0;` into a member / without `!= 0` | 16 / 13 |
+| constructor prologue of a class with two strings, an array of eight structs holding a string and a vector, a bitset, a vector and a map (TGameMapHeader) | 172, all at the opening brace |
+| an implicit default constructor (base with a virtual destructor, one `std::vector` member) | 82: base constructor call and its destructor registration, the vector constructor with its allocator temporary and registration, the vptr store and cleanup. No spelling of the class makes it free (<= 40). |
+
+Constructor argument forms differ mostly in the **callee's** cost, not the
+caller's: `std::bitset<N> v(0)` costs the caller two tuples more than
+`std::bitset<N> v;` (one constant argument), but the site it creates is the
+`unsigned long` constructor at cost 95 (charged, with `_Tidy` and `set`
+nested) instead of the default constructor at 34 (free). A 95-unit swing
+between those spellings is a budget charge at that site, not caller tuples.
+
 To move a caller's `cb` by a known amount, read `--explain` for the
 function, pick the statements whose evidenced spelling differs from ours,
 and recount: the tool is fast enough to test each candidate edit, and the
