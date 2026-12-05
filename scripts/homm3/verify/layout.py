@@ -134,16 +134,18 @@ class Layout:
         return matches[0] if len(matches) == 1 else None
 
     def _bridged(self, unit: str) -> dict[str, list[dict]]:
-        """{masked emitted spelling: [declarations]} of `unit`, built once."""
+        """{masked emitted spelling: [declarations]} of `unit`, built once per
+        set of the unit's emitted names the bridge reads."""
+        from homm3 import model
         from homm3.core.msvc_names import mask
-        from homm3.model import data_spelling
         bridged = self.__dict__.setdefault("_bridge", {})
-        if unit not in bridged:
+        cached = bridged.get(unit)
+        if cached is None or model._EMITTED.get(unit) is not cached[0]:
             index: dict[str, list[dict]] = {}
             for key, var in self.vars_of(unit).items():
-                index.setdefault(mask(data_spelling(key, unit)), []).append(var)
-            bridged[unit] = index
-        return bridged[unit]
+                index.setdefault(mask(model.data_spelling(key, unit)), []).append(var)
+            cached = bridged[unit] = (model._EMITTED.get(unit), index)
+        return cached[1]
 
     def var_node(self, unit: str, name: str) -> dict | None:
         v = self.var(unit, name)
