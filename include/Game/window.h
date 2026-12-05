@@ -154,7 +154,6 @@ public:
     virtual void onSleepChange(unsigned char on);           // slot 8, retail 0x5ff5f0, unidentified
 
     // DC field-list order: the data follows the methods, as in widget.
-public:
     int priority;
     heroWindow* nextWindow;
     heroWindow* prevWindow;
@@ -198,9 +197,10 @@ public:
 // widget/heroWindow placement), OnWidgetDeselect has no distinct retail
 // row here, and the three claims in between were each one slot low.
 class CHeroWindowEx : public heroWindow {
-public:
+protected:
     int m_lastIMHoverID;   // +0x4c, -1 in the ctor, latched by ProcessHover
 
+public:
     CHeroWindowEx(int winX, int winY, int winWidth, int winHeight, unsigned winType);
 
     VA(0x00405680, 0x10)

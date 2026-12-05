@@ -110,6 +110,7 @@ public:
     long rounds_left;  // +0x1c  1..7, from the 0x63b798 ladder
     // Original Dreamcast type_AI_combat_parameters::our_group; retail field role agrees.
 
+protected:
     long our_group;  // +0x20
     // Original Dreamcast type_AI_combat_parameters::enemy_group; retail field role agrees.
     long enemy_group;  // +0x24
@@ -154,29 +155,25 @@ SIZE(type_AI_combat_parameters, 0x28);
 // constructor's troop counts are the stacks left after one exchange, i.e.
 // the strength the enemy retaliates with and the strength we keep.
 struct type_AI_attack_hex_chooser {
-public:
+protected:
     const army* attacker;  // +0x00
 
-protected:
     long speed;  // +0x04
 
-public:
     const army* enemy;  // +0x08
     const searchArray* search_array;  // +0x0c
     const long* enemy_attacks;  // +0x10
     long retaliation_strength;  // +0x14
     long our_strength;  // +0x18
 
-protected:
     long best_value;  // +0x1c
     long best_hex;  // +0x20
 
-public:
     long best_attack_time;  // +0x24
 
-public:
     const type_AI_combat_parameters& estimate;  // +0x28
 
+public:
     type_AI_attack_hex_chooser(const army* attack_army, const army* enemy_army,
                                const long* enemy_attack_array,
                                searchArray* search_data,
@@ -219,12 +216,12 @@ public:
     virtual ~type_AI_spellcaster();
     // +0x00 is the compiler's own vptr (vftable 0x63b7d8, one slot:
     // the scalar deleting destructor at 0x436bf0).
-    hero* current_hero;  // +0x04 combat->[0x53cc + side*4]
 
 protected:
+    hero* current_hero;  // +0x04 combat->[0x53cc + side*4]
+
     hero* enemy_hero;  // +0x08 combat->[0x53cc + enemy_side*4]
 
-public:
     long our_group;  // +0x0c
     long enemy_group;  // +0x10
     // Bitmask over army::index of the stacks this caster is allowed
@@ -249,6 +246,7 @@ public:
     type_AI_enemy_data melee_enemies[20];  // +0x50
     type_AI_enemy_data ranged_enemies[20];  // +0x190
 
+public:
     // dc 0x3d604 (ai_tactical.cpp:793). ai.cpp's choose_creature_spell
     // (0x420d20) builds one on the stack with exactly (this, side, 1)
     // and the 0x420 frame the 0x410 operator-new size predicts.

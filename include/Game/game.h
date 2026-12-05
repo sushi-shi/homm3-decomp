@@ -505,7 +505,6 @@ SIZE(NewSMapHeader, 0x304);
 // Game.h owns the town-definition record shared by map loading and towns.
 class TownExtra {
 public:
-
     // DC clears its 13-byte name array at +0x55; Complete's record holds a
     // std::string and both spell bitsets.
     DC_ADDRESS(0x0f4af0, 0x48)
@@ -1031,7 +1030,6 @@ public:
 
     int m_gameVersion;
 
-public:
     // Dreamcast bIsCheater: signed char.
     signed char bIsCheater;
     // DC is_tutorial: retail SaveGame (0x418160) passes this byte directly
@@ -1064,7 +1062,10 @@ public:
     unsigned char m_artifactUsed[kNumArtifacts];
     unsigned char m_artifactDisabled[kNumArtifacts];
 
+private:
     unsigned char InfoFlags[32];
+
+public:
     unsigned char GuardFlags[KEY_COLOR_COUNT];
     unsigned short cartographerMask[3];
     unsigned char cartographerFlags[3];
@@ -1118,16 +1119,16 @@ public:
     // LITH_TWOWAY cells, lith_exits from LITH_ONEWAY_EXIT cells and
     // whirlpools from WHIRLPOOL cells, storing each cell's pool index in
     // its extra info.
+
+private:
     std::vector<type_point> two_way_liths[MONOLITH_POOL_COUNT];  // +0x4e67c
     std::vector<type_point> lith_exits[MONOLITH_POOL_COUNT];  // +0x4e6fc
 
-private:
     std::vector<type_point> whirlpools;  // +0x4e77c
     // Every subterranean gate's position, in map-scan order; each gate
     // cell's extra info is its index here.
     std::vector<type_point> underground_gates;  // +0x4e78c
 
-public:
     // The index into underground_gates of each gate's partner, -1 until
     // match_underground_gates pairs it with the nearest unpaired gate on
     // the other level; get_underground_gate_exit follows it. Dreamcast
@@ -1138,6 +1139,8 @@ public:
     // Recorded adventure actions. Retail clear/replay/load/save methods
     // prove the Dinkumware pointer-vector at +0x4e7ac.
     std::vector<type_event_record*> recorded_events;
+
+public:
     // +0x4e7bc, and it is the LAST member: game::~game (0x4ce5b0) opens
     // its teardown here, at the highest offset it touches, with the bare
     // `operator delete(_First)` plus the three-word zeroing that a

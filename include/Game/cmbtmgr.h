@@ -651,7 +651,6 @@ public:
     // giNextActionGridIndex and the choice's own +0x18 field here, all
     // three behind giNextAction = 1.
     int giNextActionGridIndex2;  // +0x48
-public:
     // Two 187-byte per-hex rows, both cleared by Open (0x462a20) with
     // `mov ecx,0x2e / xor eax,eax / rep stosd / stosw / stosb` - 0x2e
     // dwords plus a word plus a byte is exactly COMBAT_GRID_CELLS, and
@@ -1019,7 +1018,6 @@ private:
     static const TArcherTraits ArcherTraits[kNumTownTypes];
     TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
 
-public:
     // "Move order is reversed for this combat": find_move_order
     // (0x41f179) reads it through the gpCombatManager GLOBAL - not
     // through its own `this` - and, when it is set, keys every stack
@@ -1032,7 +1030,6 @@ public:
     // corresponding target falls and marks that stack removed.
     bool in_second_phase;  // +0x13de4
 
-public:
     // The DEFENDING hero's combat snapshot, taken by InitNonVisualVars
     // before the town's own bonuses are applied: stats[0] and stats[1]
     // clamped to [0, 99], stats[2] clamped to [1, 99] - spell power is
@@ -1042,7 +1039,6 @@ public:
     int OriginalDefenseSkill;  // +0x13dec
     int OriginalPowerSkill;  // +0x13df0
     int original_mana;  // +0x13df4
-private:
     // Original private wallImages / wallLevel / wall_frame arrays (DC
     // combatManager type 0x1ed7). Complete preserves their 18-row extents
     // at +0x13df8 / +0x13f60 / +0x13fa8. SetupAndLoadObstacles fills the
@@ -1057,14 +1053,12 @@ private:
     // passes it by value to advManager::MoreTreesNear.
     type_point map_point;  // +0x13ff0
 
-public:
     // ccellgrd.pcx and ccellshd.pcx, the hex grid outline and the cell
     // shade LoadIcons loads with NumberWindow. Original Dreamcast
     // CombatCellGrid/CombatCellShaded.
     Bitmap816* CombatCellGrid;  // +0x13ff4
     Bitmap816* CombatCellShaded;  // +0x13ff8
     int ObstacleAnimationFrame;  // +0x13ffc
-private:
     // Original private bCreatureEffect/bHeroEffect/bFlagEffect/bArcherEffect.
     // Marked drawables contribute to the next limited repaint extent;
     // ResetLimitCreature clears these flags before that set is rebuilt.
@@ -1073,13 +1067,14 @@ private:
     unsigned char bFlagEffect[NUM_SIDES];  // +0x1402a
     unsigned char bArcherEffect[3];  // +0x1402c
 
-public:
     // Original Dreamcast auto_retreat_on (+0x136f7). Retail SetupCombat
     // enables this byte at +0x1402f; command processing asks whether to
     // retreat and records the answer here. Earlier any_action_taken
     // correspondence was shifted by one byte.
     unsigned char auto_retreat_on;  // +0x1402f
     unsigned char any_action_taken;  // +0x14030
+
+public:
     unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];  // +0x14031
 
     combatManager();
@@ -1125,7 +1120,11 @@ public:
     // ?show_eagle_eye@combatManager@@AAAXHH@Z (two ints),
     // ?DoVictory@combatManager@@QAAXH@Z (one int) and
     // ?show_looted_artifacts@combatManager@@AAAXAAV?$vector@Utype_artifact@@...@Z,
+
+private:
     void FreeArmies();
+
+public:
     void Close();
     void InitializeArchers();
     void UpdateArmyLuckAndMorale();

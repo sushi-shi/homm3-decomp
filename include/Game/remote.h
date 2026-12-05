@@ -66,7 +66,6 @@ extern CHotSeatMan* pHotSeatMan;
 // prove the PC identity independently.
 class CLogFile {
 public:
-
     DC_ADDRESS(0x11f7b4, 0x1c)
     DC_LOC(224, 4)
     CLogFile(char* sLogFileName)
@@ -126,10 +125,11 @@ public:
     void SetNetMsgHandler(CNetMsgHandler* pNetMsgHandler);
     CNetMsgHandler* GetNetMsgHandler();
     void HandlePlayerDrop(unsigned long dpid);
+
+protected:
     void HandleHostXFer();
     void HandleNewPlayer(unsigned long dpid, char* name, void* data, unsigned long size);
 
-protected:
     void QueueMsg(CNetMsg* pNetMsg);
     // Dreamcast declares IsValidMsg and IsMessageQueued here and never calls
     // them; no native image has a body.
@@ -324,6 +324,8 @@ public:
     virtual int OnEscape(message msg);
     virtual void SendChatCleanup();
     virtual void Activate();
+
+protected:
     unsigned char activated;
 };
 
@@ -399,7 +401,11 @@ inline void CGameChatEdit::Activate()
 class CTurnDuration {
 public:
     CTurnDuration();
+
+protected:
     void AddTime(unsigned long howMuch);
+
+public:
     // Original IsOn/IsExpired/IsClose publics encode _N bool returns;
     // byte primitive records describe the lowered representation.
     bool IsOn();
@@ -452,7 +458,6 @@ void DestroyMsg(CNetMsg* pNetMsg);
 // both into their command/remote callers.
 class CMessageKill {
 public:
-
     DC_ADDRESS(0x070ac8, 0x6)
     DC_LOC(537, 4)
     CMessageKill(CNetMsg* pNetMsg) : m_pNetMsg(pNetMsg) {}

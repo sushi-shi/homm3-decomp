@@ -47,9 +47,10 @@ private:
 
 public:
     char m_paddingBeforeObscuredType;
-    TAdventureObjectType type;  // +0x0c (DC type)
 
 private:
+    TAdventureObjectType type;  // +0x0c (DC type)
+
     bool was_trigger;  // +0x10
 
 public:
@@ -594,7 +595,6 @@ public:
     // build added this four-byte field ahead of the custom-name state.
     int m_sex;  // +0x3d5 (DC trait name)
 
-public:
     // The custom BIOGRAPHY flag and text: getBiography returns the text,
     // and hero::initialize_hero fills the pair from
     // HeroExtra::m_hasCustomBiography/m_biography.
@@ -648,7 +648,6 @@ private:
     // and by 0x4e6120, which adds artifact bonuses into the same band.
     signed char stats[kNumPrimarySkills];  // +0x476
 
-public:
     // +0x47a. AI_value_of_combat (0x42730f) reads this as a float,
     // widens it to double and uses it as the attacking side's combat
     // modifier. DC-attested accessor name: get_aggression.

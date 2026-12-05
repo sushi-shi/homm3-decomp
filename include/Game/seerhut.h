@@ -35,7 +35,6 @@ public:
 
     unsigned char m_visitedPlayers;
 
-public:
     // readObject (0x502e00) retains constructor 0x572b50 on its quest-guard
     // local. This Complete-only class has no DC inline declaration; keep
     // one ordinary constructor definition in seerhut.cpp.
@@ -107,7 +106,6 @@ public:
         } m_creature;
     } m_value;
 
-public:
     TSeerReward() : m_rewardType(0) {}
     int getValue(const hero* currentHero);
     void giveReward(hero* currentHero, bool humanPlayer);
@@ -147,7 +145,6 @@ private:
     int GetRewardType();
     char NameIndex;
 
-public:
     // DC save 0x12d8c0 writes the old object in member order. Retail load
     // 0x574a90's version<28 arm reads artifact + reward, then preserves
     // this second legacy byte at +0x12 (store 0x574b01). The surrounding
@@ -156,6 +153,7 @@ public:
     // though completion behavior now belongs to the quest object.
     unsigned char CompletedByPlayer;
 
+public:
     // E:\gamedcs\SeerHut.h:108; the body is out of line in seerhut.cpp.
     TSeerHut();
     // DC TSeerHut::SetRandomName (seerhut.cpp:139) survives as this static

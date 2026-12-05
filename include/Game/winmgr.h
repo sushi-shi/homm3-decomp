@@ -76,7 +76,11 @@ public:
     // besides screenBitmap the destructor path touches - the fizzle
     // source the Save/Release pair works on. Dreamcast supplies the
     // bmpFizzleSource member name.
+
+private:
     Bitmap16Bit* bmpFizzleSource;
+
+public:
     heroWindowManager();
     virtual int Open(int newPriority);
     virtual void Close();

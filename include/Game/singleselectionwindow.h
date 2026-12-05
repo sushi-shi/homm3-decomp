@@ -183,14 +183,12 @@ public:
     int m_heroIndex;  // +0x20
     int m_townIndex;  // +0x24
 
-public:
     int m_availableHeroesCount;  // +0x28
     int m_availableHeroes[16];  // +0x2c
     int m_startBonusIndex;  // +0x6c
 
     int m_playerPos;  // +0x70
 
-public:
     int m_color;  // +0x74
     // A byte in retail: the ctor 0x57c790 stores it with a byte mov and
     // OnUpdatePlayerPosMsg re-reads it movsx.
@@ -253,7 +251,6 @@ public:
 
     CNetPlayerHandlerPlayer m_computerPlayers[kNumPlayers];  // +0x3e0
 
-public:
     int m_playerPos;  // +0x7c0
     int m_playersCount;  // +0x7c4
     int m_unused;  // +0x7c8
@@ -589,7 +586,6 @@ public:
 
     unsigned char m_randomMapMode;  // 0x66
 
-public:
     // The three PC mode bytes end at +0x67; textIndex starts at the next dword
     // boundary, +0x68.
     // Original Dreamcast textIndex follows the load/save mode bytes.
@@ -690,7 +686,6 @@ public:
     std::vector<GameSelectionHeadersStruct> m_fileHeaders;  // 0x1030
     std::vector<GameSelectionHeadersStruct> m_randomMapHeaders;  // 0x1040
 
-public:
     std::vector<GameSelectionHeadersStruct> SelectionHeaders;  // 0x1050
     // The header row of the currently selected map/save;
     // UpdatePlayerPositions reads the per-slot alignments through it.
@@ -698,7 +693,6 @@ public:
     CNetPlayerHandler m_players;  // 0x1064
 
 private:
-
     unsigned char netPlayerHandler;  // 0x1834 (DC receivedMaps)
 
     // Dreamcast receivedMaps is one byte before chatSlider; retail keeps them
@@ -725,7 +719,6 @@ private:
     unsigned char mapChanged;  // 0x1854
     unsigned char readingMaps;  // 0x1855
 
-private:
     // DC chatEdit is CChatEdit*: TurnChatOn (0x58ca80) focuses its id.
     // Complete constructs CSingleSelectionChatEdit through the same base.
     CChatEdit* chatEdit;  // 0x1858
@@ -745,13 +738,11 @@ private:
     unsigned char scenarioOptionsStarted;  // 0x1864
     unsigned char chatShowing;  // 0x1865 (DC chatShowing), gates the 179 widget show
 
-private:
     // DC chatToggle: the show/hide-chat textButton whose label the
     // TurnChat pair rewrites from general-text rows 532/533.
     textButton* chatToggle;  // 0x1868
     unsigned char receivingMaps;  // 0x186c (DC receivingMaps), cleared on header-end
 
-private:
     CSaveScreen* flagBack;  // 0x1870, DC-attested name
     // DC gameVersion (a 20-byte TFileVersionInfo product string there);
     // OnBadVersionMsg formats it against the offender's.
@@ -798,7 +789,6 @@ public:
     button* m_waterContentButtons[SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1];  // 0x194c, ids 0x146..0x149
     button* m_monsterStrengthButtons[SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1];  // 0x195c, ids 0x14b..0x14e
 
-public:
     // Retail-only tail member (no DC counterpart - DC's roster ends at
     // netMsgHandler): the widget the TurnChat pair shows with widget 105
     // when chat is OFF and hides when it is ON, always addressed

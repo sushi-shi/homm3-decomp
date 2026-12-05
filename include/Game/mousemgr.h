@@ -45,8 +45,14 @@ public:
         MAX_POINTER_SETS = 0x5
     };
     int bNoChangePointer;
+
+    // Dreamcast makes these private. Complete's Windows-only blit in
+    // wingraph.cpp reads LastDraw, Sprite, ImageX/ImageY and Busy directly
+    // (Dreamcast's isBusy is private too), and the natives show no public
+    // accessor for them.
     RECT LastDraw;
 
+private:
     EPointerSet Set;
     int Frame;
 
@@ -55,9 +61,9 @@ public:
     int ImageX;
     int ImageY;
 
+private:
     int DisableCount;
 
-public:
     // Byte, not int: CheckUpdate (0x50d680) reads it with `mov al,
     // byte ptr [esi+0x64]; test al,al` and stores 0/1 as byte writes.
     unsigned char SystemPointerIsOn;
@@ -70,11 +76,12 @@ public:
     // to produce ImageX/ImageY. The members moved within the PC layout.
     int CurrentX;
     int CurrentY;
-
     int Busy;
 
-public:
+private:
     CRITICAL_SECTION CriticalSection;
+
+public:
     mouseManager();
     //   3 ??_GmouseManager 0x50cbc0, with ~mouseManager inlined into it.
     // The written destructor belongs in mousemgr.cpp (CodeView line 344);
@@ -103,14 +110,12 @@ public:
     int Disable() { return DisableCount; }
 
 private:
-
     // DC MouseMgr.h:204/205: header-inline busy test.
     DC_ADDRESS(0x0ff774, 0xc)
     DC_LOC(204, 2)
     bool isBusy() const { return Busy != 0; }
 
 public:
-
     DC_ADDRESS(0x01f0f0, 0xe)
     DC_LOC(210, 3)
     int GetFrame() const

@@ -87,7 +87,11 @@ public:
     // located; declarations follow source/layout evidence.
     void* saveVideoFile;               // +0x54
     Bitmap816* CheckMark;              // +0x58
+
+private:
     const widget* RolloverWidget;      // +0x5c
+
+public:
     // +0x60. One byte per campaign row, cleared as a single inlined
     // 21-byte memset (five dwords plus a byte) and then filled by the
     // constructor's three-way switch; the widget loop walks 0..19 and the

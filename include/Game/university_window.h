@@ -24,7 +24,6 @@ public:
     unsigned char m_click;       // +0x48
     TSecondarySkill m_skill;     // +0x4c
 
-public:
     type_university_skill_button(long _x, long _y, long _width, long _height,
                                  long new_id, const char* _image,
                                  TSecondarySkill new_skill);
@@ -85,7 +84,11 @@ public:
     virtual void DoModal(bool bFade);  // slot 6
 
     // DC message-reference override; retail slot 9 folds at 0x5666f0.
+
+protected:
     virtual int WindowHandler(message& msg);
+
+public:
     void skill_click(TSecondarySkill skill);
 
 protected:

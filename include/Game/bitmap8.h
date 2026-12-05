@@ -12,14 +12,19 @@
 // byte count at +0x1c, the image size at +0x20, width and height at +0x24 and
 // +0x28, the pixel pointer at +0x2c, and assigns the palette at +0x30.
 class Bitmap8Bit : public resource {
-public:
+private:
     unsigned int m_dataSize;
     int m_imageSize;
     int m_width;
     int m_height;
+
+public:
     unsigned char* m_data;
+
+private:
     TPalette24 m_palette;
 
+public:
     Bitmap8Bit();
     Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
                const TPalette24& p24, int csize);
@@ -30,8 +35,11 @@ public:
                 int csize);
     void clear();
     int exportPCXFile(const char* filename);
+
+private:
     int importPCXFile(const char* filename);
 
+public:
     // Loki h3maped defines the accessors out of line (0x0819649c..).
     int GetDataSize() const;
     int GetImageSize() const;

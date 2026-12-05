@@ -73,6 +73,7 @@ public:
                                  // independently supplies its name.
     unsigned char focus;  // 0x6d, stored by SetFocus 0x5bab50
 
+protected:
     unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw
 
 public:

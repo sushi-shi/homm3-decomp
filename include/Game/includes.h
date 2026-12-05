@@ -76,7 +76,6 @@ class TPickANumber {
 protected:
     int Low;
 
-public:
     int NumbersLeft;
 
     std::vector<bool> Available;
@@ -101,7 +100,6 @@ public:
 // game.obj emits the Dreamcast copies but does not own their source bodies.
 class TPickRandomTownName : public TPickANumber {
 public:
-
     // game.cpp's array initializer takes this constructor's address.
     VA(0x004caa10, 0x10)
     DC_ADDRESS(0x0bc7c8, 0x24)

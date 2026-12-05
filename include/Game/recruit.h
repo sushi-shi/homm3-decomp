@@ -155,9 +155,11 @@ public:
 // The gaps (0x38, 0x80, 0x94, 0xa0, 0xa8) stay padding: the Dreamcast
 // names them but no retail body reconstructed here touches them.
 class recruitUnit : public baseManager {
-public:
     // Dreamcast array type 0x3dcc: four ints; NH3API agrees at +0x38.
+private:
     int CurrentSpriteFrame[4];
+
+public:
     int type;
     unsigned char view_only;
     TCreatureType monsterType;

@@ -120,7 +120,6 @@ private:
     bool limit_reached;
     pathCell* cellData;
 
-public:
     // Dreamcast fieldlist: valid_rectangle at +0x28. Init fills the bounds;
     // the constructor leaves them uninitialized. Preserve the aggregate so
     // set_rectangle keeps its original one-statement assignment.

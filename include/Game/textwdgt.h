@@ -82,6 +82,7 @@ public:
     // has no Dreamcast body; written as the BackgroundFrame store.
     // @dc-declaration-only: 0x357f
     void SetBackgroundFrame(int frame) { BackgroundFrame = frame; }
+
 private:
     CSprite* Background;
     int BackgroundFrame;
@@ -94,11 +95,13 @@ class Bitmap16Bit;
 // ~textWidget body under this class's vtable store, then ~widget.
 // It does NOT free the backing bitmap - that resource is borrowed.
 class bitmapBackedTextWidget : public textWidget {
-public:
     // +0x50: the 11-argument constructor 0x5bc760 stores GetBitmap816's
     // result here, and Draw 0x5bc7f0 blits out of it after clamping the
     // widget extent against its +0x24/+0x28 Width/Height.
+private:
     Bitmap816* Background;
+
+public:
     bitmapBackedTextWidget();
     bitmapBackedTextWidget(int x, int y, int w, int h, const char* text,
                            const char* font, const char* back,

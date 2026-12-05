@@ -481,9 +481,10 @@ public:
     std::bitset<kNumSpells> SpellDisabledMask;
     // The town's own troops (ctor constructs an armyGroup at +0xe0 and
     // then fills the seven type slots with -1).
-    armyGroup town_army;
 
 protected:
+    armyGroup town_army;
+
     // DC town records generator_bonus as long[14] (at +0x10c there).
     long generator_bonus[14];
 

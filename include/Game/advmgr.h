@@ -599,6 +599,9 @@ public:
     CChatEdit* chatEdit;
     // UpdateResourceDisplay (0x403f00) calls through this +0x5c field.
     class TResourceDisplay* ResourceDisplay;
+
+    // Dreamcast makes this private; advManager::DrawRolloverText reads it
+    // for the screen update and the natives show no accessor.
     class bitmapBackedTextWidget* RolloverWidget;  // +0x60
     int topHero;
     int topTown;
@@ -926,17 +929,20 @@ public:
     // +0x390.
     // +0x394: UpdBottomViewEnemyTurn compares this against 5 before
     // rebuilding the view, then stores 5 before installing the new window.
+
+    // Dreamcast makes this private; CAdvMgrNetMsgHandler::HandleNetMsg's
+    // turn update resets it without the window clear ClearBottomView adds.
     EBottomViewType CurrentBottomView;
 
 private:
     EBottomViewType BottomViewOverride;  // +0x398
 
-public:
     unsigned long BottomViewOverrideEndTime;  // +0x39c
     int BottomViewResource;  // +0x3a0
     int BottomViewResourceQty;  // +0x3a4
     std::string BottomViewText;  // +0x3a8
 
+public:
     advManager();
     virtual int Open(int newPriority);
     virtual void Close();
@@ -1304,7 +1310,6 @@ private:
                                bool human_player);
 
 public:
-
     // DC's fixed viewport center is (6,5);
     // Complete's wider view uses (9,8).
     DC_ADDRESS(0x01f000, 0x84)
@@ -1372,7 +1377,11 @@ public:
                         bool draw_changes);
     void DrawRolloverText(char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
+
+private:
     void ClearBottomView();
+
+public:
     void GetCursorSampleSet(int walkSpeed);
     void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
     NewmapCell* GetCell(int x, int y, int z);

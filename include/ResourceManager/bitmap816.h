@@ -27,7 +27,6 @@ private:
     int Pitch;  // +0x2c
     unsigned char* map;  // +0x30
 
-public:
     TPalette16 Palette;
     TPalette24 Palette24;
 

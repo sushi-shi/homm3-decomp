@@ -124,7 +124,11 @@ class type_AI_combat_data {
 public:
     // DC ai_combat.h:245-246, dc 0x2c6a4; retained const mana getter.
     long get_mana() const;
+
+protected:
     std::vector<type_monster_data> creatures;  // +0x00
+
+public:
     // The battlefield's magic terrain, the value combatManager keeps as
     // m_magicTerrain: set from the cell's special terrain and passed with
     // it to hero::get_spell_level and getManaCost. Dreamcast's byte here was
@@ -134,12 +138,10 @@ public:
 protected:
     long mana;  // +0x14
 
-public:
     unsigned char can_cast_spells;  // +0x18, natural padding to +0x1c
     // Sum of the units' combat values, rather than their hit points.
     long total_combat_value;  // +0x1c
 
-protected:
     // The attacker's Tactics edge over the defender. A REAL FIELD, not
     // padding: initialize_creatures (0x424120) seeds it with 0, then
     // `movsx edx, byte [my_hero+0xdc]` (secondary-skill slot 19 =
@@ -153,17 +155,15 @@ protected:
     // independently.
     long tactics_advantage;  // +0x20
 
-public:
     hero* current_hero;  // +0x24
     armyGroup* current_army;  // +0x28
 
-protected:
     const hero* enemy_hero;  // +0x2c, Dreamcast const hero*
 
-public:
     unsigned char wall_archery_penalty;  // +0x30, natural padding at +0x31
     short wall_speed_limit;  // +0x32
 
+public:
     type_AI_combat_data(const hero* new_hero, const armyGroup* new_army,
                         double base_modifier, const hero* _enemy_hero,
                         const town* enemy_town, NewmapCell* map_cell);
