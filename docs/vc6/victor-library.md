@@ -529,3 +529,97 @@ the dropped Victor import set S:
   ahead of the allocation member's GlobalFree: dropped Victor code loaded
   them first (the dynamic CreateDIBSection lookup that writes the
   commons), but they are named imports, not part of these counts.
+
+## Period copies of the library (lane VR, 2026-12-05)
+
+Builds of Victor for 32-bit Windows that shipped as DLLs with other
+products were parsed (never run; scratch tools in `build/victor-vr/`).
+Each DLL links the library's objects in its own order, so neighbouring
+functions in its `.text` are module neighbours. Its exports name the public
+entry points, including the internal helpers `checkrange_`, `checkrange1_`,
+`CreateDefaultPalette_`, `Store1bppBits_` and `Align1bppBits_`.
+
+| DLL | built | linker | file API | DIB sections | cleanup table |
+| --- | --- | --- | --- | --- | --- |
+| `dv95_9606` | 1995-08-31 | 2.23 | OpenFile, `_lread`, LocalAlloc | | |
+| `corel8` | 1995-10-25 | 2.23 | OpenFile, `_lread`, LocalAlloc | dynamic | 9 |
+| `sd95` | 1995-12-14 | 2.23 | OpenFile, `_lread`, LocalAlloc | dynamic | 9 |
+| `dv95_124` | 1996-04-10 | 3.10 | OpenFile, `_lread`, LocalAlloc | dynamic | |
+| `demvic32` (demo 4.11) | 1996-07-03 | 2.23 | OpenFile, `_lread` | dynamic | 9 |
+| `repfiles98` (= `mm35`, rebased) | 1997-02-03 | 2.23 | OpenFile, `_lread`, `_lwrite` | dynamic | 9 |
+| `setupr6`, `radtools` | 1999 | 5.0 | CreateFileA, ReadFile | imported | 11 |
+
+Retail's retained `loadpcx` and `pcxinfo` use OpenFile, `_llseek`, `_lread`
+and `_lclose`, and its allocation worker calls CreateDIBSection through a
+pointer: the 1995-97 generation. In those DLLs `DllMain` resolves the
+pointer. On attach it calls GetVersion, then `LoadLibraryA("GDI32.DLL")` and
+GetProcAddress for CreateDIBSection and SetDIBColorTable. On detach it calls
+FreeLibrary and then the cleanup table. That is the dropped writer of
+`g_victorCreateDibSection` that opens retail's pass-2 KERNEL32 run, and it
+lies directly ahead of the allocation worker (repfiles98 0x415470). The 1999
+builds import CreateDIBSection and use CreateFileA. They are newer than
+retail's library.
+
+### The cleanup table and the lock members
+
+The 1995-97 table has nine entries. `DllMain` calls them from the last to the
+first. Each entry is the lock cleanup of one module: GIF, BMP, TGA, TIFF,
+JPEG, print, colour matching (`matchcolorimageex`), `cover`, `wtaverage`.
+Retail's table holds `victorReleaseNothing` and then locks 7 down to 0. GIF
+(LZW) was compiled out to a bare return, and by table position the locks
+are:
+
+| lock | module | retail cleanup |
+| --- | --- | --- |
+| 0 | `wtaverage` | 0x604620 |
+| 1 | `cover` | 0x604640 |
+| 2 | colour matching | 0x604660 |
+| 3 | print | 0x604680 |
+| 4 | JPEG | 0x6046a0 |
+| 5 | TIFF | 0x6046c0 |
+| 6 | TGA | 0x6046e0 |
+| 7 | BMP | 0x604700 |
+
+This replaces the inferred "JPEG, TIFF and TGA take locks 0, 1, 2": they
+are locks 4, 5 and 6. The data bytes are the same. The 64 bytes at retail
+.rdata 0x643e38 and the 120 bytes at .data 0x68d2d8 are read in every DLL
+by the print module's halftone helpers (repfiles98 0x407284, 0x407350,
+0x4073ec). They are the print member's data, which is pulled ahead of the
+JPEG member. They are not JPEG's or `loadpcx`'s data.
+
+### Our members against repfiles98
+
+| member (unit) | repfiles98 |
+| --- | --- |
+| `victor` | `allocimage` 0x415848, worker 0x4155b8, `freeimage` 0x41589c, `updatebitmapcolortable` 0x415db8 (upload), `checkrange_` 0x415e38, `checkrange1_` 0x415f30, `CreateDefaultPalette_` 0x4157b0, minimum dimensions 0x415f50 |
+| `victor_flip` | `flipimage` 0x404a30 |
+| `victor_bits` | `Store1bppBits_` 0x4060a4 (insert), `Align1bppBits_` 0x40612c (extract) |
+| `victor_loadpcx` | `loadpcx` 0x40f1d0 |
+| `victor_pcxinfo` | `pcxinfo` 0x40f774, `loadpcxpalette` 0x40f360 (the palette reader) |
+| colour tables (in `victor_bits`) | shared by `colordither`, `convert8bitto1bit` and the reduction helpers 0x401d64, 0x402090 |
+
+`savepcx` (0x40f998, with helpers 0x40fa9c, 0x40facc and 0x40fc34) opens
+its file with OpenFile and writes with `_lwrite`.
+
+### Dropped imports per version
+
+These are the imports of the allocation, flip, PCX and bit members and the
+eight lock modules, plus their call closure, that the retail image does not
+otherwise hold (`build/victor-vr/tools/evalS.py`):
+
+| | game | h3maped | h3ccmped | target (lane IM) |
+| --- | --- | --- | --- | --- |
+| KERNEL32 | 7 + LIBCMT | 2 (IsBadHugeReadPtr, `_lwrite`) | 3 (+ GetTempPathA) | 9/11, 2, 3 |
+| USER32 | 2 (CopyRect, GetWindowTextA, print) | 0 | 0 | 2, 0, 0 |
+| GDI32 | 19 | 11 | 13 | 21/19, 10, 11 |
+
+Only repfiles98 gives both editors' KERNEL32 counts: demvic32's JPEG lacks
+IsBadHugeReadPtr, and the 1999 builds lack `_lwrite`. The GDI32 surplus
+holds in every version from 1995 to 1999:
+
+- The view function in the allocation module calls `victowinpal`
+  (CreatePalette).
+- The print module's frame helper imports both CreatePen and Rectangle.
+
+The import-run model accepts h3ccmped's counts only as KERNEL32 +3 / GDI32
++11, and +2 / +12 fails one DLL (IM's `runsearch2`).
