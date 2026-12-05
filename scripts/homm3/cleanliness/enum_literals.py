@@ -708,6 +708,10 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                                       and cursor.semantic_parent.kind != K.FUNCTION_DECL
                                       and cursor.semantic_parent.kind not in function_kinds):
             record_decl(cursor, "data")
+            if function is None and kind == K.VAR_DECL and \
+                    cursor.semantic_parent.kind in record_kinds:
+                function = cursor                     # a static member's initializer
+                                                      # looks names up in its class
         children = list(cursor.get_children())
         if kind == K.CALL_EXPR:
             ref = cursor.referenced

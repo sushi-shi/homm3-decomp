@@ -30,7 +30,10 @@ struct hero {
 
 struct box : widget {
     void make() { paint(0x1800); paint(0x800); }
+    static const int table[1];
+    static int style;
 };
+int box::style = 0x800;         // a static member's initializer: bare
 
 int hero::get_skill(int which)
 {
@@ -74,7 +77,8 @@ NATIVE = {
                              "return": ["integer", "TSkillMastery"], "variadic": False}],
         "hero::level": [{"params": [["integer", "TSkillMastery"]],
                          "return": ["integer", None], "variadic": False}]},
-    "members": {"hero": {"iMastery": "TSkillMastery", "plain": None}},
+    "members": {"hero": {"iMastery": "TSkillMastery", "plain": None},
+                "box": {"style": "widget::ETypes"}},
     "variables": {"hero::get_skill": [{"arity": 1, "vars": {"m": "TSkillMastery"}}]},
     "globals": {},
 }
@@ -217,6 +221,8 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(cast["old"], "(font::TColor)2")
 
     def test_inside_derived_class_and_flags(self):
+        self.assertEqual([r["new"] for r in self.find("static member's initializer")],
+                         ["BORDER"])
         rows = self.find("void make()")
         self.assertEqual(sorted(r["new"] for r in rows), ["BORDER", "FOCUS | BORDER"])
 
