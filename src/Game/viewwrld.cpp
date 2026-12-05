@@ -740,54 +740,20 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // whole shape - the two TDrawParts arrays cleared six entries at a time, the
 // two ScanForHeroOrBoat calls, the drawCells/suppressDraw pair, and the
 // `part <= 5` bound on both part loops.
-// Residual (87.06%): `baseY` is DECLARED FIRST here - retail loads both
-// iVWCenterOffsetW and iVWCenterOffsetH before either imul and multiplies
-// destY first (`mov esi,eax / imul eax,[ebp+0x18] / imul esi,[ebp+0x14]`),
-// which the baseX-first comma declaration cannot produce; the swap alone is
-// worth 83.9809 -> 87.0563 and also fixes the prologue (retail loads srcX
-// before `push ebx`) and srcX's register. Mac 0x204f54/0x204f6c
-// calls GetLocalPlayerGamePos before GetMapExtra; CodeWarrior evaluates the
-// joined `(1 << pos) & GetMapExtra(...)` the other way round, so the mask
-// uses VWDrawAdvObj's two-statement form. As there, the masked bits are a
-// second local: Dreamcast writes 1 << pos to playerBit's CodeView home
-// (sp+0x48, read back once) and keeps the masked value in r9 for all five
-// later tests; retail holds the bit in edi and stores `and eax, edi`
-// (87.65 -> 88.69%; one reassigned playerBit gives `and esi, eax`). With the
-// second local, Dreamcast's baseX-first order (lines 835, 836) is 85.04% as a
-// comma declaration or as two statements. MEASURED AND REJECTED:
-// the same baseY-first swap in VWDrawAdvObj itself (byte-flat, 96.4955). What is left is srcX/srcY:
-// retail RE-READS both parameter homes for the inlined type_point
-// (`mov ecx,[ebp+8] / mov esi,[ebp+0xc]` between the two bitfield words)
-// where we still hold them in registers across the guard, plus the one
-// under-inlined `memoryBuffer->GetMap(0,0)` inside VWScaleToScreenBuffer's
-// row loop, which retail folds to `mov ebx,[memoryBuffer] / mov ebx,[ebx+0x30]`.
-// THAT UNDER-INLINE IS NOW PRICED EXACTLY (`predict-inline --trace`): this body
-// has cb 977, so budget 1954; by the VWScaleToScreenBuffer site it is down to
-// 1383, giving the nested pool (1383-241)/1 = 1142 and then
-// (1142-356)/6 = 131 at VWClipScaleToScreenBuffer's depth. Its three GetMap
-// expansions cost 45 each and the third is refused with 41 left - short by 4.
-// Any of these closes it: this body's cb >= 989 (+12), the depth-1 spend before
-// the scale call 24 lower, one fewer call site in VWScaleToScreenBuffer
-// (divisor 6 -> 5 gives 157), or VWClipScaleToScreenBuffer's cb <= 332.
-// Measured and byte-flat: merging the two clip guards, plain-`if` clamps,
-// splitting the entry guard into two or four ifs, and naming the type_point
-// local. Measured worse: caching GetMap(0,0) in a local across the row loop
-// (unit 96.76 -> 95.77 - retail reloads it), and dropping the clamp upper
-// bounds (this body +1.36, unit -2.03).
-// Bool foundHero/foundBoat locals fed by the restored bool scan helper are
-// also byte-flat (89.05%); native local primitive 0x20 does not distinguish
-// their original spelling, and the extra nested GetMap remains.
-// 2026-10-08: GetMap spelled `reinterpret_cast<unsigned short*>(byte row) + x`
-// (cb 43, as are C-style and Pitch*y forms; static_cast-via-void* is 45)
-// admits that third expansion and matches the call set (87.86%), and lifts
-// VWDrawShroud to 89.19%, but drops kb::oldmain 88.59 -> 87.95 and five exact
-// winmgr/smackmgr/customcampaign bodies, which retail keeps calling it.
-// Mac 0x205020 clears the scratch buffer through bzero, so the clear is
-// ZeroMemory as in VWDrawShroud (Windows-flat, 87.65%).
-// 2026-11-29 solver: besides GetMap's own cost, only root cb 990..2097
-// (ours 949), a GetNumFrames or DrawAdvObjShadow site removal (DC 0x194656
-// and 0x1946aa call both here) or a lighter scale/clip body fits; Dreamcast
-// also calls both TDrawParts array constructors (0x1944a4/0x1944b2).
+// Like the full-size twins it keeps the tilex/tiley/tilew/tileh window (fixed
+// at the scratch tile here) and names each part loop's partLow/partHigh bounds
+// (advmgr.cpp DrawAdvObj; Dreamcast 899..904 and 916..921 leave six unrecorded
+// lines before each loop). Those constant locals are what VC6's inline budget
+// sees: they raise this body's cb from 949 to 993, enough for the third GetMap
+// in the nested VWClipScaleToScreenBuffer expansion (needs 990), and with
+// them srcY is no longer held across the prologue. The scale is read through
+// a const reference as in VWDrawRoad; a value or const value local measured
+// 99.0725%, the plain global 99.4752%. A named frame local costs 0.04.
+// Mac 0x204f54/0x204f6c calls GetLocalPlayerGamePos before GetMapExtra, so
+// the mask uses VWDrawAdvObj's two-statement form; Dreamcast keeps 1 << pos
+// in playerBit's home and the masked value in r9, retail holds the bit in edi.
+// Mac 0x205020 clears the scratch buffer through bzero; Windows uses
+// ZeroMemory as in VWDrawShroud.
 VA(0x005f8be0, 0x636)
 DC_ADDRESS(0x1943ec, 0x462)
 MAC_ADDRESS(0x204ea0, 0x5e4)  // exhaustive dc-order-map + VWCompleteDraw call order (5th layer)
@@ -802,8 +768,14 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    int baseY = destY * giViewWorldScale + g_viewportTopMargin,
-        baseX = destX * giViewWorldScale + g_viewportLeftMargin;
+    const int& scale = giViewWorldScale;
+    int baseX = destX * scale + g_viewportLeftMargin;
+    int baseY = destY * scale + g_viewportTopMargin;
+
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
@@ -840,9 +812,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
             (animCtr
              + map->Objects[objCell->ObjectIndex].frameOffset)
                 % sprPtr->GetNumFrames(0),
-            (objType->Width - objCell->CellX - 1) * 32,
-            (objType->Height - objCell->CellY - 1) * 32,
-            32, 32, memoryBuffer, 0, 0, false);
+            tilex + (objType->Width - objCell->CellX - 1) * 32,
+            tiley + (objType->Height - objCell->CellY - 1) * 32,
+            tilew, tileh, memoryBuffer, 0, 0, false);
     }
 
     // DC 874..895 and Mac 0x2051d4..0x205298 test both cursor rows and each
@@ -865,21 +837,33 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     }
 
     if (foundHero && explored) {
-        for (int part = 0; part <= 5; ++part) {
+        int part;
+        int partHigh;
+        int partLow;
+
+        partLow = 0;
+        partHigh = 5;
+        for (part = partLow; part <= partHigh; ++part) {
             if (heroParts[part].IsValid) {
                 drewSomething = 1;
                 VWDrawHeroPartShadow(part, heroParts[part], baseX, baseY,
-                                     0, 0, 32, 32);
+                                     tilex, tiley, tilew, tileh);
             }
         }
     }
 
     if (foundBoat && explored) {
-        for (int boatPart = 0; boatPart <= 5; ++boatPart) {
+        int boatPart;
+        int boatPartHigh;
+        int boatPartLow;
+
+        boatPartLow = 0;
+        boatPartHigh = 5;
+        for (boatPart = boatPartLow; boatPart <= boatPartHigh; ++boatPart) {
             if (boatParts[boatPart].IsValid) {
                 drewSomething = 1;
                 VWDrawBoatPartShadow(boatPart, boatParts[boatPart],
-                                     baseX, baseY, 0, 0, 32, 32);
+                                     baseX, baseY, tilex, tiley, tilew, tileh);
             }
         }
     }
