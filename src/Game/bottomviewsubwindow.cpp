@@ -325,15 +325,6 @@ TBottomViewMessage::~TBottomViewMessage()
 {
 }
 
-// The four primary-skill number boxes, one row across the portrait's
-// right; the loop walks this table with an 8-byte step and tests its
-// own cursor against &[2] for the "power and knowledge floor at 1"
-// arm, which is what proves the row is a table and not four literals.
-DATA(0x00660bb0)
-static int g_heroStatCoords[kNumPrimarySkills][2] = {
-    { 65, 51 }, { 92, 51 }, { 120, 51 }, { 148, 51 }
-};
-
 // E:\gamedcs\bottomviewsubwindow.cpp:222
 // The hero banner. Everything below is read off the body:
 
@@ -350,7 +341,7 @@ static int g_heroStatCoords[kNumPrimarySkills][2] = {
 //     one is the interesting one: a skill at or below zero displays as
 //     `i >= 2`, i.e. attack and defense floor at 0 while spell power and
 //     knowledge floor at 1. Retail strength-reduces that comparison onto
-//     the coordinate cursor (`cmp esi, &gHeroStatCoords[2]` / `setge`);
+//     the coordinate cursor (`cmp esi, &primary_loc[2]` / `setge`);
 //     that needs both the separate id counter and hero::GetPrimarySkill's
 //     branch-form floor (either alone leaves `i` live);
 //   * mana is a SHORT (`movsx eax, word [hero+0x18]`), morale and luck
@@ -385,6 +376,15 @@ DC_LOC(222, 118)
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
+    // The four primary-skill number boxes, one row across the portrait's
+    // right; the loop walks this table with an 8-byte step and tests its
+    // own cursor against &[2] for the "power and knowledge floor at 1"
+    // arm, which is what proves the row is a table and not four literals.
+    // Dreamcast names this local static primary_loc (POINT[4]).
+    DATA(0x00660bb0)
+    static POINT primary_loc[kNumPrimarySkills] = {
+        { 65, 51 }, { 92, 51 }, { 120, 51 }, { 148, 51 }
+    };
     DATA(0x00660bd0)
     static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
         { 36, 73 }, { 72, 73 }, { 108, 73 },
@@ -408,8 +408,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     int id = BOTTOM_VIEW_HERO_ATTACK_ID;
     for (int i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", who->GetPrimarySkill(i));
-        Widgets.push_back(new textWidget(g_heroStatCoords[i][0],
-            g_heroStatCoords[i][1], 23, 16, gText, "smalfont.fnt",
+        Widgets.push_back(new textWidget(primary_loc[i].x,
+            primary_loc[i].y, 23, 16, gText, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED, 0, 8));
         id++;
     }

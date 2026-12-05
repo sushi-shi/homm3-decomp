@@ -2265,25 +2265,28 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
     return 0;
 }
 
-// The twelve adjacent squares LoadShipyards tests, in retail order. The
-// body strength-reduces the indexed walk to a pointer at +4 (the first dy),
-// reads dx from -4, and advances eight bytes through each pair. Retail's
-// writable .data bytes at 0x67faa8..0x67fb07 prove every value.
-DATA(0x0067faa8)
-static int g_shipyardOffsets[12][2] = {
-    { -2,  0 }, {  2,  0 }, { -2,  1 }, {  2,  1 },
-    { -1,  1 }, {  1,  1 }, {  0,  1 }, { -2, -1 },
-    {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
-};
-
 // For every trigger shipyard, the first valid adjacent square in
-// g_shipyardOffsets order must be water, unblocked, and either non-triggering
+// legal_cells order must be water, unblocked, and either non-triggering
 // or a boat. Its coordinates are then copied into the ShipyardInfo overlay of
 // every shipyard cell in the object's three-wide horizontal footprint.
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
 void NewfullMap::initializeShipyardBoatPositions()
 {
+    // The twelve adjacent squares, in retail order. The body
+    // strength-reduces the indexed walk to a pointer at +4 (the first dy),
+    // reads dx from -4, and advances eight bytes through each pair.
+    // Retail's writable .data bytes at 0x67faa8..0x67fb07 prove every
+    // value. Dreamcast names the table legal_cells, a POINT[12] local
+    // static of readShipyardData, which did this search before Complete
+    // moved it here.
+    DATA(0x0067faa8)
+    static POINT legal_cells[12] = {
+        { -2,  0 }, {  2,  0 }, { -2,  1 }, {  2,  1 },
+        { -1,  1 }, {  1,  1 }, {  0,  1 }, { -2, -1 },
+        {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
+    };
+
     type_point newPoint;
 
     for (int z = 0; z < GetNumLevels(); ++z) {
@@ -2295,8 +2298,8 @@ void NewfullMap::initializeShipyardBoatPositions()
 
                 newPoint.z = z;
                 for (int count = 0; count < 12; ++count) {
-                    newPoint.x = x + g_shipyardOffsets[count][0];
-                    newPoint.y = y + g_shipyardOffsets[count][1];
+                    newPoint.x = x + legal_cells[count].x;
+                    newPoint.y = y + legal_cells[count].y;
                     if (!newPoint.is_valid())
                         continue;
 

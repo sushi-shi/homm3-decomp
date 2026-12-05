@@ -268,7 +268,6 @@ g_wideDirectionRingIndex	no-compatible-dc-ref		Complete 0x660878 (long[8]) is re
 g_wideDirectionRingOrder	no-compatible-dc-ref		Complete 0x660898 (long[8]) is referenced by 0x441610 army::do_attack, 0x448ab0 army::get_multi_head_directions. Maps a rotated ring position back to its wide-stack direction. No matching named data reference in army::get_multi_head_directions (DC 0x4c82c).
 g_enchanterSpells	no-native-counterpart		Complete 0x6608b8 (int[17]) is referenced by 0x447fe0 army::castEnchanterSpell. The expansion Enchanter indexes its eligible creature spells here. No paired DC reader identifies this object.
 g_combinationArtifacts	no-compatible-dc-ref		Complete 0x660b6c (const TCombinationArtifact *) is referenced by 0x4336c0 AI_get_value_of_artifact, 0x44cd50 InitializeArtifactTraitsTable. Component and assembled IDs in the Complete combination-artifact definitions. No matching named data reference in hero::IsWieldingArtifact (DC 0xcc26c).
-g_heroStatCoords	no-compatible-dc-ref		Complete 0x660bb0 (int[4][2]) is referenced by 0x451ab0 TBottomViewHero::TBottomViewHero. Each primary skill indexes the x/y pair used to construct its bottom-view text widget. No matching named data reference in TBottomViewHero::TBottomViewHero (DC 0x558a8).
 g_heroArmyCoords	ambiguous	
 g_townArmyCoords	ambiguous	
 g_campaignSetHoverId	no-native-counterpart		Complete 0x660dc8 (int) is referenced by 0x4574d0 t_campaign_type_window::handle_message. Tracks which widget was highlighted when the campaign-selection cursor last moved. No paired DC reader identifies this object.
@@ -343,7 +342,6 @@ g_windowTitle	no-compatible-dc-ref		WinMain pushes the 260-byte buffer at 0x67f8
 g_menuEnableStatus	no-compatible-dc-ref		Complete SetMenus 0x4f8220 tests the command ID and selects the setup or normal enable byte in each of five records at 0x67f930. The Dreamcast body at 0xe8054 returns immediately.
 g_otherImHoverId	proven	lastIMHoverID
 g_lastImHoverId	proven	lastIMHoverID
-g_shipyardOffsets	no-native-counterpart		Complete 0x67faa8 (int[12][2]) is referenced by 0x500de0 NewfullMap::initializeShipyardBoatPositions. The shipyard searches these neighboring offsets for a boat or a place to launch one. No paired DC reader identifies this object.
 g_randomSeed	no-compatible-dc-ref		Complete SRand 0x50c5f0 stores its argument at 0x67fb94 before srand. Dreamcast 0xfe0bc stores into the unnamed word at 0x1cbf78 with the same initial value 0x08156a03. Mac 0x13149c stores to its TOC slot before calling srand. Neither counterpart supplies an identifier.
 g_driveRoot	no-compatible-dc-ref		At 0x67fb90 Complete keeps the writable A-drive root passed to GetDriveTypeA after changing its letter. The drive-selection routine in Dreamcast (0xfe064) returns 2 immediately.
 g_monFrameInfo	no-compatible-dc-ref	

@@ -97,8 +97,8 @@ include/Game/advmgr.h	dimension	4	soundNode soundArray[[]4];*	the Dreamcast decl
 *	dimension	9	*unsigned char spellMask[[]9];*	the byte count of the packed 70-spell mask
 *	dimension	*	*unsigned char pad[[]*	padding bytes of a file record, read and discarded
 src/Game/mapcell.cpp	bound	4000	*	the 4000-entry cap of the adventure map's treasure and custom-text lists (retail limit)
-src/Game/mapcell.cpp	bound	12	*count < 12*	the length of g_shipyardOffsets, the twelve tiles around a shipyard it walks
-src/Game/mapcell.cpp	dimension	12	*g_shipyardOffsets[[]12]*	the twelve tiles around a shipyard (retail table)
+src/Game/mapcell.cpp	bound	12	*count < 12*	the length of legal_cells, the twelve tiles around a shipyard it walks
+src/Game/mapcell.cpp	dimension	12	*legal_cells[[]12]*	the twelve tiles around a shipyard (retail table)
 src/Game/mapcell.cpp	bound	20	*GroundIndex < 20*	the terrain tileset's edge frames (frames 0..19 border another terrain)
 include/Game/mapcell.h	dimension	7	unsigned short generatorBonuses[[]7];	one bonus per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in mapcell.h's event record)
 *	size	*	Widgets.reserve(*);	the widget count a window reserves up front (retail capacity, not an id)
