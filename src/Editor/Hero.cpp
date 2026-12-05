@@ -300,11 +300,19 @@ namespace {
 // pairing (the loop counter shares the source row's register).
 // The counter is a THeroID: the roster insert binds it directly, where an
 // int counter needs a converted temporary for set<THeroID> (99.98 -> 91.07).
-// Residual: the class roster's set::insert stays out of line (budget 22
-// against cb 64). A default bitset<3> expands it (budget 113) but keeps its
-// result pair, which needs 146; the window that also keeps the skill pairs
-// out of line is +33..+70 budget over the default form. Indexing
-// aHeroTraitsImp directly reaches it but recomputes the row (74.49%).
+// Retail expands the class roster's set::insert with its result pair and
+// calls _Tree::insert (0x42d20d); the source call is unchanged. That needs
+// budget 146 at the insert ((146 - 64) / 2 sites >= the pair's 41).
+// Evidence: retail's call target and the inline trace. Not evidence: the two
+// spellings that supply the budget. gameVersions is default-constructed
+// (no native record of its initializer; bitset<3>(0) charges its 95-tuple
+// constructor and leaves the insert 54, 99.98%), and the class bound is
+// asserted (2 IL tuples, no code): without it the insert has 145 (96.02%,
+// insert expanded, pair called); a verify of the same bound (+11) also fits,
+// a two-term range verify (cb 864) flips the skill pairs (92.61%). Indexing
+// aHeroTraitsImp directly reaches the insert but recomputes the row (74.49%).
+// FLAGGED FOR CLEANUP (accepted for 100%): the default-constructed
+// gameVersions and the class-bound assert supply inline budget only.
 VA(0x0044a8b5, 0x3b0)
 void initializeTraitsTable()
 {
@@ -318,6 +326,7 @@ void initializeTraitsTable()
     for (THeroID heroID = THeroID(0); heroID < kNumHeroes; heroID = THeroID(heroID + 1)) {
         THero::TTraits& traits = aHeroTraitsImp[heroID];
         const THeroTraits& heroTraits = akHeroTraits[heroID];
+        assert(heroTraits.m_class < kNumHeroClasses);
         traits.m_class = heroTraits.m_class;
         traits.m_prototype.setName(heroTraits.m_name);
         traits.m_prototype.setBiography(pBiographies->GetText(heroID));
@@ -348,7 +357,7 @@ void initializeTraitsTable()
                       aPrimarySkill.begin());
             traits.m_prototype.setPrimarySkills(aPrimarySkill);
         }
-        std::bitset<3> gameVersions(0);
+        std::bitset<3> gameVersions;
         gameVersions[GAME_VERSION_ROE] = heroTraits.m_available[THeroTraits::eOriginalMaps];
         // The game's table has one expansion flag, for both later editions.
         gameVersions[GAME_VERSION_AB] = heroTraits.m_available[THeroTraits::eExpansionMaps];

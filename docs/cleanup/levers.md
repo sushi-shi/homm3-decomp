@@ -90,6 +90,17 @@ measured each removal separately against the current source.
   retail's call (0 -> 100%); RestoreBackground stays exact and both Mac
   pairs stay 100%. The gap is equally explained by a console `#if` update
   arm and the check repeats the entry guard: flagged for cleanup.
+- Map editor hero `initializeTraitsTable` (src/Editor/Hero.cpp, adopted
+  2026-12-05 for 100%): `std::bitset<3> gameVersions;` default-constructed
+  instead of `gameVersions(0)` (no native record of the initializer; the
+  `unsigned long` constructor is a 95-tuple charged site), and a plain
+  `assert(heroTraits.m_class < kNumHeroClasses)` (2 IL tuples, no code).
+  Retail expands the class roster's `set::insert` with its result pair and
+  calls `_Tree::insert` (0x42d20d): the insert needs budget 146; the
+  default constructor alone leaves 145 (96.02%), the assert makes 149
+  (cb 846, 99.98 -> 100%). A verify of the same bound (+11 tuples) also
+  fits; a two-term range verify (cb 864) flips the skill pairs (92.61%).
+  Hero's other 132 rows unchanged. Flagged for cleanup.
 - `TCampaignBrief::AddBonusIcons` (campaignbrief.cpp, adopted 2026-12-05
   for 100%): `HOMM3_RELEASE_VERIFY` of the bonus frame and of the
   difficulty button at the top of the two widget loops, the receivers each
