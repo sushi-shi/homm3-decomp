@@ -17,3 +17,78 @@ dreamcast:wavfile	class	platform	Dreamcast sound engine.
 dreamcast:ResolutionSwitch	class	platform	Dreamcast resolution switch (ResSw); Complete runs one 800x600 mode.
 dreamcast:ds_genericsample::play_state	enum	platform	Dreamcast sound engine.
 dreamcast:ds_engine.obj	module	platform	Dreamcast sound engine compiland; the one Dreamcast module with no Complete source.
+dreamcast:combatManager::inmenu	member	platform	Dreamcast cursor navigation state (+0x38..0x45); dc_only.tsv InitMouse: absent from the proven Complete layout.
+dreamcast:combatManager::combat_pos	member	platform	Dreamcast cursor navigation state; see combatManager::inmenu.
+dreamcast:combatManager::combat_row	member	platform	Dreamcast cursor navigation state; see combatManager::inmenu.
+dreamcast:combatManager::defaultinput	member	platform	Dreamcast cursor navigation state; see combatManager::inmenu.
+dreamcast:combatManager::no_scrolling	member	platform	Dreamcast cursor navigation state; see combatManager::inmenu.
+dreamcast:combatManager::ca_scroll_x	member	platform	Dreamcast translated combat viewport origin; dc_only.tsv Rescale: removed before Archers in Complete.
+dreamcast:combatManager::ca_scroll_y	member	platform	Dreamcast translated combat viewport origin; see ca_scroll_x.
+dreamcast:combatManager::attack_cursor	member	platform	Dreamcast controller attack-direction selection (SelectAttackDir, dc_only.tsv).
+dreamcast:combatManager::attack_hex	member	platform	Dreamcast controller attack-direction selection (SelectAttackDir, dc_only.tsv).
+dreamcast:advManager::inExtraMenu	member	platform	Dreamcast modal adventure menu state (TAdvMenu, ProcessAdvMenu in dc_only.tsv).
+dreamcast:advManager::mAdvMenu	member	platform	Dreamcast modal adventure menu (TAdvMenu).
+dreamcast:advManager::scroll_offset	member	platform	Dreamcast small-screen pagination offset.
+dreamcast:townManager::scroll_offset	member	platform	Dreamcast small-screen pagination (show_hall_side/show_scroller, dc_only.tsv).
+dreamcast:TCastleWindow::scroll_offset	member	platform	dc_only.tsv TCastleWindow::show_scroller: Complete's class has no scroll_offset.
+dreamcast:inputManager::possibleWidgetID	member	platform	Dreamcast spatial focus navigation (FocusTheWidget, dc_only.tsv).
+dreamcast:inputManager::map_x_pos	member	platform	Dreamcast spatial focus navigation (FocusTheWidget, dc_only.tsv).
+dreamcast:inputManager::map_y_pos	member	platform	Dreamcast spatial focus navigation (FocusTheWidget, dc_only.tsv).
+dreamcast:inputManager::hotspot_timer	member	platform	Dreamcast spatial focus navigation (FocusTheWidget, dc_only.tsv).
+dreamcast:Bitmap16Bit::ddsurf	member	platform	WinCE DirectDraw surface; Complete's Bitmap16Bit is the proven 0x38-byte object without ddsd/ddsurf.
+dreamcast:CSpriteFrame::ddsurf	member	platform	WinCE DirectDraw surface of the Dreamcast sprite frame.
+dreamcast:CSpriteFrame::compmap_len	member	platform	Dreamcast sprite-frame surface bookkeeping beside ddsurf.
+dreamcast:CSpriteFrame::tempmem	member	platform	Dreamcast sprite-frame surface bookkeeping beside ddsurf.
+dreamcast:SpriteDataHeader	class	platform	Dreamcast sprite cache record (SpriteDataDelete/SpriteDataReload, dc_only.tsv).
+dreamcast:CSprite::SpriteDataReload::__unnamed	class	platform	Local record of the Dreamcast sprite cache reload (dc_only.tsv).
+dreamcast:TSeerData	class	not restored	The old single-artifact seer record. Complete's quest/reward classes replace it (see src/Game/seerhut.cpp, top).
+dreamcast:TSeerHut::playerGivenQuest	member	not restored	Old seer proposal bookkeeping; Complete records visits per player and keeps the quest object (src/Game/seerhut.cpp).
+dreamcast:TSeerPrimarySkillReward	class	not restored	Old seer reward record; Complete's TSeerReward owns the reward (src/Game/seerhut.cpp).
+dreamcast:TSeerResourceReward	class	not restored	Old seer reward record; Complete's TSeerReward owns the reward (src/Game/seerhut.cpp).
+dreamcast:TSeerHut::SetRandomName::SeerNameCounter	data	not restored	Dreamcast drew seer names from one static TPickANumber; Complete's TSeerHut::read selects from the dynamic name table (src/Game/seerhut.cpp).
+dreamcast:TCustomCampaignTraits	class	not restored	The fixed map_traits[8][32] campaign table; Complete's SCampaign owns dynamic pools (include/Game/customcampaign.h).
+dreamcast:TArtifactRequirement	class	not restored	Part of the fixed campaign traits table (TCustomCampaignTraits).
+dreamcast:SCampaign::bCustomCampaign	member	not restored	Dreamcast's fixed-array SCampaign; Complete's 0x7c-byte SCampaign has no such field (include/Game/customcampaign.h).
+dreamcast:SCampaign::bScenarioChoosable	member	not restored	Dreamcast's fixed-array SCampaign progress (see bCustomCampaign).
+dreamcast:SCampaign::bMapChoosable	member	not restored	Dreamcast's fixed-array SCampaign progress (see bCustomCampaign).
+dreamcast:SCampaign::bMapWon	member	not restored	Dreamcast's fixed-array SCampaign progress (see bCustomCampaign).
+dreamcast:SCampaign::iCurDays	member	not restored	Dreamcast's fixed-array SCampaign progress (see bCustomCampaign).
+dreamcast:SCampaign::carryover_pool_size	member	not restored	Dreamcast's fixed carry-over table size; Complete keeps dynamic hero/artifact pools.
+dreamcast:mine::guardedByType	member	not restored	Dreamcast's mine has guardedByType/guardedByNum at +4/+8; Complete holds a full armyGroup m_guards at +4.
+dreamcast:mine::guardedByNum	member	not restored	See mine::guardedByType.
+dreamcast:InitializeArtifactTraits::aNameAutoStrs	data	not restored	Dreamcast's per-string TAutoStrPtr arrays; Complete packs names and descriptions into one owned buffer (src/Game/artifact.cpp).
+dreamcast:InitializeArtifactTraits::aDescAutoStrs	data	not restored	See InitializeArtifactTraits::aNameAutoStrs.
+dreamcast:InitializeArtifactTraitsTable::aSlotNameAutoStrs	data	not restored	Dreamcast's per-string slot-name array; Complete's artifactSlotStrings is one pooled TAutoArrayPtr<char> buffer.
+dreamcast:SpriteResourceFile	data	not restored	dc_only.tsv ReadFromSpriteResource: the single global sprite LODFile was replaced by archive-context lists.
+dreamcast:inAdvMenu	data	platform	Dreamcast modal adventure menu flag (TAdvMenu).
+dreamcast:progname	data	platform	Dreamcast video player (playvideo.obj) module data.
+dreamcast:PalMode	data	platform	Dreamcast video player (playvideo.obj) module data.
+dreamcast:msu	data	platform	Dreamcast mouse cursor surface (IDirectDrawSurface4) in mousemgr.obj.
+dreamcast:msr1	data	platform	Dreamcast mouse cursor rectangle beside msu.
+dreamcast:SpriteSave	data	platform	Dreamcast mouse cursor sprites beside msu.
+dreamcast:XData	data	platform	Dreamcast mouse cursor data beside msu.
+dreamcast:YData	data	platform	Dreamcast mouse cursor data beside msu.
+dreamcast:dsound::ds	data	platform	Dreamcast sound engine.
+dreamcast:dsound::hwnd	data	platform	Dreamcast sound engine.
+dreamcast:wavfile::OpenFile::wfilename	data	platform	Dreamcast sound engine.
+dreamcast:ds_engine::LoadIndex::wfilename	data	platform	Dreamcast sound engine.
+dreamcast:CEOID	typedef	platform	WinCE SDK.
+dreamcast:CEPROPID	typedef	platform	WinCE SDK.
+dreamcast:PCEOID	typedef	platform	WinCE SDK.
+dreamcast:KEY_STATE	typedef	platform	WinCE SDK.
+dreamcast:KEY_STATE_FLAGS	typedef	platform	WinCE SDK.
+dreamcast:HPROCESS	typedef	platform	WinCE SDK.
+dreamcast:PFNVOID	typedef	platform	WinCE SDK.
+dreamcast:MYPROC	typedef	platform	WinCE SDK.
+dreamcast:LPCHAR	typedef	platform	WinCE SDK.
+dreamcast:INTRNCVT_STATUS	typedef	platform	WinCE CRT.
+dreamcast:TRACKER_CALLBACK	typedef	platform	WinCE SDK.
+dreamcast:PEXCEPTION_ROUTINE	typedef	platform	WinCE SDK.
+dreamcast:EXCEPTION_ROUTINE	typedef	platform	WinCE SDK.
+dreamcast:INT16	typedef	platform	WinCE SDK.
+dreamcast:UINT16	typedef	platform	WinCE SDK.
+dreamcast:UINT8	typedef	platform	WinCE SDK.
+dreamcast:BINKSNDOFF	typedef	platform	Bink SDK.
+dreamcast:BINKSNDRESET	typedef	platform	Bink SDK.
+dreamcast:ds_engine	class	platform	Dreamcast sound engine.
+dreamcast:inManager	data	platform	Dreamcast module flag (csprite.obj, adventuremapwindow.obj) of the console sprite cache and modal menus.

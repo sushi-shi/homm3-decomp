@@ -247,3 +247,87 @@ Mac RTTI spellings absent from the source (passed to the naming lane):
 `t_custom_campaign_window`, `t_net_file`, `CMPInputDlg1`, `CAdvancedOption`
 and `type_map_creation_bar`.
 
+
+## Unused Dreamcast symbols resolved (lane NS, 2026-12-05)
+
+The question was which Dreamcast game symbols the source does not use. The
+answer by kind:
+
+- **Procedures** (128): every one already had a reviewed row in
+  `config/source/dc_only.tsv`, with its retail reason: platform code (the
+  controller menus, VMU, `ds_engine`, the translated 640x480 viewport) or an
+  interface Complete replaced (`army::FreeResources` became TResourceHandle
+  members, the seer dialogs became the quest vtable, `ReadFromSpriteResource`
+  went with the global sprite file). The census now reads those rows as
+  `recorded`.
+- **Methods without a procedure** (~100): Dreamcast emits a body for every
+  method it calls; 3125 of the 3200 used methods have one. So a field-list
+  method with no procedure was declared and never called. These are now
+  declared at their field-list places, using Dreamcast's types. Bodies are
+  written only where a native body or the header layout evidences them:
+  - Loki bodies: `LODFile::deleteItem`, `CSpriteFrame::DrawCombatHero`,
+    `Bitmap16Bit::GetDataSize`/`GetImageSize`, `CSprite::GetSequence`.
+  - The free lines in the five-line header spacing: the `type_spellvalue`
+    accessors.
+  - Setters that store the field of their own name.
+  None has a caller in any image. `Bitmap8Bit` is left to lane VR.
+- **Mac RTTI**: the 319 class names Complete's Mac vtables keep are a census
+  source (`docs/reference/mac-rtti-classes.tsv`). 18 of our classes are
+  renamed to them: the campaign `t_start_*_bonus` family and its option
+  classes, `t_campaign_type_window`, `t_custom_campaign_window`,
+  `type_map_creation_bar`, `CAdvancedOption`, `t_net_file`. `CMPInputDlg1`
+  is open: its Mac destructor 0x21b704 follows `TMultiPlayerWindow::OnHost`,
+  and no source class matches it yet.
+- **Data**: the `Initialize*Traits` string owners take Dreamcast's
+  local-static names (`aNameAutoStrs`, `aAbbNameAutoStrs`, `aDescAutoStrs`,
+  `aPluralAutoStrs`, `special_ability_strings`, `pAutoTextBuf`). The
+  census had a bug that counted static data members such as
+  `CSpriteFrame::div2mask` and `ResourceManager::RedBits` as unused; that
+  is fixed.
+- **Recorded** (`docs/reference/dreamcast-unused.tsv`): Dreamcast-only
+  members, data and typedefs (WinCE/Bink SDK), and the retired seer and
+  fixed-table campaign records. A recorded class covers its members.
+
+Counts before and after (unused / recorded; `homm3.analysis.native_census`):
+
+| source | kind | unused before | unused after | recorded before | recorded after |
+|---|---|---:|---:|---:|---:|
+| dreamcast | class | 18 | 10 | 0 | 11 |
+| dreamcast | data | 42 | 3 | 6 | 13 |
+| dreamcast | enum | 5 | 4 | 0 | 1 |
+| dreamcast | enumerator | 225 | 223 | 0 | 3 |
+| dreamcast | member | 174 | 97 | 13 | 113 |
+| dreamcast | method | 204 | 8 | 1 | 209 |
+| dreamcast | module | 1 | 1 | 0 | 0 |
+| dreamcast | procedure | 128 | 0 | 0 | 237 |
+| dreamcast | typedef | 27 | 9 | 0 | 18 |
+| loki | data | 23 | 23 | 0 | 0 |
+| loki | procedure | 552 | 547 | 3 | 3 |
+| mac | class | - | 1 | - | 0 |
+
+Still open after lane NS:
+- The 8 remaining methods: Bitmap8Bit's six (lane VR), plus the CMapChangeMsg
+  and SMapChange constructors, whose classes are absent.
+- Enumerators: about 180 of the 223 are the per-window widget-id enums
+  (lane EL). The rest are `widget::ETypes`/`EQualifiers`,
+  `button::TButtonStates`, `eRS_Messages`, `CR_VAR` and a few unnamed
+  enums.
+- Members, about 97:
+  - ExtraInfoUnion's union members and their bitfield structs (MapIdInfo,
+    EventInfo, BlackBoxInfo, CustomMapArtifactInfo,
+    CustomSpellScrollInfo).
+  - Respellings that are still to do: TreasureInfo `is_artifact`/
+    `gold_amount`, ScholarInfo `award_type`/`primary_skill`/
+    `secondary_skill`, ShrineInfo/TombInfo `visited_bits`,
+    `game::TRumour::RumourText` (ours `m_text`).
+  - The unverified TSingleSelectionWindow/advManager/inputManager/
+    heroWindowManager fields, and `combatManager::TObstacleInfo`.
+- Data: `legal_cells` (ours `g_shipyardOffsets`) and `primary_loc` (ours
+  `g_heroStatCoords`). Each is a file static in our source and a local
+  static in Dreamcast. Herodefs' `aNameAutoStrs` x3 and `aDescAutoStrs`
+  are also still to do: the three same-named teardowns in one TU need the
+  STATIC_DTOR ordinal binding checked first.
+- Typedefs still to restore: `army_array`, `TCustomHeroPool`, `sbyte`,
+  `TTime`, `TCustomCampaignMapTraits`, `TGeneralRLEOffset`,
+  `TTilesetRLEOffset`, `TAdvObjRLEOffset`, `TObjectHeightMap`.
+- Loki: 547 procedures, not started.
