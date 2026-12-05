@@ -454,7 +454,7 @@ LOC(643, 183)
 void game::calculate_production()
 {
     // Dreamcast's local statics, in its order.
-    DATA(0x00677978) static int mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
+    DATA(0x00677978) static long mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
     DATA(0x00677998) static double handicap[3] = { 0.0, 0.15, 0.3 };
     long playerId;
     long i;
@@ -1483,6 +1483,7 @@ int game::SaveHeroPool(TAbstractFile* outfile)
 {
     // Complete's 156-entry loop uses an unsigned bound (`jb`) in its
     // expansion inside game::Save; the older Dreamcast roster had 128 heroes.
+    // Dreamcast types x int; Complete's Save bytes need it unsigned.
     for (unsigned int x = 0; x < kNumHeroes; ++x) {
         int err = heroPool[x].save(outfile);
         if (err < 0)
@@ -1731,7 +1732,7 @@ int game::MineTypesOwned(int iWhichPlayer, int iMineType)
 {
     int count = 0;
 
-    for (unsigned i = 0; i < minePool.size(); i++) {
+    for (int i = 0; i < minePool.size(); i++) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == iMineType)
             count++;
     }
@@ -1848,7 +1849,7 @@ MAC_ADDRESS(0x0cdfcc, 0xa4)
 LOC(2089, 15)
 int game::get_new_boat_id()
 {
-    unsigned int i;
+    int i;
     for (i = 0; i < boatPool.size(); i++) {
         if (!boatPool[i].allocated)
             return i;
@@ -2123,7 +2124,7 @@ MAC_ADDRESS(0x0ceb24, 0x5c)
 LOC(2373, 14)
 int game::GetTownId(int x, int y, int z)
 {
-    for (unsigned i = 0; i < townPool.size(); i++) {
+    for (int i = 0; i < townPool.size(); i++) {
         if (townPool[i].mapX == x && townPool[i].mapY == y && townPool[i].mapZ == z)
             return i;
     }
@@ -2164,7 +2165,7 @@ MAC_ADDRESS(0x0cebdc, 0x5c)
 LOC(2419, 12)
 int game::GetGeneratorId(int x, int y, int z)
 {
-    for (unsigned i = 0; i < generatorPool.size(); i++) {
+    for (int i = 0; i < generatorPool.size(); i++) {
         if (generatorPool[i].mapX == x && generatorPool[i].mapY == y &&
             generatorPool[i].mapZ == z)
             return i;
@@ -3402,7 +3403,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         TGzFile infile(
             buf, DATA_COMPGEN(0x00677d6c, gzReadMode, "rb"));
 
-        int i;
+        long i;
         for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
             two_way_liths[i].clear();
             lith_exits[i].clear();
@@ -6052,6 +6053,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 
     m_placeholders.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        // Dreamcast types both counts int; Complete's Read bytes need them unsigned.
         unsigned int count = readLittleEndianValue<unsigned int>(infile);
         while (count--)
             m_placeholders.push_back(
@@ -7630,7 +7632,7 @@ void game::PerMonth()
 {
     // Dreamcast's local static (const char[12]): the Complete-roster
     // creature ids an ordinary creature month rolls.
-    DATA(0x0063e678) static const char giMonType[12] = {
+    DATA(0x0063e678) static const signed char giMonType[12] = {
         eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
         eCreatureGremlin, eCreatureHobgoblin, eCreatureGog,
         eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
@@ -8635,7 +8637,7 @@ void game::ProcessOnMapHeroes()
 {
     HeroExtra* heroExtra;
     hero* currHero;
-    int i;
+    long i;
     NewmapCell* townCell;
     type_point townLoc;
 
@@ -9525,7 +9527,7 @@ LOC(11170, 11)
 int game::GetBoatsBuilt()
 {
     int count = 0;
-    for (unsigned int i = 0; i < boatPool.size(); i++) {
+    for (int i = 0; i < boatPool.size(); i++) {
         if (boatPool[i].allocated)
             count++;
     }
@@ -9909,7 +9911,7 @@ void game::CheckForTimeEvent()
 {
     int iDay = get_current_turn();
 
-    for (unsigned int i = 0; i < worldMap.TimedEventList.size(); ++i) {
+    for (int i = 0; i < worldMap.TimedEventList.size(); ++i) {
         TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
         if (!(IsHuman(giCurPlayer)
                   ? thisEvent->m_applyToHuman
@@ -9937,7 +9939,7 @@ void game::CheckForTownEvent()
 {
     int iDay = get_current_turn();
 
-    for (unsigned int i = 0; i < worldMap.TownEventList.size(); ++i) {
+    for (int i = 0; i < worldMap.TownEventList.size(); ++i) {
         const TTownEvent& thisEvent = worldMap.TownEventList[i];
         if (!(IsHuman(giCurPlayer)
                   ? thisEvent.m_applyToHuman
