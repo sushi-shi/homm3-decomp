@@ -443,7 +443,8 @@ Scratch and tools: `build/imports-im` (ignored; NOTES.md there).
   (imports-pull 398/398 and 444/444); the whole IAT difference is the
   dropped imports (Rich 1/0: h3ccmped 504 against 490, h3maped 526 against
   514). The search over every run (small DLLs capped at
-  1 to 3) finds one solution per editor so far: h3ccmped pass-2 KERNEL32
+  1 to 3) finds exactly one solution per editor (complete searches,
+  10,062,410 vectors for h3maped, 30,421,442 for h3ccmped): h3ccmped pass-2 KERNEL32
   **+3** and pass-2 GDI32 **+11**, h3maped **+2** and **+10**, every pass-1
   run unchanged. The editors' dropped imports are all imports of library
   members pulled in pass 1 (Victor's, and h3ccmped's extra LIBCMT member's
@@ -481,8 +482,32 @@ retail -1 in each (h3maped 284 of 285, h3ccmped 153 of 154). The member
 runs no initializer, and neither retail editor has an unmatched one
 (`initializers` 0 before and after). Nothing references `Bitmap8Bit`
 (Loki compiles it unreferenced), so a Libraries `bitmap8` would not load;
-the second object is open (see `build/imports-im2/NOTES.md` for the
-candidates examined).
+the second object is open: Loki's file list names no other Windows
+source we lack (all its files map to units except `Bitmap8.cpp` and the
+Linux `cppbridge.cpp`).
+
+What remains per tool id after it (retail minus candidate):
+
+| tool id | game | h3maped | h3ccmped | leads |
+| --- | ---: | ---: | ---: | --- |
+| 0/0 (Victor) | 7 | 7 | 7 | Victor members only dropped code reached ([victor-library](../vc6/victor-library.md)) |
+| 1/0 (short imports) | 35 | 12 | 14 | the runs above |
+| 10/8168 (LIBCMT C) | 2 | 0 | 1 | game: members of the dropped Victor or game code (pass 2); h3ccmped: one member whose one KERNEL32 import h3ccmped does not otherwise name (single-import candidates include `_getpid`, `_mkdir`, `_chmod`, `_rmdir`, `_strdate`, `_strtime`, `_getdrives`, `_beep`/`_sleep`) |
+| 11/8447 (C++) | 0 | 1 | 1 | open |
+| 12/7291 (OLDNAMES) | 0 | 1 | 1 | see below |
+
+OLDNAMES: each editor loads one alias member (`_stricmp`, from three
+Libraries members) where retail loads two, and LIBCMT does not grow in
+h3maped, so the second alias names a CRT function both editors already
+link. The only alias targets the editors' own objects call by their
+underscore names are `MapEditor.obj`'s and `CampaignEditor.obj`'s
+`_strdup` (`_tcsdup` in each `InitInstance`, three calls each): one of
+them spelled `strdup` would load the alias in both images without
+changing a byte. Nothing native spells those calls (Loki's InitInstance is
+GTK code), so this stays a lead. The other aliases whose targets both
+editors load (`strcmpi`, `strnicmp`, `strrev`, `getcwd`, `itoa`, `open`,
+`read`, `write`, `close`, `lseek`) would need a call the editors' objects
+do not make.
 
 ## Fold survivors
 

@@ -454,3 +454,78 @@ belongs to MFC's `CDC::GetLayout` and `SetLayout`. Its
 `CreateDIBSection` name is part of the import table. These images do not
 identify a Victor lookup by name versus ordinal, or a particular
 function or archive member containing the lookups.
+
+## Members, their imports and the seven missing members (2026-12-05)
+
+Per member, the functions each image keeps and what they import (the
+editors' copies are the same bytes and name the same imports). The DIB
+mode and the two GDI entry points are the commons `g_victorUseDibSection`,
+`g_victorCreateDibSection` and `g_victorSetDibColorTable`; nothing linked
+writes them.
+
+| member (unit) | functions kept | KERNEL32 | USER32 | GDI32 | LIBCMT |
+| --- | --- | --- | --- | --- | --- |
+| `victor` | `allocimage`, `freeimage`, the allocation worker, palette upload, two validators, grey palette, minimum dimensions, `victorReleaseNothing`; the cleanup table | GlobalAlloc, GlobalLock, GlobalHandle, GlobalUnlock, GlobalFree, IsBadReadPtr | GetDesktopWindow, GetDC, ReleaseDC | DeleteObject, CreateCompatibleDC, SelectObject, DeleteDC (CreateDIBSection and SetDIBColorTable through the commons) | |
+| `victor_flip` | `flipimage` | | | | calloc, free |
+| `victor_loadpcx` | `loadpcx` | OpenFile, _llseek, _lread, _lclose | | | malloc, free |
+| `victor_pcxinfo` | `pcxinfo`, the palette reader | OpenFile, _llseek, _lread, _lclose | | | calloc, free |
+| `victor_pcx_kernels` | RLE decoder, plane unpacker, RGB-planes converter | | | | |
+| `victor_jpeg`, `victor_tiff`, `victor_tga` | lock cleanups 0, 1, 2 (and their tables) | DeleteCriticalSection | | | |
+| `victor_lock3`..`victor_lock7` | lock cleanups 3..7 | DeleteCriticalSection | | | |
+| `victor_bits` | bit insert and extract | | | | |
+
+Correspondence with the library's own modules. Victor's public API is
+grouped by task, one entry point per file format and operation:
+image buffers (`allocimage`, `freeimage`, `copyimage`, `zeroimage`,
+DIB/DDB conversion), per-format readers, writers and info calls
+(`loadpcx`, `savepcx`, `pcxinfo`, and the same triple for BMP, GIF, TIFF,
+TGA and JPEG), geometry (`flipimage`, `mirrorimage`, rotations, resizing)
+and colour reduction (palette matching, dithering). The six names
+Dreamcast's stubs give (`pcxinfo`, `allocimage`, `loadpcx`, `freeimage`,
+`flipimage`, `savepcx`; dc 0x80148..0x8015c, called by `Bitmap8Bit`) are
+all PCX or buffer calls. Read against that API, our members stand for:
+the buffer-management module (`victor`: allocation, release, validation,
+palette, the cleanup table of every locked module); the geometry module
+holding `flipimage` (`victor_flip`, with the bit helpers `victor_bits` it
+calls); the PCX reader and the PCX info call as two members (the member
+boundaries above); the PCX assembly kernels; and eight modules that keep
+nothing but a lock, three of them with the JPEG, TIFF and TGA tables.
+None of the real object names survives. `loadpcx` and `pcxinfo` being
+separate members makes a separate `savepcx` member the likely shape, but
+the image cannot tell a dropped `savepcx` in a linked member from one in a
+missing member.
+
+What the missing Victor code supplies. Rich 0/0 is retail +7 in all three
+images, presumably the same seven members in each. The imports of everything only
+dropped code reached (the seven members and the dropped functions of the
+fourteen) are counted in Rich 1/0 and fixed per run by the IAT
+(docs/reference/link-layout.md, "Where the dropped imports were loaded"):
+
+| image | pass 2 KERNEL32 | pass 2 USER32 | pass 2 GDI32 | of which not Victor |
+| --- | ---: | ---: | ---: | --- |
+| game | +9 or +11 | new run of 2 | +21 or +19 | LIBCMT's two extra members (10/8168 +2) share the KERNEL32 count |
+| h3maped | +2 | 0 | +10 | none (10/8168 equal) |
+| h3ccmped | +3 | 0 | +11 | one KERNEL32 import: its extra LIBCMT member (10/8168 +1) |
+
+An import already loaded by an earlier member is not counted again, so the
+counts differ by what each image's own objects already import. They bound
+the dropped Victor import set S:
+
+- GDI32: the game's objects import 6 GDI32 functions, the map editor's 66,
+  the campaign editor's 56 (all of the campaign editor's are the map
+  editor's). S holds at least 21 (or 19) GDI32 functions, at least 11 (or
+  9) of them among the map editor's imports, and exactly one more of the
+  map editor's ten that the campaign editor lacks than of the rest: one of
+  CreatePen, Ellipse, GetPixel, GetRegionData, LineTo, MoveToEx, Polyline,
+  Rectangle, SetROP2, SetTextAlign (GetPixel is the plausible library
+  call).
+- USER32: two functions the game does not import and both editors do (the
+  editors add none); the campaign editor's USER32 set is the map editor's
+  minus 20, so both lie in the campaign editor's.
+- KERNEL32: two (map editor) and two (campaign editor, if its extra
+  LIBCMT member brings the third) not otherwise imported, none of them among the fifteen the map
+  editor imports and the campaign editor does not. GetVersion,
+  LoadLibraryA and GetProcAddress open the game's second KERNEL32 run,
+  ahead of the allocation member's GlobalFree: dropped Victor code loaded
+  them first (the dynamic CreateDIBSection lookup that writes the
+  commons), but they are named imports, not part of these counts.
