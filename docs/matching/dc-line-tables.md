@@ -156,8 +156,8 @@ braced). The row of an `else if` test can print the depth left by the
 scopes just closed rather than its own, so take the body row's depth
 against the chain's first `if`.
 
-Four more row conventions, from the 2026-12-04 save-limit sweep (78 bodies
-read this way):
+Five more row conventions (the first four from the 2026-12-04 save-limit
+sweep, 78 bodies read this way; the fifth from 2026-12-05):
 
 - **A `for` row prints outside its own scope**: the initialiser runs before
   the scope's first address. An inner `for` row one level below an outer
@@ -181,13 +181,22 @@ read this way):
   between them (`hero::GiveResource`, hero.cpp:5148): statement, substatement
   and block, all of zero length. The body's content is not recorded.
 
+- **A statement split across lines gives a row per line**: the line table
+  attributes each instruction to the line of its token, so two rows at one
+  depth are not necessarily two statements. Check the local inventory
+  before naming an intermediate value. `type_obscuring_object::obscure_cell`
+  (hero.cpp:464/465): `GetTown` on 464 and the `occupyingHero` store on 465,
+  with no local recorded, are `gpGame->GetTown(extra_info)` /
+  `->occupyingHero = id;` on two lines (the Mac pair agrees: 28.76% against
+  27.93% with a named town local).
+
 Rows also show statement shape. A guard whose two scopes close before the
 following statements, which then sit at depth 0, is `if (c) return;` and not
 an `if (!c) { ... }` around them (`type_obscuring_object::obscure_cell`,
 hero.cpp:444/445 against 449). A final braced `if` at depth +2 after a
 flag store is the positive form, not a `return` guard
 (`advManager::HideRoute`, advmgr.cpp:10550 -> 10552). Two rows at one braced
-depth are two statements. Retail still decides: Dreamcast's
+depth are two statements unless one statement spans both lines (above). Retail still decides: Dreamcast's
 `if (a) return 1; if (b) return 1; return 0;` tail of
 `TSingleSelectionWindow::CanChooseTown` compiles to 54% under VC6, where
 Complete has the `||` return.

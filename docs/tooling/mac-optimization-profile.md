@@ -28,6 +28,15 @@ them: hero was first calibrated at `-O1` on its leaf functions and patrol
 body, and mapcell at `-O4` on its unrolled 58-iteration class loop, before
 db6df82dc set one shared `-O3` as a working assumption.
 
+Those 58 rows keep their pre-profile peak in the Mac ledger's MAX (and
+HIST), because their source hash did not change; their CUR is the
+profile's value. For them, a CUR "below the banked MAX" is the profile
+change, not a source regression: compare against the banked CUR instead,
+or check `git log -p config/mac/match_baseline.tsv` for a drop at the
+profile commit 3e6aee082 (2026-12-05 review: ExitDialog 100 -> 50,
+GetManaFrame 26.04 -> 15.18, FindAdjacentMonster 28.81 -> 19.75,
+ProcessSelect 87.50 -> 85.07 are all such rows).
+
 Source decisions that a Mac comparison supports hold only under the unit's
 own level. Under the old `-O3`, hero::GetMobility looked better with the
 masked flag (50 against 16); at hero's `-O1` the original

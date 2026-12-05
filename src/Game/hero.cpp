@@ -626,8 +626,11 @@ bool type_obscuring_object::load(void* infile)
 // Dreamcast hero.cpp:449 calls get_location and game::get_cell. 444/445 are
 // the unbraced `if (valid) return;` guard (scope depth 1 -> 2, both closed
 // before 449, whose statements sit at depth 0), and 459 -> 464/465 a braced
-// town update in two statements (depth 1 -> 3: GetTown on 464, the store on
-// 465).
+// town update (depth 1 -> 3) with GetTown's row on 464 and the store's on 465.
+// That is one statement written over two lines: a line table attributes each
+// instruction to its token's line, and Dreamcast records no local for this
+// function. Mac 28.76% with it (27.93% with a named town local); Windows is
+// unchanged.
 VA(0x004d75d0, 0x10A)
 DC_ADDRESS(0x0cac58, 0xa4)
 MAC_ADDRESS(0x0f2474, 0x170)
@@ -647,8 +650,8 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
     cell->extraInfo = id;
 
     if (type == TOWN && was_trigger) {
-        town* obscured_town = gpGame->GetTown(extra_info);
-        obscured_town->occupyingHero = id;
+        gpGame->GetTown(extra_info)
+            ->occupyingHero = id;
     }
 }
 
