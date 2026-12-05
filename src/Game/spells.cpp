@@ -900,22 +900,22 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         // DC 726/727 and 731/732 assign castY inside each side's arm;
         // retail cross-jumps the two copies.
         if (currControl == 0) {
-            castX = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].m_castX - 43;
-            castY = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].m_castY - 19;
+            castX = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].castX - 43;
+            castY = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].castY - 19;
         } else {
             castX = cmbtHero[1]->GetWidth()
-                - g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].m_castX + 693;
-            castY = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].m_castY - 19;
+                - sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].castX + 693;
+            castY = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].castY - 19;
         }
 
         cmbtHeroFrameType[currControl] = chs_cast;
         for (int frame = 0;
-             frame < g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].m_castFrame; frame++) {
+             frame < sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].castFrame; frame++) {
             cmbtHeroFrameIndex[currControl] = frame;
             DrawFrame(true, false, false, 100, true, true);
         }
@@ -1780,8 +1780,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // update in this order.
     if (!isMonsterSpell || isMonsterSpell == SPELL_CASTER_ARTIFACT) {
         int nframes = cmbtHero[currControl]->GetNumFrames(4);
-        for (int frame = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].m_castFrame;
+        for (int frame = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].castFrame;
              frame < nframes; ++frame) {
             cmbtHeroFrameIndex[currControl] = frame;
             DrawFrame(true, false, false, 100, true, true);

@@ -81,7 +81,7 @@ DATA(0x0063bd00) const unsigned char wallCell[11] = { 12, 29, 45, 62, 78, 96, 11
 // DC combatManager::leftCell contains the same eleven left-edge hex indices.
 DATA(0x0063bd0c) const unsigned char combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
 DATA(0x0063bd18) const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
-DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] = {
+DATA(0x0063bd40) const combatManager::SCmbtHero combatManager::sCmbtHero[kNumTownTypes][2] = {
     { { "CH00.DEF", 92, 67, 5 }, { "CH01.DEF", 94, 54, 5 } },
     { { "CH02.DEF", 102, 62, 5 }, { "CH03.DEF", 102, 62, 5 } },
     { { "CH05.DEF", 100, 59, 5 }, { "CH04.DEF", 98, 52, 5 } },
@@ -733,9 +733,9 @@ void combatManager::LoadIcons()
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
             cmbtHero[side] = ResourceManager::GetSprite(
-                g_combatHeroSprites[
+                sCmbtHero[
                     akHeroClassTraits[Heroes[side]->hero_class].m_townType][
-                    akHeroTraits[Heroes[side]->id].m_sex].m_defName);
+                    akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == 0
                 ? DATA_COMPGEN(0x0066ff04, leftFlagSpriteName, "CmFlagL.def")
                 : DATA_COMPGEN(0x0066fef8, rightFlagSpriteName, "CmFlagR.def"));
@@ -2224,7 +2224,7 @@ void combatManager::SetupAndLoadObstacles()
     // Dreamcast's local static, walked as a pointer to its end (0x63d3e8).
     DATA(0x0063d368) static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
-    m_largeObstacleId = -1;
+    iElevationOverlay = -1;
     if (IsSurrounded)
         return;
 
@@ -2378,7 +2378,7 @@ int combatManager::PlaceLargeObstacle(unsigned terrainMask,
                 cell[*hex].attributes |= hexcell::IS_BLOCKED;
                 ++count;
             }
-            m_largeObstacleId = obstacleId;
+            iElevationOverlay = obstacleId;
             return count;
         }
     }

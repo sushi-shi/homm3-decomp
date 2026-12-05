@@ -36,7 +36,6 @@ g_innerMoatHexes	proven	?moat2Cell@combatManager@@2QBEB
 g_castleWallColumns	only-count-differs	
 g_firstColumnHexes	proven	combatManager::leftCell
 g_moatDamage	no-compatible-dc-ref		Complete 0x63bd18 (const int[9]) is referenced by 0x421590 combatManager::markMoat, 0x466290 combatManager::SetupAndLoadObstacles. Per-faction moat damage in the Complete combat-manager table. No matching named data reference in searchArray::FindCombatPath (DC 0xa0b18).
-g_combatHeroSprites	no-compatible-dc-ref		Complete 0x63bd40 (const TCombatHeroSprite[9][2]) is referenced by 0x463370 combatManager::LoadIcons, 0x59fe30 combatManager::CastSpell. Faction and gender select the combat hero sprite descriptor. No matching named data reference in combatManager::LoadIcons (DC 0x5ddc0).
 g_combatDeployHexes	proven	initial_positions
 g_combatDeploySurroundedHexes	proven	surrounded_positions
 g_combatDeploySpreadSlots	proven	spread_rows

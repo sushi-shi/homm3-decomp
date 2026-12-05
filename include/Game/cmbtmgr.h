@@ -251,23 +251,6 @@ enum ECombatGateHex {
     COMBAT_HEX_GATE_MOAT = 0x5f
 };
 
-// The eighteen combat hero animations, indexed [townType][sex]: DC's
-// ?sCmbtHero@combatManager@@0QAY01$$CBUSCmbtHero@1@A is a [][2] table, and
-// the two-dimensional subscript is byte-identical in LoadIcons/CastSpell.
-// Retail .rdata 0x63bd40; LoadIcons' `shl eax, 4` proves the 16-byte
-// stride. CastSpell reads all three trailing dwords as the cast origin
-// and animation length. DC independently types the row combatManager::SCmbtHero
-// {SpriteName, castX, castY, castFrame}; the retail table is 18 rows
-// where the Dreamcast's is 16.
-struct TCombatHeroSprite {
-public:
-    const char* m_defName;
-    int m_castX;
-    int m_castY;
-    int m_castFrame;
-};
-extern const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2];
-
 // Head model from the byte-proven leaves. The battlefield holds two
 // sides of 21 army slots (20 used - ResetHitByCreature clears exactly
 // 20 per side - plus one spare making the 0x6ee8 side stride); the
@@ -405,6 +388,17 @@ public:
     };
 
 private:
+    // The combat hero animations, indexed [townType][sex]: the Dreamcast
+    // table has 16 rows, retail's (.rdata 0x63bd40) 18. LoadIcons' `shl eax,
+    // 4` proves the 16-byte stride; CastSpell reads the three trailing
+    // dwords as the cast origin and animation length.
+    struct SCmbtHero {
+        const char* SpriteName;
+        int castX;
+        int castY;
+        int castFrame;
+    };
+    static const SCmbtHero sCmbtHero[][2];
     static const TObstacleInfo ObstacleInfo[];
     // Dreamcast records all four as private static arrays. Their raw MSVC
     // names (`@@0QBU...`) independently distinguish this declaration from
@@ -672,7 +666,7 @@ public:
     int combatFringe;  // +0x5398
     int iCombatCycleType;  // +0x539c
     // Selected large-obstacle catalogue id, written by PlaceLargeObstacle.
-    int m_largeObstacleId;  // +0x53a0
+    int iElevationOverlay;  // +0x53a0
     // The drawbridge state (TDoorStatus). LowerDoor stores UP, DOWN_1,
     // DOWN through it one frame at a time; RaiseDoor gates on DOWN;
     // HexIsBlocked, should_lower_door and IsInMoat all gate on UP.
@@ -740,7 +734,7 @@ public:
     // The two combat heroes' battlefield animation, indexed by side, in the
     // original Dreamcast spellings (cmbtHero... at +0x53f4 there; retail
     // shifts the run by -0x10). LoadIcons loads cmbtHero from the hero's
-    // g_combatHeroSprites row and cmbtHeroFlag from CmFlagL/CmFlagR.def and
+    // sCmbtHero row and cmbtHeroFlag from CmFlagL/CmFlagR.def and
     // clears the frame pair; DrawFrame and ComputeMaxExtent pass each
     // sprite, frame type and frame index to DrawCombatHero, and
     // CycleCombatScreen advances them. ResetCycleTimers stamps both
