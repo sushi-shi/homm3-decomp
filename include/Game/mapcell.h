@@ -653,10 +653,10 @@ public:
     unsigned char HasCustomTreasure;  // +0x4c
     int ExperienceBonus;  // +0x50
     int ManaBonus;  // +0x54
-    signed char MoraleBonus;  // +0x58
-    signed char LuckBonus;  // +0x59
+    char MoraleBonus;  // +0x58
+    char LuckBonus;  // +0x59
     int ResQty[NUM_RESOURCES];  // +0x5c
-    signed char PrimarySkillBonus[kNumPrimarySkills];  // +0x78
+    char PrimarySkillBonus[kNumPrimarySkills];  // +0x78
     std::vector<SecondarySkillData> SecondarySkills;  // +0x7c
     // CodeView preserves vector<TArtifact> and vector<SpellID>.
     // loadBlackBox widens the serialized identifiers at the read boundary.
@@ -709,7 +709,7 @@ SIZE(TTimedEvent, 0x34);
 // implicit so generated copies do not copy padding bytes.
 class TTownEvent : public TTimedEvent {
 public:
-    signed char TownNum;
+    char TownNum;
     __int64 BuildBuildings;
     unsigned short generatorBonuses[7];
 
