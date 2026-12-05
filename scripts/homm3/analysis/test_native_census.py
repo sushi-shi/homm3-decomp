@@ -95,6 +95,12 @@ class ClassifyTest(unittest.TestCase):
         item = census.Native("dreamcast", "procedure", "", "LoadTownPool", dc_offset=2)
         self.assertEqual(_classify(item), ("respelled", "token", "loadTownPool"))
 
+    def test_anonymous_namespace_is_free(self):
+        item = census.Native("loki", "procedure", "{anonymous}", "DoCommand")
+        self.assertEqual(_classify(item)[:2], ("used", "token"))
+        item = census.Native("loki", "procedure", "{anonymous}", "Missing")
+        self.assertEqual(_classify(item)[0], "unused")
+
     def test_recorded_unless_renamed(self):
         item = census.Native("dreamcast", "data", "", "gOld")
         self.assertEqual(_classify(item, recorded={"gOld": "x.tsv: not renamed: era"})[0],

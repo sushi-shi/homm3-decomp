@@ -57,6 +57,8 @@ PLATFORM_MODULES = re.compile(
 # Compiler-generated, standard-library and toolkit spellings.
 GENERATED = re.compile(r"^(?:\$|_|`|std\b|gtk_|gdk_|g_[a-z]|GTK_|GDK_|G_[A-Z]|xml|html|glade_|"
                        r"on_|SDL_|png_|jpeg_|z_|inflate|deflate)|`|_GLOBAL_|@")
+ANONYMOUS = "{anonymous}"
+
 # Loki demangler residue: template arguments and return types in scope names.
 LOKI_NOISE = re.compile(r"[<>]")
 
@@ -459,7 +461,11 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
         name = name.split("<", 1)[0]
     if item.kind == "data" and "::" in name:
         name = name.rsplit("::", 1)[1]  # a static data member's definition
-    scoped = item.kind in ("member", "method") or (item.kind == "procedure" and bool(item.scope))
+    # A g++ anonymous-namespace procedure is a file-local free function: look
+    # its name up as an unscoped one (our source may give it another linkage
+    # or make it a member of the class Complete moved it into).
+    free_scope = item.scope in ("", ANONYMOUS)
+    scoped = item.kind in ("member", "method") or (item.kind == "procedure" and not free_scope)
     owner = last_component(item.scope).split("<", 1)[0] if scoped else ""
     body = index.body_tokens(owner) if scoped else None
     if body is not None:
