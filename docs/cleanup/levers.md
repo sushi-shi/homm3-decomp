@@ -66,7 +66,7 @@ the current dispositions follow the inventory.
 
 ## Release VERIFYs (lane C2, 2026-12-04)
 
-Three release checks remain. VC6 builds of the complete translation units
+The following release checks remain. VC6 builds of the complete translation units
 measured each removal separately against the current source.
 
 - `game::saveString` requires a live stream for the length write.
@@ -90,6 +90,15 @@ measured each removal separately against the current source.
   retail's call (0 -> 100%); RestoreBackground stays exact and both Mac
   pairs stay 100%. The gap is equally explained by a console `#if` update
   arm and the check repeats the entry guard: flagged for cleanup.
+- `TCampaignBrief::AddBonusIcons` (campaignbrief.cpp, adopted 2026-12-05
+  for 100%): `HOMM3_RELEASE_VERIFY` of the bonus frame and of the
+  difficulty button at the top of the two widget loops, the receivers each
+  loop configures first. They raise the body from 1587 to 1617 IL tuples,
+  inside the 1615..1621 window where the last `push_back`'s `_Destroy`
+  expands as in retail (98.83 -> 100%); the unit's other rows are
+  unchanged. Dreamcast's body is the older `push_back`/`back()` version
+  and the Mac pair has no comparison (TOC literal), so neither places nor
+  refutes the checks: flagged for cleanup.
 - `type_AI_creature_purchaser::do_purchase` now has no release checks.
   Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
   ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body

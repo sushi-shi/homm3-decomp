@@ -263,6 +263,18 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
     }
 }
 
+// The two release checks are the receivers each widget loop configures
+// first: a bonus frame and a difficulty button allocated above. They emit
+// no code; their tuples (15 each) raise the body from 1587 to 1617, inside
+// the 1615..1621 window in which the last push_back's _Destroy is expanded
+// as retail does (98.83 -> 100%). One check alone gives 1602; all
+// three bonus arrays 1632 and three plus the button 1647 overshoot (98.25%).
+// Evidence: retail's inline decisions only. Dreamcast's body
+// (campaignbrief.cpp:584..640, 27 unrecorded lines) is the older
+// push_back/back() version and cannot place or refute a check; Mac
+// 0x064720 is release code and shows none. The cost is not a recovered fact.
+// FLAGGED FOR CLEANUP (accepted for 100%): two HOMM3_RELEASE_VERIFY
+// pointer checks, one at the top of each widget loop.
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)
@@ -301,6 +313,7 @@ void TCampaignBrief::AddBonusIcons()
         iconWidget::ICON_STYLE_PLAIN);
 
     for (i = 0; i < 3; ++i) {
+        HOMM3_RELEASE_VERIFY(m_startBonusBorders[i] != NULL);
         m_startBonusBorders[i]->set_visible(false);
         Widgets.push_back(m_startBonusBorders[i]);
         m_bitmapBonusImages[i]->set_visible(false);
@@ -331,6 +344,7 @@ void TCampaignBrief::AddBonusIcons()
         0, 1, false, 0, 2);
 
     for (i = 0; i < 5; ++i) {
+        HOMM3_RELEASE_VERIFY(m_difficultyButtons[i] != NULL);
         m_difficultyButtons[i]->set_help_text(
             gSingleSelectionHelp[i + 7].Rollover,
             gSingleSelectionHelp[i + 7].RightClick, false);
