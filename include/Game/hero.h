@@ -468,12 +468,14 @@ public:
     armyGroup heroArmy;
     // Before normalization (Dreamcast): SSLevel.
     signed char SSLevel[kNumSecSkills];  // +0xc9
-    // Acquisition-order band, 28 entries at +0xe5, read UNSIGNED
-    // (TakeSS's renumbering sweep compares with `jbe`, not `jle`).
-    // GetNthSS scans it for order iWhich+1 and returns the slot index;
-    // GiveSS writes skillCount+1 into the newly-learned slot and TakeSS
-    // decrements every entry above the vacated one before zeroing it.
-    // Before normalization (Dreamcast): SSOrder.
+    // Acquisition-order band. GetNthSS scans it for order iWhich+1 and
+    // returns the slot index; GiveSS writes skillCount+1 into the
+    // newly-learned slot and TakeSS decrements every entry above the
+    // vacated one before zeroing it.
+    //
+    // 28 entries at +0xe5, read UNSIGNED (TakeSS's renumbering sweep
+    // compares with `jbe`, not `jle`). Before normalization (Dreamcast):
+    // SSOrder.
     unsigned char SSOrder[kNumSecSkills];  // +0xe5
     // Number of secondary skills known. A full DWORD: GiveSS's cap test
     // is `cmp dword [this+0x101],8` and both trio bodies increment /
@@ -734,11 +736,13 @@ public:
     // Map/scenario setup application. Complete moved DC initialize_hero
     // (game.cpp:9912, dc 0xb6c84) to this member, retail 0x4d8b30, ret 4.
     void initialize(const class HeroExtra* setup);
-    // 0x4d9b30, `ret 4` with `this` UNUSED - retail never reads ECX.
     // The hero screen's yes/no prompt for taking a combination artifact
     // apart: it builds `<artifact description>\n\n<general text 734>`
-    // and returns the dialog reply. This Complete-only combination-artifact
-    // prompt has no ViewStat identity; its name is provisional.
+    // and returns the dialog reply.
+    //
+    // 0x4d9b30, `ret 4` with `this` UNUSED - retail never reads ECX.
+    // This Complete-only combination-artifact prompt has no ViewStat
+    // identity; its name is provisional.
     int showDisassembleArtifactDialog(int artifact);
     // 0x4d9cc0, the ASSEMBLE partner of the row above and the same
     // shape: `ret 4`, `this` unused, one artifact id in. It resolves the
