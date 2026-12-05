@@ -1548,9 +1548,8 @@ public:
     // through: play the spell's own sprite effect over the centre hex,
     // collect the stacks the area covers, roll each one separately and
     // damage the ones that take it. The DC prototype (spells.cpp:3324)
-    // supplies the four parameter names; `mastery` is spelled long here
-    // for the reason mark_area_effect's is.
-    void AreaEffect(int targetCell, SpellID spellType, long mastery,
+    // supplies the four parameter names.
+    void AreaEffect(int targetCell, SpellID spellType, TSkillMastery mastery,
                     int power);  // 0x5a4970
     // 0x5a4bc0, the field-wide burn. The DC prototype (spells.cpp:3389)
     // supplies both parameter names; `level` is what indexes the spell's
@@ -1623,7 +1622,7 @@ private:
                                    long hex);  // 0x5a2880
 
 public:
-    void mark_berserk_area_effect(long hex, long mastery,
+    void mark_berserk_area_effect(long hex, TSkillMastery mastery,
                                   std::vector<long>& hexes);  // 0x5a4430
     static long get_distance(tagPOINT start, tagPOINT stop);
     // The integer-hex overload belongs to cmbtmgr.cpp (retail 0x469670).
@@ -1800,12 +1799,12 @@ public:
     DC_ADDRESS(0x027f28, 0xc)
     DC_LOC(1494, 2)
     bool is_in_second_phase() const { return in_second_phase; }
-    void mark_area_effect(SpellID spell, long hex, long mastery,
+    void mark_area_effect(SpellID spell, long hex, TSkillMastery mastery,
                           army_array& targets);
     void mark_area_effect(long target_hex, long radius,
                               unsigned char include_center,
                               army_array& result);
-    void mark_berserk_area_effect(long hex, long mastery,
+    void mark_berserk_area_effect(long hex, TSkillMastery mastery,
                                   army_array& targets);
     void SetupCombat(type_point point, hero* leftHero,
                      armyGroup* leftArmyGroup, long right_player,

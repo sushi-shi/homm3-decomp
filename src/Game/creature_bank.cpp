@@ -150,19 +150,19 @@ bool initialize_creature_bank_traits()
 DC_ADDRESS(0x071218, 0xb8)
 MAC_ADDRESS(0x089704, 0x9c)
 DC_LOC(146, 16)
-static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
+static void split_slot(armyGroup& currentArmyGroup, long slot, long groups)
 {
     long freeSlot = slot;
     long groupsLeft = groups;
     for (; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
-               && currentArmyGroup->armies[freeSlot] != eCreatureNone)
+               && currentArmyGroup.armies[freeSlot] != eCreatureNone)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;
-        long amount = currentArmyGroup->numTroops[slot] / groupsLeft;
-        currentArmyGroup->numTroops[slot] -= amount;
-        currentArmyGroup->Add(currentArmyGroup->armies[slot], amount, freeSlot);
+        long amount = currentArmyGroup.numTroops[slot] / groupsLeft;
+        currentArmyGroup.numTroops[slot] -= amount;
+        currentArmyGroup.Add(currentArmyGroup.armies[slot], amount, freeSlot);
     }
 }
 
@@ -214,17 +214,17 @@ void initialize_creature_bank(type_creature_bank& bank,
     long slot = 0;
     switch (bank.guards.GetNumArmies()) {
     case CREATURE_BANK_GUARDS_ONE_STACK:
-        split_slot(&bank.guards, 0, 5);
+        split_slot(bank.guards, 0, 5);
         slot = 2;
         break;
     case CREATURE_BANK_GUARDS_TWO_STACKS:
-        split_slot(&bank.guards, 1, 2);
-        split_slot(&bank.guards, 0, 3);
+        split_slot(bank.guards, 1, 2);
+        split_slot(bank.guards, 0, 3);
         slot = 3;
         break;
     case CREATURE_BANK_GUARDS_THREE_STACKS:
-        split_slot(&bank.guards, 1, 2);
-        split_slot(&bank.guards, 0, 2);
+        split_slot(bank.guards, 1, 2);
+        split_slot(bank.guards, 0, 2);
         slot = 0;
         break;
     }

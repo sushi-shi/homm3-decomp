@@ -2688,7 +2688,7 @@ VA(0x005a4430, 0x2B8)
 DC_ADDRESS(0x1537d8, 0xac)
 MAC_ADDRESS(0x194e48, 0x184)
 DC_LOC(3185, 21)
-void combatManager::mark_berserk_area_effect(long hex, long mastery,
+void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
                                              std::vector<long>& hexes)
 {
     // The spell's own rule - none and Basic reach only the target hex,
@@ -2763,7 +2763,7 @@ VA(0x005a4810, 0x10F)
 DC_ADDRESS(0x1539fc, 0xee)
 MAC_ADDRESS(0x195238, 0x188)
 DC_LOC(3265, 33)
-void combatManager::mark_berserk_area_effect(long hex, long mastery,
+void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
                                              army_array& targets)
 {
     std::vector<long> hexes;
@@ -2789,7 +2789,7 @@ VA(0x005a4920, 0x42)
 DC_ADDRESS(0x153aec, 0x72)
 MAC_ADDRESS(0x1953c0, 0x64)
 DC_LOC(3303, 13)
-void combatManager::mark_area_effect(SpellID spell, long hex, long mastery,
+void combatManager::mark_area_effect(SpellID spell, long hex, TSkillMastery mastery,
                                      army_array& targets)
 {
     if (spell == eSpellBerserk) {
@@ -2833,7 +2833,7 @@ DC_ADDRESS(0x153b60, 0x1cc)
 MAC_ADDRESS(0x195424, 0x21c)  // order-map+arity
 DC_LOC(3324, 56)
 void combatManager::AreaEffect(int targetCell, SpellID spellType,
-                               long mastery, int power)
+                               TSkillMastery mastery, int power)
 {
     hero* castingHero;
     unsigned char multipleTargets;
