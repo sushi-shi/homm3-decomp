@@ -116,6 +116,14 @@ class ClassifyTest(unittest.TestCase):
         item = census.Native("dreamcast", "procedure", "", "deflate", module="deflate.obj")
         self.assertEqual(_classify(item)[0], "platform")
 
+    def test_private_underscore_names_are_not_generated(self):
+        # Loki's own private spellings (_m_x, _readMap) are leads, not toolkit.
+        item = census.Native("loki", "procedure", "TMapDoc", "_readMap")
+        self.assertEqual(_classify(item)[0], "unused")
+        for name in ("__builtin_new", "_GLOBAL_.I.x", "_fini"):
+            item = census.Native("loki", "procedure", "", name)
+            self.assertEqual(_classify(item)[0], "platform")
+
     def test_enumerator_used(self):
         item = census.Native("dreamcast", "enumerator", "TTownType", "eTownCastle")
         self.assertEqual(_classify(item)[0], "used")

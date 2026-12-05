@@ -55,7 +55,7 @@ PLATFORM_MODULES = re.compile(
     r"inflate|inftrees|infutil|trees|uncompr|zutil|bink|smack|mss|crt0dat|onexit|"
     r"pegwmain|.*\.dll$)", re.I)
 # Compiler-generated, standard-library and toolkit spellings.
-GENERATED = re.compile(r"^(?:\$|_|`|std\b|gtk_|gdk_|g_[a-z]|GTK_|GDK_|G_[A-Z]|xml|html|glade_|"
+GENERATED = re.compile(r"^(?:\$|__|_[A-Z]|_init$|_fini$|`|std\b|gtk_|gdk_|g_[a-z]|GTK_|GDK_|G_[A-Z]|xml|html|glade_|"
                        r"on_|SDL_|png_|jpeg_|z_|inflate|deflate)|`|_GLOBAL_|@")
 ANONYMOUS = "{anonymous}"
 
