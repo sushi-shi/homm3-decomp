@@ -440,7 +440,7 @@ g_victorTiffHeader	no-native-counterpart		Windows 0x68d650. The little-endian II
 g_victorTiffCodecOptions	no-native-counterpart		Windows 0x68d658. Four sentinel-terminated lists map TIFF compression tags to option numbers. The 32 bytes before them and 80 following bytes have no surviving reader.
 g_victorTgaSignature	no-native-counterpart		Windows 0x68d740. The 18-byte null-terminated TRUEVISION-XFILE. string is the TGA footer signature.
 g_victorSoftwareName	no-native-counterpart		Windows 0x68d754. The pointer references the Victor Image literal immediately after it in the TGA member.
-g_victorUnidentifiedBytes	no-native-counterpart		Windows 0x68d768. Eight bytes 00 02 00 00 02 01 00 00 precede the low-bit mask table. No linked reader identifies their use or type.
+g_victorBmpRowFactors	no-native-counterpart		Windows 0x68d768. The BMP reader's extra buffer rows per pixel layout (repfiles98 0x41e274, read by the pixel reader 0x408f1c).
 g_victorLowBitMasks	no-native-counterpart		Windows 0x68d770. The nine byte masks equal (1 << n) - 1 for n from 0 through 8.
 g_goSoloTest	proven	?gbGoSoloTest@@3_NA
 g_goSolo	proven	?gbGoSolo@@3_NA

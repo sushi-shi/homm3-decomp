@@ -115,13 +115,9 @@ void __stdcall victorClearBits(unsigned char* destination, int offset, int count
     *destination = (*destination & ~mask) | saved;
 }
 
-// Victor .data behind the TGA member's "Victor Image" literal: eight bytes
-// whose role is unknown (copied from retail 0x68d768), then the low-bit
-// masks. Nothing linked reads either. The masks are the bits module's own
+// Victor .data behind the BMP member's row factors: the low-bit masks
 // (repfiles98 keeps them behind the leading and trailing masks and its
-// set-bit-range helper 0x406198 reads them); the eight bytes stay with them
-// (an inferred choice: docs/reference/link-layout.md, "Inferred choices").
-DATA(0x0068d768) unsigned char g_victorUnidentifiedBytes[8] = { 0, 2, 0, 0, 2, 1, 0, 0 };
+// set-bit-range helper 0x406198 reads them). Nothing linked reads them.
 // Low-bit masks (1 << n) - 1 for n = 0..8.
 DATA(0x0068d770) unsigned char g_victorLowBitMasks[9] = {
     0, 1, 3, 7, 15, 31, 63, 127, 255

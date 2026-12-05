@@ -348,7 +348,7 @@ each of the three Windows images after resolving pointers. The TIFF tag
 values are documented in the [LibTIFF tag reference](https://libtiff.gitlab.io/libtiff/api/group__libtiff__public__tiff__tags.html).
 
 The 120-byte PCX member data at 0x68d2d8, parts of the TIFF writer defaults
-at 0x68d628 and the eight bytes at 0x68d768 still have no surviving caller
+at 0x68d628 and (until lane VR3) the eight bytes at 0x68d768 still have no surviving caller
 to establish their roles. Each of these three ranges and the 232-byte TIFF
 range occurs once in each of 20 historical Windows map and campaign editors
 (RoE, AB, SoD and localized releases). Disassembly shows no direct code
@@ -406,8 +406,8 @@ The order, by section:
 | `victor_jpeg` (lock 4) | 0x6046a0 | 0x643e78 | 0x68d350 JFIF pointer, EOI, "JFIF" | 0x6aafe8 |
 | `victor_tiff` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
 | `victor_tga` (lock 6) | 0x6046e0 | | 0x68d740 signature, pointer, "Victor Image" | 0x6ab100 |
-| `victor_bmp` (lock 7) | 0x604700 | | | 0x6ab140 |
-| `victor_bits` | 0x604720 | 0x644120 masks | 0x68d768 8 B, low-bit masks | |
+| `victor_bmp` (lock 7) | 0x604700 | | 0x68d768 8 B row factors (lane VR3) | 0x6ab140 |
+| `victor_bits` | 0x604720 | 0x644120 masks | low-bit masks | |
 | `victor_palette` (pulled after the bits, through the colour-reduction member) | | 0x644130 colour tables | | |
 
 The PCX kernels are the one place the candidate's code order still
@@ -830,3 +830,16 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   game `rich` 9 to 8, `imports` 170 to 161, `code-order` 215 to 216, Rich
   1/0 264 (lstrcpyA); h3maped unchanged (`imports` 0); h3ccmped
   `code-order` 131 to 129, Rich 1/0 503 of 504.
+- `victor_bmp` (lock 7) gains the BMP module (0x408ce4..0x409cc8):
+  `loadbmp`, `loadbmppalette`, `savebmp`, `bmpinfo`, the header reader
+  (OS/2 core headers widened), the RLE8 and RLE4 unpackers, the RLE8
+  packer and the palette converters. Its pixel reader indexes
+  repfiles98's 0x41e274, eight bytes behind the lock that are the
+  member's only .data: { 0, 2, 0, 0, 2, 1, 0, 0 }, the read buffer's extra
+  rows per pixel layout. They are retail's eight bytes at 0x68d768, so
+  they move from `victor_bits` (an inferred placement) to the BMP member
+  as `g_victorBmpRowFactors`; the layout is unchanged (the BMP member's
+  .data falls between the TGA member's and the bits member's masks).
+  The cleanup stays exact. Relinks: game `rich` 8, `imports` 161,
+  `code-order` 216 to 228; h3maped `code-order` 490 to 487; h3ccmped
+  `code-order` 129 to 124; Rich 1/0 unchanged (264, 526, 503).

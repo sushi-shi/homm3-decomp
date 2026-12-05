@@ -350,7 +350,6 @@ library").
 
 | choice | window | measured | what would replace it |
 | --- | --- | --- | --- |
-| the 8 bytes at 0x68d768 in `victor_bits` | the bits member, behind its masks; repfiles98 keeps the low-bit masks that follow them with the bits module's own data | same bytes and order | the code that read them |
 | 40 bytes at 0x68d628 and 232 bytes at 0x68d658 in `victor_tiff` | the TIFF member, or a lock member's of its own ahead of the TGA member | same bytes either way | the code that read them (both share TIFF's PackBits code 0x8005) |
 
 ## Import libraries and dropped imports
