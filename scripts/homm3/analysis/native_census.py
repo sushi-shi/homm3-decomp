@@ -236,9 +236,13 @@ def recorded_status(item, recorded: dict[str, str]) -> str:
     """The record that covers this symbol, if any: an exact qualified record
     first, then a bare-name one (bare 'renamed' rows do not count)."""
     qualified = f"{item.scope}::{item.name}" if item.scope else item.name
-    for key in (QUALIFIED + qualified, QUALIFIED + f"{item.source}:{qualified}"):
-        if key in recorded:
-            return recorded[key]
+    keys = [qualified]
+    if item.kind in ("member", "method", "enumerator") and item.scope:
+        keys.append(item.scope)  # a recorded class or enum covers its members
+    for name in keys:
+        for key in (QUALIFIED + name, QUALIFIED + f"{item.source}:{name}"):
+            if key in recorded:
+                return recorded[key]
     status = recorded.get(item.name, "")
     return "" if status.endswith(": renamed") else status
 
@@ -377,6 +381,20 @@ def _module_sources(symbols) -> dict[str, set[str]]:
     return result
 
 
+def mac_inventory(root: Path = ROOT) -> list[Native]:
+    """Complete's Mac vtable RTTI class names (docs/reference/mac-rtti-classes.tsv)."""
+    path = root / "docs/reference/mac-rtti-classes.tsv"
+    if not path.is_file():
+        return []
+    items = []
+    for row in _tsv_rows(path):
+        name = (row.get("mac_class") or "").strip()
+        if name:
+            items.append(Native("mac", "class", "::".join(scopes(name)), last_component(name),
+                                detail="RTTI type_info"))
+    return items
+
+
 def loki_inventory(path: Path) -> list[Native]:
     items: list[Native] = []
     seen: set[tuple[str, str]] = set()
@@ -436,6 +454,8 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
         return
     if item.kind == "class" and "<" in name:
         name = name.split("<", 1)[0]
+    if item.kind == "data" and "::" in name:
+        name = name.rsplit("::", 1)[1]  # a static data member's definition
     scoped = item.kind in ("member", "method") or (item.kind == "procedure" and bool(item.scope))
     owner = last_component(item.scope).split("<", 1)[0] if scoped else ""
     body = index.body_tokens(owner) if scoped else None
@@ -572,6 +592,7 @@ def main(argv: list[str] | None = None) -> int:
         if candidate is not None and candidate.is_file():
             items.extend(loki_inventory(candidate))
             break
+    items.extend(mac_inventory())
     for item in items:
         classify(item, index, claims=claims, recorded=recorded, platform=platform)
     args.out.mkdir(parents=True, exist_ok=True)

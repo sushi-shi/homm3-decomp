@@ -1,0 +1,19 @@
+# Dreamcast symbols the source deliberately does not take (lane NS, 2026-12-05): Dreamcast-only platform code
+# (controller menus, VMU, the ds_engine sound engine, the translated 640x480 viewport) and interfaces Complete
+# replaced. qualified is the CodeView name (dreamcast: prefix = this source only); native_census reads it as
+# `recorded`. Procedures with bodies are recorded in config/source/dc_only.tsv with their retail reasons; this
+# table covers methods without bodies, classes, members, data, enumerators and typedefs.
+qualified	kind	status	reason
+dreamcast:TSeerHut::GetQuestArtifact	method	not restored	The single-artifact quest accessor (beside GetQuestArtifactName). Complete's TSeerHut holds a type_quest* at +0; artifact quests own a requirement vector (see include/Game/seerhut.h).
+dreamcast:TTownMenu::ResetStrips	method	platform	TTownMenu is the Dreamcast controller town menu; its procedures are in dc_only.tsv.
+dreamcast:TTownMenu::MoveHeroToGarrison	method	platform	TTownMenu is the Dreamcast controller town menu; its procedures are in dc_only.tsv.
+dreamcast:TTownMenu::MoveHeroFromGarrison	method	platform	TTownMenu is the Dreamcast controller town menu; its procedures are in dc_only.tsv.
+dreamcast:ds_engine::StopChannel	method	platform	The Dreamcast sound engine (ds_engine.obj, no Complete counterpart).
+dreamcast:TTownMenu	class	platform	Dreamcast controller town menu.
+dreamcast:TAdvMenu	class	platform	Dreamcast controller adventure menu.
+dreamcast:ds_genericsample	class	platform	Dreamcast sound engine.
+dreamcast:ds_streamsample	class	platform	Dreamcast sound engine.
+dreamcast:wavfile	class	platform	Dreamcast sound engine.
+dreamcast:ResolutionSwitch	class	platform	Dreamcast resolution switch (ResSw); Complete runs one 800x600 mode.
+dreamcast:ds_genericsample::play_state	enum	platform	Dreamcast sound engine.
+dreamcast:ds_engine.obj	module	platform	Dreamcast sound engine compiland; the one Dreamcast module with no Complete source.
