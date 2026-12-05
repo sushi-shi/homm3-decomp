@@ -201,7 +201,7 @@ public:
     type_artifact(TArtifact artifact = eArtifactNone)
     {
         type = artifact;
-        spell = -1;
+        spell = eSpellNone;
     }
 
     // Dreamcast Hero.h:214-218. A spell scroll is represented by artifact
