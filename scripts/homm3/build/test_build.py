@@ -81,7 +81,8 @@ class BuildModeTest(unittest.TestCase):
         self.assertEqual(build.main([]), 0)
         self.assertEqual(self.events, ["configure", "compile", "delink", "report",
                                       "fingerprints", "history", "check", "checkpoint", "link", "banked", "claims",
-                                      "single_view", "origins", "ownership", "inventory", "cleanliness", "readme"])
+                                      "single_view", "origins", "ownership", "inventory", "loc",
+                                      "cleanliness", "readme"])
         self.mocks["compile"].assert_called_once_with("ninja")
         self.mocks["normalize"].assert_not_called()  # delink already normalizes
         self.assertEqual(self.preflight.call_count, 2)  # Windows + Dreamcast only

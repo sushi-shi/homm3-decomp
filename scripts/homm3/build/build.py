@@ -418,8 +418,10 @@ def _main(argv: list[str]) -> int:
     # row that used to be there still is. Clean ratchet + lost row is
     # exactly how army::can_shoot left the ledger green (2026-08-15).
     from homm3.match import banked_rows, single_view, verify_va_claims, source_ownership, source_inventory
+    from homm3.cleanliness import claim_comments, loc
     origins = None
-    for gate in (banked_rows, verify_va_claims, single_view, source_ownership, source_inventory):
+    for gate in (banked_rows, verify_va_claims, single_view, source_ownership, source_inventory,
+                 claim_comments, loc):
         try:
             if gate is source_ownership:
                 origins = source_ownership.read_dc(include_declarations=True)
