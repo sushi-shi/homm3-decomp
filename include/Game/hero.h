@@ -158,7 +158,7 @@ class boat : public type_obscuring_object {
 public:
     unsigned char allocated;  // +0x18
     unsigned char id;  // +0x19
-    char type;  // +0x1a
+    signed char type;  // +0x1a
     signed char facing;  // +0x1b
     signed char playerOwner;  // +0x1c
     THeroID occupying_hero;  // +0x20
@@ -544,9 +544,9 @@ public:
         HERO_FLAG_FOUNTAIN_LUCK_PLUS_2 = 0x10000000,
         HERO_FLAG_FOUNTAIN_LUCK_PLUS_3 = 0x20000000
     };
-    unsigned int flags;  // +0x105
+    unsigned long flags;  // +0x105
     float turnExperienceToRVRatio;  // +0x109 (DC name)
-    signed char dWalkSpellsCast;  // +0x10d (DC name)
+    char dWalkSpellsCast;  // +0x10d (DC name)
     // Original public disguiseLevel, flightLevel and waterWalkLevel are
     // TSkillMastery in all four DC hero records (0x1a6e/0x4d63/0x6311/0x71dc).
     // Complete retains their dword widths at these shifted offsets. Disguise
@@ -570,7 +570,7 @@ public:
     // +298, right after moraleBonus/luckBonus at +296/+297, which land at
     // +0x11a/+0x11b here: the same -14 shift puts IsSleeping at +0x11c.
     unsigned char IsSleeping;  // +0x11c
-    int bounty;  // +0x11d (DC name)
+    long bounty;  // +0x11d (DC name)
     // Packed retail counterpart of DC's std::bitset<48> member. Its reset
     // writes the two backing dwords at +0x121/+0x125.
     std::bitset<48> TownSpecialGrantedMask;  // +0x121 (DC name)
