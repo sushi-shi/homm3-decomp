@@ -103,15 +103,6 @@ public:
     army* get_army() const;
     army* get_dead_army(int i) const;
 
-    // DC HexCell.h:85; inlined in UpdateGrid's union loop with
-    // SLimitData::Include.
-    DC_ADDRESS(0x087300, 0x44)
-    DC_LOC(85, 2)
-    SLimitData limits() const
-    {
-        return SLimitData(hexULX, hexULY, hexBRX, fullHexBRY);
-    }
-
     // The DC roster's hexcell::HasArmy (HexCell.h:90), a class-body inline
     // on that build too; inlined everywhere (army::ProcessDeath tests the
     // sign of armySide). The DC const-this record also permits
@@ -122,6 +113,15 @@ public:
     bool HasArmy() const
     {
         return armyGroup >= 0;
+    }
+
+    // DC HexCell.h:85; inlined in UpdateGrid's union loop with
+    // SLimitData::Include.
+    DC_ADDRESS(0x087300, 0x44)
+    DC_LOC(85, 2)
+    SLimitData limits() const
+    {
+        return SLimitData(hexULX, hexULY, hexBRX, fullHexBRY);
     }
 };
 SIZE(hexcell, 0x70);

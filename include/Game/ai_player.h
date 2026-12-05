@@ -47,11 +47,22 @@ long AI_get_ship_cost(const hero* our_hero, type_point point);
 // order. They are DEFINED by philai.cpp, not here.
 class type_AI_player {
 public:
-
     // DC ai_player.h:263; inlined into AI_initialize (the team-word store).
     DC_ADDRESS(0x037dec, 0x4)
     DC_LOC(263, 2)  // DC stub
     void init(short new_team) { team = new_team; }
+
+    void calculate_demand();  // 0x428740
+
+    // DC ai_player.h:273-274: clear the cached value.
+    DC_ADDRESS(0x037df0, 0x6)
+    DC_LOC(273, 2)
+    void clear_magus_hut_value() { magus_hut_value = 0; }
+    void end_turn();  // 0x428dd0
+
+    DC_ADDRESS(0x114bc0, 0x4)
+    DC_LOC(268, 2)  // DC stub
+    long get_magus_hut_value() const { return magus_hut_value; }
     static float get_attack_bonus(short player);  // 0x428710
 
 protected:
@@ -63,21 +74,13 @@ protected:
     double resource_value[NUM_RESOURCES];
 
 public:
-    void calculate_demand();  // 0x428740
-    void end_turn();  // 0x428dd0
-
-    DC_ADDRESS(0x114bc0, 0x4)
-    DC_LOC(268, 2)  // DC stub
-    long get_magus_hut_value() const { return magus_hut_value; }
-
-    // DC ai_player.h:273-274: clear the cached value.
-    DC_ADDRESS(0x037df0, 0x6)
-    DC_LOC(273, 2)
-    void clear_magus_hut_value() { magus_hut_value = 0; }
     // DC ai_player.h:278 (dc 0x37df8, ?...@@QBANW4EGameResource@@@Z);
     // inlined into type_income_artifact::get_value, whose by-value double
     // return temp at [ebp-8] is what the retail bytes home under /Op.
     long get_resource_value(int* const resources) const;
+
+    void buy_creatures(hero* current_hero, town* current_town);  // 0x42ba60
+    void buy_mage_guild(hero* current_hero, town* current_town);  // 0x42beb0
 
     DC_ADDRESS(0x037df8, 0xe)
     DC_LOC(278, 2)
@@ -85,7 +88,10 @@ public:
     {
         return resource_value[resource];
     }
+    bool hire_heroes();
     void start_turn();  // 0x4297c0
+    void reset_magus_hut_value();  // 0x429ab0
+    void trade_resources(const int* cost, long number);
 
     DC_ADDRESS(0x114bc4, 0x14)
     DC_LOC(284, 3)
@@ -97,16 +103,6 @@ public:
     }
 
 protected:
-    void make_gift(long player_id);  // 0x429110
-
-public:
-    void buy_creatures(hero* current_hero, town* current_town);  // 0x42ba60
-    void buy_mage_guild(hero* current_hero, town* current_town);  // 0x42beb0
-    bool hire_heroes();
-    void reset_magus_hut_value();  // 0x429ab0
-    void trade_resources(const int* cost, long number);
-
-protected:
     bool build_markets(int* supply);
     void calculate_reserve();  // 0x429ad0
     bool can_trade_resources(const int* const cost, int* const supply,
@@ -115,6 +111,8 @@ protected:
                             std::vector<long>& trade_qty);
     void do_resource_trade(int* supply);
     long get_total_value(long basic_value, int* const cost);  // 0x42a150
+
+    void make_gift(long player_id);  // 0x429110
     // DC LF_ONEMETHOD protected; retail 0x42ae00 (the per-town pricing
     // pass purchase_buildings drives).
     bool purchase_building(bool* prohibited_creatures);
@@ -135,7 +133,6 @@ extern type_AI_player AI_player[kNumPlayers];
 // constructor at 0x4286b0 writes the same four fields at 0/4/8/10.
 struct type_creature_source {
 public:
-
     VA(0x004286b0, 0x21)  // DC signature/layout + retail stores;
     DC_ADDRESS(0x037e08, 0x16)
     DC_LOC(299, 3)

@@ -111,9 +111,9 @@ protected:
                                 long times_castable, long combat_value) const;
     long get_enchantment_value(SpellID spell, TSkillMastery mastery,
                                long times_castable) const;
-    long get_summoning_value(long damage, long times_castable) const;
     long get_mass_damage_spell_value(SpellID spell, TSkillMastery mastery,
                                      long times_castable) const;
+    long get_summoning_value(long damage, long times_castable) const;
     const hero* our_hero;  // +0x00
     long stack_value;  // +0x04
     long power;  // +0x08

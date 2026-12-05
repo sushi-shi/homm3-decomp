@@ -102,29 +102,6 @@ extern int MAP_HEIGHT;
 // implicit vector teardowns. valid_rectangle (0x28..0x37) stays
 // uninitialized by the ctor - Init fills it.
 class searchArray {
-private:
-    void board_boat(const hero* current_hero, pathCell& cell);
-    bool valid_move_adjacent(const army* current_army, int hex);
-    bool valid_move_adjacent(const army* current_army, const army& enemy);
-    unsigned int maxQueueCount;
-    unsigned char pay_transition_costs;
-    long this_turns_movement;
-    long land_movement;
-    long sea_movement;
-    unsigned char can_summon_boat;
-    unsigned char can_cast_teleport;
-    unsigned char can_cast_flight;
-    unsigned char can_cast_water_walk;
-    TSkillMastery water_walk_level;
-    TSkillMastery flight_level;
-    bool limit_reached;
-    pathCell* cellData;
-
-    // Dreamcast fieldlist: valid_rectangle at +0x28. Init fills the bounds;
-    // the constructor leaves them uninitialized. Preserve the aggregate so
-    // set_rectangle keeps its original one-statement assignment.
-    tagRECT valid_rectangle;
-
 public:
     searchArray();
     ~searchArray();
@@ -153,6 +130,16 @@ public:
                          * MAP_WIDTH + point.x];
     }
     long get_danger_value(type_point point) const;  // 0x42ed30 (ai_player.obj)
+
+    // Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
+    // into ai_player.obj's destination chooser.
+    DC_ADDRESS(0x037e4c, 0x18)
+    DC_LOC(231, 2)
+    long get_visited_count() const { return visited_points.size(); }
+
+    DC_ADDRESS(0x037e64, 0x18)
+    DC_LOC(236, 2)
+    pathCell* get_visited_cell(long index) { return visited_points[index]; }
     void SeedPosition(hero* current_hero, type_point start,
                       type_point target, int maxMobility,
                       bool is_boat,
@@ -193,16 +180,6 @@ public:
     {
         return result[i];
     }
-
-    // Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
-    // into ai_player.obj's destination chooser.
-    DC_ADDRESS(0x037e4c, 0x18)
-    DC_LOC(231, 2)
-    long get_visited_count() const { return visited_points.size(); }
-
-    DC_ADDRESS(0x037e64, 0x18)
-    DC_LOC(236, 2)
-    pathCell* get_visited_cell(long index) { return visited_points[index]; }
     long get_travel_time(const army* current_army, long hex) const;
 
     // findpath.h:242 in the DC roster (ai.obj carries the only out-of-line
@@ -248,6 +225,8 @@ public:
     }
 
 private:
+    void board_boat(const hero* current_hero, pathCell& cell);
+
     bool build_combat_path(const army* current_army, int start_hex,
                          int end_hex, int destination);
     // DC findpath.cpp:1187. ValidHex belongs to the ordinary helper;
@@ -256,6 +235,26 @@ private:
                           long destination);
     void check_town_portal(const hero* current_hero,
                            const pathCell& start_cell, long maxMobility);
+    bool valid_move_adjacent(const army* current_army, int hex);
+    bool valid_move_adjacent(const army* current_army, const army& enemy);
+    unsigned int maxQueueCount;
+    unsigned char pay_transition_costs;
+    long this_turns_movement;
+    long land_movement;
+    long sea_movement;
+    unsigned char can_summon_boat;
+    unsigned char can_cast_teleport;
+    unsigned char can_cast_flight;
+    unsigned char can_cast_water_walk;
+    TSkillMastery water_walk_level;
+    TSkillMastery flight_level;
+    bool limit_reached;
+    pathCell* cellData;
+
+    // Dreamcast fieldlist: valid_rectangle at +0x28. Init fills the bounds;
+    // the constructor leaves them uninitialized. Preserve the aggregate so
+    // set_rectangle keeps its original one-statement assignment.
+    tagRECT valid_rectangle;
     void enterStartTrigger(const hero* currentHero,
                            const pathCell* startCell, long maxMobility,
                            type_search_type searchType);

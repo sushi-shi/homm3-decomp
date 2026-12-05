@@ -309,29 +309,22 @@ DATA(0x0063bd00) extern const unsigned char wallCell[];
 
 class combatManager : public baseManager {
 public:
-    // Original public CombatSpeedMod[3] (DC ?CombatSpeedMod@combatManager@@2QBMB).
-    // Complete stores the three animation-speed factors at 0x63cf7c.
-    static const float CombatSpeedMod[3];
+    // Original public const statics. CombatAreaLimits_Visible has no
+    // independently identified Complete storage; ScreenLimits is owned by
+    // heroWindowManager and is not an alias for that older declaration.
+    static const SLimitData CombatAreaLimits;
+    static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
+    static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
 
     // Original public statics moatCell and moat2Cell (DC
     // ?moatCell@combatManager@@2QBEB): the moat column of each row, one hex
     // left of wallCell (0x63bce8), and the Fortress's second ring one hex
     // further left (0x63bcf4).
     static const unsigned char leftCell[COMBAT_GRID_ROW_COUNT];
-    static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
-    static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
-
-    // Original public const statics. CombatAreaLimits_Visible has no
-    // independently identified Complete storage; ScreenLimits is owned by
-    // heroWindowManager and is not an alias for that older declaration.
-    static const SLimitData CombatAreaLimits;
+    // Original public CombatSpeedMod[3] (DC ?CombatSpeedMod@combatManager@@2QBMB).
+    // Complete stores the three animation-speed factors at 0x63cf7c.
+    static const float CombatSpeedMod[3];
     static const SLimitData s_visibleCombatAreaLimits;
-    static const SLimitData GridAreaLimits;
-    static const SLimitData DrawbridgeLimits;
-    static const SLimitData LeftHeroLimits;
-    static const SLimitData RightHeroLimits;
-    static const SLimitData MainBuildingLimits;
-    static const SLimitData UpperTowerLimits;
 
     // Dreamcast drawing.cpp:666. range_attack uses this
     // five-argument overload to center the Magog effect before animating it.
@@ -354,6 +347,12 @@ public:
     // other fixed-viewport definitions at the end of this header.
     bool ScrollTo(int x, int y, int width, int height, bool draw,
                   bool doscrollX, bool doscrollY);
+    static const SLimitData GridAreaLimits;
+    static const SLimitData DrawbridgeLimits;
+    static const SLimitData LeftHeroLimits;
+    static const SLimitData RightHeroLimits;
+    static const SLimitData MainBuildingLimits;
+    static const SLimitData UpperTowerLimits;
     // Dreamcast LF_ENUM 0x4312. LowerDoor (0x4671c0) draws each step
     // from DOOR_UP to DOOR_DOWN. DamageWall stores DOOR_BROKEN.
     enum TDoorStatus {
@@ -523,6 +522,7 @@ public:
     // object RemoveObstacle virtual-calls (vtable slot 1) and then
     // clears - left padded until that class is modelled.
     struct TObstacle {
+    public:
         // RemoveObstacle calls vtable slot 1 on it with no arguments
         // and then clears the slot - CSprite's slot 1 is Dispose().
         CSprite* sprite;                    // +0x0
@@ -535,14 +535,6 @@ public:
         // set; DrawFrame expands the same IsVisible predicate.
         signed char owner;                  // +0x9
         unsigned char is_visible;           // +0xa
-        // Byte +0xb is implicit padding before the int-wide damage field.
-        // Original DC TObstacle record 0x1f16 names these damage,
-        // duration and dispel_effect; the last is TSpellEffectID.
-        // Retail mark_firewalls reads damage at +12, and spell/command
-        // readers preserve the same three int-wide slots.
-        int damage;                        // +0xc
-        int duration;                      // +0x10
-        TSpellEffectID dispel_effect;        // +0x14
 
         // Dreamcast CodeView names this one-argument const member and fixes
         // its bool result; inlined in DrawFrame (bytes +0x9/+0xa).
@@ -552,6 +544,14 @@ public:
         {
             return side == owner || is_visible;
         }
+        // Byte +0xb is implicit padding before the int-wide damage field.
+        // Original DC TObstacle record 0x1f16 names these damage,
+        // duration and dispel_effect; the last is TSpellEffectID.
+        // Retail mark_firewalls reads damage at +12, and spell/command
+        // readers preserve the same three int-wide slots.
+        int damage;                        // +0xc
+        int duration;                      // +0x10
+        TSpellEffectID dispel_effect;        // +0x14
     };
     // Dreamcast CodeView records this exact nested type and the public static
     // `combatManager::wallTargets` member. Retail independently proves the
@@ -1009,14 +1009,15 @@ public:
     // InitNonVisualVars. Ordinals.
     unsigned char DebugShowHiddenObjects;  // +0x13d75
     unsigned char DebugShowBlockedHexes;  // +0x13d76
+
+private:
+    TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
     // The three debug bytes end at +0x13d77; the retail archer records start
     // at +0x13d78.
 
-private:
     // Original ArcherTraits public ?ArcherTraits@combatManager@@0QBUTArcherTraits@1@B
     // independently proves this private static const table owner.
     static const TArcherTraits ArcherTraits[kNumTownTypes];
-    TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
 
     // "Move order is reversed for this combat": find_move_order
     // (0x41f179) reads it through the gpCombatManager GLOBAL - not
@@ -1081,17 +1082,17 @@ public:
     bool IsWinner(int this_side) const;
     bool CombatIsOver() const;
     void ResetHitByCreature();
-    // DC LF_MFUNCTION records have no this type: these are static helpers.
-    static TWallTargetId GetTargetWallIndex(int grid_index);
-    static bool InCastle(int index);
-    static bool LeftOfMoat(int index);
-    void DamageWall(TWallTargetId target_wall, int damage);
+    void SetCombatViewArmy(int iNewCombatViewArmy);
+    void GetHexXY(int hex, int& x, int& y);
+    int ValidAttackHex(int hex);
     void HighlightHex(int hex);
     void HighlightHex(int x, int y);
-    int ValidAttackHex(int hex);
-    void GetHexXY(int hex, int& x, int& y);
-    void SetCombatViewArmy(int iNewCombatViewArmy);
+    // DC LF_MFUNCTION records have no this type: these are static helpers.
+    static TWallTargetId GetTargetWallIndex(int grid_index);
+    void DamageWall(TWallTargetId target_wall, int damage);
     int GetGridIndex(int x, int y) const;
+    static bool InCastle(int index);
+    static bool LeftOfMoat(int index);
     // The SGTWDEF explosion frame army::attack_wall (0x445fd0) lets
     // play before it lands the DamageWall - the wall visibly breaks
     // mid-animation, not on the last frame.
@@ -1108,29 +1109,31 @@ public:
     bool place_obstacle(int obstacle_id);
     void beginObstacleTraversal(army* stack);  // 0x46a520
     bool checkObstacleAttacks(army* thisArmy, bool isWalking);
+
+    void Close();
+    void InitializeArchers();
+    void UpdateArmyLuckAndMorale();
+    void DoVictory(int winningGroup);
     void LootDeadHero(int side,
                       std::vector<type_artifact>& looted_artifacts);
     void CalculateGainedExperience(int side, int* experience_gained);
     bool check_fire_wall(long hex, army* current_army, bool is_walking);
     bool check_landmine(long hex, army* current_army, bool is_walking);
     bool should_lower_door(army* this_army, long hex) const;
+    int CheckApplyBadMorale(int group, int index);
+    void CheckApplyGoodMorale(int group, int index);
     int ExperienceValueOfStack(int whichGroup);
     void MakeCreaturesVanish();
     bool IsQuickCombat() const;
+
+private:
     // ?show_eagle_eye@combatManager@@AAAXHH@Z (two ints),
     // ?DoVictory@combatManager@@QAAXH@Z (one int) and
     // ?show_looted_artifacts@combatManager@@AAAXAAV?$vector@Utype_artifact@@...@Z,
 
-private:
     void FreeArmies();
 
 public:
-    void Close();
-    void InitializeArchers();
-    void UpdateArmyLuckAndMorale();
-    void DoVictory(int winningGroup);
-    int CheckApplyBadMorale(int group, int index);
-    void CheckApplyGoodMorale(int group, int index);
     // Native LF_FIELDLIST entries 146..147, 149..159 keep the effect, door,
     // projectile and line-of-sight declarations together. Preserve the
     // current Complete signatures and the canonical effect-marking body.
@@ -1632,6 +1635,10 @@ public:
     // (three stack arguments: the launch point and the target stack).
     // Name provisional - no roster row reaches it.
     void animateMagicArrow(int x, int y, army* target);
+
+    void mark_area_effect(long target_hex, long radius,
+                          unsigned char include_center,
+                          std::vector<long>& result);  // 0x5a4170
     void SpellTargetMessage(SpellID spellId, int targetIndex,
                             bool first_target);  // 0x5a8690
     void DoBolt(int bHandleResets, int iSourceX, int iSourceY, int iDestX,
@@ -1649,22 +1656,19 @@ private:
                                    long hex);  // 0x5a2880
 
 public:
-    void mark_area_effect(long target_hex, long radius,
-                          unsigned char include_center,
-                          std::vector<long>& result);  // 0x5a4170
     void mark_berserk_area_effect(long hex, long mastery,
                                   std::vector<long>& hexes);  // 0x5a4430
-    // DC spells.cpp:3214; expanded into HandleCastWallSpell, no retail
-    // body of its own.
-    void mark_wall_area_effect(long target_hex, TSkillMastery mastery,
-                               std::vector<long>& result);
+    static long get_distance(tagPOINT start, tagPOINT stop);
+    // The integer-hex overload belongs to cmbtmgr.cpp (retail 0x469670).
+    static long get_distance(long start, long stop);
     // CodeView declares the axial helpers static and defines them in
     // spells.cpp:3103/3121/3138 using the Win32 POINT record.
     static tagPOINT hex_to_point(long hex);
     static long point_to_hex(tagPOINT point);
-    static long get_distance(tagPOINT start, tagPOINT stop);
-    // The integer-hex overload belongs to cmbtmgr.cpp (retail 0x469670).
-    static long get_distance(long start, long stop);
+    // DC spells.cpp:3214; expanded into HandleCastWallSpell, no retail
+    // body of its own.
+    void mark_wall_area_effect(long target_hex, TSkillMastery mastery,
+                               std::vector<long>& result);
     // DC ?ValidSpellTargetArmy@combatManager@@QBA_NHHPBVarmy@@_N1@Z
     // returns native bool; T_UCHAR is its lowered debug representation.
     // Complete's creatureSpell is an integer: cast_spell also forwards the
@@ -1720,37 +1724,17 @@ public:
         SPELL_CASTER_CREATURE = 1,
         SPELL_CASTER_ARTIFACT = 2
     };
-    void ShowSpellMessage(int bIsMonsterSpell, SpellID spellId,
-                          army* targetArmy);  // 0x5a8950
-    // Dreamcast spells.cpp:5041 emits this inline helper separately;
-    // Complete VC6 expands its only surviving call into CastSpell's
-    // failure path at +0x2159.
-    inline void ShowSpellCastFailure(army* targetArmy, int spellId);
-    // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
-    // The enum uses the same int-wide retail argument slot.
-    void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
 
-    // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-    // Original DC ?find_resurrection_target@combatManager@@QAAPAVarmy@@
-    // W4SpellID@@JJ_N@Z proves the enum and bool here; Complete's three-argument leaf
-    // retains its wider creature-spell domain.
-    DC_ADDRESS(0x042a3c, 0x38)
-    DC_LOC(1466, 3)
-    army* find_resurrection_target(ESpellId spell, long group, long hex,
-                                   bool creatureSpell)
+    // Dreamcast proves the single-expression
+    // helper and its four ordered bounds. Complete widens the window to the
+    // 800x556 combat area; ProcessCombatMsg's call is inlined.
+    // DC has x/y only, no receiver: this is static. The original public
+    // ?InCombatArea@combatManager@@SA_NHH@Z proves the bool result.
+    DC_ADDRESS(0x070a2c, 0x2a)
+    DC_LOC(1488, 2)
+    static bool InCombatArea(int x, int y)
     {
-        if (spell == eSpellAnimateDead)
-            return find_animate_dead_target(group, hex);
-        return find_resurrection_target(group, hex, creatureSpell);
-    }
-
-    // DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
-    // wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
-    DC_ADDRESS(0x027edc, 0x20)
-    DC_LOC(1473, 2)
-    long get_wall_strength(TWallTargetId target) const
-    {
-        return wallLevel[wallTargets[target].wall];
+        return x >= 0 && x < 800 && y >= 0 && y < 556;
     }
 
     // DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among
@@ -1766,23 +1750,39 @@ public:
         return &Armies[currArmyGroup][currArmyIndex];
     }
 
-    // Dreamcast proves the single-expression
-    // helper and its four ordered bounds. Complete widens the window to the
-    // 800x556 combat area; ProcessCombatMsg's call is inlined.
-    // DC has x/y only, no receiver: this is static. The original public
-    // ?InCombatArea@combatManager@@SA_NHH@Z proves the bool result.
-    DC_ADDRESS(0x070a2c, 0x2a)
-    DC_LOC(1488, 2)
-    static bool InCombatArea(int x, int y)
+    // DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
+    // wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
+    DC_ADDRESS(0x027edc, 0x20)
+    DC_LOC(1473, 2)
+    long get_wall_strength(TWallTargetId target) const
     {
-        return x >= 0 && x < 800 && y >= 0 && y < 556;
+        return wallLevel[wallTargets[target].wall];
+    }
+    // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
+    // The enum uses the same int-wide retail argument slot.
+    void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
+    void ShowSpellMessage(int bIsMonsterSpell, SpellID spellId,
+                          army* targetArmy);  // 0x5a8950
+
+    // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
+    // Original DC ?find_resurrection_target@combatManager@@QAAPAVarmy@@
+    // W4SpellID@@JJ_N@Z proves the enum and bool here; Complete's three-argument leaf
+    // retains its wider creature-spell domain.
+    DC_ADDRESS(0x042a3c, 0x38)
+    DC_LOC(1466, 3)
+    army* find_resurrection_target(ESpellId spell, long group, long hex,
+                                   bool creatureSpell)
+    {
+        if (spell == eSpellAnimateDead)
+            return find_animate_dead_target(group, hex);
+        return find_resurrection_target(group, hex, creatureSpell);
     }
 
-    // Its original ?is_in_second_phase@combatManager@@QBA_NXZ public
-    // proves bool even though CodeView lowers the result to primitive 0x20.
-    DC_ADDRESS(0x027f28, 0xc)
-    DC_LOC(1494, 2)
-    bool is_in_second_phase() const { return in_second_phase; }
+    army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
+    // Dreamcast spells.cpp:5041 emits this inline helper separately;
+    // Complete VC6 expands its only surviving call into CastSpell's
+    // failure path at +0x2159.
+    inline void ShowSpellCastFailure(army* targetArmy, int spellId);
 
     // Dreamcast S_PUB32 fixes this entire inline band: GetHexIndex and GridX
     // are static int helpers, RowIsOdd is a const bool member, and
@@ -1801,6 +1801,21 @@ public:
     {
         return (y & 1) != 0;
     }
+
+    // Returns a REFERENCE on its own public
+    // (?GetCell@combatManager@@QAAAAVhexcell@@HH@Z).
+    DC_ADDRESS(0x063a5c, 0x2c)
+    DC_LOC(1537, 2)
+    hexcell& GetCell(int x, int y)
+    {
+        return cell[GetHexIndex(x, y)];
+    }
+
+    // DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
+    // the accessor.
+    DC_ADDRESS(0x027fa0, 0x34)
+    DC_LOC(1542, 5)
+    TObstacle& GetObstacle(int index) { return Obstacles[index]; }
 
     // LF_MFUNCTION has no this type: this is a static header helper.
     DC_ADDRESS(0x027f34, 0x18)
@@ -1826,22 +1841,11 @@ public:
         return column == 0 || column == COMBAT_GRID_LAST_COLUMN;
     }
 
-    // Returns a REFERENCE on its own public
-    // (?GetCell@combatManager@@QAAAAVhexcell@@HH@Z).
-    DC_ADDRESS(0x063a5c, 0x2c)
-    DC_LOC(1537, 2)
-    hexcell& GetCell(int x, int y)
-    {
-        return cell[GetHexIndex(x, y)];
-    }
-
-    // DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
-    // the accessor.
-    DC_ADDRESS(0x027fa0, 0x34)
-    DC_LOC(1542, 5)
-    TObstacle& GetObstacle(int index) { return Obstacles[index]; }
-
-    army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
+    // Its original ?is_in_second_phase@combatManager@@QBA_NXZ public
+    // proves bool even though CodeView lowers the result to primitive 0x20.
+    DC_ADDRESS(0x027f28, 0xc)
+    DC_LOC(1494, 2)
+    bool is_in_second_phase() const { return in_second_phase; }
     void mark_area_effect(SpellID spell, long hex, long mastery,
                           army_array& targets);
     void mark_area_effect(long target_hex, long radius,
@@ -1860,16 +1864,18 @@ public:
     bool NextArmy(bool checking_for_bad_morale);
     void SetNextArmy(int group, int index);
 
+    static float ComputeDamageModifier(int attack, int defense);
+
 private:
+    void CombineGroups(armyGroup* src, armyGroup* dest);
+
     // DC ?LoadArmies@combatManager@@AAAX_N@Z - PRIVATE on the Dreamcast
     // (`A` access), which costs nothing here and is recorded rather than
     // acted on: this header keeps one public block.
     void LoadArmies(unsigned char is_surrounded);
     void CheckNativeTerrain();
-    void CombineGroups(armyGroup* src, armyGroup* dest);
 
 public:
-    static float ComputeDamageModifier(int attack, int defense);
     unsigned char applyAzureDragonFear(army* selected);
     unsigned char actsBefore(const army* incumbent, const army* candidate);
     virtual int Main(message& msg);

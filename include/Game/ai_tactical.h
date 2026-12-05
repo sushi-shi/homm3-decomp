@@ -90,32 +90,6 @@ SIZE(type_spell_choice, 0x24);
 // because type_AI_spellcaster embeds it at +0x20 and owns +0x48.
 struct type_AI_combat_parameters {
 public:
-    long lowest_attack;  // +0x00
-    long lowest_defense;  // +0x04
-    // Bool inference: killsOnly is written only 0/1; simulated is written
-    // 0 or native bool choose-action parameters. Retail forwards both fields
-    // unchanged to native bool get_loss_combat_value/get_total_hit_points parameters.
-    // The lowered DC member byte types alone do not distinguish bool/uchar.
-    bool kills_only;  // +0x08
-    bool simulated;  // +0x09
-    // Original Dreamcast type_AI_combat_parameters::friendly_combat_value; retail field role agrees.
-    long friendly_combat_value;  // +0x0c  get_total_combat_value(side, .., 1)
-    // Original Dreamcast type_AI_combat_parameters::enemy_combat_value; retail field role agrees.
-    long enemy_combat_value;  // +0x10  ... (enemy_side, .., 1)
-    // Original Dreamcast type_AI_combat_parameters::awake_friendly_value; retail field role agrees.
-    long awake_friendly_value;  // +0x14  ... (side, .., 0)
-    // Original Dreamcast type_AI_combat_parameters::awake_enemy_value; retail field role agrees.
-    long awake_enemy_value;  // +0x18  ... (enemy_side, .., 0)
-    // Original Dreamcast type_AI_combat_parameters::rounds_left; retail field role agrees.
-    long rounds_left;  // +0x1c  1..7, from the 0x63b798 ladder
-    // Original Dreamcast type_AI_combat_parameters::our_group; retail field role agrees.
-
-protected:
-    long our_group;  // +0x20
-    // Original Dreamcast type_AI_combat_parameters::enemy_group; retail field role agrees.
-    long enemy_group;  // +0x24
-
-public:
     type_AI_combat_parameters(const combatManager* combat, long side);
     long get_exchange_effect(const army& current_army, const army& enemy,
                              long distance) const;
@@ -145,6 +119,31 @@ public:
     void simulate_single_attack(const army& current_army, long& our_hits,
                                 const army& enemy, long& enemy_hits,
                                 bool ranged, long distance) const;
+    long lowest_attack;  // +0x00
+    long lowest_defense;  // +0x04
+    // Bool inference: killsOnly is written only 0/1; simulated is written
+    // 0 or native bool choose-action parameters. Retail forwards both fields
+    // unchanged to native bool get_loss_combat_value/get_total_hit_points parameters.
+    // The lowered DC member byte types alone do not distinguish bool/uchar.
+    bool kills_only;  // +0x08
+    bool simulated;  // +0x09
+    // Original Dreamcast type_AI_combat_parameters::friendly_combat_value; retail field role agrees.
+    long friendly_combat_value;  // +0x0c  get_total_combat_value(side, .., 1)
+    // Original Dreamcast type_AI_combat_parameters::enemy_combat_value; retail field role agrees.
+    long enemy_combat_value;  // +0x10  ... (enemy_side, .., 1)
+    // Original Dreamcast type_AI_combat_parameters::awake_friendly_value; retail field role agrees.
+    long awake_friendly_value;  // +0x14  ... (side, .., 0)
+    // Original Dreamcast type_AI_combat_parameters::awake_enemy_value; retail field role agrees.
+    long awake_enemy_value;  // +0x18  ... (enemy_side, .., 0)
+    // Original Dreamcast type_AI_combat_parameters::rounds_left; retail field role agrees.
+    long rounds_left;  // +0x1c  1..7, from the 0x63b798 ladder
+
+protected:
+    // Original Dreamcast type_AI_combat_parameters::our_group; retail field role agrees.
+
+    long our_group;  // +0x20
+    // Original Dreamcast type_AI_combat_parameters::enemy_group; retail field role agrees.
+    long enemy_group;  // +0x24
 };
 SIZE(type_AI_combat_parameters, 0x28);
 
@@ -155,24 +154,6 @@ SIZE(type_AI_combat_parameters, 0x28);
 // constructor's troop counts are the stacks left after one exchange, i.e.
 // the strength the enemy retaliates with and the strength we keep.
 struct type_AI_attack_hex_chooser {
-protected:
-    const army* attacker;  // +0x00
-
-    long speed;  // +0x04
-
-    const army* enemy;  // +0x08
-    const searchArray* search_array;  // +0x0c
-    const long* enemy_attacks;  // +0x10
-    long retaliation_strength;  // +0x14
-    long our_strength;  // +0x18
-
-    long best_value;  // +0x1c
-    long best_hex;  // +0x20
-
-    long best_attack_time;  // +0x24
-
-    const type_AI_combat_parameters& estimate;  // +0x28
-
 public:
     type_AI_attack_hex_chooser(const army* attack_army, const army* enemy_army,
                                const long* enemy_attack_array,
@@ -201,6 +182,22 @@ protected:
     void check_adjacent_hexes(long enemy_hex, long start_direction,
                               long stop_direction);
     long get_hex_attack_value(long hex, long& checked);
+    const army* attacker;  // +0x00
+
+    long speed;  // +0x04
+
+    const army* enemy;  // +0x08
+    const searchArray* search_array;  // +0x0c
+    const long* enemy_attacks;  // +0x10
+    long retaliation_strength;  // +0x14
+    long our_strength;  // +0x18
+
+    long best_value;  // +0x1c
+    long best_hex;  // +0x20
+
+    long best_attack_time;  // +0x24
+
+    const type_AI_combat_parameters& estimate;  // +0x28
 };
 
 // PROVEN offsets from the ctor 0x4369c0 (vptr, +4/+8 the
@@ -210,14 +207,43 @@ protected:
 // same body.
 struct type_AI_spellcaster {
 public:
+    // dc 0x3d604 (ai_tactical.cpp:793). ai.cpp's choose_creature_spell
+    // (0x420d20) builds one on the stack with exactly (this, side, 1)
+    // and the 0x420 frame the 0x410 operator-new size predicts.
+    type_AI_spellcaster(combatManager* combat, long side,
+                        unsigned char creature_spell);
+    // dc 0x3d6f0. The DEPUTY's constructor - the one the public ctor
+    // reaches through `new` for the other side's caster, with `parent`
+    // landing in the deputy's own +0x48 and its owns_deputy byte left
+    // clear. Complete expands this ordinary constructor into the public
+    // constructor; its definition is visible before that caller in the TU.
+    type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
+                        long side, unsigned char creature_spell);
     // CodeWarrior places the vptr at the first virtual declaration. Mac's
     // constructor 0x3e444 stores it at +0, then builds estimate at +0x20;
     // declaring this before the fields reproduces that layout naturally.
     virtual ~type_AI_spellcaster();
+    long get_caliph_value(const army* target) const;
+    // 0x43c330 / 0x43c4a0. choose_creature_spell dispatches to them on
+    // creatureType - 0x5b (Dragon Fly) to the first, 0x25 (Master Genie)
+    // to the second - which is the pairing that settled the 0x420d20 /
+    // 0x420f00 twin question in the first place.
+    long get_ogre_mage_value(const army* target) const;
+
+protected:
+    // dc 0x425a8. "Is anything left on the other side that can still
+    // fight?" - the answer lands in win_likely and it is what the two
+    // constructors both end on. Inlined into both in retail.
+    void check_simulation();
+
+    void initialize(combatManager* combat, long side);
+    // dc 0x3d7b0. "Is this the last stack on our side that can still
+    // act?" - inlined into consider_teleport, consider_resurrect and
+    // consider_single_enchantment, with no retail body of its own.
+    bool is_last_action() const;
     // +0x00 is the compiler's own vptr (vftable 0x63b7d8, one slot:
     // the scalar deleting destructor at 0x436bf0).
 
-protected:
     hero* current_hero;  // +0x04 combat->[0x53cc + side*4]
 
     hero* enemy_hero;  // +0x08 combat->[0x53cc + enemy_side*4]
@@ -245,37 +271,6 @@ protected:
     // total_damage from BOTH (this + i*16 + 0x5c and this + i*16 + 0x19c).
     type_AI_enemy_data melee_enemies[20];  // +0x50
     type_AI_enemy_data ranged_enemies[20];  // +0x190
-
-public:
-    // dc 0x3d604 (ai_tactical.cpp:793). ai.cpp's choose_creature_spell
-    // (0x420d20) builds one on the stack with exactly (this, side, 1)
-    // and the 0x420 frame the 0x410 operator-new size predicts.
-    type_AI_spellcaster(combatManager* combat, long side,
-                        unsigned char creature_spell);
-    // dc 0x3d6f0. The DEPUTY's constructor - the one the public ctor
-    // reaches through `new` for the other side's caster, with `parent`
-    // landing in the deputy's own +0x48 and its owns_deputy byte left
-    // clear. Complete expands this ordinary constructor into the public
-    // constructor; its definition is visible before that caller in the TU.
-    type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
-                        long side, unsigned char creature_spell);
-    long get_caliph_value(const army* target) const;
-    // 0x43c330 / 0x43c4a0. choose_creature_spell dispatches to them on
-    // creatureType - 0x5b (Dragon Fly) to the first, 0x25 (Master Genie)
-    // to the second - which is the pairing that settled the 0x420d20 /
-    // 0x420f00 twin question in the first place.
-    long get_ogre_mage_value(const army* target) const;
-
-protected:
-    void initialize(combatManager* combat, long side);
-    // dc 0x425a8. "Is anything left on the other side that can still
-    // fight?" - the answer lands in win_likely and it is what the two
-    // constructors both end on. Inlined into both in retail.
-    void check_simulation();
-    // dc 0x3d7b0. "Is this the last stack on our side that can still
-    // act?" - inlined into consider_teleport, consider_resurrect and
-    // consider_single_enchantment, with no retail body of its own.
-    bool is_last_action() const;
     // A THIRD census on the same 16-byte stride, byte-proven by
     // get_defense_skill_value (0x438910): it reads the record's `enemy`
     // pointer as `(bitIndex + 0x2d) * 16 + this`, i.e. this + 0x2d0 +
@@ -374,6 +369,9 @@ public:
     bool cast_spell(bool retreating);
 
 protected:
+    void add_enemy(type_AI_enemy_data& sum, const army* our_army,
+                  const army* enemy, bool ranged);
+
     void consider_area_effect(type_spell_choice& choice) const;
     void consider_earthquake(type_spell_choice& choice) const;
     void consider_enchantment(type_spell_choice& choice, long group) const;
@@ -396,8 +394,6 @@ protected:
                                 hero* target_hero) const;
     void set_melee_enemies();
     void set_worst_enemies();
-    void add_enemy(type_AI_enemy_data& sum, const army* our_army,
-                  const army* enemy, bool ranged);
     bool spells_not_required() const;
 };
 SIZE(type_AI_spellcaster, 0x410);

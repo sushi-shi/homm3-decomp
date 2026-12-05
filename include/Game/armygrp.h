@@ -905,20 +905,20 @@ class armyGroup {
 public:
     enum { ARMY_GROUP_SLOT_COUNT = 7 };
 
-    // Dreamcast armyGroup (0x633d), offset 0.
-    TCreatureType armies[ARMY_GROUP_SLOT_COUNT];
-
     armyGroup();
     armyGroup(TCreatureType type, int amount);
+
+    // Dreamcast armyGroup (0x633d), offset 0.
+    TCreatureType armies[ARMY_GROUP_SLOT_COUNT];
     int numTroops[ARMY_GROUP_SLOT_COUNT];
     void Initialize();
-    int GetAlignments(unsigned char* alignments) const;
-    int GetHomogeneityMoraleAdjust() const;
     void DamageGroup(float casualtyRate);
+    int GetAlignments(unsigned char* alignments) const;
     long get_AI_value() const;
     int get_creature_total() const;
     int get_creature_total(TCreatureType monType) const;
     bool IsMember(TCreatureType monType) const;
+    int GetHomogeneityMoraleAdjust() const;
     int CanJoin(int monType) const;
     bool HasAllUndead() const;
     // Dreamcast armygrp.cpp:668. Complete retains the same source helper at

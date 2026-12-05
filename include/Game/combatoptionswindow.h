@@ -73,11 +73,11 @@ public:
         CREATURE_INFO_LEVEL_COMPACT = 2
     };
 
-    unsigned char bPrefsChanged;  // +0x4c
-
     TCombatOptionsWindow();
     virtual ~TCombatOptionsWindow();
     void DoModal();
+
+    unsigned char bPrefsChanged;  // +0x4c
 
 private:
     textWidget* RolloverWidget;   // +0x50
