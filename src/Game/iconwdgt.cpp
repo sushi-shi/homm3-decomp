@@ -429,8 +429,8 @@ void iconWidget::NextRandomFrame()
     } else {
         do {
             const struct {
-                creature_seqid m_sequenceId;
-                int m_chance;
+                creature_seqid sequence_id;
+                int chance;
             } sequenceList[11] = {
                 {cs_walk, 65},
                 {cs_wait, 15},
@@ -448,11 +448,11 @@ void iconWidget::NextRandomFrame()
             int cumulative = 0;
             unsigned int pick = 0;
             for (; pick < 11; ++pick) {
-                cumulative += sequenceList[pick].m_chance;
+                cumulative += sequenceList[pick].chance;
                 if (roll <= cumulative)
                     break;
             }
-            chosen = sequenceList[pick].m_sequenceId;
+            chosen = sequenceList[pick].sequence_id;
         } while (Sprite->GetNumFrames(chosen) <= 0);
         if (chosen == cs_walk && seqId != cs_walk
             && Sprite->GetNumFrames(cs_prewalk) > 0) {
@@ -479,8 +479,8 @@ void iconWidget::NextRandomSiegeEngineFrame()
     int chosen;
     do {
         const struct {
-            creature_seqid m_sequenceId;
-            int m_chance;
+            creature_seqid sequence_id;
+            int chance;
         } sequenceList[4] = {
             {cs_wait, 94},
             {cs_range_ur, 2},
@@ -491,11 +491,11 @@ void iconWidget::NextRandomSiegeEngineFrame()
         int cumulative = 0;
         unsigned int pick = 0;
         for (; pick < 4; ++pick) {
-            cumulative += sequenceList[pick].m_chance;
+            cumulative += sequenceList[pick].chance;
             if (roll <= cumulative)
                 break;
         }
-        chosen = sequenceList[pick].m_sequenceId;
+        chosen = sequenceList[pick].sequence_id;
     } while (Sprite->GetNumFrames(chosen) <= 0);
     SetIconSequence(chosen);
 }

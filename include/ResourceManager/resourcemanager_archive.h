@@ -72,9 +72,9 @@ SIZE(TResourceArchiveContext, 0x18);
 // independently byte-proven by retail's three archive-header reads.
 struct TBitmapResourceHeader {
 public:
-    int m_dataSize;
-    int m_width;
-    int m_height;
+    int DataSize;
+    int Width;
+    int Height;
 };
 SIZE(TBitmapResourceHeader, 0x0c);
 

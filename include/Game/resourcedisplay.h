@@ -54,6 +54,9 @@ private:
     border* ResourceIconWidgets[NUM_RESOURCES];
     bitmapBorder* BackgroundWidget;
     textWidget* DayWidget;
+    // Dreamcast declares this table and defines no data for it; the bar
+    // takes its player colours through bitmapBorder::SetPlayerPaletteColors.
+    static const char* const BackgroundPalettes[];
 
 public:
     void Update(bool drawRequested, bool update);

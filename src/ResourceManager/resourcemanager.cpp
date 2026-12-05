@@ -887,9 +887,9 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     struct {
-        int m_dataSize;
-        int m_width;
-        int m_height;
+        int DataSize;
+        int Width;
+        int Height;
     } bmpHeader;
     Bitmap816* result;
     if (file) {
@@ -929,8 +929,8 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     {
         lodFile->read(&bmpHeader, sizeof(bmpHeader));
         TAutoArrayPtr<unsigned char> data(
-            new unsigned char[bmpHeader.m_dataSize]);
-        lodFile->read(data.get(), bmpHeader.m_dataSize);
+            new unsigned char[bmpHeader.DataSize]);
+        lodFile->read(data.get(), bmpHeader.DataSize);
 
         TPalette24 palette24;
         lodFile->read(palette24.Palette, sizeof(palette24.Palette));
@@ -944,8 +944,8 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
             BlueBits, BlueShift);
 
         result = new Bitmap816(
-            name, bmpHeader.m_width, bmpHeader.m_height, data.get(),
-            &palette16, bmpHeader.m_dataSize);
+            name, bmpHeader.Width, bmpHeader.Height, data.get(),
+            &palette16, bmpHeader.DataSize);
         if (result)
             result->SetPalette(&palette24);
     }
@@ -984,10 +984,10 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 
         TBitmapResourceHeader header;
         lodFile->read(&header, sizeof(header));
-        TAutoArrayPtr<unsigned char> data(new unsigned char[header.m_dataSize]);
-        lodFile->read(data.get(), header.m_dataSize);
-        result = new Bitmap24Bit(name, header.m_width, header.m_height,
-                                 data.get(), header.m_dataSize);
+        TAutoArrayPtr<unsigned char> data(new unsigned char[header.DataSize]);
+        lodFile->read(data.get(), header.DataSize);
+        result = new Bitmap24Bit(name, header.Width, header.Height,
+                                 data.get(), header.DataSize);
     }
     if (result)
         AddToCache(result);
@@ -1045,11 +1045,11 @@ Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
         TBitmapResourceHeader header;
         lodFile->read(&header, sizeof(header));
         TAutoArrayPtr<unsigned char> data(
-            new unsigned char[header.m_dataSize]);
-        lodFile->read(data.get(), header.m_dataSize);
+            new unsigned char[header.DataSize]);
+        lodFile->read(data.get(), header.DataSize);
 
         std::auto_ptr<Bitmap24Bit> source(new Bitmap24Bit(
-            name, header.m_width, header.m_height, data.get(), header.m_dataSize));
+            name, header.Width, header.Height, data.get(), header.DataSize));
         if (SaturatedGraphicsEasterEgg)
             source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 

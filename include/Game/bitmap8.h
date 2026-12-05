@@ -12,17 +12,16 @@
 // byte count at +0x1c, the image size at +0x20, width and height at +0x24 and
 // +0x28, the pixel pointer at +0x2c, and assigns the palette at +0x30.
 class Bitmap8Bit : public resource {
-private:
-    unsigned int m_dataSize;
-    int m_imageSize;
-    int m_width;
-    int m_height;
-
 public:
-    unsigned char* m_data;
+    typedef unsigned char TPixel;
 
 private:
-    TPalette24 m_palette;
+    int DataSize;
+    int ImageSize;
+    int Width;
+    int Height;
+    unsigned char* map;
+    TPalette24 palette;
 
 public:
     Bitmap8Bit();

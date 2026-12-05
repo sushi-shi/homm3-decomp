@@ -33,7 +33,7 @@ DC_ADDRESS(0x0533f0, 0x58)
 DC_LOC(32, 3)
 Bitmap8Bit::Bitmap8Bit()
     : resource(NULL, RType_null),
-      m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
+      DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
 }
 
@@ -42,19 +42,19 @@ DC_LOC(40, 10)
 Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
                        const TPalette24& p24, int csize)
     : resource(name, RType_bitmap),
-      m_imageSize(w * h), m_width(w), m_height(h), m_palette(&p24)
+      ImageSize(w * h), Width(w), Height(h), palette(&p24)
 {
-    m_dataSize = csize ? csize : m_imageSize;
-    m_data = new unsigned char[m_dataSize];
-    if (m_data)
-        memcpy(m_data, data, m_dataSize);
+    DataSize = csize ? csize : ImageSize;
+    map = new unsigned char[DataSize];
+    if (map)
+        memcpy(map, data, DataSize);
 }
 
 DC_ADDRESS(0x0534cc, 0x74)
 DC_LOC(55, 9)
 Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     : resource(name, RType_bitmap),
-      m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
+      DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
     char fileName[261];
     strcpy(fileName, path);
@@ -66,8 +66,8 @@ DC_ADDRESS(0x053540, 0x46)
 DC_LOC(68, 4)
 Bitmap8Bit::~Bitmap8Bit()
 {
-    if (m_data)
-        delete[] m_data;
+    if (map)
+        delete[] map;
 }
 
 DC_ADDRESS(0x053588, 0x64)
@@ -76,27 +76,27 @@ void Bitmap8Bit::import(int w, int h, unsigned char* data, const TPalette24& p24
                         int csize)
 {
     clear();
-    m_width = w;
-    m_height = h;
-    m_imageSize = w * h;
-    m_dataSize = csize ? csize : m_imageSize;
-    m_data = new unsigned char[m_dataSize];
-    if (m_data)
-        memcpy(m_data, data, m_dataSize);
-    m_palette = p24;
+    Width = w;
+    Height = h;
+    ImageSize = w * h;
+    DataSize = csize ? csize : ImageSize;
+    map = new unsigned char[DataSize];
+    if (map)
+        memcpy(map, data, DataSize);
+    palette = p24;
 }
 
 DC_ADDRESS(0x0535ec, 0x2a)
 DC_LOC(102, 13)
 void Bitmap8Bit::clear()
 {
-    m_width = 0;
-    m_height = 0;
-    m_dataSize = 0;
-    m_imageSize = 0;
-    if (m_data) {
-        delete[] m_data;
-        m_data = NULL;
+    Width = 0;
+    Height = 0;
+    DataSize = 0;
+    ImageSize = 0;
+    if (map) {
+        delete[] map;
+        map = NULL;
     }
 }
 
@@ -107,18 +107,18 @@ DC_LOC(208, 35)
 int Bitmap8Bit::exportPCXFile(const char* filename)
 {
     imgdes pcxfile;
-    if (!m_data)
+    if (!map)
         return 2;
 
-    allocimage(&pcxfile, m_width, m_height, 8);
-    for (int y = 0; y < m_height; ++y) {
-        memcpy(pcxfile.ibuff + y * pcxfile.buffwidth, m_data + y * m_width,
-               m_width);
+    allocimage(&pcxfile, Width, Height, 8);
+    for (int y = 0; y < Height; ++y) {
+        memcpy(pcxfile.ibuff + y * pcxfile.buffwidth, map + y * Width,
+               Width);
     }
     for (int i = 0; i < bitmap8PaletteColors; ++i) {
-        pcxfile.palette[i].rgbRed = m_palette.Palette[i * 3];
-        pcxfile.palette[i].rgbBlue = m_palette.Palette[i * 3 + 1];
-        pcxfile.palette[i].rgbGreen = m_palette.Palette[i * 3 + 2];
+        pcxfile.palette[i].rgbRed = palette.Palette[i * 3];
+        pcxfile.palette[i].rgbBlue = palette.Palette[i * 3 + 1];
+        pcxfile.palette[i].rgbGreen = palette.Palette[i * 3 + 2];
     }
     savepcx(filename, &pcxfile);
     freeimage(&pcxfile);
@@ -135,26 +135,26 @@ int Bitmap8Bit::importPCXFile(const char* filename)
     if (error)
         return 1;
 
-    m_width = pdat.width;
-    m_height = pdat.length;
-    m_imageSize = m_width * m_height;
-    m_dataSize = m_imageSize;
-    m_data = new unsigned char[m_imageSize];
-    if (!m_data)
+    Width = pdat.width;
+    Height = pdat.length;
+    ImageSize = Width * Height;
+    DataSize = ImageSize;
+    map = new unsigned char[ImageSize];
+    if (!map)
         return 2;
 
     allocimage(&pcxfile, pdat.width, pdat.length, pdat.BPPixel * pdat.Nplanes);
     loadpcx(filename, &pcxfile);
     flipimage(&pcxfile, &pcxfile);
 
-    for (int y = 0; y < m_height; ++y) {
-        memcpy(m_data + y * m_width, pcxfile.ibuff + y * pcxfile.buffwidth,
-               m_width);
+    for (int y = 0; y < Height; ++y) {
+        memcpy(map + y * Width, pcxfile.ibuff + y * pcxfile.buffwidth,
+               Width);
     }
     for (int i = 0; i < bitmap8PaletteColors; ++i) {
-        m_palette.Palette[i * 3] = pcxfile.palette[i].rgbRed;
-        m_palette.Palette[i * 3 + 1] = pcxfile.palette[i].rgbGreen;
-        m_palette.Palette[i * 3 + 2] = pcxfile.palette[i].rgbBlue;
+        palette.Palette[i * 3] = pcxfile.palette[i].rgbRed;
+        palette.Palette[i * 3 + 1] = pcxfile.palette[i].rgbGreen;
+        palette.Palette[i * 3 + 2] = pcxfile.palette[i].rgbBlue;
     }
     freeimage(&pcxfile);
     return 0;
@@ -163,35 +163,35 @@ int Bitmap8Bit::importPCXFile(const char* filename)
 // Loki h3maped 0x0819649c..0x08196514, behind importPCXFile.
 int Bitmap8Bit::GetDataSize() const
 {
-    return m_dataSize;
+    return DataSize;
 }
 
 int Bitmap8Bit::GetImageSize() const
 {
-    return m_imageSize;
+    return ImageSize;
 }
 
 int Bitmap8Bit::GetWidth() const
 {
-    return m_width;
+    return Width;
 }
 
 int Bitmap8Bit::GetHeight() const
 {
-    return m_height;
+    return Height;
 }
 
 int Bitmap8Bit::GetPitch() const
 {
-    return m_width;
+    return Width;
 }
 
 TPalette24* Bitmap8Bit::GetPalette()
 {
-    return &m_palette;
+    return &palette;
 }
 
 unsigned char* Bitmap8Bit::GetMap(int x, int y)
 {
-    return m_data + y * GetPitch() + x;
+    return map + y * GetPitch() + x;
 }
