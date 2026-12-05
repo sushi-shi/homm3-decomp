@@ -33,13 +33,9 @@ public:
 
     void import(int w, int h, unsigned char* data, const TPalette24& p24,
                 int csize);
-    void clear();
     int exportPCXFile(const char* filename);
+    void clear();
 
-private:
-    int importPCXFile(const char* filename);
-
-public:
     // Loki h3maped defines the accessors out of line (0x0819649c..).
     int GetDataSize() const;
     int GetImageSize() const;
@@ -48,6 +44,9 @@ public:
     int GetPitch() const;
     TPalette24* GetPalette();
     unsigned char* GetMap(int x, int y);
+
+private:
+    int importPCXFile(const char* filename);
 };
 
 #endif  /* HOMM3_BITMAP8_H */

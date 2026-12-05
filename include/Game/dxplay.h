@@ -214,7 +214,6 @@ SIZE(CDPlayMsg, 0x08);
 // news one per enumerated player and expands it there.
 class CDPlayPlayer {
 public:
-
     DC_ADDRESS(0x08be48, 0x28)
     DC_LOC(203, 6)
     CDPlayPlayer(char* sName, unsigned long dpid)
@@ -245,7 +244,6 @@ SIZE(CDPlayPlayer, 0x104);
 // 0x8be7a. Retail AddGroupEnum expands the same name copy and DPID store.
 class CDPlayGroup : public CDPlayPlayer {
 public:
-
     DC_ADDRESS(0x08be70, 0x1c)
     DC_LOC(231, 3)
     CDPlayGroup(char* sName, unsigned long dpid)
@@ -264,6 +262,7 @@ class CDPlayAddressElement {
 public:
     GUID m_guid;  // +0x00
     char* m_pData;  // +0x10
+    unsigned long m_size;  // +0x14
 
     DC_ADDRESS(0x08be8c, 0x44)
     DC_LOC(244, 11)
@@ -282,7 +281,6 @@ public:
     {
         delete [] m_pData;
     }
-    unsigned long m_size;  // +0x14
 };
 
 // Dreamcast CodeView proves this complete virtual order. Retail's
@@ -554,14 +552,6 @@ public:
     virtual bool RegisterApp(
         char* appName, char* fileName, char* commandLine,
         GUID appGuid, char* executableName);
-    CDPlayConnection* CreateTCPIPConnection(
-        char* sIPAddress, char* sName, CDPlayConnection* pConnAppend);
-    CDPlayConnection* CreateIPXConnection(
-        char* sName, CDPlayConnection* pConnAppend);
-    CDPlayConnection* CreateModemConnection(
-        char* sName, char* sPhoneNbr, char* sModemString);
-    CDPlayConnection* CreateSerialConnection(
-        char* sName, struct _DPCOMPORTADDRESS* comportInfo);
     DPLCONNECTION* GetConnectionSettings(
         unsigned long dwAppId, unsigned long* pSize);
     bool SetConnectionSettings(
@@ -572,6 +562,14 @@ public:
     bool SendLobbyMsg(unsigned long dwAppId, void* pData, unsigned long dwSize);
     bool ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg);
     bool TestLobbied();
+    CDPlayConnection* CreateTCPIPConnection(
+        char* sIPAddress, char* sName, CDPlayConnection* pConnAppend);
+    CDPlayConnection* CreateIPXConnection(
+        char* sName, CDPlayConnection* pConnAppend);
+    CDPlayConnection* CreateModemConnection(
+        char* sName, char* sPhoneNbr, char* sModemString);
+    CDPlayConnection* CreateSerialConnection(
+        char* sName, struct _DPCOMPORTADDRESS* comportInfo);
     virtual bool EnumLobbyConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(
@@ -593,7 +591,6 @@ public:
     virtual bool GetIPAddress(
         unsigned long dpid, char* sIPAddress);
 
-public:
     // Reachable by the EnumAddress file-scope callback (vtable slot unchanged).
     // DC 0x8bba4 and retail 0x499e20 directly call this protected virtual.
     friend int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwDataSize, const void* lpData, void* lpContext);

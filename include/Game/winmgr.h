@@ -54,6 +54,19 @@ enum EDialogReturnType {
 // dropped one of the two hover ints.
 class heroWindowManager : public baseManager {
 public:
+    heroWindowManager();
+    virtual int Open(int newPriority);
+    virtual void Close();
+    virtual int Main(message& msg);
+    void AddWindow(heroWindow* newWindow, int newPriority,
+                   bool update);
+    void RemoveWindow(heroWindow* killWindow);
+    int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
+    int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
+                 int fadeIn);
+    int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
+                     TDialogHandler dialogDrawFunction, int fadeIn);
+    void DoQuickView(heroWindow* window);
     // +0x38: NormalDialog's result slot (AppWndProc's WM_CLOSE tests
     // it against 0x7805, the confirm-OK command).
     int dialogReturn;
@@ -70,6 +83,8 @@ public:
     static const SLimitData NullLimits;
     int colorCyclingOn;
     unsigned char isWaitingForFadeIn;
+
+private:
     // +0x4c: the manager's SECOND owned bitmap. Byte-proven by Close
     // (0x6022d0), which deletes it through the same virtual slot-0 +
     // flag-1 tail it uses on screenBitmap, and it is the only member
@@ -77,23 +92,9 @@ public:
     // source the Save/Release pair works on. Dreamcast supplies the
     // bmpFizzleSource member name.
 
-private:
     Bitmap16Bit* bmpFizzleSource;
 
 public:
-    heroWindowManager();
-    virtual int Open(int newPriority);
-    virtual void Close();
-    virtual int Main(message& msg);
-    void AddWindow(heroWindow* newWindow, int newPriority,
-                   bool update);
-    void RemoveWindow(heroWindow* killWindow);
-    int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
-    int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                 int fadeIn);
-    int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                     TDialogHandler dialogDrawFunction, int fadeIn);
-    void DoQuickView(heroWindow* window);
     void sleepAllWindows(unsigned char sleep);
     // DC winmgr.cpp:844 and :856.
     // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
@@ -123,21 +124,9 @@ public:
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
     }
+    void FadeScreen(int inOut, int speed, unsigned char expect_fadein);
     void ScreenShot();
     void SaveFizzleSource(int startX, int startY, int width, int height);
-    void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);
-    void NextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
-    void Flash(int startX, int startY, int width, int height, int iFadeTime);
-    void FadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
-                  int dx, int dy, unsigned char tblit, int nframes, int period);
-    // Dreamcast declares DissolveBlit here and never calls it; no native image has
-    // a body.
-    void DissolveBlit(int, int, int, int, const Bitmap816*, int, int, bool,
-                      unsigned long);
-    void FadeScreen(int inOut, int speed, unsigned char expect_fadein);
-    void SaveFizzleSourceX(int startX, int startY, int width, int height);
-    void FizzleForwardX(int startX, int startY, int width, int height,
-                        int iFadeTime);
 
     DC_ADDRESS(0x0230bc, 0x48)
     DC_LOC(181, 3)
@@ -146,14 +135,17 @@ public:
         SaveFizzleSource(limits.iMinX, limits.iMinY,
                          limits.Width(), limits.Height());
     }
+    void SaveFizzleSourceX(int startX, int startY, int width, int height);
 
-    DC_ADDRESS(0x023104, 0x50)
-    DC_LOC(187, 3)
-    void FizzleForward(const SLimitData& limits, int fadeTime)
+    DC_ADDRESS(0x070b40, 0x48)
+    DC_LOC(198, 3)
+    void SaveFizzleSourceX(const SLimitData& limits)
     {
-        FizzleForward(limits.iMinX, limits.iMinY,
-                      limits.Width(), limits.Height(), fadeTime);
+        SaveFizzleSourceX(limits.iMinX, limits.iMinY,
+                          limits.Width(), limits.Height());
     }
+    void FizzleForwardX(int startX, int startY, int width, int height,
+                        int iFadeTime);
 
     // DC WinMgr.h:193..200 proves the const-reference
     // rectangle overloads and their Width/Height calls. Complete uses the X
@@ -165,18 +157,27 @@ public:
         FizzleForwardX(limits.iMinX, limits.iMinY,
                        limits.Width(), limits.Height(), fadeTime);
     }
-
-    DC_ADDRESS(0x070b40, 0x48)
-    DC_LOC(198, 3)
-    void SaveFizzleSourceX(const SLimitData& limits)
-    {
-        SaveFizzleSourceX(limits.iMinX, limits.iMinY,
-                          limits.Width(), limits.Height());
-    }
     // 0x6030c0, the fizzle buffer's release. Order-mapped between
     // FizzleForwardX and FadeToBlack and byte-shaped: it deletes
     // bmpFizzleSource through the virtual slot-0 tail and nulls it.
     void ReleaseFizzleSource();
+    void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);
+
+    DC_ADDRESS(0x023104, 0x50)
+    DC_LOC(187, 3)
+    void FizzleForward(const SLimitData& limits, int fadeTime)
+    {
+        FizzleForward(limits.iMinX, limits.iMinY,
+                      limits.Width(), limits.Height(), fadeTime);
+    }
+    void Flash(int startX, int startY, int width, int height, int iFadeTime);
+    void NextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
+    void FadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
+                  int dx, int dy, unsigned char tblit, int nframes, int period);
+    // Dreamcast declares DissolveBlit here and never calls it; no native image has
+    // a body.
+    void DissolveBlit(int, int, int, int, const Bitmap816*, int, int, bool,
+                      unsigned long);
     int ConvertToHover(message& msg);
     void FadeToBlack(int speed, unsigned char expect_fadein);
     void FadeFromBlack(int speed);

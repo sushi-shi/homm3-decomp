@@ -96,10 +96,8 @@ public:
         MAX_WIDGET_ID = 0xffff
     };
     heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
-    void CenterWindow(int centerX, int centerY);
     void MoveWindow(int deltaX, int deltaY);
-    void EnableAllWidgets(unsigned char enable);
-    void RemoveAndDeleteWidget(int inID);
+    void CenterWindow(int centerX, int centerY);
     int BroadcastMessage(message& msg);
     int BroadcastMessage(int id, int codeX, int codeY, int extra);
     int WidgetSetStatus(int id, int status);
@@ -111,6 +109,8 @@ public:
     // Dreamcast declares ExpungeWidgets here and never calls it; no native image has
     // a body.
     void ExpungeWidgets();
+    void RemoveAndDeleteWidget(int inID);
+    void EnableAllWidgets(unsigned char enable);
     widget* GetWidget(int id);
     void SetFocus(int id);
     // Dreamcast declares GetFocus here and never calls it; no native image has
@@ -197,9 +197,6 @@ public:
 // widget/heroWindow placement), OnWidgetDeselect has no distinct retail
 // row here, and the three claims in between were each one slot low.
 class CHeroWindowEx : public heroWindow {
-protected:
-    int m_lastIMHoverID;   // +0x4c, -1 in the ctor, latched by ProcessHover
-
 public:
     CHeroWindowEx(int winX, int winY, int winWidth, int winHeight, unsigned winType);
 
@@ -218,6 +215,8 @@ public:
     void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
 
 protected:
+    int m_lastIMHoverID;   // +0x4c, -1 in the ctor, latched by ProcessHover
+
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);  // slot 12
     virtual textWidget* GetRolloverWidget();                            // slot 13
 };

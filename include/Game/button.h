@@ -63,30 +63,39 @@ public:
     };
     button();
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
+    void SetPalette(const char* palette_name);
     // Dreamcast ?click_sample@button@@2PAVsample@@A; retail .bss
     // 0x694da4 (defined in button.cpp).
     static sample* click_sample;
-    void SetPalette(const char* palette_name);
     button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     int Select(message& msg);
     // E:\gamedcs\button.cpp:401
     int Deselect(message& msg);
-
-    // Dreamcast homes SetText and set_hotkey in Button.h itself; the
-    // wrapper is inlined at its call sites.
-    DC_ADDRESS(0x057da4, 0x18)
-    DC_LOC(78, 1)
-    void SetText(const char* new_text) { Text = new_text; }
 
     // Dreamcast button.h:99 (one store); used in the six loops of
     // TSingleSelectionWindow::CreateFilterWidgets.
     DC_ADDRESS(0x0669f4, 0x6)
     DC_LOC(99, 2)
     void set_disabled_frame(long frame) { disabled_frame = frame; }
+
+    // Dreamcast homes SetText and set_hotkey in Button.h itself; the
+    // wrapper is inlined at its call sites.
+    DC_ADDRESS(0x057da4, 0x18)
+    DC_LOC(78, 1)
+    void SetText(const char* new_text) { Text = new_text; }
     // The later private highlight frame has no Dreamcast field; its outside
     // writer (TSingleSelectionWindow::createRandomMapOptionWidgets) takes the same
     // setter form beside set_disabled_frame. Project name.
     void setHighlightFrame(long frame) { m_highlightedFrame = frame; }
+    virtual int Main(message& msg);  // slot 2, retail 0x456190
+
+    virtual int GetRealWidth() const;  // slot 6, folded retail 0x4eab20
+    virtual int GetRealHeight() const; // slot 5, folded retail 0x4eab30
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
+    virtual void Draw() const;  // slot 4, retail 0x456940
+    virtual void Dim() const;
+
+    virtual ~button();
 
     VA(0x004e1370, 0x1AF)
     DC_ADDRESS(0x002e10, 0x20)
@@ -101,15 +110,6 @@ public:
     DC_ADDRESS(0x002e30, 0x18)
     DC_LOC(120, 3)
     void clear_hotkeys() { hotKeyCodes.clear(); }
-    virtual int Main(message& msg);  // slot 2, retail 0x456190
-
-    virtual int GetRealWidth() const;  // slot 6, folded retail 0x4eab20
-    virtual int GetRealHeight() const; // slot 5, folded retail 0x4eab30
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void Draw() const;  // slot 4, retail 0x456940
-    virtual void Dim() const;
-
-    virtual ~button();
     // widget slot 12, overridden at 0x456a10 - the only override of it
     // in the image. Descriptive name inherited from widget.h.
     virtual void onSleepChange(int on);
@@ -124,15 +124,15 @@ public:
     textButton();
     textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color);
 
+    virtual void Draw() const;    // slot 4, retail 0x456ca0
+
+    virtual ~textButton();  // retail 0x456bf0
+
     // DC assigns the inherited Text string directly, distinct from
     // button::SetText; inlined in TurnChatOn/Off.
     DC_ADDRESS(0x14762c, 0x24)
     DC_LOC(136, 1)
     void SetText(const char* new_text) { Text = new_text; }
-
-    virtual void Draw() const;    // slot 4, retail 0x456ca0
-
-    virtual ~textButton();  // retail 0x456bf0
 
 private:
     font* Font;

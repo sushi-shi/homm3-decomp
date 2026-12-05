@@ -157,24 +157,26 @@ public:
     virtual void process_hover();  // slot 7
     virtual void Dim() const;  // slot 8
     virtual void enable(unsigned char arg);  // slot 9
-    // Original set_help_text@@QAAXPBD0_N proves Boolean text ownership.
-    void set_help_text(const char* text, const char* rclick, bool copyText);
-    int send_message(widget::ECommands command, int extra);
 
-    VA(0x00404df0, 0x1)
-    DC_ADDRESS(0x054d1c, 0x4)
-    MAC_ADDRESS(0x05ef60, 0x4)  // shared empty focus hook, vtable slots 10/11;
-    DC_LOC(186, 1)  // DC stub
-    virtual void OnSetFocus() {}  // slot 10
+    // Inlined in the bottom-view updates.
+    DC_ADDRESS(0x056e20, 0x1c)
+    DC_LOC(271, 3)
+    void force_update() { send_message(WIDGET_SET_STATUS, WIDGET_UPDATE); }
 
-    DC_ADDRESS(0x054d20, 0x4)
-    DC_LOC(187, 1)  // DC stub
-    virtual void OnKillFocus() {}  // slot 11
+    // Dreamcast header inlines used by mode-switch paths.
+    DC_ADDRESS(0x05abf4, 0x24)
+    DC_LOC(251, 4)
+    void hide()
+    {
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
+    }
 
-    // DC Widget.h:225-226: static hover reset.
-    DC_ADDRESS(0x12859c, 0xc)
-    DC_LOC(225, 2)
-    static void clear_hover_widget() { last_hover_widget = NULL; }
+    DC_ADDRESS(0x05ac18, 0x24)
+    DC_LOC(257, 4)
+    void show()
+    {
+        send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
+    }
 
     // Dreamcast Widget.h:231; inlined in every caller.
     DC_ADDRESS(0x06a3e8, 0x4)
@@ -187,6 +189,20 @@ public:
     const char* get_rclick_text() const
     {
         return RightClick ? RightClick : RollOver;
+    }
+    // Original set_help_text@@QAAXPBD0_N proves Boolean text ownership.
+    void set_help_text(const char* text, const char* rclick, bool copyText);
+
+    // Original set_visible@@QAAX_N proves the Boolean visibility argument.
+    VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
+    DC_ADDRESS(0x056df8, 0x28)
+    DC_LOC(263, 6)
+    void set_visible(bool arg)
+    {
+        if (arg)
+            send_message(WIDGET_SET_STATUS, WIDGET_DRAWN);
+        else
+            send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
     }
 
     // DC-attested name (?sleep@widget@@QAAX_N@Z, E:\gamedcs\Widget.h:244)
@@ -205,42 +221,25 @@ public:
                 onSleepChange(0);
         }
     }
+    int send_message(widget::ECommands command, int extra);
 
-    // Dreamcast header inlines used by mode-switch paths.
-    DC_ADDRESS(0x05abf4, 0x24)
-    DC_LOC(251, 4)
-    void hide()
-    {
-        send_message(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
-    }
+    // DC Widget.h:225-226: static hover reset.
+    DC_ADDRESS(0x12859c, 0xc)
+    DC_LOC(225, 2)
+    static void clear_hover_widget() { last_hover_widget = NULL; }
 
-    DC_ADDRESS(0x05ac18, 0x24)
-    DC_LOC(257, 4)
-    void show()
-    {
-        send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
-    }
+    VA(0x00404df0, 0x1)
+    DC_ADDRESS(0x054d1c, 0x4)
+    MAC_ADDRESS(0x05ef60, 0x4)  // shared empty focus hook, vtable slots 10/11;
+    DC_LOC(186, 1)  // DC stub
+    virtual void OnSetFocus() {}  // slot 10
 
-    // Original set_visible@@QAAX_N proves the Boolean visibility argument.
-    VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
-    DC_ADDRESS(0x056df8, 0x28)
-    DC_LOC(263, 6)
-    void set_visible(bool arg)
-    {
-        if (arg)
-            send_message(WIDGET_SET_STATUS, WIDGET_DRAWN);
-        else
-            send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
-    }
-
-    // Inlined in the bottom-view updates.
-    DC_ADDRESS(0x056e20, 0x1c)
-    DC_LOC(271, 3)
-    void force_update() { send_message(WIDGET_SET_STATUS, WIDGET_UPDATE); }
+    DC_ADDRESS(0x054d20, 0x4)
+    DC_LOC(187, 1)  // DC stub
+    virtual void OnKillFocus() {}  // slot 11
 
     // DC field-list order puts the data after the methods; CodeWarrior then
     // keeps the vptr at +0, as every Mac widget virtual call reads it.
-public:
     heroWindow* parentWindow;
     widget* prevWidget;
     widget* nextWidget;

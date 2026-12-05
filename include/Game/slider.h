@@ -20,10 +20,31 @@ public:
 
     typedef void (*TSliderFunction)(int, heroWindow*);
 
+    // Dreamcast declares hotKeys/scrolling as bytes followed by lastFocus;
+    // retail shifts them to +0x5c/+0x5d and +0x60.
+
+    slider();
+    slider(int x, int y, int w, int h, int id, int num,
+           TSliderFunction func, EGraphics graphics, int page,
+           bool hotKey);
+    virtual ~slider();
+
+    virtual int Main(message& msg);                 // slot 2
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
+    virtual void Draw() const;                            // slot 4
+    virtual int GetRealHeight() const;                    // slot 5
+    virtual int GetRealWidth() const;                     // slot 6
+    virtual void enable(unsigned char arg);          // slot 9
+    virtual void OnSetFocus();                      // slot 10
+    virtual void OnKillFocus();                     // slot 11
+    virtual void SetResolution(int num);            // slot 13
+    virtual void SetState(int state);               // slot 14
+    virtual void UpdateResolution(int num);         // slot 15
+
+protected:
     // Retail reordered the Dreamcast fields after widget. Every offset below
     // is read or written by 0x596050..0x597184; the resulting size is 0x68.
 
-protected:
     CSprite* sliderSprite;          // +0x30
     Bitmap816* sliderBitmap;        // +0x34
     int oldState;                   // +0x38
@@ -51,29 +72,6 @@ protected:
     unsigned char hotKeys;          // +0x5c
     unsigned char scrolling;        // +0x5d
 
-public:
-    // Dreamcast declares hotKeys/scrolling as bytes followed by lastFocus;
-    // retail shifts them to +0x5c/+0x5d and +0x60.
-
-    slider();
-    slider(int x, int y, int w, int h, int id, int num,
-           TSliderFunction func, EGraphics graphics, int page,
-           bool hotKey);
-    virtual ~slider();
-
-    virtual int Main(message& msg);                 // slot 2
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void Draw() const;                            // slot 4
-    virtual int GetRealHeight() const;                    // slot 5
-    virtual int GetRealWidth() const;                     // slot 6
-    virtual void enable(unsigned char arg);          // slot 9
-    virtual void OnSetFocus();                      // slot 10
-    virtual void OnKillFocus();                     // slot 11
-    virtual void SetResolution(int num);            // slot 13
-    virtual void SetState(int state);               // slot 14
-    virtual void UpdateResolution(int num);         // slot 15
-
-protected:
     int lastFocus;                  // +0x60
     TSliderFunction sliderFunction; // +0x64
 

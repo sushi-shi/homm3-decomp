@@ -73,12 +73,12 @@ protected:
     int m_spriteY;  // +0x60
     int m_spriteFrame;  // +0x64
     int m_seq;  // +0x68
-
-    void CalcSpriteDimensions(CSprite* pSprite, int& maxWidth,
-                              int& maxHeight, int& minY);
     const char* m_sSprite;  // +0x6c
     unsigned char m_palUpdated;  // +0x70
     CSprite* m_pSprite;  // +0x74
+
+    void CalcSpriteDimensions(CSprite* pSprite, int& maxWidth,
+                              int& maxHeight, int& minY);
 };
 SIZE(CAnimatedDlg, 0x78);
 

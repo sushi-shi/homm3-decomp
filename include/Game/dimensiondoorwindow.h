@@ -21,10 +21,11 @@ public:
     virtual int ExitDialog(message& msg);
 
 private:
+    textWidget* RolloverWidget;
+
     // Dreamcast declares convertID2HelpID last in the class record and never
     // calls it; no native image has a body.
     int convertID2HelpID(int id) const;
-    textWidget* RolloverWidget;
 };
 SIZE(TDimensionDoorWindow, 0x64);
 
@@ -39,10 +40,11 @@ public:
     virtual int ExitDialog(message& msg);
 
 private:
+    textWidget* RolloverWidget;
+
     // Dreamcast declares convertID2HelpID last in the class record and never
     // calls it; no native image has a body.
     int convertID2HelpID(int id) const;
-    textWidget* RolloverWidget;
 };
 SIZE(TSkuttleBoatWindow, 0x64);
 

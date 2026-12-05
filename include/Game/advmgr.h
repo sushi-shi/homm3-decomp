@@ -849,6 +849,77 @@ public:
     // allocation temporaries (0x407098 and 0x407148 store to [ebp-0x10]).
     // Two direct push_back temporaries interfere and take separate slots.
     void cacheGraphic(resource* graphic) { CachedGraphics.push_back(graphic); }
+
+    advManager();
+    virtual int Open(int newPriority);
+    virtual void Close();
+    virtual int Main(message& msg);
+    void UpdateScreen(int bAllowIntermediateMouse, int bForceDraw);
+    BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
+    TreasureData* get_treasure_data(NewmapCell* cell) const;
+    void RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSaveBorder);
+    NewmapCell* DoAdvCommand(type_point& trigger_point);
+    // DoAdvCommand's route walker hands the trigger cell straight to this
+    // dispatcher.
+    void DoEvent(NewmapCell* eventCell, type_point point);
+    void DoAIEvent(NewmapCell* cell, class hero* current_hero,
+                   type_point point);
+    void DeactivateCurrTown(bool waitingPlayer);
+    void DemobilizeCurrHero(bool waitingPlayer, bool draw_changes);
+    void DeactivateCurrHero(bool waitingPlayer);
+    void HeroSwap(class hero* leftHero, class hero* rightHero);
+    void GeneratorEvent(class hero* who, NewmapCell* eventCell,
+                        type_point point);
+    void TownEvent(NewmapCell* cell, type_point point,
+                   unsigned char human_player);
+    // DC events.cpp:5851 proves the creature enum. The mine caller uses
+    // the army's typed creature view, preserving the retail argument order
+    // without an int facade or an enum-conversion helper in its call.
+    int CombatMonsterEvent(class hero* who, TCreatureType monType,
+                           int* numMons, NewmapCell* eventCell,
+                           type_point point, enum TCreatureType monType2,
+                           int numMons2, int numGroups2,
+                           enum TCreatureType monType3, int numMons3,
+                           int numGroups3);
+    void DoWhirlpool(class hero* who);
+    bool DoSystemOptions();
+    void HeroLoses(class hero* who, int vanish_sound);
+    void InsertSound(int x, int y, int z, int soundPriority, int soundsType);
+    void EraseAndFizzle(NewmapCell* eventCell, type_point point,
+                        int fizzleSound);
+    int ProcessSelect(const message& msg, type_point& trigger_point,
+                      NewmapCell*& peventCell);
+    int ProcessDeSelect(const message& msg, bool& exitFlag,
+                        type_point& trigger_point, NewmapCell*& peventCell);
+    int ProcessKeyPress(const message& msg, bool& exitFlag,
+                        type_point& trigger_point, NewmapCell*& peventCell);
+    void ProcessRadarSelect(const message* msg);
+    void ProcessMapSelect(const message& msg, type_point& trigger_point,
+                          NewmapCell*& peventCell);
+    // Original EraseObj public ends in _N: the recording latch is bool.
+    void EraseObj(NewmapCell* thisCell, type_point point,
+                  bool record);
+    void OverrideBottomView(EBottomViewType view, int time);
+    void HideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
+    void Reseed(int targetX, int targetY);
+    void CheckDimNextHeroBut();
+    // cursor.obj's adjacent-monster sweep (0x481900), an advManager member
+    // the Dreamcast defines in cursor.cpp. DoEventAnchor passes a local it
+    // never reads back.
+    void CheckAdjacentMon(int* bFoughtBattle);
+    void SetInitialMapOrigin();
+    // 0x4ad470. `ret 0x28` against the Dreamcast's TEN parameters is the arity
+    // screen, the 5425/2540 size ratio sits in
+    // the SH4->x86 band, and the DC xref graph makes DoCombat exactly the
+    // two-call callee TownEvent has left once every other edge is
+    // matched. Both retail call sites fill the left/right pairs in the
+    // DC's own order.
+    int DoCombat(type_point point, class hero* leftHero,
+                 armyGroup* leftArmyGroup, long iRightPlayer,
+                 class town* rightTown, class hero* rightHero,
+                 armyGroup* rightArmyGroup, int iSeed,
+                 bool bFinishHeroes,
+                 bool alternate_layout);
     // The wandering-monster attack sprite, avwattak.def, loaded once by
     // open. While a hero walks into a monster, DoEventWanderingMonster
     // sets the three monAttack fields below and DrawAdvObj (with its
@@ -943,76 +1014,6 @@ private:
     std::string BottomViewText;  // +0x3a8
 
 public:
-    advManager();
-    virtual int Open(int newPriority);
-    virtual void Close();
-    virtual int Main(message& msg);
-    void UpdateScreen(int bAllowIntermediateMouse, int bForceDraw);
-    BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
-    TreasureData* get_treasure_data(NewmapCell* cell) const;
-    void RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSaveBorder);
-    NewmapCell* DoAdvCommand(type_point& trigger_point);
-    // DoAdvCommand's route walker hands the trigger cell straight to this
-    // dispatcher.
-    void DoEvent(NewmapCell* eventCell, type_point point);
-    void DoAIEvent(NewmapCell* cell, class hero* current_hero,
-                   type_point point);
-    void DeactivateCurrTown(bool waitingPlayer);
-    void DemobilizeCurrHero(bool waitingPlayer, bool draw_changes);
-    void DeactivateCurrHero(bool waitingPlayer);
-    void HeroSwap(class hero* leftHero, class hero* rightHero);
-    void GeneratorEvent(class hero* who, NewmapCell* eventCell,
-                        type_point point);
-    void TownEvent(NewmapCell* cell, type_point point,
-                   unsigned char human_player);
-    // DC events.cpp:5851 proves the creature enum. The mine caller uses
-    // the army's typed creature view, preserving the retail argument order
-    // without an int facade or an enum-conversion helper in its call.
-    int CombatMonsterEvent(class hero* who, TCreatureType monType,
-                           int* numMons, NewmapCell* eventCell,
-                           type_point point, enum TCreatureType monType2,
-                           int numMons2, int numGroups2,
-                           enum TCreatureType monType3, int numMons3,
-                           int numGroups3);
-    void DoWhirlpool(class hero* who);
-    bool DoSystemOptions();
-    void HeroLoses(class hero* who, int vanish_sound);
-    void InsertSound(int x, int y, int z, int soundPriority, int soundsType);
-    void EraseAndFizzle(NewmapCell* eventCell, type_point point,
-                        int fizzleSound);
-    int ProcessSelect(const message& msg, type_point& trigger_point,
-                      NewmapCell*& peventCell);
-    int ProcessDeSelect(const message& msg, bool& exitFlag,
-                        type_point& trigger_point, NewmapCell*& peventCell);
-    int ProcessKeyPress(const message& msg, bool& exitFlag,
-                        type_point& trigger_point, NewmapCell*& peventCell);
-    void ProcessRadarSelect(const message* msg);
-    void ProcessMapSelect(const message& msg, type_point& trigger_point,
-                          NewmapCell*& peventCell);
-    // Original EraseObj public ends in _N: the recording latch is bool.
-    void EraseObj(NewmapCell* thisCell, type_point point,
-                  bool record);
-    void OverrideBottomView(EBottomViewType view, int time);
-    void HideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
-    void Reseed(int targetX, int targetY);
-    void CheckDimNextHeroBut();
-    // cursor.obj's adjacent-monster sweep (0x481900), an advManager member
-    // the Dreamcast defines in cursor.cpp. DoEventAnchor passes a local it
-    // never reads back.
-    void CheckAdjacentMon(int* bFoughtBattle);
-    void SetInitialMapOrigin();
-    // 0x4ad470. `ret 0x28` against the Dreamcast's TEN parameters is the arity
-    // screen, the 5425/2540 size ratio sits in
-    // the SH4->x86 band, and the DC xref graph makes DoCombat exactly the
-    // two-call callee TownEvent has left once every other edge is
-    // matched. Both retail call sites fill the left/right pairs in the
-    // DC's own order.
-    int DoCombat(type_point point, class hero* leftHero,
-                 armyGroup* leftArmyGroup, long iRightPlayer,
-                 class town* rightTown, class hero* rightHero,
-                 armyGroup* rightArmyGroup, int iSeed,
-                 bool bFinishHeroes,
-                 bool alternate_layout);
     int DoNetCombat(class CNetMsg* netMsg);
     void SendHeroTownData(type_point point, hero* leftHero,
                           armyGroup* leftArmyGroup, long right_player,
@@ -1251,6 +1252,17 @@ public:
                              signed char* iWinner,
                              unsigned char* bRetreatWin,
                              unsigned char* bCombatSurrender);
+
+    // DC's fixed viewport center is (6,5);
+    // Complete's wider view uses (9,8).
+    DC_ADDRESS(0x01f000, 0x84)
+    DC_LOC(1245, 4)
+    type_point get_map_center() const
+    {
+        return type_point(map_origin.x + HERO_VIEW_TILE_X,
+                          map_origin.y + HERO_VIEW_TILE_Y,
+                          map_origin.z);
+    }
     // Dreamcast declares DrawCell here and never calls it; no native image has a
     // body.
     void DrawCell(int, int, int, int, int, int, bool);
@@ -1282,44 +1294,6 @@ public:
                       bool bForceDraw,
                       bool bUpdateBottomView);
     void CompleteDraw(bool bForceDraw);
-    void EventSound(NewmapCell* cell);
-    void EventSound(int eventID, int extraInfo);
-    // Dreamcast declares EventWindow here and never calls it; no native image has a
-    // body.
-    void EventWindow(int, int, const char*, int, int, int, int, int);
-    short RecruitEvent(hero* who, TCreatureType creature, short available);
-    void SetEnvironmentOrigin(type_point point, int reset);
-    // HeroView (0x4e1800) calls this on the dismiss path.
-    void FizzleCenter(int whichSound);
-    void VWCompleteDraw(int startX, int startY, int z, int drawwidth,
-                        int drawheight);
-
-private:
-    // human_player is spelled bool: the body forwards it dword-wide to a
-    // dozen bool-parameter handlers, and an unsigned char here makes VC6
-    // renormalize (`test dl,dl / setne al`) at every one of those sites.
-    void DispatchEvent(class hero* current_hero, NewmapCell* cell,
-                       type_point point, bool human_player);
-    // Three callees of the monolith pair (0x4a2800, 0x4a8230, 0x4a8390);
-    // events.cpp records how each was located.
-    void do_event_hero(class hero* current_hero, NewmapCell* cell,
-                       type_point point, bool human_player);
-    void do_event_lith_one_way(class hero* current_hero, NewmapCell* cell,
-                               bool human_player);
-    void do_event_lith_two_way(class hero* current_hero, NewmapCell* cell,
-                               bool human_player);
-
-public:
-    // DC's fixed viewport center is (6,5);
-    // Complete's wider view uses (9,8).
-    DC_ADDRESS(0x01f000, 0x84)
-    DC_LOC(1245, 4)
-    type_point get_map_center() const
-    {
-        return type_point(map_origin.x + HERO_VIEW_TILE_X,
-                          map_origin.y + HERO_VIEW_TILE_Y,
-                          map_origin.z);
-    }
     void TurnTo(int newDirection);
     // Dreamcast declares MoveOrigin here and never calls it; no native image has a
     // body.
@@ -1356,6 +1330,7 @@ public:
                               int tileh);
     void DrawAdventureMapGems();
     int MoreTreesNear(type_point point);
+    void PuzzleDraw(int startX, int startY, int z, int ultX, int ultY);
     void ViewPuzzle();
     void UpdateRadar(type_point origin, bool updateFlag,
                      bool bPartialUpdate, bool view_mines,
@@ -1377,18 +1352,13 @@ public:
                         bool draw_changes);
     void DrawRolloverText(char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
-
-private:
-    void ClearBottomView();
-
-public:
-    void GetCursorSampleSet(int walkSpeed);
-    void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
+    void EventSound(NewmapCell* cell);
+    void EventSound(int eventID, int extraInfo);
+    // Dreamcast declares EventWindow here and never calls it; no native image has a
+    // body.
+    void EventWindow(int, int, const char*, int, int, int, int, int);
+    short RecruitEvent(hero* who, TCreatureType creature, short available);
     NewmapCell* GetCell(int x, int y, int z);
-    void CheckLoadSample(e_looping_sound_id id_num);
-    void CheckDimHero();
-    void PuzzleDraw(int startX, int startY, int z, int ultX, int ultY);
-    unsigned short GetRouteArray(int x, int y, int z);
     NewmapCell* GetCell(type_point point);
     void CastSpell(SpellID whichSpell);
     void SummonBoat(TSkillMastery level);
@@ -1409,13 +1379,20 @@ public:
                     bool bIsRemoteMove, bool draw_changes,
                     bool is_replay);
     void DoAdventureOptions();
+
+    void GetCursorSampleSet(int walkSpeed);
+    void SetEnvironmentOrigin(type_point point, int reset);
+    // HeroView (0x4e1800) calls this on the dismiss path.
+    void FizzleCenter(int whichSound);
     int ProcessWaitingHover(int mouseX, int mouseY);
     int ProcessHover(int mouseX, int mouseY);
+    void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
     int ProcessSearch(int x, int y, int z);
     void UpdBottomView(bool force_update, bool bDrawWindow,
                        unsigned char bUpdate);
     void ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton);
     void SeedTo(type_point target);
+    void CheckDimHero();
     void ForceNewHover();
     void ScreenScroll(int iDir, int bChangeMouse);
     void CheckScreenScroll();
@@ -1433,25 +1410,34 @@ public:
     void CheckCastSpell();
     void TrimLoopingSounds(int iMaxSoundsAllowed);
     e_looping_sound_id GetSoundId(int x, int y, int z);
+    void CheckLoadSample(e_looping_sound_id id_num);
     void DisableButtons();
     void EnableButtons();
     int MouseInScrollZone();
-    void ProcessMapChangeNew(class CMapChange* change);
-    void ViewWorld(int iWhatToDraw, TSkillMastery level);
-    int InMapArea(int x, int y);
-    type_point get_mouse_map_point() const;
-    unsigned short* GetRouteArrayPtr(int x, int y, int z);
+    void VWCompleteDraw(int startX, int startY, int z, int drawwidth,
+                        int drawheight);
+    unsigned short GetRouteArray(int x, int y, int z);
 
 private:
-    // Project-inferred repeated hover transitions; native-public fields stay public.
-    void garrison_quick_view(int id, int x, int y);
-    type_adventure_cursor get_garrison_cursor(NewmapCell* currCell);
-    type_adventure_cursor get_normal_cursor(NewmapCell* currCell);
-    static int get_force_modifier(float strength_ratio);
-    static int get_like_modifier(class hero* current_hero,
-                                 enum TCreatureType creature);
+    void ClearBottomView();
+
+    // human_player is spelled bool: the body forwards it dword-wide to a
+    // dozen bool-parameter handlers, and an unsigned char here makes VC6
+    // renormalize (`test dl,dl / setne al`) at every one of those sites.
+    void DispatchEvent(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool human_player);
+    // Three callees of the monolith pair (0x4a2800, 0x4a8230, 0x4a8390);
+    // events.cpp records how each was located.
+    void do_event_hero(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool human_player);
+    void do_event_lith_one_way(class hero* current_hero, NewmapCell* cell,
+                               bool human_player);
+    void do_event_lith_two_way(class hero* current_hero, NewmapCell* cell,
+                               bool human_player);
 
 public:
+    void ProcessMapChangeNew(class CMapChange* change);
+
     void animate_move(class hero* curr, int direction, int xInc, int yInc);
     int ValidMove(const class hero* currHero, int direction, int bWithEvent,
                   bool normal_move_only);
@@ -1466,6 +1452,7 @@ public:
                          type_point& trigger_point, int* bNoMove,
                          bool bComputerMove, int* bFoughtBattle,
                          bool bIsRemoteMove);
+    type_point get_mouse_map_point() const;
     int GetMoveShowIt(class hero* currHero, int direction);
     void OnMoveHero(class CMapChange* change);
     void OnTeleportHero(class CMapChange* change);
@@ -1480,6 +1467,9 @@ public:
     void OnClaimGarrison(class CMapChange* change);
     void OnClaimShipYard(class CMapChange* change);
     void OnHideHero(class CMapChange* change);
+    void ViewWorld(int iWhatToDraw, TSkillMastery level);
+    int InMapArea(int x, int y);
+    unsigned short* GetRouteArrayPtr(int x, int y, int z);
 
 private:
     // events.obj's 0x49e2e0 (events.cpp:317, dc 0x903b4). `ret 0xc` =
@@ -1494,6 +1484,11 @@ private:
                               bool bIsRemoteMove, long iOrigX,
                               long iOrigY, bool standEnd,
                               int* bFoughtBattle);
+
+    // Project-inferred repeated hover transitions; native-public fields stay public.
+    void garrison_quick_view(int id, int x, int y);
+    type_adventure_cursor get_garrison_cursor(NewmapCell* currCell);
+    type_adventure_cursor get_normal_cursor(NewmapCell* currCell);
     NewmapCell* handle_stop_on_trigger(class hero* curr,
                                        NewmapCell* destCell,
                                        bool bIsRemoteMove,
@@ -1501,6 +1496,9 @@ private:
                                        int* bFoughtBattle,
                                        long curMoveCost,
                                        long nextMoveMinCost);
+    static int get_force_modifier(float strength_ratio);
+    static int get_like_modifier(class hero* current_hero,
+                                 enum TCreatureType creature);
 };
 
 DC_ADDRESS(0x01f084, 0x4c)

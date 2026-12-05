@@ -41,6 +41,9 @@ public:
         GOLD_ICON_ID = 0x3f7
     };
 
+    TResourceDisplay(heroWindow* parent, bool is_small);
+    virtual ~TResourceDisplay();
+
 private:
     unsigned char IsSmall;
 
@@ -53,8 +56,6 @@ private:
     textWidget* DayWidget;
 
 public:
-    TResourceDisplay(heroWindow* parent, bool is_small);
-    virtual ~TResourceDisplay();
     void Update(bool drawRequested, bool update);
     void Clear();
 };

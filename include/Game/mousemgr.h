@@ -44,8 +44,68 @@ public:
         ARTIFACT_SET = 0x4,
         MAX_POINTER_SETS = 0x5
     };
+
+    mouseManager();
+    //   3 ??_GmouseManager 0x50cbc0, with ~mouseManager inlined into it.
+    // The written destructor belongs in mousemgr.cpp (CodeView line 344);
+    // its expansion inside a generated wrapper does not imply header ownership.
+    virtual int Open(int newPriority);
+    virtual void Close();  // slot 1, retail 0x50cc40
+    virtual int Main(message& msg);  // slot 2, folded onto 0x4ec560
+    virtual ~mouseManager();
+    void HidePointer();
+    void ShowPointer(bool force);
+    void SetPointer(int new_frame, EPointerSet new_set);
+    void MouseCoords(int& x, int& y);
+    void Update(bool bForceIt);
+    void CheckUpdate();
+
+    // E:\gamedcs\MouseMgr.h:210/215. Dreamcast emits these header helpers in
+    // kb.obj/adventuremapwindow.obj; Complete inlines both.
+    // DC MouseMgr.h:189-200 (Enable/Disable) returns DisableCount without
+    // mutating it in this build. SetPointer discards both results.
+    DC_ADDRESS(0x01f0d0, 0xe)
+    DC_LOC(189, 6)
+    int Enable() { return DisableCount; }
+
+    DC_ADDRESS(0x01f0e0, 0xe)
+    DC_LOC(197, 4)
+    int Disable() { return DisableCount; }
+
+    // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
+    // helper (the iHideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
+    DC_ADDRESS(0x038064, 0xa)
+    DC_LOC(221, 2)
+    bool IsVis() const { return iHideCount == 0; }
+
+    DC_ADDRESS(0x01f0f0, 0xe)
+    DC_LOC(210, 3)
+    int GetFrame() const
+    {
+        return Frame;
+    }
+
+    DC_ADDRESS(0x0e6eb4, 0x6)
+    DC_LOC(215, 2)
+    EPointerSet GetSet() const
+    {
+        return Set;
+    }
     int bNoChangePointer;
 
+private:
+    // DC MouseMgr.h:204/205: header-inline busy test.
+    DC_ADDRESS(0x0ff774, 0xc)
+    DC_LOC(204, 2)
+    bool isBusy() const { return Busy != 0; }
+
+    void SaveAndDraw(IDirectDrawSurface* dstSurface,
+                     IDirectDrawSurface* saveSurface,
+                     const RECT& dstRect, int x, int y);
+    void RestoreUnderlying(IDirectDrawSurface* surface,
+                           const RECT& dstRect);
+
+public:
     // Dreamcast makes these private. Complete's Windows-only blit in
     // wingraph.cpp reads LastDraw, Sprite, ImageX/ImageY and Busy directly
     // (Dreamcast's isBusy is private too), and the natives show no public
@@ -76,74 +136,16 @@ public:
     // to produce ImageX/ImageY. The members moved within the PC layout.
     int CurrentX;
     int CurrentY;
+
+private:
+    // DC mousemgr.cpp:934; ordinary helper used by Update and ShowPointer.
+    void GetPointerPosition();
+
+public:
     int Busy;
 
 private:
     CRITICAL_SECTION CriticalSection;
-
-public:
-    mouseManager();
-    //   3 ??_GmouseManager 0x50cbc0, with ~mouseManager inlined into it.
-    // The written destructor belongs in mousemgr.cpp (CodeView line 344);
-    // its expansion inside a generated wrapper does not imply header ownership.
-    virtual int Open(int newPriority);
-    virtual void Close();  // slot 1, retail 0x50cc40
-    virtual int Main(message& msg);  // slot 2, folded onto 0x4ec560
-    virtual ~mouseManager();
-    void HidePointer();
-    void ShowPointer(bool force);
-    void SetPointer(int new_frame, EPointerSet new_set);
-    void MouseCoords(int& x, int& y);
-    void Update(bool bForceIt);
-    void CheckUpdate();
-
-    // E:\gamedcs\MouseMgr.h:210/215. Dreamcast emits these header helpers in
-    // kb.obj/adventuremapwindow.obj; Complete inlines both.
-    // DC MouseMgr.h:189-200 (Enable/Disable) returns DisableCount without
-    // mutating it in this build. SetPointer discards both results.
-    DC_ADDRESS(0x01f0d0, 0xe)
-    DC_LOC(189, 6)
-    int Enable() { return DisableCount; }
-
-    DC_ADDRESS(0x01f0e0, 0xe)
-    DC_LOC(197, 4)
-    int Disable() { return DisableCount; }
-
-private:
-    // DC MouseMgr.h:204/205: header-inline busy test.
-    DC_ADDRESS(0x0ff774, 0xc)
-    DC_LOC(204, 2)
-    bool isBusy() const { return Busy != 0; }
-
-public:
-    DC_ADDRESS(0x01f0f0, 0xe)
-    DC_LOC(210, 3)
-    int GetFrame() const
-    {
-        return Frame;
-    }
-
-    DC_ADDRESS(0x0e6eb4, 0x6)
-    DC_LOC(215, 2)
-    EPointerSet GetSet() const
-    {
-        return Set;
-    }
-
-    // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
-    // helper (the iHideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
-    DC_ADDRESS(0x038064, 0xa)
-    DC_LOC(221, 2)
-    bool IsVis() const { return iHideCount == 0; }
-
-private:
-    void SaveAndDraw(IDirectDrawSurface* dstSurface,
-                     IDirectDrawSurface* saveSurface,
-                     const RECT& dstRect, int x, int y);
-    void RestoreUnderlying(IDirectDrawSurface* surface,
-                           const RECT& dstRect);
-    // DC mousemgr.cpp:934; ordinary helper used by Update and ShowPointer.
-    void GetPointerPosition();
 
 public:
     // DC wingraph.cpp:1789 directly calls LoadFrame after GetFrame;

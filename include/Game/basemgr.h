@@ -28,14 +28,14 @@ public:
     char cMgrName[32];
     int status;
 
-    DC_ADDRESS(0x15efd0, 0x4)
-    DC_LOC(41, 1)  // DC stub
-    void SetStatus(short newStatus) { status = newStatus; }
-
     baseManager();
     virtual int Open(int) = 0;         // slot 0
     virtual void Close() = 0;          // slot 1
     virtual int Main(message& msg) = 0;  // slot 2, DC ?Main@...@@UAAHAAUmessage@@@Z
+
+    DC_ADDRESS(0x15efd0, 0x4)
+    DC_LOC(41, 1)  // DC stub
+    void SetStatus(short newStatus) { status = newStatus; }
 };
 SIZE(baseManager, 56);
 

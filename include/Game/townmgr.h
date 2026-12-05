@@ -122,13 +122,13 @@ public:
     // - the four members it tears down need border.h, csprite.h and
     // bitmap816.h complete, and none of them may enter this header.
     ~townObject();
+    // DC public ?Draw@townObject@@QAAXH_N@Z proves the bool parameter.
+    void Draw(int incFrame, bool drawHotspots);
     // Retail 0x5c2ff0 (dc 0x16a2b0), reconstructed in townmgr.cpp.
     // CycleOutline's two expansions of the town-redraw block are the
     // arity evidence: thiscall plus two pushed 1s.
     void DrawOutline();
     void DrawHotspot();
-    // DC public ?Draw@townObject@@QAAXH_N@Z proves the bool parameter.
-    void Draw(int incFrame, bool drawHotspots);
 };
 SIZE(townObject, 0x30);
 
@@ -482,12 +482,13 @@ public:
     virtual ~type_garrison_base_window();
 
 protected:
+    void ViewArmy();
+
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d0910
     // Retail 0x5d05f0 (dc 0x172af0). The dialog's status line, and the
     // town page's pending command with it.
     void SetCommandAndText(message& msg);
     void ShowText();
-    void ViewArmy();
 };
 
 // The two derived garrison windows have EMPTY destructors: retail inlines
@@ -681,11 +682,11 @@ private:
     // reason town.h's get_horde gives: this header does not see that
     // enum, and an enum member would need a cast at the one read.
     int castleType;
+    void SetRolloverText(message& msg);
     // Retail 0x5dcbf0. NOT virtual: 0x5dcbf0 appears in no vtable and in
     // no .rdata cell image-wide, and its one caller (the page's own
     // WindowHandler at 0x5dd2f9) reaches it with a direct call.
     void ShowText();
-    void SetRolloverText(message& msg);
     // Retail 0x5dce50, the fort page's buy button for row `i`.
     void Recruit(int i);
 };
@@ -716,29 +717,9 @@ class CTownNetMsgHandler;
 
 class townManager : public baseManager {
 public:
-
-    // Inlined in town::View (Complete's +0x38 field).
-    DC_ADDRESS(0x168e24, 0x6)
-    DC_LOC(686, 1)
-    void SetTown(town* townToView) { currTown = townToView; }
-
-    // Ten entries including
-    // the neutral town type -1. Complete retains the table at 0x643694.
-    static const TTerrainType TownNativeTerrains[10];
-
-    DC_ADDRESS(0x020280, 0x18)
-    DC_LOC(738, 5)
-    static const char* GetTownTypeName(int type)
-    {
-        return gTownTypeNames[type + 1];
-    }
-
-    DC_ADDRESS(0x04cc8c, 0x10)
-    DC_LOC(745, 4)
-    static TTerrainType GetNativeTerrain(int type)
-    {
-        return TownNativeTerrains[type + 1];
-    }
+    // Dreamcast declares GetLHWidget here and never calls it; no native
+    // image has a body.
+    void GetLHWidget(int);
 
     town* currTown;  // +0x38
     // +0x3c: the panorama background, a bitmapBorder16 -
@@ -765,6 +746,10 @@ public:
     townObject* objects[44];
     int numObjects;  // +0x10c
     int loadedTownType;  // +0x110  ctor -1
+
+    // Ten entries including
+    // the neutral town type -1. Complete retains the table at 0x643694.
+    static const TTerrainType TownNativeTerrains[10];
     // Dreamcast saveWin/townWindow: heroWindow* and TTownScreenWindow*.
     heroWindow* saveWin;  // +0x114
     TTownScreenWindow* townWindow;  // +0x118
@@ -843,6 +828,15 @@ public:
     // through GetNetMsgHandler (0x5537a0) and restored by Close through
     // SetNetMsgHandler (0x553770).
     CNetMsgHandler* pNetMsgHandlerSave;
+    // Retail 0x5d8480 (dc 0x17b318). Inferno's Castle Gate.
+    void DoTownGate();
+    void UpdateTownInfo();
+    void MoveHeroToGarrison();
+    void MoveHeroFromGarrison();
+    void NewStrips();
+    void ArmyCommand(strip* whichStrip, int i, int shift, unsigned char join_dialog);
+    void SwapHeroes();
+    void create_popup_bank(heroWindow* parent);
     int objToBuild;  // +0x1b8  ctor -1
     // +0x1bc: the town's current modal page. DoHall 0x5d27b0 stores its
     // `new THallWindow(townToView->type)` here and handle_mage_guild_click
@@ -855,20 +849,6 @@ public:
     heroWindow* multiWin;  // +0x1c0
     int divideStatus;  // +0x1c4  ResetStrips
     char recruitSelected[0x4];  // +0x1c8  untouched by the retail bodies
-    // Dreamcast declares GetLHWidget here and never calls it; no native
-    // image has a body.
-    void GetLHWidget(int);
-    // Retail 0x5d8480 (dc 0x17b318). Inferno's Castle Gate.
-    void DoTownGate();
-    void MoveHero(town* fromTown, town* toTown);
-    void UpdateTownInfo();
-    void MoveHeroFromGarrison();
-    // DC public ?DrawTown@townManager@@QAAXHH_N@Z; NB11 lowers bool to a byte.
-    void DrawTown(int update, int incFrame, bool drawHotspots);
-    void NewStrips();
-    void ArmyCommand(strip* whichStrip, int i, int shift, unsigned char join_dialog);
-    void SwapHeroes();
-    void MoveHeroToGarrison();
     // +0x1cc, seven bytes - the dwelling slot each of the fort page's
     // seven base rows is currently showing. TCastleWindow's
     // constructor uses each byte as the column of this town's 14-wide
@@ -879,7 +859,6 @@ public:
     unsigned char currentDwellingIDOff[7];
     void ResetStrips();
     void SetCommandAndText(message& msg);
-    void ShowText();
     void SetArmyCommand(int splitEnabled, unsigned char join_dialog);
     // Dreamcast's townManager declares DoCommand(int, unsigned char) beside
     // the three-parameter function (dc 0x176634) and emits no body for it.
@@ -895,6 +874,13 @@ public:
     }
     void DoCommand(int inCommand, unsigned char isGarrison,
                    type_garrison_base_window* garrisonWindow);
+
+    // Inlined in town::View (Complete's +0x38 field).
+    DC_ADDRESS(0x168e24, 0x6)
+    DC_LOC(686, 1)
+    void SetTown(town* townToView) { currTown = townToView; }
+    // DC public ?DrawTown@townManager@@QAAXHH_N@Z; NB11 lowers bool to a byte.
+    void DrawTown(int update, int incFrame, bool drawHotspots);
     void CycleOutline(const int objectIndex, const int x, const int y,
                       const int w, const int h);
     // Retail 0x5d5f30. Prices `buildingId`, puts up TBuyBuildWindow over
@@ -925,15 +911,30 @@ public:
     void SetupMage(heroWindow* mageWin);
 
     townManager();
+    void ShowText();
+    void ChangeTown(bool fade);
     void UnloadTown();
     // Original publics SetupTown/ChangeTown are QAAX_N@Z, independently
     // proving bool fade despite the lowered byte record. Complete retains
     // the same Boolean domain; SetupTown owns the full retail 0x5c6870 body.
     void SetupTown(bool fade);
     void SetupExtraStuff();
-    void ChangeTown(bool fade);
-    void create_popup_bank(heroWindow* parent);
+    void MoveHero(town* fromTown, town* toTown);
     void DoPortalOfSummoning();
+
+    DC_ADDRESS(0x020280, 0x18)
+    DC_LOC(738, 5)
+    static const char* GetTownTypeName(int type)
+    {
+        return gTownTypeNames[type + 1];
+    }
+
+    DC_ADDRESS(0x04cc8c, 0x10)
+    DC_LOC(745, 4)
+    static TTerrainType GetNativeTerrain(int type)
+    {
+        return TownNativeTerrains[type + 1];
+    }
 
 private:
     void DoSkeletonTransformer();

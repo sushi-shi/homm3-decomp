@@ -12,7 +12,6 @@ class iconWidget;
 class Bitmap816;
 class highScoreManager : public baseManager {
 public:
-
 // ResetHighScores 0x4e8fb0 zeroes exactly 22 0x64-byte records, then copies
 // two 41-byte strings and parses the dwords at +0x54/+0x58. AddScoreToHighScore
 // 0x4e91d0 stores difficulty at +0x5c and its one-byte cheat latch at +0x60;
@@ -86,20 +85,18 @@ public:
         CAMPAIGN_CREATURE_1_ID = 1015
     };
 
-    iconWidget* Creatures[2][11];
-    int CreatureFrames[2][11];
-
-private:
-    unsigned char bIsStandard;
-
-public:
 
     THighScoreWindow();
     virtual ~THighScoreWindow();
     void DoModal();
+
+    iconWidget* Creatures[2][11];
+    int CreatureFrames[2][11];
     void Update();
 
 private:
+    unsigned char bIsStandard;
+
     int iCreatureFrame;
     unsigned long lLastServe;
     Bitmap816* hiScoreBack[2];

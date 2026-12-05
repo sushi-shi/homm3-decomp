@@ -41,6 +41,18 @@ public:
     enum EReadType {
         READ_TYPE_INSET = 4
     };
+
+    // Dreamcast ends the 0x70-byte editor with autoDraw at +0x6e.
+    textEntryWidget();
+    textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
+                    char* text, char* fontName,
+                    font::TColor color, unsigned justification,
+                    char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
+                    int textEntryWidgetStyle, int readType, int insetX, int insetY);
+    virtual ~textEntryWidget();
+    virtual int Main(message& msg);
+    virtual void Draw() const;
+    void SetupDisplayString(char* cCore, unsigned short inCursorIndex);
     Bitmap816* textBack;  // 0x50, ResourceManager::GetBitmap816
     CTextEntrySave* saveBack;  // 0x54
     unsigned short cursorIndex;  // 0x58, = Text.size() after every edit
@@ -72,22 +84,6 @@ public:
                                  // READS it in this class; Dreamcast
                                  // independently supplies its name.
     unsigned char focus;  // 0x6d, stored by SetFocus 0x5bab50
-
-protected:
-    unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw
-
-public:
-    // Dreamcast ends the 0x70-byte editor with autoDraw at +0x6e.
-    textEntryWidget();
-    textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
-                    char* text, char* fontName,
-                    font::TColor color, unsigned justification,
-                    char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
-                    int textEntryWidgetStyle, int readType, int insetX, int insetY);
-    virtual ~textEntryWidget();
-    virtual int Main(message& msg);
-    virtual void Draw() const;
-    void SetupDisplayString(char* cCore, unsigned short inCursorIndex);
     char GetCharPressed(message* msg);
     virtual void OnSetFocus();
     virtual void OnKillFocus();
@@ -98,6 +94,8 @@ public:
     virtual void SetAutoDraw(unsigned char b);
 
 protected:
+    unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw
+
     virtual void SaveBackground() const;  // slot 18, retail 0x5bba70
 
 };

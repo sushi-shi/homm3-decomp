@@ -155,11 +155,22 @@ public:
 // The gaps (0x38, 0x80, 0x94, 0xa0, 0xa8) stay padding: the Dreamcast
 // names them but no retail body reconstructed here touches them.
 class recruitUnit : public baseManager {
-    // Dreamcast array type 0x3dcc: four ints; NH3API agrees at +0x38.
 private:
+    // Dreamcast array type 0x3dcc: four ints; NH3API agrees at +0x38.
     int CurrentSpriteFrame[4];
 
 public:
+    recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison,
+        TCreatureType _MonType1, short* _numMon1,
+        TCreatureType _MonType2, short* _numMon2,
+        TCreatureType _MonType3, short* _numMon3,
+        TCreatureType _MonType4, short* _numMon4);
+    recruitUnit(hero* _thisHero,
+        TCreatureType _MonType1, short* _numMon1,
+        TCreatureType _MonType2, short* _numMon2,
+        TCreatureType _MonType3, short* _numMon3,
+        TCreatureType _MonType4, short* _numMon4);
+
     int type;
     unsigned char view_only;
     TCreatureType monsterType;
@@ -183,17 +194,6 @@ public:
     unsigned char bCurrArmyGroupIsTownGarrison;
     // Naturally aligned at +0xa0 between the +0x9c flag and +0xa4 updateNeeded.
     int addIndex;
-
-    recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison,
-        TCreatureType _MonType1, short* _numMon1,
-        TCreatureType _MonType2, short* _numMon2,
-        TCreatureType _MonType3, short* _numMon3,
-        TCreatureType _MonType4, short* _numMon4);
-    recruitUnit(hero* _thisHero,
-        TCreatureType _MonType1, short* _numMon1,
-        TCreatureType _MonType2, short* _numMon2,
-        TCreatureType _MonType3, short* _numMon3,
-        TCreatureType _MonType4, short* _numMon4);
     int updateNeeded;
     int errorExit;
     int maxAvail;

@@ -24,6 +24,11 @@ public:
         ICON_STYLE_CREATURE = 0x12
     };
 
+    iconWidget();
+    void initialize(int x, int y, int w, int h, int id, const char* image,
+                    int frame, int sequence, unsigned char flipped,
+                    unsigned int back_color, int style, unsigned char focusable);
+
     // Draw's two jump tables span resrce.h's EResourceType
     // RType_sprite..RType_combat_hero (DC
     // RType_sprite..RType_combat_hero, 64..73), byte-proven contiguous by
@@ -38,11 +43,6 @@ public:
     bool IsFlipped;
     int PostPostWalkSequence;
     unsigned short BackColor;
-
-    iconWidget();
-    void initialize(int x, int y, int w, int h, int id, const char* image,
-                    int frame, int sequence, unsigned char flipped,
-                    unsigned int back_color, int style, unsigned char focusable);
     iconWidget(int x, int y, int w, int h, int id, const char* image,
                int frame, int sequence, bool flipped,
                unsigned backColor, int style);

@@ -224,15 +224,12 @@ public:
     // +0x2c, and the five resource pointers move by eight bytes.
     ds_memsample* m_chatMemSample;  // +0x28
 
-protected:
-    unsigned char isSysMsg;  // +0x2c
-
-public:
     // The PC isSysMsg byte moves to +0x2c after the new handle.
 
     void UpdateWidget(textWidget* widget, bool killOld, int numLines);
     void PauseTimeOuts();
     void ResumeTimeOuts();
+    bool HasChat();
     void ClearChat();
 
     // DC remote.h:320-321; inlined in the lobby slider.
@@ -250,9 +247,10 @@ public:
     DC_LOC(326, 1)
     bool ChatChanged() { return changed || chatKilled; }
     bool HasOldChat();
-    bool HasChat();
 
 protected:
+    unsigned char isSysMsg;  // +0x2c
+
     sample* g_chatSample;  // +0x30
     sample* g_playerDropSample;  // +0x34
     sample* g_sysMsgSample;  // +0x38
@@ -265,8 +263,8 @@ protected:
     int GetNextFreeMsgNbr();
     int GetNextMsgNbr(int msgNbr);
     void KillOldChat();
-    void UpdateNewChat();
     void UpdateWidgetText(int numLines, textWidget* widget);
+    void UpdateNewChat();
 
 };
 SIZE(CChatManager::CChatStr, 0x88);
@@ -402,10 +400,6 @@ class CTurnDuration {
 public:
     CTurnDuration();
 
-protected:
-    void AddTime(unsigned long howMuch);
-
-public:
     // Original IsOn/IsExpired/IsClose publics encode _N bool returns;
     // byte primitive records describe the lowered representation.
     bool IsOn();
@@ -417,6 +411,11 @@ public:
     void CheckForWarning();
     void Pause();
     void Resume();
+
+protected:
+    void AddTime(unsigned long howMuch);
+
+public:
     friend void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...);
 
 protected:
@@ -530,8 +529,8 @@ protected:
     // arms store the abort message directly at nine sites rather than
     // through SetAbortPopupMsg.
     bool m_inPopup;  // +0x04
-    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
     CNetMsg* m_pAbortPopupMsg;  // +0x08
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
 };
 SIZE(CNetMsgHandler, 0x0c);
 

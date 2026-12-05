@@ -131,18 +131,6 @@ public:
     friend class NewfullMap;
 
 private:
-    // Dreamcast preserves this private source boundary. Complete replaces
-    // the VMU-era text lookup inside it, but retail expands the revised body
-    // into DoSeerEvent's no-quest arm.
-    void DoEmptyDialog();
-    // Dreamcast's next private helper owns the completion dialog and reward
-    // application. Complete revises both models and shares the accepted human
-    // reward tail with the AI arm, superseding this older event boundary.
-    void DoCompletionDialog(hero* current_hero, bool human_player);
-    // Dreamcast proves this nested no-local switch helper as the first call
-    // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
-    // this older boundary forwards to that canonical helper.
-    int GetRewardType();
     char NameIndex;
 
     // DC save 0x12d8c0 writes the old object in member order. Retail load
@@ -165,6 +153,22 @@ public:
     // Dreamcast supplies the surviving public name/signature; retail's
     // Complete-era body replaces the monolith with the virtual quest family.
     void DoSeerEvent(hero* current_hero, bool human_player);
+
+private:
+    // Dreamcast preserves this private source boundary. Complete replaces
+    // the VMU-era text lookup inside it, but retail expands the revised body
+    // into DoSeerEvent's no-quest arm.
+    void DoEmptyDialog();
+    // Dreamcast's next private helper owns the completion dialog and reward
+    // application. Complete revises both models and shares the accepted human
+    // reward tail with the AI arm, superseding this older event boundary.
+    void DoCompletionDialog(hero* current_hero, bool human_player);
+    // Dreamcast proves this nested no-local switch helper as the first call
+    // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
+    // this older boundary forwards to that canonical helper.
+    int GetRewardType();
+
+public:
     int getValue(hero* currentHero);
     void read(TAbstractFile* infile);
 

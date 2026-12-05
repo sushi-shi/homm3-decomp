@@ -579,8 +579,6 @@ public:
     TCreatureType GetArtifactDefender() const;
     ArtifactPrices GetArtifactPrice() const;
     bool IsDefendedArtifact() const;
-    short GetCampfireSize() const;
-    enum EGameResource GetCampfireResource() const;
     enum EGameResource GetArtifactResourceCost() const;
     // Dreamcast declares these creature-bank, lean-to, tree and university
     // members at these places in the class record and never calls them; no
@@ -588,26 +586,28 @@ public:
     short GetBankBalance() const;
     short GetBankGuardCount() const;
     BlackBoxData* get_black_box() const;
+    short GetCampfireSize() const;
+    enum EGameResource GetCampfireResource() const;
     type_creature_bank& get_creature_bank() const;
     void clear_visited_bits();
-    short get_custom_index() const;
     short GetItemId() const;
+    short get_custom_index() const;
     bool PlayerKnowsCell(short player) const;
     void SetCellVisited(short player);
+    void FillGarden(EGameResource resource);
     bool GardenIsFull() const;
     enum EGameResource GetGardenResource() const;
-    void FillGarden(EGameResource resource);
     void SetGarden(short id, EGameResource resource);
     void SetGardenEmpty();
     void ClearLeanTo();
-    ESpellId get_pyramid_spell() const;
-    bool pyramid_is_guarded() const;
     short GetLeanToAmount() const;
     EGameResource GetLeanToResource() const;
     void SetLeanTo(short id, short amount, EGameResource resource);
     bool MagicSpringIsFull() const;
     void FillMagicSpring(bool full);
     void SetMagicSpring(short id, bool full);
+    ESpellId get_pyramid_spell() const;
+    bool pyramid_is_guarded() const;
     void set_pyramid(bool guards, ESpellId newSpell);
     ScholarAwards GetScholarAward() const;
     TPrimarySkill GetScholarPrimarySkill() const;
@@ -615,18 +615,18 @@ public:
     SpellID GetScholarSpell() const;
     void SetScholar(ScholarAwards award, TPrimarySkill primary,
                     TSecondarySkill secondary, SpellID spell);
+    int GetSeaChestReward() const;
+    TArtifact GetSeaChestArtifact() const;
     ESpellId GetShrineSpell() const;
-    TArtifact GetTreasureArtifact() const;
-    short GetTreasureSize() const;
-    bool TreasureIsArtifact() const;
     bool SkeletonHasTreasure() const;
     // Dreamcast types the artifact return and the id parameter short; short
     // moves DoEventSkeleton (94.46%) and game::RandomizeEvents: Complete
     // passes ints.
     int GetSkeletonArtifact() const;
     void SetSkeleton(int id, bool hasTreasure, short artifact);
-    int GetSeaChestReward() const;
-    TArtifact GetSeaChestArtifact() const;
+    TArtifact GetTreasureArtifact() const;
+    short GetTreasureSize() const;
+    bool TreasureIsArtifact() const;
     WiseTreePrices GetTreePrice() const;
     bool PlayerKnowsTree(short player) const;
     void SetTreeVisited(short player);
@@ -774,26 +774,6 @@ int __fastcall Random(int min, int max);
 
 class CObjectType {
 public:
-    // Complete adds the conversion constructor at 0x506080. Its user
-    // declaration suppresses implicit default construction, so C++98 needs
-    // this written empty default for the existing resize temporaries.
-    // DC class 0x309b has only generated default/copy constructors (0x103).
-    CObjectType() {}
-
-    // Dreamcast retains an out-of-line copy; Complete inlines this header
-    // helper at the view-world draw-cell test. DC's _getBitPos (spelling
-    // proven) and Mac 0x127c38 (subfic 6-y, slwi 3, subf x, addi -1) both
-    // compute the reversed-row form, TObjectType::_getBitPos's formula.
-    DC_ADDRESS(0x01f958, 0x1a)
-    MAC_ADDRESS(0x127c38, 0x14)
-    DC_LOC(565, 1)
-    static unsigned _getBitPos(unsigned x, unsigned y)
-    {
-        return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
-    }
-    // The table loader converts an existing record; no nullable source is
-    // used. Const-reference ownership is inferred; DC lacks this overload.
-    CObjectType(const TObjectType& source);  // 0x506080
     // The DC field list names every member of this record - ImageName,
     // Width, Height, then the FOUR 48-cell masks PlacementMask,
     // PassableMask, ShadowMask, TriggerMask, then Type/Extra/IsUnderlay -
@@ -813,6 +793,26 @@ public:
     // Fourth 48-cell mask, byte-proven at +0x2c by FindTrigger. The prior
     // padding spelling incorrectly conflated it with shadowCells at +0x24.
     std::bitset<OBJECT_MASK_CELLS> TriggerMask;
+
+    // Dreamcast retains an out-of-line copy; Complete inlines this header
+    // helper at the view-world draw-cell test. DC's _getBitPos (spelling
+    // proven) and Mac 0x127c38 (subfic 6-y, slwi 3, subf x, addi -1) both
+    // compute the reversed-row form, TObjectType::_getBitPos's formula.
+    DC_ADDRESS(0x01f958, 0x1a)
+    MAC_ADDRESS(0x127c38, 0x14)
+    DC_LOC(565, 1)
+    static unsigned _getBitPos(unsigned x, unsigned y)
+    {
+        return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
+    }
+    // Complete adds the conversion constructor at 0x506080. Its user
+    // declaration suppresses implicit default construction, so C++98 needs
+    // this written empty default for the existing resize temporaries.
+    // DC class 0x309b has only generated default/copy constructors (0x103).
+    CObjectType() {}
+    // The table loader converts an existing record; no nullable source is
+    // used. Const-reference ownership is inferred; DC lacks this overload.
+    CObjectType(const TObjectType& source);  // 0x506080
     // +0x34, FOUR bytes and unchanged in layout, but not padding: the
     // default constructor CObjectType's `resize` temporary runs calls SIX
     // sub-constructors, and the sixth targets this slot through
@@ -1009,12 +1009,12 @@ public:
     // Implicit destructor; CodeView dc 0xf4bdc compgenx.
     const bool HasTriggerableEvent() const;
     int getMagicTerrainType();
+    TArtifact GetArtifactIndex() const;
+    NewmapCell* get_trigger_cell();
     bool is_diggable() const;
     TAdventureObjectType get_map_object() const;
     unsigned long get_map_extraInfo() const;
     bool cell_is_trigger() const;
-    TArtifact GetArtifactIndex() const;
-    NewmapCell* get_trigger_cell();
 };
 #pragma pack(pop)
 
@@ -1212,16 +1212,16 @@ public:
     int saveMonsterList(TAbstractFile* outfile);
     int loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster);
     int loadTownEventList(TAbstractFile* infile, int saveVersion);
+    int readArtifactData(TAbstractFile* infile, CObject* artifactObject);
+    int readResourceData(TAbstractFile* infile, CObject* resourceObject);
     // Ordinary mapcell.cpp readers expanded in Complete's readObject.
     // DC source lines 1095, 1199, 1224 and 2383; pointer object parameters.
     int readBoatData(TAbstractFile* infile, CObject* boatObject);
+    int readGeneratorData(TAbstractFile* infile, CObject* generatorObject);
+    int readSpellScrollData(TAbstractFile* infile, CObject* scrollObject);
     int readHolyGrailData(TAbstractFile* infile, CObject* grailObject);
     int readShrineData(TAbstractFile* infile, CObject* shrineObject);
     int readShipyardData(TAbstractFile* infile, CObject* shipyardObject);
-    int readArtifactData(TAbstractFile* infile, CObject* artifactObject);
-    int readResourceData(TAbstractFile* infile, CObject* resourceObject);
-    int readGeneratorData(TAbstractFile* infile, CObject* generatorObject);
-    int readSpellScrollData(TAbstractFile* infile, CObject* scrollObject);
     // Three arguments, readGarrisonData's divergence again: retail's `ret 0xc`
     // against the Dreamcast's two, and mapVersion again picks the creature
     // field's width. readBlackBoxData carries it only to pass it through.
@@ -1232,8 +1232,8 @@ public:
     int readEventData(TAbstractFile* infile, CObject* eventObject,
                       int mapVersion);
     int readMonsterData(TAbstractFile* infile, CObject* monsterObject);
-    int readSeerData(TAbstractFile* infile, CObject* seerObject);
     int readScholarData(TAbstractFile* infile, CObject* scholarObject);
+    int readSeerData(TAbstractFile* infile, CObject* seerObject);
     void readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObject);
     void readRandomDwellingData(TAbstractFile* infile, CObject* object);
     void readRandomDwellingLevelData(TAbstractFile* infile, CObject* object);
@@ -1290,8 +1290,8 @@ public:
     ~NewfullMap();
     void StampObject(NewmapCell* thisCell, NewmapCell::TObjectCell* objectCell);
     void GenerateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
-    int PlaceObject(int ObjectIndex, unsigned char setExtraInfo);
     int placeObjects();
+    int PlaceObject(int ObjectIndex, unsigned char setExtraInfo);
 };
 
 // Canonical inline definitions in Dreamcast MapCell.h source-line order.

@@ -806,10 +806,10 @@ public:
     virtual void DoModal(bool fade);
     void UpdatePlayerPositions(bool updateCurPlayer);
     virtual int WindowHandler(message& msg);  // slot 9
-    void OnNameSlider(int newIndex);
     void OnChatWindowSlider(int newIndex);
     void OnDurationSlider(int newIndex);
     void OnFileMenuSlider(int newIndex);
+    void OnNameSlider(int newIndex);
     // DC publics retain native bool (_N), although lowered CV says UCHAR.
     void UpdateAllyEnemyFlags(bool update);
 
@@ -867,11 +867,11 @@ public:
     // Complete-only random-map helpers at 0x5879a0 and 0x5860e0. Their
     // provisional role names describe the byte-decoded caller contract.
     unsigned char generateRandomMap(const char* name);
+    bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     void SetCurrentMap(int map, bool bUpdate);
     void DrawHeroAdvancedOption(int playerPos, unsigned char update,
                                 int position);
     void OnDeleteFile();
-    bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     bool assignPlayerToOpenHumanSlot(unsigned long dpid);
     bool OnNewPlayerMsg(CNetMsg* pNetMsg);
     // DC ordinary OnPlayerDroppedMsg, line 6937; QAA_N return.

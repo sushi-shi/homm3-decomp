@@ -479,24 +479,7 @@ public:
     // default-constructor fill and the 70-position guards in the spell
     // routines prove std::bitset<70>. Original Dreamcast SpellDisabledMask.
     std::bitset<kNumSpells> SpellDisabledMask;
-    // The town's own troops (ctor constructs an armyGroup at +0xe0 and
-    // then fills the seven type slots with -1).
 
-protected:
-    armyGroup town_army;
-
-    // DC town records generator_bonus as long[14] (at +0x10c there).
-    long generator_bonus[14];
-
-    // DC town records prove these protected __int64 fields, originally
-    // populationMask, full_building_mask and legal_buildings. Retail reads
-    // each as two dwords. They hold installed buildings, installed plus
-    // included buildings, and the town's legal buildings, respectively.
-    __int64 populationMask;
-    __int64 full_building_mask;
-    __int64 legal_buildings;
-
-public:
     void ApplySpecialBuildingEffect(hero* townHero);
     // Original ?CanBuildDock@town@@QBA_NXZ proves bool; the DC
     // byte primitive is lowered, as for the other building predicates.
@@ -525,7 +508,47 @@ public:
     // Original ?get_horde@town@@QBA?AW4type_building_id@@J@Z proves enum return.
     type_building_id get_horde(long dwelling) const;
     long get_horde_bonus(long dwelling) const;
+
+protected:
+    // The town's own troops (ctor constructs an armyGroup at +0xe0 and
+    // then fills the seven type slots with -1).
+
+    armyGroup town_army;
+
+    // DC town records generator_bonus as long[14] (at +0x10c there).
+    long generator_bonus[14];
+
+    // DC town records prove these protected __int64 fields, originally
+    // populationMask, full_building_mask and legal_buildings. Retail reads
+    // each as two dwords. They hold installed buildings, installed plus
+    // included buildings, and the town's legal buildings, respectively.
+    __int64 populationMask;
+    __int64 full_building_mask;
+    __int64 legal_buildings;
+
+public:
     long getAssembledLegionBonus(long dwelling) const;
+    town();
+    // Original town publics prove _N returns for can_build, can_ever_build,
+    // buy_building, is_legal_building, is_disabled and InitializeBuildingCostsTables.
+    // Preserve retail parameter ABI: native can_ever_build used an older short.
+    bool can_build(short building_id) const;
+    bool can_ever_build(int buildingId) const;
+    // 0x5bfe50.
+    void change_generator_bonus(TCreatureType creature, long change);
+    // 0x5be930. Installs the requested building and returns the resulting ID.
+    type_building_id create_building(type_building_id building);
+    bool buy_building(type_building_id building);
+    void destroy_extra_capitol();
+    void get_build_cost(type_building_id building, int* resources) const;
+    short get_build_cost(type_building_id building, EGameResource* types,
+                         int* amounts) const;
+    int* get_build_cost_array(type_building_id building) const;
+    __int64 get_buildable_mask() const;
+    // 0x5bfb60. Weekly base, castle, artifact, horde, generator, and Grail
+    // growth for one dwelling slot.
+    short get_growth_rate(short dwelling) const;
+    type_horde_effect* get_horde_effect(type_building_id building) const;
     // 0x5bf900. Per-tier artifact growth contributed by the two heroes
     // associated with this town.
     long get_legion_bonus(long dwelling) const;
@@ -541,6 +564,37 @@ public:
     {
         return type_point(mapX, mapY, mapZ);
     }
+    int* get_silo_income() const;
+    // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c).
+    void give_event_reward(const TTownEvent& thisEvent);
+    // 0x5bfdd0.
+    void increase_population(TCreatureType bonus_creature,
+                             TCreatureType alternate_bonus, long bonus_amount);
+    void initialize(const TownExtra* town_setup);
+    bool is_disabled(type_building_id building) const;
+    bool is_legal_building(type_building_id building) const;
+    void set_legal_buildings(__int64 disabled_buildings);
+
+    DC_ADDRESS(0x168dfc, 0x28)
+    DC_LOC(331, 4)
+    void set_mask(__int64 new_mask)
+    {
+        populationMask = new_mask;
+        update_full_building_mask();
+    }
+    // Dreamcast's LF_FIELDLIST puts these immediately before update_shipyard,
+    // in this order. BuildBuilding calls both, and retail inlines both into
+    // that owner.
+    void set_spells_available();
+    void update_full_building_mask();
+    // 0x5bf210. Keeps the dock-with-boat pseudo-building synchronized
+    // with the object occupying the town's dock square.
+    void update_shipyard();
+    int HasGarrison();
+    // 0x5bede0. DC signature; buy_building is the only claimed caller
+    // and it pushes exactly these three.
+    type_building_id BuildBuilding(int buildingId, bool SetBuiltFlag,
+                                   bool apply_special_effect);
     void CalcNumLevelArchers(int* numArchers, int* archerLevel);
 
     // Town.h:325-327 records the active-mask guard then the built-mask
@@ -566,14 +620,6 @@ public:
         return (populationMask & bitNumber[buildingId]) != 0;
     }
 
-    DC_ADDRESS(0x168dfc, 0x28)
-    DC_LOC(331, 4)
-    void set_mask(__int64 new_mask)
-    {
-        populationMask = new_mask;
-        update_full_building_mask();
-    }
-
     // Public ?IsCastle@town@@QBA_NXZ proves bool;
     // the DC T_UCHAR return record is lowered, as for HasBuilding.
     DC_ADDRESS(0x0bcc40, 0x74)
@@ -595,50 +641,6 @@ public:
     }
     void SetSummoningGenerator();
     int GetPortraitFrame(bool is_small) const;
-    town();
-    // Original town publics prove _N returns for can_build, can_ever_build,
-    // buy_building, is_legal_building, is_disabled and InitializeBuildingCostsTables.
-    // Preserve retail parameter ABI: native can_ever_build used an older short.
-    bool can_build(short building_id) const;
-    bool can_ever_build(int buildingId) const;
-    // 0x5bfe50.
-    void change_generator_bonus(TCreatureType creature, long change);
-    // 0x5be930. Installs the requested building and returns the resulting ID.
-    type_building_id create_building(type_building_id building);
-    bool buy_building(type_building_id building);
-    void destroy_extra_capitol();
-    void get_build_cost(type_building_id building, int* resources) const;
-    short get_build_cost(type_building_id building, EGameResource* types,
-                         int* amounts) const;
-    int* get_build_cost_array(type_building_id building) const;
-    __int64 get_buildable_mask() const;
-    // 0x5bfb60. Weekly base, castle, artifact, horde, generator, and Grail
-    // growth for one dwelling slot.
-    short get_growth_rate(short dwelling) const;
-    type_horde_effect* get_horde_effect(type_building_id building) const;
-    int* get_silo_income() const;
-    // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c).
-    void give_event_reward(const TTownEvent& thisEvent);
-    // 0x5bfdd0.
-    void increase_population(TCreatureType bonus_creature,
-                             TCreatureType alternate_bonus, long bonus_amount);
-    void initialize(const TownExtra* town_setup);
-    bool is_legal_building(type_building_id building) const;
-    void set_legal_buildings(__int64 disabled_buildings);
-    bool is_disabled(type_building_id building) const;
-    // Dreamcast's LF_FIELDLIST puts these immediately before update_shipyard,
-    // in this order. BuildBuilding calls both, and retail inlines both into
-    // that owner.
-    void set_spells_available();
-    void update_full_building_mask();
-    // 0x5bf210. Keeps the dock-with-boat pseudo-building synchronized
-    // with the object occupying the town's dock square.
-    void update_shipyard();
-    int HasGarrison();
-    // 0x5bede0. DC signature; buy_building is the only claimed caller
-    // and it pushes exactly these three.
-    type_building_id BuildBuilding(int buildingId, bool SetBuiltFlag,
-                                   bool apply_special_effect);
     int load(TAbstractFile* infile, int saveVersion);
     // 0x5bd2f0. game::Save's town-pool loop is its only consumer: it
     // calls it on towns[i] with edi striding 0x168 == sizeof(town).

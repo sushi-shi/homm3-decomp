@@ -28,20 +28,16 @@ public:
 // Preserve its ordinary source interface without claiming a retail vtable.
 class coloredBorder : public border {
 public:
-    int color;  // DC color; immediately after the platform's widget base.
     coloredBorder(int x, int y, int w, int h, int id, int color_, int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
+    int color;  // DC color; immediately after the platform's widget base.
 };
 
 // Complete vtable 0x63ba5c belongs to the frame variant; its Main handles
 // color/colorize messages, and its constructor proves the two member offsets.
 class coloredBorderFrame : public border {
 public:
-    // Retail's constructor at 0x450130 stores these directly after the
-    // 0x30-byte widget/border head.  Dreamcast gives the same member names.
-    int color;
-    unsigned char colorize;
     // Dreamcast ends this class with the one-byte colorize flag; retail
     // constructor 0x450130 keeps that tail after its smaller base, ending at 0x38.
     coloredBorderFrame(int x, int y, int w, int h, int id,
@@ -50,6 +46,10 @@ public:
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;  // slot 4, retail 0x4501e0
+    // Retail's constructor at 0x450130 stores these directly after the
+    // 0x30-byte widget/border head.  Dreamcast gives the same member names.
+    int color;
+    unsigned char colorize;
 };
 SIZE(coloredBorderFrame, 0x38);
 
@@ -69,8 +69,8 @@ public:
     virtual int GetRealWidth() const;
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual int Main(message& msg);
-    void SetImage(const char* bitmap_name);
     void SetPalette(const char* palette_name);
+    void SetImage(const char* bitmap_name);
     void SetPlayerPaletteColors(int whichPlayer);
 };
 

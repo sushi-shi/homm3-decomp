@@ -73,15 +73,10 @@ inline int limit(int min, int value, int max)
 // specialization (three words). Native Mac pick calls the word-mask
 // proxies at 0x99fb8/0xe73b8; no target-specific declaration is needed.
 class TPickANumber {
-protected:
-    int Low;
-
-    int NumbersLeft;
-
-    std::vector<bool> Available;
-
 public:
     TPickANumber(int low, int high);
+    int Pick();
+    void MarkOut(int number);
 
     // The public
     // ?IsAvailable@TPickANumber@@QBA_NH@Z proves bool.
@@ -91,8 +86,13 @@ public:
     {
         return Available[number - Low];
     }
-    int Pick();
-    void MarkOut(int number);
+
+protected:
+    int Low;
+
+    int NumbersLeft;
+
+    std::vector<bool> Available;
 };
 
 // E:\gamedcs\includes.h:175/178. The written inline constructor

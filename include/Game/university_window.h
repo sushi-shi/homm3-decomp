@@ -83,23 +83,22 @@ public:
                            unsigned char townUniversity);
     virtual void DoModal(bool bFade);  // slot 6
 
-    // DC message-reference override; retail slot 9 folds at 0x5666f0.
-
-protected:
-    virtual int WindowHandler(message& msg);
-
-public:
     void skill_click(TSecondarySkill skill);
 
 protected:
+    void set_selection_mode();
+    void update_skill_button(type_university_skill& skill);
+
+    // DC message-reference override; retail slot 9 folds at 0x5666f0.
+
+    virtual int WindowHandler(message& msg);
+
     virtual void handle_widget_hover(widget* current_widget);  // slot 4
 
 public:
     virtual int ExitDialog(message& msg);  // slot 14
 
 protected:
-    void set_selection_mode();
-    void update_skill_button(type_university_skill& skill);
     static int cancel_click(message& msg);
     static int exit_click(message& msg);
     static int purchase_click(message& msg);

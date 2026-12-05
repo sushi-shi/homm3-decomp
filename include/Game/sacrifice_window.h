@@ -125,31 +125,6 @@ class type_sacrifice_window : public CAdvPopup {
 public:
     type_sacrifice_window(hero* new_hero, int cur_player);
 
-private:
-    hero* current_hero;
-    type_artifact_offering holding_artifact;  // +0x64
-    unsigned char sacrificing_artifacts;      // +0x74
-    // +0x75: DoModal 0x5653b0 tests this byte to choose set_artifact_mode
-    // over set_creature_mode. The Dreamcast field roster puts
-    // can_sacrifice_artifacts at DC +0x6d, and the proven 8-byte CAdvPopup
-    // delta lands it exactly here - the same widening that already places
-    // current_hero and the rollover pointer below.
-    unsigned char can_sacrifice_artifacts;
-    unsigned char can_sacrifice_creatures;   // +0x76
-
-private:
-    long total_experience;                   // +0x78
-    textWidget* experience_widget;           // +0x7c
-    textWidget* experience_total_widget;     // +0x80
-    textWidget* current_artifact_value;       // +0x84
-    textWidget* creature_name_widget;         // +0x88
-    // +0x8c: handle_widget_hover 0x5653f0 reads it and dispatches slot 13
-    // (textWidget::SetText) through it - the same rollover pointer
-    // type_skeleton_window keeps at +0x60 and type_university_window at
-    // +0x70. Offsets either side of it are unchanged.
-    textWidget* rollover_widget;
-
-public:
     // The two mode switches DoModal picks between. Located by an exhaustive
     // order-map of the Dreamcast roster over the segment between the
     // destructor and DoModal: set_artifact_mode 0x562a20, set_creature_mode
@@ -203,6 +178,28 @@ private:
     static int sacrifice_creatures(message& msg);
     static int scroll_backpack_left(message& msg);
     static int scroll_backpack_right(message& msg);
+
+    hero* current_hero;
+    type_artifact_offering holding_artifact;  // +0x64
+    unsigned char sacrificing_artifacts;      // +0x74
+    // +0x75: DoModal 0x5653b0 tests this byte to choose set_artifact_mode
+    // over set_creature_mode. The Dreamcast field roster puts
+    // can_sacrifice_artifacts at DC +0x6d, and the proven 8-byte CAdvPopup
+    // delta lands it exactly here - the same widening that already places
+    // current_hero and the rollover pointer below.
+    unsigned char can_sacrifice_artifacts;
+    unsigned char can_sacrifice_creatures;   // +0x76
+
+    long total_experience;                   // +0x78
+    textWidget* experience_widget;           // +0x7c
+    textWidget* experience_total_widget;     // +0x80
+    textWidget* current_artifact_value;       // +0x84
+    textWidget* creature_name_widget;         // +0x88
+    // +0x8c: handle_widget_hover 0x5653f0 reads it and dispatches slot 13
+    // (textWidget::SetText) through it - the same rollover pointer
+    // type_skeleton_window keeps at +0x60 and type_university_window at
+    // +0x70. Offsets either side of it are unchanged.
+    textWidget* rollover_widget;
     // DC places the current-artifact/slider/button pointers at +0x88..+0xb0.
     // Retail's proven 8-byte base delta moves that run to +0x90..+0xb8;
     // update_experience independently proves sacrifice_button at +0xa4.
@@ -294,9 +291,6 @@ SIZE(type_army_slot_widget, 0x50);
 // handle_widget_hover, exactly type_sacrifice_window's set). Retail accesses
 // the derived fields at the offsets recorded below.
 class type_skeleton_window : public CAdvPopup {
-private:
-    textWidget* rollover_widget;  // +0x60
-
 public:
     type_skeleton_window(armyGroup* new_army);
 
@@ -318,6 +312,7 @@ private:
     static int all_creatures(message& msg);
     static int exit_click(message& msg);
     static int sacrifice(message& msg);
+    textWidget* rollover_widget;  // +0x60
     type_func_button* sacrifice_button;         // +0x64
     type_func_button* all_creatures_button;     // +0x68
     long selected_group;                        // +0x6c

@@ -16,27 +16,36 @@
 // teardown is implicit.
 class textWidget : public widget {
 public:
+    textWidget();
     std::string Text;
     font* Font;
     font::TColor Color;
     int BackColor;
     unsigned int Justify;
-    textWidget();
     textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
                const char* fontName, font::TColor color, int textWidgetId,
                unsigned justify, int backColor, int textWidgetStyle);
     textWidget(int x, int y, int w, int h, const char* text,
                const char* fontName, font::TColor color, int id,
                unsigned justify, int backColor, unsigned char focusable);
+    virtual ~textWidget();  // retail 0x5bc3b0
     void initialize(int x, int y, int w, int h, int id, int style,
                     const char* _text, const char* _font, font::TColor _color,
                     unsigned int _justify, unsigned char focusable);
-    virtual ~textWidget();  // retail 0x5bc3b0
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
     // Dreamcast textwdgt.cpp:257: empty Dim overrides widget dimming.
     virtual void Dim() const;
+
+    DC_ADDRESS(0x1652f4, 0x6)
+    DC_LOC(78, 4)
+    void SetColor(font::TColor new_color) { Color = new_color; }
+
+    // Dreamcast declares SetBackColor after SetColor and never calls it, so
+    // it has no Dreamcast body; written as SetColor's twin for BackColor.
+    // @dc-declaration-only: 0x3dfa
+    void SetBackColor(int new_color) { BackColor = new_color; }
 
     VA(0x0057C6D0, 0xAC)
     DC_ADDRESS(0x1473f8, 0x24)
@@ -54,15 +63,6 @@ public:
     DC_ADDRESS(0x0d8d14, 0x18)
     DC_LOC(67, 1)
     const char* GetText() { return Text.c_str(); }
-
-    DC_ADDRESS(0x1652f4, 0x6)
-    DC_LOC(78, 4)
-    void SetColor(font::TColor new_color) { Color = new_color; }
-
-    // Dreamcast declares SetBackColor after SetColor and never calls it, so
-    // it has no Dreamcast body; written as SetColor's twin for BackColor.
-    // @dc-declaration-only: 0x3dfa
-    void SetBackColor(int new_color) { BackColor = new_color; }
 };
 
 class CSprite;
@@ -95,12 +95,6 @@ class Bitmap16Bit;
 // ~textWidget body under this class's vtable store, then ~widget.
 // It does NOT free the backing bitmap - that resource is borrowed.
 class bitmapBackedTextWidget : public textWidget {
-    // +0x50: the 11-argument constructor 0x5bc760 stores GetBitmap816's
-    // result here, and Draw 0x5bc7f0 blits out of it after clamping the
-    // widget extent against its +0x24/+0x28 Width/Height.
-private:
-    Bitmap816* Background;
-
 public:
     bitmapBackedTextWidget();
     bitmapBackedTextWidget(int x, int y, int w, int h, const char* text,
@@ -110,6 +104,12 @@ public:
     // Implicit destructor; CodeView dc 0x1653b0 compgenx.
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;  // slot 4, retail 0x5bc7f0
+
+private:
+    // +0x50: the 11-argument constructor 0x5bc760 stores GetBitmap816's
+    // result here, and Draw 0x5bc7f0 blits out of it after clamping the
+    // widget extent against its +0x24/+0x28 Width/Height.
+    Bitmap816* Background;
 };
 
 #endif  /* HOMM3_TEXTWDGT_H */
