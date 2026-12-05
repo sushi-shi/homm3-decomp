@@ -495,6 +495,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.cleanliness.enum_literals", *argv[1:])
     if argv and argv[0] == "loc":
         return run_module("homm3.cleanliness.loc", *argv[1:])
+    if argv and argv[0] == "native-types":
+        return run_module("homm3.cleanliness.native_types", *argv[1:])
     if argv and argv[0] == "enums":
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
@@ -553,6 +555,9 @@ def _dispatch(argv: list[str]) -> int:
                    help="gate: every DC_ADDRESS carries its LOC(line, size); --write "
                         "writes them, --gaps and --sizes report Dreamcast line leads "
                         "(homm3 loc --help)")
+    sub.add_parser("native-types", add_help=False,
+                   help="declarations whose types differ from the native symbols' "
+                        "(homm3 native-types --fix retypes them)")
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")
