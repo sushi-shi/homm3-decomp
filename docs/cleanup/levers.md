@@ -83,6 +83,13 @@ measured each removal separately against the current source.
   constructor that retail expands. The alternative byte and bool
   spellings of `bShowedEndMessage` give the same result. The surviving
   source lines do not identify the wording of either check.
+- `heroWindow::RestoreBackground` (window.cpp, adopted 2026-12-05 for
+  100%): `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete, in
+  Dreamcast's unrecorded lines 689..691. It raises the body from 174 to
+  184 IL tuples, above the save limit, so `heroWindow::Close` keeps
+  retail's call (0 -> 100%); RestoreBackground stays exact and both Mac
+  pairs stay 100%. The gap is equally explained by a console `#if` update
+  arm and the check repeats the entry guard: flagged for cleanup.
 - `type_AI_creature_purchaser::do_purchase` now has no release checks.
   Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
   ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body

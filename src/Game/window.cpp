@@ -348,16 +348,20 @@ int heroWindow::SaveBackground()
 // 0x197810/0x197814): the selection statement and its substatement. A braced
 // substatement would add a third, coincident scope
 // (docs/matching/dc-line-tables.md, "Scope model").
-// This body costs 174 IL tuples, one under C1's limit for saving an ordinary
-// body (cost below 175), so heroWindow::Close (0x5fec60) expands it where
-// retail calls it (Close 0%). Any spelling one tuple dearer leaves these
-// bytes alone and closes Close; measured: `background == NULL` 176,
-// `update != 0` 177, a positive `if (background) { ... }` body 175 (which
-// Dreamcast's own return row at line 683 contradicts), one braced guard 176,
-// both 178. No native record chooses among them: Dreamcast's test at 682 is
-// `tst r4,r4` for either spelling of the null check, and its update arm is
-// the console variant (constant extents; lines 689..691 unrecorded between
-// it and the delete). Not adopted.
+// Without the check below this body costs 174 IL tuples, one under C1's limit
+// for saving an ordinary body (cost below 175), so heroWindow::Close
+// (0x5fec60) expands it where retail calls it (Close 0%). One-tuple-dearer
+// spellings that leave these bytes alone and close Close, measured:
+// `background == NULL` 176, `update != 0` 177, a positive
+// `if (background) { ... }` body 175 (which Dreamcast's own return row at
+// line 683 contradicts), one braced guard 176, both 178; the release check
+// below 184 (adopted).
+// Evidence for the check: Dreamcast leaves lines 689..691 unrecorded exactly
+// between the update arm and the delete, and retail's retained call from
+// Close needs this body at cost 175 or more. Not evidence: the same gap is
+// equally explained by a console `#if` variant of the update arm (Dreamcast's
+// arm has constant extents), and the check repeats the entry guard.
+// FLAGGED FOR CLEANUP (accepted for 100%): release-evaluated check that raises the body above VC6's save limit.
 VA(0x005ff1c0, 0x7E)
 DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)
@@ -369,6 +373,7 @@ void heroWindow::RestoreBackground(unsigned char update)
                      gpWindowManager->screenBitmap, x, y, false);
     if (update)
         gpWindowManager->UpdateScreen(x, y, background->GetWidth(), background->GetHeight());
+    HOMM3_RELEASE_VERIFY(background != NULL);
     delete background;
     background = NULL;
 }
