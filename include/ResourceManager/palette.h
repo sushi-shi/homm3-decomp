@@ -66,16 +66,7 @@ public:
 SIZE(TPalette24, 0x31c);
 
 class TPalette16 : public resource {
-    // Dreamcast CodeView names these three class statics directly. Retail's
-    // SetPixelFormat stores its red/green/blue arguments at the corresponding
-    // three addresses, and every 16-bit palette transform reads them back.
-private:
-    static unsigned int red_mask;
-    static unsigned int green_mask;
-    static unsigned int blue_mask;
-
 public:
-    unsigned short Palette[256];
     TPalette16();
     TPalette16(const unsigned short* data);
     TPalette16(const TPalette24& p24);
@@ -109,6 +100,18 @@ public:
         green_mask = green;
         blue_mask = blue;
     }
+
+    unsigned short Palette[256];
+
+private:
+    // Dreamcast CodeView names these three class statics directly. Retail's
+    // SetPixelFormat stores its red/green/blue arguments at the corresponding
+    // three addresses, and every 16-bit palette transform reads them back.
+    static unsigned int red_mask;
+    static unsigned int green_mask;
+    static unsigned int blue_mask;
+
+public:
     TPalette16(const TPalette16* copy);
 
     // Retail 0x522940 reinstalls the TPalette16 vptr and tail-calls the
@@ -120,15 +123,18 @@ public:
 
     TPalette16* operator=(const TPalette16* from);
     void Cycle(int begin, int end, int step);
-    void Gray();
-    void AdjustSaturation(float amount);
     void Colorize(float hue, float saturation);
+    void Gray();
     void AdjustHue(float hue, float amount);
+    void AdjustSaturation(float amount);
     void AdjustValue(float amount);
     void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,
                    float value_adjust);
 
 private:
+    void Convert24to16(const unsigned char* p24, int rbits, int rshift,
+                       int gbits, int gshift, int bbits, int bshift);
+
     // DC palette.cpp:210 (dc 0x10a910). Retail keeps NO out-of-line copy -
     // /Ob2 expanded it into each of its constructor call sites - but the
     // boundary is the DC roster's own, not an invention.
@@ -136,8 +142,6 @@ private:
                          int gbits, int gshift, int bbits, int bshift);
     void ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits, int rshift,
                             int gbits, int gshift, int bbits, int bshift);
-    void Convert24to16(const unsigned char* p24, int rbits, int rshift,
-                       int gbits, int gshift, int bbits, int bshift);
 };
 
 // The game's 16-bit system palette (retail .bss 0x6aacb0), declared beside

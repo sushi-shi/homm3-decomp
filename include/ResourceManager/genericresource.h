@@ -15,11 +15,11 @@ public:
     virtual ~TGenericResource();
 
     int get_Size() const;
-    const void* get_Data() const;
 
     // Complete's resource declares getSize pure (slot 2); a concrete
     // resource needs it on Windows. Dreamcast and Loki predate the virtual.
     virtual unsigned int getSize() const;
+    const void* get_Data() const;
 
 private:
     TGenericResource& operator=(const TGenericResource&);

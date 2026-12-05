@@ -931,6 +931,13 @@ public:
     virtual ~TTextResource();
     virtual unsigned int getSize() const;
 
+    // Loki h3maped TTextResource::GetNumberOfStrings; the map editor's
+    // direction names search ArrayTxt.txt with it.
+    // The DC declaration survives, but no body source location does.
+    // Header ownership is provisional; no source order is claimed.
+    // @dc-declaration-only: 0x19ea
+    int GetNumberOfStrings() const { return Text.size(); }
+
     VA(0x005cc8d0, 0x10)  // anchor-callee THallWindow ctor + /Gy COMDAT
     DC_ADDRESS(0x002d74, 0x18)
     DC_LOC(66, 2)
@@ -939,13 +946,6 @@ public:
     DC_ADDRESS(0x002d8c, 0x18)
     DC_LOC(73, 2)
     const char* operator[](int i) const { return GetText(i); }
-
-    // Loki h3maped TTextResource::GetNumberOfStrings; the map editor's
-    // direction names search ArrayTxt.txt with it.
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
-    // @dc-declaration-only: 0x19ea
-    int GetNumberOfStrings() const { return Text.size(); }
 
 private:
     TTextVector Text;  // +0x1c (_First +0x20)

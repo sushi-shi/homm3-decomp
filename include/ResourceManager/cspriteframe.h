@@ -84,10 +84,10 @@ public:
     CSpriteFrame(const char* name, int w, int h, TPixel* data,
                  int csize, TEncodingMethod encoding,
                  int cw, int ch, int cx, int cy);
-    virtual ~CSpriteFrame();
-    void clear();
     int Crop();
     void Encode(TEncodingMethod method);
+    virtual ~CSpriteFrame();
+    void clear();
 
     virtual unsigned int getSize() const;
     // Original Draw/Draw* and private Clip* publics encode _N for flip,
@@ -97,47 +97,6 @@ public:
               int dx, int dy, int dw, int dh, int dpitch,
               TPalette16& pal, bool hflip,
               bool tblit) const;
-
-    // DC field list 0x1787 declares these public accessors. Loki retains
-    // their header bodies at 0x81a4668..0x81a4773; only the cropped
-    // accessors keep DC source lines (CSpriteFrame.h:87-90), so the others
-    // sit beside them without a claimed source order.
-    // @dc-declaration-only: 0x1799
-    int GetDataSize() const { return DataSize; }
-    // @dc-declaration-only: 0x1799
-    int GetImageSize() const { return ImageSize; }
-    // @dc-declaration-only: 0x179a
-    TEncodingMethod GetEncodingMethod() const { return EncodingMethod; }
-    // Width loads in retail CSprite::DrawPointer identify this field.
-    // @dc-declaration-only: 0x1799
-    int GetWidth() const { return Width; }
-    // Height loads in retail CSprite::DrawPointer identify this field.
-    // @dc-declaration-only: 0x1799
-    int GetHeight() const { return Height; }
-
-    // CSpriteFrame.h:87-90. DC emits standalone copies; inlined in the
-    // consumers.
-    DC_ADDRESS(0x04cb90, 0x4)
-    DC_LOC(87, 1)  // DC stub
-    int GetCroppedWidth() const { return CroppedWidth; }
-
-    DC_ADDRESS(0x08734c, 0x4)
-    DC_LOC(88, 1)  // DC stub
-    int GetCroppedHeight() const { return CroppedHeight; }
-
-    DC_ADDRESS(0x04cb94, 0x4)
-    DC_LOC(89, 1)  // DC stub
-    int GetCroppedX() const { return CroppedX; }
-
-    DC_ADDRESS(0x04cb98, 0x4)
-    DC_LOC(90, 1)  // DC stub
-    int GetCroppedY() const { return CroppedY; }
-
-    // @dc-declaration-only: 0x1799
-    int GetPitch() const { return Pitch; }
-    // @dc-declaration-only: 0x179b
-    unsigned char* GetMap() { return map; }
-    TPixel GetPixel(int x, int y) const;
 
     // CSpriteFrame.h:147-148. Dreamcast emits this header wrapper as a
     // standalone function; inlined.
@@ -193,34 +152,6 @@ public:
     {
         DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
     }
-    void DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
-                  int dx, int dy, int dw, int dh, int dpitch,
-                  TPalette16& pal, bool hFlipped,
-                  bool vFlipped) const;
-    void DrawTileShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
-                        int dx, int dy, int dw, int dh, int dpitch,
-                        TPalette16& pal, bool hFlipped,
-                        bool vFlipped) const;
-
-    DC_ADDRESS(0x074258, 0x60)
-    DC_LOC(172, 3)
-    void DrawHero(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
-    }
-
-    DC_ADDRESS(0x0742b8, 0x5c)
-    DC_LOC(177, 3)
-    void DrawHeroShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
-    }
-    void DrawSpellEffect(int sx, int sy, int sw, int sh,
-                         unsigned short* dst, int dx, int dy, int dw, int dh,
-                         int dpitch, TPalette16& pal, bool hflip,
-                         bool alpha) const;
 
     // Inlined in CSprite::DrawPointer.
     DC_ADDRESS(0x074314, 0x68)
@@ -240,6 +171,14 @@ public:
     {
         Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, true);
     }
+    void DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
+                  int dx, int dy, int dw, int dh, int dpitch,
+                  TPalette16& pal, bool hFlipped,
+                  bool vFlipped) const;
+    void DrawTileShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
+                        int dx, int dy, int dw, int dh, int dpitch,
+                        TPalette16& pal, bool hFlipped,
+                        bool vFlipped) const;
 
     // The original public ends in _N2: both flip parameters are bool.
     // Its palette/frame parameter lifetimes span both calls.
@@ -253,6 +192,22 @@ public:
         DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, vFlipped);
         DrawTileShadow(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
                        pal, hFlipped, vFlipped);
+    }
+
+    DC_ADDRESS(0x074258, 0x60)
+    DC_LOC(172, 3)
+    void DrawHero(int sx, int sy, int sw, int sh, unsigned short* dst,
+                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
+    {
+        DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
+    }
+
+    DC_ADDRESS(0x0742b8, 0x5c)
+    DC_LOC(177, 3)
+    void DrawHeroShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
+                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
+    {
+        DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
     }
     // DC CSpriteFrame.h:198..200: canonical zero-flag wrapper.
     // DrawSpellEffect calls it at DC line 3792; inlined there, calling
@@ -273,24 +228,69 @@ public:
     void DrawCombatHero(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
                         TPalette16& pal, bool hflip) const;
+    void DrawSpellEffect(int sx, int sy, int sw, int sh,
+                         unsigned short* dst, int dx, int dy, int dw, int dh,
+                         int dpitch, TPalette16& pal, bool hflip,
+                         bool alpha) const;
     void DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
-        unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-        TPalette16& pal, unsigned short flagcolor) const;
-    void DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, unsigned short flagcolor) const;
     void DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal) const;
-    void DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
-        unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-        TPalette16& pal) const;
     void DrawTileScaled50(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, bool hFlipped, bool vFlipped) const;
+    void DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
+        unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
+        TPalette16& pal, unsigned short flagcolor) const;
+    void DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
+        unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
+        TPalette16& pal) const;
     void DrawTileScaled25(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, bool hFlipped, bool vFlipped) const;
+
+    // DC field list 0x1787 declares these public accessors. Loki retains
+    // their header bodies at 0x81a4668..0x81a4773; only the cropped
+    // accessors keep DC source lines (CSpriteFrame.h:87-90), so the others
+    // sit beside them without a claimed source order.
+    // @dc-declaration-only: 0x1799
+    int GetDataSize() const { return DataSize; }
+    // @dc-declaration-only: 0x1799
+    int GetImageSize() const { return ImageSize; }
+    // @dc-declaration-only: 0x179a
+    TEncodingMethod GetEncodingMethod() const { return EncodingMethod; }
+    // Width loads in retail CSprite::DrawPointer identify this field.
+    // @dc-declaration-only: 0x1799
+    int GetWidth() const { return Width; }
+    // Height loads in retail CSprite::DrawPointer identify this field.
+    // @dc-declaration-only: 0x1799
+    int GetHeight() const { return Height; }
+
+    // CSpriteFrame.h:87-90. DC emits standalone copies; inlined in the
+    // consumers.
+    DC_ADDRESS(0x04cb90, 0x4)
+    DC_LOC(87, 1)  // DC stub
+    int GetCroppedWidth() const { return CroppedWidth; }
+
+    DC_ADDRESS(0x08734c, 0x4)
+    DC_LOC(88, 1)  // DC stub
+    int GetCroppedHeight() const { return CroppedHeight; }
+
+    DC_ADDRESS(0x04cb94, 0x4)
+    DC_LOC(89, 1)  // DC stub
+    int GetCroppedX() const { return CroppedX; }
+
+    DC_ADDRESS(0x04cb98, 0x4)
+    DC_LOC(90, 1)  // DC stub
+    int GetCroppedY() const { return CroppedY; }
+
+    // @dc-declaration-only: 0x1799
+    int GetPitch() const { return Pitch; }
+    // @dc-declaration-only: 0x179b
+    unsigned char* GetMap() { return map; }
+    TPixel GetPixel(int x, int y) const;
 
     static void SetPixelFormat(unsigned rmask, unsigned gmask,
                                unsigned bmask);

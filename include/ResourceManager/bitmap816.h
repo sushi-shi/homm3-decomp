@@ -12,24 +12,6 @@ class Bitmap16Bit;
 // bitmapBorder::SetImage (name strcmp at +4, Dispose vcall); the
 // embedded palette pair at +0x50/+0x250 by SetPlayerPaletteColors.
 class Bitmap816 : public resource {
-private:
-    // DC names both dwords; retail vtable slot 2 reads DataSize directly
-    // and adds the fixed 0x56c-byte object extent.
-    int DataSize;  // +0x1c
-    int ImageSize;  // +0x20
-    // Byte-proven by bitmapBorder::GetRealWidth /
-    // GetRealHeight (0x4504a0 / 0x4504b0), which read +0x24 and +0x28
-    // off this object; the names are the DC fieldlist's (Width@36,
-    // Height@40 - the same offsets, since resource is 0x1c on both
-    // builds).
-    int Width;  // +0x24
-    int Height;  // +0x28
-    int Pitch;  // +0x2c
-    unsigned char* map;  // +0x30
-
-    TPalette16 Palette;
-    TPalette24 Palette24;
-
 public:
     Bitmap816(int w, int h);
     Bitmap816(const char* name, int w, int h, unsigned char* data,
@@ -97,6 +79,22 @@ public:
 private:
     int importPCXFile(const char* filename, int rbits, int rshift,
         int gbits, int gshift, int bbits, int bshift);
+    // DC names both dwords; retail vtable slot 2 reads DataSize directly
+    // and adds the fixed 0x56c-byte object extent.
+    int DataSize;  // +0x1c
+    int ImageSize;  // +0x20
+    // Byte-proven by bitmapBorder::GetRealWidth /
+    // GetRealHeight (0x4504a0 / 0x4504b0), which read +0x24 and +0x28
+    // off this object; the names are the DC fieldlist's (Width@36,
+    // Height@40 - the same offsets, since resource is 0x1c on both
+    // builds).
+    int Width;  // +0x24
+    int Height;  // +0x28
+    int Pitch;  // +0x2c
+    unsigned char* map;  // +0x30
+
+    TPalette16 Palette;
+    TPalette24 Palette24;
 
 public:
     virtual unsigned int getSize() const;

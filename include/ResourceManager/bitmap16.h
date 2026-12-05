@@ -32,6 +32,11 @@ enum {
 // const); Darken's retail body is 0x44e5f0 (called by widget::Dim).
 class Bitmap16Bit : public resource {
 public:
+    // Slot 0 is the scalar deleting destructor: heroWindow deletes its
+    // background through [vptr]+flag 1. Slot 2 reports the resource's
+    // total in-memory extent: the 0x38-byte object plus DataSize.
+    virtual ~Bitmap16Bit();
+    void clear();
     // Original class statics red_mask/green_mask/blue_mask. Complete's
     // ResourceManager::SetPixelFormat stores its arguments at 0x694d68,
     // 0x694d60 and 0x694d64 respectively. PCX bytes are BGR, so its first
@@ -39,12 +44,6 @@ public:
     static unsigned int red_mask;
     static unsigned int green_mask;
     static unsigned int blue_mask;
-
-    // Slot 0 is the scalar deleting destructor: heroWindow deletes its
-    // background through [vptr]+flag 1. Slot 2 reports the resource's
-    // total in-memory extent: the 0x38-byte object plus DataSize.
-    virtual ~Bitmap16Bit();
-    void clear();
 
 private:
     int DataSize;
@@ -64,8 +63,39 @@ public:
     Bitmap16Bit(const char* name, const char* path);
     void import(int w, int h, const unsigned short* data, int size);
     void reference(int w, int h, int pitch, unsigned short* data);
+
+    DC_ADDRESS(0x122b8c, 0x1c)
+    DC_LOC(142, 4)
+    static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
+    {
+        red_mask = red;
+        green_mask = green;
+        blue_mask = blue;
+    }
     void Draw(int sx, int sy, int sw, int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch, bool alpha) const;
+
+    VA(0x004f0010, 0x3B)  // COMDAT owner + anchor-callee the 0x44e2b0 raw Draw, body in bitmap16.h
+    DC_ADDRESS(0x04ca8c, 0x90)
+    DC_LOC(162, 3)
+    void Draw(int sx, int sy, int sw, int sh,
+              Bitmap16Bit* dst, int dx, int dy, bool alpha) const
+    {
+        Draw(sx, sy, sw, sh, dst->GetMap(0, 0),
+             dx, dy, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+             alpha);
+    }
     void Grab(const unsigned short* src, int sx, int sy, int sw, int sh, int spitch);
+
+    // DC Bitmap16.h:168 retains this inline body. This header forwarding
+    // overload calls GetMap/GetWidth/GetHeight/GetPitch and then the raw
+    // six-argument Grab; inlined in ShootAnimatedMissile.
+    DC_ADDRESS(0x04cb1c, 0x74)
+    DC_LOC(168, 3)
+    void Grab(const Bitmap16Bit* src, int sx, int sy)
+    {
+        Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
+             src->GetPitch());
+    }
     // Retail 0x44e4c0, thiscall (x, y, w, h, color). TWO independent
     // callers pin it: textWidget::Draw's back-colour fill, and
     // heroWindowManager::FadeToBlack (0x6030e0), whose five-argument push
@@ -111,15 +141,6 @@ public:
     DC_LOC(113, 1)
     int GetPitch() const { return Pitch; }
 
-    DC_ADDRESS(0x122b8c, 0x1c)
-    DC_LOC(142, 4)
-    static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
-    {
-        red_mask = red;
-        green_mask = green;
-        blue_mask = blue;
-    }
-
     VA(0x004efff0, 0x19)  // COMDAT owner (kb.obj emits ?GetMap@Bitmap16Bit@@QAEPAGHH@Z), body in bitmap16.h
     DC_ADDRESS(0x01f124, 0x22)
     DC_LOC(150, 3)
@@ -141,28 +162,6 @@ public:
         return reinterpret_cast<const unsigned short*>(
             reinterpret_cast<const unsigned char*>(map) + y * Pitch
             + x * sizeof(*map));
-    }
-
-    VA(0x004f0010, 0x3B)  // COMDAT owner + anchor-callee the 0x44e2b0 raw Draw, body in bitmap16.h
-    DC_ADDRESS(0x04ca8c, 0x90)
-    DC_LOC(162, 3)
-    void Draw(int sx, int sy, int sw, int sh,
-              Bitmap16Bit* dst, int dx, int dy, bool alpha) const
-    {
-        Draw(sx, sy, sw, sh, dst->GetMap(0, 0),
-             dx, dy, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
-             alpha);
-    }
-
-    // DC Bitmap16.h:168 retains this inline body. This header forwarding
-    // overload calls GetMap/GetWidth/GetHeight/GetPitch and then the raw
-    // six-argument Grab; inlined in ShootAnimatedMissile.
-    DC_ADDRESS(0x04cb1c, 0x74)
-    DC_LOC(168, 3)
-    void Grab(const Bitmap16Bit* src, int sx, int sy)
-    {
-        Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
-             src->GetPitch());
     }
     void Remap(int old_green_bits);
 

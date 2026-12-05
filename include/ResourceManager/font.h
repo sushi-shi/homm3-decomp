@@ -118,7 +118,6 @@ public:
     // its port left the resource size query on a different slot shape.
     int m_dataSize;
 
-public:
     font();
     font(const char* name, const TFontSpec& fontspec, int dsize,
          unsigned char* d);  // retail 0x4b5070
@@ -134,11 +133,11 @@ public:
     int LongestWrappedLineWidth(const char* str, int boxWidth) const;
     int longest_word_length(const char* str) const;
     int GetCharacterWidth(unsigned char currChar) const;
+    long get_string_width(const char* arg) const;
     // Original DrawCursor, font.cpp:123; ordinary member, expanded in retail.
     void DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
                     int clipX, int clipY, int clipWidth, int clipHeight,
                     bool highlighted);
-    long get_string_width(const char* arg) const;
 
 private:
     void DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
