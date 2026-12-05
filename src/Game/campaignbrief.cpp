@@ -295,7 +295,7 @@ void TCampaignBrief::AddBonusIcons()
     Widgets.push_back(new textWidget(
         476, 425, 194, 30, (*GameText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         DATA_COMPGEN(0x0065f2ec, campaignBonusMediumFont, "medfont.fnt"),
-        font::WHITE, 242,
+        font::WHITE, CHOOSE_BONUS_TEXT_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_startBonusBorders[0] = new coloredBorderFrame(
@@ -333,23 +333,23 @@ void TCampaignBrief::AddBonusIcons()
     }
 
     m_difficultyButtons[0] = new button(
-        710, 455, 30, 46, 235,
+        710, 455, 30, 46, DIFFICULTY_EASY_ID,
         DATA_COMPGEN(0x00660e5c, campaignDifficultyButton3, "gspbut3.def"),
         0, 1, false, 0, 2);
     m_difficultyButtons[1] = new button(
-        710, 455, 30, 46, 236,
+        710, 455, 30, 46, DIFFICULTY_NORMAL_ID,
         DATA_COMPGEN(0x00660e50, campaignDifficultyButton4, "gspbut4.def"),
         0, 1, false, 0, 2);
     m_difficultyButtons[2] = new button(
-        710, 455, 30, 46, 237,
+        710, 455, 30, 46, DIFFICULTY_HARD_ID,
         DATA_COMPGEN(0x00660e44, campaignDifficultyButton5, "gspbut5.def"),
         0, 1, false, 0, 2);
     m_difficultyButtons[3] = new button(
-        710, 455, 30, 46, 238,
+        710, 455, 30, 46, DIFFICULTY_EXPERT_ID,
         DATA_COMPGEN(0x00660e38, campaignDifficultyButton6, "gspbut6.def"),
         0, 1, false, 0, 2);
     m_difficultyButtons[4] = new button(
-        710, 455, 30, 46, 239,
+        710, 455, 30, 46, DIFFICULTY_IMPOSSIBLE_ID,
         DATA_COMPGEN(0x00660e2c, campaignDifficultyButton7, "gspbut7.def"),
         0, 1, false, 0, 2);
 
@@ -375,11 +375,11 @@ void TCampaignBrief::AddBonusIcons()
     }
 
     m_difficultyDecrButton = new type_func_button(
-        704, 506, 16, 16, 240,
+        704, 506, 16, 16, DIFFICULTY_DECREASE_ID,
         DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
         decreaseCampaignDifficulty, 0, 1);
     m_difficultyIncrButton = new type_func_button(
-        730, 506, 16, 16, 241,
+        730, 506, 16, 16, DIFFICULTY_INCREASE_ID,
         DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
         increaseCampaignDifficulty, 2, 3);
     Widgets.push_back(m_difficultyDecrButton);
@@ -967,7 +967,7 @@ MAC_ADDRESS(0x067938, 0x68)
 LOC(1054, 12)
 int TCampaignBrief::convertID2HelpID(int id) const
 {
-    if (id <= BACKGROUND_ID || id >= 243)
+    if (id <= BACKGROUND_ID || id >= WIDGET_ID_END)
         return -1;
     if (id >= MAP_CONQUERED_1_ID && id <= MAP_CONQUERED_32_ID)
         return id - MAP_CONQUERED_1_ID;
@@ -1093,7 +1093,8 @@ static int CampaignBriefHandler(message& msg)
             || id == TCampaignBrief::CHOICE_1_HIGHLIGHT_ID
             || id == TCampaignBrief::CHOICE_2_HIGHLIGHT_ID
             || id == TCampaignBrief::CHOICE_3_HIGHLIGHT_ID
-            || (id >= 235 && id <= 239)) {
+            || (id >= TCampaignBrief::DIFFICULTY_EASY_ID
+                && id <= TCampaignBrief::DIFFICULTY_IMPOSSIBLE_ID)) {
             widget* w = brief->GetWidget(id);
             if (w) {
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
@@ -1101,7 +1102,8 @@ static int CampaignBriefHandler(message& msg)
             }
         } else {
             id = brief->zBuffer[msg.mouseY * brief->width + msg.mouseX];
-            if (id && id > TCampaignBrief::BACKGROUND_ID && id < 243) {
+            if (id && id > TCampaignBrief::BACKGROUND_ID
+                && id < TCampaignBrief::WIDGET_ID_END) {
                 int helpID = brief->convertID2HelpID(id);
                 if (helpID >= 0) {
                     if (helpID < 100) {

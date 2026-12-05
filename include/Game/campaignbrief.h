@@ -437,6 +437,19 @@ public:
         SECOND_BONUS_BORDER_ID,
         LAST_BONUS_BORDER_ID
     };
+    // The rest of Complete's bonus row (AddBonusIcons). The names are the
+    // project's: Dreamcast predates these widgets.
+    enum ECompleteDifficultyId {
+        DIFFICULTY_EASY_ID = 235,
+        DIFFICULTY_NORMAL_ID,
+        DIFFICULTY_HARD_ID,
+        DIFFICULTY_EXPERT_ID,
+        DIFFICULTY_IMPOSSIBLE_ID,
+        DIFFICULTY_DECREASE_ID,
+        DIFFICULTY_INCREASE_ID,
+        CHOOSE_BONUS_TEXT_ID,
+        WIDGET_ID_END                   // one past the last widget id
+    };
     enum { NWIDGETS = 80 };
 
     unsigned short* zBuffer;
