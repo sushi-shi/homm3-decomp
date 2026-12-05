@@ -536,9 +536,9 @@ MAC_ADDRESS(0x0aa2bc, 0xb0)
 DC_LOC(629, 13)
 void advManager::DoArtifactSkillRequirement(
     hero* currentHero, NewmapCell* cell, type_point point,
-    int skill, const char* dialogText, bool humanPlayer)
+    TSecondarySkill skill, const char* dialogText, bool humanPlayer)
 {
-    if (currentHero->get_secondary_skill(TSecondarySkill(skill))) {
+    if (currentHero->get_secondary_skill(skill)) {
         DoEventFreeArtifact(currentHero, cell, point, humanPlayer);
     } else if (humanPlayer) {
         short artifact = cell->GetArtifactIndex();

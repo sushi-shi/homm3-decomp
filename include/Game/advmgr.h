@@ -1034,7 +1034,7 @@ private:
                          type_point point, bool human_player);
     void DoArtifactSkillRequirement(class hero* currentHero,
                                     NewmapCell* cell, type_point point,
-                                    int skill, const char* dialogText,
+                                    TSecondarySkill skill, const char* dialogText,
                                     bool humanPlayer);
     void DoEventFreeArtifact(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
