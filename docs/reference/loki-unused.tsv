@@ -1,9 +1,9 @@
-# Loki h3maped procedures the source deliberately does not take (lane NS2, 2026-12-05): GTK/GDK, glade,
+# Loki h3maped procedures and data the source deliberately does not take (lane NS2, 2026-12-05): GTK/GDK, glade,
 # libxml and libstdc++ code linked into the Linux port, its front-end glue, and Loki-only spellings that
 # Complete's own RTTI contradicts. qualified is the demangled g++ name (loki: prefix); native_census reads
 # it as `recorded`. Lane LK (2026-12-05) reviewed the remaining leads against Loki's bodies and callers: status
 # platform (the GTK port), loki-only (RoE or Loki design Complete replaced; the reason names Complete's form) or
-# represented (Complete has the body under another owner, named in the reason).
+# represented (Complete has the body under another owner, named in the reason). Lane NL (2026-12-05) added the data symbols.
 qualified	kind	status	reason
 loki:grabWidgetTree	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
 loki:create_splash_window	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
@@ -528,3 +528,35 @@ loki:TMapView::_animate	procedure	loki-only	Loki's per-view animation step; Comp
 loki:{anonymous}::isArtifact	procedure	loki-only	Loki's victory-condition validater checks an artifact object reference; Complete's TVCTransportArtifact names an artifact type, and its validater (GameMap.cpp) has no artifact-object test.
 loki:TGameMap::_TImpl::onHeroAdded	procedure	loki-only	Loki's dialogs edit objects and notify the map; Complete's map makes the edit itself (GameMap.h setHeroID, setHeroOwner, setVisitingHero, removeVisitingHero, setTownOwner). Complete's _onHeroAdded is its object-type dispatch arm.
 loki:_end	data	platform	ELF linker symbol.
+loki:_etext	data	platform	ELF linker symbol.
+loki:_edata	data	platform	ELF linker symbol.
+loki:glib_major_version	data	platform	GLib version variable (the port links GLib, GDK and GTK statically).
+loki:glib_minor_version	data	platform	GLib version variable (the port links GLib, GDK and GTK statically).
+loki:glib_micro_version	data	platform	GLib version variable (the port links GLib, GDK and GTK statically).
+loki:glib_interface_age	data	platform	GLib version variable (the port links GLib, GDK and GTK statically).
+loki:glib_binary_age	data	platform	GLib version variable (the port links GLib, GDK and GTK statically).
+loki:unix_watch_funcs	data	platform	GLib giounix.c function table.
+loki:unix_channel_funcs	data	platform	GLib giounix.c function table.
+loki:event_poll_fd	data	platform	GDK gdkevents.c GPollFD (8 bytes; read by gdk_init_check and the gdk_* neighbours).
+loki:rc_dir_stack	data	platform	GTK gtkrc.c static.
+loki:rc_files	data	platform	GTK gtkrc.c static.
+loki:_gtk_private_signals	data	platform	GTK private signal table.
+loki:_gtk_private_n_signals	data	platform	GTK private signal table.
+loki:default_font	data	platform	GTK default style font.
+loki:current_dest_drag	data	platform	GTK gtkdnd.c drag state.
+loki:oldXMLWDcompatibility	data	platform	libxml tree.c global (xmlElemDump).
+loki:_m_white	data	platform	Port GdkColor (12 bytes) filled by handleQueuedEvents through gdk_color_white for the GTK rulers, mini-map and palette OnPaint; the MFC windows draw with COLORREFs.
+loki:_m_black	data	platform	Port GdkColor filled by handleQueuedEvents through gdk_color_black; see _m_white.
+loki:_m_red	data	platform	Port GdkColor (0xffff,0,0) allocated by handleQueuedEvents through gdk_color_alloc for TMiniMapWnd::OnPaint; see _m_white.
+loki:_m_yellow	data	platform	Port GdkColor (0xffff,0xffff,0) allocated by handleQueuedEvents through gdk_color_alloc; see _m_white.
+loki:rumorDlgModal	data	platform	The glade callbacks' live-dialog pointer (on_edit_rumor_*); the MFC dialog is its own message target under DoModal.
+loki:timedEventSheetModal	data	platform	The glade callbacks' live-dialog pointer (on_timed_event_*); see rumorDlgModal.
+loki:editArtifactDlg	data	platform	The glade callbacks' live-dialog pointer (on_edit_artifact_*); see rumorDlgModal.
+loki:heroPropsSheetModal	data	platform	The glade callbacks' live-dialog pointer (on_hero_props_*, on_hero_*_customize_toggled); see rumorDlgModal.
+loki:signModalPtr	data	platform	The glade callbacks' live-dialog pointer (on_sign_props_*); see rumorDlgModal.
+loki:selectHeroClassModal	data	platform	The glade callbacks' live-dialog pointer; see rumorDlgModal.
+loki:townPropsSheetModal	data	platform	The glade callbacks' live-dialog pointer (on_town_props_*); see rumorDlgModal.
+loki:editTownEventSheetModal	data	platform	The glade callbacks' live-dialog pointer (on_edit_town_event_*); see rumorDlgModal.
+loki:artifactPropsSheetModal	data	platform	The glade callbacks' live-dialog pointer (on_artifact_props_*, gd_on_creature_slot*); see rumorDlgModal.
+loki:kRegistryKeyStr	data	loki-only	Loki's general string 0 (MapEditorText {anonymous}::akGeneralStringImp[0], kAppTitleStr is [1]). Complete's general strings start with kAppTitleStr, and TMapEditorApp::InitInstance sets m_pszRegistryKey from the literal "New World Computing".
+loki:game_version	data	platform	The port's build banner ("Heroes of Might and Magic III Map Editor Linux/GTK+ 1.0-i686 ... -DUNIX -DCHAR_BIT=8 -DTOOLBUILD"); Complete's h3maped has no build banner string.
