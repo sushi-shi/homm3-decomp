@@ -374,6 +374,43 @@ The two respelled procedures (`TGameMap::_TImpl::onHeroAdded`,
 `TMapView::_animate`) are recorded too; a class-body near miss reports
 before a record. The 31 unused Loki data symbols were not reviewed.
 
+Lane NL (2026-12-06) closed the Loki data and Dreamcast member leads.
+
+- Loki data: all 31 (and the respelled `game_version`, the port's build
+  banner) are the GTK port and are recorded in loki-unused.tsv: ELF, GLib,
+  GDK, GTK and libxml statics, the port's GdkColor globals (`_m_red`,
+  `_m_white`...), the glade callbacks' live-dialog pointers (`*Modal`) and
+  `kRegistryKeyStr`, Loki's general string 0 (Complete's table starts with
+  kAppTitleStr; its registry key is a literal).
+- Restored or renamed: the nested typedefs Dreamcast records (heroWindow
+  and TSubWindow `TWidgetVector`, `TTownGateWindow::TownVector`,
+  BlackBoxData `TSecSkillList`/`TArtifactList`,
+  `NewmapCell::TObjectCellList`, `combatManager::TObstacleVector`, the
+  Bitmap `TPixel`s, the templates' `element_type`,
+  `type_AI_spellcaster::type_enchant_func`), `combatManager::adjacency_array`
+  as gAdjacentIndex's row, TResourcePtr's `_m_bOwns`/`_m_ptr`, Bitmap8Bit's
+  members, the local records' members (NextRandomFrame, GetBitmap816 and
+  TBitmapResourceHeader), `TResourceDisplay::BackgroundPalettes` (declared
+  only, as in Dreamcast), and two respelled leads:
+  `combatManager::iElevationOverlay` (was m_largeObstacleId; Dreamcast
+  PlaceLargeObstacle stores its pick there) and the private static
+  `combatManager::sCmbtHero` table of SCmbtHero (was g_combatHeroSprites).
+- Recorded in dreamcast-unused.tsv: members Complete's proven layouts have
+  no slot for (TSingleSelectionWindow's seat-row/VMU block and header
+  bookkeeping, advManager's +0x38 run, the heroWindowManager and
+  inputManager tails, CHeroWindowEx::lastHover, LODFile::tempoff,
+  TPalette16::PaletteStored, combatManager::OnCursedGround,
+  TCampaignBrief::RolloverWidget), zlib's ct_data_s union and RoE's
+  SMapChange/CMapChangeMsg.
+- Census fix: a member of a function-local unnamed record
+  (`Proc::__unnamed`) is looked up in that function's body instead of
+  always reporting `class absent`.
+
+| source | kind | total | claimed | used | recorded | respelled | comment | platform | unused |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| dreamcast | member | 5342 | 0 | 2386 | 174 | 0 | 50 | 2732 | 0 |
+| loki | data | 550 | 0 | 241 | 33 | 0 | 1 | 275 | 0 |
+
 ## Dreamcast debug information: utilization (lane DX, 2026-12-05)
 
 Every record kind the Dreamcast NB11 stream holds, how much of it the source
