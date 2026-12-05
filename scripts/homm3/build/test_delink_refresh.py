@@ -74,6 +74,11 @@ class BaseObjectRefreshTest(unittest.TestCase):
                 stale_edges=lambda present: delink.REFRESH_LIMIT + 1)
         self.assertEqual(calls, [("events", "hero")])
 
+    def test_a_named_unit_without_an_object_is_compiled(self):
+        refreshed, calls, _ = self.refresh(["events"], only_units=["hero"],
+                                           stale_edges=lambda present: 0)
+        self.assertEqual(calls, [("events", "hero")])
+
     def test_run_refreshes_objects_before_labels(self):
         order = []
         with patch.object(delink, "refresh_base_objects",

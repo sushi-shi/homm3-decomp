@@ -121,7 +121,10 @@ def refresh_base_objects(run_ninja=None, only_units: list[str] | None = None,
     _build, _profiles, units = configure.load_manifest()
     base = common.HOMM3_DIR / _image_path("build/objdiff/base")
     present = sorted(unit["unit"] for unit in units if (base / f"{unit['unit']}.obj").is_file())
-    if not present:
+    # A unit the delink names is compiled even when it has no object yet: its
+    # claims (anonymous-namespace names, EH labels) come from that object.
+    named_units = sorted(set(only_units or ()) & {unit["unit"] for unit in units})
+    if not present and not named_units:
         return []
     if run_ninja is None:
         def run_ninja(*names):
@@ -133,7 +136,7 @@ def refresh_base_objects(run_ninja=None, only_units: list[str] | None = None,
     if stale_edges is not None and only_units and os.environ.get(SLOW_ENV) != "1":
         stale = stale_edges(present)
         if stale > REFRESH_LIMIT:
-            named = sorted(set(only_units) & set(present))
+            named = named_units
             print(f"[build delink] {stale} build step(s) are stale across "
                   f"{len(present)} compiled unit(s): rebuilding only the named "
                   f"unit(s) ({', '.join(named) or 'none compiled yet'}); the "
@@ -143,6 +146,7 @@ def refresh_base_objects(run_ninja=None, only_units: list[str] | None = None,
             present = named
             if not present:
                 return []
+    present = sorted(set(present) | set(named_units))
     print(f"[build delink] bringing {len(present)} compiled unit object(s) up to date",
           flush=True)
     if run_ninja(*present):
