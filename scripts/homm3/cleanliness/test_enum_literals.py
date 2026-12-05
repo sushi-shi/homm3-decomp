@@ -104,6 +104,7 @@ struct TWin {
     enum EWidgetIDs { OK_ID = 30, CANCEL_ID = 31, ALSO_31 = 31 };
     void ShowWidget(int id);
     void Delay(int ms);
+    void DrawWindow(bool update, int iLowID, int iHighID);
     void Init();
     void Handle(message *msg);
 };
@@ -113,6 +114,7 @@ void TWin::Init()
     ShowWidget(99);             // id-no-value
     ShowWidget(31);             // id-ambiguous
     Delay(30);                  // not an id position
+    DrawWindow(true, 30, 99);   // a range end named by coincidence: id-range
     new button(1, 2, 3, 4, 30); // id-fix: the constructor's id argument
 }
 void TWin::Handle(message *msg)
@@ -129,7 +131,9 @@ void outside(TWin *w) { w->ShowWidget(30); }   // not TWin's own member
 IDS_NATIVE = {"enums": {"TWin::EWidgetIDs": [["OK_ID", 28], ["CANCEL_ID", 29]]},
               "functions": {}, "members": {}, "variables": {}, "globals": {},
               "ids": {"button::button": [{"arity": 5, "positions": [4]}],
-                      "TWin::ShowWidget": [{"arity": 1, "positions": [0]}]}}
+                      "TWin::ShowWidget": [{"arity": 1, "positions": [0]}],
+                      "TWin::DrawWindow": [{"arity": 3, "positions": [1, 2],
+                                            "bounds": [1, 2]}]}}
 
 
 def scan(source: str, root: Path, native=None):
@@ -278,6 +282,8 @@ class IdTierTest(unittest.TestCase):
         got = sorted((lines[r["line"] - 1].strip().split(";")[0].split(")")[0], r["status"],
                       r["new"]) for r in rows)
         self.assertEqual(got, [
+            ("DrawWindow(true, 30, 99", "id-no-value", None),
+            ("DrawWindow(true, 30, 99", "id-range", None),
             ("ShowWidget(30", "id-fix", "OK_ID"),
             ("ShowWidget(31", "id-ambiguous", None),
             ("ShowWidget(99", "id-no-value", None),

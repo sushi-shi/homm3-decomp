@@ -104,7 +104,9 @@ The `id` tier (`--tier id`) accepts a literal only when all of these hold:
 - exactly one enumerator of our enum(s) for that class has the value.
 
 Its statuses are `id-fix`, `id-no-value`, `id-ambiguous`, `id-no-enum`,
-`id-hidden` and `id-conflict`. `--fix` rewrites `id-fix` rows only with
+`id-hidden` and `id-conflict`. An id parameter that bounds a range (`DrawWindow(update,
+iLowID, iHighID)`) takes only a FIRST/LAST/BEGIN/END/MIN/MAX enumerator;
+another name there is a value coincidence, `id-range`, left alone. `--fix` rewrites `id-fix` rows only with
 `--tier id`, and `--owner CLASS` limits the run to one window. Report each
 window before rewriting it, and review the rows.
 

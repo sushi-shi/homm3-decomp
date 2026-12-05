@@ -92,7 +92,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 5
+VERSION = 6
 CACHE = "build/enum-literals"
 DREAMCAST = bl.DREAMCAST
 IMAGES = bl.IMAGES
@@ -194,6 +194,12 @@ WIDGET_CALL = re.compile(r"^(?:Show|Hide|Get|Draw|Enable|Disable|Find|Set|Update
                          r"Remove|Delete|Refresh)\w*Widget\w*$|^GetWidget$")
 #: The message field that carries a clicked widget's id (Dreamcast `codeY`).
 ID_FIELD = ["field", "message", "codeY"]
+
+
+#: An id parameter that bounds a range (`DrawWindow(update, iLowID, iHighID)`).
+_BOUND = re.compile(r"(?i)low|high|first|last|min|max|start|end|begin")
+#: An enumerator that names a range end.
+_END_NAME = re.compile(r"FIRST|LAST|BEGIN|END|MIN|MAX")
 
 
 def is_id_name(name: str) -> bool:
@@ -302,7 +308,8 @@ def _native_build() -> dict:
                   if v.kind == "param" and v.name not in ("this", "__$ReturnUdt")]
         if sig and len(params) == len(sig["params"]) and "<" not in procedure.name:
             positions = [i for i, name in enumerate(params) if is_id_name(name)]
-            entry = {"arity": len(params), "positions": positions}
+            entry = {"arity": len(params), "positions": positions,
+                     "bounds": [i for i in positions if _BOUND.search(params[i])]}
             if positions and entry not in ids[procedure.name]:
                 ids[procedure.name].append(entry)
         named = {}
@@ -980,20 +987,23 @@ def resolve(sites: list, table: dict, visible: dict, native: dict) -> list:
     return out
 
 
-def id_position(site: dict, native: dict) -> bool:
-    """A widget id position: an argument to a Dreamcast parameter named as
-    an id, the first argument of a ShowWidget/GetWidget-style call, or a
-    compare or case on message::codeY."""
+def id_position(site: dict, native: dict) -> str | None:
+    """'id' for a widget id position (an argument to a Dreamcast parameter
+    named as an id, the first argument of a ShowWidget/GetWidget-style call,
+    a compare or case on message::codeY), 'bound' for an id parameter that
+    bounds a range (`iLowID`, `iHighID`), else None."""
     target = site["target"]
     if target == ID_FIELD:
-        return site["role"] in ("cmp", "case")
+        return "id" if site["role"] in ("cmp", "case") else None
     if target[0] != "param" or site["role"] != "arg":
-        return False
+        return None
     name, arity, position = target[1], target[2], target[4]
-    if any(entry["arity"] == arity and position in entry["positions"]
-           for entry in native.get("ids", {}).get(name, [])):
-        return True
-    return position == 0 and bool(WIDGET_CALL.match(name.rsplit("::", 1)[-1]))
+    for entry in native.get("ids", {}).get(name, []):
+        if entry["arity"] == arity and position in entry["positions"]:
+            return "bound" if position in entry.get("bounds", []) else "id"
+    if position == 0 and WIDGET_CALL.match(name.rsplit("::", 1)[-1]):
+        return "id"
+    return None
 
 
 def resolve_id(site, table, visible, native, mapping, id_enums) -> dict | None:
@@ -1001,7 +1011,8 @@ def resolve_id(site, table, visible, native, mapping, id_enums) -> dict | None:
     class whose Dreamcast record nests a *WidgetIDs enum, named from our
     enum(s) for it when exactly one enumerator has the value."""
     owner = site.get("owner")
-    if not owner or owner not in id_enums or not id_position(site, native):
+    position = id_position(site, native) if owner in id_enums else None
+    if not owner or not position:
         return None
     if site["value"] < 0:
         return None
@@ -1022,6 +1033,9 @@ def resolve_id(site, table, visible, native, mapping, id_enums) -> dict | None:
         row["status"] = "id-ambiguous"
         return row
     name, key = hits[0]
+    if position == "bound" and not _END_NAME.search(name):
+        row["status"] = "id-range"                # a range end named by coincidence
+        return row
     mine = site.get("ours") or {}
     if any(key not in visible.get(unit, set()) for unit in site["units"]):
         row["status"] = "id-hidden"
@@ -1201,7 +1215,7 @@ def summary(rows: list, findings: list) -> str:
     out = []
     statuses = ("fix", "no-value", "no-enum", "hidden", "conflict", "ambiguous", "count",
                 "loop", "zero", "id-fix", "id-no-value", "id-ambiguous", "id-no-enum", "id-hidden",
-                "id-conflict")
+                "id-conflict", "id-range")
     per_enum = defaultdict(Counter)
     per_image = defaultdict(Counter)
     for row in rows:
