@@ -80,24 +80,60 @@ NATIVE = {
 def names(native):
     return frozenset([f"F:{n}" for n in native["functions"]] +
                      [f"C:{n}" for n in native["members"]] +
-                     [f"L:{n}" for n in native["variables"]])
+                     [f"L:{n}" for n in native["variables"]] +
+                     [f"I:{n}" for n in native.get("ids", {})])
 
 
-def scan(source: str, root: Path):
+IDS_FIXTURE = r"""
+struct message { int id; int codeX; int codeY; };
+struct button { button(int x, int y, int w, int h, int id); };
+struct TWin {
+    enum EWidgetIDs { OK_ID = 30, CANCEL_ID = 31, ALSO_31 = 31 };
+    void ShowWidget(int id);
+    void Delay(int ms);
+    void Init();
+    void Handle(message *msg);
+};
+void TWin::Init()
+{
+    ShowWidget(30);             // id-fix
+    ShowWidget(99);             // id-no-value
+    ShowWidget(31);             // id-ambiguous
+    Delay(30);                  // not an id position
+    new button(1, 2, 3, 4, 30); // id-fix: the constructor's id argument
+}
+void TWin::Handle(message *msg)
+{
+    if (msg->codeY == 30) {}    // id-fix
+    if (msg->codeX == 30) {}    // codeX: not an id position
+    switch (msg->codeY) {
+    case 30: break;             // id-fix
+    }
+}
+void outside(TWin *w) { w->ShowWidget(30); }   // not TWin's own member
+"""
+
+IDS_NATIVE = {"enums": {"TWin::EWidgetIDs": [["OK_ID", 28], ["CANCEL_ID", 29]]},
+              "functions": {}, "members": {}, "variables": {}, "globals": {},
+              "ids": {"button::button": [{"arity": 5, "positions": [4]}],
+                      "TWin::ShowWidget": [{"arity": 1, "positions": [0]}]}}
+
+
+def scan(source: str, root: Path, native=None):
     ci = __import__("homm3.analysis.access_facts", fromlist=["load_cindex"]).load_cindex()
     path = root / "fixture.cpp"
     path.write_text(source)
     facts = el.scan_unit(ci, path, ["-x", "c++", "--target=i686-pc-windows-msvc",
-                                    "-fsyntax-only"], root, names(NATIVE))
+                                    "-fsyntax-only"], root, names(native or NATIVE))
     return facts, path.read_bytes(), root
 
 
-def resolved(facts):
+def resolved(facts, native=None):
     table = {row["key"]: row for row in facts["enum_table"]}
     unit = ("game", "fixture")
     visible = {unit: set(facts["enums"])}
     sites = [dict(s, units={unit}) for s in facts["sites"]]
-    return el.resolve(sites, table, visible, NATIVE), table
+    return el.resolve(sites, table, visible, native or NATIVE), table
 
 
 class PureTest(unittest.TestCase):
@@ -209,6 +245,30 @@ class ScanTest(unittest.TestCase):
         self.assertIn("color(font::GOLD);", text)
         self.assertIn("paint(FOCUS | BORDER)", text)
         self.assertIn("mastery = 7;", text)
+
+
+class IdTierTest(unittest.TestCase):
+    def test_widget_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            facts, _data, _root = scan(IDS_FIXTURE, Path(directory), IDS_NATIVE)
+        self.assertEqual(facts["errors"], 0, facts["first_errors"])
+        rows, _table = resolved(facts, IDS_NATIVE)
+        lines = IDS_FIXTURE.splitlines()
+        got = sorted((lines[r["line"] - 1].strip().split(";")[0].split(")")[0], r["status"],
+                      r["new"]) for r in rows)
+        self.assertEqual(got, [
+            ("ShowWidget(30", "id-fix", "OK_ID"),
+            ("ShowWidget(31", "id-ambiguous", None),
+            ("ShowWidget(99", "id-no-value", None),
+            ("case 30: break", "id-fix", "OK_ID"),
+            ("if (msg->codeY == 30", "id-fix", "OK_ID"),
+            ("new button(1, 2, 3, 4, 30", "id-fix", "OK_ID")])
+
+    def test_id_names(self):
+        for name in ("id", "iID", "widgetID", "itemId", "nId"):
+            self.assertTrue(el.is_id_name(name), name)
+        for name in ("idle", "valid", "width", "hidden", "Idx"):
+            self.assertFalse(el.is_id_name(name), name)
 
 
 if __name__ == "__main__":

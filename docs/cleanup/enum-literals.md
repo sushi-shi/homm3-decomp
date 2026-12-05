@@ -81,6 +81,31 @@ bases, the enclosing namespace). Elsewhere it is qualified, for example
 together with its literal: `static_cast<TCreatureType>(88)` becomes
 `eCreatureOrc`.
 
+## Widget ids: the second tier
+
+Dreamcast never types a widget id as its window's ID enum. Ids travel as
+`int id` (`bitmapBorder(int x, int y, int w, int h, int id, ...)`,
+`TSingleSelectionWindow::ShowWidget(int id)`) and as `message::codeY`. The
+window class's own nested `*WidgetIDs` enum is still native evidence that the
+original source named those ids.
+
+The `id` tier (`--tier id`) accepts a literal only when all of these hold:
+
+- it is inside a member function of a class whose Dreamcast record nests a
+  `*WidgetIDs` enum;
+- it sits in an id position:
+  - an argument to a Dreamcast parameter named `id`, `*ID` or `*Id`
+    (procedure records, which carry parameter names; this covers the widget
+    constructors' id argument);
+  - the first argument of a `ShowWidget`/`GetWidget`/`DrawWidget`-style call;
+  - a compare or `case` on `message::codeY`;
+- exactly one enumerator of our enum(s) for that class has the value.
+
+Its statuses are `id-fix`, `id-no-value`, `id-ambiguous`, `id-no-enum`,
+`id-hidden` and `id-conflict`. `--fix` rewrites `id-fix` rows only with
+`--tier id`, and `--owner CLASS` limits the run to one window. Report each
+window before rewriting it, and review the rows.
+
 ## Declarations
 
 `declare` rows list our parameters, returns, members and globals that are

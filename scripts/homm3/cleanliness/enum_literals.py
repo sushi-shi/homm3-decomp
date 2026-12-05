@@ -89,7 +89,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 2
+VERSION = 3
 CACHE = "build/enum-literals"
 DREAMCAST = bl.DREAMCAST
 IMAGES = bl.IMAGES
@@ -184,6 +184,20 @@ def choose(value: int, members, native_members, bound=False) -> tuple[str, list[
     return "fix", names
 
 
+_ID_NAME = re.compile(r"^(?:[a-z]{0,2})?(?:id|ID|Id)$|[a-z](?:ID|Id)$")
+#: Calls whose first argument is a widget id even where Dreamcast keeps no
+#: parameter name (methods declared but not emitted).
+WIDGET_CALL = re.compile(r"^(?:Show|Hide|Get|Draw|Enable|Disable|Find|Set|Update|Select|"
+                         r"Remove|Delete|Refresh)\w*Widget\w*$|^GetWidget$")
+#: The message field that carries a clicked widget's id (Dreamcast `codeY`).
+ID_FIELD = ["field", "message", "codeY"]
+
+
+def is_id_name(name: str) -> bool:
+    """A Dreamcast parameter name for a widget id: `id`, `iID`, `widgetID`."""
+    return bool(_ID_NAME.search(name))
+
+
 def spelling(name: str, scope: str, context: list[str]) -> str:
     """The enumerator as written at a site whose enclosing classes, their
     bases and enclosing namespaces are `context`: bare inside its scope."""
@@ -272,9 +286,17 @@ def _native_build() -> dict:
             elif field["kind"] == "method":
                 add_function(f"{owner}::{field['name']}", signature(field["type"]))
     variables: dict = defaultdict(list)
+    ids: dict = defaultdict(list)
     for procedure in symbols.procedures.values():
         sig = signature(procedure.type_index)
         add_function(procedure.name, sig)
+        params = [v.name for v in procedure.variables
+                  if v.kind == "param" and v.name not in ("this", "__$ReturnUdt")]
+        if sig and len(params) == len(sig["params"]) and "<" not in procedure.name:
+            positions = [i for i, name in enumerate(params) if is_id_name(name)]
+            entry = {"arity": len(params), "positions": positions}
+            if positions and entry not in ids[procedure.name]:
+                ids[procedure.name].append(entry)
         named = {}
         for variable in procedure.variables:
             if variable.name in ("this", "__$ReturnUdt"):
@@ -299,7 +321,7 @@ def _native_build() -> dict:
                           if any(p[1] for s in v for p in s["params"]) or
                           any(s["return"][1] for s in v)},
             "members": {k: v for k, v in members.items() if any(v.values())},
-            "variables": dict(variables), "globals": globals_}
+            "variables": dict(variables), "globals": globals_, "ids": dict(ids)}
 
 
 def native_index(root: Path) -> dict:
@@ -324,7 +346,8 @@ def native_names(root: Path) -> frozenset:
     return frozenset([f"F:{n}" for n in index["functions"]] +
                      [f"C:{n}" for n in index["members"]] +
                      [f"G:{n}" for n in index["globals"]] +
-                     [f"L:{n}" for n in index["variables"]])
+                     [f"L:{n}" for n in index["variables"]] +
+                     [f"I:{n}" for n in index.get("ids", {})])
 
 
 TOOL = bl.Tool("enum-literals", "homm3.cleanliness.enum_literals", CACHE, VERSION,
@@ -534,8 +557,13 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         if not target:
             return False
         kind = target[0]
-        if kind in ("param", "return"):
+        if kind == "param":
+            return f"F:{target[1]}" in names or f"I:{target[1]}" in names or \
+                bool(WIDGET_CALL.match(target[1].rsplit("::", 1)[-1]))
+        if kind == "return":
             return f"F:{target[1]}" in names
+        if target == ID_FIELD:
+            return True
         if kind == "field":
             return f"C:{target[1]}" in names
         if kind == "global":
@@ -611,6 +639,9 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             "old": data[start:end].decode("latin-1"), "cast": cast_key,
             "role": role, "target": target, "ours": our_type, "variable": variable,
             "context": context_of(function) if function is not None else [],
+            "owner": text.qualified(function.semantic_parent)
+            if function is not None and function.semantic_parent is not None
+            and function.semantic_parent.kind in record_kinds else None,
             "function": text.qualified(function) if function is not None else None}
 
     decls: dict = {}
@@ -845,9 +876,16 @@ def resolve(sites: list, table: dict, visible: dict, native: dict) -> list:
     """Each natively enum-typed site with its enum, status and rewrite."""
     mapping = tree_enums(table, native["enums"])
     out = []
+    id_enums = defaultdict(list)
+    for name in native["enums"]:
+        if "::" in name and re.search(r"WidgetIDs$", name):
+            id_enums[name.rsplit("::", 1)[0]].append(name)
     for site in sites:
         enum = native_enum(native, site["target"])
         if not enum:
+            row = resolve_id(site, table, visible, native, mapping, id_enums)
+            if row:
+                out.append(row)
             continue
         if site["role"] == "limit" and site["value"] in (0, -1):
             continue                                  # a sign test, not a value
@@ -891,6 +929,61 @@ def resolve(sites: list, table: dict, visible: dict, native: dict) -> list:
             row["new"] = f"({row['new']})"            # `|` binds looser than `==`
         row["status"] = "fix"
     return out
+
+
+def id_position(site: dict, native: dict) -> bool:
+    """A widget id position: an argument to a Dreamcast parameter named as
+    an id, the first argument of a ShowWidget/GetWidget-style call, or a
+    compare or case on message::codeY."""
+    target = site["target"]
+    if target == ID_FIELD:
+        return site["role"] in ("cmp", "case")
+    if target[0] != "param" or site["role"] != "arg":
+        return False
+    name, arity, position = target[1], target[2], target[4]
+    if any(entry["arity"] == arity and position in entry["positions"]
+           for entry in native.get("ids", {}).get(name, [])):
+        return True
+    return position == 0 and bool(WIDGET_CALL.match(name.rsplit("::", 1)[-1]))
+
+
+def resolve_id(site, table, visible, native, mapping, id_enums) -> dict | None:
+    """The widget-id tier: a literal in an id position inside a member of a
+    class whose Dreamcast record nests a *WidgetIDs enum, named from our
+    enum(s) for it when exactly one enumerator has the value."""
+    owner = site.get("owner")
+    if not owner or owner not in id_enums or not id_position(site, native):
+        return None
+    if site["value"] < 0:
+        return None
+    enums = id_enums[owner]
+    keys = [mapping[e] for e in enums if e in mapping]
+    row = dict(site, enum=" + ".join(enums), our_enum=keys[0] if keys else None,
+               names=[], new=None, tier="id")
+    if not keys:
+        row["status"] = "id-no-enum"
+        return row
+    hits = [(name, key) for key in keys for name, value in table[key]["members"]
+            if value == site["value"]]
+    row["names"] = [name for name, _key in hits]
+    if not hits:
+        row["status"] = "id-no-value"
+        return row
+    if len(hits) > 1:
+        row["status"] = "id-ambiguous"
+        return row
+    name, key = hits[0]
+    mine = site.get("ours") or {}
+    if any(key not in visible.get(unit, set()) for unit in site["units"]):
+        row["status"] = "id-hidden"
+    elif (mine.get("kind") == "enum" and mine.get("enum") != key) or \
+            (site.get("cast") and site["cast"] != key):
+        row["status"] = "id-conflict"
+    else:
+        row["status"] = "id-fix"
+        row["our_enum"] = key
+        row["new"] = spelling(name, table[key]["scope"], site["context"])
+    return row
 
 
 def declaration_findings(decls: list, table: dict, native: dict) -> list:
@@ -957,7 +1050,7 @@ def describe_site(row: dict) -> str:
     what = {"param": lambda t: f"{t[1]} param {t[4] + 1}", "return": lambda t: f"{t[1]} return",
             "field": lambda t: f"{t[1]}::{t[2]}", "global": lambda t: t[1],
             "local": lambda t: f"{t[1]} local {t[4]}"}[target[0]](target)
-    result = row["new"] if row["status"] == "fix" else "/".join(row["names"]) or "-"
+    result = row["new"] or "/".join(row["names"]) or "-"
     return (f"{row['file']}:{row['line']}:{row['column']}: {row['status']}: {row['old']} -> "
             f"{result} ({row['enum']}; {row['role']} {what})")
 
@@ -1051,7 +1144,8 @@ def report(root: Path, images=None, *, enums=(), exclude=(), units=()):
 def summary(rows: list, findings: list) -> str:
     out = []
     statuses = ("fix", "no-value", "no-enum", "hidden", "conflict", "ambiguous", "count",
-                "loop")
+                "loop", "id-fix", "id-no-value", "id-ambiguous", "id-no-enum", "id-hidden",
+                "id-conflict")
     per_enum = defaultdict(Counter)
     per_image = defaultdict(Counter)
     for row in rows:
@@ -1092,6 +1186,11 @@ def main(argv=None) -> int:
     ap.add_argument("--enum", action="append", default=[],
                     help="only this native enum (Dreamcast spelling, e.g. TSkillMastery)")
     ap.add_argument("--exclude-enum", action="append", default=[])
+    ap.add_argument("--tier", choices=("type", "id"), default=None,
+                    help="only natively typed rows (type) or the widget-id tier (id); "
+                         "--fix rewrites the type tier unless --tier id is given")
+    ap.add_argument("--owner", action="append", default=[],
+                    help="only sites inside this class's members (a window)")
     ap.add_argument("--summary", action="store_true", help="counts per enum and image")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--jobs", type=int, default=8)
@@ -1119,7 +1218,9 @@ def main(argv=None) -> int:
                 print(f"[enum-literals] {problem}", file=sys.stderr)
             print(f"[enum-literals] retyped {applied} declaration spelling(s)")
         if "literal" in kinds:
-            chosen = [r for r in rows if r["status"] == "fix"]
+            wanted = "id-fix" if args.tier == "id" else "fix"
+            chosen = [r for r in rows if r["status"] == wanted and
+                      (not args.owner or r.get("owner") in args.owner)]
             changed, problems = rewrite_sites(root, chosen)
             for problem in problems:
                 print(f"[enum-literals] {problem}", file=sys.stderr)
@@ -1129,6 +1230,10 @@ def main(argv=None) -> int:
         native, table, decls, rows, findings = report(
             root, args.images, enums=set(args.enum), exclude=set(args.exclude_enum),
             units=set(args.units))
+    if args.tier:
+        rows = [r for r in rows if (r.get("tier") == "id") == (args.tier == "id")]
+    if args.owner:
+        rows = [r for r in rows if r.get("owner") in args.owner]
     if args.status:
         rows = [r for r in rows if r["status"] in args.status]
     if args.json:
@@ -1148,7 +1253,8 @@ def main(argv=None) -> int:
         for row in rows:
             print(describe_site(row))
     status = Counter(r["status"] for r in rows)
-    print(f"enum literals: {len(rows)} site(s) natively enum-typed ({status['fix']} fixable), "
+    print(f"enum literals: {len(rows)} site(s) ({status['fix']} natively typed and fixable, "
+          f"{status['id-fix']} widget ids), "
           f"{sum(f['kind'] == 'declare' for f in findings)} declaration(s) integer here")
     return 1 if rows or findings else 0
 
