@@ -933,17 +933,8 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 // unit), the tileset array and the two flip bits (4 and 5 instead of 2 and
 // 3). Retail's identical instruction stream either side of those four
 // differences is what pairs the two.
-// Residual (99.5374%): four register/operand differences remain in the
-// clipped scaler's row latch. Reading the buffer before calculating its
-// offset recovers the native instruction order; reversing the multiplication
-// operands is byte-flat. Keep the canonical shared scaler and pixel accessors.
-// Retail's river and road differ in exactly this: the road reverses the
-// factor order of both scaler expansions' row products, and our road
-// reverses only the clipped one. No phase or declaration offset reaches it
-// (compile-m, one assembly). Dreamcast's road has two more unrecorded lines
-// than the river between baseY and the buffer clear (1004..1008 against
-// 965..967), where the full-size DrawRoad adjusts tileh; a dead tileh
-// adjustment there, with one to four dead tile locals, is byte-flat.
+// The scale is read through a const reference, so VC6 reloads the global for
+// each coordinate; a value or const value local measured 99.5374%.
 VA(0x005f95b0, 0x38B)
 DC_ADDRESS(0x1949cc, 0x17c)
 MAC_ADDRESS(0x205750, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (3rd layer)
@@ -963,8 +954,9 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->RoadSet)
         return;
 
-    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
-    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
+    const int& scale = giViewWorldScale;
+    int baseX = destX * scale + g_viewportLeftMargin;
+    int baseY = destY * scale + g_viewportTopMargin;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
