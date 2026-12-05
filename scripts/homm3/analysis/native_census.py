@@ -58,6 +58,7 @@ PLATFORM_MODULES = re.compile(
 GENERATED = re.compile(r"^(?:\$|__|_[A-Z]|_init$|_fini$|`|std\b|gtk_|gdk_|g_[a-z]|GTK_|GDK_|G_[A-Z]|xml|html|glade_|"
                        r"on_|SDL_|png_|jpeg_|z_|inflate|deflate)|`|_GLOBAL_|@")
 ANONYMOUS = "{anonymous}"
+UNNAMED = "__unnamed"  # CodeView's name for an unnamed struct, union or enum
 
 # Loki demangler residue: template arguments and return types in scope names.
 LOKI_NOISE = re.compile(r"[<>]")
@@ -112,6 +113,10 @@ def scopes(name: str) -> list[str]:
 # under its last component, like the census's own scope lookup.
 _CLASS_HEAD = re.compile(r"\b(class|struct|union)\s+(?:__declspec\s*\([^)]*\)\s*)?"
                          r"((?:[A-Za-z_]\w*::)*[A-Za-z_]\w*)\s*(?::(?!:)[^{;()]*)?\{")
+# A function definition, `name(...) [const] {` or `Class::name(...) [const] {`
+# (statement heads such as `if (...) {` are indexed too and never looked up).
+_FUNCTION_HEAD = re.compile(r"\b((?:[A-Za-z_]\w*::)?[A-Za-z_]\w*)\s*"
+                            r"\([^;{}()]*(?:\([^;{}()]*\)[^;{}()]*)*\)\s*(?:const\s*)?\{")
 _ENUM_HEAD = re.compile(r"\benum\s+([A-Za-z_]\w*)?\s*(?::\s*\w+\s*)?\{")
 
 
@@ -134,6 +139,7 @@ class SourceIndex:
     classes: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
     class_files: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     enums: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
+    functions: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
     files: set[str] = field(default_factory=set)
     by_semantic: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     by_loose: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
@@ -154,6 +160,8 @@ class SourceIndex:
             name = match[2].rsplit("::", 1)[-1]
             self.classes[name].append(body)
             self.class_files[name].add(path)
+        for match in _FUNCTION_HEAD.finditer(masked):
+            self.functions[match[1]].append(_brace_body(masked, match.end() - 1))
         for match in _ENUM_HEAD.finditer(masked):
             body = _brace_body(masked, match.end() - 1)
             names = [m.group(0) for m in re.finditer(r"(?:^|,)\s*([A-Za-z_]\w*)", body)]
@@ -165,6 +173,12 @@ class SourceIndex:
             self.by_semantic[semantic_key(token)].add(token)
             self.by_loose[loose_key(token)].add(token)
         return self
+
+    def function_tokens(self, qualified: str) -> set[str] | None:
+        bodies = self.functions.get(qualified)
+        if not bodies:
+            return None
+        return {token for body in bodies for token in IDENT.findall(body)}
 
     def body_tokens(self, cls: str) -> set[str] | None:
         bodies = self.classes.get(cls)
@@ -268,6 +282,7 @@ class Native:
     status: str = ""
     via: str = ""
     ours: str = ""
+    local: bool = False  # a member of an unnamed record declared inside a procedure
 
     def row(self) -> list[str]:
         return [self.source, self.kind, self.scope, self.name, self.status, self.via,
@@ -291,6 +306,7 @@ def dreamcast_inventory(symbols, types) -> list[Native]:
                             module=proc.module, dc_offset=offset))
     procedures = {(proc.module, proc.record_offset): proc
                   for proc in symbols.procedures.values()}
+    procedure_names = {proc.name for proc in symbols.procedures.values()}
     seen_data: set[tuple] = set()
     enumerators: dict[tuple[str, str], Native] = {}
     for module, rows in symbols.module_info.items():
@@ -355,7 +371,9 @@ def dreamcast_inventory(symbols, types) -> list[Native]:
                 detail = entry["property"]
             items.append(Native("dreamcast", "member" if kind != "method" else "method",
                                 name, member, detail=(kind if kind != "member" else detail)
-                                if kind != "method" else detail))
+                                if kind != "method" else detail,
+                                local=kind == "member" and name.endswith("::" + UNNAMED)
+                                and name[:-len(UNNAMED) - 2] in procedure_names))
     for name, index in sorted(enums.items()):
         item = types.get(index)
         items.append(Native("dreamcast", "enum", "::".join(scopes(name)), last_component(name),
@@ -466,6 +484,26 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
     # or make it a member of the class Complete moved it into).
     free_scope = item.scope in ("", ANONYMOUS)
     scoped = item.kind in ("member", "method") or (item.kind == "procedure" and not free_scope)
+    if item.local:
+        # A function-local unnamed struct has no class head to find: its
+        # members are looked up in the body of the function that declares
+        # it, after any record.
+        record = recorded_status(item, recorded)
+        if record:
+            item.status, item.via = "recorded", record
+            return
+        procedure = "::".join(scopes(item.scope)[-2:])
+        body = index.function_tokens(procedure)
+        if body is None:
+            item.status, item.via = "unused", "function absent"
+            return
+        if name in body:
+            item.status, item.via = "used", "function body"
+            return
+        folded = sorted(token for token in body if semantic_key(token) == semantic_key(name))
+        item.status, item.via = ("respelled", "function body") if folded else ("unused", "not in function body")
+        item.ours = ",".join(folded[:3])
+        return
     owner = last_component(item.scope).split("<", 1)[0] if scoped else ""
     body = index.body_tokens(owner) if scoped else None
     if body is not None:

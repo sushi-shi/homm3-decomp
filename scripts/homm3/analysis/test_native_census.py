@@ -17,6 +17,11 @@ public:
 enum TTownType { eTownCastle, eTownRampart };
 const char* text = "LoadTownPool";
 void loadTownPool();
+int combatManager::Pick(int roll) const
+{
+    struct { int chance; int m_weight; } table[2];
+    return table[roll].chance;
+}
 """
 
 
@@ -100,6 +105,18 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(_classify(item)[:2], ("used", "token"))
         item = census.Native("loki", "procedure", "{anonymous}", "Missing")
         self.assertEqual(_classify(item)[0], "unused")
+
+    def test_function_local_record_members(self):
+        def member(name):
+            return census.Native("dreamcast", "member", "combatManager::Pick::__unnamed", name,
+                                 local=True)
+        self.assertEqual(_classify(member("chance"))[:2], ("used", "function body"))
+        self.assertEqual(_classify(member("Weight")), ("respelled", "function body", "m_weight"))
+        self.assertEqual(_classify(member("m_killTime"))[:2], ("unused", "not in function body"))
+        recorded = {census.QUALIFIED + "combatManager::Pick::__unnamed": "x.tsv: platform"}
+        self.assertEqual(_classify(member("m_killTime"), recorded=recorded)[0], "recorded")
+        absent = census.Native("dreamcast", "member", "game::Pick::__unnamed", "chance", local=True)
+        self.assertEqual(_classify(absent)[:2], ("unused", "function absent"))
 
     def test_recorded_unless_renamed(self):
         item = census.Native("dreamcast", "data", "", "gOld")
