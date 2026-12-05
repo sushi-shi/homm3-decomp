@@ -5723,6 +5723,10 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // -54..-126, or every readValue site charged); a single-exit readHeroId body
 // gives 96.06%. The feature index is GAME_VERSION_AB, as the Loki editor's
 // g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB) spells it.
+// 2026-12-05: release bound checks after resize (m_heroes.size() against
+// heroCount, and each index against size(); cb 694 -> 726) are byte-flat:
+// the root is above the 1000-unit floor, so their tuples raise the budget
+// as much as their two sites divide it.
 // 2026-11-28: staging every scalar through named char/uchar/short buffers
 // with direct stream calls, as Dreamcast's Read does for the fields it
 // shares, scores 86.87% here: retail homes each one-byte read in the dead

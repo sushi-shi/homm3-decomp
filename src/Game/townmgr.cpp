@@ -4701,6 +4701,11 @@ void townManager::doUniversity()
 // spellings measured: `srcStrip != NULL &&` 169, nested unbraced strip ifs
 // 170, a NULL initialiser 171, the first and third together 173. None is
 // evidenced, none reaches 175, none is adopted.
+// 2026-12-05: release checks of currTown at entry and transformGroup before
+// the window (184) keep the call and give Main 99.47%, not 100%: Main's
+// calls then equal retail's, but its code is four bytes short (every jump
+// table 4 lower) and the HALL_ICON HasBuilding expansions pick the other
+// operand order (retail `mov eax,esi; and eax,[mask]`). Not adopted.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
@@ -8000,6 +8005,11 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // local, not a hero pointer (96.30%). DC 9398/9530/9550 fold the id loads
 // into the getHero/getTown calls (byte-flat). Retail broadcasts the crest as
 // WIDGET_SET_IMAGE (11), as DC 9387 does.
+// 2026-12-05: release checks reach the replay window (cb 3369..3456): the
+// three hero/town pointers and m_resourceDisplay, the rank group and
+// playerIndex bounds, and the flag index range (cb 3375). Calls then equal
+// retail's 95, but the expanded last insert keeps &Widgets in a frame slot
+// where retail re-reads this with +0x34 offsets: 97.61%. No cost-only 100.
 // Residual (98.91%): the last push_back's insert keeps one _Construct call
 // retail expands; the inline replay puts the root at cb 3324 against
 // retail's 3357..3444. Passing gText directly as DC 9387 does is flat.
