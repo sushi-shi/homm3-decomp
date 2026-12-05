@@ -106,8 +106,10 @@ def scopes(name: str) -> list[str]:
 # --------------------------------------------------------------------------
 # Source index
 
+# An out-of-line nested definition (`class TGameMap::_TImpl {`) is indexed
+# under its last component, like the census's own scope lookup.
 _CLASS_HEAD = re.compile(r"\b(class|struct|union)\s+(?:__declspec\s*\([^)]*\)\s*)?"
-                         r"([A-Za-z_]\w*)\s*(?::[^{;()]*)?\{")
+                         r"((?:[A-Za-z_]\w*::)*[A-Za-z_]\w*)\s*(?::(?!:)[^{;()]*)?\{")
 _ENUM_HEAD = re.compile(r"\benum\s+([A-Za-z_]\w*)?\s*(?::\s*\w+\s*)?\{")
 
 
@@ -147,8 +149,9 @@ class SourceIndex:
             self.comments.add(token)
         for match in _CLASS_HEAD.finditer(masked):
             body = _brace_body(masked, match.end() - 1)
-            self.classes[match[2]].append(body)
-            self.class_files[match[2]].add(path)
+            name = match[2].rsplit("::", 1)[-1]
+            self.classes[name].append(body)
+            self.class_files[name].add(path)
         for match in _ENUM_HEAD.finditer(masked):
             body = _brace_body(masked, match.end() - 1)
             names = [m.group(0) for m in re.finditer(r"(?:^|,)\s*([A-Za-z_]\w*)", body)]

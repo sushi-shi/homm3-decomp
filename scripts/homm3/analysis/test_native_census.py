@@ -60,6 +60,14 @@ class IndexTest(unittest.TestCase):
         self.assertIsNone(index.body_tokens("TAdvMenu"))
         self.assertEqual(index.code["editorOnly"], {"h3maped"})
 
+    def test_out_of_line_nested_class_body(self):
+        index = census.SourceIndex()
+        index.add("src/GameMap.cpp", "class TGameMap::_TImpl : public TBase { void setName(); };\n"
+                                     "class TGameMap { int m_x; };")
+        index.finish()
+        self.assertIn("setName", index.body_tokens("_TImpl"))
+        self.assertNotIn("setName", index.body_tokens("TGameMap"))
+
 
 class ClassifyTest(unittest.TestCase):
     def test_claim_wins(self):
