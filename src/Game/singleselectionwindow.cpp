@@ -1131,14 +1131,15 @@ inline CNewPlayerMsg::CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo,
 // it. Array base = store displacement + 4 (the events precedent).
 // Dreamcast publishes the four as external globals VCDescriptions,
 // VictoryText, LCDescriptions and LossText, and the duration resource as
-// TurnDurationText (`?TurnDurationText@@3PBVTTextResource@@B`).
+// TurnDurationText; its pointer is also const there, which
+// InitializeTurnDurationText's store rules out here.
 DATA(0x0069fc28) TTextResource* VCDescriptions;
 DATA(0x0069fb70) const char* VictoryText[14];
 DATA(0x0069fbf4) TTextResource* LCDescriptions;
 DATA(0x0069fc18) const char* LossText[4];
 // External linkage is retail-proven: scenarioinfo.obj reads the same table
 // while constructing CScenarioInfoDlg.
-DATA(0x0069fb14) TTextResource* TurnDurationText;
+DATA(0x0069fb14) const TTextResource* TurnDurationText;
 DATA(0x0069fb44) const char* TurnDurations[11];
 // Player colour letters for the per-slot "adopb2%c.def" buttons and the
 // constructor's panel/flag loaders. Retail keeps these eight bytes without a
@@ -7010,7 +7011,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 
     int monthType = giMonthType;
     int monthTypeExtra = giMonthTypeExtra;
-    WeekType weekType = giWeekType;
+    type_week_type weekType = giWeekType;
     int weekTypeExtra = giWeekTypeExtra;
 
     // Loads the received RMT%sRC.BIN file named in the preferences, then
@@ -7851,7 +7852,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
 
     int monthType = giMonthType;
     int monthTypeExtra = giMonthTypeExtra;
-    WeekType weekType = giWeekType;
+    type_week_type weekType = giWeekType;
     int weekTypeExtra = giWeekTypeExtra;
 
     gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);

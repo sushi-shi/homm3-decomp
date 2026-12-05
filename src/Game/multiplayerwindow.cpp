@@ -108,9 +108,8 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
 // fills the canonical 25-row table at 0x6a6570.
 
 // The sole retail read at 0x50fade promotes the DirectPlay session from the
-// mandatory migrate-host flag to migrate-host|keep-alive. Dreamcast original:
-// gbKeepAlive, an external bool of multiplayerwindow.obj (`?gbKeepAlive@@3_NA`).
-DATA(0x00681628) unsigned char gbKeepAlive = 1;
+// mandatory migrate-host flag to migrate-host|keep-alive.
+DATA(0x00681628) bool gbKeepAlive = true;
 
 // Dialog help comes from gMPHelp, populated by InitializeHelpText at
 // 0x6a7750: row 1 edit, 2 OK, 3 Back, 4 name, 5 password, 6 label,

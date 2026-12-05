@@ -251,7 +251,7 @@ DATA(0x0069773c) int iCombatControlNetPos[2];
 DATA(0x00697744) unsigned char gbSurrenderWin;
 DATA(0x00697748) int giMonthTypeExtra;
 DATA(0x0069774c) bool gbInCampaign;
-DATA(0x00697750) WeekType giWeekType;
+DATA(0x00697750) type_week_type giWeekType;
 DATA(0x00697758) char gcTCPAddress[21];
 DATA(0x00697774) int bFreshSave;
 DATA(0x0069777c) int gbHitEvent;

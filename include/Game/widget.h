@@ -203,13 +203,12 @@ public:
             send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
     }
 
-    // DC-attested name (?sleep@widget@@QAAX_N@Z, E:\gamedcs\Widget.h:244)
-    // on a Complete-only body: DC's inline is the WIDGET_ASLEEP status-bit
-    // send_message, Complete's is the nest counter below. Header-inline in
-    // both builds; inlined in heroWindow's slot-8 body.
+    // DC's inline is the WIDGET_ASLEEP status-bit send_message, Complete's
+    // is the nest counter below. Header-inline in both builds; inlined in
+    // heroWindow's slot-8 body.
     DC_ADDRESS(0x002dec, 0x24)
     DC_LOC(244, 4)
-    void sleep(unsigned char go_to_sleep)
+    void sleep(bool go_to_sleep)
     {
         if (go_to_sleep) {
             if (m_sleepCount++ == 0)

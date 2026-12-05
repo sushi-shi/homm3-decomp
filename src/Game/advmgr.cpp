@@ -188,11 +188,12 @@ DATA(0x00696a04) unsigned char gbInReplay;
 // tables below. Every reference to all three in the whole image is one of
 // the four stores in the two readers that follow (config/retail-reloc-
 // evidence.tsv). Dreamcast publishes them as external globals of advmgr.obj:
-// CreatureGenerator_1_Names, CreatureGenerator_4_Names and ExtraInfoText
-// (`?ExtraInfoText@@3PBVTTextResource@@B`).
+// CreatureGenerator_1_Names, CreatureGenerator_4_Names and ExtraInfoText.
+// ExtraInfoText's pointer is also const there, which InitializeExtraInfoText's
+// store rules out here.
 DATA(0x00691350) TTextResource* CreatureGenerator_1_Names;
 DATA(0x0069163c) TTextResource* CreatureGenerator_4_Names;
-DATA(0x00691368) TTextResource* ExtraInfoText;
+DATA(0x00691368) const TTextResource* ExtraInfoText;
 
 // COMDAT pairing: basic_string<char>::_Eos, 20 B against this compiland's
 // single 20-byte COMDAT.
@@ -5177,7 +5178,7 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     int baseX = scrollX + destX * 32;
     int baseY = scrollY + destY * 32;
-    bool hflip = false;
+    bool bCloudFlip = false;
     int tilex = 0;
     int tiley = 0;
     int tilew = 32;
@@ -5213,7 +5214,7 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         if (!lookup)
             break;
         if (lookup >= CLOUD_DRAW_FLIPPED_OFFSET) {
-            hflip = true;
+            bCloudFlip = true;
             lookup -= CLOUD_DRAW_FLIPPED_OFFSET;
         }
         if ((lookup == CLOUD_DRAW_FRAME_1 || lookup == CLOUD_DRAW_FRAME_5)
@@ -5223,7 +5224,7 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
             lookup = CLOUD_DRAW_FRAME_4;
         cloudIcons->DrawShroudTile(
             lookup - 1, tilex, tiley, tilew, tileh,
-            gpWindowManager->screenBitmap, baseX, baseY + 8, hflip, false);
+            gpWindowManager->screenBitmap, baseX, baseY + 8, bCloudFlip, false);
         return;
     } while (0);
 
@@ -8772,7 +8773,7 @@ void advManager::LoadRemote(unsigned char makeOrig)
 
     int monthType = giMonthType;
     int monthTypeExtra = giMonthTypeExtra;
-    WeekType weekType = giWeekType;
+    type_week_type weekType = giWeekType;
     int weekTypeExtra = giWeekTypeExtra;
 
     gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 1);

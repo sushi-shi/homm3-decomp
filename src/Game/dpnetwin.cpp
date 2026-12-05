@@ -14,8 +14,8 @@
 
 #include "remote.h"
 
-// Dreamcast public `_GUID_Heroes3` (C linkage); remote.h declares it.
-DATA(0x0063dc18) const GUID guidHeroes3 = {
+// remote.h declares it with C linkage, as Dreamcast's `_GUID_Heroes3` shows.
+DATA(0x0063dc18) const GUID GUID_Heroes3 = {
     0x8b743aa0, 0x53b2, 0x11d2,
     { 0x80, 0x8a, 0x00, 0x60, 0x08, 0x95, 0xfb, 0x43 }
 };

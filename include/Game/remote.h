@@ -160,7 +160,7 @@ extern bool gbMPlayer;
 extern bool gbMPlayerHost;
 extern char gcTCPAddress[21];
 
-extern "C" const GUID guidHeroes3;
+extern "C" const GUID GUID_Heroes3;
 
 // Retail's chat methods independently prove every offset used here; the
 // Dreamcast CodeView field list supplies the source names and the 0x88-byte

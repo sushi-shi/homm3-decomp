@@ -9229,7 +9229,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
                 giMonthType = receivedMsg->m_iMonthType;
                 giMonthTypeExtra = receivedMsg->m_iMonthTypeExtra;
-                giWeekType = WeekType(receivedMsg->m_iWeekType);
+                giWeekType = type_week_type(receivedMsg->m_iWeekType);
                 giWeekTypeExtra = receivedMsg->m_iWeekTypeExtra;
                 diffSize = receivedMsg->m_diffSize;
 

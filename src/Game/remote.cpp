@@ -1687,7 +1687,7 @@ bool CreateDPlayObject()
     if (!pDPlay->Init())
         return false;
 
-    pDPlay->SetGuid(guidHeroes3);
+    pDPlay->SetGuid(GUID_Heroes3);
     logFile.Log(DATA_COMPGEN(0x00682b58, remoteDPlayInitialized,
                              "DPlay initialized"));
     return true;
@@ -1815,7 +1815,7 @@ bool TestIfLobbyLaunched()
     strcpy(executableName, cEXECUTABLE_NAME);
 
     pDPlay->RegisterApp(
-        appName, fileName, commandLine, guidHeroes3,
+        appName, fileName, commandLine, GUID_Heroes3,
         executableName[0] ? executableName : NULL);
     return pDPlay->TestLobbied();
 }

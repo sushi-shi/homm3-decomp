@@ -1748,16 +1748,15 @@ extern const char* gCapitolSpriteNames[kNumTownTypes];
 // Calendar-state globals saved across advManager::LoadRemote. Dreamcast
 // supplies the names; retail fixes these four dword cells and their paired
 // reset/restore use around game::LoadGame.
-// Original ?giWeekType@@3W4type_week_type@@A proves the enum domain.
 // Enumerator names follow the retail PerWeek and DoNewTurn cases; their
 // original spelling is unavailable. Month state and the network fields are int.
-enum WeekType {
+enum type_week_type {
     weekTypeInvalid = -1,
     weekTypeNormal = 0,
     weekTypeCreature = 1,
     weekTypeInfernoGrail = 2
 };
-extern WeekType giWeekType;
+extern type_week_type giWeekType;
 extern int giWeekTypeExtra;
 extern int giMonthType;
 extern int giMonthTypeExtra;
