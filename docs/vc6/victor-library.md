@@ -496,7 +496,8 @@ nothing but a lock, three of them with the JPEG, TIFF and TGA tables.
 None of the real object names survives. `loadpcx` and `pcxinfo` being
 separate members makes a separate `savepcx` member the likely shape, but
 the image cannot tell a dropped `savepcx` in a linked member from one in a
-missing member.
+missing member. (Lane VR2: once `Bitmap8Bit` names it, the Rich count does;
+see "Bitmap8Bit and savepcx" below.)
 
 What the missing Victor code supplies. Rich 0/0 is retail +7 in all three
 images, presumably the same seven members in each. The imports of everything only
@@ -653,7 +654,8 @@ recorded beside it. Its bytes are not compared (`victor_savepcx` is
     `imageareatorect`, `recttoimagearea`, `setimagearea`, `setupimgdes`
     and the colour-count helper (0x4159e0).
   - All nine retained functions stay exact.
-- `victor_savepcx`, a member of its own: `savepcx` (0x40f998), the header
+- `victor_savepcx`, a member of its own (lane VR2 moved it into the
+  `pcxinfo` member, see below): `savepcx` (0x40f998), the header
   writer (0x40fc34), the row writer (0x40facc), the palette packer
   (0x40fa9c) and the two RLE encoding kernels (assembly in the DLL, 0x40fd20
   and 0x40fd90). Declaring `savepcx` in `pcx.h` turns `victorInsertBits`
@@ -749,3 +751,29 @@ to 247, `data` 0, `code-order` 130 to 119. Rich `1/0` (import objects) is
 now short of retail by 10, 2 and 3: the editors are no longer over in any
 DLL, and the GDI32 surplus measured by the import-run model does not show
 in the link.
+
+### Lane VR2: Bitmap8Bit and savepcx
+
+`src/Game/bitmap8.cpp` now holds `Bitmap8Bit` (Dreamcast bitmap8.obj and
+Loki h3maped: three constructors, the destructor, `import`, `clear`,
+`exportPCXFile`, `importPCXFile` and Loki's seven accessors), none of it
+with a retail body. Its `exportPCXFile` names `savepcx`, so LINK loads the
+member that defines it. As a member of its own, `savepcx` made Rich 0/0
+70 against retail's 69 (and nothing else moved: `imports` 169 to 171 with
+`_lwrite`, `code-order` 222 to 214). Inside the `pcxinfo` member or the
+`loadpcx` member the count matches again (69), with the same `imports`
+(171) and `code-order` (214) either way, and `pcxinfo` and
+`victorReadPcxPalette` stay exact. The writer therefore shares a linked
+member; it stands in the `pcxinfo` member, its neighbour in every period
+DLL. Its declaration stays in `bitmap8.cpp` (declaring it in `pcx.h`
+changes `victorInsertBits`).
+
+The editors have no `Bitmap8Bit`, but they link the same `pcxinfo` member,
+which now carries the writer's `_lwrite`: Rich 1/0 moves to retail -1 in
+h3maped (525 of 526) and -2 in h3ccmped (502 of 504), the pass-2 KERNEL32
+import the editors' counts predicted. Relinks against the view cascade:
+game `rich` 12 to 11, `imports` 169 to 171, `data` 14, `code-order` 222
+to 214; h3maped `rich` 4 to 3, `imports` 147 to 252, `data` 18,
+`code-order` 480 to 486; h3ccmped `rich` 6 to 5, `imports` 247 to 119,
+`data` 0, `code-order` 119 to 124. The `imports` swings follow the IAT
+qsort, which reorders whenever one more thunk is loaded.

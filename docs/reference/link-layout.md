@@ -452,8 +452,13 @@ Scratch and tools: `build/imports-im` (ignored; NOTES.md there).
   run unchanged. The editors' dropped imports are all imports of library
   members pulled in pass 1 (Victor's, and h3ccmped's extra LIBCMT member's
   one KERNEL32 import).
-- **Rich, all three images.** 0/0 is retail +7 everywhere (69/62, 80/73,
-  80/73): seven Victor members that only dropped code reached. Victor's
+- **Rich, all three images.** 0/0 was retail +7 everywhere (69/62, 80/73,
+  80/73): seven Victor members that only dropped code reached. Lane VR2's
+  print and view cascades restore exactly seven (`victor_copyimage`,
+  `victor_resize`, `victor_convert`, `victor_mediancut`,
+  `victor_colorreduce`, `victor_palette`, `victor_palconv`); 0/0 now
+  matches in all three images, with `savepcx` (which the game's dropped
+  `Bitmap8Bit::exportPCXFile` names) inside the `pcxinfo` member. Victor's
   objects are `/Gy` (every `.text` a COMDAT), and LINK keeps a loaded
   member's non-COMDAT sections while dropping its unreferenced COMDATs
   (scratch link), so such a member leaves only its data. The editors' pass-2
