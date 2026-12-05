@@ -8447,10 +8447,6 @@ void game::ShowHeroesLogo()
 {
     CNetMsgHandler* pNetMsgHandler;
     Bitmap816* heroLogo;
-    int w;
-    int h;
-    int x;
-    int y;
 
     if (gbRemoteOn && pDPlay) {
         pNetMsgHandler = pDPlay->GetNetMsgHandler();
@@ -8464,10 +8460,10 @@ void game::ShowHeroesLogo()
     gpAdvManager->bHeroLogoShowing = 1;
     heroLogo = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
-    x = gpAdvManager->advWindow->RadarWidget->x;
-    y = gpAdvManager->advWindow->RadarWidget->y;
-    w = gpAdvManager->advWindow->RadarWidget->width;
-    h = gpAdvManager->advWindow->RadarWidget->height;
+    const int x = gpAdvManager->advWindow->RadarWidget->x;
+    const int y = gpAdvManager->advWindow->RadarWidget->y;
+    const int w = gpAdvManager->advWindow->RadarWidget->width;
+    const int h = gpAdvManager->advWindow->RadarWidget->height;
     heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, w, h);
     heroLogo->dispose();

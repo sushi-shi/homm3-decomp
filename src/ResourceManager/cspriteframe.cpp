@@ -1377,7 +1377,6 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
-    const TDstPixel* palette;
     unsigned int cellsPerLine;
     const TOffset* cellOffset;
 
@@ -1401,7 +1400,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
             assert(CroppedWidth % kCellWidth == 0);
             cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
             cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
-            palette = pal.Palette;
+            const TDstPixel* const palette = pal.Palette;
 
             if (!hflip) {
                 TDstPixel* lineDst =
@@ -1570,7 +1569,6 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
-    const TDstPixel* palette;
     unsigned int cellsPerLine;
     const TOffset* cellOffset;
 
@@ -1583,7 +1581,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
             cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
             cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
 
-            palette = pal.Palette;
+            const TDstPixel* const palette = pal.Palette;
 
             if (!hflip) {
                 TDstPixel* lineDst =
@@ -2790,8 +2788,6 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeGeneralRLE);
     const TOffset* lineOffset;
-    // DC 0x77664 local palette, bound after the line table at line 3811.
-    const TDstPixel* palette;
     // Retail construction guard 0x6968a7; the copied run code at 0x6968b6.
     DATA_COMPGEN_GUARD(0x006968a7, spellEffectOpaqueRunCodeGuard, kOpaqueRunCode)
     DATA(0x006968b6)
@@ -2801,7 +2797,8 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     if (sw > 0 && sh > 0) {
         lineOffset =
             static_cast<const TOffset*>(static_cast<const void*>(map));
-        palette = pal.Palette;
+        // DC 0x77664 local palette, bound after the line table at line 3811.
+        const TDstPixel* const palette = pal.Palette;
         if (!hflip) {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(

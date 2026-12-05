@@ -1727,7 +1727,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // CastSpell+0x2040 fixes the three-point reduction, zero clamp, dead
     // legacy sprintf and the temporary format_string message in this order.
     case eSpellAcidBreathDefense: {
-        int previousSkill = target->sMonInfo.defenseSkill;
+        const int previousSkill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= 3;
         if (target->sMonInfo.defenseSkill < 0)
             target->sMonInfo.defenseSkill = 0;
