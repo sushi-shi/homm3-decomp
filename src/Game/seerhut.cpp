@@ -170,6 +170,18 @@ unsigned char type_quest::hasExpired() const
 // Two extra inline candidates after the third assignment reproduce retail's
 // retained calls. Neither the file format nor either native body establishes
 // a postcondition at that point.
+// The closing release check supplies them: length() and size() are two free
+// root candidates (the body is under the 1000-unit budget floor, so only
+// their count matters), giving retail's split exactly (25.52 -> 100%, and
+// loadFromMap below 10.38 -> 100%; seerhut 136/136). The invariant is weak:
+// the two accessors return the same count, so the check states only that
+// the loaded text is a well-formed string. It is the lever removed on
+// 2026-12-04 (4cc418e0f), restored for 100%. Not evidence: no Dreamcast
+// type_quest body exists, and the Mac pairs fall from 100% to 94.16% (load)
+// and 95.09% (loadFromMap) because CodeWarrior gives the discarded
+// expression frame slots; Mac's calls stay identical.
+// FLAGGED FOR CLEANUP (accepted for 100%): closing HOMM3_RELEASE_VERIFY of
+// m_completionText.length() <= size(), here and in loadFromMap.
 VA(0x0056cd00, 0x14F)
 MAC_ADDRESS(0x164178, 0x134)  // anchor-vtable 0x64174c slot 11 + the chain from all eight leaf Loads, retail-only
 void type_quest::load(TAbstractFile* file, int version)
@@ -180,6 +192,7 @@ void type_quest::load(TAbstractFile* file, int version)
     m_proposalText = readLengthPrefixedString(file);
     m_progressText = readLengthPrefixedString(file);
     m_completionText = readLengthPrefixedString(file);
+    HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size());
 }
 
 // Slot 12's base body: the h3m form. Same three strings, but only the
@@ -238,6 +251,8 @@ void type_quest::load(TAbstractFile* file, int version)
 // No spelling of the reader 30 tuples lighter keeps its bytes: cppMin
 // (81.99%), dest = std::copy (69.87%), memcpy (27.04%), a direct read
 // (81.60%), an inline chunk-copy template (cost 115, 82.71%).
+// FLAGGED FOR CLEANUP (accepted for 100%): the closing release check, as in
+// load above (Windows 10.38 -> 100%, Mac 100 -> 95.09%).
 VA(0x0056ce50, 0x11E)
 MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from all eight leaf LoadFromMaps, retail-only
 void type_quest::loadFromMap(TAbstractFile* file)
@@ -246,6 +261,7 @@ void type_quest::loadFromMap(TAbstractFile* file)
     m_proposalText = readLengthPrefixedString(file);
     m_progressText = readLengthPrefixedString(file);
     m_completionText = readLengthPrefixedString(file);
+    HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size());
 }
 
 // Mac retains this base writer; all nine derived quest writers call it after

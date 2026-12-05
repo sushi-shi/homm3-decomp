@@ -118,6 +118,16 @@ measured each removal separately against the current source.
   in retail (91.77 -> 100%). Only the stream check sits in a Dreamcast gap
   (3312..3318); the other three share the one unrecorded line 3636, and
   the count comes from retail's window alone: flagged for cleanup.
+- `type_quest::load` and `type_quest::loadFromMap` (seerhut.cpp, restored
+  2026-12-05 for 100%): the closing
+  `HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size())`
+  removed in 4cc418e0f. Its two accessor calls are the two free root
+  candidates after the third assignment that retail's split of retained
+  and expanded string calls needs (25.52 -> 100%, 10.38 -> 100%; seerhut
+  136/136). The invariant is weak (the accessors return the same count).
+  The Mac pairs fall from 100% to 94.16% and 95.09%: CodeWarrior gives the
+  discarded expression frame slots, while the calls are unchanged. No
+  Dreamcast body: flagged for cleanup.
 - `type_AI_creature_purchaser::do_purchase` now has no release checks.
   Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
   ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body
@@ -144,7 +154,8 @@ assignments and full-expression destructor order intact. Under VC6 the
 base quest's `load` measures 25.52%, `loadFromMap` 10.38% and the skill
 quest's `doProgressDialog` 88.95%. Their earlier exact measurements are
 historical. The retained versus expanded string and allocator calls are
-still open.
+still open. On 2026-12-05 the base quest loaders' check was restored
+because it makes both exactly 100% (see the release-check list above).
 
 The skill quest now reads its text row through the same `questTexts()`
 member as the other quests. Its `setDefaultText` measures 49.31%. The
