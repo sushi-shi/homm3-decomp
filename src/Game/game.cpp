@@ -2962,6 +2962,18 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // (cb 1730, 89.67%).
 // The eighteen scalar and array short-write guards follow Dreamcast's
 // unbraced returns. They leave the enclosing Windows inline budget open.
+// Four release checks close it (cb 1681 -> 1711, 91.77 -> 100%): the stream
+// before the header write, `gpGame == this` before the level count (the
+// count is read through the global while this game's plane is written),
+// a positive plane size and a live plane before its write. Each is an
+// invariant the function relies on; none emits code. Two checks give 1695
+// and three 1702..1704 (92.77%); `gpGame != NULL` in place of `== this`
+// reaches 1709, the window's edge. Evidence: only the `outfile` check sits
+// in a Dreamcast gap (3312..3318, as saveString's); the other three share
+// the single unrecorded line 3636 before MapExtraSize (3637), and their
+// number comes from retail's window alone.
+// FLAGGED FOR CLEANUP (accepted for 100%): four HOMM3_RELEASE_VERIFY checks
+// (outfile, gpGame == this, mapExtraSize > 0, mapExtra).
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
@@ -2974,6 +2986,7 @@ int game::Save(TAbstractFile* outfile)
     int zero;
     int count;
     SavedGameHeader saved;
+    HOMM3_RELEASE_VERIFY(outfile != NULL);
     saved.Reset();
     if (saved.Save(outfile) < 0)
         return -1;
@@ -3131,8 +3144,11 @@ int game::Save(TAbstractFile* outfile)
     // not through this->worldMap, and the *2 is applied LAST - retail's
     // `lea edi,[eax+eax]` follows both imuls. The count is computed once
     // into one local because a virtual call sits between its two uses.
+    HOMM3_RELEASE_VERIFY(gpGame == this);
     int mapExtraSize =
         gpGame->GetNumMapLevels() * MAP_HEIGHT * MAP_WIDTH;
+    HOMM3_RELEASE_VERIFY(mapExtraSize > 0);
+    HOMM3_RELEASE_VERIFY(mapExtra != NULL);
     count = outfile->write(mapExtra, mapExtraSize * sizeof(unsigned short));
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;

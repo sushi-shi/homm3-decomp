@@ -109,6 +109,15 @@ measured each removal separately against the current source.
   rows unchanged). The `size()` spelling is one candidate (85.52%). The
   Dreamcast block has only its brace line free and the Mac pair is
   unavailable (masked shape identical either way): flagged for cleanup.
+- `game::Save` (game.cpp, adopted 2026-12-05 for 100%): four checks,
+  `outfile != NULL` before the header write, `gpGame == this` before the
+  level count read through the global, `mapExtraSize > 0` and
+  `mapExtra != NULL` before the plane write. They raise the body from
+  1681 to 1711 IL tuples, inside the 1709..1721 window where the packed-bit
+  writer's `fill_n` and the first lith-loop return's destructor expand as
+  in retail (91.77 -> 100%). Only the stream check sits in a Dreamcast gap
+  (3312..3318); the other three share the one unrecorded line 3636, and
+  the count comes from retail's window alone: flagged for cleanup.
 - `type_AI_creature_purchaser::do_purchase` now has no release checks.
   Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
   ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body
