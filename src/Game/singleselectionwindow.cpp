@@ -6725,7 +6725,7 @@ LOC(6689, 18)
 bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
 {
     bool missing = false;
-    unsigned int i;
+    int i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (m_fileHeaders[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(0, i);
