@@ -1636,7 +1636,7 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
         return 2;
     case eSecSkillEstates: {
         DATA(0x0064038c)
-        static const int constEstateValue[eMasteryExpert] = {725, 725, 1550};
+        static const long constEstateValue[eMasteryExpert] = {725, 725, 1550};
         if (complex_choice) {
             double goldValue =
                 AI_player[our_hero->playerOwner].get_resource_value(GOLD);
