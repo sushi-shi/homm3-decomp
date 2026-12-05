@@ -74,6 +74,17 @@ public:
     bool getBUnderlay() const { return _m_objectTypeIter->first.getBUnderlay() != 0; }
     unsigned int getWidth() const { return _m_objectTypeIter->first.getWidth(); }
     unsigned int getHeight() const { return _m_objectTypeIter->first.getHeight(); }
+    // Loki h3maped TGameObject::getImageName/getImageNum/
+    // getRecommendedTerrainMask/getSlotCategory (0x8158128..0x8158360) forward
+    // to the object type as the getters above do. Nothing calls them in
+    // Loki or here, so retail has no body.
+    const std::string& getImageName() const { return _m_objectTypeIter->first.getImageName(); }
+    unsigned int getImageNum() const { return _m_objectTypeIter->first.getImageNum(); }
+    const std::bitset<kNumTerrainTypes>& getRecommendedTerrainMask() const
+    {
+        return _m_objectTypeIter->first.getRecommendedTerrainMask();
+    }
+    TSlotCategory getSlotCategory() const { return _m_objectTypeIter->first.getSlotCategory(); }
 
 private:
     typedef std::map<TObjectType, unsigned int, std::less<TObjectType> > _TObjectTypeMap;

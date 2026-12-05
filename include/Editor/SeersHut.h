@@ -51,7 +51,7 @@ public:
     virtual bool isCustomized() const;
     virtual void resetQuestTerms();
 
-    const TReward* getPReward() const { return _m_pReward.get(); }
+    const TReward* getPQuestReward() const { return _m_pReward.get(); }
     void setReward(std::auto_ptr<TReward> pReward);
     void clearReward();
 

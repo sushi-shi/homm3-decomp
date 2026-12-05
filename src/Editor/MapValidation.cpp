@@ -9,7 +9,7 @@
 // keymaster's tents, border guards and gates of one colour without the
 // other, a hut of the magi without an eye or the reverse, a seer's hut or
 // quest guard without a quest, and the artifacts left for the random ones
-// (the map's playability test, GameMap.cpp _isPlayable). Its quest walk
+// (the map's playability test, GameMap.cpp _isMapPlayable). Its quest walk
 // covers every quest location's artifacts, not only a seer's hut's.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
@@ -378,9 +378,9 @@ bool TMapValidationFunc::_isArtifactOnMap(TArtifact whichArtifact, const TSeersH
                         if (*it == whichArtifact)
                             return true;
                 } else if (const TSeersHut* pSeersHut = dynamic_cast<const TSeersHut*>(pObject)) {
-                    if (pSeersHut != pExcludedHut && pSeersHut->getPReward() != NULL) {
+                    if (pSeersHut != pExcludedHut && pSeersHut->getPQuestReward() != NULL) {
                         if (const TSeersHut::TRewardArtifact* pReward
-                            = dynamic_cast<const TSeersHut::TRewardArtifact*>(pSeersHut->getPReward()))
+                            = dynamic_cast<const TSeersHut::TRewardArtifact*>(pSeersHut->getPQuestReward()))
                             if (pReward->getArtifact() == whichArtifact)
                                 return true;
                     }

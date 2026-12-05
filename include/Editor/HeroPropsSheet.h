@@ -50,6 +50,10 @@ protected:
     // Adds the common pages after the general ones.
     void _addPages(bool bRandomHero);
 
+    // Loki's sheets hand a new identity to the creatures page through it
+    // (THeroPropsSheet::getPCreaturesPage); Complete's creature defaults are
+    // not the prototype's, so nothing calls it.
+    THeroPropsCreaturesPage* getPCreaturesPage() { return _m_pCreaturesPage.get(); }
     THeroPropsPriSkillsPage* _getPPriSkillsPage() { return _m_pPriSkillsPage.get(); }
     THeroPropsSecSkillsPage* getPSecSkillsPage() { return _m_pSecSkillsPage.get(); }
     THeroPropsArtifactsPage* getPArtifactsPage() { return _m_pArtifactsPage.get(); }

@@ -399,8 +399,8 @@ TSeersHut::TRewardSpell::TRewardSpell(SpellID spell) : _m_spell(spell)
 VA(0x004b6912, 0xea)
 TSeersHut::TSeersHut(const TSeersHut& other) : TGameObject(other), TQuestLocation(other)
 {
-    if (other.getPReward() != NULL) {
-        _m_pReward = other.getPReward()->clone();
+    if (other.getPQuestReward() != NULL) {
+        _m_pReward = other.getPQuestReward()->clone();
         if (_m_pReward.get() == NULL)
             throw TAllocationFailure();
     }
@@ -455,7 +455,7 @@ void TSeersHut::clearReward()
 VA(0x004b6cb1, 0x1a)
 bool TSeersHut::isCustomized() const
 {
-    return TQuestLocation::isCustomized() || getPReward() != NULL;
+    return TQuestLocation::isCustomized() || getPQuestReward() != NULL;
 }
 
 VA(0x004b6ccb, 0x7b)
@@ -472,7 +472,7 @@ void TSeersHut::write(TRawOStream* pOStream, int version) const
         TQuestLocation::write(pOStream, version);
     }
     TRewardWriter writer(pOStream, version);
-    writer.write(getPReward());
+    writer.write(getPQuestReward());
     signed char aReserved[kNumSeersHutReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
@@ -481,7 +481,7 @@ void TSeersHut::write(TRawOStream* pOStream, int version) const
 VA(0x004b6d46, 0x17)
 void TSeersHut::resetQuestTerms()
 {
-    if (getPReward() != NULL)
+    if (getPQuestReward() != NULL)
         clearReward();
     TQuestLocation::resetQuestTerms();
 }

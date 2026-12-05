@@ -195,6 +195,11 @@ public:
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const;
 
+    // The garrison's kind and its row (Loki h3maped TGarrison::getType and
+    // getTypeTraits, 0x8176e34/0x8176e5c; getTypeName reads the row's name).
+    int getType() const { return getExtra(); }
+    const TTypeTraits& getTypeTraits() const { return s_akTypeTraits[getType()]; }
+
     const TArmy& getArmy() const { return _m_army; }
     void setArmy(const TArmy& newArmy);
     bool getBRemovableUnits() const { return _m_bRemovableUnits; }

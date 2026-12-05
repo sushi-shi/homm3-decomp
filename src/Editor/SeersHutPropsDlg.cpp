@@ -197,8 +197,8 @@ BOOL TSeersHutPropsDlg::OnInitDialog()
     GetDlgItem(IDC_QUEST_REWARD_GROUP)->SetWindowText(SSeersHutPropsDlgText::kRewardStaticStr);
     GetDlgItem(IDC_EDIT_REWARD_BUTTON)->SetWindowText(SSeersHutPropsDlgText::kEditRewardButtonStr);
     _m_bModified = false;
-    if (_m_pNewHut->getPReward() != NULL) {
-        _m_pReward = _m_pNewHut->getPReward()->clone();
+    if (_m_pNewHut->getPQuestReward() != NULL) {
+        _m_pReward = _m_pNewHut->getPQuestReward()->clone();
         if (!_m_pReward.get())
             throw TAllocationFailure();
     }
@@ -219,13 +219,13 @@ void TSeersHutPropsDlg::OnOK()
     if (_m_pNewHut->getPQuest() != NULL) {
         if (_m_pReward.get() != NULL)
             _m_pNewHut->setReward(_m_pReward);
-        else if (_m_pNewHut->getPReward() != NULL)
+        else if (_m_pNewHut->getPQuestReward() != NULL)
             _m_pNewHut->clearReward();
     }
     _m_bModified = _m_bModified || TQuestLocationPropsDlg::wasModified()
-                   || (_m_pNewHut->getPReward() != NULL) != (_m_pOldHut->getPReward() != NULL)
-                   || (_m_pNewHut->getPReward() != NULL
-                       && !TSeersHut::TReward::equivalent(*_m_pNewHut->getPReward(), *_m_pOldHut->getPReward()));
+                   || (_m_pNewHut->getPQuestReward() != NULL) != (_m_pOldHut->getPQuestReward() != NULL)
+                   || (_m_pNewHut->getPQuestReward() != NULL
+                       && !TSeersHut::TReward::equivalent(*_m_pNewHut->getPQuestReward(), *_m_pOldHut->getPQuestReward()));
 }
 
 VA(0x004b7cf3, 0xdc)

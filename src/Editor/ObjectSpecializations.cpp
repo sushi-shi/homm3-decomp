@@ -399,7 +399,7 @@ void TGarrison::write(TRawOStream* pOStream, int version) const
 VA(0x0048e4dd, 0x49)
 std::string TGarrison::getTypeName() const
 {
-    return s_akTypeTraits[getExtra()].m_name;
+    return getTypeTraits().m_name;
 }
 
 VA(0x0048e526, 0x47)

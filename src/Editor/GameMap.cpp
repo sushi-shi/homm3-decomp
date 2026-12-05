@@ -661,7 +661,7 @@ public:
     void _onRemovingIdentifiedHero(const TIdentifiedHero* pHero);
     void _onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, unsigned int objID);
     void _onRemovingHolyGrail(const THolyGrail* pHolyGrail);
-    bool _isPlayable() const;
+    bool _isMapPlayable() const;
     bool _isValid(const TVictoryCondition* pVC) const;
     bool _isValid(const TLossCondition* pLC) const;
     bool _isHeroAvailable(THeroID heroID) const;
@@ -2325,7 +2325,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 {
     TRawOStream stream(pStreamBuf);
     TGameMapHeader header;
-    header.m_bPlayable = _isPlayable();
+    header.m_bPlayable = _isMapPlayable();
     header.m_dimension = _s_akDimension[_m_size];
     header.m_bTwoLayer = _m_bTwoLayer;
     header.m_name = _m_pProperties->m_name;
@@ -3749,9 +3749,11 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
 // Whether the game can play the map: someone plays it, enough heroes are
 // enabled to fill the taverns and towns, and some artifact is left for the
 // random ones once the special artifacts and those that quests or the
-// victory condition ask for are set aside.
+// victory condition ask for are set aside. Loki's RoE _isMapPlayable
+// (h3maped 0x8151890), which save calls for the same header flag, only
+// tested the playable slots.
 VA(0x00428b34, 0x211)
-bool TGameMap::_TImpl::_isPlayable() const
+bool TGameMap::_TImpl::_isMapPlayable() const
 {
     if (_m_pBookkeeping->m_numPlayableSlots == 0)
         return false;
