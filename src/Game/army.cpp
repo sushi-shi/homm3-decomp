@@ -1160,7 +1160,7 @@ void army::range_attack(army* armyToAttack)
         }
         gpCombatManager->ClearEffects();
         int killed = 0;
-        long damage = 0;
+        int damage = 0;
         army* first = NULL;
         unsigned char multiple = 0;
         int dmg;
