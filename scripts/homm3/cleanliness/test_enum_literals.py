@@ -100,6 +100,7 @@ def names(native):
 IDS_FIXTURE = r"""
 struct message { int id; int codeX; int codeY; };
 struct button { button(int x, int y, int w, int h, int id); };
+struct border { border(int x, int id, const char *image); };
 struct TWin {
     enum EWidgetIDs { OK_ID = 30, CANCEL_ID = 31, ALSO_31 = 31 };
     void ShowWidget(int id);
@@ -116,6 +117,7 @@ void TWin::Init()
     Delay(30);                  // not an id position
     DrawWindow(true, 30, 99);   // a range end named by coincidence: id-range
     new button(1, 2, 3, 4, 30); // id-fix: the constructor's id argument
+    new border(1, 30, "x");     // id-fix: Dreamcast's extra trailing parameter
 }
 void TWin::Handle(message *msg)
 {
@@ -131,6 +133,9 @@ void outside(TWin *w) { w->ShowWidget(30); }   // not TWin's own member
 IDS_NATIVE = {"enums": {"TWin::EWidgetIDs": [["OK_ID", 28], ["CANCEL_ID", 29]]},
               "functions": {}, "members": {}, "variables": {}, "globals": {},
               "ids": {"button::button": [{"arity": 5, "positions": [4]}],
+                      "border::border": [{"arity": 4, "positions": [1],
+                                          "params": ["integer", "integer", "pointer",
+                                                     "integer"]}],
                       "TWin::ShowWidget": [{"arity": 1, "positions": [0]}],
                       "TWin::DrawWindow": [{"arity": 3, "positions": [1, 2],
                                             "bounds": [1, 2]}]}}
@@ -289,6 +294,7 @@ class IdTierTest(unittest.TestCase):
             ("ShowWidget(99", "id-no-value", None),
             ("case 30: break", "id-fix", "OK_ID"),
             ("if (msg->codeY == 30", "id-fix", "OK_ID"),
+            ("new border(1, 30, \"x\"", "id-fix", "OK_ID"),
             ("new button(1, 2, 3, 4, 30", "id-fix", "OK_ID")])
 
     def test_id_names(self):

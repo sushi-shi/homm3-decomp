@@ -92,7 +92,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 6
+VERSION = 7
 CACHE = "build/enum-literals"
 DREAMCAST = bl.DREAMCAST
 IMAGES = bl.IMAGES
@@ -309,7 +309,8 @@ def _native_build() -> dict:
         if sig and len(params) == len(sig["params"]) and "<" not in procedure.name:
             positions = [i for i, name in enumerate(params) if is_id_name(name)]
             entry = {"arity": len(params), "positions": positions,
-                     "bounds": [i for i in positions if _BOUND.search(params[i])]}
+                     "bounds": [i for i in positions if _BOUND.search(params[i])],
+                     "params": [p[0] for p in sig["params"]]}
             if positions and entry not in ids[procedure.name]:
                 ids[procedure.name].append(entry)
         named = {}
@@ -999,7 +1000,15 @@ def id_position(site: dict, native: dict) -> str | None:
         return None
     name, arity, position = target[1], target[2], target[4]
     for entry in native.get("ids", {}).get(name, []):
-        if entry["arity"] == arity and position in entry["positions"]:
+        if position not in entry["positions"]:
+            continue
+        # Complete dropped or added trailing parameters (bitmapBorder's
+        # `focusable`): the parameters up to the id must agree.
+        theirs = entry.get("params")
+        same = entry["arity"] == arity or (
+            theirs is not None and position < arity and
+            _compatible([[c, None] for c in theirs[:position + 1]], target[3][:position + 1]))
+        if same:
             return "bound" if position in entry.get("bounds", []) else "id"
     if position == 0 and WIDGET_CALL.match(name.rsplit("::", 1)[-1]):
         return "id"
