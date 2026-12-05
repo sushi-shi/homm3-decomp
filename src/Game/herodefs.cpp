@@ -331,15 +331,15 @@ static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVect
     assert(resource.size() >= 10);
     THeroTraits& traits = g_heroTraitsStorage[id];
 
-    DATA_COMPGEN_GUARD(0x00698b99, heroStringsGuard, heroStrings)
-    VA_COMPGEN(0x004e6ce0, 0x17, STATIC_DTOR, heroStrings)
+    DATA_COMPGEN_GUARD(0x00698b99, heroStringsGuard, aNameAutoStrs)
+    VA_COMPGEN(0x004e6ce0, 0x17, STATIC_DTOR, aNameAutoStrs)
     DATA(0x00698eb0)
-    static TAutoStrPtr heroStrings[kNumHeroes];
+    static TAutoStrPtr aNameAutoStrs[kNumHeroes];
 
-    heroStrings[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(heroStrings[id].get(), resource[0]);
+    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(aNameAutoStrs[id].get(), resource[0]);
 
-    traits.m_name = heroStrings[id].get();
+    traits.m_name = aNameAutoStrs[id].get();
     traits.m_1stStackLow = atoi(resource[1]);
     traits.m_1stStackHigh = atoi(resource[2]);
     traits.m_2ndStackLow = atoi(resource[4]);
@@ -358,14 +358,14 @@ static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStrin
     THeroClassTraits& traits = g_heroClassTraits[id];
 
     DATA_COMPGEN_GUARD(0x00698b9a, heroClassStringsGuard,
-                      heroClassStrings)
-    VA_COMPGEN(0x004e6d00, 0x14, STATIC_DTOR, heroClassStrings)
+                      aNameAutoStrs)
+    VA_COMPGEN(0x004e6d00, 0x14, STATIC_DTOR, aNameAutoStrs)
     DATA(0x00699120)
-    static TAutoStrPtr heroClassStrings[kNumHeroClasses];
+    static TAutoStrPtr aNameAutoStrs[kNumHeroClasses];
 
-    heroClassStrings[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(heroClassStrings[id].get(), resource[0]);
-    traits.m_name = heroClassStrings[id].get();
+    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(aNameAutoStrs[id].get(), resource[0]);
+    traits.m_name = aNameAutoStrs[id].get();
     traits.m_aggression = static_cast<float>(atof(resource[1]));
 
     int column;
@@ -396,26 +396,26 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
     TSSkillTraits& traits = g_sSkillTraitsStorage[id];
 
     DATA_COMPGEN_GUARD(0x00698b98, secondarySkillStringsGuard,
-                      secondarySkillNames)
-    VA_COMPGEN(0x004e6d40, 0x14, STATIC_DTOR, secondarySkillNames)
+                      aNameAutoStrs)
+    VA_COMPGEN(0x004e6d40, 0x14, STATIC_DTOR, aNameAutoStrs)
     DATA(0x00698b28)
-    static TAutoStrPtr secondarySkillNames[kNumSecSkills];
+    static TAutoStrPtr aNameAutoStrs[kNumSecSkills];
 
-    secondarySkillNames[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(secondarySkillNames[id].get(), resource[0]);
-    traits.m_name = secondarySkillNames[id].get();
+    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(aNameAutoStrs[id].get(), resource[0]);
+    traits.m_name = aNameAutoStrs[id].get();
 
-    VA_COMPGEN(0x004e6d20, 0x14, STATIC_DTOR, secondarySkillLevelNames)
+    VA_COMPGEN(0x004e6d20, 0x14, STATIC_DTOR, aDescAutoStrs)
     DATA(0x00698b9c)
-    static TAutoStrPtr secondarySkillLevelNames[kNumSecSkills][3];
+    static TAutoStrPtr aDescAutoStrs[kNumSecSkills][3];
 
     int level;
     for (level = 0; level < 3; ++level) {
-        secondarySkillLevelNames[id][level].set(
+        aDescAutoStrs[id][level].set(
             new char[strlen(resource[level + 1]) + 1]);
-        strcpy(secondarySkillLevelNames[id][level].get(),
+        strcpy(aDescAutoStrs[id][level].get(),
                resource[level + 1]);
         traits.m_levelNames[level] =
-            secondarySkillLevelNames[id][level].get();
+            aDescAutoStrs[id][level].get();
     }
 }

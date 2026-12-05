@@ -422,7 +422,7 @@ include/ResourceManager/font.h	dimension	256	*[[]256];	the 256 glyphs of a bitma
 include/ResourceManager/font.h	dimension	5	unsigned short* pal[[]5];	the font's five colour palettes (font::MAXFONTPAL in Dreamcast, lane M)
 src/Game/herodefs.cpp	bound	*	assert(resource.size() >= *);	the column count of the text-resource row this loader reads
 src/Game/herodefs.cpp	bound	3	for (level = 0; level < 3; ++level) {	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
-src/Game/herodefs.cpp	dimension	3	static TAutoStrPtr secondarySkillLevelNames[[]kNumSecSkills][[]3];	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
+src/Game/herodefs.cpp	dimension	3	static TAutoStrPtr aDescAutoStrs[[]kNumSecSkills][[]3];	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
 include/Game/sskilltraits.h	dimension	3	const char* m_levelNames[[]3];	the three named secondary-skill levels (basic, advanced, expert): kNumMasteries less eMasteryNone
 src/Game/inputmgr.cpp	bound	128	*index < 128*	the keyboard scan-code table's length (scanCodeTable[128])
 include/Game/inputmgr.h	dimension	*	*[[]*];	a fixed input buffer's capacity (inputManager: Dreamcast MAX_NUM_MESSAGES 64, lane M; the 128 scan codes)
