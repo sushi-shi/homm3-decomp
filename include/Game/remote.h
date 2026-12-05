@@ -70,6 +70,10 @@ public:
         strcpy(m_logFileName, sLogFileName);
     }
 
+    // Dreamcast declares SetLogFileName between the constructor and
+    // InitLogFile and never calls it; no native image has a body.
+    void SetLogFileName(char* sLogFileName);
+
     // Original: CLogFile::InitLogFile; remote.h:235
     // Both release builds keep the logging hooks empty; they share the
     // no-argument return body.
@@ -123,6 +127,10 @@ public:
 
 protected:
     void QueueMsg(CNetMsg* pNetMsg);
+    // Dreamcast declares IsValidMsg and IsMessageQueued here and never calls
+    // them; no native image has a body.
+    bool IsValidMsg(CNetMsg* pNetMsg);
+    bool IsMessageQueued(CNetMsg* pNetMsg);
     CNetMsg* CompressMsg(CNetMsg* pNetMsg);
     CNetMsg* UncompressMsg(CNetMsg* pNetMsg);
     bool HandleLowLevelMsg(CNetMsg* pNetMsg);

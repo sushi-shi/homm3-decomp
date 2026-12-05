@@ -90,6 +90,9 @@ public:
     bool CheckForTotalResources();
     bool CheckForUpgradedTown();
     bool CheckForHeroDefeatWin(int winning_player, const hero* loser);
+    // Dreamcast declares IsTargetHeroDead here and never calls it; no native
+    // image has a body.
+    bool IsTargetHeroDead();
     bool IsTownCaptureTarget(town* thisTown);
     bool CheckForTownCaptureWin();
     // `?CheckForDefeatedMonsterWin@VictoryConditionStruct@@QAA_NPBVhero@@

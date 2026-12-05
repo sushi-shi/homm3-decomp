@@ -192,6 +192,10 @@ public:
             return 0xFFFFFFFF;
         return *static_cast<const unsigned long*>(static_cast<const void*>(pData));
     }
+
+    // Dreamcast declares SetMessage after GetId and never calls it; no native
+    // image has a body.
+    bool SetMessage(void* data, unsigned long size);
 };
 SIZE(CDPlayMsg, 0x08);
 

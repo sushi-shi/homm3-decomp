@@ -492,6 +492,10 @@ public:
         Name = sName;
         Description = sDesc;
     }
+
+    // Dreamcast declares GetData, AssignData's reverse, after it and never
+    // calls it; no native image has a body.
+    void GetData(CMapHeaderData* pData, char* sName, char* sDesc);
 };
 SIZE(NewSMapHeader, 0x304);
 

@@ -544,6 +544,11 @@ public:
     short GetCampfireSize() const;
     enum EGameResource GetCampfireResource() const;
     enum EGameResource GetArtifactResourceCost() const;
+    // Dreamcast declares these creature-bank, lean-to, tree and university
+    // members at these places in the class record and never calls them; no
+    // native image has a body.
+    short GetBankBalance() const;
+    short GetBankGuardCount() const;
     BlackBoxData* get_black_box() const;
     type_creature_bank& get_creature_bank() const;
     void clear_visited_bits();
@@ -556,6 +561,7 @@ public:
     void FillGarden(EGameResource resource);
     void SetGarden(short id, EGameResource resource);
     void SetGardenEmpty();
+    void ClearLeanTo();
     ESpellId get_pyramid_spell() const;
     bool pyramid_is_guarded() const;
     short GetLeanToAmount() const;
@@ -581,6 +587,9 @@ public:
     int GetSeaChestReward() const;
     TArtifact GetSeaChestArtifact() const;
     WiseTreePrices GetTreePrice() const;
+    bool PlayerKnowsTree(short player) const;
+    void SetTreeVisited(short player);
+    long get_university_index() const;
     type_university* get_university() const;
     void EmptyWagon();
     short GetWagonAmount() const;

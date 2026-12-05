@@ -50,10 +50,23 @@ public:
     DC_ADDRESS(0x037e40, 0x8)
     bool can_cast_spells() const { return power > 0; }
 
+    // Dreamcast declares get_duration/get_power here, get_stack_value after
+    // get_mana and set_duration before set_power, and never calls them, so
+    // no native image has a body. Its located siblings are one-line header
+    // accessors five lines apart (can_cast_spells :84, get_mana :99,
+    // set_power :114), and :89/:94 and :109 are free for these: written as
+    // the same field accessors.
+    // @dc-declaration-only: 0x4078
+    long get_duration() const { return duration; }
+    // @dc-declaration-only: 0x4078
+    long get_power() const { return power; }
+
     // DC ai_spellvalue.h:99 (philai.obj). AI_set_hero_bonuses reads this
     // initial pool for the well/spring valuations.
     DC_ADDRESS(0x114bdc, 0x4)
     long get_mana() const { return mana; }
+    // @dc-declaration-only: 0x4078
+    long get_stack_value() const { return stack_value; }
     long get_best_spell_value(long bits) const;
     // E:\gamedcs\philai.cpp:1699 () - the what-if probe:
     // bump power/duration/mana, re-ask get_best_spell_value, restore,
@@ -63,6 +76,9 @@ public:
     long get_value_of_increase(long base_value, long power_change,
                                long duration_change, long mana_change);
     long get_raw_spell_value(SpellID spell) const;
+
+    // @dc-declaration-only: 0x407b
+    void set_duration(long arg) { duration = arg; }
 
     // DC ai_spellvalue.h:114 - the one-store setter, inlined at both
     // type_school_artifact::get_value call sites.

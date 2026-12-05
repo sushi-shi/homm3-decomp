@@ -71,6 +71,10 @@ public:
         size = allocSize = 0;
     }
 
+    // Dreamcast declares SetStep after Destroy in every instantiation and
+    // never calls it; no native image has a body.
+    void SetStep(unsigned long newStep);
+
     // The capacity test compares allocSize against size, allocSize grows
     // BEFORE the allocation so `new` takes the new capacity, the copy is a
     // `memcpy` of size*4 BYTES sharing the `if (pArray)` guard with the

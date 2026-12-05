@@ -213,6 +213,9 @@ public:
     // DC's older fixed-array body also marks campaignCompleted. Retail's
     // 67-byte vector scan has no such store; preserve the Complete behavior.
     bool CampaignComplete();
+    // Dreamcast declares GetDifficulty between GetExpCap and get_score and
+    // never calls it; no native image has a body.
+    int GetDifficulty() const;
     int get_score() const;
     int get_total_time() const;
     // Provisional name; PlaceCrossoverHeroes retains this lookup's nested
