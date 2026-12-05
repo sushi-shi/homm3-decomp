@@ -540,7 +540,7 @@ town::town()
 {
     townType = 0;
     pond_amount = 0;
-    pond_resource = -1;
+    pond_resource = const_no_resource;
     id = 0;
     mapX = 0;
     mapY = 0;

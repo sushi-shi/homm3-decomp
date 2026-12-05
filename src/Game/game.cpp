@@ -7155,7 +7155,7 @@ void game::PerDay()
                 currentTown.pond_resource = resources[Random(0, 3)];
                 currentTown.pond_amount = Random(1, 4);
             } else {
-                currentTown.pond_resource = -1;
+                currentTown.pond_resource = const_no_resource;
                 currentTown.pond_amount = 0;
             }
         }
