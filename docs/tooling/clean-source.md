@@ -48,7 +48,7 @@ Counts are sites (files) at `94583a2`, 707 generated files.
 
 | Construct | Becomes | Sites (files) |
 |---|---|---|
-| `// ...`, `/* ... */` | kept, rewritten or deleted by the [comment rules](#comments); a deleted own-line comment takes its line, another block comment leaves its line breaks, or one space inside a directive | 13,670 units at `189d5e4`: 2,244 kept, 3,391 rewritten, 8,035 deleted |
+| `// ...`, `/* ... */` | kept, rewritten or deleted by the [comment rules](#comments); a deleted own-line comment takes its line, another block comment leaves its line breaks, or one space inside a directive | 13,814 units at `a316a05`: 2,240 kept, 3,573 rewritten, 8,001 deleted |
 | break-less `case` | `// fall through` added | 17 |
 | `VA(addr, size)`, `VA_AT(image, addr, size)` | deleted | 7,086 (362), 110 (15) |
 | `VA_COMPGEN(...)`, `VA_COMPGEN_AT(...)` | deleted | 1,847 (246), 39 (9) |
