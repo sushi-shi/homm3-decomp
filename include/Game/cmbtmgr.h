@@ -391,15 +391,18 @@ public:
     // PlaceObstacle, RemoveObstacle and DrawFrame: the catalogue masks are
     // at +0/+2, placement bounds at +4/+5, signed occupied-hex offsets at
     // +8, and the sprite name at +0x10.
+    // Dreamcast CodeView 0x1f11 names height, width, numSquares, underlay,
+    // sOffsets and FileName; its leading backgroundMask dword is two
+    // terrain masks here.
     struct TObstacleInfo {
         unsigned short m_terrainMask;
         unsigned short m_specialTerrainMask;
-        unsigned char m_minRow;
+        unsigned char height;
         unsigned char width;
-        unsigned char m_extraHexCount;
+        unsigned char numSquares;
         unsigned char underlay;
-        signed char m_extraHexOffsets[8];
-        const char* m_spriteName;
+        signed char sOffsets[8];
+        const char* FileName;
     };
 
 private:
@@ -523,8 +526,8 @@ public:
         // RemoveObstacle calls vtable slot 1 on it with no arguments
         // and then clears the slot - CSprite's slot 1 is Dispose().
         CSprite* sprite;                    // +0x0
-        const TObstacleInfo* m_shape;         // +0x4
-        unsigned char m_hex;                  // +0x8
+        const TObstacleInfo* info;          // +0x4, DC name
+        unsigned char grid_index;           // +0x8, DC name
         // DC CodeView names these owner/is_visible. Retail independently
         // fixes both offsets: searchArray::set_moat (0x4b3290) marks an
         // obstacle's cell as moat-slowed when either the acting stack's

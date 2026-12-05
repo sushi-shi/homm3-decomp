@@ -993,7 +993,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle newQuicksand = {
-                ResourceManager::GetSprite(QuicksandInfo[0].m_spriteName),
+                ResourceManager::GetSprite(QuicksandInfo[0].FileName),
                 &QuicksandInfo[0],
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
@@ -1048,7 +1048,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle newLandmine = {
-                ResourceManager::GetSprite(LandMineInfo[0].m_spriteName),
+                ResourceManager::GetSprite(LandMineInfo[0].FileName),
                 &LandMineInfo[0],
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(currControl),
@@ -1081,7 +1081,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             shape = &WallObstacleInfo[1];
 
         TObstacle newWall = {
-            ResourceManager::GetSprite(shape->m_spriteName),
+            ResourceManager::GetSprite(shape->FileName),
             shape,
             static_cast<unsigned char>(targetIndex),
             static_cast<signed char>(currControl),
@@ -1106,7 +1106,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle newWall = {
-                ResourceManager::GetSprite(WallObstacleInfo[4].m_spriteName),
+                ResourceManager::GetSprite(WallObstacleInfo[4].FileName),
                 &WallObstacleInfo[4],
                 static_cast<unsigned char>(
                     GetSpellWallHex(targetIndex, i, currControl)),
@@ -1119,7 +1119,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             Obstacles.push_back(newWall);
             // Placement rereads the stored byte after push_back:
             // retail +0xb0a, Mac 0x191228, DC 0x1502e0.
-            PlaceObstacle(newWall, Obstacles.size() - 1, newWall.m_hex, hexcell::IS_FIREWALL);
+            PlaceObstacle(newWall, Obstacles.size() - 1, newWall.grid_index, hexcell::IS_FIREWALL);
             DrawFrame(true, false, false, 0, true, false);
         }
         ShowSpellMessage(isMonsterSpell, spellId, NULL);
@@ -1506,10 +1506,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             for (TObstacle* obstacle = Obstacles.begin();
                  obstacle != Obstacles.end(); ++obstacle) {
                 if (obstacle->sprite
-                    && (cell[obstacle->m_hex].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
+                    && (cell[obstacle->grid_index].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
                     RemoveObstacle(obstacle - Obstacles.begin());
                     if (obstacle->dispel_effect != eSpellEffectNone)
-                        SpellEffect(obstacle->dispel_effect, obstacle->m_hex,
+                        SpellEffect(obstacle->dispel_effect, obstacle->grid_index,
                                     100, false);
                 }
             }
@@ -2433,8 +2433,8 @@ bool combatManager::ValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
         const TObstacleInfo* shape = mastery < eMasteryAdvanced
             ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
         const unsigned char baseRowIsOdd = RowIsOdd(GridY(targetIndex));
-        for (long i = 0; i < shape->m_extraHexCount; i++) {
-            long hex = targetIndex + shape->m_extraHexOffsets[i];
+        for (long i = 0; i < shape->numSquares; i++) {
+            long hex = targetIndex + shape->sOffsets[i];
             if (baseRowIsOdd && !RowIsOdd(GridY(hex)))
                 hex--;
             const hexcell* tcell = &cell[hex];

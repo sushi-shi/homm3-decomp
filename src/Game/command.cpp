@@ -1008,7 +1008,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                             GetObstacle(cell[gridIndex].obstacleIndex);
                         sprintf(gText,
                                 "Obstacle name: %s, owner: %d, visible:%s",
-                                obstacle.m_shape->m_spriteName, obstacle.owner,
+                                obstacle.info->FileName, obstacle.owner,
                                 obstacle.is_visible ? "true" : "false");
                         mainWindow->combat_message(gText, false, false);
                         lastCellIndex = gridIndex;
@@ -1183,7 +1183,7 @@ void combatManager::ResetRound()
             if (obstacle->duration == 0) {
                 RemoveObstacle(obstacle - Obstacles.begin());
                 if (obstacle->dispel_effect != eSpellEffectNone)
-                    SpellEffect(obstacle->dispel_effect, obstacle->m_hex, 100, false);
+                    SpellEffect(obstacle->dispel_effect, obstacle->grid_index, 100, false);
             }
         }
     }

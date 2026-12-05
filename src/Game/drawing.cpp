@@ -917,7 +917,7 @@ void combatManager::DrawFrame(bool update,
             hexcell& tcell = cell[GetHexIndex(column, row)];
             if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
                 TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
-                if (obstacle.m_shape->underlay) {
+                if (obstacle.info->underlay) {
                     if (obstacle.is_visible
                             || (obstacle.owner == currControl
                                 && IsLocalHuman[currControl])
@@ -1055,7 +1055,7 @@ void combatManager::DrawObstacleAt(int hex_index)
     hexcell& tcell = cell[hex_index];
     if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
         TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
-        if (!obstacle.m_shape->underlay) {
+        if (!obstacle.info->underlay) {
             if (obstacle.is_visible
                     || (obstacle.owner == currControl
                         && IsLocalHuman[currControl])
@@ -1462,7 +1462,7 @@ DC_LOC(1948, 5)
 int combatManager::DrawObstacle(const hexcell& c)
 {
     TObstacle& obstacle = GetObstacle(c.obstacleIndex);
-    int yOffset = 42 * (obstacle.m_shape->m_minRow - 1);
+    int yOffset = 42 * (obstacle.info->height - 1);
     return DrawSpriteObject(
         obstacle.sprite,
         ObstacleAnimationFrame % obstacle.sprite->GetNumFrames(0),
@@ -1618,11 +1618,11 @@ void combatManager::ComputeMaxExtent()
              obstacle != Obstacles.end(); obstacle++) {
             CSprite* sprite = obstacle->sprite;
             if (sprite && sprite->GetNumFrames(0) > 1) {
-                int yOffset = 42 * (obstacle->m_shape->m_minRow - 1);
+                int yOffset = 42 * (obstacle->info->height - 1);
                 ComputeExtent(
                     sprite, 0, ObstacleAnimationFrame % sprite->GetNumFrames(0),
-                    cell[obstacle->m_hex].hexULX,
-                    cell[obstacle->m_hex].hexULY - yOffset,
+                    cell[obstacle->grid_index].hexULX,
+                    cell[obstacle->grid_index].hexULY - yOffset,
                     NULL, 0, true);
             }
         }

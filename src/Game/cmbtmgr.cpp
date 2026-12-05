@@ -2155,7 +2155,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (hex < 0x12)
             return false;
         int row = GridY(hex);
-        if (shape->m_minRow > row)
+        if (shape->height > row)
             continue;
         if (GridX(hex) == 0 || shape->width + GridX(hex) > 15)
             continue;
@@ -2163,8 +2163,8 @@ bool combatManager::place_obstacle(int obstacle_id)
             continue;
         const unsigned char baseRowIsOdd = RowIsOdd(row);
         unsigned char overlap = 0;
-        for (int i = 0; i < shape->m_extraHexCount; i++) {
-            int cellIndex = shape->m_extraHexOffsets[i] + hex;
+        for (int i = 0; i < shape->numSquares; i++) {
+            int cellIndex = shape->sOffsets[i] + hex;
             if (baseRowIsOdd && !RowIsOdd(GridY(cellIndex)))
                 cellIndex--;
             int cellColumn = GridX(cellIndex);
@@ -2187,9 +2187,9 @@ bool combatManager::place_obstacle(int obstacle_id)
         }
 
         TObstacle obstacle;
-        obstacle.sprite = ResourceManager::GetSprite(shape->m_spriteName);
-        obstacle.m_shape = shape;
-        obstacle.m_hex = static_cast<unsigned char>(hex);
+        obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
+        obstacle.info = shape;
+        obstacle.grid_index = static_cast<unsigned char>(hex);
         obstacle.owner = -1;
         obstacle.is_visible = 1;
         obstacle.damage = 0;
@@ -2285,9 +2285,9 @@ void combatManager::SetupAndLoadObstacles()
 
                 TObstacle newLandmine;
                 newLandmine.sprite =
-                    ResourceManager::GetSprite(LandMineInfo[0].m_spriteName);
-                newLandmine.m_shape = &LandMineInfo[0];
-                newLandmine.m_hex = static_cast<unsigned char>(hex);
+                    ResourceManager::GetSprite(LandMineInfo[0].FileName);
+                newLandmine.info = &LandMineInfo[0];
+                newLandmine.grid_index = static_cast<unsigned char>(hex);
                 newLandmine.owner = 1;
                 newLandmine.is_visible = 0;
                 newLandmine.damage = damage;
@@ -2353,7 +2353,7 @@ void combatManager::SetupAndLoadObstacles()
         if (obstacleId < 0)
             break;
         if (place_obstacle(obstacleId))
-            placed += ObstacleInfo[obstacleId].m_extraHexCount;
+            placed += ObstacleInfo[obstacleId].numSquares;
     }
 }
 
@@ -2391,10 +2391,10 @@ MAC_ADDRESS(0x072ca0, 0xb8)
 DC_LOC(3105, 29)
 void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int id, int hex, unsigned attributes)
 {
-    const TObstacleInfo* const info = obstacle.m_shape;
+    const TObstacleInfo* const info = obstacle.info;
     bool oddRow = RowIsOdd(GridY(hex));
-    for (int i = 0; i < info->m_extraHexCount; i++) {
-        int cellIndex = info->m_extraHexOffsets[i] + hex;
+    for (int i = 0; i < info->numSquares; i++) {
+        int cellIndex = info->sOffsets[i] + hex;
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -2445,17 +2445,17 @@ void combatManager::RemoveObstacle(int index)
                >= static_cast<unsigned>(Obstacles.size()))
         return;
     TObstacle* obstacle = &GetObstacle(index);
-    const TObstacleInfo* shape = obstacle->m_shape;
-    unsigned char oddRow = RowIsOdd(GridY(obstacle->m_hex));
-    for (int i = 0; i < shape->m_extraHexCount; i++) {
-        int cellIndex = shape->m_extraHexOffsets[i] + obstacle->m_hex;
+    const TObstacleInfo* shape = obstacle->info;
+    unsigned char oddRow = RowIsOdd(GridY(obstacle->grid_index));
+    for (int i = 0; i < shape->numSquares; i++) {
+        int cellIndex = shape->sOffsets[i] + obstacle->grid_index;
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
         tcell.attributes &= ~hexcell::IS_OBSTACLIZED;
         tcell.obstacleIndex = -1;
     }
-    hexcell& anchor = cell[obstacle->m_hex];
+    hexcell& anchor = cell[obstacle->grid_index];
     anchor.attributes &= ~hexcell::IS_OBSTACLE_ORIGIN;
     anchor.obstacleIndex = -1;
     ResourceManager::Dispose(obstacle->sprite);
