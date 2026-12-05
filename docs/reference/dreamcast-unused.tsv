@@ -3,6 +3,8 @@
 # replaced. qualified is the CodeView name (dreamcast: prefix = this source only); native_census reads it as
 # `recorded`. Procedures with bodies are recorded in config/source/dc_only.tsv with their retail reasons; this
 # table covers methods without bodies, classes, members, data, enumerators and typedefs.
+# Lane NL (2026-12-06) added the members Complete's proven layouts leave no slot for; status represented names
+# the Complete record that carries the Dreamcast one.
 qualified	kind	status	reason
 dreamcast:TSeerHut::GetQuestArtifact	method	not restored	The single-artifact quest accessor (beside GetQuestArtifactName). Complete's TSeerHut holds a type_quest* at +0; artifact quests own a requirement vector (see include/Game/seerhut.h).
 dreamcast:TTownMenu::ResetStrips	method	platform	TTownMenu is the Dreamcast controller town menu; its procedures are in dc_only.tsv.
@@ -97,3 +99,45 @@ dreamcast:TCustomCampaignMapTraits	typedef	not restored	TCustomCampaignTraits[32
 dreamcast:TObjectHeightMap	typedef	not restored	char[8][6], Dreamcast GenerateHeightMap's reference parameter; Complete's decorated ?GenerateHeightMap@NewfullMap@@QAEXPBVCObject@@QAY05C@Z takes signed char rows by pointer.
 dreamcast:sbyte	typedef	not restored	signed char; no Dreamcast declaration records a use site.
 dreamcast:TTime	typedef	not restored	unsigned long; no Dreamcast declaration records a use site.
+dreamcast:TSingleSelectionWindow::my_index	member	not restored	Dreamcast's seat-row block at +0x58..+0xc3; Complete's window puts clickTime directly after its 0x60-byte CAdvPopup base, then loadMode/saveGameMode at +0x64 (constructor, DoModal, ExitDialog), so the block has no slot.
+dreamcast:TSingleSelectionWindow::pos_copy	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::hero_pos	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::townL	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::townR	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::heroL	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::heroR	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::resL	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::resR	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::nameEdit	member	not restored	See TSingleSelectionWindow::my_index.
+dreamcast:TSingleSelectionWindow::freeBlocks	member	platform	Dreamcast VMU save state (with neededBlocks, SavePart, tempFilename, tempBufStart, SelectedVMPort) in the seat-row block Complete's layout lacks (see my_index).
+dreamcast:TSingleSelectionWindow::neededBlocks	member	platform	See TSingleSelectionWindow::freeBlocks.
+dreamcast:TSingleSelectionWindow::SavePart	member	platform	See TSingleSelectionWindow::freeBlocks.
+dreamcast:TSingleSelectionWindow::tempFilename	member	platform	See TSingleSelectionWindow::freeBlocks.
+dreamcast:TSingleSelectionWindow::tempBufStart	member	platform	See TSingleSelectionWindow::freeBlocks.
+dreamcast:TSingleSelectionWindow::SelectedVMPort	member	platform	See TSingleSelectionWindow::freeBlocks.
+dreamcast:TSingleSelectionWindow::num_mapFiles	member	not restored	Dreamcast's header array bookkeeping (num_mapFiles, max_maps, mapFilter, mapsInFilter beside a GameSelectionHeadersStruct* SelectionHeaders); Complete keeps the headers in std::vectors (m_fileHeaders, m_randomMapHeaders, SelectionHeaders at +0x1030..+0x105f) filtered by filterSize.
+dreamcast:TSingleSelectionWindow::max_maps	member	not restored	See TSingleSelectionWindow::num_mapFiles.
+dreamcast:TSingleSelectionWindow::mapFilter	member	not restored	See TSingleSelectionWindow::num_mapFiles.
+dreamcast:TSingleSelectionWindow::mapsInFilter	member	not restored	See TSingleSelectionWindow::num_mapFiles.
+dreamcast:TSingleSelectionWindow::loadGameMode	member	not restored	Complete's mode bytes are loadMode, saveGameMode and m_randomMapMode at +0x64..+0x66 with textIndex at +0x68; no fourth mode byte.
+dreamcast:TSingleSelectionWindow::randomTownQuestion	member	not restored	Dreamcast has randomTownQuestion and randomHeroQuestion between HeroPix and randomTown; Complete keeps one unaccessed dword there (m_pad358) and no retail access tells which of the two it is.
+dreamcast:TSingleSelectionWindow::randomHeroQuestion	member	not restored	See TSingleSelectionWindow::randomTownQuestion.
+dreamcast:advManager::infoScreen	member	not restored	Dreamcast's +0x38..+0x4b run (with inExtraMenu, scroll_offset); Complete's advManager stores pNetMsgHandler at +0x38 right after baseManager (constructor, Open, Close).
+dreamcast:advManager::systemExit	member	not restored	See advManager::infoScreen.
+dreamcast:advManager::CheatKey	member	not restored	See advManager::infoScreen.
+dreamcast:advManager::textRotationIndex	member	not restored	See advManager::infoScreen.
+dreamcast:advManager::goToTown	member	not restored	See advManager::infoScreen.
+dreamcast:heroWindowManager::windowSwap	member	not restored	Complete's heroWindowManager is 0x60 bytes (kb.cpp's new) with isWaitingForFadeIn at +0x48 and bmpFizzleSource at +0x4c; Dreamcast's windowSwap/CacheCleared bytes after lastActive have no slot.
+dreamcast:heroWindowManager::CacheCleared	member	not restored	See heroWindowManager::windowSwap.
+dreamcast:inputManager::captureHandle	member	not restored	Complete's inputManager is 0x960 bytes (kb.cpp's new pushes 0x960) and ends at prevDialog +0x95c; Dreamcast's eight trailing dwords (focus navigation, capture/playback, lastHoverAK, lastDialog) are gone.
+dreamcast:inputManager::playbackEnabled	member	not restored	See inputManager::captureHandle.
+dreamcast:inputManager::lastDialog	member	not restored	See inputManager::captureHandle.
+dreamcast:CHeroWindowEx::lastHover	member	not restored	Complete's CHeroWindowEx ends at +0x50 after m_lastIMHoverID (CAdvPopup's exitId follows at +0x50); Dreamcast's ProcessHover latches m_lastIMHoverID, not lastHover.
+dreamcast:LODFile::tempoff	member	platform	Dreamcast's memory-mapped LOD tail (hFile, hFileMap, pFileMem, tempoff); Complete's LODFile ends with subindex (0x18c bytes, DoNewGame's static storage).
+dreamcast:TCampaignBrief::RolloverWidget	member	not restored	Complete's TCampaignBrief follows zBuffer/oldVolume with the Complete-only scenario vector and campaign pointer; no retail access identifies a rollover widget slot.
+dreamcast:TPalette16::PaletteStored	member	not restored	Complete's TPalette16 is 0x21c bytes (getSize 0x522b40 returns 0x21c): Palette is its last member.
+dreamcast:combatManager::OnCursedGround	member	not restored	Dreamcast's OnMagicPlains/OnCursedGround bytes; Complete holds one terrain-kind int (m_magicTerrain, +0x53c0) before OnAntiMagicGarrison at +0x53c4.
+dreamcast:ct_data_s::__unnamed	class	platform	zlib 1.1.3 deflate.h's ct_data_s union (freq/code, dad/len); vendor/zlib-1.1.3 is kept pristine and not indexed by the census.
+dreamcast:SMapChange	class	not restored	RoE's batched map-change record (four per CMapChangeMsg, RS_MAP_CHANGE); no Dreamcast or Complete body uses it. Complete sends each change as its own CMapChange record (SendMapChange, ProcessMapChangeNew).
+dreamcast:CMapChangeMsg	class	not restored	See SMapChange; its constructor has no body in any image.
+dreamcast:ResourceManager::GetBitmap16::__unnamed	class	represented	GetBitmap16's local header record; Complete shares it as TBitmapResourceHeader (include/ResourceManager/resourcemanager_archive.h, Dreamcast's member spellings) between loadBitmap16 and GetBitmap24.
