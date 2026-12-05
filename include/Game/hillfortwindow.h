@@ -157,7 +157,7 @@ private:
     // (GOLD-indexed, checked by CanAfford against the player's resources).
     long totalCost[NUM_RESOURCES];                         // +0x27c
     int UpgradeAllButtonState;                             // +0x298
-    widget* RolloverWidget;                                // +0x29c
+    const widget* RolloverWidget;                                // +0x29c
 
 public:
     // DC free HillFortWindowHandler (0xd7458) calls these private methods;
