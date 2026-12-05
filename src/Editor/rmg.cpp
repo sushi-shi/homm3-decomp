@@ -10764,6 +10764,13 @@ unsigned char type_random_map_generator::generate()
 // The empty spell and skill masks are temporaries: h3maped retail homes the
 // 28-bit mask where a named local takes a fresh slot (editor 99.88 ->
 // 99.99%; the game is byte-flat).
+// h3maped retail clears a fifth eight-byte player array at [ebp-0x70]
+// between legalAlignments and mainTowns (memset call) and never reads it;
+// the game's inline memset of it is dead and dropped. Mac 0x24eb04..0x24eb34
+// likewise clears five arrays (five bzero calls). Removing it as dead
+// lowered the editor to 97.10. Residual (editor 99.99): generatedHumanTowns
+// and the zone index swap frame slots (-0x24 and -0x14); declaring the count
+// with the arrays or the index ahead of the loop leaves them (or lowers).
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
@@ -10873,10 +10880,12 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     unsigned char canBeHuman[RMG_PLAYER_COUNT];
     unsigned char canBeComputer[RMG_PLAYER_COUNT];
     int legalAlignments[RMG_PLAYER_COUNT];
+    unsigned char unusedPlayerFlags[RMG_PLAYER_COUNT];
     TRmgMapPosition mainTowns[RMG_PLAYER_COUNT];
     memset(canBeHuman, 0, sizeof(canBeHuman));
     memset(canBeComputer, 0, sizeof(canBeComputer));
     memset(legalAlignments, 0, sizeof(legalAlignments));
+    memset(unusedPlayerFlags, 0, sizeof(unusedPlayerFlags));
     memset(mainTowns, 0, sizeof(mainTowns));
     int generatedHumanTowns = 0;
     for (unsigned int zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
