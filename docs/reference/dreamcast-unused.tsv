@@ -92,3 +92,8 @@ dreamcast:BINKSNDOFF	typedef	platform	Bink SDK.
 dreamcast:BINKSNDRESET	typedef	platform	Bink SDK.
 dreamcast:ds_engine	class	platform	Dreamcast sound engine.
 dreamcast:inManager	data	platform	Dreamcast module flag (csprite.obj, adventuremapwindow.obj) of the console sprite cache and modal menus.
+dreamcast:TCustomHeroPool	typedef	not restored	hero[8], the type of the Dreamcast SCampaign's fixed carryover_pool rows; Complete's 0x7c-byte SCampaign owns dynamic pools and the legacy save reader its own packed records (include/Game/customcampaign_legacy.h).
+dreamcast:TCustomCampaignMapTraits	typedef	not restored	TCustomCampaignTraits[32], the type of the Dreamcast SCampaign's fixed map_traits rows, retired with them in Complete.
+dreamcast:TObjectHeightMap	typedef	not restored	char[8][6], Dreamcast GenerateHeightMap's reference parameter; Complete's decorated ?GenerateHeightMap@NewfullMap@@QAEXPBVCObject@@QAY05C@Z takes signed char rows by pointer.
+dreamcast:sbyte	typedef	not restored	signed char; no Dreamcast declaration records a use site.
+dreamcast:TTime	typedef	not restored	unsigned long; no Dreamcast declaration records a use site.

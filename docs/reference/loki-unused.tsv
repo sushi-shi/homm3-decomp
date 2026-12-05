@@ -1,0 +1,184 @@
+# Loki h3maped procedures the source deliberately does not take (lane NS2, 2026-12-05): GTK/GDK, glade,
+# libxml and libstdc++ code linked into the Linux port, its front-end glue, and Loki-only spellings that
+# Complete's own RTTI contradicts. qualified is the demangled g++ name (loki: prefix); native_census reads
+# it as `recorded`. The remaining unused Loki procedures are open leads, not records.
+qualified	kind	status	reason
+loki:grabWidgetTree	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:create_splash_window	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:lookup_widget	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:add_pixmap_directory	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:create_pixmap	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:{anonymous}::drawSprite	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::drawSpriteShadow	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::drawSpriteCell	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::drawSpriteCellShadow	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::TGUIHeroBase::drawShadow	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::TGUIHeroBase::drawCellShadow	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::TGUIHeroBase::drawSpriteImpl	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::TGUIHeroBase::drawSpriteCellImpl	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:TSeersHut::TResourceReward::TResourceReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TPrimarySkillReward::TPrimarySkillReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TSecondarySkillReward::TSecondarySkillReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TArtifactReward::TArtifactReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TSpellReward::TSpellReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:getImgPitch	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:advanceImgLine	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:setCurrentSelection	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:emptyList	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:doMessageBox	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:isChecked	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:enableWidget	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:handleQueuedEvents	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:askYesNoQuestion	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:doSaveConfirm	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:noReadAccess	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:test_exec_file	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:determine_homm3_path	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:accessible_data_files	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:shutdown_objects	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:doSave	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:save_request	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:terminate_mapeditor	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:doOpen	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:new_request	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:open_request	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:flipTimer	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:notebook_toggle	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:updateEraserBrush	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:updateTerrainBrush	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:enforceTextMaxLength	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:hp_on_creature_slot0_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot1_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot2_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot3_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot4_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot5_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot6_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot0_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot1_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot2_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot3_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot4_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot5_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:hp_on_creature_slot6_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot0_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot1_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot2_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot3_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot4_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot5_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot6_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot0_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot1_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot2_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot3_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot4_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot5_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:tp_on_creature_slot6_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot0_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot1_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot2_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot3_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot4_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot5_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot6_type_entry_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot0_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot1_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot2_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot3_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot4_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot5_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:gd_on_creature_slot6_quantity_changed	procedure	platform	Glade-generated GTK signal callback of a creature-slot widget.
+loki:{anonymous}::findSkillIndex	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::addCreatureTypeToComboBox	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:{anonymous}::findCreatureIndex	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:TTownPropsSpellsPage::check_clist_for_selection	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:growBuffer	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:inputPush	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:inputPop	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:nodePush	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:nodePop	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:namePush	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:namePop	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getPublicId	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getSystemId	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getLineNumber	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getColumnNumber	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:isStandalone	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:hasInternalSubset	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:hasExternalSubset	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:internalSubset	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:resolveEntity	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getEntity	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getParameterEntity	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:entityDecl	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:attributeDecl	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:elementDecl	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:notationDecl	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:unparsedEntityDecl	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:setDocumentLocator	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:startDocument	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:endDocument	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:startElement	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:endElement	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:ignorableWhitespace	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:processingInstruction	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:globalNamespace	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:setNamespace	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:getNamespace	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:checkNamespace	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:namespaceDecl	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:cdataBlock	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:isolat1ToUTF8	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:UTF8Toisolat1	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:UTF16ToUTF8	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:UTF8ToUTF16	procedure	platform	libxml SAX/encoding routine linked into Loki h3maped.
+loki:gdkx_colormap_get	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_drag_window_filter	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_find_drag_window	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_check_dest	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_top_level_leave	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_motion	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_operation_changed	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_drop_start	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:motif_drag_status	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:xdnd_send_xevent	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:gdkx_visual_get	procedure	platform	GDK/X11 drag-and-drop internals linked into Loki h3maped.
+loki:skip_ws	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:streammarker::streammarker	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:streammarker::set_offset	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:uncaught_exception	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:bad_exception::bad_exception	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:bad_alloc::bad_alloc	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:length_error::length_error	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:max__t15_Integer_limits4ZUcUc0Uc255im1	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:clamp__H1Zi_RCX01N20_RCX01	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:TSeersHut::TExperienceReward::TExperienceReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TManaReward::TManaReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TMoraleReward::TMoraleReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TLuckReward::TLuckReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TResourceReward::getType	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TResourceReward::getQuantity	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TPrimarySkillReward::getSkill	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TSecondarySkillReward::getSkill	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TSecondarySkillReward::getMastery	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TSpellReward::getSpell	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TCreatureReward::TCreatureReward	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:TSeersHut::TCreatureReward::getCreatureStack	procedure	loki-only	Complete RTTI spells the reward classes TReward* (include/Editor/SeersHut.h); Loki renamed them.
+loki:convert555to565	procedure	platform	Loki port glue (GTK front end, file dialogs, splash, X11 image helpers); the Windows editor uses MFC.
+loki:max__t15_Integer_limits4Ziim2147483648i2147483647im1	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:TStatusUIImpl::TStatusUIImpl	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:TStatusUIImpl::updateStatus	procedure	platform	Loki GTK status-bar implementation.
+loki:TStatusUIImpl::showObjectName	procedure	platform	Loki GTK status-bar implementation.
+loki:TStatusUIImpl::hideObjectName	procedure	platform	Loki GTK status-bar implementation.
+loki:TStatusUIImpl::setObjectName	procedure	platform	Loki GTK status-bar implementation.
+loki:TStatusUIImpl::setCurPlayer	procedure	platform	Loki GTK status-bar implementation.
+loki:TStatusUIImpl::setMapSize	procedure	platform	Loki GTK status-bar implementation.
+loki:{anonymous}::drawCellHatchedRect	procedure	platform	Takes a GTK/GDK type: Loki front-end drawing or widget code.
+loki:clamp__H1ZUi_RCX01N20_RCX01	procedure	platform	g++ 2.95 libstdc++ instance or member.
+loki:TCreateObjFailureTooManyMinesOnMap::TCreateObjFailureTooManyMinesOnMap	procedure	loki-only	Complete's h3maped RTTI has no cap on mines (include/Editor/GameMap.h); Loki added the class.
+loki:TCreateObjFailureTooManyGeneratorsOnMap::TCreateObjFailureTooManyGeneratorsOnMap	procedure	loki-only	Complete's h3maped RTTI has no cap on generators (include/Editor/GameMap.h); Loki added the class.
+loki:TCreateObjFailureTooManySignsOnMap::TCreateObjFailureTooManySignsOnMap	procedure	loki-only	Complete's h3maped RTTI has no cap on signs (include/Editor/GameMap.h); Loki added the class.
+loki:TPlaceObjFailureTooManyMinesOnMap::TPlaceObjFailureTooManyMinesOnMap	procedure	loki-only	Complete's h3maped RTTI has no cap on mines (include/Editor/GameMap.h); Loki added the class.
+loki:TPlaceObjFailureTooManyGeneratorsOnMap::TPlaceObjFailureTooManyGeneratorsOnMap	procedure	loki-only	Complete's h3maped RTTI has no cap on generators (include/Editor/GameMap.h); Loki added the class.
+loki:TPlaceObjFailureTooManySignsOnMap::TPlaceObjFailureTooManySignsOnMap	procedure	loki-only	Complete's h3maped RTTI has no cap on signs (include/Editor/GameMap.h); Loki added the class.

@@ -312,25 +312,32 @@ Still open after lane NS:
   (lane EL). The rest are `widget::ETypes`/`EQualifiers`,
   `button::TButtonStates`, `eRS_Messages`, `CR_VAR` and a few unnamed
   enums.
-- Members, about 97:
-  - ExtraInfoUnion's union members and their bitfield structs (MapIdInfo,
-    EventInfo, BlackBoxInfo, CustomMapArtifactInfo,
-    CustomSpellScrollInfo).
-  - Respellings that are still to do: TreasureInfo `is_artifact`/
-    `gold_amount`, ScholarInfo `award_type`/`primary_skill`/
-    `secondary_skill`, ShrineInfo/TombInfo `visited_bits`,
-    `game::TRumour::RumourText` (ours `m_text`).
-  - The unverified TSingleSelectionWindow/advManager/inputManager/
-    heroWindowManager fields, and `combatManager::TObstacleInfo`.
-- Data: `legal_cells` (ours `g_shipyardOffsets`) and `primary_loc` (ours
-  `g_heroStatCoords`). Each is a file static in our source and a local
-  static in Dreamcast. Herodefs' `aNameAutoStrs` x3 and `aDescAutoStrs`
-  are also still to do: the three same-named teardowns in one TU need the
-  STATIC_DTOR ordinal binding checked first.
-- Typedefs still to restore: `army_array`, `TCustomHeroPool`, `sbyte`,
-  `TTime`, `TCustomCampaignMapTraits`, `TGeneralRLEOffset`,
-  `TTilesetRLEOffset`, `TAdvObjRLEOffset`, `TObjectHeightMap`.
-- Loki: 547 procedures, not started.
+
+Lane NS2 (2026-12-05) took the ExtraInfoUnion arms and their bitfield
+names, TObstacle/TObstacleInfo, `game::TRumour::RumourText`,
+`legal_cells`/`primary_loc`, herodefs' `aNameAutoStrs`/`aDescAutoStrs`,
+`army_array` and the three RLE offset typedefs, and the names recorded in
+"Original:" notes. The five typedefs it did not restore are recorded in
+dreamcast-unused.tsv. Census, after its out-of-line nested class fix
+(`class TGameMap::_TImpl {` bodies now count):
+
+| source | kind | total | claimed | used | recorded | respelled | comment | platform | unused |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| dreamcast | data | 489 | 0 | 270 | 14 | 7 | 1 | 197 | 0 |
+| dreamcast | member | 5342 | 0 | 2347 | 123 | 7 | 69 | 2736 | 60 |
+| dreamcast | typedef | 381 | 0 | 56 | 23 | 0 | 2 | 300 | 0 |
+| loki | procedure | 6592 | 0 | 1779 | 182 | 1 | 75 | 4255 | 300 |
+
+- Loki: loki-unused.tsv records 179 procedures: GTK/GDK, glade callbacks,
+  libxml, libstdc++ and the port's front-end glue, plus Loki-only spellings
+  Complete's RTTI contradicts (the `T*Reward` seer rewards, the mine,
+  generator and sign caps). The other 300 are open leads, mostly in model
+  classes the Windows editor shares (THero's default/custom accessors,
+  TGameMap and its `_TImpl`, line-placement ops, terrain-transition
+  helpers in the anonymous namespace) and in property pages whose MFC
+  versions share most method names. Each needs its Windows caller checked:
+  a helper Windows expands (restore and call), dropped by the linker
+  (restore the declaration), respelled (rename) or Loki-only (record).
 
 ## Dreamcast debug information: utilization (lane DX, 2026-12-05)
 
