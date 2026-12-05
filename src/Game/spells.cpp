@@ -169,16 +169,16 @@ int combatManager::ViewSpells() const
     int i;
 
     if (!Heroes[currControl])
-        return -1;
+        return eSpellNone;
 
     if (bSpellsCast[currControl] && !DebugNoSpellLimit)
-        return -1;
+        return eSpellNone;
 
     if (OnAntiMagicGarrison) {
         NormalDialog(GameText->GetText(GENERAL_TEXT_ANTI_MAGIC_GARRISON),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
-        return -1;
+        return eSpellNone;
     }
 
     for (i = 0; i < 2; ++i) {
@@ -190,7 +190,7 @@ int combatManager::ViewSpells() const
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            return -1;
+            return eSpellNone;
         }
     }
 
@@ -208,14 +208,14 @@ int combatManager::ViewSpells() const
     }
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
-        return -1;
+        return eSpellNone;
 
     int level = akSpellTraits[gpWindowManager->dialogReturn].m_level;
     if (level > 1 && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
         NormalDialog(GameText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
-        return -1;
+        return eSpellNone;
     }
 
     if (level > 2) {
@@ -228,7 +228,7 @@ int combatManager::ViewSpells() const
                     Heroes[currControl]->name);
                 NormalDialog(message.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                return -1;
+                return eSpellNone;
             }
         }
     }

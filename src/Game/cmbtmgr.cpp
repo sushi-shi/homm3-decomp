@@ -3325,11 +3325,11 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
-            if (stack.iPostPowSpellToCast != -1) {
+            if (stack.iPostPowSpellToCast != eSpellNone) {
                 if (stack.numTroops > 0)
                     CastSpell(stack.iPostPowSpellToCast, stack.gridIndex,
                               1, -1, eMasteryNone, 3);
-                stack.iPostPowSpellToCast = -1;
+                stack.iPostPowSpellToCast = eSpellNone;
             }
         }
     }

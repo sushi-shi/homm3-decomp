@@ -151,7 +151,7 @@ void army::InitClean()
     image_height = 0;
     bShowPowEffect = 0;
     reset_this_round = 0;
-    iPostPowSpellToCast = -1;
+    iPostPowSpellToCast = eSpellNone;
     iMirrorSourceIndex = -1;
     iMirrorDestIndex = -1;
     origPos = -1;

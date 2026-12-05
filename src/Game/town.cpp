@@ -842,7 +842,7 @@ void town::set_spells_available()
         if (townType == TOWN_TOWER && HasBuilding(EXTRA_1_ID, true))
             count++;
         while (count > 0
-               && townSpells[level - 1][count - 1] == -1)
+               && townSpells[level - 1][count - 1] == eSpellNone)
             count--;
         maxTownSpellAvailable[level - 1] = count;
     }

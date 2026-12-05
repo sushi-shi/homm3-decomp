@@ -436,7 +436,7 @@ void TSpellbookWindow::GotoPage(int page)
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellNameWidgets[0]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
-        SpellMap[0] = -1;
+        SpellMap[0] = eSpellNone;
 
         SpellLevelWidgets[1]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -444,7 +444,7 @@ void TSpellbookWindow::GotoPage(int page)
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellNameWidgets[1]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
-        SpellMap[1] = -1;
+        SpellMap[1] = eSpellNone;
         widgetIndex = firstSlotAfterHeading;
     } else {
         HeadingWidget->status &=
@@ -503,7 +503,7 @@ void TSpellbookWindow::GotoPage(int page)
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellNameWidgets[widgetIndex]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
-        SpellMap[widgetIndex] = -1;
+        SpellMap[widgetIndex] = eSpellNone;
     }
 
     Page = page;

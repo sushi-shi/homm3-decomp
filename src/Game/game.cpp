@@ -3939,7 +3939,7 @@ MAC_ADDRESS(0x0d66c8, 0x64)
 static void RandomizeShrine(NewmapCell* cell, const int level)
 {
     ESpellId spell = cell->GetShrineSpell();
-    if (spell == -1) {
+    if (spell == eSpellNone) {
         spell = gpGame->GetRandomSpell(level);
         cell->shrine_info.spell = spell;
     }

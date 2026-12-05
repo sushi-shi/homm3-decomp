@@ -607,7 +607,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 if (helpID >= 0) {
                     if (hoverID >= AFFECTING_SPELLS_0_ID
                         && hoverID <= AFFECTING_SPELLS_2_ID
-                        && Influence[hoverID - AFFECTING_SPELLS_0_ID] != -1) {
+                        && Influence[hoverID - AFFECTING_SPELLS_0_ID] != eSpellNone) {
                         const int& spell =
                             Influence[hoverID - AFFECTING_SPELLS_0_ID];
                         if (spell == eSpellBind)
@@ -986,7 +986,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
                 Influence[xp] + 1, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
         } else {
-            Influence[xp] = -1;
+            Influence[xp] = eSpellNone;
         }
         ++widgetId;
         ++spell;

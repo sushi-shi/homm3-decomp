@@ -1041,7 +1041,7 @@ void hero::initialize(short index)
     if (akHeroTraits[index].m_startsWithSpellbook) {
         equipped[eArtifactSlotSpellbook].type = TArtifact(eArtifactSpellbook);
     }
-    if (akHeroTraits[index].m_startingSpell != -1)
+    if (akHeroTraits[index].m_startingSpell != eSpellNone)
         AddSpell(akHeroTraits[index].m_startingSpell);
 
     aggression = static_cast<float>(Random(75, 100)) *
