@@ -196,19 +196,51 @@ def platform_tokens(root: Path = ROOT) -> set[str]:
 # --------------------------------------------------------------------------
 # Reference tables
 
+def _tsv_rows(path: Path) -> list[dict[str, str]]:
+    lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
+    return list(csv.DictReader(lines, delimiter="\t"))
+
+
 def recorded_names(root: Path = ROOT) -> dict[str, str]:
-    """Native spellings the reference tables record, with their status."""
+    """Native spellings the reference tables record, with their status.
+
+    Bare names come from the dreamcast_name/dreamcast_member/loki_name columns;
+    a `qualified` column (Scope::name or a free name, optionally prefixed
+    `dreamcast:` or `loki:`) records one symbol exactly. The reviewed Dreamcast exclusions in config/source/dc_only.tsv
+    count as qualified records of their procedures."""
     result: dict[str, str] = {}
     columns = ("dreamcast_name", "dreamcast_member", "loki_name")
     for path in sorted((root / "docs/reference").glob("*.tsv")):
-        lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
-        for row in csv.DictReader(lines, delimiter="\t"):
+        for row in _tsv_rows(path):
+            status = row.get("status") or ""
             for column in columns:
                 name = (row.get(column) or "").strip()
                 if name:
-                    status = row.get("status") or ""
                     result.setdefault(name, f"{path.name}: {status}")
+            qualified = (row.get("qualified") or "").strip()
+            if qualified:
+                result.setdefault(QUALIFIED + qualified, f"{path.name}: {status}")
+    exclusions = root / "config/source/dc_only.tsv"
+    if exclusions.is_file():
+        for row in _tsv_rows(exclusions):
+            function = (row.get("function") or "").strip()
+            if function:
+                result.setdefault(QUALIFIED + "dreamcast:" + function, "dc_only.tsv: excluded")
     return result
+
+
+QUALIFIED = "qualified:"
+
+
+def recorded_status(item, recorded: dict[str, str]) -> str:
+    """The record that covers this symbol, if any: an exact qualified record
+    first, then a bare-name one (bare 'renamed' rows do not count)."""
+    qualified = f"{item.scope}::{item.name}" if item.scope else item.name
+    for key in (QUALIFIED + qualified, QUALIFIED + f"{item.source}:{qualified}"):
+        if key in recorded:
+            return recorded[key]
+    status = recorded.get(item.name, "")
+    return "" if status.endswith(": renamed") else status
 
 
 # --------------------------------------------------------------------------
@@ -426,8 +458,9 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
             item.via = "token (no definition)"
         item.ours = ",".join(sorted(index.code[name]))
         return
-    if name in recorded and not recorded[name].endswith(": renamed"):
-        item.status, item.via = "recorded", recorded[name]
+    record = recorded_status(item, recorded)
+    if record:
+        item.status, item.via = "recorded", record
         return
     if (owner in platform if scoped else name in platform) or _SPECIAL.match(name):
         item.status, item.via = "platform", "SDK/vendor header"
