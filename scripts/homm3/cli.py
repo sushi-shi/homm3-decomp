@@ -480,6 +480,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.cleanliness.debt", *argv[1:])
     if argv and argv[0] == "claim-comments":
         return run_module("homm3.cleanliness.claim_comments", *argv[1:])
+    if argv and argv[0] == "bool-literals":
+        return run_module("homm3.cleanliness.bool_literals", *argv[1:])
     if argv and argv[0] == "enums":
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
@@ -528,6 +530,9 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("claim-comments", add_help=False,
                    help="gate: no comment between a claim macro and its definition "
                         "(homm3 claim-comments --fix moves them above the claims)")
+    sub.add_parser("bool-literals", add_help=False,
+                   help="bool where native decorated names say bool; true/false for it "
+                        "(homm3 bool-literals --fix rewrites them)")
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")

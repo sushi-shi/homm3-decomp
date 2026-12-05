@@ -378,6 +378,11 @@ Mark behaviour the source reproduces on purpose although it is wrong with a
 comment that starts `Retail bug:` (one spelling, so `grep -rn "Retail bug"`
 lists them all).
 
+A type is `bool` where a native decorated name says so (Dreamcast `_N`, Loki
+`b`), and a `bool` receives `true`/`false`, not `1`/`0` or `TRUE`/`FALSE`;
+`homm3 bool-literals` reports both and `--fix` rewrites them
+([docs/cleanup/bool-literals.md](docs/cleanup/bool-literals.md)).
+
 Source annotations own names; build regenerates labels. Do not maintain a second
 symbol ledger. `config/` contains hand-admitted retail inventories and manifests.
 Keep `vendor/` pristine, except `vendor/victor/`, whose sources are
