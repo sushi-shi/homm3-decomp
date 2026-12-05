@@ -1102,27 +1102,16 @@ void type_AI_player::trade_resources(const int* cost, long number)
 }
 
 // E:\gamedcs\ai_player.cpp:1474
-// Original DC public IAA_NQBH QAH... proves the header's const pointers;
-// DC's CodeView parameters (const int *cost, int *supply) show the
-// definition without them. The const definition measured 86.12%.
+// The Dreamcast public name retains the header's top-level const on both pointers.
+// CodeView gives the definition's parameters as const int *cost and int *supply.
 VA(0x0042a580, 0x5BE)
 DC_ADDRESS(0x0305b4, 0x41e)
 MAC_ADDRESS(0x02e580, 0x424)  // retail link order + arity
 bool type_AI_player::can_trade_resources(const int* cost, int* supply,
                                        std::vector<long>& trade_qty)
 {
-    // DC records long markets/market_value/on_hand, double efficiency and
-    // vector<long> base_cost/unit_cost; preserve their types and the separate
-    // constructor/insert sites (lines 1505/1506, 1509/1510). Readonly player
-    // bindings, efficiency scope/order and long insert zero are byte-flat.
-    // Flag initialization and deficit-resource lifetime families bring no gain.
-    // Current residual: 89/89 CFG blocks, same 35 calls (folded native vector
-    // aliases differ), but VC6 uses eight extra frame bytes and different loop
-    // register homes. Keep true vector size(), not synthetic cardinality helpers.
-    // Retail keeps markets/canBuildMarket in EDI/BL and spills player; ours
-    // spills the first two. Flat: bool flag, int/unsigned markets, the
-    // currentTown declaration outside the loop, flag-first declarations, an
-    // `else if (flag && can_build)` arm. Player-first falls to 84.54%.
+    // Dreamcast records the long market counts and values, double efficiency,
+    // and separate vector<long> constructors and inserts at lines 1505-1506 and 1509-1510.
     long markets = 0;
     unsigned char canBuildMarket = 0;
     playerData* player = &gpGame->player[team];
@@ -1134,9 +1123,7 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
          ++townIndex) {
         town* currentTown = gpGame->GetTown(
             player->towns[townIndex]);
-        // Mac 0x2e64c/0x2e66c retains distinct market increments;
-        // DC lines 1489/1491/1492 support the separate acquisitions.
-        // Nested/short-circuit/continue variants all score 86.5669% in VC6.
+        // Mac 0x2e64c and 0x2e66c count existing and buildable markets separately.
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++markets;
         else if (canBuildMarket) {
@@ -1145,10 +1132,6 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
         }
     }
 
-    // Loki's GCC clamp selects as min(10, markets); retail keeps
-    // `10 < markets` here, and that spelling scores 86.47%. The extra
-    // eight frame bytes are not the by-value wrapper's: min(markets, 10L)
-    // and std::min<long> are byte-flat, an if-clamp falls to 78.96%.
     markets = min(markets, 10);
     if (markets == 0)
         return false;
@@ -1162,18 +1145,19 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
 
     int i;
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        if (supply[i] > 0) {
+        const int& offered = supply[i];
+        if (offered > 0) {
             EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
             marketValue = static_cast<long>(
-                get_market_value(resource) * supply[i]
+                get_market_value(resource) * offered
                 * efficiency + marketValue);
-        } else if (supply[i] != 0) {
+        } else if (offered != 0) {
             long onHand = player->resources[i];
             long value = get_market_value(EGameResource(i));
             for (unsigned int j = 0; j < trade_qty.size(); ++j) {
-                if (trade_qty[j] * cost[i] > onHand) {
-                    baseCost[j] += (trade_qty[j] * cost[i] - onHand)
-                        * value;
+                const long required = trade_qty[j] * cost[i];
+                if (required > onHand) {
+                    baseCost[j] += (required - onHand) * value;
                     unitCost[j] += cost[i] * value;
                 }
             }
