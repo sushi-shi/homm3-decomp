@@ -977,21 +977,8 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// Preserve the latched shroud decision and the star arm's early return;
-// moving that arm behind a forward goto changes VC6's block placement.
-// Mac 0x205b88/0x205ba4 explicitly assigns lookup in both branches, and
-// 0x205bc4/0x205d98 call the two-argument zeroing routine. ZeroMemory uses
-// the existing platform API while preserving Windows' inline zero fill.
-// These two source controls are Windows-flat at 88.3551% (four states,
-// two objects). Both ordinary CodeWarrior and retail retain eleven calls;
-// the remaining shape comparison is not an exact Mac verdict.
-// Probes (2026-09-29): Dreamcast rows 1053..1094 put the draw arm first under
-// the inverted condition, with `if (allBlack) lookup = 0; else ...` (73.91%);
-// retail keeps this no-draw-first order. DC 1045's bCloudFlip store before
-// baseX/baseY is +0.04 only. Retail's frame is 0x10 against our 0xc: hflip
-// and lookup get real locals where this body reuses the parameter homes.
-// DC's unsigned-char bCloudFlip is a lowered bool: retail hands it to
-// DrawShroudTile's bool parameter unconverted (86.72 -> 88.36%).
+// Mac 0x205b88/0x205ba4 assigns lookup in both branches. At 0x205bc4 and
+// 0x205d98 it clears the scratch bitmap with bzero. Windows uses ZeroMemory.
 VA(0x005f9940, 0x44A)
 DC_ADDRESS(0x194b48, 0x284)
 MAC_ADDRESS(0x205a1c, 0x4dc)  // exhaustive dc-order-map + VWCompleteDraw call order (the iVWTerrains-gated layer)
@@ -1026,8 +1013,9 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     int lookup = 0;
     bool hflip = false;
 
-    int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
-    int baseY = destY * giViewWorldScale + g_viewportTopMargin;
+    const int scale = giViewWorldScale;
+    int baseX = destX * scale + g_viewportLeftMargin;
+    int baseY = destY * scale + g_viewportTopMargin;
 
     unsigned char drawShroud;
 
