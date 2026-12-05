@@ -152,7 +152,10 @@ def game_commands(root: Path, image: str | None = None):
 
 def includers(root: Path, headers: list[str], images: list[str], jobs: int) -> int:
     """Units of each image whose include closure reaches any of *headers*."""
-    wanted = {Path(h).name.lower() for h in headers}
+    # A repository path names that file; a bare name matches any file of
+    # that name (the editors have their own Army.h, Hero.h ...).
+    paths = {str((root / h).resolve()) for h in headers if (root / h).is_file()}
+    wanted = {Path(h).name.lower() for h in headers if not (root / h).is_file()}
     failed = 0
     for image in images:
         commands = game_commands(root, None if image == "game" else image)
@@ -167,7 +170,8 @@ def includers(root: Path, headers: list[str], images: list[str], jobs: int) -> i
         with ThreadPoolExecutor(max_workers=max(1, min(jobs, 16))) as pool:
             results = list(pool.map(one, sorted(commands.items())))
         hits = [unit for unit, files, _error in results
-                if files and wanted & {Path(f).name.lower() for f in files}]
+                if files and (wanted & {Path(f).name.lower() for f in files}
+                              or paths & {str(Path(f).resolve()) for f in files})]
         errors = [(unit, error) for unit, _files, error in results if error]
         failed += len(errors)
         print(f"{image}: {len(hits)} of {len(results)} units: {' '.join(hits)}")
@@ -251,7 +255,8 @@ def add_parser(sub) -> None:
     parser.add_argument("--jobs", type=int, default=8, help="parallel preprocessor runs")
     parser.add_argument("--verbose", action="store_true", help="list included files too")
     parser.add_argument("--includers", action="append", metavar="HEADER",
-                        help="instead list each image's units whose closure reaches HEADER "
+                        help="instead list each image's units whose closure reaches HEADER (a "
+                             "repository path, or a bare name for any file of that name) "
                              "(repeatable): the units a header edit must rebuild")
     parser.add_argument("--image", action="append", choices=("game", "h3maped", "h3ccmped"),
                         help="with --includers: images to scan (default all three)")

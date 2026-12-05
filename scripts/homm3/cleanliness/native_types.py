@@ -41,8 +41,9 @@ Loki.
 
 `--fix` rewrites `const` findings and the `integer`/`float` findings that keep
 the storage size (`int`/`long`, `char`/`signed char`; `--width` adds the rest),
-(a `const` the native gives the object itself, not its pointee, needs the
-declaration to take its initializer and is left to review), whose written type
+(the object's own `const` is left to review: adding it needs the
+declaration to take its initializer, removing it changes a namespace-scope
+object's linkage), whose written type
 is plain words, `*`, `&` and cv-qualifiers (a typedef name or a template is
 left to hand review), in every redeclaration, the definition and, for a
 virtual, its overriders and bases. A retyped function changes its mangled
@@ -880,9 +881,10 @@ def main(argv=None) -> int:
                     not same_width(finding["native"], finding["ours"]):
                 continue
             if finding["kind"] == "const" and not finding["signature"] and \
-                    finding["detail"].startswith(f"layer {len(finding['native']['ind'])}:") and \
-                    finding["detail"].split(": ", 1)[1].startswith("const"):
-                continue                              # a const object needs its initializer
+                    finding["detail"].startswith(f"layer {len(finding['native']['ind'])}:"):
+                # The object's own const: adding one needs its initializer,
+                # removing one changes a namespace-scope object's linkage.
+                continue
             if finding["kind"] in FIXABLE:
                 edits += edits_for(finding, decls, overrides)
         # One rewrite per span: several findings may touch the same text.
