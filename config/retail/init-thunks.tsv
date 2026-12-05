@@ -1258,7 +1258,7 @@ rva	slot
 0x1165e0	-
 # rmg: createRiver's static table.
 0x149790	-
-# rmg_terrain: selectTerrainTransition and the two diagonal offset tables.
+# rmg_terrain: computeGroundShape and the two diagonal offset tables.
 0x1b45e0	-
 0x1b6df0	-
 0x1b6fc0	-

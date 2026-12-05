@@ -70,8 +70,6 @@ SIZE(TLineTilesetTraits, 0x50);
 extern TLineTilesetTraits g_rmgRiverPatternTable;
 extern TLineTilesetTraits g_rmgRoadPatternTable;
 
-struct TRmgLinePainterTile;
-
 // Both painter constructors pass their first base to the same retained walker
 // constructor at 0x4fa280. Its helpers dispatch the six slots and read the
 // dimensions at +4/+8 (0x4fa45b/0x4fa45f and 0x4fa122/0x4fa16a).
@@ -101,28 +99,32 @@ public:
     virtual void getTile(const TTilePoint& point, TRmgTerrainTile& tile) = 0;
     virtual int getLineType(const TTilePoint& point) = 0;
 
-    TRmgLinePainterTile getCell(const TTilePoint& point);
+    struct TCellRef;
+    TCellRef getCell(const TTilePoint& point);
 };
 
 // The value returned at 0x4fa050 holds the painter and a copied coordinate.
 // Caller 0x4f9f00 then dispatches through those stored members; the same
 // twelve-byte record is expanded at its entry and in 0x4fa080/0x4fa3c0.
-// It is the Complete form of Loki's TMapLineFilter::TCellRef, which
-// TMapLineFilter::getCell returns and whose getType reads the line type;
-// the struct and tile accessor names remain role names (Loki's TCellRef
-// exchanges a TCellInfo through getInfo/setInfo instead).
-struct TRmgLinePainterTile {
+// It is Loki's TMapLineFilter::TCellRef, which TMapLineFilter::getCell
+// returns (Loki h3maped 0x8163078) and whose getType, isBlocked and setType
+// read, test and set the line type. Complete has the one reference: Loki
+// split off a TCellConstRef for its const getCell, and its TCellRef
+// exchanged a TCellInfo through getInfo/setInfo where this one gets and
+// sets the tile (those two keep role names). Prior provisional name:
+// TRmgLinePainterTile.
+struct TMapLineFilter::TCellRef {
     TMapLineFilter* m_painter;
     TTilePoint m_point;
 
-    TRmgLinePainterTile(TMapLineFilter* painter, const TTilePoint& point);
+    TCellRef(TMapLineFilter* painter, const TTilePoint& point);
     int getType();
     void getTile(TRmgTerrainTile& tile);
     void setTile(const TRmgTerrainTile& tile);
     unsigned char isBlocked();
-    void setLineType(int value);
+    void setType(int value);
 };
-SIZE(TRmgLinePainterTile, 0x0c);
+SIZE(TMapLineFilter::TCellRef, 0x0c);
 
 // Retail clear 0x4fa080 reads an unsigned origin and extent, not the signed
 // min/max bounds used for zones. The point walker builds a one-cell rectangle.

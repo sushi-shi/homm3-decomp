@@ -186,7 +186,7 @@ void computeLineShape(
 // Initializer-list copy of the point: the body assignment costs the
 // walker's first neighbour pass its retained compound add; the factory and
 // rectangle clear are byte-identical either way.
-TRmgLinePainterTile::TRmgLinePainterTile(
+TMapLineFilter::TCellRef::TCellRef(
     TMapLineFilter* painter, const TTilePoint& point)
     : m_painter(painter), m_point(point)
 {
@@ -195,29 +195,29 @@ TRmgLinePainterTile::TRmgLinePainterTile(
 // Receiver/coordinate reference bindings, their order, named results and
 // real proxy construction give no gain over the direct query in the clear,
 // point and refresh callers.
-s32 TRmgLinePainterTile::getType()
+s32 TMapLineFilter::TCellRef::getType()
 {
     return m_painter->getLineType(m_point);
 }
 
-void TRmgLinePainterTile::getTile(TRmgTerrainTile& tile)
+void TMapLineFilter::TCellRef::getTile(TRmgTerrainTile& tile)
 {
     m_painter->getTile(m_point, tile);
 }
 
-void TRmgLinePainterTile::setTile(const TRmgTerrainTile& tile)
+void TMapLineFilter::TCellRef::setTile(const TRmgTerrainTile& tile)
 {
     m_painter->setTile(m_point, tile);
 }
 
 // The point walker tests AL after slot 3 (0x4fa400..0x4fa405). Keep that
 // low-byte gate while preserving the retained virtual's integer-return ABI.
-b8 TRmgLinePainterTile::isBlocked()
+b8 TMapLineFilter::TCellRef::isBlocked()
 {
     return m_painter->isBlocked(m_point);
 }
 
-void TRmgLinePainterTile::setLineType(s32 value)
+void TMapLineFilter::TCellRef::setType(s32 value)
 {
     m_painter->setLineType(m_point, value);
 }
@@ -271,7 +271,7 @@ MAC_ADDRESS(0x22273c, 0x168) // anchor-caller 0x4fa080/0x4fa3c0; fastcall, no st
 VA_AT(h3maped, 0x00458a2f, 0xc7)
 void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 {
-    TRmgLinePainterTile tile = painter->getCell(point);
+    TMapLineFilter::TCellRef tile = painter->getCell(point);
     s32 oldType = tile.getType();
     bool matches[TILE_DIR_COUNT];
     computeAdjacentLines(painter, point, oldType, matches);
@@ -294,9 +294,9 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 } // namespace
 
 VA(0x004fa050, 0x22) // anchor-callee 0x4f9f86; thiscall hidden value return
-TRmgLinePainterTile TMapLineFilter::getCell(const TTilePoint& point)
+TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
 {
-    return TRmgLinePainterTile(this, point);
+    return TCellRef(this, point);
 }
 
 namespace {
@@ -319,7 +319,7 @@ void clearRmgLineRectangle(TMapLineFilter* painter, const TRmgGridRectangle& rec
          point.m_y < rectangle.m_origin.m_y + rectangle.m_size.m_y; ++point.m_y) {
         for (point.m_x = rectangle.m_origin.m_x;
              point.m_x < rectangle.m_origin.m_x + rectangle.m_size.m_x; ++point.m_x) {
-            TRmgLinePainterTile tile = painter->getCell(point);
+            TMapLineFilter::TCellRef tile = painter->getCell(point);
             if (tile.getType())
                 tile.setTile(TRmgTerrainTile(0, 0));
         }
@@ -416,13 +416,13 @@ VA(0x004fa3c0, 0x156)
 MAC_ADDRESS(0x222e1c, 0x18c) // anchor-caller 0x4fa280/0x4fa2b0; thiscall, ret 4
 void TRmgLineWalker::paintPoint(const TTilePoint& point)
 {
-    TRmgLinePainterTile tile = m_painter->getCell(point);
+    TMapLineFilter::TCellRef tile = m_painter->getCell(point);
     s32 oldType = tile.getType();
     if (oldType == m_lineType || tile.isBlocked())
         return;
     if (oldType)
         clearRmgLineRectangle(m_painter, TRmgGridRectangle(point, TTilePoint(1, 1)));
-    tile.setLineType(m_lineType);
+    tile.setType(m_lineType);
     recalcLineShape(m_painter, point);
 
     bool matches[TILE_DIR_COUNT];

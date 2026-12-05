@@ -23,7 +23,7 @@ Diagram legend (north is up, `C` is the cell):
 
 ## Neighbour kinds
 
-`getRmgTerrainNeighbourKind(centre, neighbour)`:
+`getTransType(centre, neighbour)`:
 
 1. Same terrain, or a sand centre: **no edge**. Sand never draws transitions;
    its neighbours draw them.
@@ -39,7 +39,7 @@ neighbour, or the cell itself at a map corner.
 
 ## Shape selection
 
-`selectTerrainTransition` tries rule groups in priority order. It tries each
+`computeGroundShape` tries rule groups in priority order. It tries each
 group under all four reflections before moving on, so group priority beats
 reflection priority. Canonical orientations differ between families. The
 outer corners 2, 8 and 23-26 face NW, while the mixed corners 17-22, 27 and
@@ -59,7 +59,7 @@ outer corners 2, 8 and 23-26 face NW, while the mixed corners 17-22, 27 and
 
 `?` cells can still be constrained, because an earlier group would have caught
 them. In particular, no cardinal neighbour has an edge when groups 9 and 10 run.
-`paintTransitions` then refines the four corner shapes. If either diagonal
+`_processTransitions` then refines the four corner shapes. If either diagonal
 beside an outer corner (NE or SW of the NW corner) has the cell's own terrain,
 2/8 become 6/12. If a cell two steps along either side of an inner corner
 (+2,0 or 0,+2 of the SE corner) has another terrain, 5/11 become 7/13.
@@ -174,7 +174,7 @@ shape-0 frames of the paint terrain. It then keeps two worklists:
 paint-terrain cells that need repair, and other-terrain neighbours to
 recheck. A rechecked neighbour that
 needs repair is painted over with the paint terrain. `finish` drains both
-lists until no repair is pending, then runs `paintTransitions`.
+lists until no repair is pending, then runs `_processTransitions`.
 
 A cell **needs repair** when it is a one-cell gap: both W and E, or both N
 and S, are other terrain. Water and rock also need repair when their matching
@@ -195,7 +195,7 @@ Repairing a cell paints the paint terrain into its neighbours:
   lightest gap's on-map cells and repeats until one gap is left. On a tie, the
   gap found first in that scan is painted first.
 
-`paintTransitions` counts terrain boundaries between neighbouring cells. A
+`_processTransitions` counts terrain boundaries between neighbouring cells. A
 cell with no differing neighbour is drawn as shape 0 with no flips. Every other
 cell is classified as above. A frame or flip is written only when it changes.
 

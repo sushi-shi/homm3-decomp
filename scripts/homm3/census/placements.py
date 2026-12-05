@@ -546,7 +546,7 @@ def fitted_data_start(addends, retail_targets, target):
     datum), `retail_targets` the addresses retail's absolute fields inside
     the same function reach, and `target` the start one field proposes.
     A body whose bytes differ from retail's may hold another element at a
-    field's offset (h3maped's hasMatchingDiagonalNeighbour reaches
+    field's offset (h3maped's isOutsideDiag reaches
     firstDiagonalOffsets+0x10 where retail stores to +0x4), so the start
     that the most addends land on wins when it alone does better than
     `target`; otherwise `target` stands."""

@@ -38,7 +38,7 @@ namespace {
 class TTerrainTypeTraits {
 public:
     b8 m_blendsWithOtherTerrain; // +0x04
-    // isInvalid and repairTerrainPoint consult this byte before joining
+    // isInvalid and _validateTile consult this byte before joining
     // separated neighbour regions.
     b8 m_allowsSeparatedNeighbours; // +0x05
 
@@ -655,9 +655,11 @@ u32 TRmgTerrainPainter::computeEffectiveFrequency(u32 specialTileFrequency,
     return specialTileFrequency;
 }
 
+// Loki TerrainPlacement.cpp's file-local getTransType (h3maped
+// 0x817e078): the same three-way answer from the same terrain traits.
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
-s32 getRmgTerrainNeighbourKind(s32 terrain, s32 neighbourTerrain)
+s32 getTransType(s32 terrain, s32 neighbourTerrain)
 {
     if (terrain == neighbourTerrain || terrain == eTerrainSand)
         return RMG_NEIGHBOUR_NO_EDGE;
@@ -670,13 +672,15 @@ s32 getRmgTerrainNeighbourKind(s32 terrain, s32 neighbourTerrain)
     return RMG_NEIGHBOUR_HARD_EDGE;
 }
 
+// Loki's file-local computeGroundShape (h3maped 0x817e500) tries the same
+// shapes in each flipped state.
 // Loki's flip-negation operator recovers the editor's indexed object lifetime.
 // Making flips const instead lowers the game; sharing one order
 // pointer across the loops does not change either image's selector score.
 VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
-MAC_ADDRESS(0x2552e8, 0x980)  // paintTransitions calls it at 0x5b5f5b (fastcall)
-s32 selectTerrainTransition(
+MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
+s32 computeGroundShape(
     const s32* neighbours, TRmgTerrainFlip* flip)
 {
     // Retail construction guard byte 0x6a52a1 (tested and set in this body).
@@ -896,9 +900,9 @@ TRmgTerrainPainter::TRmgTerrainPainter(
 // fields give the same body but a lighter lookup, which the game's
 // computeAdjacentSimilar then expands at its east query where retail
 // keeps the call; the map editor is insensitive to it. This painter is
-// not uniformly accessor-based: the same conversion lowers paintPoint's
-// neighbour offset (99.62 -> 90.42), repairTerrainPoint's probes (h3maped
-// 100 -> 98.48) and buildNeighbourKinds (100 -> 87.59), and is neutral in
+// not uniformly accessor-based: the same conversion lowers _placeTile's
+// neighbour offset (99.62 -> 90.42), _validateTile's probes (h3maped
+// 100 -> 98.48) and getTransitions (100 -> 87.59), and is neutral in
 // setTile, the dimension accessors and the invalid-span tests.
 VA(0x005b48d0, 0x8d)  // repeated caller identity in 0x5b3dd0..0x5b76f0
 TRmgPackedTerrainCell* TRmgTerrainPainter::getPackedCell(
@@ -911,7 +915,7 @@ TRmgPackedTerrainCell* TRmgTerrainPainter::getPackedCell(
 }
 
 // Retail proves the shared accessor and its expanded uses, but supplies no
-// source inline qualifier. Its ordinary TU definition preserves paintPoint
+// source inline qualifier. Its ordinary TU definition preserves _placeTile
 // and both exact painter/brush destructors. It reads the cell's terrain
 // slice directly. A separate packed-cell getter adds a nested inline
 // site that starves the game's Loki-form paintRectangle, which then calls
@@ -983,7 +987,7 @@ b8 TRmgTerrainPainter::isPaintTerrain(const TTilePoint& point)
 
 // Loki's TTerrainPlacementOp::operator() repaints a cell that already has
 // the paint terrain inline: pick the full tile, store it unflipped. Retail
-// Mac 0x255f9c/0x255fc4 calls selectBaseFrame and setTile directly here,
+// Mac 0x255f9c/0x255fc4 calls _pickFullTile and setTile directly here,
 // with no base-tile helper call. h3maped 0x4bb681 is exact in this form,
 // and the game is too since getTerrain reads the cell field.
 VA(0x005b4960, 0x1b2)
@@ -998,9 +1002,9 @@ void TRmgTerrainPainter::paintRectangle(
     for (point.y(y); point.y() < endY; point.y(point.y() + 1)) {
         for (point.x(x); point.x() < endX; point.x(point.x() + 1)) {
             if (m_paintTerrain != getTerrain(point)) {
-                paintPoint(point);
+                _placeTile(point);
             } else {
-                s32 frame = selectBaseFrame(point, m_paintTerrain);
+                s32 frame = _pickFullTile(point, m_paintTerrain);
                 setTile(point, TRmgTerrainTile(m_paintTerrain, frame));
             }
         }
@@ -1045,9 +1049,9 @@ inline void computeAdjacentDirs(
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
-void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
+void TRmgTerrainPainter::_placeTile(const TTilePoint& point)
 {
-    s32 frame = selectBaseFrame(point, m_paintTerrain);
+    s32 frame = _pickFullTile(point, m_paintTerrain);
     setTile(point, TRmgTerrainTile(m_paintTerrain, frame));
 
     if (m_otherTerrainPoints.find(point) != m_otherTerrainPoints.end())
@@ -1059,7 +1063,7 @@ void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
             if (m_repairPoints.find(nearby) != m_repairPoints.end()
                 && !isInvalidHoriz(nearby)) {
                 m_repairPoints.erase(nearby);
-                queueOtherTerrainNeighbours(nearby);
+                _validTilePlaced(nearby);
             }
         }
         if (point.y() < getHeight() - 1) {
@@ -1067,7 +1071,7 @@ void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
             if (m_repairPoints.find(nearby) != m_repairPoints.end()
                 && !isInvalidHoriz(nearby)) {
                 m_repairPoints.erase(nearby);
-                queueOtherTerrainNeighbours(nearby);
+                _validTilePlaced(nearby);
             }
         }
         if (point.x() > 0) {
@@ -1075,7 +1079,7 @@ void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
             if (m_repairPoints.find(nearby) != m_repairPoints.end()
                 && !isInvalidVert(nearby)) {
                 m_repairPoints.erase(nearby);
-                queueOtherTerrainNeighbours(nearby);
+                _validTilePlaced(nearby);
             }
         }
         if (point.x() < getWidth() - 1) {
@@ -1083,7 +1087,7 @@ void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
             if (m_repairPoints.find(nearby) != m_repairPoints.end()
                 && !isInvalidVert(nearby)) {
                 m_repairPoints.erase(nearby);
-                queueOtherTerrainNeighbours(nearby);
+                _validTilePlaced(nearby);
             }
         }
     } else {
@@ -1097,7 +1101,7 @@ void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
                 if (m_repairPoints.find(nearby) != m_repairPoints.end()) {
                     if (!isInvalid(nearby)) {
                         m_repairPoints.erase(nearby);
-                        queueOtherTerrainNeighbours(nearby);
+                        _validTilePlaced(nearby);
                     }
                 } else if (isInvalid(nearby))
                     m_repairPoints.insert(nearby);
@@ -1106,12 +1110,12 @@ void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
     if (isInvalid(point))
         m_repairPoints.insert(point);
     else
-        queueOtherTerrainNeighbours(point);
+        _validTilePlaced(point);
 }
 
 VA(0x005b50f0, 0x34e)
 MAC_ADDRESS(0x2565ac, 0x638) // anchor-callee 0x5b4c72, 0x5b50dd; thiscall, ret 4
-void TRmgTerrainPainter::queueOtherTerrainNeighbours(const TTilePoint& point)
+void TRmgTerrainPainter::_validTilePlaced(const TTilePoint& point)
 {
     if (point.y() > 0
         && getTerrain(TTilePoint(point.x(), point.y() - 1)) != m_paintTerrain) {
@@ -1173,7 +1177,7 @@ inline b8 TRmgTerrainPainter::isInvalidVert(const TTilePoint& point)
 // The repeated repair predicate has no Dreamcast counterpart. Loki's
 // isInvalid combines the two gap checks; the editor likewise sends both
 // successes to one byte-return block. This matches all 79 editor bytes and
-// the game's paintPoint expansion; separate guards or an else-if chain do
+// the game's _placeTile expansion; separate guards or an else-if chain do
 // not.
 // Keep the separation helper's byte result as the direct final return:
 // booleanizing it changed the exact destructor comparisons in prior probes.
@@ -1196,7 +1200,7 @@ inline b8 TRmgTerrainPainter::isInvalid(const TTilePoint& point)
 // paint-terrain accessors keep every cache read through getPackedCell;
 // returning the configured terrain by const reference refers to the painter
 // member, not a temporary. Retain the coordinate construction supported by
-// paintPoint's separate retail evidence (retail retains copied x at +0x5bb).
+// _placeTile's separate retail evidence (retail retains copied x at +0x5bb).
 // The neighbour-ring scan uses an explicit while(1) header and a word-sized
 // diagonal local: retail +0x4de has a single advance/test header and +0x511
 // copies the full direction before masking its low bit. Retail +0x52d leaves
@@ -1216,7 +1220,7 @@ inline b8 TRmgTerrainPainter::isInvalid(const TTilePoint& point)
 VA_AT(h3maped, 0x004bbd01, 0x2cb)
 VA(0x005b5440, 0x628)
 MAC_ADDRESS(0x256be4, 0x630) // anchor-callee 0x5b7358; thiscall, ret 4; retail-only
-void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
+void TRmgTerrainPainter::_validateTile(const TTilePoint& point)
 {
     if (isInvalidVert(point)) {
         if (!isInvalid(TTilePoint(point.m_x, point.m_y - 1)) &&
@@ -1225,9 +1229,9 @@ void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
                               getPaintTerrain()) &&
               !wouldBeInvalidHoriz(TTilePoint(point.m_x, point.m_y + 1),
                                getPaintTerrain()))))
-            paintPoint(TTilePoint(point.m_x, point.m_y + 1));
+            _placeTile(TTilePoint(point.m_x, point.m_y + 1));
         else
-            paintPoint(TTilePoint(point.m_x, point.m_y - 1));
+            _placeTile(TTilePoint(point.m_x, point.m_y - 1));
     }
     if (isInvalidHoriz(point)) {
         if (!isInvalid(TTilePoint(point.m_x - 1, point.m_y)) &&
@@ -1236,9 +1240,9 @@ void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
                             getPaintTerrain()) &&
               !wouldBeInvalidVert(TTilePoint(point.m_x + 1, point.m_y),
                              getPaintTerrain()))))
-            paintPoint(TTilePoint(point.m_x + 1, point.m_y));
+            _placeTile(TTilePoint(point.m_x + 1, point.m_y));
         else
-            paintPoint(TTilePoint(point.m_x - 1, point.m_y));
+            _placeTile(TTilePoint(point.m_x - 1, point.m_y));
     }
 
     if (!g_rmgTerrainRules[getPaintTerrain()]->m_allowsSeparatedNeighbours &&
@@ -1290,7 +1294,7 @@ void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
                      % TILE_DIR_COUNT;
                  direction = (direction + 1) % TILE_DIR_COUNT) {
                 if (neighbourExists[direction])
-                    paintPoint(TPoint<int>(point) + akAdjOffset[direction]);
+                    _placeTile(TPoint<int>(point) + akAdjOffset[direction]);
             }
             --gapCount;
             for (gap = smallest; gap < gapCount; ++gap)
@@ -1310,7 +1314,7 @@ void TRmgTerrainPainter::repairTerrainPoint(const TTilePoint& point)
 // local there; the shared source matches all 1495 editor and 2215 game bytes.
 VA(0x005b5a70, 0x8a7)
 MAC_ADDRESS(0x257214, 0xd54)
-void TRmgTerrainPainter::paintTransitions()
+void TRmgTerrainPainter::_processTransitions()
 {
     std::vector<b8> edgeCounts(getWidth() * getHeight());
     TTilePoint point;
@@ -1382,22 +1386,22 @@ void TRmgTerrainPainter::paintTransitions()
         for (point.x(0); point.x() < getWidth(); point.x(point.x() + 1)) {
             if (edgeCounts[point.y() * getWidth() + point.x()] > 0) {
                 s32 neighbours[TILE_DIR_COUNT];
-                buildNeighbourKinds(point, neighbours);
+                getTransitions(point, neighbours);
 
                 s32 transition;
                 TRmgTerrainFlip flip;
-                transition = selectTerrainTransition(neighbours, &flip);
+                transition = computeGroundShape(neighbours, &flip);
                 if (transition == SHAPE_N_W_BLEND) {
-                    if (hasMatchingDiagonalNeighbour(point, flip))
+                    if (isOutsideDiag(point, flip))
                         transition = SHAPE_N_W_DIAG_BLEND;
                 } else if (transition == SHAPE_N_W_HARD) {
-                    if (hasMatchingDiagonalNeighbour(point, flip))
+                    if (isOutsideDiag(point, flip))
                         transition = SHAPE_N_W_DIAG_HARD;
                 } else if (transition == SHAPE_SE_BLEND) {
-                    if (hasDifferentOuterAxisNeighbour(point, flip))
+                    if (isInsideDiag(point, flip))
                         transition = SHAPE_SE_DIAG_BLEND;
                 } else if (transition == SHAPE_SE_HARD) {
-                    if (hasDifferentOuterAxisNeighbour(point, flip))
+                    if (isInsideDiag(point, flip))
                         transition = SHAPE_SE_DIAG_HARD;
                 }
 
@@ -1409,7 +1413,7 @@ void TRmgTerrainPainter::paintTransitions()
                         ->pickTransitionTile(
                             transition, flip, flip, tile.m_frame);
                 } else {
-                    newFrame = selectBaseFrame(point, tile.m_terrain, tile.m_frame);
+                    newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
                 }
 
                 if (tile.m_frame != newFrame || tile.m_flipX != flip.m_flipX
@@ -1422,7 +1426,7 @@ void TRmgTerrainPainter::paintTransitions()
             } else {
                 TRmgTerrainTile tile = getTile(point);
 
-                s32 newFrame = selectBaseFrame(point, tile.m_terrain, tile.m_frame);
+                s32 newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
                 if (tile.m_frame != newFrame || tile.m_flipX || tile.m_flipY) {
                     tile.m_frame = newFrame;
                     tile.m_flipX = false;
@@ -1435,12 +1439,12 @@ void TRmgTerrainPainter::paintTransitions()
 }
 
 // The cell's tile as the packed cache holds it. h3maped keeps it out of line
-// right after paintTransitions (0x4bc5a3, the tile returned through a hidden
+// right after _processTransitions (0x4bc5a3, the tile returned through a hidden
 // pointer), its only caller; the game expands it. Role-derived name.
 // h3maped 0x4bc5a3 reads the cell word once and extracts the four slices
 // into the returned tile here; Mac 0x257d14..0x257d5c builds the same
 // temporary in terrain, frame, flip order (converting each flip to bool)
-// before copying it to paintTransitions' local. A cell-level tile accessor
+// before copying it to _processTransitions' local. A cell-level tile accessor
 // (a project spelling) is vetoed by the editor's /O1 limit (18/12); with the
 // field reads both images are exact.
 VA_AT(h3maped, 0x004bc5a3, 0x4d)
@@ -1559,7 +1563,7 @@ b8 TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
 
 VA(0x005b68a0, 0x2ff)
 MAC_ADDRESS(0x258aa0, 0x478)
-void TRmgTerrainPainter::buildNeighbourKinds(
+void TRmgTerrainPainter::getTransitions(
     const TTilePoint& point, s32* neighbours)
 {
     s32 terrain = getTerrain(point);
@@ -1568,21 +1572,21 @@ void TRmgTerrainPainter::buildNeighbourKinds(
     u32 west = point.m_x > 0 ? point.m_x - 1 : point.m_x;
     u32 east = point.m_x < m_size.m_x - 1 ? point.m_x + 1 : point.m_x;
 
-    neighbours[TILE_DIR_NORTH] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_NORTH] = getTransType(
         terrain, getTerrain(TTilePoint(point.m_x, north)));
-    neighbours[TILE_DIR_SOUTH] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_SOUTH] = getTransType(
         terrain, getTerrain(TTilePoint(point.m_x, south)));
-    neighbours[TILE_DIR_WEST] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_WEST] = getTransType(
         terrain, getTerrain(TTilePoint(west, point.m_y)));
-    neighbours[TILE_DIR_EAST] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_EAST] = getTransType(
         terrain, getTerrain(TTilePoint(east, point.m_y)));
-    neighbours[TILE_DIR_NORTHWEST] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_NORTHWEST] = getTransType(
         terrain, getTerrain(TTilePoint(west, north)));
-    neighbours[TILE_DIR_NORTHEAST] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_NORTHEAST] = getTransType(
         terrain, getTerrain(TTilePoint(east, north)));
-    neighbours[TILE_DIR_SOUTHWEST] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_SOUTHWEST] = getTransType(
         terrain, getTerrain(TTilePoint(west, south)));
-    neighbours[TILE_DIR_SOUTHEAST] = getRmgTerrainNeighbourKind(
+    neighbours[TILE_DIR_SOUTHEAST] = getTransType(
         terrain, getTerrain(TTilePoint(east, south)));
 }
 
@@ -1601,7 +1605,7 @@ void TRmgTerrainPainter::buildNeighbourKinds(
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)
-b8 TRmgTerrainPainter::hasMatchingDiagonalNeighbour(
+b8 TRmgTerrainPainter::isOutsideDiag(
     const TTilePoint& point, const TRmgTerrainFlip& flip)
 {
     // Retail construction guard byte 0x6a52a0 (tested and set in this body).
@@ -1642,7 +1646,7 @@ b8 TRmgTerrainPainter::hasMatchingDiagonalNeighbour(
 //   o ? ?
 VA(0x005b6e00, 0x1b3)
 MAC_ADDRESS(0x259278, 0x288)
-b8 TRmgTerrainPainter::hasDifferentOuterAxisNeighbour(
+b8 TRmgTerrainPainter::isInsideDiag(
     const TTilePoint& point, const TRmgTerrainFlip& flip)
 {
     // Retail construction guard byte 0x6a3d64 (tested and set in this body).
@@ -1712,17 +1716,17 @@ s32 TRmgTerrainPainter::getTransitionStrength(
 // _computeEffectiveFrequency: _pickFullTile(x, y, terrain) for a fresh
 // tile and _pickFullTile(x, y, terrain, requestedTileNum) to keep one.
 // h3maped keeps the fresh-tile form out of line (0x4bcfc3, called by
-// paintRectangle and paintPoint) and expands the other in paintTransitions.
+// paintRectangle and _placeTile) and expands the other in _processTransitions.
 MAC_ADDRESS(0x259944, 0x54)
 VA_AT(h3maped, 0x004bcfc3, 0x22)
-s32 TRmgTerrainPainter::selectBaseFrame(const TTilePoint& point, s32 terrain)
+s32 TRmgTerrainPainter::_pickFullTile(const TTilePoint& point, s32 terrain)
 {
     s32 strength = getTransitionStrength(point, terrain);
     return g_rmgTerrainRules[terrain]->pickFullTile(strength, RMG_NO_TERRAIN_FRAME);
 }
 
 MAC_ADDRESS(0x259998, 0x60)
-s32 TRmgTerrainPainter::selectBaseFrame(
+s32 TRmgTerrainPainter::_pickFullTile(
     const TTilePoint& point, s32 terrain, s32 oldFrame)
 {
     s32 strength = getTransitionStrength(point, terrain);
@@ -1738,16 +1742,16 @@ void TRmgTerrainPainter::finish()
     do {
         while (m_repairPoints.size()) {
             TTilePoint point = *m_repairPoints.begin();
-            repairTerrainPoint(point);
+            _validateTile(point);
         }
         while (m_otherTerrainPoints.size()) {
             TTilePoint point = *m_otherTerrainPoints.begin();
             m_otherTerrainPoints.erase(point);
             if (isInvalid(point))
-                paintPoint(point);
+                _placeTile(point);
         }
     } while (m_repairPoints.size());
-    paintTransitions();
+    _processTransitions();
 }
 
 // Returns the terrain that was being painted. The brush wrapper discards
@@ -1762,7 +1766,7 @@ void TRmgTerrainPainter::finish()
 // is rigid: size()/empty()/!= 0/> 0/this-> spellings all cost 169 and one
 // object, set aliases cost 171 and change bytes, direct-initialized or
 // iterator-local copies drop its body-saved flag, and moving
-// paintTransitions() into both callers lowers the brush destructor.
+// _processTransitions() into both callers lowers the brush destructor.
 MAC_ADDRESS(0x255ea4, 0x4c)
 s32 TRmgTerrainPainter::changeTerrain(s32 terrain, s32 strength)
 {

@@ -598,7 +598,7 @@ flags = "editor_o1_ob2_gr_windows"
 
 # The terrain painter is a map editor object here (Loki's
 # TerrainPlacement.cpp is one): its free and static functions take stack
-# arguments (getRmgTerrainNeighbourKind 0x4bb039, selectTerrainTransition
+# arguments (getTransType 0x4bb039, computeGroundShape
 # 0x4bb075, TTerrainPlacementOp::repaintMap 0x4bcfe5), where the game's
 # /Gr build passes them in registers.
 [[unit]]

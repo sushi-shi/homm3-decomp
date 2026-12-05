@@ -208,7 +208,7 @@ Added:
 - 35 standalone `MAC_ADDRESS` claims, all for source functions that have
   no retail body. Examples: readRmgTemplateConnections,
   TRmgMapItem::getObjectType, findConnection, the two-argument
-  selectBaseFrame, isRmgPointRightOfEdge, and the ICF-folded empty or
+  _pickFullTile, isRmgPointRightOfEdge, and the ICF-folded empty or
   constant virtual overrides.
 - 1 Windows-VA pair: CMPEdit::OnKeyPress, which on Mac uses Mac key codes.
 - 100 class destructors from vtable slot 0:

@@ -3,7 +3,7 @@ import unittest
 
 from homm3.census.placements import fitted_data_start
 
-# h3maped's hasMatchingDiagonalNeighbour initializes firstDiagonalOffsets
+# h3maped's isOutsideDiag initializes firstDiagonalOffsets
 # (TPoint<int>[4][2], 64 bytes) with sixteen stores; retail stores to
 # 0x1a3928..0x1a3964, and the compiled body holds +0x10 where retail's first
 # paired field reaches +0x4 (0x1a392c), proposing 0x1a391c.

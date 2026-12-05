@@ -148,6 +148,19 @@ public:
     std::set<TTilePoint> m_otherTerrainPoints;          // +0x24
     std::vector<TRmgPackedTerrainCell> m_packedCells;   // +0x34
 
+    // The painting methods take the spellings of Loki TerrainPlacement.cpp's
+    // TTerrainPlacementOp privates and anonymous-namespace helpers, whose
+    // bodies and call graph they keep (Loki h3maped 0x8180490..0x8182ec1):
+    // _placeTile, _validTilePlaced (asserts the paint terrain, queues the
+    // other-terrain neighbours), _validateTile, _processTransitions (edge
+    // counts, getTransitions, computeGroundShape, then isOutsideDiag or
+    // isInsideDiag for the 45-degree shapes) and both _pickFullTile forms.
+    // Complete passes points and adds the worklist sets; Loki took (x, y)
+    // and returned dirty rectangles. Prior provisional names: paintPoint,
+    // queueOtherTerrainNeighbours, repairTerrainPoint, paintTransitions,
+    // selectBaseFrame, buildNeighbourKinds, hasMatchingDiagonalNeighbour,
+    // hasDifferentOuterAxisNeighbour.
+
     TRmgTerrainPainter(
         TTerrainPlacementOp::TAbstractMap* newAdapter,
         s32 terrain,
@@ -164,22 +177,22 @@ public:
     TRmgPackedTerrainCell* getPackedCell(const TTilePoint& point);
     s32 getTerrain(const TTilePoint& point);
     s32 getFrame(const TTilePoint& point);
-    // Provisional dimension accessors inferred from paintTransitions' scalar
+    // Provisional dimension accessors inferred from _processTransitions' scalar
     // loads and inline boundaries. Unused declarations are byte-neutral;
     // the source calls restore all but one of its retained cache reads.
     u32 getWidth() const;
     u32 getHeight() const;
-    void paintTransitions();
+    void _processTransitions();
     TRmgTerrainTile getTile(const TTilePoint& point);
-    s32 selectBaseFrame(const TTilePoint& point, s32 terrain);
-    s32 selectBaseFrame(const TTilePoint& point, s32 terrain, s32 oldFrame);
+    s32 _pickFullTile(const TTilePoint& point, s32 terrain);
+    s32 _pickFullTile(const TTilePoint& point, s32 terrain, s32 oldFrame);
     void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
     const s32& getPaintTerrain() const;
     b8 isPaintTerrain(const TTilePoint& point);
 
-    void paintPoint(const TTilePoint& point);
-    void queueOtherTerrainNeighbours(const TTilePoint& point);
-    void repairTerrainPoint(const TTilePoint& point);
+    void _placeTile(const TTilePoint& point);
+    void _validTilePlaced(const TTilePoint& point);
+    void _validateTile(const TTilePoint& point);
     // A gap cell C has other terrain x on both sides along one axis. North is up:
     //   horizontal  vertical
     //                   x
@@ -198,10 +211,10 @@ public:
     void computeAdjacentSimilar(
         const TTilePoint& point, b8* matches);
 
-    void buildNeighbourKinds(const TTilePoint& point, s32* neighbours);
-    b8 hasMatchingDiagonalNeighbour(
+    void getTransitions(const TTilePoint& point, s32* neighbours);
+    b8 isOutsideDiag(
         const TTilePoint& point, const TRmgTerrainFlip& flip);
-    b8 hasDifferentOuterAxisNeighbour(
+    b8 isInsideDiag(
         const TTilePoint& point, const TRmgTerrainFlip& flip);
     s32 getTransitionStrength(const TTilePoint& point, s32 terrain);
 
