@@ -2001,7 +2001,7 @@ void hero::CheckLevel()
             // DC names SRandom here.
             int roll = SRandom(1, 100);
             int stat = 0;
-            const signed char* chances;
+            const char* chances;
             if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
                 chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
             else

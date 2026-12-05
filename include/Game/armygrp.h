@@ -684,7 +684,7 @@ struct TSpellTraits {
     const char* m_sample;     // +0x04
     // DC TSpellTraits record 0x1f65: member type 0x1f15, TSpellEffectID.
     TSpellEffectID m_effect;  // +0x08, int-wide enum
-    unsigned int m_flags;     // bit 10 gates one immunity family;
+    unsigned long m_flags;    // bit 10 gates one immunity family;
                               // bit 12 (byte +0xd & 0x10) blocks the
                               // spell against siege weapons
     // +0x10 is the display name. SetShrineHelpText passes it as the string
@@ -703,7 +703,7 @@ struct TSpellTraits {
     // caster's power in get_resurrection_value (0x423d60),
     // get_mass_damage_value (0x42540a) and ai_tactical's
     // get_damage_spell_value (0x436f60: traits[spell*136 + 0x30]).
-    int m_power_factor;         // +0x30
+    long m_power_factor;        // +0x30
     // Per-mastery flat bonus row (NH3API m_mastery_bonus):
     // get_damage_spell_value adds [spell*136 + mastery*4 + 0x34].
     int m_mastery_bonus[4];     // +0x34
@@ -830,7 +830,7 @@ struct TCreatureTypeTraits {
     int level;
     const char* cSamplePrefix;
     const char* m_sprite_name;
-    unsigned int attributes;
+    unsigned long attributes;
     const char* m_name;
     const char* m_plural_name;
     const char* special_ability;

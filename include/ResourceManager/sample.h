@@ -19,9 +19,9 @@ struct MemorySampleStructure {
     // to sizeof(sample).
     unsigned int m_size;
     // Sound-channel range, volume, and AIL loop count for playback.
-    int memCindex;
-    int memVolume;
-    int memLooping;
+    long memCindex;
+    long memVolume;
+    long memLooping;
 };
 SIZE(MemorySampleStructure, 0x18);
 
