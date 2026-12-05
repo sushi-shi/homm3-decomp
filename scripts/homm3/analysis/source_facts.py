@@ -88,8 +88,14 @@ def load_suppressions(path: Path) -> dict[tuple[str, int, str], Suppression]:
 def apply_suppressions(results: list[dict],
                        suppressions: dict[tuple[str, int, str], Suppression]
                        ) -> list[tuple[str, int, str]]:
-    """Move matching findings aside and return stale entries in selected functions."""
-    selected = {(row["module"], row["dc_offset"]) for row in results}
+    """Move matching findings aside and return stale entries in selected functions.
+
+    Only a function the audit compared (it carries the candidate's
+    source_sha256) can show a suppression stale: one whose definition Clang
+    could not locate or parse reports a coverage gap, not the finding's fix.
+    """
+    selected = {(row["module"], row["dc_offset"]) for row in results
+                if "source_sha256" in row}
     applicable = {key for key in suppressions if key[:2] in selected}
     matched = set()
     for row in results:

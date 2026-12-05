@@ -358,14 +358,18 @@ class CommandTest(unittest.TestCase):
 
     def test_suppressions_are_function_scoped_and_stale_entries_fail(self):
         results = [
-            {"module": "a.obj", "dc_offset": 0x10,
+            {"module": "a.obj", "dc_offset": 0x10, "source_sha256": "a",
              "findings": [{"id": "0123456789ab"}, {"id": "0123456789ab"}]},
-            {"module": "b.obj", "dc_offset": 0x20,
+            {"module": "b.obj", "dc_offset": 0x20, "source_sha256": "b",
              "findings": [{"id": "0123456789ab"}]},
+            # Selected, but its definition did not parse: nothing was compared.
+            {"module": "c.obj", "dc_offset": 0x40, "findings": [],
+             "coverage_gaps": ["selected function contains invalid/recovered AST nodes"]},
         ]
         suppressions = {
             ("a.obj", 0x10, "0123456789ab"): facts.Suppression(9, "retail ABI"),
             ("b.obj", 0x20, "ba9876543210"): facts.Suppression(6, "stale"),
+            ("c.obj", 0x40, "ba9876543210"): facts.Suppression(6, "unchecked"),
             ("outside.obj", 0x30, "ba9876543210"): facts.Suppression(5, "not selected"),
         }
         self.assertEqual(facts.apply_suppressions(results, suppressions),
