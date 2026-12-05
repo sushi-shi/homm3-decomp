@@ -163,31 +163,140 @@ def _anon_ns_renames(
     return renames, rows
 
 
+def _local_static_ranks(coff: "CoffObject", data_rvas: dict[str, int],
+                        ) -> tuple[dict[int, int], dict[int, str]]:
+    """({symbol index: declaration rank}, {symbol index: why it stays raw}).
+
+    cl numbers a local static's scope by the scopes its function opened so
+    far; the model spells the same-named statics of one function by their
+    declaration rank (`msvc_names.DECL_RANK`). The candidate's ranks follow
+    its scope numbers, equal numbers by `.data`/`.rdata` offset (definition
+    order); a tie elsewhere is undecided and its family stays raw.
+
+    A family the model claims is bound by rank only when the candidate emits
+    exactly as many members as the model claims and the claimed ranks are
+    1..n. cl folds a static it never needs to store (an unwritten scalar), so
+    a candidate that lacks one would otherwise give the next one its rank and
+    pair it with the wrong retail object; its family stays raw instead, so
+    the unpaired data shows in the comparison and in the sidecar.
+    """
+    entries, copies = [], defaultdict(list)
+    for symbol in coff.symbols.values():
+        if symbol.typ & 0x30 == 0x20:
+            continue                  # a local class's method keeps clang's name
+        if symbol.storage_class != 3:
+            # An external name (an inline function's static, a COMDAT) is one
+            # object however often it appears: a delinked target carries one
+            # copy per retail COMDAT. Only STATIC-class twins can be a tie.
+            copies[symbol.name].append(symbol.index)
+            if len(copies[symbol.name]) > 1:
+                continue
+        order = None
+        if symbol.section > 0 and _storage(coff.sections[symbol.section - 1]) in (
+                "data", "rdata"):
+            order = (symbol.section, symbol.value)
+        entries.append((symbol.index, symbol.name, order))
+    ranks, ambiguous = msvc_names.local_static_ranks(entries)
+    for indices in copies.values():
+        if indices[0] in ranks:
+            ranks.update((index, ranks[indices[0]]) for index in indices[1:])
+        if indices[0] in ambiguous:
+            ambiguous.update(indices[1:])
+    families: dict[str, list[int]] = defaultdict(list)
+    for index in ranks:
+        families[msvc_names.mask(coff.symbols[index].name)].append(index)
+    claimed: dict[str, set[int]] = defaultdict(set)
+    for name in data_rvas:
+        if msvc_names.LOCAL_STATIC_SCOPE.search(name):
+            claimed[msvc_names.with_rank(msvc_names.mask(name), 1)].add(
+                msvc_names.decl_rank(name))
+    # an object the model already named (a delinked target) is not checked
+    named = {msvc_names.with_rank(msvc_names.mask(symbol.name), 1)
+             for symbol in coff.symbols.values()
+             if "$RVA" in symbol.name or msvc_names.DECL_RANK.search(symbol.name)}
+    raw = {}
+    for family, members in families.items():
+        if family in named:
+            continue
+        objects = {coff.symbols[index].name if coff.symbols[index].storage_class != 3
+                   else index for index in members}
+        if ambiguous & set(members):
+            reason = "tied cl scope number outside definition-ordered data"
+        else:
+            model = claimed.get(family)
+            if not model or (len(objects) == len(model)
+                             and model == set(range(1, len(model) + 1))):
+                continue
+            reason = (f"candidate emits {len(objects)}, model claims ranks "
+                      + ",".join(map(str, sorted(model))))
+        raw.update((index, reason) for index in members)
+    return ranks, raw
+
+
+def _ranked_identity(symbol: "Symbol", ranks: dict[int, int]) -> str:
+    """`msvc_names.mask` of a symbol, with its declaration rank if it has one."""
+    if symbol.index in ranks:
+        return msvc_names.with_rank(msvc_names.mask(symbol.name), ranks[symbol.index])
+    return msvc_names.mask(symbol.name)
+
+
+def local_static_identities(payload: bytes, data_rvas: dict[str, int] | None = None,
+                            ) -> dict[str, str | None]:
+    """{raw symbol name: masked identity} of one candidate object, the
+    declaration rank of a same-named function-local static included
+    (`_local_static_ranks`); None for a symbol whose identity is unproven.
+    `data_rvas` are the model's claims of the object's unit, which the rank
+    guard checks. Equal raw names (a cl scope-number tie) share the first
+    one's entry. A join of raw object names with model names reads this, not
+    `msvc_names.mask` of the raw name, which folds those statics together."""
+    coff = CoffObject(payload)
+    ranks, raw = _local_static_ranks(coff, data_rvas or {})
+    out: dict[str, str | None] = {}
+    for symbol in coff.symbols.values():
+        out.setdefault(symbol.name, None if symbol.index in raw else _ranked_identity(
+            symbol, ranks))
+    return out
+
+
 def _local_scope_renames(
     symbols: dict[int, "Symbol"],
     existing_renames: dict[int, str],
+    ranks: dict[int, int] | None = None,
+    raw: dict[int, str] | None = None,
 ) -> tuple[dict[int, str], list["CanonicalRow"]]:
     """Canonicalize function-local static scope numbers (`?8??` -> `?1??`).
 
     cl numbers a local static's lexical scope per function; the model and
-    every join spell it with `msvc_names.CANONICAL_SCOPE` (see `mask`). A
-    name is rewritten only when its canonical spelling is unique in the
-    object: two statics of one function that differ only by scope stay
-    visible.
+    every join spell it with `msvc_names.CANONICAL_SCOPE` plus the static's
+    declaration rank among the same-named statics of its function
+    (`_local_static_ranks`, `msvc_names.with_rank`). A family whose ranks are
+    not proven keeps its own spellings (a `kept-raw` row says why). A guard
+    byte takes no rank: it is renamed only when its canonical spelling is
+    unique in the object.
     """
-    from homm3.core.msvc_names import CANONICAL_SCOPE, LOCAL_STATIC_SCOPE
+    from homm3.core.msvc_names import CANONICAL_SCOPE, LOCAL_STATIC_SCOPE, with_rank
+    ranks, raw = ranks or {}, raw or {}
     current = {index: existing_renames.get(index, symbol.name)
                for index, symbol in symbols.items()}
-    proposed = {}
+    proposed, rows = {}, []
     for index, name in current.items():
-        if LOCAL_STATIC_SCOPE.search(name):
-            canonical = LOCAL_STATIC_SCOPE.sub(CANONICAL_SCOPE, name)
-            if canonical != name:
-                proposed[index] = canonical
+        if not LOCAL_STATIC_SCOPE.search(name) or "$RVA" in name:
+            continue
+        if index in raw:
+            rows.append(CanonicalRow(
+                name, name, "local-static-scope", "symbol",
+                symbols[index].section, symbols[index].value, 0, 0, 0, "-",
+                "kept-raw: " + raw[index], "msvc_names.DECL_RANK"))
+            continue
+        canonical = LOCAL_STATIC_SCOPE.sub(CANONICAL_SCOPE, name)
+        if index in ranks:
+            canonical = with_rank(canonical, ranks[index])
+        if canonical != name:
+            proposed[index] = canonical
     taken: dict[str, set[str]] = defaultdict(set)
     for index, name in current.items():
         taken[proposed.get(index, name)].add(name)
-    renames, rows = {}, []
+    renames = {}
     for index, canonical in proposed.items():
         if len(taken[canonical]) != 1:
             continue
@@ -196,7 +305,9 @@ def _local_scope_renames(
             current[index], canonical, "local-static-scope", "symbol",
             symbols[index].section, symbols[index].value, 0, 0, 0,
             hashlib.sha256(canonical.encode("latin-1")).hexdigest(),
-            "cl scope ordinal", "msvc_names.CANONICAL_SCOPE"))
+            "cl scope ordinal" if index not in ranks else
+            f"cl scope ordinal; declaration rank {ranks[index]}",
+            "msvc_names.CANONICAL_SCOPE"))
     return renames, rows
 
 
@@ -1845,80 +1956,40 @@ def _x87_operand_widths(coff: CoffObject) -> dict[int, frozenset[int | None]]:
 
 
 def _source_data_names(coff: CoffObject, data_rvas: dict[str, int],
-                       unit: str | None, symbol_names: Path | None = None) -> dict[int, str]:
+                       unit: str | None, ranks: dict[int, int] | None = None,
+                       raw: dict[int, str] | None = None) -> dict[int, str]:
     """Bind the model's address-discriminated names to actual COFF definitions.
 
-    Across TUs a name has a single claim per object. Within a function VC6
-    can instead emit multiple lexical statics differing only by scope number.
-    For these, require two independently named neighbors bracketing each
-    slot in the same data section, or matching retail operands for all but
-    one member and a single section displacement shared by every member.
+    A name several TUs define privately takes a `$RVA` discriminator in the
+    model; within one object it names a single definition. The same-named
+    statics of one function are told apart by their declaration rank
+    (`_local_static_ranks`), never by address, so one object holds at most
+    one claim per masked identity.
     """
-    families = defaultdict(dict)
-    for name, rva in data_rvas.items():
+    families = {}
+    for name in data_rvas:
         if '$RVA' in name:
-            families[msvc_names.mask(name)][rva] = name
+            key = msvc_names.mask(name)
+            if families.setdefault(key, name) != name:
+                raise ValueError(
+                    f"ambiguous local data identity in {unit}: {key} is claimed "
+                    f"twice (a model from before declaration ranks: regenerate "
+                    f"it with `homm3 delink --unit {unit}`)")
     if not families:
         return {}
-
-    symbols = defaultdict(list)
+    ranks, raw = ranks or {}, raw or {}
+    members = defaultdict(list)
     for symbol in coff.symbols.values():
-        symbols[msvc_names.mask(symbol.name)].append(symbol)
+        if symbol.index in raw:
+            continue
+        key = _ranked_identity(symbol, ranks)
+        if key in families:
+            members[key].append(symbol)
     result = {}
-    anchors = None
-    for family, claims in families.items():
-        members = symbols.get(family, [])
-        if len(claims) == 1:
-            if len({s.name for s in members}) > 1:
-                raise ValueError(f"ambiguous local data identity in {unit}: {family}")
-            result.update((symbol.index, next(iter(claims.values()))) for symbol in members)
-            continue
-        if all(symbol.name in data_rvas for symbol in members):
-            # The delinked object already spells each slot with its own RVA.
-            result.update((symbol.index, symbol.name) for symbol in members)
-            continue
-        if anchors is None:
-            anchors = defaultdict(lambda: defaultdict(set))
-            for name, rva in data_rvas.items():
-                neighbors = symbols.get(msvc_names.mask(name), [])
-                if '$RVA' in name or len(neighbors) != 1:
-                    continue
-                other = neighbors[0]
-                if other.section > 0:
-                    anchors[other.section][other.value].add(rva - other.value)
-
-        found = set()
-        for symbol in members:
-            if symbol.section <= 0 or _storage(coff.sections[symbol.section - 1]) not in (
-                    'data', 'rdata', 'bss'):
-                break
-            nearby = anchors[symbol.section]
-            left = max((off for off in nearby if off < symbol.value), default=None)
-            right = min((off for off in nearby if off > symbol.value), default=None)
-            if left is None or right is None:
-                break
-            displacements = nearby[left] | nearby[right]
-            if len(displacements) != 1:
-                break
-            rva = symbol.value + next(iter(displacements))
-            if rva not in claims or rva in found:
-                break
-            found.add(rva)
-            result[symbol.index] = claims[rva]
-        if found != set(claims) or len(members) != len(claims):
-            from homm3.delink.reloc_pairing import scoped_data_operands
-            proof = (scoped_data_operands(coff.data, unit, {s.name for s in members},
-                                          symbol_names) if unit and symbol_names else {})
-            sections = {s.section for s in members}
-            deltas = {rva - s.value for s in members for rva in proof.get(s.name, ())}
-            if (len(members) == len(claims) and len(sections) == len(deltas) == 1
-                    and min(sections) > 0 and len(proof) >= len(members) - 1
-                    and _storage(coff.sections[min(sections) - 1]) in ('bss', 'data', 'rdata')):
-                delta = next(iter(deltas))
-                if {s.value + delta for s in members} == set(claims):
-                    result.update((s.index, claims[s.value + delta]) for s in members)
-                    continue
-            raise ValueError(f"ambiguous local data identity in {unit}: {family}")
+    for key, symbols in members.items():
+        if len({symbol.name for symbol in symbols}) > 1:
+            raise ValueError(f"ambiguous local data identity in {unit}: {key}")
+        result.update((symbol.index, families[key]) for symbol in symbols)
     return result
 
 
@@ -1927,7 +1998,6 @@ def canonicalize_coff(payload: bytes,
                       compgen_data: tuple[CompgenDataClaim, ...] = (),
                       compgen_accounted: frozenset[str] = frozenset(),
                       *, unit: str | None = None, data_names: dict[str, int] | None = None,
-                      symbol_names: Path | None = None,
                       ) -> CanonicalizedObject:
     """Return a normalized comparison copy and its readable rename records."""
     payload, materialized = materialize_commons(payload)
@@ -2132,7 +2202,9 @@ def canonicalize_coff(payload: bytes,
         rows.append(CanonicalRow(name, name, "common", "bss", 0, offset, size,
                                  0, 0, "-", "materialized-common-into-bss", ""))
 
-    for index, name in _source_data_names(coff, data_names or {}, unit, symbol_names).items():
+    local_ranks, local_raw = _local_static_ranks(coff, data_names or {})
+    for index, name in _source_data_names(coff, data_names or {}, unit,
+                                          local_ranks, local_raw).items():
         symbol = coff.symbols[index]
         renames[index] = name
         rows.append(CanonicalRow(symbol.name, name, 'source', 'data',
@@ -2165,7 +2237,8 @@ def canonicalize_coff(payload: bytes,
         coff.symbols, renames, unit, definition_by_symbol)
     renames.update(anon_renames)
     rows.extend(anon_rows)
-    scope_renames, scope_rows = _local_scope_renames(coff.symbols, renames)
+    scope_renames, scope_rows = _local_scope_renames(coff.symbols, renames,
+                                                     local_ranks, local_raw)
     renames.update(scope_renames)
     rows.extend(scope_rows)
     normalized = _rewrite_names(coff, renames)

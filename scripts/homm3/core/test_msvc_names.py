@@ -52,5 +52,71 @@ class AnonymousNamespaceTests(unittest.TestCase):
             self.assertEqual(msvc_names.anonymous_namespaces(name), name)
 
 
+class LocalStaticRankTests(unittest.TestCase):
+    """Same-named statics of one function keep their declaration ranks."""
+
+    F = "_?x@?{}??f@@YAHH@Z@4HA"
+
+    def test_clang_numbers_the_same_named_statics_by_declaration(self):
+        # clang's scope number is the declaration rank plus one (measured:
+        # `?1?` .. `?9?`, `?L@` for the tenth, `?BA@` for the fifteenth)
+        for clang, expected in (("?x@?1??f@@YAHH@Z@4HA", "_?x@?1??f@@YAHH@Z@4HA"),
+                                ("?x@?2??f@@YAHH@Z@4HA", "_?x@?1??f@@YAHH@Z@4HA$DECL2"),
+                                ("?x@?L@??f@@YAHH@Z@4HA", "_?x@?1??f@@YAHH@Z@4HA$DECL10"),
+                                ("?x@?BA@??f@@YAHH@Z@4HA", "_?x@?1??f@@YAHH@Z@4HA$DECL15")):
+            self.assertEqual(msvc_names.data(clang, internal=True, decorated=True), expected)
+
+    def test_sibling_scopes_of_one_function_stay_distinct(self):
+        outer, inner = self.F.format("1"), self.F.format("BP@")
+        masked = msvc_names.mask_names([inner, outer])
+        self.assertEqual(masked, {outer: "_?x@?1??f@@YAHH@Z@4HA",
+                                  inner: "_?x@?1??f@@YAHH@Z@4HA$DECL2"})
+        # mask alone still folds them: a raw name does not carry its rank
+        self.assertEqual(msvc_names.mask(inner), msvc_names.mask(outer))
+
+    def test_the_same_name_in_two_functions_is_two_families(self):
+        f, g = "_?last@?1??f@@YIHXZ@4JA", "_?last@?M@??g@@YIHXZ@4JA"
+        self.assertEqual(msvc_names.mask_names([f, g]),
+                         {f: "_?last@?1??f@@YIHXZ@4JA", g: "_?last@?1??g@@YIHXZ@4JA"})
+
+    def test_scope_numbers_shifted_by_a_constant_name_the_same_objects(self):
+        # a block added above both statics moves every cl number; the ranks hold
+        retail = [self.F.format("1"), self.F.format("EB@"), self.F.format("FA@")]
+        shifted = [self.F.format("5"), self.F.format("EF@"), self.F.format("FE@")]
+        self.assertEqual([msvc_names.mask_names(retail)[n] for n in retail],
+                         [msvc_names.mask_names(shifted)[n] for n in shifted])
+
+    def test_a_ranked_spelling_survives_masking_and_discrimination(self):
+        ranked = "_?x@?1??f@@YAHH@Z@4HA$DECL2"
+        self.assertEqual(msvc_names.mask(ranked), ranked)
+        self.assertEqual(msvc_names.mask_names([ranked]), {ranked: ranked})
+        self.assertEqual(msvc_names.mask(msvc_names.discriminate(ranked, 0x10, internal=True)),
+                         ranked)
+        self.assertEqual(msvc_names.decl_rank(ranked + "$RVA10"), 2)
+        self.assertEqual(msvc_names.with_rank("_x$S", 3), "_x$DECL3$S")
+        self.assertEqual(msvc_names.with_rank(ranked, 1), "_?x@?1??f@@YAHH@Z@4HA")
+
+    def test_equal_spellings_are_ordered_only_by_definition(self):
+        tie = self.F.format("3")
+        ranks, ambiguous = msvc_names.local_static_ranks(
+            [("a", tie, (1, 4)), ("b", tie, (1, 0)), ("c", self.F.format("M@"), None)])
+        self.assertEqual((ranks, ambiguous), ({"b": 1, "a": 2, "c": 3}, set()))
+        ranks, ambiguous = msvc_names.local_static_ranks([("a", tie, None), ("b", tie, None)])
+        self.assertEqual(ambiguous, {"a", "b"})
+
+    def test_guards_and_other_names_take_no_rank(self):
+        guards = ["_?$S1@?1??f@@YAHH@Z@4EA", "_?$S2@?M@??f@@YAHH@Z@4EA"]
+        ranks, _ambiguous = msvc_names.local_static_ranks((n, n, None) for n in guards)
+        self.assertEqual(ranks, {})
+        self.assertEqual(msvc_names.mask_names(["?g@@3HA"]), {"?g@@3HA": "?g@@3HA"})
+
+    def test_anonymous_namespace_names_are_unchanged(self):
+        name = "?g@?%Z:\\tree\\vendor\\zlib-1.1.3\\inflate.cpp123@@3HA"
+        self.assertEqual(msvc_names.mask_names([name]), {name: msvc_names.mask(name)})
+        local = "_?s@?M@??f@?%Z:\\tree\\include\\hero.h7@@YAXXZ@4HA"
+        self.assertEqual(msvc_names.mask_names([local])[local],
+                         msvc_names.mask(local))
+
+
 if __name__ == '__main__':
     unittest.main()

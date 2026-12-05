@@ -62,6 +62,36 @@ def _error_bodies(tu, path, diagnostics):
     return bad
 
 
+def static_local_ranks(tu, path: Path) -> dict[int, int]:
+    """{source offset: declaration rank} of the function-local statics `path`
+    defines: the rank among the same-named statics of the same function, in
+    declaration order (`msvc_names.DECL_RANK`). Clang's code generator numbers
+    them so (`?1?`, `?2?`); libclang's cursor mangling writes `?1?` for each,
+    so the rank is counted here."""
+    import clang.cindex as cx
+
+    functions = {cx.CursorKind.FUNCTION_DECL, cx.CursorKind.CXX_METHOD,
+                 cx.CursorKind.CONSTRUCTOR, cx.CursorKind.DESTRUCTOR,
+                 cx.CursorKind.CONVERSION_FUNCTION, cx.CursorKind.FUNCTION_TEMPLATE}
+    path = Path(path).resolve()
+    groups: dict[tuple[str, str], list[int]] = {}
+    pending = list(tu.cursor.get_children())
+    while pending:
+        cursor = pending.pop()
+        if not cursor.location.file or Path(cursor.location.file.name).resolve() != path:
+            continue
+        pending.extend(cursor.get_children())
+        if cursor.kind != cx.CursorKind.VAR_DECL or cursor.storage_class != cx.StorageClass.STATIC:
+            continue
+        parent = cursor.semantic_parent
+        if parent is None or parent.kind not in functions:
+            continue
+        groups.setdefault((parent.get_usr(), cursor.spelling), []).append(
+            cursor.location.offset)
+    return {offset: rank for offsets in groups.values()
+            for rank, offset in enumerate(sorted(offsets), 1)}
+
+
 def _declarations(path: Path, profiles, *, bodies=False, reached=None):
     import clang.cindex as cx
 
@@ -79,6 +109,7 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
         return {}, errors
     facts = {}
     source = path.read_bytes()
+    ranks = static_local_ranks(tu, path) if bodies else {}
     pending = list(tu.cursor.get_children())
     while pending:
         cursor = pending.pop()
@@ -121,7 +152,8 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
             name = msvc_names.namespace_static(cursor.spelling)
         else:
             name = msvc_names.data(cursor.mangled_name, decorated=True,
-                                   internal=cursor.linkage != cx.LinkageKind.EXTERNAL)
+                                   internal=cursor.linkage != cx.LinkageKind.EXTERNAL,
+                                   rank=ranks.get(cursor.location.offset))
         if profiles.compiler_for_source(path) == 'msvc5.0':
             name = msvc_names.vc5_data(
                 name, internal=cursor.linkage != cx.LinkageKind.EXTERNAL)

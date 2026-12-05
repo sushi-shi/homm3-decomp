@@ -275,7 +275,7 @@ class SourceNameRewriteControls(unittest.TestCase):
 
     def test_every_source_claim_is_cls_own_spelling(self):
         from homm3.core.coff import Coff
-        from homm3.core.msvc_names import mask
+        from homm3.core.msvc_names import mask, mask_names
         from homm3.model import unmaterialized
         base, claims = self._corpus()
         if not claims:
@@ -287,8 +287,9 @@ class SourceNameRewriteControls(unittest.TestCase):
                 objs[unit] = None
                 continue
             coff = Coff(path)
-            objs[unit] = ({mask(n) for n in coff.code_names()},
-                          {mask(n) for n in coff.all_names()})
+            every = mask_names(coff.all_names())
+            objs[unit] = ({every.get(n) or mask(n) for n in coff.code_names()},
+                          set(every.values()))
         absent = sorted(u for u, v in objs.items() if v is None)
         if absent:
             self.skipTest(f"{len(absent)} unit(s) have no base obj "
@@ -366,9 +367,13 @@ class SourceNameRewriteControls(unittest.TestCase):
         self.assertIn("rewrite rules are incomplete", result.failures[0][1])
 
     def test_masking_never_merges_two_object_symbols(self):
-        """The mask is only sound while it is injective per object."""
+        """The mask is only sound while it is injective per object.
+
+        An object's names are masked together (`mask_names`): the same-named
+        statics of one function differ by cl's scope number alone, and only
+        the object as a whole tells their declaration ranks."""
         from homm3.core.coff import Coff
-        from homm3.core.msvc_names import mask
+        from homm3.core.msvc_names import mask_names
         base, _claims = self._corpus()
         objs = sorted(base.glob("*.obj"))
         if not objs:
@@ -380,8 +385,9 @@ class SourceNameRewriteControls(unittest.TestCase):
             except ValueError:
                 continue
             seen: dict[str, str] = {}
+            masked = mask_names(names)
             for name in sorted(names):
-                other = seen.setdefault(mask(name), name)
+                other = seen.setdefault(masked[name], name)
                 if other != name:
                     collisions.append(f"{path.stem}: {other} / {name}")
         self.assertFalse(collisions,

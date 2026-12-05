@@ -165,12 +165,13 @@ def compiland_private(name: str, candidate: "CandidateObject") -> bool:
     return name in candidate.private or "?%" in name
 
 
-def comparison_spelling(name: str, unit: str) -> str:
+def comparison_spelling(name: str, unit: str, rank: int = 1) -> str:
     """The spelling normalization gives a unit-local name (anonymous scope
-    and local-static scope canonical)."""
+    and local-static scope canonical, a same-named static's declaration
+    `rank` kept: `compare.canonicalize._local_scope_renames`)."""
     from homm3.compare.canonicalize import normalize_anon_ns_name
-    return msvc_names.LOCAL_STATIC_SCOPE.sub(
-        msvc_names.CANONICAL_SCOPE, normalize_anon_ns_name(name, unit))
+    return msvc_names.with_rank(msvc_names.LOCAL_STATIC_SCOPE.sub(
+        msvc_names.CANONICAL_SCOPE, normalize_anon_ns_name(name, unit)), rank)
 
 
 def reviewed_anon_name(name: str, raw: str, unit: str) -> bool:
@@ -201,8 +202,9 @@ def is_placeholder(name: str) -> bool:
 class CandidateObject:
     """Code symbols, bodies and relocations of one compiled object."""
 
-    def __init__(self, payload: bytes, absolute: dict[str, int] | None = None):
-        from homm3.compare.canonicalize import CoffObject
+    def __init__(self, payload: bytes, absolute: dict[str, int] | None = None,
+                 claims: dict[str, int] | None = None):
+        from homm3.compare.canonicalize import CoffObject, _local_static_ranks
         absolute = absolute or {}
         coff = CoffObject(payload)
         self.coff = coff
@@ -225,16 +227,15 @@ class CandidateObject:
                         if s.section > 0 and s.storage_class == STATIC
                         and not s.name.startswith((".", "$"))}
         # Local statics of one function that differ only by cl's scope
-        # number (a macro defining one per expansion): the canonical scope
-        # would merge them, so normalization keeps their own spellings
-        # (`compare.canonicalize._local_scope_renames`) and so do votes.
-        spellings: dict[str, set[str]] = defaultdict(set)
-        for name in self.private:
-            if msvc_names.LOCAL_STATIC_SCOPE.search(name):
-                spellings[msvc_names.LOCAL_STATIC_SCOPE.sub(
-                    msvc_names.CANONICAL_SCOPE, name)].add(name)
-        self.scope_distinct = {name for names in spellings.values()
-                               if len(names) > 1 for name in names}
+        # number (one per macro expansion, or per block): each votes under
+        # its declaration rank, as normalization names it
+        # (`compare.canonicalize._local_scope_renames`, checked against the
+        # unit's model `claims`). One whose rank is unproven keeps its own
+        # spelling there and here.
+        ranks, raw = _local_static_ranks(coff, claims or {})
+        self.local_ranks = {coff.symbols[index].name: rank
+                            for index, rank in ranks.items() if index not in raw}
+        self.scope_distinct = {coff.symbols[index].name for index in raw}
         # VC6's frame-handler thunk (`mov eax, OFFSET FuncInfo; jmp
         # ___CxxFrameHandler`): the local label ending a function's
         # associative `.text$x` section, which its EH prologue pushes.
@@ -284,37 +285,6 @@ class CandidateObject:
                 self.functions[symbol.name] = (bytes(body), relocs)
         for name in duplicate:
             del self.functions[name]
-
-
-def scoped_data_operands(payload: bytes, unit: str, names: set[str],
-                         symbol_names: Path) -> dict[str, set[int]]:
-    """Direct operands in complete matching bodies, keyed by raw local symbol."""
-    import csv
-    from homm3.delink.image import retail
-
-    candidate = CandidateObject(payload)
-    callers = {fn for fn, (_body, relocs) in candidate.functions.items()
-               if any(name in names for _site, _typ, name in relocs)}
-    result = defaultdict(set)
-    if not callers or not symbol_names.is_file():
-        return result
-    img = retail()
-    with symbol_names.open(newline="") as stream:
-        for row in csv.DictReader(line for line in stream if not line.startswith("#")):
-            if (row["unit"] != unit or row["name"] not in callers
-                    or row["kind"] != "func" or row["provenance"] not in
-                    {"src-VA+ir", "src-VA+base", "placement", "src-VA_COMPGEN"}):
-                continue
-            rva, size = int(row["rva"], 0), int(row["size"], 0)
-            lo = bisect.bisect_left(img.reloc_sites, rva)
-            hi = bisect.bisect_left(img.reloc_sites, rva + size)
-            votes, _ = function_votes(Voter(unit, row["name"], rva, size), candidate,
-                                      img.pe.read(rva, size), img.reloc_sites[lo:hi],
-                                      img.image_base)
-            for vote in votes:
-                if vote.raw in names and vote.typ == DIR32 and not vote.addend:
-                    result[vote.raw].add(vote.owner)
-    return result
 
 
 def data_content(candidate: CandidateObject, name: str) -> tuple[bytes, list[int]] | None:
@@ -414,12 +384,14 @@ def _operand_votes(voter: Voter, candidate: CandidateObject, body: bytes, relocs
                 continue
             private = True
         elif unit_local(name):
-            name, private = comparison_spelling(name, voter.unit), True
+            name, private = comparison_spelling(
+                name, voter.unit, candidate.local_ranks.get(name, 1)), True
         elif name in candidate.scope_distinct:
             from homm3.compare.canonicalize import normalize_anon_ns_name
             name, private = normalize_anon_ns_name(name, voter.unit), True
         elif compiland_private(name, candidate):
-            name, private = comparison_spelling(name, voter.unit), True
+            name, private = comparison_spelling(
+                name, voter.unit, candidate.local_ranks.get(name, 1)), True
             if not stable_name(name) and not reviewed_anon_name(name, raw, voter.unit):
                 continue
         elif not stable_name(name):
@@ -905,17 +877,20 @@ class Objects:
     (`name_compgen_bodies`)."""
 
     def __init__(self, base_dir: Path, absolute: dict[str, int],
-                 compgen: Path | None = None):
+                 compgen: Path | None = None,
+                 claims: dict[str, dict[str, int]] | None = None):
         self.base_dir = Path(base_dir)
         self.absolute = absolute
         self.compgen = compgen
+        self.claims = claims or {}
         self.cache: dict[str, CandidateObject | None] = {}
 
     def __call__(self, unit: str) -> CandidateObject | None:
         if unit not in self.cache:
             path = self.base_dir / f"{unit}.obj"
             try:
-                candidate = CandidateObject(path.read_bytes(), self.absolute)
+                candidate = CandidateObject(path.read_bytes(), self.absolute,
+                                            self.claims.get(unit))
             except (OSError, ValueError):
                 candidate = None
             if candidate is not None and self.compgen is not None:
@@ -989,8 +964,12 @@ def data_pairings(claims, sizes: dict[int, int], rows: dict[int, dict],
     voters = voters_from_claims(claims, sizes)
     library = _library()
     compgen = _gen_dir() / "compgen_claims.tsv"
+    unit_claims: dict[str, dict[str, int]] = defaultdict(dict)
+    for claim in claims:
+        if claim.kind == "data" and claim.name:
+            unit_claims[claim.unit][claim.name] = claim.rva
     objects = Objects(base_dir, dict(library.absolute),
-                      compgen if compgen.is_file() else None)
+                      compgen if compgen.is_file() else None, unit_claims)
     votes, withdrawn, admitted = collect(
         voters, objects, lambda rva, size: img.pe.read(rva, size),
         img.reloc_sites, img.image_base)

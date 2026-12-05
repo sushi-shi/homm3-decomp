@@ -269,8 +269,10 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None):
         if any(d.severity >= cidx.Diagnostic.Error for d in tu.diagnostics):
             return unit, {}, diagnostic
 
+    from homm3.retail_labels.data import static_local_ranks
     builder = _Builder(cidx)
     main_real = os.path.realpath(source)
+    ranks = static_local_ranks(tu, source)
     out: dict[str, dict] = {}
     pending = list(tu.cursor.get_children())
     while pending:
@@ -286,7 +288,8 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None):
         if not clang_name:
             continue
         got = msvc_names.data(clang_name, decorated=True,
-                              internal=cur.linkage != cidx.LinkageKind.EXTERNAL)
+                              internal=cur.linkage != cidx.LinkageKind.EXTERNAL,
+                              rank=ranks.get(cur.location.offset))
         node = builder.node_of(cur.type)
         if got in out and out[got]["t"] != node:
             continue                          # conflicting decls: state nothing
@@ -404,6 +407,8 @@ def _header_hash() -> str:
     h = hashlib.sha1()
     h.update(__import__('pathlib').Path(__file__).read_bytes())
     h.update(__import__('pathlib').Path(msvc_names.__file__).read_bytes())
+    from homm3.retail_labels import data as data_labels   # static_local_ranks
+    h.update(__import__('pathlib').Path(data_labels.__file__).read_bytes())
     h.update((REPO / _image_path('config/units.toml')).read_bytes())
     for root in ("src", "include", "vendor", _image_path("build/gen/msvc-include")):
         for p in sorted((REPO / root).rglob("*")):

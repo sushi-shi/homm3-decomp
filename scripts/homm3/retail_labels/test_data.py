@@ -22,6 +22,25 @@ class LocalDataTypesTest(unittest.TestCase):
                 compiler_for_source=lambda _: 'msvc6.0')
             return _uncached_declarations(path, profiles)
 
+    def test_same_named_local_statics_take_their_declaration_ranks(self):
+        # libclang mangles every local static `?1?`; the rank is counted in
+        # declaration order per function and name, unclaimed statics included
+        facts, errors = self.parse('''
+int f(int a) {
+    DATA(0x00401000) static int x = 1;
+    { { static int y = 2; a += y; } DATA(0x00401004) static int y = 3; a += y; }
+    if (a) { DATA(0x00401008) static int x = 4; a += x; }
+    return x;
+}
+int g() { DATA(0x0040100c) static int x = 5; return x; }
+''')
+        self.assertEqual(errors, [])
+        self.assertEqual({rva: facts[rva]['name'] for rva in facts}, {
+            0x1000: '_?x@?1??f@@YAHH@Z@4HA',
+            0x1004: '_?y@?1??f@@YAHH@Z@4HA$DECL2',
+            0x1008: '_?x@?1??f@@YAHH@Z@4HA$DECL2',
+            0x100c: '_?x@?1??g@@YAHXZ@4HA'})
+
     def test_unrelated_body_error_keeps_clean_local_type(self):
         facts, errors = self.parse('''
 void broken() { missing(); }

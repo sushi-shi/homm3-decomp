@@ -11,9 +11,10 @@ DIR32, REL32 = 0x6, 0x14
 BASE = 0x400000
 
 
-def coff(functions, *, externals=(), statics=()):
+def coff(functions, *, externals=(), statics=(), data=()):
     """A minimal i386 COFF: one .text section holding `functions`
-    [(name, body, [(site, symbol name, type)])] back to back."""
+    [(name, body, [(site, symbol name, type)])] back to back; a name in
+    `statics` has STATIC storage, one in `data` is a datum (type 0)."""
     text = b"".join(body for _name, body, _relocs in functions)
     names = [name for name, _b, _r in functions] + [
         name for name in externals if name not in {f[0] for f in functions}]
@@ -42,7 +43,8 @@ def coff(functions, *, externals=(), statics=()):
             strings += encoded + b"\0"
         defined = name in values
         records += field + struct.pack("<IhHBB", values.get(name, 0),
-                                       1 if defined else 0, 0x20,
+                                       1 if defined else 0,
+                                       0 if name in data else 0x20,
                                        3 if name in statics else 2, 0)
     out = bytearray(struct.pack("<HHIIIHH", 0x14C, 1, 0, symtab, 1 + len(names), 0, 0))
     out += b".text\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(text), raw, reloc_at,
@@ -469,26 +471,43 @@ class CompilandPrivateTests(unittest.TestCase):
         self.assertTrue(rp.compiland_private("?g@?%C:\\src\\a.cpp12@@3HA", obj))
         self.assertFalse(rp.compiland_private("_g_x", obj))
 
-    def test_scope_distinct_local_statics_vote_with_their_own_spellings(self):
-        # One macro's statics differ only by cl's scope number: the canonical
-        # scope would merge them, so each votes as spelled (MapEditorText's
-        # apBuffer); a unique local static still votes canonically.
+    def test_same_named_local_statics_vote_by_declaration_rank(self):
+        # One macro's statics differ only by cl's scope number (MapEditorText's
+        # apBuffer): each votes under its declaration rank, the order of its
+        # scope number, as normalization names it; a unique local static
+        # votes canonically.
         first, second = "_?b@?5??f@@YAXXZ@4HA", "_?b@?6??f@@YAXXZ@4HA"
         unique = "_?c@?3??f@@YAXXZ@4HA"
         body = mov_eax(0) + mov_eax(0) + mov_eax(0) + b"\xc3"
         retail = (mov_eax(BASE + 0x5000) + mov_eax(BASE + 0x5008)
                   + mov_eax(BASE + 0x5010) + b"\xc3")
         candidate = rp.CandidateObject(coff(
-            [("_f", body, [(1, first, DIR32), (6, second, DIR32), (11, unique, DIR32)])]
+            [("_f", body, [(1, second, DIR32), (6, first, DIR32), (11, unique, DIR32)])]
             + [(name, b"", []) for name in (first, second, unique)],
-            statics=(first, second, unique)))
-        self.assertEqual(candidate.scope_distinct, {first, second})
+            statics=(first, second, unique), data=(first, second, unique)))
+        self.assertEqual(candidate.scope_distinct, set())
         votes, reason = rp.function_votes(rp.Voter("u", "_f", 0x1000, len(retail)),
                                           candidate, retail, [0x1001, 0x1006, 0x100b], BASE)
         self.assertEqual(reason, "")
         self.assertEqual([(v.symbol, v.owner, v.private) for v in votes],
-                         [(first, 0x5000, True), (second, 0x5008, True),
+                         [("_?b@?1??f@@YAXXZ@4HA$DECL2", 0x5000, True),
+                          ("_?b@?1??f@@YAXXZ@4HA", 0x5008, True),
                           ("_?c@?1??f@@YAXXZ@4HA", 0x5010, True)])
+
+    def test_an_unproven_rank_keeps_its_own_spelling(self):
+        # The model claims ranks 1 and 2 of `b`; the candidate emits only one
+        # (cl folded the other): its rank is unproven, so it votes as spelled.
+        lone = "_?b@?6??f@@YAXXZ@4HA"
+        body = mov_eax(0) + b"\xc3"
+        retail = mov_eax(BASE + 0x5000) + b"\xc3"
+        candidate = rp.CandidateObject(
+            coff([("_f", body, [(1, lone, DIR32)]), (lone, b"", [])],
+                 statics=(lone,), data=(lone,)),
+            claims={"_?b@?1??f@@YAXXZ@4HA": 0x5000, "_?b@?1??f@@YAXXZ@4HA$DECL2": 0x5004})
+        self.assertEqual(candidate.scope_distinct, {lone})
+        votes, _reason = rp.function_votes(rp.Voter("u", "_f", 0x1000, len(retail)),
+                                           candidate, retail, [0x1001], BASE)
+        self.assertEqual([v.symbol for v in votes], [lone])
 
     def test_reviewed_anonymous_static_data_votes(self):
         # An anonymous-namespace class's message map: the reviewed retail

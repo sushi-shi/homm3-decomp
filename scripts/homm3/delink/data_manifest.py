@@ -308,6 +308,27 @@ def _common_owner(base_dir=BASE_DIR):
             if len(emitters[name]) == 1 or all(u in pos for u in emitters[name])}
 
 
+def _object_identity(c, claims: dict[str, int] | None = None):
+    """name -> masked identity for the symbols of one candidate object.
+
+    A same-named function-local static keeps its declaration rank
+    (`canonicalize.local_static_identities`, checked against the unit's
+    `claims`); None where that rank is unproven. A per-name
+    `msvc_names.mask` would fold those statics into one identity."""
+    from homm3.compare.canonicalize import local_static_identities
+    identities = local_static_identities(c.buf, claims)
+    return lambda name: identities[name] if name in identities else msvc_names.mask(name)
+
+
+def _unit_claims(model: Model) -> dict[str, dict[str, int]]:
+    """{unit: {model data name: rva}}, the claims a rank guard checks."""
+    out: dict[str, dict[str, int]] = defaultdict(dict)
+    for b in model.data:
+        if b.channel and b.name and b.unit:
+            out[b.unit][b.name] = b.rva
+    return out
+
+
 def _candidate_member_storage(base_dir=BASE_DIR):
     """{(object, symbol): "data"|"rdata"|"bss"} - the storage cl ACTUALLY gave
     it. The oracle that resolves the .data raw-edge ambiguity and refutes a
@@ -318,6 +339,7 @@ def _candidate_member_storage(base_dir=BASE_DIR):
     sides of the join reduce to the same name."""
     out = {}
     for stem, c in coffx.objects(base_dir):
+        identity = _object_identity(c)
         for sec in c.section_table:
             storage = ORDINARY_STORAGE.get(sec["name"])
             if storage is None and sec["name"] == ".bss":
@@ -325,7 +347,9 @@ def _candidate_member_storage(base_dir=BASE_DIR):
             if storage is None:
                 continue
             for _off, name, _scl in c.section_members(sec["index"]):
-                out[f"{stem}.c", msvc_names.mask(name)] = storage
+                key = identity(name)
+                if key is not None:
+                    out[f"{stem}.c", key] = storage
     return out
 
 
@@ -436,7 +460,9 @@ def paired_code_votes(model: Model, wanted, base_dir=BASE_DIR):
         if b.channel and b.name:
             known.setdefault(msvc_names.mask(b.name), b.rva)
     votes: dict[str, set[int]] = defaultdict(set)
-    for _stem, c in coffx.objects(base_dir):
+    claims = _unit_claims(model)
+    for stem, c in coffx.objects(base_dir):
+        identity = None
         for sec in c.section_table:
             if not sec["characteristics"] & MEM_EXECUTE:
                 continue
@@ -475,7 +501,9 @@ def paired_code_votes(model: Model, wanted, base_dir=BASE_DIR):
                     if wanted(sym):
                         found.append((sym, value))
                         continue
-                    anchor = known.get(msvc_names.mask(sym))
+                    if identity is None:
+                        identity = _object_identity(c, claims.get(stem))
+                    anchor = known.get(identity(sym))
                     if anchor is not None:
                         if value != anchor:
                             corroborated = False
@@ -821,9 +849,11 @@ def paired_data_votes(rows, wanted, base_dir=BASE_DIR):
         if not wanted_rows:
             continue
         where = {}
+        identity = _object_identity(c, {r["name"]: int(r["rva"]) for r in wanted_rows})
         for idx, value, secnum in c.iter_symbols():
-            if secnum > 0:
-                where.setdefault(msvc_names.mask(c.sym_name(idx)), []).append((secnum, value))
+            key = identity(c.sym_name(idx))
+            if secnum > 0 and key is not None:
+                where.setdefault(key, []).append((secnum, value))
         for r in wanted_rows:
             hits = where.get(msvc_names.mask(r["name"]), [])
             if len(hits) != 1:
@@ -1217,7 +1247,9 @@ def fp_pool_rows(model: Model, base_dir=BASE_DIR):
             pins[b.unit].append((b.rva, b.size))
 
     rows, withheld = [], []
+    claims = _unit_claims(model)
     for stem, c in coffx.objects(base_dir):
+        identity = None
         pool = {}                       # member -> (storage, off, payload, size)
         for sec in c.section_table:
             storage = ORDINARY_STORAGE.get(sec["name"])
@@ -1267,7 +1299,9 @@ def fp_pool_rows(model: Model, base_dir=BASE_DIR):
                     if FP_POOL_NAME.fullmatch(sym):
                         found.append((sym, value))
                         continue
-                    anchor = known.get(msvc_names.mask(sym))
+                    if identity is None:
+                        identity = _object_identity(c, claims.get(stem))
+                    anchor = known.get(identity(sym))
                     if anchor is None:      # not ours to check
                         continue
                     addend = struct.unpack("<I", text[site:site + 4])[0]
@@ -1541,12 +1575,15 @@ def ordinary_sections(rows, base_dir=BASE_DIR):
         named = {msvc_names.mask(r.get("member") or r["name"]): r for r in obj_rows}
         scoped = [r for r in obj_rows if "$RVA" in r["name"]]
         scoped_names = {}
+        claims = {r["name"]: r["rva"] for r in obj_rows}
+        identity = _object_identity(c, claims)
         if scoped:
-            from homm3.compare.canonicalize import CoffObject, _source_data_names
+            from homm3.compare.canonicalize import (
+                CoffObject, _local_static_ranks, _source_data_names)
             coff = CoffObject(c.buf)
-            claims = {r["name"]: r["rva"] for r in obj_rows}
             by_name = {r["name"]: r for r in scoped}
-            resolved = _source_data_names(coff, claims, obj[:-2], BUILD / "gen/symbol_names.csv")
+            resolved = _source_data_names(coff, claims, obj[:-2],
+                                          *_local_static_ranks(coff, claims))
             scoped_names = {coff.symbols[index].name: by_name[name]
                             for index, name in resolved.items()}
             for name in by_name:
@@ -1561,7 +1598,7 @@ def ordinary_sections(rows, base_dir=BASE_DIR):
             payload = c.section_payload(sec["index"])[:sec["size"]]
             covered, mine, complete = bytearray(sec["size"]), [], True
             for offset, name, _scl in members:
-                r = scoped_names.get(name) or named.get(msvc_names.mask(name))
+                r = scoped_names.get(name) or named.get(identity(name))
                 if r is None or r["storage"] != storage or "section" in r:
                     complete = False
                     break

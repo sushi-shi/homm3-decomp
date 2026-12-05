@@ -21,8 +21,27 @@ STATIC_ORDINAL = re.compile(r"(?<=.)\$S[0-9]+(?=@|$)")
 #: cl's lexical-scope number in a function-local static's mangled name. MSVC
 #: spells 1..10 as the digits `0`..`9` and larger values in hex as `A..P@`.
 LOCAL_STATIC_SCOPE = re.compile(r"@\?(?:[0-9]|[A-P]+@)\?\?")
+#: the same, capturing the encoded number.
+_SCOPE_NUMBER = re.compile(r"@\?([0-9]|[A-P]+@)\?\?")
 #: the scope spelling both sides agree on - clang's, for the one scope we model.
 CANONICAL_SCOPE = "@?1??"
+#: A function-local static's declaration rank among the same-named statics of
+#: its function, when it is not the first (`?x@?1??f@@YAXXZ@4HA$DECL2`).
+#:
+#: The two compilers number the scope differently (docs/vc6/data-layout.md,
+#: "Function-local static names"): cl writes how many scopes the function has
+#: opened so far, so the number never decreases in declaration order but its
+#: value moves with every block above it, and two statics can even tie; clang
+#: numbers the same-named statics of a function 1, 2, 3 in declaration order.
+#: The rank is the identity both share. The first keeps CANONICAL_SCOPE alone,
+#: so a name without a same-named sibling is spelled as it always was.
+DECL_RANK = re.compile(r"\$DECL([0-9]+)(?=(?:\$S[0-9]*)?(?:\$RVA[0-9a-f]+)?$)")
+#: the suffixes a rank precedes: VC5's file-static `$S<n>` and the model's
+#: `$RVA` discriminator (`discriminate`).
+_RANK_TAIL = re.compile(r"(?:\$S[0-9]*)?(?:\$RVA[0-9a-f]+)?$")
+#: a function-local static's guard byte (`?$S27@?1??f@@...@4EA`): named by
+#: cl's own counter, outside the ranking.
+_GUARD = re.compile(r"_?\?\$S[0-9]*@")
 # VC5 encodes a source-file anonymous namespace as ?%<absolute cpp path><nonce>@.
 # Only a namespace declared in a repository .cpp can be identified from this
 # spelling alone. A header path does NOT identify its instantiating TU.
@@ -104,6 +123,103 @@ def mask(name: str) -> str:
         CANONICAL_SCOPE, STATIC_ORDINAL.sub("$S", anonymous_namespaces(name)))
 
 
+def scope_number(name: str) -> int | None:
+    """The decoded number of the first local-static scope in `name` (its own
+    scope: the function's, for a static of a local class's method), or None.
+    MSVC encodes 1..10 as `0`..`9` and other values as hex digits `A`..`P`
+    closed by `@`."""
+    match = _SCOPE_NUMBER.search(name)
+    if match is None:
+        return None
+    token = match[1]
+    if token.isdigit():
+        return int(token) + 1
+    value = 0
+    for character in token[:-1]:
+        value = value * 16 + ord(character) - ord("A")
+    return value
+
+
+def decl_rank(name: str) -> int:
+    """The declaration rank a canonical spelling carries (1 without one)."""
+    match = DECL_RANK.search(name)
+    return int(match[1]) if match else 1
+
+
+def with_rank(name: str, rank: int) -> str:
+    """`name` carrying declaration rank `rank`, ahead of any `$S`/`$RVA` tail;
+    rank 1 is the bare spelling."""
+    name = DECL_RANK.sub("", name)
+    if rank <= 1:
+        return name
+    tail = _RANK_TAIL.search(name)
+    return f"{name[:tail.start()]}$DECL{rank}{name[tail.start():]}"
+
+
+def rankable(name: str) -> bool:
+    """A raw function-local static (or local-class member) spelling that has
+    no declaration rank yet. Guard bytes stay outside: cl's `$S` counter names
+    them and the guard machinery binds them by body."""
+    return (LOCAL_STATIC_SCOPE.search(name) is not None
+            and DECL_RANK.search(name) is None and "$RVA" not in name
+            and not _GUARD.match(name))
+
+
+def local_static_ranks(entries) -> tuple[dict, set]:
+    """Declaration ranks of one object's function-local statics.
+
+    `entries` holds `(key, raw name, tie order)` for the object's symbols;
+    the tie order is the definition order of statics whose names are equal
+    (VC6 lays `.data`/`.rdata` out in definition order), or None where the
+    object does not record it (`.bss`, an undefined symbol). Names that `mask`
+    folds together form one function's family; ordered by cl's scope number,
+    which never decreases in declaration order, the n-th member has rank n.
+    Returns ({key: rank}, keys whose rank a tie left undecided). A name that
+    is not `rankable` takes no rank.
+    """
+    families: dict[str, list] = {}
+    for key, name, order in entries:
+        if rankable(name):
+            families.setdefault(mask(name), []).append((scope_number(name), name, order, key))
+    ranks, ambiguous = {}, set()
+    for members in families.values():
+        if len(members) == 1:
+            ranks[members[0][3]] = 1
+            continue
+        groups: dict[int, list] = {}
+        for member in members:
+            groups.setdefault(member[0], []).append(member)
+        rank = 0
+        for number in sorted(groups):
+            tied = groups[number]
+            if len(tied) > 1 and len({name for _n, name, _o, _k in tied}) == len(tied):
+                # distinct spellings at one scope number differ by cl's `$S`
+                # counter alone, which counts in definition order
+                tied.sort(key=lambda m: ([int(n) for n in re.findall(r"\$S([0-9]+)", m[1])],
+                                         m[1]))
+            elif len(tied) > 1:
+                if any(order is None for _n, _name, order, _k in tied):
+                    ambiguous.update(key for _n, _name, _o, key in tied)
+                tied.sort(key=lambda m: (m[2] is None, m[2] if m[2] is not None else 0))
+            for member in tied:
+                rank += 1
+                ranks[member[3]] = rank
+    return ranks, ambiguous
+
+
+def mask_names(names) -> dict[str, str]:
+    """{name: masked identity} for the names ONE object defines.
+
+    `mask` alone folds the same-named statics of one function together
+    (the scope number is all that tells them apart, and its value is cl's);
+    here each keeps its declaration rank (`with_rank`). Equal raw spellings
+    are one name, so a set cannot hold a tie (`local_static_ranks`)."""
+    names = set(names)
+    ranks, _ambiguous = local_static_ranks((name, name, None) for name in names)
+    return {name: with_rank(mask(name), ranks[name]) if name in ranks else mask(name)
+            for name in names}
+
+
 def func(name: str, *, decorated: bool = False) -> str:
     """cl 5.0's spelling for a clang-proposed FUNCTION name."""
     out = ARRAY_STORAGE.sub(r"@@\1P", name)
@@ -119,13 +235,24 @@ def func(name: str, *, decorated: bool = False) -> str:
 REFERENCE_DATA = re.compile(r"^(\?[^@].*?@@[0-3]A[A-D].*)[B-D]$")
 
 
-def data(name: str, *, internal: bool, decorated: bool = False) -> str:
-    """VC6 DATA spelling from a Clang declaration; linkage needs no wrapper."""
+def data(name: str, *, internal: bool, decorated: bool = False,
+         rank: int | None = None) -> str:
+    """VC6 DATA spelling from a Clang declaration; linkage needs no wrapper.
+
+    A function-local static carries its declaration `rank` (DECL_RANK):
+    given, or else read from clang's scope number. Clang's code generator
+    writes the rank there; libclang's cursor mangling writes `?1?` for every
+    static, so a cursor's caller counts it
+    (`retail_labels.data.static_local_ranks`)."""
     out = name if decorated else decorate(name)
     out = REFERENCE_DATA.sub(r"\1A", out)
     if internal and out.startswith("?") and LOCAL_STATIC_SCOPE.search(out):
         out = "_" + out
-    return mask(out)
+    if rank is None:
+        # clang's emitted scope number is the declaration rank plus one
+        number = scope_number(out)
+        rank = number - 1 if number else 1
+    return with_rank(mask(out), rank) if LOCAL_STATIC_SCOPE.search(out) else mask(out)
 
 
 def vc5_data(name: str, *, internal: bool) -> str:

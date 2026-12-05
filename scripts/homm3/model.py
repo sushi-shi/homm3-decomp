@@ -404,6 +404,12 @@ def data_spelling(name: str, unit: str) -> str:
     import re
     if "?A0x" not in name and not msvc_names_scope(name) and not re.search(r"@3AB.*A$", name):
         return name
+    from homm3.core import msvc_names
+    rank = msvc_names.decl_rank(name)
+    if rank > 1:
+        # a same-named static's declaration rank is the model's own; the
+        # bridge compares the rest of the spelling
+        return msvc_names.with_rank(data_spelling(msvc_names.with_rank(name, 1), unit), rank)
     if unit not in _EMITTED:
         from homm3.core.coff import Coff
         path = BUILD / "objdiff/base" / f"{unit}.obj"
@@ -416,7 +422,6 @@ def data_spelling(name: str, unit: str) -> str:
         return name
     # Keep the join spelling of a local-static scope (`mask`); only the
     # anonymous-namespace identity comes from the emitted name.
-    from homm3.core import msvc_names
     return normalize_anon_ns_name(
         msvc_names.LOCAL_STATIC_SCOPE.sub(msvc_names.CANONICAL_SCOPE, bridged), unit)
 

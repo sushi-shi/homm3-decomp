@@ -1753,8 +1753,6 @@ def _canonicalize_side(side: str, obj: Path, context=None) -> bool:
     stamp_inputs.update(canon.anon_ns_stamp_inputs())
     if DATA_MANIFEST.is_file():
         stamp_inputs['data_manifest'] = DATA_MANIFEST
-        if SYMBOL_NAMES.is_file():
-            stamp_inputs['symbol_names'] = SYMBOL_NAMES
     if COMPGEN_MANIFEST.is_file():
         stamp_inputs["compgen_manifest"] = COMPGEN_MANIFEST
     if (out.exists() and sidecar.is_file()
@@ -1769,8 +1767,7 @@ def _canonicalize_side(side: str, obj: Path, context=None) -> bool:
                    if DATA_MANIFEST.is_file() else ())
     data_names = data_names_for_unit(unit)
     result = canon.canonicalize_coff(obj.read_bytes(), claims, data_claims,
-                                     compgen_accounted=accounted, unit=unit, data_names=data_names,
-                                     symbol_names=SYMBOL_NAMES)
+                                     compgen_accounted=accounted, unit=unit, data_names=data_names)
     out.write_bytes(result.data)
     sidecar.write_bytes(canon.sidecar_bytes(result.rows))
     write_stamp(out, stamp_inputs, context=context)

@@ -66,6 +66,39 @@ after a three-byte array it skips two bytes; a 5-byte struct skips four
 bytes from some starts and none from others. The tooling does not derive a
 bound from them.
 
+## Function-local static names
+
+Measured on scratch units (VC6 SP3, `/O2 /Gr /GX`) against clang 21
+(`--target=i386-pc-windows-msvc`), 2026-12-05:
+
+- cl's scope number (`?x@?N??f@@...`) is a running count of the scopes the
+  function has opened so far, not an identity of the static's own scope. It
+  never decreases in declaration order, but its value moves with every block
+  above the declaration. Two statics can tie: in
+  `{ { static int y = 2; } static int y = 3; }` no scope opens between the
+  two declarations, and cl gives both objects the same decorated name
+  (`_?y@?3??f@@YIHH@Z@4HA` twice in one symbol table; likewise a nested
+  block's `z` and the function-scope `z` declared after it). `.data` holds
+  the tied pair in definition order; in `.bss` their order comes from the
+  names (see Order above), so the object alone does not tell them apart.
+- clang's code generator numbers the same-named statics of a function 1, 2,
+  3 in declaration order, whatever their scopes, encoded as rank + 1 (`?1?`
+  .. `?9?`, `?L@` for the tenth, `?BA@` for the fifteenth). libclang's
+  cursor mangling does not: it writes `?1?` for every one.
+- cl folds a static it never has to store (a `static int y = 3;` that is
+  only read): it emits no symbol, while clang still counts it.
+
+So the declaration rank among a function's same-named statics is the
+identity the two share. `homm3.core.msvc_names` spells rank 1 with the
+canonical `?1??` alone and rank k as `?1??...$DECLk`
+(`msvc_names.DECL_RANK`): the labels count it on clang's AST
+(`retail_labels.data.static_local_ranks`, passed to `msvc_names.data`),
+`mask_names` and `compare.canonicalize` take it from the order of cl's
+numbers in one object. The comparison binds a claimed family by rank only when the
+candidate emits exactly as many members as the model claims and the
+claimed ranks are 1..n. Otherwise, and for a tie outside `.data`/`.rdata`,
+the candidate's statics keep their own spellings (a `kept-raw` sidecar row).
+
 ## Sections and contributions
 
 Game objects emit `.data` and `.bss` sections aligned to 4, or to 8 when

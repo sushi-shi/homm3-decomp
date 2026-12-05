@@ -61,69 +61,120 @@ class AnonymousNamespacePathsTest(unittest.TestCase):
         header = initializer(r"Z:\tmp\a\include\creaturetype.h123")
         self.assertEqual(canon.normalize_anon_ns_name(header, "creaturetype"), header)
 
-    def test_local_static_scope_is_canonical_unless_ambiguous(self):
-        one = "_?x@?8??f@@YAXXZ@4HA"
-        other = "_?x@?M@??f@@YAXXZ@4HA"
-        payload = canon._rewrite_names(canon.CoffObject(_base()), {0: one})
-        after = canon.CoffObject(canon.canonicalize_coff(payload).data)
-        self.assertEqual(after.symbols[0].name, "_?x@?1??f@@YAXXZ@4HA")
-        payload = canon._rewrite_names(canon.CoffObject(_base()), {0: one, 1: other})
-        after = canon.CoffObject(canon.canonicalize_coff(payload).data)
-        self.assertEqual((after.symbols[0].name, after.symbols[1].name), (one, other))
-
-    def test_repeated_scopes_bind_only_between_agreeing_data_anchors(self):
+    @staticmethod
+    def statics(names, section=".data", values=None, storage=3):
+        """One data section defining `names` (4 bytes each, STATIC)."""
         import struct
-        from homm3.core.msvc_names import mask
-        first = "_?count@?8??f@@YAXXZ@4HA"
-        second = "_?count@?M@??f@@YAXXZ@4HA"
-        names = ("before", first, second, "after")
-        payload = bytearray(_coff((FixtureSection(".rdata", bytes(16), ()),), tuple(
-            _symbol("x" + str(i), 4*i, 1, 0, 3) for i in range(4))))
-        struct.pack_into("<I", payload, 56, canon.INITIALIZED_DATA)
-        payload = canon._rewrite_names(canon.CoffObject(bytes(payload)), dict(enumerate(names)))
-        claims = {"before": 0x1000, mask(first) + "$RVA1004": 0x1004,
-                  mask(second) + "$RVA1008": 0x1008, "after": 0x100c}
+        values = values or [4 * i for i in range(len(names))]
+        payload = bytearray(_coff((FixtureSection(section, bytes(4 * len(names)), ()),), tuple(
+            _symbol("x" + str(i), value, 1, 0, storage) for i, value in enumerate(values))))
+        struct.pack_into("<I", payload, 56, canon.UNINITIALIZED_DATA if section == ".bss"
+                         else canon.INITIALIZED_DATA)
+        return canon._rewrite_names(canon.CoffObject(bytes(payload)), dict(enumerate(names)))
+
+    @staticmethod
+    def names(payload):
+        return [s.name for s in canon.CoffObject(payload).symbols.values()]
+
+    def test_local_static_scope_is_canonical(self):
+        payload = self.statics(["_?x@?8??f@@YAXXZ@4HA"])
+        self.assertEqual(self.names(canon.canonicalize_coff(payload).data),
+                         ["_?x@?1??f@@YAXXZ@4HA"])
+
+    def test_same_named_statics_take_their_declaration_ranks(self):
+        # cl's scope number counts the scopes the function opened so far: it
+        # orders the statics, its value is cl's. Sibling blocks' statics of
+        # one function take ranks 1, 2 (the model's `$DECL2`), whatever the
+        # numbers and wherever the layout puts them; another function's
+        # same-named static is its own family.
+        names = ["_?x@?M@??f@@YAXXZ@4HA", "_?x@?8??f@@YAXXZ@4HA", "_?x@?BC@??g@@YAXXZ@4HA"]
+        normalized = canon.canonicalize_coff(self.statics(names)).data
+        self.assertEqual(self.names(normalized), [
+            "_?x@?1??f@@YAXXZ@4HA$DECL2", "_?x@?1??f@@YAXXZ@4HA", "_?x@?1??g@@YAXXZ@4HA"])
+        self.assertEqual(canon.canonicalize_coff(normalized).data, normalized)
+        # the same source compiled with every scope number moved by a block
+        # above them names the same objects
+        shifted = ["_?x@?P@??f@@YAXXZ@4HA", "_?x@?BA@??f@@YAXXZ@4HA",
+                   "_?x@?BF@??g@@YAXXZ@4HA"]
+        self.assertEqual(self.names(canon.canonicalize_coff(self.statics(
+            shifted, values=[4, 0, 8])).data), [
+            "_?x@?1??f@@YAXXZ@4HA", "_?x@?1??f@@YAXXZ@4HA$DECL2", "_?x@?1??g@@YAXXZ@4HA"])
+
+    def test_claimed_ranks_bind_their_model_names(self):
+        from homm3.core.msvc_names import discriminate
+        first, second = "_?count@?1??f@@YAXXZ@4HA", "_?count@?M@??f@@YAXXZ@4HA"
+        payload = self.statics([second, first])
+        claims = {"_?count@?1??f@@YAXXZ@4HA": 0x1000,
+                  "_?count@?1??f@@YAXXZ@4HA$DECL2": 0x1004}
         normalized = canon.canonicalize_coff(payload, data_names=claims).data
-        self.assertEqual([s.name for s in canon.CoffObject(normalized).symbols.values()],
-                         list(claims))
-        self.assertEqual(canon.canonicalize_coff(normalized, data_names=claims).data,
-                         normalized)
-        for neighbors in ({"after": 0x1010}, {"before": 0x1004}):
-            with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
-                canon.canonicalize_coff(payload, data_names={**claims, **neighbors})
-        del claims["before"]
-        with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
-            canon.canonicalize_coff(payload, data_names=claims)
+        self.assertEqual(self.names(normalized),
+                         ["_?count@?1??f@@YAXXZ@4HA$DECL2", "_?count@?1??f@@YAXXZ@4HA"])
+        # an object the model named (the delinked target) passes unchanged
+        again = canon.canonicalize_coff(normalized, data_names=claims)
+        self.assertEqual(again.data, normalized)
+        self.assertNotIn("kept-raw", "".join(row.proof for row in again.rows))
+        # a name several units define takes the model's `$RVA` on its rank
+        spelled = {discriminate(name, rva, internal=True): rva for name, rva in claims.items()}
+        self.assertEqual(self.names(canon.canonicalize_coff(payload, data_names=spelled).data),
+                         list(spelled)[::-1])
 
-    def test_direct_operand_identifies_sibling_at_section_edge(self):
-        import struct
-        from homm3.core.msvc_names import mask
+    def test_an_unproven_rank_stays_raw_and_visible(self):
+        # cl folds a static it never has to store: the candidate lacks the
+        # model's rank 1, so its one emitted static must not take rank 1 and
+        # pair with the other retail object.
+        lone = "_?count@?M@??f@@YAXXZ@4HA"
+        claims = {"_?count@?1??f@@YAXXZ@4HA": 0x1000,
+                  "_?count@?1??f@@YAXXZ@4HA$DECL2": 0x1004}
+        for model in (claims, {"_?count@?1??f@@YAXXZ@4HA$DECL2": 0x1004}):
+            result = canon.canonicalize_coff(self.statics([lone]), data_names=model)
+            self.assertEqual(self.names(result.data), [lone])
+            self.assertIn("kept-raw: candidate emits 1, model claims ranks",
+                          "".join(row.proof for row in result.rows))
+        # an unclaimed family ranks freely; a claimed singleton binds as before
+        self.assertEqual(self.names(canon.canonicalize_coff(
+            self.statics([lone]), data_names={"_?count@?1??f@@YAXXZ@4HA": 0x1000}).data),
+            ["_?count@?1??f@@YAXXZ@4HA"])
+
+    def test_a_tie_is_ordered_by_definition_only_in_initialized_data(self):
+        # `{ {static int y;} static int y; }`: cl spells both `?3?`. .data
+        # holds them in definition order; .bss in an order of their names.
+        tie = "_?y@?3??f@@YAXXZ@4HA"
+        normalized = canon.canonicalize_coff(self.statics([tie, tie], values=[4, 0])).data
+        self.assertEqual(self.names(normalized), ["_?y@?1??f@@YAXXZ@4HA$DECL2",
+                                                  "_?y@?1??f@@YAXXZ@4HA"])
+        result = canon.canonicalize_coff(self.statics([tie, tie], section=".bss"))
+        self.assertEqual(self.names(result.data), [tie, tie])
+        self.assertIn("kept-raw: tied", "".join(row.proof for row in result.rows))
+
+    def test_copies_of_one_external_static_are_one_object(self):
+        # A delinked target holds one copy of an inline function's static per
+        # retail COMDAT: equal external names are one object, not a tie.
+        copy = "?_Psave@?1??use_facet@std@@YAABVfacet@1@XZ@4PBV21@B"
+        result = canon.canonicalize_coff(self.statics([copy, copy, copy], storage=2),
+                                         data_names={copy: 0x1000})
+        self.assertEqual(self.names(result.data), [copy, copy, copy])
+        self.assertNotIn("kept-raw", "".join(row.proof for row in result.rows))
+
+    def test_ordinary_sections_place_ranked_statics(self):
         from homm3.delink.data_manifest import ordinary_sections
+        outer, inner = "_?hover@?1??f@@YAXXZ@4HA", "_?hover@?M@??f@@YAXXZ@4HA"
+        payload = self.statics([outer, inner])
+        claims = {"_?hover@?1??f@@YAXXZ@4HA": 0x1000,
+                  "_?hover@?1??f@@YAXXZ@4HA$DECL2": 0x1004}
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "unit.obj").write_bytes(payload)
+            rows = [dict(name=name, rva=rva, size=4, storage="data", object="unit.c")
+                    for name, rva in claims.items()]
+            ordinary_sections(rows, Path(tmp))
+        self.assertEqual([r["section_offset"] for r in rows], [0, 4])
 
-        outer = "_?hover@?1??f@@YAXXZ@4HA"
-        inner = "_?hover@?M@??f@@YAXXZ@4HA"
-        payload = bytearray(_coff((FixtureSection(".data", bytes(8), ()),), (
-            _symbol("first", 0, 1, 0, 3), _symbol("second", 4, 1, 0, 3))))
-        struct.pack_into("<I", payload, 56, canon.INITIALIZED_DATA)
-        payload = canon._rewrite_names(canon.CoffObject(bytes(payload)), {0: outer, 1: inner})
-        claims = {mask(outer) + "$RVA1000": 0x1000, mask(inner) + "$RVA1004": 0x1004}
-        with patch("homm3.delink.reloc_pairing.scoped_data_operands",
-                   return_value={inner: {0x1004}}):
-            normalized = canon.canonicalize_coff(payload, data_names=claims, unit="unit",
-                                                 symbol_names=Path("symbols.csv")).data
-            self.assertEqual([s.name for s in canon.CoffObject(normalized).symbols.values()],
-                             list(claims))
-            with tempfile.TemporaryDirectory() as tmp:
-                (Path(tmp) / "unit.obj").write_bytes(payload)
-                rows = [dict(name=name, rva=rva, size=4, storage="data", object="unit.c")
-                        for name, rva in claims.items()]
-                ordinary_sections(rows, Path(tmp))
-            self.assertEqual([r["section_offset"] for r in rows], [0, 4])
-        for votes in ({}, {inner: {0x1000}}, {inner: {0x1000, 0x1004}}):
-            with patch("homm3.delink.reloc_pairing.scoped_data_operands", return_value=votes):
-                with self.assertRaisesRegex(ValueError, "ambiguous local data identity"):
-                    canon.canonicalize_coff(payload, data_names=claims, unit="unit",
-                                            symbol_names=Path("symbols.csv"))
+    def test_a_pre_rank_model_is_refused_with_its_remedy(self):
+        from homm3.core.msvc_names import mask
+        first, second = "_?count@?8??f@@YAXXZ@4HA", "_?count@?M@??f@@YAXXZ@4HA"
+        claims = {mask(first) + "$RVA1004": 0x1004, mask(second) + "$RVA1008": 0x1008}
+        with self.assertRaisesRegex(ValueError, "homm3 delink --unit unit"):
+            canon.canonicalize_coff(self.statics([first, second]), data_names=claims,
+                                    unit="unit")
 
     def test_repeated_scopes_in_catchable_type_names_are_all_normalized(self):
         scope = r"Z:\checkout\forcefeedback.h123"
