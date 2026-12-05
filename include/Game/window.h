@@ -79,11 +79,13 @@ public:
         SAVEBACK = 2,
         DROP_SHADOW = 0x10
     };
-    // The m_status bits: Dreamcast CodeView's heroWindow::TStatus (NO_STATUS
-    // 0, VISIBLE 1, CORRUPT 2). Only VISIBLE is declared: another enumerator
-    // moves adventuremapwindow, singleselectionwindow and sacrifice_window.
+    // The m_status bits: Dreamcast CodeView's heroWindow::TStatus; the
+    // constructor and the widget teardown reset to NO_STATUS, Open/Close
+    // test and assign VISIBLE.
     enum TStatus {
-        VISIBLE = 1
+        NO_STATUS = 0,
+        VISIBLE = 1,
+        CORRUPT = 2
     };
 
     // The widget-id range a whole-window draw or broadcast covers:

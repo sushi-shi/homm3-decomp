@@ -203,3 +203,13 @@ Each is a precise target for whoever finds the declarations the original had:
 * `rmg.cpp` (game) ahead of `writeMapHeader`'s literals: +1..2, +14..16, +37..47 or -9..-8
   (keeping `generate` exact).
 * `Campaign.cpp` (h3ccmped) ahead of `importText`: +2..4, +22..26 or -25..-23.
+
+Lane EL (2026-12-05) saw the game rows above move with header enumerators
+alone: `campaignbrief.h`'s nine `ECompleteDifficultyId` members moved
+`army::do_attack`, `hero::GiveArtifact`, `create_artifact_widgets` and
+`CEnterNameEdit`'s handlers; `window.h`'s two `TStatus` members moved the
+same family before them and none after them (rows in
+[link layout](../reference/link-layout.md#count-sensitive-functions)).
+Counted with handle order §2 (an enumerator is one handle), nine handles
+ahead in `campaignbrief.h` and two in `window.h` are points on the k axis of
+those units; the measured windows above predate both.

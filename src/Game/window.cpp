@@ -61,7 +61,7 @@ heroWindow::heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned
     width = winWidth;
     height = winHeight;
     type = winType;
-    status = 0;
+    status = NO_STATUS;
     headWidget = tailWidget = NULL;
     background = NULL;
     focusId = -1;
@@ -129,7 +129,7 @@ void heroWindow::Close(unsigned char update)
         RemoveWidget(current);
         current = prev;
     }
-    status = 0;
+    status = NO_STATUS;
 }
 
 // Shares the return-zero body. Mac retains this body;
