@@ -48,6 +48,23 @@ class ShapeTest(unittest.TestCase):
         self.assertEqual(nt.rewrite("bool*", p("bool *"), p("unsigned char const *"), True),
                          "const bool*")
 
+    def test_lowered_bool(self):
+        p = nt.parse_spelling
+        functions = {"f": [{"params": [p("unsigned char"), p("unsigned char")],
+                            "return": p("unsigned char"), "variadic": False,
+                            "source": "dreamcast-cv"}]}
+        natives = [{"kind": "function", "source": "dreamcast", "name": "f",
+                    "params": ["bool", "unsigned char"], "return": "bool"}]
+        nt.lowered_bool(functions, natives)
+        sig = functions["f"][0]
+        self.assertEqual([s["base"] for s in sig["params"]], ["bool", "unsigned char"])
+        self.assertEqual(sig["return"]["kind"], "bool")
+        # another arity is another overload
+        other = {"f": [{"params": [p("unsigned char")], "return": None,
+                        "variadic": False, "source": "dreamcast-cv"}]}
+        nt.lowered_bool(other, natives)
+        self.assertEqual(other["f"][0]["params"][0]["base"], "unsigned char")
+
 
 if __name__ == "__main__":
     unittest.main()

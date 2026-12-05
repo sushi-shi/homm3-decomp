@@ -69,7 +69,7 @@ import sys
 from homm3.cleanliness import bool_literals as bl
 
 VERSION = 1
-NATIVE_VERSION = 2
+NATIVE_VERSION = 3
 CACHE = "build/native-types"
 KINDS = ("integer", "float", "const", "indirection", "pointee", "record", "category")
 FIXABLE = ("integer", "float", "const")
@@ -400,6 +400,35 @@ def _data_aliases(root: Path) -> dict:
     return out
 
 
+def lowered_bool(functions: dict, natives: list) -> None:
+    """Retype CodeView `unsigned char` positions to `bool` where a Dreamcast
+    decorated name of the same function and arity has `_N` there (in place)."""
+    publics = defaultdict(list)
+    for row in natives:
+        if row["kind"] == "function" and row["source"] == "dreamcast":
+            publics[row["name"]].append(row)
+
+    def is_bool(text):
+        shape = parse_spelling(text) if text else None
+        return bool(shape) and shape["base"] == "bool" and not shape["ind"]
+
+    def lowered(shape):
+        return bool(shape) and shape["base"] == "unsigned char" and not shape["ind"]
+
+    for name, signatures in functions.items():
+        for sig in signatures:
+            if sig.get("source") != "dreamcast-cv":
+                continue
+            for row in publics.get(name, ()):
+                if len(row["params"]) != len(sig["params"]):
+                    continue
+                for i, text in enumerate(row["params"]):
+                    if lowered(sig["params"][i]) and is_bool(text):
+                        sig["params"][i] = dict(sig["params"][i], base="bool", kind="bool")
+                if lowered(sig["return"]) and is_bool(row.get("return")):
+                    sig["return"] = dict(sig["return"], base="bool", kind="bool")
+
+
 def _native_build(root: Path) -> dict:
     from homm3.core import inputs
     from homm3.core.nb11_types import Types
@@ -461,6 +490,9 @@ def _native_build(root: Path) -> dict:
                 procedure = procedures.get((module, owner))
                 if procedure is not None and "<" not in procedure.name:
                     locals_[procedure.name].setdefault(row["name"], shape)
+    # Dreamcast's CodeView lowers `bool` to T_UCHAR (0x20); its decorated
+    # names keep `_N`. A position whose public symbol says bool is bool.
+    lowered_bool(functions, bl.natives(root))
     # Decorated names: signatures of public functions without a CodeView type.
     for row in bl.natives(root):
         name = row["name"]
