@@ -196,6 +196,153 @@ void __stdcall freeimage(imgdes* image)
     }
 }
 
+// The view functions have no retail body (dropped by /OPT:REF, like the
+// initializer). They stand between freeimage and the palette upload, as in
+// repfiles98 (0x415a08..0x415db5); the period DLLs keep them in this module
+// in every version.
+// repfiles98 0x415a08: draws the image from (x, y) at (left, top) of the
+// window's client area, through its DDB when it has one, after realizing
+// its palette.
+static int __stdcall victorDrawImage(HWND window, HDC dc, HPALETTE* palette, int x, int y,
+                                     imgdes* image, int left, int top)
+{
+    RECT client;
+    HPALETTE previous, memoryPrevious;
+    int status = victowinpal(image, palette);
+    if (!status && *palette) {
+        previous = SelectPalette(dc, *palette, FALSE);
+        RealizePalette(dc);
+    }
+    GetClientRect(window, &client);
+    int rows = client.bottom - top;
+    int imageRows = image->bmh->biHeight - y;
+    if (imageRows < rows)
+        rows = imageRows;
+    int columns = client.right - left;
+    if (image->bmh->biWidth - x < columns)
+        columns = image->bmh->biWidth - x;
+    if (!image->hBitmap) {
+        int offset = image->bmh->biBitCount * x / 8 + (imageRows - rows) * image->buffwidth;
+        int firstBit;
+        if (image->bmh->biBitCount == victorMonochrome)
+            firstBit = x & 7;
+        else
+            firstBit = 0;
+        LONG height = image->bmh->biHeight;
+        DWORD size = image->bmh->biSizeImage;
+        image->bmh->biHeight = rows;
+        image->bmh->biSizeImage = image->buffwidth * rows;
+        SetDIBitsToDevice(dc, left, top, columns, rows, firstBit, 0, 0, rows,
+                          image->ibuff + offset, reinterpret_cast<BITMAPINFO*>(image->bmh),
+                          DIB_RGB_COLORS);
+        image->bmh->biHeight = height;
+        image->bmh->biSizeImage = size;
+    } else {
+        HDC memory = CreateCompatibleDC(dc);
+        if (!memory) {
+            status = -14;
+        } else {
+            if (*palette)
+                memoryPrevious = SelectPalette(memory, *palette, FALSE);
+            HGDIOBJ bitmap = SelectObject(memory, image->hBitmap);
+            if (!BitBlt(dc, left, top, columns, rows, memory, x, y, SRCCOPY))
+                status = -14;
+            if (*palette)
+                SelectPalette(memory, memoryPrevious, FALSE);
+            SelectObject(memory, bitmap);
+            DeleteDC(memory);
+        }
+    }
+    if (*palette)
+        SelectPalette(dc, previous, FALSE);
+    return status;
+}
+
+// repfiles98 0x415bc4: the visible part of the image reduced to an 8-bit
+// copy the display can show: an optimized palette, or a dither or error
+// diffusion to the stock colours.
+static int __stdcall victorReduceForDisplay(HWND window, int x, int y, int left, int top,
+                                            int displayBits, imgdes* image,
+                                            imgdes* reduced, int reduction)
+{
+    imgdes area;
+    RECT client;
+    int status;
+    copyimgdes(image, &area);
+    GetClientRect(window, &client);
+    area.stx = x;
+    area.sty = y;
+    area.endx = client.right - left + area.stx - 1;
+    if (area.endx >= static_cast<unsigned int>(area.bmh->biWidth))
+        area.endx = area.bmh->biWidth - 1;
+    int columns = area.endx - area.stx + 1;
+    area.endy = client.bottom - top + area.sty - 1;
+    if (area.endy >= static_cast<unsigned int>(area.bmh->biHeight))
+        area.endy = area.bmh->biHeight - 1;
+    status = allocimage(reduced, columns, area.endy - area.sty + 1, victorIndexedColor);
+    if (!status) {
+        if (!reduction && displayBits >= 8)
+            status = convertrgbtopalex(256, &area, reduced, 2);
+        else
+            status = (reduction == 2 ? colorscatter : colordither)(&area, reduced,
+                                                                    displayBits >= 8);
+        if (status)
+            freeimage(reduced);
+    }
+    return status;
+}
+
+// repfiles98 0x415ca4
+int __stdcall viewimage(HWND window, HDC dc, HPALETTE* palette, int x, int y, imgdes* image)
+{
+    return victorDrawImage(window, dc, palette, x, y, image, 0, 0);
+}
+
+// repfiles98 0x415cc8: viewimage with a client offset; a true-colour image
+// on an 8-bit display, or a palette image of more than 16 colours on a
+// 16-colour one, is reduced first.
+int __stdcall viewimageex(HWND window, HDC dc, HPALETTE* palette, int x, int y,
+                          imgdes* image, int left, int top, int reduction)
+{
+    imgdes reduced;
+    int status = 0;
+    int isReduced = 0;
+    int displayBits = GetDeviceCaps(dc, BITSPIXEL);
+    int sourceX, targetX, sourceY, targetY;
+    if (x - left < 0) {
+        sourceX = 0;
+        targetX = left - x;
+    } else {
+        sourceX = x - left;
+        targetX = 0;
+    }
+    if (y - top < 0) {
+        sourceY = 0;
+        targetY = top - y;
+    } else {
+        sourceY = y - top;
+        targetY = 0;
+    }
+    WORD bits = image->bmh->biBitCount;
+    if ((bits == victorTrueColor && displayBits == 8)
+        || (displayBits <= 4 && bits >= 8 && (image->colors < 1 || image->colors > 16))) {
+        status = victorReduceForDisplay(window, sourceX, sourceY, targetX, targetY,
+                                        displayBits, image, &reduced, reduction);
+        isReduced = 1;
+        sourceX = 0;
+        sourceY = 0;
+    }
+    if (!status) {
+        if (isReduced)
+            image = &reduced;
+        status = victorDrawImage(window, dc, palette, sourceX, sourceY, image, targetX,
+                                 targetY);
+    }
+    if (isReduced)
+        freeimage(&reduced);
+    return status;
+}
+
 // loadpcx calls this after filling an indexed palette. The optional DIB
 // receives the same RGBQUAD rows through the recovered callback ABI. The DC
 // stubs contain no implementation of this Windows-only operation. Only a

@@ -397,6 +397,51 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
 
+[[unit]]
+unit = "victor_convert"
+library = "victor"
+module = "victor"
+source = "vendor/victor-4.12/victor_convert.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_mediancut"
+library = "victor"
+module = "victor"
+source = "vendor/victor-4.12/victor_mediancut.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_colorreduce"
+library = "victor"
+module = "victor"
+source = "vendor/victor-4.12/victor_colorreduce.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_palette"
+library = "victor"
+module = "victor"
+source = "vendor/victor-4.12/victor_palette.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_palconv"
+library = "victor"
+module = "victor"
+source = "vendor/victor-4.12/victor_palconv.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
 # The Libraries archive (one compile, linked into both editors)
 [[unit]]
 unit = "resourcemanager"

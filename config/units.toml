@@ -1126,3 +1126,48 @@ source = "vendor/victor-4.12/victor_resize.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 compare = false
+
+[[unit]]
+unit = "victor_convert"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_convert.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_mediancut"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_mediancut.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_colorreduce"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_colorreduce.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_palette"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_palette.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
+[[unit]]
+unit = "victor_palconv"
+module = "victor"
+library = "victor"
+source = "vendor/victor-4.12/victor_palconv.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false

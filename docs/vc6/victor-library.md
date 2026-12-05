@@ -407,7 +407,8 @@ The order, by section:
 | `victor_tiff` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
 | `victor_tga` (lock 6) | 0x6046e0 | | 0x68d740 signature, pointer, "Victor Image" | 0x6ab100 |
 | `victor_bmp` (lock 7) | 0x604700 | | | 0x6ab140 |
-| `victor_bits` | 0x604720 | 0x644120 masks, colour tables | 0x68d768 8 B, low-bit masks | |
+| `victor_bits` | 0x604720 | 0x644120 masks | 0x68d768 8 B, low-bit masks | |
+| `victor_palette` (pulled after the bits, through the colour-reduction member) | | 0x644130 colour tables | | |
 
 The PCX kernels are the one place the candidate's code order still
 differs (retail: kernels, lock cleanups, bits; candidate: lock cleanups,
@@ -434,12 +435,11 @@ tables while its code is the last of the library: the colour tables come
 from a member pulled after it.
 
 Inferred choices (each listed in docs/reference/link-layout.md): the
-colour tables and the 8-byte stretch in the bits member (the original
-member that held them was pulled by dropped code, after the bits); the 40-
-and 232-byte stretches in the TIFF member (they share its records' PackBits
-code). The lock of each member and the print member's 64 + 120 bytes were
-inferred too until the period DLLs fixed them (see "The cleanup table and
-the lock members" below; lane VR2 moved them).
+8-byte stretch in the bits member; the 40- and 232-byte stretches in the
+TIFF member (they share its records' PackBits code). The lock of each
+member, the print member's 64 + 120 bytes and the colour tables' member
+were inferred too until the period DLLs fixed them (see "The cleanup table
+and the lock members" below; lane VR2 moved them).
 
 Retail's Rich header counts 69 objects without `@comp.id`, 21 of them
 Victor's (lane E's census): this layout has 14 members, the other seven
@@ -701,3 +701,51 @@ to 130. The game's new `data` findings are 4-byte vtable slots and two
 1-byte temporaries in game objects (forcefeedback, sacrifice_window,
 seerhut): fold-survivor choices that move with the COMDAT count, like
 `code-order`, not Victor bytes.
+
+### Lane VR2: the view functions and the colour cascade
+
+The allocation member's view functions (repfiles98 0x415a08..0x415db5:
+the drawing worker 0x415a08, the display reduction 0x415bc4, `viewimage`
+0x415ca4, `viewimageex` 0x415cc8) stand between `freeimage` and the
+palette upload, as in every period DLL. They pull five members, none
+with a retail body:
+
+- `victor_palconv`: `victowinpal` 0x4152f0, `wintovicpal` 0x415398.
+  `usetable` (0x4152d4) stands directly ahead of them in the 1995-97
+  builds but apart from them in `dv95_124`, and its worker (0x413fa4)
+  would pull a member of its own; it is not reconstructed.
+- `victor_convert`: `convertrgbtopal` 0x407d98, `convertrgbtopalex`
+  0x407db0, `convertpaltorgb` 0x407e68 and the palette-image operation
+  wrapper 0x408028.
+- `victor_mediancut`: the optimized palette 0x403360 and its helpers
+  0x4035e4, 0x4036d0, 0x4037ac, 0x4037fc, 0x403848.
+- `victor_colorreduce`: `colordither` 0x401a94, the palette expansion
+  0x401d0c (`matchcolorimageex` calls it too), the two ordered-dither row
+  kernels 0x401d64 and 0x401df8, `colorscatter` 0x401e54 and its row
+  kernel 0x402090.
+- `victor_palette`: `defaultpalette` 0x416038 and `rainbowpalette`
+  0x4160b4, with the colour tables. repfiles98's `.data` order puts the
+  tables (its 0x41edb8..0x41f0d8, the same 800 bytes as retail's
+  0x644130..0x644450) in the object between `Victorversion` and
+  `wtaverage`, the one holding these two functions. The colour-reduction
+  member names the tables and the two functions, so LINK pulls this member
+  after the bits member, which is retail's `.rdata` order. This replaces
+  the inferred placement of the tables in `victor_bits`.
+
+`victor_colormatch` (lock 2) gains the colour-matching module (0x402248..
+0x403018: `matchcolorimage`, `matchcolorimageex`, the row matcher, the
+octree and sorted-palette searches and their builders). `victor_bits`
+gains the set-bit-range helper 0x406198, which reads the bits member's
+low-bit masks (repfiles98 keeps the masks with the bits module's data).
+0x416198, behind `rainbowpalette`, is `wtaverage`'s row kernel (it reads
+`wtaverage`'s weights), not the palette module's.
+
+Rich `@comp.id 0/0` now matches retail in all three images (69, 80, 80):
+the view cascade adds exactly the five members retail's count lacked.
+Relinks after it: game `rich` 24 to 12, `imports` 233 to 169, `data` 18 to
+14, `code-order` 224 to 222; h3maped `rich` 13 to 4, `imports` 315 to 147,
+`data` 18, `code-order` 501 to 480; h3ccmped `rich` 15 to 6, `imports` 332
+to 247, `data` 0, `code-order` 130 to 119. Rich `1/0` (import objects) is
+now short of retail by 10, 2 and 3: the editors are no longer over in any
+DLL, and the GDI32 surplus measured by the import-run model does not show
+in the link.

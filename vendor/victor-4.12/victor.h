@@ -93,6 +93,31 @@ struct VictorScaleMap {
     int m_enlarge;
 };
 void __stdcall victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength);
+void __stdcall zeroimgdes(imgdes* image);
+int __stdcall allocDIB(imgdes* image, int width, int height, int bitsPerPixel);
+void __stdcall copyimgdes(imgdes* source, imgdes* destination);
+void __stdcall setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
+                            unsigned int endx, unsigned int endy);
+int __stdcall victowinpal(imgdes* image, HPALETTE* palette);
+int __stdcall convertrgbtopalex(int colors, imgdes* source, imgdes* destination, int mode);
+int __stdcall convertpaltorgb(imgdes* source, imgdes* destination);
+int __stdcall matchcolorimageex(imgdes* source, imgdes* destination, int mode);
+int __stdcall victorBuildOptimizedPalette(imgdes* source, imgdes* destination,
+                                          unsigned int colors);
+int __stdcall colordither(imgdes* source, imgdes* destination, int mode);
+int __stdcall colorscatter(imgdes* source, imgdes* destination, int mode);
+void __stdcall victorExpandPalette(unsigned char* pixels, int count, const RGBQUAD* palette);
+int __stdcall defaultpalette(imgdes* image);
+int __stdcall rainbowpalette(imgdes* image);
+// The palette member's colour tables (docs/vc6/victor-library.md).
+extern const unsigned char g_victorRgbToVgaIndex[8];
+extern const unsigned char g_victorColorCubeIndices[216];
+extern const unsigned char g_victorOrderedDither[64];
+extern const unsigned char g_victorDivide51[256];
+extern const unsigned char g_victorModulo51[256];
+// An operation on 24-bit images, called with zero to three extra arguments
+// and then its source and destination.
+typedef int (__stdcall* VictorImageOperation)();
 void __stdcall victorSetupDiffusion(int stride, int step);
 void __stdcall victorDitherRow(unsigned char* destination, const unsigned char* source,
                                unsigned int width, int y, const unsigned char* matrix);
