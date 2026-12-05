@@ -437,7 +437,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
         h = GetHeight() - y;
 
     if (w && h) {
-        unsigned long shiftMask =
+        unsigned int shiftMask =
             ((Bitmap16Bit::red_mask >> 1) & Bitmap16Bit::red_mask)
             | ((Bitmap16Bit::green_mask >> 1) & Bitmap16Bit::green_mask)
             | ((Bitmap16Bit::blue_mask >> 1) & Bitmap16Bit::blue_mask);
