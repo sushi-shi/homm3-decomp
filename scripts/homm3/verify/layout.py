@@ -21,10 +21,14 @@ a resolved leaf.
     recursion cap are opaque - sized where possible, never adjudicated.
 
 NAMES. The join key is cl 5.0's own spelling, derived from clang's mangled
-name by `core.msvc_names` (the same rewrite extraction applies), because that
-is what the Model binds an rva to - cl 5.0 spells a file-scope static
-`_kScrollRate$S<n>` where clang says `kScrollRate`, and the volatile CodeView
-ordinal is dropped on both sides.
+name by `retail_labels.data.label_name` (the DATA labels' own rewrite),
+because that is what the Model binds an rva to - cl 5.0 spells a file-scope
+static `_kScrollRate$S<n>` where clang says `kScrollRate`, and the volatile
+CodeView ordinal is dropped on both sides.
+
+BODIES. A function body clang rejects (a VC6-only construct) withholds its
+own statics only, as the DATA labels' `error_bodies` does; an error outside
+every body (header, signature, file scope) withholds every local layout.
 
 CACHING. Incremental, keyed on two fingerprints: a hash over every header
 (a header edit relays to every TU) and each unit's own source file. Editing
@@ -126,11 +130,20 @@ class Layout:
         # layout harvest keeps Clang's spelling, including anonymous types
         # in local statics. Use the model's unique, module-checked bridge;
         # erasing namespace hashes would also join unrelated declarations.
-        from homm3.model import data_spelling
-        wanted = mask(name)
-        matches = [var for key, var in vars_.items()
-                   if mask(data_spelling(key, unit)) == wanted]
+        matches = self._bridged(unit).get(mask(name), [])
         return matches[0] if len(matches) == 1 else None
+
+    def _bridged(self, unit: str) -> dict[str, list[dict]]:
+        """{masked emitted spelling: [declarations]} of `unit`, built once."""
+        from homm3.core.msvc_names import mask
+        from homm3.model import data_spelling
+        bridged = self.__dict__.setdefault("_bridge", {})
+        if unit not in bridged:
+            index: dict[str, list[dict]] = {}
+            for key, var in self.vars_of(unit).items():
+                index.setdefault(mask(data_spelling(key, unit)), []).append(var)
+            bridged[unit] = index
+        return bridged[unit]
 
     def var_node(self, unit: str, name: str) -> dict | None:
         v = self.var(unit, name)
@@ -240,36 +253,53 @@ class Layout:
 # --------------------------------------------------------------------------- #
 def _worker(job):
     """(unit, {obj symbol: {'t': inline node, 'sz': n, 'clang': name}}, err)."""
-    unit, source, flags = job
+    unit, source, flags, compiler = job
     try:
-        return _harvest_unit(unit, source, flags)
+        return _harvest_unit(unit, source, flags, compiler)
     except Exception as exc:                            # noqa: BLE001
         return unit, {}, f"{unit}: {type(exc).__name__}: {exc}"
 
 
-def _harvest_unit(unit: str, source: str, flags: list[str] | None):
+def _harvest_unit(unit: str, source: str, flags: list[str] | None,
+                  compiler: str = "msvc6.0"):
+    from pathlib import Path
+
     import clang.cindex as cidx
 
-    from homm3.core import msvc_names
+    from homm3.retail_labels.data import (error_bodies, in_bodies, label_name,
+                                          static_local_ranks)
 
     args = flags
     if args is None:
         return unit, {}, f"{unit}: no compdb entry for {source}"
+    # Every error is attributed (see `error_bodies`): one past clang's
+    # default limit of 20 would leave its body looking clean.
+    args = [*args, "-ferror-limit=0"]
     try:
         tu = cidx.Index.create().parse(source, args=args)
     except cidx.LibclangError as exc:
         return unit, {}, f"{unit}: libclang: {exc}"
     diagnostic = None
-    if any(d.severity >= cidx.Diagnostic.Error for d in tu.diagnostics):
-        first = next(d for d in tu.diagnostics
-                     if d.severity >= cidx.Diagnostic.Error)
-        diagnostic = f'{unit}: local layouts unavailable: {first}'
-        tu = cidx.Index.create().parse(source, args=args,
-                    options=cidx.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
-        if any(d.severity >= cidx.Diagnostic.Error for d in tu.diagnostics):
-            return unit, {}, diagnostic
+    bad_bodies = ()
+    errors = [d for d in tu.diagnostics if d.severity >= cidx.Diagnostic.Error]
+    if errors:
+        # A VC6-only construct clang rejects ("call to 'min' is ambiguous")
+        # spoils its own body, not the TU: the statics of every clean body
+        # and of file scope keep their layouts, as the DATA labels do.
+        bad_bodies = error_bodies(tu, Path(source).resolve(), errors)
+        if bad_bodies:
+            first = next(d for d in errors if d.location.file
+                         and Path(d.location.file.name).resolve() == Path(source).resolve())
+            diagnostic = (f'{unit}: {len(bad_bodies)} function body(ies) '
+                          f'without local layouts: {first}')
+        elif bad_bodies is None:
+            diagnostic = f'{unit}: local layouts unavailable: {errors[0]}'
+            bad_bodies = ()
+            tu = cidx.Index.create().parse(source, args=args,
+                        options=cidx.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+            if any(d.severity >= cidx.Diagnostic.Error for d in tu.diagnostics):
+                return unit, {}, diagnostic
 
-    from homm3.retail_labels.data import static_local_ranks
     builder = _Builder(cidx)
     main_real = os.path.realpath(source)
     ranks = static_local_ranks(tu, source)
@@ -284,12 +314,12 @@ def _harvest_unit(unit: str, source: str, flags: list[str] | None):
             continue
         if os.path.realpath(cur.location.file.name) != main_real:
             continue
+        if in_bodies(cur.location.offset, bad_bodies):
+            continue
         clang_name = cur.mangled_name
         if not clang_name:
             continue
-        got = msvc_names.data(clang_name, decorated=True,
-                              internal=cur.linkage != cidx.LinkageKind.EXTERNAL,
-                              rank=ranks.get(cur.location.offset))
+        got = label_name(cur, ranks, compiler)
         node = builder.node_of(cur.type)
         if got in out and out[got]["t"] != node:
             continue                          # conflicting decls: state nothing
@@ -467,11 +497,13 @@ def harvest(rebuild: bool = False, jobs: int | None = None,
         if old is not None and old.get("fp") == fp and not rebuild:
             out_units[u["unit"]] = old
             continue
-        todo.append((u["unit"], src, profiles.for_source(__import__("pathlib").Path(src))))
+        path = __import__("pathlib").Path(src)
+        todo.append((u["unit"], src, profiles.for_source(path),
+                     profiles.compiler_for_source(path)))
 
     problems: list[str] = [u['error'] for u in out_units.values() if u.get('error')]
     if todo:
-        fps = {unit: _tu_fingerprint(src) for unit, src, _flags in todo}
+        fps = {unit: _tu_fingerprint(src) for unit, src, _flags, _compiler in todo}
         jobs_ = jobs or min(os.cpu_count() or 4, 16)
         with cf.ProcessPoolExecutor(max_workers=jobs_) as pool:
             for unit, vars_, err in pool.map(_worker, todo, chunksize=1):

@@ -203,6 +203,52 @@ class LayoutOracleControls(unittest.TestCase):
                 if b.channel == "src" and not lay.var(b.unit, b.name)]
         self.assertEqual(miss[:5], [])
 
+class LayoutHarvestControls(unittest.TestCase):
+    """A body clang rejects spoils its own statics, never the whole TU."""
+
+    FLAGS = ["-x", "c++", "-std=c++98", "--target=i686-pc-windows-msvc",
+             "-fms-extensions", "-fms-compatibility"]
+
+    def harvest(self, source):
+        from homm3.verify.layout import _harvest_unit
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "probe.cpp"
+            path.write_text(source)
+            unit, vars_, err = _harvest_unit("probe", str(path), self.FLAGS)
+        self.assertEqual(unit, "probe")
+        return vars_, err
+
+    def test_a_clean_body_keeps_its_local_static_beside_an_erroring_one(self):
+        vars_, err = self.harvest('''
+void broken() { static int lost = 1; missing(); }
+int clean() { static short kept[3] = { 1, 2, 3 }; return kept[0]; }
+int g_file = 4;
+''')
+        self.assertIn("1 function body(ies) without local layouts", err)
+        self.assertEqual(vars_["_?kept@?1??clean@@YAHXZ@4PAFA"]["sz"], 6)
+        self.assertIn("?g_file@@3HA", vars_)
+        self.assertFalse([name for name in vars_ if "lost" in name])
+
+    def test_errors_past_the_default_limit_are_still_attributed(self):
+        # clang stops reporting after 20 errors unless told otherwise; an
+        # unreported error would leave its body (and its statics) "clean"
+        broken = "".join(f"void broken{i}() {{ missing{i}(); }}\n" for i in range(25))
+        vars_, _err = self.harvest(broken + '''
+void late() { static int lost = 1; missing_late(); }
+int clean() { static int kept = 2; return kept; }
+''')
+        self.assertIn("_?kept@?1??clean@@YAHXZ@4HA", vars_)
+        self.assertFalse([name for name in vars_ if "lost" in name])
+
+    def test_a_file_scope_error_still_withholds_every_local(self):
+        vars_, err = self.harvest('''
+Unknown g_bad;
+int clean() { static int kept = 2; return kept; }
+int g_file = 4;
+''')
+        self.assertIn("local layouts unavailable", err)
+        self.assertEqual(vars_, {})
+
 class DataCoverageControls(unittest.TestCase):
     def _row(self, **kw):
         row = {"rva": 0x1000, "length": 16, "section": ".data",

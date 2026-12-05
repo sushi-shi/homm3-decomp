@@ -17,12 +17,17 @@ from homm3.core import msvc_names
 from homm3.core.images import path as _image_path
 
 
-def _error_bodies(tu, path, diagnostics):
+def error_bodies(tu, path, diagnostics):
     """Locate errors wholly inside source function bodies, or reject the TU.
 
-    Header, signature and file-scope errors can invalidate types everywhere.
-    An error inside an unrelated body does not invalidate a clean function's
-    explicit local array type. Never recover declarations from that bad body.
+    Returns the (start, end) source offsets of every body of `path` holding
+    one of `diagnostics` (the TU's errors), or None when some error lies
+    outside every body: header, signature and file-scope errors can
+    invalidate types everywhere. An error inside an unrelated body does not
+    invalidate a clean function's explicit local array type. Never recover
+    declarations from that bad body (`in_bodies`). Shared by the DATA label
+    extraction and the layout harvest (`verify.layout`); parse with
+    `-ferror-limit=0`, or errors past the limit go unattributed.
     """
     import clang.cindex as cx
 
@@ -60,6 +65,30 @@ def _error_bodies(tu, path, diagnostics):
             return None
         bad.update(owners)
     return bad
+
+
+def in_bodies(offset: int, bodies) -> bool:
+    """Whether source `offset` lies inside one of `error_bodies`' bodies."""
+    return any(start <= offset < end for start, end in bodies or ())
+
+
+def label_name(cursor, ranks: dict[int, int], compiler: str) -> str:
+    """cl's own spelling of the object a source VAR_DECL defines: the DATA
+    label, and the key the layout harvest (`verify.layout`) files it under.
+    `ranks` is `static_local_ranks` of its TU, `compiler` its unit's."""
+    import clang.cindex as cx
+
+    internal = cursor.linkage != cx.LinkageKind.EXTERNAL
+    parent = cursor.semantic_parent
+    if (cursor.canonical.storage_class == cx.StorageClass.STATIC
+            and parent is not None and parent.kind == cx.CursorKind.NAMESPACE):
+        name = msvc_names.namespace_static(cursor.spelling)
+    else:
+        name = msvc_names.data(cursor.mangled_name, decorated=True, internal=internal,
+                               rank=ranks.get(cursor.location.offset))
+    if compiler == 'msvc5.0':
+        name = msvc_names.vc5_data(name, internal=internal)
+    return name
 
 
 def static_local_ranks(tu, path: Path) -> dict[int, int]:
@@ -104,7 +133,7 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
         reached.update(inclusion.include.name for inclusion in tu.get_includes())
     diagnostics = [d for d in tu.diagnostics if d.severity >= cx.Diagnostic.Error]
     errors = [str(d) for d in diagnostics]
-    bad_bodies = _error_bodies(tu, path, diagnostics) if bodies else None
+    bad_bodies = error_bodies(tu, path, diagnostics) if bodies else None
     if errors and (not bodies or bad_bodies is None):
         return {}, errors
     facts = {}
@@ -118,7 +147,7 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
         pending.extend(cursor.get_children())
         if cursor.kind != cx.CursorKind.VAR_DECL or not cursor.location.file:
             continue
-        if any(start <= cursor.location.offset < end for start, end in bad_bodies or ()):
+        if in_bodies(cursor.location.offset, bad_bodies):
             continue
         annotations = [child.spelling for child in cursor.get_children()
                        if child.kind == cx.CursorKind.ANNOTATE_ATTR]
@@ -146,24 +175,15 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
         if size < 0 or not cursor.mangled_name:
             errors.append(f'{cursor.location}: DATA declaration has no complete type/name')
             continue
-        parent = cursor.semantic_parent
-        if (cursor.canonical.storage_class == cx.StorageClass.STATIC
-                and parent is not None and parent.kind == cx.CursorKind.NAMESPACE):
-            name = msvc_names.namespace_static(cursor.spelling)
-        else:
-            name = msvc_names.data(cursor.mangled_name, decorated=True,
-                                   internal=cursor.linkage != cx.LinkageKind.EXTERNAL,
-                                   rank=ranks.get(cursor.location.offset))
-        if profiles.compiler_for_source(path) == 'msvc5.0':
-            name = msvc_names.vc5_data(
-                name, internal=cursor.linkage != cx.LinkageKind.EXTERNAL)
+        internal = cursor.linkage != cx.LinkageKind.EXTERNAL
+        name = label_name(cursor, ranks, profiles.compiler_for_source(path))
         # A source annotation can redeclare an object whose actual definition
         # is in an included header. That is a definition in this TU, unlike
         # a bare extern whose storage lives in an unauthored compiland.
         definition = cursor.get_definition()
         fact = dict(name=name, size=size, type=cursor.type.spelling,
                     defined=definition is not None and definition.is_definition(),
-                    internal=cursor.linkage != cx.LinkageKind.EXTERNAL,
+                    internal=internal,
                     source=f'{path.relative_to(profiles.project.root)}:{cursor.location.line}')
         for address in addresses:
             prior = facts.get(address)
