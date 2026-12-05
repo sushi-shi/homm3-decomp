@@ -115,20 +115,20 @@ enum EArmySpellCancelType {
 // Dreamcast's field list names this type in army's unconditional private
 // attack_wall overload.
 struct type_ballistics_traits {
-    signed char chance_to_hit_main_building;
-    signed char chance_to_hit_tower;
-    signed char chance_to_hit_drawbridge;
-    signed char chance_to_hit_wall;
+    char chance_to_hit_main_building;
+    char chance_to_hit_tower;
+    char chance_to_hit_drawbridge;
+    char chance_to_hit_wall;
     // Shots per bombardment: AttackWall reads it as the trip count of
     // the loop that calls attack_wall.
-    signed char shots;                // +0x4
+    char shots;                // +0x4
     // The cumulative rolls that decide how many levels one hit
     // takes off: attack_wall subtracts [0] and then [1] from a single
     // Random(1, 100) and stops at the first non-positive remainder, so
     // the answer is 0, 1 or 2. The ballist.txt parser independently
     // proves THREE source entries at +5..+7; only the first two need be
     // subtracted because falling through both already selects level 2.
-    signed char chance_to_inflict_damage[3];       // +0x5
+    char chance_to_inflict_damage[3];       // +0x5
 };
 SIZE(type_ballistics_traits, 8);
 
@@ -473,7 +473,7 @@ public:
     // +0xf4, index 228 -> +0xf8, sMonFrameInfo 252 -> +0x110), so DC
     // 248 lands here. range_attack (0x440160) clears it as its first
     // statement and nothing located reads it.
-    char* yModify;                 // +0x10c
+    signed char* yModify;                 // +0x10c
     // sMonFrameInfo.iMissileOffset (DC SMonFrameInfo@0, short[6] -
     // monframeinfo.h carries the record), the three launch-point pairs
     // for the ranged poses ur/r/dr. Byte-proven by attack_wall
@@ -534,7 +534,7 @@ public:
     // (0x436c60) refuses to cast now when any other still-able stack
     // on our side outranks the target's own value here. Name pending a
     // writer.
-    int expected_move_order;                // +0x190
+    long expected_move_order;                // +0x190
     // DC army.numSpellInfluences (members.csv army@384, which is retail
     // +0x194 on the flat +0x14 shift this class carries from
     // hitByCreature 220/+0xf0 onward).
@@ -600,6 +600,9 @@ public:
     // Curse. Proven by that body alone - the amounts row is offset
     // from the rounds row by one slot against the morale/luck pair
     // below, so no array relation is asserted here.
+    // Dreamcast types both long; get_average_damage's cppMax(int, int) still
+    // reads curseFactor as int (a long makes the deduction ambiguous): review
+    // together with that helper call.
     int blessFactor;              // +0x458
     int curseFactor;              // +0x45c
     // DC army.antiMagicSpellLevel (members.csv army@1084, the slot
@@ -999,7 +1002,7 @@ private:
     // spellings. consider_attack keeps the best enemy, its value and the
     // attack DISTANCE in hexes; getAITargetTime divides that distance by
     // the stack's speed to get turns.
-    int AI_expected_damage;               // +0x534
+    long AI_expected_damage;               // +0x534
     // Dreamcast records the target as const army*.
     const army* AI_target;                // +0x538
     long AI_target_value;                 // +0x53c
