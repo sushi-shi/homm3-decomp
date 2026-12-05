@@ -627,11 +627,12 @@ MAC_ADDRESS(0x069734, 0x424)
 LOC(161, 96)
 bool InitializeCampaignMapTraitsTable()
 {
-    DATA_COMPGEN_GUARD(0x00694df8, campaignNamesGuard, campaignNames)
+    // Dreamcast's local static of this name (TAutoArrayPtr<char> pAutoTextBuf).
+    DATA_COMPGEN_GUARD(0x00694df8, campaignNamesGuard, pAutoTextBuf)
 
-    VA_COMPGEN(0x0045e1f0, 0x16, STATIC_DTOR, campaignNames)
+    VA_COMPGEN(0x0045e1f0, 0x16, STATIC_DTOR, pAutoTextBuf)
     DATA(0x00694e00)
-    static TAutoArrayPtr<char> campaignNames;
+    static TAutoArrayPtr<char> pAutoTextBuf;
 
     TResourcePtr<TTextResource> textResource(
         ResourceManager::GetText(
@@ -663,11 +664,11 @@ bool InitializeCampaignMapTraitsTable()
         }
     }
 
-    campaignNames = TAutoArrayPtr<char>(new char[strSize]);
-    if (!campaignNames.get())
+    pAutoTextBuf = TAutoArrayPtr<char>(new char[strSize]);
+    if (!pAutoTextBuf.get())
         return false;
 
-    char* destination = campaignNames.get();
+    char* destination = pAutoTextBuf.get();
     textLine = 1;
     for (campaign = 0; campaign < 21; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0) {

@@ -372,23 +372,25 @@ static void InitializeCreatureTypeTraits(int id,
     assert(resource.size() >= 24);
     TCreatureTypeTraits& traits = g_creatureTypeTraitsStorage[id];
 
+    // The three string owners carry Dreamcast's local-static names
+    // (aNameAutoStrs, aPluralAutoStrs, special_ability_strings).
     DATA_COMPGEN_GUARD(0x00696640, creatureTypeStringsGuard,
-                       creatureTypeNames)
-    VA_COMPGEN(0x0047b800, 0x17, STATIC_DTOR, creatureTypeNames)
+                       aNameAutoStrs)
+    VA_COMPGEN(0x0047b800, 0x17, STATIC_DTOR, aNameAutoStrs)
     DATA(0x006963e8)
-    static TAutoStrPtr creatureTypeNames[150];
+    static TAutoStrPtr aNameAutoStrs[150];
 
-    creatureTypeNames[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(creatureTypeNames[id].get(), resource[0]);
-    traits.m_name = creatureTypeNames[id].get();
+    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(aNameAutoStrs[id].get(), resource[0]);
+    traits.m_name = aNameAutoStrs[id].get();
 
-    VA_COMPGEN(0x0047b7e0, 0x17, STATIC_DTOR, creatureTypePluralNames)
+    VA_COMPGEN(0x0047b7e0, 0x17, STATIC_DTOR, aPluralAutoStrs)
     DATA(0x00696644)
-    static TAutoStrPtr creatureTypePluralNames[150];
+    static TAutoStrPtr aPluralAutoStrs[150];
 
-    creatureTypePluralNames[id].set(new char[strlen(resource[1]) + 1]);
-    strcpy(creatureTypePluralNames[id].get(), resource[1]);
-    traits.m_plural_name = creatureTypePluralNames[id].get();
+    aPluralAutoStrs[id].set(new char[strlen(resource[1]) + 1]);
+    strcpy(aPluralAutoStrs[id].get(), resource[1]);
+    traits.m_plural_name = aPluralAutoStrs[id].get();
 
     traits.cost[0] = atoi(resource[2]);
     traits.cost[1] = atoi(resource[3]);
@@ -412,11 +414,11 @@ static void InitializeCreatureTypeTraits(int id,
     traits.wanderingLow = atoi(resource[21]);
     traits.wanderingHigh = atoi(resource[22]);
 
-    VA_COMPGEN(0x0047b7c0, 0x17, STATIC_DTOR, creatureTypeAbilities)
+    VA_COMPGEN(0x0047b7c0, 0x17, STATIC_DTOR, special_ability_strings)
     DATA(0x00696190)
-    static TAutoStrPtr creatureTypeAbilities[150];
+    static TAutoStrPtr special_ability_strings[150];
 
-    creatureTypeAbilities[id].set(new char[strlen(resource[23]) + 1]);
-    strcpy(creatureTypeAbilities[id].get(), resource[23]);
-    traits.special_ability = creatureTypeAbilities[id].get();
+    special_ability_strings[id].set(new char[strlen(resource[23]) + 1]);
+    strcpy(special_ability_strings[id].get(), resource[23]);
+    traits.special_ability = special_ability_strings[id].get();
 }

@@ -196,20 +196,22 @@ static void InitializeSpellTraits(
     assert(resource.size() >= 33);
     TSpellTraits& traits = g_spellTraitsImp[id];
 
-    DATA_COMPGEN_GUARD(0x006a3650, spellStringsGuard, spellNames)
+    // The three string owners carry Dreamcast's local-static names
+    // (aNameAutoStrs, aAbbNameAutoStrs, aDescAutoStrs in InitializeSpellTraits).
+    DATA_COMPGEN_GUARD(0x006a3650, spellStringsGuard, aNameAutoStrs)
     DATA(0x006a350c)
-    static TAutoStrPtr spellNames[kNumSpellsAndCreatureEffects];
+    static TAutoStrPtr aNameAutoStrs[kNumSpellsAndCreatureEffects];
 
-    spellNames[id].set(new char[strlen(resource[0]) + 1]);
-    strcpy(spellNames[id].get(), resource[0]);
-    traits.m_name = spellNames[id].get();
+    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(aNameAutoStrs[id].get(), resource[0]);
+    traits.m_name = aNameAutoStrs[id].get();
 
     DATA(0x006a3654)
-    static TAutoStrPtr abbreviatedSpellNames[kNumSpellsAndCreatureEffects];
+    static TAutoStrPtr aAbbNameAutoStrs[kNumSpellsAndCreatureEffects];
 
-    abbreviatedSpellNames[id].set(new char[strlen(resource[1]) + 1]);
-    strcpy(abbreviatedSpellNames[id].get(), resource[1]);
-    traits.m_abbreviated_name = abbreviatedSpellNames[id].get();
+    aAbbNameAutoStrs[id].set(new char[strlen(resource[1]) + 1]);
+    strcpy(aAbbNameAutoStrs[id].get(), resource[1]);
+    traits.m_abbreviated_name = aAbbNameAutoStrs[id].get();
 
     traits.m_level = atoi(resource[2]);
     traits.m_school = const_invalid_school;
@@ -251,19 +253,19 @@ static void InitializeSpellTraits(
     }
 
     DATA(0x006a3798)
-    static TAutoStrPtr spellDescriptions[kNumSpellsAndCreatureEffects][4];
+    static TAutoStrPtr aDescAutoStrs[kNumSpellsAndCreatureEffects][4];
     assert(column == SPELL_TRAITS_COLUMN_DESCRIPTION);
     for (i = 0; i < 4; ++i) {
-        spellDescriptions[id][i].set(
+        aDescAutoStrs[id][i].set(
             new char[strlen(resource[column]) + 1]);
-        strcpy(spellDescriptions[id][i].get(), resource[column]);
-        traits.m_description[i] = spellDescriptions[id][i].get();
+        strcpy(aDescAutoStrs[id][i].get(), resource[column]);
+        traits.m_description[i] = aDescAutoStrs[id][i].get();
         ++column;
     }
 }
 
-VA_COMPGEN(0x0059e4b0, 0x17, STATIC_DTOR, spellDescriptions)
+VA_COMPGEN(0x0059e4b0, 0x17, STATIC_DTOR, aDescAutoStrs)
 
-VA_COMPGEN(0x0059e4d0, 0x14, STATIC_DTOR, abbreviatedSpellNames)
+VA_COMPGEN(0x0059e4d0, 0x14, STATIC_DTOR, aAbbNameAutoStrs)
 
-VA_COMPGEN(0x0059e4f0, 0x14, STATIC_DTOR, spellNames)
+VA_COMPGEN(0x0059e4f0, 0x14, STATIC_DTOR, aNameAutoStrs)
