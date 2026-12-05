@@ -475,7 +475,7 @@ void TCombatHeroSubWindow::Show()
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
-        Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
         gpWindowManager->UpdateScreen(
@@ -729,7 +729,7 @@ void TCombatCreatureSubWindow::Show()
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
-        Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC 0x6695c retains the four-coordinate combat facade.
         gpCombatManager->UpdateCombatArea(
             X + ParentWindow->x, Y + ParentWindow->y, Width, Height);

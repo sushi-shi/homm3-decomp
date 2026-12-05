@@ -22,16 +22,16 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     : IsSmall(is_small)
 {
     if (IsSmall) {
-        initialize(7, 0x23f, 0x2e2, 0x16, parent);
+        initialize(7, 575, 738, 22, parent);
     } else {
-        initialize(3, 0x23f, 0x31a, 0x16, parent);
+        initialize(3, 575, 794, 22, parent);
     }
     if (is_small) {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 0x2e2, 0x16, 1000, "kresbar.pcx", 0x800);
+            0, 0, 738, 22, 1000, "kresbar.pcx", 0x800);
     } else {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 0x31a, 0x16, 1000, "aresbar.pcx", 0x800);
+            0, 0, 794, 22, 1000, "aresbar.pcx", 0x800);
     }
 
     BackgroundWidget->SetPlayerPaletteColors(
@@ -42,24 +42,24 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     int spacing;
     int borderWidth;
     if (is_small) {
-        textX = 0x1d;
-        spacing = 0x4c;
-        borderWidth = 0x1a;
+        textX = 29;
+        spacing = 76;
+        borderWidth = 26;
     } else {
-        textX = 0x25;
-        spacing = 0x54;
-        borderWidth = 0x1e;
+        textX = 37;
+        spacing = 84;
+        borderWidth = 30;
     }
 
     int textId = WOOD_ID;
     int borderId = WOOD_ICON_ID;
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         ResourceWidgets[i] = new textWidget(
-            textX, 3, 0x32, 0x12, NULL, "smalfont.fnt", font::WHITE,
+            textX, 3, 50, 18, NULL, "smalfont.fnt", font::WHITE,
             textId, font::LEFT_JUSTIFIED, 0, 8);
         AddWidget(ResourceWidgets[i], -1);
         ResourceIconWidgets[i] = new border(
-            textX - borderWidth, 3, borderWidth, 0x12,
+            textX - borderWidth, 3, borderWidth, 18,
             borderId, 1);
         AddWidget(ResourceIconWidgets[i], -1);
         textX += spacing;
@@ -69,11 +69,11 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
 
     if (is_small) {
         DayWidget = new textWidget(
-            0x22b, 3, 0xb2, 0x12, NULL, "smalfont.fnt", font::WHITE,
+            555, 3, 178, 18, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
     } else {
         DayWidget = new textWidget(
-            0x25f, 3, 0xb4, 0x12, NULL, "smalfont.fnt", font::WHITE,
+            607, 3, 180, 18, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
     }
     AddWidget(DayWidget, -1);
@@ -157,5 +157,5 @@ void TResourceDisplay::Clear()
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
     DayWidget->SetText(gText);
-    Draw(1, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    Draw(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

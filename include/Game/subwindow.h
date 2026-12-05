@@ -24,7 +24,7 @@ public:
     void initialize(int x, int y, int w, int h, heroWindow* parent_window);
     void AddWidget(widget* newWidget, int newPriority);
     void RemoveWidget(widget* killWidget);
-    void Draw(unsigned char update, int iLowID, int iHighID);
+    void Draw(bool update, int iLowID, int iHighID);
     void SaveBackground();
     void RestoreBackground();
 
