@@ -124,7 +124,7 @@ Tail paddings (`m_tailPadding`, which the census now counts) and
 `TWallTraits::m_paddingBeforeFilenames` are alignment too: the seven tails
 in `cmbtmgr.h`, `creature_bank.h`, `rmg.h`, `singleselectionwindow.h`/`.cpp`,
 `townmgr.h` and `rmg_terrain.cpp` and the wall pad were removed, and
-`s_wallTraits`' 162 rows lost their two positional zeros.
+`akWallTraits`' 162 rows lost their two positional zeros.
 
 Every rename or removal here is a header edit: `cmbtmgr.h`, `hero.h`,
 `mapcell.h` and `rmg.h` reach dozens of units in all three images, and

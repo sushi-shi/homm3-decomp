@@ -2785,11 +2785,11 @@ std::string combatManager::get_tower_string(TWallSection wall, long archers,
     if (wallLevel[wall] <= 0)
         return format_string(
             GameText->GetText(GENERAL_TEXT_COMBAT_TOWER_DESTROYED_FORMAT),
-            s_wallTraits[combatTown->townType][wall].name);
+            akWallTraits[combatTown->townType][wall].name);
 
     return format_string(
         GameText->GetText(GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT),
-        s_wallTraits[combatTown->townType][wall].name,
+        akWallTraits[combatTown->townType][wall].name,
         skill, archers * 2, archers * 3);
 }
 

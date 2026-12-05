@@ -367,8 +367,8 @@ void type_sacrifice_window::create_artifact_widgets(
     // initializes item_count before that constructor, and DC line 455 stores
     // -1 to the offering's id once more after construction. j is a
     // function-scope local in DC's CodeView.
-    type_artifact_offering artifactOffering;
-    artifactOffering.type = eArtifactNone;
+    type_artifact_offering artifact_offering;
+    artifact_offering.type = eArtifactNone;
     textWidget* currentTextWidget;
     long j;
     for (j = 0; j < 5; ++j) {
@@ -391,7 +391,7 @@ void type_sacrifice_window::create_artifact_widgets(
             Widgets.push_back(currentIconWidget);
             artifact_widgets.push_back(currentIconWidget);
             artifact_offering_widgets.push_back(currentIconWidget);
-            artifact_offerings.push_back(artifactOffering);
+            artifact_offerings.push_back(artifact_offering);
 
             textX += 54;
             itemX += 54;

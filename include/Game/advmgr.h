@@ -661,7 +661,7 @@ public:
     inline void set_background_animation(unsigned char enable);
     void set_bottom_view(class type_bottom_view_window* new_view);
     void UpdateResourceDisplay(bool draw, bool update);
-    static void setAdvWinButtonPalette(int id, int player);
+    static void SetAdvWinButtonPalette(int id, int player);
     void DrawChatText(bool update);
     void UpdateButtons(bool draw, bool update);
 

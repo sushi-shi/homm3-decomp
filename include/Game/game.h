@@ -145,7 +145,7 @@ class town;
 #pragma pack(push, 8)
 class HeroExtra {
 public:
-    // +0x00..+0x67 decoded by hero::initialize, which reads every
+    // +0x00..+0x67 decoded by hero::initialize_hero, which reads every
     // field here. Names are the Dreamcast HeroExtra roster's: from DC
     // offset 8 onward all sixteen of its members land on retail at
     // DC + 4, in order and without exception, which is what identifies
@@ -177,13 +177,13 @@ public:
     type_point location;  // +0x301 - unaligned, hence the band
     char PatrolRadius;  // +0x305 - sign gates the patrol XY
     // The custom BIOGRAPHY: readHeroData and readMapHeroSetups read the
-    // flag and text from the map's biography slot, and hero::initialize
+    // flag and text from the map's biography slot, and hero::initialize_hero
     // copies them into the hero's biography pair (see hero::getBiography).
     // Complete-only; the Dreamcast HeroExtra has neither.
     unsigned char m_hasCustomBiography;  // +0x306
 #pragma pack(pop)
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_biography;
-    // +0x318 is the hero's SEX, not experience: hero::initialize gates it
+    // +0x318 is the hero's SEX, not experience: hero::initialize_hero gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
     // Experience is the dword at +0x1c above.
     int m_sex;

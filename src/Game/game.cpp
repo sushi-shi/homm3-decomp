@@ -963,11 +963,11 @@ MAC_ADDRESS(0x0cc168, 0x9c)
 DC_LOC(1235, 18)
 int game::LoadObeliskPool(TAbstractFile* infile)
 {
-    char charBuffer;
-    int count = readValue(infile, charBuffer);
-    if (count < sizeof(charBuffer))
+    char char_buffer;
+    int count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    numObelisks = charBuffer;
+    numObelisks = char_buffer;
     count = readValue(infile, obeliskPool);
     if (count < sizeof(obeliskPool))
         return -1;
@@ -982,9 +982,9 @@ MAC_ADDRESS(0x0cc204, 0x9c)
 DC_LOC(1256, 17)
 int game::SaveObeliskPool(TAbstractFile* outfile)
 {
-    char charBuffer = numObelisks;
-    int count = outfile->write(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    char char_buffer = numObelisks;
+    int count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     count = outfile->write(obeliskPool, sizeof(obeliskPool));
     if (count < sizeof(obeliskPool))
@@ -6697,24 +6697,24 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     // Original DC locals: cell, this_hero, current_player, i.
     // DC 7462 acquires cell before 7464 initializes the hero pointer.
     NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
-    hero* thisHero = NULL;
+    hero* this_hero = NULL;
     if (cell->type == HERO) {
-        thisHero = gpGame->GetHero(cell->extraInfo);
-        thisHero->restore_cell();
+        this_hero = gpGame->GetHero(cell->extraInfo);
+        this_hero->restore_cell();
     }
 
     if (cell->shipyard_info.owner != newPlayerOwner) {
         if (cell->shipyard_info.owner >= 0) {
-            playerData* currentPlayer = &player[cell->shipyard_info.owner];
+            playerData* current_player = &player[cell->shipyard_info.owner];
             long i = 0;
-            while (i < currentPlayer->shipyards.size()) {
-                if (currentPlayer->shipyards[i] == location)
+            while (i < current_player->shipyards.size()) {
+                if (current_player->shipyards[i] == location)
                     break;
                 ++i;
             }
-            if (i < currentPlayer->shipyards.size())
-                currentPlayer->shipyards.erase(
-                    currentPlayer->shipyards.begin() + i);
+            if (i < current_player->shipyards.size())
+                current_player->shipyards.erase(
+                    current_player->shipyards.begin() + i);
         }
 
         if (newPlayerOwner >= 0) {
@@ -6727,8 +6727,8 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
         SendMapChange(&CMCClaimShipYard(location, newPlayerOwner));
     }
 
-    if (thisHero) {
-        thisHero->obscure_cell();
+    if (this_hero) {
+        this_hero->obscure_cell();
     }
 }
 
@@ -8654,7 +8654,7 @@ void game::ProcessOnMapHeroes()
             }
 
             currHero = GetHero(heroExtra->id);
-            currHero->initialize(heroExtra);
+            currHero->initialize_hero(heroExtra);
 
             if (heroAllocInfo[heroExtra->id]
                 != hero::HERO_AVAILABILITY_PRISON) {
@@ -8667,7 +8667,7 @@ void game::ProcessOnMapHeroes()
             }
         } else {
             currHero = GetHero(heroExtra->id);
-            currHero->initialize(heroExtra);
+            currHero->initialize_hero(heroExtra);
         }
     }
 }

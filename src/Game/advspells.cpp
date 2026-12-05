@@ -448,32 +448,32 @@ void advManager::TownGate(TSkillMastery level)
 
     int selectedTown;
     if (level >= eMasteryAdvanced) {
-        TTownGateWindow tgWindow(true);
+        TTownGateWindow TGWindow(true);
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 if (gpGame->GetTown(i)->occupyingHero == -1) {
-                    tgWindow.AddTown(i);
+                    TGWindow.AddTown(i);
                 }
             }
         }
-        tgWindow.DoModal();
+        TGWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
     } else {
-        int closestTown = -1;
-        int closestDistance2 = (std::numeric_limits<int>::max)();
-        type_point heroLoc = who->get_location();
+        int closest_town = -1;
+        int closest_distance_2 = (std::numeric_limits<int>::max)();
+        type_point hero_loc = who->get_location();
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                type_point townLoc = gpGame->GetTown(i)->get_location();
-                if (heroLoc.DistanceSquared(townLoc)
-                    < closestDistance2) {
-                    closestDistance2
-                        = heroLoc.DistanceSquared(townLoc);
-                    closestTown = i;
+                type_point town_loc = gpGame->GetTown(i)->get_location();
+                if (hero_loc.DistanceSquared(town_loc)
+                    < closest_distance_2) {
+                    closest_distance_2
+                        = hero_loc.DistanceSquared(town_loc);
+                    closest_town = i;
                 }
             }
         }
-        selectedTown = closestTown;
+        selectedTown = closest_town;
     }
 
     if (selectedTown == -1)

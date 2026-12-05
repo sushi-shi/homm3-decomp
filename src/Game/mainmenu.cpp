@@ -166,16 +166,16 @@ static int MainMenuHandler(message& msg)
     DATA(0x0067fa60) static int lastIMHoverID = -1;
     unsigned char done = 0;
     unsigned char updatePlease = 0;
-    DATA(0x0067fa64) static unsigned char checkDiskSpace = 1;
+    DATA(0x0067fa64) static unsigned char check_disk_space = 1;
 
-    if (checkDiskSpace) {
+    if (check_disk_space) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
             NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             done = 1;
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
         }
-        checkDiskSpace = 0;
+        check_disk_space = 0;
     }
 
     if (mainMenu->bShowCDMessage && !done) {

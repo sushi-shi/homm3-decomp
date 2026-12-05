@@ -666,10 +666,10 @@ void GetGameVersion(char* version)
 {
     char filename[351];
     GetModuleFileNameA(NULL, filename, sizeof(filename));
-    TFileVersionInfo fileVersionInfo(filename);
-    std::string productVersion;
-    if (fileVersionInfo.GetProductVersion(&productVersion))
-        strcpy(version, productVersion.c_str());
+    TFileVersionInfo file_version_info(filename);
+    std::string product_version;
+    if (file_version_info.GetProductVersion(&product_version))
+        strcpy(version, product_version.c_str());
     else
         version[0] = 0;
 }

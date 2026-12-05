@@ -24,7 +24,7 @@ struct SWinSetup {
 SIZE(SWinSetup, 8);
 
 // One pooled empty rollover string shared by window::UpdateRollover and
-// hero::initialize's custom-name string reset.
+// hero::initialize_hero's custom-name string reset.
 
 // The rollover/right-click text pair CHeroWindowEx::SetHelpText hands
 // to widget::set_help_text. Stride 8 is byte-proven by 0x5ff8e0's

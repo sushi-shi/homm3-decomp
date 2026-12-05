@@ -456,7 +456,6 @@ g_extraInfoText	proven	ExtraInfoText	The ExtraInfoText resource supplies the ind
 g_completeDrawFpsTimes	no-compatible-dc-ref		Complete 0x69136c (int[100]) is referenced by 0x405d20 InitializeCreatureGeneratorNames, 0x40f3f0 advManager::CompleteDraw. Ring of frame times read to calculate the FPS counter in Complete. No matching named data reference in InitializeCreatureGeneratorNames (DC 0x5714).
 g_creatureGenerator1RolloverNames	proven	?gCreatureGenerator1Names@@3PAPBDA
 g_creatureGenerator4Text	proven	?CreatureGenerator_4_Names@@3PBVTTextResource@@B
-g_updateScreenMessage	no-native-counterpart		Complete 0x691648 (message) is referenced by 0x40f240. Reusable adventure-manager message passed to the screen-update path. No paired DC reader identifies this object.
 g_lastMapScrollTime	no-compatible-dc-ref		Complete 0x691674 (unsigned long) is referenced by 0x4195c0 advManager::ScreenScroll, 0x419820 advManager::CheckScreenScroll. Scroll timer advanced in 70-millisecond steps, with catch-up capped against the current time. No matching named data reference in advManager::CheckScreenScroll (DC 0x1cb08).
 g_lastCheaterState	proven	?gbLastCheaterState@@3HA
 g_lastDebugState	proven	?gbLastDebugState@@3HA

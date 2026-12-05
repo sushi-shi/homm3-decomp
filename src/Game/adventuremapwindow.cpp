@@ -1254,7 +1254,7 @@ void TAdventureMapWindow::DrawChatText(bool update)
 DC_ADDRESS(0x001238, 0x22)
 MAC_ADDRESS(0x003c94, 0x4c)
 DC_LOC(1273, 9)
-void TAdventureMapWindow::setAdvWinButtonPalette(int id, int player)
+void TAdventureMapWindow::SetAdvWinButtonPalette(int id, int player)
 {
     widget* w = gpAdvManager->advWindow->GetWidget(id);
     if (w)
@@ -1269,16 +1269,16 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 {
     int player = gpGame->GetLocalPlayerGamePos();
 
-    setAdvWinButtonPalette(KINGDOM_OVERVIEW_ID, player);
-    setAdvWinButtonPalette(ELEVATION_TOGGLE_ID, player);
-    setAdvWinButtonPalette(QUEST_LOG_ID, player);
-    setAdvWinButtonPalette(SLEEP_ID, player);
-    setAdvWinButtonPalette(MOVE_ID, player);
-    setAdvWinButtonPalette(CAST_SPELL_ID, player);
-    setAdvWinButtonPalette(ADVENTURE_OPTIONS_ID, player);
-    setAdvWinButtonPalette(SYSTEM_OPTIONS_ID, player);
-    setAdvWinButtonPalette(NEXT_HERO_ID, player);
-    setAdvWinButtonPalette(END_TURN_ID, player);
+    SetAdvWinButtonPalette(KINGDOM_OVERVIEW_ID, player);
+    SetAdvWinButtonPalette(ELEVATION_TOGGLE_ID, player);
+    SetAdvWinButtonPalette(QUEST_LOG_ID, player);
+    SetAdvWinButtonPalette(SLEEP_ID, player);
+    SetAdvWinButtonPalette(MOVE_ID, player);
+    SetAdvWinButtonPalette(CAST_SPELL_ID, player);
+    SetAdvWinButtonPalette(ADVENTURE_OPTIONS_ID, player);
+    SetAdvWinButtonPalette(SYSTEM_OPTIONS_ID, player);
+    SetAdvWinButtonPalette(NEXT_HERO_ID, player);
+    SetAdvWinButtonPalette(END_TURN_ID, player);
 
     if (draw)
         DrawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);

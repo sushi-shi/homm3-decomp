@@ -410,7 +410,7 @@ void combatManager::CombatMessage(int command)
         for (wall = 0; wall < kNumWallTargets; wall++) {
             if (currentArmy->indexToAttack == wallTargets[wall].target_hex) {
                 sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
-                        s_wallTraits[combatTown->townType]
+                        akWallTraits[combatTown->townType]
                                     [wallTargets[wall].wall].name);
                 break;
             }
@@ -684,7 +684,7 @@ void combatManager::DrawBackground()
 
     if (fortificationLevel > eFortificationNone && bMoatOn) {
         TWallTraits* traits =
-            &s_wallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
+            &akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
         Bitmap816* bitmap = wallImages[WALL_TRAITS_ROW_MOAT][0];
         if (bitmap) {
             bitmap->Draw(
@@ -692,7 +692,7 @@ void combatManager::DrawBackground()
                 traits->x, traits->y, true);
         }
 
-        traits = &s_wallTraits[combatTown->townType]
+        traits = &akWallTraits[combatTown->townType]
                               [WALL_TRAITS_ROW_MOAT + 1];
         bitmap = wallImages[WALL_TRAITS_ROW_MOAT + 1][0];
         if (bitmap) {
@@ -933,7 +933,7 @@ void combatManager::DrawFrame(bool update,
 
     if (fortificationLevel > eFortificationNone) {
         const TWallTraits& traits =
-            s_wallTraits[combatTown->townType][eWallSectionBackWall];
+            akWallTraits[combatTown->townType][eWallSectionBackWall];
         DrawObject(wallImages[eWallSectionBackWall][0],
                    traits.x, traits.y);
     }
@@ -963,7 +963,7 @@ void combatManager::DrawFrame(bool update,
                 && row == DRAWBRIDGE_HEX_Y
                 && iDoorStatus != DOOR_UP) {
             const TWallTraits& traits =
-                s_wallTraits[combatTown->townType][eWallSectionDoor];
+                akWallTraits[combatTown->townType][eWallSectionDoor];
             DrawObject(wallImages[eWallSectionDoor][iDoorStatus],
                        traits.x, traits.y);
         }
@@ -1006,7 +1006,7 @@ void combatManager::DrawFrame(bool update,
                 && iDoorStatus == DOOR_DOWN
                 && wallImages[eWallSectionDoorRope][1]) {
             const TWallTraits& traits =
-                s_wallTraits[combatTown->townType][eWallSectionDoorRope];
+                akWallTraits[combatTown->townType][eWallSectionDoorRope];
             DrawObject(wallImages[eWallSectionDoorRope][1],
                        traits.x, traits.y);
         }
@@ -1073,7 +1073,7 @@ MAC_ADDRESS(0x0a6778, 0x36c)
 DC_LOC(1426, 145)
 void combatManager::DrawWallAt(int hex_index, int dx)
 {
-    const TWallTraits* const wtTable = s_wallTraits[combatTown->townType];
+    const TWallTraits* const wtTable = akWallTraits[combatTown->townType];
 
     for (int wall = eWallSectionDoor; wall < kNumWallSections; wall++) {
         const TWallTraits& traits = wtTable[wall];
@@ -1534,7 +1534,7 @@ int combatManager::DrawMoatOverlay(int index)
 {
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
-        s_wallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
+        akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
     SLimitData moatExtent(tcell.hexULX, tcell.hexULY + 36,
                            tcell.hexULX + 43, tcell.hexULY + 41);
     moatExtent.Clip(combatManager::CombatAreaLimits);

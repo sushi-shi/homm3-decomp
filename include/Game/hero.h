@@ -321,7 +321,7 @@ public:
     // (0x1a6e/0x4d63/0x6311/0x71dc). The enum's underlying int and the
     // Windows town callers' dword loads agree with this packed offset.
     THeroID id;  // +0x1a
-    // +0x1e. hero::initialize copies the setup record's +0x08 dword
+    // +0x1e. hero::initialize_hero copies the setup record's +0x08 dword
     // straight in here, which is the only retail body that touches these
     // four bytes at all - hence a full DWORD and hence a member rather
     // than a pad. No name survives and nothing else reads it. (The h3m
@@ -335,7 +335,7 @@ public:
     // it against the acting-player id. Name provisional.
     // Before normalization (Dreamcast): playerOwner.
     signed char playerOwner;  // +0x22
-    // +0x23. hero::initialize copies exactly thirteen bytes of the setup
+    // +0x23. hero::initialize_hero copies exactly thirteen bytes of the setup
     // record's name here; SetRolloverText passes this band to sprintf.
     char name[13];
     // Original hero_class is THeroClass in all four complete DC hero records
@@ -608,11 +608,11 @@ public:
 
 public:
     // The custom BIOGRAPHY flag and text: getBiography returns the text,
-    // and hero::initialize fills the pair from
+    // and hero::initialize_hero fills the pair from
     // HeroExtra::m_hasCustomBiography/m_biography.
     unsigned char m_hasCustomBiography;  // +0x3d9
     // Dinkumware std::string object, not merely its internal +4 pointer.
-    // hero::initialize assigns the shared empty string through the normal
+    // hero::initialize_hero assigns the shared empty string through the normal
     // operator= path, which proves the full 16-byte object at +0x3da.
     std::string m_biography;  // +0x3da
 
@@ -744,7 +744,7 @@ public:
     void CheckLevel();
     // Map/scenario setup application. Complete moved DC initialize_hero
     // (game.cpp:9912, dc 0xb6c84) to this member, retail 0x4d8b30, ret 4.
-    void initialize(const class HeroExtra* setup);
+    void initialize_hero(const class HeroExtra* setup);
     // The hero screen's yes/no prompt for taking a combination artifact
     // apart: it builds `<artifact description>\n\n<general text 734>`
     // and returns the dialog reply.

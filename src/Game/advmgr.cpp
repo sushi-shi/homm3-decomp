@@ -4039,7 +4039,7 @@ int advManager::ProcessSearch(int x, int y, int z)
 // Original: USMsg. DC's adjacent initializer at 0x104f8
 // calls message::message; retail CRT 0x40f240 clears this object's eight
 // fields through that same constructor. No other retail references survive.
-DATA(0x00691648) message g_updateScreenMessage;
+DATA(0x00691648) message USMsg;
 
 VA(0x0040f270, 0x7D)
 DC_ADDRESS(0x010520, 0x120)

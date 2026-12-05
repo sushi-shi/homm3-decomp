@@ -449,7 +449,7 @@ public:
     };
 
 private:
-    static TWallTraits s_wallTraits[kNumTownTypes][kNumWallSections];
+    static TWallTraits akWallTraits[kNumTownTypes][kNumWallSections];
 
 public:
     enum {

@@ -260,7 +260,7 @@ DATA(0x0066d840) int g_combatSeed = 1;
 // Original DC name: akWallTraits.
 // LoadIcons computes 0x66d848 + town * 648; LoadWallTraitsTable writes
 // name/hitpoints at row + 0x1c/+0x20. Each 36-byte record starts with x/y.
-DATA(0x0066d848) combatManager::TWallTraits combatManager::s_wallTraits[kNumTownTypes][combatManager::kNumWallSections] = {
+DATA(0x0066d848) combatManager::TWallTraits combatManager::akWallTraits[kNumTownTypes][combatManager::kNumWallSections] = {
     { // Castle
         { 400, 276, -1, { "SgCsDrw3.pcx", "SgCsDrw2.pcx", "SgCsDrw1.pcx", NULL, NULL }, NULL, 0 },
         { 400, 276, -1, { NULL, "SgCsDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
@@ -518,8 +518,8 @@ bool combatManager::LoadWallTraitsTable()
         for (int wall = 0; wall < kNumWallSections; wall++) {
             const TSpreadsheetResource::TStringVector& values =
                 sheet->GetRow(row);
-            s_wallTraits[townType][wall].name = values[0];
-            s_wallTraits[townType][wall].hitpoints =
+            akWallTraits[townType][wall].name = values[0];
+            akWallTraits[townType][wall].hitpoints =
                 static_cast<short>(atoi(values[1]));
             row++;
         }
@@ -712,7 +712,7 @@ void combatManager::LoadIcons()
         DATA_COMPGEN(0x0066ff10, numberWindowName, "CmNumWin.pcx"));
 
     if (fortificationLevel > 0) {
-        TWallTraits* traits = s_wallTraits[combatTown->townType];
+        TWallTraits* traits = akWallTraits[combatTown->townType];
         for (int wall = 0; wall < kNumWallSections; wall++) {
             for (int icon = 0; icon < MAX_WALL_LEVELS; icon++) {
                 if ((gpGame->m_gameVersion >= 2
@@ -2232,7 +2232,7 @@ void combatManager::SetupAndLoadObstacles()
     if (fortificationLevel > eFortificationNone) {
         for (int wall = 0; wall < kNumWallSections; wall++)
             wallLevel[wall] =
-                s_wallTraits[combatTown->townType][wall].hitpoints;
+                akWallTraits[combatTown->townType][wall].hitpoints;
         wallLevel[17] = 1;
         wallLevel[16] = 1;
         wallLevel[15] = 1;

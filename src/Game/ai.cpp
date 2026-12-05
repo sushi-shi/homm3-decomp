@@ -1516,12 +1516,12 @@ MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
 DC_LOC(1694, 93)
 bool combatManager::choose_resurrect_action(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
-    long bestTargetHex = -1;  // Original: best_target_hex.
+    long best_target_hex = -1;  // Original: best_target_hex.
     if (!current_army->can_cast_resurrect())
         return false;
-    army demonArmy;  // Original: demon_army.
+    army demon_army;  // Original: demon_army.
     if (current_army->armyType == eCreaturePitLord)
-        demonArmy.initialize(eCreatureDemon, 1,
+        demon_army.initialize(eCreatureDemon, 1,
                              Heroes[estimate.get_group()],
                              estimate.get_group(), 0, 0);
     for (long i = numArmies[estimate.get_group()]; i--; ) {
@@ -1559,7 +1559,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
             continue;
         long value;
         if (current_army->armyType == eCreaturePitLord)
-            value = static_cast<long>(demonArmy.get_unit_combat_value(
+            value = static_cast<long>(demon_army.get_unit_combat_value(
                                           estimate.lowest_attack,
                                           estimate.lowest_defense, false, NULL)
                                       * size);
@@ -1574,12 +1574,12 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
             value += value;
         if (value > best_value) {
             best_value = value;
-            bestTargetHex = hex;
+            best_target_hex = hex;
         }
     }
-    if (bestTargetHex < 0)
+    if (best_target_hex < 0)
         return false;
-    giNextActionGridIndex = bestTargetHex;
+    giNextActionGridIndex = best_target_hex;
     giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
     return true;
 }

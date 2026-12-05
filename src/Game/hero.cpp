@@ -1118,7 +1118,7 @@ VA(0x004d8b30, 0x434)
 DC_ADDRESS(0x0b6c84, 0x57e)
 MAC_ADDRESS(0x0f454c, 0x528)  // Complete member interface, ret 4
 DC_LOC(9912, 143)  // game.cpp
-void hero::initialize(const HeroExtra* setup)
+void hero::initialize_hero(const HeroExtra* setup)
 {
     long i;
     m_order = setup->m_objRef;
