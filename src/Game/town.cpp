@@ -764,13 +764,19 @@ void town::SwapHeroes()
 }
 
 // The array access and the DC-attested bitset reference assignment.
+// One function-scope spell index serves both the prohibition pass and the
+// weighted draw: it is born ahead of the draw's akSpellTraits load, so the
+// draw's level compare addresses [offset + traits] as retail does (99.96 ->
+// 100; regalloc.md 6b lever 4). A fresh index declared in the slot loop,
+// with or without an initializer, keeps the transposed SIB byte.
 VA(0x005be600, 0x32A)
 DC_ADDRESS(0x166950, 0x214)
 MAC_ADDRESS(0x1b3abc, 0x298)
 void town::initialize_spells(const TownExtra* townSetup)
 {
     std::bitset<kNumSpells> prohibited;
-    for (int spell = 0; spell < kNumSpells; ++spell) {
+    int spell;
+    for (spell = 0; spell < kNumSpells; ++spell) {
         // Complete builds this mask one bit at a time with set(position,bool).
         prohibited[spell] =
             SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell];
@@ -781,7 +787,6 @@ void town::initialize_spells(const TownExtra* townSetup)
         for (int slot = 0;
              slot < gSpellLimits[level - 1] + 1; ++slot) {
             int totalWeight = 0;
-            int spell;
             for (spell = 0; spell < kNumSpells; ++spell) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
