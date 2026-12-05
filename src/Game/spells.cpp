@@ -2845,8 +2845,8 @@ VA(0x005a4970, 0x249)
 DC_ADDRESS(0x153b60, 0x1cc)
 MAC_ADDRESS(0x195424, 0x21c)  // order-map+arity
 DC_LOC(3324, 56)
-void combatManager::AreaEffect(long targetCell, SpellID spellType,
-                               long mastery, long power)
+void combatManager::AreaEffect(int targetCell, SpellID spellType,
+                               long mastery, int power)
 {
     hero* castingHero;
     unsigned char multipleTargets;
@@ -3784,8 +3784,8 @@ DC_ADDRESS(0x155a20, 0x108)
 MAC_ADDRESS(0x1975cc, 0xec)
 DC_LOC(4399, 16)
 void combatManager::SetMassSpellInfluence(const hero* castingHero, SpellID spell,
-                                          TSkillMastery level, long power,
-                                          long castingSide,
+                                          TSkillMastery level, int power,
+                                          int castingSide,
                                           long creatureSpell)
 {
     ClearEffects();
@@ -4328,9 +4328,9 @@ VA(0x005a7890, 0x4D)
 DC_ADDRESS(0x156b94, 0x9c)
 MAC_ADDRESS(0x198cbc, 0x5c)
 DC_LOC(5065, 7)
-long combatManager::ComputeSpellDamage(SpellID spell, long spellPower, long mastery,
-                                       hero* castingHero, hero* targetHero,
-                                       const army* target, unsigned char printResult) const
+int combatManager::ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
+                                      const hero* castingHero, const hero* targetHero,
+                                      const army* target, unsigned char printResult) const
 {
     long damage = akSpellTraits[spell].m_mastery_bonus[mastery]
         + akSpellTraits[spell].m_power_factor * spellPower;
@@ -4357,11 +4357,11 @@ VA(0x005a78e0, 0x2CD)
 DC_ADDRESS(0x156c30, 0x192)
 MAC_ADDRESS(0x198d18, 0x35c)  // anchor-callee+arity
 DC_LOC(5086, 38)
-long combatManager::ModifySpellDamage(long baseDamage, SpellID spellType,
-                                      const hero* castingHero,
-                                      const hero* affectedHero,
-                                      const army* targetArmy,
-                                      unsigned char printResult) const
+int combatManager::ModifySpellDamage(int baseDamage, SpellID spellType,
+                                     const hero* castingHero,
+                                     const hero* affectedHero,
+                                     const army* targetArmy,
+                                     unsigned char printResult) const
 {
     long damage = baseDamage;
     if (castingHero)
@@ -4411,8 +4411,8 @@ VA(0x005a7bb0, 0xC5)
 DC_ADDRESS(0x156dc4, 0xfe)
 MAC_ADDRESS(0x199074, 0x15c)
 DC_LOC(5134, 20)
-long combatManager::ModifySpellDamageForSpells(long damage, SpellID spell,
-                                               const army* target) const
+int combatManager::ModifySpellDamageForSpells(int damage, SpellID spell,
+                                              const army* target) const
 {
     if (!target)
         return damage;
@@ -4569,7 +4569,7 @@ VA(0x005a8090, 0x5A4)
 DC_ADDRESS(0x157354, 0x4d2)
 MAC_ADDRESS(0x199858, 0x5a0)
 DC_LOC(5419, 229)
-float combatManager::SpellCastWorkChance(SpellID spell, long side,
+float combatManager::SpellCastWorkChance(SpellID spell, int side,
                                          const army* target,
                                          bool redirected,
                                          bool firstTarget,
@@ -4720,7 +4720,7 @@ VA(0x005a8640, 0x49)
 DC_ADDRESS(0x157828, 0x8c)
 MAC_ADDRESS(0x199df8, 0x60)
 DC_LOC(5660, 4)
-bool combatManager::SpellCastWorks(SpellID spell, long side,
+bool combatManager::SpellCastWorks(SpellID spell, int side,
                                    const army* target,
                                    bool redirected,
                                    long creatureSpell) const

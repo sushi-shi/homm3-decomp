@@ -11,7 +11,7 @@ VA(0x00566da0, 0x8E)
 DC_ADDRESS(0x129b3c, 0xe)
 MAC_ADDRESS(0x15da8c, 0x84)
 DC_LOC(55, 18)
-sample::sample(const char* newName, const void* src, long len,
+sample::sample(const char* newName, const void* src, int len,
                long channel, long volume, long loop)
     : resource(newName, RType_sfx)
 {

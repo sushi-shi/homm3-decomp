@@ -1538,16 +1538,16 @@ public:
     // Original DC public encodes W4SpellID and W4TSkillMastery domains.
     inline void Resurrect(ESpellId spell, int targetHex, int power,
                           TSkillMastery mastery, const hero* castingHero);
-    long ComputeSpellDamage(SpellID spell, long spellPower, long mastery,
-                            hero* castingHero, hero* targetHero,
-                            const army* target,
-                            unsigned char printResult) const;  // 0x5a7890
-    long ModifySpellDamage(long baseDamage, SpellID spellType,
-                           const hero* castingHero, const hero* affectedHero,
-                           const army* targetArmy,
-                           unsigned char printResult) const;
-    long ModifySpellDamageForSpells(long damage, SpellID spell,
-                                    const army* target) const;  // 0x5a7bb0
+    int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
+                           const hero* castingHero, const hero* targetHero,
+                           const army* target,
+                           unsigned char printResult) const;  // 0x5a7890
+    int ModifySpellDamage(int baseDamage, SpellID spellType,
+                          const hero* castingHero, const hero* affectedHero,
+                          const army* targetArmy,
+                          unsigned char printResult) const;
+    int ModifySpellDamageForSpells(int damage, SpellID spell,
+                                   const army* target) const;  // 0x5a7bb0
     // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located
     // there already; declared here because AddArmy calls it.
     void ComputeMaxExtent();
@@ -1572,8 +1572,8 @@ public:
     // `effected` for. It rolls SpellCastWorkChance separately per stack
     // on both sides and records which ones took the spell.
     void SetMassSpellInfluence(const hero* castingHero, SpellID spell,
-                               TSkillMastery level, long power,
-                               long castingSide,
+                               TSkillMastery level, int power,
+                               int castingSide,
                                long creatureSpell);  // 0x5a66d0
     // 0x5a4970, the spells.obj body every AREA damage spell runs
     // through: play the spell's own sprite effect over the centre hex,
@@ -1581,8 +1581,8 @@ public:
     // damage the ones that take it. The DC prototype (spells.cpp:3324)
     // supplies the four parameter names; `mastery` is spelled long here
     // for the reason mark_area_effect's is.
-    void AreaEffect(long targetCell, SpellID spellType, long mastery,
-                    long power);  // 0x5a4970
+    void AreaEffect(int targetCell, SpellID spellType, long mastery,
+                    int power);  // 0x5a4970
     // 0x5a4bc0, the field-wide burn. The DC prototype (spells.cpp:3389)
     // supplies both parameter names; `level` is what indexes the spell's
     // mastery_bonus row, i.e. it is the mastery the cast landed at.
@@ -1679,11 +1679,11 @@ public:
     void CastSpell(SpellID spellId, int targetIndex,
                    int isMonsterSpell, int secondaryIndex,
                    TSkillMastery monsterSkill, long monsterPower);
-    float SpellCastWorkChance(SpellID spell, long side, const army* target,
+    float SpellCastWorkChance(SpellID spell, int side, const army* target,
                               bool redirected,
                               bool firstTarget,
                               long creatureSpell) const;
-    bool SpellCastWorks(SpellID spell, long side,
+    bool SpellCastWorks(SpellID spell, int side,
                         const army* target,
                         bool redirected,
                         long creatureSpell) const;  // 0x5a8640

@@ -869,6 +869,8 @@ public:
     // "first free".
     bool add_to_backpack(const type_artifact& artifact, long slot);
     std::string get_backpack_error(TArtifact artifact) const;
+    // Dreamcast's ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z takes an int
+    // announce; int moves the body (99.84%): Complete passes the byte.
     unsigned char GiveArtifact(const type_artifact& artifact,
                                unsigned char announce,
                                unsigned char checkEnd);

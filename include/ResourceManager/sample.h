@@ -30,7 +30,7 @@ public:
     // Original Dreamcast/NH3API member memSample; PC resource base is 0x1c.
     MemorySampleStructure memSample;
 
-    sample(const char* newName, const void* src, long len,
+    sample(const char* newName, const void* src, int len,
            long channel, long volume, long loop);
     // DC records an ordinary destructor. Complete resource's virtual
     // destructor requires this override; slot 0 of 0x6416d0 proves it.
