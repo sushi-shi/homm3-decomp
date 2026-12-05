@@ -677,7 +677,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
         return false;
 
     if (is_walking)
-        current_army->stop_sample(army::TSampleID(0));
+        current_army->stop_sample(army::WALK_SAMPLE);
 
     long base = obstacle->damage;
     long damage = ModifySpellDamage(base, eSpellLandMine,
@@ -702,7 +702,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
         WaitEndSample(sample, -1);
 
     if (current_army->numTroops > 0 && is_walking)
-        current_army->play_sample(army::TSampleID(0));
+        current_army->play_sample(army::WALK_SAMPLE);
     checkRebirth();
     return true;
 }
@@ -727,7 +727,7 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
         return false;
 
     if (is_walking)
-        current_army->stop_sample(army::TSampleID(0));
+        current_army->stop_sample(army::WALK_SAMPLE);
 
     long base = obstacle->damage;
     long damage = ModifySpellDamage(base, eSpellFireWall,
@@ -741,7 +741,7 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
     PowEffect(eSpellEffectNone, 1);
 
     if (current_army->numTroops > 0 && is_walking)
-        current_army->play_sample(army::TSampleID(0));
+        current_army->play_sample(army::WALK_SAMPLE);
     checkRebirth();
     return true;
 }
