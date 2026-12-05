@@ -39,6 +39,7 @@ void TRmgHalfEdge::initialize()
 // into the successful allocation arm. The same site/zone fields feed the
 // Voronoi vertex calculations. Body assignments (cost 81) keep createEdge
 // exact; the initializer-list form costs 70 and loses it.
+MAC_ADDRESS(0x25c114, 0x50)
 TRmgHalfEdge::TRmgHalfEdge(
     TRmgPoint sitePosition, TRmgZone* zone, TRmgHalfEdge* twin)
 {
@@ -184,6 +185,10 @@ static s32 isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint th
     return getRmgPointOrientation(first, second, third) > 0;
 }
 
+// Mac 0x25c36c keeps this test out of line for addSite and locate. It
+// takes the edge in r3 and the point in r4/r5, then calls the ccw test with
+// the edge's site, the point and the twin's site.
+MAC_ADDRESS(0x25c36c, 0x48)
 static s32 isRmgPointRightOfEdge(TRmgPoint point, TRmgHalfEdge* edge)
 {
     TRmgHalfEdge* twin = edge->m_twin;
