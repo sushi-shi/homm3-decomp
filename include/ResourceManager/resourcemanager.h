@@ -24,6 +24,7 @@ class Bitmap16Bit;
 class TPalette16;
 class TSpreadsheetResource;
 class TTextResource;
+class TGenericResource;
 
 namespace ResourceManager {
 // Claimed by resourcemanager.obj; the adventure-map phisher-price command
@@ -45,6 +46,9 @@ unsigned char Report(const char* filename);
 void SetPath(const char* path);
 void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
                     unsigned long blue_mask);             // 0x55a6b0
+// Dreamcast resourcemanager.cpp:438 and Loki h3maped 0x0818e828; nothing
+// calls it, so no Complete image keeps its body.
+TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
 font* GetFont(const char* name);
 // Dreamcast and retail oldmain load the same Players.pal through the 24-bit

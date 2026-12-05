@@ -125,6 +125,8 @@ game_o2_mt_gr_windows_yx = [
 # neither retail editor runs a <string> guard for them, while the game's six
 # objects do, so the sources reach no <istream> themselves
 # (docs/vc6/runtime-link.md, "Static initializers name each unit's headers").
+# genericresource takes it as a ResourceManager source of the same kind
+# (2026-12-05): its game object's guard 0x4d5b80 is its only contribution.
 game_o2_mt_gr_windows_string = [
   "/nologo",
   "/c",
@@ -426,8 +428,8 @@ flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "genericresource"
-source = "src/Game/genericresource.cpp"
-flags = "game_o2_mt_gr_windows"
+source = "src/ResourceManager/genericresource.cpp"
+flags = "game_o2_mt_gr_windows_string"
 compare = false
 
 [[unit]]

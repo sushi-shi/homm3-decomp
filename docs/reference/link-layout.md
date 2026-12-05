@@ -33,7 +33,7 @@ names most of them; seven are units now:
 | Retail entries | Between | Object |
 | --- | --- | --- |
 | guard 0x44f7b0 | bitmap24, bitmap816 | `bitmap8` (unit). Dreamcast defines `Bitmap8Bit` there (9 procedures); `/OPT:REF` removed all of it |
-| guard 0x4d5b80 | gametypewindow, `global` | `genericresource` (unit). Dreamcast defines `TGenericResource` (constructor, destructor); removed likewise |
+| guard 0x4d5b80 | gametypewindow, `global` | `genericresource` (unit, `src/ResourceManager`). `TGenericResource` (Dreamcast and Loki: constructor, destructor) and its one caller `ResourceManager::GetResource` are restored; nothing calls them, so `/OPT:REF` removes all of it |
 | mask run 0x4d5ba0, 0x4d5f70, 0x4d5f90, guard 0x4d5fb0 | `genericresource`, gzinflatebuf | `global` (unit): see below |
 | 0x52bda0 (a `std::vector` at 0x69ccd8, cleanup 0x52bdd0), guard 0x52bdf0 | philai, puzzlewindow | `playvideo` (unit). Dreamcast has `playvideo` and, behind it, `precompiledheaders` in this slot; the second contributes nothing in Dreamcast. If retail linked it too, the guard may be its and the vector's source reached no `<string>` |
 | guard 0x491f00 | dimensiondoorwindow, drawing | `dpnetwin` (unit). Dreamcast's `dpnetwin.obj` sits exactly there and is functionless in Dreamcast too; its one contribution is `_GUID_Heroes3` in `.rdata`, which retail holds at 0x63dc18 between dimensiondoorwindow's and dxplay's vtables. The unit defines the GUID (it was in remote.cpp) |
@@ -459,7 +459,8 @@ Scratch and tools: `build/imports-im` (ignored; NOTES.md there).
   `GetProcAddress`, `savepcx`, which Dreamcast's `Bitmap8Bit::exportPCXFile`
   calls). There is no native body for any of them. Other differences: the
   game's 10/8168 +2 (LIBCMT C members), the editors' 11/8447 +2 (C++
-  objects), 12/7291 +1 (an OLDNAMES alias) and h3ccmped's 10/8168 +1.
+  objects; +1 since `genericresource`, below), 12/7291 +1 (an OLDNAMES
+  alias) and h3ccmped's 10/8168 +1.
 
 Open items (inferred, no evidenced body yet):
 
@@ -471,12 +472,17 @@ Open items (inferred, no evidenced body yet):
 | game | pass 2 | KERNEL32, GDI32 | 9+21 or 11+19 | Victor's seven members and LIBCMT's two |
 | editors | pass 2 | KERNEL32, GDI32 | see above | Victor's seven members; h3ccmped's extra KERNEL32 import is its extra LIBCMT member |
 
-Leads for the editors' two C++ objects: Loki's map editor compiles
-`Bitmap8.cpp` (Bitmap8Bit, unreferenced there too) and `TGenericResource`
-with its only caller `ResourceManager::GetResource` (also unreferenced).
-In the Windows editors a Libraries member loads only when referenced, so
-`GetResource` compiled into `resourcemanager.obj` would pull
-`genericresource` (one object) and nothing pulls `bitmap8`.
+The editors' two C++ objects (lane IM2, 2026-12-05): `GetResource`,
+restored in `resourcemanager.obj` (Dreamcast resourcemanager.cpp:438, Loki
+between `SetPixelFormat` and `GetBitmap816`), names `TGenericResource`'s
+constructor, so the Libraries archive loads `genericresource` in both
+editors although `/OPT:REF` drops every function of it: 11/8447 is now
+retail -1 in each (h3maped 284 of 285, h3ccmped 153 of 154). The member
+runs no initializer, and neither retail editor has an unmatched one
+(`initializers` 0 before and after). Nothing references `Bitmap8Bit`
+(Loki compiles it unreferenced), so a Libraries `bitmap8` would not load;
+the second object is open (see `build/imports-im2/NOTES.md` for the
+candidates examined).
 
 ## Fold survivors
 

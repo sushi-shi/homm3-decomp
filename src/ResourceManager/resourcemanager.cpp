@@ -23,6 +23,7 @@
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "font.h"
+#include "genericresource.h"
 #include "lodfile.h"
 #include "ownership.h"
 #include "palette.h"
@@ -814,6 +815,46 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
         ++BlueBits;
         blue_mask >>= 1;
     }
+}
+
+// E:\gamedcs\resourcemanager.cpp:438-535; Loki h3maped 0x0818e828 between
+// SetPixelFormat and GetBitmap816, as here. Nothing calls it, so /OPT:REF
+// drops it from every Complete image, but it is the one reference to
+// TGenericResource: the editors' Libraries archive loads genericresource
+// for it. Dreamcast and Loki look the item up in their one bitmap archive
+// (getItemIndex, the DATA type test, pointAt), each failure returning NULL
+// (Loki reports it as "GetResource"); Complete's archive search stands in
+// for that archive, as in loadText. Loki's loose-file branch is dead (its
+// FILE pointer and flag are never set) and is not written.
+DC_ADDRESS(0x121a2c, 0x9c)
+TGenericResource* ResourceManager::GetResource(const char* name)
+{
+    TGenericResource* result = static_cast<TGenericResource*>(GetFromCache(name));
+    if (result)
+        return result;
+
+    LODFile* lodFile = findBitmapResource(name);
+    if (!lodFile) {
+        reportMissingTypedResource("GetResource", RType_data, name);
+        return NULL;
+    }
+
+    LODEntry* entry = lodFile->getItemIndex(name);
+    if (entry->attrib != RType_data) {
+        reportMissingTypedResource("GetResource", RType_data, name);
+        return NULL;
+    }
+
+    int size = entry->size;
+    unsigned char* data = new unsigned char[size];
+    lodFile->read(data, size);
+    result = new TGenericResource(name, size, data);
+    delete[] data;
+
+    if (result)
+        AddToCache(result);
+
+    return result;
 }
 
 VA_COMPGEN(0x0055a7a0, 0x21, SCALAR_DELETING_DTOR,

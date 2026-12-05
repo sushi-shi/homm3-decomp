@@ -85,6 +85,10 @@ SOURCE=.\gamecontext.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\genericresource.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\lodfile.cpp
 # ADD CPP /Gr
 # End Source File

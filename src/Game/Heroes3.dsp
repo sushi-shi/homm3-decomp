@@ -291,7 +291,8 @@ SOURCE=.\gametypewindow.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\genericresource.cpp
+SOURCE=..\ResourceManager\genericresource.cpp
+# ADD CPP /FI"string"
 # End Source File
 # Begin Source File
 

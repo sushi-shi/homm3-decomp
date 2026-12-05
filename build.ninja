@@ -593,15 +593,16 @@ build build/objdiff/base/global.obj: cl src/Game/global.cpp | $
       --compiled 967766400
 build global: phony build/objdiff/base/global.obj
 build build/objdiff/base/genericresource.obj: cl $
-    src/Game/genericresource.cpp | scripts/homm3/core/cc_wrap.py $
+    src/ResourceManager/genericresource.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
     config/retail/compile-paths.tsv config/retail/include-paths.tsv
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = genericresource
-  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\genericresource.cpp' $
-      --compiled 967766400
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\src\ResourceManager\genericresource.cpp' --compiled 967766400
 build genericresource: phony build/objdiff/base/genericresource.obj
 build build/objdiff/base/bitmap8.obj: cl src/Game/bitmap8.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
@@ -2359,9 +2360,9 @@ build build/mac/obj/global.o: mwcc src/Game/global.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = global
 build mac$:global: phony build/mac/obj/global.o
-build build/mac/obj/genericresource.o: mwcc src/Game/genericresource.cpp | $
-    scripts/homm3/mac/cc_wrap.py config/units.toml $
-    config/mac/toolchain.toml config/mac/sdk.toml $
+build build/mac/obj/genericresource.o: mwcc $
+    src/ResourceManager/genericresource.cpp | scripts/homm3/mac/cc_wrap.py $
+    config/units.toml config/mac/toolchain.toml config/mac/sdk.toml $
     include/Game/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
     scripts/homm3/mac/toolchain.py scripts/homm3/mac/sdk.py $
     scripts/homm3/mac/object.py config/mac/units.toml

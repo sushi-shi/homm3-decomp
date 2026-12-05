@@ -486,6 +486,16 @@ library = "Libraries"
 source = "src/ResourceManager/font.cpp"
 flags = "libraries_o2_gr_windows"
 
+# TGenericResource (Dreamcast genericresource.obj, Loki h3maped 0x081b4220):
+# no function survives; resourcemanager's GetResource, itself dropped,
+# references the constructor, which loads this member.
+[[unit]]
+unit = "genericresource"
+library = "Libraries"
+source = "src/ResourceManager/genericresource.cpp"
+flags = "libraries_o2_gr_windows"
+compare = false
+
 # Game sources compiled into the map editor.
 # rmg and rmg_support take stack arguments in their free functions here:
 # insertRmgWorkItem 0x4a489d and std::_Construct<TRmgObjectPlacementRule>
