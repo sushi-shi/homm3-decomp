@@ -22,8 +22,9 @@ with its Dreamcast callers and their source claims).
 - **Loki** `h3maped` dynamic symbols (g++ 2.95), functions and data.
 - **Loki game** `heroes3` is stripped: 343 dynamic imports and 12
   `__PRETTY_FUNCTION__`-style strings (`skNetPlay::*`), no game inventory.
-- **Mac** PEF: its traceback names are MSL runtime only (`std::` streams);
-  no game symbol names survive.
+- **Mac** PEF: its traceback names are MSL runtime only (`std::` streams).
+  No game function names survive, but each vtable's RTTI `type_info` keeps
+  the original class spelling (298 names; see the Mac section below).
 
 ## Status
 
@@ -94,3 +95,71 @@ Still open: `widget::ETypes`/`EQualifiers` and `button::TButtonStates` (no
 typed Dreamcast field records which values carry them), `TSeerData`'s twelve
 fields (need offset pairing), the typedefs (CodeView keeps underlying types at
 their uses), and the per-slot widget ids of the other windows.
+
+## Mac function inventory (lane MU, 2026-12-05)
+
+`homm3 mac inventory` divides PEF code section 0 into rows. A row is
+*unowned* when no `MAC_ADDRESS`/`MAC_COMPGEN_ADDRESS` claim and no
+runtime, glue or zlib label owns it.
+
+| rows | before | after |
+|---|---:|---:|
+| source claims | 4199 | 4335 |
+| runtime labels (`runtime-map.tsv`) | 438 | 634 |
+| vendor (`zlib-map.tsv`) | 31 | 37 |
+| glue | 362 | 362 |
+| unowned | 1891 (0x5c9f0 bytes, 13.3%) | 1553 (0x5440c bytes, 12.1%) |
+| unresolved gaps | 113 (0x24828) | 113 (0x24828) |
+
+How the rows were identified:
+- Relocation-masked matches of full-TU CodeWarrior hunks: lane listings
+  of 162 units, read-only.
+- Retail calls aligned with the CodeWarrior candidates' call names in each
+  paired function.
+- Mac vtables named through their RTTI. Word 0 of each vtable points to a
+  `type_info`, which points to the class name. Each named vtable is
+  aligned slot by slot with the claimed bodies.
+
+Added:
+- 35 standalone `MAC_ADDRESS` claims, all for source functions that have
+  no retail body. Examples: readRmgTemplateConnections,
+  TRmgMapItem::getObjectType, findConnection, the two-argument
+  selectBaseFrame, isRmgPointRightOfEdge, and the ICF-folded empty or
+  constant virtual overrides.
+- 1 Windows-VA pair: CMPEdit::OnKeyPress, which on Mac uses Mac key codes.
+- 100 class destructors from vtable slot 0:
+  - 28 paired with the class's `VA_COMPGEN`
+  - 72 standalone `MAC_COMPGEN_ADDRESS` (Mac-only bodies; Windows shares
+    another class's deleting wrapper)
+- 196 MSL template instances in `runtime-map.tsv`, owner `msl_cxx`.
+- 6 zlib `trees.c` bodies in `zlib-map.tsv`.
+
+No helper restoration was needed. Every helper call the Mac evidence shows
+from a non-exact Windows function already exists in source. The 74 unowned
+callees of the 96 Mac-paired non-exact game functions are MSL template
+instances (vector, bitset, set, sort, string), plus the six helpers claimed
+above.
+
+Remaining unowned rows by class. The classes are leads; the per-row table
+is `build/mac-mu/unowned.tsv`.
+
+| class | rows | bytes | reading |
+|---|---:|---:|---|
+| library_region | 496 | 0x158ec | after the last game TU (>= 0x268b2c): CW runtime, MSL C/C++, the Mac port layer, Smacker |
+| library_platform | 118 | 0x8f98 | same region; calls Toolbox glue (mac_port / mac_platform) |
+| vendor_zlib_region | 40 | 0x4bc0 | between zlib labels; zlib 1.1.3 source order identifies most |
+| global_dtor | 182 | 0x49c0 | deleting-destructor shape, reached only through TOC transition vectors: destructors registered for global objects (`__register_global_object`), mostly MSL containers |
+| static_init | 135 | 0x10488 | per-TU static initializers called from the startup routine at 0x0, e.g. the header-defined `bitset<10>` mask table repeated in many TUs |
+| unowned_callers_only | 142 | 0xadf4 | called only by other unowned rows: sort, tree, deque and vector internals |
+| template_shape / tiny_leaf / template | 175 | 0x6a18 | MSL template bodies without an exact hunk (allocator/compressed_pair constructors `stw r4,0(r3)`, iterator steps, bitset words) or under 0x14 bytes |
+| virtual / msl_virtual / class_dtor / msl_class_dtor | 95 | 0x16d8 | RTTI-named slots without a unique source method: duplicate per-TU vtable copies, MSL exception/stream classes, header-only classes |
+| address_taken | 42 | 0xc5c | function pointers taken through the TOC (callbacks) |
+| unknown / no_refs / game_objmatch / platform | 128 | 0x8c40 | to review; mostly MSL container internals for game types |
+
+Mac RTTI spellings absent from the source (passed to the naming lane):
+`t_start_<kind>_bonus` (eight bonus classes) and `t_start_bonus`,
+`t_crossover_options`, `t_start_hero_options`, `t_bonus_options`,
+`t_scenario_start_options`, `t_campaign_type_window`,
+`t_custom_campaign_window`, `t_net_file`, `CMPInputDlg1`, `CAdvancedOption`
+and `type_map_creation_bar`.
+
