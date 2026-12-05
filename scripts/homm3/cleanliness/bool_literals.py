@@ -334,28 +334,83 @@ def _overridden(ci):
     return overridden
 
 
+class UnitText:
+    """Project-relative paths, file bytes and declaration helpers shared by
+    the libclang sweeps (files outside the root or under `skip` are None)."""
+
+    def __init__(self, ci, root: Path, skip=()):
+        self.ci = ci
+        self.root = root.resolve()
+        self.skip = tuple(Path(s).resolve() for s in skip)
+        self.project: dict = {}
+        self.contents: dict = {}
+        self.locate = _file_location(ci)
+        K = ci.CursorKind
+        self.scopes = {K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.UNION_DECL}
+
+    def relative(self, name):
+        if name not in self.project:
+            path = Path(name).resolve()
+            inside = path.is_relative_to(self.root) and \
+                not any(path.is_relative_to(s) for s in self.skip)
+            self.project[name] = path.relative_to(self.root).as_posix() if inside else None
+        return self.project[name]
+
+    def text_of(self, path):
+        if path not in self.contents:
+            self.contents[path] = (self.root / path).read_bytes()
+        return self.contents[path]
+
+    def qualified(self, cursor) -> str | None:
+        """`Scope::Name` through namespaces and classes; None inside a
+        function, an anonymous scope or a template."""
+        parts = [cursor.spelling]
+        parent = cursor.semantic_parent
+        while parent is not None and parent.kind != self.ci.CursorKind.TRANSLATION_UNIT:
+            if parent.kind not in self.scopes or not parent.spelling:
+                return None
+            parts.append(parent.spelling)
+            parent = parent.semantic_parent
+        return "::".join(reversed(parts))
+
+    def type_range(self, cursor, name_location):
+        """(file, start, end, text) of the type written before the name."""
+        start_file, start = self.locate(cursor.extent.start)
+        name_file, end = self.locate(name_location)
+        if start_file is None or start_file != name_file or end < start:
+            return None
+        rel = self.relative(start_file)
+        if rel is None:
+            return None
+        data = self.text_of(rel)
+        text = data[start:end].decode("latin-1")
+        qualifier = re.search(r"(?:[A-Za-z_]\w*\s*::\s*)+$", text)
+        if qualifier:
+            text = text[:qualifier.start()]
+        words = text.rstrip()
+        stripped = words.lstrip()
+        start += len(words) - len(stripped)
+        while True:                                   # specifiers, claim macros
+            head = re.match(r"([A-Za-z_]\w*)\s+", stripped)
+            macro = re.match(r"[A-Z][A-Z0-9_]*\s*\([^()]*\)\s*|//[^\n]*\n\s*|"
+                             r"/\*.*?\*/\s*", stripped, re.S)
+            if macro:
+                head = macro
+            elif not head or head.group(1) not in _SPECIFIERS:
+                break
+            start += head.end()
+            stripped = stripped[head.end():]
+        return rel, start, start + len(stripped), stripped
+
+
 def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()) -> dict:
     """Declarations named natively and bool literal sites of one unit."""
-    root = root.resolve()
-    skip = tuple(Path(s).resolve() for s in skip)
-    project: dict = {}
-    contents: dict = {}
-
-    def relative(name):
-        if name not in project:
-            path = Path(name).resolve()
-            inside = path.is_relative_to(root) and not any(path.is_relative_to(s) for s in skip)
-            project[name] = path.relative_to(root).as_posix() if inside else None
-        return project[name]
-
-    def text_of(path):
-        if path not in contents:
-            contents[path] = (root / path).read_bytes()
-        return contents[path]
-
+    unit_text = UnitText(ci, root, skip)
+    relative, text_of = unit_text.relative, unit_text.text_of
+    qualified, type_range = unit_text.qualified, unit_text.type_range
     K = ci.CursorKind
     T = ci.TypeKind
-    locate = _file_location(ci)
+    locate = unit_text.locate
     overridden = _overridden(ci)
     index = ci.Index.create()
     unit = index.parse(str(source), args=list(arguments))
@@ -364,7 +419,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                       K.CONVERSION_FUNCTION}
     template_kinds = {K.FUNCTION_TEMPLATE, K.CLASS_TEMPLATE,
                       K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION}
-    scopes = {K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.UNION_DECL}
+    scopes = unit_text.scopes
     integers = {T.CHAR_U, T.UCHAR, T.USHORT, T.UINT, T.ULONG, T.ULONGLONG, T.CHAR_S,
                 T.SCHAR, T.WCHAR, T.SHORT, T.INT, T.LONG, T.LONGLONG, T.ENUM}
     pointers = {T.POINTER, T.LVALUEREFERENCE, T.RVALUEREFERENCE, T.MEMBERPOINTER}
@@ -390,45 +445,6 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         if canonical.kind != T.RECORD:
             return ""
         return base_name(canonical.spelling.split("<", 1)[0])
-
-    def qualified(cursor) -> str | None:
-        parts = [cursor.spelling]
-        parent = cursor.semantic_parent
-        while parent is not None and parent.kind != K.TRANSLATION_UNIT:
-            if parent.kind not in scopes or not parent.spelling:
-                return None
-            parts.append(parent.spelling)
-            parent = parent.semantic_parent
-        return "::".join(reversed(parts))
-
-    def type_range(cursor, name_location):
-        """(file, start, end, text) of the type written before the name."""
-        start_file, start = locate(cursor.extent.start)
-        name_file, end = locate(name_location)
-        if start_file is None or start_file != name_file or end < start:
-            return None
-        rel = relative(start_file)
-        if rel is None:
-            return None
-        data = text_of(rel)
-        text = data[start:end].decode("latin-1")
-        qualifier = re.search(r"(?:[A-Za-z_]\w*\s*::\s*)+$", text)
-        if qualifier:
-            text = text[:qualifier.start()]
-        words = text.rstrip()
-        stripped = words.lstrip()
-        start += len(words) - len(stripped)
-        while True:                                   # specifiers, claim macros
-            head = re.match(r"([A-Za-z_]\w*)\s+", stripped)
-            macro = re.match(r"[A-Z][A-Z0-9_]*\s*\([^()]*\)\s*|//[^\n]*\n\s*|"
-                             r"/\*.*?\*/\s*", stripped, re.S)
-            if macro:
-                head = macro
-            elif not head or head.group(1) not in _SPECIFIERS:
-                break
-            start += head.end()
-            stripped = stripped[head.end():]
-        return rel, start, start + len(stripped), stripped
 
     decls: dict = {}
     overrides: dict = {}
@@ -597,17 +613,36 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
 _CI = None
 
 
+class Tool:
+    """One libclang sweep over the images' units: its module (which defines
+    ``scan_unit(ci, source, arguments, root, names, skip)`` and runs
+    ``--image-run``), cache directory, cache version and the native names
+    handed to every scan. bool-literals and enum-literals share the driver."""
+
+    def __init__(self, label, module, cache, version, names):
+        self.label, self.module, self.cache, self.version = label, module, cache, version
+        self.names = names                            # root -> frozenset of names
+
+
+def _bool_names(root: Path) -> frozenset:
+    return frozenset(row["name"] for row in natives(root))
+
+
+BOOL = Tool("bool-literals", "homm3.cleanliness.bool_literals", CACHE, VERSION, _bool_names)
+
+
 def _worker(job):
     global _CI
-    source, arguments, root, names, skip, out, mark = job
+    module, source, arguments, root, names, skip, out, mark = job
     if _CI is None:
         from homm3.analysis.access_facts import load_cindex
         _CI = load_cindex()
+    import importlib
+    scanner = importlib.import_module(module)
     try:
-        facts = scan_unit(_CI, Path(source), arguments, Path(root), names, skip)
+        facts = scanner.scan_unit(_CI, Path(source), arguments, Path(root), names, skip)
     except Exception as error:
-        facts = {"errors": 1, "first_errors": [f"{type(error).__name__}: {error}"],
-                 "decls": [], "overrides": {}, "sites": []}
+        facts = {"errors": 1, "first_errors": [f"{type(error).__name__}: {error}"]}
     facts["fingerprint"] = mark
     facts["source"] = str(Path(source).relative_to(root))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -618,11 +653,11 @@ def _worker(job):
     return facts["source"], facts["errors"]
 
 
-def _cache_path(root: Path, image: str, source: str) -> Path:
-    return root / CACHE / image / (source.replace("/", "__") + ".json")
+def _cache_path(root: Path, image: str, source: str, cache: str = CACHE) -> Path:
+    return root / cache / image / (source.replace("/", "__") + ".json")
 
 
-def extract_image(root: Path, image: str, jobs: int, only=()) -> dict:
+def extract_image(root: Path, image: str, jobs: int, only=(), tool: Tool = BOOL) -> dict:
     from homm3.analysis.enum_contexts import closure_hash, image_units
     from homm3.core.compiler_profile import Profiles
     from homm3.core.project import Project
@@ -630,7 +665,7 @@ def extract_image(root: Path, image: str, jobs: int, only=()) -> dict:
     if profiles.mirror is None:
         sys.exit("VC6 header mirror unavailable; run a build first")
     skip = [str(profiles.mirror), str(root / "vendor"), str(root / "build")]
-    names = frozenset(row["name"] for row in natives(root))
+    names = tool.names(root)
     names_hash = hashlib.sha256("\n".join(sorted(names)).encode()).hexdigest()
     cache: dict = {}
     hashes: dict = {}
@@ -639,10 +674,10 @@ def extract_image(root: Path, image: str, jobs: int, only=()) -> dict:
         if only and Path(source).stem not in only:
             continue
         arguments = [*profiles.for_source(root / source), "-fsyntax-only", "-ferror-limit=0"]
-        text = (f"{VERSION}\0{names_hash}\0{' '.join(map(str, arguments))}\0"
+        text = (f"{tool.version}\0{names_hash}\0{' '.join(map(str, arguments))}\0"
                 f"{closure_hash(root, source, cache, hashes)}")
         mark = hashlib.sha256(text.encode()).hexdigest()
-        out = _cache_path(root, image, source)
+        out = _cache_path(root, image, source, tool.cache)
         if out.is_file():
             try:
                 if json.loads(out.read_text(encoding="utf-8")).get("fingerprint") == mark:
@@ -650,7 +685,8 @@ def extract_image(root: Path, image: str, jobs: int, only=()) -> dict:
                     continue
             except ValueError:
                 pass
-        todo.append((str(root / source), arguments, str(root), names, skip, str(out), mark))
+        todo.append((tool.module, str(root / source), arguments, str(root), names, skip,
+                     str(out), mark))
     summary = {"image": image, "fresh": fresh, "parsed": 0, "error units": []}
     if todo:
         with ProcessPoolExecutor(max_workers=max(1, jobs)) as pool:
@@ -661,17 +697,40 @@ def extract_image(root: Path, image: str, jobs: int, only=()) -> dict:
     return summary
 
 
-def extract(root: Path, jobs: int, images=None, only=()) -> int:
+def extract(root: Path, jobs: int, images=None, only=(), tool: Tool = BOOL) -> int:
+    """Refresh the cached units of the images, one child process per image
+    (each selects its image through the environment)."""
     from homm3.core import images as images_module
-    natives(root)                                     # build the cache once, here
+    tool.names(root)                                  # build the native cache once, here
     status = 0
     for image in images or IMAGES:
         environment = dict(os.environ)
         environment[images_module.IMAGE_ENV] = image
-        command = [sys.executable, "-m", "homm3.cleanliness.bool_literals",
+        command = [sys.executable, "-m", tool.module,
                    "--image-run", image, "--jobs", str(jobs), *only]
         status |= subprocess.run(command, env=environment, cwd=root).returncode
     return status
+
+
+def image_run(root: Path, image: str, jobs: int, only, tool: Tool = BOOL) -> int:
+    """The body of a child's ``--image-run``."""
+    summary = extract_image(root, image, jobs, set(only), tool)
+    print(f"[{tool.label}] {summary['image']}: {summary['parsed']} unit(s) parsed, "
+          f"{summary['fresh']} fresh", file=sys.stderr)
+    for unit in summary["error units"][:12]:
+        print(f"[{tool.label}]   clang errors: {unit}", file=sys.stderr)
+    return 0
+
+
+def cached_units(root: Path, cache: str, images=None):
+    """(image, unit stem, facts) for every cached unit of the images."""
+    for image in images or IMAGES:
+        directory = root / cache / image
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            yield image, Path(data.get("source", path.stem)).stem, data
 
 
 def load(root: Path, images=None) -> tuple[list, dict, list]:
@@ -680,21 +739,15 @@ def load(root: Path, images=None) -> tuple[list, dict, list]:
     decls: dict = {}
     overrides: dict = defaultdict(set)
     sites: dict = {}
-    for image in images or IMAGES:
-        directory = root / CACHE / image
-        if not directory.is_dir():
-            continue
-        for path in sorted(directory.glob("*.json")):
-            data = json.loads(path.read_text(encoding="utf-8"))
-            unit = Path(data.get("source", path.stem)).stem
-            for row in data.get("decls", []):
-                decls.setdefault((row["file"], row["offset"]), dict(row, units=set()))
-                decls[(row["file"], row["offset"])]["units"].add((image, unit))
-            for usr, bases in data.get("overrides", {}).items():
-                overrides[usr].update(bases)
-            for row in data.get("sites", []):
-                sites.setdefault((row["file"], row["offset"]), dict(row, units=set()))
-                sites[(row["file"], row["offset"])]["units"].add((image, unit))
+    for image, unit, data in cached_units(root, CACHE, images):
+        for row in data.get("decls", []):
+            decls.setdefault((row["file"], row["offset"]), dict(row, units=set()))
+            decls[(row["file"], row["offset"])]["units"].add((image, unit))
+        for usr, bases in data.get("overrides", {}).items():
+            overrides[usr].update(bases)
+        for row in data.get("sites", []):
+            sites.setdefault((row["file"], row["offset"]), dict(row, units=set()))
+            sites[(row["file"], row["offset"])]["units"].add((image, unit))
     return (sorted(decls.values(), key=lambda d: (d["file"], d["offset"])), overrides,
             sorted(sites.values(), key=lambda s: (s["file"], s["offset"])))
 
@@ -894,12 +947,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     root = Path(common.HOMM3_DIR)
     if args.image_run:
-        summary = extract_image(root, args.image_run, args.jobs, set(args.units))
-        print(f"[bool-literals] {summary['image']}: {summary['parsed']} unit(s) parsed, "
-              f"{summary['fresh']} fresh", file=sys.stderr)
-        for unit in summary["error units"][:12]:
-            print(f"[bool-literals]   clang errors: {unit}", file=sys.stderr)
-        return 0
+        return image_run(root, args.image_run, args.jobs, args.units)
     if not args.no_extract:
         extract(root, args.jobs, args.images, args.units)
     findings, decls, overrides, sites, rows = report(root, args.images, args.kind,
