@@ -477,7 +477,7 @@ Open items (inferred, no evidenced body yet):
 | game | pass 1 | KERNEL32 | 2 | dropped game code; Dreamcast's `mmdbf` (csprite) and `inputManager::FocusTheWidget` call `OutputDebugString` (absent from retail) but are controller/debug code |
 | game | pass 1 | IFC20 | 1 | dropped force-feedback code; Windows-only, no native record |
 | game | pass 2 | USER32 | 2 | new run: Victor members (USER32 functions no game object imports) |
-| game | pass 2 | KERNEL32, GDI32 | 9+21 or 11+19 | Victor's seven members and LIBCMT's two |
+| game | pass 2 | KERNEL32, GDI32 | 9+21 | Victor's members and LIBCMT's two; since lane VR4 (TIFF) only this solution fits the candidate's runs, Victor's GDI32 +21 is loaded and one pass-2 KERNEL32 import remains (the two missing LIBCMT members) |
 | editors | pass 2 | KERNEL32, GDI32 | see above | Victor's seven members; h3ccmped's extra KERNEL32 import is its extra LIBCMT member |
 
 The editors' two C++ objects (lane IM2, 2026-12-05): `GetResource`,

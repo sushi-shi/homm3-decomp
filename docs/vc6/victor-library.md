@@ -859,3 +859,88 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   `code-order` 476; h3ccmped `rich` 4, `imports` 241, `data` 0,
   `code-order` 130. All retained Victor functions stay exact in the
   three images.
+
+### Lane VR4: the TIFF module, its codecs and `usetable`
+
+- `victor_tiff` (lock 5) gains the TIFF module (repfiles98
+  0x410c4c..0x413dd4): `savetif`, `savetifpage` (appending a page goes
+  through a temporary copy: GetTempPathA, GetTempFileNameA), `loadtif`,
+  `loadtifpage`, `loadtifpalettepage`, `loadtifpalette`, `tiffinfo`,
+  `tiffinfopage`, `tiffgetpageinfo`, `tiffsetxyresolution`,
+  `tiffgetxyresolution`, the IFD reader and writer, the strip reader and
+  writer, the page-chain walker, the T.4/T.6 (CCITT RLE, Group 3, Group 4)
+  coders and decoders and the byte-order helpers. With it: the table
+  worker that `usetable` calls (0x413fa4, 0x414004, 0x414104), the LZW
+  codecs (0x414304..0x414e7f, refused until the GIF module's `unlockLZW`
+  calls 0x414e74) and the PackBits packer and unpacker (0x4062f8,
+  0x406430, 0x406478). The jump tables at 0x4128e4 and 0x413a64 fill the
+  two "unlisted" gaps of the loader and the IFD reader. `usetable`
+  (0x4152d4) joins `victor_palconv` ahead of `victowinpal`, as in the
+  1995-97 DLLs.
+- Member ownership. repfiles98's object order reads as alphabetical by
+  source file (`orimage`, then the PackBits pair, then
+  `pixelcount`, `pixellize`; the TIFF module, then `setpixelcolor`,
+  `subimage`, the table worker, `threshold`, then the LZW codecs), so
+  the worker, the codecs and PackBits are objects of their own there.
+  The `.data` run agrees: the TIFF object's data (its own copy of the T.4
+  tables at 0x41e7bc, the IFD image, ..., "NEW") is followed by "sss" (the
+  worker's argument string for the palette-image wrapper) and by a second,
+  unreferenced copy of the T.4 tables and the LZW unlock flag (0x41eba0,
+  0x41ed54): the codecs' object. Retail holds one copy of the tables and
+  its member count (69/80/80) has no room for further members, so the
+  worker, the codecs and PackBits, whose only callers are the TIFF module
+  and `usetable`, stand in the TIFF member. `setpixelcolor`,
+  `getpixelcolor`, `subimage` and `threshold` (0x413dd4..0x414304) are
+  exported functions nothing calls; they are left out (`threshold` would
+  need the monochrome helper 0x405db0 of the `mirrorimage` object).
+- The "NEW" literal. Retail holds no "NEW", "sss", "GDI32.DLL",
+  "CreateDIBSection" or "TRUEVISION-XFILE" (without the dot) anywhere: VC5's
+  `/Gf` literals are COMDATs and `/OPT:REF` drops those only dropped code
+  names, as the allocation member's initializer and TGA's footer check
+  show (their literals leave no bytes; the allocation member's data ends
+  exactly at the `loadpcx` member's 0x68d2a0). The sixteen zero bytes at
+  0x68d730 are not literal space. The TIFF member's data maps one to one
+  onto repfiles98's with every array of eight bytes or more 8-aligned
+  (the resolution 0x41eaa4 = 0x68d628, the compression tags 0x41eab0 =
+  0x68d638, the header, the writer's two twelve-byte row tables 0x41eacc
+  and 0x41ead8 = 0x68d658 and 0x68d668, the four option lists, the
+  reader's row tables 0x41eb5c and 0x41eb68 = 0x68d6f0 and 0x68d700, and
+  the 36-byte record tiffinfo starts from, 0x41eb74 = 0x68d710..0x68d734);
+  it ends at 0x68d734. TGA's 8-aligned data then starts at 0x68d738 with
+  the footer record repfiles98 writes (0x41e778: two zero dwords, the
+  extension and developer offsets, then "TRUEVISION-XFILE."), whose
+  signature is the claimed `g_victorTgaSignature` at 0x68d740. So
+  0x68d734..0x68d737 is alignment and 0x68d738..0x68d73f the record's two
+  offsets. The claims keep their extents: the 232-byte TIFF record at
+  0x68d658 now names its members (row tables, option lists, the default
+  record and a twelve-byte zero tail standing for the alignment and TGA's
+  offsets). Restoring the footer record in `victor_tga` (26 bytes at
+  0x68d738) and the separate TIFF variables needs reviewed padding rows
+  for the new gaps (config/retail/data-extents.tsv), left for a data
+  pass.
+- The editors' `victorDestroyLock5` reads CUR 97.86% after this change
+  (MAX held; the game stays 100%): the placement tables name the lock by
+  VC5's static-symbol suffix (`_g_victorLock5$S29127`), which the new
+  statics renumber (`$S29279`). The bytes are the same; regenerating the
+  editors' placement tables restores it.
+- Relinks: game `rich` 8 to 6, `imports` 161 to 153, `data` 18 to 10,
+  `code-order` 228 to 231, Rich 1/0 264 to 266 (GetTempPathA,
+  GetTempFileNameA); h3maped `rich` 2, `imports` 0, `data` 26 to 18,
+  `code-order` 476 to 471, Rich 1/0 equal; h3ccmped `rich` 4 to 3,
+  `imports` 241 to **0** (the whole import table equals retail's), `data`
+  0, `code-order` 130 to 123, Rich 1/0 equal (504, GetTempPathA). Rich
+  0/0 stays 69/80/80.
+- The game's last four short imports: with the candidate's run lengths
+  only lane IM's first solution remains feasible (build/victor-vr4/im):
+  KERNEL32 pass 1 +2 and IFC20 +1 (dropped game code, no native record)
+  and KERNEL32 pass 2 +1. Victor's pass-2 GDI32 run (25 loaded) is now
+  exactly that solution's +21; the pass-2 KERNEL32 import fits the game's
+  two missing LIBCMT members (10/8168, 176 of 178), not Victor.
+- `pixellize` (0x406630) and its worker (0x406680) form an object of
+  their own that nothing calls; they import nothing new and stand in no
+  member. 0x40f944 is retail's `victorDecodeRleBytes` (0x604510, the same
+  assembly; stdcall there, cdecl in retail). repfiles98 keeps all four PCX
+  kernels (0x40f864 = `victorConvertRgbPlanesToBgr`, 0x40f89c a nibble
+  unpacker without a retail body, 0x40f8d8 = `victorUnpackFourPlanes`,
+  0x40f944) inside its PCX object, between `pcxinfo` and `savepcx`; retail
+  orders the three it keeps the other way round.
