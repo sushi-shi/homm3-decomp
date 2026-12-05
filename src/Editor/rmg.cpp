@@ -6623,6 +6623,13 @@ void type_random_map_generator::repairWaterZoneBorders()
     }
 }
 
+// Provisional Complete-only bookkeeping boundary, the counterpart of
+// decrementObjectCount; no separate retained body is known.
+void TRmgZone::incrementObjectCount(TAdventureObjectType objectType)
+{
+    ++m_objectCountByType[objectType];
+}
+
 // Derived generator vtable 0x640c44 slot 1; the existing base interface
 // fixes the object/by-value-position signature (ret 0x10). Retail expands
 // base registration, increments +0x1110's object-type count, and, for a
@@ -6665,15 +6672,28 @@ void type_random_map_generator::repairWaterZoneBorders()
 // cb 752 or more (ours 729) with no new site after costs' pop_back. A
 // pointer check costs 7 tuples: HOMM3_RELEASE_VERIFY(object != NULL) and
 // (prototype != NULL) give cb 743 and are byte-flat in both images, as is a
-// contains() check of the seed. Four such checks would be needed; none is
-// adopted.
+// contains() check of the seed. Checks of object, object->m_properties and
+// prototype (cb 753) give every retail call (game 99.28 with the zone
+// helper below); they are not adopted, since the stack slots stay apart.
+// The zone's count goes through incrementObjectCount, the counterpart of
+// removeObject's decrementObjectCount: retail increments the zone's slot in
+// place (inc [ecx+4*edx+0x44]) where the written-out increment formed the
+// address first (lea, then inc [ecx]); game 92.33 -> 94.76, map editor flat.
+// Residual stack slots (game, with the checks): retail gives the step cost
+// its own slot at the top of the frame (-0x10, also in the map editor) and
+// keeps the direction in the dead object home (+8) and the table cursor in
+// position.m_z's (+0x14); here the step cost shares +8 with the pushed zero,
+// the direction takes +0x14 and the cursor the object copy's slot. Moving
+// the nextPosition, nextCost or direction declarations (function, loop or
+// statement scope), ++/+=/post-increment spellings and an inline search
+// helper (frame 0x54) do not move them.
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
 {
     t_abstract_random_generator::addObject(object, position);
     TObjectType* prototype = object->m_properties->m_prototype;
-    int objectType = prototype->getType();
+    TAdventureObjectType objectType = prototype->getType();
     ++m_objectCountByType[objectType];
     if (prototype->hasTrigger()) {
         TTilePoint trigger = prototype->getTriggerLoc();
@@ -6686,7 +6706,7 @@ void type_random_map_generator::addObject(type_object* object, TRmgMapPosition p
         TRmgMapItem* seed = m_map.getMapItem(currentPosition);
         int zoneIndex = seed->m_zoneState.m_zone;
         if (zoneIndex >= 0)
-            ++m_zones[zoneIndex]->m_objectCountByType[objectType];
+            m_zones[zoneIndex]->incrementObjectCount(objectType);
         seed->m_zoneState.m_objectDistance = 0;
         positions.push_back(currentPosition);
         costs.push_back(0);

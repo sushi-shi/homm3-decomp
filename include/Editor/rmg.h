@@ -1664,6 +1664,7 @@ struct TRmgZone {
     std::vector<TRmgPoint> m_entrances;   // +0x404
 
     TRmgZone(TRmgTemplateZone* slot);
+    void incrementObjectCount(TAdventureObjectType objectType);
     void decrementObjectCount(TAdventureObjectType objectType);
     void chooseCreatureTownType(unsigned char expanded);
     void chooseTerrain();
