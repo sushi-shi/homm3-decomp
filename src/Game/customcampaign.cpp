@@ -914,6 +914,18 @@ void TCampaignStartBonusOption::read(TAbstractFile* file)
 // The scalar deleting destructor the seven derived bonus classes share;
 // every derived vftable's slot 0 points here.
 VA_COMPGEN(0x00485340, 0x21, SCALAR_DELETING_DTOR, TCampaignSpellBonus)
+MAC_COMPGEN_ADDRESS(0x093648, 0x60, SCALAR_DELETING_DTOR, TCampaignSpellBonus)
+
+// Mac emits a destructor (with the delete flag) for each bonus class's
+// vtable slot 0. Its RTTI spells the classes t_start_<kind>_bonus, for
+// example t_start_spell_bonus. Windows shares the deleting wrapper above.
+MAC_COMPGEN_ADDRESS(0x099c38, 0x60, IMPLICIT_DTOR, TCampaignResourceBonus)
+MAC_COMPGEN_ADDRESS(0x099c98, 0x60, IMPLICIT_DTOR, TCampaignSecondarySkillBonus)
+MAC_COMPGEN_ADDRESS(0x099cf8, 0x60, IMPLICIT_DTOR, TCampaignPrimarySkillBonus)
+MAC_COMPGEN_ADDRESS(0x099d58, 0x60, IMPLICIT_DTOR, TCampaignArtifactBonus)
+MAC_COMPGEN_ADDRESS(0x099db8, 0x60, IMPLICIT_DTOR, TCampaignBuildingBonus)
+MAC_COMPGEN_ADDRESS(0x099e18, 0x60, IMPLICIT_DTOR, TCampaignCreatureBonus)
+MAC_COMPGEN_ADDRESS(0x099e78, 0x6c, IMPLICIT_DTOR, TCampaignSpellScrollBonus)
 
 VA(0x00485380, 0x32)
 MAC_ADDRESS(0x0936a8, 0x58)

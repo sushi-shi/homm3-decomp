@@ -1139,8 +1139,12 @@ CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, c
     m_prevEdit = NULL;
 }
 
+// Mac 0x21cecc, slot 15 of the RTTI-named CMPEdit vtable, is this handler
+// with Mac key codes: up arrow (0x7e) moves to the previous edit without a
+// shift test; tab, return and down arrow (0x30, 0x24, 0x7d) move to the next.
 VA(0x005107d0, 0x73)
 DC_ADDRESS(0x1020c4, 0x98)
+MAC_ADDRESS(0x21cecc, 0x88)
 int CMPEdit::OnKeyPress(message* msg)
 {
     if (!focus)

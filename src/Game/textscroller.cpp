@@ -235,6 +235,7 @@ void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
 
+MAC_ADDRESS(0x25b7b4, 0x4)
 void type_text_scroller::Draw() const
 {
 }

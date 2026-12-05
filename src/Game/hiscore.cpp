@@ -459,6 +459,7 @@ int highScoreManager::Open(int newPriority)
 // Original: highScoreManager::Close; hiscore.cpp:711
 // Shares the empty close body.
 DC_ADDRESS(0x0d7b88, 0x44)
+MAC_ADDRESS(0x10a878, 0x4)
 void highScoreManager::Close()
 {
 }

@@ -691,6 +691,7 @@ void type_record_erase::undo()
 // E:\gamedcs\event_record.cpp:646
 // The retail slot folds to the shared `mov eax,8; ret` body.
 DC_ADDRESS(0x08d528, 0x4)
+MAC_ADDRESS(0x0c0aa4, 0x8)
 type_event_record_type type_record_hide_hero::get_type() const
 {
     return const_record_hide_hero;
@@ -830,6 +831,7 @@ type_event_record* type_record_show_hero::create()
 // E:\gamedcs\event_record.cpp:744
 // The retail slot folds to the shared `mov eax,9; ret` body.
 DC_ADDRESS(0x08d7e8, 0x4)
+MAC_ADDRESS(0x0c0fb4, 0x8)
 type_event_record_type type_record_show_hero::get_type() const
 {
     return const_record_show_hero;

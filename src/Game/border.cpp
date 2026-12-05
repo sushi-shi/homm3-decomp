@@ -130,6 +130,7 @@ void border::zBufferDraw(unsigned short* zBuffer, int id) const {}
 // Original: border::Draw; border.cpp:161
 // Shares the empty no-argument body.
 DC_ADDRESS(0x054598, 0x4)
+MAC_ADDRESS(0x05e588, 0x4)
 void border::Draw() const {}
 
 // Original: coloredBorder::coloredBorder; border.cpp:174
