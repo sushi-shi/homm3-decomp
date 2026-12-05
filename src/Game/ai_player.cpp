@@ -3960,7 +3960,7 @@ MAC_ADDRESS(0x034618, 0xbc)
 LOC(4155, 18)
 static void check_gate_purchase(type_point point)
 {
-    int townId = gpGame->GetTownId(point.x, point.y, point.z);
+    long townId = gpGame->GetTownId(point.x, point.y, point.z);
     if (townId >= 0) {
         town* currentTown = gpGame->GetTown(townId);
         if (!currentTown->HasBuilding(EXTRA_1_ID, true))
@@ -4253,7 +4253,7 @@ MAC_ADDRESS(0x0360c8, 0x12c)  // MAC_ABSTRACTION_FROM(tokens1:43a2ba7d1807,51.31
 LOC(4643, 20)
 long AI_get_ship_cost(const hero* our_hero, type_point point)
 {
-    const playerData* player = &gpGame->player[our_hero->playerOwner];
+    playerData* player = &gpGame->player[our_hero->playerOwner];
     town* shipyardTown =
         get_shipyard_town(player, point.x, point.y, point.z);
     int cost[NUM_RESOURCES];
@@ -4279,8 +4279,8 @@ bool type_AI_player::hire_heroes()
 {
     // Dreamcast's local statics; retail .data holds them right behind
     // attempt_teleport's const_thresholds (0x660518 / 0x66052c).
-    DATA(0x00660518) static int hero_limits[5] = { 2, 3, 4, 5, 6 };
-    DATA(0x0066052c) static int global_limits[5] = { 8, 11, 14, 17, 20 };
+    DATA(0x00660518) static long hero_limits[5] = { 2, 3, 4, 5, 6 };
+    DATA(0x0066052c) static long global_limits[5] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
@@ -5832,7 +5832,7 @@ type_AI_initializer::type_AI_initializer()
     // ended by a (0, 0) pair: Windows and the Mac data section both store
     // the second zero directly after the first, before the next object.
     DATA(0x006605d8)
-    static int const_visibility_values[] = {
+    static long const_visibility_values[] = {
         2, 1, 4, 100, 5, 200, 6, 400, 8, 100, 10, 500,
         11, 1, 12, 10, 13, 1000, 14, 1, 15, 1, 16, 10,
         17, 10, 20, 10, 22, 1, 23, 100, 24, 10, 25, 10,
