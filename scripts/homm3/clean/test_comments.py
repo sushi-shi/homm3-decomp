@@ -147,6 +147,30 @@ class MixedTest(unittest.TestCase):
         self.check("// E:\\gamedcs\\kb.cpp:4102 The victory screen. DC 4123 records the score. "
                    "Mac 0xd5290 tests it. Later arms reload it.\n", "The victory screen.")
 
+    def test_colon_introducing_evidence(self):
+        self.check("// The eighteen combat hero animations, indexed [townType][sex]: DC's "
+                   "?sCmbtHero@combatManager@@0QAY01$$CBUSCmbtHero@1@A is a [][2] table.\n",
+                   "The eighteen combat hero animations, indexed [townType][sex].")
+
+    def test_dense_paragraph_after_an_offset_note(self):
+        self.check("    // +0x47a. AI_value_of_combat (0x42730f) reads this as a float and uses "
+                   "it as the side's combat modifier. DC-attested accessor name: get_aggression.\n"
+                   "    float aggression;\n",
+                   "AI_value_of_combat reads this as a float and uses it as the side's combat "
+                   "modifier.")
+
+    def test_dense_rule_is_per_paragraph(self):
+        d = decide("// The fort page. Mac 0x1234567 keeps it. DC 7354 too.\n//\n"
+                   "// Each row is a dwelling, its creature and its growth.\nint x;\n")
+        self.assertEqual(" ".join(d.text.split()),
+                         "The fort page. Each row is a dwelling, its creature and its growth.")
+
+    def test_hex_dump_rows(self):
+        d = decide("// The rows of the base class's table:\n//     0056cbe0 004ec560 00617d9a\n"
+                   "//     0056cd00 0056ce50\n")
+        self.assertEqual(d.text, "The rows of the base class's table:")
+        self.assertEqual([p.rule for p in d.pieces if not p.keep], ["address", "address"])
+
     def test_stub_and_orphan(self):
         d = decide("// CampaignEditor.rc - the retail h3ccmped.exe resources as source.\n")
         self.assertEqual(d.action, "drop")

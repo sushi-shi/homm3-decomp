@@ -194,7 +194,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
               r"|\bmatching (?:tree|build|source)\b|\bsimilarity\b|\bscore-neutral\b", _I),
     ("process", r"\bFLAGGED\b|\bPROVEN\b|\bTODO\b|\bFIXME\b|\bXXX\b", 0),
     ("process", r"\bprob(?:e|es|ed|ing)\b|\bmeasured\b|\bthe candidate\b|\blevers?\b"
-                r"|\bbudget\b|\btuple\b|\blane\b|\bcommit [0-9a-f]{7,}|\bhomm3 |\bobjdiff\b"
+                r"|\bbudget\b|\btuples?\b|\bC1's\b|\blane\b|\bcommit [0-9a-f]{7,}|\bhomm3 |\bobjdiff\b"
                 r"|\bdelink|\bclaim(?:s|ed)?\b|\banchor-[\w-]+|\border-map\b|\bcensus\b"
                 r"|\bprov(?:e|es|ed|en|ing)\b|\bproof\b|\bevidenc(?:e|ed)\b|\bcorroborat"
                 r"|\battest|\brecover(?:s|ed|y)?\b|\breconstruct|\bprovisional\b|\binvented\b"
@@ -421,7 +421,7 @@ def _prune(clause: str) -> tuple[str, list[tuple[str, str]]]:
         previous = protected
         protected = re.sub(r"\s*\([^()]*\)|\s*\[[^\[\]]*\]", paren, protected)
     # A leading offset tag: "+0x60, the boat animation's current frame."
-    lead = re.match(r"\s*[+@]\s?0x[0-9a-fA-F]+(?:\s*(?:\.\.|-)\s*\+?0x[0-9a-fA-F]+)?[,:]?\s+",
+    lead = re.match(r"\s*[+@]\s?0x[0-9a-fA-F]+(?:\s*(?:\.\.|-)\s*\+?0x[0-9a-fA-F]+)?[,:]\s+",
                     protected)
     if lead and len(protected[lead.end():].split()) >= 2:
         removed.append((lead.group().strip().rstrip(",:"), "offset"))
@@ -435,6 +435,13 @@ def _prune(clause: str) -> tuple[str, list[tuple[str, str]]]:
                 and re.match(r"\s*[a-z]+\b(?![_(:])", rest)):
             removed.append((head.strip().rstrip(":"), evidence(head)))
             return _finish(_capitalize(rest.lstrip()) + separator, removed)
+        # An explanation whose colon introduces the evidence for it: "The
+        # eighteen combat hero animations, indexed [townType][sex]: DC's ..."
+        if not evidence(head) and evidence(rest) and _words(head) >= 5:
+            removed.append((rest.strip(), evidence(rest)))
+            end = re.search(r"[.!?]\s*$", rest)
+            return _finish(head.rstrip().rstrip(":") + (end.group().strip() if end else "")
+                           + separator, removed)
     segments = _depth_split(protected, _rx(r",\s+"))
     if len(segments) > 1:
         texts = [_restore(s, saved) for s in segments]
@@ -584,7 +591,8 @@ def _classify_prose(text: str, pieces: list[Piece]) -> str:
 
 # Drop rules that only locate a comment (a Dreamcast path, an original name
 # with its line); a dense unit's lead may follow them.
-LOCATION_RULES = frozenset(("dc-path", "source-line", "native-name", "address"))
+LOCATION_RULES = frozenset(("dc-path", "source-line", "native-name", "address", "offset",
+                            "offset tag"))
 # Evidence a short label before a colon may carry ("Inlined into every
 # CreateWin: push the widget ..."); the explanation after it is kept.
 LABEL_RULES = frozenset(("inline", "address", "dreamcast", "mac", "loki", "retail", "native-name",
@@ -708,8 +716,12 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
                                         retail_bug)
             kept = " ".join(r[0] for r in results if r[0])
             unchanged = all(r[1] for r in results)
-            if kind == "row" and not unchanged:
-                kept = ""                    # a table row is kept whole or not at all
+            if kind == "row" and (not unchanged or (_words(joined) == 0
+                                                   and re.search(r"[0-9a-fA-F]{6}", joined))):
+                kept = ""                    # a table row is kept whole or not at all; a
+                if unchanged:                # row of bare hex is an address dump
+                    for piece in pieces[start:]:
+                        piece.keep, piece.rule = False, "address"
             entries.append((index, kept or None, unchanged, start, len(pieces), kind,
                             item if unchanged else [prefix + kept]))
     # A table is kept whole or not at all: a row whose siblings were
@@ -724,21 +736,25 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
                         if piece.keep:
                             piece.keep, piece.rule = False, "table row"
                     entries[i] = (entry[0], None, False) + entry[3:]
-    # A dense unit, mostly evidence: keep only its lead, the run of kept
-    # sentences it opens with (after any location notes); later scraps
+    # A dense paragraph, mostly evidence: keep only its lead, the run of
+    # kept sentences it opens with (after any location notes); later scraps
     # explain the evidence around them.
-    dropped_count = sum(1 for e in entries if e[1] is None)
-    kept_count = len(entries) - dropped_count
-    if not retail_bug and dropped_count >= 2 and dropped_count > kept_count:
-        first = 0
-        while first < len(entries) and entries[first][1] is None and all(
-                p.rule in LOCATION_RULES for p in pieces[entries[first][3]:entries[first][4]]):
-            first += 1
-        end = first
-        while end < len(entries) and entries[end][1] is not None:
+    for index in range(len(paragraphs)):
+        group = [i for i, e in enumerate(entries) if e[0] == index]
+        dropped_count = sum(1 for i in group if entries[i][1] is None)
+        if retail_bug or dropped_count < 2 or dropped_count <= len(group) - dropped_count:
+            continue
+        at = 0
+        while at < len(group) and entries[group[at]][1] is None and all(
+                p.rule in LOCATION_RULES
+                for p in pieces[entries[group[at]][3]:entries[group[at]][4]]):
+            at += 1
+        end = at
+        while end < len(group) and entries[group[end]][1] is not None:
             end += 1
-        for i, entry in enumerate(entries):
-            if entry[1] is not None and entry[5] == "prose" and not first <= i < end:
+        for position, i in enumerate(group):
+            entry = entries[i]
+            if entry[1] is not None and entry[5] == "prose" and not at <= position < end:
                 for piece in pieces[entry[3]:entry[4]]:
                     if piece.keep:
                         piece.keep, piece.rule = False, "after evidence"

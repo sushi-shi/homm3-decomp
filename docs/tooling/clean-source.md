@@ -195,10 +195,15 @@ fewer) and is kept, except that:
 - a sentence that lost clauses and keeps fewer than three words is a stub
   (`CampaignEditor.rc.`) and is dropped;
 - a table whose rows were partly dropped is dropped whole;
-- a **dense** unit, with at least two dropped sentences and more dropped than
-  kept, keeps only its lead: the run of kept sentences it opens with (after
-  any location notes such as a Dreamcast path). The scraps after the
-  evidence explain the evidence.
+- a **dense** paragraph, with at least two dropped sentences and more dropped
+  than kept, keeps only its lead: the run of kept sentences it opens with
+  (after any location notes such as a Dreamcast path or an offset). The
+  scraps after the evidence explain the evidence;
+- an indented table row made only of hex numbers is an address dump.
+
+An explanation whose colon introduces its evidence keeps the part before
+the colon (`The eighteen combat hero animations, indexed [townType][sex]:
+DC's ?sCmbtHero... is a [][2] table` keeps the first half).
 
 A unit kept whole is written as it was. A rewritten unit keeps every
 unchanged paragraph, list item and table row as written and rewraps the rest
@@ -295,8 +300,8 @@ Each object pair is reported in `report.tsv` as:
 - `different`, naming each differing section.
 
 The sources use no `__FILE__`, `__LINE__`, `__DATE__`, `__TIME__` or
-`__COUNTER__`, so keeping, rewriting or deleting comments, and with them line numbers, cannot reach
-the code.
+`__COUNTER__`, so keeping, rewriting or deleting comments, and with them
+line numbers, cannot reach the code.
 
 `homm3 clean --parse` is the complement: it parses every unit from both trees
 with the project's clang options (`homm3.core.compiler_profile`, the VC6
