@@ -7322,7 +7322,7 @@ void advManager::TownQuickView(int townId, int x, int y,
         return;
 
     int player = gpGame->GetLocalPlayerGamePos();
-    const town* const thisTown = gpGame->GetTown(townId);
+    town* const thisTown = gpGame->GetTown(townId);
     TSkillMastery identifyLevel = get_identify_level(thisTown->get_location());
 
     if (DebugViewAll && thisTown->playerOwner != giCurPlayer) {
@@ -8836,7 +8836,7 @@ void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
         return;
 
     int soundsFound = 0;
-    char saveSounds[max_environment_sounds];
+    signed char saveSounds[max_environment_sounds];
     memset(saveSounds, 0, sizeof(saveSounds));
 
     int i;
