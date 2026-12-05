@@ -941,7 +941,7 @@ LOC(1059, 29)
 long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery mastery, army* target) const
 {
     // Dreamcast's local static: chain lightning bounces by mastery.
-    DATA(0x0063b7c8) static const long max_affected[kNumMasteries] = { 4, 4, 5, 5 };
+    DATA(0x0063b7c8) static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
     long count = max_affected[mastery];
     long enemyDamage = 0;
     long friendlyDamage = 0;
