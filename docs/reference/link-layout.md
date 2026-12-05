@@ -379,22 +379,104 @@ ignored) and checked against the whole game link:
   none of, so the two came from an older tool.
   `homm3.build.import_libraries` writes them in that format
   (config/retail/import-libraries.tsv `long-format`).
-- **Dropped imports: d = 38.** Retail's 1/0 is 270 and its table holds
-  274 imports, 42 of them from the long-format libraries, so retail loaded
-  270 - (274 - 42) = 38 short imports that `/OPT:REF` then dropped. The
-  candidate loads 4 (`FatalAppExitA`, `TlsFree`, `GetCurrentThread`,
-  `SetConsoleCtrlHandler`, all LIBCMT's) plus winfile's (below). Each is a
-  function the original objects compiled and the image does not hold. Its
-  DLL and load position move the IAT; its name is not recoverable from the
-  image (no orphan hint/name strings remain). So `imports` cannot reach 0
-  before that code is restored, and retail's IAT alone does not identify
-  it (a hill climb over the sequence stalls near 100 of 274 slots).
+- **Dropped imports: d = 39** (corrected 2026-12-05, lane IM). Retail's
+  1/0 is 270 and its table holds 274 imports: 42 from the long-format
+  mss32/smackw32 members and `DirectDrawCreate`, which DDRAW.LIB also
+  supplies as a long-format member (Rich 19/9049, equal in both images).
+  So retail loaded 270 - (274 - 43) = 39 short imports that `/OPT:REF` then
+  dropped. The candidate loads 4 (`FatalAppExitA`, `TlsFree`,
+  `GetCurrentThread`, `SetConsoleCtrlHandler`, all LIBCMT's), so 35 are
+  missing. Each is a function the original objects compiled and the image
+  does not hold. Its name is not recoverable from the image (no orphan
+  hint/name strings remain); its DLL and its run are (below).
 - **winfile.** Dreamcast's `winfile.obj` has GetLastError, UpdateError,
   Rename, SetAttribute, GetAttribute and fourteen CFindFile methods with no
   retail body. Restored (dropped by `/OPT:REF`), they put
   `GetFileAttributesA` ahead of `WriteFile` and `FindClose`,
   `FindFirstFileA`, `FindNextFileA` at the end of KERNEL32's first run, as
   retail's pull order has them.
+
+### Where the dropped imports were loaded (lane IM, 2026-12-05)
+
+Scratch and tools: `build/imports-im` (ignored; NOTES.md there).
+
+- **Hint/name order is load order.** LINK writes the hint/name records
+  (`.idata$6`) unsorted, in load order across all DLLs: on the candidate
+  game link they equal linksim's import order for all 264 named imports.
+  Retail's load order of its present named imports is therefore read off
+  the image; only ordinal imports (WSOCK32's ten), null thunks and dropped
+  imports are unknown.
+- **Runs.** LINK pulls import members one library scan at a time, so the
+  load sequence is a series of runs, each of one DLL: the game's is
+  VERSION, WINMM, mss32, smackw32, DDRAW, WSOCK32, KERNEL32, USER32,
+  GDI32, ADVAPI32, SHELL32, ole32, binkw32, IFC20 (pass 1: the objects'
+  references), then KERNEL32 and GDI32 again (pass 2: references of the
+  Victor and LIBCMT members pulled in pass 1). Retail's named order has
+  the same runs. A DLL's null thunk ends its first run (the descriptor is
+  appended to the unresolved list behind the run's own references).
+- **The permutation depends on run lengths only.** The `qsort` compares
+  DLL names alone, so the IAT is a function of the run-length vector, and
+  a dropped import is +1 to one run. For a vector, each DLL is feasible
+  when some placement of its dropped imports inside their runs (null thunk
+  and LIBCMT's four known drops fixed) makes its present imports, in
+  retail's load order, land in retail's slots. The test reproduces the
+  candidate's own table for every DLL of the three images. The Rich
+  header is masked with a checksum over all its entries, so its bytes only
+  drop once every count matches.
+- **No invisible DLL.** A DLL whose imports are all dropped leaves the
+  table entirely (scratch link), but Rich 19/8034 (each DLL's descriptor
+  and null-thunk members) is equal in all three images, so every dropped
+  import belongs to a DLL the table names.
+- **Game (35 insertions).** With the editors' Victor result below as a
+  floor (pass-2 GDI32 at least 10), the vectors with insertions in WINMM
+  (up to 3), KERNEL32 and USER32 pass 1, GDI32 pass 1 (up to 5), ADVAPI32
+  (up to 4), IFC20 (up to 10), KERNEL32 pass 2, a new pass-2 USER32 run
+  (up to 15), GDI32 pass 2 and a pass-3 KERNEL32 run (up to 10) have
+  exactly two solutions (24 million tested): KERNEL32 pass 1 **+2**, IFC20
+  **+1**, a pass-2 USER32 run of **2**, and KERNEL32 pass 2 / GDI32 pass 2
+  **+9 / +21** or **+11 / +19**. So the game objects' dropped code named
+  two KERNEL32 functions and one IFC20 import that retail does not hold,
+  and nothing new from USER32, GDI32, ADVAPI32 or WINMM; the other 32 are
+  pass-2 imports of library members that only dropped code reached. VERSION,
+  WSOCK32, SHELL32, ole32 and binkw32 were held at 0.
+- **Editors.** Every named import is already in retail's load order
+  (imports-pull 398/398 and 444/444); the whole IAT difference is the
+  dropped imports (Rich 1/0: h3ccmped 504 against 490, h3maped 526 against
+  514). The search over every run (small DLLs capped at
+  1 to 3) finds one solution per editor so far: h3ccmped pass-2 KERNEL32
+  **+3** and pass-2 GDI32 **+11**, h3maped **+2** and **+10**, every pass-1
+  run unchanged. The editors' dropped imports are all imports of library
+  members pulled in pass 1 (Victor's, and h3ccmped's extra LIBCMT member's
+  one KERNEL32 import).
+- **Rich, all three images.** 0/0 is retail +7 everywhere (69/62, 80/73,
+  80/73): seven Victor members that only dropped code reached. Victor's
+  objects are `/Gy` (every `.text` a COMDAT), and LINK keeps a loaded
+  member's non-COMDAT sections while dropping its unreferenced COMDATs
+  (scratch link), so such a member leaves only its data. The editors' pass-2
+  result (+10/+11 GDI32, +2 KERNEL32) is the same library code, consistent
+  with Victor's file and GDI routines (the dropped writer of
+  `g_victorCreateDibSection` with `GetVersion`, `LoadLibraryA` and
+  `GetProcAddress`, `savepcx`, which Dreamcast's `Bitmap8Bit::exportPCXFile`
+  calls). There is no native body for any of them. Other differences: the
+  game's 10/8168 +2 (LIBCMT C members), the editors' 11/8447 +2 (C++
+  objects), 12/7291 +1 (an OLDNAMES alias) and h3ccmped's 10/8168 +1.
+
+Open items (inferred, no evidenced body yet):
+
+| image | run | DLL | count | lead |
+| --- | --- | --- | ---: | --- |
+| game | pass 1 | KERNEL32 | 2 | dropped game code; Dreamcast's `mmdbf` (csprite) and `inputManager::FocusTheWidget` call `OutputDebugString` (absent from retail) but are controller/debug code |
+| game | pass 1 | IFC20 | 1 | dropped force-feedback code; Windows-only, no native record |
+| game | pass 2 | USER32 | 2 | new run: Victor members (USER32 functions no game object imports) |
+| game | pass 2 | KERNEL32, GDI32 | 9+21 or 11+19 | Victor's seven members and LIBCMT's two |
+| editors | pass 2 | KERNEL32, GDI32 | see above | Victor's seven members; h3ccmped's extra KERNEL32 import is its extra LIBCMT member |
+
+Leads for the editors' two C++ objects: Loki's map editor compiles
+`Bitmap8.cpp` (Bitmap8Bit, unreferenced there too) and `TGenericResource`
+with its only caller `ResourceManager::GetResource` (also unreferenced).
+In the Windows editors a Libraries member loads only when referenced, so
+`GetResource` compiled into `resourcemanager.obj` would pull
+`genericresource` (one object) and nothing pulls `bitmap8`.
 
 ## Fold survivors
 
