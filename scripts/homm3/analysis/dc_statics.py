@@ -15,8 +15,12 @@ static or global in the owning file); `other-function` (a static local of
 another function in the same file); `elsewhere` (declared in another file);
 `non-static` (a file static declared without internal linkage); `missing`
 (no declaration found); `unclaimed` (the owning procedure has no source
-claim). This is a lexical report over masked source text: it is evidence for
-review, and retail data layout decides where Complete keeps the object.
+claim); `library` (a module built from vendor/ library source);
+`recorded` (otherwise unmatched, with a reviewed `data` row in
+docs/reference/dreamcast-unused.tsv keyed `dreamcast:Procedure::name` or
+`dreamcast:name`). This is a lexical report over masked source text: it is
+evidence for review, and retail data layout decides where Complete keeps the
+object.
 """
 from __future__ import annotations
 
@@ -45,6 +49,16 @@ def data_aliases(root: Path) -> dict[str, set[str]]:
     for row in csv.DictReader(rows, delimiter="\t"):
         out[name_key(row["dreamcast_name"])].add(row["current_name"])
     return out
+
+
+def recorded_statics(root: Path) -> set[str]:
+    """Reviewed Dreamcast data rows Complete does not take (`Procedure::name` or `name`)."""
+    path = root / "docs/reference/dreamcast-unused.tsv"
+    if not path.exists():
+        return set()
+    rows = (line for line in path.read_text().splitlines() if line and not line.startswith("#"))
+    return {row["qualified"].removeprefix("dreamcast:")
+            for row in csv.DictReader(rows, delimiter="\t") if row.get("kind") == "data"}
 
 
 def data_key(name: str) -> str:
@@ -142,7 +156,13 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
     procedures = {(p.module, p.record_offset): (offset, p)
                   for offset, p in symbols.procedures.items()}
     aliases = data_aliases(root)
+    recorded = recorded_statics(root)
     sources = Sources(root)
+    dc_statics: dict[tuple[str, int], list[str]] = defaultdict(list)
+    for module, records in symbols.module_info.items():
+        for record in records:
+            if record["kind"] == "static" and record.get("procedure") is not None:
+                dc_statics[(module, record["procedure"])].append(record["name"])
     every_file = sorted(str(p.relative_to(root)) for top in ("src/Game", "include/Game",
                                                             "include/ResourceManager")
                         for p in (root / top).rglob("*") if p.suffix in (".cpp", ".h", ".c"))
@@ -160,6 +180,15 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                         or name_key(ident)[:3] == name_key(name)[:3])]
 
     rows = []
+
+    def finish(row: dict) -> None:
+        if row["status"] not in ("agree", "header", "library", "compiler"):
+            key = (f"{row['procedure']}::{row['name']}" if row["scope"] == "function"
+                   else row["name"])
+            if key in recorded:
+                row["status"] = "recorded"
+        rows.append(row)
+
     for module, records in sorted(symbols.module_info.items()):
         for record in records:
             if record["kind"] != "static":
@@ -178,8 +207,9 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                 claims = (corpus.claims_by_key.get((module, offset)) or
                           corpus.dc_only_by_key.get((module, offset)) or [])
                 if not claims:
-                    row["status"] = "unclaimed"
-                    rows.append(row)
+                    library = units.get(module.lower().removesuffix(".obj"), "")
+                    row["status"] = "library" if library.startswith("vendor/") else "unclaimed"
+                    finish(row)
                     continue
                 claim = claims[0]
                 text, masked = sources.get(claim.path)
@@ -198,7 +228,9 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                     row["line"] = masked.count("\n", 0, others[0][0]) + 1
                 elif any(correlates(name, ident, aliases) for ident in declared(claim.path)):
                     row["status"] = "file-scope"
-                elif len(found) == 1:
+                elif len(found) == 1 and not any(
+                        correlates(other, found[0], aliases)
+                        for other in dc_statics[(module, owner)] if other != name):
                     row["status"] = "renamed"
                 else:
                     elsewhere = find_elsewhere(name, claim.path)
@@ -208,9 +240,9 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                 stem = module.lower().removesuffix(".obj")
                 path = units.get(stem)
                 row["scope"] = "file"
-                if path is None:
-                    row["status"] = "unclaimed"
-                    rows.append(row)
+                if path is None or path.startswith("vendor/"):
+                    row["status"] = "unclaimed" if path is None else "library"
+                    finish(row)
                     continue
                 row["path"] = path
                 hits = {ident: is_static for ident, is_static in declared(path).items()
@@ -225,7 +257,7 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                     row["status"] = ("header" if elsewhere and all(p.endswith(".h") for p in elsewhere)
                                      else "elsewhere" if elsewhere else "missing")
                     row["elsewhere"] = elsewhere[:5]
-            rows.append(row)
+            finish(row)
     return rows
 
 
@@ -234,7 +266,7 @@ def run(corpus, args) -> int:
     from homm3.core import common, inputs
     root = common.HOMM3_DIR
     units = {unit.lower(): source for unit, source in unit_sources().items()
-             if source.startswith("src/Game/")}
+             if source.startswith(("src/", "vendor/"))}
     rows = analyse(inputs.dreamcast_symbols(), corpus, root, units)
     if args.status:
         rows = [row for row in rows if row["status"] in args.status]

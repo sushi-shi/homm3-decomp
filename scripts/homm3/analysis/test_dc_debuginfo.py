@@ -155,6 +155,18 @@ class StaticsTest(unittest.TestCase):
                                               {"anameautostrs": {"spellNames"}}))
         self.assertFalse(dc_statics.correlates("aNameAutoStrs", "spellNames", {}))
 
+    def test_recorded_rows_are_data_kind(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "docs/reference/dreamcast-unused.tsv"
+            path.parent.mkdir(parents=True)
+            path.write_text("# comment\nqualified\tkind\tstatus\treason\n"
+                            "dreamcast:F::count\tdata\tnot restored\tx\n"
+                            "dreamcast:XData\tdata\tplatform\tx\n"
+                            "dreamcast:T::m\tmember\tplatform\tx\n")
+            self.assertEqual(dc_statics.recorded_statics(Path(tmp)), {"F::count", "XData"})
+
 
 if __name__ == "__main__":
     unittest.main()
