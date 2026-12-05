@@ -237,18 +237,21 @@ long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
 // both constructors and calls check_towns on one base and one derived
 // instance. The virtual roster/order comes from the three retail vtable
 // entries and the corresponding DC public names.
+// Dreamcast's class record (type 0x5a4d) gives the declaration order and
+// access below: the constructor and check_towns public, the player id, the
+// marking pass and the three virtuals protected.
 class type_town_threat_checker {
-protected:
-    void mark_towns(hero* enemy_hero, searchArray* search_array);
-
 public:
-    int current_player_id;
-
     DC_ADDRESS(0x02dd40, 0x22)
     MAC_ADDRESS(0x02ae18, 0x10)
     LOC(89, 3)
     type_town_threat_checker(int newPlayer) { current_player_id = newPlayer; }
     void check_towns();
+
+protected:
+    long current_player_id;
+
+    void mark_towns(hero* enemy_hero, searchArray* search_array);
     virtual void clear_marks() const;
     virtual unsigned char is_marked(const town* our_town) const;
     virtual void mark_town(town* our_town) const;
@@ -358,6 +361,8 @@ public:
     LOC(195, 2)
     type_garrison_purchaser(int newPlayer)
         : type_town_threat_checker(newPlayer) {}
+
+protected:
     virtual void clear_marks() const;
     virtual unsigned char is_marked(const town* our_town) const;
     virtual void mark_town(town* our_town) const;
