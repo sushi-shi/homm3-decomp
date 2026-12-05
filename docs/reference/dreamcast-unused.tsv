@@ -5,6 +5,9 @@
 # table covers methods without bodies, classes, members, data, enumerators and typedefs.
 # Lane NL (2026-12-06) added the members Complete's proven layouts leave no slot for; status represented names
 # the Complete record that carries the Dreamcast one.
+# Lane DL (2026-12-06) added the remaining Dreamcast S_LDATA32 statics (`homm3 dreamcast statics` reads kind data rows
+# as `recorded`): VC6 stores an initialized static even unreferenced, but an uninitialized one only when a compiled body
+# refers to it, so a missing initialized cell or an unreferenced counter Complete's exact body lacks is not restored.
 qualified	kind	status	reason
 dreamcast:TSeerHut::GetQuestArtifact	method	not restored	The single-artifact quest accessor (beside GetQuestArtifactName). Complete's TSeerHut holds a type_quest* at +0; artifact quests own a requirement vector (see include/Game/seerhut.h).
 dreamcast:TTownMenu::ResetStrips	method	platform	TTownMenu is the Dreamcast controller town menu; its procedures are in dc_only.tsv.
@@ -141,3 +144,23 @@ dreamcast:ct_data_s::__unnamed	class	platform	zlib 1.1.3 deflate.h's ct_data_s u
 dreamcast:SMapChange	class	not restored	RoE's batched map-change record (four per CMapChangeMsg, RS_MAP_CHANGE); no Dreamcast or Complete body uses it. Complete sends each change as its own CMapChange record (SendMapChange, ProcessMapChangeNew).
 dreamcast:CMapChangeMsg	class	not restored	See SMapChange; its constructor has no body in any image.
 dreamcast:ResourceManager::GetBitmap16::__unnamed	class	represented	GetBitmap16's local header record; Complete shares it as TBitmapResourceHeader (include/ResourceManager/resourcemanager_archive.h, Dreamcast's member spellings) between loadBitmap16 and GetBitmap24.
+dreamcast:TAdvMenu::WindowHandler::lastIMHoverID	data	platform	TAdvMenu is the Dreamcast controller adventure menu (dc_only.tsv); Complete's persistent window keeps its own TAdventureMapWindow::ProcessHover lastIMHoverID.
+dreamcast:TAdvMenu::SetElevationToggleImage::current_level	data	represented	Complete's TAdventureMapWindow::SetElevationToggleImage (0x403c40) keeps current_level (0x65f234) and button_sprites (0x65f22c); the Dreamcast TAdventureMapWindow method is a stub.
+dreamcast:TAdvMenu::SetElevationToggleImage::button_sprites	data	represented	See TAdvMenu::SetElevationToggleImage::current_level.
+dreamcast:TAdvMenu::SetSleepImage::current_image	data	represented	Complete's TAdventureMapWindow::SetSleepImage (0x403cc0) keeps current_image (0x65f240), button_sprites (0x65f238) and button_keys (0x63a570); the Dreamcast TAdventureMapWindow method is a stub.
+dreamcast:TAdvMenu::SetSleepImage::button_sprites	data	represented	See TAdvMenu::SetSleepImage::current_image.
+dreamcast:TAdvMenu::SetSleepImage::button_keys	data	represented	See TAdvMenu::SetSleepImage::current_image.
+dreamcast:DCfopen::ze	data	platform	Dreamcast h3/DC_precompiledheaders.cpp file shim (dc_only.tsv).
+dreamcast:DCfread::dwBytesRead	data	platform	Dreamcast h3/DC_precompiledheaders.cpp file shim (dc_only.tsv).
+dreamcast:dreamprintf::szDebugStr	data	platform	Dreamcast h3/DC_precompiledheaders.cpp debug-print shim (dc_only.tsv).
+dreamcast:CampaignBriefHandler::q	data	not restored	Uninitialized int no Dreamcast or retail instruction reads. Retail campaignbrief .bss has unreferenced cells at 0x694dc0 and 0x694dd0, but this tree's .bss order for the unit differs from retail (flashTime, playerSlot), so neither cell binds to q or x.
+dreamcast:CampaignBriefHandler::x	data	not restored	See CampaignBriefHandler::q.
+dreamcast:CampaignWindowHandler::q	data	not restored	Uninitialized int no Dreamcast or retail instruction reads (Dreamcast's handler reads only lastIMHoverID); campaignwindow's one unreferenced .bss cell 0x694e3c cannot hold both q and x and is not bound.
+dreamcast:CampaignWindowHandler::x	data	not restored	See CampaignWindowHandler::q.
+dreamcast:HighScoreWindowHandler::lastIMHoverID	data	not restored	Dreamcast's -1 hover id, unread there. VC6 stores such an initialized static unreferenced (the three other options/results handlers keep theirs), but hiscore's .data runs from HISCORE_FILENAME (0x67f1f0) through the descending table's {-1, -1} terminator straight into the unit's literals at 0x67f4d0: Complete has no cell for it.
+dreamcast:ResourceManager::RemapGraphics::count	data	not restored	Dreamcast's debug counter, incremented per cache entry (resourcemanager.cpp:163). Complete's exact RemapGraphics (0x559e30) has no store and VC6 keeps no storage for an unreferenced uninitialized static.
+dreamcast:ResourceManager::SaturateGraphics::count	data	not restored	See ResourceManager::RemapGraphics::count; Complete's exact SaturateGraphics (0x55a020) has no store.
+dreamcast:TResourceDisplay::Clear::slot_order	data	not restored	Dreamcast's Clear declares a second slot_order and never reads it (it clears the texts). Retail .rdata holds one table (0x641008, Update's) followed directly by the TResourceDisplay vftable.
+dreamcast:NewfullMap::readShipyardData::legal_cells	data	represented	Complete moved the boat-cell search out of readShipyardData; NewfullMap::initializeShipyardBoatPositions (0x500de0) owns legal_cells (0x67faa8).
+dreamcast:combatManager::CastSpell::bolt_files	data	represented	Complete's combatManager::animateMagicArrow (0x59fde0, Mac 0x1904c8) owns bolt_files (0x6421ec) and angles (0x642200).
+dreamcast:type_AI_spellcaster::get_hypnotize_value::durations	data	represented	Kept as a file static of src/Game/ai_tactical.cpp (0x660858): clang, the claim tooling's typer, cannot read that unit, and as a local static the lexical join loses the retail label (tested 2026-12-06).
