@@ -175,6 +175,7 @@ VA_COMPGEN(0x004501a0, 0x21, SCALAR_DELETING_DTOR, coloredBorderFrame)
 // CodeView dc 0x54dd8: CV_fldattr_t.compgenx marks this destructor as
 // implicit.
 VA_COMPGEN(0x004501d0, 0xB, IMPLICIT_DTOR, coloredBorderFrame)
+MAC_COMPGEN_ADDRESS(0x05ef68, 0x60, IMPLICIT_DTOR, coloredBorderFrame)
 
 // Original: coloredBorderFrame::zBufferDraw; border.cpp:210
 // Shares the empty two-argument body with border and textWidget.

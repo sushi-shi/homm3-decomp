@@ -68,6 +68,7 @@ CHotspotWidget::CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId)
 }
 
 VA_COMPGEN(0x00575260, 0x21, SCALAR_DELETING_DTOR, CHotspotWidget)  // vtbl 0x6419a4 slot0, dc 0x12f2b8
+MAC_COMPGEN_ADDRESS(0x16d2cc, 0x60, SCALAR_DELETING_DTOR, CHotspotWidget)
 
 // E:\gamedcs\singleselectionpopups.cpp:124 - the same hotspot mouse handler
 // border::Main runs one file over: a field_2C asleep guard, a not-active
@@ -145,6 +146,7 @@ CBonusDlg::CBonusDlg(bool newGameMode)
 }
 
 VA_COMPGEN(0x005754c0, 0x21, SCALAR_DELETING_DTOR, CBonusDlg)  // dc 0x12f304
+MAC_COMPGEN_ADDRESS(0x160a30, 0x6c, SCALAR_DELETING_DTOR, CBonusDlg)
 
 VA(0x005754f0, 0x254)
 DC_ADDRESS(0x12dff0, 0x1dc)
@@ -199,6 +201,7 @@ void CSpriteWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 }
 
 VA_COMPGEN(0x005757b0, 0x21, SCALAR_DELETING_DTOR, CSpriteWidget)  // dc 0x12f11c
+MAC_COMPGEN_ADDRESS(0x16d1ac, 0x60, SCALAR_DELETING_DTOR, CSpriteWidget)
 
 VA(0x005757e0, 0x226)
 DC_ADDRESS(0x12e1cc, 0x1d4)
@@ -268,6 +271,7 @@ void CBitmapWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 }
 
 VA_COMPGEN(0x00575a60, 0x5, IMPLICIT_DTOR, CBitmapWidget)  // dc 0x12f2a0
+MAC_COMPGEN_ADDRESS(0x16d0c0, 0x60, IMPLICIT_DTOR, CBitmapWidget)
 
 // ============================================================================
 // CHeroDlg
@@ -325,6 +329,7 @@ CTownDlg::CTownDlg(bool newGameMode)
 }
 
 VA_COMPGEN(0x00575e30, 0x21, SCALAR_DELETING_DTOR, CHeroDlg)  // vtbl 0x641a68/0x641a90/0x641ab8 slot0; ICF folds CTownDlg (dc 0x12f36c) + CTeamAlignmentDlg (dc 0x12f3a0) dtors, dc 0x12f338
+MAC_COMPGEN_ADDRESS(0x160a9c, 0x6c, SCALAR_DELETING_DTOR, CHeroDlg)
 
 // E:\gamedcs\singleselectionpopups.cpp:302. DC lines 304/311 use
 // text lookups for both captions and GetTownTypeName for the label.
@@ -407,6 +412,7 @@ CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
 }
 
 VA_COMPGEN(0x00576530, 0x5, IMPLICIT_DTOR, CTeamAlignmentDlg)  // dc 0x12b038
+MAC_COMPGEN_ADDRESS(0x160b74, 0x6c, IMPLICIT_DTOR, CTeamAlignmentDlg)
 
 // E:\gamedcs\singleselectionpopups.cpp:365. DC lines 376/383 use
 // text lookups for the heading and team-number format; Complete keeps getText.

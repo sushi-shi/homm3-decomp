@@ -818,6 +818,7 @@ VA_COMPGEN(0x004077b0, 0x21, SCALAR_DELETING_DTOR,
            CAdvMgrNetMsgHandler)
 
 VA_COMPGEN(0x0057d160, 0x05, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
+MAC_COMPGEN_ADDRESS(0x01c034, 0x60, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 
 // E:\gamedcs\advmgr.cpp:1092
 // The sprite teardown, gated on the town-nesting depth. The river and road
@@ -9222,6 +9223,7 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
 VA_COMPGEN(0x0041b0e0, 0x21, SCALAR_DELETING_DTOR, CAdvPopup)
 
 VA_COMPGEN(0x0041b110, 0x5, IMPLICIT_DTOR, CHeroWindowEx)
+MAC_COMPGEN_ADDRESS(0x01be00, 0x60, IMPLICIT_DTOR, CHeroWindowEx)
 
 // CodeView marks this procedure compiler-generated (compgenx): only the
 // CHeroWindowEx base teardown runs there.

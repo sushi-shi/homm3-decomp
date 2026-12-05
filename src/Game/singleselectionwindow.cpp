@@ -2595,6 +2595,7 @@ void CChatSlider::SetState(int state)
 VA_COMPGEN(0x0057ca50, 0x21, SCALAR_DELETING_DTOR, CChatSlider)
 
 VA_COMPGEN(0x0057ca80, 0x05, IMPLICIT_DTOR, CChatSlider)
+MAC_COMPGEN_ADDRESS(0x18669c, 0x60, IMPLICIT_DTOR, CChatSlider)
 
 // Original: CChatWidget::Draw; singleselectionwindow.cpp:1675
 // DC1676..1681 calls IsSaved, SaveBackground/RestoreBackground, then
@@ -2653,6 +2654,7 @@ bool CSingleSelectionChatEdit::IgnoreKey(message* msg)
 // empty derived destructor then operator delete (dc 0x1490d0).
 VA_COMPGEN(0x0057cd90, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionChatEdit)
+MAC_COMPGEN_ADDRESS(0x1865b8, 0x6c, SCALAR_DELETING_DTOR, CSingleSelectionChatEdit)
 
 VA(0x0057cdc0, 0x11D)
 DC_ADDRESS(0x1491e0, 0x58)
@@ -2733,6 +2735,7 @@ int CSaveGameEdit::OnKeyPress(message* msg)
 }
 
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
+MAC_COMPGEN_ADDRESS(0x186970, 0x60, SCALAR_DELETING_DTOR, CEnterNameEdit)
 
 // Complete-only random-map option widgets; these desktop helpers retain
 // provisional semantic names. The one-statement Widgets.push_back(new ...)
@@ -6564,6 +6567,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
 VA_COMPGEN(0x00589200, 0x21, SCALAR_DELETING_DTOR, CHostWaitDlg)  // dc 0x147828
 
 VA_COMPGEN(0x00589230, 0x5, IMPLICIT_DTOR, CHostWaitDlg)  // dc 0x147860
+MAC_COMPGEN_ADDRESS(0x1807d0, 0x60, IMPLICIT_DTOR, CHostWaitDlg)
 
 VA(0x00589240, 0x2F)
 t_map_list_update::t_map_list_update(unsigned long dpid)
@@ -8530,6 +8534,7 @@ inline CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
 // construction (dc 0x14514c).
 VA_COMPGEN(0x0058e2e0, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionNetMsgHandler)
+MAC_COMPGEN_ADDRESS(0x1755b0, 0x60, SCALAR_DELETING_DTOR, CSingleSelectionNetMsgHandler)
 
 // COMDAT pairing: CRequestHeroFaceReplyMsg's two-argument constructor
 // (message id 0x40c), the out-of-line copy of the header inline.

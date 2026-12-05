@@ -1718,6 +1718,7 @@ int type_sacrifice_window::ExitDialog(message& msg)
 }
 
 VA_COMPGEN(0x005654b0, 0x5, IMPLICIT_DTOR, type_transformer_slot)  // dc 0x128764
+MAC_COMPGEN_ADDRESS(0x15d484, 0x60, IMPLICIT_DTOR, type_transformer_slot)
 
 // The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x005654c0, 0x2a)

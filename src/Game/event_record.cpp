@@ -106,6 +106,7 @@ type_record_move_hero::type_record_move_hero(hero* _hero,
 // trivial implicit destructor, so the ten wrappers fold onto one body; the
 // claim names the first of the ten in link order.
 VA_COMPGEN(0x0049a620, 0x21, SCALAR_DELETING_DTOR, type_record_move_hero)
+MAC_COMPGEN_ADDRESS(0x0bf660, 0x60, SCALAR_DELETING_DTOR, type_record_move_hero)
 
 VA(0x0049a650, 0x27)
 DC_ADDRESS(0x08c7c0, 0x26)

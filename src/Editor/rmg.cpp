@@ -1310,6 +1310,7 @@ int type_random_map::getFrame(const TTilePoint& point)
 // The road map's implicit destructor: its body is the inline base
 // destructor (lineplacement.h), and the deleting wrapper calls it.
 VA_COMPGEN(0x00532350, 0x07, IMPLICIT_DTOR, type_road_map)
+MAC_COMPGEN_ADDRESS(0x24c680, 0x54, IMPLICIT_DTOR, type_road_map)
 
 VA_COMPGEN(0x00537940, 0x23, SCALAR_DELETING_DTOR, TRoadOp__TAbstractMap)
 
@@ -1402,6 +1403,7 @@ TTilePoint type_road_map::getSize()
 VA_COMPGEN(0x00532320, 0x21, SCALAR_DELETING_DTOR, type_road_map)
 
 VA_COMPGEN(0x00532510, 0x07, IMPLICIT_DTOR, type_river_map)
+MAC_COMPGEN_ADDRESS(0x24ce34, 0x54, IMPLICIT_DTOR, type_river_map)
 
 VA_COMPGEN(0x00537910, 0x23, SCALAR_DELETING_DTOR, TRiverOp__TAbstractMap)
 
@@ -2053,6 +2055,7 @@ type_resource_lump::type_resource_lump(TRmgObjectPropertiesRef* properties)
 }
 
 VA_COMPGEN(0x00533590, 0x21, SCALAR_DELETING_DTOR, type_flaggable)
+MAC_COMPGEN_ADDRESS(0x249c2c, 0x60, SCALAR_DELETING_DTOR, type_flaggable)
 
 VA(0x005335C0, 0xB2)
 MAC_ADDRESS(0x230bb4, 0x78) // anchor-vtable 0x640ac4 slot 3; thiscall ret 8

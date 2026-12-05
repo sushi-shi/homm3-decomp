@@ -293,6 +293,7 @@ void type_university_window::set_selection_mode()
 VA_COMPGEN(0x005f0760, 0x21, SCALAR_DELETING_DTOR, type_university_window)
 
 VA_COMPGEN(0x005ef460, 0x21, SCALAR_DELETING_DTOR, type_university_skill_button)
+MAC_COMPGEN_ADDRESS(0x1fd0ec, 0x60, SCALAR_DELETING_DTOR, type_university_skill_button)
 
 VA(0x005f0790, 0x284)
 DC_ADDRESS(0x18f2f8, 0x130)

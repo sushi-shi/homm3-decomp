@@ -4024,6 +4024,7 @@ VA_COMPGEN(0x005d0d60, 0x21, SCALAR_DELETING_DTOR, type_monster_join_window)
 
 // CodeView marks this destructor compiler-generated (dc 0x181638).
 VA_COMPGEN(0x005d0d90, 0x6B, IMPLICIT_DTOR, type_monster_join_window)
+MAC_COMPGEN_ADDRESS(0x1cd1b4, 0x60, IMPLICIT_DTOR, type_monster_join_window)
 
 VA(0x005d0e00, 0x28C)
 DC_ADDRESS(0x1730b8, 0x154)
@@ -4049,6 +4050,7 @@ VA_COMPGEN(0x005d1090, 0x21, SCALAR_DELETING_DTOR, TGarrisonWindow)
 
 // CodeView marks this destructor compiler-generated (dc 0x181684).
 VA_COMPGEN(0x005d10c0, 0x6B, IMPLICIT_DTOR, TGarrisonWindow)
+MAC_COMPGEN_ADDRESS(0x1cd0ac, 0x60, IMPLICIT_DTOR, TGarrisonWindow)
 
 // Three modal entry points that build one of the two garrison windows on
 // the stack, run it, and let the local's destructor - the empty derived

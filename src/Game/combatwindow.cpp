@@ -217,6 +217,7 @@ void CCombatChatEdit::UpdateScreen()
 }
 
 VA_COMPGEN(0x00472890, 0x05, IMPLICIT_DTOR, CCombatChatEdit)
+MAC_COMPGEN_ADDRESS(0x0813f4, 0x78, IMPLICIT_DTOR, CCombatChatEdit)
 
 // Vtable slot 0.
 VA_COMPGEN(0x004728a0, 0x21, SCALAR_DELETING_DTOR, TCombatWindow)

@@ -2035,6 +2035,7 @@ type_normal_dialog_frame::type_normal_dialog_frame(
 VA_COMPGEN(0x004f0ae0, 0x21, SCALAR_DELETING_DTOR, type_normal_dialog_frame)
 
 VA_COMPGEN(0x004f0b10, 0x5, IMPLICIT_DTOR, type_normal_dialog_frame)
+MAC_COMPGEN_ADDRESS(0x11979c, 0x6c, IMPLICIT_DTOR, type_normal_dialog_frame)
 
 // E:\gamedcs\kb.cpp:2452
 // The dialog picture's click handler: `this` carries an EGameResource at

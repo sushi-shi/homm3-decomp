@@ -4876,6 +4876,7 @@ long type_spell_artifact::get_value(const hero* owner, unsigned char equipped,
 }
 
 VA_COMPGEN(0x00433080, 0x21, SCALAR_DELETING_DTOR, type_combat_artifact)
+MAC_COMPGEN_ADDRESS(0x036d90, 0x60, SCALAR_DELETING_DTOR, type_combat_artifact)
 
 VA(0x004330b0, 0x73)
 MAC_ADDRESS(0x038120, 0x70)
