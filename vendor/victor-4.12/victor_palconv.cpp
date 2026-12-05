@@ -1,15 +1,15 @@
 // Reconstructed Victor palette-conversion module (Catenary Systems):
 // image palettes to and from GDI palettes. No retail body: only the
 // allocation member's dropped view code calls victowinpal, so /OPT:REF
-// drops both functions (VC5's /O2 implies /Gy). Each body is reconstructed
+// drops these functions (VC5's /O2 implies /Gy). Each body is reconstructed
 // from the 1997 Victor build `repfiles98.dll` (addresses below). The DLLs
 // keep the two together; `usetable` stands directly ahead of them in the
-// 1995-97 builds (0x4152d4) and apart from them in dv95_124, so its object
-// is not settled and it is not reconstructed here. Ahead of `usetable`
-// repfiles98 keeps the two-image row driver (0x414e80) and its palette
-// helper (0x415258), behind the TIFF codecs; the driver stands here, the
-// linked member next to it, so that `wtaverage` and `cover`, which call
-// it, pull no member of their own (retail's member count).
+// 1995-97 builds (0x4152d4) and apart from them in dv95_124. It stands
+// here with them; its worker (0x413fa4) is the TIFF member's. Ahead of
+// `usetable` repfiles98 keeps the two-image row driver (0x414e80) and its
+// palette helper (0x415258), behind the TIFF codecs; the driver stands
+// here, the linked member next to it, so that `wtaverage` and `cover`,
+// which call it, pull no member of their own (retail's member count).
 #include "va.h"
 
 #include <stdlib.h>
@@ -21,6 +21,9 @@ typedef int (__stdcall* VictorValidator)(imgdes* image);
 
 static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
                                              imgdes* area);
+// The table worker (victor_tiff.cpp, repfiles98 0x413fa4).
+int __stdcall victorApplyTables(unsigned char* red, unsigned char* green, unsigned char* blue,
+                                imgdes* source, imgdes* destination);
 
 // repfiles98 0x414e80: runs the operation over the rows the three areas
 // share. Palette images (not grey) are combined in RGB through a 24-bit
@@ -129,6 +132,14 @@ static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes
             freeimage(rgb);
     }
     return status;
+}
+
+// repfiles98 0x4152d4 (exported): maps the source area's samples through
+// the three lookup tables into the destination.
+int __stdcall usetable(unsigned char* red, unsigned char* green, unsigned char* blue,
+                       imgdes* source, imgdes* destination)
+{
+    return victorApplyTables(red, green, blue, source, destination);
 }
 
 // repfiles98 0x4152f0: a GDI palette from the image's palette, after
