@@ -1399,7 +1399,7 @@ public:
     // came from our reconstructed declaration, not the retail bytes.
     void find_AI_targets(long ourGroup, const army* currentArmy,
                          unsigned char meleeOnly,
-                         const type_AI_combat_parameters* data,
+                         const type_AI_combat_parameters& data,
                          searchArray* currentSearchArray);
     bool is_valid_teleport(const army* this_army, long new_hex);
     void simulate_combat(long our_group, unsigned char checking_surrender);  // 0x422a40
@@ -1428,10 +1428,10 @@ private:
     bool automate_catapult();  // 0x473c00
     bool attempt_shooter_defense(
         const army* currentArmy, const searchArray* currentSearchArray,
-        const type_AI_combat_parameters* estimate);  // 0x420760
+        const type_AI_combat_parameters& estimate);  // 0x420760
     bool choose_defense_hex(const army* currentArmy,
-                                     const army* client, long* bestHex,
-                                     long* openHexes,
+                                     const army* client, long& bestHex,
+                                     long& openHexes,
                                      const searchArray* currentSearchArray);  // 0x4205d0
     void choose_shooter_action(const army* current_army,
                                bool simulated, long side);  // 0x41f060

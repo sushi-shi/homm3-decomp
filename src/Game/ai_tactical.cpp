@@ -730,7 +730,7 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     combat->simulate_combat(side, 0);
     check_simulation();
     for (long group = 0; group < combatManager::NUM_SIDES; group++)
-        gpCombatManager->find_AI_targets(group, NULL, 0, &estimate, NULL);
+        gpCombatManager->find_AI_targets(group, NULL, 0, estimate, NULL);
     find_enemy_attacks();
     enemy_caster = new type_AI_spellcaster(this, combat, enemy, creature_spell);
     owns_enemy_caster = 1;
@@ -2202,7 +2202,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
     }
     if (moved) {
         for (long group = 0; group < combatManager::NUM_SIDES; group++)
-            gpCombatManager->find_AI_targets(group, NULL, 0, &estimate, NULL);
+            gpCombatManager->find_AI_targets(group, NULL, 0, estimate, NULL);
     }
 }
 

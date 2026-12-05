@@ -42,7 +42,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     double damage;
     long value;
 
-    find_AI_targets(target_group, NULL, 0, &estimate, NULL);
+    find_AI_targets(target_group, NULL, 0, estimate, NULL);
 
     long i;
     for (i = 0; i < numArmies[target_group]; i++) {
@@ -496,7 +496,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     if (!count)
         return false;
 
-    find_AI_targets(side, NULL, 0, &estimate, NULL);
+    find_AI_targets(side, NULL, 0, estimate, NULL);
     count = 0;
     for (i = 0; i < numArmies[side]; i++) {
         army* currentArmy = &Armies[side][i];
@@ -547,7 +547,7 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
     long bestValue = 0;
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
-    find_AI_targets(1 - side, NULL, 0, &data, NULL);
+    find_AI_targets(1 - side, NULL, 0, data, NULL);
     long actionValue = choose_shooter_target(current_army, data, bestValue);
     if (!simulated && current_army->Is(creatureCatapult)
             && choose_cyclops_action(bestValue, side, data))
@@ -949,7 +949,7 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
 static void find_attack_hexes(const army* ourArmy, long targetHex, long start,
                               long stop, long limitCost,
                               const searchArray* currentSearchArray,
-                              std::vector<long>* result);
+                              std::vector<long>& result);
 
 // E:\gamedcs\ai.cpp:1121
 // No retail slot: a static with a single call site, inlined.
@@ -969,15 +969,15 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
     result.clear();
     long sides = (our_army->Is(creatureDoubleWide)) ? 8 : 6;
     find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
-                      enemy->GetSpeed(), search_array, &result);
+                      enemy->GetSpeed(), search_array, result);
     if (enemy->Is(creatureDoubleWide)) {
         long secondHex = our_army->gridIndex - enemy->OffsetToFront(-1);
         if (enemy->facing == 0)
             find_attack_hexes(our_army, secondHex, 0, 3, enemy->GetSpeed(),
-                              search_array, &result);
+                              search_array, result);
         else
             find_attack_hexes(our_army, secondHex, 3, 6, enemy->GetSpeed(),
-                              search_array, &result);
+                              search_array, result);
     }
 }
 
@@ -1050,7 +1050,7 @@ VA(0x00420060, 0x1FB)
 DC_ADDRESS(0x025308, 0x9e)
 MAC_ADDRESS(0x021a9c, 0x124)
 DC_LOC(1097, 16)
-static void find_attack_hexes(const army* ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray* currentSearchArray, std::vector<long>* result)
+static void find_attack_hexes(const army* ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray* currentSearchArray, std::vector<long>& result)
 {
     for (long direction = start; direction < stop; direction++) {
         long hex = ourArmy->get_adjacent_hex(targetHex, direction);
@@ -1061,7 +1061,7 @@ static void find_attack_hexes(const army* ourArmy, long targetHex, long start, l
             continue;
         if (cell->cost > limitCost)
             continue;
-        result->push_back(hex);
+        result.push_back(hex);
     }
 }
 
@@ -1157,13 +1157,13 @@ VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
 MAC_ADDRESS(0x0223e4, 0x1ec)  // linkorder
 DC_LOC(1357, 80)
-bool combatManager::choose_defense_hex(const army* currentArmy, const army* client, long* bestHex, long* openHexes, const searchArray* currentSearchArray)
+bool combatManager::choose_defense_hex(const army* currentArmy, const army* client, long& bestHex, long& openHexes, const searchArray* currentSearchArray)
 {
     long bestTravelTime;
     long bestHexesCovered;
 
-    *openHexes = 0;
-    *bestHex = -1;
+    openHexes = 0;
+    bestHex = -1;
     for (long direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !client->Is(creatureDoubleWide))
             continue;
@@ -1174,7 +1174,7 @@ bool combatManager::choose_defense_hex(const army* currentArmy, const army* clie
         army* occupant = tcell->get_army();
         if (occupant != NULL && occupant != currentArmy)
             continue;
-        (*openHexes)++;
+        openHexes++;
         const pathCell* path = currentSearchArray->get_hex(hex);
         if (!path->visited)
             continue;
@@ -1188,7 +1188,7 @@ bool combatManager::choose_defense_hex(const army* currentArmy, const army* clie
             hexesCovered = 2;
         else
             hexesCovered = 1;
-        if (*bestHex >= 0) {
+        if (bestHex >= 0) {
             if (travelTime > bestTravelTime)
                 continue;
             if (travelTime == bestTravelTime) {
@@ -1196,26 +1196,26 @@ bool combatManager::choose_defense_hex(const army* currentArmy, const army* clie
                     continue;
                 if (hexesCovered == bestHexesCovered) {
                     if (client->facing == 1) {
-                        if (tcell->refX < cell[*bestHex].refX)
+                        if (tcell->refX < cell[bestHex].refX)
                             continue;
-                    } else if (tcell->refX > cell[*bestHex].refX) {
+                    } else if (tcell->refX > cell[bestHex].refX) {
                         continue;
                     }
                 }
             }
         }
-        *bestHex = hex;
+        bestHex = hex;
         bestTravelTime = travelTime;
         bestHexesCovered = hexesCovered;
     }
-    return static_cast<unsigned char>(*bestHex >= 0);
+    return static_cast<unsigned char>(bestHex >= 0);
 }
 
 VA(0x00420760, 0x187)
 DC_ADDRESS(0x025b0c, 0x174)
 MAC_ADDRESS(0x0225d0, 0x1ac)
 DC_LOC(1445, 61)
-bool combatManager::attempt_shooter_defense(const army* currentArmy, const searchArray* currentSearchArray, const type_AI_combat_parameters* estimate)
+bool combatManager::attempt_shooter_defense(const army* currentArmy, const searchArray* currentSearchArray, const type_AI_combat_parameters& estimate)
 {
     long hex;
 
@@ -1235,14 +1235,14 @@ bool combatManager::attempt_shooter_defense(const army* currentArmy, const searc
             continue;
         if (client->Is(creatureNoMeleePenalty))
             continue;
-        if (!choose_defense_hex(currentArmy, client, &hex, &openHexes,
+        if (!choose_defense_hex(currentArmy, client, hex, openHexes,
                                 currentSearchArray))
             continue;
         long time = InPlacementPhase
                 ? 1
                 : currentSearchArray->get_travel_time(currentArmy, hex);
-        long value = client->get_total_combat_value(estimate->lowest_attack,
-                                                    estimate->lowest_defense);
+        long value = client->get_total_combat_value(estimate.lowest_attack,
+                                                    estimate.lowest_defense);
         if (openHexes > 1)
             value /= openHexes;
         if (bestClient != NULL) {
@@ -1913,7 +1913,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
                 && get_area_effect(enemyGroup, current_army,
                                    markedEnemies,
                                    estimate) == 0
-                && attempt_shooter_defense(current_army, gpSearchArray, &estimate))
+                && attempt_shooter_defense(current_army, gpSearchArray, estimate))
             return true;
         if (bestTarget == NULL) {
             if (!estimate.simulated
@@ -1946,7 +1946,7 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
     find_move_order(NULL);
-    find_AI_targets(side, current_army, 1, &data, NULL);
+    find_AI_targets(side, current_army, 1, data, NULL);
     long actionValue = 0;
     if (choose_melee_target(current_army, teleport, actionValue, data))
         return actionValue;
@@ -2313,7 +2313,7 @@ MAC_ADDRESS(0x025100, 0x2d4)  // anchor-caller(choose_shooter_action/choose_mele
 DC_LOC(2608, 86)
 void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
                                     unsigned char meleeOnly,
-                                    const type_AI_combat_parameters* data,
+                                    const type_AI_combat_parameters& data,
                                     searchArray* currentSearchArray)
 {
     long enemyGroup = 1 - ourGroup;
@@ -2332,7 +2332,7 @@ void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
         if (ours->Is(creatureSiegeWeapon)
             && ours->armyType != eCreatureBallista)
             continue;
-        if (data->simulated && ours->get_total_hit_points(true) == 0)
+        if (data.simulated && ours->get_total_hit_points(true) == 0)
             continue;
         if (ours->get_spell_time(eSpellStone) > 1)
             continue;
@@ -2365,7 +2365,7 @@ void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
                 continue;
             if (!shooter && !cell[theirs->gridIndex].bValidMove)
                 continue;
-            if (data->simulated && theirs->get_total_hit_points(true) == 0)
+            if (data.simulated && theirs->get_total_hit_points(true) == 0)
                 continue;
 
             long time;
@@ -2378,9 +2378,9 @@ void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
             }
             long effect;
             if (time > ours->GetSpeed())
-                effect = data->get_simple_attack_effect(*(ours), *(theirs), shooter, 0);
+                effect = data.get_simple_attack_effect(*(ours), *(theirs), shooter, 0);
             else
-                effect = data->get_simple_attack_effect(*(ours), *(theirs), shooter, time);
+                effect = data.get_simple_attack_effect(*(ours), *(theirs), shooter, time);
             ours->consider_attack(theirs, effect, time);
         }
     }
