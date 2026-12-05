@@ -2206,7 +2206,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     if (gbRemoteOn && !saveGameMode) {
         chatToggle = new textButton(
-            622, 81, 128, 20, 131, "gspbut2.def", "",
+            622, 81, 128, 20, CHAT_DESC_ID, "gspbut2.def", "",
             "smalfont.fnt", 0, 1, false, 15, 2, font::WHITE);
         Widgets.push_back(chatToggle);
     }
@@ -2452,22 +2452,22 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         createRandomMapOptionWidgets();
         if (loadMode)
             Widgets.push_back(new textButton(
-                414, 81, 200, 20, 128, "gspbutt.def",
+                414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_SHOW_SAVED_GAMES), "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         else
             Widgets.push_back(new textButton(
-                414, 81, 200, 20, 128, "gspbutt.def",
+                414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS), "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         Widgets.push_back(new textButton(
-            414, 509, 200, 20, 129, "gspbutt.def",
+            414, 509, 200, 20, ADVANCED_OPTIONS_ID, "gspbutt.def",
             GameText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
             0, 1, false, 30, 2, font::WHITE));
         if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
             Widgets.push_back(new textButton(
-                414, 105, 200, 20, 130, "gspbutt.def",
+                414, 105, 200, 20, SSW_RANDOM_MAP_OPTIONS, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
                 0, 1, false, 19, 2, font::WHITE));
         }
@@ -2573,7 +2573,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if (gbRemoteOn && !saveGameMode) {
         TurnChatOn(false);
         if (!IsHost())
-            GetWidget(186)->enable(0);
+            GetWidget(BEGIN_ID)->enable(0);
     }
 
     SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
@@ -2986,22 +2986,22 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     switch (m_randomMapOptions.m_mapSize) {
     case MAP_DIMENSION_SMALL:
-        WidgetSetStatus(0x119, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_SMALL, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_MEDIUM:
-        WidgetSetStatus(0x11a, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_MEDIUM, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_LARGE:
-        WidgetSetStatus(0x11b, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_LARGE, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_EXTRA_LARGE:
-        WidgetSetStatus(0x11c, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_XLARGE, widget::WIDGET_HIGHLIGHTED);
         break;
     }
     if (m_randomMapOptions.m_mapLevels == 1)
-        WidgetClearStatus(0x11d, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(0x11d, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x11f; i <= 0x127; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     int minHumanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
@@ -3011,7 +3011,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         maxHumanPlayerCount = kNumPlayers;
     }
     if (m_randomMapOptions.m_humanPlayerCount == -1)
-        WidgetSetStatus(0x127, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_HUMANS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(m_randomMapOptions.m_humanPlayerCount + 0x11e,
                         widget::WIDGET_HIGHLIGHTED);
@@ -3023,7 +3023,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
     if (humanTeamCount == -1)
-        WidgetSetStatus(0x131, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
         int selectedFilter = min(maxHumanPlayerCount, humanTeamCount);
         WidgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
@@ -3038,7 +3038,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     int maxComputerPlayerCount = std::min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
     if (computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
-        WidgetSetStatus(0x13b, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     } else {
         WidgetSetStatus(maxComputerPlayerCount + 0x133, widget::WIDGET_HIGHLIGHTED);
     }
@@ -3050,21 +3050,21 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
     if (computerTeamCount == -1)
-        WidgetSetStatus(0x144, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(min(maxComputerPlayerCount, computerTeamCount) + 0x13d,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = SSW_RANDOM_MAP_WATER_FIRST; i <= SSW_RANDOM_MAP_WATER_LAST; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
-        WidgetSetStatus(0x149, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_WATER_LAST, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(m_randomMapOptions.m_waterContent + 0x146,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = 0x14b; i <= 0x14e; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_monsterStrength == -1)
-        WidgetSetStatus(0x14e, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_MONSTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(m_randomMapOptions.m_monsterStrength + 0x14b,
                         widget::WIDGET_HIGHLIGHTED);
@@ -3211,18 +3211,18 @@ MAC_ADDRESS(0x177ff4, 0xf0)
 LOC(2821, 15)
 void TSingleSelectionWindow::UpdateMainWindow()
 {
-    ShowWidget(128);
-    ShowWidget(129);
+    ShowWidget(SCENARIO_OPTIONS_ID);
+    ShowWidget(ADVANCED_OPTIONS_ID);
     if (g_gameContextFeatures[g_installedGameContext].test(1))
-        ShowWidget(130);
-    ShowWidget(107);
-    ShowWidget(108);
-    ShowWidget(109);
-    ShowWidget(110);
-    ShowWidget(111);
-    ShowWidget(186);
+        ShowWidget(SSW_RANDOM_MAP_OPTIONS);
+    ShowWidget(EASY_ID);
+    ShowWidget(NORMAL_ID);
+    ShowWidget(HARD_ID);
+    ShowWidget(EXPERT_ID);
+    ShowWidget(IMPOSSIBLE_ID);
+    ShowWidget(BEGIN_ID);
     if (SelectionHeaders.size() == 0 && loadMode)
-        GetWidget(186)->enable(0);
+        GetWidget(BEGIN_ID)->enable(0);
 }
 
 VA(0x0057FEB0, 0x57A)
@@ -3242,61 +3242,61 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 
     GetWidget(103)->show();
     GetWidget(280)->show();
-    GetWidget(281)->show();
-    GetWidget(282)->show();
-    GetWidget(283)->show();
-    GetWidget(284)->show();
-    GetWidget(285)->show();
+    GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->show();
+    GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->show();
+    GetWidget(SSW_RANDOM_MAP_SIZE_LARGE)->show();
+    GetWidget(SSW_RANDOM_MAP_SIZE_XLARGE)->show();
+    GetWidget(SSW_RANDOM_MAP_UNDERGROUND)->show();
     GetWidget(286)->show();
-    GetWidget(287)->show();
+    GetWidget(SSW_RANDOM_MAP_HUMANS_FIRST)->show();
     GetWidget(288)->show();
     GetWidget(289)->show();
     GetWidget(290)->show();
     GetWidget(291)->show();
     GetWidget(292)->show();
     GetWidget(293)->show();
-    GetWidget(294)->show();
-    GetWidget(295)->show();
+    GetWidget(SSW_RANDOM_MAP_HUMANS_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_HUMANS_ANY)->show();
     GetWidget(296)->show();
-    GetWidget(297)->show();
+    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST)->show();
     GetWidget(298)->show();
     GetWidget(299)->show();
     GetWidget(300)->show();
     GetWidget(301)->show();
     GetWidget(302)->show();
     GetWidget(303)->show();
-    GetWidget(304)->show();
-    GetWidget(305)->show();
-    GetWidget(306)->show();
-    GetWidget(307)->show();
+    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LABEL)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_FIRST)->show();
     GetWidget(308)->show();
     GetWidget(309)->show();
     GetWidget(310)->show();
     GetWidget(311)->show();
     GetWidget(312)->show();
     GetWidget(313)->show();
-    GetWidget(314)->show();
-    GetWidget(315)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_ANY)->show();
     GetWidget(316)->show();
-    GetWidget(317)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST)->show();
     GetWidget(318)->show();
     GetWidget(319)->show();
     GetWidget(320)->show();
     GetWidget(321)->show();
     GetWidget(322)->show();
-    GetWidget(323)->show();
-    GetWidget(324)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY)->show();
     GetWidget(325)->show();
-    GetWidget(326)->show();
+    GetWidget(SSW_RANDOM_MAP_WATER_FIRST)->show();
     GetWidget(327)->show();
     GetWidget(328)->show();
-    GetWidget(329)->show();
+    GetWidget(SSW_RANDOM_MAP_WATER_LAST)->show();
     GetWidget(330)->show();
-    GetWidget(331)->show();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_FIRST)->show();
     GetWidget(332)->show();
-    GetWidget(333)->show();
-    GetWidget(334)->show();
-    GetWidget(335)->show();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->show();
+    GetWidget(SSW_SHOW_RANDOM_MAPS)->show();
 
     UpdateGameVars();
     m_inFilterOptions = 1;
@@ -3395,7 +3395,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 
     if (IsHost()) {
         UpdateAllyEnemyFlags(true);
-        widget* w = GetWidget(186);
+        widget* w = GetWidget(BEGIN_ID);
         w->enable(1);
         w->Draw();
     }
@@ -3453,17 +3453,17 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
     fileSlider->enable(randomMaps);
     fileSlider->SetState(currentIndex);
 
-    ShowWidget(137);
-    ShowWidget(138);
-    ShowWidget(139);
-    ShowWidget(140);
-    ShowWidget(141);
-    ShowWidget(190);
-    ShowWidget(191);
-    ShowWidget(192);
-    ShowWidget(193);
-    ShowWidget(194);
-    ShowWidget(195);
+    ShowWidget(SMALL_FILTER_ID);
+    ShowWidget(MEDIUM_FILTER_ID);
+    ShowWidget(LARGE_FILTER_ID);
+    ShowWidget(EXTRALARGE_FILTER_ID);
+    ShowWidget(ALL_FILTER_ID);
+    ShowWidget(SORT_NUMBER_ID);
+    ShowWidget(SORT_SIZE_ID);
+    ShowWidget(SSW_SORT_VERSION);
+    ShowWidget(SORT_ALPHA_ID);
+    ShowWidget(SORT_VICTORY_ID);
+    ShowWidget(SORT_LOSS_ID);
 
     if (!scenarioOptionsStarted) {
         StartMouseThread();
@@ -3711,17 +3711,17 @@ void TSingleSelectionWindow::TurnOffScenarioOptions()
     for (int i = 0; i < g_scenarioListVisibleRows; ++i)
         GetWidget(i + 142)->hide();
     fileSlider->hide();
-    GetWidget(137)->hide();
-    GetWidget(138)->hide();
-    GetWidget(139)->hide();
-    GetWidget(140)->hide();
-    GetWidget(141)->hide();
-    GetWidget(190)->hide();
-    GetWidget(191)->hide();
-    GetWidget(192)->hide();
-    GetWidget(193)->hide();
-    GetWidget(194)->hide();
-    GetWidget(195)->hide();
+    GetWidget(SMALL_FILTER_ID)->hide();
+    GetWidget(MEDIUM_FILTER_ID)->hide();
+    GetWidget(LARGE_FILTER_ID)->hide();
+    GetWidget(EXTRALARGE_FILTER_ID)->hide();
+    GetWidget(ALL_FILTER_ID)->hide();
+    GetWidget(SORT_NUMBER_ID)->hide();
+    GetWidget(SORT_SIZE_ID)->hide();
+    GetWidget(SSW_SORT_VERSION)->hide();
+    GetWidget(SORT_ALPHA_ID)->hide();
+    GetWidget(SORT_VICTORY_ID)->hide();
+    GetWidget(SORT_LOSS_ID)->hide();
     inScenarioOptions = 0;
 }
 
@@ -3777,61 +3777,61 @@ void TSingleSelectionWindow::hideRandomMapOptions()
 
     GetWidget(103)->hide();
     GetWidget(280)->hide();
-    GetWidget(281)->hide();
-    GetWidget(282)->hide();
-    GetWidget(283)->hide();
-    GetWidget(284)->hide();
-    GetWidget(285)->hide();
+    GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->hide();
+    GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->hide();
+    GetWidget(SSW_RANDOM_MAP_SIZE_LARGE)->hide();
+    GetWidget(SSW_RANDOM_MAP_SIZE_XLARGE)->hide();
+    GetWidget(SSW_RANDOM_MAP_UNDERGROUND)->hide();
     GetWidget(286)->hide();
-    GetWidget(287)->hide();
+    GetWidget(SSW_RANDOM_MAP_HUMANS_FIRST)->hide();
     GetWidget(288)->hide();
     GetWidget(289)->hide();
     GetWidget(290)->hide();
     GetWidget(291)->hide();
     GetWidget(292)->hide();
     GetWidget(293)->hide();
-    GetWidget(294)->hide();
-    GetWidget(295)->hide();
+    GetWidget(SSW_RANDOM_MAP_HUMANS_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_HUMANS_ANY)->hide();
     GetWidget(296)->hide();
-    GetWidget(297)->hide();
+    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST)->hide();
     GetWidget(298)->hide();
     GetWidget(299)->hide();
     GetWidget(300)->hide();
     GetWidget(301)->hide();
     GetWidget(302)->hide();
     GetWidget(303)->hide();
-    GetWidget(304)->hide();
-    GetWidget(305)->hide();
-    GetWidget(306)->hide();
-    GetWidget(307)->hide();
+    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LABEL)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_FIRST)->hide();
     GetWidget(308)->hide();
     GetWidget(309)->hide();
     GetWidget(310)->hide();
     GetWidget(311)->hide();
     GetWidget(312)->hide();
     GetWidget(313)->hide();
-    GetWidget(314)->hide();
-    GetWidget(315)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTERS_ANY)->hide();
     GetWidget(316)->hide();
-    GetWidget(317)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST)->hide();
     GetWidget(318)->hide();
     GetWidget(319)->hide();
     GetWidget(320)->hide();
     GetWidget(321)->hide();
     GetWidget(322)->hide();
-    GetWidget(323)->hide();
-    GetWidget(324)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY)->hide();
     GetWidget(325)->hide();
-    GetWidget(326)->hide();
+    GetWidget(SSW_RANDOM_MAP_WATER_FIRST)->hide();
     GetWidget(327)->hide();
     GetWidget(328)->hide();
-    GetWidget(329)->hide();
+    GetWidget(SSW_RANDOM_MAP_WATER_LAST)->hide();
     GetWidget(330)->hide();
-    GetWidget(331)->hide();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_FIRST)->hide();
     GetWidget(332)->hide();
-    GetWidget(333)->hide();
-    GetWidget(334)->hide();
-    GetWidget(335)->hide();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->hide();
+    GetWidget(SSW_SHOW_RANDOM_MAPS)->hide();
     m_inFilterOptions = 0;
 }
 
@@ -5202,7 +5202,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         }
     }
     if (IsHost()) {
-        widget* w = GetWidget(186);
+        widget* w = GetWidget(BEGIN_ID);
         if (w) {
             if (!loadMode && !saveGameMode
                     && gpGame->sMapHeader.iVersion
@@ -6230,7 +6230,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
         notifyNoSaved = 0;
         NormalDialog(GameText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        GetWidget(186)->enable(0);
+        GetWidget(BEGIN_ID)->enable(0);
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
@@ -7794,7 +7794,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         }
     }
 
-    widget* beginButton = GetWidget(186);
+    widget* beginButton = GetWidget(BEGIN_ID);
     if (beginButton && (beginButton->status & widget::WIDGET_DISABLED))
         return 0;
 
