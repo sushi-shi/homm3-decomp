@@ -435,9 +435,9 @@ g_victorCcittWhiteCodes	no-native-counterpart		Windows 0x68d360. The 104 code/le
 g_victorCcittBlackCodes	no-native-counterpart		Windows 0x68d430. The 104 code/length pairs reproduce the T.4 black-run terminating, makeup and extended makeup tables.
 g_victorCcittModeCodes	no-native-counterpart		Windows 0x68d500. The nine two-dimensional T.4 code/length pairs encode the vertical, pass and horizontal modes.
 g_victorTiffIfdTemplate	no-native-counterpart		Windows 0x68d518. The TIFF directory has 19 entries, a zero next-directory pointer and the resolution, sample-depth and document-name value area.
-g_victorTiffWriteDefaults	no-native-counterpart		Windows 0x68d628. The ten dwords begin with 300, 300, 2 and include the PackBits compression tag 0x8005. The remaining fields and original record name are unknown.
+g_victorTiffWriteDefaults	no-native-counterpart		Windows 0x68d628. The writer's resolution (300, 300 dots per inch) and, 8-byte aligned, the compression tag of each savetif mode (1, 5, 0x8005, 2, 4), as repfiles98's savetifpage and IFD writer read them; the original names are unknown.
 g_victorTiffHeader	no-native-counterpart		Windows 0x68d650. The little-endian II signature, magic 42 and first IFD offset 8 form the eight-byte TIFF header.
-g_victorTiffCodecOptions	no-native-counterpart		Windows 0x68d658. Four sentinel-terminated lists map TIFF compression tags to option numbers. The 32 bytes before them and 80 following bytes have no surviving reader.
+g_victorTiffCodecOptions	no-native-counterpart		Windows 0x68d658. Four sentinel-terminated lists map TIFF compression tags to codec numbers; around them the writer's and reader's buffer rows per codec and the record tiffinfo starts from (repfiles98 0x41eacc..0x41eb98).
 g_victorTgaSignature	no-native-counterpart		Windows 0x68d740. The 18-byte null-terminated TRUEVISION-XFILE. string is the TGA footer signature.
 g_victorSoftwareName	no-native-counterpart		Windows 0x68d754. The pointer references the Victor Image literal immediately after it in the TGA member.
 g_victorBmpRowFactors	no-native-counterpart		Windows 0x68d768. The BMP reader's extra buffer rows per pixel layout (repfiles98 0x41e274, read by the pixel reader 0x408f1c).
