@@ -7,6 +7,7 @@
 template<class T>
 class TAutoArrayPtr {
 public:
+    typedef T element_type;
 
     // Loki h3maped ctor/get/release have empty exception specifications
     // (__check_eh_spec with a zero type list at 0x833fe0a, 0x83401a3,

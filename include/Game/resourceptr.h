@@ -10,17 +10,18 @@ class TTextResource;
 template<class T>
 class TResourcePtr {
 public:
+    typedef T element_type;
 
     DC_ADDRESS(0x05b284, 0xe)
     DC_LOC(36, 2)
-    TResourcePtr(T* ptr = NULL) : m_owns(ptr != NULL), m_ptr(ptr) {}
+    TResourcePtr(T* ptr = NULL) : _m_bOwns(ptr != NULL), _m_ptr(ptr) {}
     // auto_ptr's transfer. The campaign editor expands it in its region
     // image vector (h3ccmped 0x41b4e0, under /O2 which expands only inline
     // functions).
     // The DC declaration survives, but no body source location does.
     // Header ownership is provisional; no source order is claimed.
     // @dc-declaration-only: 0x57a9
-    TResourcePtr(const TResourcePtr& rhs) : m_owns(rhs.m_owns), m_ptr(rhs.release()) {}
+    TResourcePtr(const TResourcePtr& rhs) : _m_bOwns(rhs._m_bOwns), _m_ptr(rhs.release()) {}
 
     // CodeView ResourcePtr.h:44: ownership byte +0, pointer +4.
     // objnames' state-0 unwind calls this instance.
@@ -30,8 +31,8 @@ public:
     DC_LOC(44, 4)
     ~TResourcePtr()
     {
-        if (m_owns && m_ptr)
-            ResourceManager::Dispose(m_ptr);
+        if (_m_bOwns && _m_ptr)
+            ResourceManager::Dispose(_m_ptr);
     }
 
     // auto_ptr's transfer: the source gives up ownership and the pointer.
@@ -44,20 +45,20 @@ public:
     TResourcePtr& operator=(const TResourcePtr& rhs)
     {
         if (this != &rhs) {
-            if (m_ptr != rhs.m_ptr) {
-                if (m_owns && m_ptr)
-                    ResourceManager::Dispose(m_ptr);
-                m_owns = rhs.m_owns;
-            } else if (rhs.m_owns)
-                m_owns = true;
-            m_ptr = rhs.release();
+            if (_m_ptr != rhs._m_ptr) {
+                if (_m_bOwns && _m_ptr)
+                    ResourceManager::Dispose(_m_ptr);
+                _m_bOwns = rhs._m_bOwns;
+            } else if (rhs._m_bOwns)
+                _m_bOwns = true;
+            _m_ptr = rhs.release();
         }
         return *this;
     }
 
     DC_ADDRESS(0x05b2b8, 0x4)
     DC_LOC(68, 1)  // DC stub
-    T* get() const { return m_ptr; }
+    T* get() const { return _m_ptr; }
 
     DC_ADDRESS(0x05b2bc, 0x18)
     DC_LOC(71, 1)
@@ -70,13 +71,13 @@ public:
     // @dc-declaration-only: 0x57b2
     T* release() const
     {
-        m_owns = false;
-        return m_ptr;
+        _m_bOwns = false;
+        return _m_ptr;
     }
 
 private:
-    mutable unsigned char m_owns;
-    T* m_ptr;
+    mutable unsigned char _m_bOwns;
+    T* _m_ptr;
 };
 
 #endif
