@@ -1502,7 +1502,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 if (obstacle->sprite
                     && (cell[obstacle->m_hex].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
                     RemoveObstacle(obstacle - Obstacles.begin());
-                    if (obstacle->dispel_effect != -1)
+                    if (obstacle->dispel_effect != eSpellEffectNone)
                         SpellEffect(obstacle->dispel_effect, obstacle->m_hex,
                                     100, false);
                 }
