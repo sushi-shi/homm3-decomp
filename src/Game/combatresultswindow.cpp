@@ -459,6 +459,9 @@ MAC_ADDRESS(0x07fc30, 0x104)
 DC_LOC(417, 44)
 static int CombatResultsWindowHandler(message& msg)
 {
+    // Dreamcast's local static; neither build reads it. Retail keeps its -1
+    // cell directly ahead of this unit's literals (iOkay.def .. CPResult.pcx).
+    DATA(0x0067015c) static int lastIMHoverID = -1;
     unsigned char exitFlag = 0;
 
     PollSound();

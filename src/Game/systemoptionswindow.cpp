@@ -343,6 +343,9 @@ MAC_ADDRESS(0x1aca30, 0x6a4)  // vtable slot 9 + inlined help switch
 DC_LOC(260, 398)
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
+    // Dreamcast's local static; neither build reads it. Retail keeps its -1
+    // cell at the head of this unit's .data, ahead of the unit's literals.
+    DATA(0x00688534) static int lastIMHoverID = -1;
     // DC records one procedure-local save, used in both slider arms.
     int save;
     int result = CAdvPopup::WindowHandler(msg);

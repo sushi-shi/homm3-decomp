@@ -317,6 +317,9 @@ MAC_ADDRESS(0x07d680, 0x6f4)  // DoModal address-take + complete message CFG
 DC_LOC(278, 362)
 static int CombatOptionsWindowHandler(message& msg)
 {
+    // Dreamcast's local static; neither build reads it. Retail keeps its -1
+    // cell at the head of this unit's .data, ahead of the unit's literals.
+    DATA(0x006700ec) static int lastIMHoverID = -1;
     unsigned char exitFlag = 0;
     PollSound();
 
