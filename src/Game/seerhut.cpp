@@ -2109,7 +2109,7 @@ int TSeerReward::getValue(const hero* currentHero)
             m_value.m_signedLow.m_bonus);
 
     case eRewardLuck:
-        // Original bug: the luck value is discarded and the arm falls
+        // Retail bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
         const_cast<hero*>(currentHero)->LuckIncreaseValue(
             m_value.m_signedLow.m_bonus);

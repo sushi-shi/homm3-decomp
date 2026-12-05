@@ -6,7 +6,7 @@
 
 #include "lodfile.h"
 
-// Original bug (latent): dataBuffer is freed but not cleared, and open()
+// Retail bug (latent): dataBuffer is freed but not cleared, and open()
 // does not reset it, so the first pointAt() on a reopened archive deletes
 // the same buffer again.
 VA(0x004fa590, 0x77)

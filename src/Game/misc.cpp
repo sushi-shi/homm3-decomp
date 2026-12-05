@@ -489,7 +489,7 @@ static void ReadPrefsFromRegistry()
             static_cast<BYTE*>(static_cast<void*>(
                 gConfig.cUniqueSystemID)), &cbData);
         gConfig.cUniqueSystemID[3] = 0;
-        // Original bug: the name field holds 21 bytes, but a longer registry
+        // Retail bug: the name field holds 21 bytes, but a longer registry
         // value may fill 31 and overrun the fields after it.
         cbData = 31;
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
@@ -946,6 +946,6 @@ unsigned long get_available_disk_space()
     if (!GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
                            &numberOfFreeClusters, &totalNumberOfClusters))
         return 0;
-    // Original bug: the 32-bit product wraps once 4 GiB or more is free.
+    // Retail bug: the 32-bit product wraps once 4 GiB or more is free.
     return numberOfFreeClusters * bytesPerSector * sectorsPerCluster;
 }

@@ -218,7 +218,7 @@ int soundManager::Open(int newPriority)
                     g_soundSampleRate /= 2;
                     if (g_soundSampleRate >= 11025)
                         continue;
-                    // Original bug: the downgrade tests for 8-bit output and
+                    // Retail bug: the downgrade tests for 8-bit output and
                     // stores 8 again, so 16-bit output is never retried at 8
                     // bits and a failing 8-bit device retries forever.
                     if (g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
@@ -890,7 +890,7 @@ void saveStreamPosition()
             break;
         }
     }
-    // Original bug: no bound check; a 51st distinct stream overruns the
+    // Retail bug: no bound check; a 51st distinct stream overruns the
     // 50-entry table.
     if (slot == g_mp3ResumePositionCount) {
         strcpy(g_mp3ResumePositions[slot].m_name, currentStream);

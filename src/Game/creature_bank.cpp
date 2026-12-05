@@ -84,7 +84,7 @@ bool initialize_creature_bank_traits()
     if (!sheet)
         return false;
     // DC retains ResourceManager::Dispose; the wrapper is inlined.
-    // Original bug: the guard admits 13 rows (two headers and one per
+    // Retail bug: the guard admits 13 rows (two headers and one per
     // bank), but the loop below reads a row per bank level, 2 + 11 * 4.
     if (sheet->GetNumberOfRows() < 13) {
         ResourceManager::Dispose(sheet);

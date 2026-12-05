@@ -958,7 +958,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
 
             mark_enemy(enemy->gridIndex, 1);
 
-            // Original bug: a two-hex enemy's front hex is marked a second
+            // Retail bug: a two-hex enemy's front hex is marked a second
             // time; its second hex (get_second_grid_index) never is.
             if (enemy->Is(creatureDoubleWide))
                 mark_enemy(enemy->gridIndex, 1);

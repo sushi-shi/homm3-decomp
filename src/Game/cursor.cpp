@@ -788,7 +788,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
     int destX = srcX + stepX;
     int destY = srcY + stepY;
 
-    // Original bug: destY is tested against the width (harmless: maps are
+    // Retail bug: destY is tested against the width (harmless: maps are
     // square).
     if (destX < 0 || destX >= MAP_WIDTH || destY < 0 || destY >= MAP_WIDTH)
         return 0;

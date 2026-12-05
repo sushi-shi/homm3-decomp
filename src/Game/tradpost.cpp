@@ -2907,7 +2907,7 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     if (inLeftResource < kNumArtifactSlots)
         artifact = g_marketHero->get_artifact(TArtifactSlot(inLeftResource));
     else
-        // Original bug: the backpack index ignores g_backpackStart, which
+        // Retail bug: the backpack index ignores g_backpackStart, which
         // update, windowHandler's sale and update_sell_artifact_widget apply,
         // so a scrolled backpack is priced from the unscrolled row.
         artifact = g_marketHero->get_backpack(inLeftResource - kNumArtifactSlots);

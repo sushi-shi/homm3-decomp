@@ -374,6 +374,9 @@ A definition's comment stands above its claim macros (`VA`, `VA_AT`,
 `DC_ADDRESS`, `MAC_ADDRESS`, `VA_COMPGEN`...), never between them and the
 definition: comment, then claims, then definition. The build fails otherwise;
 `homm3 claim-comments --fix` moves a misplaced comment up.
+Mark behaviour the source reproduces on purpose although it is wrong with a
+comment that starts `Retail bug:` (one spelling, so `grep -rn "Retail bug"`
+lists them all).
 
 Source annotations own names; build regenerates labels. Do not maintain a second
 symbol ledger. `config/` contains hand-admitted retail inventories and manifests.

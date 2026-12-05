@@ -592,7 +592,7 @@ int game::LoadSignPool(TAbstractFile* infile)
     if (count < sizeof(char_buffer))
         return -1;
 
-    // Original bug: the count travels through a signed char (SaveSignPool
+    // Retail bug: the count travels through a signed char (SaveSignPool
     // writes it the same way), so more than 127 signs resize to a negative
     // count here. The mine, garrison, boat and town pools use an unsigned
     // byte.
@@ -2394,7 +2394,7 @@ void game::setup_shipyards()
         player[i].shipyards.clear();
     }
 
-    // Original bug: y is bounded by MAP_WIDTH and x by MAP_HEIGHT
+    // Retail bug: y is bounded by MAP_WIDTH and x by MAP_HEIGHT
     // (harmless: maps are square).
     for (location.z = 0;
          location.z < gpGame->GetNumMapLevels();
@@ -2867,7 +2867,7 @@ DC_ADDRESS(0x0a8b48, 0x2a)
 MAC_ADDRESS(0x0d2508, 0x228)
 int SGameSetupOptions::save(TAbstractFile* outfile)
 {
-    // Original bug: the second write sends m_color again (retail pushes
+    // Retail bug: the second write sends m_color again (retail pushes
     // `this` and 8 twice, 0x4be14c..0x4be15d), so the handicaps are never
     // saved; load mirrors it and leaves m_handicap as constructed.
     outfile->write(color, sizeof(color));
@@ -2900,7 +2900,7 @@ MAC_ADDRESS(0x0d2730, 0x224)
 int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 {
     TAbstractFile* input = infile;
-    // Original bug, as in save: the colours are read twice and m_handicap
+    // Retail bug, as in save: the colours are read twice and m_handicap
     // is not read.
     input->read(color, sizeof(color));
     input->read(color, sizeof(handicap));
@@ -4158,7 +4158,7 @@ void game::RandomizeHolyGrail()
         ultimateXHigh = MAP_WIDTH - 10;
     if (ultimateYLow < 9)
         ultimateYLow = 9;
-    // Original bug: the upper y bound uses MAP_WIDTH (maps are square).
+    // Retail bug: the upper y bound uses MAP_WIDTH (maps are square).
     if (ultimateYHigh > MAP_WIDTH - 9)
         ultimateYHigh = MAP_WIDTH - 9;
 
@@ -7236,7 +7236,7 @@ void game::clear_recruits(THeroID recruits[2])
 
 // Original: get_new_hero; game.cpp:8290. The static function's THeroID
 // result and hero_id loop local retain the native hero-ID domain.
-// Original bug: with no free hero of the class the result is kNumHeroes, not
+// Retail bug: with no free hero of the class the result is kNumHeroes, not
 // eHeroNone, and set_weekly_recruits (the tutorial's only caller) tests for -1:
 // it would store 156 as the recruit and write heroAllocInfo[156].
 DC_ADDRESS(0x0b3e00, 0x5e)
@@ -7593,7 +7593,7 @@ void game::PerMonth()
 
     if (giMonthType == g_monthEffectCreature) {
         for (z = 0; z < GetNumMapLevels(); ++z) {
-            // Original bug: y is bounded by the width and x by the height
+            // Retail bug: y is bounded by the width and x by the height
             // (maps are square).
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
@@ -9538,7 +9538,7 @@ void game::SetCannedRumour()
         if (!rumourAllocInfo[x])
             seen++;
         if (seen == rumourIndex) {
-            // Original bug: the text is taken by the roll, not by the slot
+            // Retail bug: the text is taken by the roll, not by the slot
             // x that was just marked (SetMapRumour indexes with x). Row 0 is
             // never told, a roll of 256 reads one past the table, and the
             // used marks do not follow the rumours shown.
@@ -9648,7 +9648,7 @@ void game::SetSpecialRumour()
     if (iRoll2 <= g_specialRumourLocationChance) {
         int iLoc;
 
-        // Original bug: every test reads ultimateX; the y
+        // Retail bug: every test reads ultimateX; the y
         // coordinate is never consulted (type_monster_quest's direction
         // chain in seerhut.cpp is the intended shape). Only three arms can
         // be taken: 7 (north-west) for the western third, 3 (south-east)

@@ -1286,7 +1286,7 @@ std::string TCampaignBrief::ScenarioStruct::getRegionDescription() const
     return m_regionDesc;
 }
 
-// Original bug: the header is never deleted, so each call leaks one
+// Retail bug: the header is never deleted, so each call leaks one
 // CampaignHeaderStruct.
 VA(0x0045bc10, 0xC0)
 DC_ADDRESS(0x05ab48, 0x3a)

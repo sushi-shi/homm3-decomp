@@ -4766,7 +4766,7 @@ void combatManager::SpellTargetMessage(SpellID spellId, int targetIndex,
 // Slow / Curse / Weakness / Misfortune group. Read forwards there, read
 // backwards here.
 
-// ITS `default:` IS A RETAIL BUG, TRANSCRIBED. When the artifact arm is
+// ITS `default:` IS A Retail bug, TRANSCRIBED. When the artifact arm is
 // reached with any spell outside those five it indexes akArtifactTraits
 // with the SPELL id - `mov eax, [ebp+0xc]` sitting at the jump table's
 // default target, past both constant arms. Nothing in the image can

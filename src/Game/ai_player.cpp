@@ -884,7 +884,7 @@ void type_AI_player::calculate_reserve()
 
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
-        // Reserves for the two most valuable stacks. Original bug: the
+        // Reserves for the two most valuable stacks. Retail bug: the
         // bound size() - 2 is unsigned, so a town with a single stack
         // wraps it and reserves nothing.
         for (short creature = static_cast<short>(creatures.size() - 1);
@@ -2705,7 +2705,7 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
             enemyMaxValue = value;
     }
 
-    // Original bug: split_army's limit is a short (DC signature), so the
+    // Retail bug: split_army's limit is a short (DC signature), so the
     // strongest enemy stack's value (five times it here) is cut to 16 bits.
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -3477,7 +3477,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
             point.z = friendly->mapZ;
             extraCost = 0;
         } else {
-            // Original bug: the test is the reverse of AI_choose_destination's
+            // Retail bug: the test is the reverse of AI_choose_destination's
             // remaining-distance tail. A target beyond this turn's movement
             // adds nothing; a nearer one wraps the unsigned difference.
             extraCost = friendly->target_distance;
@@ -4246,7 +4246,7 @@ bool type_AI_player::hire_heroes()
         secondValue = total_artifact_value(second, team);
     }
 
-    // Original bug: with the second recruit slot empty, secondValue is read
+    // Retail bug: with the second recruit slot empty, secondValue is read
     // uninitialised; a stale value above firstValue skips the first hero.
     if (first && secondValue <= firstValue) {
         if (!second || secondValue < firstValue)
@@ -5576,7 +5576,7 @@ static void initialize_artifact_effects();
 // DC6014/6034/6039/6087..6090 and retail startup0x428070 prove the two
 // zero-fills and sentinel-table loops. Table contents come from the pinned
 // retail .data allocations0x660540/0x6605d8; bounds232 are the retail clear
-// extents. Original bug: the one-use loop marks successive indices 0..36,
+// extents. Retail bug: the one-use loop marks successive indices 0..36,
 // not the listed object types, as both images do.
 // The startup dispatcher is already admitted as cinit79; this constructor
 // has no separately claimed retained retail body.

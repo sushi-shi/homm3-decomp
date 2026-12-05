@@ -1368,7 +1368,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
     const TOffset* cellOffset;
 
     if (EncodingMethod == eEncodeGeneralRLE) {
-        // Original bug: sw is passed as the source x (retail 0x47d0e6), as in
+        // Retail bug: sw is passed as the source x (retail 0x47d0e6), as in
         // DrawTile's delegation to Draw.
         DrawCreature(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
                      flagcolor);
@@ -1921,7 +1921,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
 
 // Four DC direction arms, the eight-statement Duff loop, raw do/while rows
 // and indexed encoded for-rows. Retail and Dreamcast agree on the
-// general-RLE delegation `Draw(sw, sy, sw, ...)`, an original bug: sw is
+// general-RLE delegation `Draw(sw, sy, sw, ...)`. Retail bug: sw is
 // passed as the source x. `pal.Palette` is loaded
 // once, right after the line-table pointer and before the flip dispatch (as
 // in Loki). DC attributes both raw-row advances to one line (2938); the
@@ -3718,7 +3718,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                         unsigned int count = runLength - skip;
                         while (count > 3) {
                             *out++ = flagcolor;
-                            // Original bug: this run steps by 2 where every
+                            // Retail bug: this run steps by 2 where every
                             // other quarter-size loop steps by 4, so a flag
                             // run is drawn too wide. DC 5012 and both retail
                             // ports retain the decrement.
@@ -3838,7 +3838,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                     if (count > 0) {
                         *out = ((*out >> 1) & div2mask)
                                                + ((*out >> 2) & div4mask);
-                        // Original bug: the partial quarter-size shadow
+                        // Retail bug: the partial quarter-size shadow
                         // run does not advance out (as in DC).
                         skip = 4 - count;
                     }
@@ -3856,7 +3856,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                     }
                     if (count > 0) {
                         *out = (*out >> 1) & div2mask;
-                        // Original bug: the partial quarter-size shadow
+                        // Retail bug: the partial quarter-size shadow
                         // run does not advance out (as in DC).
                         skip = 4 - count;
                     }

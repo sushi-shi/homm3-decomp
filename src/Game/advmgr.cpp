@@ -379,7 +379,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         break;
     }
     case RS_RESET_VISIBILITY: {
-        // Original bug: the reset message is answered with SetVisibility
+        // Retail bug: the reset message is answered with SetVisibility
         // (Dreamcast and Mac agree), so a remote Cover of Darkness uncovers
         // its area for the visitor's team where the sender's own
         // ResetVisibility hid it from every other team.
@@ -921,7 +921,7 @@ void advManager::Close()
     }
 }
 
-// Original bug: the right edge is m_y + m_width, not m_x + m_width (the
+// Retail bug: the right edge is m_y + m_width, not m_x + m_width (the
 // map widget's origin is (8, 8), so the test still holds).
 VA(0x00407ac0, 0x44)
 DC_ADDRESS(0x00793c, 0x74)
@@ -5375,7 +5375,7 @@ void advManager::DrawGround(int srcX, int srcY, int z, int destX, int destY)
         if (srcX >= 0 && srcX < MAP_WIDTH)
             frame = 20 + (srcX & 3);
     } else if (srcY == MAP_HEIGHT) {
-        // Original bug: srcX is bounded by MAP_HEIGHT (harmless: maps are
+        // Retail bug: srcX is bounded by MAP_HEIGHT (harmless: maps are
         // square).
         if (srcX >= 0 && srcX < MAP_HEIGHT)
             frame = 28 + (srcX & 3);

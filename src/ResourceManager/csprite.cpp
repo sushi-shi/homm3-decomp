@@ -27,7 +27,7 @@ CSprite::CSprite()
 {
 }
 
-// Original bug (latent): validSeqMask is set only when the type has
+// Retail bug (latent): validSeqMask is set only when the type has
 // sequences; for a type GetNumSeqs answers with 0 the destructor tests and
 // frees an uninitialized pointer.
 VA(0x0047b920, 0x118)

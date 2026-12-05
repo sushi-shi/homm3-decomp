@@ -606,7 +606,7 @@ void type_AI_combat_data::get_mass_damage_value(
 // Original cast_mass_damage_spell: one ordinary helper, two cast_spell calls.
 // Line 758 assigns take_damage's return to the running value, which then
 // subtracts that capped value. Separate subscripts across get_spell_damage.
-// Original bug: `value` is never reset per creature, so each stack takes
+// Retail bug: `value` is never reset per creature, so each stack takes
 // its own damage plus what the previous stack took.
 DC_ADDRESS(0x02ac58, 0x8a)
 MAC_ADDRESS(0x0275bc, 0xbc)

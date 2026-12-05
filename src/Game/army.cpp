@@ -4436,7 +4436,7 @@ bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 }
 
 // Mac retains this helper; the Enchanter calls it twice. Its name is
-// inferred. Original bug: `targets` never advances, so the loop tests the
+// inferred. Retail bug: `targets` never advances, so the loop tests the
 // side's first stack n times instead of each stack once.
 MAC_ADDRESS(0x05446c, 0xac)
 static bool enchanterSpellHasTarget(int spell)

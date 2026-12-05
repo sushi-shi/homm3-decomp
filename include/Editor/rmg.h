@@ -83,7 +83,7 @@ enum ERmgShipyardConstants {
 
 // Guard limits. RoE maps lack the expansion creature types; their guards
 // exclude creatures from kNumRoECreatureTypes (118, armygrp.h) but evaluate
-// only those below 117, so 117 slips through (retail bug).
+// only those below 117, so 117 slips through (Retail bug).
 enum ERmgGuardConstants {
     RMG_GUARD_MAXIMUM_COUNT = 100,
     RMG_GUARD_DISPOSITION = 3
@@ -102,7 +102,7 @@ enum ERmgPathCostLimits {
 
 // Cell bits of scoreObjectPlacement's marks grid: ADJACENT in the 3x3 around
 // a blocked footprint cell, OVERLAP on a drawn footprint cell, BLOCKED on a
-// blocked one (overwritten there; see its retail bug).
+// blocked one (overwritten there; see its Retail bug note).
 enum ERmgObjectPlacementMark {
     RMG_PLACEMENT_ADJACENT = 1,
     RMG_PLACEMENT_OVERLAP = 2,

@@ -89,7 +89,7 @@ MAC_ADDRESS(0x0a26b0, 0x5c)
 int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 {
     int count = 0;
-    // Original bug: the byte comparison runs before the two bounds checks,
+    // Retail bug: the byte comparison runs before the two bounds checks,
     // so a run reaching the end of either buffer reads one byte past it.
     while (m_oldData[oldOffset + count] ==
            m_newData[newOffset + count]) {

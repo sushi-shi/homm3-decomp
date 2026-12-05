@@ -226,7 +226,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
         }
 
-        // Original bug: the backpack arrows below are stored at
+        // Retail bug: the backpack arrows below are stored at
         // row * 3 + n, but this loop (and game::Overview's teardown) walks
         // row * 2 + n, so row 3's arrows (slots 9 and 10) are never removed
         // from the window or deleted.
@@ -2838,7 +2838,7 @@ int TOverviewWindow::WindowHandler(message& msg)
         // Retail 0x522444 dispatches the game's scan codes 0x47/49/4f/51,
         // not Win32 virtual keys. Mac 0x13b200 uses its native key codes
         // for the same page-up, page-down, home and end operations.
-        // Original bug: page-down and end clamp only to count - 4, with no
+        // Retail bug: page-down and end clamp only to count - 4, with no
         // lower bound (SetupNewOverviewType has one), so with fewer than four
         // heroes or towns the top row goes negative and SetupDynamicStuff
         // reads ids before the start of the list.

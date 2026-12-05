@@ -1410,7 +1410,7 @@ bool GetIPAddress(char* sIPAddress)
     if (gethostname(hostName, 255) == SOCKET_ERROR)
         return false;
 
-    // Original bug: the failure returns above leave the socket open and
+    // Retail bug: the failure returns above leave the socket open and
     // WinSock started, and gethostbyname's result is used unchecked.
     hostent* host = gethostbyname(hostName);
     in_addr internetAddress;

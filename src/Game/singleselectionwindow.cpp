@@ -5324,7 +5324,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
             computerTeamCount = rand() % computerPlayerCount + 1;
         if (computerTeamCount == 0)
             computerTeamCount = computerPlayerCount;
-        // Original bug: clamps the computer teams to the human count, not
+        // Retail bug: clamps the computer teams to the human count, not
         // to computerPlayerCount as the human block above does.
         if (computerTeamCount > computerPlayerCount)
             computerTeamCount = humanPlayerCount;

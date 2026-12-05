@@ -1808,7 +1808,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         croppedHeader.m_croppedHeight,
                         croppedHeader.m_croppedX, croppedHeader.m_croppedY);
                 } else {
-                    // Original bug: the compact arm passes the cropped
+                    // Retail bug: the compact arm passes the cropped
                     // header's encoding, which this arm never read (the
                     // map editor's copy of this function is exact).
                     frame = new CSpriteFrame(

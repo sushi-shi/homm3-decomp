@@ -10867,7 +10867,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
                 description,
                 // Retail 0x549fba reuses the player-index byte offset for
                 // this lookup, as it does for the preceding color name.
-                // Preserve that description bug when another town was chosen.
+                // Retail bug: preserve that description bug when another town was chosen.
                 g_rmgTownNames[descriptionPlayer]);
         }
     }

@@ -261,7 +261,7 @@ void game::GetVictoryConditionText(char* rText)
             int monsterZ = victory.MonsterZ;
             int size = sMapHeader.Size;
             int direction;
-            // Original bug: the north (0) and south (4) tests repeat the x
+            // Retail bug: the north (0) and south (4) tests repeat the x
             // conditions already taken above instead of testing y, so they
             // are unreachable and a monster in the top or bottom middle
             // third is described as being in the centre (8).

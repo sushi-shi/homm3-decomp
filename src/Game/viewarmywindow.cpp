@@ -440,7 +440,7 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     case HEALTH_ID: return 6;
     case HEALTH_REMAINING_LABEL_ID: return 7;
     case HEALTH_REMAINING_ID: return 7;
-    case SPEED_LABEL_ID: return 7;  // Original bug: SPEED_ID's row is 8.
+    case SPEED_LABEL_ID: return 7;  // Retail bug: SPEED_ID's row is 8.
     case SPEED_ID: return 8;
     case MORALE_ID: return 9;
     case LUCK_ID: return 10;

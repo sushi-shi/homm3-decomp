@@ -968,7 +968,7 @@ void CChatManager::ClearChat()
         msgArray[i].killTime = 0;
 }
 
-// Original bug: the new size is never stored; both arrays are sized from the
+// Retail bug: the new size is never stored; both arrays are sized from the
 // current maxLines (the constructor sets it first, so chatMan's 20 holds).
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
@@ -1888,7 +1888,7 @@ bool LobbyLaunchConnect()
     strncpy(gConfig.cNetName,
             connection->lpPlayerName->lpszShortNameA, 21);
     delete connection;
-    // Original bug: the name field is char[21], so this terminator lands on
+    // Retail bug: the name field is char[21], so this terminator lands on
     // the byte after it in gConfig.
     gConfig.cNetName[21] = 0;
     logFile.Log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
@@ -2594,7 +2594,7 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
     m_inPopup = inPopup;
     if (m_pAbortPopupMsg) {
         if (inPopup) {
-            // Original bug: the only unguarded msgReceived store.
+            // Retail bug: the only unguarded msgReceived store.
             *msgReceived = 1;
             return NULL;
         }

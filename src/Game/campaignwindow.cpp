@@ -266,7 +266,7 @@ TCampaignWindow::~TCampaignWindow()
     // Six Complete campaign previews retain independent copies of the Bink
     // playback state. Restore each live copy, close it, then preserve the cleared
     // state back into its row.
-    // Original bug: only rows 0..5 are visited, so the seventh Restoration of
+    // Retail bug: only rows 0..5 are visited, so the seventh Restoration of
     // Erathia row and every Armageddon's Blade and Shadow of Death row
     // (6..19) never close the Bink handle openPreview left in them.
     for (int preview = 0; preview < 6; ++preview) {

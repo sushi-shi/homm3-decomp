@@ -1633,7 +1633,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
     return true;
 }
 
-// Original bug (here and in markMoat): lowest_attack is passed as both the
+// Retail bug (here and in markMoat): lowest_attack is passed as both the
 // attack and the defence floor of get_loss_combat_value.
 VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)

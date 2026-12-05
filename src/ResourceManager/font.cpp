@@ -216,7 +216,7 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // DrawStringExecute. Locals carry the Dreamcast names (limit,
 // lineStart, iOrigPixelWidth, okWidthIndex); `{` and `}` are the
 // in-string colour markers and are weightless everywhere.
-// Original bug: two of the three bearing adjustments (the line-start abcA
+// Retail bug: two of the three bearing adjustments (the line-start abcA
 // and the backtrack abcC) test fs.abc[] through the zero-extended character
 // but read the value through the plain (signed) char, so a character of
 // 0x80 or above reads before the table. The plain bottom-justification
@@ -402,7 +402,7 @@ int font::LineLength(const char* str, int boxWidth) const
     return count;
 }
 
-// Original bug: nothing steps over a newline (LongestLineWidth below has
+// Retail bug: nothing steps over a newline (LongestLineWidth below has
 // the increment), so a text that contains one never leaves the outer loop.
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)

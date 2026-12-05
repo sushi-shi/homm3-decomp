@@ -5767,7 +5767,7 @@ int hero::GetMobility(bool sea_movement) const
             mobility += stables_bonus;
     }
 
-    // Likely original bug (retail behaviour, kept): the bound is 6, not
+    // Retail bug (likely; behaviour kept): the bound is 6, not
     // kNumPlayers, so computer players 6 and 7 never get the hard-difficulty
     // movement bonus.
     if (playerOwner >= 0 && playerOwner < 6 && !gpGame->IsHuman(playerOwner) &&
