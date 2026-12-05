@@ -18,7 +18,6 @@
 #include "soundmgr.h"
 #include "terrain.h"
 
-// E:\gamedcs\ai.cpp:43
 // The arrow tower's / ballista's target picker. `attack_skill` is a DEAD
 // parameter in retail - nothing reads [ebp+0xc] - and the DC prototype
 // names it, so it is transcribed rather than dropped. The scan runs
@@ -585,7 +584,6 @@ struct func_moves_before {
     unsigned char operator()(const army* first, const army* second);
 };
 
-// E:\gamedcs\ai.cpp:610
 // STATIC with a single call site, inlined (DC's row has no retail slot); a
 // separate function so the five arms converge on one return. The `> 1` on
 // the two disabled counters is the retail test.
@@ -989,7 +987,6 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
 
 // DC locals place the vector below the two 187-byte marks: priced, counted,
 // then hexes.
-// E:\gamedcs\ai.cpp:1152
 VA(0x0041fd60, 0x2F6)
 DC_ADDRESS(0x02544c, 0x254)
 MAC_ADDRESS(0x021cc0, 0x27c)  // anchor-callee
@@ -1148,7 +1145,6 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
 // retail writes neither before the loop and both are only read once *best_hex
 // is no longer -1.
 
-// E:\gamedcs\ai.cpp:1357
 VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
 MAC_ADDRESS(0x0223e4, 0x1ec)  // linkorder
@@ -1387,7 +1383,6 @@ VA_COMPGEN(0x00420cf0, 0x26, IMPLICIT_DTOR, type_spellvalue)
 
 // One `i` is initialized before the caster.
 
-// E:\gamedcs\ai.cpp:1635
 VA(0x00420d20, 0x1D5)
 DC_ADDRESS(0x02600c, 0x132)
 MAC_ADDRESS(0x022cb8, 0x1ac)  // anchor-callee
@@ -1488,7 +1483,6 @@ bool combatManager::chooseFaerieDragonSpellTarget(
 // DC's can_cast_resurrect/get_group helpers stay, and Complete calls
 // find_demonic_resurrection_target for both Pit Lord probes; separate per-arm
 // assignments follow DC's branch shape.
-// E:\gamedcs\ai.cpp:1694
 // Original DC public ?choose_resurrect_action@combatManager@@AAA_NPBVarmy@@AAJAAVtype_AI_combat_parameters@@@Z
 // proves a private bool result; the existing output references are native.
 VA(0x00421000, 0x275)
@@ -1712,7 +1706,6 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 // get_group/get_enemy_group; the incapacity assignment is conditional
 // (1925/1926). chooser.getAttackTime() stays at its query and acceptance
 // sites (1976, 2027/2028, 2052), with the by-value max at 2059.
-// E:\gamedcs\ai.cpp:1896
 // Original DC public encodes private bool, bool teleport, and two references:
 // ?choose_melee_target@combatManager@@AAA_NPBVarmy@@_NAAJAAVtype_AI_combat_parameters@@@Z
 VA(0x00421680, 0x8F9)
@@ -2415,7 +2408,6 @@ VA_COMPGEN(0x00423820, 0x87, STD_UNGUARDED_PARTITION, army_ptr_func_moves_before
 // COMDAT pairing: std::_Unguarded_insert<army*, func_moves_before>.
 VA_COMPGEN(0x004237c0, 0x5E, STD_UNGUARDED_INSERT, army_ptr_func_moves_before)
 
-// E:\gamedcs\ai.cpp:597
 VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
 DC_ADDRESS(0x028024, 0x2a)
 unsigned char func_moves_before::operator()(const army* first, const army* second)

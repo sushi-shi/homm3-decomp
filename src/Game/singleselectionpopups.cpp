@@ -251,7 +251,6 @@ CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
     height = pImage->GetHeight();
 }
 
-// E:\gamedcs\singleselectionpopups.cpp:121
 // Original: CBitmapWidget::Main; singleselectionpopups.cpp:93
 // Shares CSpriteWidget::Main's body.
 DC_ADDRESS(0x12f1e0, 0x18)

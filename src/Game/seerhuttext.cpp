@@ -74,7 +74,6 @@ DATA(0x0069fab8) std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
 // Complete loads quest text from a spreadsheet; Dreamcast initializes a fixed
 // table. The name-row append is inferred from retail; Mac retains the
 // temporary string's constructor, push_back and destructor in order.
-// E:\gamedcs\seerhut.cpp:50
 VA(0x0056c3e0, 0x183)
 DC_ADDRESS(0x12cd28, 0x35c)
 MAC_ADDRESS(0x2545ec, 0x124)  // anchor-string(seerhut.txt) + anchor-callee(LoadSeerHutTextColumn)

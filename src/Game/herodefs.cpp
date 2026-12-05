@@ -212,19 +212,15 @@ namespace {
 class TAutoStrPtr {
 public:
 
-    // E:\gamedcs\herodefs.cpp:391
     DC_ADDRESS(0x0d60d4, 0x8)
     TAutoStrPtr() : m_string(NULL) {}
 
-    // E:\gamedcs\herodefs.cpp:394
     DC_ADDRESS(0x0d60dc, 0x18)
     ~TAutoStrPtr() { delete[] m_string; }
 
-    // E:\gamedcs\herodefs.cpp:396
     DC_ADDRESS(0x0d60f4, 0x4)
     void set(char* pStr) { m_string = pStr; }
 
-    // E:\gamedcs\herodefs.cpp:398
     DC_ADDRESS(0x0d60f8, 0x4)
     char* get() const { return m_string; }
 

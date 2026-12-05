@@ -65,7 +65,6 @@ int LODFile::create(const char* filename)
     return 0;
 }
 
-// E:\gamedcs\lodfile.cpp:72
 // DC's getDataPtr is an ordinary helper called at pointAt line 431. The PC
 // version seeks the archive stream before returning its handle.
 DC_ADDRESS(0x0e9100, 0x54)

@@ -250,7 +250,6 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     return 0;
 }
 
-// E:\gamedcs\bitmap16.cpp:541
 // The draw/grab/rectangle family reads dimension and byte pitch through the
 // canonical Bitmap16.h getters (DC header lines 111-113); the source-call
 // spelling is inferred.
@@ -311,7 +310,6 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\bitmap16.cpp:625
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)

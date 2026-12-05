@@ -259,7 +259,6 @@ public:
     void SetPalette(const unsigned short* pal);
 
     // Inlined in ResetPalette.
-    // E:\gamedcs\CSprite.h:259
     DC_ADDRESS(0x0744e4, 0x64)
     void SetPalette(TPalette16& pal)
     {
@@ -317,7 +316,6 @@ public:
         return IsValidSeq(seqnum) ? s[seqnum]->numFrames : 0;
     }
 
-    // E:\gamedcs\CSprite.h:294
     // The attack-frame chooser uses this header boundary rather than reading
     // numSequences/validSeqMask directly.
     DC_ADDRESS(0x01f234, 0x32)

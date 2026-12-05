@@ -159,7 +159,6 @@ void CSprite::ResetPalette()
 #endif
 }
 
-// E:\gamedcs\csprite.cpp:226
 // DC 228 returns the unsigned-short table, not the bootstrap palette view.
 // The older SpriteDataReload guard depends on cache fields absent from this
 // class (as in its GetNumFrames and IsValidSeq accessors).

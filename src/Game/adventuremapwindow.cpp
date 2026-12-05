@@ -82,7 +82,6 @@ void TAdventureMapWindow::Close(unsigned char update)
     heroWindow::Close(update);
 }
 
-// E:\gamedcs\adventuremapwindow.cpp:63
 VA(0x00402450, 0x5D3)
 DC_ADDRESS(0x0003b0, 0x4ec)
 MAC_ADDRESS(0x0002ac, 0x69c)  // anchor-global
@@ -1195,7 +1194,6 @@ void TAdventureMapWindow::ClearBottomView()
     }
 }
 
-// E:\gamedcs\adventuremapwindow.cpp:1253
 // DC public ?UpdateResourceDisplay@TAdventureMapWindow@@QAAX_N0@Z
 // proves native bools despite the lowered T_UCHAR formal records. Both this
 // forwarding interface and TResourceDisplay::Update keep that ABI. Complete

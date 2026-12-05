@@ -244,7 +244,6 @@ protected:
 public:
     int current_player_id;
 
-    // E:\gamedcs\ai_player.cpp:89
     DC_ADDRESS(0x02dd40, 0x22)
     MAC_ADDRESS(0x02ae18, 0x10)
     type_town_threat_checker(int newPlayer) { current_player_id = newPlayer; }
@@ -348,7 +347,6 @@ void type_town_threat_checker::mark_town(town* our_town) const
 class type_garrison_purchaser : public type_town_threat_checker {
 public:
 
-    // E:\gamedcs\ai_player.cpp:195
     DC_ADDRESS(0x02dfb8, 0x32)
     MAC_ADDRESS(0x02b200, 0x38)
     type_garrison_purchaser(int newPlayer)
@@ -1025,7 +1023,6 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
 // Failed probes: named reserve local with if (85.8), int/bool flags, limit
 // declared in-branch, push_back of the expression, postincrement, swapped
 // guard order, avail-first local, ternary/min()/max() clamps, negated demand.
-// E:\gamedcs\ai_player.cpp:1383
 // Original DC public IAA_NQBHJQAH... proves the header's const pointer
 // parameters; DC's CodeView records the definition's as const int* / int*.
 VA(0x0042a2b0, 0x1BF)
@@ -1096,7 +1093,6 @@ void type_AI_player::trade_resources(const int* cost, long number)
     do_resource_trade(supply);
 }
 
-// E:\gamedcs\ai_player.cpp:1474
 // Original DC public IAA_NQBH QAH... proves the header's const pointers;
 // DC's CodeView parameters (const int *cost, int *supply) show the
 // definition without them. The const definition measured 86.12%.
@@ -1284,7 +1280,6 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
                                 bool* prohibited, int* extra_cost);
 static long value_of_hall(town* current_town, type_building_id building);
 
-// E:\gamedcs\ai_player.cpp:1045
 // Single-call-site static: /Ob2 folds it into value_of_building below,
 // which is itself folded into purchase_building - no retail body.
 DC_ADDRESS(0x02f998, 0x24)
@@ -1294,7 +1289,6 @@ static long value_of_silo(town* current_town, playerData* player)
     return 7 * AI_resource_cost(player, current_town->get_silo_income());
 }
 
-// E:\gamedcs\ai_player.cpp:1147
 // Prices one candidate building for the town, seeding extra_cost with the
 // creature costs the dwelling/horde helpers accumulate. -1 refuses
 // illegal, built, and Grail slots and every threatened growth building.
@@ -1441,7 +1435,6 @@ static __int64 get_requirements(const town* current_town,
     return requirements;
 }
 
-// E:\gamedcs\ai_player.cpp:1313
 // Single call site - no retail body.
 DC_ADDRESS(0x030150, 0x74)
 MAC_ADDRESS(0x02de68, 0xf4)
@@ -1458,7 +1451,6 @@ static void get_full_cost(const town* current_town, int* result,
     }
 }
 
-// E:\gamedcs\ai_player.cpp:1367
 // Single call site - no retail body. `k` is a SIGNED int: retail's
 // strength-reduced back edge is `cmp <ptr>, <end> / jl`, and an unsigned
 // counter can only ever emit `jb` (97.32 -> 97.42, branches clean).
@@ -1764,7 +1756,6 @@ static int __cdecl MaxBuyableCreatures(
     return limit;
 }
 
-// E:\gamedcs\ai_player.cpp:1838
 // Complete extends the prohibited-creature table to 145 entries.
 DC_ADDRESS(0x031094, 0x60)
 MAC_ADDRESS(0x02f20c, 0x60)
@@ -1776,7 +1767,6 @@ void type_AI_player::purchase_buildings()
     }
 }
 
-// E:\gamedcs\ai_player.cpp:1850
 // Retail expands the purchaser ctor, do_swap, both set overloads,
 // TownAlreadyBuiltOn (builtThisTurn) and is_human_ally in place while
 // keeping set(town-ctor path)/do_purchase/get_purchase_value/AI_arrange_army
@@ -2805,7 +2795,6 @@ static long split_army(armyGroup* currentArmy, short index, short limit,
     return pieces - 1;
 }
 
-// E:\gamedcs\ai_player.cpp:2975
 // CodeView makes mark_danger_zones a static three-argument helper and names
 // GetMobility, GetLocation, SeedPosition and the visited-cell accessors.
 // Inlined in AI_mark_danger_zones; the outer player/hero census belongs to
@@ -2841,7 +2830,6 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
     }
 }
 
-// E:\gamedcs\ai_player.cpp:3013
 VA(0x0042de50, 0x25c)
 DC_ADDRESS(0x0329f8, 0x8a)
 MAC_ADDRESS(0x0316f4, 0x118)  // outer census + MoveHero caller
@@ -2926,7 +2914,6 @@ static void check_holy_grail(
         destinations.push_back(point);
 }
 
-// E:\gamedcs\ai_player.cpp:3390
 DC_ADDRESS(0x033404, 0x450)
 MAC_ADDRESS(0x0324d4, 0x5bc)
 static void mark_strategic_map(
@@ -3007,7 +2994,6 @@ static void mark_strategic_map(
     }
 }
 
-// E:\gamedcs\ai_player.cpp:3573
 DC_ADDRESS(0x033a4c, 0x2ac)
 MAC_ADDRESS(0x032ee4, 0x414)
 static void unblock_lith(hero* current_hero,
@@ -3400,7 +3386,6 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
     return currentValue;
 }
 
-// E:\gamedcs\ai_player.cpp:3044
 // Seeds the hero's own search, then for every OTHER hero of the current
 // player seeds a friendly allied search from that hero's path target (or
 // position when the target is invalid) and folds each visited cell's cost
@@ -3516,7 +3501,6 @@ static long mark_destinations(hero* current_hero, long max_distance,
 // locals both belong to function scope; currentPathCell is reused after the
 // refund. DC3510 groups the three refund guards; its monster local is
 // declared at 3531, after danger accumulation.
-// E:\gamedcs\ai_player.cpp:3498
 // Prices one candidate destination: a pickupable trigger already visited by
 // this player refunds the final step (move_cost re-based to last_point's
 // cost), the strategic map plus the path's barrier/danger fields give the
@@ -3617,7 +3601,6 @@ static void ConsiderHidingMouse(hero* current_hero, int direction)
     }
 }
 
-// E:\gamedcs\ai_player.cpp:3832
 // Original DC public ?attempt_step@@YA_NPAVhero@@AAUpathCell@@_N2@Z
 // proves bool result/flags and a non-null path-cell reference.
 VA(0x0042fc50, 0x285)
@@ -3886,7 +3869,6 @@ static unsigned char attempt_teleport(hero* current_hero,
     return 1;
 }
 
-// E:\gamedcs\ai_player.cpp:4155
 // An ordinary static helper: Mac AI_attempt_move calls its retained body
 // twice (0x34b4c/0x34b58), which CodeWarrior does only for a non-inline
 // function; VC6 still expands both sites (byte-flat against `inline`).
@@ -4116,7 +4098,6 @@ static long total_artifact_value(hero* candidate, long player_id)
     return total;
 }
 
-// E:\gamedcs\ai_player.cpp:4565
 // The Dreamcast roster marks both coordinate lookups static, and its
 // AI_build_ship xrefs mark both calls inlined. Retail retains those two
 // source-level passes: owned town docks first, then claimed map shipyards.
@@ -4134,7 +4115,6 @@ static town* get_shipyard_town(const playerData* player, long x, long y,
     return NULL;
 }
 
-// E:\gamedcs\ai_player.cpp:4583
 DC_ADDRESS(0x035888, 0x86)
 MAC_ADDRESS(0x035eb8, 0xc4)
 static unsigned char get_map_shipyard(const playerData* player, long x,
@@ -4152,7 +4132,6 @@ static unsigned char get_map_shipyard(const playerData* player, long x,
     return 0;
 }
 
-// E:\gamedcs\ai_player.cpp:4607
 VA(0x00430f80, 0x1d2)
 DC_ADDRESS(0x035910, 0xfe)
 MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
@@ -4328,7 +4307,6 @@ static bool consider_hiring(long player_id, hero* candidate)
     return true;
 }
 
-// E:\gamedcs\ai_player.cpp:4320
 // value_of_hiring (1094 B static) grew to retail's 1611 B.
 // Double anchor: consider_hiring calls it at 0x432bce with (town ECX,
 // candidate EDX, &searchArray stacked) - the DC three-argument signature -
@@ -4598,7 +4576,6 @@ long type_base_necromancy_artifact::get_value(
     return owner->heroArmy.get_AI_value() * effect / 250;
 }
 
-// E:\gamedcs\ai_player.cpp:5152
 // DC's older body contains the calculation directly; its std::min call
 // corroborates the shared evaluator's minimum operation.
 VA(0x00432640, 0x97)
@@ -5015,7 +4992,6 @@ long type_statue_of_legion_artifact::get_value(
     return total;
 }
 
-// E:\gamedcs\ai_player.cpp:5557
 // The contiguous 1..6 jump table separates the scroll and three war-machine
 // appraisals from the ordinary effect-vector path; Dreamcast independently
 // names the function, its four parameters and const_artifact_effects. The

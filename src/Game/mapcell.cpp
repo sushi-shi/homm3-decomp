@@ -210,7 +210,6 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
     return static_cast<unsigned>(infile->read(&Interval, 2)) < 2 ? -1 : 0;
 }
 
-// E:\gamedcs\mapcell.cpp:232
 DC_ADDRESS(0x0ebc90, 0x92)
 MAC_ADDRESS(0x11ddc8, 0x148)
 int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
@@ -258,7 +257,6 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:283
 // CodeView calls the base at dc 0xebdca and deliberately ignores its result;
 // inlined in saveTownEventList.
 DC_ADDRESS(0x0ebdbc, 0x7e)
@@ -297,7 +295,6 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:329
 // Complete adds saveVersion for the canonical base loader; inlined in the
 // list caller. CodeView calls the base at dc 0xebefa and ignores its result.
 DC_ADDRESS(0x0ebeec, 0x7e)
@@ -319,7 +316,6 @@ int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:354
 // Dreamcast retains an out-of-line copy; is_diggable and get_special_terrain
 // inline this ordinary lookup.
 DC_ADDRESS(0x0ebf6c, 0x2c)
@@ -706,7 +702,6 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
         m_questGuardList[i].save(outfile);
 }
 
-// E:\gamedcs\mapcell.cpp:679
 // Dreamcast's int count is the reusable result of the layer/list loaders,
 // distinct from Complete's signed-short seerCount read from the save stream.
 VA(0x004fdbc0, 0x371)
@@ -1394,7 +1389,6 @@ int NewfullMap::loadTreasureList(TAbstractFile* infile)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:1362
 // CodeView proves this NewfullMap member (inlined in its callers); the
 // record is a reference in the formal list. DC stores both loadString and
 // read results in count; the first result is intentionally overwritten
@@ -2573,7 +2567,6 @@ int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster
     return static_cast<unsigned>(outfile->write(&artifact, 1)) < 1 ? -1 : 0;
 }
 
-// E:\gamedcs\mapcell.cpp:2768
 // CodeView proves this NewfullMap member (inlined in its callers); the
 // record is a reference in the formal list.
 DC_ADDRESS(0x0f08b8, 0x94)
@@ -3893,7 +3886,6 @@ void NewfullMap::rebuildObjectTypeIndex()
     }
 }
 
-// E:\gamedcs\mapcell.cpp:3838
 // DC's long i belongs to the preceding hero-reset loop, absent in Complete.
 // These three loading loops use int x, passed directly to
 // vector<int>::push_back(const int&). Both count reads use int_buffer, then

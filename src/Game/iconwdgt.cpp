@@ -185,7 +185,6 @@ void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
 
-// E:\gamedcs\iconwdgt.cpp:257
 // The DC roster's handle_click slot, immediately before GetRealWidth and
 // GetRealHeight; vtable slot 13. Both arguments are dead - it returns a
 // bare zero. The public UAA_N_N0 signature preserves native Boolean click
@@ -359,7 +358,6 @@ void iconWidget::SetIconFrame(int newFrame)
     Frame = newFrame % Sprite->GetNumFrames(seqId);
 }
 
-// E:\gamedcs\iconwdgt.cpp:444
 // Dreamcast line 447 stores new_sequence to seqId and line 448 clears Frame,
 // as Main's inlined WIDGET_SET_ICON_SEQUENCE arm does.
 DC_ADDRESS(0x0d9ca4, 0x8)
@@ -370,7 +368,6 @@ void iconWidget::SetIconSequence(int new_sequence)
     Frame = 0;
 }
 
-// E:\gamedcs\iconwdgt.cpp:452
 DC_ADDRESS(0x0d9cac, 0x32)
 MAC_ADDRESS(0x10cfc0, 0x60)
 void iconWidget::SetPalette(const char* palette_name)
@@ -382,7 +379,6 @@ void iconWidget::SetPalette(const char* palette_name)
     }
 }
 
-// E:\gamedcs\iconwdgt.cpp:462
 DC_ADDRESS(0x0d9ce0, 0x84)
 MAC_ADDRESS(0x10d020, 0x54)
 void iconWidget::SetPlayerPaletteColors(int whichPlayer)

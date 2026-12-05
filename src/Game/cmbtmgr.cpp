@@ -3561,7 +3561,6 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
     *start_y = y + monFrameInfo.iMissileOffset[offset][1];
 }
 
-// E:\gamedcs\cmbtmgr.cpp:4669
 // DC's const-this record and lines 4675/4680/4686 prove the side check and
 // both canonical HasArmy calls; inlined in HexIsBlocked.
 DC_ADDRESS(0x063268, 0x5a)
@@ -3742,7 +3741,6 @@ void combatManager::LearnSpellFromEagleEye(int side)
     }
 }
 
-// E:\gamedcs\cmbtmgr.cpp:4886
 // DC owns both artifact loops and their local artifact copies. Lines
 // 4900/4922 call hero::get_artifact/get_backpack; lines 4914/4936 call
 // vector::push_back. The looted_artifacts parameter is a reference: DC's

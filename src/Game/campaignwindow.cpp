@@ -48,7 +48,6 @@ DATA(0x00694e2c) static TCampaignWindow* g_campaignWindow;
 // initialized rows; this TU view intentionally makes no DATA claim yet. The
 // row type and the caption block live in campaignwindow.h.
 
-// E:\gamedcs\campaignwindow.cpp:78
 // Dreamcast emits it out of line; inlined at all three call sites. DC line
 // 81 calls widget::hide. Complete adds a null guard: both handler copies
 // test GetWidget's result before sending WIDGET_CLEAR_STATUS (DC has no
@@ -301,7 +300,6 @@ void TCampaignWindow::DoModal()
 
 // Selecting a campaign and cancelling keep separate exit assignments; the
 // two switch breaks stay, and neither arm falls through.
-// E:\gamedcs\campaignwindow.cpp:291
 VA(0x0045f2f0, 0x26C)
 DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG

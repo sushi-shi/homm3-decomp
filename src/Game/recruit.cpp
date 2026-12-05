@@ -87,7 +87,6 @@ void RecruitSliderCallback(int state, heroWindow* parent_window)
                                 heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\recruit.cpp:192
 // Retail's 49-slot reserve and the 29 fixed widgets explain the long body:
 // each push_back carries VC6's checked vector-growth path, followed by the
 // variable one-to-four creature cards and a final AddWidget registration
@@ -299,7 +298,6 @@ TRecruitWindow::~TRecruitWindow()
     }
 }
 
-// E:\gamedcs\recruit.cpp:302
 // Complete-only elemental-card rule: when the campaign/version flag is
 // zero, the four base elementals have alignment -1 and select the neutral
 // background at table index zero. `name_y` is genuinely unused here; the
@@ -469,7 +467,6 @@ void recruitUnit::Close()
     KBChangeMenu(hmnuRecruitSave);
 }
 
-// E:\gamedcs\recruit.cpp:492
 // The last two arms are NOT a typo and NOT the inverse of
 // SiegeMonsterToSiegeArtifact: retail's jump table sends the Ammo Cart
 // artifact (5) to the First Aid Tent creature (0x93) and the First Aid
@@ -517,7 +514,6 @@ TCreatureType siege_artifact_to_creature(TArtifact engine)
     return eCreatureNone;
 }
 
-// E:\gamedcs\recruit.cpp:511
 // Original DC public ?Update@recruitUnit@@QAAX_NJ@Z proves bool new_monster;
 // the dossier's unsigned byte is the lowered primitive 0x20, not source type.
 // Windows Update matches all 55 CFG blocks and 29 calls. The remaining
@@ -720,7 +716,6 @@ int ExitRecruitUnit(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// E:\gamedcs\recruit.cpp:704
 // The message command map is fixed by the retail switch tables: 0x20e is the
 // typed quantity, 0x214 the maximum button, 0x21a..0x21d the four creature
 // borders, and 0x7801/0x7802 the cancel/accept controls. Right-select is
@@ -996,7 +991,6 @@ int recruitUnit::Main(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// E:\gamedcs\recruit.cpp:1082
 // Dreamcast and Mac keep this source-visible helper out of line. Without an
 // explicit inline specifier, VC6 still expands it in all three constructors.
 // Raw NB11 names the sole surviving local `resCost`, while the body calls the
@@ -1023,7 +1017,6 @@ void recruitUnit::UpdateCost()
     }
 }
 
-// E:\gamedcs\recruit.cpp:1120
 // The ten Dreamcast parameters each land on the field the DC roster names,
 // the first (type, count-pointer) pair also seeding monsterType/numAvail.
 // DC lines 1121..1141 preserve the full field-store order below.
@@ -1057,7 +1050,6 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison
     UpdateCost();
 }
 
-// E:\gamedcs\recruit.cpp:1158
 // The nine hero-flavoured parameters; identical body with thisHero taking
 // the armyGroup pair's place. DC lines 1159..1179 establish the complete
 // field-store order below.

@@ -211,7 +211,6 @@ unsigned int Bitmap24Bit::getSize() const
     return m_dataSize + sizeof(Bitmap24Bit);
 }
 
-// E:\gamedcs\bitmap24.cpp:349
 VA(0x0044f190, 0x5F8)
 DC_ADDRESS(0x052aa8, 0x424)
 MAC_ADDRESS(0x05d228, 0x2f8)  // source-order bracket + inlined HSV helpers

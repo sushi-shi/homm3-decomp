@@ -138,7 +138,6 @@ mouseManager::mouseManager()
     InitializeCriticalSection(&CriticalSection);
 }
 
-// E:\gamedcs\mousemgr.cpp:344
 // The written ordinary destructor precedes Open; inlined into the scalar
 // deleting destructor.
 DC_ADDRESS(0x0fea50, 0x2e)
@@ -516,7 +515,6 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
-// E:\gamedcs\mousemgr.cpp:934
 // DC proves the TCSLock, x/y locals, MouseCoords call and member stores in
 // this order; inlined in Update and ShowPointer.
 DC_ADDRESS(0x0ff448, 0x3a)
@@ -606,7 +604,6 @@ void mouseManager::LoadFrame(int new_frame)
     }
 }
 
-// E:\gamedcs\mousemgr.cpp:1120
 // Public ?ShowSystemCursor@mouseManager@@QAAX_N@Z proves bool; the NB11
 // T_UCHAR formal is its lowered storage record. DC1123/1124 and 1128/1129
 // keep the separate helper calls.

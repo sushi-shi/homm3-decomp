@@ -60,7 +60,6 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     value *= this_hero->GetExperienceBonusFactor();
 }
 
-// E:\gamedcs\sacrifice_window.cpp:170
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x123f08, 0x80)
 MAC_ADDRESS(0x1553cc, 0x80)
@@ -72,7 +71,6 @@ inline type_doll_slot_widget::type_doll_slot_widget(
     m_slot = def.slot;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:204
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x123fb0, 0x78)
 MAC_ADDRESS(0x15548c, 0x80)
@@ -84,7 +82,6 @@ inline type_backpack_slot_widget::type_backpack_slot_widget(
     m_slot = _slot;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:235
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x124050, 0x74)
 MAC_ADDRESS(0x15554c, 0x6c)
@@ -97,7 +94,6 @@ inline type_artifact_offering_widget::type_artifact_offering_widget(
     m_itemNumber = new_item_number;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:178
 // The doll-slot twin of the two below, in the Dreamcast roster's own order
 // (doll, backpack, offering, army), forwarding to artifact_click - the
 // equipped-slot handler.
@@ -152,7 +148,6 @@ bool type_artifact_offering_widget::handle_click(
 VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR,
            type_transformer_slot)
 
-// E:\gamedcs\sacrifice_window.cpp:272
 // The army-slot member of the same family; it forwards a THIRD value, the
 // byte at +0x4c alongside the dword at +0x48: creature_click's (slot,
 // right_click, left_pane), matching the Dreamcast constructor's (new_slot,
@@ -172,7 +167,6 @@ bool type_army_slot_widget::handle_click(
     return false;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:263
 // Inlined at both calls in create_creature_icons.
 DC_ADDRESS(0x1240ec, 0x80)
 MAC_ADDRESS(0x1555f8, 0x7c)
@@ -261,7 +255,6 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 
 // These labels use the public text subscript (DC names operator[] in both
 // widget builders).
-// E:\gamedcs\sacrifice_window.cpp:360
 VA(0x00560380, 0xD67)
 DC_ADDRESS(0x1246b8, 0x7a8)
 MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals
@@ -819,7 +812,6 @@ static void update_offering(iconWidget* artifact_widget,
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:914
 // Inlined at both callers: the AI value at +0x40, divided by forty, times
 // five.
 DC_ADDRESS(0x125de0, 0x28)
@@ -829,7 +821,6 @@ static long sacrifice_value(TCreatureType creature)
     return akCreatureTypeTraits[creature].AI_value / 40 * 5;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:924
 // The two general-text indices are rows 0x7b and 0x1e2 of gpGeneralText's
 // pointer table. DC's parameter record names type_creature_offering&
 // creature. Complete's three return paths are source returns, and the
@@ -933,7 +924,6 @@ void type_sacrifice_window::set_creature_mode()
     update_experience();
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1036
 // Inlined at the click sites; the DC line map fixes the source order and
 // argument ABI.
 DC_ADDRESS(0x1261e4, 0x70)
@@ -954,7 +944,6 @@ void type_sacrifice_window::pick_up_artifact(
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1053
 // The Dreamcast line table and xref graph prove this helper boundary at each
 // artifact-drop site; Complete folds the false change-experience arm into
 // sacrifice.
@@ -1028,7 +1017,6 @@ void type_sacrifice_window::artifact_click(
         pick_up_artifact(old_artifact, slot, 1);
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1127
 // Inlined in set_artifact_mode and both halves of backpack_click; Dreamcast
 // names update_backpack on source line 895.
 DC_ADDRESS(0x126420, 0xba)
@@ -1048,7 +1036,6 @@ void type_sacrifice_window::update_backpack()
 
 // Picking up an artifact removes its backpack record. Putting one down inserts
 // it or displays the backpack error.
-// E:\gamedcs\sacrifice_window.cpp:1150
 VA(0x005636c0, 0x31a)
 DC_ADDRESS(0x1264dc, 0xdc)
 MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
@@ -1178,7 +1165,6 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
     return 0;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1289
 // Inlined in both artifact-batch callbacks. It fills the first empty
 // offering, adds that record's scaled value, and refreshes the corresponding
 // pair of offering widgets. DC's native decoration proves bool (_N) and
@@ -1251,7 +1237,6 @@ int type_sacrifice_window::empty_backpack(message& msg)
     return 0;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1365
 // The all-artifacts callback first offers each of the sixteen admissible doll
 // slots, then expands empty_backpack to fill whatever offering slots remain.
 // all_artifacts inlines UpdateBackpack after emptyBackpack's nested
@@ -1474,7 +1459,6 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1599
 // Inlined at both callers (Mac retains it). The scan preserves one troop
 // only when every other army slot has already been offered to its limit.
 DC_ADDRESS(0x126ed8, 0x54)
@@ -1693,7 +1677,6 @@ int type_sacrifice_window::WindowHandler(message& msg)
     return 0;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:1859
 // Complete returns any held artifact to its original equipped slot where
 // possible, then tries an arbitrary equipped slot, the backpack, and finally
 // the arbitrary equipped path once more before closing the modal dialog.
@@ -1770,7 +1753,6 @@ DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] =
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
 
-// E:\gamedcs\sacrifice_window.cpp:1891
 // Inlined at both calls in the transformer icon grid.
 DC_ADDRESS(0x1274f4, 0xa4)
 MAC_ADDRESS(0x15b838, 0x80)
@@ -1900,7 +1882,6 @@ void type_skeleton_window::unselect()
     selected_index = -1;
 }
 
-// E:\gamedcs\sacrifice_window.cpp:2157
 // All Complete callers inline this ordinary source helper (Mac retains it):
 // the transformed-army scan and the two terminal button states.
 DC_ADDRESS(0x127acc, 0x9c)
@@ -2030,7 +2011,6 @@ void type_skeleton_window::creature_click(
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:2281
 // Slot 9, after creature_click in the Dreamcast roster's order.
 VA(0x005666f0, 0x2e)
 DC_ADDRESS(0x128048, 0x36)
@@ -2116,7 +2096,6 @@ void type_skeleton_window::create_creature_icons(
     }
 }
 
-// E:\gamedcs\sacrifice_window.cpp:2385
 // DC records move_all_armies as file-static and both transformer callbacks
 // as callers; inlined in both. Occupied source slots move into the same
 // destination slot when free, otherwise armyGroup::Add chooses a slot.

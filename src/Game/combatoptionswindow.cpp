@@ -230,7 +230,6 @@ TCombatOptionsWindow::~TCombatOptionsWindow()
     }
 }
 
-// E:\gamedcs\combatoptionswindow.cpp:194
 // Inlined into CombatOptionsWindowHandler.
 DC_ADDRESS(0x067a14, 0x2c)
 MAC_ADDRESS(0x07d4cc, 0x40)
@@ -260,7 +259,6 @@ void TCombatOptionsWindow::DoModal()
 // The four highlight helpers are present out of line on Dreamcast and
 // inlined at every Complete use; they are real source, not open-coded
 // loops.
-// E:\gamedcs\combatoptionswindow.cpp:230
 DC_ADDRESS(0x067a78, 0x52)
 MAC_ADDRESS(0x07d56c, 0x78)
 void TCombatOptionsWindow::HighlightCombatSpeed()
@@ -272,7 +270,6 @@ void TCombatOptionsWindow::HighlightCombatSpeed()
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 }
 
-// E:\gamedcs\combatoptionswindow.cpp:243
 DC_ADDRESS(0x067acc, 0x22)
 MAC_ADDRESS(0x07d5e4, 0x34)
 void TCombatOptionsWindow::HighlightGrid()
@@ -281,7 +278,6 @@ void TCombatOptionsWindow::HighlightGrid()
         gConfig.bCombatShowEntireGrid);
 }
 
-// E:\gamedcs\combatoptionswindow.cpp:254
 DC_ADDRESS(0x067af0, 0x22)
 MAC_ADDRESS(0x07d618, 0x34)
 void TCombatOptionsWindow::HighlightMovementShadow()
@@ -290,7 +286,6 @@ void TCombatOptionsWindow::HighlightMovementShadow()
         gConfig.iCombatGridLevel);
 }
 
-// E:\gamedcs\combatoptionswindow.cpp:265
 DC_ADDRESS(0x067b14, 0x68)
 MAC_ADDRESS(0x07d64c, 0x34)
 void TCombatOptionsWindow::HighlightMouseShadow()

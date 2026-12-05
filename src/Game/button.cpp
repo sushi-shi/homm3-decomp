@@ -43,7 +43,6 @@
 DATA(0x00694da8)
 static int g_leftRightSave;
 
-// E:\gamedcs\button.cpp:43
 // No claim: inlined at the head of the textButton constructor.
 DC_ADDRESS(0x0570a4, 0x8c)
 MAC_ADDRESS(0x062ab8, 0xb0)
@@ -62,7 +61,6 @@ button::button()
 // (dc 0x57de0).
 VA_COMPGEN(0x00455ec0, 0x21, SCALAR_DELETING_DTOR, button)
 
-// E:\gamedcs\button.cpp:69
 // Complete drops DC's trailing focus parameter. The DC publics encode
 // native bool (_N) for end throughout the constructor/initialize forwarding
 // chain, unlike the lowered CodeView byte; endDialog and its ==1
@@ -124,8 +122,6 @@ void button::initialize(int x, int y, int w, int h, int id,
     buttonIcon = ResourceManager::GetSprite(image);
 }
 
-// E:\gamedcs\button.cpp:131
-// E:\gamedcs\struct.h:411
 VA(0x00456190, 0x6CF)
 DC_ADDRESS(0x0572d0, 0x460)
 MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager callees byte-proven
@@ -268,7 +264,6 @@ int button::Main(message& msg)
     return widget::Main(msg);
 }
 
-// E:\gamedcs\button.cpp:366
 // The click sample plays through MemorySample with soundManager
 // m_playSounds forced on around the call, then the widget-select message is
 // stamped and the repeat timer armed - homm2's KBTickCount idiom with
@@ -300,7 +295,6 @@ int button::Select(message& msg)
 }
 
 // Complete omits the combat-screen offset adjustment used in Dreamcast.
-// E:\gamedcs\button.cpp:401
 DC_ADDRESS(0x057854, 0xbc)
 MAC_ADDRESS(0x0635e0, 0xd8)
 int button::Deselect(message& msg)
@@ -321,7 +315,6 @@ int button::Deselect(message& msg)
     return 2;
 }
 
-// E:\gamedcs\button.cpp:429
 // DC GetRealWidth and GetRealHeight query the sprite, not the widget box.
 // These distinct source overrides share iconWidget's bodies, claimed by
 // iconwdgt.cpp.
@@ -331,21 +324,18 @@ int button::GetRealWidth() const
     return buttonIcon->GetWidth();
 }
 
-// E:\gamedcs\button.cpp:435
 DC_ADDRESS(0x057924, 0x12)
 int button::GetRealHeight() const
 {
     return buttonIcon->GetHeight();
 }
 
-// E:\gamedcs\button.cpp:441
 // DC57938 is an empty const two-argument override (textWidget's body).
 DC_ADDRESS(0x057938, 0x4)
 void button::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
 
-// E:\gamedcs\button.cpp:446
 // Frame choice: highlighted unless selected; dimmed or disabled fall to
 // the disabled frame; selected to the selected frame; any frame past the
 // sequence-0 count clamps to 0.
@@ -374,7 +364,6 @@ void button::Draw() const
                               false);
 }
 
-// E:\gamedcs\button.cpp:471
 // DC57a24 is empty (textWidget's body). Inheriting widget::Dim instead
 // would introduce its screen-darkening operation.
 DC_ADDRESS(0x057a24, 0x4)
@@ -382,7 +371,6 @@ void button::Dim() const
 {
 }
 
-// E:\gamedcs\button.cpp:477
 VA(0x004569e0, 0x2E)
 DC_ADDRESS(0x057a28, 0x32)
 MAC_ADDRESS(0x0637e8, 0x54)  // anchor-global
@@ -406,7 +394,6 @@ void button::onSleepChange(int on)
 // (dc 0x57e14).
 VA_COMPGEN(0x00456a20, 0x21, SCALAR_DELETING_DTOR, textButton)
 
-// E:\gamedcs\button.cpp:508
 // Original: textButton::textButton; button.cpp:487
 DC_ADDRESS(0x057a5c, 0x58)
 textButton::textButton() : button()
@@ -425,7 +412,6 @@ textButton::textButton(int x, int y, int w, int h, int id, const char* image, co
     textColor = new_color;
 }
 
-// E:\gamedcs\button.cpp:519
 VA(0x00456bf0, 0xAB)
 DC_ADDRESS(0x057b5c, 0x3a)
 MAC_ADDRESS(0x063930, 0x74)  // anchor-global
@@ -489,7 +475,6 @@ type_func_button::type_func_button(const type_icon_definition& def, int _id,
 // destructor' (dc 0x57e48).
 VA_COMPGEN(0x00456d80, 0x21, SCALAR_DELETING_DTOR, type_func_button)
 
-// E:\gamedcs\button.cpp:559
 VA(0x00456db0, 0x9A)
 DC_ADDRESS(0x057e7c, 0x18)
 MAC_ADDRESS(0x063b94, 0x60)  // anchor-global
@@ -497,7 +482,6 @@ type_func_button::~type_func_button()
 {
 }
 
-// E:\gamedcs\button.cpp:574
 VA(0x00456e50, 0x44)
 DC_ADDRESS(0x057d48, 0x5c)
 MAC_ADDRESS(0x063b04, 0x90)  // vtable-slot 2 of type_func_button (0x63bbbc)

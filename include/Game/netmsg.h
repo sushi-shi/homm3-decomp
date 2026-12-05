@@ -248,7 +248,6 @@ class CCombatInitMsg : public t_complex_net_message {
 public:
 
     // Inlined in DoNetCombat and the wait dialog.
-    // E:\gamedcs\netmsg.h:264
     DC_ADDRESS(0x09caa0, 0xd8)
     CCombatInitMsg()
         : t_complex_net_message(RS_COMBAT_INIT)

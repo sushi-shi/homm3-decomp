@@ -35,7 +35,6 @@ public:
     DC_ADDRESS(0x16370c, 0x44)
     CTextEntrySave(int w, int h) : Bitmap16Bit(w, h) { m_saved = 0; }
 
-    // E:\gamedcs\textntry.cpp:44
     DC_ADDRESS(0x163750, 0x2c)
     void Save(int x, int y)
     {
@@ -43,7 +42,6 @@ public:
         Grab(gpWindowManager->screenBitmap, x, y);
     }
 
-    // E:\gamedcs\textntry.cpp:50
     DC_ADDRESS(0x16377c, 0xa)
     unsigned char IsSaved() { return m_saved; }
 };

@@ -308,7 +308,6 @@ bool combatManager::show_creature_spell_error(
     return false;
 }
 
-// E:\gamedcs\drawing.cpp:326
 VA(0x00492840, 0xB8E)
 DC_ADDRESS(0x0838f0, 0x4c0)
 MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape
@@ -494,7 +493,6 @@ void combatManager::UpdateCombatArea()
 // separate facade at this older source-order slot. No explicit inline
 // qualifier is recovered from that placement inference.
 
-// E:\gamedcs\drawing.cpp:689
 VA(0x004937d0, 0x155)
 DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
@@ -702,7 +700,6 @@ void combatManager::DrawBackground()
     bBackgroundDrawn = 1;
 }
 
-// E:\gamedcs\drawing.cpp:982
 // DC's offset_used[19] has procedure scope (record 12712), alongside
 // SaveExtent and both recorded int locals. UpdateCombatArea goes through
 // the const-reference Windows extent overload. Keep the DC-proven
@@ -845,7 +842,6 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 // Boolean flags. DC1153 constructs temp_limits with the empty default
 // constructor, but DC1378/1380 clips and passes the member rectangle
 // directly; the update goes through the const-reference Windows overload.
-// E:\gamedcs\drawing.cpp:1141
 VA(0x00494440, 0x7d5)
 DC_ADDRESS(0x084e2c, 0x5c8)
 MAC_ADDRESS(0x0a5f6c, 0x758)  // anchor-global + retail arity

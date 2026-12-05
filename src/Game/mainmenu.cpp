@@ -119,7 +119,6 @@ void TMainMenu::DoModal()
     gpWindowManager->DoDialog(this, MainMenuHandler, 0);
 }
 
-// E:\gamedcs\mainmenu.cpp:135
 // 90.0704 -> 93.1606: both CD-dialog arms pass format_string's temporary
 // directly to NormalDialog; caching gpGeneralText or naming either
 // std::string creates the wrong live ranges/stack slots.

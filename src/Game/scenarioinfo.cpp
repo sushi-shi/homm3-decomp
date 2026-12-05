@@ -106,7 +106,6 @@ public:
 };
 SIZE(CScenarioPlayerInfoWidget, 0x60);
 
-// E:\gamedcs\scenarioinfo.cpp:258
 // 2026-10-07 trace: retail expands one nested size() in each of the last two
 // button push_backs; ours sees depth-4 budgets 10/15 against cost 42, the
 // same late-budget class as TAdventureMapWindow's constructor.

@@ -53,7 +53,6 @@ public:
     unsigned long dwUser3;  // +0x104
     unsigned long dwUser4;  // +0x108
 
-    // E:\gamedcs\dxplay.h:57
     DC_ADDRESS(0x08bca0, 0x8c)
     CDPlaySession(const DPSESSIONDESC2* lpSession)
     {
@@ -345,7 +344,6 @@ public:
         return &m_guid;
     }
 
-    // E:\gamedcs\dxplay.h:375
     DC_ADDRESS(0x101d98, 0x6)
     long GetLastError() { return m_hRes; }
     virtual bool Send(void* lpData, unsigned long dwSize,

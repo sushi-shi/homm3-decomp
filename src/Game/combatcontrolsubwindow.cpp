@@ -227,7 +227,6 @@ void TCombatControlSubWindow::set_rollover_buttons(long, long)
 {
 }
 
-// E:\gamedcs\combatcontrolsubwindow.cpp:249
 VA(0x0046bf50, 0x32)
 DC_ADDRESS(0x065274, 0x24)
 MAC_ADDRESS(0x078580, 0x5c)  // vtable 0x63d420 slot 1 + rollover widget at +0x34
@@ -507,7 +506,6 @@ void TCombatHeroSubWindow::UnShow()
 // over Widgets; both classes carry a one-slot table holding nothing but the
 // destructor.
 
-// E:\gamedcs\combatcontrolsubwindow.cpp:562
 // The DC lexical map proves the two view-level arms and their common
 // spellText append; Complete adds the compact-stat labels and the
 // three-iteration standing-spell loops. DC573/578/583/588/593/598 pass named
@@ -651,7 +649,6 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
     }
 }
 
-// E:\gamedcs\combatcontrolsubwindow.cpp:688
 VA(0x0046dc30, 0x2C2)
 DC_ADDRESS(0x066648, 0x2a0)
 MAC_ADDRESS(0x07acc8, 0x3b4)  // roster order + "%d(%d)" pair + the three spell icons

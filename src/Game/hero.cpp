@@ -477,7 +477,6 @@ const char* hero::GetSpecificAbilityTextShort()
     return akHeroSpecificAbilities[id].m_shortText;
 }
 
-// E:\gamedcs\hero.cpp:267
 // Source-private in the Dreamcast roster and called only as the successful
 // tail of initialize_ballistics_table; inlined there.
 DC_ADDRESS(0x0ca7e8, 0x19c)
@@ -747,7 +746,6 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
     SendMapChange(&change);
 }
 
-// E:\gamedcs\hero.cpp:577
 // save's twin, field for field and in the same order. Three SAVE-VERSION
 // gates are the only asymmetry, and each is a real format migration:
 //   >= 25  the sex byte, the custom-name flag and the name itself;
@@ -1362,7 +1360,6 @@ unsigned char hero::IsWieldingArtifact(int whichArtifact) const
                akArtifactTraits[whichArtifact].m_targetCombo].m_artifactId);
 }
 
-// E:\gamedcs\hero.cpp:1466
 // DC's switch and the Mac body leave artifact unset in the default arm.
 VA(0x004d9260, 0x68)
 DC_ADDRESS(0x0cc2a8, 0x56)
@@ -1415,7 +1412,6 @@ void hero::AddSpell(int whichSpell)
     available_spells[whichSpell] = 1;
 }
 
-// E:\gamedcs\hero.cpp:1527
 // DC mark_spells is the ordinary global school helper called by the Tome
 // arms of UpdateSpellList; Complete collects each school's grants in a
 // returned bitset.
@@ -1630,7 +1626,6 @@ void hero::UpdateArmies()
 
 // Reads both arguments and passes gStatDesc plus the quick/normal dialog
 // type to NormalDialog, as DC does.
-// E:\gamedcs\hero.cpp:1709
 VA(0x004d9990, 0x65)
 DC_ADDRESS(0x0cc708, 0x54)
 MAC_ADDRESS(0x0f58f8, 0xd0)  // stat-dialog semantics and two-argument ABI
@@ -1832,7 +1827,6 @@ int hero::GetExperienceIncrement(int level)
     return GetExperience(level + 1) - GetExperience(level);
 }
 
-// E:\gamedcs\hero.cpp:1862
 // No retail row: inlined in hero::GiveExperience. Same table and 1.2
 // extrapolation as GetExperience above, walked forwards instead of indexed;
 // Classic Mac and Dreamcast retain a callable GetLevel body.
@@ -1942,7 +1936,6 @@ bool hero::isLevelUpCampaignOverride() const
     return id == eHeroSolmyr;
 }
 
-// E:\gamedcs\hero.cpp:2147
 // The level-up loop. Three TLevelUpWindow locals live in three mutually
 // exclusive arms; getLevel is inlined at the top and get_skill_award stays a
 // call. The magic-school test on skills[0] really is made twice - once
@@ -2295,7 +2288,6 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     }
 }
 
-// E:\gamedcs\hero.cpp:2383
 // NOT PINNED, and the attempt is recorded so it is not repeated: retail
 // CALLS this three times from WindowHandler's artifact and backpack arms
 // while our CL expands it (23 bytes of loop is under any budget), but
@@ -2313,7 +2305,6 @@ void THeroScreenWindow::update_all_slots()
         update_slot(TArtifactSlot(slot));
 }
 
-// E:\gamedcs\hero.cpp:2393
 // No retail row: inlined into UpdateBackpack, its one call site.
 DC_ADDRESS(0x0cd76c, 0x22)
 MAC_ADDRESS(0x0f7360, 0x38)
@@ -2374,7 +2365,6 @@ void type_artifact::get_rollover_text(char* buffer) const
                 akArtifactTraits[type].m_name);
 }
 
-// E:\gamedcs\hero.cpp:2450
 // Everything but a SPELL SCROLL returns the traits description straight
 // into the return slot. A scroll's description carries a `[...]`
 // placeholder, and the body walks it by hand: copy up to the '[', splice
@@ -3186,7 +3176,6 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
     }
 }
 
-// E:\gamedcs\hero.cpp:3229
 // Reached only through slot 14 of THeroScreenWindow's vtable; returns 2
 // after filling the message with {MESSAGE_WIDGET, 10, 10}.
 VA(0x004dd2a0, 0x2C)
@@ -4238,7 +4227,6 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
     }
 }
 
-// E:\gamedcs\hero.cpp:4231
 DC_ADDRESS(0x0d2d24, 0x32)
 MAC_ADDRESS(0x1020b0, 0x5c)
 void THeroScreenWindow::UpdateHeroLocators()
@@ -4596,7 +4584,6 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
 }
 
 // The DC formal type is non-const, and its source body tests skillOrder.
-// E:\gamedcs\hero.cpp:4689
 DC_ADDRESS(0x0d38d8, 0x12)
 MAC_ADDRESS(0x103018, 0x20)
 bool hero::HasSecondarySkill(int iWhich)
@@ -5630,7 +5617,6 @@ float hero::GetExperienceBonusFactor() const
     return factor + 1.0f;
 }
 
-// E:\gamedcs\hero.cpp:5709.
 DC_ADDRESS(0x0d49a8, 0x48)
 MAC_ADDRESS(0x1055ac, 0x98)
 float hero::GetLogisticsFactor() const
@@ -5646,7 +5632,6 @@ float hero::GetLogisticsFactor() const
     return factor + 1.0f;
 }
 
-// E:\gamedcs\hero.cpp:5734.
 DC_ADDRESS(0x0d49f0, 0x4e)
 MAC_ADDRESS(0x105644, 0x8c)
 long hero::GetNavigationFactor() const
@@ -5894,7 +5879,6 @@ TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool schoolMask,
     return level;
 }
 
-// E:\gamedcs\hero.cpp:6025
 VA(0x004e51c0, 0x73)
 DC_ADDRESS(0x0d4ed0, 0x94)
 MAC_ADDRESS(0x106188, 0x94)  // anchor-global

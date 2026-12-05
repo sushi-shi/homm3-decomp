@@ -115,7 +115,6 @@ TAdventureOptionsWindow::~TAdventureOptionsWindow()
     }
 }
 
-// E:\gamedcs\adventureoptionswindow.cpp:112
 // Dreamcast emits this const helper out of line; inlined at both handler
 // calls. DC proves the early negative return followed by a switch assigning
 // one result for the final return; Complete adds the upper-bound fast
@@ -142,7 +141,6 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
     return helpID;
 }
 
-// E:\gamedcs\adventureoptionswindow.cpp:143
 VA(0x00405730, 0x1FC)
 DC_ADDRESS(0x005204, 0x1dc)
 MAC_ADDRESS(0x0059ac, 0x220)  // derived vtable slot 9

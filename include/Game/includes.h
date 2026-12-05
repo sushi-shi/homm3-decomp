@@ -25,7 +25,6 @@ inline int max(int a, int b)
     return cppMax(a, b);
 }
 
-// E:\gamedcs\includes.h:114
 DC_ADDRESS(0x002da4, 0x28)
 inline int min(int a, int b)
 {
@@ -58,7 +57,6 @@ inline const T& t_limit(const T& minimum, const T& value,
     }
 }
 
-// E:\gamedcs\includes.h:134
 DC_ADDRESS(0x01ef5c, 0x38)
 inline int limit(int min, int value, int max)
 {
@@ -106,7 +104,6 @@ public:
     DC_ADDRESS(0x0bc7c8, 0x24)
     TPickRandomTownName() : TPickANumber(0, 15) {}
 
-    // E:\gamedcs\includes.h:178
     DC_ADDRESS(0x0bc7ec, 0x7c)
     void Reset()
     {

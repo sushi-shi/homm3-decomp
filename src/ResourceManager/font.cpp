@@ -61,7 +61,6 @@ int font::GetColor(font::TColor color_scheme, bool highlighted)
     return color;
 }
 
-// E:\gamedcs\font.cpp:81
 VA(0x004b5180, 0x16)
 DC_ADDRESS(0x0a1d14, 0x44)
 MAC_ADDRESS(0x0c8e4c, 0x24)  // anchor-global
@@ -124,7 +123,6 @@ void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
     DrawCharacter('_', bitmap, x, y, color + highlighted);
 }
 
-// E:\gamedcs\font.cpp:138
 VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)

@@ -221,7 +221,6 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
     lastActive = activeWindow ? activeWindow : tailWindow;
 }
 
-// E:\gamedcs\winmgr.cpp:461
 // FOUR try levels, each re-running one cleanup and rethrowing. Innermost
 // first they are: RemoveWindow, the SleepAllWidgets(0) walk, gbInDialog =
 // 0, and the nest-count decrement.
@@ -310,7 +309,6 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
     return 0;
 }
 
-// E:\gamedcs\winmgr.cpp:645
 // DoDialog's sibling, with the same four try levels. Four deliberate
 // divergences from DoDialog: the draw callback runs once before the fade;
 // the window's CONSUME verdict does NOT short-circuit the handler; the

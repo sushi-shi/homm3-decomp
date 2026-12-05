@@ -56,7 +56,6 @@ public:
     virtual void replay(bool draw);
     virtual void undo();
 
-    // E:\gamedcs\event_record.h:64
     DC_ADDRESS(0x08ec5c, 0x4)
     char get_player_id() const { return m_playerId; }
 
@@ -314,7 +313,6 @@ public:
     // expanded both into game::SetVisibility / game::ResetVisibility.
     void add_change(int x, int y, int z, short old_value, short new_value);
 
-    // E:\gamedcs\event_record.h:319
     DC_ADDRESS(0x08f258, 0x18)
     long get_change_count() const { return m_changes.size(); }
 

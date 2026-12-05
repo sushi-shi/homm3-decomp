@@ -507,7 +507,6 @@ void WriteHighScores()
     }
 }
 
-// E:\gamedcs\hiscore.cpp:772
 VA(0x004e91d0, 0x4CC)
 DC_ADDRESS(0x0d7c3c, 0x1d0)
 MAC_ADDRESS(0x10a980, 0x5b8)
@@ -595,7 +594,6 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 
 // Four controls precede two 11-icon score families, each calling the
 // source-local image-name helper (inlined).
-// E:\gamedcs\hiscore.cpp:858
 VA(0x004e9880, 0x506)
 DC_ADDRESS(0x0d7e3c, 0x5c4)
 MAC_ADDRESS(0x10b084, 0x684)  // vtable/global/widget/resource xrefs

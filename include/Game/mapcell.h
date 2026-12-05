@@ -616,7 +616,6 @@ public:
     unsigned char HasCustomGuardians;
     armyGroup Guardians;
 
-    // E:\gamedcs\MapCell.h:333
     DC_ADDRESS(0x0f4790, 0x3c)
     TreasureData() : HasCustomGuardians(0) {}
 };
@@ -658,7 +657,6 @@ public:
     // loadBlackBoxList's resize temp proves the constructor: after the
     // TreasureData base and the three vectors have run their own, the only
     // remaining store is a zero into +0x4c.
-    // E:\gamedcs\MapCell.h:364
     DC_ADDRESS(0x0f47cc, 0xf0)
     BlackBoxData() : HasCustomTreasure(0) {}
 
@@ -708,7 +706,6 @@ public:
     // loadTownEventList's resize temp proves its whole body: after the base
     // string is tidied it zeroes the eight bytes of BuildBuildings and
     // nothing else, TownNum and the generator band staying uninitialized.
-    // E:\gamedcs\MapCell.h:400
     DC_ADDRESS(0x0f48d8, 0x30)
     TTownEvent() { BuildBuildings = 0; }
     // Complete forwards the additional version argument to the base reader.
@@ -734,7 +731,6 @@ public:
     // helper at the view-world draw-cell test. DC's _getBitPos (spelling
     // proven) and Mac 0x127c38 (subfic 6-y, slwi 3, subf x, addi -1) both
     // compute the reversed-row form, TObjectType::_getBitPos's formula.
-    // E:\gamedcs\MapCell.h:565
     DC_ADDRESS(0x01f958, 0x1a)
     MAC_ADDRESS(0x127c38, 0x14)
     static unsigned _getBitPos(unsigned x, unsigned y)
@@ -938,7 +934,6 @@ public:
 
     // The retained vector-construction callback belongs to this header body
     // (emitted in mapcell.obj after NewfullMap::Init).
-    // E:\gamedcs\MapCell.h:685
     VA(0x004fd650, 0x3E)
     DC_ADDRESS(0x0f49a4, 0xac)
     MAC_ADDRESS(0x11f354, 0x80)
@@ -993,7 +988,6 @@ public:
     // formats encode different widths; decode those at the stream boundary.
     TArtifact Artifact;
 
-    // E:\gamedcs\MapCell.h:735
     DC_ADDRESS(0x0f4a50, 0x28)
     MonsterData() { Artifact = eArtifactNone; }
 };
@@ -1249,7 +1243,6 @@ DC_ADDRESS(0x002e48, 0xa)
 inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
 
 // Const route lookup retains the recovered helper and level arithmetic.
-// E:\gamedcs\MapCell.h:847
 DC_ADDRESS(0x0bc8dc, 0x52)
 inline const NewmapCell* NewfullMap::zCell(int x, int y, int z) const
 {
@@ -1266,7 +1259,6 @@ inline NewmapCell* NewfullMap::zCell(int x, int y, int z)
     return cellData + x + y * Size + z * Size * Size;
 }
 
-// E:\gamedcs\MapCell.h:889
 DC_ADDRESS(0x0bc930, 0x2c)
 inline const NewmapCell* NewfullMap::cell(int x, int y, int z) const
 {
@@ -1448,7 +1440,6 @@ inline ESpellId ExtraInfoUnion::get_pyramid_spell() const { return ESpellId(pyra
 DC_ADDRESS(0x09c870, 0x6)
 inline bool ExtraInfoUnion::pyramid_is_guarded() const { return pyramid_info.guarded; }
 
-// E:\gamedcs\MapCell.h:1056
 VA(0x004c2330, 0x27)
 DC_ADDRESS(0x09c878, 0x20)
 inline void ExtraInfoUnion::set_pyramid(bool guards, ESpellId newSpell)
@@ -1482,7 +1473,6 @@ inline SpellID ExtraInfoUnion::GetScholarSpell() const
     return SpellID(scholar_info.spell);
 }
 
-// E:\gamedcs\MapCell.h:1089
 DC_ADDRESS(0x0bca4c, 0x7c)
 inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primary,
                                       TSecondarySkill secondary, SpellID spell)
@@ -1605,7 +1595,6 @@ inline void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
 // DC MapCell.h:1186..1189 assigns artifact, full, has_artifact, visited_bits
 // as four named stores. Original public
 // ?SetWagon@ExtraInfoUnion@@QAAXW4TArtifact@@@Z fixes the domain.
-// E:\gamedcs\MapCell.h:1185
 VA(0x004c2390, 0x21)
 DC_ADDRESS(0x0bcb3c, 0x58)
 inline void ExtraInfoUnion::SetWagon(TArtifact artifact)
@@ -1630,7 +1619,6 @@ inline unsigned char ExtraInfoUnion::tomb_is_full() const { return tomb_info.m_h
 
 // DC 1209..1211 writes artifact, fullness, visit bits; Complete widens the
 // artifact to ten bits.
-// E:\gamedcs\MapCell.h:1208
 DC_ADDRESS(0x0bcb94, 0x48)
 inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
 {
@@ -1673,7 +1661,6 @@ inline TSecondarySkill ExtraInfoUnion::get_witch_skill() const
     return TSecondarySkill(witch_hut_info.m_skill);
 }
 
-// E:\gamedcs\MapCell.h:1251
 // DC lines 1252/1253 assign the typed skill, then clear visits.
 VA(0x004c23c0, 0x1c)
 DC_ADDRESS(0x0bcbdc, 0x3c)

@@ -133,7 +133,6 @@ public:
 
     // Null-checks the pathCell array, then indexes it. FindCombatPath's four
     // calls are the four expansions of DC mark_enemy's get_hex call.
-    // E:\gamedcs\FindPath.h:194
     VA(0x004b3b90, 0x20)  // caller/get_hex correlation
     DC_ADDRESS(0x027fe8, 0x16)
     pathCell* get_hex(long x) const
@@ -231,7 +230,6 @@ public:
         danger_zones = danger_zone_map;
     }
 
-    // E:\gamedcs\FindPath.h:257
     DC_ADDRESS(0x037e84, 0x12)
     void set_rectangle(tagRECT& rect)
     {
@@ -328,7 +326,6 @@ inline long& get_danger_cell(long* danger_zones, type_point point)
     return danger_zones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
 }
 
-// E:\gamedcs\FindPath.h:270
 VA(0x0042ed30, 0x4E)
 DC_ADDRESS(0x037eec, 0x64)
 inline long searchArray::get_danger_value(type_point point) const

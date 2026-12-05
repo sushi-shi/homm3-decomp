@@ -190,7 +190,6 @@ void TTownGateWindow::UpdateTownLocator(int i)
     BroadcastMessage(msg);
 }
 
-// E:\gamedcs\towngatewindow.cpp:168
 // Inlined in DoModal, WindowHandler, and TownGateSliderCallback. Dreamcast
 // preserves the call boundary and one loop scope.
 DC_ADDRESS(0x1699e8, 0x9e)
@@ -228,7 +227,6 @@ void TTownGateWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
-// E:\gamedcs\towngatewindow.cpp:208
 // The two widget verdicts this window answers: a list-row select moves the
 // highlight, and a button deselect stamps gpWindowManager->dialogReturn with
 // the chosen town id (or -1 for Cancel) and rewrites the message into the

@@ -12,7 +12,6 @@
 #include "winmgr.h"
 
 // Ordinary source-local body, inlined in the three derived constructors.
-// E:\gamedcs\border.cpp:34
 DC_ADDRESS(0x05433c, 0x3c)
 MAC_ADDRESS(0x05e244, 0x38)
 border::border() {}

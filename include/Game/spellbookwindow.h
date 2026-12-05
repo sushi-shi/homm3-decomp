@@ -112,7 +112,6 @@ public:
     virtual int Open(int newPriority, bool update);
     virtual void Close(unsigned char update);
 
-    // E:\gamedcs\SpellbookWindow.h:222
     DC_ADDRESS(0x14d32c, 0x10)
     void SetSchool(TSpellSchool school)
     {
@@ -120,14 +119,12 @@ public:
         LastSchool = school;
     }
 
-    // E:\gamedcs\SpellbookWindow.h:230
     DC_ADDRESS(0x14d33c, 0x6)
     unsigned GetSchool() const
     {
         return School;
     }
 
-    // E:\gamedcs\SpellbookWindow.h:236
     DC_ADDRESS(0x14d344, 0x20)
     void SetContext(TSpellContext context)
     {
@@ -138,7 +135,6 @@ public:
         LastContext = context;
     }
 
-    // E:\gamedcs\SpellbookWindow.h:248
     DC_ADDRESS(0x14d364, 0x6)
     unsigned GetContextMask() const
     {
@@ -147,14 +143,12 @@ public:
     void GotoPage(int page);
     int GetPage() const;
 
-    // E:\gamedcs\SpellbookWindow.h:258
     DC_ADDRESS(0x14d36c, 0x1c)
     void PreviousPage()
     {
         GotoPage(Page - 1);
     }
 
-    // E:\gamedcs\SpellbookWindow.h:264
     DC_ADDRESS(0x14d388, 0x1c)
     void NextPage()
     {

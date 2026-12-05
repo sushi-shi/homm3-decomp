@@ -28,7 +28,6 @@
 // the corresponding compiland-local pointer at 0x1bf12c.
 DATA(0x00695000) static TCombatWindow* g_combatWindow;
 
-// E:\gamedcs\combatwindow.cpp:42
 // DC records only the TCheatCode local, and DC line93 records text-resource
 // indexing followed by string assignment; the shared markGameAsCheated
 // operation follows the assignment.
@@ -171,7 +170,6 @@ int CCombatChatEdit::OnKeyPress(message* msg)
     return 0;
 }
 
-// E:\gamedcs\combatwindow.cpp:171
 VA(0x004726b0, 0x131)
 DC_ADDRESS(0x06a488, 0xb8)
 MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer

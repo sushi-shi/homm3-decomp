@@ -49,7 +49,6 @@ DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool;
 // The positive mastery branch reads the three abbreviated labels owned by
 // text.cpp.
 
-// E:\gamedcs\spellbookwindow.cpp:82
 DC_ADDRESS(0x14d3a4, 0x28)
 int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
 {
@@ -109,7 +108,6 @@ static const char* get_level_string(SpellID spell)
     return level_strings[index];
 }
 
-// E:\gamedcs\spellbookwindow.cpp:128
 // The ordinary get_level_string helper takes the bound lookup index.
 VA(0x0059baa0, 0x341)
 DC_ADDRESS(0x14bcf4, 0x194)
@@ -147,7 +145,6 @@ std::string TSpellbookWindow::get_spell_description(
     return result;
 }
 
-// E:\gamedcs\spellbookwindow.cpp:180
 VA(0x0059bdf0, 0xAC9)
 DC_ADDRESS(0x14be88, 0x9dc)
 MAC_ADDRESS(0x18b0ac, 0x1424)  // anchor-bracket: immediately precedes scalar-del-dtor 0x59c8c0; EH, ret 0x10 = 4 args; spelback.pcx setup;
@@ -539,7 +536,6 @@ void TSpellbookWindow::DisplayNewSchool(int position)
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\spellbookwindow.cpp:702
 DC_ADDRESS(0x14ce68, 0x64)
 MAC_ADDRESS(0x18ccec, 0xcc)
 int TSpellbookWindow::convertID2HelpID(int id) const
@@ -562,7 +558,6 @@ int TSpellbookWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-// E:\gamedcs\spellbookwindow.cpp:755
 // The widget dispatch (spells, schools, combat, adventure, previous, next,
 // cancel), real exit flag, mana-ok SpellMap re-subscript, and rollover
 // cache guard. dialogReturn is stored after the id, and a rollover cache

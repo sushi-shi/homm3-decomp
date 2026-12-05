@@ -92,7 +92,6 @@ int CanBuy(const town* currTown, int buildingId)
     return 1;
 }
 
-// E:\gamedcs\castle.cpp:328
 // Residual (99.45): the canBuildMask test copies the bit (retail) where we
 // load the mask (regalloc.md HasBuilding forms). Writing either mask test
 // bit-first is byte-flat (VC6 canonicalises the AND).
@@ -308,7 +307,6 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     }
 }
 
-// E:\gamedcs\castle.cpp:572
 // The Dreamcast body carries show_hall_side arms for its two-column hall
 // page; Complete shows all eighteen slots at once and has none of them.
 // Both building dispatches span -1..43 with the buildings arm first, and

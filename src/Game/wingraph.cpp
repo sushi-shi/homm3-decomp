@@ -58,7 +58,6 @@ DATA(0x006aac70) Bitmap16Bit InitWin(0, 0);
 // and the destination offsets (0x1c0 and 0x2bc) fix entry 224 as the
 // range's first colour in each layout. DC proves unsigned short* and
 // TPalette24& parameters.
-// E:\gamedcs\wingraph.cpp:72
 VA(0x005ffe20, 0x1E)
 DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
@@ -68,7 +67,6 @@ void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
            32 * sizeof(unsigned short));
 }
 
-// E:\gamedcs\wingraph.cpp:83
 VA(0x005ffe40, 0x22)
 DC_ADDRESS(0x198b1c, 0x2a)
 MAC_ADDRESS(0x20c6c8, 0x44)  // anchor-caller(bitmapBorder::SetPlayerPaletteColors) + dc-order-map
@@ -90,7 +88,6 @@ static void DDCleanUpWinGraphics();
 // of the port's Surface4 API. The WinCE DDSetupClipper body is empty, while
 // the PC clipper calls are live.
 // Original names: DDCreatePrimary, DDSetupClipper.
-// E:\gamedcs\wingraph.cpp:109
 DC_ADDRESS(0x198b48, 0x1e)
 static void DDCreatePrimary()
 {
@@ -108,7 +105,6 @@ static void DDCreatePrimary()
     }
 }
 
-// E:\gamedcs\wingraph.cpp:130
 DC_ADDRESS(0x198b68, 0x64)
 static void DDSetupClipper()
 {
@@ -151,7 +147,6 @@ static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // the saved mouse rectangle the pointer has to be composited into the back
 // buffer first and lifted out again afterwards, which is the whole middle of
 // the body; the empty spin on the mouse manager's busy word is retail's.
-// E:\gamedcs\wingraph.cpp:260
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
@@ -263,7 +258,6 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 // empty there. The source rectangle arrives by value because the
 // DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
 // implied source, re-read at each use.
-// E:\gamedcs\wingraph.cpp:861
 DC_ADDRESS(0x19916c, 0x4)
 static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
                             const tagRECT& dstRect, tagRECT srcRect,
@@ -309,7 +303,6 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 // DDBlit keeps its source interface and retry scopes with the Windows
 // surface type. DC's signature also proves both rectangles are const
 // references (udst_rect/usrc_rect), not nullable pointers.
-// E:\gamedcs\wingraph.cpp:931
 VA(0x006001d0, 0x1E1)
 DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
@@ -382,7 +375,6 @@ void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // windowed-mode/clipper path WinCE elides. DC's mutable tagRECT& parameter
 // fits the OffsetRect use. GetDesktopInfo is an ordinary same-TU call,
 // inlined.
-// E:\gamedcs\wingraph.cpp:719
 VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
 static void DDRestoreFrontBuffer(tagRECT& dst_rect)
@@ -503,7 +495,6 @@ IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
 // DDSURFACEDESC2. Original names: DDCreateMouseSurfaces,
 // DDReleaseMouseSurfaces; locals ddsd and color_key. DC:1256 calls RGBto16
 // separately for both key endpoints.
-// E:\gamedcs\wingraph.cpp:1238
 DC_ADDRESS(0x199598, 0x134)
 static void DDCreateMouseSurfaces()
 {
@@ -566,7 +557,6 @@ static void DDCreateMouseSurfaces()
              0x2aa);
 }
 
-// E:\gamedcs\wingraph.cpp:1289
 DC_ADDRESS(0x1996cc, 0x58)
 static void DDReleaseMouseSurfaces()
 {
@@ -589,7 +579,6 @@ static void DDReleaseMouseSurfaces()
 // statements: a 200-byte cTemp, every HRESULT case, one MessageBeep, the
 // low-word error code passed to wsprintfA, and the final guard reset. The
 // shared HoMM2 DDSD body supplies the source lineage.
-// E:\gamedcs\wingraph.cpp:1313
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
 static void DDSD(int iDDErr, char* cFile, int iLine)

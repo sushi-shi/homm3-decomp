@@ -1330,7 +1330,6 @@ DATA(0x0068c4c0) static int g_creatureRowY[8] = {
 // 0x6a7d40 = 0x6a79ec + 213*sizeof(char*), Mac base +0x354.
 // This table cell is not separately allocated market storage.
 
-// E:\gamedcs\tradpost.cpp:618
 // Inlined in the retail entry points: count every owned town whose
 // Marketplace bit is active, then cap the efficiency index at ten. DC row
 // 621 calls GetTown then HasBuilding(14, true).
@@ -1444,7 +1443,6 @@ void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts)
     DoMarket();
 }
 
-// E:\gamedcs\tradpost.cpp:704
 // The shared marketplace modal loop every entry point tails into. It builds
 // the dialog g_marketWindowId selects, seeds the shared trade selection, runs the
 // dialog modally, then follows gpWindowManager->dialogReturn from one pane to
@@ -1779,7 +1777,6 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// E:\gamedcs\tradpost.cpp:995
 // Refreshes the resource-trade dialog: the exchange-description line (with
 // singular/plural agreement on both sides), the market title, the panel
 // enable-dim state, the Artifact-Merchant and Freelancer's-Guild tab gates, and
@@ -2214,7 +2211,6 @@ void TGiveResourceWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\tradpost.cpp:1466
 // Refreshes the buy-artifact dialog: the exchange-rate/idle title, the market
 // subtitle, the panel enable-dim state, and a two-column loop over the paying
 // resources and the artifact-for-sale slots (icon, per-artifact price via the
@@ -2572,7 +2568,6 @@ void TSellArtifactWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\tradpost.cpp:1920
 // Refreshes every widget of the sell-creature dialog from the current trade
 // selection: the header line, the fixed labels, the enable/dim state of the
 // panels and slider, and, in a two-pane loop, each army slot (creature icon +
@@ -2832,7 +2827,6 @@ double get_trade_ratio(EGameResource source, EGameResource dest, double efficien
     return result;
 }
 
-// E:\gamedcs\tradpost.cpp:2181
 // bInLeftDenominated, iInMaxUnitsToTrade. DC 2184..2197 proves both
 // rounded ratios and the resource-limited maximum. Complete expands this
 // ordinary helper in Update; the discarded maximum then disappears.
@@ -2926,7 +2920,6 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     *iInMaxUnitsToTrade = 1;
 }
 
-// E:\gamedcs\tradpost.cpp:2250
 // The left column is the hero's army; the exchange is the resource's market
 // value over the creature's gold cost scaled by efficiency. When each creature
 // buys at least one unit of the resource the ratio is left-denominated; below
@@ -3009,7 +3002,6 @@ void TBuyArtifactWindow::SetupNewTrade()
         >= g_tradeRatio;
 }
 
-// E:\gamedcs\tradpost.cpp:2312
 DC_ADDRESS(0x18b3a8, 0x2a)
 MAC_ADDRESS(0x1f888c, 0x3c)
 void TSellArtifactWindow::SetupNewTrade()
@@ -3030,7 +3022,6 @@ void TSellCreatureWindow::SetupNewTrade()
     g_tradeUnits = 0;
 }
 
-// E:\gamedcs\tradpost.cpp:2327
 // The shared message constructor owns the zero fields.
 // DC names the local `msg`, tests the loop at 2334 and increments on its own
 // body line 2339: a while loop over a counter that is zero before the
@@ -3053,7 +3044,6 @@ void TSellArtifactWindow::UpdateMarketBackpack()
     }
 }
 
-// E:\gamedcs\tradpost.cpp:2344
 DC_ADDRESS(0x18b48c, 0x3a)
 MAC_ADDRESS(0x1f8a20, 0x60)
 void TSellArtifactWindow::increment_backpack_start()
@@ -3066,7 +3056,6 @@ void TSellArtifactWindow::increment_backpack_start()
     }
 }
 
-// E:\gamedcs\tradpost.cpp:2356
 DC_ADDRESS(0x18b4c8, 0x78)
 MAC_ADDRESS(0x1f8a80, 0x64)
 void TSellArtifactWindow::decrement_backpack_start()
@@ -3079,7 +3068,6 @@ void TSellArtifactWindow::decrement_backpack_start()
     }
 }
 
-// E:\gamedcs\tradpost.cpp:2368
 // The resource-trade dialog handler. Widget subtype 0xd carries the two trade
 // panels (execute the pending trade, jump the slider to max) and the tab
 // buttons that hand the next pane back to DoMarket; subtype 0xc carries the
@@ -3225,7 +3213,6 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
-// E:\gamedcs\tradpost.cpp:2566
 // The give-resource dialog handler. Subtype 0xc selects the resource to give
 // (0x1c..0x22) or the recipient player slot (0x46..0x4c), arming a 1:1 transfer;
 // subtype 0xd runs the give/max panels and the tab-command buttons. Executing
@@ -3382,7 +3369,6 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
-// E:\gamedcs\tradpost.cpp:2743
 // The buy-artifact dialog handler. Subtype 0xc picks the paying resource or an
 // artifact-for-sale slot (each re-selection re-runs the inlined artifact-price
 // ComputeTradeRatios); subtype 0xd commits the purchase (spend resources, give
@@ -3778,7 +3764,6 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
-// E:\gamedcs\tradpost.cpp:3189
 // The sell-creature dialog handler. Subtype 0xc picks the buy-side resource or
 // an army slot (each re-selection re-runs ComputeTradeRatios); subtype 0xd runs
 // the sell/max panels and the two tab-command buttons; subtype 0xe right-clicks

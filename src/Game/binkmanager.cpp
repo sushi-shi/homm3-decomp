@@ -47,7 +47,6 @@ BinkManager::BinkManagerStruct BinkManager::playingBINK;
 // four-byte no-op with no Windows caller. Windows selects Bink's format with
 // BinkDDSurfaceType in OpenBink and VideoRealignBuffers; display-mask
 // dispatch calls only ResourceManager and SmackManager.
-// E:\gamedcs\binkmanager.cpp:123
 DC_ADDRESS(0x050a80, 0x4)
 void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
                                  unsigned long blueMask)
@@ -203,7 +202,6 @@ void BinkManager::RestartBink()
 // Like NextSmackerFrame, publish the complete readiness predicate in the
 // real dirty-state byte before testing it. BinkWait precedes the store and
 // paused frames remain dirty.
-// E:\gamedcs\binkmanager.cpp:252
 VA(0x0044DAA0, 0x21A)
 DC_ADDRESS(0x050a90, 0x4)
 MAC_ADDRESS(0x25d9a8, 0x278)  // dc-order-map + caller (smackmgr VideoNextFrame)

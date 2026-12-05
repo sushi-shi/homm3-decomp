@@ -442,7 +442,6 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 
 VA_COMPGEN(0x00406480, 0x59F, IMPLICIT_COPY_ASSIGN, hero)
 
-// E:\gamedcs\advmgr.cpp:651
 // Original: CAdvMgrNetMsgHandler::HandleGiftRequestMsg; advmgr.cpp:651
 // CGiftRequestMsg/greedyGuy/resource and the RS_GIFT_REQUEST call prove this
 // identity.
@@ -477,7 +476,6 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     resources.clear();
 }
 
-// E:\gamedcs\advmgr.cpp:677
 // Original: CAdvMgrNetMsgHandler::HandleGiftMsg; advmgr.cpp:677
 // DC700/705 call GetLocalPlayer/UpdateResourceDisplay after crediting the
 // gift. CTownNetMsgHandler overrides this slot and calls the base body.
@@ -517,7 +515,6 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     }
 }
 
-// E:\gamedcs\advmgr.cpp:713
 // Original: CAdvMgrNetMsgHandler::HandleTradeRequestMsg; advmgr.cpp:713
 // DC716/717 assign the two heroes and DC719 calls HeroSwap on their table
 // entries, without GetHero's -1 guard. Inlined in handleNetMsg's
@@ -533,7 +530,6 @@ void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
                            &gpGame->heroPool[pMsg->m_right.id]);
 }
 
-// E:\gamedcs\advmgr.cpp:734
 // The adventure manager's big zero fill, in retail's own statement
 // grouping: the ground tileset and hero sample rows share one counted loop,
 // the river and road rows are counted loops starting at index 1 (slot 0 is
@@ -604,7 +600,6 @@ advManager::advManager()
     pNetMsgHandler = NULL;
 }
 
-// E:\gamedcs\advmgr.cpp:837
 // Source facts this body keeps: the GetNumMapLevels, GetCursorSampleSet,
 // OverrideBottomView and TTextResource::operator[] calls give the natural
 // push_back expansions without inline-depth pins (the bottom-view calls are
@@ -819,7 +814,6 @@ VA_COMPGEN(0x004077b0, 0x21, SCALAR_DELETING_DTOR,
 
 VA_COMPGEN(0x0057d160, 0x05, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 
-// E:\gamedcs\advmgr.cpp:1092
 // The sprite teardown, gated on the town-nesting depth. The river and road
 // tilesets start at index 1 (slot 0 is never loaded), the ground tileset
 // and the hero sample run share one counted loop, and the four gem icons
@@ -961,7 +955,6 @@ type_point advManager::get_mouse_map_point() const
                       map_origin.z);
 }
 
-// E:\gamedcs\advmgr.cpp:1253
 // TAdventureMapWindow::SetSleepImage takes an int here (retail 0x403cc0 is
 // `ret 4`); the DC's zero-parameter spelling does not transfer.
 //
@@ -1337,7 +1330,6 @@ int advManager::Main(message& msg)
 
 bool SaveGame(bool bCampaignWinMode);
 
-// E:\gamedcs\advmgr.cpp:1688
 // Original publics prove const message& and bool& exitFlag. The direction
 // initializer precedes the chat-focus guard (DC1690/1692). The arms follow
 // source order, including the clockwise keypad directions: DC1711..1764
@@ -1927,7 +1919,6 @@ void advManager::ProcessRadarSelect(const message* msg)
     } while (event.id != MESSAGE_LEFT_BUTTON_UP);
 }
 
-// E:\gamedcs\advmgr.cpp:2434
 // DC proves const message&, type_point&, NewmapCell*&, the const pathCell*
 // const local, and int object-dispatch locals. Line 2460 passes a named
 // point snapshot to GetCell; later movement operations reread
@@ -2387,7 +2378,6 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell,
 static void set_witch_hut_help_text(char* buffer, hero* current_hero,
     NewmapCell* cell, const char* separator_1, const char* separator_2);
 
-// E:\gamedcs\advmgr.cpp:3146
 // Source facts this body keeps:
 // - Dreamcast CodeView's function-scope roster is visited, player,
 //   iThisPlayer (thisPlayer), currHero, tempText[500], adjuster, playerbit
@@ -3334,7 +3324,6 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
 // creature-bank builder (it also calls getArmyHelpText and
 // armyGroup::HasCreatures).
 
-// E:\gamedcs\advmgr.cpp:2762
 // DC 2767/2773 access the unvisited/visited labels and DC 2771/2778 call
 // ExtraInfoUnion::get_creature_bank.
 VA(0x0040d3f0, 0x27C)
@@ -3498,7 +3487,6 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
     }
 }
 
-// E:\gamedcs\advmgr.cpp:4385
 // DC records mouseManager::GetFrame in the scroll-zone fallback. An
 // outside-range frame resets the pointer.
 VA(0x0040deb0, 0x3CF)
@@ -3616,7 +3604,6 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
     return ADV_WALK_POINTER;
 }
 
-// E:\gamedcs\advmgr.cpp:4556
 // Visibility uses the acting-player mask (retail 0x69ccc4, DC giCurPlayerBit),
 // not the separately owned viewing-player mask at 0x69ccbc.
 // Native source reads the current-hero id at each use; a cached local breaks
@@ -3867,7 +3854,6 @@ void advManager::Reseed(int targetX, int targetY)
     seedingValid = 0;
 }
 
-// E:\gamedcs\advmgr.cpp:4840
 // The complete dig command: movement/backpack gates, map-cell eligibility,
 // Grail award, sound/dialog split, every player's puzzle refresh and the
 // post-action route/button cleanup.
@@ -4536,7 +4522,6 @@ void advManager::DrawBoatPartShadow(int part, TDrawParts& boatParts,
         currBoat->GetHflip());
 }
 
-// E:\gamedcs\advmgr.cpp:5941
 // DC 6010 and Mac 0x11770..0x117bc use the signed TObjectCell nibble
 // members in _getBitPos; each draw arm reads them again. DC 5957/5958
 // and 5965/5966 preserve the clipping updates. DC has no cell/map receiver
@@ -4782,7 +4767,6 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
-// E:\gamedcs\advmgr.cpp:6239
 // DC 6299 decodes TObjectCell's signed nibble members, used again at the
 // three draw sites. DC locals retain ThisCell/ObjCell/ObjType/SprPtr. DC
 // 6255..6264 preserves the clipping deltas, and 6412/6413 names the
@@ -5208,7 +5192,6 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
 }
 
-// E:\gamedcs\advmgr.cpp:6805
 // DC lines 6862/6871 retain hasFlag and GetCell. Points are
 // default-constructed and then assigned at both call sites. DC 6884/6896
 // read the signed TObjectCell nibble members at the two draw sites; DC
@@ -5410,7 +5393,6 @@ NewmapCell* advManager::GetCell(type_point point)
     return map->cell(point);
 }
 
-// E:\gamedcs\advmgr.cpp:7037
 // The three switches the decode describes are all `switch (MAP_HEIGHT)`
 // with FOUR real labels - 36, 72, 108, 144 - and a default. What made them
 // look like 108-arm monsters is VC6's dense byte-index form: a 109-byte
@@ -7085,7 +7067,6 @@ bool advManager::UpdBottomViewNewTurn(bool force_update)
     return true;
 }
 
-// E:\gamedcs\advmgr.cpp:8968
 // DC source row 8972 calls OverrideBottomView(this, 6, -1).
 VA(0x00416060, 0xF7)
 DC_ADDRESS(0x019098, 0x62)
@@ -7116,7 +7097,6 @@ bool advManager::UpdBottomViewResMsg(bool force_update)
     return true;
 }
 
-// E:\gamedcs\advmgr.cpp:8994
 VA(0x00416210, 0xD7)
 DC_ADDRESS(0x019194, 0x3c)
 MAC_ADDRESS(0x016ab0, 0x74)  // anchor-global
@@ -7185,7 +7165,6 @@ bool advManager::UpdBottomViewTown(bool force_update)
     return true;
 }
 
-// E:\gamedcs\advmgr.cpp:9063
 // DC carries this free helper out of line; inlined into every quick-view
 // caller. Native get_identify_level records TSkillMastery result, const
 // playerData&, long i and hero* const this_hero.
@@ -7243,7 +7222,6 @@ void advManager::HeroQuickView(int heroId, int x, int y,
 // AI_approximate_strength precedent).
 const char* GetBuildingName(int townType, int buildingId);
 
-// E:\gamedcs\advmgr.cpp:9115
 // DC 9120/9121 name GetTown and get_location; 9171 names
 // HasBuilding(building, false), followed by is_legal_building. DC locals
 // include enemy_player (reference), this_hero, shared long i, msg, iPlayer,
@@ -7355,7 +7333,6 @@ void advManager::TownQuickView(int townId, int x, int y,
     infoWin.QuickWindowWait();
 }
 
-// E:\gamedcs\advmgr.cpp:9243
 // DC garrison_quick_view calls game::GetGarrison (its inline accessor).
 // DC lines 9253/9257 assign Expert to identifyLevel for friendly/debug
 // viewers, then test it separately; lines 9263/9267/9271 assign each view
@@ -7587,7 +7564,6 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     }
 }
 
-// E:\gamedcs\advmgr.cpp:9476
 // Makes a town the adventure view's subject: drop any mobile hero, clear
 // the current-hero slot, centre the radar on the town and repoint the
 // locator strip, the spell/sleep buttons and the ambient music at it.
@@ -7647,7 +7623,6 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
     lastHoverX = 0;
 }
 
-// E:\gamedcs\advmgr.cpp:9544
 // Makes a hero the acting one: drops the old town and hero selection,
 // recentres the view on the new hero, refreshes the whole button strip and
 // reseeds his route. Its callers (the select and key handlers, DoAdvCommand
@@ -7930,7 +7905,6 @@ void advManager::CheckLoadSample(e_looping_sound_id id_num)
     }
 }
 
-// E:\gamedcs\advmgr.cpp:9945
 // The DC line table proves two source shapes: the MINE arm declares `type`
 // and `abandoned` from two separate `mines[extraInfo]` expressions, and the
 // non-trigger tail is a switch on object type with a nested switch on
@@ -8401,7 +8375,6 @@ void advManager::ForceNewHover()
     }
 }
 
-// E:\gamedcs\advmgr.cpp:10624
 VA(0x004195c0, 0x258)
 DC_ADDRESS(0x01c7e4, 0x324)
 MAC_ADDRESS(0x019c48, 0x208)  // anchor-callee
@@ -8961,7 +8934,6 @@ int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
     return 0;
 }
 
-// E:\gamedcs\advmgr.cpp:11220
 // The obelisk puzzle viewer. The puzzle art is picked by the local
 // player's ALIGNMENT (setup.alignment[pos], the faction), the grail
 // X-mark is the arrow tileset's frame 0 centred on the ultimate-
@@ -9237,7 +9209,6 @@ CAdvPopup::~CAdvPopup()
     }
 }
 
-// E:\gamedcs\advmgr.cpp:11528
 // Publish the saved result, rewrite the message from this object's three
 // command fields, and forward it to the executive.
 VA(0x0041b190, 0x2D)
@@ -9252,7 +9223,6 @@ int CAdvPopup::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// E:\gamedcs\advmgr.cpp:11539
 // Dreamcast proves the local inventory and statement order; Complete gates
 // the network pump on gbRemoteOn: base handler, expired-turn exit,
 // CheckHandleNet, abort-message exit.

@@ -210,7 +210,6 @@ static void create_included_mask(const int* include_list, __int64* included_buil
     add_to_included_mask(include_list, included_buildings);
 }
 
-// E:\gamedcs\initialize.cpp:538
 // No retail body: called once from initialize_game_data, fully inlined
 // there (rows 0/1/3/2 as inline copies, 4..8 as calls to 0x4ebb70),
 // and - a file static with no reference left - not emitted. The 3/2
@@ -253,7 +252,6 @@ static void create_requirement_masks(const int* town_buildings, __int64* require
     } while (*++town_buildings >= 0);
 }
 
-// E:\gamedcs\initialize.cpp:594
 // No retail body: called once from initialize_game_data, fully inlined
 // (rows 0..2 as inline copies of create_requirement_masks, 3..8 as
 // calls to 0x4ebc50), then dropped as an unreferenced static.

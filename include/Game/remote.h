@@ -63,7 +63,6 @@ extern CHotSeatMan* pHotSeatMan;
 class CLogFile {
 public:
 
-    // E:\gamedcs\remote.h:224
     DC_ADDRESS(0x11f7b4, 0x1c)
     CLogFile(char* sLogFileName)
     {
@@ -311,7 +310,6 @@ public:
     unsigned char activated;
 };
 
-// E:\gamedcs\remote.h:441
 DC_ADDRESS(0x003028, 0xa0)
 inline CGameChatEdit::CGameChatEdit(
     int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString, char* textFontName,
@@ -325,7 +323,6 @@ inline CGameChatEdit::CGameChatEdit(
     activated = 0;
 }
 
-// E:\gamedcs\remote.h:446
 VA(0x004021f0, 0x42)
 DC_ADDRESS(0x0030c8, 0x48)
 MAC_ADDRESS(0x003f8c, 0x74)
@@ -341,7 +338,6 @@ inline int CGameChatEdit::OnKeyPress(message* msg)
     return 0;
 }
 
-// E:\gamedcs\remote.h:460
 VA(0x00402240, 0x3C)
 DC_ADDRESS(0x003110, 0x68)
 MAC_ADDRESS(0x004000, 0xd4)
@@ -353,7 +349,6 @@ inline int CGameChatEdit::OnEscape(message msg)
     return CChatEdit::OnEscape(msg);
 }
 
-// E:\gamedcs\remote.h:471
 VA(0x00402280, 0x23)
 DC_ADDRESS(0x003178, 0x34)
 MAC_ADDRESS(0x0040d4, 0x68)
@@ -365,7 +360,6 @@ inline void CGameChatEdit::SendChatCleanup()
     Draw();
 }
 
-// E:\gamedcs\remote.h:479
 VA(0x004022b0, 0x2B)
 DC_ADDRESS(0x0031ac, 0x40)
 MAC_ADDRESS(0x00413c, 0x78)
@@ -473,7 +467,6 @@ public:
     DC_ADDRESS(0x0201e8, 0x10)
     bool IsInPopup() { return m_inPopup; }
 
-    // E:\gamedcs\remote.h:629
     VA(0x00557900, 0x4)
     DC_ADDRESS(0x0201f8, 0xc)
     MAC_ADDRESS(0x2155ec, 0x8)
@@ -525,7 +518,6 @@ public:
     CNetMsgHandlerPause();
     virtual ~CNetMsgHandlerPause();
 
-    // E:\gamedcs\remote.h:658
     VA(0x00555170, 0x5)
     DC_ADDRESS(0x11f80c, 0x4)
     MAC_ADDRESS(0x215e1c, 0x8)
@@ -535,7 +527,6 @@ public:
         return NULL;
     }
 
-    // E:\gamedcs\remote.h:659
     VA(0x00555180, 0x5)
     DC_ADDRESS(0x11f810, 0x4)
     MAC_ADDRESS(0x215e24, 0x8)

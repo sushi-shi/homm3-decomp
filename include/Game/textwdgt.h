@@ -49,7 +49,6 @@ public:
     DC_ADDRESS(0x0d8d14, 0x18)
     const char* GetText() { return Text.c_str(); }
 
-    // E:\gamedcs\TextWdgt.h:78
     DC_ADDRESS(0x1652f4, 0x6)
     void SetColor(font::TColor new_color) { Color = new_color; }
 };

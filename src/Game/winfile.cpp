@@ -65,14 +65,12 @@ bool File::Close()
     return true;
 }
 
-// E:\gamedcs\winfile.cpp:60
 DC_ADDRESS(0x1984d0, 0x6)
 char* File::GetLastError()
 {
     return sLastError;
 }
 
-// E:\gamedcs\winfile.cpp:65
 DC_ADDRESS(0x1984d8, 0x12)
 void File::UpdateError(char* errorText)
 {
