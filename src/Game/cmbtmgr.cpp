@@ -93,14 +93,14 @@ DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] =
     { { "CH16.DEF", 99, 58, 5 }, { "CH17.DEF", 95, 52, 5 } }
 };
 DATA(0x0063be60) const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
-    { 255, -1, 586, 48, combatManager::eWallSectionUpperTower },
-    { 29, 1, 564, 128, combatManager::eWallSectionUpperWall },
-    { 62, 4, 520, 212, combatManager::eWallSectionMidUpperWall },
-    { 96, 5, 498, 296, combatManager::eWallSectionGate },
-    { 130, 7, 520, 380, combatManager::eWallSectionMidLowerWall },
-    { 182, 10, 586, 506, combatManager::eWallSectionLowerWall },
-    { 183, -1, 630, 506, combatManager::eWallSectionLowerTower },
-    { 254, -1, 762, 212, combatManager::eWallSectionMainBuilding }
+    { 255, -1, 586, 48, eWallSectionUpperTower },
+    { 29, 1, 564, 128, eWallSectionUpperWall },
+    { 62, 4, 520, 212, eWallSectionMidUpperWall },
+    { 96, 5, 498, 296, eWallSectionGate },
+    { 130, 7, 520, 380, eWallSectionMidLowerWall },
+    { 182, 10, 586, 506, eWallSectionLowerWall },
+    { 183, -1, 630, 506, eWallSectionLowerTower },
+    { 254, -1, 762, 212, eWallSectionMainBuilding }
 };
 DATA(0x0063bec0) const combatManager::SElevationOverlay combatManager::sElevationOverlay[34] = {
     { 1, 0, 124, 254, { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL04.pcx" },
