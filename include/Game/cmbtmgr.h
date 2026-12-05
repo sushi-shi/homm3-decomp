@@ -569,10 +569,11 @@ public:
         }
     };
     static const TWallTarget wallTargets[kNumWallTargets];
-    // One of the three defending-town archer positions. InitializeArchers
-    // clears three contiguous 0x24-byte rows at +0x13d78 and fills these
-    // members in this order; DamageWall later uses armySlot from each row
-    // when the corresponding tower is destroyed.
+    // One of the three defending-town archer positions. DamageWall uses
+    // armySlot from each row when the corresponding tower is destroyed.
+    //
+    // InitializeArchers clears three contiguous 0x24-byte rows at +0x13d78
+    // and fills these members in this order.
     // DC TArcher (0x431d) has raw Sprite/Missile pointers. Complete owns
     // both through four-byte resource handles, as in army: 0x462920 clears
     // +4/+8 and 0x462930 releases them in reverse order with EH cleanup.
@@ -1875,10 +1876,11 @@ public:
     // a body.
     void ClearWinLoseBottom(heroWindow*);
     void ShowWinLoseArtifact(heroWindow*, int);
-    // The named command rearm helper. 0x4782d0 (1461 B, command.obj) is
-    // Dreamcast's named GetControl method; SetNextArmy calls it immediately
+    // The named command rearm helper. SetNextArmy calls it immediately
     // after clearing lastMovedArmy, re-arming the command bar for the new
     // stack.
+    //
+    // 0x4782d0 (1461 B, command.obj) is Dreamcast's named GetControl method.
 
     void GetControl();
     // DC command.cpp:907. Complete has no standalone copy: ProcessCombatMsg
