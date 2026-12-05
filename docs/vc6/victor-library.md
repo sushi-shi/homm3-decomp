@@ -818,3 +818,15 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   `code-order` 124 to 131, Rich 1/0 503 of 504 (GetTempPathA, the TIFF
   writer's, remains). h3maped's remaining `rich` entries are LIBCMT's
   11/8447 and 12/7291, not Victor's.
+- `victor_tga` (lock 6) gains the TGA module (0x40fdd0..0x410c4c):
+  `loadtga`, `loadtgapalette`, `savetga`, `tgainfo`, the header and
+  footer reader, the run-length unpacker and packer, the pixel and colour
+  map converters and the header writer (lstrcpyA of the software name).
+  repfiles98 writes the footer from a 26-byte record (two zero offsets and
+  the signature, 0x41e778) and compares against a second copy of the
+  signature (0x41e7a8); retail's member holds the 18-byte signature alone,
+  so both use `g_victorTgaSignature`. `loadtgapalette` closes an unopened
+  handle when the file has no colour map (a retail bug, kept). Relinks:
+  game `rich` 9 to 8, `imports` 170 to 161, `code-order` 215 to 216, Rich
+  1/0 264 (lstrcpyA); h3maped unchanged (`imports` 0); h3ccmped
+  `code-order` 131 to 129, Rich 1/0 503 of 504.
