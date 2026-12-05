@@ -29,6 +29,77 @@ DATA(0x0068d278) void (__cdecl* g_victorModuleCleanups[9])() = {
     victorDestroyLock2, victorDestroyLock1, victorDestroyLock0
 };
 
+// The library initializer and the cleanup runner have no retail body
+// (dropped by /OPT:REF, like the functions at the end of this file). They
+// stand ahead of allocimage, as in repfiles98 (0x415470, 0x4155a0), which
+// puts their GetVersion, LoadLibraryA and GetProcAddress ahead of the
+// worker's GlobalFree in this member's imports: retail's pass-2 KERNEL32
+// run opens with them.
+// repfiles98 0x4155a0: runs the module cleanups, the last entry first.
+static void __cdecl victorRunModuleCleanups()
+{
+    void (__cdecl** cleanup)() = &g_victorModuleCleanups[8];
+    do {
+        (*cleanup)();
+        --cleanup;
+    } while (cleanup >= g_victorModuleCleanups);
+}
+
+// The library initializer's state (repfiles98 keeps the attach count in
+// .data directly ahead of the cleanup table; this member's zero dword at
+// 0x68d29c follows the table). Names are ours.
+static int g_victorAttachCount = 0;
+static HMODULE g_victorGdi;
+static unsigned int g_victorWindowsVersion;
+static int g_victorPlatform;
+static HINSTANCE g_victorInstance;
+
+// repfiles98 0x415470, the DLL build's entry point: the first attach
+// enables DIB sections on Windows 95 and on NT 3.50 or later, looking both
+// GDI entry points up by name; the last detach frees GDI32 and runs the
+// module cleanups.
+BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID)
+{
+    if (reason == DLL_PROCESS_DETACH) {
+        if (--g_victorAttachCount == 0) {
+            if (g_victorGdi)
+                FreeLibrary(g_victorGdi);
+            victorRunModuleCleanups();
+        }
+        return TRUE;
+    }
+    if (reason != DLL_PROCESS_ATTACH)
+        return TRUE;
+    if (g_victorAttachCount++ == 0) {
+        DWORD version = GetVersion();
+        g_victorWindowsVersion = (version & 0xff) * 100 + ((version >> 8) & 0xff);
+        if (version < 0x80000000) {
+            g_victorPlatform = 2;
+        } else {
+            g_victorPlatform = 0;
+            if (g_victorWindowsVersion >= 395)
+                g_victorPlatform = 1;
+        }
+        g_victorUseDibSection = 0;
+        if (g_victorPlatform == 1
+            || (g_victorPlatform == 2 && g_victorWindowsVersion >= 350)) {
+            g_victorGdi = LoadLibraryA("GDI32.DLL");
+            if (g_victorGdi) {
+                g_victorCreateDibSection = reinterpret_cast<VictorCreateDibSection>(
+                    GetProcAddress(g_victorGdi, "CreateDIBSection"));
+                if (g_victorCreateDibSection) {
+                    g_victorSetDibColorTable = reinterpret_cast<VictorSetDibColorTable>(
+                        GetProcAddress(g_victorGdi, "SetDIBColorTable"));
+                    if (g_victorSetDibColorTable)
+                        g_victorUseDibSection = 1;
+                }
+            }
+        }
+        g_victorInstance = instance;
+    }
+    return TRUE;
+}
+
 VA(0x00603590, 0x25)  // anchor-caller Bitmap24Bit/Bitmap816::importPCXFile; external Victor library
 int __stdcall allocimage(imgdes* image, int width, int height, int bitsPerPixel)
 {
@@ -252,3 +323,90 @@ VA_AT(h3ccmped, 0x004630b0, 0x1)
 void __cdecl victorReleaseNothing()
 {
 }
+
+// ---------------------------------------------------------------------------
+// The rest of this member has no retail body: nothing in the images calls
+// these functions, and /OPT:REF drops them (VC5's /O2 implies /Gy). Each is
+// reconstructed from the 1997 Victor build `repfiles98.dll` (address given),
+// whose image-buffer module holds them beside the retained functions above.
+// They keep this member's imports in retail's pull order: the library
+// initializer is the dropped writer of the three commons whose GetVersion,
+// LoadLibraryA and GetProcAddress open retail's pass-2 KERNEL32 run
+// (docs/vc6/victor-library.md, "Period copies of the library"). Internal
+// names are ours.
+
+// repfiles98 0x4159e0: colour-table entries a bitmap header describes.
+int __stdcall victorBitmapColors(const BITMAPINFOHEADER* header)
+{
+    if (header->biClrUsed)
+        return header->biClrUsed;
+    if (header->biBitCount == victorTrueColor)
+        return 0;
+    return 1 << header->biBitCount;
+}
+
+// repfiles98 0x415834
+void __stdcall zeroimgdes(imgdes* image)
+{
+    memset(image, 0, sizeof(*image));
+}
+
+// repfiles98 0x415868: a global-memory DIB, never a DIB section.
+int __stdcall allocDIB(imgdes* image, int width, int height, int bitsPerPixel)
+{
+    return victorAllocateImage(image, width, height, bitsPerPixel, 0);
+}
+
+// repfiles98 0x415884
+void __stdcall copyimgdes(imgdes* source, imgdes* destination)
+{
+    memcpy(destination, source, sizeof(*destination));
+}
+
+// repfiles98 0x415900
+void __stdcall imageareatorect(imgdes* image, RECT* rect)
+{
+    rect->left = image->stx;
+    rect->top = image->sty;
+    rect->right = image->endx;
+    rect->bottom = image->endy;
+}
+
+// repfiles98 0x415924
+void __stdcall recttoimagearea(RECT* rect, imgdes* image)
+{
+    image->stx = rect->left;
+    image->sty = rect->top;
+    image->endx = rect->right;
+    image->endy = rect->bottom;
+}
+
+// repfiles98 0x415948
+void __stdcall setimagearea(imgdes* image, unsigned int stx, unsigned int sty,
+                            unsigned int endx, unsigned int endy)
+{
+    image->stx = stx;
+    image->sty = sty;
+    image->endx = endx;
+    image->endy = endy;
+}
+
+// repfiles98 0x41596c: describes a packed DIB in an image descriptor.
+int __stdcall setupimgdes(BITMAPINFOHEADER* header, imgdes* image)
+{
+    zeroimgdes(image);
+    image->bmh = header;
+    if (header->biBitCount == victorFourBitColor)
+        return victorUnsupportedBitDepth;
+    if (header->biCompression)
+        return -12;
+    int colors = victorBitmapColors(header);
+    image->palette = reinterpret_cast<RGBQUAD*>(header + 1);
+    image->ibuff = reinterpret_cast<unsigned char*>(header + 1) + colors * sizeof(RGBQUAD);
+    image->colors = colors;
+    image->endx = header->biWidth - 1;
+    image->endy = header->biHeight - 1;
+    image->buffwidth = ((header->biBitCount * header->biWidth + 31) >> 3) & ~3;
+    return 0;
+}
+

@@ -623,3 +623,37 @@ holds in every version from 1995 to 1999:
 
 The import-run model accepts h3ccmped's counts only as KERNEL32 +3 / GDI32
 +11, and +2 / +12 fails one DLL (IM's `runsearch2`).
+
+### Restored members and functions (lane VR)
+
+Every function below has no retail body: nothing calls it and `/OPT:REF`
+drops it. Each is reconstructed from repfiles98's code, with the address
+recorded beside it. Its bytes are not compared (`victor_savepcx` is
+`compare = false`). Its imports and references are the point.
+
+- `victor`, the allocation member:
+  - Ahead of `allocimage`: the library initializer (repfiles98's `DllMain`,
+    0x415470) and the cleanup runner (0x4155a0). Placed there, as in the
+    DLL, their GetVersion, LoadLibraryA and GetProcAddress open the pass-2
+    KERNEL32 run ahead of the worker's GlobalFree, exactly as in retail.
+    Defined at the end of the file, they came after IsBadReadPtr.
+  - The initializer's attach count is this member's zero dword at
+    0x68d29c, behind the table. In repfiles98 it lies directly ahead of the
+    table.
+  - Behind the retained functions: `zeroimgdes`, `allocDIB`, `copyimgdes`,
+    `imageareatorect`, `recttoimagearea`, `setimagearea`, `setupimgdes`
+    and the colour-count helper (0x4159e0).
+  - All nine retained functions stay exact.
+- `victor_savepcx`, a member of its own: `savepcx` (0x40f998), the header
+  writer (0x40fc34), the row writer (0x40facc), the palette packer
+  (0x40fa9c) and the two RLE encoding kernels (assembly in the DLL, 0x40fd20
+  and 0x40fd90). Declaring `savepcx` in `pcx.h` turns `victorInsertBits`
+  back into the DL form (100% to 99.54%), the header sensitivity described
+  above. Its declaration therefore stays out of the headers the Victor
+  members include.
+
+Game relink after these: `rich` 44 to 43, `imports` 261 to 252, `data` 18
+to 10, Rich 1/0 235 to 236 (FreeLibrary). `code-order` moved from 221 to
+229 in game objects only; the editors: h3maped `data` 26 to 18, `code-order` 477 to 486, h3ccmped `code-order` 123 to 129, imports unchanged (408, 388: both already import the initializer's functions in pass 1). The fold survivors' order follows the qsort over
+every COMDAT, so the order shifts whenever the count of dropped COMDATs
+changes (lane IM2 saw the same).

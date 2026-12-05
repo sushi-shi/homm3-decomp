@@ -370,6 +370,15 @@ source = "vendor/victor/victor_bits.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
+[[unit]]
+unit = "victor_savepcx"
+library = "victor"
+module = "victor"
+source = "vendor/victor/victor_savepcx.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
+
 # The Libraries archive (one compile, linked into both editors)
 [[unit]]
 unit = "resourcemanager"

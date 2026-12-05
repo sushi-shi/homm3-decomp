@@ -1099,3 +1099,12 @@ library = "victor"
 source = "vendor/victor/victor_bits.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_savepcx"
+module = "victor"
+library = "victor"
+source = "vendor/victor/victor_savepcx.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+compare = false
