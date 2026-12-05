@@ -1060,6 +1060,8 @@ void TOverviewWindow::DoFlaggableButtons(int which)
 // retail has [edi + esi] (same registers, begin in edi). Byte-flat: an int
 // index; worse: the call on the comparison's left (99.95). Mac and Dreamcast
 // read every field through a fresh subscript, as here.
+// 2026-12-05 flat: the mine index declared at function scope, or with a
+// zero initializer before or after `res`.
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)

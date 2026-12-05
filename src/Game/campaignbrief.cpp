@@ -59,6 +59,8 @@ int increaseCampaignDifficulty(message& msg);
 // WHICHMAP target before its SET_ICON_FRAME action. DC keeps the whole
 // available-scenario path inside its 0x587e8..0x5892a lexical scope; the
 // positive guard is byte-flat to the former early return in VC6.
+// 2026-12-05 (flat 97.87): getScenario(which)->getStartOptionCount(), its
+// getStartOptions()->getCount() form, and a named ScenarioStruct* local.
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor); MAC_ABSTRACTION_FROM(tokens1:a3b0da7ff4ad,16.5939): scenario count query now preserves nested getStartOptions and private option ownership; native count dispatch remains expanded.
@@ -233,6 +235,10 @@ int playerSlot;
 // [eax+ecx+0x1f879]. Byte-flat: naming the player slot or the game receiver,
 // the index declared in the for head, first or bare at the top, the counters
 // in the other order, a named position local.
+// 2026-12-05: the first register difference is the scenario pointer (ours
+// EDX, retail ECX). Flat 99.90: direct m_scenarios[], a named scenario, a
+// copy of m_selectedScenario; a choice local first 99.79; getStartOptions()->
+// getPlayer 91.52.
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity

@@ -93,6 +93,9 @@ int CanBuy(const town* currTown, int buildingId)
 }
 
 // E:\gamedcs\castle.cpp:328
+// Residual (99.45): the canBuildMask test copies the bit (retail) where we
+// load the mask (regalloc.md HasBuilding forms). Writing either mask test
+// bit-first is byte-flat (VC6 canonicalises the AND).
 VA(0x00461190, 0x91C)
 DC_ADDRESS(0x05c278, 0x60c)
 MAC_ADDRESS(0x06cb28, 0xa14)  // source-order + sole DoHall caller

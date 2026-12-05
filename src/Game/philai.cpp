@@ -1531,6 +1531,9 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 // - Mac's last mismatch was Estates GPR/FPR allocation; an operand swap, a
 //   named owner, a signed-byte owner local and a named AI-player reference
 //   did not improve it.
+// 2026-12-05 flat 99.94: direct SSLevel reads at the Eagle Eye wisdom test,
+// all wisdom tests, the top-level read, or all of them; a Logistics value
+// local. value_of_power is private, so no direct-read form exists.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -2574,6 +2577,10 @@ void AI_set_hero_bonuses(hero* our_hero)
 // cast, long double on either side, a bound const reference, and a double
 // local assigned from the total. `float(total)` as the dividend interleaves
 // but rounds through a dword (99.67).
+// Natives at the dividend: Mac 0x141ce8..0x141d18 converts both operands
+// plainly (no frsp, helper or constant); Dreamcast 1796 divides by a literal
+// 120.0. 2026-12-05: quotient in a double local 95.57, a double divisor
+// local 95.62, implicit float conversion of the quotient 97.87 (flat).
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee

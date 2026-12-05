@@ -281,6 +281,10 @@ static void create_building_masks()
                              gTownEligibleBuildMask[TOWN_CONFLUX]);
 }
 
+// Declaration-handle state (docs/vc6/unstable-state.md): compile-m gives
+// 100 at offsets 21, 22, 27..29 (period 64), 97.04 at 20, 23..26, 31, 32,
+// 37..46, and the current 90.14 at 0..19 and 50..63. `#include "game.h"`
+// reaches 97.04; no evidence names the original header set.
 DC_ADDRESS(0x0dc614, 0x20)
 void initialize_game_data()
 {
