@@ -629,21 +629,20 @@ g_mouseThread	proven	hMouseThread
 g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
 g_redBits	proven	RedBits
 g_redShift	proven	RedShift
-g_installedVideoHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for Video.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
-g_expansionVideoEntryCount	no-native-counterpart		Windows LoadAnimHeaders (0x598210) reads the directory count for h3ab_ahd.vid. DC has only the two base-game directories.
+g_installedSmackIndex	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for Video.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
+g_armageddonSmackEntryCount	no-native-counterpart		Windows LoadAnimHeaders (0x598210) reads the directory count for h3ab_ahd.vid. DC has only the two base-game directories.
 g_blueShift	proven	BlueShift
 g_smackNum	proven	bSmackNum
 g_updateScreen	proven	BinkManager::updateScreen / SmackManager::updateScreen
 g_needsUpdate	proven	BinkManager::needsUpdate / SmackManager::needsUpdate
-g_playingSmack	no-compatible-dc-ref		Complete 0x69fdf8 contains two decoder pointers, placement, frame and buffer state. VideoRealignBuffers 0x5971f0 passes either pointer to SmackToBuffer. Dreamcast names individual SmackManager flags; none denotes this playback record.
-g_expansionVideoHeaders	no-native-counterpart		Windows LoadAnimHeaders (0x598210) allocates the directory for h3ab_ahd.vid. DC has only the two base-game directories.
-g_discVideoHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for the selected drive’s heroes3.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
+g_playingSmackState	no-compatible-dc-ref		Complete 0x69fdf8 contains two decoder pointers, placement, frame and buffer state. VideoRealignBuffers 0x5971f0 passes either pointer to SmackToBuffer. Dreamcast names individual SmackManager flags; none denotes this playback record.
+g_armageddonSmackIndex	no-native-counterpart		Windows LoadAnimHeaders (0x598210) allocates the directory for h3ab_ahd.vid. DC has only the two base-game directories.
+g_cdRomSmackHeaders	ambiguous		Windows LoadAnimHeaders (0x598210) allocates the directory for the selected drive’s heroes3.vid. DC DeleteAnimHeaders frees AnimHeader and VideoHeader. The four-byte loader has no filename reference.
 g_greenBits	proven	GreenBits
-g_installedVideoEntryCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
+g_installedSmackCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_blueBits	proven	BlueBits
-g_discVideoEntryCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
+g_cdRomSmackHeaderCount	ambiguous		Windows LoadAnimHeaders (0x598210) reads the directory count for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_greenShift	proven	GreenShift
-g_videoPauseCount	no-compatible-dc-ref		Complete VideoPause 0x5977a0 increments 0x69fe44 and pauses the codecs on the first request. VideoResume 0x597850 resumes on the last release. Dreamcast VideoPause 0x14ac4c returns immediately.
 g_expansionVideoFile	no-native-counterpart		Windows LoadAnimHeaders (0x598210) returns the handle for h3ab_ahd.vid. DC has only the two base-game directories.
 g_installedVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for Video.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.
 g_discVideoFile	ambiguous		Windows LoadAnimHeaders (0x598210) returns the handle for the selected drive’s heroes3.vid. The four-byte DC LoadAnimHeaders and GetBinkFilePtr have no filename, handle or count references.

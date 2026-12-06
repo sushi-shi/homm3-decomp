@@ -2494,7 +2494,7 @@ void TCampaignBrief::MapTextStruct::play()
     }
 
     long videoEnd;
-    if (!SmackManager::g_playingSmack.m_smack2) {
+    if (!SmackManager::g_playingSmackState.m_smack2) {
         videoDone = true;
         videoEnd = GameTime::Get();
     }
@@ -2574,7 +2574,7 @@ void TCampaignBrief::MapTextStruct::play()
 
             if (gConfig.VideoSubtitles)
                 redraw = true;
-            if (!videoDone && !SmackManager::g_playingSmack.m_smack) {
+            if (!videoDone && !SmackManager::g_playingSmackState.m_smack) {
                 videoDone = true;
                 videoEnd = GameTime::Get();
             }

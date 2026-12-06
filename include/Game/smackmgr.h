@@ -39,7 +39,7 @@ struct SmackManagerStruct {
     unsigned long m_bufferFlags;  // +0x28 SMACKBUFFER555/565
 };
 SIZE(SmackManagerStruct, 0x2c);
-extern SmackManagerStruct g_playingSmack;
+extern SmackManagerStruct g_playingSmackState;
 // DC namespace globals; Windows VA mappings are documented at definitions.
 extern bool updateScreen;
 extern bool needsUpdate;
@@ -154,12 +154,12 @@ SIZE(VideoHeaderStruct, 0x2c);
 
 // EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
 // and OpenSmackerTrack also search the installed and expansion directories.
-DATA(0x0069fe2c) extern VideoHeaderStruct* g_discVideoHeaders;
-extern int g_discVideoEntryCount;
-extern VideoHeaderStruct* g_expansionVideoHeaders;
-extern VideoHeaderStruct* g_installedVideoHeaders;
-extern int g_expansionVideoEntryCount;
-extern int g_installedVideoEntryCount;
+DATA(0x0069fe2c) extern VideoHeaderStruct* g_cdRomSmackHeaders;
+extern int g_cdRomSmackHeaderCount;
+extern VideoHeaderStruct* g_armageddonSmackIndex;
+extern VideoHeaderStruct* g_installedSmackIndex;
+extern int g_armageddonSmackEntryCount;
+extern int g_installedSmackCount;
 // Spelt `void*` and not `HANDLE`: this header pulls in no windows.h of its
 // own and several of its sixteen consumers include it first. HANDLE is a
 // typedef of void* either side of winnt.h's STRICT switch, so the definitions
