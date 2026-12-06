@@ -10993,15 +10993,21 @@ bool type_random_map_generator::generate()
 // between legalAlignments and mainTowns (memset call) and never reads it;
 // the game's inline memset of it is dead and dropped. Mac 0x24eb04..0x24eb34
 // likewise clears five arrays (five bzero calls). Removing it as dead
-// lowered the editor to 97.10. Residual (editor 99.99): generatedHumanTowns
-// and the zone index swap frame slots (-0x24 and -0x14); declaring the count
-// with the arrays or the index ahead of the loop leaves them (or lowers);
-// a separate surplus count for the reverse pass (`int surplusHumanTowns =
-// generatedHumanTowns - m_humanPlayerCount;`) gives 99.07 (2026-12-06).
+// lowered the editor to 97.10. The zone loop and the player-record loop
+// share one counter: the editor then gives the zone index retail's -0x14
+// home and generatedHumanTowns -0x24 (99.99 -> 100; the game is byte-equal,
+// docs/vc6/regalloc.md "One counter for two loops"). Sharing it with the
+// description loop as well is equal; adding the artifact loop (99.95) or an
+// unsigned counter (99.93) is lower, as were a separate counter declared with
+// the arrays or ahead of the loop and a separate surplus count for the
+// reverse pass (`int surplusHumanTowns = generatedHumanTowns -
+// m_humanPlayerCount;`, 99.07). Game residual: at the computer-slot test
+// retail reloads the template zone before the zone; ours the reverse.
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 {
+    int index;
     writeLittleEndianValue<int>(outfile, getSerializedMapVersion());
 
     writeLittleEndianValue<char>(outfile, 1);
@@ -11115,8 +11121,8 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     memset(unusedPlayerFlags, 0, sizeof(unusedPlayerFlags));
     memset(mainTowns, 0, sizeof(mainTowns));
     int generatedHumanTowns = 0;
-    for (unsigned int zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
-        TRmgZone* zone = m_zones[zoneIndex];
+    for (index = 0; index < m_zones.size(); ++index) {
+        TRmgZone* zone = m_zones[index];
         TRmgTemplateZone* templateZone = zone->m_templateZone;
         int player = templateZone->m_playerIndex;
         if (player < 0)
@@ -11164,11 +11170,10 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     }
 #endif
 
-    for (int serializedPlayer = 0; serializedPlayer < RMG_PLAYER_COUNT;
-         ++serializedPlayer) {
-        writeValue<char>(outfile, canBeHuman[serializedPlayer]);
+    for (index = 0; index < RMG_PLAYER_COUNT; ++index) {
+        writeValue<char>(outfile, canBeHuman[index]);
 
-        writeValue<char>(outfile, canBeHuman[serializedPlayer] || canBeComputer[serializedPlayer]);
+        writeValue<char>(outfile, canBeHuman[index] || canBeComputer[index]);
 
         writeValue<char>(outfile, 0);
 
@@ -11177,18 +11182,18 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         }
 
         if (m_mapVersion >= 1) {
-            writeLittleEndianValue<unsigned short>(outfile, legalAlignments[serializedPlayer]);
+            writeLittleEndianValue<unsigned short>(outfile, legalAlignments[index]);
         } else {
-            writeValue<char>(outfile, legalAlignments[serializedPlayer]);
+            writeValue<char>(outfile, legalAlignments[index]);
         }
 
         writeValue<char>(outfile, 0);
 
-        if (!canBeHuman[serializedPlayer]
-            && !canBeComputer[serializedPlayer]) {
+        if (!canBeHuman[index]
+            && !canBeComputer[index]) {
             writeValue<char>(outfile, 0);
         } else {
-            if (canBeHuman[serializedPlayer])
+            if (canBeHuman[index])
                 ++m_humanPlayerCount;
             else
                 ++m_computerPlayerCount;
@@ -11200,9 +11205,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
                 writeValue<char>(outfile, -1);
             }
 
-            writeValue<char>(outfile, mainTowns[serializedPlayer].m_x);
-            writeValue<char>(outfile, mainTowns[serializedPlayer].m_y);
-            writeValue<char>(outfile, mainTowns[serializedPlayer].m_z);
+            writeValue<char>(outfile, mainTowns[index].m_x);
+            writeValue<char>(outfile, mainTowns[index].m_y);
+            writeValue<char>(outfile, mainTowns[index].m_z);
         }
 
         writeValue<char>(outfile, 0);
