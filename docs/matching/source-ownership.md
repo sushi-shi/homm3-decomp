@@ -8,8 +8,9 @@ Their procedure lines are not treated as written source bodies. An explicit
 Windows definition replacing such a member remains a fatal `GENERATED` case
 until implicit generation is restored or the exact Windows-specific definition
 is reviewed in `win_only.tsv`. The CodeView compiland identifies a place
-where that definition was emitted. For header and inline functions, neither
-Dreamcast object offsets nor retained Windows RVAs replace source line order.
+where that definition was emitted. For header and inline functions,
+Dreamcast object offsets never decide source order; retained Windows RVAs
+decide it only within one retail emission run (below).
 
 The source-ownership audit uses libclang only to enumerate active definitions,
 physical source locations, qualified names and signatures. It includes methods
@@ -115,6 +116,22 @@ source-order stream: the older DC build can order retained functions differently
 Header bodies, explicit inlines and helpers without a retail claim follow
 CodeView line order. The VA gate obtains inline definitions from the AST, so a source-local
 class body also follows source order independently of its COMDAT address.
+
+Windows retail decides first where it can. VC6 emits the out-of-line
+copies of header and inline bodies that one source function needs right
+behind that function, in definition order
+([emission order](../vc6/emission-order.md#inline-bodies-of-one-function-come-out-in-definition-order)).
+So two retained bodies of one source (`definition_owner`) whose retail
+addresses stand in one run, with no other function of the admitted universe
+(`config/retail/functions.tsv`) between them, must be defined in their
+retail order: `ORDER ... (retail 0x...) follows ... in one retail emission
+run`. Such a pair takes no Dreamcast line check, so a body may stand where
+retail puts it against Dreamcast's lines. Every other pair of header bodies,
+including bodies retail never emitted out of line and bodies emitted behind
+different source functions, keeps the CodeView line check. A body that is
+defined first but needed only by a later one of its run comes out behind it;
+such a pair is a reviewed `order_placements.tsv` row naming the body that
+needs it.
 Header definitions retain their CodeView owner and source order; a
 VA annotation belongs on the canonical header body, even when its retained
 out-of-line copy was emitted by another translation unit. An unannotated

@@ -1453,9 +1453,55 @@ def read_order_placements(root: Path):
                        ('file', 'function', 'signature', 'preceding_function', 'dc_file'))
 
 
+def emits_at_flush(definition: Definition) -> bool:
+    """A retained header or explicit-inline body: VC6 emits its copy behind
+    the first source function that needs one, not at its definition."""
+    return definition.va is not None and not definition.additional_instances \
+        and (not _is_source(definition.file) or definition.inline)
+
+
+def retail_emission_runs(definitions: list[Definition], retail_functions=None) -> dict[int, int]:
+    """Number each retained header/inline body's retail address by its run.
+
+    VC6 emits the out-of-line copies one source function needs right behind
+    it, each time the earliest-defined pending body (a body needed by one
+    already emitted joins the pending set), so the bodies of one run stand
+    in definition order unless one needed another (docs/vc6/emission-order.md,
+    "Inline bodies of one function come out in definition order"). A run is a
+    stretch of retail addresses that holds only such bodies; any other
+    function between them, ordinary source, compiler-generated or not yet
+    claimed, ends it. `retail_functions` is the admitted function universe
+    (image VAs); without it only the claimed definitions separate runs.
+    """
+    inline = {d.va for d in definitions if emits_at_flush(d)}
+    starts = {d.va for d in definitions if d.va is not None}
+    if retail_functions is not None:
+        starts |= set(retail_functions)
+    runs, run, previous = {}, 0, False
+    for va in sorted(starts):
+        current = va in inline
+        if current:
+            if not previous:
+                run += 1
+            runs[va] = run
+        previous = current
+    return runs
+
+
+def retail_function_starts(root: Path, project) -> list[int] | None:
+    """The admitted retail function universe as image VAs; None for a tree
+    without one, where only claimed definitions separate emission runs."""
+    from homm3.retail_labels import censuses
+    path = Path(root) / _image_path('config/retail/functions.tsv')
+    if not path.exists():
+        return None
+    base = project.specification["inputs"]["retail"]["image_base"]
+    return [row['rva'] + base for row in censuses.functions(path)]
+
+
 def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             win_only: dict, *, owner_placements=None, order_placements=None,
-            symbols=None, matched_out=None,
+            symbols=None, matched_out=None, retail_functions=None,
             strict_names: bool = False) -> tuple[list[str], dict]:
     owner_placements = owner_placements or {}
     used_placements = set()
@@ -1804,6 +1850,36 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
         errors.append(f'FILTER stale win_only.tsv/win_only_modules.tsv entry {key}')
     for key in owner_placements.keys() - used_placements:
         errors.append(f'FILTER stale owner_placements.tsv entry {key}')
+
+    def reviewed_order(d, prior_name, file):
+        order_key = (d.file, d.name, d.signature, prior_name, file)
+        if order_key in order_placements:
+            used_order_placements.add(order_key)
+            counts['reviewed_order_placement'] += 1
+            return True
+        return False
+
+    # Header bodies and explicit inlines: retail decides the order of two
+    # bodies of one source that stand in one emission run of one object
+    # (Windows retail is the target); Dreamcast's lines decide where retail
+    # says nothing, that is for bodies retail never emitted out of line or
+    # emitted behind different source functions.
+    runs = retail_emission_runs(definitions, retail_functions)
+    latest = {}
+    dc_files = {id(m): f for m, f, _ in matches}
+    for d in definitions:
+        run = runs.get(d.va) if emits_at_flush(d) else None
+        if run is None:
+            continue
+        key = (definition_owner(d), run)
+        prior = latest.get(key)
+        if prior and d.va < prior.va:
+            if not reviewed_order(d, prior.name, dc_files.get(id(d), Path(d.file).name)):
+                errors.append(f'ORDER {d.file}:{d.line} {d.name} (retail {d.va:#x}) follows '
+                              f'{prior.name} (retail {prior.va:#x}) in one retail emission run')
+                counts['order'] += 1
+        else:
+            latest[key] = d
     previous = {}
     for d, file, dc_line in matches:
         # Ordinary retained .cpp bodies follow retail RVA order, checked by
@@ -1815,12 +1891,10 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             continue
         key = (definition_owner(d), file)
         prior = previous.get(key)
-        if prior and dc_line < prior[1]:
-            order_key = (d.file, d.name, d.signature, prior[0].name, file)
-            if order_key in order_placements:
-                used_order_placements.add(order_key)
-                counts['reviewed_order_placement'] += 1
-            else:
+        decided = (prior and emits_at_flush(d) and emits_at_flush(prior[0])
+                   and runs.get(d.va) is not None and runs.get(d.va) == runs.get(prior[0].va))
+        if prior and dc_line < prior[1] and not decided:
+            if not reviewed_order(d, prior[0].name, file):
                 errors.append(f'ORDER {d.file}:{d.line} {d.name} (DC {dc_line}) follows {prior[0].name} (DC {prior[1]})')
                 counts['order'] += 1
         previous[key] = (d, dc_line)
@@ -1881,6 +1955,7 @@ def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, or
                                  dc_only, win_only,
                                  owner_placements=owner_placements,
                                  order_placements=order_placements,
+                                 retail_functions=retail_function_starts(root, project),
                                  symbols=inputs.dreamcast_symbols(project)
                                  if any(d.inline_origin for d in definitions) else None)
     errors.extend(violations)

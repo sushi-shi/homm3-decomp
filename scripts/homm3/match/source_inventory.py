@@ -39,13 +39,14 @@ def module_name(value):
 
 
 def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
-              order_placements=None, symbols=None):
+              order_placements=None, symbols=None, retail_functions=None):
     """Return evidence rows and hard errors; never infer an exemption from absence."""
     matches = []
     errors, _ = ownership.compare(definitions, origins, dc_only, win_only,
                                   owner_placements=owner_placements,
                                   order_placements=order_placements,
-                                  symbols=symbols, matched_out=matches, strict_names=True)
+                                  symbols=symbols, matched_out=matches, strict_names=True,
+                                  retail_functions=retail_functions)
     paired = defaultdict(list)
     matched_definitions = set()
     definitions_by_name = defaultdict(list)
@@ -190,6 +191,7 @@ def audit(root=common.HOMM3_DIR, *, modules=(), jobs=None, fresh=False, origins=
     rows, failures = reconcile(definitions, origins, dc_only, win_only,
                               owner_placements=owner_placements,
                               order_placements=order_placements,
+                              retail_functions=ownership.retail_function_starts(root, project),
                               symbols=symbols if any(d.inline_origin for d in definitions) else None)
     errors.extend(failures)
     from homm3.match import dc_addresses

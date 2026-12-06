@@ -253,6 +253,36 @@ implicit destructor lost the EH state retail keeps around its first member
 missing from a compiler-generated destructor is a reason to check where
 its members' classes are emitted.
 
+## Inline bodies of one function come out in definition order
+
+The out-of-line copies one source function needs are emitted right behind
+it, each time the **earliest-defined pending body**. A body needed only by
+one already emitted in that run joins the pending set at that point.
+Measured 2026-12-06 on scratch sources compiled with `kb`'s flags (lane
+HC), with the copies forced by taking addresses:
+
+| Source (definition order) | `caller` takes | Emitted behind `caller` |
+| --- | --- | --- |
+| `A`, `S::g` (in class), `B`, `S::f` (behind the class), `C` | `C`, `B`, `S::f`, `A`, `S::g` | `A`, `S::g`, `B`, `S::f`, `C` |
+| `D`, `E`, `A` (takes `&D`), `F` | `A`, `F` | `A`, `D`, `F` (`E`, taken by a later function, behind that one) |
+| `A` (takes `&D`), `F`, `D` | `A`, `F` | `A`, `F`, `D` |
+
+So the bodies of one run stand in the order the compiler read their
+definitions: an in-class body at its class, a body defined behind the class
+at that later place. Moving a body out of its class changes a run only
+against bodies defined between the class and the new place. A body defined
+first can still come later in a run when only that later body, or one
+emitted after it, needs it. Retail's campaignbrief run is an example:
+`NewSMapHeader::NewSMapHeader` (0x45a7a0), then
+`CMapHeaderData::TPlayerSlotAttributes::TPlayerSlotAttributes` (0x45a950),
+which `CMapHeaderData`'s implicit constructor needs.
+
+The source-ownership gate uses this for header and inline bodies. Two
+retained bodies of one source whose retail copies stand in one run, with no
+other retail function between them, must be defined in their retail order.
+Dreamcast's lines decide only the pairs retail does not
+([source ownership](../matching/source-ownership.md)).
+
 ## Known difference
 
 The build's objects are compiled this way; the other tools that run CL
