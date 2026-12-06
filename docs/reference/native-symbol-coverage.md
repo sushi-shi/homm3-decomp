@@ -426,8 +426,8 @@ raw report (`--no-suppressions`, 590 reviewed rows in
 | record kind | count | agreeing | disagreeing | unchecked | checked by |
 |---|---:|---|---|---|---|
 | procedures (`S_GPROC32`/`S_LPROC32`) | 9,684 | 4,346 of 4,705 game procedures claimed | - | 359 unclaimed | source-inventory, native_census |
-| parameters (`S_REGREL32` before `S_ENDARG`, `LF_ARGLIST`) | 19,174 | 4,884 parameter and 2,738 return types checked | 1,260 type findings (all kinds); 189 signatures recorded in parameter-differences.tsv (2026-12-06) | functions with Clang errors (1,013), header bodies without one profile (535) | `dreamcast audit`, `native-types` |
-| locals (`S_REGREL32` after `S_ENDARG`) | 5,333 | 3,287 of 3,972 in 2,628 audited functions matched by name (lane DL); 2,175 local types checked | 685 Dreamcast-only names; 6,132 of our locals and temporaries have no record | lifetimes | `dreamcast diff-locals`, audit, `native-types` |
+| parameters (`S_REGREL32` before `S_ENDARG`, `LF_ARGLIST`) | 19,174 | 6,935 parameter and 3,701 return types checked (lane DC2; raw audit, 3,351 of 4,354 functions without a coverage gap) | 1,509 type findings (all kinds; 1,338 before the newly parsed functions, whose new findings are mostly lowered-`bool` `unsigned char` records); 189 signatures recorded in parameter-differences.tsv (2026-12-06) | no Clang-error or profile gap left; 102 inventory, 43 partial-name gaps; 177 bodyless procedures | `dreamcast audit`, `native-types` |
+| locals (`S_REGREL32` after `S_ENDARG`) | 5,333 | 3,496 of 4,030 in 2,720 analysed functions matched by name (lanes DL, DC2); 3,474 local types checked | 534 Dreamcast-only names (313 our type differs, 137 same-type candidates, 84 no unmatched local of ours); 6,092 of our locals and temporaries have no record | lifetimes; 121 compiler-generated bodies (implicit destructors) | `dreamcast diff-locals`, audit, `native-types` |
 | shared frame slots | 109 slots in 87 procedures | - | - | all | manual (`show`) |
 | lexical scopes (`S_BLOCK32`) | 53,470 in 3,841 procedures | - | - | all: AGENTS.md rules out an automated scope comparator | manual (`asm --blocks` scope-depth) |
 | helper calls (line rows of named callees) | 11,942 helper groups, 33,219 order pairs | | 1,663 helper, 140 order findings | | audit |
@@ -472,6 +472,35 @@ not clear from type, order or name; 243 have no unmatched local of that type
 (our code differs in type or uses a temporary); 72 sit in functions where we
 have no unmatched local at all. The 213 functions Clang cannot read are not
 analysed.
+
+Lane DC2 (2026-12-06) made the Clang side read every game unit. The
+compiler profile passed `-fms-compatibility-version=1200`, which Clang
+reads as major version 1200 (`_MSC_VER` came out as a wrapped 34100): the
+VC6 header arms vanished and the modern overload ranking made `min`/`max`
+of two longs ambiguous, so 23 game TUs failed (1,073 audited functions
+incomplete, 20 bodies rejected outright). `12.00` fixes that; a patched
+analysis mirror of Bink's `Rad.h` (`lock inc dword ptr`) clears the 13
+units that include `bink.h`, and header bodies (606 functions with no
+profile of their own) now parse through an including unit, preferring the
+one named like the Dreamcast module, then the header's own tree. Only
+rmg, rmg_terrain (VC6 for-scope, temporaries bound to non-const
+references) and victor_jpeg still fail; none has a Dreamcast body. The IR
+name oracle reads the 23 units too, with identical names where it read
+before. Locals: renames to the Dreamcast spelling resolve 159 more names (693 -> 534
+Dreamcast-only), paired by scope, SH4 first store and role, including
+repeated names (`msg` x3, `pos`, `iDelayTil`, `FRAME_PERIOD`), the map
+readers' `x`/`int_buffer`/`ListSize` and the per-target/total split in
+`army::range_attack`; ten locals also took the Dreamcast integer type
+(`int x` loop indices, `long` saved values), and six newly audited facts
+(const, pointee, widths) were applied. Every touched function keeps its
+MAX.
+Kept back: locals whose rename would shadow a variable their block reads
+(`make_gift`'s `resource`), `or`/`og` (alternative operator tokens), the
+Complete-only SPACE arm of ProcessKeyPress, and pairings that need moved
+declarations (SummonElemental's `col`/`hex`, VWDrawShroud's
+`bCloudFlip`). Most remaining type differences are Complete rewrites
+(`char[N]` buffers that became `std::string`, `short` costs that became
+`int`) or values Complete computes inline.
 
 `homm3 native-types` (2026-12-05) applies the types these records give:
 integer 254, const 73, indirection 190, pointee 310, record 14 and category
