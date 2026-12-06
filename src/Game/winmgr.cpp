@@ -727,17 +727,17 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
 
             for (int frame = 0; frame < 8; frame++) {
                 unsigned long next_frame_time = GameTime::Get() + iFadeTime;
-                const int alpha = (frame << 16) / 8;
+                const int factor = (frame << 16) / 8;
 
                 const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
                 unsigned short* dst = screenBitmap->GetMap(startX, startY);
                 const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
 
-                for (int row = 0; row < height; row++) {
+                for (int y = 0; y < height; y++) {
                     unsigned short* d = dst;
                     const unsigned short* s = src;
                     const unsigned short* od = odst;
-                    for (int col = 0; col < width; col++) {
+                    for (int x = 0; x < width; x++) {
                         int fromRed = *od & Bitmap16Bit::red_mask;
                         int toRed = *s & Bitmap16Bit::red_mask;
                         int fromGreen = *od & Bitmap16Bit::green_mask;
@@ -745,11 +745,11 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                         int fromBlue = *od & Bitmap16Bit::blue_mask;
                         int toBlue = *s & Bitmap16Bit::blue_mask;
                         const int outRed =
-                            ((toRed - fromRed) * alpha >> 16) + fromRed;
+                            ((toRed - fromRed) * factor >> 16) + fromRed;
                         const int outGreen =
-                            ((toGreen - fromGreen) * alpha >> 16) + fromGreen;
+                            ((toGreen - fromGreen) * factor >> 16) + fromGreen;
                         const int outBlue =
-                            ((toBlue - fromBlue) * alpha >> 16) + fromBlue;
+                            ((toBlue - fromBlue) * factor >> 16) + fromBlue;
                         *d = static_cast<unsigned short>(
                             (outRed & Bitmap16Bit::red_mask)
                             | (outGreen & Bitmap16Bit::green_mask)

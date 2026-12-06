@@ -340,13 +340,13 @@ bool VictoryConditionStruct::CheckForDefeatedMonsterWin(
     const hero* thisHero, const type_point monster_loc)
 {
     if (Type == eVCDefeatAllMonsters) {
-        type_point pos;
-        for (pos.z = 0; pos.z < gpGame->GetNumMapLevels(); ++pos.z) {
-            for (pos.y = 0; pos.y < MAP_HEIGHT; ++pos.y) {
-                for (pos.x = 0; pos.x < MAP_WIDTH; ++pos.x) {
-                    NewmapCell* cell = gpGame->get_cell(pos);
+        type_point vc_monster_loc;
+        for (vc_monster_loc.z = 0; vc_monster_loc.z < gpGame->GetNumMapLevels(); ++vc_monster_loc.z) {
+            for (vc_monster_loc.y = 0; vc_monster_loc.y < MAP_HEIGHT; ++vc_monster_loc.y) {
+                for (vc_monster_loc.x = 0; vc_monster_loc.x < MAP_WIDTH; ++vc_monster_loc.x) {
+                    NewmapCell* cell = gpGame->get_cell(vc_monster_loc);
                     if (cell->is_trigger && cell->type == MONSTER) {
-                        if (!(pos == monster_loc))
+                        if (!(vc_monster_loc == monster_loc))
                             return false;
                     }
                 }
@@ -358,8 +358,8 @@ bool VictoryConditionStruct::CheckForDefeatedMonsterWin(
     if (Type == eVCDefeatMonster
         && gpCurPlayer
         && !gpGame->playerDead[giCurPlayer]) {
-        type_point pos(MonsterX, MonsterY, MonsterZ);
-        if (monster_loc == pos) {
+        type_point vc_monster_loc(MonsterX, MonsterY, MonsterZ);
+        if (monster_loc == vc_monster_loc) {
             playerWinner = thisHero->playerOwner;
             GameWon = 1;
             return true;
@@ -645,8 +645,8 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
     if (Type != eLCLoseTown)
         return false;
 
-    type_point target(TownX, TownY, TownZ);
-    if (target == lost_town->get_location()) {
+    type_point lc_townloc(TownX, TownY, TownZ);
+    if (lc_townloc == lost_town->get_location()) {
         recordLoss(static_cast<signed char>(old_owner));
         return GameLost;
     }

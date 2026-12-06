@@ -1395,23 +1395,23 @@ void CAnimatedDlg::CalcSpriteDimensions(
 
     int numFrames = pSprite->GetNumFrames(m_seq);
     CSpriteFrame* firstFrame = pSprite->GetFrame(m_seq, 0);
-    int baseX = firstFrame->GetCroppedX();
-    int baseY = firstFrame->GetCroppedY();
+    int s0x = firstFrame->GetCroppedX();
+    int s0y = firstFrame->GetCroppedY();
 
     for (int i = 0; i < numFrames; ++i) {
         CSpriteFrame* frame = pSprite->GetFrame(m_seq, i);
         int frameHeight = frame->GetCroppedHeight();
-        int frameWidth = frame->GetCroppedWidth();
-        int frameX = frame->GetCroppedX() - baseX;
-        int frameY = frame->GetCroppedY() - baseY;
-        if (frameX < minX)
-            minX = frameX;
-        if (frameY < minY)
-            minY = frameY;
-        if (frameX + frameWidth > spanWidth)
-            spanWidth = frameX + frameWidth;
-        if (frameY + frameHeight > spanHeight)
-            spanHeight = frameY + frameHeight;
+        int sw = frame->GetCroppedWidth();
+        int sx = frame->GetCroppedX() - s0x;
+        int sy = frame->GetCroppedY() - s0y;
+        if (sx < minX)
+            minX = sx;
+        if (sy < minY)
+            minY = sy;
+        if (sx + sw > spanWidth)
+            spanWidth = sx + sw;
+        if (sy + frameHeight > spanHeight)
+            spanHeight = sy + frameHeight;
     }
 
     maxWidth = spanWidth - minX;

@@ -5993,7 +5993,7 @@ MAC_ADDRESS(0x1d3224, 0x380)  // order-map(~TBuyBuildWindow 0x5d5b70 .. BuyBuild
 DC_LOC(7272, 77)
 void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int building)
 {
-    int count = 0;
+    int iPreReqCount = 0;
     __int64 mask = gHierarchyMask[currentTown->townType][building];
 
     if (gpGame->is_tutorial && building == DWELLING_2_ID && currentTown->townType == TOWN_CASTLE)
@@ -6012,7 +6012,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
     font* this_font = m_rolloverText->Font;
     for (int j = 0; j < MAX_BUILDING_TYPE; ++j) {
         if ((bitNumber[j] & mask) != 0) {
-            if (count == 0) {
+            if (iPreReqCount == 0) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_REQUIRES]);
                 strcat(gText, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"));
                 lineStart = gText;
@@ -6024,7 +6024,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
                 }
                 strcat(gText, DATA_COMPGEN(0x0068c3d0, doubleSpaceText, "  "));
             }
-            ++count;
+            ++iPreReqCount;
             namePos = lineStart + strlen(lineStart);
             strcat(gText, GetBuildingName(currentTown->townType, j));
             if (this_font->get_string_width(lineStart) > m_rolloverText->width) {
@@ -6052,7 +6052,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
         return;
     }
 
-    if (count != 0)
+    if (iPreReqCount != 0)
         m_rolloverText->SetText(gText);
     else
         m_rolloverText->SetText((*GameText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
@@ -6766,12 +6766,12 @@ int TTavernWindow::WindowHandler(message& msg)
 
                     g_tavernHero = gpGame->GetHero(recruitId);
                     const hero* currentHero = g_tavernHero;
-                    int artifacts = g_tavernHero->get_number_in_backpack(false)
+                    int numArts = g_tavernHero->get_number_in_backpack(false)
                                   + currentHero->get_equipped_artifacts(false);
                     sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
                             g_tavernHero->name, g_tavernHero->Level,
-                            g_tavernHero->getClassName(), artifacts);
-                    if (artifacts == 1) {
+                            g_tavernHero->getClassName(), numArts);
+                    if (numArts == 1) {
                         int end = strlen(gText);
                         gText[end - 2] = '.';
                         gText[end - 1] = 0;

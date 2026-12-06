@@ -4188,12 +4188,12 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
         file.close();
     }
 #else
-    HANDLE fileHandle = CreateFileA(
+    HANDLE hFile = CreateFileA(
         filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
-    if (fileHandle != INVALID_HANDLE_VALUE) {
-        GetFileTime(fileHandle, NULL, NULL, &header->m_fileTime);
-        CloseHandle(fileHandle);
+    if (hFile != INVALID_HANDLE_VALUE) {
+        GetFileTime(hFile, NULL, NULL, &header->m_fileTime);
+        CloseHandle(hFile);
     }
 #endif
     if (dir[0])
@@ -6324,9 +6324,9 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 OnWidgetDeselect(&msg, &bExitFlag, false);
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             DATA(0x00683470) static int lastIMHoverID = -1;
-            int id = findWidget(msg.mouseX, msg.mouseY);
-            if (id != lastIMHoverID) {
-                if (id >= HERO_POSITION_1_ID && id <= HERO_POSITION_8_ID) {
+            int iHoverID = findWidget(msg.mouseX, msg.mouseY);
+            if (iHoverID != lastIMHoverID) {
+                if (iHoverID >= HERO_POSITION_1_ID && iHoverID <= HERO_POSITION_8_ID) {
                     if (lastIMHoverID != -1) {
                         widget* previous = GetWidget(lastIMHoverID);
                         previous->send_message(
@@ -6335,12 +6335,12 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                             lastIMHoverID - HERO_POSITION_1_ID, true, -1);
                     }
                     if (IsHost()) {
-                        widget* hovered = GetWidget(id);
+                        widget* hovered = GetWidget(iHoverID);
                         hovered->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
-                        DrawHeroAdvancedOption(id - HERO_POSITION_1_ID, true, -1);
+                        DrawHeroAdvancedOption(iHoverID - HERO_POSITION_1_ID, true, -1);
                     }
-                    lastIMHoverID = id;
+                    lastIMHoverID = iHoverID;
                 } else if (lastIMHoverID != -1) {
                     widget* previous = GetWidget(lastIMHoverID);
                     previous->send_message(
@@ -7937,7 +7937,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
         // The player-recipient overload with toWho=0 (Mac uses the DPID
         // overload).
-        int returnValue = mapHeaderMsg.send(0, false, true);
+        int iReturn = mapHeaderMsg.send(0, false, true);
         if (!SendPlayerPositions(0))
             return false;
         g_playerTurn = giCurPlayer;
@@ -8376,9 +8376,9 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         }
-        int bonus = gpGame->sSetup.startingBonus[playerPos];
+        int agr = gpGame->sSetup.startingBonus[playerPos];
         int sprite;
-        switch (bonus) {
+        switch (agr) {
         case NEW_MAP_BONUS_ARTIFACT:
             sprite = 9;
             break;
@@ -8395,12 +8395,12 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         Resource->Draw(0, sprite, 0, 0, Resource->GetWidth(),
                          Resource->GetHeight(),
                          gpWindowManager->screenBitmap, 328, position * 50 + 130, false, true);
-        if (bonus == NEW_MAP_BONUS_RANDOM)
+        if (agr == NEW_MAP_BONUS_RANDOM)
             tinyFont->DrawBoundedString(GameText->GetText(GENERAL_TEXT_RANDOM_HERO),
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         else
-            tinyFont->DrawBoundedString(AGRText[bonus],
+            tinyFont->DrawBoundedString(AGRText[agr],
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
     } else {
@@ -8484,39 +8484,39 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         }
         left = GetWidget(playerPos + 247);
         rite = GetWidget(playerPos + 255);
-        int bonus = pPlayer->m_startBonusIndex;
-        int frame;
-        switch (bonus) {
+        int agr = pPlayer->m_startBonusIndex;
+        int sprite;
+        switch (agr) {
         case NEW_MAP_BONUS_ARTIFACT:
-            frame = 9;
+            sprite = 9;
             break;
         case NEW_MAP_BONUS_GOLD:
-            frame = 8;
+            sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
             if (townType == TOWN_CONFLUX)
-                frame = 3;
+                sprite = 3;
             else if (townType != -1)
-                frame = townType;
+                sprite = townType;
             else {
                 pPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
-                bonus = NEW_MAP_BONUS_RANDOM;
-                frame = 10;
+                agr = NEW_MAP_BONUS_RANDOM;
+                sprite = 10;
             }
             break;
         case NEW_MAP_BONUS_RANDOM:
-            frame = 10;
+            sprite = 10;
             break;
         }
-        if (bonus == NEW_MAP_BONUS_RANDOM)
+        if (agr == NEW_MAP_BONUS_RANDOM)
             tinyFont->DrawBoundedString(GameText->GetText(GENERAL_TEXT_RANDOM_HERO),
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         else
-            tinyFont->DrawBoundedString(AGRText[bonus],
+            tinyFont->DrawBoundedString(AGRText[agr],
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-        Resource->Draw(0, frame, 0, 0, Resource->GetWidth(),
+        Resource->Draw(0, sprite, 0, 0, Resource->GetWidth(),
             Resource->GetHeight(), gpWindowManager->screenBitmap, 328,
             position * 50 + 130, false, true);
         unsigned char hasTown = 1;
@@ -8844,15 +8844,15 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
     if (m_commonGameContext != 0)
         return;
 
-    for (int pos = 0; pos < kNumPlayers; pos++) {
-        if (gpGame->sSetup.playerPos[pos] >= 0) {
-            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+    for (int i = 0; i < kNumPlayers; i++) {
+        if (gpGame->sSetup.playerPos[i] >= 0) {
+            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
             if (!player)
-                player = netPlayerHandler.GetCompPlayerInPos(pos);
-            if (player && GetDisplayTown(pos) == TOWN_CONFLUX) {
+                player = netPlayerHandler.GetCompPlayerInPos(i);
+            if (player && GetDisplayTown(i) == TOWN_CONFLUX) {
                 player->m_townIndex = eTownNeutral;
                 // Mac 0:0x1863d8 passes the stored town, not a literal.
-                UpdateTown(pos, H3_ENUM_DECODE(TTownType, player->m_townIndex), false);
+                UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townIndex), false);
             }
         }
     }

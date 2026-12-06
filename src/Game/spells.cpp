@@ -4458,11 +4458,11 @@ void combatManager::Earthquake(int level)
     if (!IsQuickCombat()) {
         gpMouseManager->HidePointer();
         SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
-        const int shakeDelay = static_cast<int>(
+        const int FRAME_PERIOD = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
-                unsigned long iDelayTil = GameTime::Get() + shakeDelay;
+                unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->screenBitmap,
@@ -4504,12 +4504,12 @@ void combatManager::Earthquake(int level)
 
     if (drawn != 0
         && !IsQuickCombat()) {
-        const int frameDelay = static_cast<int>(
+        const int FRAME_PERIOD = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launch_sample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
-            unsigned long iDelayTil = GameTime::Get() + frameDelay;
+            unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
             DrawFrame(false, false, true, 0, false, false);
             for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
