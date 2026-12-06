@@ -58,8 +58,11 @@ const char* gAbbSecondarySkillLevels[3];
 DATA(0x006a5d5c)
 const TTextResource* GameText;
 
+// Thirty-six slots: InitializeTownText fills 35 (Dreamcast's array holds
+// 35), but retail's .bss gives it 0x90 bytes before AGRText, and no
+// image reference shows another object in the last four.
 DATA(0x006a5d84)
-const char* cTownCommand[35];
+const char* cTownCommand[36];
 
 DATA(0x006a5e20)
 const char* gMineEventText[8];
@@ -90,16 +93,20 @@ TTextResource* mine_event_text;
 DATA(0x006a6040)
 const TSpreadsheetResource* SpecialBuildingText;
 
-// Retail's writer (0x5b9647) and reader (0x4cad13) share this table,
-// with sixteen pointers per faction. Keep its sole definition here.
-DATA(0x006a6048)
-const char* gTownNames[kNumTownTypes][16];
-
 DATA(0x006a6288)
 const TSpreadsheetResource* DwellingText;
 
+// Retail's writer (0x5b9647) and reader (0x4cad13) share this table,
+// with sixteen pointers per faction. Keep its sole definition here. Its
+// first declaration follows DwellingText's: retail's .bss (and
+// Dreamcast's) holds it ahead of DwellingText in their shared bucket, so
+// it was entered later; text.h does not declare it.
+DATA(0x006a6048)
+const char* gTownNames[kNumTownTypes][16];
+
+// Name fits retail's .bss order; no native spelling.
 DATA(0x006a628c)
-TTextResource* g_tentColorText;
+TTextResource* g_keymasterTentColorTable;
 
 DATA(0x006a6290)
 const TTextResource* TownText;
@@ -312,9 +319,10 @@ const char* cRumourTerrainDescriptions[10];
 // TYPE, consumed as a message: that is the moat attacker line per faction,
 // and no border-guard consumer reads the array at all. Name is still an
 // invention (cmbtmgr.h declares the same datum under it), but it is the
-// role the retail bytes prove.
+// role the retail bytes prove. Name fits retail's .bss order; no native
+// spelling.
 DATA(0x006a5d60)
-const char* g_moatDamageMessages[kNumTownTypes];
+const char* g_moatAttackMessages[kNumTownTypes];
 
 DATA(0x006a5e14)
 const char* AGRText[3];
@@ -819,12 +827,12 @@ VA(0x005b9880, 0x30)
 MAC_ADDRESS(0x1ae660, 0xa0)
 bool initializeTentColorText()
 {
-    g_tentColorText = ResourceManager::GetText(
+    g_keymasterTentColorTable = ResourceManager::GetText(
         DATA_COMPGEN(0x00688774, tentColorTextName, "TentColr.txt"));
-    if (!g_tentColorText)
+    if (!g_keymasterTentColorTable)
         return false;
     for (int i = 0; i < 8; i++)
-        gBorderGuardColors[i] = g_tentColorText->GetText(i);
+        gBorderGuardColors[i] = g_keymasterTentColorTable->GetText(i);
     return true;
 }
 
@@ -1170,6 +1178,6 @@ bool InitializeArrayText()
         gTownSizeNames[j] = ArrayText->GetText(i);
     i++;
     for (j = 0; j < kNumTownTypes; j++, i++)
-        g_moatDamageMessages[j] = ArrayText->GetText(i);
+        g_moatAttackMessages[j] = ArrayText->GetText(i);
     return true;
 }

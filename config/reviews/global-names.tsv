@@ -673,7 +673,7 @@ g_directions	proven	?cDirections@@3PAPBDA
 g_campaignDialog	proven	cCampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
 g_rumourTerrainDescriptions	proven	?cRumourTerrainDescriptions@@3PAPBDA
 g_generalText	proven	?GameText@@3PBVTTextResource@@B
-g_moatDamageMessages	no-compatible-dc-ref		Complete 0x6a5d60 (const char *[9]) is referenced by 0x469e50 combatManager::applyMoatDamage, 0x5b9750 InitializeTownText. Complete loads one moat-damage message per faction from ArrayText. No matching named data reference in InitializeTownText (DC 0x16196c). The separate eight-color table is gBorderGuardColors.
+g_moatAttackMessages	no-compatible-dc-ref		Complete 0x6a5d60 (const char *[9]) is referenced by 0x469e50 combatManager::applyMoatDamage, 0x5b9750 InitializeTownText. Complete loads one moat-damage message per faction from ArrayText. No matching named data reference in InitializeTownText (DC 0x16196c). The separate eight-color table is gBorderGuardColors.
 g_townCommand	proven	?cTownCommand@@3PAPBDA
 g_tavernInfo	proven	?cTavernInfo@@3PAPBDA
 g_campaignDialogResource	proven	CampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
@@ -682,7 +682,7 @@ g_mineEventTextResource	proven	?mine_event_text@@3PBVTTextResource@@B
 g_specialBuildingText	no-compatible-dc-ref	
 g_arrayText	no-compatible-dc-ref	
 g_dwellingText	no-compatible-dc-ref	
-g_tentColorText	no-native-counterpart		Complete 0x6a628c (TTextResource *) is referenced by 0x5b9880 initializeTentColorText. Windows loads TentColr.txt into this resource pointer and copies eight strings to gBorderGuardColors; the named DC gBorderGuardColors is the destination string array. No paired DC reader identifies this object.
+g_keymasterTentColorTable	no-native-counterpart		Complete 0x6a628c (TTextResource *) is referenced by 0x5b9880 initializeTentColorText. Windows loads TentColr.txt into this resource pointer and copies eight strings to gBorderGuardColors; the named DC gBorderGuardColors is the destination string array. No paired DC reader identifies this object.
 g_townText	no-compatible-dc-ref	
 g_neutralBuildingText	no-compatible-dc-ref	
 g_primaryStatNames	no-compatible-dc-ref	

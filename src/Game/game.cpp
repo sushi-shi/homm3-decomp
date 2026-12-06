@@ -8525,8 +8525,12 @@ void game::SetupTowns()
 // Retail's vector-constructor iterator at 0x4ca9e0 proves nine 24-byte
 // TPickRandomTownName objects and its element wrapper proves [0, 15].
 DATA(0x006971a0)
-// Previous project spelling: gRandomTownNames.
-static TPickRandomTownName g_randomTownNames[kNumTownTypes];
+// Previous project spelling: gRandomTownNames. Name fits retail's .bss
+// order; no native spelling.
+static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
+
+// text.cpp's town-name table (InitializeTownNameText fills it).
+extern const char* gTownNames[kNumTownTypes][16];
 
 // Inlined in ProcessOnMapTowns; Mac retains it.
 DC_ADDRESS(0x0b6944, 0x72)
@@ -8534,10 +8538,10 @@ MAC_ADDRESS(0x0e1f18, 0x80)
 DC_LOC(9803, 16)
 const char* GetRandomTownName(int townType)
 {
-    int guess = g_randomTownNames[townType].Pick();
+    int guess = g_randomTownNamePickers[townType].Pick();
     while (guess == -1) {
         townType = Random(0, 8);
-        guess = g_randomTownNames[townType].Pick();
+        guess = g_randomTownNamePickers[townType].Pick();
     }
     return gTownNames[townType][guess];
 }
@@ -8549,7 +8553,7 @@ DC_LOC(9821, 6)
 void ResetRandomTownNames()
 {
     for (int x = 0; x < kNumTownTypes; ++x)
-        g_randomTownNames[x].Reset();
+        g_randomTownNamePickers[x].Reset();
 }
 
 // The DC release body is empty; Mac keeps an empty body called by

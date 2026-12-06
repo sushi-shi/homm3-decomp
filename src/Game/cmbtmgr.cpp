@@ -3738,7 +3738,7 @@ bool combatManager::applyMoatDamage(
         int damage = g_moatDamage[combatTown->townType];
         if (damage) {
             int killed = stack->Damage(damage);
-            damage_message(g_moatDamageMessages[combatTown->townType], 1,
+            damage_message(g_moatAttackMessages[combatTown->townType], 1,
                            damage, stack, killed);
             PowEffect(eSpellEffectNone, 1);
             if (stack->numTroops > 0 && playSound)

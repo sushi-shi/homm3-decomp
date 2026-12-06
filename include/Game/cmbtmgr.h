@@ -2001,7 +2001,7 @@ extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];
 // INVENTION - no roster attests it.
 extern const int g_moatDamage[];
 
-extern const char* g_moatDamageMessages[kNumTownTypes];
+extern const char* g_moatAttackMessages[kNumTownTypes];
 
 // Windows fixed-viewport implementations. CE drawing.cpp:513/514 forwards
 // a by-value extent to the four-int UpdateCombatArea (dc 0x83ec0/0x83ee8).

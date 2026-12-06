@@ -35,7 +35,7 @@ extern const char* cCastleInfo[7];
 // building 7, 29 building 8; 21 the dwelling format the creature arms
 // sprintf a plural name into; 25 widget 50's line); 30 DoPortalOfSummoning's
 // "nothing left to summon" line; 31 DoBlacksmith's "you bought it" format.
-extern const char* cTownCommand[35];
+extern const char* cTownCommand[36];
 extern char* gHighScoreCampaignDefault[11][4];
 extern const char* gNeutralBuildingNames[19];
 extern const char* gHeroBio[163];
@@ -63,6 +63,9 @@ extern const char* cTavernInfo[8];
 extern const char* gStatDesc[kNumPrimarySkills];
 extern const char* gWeekNames[15];
 extern const char* gMonthNames[10];
+// Declared ahead of gCampaignBriefHelp: retail's .bss (and Dreamcast's)
+// holds the help rows first in their shared bucket, the later entry.
+extern const char* gArmySizeNames[9][3];
 extern THelpText gCampaignBriefHelp[62];
 extern THelpText gSingleSelectionHelp[245];
 extern THelpText gMultiSelectionHelp[25];
@@ -79,13 +82,11 @@ extern THelpText gUniversityWindowHelp[4];
 extern const char* cLuckInfo[25];
 extern const char* cMoraleInfo[42];
 extern const char* gOwnedByColor[kNumPlayers];
-extern const char* gArmySizeNames[9][3];
 extern const char* cDirections[9];
 extern const char* cRumourTerrainDescriptions[10];
 extern const char* const_wise_tree_price_text[3];
 extern const char* cPersonality[4];
 extern const char* cNewTurn[8];
-extern const char* gTownNames[kNumTownTypes][16];
 
 // Other Arraytxt.txt and building-text destinations shared with their readers.
 extern const char* AGRText[3];
