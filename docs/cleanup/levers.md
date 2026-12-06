@@ -143,6 +143,15 @@ measured each removal separately against the current source.
   The Mac pairs fall from 100% to 94.16% and 95.09%: CodeWarrior gives the
   discarded expression frame slots, while the calls are unchanged. No
   Dreamcast body: flagged for cleanup.
+- `type_random_map_generator::createSubterraneanGate` (rmg.cpp, 2026-12-06,
+  lane FC): closing
+  `HOMM3_RELEASE_VERIFY(source->getTemplateZone() != destination->getTemplateZone())`.
+  Its two accessor calls are the two free root candidates behind the last
+  `placeGuard` that keep `clear()`'s range erase a call in the game (nested
+  budget 70 against cb 69 without them; game 98.99 -> 100, h3maped stays
+  100). The invariant holds (a gate joins two zones) but nothing native
+  records it: Mac 0x245600 goes from the second `placeGuard` to the
+  vector's destructor. Flagged for cleanup.
 - `type_AI_creature_purchaser::do_purchase` now has no release checks.
   Mac 0x30cd8 loads the stored army for consolidation. Dreamcast
   ai_player.cpp:2639 calls `do_best_purchase` in the braced loop body

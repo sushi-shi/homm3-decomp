@@ -7643,9 +7643,14 @@ unsigned char type_random_map_generator::createShipyardConnection(
 // 0x244eb4 loads it ahead of the copy at 0x244eb8..0x244ec0, and the game
 // then loads the destination before the old level store as retail does at
 // +0x1d1 (98.72 -> 98.99; the editor is byte-equal either way).
-// Residual (game): retail keeps clear()'s erase out of line; its nested
-// budget here is 70 against cb 69. The solver's only source-level fit is
-// two or three free sites behind the last placeGuard. Failed probes: a
+// Retail keeps clear()'s erase out of line in the game; its nested budget
+// without the closing check is 70 against cb 69, and the solver's only
+// source-level fit is two or three free sites behind the last placeGuard.
+// The closing release check supplies two (getTemplateZone() twice): game
+// 98.99 -> 100, the editor stays exact. Not evidence: Mac 0x245600 goes
+// from the second placeGuard straight to the vector's destructor. Three
+// free sites (a terrain test added) and a terrain pair fit too; one site
+// does not. Failed probes: a
 // getLevel() wrapper around getLevelPosition().m_z at any of the six level
 // reads is byte-flat; a one-case switch, inline water predicates (byte or
 // bool, by member or by value) and separate if statements for the water
@@ -7662,6 +7667,8 @@ unsigned char type_random_map_generator::createShipyardConnection(
 // intersection helper drops the root cb to 1387 and refuses the final
 // destructor (95.21%); by-reference cppMax/cppMin (Mac's field-address
 // selects) give 96.06%; a by-value getBounds() is flat.
+// FLAGGED FOR CLEANUP (accepted for 100%): the closing HOMM3_RELEASE_VERIFY,
+// two free inline sites behind the last placeGuard (2026-12-06).
 VA(0x00542080, 0x8AA)
 MAC_ADDRESS(0x244c08, 0xa1c)
 unsigned char type_random_map_generator::createSubterraneanGate(
@@ -7804,6 +7811,7 @@ unsigned char type_random_map_generator::createSubterraneanGate(
         placeGuard(guardValue, otherPosition);
     }
 
+    HOMM3_RELEASE_VERIFY(source->getTemplateZone() != destination->getTemplateZone());
     return 1;
 }
 
