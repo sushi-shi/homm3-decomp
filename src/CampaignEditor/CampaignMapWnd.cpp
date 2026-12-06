@@ -68,6 +68,8 @@ VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 // of its seven assemblies. A release-images or clear helper (82.18/82.74%),
 // a local or reference for the region count (86.45/83.73%) and disposing
 // first (87.97%) lower it; spelling the colour bound kNumPlayers did too.
+// FLAGGED FOR CLEANUP (accepted for 100%): the loop indices declared ahead
+// of their loops and the `!image.get()` null checks, both chosen for cost.
 VA(0x004198c0, 0x5e0)
 void TCampaignMapWnd::initialUpdate()
 {

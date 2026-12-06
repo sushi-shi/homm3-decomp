@@ -240,6 +240,17 @@ measured each removal separately against the current source.
   calls, so they add no inline sites. Retail's decisions are the only
   evidence and the Mac pair is unscored here: flagged for cleanup.
 
+- `TCampaignMapWnd::initialUpdate` (CampaignMapWnd.cpp, h3ccmped, lane
+  CC3 2026-12-07 for 100%): the three image names copied to locals before
+  their GetBitmap816 calls are the source (a copy takes EAX without
+  advancing the rotation); they add 15 to the root cost, and the window
+  that keeps the first TRuntimeError string constructor inline and the last
+  TResourcePtr operator= out of line is 660..665. Two cost-only spellings
+  bring it to 664: the `scenario`/`color` loop indices declared ahead of
+  their loops and `!image.get()` for the four null checks (the editor
+  otherwise writes `== NULL` 58 to 1). Hoists alone 86.59%; 99.74 -> 100%.
+  Flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with
