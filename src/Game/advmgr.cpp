@@ -1332,8 +1332,8 @@ bool SaveGame(bool bCampaignWinMode);
 // DC1890..1928 places movement after the switch, guarded by moveDir;
 // scrolling and direction assignment join before the keypad break
 // (DC1718..1722), and other command arms also break to the final guard.
-// DC1898 constructs walkTrigger inside ValidMove's successful arm before
-// HideRoute. SPACE is Complete-only.
+// DC1898 constructs trigger_point (shadowing the parameter) inside
+// ValidMove's successful arm before HideRoute. SPACE is Complete-only.
 VA(0x00408c40, 0xB9D)
 DC_ADDRESS(0x008b70, 0x7c0)
 MAC_ADDRESS(0x009144, 0x8ec)  // anchor-callee
@@ -1549,7 +1549,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         // also writes the path target, so its pointee must remain mutable.
         hero* const walker = gpGame->GetCurrHero();
         if (ValidMove(gpGame->GetCurrHero(), moveDir, 0, true)) {
-            type_point walkTrigger;
+            type_point trigger_point;
             int noMove;
             int foughtBattle;
 
@@ -1560,7 +1560,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             walker->targetY = walker->mapY + normalDirTable[moveDir].m_y;
             walker->targetZ = walker->mapZ;
 
-            peventCell = MoveHero(moveDir, true, walkTrigger, &noMove, false,
+            peventCell = MoveHero(moveDir, true, trigger_point, &noMove, false,
                                    &foughtBattle, false);
             advWindow->UpdateHeroLocator(-1, true, true);
             gpMouseManager->ShowPointer(true);
@@ -1568,7 +1568,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
             if (peventCell) {
                 StopCursor(true);
-                DoEvent(peventCell, walkTrigger);
+                DoEvent(peventCell, trigger_point);
                 peventCell = NULL;
             }
             Reseed(0, 0);
@@ -1608,11 +1608,11 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     case TAdventureMapWindow::HERO_LOCATOR_2_ID:
     case TAdventureMapWindow::HERO_LOCATOR_3_ID:
     case TAdventureMapWindow::HERO_LOCATOR_4_ID: {
-        int heroSlot = msg.codeY - TAdventureMapWindow::HERO_0_ID;
-        if (heroSlot > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
-            heroSlot = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
-        int heroId = thisPlayer->heroes[advWindow->topHero + heroSlot];
-        if (heroSlot < thisPlayer->numHeroes) {
+        int pos = msg.codeY - TAdventureMapWindow::HERO_0_ID;
+        if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
+            pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
+        int heroId = thisPlayer->heroes[advWindow->topHero + pos];
+        if (pos < thisPlayer->numHeroes) {
             if (heroId == thisPlayer->currHero) {
                 advCommand = ADV_COMMAND_VIEW_HERO;
                 DoAdvCommand(trigger_point);
@@ -1628,8 +1628,8 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     case TAdventureMapWindow::TOWN_2_ID:
     case TAdventureMapWindow::TOWN_3_ID:
     case TAdventureMapWindow::TOWN_4_ID: {
-        int townSlot = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
-        int townId = thisPlayer->towns[advWindow->topTown + townSlot];
+        int pos = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
+        int townId = thisPlayer->towns[advWindow->topTown + pos];
         if (!waitingPlayer)
             HideRoute(1, 0, 1);
         if (townId == thisPlayer->currTown) {

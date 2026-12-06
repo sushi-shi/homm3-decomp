@@ -4462,14 +4462,14 @@ void combatManager::Earthquake(int level)
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
-                unsigned long shakeTil = GameTime::Get() + shakeDelay;
+                unsigned long iDelayTil = GameTime::Get() + shakeDelay;
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->screenBitmap,
                                  iOff[step][0],
                                  iOff[step][1], false);
                 UpdateCombatArea();
-                GameTime::DelayTil(shakeTil);
+                GameTime::DelayTil(iDelayTil);
             }
         }
         bBackgroundDrawn = 0;
@@ -4509,7 +4509,7 @@ void combatManager::Earthquake(int level)
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launch_sample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
-            unsigned long frameTil = GameTime::Get() + frameDelay;
+            unsigned long iDelayTil = GameTime::Get() + frameDelay;
             DrawFrame(false, false, true, 0, false, false);
             for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
@@ -4535,7 +4535,7 @@ void combatManager::Earthquake(int level)
                 if (!gpCombatManager->ScrollTo(Extent, true, true, true))
                     gpCombatManager->UpdateCombatArea(Extent);
             }
-            GameTime::DelayTil(frameTil);
+            GameTime::DelayTil(iDelayTil);
         }
         ResourceManager::Dispose(blast);
         DrawFrame(true, false, false, 0, true, false);

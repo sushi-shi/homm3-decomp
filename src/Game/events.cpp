@@ -4322,8 +4322,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_OBSERVATORY],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, giCurPlayer, 20);
-            TransmitRemoteData(&message, 0x7f, false, true);
+            CSetVisibilityMsg msg(point, giCurPlayer, 20);
+            TransmitRemoteData(&msg, 0x7f, false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               giCurPlayer, 20, false);
@@ -4338,8 +4338,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_PILLAR_OF_FIRE],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, giCurPlayer, 20);
-            TransmitRemoteData(&message, 0x7f, false, true);
+            CSetVisibilityMsg msg(point, giCurPlayer, 20);
+            TransmitRemoteData(&msg, 0x7f, false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               giCurPlayer, 20, false);
@@ -4529,8 +4529,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         NewmapCell* exitCell = gpGame->get_cell(exitPoint);
         if (exitCell->type == HERO) {
             if (gbRemoteOn) {
-                CSetVisibilityMsg message(exitPoint, giCurPlayer, 1);
-                TransmitRemoteData(&message, 0x7f, false, true);
+                CSetVisibilityMsg msg(exitPoint, giCurPlayer, 1);
+                TransmitRemoteData(&msg, 0x7f, false, true);
             }
             gpGame->SetVisibility(exitPoint.x, exitPoint.y, exitPoint.z,
                                   giCurPlayer, 1, false);
