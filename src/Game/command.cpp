@@ -2381,7 +2381,7 @@ void combatManager::process_first_aid(army* current_army)
 // switch domain and source calls; ResetMouse, ResetCycleTimers and
 // CheckChangeSelector are inlined here. GetName -> GetArmyName,
 // timer/selector calls and the text-resource getters stay; DC3653's max is
-// the library's reference selector (std::max). DC3625's extra FullUpdate in
+// the by-value int wrapper (?max@@YAHHH@Z). DC3625's extra FullUpdate in
 // the surrender-error arm is absent in Complete, and TestRaiseDoor is
 // called here.
 VA(0x00478d80, 0x1054)
@@ -2540,7 +2540,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             else {
                 std::string message;
                 currentArmy->sMonInfo.attributes |= creatureDefending;
-                currentArmy->DefendBonus = std::max(
+                currentArmy->DefendBonus = max(
                     currentArmy->sMonInfo.defenseSkill * 20 / 100, 1);
 
                 if (currentArmy->numTroops == 1)

@@ -2060,6 +2060,8 @@ private:
 };
 SIZE(TCheatCode, 200);
 
+// DC calls the by-value int min wrapper (?min@@YAHHH@Z) here; retail's
+// body is the reference selector's (the by-value wrapper scores 83.42%).
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)
