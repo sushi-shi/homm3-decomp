@@ -2663,6 +2663,9 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
 // decrement written `- 1 + bound`, and either linkage for
 // g_overviewBackpackStarts, g_kingdomOverviewHeroArtifactPages, giOverviewType,
 // giOverviewTop and overWin. A named start local is lower.
+// 2026-12-06 (lane OA): an inline start-byte getter in decrement_backpack_start
+// is 95.77 (in both helpers 95.18), and get_last_backpack_index as one return
+// expression stops its retained body (94.54). compile-m: one assembly.
 VA(0x00521960, 0xB03)
 DC_ADDRESS(0x10997c, 0x87c)
 MAC_ADDRESS(0x13aca4, 0x690)  // vtable slot 9 + exhaustive call/CFG identity

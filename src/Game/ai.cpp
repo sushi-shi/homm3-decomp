@@ -216,6 +216,9 @@ bool combatManager::failed_siege()
 // inline 97.99, `return ratio < threshold` 79.02, a double ratio 98.74, a
 // long or float denominator local 98.49/98.25, a named float numerator
 // 98.93 (two statements, unlike DC 324).
+// 2026-12-06 (lane OA): an inline float fraction(num, den) helper for the
+// ratio is byte-flat (98.99); the two-statement ratio with implicit
+// conversions is 98.98.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege

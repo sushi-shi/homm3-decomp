@@ -4788,6 +4788,9 @@ void townManager::doUniversity()
 // the exit. By that listing a member read is 4 tuples and a member call 7,
 // so three reads through accessors would reach 176; no native build names
 // a townManager or town accessor used here, and none was tried.
+// 2026-12-06 (lane OA): keeping this body out of line (auto_inline diagnostic)
+// gives Main 99.47: calls agree; jump tables 4 lower and the hall chain's
+// first two HasBuilding tests take regalloc.md's form B in retail.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)

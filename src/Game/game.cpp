@@ -8726,6 +8726,9 @@ void game::ProcessOnMapHeroes()
 // all 122 CFG blocks, 101 call entries and 172 relocations now agree.
 // Keep the matching isDiff Boolean state: a byte local adds normalization
 // at the canonical constructor call (96.63% versus 97.40% in isolation).
+// 2026-12-06 (lane OA): 100 at 8d34e105e. The whole body from that commit
+// (pre-rename spellings) and an unsigned char done are both still 99.98 now,
+// so the drop is unit state outside this body.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
