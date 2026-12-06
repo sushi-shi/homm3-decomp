@@ -49,33 +49,25 @@ TCampaignMapWnd::~TCampaignMapWnd()
 VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 
 // The tool count is read through getNumRegions (Campaign.h): its result
-// takes EAX, which keeps the rest of the body in retail's scratch rotation
-// (90.41 -> 99.74%); the scenario count reads the field. Residual: the
-// colour loop's first image-name read loads ECX where retail loads EAX, and
-// the rotation follows from there (a getter for that name lowers the whole
-// body to 83.73%, as do the accessor at the scenario count and a TCampaign
-// member wrapping it, 83.64%).
-// Range-erase and implicit resource-conversion probes do not improve this
-// body. The VC6 allocator model classifies the remaining receiver/value
-// permutation as translation-unit handle state, not a local declaration knob.
-// Spelling the colour loop's bound kNumPlayers lowers it (90.41 -> 89.00).
-// Those are the function's two declaration-count assemblies: `vc6 compile-m
-// CampaignMapWnd --function 0x4198c0 --score` (2026-12-03) gives 89.0023 at
-// 48 of the 64 offsets and 90.4103 at 16 (offsets 8.. from the current one),
-// and five lower ones under other callee orders; none is above 90.41. A
-// header declaration count change ahead of this unit moves between the two
-// without any edit here.
-// Both keep &_m_regionImages in EBX from the clear to the resize, where
-// retail gives EBX to &_m_pMapImage, then -1, then the count, and from the
-// colour loop on we are one scratch rotation behind. An inline name getter
-// (or getRegionTraits(mapTraits, scenario) for the traits row) does put the
-// colour loop's three name loads in retail's EAX, but each adds a root
-// inline site: the first TRuntimeError's basic_string constructor (cb 44)
-// gets (1107 - 89) / 24 = 42 instead of 44 and goes out of line, and the
-// body re-allocates (this in EBP). A local copy of the name re-allocates
-// the same way (86.54%). A release-images or
-// clear helper (82.18/82.74%), a local or reference for the region count
-// (86.45/83.73%) and disposing first (87.97%) lower it.
+// takes EAX, which keeps the rest of the body in retail's scratch rotation.
+// Each image name is copied to a local just before its GetBitmap816 call:
+// the copy takes EAX without advancing the rotation, so all three name loads
+// and the assignments after them follow retail's registers (with only the
+// selected name copied, the enabled assignment is one register ahead).
+// Inline getters for the names do the same for the registers but add root
+// sites: the first TRuntimeError's basic_string constructor (cb 44) then gets
+// (1107 - 89) / 24 = 42 and goes out of line.
+// Budget window: that constructor needs a root cost of at least 660 and the
+// last colour's TResourcePtr operator= must stay a call (budget there below
+// 131), at most 665. The three copies cost 15; the loop indices declared
+// ahead of the loops (as _getScenario declares its own) and `!image.get()`
+// checks bring the root cost back to 664. Flagged: those two spellings are
+// chosen for cost only (the hoists alone leave 672 and the body
+// re-allocates, 86.59%; the checks alone would leave 670).
+// compile-m (2026-12-03, before the name copies): the old body was the best
+// of its seven assemblies. A release-images or clear helper (82.18/82.74%),
+// a local or reference for the region count (86.45/83.73%) and disposing
+// first (87.97%) lower it; spelling the colour bound kNumPlayers did too.
 VA(0x004198c0, 0x5e0)
 void TCampaignMapWnd::initialUpdate()
 {
@@ -88,26 +80,31 @@ void TCampaignMapWnd::initialUpdate()
     _m_toolScenario = getNumRegions(pCampaign->getMapTraits());
     _m_pMapImage = TResourcePtr<Bitmap16Bit>(
         ResourceManager::GetBitmap16(pCampaign->getMapTraits().m_imageName));
-    if (_m_pMapImage.get() == NULL)
+    if (!_m_pMapImage.get())
         throw TRuntimeError();
     unsigned int numScenarios = pCampaign->getMapTraits().m_numRegions;
     _m_regionImages.resize(numScenarios);
-    for (unsigned int scenario = 0; scenario < numScenarios; scenario++) {
+    unsigned int scenario;
+    unsigned int color;
+    for (scenario = 0; scenario < numScenarios; scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
         TRegionImages& images = _m_regionImages[scenario];
-        for (unsigned int color = 0; color < kNumPlayers; color++) {
+        for (color = 0; color < kNumPlayers; color++) {
+            const char* selectedName = traits.m_selectedImageName[color];
             images.m_selected[color] =
-                TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(traits.m_selectedImageName[color]));
-            if (images.m_selected[color].get() == NULL)
+                TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(selectedName));
+            if (!images.m_selected[color].get())
                 throw TRuntimeError();
+            const char* enabledName = traits.m_enabledImageName[color];
             images.m_enabled[color] =
-                TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(traits.m_enabledImageName[color]));
-            if (images.m_enabled[color].get() == NULL)
+                TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(enabledName));
+            if (!images.m_enabled[color].get())
                 throw TRuntimeError();
+            const char* conqueredName = traits.m_conqueredImageName[color];
             images.m_conquered[color] =
-                TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(traits.m_conqueredImageName[color]));
-            if (images.m_conquered[color].get() == NULL)
+                TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(conqueredName));
+            if (!images.m_conquered[color].get())
                 throw TRuntimeError();
         }
     }
