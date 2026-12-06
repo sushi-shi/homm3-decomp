@@ -1116,6 +1116,12 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // new-map pointer do not swap them (first player declared first: 95.12%).
 // compile-m (2026-12-03): M=2, the current state is the best (96.90%), so
 // the residue is source, not TU state.
+// Retail evaluates the hero test's map once (`add ecx, 0xc`, then end()
+// from [ecx+4]); a TPlayerInfo::hasHero(hero) inline does that but its
+// find/end become depth-2 sites and end() goes out of line (88.54%); a
+// named heroes reference hoists above the generated-hero test (95.72%).
+// Re-reading the player as getPlayer(pBonusOptions->getPlayer()) after
+// setPlayer is byte-identical to getPlayer(firstPlayer).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {

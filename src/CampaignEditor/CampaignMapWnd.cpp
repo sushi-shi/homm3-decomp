@@ -67,7 +67,13 @@ VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 // without any edit here.
 // Both keep &_m_regionImages in EBX from the clear to the resize, where
 // retail gives EBX to &_m_pMapImage, then -1, then the count, and from the
-// colour loop on we are one scratch rotation behind. A release-images or
+// colour loop on we are one scratch rotation behind. An inline name getter
+// (or getRegionTraits(mapTraits, scenario) for the traits row) does put the
+// colour loop's three name loads in retail's EAX, but each adds a root
+// inline site: the first TRuntimeError's basic_string constructor (cb 44)
+// gets (1107 - 89) / 24 = 42 instead of 44 and goes out of line, and the
+// body re-allocates (this in EBP). A local copy of the name re-allocates
+// the same way (86.54%). A release-images or
 // clear helper (82.18/82.74%), a local or reference for the region count
 // (86.45/83.73%) and disposing first (87.97%) lower it.
 VA(0x004198c0, 0x5e0)

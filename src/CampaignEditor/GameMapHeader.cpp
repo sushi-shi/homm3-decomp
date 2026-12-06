@@ -158,6 +158,11 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // named TCustomHero, long counts, the town location after the if), a
 // file-static player-slot reader and an inline THeroIdentity reader were
 // measured against the 89-tuple reader and lowered it.
+// The first divergence is the name read (2026-12-07 trace): string::end()
+// costs 41, one over the free limit, and gets (2836 - 149) / 61 = 44 at
+// m_name's operator>>; retail's call needs (B - 149) / r < 41, i.e. a
+// budget below 2650 there (root cost about 93 lower) or at least 66
+// remaining root sites (five more after it), as the replay above finds.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
