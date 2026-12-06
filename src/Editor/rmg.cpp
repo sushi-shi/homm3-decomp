@@ -10285,16 +10285,22 @@ void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
 // the same free translation, whose constructor both images expand.
 // Mac 0x24d114..0x24d138 reloads the step from the inland direction before
 // that translation, and the inland walk advances by the step.
-// Residual: the direction spills instead of staying in retail's EBX and the
-// frame differs. Counter scopes, coordinate/step lifetimes, item bindings,
-// receiver locals, a separate inland coordinate, an earlier step snapshot
-// and a water-item binding/direction local do not help.
+// One cell pointer serves the three walks and the final marks: with it the
+// water walk forms the cell address before its land read (add eax,[base],
+// game +0x9e) and keeps the level in EDI, as both retail images do, where a
+// lookup read in place, or a pointer of the walk's own, indexed off a loaded
+// base (game 95.67 -> 100, editor 97.40 -> 100). Flat before that: counter
+// scopes, coordinate/step lifetimes, receiver locals, a separate inland
+// coordinate, an earlier step snapshot, a reference or a land local for the
+// water cell and the three-coordinate lookup; the generator's forwarder
+// there is 87.23 / 87.44.
 VA(0x00548A40, 0x222)
 MAC_ADDRESS(0x24ce88, 0x404)
 void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition position, int direction)
 {
     TRmgMapPosition point = position + g_rmgDirections[(direction + 2) & 7];
     TRmgPoint step = g_rmgDirections[(direction - 2) & 7];
+    TRmgMapItem* item;
     for (int waterCount = 0; waterCount < 3; ++waterCount) {
 #if defined(HOMM3_RMG_HOTFIX)
         if (point.getX() < 0 || point.getX() >= m_map.getWidth()
@@ -10303,7 +10309,8 @@ void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition position, i
 #endif
             || point.getY() < 0 || point.getY() >= m_map.getHeight())
             return;
-        if (m_map.getMapItem(point)->getLandType() != eTerrainWater)
+        item = m_map.getMapItem(point);
+        if (item->getLandType() != eTerrainWater)
             return;
         point += step;
     }
@@ -10316,14 +10323,13 @@ void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition position, i
 #endif
             || point.getY() < 0 || point.getY() >= m_map.getHeight())
             return;
-        TRmgMapItem* item = m_map.getMapItem(point);
+        item = m_map.getMapItem(point);
         if (item->getLandType() == eTerrainWater || item->isObjectEntrance())
             return;
         point += step;
     }
     step = g_rmgDirections[direction];
     point = position + step;
-    TRmgMapItem* item;
     for (int inlandCount = 0; inlandCount < 4; ++inlandCount) {
 #if defined(HOMM3_RMG_HOTFIX)
         if (point.getX() < 0 || point.getX() >= m_map.getWidth()
