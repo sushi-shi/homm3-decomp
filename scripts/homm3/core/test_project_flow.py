@@ -40,6 +40,19 @@ class ProjectFlowTest(unittest.TestCase):
         self.assertIn('/FI' + str(self.root / 'include/prefix.h'), args)
         self.assertIn('/FInew', args)
 
+    @unittest.skipUnless(clang.clang_bin(), 'clang unavailable')
+    def test_profile_reports_vc6_msc_version_and_its_overload_ranking(self):
+        source = self.root / 'probe.cpp'
+        source.write_text('#if _MSC_VER != 1200\n#error wrong _MSC_VER\n#endif\n'
+                          'inline int pick(int a, int b) { return a < b ? a : b; }\n'
+                          'inline double pick(double a, double b) { return a < b ? a : b; }\n'
+                          'long probe(long a, long b) { return pick(a, b); }\n')
+        args = arguments(['/TP'], [], root=self.root)
+        self.assertIn('-fms-compatibility-version=12.00', args)
+        completed = subprocess.run([self.compiler, *args, '-fsyntax-only', str(source)],
+                                   capture_output=True, text=True)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def test_context_selects_its_executable_and_layout_without_global_input(self):
         first = self.executable(self.root, fixture(), 0x10000)
         second_root = self.root / 'second'

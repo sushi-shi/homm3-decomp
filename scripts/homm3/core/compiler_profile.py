@@ -11,7 +11,7 @@ from homm3.core import clang
 def arguments(flags, includes, *, root=None):
     args = ['--driver-mode=cl', f'--target={clang.TARGET}',
             '-fms-compatibility', '-fms-extensions',
-            f'-fms-compatibility-version={clang.MSC_VER}', '-Wno-everything']
+            f'-fms-compatibility-version={clang.MS_COMPATIBILITY_VERSION}', '-Wno-everything']
     for flag in flags:
         if root is not None and flag.startswith('/FI') \
                 and not (root / flag[3:]).exists():

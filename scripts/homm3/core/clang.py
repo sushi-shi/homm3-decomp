@@ -54,6 +54,11 @@ PATCH_VERSION = 11
 
 TARGET = "i686-pc-windows-msvc"
 MSC_VER = "1200"
+#: Clang reads -fms-compatibility-version as MAJOR.MINOR (VC6 is 12.00): a
+#: bare "1200" made major 1200 and _MSC_VER a wrapped 34100, which hid VC6
+#: header arms and dropped Clang's VC6-era overload ranking (long arguments
+#: to the int/double min overloads became ambiguous).
+MS_COMPATIBILITY_VERSION = f"{int(MSC_VER) // 100}.{int(MSC_VER) % 100:02d}"
 
 
 def _drop_redundant_traits_default(text: str) -> str:
