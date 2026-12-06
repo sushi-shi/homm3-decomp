@@ -860,3 +860,100 @@ advmgr.obj	0x1ae38	f20f350b342f	8	Complete source keeps GameText->GetText (AGENT
 advmgr.obj	0x1d0bc	511162f8caa3	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
 advmgr.obj	0x1d30c	01f34368dc0f	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
 advmgr.obj	0x1e5e8	c3dfc3201bec	8	Complete source keeps GameText->GetText (AGENTS.md: preserve GetText calls); Dreamcast's older (*GameText)[] operator spelling alone does not justify replacing it.
+winmgr.obj	0x19aa64	afa3431bb949	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+winmgr.obj	0x19aa64	0bcb228b94fc	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+winmgr.obj	0x19ac14	2d0583836d3d	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+winmgr.obj	0x19aef4	37dfecb8ce12	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+winmgr.obj	0x19aef4	0e216a29e453	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+townmgr.obj	0x175160	30c2afe64bbb	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x14ecbc	b8789ed36569	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+spells.obj	0x14ecbc	3908b32f3ecc	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x14ecbc	a256b2d03e06	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x151e94	1160bce13a88	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x151e94	eadddacb7471	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x151e94	ebc4e1aacc83	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x151e94	88d8a51a5bfc	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x15205c	aeabc223511c	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x15205c	f2abf3f9ac52	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x15205c	338f0d8ca338	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x15205c	55759c194597	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152558	89da7299b005	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152558	c1f13c40c258	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152558	f8f8d20ed37e	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152558	9a98d7d19670	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152558	5ce7a42482df	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x1527bc	c8c62e2dad36	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x1527bc	932bc9c8d78f	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x1527bc	7229786b8459	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152a14	055fddbb146b	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152a14	453f7881ef8d	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152a14	b5ace2114afe	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152a14	eb1057a86b7c	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152c80	337e5e61f37e	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152c80	af8665b8a952	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152c80	c9e13daac978	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+spells.obj	0x152c80	6f9cf7257a25	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+singleselectionwindow.obj	0x13c79c	105ed9cf9cc9	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+philai.obj	0x1114f4	f433a4a4ff39	8	Represented by Complete's version-aware game::upgradedCreatureType wrapper (0x529710), which calls ::UpgradedCreatureType.
+philai.obj	0x111630	de849c2542a2	8	Represented by Complete's version-aware game::upgradedCreatureType wrapper (0x529710), which calls ::UpgradedCreatureType.
+inputmgr.obj	0xdc894	c06bf5caed74	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+inputmgr.obj	0xdc894	58f15ec9c078	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+hillfortwindow.obj	0xd6bf8	4639371b1a35	8	Represented by Complete's version-aware game::isBaseCreature wrapper, which calls ::IsBaseCreature.
+hillfortwindow.obj	0xd7124	f27910d08a7f	8	Represented by Complete's version-aware game::isBaseCreature wrapper, which calls ::IsBaseCreature.
+hero.obj	0xd4b50	87ff8055e36f	8	Represented by Complete's version-aware game::upgradedCreatureType wrapper (0x529710), which calls ::UpgradedCreatureType.
+game.obj	0xb1c8c	b5d9efe89099	8	Represented by Complete's version-aware game::upgradedCreatureType wrapper (0x529710), which calls ::UpgradedCreatureType.
+events.obj	0x9af34	10055faa417d	8	Represented by Complete's version-aware game::isBaseCreature wrapper, which calls ::IsBaseCreature.
+events.obj	0x9af34	2d717530ef7d	8	Represented by Complete's version-aware game::upgradedCreatureType wrapper (0x529710), which calls ::UpgradedCreatureType.
+creature_bank.obj	0x712d0	1c56a1d4e58e	8	Represented by Complete's version-aware game::isBaseCreature wrapper, which calls ::IsBaseCreature.
+command.obj	0x6b318	2bd0f7eae81b	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6c070	8e6dbed632ce	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+command.obj	0x6c070	3d06f0f81aa3	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6c070	832c43be45f7	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6c070	77e002b1012a	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6c070	ddd42eadc546	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6db78	7fb5aba5c595	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6db78	5d2d6ad54c4f	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+command.obj	0x6e990	a286f5d4375a	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+command.obj	0x6ea10	212ccd62676e	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+command.obj	0x6ee60	b7181cbc18a4	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+command.obj	0x6f984	92e0cd60da01	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+command.obj	0x70714	32158b9a7c3a	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+command.obj	0x70820	1ca7bf2d616e	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+combatwindow.obj	0x69cdc	08866ff40f6e	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+combatresultswindow.obj	0x69268	306417e113ed	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+cmbtmgr.obj	0x5d60c	e901becd13f4	8	Dreamcast-only FullUpdate redraw; Complete has no FullUpdate body and omits the call (see command.cpp).
+campaignbrief.obj	0x5a324	5218393ac6c3	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+army.obj	0x439b0	e34cb08e5c5b	8	Represented by Complete's retained hero::applyCreatureStatBonuses (0x4e6120), which makes these hero bonus calls.
+army.obj	0x439b0	d6d5fc9cd9f4	8	Represented by Complete's retained hero::applyCreatureStatBonuses (0x4e6120), which makes these hero bonus calls.
+army.obj	0x439b0	c87eaa8f2a48	8	Represented by Complete's retained hero::applyCreatureStatBonuses (0x4e6120), which makes these hero bonus calls.
+army.obj	0x439b0	751605bfd2d8	8	Represented by Complete's retained hero::applyCreatureStatBonuses (0x4e6120), which makes these hero bonus calls.
+advmgr.obj	0x6b24	2e1e5cd11cc8	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
+army.obj	0x43d9c	55973cefc4b7	9	Complete and Mac set up the aura before retaliation (army.cpp note); the older Dreamcast order differs.
+army.obj	0x47270	55656e8f2dc4	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
+army.obj	0x47270	9b083695fd72	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
+army.obj	0x47270	0344e8208a0d	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
+army.obj	0x47270	3fe3e60ce42d	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
+resourcemanager.obj	0x1213a0	b9dbb9dd7df6	7	Complete reloads through its own loadBitmap16/loadPalette readers with auto_ptr ownership (resourcemanager.cpp); Dreamcast goes through the cached GetBitmap16/GetPalette getters.
+resourcemanager.obj	0x1213a0	629605b41ce1	7	Complete reloads through its own loadBitmap16/loadPalette readers with auto_ptr ownership (resourcemanager.cpp); Dreamcast goes through the cached GetBitmap16/GetPalette getters.
+resourcemanager.obj	0x121524	021b9f32cbdb	7	Complete reloads through its own loadBitmap16/loadPalette readers with auto_ptr ownership (resourcemanager.cpp); Dreamcast goes through the cached GetBitmap16/GetPalette getters.
+resourcemanager.obj	0x121524	17ccb6c011da	7	Complete reloads through its own loadBitmap16/loadPalette readers with auto_ptr ownership (resourcemanager.cpp); Dreamcast goes through the cached GetBitmap16/GetPalette getters.
+resourcemanager.obj	0x121d90	28d3ecb33d24	7	Represented by Complete's loadPalette reader (Mac-retained), which builds the palette objects; the cached getter only looks up and adds.
+resourcemanager.obj	0x121d90	27a12e086b71	7	Represented by Complete's loadPalette reader (Mac-retained), which builds the palette objects; the cached getter only looks up and adds.
+resourcemanager.obj	0x121d90	428f4516d1e6	7	Represented by Complete's loadPalette reader (Mac-retained), which builds the palette objects; the cached getter only looks up and adds.
+resourcemanager.obj	0x121d90	355e0487577c	7	Represented by Complete's loadPalette reader (Mac-retained), which builds the palette objects; the cached getter only looks up and adds.
+resourcemanager.obj	0x121ec8	73eadbbe6c24	7	Represented by Complete's loadPalette24Data reader, which builds the palette objects; the getter only looks up and adds.
+resourcemanager.obj	0x121ec8	10caaaf39e2e	7	Represented by Complete's loadPalette24Data reader, which builds the palette objects; the getter only looks up and adds.
+resourcemanager.obj	0x121fac	1c13013bb71c	7	Represented by Complete's loadFont/loadFontData readers (Mac-retained), which construct the font, load game.pal, set and dispose it.
+resourcemanager.obj	0x121fac	102d6a0df271	7	Represented by Complete's loadFont/loadFontData readers (Mac-retained), which construct the font, load game.pal, set and dispose it.
+resourcemanager.obj	0x121fac	e8e9c4116a01	7	Represented by Complete's loadFont/loadFontData readers (Mac-retained), which construct the font, load game.pal, set and dispose it.
+resourcemanager.obj	0x121fac	09c4a7250942	7	Represented by Complete's loadFont/loadFontData readers (Mac-retained), which construct the font, load game.pal, set and dispose it.
+resourcemanager.obj	0x12208c	81f0c8ed6d91	7	Represented by Complete's loadText/loadTextData readers (Mac-retained), which construct the text resource.
+resourcemanager.obj	0x122164	0b93e3979777	7	Represented by Complete's loadSpreadsheet reader, which constructs the spreadsheet resource.
+resourcemanager.obj	0x1222e0	35bd9c0bdbf5	7	Represented by Complete's loadSample reader, which constructs the sample resource.
+resourcemanager.obj	0x122984	8a19c4b755c8	6	Complete keys its cache map without Dreamcast's TCacheMapKey constructor call in AddToCache (exact retail body).
+remote.obj	0x11c374	7b0e1a14c141	9	Kept back: Dispose(sample*) adds a null guard per sample and drops this exact body to 61.90% (remote.cpp note).
+advmgr.obj	0x1d804	75228e34f2ef	9	Kept back: Dispose(sample*)'s null guard drops this exact body to 97.80% (advmgr.cpp note).
+advmgr.obj	0x1e5e8	34c29a2ebc46	9	Kept back: Dispose(sample*)'s null guard drops this exact body to 98.46% (advmgr.cpp note).
+mapcell.obj	0xec8f4	bcf5eeca6449	7	Complete's exact Read has no sprite-release loop; the old-sprite release moved to readMapObjects/loadMapObjects.
+mapcell.obj	0xecb94	29a53367e21a	7	Complete's exact Load has no sprite-release loop; the old-sprite release moved to readMapObjects/loadMapObjects.
+artifact.obj	0x4fec0	ee70ca01fba3	8	Represented by Complete's TResourcePtr owner, whose destructor calls ResourceManager::Dispose.

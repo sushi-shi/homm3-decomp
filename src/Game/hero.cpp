@@ -492,7 +492,7 @@ static bool initialize_move_constants()
         return false;
 
     if (resource->GetNumberOfRows() < 23) {
-        resource->dispose();
+        ResourceManager::Dispose(resource);
         return false;
     }
 
@@ -515,7 +515,7 @@ static bool initialize_move_constants()
     stables_bonus = atoi(resource->GetRow(i++)[5]);
     move_constants.m_lighthouseBonus = atoi(resource->GetRow(i)[5]);
 
-    resource->dispose();
+    ResourceManager::Dispose(resource);
     return true;
 }
 

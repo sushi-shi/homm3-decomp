@@ -363,7 +363,7 @@ void army::LoadResources()
         ResourceManager::GetSprite(akCreatureTypeTraits[armyType]
                                        .m_sprite_name);
     stdIcon = icon;
-    image_height = OFFSET_Y - stdIcon->GetFrame(cs_wait, 0)->GetCroppedY();
+    image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
     if (Is(creatureShootingArmy)) {
         const char* missileName;

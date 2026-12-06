@@ -434,7 +434,7 @@ static unsigned char mark_AI_puzzle(long player, bool* visible)
         const short* yCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y];
         bitmap->mark_puzzle(visible, xCoordinate[piece] - 8,
                             yCoordinate[piece] - 8);
-        bitmap->dispose();
+        ResourceManager::Dispose(bitmap);
     }
     return 1;
 }

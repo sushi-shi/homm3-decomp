@@ -8456,7 +8456,7 @@ void game::ShowHeroesLogo()
     const int h = gpAdvManager->advWindow->RadarWidget->height;
     heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, w, h);
-    heroLogo->dispose();
+    ResourceManager::Dispose(heroLogo);
 }
 
 VA(0x004ca840, 0x19C)

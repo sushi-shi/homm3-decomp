@@ -2027,7 +2027,7 @@ bool town::InitializeBuildingCostsTables()
         }
     }
 
-    sheet->dispose();
+    ResourceManager::Dispose(sheet);
     return true;
 }
 

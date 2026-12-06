@@ -105,6 +105,9 @@ public:
     bool IsGrailTarget(town* thisTown);
     // Shared comparison expanded in Mac 0x1fdf0c and retained 0x1fe124.
     // Callers own the point lifetimes; no instance state is needed here.
+    // Dreamcast writes both operator== calls in each caller (lines 213, 269);
+    // CheckForGrailBuildingWin does, and IsGrailTarget(town*) keeps this
+    // helper because the written comparison drops it from 100% (98.64).
     static bool IsGrailTarget(const type_point& thisTownLoc,
                               const type_point& grailTownLoc,
                               const type_point& anyTownLoc)

@@ -873,6 +873,7 @@ void advManager::Close()
 
     for (i = 0; i < max_environment_sounds; i++) {
         if (loopedSample[i]) {
+            // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
             loopedSample[i]->dispose();
             loopedSample[i] = NULL;
         }
@@ -900,6 +901,7 @@ void advManager::Close()
     for (i = 0; i < kNumTerrainTypes; i++) {
         ResourceManager::Dispose(groundTileset[i]);
         groundTileset[i] = NULL;
+        // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
         cursorSamples[i]->dispose();
         cursorSamples[i] = NULL;
     }
@@ -7517,7 +7519,7 @@ void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
         SetPlayerPaletteColors(bmp->GetPalette().Palette, playerId);
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
                   gpWindowManager->screenBitmap, 0, 0, false);
-        bmp->dispose();
+        ResourceManager::Dispose(bmp);
         bHeroLogoShowing = 0;
     }
 
@@ -8833,6 +8835,7 @@ void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
 
     for (i = 0; i < max_environment_sounds; ++i) {
         if (loopedSample[i] && !saveSounds[i]) {
+            // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
             loopedSample[i]->dispose();
             loopedSample[i] = NULL;
         }
@@ -9163,6 +9166,7 @@ bool advManager::DoSystemOptions()
     if (gConfig.walkSpeed[1] != oldWalkSpeed) {
         int i;
         for (i = 0; i < kNumTerrainTypes; i++)
+            // Dreamcast calls ResourceManager::Dispose; its sample null guard costs this exact body.
             cursorSamples[i]->dispose();
         GetCursorSampleSet(gConfig.walkSpeed[1]);
     }

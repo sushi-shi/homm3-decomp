@@ -538,7 +538,7 @@ NewfullMap::~NewfullMap()
     unsigned int i;
 
     for (i = 0; i < Sprites.size(); ++i)
-        Sprites[i]->dispose();
+        ResourceManager::Dispose(Sprites[i]);
     Sprites.clear();
 }
 
@@ -4008,6 +4008,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
             IncProgressBar(true);
     }
 
+    // Dispose(oldSprites[x]), as in loadMapObjects, drops this exact body to 96.35%.
     for (x = 0; x < oldSprites.size(); ++x)
         oldSprites[x]->dispose();
     oldSprites.clear();

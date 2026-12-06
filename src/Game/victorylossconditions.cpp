@@ -135,7 +135,7 @@ bool VictoryConditionStruct::CheckForTotalCreatures()
     if (Type == eVCAccumulateCreature) {
         long total = 0;
         if (gpCurPlayer && !gpGame->playerDead[giCurPlayer]) {
-            if (gpGame->is_human_ally(giCurPlayer) || AppliesToComputer) {
+            if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
                 int i;
                 for (i = 0; i < gpCurPlayer->numHeroes; ++i)
                     total += gpGame->GetHero(gpCurPlayer->heroes[i])
@@ -163,7 +163,7 @@ bool VictoryConditionStruct::CheckForTotalResources()
     if (Type == eVCAccumulateResource
         && gpCurPlayer
         && !gpGame->playerDead[giCurPlayer]) {
-        if (gpGame->is_human_ally(giCurPlayer) || AppliesToComputer) {
+        if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
             if (gpCurPlayer->resources[ResourceType] >= NumResources) {
                 playerWinner = static_cast<signed char>(giCurPlayer);
                 GameWon = 1;
@@ -247,7 +247,7 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
                     gpGame->player[player].towns[j]);
                 type_point thisTownLoc = thisTown->get_location();
                 bool hasGrail = false;
-                if (IsGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))
+                if (thisTownLoc == grailTownLoc || anyTownLoc == grailTownLoc)
                     hasGrail = thisTown->HasBuilding(HOLY_GRAIL_ID, true);
                 if (hasGrail) {
                     playerWinner = thisTown->playerOwner;
@@ -319,7 +319,7 @@ bool VictoryConditionStruct::CheckForTownCaptureWin()
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (!gpGame->is_human_ally(giCurPlayer) && !AppliesToComputer)
+    if (!gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) && !AppliesToComputer)
         return false;
 
     int townId = gpGame->GetTownId(TownX, TownY, TownZ);
@@ -380,7 +380,7 @@ bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (!gpGame->is_human_ally(giCurPlayer) && !AppliesToComputer)
+    if (!gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) && !AppliesToComputer)
         return false;
 
     for (unsigned int i = 0; i < gpGame->generatorPool.size(); ++i) {
@@ -405,7 +405,7 @@ bool VictoryConditionStruct::CheckForFlaggedMineWin()
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (!gpGame->is_human_ally(giCurPlayer) && !AppliesToComputer)
+    if (!gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) && !AppliesToComputer)
         return false;
 
     for (unsigned int i = 0; i < gpGame->minePool.size(); ++i) {
@@ -446,7 +446,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (gpGame->is_human_ally(giCurPlayer) || AppliesToComputer) {
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
         type_point vc_town_loc(TownX, TownY, TownZ);
         if (vc_town_loc == town_loc) {
             if (thisHero->HasArtifact(ArtifactNum)) {

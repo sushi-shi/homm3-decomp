@@ -298,6 +298,7 @@ void IncProgressBar(bool bUpdate)
     DrawProgressCount();
     if (bUpdate)
         gpWindowManager->UpdateScreen(395, 548, 358, 16);
+    ResourceManager::del_Spr_from_Cache();
 }
 
 VA(0x004ed350, 0xF3)
@@ -3258,15 +3259,15 @@ void ShutDown(const char* cInExitMessage)
 
         AI_shut_down();
         if (caligFont) {
-            caligFont->dispose();
+            ResourceManager::Dispose(caligFont);
             caligFont = NULL;
         }
         if (bigFont) {
-            bigFont->dispose();
+            ResourceManager::Dispose(bigFont);
             bigFont = NULL;
         }
         if (smallFont) {
-            smallFont->dispose();
+            ResourceManager::Dispose(smallFont);
             smallFont = NULL;
         }
         if (gPlayerPalette24) {
@@ -3574,7 +3575,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
         break;
     }
 
-    currentFont->dispose();
+    ResourceManager::Dispose(currentFont);
 }
 
 VA(0x004f3e30, 0x7A)

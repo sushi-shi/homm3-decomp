@@ -637,6 +637,7 @@ MAC_ADDRESS(0x2114e8, 0x9c)
 DC_LOC(844, 10)
 void CChatManager::ShutDown()
 {
+    // Dreamcast calls ResourceManager::Dispose; its sample null guards cost this exact body.
     if (g_chatSample) {
         g_chatSample->dispose();
         g_playerDropSample->dispose();

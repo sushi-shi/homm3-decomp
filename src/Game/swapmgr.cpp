@@ -1022,7 +1022,7 @@ void swapManager::Close()
         m_heroes[0]->GiveArtifact(holding_artifact, 0, false);
         holding_artifact.type = eArtifactNone;
     }
-    m_border->dispose();
+    ResourceManager::Dispose(m_border);
     gpWindowManager->RemoveWindow(m_parent);
     delete m_parent;
     status = 0;
