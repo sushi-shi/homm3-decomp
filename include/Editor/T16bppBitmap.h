@@ -264,9 +264,10 @@ public:
         }
     }
 
-    // Residual: retail ANDs the pixel mask as AND DX,SI where ours keeps
-    // AND EDX,ESI; splitting off &= or a cast/named ushort mask does not
-    // close it.
+    // The pixel is masked in place before the blend reads it back: VC6
+    // drops that dead store but keeps the 16-bit AND DX,SI it implies, where
+    // a separately masked local (even through &= or a ushort cast) ANDs
+    // EDX,ESI.
     // VA instance: T16bppBitmapBase<unsigned long>::tintRect
     VA(0x0046f3f0, 0xde)
     void tintRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)
@@ -293,8 +294,8 @@ public:
         for (; height > 0; height--, y++) {
             unsigned short* pPixel = this->getLine(y) + x;
             for (unsigned int i = 0; i < width; i++, pPixel++) {
-                unsigned short pixel = *pPixel & 0xfbdf;
-                *pPixel = (unsigned short)((((pixel + color) >> 1) & 0xfbdf) + pixel) >> 1;
+                *pPixel &= 0xfbdf;
+                *pPixel = (unsigned short)((((*pPixel + color) >> 1) & 0xfbdf) + *pPixel) >> 1;
             }
         }
     }
