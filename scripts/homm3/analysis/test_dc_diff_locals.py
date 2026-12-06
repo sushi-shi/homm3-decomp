@@ -202,6 +202,14 @@ class SelectionTest(unittest.TestCase):
         with self.assertRaisesRegex(dreamcast.DreamcastError, "exactly one"):
             diff.paired(self.corpus)
 
+    def test_dc_address_only_bodies_are_selected(self):
+        self.corpus.dc_only_by_key[("unit.obj", 0x120)].append(
+            dreamcast.Claim(None, "unit.obj", 0x120, "src/unit.cpp", 30))
+        self.assertEqual(len(diff.paired(self.corpus, all_functions=True)), 3)
+        (_, claim), = diff.paired(self.corpus, selectors=["A::g"])
+        self.assertEqual((claim.va, claim.line), (None, 30))
+        self.assertEqual(diff.rank_key({"score": None, "va": None}), (2, 0.0, 0))
+
     def test_scores_prefer_the_owning_unit(self):
         ledger = {0x401000: [{"unit": "carrier", "cur": 90.0, "max": 90.0},
                              {"unit": "unit", "cur": 50.0, "max": 60.0}]}

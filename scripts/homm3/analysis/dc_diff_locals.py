@@ -81,8 +81,8 @@ def rank_key(item: dict[str, Any]) -> tuple:
     score = item.get("score")
     value = None if score is None else (score["cur"] if score["cur"] is not None else score["max"])
     if value is None:
-        return (2, 0.0, item["va"])
-    return (1 if value >= 100 else 0, -value, item["va"])
+        return (2, 0.0, item["va"] or 0)
+    return (1 if value >= 100 else 0, -value, item["va"] or 0)
 
 
 def paired(corpus, *, selectors=(), units=(), modules=(), all_functions=False) \
@@ -95,7 +95,8 @@ def paired(corpus, *, selectors=(), units=(), modules=(), all_functions=False) \
     if selectors:
         for selector in selectors:
             for row in dreamcast._matches(corpus, selector):
-                claims = corpus.claims_by_key.get(corpus.key(row), ())
+                claims = corpus.claims_by_key.get(corpus.key(row), ()) or \
+                    getattr(corpus, "dc_only_by_key", {}).get(corpus.key(row), ())
                 if not claims:
                     dreamcast._note(f"{selector}: {row['name']} has no retail source claim; skipped")
                 pairs.extend((row, claim) for claim in claims)
@@ -108,7 +109,12 @@ def paired(corpus, *, selectors=(), units=(), modules=(), all_functions=False) \
             wanted_paths = {sources[unit] for unit in units}
         if modules:
             wanted_modules = {name.lower().removesuffix(".obj") + ".obj" for name in modules}
-        for key, claims in corpus.claims_by_key.items():
+        # Bodies claimed by DC_ADDRESS alone (no retail VA) are reviewed too,
+        # as `dreamcast audit` does.
+        dc_only = getattr(corpus, "dc_only_by_key", {})
+        everything = dict(dc_only)
+        everything.update(corpus.claims_by_key)
+        for key, claims in everything.items():
             row = corpus.by_key.get(key)
             if row is None:
                 continue
@@ -118,7 +124,8 @@ def paired(corpus, *, selectors=(), units=(), modules=(), all_functions=False) \
                 if modules and row["module"].lower() not in wanted_modules:
                     continue
                 pairs.append((row, claim))
-    unique = {(corpus.key(row), claim.va): (row, claim) for row, claim in pairs}
+    unique = {(corpus.key(row), claim.va, claim.path, claim.line if claim.va is None else 0):
+              (row, claim) for row, claim in pairs}
     if not unique:
         raise dreamcast.NoMatch("no Dreamcast-paired retail functions in the selection")
     return list(unique.values())
@@ -313,22 +320,35 @@ def analyse(corpus, row, claim, *, dump, data, types, parser, ledger, sources) -
     dc_locals = [{"name": local.name, "type": local.type_name, "storage": local.storage}
                  for local in dossier.shape.locals
                  if local.name not in ("this", "__$ReturnUdt")]
-    mangled = corpus._retail_name(claim.va - common.IMAGE_BASE)
-    if not mangled and getattr(claim, "line", None):
-        # No built retail inventory: the claim's position names the definition.
+    def located():
+        # The claim's position names the definition (no built retail
+        # inventory, a DC_ADDRESS-only body, or a stale retail label).
+        if not getattr(claim, "line", None):
+            return None
         try:
-            mangled = parser.locate(common.HOMM3_DIR / claim.path, claim.line, module=row["module"])
+            return parser.locate(common.HOMM3_DIR / claim.path, claim.line, module=row["module"])
         except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError):
-            mangled = None
+            return None
+
+    mangled = corpus._retail_name(claim.va - common.IMAGE_BASE) if claim.va is not None else None
+    mangled = mangled or located()
     if not mangled:
         item["gaps"].append("retail/source symbol binding unavailable; run homm3 build")
         return item
-    item["symbol"] = mangled
     try:
         candidate = parser(common.HOMM3_DIR / claim.path, mangled, module=row["module"])
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
-        item["gaps"].append(str(exc).splitlines()[0])
-        return item
+        fallback = located()
+        try:
+            if not fallback or fallback == mangled:
+                raise exc
+            mangled = fallback
+            candidate = parser(common.HOMM3_DIR / claim.path, mangled, module=row["module"])
+        except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc2:
+            item["symbol"] = mangled
+            item["gaps"].append(str(exc2).splitlines()[0])
+            return item
+    item["symbol"] = mangled
     item["gaps"].extend(_gap_line(gap) for gap in candidate.get("gaps", []))
     ours_only, dc_only, matched = diff_locals(dc_locals, candidate.get("locals", []))
     # Parameters correlate the same way (only their spelling is checked here;
@@ -480,7 +500,8 @@ def render(payload: dict[str, Any], out: TextIO = sys.stdout) -> None:
     print("DREAMCAST LOCAL/CALL INVENTORY DIFF — ANALYSIS OUTPUT, NOT RETAIL EVIDENCE", file=out)
     print(CAUTION, file=out)
     for item in payload["functions"]:
-        print(f"\n0x{item['va']:08x} {_score_text(item['score'])}  {item['name']}"
+        where = "DC_ADDRESS only" if item["va"] is None else f"0x{item['va']:08x}"
+        print(f"\n{where} {_score_text(item['score'])}  {item['name']}"
               f"  [{item['module']} dc:0x{item['dc_offset']:x}; {item['source']}]", file=out)
         for gap in item["gaps"]:
             print(f"  UNCHECKED: {gap}", file=out)
