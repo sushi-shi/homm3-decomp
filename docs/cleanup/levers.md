@@ -226,6 +226,20 @@ measured each removal separately against the current source.
   parameter would do the same. The direct compare measures 93.48%.
   Flagged for cleanup.
 
+- `TThievesGuildWindow::SetupThievesGuild` (townmgr.cpp, adopted
+  2026-12-06 for 100%): eleven `HOMM3_RELEASE_VERIFY` checks on invariants
+  of the scoreboard pass (the guild count, a living player, the rank group
+  size and each flag's player index, the player column, the hero and town
+  pointers, the recorded hero id and creature slot, the resource display)
+  raise the root from 3320 to 3432 tuples. The replay matches retail's call
+  positions only at 3419..3455: there the rank insert expands
+  `vector<widget*>::size`, and the last insert expands its realloc fill's
+  construct while calling the in-place copy's. At 3375 (the 2026-12-05
+  probe set) the counts already agree but those two positions swap
+  (97.61%); 3401..3418 gives 98.15%; 98.34 -> 100%. The checks contain no
+  calls, so they add no inline sites. Retail's decisions are the only
+  evidence and the Mac pair is unscored here: flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with

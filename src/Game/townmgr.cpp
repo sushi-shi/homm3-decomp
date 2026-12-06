@@ -8088,12 +8088,20 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // local, not a hero pointer (96.30%). DC 9398/9530/9550 fold the id loads
 // into the getHero/getTown calls (byte-flat). Retail broadcasts the crest as
 // WIDGET_SET_IMAGE (11), as DC 9387 does.
-// 2026-12-05: release checks reach the replay window (cb 3369..3456): the
-// three hero/town pointers and m_resourceDisplay, the rank group and
-// playerIndex bounds, and the flag index range (cb 3375). Calls then equal
-// retail's 95, but the expanded last insert keeps &Widgets in a frame slot
-// where retail re-reads this with +0x34 offsets: 97.61%. No cost-only 100.
-// Residual (98.91%): the last push_back's insert keeps one _Construct call
+// 2026-12-06 (98.34 -> 100): the root cost alone decides the rest. Retail
+// expands vector<widget*>::size in the rank loop's insert and, in the last
+// push_back's insert, the realloc path's _Ufill construct, while calling the
+// in-place path's _Ucopy construct; the call counts agree at cb 3375 but the
+// positions only at cb 3419..3455 (replay), where every byte agrees. The
+// eleven release checks below raise the root from 3320 to 3432. At cb 3375
+// (the 2026-12-05 set: the three hero/town pointers, m_resourceDisplay, the
+// rank group, playerIndex and flag index) the last insert's realloc path
+// still calls _Ufill's construct and expands the in-place one, keeping
+// &Widgets in a frame slot: 97.61%; at 3401..3418, 98.15%. Evidence:
+// retail's inline decisions only; DC shows no statement at these points.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-06): the eleven
+// HOMM3_RELEASE_VERIFY checks in this function.
+// Residual (98.91%, before 2026-12-06): the last push_back's insert keeps one _Construct call
 // retail expands; the inline replay puts the root at cb 3324 against
 // retail's 3357..3444. Passing gText directly as DC 9387 does is flat.
 // Keep retained text getters.
@@ -8144,6 +8152,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     int gamePos = gpGame->GetLocalPlayerGamePos();
     if (iThievesGuilds == -1)
         iThievesGuilds = gpGame->GetNumThievesGuilds(gamePos);
+    HOMM3_RELEASE_VERIFY(iThievesGuilds >= 0);
 
     int numStats;
     if (iThievesGuilds >= TTownScreenWindow::GUILD_COUNT_5)
@@ -8163,6 +8172,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     for (i = 0; i < kNumPlayers; i++)
         if (gpGame->playerDead[i])
             numDeadPlayers++;
+    HOMM3_RELEASE_VERIFY(numDeadPlayers < kNumPlayers);
 
     for (i = kNumPlayers - 1 - numDeadPlayers; i < kNumPlayers - 1; i++)
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -8194,7 +8204,9 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 last++;
             }
             int columnX = 0x103 + 66 * rankColumn;
+            HOMM3_RELEASE_VERIFY(group >= 1 && group <= kNumPlayers);
             for (int m = startIndex; m <= last; m++) {
+                HOMM3_RELEASE_VERIFY(index[m] >= 0 && index[m] < kNumPlayers);
                 Widgets.push_back(new iconWidget(
                     flagPosX[group - 1][m - startIndex] + columnX,
                     flagPosY[group - 1][m - startIndex] + 32 * category + 40,
@@ -8218,6 +8230,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             playerIndex++;
         if (playerIndex == TTownScreenWindow::GUILD_PLAYER_COLUMNS)
             break;
+        HOMM3_RELEASE_VERIFY(playerIndex < kNumPlayers);
 
         m_owners[column] = playerIndex;
         strcpy(gText, g_playerCrestNames[playerIndex]);
@@ -8231,6 +8244,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         iBestHeroValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
             hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
+            HOMM3_RELEASE_VERIFY(h != NULL);
             long strength = AI_approximate_strength(h);
             if (strength > iBestHeroValue) {
                 iBestHeroValue = strength;
@@ -8239,6 +8253,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         }
         if (iBestHero) {
             g_bestHeroIds[column] = iBestHero->id;
+            HOMM3_RELEASE_VERIFY(g_bestHeroIds[column] >= 0);
             // DC 9413/9414 re-fetch the hero by the recorded id before
             // reading its portrait; retail expands that getHero here.
             int portrait = gpGame->GetHero(g_bestHeroIds[column])->portrait;
@@ -8307,6 +8322,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         iBestMonsterValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
             town* t = gpGame->GetTown(gpGame->player[playerIndex].towns[i]);
+            HOMM3_RELEASE_VERIFY(t != NULL);
             for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
                 if (t->get_army().armies[index2] != eCreatureNone
                     && t->get_army().numTroops[index2] > 0
@@ -8323,6 +8339,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         }
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
             hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
+            HOMM3_RELEASE_VERIFY(h != NULL);
             for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
                 if (h->heroArmy.armies[index2] != eCreatureNone
                     && h->heroArmy.numTroops[index2] > 0
@@ -8338,6 +8355,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             }
         }
         if (iBestMonster != -1) {
+            HOMM3_RELEASE_VERIFY(g_bestCreatureArmySlot[column] < armyGroup::ARMY_GROUP_SLOT_COUNT);
             Widgets.push_back(new iconWidget(
                 66 * column + 255, 478, 58, 64,
                 column + CREATURE_P0,
@@ -8351,6 +8369,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     }
 
     m_resourceDisplay = new TResourceDisplay(this, true);
+    HOMM3_RELEASE_VERIFY(m_resourceDisplay != NULL);
     m_resourceDisplay->Update(false, false);
 }
 
