@@ -15,10 +15,9 @@ class town;
 struct VictoryConditionStruct {
 public:
     // Dreamcast records Type, AllowNormalVictory and AppliesToComputer (and
-    // LossConditionStruct::Type) as plain char. Retail keeps signed char:
-    // with plain char NewSMapHeader::Save's type copy and -1 tests compile
-    // to different code (95.45 -> 94.57), while signed char reproduces the
-    // retail body.
+    // LossConditionStruct::Type) as plain char. NewSMapHeader::Save's inline
+    // budget moves with the type: its note records the form that is exact
+    // with plain char.
     char Type;
     char AllowNormalVictory;
     char AppliesToComputer;

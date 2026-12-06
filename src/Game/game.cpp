@@ -6144,9 +6144,12 @@ void game::applyMapHeaderAvailability()
 // The indexed slot statements raise the root cost into retail's window
 // (root cb 1198 -> 1245). 95.45 -> 100%.
 // DC also stores each checked write's status in count before testing it.
-// Those nineteen statements raise the root cost past retail's window (cb
-// 1338: basic_string::_Eos expands in the range-throw, 98.11%), so the fused
-// tests stay until the rest of the root's cost is accounted for.
+// All nineteen statements raise the root cost past retail's window (cb
+// 1338: basic_string::_Eos expands in the range-throw, 97.46%). With the
+// victory and loss Type members plain char, as Dreamcast records them, the
+// window admits one to thirteen of them and none leaves _Grow a call
+// (89.28%). The first thirteen are written as DC has them; the last six
+// tests stay fused until the rest of the root's cost is accounted for.
 // DC game.cpp:6920 records construction of the local string from the saved
 // hero name; Mac 0xdb804+0x40c retains that constructor call.
 VA(0x004c4f10, 0x71D)
@@ -6164,20 +6167,22 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     // DC NewSMapHeader::Save records sbyte_buffer as signed char.
     signed char sbyteBuffer;
 
-    if (outfile->write(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
+    count = outfile->write(&iVersion, sizeof(iVersion));
+    if (count < sizeof(iVersion))
         return -1;
 
     boolBuffer = IsPlayable;
-    if (outfile->write(&boolBuffer, sizeof(boolBuffer))
-        < sizeof(boolBuffer))
+    count = outfile->write(&boolBuffer, sizeof(boolBuffer));
+    if (count < sizeof(boolBuffer))
         return -1;
 
-    if (outfile->write(&Size, sizeof(Size)) < sizeof(Size))
+    count = outfile->write(&Size, sizeof(Size));
+    if (count < sizeof(Size))
         return -1;
 
     boolBuffer = HasTwoLayers;
-    if (outfile->write(&boolBuffer, sizeof(boolBuffer))
-        < sizeof(boolBuffer))
+    count = outfile->write(&boolBuffer, sizeof(boolBuffer));
+    if (count < sizeof(boolBuffer))
         return -1;
 
     if (game::saveString(outfile, Name) < 0)
@@ -6186,8 +6191,8 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
         return -1;
 
     enumBuffer = iDifficulty;
-    if (outfile->write(&enumBuffer, sizeof(enumBuffer))
-        < sizeof(enumBuffer))
+    count = outfile->write(&enumBuffer, sizeof(enumBuffer));
+    if (count < sizeof(enumBuffer))
         return -1;
 
     writeValue<char>(outfile, m_maxHeroLevel);
@@ -6195,45 +6200,45 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     for (i = 0; i < kNumPlayers; ++i) {
 
         boolBuffer = PlayerSlotAttributes[i].CanBeHuman;
-        if (outfile->write(&boolBuffer, sizeof(boolBuffer))
-            < sizeof(boolBuffer))
+        count = outfile->write(&boolBuffer, sizeof(boolBuffer));
+        if (count < sizeof(boolBuffer))
             return -1;
 
         boolBuffer = PlayerSlotAttributes[i].CanBeComputer;
-        if (outfile->write(&boolBuffer, sizeof(boolBuffer))
-            < sizeof(boolBuffer))
+        count = outfile->write(&boolBuffer, sizeof(boolBuffer));
+        if (count < sizeof(boolBuffer))
             return -1;
 
         enumBuffer = PlayerSlotAttributes[i].AIStrategy;
-        if (outfile->write(&enumBuffer, sizeof(enumBuffer))
-            < sizeof(enumBuffer))
+        count = outfile->write(&enumBuffer, sizeof(enumBuffer));
+        if (count < sizeof(enumBuffer))
             return -1;
 
         writeValue<unsigned short>(outfile,
             LITTLE_ENDIAN_SHORT(PlayerSlotAttributes[i].legal_alignments));
 
         boolBuffer = PlayerSlotAttributes[i].HasRandomAlignment;
-        if (outfile->write(&boolBuffer, sizeof(boolBuffer))
-            < sizeof(boolBuffer))
+        count = outfile->write(&boolBuffer, sizeof(boolBuffer));
+        if (count < sizeof(boolBuffer))
             return -1;
 
         boolBuffer = PlayerSlotAttributes[i].GenerateHero;
-        if (outfile->write(&boolBuffer, sizeof(boolBuffer))
-            < sizeof(boolBuffer))
+        count = outfile->write(&boolBuffer, sizeof(boolBuffer));
+        if (count < sizeof(boolBuffer))
             return -1;
 
         if (PlayerSlotAttributes[i].GenerateHero) {
             ucharBuffer = PlayerSlotAttributes[i].CastleLoc.x;
-            if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
-                < sizeof(ucharBuffer))
+            count = outfile->write(&ucharBuffer, sizeof(ucharBuffer));
+            if (count < sizeof(ucharBuffer))
                 return -1;
             ucharBuffer = PlayerSlotAttributes[i].CastleLoc.y;
-            if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
-                < sizeof(ucharBuffer))
+            count = outfile->write(&ucharBuffer, sizeof(ucharBuffer));
+            if (count < sizeof(ucharBuffer))
                 return -1;
             ucharBuffer = PlayerSlotAttributes[i].CastleLoc.z;
-            if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
-                < sizeof(ucharBuffer))
+            count = outfile->write(&ucharBuffer, sizeof(ucharBuffer));
+            if (count < sizeof(ucharBuffer))
                 return -1;
         }
 
