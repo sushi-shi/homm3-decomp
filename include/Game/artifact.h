@@ -77,7 +77,7 @@ struct TArtifactTraits {
     int m_targetCombo;            // +0x18
     unsigned char m_disabled;     // +0x1c
     // Removing this artifact requires rebuilding the available-spell list.
-    unsigned char m_givesSpells;      // +0x1d
+    bool m_givesSpells;               // +0x1d
 };
 SIZE(TArtifactTraits, 32);
 

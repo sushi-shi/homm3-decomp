@@ -103,10 +103,10 @@ void InitializeAdvObjectTypeTraitsTable()
     int i;
     TAdvObjectTraits* row = aAdvObjectTypeTraitsImp;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i, ++row) {
-        row->m_enterableFromNorth = 0;
-        row->m_clearedOnVisit = 0;
-        row->m_blocksLanding = 0;
-        row->m_isDecoration = 0;
+        row->m_enterableFromNorth = false;
+        row->m_clearedOnVisit = false;
+        row->m_blocksLanding = false;
+        row->m_isDecoration = false;
         row->m_name = "";
         row->m_nameRow = i;
     }
@@ -118,20 +118,20 @@ void InitializeAdvObjectTypeTraitsTable()
     }
     for (i = 0; i < sizeof(g_adventureObjectDecorationIds)
                         / sizeof(g_adventureObjectDecorationIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectDecorationIds[i]].m_isDecoration = 1;
+        aAdvObjectTypeTraitsImp[g_adventureObjectDecorationIds[i]].m_isDecoration = true;
     }
     for (i = 0; i < sizeof(g_adventureObjectClearedOnVisitIds)
                         / sizeof(g_adventureObjectClearedOnVisitIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectClearedOnVisitIds[i]].m_clearedOnVisit = 1;
+        aAdvObjectTypeTraitsImp[g_adventureObjectClearedOnVisitIds[i]].m_clearedOnVisit = true;
     }
     for (i = 0; i < sizeof(g_adventureObjectLandBlockedIds)
                         / sizeof(g_adventureObjectLandBlockedIds[0]); ++i) {
         aAdvObjectTypeTraitsImp[g_adventureObjectLandBlockedIds[i]]
-            .m_blocksLanding = 1;
+            .m_blocksLanding = true;
     }
     for (i = 0; i < sizeof(g_adventureObjectEnterableFromNorthIds)
                         / sizeof(g_adventureObjectEnterableFromNorthIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectEnterableFromNorthIds[i]].m_enterableFromNorth = 1;
+        aAdvObjectTypeTraitsImp[g_adventureObjectEnterableFromNorthIds[i]].m_enterableFromNorth = true;
     }
 
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText(

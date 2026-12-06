@@ -82,13 +82,13 @@ DATA(0x0066c218) const SCampaignMusicCue* g_campaignMusicTraits = g_campaignMusi
 
 VA(0x0045e250, 0x160)
 MAC_ADDRESS(0x21dd80, 0x1c4)
-unsigned char initializeCampaignMusicTable()
+bool initializeCampaignMusicTable()
 {
     TResourcePtr<TTextResource> textResource(
         ResourceManager::GetText(
             DATA_COMPGEN(0x0066c484, campaignMusicTextName, "CmpMusic.txt")));
     if (!textResource.get())
-        return 0;
+        return false;
 
     unsigned strSize = 0;
     unsigned cue;
@@ -101,7 +101,7 @@ unsigned char initializeCampaignMusicTable()
     DATA(0x00694e20)
     static TAutoArrayPtr<char> campaignMusicTracks(new char[strSize]);
     if (!campaignMusicTracks.get())
-        return 0;
+        return false;
 
     char* destination = campaignMusicTracks.get();
     for (cue = 0; cue < CAMPAIGN_MUSIC_CUE_COUNT; ++cue) {
@@ -111,5 +111,5 @@ unsigned char initializeCampaignMusicTable()
         g_campaignMusicCues[cue].m_track = destination;
         destination += length;
     }
-    return 1;
+    return true;
 }

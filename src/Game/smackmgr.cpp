@@ -1058,7 +1058,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
     POINT videoPosition;
     int viewWidth, viewHeight;
     unsigned char result;
-    unsigned char aborted;
+    bool aborted;
     viewHeight = h;
     viewWidth = w;
     openSmackerVideo(id, x, y, viewWidth, viewHeight, 0, false, true);
@@ -1078,7 +1078,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             gpWindowManager->screenBitmap->GetPitch(),
             gpWindowManager->screenBitmap->GetHeight(),
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
-        aborted = 0;
+        aborted = false;
         gpInputManager->Flush();
         while (1) {
             if (SmackManager::g_playingSmack.m_smack == NULL)
@@ -1094,7 +1094,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
                 case MESSAGE_LEFT_BUTTON_DOWN:
                 case MESSAGE_RIGHT_BUTTON_DOWN:
                     if (!gbFirstTimeThrough) {
-                        aborted = 1;
+                        aborted = true;
                         break;
                     }
                     break;

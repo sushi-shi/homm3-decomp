@@ -466,7 +466,7 @@ static int CombatResultsWindowHandler(message& msg)
     // Dreamcast's local static; neither build reads it. Retail keeps its -1
     // cell directly ahead of this unit's literals (iOkay.def .. CPResult.pcx).
     DATA(0x0067015c) static int lastIMHoverID = -1;
-    unsigned char exitFlag = 0;
+    bool exitFlag = false;
 
     PollSound();
 
@@ -474,7 +474,7 @@ static int CombatResultsWindowHandler(message& msg)
         if (msg.id == MESSAGE_WIDGET
             && msg.codeX == widget::WIDGET_DESELECT
             && msg.codeY == DIALOG_RETURN_OK)
-            exitFlag = 1;
+            exitFlag = true;
     }
 
     // DC445 calls IsPast, with its ElapsedSince delegation.
@@ -482,7 +482,7 @@ static int CombatResultsWindowHandler(message& msg)
     if (deadline > 0
         && GameTime::IsPast(deadline)) {
         msg.codeY = DIALOG_RETURN_OK;
-        exitFlag = 1;
+        exitFlag = true;
     }
 
     if (exitFlag) {

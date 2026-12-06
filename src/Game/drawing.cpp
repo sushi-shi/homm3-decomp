@@ -578,27 +578,27 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     }
 
     if (gConfig.iCombatGridLevel || InPlacementPhase) {
-        unsigned char newGrid = 0;
-        unsigned char oldGrid = 0;
-        unsigned char changed = 0;
+        bool newGrid = false;
+        bool oldGrid = false;
+        bool changed = false;
         int i;
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (iLastDrawGridShade[i] != iCurDrawGridShade[i]) {
-                changed = 1;
+                changed = true;
                 break;
             }
         }
 
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (iCurDrawGridShade[i]) {
-                newGrid = 1;
+                newGrid = true;
                 break;
             }
         }
 
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (iLastDrawGridShade[i]) {
-                oldGrid = 1;
+                oldGrid = true;
                 break;
             }
         }
@@ -720,7 +720,7 @@ MAC_ADDRESS(0x0a581c, 0x5d8)
 DC_LOC(982, 122)
 void combatManager::UpdateMouseGrid(int newMouseGridIndex,
                                     std::vector<long>& hexes,
-                                    unsigned char forceUpdate)
+                                    bool forceUpdate)
 {
     DATA(0x006772d8)
     static int lastMouseGridIndex = -1;
@@ -834,7 +834,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         iNewMouseGridIndex = -1;
     }
 
-    UpdateMouseGrid(iNewMouseGridIndex, hexes, 0);
+    UpdateMouseGrid(iNewMouseGridIndex, hexes, false);
 }
 
 // Complete keeps the DC six-stage battlefield compositor. The first pass
@@ -1242,7 +1242,7 @@ DC_LOC(1661, 28)
 int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
                               int x, int y, SLimitData* limits,
                               bool isFlipped,
-                              unsigned char colorRow)
+                              bool colorRow)
 {
     SLimitData temp_limit_data;
     if (!limits)
@@ -1651,7 +1651,7 @@ void combatManager::ComputeMaxExtent()
             }
             DrawArcher(archer.Sprite, archer.Sequence, archer.Frame,
                        drawX, archer.Y - army::OFFSET_Y, NULL,
-                       !archer.Facing, 0);
+                       !archer.Facing, false);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
         }
@@ -1731,7 +1731,7 @@ void combatManager::CycleCombatScreen()
         highlighterSlot = -1;
     }
 
-    unsigned char cyclingCreatures = 0;
+    bool cyclingCreatures = false;
     unsigned char cycleMonster[NUM_SIDES][MAX_COMBAT_ARMIES];
     memset(cycleMonster, 0, sizeof(cycleMonster));
     for (side = 0; side < NUM_SIDES; side++) {
@@ -1746,7 +1746,7 @@ void combatManager::CycleCombatScreen()
                             && GameTime::ElapsedSince(stack->iLastFidgetTime)
                                 > stack->sMonFrameInfo.iFidgetFrequency))) {
                 MarkCreatureEffect(side, slot);
-                cyclingCreatures = 1;
+                cyclingCreatures = true;
                 cycleMonster[side][slot] = 1;
             }
             if (stack->is_in_area_highlight())
@@ -1895,7 +1895,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
         bDoWince = false;
 
     if (LoadSpellEffect(effect))
-        target_army->bShowPowEffect = 1;
+        target_army->bShowPowEffect = true;
 
     int frame = 0;
     if (bDoWince) {
@@ -1921,7 +1921,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
         DrawFrame(true, false, false, iDelay, true, true);
         frame++;
     }
-    target_army->bShowPowEffect = 0;
+    target_army->bShowPowEffect = false;
     DrawFrame(true, false, false, iDelay, true, true);
 }
 

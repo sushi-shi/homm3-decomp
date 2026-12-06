@@ -241,12 +241,12 @@ public:
     // CSprite::GetNumFrames and raises iDrawPriority to at least 5; its
     // animation loop then drives all five. CastSpell's shared post-cast
     // walk independently writes bShowAttackFrames and iDrawPriority.
-    unsigned char bShowAttackFrames;     // +0x00
+    bool bShowAttackFrames;              // +0x00
     // The retained copy constructor (0x437a00) proves these five
     // animation-state bytes and the byte at +0x0c are independent
     // members: retail copies each one and leaves their alignment bytes
     // untouched, so no pad is spelled after them.
-    unsigned char bShowRangeFrames;      // +0x01
+    bool bShowRangeFrames;               // +0x01
     signed char iShowAttackFrameType;    // +0x02
     signed char iNextFrameType;          // +0x03
     signed char iRemainingFramesToPlay;  // +0x04
@@ -257,7 +257,7 @@ public:
     // been re-placed in the grid - i.e. the draw order a moving stack
     // takes against the row it is entering.
     int iDrawPriority;                   // +0x08
-    unsigned char bShowTroopCount;              // +0x0c
+    bool bShowTroopCount;                       // +0x0c
     // The stack this one is moving to attack, as a (side, slot) pair, -1
     // for none: ValidAttack (0x523bb0) compares the target hexcell's
     // armySide/armySlot against it and ValidFlight looks the enemy up
@@ -279,7 +279,7 @@ public:
     // 100/+0x64. ResetRound (0x447120) raises the first when the round's
     // poison bites and counts the second down, sending the stack to
     // ProcessDeath the moment it reaches zero.
-    unsigned char bShowPowEffect;  // +0x20
+    bool bShowPowEffect;  // +0x20
     // DC army.iMirrorSourceIndex / army.iMirrorDestIndex (members.csv
     // army@36 and @40, the same unshifted low run bShowPowEffect 32 and
     // iRoundsLeftBeforeVanish 44 already pair). InitClean (0x43d5c0)
@@ -294,13 +294,13 @@ public:
     // army::Fly (0x4b4a40) raises it for the duration of the flight
     // animation and clears it in the same quick-combat-gated tail that
     // stops the walk sample.
-    unsigned char IsMoving;       // +0x30
+    bool IsMoving;                // +0x30
     // DC army.LetsPretendImNotHere (members.csv army@49, the byte
     // straight after IsMoving in the run this header already pairs
     // unshifted). SetupAnimation (0x446830) raises it across the single
     // combatManager::DrawFrame that captures the clean background and
     // drops it again immediately after - "draw the field without me".
-    unsigned char LetsPretendImNotHere; // +0x31
+    bool LetsPretendImNotHere; // +0x31
     // Creature roster id: ai_tactical compares it against the war
     // machines 0x93/0x94 (get_ranged_attack_value 0x435cb0,
     // set_melee_enemies 0x43bf20) and 0x95 (get_damage_value 0x436e30).
@@ -409,11 +409,11 @@ public:
     // do_multi_head_attack (0x440310) is the witness - it raises the
     // byte on the head it burned, and only when adjust_damage handed
     // back a non-zero fire component.
-    unsigned char show_fire_shield;  // +0xe8
+    bool show_fire_shield;  // +0xe8
     // Damage sets bSomeUnitsDamaged on every hit and bAllUnitsKilled when the
     // stack becomes empty.
-    unsigned char bSomeUnitsDamaged; // +0xe9
-    unsigned char bAllUnitsKilled;   // +0xea
+    bool bSomeUnitsDamaged; // +0xe9
+    bool bAllUnitsKilled;            // +0xea
     // DC army.iPostPowSpellToCast (members.csv army@216, a SpellID -
     // retail sits a flat +0x14 above the DC record from hitByCreature
     // onward, so DC 216 lands on +0xec). PowEffect's post-animation
@@ -424,7 +424,7 @@ public:
     // the iMirror pair, which is a second and independent witness that
     // +0xec is a dword field and not pad.
     SpellID iPostPowSpellToCast;     // +0xec
-    unsigned char hitByCreature;  // +0xf0
+    bool hitByCreature;  // +0xf0
     // The stack's own place in combatManager::Armies, the original
     // Dreamcast (group, index) pair that groupToAttack/indexToAttack
     // above mirror for the target. group is the side that OWNS the
@@ -705,8 +705,8 @@ public:
     // mastery percentage, and a stack carrying BOTH takes the smaller of
     // the two. DC names (members.csv army@1180 / @1181), both T_UCHAR,
     // and the retail body loads each with a byte `mov`/`test` pair.
-    unsigned char residualBlindness;  // +0x4c0
-    unsigned char residualParalyze;   // +0x4c1
+    bool residualBlindness;  // +0x4c0
+    bool residualParalyze;            // +0x4c1
     // Forgetfulness's mastery level, the gate can_shoot pairs with
     // forgetfulnessRounds: `>= 2` (advanced or expert) stops the stack
     // shooting outright. It does NOT land on any of the per-spell rows
@@ -732,7 +732,7 @@ public:
     // finds a stack whose byte here is non-zero, so the byte is a
     // per-stack "this side has one of these" marker whose meaning that
     // latch does not name either.
-    unsigned char OnNativeTerrain;      // +0x4d8
+    bool OnNativeTerrain;               // +0x4d8
     // The DEFEND stance's banked defense bonus: new_turn (0x446e30)
     // subtracts it back out of defenseSkill and clears creatureId bit
     // 27 in the same breath, so the bit is "is defending" and this word
@@ -812,7 +812,7 @@ public:
     // such as get_cure_value keep the call. DC attributes it to an ai.cpp use site.
     ~army();
     void chooseFaerieDragonSpell();
-    unsigned char castEnchanterSpell();
+    bool castEnchanterSpell();
     bool check_obstacle_attacks(bool is_walking);
     void clear_AI_values();
     void consider_attack(const army* enemy, long value,
@@ -987,7 +987,7 @@ private:
     // retail layout while the gate records the Dreamcast names.
     int iMorale;                           // +0x4e8, DC iMorale
     int iLuck;                             // +0x4ec, DC iLuck
-    unsigned char reset_this_round;              // +0x4f0, DC reset_this_round
+    bool reset_this_round;                       // +0x4f0, DC reset_this_round
     bool is_area_effect_target;  // +0x4f1
     army_array bound_armies;      // +0x4f4
     army_array binders;           // +0x504

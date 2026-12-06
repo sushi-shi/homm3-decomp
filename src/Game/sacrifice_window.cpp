@@ -816,7 +816,7 @@ void type_sacrifice_window::set_artifact_mode()
 
     update_offering(current_artifact_widget, current_artifact_value,
                     holding_artifact);
-    sacrificing_artifacts = 1;
+    sacrificing_artifacts = true;
     empty_backpack_button->enable(
         current_hero->get_number_in_backpack(true) > 0);
     sacrifice_button->enable(false);
@@ -958,7 +958,7 @@ void type_sacrifice_window::set_creature_mode()
 
     current_creature.m_group = -1;
     update_creature_offering(current_creature);
-    sacrificing_artifacts = 0;
+    sacrificing_artifacts = false;
     max_creatures_button->enable(false);
     creature_slider->enable(false);
     sacrifice_button->enable(false);

@@ -55,7 +55,7 @@ public:
     TSkillMastery m_1stSkillLevel;  // +0x10
     TSecondarySkill m_2ndSkill;  // +0x14
     TSkillMastery m_2ndSkillLevel;  // +0x18
-    unsigned char m_startsWithSpellbook;  // +0x1c
+    bool m_startsWithSpellbook;  // +0x1c
     // Dreamcast m_startsWithSpellbook is one byte at +0x1c, followed by
     // m_startingSpell at +0x20.
     SpellID m_startingSpell;  // +0x20

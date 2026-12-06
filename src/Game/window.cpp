@@ -596,7 +596,7 @@ void heroWindow::AddWidgetsToMessageStream()
 // Nested sleeps notify widgets only on the first sleep and final wake.
 VA(0x005ff5b0, 0x33)
 MAC_ADDRESS(0x20bd40, 0x74)  // anchor-callee, callers byte-proven
-void heroWindow::sleepAllWidgets(unsigned char sleep)
+void heroWindow::sleepAllWidgets(bool sleep)
 {
     if (sleep) {
         if (m_sleepCount++ == 0)

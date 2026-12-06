@@ -181,7 +181,7 @@ private:
 
     hero* current_hero;
     type_artifact_offering holding_artifact;  // +0x64
-    unsigned char sacrificing_artifacts;      // +0x74
+    bool sacrificing_artifacts;               // +0x74
     // +0x75: DoModal 0x5653b0 tests this byte to choose set_artifact_mode
     // over set_creature_mode. The Dreamcast field roster puts
     // can_sacrifice_artifacts at DC +0x6d, and the proven 8-byte CAdvPopup

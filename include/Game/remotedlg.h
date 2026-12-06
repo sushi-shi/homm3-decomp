@@ -73,7 +73,7 @@ protected:
     int m_spriteFrame;  // +0x64
     int m_seq;  // +0x68
     const char* m_sSprite;  // +0x6c
-    unsigned char m_palUpdated;  // +0x70
+    bool m_palUpdated;  // +0x70
     CSprite* m_pSprite;  // +0x74
 
     void CalcSpriteDimensions(CSprite* pSprite, int& maxWidth,
@@ -101,7 +101,7 @@ public:
     CNetMsgHandlerPause m_netMsgHandler;  // +0x7c
     // Public: advManager::DoCombat re-runs the local CheckLevel when the
     // remote player dropped mid-pick. Access-only change.
-    unsigned char m_playerDropped;  // +0x8c
+    bool m_playerDropped;  // +0x8c
     CLevelPickWaitDlg();
     void WaitForLevels(int fromWho);
     virtual int handle_message(message& msg);  // slot 3
@@ -137,7 +137,7 @@ public:
     // Access-only change - no member moved, no declarator added.
     CCombatInitMsg m_combatInitMsg;  // +0x80 (retail by-value copy)
     CNetMsgHandlerPause m_netMsgHandler;  // +0xbc0
-    unsigned char m_combatInitMsgReceived;  // +0xbd0
+    bool m_combatInitMsgReceived;  // +0xbd0
 };
 // CCombatInitMsg gives the containing dialog eight-byte alignment, so the
 // received byte's +0xbd1 end rounds to 0xbd8. DoCombat's local begins at
@@ -197,7 +197,7 @@ protected:
     int m_x;  // +0x00
     int m_y;  // +0x04
     int m_lastFrame;  // +0x08
-    unsigned char m_started;  // +0x0c
+    bool m_started;  // +0x0c
     bool m_sending;  // +0x0d
     bool m_drawText;  // +0x0e
     CSaveScreen* m_saveScreen;  // +0x10

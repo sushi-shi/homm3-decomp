@@ -107,8 +107,8 @@ void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
 {
     bool OldCyclingValue = ColorCyclingEnabled;
     ColorCyclingEnabled = false;
-    unsigned char savedPause = animCtrPaused;
-    animCtrPaused = 1;
+    bool savedPause = animCtrPaused;
+    animCtrPaused = true;
 
     CompleteDraw(false);
     UpdateScreen(0, 0);
@@ -214,7 +214,7 @@ void advManager::DoEventAnchor(hero* current_hero, bool human_player)
         cursorType = HERO;
         cursorBaseFrame = 0;
         cursorSequence = current_hero->GetStandSequence();
-        cursorVisible = 1;
+        cursorVisible = true;
         FizzleCenter(FIZZLE_SOUND_KILL_FADE);
 
         int foughtBattle;
@@ -753,17 +753,17 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
     for (i = 0; i < BlackBox->SecondarySkills.size(); i++) {
         TSecondarySkill skill = BlackBox->SecondarySkills[i].type;
         TSkillMastery level = BlackBox->SecondarySkills[i].level;
-        unsigned char skillGiven = 0;
+        bool skillGiven = false;
         // hero::get_secondary_skill for these level reads measures 97.48.
         if (current_hero->SSLevel[skill] == 0
             && current_hero->numSSs < kNumSecSkillsPerHero) {
             current_hero->GiveSS(skill, level);
-            skillGiven = 1;
+            skillGiven = true;
         } else if (current_hero->SSLevel[skill] > 0
                    && current_hero->SSLevel[skill] < level) {
             current_hero->GiveSS(skill,
                 level - current_hero->SSLevel[skill]);
-            skillGiven = 1;
+            skillGiven = true;
         }
         if (!skillGiven)
             continue;
@@ -1086,7 +1086,7 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
         cursorDirection = heroBoat->facing;
         cursorBaseFrame = 0;
         cursorSequence = heroBoat->GetStandSequence();
-        cursorVisible = 1;
+        cursorVisible = true;
         CompleteDraw(false);
         UpdateScreen(0, 0);
     }
@@ -2287,8 +2287,8 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
 
     bool oldColorCycling = ColorCyclingEnabled;
     ColorCyclingEnabled = false;
-    unsigned char oldAnimCtrPaused = animCtrPaused;
-    animCtrPaused = 1;
+    bool oldAnimCtrPaused = animCtrPaused;
+    animCtrPaused = true;
     CompleteDraw(false);
     UpdateScreen(0, 0);
     EraseObj(cell, point, true);
@@ -4562,7 +4562,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             gpMouseManager->ShowPointer(true);
             {
                 type_university_window universityWindow(
-                    current_hero, cell->get_university(), 0);
+                    current_hero, cell->get_university(), false);
                 universityWindow.CenterWindow(-1, -1);
                 universityWindow.DoModal(false);
             }
@@ -5604,7 +5604,7 @@ const int g_netCombatSaveVersion = 42;
 
 VA(0x004ad1f0, 0x148)
 MAC_ADDRESS(0x0ba8b4, 0x290)  // anchor-vtable 0x63e508 slot 0; anchor-callee town::load + hero::load, retail-only
-unsigned char CCombatInitMsg::read(TAbstractFile* infile)
+bool CCombatInitMsg::read(TAbstractFile* infile)
 {
     infile->read(&m_point, sizeof(m_point));
     m_leftHero = readValue<char>(infile) != 0;
@@ -5624,7 +5624,7 @@ unsigned char CCombatInitMsg::read(TAbstractFile* infile)
     m_town.load(infile, g_netCombatSaveVersion);
     m_leftHeroData.load(infile, g_netCombatSaveVersion);
     m_rightHeroData.load(infile, g_netCombatSaveVersion);
-    return 1;
+    return true;
 }
 
 // The mirror. `write` is const across this whole message family - it is
@@ -5632,7 +5632,7 @@ unsigned char CCombatInitMsg::read(TAbstractFile* infile)
 // so the five member calls share one mutable alias.
 VA(0x004ad340, 0x126)
 MAC_ADDRESS(0x0bab44, 0x228)  // anchor-vtable 0x63e508 slot 1; anchor-callee town::save + hero::save, retail-only
-unsigned char CCombatInitMsg::write(TAbstractFile* outfile) const
+bool CCombatInitMsg::write(TAbstractFile* outfile) const
 {
     CCombatInitMsg* record = const_cast<CCombatInitMsg*>(this);
 
@@ -5654,7 +5654,7 @@ unsigned char CCombatInitMsg::write(TAbstractFile* outfile) const
     record->m_town.save(outfile);
     record->m_leftHeroData.save(outfile);
     record->m_rightHeroData.save(outfile);
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\events.cpp:6248/6261 - the RAII pause DoCombat holds across a
@@ -5668,8 +5668,8 @@ inline CTurnDurationPause::CTurnDurationPause()
 {
     g_turnDuration.Pause();
     if (gbGoSolo) {
-        gpGame->player[giSoloPos].isLocal = 1;
-        gpGame->player[giSoloPos].isHuman = 1;
+        gpGame->player[giSoloPos].isLocal = true;
+        gpGame->player[giSoloPos].isHuman = true;
     }
 }
 
@@ -5682,8 +5682,8 @@ inline CTurnDurationPause::~CTurnDurationPause()
 {
     g_turnDuration.Resume();
     if (gbGoSolo && giCurPlayer == giSoloPos) {
-        gpGame->player[giSoloPos].isLocal = 0;
-        gpGame->player[giSoloPos].isHuman = 0;
+        gpGame->player[giSoloPos].isLocal = false;
+        gpGame->player[giSoloPos].isHuman = false;
     }
 }
 
@@ -5772,17 +5772,17 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     int winningPlayer;  // DC winning_player
     CTurnDurationPause turnDurationPause;
 
-    unsigned char rightHuman =
+    bool rightHuman =
         iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
-    unsigned char leftHuman = leftPlayer >= 0 && gpGame->IsHuman(leftPlayer);
+    bool leftHuman = leftPlayer >= 0 && gpGame->IsHuman(leftPlayer);
     if (iSeed == -1)
         iSeed = Random(1, 1000);
     DemobilizeCurrHero(false, true);
     Reseed(0, 0);
 
-    unsigned char replay = 0;
+    bool replay = false;
     if (gbGoSolo && gbGoSoloTest)
-        replay = 1;
+        replay = true;
     if (!rightHuman && !leftHuman && !replay) {
         hero* loser;
         int winningPlayer;

@@ -118,7 +118,7 @@ DC_ADDRESS(0x14bcf4, 0x194)
 MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
 DC_LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
-    int spell, const hero* currentHero, unsigned char rollover)
+    int spell, const hero* currentHero, bool rollover)
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     std::string result;
@@ -599,7 +599,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             int id = msg.codeY;
             if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                 int spell = SpellMap[id - SPELL_0_ID];
-                NormalDialog(get_spell_description(spell, &Hero, 0).c_str(),
+                NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             } else {
@@ -711,7 +711,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     }
                 } else {
                     NormalDialog(
-                        get_spell_description(spell, &Hero, 0).c_str(),
+                        get_spell_description(spell, &Hero, false).c_str(),
                         NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell, -1, 0,
                         -1, 0, -1, 0);
                 }
@@ -779,7 +779,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                     int spell = SpellMap[id - SPELL_0_ID];
-                    rollover = get_spell_description(spell, &Hero, 1);
+                    rollover = get_spell_description(spell, &Hero, true);
                 } else {
                     int helpId = convertID2HelpID(id);
                     if (helpId >= 0)

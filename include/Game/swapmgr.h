@@ -254,10 +254,10 @@ public:
     int m_armySelectionPending;            // +0x58
     // 0x5ae500 sets this for a network trade between distinct human owners;
     // SendHeroUpdate and CanModHero use it for the two-player handshake.
-    unsigned char m_humanPlayerTrade;  // +0x5c  two-human cross-owner network trade
+    bool m_humanPlayerTrade;  // +0x5c  two-human cross-owner network trade
     // Role-derived name: receive-from-ally clears this, GiveMeStuff sets it. UpdateArrows points away from our
     // hero while set; CanModHero prevents editing during the receiving phase.
-    unsigned char m_givingToAlly;  // +0x5d  default 1; giver/receiver phase in a human trade
+    bool m_givingToAlly;  // +0x5d  default 1; giver/receiver phase in a human trade
     // +0x5e, +0x5f pad
     // Open saves the installed handler before allocating CSwapMgrNetMsgHandler;
     // Close restores it and deletes the owned handler below.

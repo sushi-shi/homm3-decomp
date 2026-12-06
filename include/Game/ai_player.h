@@ -242,8 +242,8 @@ struct HeroDestination : public type_point {
 public:
     long value;
     long move_cost;
-    unsigned char is_nearby;
-    unsigned char is_critical;
+    bool is_nearby;
+    bool is_critical;
 
     // CodeView dc 0x380f0 marks this default constructor compiler-generated
     // (compgenx). The type_point base supplies its implicit construction.

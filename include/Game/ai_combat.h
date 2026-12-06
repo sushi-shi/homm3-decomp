@@ -208,7 +208,7 @@ protected:
 
     long mana;  // +0x14
 
-    unsigned char can_cast_spells;  // +0x18, natural padding to +0x1c
+    bool can_cast_spells;  // +0x18, natural padding to +0x1c
     // Sum of the units' combat values, rather than their hit points.
     long total_combat_value;  // +0x1c
 
@@ -230,7 +230,7 @@ protected:
 
     const hero* enemy_hero;  // +0x2c, Dreamcast const hero*
 
-    unsigned char wall_archery_penalty;  // +0x30, natural padding at +0x31
+    bool wall_archery_penalty;  // +0x30, natural padding at +0x31
     short wall_speed_limit;  // +0x32
 };
 

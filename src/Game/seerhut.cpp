@@ -132,10 +132,10 @@ type_quest::~type_quest()
 
 VA(0x0056ccb0, 0x44)
 MAC_ADDRESS(0x16410c, 0x60)
-unsigned char type_quest::hasExpired() const
+bool type_quest::hasExpired() const
 {
     if (m_limit < 0)
-        return 0;
+        return false;
     return m_limit < gpGame->get_current_turn();
 }
 
@@ -345,7 +345,7 @@ std::string type_experience_quest::getQuestDescription()
 
 VA(0x0056d490, 0x1A)
 MAC_ADDRESS(0x164884, 0x1c)
-unsigned char type_experience_quest::isSatisfied(hero* currentHero)
+bool type_experience_quest::isSatisfied(hero* currentHero)
 {
     return currentHero->Level >= m_requiredLevel;
 }
@@ -435,14 +435,14 @@ std::string type_skill_quest::getQuestDescription()
 // E:\gamedcs\seerhut.cpp
 VA(0x0056da70, 0x60)
 MAC_ADDRESS(0x164d74, 0xd0)  // anchor-vtable 0x6417c4 slot 2, retail-only
-unsigned char type_skill_quest::isSatisfied(hero* currentHero)
+bool type_skill_quest::isSatisfied(hero* currentHero)
 {
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         int have = currentHero->GetPrimarySkill(i);
         if (have < m_requiredSkills[i])
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 // Mac Complete retains this common skill-picture dialog at code0:0x164e44
@@ -654,10 +654,10 @@ int type_defeat_hero_quest::questType()
 
 VA(0x0056e3e0, 0x29)
 MAC_ADDRESS(0x165644, 0x38)
-unsigned char type_defeat_hero_quest::isSatisfied(hero* currentHero)
+bool type_defeat_hero_quest::isSatisfied(hero* currentHero)
 {
     if (currentHero->playerOwner < 0)
-        return 0;
+        return false;
     return (m_satisfiedMask & (1 << currentHero->playerOwner)) != 0;
 }
 
@@ -790,12 +790,12 @@ int type_monster_quest::questType()
 
 VA(0x0056ebd0, 0x26)
 MAC_ADDRESS(0x165ca0, 0x28)
-unsigned char type_monster_quest::isSatisfied(hero* currentHero)
+bool type_monster_quest::isSatisfied(hero* currentHero)
 {
     int owner = currentHero->playerOwner;
 
     if (owner < 0)
-        return 0;
+        return false;
     return owner == m_defeatedBy;
 }
 
@@ -979,14 +979,14 @@ std::string type_artifact_quest::getQuestDescription()
 
 VA(0x0056f800, 0x58)
 MAC_ADDRESS(0x1667ec, 0x9c)
-unsigned char type_artifact_quest::isSatisfied(hero* currentHero)
+bool type_artifact_quest::isSatisfied(hero* currentHero)
 {
     if (m_artifacts.size() == 0)
-        return 0;
+        return false;
     for (unsigned i = 0; i < m_artifacts.size(); ++i)
         if (!currentHero->HasArtifact(m_artifacts[i]))
-            return 0;
-    return 1;
+            return false;
+    return true;
 }
 
 VA(0x0056f860, 0x37)
@@ -1169,14 +1169,14 @@ std::string type_creature_quest::getQuestDescription()
 
 VA(0x00570760, 0x60)
 MAC_ADDRESS(0x1672d4, 0xa4)
-unsigned char type_creature_quest::isSatisfied(hero* currentHero)
+bool type_creature_quest::isSatisfied(hero* currentHero)
 {
     if (m_types.size() == 0)
-        return 0;
+        return false;
     for (unsigned i = 0; i < m_types.size(); ++i)
         if (currentHero->heroArmy.get_creature_total(m_types[i]) < m_counts[i])
-            return 0;
-    return 1;
+            return false;
+    return true;
 }
 
 VA(0x005707c0, 0xB3)
@@ -1401,20 +1401,20 @@ std::string type_resource_quest::getQuestDescription()
 // every one of the seven treasury balances must cover the quest price.
 VA(0x005717b0, 0x4B)
 MAC_ADDRESS(0x168004, 0xf0)  // anchor-vtable
-unsigned char type_resource_quest::isSatisfied(hero* currentHero)
+bool type_resource_quest::isSatisfied(hero* currentHero)
 {
     int owner = currentHero->playerOwner;
     if (owner < 0)
-        return 0;
+        return false;
 
     long* playerResources = gpGame->player[owner].resources;
     int i = 0;
     while (i <= GOLD) {
         if (playerResources[i] < m_resources[i])
-            return 0;
+            return false;
         ++i;
     }
-    return 1;
+    return true;
 }
 
 VA(0x00571800, 0x3D)
@@ -1538,7 +1538,7 @@ type_be_hero_quest::type_be_hero_quest(bool seerHut)
 
 VA(0x00571f00, 0x19)
 MAC_ADDRESS(0x168800, 0x18)
-unsigned char type_be_hero_quest::isSatisfied(hero* currentHero)
+bool type_be_hero_quest::isSatisfied(hero* currentHero)
 {
     return currentHero->id == m_requiredHero;
 }
@@ -1646,7 +1646,7 @@ type_belong_to_player_quest::type_belong_to_player_quest(bool seerHut)
 
 VA(0x005724f0, 0x1A)
 MAC_ADDRESS(0x168d30, 0x1c)
-unsigned char type_belong_to_player_quest::isSatisfied(hero* currentHero)
+bool type_belong_to_player_quest::isSatisfied(hero* currentHero)
 {
     return currentHero->playerOwner == m_requiredOwner;
 }
@@ -2579,7 +2579,7 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         int intBuffer;
         infile->read(&intBuffer, sizeof(intBuffer));
         infile->read(&m_reward, sizeof(m_reward));
-        unsigned char noQuest = readValue<unsigned char>(infile) != 0;
+        bool noQuest = readValue<unsigned char>(infile) != 0;
         CompletedByPlayer = readValue<unsigned char>(infile);
         m_visitedPlayers = readValue<unsigned char>(infile);
         readValue<unsigned char>(infile);  // reserved legacy byte

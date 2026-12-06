@@ -57,7 +57,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type);
 // All callers are in this TU; keep ordinary static helpers in native order.
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                           bool complex_choice);
-static unsigned char wants_skill(const hero* our_hero, TSecondarySkill skill,
+static bool wants_skill(const hero* our_hero, TSecondarySkill skill,
                                 bool complex_choice);
 static long get_school_value(const hero* our_hero, TSecondarySkill skill);
 
@@ -65,7 +65,7 @@ int AI_resource_cost(const playerData* player, const int* resources);
 int AI_resource_cost(long player_id, const int* resources);
 static long valueOfUniversity(const hero* currentHero,
                          type_university* university,
-                         unsigned char mustPay);
+                         bool mustPay);
 static void buy_artifacts(hero* current_hero, town* current_town);
 static void buy_siege_engine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);
@@ -228,7 +228,7 @@ static void IncrementHourGlass()
 DC_ADDRESS(0x10d57c, 0x38)
 MAC_ADDRESS(0x13d724, 0x64)
 DC_LOC(150, 10)
-static void RestoreMouse(unsigned char mouse_was_visible)
+static void RestoreMouse(bool mouse_was_visible)
 {
     if (mouse_was_visible && !gpMouseManager->IsVis()) {
         int saveShowIt = bShowIt;
@@ -471,7 +471,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             break;
         type_university university;
         university.initializeMagicSkills();
-        long value = valueOfUniversity(current_hero, &university, 0);
+        long value = valueOfUniversity(current_hero, &university, false);
         if (value > 0)
             current_town->buy_building(EXTRA_0_ID);
         break;
@@ -520,8 +520,8 @@ static const hero* get_best_hero(long player_id)
 DC_ADDRESS(0x10e298, 0x9a)
 MAC_ADDRESS(0x13f6d8, 0xac)
 DC_LOC(662, 15)
-static unsigned char should_garrison_town(const hero* current_hero,
-                                          const town* current_town)
+static bool should_garrison_town(const hero* current_hero,
+                                 const town* current_town)
 {
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (victory.Type == eVCCaptureTown) {
@@ -530,10 +530,10 @@ static unsigned char should_garrison_town(const hero* current_hero,
         if (townId >= 0 && townId == current_town->id) {
             const hero* bestHero = get_best_hero(giCurPlayer);
             if (current_hero != bestHero)
-                return 1;
+                return true;
         }
     }
-    return 0;
+    return false;
 }
 
 // Inlined into MoveHero. The loops and `cost` local are fixed by the
@@ -654,9 +654,9 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
 
     long maximumDistance = 32000;
     if (current_hero->targetX < 0)
-        current_hero->target_is_critical = 0;
+        current_hero->target_is_critical = false;
     destination.x = -1;
-    destination.is_nearby = 0;
+    destination.is_nearby = false;
     rawValue = 0;
 
     long maxDistance = 1000;
@@ -700,7 +700,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     }
 
     originalDestination = destination;
-    unsigned char destinationWasUnvisited =
+    bool destinationWasUnvisited =
         !(GetMapExtra(originalDestination)
           & giCurPlayerBit);
     int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
@@ -1713,7 +1713,7 @@ VA(0x00524dd0, 0xF3)
 DC_ADDRESS(0x113ae4, 0x138)
 MAC_ADDRESS(0x13e904, 0x178)
 DC_LOC(3645, 55)
-static unsigned char wants_skill(const hero* our_hero, TSecondarySkill first,
+static bool wants_skill(const hero* our_hero, TSecondarySkill first,
                          bool complex_choice)
 {
     long skillValue[kNumSecSkills];
@@ -1744,12 +1744,12 @@ static unsigned char wants_skill(const hero* our_hero, TSecondarySkill first,
         int skill = skillIndex[i];
         if (our_hero->get_secondary_skill(TSecondarySkill(skill)) == eMasteryNone) {
             if (skill == first)
-                return 1;
+                return true;
             if (--openSlots <= 0)
-                return 0;
+                return false;
         }
     }
-    return 1;
+    return true;
 }
 
 VA(0x00524ed0, 0xED)
@@ -2014,7 +2014,7 @@ VA(0x00525bf0, 0xac)
 MAC_ADDRESS(0x13eb18, 0xe4)
 static long valueOfUniversity(const hero* currentHero,
                          type_university* university,
-                         unsigned char mustPay)
+                         bool mustPay)
 {
     if (currentHero->numSSs >= kNumSecSkillsPerHero)
         return 0;
@@ -2046,7 +2046,7 @@ static long value_of_university(const hero* current_hero, NewmapCell* cell)
 {
     ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
         static_cast<void*>(cell));
-    return valueOfUniversity(current_hero, info->get_university(), 1);
+    return valueOfUniversity(current_hero, info->get_university(), true);
 }
 
 VA(0x00525ca0, 0x11e)
@@ -2430,7 +2430,7 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     long times_castable) const
 {
     const TSpellTraits& traits = akSpellTraits[spell];
-    unsigned char coversWholeArmy = !SpellTargetsASingleArmy(spell, mastery);
+    bool coversWholeArmy = !SpellTargetsASingleArmy(spell, mastery);
     long totalDuration = duration * times_castable;
     if (coversWholeArmy) {
         times_castable = list.size();
@@ -2503,9 +2503,9 @@ DC_LOC(1632, 29)
 long type_spellvalue::get_best_spell_value(long bits) const
 {
     long best = 0;
-    unsigned char capped = 0;
+    bool capped = false;
     if (our_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-        capped = 1;
+        capped = true;
     if (power == 0)
         return 0;
 
@@ -3016,7 +3016,7 @@ DC_LOC(2306, 78)
 static long value_of_enemy_town(const hero* current_hero, const town* enemy_town, short move_cost, NewmapCell* cell)
 {
     int creatureCost[NUM_RESOURCES];
-    unsigned char includeGrowth;
+    bool includeGrowth;
     TCreatureType creature;
     hero* defendingHero;
     playerData* player = current_hero->get_player();
@@ -3041,12 +3041,12 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
         townValue += 3 * AI_resource_cost(player, siloIncome);
     }
 
-    includeGrowth = 0;
+    includeGrowth = false;
     if ((move_cost - current_hero->currMobility)
                 / current_hero->maxMobility
             + gpGame->day
         >= DAY_OF_WEEK_SUNDAY)
-        includeGrowth = 1;
+        includeGrowth = true;
     for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         long population = enemy_town->population[dwelling];
         if (includeGrowth)
@@ -3582,7 +3582,7 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
         && currentTown->HasBuilding(EXTRA_0_ID, true)) {
         type_university university;
         university.initializeMagicSkills();
-        value = valueOfUniversity(currentHero, &university, 1);
+        value = valueOfUniversity(currentHero, &university, true);
     }
 
     if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
@@ -4122,7 +4122,7 @@ void __cdecl AI_examine_map()
                     } else {
                         for (int skill = eMasteryNone; skill < eMasteryExpert; skill++) {
                             if (CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
-                                    eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, 0) <= 100)
+                                    eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, false) <= 100)
                                 break;
                             extraMovement[skill]++;
                         }

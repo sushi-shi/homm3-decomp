@@ -144,7 +144,7 @@ void computeLineShape(
         *flipX = false;
         return;
     }
-    b8 hasCornerVariant = traits.getNumTilesOfLineShape(LINE_SE_VARIANT) > 0;
+    bool hasCornerVariant = traits.getNumTilesOfLineShape(LINE_SE_VARIANT) > 0;
     for (u32 reflection = 0; reflection < 4; ++reflection) {
         const s32* order = g_rmgLineReflectedNeighbours
             [g_rmgLineReflections[reflection][0]][g_rmgLineReflections[reflection][1]];

@@ -24,7 +24,7 @@ public:
     void DoModal();
     virtual int WindowHandler(message& msg);
 
-    unsigned char bPrefsChanged;   // +0x60
+    bool bPrefsChanged;            // +0x60
 
     void UpdateSystemOptions(bool bFirstUpdate);
 

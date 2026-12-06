@@ -30,7 +30,7 @@ void TRmgHalfEdge::initialize()
 {
     m_next = this;
     m_previous = this;
-    m_vertexComputed = 0;
+    m_vertexComputed = false;
     m_vertex.m_x = -1;
     m_vertex.m_y = -1;
 }
@@ -282,14 +282,14 @@ void TRmgHalfEdge::flip()
 // first, declarations ahead of the snapshot and the
 // getOppositeSitePosition() snapshot are byte-identical.
 MAC_ADDRESS(0x25c3ec, 0xf8)
-unsigned char TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
+bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 {
     TRmgPoint opposite = m_twin->m_sitePosition;
     s32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
     s32 secondDistance = getRmgSquaredDistance(point, opposite);
     s32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
     if (firstDistance > edgeDistance || secondDistance > edgeDistance)
-        return 0;
+        return false;
     const TRmgPoint& origin = m_sitePosition;
     s32 dx = opposite.m_x - origin.m_x;
     s32 dy = opposite.m_y - origin.m_y;
@@ -306,7 +306,7 @@ unsigned char TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 // addSite expansion is identical either way.
 MAC_ADDRESS(0x25cb80, 0x1c4)
 VA_AT(h3maped, 0x004ccc7a, 0xef)
-static b8 isRmgPointInsideCircle(TRmgPoint first, TRmgPoint second,
+static bool isRmgPointInsideCircle(TRmgPoint first, TRmgPoint second,
     TRmgPoint third, TRmgPoint point)
 {
     s32 firstArea = getRmgPointOrientation(second, third, point);

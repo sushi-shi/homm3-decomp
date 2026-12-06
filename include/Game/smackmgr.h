@@ -76,15 +76,15 @@ struct VideoHeaderStruct {
 struct SVideoDescriptor {
     char* m_smkStem;              // +0   video track archive stem
     char* m_smkAudioStem;         // +4   audio-only track ("" = none)
-    unsigned char m_useBink;      // +8
+    bool m_useBink;               // +8
     // Role-derived: both frame pumps decode the second track and call
     // FadeScreen(0, 4, 0) when this byte is set at the track transition.
-    unsigned char m_fadeInSecondTrack;      // +9
-    unsigned char m_fadeOnAbort;  // +0x0a
+    bool m_fadeInSecondTrack;               // +9
+    bool m_fadeOnAbort;  // +0x0a
     // Role-derived: the Bink opener maps this byte to BINKNOSKIP
     // (0x00400000), proven by vendor/bink-0.5a/orig/bink.h.
     // The parallel Smacker opener maps the same policy to SMACKPRELOADALL.
-    unsigned char m_noFrameSkip;      // +0x0b
+    bool m_noFrameSkip;               // +0x0b
     char m_padC[8];              // 20-byte stride
 };
 extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0

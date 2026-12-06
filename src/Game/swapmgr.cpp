@@ -754,10 +754,10 @@ public:
 
     DC_ADDRESS(0x15f1e4, 0x44)
     DC_LOC(512, 4)
-    CSwapMgrNetMsgHandler() { m_exitRequested = 0; }
+    CSwapMgrNetMsgHandler() { m_exitRequested = false; }
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
 
-    unsigned char m_exitRequested;  // set when the trade ends or the other owner drops; earlier spellings field_0c, m_field0c
+    bool m_exitRequested;  // set when the trade ends or the other owner drops; earlier spellings field_0c, m_field0c
 };
 SIZE(CSwapMgrNetMsgHandler, 0x10);
 
@@ -776,18 +776,18 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_armySelectionPending = -1;
     m_sourceArmySlot = -1;
     m_destinationArmySlot = -1;
-    m_givingToAlly = 1;
-    m_humanPlayerTrade = 0;
+    m_givingToAlly = true;
+    m_humanPlayerTrade = false;
     if (gbRemoteOn
         && leftHero->playerOwner != rightHero->playerOwner
         && gpGame->IsHuman(leftHero->playerOwner)
         && gpGame->IsHuman(rightHero->playerOwner))
     {
-        m_humanPlayerTrade = 1;
+        m_humanPlayerTrade = true;
         if (IsLeftHero())
-            m_givingToAlly = 1;
+            m_givingToAlly = true;
         else
-            m_givingToAlly = 0;
+            m_givingToAlly = false;
     }
     g_swapManager = this;
     m_netMsgHandler = NULL;
@@ -969,7 +969,7 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
         if (gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom)
             == otherPlayer)
-            m_exitRequested = 1;
+            m_exitRequested = true;
         HandlePlayerDrop(pNetMsg->m_dpidFrom);
         break;
     }
@@ -984,7 +984,7 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        m_exitRequested = 1;
+        m_exitRequested = true;
         break;
 
     case RS_CHAT_MSG:
@@ -2516,7 +2516,7 @@ MAC_ADDRESS(0x1a9db4, 0x90)
 DC_LOC(2287, 9)
 void swapManager::OnReceiveFromAlly()
 {
-    m_givingToAlly = 0;
+    m_givingToAlly = false;
     m_parent->UpdateArrows();
     DrawSwapWin();
 
@@ -2531,7 +2531,7 @@ MAC_ADDRESS(0x1a9e44, 0x40)
 DC_LOC(2298, 5)
 void swapManager::OnGiveMeStuffMsg()
 {
-    m_givingToAlly = 1;
+    m_givingToAlly = true;
     m_parent->UpdateArrows();
     DrawSwapWin();
 }

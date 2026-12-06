@@ -21,9 +21,9 @@ class TImmMouseEffect {
 public:
     TImmMouseEffect(const RECT* rect, long wallStiffness,
                     unsigned long wallWidth, unsigned long wallSaturation,
-                    unsigned char innerWalls, unsigned char outerWalls);
+                    bool innerWalls, bool outerWalls);
     ~TImmMouseEffect();
-    unsigned char start();
+    bool start();
     void stop();
 
     std::auto_ptr<force_feedback::t_enclosure> m_impl;

@@ -117,7 +117,7 @@ private:
     int _m_extra;
     TSlotCategory _m_slotCategory;
     unsigned char _m_bUnderlay;
-    unsigned char _m_bHasTrigger;
+    bool _m_bHasTrigger;
     TTilePoint _m_triggerLoc;
 
     unsigned int _m_width;
@@ -224,7 +224,7 @@ public:
     TSlotCategory getSlotCategory() const { return _m_slotCategory; }
     // Loki h3maped TObjectType::hasTrigger; the stored byte type matches
     // getBUnderlay's.
-    unsigned char hasTrigger() const { return _m_bHasTrigger; }
+    bool hasTrigger() const { return _m_bHasTrigger; }
     const TTilePoint& getTriggerLoc() const { return _m_triggerLoc; }
 };
 SIZE(TObjectType, 0x4c);
@@ -252,7 +252,7 @@ inline TObjectType::TObjectType()
       _m_extra(0),
       _m_slotCategory(eCategoryGeneric),
       _m_bUnderlay(0),
-      _m_bHasTrigger(0),
+      _m_bHasTrigger(false),
       _m_triggerLoc(kMaxObjWidth, kMaxObjHeight)
 {
 }

@@ -119,7 +119,7 @@ VA(0x0045ea40, 0x692)
 DC_ADDRESS(0x05b570, 0x790)
 MAC_ADDRESS(0x069f7c, 0xb58)  // campbkx2.pcx + vtable/global stores; Complete narrows the reset flag and adds the campaign-set slot;
 DC_LOC(86, 173)
-TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
+TCampaignWindow::TCampaignWindow(bool newGame, int newCampaign)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     g_campaignWindow = this;

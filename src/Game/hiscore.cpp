@@ -529,13 +529,13 @@ DC_LOC(772, 54)
 int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     int iDiffRating, int iHighScoreType, const char* cLand)
 {
-    unsigned char cheater = gpGame->bIsCheater == 1;
+    bool cheater = gpGame->bIsCheater == 1;
     m_highScoreType = iHighScoreType;
     HighScoreRec* scores = m_highScores[iHighScoreType];
     int rank;
 
     if (!iHighScoreType && gpGame->sCampaign.bIsCheater) {
-        cheater = 1;
+        cheater = true;
         rank = 10;
     } else if (cheater) {
         rank = 10;

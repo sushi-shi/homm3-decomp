@@ -198,13 +198,13 @@ static bool consider_hiring(long player_id, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
 // precede the bodies. net_value_of_location is the exception: it has external
 // linkage, which retail's budget matches (see AI_choose_destination).
-static unsigned char can_take_town(const hero* attacking_hero,
+static bool can_take_town(const hero* attacking_hero,
                                  const town* defending_town);
-static long find_magus_hut_value(long player_id, unsigned char explore_mode);
+static long find_magus_hut_value(long player_id, bool explore_mode);
 static long find_all_destinations(hero* current_hero,
                                 searchArray* search_array,
                                 std::vector<HeroDestination>& destinations,
-                                long max_distance, unsigned char hiring_hero,
+                                long max_distance, bool hiring_hero,
                                 bool allow_spells,
                                 bool explore_mode);
 int net_value_of_location(hero* current_hero,
@@ -321,7 +321,7 @@ VA(0x00428410, 0x160)
 DC_ADDRESS(0x02dc00, 0x140)
 MAC_ADDRESS(0x02abe0, 0x238)
 DC_LOC(69, 14)
-static unsigned char can_take_town(const hero* attacking_hero, const town* defending_town)
+static bool can_take_town(const hero* attacking_hero, const town* defending_town)
 {
     armyGroup local_army = attacking_hero->heroArmy;
     armyGroup local_defender = defending_town->get_army();
@@ -809,7 +809,7 @@ void type_AI_player::start_turn()
 
     for (int i = 0; i < player->numHeroes; i++) {
         hero* currentHero = gpGame->GetHero(player->heroes[i]);
-        currentHero->target_is_critical = 0;
+        currentHero->target_is_critical = false;
         currentHero->IsSleeping = 0;
     }
 
@@ -817,7 +817,7 @@ void type_AI_player::start_turn()
         town* currentTown = gpGame->GetTown(player->towns[j]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->GetHero(currentTown->garrisonHero);
-            currentHero->target_is_critical = 0;
+            currentHero->target_is_critical = false;
             currentHero->IsSleeping = 0;
         }
     }
@@ -840,7 +840,7 @@ VA(0x00429910, 0x195)
 DC_ADDRESS(0x02efc8, 0x17e)
 MAC_ADDRESS(0x02c62c, 0x1c4)
 DC_LOC(664, 24)
-static long find_magus_hut_value(long player_id, unsigned char explore_mode)
+static long find_magus_hut_value(long player_id, bool explore_mode)
 {
     long value = 0;
     type_point point;
@@ -864,7 +864,7 @@ MAC_ADDRESS(0x02c9a0, 0x38)
 DC_LOC(744, 3)
 void type_AI_player::reset_magus_hut_value()
 {
-    magus_hut_value = find_magus_hut_value(team, 0);
+    magus_hut_value = find_magus_hut_value(team, false);
 }
 
 // DC ai_player.cpp:784..788 separates the population load (785), record
@@ -1023,11 +1023,11 @@ DC_LOC(1337, 23)
 long type_AI_player::get_total_value(long basic_value, int* cost)
 {
     playerData* player = &gpGame->player[team];
-    unsigned char tradeNeeded = 0;
+    bool tradeNeeded = false;
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > player->resources[i]
             && player->ai.turnProductionResource[i] == 0)
-            tradeNeeded = 1;
+            tradeNeeded = true;
     }
 
     if (tradeNeeded) {
@@ -1059,8 +1059,8 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
                                       int* supply,
                                       std::vector<long>& trade_qty)
 {
-    unsigned char tradeNeeded = 0;
-    unsigned char supplyAvailable = 0;
+    bool tradeNeeded = false;
+    bool supplyAvailable = false;
     playerData* player = &gpGame->player[team];
     long limit;
 
@@ -1069,7 +1069,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
         supply[resource] =
             player->resources[resource] - cost[resource] * number;
         if (supply[resource] < 0 && cost[resource] > 0) {
-            tradeNeeded = 1;
+            tradeNeeded = true;
             limit = player->resources[resource] / cost[resource] + 1;
             trade_qty.push_back(limit);
         } else {
@@ -1084,7 +1084,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
             if (supply[resource] <= 0)
                 supply[resource] = 0;
             else
-                supplyAvailable = 1;
+                supplyAvailable = true;
         }
     }
 
@@ -1133,11 +1133,11 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     // Dreamcast records the long market counts and values, double efficiency,
     // and separate vector<long> constructors and inserts at lines 1505-1506 and 1509-1510.
     long markets = 0;
-    unsigned char canBuildMarket = 0;
+    bool canBuildMarket = false;
     playerData* player = &gpGame->player[team];
     if (supply[0] >= 0
         && player->ai.turnProductionResource[0] > 0)
-        canBuildMarket = 1;
+        canBuildMarket = true;
 
     for (int townIndex = 0; townIndex < player->numTowns;
          ++townIndex) {
@@ -1872,13 +1872,13 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
             traits = &akCreatureTypeTraits[creature];
             int* cost = current_town->get_build_cost_array(
                 static_cast<type_building_id>(building));
-            unsigned char affordable = 1;
+            bool affordable = true;
             // Mac 0:0x2f4ec increments and sign-extends this index before
             // comparing it with seven; the short spelling gives that loop.
             for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
                 funds[resource] = player->resources[resource] - cost[resource];
                 if (funds[resource] < 0)
-                    affordable = 0;
+                    affordable = false;
             }
             if (affordable) {
                 amount = traits->growthRate;
@@ -2931,7 +2931,7 @@ static void check_holy_grail(
     point.x = player->puzzle_guess.x;
     point.y = player->puzzle_guess.y;
     point.z = player->puzzle_guess.z;
-    point.is_critical = 0;
+    point.is_critical = false;
     pathCell* guessCell = search_array->get_cell(point, false);
     if (!guessCell->visited)
         return;
@@ -3102,7 +3102,7 @@ static void unblock_lith(hero* current_hero,
         destination.x = point.x;
         destination.y = point.y;
         destination.z = point.z;
-        destination.is_critical = 0;
+        destination.is_critical = false;
         best_distance = 0;
     }
     if (wasOnMap)
@@ -3185,7 +3185,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 {
     long rawValue;
     long nearbyCost;
-    unsigned char noTowns;
+    bool noTowns;
     short i;
     std::vector<HeroDestination> destinations(0);
     type_point start;
@@ -3195,7 +3195,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
     long mapCells = gpGame->GetNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
     rawValue = find_all_destinations(current_hero, gpSearchArray,
-                                      destinations, max_distance, 0,
+                                      destinations, max_distance, false,
                                       allow_spells, explore_mode);
     long* strategicMap = new long[mapCells];
     memset(strategicMap, 0, mapCells * sizeof(long));
@@ -3204,17 +3204,17 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     start = current_hero->get_location();
     nearbyCost = current_hero->maxMobility * 21 / 100;
     bestDistance = 0x7fff;
-    noTowns = 0;
+    noTowns = false;
     // Retail forms the player record from the global index here, not from
     // the cached pointer: 0x42e397 loads gpGame and reads
     // [eax + 8*edx + 0x20b0e] with edx = 45 * gNetLocalGamePos, i.e.
     // players[gNetLocalGamePos].numTowns at the 360-byte stride.
     if (!gpGame->player[giCurPlayer].numTowns)
-        noTowns = 1;
-    best_point.is_critical = 0;
+        noTowns = true;
+    best_point.is_critical = false;
 
     if (best_point.x < 0) {
-        best_point.is_nearby = 0;
+        best_point.is_nearby = false;
         if (rawValue < 0) {
             best_point.value = 0;
         } else {
@@ -3232,9 +3232,9 @@ int AI_choose_destination(hero* current_hero, long max_distance,
             cell->last_point == start
             || cell->cost <= nearbyCost;
         if (cell->adjusted_cost > cell->cost)
-            best_point.is_nearby = 0;
+            best_point.is_nearby = false;
         if (rawValue < 0 || noTowns)
-            best_point.is_nearby = 0;
+            best_point.is_nearby = false;
     }
 
     for (i = 0; i < destinations.size(); ++i) {
@@ -3243,16 +3243,16 @@ int AI_choose_destination(hero* current_hero, long max_distance,
             continue;
 
         cell = gpSearchArray->get_cell(point, false);
-        unsigned char isNearby = 0;
+        bool isNearby = false;
         if (cell->last_point == start
             && gpGame->get_cell(*cell)->is_trigger) {
-            isNearby = 1;
+            isNearby = true;
         }
         if (cell->cost <= nearbyCost
             && point.move_cost <= nearbyCost)
-            isNearby = 1;
+            isNearby = true;
         if (cell->adjusted_cost > cell->cost || noTowns)
-            isNearby = 0;
+            isNearby = false;
 
         long candidateRaw = net_value_of_location(
             current_hero, point, strategicMap, cell, gpSearchArray);
@@ -3269,7 +3269,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
                 value = 1;
         }
         if (value < 0)
-            isNearby = 0;
+            isNearby = false;
         gpAdvManager->advWindow->animate_bottom_view(false);
 
         if (point.value == 0 && value <= rawValue)
@@ -3368,13 +3368,13 @@ MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
 DC_LOC(3225, 157)
 static long find_all_destinations(hero* current_hero, searchArray* search_array,
                                 std::vector<HeroDestination>& destinations,
-                                long max_distance, unsigned char hiring_hero,
+                                long max_distance, bool hiring_hero,
                                 bool allow_spells,
                                 bool explore_mode)
 {
     HeroDestination point;
     long currentValue;
-    unsigned char protectingTown;
+    bool protectingTown;
     long levelSize;
 
     levelSize = MAP_HEIGHT * MAP_WIDTH;
@@ -3392,13 +3392,13 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         current_hero, max_distance, search_array, friendlyDistances,
         searchType);
 
-    protectingTown = 0;
+    protectingTown = false;
     int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
     if (townId >= 0) {
         town* currentTown = gpGame->GetTown(townId);
         if (currentTown->threatening_heroes > 0) {
-            protectingTown = 1;
+            protectingTown = true;
             if (currentTown->threatening_heroes > 1) {
                 delete[] friendlyDistances;
                 return currentValue;
@@ -3420,7 +3420,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         gpAdvManager->advWindow->animate_bottom_view(false);
         CheckDoMain(0, 0);
 
-        point.is_critical = 0;
+        point.is_critical = false;
         if (protectingTown) {
             if (mapCell->type != HERO)
                 continue;
@@ -3429,7 +3429,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
                 continue;
             if (static_cast<int>(cell->cost) > current_hero->currMobility)
                 continue;
-            point.is_critical = 1;
+            point.is_critical = true;
         }
 
         point.x = cell->x;
@@ -3640,7 +3640,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
             value = static_cast<float>(value) * 1.5f;
         value += 20;
         if (current_hero->target_is_critical) {
-            destination.is_critical = 1;
+            destination.is_critical = true;
             return value;
         }
         return value;
@@ -3663,11 +3663,11 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z);
 static void build_path(hero* current_hero, searchArray* search_array,
                       std::vector<pathCell>& path,
                       HeroDestination& destination);
-static unsigned char check_move_spell(hero* current_hero,
+static bool check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
                                     bool already_active);
-static unsigned char attempt_teleport(hero* currentHero,
+static bool attempt_teleport(hero* currentHero,
                                      std::vector<pathCell>& path,
                                      long step);
 
@@ -3720,7 +3720,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     int savedY = current_hero->targetY;
     int savedZ = current_hero->targetZ;
 
-    unsigned char retargeted =
+    bool retargeted =
         path_cell.flying && path_cell.can_stop && cell->is_trigger;
     if (retargeted) {
         current_hero->targetX = triggerPoint.x;
@@ -3792,7 +3792,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
 
 DC_ADDRESS(0x034508, 0x126)
 DC_LOC(3951, 42)
-static unsigned char check_move_spell(hero* current_hero,
+static bool check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
                                     bool already_active)
@@ -3806,7 +3806,7 @@ static unsigned char check_move_spell(hero* current_hero,
     if (i == path.size()) {
         if (step == 0)
             current_hero->currMobility = 0;
-        return 0;
+        return false;
     }
 
     long moveCost = path[i].cost;
@@ -3816,14 +3816,14 @@ static unsigned char check_move_spell(hero* current_hero,
     if (current_hero->currMobility < moveCost) {
         if (step == 0)
             current_hero->currMobility = 0;
-        return 0;
+        return false;
     }
 
     if (!already_active) {
         gpAdvManager->StopCursor(true);
         gpAdvManager->CastSpell(spell);
     }
-    return 1;
+    return true;
 }
 
 
@@ -3834,7 +3834,7 @@ static unsigned char check_move_spell(hero* current_hero,
 // directly leaves that argument in EAX. Keep the recorded DC local spellings.
 DC_ADDRESS(0x034630, 0x44a)
 DC_LOC(4000, 148)
-static unsigned char attempt_teleport(hero* current_hero,
+static bool attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
                                      long step)
 {
@@ -3842,8 +3842,8 @@ static unsigned char attempt_teleport(hero* current_hero,
     DATA(0x00660500) static long const_thresholds[6] = {
         1000, 150, 100, 75, 50, 25
     };
-    unsigned char atManaSource;
-    unsigned char will_teleport;
+    bool atManaSource;
+    bool will_teleport;
     type_point start_point;
     long start_cost;
     unsigned char in_boat;
@@ -3854,15 +3854,15 @@ static unsigned char attempt_teleport(hero* current_hero,
     long threshold;
 
     if (!path[step].last_can_stop)
-        return 0;
+        return false;
     if (!current_hero->SpellIsAvailable(eSpellDimensionDoor))
-        return 0;
+        return false;
     if (current_hero->getSpecialTerrainObjectType() == CURSED_GROUND)
-        return 0;
+        return false;
 
     mana_cost = current_hero->GetManaCost(eSpellDimensionDoor);
     if (mana_cost + 20 > current_hero->mana)
-        return 0;
+        return false;
 
     long mastery = current_hero->get_spell_level(eSpellDimensionDoor);
     if (current_hero->dWalkSpellsCast
@@ -3870,9 +3870,9 @@ static unsigned char attempt_teleport(hero* current_hero,
         if (path[step].dimension_door) {
             if (step == 0)
                 current_hero->currMobility = 0;
-            return 1;
+            return true;
         }
-        return 0;
+        return false;
     }
 
     long castsRemaining = (current_hero->mana - 20) / mana_cost;
@@ -3896,7 +3896,7 @@ static unsigned char attempt_teleport(hero* current_hero,
     best_savings = 0;
 
     do {
-        will_teleport = 0;
+        will_teleport = false;
         if (pathIndex < 0)
             start_cost = 200;
         else
@@ -3907,7 +3907,7 @@ static unsigned char attempt_teleport(hero* current_hero,
         long i;
         for (i = pathIndex + 1; i < path.size(); ++i) {
             if (path[i].dimension_door)
-                will_teleport = 1;
+                will_teleport = true;
             if (!path[i].can_stop)
                 continue;
             if (abs(path[i].x - start_point.x) > 9
@@ -3921,18 +3921,18 @@ static unsigned char attempt_teleport(hero* current_hero,
 
             savings = path[i].cost - start_cost;
             if (atManaSource && savings > 0 && i + 2 == path.size())
-                will_teleport = 1;
+                will_teleport = true;
             if (!will_teleport && savings < threshold)
                 continue;
             candidateDestination = i;
         }
 
         if (pathIndex < step && candidateDestination < 0)
-            return 0;
+            return false;
 
         if (destination_index < 0 || savings > best_savings) {
             if (pathIndex >= step)
-                return 0;
+                return false;
             best_savings = savings;
             destination_index = candidateDestination;
         }
@@ -3955,7 +3955,7 @@ static unsigned char attempt_teleport(hero* current_hero,
     gpAdvManager->TeleportTo(current_hero, destination, NULL, false, true, false);
     current_hero->UseSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
-    return 1;
+    return true;
 }
 
 // An ordinary static helper: Mac AI_attempt_move calls its retained body
@@ -4155,7 +4155,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
 
 VA(0x004309a0, 0x103)
 MAC_ADDRESS(0x033fa0, 0x104)
-static unsigned char check_move_spell(hero* current_hero,
+static bool check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
                                     bool already_active);
@@ -4165,7 +4165,7 @@ static unsigned char check_move_spell(hero* current_hero,
 // retained emission slot.
 VA(0x00430ab0, 0x4c1)
 MAC_ADDRESS(0x0340a4, 0x574)  // caller/callee/body bridge
-static unsigned char attempt_teleport(hero* currentHero,
+static bool attempt_teleport(hero* currentHero,
                                      std::vector<pathCell>& path,
                                      long step);
 
@@ -4218,7 +4218,7 @@ static town* get_shipyard_town(const playerData* player, long x, long y,
 DC_ADDRESS(0x035888, 0x86)
 MAC_ADDRESS(0x035eb8, 0xc4)
 DC_LOC(4583, 15)
-static unsigned char get_map_shipyard(const playerData* player, long x,
+static bool get_map_shipyard(const playerData* player, long x,
                                     long y, long z)
 {
     for (unsigned long i = 0; i < player->shipyards.size(); ++i) {
@@ -4227,10 +4227,10 @@ static unsigned char get_map_shipyard(const playerData* player, long x,
             const ShipyardInfo* shipyard = static_cast<const ShipyardInfo*>(
                 static_cast<const void*>(&cell->extraInfo));
             if (shipyard->boatX == x && shipyard->boatY == y)
-                return 1;
+                return true;
         }
     }
-    return 0;
+    return false;
 }
 
 VA(0x00430f80, 0x1d2)
@@ -4485,7 +4485,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
     candidate->mapY = current_town->mapY;
     candidate->mapZ = current_town->mapZ;
     find_all_destinations(candidate, &search_array, destinations, 0x7fff,
-                          1, false, false);
+                          true, false, false);
 
     std::vector<pathCell*> monsters;
     long totalValue = 0;
@@ -5411,7 +5411,7 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
 
 static long remove_negative_artifacts(hero* our_hero);
 static long get_full_value(const hero* our_hero);
-static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
+static bool add_artifact(hero* ourHero, type_artifact artifact,
                                  long& baseValue, hero* sourceHero,
                                  long sourceSlot, long* sourceValue,
                                  long bestChange);
@@ -5490,7 +5490,7 @@ static long get_full_value(const hero* our_hero)
                     eArtifactAngelicAlliance);
 
             long morale = our_hero->heroArmy.GetArmyMorale(
-                i, our_hero, NULL, -1, hasAlliance, 1);
+                i, our_hero, NULL, -1, hasAlliance, true);
             long luck = our_hero->heroArmy.GetArmyLuck(
                 i, our_hero, NULL, -1, true);
             value = static_cast<long>(
@@ -5523,19 +5523,19 @@ VA(0x00433e20, 0x1bf)
 DC_ADDRESS(0x037898, 0x1c0)
 MAC_ADDRESS(0x0390fc, 0x248)
 DC_LOC(5835, 98)
-static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
+static bool add_artifact(hero* ourHero, type_artifact artifact,
                                  long& baseValue, hero* sourceHero,
                                  long sourceSlot, long* sourceValue,
                                  long bestChange)
 {
     if (ourHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
-        return 0;
+        return false;
 
     type_artifact oldArtifact(eArtifactNone);
     int bestSlot = THeroScreenWindow::ARTIFACT_SLOT_COUNT;
     long bestValue;
     long bestSourceValue;
-    unsigned char bestIsSwap;
+    bool bestIsSwap;
     long newSourceValue = 0;
 
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
@@ -5544,7 +5544,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
 
         oldArtifact = ourHero->get_artifact(TArtifactSlot(slot));
         long value = 0;
-        unsigned char isSwap = 0;
+        bool isSwap = false;
         if (sourceValue)
             newSourceValue = *sourceValue;
 
@@ -5557,7 +5557,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
                 newSourceValue = get_full_value(sourceHero);
                 if (newSourceValue > *sourceValue) {
                     value = newSourceValue - *sourceValue;
-                    isSwap = 1;
+                    isSwap = true;
                 }
                 sourceHero->remove_artifact(sourceSlot);
             }
@@ -5582,7 +5582,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
     }
 
     if (bestSlot == THeroScreenWindow::ARTIFACT_SLOT_COUNT)
-        return 0;
+        return false;
 
     oldArtifact = ourHero->get_artifact(TArtifactSlot(bestSlot));
     if (oldArtifact.type != eArtifactNone) {
@@ -5596,7 +5596,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
     }
     ourHero->equip_artifact(artifact, bestSlot);
     baseValue = bestValue;
-    return 1;
+    return true;
 }
 
 VA(0x00433fe0, 0xf5)

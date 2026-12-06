@@ -587,14 +587,14 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // (with the named components it stays 98.5874%).
 VA(0x00474a00, 0x198)
 MAC_ADDRESS(0x082cb0, 0x1e8)  // anchor-fields combatDirections/field_132d8 + SetPointer, dc member type 0x4c8e
-unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
+bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
 {
     int yDifference;
     int direction;
     float slope;
 
     if (is_computer_action())
-        return 0;
+        return false;
     int xDifference = x - (GridX(hex) - 1) * 44;
     xDifference -= 58;
     int row = GridY(hex);
@@ -640,12 +640,12 @@ unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
 
     lastMoveToIndex = m_combatDirections[1][direction];
     if (m_combatDirections[0][direction] == last_attack_cursor)
-        return 0;
+        return false;
 
     last_attack_cursor = m_combatDirections[0][direction];
     gpMouseManager->SetPointer(m_combatDirections[0][direction],
                                mouseManager::COMBAT_SET);
-    return 1;
+    return true;
 }
 
 // Mac retains this wrapper at all thirteen command/drawing call sites. The
@@ -907,7 +907,7 @@ int combatManager::ProcessCombatMsg(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE: {
-        unsigned char pointerChanged = 0;
+        bool pointerChanged = false;
         if ((autoCombatOn || gbGoSolo)
                 && is_computer_action())
             break;
@@ -1148,10 +1148,10 @@ void combatManager::ResetRound()
 
     TurnOffHighlighter(true);
 
-    any_action_taken = 0;
+    any_action_taken = false;
     in_second_phase = false;
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
-    bSomeCreaturesVanish = 0;
+    bSomeCreaturesVanish = false;
     CastleAttackDone = 0;
 
     for (int side = 0; side < NUM_SIDES; side++) {
@@ -1756,7 +1756,7 @@ void combatManager::DoVictory(int winningGroup)
                 Heroes[winningGroup]->getNecromancyCreature();
             int raisedHitPoints =
                 akCreatureTypeTraits[skeleton_type].hitPoints;
-            unsigned char anythingDied = 0;
+            bool anythingDied = false;
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
                 army* stack = &Armies[lastAliveSideIndex][slot];
                 if (stack->armyType == eCreatureNone)
@@ -1764,7 +1764,7 @@ void combatManager::DoVictory(int winningGroup)
                 int killed = stack->origNumTroops - stack->numTroops;
                 if (killed <= 0)
                     continue;
-                anythingDied = 1;
+                anythingDied = true;
                 int hitPoints =
                     akCreatureTypeTraits[stack->armyType].hitPoints;
                 if (hitPoints > raisedHitPoints)
@@ -1982,13 +1982,13 @@ void combatManager::CheckChangeHighlighter(int current_index)
         if (cell[highlighterIndex].HasArmy())
             MarkCreatureEffect(cell[highlighterIndex].armyGroup,
                                cell[highlighterIndex].armyIndex);
-        highlighterOn = 0;
+        highlighterOn = false;
         highlighterIndex = -1;
     }
 
     if (currentArmy) {
         highlighterIndex = currentArmy->gridIndex;
-        highlighterOn = 1;
+        highlighterOn = true;
         if (currentArmy->stdIcon->IsValidSeq(cs_fidget)
                 && currentArmy->currFrameType != cs_fidget) {
             currentArmy->currFrameType = cs_fidget;
@@ -2019,7 +2019,7 @@ void combatManager::TurnOffHighlighter(bool draw_it)
                            cell[highlighterIndex].armyIndex);
     }
 
-    highlighterOn = 0;
+    highlighterOn = false;
     highlighterIndex = -1;
     if (draw_it)
         DrawFrame(true, true, false, 0, true, false);
@@ -2073,13 +2073,13 @@ MAC_ADDRESS(0x086388, 0x3c4)  // exhaustive command order-map + call graph
 DC_LOC(3038, 85)
 void combatManager::CheckGetAIMove()
 {
-    unsigned char isHuman = 0;
+    bool isHuman = false;
     if (iPlayer[currControl] >= 0
             && gpGame->IsHuman(iPlayer[currControl]))
-        isHuman = 1;
+        isHuman = true;
 
     if (!InPlacementPhase && AICheckRetreat()) {
-        unsigned char proceed = 1;
+        bool proceed = true;
         if (isHuman) {
             if (auto_retreat_on) {
                 std::string result = format_string(
@@ -2088,11 +2088,11 @@ void combatManager::CheckGetAIMove()
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn
                         == DIALOG_RETURN_DECLINE) {
-                    proceed = 0;
+                    proceed = false;
                     auto_retreat_on = proceed;
                 }
             } else {
-                proceed = 0;
+                proceed = false;
             }
         }
 
@@ -2439,7 +2439,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     switch (giNextAction) {
     case COMBAT_ACTION_CAST_SPELL:
-        any_action_taken = 1;
+        any_action_taken = true;
         ResetCyclingCreatures();
         // The pending-action payload is an int slot (DC CCombatMainMsg
         // giNextActionExtra) crossing into CastSpell's DC-proven SpellID.
@@ -2451,7 +2451,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_MOVE:
-        any_action_taken = 1;
+        any_action_taken = true;
         ResetCyclingCreatures();
         currentArmy->move_to(giNextActionGridIndex, true);
         currentArmy->joustBonus = 0;
@@ -2467,7 +2467,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
-        any_action_taken = 1;
+        any_action_taken = true;
         ResetCyclingCreatures();
         currentArmy->attack_hex(giNextActionGridIndex, true);
         currentArmy->sMonInfo.attributes |= creatureDone;
@@ -2486,7 +2486,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_CAST_SPELL:
-        any_action_taken = 1;
+        any_action_taken = true;
         ResetCyclingCreatures();
         currentArmy->cast_spell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
@@ -2496,7 +2496,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_MELEE_ATTACK:
-        any_action_taken = 1;
+        any_action_taken = true;
         if (process_move_then_attack(msg))
             return 2;
         iReturn = 1;
@@ -2510,7 +2510,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         } else {
-            any_action_taken = 1;
+            any_action_taken = true;
             SideRetreated[currControl] = 1;
             ResetCycleTimers();
         }
@@ -2524,7 +2524,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         } else {
-            any_action_taken = 1;
+            any_action_taken = true;
             SideSurrendered[currControl] = 1;
             gpGame->player[iPlayer[currControl]].resources[GOLD] -= giNextActionExtra;
             gpGame->player[iPlayer[1 - currControl]].resources[GOLD] += giNextActionExtra;
@@ -2579,7 +2579,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     case COMBAT_ACTION_CATAPULT_SHOOT:
         ResetCyclingCreatures();
-        any_action_taken = 1;
+        any_action_taken = true;
         currentArmy->AttackWall(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);

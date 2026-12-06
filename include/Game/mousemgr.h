@@ -126,7 +126,7 @@ private:
 
     // Byte, not int: CheckUpdate (0x50d680) reads it with `mov al,
     // byte ptr [esi+0x64]; test al,al` and stores 0/1 as byte writes.
-    unsigned char SystemPointerIsOn;
+    bool SystemPointerIsOn;
 
     int iHideCount;
 

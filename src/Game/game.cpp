@@ -220,17 +220,17 @@ void HeroExtra::reset(int heroId)
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;
     bCustomName = 0;
-    m_customExperience = 0;
+    m_customExperience = false;
     bCustomPortraitNumber = 0;
     bCustomSecondarySkills = 0;
     bCustomArmies = 0;
     GroupFormation = 0;
     bCustomArtifacts = 0;
-    m_hasCustomBiography = 0;
+    m_hasCustomBiography = false;
     m_biography = std::string();
     m_sex = -1;
-    m_customSpells = 0;
-    m_customPrimarySkills = 0;
+    m_customSpells = false;
+    m_customPrimarySkills = false;
 }
 
 VA(0x004b8550, 0x48)
@@ -1029,8 +1029,8 @@ void playerData::Init()
     int hc;
     MEMSET(heroes, eHeroNone, sizeof(heroes), hc);
     memset(towns, 0xff, sizeof(towns));
-    isLocal = 0;
-    isHuman = 0;
+    isLocal = false;
+    isHuman = false;
     quickCombat = 0;
     placement_help_enabled = 1;
     m_assembledCombinations.reset();
@@ -1091,8 +1091,8 @@ bool playerData::add_garrison_hero(town* our_town)
     if (currHero == ourHero->id) {
         currHero = -1;
         if (giCurPlayer == ourHero->playerOwner) {
-            gpAdvManager->cursorVisible = 0;
-            gpAdvManager->bCurHeroMobile = 0;
+            gpAdvManager->cursorVisible = false;
+            gpAdvManager->bCurHeroMobile = false;
         }
     }
     --numHeroes;
@@ -1119,7 +1119,7 @@ void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 {
     SetName(pNetPlayerInfo->sName);
     dpid = pNetPlayerInfo->dpid;
-    isHuman = 1;
+    isHuman = true;
 }
 
 DC_ADDRESS(0x0a5138, 0x2e)
@@ -1138,8 +1138,8 @@ void playerData::ClearNetInfo()
 {
     strcpy(cName, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     dpid = 0;
-    isHuman = 0;
-    isLocal = 0;
+    isHuman = false;
+    isLocal = false;
 }
 
 VA(0x004ba1c0, 0x50)
@@ -2903,7 +2903,7 @@ int game::Load(TAbstractFile* infile)
     if (!load_recorded_events(infile, saved.version))
         return -1;
 
-    gpAdvManager->bCurHeroMobile = 0;
+    gpAdvManager->bCurHeroMobile = false;
     gpCurPlayer = &gpGame->player[giCurPlayer];
     giCurPlayerBit = 1 << giCurPlayer;
     if (!gbRemoteOn)
@@ -3351,7 +3351,7 @@ void game::SetupOrigData()
 
     numObelisks = 0;
     advManager* manager = gpAdvManager;
-    manager->bCurHeroMobile = 0;
+    manager->bCurHeroMobile = false;
     MEMSET(heroAllocInfo, -1, sizeof(heroAllocInfo), i);
 
     std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
@@ -3789,7 +3789,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
         if (!gbInCampaign) {
             int bonus = ArtifactGoldResource[setupPlayer];
-            unsigned char hasHero = true;
+            bool hasHero = true;
             if (GetHero(player[setupPlayer].heroes[0]) == NULL)
                 hasHero = false;
             if (bonus == NEW_MAP_BONUS_RANDOM) {
@@ -3898,8 +3898,8 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 // participates in the TOpenFailure catch and its VC6 EH state.
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
-unsigned char game::NewMap(const char* mapPath, const char* mapName,
-                           THeroID* playerHeroFaces, int gameVersion)
+bool game::NewMap(const char* mapPath, const char* mapName,
+                  THeroID* playerHeroFaces, int gameVersion)
 {
     strcpy(gText, mapPath);
     strcat(gText,
@@ -3910,9 +3910,9 @@ unsigned char game::NewMap(const char* mapPath, const char* mapName,
         TGzFile mapFile(
             gText, DATA_COMPGEN(0x00677d6c, newMapGzReadMode, "rb"));
         NewMap(&mapFile, playerHeroFaces, NULL, gameVersion);
-        return 1;
+        return true;
     } catch (const TGzFile::TOpenFailure&) {
-        return 0;
+        return false;
     }
 }
 
@@ -5242,7 +5242,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             continue;
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_customExperience = 1;
+            heroRecord->m_customExperience = true;
             heroRecord->Experience = readLittleEndianValue<int>(mapFile);
         }
 
@@ -5279,7 +5279,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_hasCustomBiography = 1;
+            heroRecord->m_hasCustomBiography = true;
             heroRecord->m_biography = readLengthPrefixedString(mapFile);
         }
 
@@ -5288,7 +5288,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             heroRecord->m_sex = sex;
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_customSpells = 1;
+            heroRecord->m_customSpells = true;
             unsigned char spellMask[9];
             mapFile->read(spellMask, sizeof(spellMask));
             for (int spell = 0; spell < kNumSpells; ++spell) {
@@ -5298,7 +5298,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_customPrimarySkills = 1;
+            heroRecord->m_customPrimarySkills = true;
             for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
                 heroRecord->m_primarySkills[skill] = readValue<char>(mapFile);
             }
@@ -5976,7 +5976,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
     m_victoryCondition.Type = x;
-    m_victoryCondition.GameWon = 0;
+    m_victoryCondition.GameWon = false;
     m_victoryCondition.playerWinner = -1;
     if (static_cast<unsigned char>(x) != g_savedConditionNone)
         readVictoryCondition(x, infile);
@@ -6445,7 +6445,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
     m_victoryCondition.Type = x;
-    m_victoryCondition.GameWon = 0;
+    m_victoryCondition.GameWon = false;
     m_victoryCondition.playerWinner = -1;
     if (static_cast<unsigned char>(x) != g_savedConditionNone)
         loadVictoryCondition(x, infile, saveVersion);
@@ -6950,8 +6950,8 @@ void game::NextPlayer()
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gbRemoteOn = save;
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
-            gpGame->player[giSoloPos].isHuman = 1;
-            gpGame->player[giSoloPos].isLocal = 1;
+            gpGame->player[giSoloPos].isHuman = true;
+            gpGame->player[giSoloPos].isLocal = true;
             gbGoSolo = false;
             giCurWatchPlayerBit = 1 << giSoloPos;
         } else {
@@ -7304,7 +7304,7 @@ void game::PerDay()
         }
     }
 
-    bGrailAsked = 0;
+    bGrailAsked = false;
 }
 
 // DC names the long loop index recruit, THeroID hero_id and the selected
@@ -8416,7 +8416,7 @@ void game::ShowComputerScreen()
 
     if (gConfig.BlackoutComputer && !gpCurPlayer->IsHuman()) {
         bool iSavegbThisNetHumanPlayer = gpCurPlayer->IsLocalHuman();
-        gpCurPlayer->isLocal = 1;
+        gpCurPlayer->isLocal = true;
         gbAllBlack = 1;
         gpAdvManager->CompleteDraw(true);
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
@@ -8833,7 +8833,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     int totalBlocks = fileSize / GAME_TRANSMIT_PAYLOAD_SIZE;
     int bytesLeft = fileSize;
     unsigned char* current = data;
-    unsigned char done = 0;
+    bool done = false;
     unsigned long numMsgs = 0;
     int curBlock = 0;
     gbPlayerDrop = false;
@@ -8893,12 +8893,12 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         logFile.Log(DATA_COMPGEN(
             0x00677f54, xferFinishedLog,
             "Finished sending data... Now handling requests.."));
-        done = 1;
+        done = true;
         CGameTransmitEndMsg endMsg(giMonthType, giMonthTypeExtra,
                                  giWeekType, giWeekTypeExtra, diffSize);
         TransmitRemoteData(&endMsg, iToWho, false, true);
     }
-    done = 0;
+    done = false;
 
     unsigned char playerDone[kNumPlayers];
     memset(playerDone, 0, sizeof(playerDone));
@@ -9012,13 +9012,13 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                                 "Received game transmit end verification from [%d]"),
                             pConfirmMsg->m_dpidFrom);
                 pSmack->SetPercentage(1.0f);
-                done = 1;
+                done = true;
                 if (iToWho == NET_MESSAGE_RECIPIENT_ALL) {
                     playerDone[pConfirmMsg->m_from] = 1;
                     for (int i = 0; i < kNumPlayers; ++i) {
                         if (player[i].IsHuman() && !playerDone[i]
                                 && i != gpGame->GetLocalPlayerGamePos()) {
-                            done = 0;
+                            done = false;
                             break;
                         }
                     }
@@ -9069,7 +9069,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     unsigned char* data = new unsigned char[iFileSize];
     CNetMsg* netMsg = NULL;
-    unsigned char done = 0;
+    bool done = false;
     int totalBlocks = iFileSize / GAME_TRANSMIT_PAYLOAD_SIZE;
     if (iFileSize % GAME_TRANSMIT_PAYLOAD_SIZE)
         ++totalBlocks;
@@ -9079,7 +9079,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     "Receiving save game from [%d]"),
                 iFromWho);
 
-    unsigned char waitingForRetransmit = 0;
+    bool waitingForRetransmit = false;
     unsigned char* blockReceived = new unsigned char[totalBlocks];
     memset(blockReceived, 0, totalBlocks);
 
@@ -9126,7 +9126,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                     i);
                         CGameTransmitReqMsg msg(i);
                         TransmitRemoteDataDPID(&msg, fromDPID, false, true);
-                        waitingForRetransmit = 1;
+                        waitingForRetransmit = true;
                     }
                 }
             } else {
@@ -9185,7 +9185,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                     xferReceivedResendBlockLog,
                                     "Received resend block [%d]"),
                                 receivedMsg->m_blockNbr);
-                    done = 1;
+                    done = true;
                     for (int i = 0; i < totalBlocks; ++i) {
                         if (!blockReceived[i]) {
                             logFile.Log(DATA_COMPGEN(
@@ -9193,7 +9193,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                             xferStillWaitingBlockLog,
                                             "Still waiting for block #%d"),
                                         i);
-                            done = 0;
+                            done = false;
                             break;
                         }
                     }
@@ -9205,7 +9205,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         "All resends are done.  Sending "
                                         "GameTransmitEndMsg to %d"),
                                     netMsg->m_from);
-                        waitingForRetransmit = 0;
+                        waitingForRetransmit = false;
                         CGameTransmitConfirmEndMsg msg;
                         TransmitRemoteDataDPID(
                             &msg, netMsg->m_dpidFrom, false, true);
@@ -9236,7 +9236,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         CGameTransmitReqMsg msg(i);
                         TransmitRemoteDataDPID(
                             &msg, netMsg->m_dpidFrom, false, true);
-                        waitingForRetransmit = 1;
+                        waitingForRetransmit = true;
                     }
                 }
 
@@ -9250,7 +9250,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     logFile.Log(DATA_COMPGEN(
                         0x00677fc0, xferSendingDoneLog,
                         "Sending confirmation we are done!"));
-                    done = 1;
+                    done = true;
                     CGameTransmitConfirmEndMsg msg;
                     TransmitRemoteDataDPID(
                         &msg, netMsg->m_dpidFrom, false, true);
@@ -10094,7 +10094,7 @@ game::game()
     initialize_game_data();
     std::fill_n(rumourAllocInfo, sizeof(rumourAllocInfo), static_cast<char>(0));
     is_tutorial = false;
-    bGrailAsked = 0;
+    bGrailAsked = false;
 }
 
 // E:\gamedcs\game.cpp:11746

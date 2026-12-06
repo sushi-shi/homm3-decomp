@@ -122,12 +122,12 @@ public:
     // returns a BYTE - the defeat-hero body ends `xor al,al` on its guard
     // path and the monster body `mov al,dl`. The hero is NOT const: the
     // artifact and resource leaves call hero::HasArtifact, which is not.
-    virtual unsigned char isSatisfied(hero* currentHero) = 0;
+    virtual bool isSatisfied(hero* currentHero) = 0;
     // Slot 3: take the quest's price off the hero. The base body at
     // 0x485d80 is a bare `ret 4`; the artifact leaf removes the artifacts
     // and the resource leaf debits the player's treasury. Provisional name.
     virtual void takePayment(hero* currentHero) {}
-    unsigned char hasExpired() const;
+    bool hasExpired() const;
     // Slots 4 and 5: the family's two dialog
     // entry points. Every leaf body is the same shape - take a string
     // off one of the two base getters below, hand it to NormalDialog
@@ -275,7 +275,7 @@ public:
 public:
     type_experience_quest(bool seerHut);
 
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual std::string getRequirementText();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
@@ -304,7 +304,7 @@ public:
         const signed char (&skills)[4]);
     void showSkillRequirementsDialog(const char* text, const signed char* skills);
 
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual void doProgressDialog(hero* currentHero);
     virtual void doProposalDialog();
     virtual std::string getRequirementText();
@@ -326,7 +326,7 @@ public:
 
     type_defeat_hero_quest(bool seerHut);
 
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void notifyHeroDefeated(int heroId, int player);
     virtual void load(TAbstractFile* file, int version);
@@ -351,7 +351,7 @@ public:
 
     type_monster_quest(bool seerHut);
 
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
@@ -381,7 +381,7 @@ public:
     type_artifact_quest(TArtifact artifact, int textRow);
 
     virtual int getAIPaymentValue(int player);
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual void takePayment(hero* currentHero);
     // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
     // `limit >= 0 && limit < today`, today being the game date's
@@ -415,7 +415,7 @@ public:
     type_creature_quest(bool seerHut);
 
     virtual int getAIPaymentValue(int player);
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual void takePayment(hero* currentHero);
     // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
     // `limit >= 0 && limit < today`, today being the game date's
@@ -445,7 +445,7 @@ public:
     type_resource_quest(bool seerHut);
 
     virtual int getAIPaymentValue(int player);
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual void takePayment(hero* currentHero);
     // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
     // `limit >= 0 && limit < today`, today being the game date's
@@ -470,7 +470,7 @@ public:
 public:
     type_be_hero_quest(bool seerHut);
 
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
@@ -489,7 +489,7 @@ public:
 public:
     type_belong_to_player_quest(bool seerHut);
 
-    virtual unsigned char isSatisfied(hero* currentHero);
+    virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual std::string getRequirementText();
     virtual std::string getQuestDescription();

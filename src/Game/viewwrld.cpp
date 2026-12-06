@@ -471,7 +471,7 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->is_trigger)
         return;
 
-    unsigned char explored =
+    bool explored =
         (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
     int baseX = destX * giViewWorldScale + g_viewportLeftMargin;
@@ -993,7 +993,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     int baseX = destX * scale + g_viewportLeftMargin;
     int baseY = destY * scale + g_viewportTopMargin;
 
-    unsigned char drawShroud;
+    bool drawShroud;
 
     if (!gbAllBlack
         && ((GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)

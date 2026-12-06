@@ -156,8 +156,8 @@ public:
         m_setup.difficulty = 1;
     }
 
-    unsigned char read(TAbstractFile* infile);
-    unsigned char write(TAbstractFile* outfile);
+    bool read(TAbstractFile* infile);
+    bool write(TAbstractFile* outfile);
 
     // Both the copy ctor and operator= are IMPLICIT: the synthesized
     // memberwise bodies are retail's 0x5904f0 and 0x578440 COMDATs, and
@@ -578,12 +578,12 @@ public:
     unsigned long clickTime;  // 0x60
     // DC loadMode; Complete's constructor separates load and save modes.
     bool loadMode;  // 0x64
-    unsigned char saveGameMode;  // 0x65
+    bool saveGameMode;  // 0x65
     // Third mode byte of the run: SortMaps (0x585050) sorts and refills
     // from m_randomMapHeaders when it is set, m_fileHeaders otherwise.
     // SetupScenarioOptions assigns its randomMaps argument to this byte.
 
-    unsigned char m_randomMapMode;  // 0x66
+    bool m_randomMapMode;  // 0x66
 
     // The three PC mode bytes end at +0x67; textIndex starts at the next dword
     // boundary, +0x68.
@@ -641,18 +641,18 @@ public:
     int currentIndex;  // 0x370, top visible file row
     int currentMap;  // 0x374
     int durationIndex;  // 0x378
-    unsigned char inAdvancedOptions;  // 0x37c
-    unsigned char inScenarioOptions;  // 0x37d
+    bool inAdvancedOptions;  // 0x37c
+    bool inScenarioOptions;  // 0x37d
     // The third right-panel mode byte of the run: the scenario-filter
     // panel (retail-only - no DC counterpart). Update gates the
     // general-text 739/740 title pair and the filter-widget refresh
     // (0x57ef70) on it.
-    unsigned char m_inFilterOptions;  // 0x37e
+    bool m_inFilterOptions;  // 0x37e
     // 0x37f: a setup byte the duration slider snapshots into
     // CNewSetupInfoMsg and OnNewSetupInfoMsg writes back.
     // Role-derived: entering random-map options sets this flag;
     // UpdateGameVars uses the synthesized localHeader when it is set.
-    unsigned char m_randomMapSelected;
+    bool m_randomMapSelected;
     textEntryWidget* saveGameEdit;  // 0x380
     // Dreamcast mode is a byte at +0x374 between saveGameEdit (+0x370)
     // and pNewPlayerUpdateMan (+0x378). Both retail pointer anchors shift
@@ -692,7 +692,7 @@ public:
     CNetPlayerHandler netPlayerHandler;  // 0x1064
 
 private:
-    unsigned char receivedMaps;  // 0x1834
+    bool receivedMaps;  // 0x1834
 
     // Dreamcast receivedMaps is one byte before chatSlider; retail keeps them
     // at +0x1834 and +0x1838.
@@ -715,7 +715,7 @@ private:
     textWidget* nameList2;  // 0x1850 (DC nameList2)
     // DC mapChanged/readingMaps; no reconstructed body exercises them
     // yet - position is the linear-run proof above.
-    unsigned char mapChanged;  // 0x1854
+    bool mapChanged;  // 0x1854
     unsigned char readingMaps;  // 0x1855
 
     // DC chatEdit is CChatEdit*: TurnChatOn (0x58ca80) focuses its id.
@@ -734,13 +734,13 @@ public:
 private:
     // DC scenarioOptionsStarted (2876 on the linear run); cleared by
     // the host-handover reset before SetupScenarioOptions(0).
-    unsigned char scenarioOptionsStarted;  // 0x1864
-    unsigned char chatShowing;  // 0x1865 (DC chatShowing), gates the 179 widget show
+    bool scenarioOptionsStarted;  // 0x1864
+    bool chatShowing;  // 0x1865 (DC chatShowing), gates the 179 widget show
 
     // DC chatToggle: the show/hide-chat textButton whose label the
     // TurnChat pair rewrites from general-text rows 532/533.
     textButton* chatToggle;  // 0x1868
-    unsigned char receivingMaps;  // 0x186c (DC receivingMaps), cleared on header-end
+    bool receivingMaps;  // 0x186c (DC receivingMaps), cleared on header-end
 
     CSaveScreen* flagBack;  // 0x1870, DC-attested name
     // DC gameVersion (a 20-byte TFileVersionInfo product string there);
@@ -858,7 +858,7 @@ public:
     bool IsVersionCompatible(const char* otherVersion);
     // Complete-only random-map helpers at 0x5879a0 and 0x5860e0. Their
     // provisional role names describe the byte-decoded caller contract.
-    unsigned char generateRandomMap(const char* name);
+    bool generateRandomMap(const char* name);
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     void SetCurrentMap(int map, bool bUpdate);
     void DrawHeroAdvancedOption(int playerPos, bool update,

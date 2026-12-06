@@ -358,7 +358,7 @@ public:
     // new `level` here whenever the level-up offers a magic school.
     short last_magic_school_level;  // +0x3f
     unsigned short target_distance;  // +0x41, Dreamcast unsigned short
-    unsigned char target_is_critical;  // +0x43
+    bool target_is_critical;  // +0x43
     // The patrol triple at +0x44..+0x46 and the compass facing at
     // +0x47, all byte-proven by hero::is_in_patrol_radius (0x4e56e0)
     // and hero::GetStandSequence (0x4d9110). The two coordinates are
@@ -746,7 +746,7 @@ public:
     // hero::canReplaceArtifactInSlot wraps. It changes nothing: it answers
     // whether `artifact` fits `slot` (any slot for -1), counting the
     // positions combination artifacts lock. Name provisional.
-    unsigned char canEquipArtifactInEmptySlot(long artifact, long slot);
+    bool canEquipArtifactInEmptySlot(long artifact, long slot);
     // 0x4e2840, RETAIL-ONLY (no DC row), `ret 8`: decides whether the
     // artifact being dragged may drop into an equipment slot.
     // THeroScreenWindow::update_slot calls it THISCALL on gpCurrentHero
@@ -754,7 +754,7 @@ public:
     // (dc 0x37d88, the artifact.h free inline): this member uses that
     // primitive and adds occupancy/combination checks and displaced-slot
     // restoration. Name provisional.
-    unsigned char canReplaceArtifactInSlot(long artifact, long slot);
+    bool canReplaceArtifactInSlot(long artifact, long slot);
     // 0x4e5550 - checks spell access, mana, boat reachability and pool space.
     bool can_summon_boat() const;
     void UpgradeCreatures(int sourceCreatureType, int destCreatureType);
@@ -1213,7 +1213,7 @@ public:
     }
     TCreatureType getNecromancyCreature();
     const char* getBiography();
-    unsigned char hasCombinationArtifactComponents(int combination);
+    bool hasCombinationArtifactComponents(int combination);
     // 0x4dbf30, the two-argument member of the combination family:
     // strips every worn component of `combination` (plus whatever sits
     // in `slot`) and equips the assembled artifact. Name provisional.

@@ -139,15 +139,15 @@ VA_COMPGEN(0x004b6730, 0x157, IMPLICIT_COPY_CTOR, t_initialize_failure)
 // construction; WinMain's post-CreateWindow callee. Construction failure is
 // caught and reported as false.
 VA(0x004b6890, 0x7D)
-unsigned char initImmMouse(void* instance, void* hwnd)
+bool initImmMouse(void* instance, void* hwnd)
 {
     try {
         DATA_COMPGEN_GUARD(0x00696d58, immMouseGuard, immMouse)
         DATA(0x00696d78)
         static t_initializer immMouse(instance, hwnd);
-        return 1;
+        return true;
     } catch (t_initializer::t_initialize_failure) {
-        return 0;
+        return false;
     }
 }
 
@@ -183,10 +183,10 @@ void immMouseWindowMoved()
 VA_COMPGEN(0x004B7330, 0xA3, TREE_CONST_ITERATOR_INC, CImmEnclosure)
 
 VA(0x004b69f0, 0x5B)
-unsigned char playImmEffect(const char* effectName, int count)
+bool playImmEffect(const char* effectName, int count)
 {
     if (g_immProject == NULL)
-        return 0;
+        return false;
     if (g_currentImmEffect != NULL)
         g_immProject->DestroyEffect(g_currentImmEffect);
     g_currentImmEffect = g_immProject->CreateEffect(effectName, NULL, 0);
@@ -204,8 +204,8 @@ VA(0x004b6a50, 0x185)
 force_feedback::t_enclosure::t_enclosure(const RECT* rect, long wallStiffness,
                                          unsigned long wallWidth,
                                          unsigned long wallSaturation,
-                                         unsigned char innerWalls,
-                                         unsigned char outerWalls)
+                                         bool innerWalls,
+                                         bool outerWalls)
     : m_enclosure(new CImmEnclosure)
 {
     RECT bounds = *rect;
@@ -231,8 +231,8 @@ VA(0x004b6dc0, 0x74)
 TImmMouseEffect::TImmMouseEffect(const RECT* rect, long wallStiffness,
                                  unsigned long wallWidth,
                                  unsigned long wallSaturation,
-                                 unsigned char innerWalls,
-                                 unsigned char outerWalls)
+                                 bool innerWalls,
+                                 bool outerWalls)
     : m_impl(new force_feedback::t_enclosure(rect, wallStiffness, wallWidth,
                                              wallSaturation, innerWalls,
                                              outerWalls))
@@ -247,9 +247,9 @@ TImmMouseEffect::~TImmMouseEffect()
 // Two forwarders through both auto_ptrs to the enclosure's own virtuals,
 // `?Start@CImmEnclosure@@UAEHK@Z` and `?Stop@CImmEnclosure@@UAEHXZ`.
 VA(0x004b6f30, 0x13)
-unsigned char TImmMouseEffect::start()
+bool TImmMouseEffect::start()
 {
-    unsigned char started = m_impl->m_enclosure->Start(0) != 0;
+    bool started = m_impl->m_enclosure->Start(0) != 0;
     return started;
 }
 

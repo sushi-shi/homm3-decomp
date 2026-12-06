@@ -764,8 +764,8 @@ void town::SwapHeroes()
     if (gpCurPlayer->currHero == visitingHero->id) {
         gpCurPlayer->currHero = -1;
         if (giCurPlayer == visitingHero->playerOwner) {
-            gpAdvManager->cursorVisible = 0;
-            gpAdvManager->bCurHeroMobile = 0;
+            gpAdvManager->cursorVisible = false;
+            gpAdvManager->bCurHeroMobile = false;
         }
     }
 
@@ -1503,7 +1503,7 @@ void town::give_event_reward(const TTownEvent& thisEvent)
 }
 
 // The shipyard helper is defined later in this source file.
-static unsigned char check_shipyard_square(town* current_town, long x, long y);
+static bool check_shipyard_square(town* current_town, long x, long y);
 
 // DC locals: disabled_buildings and built_mask.
 VA(0x005c08c0, 0x3CE)
@@ -1667,7 +1667,7 @@ VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)
 DC_LOC(1889, 19)
-static unsigned char check_shipyard_square(town* current_town, long x, long y)
+static bool check_shipyard_square(town* current_town, long x, long y)
 {
     if (x >= 0) {
         if (x < MAP_WIDTH) {
@@ -1683,7 +1683,7 @@ static unsigned char check_shipyard_square(town* current_town, long x, long y)
                                     static_cast<unsigned char>(x);
                                 current_town->boatY =
                                     static_cast<unsigned char>(y);
-                                return 1;
+                                return true;
                             }
                         }
                     }
@@ -1691,7 +1691,7 @@ static unsigned char check_shipyard_square(town* current_town, long x, long y)
             }
         }
     }
-    return 0;
+    return false;
 }
 
 // DC records three scopes here and no more: the for statement and the if

@@ -227,15 +227,15 @@ public:
     // message constructs through it.
     t_complex_net_message();
     t_complex_net_message(eRS_Messages subType);
-    virtual unsigned char read(TAbstractFile* infile) = 0;
-    virtual unsigned char write(TAbstractFile* outfile) const = 0;
-    unsigned char readMessage(CNetMsg* netMsg);
+    virtual bool read(TAbstractFile* infile) = 0;
+    virtual bool write(TAbstractFile* outfile) const = 0;
+    bool readMessage(CNetMsg* netMsg);
     unsigned char send(int toWho, bool compressMsg,
                                     bool guaranteed);
     // 0x512c80, the DPID-addressed send twin (its args mirror
     // TransmitRemoteDataDPID's tail); CNewPlayerUpdateProc's
     // HandleRequests hands each re-requested header row through it.
-    unsigned char sendToDPID(unsigned long dpid, bool compressMsg,
+    bool sendToDPID(unsigned long dpid, bool compressMsg,
                                     bool guaranteed);
     CNetMsg m_netmsg;  // +0x04
 };
@@ -269,8 +269,8 @@ public:
         m_rightOwner = 0;
         m_rightGold = 0;
     }
-    virtual unsigned char read(TAbstractFile* infile);
-    virtual unsigned char write(TAbstractFile* outfile) const;
+    virtual bool read(TAbstractFile* infile);
+    virtual bool write(TAbstractFile* outfile) const;
     type_point m_point;  // +0x018
     unsigned char m_leftHero;  // +0x01c
     unsigned char m_rightTown;  // +0x01d

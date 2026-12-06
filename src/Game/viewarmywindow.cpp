@@ -97,8 +97,8 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(this_army->armyType),
       ArmySize(this_army->numTroops),
-      ShowingUpgradeButton(0),
-      ShowingDismissButton(0),
+      ShowingUpgradeButton(false),
+      ShowingDismissButton(false),
       ShowingOkButton(show_ok)
 {
     // The stack's OWN traits row is the copy embedded in army at +0x74
@@ -306,7 +306,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     create_speed_widget(typeTraits->speed, traits.speed);
 
     create_morale_widget(group->GetArmyMorale(
-        iarmy, thisHero, thisTown, -1, groupAlignments, 0));
+        iarmy, thisHero, thisTown, -1, groupAlignments, false));
     morale_help = group->get_morale_description(
         ArmyType, morale, thisHero, thisTown,
         NULL, NULL, -1, groupAlignments);
@@ -321,11 +321,11 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     if (upgrade != -1) {
         create_upgrade_widget();
-        ShowingUpgradeButton = 1;
+        ShowingUpgradeButton = true;
     }
     if (showDismiss) {
         create_dismiss_widget();
-        ShowingDismissButton = 1;
+        ShowingDismissButton = true;
     } else if (upgrade == -1 && traits.special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
@@ -366,8 +366,8 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(TCreatureType(army_type)),
-      ShowingUpgradeButton(0),
-      ShowingDismissButton(0),
+      ShowingUpgradeButton(false),
+      ShowingDismissButton(false),
       ShowingOkButton(show_ok)
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[army_type];
@@ -512,14 +512,14 @@ int TViewArmyWindow::WindowHandler(message& msg)
 {
     DATA(0x0068c660) static int lastIMHoverID = -1;
 
-    unsigned char exitFlag;
+    bool exitFlag;
     PollSound();
 
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    exitFlag = 0;
+    exitFlag = false;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -590,17 +590,17 @@ int TViewArmyWindow::WindowHandler(message& msg)
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, upgrade_cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    exitFlag = 1;
+                    exitFlag = true;
                 break;
             }
             case DISMISS_ID:
                 NormalDialog(GameText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    exitFlag = 1;
+                    exitFlag = true;
                 break;
             case ACCEPT_ID:
-                exitFlag = 1;
+                exitFlag = true;
                 break;
             }
         }

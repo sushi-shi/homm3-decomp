@@ -326,7 +326,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
     int updateX;
     int updateY;
     unsigned char result;
-    unsigned char aborted;
+    bool aborted;
 
     vh = h;
     vw = w;
@@ -352,7 +352,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
         }
         playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
             playingBINK.x, playingBINK.y);
-        aborted = 0;
+        aborted = false;
         gpInputManager->Flush();
         while (1) {
             if (playingBINK.bink == NULL)
@@ -368,7 +368,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
                 case MESSAGE_LEFT_BUTTON_DOWN:
                 case MESSAGE_RIGHT_BUTTON_DOWN:
                     if (!gbFirstTimeThrough) {
-                        aborted = 1;
+                        aborted = true;
                         break;
                     }
                     break;

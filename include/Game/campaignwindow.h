@@ -109,7 +109,7 @@ public:
     // Complete narrows that flag to a byte and adds the campaign-set slot.
     // Native bool versus unsigned char remains unresolved; the second
     // parameter's current spelling is not a recovered DC name.
-    TCampaignWindow(unsigned char newGame, int newCampaign);
+    TCampaignWindow(bool newGame, int newCampaign);
     virtual ~TCampaignWindow();
     void DoModal();
     void openPreview(int campaignIndex);

@@ -172,7 +172,7 @@ public:
         TCreatureType _MonType4, short* _numMon4);
 
     int type;
-    unsigned char view_only;
+    bool view_only;
     TCreatureType monsterType;
     short* numAvail;
     int selectedPosition;

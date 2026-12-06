@@ -30,7 +30,7 @@ slider::slider() : widget(0, 0, 0, 0, 0, 0)
     sliderSprite = NULL;
     sliderFunction = NULL;
     pageSize = 0;
-    scrolling = 0;
+    scrolling = false;
     lastFocus = -1;
 }
 
@@ -214,9 +214,9 @@ int slider::Main(message& msg)
         return widget::Main(msg);
     }
 
-    unsigned char isDisabled = 0;
+    bool isDisabled = false;
     if (status & WIDGET_DISABLED)
-        isDisabled = 1;
+        isDisabled = true;
 
     switch (msg.id) {
     case MESSAGE_KEY_UP:
@@ -619,7 +619,7 @@ MAC_ADDRESS(0x18ab2c, 0xc)
 DC_LOC(751, 2)
 void slider::OnSetFocus()
 {
-    scrolling = 1;
+    scrolling = true;
 }
 
 VA(0x00597130, 0x5)
@@ -628,7 +628,7 @@ MAC_ADDRESS(0x18ab38, 0xc)
 DC_LOC(756, 2)
 void slider::OnKillFocus()
 {
-    scrolling = 0;
+    scrolling = false;
 }
 
 VA(0x00597140, 0x45)

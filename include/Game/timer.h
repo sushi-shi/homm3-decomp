@@ -17,7 +17,7 @@ public:
     {
         if (enabled) {
             startTime = timeGetTime();
-            _IsRunning = 1;
+            _IsRunning = true;
         }
     }
 
@@ -27,7 +27,7 @@ public:
     {
         if (_IsRunning && enabled) {
             stopTime = timeGetTime();
-            _IsRunning = 0;
+            _IsRunning = false;
             if (stopTime > startTime)
                 elapsedTime = stopTime - startTime;
             else
@@ -48,7 +48,7 @@ public:
     DC_LOC(39, 1)
     CTimer(bool _enabled)
         : startTime(0), stopTime(0), elapsedTime(0),
-          _IsRunning(0), enabled(_enabled)
+          _IsRunning(false), enabled(_enabled)
     {
     }
 
@@ -56,7 +56,7 @@ private:
     unsigned int startTime;
     unsigned int stopTime;
     unsigned int elapsedTime;
-    unsigned char _IsRunning;
+    bool _IsRunning;
     bool enabled;
 };
 SIZE(CTimer, 16);

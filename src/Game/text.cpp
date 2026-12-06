@@ -817,15 +817,15 @@ bool InitializeCreditsText()
 
 VA(0x005b9880, 0x30)
 MAC_ADDRESS(0x1ae660, 0xa0)
-unsigned char initializeTentColorText()
+bool initializeTentColorText()
 {
     g_tentColorText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688774, tentColorTextName, "TentColr.txt"));
     if (!g_tentColorText)
-        return 0;
+        return false;
     for (int i = 0; i < 8; i++)
         gBorderGuardColors[i] = g_tentColorText->GetText(i);
-    return 1;
+    return true;
 }
 
 // Read each window's run of rollover/right-click text pairs in file order,

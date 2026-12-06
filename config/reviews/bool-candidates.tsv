@@ -3,3 +3,6 @@
 # declaration name as the tool prints it, reason. docs/cleanup/bool-literals.md.
 name	reason
 type_creature_source::is_free	proof tier (stored from the _N constructor parameter); as bool VC6 stops inlining type_creature_source(TCreatureType, short*, bool) in type_AI_player::buy_creatures (100% -> 90.87%)
+type_random_map_generator::buildRoadCostMap::currentHasRoad	strong tier (0/1 from a comparison, truth-tested); as bool the game rmg build of buildRoadCostMap drops 100% -> 99.70% (vector<int>::insert expansion at the insertRmgWorkItem call)
+TSortMapsByName::m_isNet	strong tier (stored from a 0/1 flag, truth-tested); as bool the _Unguarded_partition<GameSelectionHeadersStruct, TSortMapsByName> instance drops 100% -> 96.04% (the by-value predicate changes its iter_swap expansion)
+TSortMapsByName::TSortMapsByName(net)	stored straight into m_isNet, see that row

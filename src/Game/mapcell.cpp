@@ -2174,10 +2174,10 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     if (count < sizeof(char_buffer))
         return -1;
 
-    unsigned char isRandom = 0;
+    bool isRandom = false;
     if (char_buffer == -1) {
         scholarInfo->award_type = Random(0, 2);
-        isRandom = 1;
+        isRandom = true;
     } else {
         scholarInfo->award_type = char_buffer;
     }
@@ -2874,7 +2874,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // Dreamcast records all thirteen source locals at function scope; these
     // buffers and counters are reused.
     char padding[16];
-    unsigned char isRandomHero;
+    bool isRandomHero;
     THeroID heroID;
     int intBuffer;
     short shortBuffer;
@@ -2901,9 +2901,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     owner = charBuffer;
 
     heroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
-    isRandomHero = 0;
+    isRandomHero = false;
     if (heroID == -1)
-        isRandomHero = 1;
+        isRandomHero = true;
 
     charBuffer = readValue<char>(infile);
     customName = charBuffer != 0;
@@ -2917,15 +2917,15 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // experience dword; Shadow of Death gates it behind a flag byte.  In a
     // campaign game a value below forty is treated as no custom experience at
     // all, which is what the gbInCampaign consult is doing on both arms.
-    unsigned char customExperience;
+    bool customExperience;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
         intBuffer = readLittleEndianValue<int>(infile);
         experience = intBuffer;
         if (experience != 0 && (!gbInCampaign || experience >= 40))
-            customExperience = 1;
+            customExperience = true;
         else
-            customExperience = 0;
+            customExperience = false;
     } else {
         signed char experienceFlag;
         experienceFlag = readValue<signed char>(infile);
@@ -2933,7 +2933,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         if (customExperience) {
             experience = readLittleEndianValue<int>(infile);
             if (gbInCampaign && experience < 40)
-                customExperience = 0;
+                customExperience = false;
         } else {
             experience = 0;
         }
@@ -2969,7 +2969,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     }
 
     if (customExperience) {
-        heroData->m_customExperience = 1;
+        heroData->m_customExperience = true;
         heroData->Experience = experience;
     }
 
@@ -3059,7 +3059,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         charBuffer = readValue<char>(infile);
         if (charBuffer) {
-            heroData->m_hasCustomBiography = 1;
+            heroData->m_hasCustomBiography = true;
             heroData->m_biography = readLengthPrefixedString(infile);
         }
 
@@ -3072,7 +3072,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             charBuffer = readValue<char>(infile);
             intBuffer = charBuffer;
             if (intBuffer != -2) {
-                heroData->m_customSpells = 1;
+                heroData->m_customSpells = true;
                 heroData->m_spells = std::bitset<kNumSpells>();
                 if (intBuffer != -1)
                     heroData->m_spells[intBuffer] = true;
@@ -3080,7 +3080,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         } else {
             charBuffer = readValue<char>(infile);
             if (charBuffer) {
-                heroData->m_customSpells = 1;
+                heroData->m_customSpells = true;
                 unsigned char spellMask[9];
                 infile->read(spellMask, sizeof(spellMask));
                 for (int spell = 0; spell < kNumSpells; ++spell) {
@@ -3091,7 +3091,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
             charBuffer = readValue<char>(infile);
             if (charBuffer) {
-                heroData->m_customPrimarySkills = 1;
+                heroData->m_customPrimarySkills = true;
                 for (x = 0; x < kNumPrimarySkills; ++x) {
                     charBuffer = readValue<char>(infile);
                     heroData->m_primarySkills[x] = charBuffer;
@@ -3664,10 +3664,10 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     imageName[2] = 'm';
     strrev(imageName);
 
-    unsigned char error = 0;
+    bool error = false;
     LODFile* maskFile = ResourceManager::PointToSpriteResource(imageName);
     if (maskFile == NULL) {
-        error = 1;
+        error = true;
         maskFile = ResourceManager::PointToSpriteResource(
             DATA_COMPGEN(0x0067fb3c, readObjectTypeDefaultMask,
                          "default.msk"));
@@ -4211,7 +4211,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             break;
 
         if (objectCell.Height == nextCellObjInfo.Height) {
-            unsigned char mustCover = 0;
+            bool mustCover = false;
             CObject* mapObj = &Objects[nextCellObjInfo.ObjectIndex];
 
             RECT thisObjRect;
@@ -4229,7 +4229,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             mapObjRect.bottom = mapObj->y + 1;
 
             RECT intersection;
-            unsigned char intersects = IntersectRect(&intersection, &thisObjRect, &mapObjRect) != 0;
+            bool intersects = IntersectRect(&intersection, &thisObjRect, &mapObjRect) != 0;
             if (intersection.left < 0)
                 intersection.left = 0;
             if (intersection.top < 0)
@@ -4254,7 +4254,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                         ++pOnMapCellInfo;
                     int objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {
-                        mustCover = 1;
+                        mustCover = true;
                         break;
                     }
                 }
@@ -4386,8 +4386,8 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo)
 {
     hero* thisHero = NULL;
     boat* thisBoat = NULL;
-    unsigned char HeroIsObscuring = 0;
-    unsigned char BoatIsObscuring = 0;
+    bool HeroIsObscuring = false;
+    bool BoatIsObscuring = false;
     TAdventureObjectType visibleType = thisCell.get_map_object();
 
     if (visibleType == EVENT)
@@ -4395,13 +4395,13 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo)
 
     if (thisCell.type == HERO) {
         thisHero = gpGame->GetHero(thisCell.extraInfo);
-        HeroIsObscuring = 1;
+        HeroIsObscuring = true;
         thisHero->restore_cell();
     }
 
     if (thisCell.type == BOAT) {
         thisBoat = gpGame->GetBoat(thisCell.extraInfo);
-        BoatIsObscuring = 1;
+        BoatIsObscuring = true;
         thisBoat->restore_cell();
     }
 

@@ -73,9 +73,9 @@ extern RECT g_appWindowRect;             // 0x699598 GetWindowRect output
 extern int gbClosingApp;                 // 0x6989fc (homm2 gbClosingApp)
 extern bool bInShutDown;     // 0x699608 (WM_QUIT ShutDown guard;
                                         // name provisional)
-extern unsigned char g_appDeactivated;   // 0x699609 (system cursor shown while
+extern bool g_appDeactivated;            // 0x699609 (system cursor shown while
                                         // switched away; name provisional)
-extern unsigned char g_musicWasPlaying;  // 0x699614 (deactivate latch; name
+extern bool g_musicWasPlaying;  // 0x699614 (deactivate latch; name
                                         // provisional)
 extern SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
     // 0x67f930 (.data; homm2 kept the

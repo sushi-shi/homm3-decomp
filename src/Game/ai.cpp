@@ -244,7 +244,7 @@ bool combatManager::AICheckRetreat()
         return false;
     long sideFV = currControl;
     long count = 0;
-    unsigned char besiegedTownOnly = 0;
+    bool besiegedTownOnly = false;
     playerData* player = &gpGame->player[Heroes[currControl]->playerOwner];
     long numTowns = player->numTowns;
     long i;
@@ -253,7 +253,7 @@ bool combatManager::AICheckRetreat()
         if (currentTown->HasBuilding(TAVERN_ID, true)) {
             count++;
             if (combatTown == currentTown)
-                besiegedTownOnly = 1;
+                besiegedTownOnly = true;
         }
     }
     if (!count)
@@ -395,7 +395,7 @@ static long get_area_attack_value(const army& current_army, long hex, long our_g
 {
     army_array targets;
     long total = 0;
-    gpCombatManager->mark_area_effect(hex, 1, 1, targets);
+    gpCombatManager->mark_area_effect(hex, 1, true, targets);
     for (unsigned i = targets.size(); i-- != 0; ) {
         army* target = targets[i];
         if (current_army.Is(creatureUndead) && target->Is(creatureUndead)
@@ -421,14 +421,14 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     long hex;
     long ourGroup = data.get_group();
     long enemyGroup = data.get_enemy_group();
-    unsigned char isAreaEffect = 0;
+    bool isAreaEffect = false;
     const army* bestArmy = NULL;
     army_array targets;
 
     if (current_army->armyType == eCreatureMagog
             || current_army->armyType == eCreatureLich
             || current_army->armyType == eCreaturePowerLich)
-        isAreaEffect = 1;
+        isAreaEffect = true;
 
     for (long i = 0; i < numArmies[enemyGroup]; i++) {
         const army* target = &Armies[enemyGroup][i];
@@ -723,7 +723,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
             long limit;
             long bestDanger;
             long hex = current_army->gridIndex;
-            unsigned char committed;
+            bool committed;
 
             bestDanger = 0;
             startDanger = 0;
@@ -745,7 +745,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 startDanger = bestDanger;
             }
 
-            committed = 0;
+            committed = false;
             limit = (pathIndex / moveLeft) * moveLeft;
             if (pathIndex >= 0) {
                 for (step = pathIndex + 1; pathIndex >= 0;
@@ -768,7 +768,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                                     || !is_outside_placement_boundry(
                                             current_army->group, hex)) {
                                 giNextActionGridIndex = hex;
-                                committed = 1;
+                                committed = true;
                                 if (enemy_attacks != NULL) {
                                     bestDanger = enemy_attacks[hex];
                                     if (current_army->Is(creatureDoubleWide))
@@ -1736,7 +1736,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     long bestValue = 0;
     long bestTime = 0;
     long bestHexValue = 0;
-    unsigned char bestIsBlockingAction = 0;
+    bool bestIsBlockingAction = false;
     long markedEnemies = 0;
     long bestHex = -1;
     long budget = 127;
@@ -1780,7 +1780,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             continue;
 
         long change = 0;
-        unsigned char isBlockingAction = 0;
+        bool isBlockingAction = false;
         if (cell[enemy->gridIndex].bValidMove
                 && (gpGame->sSetup.difficulty >= 2 || IsHuman[ourGroup])
                 && !current_army->cannot_attack()
@@ -1809,12 +1809,12 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         } else if (current_army->armyType == eCreatureHarpy
                    || current_army->armyType == eCreatureHarpyHag) {
             if (change < chooser.get_hex_value()) {
-                isBlockingAction = 1;
+                isBlockingAction = true;
                 change = chooser.get_hex_value();
             }
         } else if (change < 0 && has_ranged_advantage(estimate)) {
             change = chooser.get_hex_value();
-            isBlockingAction = 1;
+            isBlockingAction = true;
         } else {
             change += chooser.get_hex_value();
         }
@@ -2141,7 +2141,7 @@ MAC_ADDRESS(0x024a04, 0xc4)
 DC_LOC(2397, 29)
 static void simulate_simple_attack(army* current_army, army* target,
                                    long distance, bool ranged,
-                                   unsigned char breath_attack)
+                                   bool breath_attack)
 {
     long hits = current_army->get_total_hit_points(true);
     if (hits <= 0)
@@ -2186,13 +2186,13 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
             if (victim->group == our_group)
                 continue;
             hit |= bit;
-            simulate_simple_attack(current_army, victim, 0, false, 0);
+            simulate_simple_attack(current_army, victim, 0, false, false);
         }
         return;
     }
 
     simulate_simple_attack(current_army, target,
-                           gpSearchArray->get_hex(hex)->cost, false, 0);
+                           gpSearchArray->get_hex(hex)->cost, false, false);
 
     if (current_army->Is(creatureHasExtendedAttack)) {
         long direction = current_army->get_attack_direction(hex, target,
@@ -2204,7 +2204,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
         army* behind = cell[behindHex].get_army();
         if (!behind || behind == target)
             return;
-        simulate_simple_attack(current_army, behind, 0, false, 1);
+        simulate_simple_attack(current_army, behind, 0, false, true);
     }
 }
 
@@ -2271,7 +2271,7 @@ long combatManager::simulate_actions(army_array& list, long i,
         if (!target)
             continue;
         if (shooting) {
-            simulate_simple_attack(currentArmy, target, 0, true, 0);
+            simulate_simple_attack(currentArmy, target, 0, true, false);
         } else {
             simulate_melee_attack(currentArmy, target, our_group);
         }

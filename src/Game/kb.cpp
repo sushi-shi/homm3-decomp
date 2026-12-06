@@ -412,7 +412,7 @@ bool InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
 bool InitializeExtraInfoText();
 bool InitializeHeroSpecificAbilitiesTable();
-unsigned char initializeCampaignMusicTable();
+bool initializeCampaignMusicTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
 static void InitMainClasses();
@@ -439,7 +439,7 @@ bool Open(bool openSprites, bool openBitmaps, int* errorCode);
 }
 
 // Source-static helpers defined later in CodeView order.
-static unsigned char LoadGameData();
+static bool LoadGameData();
 static void InitVars();
 static int CheckMem();
 
@@ -831,7 +831,7 @@ MAC_ADDRESS(0x10fafc, 0x1a4)
 DC_LOC(879, 68)
 void LostGame()
 {
-    unsigned char done = 0;
+    bool done = false;
     VideoOpen(34, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", 1, true);
     for (int i = 0; i < 3; i++) {
@@ -854,7 +854,7 @@ void LostGame()
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
             if (!gbFirstTimeThrough) {
-                done = 1;
+                done = true;
                 break;
             }
             break;
@@ -909,7 +909,7 @@ bool SaveGame(bool bCampaignWinMode);
 static void ShowCongrats(int hsType);
 
 static int DoNewGame();
-static unsigned char DoCampaignWindow();
+static bool DoCampaignWindow();
 static int DoCampaignWindow(bool newGame, int campaignSet);
 static int DoSinglePlayerWindow();
 static int DoMultiPlayerWindow();
@@ -1286,8 +1286,8 @@ int oldmain()
                 // with the header accessors 89.05 -> 89.13%.
                 int playerPos = campaignBrief.getScenario(currentMap)
                                     ->getStartOptionPlayer(briefingChoice);
-                gpGame->player[playerPos].isHuman = 1;
-                gpGame->player[playerPos].isLocal = 1;
+                gpGame->player[playerPos].isHuman = true;
+                gpGame->player[playerPos].isLocal = true;
                 giThisGamePos = playerPos;
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
@@ -1575,8 +1575,8 @@ static int DoNewGame()
             gpGame->ResetGame(0, 0, NULL);
             IncProgressBar(true);
 
-            gpGame->player[0].isLocal = 1;
-            gpGame->player[0].isHuman = 1;
+            gpGame->player[0].isLocal = true;
+            gpGame->player[0].isHuman = true;
             strcpy(gpGame->player[0].cName, gConfig.cNetName);
 
             for (int i = 0; i < kNumPlayers; ++i) {
@@ -1663,9 +1663,9 @@ static int DoCampaignWindow(bool newGame, int campaignSet)
 // (99.77/99.89%) and a named switch selector are flat or lower.
 VA(0x004f00a0, 0x3EE)
 MAC_ADDRESS(0x111028, 0x264)
-static unsigned char DoCampaignWindow()
+static bool DoCampaignWindow()
 {
-    unsigned char exitCampaigns = 0;
+    bool exitCampaigns = false;
 
     g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                          g_gameSelectBack->GetHeight(),
@@ -1681,7 +1681,7 @@ static unsigned char DoCampaignWindow()
         case t_campaign_type_window::CAMPAIGN_SET_SOD_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 2))
-                return 1;
+                return true;
             openCampaignVideo();
             break;
         }
@@ -1689,7 +1689,7 @@ static unsigned char DoCampaignWindow()
         case t_campaign_type_window::CAMPAIGN_SET_AB_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 1))
-                return 1;
+                return true;
             openCampaignVideo();
             break;
         }
@@ -1697,7 +1697,7 @@ static unsigned char DoCampaignWindow()
         case t_campaign_type_window::CAMPAIGN_SET_ROE_ID: {
             VideoPause();
             if (DoCampaignWindow(true, 0))
-                return 1;
+                return true;
             openCampaignVideo();
             break;
         }
@@ -1712,14 +1712,14 @@ static unsigned char DoCampaignWindow()
                 campaignBrief.DoModal();
                 if (gpWindowManager->dialogReturn
                     != DIALOG_RETURN_CANCEL)
-                    return 1;
+                    return true;
                 gbInCampaign = false;
             }
             break;
         }
 
         case DIALOG_RETURN_CANCEL:
-            exitCampaigns = 1;
+            exitCampaigns = true;
             break;
         }
 
@@ -1729,7 +1729,7 @@ static unsigned char DoCampaignWindow()
                              g_gameSelectBack->GetHeight(),
                              gpWindowManager->screenBitmap, 0, 0, false);
         if (exitCampaigns)
-            return 0;
+            return false;
     }
 }
 
@@ -2324,13 +2324,13 @@ static void check_player_loss()
         return;
     if (gbGameOver)
         return;
-    unsigned char tookLocalControl;
-    tookLocalControl = 0;
+    bool tookLocalControl;
+    tookLocalControl = false;
     if (gbGoSolo && giCurPlayer == giSoloPos
         && !gpGame->player[giSoloPos].isLocal) {
-        gpGame->player[giSoloPos].isHuman = 1;
-        tookLocalControl = 1;
-        gpGame->player[giSoloPos].isLocal = 1;
+        gpGame->player[giSoloPos].isHuman = true;
+        tookLocalControl = true;
+        gpGame->player[giSoloPos].isLocal = true;
     }
 
     for (int i = 0; i < kNumPlayers; i++) {
@@ -2379,8 +2379,8 @@ static void check_player_loss()
 
     if (gbGoSolo && giCurPlayer == giSoloPos
         && tookLocalControl) {
-        gpGame->player[giSoloPos].isHuman = 0;
-        gpGame->player[giSoloPos].isLocal = 0;
+        gpGame->player[giSoloPos].isHuman = false;
+        gpGame->player[giSoloPos].isLocal = false;
     }
 }
 
@@ -2967,7 +2967,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
     int localPos = gpGame->GetLocalPlayerGamePos();
-    unsigned char bShowedEndMessage = 0;
+    bool bShowedEndMessage = false;
 
     switch (LossCondition.Type) {
     case eLCLoseTown:
@@ -2986,7 +2986,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                bShowedEndMessage = 1;
+                bShowedEndMessage = true;
             } else {
                 HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
@@ -3014,7 +3014,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                bShowedEndMessage = 1;
+                bShowedEndMessage = true;
             } else {
                 HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
@@ -3030,7 +3030,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
             bGameLost = 1;
             NormalDialog(GameText->GetText(GENERAL_TEXT_TIME_LIMIT_DEFEAT), NORMAL_DIALOG_DEFAULT, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
-            bShowedEndMessage = 1;
+            bShowedEndMessage = true;
         }
         break;
     }
@@ -3049,12 +3049,12 @@ DC_LOC(3566, 195)
 void CheckEndGame(int bForceWin)
 {
     DATA(0x0069958c)
-    static unsigned char __inside__ = 0;
+    static bool __inside__ = false;
 
     int gameWon;
     int gameLost;
     int enemyCount;
-    unsigned char tookLocalControl;
+    bool tookLocalControl;
     int i;
 
     if (!gbThisNetGotAdventureControl)
@@ -3065,17 +3065,17 @@ void CheckEndGame(int bForceWin)
         return;
     if (__inside__)
         return;
-    __inside__ = 1;
+    __inside__ = true;
     bool conditionHandled = false;
     check_player_loss();
     enemyCount = GetEnemyCount();
 
-    tookLocalControl = 0;
+    tookLocalControl = false;
     if (gbGoSolo && giCurPlayer == giSoloPos
         && !gpCurPlayer->isLocal) {
-        gpCurPlayer->isLocal = 1;
-        tookLocalControl = 1;
-        gpCurPlayer->isHuman = 1;
+        gpCurPlayer->isLocal = true;
+        tookLocalControl = true;
+        gpCurPlayer->isHuman = true;
     }
 
     gameWon = 0;
@@ -3140,11 +3140,11 @@ void CheckEndGame(int bForceWin)
     if (!gbGameOver) {
         if (gbGoSolo && giCurPlayer == giSoloPos
             && tookLocalControl) {
-            gpCurPlayer->isLocal = 0;
-            gpCurPlayer->isHuman = 0;
+            gpCurPlayer->isLocal = false;
+            gpCurPlayer->isHuman = false;
         }
     }
-    __inside__ = 0;
+    __inside__ = false;
 }
 
 VA(0x004f32a0, 0x29c)
@@ -3243,7 +3243,7 @@ DC_LOC(3867, 85)
 void ShutDown(const char* cInExitMessage)
 {
     DATA(0x0069958d)
-    static unsigned char __inside__ = 0;
+    static bool __inside__ = false;
 
     if (!__inside__) {
         __inside__ = true;
@@ -3322,119 +3322,119 @@ void EarlyShutDownSystem()
 DC_ADDRESS(0x0e45dc, 0x3d4)
 MAC_ADDRESS(0x115f6c, 0x484)
 DC_LOC(4214, 258)
-static unsigned char LoadGameData()
+static bool LoadGameData()
 {
     if (!InitializeGeneralText())
-        return 0;
+        return false;
     if (!InitializeCustomCampaignText())
-        return 0;
+        return false;
     if (!InitializeSeerHutText())
-        return 0;
+        return false;
     if (!InitializeMineEventText())
-        return 0;
+        return false;
     if (!InitializeAdventureEventText())
-        return 0;
+        return false;
     if (!InitializeArtifactEventText())
-        return 0;
+        return false;
     if (!InitializeRandomSignText())
-        return 0;
+        return false;
     if (!InitializeRandomTavernText())
-        return 0;
+        return false;
     if (!InitializeCampaignRegionNames())
-        return 0;
+        return false;
     if (!InitializeHighScoreDefaults())
-        return 0;
+        return false;
     if (!InitializeTerrainNames())
-        return 0;
+        return false;
     if (!InitializeAdvObjNames())
-        return 0;
+        return false;
     if (!InitializeResourceNames())
-        return 0;
+        return false;
     if (!InitializeMineNames())
-        return 0;
+        return false;
     if (!InitializePlayerColors())
-        return 0;
+        return false;
     if (!InitializePrimaryStatNames())
-        return 0;
+        return false;
     if (!InitializeSecondarySkillLevelNames())
-        return 0;
+        return false;
     if (!initialize_creature_bank_traits())
-        return 0;
+        return false;
     if (!InitializeCreatureGeneratorNames())
-        return 0;
+        return false;
     if (!InitializeAdventureEventText())
-        return 0;
+        return false;
     if (!InitializeArtifactEventText())
-        return 0;
+        return false;
     if (!InitializeRandomSignText())
-        return 0;
+        return false;
     if (!InitializeRandomTavernText())
-        return 0;
+        return false;
     if (!InitializeCreatureTypeTraitsTable())
-        return 0;
+        return false;
     InitializeAdvObjectTypeTraitsTable();
     if (!InitializeArtifactTraitsTable())
-        return 0;
+        return false;
     if (!InitializeSpellTraitsTable())
-        return 0;
+        return false;
     if (!InitializeHeroTraitsTable())
-        return 0;
+        return false;
     if (!InitializeHeroClassTraitsTable())
-        return 0;
+        return false;
     if (!initialize_ballistics_table())
-        return 0;
+        return false;
     if (!InitializeSSkillTraitsTable())
-        return 0;
+        return false;
     if (!town::InitializeBuildingCostsTables())
-        return 0;
+        return false;
     if (!InitializeVCDescriptions())
-        return 0;
+        return false;
     if (!InitializeLCDescriptions())
-        return 0;
+        return false;
     if (!InitializeTurnDurationText())
-        return 0;
+        return false;
     if (!InitializeExtraInfoText())
-        return 0;
+        return false;
     if (!combatManager::LoadWallTraitsTable())
-        return 0;
+        return false;
     if (!InitializeHelpText())
-        return 0;
+        return false;
     if (!InitializeCreatureAnimationTraitsTable())
-        return 0;
+        return false;
     if (!InitializeNeutralBuildingText())
-        return 0;
+        return false;
     if (!InitializeSpecialBuildingText())
-        return 0;
+        return false;
     if (!InitializeDwellingText())
-        return 0;
+        return false;
     if (!InitializeTownNameText())
-        return 0;
+        return false;
     if (!InitializeHeroSpecificAbilitiesTable())
-        return 0;
+        return false;
     if (!InitializeHeroBioText())
-        return 0;
+        return false;
     if (!InitializeCastleText())
-        return 0;
+        return false;
     if (!InitializeTavernText())
-        return 0;
+        return false;
     if (!InitializeHallText())
-        return 0;
+        return false;
     if (!InitializeTownText())
-        return 0;
+        return false;
     if (!InitializeOverviewText())
-        return 0;
+        return false;
     if (!InitializeHeroText())
-        return 0;
+        return false;
     if (!InitializeCampaignDialogText())
-        return 0;
+        return false;
     if (!InitializeCreditsText())
-        return 0;
+        return false;
     if (!initializeTentColorText())
-        return 0;
+        return false;
     if (!InitializeWinSetupText())
-        return 0;
+        return false;
     if (!InitializeArrayText())
-        return 0;
+        return false;
     return initializeCampaignMusicTable();
 }
 
@@ -3679,16 +3679,16 @@ DC_LOC(4168, 8)
 void MemError()
 {
     DATA(0x0069958e)
-    static unsigned char __inside__ = 0;
+    static bool __inside__ = false;
 
     if (!__inside__) {
-        __inside__ = 1;
+        __inside__ = true;
         sprintf(gText,
             DATA_COMPGEN(0x0067f694, memErrorFormat,
                 "\n%s\n\nHeroes III encountered an error\n\n"),
             GameText->GetText(GENERAL_TEXT_OUT_OF_MEMORY));
         ShutDown(gText);
-        __inside__ = 0;
+        __inside__ = false;
     }
 }
 
@@ -4384,9 +4384,9 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     int maximumWidth =
         currentFont->LongestLineWidth(dialog_info.dialog_text.c_str());
     // DC 5282 clears this byte; 5300 sets it after growth and 5308 tests it.
-    unsigned char widthChanged;
+    bool widthChanged;
     do {
-        widthChanged = 0;
+        widthChanged = false;
         int lines = currentFont->LineLength(dialog_info.dialog_text.c_str(),
                                     dialog_info.text_widget_width);
         dialog_info.text_widget_height = currentFont->fs.height * lines;
@@ -4400,7 +4400,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
                        > 2 * dialog_info.text_widget_width)) {
             dialog_info.text_widget_width =
                 min(3 * dialog_info.text_widget_width / 2, 578);
-            widthChanged = 1;
+            widthChanged = true;
         } else {
             dialog_info.text_widget_width =
                 currentFont->LongestWrappedLineWidth(

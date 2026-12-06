@@ -136,7 +136,7 @@ MAC_ADDRESS(0x0c82a0, 0x5dc)
 DC_LOC(147, 148)
 int army::Fly(int destIndex)
 {
-    unsigned char turn;
+    bool turn;
     int sourceX = combatManager::GridX(gridIndex);
     int destX = combatManager::GridX(destIndex);
 
@@ -145,7 +145,7 @@ int army::Fly(int destIndex)
     else if (sourceX < destX)
         turn = facing == FACING_LEFT;
     else
-        turn = 0;
+        turn = false;
 
     if (gpCombatManager->should_lower_door(this, destIndex)) {
         currFrameType = cs_wait;
@@ -180,7 +180,7 @@ int army::Fly(int destIndex)
     int loop;
 
     if (!gpCombatManager->IsQuickCombat()) {
-        IsMoving = 1;
+        IsMoving = true;
         play_sample(PRE_WALK_SAMPLE);
         PlayAnimation(cs_prewalk, -1, 0);
         play_sample(WALK_SAMPLE);
@@ -233,7 +233,7 @@ int army::Fly(int destIndex)
         gpSoundManager->StopSample(armySample[WALK_SAMPLE]->memSample.memHSample);
         PlayAnimation(cs_postwalk, -1, 0);
         PlayAnimation(cs_wait, 1, 0);
-        IsMoving = 0;
+        IsMoving = false;
     }
 
     CancelSpellType(0);
@@ -267,7 +267,7 @@ MAC_ADDRESS(0x0c8960, 0x1bc)
 DC_LOC(328, 57)
 int army::Teleport(int destIndex)
 {
-    unsigned char turn;
+    bool turn;
     int sourceX = combatManager::GridX(gridIndex);
     int destX = combatManager::GridX(destIndex);
 
@@ -276,7 +276,7 @@ int army::Teleport(int destIndex)
     else if (sourceX < destX)
         turn = facing == FACING_LEFT;
     else
-        turn = 0;
+        turn = false;
 
     if (Is(creatureDoubleWide) && turn)
         destIndex += OffsetToFront(-1);

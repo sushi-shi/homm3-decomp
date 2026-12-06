@@ -415,15 +415,15 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
-static unsigned char mark_AI_puzzle(long player, bool* visible)
+static bool mark_AI_puzzle(long player, bool* visible)
 {
     long puzzle = player >= 0 ? gpGame->sSetup.alignment[player] : -1;
     if (puzzle == -1)
         puzzle = 0;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
-        return 0;
+        return false;
     if (!gpGame->SetupPuzzlePieces(player, 0))
-        return 0;
+        return false;
     memset(visible, 1, 17 * 19);
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (puzzlePiecesRemoved[i])
@@ -436,7 +436,7 @@ static unsigned char mark_AI_puzzle(long player, bool* visible)
                             yCoordinate[piece] - 8);
         ResourceManager::Dispose(bitmap);
     }
-    return 1;
+    return true;
 }
 
 // DC proves the array reference and point local.
@@ -601,7 +601,7 @@ DC_LOC(520, 87)
 static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     type_AI_puzzle_tile first;
-    unsigned char found = 0;
+    bool found = false;
     type_point result(-1, -1, -1);
     int firstX;
     int firstY;
@@ -618,7 +618,7 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19]
                     first = puzzleMap[x][y];
                     firstX = x;
                     firstY = y;
-                    found = 1;
+                    found = true;
                 }
                 extents.left = min(extents.left, x);
                 extents.right = max(extents.right, x + 1);

@@ -219,7 +219,7 @@ public:
     virtual type_object* generate(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual unsigned char requiresLinkedPlacement();
+    virtual bool requiresLinkedPlacement();
     int getObjectType() const { return m_objectType; }
     int getSubtype() const { return m_subtype; }
     int getDensity() const { return m_density; }
@@ -320,7 +320,7 @@ public:
     virtual type_object* generate(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual unsigned char requiresLinkedPlacement();
+    virtual bool requiresLinkedPlacement();
 };
 
 // Retail writes both 0x640bac and 0x640bb8 after the retained base call.
@@ -376,7 +376,7 @@ public:
     virtual type_object* generate(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual unsigned char requiresLinkedPlacement();
+    virtual bool requiresLinkedPlacement();
 };
 
 class type_quest_experience_def : public type_treasure_def {
@@ -388,7 +388,7 @@ public:
     virtual type_object* generate(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual unsigned char requiresLinkedPlacement();
+    virtual bool requiresLinkedPlacement();
 };
 
 class type_quest_gold_def : public type_treasure_def {
@@ -400,7 +400,7 @@ public:
     virtual type_object* generate(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual unsigned char requiresLinkedPlacement();
+    virtual bool requiresLinkedPlacement();
 };
 
 SIZE(type_shrine_def, 0x14);
@@ -537,10 +537,10 @@ TRmgMapPosition operator+(TRmgMapPosition position, TRmgPoint offset);
 struct TRmgZoneConnection {
     TRmgTemplateZone* m_destination;             // +0x00
     int m_value;                             // +0x04
-    unsigned char m_unguarded;               // +0x08
+    bool m_unguarded;                        // +0x08
     unsigned char m_placeBorderObjects;      // +0x09
-    unsigned char m_connected;               // +0x0a
-    unsigned char isConnected() const;
+    bool m_connected;                        // +0x0a
+    bool isConnected() const;
     void setConnected();
     // +0x0b aligns four int limits.
     // Retail connection reader 0x5382c9..0x538304 parses spreadsheet
@@ -590,18 +590,18 @@ struct TRmgTemplateZone {
     int m_playerIndex;                  // +0x1c
     int m_townPlacement[8];
     // Template column 22: preserve zone alignment for neutral towns.
-    unsigned char m_neutralTownsMatchZone; // +0x40, provisional retail role
+    bool m_neutralTownsMatchZone; // +0x40, provisional retail role
     unsigned char m_allowedTowns[kNumTownTypes];    // +0x41
     int m_mineCounts[7];
     int m_mineDensities[7];
     // chooseTerrain 0x532ab0 uses this template byte to prefer the aligned
     // town's native terrain table.
     // Complete-only provisional role name.
-    unsigned char m_useNativeTerrain;
+    bool m_useNativeTerrain;
     unsigned char m_allowedTerrain[8];  // +0x85
     int m_monsterStrength;              // +0x90
     // Template column 56: restrict guards to the zone's town alignment.
-    unsigned char m_guardsMatchZone;    // +0x94, provisional retail role
+    bool m_guardsMatchZone;             // +0x94, provisional retail role
     unsigned char m_allowedMonsters[10]; // +0x95
     TRmgTreasureRange m_treasure[3];     // +0xa0
     std::vector<TRmgZoneConnection> m_connections; // +0xc4
@@ -934,7 +934,7 @@ struct TRmgObjectPropertiesRef {
     TRmgObjectPlacementRule* m_placementRule; // +0x10
     std::vector<TRmgPoint> m_outline;         // +0x14
     int m_overlapPriorities[8][6];         // +0x24
-    unsigned char m_prioritiesInitialized; // +0xe4
+    bool m_prioritiesInitialized; // +0xe4
 
     TRmgObjectPropertiesRef(TObjectType* prototype);
 
@@ -951,21 +951,21 @@ public:
     // The quest-artifact override at 0x533a50 clears owned state, and its
     // generator callee replaces this object's property reference. These
     // mutable operations reject the earlier const receiver placeholder.
-    virtual unsigned char completePlacement();
+    virtual bool completePlacement();
     virtual void write(TAbstractFile* outfile, int version);
 
     TRmgObjectPropertiesRef* m_properties; // +0x04
     TRmgMapPosition m_position;             // +0x08
     // Placement scorer 0x536bc0 marks this relation.
-    unsigned char m_candidateCovers;
+    bool m_candidateCovers;
     // Placement scorer 0x536bc0 marks this relation.
-    unsigned char m_candidateBehind;
+    bool m_candidateBehind;
     // Placement scorer 0x536bc0 marks this relation.
-    unsigned char m_adjacentToCandidate;
+    bool m_adjacentToCandidate;
     // Placement scorer 0x536bc0 marks this relation.
-    unsigned char m_overlapsCandidate;
+    bool m_overlapsCandidate;
     // Placement scorer 0x536bc0 marks this relation.
-    unsigned char m_blockedByCandidate;
+    bool m_blockedByCandidate;
 
     type_object(TRmgObjectPropertiesRef* newProperties);
     // Footprint mask cell (column, row)
@@ -986,7 +986,7 @@ public:
 
     void clearPlacementMarks();
 
-    unsigned char isPlacementTouched() const
+    bool isPlacementTouched() const
     {
         return m_adjacentToCandidate || m_blockedByCandidate || m_overlapsCandidate;
     }
@@ -1116,7 +1116,7 @@ public:
         type_random_map_generator* generator, type_seer_hut* seerHut,
         type_treasure_def* definition);
     virtual ~t_quest_artifact();
-    virtual unsigned char completePlacement();
+    virtual bool completePlacement();
 };
 SIZE(t_quest_artifact, 0x28);
 
@@ -1132,7 +1132,7 @@ public:
 
     type_key_tent(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, int value);
-    virtual unsigned char completePlacement();
+    virtual bool completePlacement();
 };
 SIZE(type_key_tent, 0x24);
 
@@ -1261,7 +1261,7 @@ struct TRmgMapItem {
     // omit its Boolean result. This class body reproduces that predicate
     // shape; its seven-unit Windows control loses no exact functions.
     // Water remains passable here; callers apply their own water policy.
-    unsigned char isPassable() const
+    bool isPassable() const
     {
         return m_tileData.m_passable && getLandType() != eTerrainRock;
     }
@@ -1409,7 +1409,7 @@ inline int TRmgMapItem::getObjectType() const
 
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
 public:
-    unsigned char m_ownsMapItems;           // +0x04
+    bool m_ownsMapItems;                    // +0x04
     // The ownership flag is a byte at +4 after the vptr, and mapItems starts
     // at +8.
     TRmgMapItem* m_mapItems;                // +0x08
@@ -1465,7 +1465,7 @@ public:
     // parameters; source reference contract inferred at 0x531ea0.
     void addObject(type_object& object, TRmgMapPosition position);
     void markCoastalTiles();
-    void floodConnectionCosts(TRmgMapPosition position, unsigned char waterZone);
+    void floodConnectionCosts(TRmgMapPosition position, bool waterZone);
 
     int getWidth() const { return m_mapWidth; }
     int getHeight() const { return m_mapHeight; }
@@ -1539,13 +1539,13 @@ public:
     void markObstacleFillPatch(TRmgMapPosition position);
     TRmgPoint traceBranchEnd(TRmgPoint from, TRmgPoint toward, int level);
 
-    unsigned char hasConnectedOutline(
+    bool hasConnectedOutline(
         const std::vector<TRmgPoint>& outline, TRmgMapPosition position,
         unsigned char allowEntrances, TRmgZone* zone, unsigned char requirePathClearance);
-    unsigned char isPlacementBlocked(
+    bool isPlacementBlocked(
         TRmgObjectPropertiesRef* properties, TRmgMapPosition position,
         int zoneIndex, unsigned char rejectObstacleFill);
-    unsigned char canPlaceObject(
+    bool canPlaceObject(
         TRmgObjectPropertiesRef* properties,
         TRmgMapPosition position,
         TRmgZone* zone);
@@ -1562,24 +1562,24 @@ struct TRmgTreasureGroup {
     std::vector<TRmgPoint> m_outline;           // +0x38
     // addGuard 0x535575 sets this flag with the guard's local coordinates;
     // canPlaceTreasureGroup checks them.
-    unsigned char m_hasGuard;               // +0x48, cleared by reset
+    bool m_hasGuard;                        // +0x48, cleared by reset
     // addGuard stores x/y at 0x53556f.
     // canPlaceTreasureGroup reads x/y
     // from +0x4c/+0x50 before translating the guard's neighborhood.
     TRmgPoint m_guardPosition;                 // +0x4c
     // Retail commitTreasureGroup 0x5469ca stores the selected map offset.
     TRmgMapPosition m_position;             // +0x54
-    unsigned char m_ready;                  // +0x60, set after assembly
+    bool m_ready;                           // +0x60, set after assembly
 
     // Defined in rmg.cpp after type_key_tent_def::generate (Mac order).
     TRmgTreasureGroup();
     void reset();
     void discard();
     void markPlacementOutline();
-    unsigned char addGuard(type_object* guard);
-    unsigned char canFitObject(TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
-    unsigned char tryAddObject(type_object* object);
-    unsigned char objectsAllowEntrances() const;
+    bool addGuard(type_object* guard);
+    bool canFitObject(TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
+    bool tryAddObject(type_object* object);
+    bool objectsAllowEntrances() const;
     void addObject(type_object* object, TRmgPoint point);
     void updateBounds();
     void traceOutline();
@@ -1652,7 +1652,7 @@ struct TRmgZone {
     int m_scaledSize;            // +0x1c: layout-scaled size
     TRmgZoneBounds m_bounds;           // +0x20
     TRmgMapPosition m_primaryTownEntrance; // +0x30: main town
-    unsigned char m_hasPrimaryTown;            // +0x3c
+    bool m_hasPrimaryTown;                     // +0x3c
     char m_opaque003d[3];              // +0x3d..+0x3f
     // Retail 0x54b180 relaxes graph
     // distances here; 0x54b300 converts them into randomized quest-zone
@@ -1674,7 +1674,7 @@ struct TRmgZone {
     TRmgZone(TRmgTemplateZone* slot);
     void incrementObjectCount(TAdventureObjectType objectType);
     void decrementObjectCount(TAdventureObjectType objectType);
-    void chooseCreatureTownType(unsigned char expanded);
+    void chooseCreatureTownType(bool expanded);
     void chooseTerrain();
     ~TRmgZone();
     int getTerrain() const
@@ -1763,7 +1763,7 @@ struct TRmgZone {
     }
     void initializeDistances(int originalZones);
     void extendBounds(TRmgMapPosition position);
-    unsigned char canConnect(const TRmgZone* other) const;
+    bool canConnect(const TRmgZone* other) const;
 };
 
 // Partial Voronoi topology recovered from TraceZoneBoundary and its caller
@@ -1785,7 +1785,7 @@ struct TRmgHalfEdge {
     // Constructor clears this byte. buildVertices tests it at 0x5fdb7a,
     // writes the computed point, then sets it on three incident edges at
     // 0x5fdc7d/89/9e. +0x19..1b is natural alignment before the point.
-    unsigned char m_vertexComputed;  // +0x18
+    bool m_vertexComputed;  // +0x18
     TRmgPoint m_vertex;                  // +0x1c
 
     // The 0x5fcef0 retained constructor takes two by-value point/zone
@@ -1802,7 +1802,7 @@ struct TRmgHalfEdge {
     void splice(TRmgHalfEdge* other);
     void detach();
     void flip();
-    unsigned char isPointOnSegment(TRmgPoint point) const;
+    bool isPointOnSegment(TRmgPoint point) const;
     // Quad-edge navigation (Graphics Gems IV Sym/Onext/Oprev/Lnext/Lprev,
     // Org2d/Dest2d): these inline accessors are candidate sites for the
     // /Ob2 inliner, and their count is what makes retail refuse the fan
@@ -1847,7 +1847,7 @@ struct TRmgHalfEdge {
         return m_twin->m_zone;
     }
     // Voronoi vertex bookkeeping: the computed flag and the shared vertex.
-    unsigned char isPositionComputed() const
+    bool isPositionComputed() const
     {
         return m_vertexComputed;
     }
@@ -1857,7 +1857,7 @@ struct TRmgHalfEdge {
         // transfer before each of its three expanded stores.
         TRmgPoint copy = position;
         m_vertex = copy;
-        m_vertexComputed = 1;
+        m_vertexComputed = true;
     }
 };
 SIZE(TRmgHalfEdge, 0x24);
@@ -1995,7 +1995,7 @@ public:
     unsigned char m_usedQuestArtifacts[kNumArtifacts];           // +0x1024
     // 0x54b4f1 latches this when fewer than 20 eligible artifacts remain;
     // seer-hut value paths 0x534b0c/0x534c9c reject further candidates.
-    unsigned char m_questArtifactPoolLow;              // +0x10b4
+    bool m_questArtifactPoolLow;                       // +0x10b4
     // +0x10b5..0x10b7: implicit alignment before the next int.
     int m_waterContent;                                // +0x10b8
     int m_monsterStrength;                             // +0x10bc
@@ -2037,12 +2037,12 @@ public:
     void floodWaterZoneDistances(TRmgMapPosition position, int zoneIndex);
     void buildZoneConnectionPaths();
     void placeExtraMines(TRmgZone* zone);
-    unsigned char placeMineSite(type_object* object, TRmgZone* zone,
-        unsigned char startingMine, int spacing);
-    unsigned char tryPlaceMine(TRmgZone* zone, int resource,
-        unsigned char startingMine, int spacing);
+    bool placeMineSite(type_object* object, TRmgZone* zone,
+        bool startingMine, int spacing);
+    bool tryPlaceMine(TRmgZone* zone, int resource,
+        bool startingMine, int spacing);
     void placePrimaryTown(TRmgZone* zone);
-    unsigned char tryPlacePrimaryTown(TRmgZone* zone, int alignment,
+    bool tryPlacePrimaryTown(TRmgZone* zone, int alignment,
         int player, unsigned char hasFort);
     void initializeZones(TRmgTemplate* mapTemplate);
     void positionZone(TRmgZone* zone, int mapSize);
@@ -2058,25 +2058,25 @@ public:
     void fillIslandInterior(TRmgZone* zone);
     void drawIslandBoundary(TRmgPoint from, TRmgPoint to, int zoneIndex, int level, int roughness);
     void placeAdditionalTowns(TRmgZone* zone);
-    unsigned char tryPlaceAdditionalTown(TRmgZone* zone, int alignment,
+    bool tryPlaceAdditionalTown(TRmgZone* zone, int alignment,
         int player, unsigned char hasFort, int spacing);
     void prepareJunctionZone(TRmgZone* zone);
     void connectJunctionEntrance(TRmgPoint from, TRmgPoint to, TRmgZone* zone);
     void placeZoneTreasures(TRmgZone* zone);
     type_object* createTreasureObject(TRmgZone* zone, int minimum, int maximum,
-        int* value, unsigned char primary, unsigned char allowLinkedPlacement,
-        unsigned char compact, TRmgMapPosition position);
+        int* value, bool primary, bool allowLinkedPlacement,
+        bool compact, TRmgMapPosition position);
     int fillTreasureGroup(TRmgZone* zone, TRmgTreasureGroup* group,
-        unsigned char compact, int value);
-    unsigned char assembleTreasureGroup(TRmgZone* zone, TRmgTreasureGroup* group,
-        unsigned char compact, int minimum, int maximum);
-    unsigned char placeTreasureGroup(TRmgTreasureGroup* group, TRmgZone* zone, int spacing);
-    unsigned char canPlaceTreasureGroup(TRmgTreasureGroup* group,
+        bool compact, int value);
+    bool assembleTreasureGroup(TRmgZone* zone, TRmgTreasureGroup* group,
+        bool compact, int minimum, int maximum);
+    bool placeTreasureGroup(TRmgTreasureGroup* group, TRmgZone* zone, int spacing);
+    bool canPlaceTreasureGroup(TRmgTreasureGroup* group,
         TRmgMapPosition position, TRmgZone* zone);
     void commitTreasureGroup(TRmgTreasureGroup* group, TRmgMapPosition position);
     void decorateUnderground();
-    unsigned char generate();
-    unsigned char writeMap(TAbstractFile* outfile);
+    bool generate();
+    bool writeMap(TAbstractFile* outfile);
     virtual ~type_random_map_generator();
     virtual void addObject(type_object* object, TRmgMapPosition position);
 
@@ -2100,7 +2100,7 @@ public:
 
     void initializeObjectGenerators();
     int selectPrisonHero();
-    unsigned char canPlaceZone(TRmgZone* zone);
+    bool canPlaceZone(TRmgZone* zone);
     void buildZoneBoundaries(TRmgTemplate* mapTemplate, int level);
     // Complete-only 0x53d8e0 propagates each signed-short distance column
     // from one zone through the template connection graph.
@@ -2114,8 +2114,8 @@ public:
         TRmgPoint from, TRmgPoint to, int zoneIndex, int level, int roughness);
     void drawStraightZoneBoundary(
         TRmgPoint from, TRmgPoint to, int zoneIndex, int level);
-    void traceZoneBoundary(TRmgHalfEdge* first, unsigned char irregular);
-    unsigned char createGroundConnection(
+    void traceZoneBoundary(TRmgHalfEdge* first, bool irregular);
+    bool createGroundConnection(
         TRmgZone* source,
         TRmgZoneConnection* connection,
         std::vector<TRmgMapItem*>* borderItems,
@@ -2125,13 +2125,13 @@ public:
     // Earlier provisional name: CreateBorderConnection/createBorderConnection.
     // Retail 0x541ad0 selects objectPrototypes[SHIPYARD] and places it beside
     // reachable water. No Dreamcast RMG name is available.
-    unsigned char createShipyardConnection(
+    bool createShipyardConnection(
         TRmgZone* source, TRmgZoneConnection* connection);
-    unsigned char canPlaceShipyard(TRmgMapPosition position);
-    unsigned char createSubterraneanGate(
+    bool canPlaceShipyard(TRmgMapPosition position);
+    bool createSubterraneanGate(
         TRmgZone* source, TRmgZoneConnection* connection);
     // Complete-only 0x542b00 places and marks a monolith entrance border.
-    unsigned char placeMonolithBorderGuard(TRmgMapPosition position, TRmgZone* zone);
+    bool placeMonolithBorderGuard(TRmgMapPosition position, TRmgZone* zone);
     void createMonolithConnection(
         TRmgZone* source,
         TRmgZoneConnection* connection,
@@ -2160,7 +2160,7 @@ public:
     int placeBorderGuard(
         TRmgMapPosition position, int count, TRmgZone* zone);
     type_object* createGuard(int value, TRmgZone* zone);
-    unsigned char placeObjectInZone(type_object* object, TRmgZone* zone);
+    bool placeObjectInZone(type_object* object, TRmgZone* zone);
     void placeGuard(int value, TRmgMapPosition position);
     int getZoneGuardValue(const TRmgZone* zone, int value) const;
     // Complete-only prototype/subtype/terrain filter at retail 0x546040.
@@ -2176,17 +2176,17 @@ public:
     // It changes the artifact prototype and attempts to place its seer hut;
     // success transfers ownership to the generated map. Retained thiscall
     // boundary with one mutable artifact argument.
-    unsigned char placeSeerHutForArtifact(t_quest_artifact* object);
+    bool placeSeerHutForArtifact(t_quest_artifact* object);
     // Retained Complete-only helpers at 0x54b180 and 0x54b300. The quest
     // artifact caller supplies its origin zone and the prepared hut group.
     // Original names are unavailable; the graph and placement roles are proven.
     void calculateQuestZoneDistances(TRmgZone* origin);
-    unsigned char placeQuestGroup(TRmgTreasureGroup* group, TRmgZone* origin);
+    bool placeQuestGroup(TRmgTreasureGroup* group, TRmgZone* origin);
     // Retained helpers used by the key-tent override at 0x5338e0.
     // 0x54b8c0 finds objectPrototypes[9] of the same color and tries a
     // guarded treasure group; 0x54bc50 removes the old object's map marks,
     // counts and list entry without deleting the object itself.
-    unsigned char placeKeyTentGuard(type_object* object, int maxValue);
+    bool placeKeyTentGuard(type_object* object, int maxValue);
 #if defined(HOMM3_RMG_HOTFIX)
     bool hasRequiredPrototypes() const;
     bool hasPlayerTowns() const;
@@ -2198,7 +2198,7 @@ public:
     void replaceObjectWithTreasure(type_object* object, int value);
     // Retail 0x548040 walks predecessor runs for the caller at 0x548408.
     // The Complete-only name is provisional; the by-value ABI is proven.
-    unsigned char paintRoad(TRmgMapPosition position, int roadType);
+    bool paintRoad(TRmgMapPosition position, int roadType);
     // Provisional spelling: retail's water-wheel caller and the river-delta
     // object selection prove the role; the Dreamcast build has no RMG TU.
     void createRiverToOutlet(TRmgMapPosition source);

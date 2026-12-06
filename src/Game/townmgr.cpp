@@ -795,9 +795,9 @@ DATA(0x006aa9f8) const type_artifact blacksmithArtifactType[kNumTownTypes] = {
 void SetWinText(heroWindow* win, int winId);
 
 static char* GetBuildingInfo(const town* this_town, int buildingId,
-                             unsigned char bIncludeTitle, unsigned char extended);
+                             bool bIncludeTitle, bool extended);
 // DC DoTavern is (static); DoMapTavern calls it before its body.
-static unsigned char DoTavern();
+static bool DoTavern();
 
 // The selected entry of the town-locator row. Ten image-wide references,
 // every one inside townmgr's bracket, so this compiland owns it; only
@@ -2177,15 +2177,15 @@ DC_LOC(3274, 104)
 void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
 {
     command = -1;
-    unsigned char restricted = 0;
+    bool restricted = false;
     if (srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
             if (srcStrip == heroStrip || currTown->garrisonHero != -1) {
                 if (destStrip != srcStrip)
-                    restricted = 1;
+                    restricted = true;
             }
         } else if (srcStrip == heroStrip && destStrip != srcStrip) {
-            restricted = 1;
+            restricted = true;
         }
     }
 
@@ -4638,7 +4638,7 @@ VA(0x005d2a40, 0x335)
 DC_ADDRESS(0x174f78, 0x1e8)
 MAC_ADDRESS(0x1cf8f0, 0x208)
 DC_LOC(5789, 61)
-static char* GetBuildingInfo(const town* this_town, int buildingId, unsigned char bIncludeTitle, unsigned char extended)
+static char* GetBuildingInfo(const town* this_town, int buildingId, bool bIncludeTitle, bool extended)
 {
     char buffer[400];
     int type = this_town->townType;
@@ -4687,9 +4687,9 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, unsigned cha
 
 // Inlined in doUniversity and the two EXTRA_0 arms.
 MAC_ADDRESS(0x1cfaf8, 0xd4)
-void townManager::showBuildingInfo(int buildingId, unsigned char rightClick)
+void townManager::showBuildingInfo(int buildingId, bool rightClick)
 {
-    std::string info(GetBuildingInfo(currTown, buildingId, 1, 1));
+    std::string info(GetBuildingInfo(currTown, buildingId, true, true));
     NormalDialog(info.c_str(),
                  rightClick ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT, -1, -1,
                  currTown->townType + 0x16, buildingId,
@@ -4721,11 +4721,11 @@ void townManager::doUniversity()
         townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (!townHero) {
-        showBuildingInfo(EXTRA_0_ID, 0);
+        showBuildingInfo(EXTRA_0_ID, false);
     } else {
         type_university townUniversity;
         townUniversity.initializeMagicSkills();
-        type_university_window universityWin(townHero, &townUniversity, 1);
+        type_university_window universityWin(townHero, &townUniversity, true);
         universityWin.DoModal(false);
     }
 }
@@ -4826,7 +4826,7 @@ void townManager::handle_hall_click()
             NormalDialog(
                 GameText->GetText(GENERAL_TEXT_GRAIL_TOWN_LACKS_FAITH),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            gpGame->bGrailAsked = 1;
+            gpGame->bGrailAsked = true;
         }
     }
     DoHall();
@@ -5152,7 +5152,7 @@ int townManager::Main(message& msg)
                 else {
                     sprintf(cTemp,
                             GetBuildingInfo(currTown, MARKETPLACE_SILO_ID,
-                                            1, 1));
+                                            true, true));
                     NormalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
                                  MARKETPLACE_SILO_ID, -1, 0, -1, 0, -1, 0);
                 }
@@ -5168,7 +5168,7 @@ int townManager::Main(message& msg)
                 break;
             case EXTRA_0_ID:
                 if (rclick) {
-                    showBuildingInfo(code, 1);
+                    showBuildingInfo(code, true);
                 } else switch (currTown->townType) {
                 case TOWN_STRONGHOLD:
                     DoFreelancersGuild(currTown);
@@ -5180,7 +5180,7 @@ int townManager::Main(message& msg)
                     townBank->Update(true, true);
                     break;
                 default: {
-                    showBuildingInfo(code, 0);
+                    showBuildingInfo(code, false);
                     break;
                 }
                 }
@@ -5218,7 +5218,7 @@ int townManager::Main(message& msg)
                     case TOWN_FORTRESS:
                         strcpy(cTemp,
                                GetBuildingInfo(currTown, EXTRA_1_ID,
-                                               1, 1));
+                                               true, true));
                         NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16, EXTRA_1_ID,
                                      -1, 0, -1, 0, -1, 0);
@@ -5237,7 +5237,7 @@ int townManager::Main(message& msg)
                     else {
                         strcpy(cTemp,
                                GetBuildingInfo(currTown, EXTRA_2_ID,
-                                               1, 1));
+                                               true, true));
                         NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16, EXTRA_2_ID,
                                      -1, 0, -1, 0, -1, 0);
@@ -5260,7 +5260,7 @@ int townManager::Main(message& msg)
                     default:
                         strcpy(cTemp,
                                GetBuildingInfo(currTown, SPECIAL_BUILDING_ID,
-                                               1, 1));
+                                               true, true));
                         NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16,
                                      SPECIAL_BUILDING_ID, -1, 0, -1, 0, -1, 0);
@@ -5271,11 +5271,11 @@ int townManager::Main(message& msg)
             case HOLY_GRAIL_ID:
                 if (rclick) {
 building_popup:
-                    strcpy(cTemp, GetBuildingInfo(currTown, code, 1, 1));
+                    strcpy(cTemp, GetBuildingInfo(currTown, code, true, true));
                     NormalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
                                  code, -1, 0, -1, 0, -1, 0);
                 } else {
-                    strcpy(cTemp, GetBuildingInfo(currTown, code, 1, 1));
+                    strcpy(cTemp, GetBuildingInfo(currTown, code, true, true));
                     NormalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
                                  code, -1, 0, -1, 0, -1, 0);
                 }
@@ -5394,7 +5394,7 @@ building_popup:
                     else
                         building = HALL_CAPITOL_ID;
                     strcpy(cTemp,
-                           GetBuildingInfo(currTown, building, 1, 1));
+                           GetBuildingInfo(currTown, building, true, true));
                     NormalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
                                  building, -1, 0, -1, 0, -1, 0);
                 }
@@ -5403,7 +5403,7 @@ building_popup:
                 if (rclick) {
                     if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
                         strcpy(cTemp, GetBuildingInfo(currTown,
-                                                     CASTLE_FORT_ID, 1, 1));
+                                                     CASTLE_FORT_ID, true, true));
                         NormalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_FORT_ID, -1, 0, -1, 0, -1, 0);
@@ -5411,7 +5411,7 @@ building_popup:
                                                        false)) {
                         strcpy(cTemp,
                                GetBuildingInfo(currTown,
-                                               CASTLE_CITADEL_ID, 1, 1));
+                                               CASTLE_CITADEL_ID, true, true));
                         NormalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_CITADEL_ID, -1, 0, -1, 0,
@@ -5420,7 +5420,7 @@ building_popup:
                                                        false)) {
                         strcpy(cTemp,
                                GetBuildingInfo(currTown,
-                                               CASTLE_CASTLE_ID, 1, 1));
+                                               CASTLE_CASTLE_ID, true, true));
                         NormalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_CASTLE_ID, -1, 0, -1, 0,
@@ -5917,7 +5917,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
 
     Widgets.push_back(new textWidget(
         32, 134, 332, 70,
-        GetBuildingInfo(gpTownManager->currTown, m_buildingId, 0, 0),
+        GetBuildingInfo(gpTownManager->currTown, m_buildingId, false, false),
         "medfont.fnt", font::PRIMARY, 4,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_rolloverText = new textWidget(
@@ -6861,7 +6861,7 @@ VA(0x005d7ec0, 0x3EA)
 DC_ADDRESS(0x17ad8c, 0x35a)
 MAC_ADDRESS(0x1d5cdc, 0x4a4)  // anchor-caller(DoMapTavern 0x5d7e90) + anchor-callee(TTavernWindow ctor 0x5d70b0 + BroadcastMessage) + arity(bare ret)
 DC_LOC(8055, 99)
-static unsigned char DoTavern()
+static bool DoTavern()
 {
     castleOpen = 1;
     g_tavernWindow = new TTavernWindow(202, 48);
@@ -7125,10 +7125,10 @@ TCastleWindow::TCastleWindow()
         && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
         && gpTownManager->currTown->summoningType != eCreatureNone) {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl8.pcx", 0x800));
-        use8 = 1;
+        use8 = true;
     } else {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl7.pcx", 0x800));
-        use8 = 0;
+        use8 = false;
     }
 
     if (gpTownManager->currTown->HasBuilding(CASTLE_FORT_ID, false))

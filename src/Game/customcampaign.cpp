@@ -2086,8 +2086,8 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
     int position = getStartOptions()->getPlayer(option);
-    gpGame->player[position].isHuman = 1;
-    gpGame->player[position].isLocal = 1;
+    gpGame->player[position].isHuman = true;
+    gpGame->player[position].isLocal = true;
 
     THeroID playerHeroFaces[kNumPlayers];
     int i;
@@ -2452,8 +2452,8 @@ void TCampaignBrief::MapTextStruct::play()
     VideoOpen(g_campaignVideoIds[m_video], 0, videoY, 0, 0,
               m_video != g_campaignVideoNoFade, false, true);
 
-    unsigned char finished = 0;
-    unsigned char speechStarted = 0;
+    bool finished = false;
+    bool speechStarted = false;
     int mp3Started = 0;
     int savedVolume = gConfig.musicOn;
     long nextScroll = GameTime::Get() + g_campaignScrollInterval;
@@ -2464,8 +2464,8 @@ void TCampaignBrief::MapTextStruct::play()
     Bitmap16Bit* strip = NULL;
     int scrollY = 0;
     int scrollDelay = bigFont->fs.height;
-    unsigned char videoDone = 0;
-    unsigned char redraw = 1;
+    bool videoDone = false;
+    bool redraw = true;
     const char* music = NULL;
     const char* speechName = NULL;
 
@@ -2503,27 +2503,27 @@ void TCampaignBrief::MapTextStruct::play()
     gpInputManager->Flush();
     gpWindowManager->UpdateScreen();
 
-    unsigned char textDone;
+    bool textDone;
     long textEnd;
     if (strip) {
-        textDone = 0;
+        textDone = false;
     } else {
-        textDone = 1;
+        textDone = true;
         textEnd = GameTime::Get();
     }
 
-    unsigned char speechDone;
+    bool speechDone;
     long speechEnd;
     if (!speech) {
-        speechDone = 1;
+        speechDone = true;
     } else {
-        speechDone = 0;
+        speechDone = false;
         speechEnd = GameTime::Get();
     }
 
     long videoEnd;
     if (!SmackManager::g_playingSmack.m_smack2) {
-        videoDone = 1;
+        videoDone = true;
         videoEnd = GameTime::Get();
     }
 
@@ -2561,7 +2561,7 @@ void TCampaignBrief::MapTextStruct::play()
                     } else {
                         if (!textDone)
                             textEnd = GameTime::Get();
-                        textDone = 1;
+                        textDone = true;
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
                                     gpWindowManager->screenBitmap,
@@ -2574,7 +2574,7 @@ void TCampaignBrief::MapTextStruct::play()
                                                   g_campaignSubtitleY,
                                                   g_campaignSubtitleWidth,
                                                   g_campaignSubtitleHeight);
-                    redraw = 0;
+                    redraw = false;
                 }
             }
 
@@ -2583,7 +2583,7 @@ void TCampaignBrief::MapTextStruct::play()
             if (!speechStarted && (mp3Started || m_audio == -1)
                 && speech) {
                 gpSoundManager->MemorySample(speech);
-                speechStarted = 1;
+                speechStarted = true;
             } else if (mp3Started) {
                 if (speech && !speechDone) {
                     speechDone = gpSoundManager->getSampleInfo(
@@ -2601,9 +2601,9 @@ void TCampaignBrief::MapTextStruct::play()
             }
 
             if (gConfig.VideoSubtitles)
-                redraw = 1;
+                redraw = true;
             if (!videoDone && !SmackManager::g_playingSmack.m_smack) {
-                videoDone = 1;
+                videoDone = true;
                 videoEnd = GameTime::Get();
             }
             nextScroll = GameTime::Get() + g_campaignScrollInterval;
@@ -2617,18 +2617,18 @@ void TCampaignBrief::MapTextStruct::play()
                 && videoDone
                 && GameTime::ElapsedSince(videoEnd)
                        >= g_campaignVideoLingerMs)
-                finished = 1;
+                finished = true;
         }
 
         message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (msg.codeX != KEYCODE_F4)
-                finished = 1;
+                finished = true;
             break;
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            finished = 1;
+            finished = true;
             break;
         }
     } while (!finished);

@@ -77,7 +77,7 @@ public:
     virtual ~TCombatOptionsWindow();
     void DoModal();
 
-    unsigned char bPrefsChanged;  // +0x4c
+    bool bPrefsChanged;  // +0x4c
 
 private:
     textWidget* RolloverWidget;   // +0x50

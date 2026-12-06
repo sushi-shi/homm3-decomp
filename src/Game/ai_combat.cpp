@@ -156,13 +156,13 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
     else
         mana = current_hero->mana;
 
-    can_cast_spells = 1;
+    can_cast_spells = true;
     if (current_hero == NULL
         || !current_hero->IsWieldingArtifact(eArtifactSpellbook))
-        can_cast_spells = 0;
+        can_cast_spells = false;
     if (current_hero != NULL
         && current_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
-        can_cast_spells = 0;
+        can_cast_spells = false;
 
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
     if (map_cell != NULL) {
@@ -188,14 +188,14 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
                 break;
             // fall through: older versions forbid spells on cursed ground
         case GARRISON:
-            can_cast_spells = 0;
+            can_cast_spells = false;
             break;
         }
     }
 
     if (enemy_hero != NULL
         && enemy_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
-        can_cast_spells = 0;
+        can_cast_spells = false;
     initialize_creatures(base_modifier, enemy_hero);
 }
 
@@ -308,25 +308,25 @@ MAC_ADDRESS(0x026ab8, 0x138)
 DC_LOC(332, 41)
 void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
 {
-    wall_archery_penalty = 0;
+    wall_archery_penalty = false;
     wall_speed_limit = 0;
     if (enemy_town == NULL)
         return;
     if (enemy_town->HasBuilding(CASTLE_FORT_ID, false)) {
-        wall_archery_penalty = 1;
+        wall_archery_penalty = true;
         wall_speed_limit = 4;
     }
     if (enemy_town->HasBuilding(CASTLE_CITADEL_ID, false)) {
-        wall_archery_penalty = 1;
+        wall_archery_penalty = true;
         wall_speed_limit = 5;
     }
     if (enemy_town->HasBuilding(CASTLE_CASTLE_ID, false)) {
-        wall_archery_penalty = 1;
+        wall_archery_penalty = true;
         wall_speed_limit = 6;
     }
     if (current_hero) {
         if (current_hero->SpellIsAvailable(eSpellEarthquake)) {
-            wall_archery_penalty = 0;
+            wall_archery_penalty = false;
             wall_speed_limit = 0;
         }
         if (wall_speed_limit > 0) {
@@ -647,7 +647,7 @@ MAC_ADDRESS(0x027678, 0xa8)
 DC_LOC(768, 17)
 void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const hero* casting_hero) const
 {
-    unsigned char mass = !SpellTargetsASingleArmy(choice.spell, choice.mastery);
+    bool mass = !SpellTargetsASingleArmy(choice.spell, choice.mastery);
     for (long i = creatures.size(); i-- > 0; ) {
         const type_monster_data& monster = creatures[i];
         long value = monster.get_enchantment_value(choice, casting_hero, current_hero);
@@ -812,12 +812,12 @@ void type_AI_combat_data::cast_spell(
         return;
 
     type_spell_choice bestChoice;
-    unsigned char recantersCloak = 0;
+    bool recantersCloak = false;
     if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-        recantersCloak = 1;
+        recantersCloak = true;
     if (enemy_hero
         && enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-        recantersCloak = 1;
+        recantersCloak = true;
 
     register long spellPower = current_hero->GetPrimarySkill(ePriSkillPower);
     long spellDuration = spellPower + current_hero->GetSpellDurationBonus();
@@ -1266,7 +1266,7 @@ MAC_ADDRESS(0x028dfc, 0x204)  // anchor-global
 DC_LOC(1440, 64)
 void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enemy_town)
 {
-    unsigned char retreated = 0;
+    bool retreated = false;
     armyGroup* defeatedArmy = defender.get_army();
     hero* defeatedHero = defender.get_hero();
 
@@ -1280,7 +1280,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         if (current_hero) {
             int experience;
             if (defeatedHero && Random(0, 100) < 60) {
-                retreated = 1;
+                retreated = true;
                 experience = gpGame->ExperienceValueOfStack(
                     defeatedArmy, NULL);
             } else {
@@ -1385,7 +1385,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     double aggression = attacking_hero->get_aggression();
     armyGroup localDefender = defending_army;
     double defenderLuck = 1.25;
-    unsigned char humanCombat = 0;
+    bool humanCombat = false;
 
     if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatHero
         && gpGame->sMapHeader.m_victoryCondition.HeroID == attacking_hero->id)
@@ -1393,10 +1393,10 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 
     if (attacking_hero
         && attacking_hero->belongs_to_human())
-        humanCombat = 1;
+        humanCombat = true;
     if (defending_hero
         && defending_hero->belongs_to_human())
-        humanCombat = 1;
+        humanCombat = true;
     if ((defending_town && defending_town->playerOwner >= 0
          && gpGame->IsHuman(defending_town->playerOwner))
         || humanCombat)

@@ -32,7 +32,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     : heroWindow(159, 84, 481, 431,
                  SAVEBACK | DROP_SHADOW)
 {
-    bPrefsChanged = 0;
+    bPrefsChanged = false;
     g_combatOptionsWindow = this;
     Widgets.reserve(46);
 
@@ -253,7 +253,7 @@ MAC_ADDRESS(0x07d50c, 0x60)
 DC_LOC(214, 9)
 void TCombatOptionsWindow::DoModal()
 {
-    bPrefsChanged = 0;
+    bPrefsChanged = false;
     UpdateCombatOptions(1);
     gpWindowManager->DoDialog(this, CombatOptionsWindowHandler, 0);
     if (bPrefsChanged)
@@ -320,7 +320,7 @@ static int CombatOptionsWindowHandler(message& msg)
     // Dreamcast's local static; neither build reads it. Retail keeps its -1
     // cell at the head of this unit's .data, ahead of the unit's literals.
     DATA(0x006700ec) static int lastIMHoverID = -1;
-    unsigned char exitFlag = 0;
+    bool exitFlag = false;
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
@@ -351,9 +351,9 @@ static int CombatOptionsWindowHandler(message& msg)
         case widget::WIDGET_DESELECT: {
             int id = msg.codeY;
             if (id == DIALOG_RETURN_OK) {
-                exitFlag = 1;
+                exitFlag = true;
             } else {
-                unsigned char prefsChanged = 0;
+                bool prefsChanged = false;
                 switch (id) {
                 case TCombatOptionsWindow::DEFAULT_ID: {
                     SetDefaultCombatOptions();
@@ -395,8 +395,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AnimateSpellBook);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
                 }
 
@@ -429,8 +429,8 @@ static int CombatOptionsWindowHandler(message& msg)
                             + TCombatOptionsWindow::MUSIC_VOLUME_0_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
                     gpSoundManager->AdjustMusicVolumes();
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
                 }
 
@@ -465,8 +465,8 @@ static int CombatOptionsWindowHandler(message& msg)
                             + TCombatOptionsWindow::EFFECTS_VOLUME_0_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
                     gpSoundManager->AdjustSoundVolumes();
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
                 }
 
@@ -476,8 +476,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AnimateSpellBook);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::AUTO_CREATURES_ID:
@@ -486,8 +486,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::AUTO_CREATURES_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AutoCreatures);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::AUTO_SPELLS_ID:
@@ -496,8 +496,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::AUTO_SPELLS_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AutoSpells);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::AUTO_CATAPULT_ID:
@@ -506,8 +506,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::AUTO_CATAPULT_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AutoCatapult);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::AUTO_BALLISTA_ID:
@@ -516,8 +516,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::AUTO_BALLISTA_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AutoBallista);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::AUTO_FIRST_AID_TENT_ID:
@@ -526,8 +526,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         TCombatOptionsWindow::AUTO_FIRST_AID_TENT_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.AutoFirstAidTent);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::ANIMATION_SPEED_0_ID:
@@ -536,8 +536,8 @@ static int CombatOptionsWindowHandler(message& msg)
                     gConfig.iCombatSpeed =
                         id - TCombatOptionsWindow::ANIMATION_SPEED_0_ID;
                     g_combatOptionsWindow->HighlightCombatSpeed();
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
                 }
 
@@ -557,8 +557,8 @@ static int CombatOptionsWindowHandler(message& msg)
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.iCombatViewArmy
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID:
@@ -577,29 +577,29 @@ static int CombatOptionsWindowHandler(message& msg)
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.iCombatViewArmy
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::VIEW_HEX_ID:
                     gConfig.bCombatShowEntireGrid ^= 1;
                     g_combatOptionsWindow->HighlightGrid();
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::MOVEMENT_SHADOW_ID:
                     gConfig.iCombatGridLevel ^= 1;
                     g_combatOptionsWindow->HighlightMovementShadow();
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 case TCombatOptionsWindow::SHADOW_CURSOR_ID:
                     gConfig.bCombatShowMouseHex ^= 1;
                     g_combatOptionsWindow->HighlightMouseShadow();
-                    prefsChanged = 1;
-                    g_combatOptionsWindow->bPrefsChanged = 1;
+                    prefsChanged = true;
+                    g_combatOptionsWindow->bPrefsChanged = true;
                     break;
 
                 default:

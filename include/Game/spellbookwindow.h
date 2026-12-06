@@ -201,7 +201,7 @@ private:
     // spell is int for SpellMap's reason above (Dreamcast types SpellID).
     std::string get_spell_description(int spell,
                                       const hero* currentHero,
-                                      unsigned char rollover);
+                                      bool rollover);
 
     int convertID2HelpID(int id) const;
     static int GetPositionFromSchool(unsigned school_mask);

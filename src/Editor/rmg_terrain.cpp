@@ -978,11 +978,11 @@ const s32& TRmgTerrainPainter::getPaintTerrain() const
     return m_paintTerrain;
 }
 
-b8 TRmgTerrainPainter::isPaintTerrain(const TTilePoint& point)
+bool TRmgTerrainPainter::isPaintTerrain(const TTilePoint& point)
 {
     if (getTerrain(point) != getPaintTerrain())
-        return 0;
-    return 1;
+        return false;
+    return true;
 }
 
 // Loki's TTerrainPlacementOp::operator() repaints a cell that already has
@@ -1167,12 +1167,12 @@ void TRmgTerrainPainter::_validTilePlaced(const TTilePoint& point)
 // Own-terrain checks share the predicates used with the selected paint
 // terrain. Retail retains the nested predicate in the horizontal check and expands
 // the vertical check at the four adjacent-row/column probes.
-inline b8 TRmgTerrainPainter::isInvalidHoriz(const TTilePoint& point)
+inline bool TRmgTerrainPainter::isInvalidHoriz(const TTilePoint& point)
 {
     return wouldBeInvalidHoriz(point, getTerrain(point));
 }
 
-inline b8 TRmgTerrainPainter::isInvalidVert(const TTilePoint& point)
+inline bool TRmgTerrainPainter::isInvalidVert(const TTilePoint& point)
 {
     return wouldBeInvalidVert(point, getTerrain(point));
 }
@@ -1185,12 +1185,12 @@ inline b8 TRmgTerrainPainter::isInvalidVert(const TTilePoint& point)
 // Keep the separation helper's byte result as the direct final return:
 // booleanizing it changed the exact destructor comparisons in prior probes.
 MAC_ADDRESS(0x2588c4, 0x1a0)
-inline b8 TRmgTerrainPainter::isInvalid(const TTilePoint& point)
+inline bool TRmgTerrainPainter::isInvalid(const TTilePoint& point)
 {
     if (isInvalidHoriz(point) || isInvalidVert(point))
-        return 1;
+        return true;
     if (g_rmgTerrainRules[getTerrain(point)]->m_allowsSeparatedNeighbours)
-        return 0;
+        return false;
     return hasMultipleAdjSimilarSpans(point);
 }
 
@@ -1464,7 +1464,7 @@ TRmgTerrainTile TRmgTerrainPainter::getTile(const TTilePoint& point)
 
 VA(0x005b6320, 0x107)
 MAC_ADDRESS(0x25803c, 0x160)
-b8 TRmgTerrainPainter::wouldBeInvalidHoriz(
+bool TRmgTerrainPainter::wouldBeInvalidHoriz(
     const TTilePoint& point, s32 terrain)
 {
     return point.m_x > 0 && point.m_x < getWidth() - 1
@@ -1474,7 +1474,7 @@ b8 TRmgTerrainPainter::wouldBeInvalidHoriz(
 
 VA(0x005b6430, 0x106)
 MAC_ADDRESS(0x25819c, 0x160)
-b8 TRmgTerrainPainter::wouldBeInvalidVert(
+bool TRmgTerrainPainter::wouldBeInvalidVert(
     const TTilePoint& point, s32 terrain)
 {
     return point.m_y > 0 && point.m_y < getHeight() - 1
@@ -1534,7 +1534,7 @@ void TRmgTerrainPainter::computeAdjacentSimilar(
 // keeps the game exact; removing the shared exit alone falls short in both.
 VA(0x005b6810, 0x84)
 MAC_ADDRESS(0x2587f4, 0xd0)
-b8 TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
+bool TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
 {
     b8 matches[TILE_DIR_COUNT];
     computeAdjacentSimilar(point, matches);
@@ -1543,25 +1543,25 @@ b8 TRmgTerrainPainter::hasMultipleAdjSimilarSpans(const TTilePoint& point)
     while (matches[first]) {
         first = (first + 1) % TILE_DIR_COUNT;
         if (first == 0)
-            return 0;
+            return false;
     }
     direction = first;
     do {
         direction = (direction + 1) % TILE_DIR_COUNT;
         if (direction == first)
-            return 0;
+            return false;
     } while (!matches[direction]);
     do {
         direction = (direction + 1) % TILE_DIR_COUNT;
         if (direction == first)
-            return 0;
+            return false;
     } while (matches[direction]);
     do {
         if (matches[direction])
-            return 1;
+            return true;
         direction = (direction + 1) % TILE_DIR_COUNT;
     } while (direction != first);
-    return 0;
+    return false;
 }
 
 VA(0x005b68a0, 0x2ff)
@@ -1608,7 +1608,7 @@ void TRmgTerrainPainter::getTransitions(
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)
-b8 TRmgTerrainPainter::isOutsideDiag(
+bool TRmgTerrainPainter::isOutsideDiag(
     const TTilePoint& point, const TRmgTerrainFlip& flip)
 {
     // Retail construction guard byte 0x6a52a0 (tested and set in this body).
@@ -1633,7 +1633,7 @@ b8 TRmgTerrainPainter::isOutsideDiag(
         clampToRange(
             0, static_cast<s32>(point.y()) + pair[0].y(), static_cast<s32>(getHeight()) - 1));
     if (getTerrain(nearby) == terrain)
-        return 1;
+        return true;
     nearby.x(clampToRange(
         0, static_cast<s32>(point.x()) + pair[1].x(), static_cast<s32>(getWidth()) - 1));
     nearby.y(clampToRange(
@@ -1649,7 +1649,7 @@ b8 TRmgTerrainPainter::isOutsideDiag(
 //   o ? ?
 VA(0x005b6e00, 0x1b3)
 MAC_ADDRESS(0x259278, 0x288)
-b8 TRmgTerrainPainter::isInsideDiag(
+bool TRmgTerrainPainter::isInsideDiag(
     const TTilePoint& point, const TRmgTerrainFlip& flip)
 {
     // Retail construction guard byte 0x6a3d64 (tested and set in this body).
@@ -1666,7 +1666,7 @@ b8 TRmgTerrainPainter::isInsideDiag(
     TTilePoint nearby(
         clampToRange(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(getWidth()) - 1), point.y());
     if (getTerrain(nearby) != terrain)
-        return 1;
+        return true;
     nearby.x(point.x());
     s32 maximum = static_cast<s32>(getHeight()) - 1;
     s32 y = static_cast<s32>(point.y()) + offset.y();

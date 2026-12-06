@@ -173,7 +173,7 @@ public:
     public:
         char sText[128];
         unsigned long killTime;
-        unsigned char isSystem;
+        bool isSystem;
     // Dreamcast ends the 0x88-byte chat record with isSystem at +0x84.
 
         // Mac's array-construction callback clears bytes +0/+0x84 and
@@ -185,7 +185,7 @@ public:
         {
             sText[0] = 0;
             killTime = 0;
-            isSystem = 0;
+            isSystem = false;
         }
     };
     void Init();
@@ -205,7 +205,7 @@ protected:
     int msgCount;  // +0x08
     char* widgetText;  // +0x0c
     unsigned long pauseTime;  // +0x10
-    unsigned char changed;  // +0x14
+    bool changed;  // +0x14
 
     // Dreamcast places changed at +0x14 and lastWidget at +0x18, matching
     // retail.
@@ -213,7 +213,7 @@ protected:
     textWidget* lastWidget;  // +0x18
     int maxLines;  // +0x1c
     int position;  // +0x20
-    unsigned char chatKilled;  // +0x24
+    bool chatKilled;  // +0x24
 
 public:
     // Retail retains chatKilled at +0x24 and adds the sample handle at +0x28.
@@ -248,7 +248,7 @@ public:
     bool HasOldChat();
 
 protected:
-    unsigned char isSysMsg;  // +0x2c
+    bool isSysMsg;  // +0x2c
 
     sample* g_chatSample;  // +0x30
     sample* g_playerDropSample;  // +0x34
@@ -323,7 +323,7 @@ public:
     virtual void Activate();
 
 protected:
-    unsigned char activated;
+    bool activated;
 };
 
 DC_ADDRESS(0x003028, 0xa0)
@@ -337,7 +337,7 @@ inline CGameChatEdit::CGameChatEdit(
                 backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
                 textInsetX, textInsetY)
 {
-    activated = 0;
+    activated = false;
 }
 
 VA(0x004021f0, 0x42)
@@ -362,7 +362,7 @@ MAC_ADDRESS(0x004000, 0xd4)
 DC_LOC(460, 8)
 inline int CGameChatEdit::OnEscape(message msg)
 {
-    activated = 0;
+    activated = false;
     parentWindow->SetFocus(-1);
     SetFocus(false);
     return CChatEdit::OnEscape(msg);
@@ -376,7 +376,7 @@ inline void CGameChatEdit::SendChatCleanup()
 {
     parentWindow->SetFocus(-1);
     SetFocus(false);
-    activated = 0;
+    activated = false;
     Draw();
 }
 
@@ -386,7 +386,7 @@ MAC_ADDRESS(0x00413c, 0x78)
 DC_LOC(479, 11)
 inline void CGameChatEdit::Activate()
 {
-    activated = 1;
+    activated = true;
     SetFocus(true);
     parentWindow->SetFocus(id);
     Draw();

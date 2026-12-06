@@ -53,7 +53,7 @@ private:
     int Height;
     int Pitch;
     unsigned short* map;
-    unsigned char referenced;
+    bool referenced;
 
 public:
     virtual unsigned int getSize() const;

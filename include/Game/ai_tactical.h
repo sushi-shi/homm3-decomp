@@ -54,7 +54,7 @@ public:
     long power;  // +0x08
     long duration;  // +0x0c
     // Both ctors seed it to 1; no located consumer reads it yet.
-    unsigned char check_resistance;  // +0x10
+    bool check_resistance;  // +0x10
 
     type_enchant_data(SpellID newSpell, TSkillMastery newMastery,
                       long newPower, long newDuration);
@@ -255,7 +255,7 @@ protected:
     // when the enemy's bit is clear. Name pending a writer.
     long enemy_can_attack;  // +0x14
     long can_be_attacked;  // +0x18
-    unsigned char win_likely;  // +0x1c
+    bool win_likely;  // +0x1c
     // Original Dreamcast type_AI_spellcaster::is_creature_spell; retail field role agrees.
     bool is_creature_spell;  // +0x1d
     // Original Dreamcast type_AI_spellcaster::estimate; retail field role agrees.
@@ -263,7 +263,7 @@ protected:
     // Original Dreamcast type_AI_spellcaster::enemy_caster; retail field role agrees.
     type_AI_spellcaster* enemy_caster;  // +0x48
     // Original Dreamcast type_AI_spellcaster::owns_enemy_caster; retail field role agrees.
-    unsigned char owns_enemy_caster;  // +0x4c
+    bool owns_enemy_caster;  // +0x4c
     // Two parallel 20-record censuses, both indexed by army::index, in
     // the original Dreamcast spellings: set_melee_enemies (0x43bf20) fills
     // melee_enemies and find_enemy_attacks fills ranged_enemies from the

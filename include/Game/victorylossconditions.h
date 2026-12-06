@@ -72,7 +72,7 @@ public:
     // CheckForTimeSurvival (0x5f2810) compares the computed absolute day
     // against the full dword at +0x44.
     int m_numDays;
-    unsigned char GameWon;
+    bool GameWon;
     char playerWinner;
 
     // E:\gamedcs\VictoryLossConditions.h
@@ -80,7 +80,7 @@ public:
     DC_ADDRESS(0x0bccdc, 0x1e)
     DC_LOC(77, 1)
     VictoryConditionStruct()
-      : Type(eVCNone), GameWon(0), playerWinner(-1) {}
+      : Type(eVCNone), GameWon(false), playerWinner(-1) {}
     bool applies_to_player(long player_id) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same
@@ -115,7 +115,7 @@ public:
             return true;
         return false;
     }
-    unsigned char checkForTimeSurvival();
+    bool checkForTimeSurvival();
     bool CheckForArtifactWin();
     bool CheckForGrailBuildingWin();
 };
@@ -144,7 +144,7 @@ public:
     LossConditionStruct()
       : Type(eLCNone), GameLost(false), playerLoser(-1) {}
     bool CheckForDefeatedHeroLoss(const hero* loser);
-    unsigned char heroKilled(const hero* loser);
+    bool heroKilled(const hero* loser);
     bool CheckForDefeatedTownLoss(int old_owner,
                                            const town* lost_town);
     bool CheckForTimeLimitExpired();

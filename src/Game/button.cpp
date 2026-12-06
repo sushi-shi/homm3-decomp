@@ -143,9 +143,9 @@ int button::Main(message& msg)
             return 0;
         return widget::Main(msg);
     }
-    unsigned char isDisabled = 0;
+    bool isDisabled = false;
     if (status & WIDGET_DISABLED)
-        isDisabled = 1;
+        isDisabled = true;
     unsigned int key;
     switch (msg.id) {
     case MESSAGE_WIDGET: {

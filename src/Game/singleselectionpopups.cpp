@@ -91,9 +91,9 @@ int CHotspotWidget::Main(message& msg)
     if (!(status & WIDGET_ACTIVE))
         return widget::Main(msg);
 
-    unsigned char isDisabled = 0;
+    bool isDisabled = false;
     if (status & WIDGET_DISABLED)
-        isDisabled = 1;
+        isDisabled = true;
 
     switch (msg.id) {
     case MESSAGE_LEFT_BUTTON_DOWN:

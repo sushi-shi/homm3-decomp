@@ -127,7 +127,7 @@ private:
     void RestoreBackground(bool update);
 
 public:
-    void sleepAllWidgets(unsigned char sleep);
+    void sleepAllWidgets(bool sleep);
 
     virtual ~heroWindow();
     virtual int Open(int newPriority, bool update);
@@ -148,7 +148,7 @@ public:
     // window.obj's own band. It runs widget::sleep over the whole
     // Widgets vector, i.e. it is the window-wide half of the same
     // nest-counter/edge-hook pair SleepAllWidgets runs on m_sleepCount.
-    virtual void onSleepChange(bool on);           // slot 8, retail 0x5ff5f0, unidentified
+    virtual void onSleepChange(bool on);                    // slot 8, retail 0x5ff5f0, unidentified
 
     // DC field-list order: the data follows the methods, as in widget.
     int priority;

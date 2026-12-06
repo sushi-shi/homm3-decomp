@@ -128,6 +128,7 @@ public:
 // late and moves SortMaps' shared zero from ESI to EDX (92.73%).
 struct TSortMapsByName {
     unsigned char m_direction;  // +0
+    // Kept a byte (with `net`): as bool the by-name _Unguarded_partition drops.
     unsigned char m_isNet;      // +1
     TSortMapsByName(unsigned char dir, unsigned char net)
     {
@@ -204,7 +205,7 @@ public:
 class CNewSetupInfoMsg : public CNetMsg {
 public:
     SGameSetupOptions m_gameSetupOptions;  // +0x14
-    unsigned char m_flag;       // +0x1e0, the window's +0x37f byte
+    bool m_flag;                // +0x1e0, the window's +0x37f byte
     // The window's RandomMapOptions, as flat fields: an array or a nested
     // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
     // inlines SendSetupInfo) from 100% to 87%.
@@ -244,8 +245,8 @@ public:
     // before deserialization (HandleNetMsg +0x310, vtable 0x641d30).
     CNewMapHeaderInfoMsg() {}
     CNewMapHeaderInfoMsg(NewSMapHeader* pMapHeader);
-    virtual unsigned char read(TAbstractFile* infile);
-    virtual unsigned char write(TAbstractFile* outfile) const;
+    virtual bool read(TAbstractFile* infile);
+    virtual bool write(TAbstractFile* outfile) const;
 };
 
 // The re-requested-row reply (subtype RS_GAME_HEADER_INFO through the
@@ -264,8 +265,8 @@ public:
     CGameHeaderInfoMsg() {}
     CGameHeaderInfoMsg(unsigned char flag, int number,
                        GameSelectionHeadersStruct* header);
-    virtual unsigned char read(TAbstractFile* infile);
-    virtual unsigned char write(TAbstractFile* outfile) const;
+    virtual bool read(TAbstractFile* infile);
+    virtual bool write(TAbstractFile* outfile) const;
 };
 
 // Complete's retail-only 1083 opener for the random-map header list. It is the compact
@@ -301,7 +302,7 @@ public:
     // pointer triple at +0x10/+0x14/+0x18. Preserve the native container.
     std::vector<SHeaderRequest> m_requests;
     unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
-    bool m_finished;       // +0x20, Tick-loop delete gate
+    bool m_finished;                // +0x20, Tick-loop delete gate
 };
 
 // Complete's derived map-list implementation for the added 1083
@@ -680,7 +681,7 @@ void GetGameVersion(char* version)
 DC_ADDRESS(0x12fe84, 0x2c)
 MAC_ADDRESS(0x16e3ac, 0x34)
 DC_LOC(382, 6)
-static inline unsigned char HasNonRandomHero(int gamePos)
+static inline bool HasNonRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
@@ -692,7 +693,7 @@ static inline unsigned char HasNonRandomHero(int gamePos)
 DC_ADDRESS(0x12feb0, 0x90)
 MAC_ADDRESS(0x16e3e0, 0x40)
 DC_LOC(390, 6)
-static inline unsigned char HasRandomHero(int gamePos)
+static inline bool HasRandomHero(int gamePos)
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
@@ -703,7 +704,7 @@ static inline unsigned char HasRandomHero(int gamePos)
 // Mac retains these row serializers; both CGameHeaderInfoMsg wrappers inline
 // them.
 MAC_ADDRESS(0x16e420, 0x100)
-unsigned char GameSelectionHeadersStruct::read(TAbstractFile* infile)
+bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
 {
     m_header.Load(infile, 42);
     infile->read(&m_setup, sizeof(m_setup));
@@ -716,7 +717,7 @@ unsigned char GameSelectionHeadersStruct::read(TAbstractFile* infile)
 }
 
 MAC_ADDRESS(0x16e520, 0xfc)
-unsigned char GameSelectionHeadersStruct::write(TAbstractFile* outfile)
+bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
 {
     m_header.Save(outfile);
     outfile->write(&m_setup, sizeof(m_setup));
@@ -730,7 +731,7 @@ unsigned char GameSelectionHeadersStruct::write(TAbstractFile* outfile)
 
 VA(0x00577880, 0xC2)
 MAC_ADDRESS(0x16e61c, 0xa4)
-unsigned char CGameHeaderInfoMsg::read(TAbstractFile* infile)
+bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
     m_flag = readValue<unsigned char>(infile) != 0;
     m_nbr = readValue<int>(infile);
@@ -739,7 +740,7 @@ unsigned char CGameHeaderInfoMsg::read(TAbstractFile* infile)
 
 VA(0x00577950, 0xBE)
 MAC_ADDRESS(0x16e6c0, 0x88)
-unsigned char CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
+bool CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
     unsigned char flag = m_flag;
     outfile->write(&flag, 1);
@@ -750,14 +751,14 @@ unsigned char CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
 
 VA(0x00577A10, 0x1A)
 MAC_ADDRESS(0x16e748, 0x38)
-unsigned char CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
+bool CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
 {
     return !m_mapHeader.Load(infile, 42);
 }
 
 VA(0x00577A30, 0x18)
 MAC_ADDRESS(0x16e780, 0x34)
-unsigned char CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
+bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
     return !const_cast<NewSMapHeader&>(m_mapHeader).Save(outfile);
 }
@@ -2058,9 +2059,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                         == SINGLE_SELECTION_LAUNCHED_FROM_CAMPAIGN
                     || gbInCampaign != 0);
     g_singleSelectionWindow = this;
-    saveGameMode = 0;
+    saveGameMode = false;
     loadMode = false;
-    m_randomMapMode = 0;
+    m_randomMapMode = false;
     g_scenarioListVisibleRows = 18;
 
     m_commonGameContext = g_installedGameContext;
@@ -2072,7 +2073,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if (gameMode == SINGLE_SELECTION_LOAD_GAME) {
         loadMode = true;
     } else if (gameMode == SINGLE_SELECTION_SAVE_GAME) {
-        saveGameMode = 1;
+        saveGameMode = true;
         textIndex = -1;
         memset(saved_game_filename, 0, sizeof(saved_game_filename));
         saveHeader = new game;
@@ -2089,18 +2090,18 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         IsHost());
 
     notifyNoSaved = 0;
-    receivedMaps = 0;
+    receivedMaps = false;
     chatWidget = NULL;
     nameList1 = NULL;
     nameList2 = NULL;
-    mapChanged = 1;
+    mapChanged = true;
     chatEdit = NULL;
     sortDirection = 0;
     sortWhich = 0;
     filterSize = 0;
     pNewPlayerUpdateMan = NULL;
-    chatShowing = 0;
-    receivingMaps = 0;
+    chatShowing = false;
+    receivingMaps = false;
     saveGameEdit = NULL;
     durationSlider = NULL;
     durationIndex = gpGame->sSetup.turnDuration;
@@ -2110,11 +2111,11 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     font::TColor headerFont = font::PRIMARY_HIGHLIGHT;
     GetGameVersion(gameVersion);
 
-    inAdvancedOptions = 0;
-    scenarioOptionsStarted = 0;
-    inScenarioOptions = 0;
-    m_inFilterOptions = 0;
-    m_randomMapSelected = 0;
+    inAdvancedOptions = false;
+    scenarioOptionsStarted = false;
+    inScenarioOptions = false;
+    m_inFilterOptions = false;
+    m_randomMapSelected = false;
     clickTime = GameTime::Get();
 
     int i;
@@ -3078,7 +3079,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
             SetNewPlayerSlot(&gsThisNetPlayerInfo);
         } else {
             gpGame->SetupOrigData();
-            scenarioOptionsStarted = 1;
+            scenarioOptionsStarted = true;
             if (chatShowing)
                 GetWidget(CHAT_TEXT_ID)->hide();
 
@@ -3116,7 +3117,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
 
     if (IsHost()) {
         GetHeaders(&m_fileHeaders);
-        scenarioOptionsStarted = 1;
+        scenarioOptionsStarted = true;
         HighlightFile(g_newGameFileName);
         SetCurrentMap(currentMap, false);
     }
@@ -3141,7 +3142,7 @@ void TSingleSelectionWindow::SetupNewGameMode()
             SetNewPlayerSlot(&gsThisNetPlayerInfo);
         } else {
             gpGame->SetupOrigData();
-            scenarioOptionsStarted = 1;
+            scenarioOptionsStarted = true;
             if (chatShowing)
                 GetWidget(CHAT_TEXT_ID)->hide();
 
@@ -3179,7 +3180,7 @@ void TSingleSelectionWindow::SetupNewGameMode()
 
     if (IsHost()) {
         GetHeaders(&m_fileHeaders);
-        scenarioOptionsStarted = 1;
+        scenarioOptionsStarted = true;
         HighlightFile(g_mapFileName);
         SetCurrentMap(currentMap, false);
     }
@@ -3292,9 +3293,9 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
     GetWidget(SSW_SHOW_RANDOM_MAPS)->show();
 
     UpdateGameVars();
-    m_inFilterOptions = 1;
+    m_inFilterOptions = true;
     if (!m_randomMapSelected) {
-        m_randomMapSelected = 1;
+        m_randomMapSelected = true;
         rebuildRandomMapPlayerSetup();
     }
 }
@@ -3417,7 +3418,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 
     hideRandomMapOptions();
     TurnOffAdvancedOptions();
-    m_randomMapSelected = 0;
+    m_randomMapSelected = false;
 
     if (m_randomMapMode != randomMaps) {
         m_randomMapMode = randomMaps;
@@ -3465,15 +3466,15 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
             (*GameText)[GENERAL_TEXT_SCENARIO_READING_MAP_FILES], gpWindowManager->screenBitmap,
             123, 122, 184, 25, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         this->Update();
-        inScenarioOptions = 1;
+        inScenarioOptions = true;
         if (IsHost() || saveGameMode)
             GetHeaders(&m_fileHeaders);
         else
             gpGame->SetupOrigData();
-        scenarioOptionsStarted = 1;
+        scenarioOptionsStarted = true;
         StopMouseThread();
     }
-    inScenarioOptions = 1;
+    inScenarioOptions = true;
 }
 
 // Raw NB11 places the main-loop i and nextColor at procedure scope, in that
@@ -3590,7 +3591,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             netPlayerHandler.m_computerPlayers[i].ResetAdvancedOptions();
         }
         SetHumanSlot();
-        mapChanged = 0;
+        mapChanged = false;
     }
 
     int i;
@@ -3690,7 +3691,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     if (gbRemoteOn && IsHost()) {
         SendPlayerPositions(0);
     }
-    inAdvancedOptions = 1;
+    inAdvancedOptions = true;
 }
 
 VA(0x005819a0, 0x171)
@@ -3715,7 +3716,7 @@ void TSingleSelectionWindow::TurnOffScenarioOptions()
     GetWidget(SORT_ALPHA_ID)->hide();
     GetWidget(SORT_VICTORY_ID)->hide();
     GetWidget(SORT_LOSS_ID)->hide();
-    inScenarioOptions = 0;
+    inScenarioOptions = false;
 }
 
 VA(0x00581b20, 0x253)
@@ -3755,7 +3756,7 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     GetWidget(STARTING_HERO_HEADER_ID)->hide();
     GetWidget(STARTING_BONUS_HEADER_ID)->hide();
     netPlayerHandler.m_playerPos = -1;
-    inAdvancedOptions = 0;
+    inAdvancedOptions = false;
 }
 
 // Complete-only random-map pane teardown; the source name is provisional.
@@ -3825,7 +3826,7 @@ void TSingleSelectionWindow::hideRandomMapOptions()
     GetWidget(SSW_RANDOM_MAP_MONSTERS_LAST)->hide();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->hide();
     GetWidget(SSW_SHOW_RANDOM_MAPS)->hide();
-    m_inFilterOptions = 0;
+    m_inFilterOptions = false;
 }
 
 // DC has no function-scope position: nbr is local to the hero load path
@@ -3878,11 +3879,11 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             if (!player)
                 break;
 
-            unsigned char noHero = 0;
+            bool noHero = false;
             if (player->m_heroIndex == -1
                 && !HasRandomHero(id - FACE_ID_1)
                 && !HasNonRandomHero(id - FACE_ID_1))
-                noHero = 1;
+                noHero = true;
             if (noHero)
                 break;
 
@@ -4135,7 +4136,7 @@ void TSingleSelectionWindow::setMapHeaders(
             UpdateGameVars();
         }
     }
-    receivedMaps = 1;
+    receivedMaps = true;
 }
 
 VA(0x00583170, 0x40E)
@@ -5359,7 +5360,7 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
 // its team bounds are independent checks, not else-if arms.
 VA(0x005860E0, 0x4CC)
 MAC_ADDRESS(0x17dee0, 0x428)
-unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
+bool TSingleSelectionWindow::generateRandomMap(const char* name)
 {
     int humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
     int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
@@ -5458,7 +5459,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
 
     switch (result) {
     case RANDOM_MAP_OK:
-        return 1;
+        return true;
     case RANDOM_MAP_OPEN_FAILED:
         NormalDialog(
             GameText->GetText(GENERAL_TEXT_RANDOM_MAP_FILE_CREATE_ERROR),
@@ -5475,7 +5476,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     }
-    return 0;
+    return false;
 }
 
 // Inlined in HandleNetMsg.
@@ -6031,10 +6032,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         if (!thisPlayer)
             thisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (thisPlayer) {
-            unsigned char noHero = 0;
+            bool noHero = false;
             if (thisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
                     && !HasNonRandomHero(i))
-                noHero = 1;
+                noHero = true;
             --thisPlayer->m_startBonusIndex;
             if (thisPlayer->m_startBonusIndex < 0
                     || (thisPlayer->m_startBonusIndex == 0 && noHero))
@@ -6063,10 +6064,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         if (!thisPlayer)
             thisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (thisPlayer) {
-            unsigned char noHero = 0;
+            bool noHero = false;
             if (thisPlayer->m_heroIndex == -1 && !HasRandomHero(i)
                     && !HasNonRandomHero(i))
-                noHero = 1;
+                noHero = true;
             thisPlayer->m_startBonusIndex =
                 (thisPlayer->m_startBonusIndex + 1) % 4;
             if (thisPlayer->m_startBonusIndex == 0 && noHero)
@@ -6375,8 +6376,8 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
     giNumHumanPlayers = 0;
     int i;
     for (i = 0; i < kNumPlayers; ++i) {
-        gpGame->player[i].isLocal = 0;
-        gpGame->player[i].isHuman = 0;
+        gpGame->player[i].isLocal = false;
+        gpGame->player[i].isHuman = false;
     }
 
     if (IsMultiPlayer()) {
@@ -6387,8 +6388,8 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
             if (pPlayer && pPlayer->IsHuman()) {
                 gpGame->player[i].AssignNetInfo(pPlayer);
                 if (iMPNetProtocol == MP_HOTSEAT) {
-                    gpGame->player[i].isLocal = 1;
-                    gpGame->player[i].isHuman = 1;
+                    gpGame->player[i].isLocal = true;
+                    gpGame->player[i].isHuman = true;
                 }
                 ++giNumHumanPlayers;
             } else {
@@ -6398,8 +6399,8 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
         if (iMPNetProtocol != MP_HOTSEAT) {
             giThisGamePos = GetThisPlayerGamePos();
             if (giThisGamePos != -1) {
-                gpGame->player[giThisGamePos].isLocal = 1;
-                gpGame->player[giThisGamePos].isHuman = 1;
+                gpGame->player[giThisGamePos].isLocal = true;
+                gpGame->player[giThisGamePos].isHuman = true;
             }
             if (IsHost() && updateCurPlayer)
                 giCurPlayer = giThisGamePos;
@@ -6409,8 +6410,8 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
         CNetPlayerHandlerPlayer* pPlayer = GetThisPlayer();
         if (pPlayer) {
             giThisGamePos = pPlayer->m_playerPos;
-            gpGame->player[giThisGamePos].isHuman = 1;
-            gpGame->player[giThisGamePos].isLocal = 1;
+            gpGame->player[giThisGamePos].isHuman = true;
+            gpGame->player[giThisGamePos].isLocal = true;
             giNumHumanPlayers = 1;
         }
     }
@@ -6504,7 +6505,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             pNewPlayerUpdateMan->requestMapHeaders(pNetMsg->m_dpidFrom);
         break;
     case RS_GAME_TRANSMIT_INIT: {
-        receivedMaps = 1;
+        receivedMaps = true;
         if (GetThisPlayer() && GetThisPlayer()->m_playerPos == -1) {
             DestroyMsg(pNetMsg);
             RemoteCleanup();
@@ -7214,8 +7215,8 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
         OnBadVersionMsg(&badMsg);
         return false;
     }
-    receivedMaps = 0;
-    receivingMaps = 1;
+    receivedMaps = false;
+    receivingMaps = true;
     int count = msg->m_numMaps;
     loadMode = msg->m_netGame;
     m_fileHeaders.clear();
@@ -7233,8 +7234,8 @@ void TSingleSelectionWindow::onGameHeaderInfoInitMsgEx(CNetMsg* netMsg)
 {
     CRandomMapHeaderInfoInitMsg* msg =
         static_cast<CRandomMapHeaderInfoInitMsg*>(netMsg);
-    receivedMaps = 0;
-    receivingMaps = 1;
+    receivedMaps = false;
+    receivingMaps = true;
     int count = msg->m_numMaps;
     m_randomMapHeaders.clear();
     m_randomMapHeaders.resize(count);
@@ -7499,8 +7500,8 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     DisplayChat();
     CNewHostMsg msg(gsThisNetPlayerInfo.dpid);
     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
-    scenarioOptionsStarted = 0;
-    inScenarioOptions = 0;
+    scenarioOptionsStarted = false;
+    inScenarioOptions = false;
     notifyNoSaved = 0;
     SetupScenarioOptions(false);
     currentIndex = 0;
@@ -7526,8 +7527,8 @@ MAC_ADDRESS(0x182f90, 0x140)
 DC_LOC(7417, 36)
 void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
 {
-    receivedMaps = 0;
-    receivingMaps = 1;
+    receivedMaps = false;
+    receivingMaps = true;
     if (chatShowing) {
         widget* chatBox = GetWidget(CHAT_TEXT_ID);
         chatBox->hide();
@@ -8008,7 +8009,7 @@ void TSingleSelectionWindow::TurnChatOn(bool update)
     UpdateNameLists();
     nameList1->show();
     nameList2->show();
-    chatShowing = 1;
+    chatShowing = true;
     SetFocus(chatEdit->id);
     if (update) {
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -8033,7 +8034,7 @@ void TSingleSelectionWindow::TurnChatOff(bool update)
     nameList1->hide();
     nameList2->hide();
     SetFocus(-1);
-    chatShowing = 0;
+    chatShowing = false;
     if (update) {
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
@@ -8100,7 +8101,7 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
-    unsigned char isHotSeat =
+    bool isHotSeat =
         iMPNetProtocol == MP_HOTSEAT;
     if (!player)
         player = netPlayerHandler.GetCompPlayerInPos(gamePos);
@@ -8128,7 +8129,7 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     if (!player)
         player = netPlayerHandler.GetCompPlayerInPos(gamePos);
-    unsigned char isHotSeat =
+    bool isHotSeat =
         iMPNetProtocol == MP_HOTSEAT;
     if (!isHotSeat && player->IsHuman()
             && player->dpid != gsThisNetPlayerInfo.dpid)
@@ -8451,10 +8452,10 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             left->hide();
             rite->hide();
         }
-        unsigned char bNoHero = 0;
+        bool bNoHero = false;
         if (face == -1) {
             if (!HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
-                bNoHero = 1;
+                bNoHero = true;
             if (canChooseHero == 0 && (townType != -1 || bNoHero != 0)
                     && !HasRandomHero(playerPos)) {
                 noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
@@ -8518,9 +8519,9 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         Resource->Draw(0, sprite, 0, 0, Resource->GetWidth(),
             Resource->GetHeight(), gpWindowManager->screenBitmap, 328,
             position * 50 + 130, false, true);
-        unsigned char hasTown = 1;
+        bool hasTown = true;
         if (townType == -1)
-            hasTown = 0;
+            hasTown = false;
         if (GetThisPlayerGamePos() == playerPos
                 || (IsHost()
                     && !pPlayer->IsHuman()

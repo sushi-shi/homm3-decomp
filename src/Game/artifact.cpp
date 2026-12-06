@@ -358,7 +358,7 @@ bool InitializeArtifactTraitsTable()
             traits.m_comboType = -1;
             traits.m_targetCombo = -1;
             traits.m_disabled = 0;
-            traits.m_givesSpells = 0;
+            traits.m_givesSpells = false;
         }
     }
 
@@ -366,7 +366,7 @@ bool InitializeArtifactTraitsTable()
     for (artifactId = 0; artifactId < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++artifactId)
         g_artifactTraitsStorage[g_disabledArtifacts[artifactId]].m_disabled = 1;
     for (artifactId = 0; artifactId < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++artifactId)
-        g_artifactTraitsStorage[g_spellGivingArtifacts[artifactId]].m_givesSpells = 1;
+        g_artifactTraitsStorage[g_spellGivingArtifacts[artifactId]].m_givesSpells = true;
 
     int combo;
     for (combo = 0; combo < static_cast<int>(sizeof(g_combinationArtifactTable) / sizeof(g_combinationArtifactTable[0])); ++combo) {

@@ -31,7 +31,7 @@ widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeig
     style = widgetStyle;
     RollOver = NULL;
     RightClick = NULL;
-    freeText = 0;
+    freeText = false;
 }
 
 VA_COMPGEN(0x005fe3b0, 0x5C, SCALAR_DELETING_DTOR, widget)
@@ -45,7 +45,7 @@ widget::widget()
 {
     RollOver = NULL;
     RightClick = NULL;
-    freeText = 0;
+    freeText = false;
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
 }
 
@@ -235,7 +235,7 @@ void widget::set_help_text(const char* text, const char* rclick, bool copyText)
         RightClick = NULL;
     }
     if (copyText) {
-        freeText = 1;
+        freeText = true;
         if (text) {
             RollOver = new char[strlen(text) + 1];
             strcpy(RollOver, text);
@@ -245,7 +245,7 @@ void widget::set_help_text(const char* text, const char* rclick, bool copyText)
             strcpy(RightClick, rclick);
         }
     } else {
-        freeText = 0;
+        freeText = false;
         RollOver = const_cast<char*>(text);
         RightClick = const_cast<char*>(rclick);
     }

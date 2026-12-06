@@ -69,8 +69,8 @@ protected:
     long knob_start;                // +0x54
     short clickX;                   // +0x58
     short clickY;                   // +0x5a
-    bool hotKeys;          // +0x5c
-    unsigned char scrolling;        // +0x5d
+    bool hotKeys;                   // +0x5c
+    bool scrolling;                 // +0x5d
 
     int lastFocus;                  // +0x60
     TSliderFunction sliderFunction; // +0x64

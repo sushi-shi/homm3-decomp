@@ -287,7 +287,7 @@ MAC_ADDRESS(0x057634, 0x280)  //  (+ 0x4e388 inlined)
 DC_LOC(229, 104)
 int TSplitWindow::WindowHandler(message& msg)
 {
-    unsigned char closeDialog = false, updateArmy = false;
+    bool closeDialog = false, updateArmy = false;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -367,14 +367,14 @@ const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
     DATA(0x00693884)
     static std::bitset<kNumTownTypes> groupedAlignments;
     DATA(0x00693890)
-    static unsigned char groupedAlignmentsBuilt = 0;
+    static bool groupedAlignmentsBuilt = false;
     if (!groupedAlignmentsBuilt) {
         groupedAlignments[TOWN_CASTLE] = true;
         groupedAlignments[TOWN_RAMPART] = true;
         groupedAlignments[TOWN_TOWER] = true;
         groupedAlignments[TOWN_FORTRESS] = true;
         groupedAlignments[TOWN_STRONGHOLD] = true;
-        groupedAlignmentsBuilt = 1;
+        groupedAlignmentsBuilt = true;
     }
     return groupedAlignments;
 }
@@ -815,7 +815,7 @@ DC_LOC(885, 32)
 void armyGroup::DamageGroup(float casualtyRate)
 {
     int limit = static_cast<int>(casualtyRate * 100.0);
-    unsigned char first = 1;
+    bool first = true;
     for (int slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (armies[slot] != eCreatureNone) {
             int casualties = 0;
@@ -830,7 +830,7 @@ void armyGroup::DamageGroup(float casualtyRate)
             if (numTroops[slot] <= 0 || casualtyRate >= 1.0) {
                 Dismiss(slot);
             }
-            first = 0;
+            first = false;
         } else {
             numTroops[slot] = 0;
         }
@@ -947,7 +947,7 @@ DC_LOC(1030, 33)
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
                              const town* ownerTown, int mode,
                              unsigned char groupAlignments,
-                             unsigned char applyLimits) const
+                             bool applyLimits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
@@ -1124,7 +1124,7 @@ bool armyGroup::Merge(armyGroup* ag)
                     ++i;
                 } else {
                     int a = 0;
-                    unsigned char progress = 0;
+                    bool progress = false;
                     while (a < ARMY_GROUP_SLOT_COUNT - 1 && !progress) {
                         int b = a;
                         while (++b < ARMY_GROUP_SLOT_COUNT && ag1.armies[a] != ag1.armies[b]) {
@@ -1133,7 +1133,7 @@ bool armyGroup::Merge(armyGroup* ag)
                             ag1.numTroops[a] += ag1.numTroops[b];
                             ag1.numTroops[b] = 0;
                             ag1.armies[b] = eCreatureNone;
-                            progress = 1;
+                            progress = true;
                         } else {
                             ++a;
                         }

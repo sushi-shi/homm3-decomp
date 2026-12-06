@@ -1045,7 +1045,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     TCreatureType _MonType4, short* _numMon4)
 {
     type = RECRUIT_SOURCE_NONE;
-    view_only = 0;
+    view_only = false;
     bInTownMainScreen = 0;
     thisHero = NULL;
     currArmyGroup = newGroup;
@@ -1081,7 +1081,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     // DC lines 1159..1179 put the source fields in this order after
     // baseManager construction.
     type = RECRUIT_SOURCE_NONE;
-    view_only = 0;
+    view_only = false;
     bInTownMainScreen = 0;
     thisHero = _thisHero;
     currArmyGroup = NULL;

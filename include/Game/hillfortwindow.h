@@ -28,14 +28,14 @@ extern const float hill_fort_discount[7];
 //   * Recalculate 0x4e7eb0 walks the slot row with `lea ebx,[this+0x90]` /
 //     `add ebx,0x50` and touches every member below through it, and clears
 //     totalCost with `lea edi,[this+0x27c]` / `mov ecx,7` / `rep stosd`.
-static void UpdateHillFort(unsigned char update);
+static void UpdateHillFort(bool update);
 // DC HillFortWindowHandler is (static) too; the class befriends it. Retail
 // /Gr passes the message by reference in ECX, matching DoDialog.
 static int HillFortWindowHandler(message& msg);
 
 class THillFortWindow : public heroWindow {
     // Recovered UpdateHillFort calls this window's private Recalculate.
-    friend void UpdateHillFort(unsigned char update);
+    friend void UpdateHillFort(bool update);
 public:
     // Dreamcast THillFortWindow::EWidgetIDs (fieldlist 0x5200), verbatim.
     // Retail corroborates the anchors: the constructor builds 0xc8/0xc9/

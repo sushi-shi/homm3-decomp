@@ -58,11 +58,11 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
 // Mac retains this terrain/school test; inlined in all three creature-spell
 // valuers.
 MAC_ADDRESS(0x03ca2c, 0xd8)
-static unsigned char spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
+static bool spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
 {
     switch (terrain) {
     case COMBAT_SPELL_RESTRICTION_ALL_EXPERT:
-        return 1;
+        return true;
     case COMBAT_SPELL_RESTRICTION_WATER_EXPERT:
         return (akSpellTraits[spell].m_school & eSchoolWater) != 0;
     case COMBAT_SPELL_RESTRICTION_FIRE_EXPERT:
@@ -72,7 +72,7 @@ static unsigned char spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
     case COMBAT_SPELL_RESTRICTION_AIR_EXPERT:
         return (akSpellTraits[spell].m_school & eSchoolAir) != 0;
     }
-    return 0;
+    return false;
 }
 
 VA(0x00435830, 0x1E)
@@ -291,7 +291,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     DATA(0x0063b798) static const double time_ratios[6] = {
         2.6, 1.9, 1.5, 1.31, 1.2, 1.13
     };
-    unsigned char first = 1;
+    bool first = true;
     this->our_group = side;
     enemy_group = 1 - side;
     lowest_attack = 0;
@@ -312,7 +312,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
                 lowest_attack = attack;
             if (first || lowest_defense > defense)
                 lowest_defense = defense;
-            first = 0;
+            first = false;
         }
     }
     // Direct group fields: DC's four get_total_combat_value calls have no
@@ -639,7 +639,7 @@ type_enchant_data::type_enchant_data(SpellID newSpell, TSkillMastery newMastery,
     mastery = newMastery;
     power = newPower;
     duration = newDuration;
-    check_resistance = 1;
+    check_resistance = true;
 }
 
 VA(0x00436930, 0x1A)
@@ -687,7 +687,7 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
     enemy_group = 1 - side;
     current_hero = combat->Heroes[side];
     enemy_hero = combat->Heroes[enemy_group];
-    win_likely = 0;
+    win_likely = false;
 }
 
 DC_ADDRESS(0x03d6f0, 0x72)
@@ -701,7 +701,7 @@ type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
     is_creature_spell = creature_spell;
     initialize(combat, side);
     enemy_caster = parent;
-    owns_enemy_caster = 0;
+    owns_enemy_caster = false;
     check_simulation();
     find_enemy_attacks();
 }
@@ -734,7 +734,7 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
         gpCombatManager->find_AI_targets(group, NULL, false, estimate, NULL);
     find_enemy_attacks();
     enemy_caster = new type_AI_spellcaster(this, combat, enemy, creature_spell);
-    owns_enemy_caster = 1;
+    owns_enemy_caster = true;
 }
 
 VA_COMPGEN(0x00436bf0, 0x3A, SCALAR_DELETING_DTOR, type_AI_spellcaster)
@@ -1833,7 +1833,7 @@ long type_AI_spellcaster::get_cancel_value(army& currentArmy, bool badSpellsOnly
         type_enchant_data caster(spell,
                                  currentArmy.get_spell_level(spell),
                                  duration, duration);
-        caster.check_resistance = 0;
+        caster.check_resistance = false;
         currentArmy.CancelIndividualSpell(spell);
         long ours = currentArmy.get_owning_side() == our_group;
         long bad = akSpellTraits[spell].m_karma < 0;
@@ -2165,7 +2165,7 @@ MAC_ADDRESS(0x044410, 0x218)  // anchor-callee // MAC_ABSTRACTION_FROM(tokens1:d
 DC_LOC(2553, 48)
 void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
 {
-    unsigned char moved = 0;
+    bool moved = false;
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
@@ -2179,7 +2179,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
             continue;
         if (ourArmy->can_shoot(NULL))
             continue;
-        moved = 1;
+        moved = true;
         long old_value = gpCombatManager->choose_melee_action(ourArmy, false, false, our_group);
         long gain = gpCombatManager->choose_melee_action(ourArmy, true, false, our_group)
                     - old_value;
@@ -2938,10 +2938,10 @@ void type_AI_spellcaster::check_simulation()
             continue;
         if (enemy->Is(creatureSiegeWeapon))
             continue;
-        win_likely = 0;
+        win_likely = false;
         return;
     }
-    win_likely = 1;
+    win_likely = true;
 }
 
 // DC proves the const helper and early returns; cast_spell calls it at line
@@ -2985,12 +2985,12 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
     long spell_power = gpCombatManager->iSideSpellPower[our_group];
     long spell_duration = spell_power;
     armyGroup* enemy_army_group = gpCombatManager->ArmyGroups[enemy_group];
-    unsigned char inhibited = 0;
+    bool inhibited = false;
     if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-        inhibited = 1;
+        inhibited = true;
     if (enemy_hero) {
         if (enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
-            inhibited = 1;
+            inhibited = true;
     }
     bool resurrection_only = spells_not_required();
     if (current_hero)

@@ -41,6 +41,6 @@ enum ECampaignMusicConstants {
 extern SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT];
 extern const SCampaignMusicCue* g_campaignMusicTraits;
 
-unsigned char initializeCampaignMusicTable();
+bool initializeCampaignMusicTable();
 
 #endif  /* HOMM3_CAMPAIGNMUSIC_H */

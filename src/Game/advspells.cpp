@@ -605,7 +605,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     NewmapCell* newCell = GetCell(destination);
     GetCell(who->get_location());
 
-    unsigned char wasMobilized = bCurHeroMobile;
+    bool wasMobilized = bCurHeroMobile;
     SetHeroContext(who->id, 0, false, draw_changes);
 
     SAMPLE2 teleportSample;
@@ -659,7 +659,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
                 WaitEndSample(teleportSample, -1);
         }
     } else {
-        cursorVisible = 0;
+        cursorVisible = false;
         if (bIsRemoteMove)
             who->obscure_cell();
     }

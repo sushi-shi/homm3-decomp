@@ -26,7 +26,7 @@
 #include "winmgr.h"
 
 // Original file-static UpdateHillFort; definition follows the handler.
-static void UpdateHillFort(unsigned char bFirstUpdate);
+static void UpdateHillFort(bool bFirstUpdate);
 
 // Retail's constructor stores the active dialog here and its destructor
 // clears the same slot before the widget-vector teardown.
@@ -177,7 +177,7 @@ THillFortWindow::THillFortWindow()
             MemError();
     }
 
-    UpdateHillFort(1);
+    UpdateHillFort(true);
 }
 
 VA_COMPGEN(0x004e7de0, 0x21, SCALAR_DELETING_DTOR, THillFortWindow)
@@ -253,8 +253,8 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
     hero* currHero = gpGame->GetCurrHero();
 
-    unsigned char upgradeAllValid = 0;
-    unsigned char allUpgraded = 1;
+    bool upgradeAllValid = false;
+    bool allUpgraded = true;
     // Mac clears the two seven-resource arrays through bzero.
     ZeroMemory(totalCost, sizeof totalCost);
 
@@ -272,8 +272,8 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
         TCreatureType creatureType = s.m_type;
         if (gpGame->isBaseCreature(creatureType)) {
-            upgradeAllValid = 1;
-            allUpgraded = 0;
+            upgradeAllValid = true;
+            allUpgraded = false;
             if (s.m_level == 0) {
                 strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
@@ -594,7 +594,7 @@ static int HillFortWindowHandler(message& msg)
                     break;
                 }
                 if (refreshWindow)
-                    UpdateHillFort(0);
+                    UpdateHillFort(false);
             }
             break;
         }
@@ -675,7 +675,7 @@ static int HillFortWindowHandler(message& msg)
 DC_ADDRESS(0x0d76ec, 0x78)
 MAC_ADDRESS(0x10a3f4, 0xb4)
 DC_LOC(763, 18)
-static void UpdateHillFort(unsigned char bFirstUpdate)
+static void UpdateHillFort(bool bFirstUpdate)
 {
     if (bFirstUpdate) {
         message msg;

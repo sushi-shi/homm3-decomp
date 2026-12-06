@@ -14,7 +14,7 @@
 #include "wingraph.h"
 
 // Dreamcast original: InUpdate, a file-static unsigned char of mousemgr.obj.
-DATA(0x0069ca22) static unsigned char InUpdate;
+DATA(0x0069ca22) static bool InUpdate;
 
 // LoadFrame's DirectDraw targets. Its channel masks belong to wingraph's
 // complete DDPIXELFORMAT object, shared through the RGBto16 helper.
@@ -164,7 +164,7 @@ int mouseManager::Open(int newPriority)
     bNoChangePointer = 0;
     Reset();
     ShowCursor(0);
-    SystemPointerIsOn = 0;
+    SystemPointerIsOn = false;
     id = 0x40;
     priority = newPriority;
     status = STATUS_ACTIVE;
@@ -179,11 +179,11 @@ void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    unsigned char wasHidden = SystemPointerIsOn;
+    bool wasHidden = SystemPointerIsOn;
     status = 0;
     if (!wasHidden) {
         ShowCursor(1);
-        SystemPointerIsOn = 1;
+        SystemPointerIsOn = true;
     }
     if (Sprite)
         ResourceManager::Dispose(Sprite);
@@ -223,7 +223,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
     // The re-entrancy latch tested and set around the whole swap:
     // Dreamcast's local static.
-    DATA(0x0069ca21) static unsigned char __inside__;
+    DATA(0x0069ca21) static bool __inside__;
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
         return;
@@ -231,7 +231,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
         return;
     if (__inside__)
         return;
-    __inside__ = 1;
+    __inside__ = true;
     Busy++;
     Disable();
     if (new_set != SAME_SET && new_set != Set) {
@@ -244,20 +244,20 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
     if (new_frame < 0) {
         Busy--;
         Enable();
-        __inside__ = 0;
+        __inside__ = false;
         return;
     }
     if (new_frame == Frame) {
         Busy--;
         Enable();
-        __inside__ = 0;
+        __inside__ = false;
         return;
     }
     LoadFrame(Set == SPELL_SET ? 0 : new_frame);
     Enable();
     Update(true);
     Busy--;
-    __inside__ = 0;
+    __inside__ = false;
 }
 
 // E:\gamedcs\mousemgr.cpp:526
@@ -279,17 +279,17 @@ void mouseManager::Update(bool bForceIt)
 
     if (InUpdate)
         return;
-    InUpdate = 1;
+    InUpdate = true;
 
     if (!bForceIt)
         GetPointerPosition();
 
     if (iHideCount > 0 && !bForceIt) {
-        InUpdate = 0;
+        InUpdate = false;
         return;
     }
     if (DisableCount > 0) {
-        InUpdate = 0;
+        InUpdate = false;
         return;
     }
 
@@ -299,7 +299,7 @@ void mouseManager::Update(bool bForceIt)
                 == CurrentX - iHotSpot[Set][Frame].x
             && ImageY
                 == CurrentY - iHotSpot[Set][Frame].y) {
-        InUpdate = 0;
+        InUpdate = false;
         Busy--;
         return;
     }
@@ -442,7 +442,7 @@ void mouseManager::Update(bool bForceIt)
             frontWorkRect, MouseWorkSurface, srcRect, DDBLT_WAIT);
     }
 
-    InUpdate = 0;
+    InUpdate = false;
     Busy--;
 }
 
@@ -570,12 +570,12 @@ void mouseManager::CheckUpdate()
                 || CurrentY < 0 || CurrentY >= 600) {
                 if (!SystemPointerIsOn) {
                     ShowSystemCursor(true);
-                    SystemPointerIsOn = 1;
+                    SystemPointerIsOn = true;
                 }
             } else {
                 if (SystemPointerIsOn) {
                     ShowSystemCursor(false);
-                    SystemPointerIsOn = 0;
+                    SystemPointerIsOn = false;
                 }
             }
         }

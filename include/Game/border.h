@@ -49,7 +49,7 @@ public:
     // Retail's constructor at 0x450130 stores these directly after the
     // 0x30-byte widget/border head.  Dreamcast gives the same member names.
     int color;
-    unsigned char colorize;
+    bool colorize;
 };
 SIZE(coloredBorderFrame, 0x38);
 

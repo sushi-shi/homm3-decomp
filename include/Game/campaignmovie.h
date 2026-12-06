@@ -24,7 +24,7 @@ enum ECampaignMovieConstants {
     CAMPAIGN_MOVIE_COUNT_AB = 57
 };
 
-unsigned char initializeCampaignMovieTraitsTable();
+bool initializeCampaignMovieTraitsTable();
 
 extern const TCampaignMovieTraits (&g_campaignMovieTraits)[CAMPAIGN_MOVIE_COUNT];
 extern TCampaignMovieTraits g_campaignMovieTraitsImp[CAMPAIGN_MOVIE_COUNT];

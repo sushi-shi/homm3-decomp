@@ -379,7 +379,7 @@ public:
         unsigned char height;
         unsigned char width;
         unsigned char numSquares;
-        unsigned char underlay;
+        bool underlay;
         signed char sOffsets[8];
         const char* FileName;
     };
@@ -668,12 +668,12 @@ public:
     // "This combat has a moat at all": IsInMoat (0x469dc0) answers 0
     // outright while this byte is clear, before it looks at any row.
     // Name provisional.
-    unsigned char bMoatOn;  // +0x53a8
+    bool bMoatOn;  // +0x53a8
     // "This combat has a SECOND moat row": searchArray::set_moat
     // (0x4b3290) stamps the eleven hexes of the second table, and later
     // re-opens that table's gate hex, only while this byte is set -
     // always nested inside the bMoatOn test above. Name provisional.
-    unsigned char moatIsWide;  // +0x53a9
+    bool moatIsWide;  // +0x53a9
     // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before the saved-
     // screen pointer at +0x53bc; retail shifts this run by -0x10.
     // Open constructs all three saved-screen buffers through the native
@@ -695,11 +695,11 @@ public:
     // clear) while this word reads 2, and refuses every cast at all
     // while the byte below is set. Both names await a writer.
     int m_magicTerrain;  // +0x53c0
-    unsigned char OnAntiMagicGarrison;  // +0x53c4
+    bool OnAntiMagicGarrison;  // +0x53c4
     bool IsSurrounded;  // +0x53c5
     // GetBackgroundName selects CmBkDeck.pcx while this byte is set.
     // Name remains ordinal until its writer is reconstructed.
-    unsigned char OnBoats;  // +0x53c6
+    bool OnBoats;  // +0x53c6
     char OnBeach[0x1];
     // The defending town. DetermineCombatTerrain calls its
     // GetNativeTerrain method; RaiseDoor and IsInMoat independently
@@ -882,7 +882,7 @@ public:
     // highlighterIndex at +0x1299c/+0x129a0; retail 0x477e10 uses this
     // byte/int pair at +0x132cc/+0x132d0. The earlier reference mapping
     // called them selectorOn/selectorIndex and shifted the following names.
-    unsigned char highlighterOn;  // +0x132cc
+    bool highlighterOn;  // +0x132cc
     int highlighterIndex;  // +0x132d0
     // Command-loop consumers prove the hovered cell, chosen attack hex,
     // last displayed command and current command respectively. Dreamcast
@@ -940,7 +940,7 @@ public:
     // their death sweep and run MakeCreaturesVanish when bSomeCreaturesVanish
     // is set.
     unsigned char bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x13438
-    unsigned char bSomeCreaturesVanish;  // +0x13460
+    bool bSomeCreaturesVanish;  // +0x13460
     // The battlefield background image name. SetupCombat caches
     // GetBackgroundName()'s answer here as its very last act; the pointer
     // is into the .rdata name tables that method selects from, so it is
@@ -994,11 +994,11 @@ public:
     // while bSpellsCast[currentSide] is set AND this byte is clear, so it
     // reads as a "casting restriction lifted" latch. Name role-derived -
     // nothing else decoded reaches it.
-    unsigned char DebugNoSpellLimit;  // +0x13d74
+    bool DebugNoSpellLimit;  // +0x13d74
     // Its two neighbours, cleared with it in one run by
     // InitNonVisualVars. Ordinals.
-    unsigned char DebugShowHiddenObjects;  // +0x13d75
-    unsigned char DebugShowBlockedHexes;  // +0x13d76
+    bool DebugShowHiddenObjects;  // +0x13d75
+    bool DebugShowBlockedHexes;  // +0x13d76
 
 private:
     TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
@@ -1060,8 +1060,8 @@ private:
     // enables this byte at +0x1402f; command processing asks whether to
     // retreat and records the answer here. Earlier any_action_taken
     // correspondence was shifted by one byte.
-    unsigned char auto_retreat_on;  // +0x1402f
-    unsigned char any_action_taken;  // +0x14030
+    bool auto_retreat_on;  // +0x1402f
+    bool any_action_taken;  // +0x14030
 
 public:
     unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];  // +0x14031
@@ -1172,8 +1172,8 @@ private:
 public:
     // Complete-only moat damage worker; its sole caller passes the entered
     // hex, moving stack and a byte sound-control flag.
-    unsigned char applyMoatDamage(int hex, army* stack,
-                                unsigned char playSound);
+    bool applyMoatDamage(int hex, army* stack,
+                                bool playSound);
     int Open(int newPriority);
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
@@ -1208,7 +1208,7 @@ private:
 
 public:
     void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
-                         unsigned char forceUpdate);
+                         bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
     // Preserve DC UpdateCombatArea's extent and coordinate facade. The
     // Windows fixed-viewport definitions, the extent's const-reference
@@ -1228,7 +1228,7 @@ public:
                    bool bDoDelayTil);
     int DrawArcher(const CSprite* sprite, int sequence, int frame,
                    int x, int y, SLimitData* limits,
-                   bool isFlipped, unsigned char colorRow);
+                   bool isFlipped, bool colorRow);
 
     // DC header inline (cmbtmgr.h:1460). Inlined twice in place_shooter,
     // on the loop index and on the adjacent hex.
@@ -1457,7 +1457,7 @@ public:
     // DC publishes void(int,int,int); Complete's x86 body changes the result
     // to an unsigned-byte "pointer changed" flag. Its retail field/call graph
     // fixes the three arguments as mouse x, mouse y and combat hex.
-    unsigned char CheckSetMouseDirection(int x, int y, int hex);
+    bool CheckSetMouseDirection(int x, int y, int hex);
     // 0x476490 / 0x476bd0, the command.obj pair: GetCommand answers
     // "what would clicking this hex do", DoCommand performs it.
     int GetCommand(int newIndex);
@@ -1603,7 +1603,7 @@ public:
     void animateMagicArrow(int x, int y, army* target);
 
     void mark_area_effect(long target_hex, long radius,
-                          unsigned char include_center,
+                          bool include_center,
                           std::vector<long>& result);  // 0x5a4170
     void SpellTargetMessage(int spellId, int targetIndex,
                             bool first_target);  // 0x5a8690
@@ -1802,7 +1802,7 @@ public:
     void mark_area_effect(SpellID spell, long hex, TSkillMastery mastery,
                           army_array& targets);
     void mark_area_effect(long target_hex, long radius,
-                              unsigned char include_center,
+                              bool include_center,
                               army_array& result);
     void mark_berserk_area_effect(long hex, TSkillMastery mastery,
                                   army_array& targets);
@@ -1825,7 +1825,7 @@ private:
     void CheckNativeTerrain();
 
 public:
-    unsigned char applyAzureDragonFear(army* selected);
+    bool applyAzureDragonFear(army* selected);
     unsigned char actsBefore(const army* incumbent, const army* candidate);
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);

@@ -38,7 +38,7 @@ Bitmap16Bit::Bitmap16Bit(int w, int h)
 
     if (w && h) {
         map = new unsigned short[DataSize / 2];
-        referenced = 0;
+        referenced = false;
     } else {
         map = NULL;
     }
@@ -51,7 +51,7 @@ DC_LOC(117, 31)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
     : resource(name, RType_bitmap16),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2),
-      referenced(0)
+      referenced(false)
 {
     assert(w >= 0);
     assert(h >= 0);
@@ -74,7 +74,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
 {
     DataSize = size ? size : ImageSize;
     map = new unsigned short[DataSize / 2];
-    referenced = 0;
+    referenced = false;
     if (map)
         memcpy(map, data, DataSize);
 }
@@ -89,7 +89,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     strcpy(fileName, path);
     strcat(fileName, name);
     importPCXFile(fileName);
-    referenced = 0;
+    referenced = false;
 }
 
 VA(0x0044e100, 0x29)
@@ -182,7 +182,7 @@ void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
     ImageSize = w * h * 2;
     DataSize = size ? size : ImageSize;
     map = new unsigned short[DataSize / 2];
-    referenced = 0;
+    referenced = false;
     if (map)
         memcpy(map, data, DataSize);
 }
@@ -200,7 +200,7 @@ void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
     ImageSize = w * h * 2;
     DataSize = ImageSize;
     map = data;
-    referenced = 1;
+    referenced = true;
 }
 
 // DC bitmap16.cpp:358 supplies the ordinary clear helper called by
@@ -221,7 +221,7 @@ void Bitmap16Bit::clear()
         if (!referenced)
             delete[] map;
         map = NULL;
-        referenced = 0;
+        referenced = false;
     }
 }
 
@@ -240,7 +240,7 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     ImageSize = Width * Height * 2;
     DataSize = ImageSize;
     map = new unsigned short[DataSize / 2];
-    referenced = 0;
+    referenced = false;
     if (!map)
         return 2;
 

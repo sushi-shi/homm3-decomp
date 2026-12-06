@@ -21,7 +21,7 @@ class type_university_window;
 // boundaries even though Complete inlines the constructor into this TU.
 class type_university_skill_button : public iconWidget {
 public:
-    bool m_click;       // +0x48
+    bool m_click;                // +0x48
     TSecondarySkill m_skill;     // +0x4c
 
     type_university_skill_button(long _x, long _y, long _width, long _height,
@@ -80,7 +80,7 @@ public:
     // the town building's page (0x5d2f26) passes 1, and the constructor
     // gates one extra 0x48-byte widget on it.
     type_university_window(hero* newHero, const type_university* university,
-                           unsigned char townUniversity);
+                           bool townUniversity);
     virtual void DoModal(bool bFade);  // slot 6
 
     void skill_click(TSecondarySkill skill);

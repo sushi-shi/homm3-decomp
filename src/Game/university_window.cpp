@@ -87,7 +87,7 @@ MAC_ADDRESS(0x1fa79c, 0x1e68)  // Univers1.pcx + two call-site modes
 DC_LOC(102, 176)
 type_university_window::type_university_window(
     hero* newHero, const type_university* university,
-    unsigned char townUniversity)
+    bool townUniversity)
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     // Dreamcast's two local POINT[4] statics; the four-skill loop below

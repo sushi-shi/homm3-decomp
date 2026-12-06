@@ -45,7 +45,7 @@ public:
     MAC_ADDRESS(0x223168, 0x64)
     t_net_file()
     {
-        m_ownsBuffer = 1;
+        m_ownsBuffer = true;
         m_buffer = new char[100];
         m_capacity = 100;
         m_position = 0;
@@ -55,7 +55,7 @@ public:
     MAC_ADDRESS(0x2231cc, 0x2c)
     t_net_file(CNetMsg* netMsg)
     {
-        m_ownsBuffer = 0;
+        m_ownsBuffer = false;
         m_buffer = static_cast<char*>(static_cast<void*>(netMsg));
         m_capacity = netMsg->m_size;
         m_position = 0;
@@ -64,7 +64,7 @@ public:
     virtual int read(void* data, int size);
     virtual int write(const void* data, int size);
 
-    unsigned char m_ownsBuffer;  // +0x04
+    bool m_ownsBuffer;  // +0x04
     char* m_buffer;              // +0x08
     // UNSIGNED, from the growth test's `jbe` in both members: a signed
     // `position + size > capacity` could only emit `jg`.
@@ -109,7 +109,7 @@ int t_net_file::write(const void* data, int size)
             delete[] m_buffer;
         }
         m_buffer = buffer;
-        m_ownsBuffer = 1;
+        m_ownsBuffer = true;
         m_capacity = grown;
     }
     memcpy(m_buffer + m_position, data, size);
@@ -133,7 +133,7 @@ t_complex_net_message::t_complex_net_message(eRS_Messages subType)
 
 VA(0x00512c80, 0xBA)
 MAC_ADDRESS(0x2233ec, 0xb4)
-unsigned char t_complex_net_message::sendToDPID(
+bool t_complex_net_message::sendToDPID(
     unsigned long dpid, bool compressMsg, bool guaranteed)
 {
     t_net_file outfile;
@@ -159,14 +159,14 @@ unsigned char t_complex_net_message::send(
 
 VA(0x00512e00, 0xBF)
 MAC_ADDRESS(0x223554, 0x84)
-unsigned char t_complex_net_message::readMessage(CNetMsg* netMsg)
+bool t_complex_net_message::readMessage(CNetMsg* netMsg)
 {
     t_net_file infile(netMsg);
     infile.read(&m_netmsg, sizeof(CNetMsg));
     if (!read(&infile)) {
-        return 0;
+        return false;
     }
-    return 1;
+    return true;
 }
 
 VA_COMPGEN(0x00512ad0, 0x21, SCALAR_DELETING_DTOR, t_net_file)

@@ -789,8 +789,8 @@ public:
     // supplies the name and types the slot as the BASE pointer, which is
     // what retail's delete needs: the destructor is CNetMsgHandler's.
     CNetMsgHandler* pNetMsgHandler;
-    unsigned char DebugShowFPS;  // +0x3c, DC name; retail FPS branch proves it
-    unsigned char DebugViewAll;  // +0x3d, bypasses hover ownership checks
+    bool DebugShowFPS;  // +0x3c, DC name; retail FPS branch proves it
+    bool DebugViewAll;  // +0x3d, bypasses hover ownership checks
     // Dreamcast DebugShowFPS/DebugViewAll (+0x50/+0x51) is byte storage;
     // retail retains it at +0x3c/+0x3d.
     int advCommand;  // +0x40, set by map-hover actions
@@ -935,7 +935,7 @@ public:
     int animCtr;  // +0x100
     // +0x104. UpdateScreen skips both the frame increment and timer catch-up
     // while this byte is set. Dreamcast supplies the surviving member name.
-    unsigned char animCtrPaused;
+    bool animCtrPaused;
     // Dreamcast animCtrPaused (+0x118) is byte storage; retail retains it at
     // +0x104.
     // +0x108, a dword the constructor zeroes right after animFrame.
@@ -948,7 +948,7 @@ public:
     CSprite* boatFrothIcons[3];  // +0x160, indexed by boat type
     CSprite* flagIcons[kNumPlayers];  // +0x16c, indexed by player owner
     CSprite* boatFlagIcons[3][kNumPlayers];  // +0x18c, [boat type][player owner]
-    unsigned char cursorVisible;  // +0x1ec, gates map cursor overlays
+    bool cursorVisible;  // +0x1ec, gates map cursor overlays
     // Dreamcast cursorVisible (+0x1f8) is byte storage; retail retains it at
     // +0x1ec.
     // DC cursorType, a plain int: the adventure object type the moving
@@ -967,7 +967,7 @@ public:
     int cursorFrameCount;  // +0x200
     int cursorTurning;  // +0x204
     int cursorDrawn;  // +0x208, cleared at the start of CompleteDraw
-    unsigned char bCurHeroMobile;  // +0x20c, DC name; Mobilize bails when set
+    bool bCurHeroMobile;  // +0x20c, DC name; Mobilize bails when set
     // Dreamcast bCurHeroMobile (+0x218) is byte storage; retail retains it at
     // +0x20c.
     int iShowMode;  // +0x210, DC name
@@ -989,7 +989,7 @@ public:
     int bHeroLogoShowing;  // +0x38c, DC name
     // +0x390. SetHeroContext's tail gates the closing
     // ForceMouseMove/lastHoverX reset on Dreamcast's bHeroMoving byte.
-    unsigned char bHeroMoving;
+    bool bHeroMoving;
     // Dreamcast bHeroMoving (+0x39c) is byte storage; retail retains it at
     // +0x390.
     // +0x394: UpdBottomViewEnemyTurn compares this against 5 before
@@ -1517,7 +1517,7 @@ int GetFlaggedObjectOwner(NewmapCell* thisCell);
 // Retail-only 0x40d670. Name provisional: SetRolloverText and QuickInfo
 // prove this five-parameter /Gr help-text signature, but no surviving name.
 void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
-                       const char* separator, unsigned char showFullList);
+                       const char* separator, bool showFullList);
 
 // --- globals ---
 // Retail TrimLoopingSounds fixes the dword at 0x67f570 through its

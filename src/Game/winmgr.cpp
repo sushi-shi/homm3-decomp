@@ -45,7 +45,7 @@ heroWindowManager::heroWindowManager()
     bmpFizzleSource = NULL;
     lastHover = -1;
     dialogReturn = -1;
-    isWaitingForFadeIn = 0;
+    isWaitingForFadeIn = false;
 }
 
 VA(0x006021b0, 0x114)
@@ -245,7 +245,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
     try {
         gbInDialog = 1;
         try {
-            sleepAllWindows(1);
+            sleepAllWindows(true);
             try {
                 lastHover = -1;
                 if (dialogWindow)
@@ -298,10 +298,10 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                 if (dialogWindow)
                     RemoveWindow(dialogWindow);
             } catch (...) {
-                sleepAllWindows(0);
+                sleepAllWindows(false);
                 throw;
             }
-            sleepAllWindows(0);
+            sleepAllWindows(false);
         } catch (...) {
             gbInDialog = 0;
             throw;
@@ -338,7 +338,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
     try {
         gbInDialog = 1;
         try {
-            sleepAllWindows(1);
+            sleepAllWindows(true);
             try {
                 lastHover = -1;
                 if (dialogWindow)
@@ -398,10 +398,10 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     RemoveWindow(dialogWindow);
                 gpInputManager->Flush();
             } catch (...) {
-                sleepAllWindows(0);
+                sleepAllWindows(false);
                 throw;
             }
-            sleepAllWindows(0);
+            sleepAllWindows(false);
         } catch (...) {
             gbInDialog = 0;
             throw;
@@ -425,7 +425,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
 {
     gpMouseManager->HidePointer();
     try {
-        sleepAllWindows(1);
+        sleepAllWindows(true);
         try {
             if (window)
                 AddWindow(window, -1, true);
@@ -435,7 +435,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                     PollSound();
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
-                    unsigned char done =
+                    bool done =
                         msg.id == MESSAGE_RIGHT_BUTTON_UP
                         || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                         || msg.id == MESSAGE_LEFT_BUTTON_UP;
@@ -459,10 +459,10 @@ void heroWindowManager::DoQuickView(heroWindow* window)
             if (window)
                 RemoveWindow(window);
         } catch (...) {
-            sleepAllWindows(0);
+            sleepAllWindows(false);
             throw;
         }
-        sleepAllWindows(0);
+        sleepAllWindows(false);
     } catch (...) {
         gpMouseManager->ShowPointer(false);
         throw;
@@ -522,12 +522,12 @@ void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)
             gpMouseManager->HidePointer();
         FadeToBlack(speed, expect_fadein);
         if (expect_fadein)
-            isWaitingForFadeIn = 1;
+            isWaitingForFadeIn = true;
     } else {
         FadeFromBlack(speed);
         if (isWaitingForFadeIn)
             gpMouseManager->ShowPointer(false);
-        isWaitingForFadeIn = 0;
+        isWaitingForFadeIn = false;
     }
 }
 
@@ -1088,14 +1088,14 @@ void heroWindowManager::FadeFromBlack(int speed)
 // DoQuickView call it for the initial sleep and both normal and exception
 // cleanup paths, and Windows inlines it there.
 MAC_ADDRESS(0x20ece4, 0x70)
-void heroWindowManager::sleepAllWindows(unsigned char sleep)
+void heroWindowManager::sleepAllWindows(bool sleep)
 {
     heroWindow* window;
     if (sleep) {
         for (window = tailWindow; window; window = window->prevWindow)
-            window->sleepAllWidgets(1);
+            window->sleepAllWidgets(true);
     } else {
         for (window = headWindow; window; window = window->nextWindow)
-            window->sleepAllWidgets(0);
+            window->sleepAllWidgets(false);
     }
 }

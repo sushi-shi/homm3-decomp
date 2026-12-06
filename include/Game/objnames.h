@@ -19,18 +19,18 @@ enum {
 // object-type id tables in objnames.cpp.
 struct TAdvObjectTraits {
     // Trigger-object landing veto (mapcell.h).
-    unsigned char m_blocksLanding;       // +0x00
+    bool m_blocksLanding;                // +0x00
     // The trigger cell can be entered from and left to its north side
     // (findpath, cursor); small objects such as pickups and monsters.
-    unsigned char m_enterableFromNorth;  // +0x01
+    bool m_enterableFromNorth;  // +0x01
     // Stops blocking once visited: pickups, monsters, prisons, guards,
     // border gates, events and heroes.
-    unsigned char m_clearedOnVisit;      // +0x02
+    bool m_clearedOnVisit;               // +0x02
     const char* m_name;                  // +0x04
     int m_nameRow;                       // +0x08
     // Decorative obstacle (object types 114-211); drawn by View World's
     // terrain view and written first by the random map generator.
-    unsigned char m_isDecoration;        // +0x0c
+    bool m_isDecoration;                 // +0x0c
 };
 SIZE(TAdvObjectTraits, 0x10);
 

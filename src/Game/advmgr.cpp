@@ -550,10 +550,10 @@ advManager::advManager()
     animCtr = 0;
     flagFrame = 0;
     advCommand = -1;
-    cursorVisible = 0;
-    DebugShowFPS = 0;
-    DebugViewAll = 0;
-    bHeroMoving = 0;
+    cursorVisible = false;
+    DebugShowFPS = false;
+    DebugViewAll = false;
+    bHeroMoving = false;
 
     for (int i = 0; i < kNumTerrainTypes; i++) {
         groundTileset[i] = NULL;
@@ -588,7 +588,7 @@ advManager::advManager()
     radarIcons = NULL;
     advWindow = NULL;
     pRouteArray = NULL;
-    bCurHeroMobile = 0;
+    bCurHeroMobile = false;
     iShowMode = 0;
     bShowIt = 1;
     monAttackObjIndex = -1;
@@ -647,7 +647,7 @@ int advManager::Open(int newPriority)
     bShowRoute = 0;
     fullySeeded = 0;
     seedingValid = 0;
-    animCtrPaused = 0;
+    animCtrPaused = false;
 
     if (advWindow == NULL) {
         advWindow = new TAdventureMapWindow();
@@ -781,7 +781,7 @@ int advManager::Open(int newPriority)
         bShowIt = gpCurPlayer->IsLocalHuman();
         char sText[256];
         sprintf(sText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
-        gpWindowManager->isWaitingForFadeIn = 0;
+        gpWindowManager->isWaitingForFadeIn = false;
         gpGame->WaitForPlayer(sText, giCurPlayer);
         RedrawAdvScreen(true, false);
         OverrideBottomView(BVTYPE_NEW_TURN, -1);
@@ -1060,7 +1060,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             gpMouseManager->HidePointer();
             gpInputManager->Flush();
 
-            unsigned char bBreak = 0;
+            bool bBreak = false;
             int bNoMove;
             int bFoughtBattle;
             int i;
@@ -1082,7 +1082,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                             || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                             || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
                             || msg.id == MESSAGE_WIDGET) {
-                            bBreak = 1;
+                            bBreak = true;
                             StopCursor(true);
                             break;
                         }
@@ -1231,13 +1231,13 @@ int advManager::Main(message& msg)
             || gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos())
             || (gbGoSolo && giCurPlayer == giSoloPos))) {
         if (gbGoSolo && giCurPlayer == giSoloPos) {
-            gpCurPlayer->isHuman = 0;
-            gpCurPlayer->isLocal = 0;
+            gpCurPlayer->isHuman = false;
+            gpCurPlayer->isLocal = false;
         }
         gpPhilAI->DoAI(giCurPlayer);
         if (gbGoSolo && giCurPlayer == giSoloPos) {
-            gpCurPlayer->isHuman = 1;
-            gpCurPlayer->isLocal = 1;
+            gpCurPlayer->isHuman = true;
+            gpCurPlayer->isLocal = true;
             if (!gbRemoteOn)
                 giCurWatchPlayerBit = 0xff;
         }
@@ -1942,11 +1942,11 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     lastHoverX = last_map_hover.x - map_origin.x;
     lastHoverY = last_map_hover.y - map_origin.y;
 
-    unsigned char visible;
+    bool visible;
     if (GetMapExtra(point) & playerBit)
-        visible = 1;
+        visible = true;
     else
-        visible = 0;
+        visible = false;
 
     NewmapCell* currCell = GetCell(point);
 
@@ -2075,7 +2075,7 @@ void advManager::ProcessMapSelect2(const message& msg, type_point& trigger_point
         return;
     lastHoverX = last_map_hover.x - map_origin.x;
     lastHoverY = last_map_hover.y - map_origin.y;
-    unsigned char visible = (GetMapExtra(point) & playerBit) != 0;
+    bool visible = (GetMapExtra(point) & playerBit) != 0;
     NewmapCell* currCell = GetCell(point);
     int localPlayer = gpGame->GetLocalPlayerGamePos();
     int type = currCell->type;
@@ -2256,7 +2256,7 @@ type_cell_adjuster::type_cell_adjuster()
 VA(0x0040abe0, 0x37D)
 MAC_ADDRESS(0x00b018, 0x290)
 std::string getArmyHelpText(const armyGroup* source,
-                              unsigned char showFullList)
+                              bool showFullList)
 {
     armyGroup consolidatedArmy;
     consolidatedArmy.Initialize();
@@ -2384,7 +2384,7 @@ void advManager::DrawRolloverText(char* text)
 
 static void get_creature_bank_help_text(char* buffer, NewmapCell* cell,
     type_creature_bank_type type, long player_id, const char* separator,
-    unsigned char show_full_list);
+    bool show_full_list);
 static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell,
     GlobalInfoFlags type, const char* separator_1, const char* separator_2);
 static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell,
@@ -2593,7 +2593,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     case CREATURE_BANK:
         get_creature_bank_help_text(gText, testCell,
-            type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+            type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     case CREATURE_GENERATOR_1: {
         // DC3321/3342 records generator&.
@@ -2670,19 +2670,19 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     case DERELICT_SHIP:
         get_creature_bank_help_text(gText, testCell, const_derelict_bank,
-            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     case SEPULCHER:
         get_creature_bank_help_text(gText, testCell, const_sepulcher_bank,
-            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     case SHIPWRECK:
         get_creature_bank_help_text(gText, testCell, const_shipwreck_bank,
-            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     case DRAGON_CITY:
         get_creature_bank_help_text(gText, testCell, const_dragon_bank,
-            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     case QUEST_GUARD: {
         TQuestGuard& thisGuard =
@@ -3008,7 +3008,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case MINE: {
-        getMineHelpText(gText, testCell, thisPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getMineHelpText(gText, testCell, thisPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     }
     case MONSTER: {
@@ -3345,7 +3345,7 @@ VA(0x0040d3f0, 0x27C)
 DC_ADDRESS(0x00b3bc, 0x3cc)
 MAC_ADDRESS(0x00b2a8, 0x19c)  // anchor-callee
 DC_LOC(2762, 64)
-static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, long player_id, const char* separator, unsigned char show_full_list)
+static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, long player_id, const char* separator, bool show_full_list)
 {
     strcpy(buffer, const_creature_bank_traits[type].m_name.c_str());
     strcat(buffer, separator);
@@ -3359,11 +3359,11 @@ static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_cre
             strcat(buffer, GameText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         } else if (show_full_list) {
             strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, 1).c_str());
+                getArmyHelpText(&cell->get_creature_bank().guards, true).c_str());
         } else {
             strcat(buffer, "(");
             strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, 0).c_str());
+                getArmyHelpText(&cell->get_creature_bank().guards, false).c_str());
             strcat(buffer, ")");
         }
     }
@@ -3373,7 +3373,7 @@ static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_cre
 VA(0x0040d670, 0x253)
 MAC_ADDRESS(0x00b444, 0x184)
 void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
-                       const char* separator, unsigned char showFullList)
+                       const char* separator, bool showFullList)
 {
     mine* currentMine = gpGame->GetMine(cell->extraInfo);
     int owner = currentMine->playerOwner;
@@ -3459,7 +3459,7 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
     }
 
     if (current_hero) {
-        unsigned char heroVisited =
+        bool heroVisited =
             (current_hero->TreeOfKnowledgeFlags
              & (1UL << (static_cast<unsigned char>(cell->extraInfo)
                         & 0x1f))) != 0;
@@ -6162,7 +6162,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             case CREATURE_BANK:
                 get_creature_bank_help_text(
                     gText, testCell, type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer,
-                    DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
+                    DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), true);
                 break;
             case CREATURE_GENERATOR_1: {
                 int owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
@@ -6244,22 +6244,22 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             case DERELICT_SHIP:
                 get_creature_bank_help_text(
                     gText, testCell, const_derelict_bank,
-                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), true);
                 break;
             case SEPULCHER:
                 get_creature_bank_help_text(
                     gText, testCell, const_sepulcher_bank,
-                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), true);
                 break;
             case SHIPWRECK:
                 get_creature_bank_help_text(
                     gText, testCell, const_shipwreck_bank,
-                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), true);
                 break;
             case DRAGON_CITY:
                 get_creature_bank_help_text(
                     gText, testCell, const_dragon_bank,
-                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), true);
                 break;
             case QUEST_GUARD: {
                 TQuestGuard& thisGuard =
@@ -6622,7 +6622,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 break;
             }
             case MINE: {
-                getMineHelpText(gText, testCell, iPlayer, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
+                getMineHelpText(gText, testCell, iPlayer, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), true);
                 break;
             }
             case MYSTICAL_GARDEN: {
@@ -7305,14 +7305,14 @@ void advManager::TownQuickView(int townId, int x, int y,
     if (DebugViewAll && thisTown->playerOwner != giCurPlayer) {
         std::string msg;
         playerData& enemyPlayer = gpGame->player[thisTown->playerOwner];
-        unsigned char first = 1;
+        bool first = true;
 
         msg = thisTown->cName;
         msg += "\n\n";
         if (thisTown->garrisonHero >= 0) {
             const hero* thisHero = gpGame->GetHero(thisTown->garrisonHero);
             msg += thisHero->name;
-            first = 0;
+            first = false;
         }
 
         long i;
@@ -7320,7 +7320,7 @@ void advManager::TownQuickView(int townId, int x, int y,
             if (thisTown->get_army().armies[i] != eCreatureNone) {
                 if (!first)
                     msg += ", ";
-                first = 0;
+                first = false;
                 msg += format_string(
                     "%i %s", thisTown->get_army().numTroops[i],
                     GetArmyName(thisTown->get_army().armies[i],
@@ -7330,14 +7330,14 @@ void advManager::TownQuickView(int townId, int x, int y,
 
         if (!first)
             msg += "\n\n";
-        first = 1;
+        first = true;
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
             type_building_id building = type_building_id(i);
             if (thisTown->HasBuilding(building, false)
                     && thisTown->is_legal_building(building)) {
                 if (!first)
                     msg += ", ";
-                first = 0;
+                first = false;
                 msg += GetBuildingName(thisTown->townType, building);
             }
         }
@@ -7351,13 +7351,13 @@ void advManager::TownQuickView(int townId, int x, int y,
         }
 
         msg += "\n\nIncome:\n";
-        first = 1;
+        first = true;
         gpGame->calculate_production();
         for (i = 0; i < NUM_RESOURCES; i++) {
             if (enemyPlayer.ai.turnProductionResource[i] > 0) {
                 if (!first)
                     msg += ", ";
-                first = 0;
+                first = false;
                 msg += format_string(
                     "%i %s", enemyPlayer.ai.turnProductionResource[i],
                     gResourceNames[i]);
@@ -7610,7 +7610,7 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     if (!bCurHeroMobile)
         return;
 
-    bCurHeroMobile = 0;
+    bCurHeroMobile = false;
     hero* curr = gpGame->GetCurrHero();
     StopCursor(true);
     curr->obscure_cell();
@@ -7619,7 +7619,7 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     NewmapCell* cell = GetCell(point);
 
     curr->facing = cursorDirection;
-    cursorVisible = 0;
+    cursorVisible = false;
 
     if (!gbInViewWorld && draw_changes && bShowIt) {
         CompleteDraw(false);
@@ -7714,7 +7714,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     if (waitingPlayer)
         player = gpGame->GetLocalPlayer();
     else
-        bCurHeroMobile = 1;
+        bCurHeroMobile = true;
 
     player->currHero = heroId;
 
@@ -7749,7 +7749,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         if (draw_changes)
             bShowIt = 1;
         if (!waitingPlayer && draw_changes)
-            cursorVisible = 1;
+            cursorVisible = true;
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
@@ -7788,7 +7788,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         UpdBottomView(true, true, false);
 
     if (gpCurPlayer->IsLocalHuman())
-        cursorVisible = 1;
+        cursorVisible = true;
 
     if (draw_changes && bShowIt) {
         UpdateRadar(false, true, false, false, false);
@@ -8711,8 +8711,8 @@ void advManager::StartLocalPlayerTurn()
                                 NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
-                gpGame->player[giSoloPos].isHuman = 1;
-                gpGame->player[giSoloPos].isLocal = 1;
+                gpGame->player[giSoloPos].isHuman = true;
+                gpGame->player[giSoloPos].isLocal = true;
                 gbGoSolo = false;
                 giCurWatchPlayerBit = 1 << giSoloPos;
             } else {
@@ -8937,7 +8937,7 @@ bool advManager::FindAdjacentMonster(type_point point, type_point& result, type_
     rect.bottom = min(MAP_HEIGHT, point.y + 2);
 
     mapCell = map->cell(point.x, point.y, point.z);
-    unsigned char centerIsWater = mapCell->GroundSet == eTerrainWater;
+    bool centerIsWater = mapCell->GroundSet == eTerrainWater;
     if (mapCell->cell_is_trigger()
         && !akAdvObjectTypeTraits[mapCell->get_map_object()].m_enterableFromNorth)
         rect.top = point.y;
@@ -9092,7 +9092,7 @@ void advManager::DoAdventureOptions()
     TrimLoopingSounds(4);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    unsigned char bSaveMobile = bCurHeroMobile;
+    bool bSaveMobile = bCurHeroMobile;
     DemobilizeCurrHero(false, true);
 
     {
@@ -9132,7 +9132,7 @@ bool advManager::DoSystemOptions()
     TrimLoopingSounds(4);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    unsigned char saveMobile = bCurHeroMobile;
+    bool saveMobile = bCurHeroMobile;
     int oldWalkSpeed = gConfig.walkSpeed[1];
     DemobilizeCurrHero(false, true);
 

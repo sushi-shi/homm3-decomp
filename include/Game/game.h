@@ -157,7 +157,7 @@ public:
     int m_objRef;  // +0x08 - copied to hero::m_order (+0x1e)
     char bCustomName;  // +0x0c
     char Name[13];  // +0x0d - Complete strcpy destination
-    unsigned char m_customExperience;  // +0x1a
+    bool m_customExperience;  // +0x1a
     int Experience;  // +0x1c
     char bCustomPortraitNumber;  // +0x20
     unsigned char PortraitNumber;  // +0x21
@@ -180,16 +180,16 @@ public:
     // flag and text from the map's biography slot, and hero::initialize_hero
     // copies them into the hero's biography pair (see hero::getBiography).
     // Complete-only; the Dreamcast HeroExtra has neither.
-    unsigned char m_hasCustomBiography;  // +0x306
+    bool m_hasCustomBiography;  // +0x306
 #pragma pack(pop)
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_biography;
     // +0x318 is the hero's SEX, not experience: hero::initialize_hero gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
     // Experience is the dword at +0x1c above.
     int m_sex;
-    unsigned char m_customSpells;  // +0x31c
+    bool m_customSpells;  // +0x31c
     std::bitset<kNumSpells> m_spells;  // +0x320
-    unsigned char m_customPrimarySkills;
+    bool m_customPrimarySkills;
     signed char m_primarySkills[kNumPrimarySkills];  // +0x32d, class trails to 0x334
 
     // Implicit default constructor; CodeView dc 0xbd5f4 compgenx.
@@ -349,7 +349,7 @@ public:
         // extension.  The player-slot reader writes the presence flag at
         // +0x0c and the signed town type at +0x10 before unpacking the
         // coordinate at +0x14.
-        unsigned char m_hasMainTown;
+        bool m_hasMainTown;
         // +0x0d..+0x0f: alignment hole (0x45da70 goes +0x0c byte -> +0x10 dword).
         int m_mainTownType;
         type_point CastleLoc;
@@ -892,8 +892,8 @@ public:
     // twenty-one byte buffer the DC repack gives (DC 196..217).
     unsigned long dpid;
     char cName[21];
-    unsigned char isLocal;  // +0xe1
-    unsigned char isHuman;  // +0xe2
+    bool isLocal;  // +0xe1
+    bool isHuman;  // +0xe2
     int quickCombat;  // +0xe4
     // Complete adds the combination-artifact bitset before the older AI
     // member. Constructors and load/save prove bitset<12> at +0xe8;
@@ -976,7 +976,7 @@ public:
     // It latches the "the Grail cannot be built in this town" message:
     // townmgr's handle_hall_click (0x5d30d0) refuses to put the message up
     // a second time and sets the byte on the way out.
-    unsigned char bGrailAsked;
+    bool bGrailAsked;
     // +0x94. NewfullMap::Read and ::Load clear it.
     std::vector<TownExtra> townExtraPool;
     // +0xa4, the map's per-hero setup pool. readHeroData (0x5021c0)
@@ -1343,8 +1343,8 @@ public:
     void SetupOrigData();
     void NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
-    unsigned char NewMap(const char* mapPath, const char* mapName,
-                         THeroID* playerHeroFaces, int gameVersion);
+    bool NewMap(const char* mapPath, const char* mapName,
+                THeroID* playerHeroFaces, int gameVersion);
     void SetupFirstPlayer();
     bool LoadMap(TAbstractFile* mapFile);
     void applyMapHeaderAvailability();
@@ -1845,9 +1845,9 @@ extern int giThisGamePos;                   // .bss 0x699554
 // forcefeedback.cpp's Immersion hooks, repeated from forcefeedback.h so the
 // kbwin, cmbtmgr, spells, townmgr and drawing callers need not include the
 // IFC SDK that header brings in.
-unsigned char initImmMouse(void* instance, void* hwnd);  // 0x4b6890
+bool initImmMouse(void* instance, void* hwnd);  // 0x4b6890
 void immMouseWindowMoved();
-unsigned char playImmEffect(const char* effectName, int count);  // 0x4b69f0
+bool playImmEffect(const char* effectName, int count);  // 0x4b69f0
 
 bool InitializeRandomTavernText();
 void ComputeUALoc(int whichPlayer);                   // 0x4baed0
@@ -1863,7 +1863,7 @@ DC_LOC(1344, 22)
 inline int SavedGameHeader::Load(TAbstractFile* infile)
 {
     std::string openedName;
-    unsigned char inputWasProvided = infile != NULL;
+    bool inputWasProvided = infile != NULL;
     std::auto_ptr<TAbstractFile> ownedInput;
     int count;
 

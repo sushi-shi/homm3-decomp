@@ -129,12 +129,12 @@ DATA(0x0066baf8)
 const TCampaignMovieTraits (&g_campaignMovieTraits)[CAMPAIGN_MOVIE_COUNT] =
     g_campaignMovieTraitsImp;
 
-unsigned char initializeCampaignMovieTraitsTable()
+bool initializeCampaignMovieTraitsTable()
 {
     TResourcePtr<TTextResource> textResource(
         ResourceManager::GetText("CmpMovie.txt"));
     if (!textResource.get())
-        return 0;
+        return false;
 
     unsigned strSize = 0;
     unsigned movie;
@@ -144,7 +144,7 @@ unsigned char initializeCampaignMovieTraitsTable()
     VA_COMPGEN_AT(h3ccmped, 0x0041b830, 0x16, STATIC_DTOR, campaignMovieNames)
     static TAutoArrayPtr<char> campaignMovieNames(new char[strSize]);
     if (!campaignMovieNames.get())
-        return 0;
+        return false;
 
     char* destination = campaignMovieNames.get();
     for (movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie) {
@@ -154,5 +154,5 @@ unsigned char initializeCampaignMovieTraitsTable()
         g_campaignMovieTraitsImp[movie].m_name = destination;
         destination += length;
     }
-    return 1;
+    return true;
 }

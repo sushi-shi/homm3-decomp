@@ -188,7 +188,7 @@ public:
     s32 _pickFullTile(const TTilePoint& point, s32 terrain, s32 oldFrame);
     void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
     const s32& getPaintTerrain() const;
-    b8 isPaintTerrain(const TTilePoint& point);
+    bool isPaintTerrain(const TTilePoint& point);
 
     void _placeTile(const TTilePoint& point);
     void _validTilePlaced(const TTilePoint& point);
@@ -202,19 +202,19 @@ public:
     // the same bodies: wouldBeInvalidHoriz/Vert (given terrain), the
     // inline isInvalidHoriz/Vert and isInvalid (own terrain),
     // computeAdjacentSimilar and hasMultipleAdjSimilarSpans.
-    b8 wouldBeInvalidHoriz(const TTilePoint& point, s32 terrain);
-    b8 wouldBeInvalidVert(const TTilePoint& point, s32 terrain);
-    b8 isInvalidHoriz(const TTilePoint& point);
-    b8 isInvalidVert(const TTilePoint& point);
-    b8 isInvalid(const TTilePoint& point);
-    b8 hasMultipleAdjSimilarSpans(const TTilePoint& point);
+    bool wouldBeInvalidHoriz(const TTilePoint& point, s32 terrain);
+    bool wouldBeInvalidVert(const TTilePoint& point, s32 terrain);
+    bool isInvalidHoriz(const TTilePoint& point);
+    bool isInvalidVert(const TTilePoint& point);
+    bool isInvalid(const TTilePoint& point);
+    bool hasMultipleAdjSimilarSpans(const TTilePoint& point);
     void computeAdjacentSimilar(
         const TTilePoint& point, b8* matches);
 
     void getTransitions(const TTilePoint& point, s32* neighbours);
-    b8 isOutsideDiag(
+    bool isOutsideDiag(
         const TTilePoint& point, const TRmgTerrainFlip& flip);
-    b8 isInsideDiag(
+    bool isInsideDiag(
         const TTilePoint& point, const TRmgTerrainFlip& flip);
     s32 getTransitionStrength(const TTilePoint& point, s32 terrain);
 

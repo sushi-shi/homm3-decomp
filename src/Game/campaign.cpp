@@ -245,14 +245,14 @@ VA(0x004574d0, 0xC4)
 MAC_ADDRESS(0x21ea28, 0x144)
 int t_campaign_type_window::handle_message(message& msg)
 {
-    unsigned char hoverChanged = 0;
+    bool hoverChanged = false;
 
     PollSound();
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hovered = findWidget(msg.mouseX, msg.mouseY);
         if (hovered != g_campaignSetHoverId) {
-            hoverChanged = 1;
+            hoverChanged = true;
             if (g_campaignSetHoverId != -1)
                 GetWidget(g_campaignSetHoverId)
                     ->send_message(widget::WIDGET_CLEAR_STATUS,

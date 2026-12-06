@@ -125,8 +125,8 @@ static int GameTypeWindowHandler(message& msg)
 {
     DATA(0x006780f0) static int lastIMHoverID = -1;
 
-    unsigned char exitFlag = 0;
-    unsigned char redraw = 0;
+    bool exitFlag = false;
+    bool redraw = false;
 
     PollSound();
 
@@ -163,12 +163,12 @@ static int GameTypeWindowHandler(message& msg)
             && msg.codeY >= TGameTypeWindow::SINGLE_ID
             && msg.codeY <= TGameTypeWindow::QUIT_ID) {
             gpWindowManager->dialogReturn = msg.codeY;
-            exitFlag = 1;
+            exitFlag = true;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_gameTypeWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
-            redraw = 1;
+            redraw = true;
             lastIMHoverID = hoverID;
 
             if (!gbNoCDRom) {

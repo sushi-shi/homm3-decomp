@@ -119,8 +119,8 @@ private:
     int luck;
     std::string luck_help;
     int Upgrade;
-    unsigned char ShowingUpgradeButton;
-    unsigned char ShowingDismissButton;
+    bool ShowingUpgradeButton;
+    bool ShowingDismissButton;
     bool ShowingOkButton;
     // The three flag bytes leave one byte of natural four-byte alignment
     // before Influence. DC records 14 real members and no padding field.

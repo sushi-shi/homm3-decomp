@@ -181,7 +181,7 @@ void type_record_move_hero::replay(bool draw)
     m_currentHero->facing = m_direction;
     bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, m_direction);
     if (bShowIt)
-        gpAdvManager->cursorVisible = 1;
+        gpAdvManager->cursorVisible = true;
 
     if (gpAdvManager->cursorDirection != m_direction)
         gpAdvManager->TurnTo(m_direction);
@@ -826,8 +826,8 @@ void type_record_hide_hero::replay(bool draw)
 
     m_currentHero->playerOwner = m_newOwner;
     if (giCurPlayer == m_prevOwner && !m_townGarrison) {
-        gpAdvManager->cursorVisible = 0;
-        gpAdvManager->bCurHeroMobile = 0;
+        gpAdvManager->cursorVisible = false;
+        gpAdvManager->bCurHeroMobile = false;
     }
     if (draw) {
         gpAdvManager->CompleteDraw(false);
@@ -952,8 +952,8 @@ void type_record_show_hero::undo()
 {
     m_currentHero->restore_cell();
     if (giCurPlayer == m_newOwner) {
-        gpAdvManager->cursorVisible = 0;
-        gpAdvManager->bCurHeroMobile = 0;
+        gpAdvManager->cursorVisible = false;
+        gpAdvManager->bCurHeroMobile = false;
     }
     m_currentHero->playerOwner = m_prevOwner;
     m_currentHero->mapX = m_previousLocation.x;
@@ -1148,13 +1148,13 @@ MAC_ADDRESS(0x0c1900, 0xe4)
 DC_LOC(993, 20)
 void type_record_shroud::replay(bool draw)
 {
-    unsigned char changed = 0;
+    bool changed = false;
     int i = m_changes.size();
     while (i--) {
         type_shroud_change change = m_changes[i];
         if ((giCurWatchPlayerBit & change.new_value)
             != (giCurWatchPlayerBit & change.old_value)) {
-            changed = 1;
+            changed = true;
         }
         *GetMapExtraPtr(change.x, change.y, change.z) = change.new_value;
     }
@@ -1453,7 +1453,7 @@ void game::play_recorded_events()
     gpAdvManager->UpdateScreen(0, 0);
 
     size = recorded_events.size();
-    unsigned char cancelled = 0;
+    bool cancelled = false;
     message msg;
     long old_speed = gConfig.walkSpeed[0];
     unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
@@ -1473,7 +1473,7 @@ void game::play_recorded_events()
                 || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                 || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
                 || msg.id == MESSAGE_WIDGET)
-                cancelled = 1;
+                cancelled = true;
             else
                 Process1WindowsMessage();
         }

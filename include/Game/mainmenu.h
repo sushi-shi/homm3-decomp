@@ -44,7 +44,7 @@ public:
 
     friend int MainMenuHandler(message& msg);
 
-    unsigned char bShowCDMessage;
+    bool bShowCDMessage;
 
 private:
     widget* RolloverWidget;

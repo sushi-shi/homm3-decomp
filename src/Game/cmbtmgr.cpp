@@ -475,7 +475,7 @@ combatManager::combatManager()
     LimitToExtent = 0;
     ComputeExtentOnly = 0;
     m_selectorArmy = NULL;
-    highlighterOn = 0;
+    highlighterOn = false;
     combatCommand = 0;
     fortificationLevel = eFortificationNone;
     bCombatShowIt = 0;
@@ -848,7 +848,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
         numArmies[side] = 0;
         hero* combatHero = Heroes[side];
         armyGroup* group = ArmyGroups[side];
-        const unsigned char grouped =
+        const bool grouped =
             combatHero && (combatHero->formation & 1) && IsHuman[side];
         const int layout = group->GetNumArmies() - 1;
         int placed = 0;
@@ -978,7 +978,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
     EventCell = gpAdvManager->GetCell(point);
-    auto_retreat_on = 1;
+    auto_retreat_on = true;
     if (leftHero)
         iPlayer[0] = leftHero->playerOwner;
     else
@@ -1006,8 +1006,8 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     if (rightTown) {
         if (rightTown->HasBuilding(CASTLE_FORT_ID, false)) {
             fortificationLevel = eFortificationFort;
-            moatIsWide = 0;
-            bMoatOn = 0;
+            moatIsWide = false;
+            bMoatOn = false;
         } else if (rightTown->HasBuilding(CASTLE_CITADEL_ID, false)) {
             fortificationLevel = eFortificationCitadel;
             bMoatOn = rightTown->townType != TOWN_TOWER
@@ -1022,15 +1022,15 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
             moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else {
             fortificationLevel = eFortificationNone;
-            moatIsWide = 0;
-            bMoatOn = 0;
+            moatIsWide = false;
+            bMoatOn = false;
         }
         iDoorStatus = DOOR_UP;
         combatTown = rightTown;
     } else {
         fortificationLevel = eFortificationNone;
-        moatIsWide = 0;
-        bMoatOn = 0;
+        moatIsWide = false;
+        bMoatOn = false;
         combatTown = NULL;
     }
     DetermineCombatTerrain();
@@ -1065,12 +1065,12 @@ MAC_ADDRESS(0x06f3e8, 0x484)  // anchor-callee
 DC_LOC(1348, 142)
 void combatManager::InitNonVisualVars()
 {
-    DebugNoSpellLimit = 0;
-    DebugShowHiddenObjects = 0;
-    DebugShowBlockedHexes = 0;
+    DebugNoSpellLimit = false;
+    DebugShowHiddenObjects = false;
+    DebugShowBlockedHexes = false;
     autoCombatOn = 0;
     bBattleOver = 0;
-    any_action_taken = 0;
+    any_action_taken = false;
     CastleAttackDone = 0;
 
     if (Heroes[1]) {
@@ -1291,8 +1291,8 @@ DC_LOC(1688, 91)
 void combatManager::DetermineCombatTerrain()
 {
     m_magicTerrain = -1;
-    OnBoats = 0;
-    OnAntiMagicGarrison = 0;
+    OnBoats = false;
+    OnAntiMagicGarrison = false;
 
     int terrain;
     if (combatTown) {
@@ -1304,7 +1304,7 @@ void combatManager::DetermineCombatTerrain()
             || (EventCell->get_map_object() == DERELICT_SHIP
                 && EventCell->is_trigger)) {
         terrain = eTerrainWater;
-        OnBoats = 1;
+        OnBoats = true;
     } else if (map_point.z > 0) {
         terrain = eTerrainSubterranean;
     } else if (EventCell->get_map_object() == MINE
@@ -1556,12 +1556,12 @@ int combatManager::CheckApplyBadMorale(int group, int index)
 
 VA(0x00464d40, 0x20D)
 MAC_ADDRESS(0x0707b0, 0x208)
-unsigned char combatManager::applyAzureDragonFear(army* selected)
+bool combatManager::applyAzureDragonFear(army* selected)
 {
     if (selected->Is(creatureNoMorale))
-        return 0;
+        return false;
     if (selected->armyType == eCreatureAzureDragon)
-        return 0;
+        return false;
 
     int actualSide = selected->get_controlling_side();
     int opposingSide = 1 - actualSide;
@@ -1573,9 +1573,9 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
             azureDragons += stack->numTroops;
     }
     if (!azureDragons)
-        return 0;
+        return false;
     if (rand() % 10 > 0)
-        return 0;
+        return false;
 
     selected->sMonInfo.attributes |= creatureDone;
     if (!IsQuickCombat()) {
@@ -1589,7 +1589,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
         SpellEffect(15, selected, 100, true);
         WaitEndSample(sample, -1);
     }
-    return 1;
+    return true;
 }
 
 VA(0x00464f50, 0x123)
@@ -1820,7 +1820,7 @@ bool combatManager::CombatIsOver() const
             return true;
         if (SideRetreated[side])
             return true;
-        unsigned char hasArmy = 0;
+        bool hasArmy = false;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             const army& currentArmy = Armies[side][slot];
             if (currentArmy.armyType == eCreatureNone)
@@ -1829,7 +1829,7 @@ bool combatManager::CombatIsOver() const
                 continue;
             if (currentArmy.Is(creatureSiegeWeapon))
                 continue;
-            hasArmy = 1;
+            hasArmy = true;
             break;
         }
         if (!hasArmy)
@@ -2133,7 +2133,7 @@ void combatManager::ResetHitByCreature()
 {
     for (int side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
-            Armies[side][slot].hitByCreature = 0;
+            Armies[side][slot].hitByCreature = false;
     }
 }
 
@@ -2159,7 +2159,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
             continue;
         const bool baseRowIsOdd = RowIsOdd(row);
-        unsigned char overlap = 0;
+        bool overlap = false;
         for (int i = 0; i < shape->numSquares; i++) {
             int cellIndex = shape->sOffsets[i] + hex;
             if (baseRowIsOdd && !RowIsOdd(GridY(cellIndex)))
@@ -2167,7 +2167,7 @@ bool combatManager::place_obstacle(int obstacle_id)
             int cellColumn = GridX(cellIndex);
             if (cellColumn <= 2 || cellColumn >= 14
                     || (cell[cellIndex].attributes & hexcell::IS_OBSTACLIZED)) {
-                overlap = 1;
+                overlap = true;
                 break;
             }
         }
@@ -3220,9 +3220,9 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 if (stack.currFrameType == cs_range_ur
                     || stack.currFrameType == cs_range_r
                     || stack.currFrameType == cs_range_dr)
-                    stack.bShowRangeFrames = 1;
+                    stack.bShowRangeFrames = true;
                 else
-                    stack.bShowRangeFrames = 0;
+                    stack.bShowRangeFrames = false;
                 stack.iNextFrameType = -1;
                 if (stack.bSomeUnitsDamaged || stack.bShowAttackFrames) {
                     if (stack.bShowAttackFrames)
@@ -3244,12 +3244,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             }
         }
 
-        unsigned char showSomePowEffect = 0;
+        bool showSomePowEffect = false;
         if (spellEffect != eSpellEffectNone) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     if (Armies[side][slot].bShowPowEffect) {
-                        showSomePowEffect = 1;
+                        showSomePowEffect = true;
                         break;
                     }
                 }
@@ -3257,7 +3257,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         }
         if (showSomePowEffect) {
             if (!LoadSpellEffect(spellEffect))
-                showSomePowEffect = 0;
+                showSomePowEffect = false;
         }
 
         int numFrames = 0;
@@ -3407,7 +3407,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     }
 
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
-    bSomeCreaturesVanish = 0;
+    bSomeCreaturesVanish = false;
     for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
@@ -3425,10 +3425,10 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
-            stack.bShowPowEffect = 0;
-            stack.bSomeUnitsDamaged = 0;
+            stack.bShowPowEffect = false;
+            stack.bSomeUnitsDamaged = false;
             stack.iDrawPriority = DP_NORMAL;
-            stack.bShowAttackFrames = 0;
+            stack.bShowAttackFrames = false;
             stack.numTroopsToShowOverride = -1;
         }
     }
@@ -3728,8 +3728,8 @@ bool combatManager::IsInMoat(int hex, int* index)
 
 VA(0x00469e50, 0xC1)
 MAC_ADDRESS(0x076598, 0x144)
-unsigned char combatManager::applyMoatDamage(
-    int hex, army* stack, unsigned char playSound)
+bool combatManager::applyMoatDamage(
+    int hex, army* stack, bool playSound)
 {
     if (gpGame->m_gameVersion >= 2 && stack->numTroops && IsInMoat(hex, NULL)) {
         if (playSound)
@@ -3744,10 +3744,10 @@ unsigned char combatManager::applyMoatDamage(
             if (stack->numTroops > 0 && playSound)
                 stack->play_sample(army::WALK_SAMPLE);
             checkRebirth();
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 VA(0x00469f20, 0xBA)

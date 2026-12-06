@@ -130,7 +130,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             if (window != hwndApp)
                 break;
             if (gpMouseManager) {
-                unsigned char minimized = HIWORD(messageParam) != 0;
+                bool minimized = HIWORD(messageParam) != 0;
                 if ((IsIconic(hwndApp) != 0) != minimized)
                     gpMouseManager->Reset();
             }
@@ -193,23 +193,23 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             gbForegroundApp = active;
             if (active) {
                 if (g_appDeactivated) {
-                    g_musicWasPlaying = 0;
+                    g_musicWasPlaying = false;
                     gpSoundManager->ResumeStream();
                     gpSoundManager->resumeSamples();
                     if (!gbRemoteOn)
                         VideoResume();
                     gpMouseManager->ShowSystemCursor(false);
-                    g_appDeactivated = 0;
+                    g_appDeactivated = false;
                 }
             } else {
                 if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
-                    g_musicWasPlaying = 1;
+                    g_musicWasPlaying = true;
                 gpSoundManager->pauseSamples();
                 if (!gbRemoteOn)
                     VideoPause();
                 if (!g_appDeactivated)
                     gpMouseManager->ShowSystemCursor(true);
-                g_appDeactivated = 1;
+                g_appDeactivated = true;
             }
             return 0;
         }
@@ -493,10 +493,10 @@ DATA(0x00699608)
 bool bInShutDown;
 
 DATA(0x00699609)
-unsigned char g_appDeactivated;
+bool g_appDeactivated;
 
 DATA(0x00699614)
-unsigned char g_musicWasPlaying;
+bool g_musicWasPlaying;
 
 // Values read from the retail image (.data 0x67f930, stride 8): a
 // zero sentinel row - the scan's scanPosition=0 default - then the

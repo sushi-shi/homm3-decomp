@@ -321,9 +321,9 @@ int textEntryWidget::Main(message& msg)
     if (m_sleepCount > 0)
         return 0;
 
-    unsigned char disabled = 0;
+    bool disabled = false;
     if (status & WIDGET_DISABLED)
-        disabled = 1;
+        disabled = true;
 
     switch (msg.id) {
         case MESSAGE_KEY_DOWN:

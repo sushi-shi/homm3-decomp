@@ -60,12 +60,12 @@ DC_LOC(102, 20)
 void DPSD(int iDPErr, char* cFile, int iLine)
 {
     DATA(0x0069d814)
-    static unsigned char __inside__;
+    static bool __inside__;
 
     if (__inside__)
         return;
 
-    __inside__ = 1;
+    __inside__ = true;
     char cTemp[200];
     if (!pDPlay)
         strcpy(cTemp,
@@ -82,7 +82,7 @@ void DPSD(int iDPErr, char* cFile, int iLine)
                          "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d"),
             cTemp, cFile, iLine);
     ShutDown(gText);
-    __inside__ = 0;
+    __inside__ = false;
 }
 
 VA(0x005522d0, 0x1E)
@@ -587,14 +587,14 @@ CChatManager::CChatManager(int maxChatLines)
 {
     currMsg = 0;
     pauseTime = 0;
-    changed = 1;
+    changed = true;
     lastWidget = NULL;
     maxLines = maxChatLines;
     widgetText = NULL;
     msgArray = NULL;
     position = -1;
-    chatKilled = 0;
-    isSysMsg = 0;
+    chatKilled = false;
+    isSysMsg = false;
     m_chatMemSample = NULL;
     g_chatSample = NULL;
     g_playerDropSample = NULL;
@@ -675,7 +675,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     ++msgCount;
     if (atNewestMessage)
         position = msgCount - 1;
-    changed = 1;
+    changed = true;
 
     if (!isSysMsg) {
         playChatSample(NULL);
@@ -697,15 +697,15 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
     va_start(args, cChatMsg);
     vsprintf(chatText, cChatMsg, args);
 
-    unsigned char canDisplay = 1;
+    bool canDisplay = true;
     if (gpAdvManager
         && gpAdvManager->status == baseManager::STATUS_SUSPENDED)
-        canDisplay = 0;
+        canDisplay = false;
 
     if (pDPlay) {
         CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
         if (handler && handler->IsInPopup())
-            canDisplay = 0;
+            canDisplay = false;
     }
 
     // DC line 918 calls CTurnDuration::IsClose.
@@ -715,9 +715,9 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
             DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
             (*GameText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
             chatText);
-        isSysMsg = 1;
+        isSysMsg = true;
         AddChat(finalText);
-        isSysMsg = 0;
+        isSysMsg = false;
     }
 
     playChatSample(g_turnDurSample);
@@ -740,9 +740,9 @@ void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
         GameText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
         chatText);
 
-    isSysMsg = 1;
+    isSysMsg = true;
     AddChat(finalText);
-    isSysMsg = 0;
+    isSysMsg = false;
     playChatSample(g_sysMsgSample);
 }
 
@@ -763,10 +763,10 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
         GameText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
         chatText);
 
-    isSysMsg = 1;
+    isSysMsg = true;
     AddChat(finalText);
     playChatSample(g_playerDropSample);
-    isSysMsg = 0;
+    isSysMsg = false;
 }
 
 VA(0x00553c30, 0xCA)
@@ -786,10 +786,10 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
         GameText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
         chatText);
 
-    isSysMsg = 1;
+    isSysMsg = true;
     AddChat(finalText);
     playChatSample(g_playerEnterSample);
-    isSysMsg = 0;
+    isSysMsg = false;
 }
 
 // Mac retains one method called by all five chat formatters; Windows
@@ -826,7 +826,7 @@ void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
         lastWidget = widget;
         UpdateWidgetText(numLines, widget);
         widget->SetText(widgetText);
-        changed = 0;
+        changed = false;
     }
 }
 
@@ -868,7 +868,7 @@ MAC_ADDRESS(0x211bd8, 0x11c)
 DC_LOC(1080, 33)
 void CChatManager::KillOldChat()
 {
-    chatKilled = 0;
+    chatKilled = false;
     if (msgCount != 0) {
         GameTime::Get();
         unsigned long killTime = msgArray[currMsg].killTime;
@@ -877,8 +877,8 @@ void CChatManager::KillOldChat()
             msgArray[currMsg].killTime = 0;
             currMsg = GetNextMsgNbr(currMsg);
             --msgCount;
-            changed = 1;
-            chatKilled = 1;
+            changed = true;
+            chatKilled = true;
 
             int msgNbr = currMsg;
             int i = 0;
@@ -996,7 +996,7 @@ DC_LOC(1221, 7)
 void CChatManager::ClearChat()
 {
     msgCount = 0;
-    changed = 1;
+    changed = true;
     for (int i = 0; i < 20; i++)
         msgArray[i].killTime = 0;
 }
@@ -1029,7 +1029,7 @@ void CChatManager::SetPosition(int newPos)
     if (newPos >= msgCount)
         newPos = msgCount - 1;
     position = newPos;
-    changed = 1;
+    changed = true;
 }
 
 VA(0x005541a0, 0x5A)
@@ -1354,7 +1354,7 @@ CAnimatedDlg::CAnimatedDlg()
     m_pSprite = NULL;
     m_spriteFrame = 0;
     m_lastTick = 0;
-    m_palUpdated = 0;
+    m_palUpdated = false;
 }
 
 VA_COMPGEN(0x00554a80, 0x21, SCALAR_DELETING_DTOR, CAnimatedDlg)
@@ -1503,7 +1503,7 @@ void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
                     MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                     id, gpGame->GetLocalPlayerGamePos());
         }
-        m_palUpdated = 1;
+        m_palUpdated = true;
     }
 
     heroWindow::DrawWindow(update, iLowID, iHighIDtrue);
@@ -2039,8 +2039,8 @@ void UpdateCurrentPlayers()
             continue;
 
         gpGame->player[i].dpid = 0;
-        gpGame->player[i].isHuman = 0;
-        gpGame->player[i].isLocal = 0;
+        gpGame->player[i].isHuman = false;
+        gpGame->player[i].isLocal = false;
         strcpy(gpGame->player[i].cName,
                GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
@@ -2274,7 +2274,7 @@ DC_LOC(2479, 4)
 CLevelPickWaitDlg::CLevelPickWaitDlg()
 {
     m_fromWho = -1;
-    m_playerDropped = 0;
+    m_playerDropped = false;
 }
 
 VA(0x00556ba0, 0x72)
@@ -2347,7 +2347,7 @@ int CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
     int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     if (gamePos == m_fromWho) {
-        m_playerDropped = 1;
+        m_playerDropped = true;
         HandlePlayerDrop(pNetMsg->m_dpidFrom);
         return ExitDialog(msg);
     }
@@ -2389,7 +2389,7 @@ DC_LOC(2592, 4)
 CWaitForRemoteBattleDlg::CWaitForRemoteBattleDlg()
 {
     m_playerPos = 0;
-    m_combatInitMsgReceived = 0;
+    m_combatInitMsgReceived = false;
 }
 
 // E:\gamedcs\remote.cpp:2595 - the generated deleting wrapper; the ordinary
@@ -2442,7 +2442,7 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
 
             case RS_COMBAT_INIT:
                 m_combatInitMsg.readMessage(netMsg);
-                m_combatInitMsgReceived = 1;
+                m_combatInitMsgReceived = true;
                 return ExitDialog(msg);
 
             case RS_CHAT_MSG:
@@ -2530,7 +2530,7 @@ CGameTransferSmack::CGameTransferSmack()
     m_x = 0;
     m_y = 0;
     m_lastFrame = -1;
-    m_started = 0;
+    m_started = false;
     m_saveScreen = NULL;
     m_sending = false;
     m_drawText = true;
@@ -2566,7 +2566,7 @@ MAC_ADDRESS(0x21510c, 0x4c)
 DC_LOC(2741, 4)
 void CGameTransferSmack::Start()
 {
-    m_started = 1;
+    m_started = true;
     openSmackerVideo(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
                      false);
 }
@@ -2622,7 +2622,7 @@ void CGameTransferSmack::Stop()
 {
     if (m_started) {
         SmackManager::CloseSmacker();
-        m_started = 0;
+        m_started = false;
     }
 }
 

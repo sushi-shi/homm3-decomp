@@ -595,13 +595,13 @@ DC_LOC(1313, 160)
 static void DDSD(int iDDErr, char* cFile, int iLine)
 {
     // The re-entry latch: Dreamcast's local static.
-    DATA(0x006aacd4) static unsigned char __inside__;
+    DATA(0x006aacd4) static bool __inside__;
     char cTemp[200];
 
     if (__inside__)
         return;
 
-    __inside__ = 1;
+    __inside__ = true;
     if (lpDD)
         lpDD->RestoreDisplayMode();
 
@@ -1136,7 +1136,7 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
               cFile,
               iLine);
     ShutDown(gText);
-    __inside__ = 0;
+    __inside__ = false;
 }
 
 VA(0x006013a0, 0xC0)

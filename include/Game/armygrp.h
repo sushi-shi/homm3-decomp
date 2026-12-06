@@ -673,7 +673,7 @@ public:
     int GetArmyMorale(int index, const class hero* ownerHero,
                       const class town* ownerTown, int mode,
                       unsigned char groupAlignments,
-                      unsigned char applyLimits) const;
+                      bool applyLimits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
                     const class town* ownerTown, int mode,
                     bool applyLimits) const;

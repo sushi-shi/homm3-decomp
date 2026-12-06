@@ -252,7 +252,7 @@ public:
 protected:
     char* RollOver;
     char* RightClick;
-    unsigned char freeText;
+    bool freeText;
 
 public:
     int m_sleepCount;

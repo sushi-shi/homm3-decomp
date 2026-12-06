@@ -236,14 +236,14 @@ private:
     bool valid_move_adjacent(const army* current_army, int hex);
     bool valid_move_adjacent(const army* current_army, const army& enemy);
     unsigned int maxQueueCount;
-    unsigned char pay_transition_costs;
+    bool pay_transition_costs;
     long this_turns_movement;
     long land_movement;
     long sea_movement;
-    unsigned char can_summon_boat;
-    unsigned char can_cast_teleport;
-    unsigned char can_cast_flight;
-    unsigned char can_cast_water_walk;
+    bool can_summon_boat;
+    bool can_cast_teleport;
+    bool can_cast_flight;
+    bool can_cast_water_walk;
     TSkillMastery water_walk_level;
     TSkillMastery flight_level;
     bool limit_reached;
@@ -377,10 +377,10 @@ bool check_adjacent_monster(const hero* current_hero,
 int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
-                    TTerrainType native_terrain, unsigned char hasNomad);
+                    TTerrainType native_terrain, bool hasNomad);
 int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
-                       TSkillMastery water_walking, unsigned char hasNomad);
+                       TSkillMastery water_walking, bool hasNomad);
 int GetTerrainCost(hero* current_hero, type_point start, int direction,
                    int move_left);
 

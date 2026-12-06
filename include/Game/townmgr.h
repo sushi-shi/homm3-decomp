@@ -667,7 +667,7 @@ public:
     // +0x60. The Dreamcast fieldlist names it `use8` at its own 92,
     // four bytes below SpriteWidget's 100 and forty-four below
     // castleType's 132 - exactly this row's 0x60/0x68/0x88.
-    unsigned char use8;
+    bool use8;
     // +0x64, DC `CastleBank` (its own 96, the same uniform four below
     // ours). TYPED by ::Recruit, which calls
     // ?Update@TResourceDisplay@@QAEXEE@Z through it to refresh the fort
@@ -944,7 +944,7 @@ private:
     void DoSkeletonTransformer();
     void DoHall();
     void select_army(strip* whichStrip, long i, bool join_dialog);
-    void showBuildingInfo(int buildingId, unsigned char rightClick);
+    void showBuildingInfo(int buildingId, bool rightClick);
 
 public:
     // Retail 0x5d2da0, retail-only - the Dreamcast townmgr roster runs

@@ -165,18 +165,18 @@ DC_LOC(135, 165)
 static int MainMenuHandler(message& msg)
 {
     DATA(0x0067fa60) static int lastIMHoverID = -1;
-    unsigned char done = 0;
-    unsigned char updatePlease = 0;
-    DATA(0x0067fa64) static unsigned char check_disk_space = 1;
+    bool done = false;
+    bool updatePlease = false;
+    DATA(0x0067fa64) static bool check_disk_space = true;
 
     if (check_disk_space) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
             NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            done = 1;
+            done = true;
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
         }
-        check_disk_space = 0;
+        check_disk_space = false;
     }
 
     if (mainMenu->bShowCDMessage && !done) {
@@ -207,7 +207,7 @@ static int MainMenuHandler(message& msg)
 #endif
         }
         bShowedMessage = true;
-        mainMenu->bShowCDMessage = 0;
+        mainMenu->bShowCDMessage = false;
     }
 
     PollSound();
@@ -245,12 +245,12 @@ static int MainMenuHandler(message& msg)
                                  -1, 0, -1, 0);
                     VideoResume();
                     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
-                        done = 0;
+                        done = false;
                         break;
                     }
                 }
             }
-            done = 1;
+            done = true;
             gpWindowManager->dialogReturn = msg.codeY;
             break;
         }
@@ -258,7 +258,7 @@ static int MainMenuHandler(message& msg)
         int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
         const int& hoverRef = hoverID;
         if (hoverRef != lastIMHoverID) {
-            updatePlease = 1;
+            updatePlease = true;
             lastIMHoverID = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;
                  id <= TMainMenu::QUIT_ID; ++id) {
@@ -285,7 +285,7 @@ static int MainMenuHandler(message& msg)
         if (g_lobbyLaunched) {
             if (GameTime::ElapsedSince(g_lobbyLaunchTime) > 10000) {
                 gpWindowManager->dialogReturn = TMainMenu::NEW_GAME_ID;
-                done = 1;
+                done = true;
             }
         }
     }

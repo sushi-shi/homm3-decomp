@@ -455,10 +455,10 @@ bool searchArray::enter_trigger(const hero* current_hero,
 DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
 DC_LOC(494, 20)
-static unsigned char check_summon_boat(const hero* current_hero)
+static bool check_summon_boat(const hero* current_hero)
 {
     if (!current_hero->can_summon_boat())
-        return 0;
+        return false;
 
     type_point point = current_hero->get_location();
     type_point newPoint;
@@ -473,9 +473,9 @@ static unsigned char check_summon_boat(const hero* current_hero)
         if (newPoint.is_valid()
             && gpGame->get_cell(newPoint)->type == BOAT
             && gpGame->get_cell(newPoint)->is_trigger)
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
 }
 
 // DC search.cpp:535 proves the pathCell reference. getManaCost/getPlayer/
@@ -585,11 +585,11 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     current_hero->restore_cell();
 
     limit_reached = false;
-    pay_transition_costs = 0;
-    can_summon_boat = 0;
-    can_cast_teleport = 0;
-    can_cast_flight = 0;
-    can_cast_water_walk = 0;
+    pay_transition_costs = false;
+    can_summon_boat = false;
+    can_cast_teleport = false;
+    can_cast_flight = false;
+    can_cast_water_walk = false;
     land_movement = current_hero->GetMobility(false);
     sea_movement = current_hero->GetMobility(true);
     flight_level = current_hero->flightLevel;
@@ -605,18 +605,18 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         water_walk_level > eMasteryInvalid && !is_boat;
 
     if (search_type >= const_AI_search) {
-        pay_transition_costs = 1;
+        pay_transition_costs = true;
         if (search_type == const_AI_search) {
             const int manaReserve = 20;
             if (current_hero->SpellIsAvailable(eSpellDimensionDoor)
                 && current_hero->GetManaCost(eSpellDimensionDoor) + manaReserve
                        <= current_hero->mana)
-                can_cast_teleport = 1;
+                can_cast_teleport = true;
 
             can_summon_boat = check_summon_boat(current_hero);
 
             if (current_hero->IsWieldingArtifact(eArtifactAngelWings)) {
-                can_cast_flight = 1;
+                can_cast_flight = true;
             } else {
                 can_cast_flight =
                     current_hero->SpellIsAvailable(eSpellFly)
@@ -626,7 +626,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             }
 
             if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation)) {
-                can_cast_water_walk = 1;
+                can_cast_water_walk = true;
             } else {
                 can_cast_water_walk =
                     current_hero->SpellIsAvailable(eSpellWaterWalk)

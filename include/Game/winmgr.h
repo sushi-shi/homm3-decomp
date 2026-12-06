@@ -80,7 +80,7 @@ public:
     static const SLimitData ScreenLimits;
     static const SLimitData NullLimits;
     int colorCyclingOn;
-    unsigned char isWaitingForFadeIn;
+    bool isWaitingForFadeIn;
 
 private:
     // +0x4c: the manager's SECOND owned bitmap. Byte-proven by Close
@@ -93,7 +93,7 @@ private:
     Bitmap16Bit* bmpFizzleSource;
 
 public:
-    void sleepAllWindows(unsigned char sleep);
+    void sleepAllWindows(bool sleep);
     // DC winmgr.cpp:844 and :856.
     // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
     // that translates its combat viewport. Complete has one 800x600 client

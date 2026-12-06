@@ -60,9 +60,9 @@ int border::Main(message& msg)
         if (msg.id == MESSAGE_WIDGET)
             return widget::Main(msg);
     } else {
-        unsigned char isDisabled = 0;
+        bool isDisabled = false;
         if (status & WIDGET_DISABLED)
-            isDisabled = 1;
+            isDisabled = true;
 
         switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -173,7 +173,7 @@ coloredBorderFrame::coloredBorderFrame(int x, int y, int w, int h, int id,
 {
     initialize(x, y, w, h, id, style);
     color = color_;
-    colorize = 0;
+    colorize = false;
 }
 
 VA_COMPGEN(0x004501a0, 0x21, SCALAR_DELETING_DTOR, coloredBorderFrame)

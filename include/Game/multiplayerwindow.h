@@ -94,8 +94,8 @@ SIZE(CHeroSessions, 0x14);
 class TMultiPlayerWindow : public CHeroWindowEx {
 public:
     CSprite* GameState;  // +0x50
-    unsigned char inSessionList;  // +0x54
-    unsigned char showSplash;  // +0x55
+    bool inSessionList;  // +0x54
+    bool showSplash;  // +0x55
     int currentGame;  // +0x58
     int currentIndex;  // +0x5c
     CHeroSessions* pSessions;  // +0x60
@@ -103,7 +103,7 @@ public:
     unsigned long sessionRefreshTimeout;  // +0x68
     char localIPAddress[80];  // +0x6c
     textEntryWidget* playerName;  // +0xbc
-    unsigned char hostJoinScreen;  // +0xc0
+    bool hostJoinScreen;  // +0xc0
     bitmapBorder* splash;  // +0xc4
 
     TMultiPlayerWindow();

@@ -430,7 +430,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     height = 490;
     type = DROP_SHADOW;
     g_multiPlayerWindow = this;
-    hostJoinScreen = 0;
+    hostJoinScreen = false;
 
     Widgets.reserve(NWIDGETS);
 
@@ -510,7 +510,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     localIPAddress[0] = 0;
     sessionRefreshTimeout = 0;
     GameState = ResourceManager::GetSprite("muGstat.def");
-    inSessionList = 0;
+    inSessionList = false;
     currentIndex = 0;
     currentGame = 0;
 
@@ -583,8 +583,8 @@ DC_ADDRESS(0x100498, 0x84)
 DC_LOC(1025, 21)
 void TMultiPlayerWindow::GoSessionList()
 {
-    inSessionList = 1;
-    showSplash = 0;
+    inSessionList = true;
+    showSplash = false;
     splash->hide();
     if (hotSeat)
         hotSeat->hide();
@@ -607,10 +607,10 @@ MAC_ADDRESS(0x21ac0c, 0xd8)
 DC_LOC(1049, 31)
 void TMultiPlayerWindow::GoMainMenu()
 {
-    inSessionList = 0;
-    showSplash = 1;
+    inSessionList = false;
+    showSplash = true;
     sessTimer = 0;
-    hostJoinScreen = 0;
+    hostJoinScreen = false;
     splash->show();
     if (hotSeat)
         hotSeat->show();
@@ -650,7 +650,7 @@ void TMultiPlayerWindow::Update()
     bool haveName = false;
 
     const char* pn = playerName->GetText();
-    unsigned char anySelected = 0;
+    bool anySelected = false;
     if (pn && strlen(pn))
         haveName = true;
 
@@ -668,7 +668,7 @@ void TMultiPlayerWindow::Update()
                 int isSelected = currentGame == row + currentIndex;
                 if (status != CHeroSessions::closed) {
                     if (isSelected)
-                        anySelected = 1;
+                        anySelected = true;
                     shown++;
                 }
 
@@ -825,7 +825,7 @@ DC_LOC(2025, 15)
 inline bool TMultiPlayerWindow::OnModem()
 {
     iMPNetProtocol = MP_MODEM;
-    hostJoinScreen = 1;
+    hostJoinScreen = true;
     splash->show();
     if (host)
         host->show();
@@ -1072,7 +1072,7 @@ DC_LOC(2043, 15)
 inline bool TMultiPlayerWindow::OnDirect()
 {
     iMPNetProtocol = MP_SERIAL;
-    hostJoinScreen = 1;
+    hostJoinScreen = true;
     splash->show();
     if (host)
         host->show();
@@ -1348,7 +1348,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
     pSessions->Destroy();
     ShowCursor(1);
     for (int retry = 0; retry < 2; ++retry) {
-        unsigned char enumFailed = !pDPlay->EnumSessions(
+        bool enumFailed = !pDPlay->EnumSessions(
             pSessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (pDPlay->GetLastError() == DPERR_USERCANCEL)

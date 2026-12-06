@@ -163,7 +163,7 @@ int CCombatChatEdit::OnKeyPress(message* msg)
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
         g_combatWindow->OnChatActivate(true);
-        activated = 1;
+        activated = true;
         SetFocus(true);
         parentWindow->SetFocus(id);
         Draw();
@@ -185,7 +185,7 @@ void CCombatChatEdit::SendChat(const char* sChat, int toWho)
         CheckCombatCheatCode(chatString);
     }
 
-    activated = 0;
+    activated = false;
     ::SendChat(chatString.c_str(), toWho);
     parentWindow->SetFocus(-1);
     SetFocus(false);
@@ -199,7 +199,7 @@ MAC_ADDRESS(0x081634, 0x78)
 DC_LOC(193, 11)
 int CCombatChatEdit::OnEscape(message msg)
 {
-    activated = 0;
+    activated = false;
     parentWindow->SetFocus(-1);
     SetFocus(false);
     Draw();

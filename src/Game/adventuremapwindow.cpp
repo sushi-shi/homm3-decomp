@@ -62,7 +62,7 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
         area.bottom = WINDOW_SCREEN_HEIGHT;
         try {
             TImmMouseEffect* effect =
-                new TImmMouseEffect(&area, 10000, 16, 10000, 1, 0);
+                new TImmMouseEffect(&area, 10000, 16, 10000, true, false);
             m_immersion = effect;
             effect->start();
         }
@@ -1116,11 +1116,11 @@ MAC_ADDRESS(0x0038c4, 0x80)
 DC_LOC(1153, 2)  // DC stub
 void TAdventureMapWindow::UpdateSleepButton(const hero* thisHero)
 {
-    unsigned char enabled = 0;
+    bool enabled = false;
     if (thisHero)
-        enabled = 1;
+        enabled = true;
     if (!gpCurPlayer->IsLocalHuman())
-        enabled = 0;
+        enabled = false;
 
     BroadcastMessage(MESSAGE_WIDGET,
         enabled ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS,
@@ -1133,11 +1133,11 @@ MAC_ADDRESS(0x003944, 0x94)
 DC_LOC(1171, 16)
 void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 {
-    unsigned char enabled = 0;
+    bool enabled = false;
     if (gpCurPlayer->IsLocalHuman() && this_hero) {
         if (this_hero->playerOwner < 0)
             return;
-        enabled = 1;
+        enabled = true;
     }
 
     BroadcastMessage(MESSAGE_WIDGET,

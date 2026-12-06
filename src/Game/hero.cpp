@@ -1790,9 +1790,9 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     if (player->currHero == id) {
         player->currHero = -1;
         if (giCurPlayer == playerOwner)
-            gpAdvManager->cursorVisible = 0;
+            gpAdvManager->cursorVisible = false;
         if (oldOwner == giCurPlayer)
-            gpAdvManager->bCurHeroMobile = 0;
+            gpAdvManager->bCurHeroMobile = false;
     }
     gpAdvManager->advWindow->UpdateHeroLocators(0, true, true);
     gpGame->heroAllocInfo[id] = -1;
@@ -2814,7 +2814,7 @@ void hero::rotate_backpack_right()
 // proxy/set boundary; GiveArtifact changes from 95.9069% to 95.3968%.
 VA(0x004dbe80, 0xA4)
 MAC_ADDRESS(0x0f83ec, 0xc8)
-unsigned char hero::hasCombinationArtifactComponents(int combination)
+bool hero::hasCombinationArtifactComponents(int combination)
 {
     std::bitset<kNumArtifacts> missingComponents =
         g_combinationArtifacts[combination].m_components;
@@ -4786,10 +4786,10 @@ void hero::TransferArtifacts(hero* src)
 // and eligible-slot nesting are byte-flat.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
-unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
+bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 {
     if (gpGame->getGameVersion() < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
-        return 0;
+        return false;
 
     long remaining = 1;
     if (slot == -1) {
@@ -4880,8 +4880,8 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
         ++slot;
     } while (--remaining != 0);
     if (found)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 // The wrapper: it validates the physical slot against the artifact's
@@ -4894,18 +4894,18 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 // The slot's record is bound once, at entry, ahead of the placement gate.
 VA(0x004e2840, 0x1B5)
 MAC_ADDRESS(0x1034d8, 0x124)  // retail-only, hero member, ret 8
-unsigned char hero::canReplaceArtifactInSlot(long artifact, long slot)
+bool hero::canReplaceArtifactInSlot(long artifact, long slot)
 {
     const type_artifact& current = get_artifact(TArtifactSlot(slot));
     if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
-        return 0;
+        return false;
 
     if (current.type == eArtifactNone)
         return canEquipArtifactInEmptySlot(artifact, slot);
 
     type_artifact displaced = current;
     remove_artifact(slot);
-    unsigned char accepted;
+    bool accepted;
     try {
         accepted = canEquipArtifactInEmptySlot(artifact, slot);
     } catch (...) {

@@ -339,7 +339,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 {
     scrollX = scrollY = 0;
     StartCursor(direction);
-    bHeroMoving = 1;
+    bHeroMoving = true;
 
     curr->mapX += xInc;
     curr->mapY += yInc;
@@ -389,7 +389,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
         }
     }
 
-    bHeroMoving = 0;
+    bHeroMoving = false;
     g_unnamed6968e8 = 0;
 }
 
@@ -406,9 +406,9 @@ MAC_ADDRESS(0x08f5a0, 0x1578)  // ret 0x1c + caller arg order/call set
 DC_LOC(570, 781)
 NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigger_point, int* bNoMove, bool bComputerMove, int* bFoughtBattle, bool bIsRemoteMove)
 {
-    unsigned char becameBoat = 0;
+    bool becameBoat = false;
     hero* curr;
-    unsigned char enteredBoat;
+    bool enteredBoat;
     NewmapCell* returnCell;
     int nextMoveMinCost;
     int xInc;
@@ -472,7 +472,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
     MobilizeCurrHero(0, false, true);
     if (bShowIt)
-        cursorVisible = 1;
+        cursorVisible = true;
     if (cursorDirection != direction)
         TurnTo(direction);
     curr->facing = direction;
@@ -497,8 +497,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         oldBoat->obscure_cell();
         oldBoat->facing = curr->facing;
         oldBoat->occupied = 0;
-        cursorVisible = 0;
-        becameBoat = 1;
+        cursorVisible = false;
+        becameBoat = true;
         StopCursor(true);
         CompleteDraw(false);
         UpdateScreen(0, 0);
@@ -507,7 +507,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (bShowRoute)
         *GetRouteArrayPtr(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ) = 0;
 
-    enteredBoat = 0;
+    enteredBoat = false;
     if ((!curr->IsFlying(false) || curr->get_target() == trigger_point)
         && destCell->is_trigger
         && gpAdvManager->ValidMoveWithEvent(curr, direction)) {
@@ -525,13 +525,13 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                                        1, curr->id);
                 gpGame->record_show_hero(curr, curr->playerOwner,
                                        trigger_point, true);
-                becameBoat = 1;
+                becameBoat = true;
                 if (gbRemoteOn && bIsRemoteMove) {
                     curr->restore_cell();
-                    enteredBoat = 1;
+                    enteredBoat = true;
                 } else {
                     StopCursor(true);
-                    cursorVisible = 0;
+                    cursorVisible = false;
                     FizzleCenter(0);
                 }
             }
@@ -626,7 +626,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         standEnd = true;
     }
 
-    unsigned char hasEvent = !bIsRemoteMove && destCell->HasTriggerableEvent();
+    bool hasEvent = !bIsRemoteMove && destCell->HasTriggerableEvent();
     if (!bComputerMove && hasEvent)
         standEnd = true;
     StopCursor(standEnd);

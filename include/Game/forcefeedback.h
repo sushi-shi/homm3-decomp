@@ -60,8 +60,8 @@ public:
     };
 
     t_enclosure(const RECT* rect, long wallStiffness, unsigned long wallWidth,
-                unsigned long wallSaturation, unsigned char innerWalls,
-                unsigned char outerWalls);
+                unsigned long wallSaturation, bool innerWalls,
+                bool outerWalls);
     ~t_enclosure();
 
     std::auto_ptr<CImmEnclosure> m_enclosure;
@@ -69,6 +69,6 @@ public:
 
 }  // namespace force_feedback
 
-unsigned char playImmEffect(const char* effectName, int count);  // 0x4b69f0
+bool playImmEffect(const char* effectName, int count);  // 0x4b69f0
 
 #endif  /* HOMM3_FORCEFEEDBACK_H */

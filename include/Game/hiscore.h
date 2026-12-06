@@ -26,7 +26,7 @@ struct HighScoreRec {
     int m_score;
     int m_days;
     int m_difficulty;
-    unsigned char m_cheated;
+    bool m_cheated;
 };
 
     HighScoreRec m_highScores[2][11];

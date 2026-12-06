@@ -156,7 +156,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    unsigned char closeDialog = false;
+    bool closeDialog = false;
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
