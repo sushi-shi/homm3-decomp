@@ -718,7 +718,7 @@ private:
 // user-declared ~TCell, in the class or out of it, restores it here but drops
 // it from ~TArray's copy (83.65); an in-class TRefCountingPtr::_split
 // realigns the TArray groups with retail's COMDAT order but not this;
-// ~_TWrapper() {} is flat.
+// ~_TWrapper() {} and an out-of-class ~_TPVector are flat.
 class TGameMap::TLayer::TCell {
 public:
     // A new cell is plain water (h3maped 0x4395c8 stores the word 8).
