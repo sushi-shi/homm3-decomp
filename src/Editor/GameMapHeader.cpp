@@ -243,15 +243,19 @@ void TGameMapHeader::_writeLossCondition(const TLossConditionData& data, TRawOSt
 // are read as long before their unsigned size domain (readValue<unsigned
 // int> as in the twin scores lower). The first hero ID is stored, then
 // compared as a byte through its field, as the writer tests it (the twin's
-// byte local compares its stack slot). Keep the identity reference before
-// its ID read: dropping it, or reading the name through it as the twin does,
-// scores lower. Complete each custom-hero record before its map insertion
-// (the twin's inline temporary scores lower). Residual: retail keeps the
-// identity loop's vector base across extraction and applies the index
-// afterward (h3ccmped's retail loop does the same with registers to spare).
-// Reference, pointer, iterator and field-reference spellings, int or long
-// counts and resize's default argument all compile alike; without the
-// reference the base is loaded after the read.
+// byte local compares its stack slot). Complete each custom-hero record
+// before its map insertion (the twin's inline temporary scores lower).
+// Retail loads the identity vector's base before each ID read and applies
+// the index after it (mov [edx+ecx], eax at 0x43b42e), then indexes the
+// vector again for the name: the base is taken as the first identity's
+// address and indexed. Probes: an identity reference bound before the read
+// 99.27 (the whole address is formed first); no local, begin()[i] or
+// *(begin() + i) 98.82 (the base is loaded after the read); an iterator or
+// &*begin() local indexed after the read 99.96 (retail's instructions with
+// the store's base and index exchanged); the name read through the same
+// pointer 80.99; the pointer taken once before the loop 98.66.
+// FLAGGED FOR CLEANUP (accepted for 100%): the first identity's address in
+// a pointer local, taken on each pass (2026-12-06).
 VA(0x0043b0ff, 0x5c4)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
@@ -321,8 +325,8 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             unsigned int numHeroes = readValue<long>(stream);
             slot.m_heroes.resize(numHeroes, THeroIdentity());
             for (unsigned int i = 0; i < numHeroes; i++) {
-                THeroIdentity& identity = slot.m_heroes[i];
-                identity.m_heroID = readValue<unsigned char>(stream);
+                THeroIdentity* pHeroes = &slot.m_heroes[0];
+                pHeroes[i].m_heroID = readValue<unsigned char>(stream);
                 stream >> slot.m_heroes[i].m_name;
             }
         }

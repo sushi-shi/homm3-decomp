@@ -437,3 +437,13 @@ validation and quest dialogs read their trigger cells, which keeps `rhs`
 in EBX from entry and frees both parameter homes. The flagged part is the
 declaration: initializing the point from the first town's anchor gives
 97.12% (the first returned location is not shared with the second).
+
+`TGameMapHeader::TGameMapHeader(TRawIStream&, int)` (map editor
+GameMapHeader.cpp, h3maped 99.27% -> 100%) takes `&slot.m_heroes[0]` into
+a pointer local on each pass of the hero-identity loop and indexes it for
+the ID store. Retail loads the vector's base before the read, adds the
+index after it with the base first (`mov [edx+ecx], eax` at 0x43b42e), and
+indexes the vector again for the name. No other spelling measured gives
+all three: a bound identity reference forms the whole address first
+(99.27), an iterator local gives the store with base and index exchanged
+(99.96), no local loads the base after the read (98.82).
