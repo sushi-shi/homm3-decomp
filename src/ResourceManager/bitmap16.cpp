@@ -649,21 +649,21 @@ void Bitmap16Bit::Gray(int x, int y, int w, int h)
     if (!w || !h)
         return;
 
-    const unsigned int redNorm = std::numeric_limits<int>::max() / Bitmap16Bit::red_mask;
-    const unsigned int greenNorm = std::numeric_limits<int>::max() / Bitmap16Bit::green_mask;
-    const unsigned int blueNorm = std::numeric_limits<int>::max() / Bitmap16Bit::blue_mask;
+    const unsigned int red_norm = std::numeric_limits<int>::max() / Bitmap16Bit::red_mask;
+    const unsigned int green_norm = std::numeric_limits<int>::max() / Bitmap16Bit::green_mask;
+    const unsigned int blue_norm = std::numeric_limits<int>::max() / Bitmap16Bit::blue_mask;
     unsigned short* row = GetMap(x, y);
     for (int rowIndex = 0; rowIndex < h; ++rowIndex) {
         unsigned short* pixel = row;
         for (int column = 0; column < w; ++column) {
-            unsigned int r = (*pixel & Bitmap16Bit::red_mask) * redNorm;
-            unsigned int g = (*pixel & Bitmap16Bit::green_mask) * greenNorm;
-            unsigned int b = (*pixel & Bitmap16Bit::blue_mask) * blueNorm;
+            unsigned int r = (*pixel & Bitmap16Bit::red_mask) * red_norm;
+            unsigned int g = (*pixel & Bitmap16Bit::green_mask) * green_norm;
+            unsigned int b = (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
             unsigned int gray = (r > g ? r : g) > b ? (r > g ? r : g) : b;
             *pixel = static_cast<unsigned short>(
-                ((gray / redNorm) & Bitmap16Bit::red_mask) |
-                ((gray / greenNorm) & Bitmap16Bit::green_mask) |
-                ((gray / blueNorm) & Bitmap16Bit::blue_mask));
+                ((gray / red_norm) & Bitmap16Bit::red_mask) |
+                ((gray / green_norm) & Bitmap16Bit::green_mask) |
+                ((gray / blue_norm) & Bitmap16Bit::blue_mask));
             ++pixel;
         }
         row = reinterpret_cast<unsigned short*>(

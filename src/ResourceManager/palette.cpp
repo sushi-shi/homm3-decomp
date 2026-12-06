@@ -293,13 +293,13 @@ DC_ADDRESS(0x10ab44, 0x416)
 DC_LOC(315, 41)
 void TPalette16::Colorize(float hue, float saturation)
 {
-    const unsigned int redNorm = std::numeric_limits<int>::max() / red_mask;
-    const unsigned int greenNorm = std::numeric_limits<int>::max() / green_mask;
-    const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
+    const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
+    const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
+    const unsigned int blue_norm = std::numeric_limits<int>::max() / blue_mask;
     for (int i = 10; i < 256; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * redNorm;
-        unsigned int g = (Palette[i] & green_mask) * greenNorm;
-        unsigned int b = (Palette[i] & blue_mask) * blueNorm;
+        unsigned int r = (Palette[i] & red_mask) * red_norm;
+        unsigned int g = (Palette[i] & green_mask) * green_norm;
+        unsigned int b = (Palette[i] & blue_mask) * blue_norm;
         const float value = static_cast<float>((r > g ? r : g) > b ? (r > g ? r : g) : b);
         const float f = static_cast<float>(fmod(hue * 6.0f, 1.0));
         const float p = value * (1.0f - saturation);
@@ -314,9 +314,9 @@ void TPalette16::Colorize(float hue, float saturation)
         case HSV_MAGENTA_SECTOR: r = ftol(value); g = ftol(p); b = ftol(q); break;
         }
         Palette[i] = static_cast<unsigned short>(
-            ((r / redNorm) & red_mask) |
-            ((g / greenNorm) & green_mask) |
-            ((b / blueNorm) & blue_mask));
+            ((r / red_norm) & red_mask) |
+            ((g / green_norm) & green_mask) |
+            ((b / blue_norm) & blue_mask));
     }
 }
 
@@ -324,12 +324,12 @@ DC_ADDRESS(0x10af5c, 0x28e)
 DC_LOC(360, 48)
 void TPalette16::AdjustHue(float hue, float amount)
 {
-    const unsigned int redNorm = std::numeric_limits<int>::max() / red_mask;
-    const unsigned int greenNorm = std::numeric_limits<int>::max() / green_mask;
+    const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
+    const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
     const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
     for (int i = 10; i < 256; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * redNorm;
-        unsigned int g = (Palette[i] & green_mask) * greenNorm;
+        unsigned int r = (Palette[i] & red_mask) * red_norm;
+        unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
         float h;
         float s;
@@ -347,8 +347,8 @@ void TPalette16::AdjustHue(float hue, float amount)
         }
         HSVToRGB(h, s, v, &r, &g, &b);
         Palette[i] = static_cast<unsigned short>(
-            ((r / redNorm) & red_mask) |
-            ((g / greenNorm) & green_mask) |
+            ((r / red_norm) & red_mask) |
+            ((g / green_norm) & green_mask) |
             ((b / blueNorm) & blue_mask));
     }
 }
@@ -402,12 +402,12 @@ DC_ADDRESS(0x10b320, 0x164)
 DC_LOC(454, 38)
 void TPalette16::AdjustValue(float amount)
 {
-    const unsigned int redNorm = std::numeric_limits<int>::max() / red_mask;
-    const unsigned int greenNorm = std::numeric_limits<int>::max() / green_mask;
+    const unsigned int red_norm = std::numeric_limits<int>::max() / red_mask;
+    const unsigned int green_norm = std::numeric_limits<int>::max() / green_mask;
     const unsigned int blueNorm = std::numeric_limits<int>::max() / blue_mask;
     for (int i = 10; i < 256; ++i) {
-        unsigned int r = (Palette[i] & red_mask) * redNorm;
-        unsigned int g = (Palette[i] & green_mask) * greenNorm;
+        unsigned int r = (Palette[i] & red_mask) * red_norm;
+        unsigned int g = (Palette[i] & green_mask) * green_norm;
         unsigned int b = (Palette[i] & blue_mask) * blueNorm;
         float h;
         float s;
@@ -419,8 +419,8 @@ void TPalette16::AdjustValue(float amount)
             v = 1.0f - (1.0f - v) / amount;
         HSVToRGB(h, s, v, &r, &g, &b);
         Palette[i] = static_cast<unsigned short>(
-            ((r / redNorm) & red_mask) |
-            ((g / greenNorm) & green_mask) |
+            ((r / red_norm) & red_mask) |
+            ((g / green_norm) & green_mask) |
             ((b / blueNorm) & blue_mask));
     }
 }

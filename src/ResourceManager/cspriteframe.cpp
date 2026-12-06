@@ -610,12 +610,12 @@ void CSpriteFrame::EncodeTileset()
         } while (--linesToGo);
 
         unsigned char* newMap = new unsigned char[newDataSize];
-        TOffset* lineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
+        TOffset* pLineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
         linesToGo = CroppedHeight;
         TOffset curOffset = static_cast<TOffset>(CroppedHeight * sizeof(TOffset));
         source = map;
         do {
-            *lineOffset++ = curOffset;
+            *pLineOffset++ = curOffset;
             unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
             bool opaque = code == kOpaqueRunCode;
             unsigned char* control = newMap + curOffset;
@@ -724,7 +724,7 @@ void CSpriteFrame::EncodeAdvObj()
     } while (--linesToGo);
 
     unsigned char* newMap = new unsigned char[newDataSize];
-    TOffset* cellOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
+    TOffset* pCellOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
     TOffset curOffset = static_cast<TOffset>(2 * cellsPerLine * CroppedHeight);
     source = map;
     linesToGo = CroppedHeight;
@@ -736,7 +736,7 @@ void CSpriteFrame::EncodeAdvObj()
         unsigned char* control;
         unsigned int run;
         if (addLeft) {
-            *cellOffset++ = curOffset;
+            *pCellOffset++ = curOffset;
             code = source[0] < 6 ? source[0] : kOpaqueRunCode;
             run = 0;
             if (code != 0) {
@@ -772,7 +772,7 @@ void CSpriteFrame::EncodeAdvObj()
                 *control |= static_cast<unsigned char>(run - 1);
         }
         while (cellsToGo) {
-            *cellOffset++ = curOffset;
+            *pCellOffset++ = curOffset;
             code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             control = newMap + curOffset;
             *control = static_cast<unsigned char>(code << 5);
