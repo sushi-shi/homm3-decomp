@@ -337,9 +337,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x0001b3c0	0x11a	func	?erase@?$vector@UTRegionImages@TCampaignMapWnd@@V?$allocator@UTRegionImages@TCampaignMapWnd@@@std@@@std@@QAEPAUTRegionImages@TCampaignMapWnd@@PAU34@0@Z	CampaignMapWnd	external	masked body (282 bytes, 3 relocations) unique at a census start
 0x0001b4e0	0x7f	func	?_Construct@std@@YAXPAUTRegionImages@TCampaignMapWnd@@ABU23@@Z	CampaignMapWnd	external	masked body (127 bytes, 0 relocations) unique at a census start
 0x0001b560	0x128	func	??4TRegionImages@TCampaignMapWnd@@QAEAAU01@ABU01@@Z	CampaignMapWnd	external	masked body (296 bytes, 0 relocations) unique at a census start
-0x0001b6c0	0x16e	func	?initializeCampaignMovieTraitsTable@@YAEXZ	campaignmovie	external	masked body (366 bytes, 18 relocations) unique at a census start
-0x0001b880	0x16e	func	?initializeCampaignMusicTable@@YAEXZ	campaignmusic	external	masked body (366 bytes, 18 relocations) unique at a census start
-0x0001b9f0	0x16	func	__h3cg$campaignmusic$static_dtor$campaignMusicTracks	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x9a
+0x0001b6c0	0x16e	func	?initializeCampaignMovieTraitsTable@@YA_NXZ	campaignmovie	external	masked body (366 bytes, 18 relocations) unique at a census start
+0x0001b880	0x16e	func	?initializeCampaignMusicTable@@YA_NXZ	campaignmusic	external	masked body (366 bytes, 18 relocations) unique at a census start
+0x0001b9f0	0x16	func	__h3cg$campaignmusic$static_dtor$campaignMusicTracks	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YA_NXZ at +0x9a
 0x0001bb70	0x1e	func	??_GTCampaignPropsDlg@@UAEPAXI@Z	CampaignPropsDlg	external	vtable of TCampaignPropsDlg (RTTI) slot 1
 0x0001bb90	0x111	func	??1TCampaignPropsDlg@@UAE@XZ	CampaignPropsDlg	external	referenced by ??_GTCampaignPropsDlg@@UAEPAXI@Z at +0x4
 0x0001c370	0x1e	func	??_GCStatic@@UAEPAXI@Z	CampaignPropsDlg	external	vtable of CStatic (RTTI) slot 1
@@ -3214,7 +3214,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b1654	0xc	data	??_C@_0M@IMEE@G1A_enB?4pcx?$AA@	campaignmap	external	referenced by 0x000a6d68 at +0x10
 0x000b1660	0xc	data	??_C@_0M@IOBB@G1A_enR?4pcx?$AA@	campaignmap	external	referenced by 0x000a6d68 at +0xc
 0x000b166c	0xd	data	??_C@_0N@BOLI@camptext?4txt?$AA@	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YA_NXZ at +0x4f
-0x000b16b8	0x328	data	?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A	campaignmovie	external	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0xf0
+0x000b16b8	0x328	data	?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A	campaignmovie	external	referenced by ?initializeCampaignMovieTraitsTable@@YA_NXZ at +0xf0
 0x000b19e0	0x4	data	?g_campaignMovieTraits@@3AAY0GF@$$CBUTCampaignMovieTraits@@A	campaignmovie	external	referenced by ?OnInitDialog@TScenarioPropsProloguePageBase@@UAEHXZ at +0x156
 0x000b19e4	0xc	data	??_C@_0M@NBCH@Csl2UAm?4pcx?$AA@	campaignmovie	external	referenced by ?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A at +0x320
 0x000b19f0	0xc	data	??_C@_0M@HBAC@Csl2UAl?4pcx?$AA@	campaignmovie	external	referenced by ?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A at +0x318
@@ -3316,8 +3316,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b1f48	0xd	data	??_C@_0N@LJLO@CslReG1c?4pcx?$AA@	campaignmovie	external	referenced by ?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A at +0x10
 0x000b1f58	0xd	data	??_C@_0N@BJJL@CslReG1b?4pcx?$AA@	campaignmovie	external	referenced by ?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A at +0x8
 0x000b1f68	0xd	data	??_C@_0N@PJPE@CslReG1a?4pcx?$AA@	campaignmovie	external	referenced by ?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A at +0x0
-0x000b1f78	0xd	data	??_C@_0N@DHCD@CmpMovie?4txt?$AA@	campaignmovie	external	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0x1d
-0x000b1f88	0x188	data	?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0xf0
+0x000b1f78	0xd	data	??_C@_0N@DHCD@CmpMovie?4txt?$AA@	campaignmovie	external	referenced by ?initializeCampaignMovieTraitsTable@@YA_NXZ at +0x1d
+0x000b1f88	0x188	data	?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YA_NXZ at +0xf0
 0x000b2110	0x4	data	?g_campaignMusicTraits@@3PBUSCampaignMusicCue@@B	campaignmusic	external	referenced by ?OnInitDialog@TCampaignPropsDlg@@MAEHXZ at +0x25e
 0x000b2114	0xf	data	??_C@_0P@FPBA@CampainMusic11?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x180
 0x000b2124	0x10	data	??_C@_0BA@ONLC@BladePFCampaign?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x178
@@ -3368,7 +3368,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b2358	0xf	data	??_C@_0P@BMJE@CampainMusic03?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x10
 0x000b2368	0xf	data	??_C@_0P@LGAD@CampainMusic02?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x8
 0x000b2378	0xf	data	??_C@_0P@EJLK@CampainMusic01?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x0
-0x000b2388	0xd	data	??_C@_0N@DAPP@CmpMusic?4txt?$AA@	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x1d
+0x000b2388	0xd	data	??_C@_0N@DAPP@CmpMusic?4txt?$AA@	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YA_NXZ at +0x1d
 0x000b2418	0xe	data	??_C@_0O@JFIL@TCampaignView?$AA@	CampaignView	external	referenced by ?classTCampaignView@TCampaignView@@2UCRuntimeClass@@B at +0x0
 0x000b2488	0x43f8	data	?g_creatureTypeTraitsStorage@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@3PAUTCreatureTypeTraits@@A	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x19
 0x000b6880	0x4	data	?akCreatureTypeTraits@@3AAY0JG@$$CBUTCreatureTypeTraits@@A	creaturetype	external	referenced by 0x00033210 at +0x10
@@ -4195,10 +4195,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c6f28	0x4	data	?_Psave@?1??use_facet@std@@YAABV?$ctype@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B	Campaign	external	referenced by ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z at +0xdd
 0x000c7478	0x8	data	_?pAutoTextBuf@?1??InitializeCampaignMapTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	campaignmap	internal	referenced by ?InitializeCampaignMapTraitsTable@@YA_NXZ at +0x2d
 0x000c7480	0x1	data	_?$S22@?1??InitializeCampaignMapTraitsTable@@YA_NXZ@4EA	campaignmap	internal	referenced by ?InitializeCampaignMapTraitsTable@@YA_NXZ at +0xf
-0x000c7560	0x8	data	_?campaignMovieNames@?4??initializeCampaignMovieTraitsTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0xa0
-0x000c7568	0x1	data	_?$S22@?4??initializeCampaignMovieTraitsTable@@YAEXZ@4EA	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0x7c
-0x000c7570	0x8	data	_?campaignMusicTracks@?4??initializeCampaignMusicTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0xa0
-0x000c7578	0x1	data	_?$S22@?4??initializeCampaignMusicTable@@YAEXZ@4EA	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x7c
+0x000c7560	0x8	data	_?campaignMovieNames@?4??initializeCampaignMovieTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YA_NXZ at +0xa0
+0x000c7568	0x1	data	_?$S22@?4??initializeCampaignMovieTraitsTable@@YA_NXZ@4EA	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YA_NXZ at +0x7c
+0x000c7570	0x8	data	_?campaignMusicTracks@?4??initializeCampaignMusicTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YA_NXZ at +0xa0
+0x000c7578	0x1	data	_?$S22@?4??initializeCampaignMusicTable@@YA_NXZ@4EA	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YA_NXZ at +0x7c
 0x000c7584	0x258	data	_?aNameAutoStrs@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x3d
 0x000c77dc	0x258	data	_?aPluralAutoStrs@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xd0
 0x000c7a34	0x258	data	_?special_ability_strings@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\src\Game\creaturetype.cpp96944338@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2a2
