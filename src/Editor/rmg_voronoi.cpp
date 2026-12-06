@@ -201,10 +201,10 @@ TRmgHalfEdge* TRmgVoronoi::locate(TRmgPoint point)
 {
     TRmgHalfEdge* edge = m_startingEdge;
     for (;;) {
-        TRmgPoint origin = edge->m_sitePosition;
+        TRmgPoint origin = edge->getSitePosition();
         if (point == origin)
             break;
-        TRmgPoint destination = edge->m_twin->m_sitePosition;
+        TRmgPoint destination = edge->getOppositeSitePosition();
         if (point == destination) {
             edge = edge->m_twin;
             break;
