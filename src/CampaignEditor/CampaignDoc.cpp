@@ -436,38 +436,37 @@ void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsStartingHero& o
 VA_COMPGEN(0x00411ed0, 0xb, STATIC_CTOR, optionsWriter)
 DATA(0x004c6f30) TScenarioStartingOptionsWriter optionsWriter;
 
-// Named and temporary TChoice value constructors do not recover retail
-// starting-options assignment/cleanup boundaries; keep the measured form.
+// Each choice is a TChoice temporary built from the second read and the
+// player read before it: retail's 0x58 frame keeps the hero and crossover
+// temporaries in slots of their own (0x28, 0x30) apart from the arms'
+// auto_ptr temporaries, which this form reproduces byte for byte along with
+// both loops (a named TChoice shares one slot and gives a 0x40 frame).
 // Retail's hero (default) arm calls auto_ptr::operator= and ~vector out of
-// line: the inline budget is spent there, about 25-50 caller cb below this
-// form. Constructing each choice as TChoice(<second read>, player) with the
-// player local reproduces retail's loops exactly but leaves the budget too
-// high to refuse operator= (87.6%); reading both values in the constructor
-// arguments (96.9%, contradicted by retail's early player widening and
-// order-dependent) or `case eOptionsNone: return pOptions;` (96.8%,
-// contradicted by retail's compare and single return) hit the budget.
-// `if (type)` and countdown loops do not. The inline trace puts this form's
-// budget at the hero operator= at 238; retail's refusals of operator=,
-// ~vector, the TAllocationFailure constructor and the return copy need
-// 56..101 there. push_back(TChoice(hero, player)) with both locals named
-// lands at 143..198 (87.6%: the temporary's ~auto_ptr goes out of line).
+// line, which needs the budget left there below 143 (root cost <= 722):
+// the shared loop index and `if (type)` bring the root cost from 732 to
+// 721. At 723 operator= expands (87.55%).
+// Residual (99.45%): retail also calls the TAllocationFailure constructor,
+// which needs the budget after the temporary's ~auto_ptr below 57, a root
+// cost of 679..707 with these sites. Reading both values in the TChoice
+// arguments (96.86%) widens the player late where retail widens it into
+// EBP straight after its read; countdown loops (90.83%) lose the
+// strength-reduced loop shape.
 // Per-type inline readers returning the options (`pOptions =
 // readBonusOptions(iStream, version)`) score 29.25% (2026-12-06).
-// With TChoice(<second read>, player) the root cost is 732 and the hero
-// operator= sees 162; retail's decisions need a root cost of about 680..700.
 VA(0x00411ee0, 0x518)
 auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int version)
 {
     int type = readValue<signed char>(iStream);
     auto_ptr<TScenarioStartingOptions> pOptions;
-    if (type != eOptionsNone) {
+    unsigned int i;
+    if (type) {
         switch (type) {
         case eOptionsBonus: {
             int player = readValue<signed char>(iStream);
             unsigned int numBonuses = readValue<signed char>(iStream);
             vector<auto_ptr<TScenarioStartingBonus> > bonuses;
             bonuses.reserve(numBonuses);
-            for (unsigned int i = 0; i < numBonuses; i++)
+            for (i = 0; i < numBonuses; i++)
                 bonuses.push_back(readStartingBonus(iStream, version));
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsBonus(player, bonuses));
             break;
@@ -476,13 +475,9 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int
             unsigned int numChoices = readValue<signed char>(iStream);
             vector<TScenarioOptionsCrossoverScenario::TChoice> choices;
             choices.reserve(numChoices);
-            for (unsigned int i = 0; i < numChoices; i++) {
+            for (i = 0; i < numChoices; i++) {
                 int player = readValue<signed char>(iStream);
-                int scenario = readValue<signed char>(iStream);
-                TScenarioOptionsCrossoverScenario::TChoice choice;
-                choice.m_scenario = scenario;
-                choice.m_player = player;
-                choices.push_back(choice);
+                choices.push_back(TScenarioOptionsCrossoverScenario::TChoice(readValue<signed char>(iStream), player));
             }
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsCrossoverScenario(choices));
             break;
@@ -491,13 +486,9 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int
             unsigned int numChoices = readValue<signed char>(iStream);
             vector<TScenarioOptionsStartingHero::TChoice> choices;
             choices.reserve(numChoices);
-            for (unsigned int i = 0; i < numChoices; i++) {
+            for (i = 0; i < numChoices; i++) {
                 int player = readValue<signed char>(iStream);
-                int hero = readValue<short>(iStream);
-                TScenarioOptionsStartingHero::TChoice choice;
-                choice.m_hero = hero;
-                choice.m_player = player;
-                choices.push_back(choice);
+                choices.push_back(TScenarioOptionsStartingHero::TChoice(readValue<short>(iStream), player));
             }
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsStartingHero(choices));
             break;
