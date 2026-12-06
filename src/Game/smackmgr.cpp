@@ -786,9 +786,9 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
-            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
+            if (strcmpi(g_expansionVideoHeaders[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -798,9 +798,9 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     }
 
     for (i = 0; i < g_installedVideoEntryCount; i++) {
-        if (strcmpi(g_installedVideoHeaders[i].m_name, name) == 0) {
+        if (strcmpi(g_installedVideoHeaders[i].filename, name) == 0) {
             gpSoundManager->service_sounds();
-            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].m_offset, NULL, FILE_BEGIN);
+            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_installedVideoFile),
                 flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -809,9 +809,9 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
     if (g_discVideoFile) {
         for (i = 0; i < g_discVideoEntryCount; i++) {
-            if (strcmpi(g_discVideoHeaders[i].m_name, name) == 0) {
+            if (strcmpi(g_discVideoHeaders[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].m_offset, NULL,
+                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_discVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -822,9 +822,9 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
-            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
+            if (strcmpi(g_expansionVideoHeaders[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA

@@ -526,7 +526,7 @@ int EarlySetup()
                         g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
                         break;
                     }
-                    if (!strcmpi(g_discVideoHeaders[i].m_name,
+                    if (!strcmpi(g_discVideoHeaders[i].filename,
                                   DATA_COMPGEN(0x0067f5e0, expansionOneVideoName,
                                       "h3abab1.smk"))) {
                         g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
@@ -536,7 +536,7 @@ int EarlySetup()
                 }
                 break;
             }
-            if (!strcmpi(g_discVideoHeaders[i].m_name,
+            if (!strcmpi(g_discVideoHeaders[i].filename,
                           DATA_COMPGEN(0x0067f5ec, expansionTwoVideoName,
                               "h3x2_rne1.smk")))
                 break;
@@ -3959,8 +3959,8 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
         if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
             int nextPlayer = GetNextHumanPlayer(iDPGamePos);
             if (nextPlayer != -1) {
-                CPlayerDeadMsg deadMsg(iDPGamePos);
-                TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
+                CPlayerDeadMsg msg(iDPGamePos);
+                TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false,
                                    true);
                 if (iDPGamePos == giCurPlayer) {
                     int i;
@@ -4005,8 +4005,8 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
             }
             RemoteCleanup();
         } else {
-            CPlayerDeadMsg deadMsg(iDPGamePos);
-            TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+            CPlayerDeadMsg msg(iDPGamePos);
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
             HandlePlayerDead(iDPGamePos, showMsg);
         }
     }

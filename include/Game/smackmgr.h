@@ -57,9 +57,12 @@ void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
 // LoadAnimHeaders (0x598210) allocates (11*count + 22) * 4 bytes
 // and reads 44*count. OpenSmackerTrack (0x598790) walks 0x2c-byte
 // records, compares the name at +0 and seeks to the offset at +0x28.
+// Dreamcast's AnimHeaderStruct, members included. Under that tag VC6 emits
+// LoadAnimHeaders, DeleteAnimHeaders and openSmackerTrack differently
+// (identifier-spelling codegen, docs/vc6), so the record keeps this name.
 struct VideoHeaderStruct {
-    char m_name[40];
-    unsigned long m_offset;
+    char filename[40];
+    int offset;
 };
 
 // Per-id video descriptor table (.data 0x6839c0, defined in smackmgr.cpp;

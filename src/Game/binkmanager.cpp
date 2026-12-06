@@ -84,8 +84,8 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
-            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
-                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
+            if (strcmpi(g_expansionVideoHeaders[i].filename, name) == 0) {
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
@@ -95,8 +95,8 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     }
 
     for (i = 0; i < g_installedVideoEntryCount; i++) {
-        if (strcmpi(g_installedVideoHeaders[i].m_name, name) == 0) {
-            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].m_offset, NULL, FILE_BEGIN);
+        if (strcmpi(g_installedVideoHeaders[i].filename, name) == 0) {
+            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].offset, NULL, FILE_BEGIN);
             gpSoundManager->service_sounds();
             return BinkOpen(static_cast<const char*>(g_installedVideoFile),
                 binkOptions | BINKFILEHANDLE);
@@ -105,8 +105,8 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 
     if (g_discVideoFile) {
         for (i = 0; i < g_discVideoEntryCount; i++) {
-            if (strcmpi(g_discVideoHeaders[i].m_name, name) == 0) {
-                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].m_offset, NULL,
+            if (strcmpi(g_discVideoHeaders[i].filename, name) == 0) {
+                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_discVideoFile),
@@ -117,8 +117,8 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_expansionVideoEntryCount; i++) {
-            if (strcmpi(g_expansionVideoHeaders[i].m_name, name) == 0) {
-                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].m_offset, NULL,
+            if (strcmpi(g_expansionVideoHeaders[i].filename, name) == 0) {
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].offset, NULL,
                     FILE_BEGIN);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
