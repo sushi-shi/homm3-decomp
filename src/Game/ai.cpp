@@ -1341,11 +1341,11 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
             if (!stack->Is(creatureImmobilized)
                     && !stack->IsIncapacitated()
                     && stack->armyType != eCreatureArrowTower) {
-                long value = stack->get_total_combat_value(
+                long combat_value = stack->get_total_combat_value(
                     data.lowest_attack, data.lowest_defense);
-                totalValue[side] += value;
+                totalValue[side] += combat_value;
                 if (stack->can_shoot(NULL))
-                    shooterValue[side] += value;
+                    shooterValue[side] += combat_value;
             }
         }
         if (Heroes[side] != NULL && can_cast_spells(side, true)) {
@@ -1356,21 +1356,21 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
     }
 
     if (fortificationLevel >= eFortificationCitadel) {
-        int numArchers;
+        int archers;
         int archerLevel;
-        combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
+        combatTown->CalcNumLevelArchers(&archers, &archerLevel);
         if (wallLevel[14] > 0)
             shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
-                                * numArchers;
+                                * archers;
         if (fortificationLevel == eFortificationCastle) {
             if (wallLevel[13] > 0)
                 shooterValue[1] +=
                     akCreatureTypeTraits[eCreatureArcher].AI_value
-                    * (numArchers + 1) / 2;
+                    * (archers + 1) / 2;
             if (wallLevel[5] > 0)
                 shooterValue[1] +=
                     akCreatureTypeTraits[eCreatureArcher].AI_value
-                    * (numArchers + 1) / 2;
+                    * (archers + 1) / 2;
         }
     }
 

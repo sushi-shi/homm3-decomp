@@ -2055,7 +2055,7 @@ DC_LOC(2096, 68)
 long type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
     long bestValue = 0;
-    short bestArmySlot = -1;
+    short best_slot = -1;
     short bestSourceSlot = -1;
     short bestAmount = 0;
     getAlignments();
@@ -2085,7 +2085,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
         long weighted = improvement * value / 40;
         if (weighted > bestValue) {
             bestValue = weighted;
-            bestArmySlot = slot;
+            best_slot = slot;
             bestSourceSlot = source;
             bestAmount = count;
         }
@@ -2100,7 +2100,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
         adjacent_army->Dismiss(bestSourceSlot);
     else
         adjacent_army->numTroops[bestSourceSlot] -= bestAmount;
-    add_creatures(swapType, bestAmount, bestArmySlot);
+    add_creatures(swapType, bestAmount, best_slot);
     return bestValue;
 }
 
@@ -4332,18 +4332,18 @@ static bool consider_hiring(long player_id, hero* candidate)
         town* currentTown = gpGame->GetTown(player.towns[i]);
         if (currentTown->occupyingHero >= 0)
             continue;
-        long value = total;
+        long base_value = total;
         if (!currentTown->HasBuilding(TAVERN_ID, true)) {
             if (!currentTown->can_build(TAVERN_ID))
                 continue;
             if (!CanBuy(currentTown, TAVERN_ID))
                 continue;
-            value -= AI_resource_cost(
+            base_value -= AI_resource_cost(
                 player_id, currentTown->get_build_cost_array(TAVERN_ID));
         }
-        value += value_of_hiring(currentTown, candidate, search_array);
-        if (value > bestValue) {
-            bestValue = value;
+        base_value += value_of_hiring(currentTown, candidate, search_array);
+        if (base_value > bestValue) {
+            bestValue = base_value;
             bestTown = currentTown;
         }
     }

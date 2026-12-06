@@ -540,7 +540,7 @@ int combatManager::Open(int newPriority)
     SAMPLE2 sample2;
 
     gpMouseManager->bNoChangePointer = 1;
-    int savedShowMouseHex = gConfig.bCombatShowMouseHex;
+    int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(1);
@@ -624,7 +624,7 @@ int combatManager::Open(int newPriority)
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
         gpWindowManager->UpdateScreen();
-        gConfig.bCombatShowMouseHex = savedShowMouseHex;
+        gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
@@ -2020,15 +2020,15 @@ void combatManager::KeepAttack(int towerPos)
                 akCreatureTypeTraits[archer->type].cSamplePrefix);
         sample2 = LoadPlaySample(gText);
 
-        const int frames = info->iAttackFrames > 0
+        const int numFrames = info->iAttackFrames > 0
             ? info->iAttackFrames
             : archer->Sprite->GetNumFrames(armyDir);
         archer->Sequence = armyDir;
-        delay = info->iAttackStartCycleTime / frames;
+        delay = info->iAttackStartCycleTime / numFrames;
 
         ResetLimitCreature();
         bArcherEffect[archerIndex] = 1;
-        for (archer->Frame = 0; archer->Frame < frames;
+        for (archer->Frame = 0; archer->Frame < numFrames;
                 archer->Frame++)
             DrawFrame(true, true, false, delay, true, true);
         if (archer->Frame > 0)

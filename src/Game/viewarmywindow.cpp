@@ -341,11 +341,11 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     // The upgrade button greys itself out when the player cannot pay.
     if (upgrade != -1) {
-        long cost[NUM_RESOURCES];
+        long upgrade_cost[NUM_RESOURCES];
         get_upgrade_cost(ArmyType,
-                         TCreatureType(upgrade), ArmySize, cost);
+                         TCreatureType(upgrade), ArmySize, upgrade_cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
-            if (gpCurPlayer->resources[i] < cost[i]) {
+            if (gpCurPlayer->resources[i] < upgrade_cost[i]) {
                 WidgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
                 break;
             }
@@ -568,22 +568,22 @@ int TViewArmyWindow::WindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_DESELECT) {
             switch (msg.codeY) {
             case UPGRADE_ID: {
-                long cost[NUM_RESOURCES];
+                long upgrade_cost[NUM_RESOURCES];
                 int amount;
                 amount = 0;
                 int upgradeType;
                 upgradeType = Upgrade;
                 get_upgrade_cost(ArmyType, TCreatureType(upgradeType),
-                                 ArmySize, cost);
+                                 ArmySize, upgrade_cost);
                 int resource;
                 for (resource = 5; resource >= 0; resource--) {
-                    if (cost[resource] > 0)
+                    if (upgrade_cost[resource] > 0)
                         break;
                 }
                 if (resource >= 0)
-                    amount = cost[resource];
+                    amount = upgrade_cost[resource];
                 NormalDialog(GameText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
-                             NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost[GOLD],
+                             NORMAL_DIALOG_YESNO, -1, -1, GOLD, upgrade_cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;

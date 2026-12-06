@@ -1058,8 +1058,8 @@ void swapManager::DrawSelector()
             {
                 if (!(hero == m_sourceHeroIndex && slot == m_sourceArmySlot))
                 {
-                    TCreatureType creature = m_heroes[hero]->heroArmy.armies[slot];
-                    if (creature == eCreatureNone || creature == selectedType)
+                    TCreatureType selected_creature = m_heroes[hero]->heroArmy.armies[slot];
+                    if (selected_creature == eCreatureNone || selected_creature == selectedType)
                     {
                         m_border->Draw(0, 0, 0x24, 0x24,
                                      gpWindowManager->screenBitmap,

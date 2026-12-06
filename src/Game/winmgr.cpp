@@ -717,7 +717,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
             height = WINDOW_SCREEN_HEIGHT - startY;
 
         if (width > 0 && height > 0) {
-            int savedColorCycling = colorCyclingOn;
+            int iColorCyclingSave = colorCyclingOn;
             colorCyclingOn = 0;
             if (iFadeTime == -1)
                 iFadeTime = defaultFadeTime;
@@ -776,7 +776,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                              startX, startY, false);
             BlitToScreenWithPointer(startX, startY, width, height);
 
-            colorCyclingOn = savedColorCycling;
+            colorCyclingOn = iColorCyclingSave;
             // DC line 1434 calls the ordinary helper; inlined.
             ReleaseFizzleSource();
         }
@@ -1039,9 +1039,9 @@ MAC_ADDRESS(0x20ea78, 0x26c)  // anchor-caller
 DC_LOC(1866, 155)
 void heroWindowManager::FadeFromBlack(int speed)
 {
-    const unsigned int maskRed = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
-    const unsigned int maskGreen = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
-    const unsigned int maskBlue = (Bitmap16Bit::blue_mask << 16) | Bitmap16Bit::blue_mask;
+    const unsigned int red_mask_2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
+    const unsigned int green_mask_2 = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
+    const unsigned int blue_mask_2 = (Bitmap16Bit::blue_mask << 16) | Bitmap16Bit::blue_mask;
     const int fadePeriod = 50;
     Bitmap16Bit bmpFadeSource(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
@@ -1058,11 +1058,11 @@ void heroWindowManager::FadeFromBlack(int speed)
             unsigned int* pixelDst = dst;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
                 unsigned long pair = *pixelSrc;
-                unsigned long blue = (pair & maskRed) >> shift;
-                unsigned long green = (pair & maskGreen) >> shift;
-                unsigned long red = (pair & maskBlue) >> shift;
-                *pixelDst = (red & maskBlue) | (green & maskGreen)
-                    | (blue & maskRed);
+                unsigned long blue = (pair & red_mask_2) >> shift;
+                unsigned long green = (pair & green_mask_2) >> shift;
+                unsigned long red = (pair & blue_mask_2) >> shift;
+                *pixelDst = (red & blue_mask_2) | (green & green_mask_2)
+                    | (blue & red_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }

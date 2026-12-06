@@ -73,12 +73,12 @@ void soundManager::SetMusicVolume()
             else
                 ResumeStream();
         } else if (gpCombatManager->status) {
-            char name[100];
+            char tempName[100];
 
-            sprintf(name, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
+            sprintf(tempName, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
                                         "combat%02d"),
                     SRandom(1, 4));
-            gpSoundManager->StartMP3(name, 0, 1);
+            gpSoundManager->StartMP3(tempName, 0, 1);
         } else {
             int musicFileId = giTerrainToMusicTrack[gpAdvManager->lastTerrain];
             SwitchAmbientMusic(musicFileId);

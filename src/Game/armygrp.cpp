@@ -1170,10 +1170,10 @@ void armyGroup::merge_armies(armyGroup& source)
         for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
             if (armies[i] == eCreatureNone)
                 break;
-            long value = akCreatureTypeTraits[armies[i]].AI_value
+            long best_value = akCreatureTypeTraits[armies[i]].AI_value
                          * numTroops[i];
-            if (weakestIndex < 0 || weakestValue >= value) {
-                weakestValue = value;
+            if (weakestIndex < 0 || weakestValue >= best_value) {
+                weakestValue = best_value;
                 weakestIndex = i;
             }
         }

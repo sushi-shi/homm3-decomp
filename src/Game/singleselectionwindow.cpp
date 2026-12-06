@@ -4634,7 +4634,7 @@ int TSingleSelectionWindow::Update()
                 25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             for (int i = 0; i < rows; ++i) {
                 int rowY = 123 + i * 25;
-                int color = currentMap == currentIndex + i
+                int nextColor = currentMap == currentIndex + i
                 ? font::WHITE_HIGHLIGHT : font::WHITE;
                 if (SelectionHeaders.size()
                         > static_cast<unsigned int>(currentIndex + i)) {
@@ -4691,7 +4691,7 @@ int TSingleSelectionWindow::Update()
                             hdr->m_header.numPlayers, hdr->m_header.maxNumHumanPlayers);
                     smallFont->DrawBoundedString(
                         text, gpWindowManager->screenBitmap,
-                        26, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                        26, rowY - 1, 30, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                     const char* sizeText;
                     if (hdr->m_header.Size == MAP_DIMENSION_SMALL)
                         sizeText = GameText->GetText(GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION);
@@ -4704,7 +4704,7 @@ int TSingleSelectionWindow::Update()
                     strcpy(text, sizeText);
                     smallFont->DrawBoundedString(
                         text, gpWindowManager->screenBitmap,
-                        59, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                        59, rowY - 1, 30, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                     if (frame >= 0)
                         m_versionIcon->Draw(0, frame, 0, 0,
                             m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
@@ -4712,7 +4712,7 @@ int TSingleSelectionWindow::Update()
                     smallFont->DrawBoundedString(
                         GetMapName(currentIndex + i),
                         gpWindowManager->screenBitmap,
-                        125, rowY - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                        125, rowY - 1, 184, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                     if (hdr->m_header.m_victoryCondition.Type >= 0
                             && hdr->m_header.m_victoryCondition.Type <= 11)
                         VictoryIcon->Draw(0,

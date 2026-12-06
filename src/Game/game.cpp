@@ -383,21 +383,21 @@ void generator::Initialize(long new_owner)
     guards.Initialize();
 
     const TCreatureType* types;
-    int typeCount;
+    int count;
     if (genClass == CREATURE_GENERATOR_1) {
         int generatorType = genType;
         types = &gCreatureGenerator1Types[generatorType];
-        typeCount = 1;
+        count = 1;
     } else {
         int generatorType = genType;
         types = gCreatureGenerator4Types[generatorType];
-        typeCount = 4;
+        count = 4;
     }
 
     town_id = -1;
     playerOwner = -1;
-    while (typeCount--) {
-        type[typeCount] = types[typeCount];
+    while (count--) {
+        type[count] = types[count];
     }
 
     Grow(1);
@@ -1217,10 +1217,10 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     startingNumHeroes = uchar_buffer;
 
-    int number;
-    if (readValue(infile, number) < sizeof(number))
+    int count;
+    if (readValue(infile, count) < sizeof(count))
         return -1;
-    personality = number;
+    personality = count;
 
     if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
@@ -1246,9 +1246,9 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     }
 
     for (i = 0; i < NUM_RESOURCES; i++) {
-        if (readValue(infile, number) < sizeof(number))
+        if (readValue(infile, count) < sizeof(count))
             return -1;
-        resources[i] = number;
+        resources[i] = count;
     }
 
     unsigned long uint_buffer;
@@ -2321,11 +2321,11 @@ int game::LoadRumours(TAbstractFile* infile)
 {
     unsigned char value;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        current;
-    if (loadString(infile, current) < 0)
+        current_rumour;
+    if (loadString(infile, current_rumour) < 0)
         return -1;
 
-    strcpy(cCurRumour, current.c_str());
+    strcpy(cCurRumour, current_rumour.c_str());
     if (infile->read(rumourAllocInfo, sizeof(rumourAllocInfo)) < sizeof(int))
         return -1;
 

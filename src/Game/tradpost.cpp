@@ -3267,7 +3267,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
     if (r != 0)
         return r;
 
-    int exit = 0;
+    int exitFlag = 0;
     int updateFlag = 0;
 
     switch (msg.id) {
@@ -3335,7 +3335,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_BUY_ARTIFACT_ID:
                 updateFlag = 1;
-                exit = 1;
+                exitFlag = 1;
                 gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
@@ -3366,7 +3366,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
 
     if (updateFlag)
         Update(true);
-    if (exit) {
+    if (exitFlag) {
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return 2;
     }

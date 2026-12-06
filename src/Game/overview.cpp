@@ -556,13 +556,13 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
         } else {
             int offsetToMon;
             int offsetToSS;
-            int heroNumber = giOverviewTop[0] + row;
-            hero* currHero = GetHero(g_overviewHeroIds[heroNumber]);
+            int iHero = giOverviewTop[0] + row;
+            hero* currHero = GetHero(g_overviewHeroIds[iHero]);
 
             iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                 22, row * 116 + 24, 701, 113, rowWidgetId + 2,
                 "OVSlot.def",
-                4 + (g_overviewHeroArtifactPage[heroNumber]
+                4 + (g_overviewHeroArtifactPage[iHero]
                         == OVERVIEW_HERO_BACKPACK_PAGE),
                 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
@@ -742,7 +742,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curText++;
 
             type_artifact artifact;
-            if (g_overviewHeroArtifactPage[heroNumber]
+            if (g_overviewHeroArtifactPage[iHero]
                     == OVERVIEW_HERO_BACKPACK_PAGE) {
                 item = 0;
                 int lastBackpackIndex =
@@ -751,7 +751,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 // backpack extent. Keep the native order.
                 while (item < 8 && item < lastBackpackIndex) {
                     artifact = currHero->get_backpack(
-                        (g_overviewBackpackStart[heroNumber] + item)
+                        (g_overviewBackpackStart[iHero] + item)
                             % lastBackpackIndex);
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         item * 48 + 316, row * 116 + 90,
@@ -792,7 +792,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             } else {
                 for (item = 0; item < kNumArtifactSlots / 2; item++) {
                     lookup = (item + (kNumArtifactSlots / 2)
-                            * g_overviewHeroArtifactPage[heroNumber])
+                            * g_overviewHeroArtifactPage[iHero])
                             % kNumArtifactSlots;
                     artifact = currHero->get_artifact(TArtifactSlot(lookup));
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(

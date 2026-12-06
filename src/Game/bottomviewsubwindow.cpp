@@ -443,14 +443,14 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                     army_pos[j][1], 32, 32, id++, "cprsmall.def",
                     type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-                std::string text;
+                std::string quantity_text;
                 if (who->heroArmy.numTroops[j] < 10000)
-                    text = format_string("%d", who->heroArmy.numTroops[j]);
+                    quantity_text = format_string("%d", who->heroArmy.numTroops[j]);
                 else
-                    text = format_string("%dk", who->heroArmy.numTroops[j] / 1000);
+                    quantity_text = format_string("%dk", who->heroArmy.numTroops[j] / 1000);
 
                 Widgets.push_back(new textWidget(army_pos[j][0],
-                    army_pos[j][1] + 34, 32, 13, text.c_str(),
+                    army_pos[j][1] + 34, 32, 13, quantity_text.c_str(),
                     "tiny.fnt", font::WHITE, id++,
                     font::CENTER_JUSTIFIED, 0, 8));
             }

@@ -580,9 +580,9 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
     y += ySpecialMod;
     x += xSpecialMod;
     if (currFrameType == cs_walk && !Is(creatureFlyingArmy)) {
-        int frames = stdIcon->GetNumFrames(0);
-        long stepY = currFrameIndex * 42 / frames;
-        long stepX = currFrameIndex * 44 / frames;
+        int numFrames = stdIcon->GetNumFrames(0);
+        long stepY = currFrameIndex * 42 / numFrames;
+        long stepX = currFrameIndex * 44 / numFrames;
         switch (walkDirection) {
         case COMBAT_DIRECTION_NORTHEAST:
             x += stepX / 2;
@@ -711,14 +711,14 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                     static_cast<float>((ComputeKarma() + 1.0) * 0.1667f),
                     0.8f);
             }
-            char countText[10];
+            char text[10];
             // The count reuses the spent x parameter.
             x = numTroopsToShowOverride == -1 ? numTroops
                                               : numTroopsToShowOverride;
-            sprintf(countText,
+            sprintf(text,
                     DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), x);
             tinyFont->DrawBoundedString(
-                countText, gpWindowManager->screenBitmap, numboxX,
+                text, gpWindowManager->screenBitmap, numboxX,
                 numboxY, 0x1e, 0xf, font::WHITE, 1, -1);
         }
     }
@@ -1025,13 +1025,13 @@ void army::animate_missile(army* armyToAttack)
     currFrameIndex = 0;
     play_sample(SHOOT_SAMPLE);
 
-    int frames;
+    int iTtlFrames;
     if (sMonFrameInfo.iAttackFrames > 0)
-        frames = sMonFrameInfo.iAttackFrames;
+        iTtlFrames = sMonFrameInfo.iAttackFrames;
     else
-        frames = stdIcon->GetNumFrames(currFrameType);
-    long delay = sMonFrameInfo.iAttackStartCycleTime / frames;
-    for (currFrameIndex = 0; currFrameIndex < frames; currFrameIndex++) {
+        iTtlFrames = stdIcon->GetNumFrames(currFrameType);
+    long delay = sMonFrameInfo.iAttackStartCycleTime / iTtlFrames;
+    for (currFrameIndex = 0; currFrameIndex < iTtlFrames; currFrameIndex++) {
         gpCombatManager->DrawFrame(true, true, false, delay, true, true);
     }
     currFrameIndex--;
@@ -1087,12 +1087,12 @@ void army::animate_missile(army* armyToAttack)
         const int missileperiod = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
-        long frame = 0;
+        long arrowFrame = 0;
         if (nframes > 0) {
-            for (; frame < nframes; frame++) {
+            for (; arrowFrame < nframes; arrowFrame++) {
                 unsigned long nextFrameTime =
                     GameTime::Get() + missileperiod;
-                if (frame != 0) {
+                if (arrowFrame != 0) {
                     saved.Draw(0, 0, width, height,
                                gpWindowManager->screenBitmap, x, y, false);
                     updateArea = SLimitData(x, y, x + width - 1, y + height - 1);
@@ -4681,10 +4681,10 @@ void army::cast_spell(long hex)
             frames = stdIcon->GetNumFrames(currFrameType);
         }
         play_sample(SHOOT_SAMPLE);
-        long delay = sMonFrameInfo.iAttackStartCycleTime / frames;
+        long animation_delay = sMonFrameInfo.iAttackStartCycleTime / frames;
         for (currFrameIndex = 0; currFrameIndex < frames;
              currFrameIndex++) {
-            gpCombatManager->DrawFrame(true, true, false, delay, true, true);
+            gpCombatManager->DrawFrame(true, true, false, animation_delay, true, true);
         }
         currFrameIndex = frames - 1;
     }

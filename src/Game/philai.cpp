@@ -3315,7 +3315,7 @@ static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
 {
     long combatValue = 0;
     long amount;
-    int resourceType = cell->objectIndex;
+    int type = cell->objectIndex;
     if (!cell->IsCustomized()) {
         amount = cell->extraInfo;
     } else {
@@ -3325,10 +3325,10 @@ static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
             combatValue = AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     }
-    if (resourceType == GOLD)
+    if (type == GOLD)
         amount *= 100;
     return static_cast<long>(static_cast<double>(amount)
-            * player->ai.resource_value[resourceType]
+            * player->ai.resource_value[type]
         + static_cast<double>(combatValue));
 }
 

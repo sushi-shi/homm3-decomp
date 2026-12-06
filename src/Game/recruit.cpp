@@ -1177,12 +1177,12 @@ DC_LOC(1239, 162)
 void QuickViewRecruit(TCreatureType monType, short* numMon)
 {
     message msg;
-    int cost[NUM_RESOURCES];
-    GetMonsterCost(monType, cost);
+    int resCost[NUM_RESOURCES];
+    GetMonsterCost(monType, resCost);
 
     int i;
     for (i = 0; i < GOLD; i++) {
-        if (cost[i] != 0)
+        if (resCost[i] != 0)
             break;
     }
     int altResource;
@@ -1190,7 +1190,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
     int resourceX;
     if (i < GOLD) {
         altResource = i;
-        resourcesPerTroop = cost[i];
+        resourcesPerTroop = resCost[i];
         resourceX = 0;
     } else {
         altResource = -1;
@@ -1267,7 +1267,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
 
     sprintf(gText,
         DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
-        cost[GOLD]);
+        resCost[GOLD]);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;

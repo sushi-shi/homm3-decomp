@@ -1504,12 +1504,12 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
         return;
 
     TCreatureType type = current_hero->heroArmy.armies[slot];
-    long value = sacrifice_value(type);
+    long old_value = sacrifice_value(type);
     long oldExperience = static_cast<long>(
-        (value * creature_offerings[slot].m_amount)
+        (old_value * creature_offerings[slot].m_amount)
         * current_hero->GetExperienceBonusFactor());
     total_experience += static_cast<long>(
-        (value * new_amount) * current_hero->GetExperienceBonusFactor())
+        (old_value * new_amount) * current_hero->GetExperienceBonusFactor())
         - oldExperience;
 
     creature_offerings[slot].m_amount = new_amount;

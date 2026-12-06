@@ -50,15 +50,15 @@ unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetInde
     int testCellIndex;
     unsigned char twoHex = static_cast<unsigned char>(Is(creatureDoubleWide));
     unsigned bit = 1;
-    unsigned mask = twoHex ? 0
+    unsigned retMask = twoHex ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int dirs = twoHex ? 8 : 6;
     for (int i = 0; i < dirs; i++) {
         if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &testCellIndex))
-            mask |= bit;
+            retMask |= bit;
         bit <<= 1;
     }
-    return mask;
+    return retMask;
 }
 
 VA(0x00523bb0, 0x1DF)

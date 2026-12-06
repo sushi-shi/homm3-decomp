@@ -223,11 +223,11 @@ int combatManager::ViewSpells() const
         for (i = 0; i < 2; ++i) {
             if (Heroes[i]
                 && Heroes[i]->IsWieldingArtifact(eArtifactRecantersCloak)) {
-                std::string message = format_string(
+                std::string msg = format_string(
                     GameText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
                     Heroes[currControl]->name);
-                NormalDialog(message.c_str(),
+                NormalDialog(msg.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return eSpellNone;
             }
@@ -3828,13 +3828,13 @@ DC_LOC(4424, 143)
 void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES],
                                   int spellEffect, bool bShowWince)
 {
-    int frames;
+    int iMaxFrames;
     if (!IsQuickCombat()) {
         LoadSpellEffect(spellEffect);
         if (gCurLoadedSpellIcon)
-            frames = gCurLoadedSpellIcon->GetNumFrames(0);
+            iMaxFrames = gCurLoadedSpellIcon->GetNumFrames(0);
         else
-            frames = 0;
+            iMaxFrames = 0;
         int side;
         for (side = 0; side < NUM_SIDES; side++) {
             for (int i = 0; i < numArmies[side]; i++) {
@@ -3844,12 +3844,12 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
                 if (bShowWince && bEffected[side][i]
                     && stack.currFrameType != cs_wince) {
                     if (stack.numTroops <= 0) {
-                        if (stack.stdIcon->GetNumFrames(cs_death) > frames)
-                            frames = stack.stdIcon->GetNumFrames(cs_death);
+                        if (stack.stdIcon->GetNumFrames(cs_death) > iMaxFrames)
+                            iMaxFrames = stack.stdIcon->GetNumFrames(cs_death);
                         stack.play_sample(army::DIE_SAMPLE);
                     } else {
-                        if (stack.stdIcon->GetNumFrames(cs_wince) > frames)
-                            frames = stack.stdIcon->GetNumFrames(cs_wince);
+                        if (stack.stdIcon->GetNumFrames(cs_wince) > iMaxFrames)
+                            iMaxFrames = stack.stdIcon->GetNumFrames(cs_wince);
                         stack.play_sample(army::WINCE_SAMPLE);
                     }
                 }
@@ -3874,7 +3874,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
             }
         }
         playImmEffect(akSpellEffectTraits[spellEffect].m_immName, 1);
-        for (int frame = 0; frame < frames; frame++) {
+        for (int frame = 0; frame < iMaxFrames; frame++) {
             for (int side = 0; side < NUM_SIDES; side++) {
                 for (int i = 0; i < numArmies[side]; i++) {
                     army& stack = Armies[side][i];
@@ -4358,32 +4358,32 @@ int combatManager::ModifySpellDamage(int baseDamage, SpellID spellType,
         damage = ModifySpellDamageForSpells(damage, spellType, targetArmy);
         if (printResult && damage != baseDamage
             && !IsQuickCombat()) {
-            std::string message;
+            std::string msg;
             long delta = damage - baseDamage;
             if (delta < 0) {
                 if (targetArmy->numTroops == 1)
-                    message = format_string(
+                    msg = format_string(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_LOWERED_ONE_FORMAT],
                         targetArmy->GetName(),
                         -delta);
                 else
-                    message = format_string(
+                    msg = format_string(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_LOWERED_MANY_FORMAT],
                         targetArmy->GetName(),
                         -delta);
             } else {
                 if (targetArmy->numTroops == 1)
-                    message = format_string(
+                    msg = format_string(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_RAISED_ONE_FORMAT],
                         targetArmy->GetName(),
                         delta);
                 else
-                    message = format_string(
+                    msg = format_string(
                         (*GameText)[GENERAL_TEXT_COMBAT_SPELL_DAMAGE_RAISED_MANY_FORMAT],
                         targetArmy->GetName(),
                         delta);
             }
-            mainWindow->combat_message(message.c_str(), true, false);
+            mainWindow->combat_message(msg.c_str(), true, false);
         }
     }
     return damage;
@@ -4514,13 +4514,13 @@ void combatManager::Earthquake(int level)
             for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
                     continue;
-                long x = wallTargets[i].hit_x;
-                long y = wallTargets[i].hit_y;
+                long destX = wallTargets[i].hit_x;
+                long destY = wallTargets[i].hit_y;
                 Extent = SLimitData(
-                    x - blast->GetWidth() / 2,
-                    y - blast->GetHeight() / 2,
-                    x - blast->GetWidth() / 2 + blast->GetWidth() - 1,
-                    y - blast->GetHeight() / 2 + blast->GetHeight() - 1);
+                    destX - blast->GetWidth() / 2,
+                    destY - blast->GetHeight() / 2,
+                    destX - blast->GetWidth() / 2 + blast->GetWidth() - 1,
+                    destY - blast->GetHeight() / 2 + blast->GetHeight() - 1);
                 Extent.Clip(combatManager::CombatAreaLimits);
                 if (frame == g_earthquakeImpactFrame) {
                     DamageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
@@ -4528,7 +4528,7 @@ void combatManager::Earthquake(int level)
                 blast->Draw(0, frame, 0, 0,
                             Extent.Width(), Extent.Height(),
                             gpWindowManager->screenBitmap,
-                            x - blast->GetWidth() / 2, y - blast->GetHeight() / 2,
+                            destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
                 // DC spells.cpp:5292/5293 passes the extent by value through
                 // the global combat manager.

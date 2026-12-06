@@ -2373,15 +2373,15 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     if (static_cast<unsigned>(infile->read(&mineTypes, 1)) < 1)
         return -1;
 
-    int typeCount = 0;
+    int count = 0;
     int type = 0;
     int availableTypes = mineTypes & 0xff;
     for (; type < 8; ++type) {
         if (availableTypes & (1 << type))
-            ++typeCount;
+            ++count;
     }
 
-    int selected = Random(1, typeCount);
+    int selected = Random(1, count);
     int found = 0;
     type = 0;
     availableTypes = mineTypes & 0xff;

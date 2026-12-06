@@ -1160,8 +1160,8 @@ bool searchArray::FindCombatPath(const army* current_army,
         pc = queue.back();
         queue.pop_back();
 
-        long cost = pc.cost;
-        if (cost > limit)
+        long move_cost = pc.cost;
+        if (move_cost > limit)
             continue;
 
         if (combatManager::ValidHex(destination)
@@ -1175,33 +1175,33 @@ bool searchArray::FindCombatPath(const army* current_army,
             }
         }
 
-        long hex = pc.x;
+        long end_hex = pc.x;
         long adjacent;
         long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-            adjacent = current_army->GetAdjacentCellIndex(hex, direction);
+            adjacent = current_army->GetAdjacentCellIndex(end_hex, direction);
             if (!combatManager::ValidHex(adjacent))
                 continue;
 
             int flightCost = 0;
-            unsigned char moat = 0;
+            unsigned char in_moat = 0;
             if (!current_army->Is(creatureDoubleWide)) {
-                moat = is_moat(adjacent);
+                in_moat = is_moat(adjacent);
             } else {
                 long front = pc.x + current_army->OffsetToFront(-1);
                 long tail = adjacent + current_army->OffsetToFront(-1);
                 if (is_moat(adjacent) && adjacent != front)
-                    moat = 1;
-                if (is_moat(tail) && tail != hex)
-                    moat = 1;
+                    in_moat = 1;
+                if (is_moat(tail) && tail != end_hex)
+                    in_moat = 1;
             }
 
             int step = 1;
-            if (moat && base_speed > 0)
-                step = base_speed - cost % base_speed;
+            if (in_moat && base_speed > 0)
+                step = base_speed - move_cost % base_speed;
 
             if (!current_army->CanFit(adjacent, 0, NULL)
-                    || (siegePressure && moat)) {
+                    || (siegePressure && in_moat)) {
                 long enemyCost = pc.cost;
                 unsigned char blocked = 0;
                 if (is_moat(pc.x))

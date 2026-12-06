@@ -4004,10 +4004,10 @@ MAC_ADDRESS(0x0b5b24, 0x1f6c)  // anchor-callee cell->type jump table + ret 0x10
 DC_LOC(4302, 839)
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
-    int eventType = cell->type;
+    int event = cell->type;
     MobilizeCurrHero(1, 0, 0);
 
-    switch (eventType) {
+    switch (event) {
     case ALTAR_OF_SACRIFICE:
         if (human_player) {
             gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
@@ -4214,19 +4214,19 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         type_point savedOrigin = map_origin;
         DemobilizeCurrHero(0, 1);
-        for (int z = 0; z < gpGame->GetNumMapLevels(); z++) {
+        for (int zEye = 0; zEye < gpGame->GetNumMapLevels(); zEye++) {
             for (int x = 0; x < MAP_WIDTH; x++) {
                 for (int y = 0; y < MAP_HEIGHT; y++) {
                     NewmapCell* eyeCell =
-                        gpGame->worldMap.cell(x, y, z);
+                        gpGame->worldMap.cell(x, y, zEye);
                     if (eyeCell->type == EYE_OF_MAGI
                         && eyeCell->is_trigger) {
-                        gpGame->SetVisibility(x, y, z, giCurPlayer,
+                        gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, 0);
                         if (human_player) {
                             map_origin.x = x - 9;
                             map_origin.y = y - 8;
-                            map_origin.z = z;
+                            map_origin.z = zEye;
                             CompleteDraw(false);
                             UpdateRadar(1, 1, 0, 0, 0);
                             UpdateScreen(0, 0);
