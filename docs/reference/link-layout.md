@@ -501,17 +501,19 @@ What remains per tool id after it (retail minus candidate):
 | 1/0 (short imports) | 35 | 12 | 14 | the runs above |
 | 10/8168 (LIBCMT C) | 2 | 0 | 1 | game: members of the dropped Victor or game code (pass 2); h3ccmped: one member whose one KERNEL32 import h3ccmped does not otherwise name (single-import candidates include `_getpid`, `_mkdir`, `_chmod`, `_rmdir`, `_strdate`, `_strtime`, `_getdrives`, `_beep`/`_sleep`) |
 | 11/8447 (C++) | 0 | 1 | 1 | open |
-| 12/7291 (OLDNAMES) | 0 | 1 | 1 | see below |
+| 12/7291 (OLDNAMES) | 0 | 1 | 1 | see below (closed by the `strdup` app-name copies, to be confirmed at the next full link) |
 
 OLDNAMES: each editor loads one alias member (`_stricmp`, from three
 Libraries members) where retail loads two, and LIBCMT does not grow in
 h3maped, so the second alias names a CRT function both editors already
 link. The only alias targets the editors' own objects call by their
 underscore names are `MapEditor.obj`'s and `CampaignEditor.obj`'s
-`_strdup` (`_tcsdup` in each `InitInstance`, three calls each): one of
-them spelled `strdup` would load the alias in both images without
-changing a byte. Nothing native spells those calls (Loki's InitInstance is
-GTK code), so this stays a lead. The other aliases whose targets both
+`_strdup` (`_tcsdup` in each `InitInstance`, three calls each), so one of
+them was spelled `strdup` in each editor. The app-name copy now is (the
+registry and profile copies keep MFC's documented `_tcsdup(_T(...))`
+idiom); both objects reference `_strdup` and the function bytes are
+unchanged (2026-12-06; the linked count is checked at the next full link).
+Nothing native spells those calls (Loki's InitInstance is GTK code). The other aliases whose targets both
 editors load (`strcmpi`, `strnicmp`, `strrev`, `getcwd`, `itoa`, `open`,
 `read`, `write`, `close`, `lseek`) would need a call the editors' objects
 do not make.

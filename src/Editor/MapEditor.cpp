@@ -305,7 +305,9 @@ BOOL TMapEditorApp::InitInstance()
             free(const_cast<LPTSTR>(m_pszAppName));
             m_pszAppName = NULL;
         }
-        m_pszAppName = _tcsdup(kAppTitleStr);
+        // strdup, not _tcsdup: retail links OLDNAMES' strdup alias member, and this
+        // object is the only one in the editor that could name it (Rich 12/7291).
+        m_pszAppName = strdup(kAppTitleStr);
         AfxGetModuleState()->m_lpszCurrentAppName = m_pszAppName;
         {
             CClientDC dc(NULL);
