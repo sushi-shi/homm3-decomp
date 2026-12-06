@@ -270,7 +270,7 @@ extern int giTotalHighMem;
 // into gText then ShutDown). DC kb.obj MemError, dc 0xe44f0/64 B,
 // kb.cpp:4168 - arity and role both agree.
 void MemError();
-void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg);
+void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg);
 int GameUnsaved();                                       // 0x4f4310
 void CheckEndGame(int bForceWin);                        // 0x4f2ce0
 bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
@@ -290,7 +290,7 @@ DATA(0x006973d8) extern char gText[];
 // homm2 gbForegroundApp (KB.cpp) lineage: AppWndProc's WM_ACTIVATEAPP
 // arm stores the activation byte here (retail .data 0x6783d0, defined in
 // kb.cpp; kbwin is the only known writer).
-extern unsigned char gbForegroundApp;
+extern bool gbForegroundApp;
 
 void IncProgressBar(bool bUpdate);
 void ShowProgressBar();

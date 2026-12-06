@@ -384,7 +384,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     // Retail +0xccd saves the duration slider in [ebp-0x10]; +0x205c
     // reloads that same object for Enable(false), after SetHelpText.
-    durationSlider->enable(0);
+    durationSlider->enable(false);
     heroSpecificAbility = ResourceManager::GetSprite("un44.def");
 }
 
@@ -578,7 +578,7 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
     message msg;
 
     for (int i = 107; i <= 111; ++i)
-        GetWidget(i)->enable(0);
+        GetWidget(i)->enable(false);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;

@@ -526,15 +526,15 @@ VA(0x00577360, 0x1C5)
 DC_ADDRESS(0x12f86c, 0x15c)
 MAC_ADDRESS(0x16dc84, 0x18c)
 DC_LOC(230, 36)
-unsigned char SaveValid(const char* filename)
+bool SaveValid(const char* filename)
 {
-    unsigned char exitFlag = 0;
+    bool exitFlag = false;
 
     if (get_available_disk_space() < 0x100000) {
         NormalDialog(
             GameText->GetText(GENERAL_TEXT_INSUFFICIENT_SAVE_DISK_SPACE),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return 0;
+        return false;
     }
     char tempText[100];
     memset(tempText, 0, sizeof(tempText));
@@ -548,7 +548,7 @@ unsigned char SaveValid(const char* filename)
                          -1, 0, -1, 0);
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-            exitFlag = 1;
+            exitFlag = true;
             strcpy(saved_game_filename, tempText);
             strcpy(g_newGameFileName,
                    tempText);
@@ -849,12 +849,12 @@ public:
 class CGameHeaderInfoInitMsg : public CNetMsg {
 public:
     unsigned long m_numMaps;   // +0x14
-    unsigned char m_netGame;   // +0x18
+    bool m_netGame;   // +0x18
 
     DC_ADDRESS(0x1478a4, 0x40)
     DC_LOC(487, 5)
     CGameHeaderInfoInitMsg(unsigned long numMaps,
-                           unsigned char loadGameMode,
+                           bool loadGameMode,
                            unsigned long msgSize)
         : CNetMsg(RS_GAME_HEADER_INFO_INIT, msgSize)
     {
@@ -871,7 +871,7 @@ public:
     DC_ADDRESS(0x1478e4, 0x5c)
     DC_LOC(505, 5)
     CGameHeaderInfoInitMsgEx(char* version, unsigned long numMaps,
-                             unsigned char loadGameMode)
+                             bool loadGameMode)
         : CGameHeaderInfoInitMsg(numMaps, loadGameMode,
                                  sizeof(CGameHeaderInfoInitMsgEx))
     {
@@ -1758,8 +1758,8 @@ inline bool CNewPlayerUpdateMan::IsSendingHeaders()
 {
     for (int i = 0; i < kNumPlayers; ++i)
         if (m_procs[i])
-            return 1;
-    return 0;
+            return true;
+    return false;
 }
 
 // DC GetFirstAvailable; inlined in HandleNetMsg's transfer-start arm.
@@ -1815,14 +1815,14 @@ class CChatWidget : public textWidget {
 public:
     class CChatSave : public Bitmap16Bit {
     public:
-        unsigned char m_saved;  // +0x38
+        bool m_saved;  // +0x38
 
         // DC1618 constructs the base; DC1621 assigns the flag in the body.
         DC_ADDRESS(0x148bec, 0x64)
         DC_LOC(1618, 5)
         CChatSave(int w, int h) : Bitmap16Bit(w, h)
         {
-            m_saved = 0;
+            m_saved = false;
         }
 
         // singleselectionwindow.cpp:1625. DC1626 sets the
@@ -1831,13 +1831,13 @@ public:
         DC_LOC(1625, 4)
         void Save(int x, int y)
         {
-            m_saved = 1;
+            m_saved = true;
             Grab(gpWindowManager->screenBitmap, x, y);
         }
 
         DC_ADDRESS(0x148c8c, 0x12)
         DC_LOC(1631, 3)
-        unsigned char IsSaved() { return m_saved; }
+        bool IsSaved() { return m_saved; }
     };
 
     DC_ADDRESS(0x148ca0, 0xd8)
@@ -2059,7 +2059,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                     || gbInCampaign != 0);
     g_singleSelectionWindow = this;
     saveGameMode = 0;
-    loadMode = 0;
+    loadMode = false;
     m_randomMapMode = 0;
     g_scenarioListVisibleRows = 18;
 
@@ -2070,7 +2070,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         m_townHeadingId = 342;
 
     if (gameMode == SINGLE_SELECTION_LOAD_GAME) {
-        loadMode = 1;
+        loadMode = true;
     } else if (gameMode == SINGLE_SELECTION_SAVE_GAME) {
         saveGameMode = 1;
         textIndex = -1;
@@ -2374,7 +2374,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                     "smalfont.fnt", font::PRIMARY, font::LEFT_JUSTIFIED,
                     NULL, 0, 353 + i, 0x100, 0, 7, 5);
                 edit->hide();
-                edit->SetAutoDraw(1);
+                edit->SetAutoDraw(true);
                 Widgets.push_back(edit);
             }
         }
@@ -2556,7 +2556,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         pNewPlayerUpdateMan = new CNewPlayerUpdateMan;
 
     if ((loadMode && !gbRemoteOn) || saveGameMode) {
-        SetupScenarioOptions(0);
+        SetupScenarioOptions(false);
     } else {
         hideRandomMapOptions();
         TurnOffScenarioOptions();
@@ -2567,7 +2567,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if (gbRemoteOn && !saveGameMode) {
         TurnChatOn(false);
         if (!IsHost())
-            GetWidget(BEGIN_ID)->enable(0);
+            GetWidget(BEGIN_ID)->enable(false);
     }
 
     SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
@@ -2578,14 +2578,14 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     if (saveGameMode) {
         SetFocus(160);
-        saveGameEdit->SetAutoDraw(1);
+        saveGameEdit->SetAutoDraw(true);
         if (SelectionHeaders.size() == 0)
             SetCurrentMap(-1, false);
         UpdateAllyEnemyFlags(false);
     }
     if (saveGameMode || loadMode) {
         for (int i = EASY_ID; i <= IMPOSSIBLE_ID; ++i)
-            GetWidget(i)->enable(0);
+            GetWidget(i)->enable(false);
     }
 }
 
@@ -3216,7 +3216,7 @@ void TSingleSelectionWindow::UpdateMainWindow()
     ShowWidget(IMPOSSIBLE_ID);
     ShowWidget(BEGIN_ID);
     if (SelectionHeaders.size() == 0 && loadMode)
-        GetWidget(BEGIN_ID)->enable(0);
+        GetWidget(BEGIN_ID)->enable(false);
 }
 
 VA(0x0057FEB0, 0x57A)
@@ -3390,7 +3390,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     if (IsHost()) {
         UpdateAllyEnemyFlags(true);
         widget* w = GetWidget(BEGIN_ID);
-        w->enable(1);
+        w->enable(true);
         w->Draw();
     }
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -3404,7 +3404,7 @@ VA(0x00580A70, 0x68B)
 DC_ADDRESS(0x135f04, 0x484)
 MAC_ADDRESS(0x178b94, 0x33c)
 DC_LOC(2838, 93)
-void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
+void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 {
     // DC 2839 constructs msg at procedure scope (DC local sp+0x4c) for
     // Update(msg); Complete's Update takes none, but the unused local stays
@@ -4756,7 +4756,7 @@ int TSingleSelectionWindow::Update()
                 if (gpGame->sSetup.playerPos[i] >= 0
                         && (loadMode == 0
                             || gpGame->playerDead[i] == 0)) {
-                    DrawHeroAdvancedOption(i, 0, pos);
+                    DrawHeroAdvancedOption(i, false, pos);
                     ++pos;
                 }
             }
@@ -5040,7 +5040,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     if (!flagBack->IsSaved())
         flagBack->Save(456, 402);
     else if (update)
-        flagBack->Restore(0);
+        flagBack->Restore(false);
 
     if (saveGameMode) {
         playerPos = gpGame->GetLocalPlayerGamePos();
@@ -5205,11 +5205,11 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                            != MAP_FORMAT_RESTORATION_OF_ERATHIA
                     && gpGame->sMapHeader.iVersion
                            != MAP_FORMAT_ARMAGEDDONS_BLADE)
-                w->enable(0);
+                w->enable(false);
             else if (loadMode && m_fileHeaders.size() == 0)
-                w->enable(0);
+                w->enable(false);
             else
-                w->enable(1);
+                w->enable(true);
             w->Draw();
         }
     }
@@ -5487,9 +5487,9 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 {
     CClickMsg* pMsg = static_cast<CClickMsg*>(pNetMsg);
     message msg;
-    unsigned char bExitFlag;
+    bool bExitFlag;
     msg.codeY = pMsg->m_widgetId;
-    OnWidgetDeselect(&msg, &bExitFlag, 1);
+    OnWidgetDeselect(&msg, &bExitFlag, true);
     return true;
 }
 
@@ -5536,7 +5536,7 @@ TTownType pick_next_alignment(int legalAlignments, TTownType type)
 MAC_ADDRESS(0x17e3c4, 0x60)
 void TSingleSelectionWindow::toggleGeneratedMapList()
 {
-    SetupScenarioOptions(1);
+    SetupScenarioOptions(true);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     this->Update();
 }
@@ -5551,8 +5551,8 @@ DC_ADDRESS(0x13c79c, 0x22d4)
 MAC_ADDRESS(0x17e644, 0xd5c)  // anchor-callee WindowHandler's id==0x200/codeX==13 arm calls it (msg, &redraw, 0) - the DC signature exactly; size 0.57x
 DC_LOC(5100, 831)
 int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
-                                              unsigned char* exitFlag,
-                                              unsigned char remoteClick)
+                                              bool* exitFlag,
+                                              bool remoteClick)
 {
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg->codeY) {
@@ -5628,7 +5628,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     switch (msg->codeY) {
     case BACK_ID:
         msg->codeY = DIALOG_RETURN_CANCEL;
-        *exitFlag = 1;
+        *exitFlag = true;
         if (IsMultiPlayer() && !saveGameMode)
             RemoteCleanup();
         if (saveGameMode)
@@ -5672,7 +5672,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
                        static_cast<TTownType>(thisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-                       0);
+                       false);
         }
         break;
     }
@@ -5701,7 +5701,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
                        static_cast<TTownType>(thisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-                       0);
+                       false);
         }
         break;
     }
@@ -5726,7 +5726,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 CRequestHeroFaceReplyMsg netMsg(
                     thisPlayer->m_playerPos, thisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-                DrawHeroAdvancedOption(clickPos, 1, -1);
+                DrawHeroAdvancedOption(clickPos, true, -1);
             }
         }
         break;
@@ -5751,7 +5751,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 CRequestHeroFaceReplyMsg netMsg(
                     thisPlayer->m_playerPos, thisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-                DrawHeroAdvancedOption(clickPos, 1, -1);
+                DrawHeroAdvancedOption(clickPos, true, -1);
             }
         }
         break;
@@ -5772,7 +5772,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         break;
 
     case SCENARIO_OPTIONS_ID:
-        SetupScenarioOptions(0);
+        SetupScenarioOptions(false);
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
@@ -5905,7 +5905,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case CHAT_DESC_ID:
         if (gbRemoteOn && !receivingMaps) {
             if (chatShowing)
-                TurnChatOff(1);
+                TurnChatOff(true);
             else
                 TurnChatOn(true);
         }
@@ -5935,7 +5935,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                                     int(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
-                DrawHeroAdvancedOption(pos, 1, -1);
+                DrawHeroAdvancedOption(pos, true, -1);
             }
         }
         break;
@@ -6047,7 +6047,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
-            DrawHeroAdvancedOption(i, 1, -1);
+            DrawHeroAdvancedOption(i, true, -1);
         }
         break;
     }
@@ -6079,7 +6079,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
-            DrawHeroAdvancedOption(i, 1, -1);
+            DrawHeroAdvancedOption(i, true, -1);
         }
         break;
     }
@@ -6217,14 +6217,14 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
     DATA(0x0068346c) static int lastIMHoverID = -1;
 
-    unsigned char bExitFlag = 0;
+    bool bExitFlag = false;
     PollSound();
 
     if (loadMode && notifyNoSaved) {
         notifyNoSaved = 0;
         NormalDialog(GameText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        GetWidget(BEGIN_ID)->enable(0);
+        GetWidget(BEGIN_ID)->enable(false);
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
@@ -6321,7 +6321,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
             }
         } else if (msg.id == MESSAGE_WIDGET) {
             if (msg.codeX == widget::WIDGET_DESELECT)
-                OnWidgetDeselect(&msg, &bExitFlag, 0);
+                OnWidgetDeselect(&msg, &bExitFlag, false);
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             DATA(0x00683470) static int lastIMHoverID = -1;
             int id = findWidget(msg.mouseX, msg.mouseY);
@@ -6332,20 +6332,20 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                         previous->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(
-                            lastIMHoverID - HERO_POSITION_1_ID, 1, -1);
+                            lastIMHoverID - HERO_POSITION_1_ID, true, -1);
                     }
                     if (IsHost()) {
                         widget* hovered = GetWidget(id);
                         hovered->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
-                        DrawHeroAdvancedOption(id - HERO_POSITION_1_ID, 1, -1);
+                        DrawHeroAdvancedOption(id - HERO_POSITION_1_ID, true, -1);
                     }
                     lastIMHoverID = id;
                 } else if (lastIMHoverID != -1) {
                     widget* previous = GetWidget(lastIMHoverID);
                     previous->send_message(
                         widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-                    DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, 1, -1);
+                    DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, true, -1);
                     lastIMHoverID = -1;
                 }
             }
@@ -6942,7 +6942,7 @@ bool TSingleSelectionWindow::SendSetupInfo(
     msg.m_waterContent = m_randomMapOptions.m_waterContent;
     msg.m_monsterStrength = m_randomMapOptions.m_monsterStrength;
     TransmitRemoteDataDPID(&msg, dpid, false, true);
-    return 1;
+    return true;
 }
 
 // Inlined in HandleNetMsg.
@@ -7001,7 +7001,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 
     int iReturn = gpGame->ReceiveSaveGame(
         msg->m_fileSize, msg->m_fullGameCRC, msg->m_from,
-        0, msg->m_isDiff);
+        false, msg->m_isDiff);
     if (!iReturn) {
         UnloadProgressBar();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -7487,7 +7487,7 @@ void TSingleSelectionWindow::OnSetAGRMsg(
         return;
     pPlayer->m_startBonusIndex = pMsg->m_agr;
     if (!inPopup)
-        DrawHeroAdvancedOption(pMsg->m_gamePos, 1, -1);
+        DrawHeroAdvancedOption(pMsg->m_gamePos, true, -1);
 }
 
 VA(0x0058B120, 0x3E8)
@@ -7503,7 +7503,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     scenarioOptionsStarted = 0;
     inScenarioOptions = 0;
     notifyNoSaved = 0;
-    SetupScenarioOptions(0);
+    SetupScenarioOptions(false);
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;
     SetCurrentMap(0, false);
@@ -7729,17 +7729,17 @@ bool TSingleSelectionWindow::OnBeginGame()
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
         if (!generateRandomMap(name.c_str()))
-            return 0;
+            return false;
         if (GetHeader(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"),
                       const_cast<char*>(name.c_str()), &m_localHeader))
-            return 0;
+            return false;
         applyHeaderToGame(&m_localHeader);
     }
 
     if (!loadMode && gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
             && gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
             && gpGame->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
-        return 0;
+        return false;
 
     if (loadMode) {
         int gameVersionClass;
@@ -7761,7 +7761,7 @@ bool TSingleSelectionWindow::OnBeginGame()
             NormalDialog(format_string(versionMessage, gameType).c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
-            return 0;
+            return false;
         }
     } else {
         int mapVersionClass;
@@ -7782,18 +7782,18 @@ bool TSingleSelectionWindow::OnBeginGame()
             NormalDialog(format_string(versionMessage, gameType).c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
-            return 0;
+            return false;
         }
     }
 
     widget* w = GetWidget(BEGIN_ID);
     if (w && (w->status & widget::WIDGET_DISABLED))
-        return 0;
+        return false;
 
     if (SelectionHeaders.size() == 0 && !m_randomMapSelected) {
         NormalDialog((*GameText)[GENERAL_TEXT_NO_MAPS_TO_PLAY],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return 0;
+        return false;
     }
 
     CNetPlayerHandlerPlayer* player = GetThisPlayer();
@@ -7801,7 +7801,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         NormalDialog(
             (*GameText)[GENERAL_TEXT_MULTIPLAYER_POSITION_REQUIRED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return 0;
+        return false;
     }
 
     if (IsMultiPlayer()) {
@@ -7809,7 +7809,7 @@ bool TSingleSelectionWindow::OnBeginGame()
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_MULTIPLAYER_REQUIRES_TWO_PLAYERS],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            return 0;
+            return false;
         }
     }
 
@@ -7881,12 +7881,12 @@ bool TSingleSelectionWindow::BeginSavedGame()
         SendPlayerPositions(0);
         g_playerTurn = giCurPlayer;
         if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
-            return 0;
+            return false;
         }
     }
 
     IncProgressBar(true);
-    return 1;
+    return true;
 }
 
 // The new-scenario launch arm. Size the world, reseat the duration and the
@@ -8021,7 +8021,7 @@ VA(0x0058cbf0, 0x152)
 DC_ADDRESS(0x142fac, 0x11e)
 MAC_ADDRESS(0x184384, 0x184)
 DC_LOC(7964, 24)
-void TSingleSelectionWindow::TurnChatOff(unsigned char update)
+void TSingleSelectionWindow::TurnChatOff(bool update)
 {
     chatToggle->SetText(GameText->GetText(GENERAL_TEXT_SHOW_CHAT));
     GetWidget(SCENARIO_DESC_ID)->show();
@@ -8056,7 +8056,7 @@ DC_ADDRESS(0x143138, 0x84)
 MAC_ADDRESS(0x184538, 0xac)
 DC_LOC(7997, 19)
 void TSingleSelectionWindow::UpdateTown(
-        int pos, TTownType town, unsigned char inPopup)
+        int pos, TTownType town, bool inPopup)
 {
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(pos);
     if (!pPlayer)
@@ -8067,7 +8067,7 @@ void TSingleSelectionWindow::UpdateTown(
         MakeHeroFilter();
         CheckFaces();
         if (!inPopup)
-            DrawHeroAdvancedOption(pos, 1, -1);
+            DrawHeroAdvancedOption(pos, true, -1);
     }
 }
 
@@ -8081,12 +8081,12 @@ bool TSingleSelectionWindow::HasMultipleTowns(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
     if (slotAtt->HasRandomAlignment)
-        return 0;
+        return false;
     long alignmentCount = get_alignment_count(
         static_cast<unsigned short>(slotAtt->legal_alignments));
     if (alignmentCount > 1)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 VA(0x0058CEB0, 0xF7)
@@ -8096,7 +8096,7 @@ DC_LOC(8034, 31)
 bool TSingleSelectionWindow::CanChooseTown(int gamePos)
 {
     if (loadMode)
-        return 0;
+        return false;
     CMapHeaderData* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
@@ -8108,9 +8108,9 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
     if (!isHotSeat) {
         if (player->IsHuman()
                 && player->dpid != gsThisNetPlayerInfo.dpid)
-            return 0;
+            return false;
         if (!player->IsHuman() && !IsHost())
-            return 0;
+            return false;
     }
     return slotAtt->HasRandomAlignment || HasMultipleTowns(gamePos);
 }
@@ -8122,7 +8122,7 @@ DC_LOC(8067, 36)
 bool TSingleSelectionWindow::CanChooseHero(int gamePos)
 {
     if (loadMode)
-        return 0;
+        return false;
     CMapHeaderData* mp = &gpGame->sMapHeader;
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
@@ -8133,13 +8133,13 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
         iMPNetProtocol == MP_HOTSEAT;
     if (!isHotSeat && player->IsHuman()
             && player->dpid != gsThisNetPlayerInfo.dpid)
-        return 0;
+        return false;
     if (GetDisplayTown(gamePos) == eTownNeutral)
-        return 0;
+        return false;
     if (!player->IsHuman())
-        return 0;
+        return false;
     if (slotAtt->GenerateHero)
-        return 1;
+        return true;
     bool hasRandomHero = slotAtt->hasRandomHero != 0;
     return hasRandomHero;
 }
@@ -8282,7 +8282,7 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
     }
     textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + 345));
     w->SetText(player->sName);
-    DrawHeroAdvancedOption(gamePos, 1, -1);
+    DrawHeroAdvancedOption(gamePos, true, -1);
 }
 
 // singleselectionwindow.cpp:8256. Update calls it at DC4340.
@@ -8321,11 +8321,11 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
             if (currentIndex < 0)
                 currentIndex = 0;
             fileSlider->SetState(currentIndex);
-            return 1;
+            return true;
         }
         ++i;
     }
-    return 0;
+    return false;
 }
 
 // DC 8299/8434 recover CalcPosition/GetDisplayTown; 8504/8511 name
@@ -8338,7 +8338,7 @@ DC_ADDRESS(0x143a7c, 0x158a)
 MAC_ADDRESS(0x184ff0, 0xccc)  // anchor-callee both CEnterNameEdit overrides call it (pos, 1, -1) after the name commit, matching DC OnNameChange->DrawHeroAdvancedOption; also called from WindowHandler per DC edge; size 0.48x
 DC_LOC(8297, 344)
 void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
-                                                    unsigned char update,
+                                                    bool update,
                                                     int position)
 {
     if (position == -1)
@@ -8408,15 +8408,15 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         widget* left = GetWidget(playerPos + 215);
         widget* rite = GetWidget(playerPos + 223);
         if (CanChooseTown(playerPos)) {
-            left->enable(1);
-            rite->enable(1);
+            left->enable(true);
+            rite->enable(true);
             left->show();
             rite->show();
             left->Draw();
             rite->Draw();
         } else {
-            left->enable(0);
-            rite->enable(0);
+            left->enable(false);
+            rite->enable(false);
             left->hide();
             rite->hide();
         }
@@ -8440,15 +8440,15 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         rite = GetWidget(playerPos + 239);
         unsigned char canChooseHero = this->CanChooseHero(playerPos);
         if (canChooseHero) {
-            left->enable(1);
-            rite->enable(1);
+            left->enable(true);
+            rite->enable(true);
             left->show();
             rite->show();
             left->Draw();
             rite->Draw();
         } else {
-            left->enable(0);
-            rite->enable(0);
+            left->enable(false);
+            rite->enable(false);
             left->hide();
             rite->hide();
         }
@@ -8527,15 +8527,15 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                     && !pPlayer->IsHuman()
                     && (CanChooseTown(playerPos) || hasTown != 0))
                 || iMPNetProtocol == MP_HOTSEAT) {
-            left->enable(1);
-            rite->enable(1);
+            left->enable(true);
+            rite->enable(true);
             left->show();
             rite->show();
             left->Draw();
             rite->Draw();
         } else {
-            left->enable(0);
-            rite->enable(0);
+            left->enable(false);
+            rite->enable(false);
             left->hide();
             rite->hide();
         }
@@ -8852,7 +8852,7 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
             if (player && GetDisplayTown(pos) == TOWN_CONFLUX) {
                 player->m_townIndex = eTownNeutral;
                 // Mac 0:0x1863d8 passes the stored town, not a literal.
-                UpdateTown(pos, H3_ENUM_DECODE(TTownType, player->m_townIndex), 0);
+                UpdateTown(pos, H3_ENUM_DECODE(TTownType, player->m_townIndex), false);
             }
         }
     }

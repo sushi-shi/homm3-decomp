@@ -242,9 +242,9 @@ DATA(0x0069d80c) bool g_lobbyLaunched;
 // Retail-only byte armed when player-drop recovery resumes through
 // game::NextPlayer. No surviving symbol attests a semantic name.
 DATA(0x0069d804) unsigned char GameMode;
-DATA(0x0069d80d) unsigned char gbPlayerDrop;
+DATA(0x0069d80d) bool gbPlayerDrop;
 DATA(0x0069d80e) bool g_weMoved;
-DATA(0x00682a38) unsigned char gbFollowPlayerMode = 1;
+DATA(0x00682a38) bool gbFollowPlayerMode = true;
 
 static const long g_playerActiveUpdateInterval = 600000;
 
@@ -1185,10 +1185,10 @@ VA(0x00554410, 0x93)
 DC_ADDRESS(0x11ce14, 0x54)
 MAC_ADDRESS(0x21297c, 0xd4)
 DC_LOC(1390, 18)
-unsigned char InitRemote(eNetGameType iMPType, const char* sUserName)
+bool InitRemote(eNetGameType iMPType, const char* sUserName)
 {
     GameMode = static_cast<unsigned char>(iMPType);
-    gbFollowPlayerMode = 0;
+    gbFollowPlayerMode = false;
     g_weMoved = false;
 
     gsThisNetPlayerInfo = CNetPlayerInfo();
@@ -1198,7 +1198,7 @@ unsigned char InitRemote(eNetGameType iMPType, const char* sUserName)
            gConfig.cNetName);
     WritePrefs();
     gbRemoteOn = 1;
-    return 1;
+    return true;
 }
 
 VA(0x005544b0, 0xAA)
@@ -1373,7 +1373,7 @@ VA(0x00554b10, 0x20)
 DC_ADDRESS(0x11d290, 0x20)
 MAC_ADDRESS(0x2130b4, 0x28)
 DC_LOC(1553, 7)
-unsigned char CAnimatedDlg::Setup(
+bool CAnimatedDlg::Setup(
     const char* cText, font* pFont, const char* sSprite, int seq)
 {
     m_sSprite = sSprite;
@@ -2143,7 +2143,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
         gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 0);
     }
 
-    dlg.Close(1);
+    dlg.Close(true);
     hourGlass.Stop();
     UpdateCurrentPlayers();
 
@@ -2162,7 +2162,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     giCurWatchPlayerBit = 1 << giCurWatchPlayer;
 
     if (g_weMoved) {
-        gbPlayerDrop = 1;
+        gbPlayerDrop = true;
         gpGame->NextPlayer();
     } else {
         gpAdvManager->StartLocalPlayerTurn();
@@ -2173,7 +2173,7 @@ VA(0x00556780, 0x1C0)
 DC_ADDRESS(0x11e39c, 0xf6)
 MAC_ADDRESS(0x214310, 0x1ac)
 DC_LOC(2375, 38)
-void HandlePlayerDead(int deadGuy, unsigned char showMsg)
+void HandlePlayerDead(int deadGuy, bool showMsg)
 {
     gpGame->playerDead[deadGuy] = 1;
 
@@ -2260,7 +2260,7 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
         NormalDialog(GameText->GetText(GENERAL_TEXT_TEAM_VICTORY),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 1;
-        bDefeatedAllPlayers = 1;
+        bDefeatedAllPlayers = true;
     } else {
         NormalDialog(GameText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -2477,7 +2477,7 @@ DC_LOC(2673, 5)
 CSaveScreen::CSaveScreen(int w, int h)
     : Bitmap16Bit(w, h)
 {
-    screenSaved = 0;
+    screenSaved = false;
     m_x = 0;
     m_y = 0;
 }
@@ -2495,7 +2495,7 @@ void CSaveScreen::Save(int x, int y)
 {
     m_x = x;
     m_y = y;
-    screenSaved = 1;
+    screenSaved = true;
     Grab(gpWindowManager->screenBitmap, x, y);
 }
 
@@ -2503,7 +2503,7 @@ VA(0x00557390, 0x69)
 DC_ADDRESS(0x11ebc8, 0x92)
 MAC_ADDRESS(0x214f88, 0xb8)
 DC_LOC(2689, 10)
-void CSaveScreen::Restore(unsigned char updateScreen)
+void CSaveScreen::Restore(bool updateScreen)
 {
     if (screenSaved) {
         Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->screenBitmap,
@@ -2517,7 +2517,7 @@ VA(0x00557400, 0x4)
 DC_ADDRESS(0x11ec5c, 0x8)
 MAC_ADDRESS(0x215040, 0x8)
 DC_LOC(2701, 2)
-unsigned char CSaveScreen::IsSaved()
+bool CSaveScreen::IsSaved()
 {
     return screenSaved;
 }
@@ -2533,7 +2533,7 @@ CGameTransferSmack::CGameTransferSmack()
     m_lastFrame = -1;
     m_started = 0;
     m_saveScreen = NULL;
-    m_sending = 0;
+    m_sending = false;
     m_drawText = 1;
 }
 
@@ -2552,8 +2552,8 @@ VA(0x00557460, 0x1E)
 DC_ADDRESS(0x11ecbc, 0x1c)
 MAC_ADDRESS(0x2150f8, 0x14)
 DC_LOC(2733, 6)
-void CGameTransferSmack::Setup(int x, int y, unsigned char sending,
-                               unsigned char drawText)
+void CGameTransferSmack::Setup(int x, int y, bool sending,
+                               bool drawText)
 {
     m_x = x;
     m_y = y;
@@ -2645,14 +2645,14 @@ DC_LOC(2807, 6)
 void CGameTransferSmack::RestoreScreen()
 {
     if (m_saveScreen)
-        m_saveScreen->Restore(1);
+        m_saveScreen->Restore(true);
 }
 
 VA(0x00557720, 0x3C)
 DC_ADDRESS(0x11ee54, 0x84)
 MAC_ADDRESS(0x2153bc, 0x54)
 DC_LOC(2816, 3)
-CGameTransferDlg::CGameTransferDlg(unsigned char sending)
+CGameTransferDlg::CGameTransferDlg(bool sending)
     : CTextDialog(0x12)
 {
     m_sending = sending;
@@ -2672,7 +2672,7 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
     winWidth = 160;
     winX = 320;
     winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
-    smack.Setup(winX + 15, winY + 15, m_sending, 1);
+    smack.Setup(winX + 15, winY + 15, m_sending, true);
 }
 
 // E:\gamedcs\remote.cpp:1293
@@ -2682,7 +2682,7 @@ MAC_ADDRESS(0x215484, 0x18)
 DC_LOC(2834, 4)
 CNetMsgHandler::CNetMsgHandler()
 {
-    m_inPopup = 0;
+    m_inPopup = false;
     m_pAbortPopupMsg = NULL;
 }
 
@@ -2699,12 +2699,12 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
                                         bool* msgReceived)
 {
     if (msgReceived)
-        *msgReceived = 0;
+        *msgReceived = false;
     m_inPopup = inPopup;
     if (m_pAbortPopupMsg) {
         if (inPopup) {
             // Retail bug: the only unguarded msgReceived store.
-            *msgReceived = 1;
+            *msgReceived = true;
             return NULL;
         }
         CNetMsg* abortMsg = m_pAbortPopupMsg;
@@ -2715,7 +2715,7 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
     if (netMsg == NULL)
         return NULL;
     if (msgReceived)
-        *msgReceived = 1;
+        *msgReceived = true;
     return HandleNetMsg(netMsg);
 }
 

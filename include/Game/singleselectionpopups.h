@@ -90,7 +90,7 @@ public:
             if (gbRemoteOn && pDPlay) {
                 CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
                 if (handler) {
-                    handler->CheckHandleNet(1, NULL);
+                    handler->CheckHandleNet(true, NULL);
                     if (handler->GetAbortPopupMsg()) {
                         return ExitDialog(msg);
                     }

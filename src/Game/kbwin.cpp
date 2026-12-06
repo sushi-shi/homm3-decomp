@@ -189,7 +189,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_ACTIVATEAPP: {
             if (window != hwndApp)
                 break;
-            unsigned char active = messageParam != 0;
+            bool active = messageParam != 0;
             gbForegroundApp = active;
             if (active) {
                 if (g_appDeactivated) {
@@ -241,7 +241,7 @@ DC_LOC(585, 51)
 void Process1WindowsMessage()
 {
     MSG winMsg;
-    insideProcessMessage = 1;
+    insideProcessMessage = true;
     while (1) {
         if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&winMsg);
@@ -260,7 +260,7 @@ void Process1WindowsMessage()
         }
     }
     VideoNextFrame();
-    insideProcessMessage = 0;
+    insideProcessMessage = false;
 }
 
 // homm2 lineage kept the three non-size menu commands; the About
@@ -450,7 +450,7 @@ DATA(0x006995b4)
 HINSTANCE hInstApp;
 
 DATA(0x006995b8)
-unsigned char insideProcessMessage;
+bool insideProcessMessage;
 
 DATA(0x006995bc)
 HMENU hmnuCurrent;

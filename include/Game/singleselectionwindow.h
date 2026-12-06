@@ -577,7 +577,7 @@ public:
     // places it at the first derived dword.
     unsigned long clickTime;  // 0x60
     // DC loadMode; Complete's constructor separates load and save modes.
-    unsigned char loadMode;  // 0x64
+    bool loadMode;  // 0x64
     unsigned char saveGameMode;  // 0x65
     // Third mode byte of the run: SortMaps (0x585050) sorts and refills
     // from m_randomMapHeaders when it is set, m_fileHeaders otherwise.
@@ -840,8 +840,8 @@ public:
     void OnPlayerPosClick(int pos);
     int GetThisPlayerGamePos();
     void SetDifficultyHiLite();
-    int OnWidgetDeselect(message* msg, unsigned char* exitFlag,
-                         unsigned char remoteClick);
+    int OnWidgetDeselect(message* msg, bool* exitFlag,
+                         bool remoteClick);
     bool CanChooseTown(int gamePos);
     bool CanChooseHero(int gamePos);
     bool HasMultipleTowns(int gamePos);
@@ -861,7 +861,7 @@ public:
     unsigned char generateRandomMap(const char* name);
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     void SetCurrentMap(int map, bool bUpdate);
-    void DrawHeroAdvancedOption(int playerPos, unsigned char update,
+    void DrawHeroAdvancedOption(int playerPos, bool update,
                                 int position);
     void OnDeleteFile();
     bool assignPlayerToOpenHumanSlot(unsigned long dpid);
@@ -905,10 +905,10 @@ public:
     void TurnOffAdvancedOptions();
     bool OnClickMsg(CNetMsg* pNetMsg);
     void TurnChatOn(bool update);
-    void TurnChatOff(unsigned char update);
+    void TurnChatOff(bool update);
     void OnTownUpdateMsg(CNetMsg* pNetMsg, bool inPopup);
     void UpdateNameLists();
-    void UpdateTown(int pos, TTownType town, unsigned char inPopup);
+    void UpdateTown(int pos, TTownType town, bool inPopup);
     void SetNewPlayerSlot(CNetPlayerInfo* playerInfo);
     void removePlayer(unsigned long dpid);
     void SetupLoadGameMode();
@@ -937,7 +937,7 @@ public:
         std::vector<GameSelectionHeadersStruct>* list);
     int GetHeader(char* dir, char* filename,
                   GameSelectionHeadersStruct* header);
-    void SetupScenarioOptions(unsigned char randomMaps);
+    void SetupScenarioOptions(bool randomMaps);
     void SetupAdvancedOptions();
     void toggleRandomMapOptions();
     void createRandomMapOptionWidgets();

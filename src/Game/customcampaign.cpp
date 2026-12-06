@@ -344,7 +344,7 @@ void t_start_spell_scroll_bonus::apply(int whichPlayer) const
     if (target != NULL) {
         // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
         type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->GiveArtifact(scroll, 0, 0);
+        target->GiveArtifact(scroll, 0, false);
     }
 }
 
@@ -530,7 +530,7 @@ void t_start_artifact_bonus::apply(int whichPlayer) const
     if (target != NULL) {
         // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
         type_artifact granted(static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->GiveArtifact(granted, 0, 0);
+        target->GiveArtifact(granted, 0, false);
     }
 }
 
@@ -1445,7 +1445,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         }
     }
     if (currentHero->heroArmy.get_creature_total() == 0)
-        gpGame->SetRandomHeroArmies(currentHero->id, 0, 0);
+        gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
 
     if (m_retainSpellbook) {
         currentHero->clearSpells();
@@ -1474,7 +1474,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             if (artifact.type != eArtifactNone)
                 currentHero->equip_artifact(artifact, slot);
         }
-        while (currentHero->get_number_in_backpack(1) > 0) {
+        while (currentHero->get_number_in_backpack(true) > 0) {
             currentHero->remove_backpack_artifact(
                 static_cast<short>(currentHero->get_last_backpack_index()));
         }
@@ -1529,7 +1529,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
-                          currentHero->playerOwner, currentHero->GetVisibility(), 1);
+                          currentHero->playerOwner, currentHero->GetVisibility(), true);
     gpGame->sCampaign.assigned_carryover.push_back(currentHero->id);
 }
 
@@ -1543,7 +1543,7 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
     playerData& recipient = gpGame->player[player];
     for (int playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
         hero* target = gpGame->GetHero(recipient.heroes[playerHero]);
-        if (target->GiveArtifact(artifact, 0, 0))
+        if (target->GiveArtifact(artifact, 0, false))
             break;
     }
 }
@@ -1604,7 +1604,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
-                          currentHero->playerOwner, currentHero->GetVisibility(), 1);
+                          currentHero->playerOwner, currentHero->GetVisibility(), true);
 }
 
 // The map placeholders are handed the campaign's carried heroes strongest
@@ -2350,7 +2350,7 @@ VA(0x00488ee0, 0x1D)
 MAC_ADDRESS(0x097548, 0x44)
 void TCampaignBrief::CampaignHeaderStruct::startMusic()
 {
-    gpSoundManager->StartMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, 1);
+    gpSoundManager->StartMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, true);
 }
 
 // Mac retains this shared prerequisite check; both the start-option
@@ -2565,7 +2565,7 @@ void TCampaignBrief::MapTextStruct::play()
             } else if (music && AIL_stream_status(MP3stream)
                                     != SMP_PLAYING) {
                 gConfig.musicOn /= 2;
-                gpSoundManager->StartMP3(music, 0, 1);
+                gpSoundManager->StartMP3(music, 0, true);
                 mp3Started = 1;
             }
 

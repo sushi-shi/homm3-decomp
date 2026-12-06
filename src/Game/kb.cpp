@@ -81,7 +81,7 @@ DATA(0x0067f56c) int gbSkipIntro = 1;
 // giHighMemBuffer, ColorCyclingEnabled and townBuildingSpriteNames in this
 // order).
 DATA(0x0067f570) int giHighMemBuffer = 5;
-DATA(0x0067f574) unsigned char ColorCyclingEnabled = 1;
+DATA(0x0067f574) bool ColorCyclingEnabled = true;
 // The nine town-hall icon definitions, indexed by town::type. Dreamcast
 // publishes the shared name townBuildingSpriteNames; townmgr's two readers
 // and type_dialog_icon::set here use it.
@@ -170,7 +170,7 @@ DATA(0x00699514)
 Bitmap16Bit* mainBack = NULL;
 DATA(0x00699518)
 static Bitmap16Bit* g_gameSelectBack = NULL;
-DATA(0x0069951c) unsigned char bDefeatedAllPlayers = 0;
+DATA(0x0069951c) bool bDefeatedAllPlayers = false;
 DATA(0x00699520)
 int giNormalDialogMBType = 0;
 DATA(0x00699524)
@@ -419,7 +419,7 @@ bool InitializeAdventureEventText();
 bool InitializeSpellTraitsTable();
 bool InitializeHeroTraitsTable();
 bool InitializeHeroClassTraitsTable();
-unsigned char initialize_ballistics_table();
+bool initialize_ballistics_table();
 bool InitializeSSkillTraitsTable();
 bool InitializeArtifactTraitsTable();
 bool InitializeVCDescriptions();
@@ -832,7 +832,7 @@ void LostGame()
 {
     unsigned char done = 0;
     VideoOpen(34, 0, 0, 0, 0, 0, true, true);
-    gpSoundManager->StartMP3("UltimateLose", 1, 1);
+    gpSoundManager->StartMP3("UltimateLose", 1, true);
     for (int i = 0; i < 3; i++) {
         Sleep(500);
         gpSoundManager->service_sounds();
@@ -865,7 +865,7 @@ void LostGame()
     }
 
     VideoClose();
-    gpWindowManager->FadeScreen(1, 4, 0);
+    gpWindowManager->FadeScreen(1, 4, false);
     int status;
     do {
         gpSoundManager->service_sounds();
@@ -1472,7 +1472,7 @@ int oldmain()
                     gpSoundManager->StartMP3(
                         DATA_COMPGEN(0x0066c29c, congratsMusicName,
                                      "Win Scenario"),
-                        0, 1);
+                        0, true);
             }
 
             gbGameOver = 0;
@@ -2009,7 +2009,7 @@ DC_LOC(2367, 47)
 int NormalDialogHandler(message& msg)
 {
     if (gpAdvManager && gpAdvManager->advWindow)
-        gpAdvManager->advWindow->animate_bottom_view(1);
+        gpAdvManager->advWindow->animate_bottom_view(true);
     if (!giDialogTimeout && g_turnDuration.IsExpired()) {
         if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
             giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
@@ -2017,11 +2017,11 @@ int NormalDialogHandler(message& msg)
             return ExitNormalDialog(msg);
     }
     if (gbRemoteOn && !giDialogTimeout) {
-        bool msgReceived = 0;
+        bool msgReceived = false;
         if (pDPlay) {
             CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
             if (handler) {
-                handler->CheckHandleNet(1, &msgReceived);
+                handler->CheckHandleNet(true, &msgReceived);
                 if (msgReceived && handler->GetAbortPopupMsg()) {
                     if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
                         giDialogTimeout =
@@ -2178,7 +2178,7 @@ int EventWindowHandler(message& msg)
                 widget* second =
                     GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
                 second->set_visible(false);
-                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
+                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
                 GetCurrentNormalDialog()->DrawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -2194,7 +2194,7 @@ int EventWindowHandler(message& msg)
                 widget* second =
                     GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
                 second->set_visible(true);
-                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
+                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
                 GetCurrentNormalDialog()->DrawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -2247,8 +2247,8 @@ void PlayerDead(int iWhichPlayer)
     int x;
     int i;
 
-    gbRetreatWin = 0;
-    gbSurrenderWin = 0;
+    gbRetreatWin = false;
+    gbSurrenderWin = false;
 
     playerData* player = &gpGame->player[iWhichPlayer];
     gpGame->playerDead[iWhichPlayer] = 1;
@@ -2296,7 +2296,7 @@ void PlayerDead(int iWhichPlayer)
 
     if (gbRemoteOn) {
         if (gpGame->IsHuman(iWhichPlayer)) {
-            HandleRemoteDeadPlayerExit(iWhichPlayer, 0);
+            HandleRemoteDeadPlayerExit(iWhichPlayer, false);
         } else {
             CMCDeadPlayer deadMsg(iWhichPlayer);
             SendMapChange(&deadMsg);
@@ -3097,7 +3097,7 @@ void CheckEndGame(int bForceWin)
         giEndSequence = 1;
     }
     if (standardVictoryAllowed && liveOpponents == 0) {
-        bDefeatedAllPlayers = 1;
+        bDefeatedAllPlayers = true;
         gbGameOver = 1;
         gameWon = 1;
         giEndSequence = 1;
@@ -3658,14 +3658,14 @@ static void ShowCongrats(int hsType)
     cTemp[0] = static_cast<char>(toupper(cTemp[0]));
     VideoOpen(0x23, 0, 0, 0, 0, 1, false, true);
     gpSoundManager->StartMP3(
-        DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, 1);
+        DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, true);
     CongratsWait(hsType, cTemp, baseScore, score, dayz);
     VideoClose();
     gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
                                            landName.c_str());
     gpMouseManager->ShowPointer(false);
     gpWindowManager->colorCyclingOn = 1;
-    gpWindowManager->FadeScreen(1, 4, 0);
+    gpWindowManager->FadeScreen(1, 4, false);
 }
 
 VA(0x004f42c0, 0x43)
@@ -3742,7 +3742,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++) {
             gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
                                   APP_MENU_REVEAL_COORDINATE, level,
-                                  giCurPlayer, APP_MENU_REVEAL_RADIUS, 1);
+                                  giCurPlayer, APP_MENU_REVEAL_RADIUS, true);
         }
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
@@ -3851,7 +3851,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             type_artifact artifact(
                 TArtifact(idItem - APP_MENU_ARTIFACT_FIRST));
             if (currentHero)
-                currentHero->GiveArtifact(artifact, 0, 0);
+                currentHero->GiveArtifact(artifact, 0, false);
         }
 
         else if (idItem >= APP_MENU_SPELL_ALL
@@ -3863,7 +3863,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                 markGameAsCheated();
                 if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                     artifact.type = TArtifact(eArtifactSpellbook);
-                    currentHero->GiveArtifact(artifact, 1, 1);
+                    currentHero->GiveArtifact(artifact, 1, true);
                 }
 
                 switch (idItem) {
@@ -3953,7 +3953,7 @@ VA(0x004f4c00, 0x2AA)
 DC_ADDRESS(0x0e5214, 0x94)
 MAC_ADDRESS(0x1164bc, 0x2c4)
 DC_LOC(4806, 38)
-void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
+void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg)
 {
     if (gbRemoteOn) {
         if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
@@ -4742,7 +4742,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
         if (dialog_info.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
-            okayButton->enable(0);
+            okayButton->enable(false);
         widgets.push_back(okayBorder);
         widgets.push_back(okayButton);
         break;
@@ -4774,7 +4774,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
-        okayButton->enable(0);
+        okayButton->enable(false);
         widgets.push_back(okayBorder);
         widgets.push_back(okayButton);
         break;

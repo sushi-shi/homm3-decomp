@@ -41,7 +41,7 @@ enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 // slots named for their role - provisional).
 extern HWND hwndApp;                    // 0x699600
 extern HINSTANCE hInstApp;            // 0x6995b4
-extern unsigned char insideProcessMessage;    // 0x6995b8
+extern bool insideProcessMessage;    // 0x6995b8
 extern HMENU hmnuCurrent;                  // 0x6995bc
 extern HMENU hmnuApp;                // 0x699604
 extern int gbNoDialogMenusOn;            // 0x699618

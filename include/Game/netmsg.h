@@ -262,8 +262,8 @@ public:
         m_rightHero = 0;
         m_seed = 0;
         m_winner = 0;
-        m_retreatWin = 0;
-        m_combatSurrender = 0;
+        m_retreatWin = false;
+        m_combatSurrender = false;
         m_leftOwner = 0;
         m_leftGold = 0;
         m_rightOwner = 0;
@@ -277,8 +277,8 @@ public:
     unsigned char m_rightHero;  // +0x01e
     int m_seed;  // +0x020
     int m_winner;  // +0x024
-    unsigned char m_retreatWin;  // +0x028
-    unsigned char m_combatSurrender;  // +0x029
+    bool m_retreatWin;  // +0x028
+    bool m_combatSurrender;  // +0x029
     int m_leftOwner;  // +0x02c
     int m_leftGold;  // +0x030
     int m_rightOwner;  // +0x034
@@ -305,8 +305,8 @@ public:
     unsigned long m_fileSize;
     unsigned long m_fullGameCRC;
     unsigned long m_thisPlayerDead;
-    unsigned char m_isDiff;
-    unsigned char m_makeOrig;
+    bool m_isDiff;
+    bool m_makeOrig;
 
     DC_ADDRESS(0x0bd0b4, 0x58)
     DC_LOC(295, 7)

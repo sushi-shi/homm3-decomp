@@ -29,7 +29,7 @@
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x0069ca28) static TMultiPlayerWindow* g_multiPlayerWindow;
 
-unsigned char InitRemote(eNetGameType netGameType, const char* sUserName);
+bool InitRemote(eNetGameType netGameType, const char* sUserName);
 bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
 DC_ADDRESS(0x0ffaac, 0x12)
@@ -278,8 +278,8 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
 
     AddWidgetsToMessageStream();
     SetFocus(field1->id);
-    field1->SetAutoDraw(1);
-    field2->SetAutoDraw(1);
+    field1->SetAutoDraw(true);
+    field2->SetAutoDraw(true);
     GetWidget(OKAY_ID)->set_help_text(gMPHelp[2].Rollover, NULL, false);
     GetWidget(BACK_ID)->set_help_text(gMPHelp[3].Rollover, NULL, false);
 }
@@ -301,7 +301,7 @@ DC_ADDRESS(0x10286c, 0x24)
 DC_LOC(521, 3)
 inline void CMPInputDlg::DisableOK()
 {
-    GetWidget(OKAY_ID)->enable(0);
+    GetWidget(OKAY_ID)->enable(false);
 }
 
 // The CHotSeatDlg helpers DC keeps out of line (GetPlayerCount,
@@ -647,12 +647,12 @@ void TMultiPlayerWindow::Update()
     CHeroSessions::eSessionStatus status;
     unsigned long count = pSessions->GetCount();
     int shown = 0;
-    unsigned char haveName = 0;
+    bool haveName = false;
 
     const char* pn = playerName->GetText();
     unsigned char anySelected = 0;
     if (pn && strlen(pn))
-        haveName = 1;
+        haveName = true;
 
     if (!showSplash) {
         if (count > 0) {
@@ -697,9 +697,9 @@ void TMultiPlayerWindow::Update()
             }
 
             if (shown > 0 && haveName && anySelected)
-                join->enable(1);
+                join->enable(true);
             else
-                join->enable(0);
+                join->enable(false);
             if (host) {
                 host->enable(haveName);
                 host->Draw();
@@ -709,7 +709,7 @@ void TMultiPlayerWindow::Update()
             if (hostJoinScreen)
                 join->enable(haveName);
             else
-                join->enable(0);
+                join->enable(false);
             if (host)
                 host->enable(haveName);
             DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -808,7 +808,7 @@ inline bool TMultiPlayerWindow::OnIPX()
         if (host)
             host->show();
         join->show();
-        join->enable(0);
+        join->enable(false);
         RefreshSessions();
         return true;
     }
@@ -830,7 +830,7 @@ inline bool TMultiPlayerWindow::OnModem()
     if (host)
         host->show();
     join->show();
-    join->enable(1);
+    join->enable(true);
     Update();
     return true;
 }
@@ -1077,7 +1077,7 @@ inline bool TMultiPlayerWindow::OnDirect()
     if (host)
         host->show();
     join->show();
-    join->enable(1);
+    join->enable(true);
     Update();
     return true;
 }
@@ -1275,9 +1275,9 @@ void CMPInputDlg::UpdateOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(field1->GetText()))
-            GetWidget(OKAY_ID)->enable(0);
+            GetWidget(OKAY_ID)->enable(false);
         else
-            GetWidget(OKAY_ID)->enable(1);
+            GetWidget(OKAY_ID)->enable(true);
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
@@ -1419,7 +1419,7 @@ bool TMultiPlayerWindow::OnJoin()
     if (session->IsPasswordProtected()) {
         dlg.header1->SetText(gMPHelp[6].Rollover);
         dlg.header2->SetText(GameText->GetText(GENERAL_TEXT_PASSWORD));
-        dlg.field1->enable(0);
+        dlg.field1->enable(false);
         dlg.field1->SetText(sessName);
         dlg.DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         dlg.SetFocus(dlg.field2->id);
@@ -1500,8 +1500,8 @@ bool TMultiPlayerWindow::OnTCP()
         host->show();
     join->show();
     search->show();
-    search->enable(1);
-    join->enable(0);
+    search->enable(true);
+    join->enable(false);
 
     if (GetIPAddress(ipAddress)) {
         if (!GetWidget(IP_ADDRESS)) {
@@ -1673,10 +1673,10 @@ CHotSeatDlg::CHotSeatDlg()
     edit[0]->SetText(g_multiPlayerWindow->playerName->GetText());
     SetFocus(edit[0]->id);
     for (j = 0; j < kNumPlayers; j++)
-        edit[j]->SetAutoDraw(1);
+        edit[j]->SetAutoDraw(true);
     widget* w = GetWidget(OKAY_ID);
     w->set_help_text(gMPHelp[2].Rollover, NULL, false);
-    w->enable(0);
+    w->enable(false);
     w = GetWidget(BACK_ID);
     w->set_help_text(gMPHelp[3].Rollover, NULL, false);
 }

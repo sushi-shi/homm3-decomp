@@ -36,7 +36,7 @@ DATA(0x0069fdc4) game* saveHeader;
 // The constructor saves its mode separately from bSetupFlash. The handler
 // consumes the latter to start its flash timer on the first update.
 DATA(0x00694de8) static unsigned char g_campaignBriefViewFromGame;
-DATA(0x00694de0) static unsigned char bSetupFlash;
+DATA(0x00694de0) static bool bSetupFlash;
 
 void BackupGameHeaders(game* dest, game* src);
 
@@ -103,7 +103,7 @@ void TCampaignBrief::Select(int which)
         if (!m_campaign->m_scenarios[which]->getStartOptionCount()) {
             widget* ok = GetWidget(DIALOG_RETURN_OK);
             if (ok)
-                ok->enable(1);
+                ok->enable(true);
         }
         UpdateBonusIcons();
         updateDifficultyButtons();
@@ -693,7 +693,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         DATA_COMPGEN(0x00660e84, campaignBriefBeginButton,
                                      "CBBEGIB.DEF"),
                         0, 1, false, KEYCODE_ENTER, 2));
-        Widgets.back()->enable(0);
+        Widgets.back()->enable(false);
     }
     Widgets.push_back(new button(
                     624, 536, 146, 40, DIALOG_RETURN_CANCEL,
@@ -848,7 +848,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     Select(m_selectedScenario);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    bSetupFlash = 1;
+    bSetupFlash = true;
 }
 
 // Complete retains these three by-value accessors adjacent to the campaign
@@ -945,7 +945,7 @@ TCampaignBrief::~TCampaignBrief()
         BackupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
         saveHeader = NULL;
-        gpAdvManager->RedrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(true, false);
     }
 
     delete m_campaign;
@@ -1045,7 +1045,7 @@ static int CampaignBriefHandler(message& msg)
 
     if (bSetupFlash) {
         flashLeft = 6;
-        bSetupFlash = 0;
+        bSetupFlash = false;
         flashTime =
             GameTime::NextFrameTime(GameTime::Get(), 125);
     }
@@ -1270,7 +1270,7 @@ static int CampaignBriefHandler(message& msg)
             }
             widget* ok = brief->GetWidget(DIALOG_RETURN_OK);
             if (ok)
-                ok->enable(1);
+                ok->enable(true);
             brief->UpdateAllyEnemyFlags();
             brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                               heroWindow::MAX_WIDGET_ID);

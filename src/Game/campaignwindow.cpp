@@ -298,7 +298,7 @@ MAC_ADDRESS(0x06ad48, 0x58)
 DC_LOC(284, 5)
 void TCampaignWindow::DoModal()
 {
-    gpSoundManager->StartMP3("MainMenu", 0, 1);
+    gpSoundManager->StartMP3("MainMenu", 0, true);
     gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
 }
 

@@ -579,7 +579,7 @@ SIZE(CAdvMgrNetMsgHandler, 0x0c);
 
 void HandlePlayerDrop(unsigned long dpid);
 void OnPlayerDropUpdateMsg(unsigned long dpid);
-void HandlePlayerDead(int deadGuy, unsigned char showMsg);
+void HandlePlayerDead(int deadGuy, bool showMsg);
 void HandlePlayerWon(CNetMsg* pNetMsg);
 void HandlePlayerLost(CNetMsg* pNetMsg);
 void HandleNormalWinMsg(CNetMsg* pNetMsg);

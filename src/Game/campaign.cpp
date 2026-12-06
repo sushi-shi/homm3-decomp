@@ -237,7 +237,7 @@ MAC_ADDRESS(0x21e9d0, 0x58)
 void t_campaign_type_window::doModal()
 {
     gpSoundManager->StartMP3(
-        DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, 1);
+        DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, true);
     gpWindowManager->DoDialog(this, HeroWindowHandler, 0);
 }
 
