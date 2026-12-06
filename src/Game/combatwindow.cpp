@@ -83,10 +83,10 @@ DC_LOC(139, 2)
 CCombatChatEdit::CCombatChatEdit(
     int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     font::TColor color, font::EJustify justification, char* backgroundIcon,
-    int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX,
+    int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
     int insetY)
     : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
-                backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
+                backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
                 insetX, insetY)
 {
 }

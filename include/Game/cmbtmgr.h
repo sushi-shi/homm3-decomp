@@ -1397,8 +1397,8 @@ public:
     // CodeView ai.cpp:2608 (dc 0x27888) declares a const parameters
     // receiver. Its calculations are const too; the old non-const claim
     // came from our reconstructed declaration, not the retail bytes.
-    void find_AI_targets(long ourGroup, const army* currentArmy,
-                         bool meleeOnly,
+    void find_AI_targets(long our_group, const army* current_army,
+                         bool melee_only,
                          const type_AI_combat_parameters& data,
                          searchArray* currentSearchArray);
     bool is_valid_teleport(const army* this_army, long new_hex);
@@ -1484,9 +1484,9 @@ public:
     // Dreamcast types creatureSpell bool; Complete keeps it integral for
     // the artifact caster value 2.
     bool HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                             int castingSide,
-                             bool firstTarget,
-                             long creatureSpell);  // 0x5a40d0
+                             int casting_side,
+                             bool first_target,
+                             long creature_spell);  // 0x5a40d0
     // 0x5a39c0 and its 0x5a40d0 driver. HasValidSpellTarget sweeps the
     // 187-cell grid and answers whether ANY cell passes ValidSpellTarget;
     // the two share every parameter but the cell index, which is what
@@ -1496,25 +1496,25 @@ public:
     // Hero getSpellLevel already returns this enum; callers forward it
     // directly, including eMasteryExpert for the artifact casts.
     bool ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                          int targetIndex, int castingSide,
-                          bool firstTarget,
-                          long creatureSpell);  // 0x5a39c0
+                          int targetIndex, int casting_side,
+                          bool first_target,
+                          long creature_spell);  // 0x5a39c0
     // Retained resurrection body 0x5a7560, also called by Archangels.
     void Resurrect(army* target_army, long hit_points_resurrected,
                    bool temporary);
     // Dreamcast spells.cpp:4984. Complete has no separate retail body:
     // VC6 expands this source helper into CastSpell's shared
     // Resurrection/Animate Dead arm.
-    inline void Resurrect(SpellID spell, int targetHex, int power,
-                          TSkillMastery mastery, const hero* castingHero);
+    inline void Resurrect(SpellID spell, int target_hex, int power,
+                          TSkillMastery mastery, const hero* casting_hero);
     int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
-                           const hero* castingHero, const hero* targetHero,
+                           const hero* casting_hero, const hero* targetHero,
                            const army* target,
-                           bool printResult) const;  // 0x5a7890
-    int ModifySpellDamage(int baseDamage, int spellType,
+                           bool print_result) const;  // 0x5a7890
+    int ModifySpellDamage(int base_damage, int iSpellType,
                           const hero* castingHero, const hero* affectedHero,
                           const army* targetArmy,
-                          bool printResult) const;
+                          bool print_result) const;
     int ModifySpellDamageForSpells(int damage, int spell,
                                    const army* target) const;  // 0x5a7bb0
     // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located
@@ -1644,8 +1644,8 @@ public:
     // DC CastSpell declares monster_skill as TSkillMastery. Creature and
     // artifact callers supply the same mastery domain as hero spell levels.
     void CastSpell(SpellID spellId, int targetIndex,
-                   int isMonsterSpell, int secondaryIndex,
-                   TSkillMastery monsterSkill, long monsterPower);
+                   int bIsMonsterSpell, int secondaryIndex,
+                   TSkillMastery monster_skill, long monster_power);
     float SpellCastWorkChance(int spell, int side, const army* target,
                               bool redirected,
                               bool first_target,
@@ -1666,8 +1666,8 @@ private:
     // Declared beside the leaves it calls rather than at the end of the
     // class because this run of spells.obj leaves is already unconditional.
     army* find_spell_target(SpellID spell, long side, long hex,
-                          bool firstTarget,
-                          long creatureSpell);  // 0x5a3950
+                          bool first_target,
+                          long creature_spell);  // 0x5a3950
 
 public:
     // WHO cast the spell ShowSpellMessage is about to announce. The DC
@@ -1731,11 +1731,11 @@ public:
     DC_ADDRESS(0x042a3c, 0x38)
     DC_LOC(1466, 3)
     army* find_resurrection_target(SpellID spell, long group, long hex,
-                                   bool creatureSpell)
+                                   bool creature_spell)
     {
         if (spell == eSpellAnimateDead)
             return find_animate_dead_target(group, hex);
-        return find_resurrection_target(group, hex, creatureSpell);
+        return find_resurrection_target(group, hex, creature_spell);
     }
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);

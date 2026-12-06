@@ -2786,15 +2786,15 @@ DC_LOC(3406, 26)
 inline long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
                               bool bIsShot)
 {
-    long fireDamage = 0;
+    long fire_damage = 0;
     if (!enemy)
         return 0;
     long damage = ComputeBaseDamage(false);
     *iDamage = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
-                             &fireDamage);
+                             &fire_damage);
     *iKilled = enemy->Damage(*iDamage);
     iLuckStatus = 0;
-    return fireDamage;
+    return fire_damage;
 }
 
 VA(0x00444090, 0x8F)

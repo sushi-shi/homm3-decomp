@@ -809,27 +809,27 @@ DC_ADDRESS(0x14f7dc, 0x2366)
 MAC_ADDRESS(0x190540, 0x29f4)  // retail largest-unadmitted row
 DC_LOC(616, 1184)
 void combatManager::CastSpell(SpellID spellId, int targetIndex,
-                              int isMonsterSpell,
-                              int secondaryIndex, TSkillMastery monsterSkill,
-                              long monsterPower)
+                              int bIsMonsterSpell,
+                              int secondaryIndex, TSkillMastery monster_skill,
+                              long monster_power)
 {
-    const int otherSide = 1 - currControl;
-    hero* castingHero = isMonsterSpell == SPELL_CASTER_CREATURE
+    const int other_side = 1 - currControl;
+    hero* castingHero = bIsMonsterSpell == SPELL_CASTER_CREATURE
         ? NULL : Heroes[currControl];
-    hero* const otherHero = Heroes[otherSide];
+    hero* const other_hero = Heroes[other_side];
     const TSpellTraits* traits = &akSpellTraits[spellId];
 
     TSkillMastery mastery;
-    if (!isMonsterSpell) {
+    if (!bIsMonsterSpell) {
         mastery = castingHero->get_spell_level(spellId, m_magicTerrain);
     } else {
-        mastery = monsterSkill;
+        mastery = monster_skill;
         if (m_magicTerrain == MAGIC_TERRAIN_MAGIC_PLAINS)
             mastery = eMasteryExpert;
     }
 
-    int manaCost = 0;
-    if (!isMonsterSpell) {
+    int mana_cost = 0;
+    if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
             sprintf(gText, GameText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
@@ -837,21 +837,21 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             return;
         }
 
-        if (otherHero
-            && otherHero->get_secondary_skill(eSecSkillEagleEye) > eMasteryNone
-            && !otherHero->is_in_spellbook(spellId)
-            && otherHero->get_secondary_skill(eSecSkillEagleEye) + 1
+        if (other_hero
+            && other_hero->get_secondary_skill(eSecSkillEagleEye) > eMasteryNone
+            && !other_hero->is_in_spellbook(spellId)
+            && other_hero->get_secondary_skill(eSecSkillEagleEye) + 1
                 >= traits->m_level) {
             if (SRandom(1, 100)
-                <= static_cast<int>(otherHero->GetEagleEyeChance()
+                <= static_cast<int>(other_hero->GetEagleEyeChance()
                                     * 100.0f))
-                EagleEyeSpellLearned[otherSide].insert(spellId);
+                EagleEyeSpellLearned[other_side].insert(spellId);
         }
 
-        manaCost = castingHero->GetManaCost(spellId,
-                                              ArmyGroups[otherSide],
+        mana_cost = castingHero->GetManaCost(spellId,
+                                              ArmyGroups[other_side],
                                               m_magicTerrain);
-        castingHero->UseSpell(manaCost);
+        castingHero->UseSpell(mana_cost);
         bSpellsCast[currControl] = 1;
         if (gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !IsQuickCombat())
@@ -869,7 +869,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         // records the helper call and retail +0x276 retains its REL32.
         // VC6 still expands both source calls; Complete Mac retains them.
         target = find_spell_target(
-            spellId, currControl, targetIndex, true, isMonsterSpell);
+            spellId, currControl, targetIndex, true, bIsMonsterSpell);
     } else {
         target = NULL;
     }
@@ -881,18 +881,18 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // +0x2db shows the coalesced param-home self-copy on the monster path.
     // Mac's hero-first arm order matches retail's layout.
     long power;
-    if (!isMonsterSpell) {
+    if (!bIsMonsterSpell) {
         power = iSideSpellPower[currControl];
         if (traits->m_flags & SPELL_FLAG_DURATION)
             power += castingHero->GetSpellDurationBonus();
     } else {
-        power = monsterPower;
+        power = monster_power;
     }
 
     // Dreamcast line 721 has the original `!bIsMonsterSpell` hero arm.
     // Complete extends that exact arm for artifact casts; retail +0x2db
     // tests the already-nonzero value against SPELL_CASTER_ARTIFACT.
-    if (!isMonsterSpell || isMonsterSpell == SPELL_CASTER_ARTIFACT) {
+    if (!bIsMonsterSpell || bIsMonsterSpell == SPELL_CASTER_ARTIFACT) {
         // DC 726/727 and 731/732 assign castY inside each side's arm;
         // retail cross-jumps the two copies.
         if (currControl == 0) {
@@ -932,7 +932,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         // records this redirected-target call and retail +0x478 retains it.
         // Windows inlining state remains the same unfinished lead as above.
         target = find_spell_target(
-            spellId, otherSide, secondaryIndex, false, isMonsterSpell);
+            spellId, other_side, secondaryIndex, false, bIsMonsterSpell);
         redirected = true;
     } else {
         redirected = false;
@@ -943,11 +943,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // Keeping the expression fused into this `if` makes VC6 branch directly
     // and pulls the expanded failure helper in front of the spell switch.
     bool spellWorks;
-    if (isMonsterSpell == SPELL_CASTER_CREATURE || !target)
+    if (bIsMonsterSpell == SPELL_CASTER_CREATURE || !target)
         spellWorks = true;
     else
         spellWorks = SpellCastWorks(spellId, currControl, target, redirected,
-                                     isMonsterSpell);
+                                     bIsMonsterSpell);
 
     if (spellWorks) {
         if (!IsQuickCombat())
@@ -980,13 +980,13 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            ds_memsample* placeSample;
+            ds_memsample* place_sample;
             if (!IsQuickCombat())
-                placeSample = gpSoundManager->MemorySample(sample2b);
+                place_sample = gpSoundManager->MemorySample(sample2b);
 
             SpellEffect(traits->m_effect, hex, 100, true);
 
-            TObstacle newQuicksand = {
+            TObstacle new_quicksand = {
                 ResourceManager::GetSprite(QuicksandInfo[0].FileName),
                 &QuicksandInfo[0],
                 static_cast<unsigned char>(hex),
@@ -996,14 +996,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 0,
                 eSpellEffectDispelQuicksand
             };
-            Obstacles.push_back(newQuicksand);
-            PlaceObstacle(newQuicksand, Obstacles.size() - 1, hex, hexcell::IS_QUICKSAND);
+            Obstacles.push_back(new_quicksand);
+            PlaceObstacle(new_quicksand, Obstacles.size() - 1, hex, hexcell::IS_QUICKSAND);
             DrawFrame(true, false, false, 0, true, false);
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(placeSample, -1);
+                gpSoundManager->WaitSample(place_sample, -1);
         }
-        ShowSpellMessage(isMonsterSpell, spellId, NULL);
+        ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         // DC 860/936 names ResourceManager::Dispose. Complete Mac
         // 0x190d64/0x190ff8 expands its null-guarded virtual disposal.
         if (!IsQuickCombat())
@@ -1035,13 +1035,13 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            ds_memsample* placeSample;
+            ds_memsample* place_sample;
             if (!IsQuickCombat())
-                placeSample = gpSoundManager->MemorySample(sample2b);
+                place_sample = gpSoundManager->MemorySample(sample2b);
 
             SpellEffect(traits->m_effect, hex, 100, true);
 
-            TObstacle newLandmine = {
+            TObstacle new_landmine = {
                 ResourceManager::GetSprite(LandMineInfo[0].FileName),
                 &LandMineInfo[0],
                 static_cast<unsigned char>(hex),
@@ -1051,14 +1051,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 0,
                 eSpellEffectDispelLandMine
             };
-            Obstacles.push_back(newLandmine);
-            PlaceObstacle(newLandmine, Obstacles.size() - 1, hex, hexcell::IS_LANDMINE);
+            Obstacles.push_back(new_landmine);
+            PlaceObstacle(new_landmine, Obstacles.size() - 1, hex, hexcell::IS_LANDMINE);
             DrawFrame(true, false, false, 0, true, false);
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(placeSample, -1);
+                gpSoundManager->WaitSample(place_sample, -1);
         }
-        ShowSpellMessage(isMonsterSpell, spellId, NULL);
+        ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         // DC 860/936 names ResourceManager::Dispose. Complete Mac
         // 0x190d64/0x190ff8 expands its null-guarded virtual disposal.
         if (!IsQuickCombat())
@@ -1074,7 +1074,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (mastery >= eMasteryAdvanced)
             shape = &WallObstacleInfo[1];
 
-        TObstacle newWall = {
+        TObstacle new_wall = {
             ResourceManager::GetSprite(shape->FileName),
             shape,
             static_cast<unsigned char>(targetIndex),
@@ -1085,21 +1085,21 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             mastery >= eMasteryAdvanced ? eSpellEffectDispelForcefield_3
                                        : eSpellEffectDispelForcefield_2
         };
-        Obstacles.push_back(newWall);
-        PlaceObstacle(newWall, Obstacles.size() - 1, targetIndex, hexcell::IS_STONEWALL | hexcell::IS_BLOCKED);
-        ShowSpellMessage(isMonsterSpell, spellId, NULL);
+        Obstacles.push_back(new_wall);
+        PlaceObstacle(new_wall, Obstacles.size() - 1, targetIndex, hexcell::IS_STONEWALL | hexcell::IS_BLOCKED);
+        ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         break;
     }
 
     case eSpellFireWall: {
         const int damage = ComputeSpellDamage(eSpellFireWall, power,
                                               mastery, NULL, NULL, NULL, false);
-        const int nHexes = (mastery >= eMasteryAdvanced) + 2;
+        const int n_hexes = (mastery >= eMasteryAdvanced) + 2;
         int hex = targetIndex;
-        for (int i = 0; i < nHexes; ++i) {
+        for (int i = 0; i < n_hexes; ++i) {
             SpellEffect(traits->m_effect, hex, 100, true);
 
-            TObstacle newWall = {
+            TObstacle new_wall = {
                 ResourceManager::GetSprite(WallObstacleInfo[4].FileName),
                 &WallObstacleInfo[4],
                 static_cast<unsigned char>(
@@ -1110,13 +1110,13 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 2,
                 eSpellEffectDispelFirewall_1
             };
-            Obstacles.push_back(newWall);
+            Obstacles.push_back(new_wall);
             // Placement rereads the stored byte after push_back:
             // retail +0xb0a, Mac 0x191228, DC 0x1502e0.
-            PlaceObstacle(newWall, Obstacles.size() - 1, newWall.grid_index, hexcell::IS_FIREWALL);
+            PlaceObstacle(new_wall, Obstacles.size() - 1, new_wall.grid_index, hexcell::IS_FIREWALL);
             DrawFrame(true, false, false, 0, true, false);
         }
-        ShowSpellMessage(isMonsterSpell, spellId, NULL);
+        ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         break;
     }
 
@@ -1130,7 +1130,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         // Dreamcast source spells out its quick-combat/missile body here.
         animateMagicArrow(castX, castY, target);
         int damage = ComputeSpellDamage(eSpellMagicArrow, power,
-                                        mastery, castingHero, otherHero,
+                                        mastery, castingHero, other_hero,
                                         target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
@@ -1148,12 +1148,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                  5, angles, iceray_files);
         }
         int damage = ComputeSpellDamage(eSpellIceBolt, power,
-                                        mastery, castingHero, otherHero,
+                                        mastery, castingHero, other_hero,
                                         target, true);
         int deaths = target->Damage(damage);
-        SAMPLE2 iceraySample;
+        SAMPLE2 iceray_sample;
         if (!IsQuickCombat()) {
-            iceraySample = LoadPlaySample(
+            iceray_sample = LoadPlaySample(
                 DATA_COMPGEN(0x00688480, iceRaySampleName,
                              "IceRayEx.wav"));
             target->bShowPowEffect = true;
@@ -1161,7 +1161,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         PowEffect(traits->m_effect, 1);
         if (!IsQuickCombat()) {
             damage_message(traits->m_name, 1, damage, target, deaths);
-            WaitEndSample(iceraySample, -1);
+            WaitEndSample(iceray_sample, -1);
         }
         checkRebirth();
         break;
@@ -1180,7 +1180,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellLightningBolt: {
         SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
         int damage = ComputeSpellDamage(spellId, power,
-                                        mastery, castingHero, otherHero,
+                                        mastery, castingHero, other_hero,
                                         target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
@@ -1192,7 +1192,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     case eSpellImplosion: {
         int damage = ComputeSpellDamage(eSpellImplosion, power,
-                                        mastery, castingHero, otherHero,
+                                        mastery, castingHero, other_hero,
                                         target, true);
         int deaths = target->Damage(damage);
         target->bShowPowEffect = true;
@@ -1235,7 +1235,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
                 if (SpellCastWorks(eSpellDeathRipple, currControl,
-                                   targetArmy, false, isMonsterSpell)) {
+                                   targetArmy, false, bIsMonsterSpell)) {
                     ArmyEffected[iGroup][iIndex] = true;
                     damage = ComputeSpellDamage(
                         eSpellDeathRipple, power, mastery,
@@ -1276,7 +1276,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
                 if (SpellCastWorks(eSpellDestroyUndead, currControl,
-                                   targetArmy, false, isMonsterSpell)) {
+                                   targetArmy, false, bIsMonsterSpell)) {
                     ArmyEffected[iGroup][iIndex] = true;
                     damage = ComputeSpellDamage(
                         eSpellDestroyUndead, power, mastery,
@@ -1348,13 +1348,13 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (target) {
             target->SetSpellInfluence(spellId, power, mastery,
                                       castingHero);
-            ShowSpellMessage(isMonsterSpell, spellId, target);
+            ShowSpellMessage(bIsMonsterSpell, spellId, target);
             SpellEffect(traits->m_effect, target, 100, false);
         } else {
             SetMassSpellInfluence(castingHero, spellId, mastery,
                                   power, currControl,
-                                  isMonsterSpell);
-            ShowSpellMessage(isMonsterSpell, spellId, NULL);
+                                  bIsMonsterSpell);
+            ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
         }
         break;
@@ -1362,7 +1362,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellStone: {
         target->SetSpellInfluence(spellId, power, mastery,
                                   castingHero);
-        ShowSpellMessage(isMonsterSpell, spellId, target);
+        ShowSpellMessage(bIsMonsterSpell, spellId, target);
         if (IsQuickCombat())
             break;
         target->sMonInfo.attributes |= creatureGreyColoring;
@@ -1382,7 +1382,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (target) {
             target->SetSpellInfluence(spellId, power, mastery,
                                       castingHero);
-            ShowSpellMessage(isMonsterSpell, spellId, target);
+            ShowSpellMessage(bIsMonsterSpell, spellId, target);
             if (IsQuickCombat())
                 break;
             target->sMonInfo.attributes |= creatureRedColoring;
@@ -1402,8 +1402,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         } else {
             SetMassSpellInfluence(castingHero, spellId, mastery,
                                   power, currControl,
-                                  isMonsterSpell);
-            ShowSpellMessage(isMonsterSpell, spellId, NULL);
+                                  bIsMonsterSpell);
+            ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             if (IsQuickCombat())
                 break;
             ResetLimitCreature();
@@ -1449,14 +1449,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     case eSpellPoison:
         target->SetSpellInfluence(spellId, power, mastery, NULL);
-        ShowSpellMessage(isMonsterSpell, spellId, target);
+        ShowSpellMessage(bIsMonsterSpell, spellId, target);
         SpellEffect(traits->m_effect, target, 100, true);
         break;
 
     case eSpellBind:
     case eSpellAge:
         target->SetSpellInfluence(spellId, power, mastery, NULL);
-        ShowSpellMessage(isMonsterSpell, spellId, target);
+        ShowSpellMessage(bIsMonsterSpell, spellId, target);
         SpellEffect(traits->m_effect, target, 100, false);
         break;
 
@@ -1473,28 +1473,28 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 if (dispelledSpell != eSpellPoison)
                     target->CancelIndividualSpell(dispelledSpell);
             }
-            ShowSpellMessage(isMonsterSpell, spellId, target);
+            ShowSpellMessage(bIsMonsterSpell, spellId, target);
         } else {
             ClearEffects();
             for (int side = 0; side < NUM_SIDES; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     // DC this_army is army& in the lexical scope at
                     // 0x151080..0x1510e2, spells.cpp:1452.
-                    army& thisArmy = Armies[side][index];
+                    army& this_army = Armies[side][index];
                     if (ValidSpellTargetArmy(spellId, currControl,
-                                             &thisArmy, true,
-                                             isMonsterSpell)) {
+                                             &this_army, true,
+                                             bIsMonsterSpell)) {
                         for (int dispelledSpell = 0;
                              dispelledSpell < kNumSpellsAndCreatureEffects; ++dispelledSpell) {
                             if (dispelledSpell != eSpellPoison)
-                                thisArmy.CancelIndividualSpell(
+                                this_army.CancelIndividualSpell(
                                     dispelledSpell);
                         }
                         ArmyEffected[side][index] = true;
                     }
                 }
             }
-            ShowSpellMessage(isMonsterSpell, spellId, NULL);
+            ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
 
             for (TObstacle* obstacle = Obstacles.begin();
@@ -1522,7 +1522,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 target->CancelIndividualSpell(dispelledSpell);
             }
         }
-        ShowSpellMessage(isMonsterSpell, spellId, target);
+        ShowSpellMessage(bIsMonsterSpell, spellId, target);
         SpellEffect(traits->m_effect, target, 100, false);
         break;
     }
@@ -1535,23 +1535,23 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (target) {
             target->Cure(mastery, power, castingHero);
             SpellEffect(traits->m_effect, target, 100, false);
-            ShowSpellMessage(isMonsterSpell, eSpellCure, target);
+            ShowSpellMessage(bIsMonsterSpell, eSpellCure, target);
         } else {
             ClearEffects();
             for (int index = 0; index < numArmies[currControl]; ++index) {
                 // DC this_army is army& in the lexical scope at
                 // 0x15126e..0x1512da, spells.cpp:1517.
-                army& thisArmy = Armies[currControl][index];
-                if (!thisArmy.get_spell_time(eSpellHypnotize)
+                army& this_army = Armies[currControl][index];
+                if (!this_army.get_spell_time(eSpellHypnotize)
                     && ValidSpellTargetArmy(eSpellCure, currControl,
-                                             &thisArmy, true,
-                                             isMonsterSpell)) {
-                    thisArmy.Cure(mastery, power,
+                                             &this_army, true,
+                                             bIsMonsterSpell)) {
+                    this_army.Cure(mastery, power,
                                       castingHero);
                     ArmyEffected[currControl][index] = true;
                 }
             }
-            ShowSpellMessage(isMonsterSpell, eSpellCure, NULL);
+            ShowSpellMessage(bIsMonsterSpell, eSpellCure, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
         }
         break;
@@ -1571,16 +1571,16 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // the two stack-state writes independently.
     case eSpellSacrifice:
         if (ValidHex(secondaryIndex)) {
-            army* sacrificeArmy = cell[secondaryIndex].get_army();
+            army* sacrifice_army = cell[secondaryIndex].get_army();
             long hitPointsResurrected =
-                (akCreatureTypeTraits[sacrificeArmy->armyType].hitPoints
+                (akCreatureTypeTraits[sacrifice_army->armyType].hitPoints
                  + traits->m_mastery_bonus[mastery] + power)
-                * sacrificeArmy->numTroops;
-            sacrificeArmy->Damage(sacrificeArmy->sMonInfo.hitPoints
-                                   * sacrificeArmy->numTroops);
-            sacrificeArmy->bShowPowEffect = true;
-            sacrificeArmy->sMonInfo.attributes |= creatureSacrificed;
-            ShowSpellMessage(isMonsterSpell, spellId, sacrificeArmy);
+                * sacrifice_army->numTroops;
+            sacrifice_army->Damage(sacrifice_army->sMonInfo.hitPoints
+                                   * sacrifice_army->numTroops);
+            sacrifice_army->bShowPowEffect = true;
+            sacrifice_army->sMonInfo.attributes |= creatureSacrificed;
+            ShowSpellMessage(bIsMonsterSpell, spellId, sacrifice_army);
             PowEffect(eSpellEffectSacrifice_Slay, 1);
             Resurrect(target, hitPointsResurrected, false);
         }
@@ -1600,7 +1600,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                  angles,
                                  ray_files);
         }
-        const int previousSkill = target->sMonInfo.defenseSkill;
+        const int previous_skill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
         if (castingHero) {
             target->sMonInfo.defenseSkill -= castingHero->GetHeroSpellBonus(
@@ -1614,7 +1614,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                   castingHero);
         if (!IsQuickCombat()) {
             sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
-                    previousSkill - target->sMonInfo.defenseSkill);
+                    previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(gText, true, false);
         }
         break;
@@ -1703,12 +1703,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         mark_berserk_area_effect(targetIndex, mastery, targets);
         for (army_array::iterator it = targets.begin();
              it != targets.end(); ++it) {
-            army* thisArmy = *it;
-            if (!SpellCastWorks(spellId, currControl, thisArmy, false,
-                                isMonsterSpell)) {
-                ArmyEffected[thisArmy->group][thisArmy->index] = false;
+            army* this_army = *it;
+            if (!SpellCastWorks(spellId, currControl, this_army, false,
+                                bIsMonsterSpell)) {
+                ArmyEffected[this_army->group][this_army->index] = false;
             } else {
-                thisArmy->SetSpellInfluence(spellId, power,
+                this_army->SetSpellInfluence(spellId, power,
                                              mastery, castingHero);
             }
         }
@@ -1721,20 +1721,20 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // CastSpell+0x2040 fixes the three-point reduction, zero clamp, dead
     // legacy sprintf and the temporary format_string message in this order.
     case eSpellAcidBreathDefense: {
-        const int previousSkill = target->sMonInfo.defenseSkill;
+        const int previous_skill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= 3;
         if (target->sMonInfo.defenseSkill < 0)
             target->sMonInfo.defenseSkill = 0;
         SpellEffect(traits->m_effect, target, 100, false);
         if (!IsQuickCombat()) {
             sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
-                    previousSkill - target->sMonInfo.defenseSkill);
+                    previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
                 format_string(DATA_COMPGEN(
                                   0x00688450, acidBreathDefenseFormat,
                                   "Acid breath reduces the defense of the %s by %i"),
                               target->GetName(),
-                              previousSkill - target->sMonInfo.defenseSkill)
+                              previous_skill - target->sMonInfo.defenseSkill)
                     .c_str(),
                 true, false);
         }
@@ -1772,7 +1772,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // lookup as source boundaries. Retail folds GetNumFrames but preserves
     // the same completion loop, state reset, final DrawFrame, and selector
     // update in this order.
-    if (!isMonsterSpell || isMonsterSpell == SPELL_CASTER_ARTIFACT) {
+    if (!bIsMonsterSpell || bIsMonsterSpell == SPELL_CASTER_ARTIFACT) {
         int nframes = cmbtHero[currControl]->GetNumFrames(4);
         for (int frame = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castFrame;
@@ -1791,14 +1791,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // sample ordering. Complete corroborates every predicate and operand;
     // only the x86 compiler's lowering of the inline name/side helpers is
     // architecture-specific.
-    if (otherHero && isMonsterSpell == SPELL_CASTER_HERO
-        && manaCost >= 5) {
-        int manaRecovered = manaCost / 5;
+    if (other_hero && bIsMonsterSpell == SPELL_CASTER_HERO
+        && mana_cost >= 5) {
+        int manaRecovered = mana_cost / 5;
         int numFamiliars = 0;
         // Both row scans use the opposing side's count (DC line 1760,
         // retail +0x2382), even though the army row advances separately.
         for (int side = 0; side < NUM_SIDES; ++side) {
-            for (int index = 0; index < numArmies[otherSide]; ++index) {
+            for (int index = 0; index < numArmies[other_side]; ++index) {
                 army* currentArmy = &Armies[side][index];
                 if (currentArmy->armyType == eCreatureFamiliar
                     && currentArmy->get_controlling_side() != currControl) {
@@ -1808,7 +1808,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
 
         if (numFamiliars > 0) {
-            otherHero->mana += manaRecovered;
+            other_hero->mana += manaRecovered;
             if (!IsQuickCombat()) {
                 std::string msg;
                 if (numFamiliars == 1) {
@@ -1847,8 +1847,8 @@ DC_LOC(1807, 40)
 std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
                                               long hex)
 {
-    const TSpellTraits& spellTraits = akSpellTraits[spell];
-    if (spellTraits.m_flags
+    const TSpellTraits& spell_traits = akSpellTraits[spell];
+    if (spell_traits.m_flags
             & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
                | SPELL_TARGET_MASS_AT_EXPERT)) {
         if (!ValidHex(hex))
@@ -1857,33 +1857,33 @@ std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
         if (!target)
             return msg;
         if (target->get_spell_time(eSpellAntiMagic)
-            && spellTraits.m_level < target->antiMagicSpellLevel)
+            && spell_traits.m_level < target->antiMagicSpellLevel)
             return format_string((*GameText)[GENERAL_TEXT_SPELL_PROTECTS_TARGET_FORMAT],
                                  akSpellTraits[eSpellAntiMagic].m_name,
                                  target->GetName());
-        if (spellTraits.m_karma < 0
+        if (spell_traits.m_karma < 0
             && target->get_owning_side() == currControl)
             return format_string((*GameText)[GENERAL_TEXT_SPELL_HOSTILE_TARGET_ONLY_FORMAT],
-                                 spellTraits.m_name);
-        if (spellTraits.m_karma > 0
+                                 spell_traits.m_name);
+        if (spell_traits.m_karma > 0
             && target->get_owning_side() != currControl)
             return format_string((*GameText)[GENERAL_TEXT_SPELL_FRIENDLY_TARGET_ONLY_FORMAT],
-                                 spellTraits.m_name);
+                                 spell_traits.m_name);
         if (get_spell_work_chance(spell, target->armyType,
                                   Heroes[currControl], NULL) <= 0.0) {
             if (spell == eSpellResurrection || spell == eSpellAnimateDead
                 || spell == eSpellSacrifice)
                 return format_string((*GameText)[GENERAL_TEXT_SPELL_NO_EFFECT_ON_TARGET_FORMAT],
-                                     spellTraits.m_name, target->GetName(2));
+                                     spell_traits.m_name, target->GetName(2));
             else
                 return format_string((*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
-                                     target->GetName(2), spellTraits.m_name);
+                                     target->GetName(2), spell_traits.m_name);
         }
         return msg;
     } else {
         if (spell == eSpellFireWall || spell == eSpellForceField)
             return format_string((*GameText)[GENERAL_TEXT_SUMMON_NO_ROOM_FORMAT],
-                                 spellTraits.m_name);
+                                 spell_traits.m_name);
         return msg;
     }
 }
@@ -2305,7 +2305,7 @@ static int HandleGetTeleportDestination(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Dreamcast types creatureSpell bool; Complete keeps it long.
+// Dreamcast types creature_spell bool; Complete keeps it long.
 // DC 2614..2618 has Sacrifice's explicit two arms, then Resurrection
 // (2621), Animate Dead (2625), and the default GetArmy (2629); every arm's
 // result goes through one named result with a final return. The named
@@ -2316,21 +2316,21 @@ DC_ADDRESS(0x152dec, 0xee)
 MAC_ADDRESS(0x194120, 0xd8)
 DC_LOC(2604, 30)
 army* combatManager::find_spell_target(SpellID spell, long side, long hex,
-                                     bool firstTarget,
-                                     long creatureSpell)
+                                     bool first_target,
+                                     long creature_spell)
 {
     if (!ValidHex(hex))
         return NULL;
     army* target = NULL;
     switch (spell) {
     case eSpellSacrifice:
-        if (firstTarget)
-            target = find_resurrection_target(side, hex, creatureSpell);
+        if (first_target)
+            target = find_resurrection_target(side, hex, creature_spell);
         else
             target = cell[hex].get_army();
         break;
     case eSpellResurrection:
-        target = find_resurrection_target(side, hex, creatureSpell);
+        target = find_resurrection_target(side, hex, creature_spell);
         break;
     case eSpellAnimateDead:
         target = find_animate_dead_target(side, hex);
@@ -2376,17 +2376,17 @@ MAC_ADDRESS(0x1941f8, 0x3a4)  // order-map+arity
 DC_LOC(2645, 107)
 bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                                      int targetIndex,
-                                     int castingSide,
-                                     bool firstTarget,
-                                     long creatureSpell)
+                                     int casting_side,
+                                     bool first_target,
+                                     long creature_spell)
 {
     if (!ValidHex(targetIndex))
         return false;
     if (akSpellTraits[spellId].m_flags & 0x20070) {
-        army* target = find_spell_target(spellId, castingSide, targetIndex,
-                                         firstTarget, creatureSpell);
-        return target && ValidSpellTargetArmy(spellId, castingSide, target,
-                                              firstTarget, creatureSpell);
+        army* target = find_spell_target(spellId, casting_side, targetIndex,
+                                         first_target, creature_spell);
+        return target && ValidSpellTargetArmy(spellId, casting_side, target,
+                                              first_target, creature_spell);
     }
     if (akSpellTraits[spellId].m_flags & SPELL_TARGET_OBSTACLE) {
         if (cell[targetIndex].obstacleIndex >= 0) {
@@ -2420,10 +2420,10 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
     } else if (spellId == eSpellForceField) {
         const TObstacleInfo* shape = mastery < eMasteryAdvanced
             ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
-        const bool baseRowIsOdd = RowIsOdd(GridY(targetIndex));
+        const bool base_row_is_odd = RowIsOdd(GridY(targetIndex));
         for (long i = 0; i < shape->numSquares; i++) {
             long hex = targetIndex + shape->sOffsets[i];
-            if (baseRowIsOdd && !RowIsOdd(GridY(hex)))
+            if (base_row_is_odd && !RowIsOdd(GridY(hex)))
                 hex--;
             const hexcell* tcell = &cell[hex];
             if (!ValidHex(hex) || InInvisibleColumn(hex)
@@ -2598,18 +2598,18 @@ DC_ADDRESS(0x153580, 0xb8)
 MAC_ADDRESS(0x194a34, 0x114)
 DC_LOC(3078, 18)
 bool combatManager::HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                                        int castingSide,
-                                        bool firstTarget,
-                                        long creatureSpell)
+                                        int casting_side,
+                                        bool first_target,
+                                        long creature_spell)
 {
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
         if (InInvisibleColumn(i))
             continue;
         if (spellId == eSpellChainLightning && cell[i].HasArmy()
-            && cell[i].get_army()->get_owning_side() == castingSide)
+            && cell[i].get_army()->get_owning_side() == casting_side)
             continue;
-        if (ValidSpellTarget(spellId, mastery, i, castingSide, firstTarget,
-                             creatureSpell))
+        if (ValidSpellTarget(spellId, mastery, i, casting_side, first_target,
+                             creature_spell))
             return true;
     }
     return false;
@@ -4269,17 +4269,17 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
 DC_ADDRESS(0x156a68, 0x84)
 MAC_ADDRESS(0x198aa0, 0xd8)
 DC_LOC(4984, 22)
-inline void combatManager::Resurrect(SpellID spell, int targetHex,
+inline void combatManager::Resurrect(SpellID spell, int target_hex,
                                      int power, TSkillMastery mastery,
-                                     const hero* castingHero)
+                                     const hero* casting_hero)
 {
     army* targetArmy =
-        find_resurrection_target(spell, currControl, targetHex, false);
+        find_resurrection_target(spell, currControl, target_hex, false);
     if (targetArmy) {
         long hitPointsResurrected =
             akSpellTraits[spell].m_mastery_bonus[mastery]
             + akSpellTraits[spell].m_power_factor * power;
-        hitPointsResurrected += castingHero->GetHeroSpellBonus(
+        hitPointsResurrected += casting_hero->GetHeroSpellBonus(
             spell, targetArmy->sMonInfo.level, hitPointsResurrected);
         bool temporary =
             spell == eSpellResurrection && mastery < eMasteryAdvanced;
@@ -4315,13 +4315,13 @@ DC_ADDRESS(0x156b94, 0x9c)
 MAC_ADDRESS(0x198cbc, 0x5c)
 DC_LOC(5065, 7)
 int combatManager::ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
-                                      const hero* castingHero, const hero* targetHero,
-                                      const army* target, bool printResult) const
+                                      const hero* casting_hero, const hero* targetHero,
+                                      const army* target, bool print_result) const
 {
     long damage = akSpellTraits[spell].m_mastery_bonus[mastery]
         + akSpellTraits[spell].m_power_factor * spellPower;
-    return ModifySpellDamage(damage, spell, castingHero, targetHero, target,
-                             printResult);
+    return ModifySpellDamage(damage, spell, casting_hero, targetHero, target,
+                             print_result);
 }
 
 // THE THREE MODIFIER STAGES, in the order the pushes fix them: the
@@ -4343,27 +4343,27 @@ VA(0x005a78e0, 0x2CD)
 DC_ADDRESS(0x156c30, 0x192)
 MAC_ADDRESS(0x198d18, 0x35c)  // anchor-callee+arity
 DC_LOC(5086, 38)
-int combatManager::ModifySpellDamage(int baseDamage, int spellType,
+int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
                                      const hero* castingHero,
                                      const hero* affectedHero,
                                      const army* targetArmy,
-                                     bool printResult) const
+                                     bool print_result) const
 {
-    long damage = baseDamage;
+    long damage = base_damage;
     if (castingHero)
         damage = const_cast<hero*>(castingHero)->modify_spell_damage(
-            SpellID(spellType), baseDamage, targetArmy);
+            SpellID(iSpellType), base_damage, targetArmy);
     if (targetArmy) {
         // Native ModifySpellDamage keeps its int spell formal; the creature
         // modifier independently takes the SpellID enum.
         damage = ::modify_spell_damage(
-            damage, static_cast<SpellID>(spellType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+            damage, static_cast<SpellID>(iSpellType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                                      targetArmy->armyType);
-        damage = ModifySpellDamageForSpells(damage, spellType, targetArmy);
-        if (printResult && damage != baseDamage
+        damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
+        if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;
-            long delta = damage - baseDamage;
+            long delta = damage - base_damage;
             if (delta < 0) {
                 if (targetArmy->numTroops == 1)
                     msg = format_string(
