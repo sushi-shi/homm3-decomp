@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import bisect
 import ntpath
+import posixpath
 import os
 import re
 import subprocess
@@ -283,3 +284,114 @@ def object_order(image: str) -> tuple[list[dict] | None, str]:
              "explained": unit in proven and unit not in still}
             for unit, before, after in displaced(retail, lambda u: file(u).lower())]
     return rows, f"{len(retail)} objects in retail's order, {len(rows)} out of their slot"
+
+
+# --- the clean tree's files (homm3.clean.build_files) ------------------------
+
+def _read_tree(root: Path) -> tuple[dict[str, tuple[str, dsp.ReadProject]], dict[str, list[str]]]:
+    """({project: (tree directory, project as read)}, {project: [dependencies]})
+    of the standalone workspace's files under `root`."""
+    workspace = model.workspace(standalone=True).path
+    paths, depends = dsp.read_workspace((root / workspace).read_bytes().decode("ascii"))
+    projects = {}
+    for name, spelled in paths.items():
+        path = dsp.tree(spelled, str(PurePosixPath(workspace).parent))
+        projects[name] = (str(PurePosixPath(path).parent),
+                          dsp.read_project((root / path).read_bytes().decode("ascii")))
+    return projects, depends
+
+
+def cmake_compiles(root: Path) -> dict[str, dict[str, list[str]]]:
+    """{target: {tree source: flags}} of the CMakeLists.txt files under
+    `root/src`, read back without the generator: each `homm3_profile` by
+    name, each `homm3_units` pair."""
+    found: dict[str, dict[str, list[str]]] = {}
+    for path in sorted((root / "src").rglob("CMakeLists.txt")):
+        directory = path.parent.relative_to(root).as_posix()
+        text = re.sub(r"#[^\n]*", "", path.read_text())
+        profiles: dict[tuple[str, str], list[str]] = {}
+        for call, body in re.findall(r"(homm3_profile|homm3_units)\(([^)]*)\)", text):
+            words = body.split()
+            if call == "homm3_profile":
+                profiles[(words[0], words[1])] = words[2:]
+                continue
+            units = found.setdefault(words[0], {})
+            for source, profile in zip(words[1::2], words[2::2]):
+                units[posixpath.normpath(posixpath.join(directory, source))] = \
+                    profiles[(words[0], profile)]
+    return found
+
+
+def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
+    """(problems, summary) of the clean tree's .dsp, .dsw and CMakeLists.txt
+    files under `root` against the configured build: every unit's compiler
+    line in both, the include directories (less the build's staged
+    overlays), each program's link line (its libraries, then the archives of
+    the projects it depends on, against retail's line), options and resource
+    script."""
+    from homm3.build import link
+    from homm3.core.project import Project as Pins
+    from homm3.projects import cmake
+    projects, depends = _read_tree(root)
+    built = cmake_compiles(root)
+    names = model.conventions()
+    outputs = {project.output.lower(): name for name, (_d, project) in projects.items()}
+    problems, summary = [], []
+    for image in images.images(ROOT):
+        name = names["project"][image]
+        if name not in projects:
+            problems.append(f"{image}: the clean workspace has no project {name}")
+            continue
+        directory, project = projects[name]
+        edges = configured(image)
+        with model.selected(image):
+            objects, libraries = link.game_objects()
+            line = link.retail_line(image)
+            includes = [path.relative_to(ROOT).as_posix() for path in Pins(ROOT).includes]
+        includes = [path for path in includes if model._in_tree(path)]
+        pin = Pins(ROOT).specification["inputs"][images.input_key(image)]
+        checked = {name: list(objects)}
+        problems += _compiles(f"{image} {name}", directory, project, list(objects),
+                              edges, includes)
+        for library, units in libraries.items():
+            archive = f"{library}.lib"
+            if archive.lower() not in outputs:
+                problems.append(f"{image}: no project of the clean workspace builds {archive}")
+                continue
+            folder, archived = projects[outputs[archive.lower()]]
+            checked[archived.name] = units
+            problems += _compiles(f"{image} {archived.name}", folder, archived, units,
+                                  edges, includes)
+        for project_name, units in checked.items():
+            ours = built.get(cmake.target(project_name), {})
+            for unit in units:
+                source, flags = edges[unit]
+                if source not in ours:
+                    problems.append(f"{image} {project_name}: CMake compiles no {source}")
+                elif ours[source] != flags:
+                    problems.append(f"{image} {project_name}: CMake compiles {unit} with "
+                                    f"{' '.join(ours[source])}; the build runs {' '.join(flags)}")
+        # Windows file names: a project `Victor` builds `victor.lib`.
+        ours = project.libraries + [projects[other][1].output for other in depends[name]]
+        if [n.lower() for n in ours] != [n.lower() for n in line.libraries]:
+            problems.append(f"{image} {name}: links {ours}; retail's line is {line.libraries}")
+        options = {option.upper() for option in
+                   link.link_options(hex(pin["image_base"])) + line.flags}
+        if project.link_options() != options:
+            problems.append(f"{image} {name}: link options {sorted(project.link_options())}; "
+                            f"the build's are {sorted(options)}")
+        scripts = [dsp.tree(path, directory) for path in project.named(".rc")]
+        if line.resources and scripts != [resources_script(image)]:
+            problems.append(f"{image} {name}: resource scripts {scripts}")
+        retail = [dsp.tree(path, directory) for path in project.rc_includes]
+        if line.resources and retail != [f"{model.RETAIL_INPUTS}/{image}"]:
+            problems.append(f"{image} {name}: resource include directories {retail}")
+        summary.append(f"{image}: {sum(len(u) for u in checked.values())} units of "
+                       f"{', '.join(checked)} compile as configured in the .dsp files and "
+                       f"CMake; link line {' '.join(ours)}")
+    return problems, summary
+
+
+def resources_script(image: str) -> str:
+    from homm3.build import resources
+    return resources.SCRIPTS[image]

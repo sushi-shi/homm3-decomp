@@ -2,6 +2,7 @@
 
     homm3 projects write            generate Heroes3.dsw and the .dsp files
     homm3 projects check [--order]  the files on disk against the build
+    homm3 projects check --tree DIR the clean tree's .dsp and CMake files likewise
     homm3 projects export           every unit's compiler line, as the files hold it
     homm3 projects upgrade          a .sln and .vcxproj files for a current Visual Studio
 
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from homm3.core import images
 from homm3.core.common import HOMM3_DIR as ROOT
@@ -59,6 +61,19 @@ def print_order() -> None:
 
 
 def cmd_check(args) -> int:
+    if args.tree:
+        problems, summary = check.evaluate_tree(Path(args.tree).resolve())
+        for line in summary:
+            print(f"[projects] {line}")
+        for problem in problems:
+            print(f"[projects] {problem}", file=sys.stderr)
+        if problems:
+            print("[projects] FAILED: the clean tree's build files do not evaluate to "
+                  "the configured build", file=sys.stderr)
+            return 1
+        print("[projects] the clean tree's .dsp files and CMakeLists.txt evaluate to the "
+              "configured build")
+        return 0
     problems = check.stale()
     if not problems:
         found, summary = check.evaluate()
@@ -111,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     checking = commands.add_parser("check")
     checking.add_argument("--order", action="store_true",
                           help="also list the units out of retail's object slot")
+    checking.add_argument("--tree", metavar="DIR",
+                          help="check the clean tree generated in DIR (`homm3 clean`) instead")
     checking.set_defaults(run=cmd_check)
     commands.add_parser("export").set_defaults(run=cmd_export)
     upgrading = commands.add_parser(

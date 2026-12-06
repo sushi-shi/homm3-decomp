@@ -13,6 +13,16 @@ any image is PREBUILT: Developer Studio compiles every project with the one
 installed compiler, so Victor (Visual C++ 5) and zlib (the Visual C++ 6 RTM
 C compiler inside a Service Pack 3 build) were archives the projects only
 linked. They stay names on the link lines.
+
+`workspace(standalone=True)` is the workspace of the clean tree
+(homm3.clean), which has to build alone: nothing under `build/` exists
+there, so the prebuilt archives become projects of their own (compiled by
+the installed compiler, or by the archive's own compiler where a build can
+select one), the toolchain overlays the build stages under `build/` are the
+installed Visual C++ 6.0 SP3's own directories, and the inputs rebuilt from
+the user's executables (the game's icon, the editors' resources, the vendor
+import libraries) are read from RETAIL_INPUTS, which the clean tree's
+`tools/retail_inputs.py` writes.
 """
 from __future__ import annotations
 
@@ -29,6 +39,12 @@ from homm3.core.common import HOMM3_DIR as ROOT
 CONVENTIONS = "config/vc6-projects.toml"
 CONFIGURATION = "Win32 Release"
 APPLICATION, LIBRARY = "application", "library"
+#: Tree directory of the standalone (clean) tree's inputs rebuilt from the
+#: user's own executables (tools/retail_inputs.py there): `<image>/` holds
+#: the files an image's resource script names (the game's `heroes3.ico`,
+#: the editors' icons, bitmaps and cursors under `res/`), `imports/` the
+#: vendor import libraries.
+RETAIL_INPUTS = "retail"
 
 
 @contextmanager
@@ -50,6 +66,7 @@ class Unit:
     name: str
     source: str                     # tree-relative
     flags: tuple[str, ...]          # the manifest profile's flags
+    profile: str = field(default="", compare=False)     # the profile's name
 
 
 @dataclass
@@ -70,6 +87,9 @@ class Project:
     dependencies: list[str] = field(default_factory=list)  # project names
     resource: str | None = None     # tree-relative resource script
     archives: list[str] = field(default_factory=list)    # prebuilt .lib files of the project
+    # standalone workspace only
+    rc_includes: list[str] = field(default_factory=list)  # tree-relative RC /i directories
+    compiler: str | None = None     # a non-default compiler key its units name
 
     @property
     def path(self) -> str:
@@ -157,7 +177,8 @@ def prebuilt_libraries(read: list[dict]) -> set[str]:
 
 
 def _units(image: dict, library: str | None) -> list[Unit]:
-    chosen = [Unit(unit["unit"], unit["source"], tuple(image["profiles"][unit["flags"]]))
+    chosen = [Unit(unit["unit"], unit["source"], tuple(image["profiles"][unit["flags"]]),
+                   unit["flags"])
               for unit in image["units"] if unit.get("library") == library]
     for index, unit in enumerate(chosen):
         # Developer Studio names an object after its source's title and
@@ -171,51 +192,99 @@ def _units(image: dict, library: str | None) -> list[Unit]:
     return sorted(chosen, key=lambda unit: ide_key(unit.source))
 
 
-def workspace() -> Workspace:
-    """The workspace the build files describe. Raises ValueError where they
-    describe something a Developer Studio workspace cannot hold."""
+def _standalone_library(names: dict, library: str) -> dict:
+    """The [standalone.library] entry of a prebuilt archive: its project's
+    name and tree directory in the standalone workspace."""
+    entry = names.get("standalone", {}).get("library", {}).get(library)
+    if not isinstance(entry, dict) or not {"name", "directory"} <= set(entry):
+        raise ValueError(f"{CONVENTIONS} [standalone.library] names no project "
+                         f"(name, directory) for the prebuilt archive {library}")
+    return entry
+
+
+def _in_tree(path: str) -> bool:
+    """Whether a tree path exists in the standalone tree: the build's own
+    output and staged toolchain overlays under build/ do not."""
+    return not (path == "build" or path.startswith("build/"))
+
+
+def workspace(standalone: bool = False) -> Workspace:
+    """The workspace the build files describe; `standalone` for the clean
+    tree (module docstring). Raises ValueError where they describe
+    something a Developer Studio workspace cannot hold."""
     from homm3.build import link
     names = conventions()
     read = [_image(image) for image in images.images(ROOT)]
     prebuilt = prebuilt_libraries(read)
     projects: list[Project] = []
 
+    def includes(image: dict) -> list[str]:
+        found = list(image["build"].get("includes", ["include"]))
+        return [path for path in found if _in_tree(path)] if standalone else found
+
+    def project_of(library: str) -> str:
+        """The name of the project that builds the archive `library`."""
+        if library in prebuilt:
+            return _standalone_library(names, library)["name"]
+        return names["library"][library]
+
     # Archives the workspace builds: one project, the same in every image.
+    # The standalone workspace builds the prebuilt archives too.
     built: dict[str, Project] = {}
     for image in read:
         for library in dict.fromkeys(unit.get("library") for unit in image["units"]):
-            if library is None or library in prebuilt:
+            if library is None or (library in prebuilt and not standalone):
                 continue
-            if library not in names.get("library", {}):
-                raise ValueError(f"{CONVENTIONS} [library] names no project for "
-                                 f"the archive {library}")
+            chosen = [unit for unit in image["units"] if unit.get("library") == library]
             units = _units(image, library)
-            profile = base_profile(image["profiles"], [
-                unit for unit in image["units"] if unit.get("library") == library])
+            profile = base_profile(image["profiles"], chosen)
             merged = image["line"].merges.get(f"{library}.lib", [])
-            foreign = [name for name in merged
-                       if PurePosixPath(name).stem not in prebuilt]
+            compilers = {unit["compiler"] for unit in chosen
+                         if unit.get("compiler", image["compiler"]) != image["compiler"]}
+            if library in prebuilt:
+                entry = _standalone_library(names, library)
+                name, directory = entry["name"], entry["directory"]
+            else:
+                if library not in names.get("library", {}):
+                    raise ValueError(f"{CONVENTIONS} [library] names no project for "
+                                     f"the archive {library}")
+                name, directory = names["library"][library], _directory(units)
+            foreign = [other for other in merged
+                       if PurePosixPath(other).stem not in prebuilt]
             if foreign:
                 raise ValueError(f"{image['image']}: {library}.lib merges "
                                  f"{', '.join(foreign)}, which is no prebuilt archive")
             project = Project(
-                name=names["library"][library], kind=LIBRARY, images=(image["image"],),
-                directory=_directory(units), units=units,
+                name=name, kind=LIBRARY, images=(image["image"],),
+                directory=directory, units=units,
                 base=tuple(image["profiles"][profile]),
-                includes=list(image["build"].get("includes", ["include"])),
+                includes=includes(image),
                 output=f"{library}.lib",
-                archives=[f"{image['archives']}/{name}" for name in merged])
+                archives=([] if standalone else
+                          [f"{image['archives']}/{other}" for other in merged]),
+                dependencies=([project_of(PurePosixPath(other).stem) for other in merged]
+                              if standalone else []),
+                compiler=next(iter(compilers)) if len(compilers) == 1 else None)
+            if len(compilers) > 1:
+                raise ValueError(f"{image['image']}: the archive {library} names the "
+                                 f"compilers {', '.join(sorted(compilers))}")
             if library not in built:
                 built[library] = project
                 projects.append(project)
                 continue
             first = built[library]
             same = (first.units, first.base, first.includes,
-                    [PurePosixPath(a).name for a in first.archives])
-            if same != (project.units, project.base, project.includes, merged):
+                    [PurePosixPath(a).name for a in first.archives], first.dependencies)
+            if same != (project.units, project.base, project.includes,
+                        [] if standalone else merged, project.dependencies):
                 raise ValueError(f"the archive {library} differs between "
                                  f"{first.images[0]} and {image['image']}: one "
                                  "project cannot build both")
+            if first.compiler and project.compiler and first.compiler != project.compiler:
+                raise ValueError(f"the archive {library} names the compiler "
+                                 f"{first.compiler} in {first.images[0]} and "
+                                 f"{project.compiler} in {image['image']}")
+            first.compiler = first.compiler or project.compiler
             first.images += (image["image"],)
 
     for image in read:
@@ -241,23 +310,31 @@ def workspace() -> Workspace:
                            if unit.get("library")} - linked)
         if unlinked:
             raise ValueError(f"{key}: no link line library holds {', '.join(unlinked)}")
-        libpaths = []
-        if any(PurePosixPath(name).stem in prebuilt for name in explicit):
-            libpaths.append(image["archives"])
-        if line.vendor:
-            libpaths.append(f"{image['archives']}/{link.VENDOR_IMPORTS}")
+        libpaths, rc_includes = [], []
+        if standalone:
+            if line.vendor:
+                libpaths.append(f"{RETAIL_INPUTS}/imports")
+            libpaths += [path for path in line.libpaths if _in_tree(path)]
+            if image["script"]:
+                rc_includes.append(f"{RETAIL_INPUTS}/{key}")
+        else:
+            if any(PurePosixPath(name).stem in prebuilt for name in explicit):
+                libpaths.append(image["archives"])
+            if line.vendor:
+                libpaths.append(f"{image['archives']}/{link.VENDOR_IMPORTS}")
+            libpaths += list(line.libpaths)
         projects.append(Project(
             name=names["project"][key], kind=APPLICATION, images=(key,),
             directory=_directory(units), units=units,
             base=tuple(image["profiles"][profile]),
-            includes=list(image["build"].get("includes", ["include"])),
+            includes=includes(image),
             output=image["output"],
             mfc=5 if any(name.lower() == "nafxcw.lib" for name in line.libraries) else 0,
             libraries=explicit,
             options=link.link_options(image["base"]) + list(line.flags),
-            libpaths=libpaths + list(line.libpaths),
+            libpaths=libpaths,
             dependencies=[built[PurePosixPath(name).stem].name for name in depends],
-            resource=image["script"]))
+            resource=image["script"], rc_includes=rc_includes))
 
     # Projects that share a directory keep their objects apart, under the
     # name Developer Studio gives a further configuration's directory.

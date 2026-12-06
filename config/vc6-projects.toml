@@ -26,3 +26,13 @@ h3ccmped = "Campaign Editor"
 # `Libraries\ResourceManager\` directory, the archive's ResourceManager folder.
 [library]
 Libraries = "ResourceManager"
+
+# The clean tree's workspace (`homm3 clean`, homm3.projects.model
+# workspace(standalone=True)) builds without our build's output, so the
+# archives retail linked prebuilt (Victor, Visual C++ 5; zlib, the Visual
+# C++ 6 RTM C compiler) become projects of their own there. Not part of the
+# original workspace: the screenshot of the source archive has no folder for
+# either. Manifest `library` key -> project name and the .dsp's directory.
+[standalone.library]
+victor = { name = "Victor", directory = "src/Victor" }
+zlib = { name = "zlib", directory = "src/zlib" }
