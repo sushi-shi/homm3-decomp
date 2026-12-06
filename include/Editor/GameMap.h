@@ -711,14 +711,15 @@ private:
     TRefCountingPtr<_TImpl> _m_pImpl;
 };
 
-// The implicit destructor (h3maped 0x43971d) keeps retail's EH state around
-// the first member destructor only while ~_TPVector is not yet known nothrow:
-// ~TArray<TCell, 6>'s inlined copy has it, the standalone one, compiled after
-// the locale initializers' batch, does not (43.24%). Probes (2026-12-06): a
-// user-declared ~TCell, in the class or out of it, restores it here but drops
-// it from ~TArray's copy (83.65); an in-class TRefCountingPtr::_split
-// realigns the TArray groups with retail's COMDAT order but not this;
-// ~_TWrapper() {} and an out-of-class ~_TPVector are flat.
+// The implicit destructor (h3maped 0x43971d) keeps an EH state around its
+// first member destructor because that destructor may still throw when it
+// is compiled: the shadow ids' ~_TWrapper (0x42b2f3) is emitted among the
+// layer's own functions, right after clear() (0x42b2cc), before any
+// vector<unsigned int> destructor has a body. That placement is an
+// ordinary nested class's (Loki's _TPAObjectID and _TPObjectCellInfoList):
+// as one template's instances the two handles' members went to the batch
+// after the last source function, behind the vector destructor the
+// placement id lists need, and the destructor lost its frame (43.24%).
 class TGameMap::TLayer::TCell {
 public:
     // A new cell is plain water (h3maped 0x4395c8 stores the word 8).
@@ -757,18 +758,20 @@ private:
     friend class TGameMap::TLayer::_TImpl;
     friend class TGameMap::_TImpl;
 
-    // A lazily created, shared and copy-on-write vector. One template for
-    // Loki's two classes: h3maped folds their creation (0x42b042).
-    template<class T>
-    class _TPVector {
+    // A cell's lazily created, shared and copy-on-write vectors: its
+    // objects' footprint records and its shadow ids. Loki names the two
+    // classes (_TPObjectCellInfoList 0x0835408c.., _TPAObjectID
+    // 0x08354280..), each with its own _TWrapper, construct, _split and
+    // _fail; h3maped folds their identical bodies (creation 0x42b042).
+    class _TPObjectCellInfoList {
     public:
-        _TPVector() : _m_pWrapper(NULL) {}
-        _TPVector(const _TPVector& other) : _m_pWrapper(other._m_pWrapper)
+        _TPObjectCellInfoList() : _m_pWrapper(NULL) {}
+        _TPObjectCellInfoList(const _TPObjectCellInfoList& other) : _m_pWrapper(other._m_pWrapper)
         {
             if (_m_pWrapper != NULL)
                 ++_m_pWrapper->m_refCnt;
         }
-        ~_TPVector()
+        ~_TPObjectCellInfoList()
         {
             if (_m_pWrapper != NULL && --_m_pWrapper->m_refCnt == 0)
                 delete _m_pWrapper;
@@ -787,7 +790,7 @@ private:
             _m_pWrapper = NULL;
         }
 
-        std::vector<T>* get()
+        std::vector<_TObjectCellInfo>* get()
         {
             if (_m_pWrapper == NULL)
                 construct();
@@ -795,20 +798,87 @@ private:
                 _split();
             return &_m_pWrapper->m_a;
         }
-        std::vector<T>& operator*() { return *get(); }
-        const std::vector<T>* get() const
+        std::vector<_TObjectCellInfo>& operator*() { return *get(); }
+        const std::vector<_TObjectCellInfo>* get() const
         {
             return _m_pWrapper == NULL ? NULL : &_m_pWrapper->m_a;
         }
-        const std::vector<T>& operator*() const { return *get(); }
+        const std::vector<_TObjectCellInfo>& operator*() const { return *get(); }
 
     private:
         struct _TWrapper {
             _TWrapper() : m_refCnt(1) {}
-            _TWrapper(const std::vector<T>& a) : m_refCnt(1), m_a(a) {}
+            _TWrapper(const std::vector<_TObjectCellInfo>& a) : m_refCnt(1), m_a(a) {}
 
             unsigned int m_refCnt;
-            std::vector<T> m_a;
+            std::vector<_TObjectCellInfo> m_a;
+        };
+
+        void _split()
+        {
+            _TWrapper* pNewWrapper = new _TWrapper(_m_pWrapper->m_a);
+            if (pNewWrapper == NULL)
+                _fail();
+            --_m_pWrapper->m_refCnt;
+            _m_pWrapper = pNewWrapper;
+        }
+        void _fail()
+        {
+            throw TAllocationFailure();
+        }
+
+        _TWrapper* _m_pWrapper;
+    };
+
+    class _TPAObjectID {
+    public:
+        _TPAObjectID() : _m_pWrapper(NULL) {}
+        _TPAObjectID(const _TPAObjectID& other) : _m_pWrapper(other._m_pWrapper)
+        {
+            if (_m_pWrapper != NULL)
+                ++_m_pWrapper->m_refCnt;
+        }
+        ~_TPAObjectID()
+        {
+            if (_m_pWrapper != NULL && --_m_pWrapper->m_refCnt == 0)
+                delete _m_pWrapper;
+        }
+
+        void construct()
+        {
+            _m_pWrapper = new _TWrapper;
+            if (_m_pWrapper == NULL)
+                _fail();
+        }
+        void clear()
+        {
+            if (--_m_pWrapper->m_refCnt == 0)
+                delete _m_pWrapper;
+            _m_pWrapper = NULL;
+        }
+
+        std::vector<unsigned int>* get()
+        {
+            if (_m_pWrapper == NULL)
+                construct();
+            else if (_m_pWrapper->m_refCnt > 1)
+                _split();
+            return &_m_pWrapper->m_a;
+        }
+        std::vector<unsigned int>& operator*() { return *get(); }
+        const std::vector<unsigned int>* get() const
+        {
+            return _m_pWrapper == NULL ? NULL : &_m_pWrapper->m_a;
+        }
+        const std::vector<unsigned int>& operator*() const { return *get(); }
+
+    private:
+        struct _TWrapper {
+            _TWrapper() : m_refCnt(1) {}
+            _TWrapper(const std::vector<unsigned int>& a) : m_refCnt(1), m_a(a) {}
+
+            unsigned int m_refCnt;
+            std::vector<unsigned int> m_a;
         };
 
         void _split()
@@ -839,8 +909,8 @@ private:
     unsigned int _m_bRiverVFlipped : 1;
     unsigned int _m_bRoadHFlipped : 1;
     unsigned int _m_bRoadVFlipped : 1;
-    _TPVector<_TObjectCellInfo> _m_paObjInfo;
-    _TPVector<unsigned int> _m_paShadowID;
+    _TPObjectCellInfoList _m_paObjInfo;
+    _TPAObjectID _m_paShadowID;
 };
 
 #endif  /* HOMM3_EDITOR_GAMEMAP_H */

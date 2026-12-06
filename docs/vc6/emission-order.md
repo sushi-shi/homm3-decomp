@@ -236,6 +236,23 @@ batches; everything else is an order the source or the link decides.
 `build/order/classify.py LINKDIFF.json --list` prints each break under its
 class.
 
+## Nested classes against template instances
+
+The inline members of an ordinary class are emitted right after the first
+source function that needs an out-of-line copy; the members of a template
+instance wait for the batch behind the last source function. The map
+editor's `TGameMap::TLayer::TCell` holds two copy-on-write vector handles.
+Retail has their `get`, `construct`, `_split`, `clear` and `~_TWrapper`
+among the layer's own functions (0x42af80..0x42b2f3), which only ordinary
+nested classes give (Loki names them `_TPObjectCellInfoList` and
+`_TPAObjectID`). Written as one template, the same members came after the
+`vector<unsigned int>` destructor in the closing batch; `~_TWrapper` then
+called a destructor already compiled, was itself no-throw, and the cell's
+implicit destructor lost the EH state retail keeps around its first member
+(`??1TCell` 43.24% -> 100% with the two classes, 2026-12-06). An EH frame
+missing from a compiler-generated destructor is a reason to check where
+its members' classes are emitted.
+
 ## Known difference
 
 The build's objects are compiled this way; the other tools that run CL

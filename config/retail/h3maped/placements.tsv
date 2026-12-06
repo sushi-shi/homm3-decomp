@@ -396,14 +396,14 @@ rva	size	kind	name	unit	linkage	evidence
 0x0002aad8	0x90	func	?setObject@_TObjectLink@_TImpl@TLayer@TGameMap@@QAEXV?$auto_ptr@VTGameObject@@@std@@@Z	GameMap	external	masked body (144 bytes, 11 relocations) unique at a census start
 0x0002abe8	0x2a	func	?clearObject@_TObjectLink@_TImpl@TLayer@TGameMap@@QAEXXZ	GameMap	external	masked body (42 bytes, 2 relocations) unique at a census start
 0x0002af44	0x3c	func	?getBCellShadow@TObjectType@@QBE_NII@Z	GameMap	external	masked body (60 bytes, 1 relocations) unique at a census start
-0x0002af80	0x23	func	?get@?$_TPVector@U_TObjectCellInfo@TLayer@TGameMap@@@TCell@TLayer@TGameMap@@QAEPAV?$vector@U_TObjectCellInfo@TLayer@TGameMap@@V?$allocator@U_TObjectCellInfo@TLayer@TGameMap@@@std@@@std@@XZ	GameMap	external	referenced by ?_stampObject@_TImpl@TLayer@TGameMap@@AAEXPBVTGameObject@@ABV?$TPoint@I@@I@Z at +0xea
-0x0002afa3	0x7c	func	?_split@?$_TPVector@U_TObjectCellInfo@TLayer@TGameMap@@@TCell@TLayer@TGameMap@@AAEXXZ	GameMap	external	referenced by ?get@?$_TPVector@U_TObjectCellInfo@TLayer@TGameMap@@@TCell@TLayer@TGameMap@@QAEPAV?$vector@U_TObjectCellInfo@TLayer@TGameMap@@V?$allocator@U_TObjectCellInfo@TLayer@TGameMap@@@std@@@std@@XZ at +0x18
-0x0002b01f	0x23	func	?get@?$_TPVector@I@TCell@TLayer@TGameMap@@QAEPAV?$vector@IV?$allocator@I@std@@@std@@XZ	GameMap	external	referenced by ?_stampObject@_TImpl@TLayer@TGameMap@@AAEXPBVTGameObject@@ABV?$TPoint@I@@I@Z at +0x2eb
-0x0002b042	0x5b	func	?construct@?$_TPVector@I@TCell@TLayer@TGameMap@@QAEXXZ	GameMap	external	masked body (91 bytes, 6 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x0002b09d	0x7c	func	?_split@?$_TPVector@I@TCell@TLayer@TGameMap@@AAEXXZ	GameMap	external	referenced by ?get@?$_TPVector@I@TCell@TLayer@TGameMap@@QAEPAV?$vector@IV?$allocator@I@std@@@std@@XZ at +0x18
+0x0002af80	0x23	func	?get@_TPObjectCellInfoList@TCell@TLayer@TGameMap@@QAEPAV?$vector@U_TObjectCellInfo@TLayer@TGameMap@@V?$allocator@U_TObjectCellInfo@TLayer@TGameMap@@@std@@@std@@XZ	GameMap	external	referenced by ?_stampObject@_TImpl@TLayer@TGameMap@@AAEXPBVTGameObject@@ABV?$TPoint@I@@I@Z at +0xea
+0x0002afa3	0x7c	func	?_split@_TPObjectCellInfoList@TCell@TLayer@TGameMap@@AAEXXZ	GameMap	external	referenced by ?get@_TPObjectCellInfoList@TCell@TLayer@TGameMap@@QAEPAV?$vector@U_TObjectCellInfo@TLayer@TGameMap@@V?$allocator@U_TObjectCellInfo@TLayer@TGameMap@@@std@@@std@@XZ at +0x18
+0x0002b01f	0x23	func	?get@_TPAObjectID@TCell@TLayer@TGameMap@@QAEPAV?$vector@IV?$allocator@I@std@@@std@@XZ	GameMap	external	referenced by ?_stampObject@_TImpl@TLayer@TGameMap@@AAEXPBVTGameObject@@ABV?$TPoint@I@@I@Z at +0x2eb
+0x0002b042	0x5b	func	?construct@_TPAObjectID@TCell@TLayer@TGameMap@@QAEXXZ	GameMap	external	masked body (91 bytes, 6 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x0002b09d	0x7c	func	?_split@_TPAObjectID@TCell@TLayer@TGameMap@@AAEXXZ	GameMap	external	referenced by ?get@_TPAObjectID@TCell@TLayer@TGameMap@@QAEPAV?$vector@IV?$allocator@I@std@@@std@@XZ at +0x18
 0x0002b119	0xe	func	?getPObject@_TObjectLink@_TImpl@TLayer@TGameMap@@QBEPBVTGameObject@@XZ	GameMap	external	masked body (14 bytes, 0 relocations) unique at a census start
-0x0002b2cc	0x27	func	?clear@?$_TPVector@I@TCell@TLayer@TGameMap@@QAEXXZ	GameMap	external	referenced by ?_unstampObject@_TImpl@TLayer@TGameMap@@AAEXI@Z at +0x179; ICF-folded with 1 identical bodies
-0x0002b2f3	0x8	func	??1_TWrapper@?$_TPVector@I@TCell@TLayer@TGameMap@@QAE@XZ	GameMap	external	referenced by ?clear@?$_TPVector@I@TCell@TLayer@TGameMap@@QAEXXZ at +0x16; ICF-folded with 1 identical bodies
+0x0002b2cc	0x27	func	?clear@_TPAObjectID@TCell@TLayer@TGameMap@@QAEXXZ	GameMap	external	referenced by ?_unstampObject@_TImpl@TLayer@TGameMap@@AAEXI@Z at +0x179; ICF-folded with 1 identical bodies
+0x0002b2f3	0x8	func	??1_TWrapper@_TPAObjectID@TCell@TLayer@TGameMap@@QAE@XZ	GameMap	external	referenced by ?clear@_TPAObjectID@TCell@TLayer@TGameMap@@QAEXXZ at +0x16; ICF-folded with 1 identical bodies
 0x0002b2fb	0x2f	func	?getPCell@_TImpl@TLayer@TGameMap@@QAEPAVTCell@23@ABV?$TPoint@I@@@Z	GameMap	external	masked body (47 bytes, 2 relocations) unique at a census start
 0x0002ba46	0x18	func	??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z	GameMap	external	masked body (24 bytes, 1 relocations) unique at a census start
 0x0002ba5e	0x120	func	??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z	objecttype	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x315
@@ -854,7 +854,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0003956e	0x5a	func	??0?$TArray@VTCell@TLayer@TGameMap@@$05@@QAE@XZ	GameMap	external	masked body (90 bytes, 5 relocations) unique at a census start
 0x000395c8	0x11	func	??0TCell@TLayer@TGameMap@@QAE@XZ	GameMap	external	masked body (17 bytes, 0 relocations) unique at a census start
 0x000395d9	0x59	func	??1?$TArray@VTCell@TLayer@TGameMap@@$05@@QAE@XZ	GameMap	external	masked body (89 bytes, 6 relocations) unique at a census start
-0x00039632	0x24	func	??1?$_TPVector@I@TCell@TLayer@TGameMap@@QAE@XZ	GameMap	external	referenced by ??1?$TArray@VTCell@TLayer@TGameMap@@$05@@QAE@XZ at +0x3a; ICF-folded with 1 identical bodies
+0x00039632	0x24	func	??1_TPAObjectID@TCell@TLayer@TGameMap@@QAE@XZ	GameMap	external	referenced by ??1?$TArray@VTCell@TLayer@TGameMap@@$05@@QAE@XZ at +0x3a; ICF-folded with 1 identical bodies
 0x00039656	0xc7	func	??0TCell@TLayer@TGameMap@@QAE@ABV012@@Z	GameMap	external	masked body (199 bytes, 0 relocations) unique at a census start
 0x0003971d	0x36	func	??1TCell@TLayer@TGameMap@@QAE@XZ	GameMap	external	referenced by ??_GTCell@TLayer@TGameMap@@QAEPAXI@Z at +0x4
 0x00039753	0x1c	func	??_GTCell@TLayer@TGameMap@@QAEPAXI@Z	GameMap	external	referenced by ??1?$TArray@VTCell@TLayer@TGameMap@@$05@@QAE@XZ at +0x29
