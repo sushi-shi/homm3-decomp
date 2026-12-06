@@ -4286,7 +4286,7 @@ void type_random_map_generator::loadTemplates()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00682804, rmgTemplatesFilename, "rmg.txt"));
-    int mapSize = m_map.getWidth() * m_map.getHeight() * m_map.m_numberLevels / 1296;
+    int mapSize = m_map.getHeight() * m_map.getWidth() * m_map.m_numberLevels / 1296;
     int row = RMG_FIRST_DATA_ROW;
     if (m_waterContent == RMG_WATER_ISLANDS)
         mapSize = max(mapSize / 2, 1);
