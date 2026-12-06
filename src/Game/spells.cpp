@@ -19,6 +19,7 @@
 #include "game.h"
 #include "hero.h"
 #include "herospec.h"
+#include "homm3_quotient.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -3056,6 +3057,10 @@ void combatManager::Armageddon(int level, int power)
 // 12-state cast/declaration-lifetime family emits three objects but leaves
 // this target flat; compound progress update and direct angle-field reuse
 // also fail to improve it. The register model finds no binding divergence.
+// The progress quotient's dividend must be loaded before the divisor is
+// converted (docs/vc6/regalloc.md, x87 rounding temporaries); the offset
+// quotient helper gives that order exactly, as an assigned numerator did.
+// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x005a5260, 0x1DC)
 DC_ADDRESS(0x1542b4, 0x3ca)
 MAC_ADDRESS(0x195d20, 0x348)  // order-map+arity
@@ -3074,9 +3079,9 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     if (remaining > psBolt->m_totalLength) {
         psBolt->m_progress = 0;
     } else {
-        float progress;
-        psBolt->m_progress = (progress = static_cast<float>(psBolt->m_totalLength - remaining))
-            / static_cast<float>(psBolt->m_totalLength);
+        psBolt->m_progress = quotient(
+            static_cast<float>(psBolt->m_totalLength - remaining),
+            static_cast<float>(psBolt->m_totalLength));
     }
 
     if (psBolt->m_startThickness != psBolt->m_endThickness) {

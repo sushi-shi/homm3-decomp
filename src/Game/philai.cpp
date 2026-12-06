@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "philai.h"
+#include "homm3_quotient.h"
 
 #include "advmgr.h"
 #include "ai_player.h"
@@ -2639,10 +2640,12 @@ void AI_set_hero_bonuses(hero* our_hero)
 // argument, a double, int or templated parameter; so are `(num - base)`
 // with 0 and `(num / scale)` with 1. A weight (`num * weight`, either
 // order), a trailing `/ divisor`, and an offset added in long arithmetic
-// before the conversion stay at 97.87. Not adopted: CodeWarrior keeps the
-// fadd/fsub/fdiv against 0.0 or 1.0 (candidate 424 -> 432 bytes), while
+// before the conversion stay at 97.87. No native evidence: CodeWarrior keeps
+// the fadd/fsub/fdiv against 0.0 or 1.0 (candidate 424 -> 432 bytes), while
 // retail Mac here and at the six sister sites has only the conversions and
-// one fdiv, and Dreamcast shows no inline residue at any of them.
+// one fdiv, and Dreamcast shows no inline residue at any of them. The
+// offset form (homm3_quotient.h) is kept as a flagged lever for 100%.
+// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee
@@ -2672,8 +2675,8 @@ void philAI::GetTurnAIVars(int whichPlayer)
         }
     }
     gpCurPlayer->ai.turnValueOfAvgArtifact =
-        static_cast<float>(static_cast<double>(totalArtifactValue)
-                           / static_cast<double>(artifactCount));
+        static_cast<float>(quotient(static_cast<double>(totalArtifactValue),
+                                    static_cast<double>(artifactCount)));
 
     signed char difficulty = gpGame->sSetup.difficulty;
     if (!difficulty) {

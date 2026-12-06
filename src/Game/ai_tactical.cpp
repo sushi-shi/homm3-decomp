@@ -9,6 +9,7 @@
 #include "csprite.h"
 #include "findpath.h"
 #include "game.h"
+#include "homm3_quotient.h"
 #include "misc.h"
 #include "sample.h"
 #include "spells.h"
@@ -1083,17 +1084,14 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
 // the same slot, then fdiv reads it. An ordinary cast (static_cast or
 // C-style), a named double quotient, compound division and a separate
 // numerator local all keep a second divisor scratch at [ebp-0x24].
-// The assignment expression as the dividend is the one source form whose
-// IL loads the numerator before the divisor is converted, so the divisor's
-// rounding temporary reuses the numerator bin; it is the same recovered x87
-// reload order already documented for CombatMonsterEvent's ratio.
-// `combined` is the named numerator temporary; DC CodeView's four local
+// The offset quotient helper (like the assignment expression used before)
+// loads the numerator before the divisor is converted, so the divisor's
+// rounding temporary reuses the numerator bin; it is the same x87 reload
+// order documented for CombatMonsterEvent's ratio. DC CodeView's four local
 // records (enemy, our_hits, enemy_hits, increase) are a lower bound and do
 // not list old/new damage locals either.
-// Mac 0x3f554 is a plain fdiv with no helper around it, so no native body
-// shows the assignment form; only this ordering form reaches retail's x87
-// schedule.
-// FLAGGED FOR CLEANUP (accepted for 100%): assignment inside the divide expression orders the x87 loads.
+// Mac 0x3f554 is a plain fdiv with no helper around it.
+// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
@@ -1113,8 +1111,8 @@ long type_AI_spellcaster::get_frenzy_value(const army* our_army, type_enchant_da
     long newDamage = AI_get_attack_damage(*our_army, our_hits, *enemy, ranged, 0);
     if (ranged && our_army->Is(creatureTwoAttacks))
         newDamage /= 2;
-    double combined;
-    double increase = (combined = newDamage + oldDamage) / oldDamage;
+    double increase = quotient(static_cast<double>(newDamage + oldDamage),
+                               static_cast<double>(oldDamage));
     return get_attack_boost_value(our_army, enemy, caster.duration, increase);
 }
 

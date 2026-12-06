@@ -19,6 +19,7 @@
 #include "hero.h"
 #include "herospec.h"
 #include "homm3_minmax.h"
+#include "homm3_quotient.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -581,7 +582,10 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // is Windows byte-flat at 98.5874%; the compiled Mac body remains 125 words.
 // Direct and compound float division are also Windows-flat: retail loads the
 // numerator between the two integer-to-float conversions, while VC6 loads it
-// after both. Keep the Mac-exact named components until that lifetime is found.
+// after both. The named components recovered every Mac byte; the offset
+// quotient helper with the conversions as its arguments reaches Windows 100%
+// (with the named components it stays 98.5874%).
+// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x00474a00, 0x198)
 MAC_ADDRESS(0x082cb0, 0x1e8)  // anchor-fields combatDirections/field_132d8 + SetPointer, dc member type 0x4c8e
 unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
@@ -618,9 +622,8 @@ unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)
     if (yDifference == 0)
         slope = 100.0f;
     else {
-        float horizontal = static_cast<float>(xDifference);
-        float vertical = static_cast<float>(yDifference);
-        slope = horizontal / vertical;
+        slope = quotient(static_cast<float>(xDifference),
+                         static_cast<float>(yDifference));
     }
 
     if (direction == COMBAT_ATTACK_ANGLE_0

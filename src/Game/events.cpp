@@ -19,6 +19,7 @@
 #include "game.h"
 #include "global.h"
 #include "hillfortwindow.h"
+#include "homm3_quotient.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
@@ -5219,13 +5220,12 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                       human_player);
 }
 
-// The ratio's numerator is an assignment inside the divide expression,
-// `ratio = (ratio = double(AI value)) / combatValue` (see the note at the
-// statement). Mac 0xb95e8 is a plain fdiv with no helper around it, so no
-// native body shows this form; it is the one spelling found whose IL loads
-// the numerator before the divisor's conversion, the x87 schedule retail has
-// (one qword slot for numerator, divisor and result).
-// FLAGGED FOR CLEANUP (accepted for 100%): assignment inside the divide expression orders the x87 loads.
+// The ratio's numerator must be loaded before the divisor is converted, the
+// x87 schedule retail has (one qword slot for numerator, divisor and
+// result). Mac 0xb95e8 is a plain fdiv with no helper around it. The offset
+// quotient helper gives that order exactly, as an assignment inside the
+// divide expression did before.
+// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)
@@ -5320,11 +5320,11 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // 0xb9590/0xb9598/0xb95a0 retains the three calls but drops the dead
     // integer arithmetic. Keep both meaningful expressions and one ratio.
     // Retail reuses one qword slot for the numerator, denominator and result;
-    // the embedded assignment is the only source form that reproduces that
-    // x87 reload order; split statements and explicit casts keep a second slot.
+    // split statements and explicit casts keep a second slot.
     double ratio = who->heroArmy.get_AI_value()
         * (who->get_primary_skill_total() + 40) / 40;
-    ratio = (ratio = static_cast<double>(who->heroArmy.get_AI_value())) / combatValue;
+    ratio = quotient(static_cast<double>(who->heroArmy.get_AI_value()),
+                     static_cast<double>(combatValue));
 
     int numGroups = 7;
     for (int thresholdIndex = 5;
