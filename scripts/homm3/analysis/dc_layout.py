@@ -7,7 +7,8 @@ through libclang under each game unit's profile, and compares:
 - the class size;
 - each data member: name correlation (exact, owning `Before normalization`
   comment, docs/reference/original-member-names.tsv, scope/Hungarian folding),
-  then its byte offset, bit-field position and storage size;
+  then its byte offset, bit-field position and storage size; a pair whose
+  exact spelling differs is listed as `spelling` (the original spelling wins);
 - direct base classes, their order and offsets;
 - the virtual-function table: the slot each introducing virtual method
   occupies (CodeView records it as a byte offset) against the slot the
@@ -401,6 +402,10 @@ def compare_class(dc: dict, ours: dict, records: dict, aliases, cache: dict) -> 
                              "library": library_type(d["type"]) or library_type(o["type"]),
                              "dc_type": d["type"], "authored_type": o["type"]})
         previous = (d, o)
+    # Name folding and the rename tables only correlate: the Dreamcast
+    # spelling is the original one and wins over the project convention.
+    spellings = [{"dc": d["name"], "ours": o["name"], "offset": d["offset"]}
+                 for d, o in pairs if d["name"] != o["name"]]
     renames = []
     for d in list(dc_only):
         same = [o for o in ours_only if o["offset"] == d["offset"] and o["bit"] is None
@@ -439,7 +444,8 @@ def compare_class(dc: dict, ours: dict, records: dict, aliases, cache: dict) -> 
                         "paired": len(pairs), "same_offset": same_offset,
                         "dc_only": [m["name"] for m in dc_only],
                         "authored_only": [m["name"] for m in ours_only]},
-            "rename_leads": renames, "slots": slot_rows, "findings": findings}
+            "rename_leads": renames, "spelling_differs": spellings, "slots": slot_rows,
+            "findings": findings}
 
 
 def summarize(classes: list[dict], dc: dict, authored: dict) -> dict:
@@ -464,6 +470,7 @@ def summarize(classes: list[dict], dc: dict, authored: dict) -> dict:
         "dc_members_unpaired": sum(len(c["members"]["dc_only"]) for c in classes),
         "authored_members_unpaired": sum(len(c["members"]["authored_only"]) for c in classes),
         "rename_leads": sum(len(c["rename_leads"]) for c in classes),
+        "member_spelling_differs": sum(len(c.get("spelling_differs", ())) for c in classes),
         "base_lists_differ": kinds["bases"], "base_offsets_differ": kinds["base-offset"],
         "special_members_differ": {k.removeprefix("special-"): v for k, v in kinds.items()
                                    if k.startswith("special-")},
@@ -511,7 +518,8 @@ def render(payload: dict, verbose: bool = False, out=sys.stdout) -> None:
     for key, value in summary.items():
         print(f"  {key:<28} {value}", file=out)
     for c in payload["classes"]:
-        if not c["findings"] and not c["rename_leads"] and not verbose:
+        if not c["findings"] and not c["rename_leads"] and not c.get("spelling_differs") \
+                and not verbose:
             continue
         print(f"\n{c['name']}  dc {c['dc_size']} / ours {c['size']}  ({c['file']}:{c['line']})",
               file=out)
@@ -521,6 +529,8 @@ def render(payload: dict, verbose: bool = False, out=sys.stdout) -> None:
         for r in c["rename_leads"]:
             print(f"    rename-lead     +{r['offset']:#x} dc {r['dc']} ({r['dc_type']}) / "
                   f"ours {r['ours']} ({r['authored_type']})", file=out)
+        for r in c.get("spelling_differs", ()):
+            print(f"    spelling        +{r['offset']:#x} dc {r['dc']} / ours {r['ours']}", file=out)
         if verbose and c["members"]["dc_only"]:
             print(f"    dc-only         {', '.join(c['members']['dc_only'])}", file=out)
         if verbose and c["members"]["authored_only"]:

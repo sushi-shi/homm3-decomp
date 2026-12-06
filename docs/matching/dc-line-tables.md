@@ -390,11 +390,16 @@ homm3 dreamcast diff-locals --unit philai --non-exact --limit 5 --probe --jobs 2
 Each function lists:
 
 * **locals** our source declares that the Dreamcast inventory lacks (`+ ours`)
-  and the reverse (`- DC`). Names pair first by case/underscore-folded
-  spelling or an owning `Before normalization:` alias, then by the documented
-  Hungarian/scope normalization (`pCurrentHero` = `currentHero`). Each local
-  pairs once, so a shadowed copy stays visible. Dreamcast `this` and hidden
-  return records of expanded helpers are not caller locals and are skipped.
+  and the reverse (`- DC`). Names pair first by exact spelling, then by
+  case/underscore-folded spelling or an owning `Before normalization:` alias,
+  then by the documented Hungarian/scope normalization (`pCurrentHero` =
+  `currentHero`). Each local pairs once, so a shadowed copy stays visible.
+  Dreamcast `this` and hidden return records of expanded helpers are not
+  caller locals and are skipped.
+* **spelling differs** (`~`): a local or parameter paired only through that
+  folding or an alias, with both names. The fold correlates; it does not
+  excuse the spelling: a proven original spelling wins over every project
+  convention, so each row is a rename lead (`raw_value`, not `rawValue`).
 * **temporaries** with destructors: a class constructed and destroyed on one
   Dreamcast statement row, against Clang's destructor-carrying temporaries.
   Trivially destructible temporaries leave no Dreamcast trace and are not

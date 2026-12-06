@@ -111,6 +111,13 @@ class LayoutTest(unittest.TestCase):
         aliases = {("t", "pretty"): {"ugly"}}
         result = dc_layout.compare_class(dc, ours, {"T": ours}, aliases, {})
         self.assertEqual(result["members"]["paired"], 1)
+        self.assertEqual(result["spelling_differs"], [{"dc": "ugly", "ours": "pretty", "offset": 0}])
+
+    def test_folded_member_pairs_report_spelling(self):
+        dc = dc_class("T", 8, [dc_member("bShown", 0, 4), dc_member("count", 4, 4)])
+        ours = our_class("T", 8, [our_member("m_shown", 0, 4), our_member("count", 4, 4)])
+        result = dc_layout.compare_class(dc, ours, {"T": ours}, {}, {})
+        self.assertEqual(result["spelling_differs"], [{"dc": "bShown", "ours": "m_shown", "offset": 0}])
 
     def test_vtable_order_ignores_destructor_slots(self):
         base = our_class("B", 4, [], virtuals=[

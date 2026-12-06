@@ -418,20 +418,26 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
         result["method_cv"] = sorted(re.findall(r"\b(?:const|volatile)\b", signature[2]))
     else:
         result["gaps"].append("function return/member qualifiers use an unsupported declarator")
+    result["extent"] = _extent(root)
+    # Declaration, initializer and use extents let a caller rewrite a
+    # disposable source copy (or respell a name); the audit comparison never
+    # reads them.
+    locals_by_id: dict[str, dict] = {}
     for child in root.get("inner", []):
         if child.get("kind") == "ParmVarDecl":
-            result["parameters"].append({"name": child.get("name", ""),
+            parameter = {"name": child.get("name", ""),
                 "type": _type(child), "line": _line(source, _loc(child).get("offset", 0)),
-                "aliases": _aliases(source, child)})
+                "offset": _loc(child).get("offset"), "aliases": _aliases(source, child),
+                "uses": []}
+            result["parameters"].append(parameter)
+            if child.get("id"):
+                locals_by_id[child["id"]] = parameter
             # A by-value class parameter is destroyed on the callee's exit.
             typ = type_facts(_type(child))
             if typ and not typ.indirections and not typ.arrays and typ.base not in _SCALARS:
                 result["automatic_objects"].append({"type": typ.base,
                     "line": _line(source, _loc(child).get("offset", 0))})
 
-    # Declaration, initializer and use extents let a caller rewrite a
-    # disposable source copy; the audit comparison never reads them.
-    locals_by_id: dict[str, dict] = {}
     try:
         decoded = _source.demangle(mangled)
     except ValueError:
@@ -847,6 +853,21 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
             finding("type", subject, dc["type"], cpp["type"],
                     aspects=differences, candidate_line=cpp.get("line"))
 
+    def spelling(dc: dict, cpp: dict, role: str) -> None:
+        # Folding and `Before normalization` aliases only correlate names: a
+        # proven original spelling wins over case, underscores and
+        # Hungarian/scope prefixes. A positional parameter of an unrelated
+        # name is left alone (another variable or a deliberate project name
+        # needs review, not a respelling).
+        if not dc.get("name") or not cpp.get("name"):
+            return
+        checked[role + " spellings"] += 1
+        correlated = (semantic_name_key(dc["name"]) == semantic_name_key(cpp["name"])
+                      or dc["name"] in cpp.get("aliases", ()))
+        if dc["name"] != cpp["name"] and correlated:
+            finding("spelling", role + " " + dc["name"], dc["name"], cpp["name"],
+                    candidate_line=cpp.get("line"))
+
     if "return" in expected:
         if "return" in candidate:
             compare_type({"name": "", "type": expected["return"]},
@@ -866,6 +887,7 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
     if len(dc_params) == len(cpp_params):
         for dc, cpp in zip(dc_params, cpp_params):
             compare_type(dc, cpp, "parameter")
+            spelling(dc, cpp, "parameter")
         left = [name_key(row["name"]) for row in dc_params]
         right = [name_key(row["name"]) for row in cpp_params]
         if len(set(left)) == len(left) and set(left) == set(right) and left != right:
@@ -898,6 +920,7 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
                         else "ambiguous shadowed name; scope correlation required"))
         else:
             compare_type(row, matches[0], "local")
+            spelling(row, matches[0], "local")
     # Source call order is checked only for unique named anchors on distinct
     # source lines/statements. Do not compare argument evaluation order,
     # repeated loop calls, or SH4 scheduling/address order.

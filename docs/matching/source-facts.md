@@ -253,6 +253,10 @@ The review checks:
   Known `std::basic_string` defaults are expanded when Clang omits them
   from a desugared type; explicit custom traits/allocators remain distinct.
 - Parameter order when complete, unique names correlate both declarations.
+- Spelling (`spelling` findings): a parameter at the same position or a
+  uniquely paired local whose name correlates with Dreamcast's only through
+  case/underscore or Hungarian/scope folding or a `Before normalization`
+  alias. The original spelling wins over the project convention.
   Formal types come from the NB11 function argument list; optimized local
   parameter records alone are not assumed to be a complete signature.
 - Named helper calls whose Dreamcast source rows belong to the function's

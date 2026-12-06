@@ -61,6 +61,24 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual([row["name"] for row in dc_only], ["unused"])
         self.assertEqual(len(matched), 3)
 
+    def test_folded_pairs_report_spelling_differences(self):
+        dc = [{"name": "raw_value"}, {"name": "pHero"}, {"name": "i"}, {"name": "oldName"}]
+        ours = [{"name": "rawValue", "line": 4, "type": "long"}, {"name": "hero", "line": 5},
+                {"name": "i", "line": 6}, {"name": "renamed", "line": 7, "aliases": ["oldName"]}]
+        _, _, matched = diff.diff_locals(dc, ours)
+        self.assertEqual(len(matched), 4)
+        self.assertEqual([(row["dreamcast"], row["ours"], row["line"])
+                          for row in diff.spelling_differences(matched)],
+                         [("oldName", "renamed", 7), ("raw_value", "rawValue", 4),
+                          ("pHero", "hero", 5)])
+
+    def test_exact_spelling_pairs_before_folding(self):
+        # The exact original takes its own pair; the folded copy stays extra.
+        ours_only, _, matched = diff.diff_locals(
+            [{"name": "raw_value"}], [{"name": "rawValue"}, {"name": "raw_value"}])
+        self.assertEqual([row["name"] for row in ours_only], ["rawValue"])
+        self.assertFalse(diff.spelling_differences(matched))
+
     def test_shadowed_locals_pair_once(self):
         ours_only, dc_only, _ = diff.diff_locals(
             [{"name": "i"}], [{"name": "i"}, {"name": "i"}])

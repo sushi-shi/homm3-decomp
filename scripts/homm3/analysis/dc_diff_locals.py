@@ -5,6 +5,11 @@ function, the locals/temporaries and calls our authored C++ has that the
 Dreamcast CodeView inventory lacks, and the reverse. Functions are ranked by
 their current ledger score (non-exact first, closest to exact first).
 
+Names correlate through case/underscore and Hungarian/scope folding, but the
+fold is only a correlation: a local or parameter paired that way whose exact
+spelling differs from Dreamcast's is listed as "spelling differs" with both
+names (a proven original spelling wins over every project convention).
+
 A Dreamcast local inventory is a lower bound: register-only values can be
 missing, and the source is an older revision. An extra local is a lead to
 test under VC6, not a defect by itself. `--probe` performs that test: each
@@ -129,14 +134,16 @@ def diff_locals(dc_locals: Iterable[dict[str, Any]], ours: Iterable[dict[str, An
         -> tuple[list[dict], list[dict], list[tuple[dict, dict]]]:
     """(ours only, Dreamcast only, matched pairs).
 
-    Exact case/underscore-folded names (or owning `Before normalization`
-    aliases) pair first; the documented Hungarian/scope normalization pairs
-    the rest. Each local pairs at most once, so shadowed copies stay visible.
+    Exact spellings pair first, then case/underscore-folded names (or owning
+    `Before normalization` aliases), then the documented Hungarian/scope
+    normalization. Each local pairs at most once, so shadowed copies stay
+    visible. A folded pair is still a finding: `spelling_differences` lists
+    the pairs whose spelling is not the original's.
     """
     left = [row for row in dc_locals]
     right = [row for row in ours]
     matched: list[tuple[dict, dict]] = []
-    for key_of in (name_key, semantic_name_key):
+    for key_of in (str, name_key, semantic_name_key):
         for dc in list(left):
             key = key_of(dc["name"])
             for cpp in right:
@@ -146,6 +153,19 @@ def diff_locals(dc_locals: Iterable[dict[str, Any]], ours: Iterable[dict[str, An
                     right.remove(cpp)
                     break
     return right, left, matched
+
+
+def spelling_differences(matched: Iterable[tuple[dict, dict]]) -> list[dict[str, Any]]:
+    """Paired names whose exact spelling differs from Dreamcast's.
+
+    The folding above only correlates; a proven original spelling wins over
+    every project convention (case, underscores, Hungarian and scope
+    prefixes), so each such pair is a rename lead. A `Before normalization`
+    alias naming the original does not make our spelling the original's.
+    """
+    return [{"dreamcast": dc["name"], "ours": cpp["name"], "type": cpp.get("type"),
+             "line": cpp.get("line")}
+            for dc, cpp in matched if dc["name"] and cpp["name"] and dc["name"] != cpp["name"]]
 
 
 def dc_inventory(dossier, clue_rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
@@ -311,9 +331,17 @@ def analyse(corpus, row, claim, *, dump, data, types, parser, ledger, sources) -
         return item
     item["gaps"].extend(_gap_line(gap) for gap in candidate.get("gaps", []))
     ours_only, dc_only, matched = diff_locals(dc_locals, candidate.get("locals", []))
+    # Parameters correlate the same way (only their spelling is checked here;
+    # `dreamcast audit` compares their types and order).
+    dc_parameters = [{"name": local.name, "type": local.type_name}
+                     for local in dossier.shape.parameters
+                     if local.name not in ("this", "__$ReturnUdt")]
+    _, _, parameter_pairs = diff_locals(
+        dc_parameters, [row for row in candidate.get("parameters", []) if row.get("name")])
+    item["parameters"] = {"spelling_differs": spelling_differences(parameter_pairs)}
     item["locals"] = {
         "dreamcast": len(dc_locals), "ours": len(candidate.get("locals", [])),
-        "matched": len(matched),
+        "matched": len(matched), "spelling_differs": spelling_differences(matched),
         "ours_only": [{"name": local["name"], "type": local["type"], "line": local["line"],
                        "uses": len(local.get("uses", [])),
                        "probe": removable(local) or "candidate"} for local in ours_only],
@@ -467,6 +495,11 @@ def render(payload: dict[str, Any], out: TextIO = sys.stdout) -> None:
                   f"{local['uses']} use(s){probe})", file=out)
         for local in locals_["dreamcast_only"]:
             print(f"    - DC    {local['type']} {local['name']} ({local['storage'] or '-'})", file=out)
+        for role, rows in (("local", locals_.get("spelling_differs", [])),
+                           ("param", item.get("parameters", {}).get("spelling_differs", []))):
+            for row in rows:
+                print(f"    ~ spelling differs ({role}): DC {row['dreamcast']} / ours {row['ours']}"
+                      f" (line {row['line']})", file=out)
         for label, key in (("ours", "ours_only"), ("DC", "dreamcast_only")):
             for temporary in item["temporaries"][key]:
                 print(f"    {'+' if key == 'ours_only' else '-'} {label:<5} temporary "
@@ -501,6 +534,8 @@ def render(payload: dict[str, Any], out: TextIO = sys.stdout) -> None:
     summary = payload["summary"]
     print(f"\n{summary['functions']} function(s); {summary['ours_only_locals']} extra local(s), "
           f"{summary['dreamcast_only_locals']} Dreamcast-only local(s), "
+          f"{summary.get('spelling_differs_locals', 0)} local and "
+          f"{summary.get('spelling_differs_parameters', 0)} parameter spelling(s) differ, "
           f"{summary['ours_only_calls']} extra callee(s), "
           f"{summary['dreamcast_only_calls']} Dreamcast-only callee(s)"
           + (f"; {summary['probes']} probe(s), {summary['probe_gains']} gain(s)"
@@ -538,6 +573,10 @@ def run(corpus, args) -> int:
         "functions": len(results),
         "ours_only_locals": sum(len(r["locals"]["ours_only"]) for r in results if "locals" in r),
         "dreamcast_only_locals": sum(len(r["locals"]["dreamcast_only"]) for r in results if "locals" in r),
+        "spelling_differs_locals": sum(len(r["locals"]["spelling_differs"])
+                                       for r in results if "locals" in r),
+        "spelling_differs_parameters": sum(len(r["parameters"]["spelling_differs"])
+                                           for r in results if "parameters" in r),
         "ours_only_calls": sum(len(r["calls"]["ours_only"]) for r in results if "calls" in r),
         "dreamcast_only_calls": sum(len(r["calls"]["dreamcast_only"]) for r in results if "calls" in r),
     }

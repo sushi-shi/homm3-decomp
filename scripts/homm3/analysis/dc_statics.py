@@ -8,7 +8,9 @@ name; for a file static, the unit's own source file for a file-scope static.
 Names correlate exactly, through the project's case/underscore and
 scope/Hungarian folding, or through docs/reference/original-names.tsv.
 
-Statuses: `agree` (same owner, static); `compiler` (`$S` guards and
+Statuses: `agree` (same owner, static, the Dreamcast spelling); `respelled`
+(same owner, static, correlated only through folding or the rename table: the
+original spelling wins); `compiler` (`$S` guards and
 temporaries); `header` (a file static of a header the unit includes); `renamed` (the owner's only static
 local differs in name); `file-scope` (the function-local static is a file
 static or global in the owning file); `other-function` (a static local of
@@ -182,7 +184,7 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
     rows = []
 
     def finish(row: dict) -> None:
-        if row["status"] not in ("agree", "header", "library", "compiler"):
+        if row["status"] not in ("agree", "respelled", "header", "library", "compiler"):
             key = (f"{row['procedure']}::{row['name']}" if row["scope"] == "function"
                    else row["name"])
             if key in recorded:
@@ -221,8 +223,10 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                 others = [(at, ours) for at, ours in function_statics(masked)
                           if correlates(name, ours, aliases)
                           and not (span and span[0] <= at < span[1])]
-                if any(correlates(name, ours, aliases) for ours in found):
+                if name in found:
                     row["status"] = "agree"
+                elif any(correlates(name, ours, aliases) for ours in found):
+                    row["status"] = "respelled"
                 elif others:
                     row["status"] = "other-function"
                     row["line"] = masked.count("\n", 0, others[0][0]) + 1
@@ -248,8 +252,10 @@ def analyse(symbols, corpus, root: Path, units: dict[str, str]) -> list[dict]:
                 hits = {ident: is_static for ident, is_static in declared(path).items()
                         if correlates(name, ident, aliases)}
                 row["authored"] = sorted(hits)
-                if any(hits.values()):
+                if hits.get(name):
                     row["status"] = "agree"
+                elif any(hits.values()):
+                    row["status"] = "respelled"
                 elif hits:
                     row["status"] = "non-static"
                 else:

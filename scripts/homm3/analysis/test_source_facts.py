@@ -20,7 +20,9 @@ class TypeFactsTest(unittest.TestCase):
         expected = {"locals": [{"name": "pCurrentHero", "type": "Hero*"}]}
         candidate = {"locals": [{"name": "currentHero", "type": "Hero*"}]}
         result = facts.compare_facts(expected, candidate)
-        self.assertFalse(result["findings"])
+        # The convention correlates the pair; the original spelling still wins.
+        self.assertEqual([(r["kind"], r["dreamcast"], r["candidate"]) for r in result["findings"]],
+                         [("spelling", "pCurrentHero", "currentHero")])
         self.assertFalse(any("local pCurrentHero:" in s for s in result["coverage_gaps"]))
         candidate["locals"].append({"name": "current_hero", "type": "Hero*"})
         result = facts.compare_facts(expected, candidate)
@@ -107,9 +109,25 @@ class TypeFactsTest(unittest.TestCase):
         candidate = {"locals": [{"name": "thisPlayer", "type": "Player*", "aliases": ["player"]},
                                  {"name": "player", "type": "int", "aliases": ["iThisPlayer"]}]}
         result = facts.compare_facts(expected, candidate)
-        self.assertFalse(result["findings"])
+        self.assertEqual({(r["kind"], r["dreamcast"], r["candidate"]) for r in result["findings"]},
+                         {("spelling", "player", "thisPlayer"), ("spelling", "iThisPlayer", "player")})
         self.assertFalse(result["coverage_gaps"])
         self.assertEqual(result["checked"]["local types"], 2)
+
+    def test_folded_parameter_and_local_spellings_are_findings(self):
+        expected = {"parameters": [{"name": "raw_value", "type": "int"}, {"name": "who", "type": "int"}],
+                    "locals": [{"name": "best_distance", "type": "int"}, {"name": "same", "type": "int"}]}
+        candidate = {"parameters": [{"name": "rawValue", "type": "int", "line": 3},
+                                    {"name": "player", "type": "int"}],
+                     "locals": [{"name": "bestDistance", "type": "int", "line": 7},
+                                {"name": "same", "type": "int"}]}
+        result = facts.compare_facts(expected, candidate)
+        found = sorted((r["subject"], r["candidate"], r["candidate_line"]) for r in result["findings"])
+        # An unrelated positional name (who/player) is not a respelling.
+        self.assertEqual(found, [("local best_distance", "bestDistance", 7),
+                                 ("parameter raw_value", "rawValue", 3)])
+        self.assertEqual(result["checked"]["parameter spellings"], 2)
+        self.assertEqual(result["checked"]["local spellings"], 2)
 
     def test_minimal_dc_body_does_not_certify_the_authored_implementation(self):
         types = SimpleNamespace(get=lambda i: {1: {"kind": "function", "arguments": 2, "returns": 3},
@@ -243,7 +261,9 @@ Window::Window() {
  const int background = 1;
 }'''
         result = facts.compare_facts({"locals": [{"name": "bb", "type": "const int"}]}, self.extract(source))
-        self.assertFalse(result["findings"])
+        # The alias pairs the local (its type agrees); the spelling is not the original's.
+        self.assertEqual([(r["kind"], r["candidate"]) for r in result["findings"]],
+                         [("spelling", "background")])
         self.assertFalse(result["coverage_gaps"])
         self.assertEqual(result["checked"]["local types"], 1)
 
