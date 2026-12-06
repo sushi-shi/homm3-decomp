@@ -167,3 +167,40 @@ the field retail never stores dates the aggregate to a by-value return.
 | `TArtifactsDlg::_getItem(int)` returning `TItem { m_artifact, m_slot }` (in-class; reads the row's item data and fills the two members) | `_removeItem` (h3maped 0x40510b), `OnEditButton` (0x405681) | `_removeItem`: slot read from `[ebp-0x10]`, the word beside it `[ebp-0x14]` never written, both below the nested-scope iterator; the artifact's own home is `[ebp-0x4]`. `OnEditButton`: slot `[ebp-0x1c]`, unwritten word `[ebp-0x20]`, frame 0x13c. Both read the slot from that word at each use. | Scalars decoded in place: 99.91 / 99.86 (frames 4 bytes short, slot shares the erase result's home). Reference or pointer out-parameters: the same bytes as in place. `std::pair` built by its constructor in the return: 100 / 82.83 or lower over sixteen caller spellings (the pair is scalarized, the slot takes EDI). A file-local `decodeItem(DWORD)` with the member-by-member body: 100 / 100, but the sort callback through it falls 100 -> 65.09, so the reader takes the row index and the callback keeps its in-place decode. |
 | `TConstBitsetIterator` `operator+(const TConstBitsetIterator&, size_t)` (include/Game/const_bitset_iterator.h; a local copy, `m_position += n`, returned; a friend as the campaign editor's twin below, whose form the budget pins) | the narrowing copies' end iterators: `TGameMapHeader::write` (h3maped 0x43b6c8, town types and RoE heroes) and `TGameMap::_TImpl::save` (0x423b20, AB artifacts), each `It(bits, 0) + n` | Retail stores the copied iterator's position 0 to a frame word and never writes the pointer word beside it, then pushes the advanced position from a register: `mov [ebp-0xc],edx` at 0x43b7c7 inside the end argument's evaluation (its pointer through `mov ecx,eax; push ecx`), `mov [ebp-0x24],edx` at 0x43b9c9, `mov [ebp-0x40],edx` at 0x42418a. `write`'s frame is 0x28. The readers' widening copies (0x43b2cd) have no such store and keep ends constructed at their position. Loki's RoE writer has no older edition to narrow to. | `write`, every scalar through `writeValue` and both vector counts in locals: end constructed at its position 98.42 (frame 0x2c, no store); first named 98.38; last named 97.86; both named 98.38; target named, the copy's result captured, or the position taken by const reference in either constructor: 98.42, the same bytes; `operator+` returning a constructed iterator 98.42 (scalarized); a named first with `first + n` 97.73 (frame 0x28). The copy-and-advance body gives 100 as this friend, as a member, as a free `operator+` or a member over `operator+=`, and as `It(*this) += n`. With Loki's cast-form scalars the advanced ends give 90.71: `write` needs both. `save`: 99.04 -> 99.54, and 99.90 with the timed-event count in a local (all blocks match; frame 0x4b0 against 0x498). |
 | `const_bitset_iterator` `operator+(const const_bitset_iterator&, size_t)` (campaign editor, src/CampaignEditor/Campaign.cpp; a local copy, `m_position += offset`, returned; 41 tuples) | `TScenarioCrossover::write` (h3ccmped 0x408250): the old-artifact copy ends at `const_bitset_iterator<kNumArtifacts>(m_artifacts) + kNumOldArtifacts` | The expanded copy keeps the advanced iterator in the frame: pointer and position 0 stored at 0x40836d/0x408371, the pointer read back at each end test (0x40837b), the end position folded to `cmp esi,0x81`; frame 0x60. The game's `bitset_iterator` has the same operator from Mac (`GetRandomMonster` 0xdff38). The cost is pinned by the budget: the copy's children must share 188 or 189, so the root has 458..461 before the copy; three `writeBitset` expansions (142 each) and `_Tidy` (72) leave 502, so one charged site of 41..44 tuples lies between. | End constructed at its position: 95.39 (frame 0x58, `reference::operator=` expanded). By-value friend as the game's (33 tuples, free): 97.69 (frame right, `reference::operator=` still expanded). Member with a local copy (45): 90.60. Member over `operator+=` 46..49, `It(*this)` copy 53 (not built). The const-reference friend with a local copy (41): 100. |
+
+## Game helper sweep over exact functions (2026-12-06)
+
+`homm3 helper-search helpers --images game --evidence --min-size 2` lists
+every existing helper body written out elsewhere. What decides a site:
+
+- **Dreamcast calls tiny header helpers out of line** in nearly every
+  module (`std::vector::operator[]`, `type_point::type_point`,
+  `game::GetCurrHeroId`, `hero::get_artifact`; game.obj alone makes about
+  1,500 calls to procedures of 0x30 bytes or less). Its call list for a
+  caller therefore shows where the older source called an accessor:
+  `hero::get_secondary_skill` from 10 procedures, `game::GetCurrHeroId`
+  from 9, `ExtraInfoUnion::GetItemId` from 11. A `dc-flat` site read the
+  member in place in that source. This does not decide Complete
+  (`value_of_learning` is exact with either spelling).
+- **A `DC-CALL+n` row is per caller, not per site.** `advManager::TeleportTo`'s
+  extra `type_point` call is `GetCell(type_point(...))` on line 721 (our
+  `get_location()`); its `map_origin` stores are three own rows (757..759).
+- **Unit scores move with the other units' objects.** A unit rebuilt alone
+  can show a dozen 99.9x rows that return to 100 once its neighbours are
+  rebuilt. Compare the unit's object with the head's function for function
+  (masked bytes plus relocation targets) to prove a change byte-neutral.
+
+| change | sites | result |
+| --- | --- | --- |
+| `Bitmap16Bit::Draw(..., Bitmap16Bit* dst, ...)` for a hand-passed map/width/height/pitch | `TCampaignBrief::MapTextStruct::play` (3; Complete-only) | object identical |
+| `textWidget::GetText()` for `Text.c_str()` | `CSaveGameEdit::OnKeyPress`, `TSingleSelectionWindow::WindowHandler` (DC calls it at both) | object identical |
+| `hero::get_secondary_skill` for `SSLevel[...]` | `buy_mage_guild` (2), the necromancy and spellcaster artifact values, `army::range_attack` | object identical; `DoCombat` 94.92 and `GiveBlackBoxReward` 97.48 keep the array |
+| `game::GetCurrHeroId()` for `gpCurPlayer->currHero` | `attempt_step`, three record replays, `town::SwapHeroes` | object identical |
+| `town::IsCapitol()` for `HasBuilding(HALL_CAPITOL_ID, false)` | `playerData::HasCapitol`, `game::SetupDynamicStuff` | object identical |
+| `GetMapExtra(type_point)` | `AI_value_of_observatory`, three record replays | bodies change; three-coordinate call kept |
+| `game::get_cell(type_point)` | `game::ClaimShipyard` | body changes; `worldMap.cell` kept |
+| `ExtraInfoUnion::GetItemId()` at all 25 visit-mask reads | `SetRolloverText`, `QuickInfo` | both bodies change; `item_id.id` kept |
+| `GetCurrHero()->heroArmy` (DC kb.cpp:4665) | `HandleAppSpecificMenuCommands` | 99.28; unguarded lookup kept |
+| `type_point(x, y, z)` assigned to the caller's point | `advManager::MoveHero` | 97.85; member stores kept |
+| `SCampaign::isCurrentScenario` | `t_start_creature_bonus::apply` | 85.88; field tests kept |
+| one static helper for the campaign hero placement tail | `initializeCrossoverHero`, `placeStartingHero` | called, not expanded (81.75 / 39.73); tail stays written out |
