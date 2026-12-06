@@ -395,3 +395,29 @@ symbol ledger. `config/` contains hand-admitted retail inventories and manifests
 Keep `vendor/` pristine, except `vendor/victor-4.12/`, whose sources are
 reconstructed from the retail objects (see its README). zlib's
 address-to-symbol mapping belongs in `config/retail/zlib-map.tsv`.
+
+## Rust code
+
+These rules apply to every change in `tools/` (the Rust crates, the random
+map generator among them):
+
+- **State transitions over stored boolean flags.** A value's phase is its
+  type or an enum variant, and a step consumes one state and returns the next.
+  Do not keep `bool` fields (`placed`, `connected`, `done`) that must agree
+  with other fields or with the order of calls.
+- **Parse, don't validate.** Turn raw input (map and template bytes, packs,
+  command-line requests) into types that carry the guarantee once, at the
+  boundary. Inner code takes those types and does not check again or return
+  errors for cases the parsed type already excludes.
+- **Make illegal states unrepresentable.** Use enums with data instead of
+  combinations of `Option`s and flags, newtypes for identifiers, coordinates
+  and indices with checked constructors, and fixed-size or non-empty types
+  where the shape is fixed.
+- **Draw the geometry.** Code that works on something visual (zones, borders,
+  connections, paths, placement masks, object footprints, guard positions,
+  water and islands, map cells) carries a small comment diagram of the shape it
+  handles, in plain 7-bit ASCII (`+ - | . # @`, no Unicode box drawing).
+- **Do not over-abstract.** No trait with a single implementation, no
+  generic parameter, builder or layer without at least two real users. Prefer
+  concrete types and plain functions; a new type exists because it carries an
+  invariant, not for symmetry.
