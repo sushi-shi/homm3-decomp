@@ -1235,6 +1235,26 @@ reproduce their selected current function bytes. Source recovery must
 account for the caller's real object lifetimes or a different evidenced
 boundary; an unused object merely forcing an exception frame is not a fix.
 
+### A reverted helper counts the caller's top-level sites (2026-12-06)
+
+At /O1 the post-substitution veto reverts a helper whose substituted body
+is too long. A helper that retail expands, with its own nested callee left
+as a call, therefore tells how many inline sites the caller has: the nested
+callee must be refused by budget, or the helper's count rises and the veto
+reverts it. `TEditArtifactDlg::_isAllowed` (h3maped 0x40d9ae) calls
+`artifactAllowedInSlot` (cb 51) first; its `operator[]` is free and
+`bitset::test` costs 58. `test` expands while its share
+`(1000 - 51) / n` is at least 58, the helper then counts 17 against 12 and
+stays a call (85.21%). Retail has the helper expanded and `test` called, so
+`949 / n < 58`: n is 17 or more top-level sites. The statements showed 14;
+temporary end iterators add one and two accessors for the combination
+data two more (`artifactCombination`, `combinationComponents`,
+include/Editor/EditArtifactDlg.h). Any three free sites do it: the count is
+evidence that helpers are missing, not of which ones. A site added inside
+the helper ahead of `operator[]` does not help (the last site of a level
+divides by one); `predict-inline --add` did not model the change, the
+compile did.
+
 ### Live budget inputs from the unchanged compiler body
 
 `homm3 vc6 predict-inline <selector> --trace` records C2's selected caller

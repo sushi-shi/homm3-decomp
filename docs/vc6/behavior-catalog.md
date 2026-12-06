@@ -1841,6 +1841,41 @@ to be read on its own bytes.
 - status: explained, byte-proven on advmgr
 - probe: none yet (advmgr ctor is the in-tree case)
 
+### D26. An object copied from a temporary keeps its zero out of the zero register
+`TEditArtifactDlg::_isAllowed` (h3maped 0x40d9ae, 2026-12-06): an iterator
+constructed in place at position 0 (`It current(bits, 0);`) lets VC6 park
+zero in a callee-saved register for the whole function. The earlier null
+test of a placement new, the EH state store and a `false` all use it
+(`xor ebx,ebx` / `cmp edx,ebx` / `mov [ebp-4],ebx`) and the position lives
+in the same register, so the next pseudo (a count) takes EDI. Retail has
+`test edx,edx`, `and [ebp-4],0`, `xor edi,edi` for the position and the
+count in EBX. Copy-initialising the same object from a temporary
+(`It current = It(bits, 0);`, or a value returned by a begin helper) gives
+retail: the position arrives as a copied value, not as the literal, and no
+zero register is formed. A `size_t first = 0;` passed to the constructor,
+or the two iterators declared in the other order, do not.
+- status: explained-lever (95.43 -> 100 with the site count of
+  [inliner.md](inliner.md#a-reverted-helper-counts-the-callers-top-level-sites-2026-12-06))
+- probe: none
+
+### D27. A store through a base taken before a call: the base's spelling orders base and index
+`TGameMapHeader::TGameMapHeader(TRawIStream&, int)` (h3maped 0x43b0ff,
+2026-12-06). `v[i].m_x = f();` with a vector `v` loads `v.begin()` after
+the call. To load it before the call and add the index after it (retail's
+`mov eax,[esi+0x44] / mov [ebp-0x34],eax / call / mov edx,[ebp-0x34] /
+mov ecx,[ebp-0x24] / mov [edx+ecx],eax`) the base needs a local:
+- `T* p = &v[0]; p[i].m_x = f();` (also `&v.front()`): `mov [edx+ecx],eax`,
+  base first (retail).
+- `vector<T>::iterator it = v.begin(); it[i].m_x = f();` (also `&*v.begin()`,
+  `*(it + i)`, `(i + it)->`, a `const` iterator, the declaration ahead of
+  the loop): the same instructions with `mov [ecx+edx],eax`, index first.
+- `T& r = v[i]; r.m_x = f();` forms the whole address before the call.
+`TGameMap::_TImpl::save` (0x423b20) shows the opposite residue at three
+`vector[i]` sites (retail index first, ours base first) that no spelling of
+the index expression changed: there the order is not the base's spelling.
+- status: measured (which spelling the original had is unknown)
+- probe: none
+
 ### D17. STL/library shape as codegen
 `get_total()` is VC6's own `_First == 0 ? 0 : _Last - _First` (the null arm
 explains the shared `test ecx,ecx`); `monsters.size()` via begin()/end()
