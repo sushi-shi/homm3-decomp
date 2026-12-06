@@ -5082,6 +5082,14 @@ void type_random_map_generator::initializeZones(TRmgTemplate* mapTemplate)
 // Mac 0x23d778..0x23d7bc (and drawIslandBoundary 0x23e424..0x23e468)
 // tests midpoint == from, then == to, and lays the clamp arm out first,
 // as in connectJunctionEntrance; Windows-flat.
+// The clamp arm builds a map position and clamps its coordinates in place
+// (Mac 0x23d7c0..0x23d8a8 here, 0x23e468..0x23e54c in drawIslandBoundary),
+// then looks the cell up by position: through the generator's forwarder
+// here (two copies, 0x23d8ac..0x23d8cc), through the map there (one,
+// 0x23e550..0x23e564). Both Windows images are exact with either spelling.
+// connectJunctionEntrance clamps its zone position the same way and reuses
+// it for the 3x3 scan (Mac 0x247988..0x247b98); its Windows body still has
+// the scalar form.
 VA(0x0053BFF0, 0x22B)
 MAC_ADDRESS(0x23d684, 0x408)
 void type_random_map_generator::drawIrregularZoneBoundary(
@@ -5095,11 +5103,12 @@ void type_random_map_generator::drawIrregularZoneBoundary(
         pending.pop_back();
         TRmgPoint midpoint((from.m_x + to.m_x + 1) / 2, (from.m_y + to.m_y + 1) / 2);
         if (midpoint == from || midpoint == to) {
-            long x = cppMax<long>(from.m_x, 0);
-            x = cppMin<long>(x, m_map.m_mapWidth - 1);
-            long y = cppMax<long>(from.m_y, 0);
-            y = cppMin<long>(y, m_map.m_mapHeight - 1);
-            TRmgMapItem* item = m_map.getMapItem(x, y, level);
+            TRmgMapPosition position(from.m_x, from.m_y, level);
+            position.m_x = cppMax<long>(position.m_x, 0);
+            position.m_x = cppMin<long>(position.m_x, m_map.m_mapWidth - 1);
+            position.m_y = cppMax<long>(position.m_y, 0);
+            position.m_y = cppMin<long>(position.m_y, m_map.m_mapHeight - 1);
+            TRmgMapItem* item = getMapItem(position);
             item->m_zoneState.m_zone = zoneIndex;
             if (markBoundary)
                 item->m_tileData.m_paintZoneTerrain = 1;
@@ -5388,11 +5397,12 @@ void type_random_map_generator::drawIslandBoundary(TRmgPoint from, TRmgPoint to,
         midpoint.m_x = (from.m_x + to.m_x + 1) / 2;
         midpoint.m_y = (from.m_y + to.m_y + 1) / 2;
         if (midpoint == from || midpoint == to) {
-            long x = cppMax<long>(from.m_x, 0);
-            x = cppMin<long>(x, m_map.m_mapWidth - 1);
-            long y = cppMax<long>(from.m_y, 0);
-            y = cppMin<long>(y, m_map.m_mapHeight - 1);
-            TRmgMapItem* item = m_map.getMapItem(x, y, level);
+            TRmgMapPosition position(from.m_x, from.m_y, level);
+            position.m_x = cppMax<long>(position.m_x, 0);
+            position.m_x = cppMin<long>(position.m_x, m_map.m_mapWidth - 1);
+            position.m_y = cppMax<long>(position.m_y, 0);
+            position.m_y = cppMin<long>(position.m_y, m_map.m_mapHeight - 1);
+            TRmgMapItem* item = m_map.getMapItem(position);
             if (item->m_zoneState.m_zone == zoneIndex)
                 item->m_tileData.m_paintZoneTerrain = 1;
             from = to;
@@ -5641,7 +5651,7 @@ void type_random_map_generator::fillZoneArea(TRmgZone* zone, TRmgHalfEdge* first
         pending.pop_back();
         unsigned char upperSpan = 0;
         unsigned char lowerSpan = 0;
-        TRmgMapItem* item = m_map.getMapItem(position);
+        TRmgMapItem* item = getMapItem(position);
         while (position.getX() > 0 && (item - 1)->m_zoneState.m_zone == RMG_NO_ZONE) {
             --item;
             --position.m_x;

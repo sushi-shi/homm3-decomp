@@ -1934,6 +1934,11 @@ public:
     // position twice before the map formula, one copy dead: CodeWarrior's
     // expansion of this nested by-value forwarder, where type_random_map's
     // own callers copy it once. Role-derived name; the original is unknown.
+    // The two spellings give the same Windows bytes at most sites, so the
+    // Mac copy count decides each one. A scan of the claimed rmg.cpp bodies
+    // for the interleaved double store ahead of the cell formula
+    // (2026-12-06) finds it at this forwarder's callers and at
+    // openConnectionPath's last lookup (Mac 0x2431d4), nowhere else.
     TRmgMapItem* getMapItem(TRmgMapPosition position)
     {
         return m_map.getMapItem(position);
