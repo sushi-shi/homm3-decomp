@@ -303,7 +303,7 @@ int combatManager::Main(message& msg)
 
         CNetMsg* netMsg = GetRemoteData(true, NULL);
         if (netMsg) {
-            CMessageKill killMsg(netMsg);
+            CMessageKill msgKill(netMsg);
             switch (netMsg->m_subType) {
             case RS_COMBAT_MAIN: {
                 CCombatMainMsg* combatMsg =
@@ -333,7 +333,7 @@ int combatManager::Main(message& msg)
             case RS_PLAYER_DROPPED:
                 if (HandleCombatPlayerDrop(
                         static_cast<CPlayerDropMsg*>(netMsg)->m_dpid, msg)) {
-                    killMsg.SetMessage(NULL);
+                    msgKill.SetMessage(NULL);
                     netMsgHandlerPause->SetAbortPopupMsg(netMsg);
                     return MESSAGE_DISPATCH_FORWARD;
                 }
@@ -2427,7 +2427,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     }
 
     army* currentArmy = get_current_army();
-    int returnValue = 0;
+    int iReturn = 0;
 
     if (CheckWin(&msg)) {
         gbProcessingCombatAction = 0;
@@ -2444,7 +2444,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         CastSpell(static_cast<SpellID>(giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                   giNextActionGridIndex, 0, giNextActionGridIndex2, eMasteryNone, 3);
         if (currentArmy->numTroops <= 0)
-            returnValue = 1;
+            iReturn = 1;
         ResetCycleTimers();
         break;
 
@@ -2460,7 +2460,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             return 2;
         }
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
-        returnValue = 1;
+        iReturn = 1;
         ResetCycleTimers();
         break;
 
@@ -2479,7 +2479,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
             currentArmy->check_obstacle_attacks(false);
         }
-        returnValue = 1;
+        iReturn = 1;
         ResetCycleTimers();
         break;
 
@@ -2489,7 +2489,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         currentArmy->cast_spell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
-        returnValue = 1;
+        iReturn = 1;
         ResetCycleTimers();
         break;
 
@@ -2497,7 +2497,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         any_action_taken = 1;
         if (process_move_then_attack(msg))
             return 2;
-        returnValue = 1;
+        iReturn = 1;
         break;
 
     case COMBAT_ACTION_RETREAT:
@@ -2555,7 +2555,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         }
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         currentArmy->check_obstacle_attacks(false);
-        returnValue = 1;
+        iReturn = 1;
         break;
 
     case COMBAT_ACTION_ARMY_WAIT:
@@ -2572,7 +2572,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         }
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         currentArmy->check_obstacle_attacks(false);
-        returnValue = 1;
+        iReturn = 1;
         break;
 
     case COMBAT_ACTION_CATAPULT_SHOOT:
@@ -2581,18 +2581,18 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         currentArmy->AttackWall(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
-        returnValue = 1;
+        iReturn = 1;
         ResetCycleTimers();
         break;
 
     case COMBAT_ACTION_FIRST_AID_TENT_CURE:
         process_first_aid(currentArmy);
-        returnValue = 1;
+        iReturn = 1;
         break;
 
     case COMBAT_ACTION_SKIP_TURN:
         currentArmy->sMonInfo.attributes |= creatureDone;
-        returnValue = 1;
+        iReturn = 1;
         break;
     }
 
@@ -2604,7 +2604,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     }
 
     TestRaiseDoor();
-    if (returnValue) {
+    if (iReturn) {
         while (!NextArmy(true)) {
             ResetRound();
         }

@@ -998,32 +998,32 @@ MAC_ADDRESS(0x021cc0, 0x27c)  // anchor-callee
 DC_LOC(1152, 82)
 void combatManager::mark_multiheaded_enemy(const army* our_army, const army* enemy, long* enemy_attacks, long limit_value, searchArray* search_array, const type_AI_combat_parameters& estimate) const
 {
-    const army* other = Armies[estimate.get_group()];
+    const army* allied_army = Armies[estimate.get_group()];
     long value = -estimate.get_simple_attack_effect(*(enemy), *(our_army), false, 0);
     unsigned char priced[COMBAT_GRID_CELLS];
     unsigned char counted[COMBAT_GRID_CELLS];
     std::vector<long> hexes;
     memset(priced, 0, COMBAT_GRID_CELLS);
-    for (long i = numArmies[estimate.get_group()]; i-- > 0; other++) {
-        if (other->Is(creatureImmobilized))
+    for (long i = numArmies[estimate.get_group()]; i-- > 0; allied_army++) {
+        if (allied_army->Is(creatureImmobilized))
             continue;
-        if (other == our_army)
+        if (allied_army == our_army)
             continue;
-        if (other->armyType == eCreatureArrowTower)
+        if (allied_army->armyType == eCreatureArrowTower)
             continue;
-        if (estimate.simulated && other->get_total_hit_points(true) == 0)
+        if (estimate.simulated && allied_army->get_total_hit_points(true) == 0)
             continue;
-        if (!cell[other->gridIndex].bValidMove)
+        if (!cell[allied_army->gridIndex].bValidMove)
             continue;
-        const pathCell* pathHex = search_array->get_hex(other->gridIndex);
+        const pathCell* pathHex = search_array->get_hex(allied_army->gridIndex);
         if (pathHex->cost > enemy->GetSpeed())
             continue;
         memset(counted, 0, COMBAT_GRID_CELLS);
-        find_attack_hexes(other, enemy, search_array, hexes);
+        find_attack_hexes(allied_army, enemy, search_array, hexes);
         for (long j = hexes.size(); j-- > 0; ) {
             long hex = hexes[j];
             long directions = enemy->get_multi_head_directions(
-                    hex, other, other->gridIndex);
+                    hex, allied_army, allied_army->gridIndex);
             long count = (enemy->Is(creatureDoubleWide)) ? 8 : 6;
             for (long direction = count; direction-- > 0; ) {
                 if ((directions & (1 << direction)) == 0)
@@ -1349,9 +1349,9 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
             }
         }
         if (Heroes[side] != NULL && can_cast_spells(side, true)) {
-            type_spellvalue valuer(Heroes[side]);
-            valuer.set_stack_value(totalValue[side]);
-            shooterValue[side] += valuer.get_best_spell_value(SPELL_FLAG_AI_DAMAGE);
+            type_spellvalue spell_value(Heroes[side]);
+            spell_value.set_stack_value(totalValue[side]);
+            shooterValue[side] += spell_value.get_best_spell_value(SPELL_FLAG_AI_DAMAGE);
         }
     }
 
@@ -1943,14 +1943,14 @@ MAC_ADDRESS(0x0242d4, 0x124)
 DC_LOC(2159, 22)
 long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, long side)
 {
-    type_AI_combat_parameters data(this, side);
-    data.simulated = simulated;
+    type_AI_combat_parameters estimate(this, side);
+    estimate.simulated = simulated;
     find_move_order(NULL);
-    find_AI_targets(side, current_army, 1, data, NULL);
+    find_AI_targets(side, current_army, 1, estimate, NULL);
     long actionValue = 0;
-    if (choose_melee_target(current_army, teleport, actionValue, data))
+    if (choose_melee_target(current_army, teleport, actionValue, estimate))
         return actionValue;
-    if (!simulated && choose_spell_action(current_army, actionValue, data))
+    if (!simulated && choose_spell_action(current_army, actionValue, estimate))
         return actionValue;
     if (!in_second_phase && (gpGame->sSetup.difficulty >= 2 || IsHuman[side])) {
         giNextAction = 8;
@@ -2239,7 +2239,7 @@ DC_LOC(2516, 62)
 long combatManager::simulate_actions(army_array& list, long i,
                                      long our_group)
 {
-    type_AI_combat_parameters data(this, our_group);
+    type_AI_combat_parameters estimate(this, our_group);
 
     for (; i < list.size(); i++) {
         army* currentArmy = list[i];
@@ -2409,8 +2409,8 @@ bool combatManager::DoSpellAI()
     if (!can_cast_spells(side, true))
         return false;
 
-    type_AI_spellcaster caster(this, currControl, 0);
-    if (caster.cast_spell(AICheckRetreat()))
+    type_AI_spellcaster spellcaster(this, currControl, 0);
+    if (spellcaster.cast_spell(AICheckRetreat()))
         return true;
     giNextAction = 0;
     return false;

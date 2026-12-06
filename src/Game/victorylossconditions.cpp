@@ -447,8 +447,8 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
         return false;
 
     if (gpGame->is_human_ally(giCurPlayer) || AppliesToComputer) {
-        type_point target(TownX, TownY, TownZ);
-        if (target == town_loc) {
+        type_point vc_town_loc(TownX, TownY, TownZ);
+        if (vc_town_loc == town_loc) {
             if (thisHero->HasArtifact(ArtifactNum)) {
                 playerWinner = thisHero->playerOwner;
                 GameWon = 1;

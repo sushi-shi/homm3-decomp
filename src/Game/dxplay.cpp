@@ -187,15 +187,15 @@ unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned lon
     if (!m_lpDP)
         return 0;
     unsigned long flags = 0;
-    DPNAME dpName;
-    memset(&dpName, 0, sizeof(dpName));
+    DPNAME name;
+    memset(&name, 0, sizeof(name));
     unsigned long idPlayer;
-    dpName.dwSize = sizeof(DPNAME);
-    dpName.lpszShortNameA = sPlayerName;
+    name.dwSize = sizeof(DPNAME);
+    name.lpszShortNameA = sPlayerName;
     if (m_isHost)
         flags = DPPLAYER_SERVERPLAYER;
     m_hRes = m_lpDP->CreatePlayer(
-        &idPlayer, &dpName, hEvent, lpData, dwSize, flags);
+        &idPlayer, &name, hEvent, lpData, dwSize, flags);
     return m_hRes >= 0 ? idPlayer : 0;
 }
 
@@ -352,11 +352,11 @@ bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned lon
         return false;
     m_pSessionArray = pSessionArray;
     m_pSessionArray->Destroy(1);
-    DPSESSIONDESC2 desc;
-    memset(&desc, 0, sizeof(desc));
-    desc.dwSize = sizeof(desc);
-    desc.guidApplication = m_guid;
-    m_hRes = m_lpDP->EnumSessions(&desc, timeOut, EnumSession, this, dwFlags);
+    DPSESSIONDESC2 dpDesc;
+    memset(&dpDesc, 0, sizeof(dpDesc));
+    dpDesc.dwSize = sizeof(dpDesc);
+    dpDesc.guidApplication = m_guid;
+    m_hRes = m_lpDP->EnumSessions(&dpDesc, timeOut, EnumSession, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -368,11 +368,11 @@ bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
 {
     if (!m_lpDP)
         return false;
-    DPCHAT chat;
-    chat.dwSize = sizeof(DPCHAT);
-    chat.dwFlags = 0;
-    chat.lpszMessageA = sMsg;
-    m_hRes = m_lpDP->SendChatMessage(idFrom, idTo, 0, &chat);
+    DPCHAT dpChat;
+    dpChat.dwSize = sizeof(DPCHAT);
+    dpChat.dwFlags = 0;
+    dpChat.lpszMessageA = sMsg;
+    m_hRes = m_lpDP->SendChatMessage(idFrom, idTo, 0, &dpChat);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -765,12 +765,12 @@ bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, un
     char* longValue = sLong;
     if (!longValue)
         longValue = sShort;
-    DPNAME dpName;
-    dpName.dwSize = sizeof(DPNAME);
-    dpName.dwFlags = 0;
-    dpName.lpszShortNameA = sShort;
-    dpName.lpszLongNameA = longValue;
-    m_hRes = m_lpDP->SetPlayerName(playerId, &dpName, dwFlags);
+    DPNAME dpn;
+    dpn.dwSize = sizeof(DPNAME);
+    dpn.dwFlags = 0;
+    dpn.lpszShortNameA = sShort;
+    dpn.lpszLongNameA = longValue;
+    m_hRes = m_lpDP->SetPlayerName(playerId, &dpn, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -851,12 +851,12 @@ bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsi
     char* longValue = sLong;
     if (!longValue)
         longValue = sShort;
-    DPNAME dpName;
-    dpName.dwSize = sizeof(DPNAME);
-    dpName.dwFlags = 0;
-    dpName.lpszShortNameA = sShort;
-    dpName.lpszLongNameA = longValue;
-    m_hRes = m_lpDP->SetGroupName(groupId, &dpName, dwFlags);
+    DPNAME dpn;
+    dpn.dwSize = sizeof(DPNAME);
+    dpn.dwFlags = 0;
+    dpn.lpszShortNameA = sShort;
+    dpn.lpszLongNameA = longValue;
+    m_hRes = m_lpDP->SetGroupName(groupId, &dpn, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -1467,10 +1467,10 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
     unsigned char* buf = GetPlayerAddress(dpid, &size);
     if (!buf)
         return false;
-    CAutoArray<CDPlayAddressElement> addresses;
-    EnumAddress(buf, size, &addresses);
-    for (unsigned long i = 0; i < addresses.GetCount(); ++i) {
-        CDPlayAddressElement* elem = addresses.Get(i);
+    CAutoArray<CDPlayAddressElement> addressArray;
+    EnumAddress(buf, size, &addressArray);
+    for (unsigned long i = 0; i < addressArray.GetCount(); ++i) {
+        CDPlayAddressElement* elem = addressArray.Get(i);
         if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
             strcpy(sIPAddress, elem->m_pData);
             break;

@@ -599,11 +599,11 @@ void mouseManager::LoadFrame(int new_frame)
 {
     TCSLock lock(&CriticalSection);
 
-    DDBLTFX fx;
-    memset(&fx, 0, sizeof(fx));
-    fx.dwSize = sizeof(fx);
-    fx.dwFillColor = RGBto16(0, 255, 255);
-    MouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
+    DDBLTFX ddbltfx;
+    memset(&ddbltfx, 0, sizeof(ddbltfx));
+    ddbltfx.dwSize = sizeof(ddbltfx);
+    ddbltfx.dwFillColor = RGBto16(0, 255, 255);
+    MouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
 
     DDSURFACEDESC surfaceDesc;
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
@@ -611,12 +611,12 @@ void mouseManager::LoadFrame(int new_frame)
     if (MouseSurface->Lock(NULL,
             &surfaceDesc,
             DDLOCK_WAIT, NULL) == DD_OK) {
-        Bitmap16Bit bitmap(0, 0);
-        bitmap.reference(surfaceDesc.dwWidth, surfaceDesc.dwHeight,
+        Bitmap16Bit mouse_bitmap(0, 0);
+        mouse_bitmap.reference(surfaceDesc.dwWidth, surfaceDesc.dwHeight,
             surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
         CSprite* sprite = Sprite;
-        sprite->DrawPointer(new_frame, &bitmap, 0, 0, false);
+        sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
         MouseSurface->Unlock(NULL);
         Frame = new_frame;
     }

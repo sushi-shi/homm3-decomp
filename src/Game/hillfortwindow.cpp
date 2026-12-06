@@ -538,12 +538,12 @@ void THillFortWindow::HandleClick(message& msg)
                 g_hillFortWindow->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature == eCreatureNone)
                 break;
-            TViewArmyWindow viewArmy(creature, 0x77, 0x20, !rightClick);
-            viewArmy.CenterWindow(-1, -1);
+            TViewArmyWindow view_army_window(creature, 0x77, 0x20, !rightClick);
+            view_army_window.CenterWindow(-1, -1);
             if (rightClick)
-                viewArmy.QuickView();
+                view_army_window.QuickView();
             else
-                viewArmy.DoModal();
+                view_army_window.DoModal();
         }
         break;
     }

@@ -3281,10 +3281,10 @@ DC_LOC(3627, 21)
 void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
-    TCreatureType monType;
-    monType = TCreatureType(cell->objectIndex);
+    TCreatureType type;
+    type = TCreatureType(cell->objectIndex);
     int numMons = cell->monster_info.qty;
-    int survived = CombatMonsterEvent(current_hero, monType, &numMons,
+    int survived = CombatMonsterEvent(current_hero, type, &numMons,
                                       cell, point,
                                       eCreatureNone, 0, 0,
                                       eCreatureNone, 0, 0);
@@ -3863,26 +3863,26 @@ DC_LOC(4207, 31)
 void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
-    type_point point;
-    if (!gpGame->get_random_lith_exit(cell->objectIndex, point))
+    type_point exit_point;
+    if (!gpGame->get_random_lith_exit(cell->objectIndex, exit_point))
         return;
 
-    NewmapCell* exitCell = gpGame->get_cell(point);
+    NewmapCell* exitCell = gpGame->get_cell(exit_point);
     if (exitCell->type == HERO) {
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, giCurPlayer, 1);
-            TransmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
+            CSetVisibilityMsg msg(exit_point, giCurPlayer, 1);
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
-        gpGame->SetVisibility(point.x, point.y, point.z,
+        gpGame->SetVisibility(exit_point.x, exit_point.y, exit_point.z,
                               giCurPlayer, 1, 0);
-        do_event_hero(current_hero, exitCell, point, human_player);
+        do_event_hero(current_hero, exitCell, exit_point, human_player);
         if (current_hero->playerOwner < 0)
             return;
     }
 
     StopCursor(true);
-    TeleportTo(current_hero, point,
+    TeleportTo(current_hero, exit_point,
                DATA_COMPGEN(0x0067775c, teleportOutSampleName,
                             "telptout.wav"),
                false, true, false);
@@ -3895,26 +3895,26 @@ DC_LOC(4244, 32)
 void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
-    type_point point;
-    if (!gpGame->get_random_lith(cell->objectIndex, cell->extraInfo, point))
+    type_point exit_point;
+    if (!gpGame->get_random_lith(cell->objectIndex, cell->extraInfo, exit_point))
         return;
 
-    NewmapCell* exitCell = gpGame->get_cell(point);
+    NewmapCell* exitCell = gpGame->get_cell(exit_point);
     if (exitCell->type == HERO) {
         if (gbRemoteOn) {
-            CSetVisibilityMsg message(point, giCurPlayer, 1);
-            TransmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
+            CSetVisibilityMsg msg(exit_point, giCurPlayer, 1);
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
-        gpGame->SetVisibility(point.x, point.y, point.z,
+        gpGame->SetVisibility(exit_point.x, exit_point.y, exit_point.z,
                               giCurPlayer, 1, 0);
-        do_event_hero(current_hero, exitCell, point, human_player);
+        do_event_hero(current_hero, exitCell, exit_point, human_player);
         if (current_hero->playerOwner < 0)
             return;
     }
 
     StopCursor(true);
-    gpAdvManager->TeleportTo(current_hero, point, "telptout.wav", false, true, false);
+    gpAdvManager->TeleportTo(current_hero, exit_point, "telptout.wav", false, true, false);
 }
 
 // NewmapCell has its CodeView-proven ExtraInfoUnion base; event handlers
@@ -4570,11 +4570,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
-            short quantity = 4000;
+            short num = 4000;
             recruitUnit* unitRecruiter = new recruitUnit(
-                current_hero, eCreatureBallista, &quantity,
-                eCreatureFirstAidTent, &quantity,
-                eCreatureAmmoCart, &quantity, eCreatureNone, NULL);
+                current_hero, eCreatureBallista, &num,
+                eCreatureFirstAidTent, &num,
+                eCreatureAmmoCart, &num, eCreatureNone, NULL);
             if (!unitRecruiter)
                 MemError();
             gpExec->DoDialog(unitRecruiter);
@@ -4660,15 +4660,15 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
         return;
 
     CObject* object = &map->Objects[objectIndex];
-    CObjectType* objectType = &map->ObjectTypes[object->TypeID];
+    CObjectType* ObjType = &map->ObjectTypes[object->TypeID];
 
     if (record)
         gpGame->record_erase_object(thisCell, point);
 
-    for (int iy = 0; iy < objectType->Height; iy++) {
+    for (int iy = 0; iy < ObjType->Height; iy++) {
         if (object->y - iy < 0 || object->y - iy >= MAP_HEIGHT)
             continue;
-        for (int ix = 0; ix < objectType->Width; ix++) {
+        for (int ix = 0; ix < ObjType->Width; ix++) {
             if (object->x - ix < 0 || object->x - ix >= MAP_WIDTH)
                 continue;
             NewmapCell* cell = map->cell(object->x - ix,
@@ -4708,8 +4708,8 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
         && gpGame->IsHuman(rightHero->playerOwner)
         && rightHero->playerOwner != leftHero->playerOwner)
     {
-        CTradeRequestMsg message(leftHero, rightHero);
-        TransmitRemoteData(&message, rightHero->playerOwner, true, true);
+        CTradeRequestMsg msg(leftHero, rightHero);
+        TransmitRemoteData(&msg, rightHero->playerOwner, true, true);
     }
 
     gpExec->DoDialog(manager);
@@ -4772,7 +4772,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             AI_enter_town(currentHero, thisTown);
     } else {
         hero* defender;
-        armyGroup* defendingArmy;
+        armyGroup* enemy_army;
 
         if (thisTown->occupyingHero >= 0) {
             defender = gpGame->GetHero(thisTown->occupyingHero);
@@ -4785,17 +4785,17 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                 return;
             }
             defender->heroArmy.merge_armies(thisTown->get_army());
-            defendingArmy = &defender->heroArmy;
+            enemy_army = &defender->heroArmy;
         } else {
             if (thisTown->garrisonHero < 0)
                 defender = NULL;
             else
                 defender = gpGame->GetHero(thisTown->garrisonHero);
-            defendingArmy = &thisTown->get_army();
+            enemy_army = &thisTown->get_army();
         }
 
         if (DoCombat(point, currentHero, &currentHero->heroArmy,
-                     thisTown->playerOwner, thisTown, defender, defendingArmy,
+                     thisTown->playerOwner, thisTown, defender, enemy_army,
                      -1, true, false) == 0) {
             thisTown->garrisonHero = -1;
             gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
@@ -6020,41 +6020,41 @@ MAC_ADDRESS(0x0bc6c0, 0xc54)
 DC_LOC(6725, 38)
 void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, int toWhoNetPos, int iWinner, unsigned char bRetreatWin, unsigned char bCombatSurrender)
 {
-    CCombatInitMsg combatInitMsg;
-    combatInitMsg.m_point = point;
-    combatInitMsg.m_leftHero = leftHero != NULL;
-    combatInitMsg.m_rightHero = rightHero != NULL;
-    combatInitMsg.m_rightTown = rightTown != NULL;
-    combatInitMsg.m_seed = iSeed;
-    combatInitMsg.m_winner = iWinner;
-    combatInitMsg.m_retreatWin = bRetreatWin;
-    combatInitMsg.m_combatSurrender = bCombatSurrender;
+    CCombatInitMsg msg;
+    msg.m_point = point;
+    msg.m_leftHero = leftHero != NULL;
+    msg.m_rightHero = rightHero != NULL;
+    msg.m_rightTown = rightTown != NULL;
+    msg.m_seed = iSeed;
+    msg.m_winner = iWinner;
+    msg.m_retreatWin = bRetreatWin;
+    msg.m_combatSurrender = bCombatSurrender;
 
     if (leftHero) {
-        combatInitMsg.m_leftOwner = leftHero->playerOwner;
-        combatInitMsg.m_leftGold =
+        msg.m_leftOwner = leftHero->playerOwner;
+        msg.m_leftGold =
             gpGame->player[leftHero->playerOwner].resources[GOLD];
     } else {
-        combatInitMsg.m_leftOwner = -1;
-        combatInitMsg.m_leftGold = 0;
+        msg.m_leftOwner = -1;
+        msg.m_leftGold = 0;
     }
-    combatInitMsg.m_rightOwner = right_player;
+    msg.m_rightOwner = right_player;
     if (rightHero)
-        combatInitMsg.m_rightGold =
+        msg.m_rightGold =
             gpGame->player[rightHero->playerOwner].resources[GOLD];
     else
-        combatInitMsg.m_rightGold = 0;
+        msg.m_rightGold = 0;
 
-    combatInitMsg.m_leftArmyGroup = *leftArmyGroup;
-    combatInitMsg.m_rightArmyGroup = *rightArmyGroup;
+    msg.m_leftArmyGroup = *leftArmyGroup;
+    msg.m_rightArmyGroup = *rightArmyGroup;
     if (rightTown)
-        combatInitMsg.m_town = *rightTown;
+        msg.m_town = *rightTown;
     if (leftHero)
-        combatInitMsg.m_leftHeroData = *leftHero;
+        msg.m_leftHeroData = *leftHero;
     if (rightHero)
-        combatInitMsg.m_rightHeroData = *rightHero;
+        msg.m_rightHeroData = *rightHero;
 
-    int result = combatInitMsg.send(toWhoNetPos, false, true);
+    int result = msg.send(toWhoNetPos, false, true);
     if (!result)
         ShutDown(NULL);
 }

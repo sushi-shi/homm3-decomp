@@ -1244,9 +1244,9 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
                               bool isFlipped,
                               unsigned char colorRow)
 {
-    SLimitData computedLimits;
+    SLimitData temp_limit_data;
     if (!limits)
-        limits = &computedLimits;
+        limits = &temp_limit_data;
 
     if (SaveBiggestExtent || LimitToExtent) {
         ComputeExtent(sprite, sequence, frame, x, y, limits, isFlipped,
@@ -1278,9 +1278,9 @@ int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
                                 int x, int y, SLimitData* psLimitData, int id,
                                 bool isFlipped, int iColor)
 {
-    SLimitData computedLimits;
+    SLimitData temp_limit_data;
     if (!psLimitData)
-        psLimitData = &computedLimits;
+        psLimitData = &temp_limit_data;
 
     if (SaveBiggestExtent || LimitToExtent) {
         ComputeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
@@ -1334,9 +1334,9 @@ int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
                                   SLimitData* psLimitData,
                                   bool isFlipped)
 {
-    SLimitData computedLimits;
+    SLimitData temp_limit_data;
     if (!psLimitData)
-        psLimitData = &computedLimits;
+        psLimitData = &temp_limit_data;
 
     if (SaveBiggestExtent || LimitToExtent) {
         ComputeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
@@ -1366,29 +1366,29 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
                                    bool isFlipped,
                                    bool isAlpha)
 {
-    SLimitData limits(x, y, x + sprite->GetWidth() - 1,
+    SLimitData psLimitData(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
-    limits.Clip(combatManager::CombatAreaLimits);
+    psLimitData.Clip(combatManager::CombatAreaLimits);
 
     // DC drawing.cpp:1809 calls ScrollTo before extent accumulation; the
     // fixed-viewport helper emits no code.
-    ScrollTo(limits, true, true, true);
+    ScrollTo(psLimitData, true, true, true);
 
     if (SaveBiggestExtent) {
-        Extent.Include(limits);
+        Extent.Include(psLimitData);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!limits.Intersects(Extent))
+        if (!psLimitData.Intersects(Extent))
             return 0;
     }
 
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawSpellEffect(
-        0, frame, 0, 0, sprite->GetWidth(), limits.iMaxY - y + 1,
+        0, frame, 0, 0, sprite->GetWidth(), psLimitData.iMaxY - y + 1,
         screen, x, y, isFlipped, isAlpha);
     return 1;
 }
@@ -1401,26 +1401,26 @@ int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
                                     int x, int y,
                                     bool isFlipped)
 {
-    SLimitData limits(x, y, x + sprite->GetWidth() - 1,
+    SLimitData psLimitData(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
 
-    limits.Clip(combatManager::CombatAreaLimits);
+    psLimitData.Clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
-        Extent.Include(limits);
+        Extent.Include(psLimitData);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!limits.Intersects(Extent))
+        if (!psLimitData.Intersects(Extent))
             return 0;
     }
 
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->Draw(
-        0, frame, 0, 0, sprite->GetWidth(), limits.iMaxY - y + 1,
+        0, frame, 0, 0, sprite->GetWidth(), psLimitData.iMaxY - y + 1,
         screen, x, y, isFlipped, true);
     return 1;
 }

@@ -476,9 +476,9 @@ type_point AI_attempt_puzzle_guess(long player)
     // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
     DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
     int found = gpGame->SetupPuzzlePieces(player, 1);
-    double uncovered =
+    double percentage_removed =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (minimum_percentage[gpGame->sSetup.difficulty] <= uncovered) {
+    if (minimum_percentage[gpGame->sSetup.difficulty] <= percentage_removed) {
         unsigned char visible[17 * 19];
         if (mark_AI_puzzle(player, visible)) {
             type_point origin = gpGame->get_puzzle_origin();

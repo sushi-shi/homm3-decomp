@@ -1610,19 +1610,19 @@ MAC_ADDRESS(0x1f555c, 0x194)
 DC_LOC(860, 43)
 void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
 {
-    type_artifact art;
+    type_artifact artifact;
     if (i < kNumArtifactSlots) {
-        art = g_marketHero->get_artifact(TArtifactSlot(i));
+        artifact = g_marketHero->get_artifact(TArtifactSlot(i));
     } else {
         long numInBackpack = g_marketHero->get_number_in_backpack(true);
         if (numInBackpack < 6)
-            art = g_marketHero->get_backpack(i - 18);
+            artifact = g_marketHero->get_backpack(i - 18);
         else
-            art = g_marketHero->get_backpack(
+            artifact = g_marketHero->get_backpack(
                 ((g_backpackStart & 0xff) + i - 18) % numInBackpack);
     }
 
-    if (art.type == eArtifactNone) {
+    if (artifact.type == eArtifactNone) {
         msg.codeY = i + 0x54;
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
@@ -1633,7 +1633,7 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
         msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = art.type;
+        msg.extra = artifact.type;
     }
     BroadcastMessage(msg);
     if (g_leftSelection == i)

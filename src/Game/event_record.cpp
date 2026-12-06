@@ -469,8 +469,8 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
 {
     if (!type_event_record::load(infile, version))
         return false;
-    signed char boatId;
-    if (infile->read(&boatId, 1) != 1)
+    signed char id;
+    if (infile->read(&id, 1) != 1)
         return false;
     if (version >= 0x12 && version != g_saveVersionBoatFieldsAbsent
         && (version <= 0x1e || version >= 0x23)) {
@@ -484,7 +484,7 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
         m_previousOccupyingHero = eHeroNone;
         m_occupyingHero = eHeroNone;
     }
-    m_currentBoat = gpGame->GetBoat(boatId);
+    m_currentBoat = gpGame->GetBoat(id);
     return true;
 }
 

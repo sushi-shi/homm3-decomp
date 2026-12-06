@@ -170,12 +170,12 @@ void RobAppBlit(tagRECT* comb_rect)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0xdf);
 
-    POINT origin;
-    origin.x = 0;
-    origin.y = 0;
+    POINT window_origin;
+    window_origin.x = 0;
+    window_origin.y = 0;
     RECT screenRect = *comb_rect;
-    ClientToScreen(hwndApp, &origin);
-    OffsetRect(&screenRect, origin.x, origin.y);
+    ClientToScreen(hwndApp, &window_origin);
+    OffsetRect(&screenRect, window_origin.x, window_origin.y);
 
     if (gpMouseManager->LastDraw.right > comb_rect->left
         && comb_rect->right > gpMouseManager->LastDraw.left
@@ -1398,7 +1398,7 @@ DC_LOC(1712, 97)
 static unsigned char DDSetFullScreenStatus(int iNewStatus)
 {
     int status = iNewStatus;
-    Bitmap16Bit savedScreen(800, 600);
+    Bitmap16Bit saved_bitmap(800, 600);
 
     if (gConfig.wc.bFullScreen == iNewStatus)
         return 1;
@@ -1416,7 +1416,7 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
     unsigned long savedGreen = 0;
     unsigned long savedBlue = 0;
     if (!gbClosingApp) {
-        savedScreen.Grab(gpWindowManager->screenBitmap, 0, 0);
+        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
         savedRed = Bitmap16Bit::red_mask;
         savedGreen = Bitmap16Bit::green_mask;
         savedBlue = Bitmap16Bit::blue_mask;
@@ -1446,12 +1446,12 @@ static unsigned char DDSetFullScreenStatus(int iNewStatus)
     if (!gbClosingApp) {
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
             || savedBlue != Bitmap16Bit::blue_mask) {
-            savedScreen.Remap(savedGreen == GREEN_MASK_565
+            saved_bitmap.Remap(savedGreen == GREEN_MASK_565
                                   ? BITMAP_GREEN_BITS_565
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
         }
-        savedScreen.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
+        saved_bitmap.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
     }
 
     gpMouseManager->Reset();

@@ -1056,14 +1056,14 @@ MAC_ADDRESS(0x03f314, 0xe8)
 DC_LOC(1197, 14)
 long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_data caster) const
 {
-    const army* target = our_army->get_AI_target();
-    if (target == NULL || our_army->get_AI_target_time() > 1)
+    const army* enemy = our_army->get_AI_target();
+    if (enemy == NULL || our_army->get_AI_target_time() > 1)
         return 0;
     double average = our_army->get_average_damage();
     long blessed = akSpellTraits[eSpellBless].m_mastery_bonus[caster.mastery]
                    + our_army->sMonInfo.damageHighBound;
     double increase = blessed / average;
-    return get_attack_boost_value(our_army, target, caster.duration, increase);
+    return get_attack_boost_value(our_army, enemy, caster.duration, increase);
 }
 
 // E:\gamedcs\ai_tactical.cpp:1218
@@ -1142,11 +1142,11 @@ DC_LOC(1281, 14)
 long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchant_data caster) const
 {
     if (!our_army->can_shoot(NULL)) {
-        const army* target = our_army->get_AI_target();
-        if (target != NULL
+        const army* enemy = our_army->get_AI_target();
+        if (enemy != NULL
                 && our_army->get_AI_target_time() <= 1) {
             long bonus = akSpellTraits[eSpellBloodLust].m_mastery_bonus[caster.mastery];
-            return get_attack_skill_value(our_army, target, caster.duration, bonus);
+            return get_attack_skill_value(our_army, enemy, caster.duration, bonus);
         }
     }
     return 0;
@@ -1160,8 +1160,8 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
 {
     if (our_army->Is(creatureNoMorale))
         return 0;
-    long change = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    double effect = AI_value_of_morale(our_army->GetMorale(1), change);
+    long bonus = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
+    double effect = AI_value_of_morale(our_army->GetMorale(1), bonus);
     if (effect == 0.0)
         return 0;
     double scale = get_duration(caster.duration, our_army->Is(creatureDone));
@@ -1212,12 +1212,12 @@ MAC_ADDRESS(0x040050, 0x1a0)
 DC_LOC(1370, 52)
 long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_data caster) const
 {
-    const army* target = our_army->get_AI_target();
-    if (target == NULL || our_army->get_AI_target_time() > 1)
+    const army* enemy = our_army->get_AI_target();
+    if (enemy == NULL || our_army->get_AI_target_time() > 1)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
     long luck = our_army->GetLuck(0);
-    long damage = our_army->get_average_damage(*target, our_army->can_shoot(NULL),
+    long damage = our_army->get_average_damage(*enemy, our_army->can_shoot(NULL),
                                                our_army->numTroops, false, 0);
     long strikes;
     long value = 0;
@@ -1232,7 +1232,7 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
             strikes = -luck;
         else
             strikes = bonus;
-        value = get_attack_boost_value(our_army, target,
+        value = get_attack_boost_value(our_army, enemy,
             damage / 2, caster.duration, 2.0) * strikes / 24;
     }
     if (bonus + luck > 0) {
@@ -1240,7 +1240,7 @@ long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_d
             strikes = bonus + luck;
         else
             strikes = bonus;
-        value += get_attack_boost_value(our_army, target,
+        value += get_attack_boost_value(our_army, enemy,
             damage, caster.duration, 2.0) * strikes / 24;
     }
     return value;
@@ -1271,8 +1271,8 @@ long type_AI_spellcaster::get_defense_boost_value(const army* our_army, const ar
                 + ranged_enemies[our_army->index].total_damage) * estimate.rounds_left
             + our_army->residualDamage < our_army->sMonInfo.hitPoints)
         return 0;
-    double scale = get_duration(duration, 0);
-    return static_cast<long>(scale * our_army->get_total_combat_value(estimate.lowest_attack,
+    double modifier = get_duration(duration, 0);
+    return static_cast<long>(modifier * our_army->get_total_combat_value(estimate.lowest_attack,
         estimate.lowest_defense) * (sqrt(increase) - 1.0));
 }
 
@@ -1342,11 +1342,11 @@ DC_LOC(1545, 14)
 long type_AI_spellcaster::get_precision_value(const army* our_army, type_enchant_data caster) const
 {
     if (our_army->can_shoot(NULL)) {
-        const army* target = our_army->get_AI_target();
-        if (target != NULL
+        const army* enemy = our_army->get_AI_target();
+        if (enemy != NULL
                 && our_army->get_AI_target_time() <= 1) {
             long bonus = akSpellTraits[eSpellPrecision].m_mastery_bonus[caster.mastery];
-            return get_attack_skill_value(our_army, target, caster.duration, bonus);
+            return get_attack_skill_value(our_army, enemy, caster.duration, bonus);
         }
     }
     return 0;
@@ -1363,10 +1363,10 @@ long type_AI_spellcaster::get_air_shield_value(const army* our_army, type_enchan
         return 0;
     long melee = melee_enemies[our_army->index].total_damage;
     long ranged = ranged_enemies[our_army->index].total_damage;
-    double increase = static_cast<double>(ranged + melee)
+    double ratio = static_cast<double>(ranged + melee)
         / static_cast<double>(ranged * akSpellTraits[eSpellAirShield].m_mastery_bonus[caster.mastery] / 100
                               + melee);
-    return get_defense_boost_value(our_army, enemy, caster.duration, increase);
+    return get_defense_boost_value(our_army, enemy, caster.duration, ratio);
 }
 
 VA(0x00438c60, 0x99)
@@ -1380,10 +1380,10 @@ long type_AI_spellcaster::get_shield_value(const army* our_army, type_enchant_da
         return 0;
     long ranged = ranged_enemies[our_army->index].total_damage;
     long melee = melee_enemies[our_army->index].total_damage;
-    double increase = static_cast<double>(melee + ranged)
+    double ratio = static_cast<double>(melee + ranged)
         / static_cast<double>(melee * akSpellTraits[eSpellShield].m_mastery_bonus[caster.mastery] / 100
                               + ranged);
-    return get_defense_boost_value(our_army, enemy, caster.duration, increase);
+    return get_defense_boost_value(our_army, enemy, caster.duration, ratio);
 }
 
 VA(0x00438d00, 0x81)
@@ -1424,13 +1424,13 @@ DC_LOC(1638, 26)
 long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_enchant_data caster) const
 {
     const combatManager* combat = gpCombatManager;
-    const army* stacks = combat->Armies[our_group];
+    const army* our_army = combat->Armies[our_group];
     if (estimate.kills_only)
         return 0;
     long count = combat->numArmies[our_group];
     long i;
     for (i = 0; i < count; i++)
-        if (stacks[i].get_AI_target() == enemy)
+        if (our_army[i].get_AI_target() == enemy)
             break;
     if (i == count)
         return 0;
@@ -1458,11 +1458,11 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
         const army* target = enemy->get_AI_target();
         if (target != NULL
                 && enemy->get_AI_target_time() <= 1) {
-            long capped = min(
+            long change = min(
                 static_cast<int>(akSpellTraits[eSpellWeakness]
                                      .m_mastery_bonus[caster.mastery]),
                 static_cast<int>(enemy->sMonInfo.attackSkill));
-            return get_attack_skill_value(enemy, target, caster.duration, capped);
+            return get_attack_skill_value(enemy, target, caster.duration, change);
         }
     }
     return 0;
@@ -1705,8 +1705,8 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
     long value = 0;
     bool ranged = our_army->can_shoot(NULL);
     long ourHits = our_army->get_total_hit_points(false);
-    armyGroup* group = gpCombatManager->ArmyGroups[enemy_group];
-    TSkillMastery mastery;  // DC records enemy_mastery at procedure scope.
+    armyGroup* enemy_army_group = gpCombatManager->ArmyGroups[enemy_group];
+    TSkillMastery enemy_mastery;  // DC records enemy_mastery at procedure scope.
     for (long i = 0; i < kNumSpells; i++) {
         if ((school & akSpellTraits[i].m_school) == 0)
             continue;
@@ -1720,12 +1720,12 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         if (!gpCombatManager->ValidSpellTargetArmy(i, enemy_group, our_army, true, 0))
             continue;
-        mastery = enemy_hero->get_spell_level(i, gpCombatManager->m_magicTerrain);
+        enemy_mastery = enemy_hero->get_spell_level(i, gpCombatManager->m_magicTerrain);
         long manaCost = enemy_hero->GetManaCost(
-            i, group, gpCombatManager->m_magicTerrain);
+            i, enemy_army_group, gpCombatManager->m_magicTerrain);
         if (manaCost > enemy_hero->mana)
             continue;
-        long damage = akSpellTraits[i].m_mastery_bonus[mastery]
+        long damage = akSpellTraits[i].m_mastery_bonus[enemy_mastery]
             + akSpellTraits[i].m_power_factor * power;
         damage = gpCombatManager->ModifySpellDamage(
             damage, i, current_hero, enemy_hero, our_army, 0);
@@ -1891,8 +1891,8 @@ MAC_ADDRESS(0x042d64, 0x538)
 DC_LOC(2220, 8)
 long type_AI_spellcaster::get_antimagic_value(const army* our_army, type_enchant_data caster) const
 {
-    army testArmy = *our_army;
-    long value = get_cancel_value(testArmy, 0);
+    army current_army = *our_army;
+    long value = get_cancel_value(current_army, 0);
     value += get_protection_value(our_army, eSchoolAll,
                                   akSpellTraits[eSpellAntiMagic].m_mastery_bonus[caster.mastery],
                                   caster.duration, 0);
@@ -2305,21 +2305,21 @@ MAC_ADDRESS(0x044908, 0x274)  // anchor-callee
 DC_LOC(2685, 60)
 void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const army* healed_army, long target_hex) const
 {
-    const army* victim = gpCombatManager->Armies[our_group];
+    const army* target = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
-    for (; count-- > 0; ++victim) {
-        if (victim->Is(creatureImmobilized))
+    for (; count-- > 0; ++target) {
+        if (target->Is(creatureImmobilized))
             continue;
-        if (victim == healed_army)
+        if (target == healed_army)
             continue;
         long creatureCast = is_creature_spell != 0;
-        if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, victim, false,
+        if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, false,
                                              creatureCast))
             continue;
         int resurrected = (choice.get_mastery_value()
-                            + akCreatureTypeTraits[victim->armyType].hitPoints
+                            + akCreatureTypeTraits[target->armyType].hitPoints
                             + choice.power)
-                           * victim->numTroops / healed_army->sMonInfo.hitPoints;
+                           * target->numTroops / healed_army->sMonInfo.hitPoints;
         int missing = healed_army->origNumTroops - healed_army->numTroops;
         if (resurrected > missing
                 && missing < healed_army->origNumTroops * 3 / 4
@@ -2331,8 +2331,8 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
         long value = static_cast<long>(
             healed_army->get_unit_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense,
-                                               victim->can_shoot(NULL), NULL) * healed);
-        value -= victim->get_total_combat_value(estimate.lowest_attack,
+                                               target->can_shoot(NULL), NULL) * healed);
+        value -= target->get_total_combat_value(estimate.lowest_attack,
                                                 estimate.lowest_defense);
         if (value <= 0)
             continue;
@@ -2342,7 +2342,7 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
             continue;
         choice.value = value;
         choice.target_hex = target_hex;
-        choice.second_target_hex = victim->gridIndex;
+        choice.second_target_hex = target->gridIndex;
         choice.cast_now =
             healed_army == gpCombatManager->get_current_army()
             || win_likely
@@ -2678,9 +2678,9 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
         if (choice.mastery == eMasteryAdvanced)
             consider_enchantment(choice, enemy_group);
         if (choice.mastery == eMasteryExpert) {
-            type_spell_choice mirror = choice;
-            consider_enchantment(mirror, enemy_group);
-            choice.value += mirror.value;
+            type_spell_choice enemy_effect = choice;
+            consider_enchantment(enemy_effect, enemy_group);
+            choice.value += enemy_effect.value;
         }
         break;
     }
@@ -2984,10 +2984,10 @@ MAC_ADDRESS(0x046664, 0x350)
 DC_LOC(3420, 74)
 bool type_AI_spellcaster::cast_spell(bool retreating)
 {
-    type_spell_choice best;
+    type_spell_choice best_choice;
     long power = gpCombatManager->iSideSpellPower[our_group];
     long duration = power;
-    const armyGroup* enemyGroup = gpCombatManager->ArmyGroups[enemy_group];
+    const armyGroup* enemy_army_group = gpCombatManager->ArmyGroups[enemy_group];
     unsigned char inhibited = 0;
     if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
         inhibited = 1;
@@ -3020,7 +3020,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         }
         TSkillMastery mastery = current_hero->get_spell_level(
             spell, gpCombatManager->m_magicTerrain);
-        long cost = current_hero->GetManaCost(spell, enemyGroup,
+        long cost = current_hero->GetManaCost(spell, enemy_army_group,
                                           gpCombatManager->m_magicTerrain);
         if (cost > current_hero->mana)
             continue;
@@ -3039,15 +3039,15 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
             choice.value = static_cast<long>(
                 sqrt(static_cast<double>(current_hero->mana / cost)) * choice.value);
         choice.value = Random(75, 100) * choice.value / 100;
-        if (choice.value > best.value)
-            best = choice;
+        if (choice.value > best_choice.value)
+            best_choice = choice;
     }
-    if (best.spell != eSpellNone) {
-        if (best.cast_now || retreating) {
+    if (best_choice.spell != eSpellNone) {
+        if (best_choice.cast_now || retreating) {
             gpCombatManager->giNextAction = COMBAT_ACTION_CAST_SPELL;
-            gpCombatManager->giNextActionExtra = best.spell;
-            gpCombatManager->giNextActionGridIndex = best.target_hex;
-            gpCombatManager->giNextActionGridIndex2 = best.second_target_hex;
+            gpCombatManager->giNextActionExtra = best_choice.spell;
+            gpCombatManager->giNextActionGridIndex = best_choice.target_hex;
+            gpCombatManager->giNextActionGridIndex2 = best_choice.second_target_hex;
             return true;
         }
     }

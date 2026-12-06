@@ -2360,36 +2360,36 @@ MAC_ADDRESS(0x0f7398, 0x13c)
 DC_LOC(2399, 28)
 void UpdateBackpack()
 {
-    message arrows;
-    arrows.codeX = 0;
-    arrows.codeY = 0;
-    arrows.qualifier = 0;
-    arrows.mouseX = 0;
-    arrows.mouseY = 0;
-    arrows.extra = 0;
-    arrows.window = NULL;
-    arrows.id = MESSAGE_WIDGET;
+    message msg;
+    msg.codeX = 0;
+    msg.codeY = 0;
+    msg.qualifier = 0;
+    msg.mouseX = 0;
+    msg.mouseY = 0;
+    msg.extra = 0;
+    msg.window = NULL;
+    msg.id = MESSAGE_WIDGET;
 
     for (int i = 0; i < 5; i++)
         UpdateBackpackItem(i);
 
-    arrows.codeX = g_currentHero->get_last_backpack_index() + 1 > 5
+    msg.codeX = g_currentHero->get_last_backpack_index() + 1 > 5
                        ? widget::WIDGET_CLEAR_STATUS
                        : widget::WIDGET_SET_STATUS;
-    arrows.extra = widget::WIDGET_DIMMED_NODRAW;
-    arrows.codeY = 0x4d;
-    heroWin->BroadcastMessage(arrows);
-    arrows.codeY = 0x4e;
-    heroWin->BroadcastMessage(arrows);
+    msg.extra = widget::WIDGET_DIMMED_NODRAW;
+    msg.codeY = 0x4d;
+    heroWin->BroadcastMessage(msg);
+    msg.codeY = 0x4e;
+    heroWin->BroadcastMessage(msg);
 
-    arrows.codeX = g_currentHero->get_last_backpack_index() + 1 > 5
+    msg.codeX = g_currentHero->get_last_backpack_index() + 1 > 5
                        ? widget::WIDGET_SET_STATUS
                        : widget::WIDGET_CLEAR_STATUS;
-    arrows.extra = widget::WIDGET_ACTIVE;
-    arrows.codeY = 0x4d;
-    heroWin->BroadcastMessage(arrows);
-    arrows.codeY = 0x4e;
-    heroWin->BroadcastMessage(arrows);
+    msg.extra = widget::WIDGET_ACTIVE;
+    msg.codeY = 0x4d;
+    heroWin->BroadcastMessage(msg);
+    msg.codeY = 0x4e;
+    heroWin->BroadcastMessage(msg);
 }
 
 VA(0x004db350, 0x86)
@@ -2774,10 +2774,10 @@ void hero::rotate_backpack_left()
     long last = get_last_backpack_index();
     if (last < 0)
         return;
-    type_artifact saved = backpack[last];
+    type_artifact temp = backpack[last];
     for (long slot = last; slot > 0; slot--)
         backpack[slot] = backpack[slot - 1];
-    backpack[0] = saved;
+    backpack[0] = temp;
 }
 
 VA(0x004dbe10, 0x68)
@@ -2789,10 +2789,10 @@ void hero::rotate_backpack_right()
     long last = get_last_backpack_index();
     if (last <= 0)
         return;
-    type_artifact saved = backpack[0];
+    type_artifact temp = backpack[0];
     for (long slot = 0; slot < last; slot++)
         backpack[slot] = backpack[slot + 1];
-    backpack[last] = saved;
+    backpack[last] = temp;
 }
 
 // Complete's shared combination predicate: proxy assignment keeps this retained
@@ -4389,7 +4389,7 @@ void THeroScreenWindow::SetupHeroView()
     if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(g_currentHero))
         noDismiss = 1;
 
-    playerData* localPlayer = gpGame->GetLocalPlayer();
+    playerData* thisPlayer = gpGame->GetLocalPlayer();
 
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -4430,7 +4430,7 @@ void THeroScreenWindow::SetupHeroView()
     }
 
     if (!noDismiss && !castleOpen &&
-        (localPlayer->numTowns || localPlayer->numHeroes != 1)) {
+        (thisPlayer->numTowns || thisPlayer->numHeroes != 1)) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,

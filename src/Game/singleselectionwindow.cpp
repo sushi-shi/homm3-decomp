@@ -4540,7 +4540,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
 {
     if (SelectionHeaders.size() == 0 && saveGameMode == 0)
         return;
-    NewSMapHeader* hdr = &gpGame->sMapHeader;
+    NewSMapHeader* mp = &gpGame->sMapHeader;
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
     const char* name;
@@ -4554,27 +4554,27 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
             && (loadMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
 #if defined(HOMM3_TARGET_MAC)
         char dateBuf[100];
-        FileTime& st = m_fileHeaders[currentMap].m_fileTime;
+        FileTime& sTime = m_fileHeaders[currentMap].m_fileTime;
         sprintf(dateBuf,
                 DATA_COMPGEN(0x006837c0, saveDateFormat,
                              "%d/%d/%d - %d:%02d"),
-                st.month, st.day, st.year, st.hour, st.minute);
+                sTime.month, sTime.day, sTime.year, sTime.hour, sTime.minute);
 #else
-        _FILETIME localTime;
-        _SYSTEMTIME st;
+        _FILETIME time;
+        _SYSTEMTIME sTime;
         char dateBuf[100];
         FileTimeToLocalFileTime(&m_fileHeaders[currentMap].m_fileTime,
-                                &localTime);
-        FileTimeToSystemTime(&localTime, &st);
+                                &time);
+        FileTimeToSystemTime(&time, &sTime);
         sprintf(dateBuf,
                 DATA_COMPGEN(0x006837c0, saveDateFormat,
                              "%d/%d/%d - %d:%02d"),
-                st.wMonth, st.wDay, st.wYear, st.wHour, st.wMinute);
+                sTime.wMonth, sTime.wDay, sTime.wYear, sTime.wHour, sTime.wMinute);
 #endif
         smallFont->DrawBoundedString(dateBuf,
             gpWindowManager->screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
-    smallFont->DrawBoundedString(cDifficulty[hdr->iDifficulty],
+    smallFont->DrawBoundedString(cDifficulty[mp->iDifficulty],
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     char ratingBuf[256];
     sprintf(ratingBuf, DATA_COMPGEN(0x006831e4, percentFormat, "%d%%"),
@@ -5326,21 +5326,21 @@ MAC_ADDRESS(0x17dd94, 0xec)
 DC_LOC(5064, 19)
 void TSingleSelectionWindow::SetDifficultyHiLite()
 {
-    message select;
-    select.qualifier = 0;
-    select.mouseX = 0;
-    select.mouseY = 0;
-    select.window = NULL;
-    select.id = MESSAGE_WIDGET;
-    select.codeX = widget::WIDGET_CLEAR_STATUS;
-    select.extra = widget::WIDGET_HIGHLIGHTED;
+    message msg;
+    msg.qualifier = 0;
+    msg.mouseX = 0;
+    msg.mouseY = 0;
+    msg.window = NULL;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_CLEAR_STATUS;
+    msg.extra = widget::WIDGET_HIGHLIGHTED;
     for (int i = EASY_ID; i <= IMPOSSIBLE_ID; ++i) {
-        select.codeY = i;
-        GetWidget(i)->Main(select);
+        msg.codeY = i;
+        GetWidget(i)->Main(msg);
     }
-    select.codeX = widget::WIDGET_SET_STATUS;
-    select.codeY = EASY_ID + gpGame->sSetup.difficulty;
-    BroadcastMessage(select);
+    msg.codeX = widget::WIDGET_SET_STATUS;
+    msg.codeY = EASY_ID + gpGame->sSetup.difficulty;
+    BroadcastMessage(msg);
 }
 
 // Generates a map after resolving any random filter rungs. Its single
@@ -6217,7 +6217,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
     DATA(0x0068346c) static int lastIMHoverID = -1;
 
-    unsigned char redraw = 0;
+    unsigned char bExitFlag = 0;
     PollSound();
 
     if (loadMode && notifyNoSaved) {
@@ -6241,16 +6241,16 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
         if (pNewPlayerUpdateMan)
             pNewPlayerUpdateMan->Tick();
 
-        CNetMsg* networkMsg = GetRemoteData(true, NULL);
+        CNetMsg* pNetMsg = GetRemoteData(true, NULL);
         bool cancel = false;
-        if (networkMsg) {
-            redraw = HandleNetMsg(networkMsg, cancel);
-            if (redraw && cancel)
+        if (pNetMsg) {
+            bExitFlag = HandleNetMsg(pNetMsg, cancel);
+            if (bExitFlag && cancel)
                 msg.codeY = DIALOG_RETURN_CANCEL;
         }
     }
 
-    if (!redraw && msg.id != MESSAGE_NONE) {
+    if (!bExitFlag && msg.id != MESSAGE_NONE) {
         if (msg.id == MESSAGE_KEY_DOWN) {
             switch (msg.codeX) {
             case KEYCODE_KP_DECIMAL:
@@ -6316,12 +6316,12 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             case KEYCODE_ENTER:
                 if (saveGameMode)
-                    redraw = SaveValid(saveGameEdit->Text.c_str());
+                    bExitFlag = SaveValid(saveGameEdit->Text.c_str());
                 break;
             }
         } else if (msg.id == MESSAGE_WIDGET) {
             if (msg.codeX == widget::WIDGET_DESELECT)
-                OnWidgetDeselect(&msg, &redraw, 0);
+                OnWidgetDeselect(&msg, &bExitFlag, 0);
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             DATA(0x00683470) static int lastIMHoverID = -1;
             int id = findWidget(msg.mouseX, msg.mouseY);
@@ -6352,7 +6352,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
         }
     }
 
-    if (redraw)
+    if (bExitFlag)
         return ExitDialog(msg);
     msg.id = 0;
     return 1;
@@ -6999,10 +6999,10 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
     gpCurPlayer = &gpGame->player[giCurPlayer];
     UpdatePlayerPositions(false);
 
-    int returnValue = gpGame->ReceiveSaveGame(
+    int iReturn = gpGame->ReceiveSaveGame(
         msg->m_fileSize, msg->m_fullGameCRC, msg->m_from,
         0, msg->m_isDiff);
-    if (!returnValue) {
+    if (!iReturn) {
         UnloadProgressBar();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
@@ -7462,9 +7462,9 @@ void TSingleSelectionWindow::OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg, bool in
 {
     CRequestHeroFaceReplyMsg* msg =
         static_cast<CRequestHeroFaceReplyMsg*>(pNetMsg);
-    CNetPlayerHandlerPlayer* p = m_players.GetPlayerInPos(msg->m_pos);
-    if (p) {
-        p->m_heroIndex = msg->m_heroFace;
+    CNetPlayerHandlerPlayer* pPlayer = m_players.GetPlayerInPos(msg->m_pos);
+    if (pPlayer) {
+        pPlayer->m_heroIndex = msg->m_heroFace;
         if (!inPopup) {
             DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             this->Update();
@@ -7541,10 +7541,10 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
     TurnOffAdvancedOptions();
     TurnChatOn(true);
     char text[0x100];
-    CNetPlayerHandlerPlayer* p =
+    CNetPlayerHandlerPlayer* pPlayer =
         m_players.GetPlayer(static_cast<CNewHostMsg*>(pNetMsg)->m_dpidHost);
-    if (p)
-        sprintf(text, GameText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT), p->sName);
+    if (pPlayer)
+        sprintf(text, GameText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT), pPlayer->sName);
     else
         sprintf(text, GameText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT),
                 DATA_COMPGEN(0x00683958, unknownHostName, "????????????"));
@@ -7786,8 +7786,8 @@ bool TSingleSelectionWindow::OnBeginGame()
         }
     }
 
-    widget* beginButton = GetWidget(BEGIN_ID);
-    if (beginButton && (beginButton->status & widget::WIDGET_DISABLED))
+    widget* w = GetWidget(BEGIN_ID);
+    if (w && (w->status & widget::WIDGET_DISABLED))
         return 0;
 
     if (SelectionHeaders.size() == 0 && !m_randomMapSelected) {
@@ -8227,12 +8227,12 @@ MAC_ADDRESS(0x184b94, 0x200)
 DC_LOC(8201, 27)
 const char* TSingleSelectionWindow::GetHeroName(int gamePos)
 {
-    CMapHeaderData::TPlayerSlotAttributes* slot =
+    CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (loadMode) {
-        if (slot->nonRandomHeroId != eHeroNone) {
-            if (strlen(slot->nonRandomHeroCustomName) != 0)
-                return slot->nonRandomHeroCustomName;
+        if (slotAtt->nonRandomHeroId != eHeroNone) {
+            if (strlen(slotAtt->nonRandomHeroCustomName) != 0)
+                return slotAtt->nonRandomHeroCustomName;
         }
         int heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
@@ -8248,13 +8248,13 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     int heroId = GetHeroInPos(gamePos);
     if (heroId == eHeroNone)
         return GameText->GetText(GENERAL_TEXT_NO_HERO);
-    if (slot->nonRandomHeroId != eHeroNone) {
-        if (strlen(slot->nonRandomHeroCustomName) != 0)
-            return slot->nonRandomHeroCustomName;
+    if (slotAtt->nonRandomHeroId != eHeroNone) {
+        if (strlen(slotAtt->nonRandomHeroCustomName) != 0)
+            return slotAtt->nonRandomHeroCustomName;
     }
-    if (slot->nonRandomHeroId != eHeroNone && !slot->GenerateHero
-            && !slot->hasRandomHero)
-        heroId = slot->nonRandomHeroId;
+    if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
+            && !slotAtt->hasRandomHero)
+        heroId = slotAtt->nonRandomHeroId;
     std::map<int, type_map_hero_info>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
     std::map<int, type_map_hero_info>::iterator it = setups.find(heroId);
@@ -8350,9 +8350,9 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                                  position * 50 + 128, true);
     GetWidget(playerPos + 199)->Draw();
     GetWidget(playerPos + 207)->Draw();
-    CNetPlayerHandlerPlayer* p = m_players.GetPlayerInPos(playerPos);
-    if (p == NULL)
-        p = m_players.GetCompPlayerInPos(playerPos);
+    CNetPlayerHandlerPlayer* pPlayer = m_players.GetPlayerInPos(playerPos);
+    if (pPlayer == NULL)
+        pPlayer = m_players.GetCompPlayerInPos(playerPos);
     if (loadMode != 0) {
         int townType = gpGame->sSetup.alignment[playerPos];
         TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
@@ -8484,7 +8484,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         }
         left = GetWidget(playerPos + 247);
         rite = GetWidget(playerPos + 255);
-        int bonus = p->m_startBonusIndex;
+        int bonus = pPlayer->m_startBonusIndex;
         int frame;
         switch (bonus) {
         case NEW_MAP_BONUS_ARTIFACT:
@@ -8499,7 +8499,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             else if (town != -1)
                 frame = town;
             else {
-                p->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
+                pPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
                 bonus = NEW_MAP_BONUS_RANDOM;
                 frame = 10;
             }
@@ -8519,13 +8519,13 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         Resource->Draw(0, frame, 0, 0, Resource->GetWidth(),
             Resource->GetHeight(), gpWindowManager->screenBitmap, 328,
             position * 50 + 130, false, true);
-        unsigned char townChosen = 1;
+        unsigned char hasTown = 1;
         if (town == -1)
-            townChosen = 0;
+            hasTown = 0;
         if (GetThisPlayerGamePos() == playerPos
                 || (IsHost()
-                    && !p->IsHuman()
-                    && (CanChooseTown(playerPos) || townChosen != 0))
+                    && !pPlayer->IsHuman()
+                    && (CanChooseTown(playerPos) || hasTown != 0))
                 || iMPNetProtocol == MP_HOTSEAT) {
             left->enable(1);
             rite->enable(1);
@@ -8540,9 +8540,9 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
     }
-    widget* nameText = GetWidget(playerPos + 345);
-    nameText->show();
-    nameText->Draw();
+    widget* w = GetWidget(playerPos + 345);
+    w->show();
+    w->Draw();
     if (!IsMultiPlayer())
         GetWidget(playerPos + 353)->Draw();
     if (update)

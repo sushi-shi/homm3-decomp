@@ -320,16 +320,16 @@ MAC_ADDRESS(0x20b58c, 0x144)
 DC_LOC(516, 51)
 void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
 {
-    message msg;
-    msg.id = MESSAGE_WIDGET;
-    msg.codeX = widget::WIDGET_DRAW;
+    message drawMessage;
+    drawMessage.id = MESSAGE_WIDGET;
+    drawMessage.codeX = widget::WIDGET_DRAW;
     widget* current = headWidget;
     while (current) {
         PollSound();
         if (iLowID == heroWindow::MIN_WIDGET_ID && iHighID == heroWindow::MAX_WIDGET_ID)
-            current->Main(msg);
+            current->Main(drawMessage);
         else if (iLowID <= current->id && current->id <= iHighID)
-            current->Main(msg);
+            current->Main(drawMessage);
         current = current->nextWidget;
     }
     if (update && !(type & BACKDROP)) {

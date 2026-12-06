@@ -576,15 +576,15 @@ void NewfullMap::Init(int size, unsigned char two_layers)
 
     Close();
 
-    int cellCount = (two_layers != 0) + 1;
-    cellCount *= Size;
-    cellCount *= Size;
-    cellData = new NewmapCell[cellCount];
+    int MapExtraSize = (two_layers != 0) + 1;
+    MapExtraSize *= Size;
+    MapExtraSize *= Size;
+    cellData = new NewmapCell[MapExtraSize];
 
     if (mapExtra)
         delete[] mapExtra;
-    mapExtra = new unsigned short[cellCount];
-    memset(mapExtra, 0, cellCount * sizeof(*mapExtra));
+    mapExtra = new unsigned short[MapExtraSize];
+    memset(mapExtra, 0, MapExtraSize * sizeof(*mapExtra));
 }
 
 VA(0x004fd690, 0x2B3)
@@ -875,62 +875,62 @@ MAC_ADDRESS(0x11fd20, 0x394)  // order-map: leaf (file I/O devirtualized-inline)
 DC_LOC(809, 96)
 int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 {
-    NewmapCell* thisCell = cell(0, 0, layer);
+    NewmapCell* c = cell(0, 0, layer);
 
     for (int y = 0; y < size; ++y) {
         for (int x = 0; x < size; ++x) {
             char charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->GroundSet = static_cast<TTerrainType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            c->GroundSet = static_cast<TTerrainType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->GroundIndex = charBuffer;
+            c->GroundIndex = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->RiverSet = static_cast<TRiverType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            c->RiverSet = static_cast<TRiverType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->RiverIndex = charBuffer;
+            c->RiverIndex = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->RoadSet = static_cast<TRoadType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            c->RoadSet = static_cast<TRoadType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->RoadIndex = charBuffer;
+            c->RoadIndex = charBuffer;
 
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->GroundFlippedHorizontal = (charBuffer & 0x01) != 0;
-            thisCell->GroundFlippedVertical = (charBuffer & 0x02) != 0;
-            thisCell->RiverFlippedHorizontal = (charBuffer & 0x04) != 0;
-            thisCell->RiverFlippedVertical = (charBuffer & 0x08) != 0;
-            thisCell->RoadFlippedHorizontal = (charBuffer & 0x10) != 0;
-            thisCell->RoadFlippedVertical = (charBuffer & 0x20) != 0;
+            c->GroundFlippedHorizontal = (charBuffer & 0x01) != 0;
+            c->GroundFlippedVertical = (charBuffer & 0x02) != 0;
+            c->RiverFlippedHorizontal = (charBuffer & 0x04) != 0;
+            c->RiverFlippedVertical = (charBuffer & 0x08) != 0;
+            c->RoadFlippedHorizontal = (charBuffer & 0x10) != 0;
+            c->RoadFlippedVertical = (charBuffer & 0x20) != 0;
 
-            if ((charBuffer & 0x40) && thisCell->GroundSet != eTerrainWater) {
-                thisCell->type = ANCHOR_POINT;
-                thisCell->is_trigger = 0;
-                thisCell->IsBeachBorder = 1;
+            if ((charBuffer & 0x40) && c->GroundSet != eTerrainWater) {
+                c->type = ANCHOR_POINT;
+                c->is_trigger = 0;
+                c->IsBeachBorder = 1;
             }
 
-            thisCell->IsBlocked = 0;
-            thisCell->Passable = 1;
-            if (thisCell->GroundSet == eTerrainRock) {
-                thisCell->Passable = 0;
-                thisCell->IsBlocked = 1;
+            c->IsBlocked = 0;
+            c->Passable = 1;
+            if (c->GroundSet == eTerrainRock) {
+                c->Passable = 0;
+                c->IsBlocked = 1;
             }
 
-            if (thisCell->GroundSet == eTerrainWater
-                && thisCell->GroundIndex < 20)
-                thisCell->IsBeachBorder = 1;
+            if (c->GroundSet == eTerrainWater
+                && c->GroundIndex < 20)
+                c->IsBeachBorder = 1;
 
-            if (thisCell->GroundSet == eTerrainWater
-                || thisCell->GroundSet == eTerrainLava
-                || thisCell->RiverSet != 0 || thisCell->RoadSet != 0)
-                thisCell->Animated = 1;
+            if (c->GroundSet == eTerrainWater
+                || c->GroundSet == eTerrainLava
+                || c->RiverSet != 0 || c->RoadSet != 0)
+                c->Animated = 1;
 
-            ++thisCell;
+            ++c;
         }
     }
     return size * size;
@@ -944,7 +944,7 @@ MAC_ADDRESS(0x1200b4, 0x334)
 DC_LOC(908, 85)
 int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 {
-    NewmapCell* thisCell = cell(0, 0, layer);
+    NewmapCell* c = cell(0, 0, layer);
     int y;
     int x;
     unsigned short ushortBuffer;
@@ -956,64 +956,64 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 
     for (y = 0; y < size; ++y) {
         for (x = 0; x < size; ++x) {
-            charBuffer = thisCell->GroundSet;
+            charBuffer = c->GroundSet;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->GroundIndex;
+            charBuffer = c->GroundIndex;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->RiverSet;
+            charBuffer = c->RiverSet;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->RiverIndex;
+            charBuffer = c->RiverIndex;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->RoadSet;
+            charBuffer = c->RoadSet;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->RoadIndex;
+            charBuffer = c->RoadIndex;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
 
-            ushortBuffer = thisCell->cellFlags;
+            ushortBuffer = c->cellFlags;
             count = writeScalar(outfile, ushortBuffer);
             if (count < sizeof(ushortBuffer))
                 return -1;
-            ushortBuffer = thisCell->type;
+            ushortBuffer = c->type;
             count = writeScalar(outfile, ushortBuffer);
             if (count < sizeof(ushortBuffer))
                 return -1;
-            shortBuffer = thisCell->objectIndex;
+            shortBuffer = c->objectIndex;
             count = writeScalar(outfile, shortBuffer);
             if (count < sizeof(shortBuffer))
                 return -1;
-            shortBuffer = thisCell->object_type_index;
+            shortBuffer = c->object_type_index;
             count = writeScalar(outfile, shortBuffer);
             if (count < sizeof(shortBuffer))
                 return -1;
 
-            ulongBuffer = thisCell->extraInfo;
+            ulongBuffer = c->extraInfo;
             count = writeScalar(outfile, ulongBuffer);
             if (count < sizeof(ulongBuffer))
                 return -1;
 
-            intBuffer = thisCell->ObjectCellList.size();
+            intBuffer = c->ObjectCellList.size();
             count = writeScalar(outfile, intBuffer);
             if (count < sizeof(intBuffer))
                 return -1;
 
-            for (int x = 0; x < thisCell->ObjectCellList.size(); ++x) {
-                count = outfile->write(&thisCell->ObjectCellList[x], sizeof(int));
+            for (int x = 0; x < c->ObjectCellList.size(); ++x) {
+                count = outfile->write(&c->ObjectCellList[x], sizeof(int));
                 if (count < sizeof(int))
                     return -1;
             }
-            ++thisCell;
+            ++c;
         }
     }
     return size * size;
@@ -1126,67 +1126,67 @@ DC_LOC(995, 96)
 int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
                              int saveVersion)
 {
-    NewmapCell* thisCell = cell(0, 0, layer);
+    NewmapCell* c = cell(0, 0, layer);
 
     for (int y = 0; y < size; ++y) {
         for (int x = 0; x < size; ++x) {
-            signed char value;
-            if (readValue(infile, value) < sizeof(value))
+            signed char char_buffer;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            thisCell->GroundSet = static_cast<TTerrainType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, value) < sizeof(value))
+            c->GroundSet = static_cast<TTerrainType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            thisCell->GroundIndex = value;
-            if (readValue(infile, value) < sizeof(value))
+            c->GroundIndex = char_buffer;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            thisCell->RiverSet = static_cast<TRiverType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, value) < sizeof(value))
+            c->RiverSet = static_cast<TRiverType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            thisCell->RiverIndex = value;
-            if (readValue(infile, value) < sizeof(value))
+            c->RiverIndex = char_buffer;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            thisCell->RoadSet = static_cast<TRoadType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, value) < sizeof(value))
+            c->RoadSet = static_cast<TRoadType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            thisCell->RoadIndex = value;
+            c->RoadIndex = char_buffer;
 
             unsigned short wordValue;
             if (readValue(infile, wordValue) < sizeof(wordValue))
                 return -1;
-            thisCell->cellFlags = wordValue;
+            c->cellFlags = wordValue;
             if (readValue(infile, wordValue) < sizeof(wordValue))
                 return -1;
-            thisCell->type = TAdventureObjectType(wordValue);
+            c->type = TAdventureObjectType(wordValue);
 
             unsigned short indexValue;
             if (readValue(infile, indexValue)
                 < sizeof(indexValue))
                 return -1;
-            thisCell->objectIndex = indexValue;
+            c->objectIndex = indexValue;
             if (readValue(infile, indexValue)
                 < sizeof(indexValue))
                 return -1;
-            thisCell->object_type_index = indexValue;
+            c->object_type_index = indexValue;
 
             unsigned long extra;
             if (readValue(infile, extra) < sizeof(extra))
                 return -1;
-            thisCell->extraInfo = extra;
+            c->extraInfo = extra;
 
             int count;
             if (readValue(infile, count) < sizeof(count))
                 return -1;
-            thisCell->ObjectCellList.resize(count);
+            c->ObjectCellList.resize(count);
 
-            for (unsigned int i = 0; i < thisCell->ObjectCellList.size(); ++i) {
-                if (infile->read(&thisCell->ObjectCellList[i],
-                                 sizeof(thisCell->ObjectCellList[i]))
-                    < sizeof(thisCell->ObjectCellList[i]))
+            for (unsigned int i = 0; i < c->ObjectCellList.size(); ++i) {
+                if (infile->read(&c->ObjectCellList[i],
+                                 sizeof(c->ObjectCellList[i]))
+                    < sizeof(c->ObjectCellList[i]))
                     return -1;
             }
 
-            upgradeCellExtraInfo(thisCell, saveVersion);
-            ++thisCell;
+            upgradeCellExtraInfo(c, saveVersion);
+            ++c;
         }
     }
     return size * size;
@@ -1798,7 +1798,7 @@ DC_LOC(1708, 18)
 int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
                                  int mapVersion)
 {
-    int boxIndex = BlackBoxList.size();
+    int ListSize = BlackBoxList.size();
 
     blackboxObject->extraInfo = 0;
 
@@ -1806,9 +1806,9 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
     if (readBlackBox(infile, thisBox, mapVersion) != 0)
         return -1;
 
-    if (boxIndex < 400) {
+    if (ListSize < 400) {
         BlackBoxList.push_back(thisBox);
-        blackboxObject->extraInfo ^= (blackboxObject->extraInfo ^ boxIndex)
+        blackboxObject->extraInfo ^= (blackboxObject->extraInfo ^ ListSize)
             & 0x3ff;
     }
     return 0;
@@ -1926,8 +1926,8 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
     for (i = 0; i < numArmies; ++i) {
-        short creature = static_cast<short>(thisBox->Creatures.armies[i]);
-        outfile->write(&creature, sizeof(creature));
+        short short_buffer = static_cast<short>(thisBox->Creatures.armies[i]);
+        outfile->write(&short_buffer, sizeof(short_buffer));
         short count = thisBox->Creatures.numTroops[i];
         if (static_cast<unsigned>(outfile->write(&count, 2)) < 2)
             return -1;
@@ -2168,22 +2168,22 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 {
     ScholarInfo* scholarInfo = &scholarObject->scholar_info;
 
-    signed char value;
+    signed char char_buffer;
     int count;
-    count = infile->read(&value, sizeof(value));
-    if (count < sizeof(value))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
     unsigned char isRandom = 0;
-    if (value == -1) {
+    if (char_buffer == -1) {
         scholarInfo->award_type = Random(0, 2);
         isRandom = 1;
     } else {
-        scholarInfo->award_type = value;
+        scholarInfo->award_type = char_buffer;
     }
 
-    count = infile->read(&value, sizeof(value));
-    if (count < sizeof(value))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
     scholarInfo->primary_skill = 3;
@@ -2196,7 +2196,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
         if (isRandom)
             scholarInfo->primary_skill = Random(0, 3);
         else
-            scholarInfo->primary_skill = value;
+            scholarInfo->primary_skill = char_buffer;
         break;
 
     case const_scholar_secondary_skill:
@@ -2211,7 +2211,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             scholarInfo->secondary_skill =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholarInfo->secondary_skill = value;
+            scholarInfo->secondary_skill = char_buffer;
         }
         break;
 
@@ -2228,7 +2228,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             scholarInfo->spell =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholarInfo->spell = value;
+            scholarInfo->spell = char_buffer;
         }
         break;
     }
@@ -2332,12 +2332,12 @@ DC_LOC(2445, 41)
 int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
 {
     mine tempMine;
-    signed char owner;
+    signed char char_buffer;
     char padding[3];
 
-    if (static_cast<unsigned>(infile->read(&owner, 1)) < 1)
+    if (static_cast<unsigned>(infile->read(&char_buffer, 1)) < 1)
         return -1;
-    tempMine.playerOwner = owner;
+    tempMine.playerOwner = char_buffer;
     if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
         return -1;
 
@@ -3123,41 +3123,41 @@ DC_LOC(3229, 58)
 int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
                                  int mapVersion)
 {
-    garrison newGarrison;
+    garrison tempGarrison;
 
     unsigned char owner;
     if (readValue(infile, owner) < sizeof(owner))
         return -1;
-    newGarrison.playerOwner = owner;
+    tempGarrison.playerOwner = owner;
 
     unsigned char pad[3];
     if (infile->read(pad, sizeof(pad)) < sizeof(pad))
         return -1;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        newGarrison.garrisonArmy.armies[slot] =
+        tempGarrison.garrisonArmy.armies[slot] =
             readMapCreatureId(infile, mapVersion);
 
         short count;
         if (readValue(infile, count) < sizeof(count))
             return -1;
-        newGarrison.garrisonArmy.numTroops[slot] = count;
+        tempGarrison.garrisonArmy.numTroops[slot] = count;
     }
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        newGarrison.m_removableTroops = 1;
+        tempGarrison.m_removableTroops = 1;
     } else {
-        newGarrison.m_removableTroops = readValue<unsigned char>(infile) != 0;
+        tempGarrison.m_removableTroops = readValue<unsigned char>(infile) != 0;
     }
 
     int triggerX;
     int triggerY;
     garrisonObject->FindTrigger(triggerX, triggerY);
-    newGarrison.mapX = static_cast<unsigned char>(triggerX);
-    newGarrison.mapY = static_cast<unsigned char>(triggerY);
-    newGarrison.mapZ = garrisonObject->z;
+    tempGarrison.mapX = static_cast<unsigned char>(triggerX);
+    tempGarrison.mapY = static_cast<unsigned char>(triggerY);
+    tempGarrison.mapZ = garrisonObject->z;
 
-    gpGame->garrisonPool.push_back(newGarrison);
+    gpGame->garrisonPool.push_back(tempGarrison);
     garrisonObject->extraInfo = gpGame->garrisonPool.size() - 1;
 
     unsigned char padding[8];
@@ -3384,28 +3384,28 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
                            int mapVersion)
 {
     int count;
-    char value;
-    count = readValue(infile, value);
-    if (count < sizeof(value))
+    char char_buffer;
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    tempObject->x = value;
+    tempObject->x = char_buffer;
 
-    count = readValue(infile, value);
-    if (count < sizeof(value))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    tempObject->y = value;
+    tempObject->y = char_buffer;
 
-    count = readValue(infile, value);
-    if (count < sizeof(value))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    tempObject->z = value;
+    tempObject->z = char_buffer;
 
-    int typeIndex;
+    int int_buffer;
     // Native Mac 0x125fb0..0x125fcc decodes the map type index with lwbrx.
-    count = readLittleEndianValue(infile, typeIndex);
-    if (count < sizeof(typeIndex))
+    count = readLittleEndianValue(infile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
-    tempObject->TypeID = static_cast<unsigned short>(typeIndex);
+    tempObject->TypeID = static_cast<unsigned short>(int_buffer);
 
     char padding[5];
     count = infile->read(padding, sizeof(padding));
@@ -3597,10 +3597,10 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject* tempObject)
         return -1;
     tempObject->z = value;
 
-    unsigned short typeIndex;
-    if (readValue(infile, typeIndex) < sizeof(typeIndex))
+    unsigned short ushort_buffer;
+    if (readValue(infile, ushort_buffer) < sizeof(ushort_buffer))
         return -1;
-    tempObject->TypeID = typeIndex;
+    tempObject->TypeID = ushort_buffer;
     return 0;
 }
 
@@ -3648,7 +3648,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     char imageName[100] = { 0 };
     int value;
     int count;
-    char byteValue;
+    char char_buffer;
     unsigned char packed[6];
     int i;
 
@@ -3664,10 +3664,10 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     imageName[2] = 'm';
     strrev(imageName);
 
-    unsigned char usedDefaultMask = 0;
+    unsigned char error = 0;
     LODFile* maskFile = ResourceManager::PointToSpriteResource(imageName);
     if (maskFile == NULL) {
-        usedDefaultMask = 1;
+        error = 1;
         maskFile = ResourceManager::PointToSpriteResource(
             DATA_COMPGEN(0x0067fb3c, readObjectTypeDefaultMask,
                          "default.msk"));
@@ -3675,12 +3675,12 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
             return -1;
     }
 
-    ResourceManager::ReadFromBitmapResource(maskFile, &byteValue,
-                                            sizeof(byteValue));
-    tempObjectType.Width = byteValue;
-    ResourceManager::ReadFromBitmapResource(maskFile, &byteValue,
-                                            sizeof(byteValue));
-    tempObjectType.Height = byteValue;
+    ResourceManager::ReadFromBitmapResource(maskFile, &char_buffer,
+                                            sizeof(char_buffer));
+    tempObjectType.Width = char_buffer;
+    ResourceManager::ReadFromBitmapResource(maskFile, &char_buffer,
+                                            sizeof(char_buffer));
+    tempObjectType.Height = char_buffer;
 
     ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
@@ -3722,7 +3722,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(value))
         return -1;
     tempObjectType.Type = static_cast<TAdventureObjectType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    if (usedDefaultMask) {
+    if (error) {
         sprintf(gText,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
                              "Could not load mask file for %s! - Type: %s"),
@@ -3739,19 +3739,19 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
         return -1;
     tempObjectType.Extra = value;
 
-    count = readValue(infile, byteValue);
-    if (count < sizeof(byteValue))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    count = readValue(infile, byteValue);
-    if (count < sizeof(byteValue))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    tempObjectType.IsUnderlay = byteValue != 0;
+    tempObjectType.IsUnderlay = char_buffer != 0;
 
     char padding[16];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
-    return usedDefaultMask ? READ_OBJECT_TYPE_DEFAULT_MASK : 1;
+    return error ? READ_OBJECT_TYPE_DEFAULT_MASK : 1;
 }
 
 // The final Write returns 1, not 0, on success.
@@ -3764,11 +3764,11 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 {
     game::saveString(outfile, tempObjectType->ImageName);
 
-    char value = tempObjectType->Width;
-    if (static_cast<unsigned>(writeScalar(outfile, value)) < 1)
+    char char_buffer = tempObjectType->Width;
+    if (static_cast<unsigned>(writeScalar(outfile, char_buffer)) < 1)
         return -1;
-    value = tempObjectType->Height;
-    if (static_cast<unsigned>(writeScalar(outfile, value)) < 1)
+    char_buffer = tempObjectType->Height;
+    if (static_cast<unsigned>(writeScalar(outfile, char_buffer)) < 1)
         return -1;
 
     unsigned char packed[6];
@@ -3818,8 +3818,8 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     if (static_cast<unsigned>(writeScalar(outfile, extra)) < 4)
         return -1;
 
-    value = tempObjectType->IsUnderlay;
-    return static_cast<unsigned>(writeScalar(outfile, value)) < 1 ? -1 : 1;
+    char_buffer = tempObjectType->IsUnderlay;
+    return static_cast<unsigned>(writeScalar(outfile, char_buffer)) < 1 ? -1 : 1;
 }
 
 // The trailing byte is normalized to bool, not copied. Like Save, this
@@ -3833,13 +3833,13 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
 {
     game::loadString(infile, tempObjectType->ImageName);
 
-    char value;
-    if (readValue(infile, value) < sizeof(value))
+    char char_buffer;
+    if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
-    tempObjectType->Width = value;
-    if (readValue(infile, value) < sizeof(value))
+    tempObjectType->Width = char_buffer;
+    if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
-    tempObjectType->Height = value;
+    tempObjectType->Height = char_buffer;
 
     unsigned char packed[6];
     int i;
@@ -3872,19 +3872,19 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
-    unsigned short typeValue;
-    if (readValue(infile, typeValue) < sizeof(typeValue))
+    unsigned short ushort_buffer;
+    if (readValue(infile, ushort_buffer) < sizeof(ushort_buffer))
         return -1;
-    tempObjectType->Type = TAdventureObjectType(typeValue);
+    tempObjectType->Type = TAdventureObjectType(ushort_buffer);
 
     int extra;
     if (readValue(infile, extra) < sizeof(extra))
         return -1;
     tempObjectType->Extra = extra;
 
-    if (readValue(infile, value) < sizeof(value))
+    if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
-    tempObjectType->IsUnderlay = value != 0;
+    tempObjectType->IsUnderlay = char_buffer != 0;
     return 1;
 }
 
@@ -4245,9 +4245,9 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                     int objBeingPlacedY = newObject->y - y;
                     int objOnMapY = belowObject->y - y;
                     int objBeingPlacedHeight = heightMap[objBeingPlacedX][objBeingPlacedY];
-                    NewmapCell* cell = gpGame->worldMap.cell(
+                    NewmapCell* testCell = gpGame->worldMap.cell(
                         x, y, newObject->z);
-                    std::vector<NewmapCell::TObjectCell>& onMapList = cell->ObjectCellList;
+                    std::vector<NewmapCell::TObjectCell>& onMapList = testCell->ObjectCellList;
                     const NewmapCell::TObjectCell* scan = onMapList.begin();
                     while (scan->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++scan;
@@ -4383,8 +4383,8 @@ MAC_ADDRESS(0x128408, 0x104)
 DC_LOC(4310, 33)
 void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtraInfo)
 {
-    hero* obscuringHero = NULL;
-    boat* obscuringBoat = NULL;
+    hero* thisHero = NULL;
+    boat* thisBoat = NULL;
     unsigned char restoreHero = 0;
     unsigned char restoreBoat = 0;
     TAdventureObjectType visibleType = thisCell.get_map_object();
@@ -4393,23 +4393,23 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtra
         return;
 
     if (thisCell.type == HERO) {
-        obscuringHero = gpGame->GetHero(thisCell.extraInfo);
+        thisHero = gpGame->GetHero(thisCell.extraInfo);
         restoreHero = 1;
-        obscuringHero->restore_cell();
+        thisHero->restore_cell();
     }
 
     if (thisCell.type == BOAT) {
-        obscuringBoat = gpGame->GetBoat(thisCell.extraInfo);
+        thisBoat = gpGame->GetBoat(thisCell.extraInfo);
         restoreBoat = 1;
-        obscuringBoat->restore_cell();
+        thisBoat->restore_cell();
     }
 
     calc_cell_extra(thisCell, setExtraInfo);
 
     if (restoreHero)
-        obscuringHero->obscure_cell();
+        thisHero->obscure_cell();
     if (restoreBoat)
-        obscuringBoat->obscure_cell();
+        thisBoat->obscure_cell();
 }
 
 // Five object classes are filed by something other than this pass and are
@@ -4429,24 +4429,24 @@ MAC_ADDRESS(0x12850c, 0x1fc)
 DC_LOC(4346, 55)
 int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
 {
-    CObject* object = &Objects[ObjectIndex];
-    CObjectType* objectType = &ObjectTypes[object->TypeID];
+    CObject* Obj = &Objects[ObjectIndex];
+    CObjectType* objectType = &ObjectTypes[Obj->TypeID];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    GenerateHeightMap(object, heightMap);
+    GenerateHeightMap(Obj, heightMap);
 
-    TAdventureObjectType objectClass = object->get_type();
+    TAdventureObjectType objectClass = Obj->get_type();
 
     for (int col = 0; col < objectType->Width; ++col) {
-        if (object->x - col < 0 || object->x - col >= MAP_WIDTH)
+        if (Obj->x - col < 0 || Obj->x - col >= MAP_WIDTH)
             continue;
 
         for (int row = 0; row < objectType->Height; ++row) {
-            if (object->y - row < 0 || object->y - row >= MAP_HEIGHT)
+            if (Obj->y - row < 0 || Obj->y - row >= MAP_HEIGHT)
                 continue;
 
-            NewmapCell* cell = gpGame->worldMap.cell(
-                object->x - col, object->y - row, object->z);
+            NewmapCell* thisCell = gpGame->worldMap.cell(
+                Obj->x - col, Obj->y - row, Obj->z);
 
             if (objectClass == HOLY_GRAIL || objectClass == HERO
                 || objectClass == RANDOM_HERO
@@ -4456,21 +4456,21 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
             if (objectClass == EVENT) {
                 if (objectType->TriggerMask.test(
                         CObjectType::_getBitPos(col, row))) {
-                    cell->IsBlocked = 0;
-                    cell->is_trigger = 0;
-                    cell->type = EVENT;
-                    cell->extraInfo = object->extraInfo;
+                    thisCell->IsBlocked = 0;
+                    thisCell->is_trigger = 0;
+                    thisCell->type = EVENT;
+                    thisCell->extraInfo = Obj->extraInfo;
                 }
                 continue;
             }
 
-            NewmapCell::TObjectCell objectCell;
-            objectCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
-            objectCell.CellX = col;
-            objectCell.CellY = row;
-            objectCell.Height = heightMap[col][row];
-            StampObject(*cell, objectCell);
-            CalculateCellExtra(*cell, setExtraInfo);
+            NewmapCell::TObjectCell objCell;
+            objCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
+            objCell.CellX = col;
+            objCell.CellY = row;
+            objCell.Height = heightMap[col][row];
+            StampObject(*thisCell, objCell);
+            CalculateCellExtra(*thisCell, setExtraInfo);
         }
     }
     return 0;

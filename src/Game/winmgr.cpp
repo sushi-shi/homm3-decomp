@@ -722,14 +722,14 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
             if (iFadeTime == -1)
                 iFadeTime = defaultFadeTime;
 
-            Bitmap16Bit destination(width, height);
-            destination.Grab(screenBitmap, startX, startY);
+            Bitmap16Bit bmpFizzleTarget(width, height);
+            bmpFizzleTarget.Grab(screenBitmap, startX, startY);
 
             for (int frame = 0; frame < 8; frame++) {
-                unsigned long deadline = GameTime::Get() + iFadeTime;
+                unsigned long next_frame_time = GameTime::Get() + iFadeTime;
                 const int alpha = (frame << 16) / 8;
 
-                const unsigned short* src = destination.GetMap(0, 0);
+                const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
                 unsigned short* dst = screenBitmap->GetMap(startX, startY);
                 const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
 
@@ -762,17 +762,17 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                     dst = reinterpret_cast<unsigned short*>(
                         reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
                     src = reinterpret_cast<const unsigned short*>(
-                        reinterpret_cast<const unsigned char*>(src) + destination.GetPitch());
+                        reinterpret_cast<const unsigned char*>(src) + bmpFizzleTarget.GetPitch());
                     odst = reinterpret_cast<const unsigned short*>(
                         reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
                 }
 
                 PollSound();
                 BlitToScreenWithPointer(startX, startY, width, height);
-                GameTime::DelayTil(deadline);
+                GameTime::DelayTil(next_frame_time);
             }
 
-            destination.Draw(0, 0, width, height, screenBitmap,
+            bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap,
                              startX, startY, false);
             BlitToScreenWithPointer(startX, startY, width, height);
 
@@ -1043,8 +1043,8 @@ void heroWindowManager::FadeFromBlack(int speed)
     const unsigned int maskGreen = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
     const unsigned int maskBlue = (Bitmap16Bit::blue_mask << 16) | Bitmap16Bit::blue_mask;
     const int fadePeriod = 50;
-    Bitmap16Bit fadeFrom(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
-    fadeFrom.Grab(screenBitmap, 0, 0);
+    Bitmap16Bit bmpFadeSource(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
+    bmpFadeSource.Grab(screenBitmap, 0, 0);
 
     for (int shift = 2; shift > 0; shift--) {
         unsigned long deadline = GameTime::Get() + fadePeriod;
@@ -1052,7 +1052,7 @@ void heroWindowManager::FadeFromBlack(int speed)
         unsigned int* dst = reinterpret_cast<unsigned int*>(
             screenBitmap->GetMap(0, 0));
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
-            fadeFrom.GetMap(0, 0));
+            bmpFadeSource.GetMap(0, 0));
         for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
             const unsigned int* pixelSrc = src;
             unsigned int* pixelDst = dst;
@@ -1069,7 +1069,7 @@ void heroWindowManager::FadeFromBlack(int speed)
             dst = reinterpret_cast<unsigned int*>(
                 reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
             src = reinterpret_cast<const unsigned int*>(
-                reinterpret_cast<const unsigned char*>(src) + fadeFrom.GetPitch());
+                reinterpret_cast<const unsigned char*>(src) + bmpFadeSource.GetPitch());
         }
         BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
@@ -1078,7 +1078,7 @@ void heroWindowManager::FadeFromBlack(int speed)
         GameTime::DelayTil(deadline);
     }
 
-    fadeFrom.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    bmpFadeSource.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                   screenBitmap, 0, 0, false);
     BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                             WINDOW_SCREEN_HEIGHT);

@@ -602,10 +602,10 @@ SAMPLE2 LoadPlaySample(const char* cSampleName)
     if (!loaded)
         return NULL_SAMPLE2;
     loaded->memSample.memCindex = 2;
-    SAMPLE2 played;
-    played.resSample = loaded;
-    played.playSample = gpSoundManager->MemorySample(loaded);
-    return played;
+    SAMPLE2 memSample;
+    memSample.resSample = loaded;
+    memSample.playSample = gpSoundManager->MemorySample(loaded);
+    return memSample;
 }
 
 VA(0x0059a4c0, 0xCE)

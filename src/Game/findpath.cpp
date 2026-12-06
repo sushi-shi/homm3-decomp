@@ -1222,11 +1222,11 @@ bool searchArray::FindCombatPath(const army* current_army,
                                 && check_enemy_armies(adjacent
                                     + current_army->OffsetToFront(-1),
                                     enemyCost, current_group, destination))) {
-                        pathCell* reached = get_hex(adjacent);
-                        reached->x = static_cast<short>(adjacent);
-                        reached->direction = direction;
-                        reached->last_point = pc;
-                        result.push_back(reached);
+                        pathCell* path_cell = get_hex(adjacent);
+                        path_cell->x = static_cast<short>(adjacent);
+                        path_cell->direction = direction;
+                        path_cell->last_point = pc;
+                        result.push_back(path_cell);
                         break;
                     }
                 }
@@ -1283,20 +1283,20 @@ void searchArray::PushCombatPoint(int index, int direction, int cost, int flight
             last = middle;
     }
 
-    pathCell currentPathCell;
-    currentPathCell.x = index;
-    currentPathCell.visited = 1;
-    currentPathCell.y = 0;
-    currentPathCell.direction = direction;
-    currentPathCell.cost = cost;
-    currentPathCell.flight_cost = flight_cost;
+    pathCell path_cell;
+    path_cell.x = index;
+    path_cell.visited = 1;
+    path_cell.y = 0;
+    path_cell.direction = direction;
+    path_cell.cost = cost;
+    path_cell.flight_cost = flight_cost;
 
     if (middle < queue.size()) {
-        queue.insert(queue.begin() + middle, currentPathCell);
+        queue.insert(queue.begin() + middle, path_cell);
     } else {
-        queue.push_back(currentPathCell);
+        queue.push_back(path_cell);
     }
-    *cell = currentPathCell;
+    *cell = path_cell;
 }
 
 VA(0x004b3f10, 0xF)

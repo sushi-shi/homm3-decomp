@@ -3544,8 +3544,8 @@ void townManager::handle_mage_guild_click()
             NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
-        type_artifact spellbook(eArtifactSpellbook);
-        currentHero->GiveArtifact(spellbook, 1, 1);
+        type_artifact artifact(eArtifactSpellbook);
+        currentHero->GiveArtifact(artifact, 1, 1);
         gpCurPlayer->resources[GOLD] -= 500;
     }
 
@@ -4117,10 +4117,10 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount)
     monsters.Initialize();
     monsters.Add(type, amount, -1);
 
-    type_monster_join_window joinWindow(inHero, &monsters, 0);
+    type_monster_join_window monster_window(inHero, &monsters, 0);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
-    joinWindow.DoModal(false);
+    monster_window.DoModal(false);
 }
 
 VA(0x005d12b0, 0xA5)
@@ -4775,8 +4775,8 @@ void townManager::DoSkeletonTransformer()
     }
 
     {
-        type_skeleton_window skeletonWin(transformGroup);
-        skeletonWin.DoModal(false);
+        type_skeleton_window skeleton_window(transformGroup);
+        skeleton_window.DoModal(false);
     }
 
     ResetStrips();
@@ -6009,7 +6009,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 
     char* lineStart = gText;
     char* namePos = gText;
-    font* currentFont = m_rolloverText->Font;
+    font* this_font = m_rolloverText->Font;
     for (int j = 0; j < MAX_BUILDING_TYPE; ++j) {
         if ((bitNumber[j] & mask) != 0) {
             if (count == 0) {
@@ -6018,7 +6018,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
                 lineStart = gText;
             } else {
                 strcat(gText, DATA_COMPGEN(0x00660db4, commaText, ","));
-                if (currentFont->get_string_width(lineStart) > m_rolloverText->width) {
+                if (this_font->get_string_width(lineStart) > m_rolloverText->width) {
                     namePos[-1] = '\n';
                     lineStart = namePos;
                 }
@@ -6027,7 +6027,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
             ++count;
             namePos = lineStart + strlen(lineStart);
             strcat(gText, GetBuildingName(currentTown->townType, j));
-            if (currentFont->get_string_width(lineStart) > m_rolloverText->width) {
+            if (this_font->get_string_width(lineStart) > m_rolloverText->width) {
                 namePos[-1] = '\n';
                 lineStart = namePos;
             }
@@ -6390,7 +6390,7 @@ void townManager::BuildObj(int buildingId)
             builtIndex = k;
     }
 
-    SAMPLE2 sample;
+    SAMPLE2 sample2;
     if ((currTown->townType == TOWN_RAMPART
          || currTown->townType == TOWN_NECROPOLIS)
         && buildingId > HALL_VILLAGE_ID && buildingId <= HALL_CAPITOL_ID) {
@@ -6422,7 +6422,7 @@ void townManager::BuildObj(int buildingId)
 
         DrawTown(0, 1, true);
 
-        sample = LoadPlaySample("buildtwn.82M");
+        sample2 = LoadPlaySample("buildtwn.82M");
         gpWindowManager->FizzleForwardX(boxX, boxY, boxW, boxH, -1);
         CycleOutline(builtIndex, boxX, boxY, boxW, boxH);
     } else {
@@ -6440,7 +6440,7 @@ void townManager::BuildObj(int buildingId)
 
         DrawTown(0, 1, true);
 
-        sample = LoadPlaySample("buildtwn.82M");
+        sample2 = LoadPlaySample("buildtwn.82M");
         gpWindowManager->FizzleForwardX(objects[builtIndex]->x,
                                         objects[builtIndex]->y,
                                         objects[builtIndex]->w,
@@ -6450,7 +6450,7 @@ void townManager::BuildObj(int buildingId)
                      objects[builtIndex]->h);
     }
 
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample2, -1);
     PollSound();
     g_outlinedTownObjectId = -1;
     objToBuild = -1;
@@ -6724,7 +6724,7 @@ int TTavernWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    playerData* player = gpGame->GetLocalPlayer();
+    playerData* thisPlayer = gpGame->GetLocalPlayer();
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -6753,7 +6753,7 @@ int TTavernWindow::WindowHandler(message& msg)
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY >= RECRUIT_0_ID && msg.codeY <= RECRUIT_1_ID) {
                 m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
-                int recruitId = player->recruits[m_selectedRecruit];
+                int recruitId = thisPlayer->recruits[m_selectedRecruit];
                 if (recruitId != -1) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + 8;
@@ -6784,7 +6784,7 @@ int TTavernWindow::WindowHandler(message& msg)
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                         VideoPause();
-                        HeroView(player->recruits[m_selectedRecruit], 1, 0, 1);
+                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, 1);
                         VideoResume();
                     }
                 }
@@ -7019,12 +7019,12 @@ void townManager::DoTownGate()
     if (gateWindow == NULL)
         MemError();
 
-    playerData* player = gpGame->GetLocalPlayer();
+    playerData* thisPlayer = gpGame->GetLocalPlayer();
     SetWinText(gateWindow, 24);
 
     int i;
-    for (i = 0; i < player->numTowns; i++) {
-        int townId = player->towns[i];
+    for (i = 0; i < thisPlayer->numTowns; i++) {
+        int townId = thisPlayer->towns[i];
         town* otherTown = gpGame->GetTown(townId);
         if (otherTown != currTown && otherTown->townType == TOWN_INFERNO
             && (otherTown->HasBuilding(EXTRA_1_ID, true))

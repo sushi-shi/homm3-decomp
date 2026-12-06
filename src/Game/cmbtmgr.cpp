@@ -537,7 +537,7 @@ MAC_ADDRESS(0x06e220, 0x5c4)
 DC_LOC(594, 237)
 int combatManager::Open(int newPriority)
 {
-    SAMPLE2 sample;
+    SAMPLE2 sample2;
 
     gpMouseManager->bNoChangePointer = 1;
     int savedShowMouseHex = gConfig.bCombatShowMouseHex;
@@ -552,7 +552,7 @@ int combatManager::Open(int newPriority)
                 DATA_COMPGEN(0x0066fee8, battleSampleFormat,
                              "battle%02d.wav"),
                 Random(1, 8) - 1);
-        sample = LoadPlaySample(name);
+        sample2 = LoadPlaySample(name);
         gpWindowManager->FadeScreen(1, 4, 1);
     }
 
@@ -629,7 +629,7 @@ int combatManager::Open(int newPriority)
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
         gpWindowManager->FadeScreen(0, 4, 0);
-        WaitEndSample(sample, 10000);
+        WaitEndSample(sample2, 10000);
 
         char music[100];
         sprintf(music,
@@ -1993,7 +1993,7 @@ void combatManager::KeepAttack(int towerPos)
     const SMonFrameInfo* info = &gMonFrameInfo[archer->type];
     army* target = &Armies[0][towerPos];
 
-    SAMPLE2 sample;
+    SAMPLE2 sample2;
     int armyDir;
     int delay;
     int startX;
@@ -2018,7 +2018,7 @@ void combatManager::KeepAttack(int towerPos)
                 DATA_COMPGEN(0x0066ffa4, towerShotSampleFormat,
                              "%sshot.82m"),
                 akCreatureTypeTraits[archer->type].cSamplePrefix);
-        sample = LoadPlaySample(gText);
+        sample2 = LoadPlaySample(gText);
 
         const int frames = info->iAttackFrames > 0
             ? info->iAttackFrames
@@ -2074,7 +2074,7 @@ void combatManager::KeepAttack(int towerPos)
     DrawFrame(true, false, false, 0, true, false);
 
     if (!IsQuickCombat())
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample2, -1);
 }
 
 VA(0x00465f20, 0xB2)
@@ -2145,10 +2145,10 @@ DC_LOC(2768, 85)
 bool combatManager::place_obstacle(int obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
-    TPickANumber picker(0x12, 0xa8);
+    TPickANumber hex_picker(0x12, 0xa8);
     int hex;
     while (1) {
-        hex = picker.Pick();
+        hex = hex_picker.Pick();
         if (hex < 0x12)
             return false;
         int row = GridY(hex);
@@ -2183,18 +2183,18 @@ bool combatManager::place_obstacle(int obstacle_id)
                 continue;
         }
 
-        TObstacle obstacle;
-        obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
-        obstacle.info = shape;
-        obstacle.grid_index = static_cast<unsigned char>(hex);
-        obstacle.owner = -1;
-        obstacle.is_visible = 1;
-        obstacle.damage = 0;
-        obstacle.duration = 0;
-        obstacle.dispel_effect = eSpellEffectNone;
-        Obstacles.push_back(obstacle);
+        TObstacle new_obstacle;
+        new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
+        new_obstacle.info = shape;
+        new_obstacle.grid_index = static_cast<unsigned char>(hex);
+        new_obstacle.owner = -1;
+        new_obstacle.is_visible = 1;
+        new_obstacle.damage = 0;
+        new_obstacle.duration = 0;
+        new_obstacle.dispel_effect = eSpellEffectNone;
+        Obstacles.push_back(new_obstacle);
         int obstacleSlot = Obstacles.size() - 1;
-        PlaceObstacle(obstacle, obstacleSlot, hex, hexcell::IS_BLOCKED);
+        PlaceObstacle(new_obstacle, obstacleSlot, hex, hexcell::IS_BLOCKED);
         return true;
     }
 }
@@ -2415,11 +2415,11 @@ void combatManager::PlaceAllObstacles()
     else
         terrainMask = 1 << combatTerrain;
 
-    TPickANumber picker(0, 90);
+    TPickANumber obstacle_picker(0, 90);
     for (;;) {
         int obstacleId;
         do {
-            obstacleId = picker.Pick();
+            obstacleId = obstacle_picker.Pick();
             if (obstacleId < 0)
                 break;
         } while (!(ObstacleInfo[obstacleId].m_terrainMask & terrainMask)
@@ -3150,10 +3150,10 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
     if (a.Is(creatureDoubleWide)) {
         cell[hex].partOfDouble = a.facing == 0 ? 1 : 0;
         signed char owningSide = static_cast<signed char>(a.group);
-        int second = hex + a.OffsetToFront(-1);
-        cell[second].armyGroup = owningSide;
-        cell[second].armyIndex = static_cast<signed char>(a.index);
-        cell[second].partOfDouble = a.facing != 0 ? 1 : 0;
+        int front_cell = hex + a.OffsetToFront(-1);
+        cell[front_cell].armyGroup = owningSide;
+        cell[front_cell].armyIndex = static_cast<signed char>(a.index);
+        cell[front_cell].partOfDouble = a.facing != 0 ? 1 : 0;
     }
 }
 
@@ -3531,16 +3531,16 @@ void combatManager::UpdateArmyLuckAndMorale()
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             int ownerSide = stack.get_controlling_side();
-            town* ownerTown;
+            town* this_town;
             if (!ownerSide)
-                ownerTown = NULL;
+                this_town = NULL;
             else
-                ownerTown = combatTown;
+                this_town = combatTown;
             stack.SetLuck(Heroes[ownerSide], ArmyGroups[ownerSide],
-                          ownerTown, Heroes[1 - ownerSide],
+                          this_town, Heroes[1 - ownerSide],
                           ArmyGroups[1 - ownerSide], m_magicTerrain);
             stack.SetMorale(Heroes[ownerSide], ArmyGroups[ownerSide],
-                            ownerTown, Heroes[1 - ownerSide],
+                            this_town, Heroes[1 - ownerSide],
                             ArmyGroups[1 - ownerSide], m_magicTerrain,
                             m_hasAngelicAlliance[ownerSide]);
         }

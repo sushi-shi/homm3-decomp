@@ -632,32 +632,32 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             highlight = 0x70;
 
         TPalette16 saved;
-        unsigned char restore = 0;
+        unsigned char palette_was_modified = 0;
         if (Is(creatureRedColoring)) {
             memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.AdjustHSV(0, PaletteEffect, PaletteEffect + 1.0f,
                              PaletteEffect + 1.0f);
             memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
-            restore = 1;
+            palette_was_modified = 1;
         } else if (Is(creatureGreyColoring)) {
             memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.AdjustSaturation(PaletteEffect);
             memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
-            restore = 1;
+            palette_was_modified = 1;
         } else if (spellInfluence[eSpellStone] > 0) {
             memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.Gray();
             memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
-            restore = 1;
+            palette_was_modified = 1;
         } else if (Is(creatureClone)) {
             memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
             memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
-            restore = 1;
+            palette_was_modified = 1;
         }
 
         int drawX =
@@ -667,7 +667,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             stdIcon, currFrameType, currFrameIndex, drawX, drawY, NULL,
             gridIndex, facing == 0, gGamePalette->Palette[highlight]);
 
-        if (restore)
+        if (palette_was_modified)
             memcpy(stdIcon->GetPalette(), saved.Palette, sizeof(saved.Palette));
     }
 
@@ -2377,12 +2377,12 @@ long army::get_total_combat_value(long lowest_attack, long lowest_defense) const
     if (numTroops <= 0)
         return 0;
     bool ranged = can_shoot(NULL);
-    double value = get_unit_combat_value(lowest_attack, lowest_defense,
+    double result = get_unit_combat_value(lowest_attack, lowest_defense,
                                          ranged, NULL);
     if (Is(creatureClone))
-        return static_cast<long>(numTroops * value / 5.0);
+        return static_cast<long>(numTroops * result / 5.0);
     return static_cast<long>(get_total_hit_points(false)
-                             * value / sMonInfo.hitPoints);
+                             * result / sMonInfo.hitPoints);
 }
 
 VA(0x00442fd0, 0xA9)
@@ -2393,16 +2393,16 @@ long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
                                  bool ranged, long damage,
                                  bool kills_only) const
 {
-    double value = get_unit_combat_value(lowest_attack, lowest_defense,
+    double result = get_unit_combat_value(lowest_attack, lowest_defense,
                                          ranged, NULL);
     if (Is(creatureClone))
-        return static_cast<long>(numTroops * value / 5.0);
+        return static_cast<long>(numTroops * result / 5.0);
     if (kills_only)
-        value = 1000.0;
+        result = 1000.0;
     long lost = 0;
     if (damage % sMonInfo.hitPoints + residualDamage >= sMonInfo.hitPoints)
         lost = residualDamage;
-    return static_cast<long>((lost + damage) * value / sMonInfo.hitPoints);
+    return static_cast<long>((lost + damage) * result / sMonInfo.hitPoints);
 }
 
 VA(0x00443080, 0x50)
@@ -2458,9 +2458,9 @@ int army::ComputeBaseDamage(unsigned char simulate_only) const
     int low;
     int high;
     if (armyType == eCreatureBallista) {
-        const hero* shooter = get_controller();
-        low = (shooter->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageLowBound;
-        high = (shooter->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageHighBound;
+        const hero* controller = get_controller();
+        low = (controller->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageLowBound;
+        high = (controller->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageHighBound;
     } else {
         low = sMonInfo.damageLowBound;
         high = sMonInfo.damageHighBound;
@@ -3994,14 +3994,14 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
     if (nframes < 0)
         nframes = stdIcon->GetNumFrames(sequence) - start_frame;
     currFrameType = sequence;
-    int frameDelay;
+    int period;
     if (sequence == cs_walk)
-        frameDelay = static_cast<int>(
+        period = static_cast<int>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(stdIcon->GetNumFrames(0)));
     else
-        frameDelay = static_cast<int>(
+        period = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
 
     SLimitData bounds = gpCombatManager->Extent;
@@ -4035,7 +4035,7 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
-                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);
+                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(
             frame.iMinX, frame.iMinY,
             frame.Width(),
@@ -4206,15 +4206,15 @@ void army::ResetRound()
         if (oldHitPoints - sMonInfo.hitPoints > 0) {
             bShowPowEffect = 1;
             bSomeUnitsDamaged = 1;
-            SAMPLE2 sample;
+            SAMPLE2 poison_sample;
             if (!gpCombatManager->IsQuickCombat()) {
-                sample = LoadPlaySample(
+                poison_sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660aa0, poisonWaveName, "Poison.wav"));
                 gpCombatManager->ShowSpellMessage(1, eSpellPoison, this);
             }
             gpCombatManager->PowEffect(eSpellEffectPoison, 1);
             if (!gpCombatManager->IsQuickCombat())
-                WaitEndSample(sample, -1);
+                WaitEndSample(poison_sample, -1);
         }
     }
 

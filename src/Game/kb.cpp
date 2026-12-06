@@ -3102,8 +3102,8 @@ void CheckEndGame(int bForceWin)
         gameWon = 1;
         giEndSequence = 1;
         if (gbRemoteOn) {
-            CNormalWinMsg winMsg(gpGame->GetLocalPlayerGamePos());
-            TransmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+            CNormalWinMsg msg(gpGame->GetLocalPlayerGamePos());
+            TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         NormalDialog(GameText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3467,7 +3467,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
     message msg;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
-    const char* labels[5] = {
+    const char* WinText[5] = {
         GameText->GetText(GENERAL_TEXT_TOTAL_TIME),
         GameText->GetText(GENERAL_TEXT_BASE_SCORE),
         GameText->GetText(GENERAL_TEXT_DIFFICULTY_LEVEL),
@@ -3483,7 +3483,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     VideoDrawCurrentFrame();
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
         x = i * 160;
-        currentFont->DrawBoundedString(labels[i],
+        currentFont->DrawBoundedString(WinText[i],
                                        gpWindowManager->screenBitmap,
                                        x, 450, 160, 100, font::TColor(281),
                                        font::CENTER_JUSTIFIED
@@ -3535,7 +3535,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                 for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
                     x = i * 160;
                     currentFont->DrawBoundedString(
-                        labels[i], gpWindowManager->screenBitmap, x, 450,
+                        WinText[i], gpWindowManager->screenBitmap, x, 450,
                         160, 100, font::TColor(281),
                         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                         -1);

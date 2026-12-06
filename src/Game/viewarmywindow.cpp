@@ -104,7 +104,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // The stack's OWN traits row is the copy embedded in army at +0x74
     // (army.h's sMonInfo slice); the table row is the unmodified one.
     const TCreatureTypeTraits* stackTraits = &this_army->sMonInfo;
-    const TCreatureTypeTraits& typeTraits =
+    const TCreatureTypeTraits& traits =
         akCreatureTypeTraits[this_army->armyType];
 
     // At 97.20% (before the 2026-11-29 reorder noted below) every block,
@@ -138,15 +138,15 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     create_portrait_widget(stackTraits->m_sprite_name,
                            static_cast<TTownType>(stackTraits->townType), this_army->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-    create_attack_widget(typeTraits.attackSkill, attack);
-    create_defense_widget(typeTraits.defenseSkill, defense);
-    create_shots_widget(*stackTraits, typeTraits.numShots,
+    create_attack_widget(traits.attackSkill, attack);
+    create_defense_widget(traits.defenseSkill, defense);
+    create_shots_widget(*stackTraits, traits.numShots,
                         stackTraits->numShots);
     create_damage_widget(*stackTraits, this_army->get_controller());
-    create_hitpoints_widget(typeTraits.hitPoints, stackTraits->hitPoints);
+    create_hitpoints_widget(traits.hitPoints, stackTraits->hitPoints);
     create_hitpoints_left_widget(stackTraits->hitPoints
                                  - this_army->residualDamage);
-    create_speed_widget(typeTraits.speed, this_army->GetSpeed());
+    create_speed_widget(traits.speed, this_army->GetSpeed());
 
     create_morale_widget(this_army->GetMorale(0));
 

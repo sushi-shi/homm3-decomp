@@ -1502,8 +1502,8 @@ MAC_ADDRESS(0x13e09c, 0xbc)
 DC_LOC(3444, 14)
 static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 {
-    type_spellvalue value(our_hero);
-    long baseValue = value.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
+    type_spellvalue caster(our_hero);
+    long baseValue = caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
 
     signed char level = our_hero->get_secondary_skill(skill);
     int oldLevel = level;
@@ -1513,7 +1513,7 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
         const_cast<hero*>(our_hero)->SSLevel[skill] = level + 1;
 
     long schoolValue =
-        value.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK) - baseValue;
+        caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK) - baseValue;
     const_cast<hero*>(our_hero)->SSLevel[skill] = oldLevel;
     return schoolValue;
 }
@@ -2413,11 +2413,11 @@ long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery m
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType creature = our_hero->heroArmy.armies[i];
         if (creature != eCreatureNone) {
-            double chance = get_spell_work_chance(ESpellId(spell), creature, our_hero, NULL);
+            double effect = get_spell_work_chance(ESpellId(spell), creature, our_hero, NULL);
             total = static_cast<long>(
                 static_cast<double>(akCreatureTypeTraits[creature].AI_value)
                 * static_cast<double>(our_hero->heroArmy.numTroops[i])
-                * (1.0 - chance)
+                * (1.0 - effect)
                 + static_cast<double>(total));
         }
     }
@@ -2536,16 +2536,16 @@ MAC_ADDRESS(0x141800, 0x100)
 DC_LOC(1667, 22)
 long AI_get_spell_value(const hero* our_hero, SpellID spell)
 {
-    type_spellvalue value(our_hero);
-    if (!value.can_cast_spells())
+    type_spellvalue caster(our_hero);
+    if (!caster.can_cast_spells())
         return 0;
 
-    long raw = value.get_raw_spell_value(spell);
+    long raw = caster.get_raw_spell_value(spell);
     long damageClass = akSpellTraits[spell].m_flags & SPELL_FLAG_AI_ANY_DAMAGE;
     if (damageClass == 0)
         return raw;
 
-    long best = value.get_best_spell_value(damageClass);
+    long best = caster.get_best_spell_value(damageClass);
     if (best >= raw)
         return 1;
     return raw - best;
@@ -2842,11 +2842,11 @@ DC_LOC(3277, 12)
 bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
     TCreatureType type, short amount, long gold_cost)
 {
-    armyGroup monsterArmy(type, amount);
+    armyGroup monsters(type, amount);
     playerData* player = current_hero->get_player();
-    long bribeWorth = static_cast<long>(monsterArmy.get_AI_value()
+    long bribeWorth = static_cast<long>(monsters.get_AI_value()
         - gold_cost * player->ai.resource_value[GOLD]);
-    long fightWorth = AI_value_of_combat(current_hero, NULL, monsterArmy, NULL, cell);
+    long fightWorth = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
     return bribeWorth > fightWorth;
 }
 
@@ -3218,11 +3218,11 @@ static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
     if (cell->PlayerKnowsCell(owner) && !cell->pyramid_is_guarded())
         return 0;
 
-    armyGroup guardians;
+    armyGroup monsters;
     long value = 0;
     long count = 0;
-    guardians.Add(eCreatureGoldGolem, 40, -1);
-    guardians.Add(eCreatureDiamondGolem, 20, -1);
+    monsters.Add(eCreatureGoldGolem, 40, -1);
+    monsters.Add(eCreatureDiamondGolem, 20, -1);
 
     if (current_hero->get_secondary_skill(eSecSkillWisdom) >= eMasteryExpert) {
         for (int spell = 0; spell < kNumSpells; spell++) {
@@ -3236,7 +3236,7 @@ static long value_of_pyramid(const hero* current_hero, NewmapCell* cell)
         value = value / count;
     }
 
-    return AI_value_of_combat(current_hero, NULL, guardians, NULL, cell) + value;
+    return AI_value_of_combat(current_hero, NULL, monsters, NULL, cell) + value;
 }
 
 VA(0x0052a510, 0xdf)

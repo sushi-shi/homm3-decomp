@@ -828,10 +828,10 @@ void type_AI_player::start_turn()
     magus_hut_value = find_magus_hut_value(
         team, gpGame->sSetup.difficulty > 0 && player->numTowns > 0);
 
-    type_garrison_purchaser garrisonPurchaser(team);
-    garrisonPurchaser.check_towns();
-    type_town_threat_checker threatChecker(team);
-    threatChecker.check_towns();
+    type_garrison_purchaser purchaser(team);
+    purchaser.check_towns();
+    type_town_threat_checker checker(team);
+    checker.check_towns();
 
     calculate_reserve();
     calculate_demand();
@@ -1264,17 +1264,17 @@ void type_AI_player::do_resource_trade(int* supply)
         for (int dest = 0; dest < NUM_RESOURCES; ++dest) {
             if (supply[dest] >= 0)
                 continue;
-            double ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
+            double trade_ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
                                          H3_ENUM_DECODE(EGameResource, dest),
                                          efficiency);
-            long traded = static_cast<long>(0.99999 - supply[dest] * ratio);
+            long traded = static_cast<long>(0.99999 - supply[dest] * trade_ratio);
             long limit = static_cast<long>(
-                static_cast<long>(supply[source] / ratio) * ratio);
+                static_cast<long>(supply[source] / trade_ratio) * trade_ratio);
             if (traded > limit)
                 traded = limit;
             supply[source] -= traded;
             player->resources[source] -= traded;
-            long cost = static_cast<long>(traded / ratio);
+            long cost = static_cast<long>(traded / trade_ratio);
             supply[dest] += cost;
             player->resources[dest] += cost;
             if (supply[dest] > 0)
@@ -2652,14 +2652,14 @@ DC_LOC(2718, 53)
 void AI_arrange_army(armyGroup& current_army)
 {
     std::vector<type_creature_value> values;
-    type_creature_value entry;
+    type_creature_value creature_info;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         TCreatureType type = current_army.armies[i];
         if (type != eCreatureNone) {
-            entry.type = type;
-            entry.amount = static_cast<short>(current_army.numTroops[i]);
-            entry.value = akCreatureTypeTraits[type].speed;
-            values.push_back(entry);
+            creature_info.type = type;
+            creature_info.amount = static_cast<short>(current_army.numTroops[i]);
+            creature_info.value = akCreatureTypeTraits[type].speed;
+            values.push_back(creature_info);
             current_army.Dismiss(i);
         }
     }
@@ -2668,10 +2668,10 @@ void AI_arrange_army(armyGroup& current_army)
     int slot = 0;
     for (int shooter = static_cast<int>(values.size()) - 1; shooter >= 0;
          --shooter) {
-        entry = values[shooter];
-        if (akCreatureTypeTraits[entry.type].attributes
+        creature_info = values[shooter];
+        if (akCreatureTypeTraits[creature_info.type].attributes
             & creatureShootingArmy) {
-            current_army.Add(entry.type, entry.amount, slot);
+            current_army.Add(creature_info.type, creature_info.amount, slot);
             slot += 2;
             if (slot >= armyGroup::ARMY_GROUP_SLOT_COUNT)
                 slot = 1;
@@ -2680,12 +2680,12 @@ void AI_arrange_army(armyGroup& current_army)
 
     int freeSlot = 0;
     for (unsigned int walker = 0; walker < values.size(); ++walker) {
-        entry = values[walker];
-        if (!(akCreatureTypeTraits[entry.type].attributes
+        creature_info = values[walker];
+        if (!(akCreatureTypeTraits[creature_info.type].attributes
               & creatureShootingArmy)) {
             while (current_army.armies[freeSlot] != eCreatureNone)
                 ++freeSlot;
-            current_army.Add(entry.type, entry.amount, freeSlot);
+            current_army.Add(creature_info.type, creature_info.amount, freeSlot);
         }
     }
 }
@@ -2814,8 +2814,8 @@ DC_LOC(2778, 32)
 static long split_army(armyGroup& currentArmy, short index, short limit,
                       short openSlots)
 {
-    TCreatureType type = currentArmy.armies[index];
-    int pieces = akCreatureTypeTraits[type].AI_value
+    TCreatureType army_type = currentArmy.armies[index];
+    int pieces = akCreatureTypeTraits[army_type].AI_value
         * currentArmy.numTroops[index] / limit;
     if (pieces > openSlots + 1)
         pieces = openSlots + 1;
@@ -2827,7 +2827,7 @@ static long split_army(armyGroup& currentArmy, short index, short limit,
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (currentArmy.armies[slot] == eCreatureNone) {
             long per = currentArmy.numTroops[index] / remaining;
-            currentArmy.Add(type, per, slot);
+            currentArmy.Add(army_type, per, slot);
             currentArmy.numTroops[index] -= per;
             --remaining;
             if (remaining <= 1)
@@ -3473,7 +3473,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
     long movePoints = current_hero->currMobility;
     long heroDanger;
     type_point point;
-    NewmapCell* targetCell;
+    NewmapCell* map_cell;
     heroDanger = search_array->get_danger_value(
         current_hero->get_location());
     gpAdvManager->advWindow->animate_bottom_view(0);
@@ -3517,12 +3517,12 @@ static long mark_destinations(hero* current_hero, long max_distance,
                 extraCost -= friendly->currMobility;
         }
 
-        targetCell = gpAdvManager->GetCell(point);
+        map_cell = gpAdvManager->GetCell(point);
         gpAdvManager->advWindow->animate_bottom_view(0);
         friendlySearch.SeedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->maxMobility,
-            targetCell->GroundSet == eTerrainWater, const_AI_allied_search,
+            map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
             friendly->maxMobility, 0);
 
         for (int j = static_cast<int>(friendlySearch.get_visited_count());
@@ -3579,13 +3579,13 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
     if (value >= -500000000)
         value += path_cell->danger_value;
 
-    type_point monsterPos;
+    type_point monster;
     if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
         point = destination;
-        if (gpAdvManager->FindAdjacentMonster(point, monsterPos, point)) {
-            if (path_cell->monster != monsterPos
+        if (gpAdvManager->FindAdjacentMonster(point, monster, point)) {
+            if (path_cell->monster != monster
                 && value >= -500000000)
-                value += AI_value_of_event(current_hero, monsterPos,
+                value += AI_value_of_event(current_hero, monster,
                                            destination.move_cost);
         }
     }
@@ -4320,7 +4320,7 @@ static bool consider_hiring(long player_id, hero* candidate)
     }
 
     town* bestTown = NULL;
-    searchArray currentSearchArray;
+    searchArray search_array;
     long bestValue = static_cast<long>(
         static_cast<double>(player.numHeroes)
         * player.ai.resource_value[GOLD] * gHeroGoldCost);
@@ -4341,7 +4341,7 @@ static bool consider_hiring(long player_id, hero* candidate)
             value -= AI_resource_cost(
                 player_id, currentTown->get_build_cost_array(TAVERN_ID));
         }
-        value += value_of_hiring(currentTown, candidate, currentSearchArray);
+        value += value_of_hiring(currentTown, candidate, search_array);
         if (value > bestValue) {
             bestValue = value;
             bestTown = currentTown;

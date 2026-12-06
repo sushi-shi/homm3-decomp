@@ -201,11 +201,11 @@ int combatManager::ViewSpells() const
     // names: the CONTEXT is the literal eContextCombat and `magicTerrain`
     // receives the combat's spell-restriction code.
     {
-        TSpellbookWindow spellbook(*Heroes[currControl],
+        TSpellbookWindow spell_book_window(*Heroes[currControl],
                                    ArmyGroups[1 - currControl],
                                    TSpellbookWindow::eContextCombat,
                                    m_magicTerrain);
-        spellbook.DoModal(false);
+        spell_book_window.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
@@ -691,16 +691,16 @@ bool combatManager::check_landmine(long hex, army* current_army,
                    current_army, deaths);
     RemoveObstacle(cell[hex].obstacleIndex);
 
-    SAMPLE2 sample;
+    SAMPLE2 mine_sample;
 
     if (!IsQuickCombat()) {
-        sample = LoadPlaySample(
+        mine_sample = LoadPlaySample(
             DATA_COMPGEN(0x00688410, landMineSoundName, "landkill.wav"));
         current_army->bShowPowEffect = 1;
     }
     PowEffect(eSpellEffectLandMineExplosion, 1);
     if (!IsQuickCombat())
-        WaitEndSample(sample, -1);
+        WaitEndSample(mine_sample, -1);
 
     if (current_army->numTroops > 0 && is_walking)
         current_army->play_sample(army::WALK_SAMPLE);
@@ -2671,10 +2671,10 @@ void combatManager::mark_area_effect(long target_hex, long radius,
         for (point.y = center.y - radius; point.y <= center.y + radius;
              point.y++) {
             if (get_distance(point, center) <= radius) {
-                long marked = point_to_hex(point);
-                if (ValidHex(marked)
-                    && (include_center || marked != target_hex))
-                    result.push_back(marked);
+                long hex = point_to_hex(point);
+                if (ValidHex(hex)
+                    && (include_center || hex != target_hex))
+                    result.push_back(hex);
             }
         }
     }
@@ -4042,25 +4042,25 @@ DC_LOC(4705, 53)
 void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                                     int iSpellPower, int level)
 {
-    army summoned;
-    summoned.InitClean();
-    summoned.sMonInfo = akCreatureTypeTraits[iMonType];
+    army test_army;
+    test_army.InitClean();
+    test_army.sMonInfo = akCreatureTypeTraits[iMonType];
     int leftColumn = 1;
     int rightColumn = 15;
-    summoned.group = currControl;
-    summoned.index = -1;
-    summoned.facing = 1 - currControl;
+    test_army.group = currControl;
+    test_army.index = -1;
+    test_army.facing = 1 - currControl;
     int hex = -1;
     while (1) {
         int column = leftColumn;
         if (currControl)
             column = rightColumn;
         {
-            TPickANumber picker(0, 10);
+            TPickANumber row_picker(0, 10);
             while (1) {
-                int pick = picker.Pick();
+                int pick = row_picker.Pick();
                 const int candidate = GetHexIndex(column, pick);
-                if (pick >= 0 && summoned.CanFit(candidate, 0, NULL))
+                if (pick >= 0 && test_army.CanFit(candidate, 0, NULL))
                     hex = candidate;
                 if (pick < 0 || hex != -1)
                     break;
@@ -4074,7 +4074,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
             break;
     }
     SummonedElemental[currControl] = iMonType;
-    if (should_lower_door(&summoned, hex)) {
+    if (should_lower_door(&test_army, hex)) {
         DrawFrame(true, false, false, 0, true, false);
         LowerDoor();
     }
@@ -4559,7 +4559,7 @@ float combatManager::SpellCastWorkChance(SpellID spell, int side,
 {
     const hero* const castingHero = Heroes[side];
     hero* targetHero = target->get_controller();
-    TCreatureType creature = target->armyType;
+    TCreatureType target_army_type = target->armyType;
     const TSpellTraits* traits = &akSpellTraits[spell];
 
     if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND && traits->m_level > 1)
@@ -4690,12 +4690,12 @@ float combatManager::SpellCastWorkChance(SpellID spell, int side,
     if (benefit <= 0 && target->is_in_aura())
         return get_spell_work_chance(
         static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-            creature, castingHero,
+            target_army_type, castingHero,
                                      targetHero)
             * 0.8f;
     return get_spell_work_chance(
         static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-        creature, castingHero, targetHero);
+        target_army_type, castingHero, targetHero);
 }
 
 VA(0x005a8640, 0x49)

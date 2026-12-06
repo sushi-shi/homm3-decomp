@@ -295,20 +295,20 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     // The two ids are TCombatWindow's placement commands. 0x7802 equals
     // winmgr.h's DIALOG_RETURN_OK, but nothing here proves this id is that
     // domain. The hotkeys are the SPACE and ENTER scancodes.
-    widget* b = new button(213, 4, 198, 36,
+    widget* new_widget = new button(213, 4, 198, 36,
         TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID, "ICM011.def",
         0, 1, false, 0x39, 2);
-    b->set_help_text(gCombatWindowHelp[9].Rollover,
+    new_widget->set_help_text(gCombatWindowHelp[9].Rollover,
         gCombatWindowHelp[9].RightClick, true);
-    buttons.push_back(b);
+    buttons.push_back(new_widget);
 
-    b = new button(419, 4, 198, 36,
+    new_widget = new button(419, 4, 198, 36,
 
         TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID, "ICM012.def",
         0, 1, false, 0x1c, 2);
-    b->set_help_text(gCombatWindowHelp[10].Rollover,
+    new_widget->set_help_text(gCombatWindowHelp[10].Rollover,
         gCombatWindowHelp[10].RightClick, true);
-    buttons.push_back(b);
+    buttons.push_back(new_widget);
 
     for (widget** it = buttons.begin(); it != buttons.end(); ++it) {
         widget* w = *it;

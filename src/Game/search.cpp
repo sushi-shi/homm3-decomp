@@ -32,7 +32,7 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
     type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
     type_point dest(current_hero->targetX, current_hero->targetY,
                     current_hero->targetZ);
-    pathCell* currentPathCell;
+    pathCell* path_cell;
     bool flying = false;
     int previousCost = 0x30d400;
     result.clear();
@@ -43,32 +43,32 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
             break;
         }
 
-        currentPathCell = get_cell(dest, flying);
-        if (currentPathCell->adjusted_cost > previousCost) {
+        path_cell = get_cell(dest, flying);
+        if (path_cell->adjusted_cost > previousCost) {
             result.clear();
             break;
         }
-        previousCost = currentPathCell->adjusted_cost;
+        previousCost = path_cell->adjusted_cost;
 
-        if (*currentPathCell != dest) {
+        if (*path_cell != dest) {
             result.clear();
             break;
         }
-        if (!currentPathCell->visited) {
-            result.clear();
-            break;
-        }
-
-        if (currentPathCell->cost <= limit)
-            result.push_back(currentPathCell);
-
-        if (currentPathCell->last_point == dest) {
+        if (!path_cell->visited) {
             result.clear();
             break;
         }
 
-        dest = currentPathCell->last_point;
-        flying = !currentPathCell->last_can_stop;
+        if (path_cell->cost <= limit)
+            result.push_back(path_cell);
+
+        if (path_cell->last_point == dest) {
+            result.clear();
+            break;
+        }
+
+        dest = path_cell->last_point;
+        flying = !path_cell->last_can_stop;
     }
 
     return result.size();

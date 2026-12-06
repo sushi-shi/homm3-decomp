@@ -71,7 +71,7 @@ MAC_ADDRESS(0x0c3af4, 0x2c0)
 DC_LOC(103, 41)
 int executive::DoDialog(baseManager* newDialog)
 {
-    executive dialogExec;
+    executive localExec;
     baseManager* savedMgr[20];
     baseManager* savedPrev[20];
     baseManager* savedNext[20];
@@ -87,19 +87,19 @@ int executive::DoDialog(baseManager* newDialog)
     }
     if (AddManager(newDialog, -1))
         ShutDown(GameText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.AddManager(gpMouseManager, -1))
+    if (localExec.AddManager(gpMouseManager, -1))
         ShutDown(GameText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.AddManager(gpWindowManager, -1))
+    if (localExec.AddManager(gpWindowManager, -1))
         ShutDown(GameText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.AddManager(newDialog, -1))
+    if (localExec.AddManager(newDialog, -1))
         ShutDown(GameText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    dialogExec.MainLoop();
+    localExec.MainLoop();
     RemoveManager(newDialog);
     for (i = 0; i < count; i++) {
         savedMgr[i]->prevManager = savedPrev[i];
         savedMgr[i]->nextManager = savedNext[i];
     }
-    return dialogExec.dialogReturn;
+    return localExec.dialogReturn;
 }
 
 VA(0x004b0b20, 0xCB)
@@ -239,7 +239,7 @@ MAC_ADDRESS(0x0c4220, 0x198)
 DC_LOC(340, 84)
 void executive::MainLoop()
 {
-    message msg;
+    message execMessage;
     int done = 0;
     int dispatch;
 
@@ -248,27 +248,27 @@ void executive::MainLoop()
     gpInputManager->Flush();
     while (!done) {
         Process1WindowsMessage();
-        msg = gpInputManager->GetEvent();
+        execMessage = gpInputManager->GetEvent();
         dispatch = 1;
         currentManager = headManager;
         if (!currentManager)
             return;
         while (currentManager && dispatch && !done) {
             if (currentManager->status == baseManager::STATUS_ACTIVE
-                    && (msg.id != MESSAGE_MOUSE_MOVE
+                    && (execMessage.id != MESSAGE_MOUSE_MOVE
                         || currentManager != gpWindowManager)) {
-                switch (currentManager->Main(msg)) {
+                switch (currentManager->Main(execMessage)) {
                     case MESSAGE_DISPATCH_CONSUME:
                         dispatch = 0;
                         break;
                     case MESSAGE_DISPATCH_FORWARD:
-                        if (msg.id & MESSAGE_EXECUTIVE) {
-                            switch (msg.codeX) {
+                        if (execMessage.id & MESSAGE_EXECUTIVE) {
+                            switch (execMessage.codeX) {
                                 case EXECUTIVE_COMMAND_TERMINATE_LOOP:
                                     done = 1;
                                     break;
                                 case EXECUTIVE_COMMAND_RETURN_RESULT:
-                                    dialogReturn = msg.extra;
+                                    dialogReturn = execMessage.extra;
                                     done = 1;
                                     break;
                                 case EXECUTIVE_COMMAND_REMOVE_MANAGER:

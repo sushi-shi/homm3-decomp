@@ -893,10 +893,10 @@ std::string format_string(const char* format, ...)
     // char[512].
     DATA(0x006996cc)
     static char buffer[512];
-    va_list arguments;
-    va_start(arguments, format);
-    vsprintf(buffer, format, arguments);
-    va_end(arguments);
+    va_list marker;
+    va_start(marker, format);
+    vsprintf(buffer, format, marker);
+    va_end(marker);
     return std::string(buffer);
 }
 

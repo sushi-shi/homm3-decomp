@@ -315,7 +315,7 @@ void type_sacrifice_window::create_artifact_widgets(
     artifact_widgets.push_back(backgroundBorder);
 
     type_doll_slot_definition def;
-    iconWidget* currentIconWidget;
+    iconWidget* icon_widget;
     def.m_width = 44;
     def.m_height = 44;
     def.m_image = "artifact.def";
@@ -327,26 +327,26 @@ void type_sacrifice_window::create_artifact_widgets(
         def.m_y = slot_definitions[i][1];
         def.slot = i;
 
-        currentIconWidget = new iconWidget(
+        icon_widget = new iconWidget(
             def.m_x, def.m_y, def.m_width, def.m_height, widget_id++, def.m_image,
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        Widgets.push_back(currentIconWidget);
-        slot_back_widgets.push_back(currentIconWidget);
+        Widgets.push_back(icon_widget);
+        slot_back_widgets.push_back(icon_widget);
 
-        currentIconWidget = new type_doll_slot_widget(def, widget_id++);
-        Widgets.push_back(currentIconWidget);
-        slot_widgets.push_back(currentIconWidget);
-        artifact_widgets.push_back(currentIconWidget);
+        icon_widget = new type_doll_slot_widget(def, widget_id++);
+        Widgets.push_back(icon_widget);
+        slot_widgets.push_back(icon_widget);
+        artifact_widgets.push_back(icon_widget);
     }
 
     def.m_x = 43;
     def.m_y = 352;
     for (i = 0; i < 5; ++i) {
-        currentIconWidget = new type_backpack_slot_widget(def, i, widget_id++);
+        icon_widget = new type_backpack_slot_widget(def, i, widget_id++);
         def.m_x += 44;
-        Widgets.push_back(currentIconWidget);
-        backpack_widgets.push_back(currentIconWidget);
-        artifact_widgets.push_back(currentIconWidget);
+        Widgets.push_back(icon_widget);
+        backpack_widgets.push_back(icon_widget);
+        artifact_widgets.push_back(icon_widget);
     }
 
     left_backpack_button = new type_func_button(
@@ -369,7 +369,7 @@ void type_sacrifice_window::create_artifact_widgets(
     // function-scope local in DC's CodeView.
     type_artifact_offering artifact_offering;
     artifact_offering.type = eArtifactNone;
-    textWidget* currentTextWidget;
+    textWidget* text_widget;
     long j;
     for (j = 0; j < 5; ++j) {
         long itemX = row_start[j][0];
@@ -377,20 +377,20 @@ void type_sacrifice_window::create_artifact_widgets(
         long textX = itemX - 2;
         long textY = itemY + 47;
         for (count = row_size[j]; count > 0; --count) {
-            currentTextWidget = new textWidget(
+            text_widget = new textWidget(
                 textX, textY, 48, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
                 font::CENTER_JUSTIFIED, 0, 8);
-            Widgets.push_back(currentTextWidget);
-            artifact_widgets.push_back(currentTextWidget);
-            artifact_value_widgets.push_back(currentTextWidget);
+            Widgets.push_back(text_widget);
+            artifact_widgets.push_back(text_widget);
+            artifact_value_widgets.push_back(text_widget);
 
-            currentIconWidget = new type_artifact_offering_widget(
+            icon_widget = new type_artifact_offering_widget(
                 itemX, itemY, 44, 44, itemCount++,
                 widget_id++, "artifact.def");
-            Widgets.push_back(currentIconWidget);
-            artifact_widgets.push_back(currentIconWidget);
-            artifact_offering_widgets.push_back(currentIconWidget);
+            Widgets.push_back(icon_widget);
+            artifact_widgets.push_back(icon_widget);
+            artifact_offering_widgets.push_back(icon_widget);
             artifact_offerings.push_back(artifact_offering);
 
             textX += 54;
@@ -441,21 +441,21 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(creatures_button);
     artifact_widgets.push_back(creatures_button);
 
-    currentTextWidget = new textWidget(
+    text_widget = new textWidget(
         317, 23, 256, 18,
         (*GameText)[GENERAL_TEXT_SACRIFICE_ARTIFACTS_TITLE],
         "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(currentTextWidget);
-    artifact_widgets.push_back(currentTextWidget);
+    Widgets.push_back(text_widget);
+    artifact_widgets.push_back(text_widget);
 
-    currentTextWidget = new textWidget(
+    text_widget = new textWidget(
         159, 415, 283, 18,
         (*GameText)[GENERAL_TEXT_SACRIFICE_ARTIFACTS_INSTRUCTIONS],
         "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(currentTextWidget);
-    artifact_widgets.push_back(currentTextWidget);
+    Widgets.push_back(text_widget);
+    artifact_widgets.push_back(text_widget);
 }
 
 VA(0x005610f0, 0xE73)
@@ -1503,8 +1503,8 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
     if (creature_offerings[slot].m_amount == new_amount)
         return;
 
-    TCreatureType creatureType = current_hero->heroArmy.armies[slot];
-    long value = sacrifice_value(creatureType);
+    TCreatureType type = current_hero->heroArmy.armies[slot];
+    long value = sacrifice_value(type);
     long oldExperience = static_cast<long>(
         (value * creature_offerings[slot].m_amount)
         * current_hero->GetExperienceBonusFactor());
@@ -2043,13 +2043,13 @@ DC_LOC(2216, 51)
 void type_skeleton_window::creature_click(
     long side, long slot, unsigned char right_click)
 {
-    TCreatureType creatureType = armies[side]->armies[slot];
+    TCreatureType type = armies[side]->armies[slot];
 
     if (right_click
         || (slot == selected_index && side == selected_group)) {
-        if (creatureType != eCreatureNone) {
+        if (type != eCreatureNone) {
             TViewArmyWindow viewArmyWindow(
-                creatureType, 0x77, 0x20,
+                type, 0x77, 0x20,
                 static_cast<unsigned char>(!right_click));
             viewArmyWindow.CenterWindow(-1, -1);
             if (right_click)
@@ -2064,10 +2064,10 @@ void type_skeleton_window::creature_click(
         select_border[side][slot]->Draw();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     } else {
-        if (creatureType
+        if (type
             == armies[selected_group]->armies[selected_index]) {
             armies[side]->Add(
-                creatureType,
+                type,
                 armies[selected_group]->numTroops[selected_index], slot);
             armies[selected_group]->Dismiss(selected_index);
         } else {
@@ -2076,7 +2076,7 @@ void type_skeleton_window::creature_click(
                 armies[selected_group]->armies[selected_index];
             armies[side]->numTroops[slot] =
                 armies[selected_group]->numTroops[selected_index];
-            armies[selected_group]->armies[selected_index] = creatureType;
+            armies[selected_group]->armies[selected_index] = type;
             armies[selected_group]->numTroops[selected_index] = troops;
         }
         select_border[selected_group][selected_index]->set_visible(false);

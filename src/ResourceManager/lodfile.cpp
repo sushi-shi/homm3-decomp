@@ -423,17 +423,17 @@ int LODFile::read(void* dest, int numBytes)
     if (dataItemIndex == -1)
         return -1;
 
-    LODEntry entry = subindex[dataItemIndex];
-    bool compressed = entry.csize != 0;
+    LODEntry indexEntry = subindex[dataItemIndex];
+    bool compressed = indexEntry.csize != 0;
     if (compressed) {
         if (dataBuffer == NULL) {
-            dataBuffer = new unsigned char[entry.size];
-            dataBufferSize = entry.size;
+            dataBuffer = new unsigned char[indexEntry.size];
+            dataBufferSize = indexEntry.size;
             dataPos = 0;
-            unsigned char* packed = new unsigned char[entry.csize];
-            fread(packed, 1, entry.csize, fileptr);
-            unsigned long destLen = dataBufferSize;
-            uncompress(dataBuffer, &destLen, packed, entry.csize);
+            unsigned char* packed = new unsigned char[indexEntry.csize];
+            fread(packed, 1, indexEntry.csize, fileptr);
+            unsigned long bytesRead = dataBufferSize;
+            uncompress(dataBuffer, &bytesRead, packed, indexEntry.csize);
             delete[] packed;
         }
         memcpy(dest, dataBuffer + dataPos, numBytes);
