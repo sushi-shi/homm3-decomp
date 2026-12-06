@@ -128,8 +128,8 @@ src/*/GameMapHeader.cpp	bound	0xff	*	the stream's one-byte none marker (0xff) of
 src/*/GameMapHeader.cpp	template	8	*	the RoE map format's eight town types (bitset<8>): TOWN_TYPE_ROE_COUNT is a game town.h name the editor sources do not see
 include/Editor/rmg.h	dimension	232	*[[]232];*	one entry per adventure object type (ADVENTURE_OBJECT_TRAIT_COUNT names the value, but objnames.h is not visible where every rmg.h includer parses these members: the name does not compile)
 include/Editor/rmg.h	dimension	*	*	a retail template or generator layout extent (template columns, player slots, monster factions, treasure bands, corners, overlap priorities); the RMG records survive only in Complete, without native count names
-src/rmg*.cpp	dimension	*	static const *	a generator data table's length: its initializer fixes it
-src/rmg*.cpp	dimension	*	static *	a generator data table's length: its initializer fixes it
+src/Editor/rmg*.cpp	dimension	*	static const *	a generator data table's length: its initializer fixes it
+src/Editor/rmg*.cpp	dimension	*	static *	a generator data table's length: its initializer fixes it
 src/Editor/rmg.cpp	dimension	7	int g_rmgCreatureValueByLevel[[]7]*	one value per creature level (seven levels)
 src/Editor/rmg.cpp	dimension	10	*	ten monster factions or object subtypes per type (generator layout)
 src/Editor/rmg.cpp	dimension	*	TRmgPoint offsets[[]5]*	a local offset table (five points)
@@ -287,7 +287,7 @@ src/Game/command.cpp	bound	51	*iFidgetFrequency > 51*	the fidget-frequency floor
 src/Editor/Hero.cpp	bound	*	*version [<>=]*	a map-file format version number (the map format has no named versions)
 src/Editor/Hero.cpp	bound	0x*	*portrait == 0x*	the two portraits older map formats number 0x80 and 0x81 (0x92 and 0x9c in later editions)
 src/Editor/Hero.cpp	bound	0xff	*heroID != 0xff ?*	the byte the map format writes for "no hero" (eHeroNone as an unsigned byte)
-src/Editor/Hero.cpp	template	3	std::bitset<3> gameVersions(0);	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
+src/Editor/Hero.cpp	template	3	std::bitset<3> gameVersions*	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
 src/Game/campaignbrief.cpp	bound	3	*i < 3*	the three starting-bonus choices of a campaign briefing (m_startBonusBorders[3])
 src/Game/campaignbrief.cpp	bound	5	*i < 5*	the five difficulty buttons of the campaign briefing (m_difficultyButtons[5], one per difficulty)
 src/Game/campaignbrief.cpp	bound	4	*difficulty < 4 &&*	the hardest difficulty's index (five difficulties); the game has no named difficulty count
