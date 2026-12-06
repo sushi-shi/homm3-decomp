@@ -340,6 +340,35 @@ the value falls back to the rotation and the two forms can emit the same
 code. The reverse residual also exists: a candidate accessor where retail
 reads the field directly leaves the candidate one step *behind*.
 
+**Second measured case (2026-12-06).** `TViewArmyWindow`'s battle
+constructor (0x5f3360) passes the luck to its description from a local read
+just before the call (`int currentLuck = getLuck();`) and limits the member
+directly inside `create_luck_widget`: 99.02 -> 100%. The getter written as
+the argument gave retail's registers at the call but was one more top-level
+site, and `reserve`'s `_Ucopy` (cost 60) stopped expanding at
+(2408 - 169) / 22 = 101 less `capacity`'s 42. Dreamcast's line table
+points at such a local: a row of its own that reads the member between the
+previous statement and the call (line 102 there, against lines 100 and
+107).
+
+### 3a-2. A local that one statement takes the address of stays in memory (2026-12-06)
+
+**Symptom.** Retail stores a pointer local to its frame home and reloads it
+before each use, where the candidate keeps it in a callee-saved register and
+spills other values instead. Classic Mac shows the same local stored and
+reloaded at every use; CodeWarrior does that only for an address-taken local.
+
+**Cause.** One function-scope variable serves two places, and one of them
+takes its address: `CampaignHeaderStruct::load` (0x488880) appends each new
+record with `push_back(scenario)` (a `const T&` parameter) and reuses the
+same pointer in the later map loop. A block-scoped pointer per loop is two
+variables, and the second is promoted to a register.
+
+**What to do.** Look for the statement that binds the local's address (an
+append, an output or reference parameter of an inline helper) and declare
+one variable for both uses. In `load` this made both loops instruction for
+instruction retail's (88.80 -> 93.87%; the rest is inline budget).
+
 ### 3b. Global assignment uses register costs (2026-09-07)
 
 Before the local walk, `0x245c3` assigns a register to each selected live-range

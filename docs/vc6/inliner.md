@@ -100,6 +100,16 @@ Matcher guidance:
   or abandoning the ordinary private methods. See the joint controls in
   [the union/pragma audit](../reconstruction/union-pragma-audit.md#shared-combat-helpers-and-drawing-callers).
 
+* A cast between same-width types is a tuple of the caller. After
+  `VictoryConditionStruct::playerWinner` became `char`, three
+  `static_cast<signed char>` stores cost `CheckForArtifactWin` (0x5f1610)
+  one conversion tuple each: cb 918 against 915, which left 64 instead of
+  58 at `bitset::_Xran` and exchanged its two nested decisions (the string
+  constructor, cost 61, expanded; `out_of_range`'s, cost 58, called;
+  97.01%). When an unchanged function loses an inline decision after a
+  member retype, check its casts against the member's new type before
+  anything else.
+
 ## 1. Where the inliner lives (and why the atlas pointed one region over)
 
 The C2 atlas anchors `inline.c` at `0x94521` (span `0x93c23`–`0x95e9f`).
