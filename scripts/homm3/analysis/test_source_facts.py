@@ -293,6 +293,150 @@ Window::Window(int a, int b) {
             self.assertEqual({row["subject"] for row in result["findings"]}, {"std::min", "std::max"})
             self.assertTrue(all(row["kind"] == "helper" for row in result["findings"]))
 
+    OVERLOAD_PREFIX = '''template<class T> const T& cppMax(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> const T& cppMin(const T& a, const T& b) { return b < a ? b : a; }
+inline int max(int a, int b) { return cppMax(a, b); }
+inline int min(int a, int b) { return cppMin(a, b); }
+namespace std {
+template<class T> const T& max(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> const T& min(const T& a, const T& b) { return b < a ? b : a; }
+}
+using namespace std;
+extern int MAP_WIDTH;
+struct Window { Window(short x); };
+Window::Window(short x) {
+'''
+
+    @staticmethod
+    def dc_call(name, signature, line, registers=None, site=0):
+        row = {"name": name, "file": "unit.cpp", "line": line, "site": site,
+               "signature": facts.parse_signature(signature)}
+        row["signature"]["source"] = "decorated"
+        if registers is not None:
+            row["registers"] = registers
+        return row
+
+    def test_overloads_compare_the_resolved_callee_not_its_name(self):
+        # DC calls the int wrappers (?max@@YAHHH@Z, ?min@@YAHHH@Z).
+        expected = {"calls": [self.dc_call("max", "int __cdecl max(int, int)", 13, site=2),
+                              self.dc_call("min", "int __cdecl min(int, int)", 14, site=4),
+                              self.dc_call("_cpp_max", "int const & __cdecl _cpp_max(int const &, int const &)",
+                                           15, site=6)]}
+        wrong = ("int a = max(0L, static_cast<long>(x) - 1);\n"
+                 "int b = min(static_cast<long>(x) + 2, 9L);\n"
+                 "long c = cppMax<long>(x, 1L);\n}")
+        result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + wrong))
+        found = {row["subject"]: row for row in result["findings"] if row["kind"] == "helper-overload"}
+        self.assertEqual(set(found), {"max", "min", "_cpp_max"})
+        self.assertEqual(found["max"]["dreamcast"], "int (int, int)")
+        self.assertEqual(found["max"]["candidate"], "const long & (const long &, const long &)")
+        self.assertIn("parameter 1: qualifiers/reference/pointer/base-type", found["max"]["aspects"])
+        self.assertEqual(found["_cpp_max"]["candidate_lines"], [15])
+        right = ("int a = max(0, x - 1);\nint b = min(9, x + 2);\nint c = cppMax<int>(x, 1);\n}")
+        result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + right))
+        self.assertFalse(result["findings"])
+        self.assertEqual(result["checked"]["helper call overloads"], 3)
+
+    def test_a_selector_family_member_is_compared_with_dreamcasts_wrapper(self):
+        # DC 5654 calls the int `max` wrapper; `cppMax(value, 0L)` is cppMax<long>.
+        expected = {"calls": [self.dc_call("max", "int __cdecl max(int, int)", 13,
+                                           {5: {"kind": "immediate", "value": 0}})]}
+        source = "long value = x;\nvalue = cppMax(value, 0L);\n}"
+        found = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + source))["findings"]
+        overloads = [row for row in found if row["kind"] == "helper-overload"]
+        self.assertEqual(len(overloads), 1)
+        self.assertEqual(overloads[0]["candidate"], "const long & (const long &, const long &)")
+        source = "long value = x;\nvalue = max(value, 0);\n}"
+        found = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + source))["findings"]
+        self.assertFalse([row for row in found if row["kind"] == "helper-overload"])
+
+    def test_a_lone_declaration_difference_is_a_callee_signature_finding(self):
+        dc = [{"name": "hero::HasArtifact", "line": 1,
+               "signature": {"return": "int", "parameters": ["int"], "variadic": False,
+                             "member": True, "source": "decorated", "overloaded": False}}]
+        call = {"name": "hero::HasArtifact", "line": 7, "member": True, "result": "unsigned char",
+                "template": False, "callee_type": "unsigned char (int)",
+                "arguments": [{"type": "int", "constant": None}]}
+        found, checked = {}, facts.Counter()
+        facts._compare_overloads("helper-overload", dc, [call], found, checked)
+        self.assertEqual([key[0] for key in found], ["callee-signature"])
+        # The same difference against a name DC overloads is an overload choice.
+        dc[0]["signature"]["overloaded"] = True
+        found.clear()
+        facts._compare_overloads("helper-overload", dc, [call], found, checked)
+        self.assertEqual([key[0] for key in found], ["helper-overload"])
+
+    def test_codeview_unsigned_char_reads_as_lowered_bool(self):
+        signature = {"return": "void", "parameters": ["unsigned char"], "variadic": False,
+                     "member": False, "source": "codeview"}
+        call = {"member": False, "result": "void", "arguments": [{"type": "bool", "constant": None}]}
+        self.assertEqual(facts._signature_differences(signature, call), [])
+        self.assertEqual(facts._signature_differences({**signature, "source": "decorated"}, call),
+                         ["parameter 1: base-type"])
+        # A by-value top-level const is not part of the converted argument.
+        signature = {**signature, "parameters": ["int * const"], "source": "decorated"}
+        call["arguments"] = [{"type": "int *", "constant": None}]
+        self.assertEqual(facts._signature_differences(signature, call), [])
+        # A different parameter count is the callee's declaration, unchecked.
+        call["arguments"] *= 2
+        self.assertIsNone(facts._signature_differences(signature, call))
+
+    def test_argument_order_follows_dreamcast_constant_registers(self):
+        global_width = {"kind": "global", "symbol": "?MAP_WIDTH@@3HA", "name": "MAP_WIDTH"}
+        expected = {"calls": [self.dc_call("min", "int __cdecl min(int, int)", 13, {4: global_width}),
+                              self.dc_call("max", "int __cdecl max(int, int)", 14,
+                                           {4: {"kind": "immediate", "value": 0}})]}
+        swapped = "int a = min(x + 2, MAP_WIDTH);\nint b = max(x - 1, 0);\n}"
+        result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + swapped))
+        found = {row["subject"]: row for row in result["findings"]}
+        self.assertEqual(set(found), {"min", "max"})
+        self.assertEqual(found["min"]["kind"], "argument-order")
+        self.assertEqual(found["min"]["dreamcast"], ["MAP_WIDTH", "?"])
+        self.assertEqual(found["min"]["candidate"], ["?", "MAP_WIDTH"])
+        self.assertEqual(found["max"]["dreamcast"], ["0", "?"])
+        native = "int a = min(MAP_WIDTH, x + 2);\nint b = max(0, x - 1);\n}"
+        result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + native))
+        self.assertFalse(result["findings"])
+        self.assertEqual(result["checked"]["argument registers"], 2)
+        # An unprovable register, or two constants, never claims a swap.
+        expected["calls"][1]["registers"] = {}
+        both = "int a = min(MAP_WIDTH, x + 2);\nint b = max(x - 1, 0);\n}"
+        self.assertFalse(facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + both))["findings"])
+
+    def test_casts_to_the_native_variable_type_report_the_declaration(self):
+        expected = {"parameters": [{"name": "x", "type": "short"}],
+                    "locals": [{"name": "damage", "type": "int"}, {"name": "limit", "type": "long"}]}
+        wrong = "long damage = x; long limit = 2;\nint a = min(static_cast<int>(damage), 5);\n" \
+                "int b = min(static_cast<int>(damage), 6) + static_cast<int>(limit);\n}"
+        result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + wrong))
+        found = [row for row in result["findings"] if row["kind"] == "cast-declaration"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["subject"], "variable damage")
+        self.assertEqual(found[0]["dreamcast"], "int")
+        self.assertEqual(found[0]["candidate"], {"declared": "long", "cast": "int"})
+        self.assertEqual(found[0]["candidate_lines"], [14, 15])
+        native = "int damage = x;\nint a = min(damage, 5);\n}"
+        result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + native))
+        self.assertFalse([row for row in result["findings"] if row["kind"] == "cast-declaration"])
+
+    def test_signatures_parse_undname_and_codeview_renderings(self):
+        self.assertEqual(facts.parse_signature("int __cdecl max(int, int)"),
+                         {"return": "int", "parameters": ["int", "int"], "variadic": False, "member": False})
+        self.assertEqual(facts.parse_signature("public: static int __cdecl Timer::Get(void)"),
+                         {"return": "int", "parameters": [], "variadic": False, "member": False})
+        self.assertEqual(facts.parse_signature(
+            "public: struct HeroDestination & __cdecl std::vector<struct HeroDestination, "
+            "class std::allocator<struct HeroDestination>>::operator[](unsigned int)")["parameters"],
+            ["unsigned int"])
+        self.assertEqual(facts.parse_signature("public: bool __cdecl S::operator()(int, char const *) const"),
+                         {"return": "bool", "parameters": ["int", "char const *"], "variadic": False,
+                          "member": True})
+        self.assertEqual(facts.parse_signature("void __cdecl f(char const *, ...)")["variadic"], True)
+        self.assertEqual(facts.parse_signature("public: __cdecl hero::hero(void)")["return"], None)
+        self.assertEqual(facts.parse_signature("const int &__shcall (const int &, const int &)"),
+                         {"return": "const int &", "parameters": ["const int &", "const int &"],
+                          "variadic": False, "member": False})
+
     def test_automatic_objects_supply_destructor_boundaries_but_heap_pointers_do_not(self):
         prefix = '''struct Guard { Guard(); ~Guard(); };
 struct Window { Window(); };

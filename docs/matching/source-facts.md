@@ -277,6 +277,32 @@ The review checks:
   A source-order finding is keyed on its subject and Dreamcast lines, not on
   our line numbers, so a reviewed suppression survives edits above it.
 
+- The overload each correlated call resolves to. Dreamcast's callee
+  signature comes from its public decoration (`?max@@YAHHH@Z` is int
+  `max(int, int)`; `J` long, `F` short, `_N` bool), else from its CodeView
+  procedure type, whose byte Boolean reads as unsigned char. Ours comes from
+  the call's converted arguments in the Clang AST (a glvalue binds a
+  reference parameter) and the call's own type. Calls Dreamcast expanded
+  leave no record and are not compared; a different parameter count is the
+  callee's own declaration, reviewed with it. A difference where an overload
+  choice exists (a template such as `cppMax<long>` against DC's int
+  `_cpp_max`, or a name DC emits several bodies for) is `helper-overload`;
+  a lone callee whose declared types differ from DC's decoration is
+  `callee-signature`; `std::` callees are `library-overload`, where the
+  ports' library implementations are expected to differ.
+- Constant argument positions (`argument-order`). SH4 passes the first four
+  integer arguments in r4..r7 (r5..r7 after `this`). Where the call's basic
+  block proves a register's value (an immediate, a pool constant or symbol,
+  or a load through a symbol address, including one hoisted into a
+  callee-saved register) and our calls of that helper pass the same
+  constant only in another position, with a variable expression in DC's
+  position, the order differs: `min(x + 2, MAP_WIDTH)` where DC loads
+  MAP_WIDTH into r4. Calls named only through a hoisted register join this
+  and the overload check, not the helper-boundary or source-order checks.
+- Casts of a local or parameter to the type Dreamcast records for that same
+  variable while the authored declaration differs (`cast-declaration`): the
+  cast compensates for the declaration.
+
 Helper names are correlated as written: an unqualified static member call
 belongs to the enclosing class (or the qualifier written before Clang's
 range), a bare call from inside the callee's own namespace or class drops

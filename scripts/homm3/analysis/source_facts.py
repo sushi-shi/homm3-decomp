@@ -360,6 +360,92 @@ def _call_name(node: dict, source: str, scope: str | None = None) -> str | None:
     return None
 
 
+_TRANSPARENT = frozenset({"ImplicitCastExpr", "ParenExpr", "CStyleCastExpr",
+                          "CXXStaticCastExpr", "CXXFunctionalCastExpr",
+                          "MaterializeTemporaryExpr", "ConstantExpr",
+                          "ExprWithCleanups", "CXXBindTemporaryExpr"})
+
+
+def _argument_type(node: dict) -> str:
+    """The parameter type an argument initializes: a glvalue binds a reference."""
+    category = node.get("valueCategory")
+    suffix = " &" if category == "lvalue" else " &&" if category == "xvalue" else ""
+    return _type(node) + suffix
+
+
+def _constant(node: dict, locals_by_id: dict) -> dict | None:
+    """A literal or global argument value; None for a variable expression.
+
+    Literals and globals are comparable with Dreamcast's argument registers.
+    Other constant expressions (enumerators, sizeof, folded arithmetic) are
+    opaque: constant, but with no value to compare.
+    """
+    while node.get("kind") in _TRANSPARENT and len(node.get("inner", [])) == 1:
+        node = node["inner"][0]
+    kind = node.get("kind")
+    if kind in ("IntegerLiteral", "CharacterLiteral"):
+        return {"kind": "immediate", "value": int(node.get("value", 0))}
+    if kind == "CXXBoolLiteralExpr":
+        return {"kind": "immediate", "value": int(bool(node.get("value")))}
+    if kind in ("CXXNullPtrLiteralExpr", "GNUNullExpr"):
+        return {"kind": "immediate", "value": 0}
+    if kind == "UnaryOperator" and node.get("opcode") == "-":
+        inner = _constant(node["inner"][0], locals_by_id)
+        if inner and inner["kind"] == "immediate":
+            return {"kind": "immediate", "value": -inner["value"]}
+        return inner and {"kind": "opaque"}
+    if kind == "DeclRefExpr":
+        declaration = node.get("referencedDecl", {})
+        if declaration.get("kind") == "VarDecl" and declaration.get("id") not in locals_by_id:
+            return {"kind": "global", "name": declaration.get("name", "")}
+        if declaration.get("kind") in ("EnumConstantDecl", "NonTypeTemplateParmDecl"):
+            return {"kind": "opaque"}
+        return None
+    if kind == "UnaryOperator" and node.get("opcode") == "&":
+        inner = _constant(node["inner"][0], locals_by_id)
+        if inner and inner["kind"] == "global":
+            return {"kind": "address", "name": inner["name"]}
+        return None
+    if kind in ("UnaryExprOrTypeTraitExpr", "StringLiteral", "FloatingLiteral"):
+        return {"kind": "opaque"}
+    if kind in ("BinaryOperator", "UnaryOperator", "ConditionalOperator") and node.get("inner"):
+        parts = [_constant(child, locals_by_id) for child in node["inner"]]
+        return {"kind": "opaque"} if all(part is not None for part in parts) else None
+    return None
+
+
+def _call_signature(node: dict, locals_by_id: dict) -> dict:
+    """The overload a call resolves to, read from its converted arguments.
+
+    Clang converts each argument to its parameter's type, so the outermost
+    argument node carries that type (desugared); a glvalue argument binds a
+    reference parameter. The implicit object argument is excluded.
+    """
+    kind = node.get("kind")
+    inner = node.get("inner", [])
+    member = kind in ("CXXMemberCallExpr", "CXXConstructExpr", "CXXTemporaryObjectExpr")
+    if kind in ("CXXConstructExpr", "CXXTemporaryObjectExpr"):
+        arguments = inner
+    elif kind == "CXXOperatorCallExpr" and inner \
+            and _unwrap(inner[0]).get("referencedDecl", {}).get("kind") == "CXXMethodDecl":
+        member, arguments = True, inner[2:]
+    else:
+        arguments = inner[1:]
+    result = None
+    if kind not in ("CXXConstructExpr", "CXXTemporaryObjectExpr"):
+        result = _argument_type(node)
+    callee = _unwrap(inner[0]).get("referencedDecl", {}) if inner and not member else {}
+    if kind == "CXXOperatorCallExpr" and inner:
+        callee = _unwrap(inner[0]).get("referencedDecl", {})
+    head = _unwrap(inner[0]) if inner else {}
+    template = head.get("foundReferencedDecl", {}).get("kind") == "FunctionTemplateDecl"
+    return {"member": member, "result": result, "template": template,
+            "callee_type": callee.get("type", {}).get("qualType"),
+            "arguments": [{"type": _argument_type(argument),
+                           "constant": _constant(argument, locals_by_id)}
+                          for argument in arguments]}
+
+
 def semantic_name_key(name: str) -> str:
     """Fold the documented scope/Hungarian convention, not arbitrary renames.
 
@@ -410,7 +496,7 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
         "name": root.get("name"), "mangled": mangled,
         "path": str(path), "line": _line(source, _loc(root).get("offset", 0)),
         "function_type": function_type, "parameters": [], "locals": [],
-        "calls": [], "automatic_objects": [], "gaps": [],
+        "calls": [], "automatic_objects": [], "casts": [], "gaps": [],
     }
     if signature:
         if root["kind"] not in ("CXXConstructorDecl", "CXXDestructorDecl"):
@@ -506,6 +592,17 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
                 result["temporaries"].append(temporaries[(offset, typ.base)])
             if typ and (offset, typ.base) in temporaries and kind == "CXXBindTemporaryExpr":
                 temporaries[(offset, typ.base)]["destructor"] = True
+        if kind in ("CXXStaticCastExpr", "CStyleCastExpr", "CXXFunctionalCastExpr") \
+                and node.get("inner") and offset is not None:
+            operand = _unwrap(node["inner"][0])
+            declaration = operand.get("referencedDecl", {})
+            if operand.get("kind") == "DeclRefExpr" \
+                    and declaration.get("kind") in ("VarDecl", "ParmVarDecl"):
+                result["casts"].append({"variable": declaration.get("name", ""),
+                    "local": declaration.get("id") in locals_by_id
+                    or declaration.get("kind") == "ParmVarDecl",
+                    "target": _type(node), "declared": _type(operand),
+                    "line": _line(source, offset)})
         if kind == "CXXDeleteExpr" and node.get("inner") and offset is not None:
             # A delete-expression names the deleting destructor Dreamcast
             # calls; Clang has no CallExpr for it.
@@ -525,7 +622,8 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
             name = _call_name(node, source, scope)
             if name and offset is not None:
                 call = {"name": name, "offset": offset,
-                        "line": _line(source, offset), "statement": statement}
+                        "line": _line(source, offset), "statement": statement,
+                        **_call_signature(node, locals_by_id)}
                 if kind == "CXXConstructExpr":
                     arguments = node.get("inner", [])
                     own = type_facts(_type(node))
@@ -921,6 +1019,36 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
         else:
             compare_type(row, matches[0], "local")
             spelling(row, matches[0], "local")
+    # A cast of a local or parameter to the type Dreamcast records for that
+    # very variable compensates for the authored declaration's type.
+    grouped: dict[tuple, dict] = {}
+    dc_variables = defaultdict(list)
+    for row in [*dc_params, *expected.get("locals", [])]:
+        if row.get("name"):
+            dc_variables[name_key(row["name"])].append(row)
+            dc_variables["~" + semantic_name_key(row["name"])].append(row)
+    authored = defaultdict(list)
+    for row in [*cpp_params, *candidate.get("locals", [])]:
+        for name in row.get("aliases") or [row["name"]]:
+            authored[name_key(name)].append(row)
+    for cast in candidate.get("casts", []):
+        if not cast.get("local"):
+            continue
+        rows = authored.get(name_key(cast["variable"]), [])
+        aliases_of = rows[0].get("aliases") if len(rows) == 1 else None
+        names = aliases_of or [cast["variable"]]
+        matches = [row for name in names for row in dc_variables.get(name_key(name), [])] \
+            or [row for name in names for row in dc_variables.get("~" + semantic_name_key(name), [])]
+        if len(matches) != 1:
+            continue
+        native = matches[0]["type"]
+        checked["variable casts"] += 1
+        differences = type_differences(native, cast["declared"], aliases=aliases)[0]
+        same_as_cast = not type_differences(native, cast["target"], aliases=aliases)[0]
+        if differences and same_as_cast:
+            key = ("cast-declaration", "variable " + cast["variable"], native,
+                   json.dumps({"declared": cast["declared"], "cast": cast["target"]}, sort_keys=True))
+            grouped.setdefault(key, {"candidate_lines": []})["candidate_lines"].append(cast["line"])
     # Source call order is checked only for unique named anchors on distinct
     # source lines/statements. Do not compare argument evaluation order,
     # repeated loop calls, or SH4 scheduling/address order.
@@ -934,15 +1062,37 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
     dc_calls = defaultdict(list)
     for row in expected.get("calls", []):
         dc_calls[helper_key(row["name"])].append(row)
+    # Hoisted-register callees inform overloads and argument registers only.
+    register_calls = defaultdict(list)
+    for row in expected.get("register_calls", []):
+        register_calls[helper_key(row["name"])].append(row)
     cpp_calls = defaultdict(list)
     for row in candidate.get("calls", []):
         cpp_calls[helper_key(row["name"])].append(row)
     anchors = []
+    overloads = grouped
+    for key in sorted(set(dc_calls) | set(register_calls)):
+        rows = dc_calls.get(key, []) + register_calls.get(key, [])
+        library = key.startswith("std::") and key not in ("std::min", "std::max")
+        resolved = cpp_calls.get(key, [])
+        if not resolved and "::" in key and key.rsplit("::", 1)[0] == enclosing:
+            resolved = cpp_calls.get(key.rsplit("::", 1)[1], [])
+        if not resolved and key in _SELECTOR_FAMILIES:
+            # DC's int `max` wrapper written as `cppMax<long>` (or the
+            # reverse) is an overload choice within one selector family.
+            resolved = [row for other in _SELECTOR_FAMILIES[key] for row in cpp_calls.get(other, [])]
+        if resolved:
+            # Port-specific library overloads stay a kind of their own. A
+            # reserved DC spelling (`_cpp_max`) still names its overload.
+            _compare_overloads("library-overload" if library else "helper-overload",
+                               rows, resolved, overloads, checked, aliases)
+            if not library:
+                _compare_argument_order(rows, resolved, overloads, checked)
     for key, rows in dc_calls.items():
+        library = key.startswith("std::") and key not in ("std::min", "std::max")
         # The two public selectors have unambiguous source names. Other STL
         # groups still need correlation of port-specific implementation types.
-        if (key.startswith("std::") and key not in ("std::min", "std::max")) \
-                or rows[0]["name"].startswith(("_", "?", "<")):
+        if library or rows[0]["name"].startswith(("_", "?", "<")):
             continue
         checked["named helper groups"] += 1
         actual = cpp_calls.get(key, [])
@@ -976,7 +1126,376 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
                 finding("source-order", left_dc["name"] + " / " + right_dc["name"],
                         [left_dc["line"], right_dc["line"]], [left_cpp["line"], right_cpp["line"]],
                         identity_cpp="reversed")
+    for (kind, subject, dc, cpp), where in overloads.items():
+        if kind in ("argument-order", "cast-declaration"):
+            cpp = json.loads(cpp)
+        if kind == "argument-order":
+            dc = json.loads(dc)
+        finding(kind, subject, dc, cpp, **where)
     return {"findings": findings, "coverage_gaps": sorted(set(gaps)), "checked": dict(checked)}
+
+
+_SELECTOR_FAMILIES = {key: tuple(other for other in family if other != key)
+                      for family in (("max", "cppmax", "std::max"), ("min", "cppmin", "std::min"))
+                      for key in family}
+
+
+def _parameter_differences(expected: str, actual: str, *, codeview: bool,
+                           aliases=None) -> list[str] | None:
+    """cv/ref/base differences between one DC parameter and a converted
+    argument. A by-value parameter's top-level qualifier is not part of the
+    argument's type; CodeView's lowered bool reads as unsigned char."""
+    left, right = type_facts(expected), type_facts(actual)
+    if left is None or right is None:
+        return None
+    aliases = {name_key(k): name_key(v) for k, v in (aliases or {}).items()}
+    left_cv, right_cv = list(left.qualifiers), list(right.qualifiers)
+    if not left.indirections or left.indirections[-1] == "*":
+        left_cv[-1] = ()
+    if not right.indirections or right.indirections[-1] == "*":
+        right_cv[-1] = ()
+    differences = []
+    if left_cv != right_cv:
+        differences.append("qualifiers")
+    if left.indirections != right.indirections:
+        differences.append("reference/pointer")
+    bases = {_base_type_key(left.base, aliases), _base_type_key(right.base, aliases)}
+    if len(bases) > 1 and not (codeview and bases == {"unsignedchar", "bool"}):
+        differences.append("base-type")
+    if left.arrays != right.arrays:
+        differences.append("array-extent")
+    return differences
+
+
+def _render_signature(result: str | None, parameters: list[str], variadic: bool = False) -> str:
+    listed = ", ".join([*parameters, *(["..."] if variadic else [])])
+    return f"{result + ' ' if result else ''}({listed})"
+
+
+def _signature_differences(signature: dict, call: dict, aliases=None) -> list[str] | None:
+    """Aspects in which a call's resolved overload differs from DC's callee;
+    None when the comparison is unsupported for this call."""
+    if "arguments" not in call or signature.get("member") is None:
+        return None
+    if signature["member"] != call.get("member") and signature.get("source") == "decorated":
+        # A static member against an implicit object (or the reverse) is
+        # not an overload comparison this audit can make reliably.
+        return None
+    codeview = signature.get("source") == "codeview"
+    expected, actual = signature["parameters"], call["arguments"]
+    if len(actual) < len(expected) or (len(actual) > len(expected) and not signature["variadic"]):
+        # A different parameter count is the callee's own declaration
+        # difference (an older or extended interface), reviewed with that
+        # callee's parameter inventory, not an overload choice here.
+        return None
+    aspects = []
+    for index, (left, right) in enumerate(zip(expected, actual)):
+        differences = _parameter_differences(left, right["type"], codeview=codeview, aliases=aliases)
+        if differences:
+            aspects.append(f"parameter {index + 1}: " + "/".join(differences))
+    if signature.get("return") and call.get("result"):
+        left = signature["return"]
+        right = call["result"]
+        # A by-value class result is a prvalue of its type; references read
+        # as glvalues. Compare the return the same way as a parameter.
+        differences = _parameter_differences(left, right, codeview=codeview, aliases=aliases)
+        if differences:
+            aspects.append("return: " + "/".join(differences))
+    return aspects
+
+
+def _compare_overloads(kind: str, dc_rows: list[dict], cpp_rows: list[dict],
+                       overloads: dict, checked: Counter, aliases=None) -> None:
+    """A call must resolve to an overload Dreamcast calls under that name:
+    int `max(int, int)` is not `max<long>`, nor `cppMax<long>` int's
+    `_cpp_max`. Calls DC inlined leave no record and are not compared."""
+    signatures = {}
+    for row in dc_rows:
+        signature = row.get("signature")
+        if signature:
+            text = _render_signature(signature["return"], signature["parameters"], signature["variadic"])
+            signatures.setdefault(text, signature)
+    if not signatures:
+        return
+    # An overload choice needs a set to choose from: a template, a name
+    # Dreamcast emits several bodies for, or several callee types here.
+    # Otherwise the difference is the callee's own declaration.
+    overloaded = len(signatures) > 1 or any(row.get("overloaded") for row in signatures.values()) \
+        or len({row.get("callee_type") for row in cpp_rows if row.get("callee_type")}) > 1
+    for call in cpp_rows:
+        if call.get("copy"):
+            continue
+        results = [(text, _signature_differences(signature, call, aliases))
+                   for text, signature in signatures.items()]
+        results = [(text, aspects) for text, aspects in results if aspects is not None]
+        if not results:
+            continue
+        checked[kind.replace("-overload", "") + " call overloads"] += 1
+        if any(not aspects for _text, aspects in results):
+            continue
+        dc_text = " | ".join(sorted(text for text, _aspects in results))
+        cpp_text = _render_signature(call.get("result"), [arg["type"] for arg in call["arguments"]])
+        reported = kind
+        if helper_key(call["name"]) != helper_key(dc_rows[0]["name"]):
+            overloaded = True  # another member of the selector family
+        if kind == "helper-overload" and not (overloaded or call.get("template")):
+            reported = "callee-signature"
+        key = (reported, dc_rows[0]["name"], dc_text, cpp_text)
+        entry = overloads.setdefault(key, {"aspects": sorted({a for _t, aspects in results for a in aspects}),
+                                           "candidate_lines": []})
+        entry["candidate_lines"].append(call["line"])
+
+
+_UNPASSED = ("float", "double", "longdouble", "int64", "longlong", "unsignedint64")
+
+
+def _register_matches(dc: dict | None, cpp: dict | None) -> bool:
+    if not dc or not cpp or dc["kind"] != cpp["kind"]:
+        return False
+    if dc["kind"] == "immediate":
+        return (dc["value"] - cpp["value"]) % (1 << 32) == 0
+    left = helper_key(dc.get("name", "")).rsplit("::", 1)[-1]
+    return left == helper_key(cpp.get("name", "")).rsplit("::", 1)[-1]
+
+
+def _render_argument(value: dict | None) -> str:
+    if not value:
+        return "?"
+    if value["kind"] == "immediate":
+        return str(value["value"])
+    if value["kind"] == "opaque":
+        return "<constant>"
+    return ("&" if value["kind"] == "address" else "") + value.get("name", "")
+
+
+def _register_positions(signature: dict) -> tuple[int, list[int]] | None:
+    """The first argument register and the parameters passed in r4..r7."""
+    result = type_facts(signature["return"] or "void")
+    if result is None or (not result.indirections and result.base not in _SCALARS):
+        return None  # a hidden result buffer moves the argument registers
+    first = 5 if signature["member"] else 4
+    positions = []
+    for index, parameter in enumerate(signature["parameters"]):
+        facts = type_facts(parameter)
+        # Floating, 64-bit and by-value class arguments leave r4..r7.
+        if facts is None or first + index > 7 or (not facts.indirections and (
+                _base_type_key(facts.base) in _UNPASSED
+                or (facts.base not in _SCALARS and not parameter.startswith("enum ")))):
+            break
+        positions.append(index)
+    return first, positions
+
+
+def _compare_argument_order(dc_rows: list[dict], cpp_rows: list[dict],
+                            overloads: dict, checked: Counter) -> None:
+    """A constant DC passes in one argument register and the source passes
+    in another position (`min(MAP_WIDTH, x)` written `min(x, MAP_WIDTH)`).
+
+    SH4 passes the first four integer arguments in r4..r7 (after `this`).
+    Only registers whose value is provable in the call's block count. DC and
+    source calls are not paired one to one (DC may expand some copies): a DC
+    constant is satisfied by any source call of the group passing it (or an
+    enumerator) in the same position, and reported only where source calls
+    pass it in a position whose DC register is not a proven constant, with a
+    variable expression in its DC position.
+    """
+    cpp_rows = [row for row in cpp_rows if not row.get("copy") and len(row.get("arguments", [])) >= 2]
+    for dc in sorted(dc_rows, key=lambda row: (row["line"], row.get("site") or 0)):
+        signature, registers = dc.get("signature"), dc.get("registers")
+        if not signature or not registers:
+            continue
+        layout = _register_positions(signature)
+        if layout is None or len(layout[1]) < 2:
+            continue
+        first, positions = layout
+        dc_values = {index: registers.get(first + index) for index in positions}
+        if not any(dc_values.values()):
+            continue
+        calls = [row for row in cpp_rows if len(row["arguments"]) >= len(positions)]
+        if not calls:
+            continue
+        checked["argument registers"] += 1
+        for index, value in dc_values.items():
+            # An enumerator or folded constant there may well be this value.
+            if value is None or any(_register_matches(value, row["arguments"][index]["constant"])
+                                    or (row["arguments"][index]["constant"] or {}).get("kind") == "opaque"
+                                    for row in calls):
+                continue
+            offenders = [row for row in calls if row["arguments"][index]["constant"] is None
+                         and any(_register_matches(value, row["arguments"][other]["constant"])
+                                 and dc_values[other] is None  # a swap, not two values
+                                 for other in positions if other != index)]
+            if not offenders:
+                continue
+            key = ("argument-order", dc["name"],
+                   json.dumps([_render_argument(dc_values[i]) for i in positions]),
+                   json.dumps([_render_argument(offenders[0]["arguments"][i]["constant"])
+                               for i in positions]))
+            entry = overloads.setdefault(key, {"candidate_lines": []})
+            entry["candidate_lines"] = sorted(set(entry["candidate_lines"]) | {row["line"] for row in offenders})
+
+
+_CALLING_CONVENTION = re.compile(
+    r"\s*\b__(?:cdecl|thiscall|stdcall|fastcall|clrcall|vectorcall|pascal|shcall)\b\s*")
+
+
+def _split_parameters(text: str) -> list[str]:
+    parts, depth, start = [], 0, 0
+    for index, char in enumerate(text):
+        if char in "<(":
+            depth += 1
+        elif char in ">)":
+            depth -= 1
+        elif char == "," and depth == 0:
+            parts.append(text[start:index].strip())
+            start = index + 1
+    tail = text[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def parse_signature(text: str) -> dict | None:
+    """Return and parameter types of a demangled or CodeView declaration.
+
+    Accepts llvm-undname's `public: static int __cdecl S::g(int)` and the
+    CodeView rendering `int __shcall (int, int) const`. A function-pointer
+    declarator in the return type is unsupported (None).
+    """
+    text = text.strip()
+    access = re.match(r"(public|protected|private): ", text)
+    text = text[access.end():] if access else text
+    modifiers = re.match(r"(?:(?:virtual|static) )+", text)
+    static = bool(modifiers and "static" in modifiers[0])
+    text = text[modifiers.end():] if modifiers else text
+    convention = _CALLING_CONVENTION.search(text)
+    if not convention:
+        return None
+    result = text[:convention.start()].strip() or None
+    rest = text[convention.end():]
+    open_at = rest.find("(")
+    # The parameter list closes at its balanced parenthesis; `operator()`
+    # keeps its own pair before it.
+    if rest[:open_at].endswith("operator"):
+        open_at = rest.find("(", open_at + 2)
+    if open_at < 0:
+        return None
+    depth = 0
+    for index in range(open_at, len(rest)):
+        depth += {"(": 1, ")": -1}.get(rest[index], 0)
+        if depth == 0:
+            break
+    else:
+        return None
+    parameters = _split_parameters(rest[open_at + 1:index])
+    if parameters == ["void"]:
+        parameters = []
+    variadic = bool(parameters) and parameters[-1] == "..."
+    if variadic:
+        parameters.pop()
+    return {"return": result, "parameters": parameters, "variadic": variadic,
+            "member": bool(access) and not static}
+
+
+class CalleeSignatures:
+    """Dreamcast callee overloads: the public decoration when one survives
+    (native `_N` bool, `H` int, `J` long), else the CodeView procedure type,
+    whose byte-sized Boolean lowers to unsigned char."""
+
+    def __init__(self, dump, types):
+        from homm3.core import undname
+        self.dump, self.types, self.undname = dump, types, undname
+        self.demangled: dict[str, str | None] = {}
+
+    def prime(self, targets) -> None:
+        wanted = [self.dump.names[t] for t in targets
+                  if t in self.dump.names and self.dump.names[t].startswith("?")
+                  and self.dump.names[t] not in self.demangled]
+        if wanted:
+            found = self.undname.demangle(wanted)
+            for name in wanted:
+                self.demangled[name] = found.get(name)
+
+    def __call__(self, target: int | None) -> dict | None:
+        if target is None:
+            return None
+        name = self.dump.names.get(target, "")
+        self.prime([target])
+        text = self.demangled.get(name) if name.startswith("?") else None
+        if text:
+            signature = parse_signature(text)
+            if signature:
+                return {**signature, "source": "decorated", "symbol": name}
+        procedure = self.dump.procedures.get(target - self.dump.layout.base(1))
+        if procedure is None or not procedure.type_index:
+            return None
+        function = self.types.get(procedure.type_index)
+        if function.get("kind") != "function":
+            return None
+        signature = parse_signature(self.types.declaration(procedure.type_index))
+        if not signature:
+            return None
+        signature["member"] = bool(function.get("this"))
+        return {**signature, "source": "codeview", "symbol": name or procedure.name}
+
+    def overloaded(self, target: int | None) -> bool:
+        """Whether Dreamcast emits more than one decorated body under the
+        callee's qualified name (int and double `min`, `_cpp_max`...)."""
+        if not hasattr(self, "_overloads"):
+            self.prime(self.dump.names)
+            counts = Counter()
+            for name, text in self.demangled.items():
+                qualified = self.undname.qualified(text) if text else None
+                if qualified:
+                    counts[helper_key(qualified)] += 1
+            self._overloads = counts
+        text = self.demangled.get(self.dump.names.get(target, ""))
+        qualified = self.undname.qualified(text) if text else None
+        return bool(qualified) and self._overloads[helper_key(qualified)] > 1
+
+    def global_name(self, symbol: str) -> str:
+        decoded = _source.demangle(symbol)
+        if decoded.base and not decoded.note and not decoded.compgen:
+            return "::".join([*reversed(decoded.scope), decoded.base])
+        return symbol
+
+
+def annotate_calls(expected: dict, signatures: CalleeSignatures,
+                   sites: dict[int, dict] | None = None, *, statements=(), owner_file: str = "",
+                   name_of=None) -> None:
+    """Attach callee overloads and constant argument registers to DC calls.
+
+    Calls whose callee only a hoisted register names (no `calls` row) join
+    `register_calls` for the overload and argument comparisons; they never
+    enter the helper-boundary or source-order checks, whose identities
+    predate them.
+    """
+    calls = expected.get("calls", [])
+    sites = sites or {}
+    named = {row.get("site") for row in calls}
+    extra = []
+    for statement in statements:
+        if statement.source_file.replace("\\", "/").rsplit("/", 1)[-1].casefold() != owner_file:
+            continue
+        for site in sorted(sites):
+            if statement.address <= site < statement.address + statement.emitted_size \
+                    and site not in named and sites[site].get("target") is not None:
+                target = sites[site]["target"]
+                name = (name_of or signatures.dump.names.get)(target)
+                if name:
+                    extra.append({"name": name, "file": statement.source_file,
+                                  "line": statement.source_line, "site": site, "target": target})
+    expected["register_calls"] = extra
+    signatures.prime([row["target"] for row in [*calls, *extra] if row.get("target") is not None])
+    for row in [*calls, *extra]:
+        signature = signatures(row.get("target"))
+        if signature:
+            row["signature"] = {**signature, "overloaded": signatures.overloaded(row.get("target"))}
+        if row.get("site") in sites:
+            row["registers"] = {
+                register: ({**value, "name": signatures.global_name(value["symbol"])}
+                           if "symbol" in value else value)
+                for register, value in sites[row["site"]]["registers"].items()}
 
 
 def expected_facts(dossier, procedure, types) -> dict:
@@ -989,7 +1508,8 @@ def expected_facts(dossier, procedure, types) -> dict:
         for call in statement.calls:
             if call.name:
                 calls.append({"name": call.name, "file": statement.source_file,
-                              "line": statement.source_line})
+                              "line": statement.source_line,
+                              "site": call.site_address, "target": call.target_address})
     result = {"parameters": [], "locals": [row.to_dict() for row in shape.locals],
               "calls": calls, "gaps": []}
     if shape.line_map and shape.line_map.bodyless:
@@ -1026,14 +1546,39 @@ def expected_facts(dossier, procedure, types) -> dict:
     return result
 
 
-def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate_parser=None, aliases=None) -> dict:
+def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate_parser=None, aliases=None,
+          signatures=None) -> dict:
     from homm3.analysis import dc_lines, dreamcast
     from homm3.core.nb11_types import Types
     if dump is None:
         dump = dc_lines.load_symbols()
     if type_table is None:
         type_table = Types.from_symbols(dump)
-    dossier = dreamcast.build_dossier(corpus, row, dump=dump, data=data, type_table=type_table)
+    from homm3.analysis import dc_asm
+    from homm3.core import inputs
+    if data is None:
+        data = inputs.read_dreamcast_exe()
+    try:
+        asm_view = dc_asm.build_view(row, dump, data)
+        registers = dc_asm.call_arguments(asm_view, data, dump.names)
+    except dc_asm.AsmError:
+        asm_view, registers = None, None
+    dossier = dreamcast.build_dossier(corpus, row, dump=dump, data=data, type_table=type_table,
+                                      asm_view=asm_view)
+    if signatures is None:
+        signatures = CalleeSignatures(dump, type_table)
+
+    def name_of(target: int) -> str | None:
+        # The typed roster names a body as the dossier's named calls do.
+        hits = getattr(corpus, "by_offset", {}).get(target - dump.layout.base(1), ())
+        return hits[0]["name"] if len(hits) == 1 else dump.names.get(target)
+
+    def expected() -> dict:
+        facts = expected_facts(dossier, dump.procedures[dossier.shape.address], type_table)
+        owner = dossier.shape.source_file.replace("\\", "/").rsplit("/", 1)[-1].casefold()
+        annotate_calls(facts, signatures, registers, statements=dossier.shape.statements,
+                       owner_file=owner, name_of=name_of)
+        return facts
     output = {"function": dossier.shape.name, "module": dossier.shape.module,
         "dc_offset": dossier.shape.address, "findings": [], "coverage_gaps": [], "checked": {}}
     claims = {(item["va"], item["path"]) for item in dossier.retail_source_claims}
@@ -1052,7 +1597,7 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
             output["coverage_gaps"] = [str(exc)]
             return output
-        output.update(compare_facts(expected_facts(dossier, dump.procedures[dossier.shape.address], type_table), candidate, aliases=aliases))
+        output.update(compare_facts(expected(), candidate, aliases=aliases))
         output["source_sha256"] = candidate["source_sha256"]
         return output
     if len(claims) != 1:
@@ -1076,11 +1621,21 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         output["coverage_gaps"] = ["retail/source symbol binding unavailable; run homm3 build"]
         return output
     try:
-        candidate = parser(common.HOMM3_DIR / relative, mangled, module=dossier.shape.module)
+        try:
+            candidate = parser(common.HOMM3_DIR / relative, mangled, module=dossier.shape.module)
+        except ValueError as exc:
+            # A built inventory older than an interface edit names the old
+            # signature; the claim's own position still names the body.
+            lines = sorted(item["line"] for item in dossier.retail_source_claims
+                           if (item["va"], item["path"]) == (va, relative) and item.get("line"))
+            if "found 0" not in str(exc) or not lines:
+                raise
+            mangled = parser.locate(common.HOMM3_DIR / relative, lines[0], module=dossier.shape.module)
+            candidate = parser(common.HOMM3_DIR / relative, mangled, module=dossier.shape.module)
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         output["coverage_gaps"] = [str(exc)]
         return output
-    output.update(compare_facts(expected_facts(dossier, dump.procedures[dossier.shape.address], type_table), candidate, aliases=aliases))
+    output.update(compare_facts(expected(), candidate, aliases=aliases))
     output["source_sha256"] = candidate["source_sha256"]
     return output
 
@@ -1110,8 +1665,10 @@ def run(corpus, rows: list[dict], *, as_json: bool = False,
     project = Project(common.HOMM3_DIR)
     aliases = project.aliases("dreamcast")
     parser = CandidateParser(project.root, batch=len(rows) > 1, project=project)
+    signatures = CalleeSignatures(dump, types)
     results = [audit(corpus, row, dump=dump, data=data, type_table=types,
-                     candidate_parser=parser, aliases=aliases) for row in rows]
+                     candidate_parser=parser, aliases=aliases, signatures=signatures)
+               for row in rows]
     stale_suppressions = []
     if suppression_path is not None:
         stale_suppressions = apply_suppressions(results, load_suppressions(suppression_path))

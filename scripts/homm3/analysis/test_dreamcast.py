@@ -5,6 +5,7 @@ import contextlib
 import io
 import struct
 import unittest
+from unittest.mock import patch
 
 from homm3.analysis import dc_asm, dreamcast
 from homm3.core import undname
@@ -274,6 +275,45 @@ class CfgTest(unittest.TestCase):
         for spec in ("+1:+3", "8:10", "4:4", "-2:4", ":", "0:9"):
             with self.subTest(spec=spec), self.assertRaises(dc_asm.AsmError):
                 dc_asm.slice_view(view, spec)
+
+    def test_call_arguments_read_constant_registers_in_the_calls_block(self):
+        # mark_strategic_map's shape: &MAP_WIDTH hoisted in r8 (restored by
+        # an epilogue pop), `min(MAP_WIDTH, x + 6)` loads r4 in the delay
+        # slot; `max(0, x - 5)` loads r4 by mov #0 and r5 is computed.
+        def ins(address, word, mnemonic, operands):
+            return {"address": address, "bytes": word.to_bytes(2, "little").hex(),
+                    "mnemonic": mnemonic, "operands": operands}
+        prologue = [ins(0x0, 0xD83B, "mov.l", "0x100,r8")]
+        # A hoisted callee in a callee-saved register names the loop's call.
+        body = [ins(0x2, 0xE400, "mov", "#0,r4"), ins(0x4, 0x6503, "mov", "r0,r5"),
+                ins(0x6, 0x4C0B, "jsr", "@r12"), ins(0x8, 0x75FB, "add", "#-5,r5"),
+                ins(0xA, 0x7506, "add", "#6,r5"), ins(0xC, 0x4B0B, "jsr", "@r11"),
+                ins(0xE, 0x6482, "mov.l", "@r8,r4"),
+                ins(0x10, 0x4B0B, "jsr", "@r11"), ins(0x12, 0x0009, "nop", "")]
+        epilogue = [ins(0x14, 0x6826, "mov.l", "@r2+,r8")]
+        hoisted = [ins(0x16, 0xDC3C, "mov.l", "0x108,r12")]
+        view = {"blocks": [{"instructions": prologue}, {"instructions": body},
+                           {"instructions": epilogue}, {"instructions": hoisted}]}
+
+        class Sh4:
+            text_raw = 0
+            def __init__(self, data):
+                pass
+            def pool(self, address):
+                return {0x0: 0x8c001000, 0x16: 0x8c002000}.get(address)
+        with patch.object(dc_asm.dc_lines, "Sh4", Sh4):
+            sites = dc_asm.call_arguments(view, b"", {0x8c001000: "?MAP_WIDTH@@3HA",
+                                                      0x8c002000: "?max@@YAHHH@Z"})
+        self.assertEqual(sites[0x6]["registers"], {4: {"kind": "immediate", "value": 0}})
+        self.assertEqual(sites[0xC]["registers"], {4: {"kind": "global", "symbol": "?MAP_WIDTH@@3HA"}})
+        self.assertEqual(sites[0x6]["target"], 0x8c002000)
+        # The callee clobbers r4: a later call proves nothing about it.
+        self.assertEqual(sites[0x10]["registers"], {})
+        # r11 was never loaded: no callee is claimed.
+        self.assertIsNone(sites[0xC]["target"])
+        self.assertEqual(dc_asm._written_registers("mov.l", "r4,@(24,r14)"), set())
+        self.assertEqual(dc_asm._written_registers("mov.l", "r8,@-r15"), {15})
+        self.assertEqual(dc_asm._written_registers("cmp/eq", "r1,r2"), set())
 
     @staticmethod
     def _decoder(rows):

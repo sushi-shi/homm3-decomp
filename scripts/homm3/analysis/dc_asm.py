@@ -8,6 +8,7 @@ three kinds of boundary are deliberately never conflated.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import re
 from typing import Any, Callable, Iterable, TextIO
 
 from homm3.analysis import dc_lines
@@ -357,6 +358,136 @@ def control_events(view: dict[str, Any], data: bytes) -> dict[int, dict[str, Any
             if event:
                 events[address] = event
     return events
+
+
+# Mnemonics that write no general register besides an @Rn+/@-Rn address.
+_NO_REGISTER_DESTINATION = frozenset({
+    "cmp/eq", "cmp/hs", "cmp/ge", "cmp/hi", "cmp/gt", "cmp/pz", "cmp/pl",
+    "cmp/str", "tst", "tst.b", "jsr", "jmp", "bsr", "bsrf", "bra", "braf",
+    "bt", "bf", "bt/s", "bf/s", "rts", "rte", "nop", "clrt", "sett", "clrmac",
+    "clrs", "sets", "mul.l", "muls.w", "mulu.w", "dmuls.l", "dmulu.l", "div0s",
+    "div0u", "lds", "lds.l", "ldc", "ldc.l", "pref", "ocbi", "ocbp", "ocbwb",
+    "fcmp/eq", "fcmp/gt", "ftst/nan", ".word"})
+_REGISTER = re.compile(r"r(1[0-5]|[0-9])")
+_ARGUMENT_REGISTERS = (4, 5, 6, 7)
+
+
+def _written_registers(mnemonic: str, operands: str) -> set[int]:
+    """General registers an instruction writes, read from Capstone's text.
+
+    SH4 names its destination last; a store's last operand is memory, and
+    @Rn+ / @-Rn update their address register.
+    """
+    parts = [part.strip() for part in operands.split(",")] if operands else []
+    written = {int(m[1]) for part in parts
+               if (m := re.fullmatch(r"@-?r(1[0-5]|[0-9])\+?", part))
+               and (part.startswith("@-") or part.endswith("+"))}
+    if mnemonic not in _NO_REGISTER_DESTINATION and parts \
+            and (m := _REGISTER.fullmatch(parts[-1])):
+        written.add(int(m[1]))
+    return written
+
+
+def call_arguments(view: dict[str, Any], data: bytes,
+                   names: dict[int, str]) -> dict[int, dict[str, Any]]:
+    """Callee and constant SH4 argument registers r4..r7 at each call site.
+
+    Each site maps to ``{"target": va-or-None, "registers": {n: value}}``.
+    The target also resolves through a hoisted callee-saved register (a
+    loop's `jsr @r12` whose pool load sits in the prologue block), which the
+    per-block naming of :func:`control_events` leaves unnamed.
+
+    Only values provable inside the call's basic block count: an immediate
+    (``mov #imm``, a ``mov.w``/``mov.l`` pool constant), a symbol address
+    from the pool, or a load through such an address (a global's value).
+    A callee-saved register written once in the whole body (the epilogue's
+    ``mov.l @Rm+,Rn`` restores excepted)
+    by a pool address keeps that address in every block, as the compiler's
+    hoisted ``&MAP_WIDTH`` does. Anything else is unknown and omitted, so a
+    missing register never claims a variable argument.
+    """
+    sh4 = dc_lines.Sh4(data)
+    instructions = sorted((ins for block in view["blocks"] for ins in block["instructions"]),
+                          key=lambda ins: ins["address"])
+    by_address = {ins["address"]: index for index, ins in enumerate(instructions)}
+
+    def word(ins) -> int:
+        return int.from_bytes(bytes.fromhex(ins["bytes"])[:2], "little")
+
+    def pool_value(ins) -> dict[str, Any] | None:
+        value = sh4.pool(ins["address"])
+        if value is None:
+            return None
+        if value in names:
+            return {"kind": "address", "symbol": names[value], "va": value}
+        return {"kind": "immediate", "value": value - (1 << 32) if value & 0x80000000 else value}
+
+    writes: dict[int, list] = {}
+    for ins in instructions:
+        if (word(ins) & 0xF00F) == 0x6006:  # mov.l @Rm+,Rn: an epilogue restore
+            continue
+        for register in _written_registers(ins["mnemonic"], ins["operands"]):
+            writes.setdefault(register, []).append(ins)
+    hoisted = {}
+    for register in range(8, 15):
+        rows = writes.get(register, [])
+        if len(rows) == 1 and (word(rows[0]) >> 12) == 0xD:
+            value = pool_value(rows[0])
+            if value and value["kind"] == "address":
+                hoisted[register] = value
+
+    def step(state: dict[int, dict], ins) -> None:
+        w = word(ins)
+        n, m = (w >> 8) & 0xF, (w >> 4) & 0xF
+        value: dict[str, Any] | None = None
+        if (w >> 12) == 0xE:
+            value = {"kind": "immediate", "value": (w & 0xFF) - 0x100 if w & 0x80 else w & 0xFF}
+        elif (w >> 12) == 0x9:
+            offset = sh4.text_raw + ins["address"] + 4 + (w & 0xFF) * 2
+            raw = int.from_bytes(data[offset:offset + 2], "little")
+            value = {"kind": "immediate", "value": raw - 0x10000 if raw & 0x8000 else raw}
+        elif (w >> 12) == 0xD:
+            value = pool_value(ins)
+        elif (w & 0xF00F) == 0x6003:
+            value = state.get(m)
+        elif (w & 0xF00F) in (0x6000, 0x6001, 0x6002) and state.get(m, {}).get("kind") == "address":
+            value = {"kind": "global", "symbol": state[m]["symbol"]}
+        elif (w & 0xF00F) in (0x600C, 0x600D, 0x600E, 0x600F) \
+                and state.get(m, {}).get("kind") == "global":
+            value = state[m]  # a global's width extension keeps its identity
+        for register in _written_registers(ins["mnemonic"], ins["operands"]):
+            state.pop(register, None)
+        if value is not None and n in _written_registers(ins["mnemonic"], ins["operands"]):
+            state[n] = value
+
+    sites: dict[int, dict[int, dict[str, Any]]] = {}
+    for block in view["blocks"]:
+        state = dict(hoisted)
+        skip = None
+        for ins in block["instructions"]:
+            if ins["address"] == skip:
+                continue
+            w = word(ins)
+            if (w & 0xF0FF) != 0x400B and (w & 0xF000) != 0xB000:
+                step(state, ins)
+                continue
+            index = by_address.get(ins["address"])
+            if index is not None and index + 1 < len(instructions):
+                step(state, instructions[index + 1])  # the delay slot runs first
+                skip = instructions[index + 1]["address"]
+            target = None
+            if (w & 0xF000) == 0xB000:
+                disp = w & 0xFFF
+                target = sh4.pool_base + ins["address"] + 4 + ((disp - 0x1000) if disp & 0x800 else disp) * 2
+            elif state.get((w >> 8) & 0xF, {}).get("kind") == "address":
+                target = state[(w >> 8) & 0xF]["va"]
+            sites[ins["address"]] = {
+                "target": target,
+                "registers": {register: state[register]
+                              for register in _ARGUMENT_REGISTERS if register in state}}
+            for register in range(8):
+                state.pop(register, None)  # caller-saved registers die at the call
+    return sites
 
 
 def _basename(path: str) -> str:
