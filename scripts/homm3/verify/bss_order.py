@@ -140,7 +140,8 @@ def key(symbol: str, namespace: str | None = None) -> Key | None:
         return Key(tuple(_namespace_path(qualifiers[::-1]))
                    + ((bucket(ident, NAMESPACE_BUCKETS), ident),))
     plain = symbol[1:] if symbol.startswith("_") else symbol
-    plain = re.sub(r"\$S\d+$", "", plain)   # C1's spelling of a C file static
+    if not re.fullmatch(r"\$S\d+", plain):   # a C++ temporary is `$S<n>` itself;
+        plain = re.sub(r"\$S\d+$", "", plain)   # C1's spelling of a C file static
     space = namespace or NAMESPACED_STATICS.get(plain)
     if space:
         return Key(((bucket(space), space), (bucket(plain, NAMESPACE_BUCKETS), plain)))
