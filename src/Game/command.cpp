@@ -585,7 +585,6 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // after both. The named components recovered every Mac byte; the offset
 // quotient helper with the conversions as its arguments reaches Windows 100%
 // (with the named components it stays 98.5874%).
-// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x00474a00, 0x198)
 MAC_ADDRESS(0x082cb0, 0x1e8)  // anchor-fields combatDirections/field_132d8 + SetPointer, dc member type 0x4c8e
 unsigned char combatManager::CheckSetMouseDirection(int x, int y, int hex)

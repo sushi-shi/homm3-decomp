@@ -1091,7 +1091,6 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
 // records (enemy, our_hits, enemy_hits, increase) are a lower bound and do
 // not list old/new damage locals either.
 // Mac 0x3f554 is a plain fdiv with no helper around it.
-// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable

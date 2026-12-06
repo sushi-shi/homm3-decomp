@@ -171,22 +171,13 @@ measured each removal separately against the current source.
   oldDamage) / oldDamage`, the same assignment-in-divide ordering form.
   Mac 0x3f554 divides plainly with no helper. Flagged for cleanup.
   Both assignment forms were replaced by `quotient` (next item).
-- `quotient(dividend, divisor, offset = 0)` (`homm3_quotient.h`, adopted
-  2026-12-06 by lane FP; approved by the user): `(dividend + offset) /
-  divisor` with the zero offset folded by the back end. The `+ offset`
-  node still exists when VC6 orders the division, so the dividend is
-  loaded before the divisor is converted, as in retail. It makes
-  `philAI::GetTurnAIVars` (97.87%), `game::SetupPuzzlePieces` (98.96%) and
-  `combatManager::CheckSetMouseDirection` (98.59%; the conversions passed
-  directly) exactly 100%, and keeps `combatManager::ResetBoltAngle`,
-  `advManager::CombatMonsterEvent` and
-  `type_AI_spellcaster::get_frenzy_value` exact without their
-  assignment-in-divide forms. `AICheckRetreat` reaches only 99.98% with it
-  and does not use it. Mac and Dreamcast divide plainly at all of these
-  sites, and Dreamcast shows no inline residue. CodeWarrior keeps an
-  inlined `+ 0.0`, so the original form (helper or macro) is unknown
-  (docs/vc6/regalloc.md, x87 rounding temporaries). Flagged for cleanup.
-
+- `quotient(dividend, divisor, offset = 0)` (`homm3_quotient.h`, lane FP
+  2026-12-06): no longer a lever. The user ruled that a helper which
+  reproduces retail is recovered source (developers called helpers; VC6
+  inlined them), so it carries no FLAGGED line. It makes GetTurnAIVars,
+  SetupPuzzlePieces and CheckSetMouseDirection exact and replaced the
+  assignment-in-divide forms of ResetBoltAngle, CombatMonsterEvent and
+  get_frenzy_value. Evidence and probes: docs/vc6/regalloc.md.
 - `TScenarioPropsGeneralPage::OnOK` (campaign editor, restored 2026-12-05
   by lane HG for 100%): `int scenarioIndex = _m_scenario;` before the old
   campaign is read, used for its `getScenario` only (the pre-cleanup form).

@@ -2193,9 +2193,10 @@ in integer arithmetic before the conversion keep the ordinary order. The
 pinned CodeWarrior keeps those identity operations as a real fadd, fsub or
 fdiv, but all seven retail Mac bodies contain only the two conversions and
 one fdiv, and Dreamcast has no inline residue at its six sites, so the
-original form (helper or macro) is unknown. The user accepted it as a
-flagged lever: `quotient` in `homm3_quotient.h` serves the six sites it
-makes exact (docs/cleanup/levers.md).
+original spelling (helper name, or a macro) is unknown. Developers call
+helpers and VC6 inlines them, so a helper that reproduces retail is taken as
+recovered source, not a lever: `quotient` in `homm3_quotient.h` serves the
+six sites it makes exact.
 
 ### Stack-bin priorities have unstable ties
 

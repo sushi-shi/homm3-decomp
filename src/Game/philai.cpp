@@ -2644,8 +2644,9 @@ void AI_set_hero_bonuses(hero* our_hero)
 // the fadd/fsub/fdiv against 0.0 or 1.0 (candidate 424 -> 432 bytes), while
 // retail Mac here and at the six sister sites has only the conversions and
 // one fdiv, and Dreamcast shows no inline residue at any of them. The
-// offset form (homm3_quotient.h) is kept as a flagged lever for 100%.
-// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
+// offset form is the recovered helper (homm3_quotient.h): the developers
+// called helpers and VC6 inlined them, so a helper that reproduces retail
+// is the natural source here, whatever its original name.
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee

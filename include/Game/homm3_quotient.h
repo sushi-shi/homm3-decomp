@@ -3,14 +3,14 @@
 #ifndef HOMM3_QUOTIENT_H
 #define HOMM3_QUOTIENT_H
 
-// FLAGGED FOR CLEANUP (accepted for 100%): the original form (helper or
-// macro) is unknown. Mac and Dreamcast divide plainly at every caller, and
-// an inlined copy of this body would keep CodeWarrior's add of the zero
-// offset. Under VC6 the `dividend + offset` node is
-// still present when the division is ordered, so the dividend is loaded
-// before the divisor is converted, as in retail; the back end then folds
-// the zero away. A cast, named local or plain inline division keeps VC6's
-// ordinary order instead.
+// The quotient helper the division sites expand (its original name is
+// unknown). Under VC6 the inlined `dividend + offset` node is still present
+// when the division is ordered, so the dividend is loaded before the divisor
+// is converted, as in retail; the back end then folds the zero offset away.
+// A cast, named local or plain inline division keeps VC6's ordinary order.
+// Mac and Dreamcast divide plainly at every caller (an inlined copy would
+// keep CodeWarrior's add of the zero offset there), so those builds may have
+// spelled it differently, e.g. as a macro.
 template <class T>
 inline T quotient(T dividend, T divisor, T offset = T(0))
 {

@@ -5225,7 +5225,6 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
 // result). Mac 0xb95e8 is a plain fdiv with no helper around it. The offset
 // quotient helper gives that order exactly, as an assignment inside the
 // divide expression did before.
-// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)

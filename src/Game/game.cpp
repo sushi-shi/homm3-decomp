@@ -1772,7 +1772,6 @@ void ComputeUALoc(int whichPlayer)
 // all stay at 98.9637%; a volatile dividend temporary or the offset
 // quotient helper reproduces retail's fild/fstp; fld; fild/fstp; fdiv order
 // exactly (100%). Mac and Dreamcast divide plainly (see homm3_quotient.h).
-// FLAGGED FOR CLEANUP (accepted for 100%): quotient stands in for the dividend node retail's division order needs; Mac and Dreamcast show plain division; the original form (helper or macro) is unknown.
 VA(0x004baf00, 0x25A)
 DC_ADDRESS(0x0a6350, 0x272)
 MAC_ADDRESS(0x0cdda0, 0x220)  // linkorder
