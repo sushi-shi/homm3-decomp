@@ -109,7 +109,7 @@ private:
     // 0x62b4d8 destroys exactly this subobject).
     TPalette16 Palette;
     // DC LF_MEMBER `Data`.
-    void* Data;
+    unsigned char* Data;
 
 public:
     // The glyph payload's byte count, byte-proven by GetSize below: the
