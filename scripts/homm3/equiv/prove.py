@@ -498,6 +498,8 @@ def _shift_k(k: int, shift: dict) -> int:
 
 
 class Comparison:
+    machine = CrossMachine
+
     def __init__(self, base: Side, target: Side, own: Sg.Sig, sigma=None):
         self.b, self.t, self.own = base, target, own
         self.sigma = dict(sigma or {})
@@ -511,9 +513,9 @@ class Comparison:
         shift_t = {r: VSPACE for r in _disjoint(target.regions or [])}
         mf_b = _in_regions(_shifted(shift_b)) if escaped_b else None
         mf_t = _in_regions(_shifted(shift_t)) if escaped_t else None
-        self.mb = CrossMachine(base.fn, escaped=escaped_b, memory_frame=mf_b, calls=base.calls,
+        self.mb = self.machine(base.fn, escaped=escaped_b, memory_frame=mf_b, calls=base.calls,
                                self_data=base.fn.body.data, own_name=base.fn.name)
-        self.mt = CrossMachine(target.fn, escaped=escaped_t, memory_frame=mf_t, calls=target.calls,
+        self.mt = self.machine(target.fn, escaped=escaped_t, memory_frame=mf_t, calls=target.calls,
                                self_data=target.fn.body.data, own_name=target.fn.name)
         self.escaped = escaped_b or escaped_t
         from homm3.equiv.sim import translator

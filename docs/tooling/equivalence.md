@@ -18,6 +18,7 @@ homm3 verify equivalence --check               # fail on stale ledger rows
 homm3 verify equivalence --gate                # negative fixtures must all be rejected
 homm3 verify equivalence --parked              # parked.tsv rows with their verdict
 homm3 verify equivalence --report              # docs/matching/equivalence.md from the ledger
+homm3 verify equivalence --differences --every-image --write   # every difference, ranked
 ```
 
 Inputs are the image's normalized comparison objects, the ones objdiff
@@ -154,6 +155,97 @@ source edits. The gate fails on any accepted mutant, on fewer than three live
 controls, or when a mutation finds no site. `homm3.equiv.test_gate` runs it
 when the comparison objects exist. `homm3.equiv.test_equiv` covers every
 rewrite and its unsound neighbours on synthetic sequences.
+
+## Every difference (`--differences`)
+
+The proof stops at its first unexplained block. A benign residue near the
+entry then hides every later logic difference: the pre-0c610dc61
+`AI_choose_destination` was `unknown` at its first escaped-frame store
+while four real bugs sat further down. `--differences` runs the survey
+(`homm3.equiv.findings`) over each selected function the ledger does not
+prove and records every classified difference.
+
+The survey is the same cross-side block machine run without stopping:
+
+- **Alignment.** Pairs are explored from the entries in reverse postorder,
+  so every forward edge into a pair is known before its entry values are
+  settled. A location pair is shared when each incoming edge carries one
+  value in both (a phi of matching values is one shared value). A value of
+  one side alone keeps its expression over the shared values; a value
+  neither side can express is *lost*, a wildcard that matches anything. A
+  branch pins what it tests on each edge (`x == 0` makes `x` zero on the
+  taken edge), so a null path that one side materializes as `xor r,r`
+  still pairs. A block may pair with several of the other side (tail
+  merging); a new partner for a paired block must agree in content.
+- **Block similarity.** Each block also runs once per side with every
+  input lost, giving a skeleton of its calls, stores, loads, condition and
+  the values it leaves behind (registers and slots abstracted). Where the
+  two block shapes disagree, the Dice coefficient of the skeletons (and of
+  the next two levels) decides: a block one side has and the other lacks
+  is skipped as `extra-` / `missing-condition` with its effects, and a
+  block of register moves is looked through.
+- **Relocation names.** Independently of the block alignment, both
+  bodies' relocations are aligned in instruction order by their normalized
+  names; a replaced run of equal length pairs one to one, and two names
+  that each have an identity of their own (a retail data address, a built
+  callee, a named literal) but differ are `global` or `call-target`. The
+  scorer masks relocation fields, so this difference costs nothing in the
+  score (the pre-324bdd566 `oldmain` drew `mainBack` where retail draws
+  `g_gameSelectBack` at an unchanged 89.13%). `D:x` and `A:x` name one
+  address.
+- **Classification.** Paired terms are compared with lost values as
+  wildcards; a comparison counts only when enough structure outside the
+  wildcards agrees. Effects pair by identity, then up to wildcards, then
+  by the cheapest same-kind partner. Retail labels built from a scope and
+  name (`C_f`) take our mangled name before decoding.
+
+| class | signature |
+|---|---|
+| `and-or-structure` | a branch's predicate agrees, but the successors' contents pair the other way and the mispaired successor is the next test: one side skips where the other falls into it (`&&` against `\|\|`) |
+| `negated-test` | the same, the mispaired successor is not a test (`!x` against `x`) |
+| `comparison` | the relation changed over the same operands (`<` against `<=`, operands swapped as in `cmp a,b` against `cmp b,a` under the register bijection, equality against order) |
+| `signedness` | signed against unsigned predicate, sign against zero extension, or one side's test folded constant where a narrow value compares with a top-bit constant (`movsx; cmp r,-1` against `movzx`) |
+| `compare-constant` | a compared constant |
+| `field` | another constant offset off the same base in an address (a different field, cell or element), also as a read no effect explains |
+| `global` | another global object (a symbol with no identity of its own counts only as `unpaired`) |
+| `call-target`, `call-argument` | another callee; an argument that differs in a constant or operand |
+| `operand` | another variable, argument or pointer base in the same position |
+| `extra-` / `missing-condition`, `-call`, `-store` | a test, call or non-frame store one side has and the other does not |
+| `constant`, `return-value`, `width`, `switch` | a stored, carried or returned constant; the returned value; an access width; a jump table size |
+
+Noise never makes a finding: register and slot permutation, scheduling,
+commuted operands and branch layout are absorbed by the term canonical form
+and the bijection as in the proof; frame layout differences (`frame-offset`)
+and load dependences are ignored; a crossed relation in a value select
+(`a < b ? a : b` against `b < a ? b : a`) is a min/max spelling.
+`homm3.equiv.test_findings` requires every rewrite case of the prover to
+survey silent and every value-changing unsound neighbour and gate mutant to
+leave a finding; at its introduction every function the ledger proves (52
+without the typed frame) and a 497-function sample of exact functions
+across the three images surveyed silent.
+
+Each finding records how its pair was reached: `aligned` (the proof's own
+pairing), `resync` (after a skipped block, a content-chosen successor
+pairing or across a lost value) or `unpaired` (paired only by similarity
+at the end); a call one side has to a library or runtime helper counts as
+`unpaired`, since it is usually an inlining decision. The function `score`
+adds per class the strongest finding (class weight times confidence) and
+a logarithmic share of its repeats, damped by the total number of findings
+(a lost alignment repeats one difference many times). It ranks leads; it
+is not a verdict, and a finding needs the source review below.
+
+`--write` records every finding (the strongest 40 per function) in
+`config/matching/equivalence-differences.tsv`: rank and score, class,
+confidence, our offset and retail's absolute address, the detail, three
+instructions of context on each side and, for a game function with a
+Dreamcast counterpart, the Dreamcast function's observed line span and the
+lines of the Dreamcast calls to the callees retail calls just before and
+just after the instruction (the k-th call pairs with the k-th). `--report`
+lists the strongest findings of the top-ranked functions.
+
+The survey compares values, not schedules: an aliasing reorder, a flag
+clobbered between a test and its branch, or a slot overwritten while live
+are the proof's job (`BehaviourIsFound` names them).
 
 ## Reviewing a `different`
 

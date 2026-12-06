@@ -48,6 +48,36 @@ class Report(unittest.TestCase):
         self.assertIn('| v | `m` | 0x50 | 90.00 | - | no verdict |', table)
         self.assertIn('| u | `x` | 0x40 | 100.00 | 99.90 | no verdict |', table)
 
+    def test_survey_section_ranks_functions(self):
+        from homm3.equiv.findings import Finding, Survey
+        from homm3.equiv.prove import Verdict
+        from homm3.verify import differences
+        weak = Survey('surveyed', [Finding('extra-call', 'unpaired', 4, None, 'ours calls f')])
+        strong = Survey('surveyed', [Finding('negated-test', 'aligned', 8, 9, 'condition x')])
+        results = [('game', 'u', 'g', '0x20', 98.0, 98.0, Verdict('unknown'), weak),
+                   ('game', 'u', 'h', '0x30', 97.0, None, Verdict('unknown'), strong)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'd.tsv'
+            rows = []
+            results.sort(key=lambda r: -r[7].score)
+            for rank, (image, unit, fn, rva, mx, cur, v, sv) in enumerate(results, 1):
+                for f in sv.findings:
+                    rows.append({'rank': rank, 'image': image, 'unit': unit, 'function': fn,
+                                 'rva': rva, 'max': f"{mx:.2f}", 'cur': '-',
+                                 'verdict': v.verdict, 'score': f"{sv.score:.2f}",
+                                 'class': f.cls, 'confidence': f.conf, 'weight': '1',
+                                 'ours_off': hex(f.boff), 'retail_va': '-', 'detail': f.detail,
+                                 'ours_context': '-', 'retail_context': '-',
+                                 'dreamcast': 'ai_player.cpp:1..9'})
+            differences.write(rows, results, {'game': {}}, path)
+            back = differences.read(path)
+        self.assertEqual([r['function'] for r in back], ['h', 'g'])
+        lines = eq._differences_section(back, lambda fn: fn)
+        text = '\n'.join(lines)
+        self.assertLess(text.index('`h`'), text.index('`g`'))
+        self.assertIn('`negated-test` aligned at ours 0x8', text)
+        self.assertIn('DC ai_player.cpp:1..9', text)
+
     def test_exact_now_is_not_listed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

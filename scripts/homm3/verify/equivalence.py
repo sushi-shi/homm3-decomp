@@ -294,7 +294,7 @@ def read_review(path: Path | None = None) -> dict[tuple, str]:
 
 
 def render_report(rows: dict, images: list[str], cur: dict | None = None,
-                  review: dict | None = None) -> str:
+                  review: dict | None = None, differences: list | None = None) -> str:
     """docs/matching/equivalence.md: per-image counts, the behaviour
     differences first, then every non-exact function with its verdict.
     `cur` maps image -> (unit, function) -> CUR (the current reports);
@@ -367,6 +367,7 @@ def render_report(rows: dict, images: list[str], cur: dict | None = None,
         note = review.get((image, unit, fn))
         out.append(f"  - Review: {_md(note)}" if note else
                    "  - Review: not yet reviewed (config/matching/equivalence-review.tsv).")
+    out += _differences_section(differences or [], pretty)
     lead_rows = [(k, rows[k]) for k in sorted(banked) if k in rows
                  and rows[k]['verdict'] == 'unknown'
                  and rows[k].get('leads', '-') not in ('', '-')]
@@ -397,14 +398,41 @@ def render_report(rows: dict, images: list[str], cur: dict | None = None,
     return '\n'.join(out) + '\n'
 
 
+def _differences_section(diffs: list, pretty, functions: int = 30, per: int = 4) -> list[str]:
+    """The strongest findings of the top-ranked functions of the survey
+    (config/matching/equivalence-differences.tsv)."""
+    out = ['', '## Suspected logic differences (survey)', '',
+           'The survey (`--differences`, docs/tooling/equivalence.md "Every difference")',
+           'runs past the first unexplained difference and classifies every one.',
+           'Functions by score; each with its strongest findings (class, confidence,',
+           'our offset / retail address). Leads for a source review, not verdicts;',
+           'every finding is in config/matching/equivalence-differences.tsv.', '']
+    if not diffs:
+        out.append('No survey recorded.')
+        return out
+    by_fn: dict = {}
+    for r in diffs:
+        by_fn.setdefault((int(r['rank']), r['image'], r['unit'], r['function']), []).append(r)
+    for (rank, image, unit, fn), rs in sorted(by_fn.items())[:functions]:
+        r0 = rs[0]
+        out.append(f"{rank}. **{image} {unit} `{_md(pretty(fn))}`** ({r0['rva']}, MAX {r0['max']}, "
+                   f"score {r0['score']}, {r0['verdict']})")
+        for r in rs[:per]:
+            dc = f"; DC {_md(r['dreamcast'])}" if r.get('dreamcast', '-') not in ('', '-') else ''
+            out.append(f"   - `{r['class']}` {r['confidence']} at ours {r['ours_off']} / retail "
+                       f"{r['retail_va']}: {_md(_cut(r['detail'], 180))}{dc}")
+    return out
+
+
 def _pct(c) -> str:
     return f"{c:.2f}" if c is not None else '-'
 
 
 def cmd_report(args) -> int:
     images = [args.image] if args.image else _images(_root())
+    from homm3.verify import differences
     text = render_report(read_ledger(), images, {i: current_scores(i) for i in images},
-                         read_review())
+                         read_review(), differences.read())
     (_root() / REPORT).write_text(text)
     print(f"[equivalence] wrote {REPORT}", file=sys.stderr)
     return 0
@@ -492,6 +520,9 @@ def main(argv=None) -> int:
     p.add_argument('--parked', action='store_true', help='parked.tsv rows with their verdict')
     p.add_argument('--report', action='store_true',
                    help=f'write {REPORT} from the ledger (every image unless --image)')
+    p.add_argument('--differences', action='store_true',
+                   help='survey every classified difference, not only the first; with --write '
+                        'update config/matching/equivalence-differences.tsv')
     p.add_argument('--objdiff-dir', help='read another tree\'s build/<image>/objdiff (read-only)')
     p.add_argument('--json', action='store_true')
     args = p.parse_args(argv)
@@ -503,6 +534,9 @@ def main(argv=None) -> int:
         return cmd_parked(args)
     if args.report:
         return cmd_report(args)
+    if args.differences:
+        from homm3.verify import differences
+        return differences.cmd_differences(args)
     return cmd_prove(args)
 
 
