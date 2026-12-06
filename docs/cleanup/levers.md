@@ -260,7 +260,10 @@ of the comparison object gives 98.45%.
 locals (98.96% Windows). `philAI::GetTurnAIVars` no longer assigns its
 numerator to a dead local inside the division (97.87%).
 `GetBitmapResourceSize` walks the index list until it finds the bitmap.
-The loop's unused counter and its decrement are gone (96.77%).
+The loop's unused counter and its decrement are gone (96.77%). 2026-12-06:
+the walkers' shared step is the inline `nextArchive(archive, remaining)`
+helper; this function discards its result, which reproduces retail (100%)
+as ordinary source.
 
 `game::Save` uses Dreamcast's unbraced error returns for the eighteen
 scalar and array guards changed in 807cd3b6f (91.77%). The main menu

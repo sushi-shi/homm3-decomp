@@ -312,6 +312,19 @@ bool openArchiveResource(int archiveIndex)
     return opened;
 }
 
+// Steps an archive-list walk to its next LOD index; false after the last
+// one. Every walker advances the index pointer and then counts down, and
+// GetBitmapResourceSize steps without testing the result: its discarded
+// countdown is what leaves retail's unused context-row address at 0x55d086
+// (96.77% without the count, 100% with this call). The name is inferred; no
+// native build keeps the body. ResourceManager::Open writes the same step out:
+// two more inline sites change its vector::reserve expansion (84.69%).
+inline bool nextArchive(const int*& archive, int& remaining)
+{
+    ++archive;
+    return --remaining != 0;
+}
+
 // Mac retains the archive searches; resource loaders reuse them, and the
 // public pointTo* wrappers near the end of this file stay separate. Both
 // bind the selected context row.
@@ -325,8 +338,7 @@ LODFile* findSpriteResource(const char* name)
     LODFile* file = &g_resourceLodSlots[*archive].m_file;
 
     while (!file->pointAt(name)) {
-        ++archive;
-        if (!--remaining)
+        if (!nextArchive(archive, remaining))
             return NULL;
         file = &g_resourceLodSlots[*archive].m_file;
     }
@@ -344,8 +356,7 @@ LODFile* findBitmapResource(const char* name)
     LODFile* file = &g_resourceLodSlots[*archive].m_file;
 
     while (!file->pointAt(name)) {
-        ++archive;
-        if (!--remaining)
+        if (!nextArchive(archive, remaining))
             return NULL;
         file = &g_resourceLodSlots[*archive].m_file;
     }
@@ -1558,9 +1569,7 @@ bool ResourceManager::GetSoundFile(const char* localName,
                 return true;
             }
         }
-
-        ++archive;
-    } while (--remaining);
+    } while (nextArchive(archive, remaining));
 
     return false;
 }
@@ -1909,21 +1918,25 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 }
 
 // Complete walks the context's bitmap archive indices until it finds the
-// entry. Mac 0x1546a0 loads that index list. VC6 omits retail's unused
-// address calculation of the 24-byte context row.
+// entry. Mac 0x1546a0 loads that index list. The walk never tests the
+// count nextArchive returns; the bound context row is retail's unused
+// address calculation.
 VA(0x0055d070, 0x5C)
 DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration
 DC_LOC(2130, 2)
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
-    const int* archive = g_resourceArchiveContexts[g_installedGameContext].m_bitmaps.m_indices;
+    TResourceArchiveContext& context =
+        g_resourceArchiveContexts[g_installedGameContext];
+    int remaining = context.m_bitmaps.m_count;
+    const int* archive = context.m_bitmaps.m_indices;
 
     for (;;) {
         LODEntry* entry = g_resourceLodSlots[*archive].m_file.getItemIndex(name);
         if (entry)
             return entry->size;
-        ++archive;
+        nextArchive(archive, remaining);
     }
 }
 
