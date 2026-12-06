@@ -60,6 +60,11 @@ int increaseCampaignDifficulty(message& msg);
 // positive guard is byte-flat to the former early return in VC6.
 // 2026-12-05 (flat 97.87): getScenario(which)->getStartOptionCount(), its
 // getStartOptions()->getCount() form, and a named ScenarioStruct* local.
+// 2026-12-06 (flat 97.87): isAvailable() at the guard, a header-level count
+// query, a (const) preview reference bound at the top, in every
+// combination. Copying the map header before the setup 92.14; a preview
+// reference at the copies 93.61. Residual: retail loads `which` into ECX
+// and scales a copy in EAX, and holds the scenario pointer in EAX.
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor); MAC_ABSTRACTION_FROM(tokens1:a3b0da7ff4ad,16.5939): scenario count query now preserves nested getStartOptions and private option ownership; native count dispatch remains expanded.

@@ -1993,6 +1993,13 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // option constructor. Wrapping the per-arm m_options stores in a setter
 // preserved the current score. None of the 20 dispatch and setter variants
 // reproduced both the cleanup count and the retained constructor call.
+// 2026-12-06: the solver reports no fit here because the two expanded
+// option constructors call their vector member's constructor under an
+// ICF twin's label (retail names it vector<TRmgTemplateZone*>), which the
+// replay books as two extra string-constructor calls. With that set aside
+// the option switch needs a shared budget of 164..245 at its three
+// constructor sites (now 19); raising the root's cb reaches it only past
+// 818, where four bitset reference helpers expand that retail calls.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,

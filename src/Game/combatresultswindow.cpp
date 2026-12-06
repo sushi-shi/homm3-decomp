@@ -118,6 +118,10 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWindow;
 // 0x47032a) and the push_back temporary at [ebp-0x14]; this compile does
 // the reverse. Byte-flat: a non-const pointer, `!mySide`, a parenthesised
 // test. `mySide ? defender : attacker` and `mySide != 0 ? ...` give 99.73%.
+// 2026-12-06, also byte-flat: an if/else assignment, an inline side
+// selector, a reference or pointer bound to myHero, a named background
+// widget (99.856). Initialised from one hero and overwritten 99.52..99.75;
+// a two-hero array 98.28.
 VA(0x004702d0, 0x176D)
 DC_ADDRESS(0x068364, 0xe34)
 MAC_ADDRESS(0x07df80, 0x1aec)  // CPResult.pcx + vtable/global stores

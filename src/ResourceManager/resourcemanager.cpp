@@ -1685,6 +1685,15 @@ inline void addPal24(CSprite* sprite, const TPalette24* pal)
 // residual is the operand order of `index * 13 + names` (retail copies the
 // index and adds the loaded table), a C2 expression-rank state like the one
 // type_dialog_icon::set had.
+// 2026-12-06 (game): compile-m gives no declaration state above 97.98. An
+// inline accessor returning the name (m_frameNames[index], or the table
+// cast to char* plus index * 13) is flat at all three uses, as is the
+// index written first. A getter returning the name table at one
+// constructor arm gives 98.75: the cache lookup and the other arm then
+// take retail's registers, but that arm loads the table early where retail
+// (and the plain member read) loads it late, so it is not the source. The
+// table getter at the cache lookup 96.42, at both arms 96.97; a name or
+// table local shared with either arm 94.56..96.05.
 VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
