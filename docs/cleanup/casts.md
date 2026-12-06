@@ -105,3 +105,42 @@ module the same three indices type `type_AI_puzzle_tile`'s `terrain`,
 fields typed, findpath's ten casts at the `CalcTerrainCost` calls are gone;
 `readMapLayer` and `loadMapLayer` convert the six file bytes where they
 enter the cell and carry the board's marker.
+
+### Selector calls and casts against Dreamcast types (lane CS, 2026-12-06)
+
+`homm3 dreamcast audit` now compares each call's resolved overload with
+the Dreamcast callee's decorated signature, constant argument registers
+with the source's argument positions, and casts of locals, parameters and
+members with the CodeView types of the same variables
+(docs/matching/source-facts.md). Over the 4,354 claimed game functions it
+checked 20,032 call overloads, 5,997 argument-register calls, 385 variable
+and 292 member casts.
+
+- No game call passes a Dreamcast constant in another argument position
+  once mark_strategic_map takes DC's order (0c610dc61).
+- max/min: Dreamcast's int wrappers take long operands without casts or
+  `L` literals; those were dropped (make_gift, AI_value_of_observatory,
+  calculate_demand, AI_AttemptMove, the two bonus helpers, the first aid
+  tent, the radar view, CalculateNormalDialogSize), and AI_get_equip_value
+  and ProcessNextAction call the int wrapper DC calls. Dreamcast's
+  `std::max<long>`/`std::min<long>` come from the WinCE library; VC6's
+  XUTILITY has none, so retail's long selectors are the by-value int
+  wrappers (homm3_minmax.h's reference selectors drop five exact
+  ai_player artifact values). Retail's poison penalty compares in double
+  where DC selects `std::max<float>`, and TCheatCode::encode keeps the
+  reference selector (the wrapper is 83.42%). These carry suppression rows.
+- The RMG's `cppMax<long>`/`cppMin<long>` and `static_cast<int>` of
+  TTilePoint's unsigned coordinates are retail- and Mac-backed (their
+  owning comments); MapEditWnd's `max(roadCells.top, 0L)` has no native
+  counterpart to decide it.
+- No `static int/long` or `static narrowing` cast of a local, parameter or
+  member converts to the type Dreamcast records for that variable while
+  its declaration differs: those families' verdicts hold for every
+  correlated variable operand. The cast-declaration findings are enum
+  retypes (TArtifactSlot slots, SpellID, THeroID, TSecondarySkill,
+  TTownType, EGameResource) for the enum-cast owner, and font::Data,
+  now Dreamcast's `unsigned char*`.
+- The editors' C-style casts (47 in h3maped, 3 in h3ccmped) are the
+  board's admitted baseline: MFC notification idioms (`(NM_UPDOWN*)pNMHDR`),
+  Loki assert text in GameMap and the toolkit's pixel-row views.
+
