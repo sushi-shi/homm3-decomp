@@ -804,7 +804,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     m_campaign->startMusic();
 
     if (bViewFromGame) {
-        for (int buttonIndex = 0; buttonIndex <= LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID; ++buttonIndex) {
+        for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
             w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w)
