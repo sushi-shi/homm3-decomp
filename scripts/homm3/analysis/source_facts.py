@@ -827,8 +827,12 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
     gaps = list(expected.get("gaps", [])) + list(candidate.get("gaps", []))
     checked = Counter()
 
-    def finding(kind: str, subject: str, dc: Any, cpp: Any, **where) -> None:
-        identity = json.dumps([kind, subject, dc, cpp], sort_keys=True)
+    def finding(kind: str, subject: str, dc: Any, cpp: Any, identity_cpp: Any = None,
+                **where) -> None:
+        # identity_cpp replaces candidate facts that move with unrelated
+        # edits (line numbers) so a reviewed suppression keeps its key.
+        identity = json.dumps([kind, subject, dc, cpp if identity_cpp is None else identity_cpp],
+                              sort_keys=True)
         findings.append({"id": hashlib.sha256(identity.encode()).hexdigest()[:12],
             "kind": kind, "subject": subject, "dreamcast": dc, "candidate": cpp, **where})
 
@@ -947,7 +951,8 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
             checked["source-order pairs"] += 1
             if (left_dc["line"] < right_dc["line"]) != (left_cpp["offset"] < right_cpp["offset"]):
                 finding("source-order", left_dc["name"] + " / " + right_dc["name"],
-                        [left_dc["line"], right_dc["line"]], [left_cpp["line"], right_cpp["line"]])
+                        [left_dc["line"], right_dc["line"]], [left_cpp["line"], right_cpp["line"]],
+                        identity_cpp="reversed")
     return {"findings": findings, "coverage_gaps": sorted(set(gaps)), "checked": dict(checked)}
 
 
