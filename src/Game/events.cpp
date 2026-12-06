@@ -698,12 +698,22 @@ static void add_reward(std::string& text, const std::string& alternate,
 // it: a guarded statement sits one level below its test when unbraced and
 // two when braced. The reward calls at lines 868, 880, 913, 941, 1002,
 // 1006 and 1024 are unbraced and the join dialog at 1098 is braced; each
-// brace pair is two cb units, so the root lands on 2332 and the body is
-// exact. Flat probes: function-wide
+// brace pair is two cb units, so the root landed on 2332 and the body was
+// exact while type_dialog_resource::qualifier was unsigned long. With the
+// member Dreamcast's long, add_reward loses its conversion, the root measures
+// 2331 and the window moves below it: the post-spell erase expands again
+// (99.52%). An unbraced join dialog (root 2329) is exact; braces at the
+// experience reward, the experience grant or the locator update, bool
+// skillGiven, an if (skillGiven) block, function-scope amount or
+// skill/level, for (int i ...), the creature test before the amount read,
+// and seven add_reward spellings (empty(), size(), aggregate init, assign,
+// a braced arm, an unsigned cast, qualifier first) are not.
+// Flat probes at the earlier state: function-wide
 // for (int i ...), split or function-scope skill/level, function-scope
 // amount, operator[] or GetText at every text, DC's mana reload and per-arm
 // amount, bool skillGiven, DC's if (skillGiven) block, true literals; a
 // cached skill level gives 95.22%, !rewards.empty() 97.09%.
+// FLAGGED FOR CLEANUP (accepted for 100%): the join dialog's arm is unbraced against Dreamcast's scope depth at line 1098, for the inline budget.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
@@ -922,9 +932,8 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         if (msg.length() > 0)
             extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     }
-    if (joinDialogNeeded) {
+    if (joinDialogNeeded)
         do_monster_join_dialog(current_hero, &newCreatures, 0);
-    }
     if (experienceGained > 0)
         current_hero->GiveExperience(experienceGained, 1, true);
     if (human_player)

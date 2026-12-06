@@ -386,3 +386,19 @@ them to the dead version parameter's home (`[ebp+0x10]` at 0x43af75,
 0x43afa0, 0x43afc2, 0x43afde); the scoped scalar locals that stood in for
 the by-value parameter put the creature quantity in the data parameter's
 slot.
+
+## Brace forms for the inline budget (lane FA, 2026-12-06)
+
+- `advManager::GiveBlackBoxReward` (events.cpp, adopted 2026-12-06 for
+  100%): `if (joinDialogNeeded)` guards `do_monster_join_dialog` without
+  braces, although Dreamcast's scope depth at events.cpp:1098 is a braced
+  arm. `type_dialog_resource::qualifier` took Dreamcast's `long`
+  (dd01beab7), which removes one conversion from the inlined `add_reward`
+  and moves the root's window: braced (root cb 2331) the post-spell
+  `show_rewards` expands `vector::erase` where retail calls it (99.52%);
+  unbraced (cb 2329) the body is exact. No other measured form of the root
+  or of `add_reward` restores it with the `long` member (the list is beside
+  the function). `show_creature_rewards` (town.cpp) is exact with the
+  `long` member through `HIWORD`/`LOWORD`, which is ordinary source.
+  Flagged for cleanup.
+

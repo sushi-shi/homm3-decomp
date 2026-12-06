@@ -1393,6 +1393,10 @@ static void show_building_rewards(const town* this_town,
 
 // The first count belongs to the outer sentence; only subsequent rewards
 // append a count after their separator. One shared count local.
+// The qualifier is the MAKELONG(creature, count) pair GiveBlackBoxReward and
+// give_event_reward pack; HIWORD/LOWORD give retail's `shr 16` and word read
+// from the signed long member Dreamcast records (a plain `>> 16` on it is an
+// arithmetic shift, 99.45%).
 VA(0x005c0400, 0x26F)
 DC_ADDRESS(0x167a8c, 0x1b0)
 MAC_ADDRESS(0x1b5970, 0x220)  // anchor-caller (give_event_reward)
@@ -1402,8 +1406,8 @@ static void show_creature_rewards(const town* this_town,
 {
     std::string msg;
     for (int i = 0; i < rewards.size(); i++) {
-        long count = rewards[i].qualifier >> 16;
-        int creature = static_cast<unsigned short>(rewards[i].qualifier);
+        long count = HIWORD(rewards[i].qualifier);
+        int creature = LOWORD(rewards[i].qualifier);
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += GameText->GetText(GENERAL_TEXT_LIST_AND);
@@ -1413,7 +1417,7 @@ static void show_creature_rewards(const town* this_town,
         }
         msg += GetArmyName(creature, count);
     }
-    long firstCount = rewards[0].qualifier >> 16;
+    long firstCount = HIWORD(rewards[0].qualifier);
     msg = format_string(GameText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
                          firstCount, msg.c_str(), this_town->cName.c_str());
     if (gpCurPlayer->IsLocalHuman()

@@ -351,9 +351,8 @@ public:
     // Retail only proves a four-byte resource index in the dialog vector;
     // the DC enum name is semantic evidence, not an x86 layout requirement.
     int resource;
-    // UNSIGNED: show_creature_rewards
-    // splits the packed count|creature dword with `shr 16`, which a
-    // signed long cannot produce.
+    // Dreamcast CodeView: long. show_creature_rewards splits the packed
+    // count|creature dword with HIWORD/LOWORD (retail's `shr 16`).
     long qualifier;
 };
 SIZE(type_dialog_resource, 8);
