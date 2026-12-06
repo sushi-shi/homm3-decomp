@@ -632,10 +632,10 @@ bool InitializeCampaignMapTraitsTable()
         g_spRegionTraits
     };
 
-    TResourcePtr<TTextResource> textResource(
+    TResourcePtr<TTextResource> pTextResource(
         ResourceManager::GetText(
             DATA_COMPGEN(0x0066b7bc, campaignTextName, "camptext.txt")));
-    if (!textResource.get())
+    if (!pTextResource.get())
         return false;
 
     unsigned strSize = 0;
@@ -643,20 +643,20 @@ bool InitializeCampaignMapTraitsTable()
     unsigned campaign;
     for (campaign = 0; campaign < 21; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            strSize += strlen(textResource->GetText(textLine)) + 1;
+            strSize += strlen(pTextResource->GetText(textLine)) + 1;
             ++textLine;
         }
     }
 
     for (campaign = 0; campaign < 21; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            while (strlen(textResource->GetText(textLine)) == 0)
+            while (strlen(pTextResource->GetText(textLine)) == 0)
                 ++textLine;
             ++textLine;
             for (unsigned region = 0;
                  region < akCampaignMapTraits[campaign].m_numRegions;
                  ++region) {
-                strSize += strlen(textResource->GetText(textLine)) + 1;
+                strSize += strlen(pTextResource->GetText(textLine)) + 1;
                 ++textLine;
             }
         }
@@ -670,7 +670,7 @@ bool InitializeCampaignMapTraitsTable()
     textLine = 1;
     for (campaign = 0; campaign < 21; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            const char* source = textResource->GetText(textLine);
+            const char* source = pTextResource->GetText(textLine);
             unsigned length = strlen(source) + 1;
             memcpy(destination, source, length);
             aCampaignMapTraitsImp[campaign].m_name = destination;
@@ -681,13 +681,13 @@ bool InitializeCampaignMapTraitsTable()
 
     for (campaign = 0; campaign < 21; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0) {
-            while (strlen(textResource->GetText(textLine)) == 0)
+            while (strlen(pTextResource->GetText(textLine)) == 0)
                 ++textLine;
             ++textLine;
             for (unsigned region = 0;
                  region < akCampaignMapTraits[campaign].m_numRegions;
                  ++region) {
-                const char* source = textResource->GetText(textLine);
+                const char* source = pTextResource->GetText(textLine);
                 unsigned length = strlen(source) + 1;
                 memcpy(destination, source, length);
                 aaCampaignMapRegionTraits[campaign][region].m_name = destination;

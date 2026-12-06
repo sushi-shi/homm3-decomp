@@ -1222,10 +1222,10 @@ VA(0x0049c560, 0x1B8)
 DC_ADDRESS(0x08e108, 0x3e)
 MAC_ADDRESS(0x0c1dbc, 0xdc)  // anchor-vtable (constructs 0x63deec)
 DC_LOC(1071, 3)
-void game::record_hide_boat(boat* currentBoat, unsigned char occupied,
+void game::record_hide_boat(boat* current_boat, unsigned char occupied,
                             THeroID occupyingHero)
 {
-    recorded_events.push_back(new type_record_hide_boat(currentBoat, occupied,
+    recorded_events.push_back(new type_record_hide_boat(current_boat, occupied,
                                                      occupyingHero));
 }
 
@@ -1370,11 +1370,11 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
             if (sqrt(static_cast<double>(
                     (start_x - x) * (start_x - x)
                     + (start_y - y) * (start_y - y))) <= distance) {
-                unsigned short* oldValue = GetMapExtraPtr(x, y, z);
-                unsigned short newValue = *oldValue & enemyMask;
-                if (*oldValue != newValue) {
-                    record->add_change(x, y, z, *oldValue, newValue);
-                    *oldValue = newValue;
+                unsigned short* old_value = GetMapExtraPtr(x, y, z);
+                unsigned short newValue = *old_value & enemyMask;
+                if (*old_value != newValue) {
+                    record->add_change(x, y, z, *old_value, newValue);
+                    *old_value = newValue;
                 }
             }
         }

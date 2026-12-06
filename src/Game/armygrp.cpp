@@ -896,11 +896,11 @@ MAC_ADDRESS(0x058944, 0x21c)  // MAC_ABSTRACTION_FROM(tokens1:d9fa6c33b77e,90.74
 DC_LOC(977, 45)
 int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
                          const hero* otherHero, const armyGroup* otherGroup,
-                         bool onCursedGround,
+                         bool on_cursed_ground,
                          unsigned char groupAlignments,
-                         bool applyLimits) const
+                         bool apply_limits) const
 {
-    if (onCursedGround)
+    if (on_cursed_ground)
         return 0;
     int morale = 0;
     if (ownerHero)
@@ -934,7 +934,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
             && ownerTown->HasBuilding(EXTRA_1_ID, true))
             morale += 2;
     }
-    return applyLimits ? limit(-3, morale, 3) : morale;
+    return apply_limits ? limit(-3, morale, 3) : morale;
 }
 
 // Complete has six parameters, extending the older DC five-argument API:
@@ -947,7 +947,7 @@ DC_LOC(1030, 33)
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
                              const town* ownerTown, int mode,
                              unsigned char groupAlignments,
-                             bool applyLimits) const
+                             bool apply_limits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
@@ -979,7 +979,7 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
         && ownerHero->IsWieldingArtifact(eArtifactSpiritOfOppression)
         && morale > 0)
         morale = 0;
-    return applyLimits ? limit(-3, morale, 3) : morale;
+    return apply_limits ? limit(-3, morale, 3) : morale;
 }
 
 VA(0x0044b2d0, 0xEB)
@@ -1354,16 +1354,16 @@ DC_ADDRESS(0x04fab4, 0x1e2)
 MAC_ADDRESS(0x059e48, 0x3a8)  // retail-body signature
 DC_LOC(1464, 44)
 std::string armyGroup::get_luck_description(
-    TCreatureType creature, int luck, const hero* ourHero,
-    const town* ourTown, const hero* enemyHero,
-    const armyGroup* enemyGroup, int magicTerrain) const
+    TCreatureType creature, int luck, const hero* our_hero,
+    const town* our_town, const hero* enemy_hero,
+    const armyGroup* enemy_group, int magicTerrain) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return cLuckInfo[22];
 
-    if ((ourHero && ourHero->IsWieldingArtifact(
+    if ((our_hero && our_hero->IsWieldingArtifact(
                         eArtifactHourglassOfTheEvilHour))
-        || (enemyHero && enemyHero->IsWieldingArtifact(
+        || (enemy_hero && enemy_hero->IsWieldingArtifact(
                            eArtifactHourglassOfTheEvilHour))) {
         return format_string(cLuckInfo[23],
                              akArtifactTraits[
@@ -1371,10 +1371,10 @@ std::string armyGroup::get_luck_description(
     }
 
     int currentLuck = GetLuck(
-        ourHero, ourTown, enemyHero, enemyGroup, false, false);
+        our_hero, our_town, enemy_hero, enemy_group, false, false);
     std::string result;
-    if (ourHero)
-        result = ourHero->get_luck_description();
+    if (our_hero)
+        result = our_hero->get_luck_description();
 
     // Complete adds the clover-field luck bonus before applying enemy-group
     // modifiers. Dreamcast has only the cursed-ground terrain parameter.
@@ -1386,21 +1386,21 @@ std::string armyGroup::get_luck_description(
         }
     }
 
-    if (enemyGroup) {
+    if (enemy_group) {
         TCreatureType devilType = eCreatureNone;
-        if (enemyGroup->IsMember(eCreatureDevil))
+        if (enemy_group->IsMember(eCreatureDevil))
             devilType = eCreatureDevil;
-        if (enemyGroup->IsMember(eCreatureArchDevil))
+        if (enemy_group->IsMember(eCreatureArchDevil))
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
             result += format_string(cMoraleInfo[33],
                                     GetArmyName(devilType, 2));
     }
 
-    if (ourTown) {
-        char ourTownType = ourTown->townType;
+    if (our_town) {
+        char ourTownType = our_town->townType;
         if (ourTownType == TOWN_RAMPART
-            && ourTown->HasBuilding(EXTRA_0_ID, true)) {
+            && our_town->HasBuilding(EXTRA_0_ID, true)) {
             result += format_string(
                 "\n%s +2", GetBuildingName(TOWN_RAMPART, EXTRA_0_ID));
         }

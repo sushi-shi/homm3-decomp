@@ -1164,7 +1164,7 @@ public:
     int CreateBoat(int x, int y, int z, int owner,
                    bool bIsRemoteMove, signed char type);  // 0x4bb250
     THeroID GetNewHeroId(int playerPos, THeroClass excluded,
-                        bool preferAlignment,
+                        bool prefer_alignment,
                         THeroClass preferredClass);  // 0x4bb5e0
     // Retail 0x486110, customcampaign.obj's own game member and
     // DoPreLoadCustomization's per-hero callee: the map's setup record for
@@ -1416,7 +1416,7 @@ public:
     // in line and the class it constructs is named by the derived vftable
     // it stores last (0x63deec / 0x63df34 / 0x63de8c / 0x63dea4). Arity is
     // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8.
-    void record_hide_boat(boat* currentBoat, unsigned char occupied,
+    void record_hide_boat(boat* current_boat, unsigned char occupied,
                           THeroID occupyingHero);  // 0x49c560
     void record_move(hero* current_hero, int direction,
                      type_point destination);  // 0x49cd50

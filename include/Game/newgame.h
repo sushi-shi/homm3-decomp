@@ -11,8 +11,8 @@
 // ?pick_alignment@@YA?AW4TTownType@@E_N@Z and both pick_*_alignment). With
 // that type get_alignment_count falls to 88.57%, pick_alignment to 85.87% and
 // OnWidgetDeselect to 98.57%: Complete passes an int.
-long get_alignment_count(int legalAlignments);
-TTownType pick_alignment(int legalAlignments,
+long get_alignment_count(int legal_alignments);
+TTownType pick_alignment(int legal_alignments,
                          bool getFirstAvail);
 
 // Complete keeps these ordinary definitions in singleselectionwindow.cpp,

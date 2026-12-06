@@ -23,11 +23,11 @@ VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
 DC_LOC(191, 9)
-long get_alignment_count(int legalAlignments)
+long get_alignment_count(int legal_alignments)
 {
     long count = 0;
     for (int i = 0; i < kNumTownTypes; ++i) {
-        if (legalAlignments & (1 << i))
+        if (legal_alignments & (1 << i))
             ++count;
     }
     return count;
@@ -39,16 +39,16 @@ VA(0x005132d0, 0x50)
 DC_ADDRESS(0x1034b4, 0x48)
 MAC_ADDRESS(0x13221c, 0x184)
 DC_LOC(204, 16)
-TTownType pick_alignment(int legalAlignments, bool getFirstAvail)
+TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
 {
-    long count = get_alignment_count(legalAlignments);
+    long count = get_alignment_count(legal_alignments);
     int which = 1;
 
     if (!getFirstAvail && count > 0)
         which = Random(1, count);
 
     for (int i = 0; i < kNumTownTypes; ++i) {
-        if (legalAlignments & (1 << i)) {
+        if (legal_alignments & (1 << i)) {
             if (--which == 0)
                 return static_cast<TTownType>(i);
         }
@@ -202,7 +202,7 @@ void game::GetLossConditionText(char* rText)
 }
 
 // DC newgame.cpp:721-725 records the separate anytown_loc/town_loc points
-// (townLoc is declared before anyTownLoc). Lines 764/766 call GetArmyName
+// (town_loc is declared before anytown_loc). Lines 764/766 call GetArmyName
 // with count 2, and its text lookups name TTextResource::operator[].
 VA(0x005139e0, 0x64C)
 DC_ADDRESS(0x103a08, 0x5ac)
@@ -249,9 +249,9 @@ void game::GetVictoryConditionText(char* rText)
             break;
         }
         case eVCBuildHolyGrailStruct: {
-            type_point townLoc(victory.TownX, victory.TownY, victory.TownZ);
-            type_point anyTownLoc(-1, -1, -1);
-            if (townLoc != anyTownLoc) {
+            type_point town_loc(victory.TownX, victory.TownY, victory.TownZ);
+            type_point anytown_loc(-1, -1, -1);
+            if (town_loc != anytown_loc) {
                 town* targetTown = GetTown(GetTownId(
                     victory.TownX, victory.TownY, victory.TownZ));
                 sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],

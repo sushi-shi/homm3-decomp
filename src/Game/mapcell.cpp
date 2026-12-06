@@ -463,9 +463,9 @@ DC_LOC(490, 29)
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && (cellFlags & 0x1000)) {
-        const hero* ourHero = gpGame->GetHero(extraInfo);
-        if (ourHero->get_obscured_object() == GARRISON
-                && ourHero->obscured_is_trigger()
+        const hero* our_hero = gpGame->GetHero(extraInfo);
+        if (our_hero->get_obscured_object() == GARRISON
+                && our_hero->obscured_is_trigger()
                 && objectIndex == 1)
             return GARRISON;
     }
@@ -477,18 +477,18 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
 
     for (int i = ObjectCellList.size(); i-- > 0;) {
         CObject* object = ObjectCellList[i].get_object();
-        CObjectType* objectType = object->get_object_type_ptr();
-        if (objectType->Type == CURSED_GROUND
-                || objectType->Type == MAGIC_PLAINS
-                || objectType->Type == HOLY_GROUND
-                || objectType->Type == EVIL_FOG
-                || objectType->Type == CLOVER_FIELD_2
-                || objectType->Type == FAVORABLE_WINDS
-                || objectType->Type == LUCID_POOLS
-                || objectType->Type == FIERY_FIELDS
-                || objectType->Type == ROCKLANDS
-                || objectType->Type == MAGIC_CLOUDS)
-            return objectType->Type;
+        CObjectType* object_type = object->get_object_type_ptr();
+        if (object_type->Type == CURSED_GROUND
+                || object_type->Type == MAGIC_PLAINS
+                || object_type->Type == HOLY_GROUND
+                || object_type->Type == EVIL_FOG
+                || object_type->Type == CLOVER_FIELD_2
+                || object_type->Type == FAVORABLE_WINDS
+                || object_type->Type == LUCID_POOLS
+                || object_type->Type == FIERY_FIELDS
+                || object_type->Type == ROCKLANDS
+                || object_type->Type == MAGIC_CLOUDS)
+            return object_type->Type;
     }
     return NOTHING;
 }
@@ -811,13 +811,13 @@ VA(0x004fdf40, 0x2D1)
 DC_ADDRESS(0x0ecdf8, 0x19e)
 MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, TQuestGuard::save
 DC_LOC(759, 46)
-int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char twoLayers)
+int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char two_layers)
 {
     int count;
     count = saveMapLayer(outfile, size, 0);
     if (count < 0)
         return -1;
-    if (twoLayers) {
+    if (two_layers) {
         count = saveMapLayer(outfile, size, 1);
         if (count < 0)
             return -1;
@@ -879,36 +879,36 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 
     for (int y = 0; y < size; ++y) {
         for (int x = 0; x < size; ++x) {
-            char charBuffer;
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            char char_buffer;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->GroundSet = static_cast<TTerrainType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            c->GroundSet = static_cast<TTerrainType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->GroundIndex = charBuffer;
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            c->GroundIndex = char_buffer;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->RiverSet = static_cast<TRiverType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            c->RiverSet = static_cast<TRiverType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->RiverIndex = charBuffer;
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            c->RiverIndex = char_buffer;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->RoadSet = static_cast<TRoadType>(charBuffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            c->RoadSet = static_cast<TRoadType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->RoadIndex = charBuffer;
+            c->RoadIndex = char_buffer;
 
-            if (readValue(infile, charBuffer) < sizeof(charBuffer))
+            if (readValue(infile, char_buffer) < sizeof(char_buffer))
                 return -1;
-            c->GroundFlippedHorizontal = (charBuffer & 0x01) != 0;
-            c->GroundFlippedVertical = (charBuffer & 0x02) != 0;
-            c->RiverFlippedHorizontal = (charBuffer & 0x04) != 0;
-            c->RiverFlippedVertical = (charBuffer & 0x08) != 0;
-            c->RoadFlippedHorizontal = (charBuffer & 0x10) != 0;
-            c->RoadFlippedVertical = (charBuffer & 0x20) != 0;
+            c->GroundFlippedHorizontal = (char_buffer & 0x01) != 0;
+            c->GroundFlippedVertical = (char_buffer & 0x02) != 0;
+            c->RiverFlippedHorizontal = (char_buffer & 0x04) != 0;
+            c->RiverFlippedVertical = (char_buffer & 0x08) != 0;
+            c->RoadFlippedHorizontal = (char_buffer & 0x10) != 0;
+            c->RoadFlippedVertical = (char_buffer & 0x20) != 0;
 
-            if ((charBuffer & 0x40) && c->GroundSet != eTerrainWater) {
+            if ((char_buffer & 0x40) && c->GroundSet != eTerrainWater) {
                 c->type = ANCHOR_POINT;
                 c->is_trigger = 0;
                 c->IsBeachBorder = 1;
@@ -947,65 +947,65 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
     NewmapCell* c = cell(0, 0, layer);
     int y;
     int x;
-    unsigned short ushortBuffer;
-    int intBuffer;
-    short shortBuffer;
+    unsigned short ushort_buffer;
+    int int_buffer;
+    short short_buffer;
     int count;
-    unsigned long ulongBuffer;
-    char charBuffer;
+    unsigned long ulong_buffer;
+    char char_buffer;
 
     for (y = 0; y < size; ++y) {
         for (x = 0; x < size; ++x) {
-            charBuffer = c->GroundSet;
-            count = writeScalar(outfile, charBuffer);
-            if (count < sizeof(charBuffer))
+            char_buffer = c->GroundSet;
+            count = writeScalar(outfile, char_buffer);
+            if (count < sizeof(char_buffer))
                 return -1;
-            charBuffer = c->GroundIndex;
-            count = writeScalar(outfile, charBuffer);
-            if (count < sizeof(charBuffer))
+            char_buffer = c->GroundIndex;
+            count = writeScalar(outfile, char_buffer);
+            if (count < sizeof(char_buffer))
                 return -1;
-            charBuffer = c->RiverSet;
-            count = writeScalar(outfile, charBuffer);
-            if (count < sizeof(charBuffer))
+            char_buffer = c->RiverSet;
+            count = writeScalar(outfile, char_buffer);
+            if (count < sizeof(char_buffer))
                 return -1;
-            charBuffer = c->RiverIndex;
-            count = writeScalar(outfile, charBuffer);
-            if (count < sizeof(charBuffer))
+            char_buffer = c->RiverIndex;
+            count = writeScalar(outfile, char_buffer);
+            if (count < sizeof(char_buffer))
                 return -1;
-            charBuffer = c->RoadSet;
-            count = writeScalar(outfile, charBuffer);
-            if (count < sizeof(charBuffer))
+            char_buffer = c->RoadSet;
+            count = writeScalar(outfile, char_buffer);
+            if (count < sizeof(char_buffer))
                 return -1;
-            charBuffer = c->RoadIndex;
-            count = writeScalar(outfile, charBuffer);
-            if (count < sizeof(charBuffer))
-                return -1;
-
-            ushortBuffer = c->cellFlags;
-            count = writeScalar(outfile, ushortBuffer);
-            if (count < sizeof(ushortBuffer))
-                return -1;
-            ushortBuffer = c->type;
-            count = writeScalar(outfile, ushortBuffer);
-            if (count < sizeof(ushortBuffer))
-                return -1;
-            shortBuffer = c->objectIndex;
-            count = writeScalar(outfile, shortBuffer);
-            if (count < sizeof(shortBuffer))
-                return -1;
-            shortBuffer = c->object_type_index;
-            count = writeScalar(outfile, shortBuffer);
-            if (count < sizeof(shortBuffer))
+            char_buffer = c->RoadIndex;
+            count = writeScalar(outfile, char_buffer);
+            if (count < sizeof(char_buffer))
                 return -1;
 
-            ulongBuffer = c->extraInfo;
-            count = writeScalar(outfile, ulongBuffer);
-            if (count < sizeof(ulongBuffer))
+            ushort_buffer = c->cellFlags;
+            count = writeScalar(outfile, ushort_buffer);
+            if (count < sizeof(ushort_buffer))
+                return -1;
+            ushort_buffer = c->type;
+            count = writeScalar(outfile, ushort_buffer);
+            if (count < sizeof(ushort_buffer))
+                return -1;
+            short_buffer = c->objectIndex;
+            count = writeScalar(outfile, short_buffer);
+            if (count < sizeof(short_buffer))
+                return -1;
+            short_buffer = c->object_type_index;
+            count = writeScalar(outfile, short_buffer);
+            if (count < sizeof(short_buffer))
                 return -1;
 
-            intBuffer = c->ObjectCellList.size();
-            count = writeScalar(outfile, intBuffer);
-            if (count < sizeof(intBuffer))
+            ulong_buffer = c->extraInfo;
+            count = writeScalar(outfile, ulong_buffer);
+            if (count < sizeof(ulong_buffer))
+                return -1;
+
+            int_buffer = c->ObjectCellList.size();
+            count = writeScalar(outfile, int_buffer);
+            if (count < sizeof(int_buffer))
                 return -1;
 
             for (int x = 0; x < c->ObjectCellList.size(); ++x) {
@@ -1240,19 +1240,19 @@ void CObject::FindTrigger(int& result_x, int& result_y) const
     result_x = -1;
     result_y = -1;
 
-    CObjectType* objType = get_object_type_ptr();
-    for (int vert = 0; vert < objType->Height; ++vert) {
-        if (y - vert < 0 || y - vert >= MAP_HEIGHT)
+    CObjectType* ObjType = get_object_type_ptr();
+    for (int Vert = 0; Vert < ObjType->Height; ++Vert) {
+        if (y - Vert < 0 || y - Vert >= MAP_HEIGHT)
             continue;
 
-        for (int horiz = 0; horiz < objType->Width; ++horiz) {
-            if (x - horiz < 0 || x - horiz >= MAP_WIDTH)
+        for (int Horiz = 0; Horiz < ObjType->Width; ++Horiz) {
+            if (x - Horiz < 0 || x - Horiz >= MAP_WIDTH)
                 continue;
 
-            if (objType->TriggerMask[
-                    CObjectType::_getBitPos(horiz, vert)]) {
-                result_x = x - horiz;
-                result_y = y - vert;
+            if (ObjType->TriggerMask[
+                    CObjectType::_getBitPos(Horiz, Vert)]) {
+                result_x = x - Horiz;
+                result_y = y - Vert;
                 return;
             }
         }
@@ -1343,10 +1343,10 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 {
     NewSMapHeader::readString(infile, treasure->Message);
 
-    char charBuffer;
-    if (static_cast<unsigned>(infile->read(&charBuffer, 1)) < 1)
+    char char_buffer;
+    if (static_cast<unsigned>(infile->read(&char_buffer, 1)) < 1)
         return -1;
-    treasure->HasCustomGuardians = charBuffer != 0;
+    treasure->HasCustomGuardians = char_buffer != 0;
 
     if (treasure->HasCustomGuardians) {
         for (int x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
@@ -1398,8 +1398,8 @@ int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreas
 {
     game::saveString(outfile, thisTreasure->Message);
 
-    char charBuffer = thisTreasure->HasCustomGuardians;
-    if (static_cast<unsigned>(outfile->write(&charBuffer, 1)) < 1)
+    char char_buffer = thisTreasure->HasCustomGuardians;
+    if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
     if (thisTreasure->HasCustomGuardians)
         thisTreasure->Guardians.save(outfile);
@@ -1455,12 +1455,12 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 {
     int ListSize = CustomTreasureList.size();
 
-    char charBuffer;
+    char char_buffer;
     artifactObject->extraInfo = 0;
-    if (static_cast<unsigned>(infile->read(&charBuffer, 1)) < 1)
+    if (static_cast<unsigned>(infile->read(&char_buffer, 1)) < 1)
         return -1;
 
-    if (charBuffer) {
+    if (char_buffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
             if (ListSize < 4000) {
@@ -1482,21 +1482,21 @@ MAC_ADDRESS(0x1214bc, 0x168)
 DC_LOC(1421, 47)
 int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject)
 {
-    int listSize = CustomTreasureList.size();
+    int ListSize = CustomTreasureList.size();
 
-    char charBuffer;
+    char char_buffer;
     int count;
     scrollObject->extraInfo = 0;
-    count = infile->read(&charBuffer, 1);
+    count = infile->read(&char_buffer, 1);
     if (static_cast<unsigned>(count) < 1)
         return -1;
 
-    if (charBuffer) {
+    if (char_buffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
-            if (listSize < 4000) {
+            if (ListSize < 4000) {
                 CustomTreasureList.push_back(treasure);
-                scrollObject->extraInfo = ((listSize | 0xfffff000) << 19)
+                scrollObject->extraInfo = ((ListSize | 0xfffff000) << 19)
                     | (scrollObject->extraInfo & 0x7ffff);
             }
         } else {
@@ -1508,10 +1508,10 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
     // record preceded it: the spell id into the low byte of extraInfo,
     // then three bytes of padding whose short count is the only failure
     // this tail reports.
-    count = infile->read(&charBuffer, 1);
+    count = infile->read(&char_buffer, 1);
     if (static_cast<unsigned>(count) < 1)
         return -1;
-    scrollObject->extraInfo ^= (scrollObject->extraInfo ^ charBuffer) & 0xff;
+    scrollObject->extraInfo ^= (scrollObject->extraInfo ^ char_buffer) & 0xff;
 
     char padding[3];
     count = infile->read(padding, 3);
@@ -1526,21 +1526,21 @@ MAC_ADDRESS(0x121624, 0x17c)
 DC_LOC(1470, 48)
 int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 {
-    int listSize = CustomTreasureList.size();
+    int ListSize = CustomTreasureList.size();
 
-    char charBuffer;
+    char char_buffer;
     int count;
     resourceObject->extraInfo = 0;
-    count = infile->read(&charBuffer, 1);
+    count = infile->read(&char_buffer, 1);
     if (static_cast<unsigned>(count) < 1)
         return -1;
 
-    if (charBuffer) {
+    if (char_buffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
-            if (listSize < 4000) {
+            if (ListSize < 4000) {
                 CustomTreasureList.push_back(treasure);
-                resourceObject->extraInfo = ((listSize | 0xfffff000) << 19)
+                resourceObject->extraInfo = ((ListSize | 0xfffff000) << 19)
                     | (resourceObject->extraInfo & 0x7ffff);
             }
         } else {
@@ -1548,11 +1548,11 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
         }
     }
 
-    int intBuffer;
-    count = infile->read(&intBuffer, 4);
+    int int_buffer;
+    count = infile->read(&int_buffer, 4);
     if (static_cast<unsigned>(count) < 4)
         return -1;
-    resourceObject->extraInfo ^= (resourceObject->extraInfo ^ intBuffer) & 0x7ffff;
+    resourceObject->extraInfo ^= (resourceObject->extraInfo ^ int_buffer) & 0x7ffff;
 
     char padding[4];
     count = infile->read(padding, 4);
@@ -1646,85 +1646,85 @@ DC_LOC(1524, 181)
 int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int mapVersion)
 {
-    char charBuffer;
-    short shortBuffer;
-    int intBuffer;
+    char char_buffer;
+    short short_buffer;
+    int int_buffer;
     int count;
     long number;
     int x;
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    thisBox.HasCustomTreasure = charBuffer != 0;
+    thisBox.HasCustomTreasure = char_buffer != 0;
     if (thisBox.HasCustomTreasure) {
         if (readTreasureData(infile, &thisBox) != 0)
             return -1;
     }
 
-    count = infile->read(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer))
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
-    DECODE_LITTLE_ENDIAN_LONG(intBuffer);
-    thisBox.ExperienceBonus = intBuffer;
-    count = infile->read(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer))
+    DECODE_LITTLE_ENDIAN_LONG(int_buffer);
+    thisBox.ExperienceBonus = int_buffer;
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
-    DECODE_LITTLE_ENDIAN_LONG(intBuffer);
-    thisBox.ManaBonus = intBuffer;
+    DECODE_LITTLE_ENDIAN_LONG(int_buffer);
+    thisBox.ManaBonus = int_buffer;
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    thisBox.MoraleBonus = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    thisBox.MoraleBonus = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    thisBox.LuckBonus = charBuffer;
+    thisBox.LuckBonus = char_buffer;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
-        count = infile->read(&intBuffer, sizeof(intBuffer));
-        if (count < sizeof(intBuffer))
+        count = infile->read(&int_buffer, sizeof(int_buffer));
+        if (count < sizeof(int_buffer))
             return -1;
-        DECODE_LITTLE_ENDIAN_LONG(intBuffer);
-        thisBox.ResQty[x] = intBuffer;
+        DECODE_LITTLE_ENDIAN_LONG(int_buffer);
+        thisBox.ResQty[x] = int_buffer;
     }
     for (x = 0; x < kNumPrimarySkills; ++x) {
-        count = infile->read(&charBuffer, sizeof(charBuffer));
-        if (count < sizeof(charBuffer))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
-        thisBox.PrimarySkillBonus[x] = charBuffer;
+        thisBox.PrimarySkillBonus[x] = char_buffer;
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     if (number == 0) {
         thisBox.SecondarySkills.clear();
     } else {
         thisBox.SecondarySkills.resize(number);
         for (x = 0; x < number; ++x) {
-            count = infile->read(&charBuffer, sizeof(charBuffer));
-            if (count < sizeof(charBuffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
             // Mac 0x121b14..0x121b68 directly stores each decoded enum word.
-            int skillType = charBuffer;
+            int skillType = char_buffer;
             thisBox.SecondarySkills[x].type =
                 H3_ENUM_DECODE(TSecondarySkill, skillType);
-            count = infile->read(&charBuffer, sizeof(charBuffer));
-            if (count < sizeof(charBuffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
-            int skillLevel = charBuffer;
+            int skillLevel = char_buffer;
             thisBox.SecondarySkills[x].level =
                 H3_ENUM_DECODE(TSkillMastery, skillLevel);
         }
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     if (number == 0) {
         thisBox.Artifacts.clear();
     } else {
@@ -1742,10 +1742,10 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         }
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     if (number == 0) {
         // Dreamcast mapcell.cpp:1655 calls vector<SpellID>::clear here,
         // just as the two preceding empty-list arms do.
@@ -1755,27 +1755,27 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     } else {
         thisBox.Spells.resize(number);
         for (x = 0; x < number; ++x) {
-            count = infile->read(&charBuffer, sizeof(charBuffer));
-            if (count < sizeof(charBuffer))
+            count = infile->read(&char_buffer, sizeof(char_buffer));
+            if (count < sizeof(char_buffer))
                 return -1;
-            thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, charBuffer);
+            thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, char_buffer);
         }
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     thisBox.Creatures.Initialize();
     for (x = 0; x < number; ++x) {
         thisBox.Creatures.armies[x] =
             readMapCreatureId(infile, mapVersion);
 
-        count = infile->read(&shortBuffer, sizeof(shortBuffer));
-        if (count < sizeof(shortBuffer))
+        count = infile->read(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
-        DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-        thisBox.Creatures.numTroops[x] = shortBuffer;
+        DECODE_LITTLE_ENDIAN_SHORT(short_buffer);
+        thisBox.Creatures.numTroops[x] = short_buffer;
     }
 
     char padding[8];
@@ -1979,7 +1979,7 @@ int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
 // shared buffers, and VC6 widens the returned unsigned char with retail's
 // dword load and `and 0xff`. As a root inline candidate it also lowers the
 // secondary-skill resize's share so that erase stays a call, as in retail;
-// reading the byte into intBuffer through the stream expanded erase into
+// reading the byte into int_buffer through the stream expanded erase into
 // copy/_Destroy (91.45%). With the reader: 100%.
 // Retail's std::copy<SecondarySkillData> at 0x50adb0 is the const-iterator
 // instantiation: BlackBoxData's assignment (0x50a543) is its only caller.
@@ -1990,105 +1990,105 @@ DC_LOC(1914, 156)
 int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int saveVersion)
 {
-    char charBuffer;
-    short shortBuffer;
-    int intBuffer;
+    char char_buffer;
+    short short_buffer;
+    int int_buffer;
     int count;
     long number;
     int x;
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    thisBox.HasCustomTreasure = charBuffer != 0;
+    thisBox.HasCustomTreasure = char_buffer != 0;
     if (thisBox.HasCustomTreasure) {
         if (loadTreasureData(infile, thisBox) != 0)
             return -1;
     }
 
-    count = infile->read(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer))
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
-    thisBox.ExperienceBonus = intBuffer;
-    count = infile->read(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer))
+    thisBox.ExperienceBonus = int_buffer;
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
-    thisBox.ManaBonus = intBuffer;
+    thisBox.ManaBonus = int_buffer;
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    thisBox.MoraleBonus = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    thisBox.MoraleBonus = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    thisBox.LuckBonus = charBuffer;
+    thisBox.LuckBonus = char_buffer;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
-        count = infile->read(&intBuffer, sizeof(intBuffer));
-        if (count < sizeof(intBuffer))
+        count = infile->read(&int_buffer, sizeof(int_buffer));
+        if (count < sizeof(int_buffer))
             return -1;
-        thisBox.ResQty[x] = intBuffer;
+        thisBox.ResQty[x] = int_buffer;
     }
     for (x = 0; x < kNumPrimarySkills; ++x) {
-        count = infile->read(&charBuffer, sizeof(charBuffer));
-        if (count < sizeof(charBuffer))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
-        thisBox.PrimarySkillBonus[x] = charBuffer;
+        thisBox.PrimarySkillBonus[x] = char_buffer;
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     thisBox.SecondarySkills.resize(number);
     for (x = 0; x < number; ++x) {
-        count = infile->read(&charBuffer, sizeof(charBuffer));
-        if (count < sizeof(charBuffer))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
         // Mac 0x12298c..0x1229d8 stores enum words directly after each read.
         thisBox.SecondarySkills[x].type =
-            H3_ENUM_DECODE(TSecondarySkill, charBuffer);
-        count = infile->read(&charBuffer, sizeof(charBuffer));
-        if (count < sizeof(charBuffer))
+            H3_ENUM_DECODE(TSecondarySkill, char_buffer);
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
         thisBox.SecondarySkills[x].level =
-            H3_ENUM_DECODE(TSkillMastery, charBuffer);
+            H3_ENUM_DECODE(TSkillMastery, char_buffer);
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     thisBox.Artifacts.resize(number);
     for (x = 0; x < number; ++x) {
         thisBox.Artifacts[x] = TArtifact(readValue<unsigned char>(infile));
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     thisBox.Spells.resize(number);
     for (x = 0; x < number; ++x) {
-        count = infile->read(&charBuffer, sizeof(charBuffer));
-        if (count < sizeof(charBuffer))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
-        thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, charBuffer);
+        thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, char_buffer);
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    number = charBuffer;
+    number = char_buffer;
     thisBox.Creatures.Initialize();
     for (x = 0; x < number; ++x) {
         thisBox.Creatures.armies[x] =
             readSavedCreatureId(infile, saveVersion);
-        count = infile->read(&shortBuffer, sizeof(shortBuffer));
-        if (count < sizeof(shortBuffer))
+        count = infile->read(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
-        thisBox.Creatures.numTroops[x] = shortBuffer;
+        thisBox.Creatures.numTroops[x] = short_buffer;
     }
     return 0;
 }
@@ -2166,7 +2166,7 @@ MAC_ADDRESS(0x122f6c, 0x318)
 DC_LOC(2300, 80)
 int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 {
-    ScholarInfo* scholarInfo = &scholarObject->scholar_info;
+    ScholarInfo* scholar_info = &scholarObject->scholar_info;
 
     signed char char_buffer;
     int count;
@@ -2174,33 +2174,33 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     if (count < sizeof(char_buffer))
         return -1;
 
-    bool isRandom = false;
+    bool is_random = false;
     if (char_buffer == -1) {
-        scholarInfo->award_type = Random(0, 2);
-        isRandom = true;
+        scholar_info->award_type = Random(0, 2);
+        is_random = true;
     } else {
-        scholarInfo->award_type = char_buffer;
+        scholar_info->award_type = char_buffer;
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
 
-    scholarInfo->primary_skill = 3;
-    scholarInfo->secondary_skill = -1;
-    scholarInfo->spell = -1;
+    scholar_info->primary_skill = 3;
+    scholar_info->secondary_skill = -1;
+    scholar_info->spell = -1;
 
     // Dreamcast mapcell.cpp:2333 calls ExtraInfoUnion::GetScholarAward.
     switch (scholarObject->GetScholarAward()) {
     case const_scholar_primary_skill:
-        if (isRandom)
-            scholarInfo->primary_skill = Random(0, 3);
+        if (is_random)
+            scholar_info->primary_skill = Random(0, 3);
         else
-            scholarInfo->primary_skill = char_buffer;
+            scholar_info->primary_skill = char_buffer;
         break;
 
     case const_scholar_secondary_skill:
-        if (isRandom) {
+        if (is_random) {
             std::vector<TSecondarySkill> candidates;
             for (TSecondarySkill skill = eSecSkillPathfinding;
                  skill < kNumSecSkills;
@@ -2208,15 +2208,15 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                 if (!gpGame->m_ssDisabled[skill])
                     candidates.push_back(skill);
             }
-            scholarInfo->secondary_skill =
+            scholar_info->secondary_skill =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholarInfo->secondary_skill = char_buffer;
+            scholar_info->secondary_skill = char_buffer;
         }
         break;
 
     case const_scholar_spell:
-        if (isRandom) {
+        if (is_random) {
             std::vector<SpellID> candidates;
             for (SpellID spell = eSpellSummonBoat;
                  spell < kNumSpells;
@@ -2225,10 +2225,10 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                     && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);
             }
-            scholarInfo->spell =
+            scholar_info->spell =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholarInfo->spell = char_buffer;
+            scholar_info->spell = char_buffer;
         }
         break;
     }
@@ -2480,14 +2480,14 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
     // DC records unsigned char_buffer at line 2598, then the signed
     // disposition result separately across the switch arms at 2606..2630.
-    unsigned char charBuffer;
-    if (readValue(infile, charBuffer) < sizeof(charBuffer))
+    unsigned char char_buffer;
+    if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
 
     // DC and Mac leave disposition untouched for an out-of-range input;
     // there is no default assignment.
     char disposition;
-    switch (static_cast<signed char>(charBuffer)) {
+    switch (static_cast<signed char>(char_buffer)) {
     case MONSTER_QTY_UNRESOLVED:
         disposition = -4;
         break;
@@ -2508,11 +2508,11 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     }
     monsterObject->monster_info.disposition = disposition;
 
-    if (readValue(infile, charBuffer)
-        < sizeof(charBuffer))
+    if (readValue(infile, char_buffer)
+        < sizeof(char_buffer))
         return -1;
 
-    if (charBuffer) {
+    if (char_buffer) {
         // The Artifact = eArtifactNone store is MonsterData's constructor.
         MonsterData monster;
         NewSMapHeader::readString(infile, monster.Message);
@@ -2542,15 +2542,15 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         }
     }
 
-    if (readValue(infile, charBuffer) < sizeof(charBuffer))
+    if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
-    monsterObject->monster_info.never_flee = charBuffer & 1;
+    monsterObject->monster_info.never_flee = char_buffer & 1;
 
-    if (readValue(infile, charBuffer) < sizeof(charBuffer))
+    if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
     // Retail clears bits 27..30 in the same masked store as this flag
     // (bit 18; mask 0x87fbffff), hence the m_growthRemainder store.
-    monsterObject->monster_info.dont_grow = charBuffer & 1;
+    monsterObject->monster_info.dont_grow = char_buffer & 1;
     monsterObject->monster_info.m_growthRemainder = 0;
 
     char padding[2];
@@ -2685,14 +2685,14 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                              int mapVersion)
 {
     char padding[3];
-    int intBuffer;
+    int int_buffer;
     TownExtra tempTown;
-    short shortBuffer;
+    short short_buffer;
     int count;
     int x;
     int numTownEvents;
     unsigned char inBuf[6];
-    char charBuffer;
+    char char_buffer;
     unsigned char spellBuf[9];
 
     townObject->extraInfo = gpGame->townExtraPool.size();
@@ -2701,48 +2701,48 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
     } else {
-        intBuffer = readLittleEndianValue<int>(infile);
-        tempTown.m_objRef = intBuffer;
+        int_buffer = readLittleEndianValue<int>(infile);
+        tempTown.m_objRef = int_buffer;
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempTown.playerOwner = charBuffer;
+    tempTown.playerOwner = char_buffer;
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempTown.bCustomName = charBuffer;
+    tempTown.bCustomName = char_buffer;
     if (tempTown.bCustomName)
         NewSMapHeader::readString(infile, tempTown.cName);
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempTown.bCustomArmies = charBuffer;
+    tempTown.bCustomArmies = char_buffer;
     if (tempTown.bCustomArmies) {
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             tempTown.townArmy.armies[x] =
                 readMapCreatureId(infile, mapVersion);
 
-            count = infile->read(&shortBuffer, sizeof(shortBuffer));
-            if (count < sizeof(shortBuffer))
+            count = infile->read(&short_buffer, sizeof(short_buffer));
+            if (count < sizeof(short_buffer))
                 return -1;
-            DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-            tempTown.townArmy.numTroops[x] = shortBuffer;
+            DECODE_LITTLE_ENDIAN_SHORT(short_buffer);
+            tempTown.townArmy.numTroops[x] = short_buffer;
         }
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempTown.bIsGrouped = charBuffer;
+    tempTown.bIsGrouped = char_buffer;
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    tempTown.bCustomBuildings = charBuffer;
+    tempTown.bCustomBuildings = char_buffer;
 
     if (tempTown.bCustomBuildings) {
         count = infile->read(inBuf, sizeof(inBuf));
@@ -2754,10 +2754,10 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
             return -1;
         memcpy(&tempTown.BuildingDisabledMask, inBuf, sizeof(inBuf));
     } else {
-        count = infile->read(&charBuffer, sizeof(charBuffer));
-        if (count < sizeof(charBuffer))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
-        tempTown.HasFort = charBuffer;
+        tempTown.HasFort = char_buffer;
     }
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2875,17 +2875,17 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // buffers and counters are reused.
     char padding[16];
     bool isRandomHero;
-    THeroID heroID;
-    int intBuffer;
-    short shortBuffer;
-    char owner;
+    THeroID HeroID;
+    int int_buffer;
+    short short_buffer;
+    char Owner;
     char customName;
     int count;
     int experience;
     int x;
-    char charBuffer;
+    char char_buffer;
     char tempText[100] = { 0 };
-    HeroExtra* heroData;
+    HeroExtra* hero_data;
 
     // The Shadow of Death quest identifier: absent on the oldest format, and
     // it survives the whole body to reach HeroExtra::m_objRef.
@@ -2893,24 +2893,24 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         identifier = 0;
     } else {
-        intBuffer = readLittleEndianValue<int>(infile);
-        identifier = intBuffer;
+        int_buffer = readLittleEndianValue<int>(infile);
+        identifier = int_buffer;
     }
 
-    charBuffer = readValue<char>(infile);
-    owner = charBuffer;
+    char_buffer = readValue<char>(infile);
+    Owner = char_buffer;
 
-    heroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
+    HeroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
     isRandomHero = false;
-    if (heroID == -1)
+    if (HeroID == -1)
         isRandomHero = true;
 
-    charBuffer = readValue<char>(infile);
-    customName = charBuffer != 0;
+    char_buffer = readValue<char>(infile);
+    customName = char_buffer != 0;
     if (customName) {
-        intBuffer = readLittleEndianValue<int>(infile);
-        infile->read(tempText, intBuffer);
-        tempText[intBuffer] = 0;
+        int_buffer = readLittleEndianValue<int>(infile);
+        infile->read(tempText, int_buffer);
+        tempText[int_buffer] = 0;
     }
 
     // Restoration of Erathia and Armageddon's Blade always carry the
@@ -2920,8 +2920,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     bool customExperience;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        intBuffer = readLittleEndianValue<int>(infile);
-        experience = intBuffer;
+        int_buffer = readLittleEndianValue<int>(infile);
+        experience = int_buffer;
         if (experience != 0 && (!gbInCampaign || experience >= 40))
             customExperience = true;
         else
@@ -2941,80 +2941,80 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // Owner must survive the scratch-byte reads above. DC lines 3035/3039
     // use the preserved Owner (sp+0x13); retail likewise uses the original
-    // owner byte for these player-table lookups. charBuffer now contains
+    // owner byte for these player-table lookups. char_buffer now contains
     // the custom-name flag and is not a player index.
-    if (heroID == -1) {
-        if (playerHeroFaces[owner] != -1) {
-            heroID = playerHeroFaces[owner];
-            playerHeroFaces[owner] = eHeroNone;
+    if (HeroID == -1) {
+        if (playerHeroFaces[Owner] != -1) {
+            HeroID = playerHeroFaces[Owner];
+            playerHeroFaces[Owner] = eHeroNone;
         } else {
-            heroID = gpGame->GetStartingHeroId(gpGame->sSetup.alignment[owner],
-                owner, experience);
+            HeroID = gpGame->GetStartingHeroId(gpGame->sSetup.alignment[Owner],
+                Owner, experience);
         }
     }
-    if (gpGame->sSetup.startingHero[owner] == -1)
-        gpGame->sSetup.startingHero[owner] = heroID;
+    if (gpGame->sSetup.startingHero[Owner] == -1)
+        gpGame->sSetup.startingHero[Owner] = HeroID;
 
-    heroData = &gpGame->heroExtraPool[heroID];
-    heroData->m_objRef = identifier;
-    heroData->Owner = owner;
-    heroData->id = heroID;
-    heroObject->extraInfo = heroID;
+    hero_data = &gpGame->heroExtraPool[HeroID];
+    hero_data->m_objRef = identifier;
+    hero_data->Owner = Owner;
+    hero_data->id = HeroID;
+    heroObject->extraInfo = HeroID;
 
     // Complete has one customName guard, stores 1, then copies with strcpy;
     // DC's bounded copy and isRandomHero guard are DC-only.
     if (customName) {
-        heroData->bCustomName = 1;
-        strcpy(heroData->Name, tempText);
+        hero_data->bCustomName = 1;
+        strcpy(hero_data->Name, tempText);
     }
 
     if (customExperience) {
-        heroData->m_customExperience = true;
-        heroData->Experience = experience;
+        hero_data->m_customExperience = true;
+        hero_data->Experience = experience;
     }
 
     // A random hero keeps its rolled portrait unless the campaign engine is
     // running, which is the only reader of the flag byte pair.
-    charBuffer = readValue<char>(infile);
-    if (charBuffer) {
-        charBuffer = readValue<char>(infile);
+    char_buffer = readValue<char>(infile);
+    if (char_buffer) {
+        char_buffer = readValue<char>(infile);
         if (!isRandomHero || gbInCampaign) {
-            heroData->bCustomPortraitNumber = 1;
-            heroData->PortraitNumber = charBuffer;
+            hero_data->bCustomPortraitNumber = 1;
+            hero_data->PortraitNumber = char_buffer;
         }
     }
 
-    charBuffer = readValue<char>(infile);
-    if (charBuffer) {
-        heroData->bCustomSecondarySkills = 1;
-        intBuffer = readLittleEndianValue<int>(infile);
-        heroData->NumSecondarySkills = intBuffer;
-        for (x = 0; x < heroData->NumSecondarySkills; ++x) {
-            charBuffer = readValue<char>(infile);
-            heroData->secondarySkill[x] = charBuffer;
-            charBuffer = readValue<char>(infile);
-            heroData->secondarySkillLevel[x] = charBuffer;
+    char_buffer = readValue<char>(infile);
+    if (char_buffer) {
+        hero_data->bCustomSecondarySkills = 1;
+        int_buffer = readLittleEndianValue<int>(infile);
+        hero_data->NumSecondarySkills = int_buffer;
+        for (x = 0; x < hero_data->NumSecondarySkills; ++x) {
+            char_buffer = readValue<char>(infile);
+            hero_data->secondarySkill[x] = char_buffer;
+            char_buffer = readValue<char>(infile);
+            hero_data->secondarySkillLevel[x] = char_buffer;
         }
     }
 
-    charBuffer = readValue<char>(infile);
-    if (charBuffer) {
-        heroData->bCustomArmies = 1;
+    char_buffer = readValue<char>(infile);
+    if (char_buffer) {
+        hero_data->bCustomArmies = 1;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
-            heroData->armies[x] =
+            hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
 
-            shortBuffer = readLittleEndianValue<short>(infile);
-            heroData->numTroops[x] = shortBuffer;
+            short_buffer = readLittleEndianValue<short>(infile);
+            hero_data->numTroops[x] = short_buffer;
         }
     }
 
-    charBuffer = readValue<char>(infile);
-    heroData->GroupFormation = charBuffer != 0;
+    char_buffer = readValue<char>(infile);
+    hero_data->GroupFormation = char_buffer != 0;
 
-    charBuffer = readValue<char>(infile);
-    if (charBuffer) {
-        heroData->bCustomArtifacts = 1;
+    char_buffer = readValue<char>(infile);
+    if (char_buffer) {
+        hero_data->bCustomArtifacts = 1;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
         count = (gpGame->sMapHeader.iVersion
@@ -3022,79 +3022,79 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         for (x = 0; x < count; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                charBuffer = readValue<char>(infile);
-                heroData->artifacts[x].type =
-                    H3_ENUM_DECODE(TArtifact, charBuffer);
+                char_buffer = readValue<char>(infile);
+                hero_data->artifacts[x].type =
+                    H3_ENUM_DECODE(TArtifact, char_buffer);
             } else {
-                shortBuffer = readLittleEndianValue<short>(infile);
-                heroData->artifacts[x].type =
-                    H3_ENUM_DECODE(TArtifact, shortBuffer);
+                short_buffer = readLittleEndianValue<short>(infile);
+                hero_data->artifacts[x].type =
+                    H3_ENUM_DECODE(TArtifact, short_buffer);
             }
         }
 
-        shortBuffer = readLittleEndianValue<short>(infile);
-        heroData->numInBackpack = static_cast<unsigned char>(shortBuffer);
-        for (x = 0; x < heroData->numInBackpack; ++x) {
+        short_buffer = readLittleEndianValue<short>(infile);
+        hero_data->numInBackpack = static_cast<unsigned char>(short_buffer);
+        for (x = 0; x < hero_data->numInBackpack; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                charBuffer = readValue<char>(infile);
-                heroData->backpack[x].type =
-                    H3_ENUM_DECODE(TArtifact, charBuffer);
+                char_buffer = readValue<char>(infile);
+                hero_data->backpack[x].type =
+                    H3_ENUM_DECODE(TArtifact, char_buffer);
             } else {
-                shortBuffer = readLittleEndianValue<short>(infile);
-                heroData->backpack[x].type =
-                    H3_ENUM_DECODE(TArtifact, shortBuffer);
+                short_buffer = readLittleEndianValue<short>(infile);
+                hero_data->backpack[x].type =
+                    H3_ENUM_DECODE(TArtifact, short_buffer);
             }
         }
 
         // The fourth war-machine position is never serialized: every hero
         // starts with the catapult in it.
-        heroData->artifacts[eArtifactSlotWarMachine4] =
+        hero_data->artifacts[eArtifactSlotWarMachine4] =
             type_artifact(eArtifactCatapult);
     }
 
-    charBuffer = readValue<char>(infile);
-    heroData->PatrolRadius = charBuffer;
+    char_buffer = readValue<char>(infile);
+    hero_data->PatrolRadius = char_buffer;
 
     if (gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        charBuffer = readValue<char>(infile);
-        if (charBuffer) {
-            heroData->m_hasCustomBiography = true;
-            heroData->m_biography = readLengthPrefixedString(infile);
+        char_buffer = readValue<char>(infile);
+        if (char_buffer) {
+            hero_data->m_hasCustomBiography = true;
+            hero_data->m_biography = readLengthPrefixedString(infile);
         }
 
-        charBuffer = readValue<char>(infile);
-        intBuffer = charBuffer;
-        if (intBuffer != -1)
-            heroData->m_sex = intBuffer;
+        char_buffer = readValue<char>(infile);
+        int_buffer = char_buffer;
+        if (int_buffer != -1)
+            hero_data->m_sex = int_buffer;
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            charBuffer = readValue<char>(infile);
-            intBuffer = charBuffer;
-            if (intBuffer != -2) {
-                heroData->m_customSpells = true;
-                heroData->m_spells = std::bitset<kNumSpells>();
-                if (intBuffer != -1)
-                    heroData->m_spells[intBuffer] = true;
+            char_buffer = readValue<char>(infile);
+            int_buffer = char_buffer;
+            if (int_buffer != -2) {
+                hero_data->m_customSpells = true;
+                hero_data->m_spells = std::bitset<kNumSpells>();
+                if (int_buffer != -1)
+                    hero_data->m_spells[int_buffer] = true;
             }
         } else {
-            charBuffer = readValue<char>(infile);
-            if (charBuffer) {
-                heroData->m_customSpells = true;
+            char_buffer = readValue<char>(infile);
+            if (char_buffer) {
+                hero_data->m_customSpells = true;
                 unsigned char spellMask[9];
                 infile->read(spellMask, sizeof(spellMask));
                 for (int spell = 0; spell < kNumSpells; ++spell) {
-                    heroData->m_spells[spell] =
+                    hero_data->m_spells[spell] =
                         (spellMask[spell / 8] & (1 << (spell % 8))) != 0;
                 }
             }
 
-            charBuffer = readValue<char>(infile);
-            if (charBuffer) {
-                heroData->m_customPrimarySkills = true;
+            char_buffer = readValue<char>(infile);
+            if (char_buffer) {
+                hero_data->m_customPrimarySkills = true;
                 for (x = 0; x < kNumPrimarySkills; ++x) {
-                    charBuffer = readValue<char>(infile);
-                    heroData->m_primarySkills[x] = charBuffer;
+                    char_buffer = readValue<char>(infile);
+                    hero_data->m_primarySkills[x] = char_buffer;
                 }
             }
         }
@@ -3106,11 +3106,11 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // A prison hero is not owned and not in any tavern pool.
     if (ObjectTypes[heroObject->TypeID].Type == PRISON)
-        gpGame->heroAllocInfo[heroID] = 0x41;
+        gpGame->heroAllocInfo[HeroID] = 0x41;
     else
-        gpGame->heroAllocInfo[heroID] = owner;
+        gpGame->heroAllocInfo[HeroID] = Owner;
 
-    heroData->location = heroObject->get_trigger();
+    hero_data->location = heroObject->get_trigger();
     return 0;
 }
 
@@ -3966,19 +3966,19 @@ MAC_ADDRESS(0x127278, 0x440)  // order-map: calls readObject 0x502e00 + readObje
 DC_LOC(3838, 84)
 int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 {
-    int intBuffer;
+    int int_buffer;
     int numObjects;
     int count;
     int x;
 
     InvalidPlacementList.clear();
-    count = infile->read(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer)) {
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer)) {
         return -1;
     }
-    DECODE_LITTLE_ENDIAN_LONG(intBuffer);
+    DECODE_LITTLE_ENDIAN_LONG(int_buffer);
 
-    numObjects = intBuffer;
+    numObjects = int_buffer;
     ObjectTypes.resize(numObjects);
     for (x = 0; x < ObjectTypes.size(); ++x) {
         count = readObjectType(infile, ObjectTypes[x]);
@@ -4015,13 +4015,13 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
 
     IncProgressBar(true);
 
-    count = infile->read(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer)) {
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer)) {
         return -1;
     }
-    DECODE_LITTLE_ENDIAN_LONG(intBuffer);
+    DECODE_LITTLE_ENDIAN_LONG(int_buffer);
 
-    numObjects = intBuffer;
+    numObjects = int_buffer;
     Objects.resize(numObjects);
     for (x = 0; x < Objects.size(); ++x) {
         count = readObject(infile, &Objects[x], mapVersion);
@@ -4098,14 +4098,14 @@ MAC_ADDRESS(0x1277f0, 0x2a8)
 DC_LOC(3962, 54)
 int NewfullMap::loadMapObjects(TAbstractFile* infile)
 {
-    int intBuffer;
+    int int_buffer;
     int count;
     int x;
-    count = readValue(infile, intBuffer);
-    if (count < sizeof(intBuffer))
+    count = readValue(infile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
 
-    ObjectTypes.resize(intBuffer);
+    ObjectTypes.resize(int_buffer);
     for (x = 0; x < ObjectTypes.size(); ++x) {
         count = loadObjectType(infile, &ObjectTypes[x]);
         if (count < 0)
@@ -4136,11 +4136,11 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 
     IncProgressBar(true);
 
-    count = readValue(infile, intBuffer);
-    if (count < sizeof(intBuffer))
+    count = readValue(infile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
 
-    Objects.resize(intBuffer);
+    Objects.resize(int_buffer);
     for (x = 0; x < Objects.size(); ++x) {
         count = loadObject(infile, &Objects[x]);
         if (count < 0)
@@ -4202,8 +4202,8 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
         = objectList.end();
     CObject* Obj = &Objects[objectCell.ObjectIndex];
 
-    signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    GenerateHeightMap(Obj, heightMap);
+    signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    GenerateHeightMap(Obj, HeightMap);
 
     while (pos != objectList.begin()) {
         NewmapCell::TObjectCell& nextCellObjInfo = *(pos - 1);
@@ -4211,7 +4211,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             break;
 
         if (objectCell.Height == nextCellObjInfo.Height) {
-            bool mustCover = false;
+            bool bMustCover = false;
             CObject* mapObj = &Objects[nextCellObjInfo.ObjectIndex];
 
             RECT thisObjRect;
@@ -4229,7 +4229,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             mapObjRect.bottom = mapObj->y + 1;
 
             RECT intersection;
-            bool intersects = IntersectRect(&intersection, &thisObjRect, &mapObjRect) != 0;
+            bool Intersects = IntersectRect(&intersection, &thisObjRect, &mapObjRect) != 0;
             if (intersection.left < 0)
                 intersection.left = 0;
             if (intersection.top < 0)
@@ -4245,23 +4245,23 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
                 for (int IY = intersection.top; IY < intersection.bottom; ++IY) {
                     int objBeingPlacedY = Obj->y - IY;
                     int objOnMapY = mapObj->y - IY;
-                    int objBeingPlacedHeight = heightMap[objBeingPlacedX][objBeingPlacedY];
+                    int objBeingPlacedHeight = HeightMap[objBeingPlacedX][objBeingPlacedY];
                     NewmapCell* testCell = gpGame->worldMap.cell(
                         IX, IY, Obj->z);
-                    std::vector<NewmapCell::TObjectCell>& onMapList = testCell->ObjectCellList;
-                    const NewmapCell::TObjectCell* pOnMapCellInfo = onMapList.begin();
+                    std::vector<NewmapCell::TObjectCell>& pOnMapList = testCell->ObjectCellList;
+                    const NewmapCell::TObjectCell* pOnMapCellInfo = pOnMapList.begin();
                     while (pOnMapCellInfo->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++pOnMapCellInfo;
                     int objOnMapHeight = pOnMapCellInfo->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {
-                        mustCover = true;
+                        bMustCover = true;
                         break;
                     }
                 }
-                if (mustCover)
+                if (bMustCover)
                     break;
             }
-            if (!mustCover)
+            if (!bMustCover)
                 break;
         }
 

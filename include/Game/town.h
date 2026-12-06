@@ -525,7 +525,7 @@ public:
     town();
     // Preserve retail parameter ABI: native can_ever_build used an older short.
     bool can_build(short building_id) const;
-    bool can_ever_build(int buildingId) const;
+    bool can_ever_build(int building_id) const;
     // 0x5bfe50.
     void change_generator_bonus(TCreatureType creature, long change);
     // 0x5be930. Installs the requested building and returns the resulting ID.
@@ -666,7 +666,7 @@ public:
     void Deallocate();
     // Dreamcast types heroId THeroID; Complete retains its independently
     // modeled int heroId.
-    void PlaceInMap(int heroId, long playerId, bool resetFlags);
+    void PlaceInMap(int hero_id, long player_id, bool reset_flags);
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
     const char* GetTypeName() const;

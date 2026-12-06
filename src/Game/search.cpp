@@ -148,12 +148,12 @@ void searchArray::enter_lith(const hero* current_hero,
     long barrierValue = 0;
     if (search_type >= const_AI_search && cell_type != LITH_TWOWAY) {
         for (int i = 0; i < count; i++) {
-            type_point exitPoint = list[i];
-            NewmapCell* cell = gpGame->get_cell(exitPoint);
+            type_point exit_point = list[i];
+            NewmapCell* cell = gpGame->get_cell(exit_point);
             if (cell->type == cell_type && cell->extraInfo != excluded
                 && cell->is_trigger) {
                 if (gpAdvManager->FindAdjacentMonster(
-                        exitPoint, monster, entry_point.monster)) {
+                        exit_point, monster, entry_point.monster)) {
                     long value = AI_value_of_event(current_hero, monster);
                     if (value <= -500000000)
                         return;
@@ -163,10 +163,10 @@ void searchArray::enter_lith(const hero* current_hero,
             }
         }
     }
-    pathCell exitCell = entry_point;
+    pathCell exit_cell = entry_point;
     for (int i = 0; i < count; i++) {
-        type_point exitPoint = list[i];
-        NewmapCell* cell = gpGame->get_cell(exitPoint);
+        type_point exit_point = list[i];
+        NewmapCell* cell = gpGame->get_cell(exit_point);
         if (cell->type == HERO) {
             if (gpGame->OnSameTeam(gpGame->GetHero(cell->extraInfo)->playerOwner,
                                    current_hero->playerOwner))
@@ -177,20 +177,20 @@ void searchArray::enter_lith(const hero* current_hero,
         }
         monster = entry_point.monster;
         if (search_type >= const_AI_search && cell_type != LITH_TWOWAY)
-            gpAdvManager->FindAdjacentMonster(exitPoint, monster,
+            gpAdvManager->FindAdjacentMonster(exit_point, monster,
                                               entry_point.monster);
-        exitCell.x = exitPoint.x;
-        exitCell.y = exitPoint.y;
-        exitCell.z = exitPoint.z;
+        exit_cell.x = exit_point.x;
+        exit_cell.y = exit_point.y;
+        exit_cell.z = exit_point.z;
         if (cell_type == WHIRLPOOL) {
             barrierValue -= 500;
-            exitCell.adjusted_cost =
+            exit_cell.adjusted_cost =
                 entry_point.adjusted_cost + (count - 1) * 16;
         } else {
-            exitCell.adjusted_cost =
+            exit_cell.adjusted_cost =
                 entry_point.adjusted_cost + (count - 1) * 100;
         }
-        PushPoint(entry_point, exitCell, entry_point.direction, 0, limit,
+        PushPoint(entry_point, exit_cell, entry_point.direction, 0, limit,
                   entry_point.barrier_value + barrierValue, monster,
                   cell->type == HERO);
     }
@@ -204,16 +204,16 @@ DC_LOC(244, 15)
 void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
-    type_point exitPoint = gpGame->get_underground_gate_exit(map_cell);
+    type_point exit_point = gpGame->get_underground_gate_exit(map_cell);
     const int noGateExit = 0xff;
-    if (exitPoint.x != noGateExit) {
-        pathCell exitCell = cell;
+    if (exit_point.x != noGateExit) {
+        pathCell exit_cell = cell;
         // DC search.cpp:251 names game::get_cell; inlined.
-        NewmapCell* exitMapCell = gpGame->get_cell(exitPoint);
-        exitCell.x = exitPoint.x;
-        exitCell.y = exitPoint.y;
-        exitCell.z = exitPoint.z;
-        PushPoint(cell, exitCell, cell.direction, 0, limit,
+        NewmapCell* exitMapCell = gpGame->get_cell(exit_point);
+        exit_cell.x = exit_point.x;
+        exit_cell.y = exit_point.y;
+        exit_cell.z = exit_point.z;
+        PushPoint(cell, exit_cell, cell.direction, 0, limit,
                   cell.barrier_value, cell.monster,
                   exitMapCell->type == HERO);
     }
@@ -250,14 +250,14 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
 {
-    const town* ourTown = gpGame->GetTown(start_town);
-    if (!gpGame->OnSameTeam(ourTown->playerOwner, current_hero->playerOwner))
+    const town* our_town = gpGame->GetTown(start_town);
+    if (!gpGame->OnSameTeam(our_town->playerOwner, current_hero->playerOwner))
         return;
-    if (ourTown->townType != TOWN_INFERNO)
+    if (our_town->townType != TOWN_INFERNO)
         return;
-    long barrierValue = 0;
+    long barrier_value = 0;
     int gates = 0;
-    int* cost = ourTown->get_build_cost_array(EXTRA_1_ID);
+    int* cost = our_town->get_build_cost_array(EXTRA_1_ID);
     playerData* player = current_hero->get_player();
     if (search_type == const_AI_search) {
         gates = 2;
@@ -269,15 +269,15 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             }
         }
     }
-    if (!ourTown->HasBuilding(EXTRA_1_ID, true)) {
-        if (!ourTown->can_build(EXTRA_1_ID))
+    if (!our_town->HasBuilding(EXTRA_1_ID, true)) {
+        if (!our_town->can_build(EXTRA_1_ID))
             return;
         if (!gates)
             return;
-        barrierValue = -AI_resource_cost(player, cost);
+        barrier_value = -AI_resource_cost(player, cost);
         gates--;
     }
-    pathCell newCell;
+    pathCell new_cell;
     for (int i = 0; i < player->numTowns; i++) {
         int townId = player->towns[i];
         if (townId == start_town)
@@ -287,20 +287,20 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             continue;
         if (otherTown->occupyingHero >= 0)
             continue;
-        newCell = path_cell;
+        new_cell = path_cell;
         if (!otherTown->HasBuilding(EXTRA_1_ID, true)) {
             if (!otherTown->can_build(EXTRA_1_ID))
                 continue;
             if (!gates)
                 continue;
-            newCell.barrier_value -= AI_resource_cost(player, cost);
+            new_cell.barrier_value -= AI_resource_cost(player, cost);
         }
-        newCell.x = otherTown->mapX;
-        newCell.y = otherTown->mapY;
-        newCell.z = otherTown->mapZ;
-        newCell.castle_gate = 1;
-        PushPoint(path_cell, newCell, 0, 0, limit,
-                  newCell.barrier_value + barrierValue, newCell.monster,
+        new_cell.x = otherTown->mapX;
+        new_cell.y = otherTown->mapY;
+        new_cell.z = otherTown->mapZ;
+        new_cell.castle_gate = 1;
+        PushPoint(path_cell, new_cell, 0, 0, limit,
+                  new_cell.barrier_value + barrier_value, new_cell.monster,
                   0);
     }
 }
@@ -524,22 +524,22 @@ void searchArray::check_town_portal(const hero* current_hero,
             return;
         destinations.push_back(closestTown->get_location());
     }
-    pathCell newCell;
+    pathCell new_cell;
     int cost = current_hero->get_spell_level(eSpellTownPortal) == eMasteryExpert
         ? 200 : 300;
     for (unsigned int destinationIndex = 0;
          destinationIndex < destinations.size(); destinationIndex++) {
-        newCell = start_cell;
-        newCell.x = destinations[destinationIndex].x;
-        newCell.y = destinations[destinationIndex].y;
-        newCell.z = destinations[destinationIndex].z;
-        newCell.town_portal = 1;
-        int distance = abs(newCell.z - start_cell.z)
+        new_cell = start_cell;
+        new_cell.x = destinations[destinationIndex].x;
+        new_cell.y = destinations[destinationIndex].y;
+        new_cell.z = destinations[destinationIndex].z;
+        new_cell.town_portal = 1;
+        int distance = abs(new_cell.z - start_cell.z)
                 * (MAP_WIDTH + MAP_HEIGHT) / 2
-            + abs(newCell.x - start_cell.x)
-            + abs(newCell.y - start_cell.y);
-        newCell.adjusted_cost += (distance + 4) * 50;
-        PushPoint(start_cell, newCell, 0, cost, maxMobility, 0,
+            + abs(new_cell.x - start_cell.x)
+            + abs(new_cell.y - start_cell.y);
+        new_cell.adjusted_cost += (distance + 4) * 50;
+        PushPoint(start_cell, new_cell, 0, cost, maxMobility, 0,
                   start_cell.monster, 0);
     }
 }

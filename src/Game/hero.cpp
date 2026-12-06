@@ -725,13 +725,13 @@ MAC_ADDRESS(0x0f287c, 0xac)
 DC_LOC(523, 23)
 void hero::hire(int iPlayer, type_point point)
 {
-    playerData* player = &gpGame->player[iPlayer];
+    playerData* pPlayer = &gpGame->player[iPlayer];
     int recruitSlot = 0;
-    while (player->recruits[recruitSlot] != id)
+    while (pPlayer->recruits[recruitSlot] != id)
         recruitSlot++;
 
-    player->resources[GOLD] =
-        player->resources[GOLD] - gHeroGoldCost;
+    pPlayer->resources[GOLD] =
+        pPlayer->resources[GOLD] - gHeroGoldCost;
     PlaceInMap(iPlayer, point, true);
     gpGame->replace_recruit(iPlayer, recruitSlot);
 }
@@ -1991,9 +1991,9 @@ MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
 DC_LOC(2147, 188)
 void hero::CheckLevel()
 {
-    int newLevel = GetLevel(experience);
-    if (Level != newLevel) {
-        while (Level < newLevel) {
+    int new_level = GetLevel(experience);
+    if (Level != new_level) {
+        while (Level < new_level) {
             Level = Level + 1;
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
@@ -2118,7 +2118,7 @@ void hero::CheckLevel()
                     GiveSS(skills[0], 1);
             }
         }
-        Level = newLevel;
+        Level = new_level;
     }
 }
 
@@ -2168,7 +2168,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
 
     int wisdomGap;
     // Dreamcast local: long levels_between_schools.
-    long levelsBetweenSchools;
+    long levels_between_schools;
     if (current_hero->hero_class == eClassCleric ||
         current_hero->hero_class == eClassDruid ||
         current_hero->hero_class == eClassWizard ||
@@ -2178,10 +2178,10 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         current_hero->hero_class == eClassBattleMage ||
         current_hero->hero_class == eClassWitch) {
         wisdomGap = 3;
-        levelsBetweenSchools = 3;
+        levels_between_schools = 3;
     } else {
         wisdomGap = 6;
-        levelsBetweenSchools = 4;
+        levels_between_schools = 4;
     }
 
     // Dreamcast hero.cpp:2051 calls the typed Hero.h get_secondary_skill
@@ -2194,7 +2194,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         return eSecSkillWisdom;
 
     int i;
-    if (current_hero->last_magic_school_level + levelsBetweenSchools <=
+    if (current_hero->last_magic_school_level + levels_between_schools <=
             current_hero->Level &&
         excluded != eSecSkillSchoolOfFireMagic &&
         excluded != eSecSkillSchoolOfAirMagic &&
@@ -3711,13 +3711,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
         case HERO_LOCATOR_6_ID: case HERO_LOCATOR_7_ID:
             if (rightMouse) {
                 // DC local: infowin.
-                TQuickHeroWindow infoWin(
+                TQuickHeroWindow infowin(
                     gpGame->GetHero(localPlayer->heroes[
                         m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
                     TQuickHeroWindow::ViewAll);
-                infoWin.x = 0x1a4;
-                infoWin.y = 0x172;
-                infoWin.QuickWindowWait();
+                infowin.x = 0x1a4;
+                infowin.y = 0x172;
+                infowin.QuickWindowWait();
                 break;
             }
             if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT)
@@ -5935,7 +5935,7 @@ VA(0x004e5100, 0xBC)
 DC_ADDRESS(0x0d4e68, 0x68)
 MAC_ADDRESS(0x106090, 0xf8)
 DC_LOC(5987, 29)
-TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool schoolMask,
+TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
                                         int magicTerrain) const
 {
     TSpellSchool terrainSchool = const_invalid_school;
@@ -5957,23 +5957,23 @@ TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool schoolMask,
         break;
     }
     TSkillMastery level;
-    if (schoolMask & terrainSchool) {
+    if (school_mask & terrainSchool) {
         level = eMasteryExpert;
     } else {
         level = eMasteryNone;
-        if (schoolMask & eSchoolAir) {
+        if (school_mask & eSchoolAir) {
             if (SSLevel[eSecSkillSchoolOfAirMagic] > level)
                 level = TSkillMastery(SSLevel[eSecSkillSchoolOfAirMagic]);
         }
-        if (schoolMask & eSchoolFire) {
+        if (school_mask & eSchoolFire) {
             if (SSLevel[eSecSkillSchoolOfFireMagic] > level)
                 level = TSkillMastery(SSLevel[eSecSkillSchoolOfFireMagic]);
         }
-        if (schoolMask & eSchoolEarth) {
+        if (school_mask & eSchoolEarth) {
             if (SSLevel[eSecSkillSchoolOfEarthMagic] > level)
                 level = TSkillMastery(SSLevel[eSecSkillSchoolOfEarthMagic]);
         }
-        if (schoolMask & eSchoolWater) {
+        if (school_mask & eSchoolWater) {
             if (SSLevel[eSecSkillSchoolOfWaterMagic] > level)
                 level = TSkillMastery(SSLevel[eSecSkillSchoolOfWaterMagic]);
         }
@@ -6017,13 +6017,13 @@ VA(0x004e5240, 0xEF)
 DC_ADDRESS(0x0d4f64, 0x7a)
 MAC_ADDRESS(0x10621c, 0xec)
 DC_LOC(6071, 23)
-int hero::GetManaCost(int whichSpell, const armyGroup* enemy,
+int hero::GetManaCost(int iWhichSpell, const armyGroup* enemy,
     int magicTerrain) const
 {
-    if (whichSpell == eSpellTitansLightningBolt)
+    if (iWhichSpell == eSpellTitansLightningBolt)
         return 0;
-    TSkillMastery mastery = this->get_spell_level(SpellID(whichSpell), magicTerrain);
-    int cost = akSpellTraits[whichSpell].m_manaCost[mastery];
+    TSkillMastery mastery = this->get_spell_level(SpellID(iWhichSpell), magicTerrain);
+    int cost = akSpellTraits[iWhichSpell].m_manaCost[mastery];
     if (enemy) {
         if (enemy->IsMember(eCreaturePegasus)
             || enemy->IsMember(eCreatureSilverPegasus))

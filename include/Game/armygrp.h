@@ -667,13 +667,13 @@ public:
                 bool apply_limits) const;
     int GetMorale(const class hero* ownerHero, const class town* ownerTown,
                   const class hero* otherHero, const armyGroup* otherGroup,
-                  bool onCursedGround,
+                  bool on_cursed_ground,
                   unsigned char groupAlignments,
-                  bool applyLimits) const;
+                  bool apply_limits) const;
     int GetArmyMorale(int index, const class hero* ownerHero,
                       const class town* ownerTown, int mode,
                       unsigned char groupAlignments,
-                      bool applyLimits) const;
+                      bool apply_limits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
                     const class town* ownerTown, int mode,
                     bool applyLimits) const;

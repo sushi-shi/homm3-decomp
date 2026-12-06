@@ -563,7 +563,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     CObjectType* objType =
                         &map->ObjectTypes[
                             map->Objects[objCell->ObjectIndex].TypeID];
-                    CSprite* sprPtr = map->Sprites[
+                    CSprite* SprPtr = map->Sprites[
                         map->Objects[objCell->ObjectIndex].TypeID];
                     // Dreamcast line 620 performs this third CObject lookup as a
                     // standalone source statement. Its value is optimized out of
@@ -591,21 +591,21 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         int owner = GetFlaggedObjectOwner(
                             GetCell(type_point(triggerX, triggerY, z)));
 
-                        sprPtr->DrawAdvObjWithFlag(
+                        SprPtr->DrawAdvObjWithFlag(
                             (animCtr
                              + map->Objects[objCell->ObjectIndex]
                                    .frameOffset)
-                                % sprPtr->GetNumFrames(0),
+                                % SprPtr->GetNumFrames(0),
                             (objType->Width - objCell->CellX - 1) * 32,
                             (objType->Height - objCell->CellY - 1) * 32,
                             32, 32, memoryBuffer, 0, 0,
                             gGamePalette->Palette[64 + owner], false);
                     } else {
-                        sprPtr->DrawAdvObj(
+                        SprPtr->DrawAdvObj(
                             (animCtr
                              + map->Objects[objCell->ObjectIndex]
                                    .frameOffset)
-                                % sprPtr->GetNumFrames(0),
+                                % SprPtr->GetNumFrames(0),
                             (objType->Width - objCell->CellX - 1) * 32,
                             (objType->Height - objCell->CellY - 1) * 32,
                             32, 32, memoryBuffer, 0, 0, false);
@@ -1503,13 +1503,13 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     gpWindowManager->colorCyclingOn = 0;
     giCycleType = 2;
     {
-        TViewWorldWindow viewWorldWindow;
-        type_point mapCenter = get_map_center();
+        TViewWorldWindow view_world_window;
+        type_point map_center = get_map_center();
 
-        viewWorldWindow.init(mapCenter, false);
-        viewWorldWindow.draw_window();
+        view_world_window.init(map_center, false);
+        view_world_window.draw_window();
         gpWindowManager->colorCyclingOn = 1;
-        viewWorldWindow.DoModal(false);
+        view_world_window.DoModal(false);
     }
     gbInViewWorld = 0;
     UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
@@ -1535,9 +1535,9 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 
     viewable_width = 608 / giViewWorldScale;
     viewable_height = 544 / giViewWorldScale;
-    float skipLevel = 32.0f / giViewWorldScaleFloat;
+    float iSkipLevel = 32.0f / giViewWorldScaleFloat;
     for (i = 0; i < giViewWorldScale; i++)
-        scaleLine[i] = ftol(static_cast<float>(i) * skipLevel);
+        scaleLine[i] = ftol(static_cast<float>(i) * iSkipLevel);
 
     if (viewable_width > MAP_WIDTH)
         viewable_width = MAP_WIDTH;

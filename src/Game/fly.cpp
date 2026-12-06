@@ -165,19 +165,19 @@ int army::Fly(int destIndex)
     long startY = gpCombatManager->cell[gridIndex].refY;
     long spanX = gpCombatManager->cell[destIndex].refX - startX;
     long spanY = gpCombatManager->cell[destIndex].refY - startY;
-    int ttlLoops = static_cast<int>(
+    int iTtlLoops = static_cast<int>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
     if (sMonFrameInfo.iFlightPixelSpan > 0)
-        ttlLoops = (ttlLoops + sMonFrameInfo.iFlightPixelSpan / 2)
+        iTtlLoops = (iTtlLoops + sMonFrameInfo.iFlightPixelSpan / 2)
                     / sMonFrameInfo.iFlightPixelSpan;
     else
-        ttlLoops = 1;
+        iTtlLoops = 1;
 
     float stepX = static_cast<float>(spanX)
-                  / static_cast<float>(ttlLoops);
+                  / static_cast<float>(iTtlLoops);
     float stepY = static_cast<float>(spanY)
-                  / static_cast<float>(ttlLoops);
-    int loop;
+                  / static_cast<float>(iTtlLoops);
+    int iLoop;
 
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;
@@ -190,15 +190,15 @@ int army::Fly(int destIndex)
         int numFlapFrames = stdIcon->GetNumFrames(cs_walk);
         float x = static_cast<float>(startX);
         float y = static_cast<float>(startY);
-        const int flyPeriod = static_cast<long>(
+        const int FLY_PERIOD = static_cast<long>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(numFlapFrames));
 
-        for (loop = 0; loop < ttlLoops; loop++) {
+        for (iLoop = 0; iLoop < iTtlLoops; iLoop++) {
             for (currFrameIndex = 0; currFrameIndex < numFlapFrames;
                     currFrameIndex++) {
-                SLimitData ttlExtent = gpCombatManager->Extent;
+                SLimitData TtlExtent = gpCombatManager->Extent;
                 x += stepX / static_cast<float>(numFlapFrames);
                 y += stepY / static_cast<float>(numFlapFrames);
                 gpCombatManager->SaveScreenPostGrid->Draw(
@@ -216,11 +216,11 @@ int army::Fly(int destIndex)
                 gpCombatManager->SaveBiggestExtent = false;
                 bool scrolled = gpCombatManager->ScrollTo(
                     gpCombatManager->Extent, true, true, true);
-                ttlExtent.Include(gpCombatManager->Extent);
+                TtlExtent.Include(gpCombatManager->Extent);
                 GameTime::DelayTil(glTimers[0]);
-                glTimers[0] = GameTime::NextFrameTime(glTimers[0], flyPeriod);
+                glTimers[0] = GameTime::NextFrameTime(glTimers[0], FLY_PERIOD);
                 if (!scrolled)
-                    gpCombatManager->UpdateCombatArea(ttlExtent);
+                    gpCombatManager->UpdateCombatArea(TtlExtent);
             }
         }
     }

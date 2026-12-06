@@ -154,50 +154,50 @@ DC_LOC(458, 152)
 int town::load(TAbstractFile* infile, int saveVersion)
 {
     int count;
-    char charBuffer;
-    unsigned char ucharBuffer;
+    char char_buffer;
+    unsigned char uchar_buffer;
     unsigned char inBuf[kNumSpells];
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    id = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    id = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    playerOwner = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    playerOwner = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    builtThisTurn = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    builtThisTurn = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    threatening_heroes = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    threatening_heroes = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    townType = charBuffer;
-    count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
-    if (count < sizeof(ucharBuffer))
+    townType = char_buffer;
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    mapX = ucharBuffer;
-    count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
-    if (count < sizeof(ucharBuffer))
+    mapX = uchar_buffer;
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    mapY = ucharBuffer;
-    count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
-    if (count < sizeof(ucharBuffer))
+    mapY = uchar_buffer;
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    mapZ = ucharBuffer;
-    count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
-    if (count < sizeof(ucharBuffer))
+    mapZ = uchar_buffer;
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    boatX = ucharBuffer;
-    count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
-    if (count < sizeof(ucharBuffer))
+    boatX = uchar_buffer;
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    boatY = ucharBuffer;
+    boatY = uchar_buffer;
 
     if (town_army.load(infile) < 0)
         return -1;
@@ -205,14 +205,14 @@ int town::load(TAbstractFile* infile, int saveVersion)
     garrisonHero = loadHeroId(infile, saveVersion);
     occupyingHero = loadHeroId(infile, saveVersion);
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    mageLevel = charBuffer;
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    mageLevel = char_buffer;
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    bIsGrouped = charBuffer;
+    bIsGrouped = char_buffer;
 
     if (saveVersion >= g_saveVersionTownNameString) {
         unsigned short nameLength = readLittleEndianValue<unsigned short>(infile);
@@ -252,12 +252,12 @@ int town::load(TAbstractFile* infile, int saveVersion)
             (inBuf[spell / 8] & (1 << (spell % 8))) != 0;
     }
 
-    count = infile->read(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    ManaVortexFull = charBuffer & 1;
-    pond_amount = (charBuffer >> 1) & 7;
-    pond_resource = charBuffer >> 4;
+    ManaVortexFull = char_buffer & 1;
+    pond_amount = (char_buffer >> 1) & 7;
+    pond_resource = char_buffer >> 4;
 
     count = infile->read(&summoningType, sizeof(summoningType));
     if (count < sizeof(summoningType))
@@ -278,29 +278,29 @@ MAC_ADDRESS(0x1b2290, 0x5e8)  // carcass promotion; anchor-callee armyGroup::sav
 DC_LOC(616, 140)
 int town::save(TAbstractFile* outfile)
 {
-    char charBuffer;
+    char char_buffer;
     char posBuffer;
     unsigned char spellBuf[kNumSpells];
 
-    charBuffer = id;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = id;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = playerOwner;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = playerOwner;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = builtThisTurn;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = builtThisTurn;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = threatening_heroes;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = threatening_heroes;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = townType;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = townType;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
     posBuffer = mapX;
     if (outfile->write(&posBuffer, sizeof(posBuffer))
@@ -326,21 +326,21 @@ int town::save(TAbstractFile* outfile)
     if (town_army.save(outfile) < 0)
         return -1;
 
-    charBuffer = garrisonHero;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = garrisonHero;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = occupyingHero;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = occupyingHero;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = mageLevel;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = mageLevel;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
-    charBuffer = bIsGrouped;
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    char_buffer = bIsGrouped;
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
 
     unsigned short nameLength = cName.size();
@@ -371,10 +371,10 @@ int town::save(TAbstractFile* outfile)
     if (outfile->write(spellBuf, sizeof(spellBuf)) < sizeof(spellBuf))
         return -1;
 
-    charBuffer = static_cast<char>(
+    char_buffer = static_cast<char>(
         (((pond_resource & 7) << 3 | (pond_amount & 7)) << 1) | ManaVortexFull);
-    if (outfile->write(&charBuffer, sizeof(charBuffer))
-        < sizeof(charBuffer))
+    if (outfile->write(&char_buffer, sizeof(char_buffer))
+        < sizeof(char_buffer))
         return -1;
 
     if (outfile->write(&summoningType, sizeof(summoningType))
@@ -1517,11 +1517,11 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
     current_town->set_mask(0);
     current_town->create_building(HALL_VILLAGE_ID);
 
-    __int64 disabledBuildings = 0;
+    __int64 disabled_buildings = 0;
     if (gpGame->sMapHeader.m_victoryCondition.Type
             == eVCBuildHolyGrailStruct
         && !gpGame->sMapHeader.m_victoryCondition.IsGrailTarget(current_town))
-        disabledBuildings = bitNumber[HOLY_GRAIL_ID];
+        disabled_buildings = bitNumber[HOLY_GRAIL_ID];
 
     current_town->boatX = -1;
     current_town->boatY = -1;
@@ -1530,41 +1530,41 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
                                    current_town->mapY + 2)
             && !check_shipyard_square(current_town, current_town->mapX + 1,
                                       current_town->mapY + 2)))
-        disabledBuildings |= bitNumber[DOCK_ID];
+        disabled_buildings |= bitNumber[DOCK_ID];
 
     if (town_setup->bCustomBuildings) {
         // Editor masks have 41 columns; canonical building masks have 44.
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
             if (town_setup->BuildingDisabledMask & bitNumber[i])
-                disabledBuildings |= bitNumber[
+                disabled_buildings |= bitNumber[
                     g_eventBuildingIds[current_town->townType][i]];
         }
-        if (disabledBuildings & bitNumber[HORDE_ID])
-            disabledBuildings |= bitNumber[HORDE_UPG_ID];
-        if (disabledBuildings & bitNumber[HORDE_2_ID])
-            disabledBuildings |= bitNumber[HORDE_2_UPG_ID];
-        current_town->set_legal_buildings(disabledBuildings);
+        if (disabled_buildings & bitNumber[HORDE_ID])
+            disabled_buildings |= bitNumber[HORDE_UPG_ID];
+        if (disabled_buildings & bitNumber[HORDE_2_ID])
+            disabled_buildings |= bitNumber[HORDE_2_UPG_ID];
+        current_town->set_legal_buildings(disabled_buildings);
 
-        __int64 builtMask = 0;
+        __int64 built_mask = 0;
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
             if (town_setup->BuildingBuiltMask & bitNumber[i])
-                builtMask |= town::included_buildings[current_town->townType][
+                built_mask |= town::included_buildings[current_town->townType][
                         g_eventBuildingIds[current_town->townType][i]]
                     | bitNumber[g_eventBuildingIds[current_town->townType][i]];
         }
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if ((builtMask & bitNumber[i])
+            if ((built_mask & bitNumber[i])
                 && !current_town->is_legal_building(type_building_id(i)))
-                builtMask &= ~bitNumber[i];
+                built_mask &= ~bitNumber[i];
         }
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if (builtMask & bitNumber[i])
+            if (built_mask & bitNumber[i])
                 current_town->create_building(type_building_id(i));
         }
         return;
     }
 
-    current_town->set_legal_buildings(disabledBuildings);
+    current_town->set_legal_buildings(disabled_buildings);
     if (town_setup->HasFort)
         current_town->create_building(CASTLE_FORT_ID);
     if (current_town->playerOwner >= 0) {
@@ -1728,12 +1728,12 @@ bool town::can_build(short building_id) const
                 return !gpGame->player[playerOwner].HasCapitol();
             char thisTownType = townType;
             __int64 requirements = gHierarchyMask[thisTownType][building_id];
-            __int64 buildingMask = get_building_mask();
+            __int64 building_mask = get_building_mask();
             if (gpGame->is_tutorial && building_id == DWELLING_2_ID
                 && thisTownType == TOWN_CASTLE)
                 requirements &= ~bitNumber[BLACKSMITH_ID];
-            if (!(buildingMask & bitNumber[building_id])
-                && (buildingMask & requirements) == requirements)
+            if (!(building_mask & bitNumber[building_id])
+                && (building_mask & requirements) == requirements)
                 return true;
         }
     }
@@ -1747,14 +1747,14 @@ VA(0x005c0e60, 0xC0)
 DC_ADDRESS(0x16865c, 0xb6)
 MAC_ADDRESS(0x1b6994, 0xf8)
 DC_LOC(2139, 21)
-bool town::can_ever_build(int buildingId) const
+bool town::can_ever_build(int building_id) const
 {
-    if (is_legal_building(type_building_id(buildingId))) {
-        if (buildingId == DOCK_ID)
+    if (is_legal_building(type_building_id(building_id))) {
+        if (building_id == DOCK_ID)
             return CanBuildDock();
-        if (!(buildingId == HALL_CAPITOL_ID
+        if (!(building_id == HALL_CAPITOL_ID
               && gpGame->player[playerOwner].HasCapitol())) {
-            __int64 requirements = gHierarchyMask[townType][buildingId];
+            __int64 requirements = gHierarchyMask[townType][building_id];
             if (((get_building_mask() | legal_buildings) & requirements) == requirements)
                 return true;
         }
@@ -1910,10 +1910,10 @@ VA(0x005c13b0, 0x83)
 DC_ADDRESS(0x168b54, 0x4c)
 MAC_ADDRESS(0x1b6f1c, 0x88)
 DC_LOC(2343, 5)
-void town::PlaceInMap(int heroId, long playerId, bool resetFlags)
+void town::PlaceInMap(int hero_id, long player_id, bool reset_flags)
 {
-    hero* newHero = gpGame->GetHero(heroId);
-    newHero->PlaceInMap(playerId, get_location(), resetFlags);
+    hero* newHero = gpGame->GetHero(hero_id);
+    newHero->PlaceInMap(player_id, get_location(), reset_flags);
 }
 
 VA(0x005c1440, 0xC)

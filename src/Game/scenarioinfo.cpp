@@ -132,9 +132,9 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // record one new/construct/push_back statement per button), inlining
     // the hotspot y (flat), and respelling the starting-hero id (98.55%).
     char sTemp[256];
-    char lossText[1024];
+    char LossText[1024];
     char tempName[256];
-    char victoryText[1024];
+    char VictoryText[1024];
 
     Widgets.reserve(100);
 
@@ -215,13 +215,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    gpGame->GetVictoryConditionText(victoryText);
-    gpGame->GetLossConditionText(lossText);
+    gpGame->GetVictoryConditionText(VictoryText);
+    gpGame->GetLossConditionText(LossText);
     Widgets.push_back(new textWidget(
-        453, 299, 288, 32, victoryText, "smalfont.fnt", font::WHITE, 100,
+        453, 299, 288, 32, VictoryText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        453, 358, 288, 32, lossText, "smalfont.fnt", font::WHITE, 100,
+        453, 358, 288, 32, LossText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     int i;

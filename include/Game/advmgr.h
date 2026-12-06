@@ -1098,8 +1098,8 @@ private:
                            bool human_player);
     void DoEventFlotsam(class hero* current_hero, NewmapCell* cell,
                         type_point point, bool human_player);
-    void DoEventFountain(class hero* currentHero, ExtraInfoUnion* cell,
-                         bool humanPlayer);
+    void DoEventFountain(class hero* current_hero, ExtraInfoUnion* cell,
+                         bool human_player);
     void DoEventFountainOfYouth(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
     void DoEventGarden(class hero* current_hero, NewmapCell* cell,
@@ -1109,8 +1109,8 @@ private:
     // The two objects that pay a resource out of the cell's own packed
     // record. Both take ExtraInfoUnion for the same reason the war school
     // and the two mills do: nothing but the +0x00 dword is ever touched.
-    void DoEventLeanTo(class hero* currentHero, ExtraInfoUnion* cell,
-                       bool humanPlayer);
+    void DoEventLeanTo(class hero* current_hero, ExtraInfoUnion* cell,
+                       bool human_player);
     void DoEventLibrary(class hero* current_hero, NewmapCell* cell,
                         bool human_player);
     void DoEventLighthouse(NewmapCell* cell, bool human_player);
@@ -1122,18 +1122,18 @@ private:
     // The two mana refills. Both take the union pointer for the same
     // reason as the mills: only the +0x00 dword is ever touched, and the
     // well's whole use of it is a single `cell->value = 0`.
-    void DoEventMagicSpring(class hero* currentHero, ExtraInfoUnion* cell,
-                            bool humanPlayer);
-    void DoEventMagicWell(class hero* currentHero, ExtraInfoUnion* cell,
-                          bool humanPlayer);
+    void DoEventMagicSpring(class hero* current_hero, ExtraInfoUnion* cell,
+                            bool human_player);
+    void DoEventMagicWell(class hero* current_hero, ExtraInfoUnion* cell,
+                          bool human_player);
     void DoEventMercenaryCamp(class hero* current_hero, NewmapCell* cell,
                               bool human_player);
     void DoEventMermaid(class hero* current_hero, NewmapCell* cell,
                         bool human_player);
     void DoEventMine(NewmapCell* cell, class hero* current_hero,
                      type_point point, bool human);
-    void DoEventMysticalGarden(class hero* currentHero, ExtraInfoUnion* cell,
-                               bool humanPlayer);
+    void DoEventMysticalGarden(class hero* current_hero, ExtraInfoUnion* cell,
+                               bool human_player);
     void DoEventOasis(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
     void do_event_pyramid(class hero* current_hero, NewmapCell* cell,
@@ -1152,8 +1152,8 @@ private:
                         type_point point, bool human_player);
     void DoEventSeaChest(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
-    void DoEventSkeleton(class hero* currentHero, ExtraInfoUnion* cell,
-                         bool humanPlayer);
+    void DoEventSkeleton(class hero* current_hero, ExtraInfoUnion* cell,
+                         bool human_player);
     // The shipwreck survivor (jump-table arm 0x56). FOUR arguments and
     // `ret 0x10` - the point is EraseAndFizzle's again.
     void DoEventSurvivor(class hero* current_hero, NewmapCell* cell,
@@ -1190,34 +1190,34 @@ private:
                           bool human_player);
     void DoEventTreasure(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
-    void DoEventTreeOfKnowledge(class hero* currentHero,
-                                ExtraInfoUnion* cell, bool humanPlayer);
+    void DoEventTreeOfKnowledge(class hero* current_hero,
+                                ExtraInfoUnion* cell, bool human_player);
     void do_event_undead_lair(class hero* current_hero, NewmapCell* cell,
                               const char* question_text,
                               const char* empty_text,
                               const char* reward_text,
                               unsigned long visited_flag,
                               type_point point);
-    void DoEventWagon(class hero* currentHero, ExtraInfoUnion* cell,
-                      bool humanPlayer);
+    void DoEventWagon(class hero* current_hero, ExtraInfoUnion* cell,
+                      bool human_player);
     void DoEventWanderingMonster(NewmapCell* cell, class hero* current_hero,
                                  type_point point, bool human_player);
     void DoWanderingMonsterResult(NewmapCell* cell, class hero* current_hero,
                                   type_point point, bool human_player);
-    void DoEventWarSchool(class hero* currentHero, ExtraInfoUnion* cell,
-                          bool humanPlayer);
-    void do_event_warrior_tomb(class hero* currentHero, ExtraInfoUnion* cell,
-                               bool humanPlayer);
-    void do_event_water_wheel(class hero* currentHero, ExtraInfoUnion* cell,
-                              bool humanPlayer);
+    void DoEventWarSchool(class hero* current_hero, ExtraInfoUnion* cell,
+                          bool human_player);
+    void do_event_warrior_tomb(class hero* current_hero, ExtraInfoUnion* cell,
+                               bool human_player);
+    void do_event_water_wheel(class hero* current_hero, ExtraInfoUnion* cell,
+                              bool human_player);
     void do_event_watering_hole(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
     void do_event_whirlpool(class hero* current_hero, NewmapCell* cell,
                             bool human_player);
-    void do_event_windmill(class hero* currentHero, ExtraInfoUnion* cell,
-                           bool humanPlayer);
-    void do_event_witch_hut(class hero* currentHero, ExtraInfoUnion* cell,
-                            bool humanPlayer);
+    void do_event_windmill(class hero* current_hero, ExtraInfoUnion* cell,
+                           bool human_player);
+    void do_event_witch_hut(class hero* current_hero, ExtraInfoUnion* cell,
+                            bool human_player);
     void monsters_fight(class hero* current_hero, NewmapCell* cell,
                         type_point point, bool human_player);
     void monsters_flee(class hero* current_hero, NewmapCell* cell,

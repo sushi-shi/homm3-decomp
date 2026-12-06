@@ -1137,7 +1137,7 @@ public:
     {
         value_of_well = arg;
     }
-    TSkillMastery GetSpellSchoolLevel(TSpellSchool schoolMask,
+    TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask,
                                       int magicTerrain) const;
 
     // Complete's two-argument member accepts the terrain id so the four
@@ -1157,7 +1157,7 @@ public:
     {
         return available_spells[spell];
     }
-    int GetManaCost(int whichSpell, const class armyGroup* enemy,
+    int GetManaCost(int iWhichSpell, const class armyGroup* enemy,
                     int magicTerrain) const;
 
     DC_ADDRESS(0x023058, 0x34)

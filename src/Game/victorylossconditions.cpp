@@ -243,17 +243,17 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
         return false;
 
     // DC records the target and wildcard locals at the same outer lifetime.
-    type_point anyTownLoc(-1, -1, -1);
-    type_point grailTownLoc(TownX, TownY, TownZ);
+    type_point any_town_loc(-1, -1, -1);
+    type_point grail_town_loc(TownX, TownY, TownZ);
     int player = 0;
     for (;;) {
         if (gpGame->OnSameTeam(player, giCurPlayer)) {
             for (int j = 0; j < gpGame->player[player].numTowns; ++j) {
                 town* thisTown = gpGame->GetTown(
                     gpGame->player[player].towns[j]);
-                type_point thisTownLoc = thisTown->get_location();
+                type_point this_town_loc = thisTown->get_location();
                 bool hasGrail = false;
-                if (thisTownLoc == grailTownLoc || anyTownLoc == grailTownLoc)
+                if (this_town_loc == grail_town_loc || any_town_loc == grail_town_loc)
                     hasGrail = thisTown->HasBuilding(HOLY_GRAIL_ID, true);
                 if (hasGrail) {
                     playerWinner = thisTown->playerOwner;

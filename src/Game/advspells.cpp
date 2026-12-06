@@ -39,10 +39,10 @@ void advManager::CheckCastSpell()
 
     hero* currentHero = gpGame->GetCurrHero();
     {
-        TSpellbookWindow spellBookWindow(*currentHero, NULL,
+        TSpellbookWindow spell_book_window(*currentHero, NULL,
                                    TSpellbookWindow::eContextAdventure,
                                    currentHero->get_special_terrain());
-        spellBookWindow.DoModal(false);
+        spell_book_window.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
@@ -201,12 +201,12 @@ void advManager::SummonBoat(TSkillMastery level)
                 && theBoat->mapX < map_origin.x + 19
                 && theBoat->mapY >= map_origin.y
                 && theBoat->mapY < map_origin.y + 17) {
-                SLimitData boatLimits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
+                SLimitData boat_limits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
                                       32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
-                boatLimits.Clip(mapLimits);
-                gpWindowManager->SaveFizzleSourceX(boatLimits);
+                boat_limits.Clip(mapLimits);
+                gpWindowManager->SaveFizzleSourceX(boat_limits);
                 CompleteDraw(false);
-                gpWindowManager->FizzleForwardX(boatLimits, -1);
+                gpWindowManager->FizzleForwardX(boat_limits, -1);
             }
             theBoat->mapX = x;
             theBoat->mapY = y;
@@ -225,14 +225,14 @@ void advManager::SummonBoat(TSkillMastery level)
             }
         }
 
-        SLimitData boatLimits(((x - map_origin.x) - 1) * 32, ((y - map_origin.y) - 1) * 32,
+        SLimitData boat_limits(((x - map_origin.x) - 1) * 32, ((y - map_origin.y) - 1) * 32,
                               ((x - map_origin.x) + 3) * 32, ((y - map_origin.y) + 2) * 32);
-        boatLimits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
-        gpWindowManager->SaveFizzleSourceX(boatLimits);
+        gpWindowManager->SaveFizzleSourceX(boat_limits);
         CompleteDraw(false);
-        gpWindowManager->FizzleForwardX(boatLimits, -1);
+        gpWindowManager->FizzleForwardX(boat_limits, -1);
         UpdateScreen(0, 0);
         Reseed(0, 0);
         WaitEndSample(sample, -1);
@@ -256,8 +256,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
     const TSpellTraits& traits = akSpellTraits[eSpellScuttleBoat];
 
     {
-        TSkuttleBoatWindow skuttleWindow;
-        skuttleWindow.DoModal(false);
+        TSkuttleBoatWindow skuttle_window;
+        skuttle_window.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn == 0) {
@@ -281,17 +281,17 @@ void advManager::SkuttleBoat(TSkillMastery level)
         // The fizzle covers the boat's sprite footprint: one cell of slack
         // left and above, three cells wide and two deep, in 32-pixel map
         // cells relative to the current radar origin.
-        SLimitData boatLimits(
+        SLimitData boat_limits(
             32 * (theBoat.mapX - map_origin.x) - 32,
             32 * (theBoat.mapY - map_origin.y) - 32,
             32 * (theBoat.mapX - map_origin.x + 3),
             32 * (theBoat.mapY - map_origin.y + 2));
-        boatLimits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
-        gpWindowManager->SaveFizzleSourceX(boatLimits);
+        gpWindowManager->SaveFizzleSourceX(boat_limits);
         CompleteDraw(false);
-        gpWindowManager->FizzleForwardX(boatLimits, -1);
+        gpWindowManager->FizzleForwardX(boat_limits, -1);
         theBoat.allocated = 0;
         Reseed(0, 0);
         WaitEndSample(sample, -1);
@@ -408,10 +408,10 @@ DC_LOC(485, 112)
 void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellTownPortal];
-    const int movementCost[4] = {300, 300, 300, 200};
+    const int movement_cost[4] = {300, 300, 300, 200};
     hero* who = gpGame->GetCurrHero();
 
-    int cost = movementCost[level];
+    int cost = movement_cost[level];
     if (who->currMobility < cost) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog(
@@ -592,7 +592,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
                             bool draw_changes,
                             bool is_replay)
 {
-    int oldShowIt = bShowIt;
+    int bOldShowIt = bShowIt;
     if (!draw_changes)
         bShowIt = 0;
 
@@ -605,13 +605,13 @@ void advManager::TeleportTo(hero* who, type_point destination,
     NewmapCell* newCell = GetCell(destination);
     GetCell(who->get_location());
 
-    bool wasMobilized = bCurHeroMobile;
+    bool was_mobilized = bCurHeroMobile;
     SetHeroContext(who->id, 0, false, draw_changes);
 
-    SAMPLE2 teleportSample;
-    teleportSample.playSample = NULL;
+    SAMPLE2 teleport_sample;
+    teleport_sample.playSample = NULL;
     if (draw_changes || gpCurPlayer->IsLocalHuman()) {
-        teleportSample = LoadPlaySample(sample_name);
+        teleport_sample = LoadPlaySample(sample_name);
         CompleteDraw(false);
         if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
             if ((gConfig.BlackoutComputer == 0
@@ -655,8 +655,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
             gpWindowManager->SaveFizzleSourceX(8, 8, 0x250, 0x220);
             gpAdvManager->RedrawAdvScreen(false, false);
             gpWindowManager->FizzleForwardX(8, 8, 0x250, 0x220, -1);
-            if (teleportSample.playSample != NULL)
-                WaitEndSample(teleportSample, -1);
+            if (teleport_sample.playSample != NULL)
+                WaitEndSample(teleport_sample, -1);
         }
     } else {
         cursorVisible = false;
@@ -664,7 +664,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
             who->obscure_cell();
     }
 
-    if (!wasMobilized)
+    if (!was_mobilized)
         DemobilizeCurrHero(false, draw_changes);
 
     if (bShowIt) {
@@ -683,5 +683,5 @@ void advManager::TeleportTo(hero* who, type_point destination,
         ForceNewHover();
     }
 
-    bShowIt = oldShowIt;
+    bShowIt = bOldShowIt;
 }

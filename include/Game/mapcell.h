@@ -608,7 +608,7 @@ public:
     void SetMagicSpring(short id, bool full);
     SpellID get_pyramid_spell() const;
     bool pyramid_is_guarded() const;
-    void set_pyramid(bool guards, SpellID newSpell);
+    void set_pyramid(bool guards, SpellID new_spell);
     ScholarAwards GetScholarAward() const;
     TPrimarySkill GetScholarPrimarySkill() const;
     TSecondarySkill GetScholarSecondarySkill() const;
@@ -1138,7 +1138,7 @@ private:
 public:
     int Load(TAbstractFile* infile, int size, bool twoLayers,
              int saveVersion);
-    int Save(TAbstractFile* outfile, int size, unsigned char twoLayers);
+    int Save(TAbstractFile* outfile, int size, unsigned char two_layers);
     // `ret 0x10`: FOUR arguments, one more than Save's three. The fourth is
     // the map version, and Read forwards it verbatim to readMapObjects and
     // readTimedEventList and reads it nowhere else.
@@ -1525,10 +1525,10 @@ inline bool ExtraInfoUnion::pyramid_is_guarded() const { return pyramid_info.gua
 VA(0x004c2330, 0x27)
 DC_ADDRESS(0x09c878, 0x20)
 DC_LOC(1056, 3)
-inline void ExtraInfoUnion::set_pyramid(bool guards, SpellID newSpell)
+inline void ExtraInfoUnion::set_pyramid(bool guards, SpellID new_spell)
 {
     pyramid_info.guarded = guards;
-    pyramid_info.spell = newSpell;
+    pyramid_info.spell = new_spell;
 }
 
 // All four scholar reward fields are signed.
