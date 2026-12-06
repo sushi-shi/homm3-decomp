@@ -4471,7 +4471,8 @@ void readRmgTemplateZones(
 // - Mac counts the first creature loop, the key tents and the dwellings in
 //   r30 but the seer-hut creature loop in r27. CodeWarrior gives one shared
 //   counter r27 in both loops (compiled) and r30/r27 for two declarations:
-//   the seer-hut loop declares its own counter.
+//   the seer-hut loop declares its own counter (reusing the first loop's
+//   measures h3maped 99.87 -> 99.95, against that record).
 // - The root's cost must be 8011..8013 for the game's pattern (replay): at
 //   8010 the expansion of insert(pos, value) starts one site late (the
 //   artifact 0x45 and resource 0x4c registrations swap their retained call).
@@ -5719,6 +5720,12 @@ void type_random_map_generator::fillZoneArea(TRmgZone* zone, TRmgHalfEdge* first
 // wrappers around them are byte-flat here and add four Mac calls retail does
 // not have. Native editor 0x4a35ce keeps the pending end in EAX through
 // back() at 0x4a35e5; it does not reload that pointer.
+// The loop locals are declared at function scope: the editor then gives
+// the pushed zero a home of its own below the connection index and its
+// scaled offset (0x40 frame, 99.76 -> 100), where block-scoped locals let
+// it share the offset's slot; the game shares it either way and is
+// byte-equal. A named zero in the column loop also gave the editor's frame
+// but took the same extra home in the game (99.78).
 VA(0x0053D8E0, 0x1EC)
 MAC_ADDRESS(0x23f218, 0x2f0) // anchor-callee 0x53dcd2/0x53e020; Complete-only, ret 4
 VA_AT(h3maped, 0x004a3554, 0x1bc)
@@ -5727,22 +5734,30 @@ void type_random_map_generator::propagateZoneDistances(TRmgZone* zone)
     std::vector<TRmgZone*> pending;
     std::vector<int> costs;
     int distanceCount = zone->getZoneDistanceCount();
-    for (int column = 0; column < distanceCount; ++column) {
+    int column;
+    TRmgZone* current;
+    TRmgTemplateZone* slot;
+    int distance;
+    unsigned int connection;
+    TRmgZone* next;
+    int last;
+    int first;
+    int middle;
+    for (column = 0; column < distanceCount; ++column) {
         pending.push_back(zone);
         costs.push_back(0);
         while (pending.size() > 0) {
-            TRmgZone* current = pending.back();
+            current = pending.back();
             pending.pop_back();
-            TRmgTemplateZone* slot = current->getTemplateZone();
+            slot = current->getTemplateZone();
             costs.pop_back();
-            int distance = current->getZoneDistance(column) + 1;
-            for (unsigned int connection = 0; connection < slot->m_connections.size(); ++connection) {
-                TRmgZone* next = m_zones[slot->m_connections[connection].m_destination->m_zoneIndex];
+            distance = current->getZoneDistance(column) + 1;
+            for (connection = 0; connection < slot->m_connections.size(); ++connection) {
+                next = m_zones[slot->m_connections[connection].m_destination->m_zoneIndex];
                 if (next->getZoneDistance(column) > distance) {
                     next->setZoneDistance(column, distance);
-                    int last = pending.size();
-                    int first = 0;
-                    int middle;
+                    last = pending.size();
+                    first = 0;
                     while (1) {
                         middle = (last + first) >> 1;
                         if (last <= first)
