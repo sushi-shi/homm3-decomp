@@ -47,7 +47,9 @@ DATA(0x00660874) int giWalkingTo2 = -1;
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00660878) long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 4, 5, 6, 7, 3 };
 DATA(0x00660898) long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 7, 3, 4, 5, 6 };
-DATA(0x00693858) int giWalkingYMod;
+// Defined with a zero: retail lays it out behind army's walk-ordered .bss
+// (docs/vc6/data-layout.md), and Dreamcast's army.cpp keeps it in .data.
+DATA(0x00693858) int giWalkingYMod = 0;
 
 #ifdef min
 #undef min

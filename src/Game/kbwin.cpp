@@ -443,8 +443,14 @@ void InitVideo()
 {
 }
 
+// hwndApp, hmnuApp, bInShutDown, g_appDeactivated, gEventHandle,
+// g_musicWasPlaying and gbNoDialogMenusOn are defined with a zero: retail
+// lays them out behind kbwin's walk-ordered .bss in this order (0x699600..
+// 0x69961b, docs/vc6/data-layout.md), and Dreamcast's kbwin.cpp keeps
+// hwndApp, hmnuApp, bInShutDown, gEventHandle and gbNoDialogMenusOn in its
+// .data in the same order.
 DATA(0x00699600)
-HWND hwndApp;
+HWND hwndApp = NULL;
 
 DATA(0x006995b4)
 HINSTANCE hInstApp;
@@ -456,10 +462,16 @@ DATA(0x006995bc)
 HMENU hmnuCurrent;
 
 DATA(0x00699604)
-HMENU hmnuApp;
+HMENU hmnuApp = NULL;
 
-DATA(0x00699618)
-int gbNoDialogMenusOn;
+// ShutDown sets its global after testing its private __inside__ latch;
+// AppWndProc and the sound routines also inspect this shared flag in both
+// versions.
+DATA(0x00699608)
+bool bInShutDown = false;
+
+DATA(0x00699609)
+bool g_appDeactivated = false;
 
 DATA(0x0067f820)
 char g_windowClassName[] = "Heroes III";
@@ -473,7 +485,7 @@ DATA(0x0067f82c)
 char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
 
 DATA(0x0069960c)
-HANDLE gEventHandle;
+HANDLE gEventHandle = NULL;
 
 DATA(0x006995c0)
 char gcCommandLine[61];
@@ -486,17 +498,11 @@ LONG g_appWindowStyle;
 DATA(0x00699598)
 RECT g_appWindowRect;
 
-// ShutDown sets its global after testing its private __inside__ latch;
-// AppWndProc and the sound routines also inspect this shared flag in both
-// versions.
-DATA(0x00699608)
-bool bInShutDown;
-
-DATA(0x00699609)
-bool g_appDeactivated;
-
 DATA(0x00699614)
-bool g_musicWasPlaying;
+bool g_musicWasPlaying = false;
+
+DATA(0x00699618)
+int gbNoDialogMenusOn = 0;
 
 // Values read from the retail image (.data 0x67f930, stride 8): a
 // zero sentinel row - the scan's scanPosition=0 default - then the

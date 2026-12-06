@@ -30,8 +30,26 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-// Retail scalar state; startup initial values come from the pinned image.
-DATA(0x0069ca50) CHotSeatMan* pHotSeatMan;
+// GameMode, pDPlay, g_lobbyLaunched, gbPlayerDrop, g_weMoved and the two
+// local statics DPSD::__inside__ and PollRemote::lastActiveUpdate are defined
+// with a zero, in this order: retail lays them out behind remote's
+// walk-ordered .bss (0x69d804..0x69d81b, docs/vc6/data-layout.md), and
+// Dreamcast's remote.cpp keeps GameMode, pDPlay, g_lobbyLaunched,
+// gbPlayerDrop and lastActiveUpdate in its .data in the same order.
+
+// The PC layout is crossed from the HD build through whole-function operand
+// correspondence; the names and types are the Dreamcast CodeView globals.
+// Retail-only byte armed when player-drop recovery resumes through
+// game::NextPlayer. No surviving symbol attests a semantic name.
+DATA(0x0069d804) unsigned char GameMode = 0;
+// DC names the network singleton pDPlay; retail's remote/front-end call
+// graph locates the pointer at 0x69d808.
+DATA(0x0069d808) CDPlayHeroes* pDPlay = NULL;
+// Retail oldmain stores the TestIfLobbyLaunched result directly here;
+// main-menu host handling agrees.
+DATA(0x0069d80c) bool g_lobbyLaunched = false;
+DATA(0x0069d80d) bool gbPlayerDrop = false;
+DATA(0x0069d80e) bool g_weMoved = false;
 
 // remote.cpp's CHourGlass wrapper expands these two singleselectionwindow
 // helpers at each use. They stay file-local declarations because this is the
@@ -60,7 +78,7 @@ DC_LOC(102, 20)
 void DPSD(int iDPErr, char* cFile, int iLine)
 {
     DATA(0x0069d814)
-    static bool __inside__;
+    static bool __inside__ = false;
 
     if (__inside__)
         return;
@@ -228,22 +246,9 @@ bool CDPlayHeroes::PollRemote()
     }
 }
 
-// DC names the network singleton pDPlay; retail's remote/front-end call
-// graph locates the pointer at 0x69d808.
-DATA(0x0069d808) CDPlayHeroes* pDPlay;
-// Retail oldmain stores the TestIfLobbyLaunched result directly here;
-// main-menu host handling agrees.
-DATA(0x0069d80c) bool g_lobbyLaunched;
 // Dreamcast publishes gcTCPAddress as char[21]; retail's client launch arm
 // passes this exact cell both to the log formatter and InitConnection.
 
-// The PC layout is crossed from the HD build through whole-function operand
-// correspondence; the names and types are the Dreamcast CodeView globals.
-// Retail-only byte armed when player-drop recovery resumes through
-// game::NextPlayer. No surviving symbol attests a semantic name.
-DATA(0x0069d804) unsigned char GameMode;
-DATA(0x0069d80d) bool gbPlayerDrop;
-DATA(0x0069d80e) bool g_weMoved;
 DATA(0x00682a38) bool gbFollowPlayerMode = true;
 
 static const long g_playerActiveUpdateInterval = 600000;
@@ -1260,7 +1265,7 @@ DC_LOC(1454, 25)
 void PollRemote()
 {
     // Dreamcast's local static.
-    DATA(0x0069d818) static unsigned long lastActiveUpdate;
+    DATA(0x0069d818) static unsigned long lastActiveUpdate = 0;
     if (gbGameOver || !gbRemoteOn || !pDPlay)
         return;
 

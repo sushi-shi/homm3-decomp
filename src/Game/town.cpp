@@ -110,8 +110,9 @@ DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS
 };
 DATA(0x00642e20) const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS] = { type_building_id(18), type_building_id(19), type_building_id(24), type_building_id(25) };
 
-// Retail scalar state; startup initial values come from the pinned image.
-DATA(0x006aa5f0) int bEnteringTown;
+// Defined with a zero: retail lays it out behind town's walk-ordered .bss
+// (docs/vc6/data-layout.md), and Dreamcast's town.cpp keeps it in .data.
+DATA(0x006aa5f0) int bEnteringTown = 0;
 
 // Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC
 // data segment brackets it with town's other statics

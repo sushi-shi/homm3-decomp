@@ -29,6 +29,12 @@
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x0069ca28) static TMultiPlayerWindow* g_multiPlayerWindow;
 
+// The hot-seat manager is this object's: retail holds it directly behind
+// multiplayerwindow's walk-ordered .bss (an explicit zero,
+// docs/vc6/data-layout.md), and Dreamcast's multiplayerwindow.cpp defines it
+// in its .data. remote.cpp and the rest reach it through remote.h.
+DATA(0x0069ca50) CHotSeatMan* pHotSeatMan = NULL;
+
 bool InitRemote(eNetGameType netGameType, const char* sUserName);
 bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
