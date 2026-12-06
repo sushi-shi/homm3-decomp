@@ -6388,24 +6388,23 @@ void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position
 // it: retail copies the bounds, then the index, then the position, in
 // sequence, where the direct member chain interleaved the three and swapped
 // EDX/ECX in the perimeter clamps (96.61 -> 99.94).
-// Residual, the same in both images: the candidate scan's lookup multiplies
-// level by height (mov eax,[level]; imul eax,[height], game 0x53f6c4,
-// editor 0x4a4b1a) where the reset and selection lookups multiply height
-// by level, as all three do here. The editor also adds the cell base to
-// the index there instead of indexing off it. A named scan cell gives the
-// editor that add (99.93) but takes the game's base register (96.65); the
-// three-coordinate overload, either operand spelling of its product, the
-// generator's forwarder and a cost accessor are byte-equal to this form.
-// Diagnosis, not adopted: the scan written as
-// m_map.getMapItem(position.getX(), position.getY(), position.m_z) gives
-// retail's level-first multiply in both images (game 100, editor 99.20,
-// where only the base add remains; with a named cell on top the editor is
-// 100 and the game 95.40). The accessor-read x and y are what turn the
-// product: the same overload with bare fields is byte-equal to this form.
-// Mac copies the whole position once at this lookup (0x2415f0..0x241604),
-// the by-value position overload, so the scalar call is not written here;
-// reading x and y through accessors inside that overload's body turns
-// every caller (prepareJunctionZone 75.45, 20 game functions lower).
+// Retail's candidate scan multiplies level by height (mov eax,[level];
+// imul eax,[height], game 0x53f6c4, editor 0x4a4b1a) where the reset and
+// selection lookups multiply height by level. With the by-value position
+// lookup there, the three-coordinate overload with bare fields, either
+// operand spelling of its product, the generator's forwarder and a cost
+// accessor on the cell all kept the height-first product.
+// The candidate scan reads the cost through the map's by-value
+// getZonePathCost(position) (rmg.h): Mac copies the whole position once at
+// this lookup (0x2415f0..0x241604), and the helper's accessor-read x and y
+// give retail's level-first multiply (game 99.94 -> 100, editor 99.13 ->
+// 99.20, where only the base add remains). The same reads inside the
+// by-value getMapItem overload turn every caller (prepareJunctionZone
+// 75.45, 20 game functions lower), and the helper at
+// floodWaterZoneDistances' popped cell lowers that function (88.02).
+// Editor residual: retail adds the cell base to the scaled index before
+// the cost read (0x4a4b31). A named scan cell gives that (editor 100) but
+// takes the game's base register (95.40), in the caller or in the helper.
 VA(0x0053F470, 0x409)
 MAC_ADDRESS(0x24123c, 0x638)
 VA_AT(h3maped, 0x004a4913, 0x37b)
@@ -6443,7 +6442,7 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
         std::vector<TRmgMapPosition> candidates;
         for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
             for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
-                if (m_map.getMapItem(position)->m_movement.m_zonePathCost >= RMG_ISLAND_CLEARANCE)
+                if (m_map.getZonePathCost(position) >= RMG_ISLAND_CLEARANCE)
                     candidates.push_back(position);
             }
         }
@@ -6592,14 +6591,17 @@ void type_random_map_generator::markZoneBoundaryObstacles()
 // and 0x2423a8 (byte-neutral on Windows).
 // The editor's code is retail's; its one difference is the unnamed target
 // of terrains.clear() (0x4ae288), which is placed from this caller.
-// Game residual (99.95): the third scan multiplies height by level where
-// ours multiplies level by height. It is C2's phase flag (docs/vc6/
-// phase-flag.md): compile-m gives retail's bytes for phase 0 at every
-// declaration offset, and this function is not first in the unit, so retail
-// did not meet one of our six early constant tests as a branch. Each setter
-// written out (both scans), the three-coordinate lookup, the level read
-// from the outer position, a repeated lookup, size() == 0, a reference item,
-// resize(0) and clear() outside the test are flat or lower.
+// The third rectangle reads the position through getX()/getY(): the game's
+// third scan then multiplies height by level as retail does at +0x3af
+// (99.96 -> 100; the editor stays exact). Either Y read alone does it, the
+// X reads alone do not, and the same accessors in all three rectangles
+// leave the game's product as it was and lower the editor (99.95). It was
+// recorded as C2's phase flag (docs/vc6/phase-flag.md: compile-m gives
+// retail's bytes for phase 0 at every declaration offset); the accessor
+// reads reach the same bytes without it. Flat or lower before that: each
+// setter written out (both scans), the three-coordinate lookup, the level
+// read from the outer position, a repeated lookup, size() == 0, a reference
+// item, resize(0) and clear() outside the test.
 VA(0x0053FCB0, 0x5EC)
 MAC_ADDRESS(0x241e9c, 0x770)
 void type_random_map_generator::repairWaterZoneBorders()
@@ -6661,10 +6663,10 @@ void type_random_map_generator::repairWaterZoneBorders()
                     }
                 }
 
-                bounds.m_minimumY = max(position.m_y - 2, 0);
-                bounds.m_minimumX = max(position.m_x - 2, 0);
-                bounds.m_maximumY = min(position.m_y + 3, m_map.getHeight());
-                bounds.m_maximumX = min(position.m_x + 3, m_map.getWidth());
+                bounds.m_minimumY = max(position.getY() - 2, 0);
+                bounds.m_minimumX = max(position.getX() - 2, 0);
+                bounds.m_maximumY = min(position.getY() + 3, m_map.getHeight());
+                bounds.m_maximumX = min(position.getX() + 3, m_map.getWidth());
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         TRmgMapItem* item = getMapItem(nearby);
@@ -7586,14 +7588,24 @@ unsigned char type_random_map_generator::createShipyardConnection(
 // (the getTemplateZone() result; the destination's stays a field read, which
 // the editor needs), and reloads the candidate base after rand() while
 // keeping the count: the named unsigned selection of the town placers.
-// Residual: retail keeps clear()'s erase out of line (one to three more
-// free inline sites after it, or 54 less budget), the water test
-// materializes the terrain in a register (Mac 0x244c98 tests it apart from
-// the level comparison, with a beq/bne pair), and the destination pointer
-// stays in EDX while its level position address is formed (+0x1d1). Failed
-// probes: getTerrain(), a one-case switch, inline water predicates (byte or
+// Retail bug: the water test reads the source zone's terrain twice (the
+// second was presumably meant for the destination). Mac 0x244c98..0x244ca4
+// branches on one compare twice (beq to the return, bne past it), and both
+// Windows images load the terrain into a register before the one compare
+// (game +0x78, editor 0x4a6d46), which VC6 does for the two getTerrain()
+// results and not for one read or a repeated bare field (byte-equal to a
+// single test). Editor 99.71 -> 100, game 98.51 -> 98.72.
+// The scan reads the source cell's score before copying the position: Mac
+// 0x244eb4 loads it ahead of the copy at 0x244eb8..0x244ec0, and the game
+// then loads the destination before the old level store as retail does at
+// +0x1d1 (98.72 -> 98.99; the editor is byte-equal either way).
+// Residual (game): retail keeps clear()'s erase out of line; its nested
+// budget here is 70 against cb 69. The solver's only source-level fit is
+// two or three free sites behind the last placeGuard. Failed probes: a
+// getLevel() wrapper around getLevelPosition().m_z at any of the six level
+// reads is byte-flat; a one-case switch, inline water predicates (byte or
 // bool, by member or by value) and separate if statements for the water
-// test all compile identically; trigger x()/y() keep erase a call but
+// test compile like the single test; trigger x()/y() keep erase a call but
 // expand the first guard's map lookup (88.05); empty(), direct range erase,
 // a ternary guard value and an unscoped destination bounds copy are flat or
 // lower.
@@ -7615,7 +7627,7 @@ unsigned char type_random_map_generator::createSubterraneanGate(
     TRmgZone* destination = m_zones[connection->m_destination->m_zoneIndex];
     int destinationZone = destination->m_templateZone->m_zoneIndex;
     if (source->getLevelPosition().m_z == destination->getLevelPosition().m_z
-        || source->m_terrain == eTerrainWater)
+        || source->getTerrain() == eTerrainWater || source->getTerrain() == eTerrainWater)
         return 0;
 
     TRmgZoneBounds sourceBounds = source->m_bounds;
@@ -7646,8 +7658,8 @@ unsigned char type_random_map_generator::createSubterraneanGate(
             if (item->m_zoneState.m_zone != sourceZone)
                 continue;
 
-            TRmgMapPosition otherPosition = position;
             int score = item->m_zoneState.m_objectDistance;
+            TRmgMapPosition otherPosition = position;
             otherPosition.m_z = destination->getLevelPosition().m_z;
             item = m_map.getMapItem(otherPosition);
             if (item->m_zoneState.m_zone != destinationZone)
@@ -8306,13 +8318,17 @@ TRmgPoint type_random_map::traceBranchEnd(TRmgPoint from, TRmgPoint toward, int 
 // Mac 0x2472f0..0x247334 materializes middle == first, then middle == last,
 // and lays the patch arm out first (Windows-flat). Mac 0x247548..0x247570
 // stores the mirrored branch end field by field, x first, with no constructed
-// point (game 96.14 -> 98.25). Mac 0x24761c..0x24763c squares the traced end's
-// offset in place, x first and without the operand copies an expansion of
-// getRmgSquaredDistance (y-first body, Mac 0x25c3b4) shows elsewhere; this
-// also recovers the game's direct result read (98.25 -> 99.12).
-// Residual: the coordinate registers (ESI/EDI/EBX for last.x, first.x, last.y; retail
-// ESI/EBX/EDI) differ; the editor also copies the traced result pointer, folds
-// the level count into its compare, and places the final position between
+// point (game 96.14 -> 98.25). The traced branch is measured through
+// getRmgSquaredDistance(last, first): both images then read the returned end
+// straight into the two differences as retail does (game 99.26 -> 99.98,
+// editor 98.57 -> 99.01), where dx/dy locals copied the result pointer.
+// Mac 0x24761c..0x24763c squares the offset in place, x first, without the
+// operand copies its other expansions of that helper show. The level loop
+// reads the level count through getNumberLevels(): the editor then loads it
+// before the compare (0x4a82db; 99.01 -> 99.86, the game is byte-equal).
+// Measured with the helper: the arguments swapped 99.34 / 97.71, y-first
+// difference locals 98.39 / 98.49, a TRmgVector difference 97.95 / 98.02.
+// Residual: the editor places the final position between
 // the two containers (frame 0x70). Declaring that position at function scope
 // leaves the editor flat and lowers the game 99.12 -> 91.56. Naming an
 // extra endpoint copy adds a reload absent from retail. Pair-operation
@@ -8335,7 +8351,7 @@ void type_random_map_generator::carveBranchingPaths()
         else
             item->setPathClearance(1);
     }
-    for (int level = 0; level < m_map.m_numberLevels; ++level) {
+    for (int level = 0; level < m_map.getNumberLevels(); ++level) {
         TRmgPoint first;
         TRmgPoint last;
         switch (rand() % RMG_BRANCH_SEED_PATTERN_COUNT) {
@@ -8408,9 +8424,7 @@ void type_random_map_generator::carveBranchingPaths()
                 last = branches.front();
                 branches.pop_front();
                 last = m_map.traceBranchEnd(first, last, level);
-                int dx = last.m_x - first.m_x;
-                int dy = last.m_y - first.m_y;
-                if (dx * dx + dy * dy >= 25) {
+                if (getRmgSquaredDistance(last, first) >= 25) {
                     pending.push_back(last);
                     pending.push_back(first);
                 }
@@ -8749,6 +8763,12 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // position into the scan position, scans the trigger's neighbourhood with a
 // whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
 // looks every cell up by position.
+// The neighbourhood cell is a named pointer: the editor then adds the cell
+// base to the scaled index before the zone read, as retail does at
+// 0x4a9208 (99.39 -> 99.98; the game is byte-equal).
+// Residual: the game reloads the column start before `this` at the row
+// latch (+0x310); the editor keeps the candidate allocator byte and the new
+// town in alignment's dead home (+0xc) where this build uses zone's (+8).
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
@@ -8798,7 +8818,8 @@ unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
             cell.m_z = entrance.m_z;
             for (cell.m_y = nearby.m_minimumY; cell.m_y < nearby.m_maximumY; ++cell.m_y) {
                 for (cell.m_x = nearby.m_minimumX; cell.m_x < nearby.m_maximumX; ++cell.m_x) {
-                    int otherZone = getMapItem(cell)->m_zoneState.m_zone;
+                    TRmgMapItem* nearbyItem = getMapItem(cell);
+                    int otherZone = nearbyItem->m_zoneState.m_zone;
                     if (otherZone < 0 || otherZone != zoneIndex)
                         valid = 0;
                 }
@@ -8938,6 +8959,9 @@ int type_random_map_generator::getZoneGuardValue(const TRmgZone* zone, int value
 // 98.35) and keeps the game exact. The direct member chain at that point is
 // 93.62, and the index first 93.08 (game 96.58); distance before the
 // fill count is 97.87 (game 99.99).
+// The starting-mine anchor copies the trigger before translating by it, as
+// the town placers do: the editor then loads the trigger's x before its y
+// (0x4a969d; 98.35 -> 99.19, the game is byte-equal).
 // Residual (editor): the ranking-initializer stores in the prologue.
 // Mac's outline loop (0x249438..0x249518) translates through
 // operator+(TRmgMapPosition, TRmgPoint) and looks the cell up by position;
@@ -8961,7 +8985,8 @@ unsigned char type_random_map_generator::placeMineSite(type_object* object,
     TRmgMapPosition targetAnchor;
     if (startingMine) {
         targetAnchor = zone->m_primaryTownEntrance;
-        targetAnchor += TRmgPoint(prototype->getTriggerLoc().x(), prototype->getTriggerLoc().y());
+        TTilePoint trigger = prototype->getTriggerLoc();
+        targetAnchor += TRmgPoint(trigger.x(), trigger.y());
     }
     bounds.m_minimumY += prototype->getHeight() - 1;
     bounds.m_minimumX += prototype->getWidth() - 1;
