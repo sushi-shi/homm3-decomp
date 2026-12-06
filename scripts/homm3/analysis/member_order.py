@@ -256,7 +256,7 @@ def make_plan(modules):
     ranks, conflicts = recorded_order(types)
     dc = access.dc_visibility(types)
     commands = compilation_database.commands(manifest.load(root / _image_path("config/units.toml")), root,
-        clang.clang_bin(), [mirror, *Project(root).includes])
+        clang.clang_bin(), clang.analysis_includes(Project(root)))
     commands = [r for r in commands if Path(r["file"]).exists()
                 and (not modules or Path(r["file"]).stem in modules)]
     index, seen, sources = ci.Index.create(), set(), {}

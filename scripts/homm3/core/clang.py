@@ -50,7 +50,7 @@ MIRROR = common.HOMM3_DIR / "build/gen/msvc-include"
 STAMP = MIRROR / ".mirror-stamp"
 
 #: Bumped whenever PATCHES changes, so an existing mirror regenerates.
-PATCH_VERSION = 11
+PATCH_VERSION = 12
 
 TARGET = "i686-pc-windows-msvc"
 MSC_VER = "1200"
@@ -231,6 +231,23 @@ LIBRARY_PATCHES = {
 PATCHES["ocidl.h"] = _implicit_int_typedef
 
 
+def _sized_locked_operands(text: str) -> str:
+    """Bink 0.5a's Rad.h writes `lock inc [eax]`/`lock dec [eax]` in its
+    Win32 locked counter helpers; cl assembles the bare memory operand as a
+    dword, Clang's MS inline assembler rejects the ambiguous size (Miles'
+    Mss.h spells the same helpers `dword ptr`). Only the analysis copy gains
+    the size; the inline bodies name no entity a game function uses."""
+    return re.sub(r"\block (inc|dec) \[eax\]", r"lock \1 dword ptr [eax]", text)
+
+
+#: Rewrites for project include trees ({repository-relative file: rewrite}).
+#: vendor/ stays pristine: lowercase_include gives Clang a symlink mirror of
+#: the directory in which only these files are patched copies.
+PROJECT_PATCHES = {
+    "vendor/bink-0.5a/include/Rad.h": _sized_locked_operands,
+}
+
+
 def clang_bin() -> str | None:
     """The probe binary, or None when clang is absent (outside the nix
     devshell). Extraction degrades to the lexical channel and SAYS SO -
@@ -329,8 +346,12 @@ def lowercase_include(directory: Path, project_root: Path) -> Path:
     """`directory` itself, or a lowercase symlink mirror of it when it is a
     staged library directory under build/ whose file names are upper case
     (the toolchain's MFC INCLUDE): VC6 resolves
-    `#include <afxwin.h>` without regard to case, Clang on Linux does not."""
+    `#include <afxwin.h>` without regard to case, Clang on Linux does not.
+    A project tree holding a PROJECT_PATCHES file becomes a patched mirror."""
     directory = Path(directory)
+    patched = _project_patches(directory, Path(project_root))
+    if patched:
+        return _patched_project_include(directory, Path(project_root), patched)
     # only staged library headers; the project's own trees keep their paths
     staged = Path(project_root) / "build"
     if staged not in directory.parents or not directory.is_dir() or all(
@@ -351,6 +372,44 @@ def lowercase_include(directory: Path, project_root: Path) -> Path:
                 (tmp / name).symlink_to(entry.resolve())
 
     return _publish(destination, f"{os.path.realpath(directory)}\n{PATCH_VERSION}\n", populate)
+
+
+def _project_patches(directory: Path, project_root: Path) -> dict:
+    """{file name: rewrite} of PROJECT_PATCHES entries directly in `directory`."""
+    try:
+        relative = directory.resolve().relative_to(project_root.resolve()).as_posix()
+    except ValueError:
+        return {}
+    return {path.rsplit("/", 1)[-1]: rewrite for path, rewrite in PROJECT_PATCHES.items()
+            if path.rsplit("/", 1)[0] == relative}
+
+
+def _patched_project_include(directory: Path, project_root: Path, patched: dict) -> Path:
+    """A mirror of a project include tree whose PROJECT_PATCHES files are
+    rewritten copies; every other entry links to the original."""
+    key = hashlib.sha256(os.path.realpath(directory).encode()).hexdigest()[:12]
+    destination = project_root / "build/gen/include-patched" / f"{directory.name}-{key}"
+    digest = hashlib.sha256()
+    for name in sorted(patched):
+        digest.update(name.encode() + b"\0" + (directory / name).read_bytes())
+
+    def populate(tmp: Path) -> None:
+        for entry in sorted(directory.iterdir()):
+            if entry.name in patched and entry.is_file():
+                (tmp / entry.name).write_text(patched[entry.name](entry.read_text(errors="replace")))
+            else:
+                (tmp / entry.name).symlink_to(entry.resolve())
+
+    return _publish(destination, f"{os.path.realpath(directory)}\n{PATCH_VERSION}\n"
+                                 f"{digest.hexdigest()}\n", populate)
+
+
+def analysis_includes(project) -> list[Path]:
+    """Clang's include path for `project`: the VC6 mirror, then each project
+    include through lowercase_include (staged library and patched trees)."""
+    mirror_root = mirror(project.root, project.toolchain)
+    return ([mirror_root] if mirror_root else []) + [
+        lowercase_include(path, project.root) for path in project.includes]
 
 
 def emit_ir(src: Path, extra_flags: list[str] | None = None, *, profiles=None) -> str | None:

@@ -235,7 +235,7 @@ def main() -> int:
 
     commands = compilation_database.commands(
         manifest.load(root / _image_path("config/units.toml")), root, clang.clang_bin(),
-        [mirror, *Project(root).includes])
+        clang.analysis_includes(Project(root)))
     commands = [r for r in commands if Path(r["file"]).exists()]
     if args.module:
         want = {m.removesuffix(".cpp") for m in args.module}

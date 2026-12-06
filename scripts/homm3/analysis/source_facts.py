@@ -689,12 +689,14 @@ class CandidateParser:
 
     def _load_commands(self):
         if self.commands is None:
-            compiler, includes = clang.clang_bin(), clang.mirror(self.root, self.project.toolchain)
-            if not compiler or not includes:
+            compiler, mirror = clang.clang_bin(), clang.mirror(self.root, self.project.toolchain)
+            if not compiler or not mirror:
                 raise ValueError("Clang or the VC6 header mirror is unavailable")
+            includes = [mirror, *(clang.lowercase_include(path, self.root)
+                                  for path in self.project.includes)]
             self.commands = {}
             for row in compilation_database.commands(self.project.manifest,
-                    self.root, compiler, [includes, *self.project.includes]):
+                    self.root, compiler, includes):
                 self.commands.setdefault(Path(row['file']).resolve(), []).append(row)
 
     def _unit_commands(self, unit: Path) -> list[dict]:

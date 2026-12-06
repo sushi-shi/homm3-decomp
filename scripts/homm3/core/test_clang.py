@@ -1,3 +1,4 @@
+import subprocess
 import tempfile
 import threading
 import time
@@ -123,6 +124,49 @@ bool probe() { return boundValue<Predicate>(1); }
         patched = _functional(source)
         self.assertEqual(errors(patched), [])
         self.assertEqual(_functional(patched), patched)
+
+
+class ProjectPatchTests(unittest.TestCase):
+    def test_patched_tree_links_other_files_and_leaves_the_original(self):
+        original = "    __asm {\n      mov eax,[var]\n      lock inc [eax]\n    }\n" \
+                   "       lock dec [eax]\n  #define X(var) __asm { lock inc [var] }\n"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tree = root / 'vendor/lib/include'
+            tree.mkdir(parents=True)
+            (tree / 'Rad.h').write_text(original)
+            (tree / 'bink.h').write_text('#include "Rad.h"\n')
+            plain = root / 'include'
+            plain.mkdir()
+            with patch.dict(clang.PROJECT_PATCHES,
+                            {'vendor/lib/include/Rad.h': clang._sized_locked_operands}, clear=True):
+                mirrored = clang.lowercase_include(tree, root)
+                self.assertEqual(clang.lowercase_include(plain, root), plain)
+            self.assertNotEqual(mirrored, tree)
+            self.assertIn(root / 'build/gen', mirrored.parents)
+            self.assertEqual((tree / 'Rad.h').read_text(), original)
+            patched = (mirrored / 'Rad.h').read_text()
+            self.assertIn('lock inc dword ptr [eax]', patched)
+            self.assertIn('lock dec dword ptr [eax]', patched)
+            self.assertIn('lock inc [var]', patched)  # macro operand keeps its spelling
+            self.assertTrue((mirrored / 'bink.h').is_symlink())
+            self.assertEqual((mirrored / 'bink.h').resolve(), (tree / 'bink.h').resolve())
+
+    def test_sized_operands_assemble_under_clang(self):
+        exe = clang.clang_bin()
+        if not exe:
+            self.skipTest('clang unavailable')
+        source = ('void __inline locked(void* var) {\n  __asm {\n    mov eax,[var]\n'
+                  '    lock inc [eax]\n  }\n}\n')
+        with tempfile.TemporaryDirectory() as td:
+            for text, ok in ((source, False), (clang._sized_locked_operands(source), True)):
+                path = Path(td) / 'probe.cpp'
+                path.write_text(text)
+                completed = subprocess.run(
+                    [exe, '--driver-mode=cl', f'--target={clang.TARGET}', '-fms-extensions',
+                     f'-fms-compatibility-version={clang.MS_COMPATIBILITY_VERSION}',
+                     '-fsyntax-only', str(path)], capture_output=True, text=True)
+                self.assertEqual(completed.returncode == 0, ok, completed.stderr)
 
 
 if __name__ == '__main__':
