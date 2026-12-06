@@ -462,9 +462,11 @@ inline int TCampaignBrief::ScenarioStruct::getStartOptionCount() const
     return getStartOptions()->getCount();
 }
 
+// Reads m_options itself: one getter level deeper, UpdateAllyEnemyFlags'
+// scenario pointer moves from retail's ECX to EDX (regalloc.md 3a-1).
 inline int TCampaignBrief::ScenarioStruct::getStartOptionPlayer(int choice) const
 {
-    return getStartOptions()->getPlayer(choice);
+    return m_options->getPlayer(choice);
 }
 
 // Vftable 0x63d98c, 0x18 bytes: the player at +4 and the bonus list at +8.

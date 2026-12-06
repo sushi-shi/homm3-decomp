@@ -237,15 +237,10 @@ int playerSlot;
 // query evaluates the briefing choice before the scenario lookup and keeps
 // the scenario pointer in ECX. The Mac loop keeps separate zero-based enemy
 // and ally counters in that declaration order.
-// Residual: the commutative SIB spelling of the second teamInfo lookup inside
-// Dreamcast-proven OnSameTeam: candidate [ecx+eax+0x1f879], retail
-// [eax+ecx+0x1f879]. Byte-flat: naming the player slot or the game receiver,
-// the index declared in the for head, first or bare at the top, the counters
-// in the other order, a named position local.
-// 2026-12-05: the first register difference is the scenario pointer (ours
-// EDX, retail ECX). Flat 99.90: direct m_scenarios[], a named scenario, a
-// copy of m_selectedScenario; a choice local first 99.79; getStartOptions()->
-// getPlayer 91.52.
+// 2026-12-06: the forwarding query reads the scenario's option pointer
+// itself (customcampaign.h); through getStartOptions() the extra inline
+// level rotated the scenario pointer into EDX where retail keeps ECX
+// (regalloc.md 3a-1). 99.8958 -> 100.
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
