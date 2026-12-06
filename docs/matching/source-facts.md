@@ -270,6 +270,17 @@ The review checks:
 - Relative source order for unique helper anchors on different Dreamcast
   lines and different authored statements. Repeated calls and argument
   evaluation order are excluded; SH4 address order is never the comparison.
+  A source-order finding is keyed on its subject and Dreamcast lines, not on
+  our line numbers, so a reviewed suppression survives edits above it.
+
+Helper names are correlated as written: an unqualified static member call
+belongs to the enclosing class (or the qualifier written before Clang's
+range), a bare call from inside the callee's own namespace or class drops
+Dreamcast's qualifier, a delete-expression names the deleting destructor,
+an array of class objects names the vector constructor iterator, a by-value
+class parameter supplies a destructor boundary, Dreamcast's stdcall
+decoration (`gzread@12`) and `` `anonymous namespace' `` spelling are folded,
+and Clang's byte offsets are read against the file's bytes.
 
 Project case/underscore normalization correlates semantic names. A local
 renamed beyond that convention needs its existing owning evidence comment:
