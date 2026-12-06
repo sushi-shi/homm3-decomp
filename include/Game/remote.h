@@ -607,9 +607,6 @@ bool LobbyLaunchConnect();
 // it only while handling the missing-CD startup result.
 extern int giTCPHostStatus;
 bool TestIfLobbyLaunched();
-// Dreamcast publishes the owning remote.obj buffer and Complete's tutorial
-// setup copies its selected filename here before loading the map header.
-extern char gMapName[256];
 
 extern int iMPBaseType;
 

@@ -13,22 +13,6 @@
 #include "resourcemanager.h"
 #include "wingraph.h"
 
-// Dreamcast original: InUpdate, a file-static unsigned char of mousemgr.obj.
-// Defined with a zero: retail lays it out behind mousemgr's walk-ordered
-// .bss (docs/vc6/data-layout.md); Dreamcast's mousemgr.cpp keeps it in .data.
-DATA(0x0069ca22) static bool InUpdate = false;
-
-// LoadFrame's DirectDraw targets. Its channel masks belong to wingraph's
-// complete DDPIXELFORMAT object, shared through the RGBto16 helper.
-// DC's MouseSurface family uses Surface4/DDSURFACEDESC2. Complete instead
-// creates all three through IDirectDraw::CreateSurface in DDInitGraphics
-// (0x6014f0 +0x21d/+0x2bd/+0x310), without QueryInterface. They are v1
-// surfaces, matching LoadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
-// was an incorrect cross-platform type bridge, not an SDK size exception.
-DATA(0x006aacc4) IDirectDrawSurface* MouseSurface;
-DATA(0x006aacc8) IDirectDrawSurface* SaveMouseSurface;
-DATA(0x006aaccc) IDirectDrawSurface* MouseWorkSurface;
-
 // The pointer-set sprite table SetPointer indexes with field_4c: five
 // .DEF names in EPointerSet order (.data 0x67ff38). Dreamcast original:
 // PointerSetResourceNames, a file-static char*[5] of mousemgr.obj.
@@ -225,7 +209,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
     // The re-entrancy latch tested and set around the whole swap:
     // Dreamcast's local static.
-    DATA(0x0069ca21) static bool __inside__;
+    DATA(0x0069ca21) static bool __inside__ = false;
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
         return;
@@ -261,6 +245,13 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
     Busy--;
     __inside__ = false;
 }
+
+// Dreamcast original: InUpdate, a file-static unsigned char of mousemgr.obj.
+// Defined with a zero after SetPointer: retail lays it out behind
+// mousemgr's walk-ordered .bss, after SetPointer's latch (definition order,
+// docs/vc6/data-layout.md); Dreamcast's mousemgr.cpp keeps both in .data
+// in that order.
+DATA(0x0069ca22) static bool InUpdate = false;
 
 // E:\gamedcs\mousemgr.cpp:526
 // SaveAndDraw and RestoreUnderlying are ordinary members, inlined with

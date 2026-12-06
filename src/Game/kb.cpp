@@ -93,10 +93,6 @@ DATA(0x0067f578) const char* townBuildingSpriteNames[kNumTownTypes] = {
 
 // InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int giLimitPlayer;
-// Players.pal and game.pal results stored by oldmain, before any dialogs.
-DATA(0x006aaca8) TPalette16* gPlayerPalette;
-DATA(0x006aacac) TPalette24* gPlayerPalette24;
-DATA(0x006aacb0) TPalette16* gGamePalette;
 
 // Retail scalar state; startup initial values come from the pinned image.
 // CheckMem sets it beside giHighMemBuffer.
@@ -253,11 +249,6 @@ DATA(0x00699584)
 static int g_runStartEventsOnEntry = 0;
 DATA(0x00699588)
 int giNormalDialogStart = 0;
-// The re-entry latch CheckEndGame holds while it runs; its only five
-// references in the whole image are that row's own read and four writes, so
-// kb.cpp owns it under the same rule as oldmain's private cells.
-DATA(0x00699590)
-static TDialogBox* g_normalDialogWindow = NULL;
 
 // type_dialog_icon::set's two Dreamcast min calls and retail's equality exit
 // use the same text-column clamp.
@@ -1973,8 +1964,9 @@ static int InterpretCommandLine()
 // The normal-dialog state is private to kb.obj. Dreamcast publishes the
 // giNormalDialogMBType/giNormalDialogStart spellings; retail fixes their PC
 // cells and independently proves the saved selection/window companions.
+// Name fits retail's .bss order; no native spelling.
 DATA(0x006993d4)
-static int g_normalDialogSelection;
+static int g_normalDialogReturnValue;
 
 // The complete SH4 body returns one. No distinct retail address is claimed.
 DC_ADDRESS(0x0e1b90, 0x4)
@@ -2195,7 +2187,7 @@ int EventWindowHandler(message& msg)
                     GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
                 second->set_visible(false);
                 GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
+                g_normalDialogReturnValue = DIALOG_RETURN_CHOICE_1;
                 GetCurrentNormalDialog()->DrawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
@@ -2211,7 +2203,7 @@ int EventWindowHandler(message& msg)
                     GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
                 second->set_visible(true);
                 GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
+                g_normalDialogReturnValue = DIALOG_RETURN_CHOICE_2;
                 GetCurrentNormalDialog()->DrawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
@@ -2220,7 +2212,7 @@ int EventWindowHandler(message& msg)
         case DIALOG_RETURN_OK: {
             if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
                 || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
-                gpWindowManager->dialogReturn = g_normalDialogSelection;
+                gpWindowManager->dialogReturn = g_normalDialogReturnValue;
             } else {
                 gpWindowManager->dialogReturn = msg.codeY;
             }
@@ -4538,6 +4530,12 @@ void get_quickview_size(const char* text, int* width, int* height)
     *height = dialog_info.height;
 }
 
+// The normal dialog NormalDialog builds. Defined with a zero after
+// MemError: retail lays it out behind the three __inside__ latches, at the
+// end of kb.obj's zero run (definition order; docs/vc6/data-layout.md).
+DATA(0x00699590)
+static TDialogBox* g_normalDialogWindow = NULL;
+
 // DC kb.cpp:5478..5479 returns gpNormalDialogWindow.
 DC_ADDRESS(0x0e5f60, 0x6)
 MAC_ADDRESS(0x117eb0, 0x8)
@@ -4653,9 +4651,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     giNormalDialogStart = GameTime::Get();
     pSaveNormalDialogWindow = g_normalDialogWindow;
     SaveNormalDialogType = giNormalDialogMBType;
-    SaveNormalDialogSelection = g_normalDialogSelection;
+    SaveNormalDialogSelection = g_normalDialogReturnValue;
     giNormalDialogMBType = dialog_info.iMBType;
-    g_normalDialogSelection = -1;
+    g_normalDialogReturnValue = -1;
 
     g_normalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
@@ -4907,7 +4905,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     for (int deleteIndex = 0; deleteIndex < widgets.size(); ++deleteIndex)
         delete widgets[deleteIndex];
 
-    g_normalDialogSelection = SaveNormalDialogSelection;
+    g_normalDialogReturnValue = SaveNormalDialogSelection;
     giNormalDialogMBType = SaveNormalDialogType;
 }
 

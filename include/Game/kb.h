@@ -262,6 +262,12 @@ int oldmain();
 void CreditsWait();
 void ShowCredits();
 void LostGame();
+// kb.obj's map-name buffer (Dreamcast kb.obj .bss): Complete's tutorial
+// setup copies its selected filename here before loading the map header.
+// Declared here, ahead of advmgr.h's gbBlackoutPlayer: retail's .bss (and
+// Dreamcast's) holds gbBlackoutPlayer first in their shared bucket, the
+// later entry.
+extern char gMapName[256];
 // Retail-only dword paired with the Dreamcast-named giHighMemBuffer in
 // oldmain's low-debug-memory defaults. No surviving source symbol names it.
 extern int giTotalHighMem;

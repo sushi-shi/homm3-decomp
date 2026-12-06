@@ -37,11 +37,24 @@ static int g_desktopHeight = 600;
 // DirectDraw's lifecycle cells. The primary/back surfaces are public because
 // the blitters consume them; the DirectDraw and clipper interfaces remain
 // private to this compiland.
-DATA(0x006aacb8) static IDirectDraw* lpDD;
-DATA(0x006aacbc) IDirectDrawSurface* lpFrontBuffer;
-DATA(0x006aacc0) IDirectDrawSurface* lpBackBuffer;
-DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper;
-DATA(0x006aacb4) static int g_switchingDisplayMode;
+// Defined with zeros, in this order: retail lays them out behind
+// wingraph's walk-ordered .bss in definition order (docs/vc6/data-layout.md),
+// and Dreamcast's wingraph.cpp keeps lpDD .. MouseWorkSurface in its .data
+// in the same order.
+DATA(0x006aacb4) static int g_switchingDisplayMode = 0;
+DATA(0x006aacb8) static IDirectDraw* lpDD = NULL;
+DATA(0x006aacbc) IDirectDrawSurface* lpFrontBuffer = NULL;
+DATA(0x006aacc0) IDirectDrawSurface* lpBackBuffer = NULL;
+// mousemgr's LoadFrame targets, wingraph.obj's in Dreamcast and in retail.
+// DC's MouseSurface family uses Surface4/DDSURFACEDESC2. Complete instead
+// creates all three through IDirectDraw::CreateSurface in DDInitGraphics
+// (0x6014f0 +0x21d/+0x2bd/+0x310), without QueryInterface. They are v1
+// surfaces, matching LoadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
+// was an incorrect cross-platform type bridge, not an SDK size exception.
+DATA(0x006aacc4) IDirectDrawSurface* MouseSurface = NULL;
+DATA(0x006aacc8) IDirectDrawSurface* SaveMouseSurface = NULL;
+DATA(0x006aaccc) IDirectDrawSurface* MouseWorkSurface = NULL;
+DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper = NULL;
 
 // Dreamcast winmgr.cpp:112. This shared bitmap references
 // the locked DirectDraw back surface. heroWindowManager::Open reads its
@@ -49,6 +62,12 @@ DATA(0x006aacb4) static int g_switchingDisplayMode;
 // are not independent globals. DirectDraw surface creation/recovery updates
 // the same object's reference.
 DATA(0x006aac70) Bitmap16Bit InitWin(0, 0);
+
+// Players.pal and game.pal results stored by oldmain, before any dialogs:
+// wingraph.obj's in Dreamcast and in retail's .bss.
+DATA(0x006aaca8) TPalette16* gPlayerPalette;
+DATA(0x006aacac) TPalette24* gPlayerPalette24;
+DATA(0x006aacb0) TPalette16* gGamePalette;
 
 // The two player-colour painters, the first rows of wingraph.obj. Both copy
 // the LAST 32 palette entries - the player-colour range - out of the
@@ -595,7 +614,7 @@ DC_LOC(1313, 160)
 static void DDSD(int iDDErr, char* cFile, int iLine)
 {
     // The re-entry latch: Dreamcast's local static.
-    DATA(0x006aacd4) static bool __inside__;
+    DATA(0x006aacd4) static bool __inside__ = false;
     char cTemp[200];
 
     if (__inside__)
