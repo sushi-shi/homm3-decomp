@@ -2779,8 +2779,7 @@ DC_LOC(1931, 11)
 int CSaveGameEdit::OnKeyPress(message* msg)
 {
     int ret = textEntryWidget::OnKeyPress(msg);
-    if (stricmp(Text.c_str(),
-                 g_newGameFileName) != 0
+    if (stricmp(GetText(), g_newGameFileName) != 0
             && g_singleSelectionWindow->currentMap != -1)
         g_singleSelectionWindow->SetCurrentMap(-1, true);
     return ret;
@@ -6316,7 +6315,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             case KEYCODE_ENTER:
                 if (saveGameMode)
-                    bExitFlag = SaveValid(saveGameEdit->Text.c_str());
+                    bExitFlag = SaveValid(saveGameEdit->GetText());
                 break;
             }
         } else if (msg.id == MESSAGE_WIDGET) {
