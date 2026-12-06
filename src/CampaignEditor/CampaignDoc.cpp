@@ -846,6 +846,8 @@ void TCampaignDoc::Serialize(CArchive& ar)
     }
 }
 
+// The file-name split is repeated in exportScenarioMap; a file-static
+// getFileName(pathName) for the two drops them 100 -> 96.55 and 90.79.
 VA(0x00414390, 0x4a0)
 auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& pathName)
 {
@@ -966,6 +968,8 @@ void TCampaignDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, 
     AfxMessageBox(prompt, MB_ICONEXCLAMATION);
 }
 
+// The current-directory prefix is repeated in OnExportScenarioMaps; a
+// file-static helper returning the string drops them 100 -> 87.74 and 85.20.
 VA(0x00414be0, 0x1b0)
 void TCampaignDoc::OnRefreshScenarioMaps()
 {

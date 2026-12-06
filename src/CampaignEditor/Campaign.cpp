@@ -698,6 +698,8 @@ void TCampaign::_TImpl::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioM
     m_scenarios[scenario].setMap(pMap);
 }
 
+// The crossover-choice removal loop is repeated in setBPrerequisite; a
+// file-static helper for the two drops them 100 -> 59.74 and 62.80.
 VA(0x00407480, 0xe4)
 void TCampaign::_TImpl::removeScenarioMap(int scenario)
 {
@@ -1219,7 +1221,10 @@ void TScenario::_TImpl::setStartingOptions(auto_ptr<TScenarioStartingOptions> pO
 }
 
 // Removing the last crossover choice leaves the scenario an empty bonus list
-// for its first playable player.
+// for its first playable player. The search for that player is written here:
+// a TCampaignScenarioMap::getFirstHumanPlayer() shared with setMap and the
+// two option dialogs' getOptions takes the map pointer once and this body
+// falls 100 -> 97.97 (the dialogs stay exact either way).
 VA(0x004093f0, 0x189)
 void TScenario::_TImpl::removeStartingOptionsChoice(int index)
 {
