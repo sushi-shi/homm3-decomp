@@ -48,6 +48,8 @@ public:
     _TImpl(const _TImpl& other);
 
     void setMap(auto_ptr<TCampaignScenarioMap> pMap);
+    // The prologue and epilogue resets stay written out: through
+    // removePrologue() and removeEpilogue() this body falls 100 -> 78.72.
     void removeMap()
     {
         m_pMap = auto_ptr<TCampaignScenarioMap>();
