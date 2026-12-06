@@ -491,6 +491,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.cleanliness.claim_comments", *argv[1:])
     if argv and argv[0] == "bool-literals":
         return run_module("homm3.cleanliness.bool_literals", *argv[1:])
+    if argv and argv[0] == "bool-candidates":
+        return run_module("homm3.cleanliness.bool_candidates", *argv[1:])
     if argv and argv[0] == "enum-literals":
         return run_module("homm3.cleanliness.enum_literals", *argv[1:])
     if argv and argv[0] == "loc":
@@ -548,6 +550,9 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("bool-literals", add_help=False,
                    help="bool where native decorated names say bool; true/false for it "
                         "(homm3 bool-literals --fix rewrites them)")
+    sub.add_parser("bool-candidates", add_help=False,
+                   help="byte declarations without a decorated name that hold a bool: "
+                        "proof and usage tiers (homm3 bool-candidates --help)")
     sub.add_parser("enum-literals", add_help=False,
                    help="enumerators where Dreamcast types a position as an enum "
                         "(homm3 enum-literals --fix rewrites them)")

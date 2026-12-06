@@ -43,9 +43,8 @@ and the measured reason) and a one-line note beside the declaration. Reviewed
 rows are not findings. `declare-native` and `declare-wide` rows are printed
 for review and do not fail the command; `declare` and `literal` rows do.
 
-Static functions and data members have no decorated name. A `b`-prefixed
-CodeView `unsigned char` that is only tested and set to 0/1 is a `bool`
-hypothesis, decided by building its users, not by this tool.
+Static functions, data members and locals have no decorated name: see
+`homm3 bool-candidates` below.
 
 ## literal: `0`/`1` meeting a `bool`
 
@@ -55,6 +54,46 @@ assignment to one, an aggregate element, or a return from a `bool` function is
 respelled `false`/`true`. Not sites: anything converted to `int` or `BOOL`, a
 literal written as a macro argument (its spelling belongs to the macro), a
 template argument, anything inside a template, and conditions (`while (1)`).
+
+## Candidates without a decorated name: `homm3 bool-candidates`
+
+`homm3 bool-candidates` (scripts/homm3/cleanliness/bool_candidates.py) uses
+the same driver to read every one-byte integer declaration (`unsigned char`,
+`char`, `signed char`, `BYTE`): data members, globals and file statics,
+locals, and the parameters and returns of every function. It records each
+value written to the declaration and each use of its value. Dreamcast's
+CodeView never records the real `bool` primitive (0x30) for a member, local
+or parameter, so a CodeView type cannot prove `bool`. It can still exclude
+one: a member or local CodeView types `char`, `signed char` or wider is not a
+lowered `bool`.
+
+- **proof**: the value meets a natively proven `bool` directly. It is passed
+  to a parameter, or returned from a function, whose Dreamcast `_N` or Loki
+  `b` name says `bool`; or it is assigned from such a parameter (a setter
+  whose decorated name takes `bool`) or from a call of such a function.
+- **strong** (a hypothesis): every write is `0`/`1`/`true`/`false`, a
+  comparison, a logical result or another `bool` value, and every read is a
+  truth test or flows into a `bool`. A copy between two candidates, and the
+  return and parameters of a virtual and its overriders, count only when
+  both sides qualify. Any arithmetic, indexing, compound assignment,
+  increment, address or reference, `switch`, or store into a wider integer
+  rejects the declaration.
+- **proof-conflict**: proven, but another use is not bool-like. These are
+  listed with their conflicts and never fixed.
+- **excluded**: a native source types the declaration otherwise. The
+  decorated name has a byte at the position, or CodeView names another type,
+  or the decorated name says `bool` there and `bool-literals` owns it.
+- **unused**: never read and only ever zeroed, so nothing shows what it
+  holds.
+
+`--fix --tier proof` (or `strong`) retypes the tier's declarations: every
+redeclaration, the definition, and an override family together. It then
+runs the literal pass of `bool-literals`. A declaration statement shared with
+a declarator that is not retyped (`unsigned char a, b;`) is reported for a
+hand edit. Build every unit that sees a retyped declaration in every image,
+and refresh owners with `homm3 delink --unit` when a parameter or return
+changes a decorated name. A strong-tier retype is kept only where the bytes
+stay the same or improve.
 
 ## Bytes
 
