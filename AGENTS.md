@@ -61,13 +61,6 @@ MAX movements without banking them; unchanged-source CUR dips stay silent.
 Mac pairs are not part of `homm3 build`; check them occasionally with
 `homm3 mac build <TU>` (see below).
 
-**Temporary, 2026-12-03:** whole-image runs are held. `homm3 land` is
-disabled, and `homm3 build` without units, `homm3 delink` without `--unit` and
-`homm3 mac build` without units refuse to start unless `HOMM3_ALLOW_SLOW=1` is
-set. Build only the units a change needs. The coordinator publishes with a plain
-fast-forward `git push`; README and the banked scores are refreshed when landing
-is switched back on. Until then the landing instructions below do not apply.
-
 For ordinary matching, improve the current Windows game function using native
 evidence, run the targeted build, regenerate README with
 `homm3 status update --write-readme` (also banking the measured scores), then
