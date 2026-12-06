@@ -2779,7 +2779,7 @@ DC_LOC(1931, 11)
 int CSaveGameEdit::OnKeyPress(message* msg)
 {
     int ret = textEntryWidget::OnKeyPress(msg);
-    if (strcmpi(Text.c_str(),
+    if (stricmp(Text.c_str(),
                  g_newGameFileName) != 0
             && g_singleSelectionWindow->currentMap != -1)
         g_singleSelectionWindow->SetCurrentMap(-1, true);
@@ -7063,11 +7063,11 @@ MAC_ADDRESS(0x18154c, 0x148)
 DC_LOC(6861, 21)
 bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
 {
-    if (strcmpi(gameVersion,
+    if (stricmp(gameVersion,
                  DATA_COMPGEN(0x00683900, defaultRemoteVersion, "1.0"))
             < 0)
         return true;
-    if (strcmpi(gameVersion, otherVersion) == 0)
+    if (stricmp(gameVersion, otherVersion) == 0)
         return true;
     if (strcmp(gameVersion,
                DATA_COMPGEN(0x006838fc, versionComplete14, "1.4")) == 0
@@ -7330,7 +7330,7 @@ DC_LOC(7178, 32)
 inline void TSingleSelectionWindow::SendChat(
     unsigned long dpid, const char* cChat)
 {
-    if (strcmpi(cChat,
+    if (stricmp(cChat,
                  GameText->GetText(GENERAL_TEXT_CHAT_PING_COMMAND)) == 0) {
         CPingMsg msg(GameTime::Get(), RS_SETUP_PING);
         TransmitRemoteDataDPID(&msg, dpid, false, false);

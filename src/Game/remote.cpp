@@ -1286,7 +1286,7 @@ MAC_ADDRESS(0x212d70, 0x220)
 DC_LOC(1490, 37)
 void SendChat(const char* cChat, int toWho)
 {
-    if (strcmpi(cChat,
+    if (stricmp(cChat,
                  GameText->GetText(GENERAL_TEXT_CHAT_PING_COMMAND)) == 0) {
         if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
             chatMan.SystemMsg(GameText->GetText(GENERAL_TEXT_CHAT_PING_ALL));

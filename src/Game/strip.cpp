@@ -56,8 +56,9 @@ void strip::Draw(TCreatureType divide_creature)
     gpWindowManager->UpdateScreen(m_x, m_y, 494, 64);
 }
 
-// DC 0x15892a constructs an unused message before DrawOwner and only
-// writes its id, separately from DrawNumber's live message.
+// DC lines 83-84 construct an unused message before DrawOwner and only
+// write its id, separately from DrawNumber's live message; VC6 drops the
+// dead local.
 VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
@@ -65,6 +66,8 @@ DC_LOC(81, 41)
 void strip::DrawIcons(bool update, TCreatureType divide_creature)
 {
     int i;
+    message msg;
+    msg.id = MESSAGE_WIDGET;
 
     DrawOwner(m_iconFrame);
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {

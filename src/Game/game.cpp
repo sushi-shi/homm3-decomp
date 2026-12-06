@@ -1703,9 +1703,9 @@ MAC_ADDRESS(0x0cdc08, 0xd0)
 DC_LOC(1955, 13)
 char* playerData::GetName()
 {
-    if ((!IsHuman() && strcmpi(cName, GameText->GetText(
+    if ((!IsHuman() && stricmp(cName, GameText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
-        (IsHuman() && !strcmpi(cName, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
+        (IsHuman() && !stricmp(cName, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);

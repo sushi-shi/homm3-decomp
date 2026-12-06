@@ -957,3 +957,74 @@ advmgr.obj	0x1e5e8	34c29a2ebc46	9	Kept back: Dispose(sample*)'s null guard drops
 mapcell.obj	0xec8f4	bcf5eeca6449	7	Complete's exact Read has no sprite-release loop; the old-sprite release moved to readMapObjects/loadMapObjects.
 mapcell.obj	0xecb94	29a53367e21a	7	Complete's exact Load has no sprite-release loop; the old-sprite release moved to readMapObjects/loadMapObjects.
 artifact.obj	0x4fec0	ee70ca01fba3	8	Represented by Complete's TResourcePtr owner, whose destructor calls ResourceManager::Dispose.
+singleselectionwindow.obj	0x1371fc	6135e791b422	8	Dreamcast passes a default-constructed dummy message to its Update(message&); Complete's TSingleSelectionWindow::Update takes no argument.
+singleselectionwindow.obj	0x142e3c	68df1c2bec0c	8	Dreamcast passes a default-constructed dummy message to its Update(message&); Complete's TSingleSelectionWindow::Update takes no argument.
+singleselectionwindow.obj	0x142fac	dfa5e3383b87	8	Dreamcast passes a default-constructed dummy message to its Update(message&); Complete's TSingleSelectionWindow::Update takes no argument.
+singleselectionwindow.obj	0x13b780	4602ca6062eb	6	Dreamcast default-constructs dummy messages for its message-taking window refresh (indirect call); Complete's refresh takes no message.
+singleselectionwindow.obj	0x1406ec	3b548e89ea38	6	Dreamcast default-constructs a dummy message for its message-taking window refresh (indirect call); Complete's refresh takes no message.
+singleselectionwindow.obj	0x140898	1313b3e9d912	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x140a74	3192ffdcb9cc	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x140c88	4b6e41e78a1c	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x1412fc	dd3783566674	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x1414e4	ae562826b2c8	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x141a74	9b498070c6c4	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x141b98	3e2b8c0f135d	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x141d5c	6cf8e75ecfcc	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+singleselectionwindow.obj	0x1421a8	47dd1237c81b	6	Dreamcast default-constructs a dummy message for its message-taking window refresh; Complete's refresh takes no message.
+kb.obj	0xe60dc	2b44cf17dbb9	6	Dreamcast's message local at line 5598 has no use in Complete: the palette broadcast goes through the four-int BroadcastMessage overload (dc 0x197530) in both.
+townmgr.obj	0x179b28	624e0fd063f2	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+townmgr.obj	0x179b28	4a96783594c3	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+townmgr.obj	0x17b154	487a402ed7dc	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+townmgr.obj	0x17b154	92e7a2087367	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+events.obj	0x9b564	3c06c11091f0	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+events.obj	0x9b564	b36d0220b2d1	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+cmbtmgr.obj	0x60ce0	66b845500771	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+cmbtmgr.obj	0x60ce0	bac571a2499d	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advspells.obj	0x21b84	f8faf0b115a5	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advspells.obj	0x21b84	07cdc7ff3b1c	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advspells.obj	0x22054	fee8385d5589	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advspells.obj	0x22054	4c9027a5e276	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advspells.obj	0x22b88	3416afca1e3d	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advspells.obj	0x22b88	54ed136d82ee	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advmgr.obj	0x1e068	bfd552d81dcc	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+advmgr.obj	0x1e068	3df2b786f42f	8	Complete calls the X pixel-path variants (SaveFizzleSourceX/FizzleForwardX) at this site; Dreamcast's non-X interface has no Complete caller.
+spells.obj	0x14ecbc	8e727a8ed7a2	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+spells.obj	0x14f7dc	fad2b8beae90	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+spells.obj	0x152a14	694979064488	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+spells.obj	0x157354	6a8b35e00c18	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+spellbookwindow.obj	0x14c904	ba5aeaeb9a6a	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+philai.obj	0x10fa84	bb6e6a076273	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+hero.obj	0xd4f64	9ef649346bc4	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+cmbtmgr.obj	0x60538	4edd8f599343	8	Complete routes through hero::get_spell_level (0x4e5080), which adds the Armageddon's Blade expert rule before calling GetSpellSchoolLevel.
+hero.obj	0xd55c0	94ed8281dc68	8	Represented by Complete's hero::getIdentifyLevel, which reads the school mastery.
+swapmgr.obj	0x15cd2c	67463d456994	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+swapmgr.obj	0x15d150	73c1cc28e79e	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+sacrifice_window.obj	0x125b3c	a716e53c89b5	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+sacrifice_window.obj	0x1262e4	d16dbfa6f365	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+hero.obj	0xcd6e8	834c972367a6	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+hero.obj	0xcdf30	729ad9e69414	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+hero.obj	0xd39d8	6b6cc5fec3a3	8	Represented by Complete's hero::canEquipArtifactInEmptySlot (0x4e2550), which applies the artifactAllowedInSlot test.
+ai_player.obj	0x37464	0e36ff948b0d	8	Represented by Complete's hero::canEquipArtifactInEmptySlot/canReplaceArtifactInSlot, which apply the artifactAllowedInSlot test.
+ai_player.obj	0x37898	cfff354d8ecf	8	Represented by Complete's hero::canReplaceArtifactInSlot (0x4e2840), whose initial mask test is artifactAllowedInSlot (artifact.h).
+cmbtmgr.obj	0x5d60c	b738b4c69cc7	7	Dreamcast draws a loading caption on a blank surface here; Complete's exact Open has no counterpart.
+cmbtmgr.obj	0x5d60c	d30a9fd91ab6	7	Dreamcast draws a loading caption on a blank surface here; Complete's exact Open has no counterpart.
+cmbtmgr.obj	0x5d60c	081909ad4962	7	Dreamcast draws a loading caption on a blank surface here; Complete's exact Open has no counterpart.
+cmbtmgr.obj	0x5dc70	559fc5c3e4ef	7	Dreamcast blanks a fresh surface here; Complete's exact Close has no counterpart.
+cmbtmgr.obj	0x5dc70	be0caf7b54a3	7	Dreamcast blanks a fresh surface here; Complete's exact Close has no counterpart.
+command.obj	0x6e1c8	331c44402f00	7	Dreamcast's loading caption/blank-surface transition; Complete's exact DoVictory has no counterpart.
+command.obj	0x6e1c8	62c2743a31c6	7	Dreamcast's loading caption/blank-surface transition; Complete's exact DoVictory has no counterpart.
+command.obj	0x6e1c8	c6ed6fb291a7	7	Dreamcast's loading caption/blank-surface transition; Complete's exact DoVictory has no counterpart.
+command.obj	0x6e1c8	fa5f81b36c58	7	Dreamcast's loading caption/blank-surface transition; Complete's exact DoVictory has no counterpart.
+townmgr.obj	0x16b718	79274371e8cb	7	Dreamcast draws a loading caption here; Complete's exact body has no counterpart.
+townmgr.obj	0x16bba4	558d03a30673	7	Dreamcast draws a loading caption here; Complete's exact body has no counterpart.
+townmgr.obj	0x16c3e8	e5bfe785f7cd	7	Dreamcast draws a loading caption here; Complete's exact body has no counterpart.
+singleselectionwindow.obj	0x1309f0	15f81bc7717d	7	Dreamcast draws a loading caption here; Complete's exact body has no counterpart.
+bitmap816.obj	0x53854	c04c2c447770	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new (bitmap16.cpp/bitmap816.cpp).
+bitmap816.obj	0x53960	ed6eec7dd852	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new (bitmap16.cpp/bitmap816.cpp).
+bitmap816.obj	0x53c5c	85ccdec42a3b	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+bitmap816.obj	0x53df0	ca2d468a5ef4	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+bitmap16.obj	0x50b00	062c9b813a20	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+bitmap16.obj	0x50c04	f8191c744d45	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+bitmap16.obj	0x50d08	efe1dd77afe0	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+bitmap16.obj	0x51078	2c7db4ba7687	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+bitmap16.obj	0x51228	32a00bea8e54	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.

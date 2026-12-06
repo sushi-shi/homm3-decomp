@@ -358,7 +358,7 @@ DC_ADDRESS(0x0e9654, 0x12)
 DC_LOC(393, 5)
 int __cdecl compare(const void* arg1, const void* arg2)
 {
-    return _strcmpi(static_cast<const LODEntry*>(arg1)->name,
+    return stricmp(static_cast<const LODEntry*>(arg1)->name,
                      static_cast<const LODEntry*>(arg2)->name);
 }
 

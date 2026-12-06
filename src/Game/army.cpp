@@ -2225,7 +2225,7 @@ double army::get_average_damage() const
     if (spellInfluence[eSpellBless])
         return blessFactor + sMonInfo.damageHighBound;
     if (spellInfluence[eSpellCurse])
-        return cppMax(sMonInfo.damageLowBound - curseFactor, 1);
+        return max(sMonInfo.damageLowBound - curseFactor, 1);
     return (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
 }
 
@@ -2451,7 +2451,7 @@ int army::ComputeBaseDamage(bool simulate_only) const
 {
     int num;
     if (spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy))
-        num = cppMax(numTroops / 2, 1);
+        num = max(numTroops / 2, 1);
     else
         num = numTroops;
 
@@ -2470,7 +2470,7 @@ int army::ComputeBaseDamage(bool simulate_only) const
     if (spellInfluence[eSpellBless]) {
         damage = (high + blessFactor) * num;
     } else if (spellInfluence[eSpellCurse]) {
-        damage = cppMax(low - curseFactor, 1) * num;
+        damage = max(low - curseFactor, 1) * num;
     } else if (simulate_only) {
         damage = (low + high) * num / 2;
     } else {

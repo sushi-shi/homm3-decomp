@@ -827,7 +827,7 @@ bool TSpellbookWindow::TSpellbookEntry::operator<(const TSpellbookEntry& y) cons
         return true;
     if (School > y.School)
         return false;
-    return strcmpi(traits->m_name, yTraits->m_name) < 0;
+    return stricmp(traits->m_name, yTraits->m_name) < 0;
 }
 
 // COMDAT pairing: std::_Sort<TSpellbookEntry>.
