@@ -1001,8 +1001,6 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(len(rows), 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class LinkStateTest(unittest.TestCase):
@@ -1210,3 +1208,41 @@ class MapReaderTest(unittest.TestCase):
                          "??_GTDlg@?%C:\\Dev\\Heroes 3 Exp 2\\Editor\\A.cpp544924908@@UAEPAXI@Z")
         self.assertEqual(rows[0].tag, "A.obj")
         self.assertEqual((rows[1].va, rows[1].name, rows[1].tag), (0x00401010, "_plain", "B.obj"))
+
+
+class DataLayoutTest(unittest.TestCase):
+    """`data_layout` reads the placed initialized data in candidate order."""
+
+    def _data(self, obj, size, candidate, retail, name):
+        section = obj.section(b"\0" * size, name=".data", flags=_DATA)
+        return obj.contribution("a.obj", section, candidate=candidate, retail=retail, name=name)
+
+    def test_order_breaks_spacing_and_unplaced_pairs(self):
+        image = _Memory({}, sections=_LAYOUT)
+        obj = _Obj()
+        # retail a(8) b(8) c(4) at 0x4000.., the candidate emits b before a
+        b = self._data(obj, 8, 0x404000, 0x4008, "b")
+        a = self._data(obj, 8, 0x404008, 0x4000, "a")
+        c = self._data(obj, 4, 0x404010, 0x4010, "c")
+        breaks, spacing, why, _gaps = link_diff.data_layout([b, a, c], image, image)
+        self.assertEqual((breaks, spacing), (1, 0))
+        self.assertIn("a.obj a follows", why[0])
+        # in order, but the candidate pads 4 bytes more ahead of c
+        a2 = self._data(obj, 8, 0x404000, 0x4000, "a")
+        b2 = self._data(obj, 8, 0x404008, 0x4008, "b")
+        c2 = self._data(obj, 4, 0x404014, 0x4010, "c")
+        breaks, spacing, _why, gaps = link_diff.data_layout([a2, b2, c2], image, image)
+        self.assertEqual((breaks, spacing), (0, 1))
+        self.assertIn("gap 4 B", gaps[0])
+        # an unplaced contribution between two placed ones ends the pair
+        u = self._data(obj, 4, 0x404010, None, "u")
+        c3 = self._data(obj, 4, 0x404014, 0x4010, "c")
+        self.assertEqual(link_diff.data_layout([a2, b2, u, c3], image, image)[:2], (0, 0))
+        # a contribution of the next output section starts a new run
+        r = obj.section(b"\0" * 4, name=".rdata", flags=_DATA)
+        low = obj.contribution("a.obj", r, candidate=0x403000, retail=0x3000, name="r")
+        self.assertEqual(link_diff.data_layout([low, a2], image, image)[:2], (0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -60,7 +60,11 @@ the differing bytes of the aligned ones. The function scores are the same
 kind of alignment computed on the objects, in instructions and with partial
 credit; this one is computed on the linked candidate at retail's addresses,
 in bytes, so a relocated field is checked against retail's layout as well.
-Also informational: `imports-pull` of `imports-pull-of` (the named imports
+Also informational: `data-order` and `data-spacing` (`data_layout`: the
+placed initialized data in the candidate's order, where `data` compares each
+contribution at its retail address and so cannot see two contributions
+emitted in the other order or the padding between them), `imports-pull` of
+`imports-pull-of` (the named imports
 that stand in retail's load order, read from the hint/name records: the IAT
 slots `imports` compares are LINK's unstable sort of the whole load
 sequence, so they only agree once all of it does), `raw-<section>`/`size` (the plain file
@@ -2328,6 +2332,50 @@ def place_literals(contribs: dict, expected: Pe, candidate: Pe) -> int:
     return placed
 
 
+def data_layout(linked: list, expected: Pe, candidate: Pe
+                ) -> tuple[int, int, list[str], list[str]]:
+    """(order breaks, spacing differences, their detail lines) of the
+    initialized data contributions `linked` (in the candidate's address
+    order), read within each output section.
+
+    `data` compares every contribution at its own retail address, so it
+    cannot see two contributions of one object that the candidate emits in
+    the other order, or padding and unplaced bytes between them: the raw
+    sections differ although `data` is 0. A break is a contribution whose
+    retail address lies below its candidate predecessor's (the data
+    counterpart of `code-order`); a spacing difference is a pair, in
+    order, whose gap differs between the images (padding, alignment, or a
+    contribution only one image has between them); the pair behind a break
+    is not compared. An unplaced contribution ends the pair it sits in
+    (`data-unplaced` counts it)."""
+    breaks: list[str] = []
+    spacing: list[str] = []
+    previous = None
+    broken = False
+    for c in linked:
+        if c.retail is None:
+            previous = None
+            continue
+        after_break, broken = broken, False
+        if previous is not None:
+            same = (_output_section(candidate, previous.candidate - candidate.base)
+                    == _output_section(candidate, c.candidate - candidate.base))
+            if same and c.retail < previous.retail:
+                broken = True
+                breaks.append(f"{c.retail + expected.base:#x} {c.tag} {c.name} "
+                              f"follows {previous.retail + expected.base:#x} "
+                              f"{previous.tag} {previous.name}")
+            elif same and not after_break:
+                got = c.candidate - (previous.candidate + previous.size)
+                want = c.retail - (previous.retail + previous.size)
+                if got != want:
+                    spacing.append(f"{c.retail + expected.base:#x} {c.tag} {c.name}: "
+                                   f"gap {got} B after {previous.tag} {previous.name}, "
+                                   f"retail {want} B")
+        previous = c
+    return len(breaks), len(spacing), breaks, spacing
+
+
 def measure(candidate_path: Path = CANDIDATE) -> Report:
     retail = common.load_image()[0].data
     edits = read_edits()
@@ -2383,6 +2431,7 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     unplaced: dict[tuple[str, str], int] = {}
     covered: list[tuple[int, int]] = []
     order = []
+    data_order: list[Contribution] = []
     for c in sorted(linked, key=lambda c: (c.candidate, c.tag, c.section.index)):
         if c.uninitialized:
             continue                    # no bytes: placed for its references only
@@ -2392,6 +2441,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
             continue                                  # an ICF-folded twin
         seen.add((c.candidate, c.retail))
         if c.retail is None:
+            if not c.code:
+                data_order.append(c)
             region = "code-unplaced" if c.code else "data-unplaced"
             counts[region] += c.size
             details[region].append(f"{c.candidate:#x} {c.tag} {c.section.name} "
@@ -2403,6 +2454,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
         if c.code:
             order.append((c.candidate, c.retail, c))
             covered.append((c.retail, c.retail + c.size))
+        else:
+            data_order.append(c)
         diff, unknown, elsewhere = compare(c, expected, candidate, translate, identities)
         counts["untranslated"] += unknown
         counts["target-elsewhere"] += elsewhere
@@ -2442,6 +2495,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
                 f"{cb.retail + expected.base:#x} {cb.tag} {cb.name} follows "
                 f"{ca.retail + expected.base:#x} {ca.tag} {ca.name}")
     counts["code-order"] = breaks
+    counts["data-order"], counts["data-spacing"], details["data-order"], \
+        details["data-spacing"] = data_layout(data_order, expected, candidate)
     covered.sort()
     starts = [a for a, _b in covered]
     absent = 0
