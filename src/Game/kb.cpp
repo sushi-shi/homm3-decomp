@@ -1236,8 +1236,11 @@ int oldmain()
             gpHighScoreManager->ViewHiScore();
             VideoResume();
             VideoRestart();
-            mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                           gpWindowManager->screenBitmap, 0, 0, false);
+            // Complete repaints the game-selection backdrop (retail 0x4ef10c
+            // loads g_gameSelectBack, 0x699518); DC 1530..1535 does not repaint.
+            g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
+                                   g_gameSelectBack->GetHeight(),
+                                   gpWindowManager->screenBitmap, 0, 0, false);
             continue;
 
         case TMainMenu::CREDITS_ID:
