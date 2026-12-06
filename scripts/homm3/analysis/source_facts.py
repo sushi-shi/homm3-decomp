@@ -123,7 +123,9 @@ def name_key(name: str) -> str:
 
 def helper_key(name: str) -> str:
     """Recognize VC6's standard selector spelling without merging wrappers."""
-    key = name_key(name).removeprefix("::")
+    # Dreamcast names C-linkage zlib/runtime callees with their stdcall
+    # argument-size decoration (gzread@12); the source spelling has none.
+    key = re.sub(r"@\d+$", "", name_key(name).removeprefix("::"))
     return {"std::cppmin": "std::min", "std::cppmax": "std::max"}.get(key, key)
 
 
@@ -313,7 +315,7 @@ def _receiver(text: str) -> str | None:
     return facts.base if facts else None
 
 
-def _call_name(node: dict, source: str) -> str | None:
+def _call_name(node: dict, source: str, scope: str | None = None) -> str | None:
     inner = node.get("inner", [])
     if node.get("kind") in ("CXXConstructExpr", "CXXTemporaryObjectExpr"):
         owner = _receiver(_type(node))
@@ -337,6 +339,10 @@ def _call_name(node: dict, source: str) -> str | None:
             # Template arguments identify an overload, not a different named
             # helper group. Preserve the written namespace for explicit calls.
             return qualified[1]
+        if declaration.get("kind") == "CXXMethodDecl" and node.get("kind") == "CallExpr":
+            # An unqualified plain call to a method names a static member of
+            # the enclosing class; its first inner argument is not a receiver.
+            return scope + "::" + name if scope and name else None
         if declaration.get("kind") in ("CXXMethodDecl", "CXXConversionDecl"):
             owner = _receiver(_type(inner[1])) if len(inner) > 1 else None
             return owner + "::" + name if owner and name else None
@@ -413,6 +419,11 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
     # Declaration, initializer and use extents let a caller rewrite a
     # disposable source copy; the audit comparison never reads them.
     locals_by_id: dict[str, dict] = {}
+    try:
+        decoded = _source.demangle(mangled)
+    except ValueError:
+        decoded = None
+    scope = "::".join(reversed(decoded.scope)) if decoded and decoded.scope else None
     temporaries: dict[tuple[int, str], dict] = {}
     result["temporaries"] = []
 
@@ -476,8 +487,23 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
                 result["temporaries"].append(temporaries[(offset, typ.base)])
             if typ and (offset, typ.base) in temporaries and kind == "CXXBindTemporaryExpr":
                 temporaries[(offset, typ.base)]["destructor"] = True
+        if kind == "CXXDeleteExpr" and node.get("inner") and offset is not None:
+            # A delete-expression names the deleting destructor Dreamcast
+            # calls; Clang has no CallExpr for it.
+            typ = type_facts(_type(_unwrap(node["inner"][0])))
+            if typ and len(typ.indirections) == 1 and typ.base not in _SCALARS:
+                form = "vector" if node.get("isArray") else "scalar"
+                result["calls"].append({"name": f"{typ.base}::`{form} deleting destructor'",
+                    "offset": offset, "line": _line(source, offset), "statement": statement})
+        if kind == "CXXConstructExpr" and offset is not None:
+            typ = type_facts(_type(node))
+            if typ and typ.arrays and not typ.indirections:
+                # An array of class objects is constructed through the
+                # compiler's element loop, which Dreamcast names.
+                result["calls"].append({"name": "`vector constructor iterator'",
+                    "offset": offset, "line": _line(source, offset), "statement": statement})
         if kind in ("CallExpr", "CXXMemberCallExpr", "CXXOperatorCallExpr", "CXXConstructExpr", "CXXTemporaryObjectExpr"):
-            name = _call_name(node, source)
+            name = _call_name(node, source, scope)
             if name and offset is not None:
                 call = {"name": name, "offset": offset,
                         "line": _line(source, offset), "statement": statement}
