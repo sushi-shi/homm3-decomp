@@ -3952,12 +3952,24 @@ static void check_gate_purchase(type_point point)
 // duplicate cannot be spelled, because the block IS a destructor.
 // 98.83%: DC line 4234 is one town-portal statement subtracting the expert
 // 200/300 ternary (retail's sbb select); both CFGs now have 81 blocks.
-// Residual: the totalCost/standEnd and min/max temporary slot pairs swap,
-// plus the inlined puzzle-guess comparison's register order. Byte-flat:
-// an unconverted m_cost argument to min and a function-scope standEnd;
-// totalCost = 0 before standEnd is 98.72%. 2026-12-05: release pointer and
-// bound checks to cb 1147 (window 1140..1175) expand the final path
-// destructor as retail does but reorder the tail: 84.80%. Not adopted.
+// 99.63%: the distance limit is three statements (size clamp, mobility
+// clamp, 350 floor): retail copies the mobility clamp's result into
+// maxDistance's home before the floor compare, which the nested
+// max(min(...), 350) of DC line 4207 (by-value min/max there) does not do
+// through VC6's reference min/max. The rebuild arm resets step, totalCost
+// and firstStep in retail's store order.
+// Residual: the totalCost/standEnd slot pair swaps (retail homes standEnd
+// with the mobility temporary at -0x14 and totalCost with the 350 constant
+// at -0x18), plus the inlined puzzle-guess comparison's register order
+// (retail xors the returned location with the guess). Byte-flat:
+// an unconverted m_cost argument to min, a function-scope standEnd,
+// totalCost declared at its first store, after the path or last, standEnd
+// declared first, either comparison's operands swapped in the first test
+// (the second swapped is lower), a braced standEnd arm; an unsigned char
+// standEnd is lower. totalCost = 0 before standEnd was 98.72%. 2026-12-05:
+// release pointer and bound checks to cb 1147 (window 1140..1175) expand
+// the final path destructor as retail does but reorder the tail: 84.80%.
+// Not adopted.
 VA(0x0042fee0, 0x6b8)
 DC_ADDRESS(0x034b08, 0x4b0)
 MAC_ADDRESS(0x0346d4, 0x938)  // anchor-caller move_hero + order bracket
@@ -4004,10 +4016,9 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 
     maxDistance = min(static_cast<long>(path.size()) - 1, 7);
-    maxDistance = max(
-        min(static_cast<long>(path[maxDistance].cost),
-            current_hero->currMobility),
-        350);
+    maxDistance = min(static_cast<long>(path[maxDistance].cost),
+                      current_hero->currMobility);
+    maxDistance = max(maxDistance, 350);
     firstStep = true;
     bool standEnd = false;
     totalCost = 0;
@@ -4085,9 +4096,9 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                                   best_raw_value, false, explore_mode);
             if (destination != best_point) {
                 build_path(current_hero, gpSearchArray, path, best_point);
+                step = -1;
                 totalCost = 0;
                 firstStep = true;
-                step = -1;
             }
         }
     }
