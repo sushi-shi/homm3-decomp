@@ -869,6 +869,8 @@ public:
     void SetArmyCommand(int splitEnabled, bool join_dialog);
     // Dreamcast's townManager declares DoCommand(int, unsigned char) beside
     // the three-parameter function (dc 0x176634) and emits no body for it.
+    // Both records read the flag as unsigned char, CodeView's 0x20 for a
+    // lowered bool: the three-parameter decorated name spells it _N.
     // Main's two keyboard sites give no garrison window; the forwarding body
     // is inferred from them. Every function of the twelve units that include
     // this header keeps its bytes with it.
