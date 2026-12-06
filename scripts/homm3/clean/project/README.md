@@ -28,3 +28,16 @@ The tree carries no build system yet. The decomp branch compiles each unit
 with its per-unit VC6 profile (`config/units*.toml` there); the editors also
 need the VC6 SP3 MFC headers. The resource script `src/Game/heroes3.rc` names the
 retail icon `heroes3.ico`, which is not part of this tree.
+
+## Branches
+
+```text
+decomp-complete-4.0 ----> decomp-loki-1.0
+    |---- homm3 clean ----> source-complete-4.0 (you are here)
+    `---- Rust port ------> rust-hota-rmg
+```
+
+- [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
+- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
+- [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
+- [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
