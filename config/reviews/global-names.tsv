@@ -529,15 +529,12 @@ g_installedGameContext	no-compatible-dc-ref		Complete 0x69923c is the reference 
 g_inCheckEndGame	proven	__inside__
 g_inMemError	proven	__inside__
 g_normalDialogWindow	no-compatible-dc-ref		Windows 0x699590 (0x4f103d, 0x4f6a81). DoNormalDialog saves the previous TDialogBox and installs the new one. EventWindowHandler reads the active box. Dreamcast 0x1e63c8 has no data name (0xe21f4, 0xe221e).
-g_appWindowRect	no-compatible-dc-ref		AppWndProc passes 0x699598 to GetWindowRect at 0x4f7ce6 and reads its left and top for the saved window position. Dreamcast AppWndProc 0xe7e38 has no corresponding desktop position snapshot.
-g_appWindowStyle	no-compatible-dc-ref		At 0x4f7cc0..c5 AppWndProc tests the WS_MINIMIZE/WS_MAXIMIZE bits in the GetWindowLongA result and stores that result at 0x6995a8. The Dreamcast AppWndProc has no desktop style query.
 g_instance	proven	?hInstApp@@3PAXA
 g_inMessageLoop	proven	?insideProcessMessage@@3_NA
 g_currMenu	proven	?hmnuCurrent@@3PAXA
 g_commandLine	proven	?gcCommandLine@@3PADA
 g_activeMenu	proven	?hmnuApp@@3PAXA
 g_shutDownDone	proven	bInShutDown
-g_appDeactivated	no-compatible-dc-ref		Windows AppWndProc reads the byte at 0x699609 on activation, clears it after restoring the cursor at 0x4f7e50, and sets it on deactivation at 0x4f7eb0. The Dreamcast procedure has no corresponding focus/cursor latch.
 g_gameEvent	proven	?gEventHandle@@3PAXA
 g_musicWasPlaying	no-compatible-dc-ref		Windows AppWndProc sets 0x699614 at 0x4f7e82 if music or MP3 was playing during deactivation and clears it on activation at 0x4f7e1c. Dreamcast AppWndProc has no paired byte in that path.
 g_menusSuppressed	proven	?gbNoDialogMenusOn@@3HA

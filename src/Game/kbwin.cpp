@@ -138,13 +138,13 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_MOVE:
             if (!hwndApp)
                 return 0;
-            g_appWindowStyle = GetWindowLongA(hwndApp, GWL_STYLE);
-            if (!(g_appWindowStyle & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
+            lTemp = GetWindowLongA(hwndApp, GWL_STYLE);
+            if (!(lTemp & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
                 immMouseWindowMoved();
                 if (!gConfig.wc.bFullScreen) {
-                    GetWindowRect(window, &g_appWindowRect);
-                    gConfig.wc.winX = g_appWindowRect.left;
-                    gConfig.wc.winY = g_appWindowRect.top;
+                    GetWindowRect(window, &rcTemp);
+                    gConfig.wc.winX = rcTemp.left;
+                    gConfig.wc.winY = rcTemp.top;
                     WritePrefs();
                 }
             }
@@ -192,14 +192,14 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             bool active = messageParam != 0;
             gbForegroundApp = active;
             if (active) {
-                if (g_appDeactivated) {
+                if (bWasInactive) {
                     g_musicWasPlaying = false;
                     gpSoundManager->ResumeStream();
                     gpSoundManager->resumeSamples();
                     if (!gbRemoteOn)
                         VideoResume();
                     gpMouseManager->ShowSystemCursor(false);
-                    g_appDeactivated = false;
+                    bWasInactive = false;
                 }
             } else {
                 if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
@@ -207,9 +207,9 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                 gpSoundManager->pauseSamples();
                 if (!gbRemoteOn)
                     VideoPause();
-                if (!g_appDeactivated)
+                if (!bWasInactive)
                     gpMouseManager->ShowSystemCursor(true);
-                g_appDeactivated = true;
+                bWasInactive = true;
             }
             return 0;
         }
@@ -443,12 +443,12 @@ void InitVideo()
 {
 }
 
-// hwndApp, hmnuApp, bInShutDown, g_appDeactivated, gEventHandle,
-// g_musicWasPlaying and gbNoDialogMenusOn are defined with a zero: retail
-// lays them out behind kbwin's walk-ordered .bss in this order (0x699600..
-// 0x69961b, docs/vc6/data-layout.md), and Dreamcast's kbwin.cpp keeps
-// hwndApp, hmnuApp, bInShutDown, gEventHandle and gbNoDialogMenusOn in its
-// .data in the same order.
+// hwndApp, hmnuApp, bInShutDown, bWasInactive, gEventHandle,
+// lLastCycleColorsTickCount, g_musicWasPlaying and gbNoDialogMenusOn are
+// defined with a zero: retail lays them out behind kbwin's walk-ordered .bss
+// in this order (0x699600..0x69961b, docs/vc6/data-layout.md), and
+// Dreamcast's kbwin.cpp keeps all of them but g_musicWasPlaying in its .data
+// in the same order.
 DATA(0x00699600)
 HWND hwndApp = NULL;
 
@@ -470,8 +470,10 @@ HMENU hmnuApp = NULL;
 DATA(0x00699608)
 bool bInShutDown = false;
 
+// Dreamcast's bWasInactive, at the same place in its .data: AppWndProc sets
+// it on deactivation and restores the cursor when it is set on activation.
 DATA(0x00699609)
-bool g_appDeactivated = false;
+bool bWasInactive = false;
 
 DATA(0x0067f820)
 char g_windowClassName[] = "Heroes III";
@@ -487,16 +489,31 @@ char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
 DATA(0x0069960c)
 HANDLE gEventHandle = NULL;
 
+// Dreamcast's kbwin.obj global; no retail code reads it, and retail keeps an
+// unreferenced zero cell between gEventHandle and g_musicWasPlaying.
+DATA(0x00699610)
+long lLastCycleColorsTickCount = 0;
+
 DATA(0x006995c0)
 char gcCommandLine[61];
 
 
 
+// Dreamcast's kbwin.obj temporaries, in its .bss order: AppWndProc's
+// WM_MOVE style snapshot (lTemp) and GetWindowRect output (rcTemp); no
+// Windows code reads iTempX or iTempY, and retail keeps their two
+// unreferenced cells between lTemp and hInstApp.
 DATA(0x006995a8)
-LONG g_appWindowStyle;
+LONG lTemp;
 
 DATA(0x00699598)
-RECT g_appWindowRect;
+RECT rcTemp;
+
+DATA(0x006995ac)
+int iTempX;
+
+DATA(0x006995b0)
+int iTempY;
 
 DATA(0x00699614)
 bool g_musicWasPlaying = false;

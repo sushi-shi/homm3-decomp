@@ -68,12 +68,12 @@ extern char g_windowClassName[];          // 0x67f820 WNDCLASSA::lpszClassName
 extern char g_windowTitle[];              // 0x67f82c CreateWindowExA window title
 extern HANDLE gEventHandle;              // 0x69960c (single-instance event)
 extern char gcCommandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
-extern LONG g_appWindowStyle;            // 0x6995a8 (WM_MOVE style snapshot)
-extern RECT g_appWindowRect;             // 0x699598 GetWindowRect output
+extern LONG lTemp;            // 0x6995a8 (WM_MOVE style snapshot)
+extern RECT rcTemp;             // 0x699598 GetWindowRect output
 extern int gbClosingApp;                 // 0x6989fc (homm2 gbClosingApp)
 extern bool bInShutDown;     // 0x699608 (WM_QUIT ShutDown guard;
                                         // name provisional)
-extern bool g_appDeactivated;            // 0x699609 (system cursor shown while
+extern bool bWasInactive;            // 0x699609 (system cursor shown while
                                         // switched away; name provisional)
 extern bool g_musicWasPlaying;  // 0x699614 (deactivate latch; name
                                         // provisional)
