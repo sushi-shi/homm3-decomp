@@ -343,8 +343,13 @@ def _call_name(node: dict, source: str, scope: str | None = None) -> str | None:
             # helper group. Preserve the written namespace for explicit calls.
             return qualified[1]
         if declaration.get("kind") == "CXXMethodDecl" and node.get("kind") == "CallExpr":
-            # An unqualified plain call to a method names a static member of
-            # the enclosing class; its first inner argument is not a receiver.
+            # A plain call to a method names a static member. Clang's range
+            # can start after a written qualifier; otherwise the enclosing
+            # class owns it. Its first inner argument is not a receiver.
+            before = re.search(r"([A-Za-z_][\w:]*)::\s*$", source[max(0, begin - 200):begin]) \
+                if begin is not None else None
+            if before and name:
+                return before[1] + "::" + name
             return scope + "::" + name if scope and name else None
         if declaration.get("kind") in ("CXXMethodDecl", "CXXConversionDecl"):
             owner = _receiver(_type(inner[1])) if len(inner) > 1 else None
@@ -762,8 +767,10 @@ class CandidateParser:
 
     def _source(self, path: Path) -> tuple[str, str]:
         if path not in self.sources:
-            raw = path.read_text()
-            self.sources[path] = (raw, hashlib.sha256(raw.encode()).hexdigest())
+            data = path.read_bytes()
+            # Clang offsets count bytes: one character per byte keeps every
+            # offset and slice aligned past non-ASCII comment text.
+            self.sources[path] = (data.decode("latin-1"), hashlib.sha256(data).hexdigest())
         return self.sources[path]
 
     def locate(self, path: Path, claim_line: int, *, module: str | None = None) -> str:
