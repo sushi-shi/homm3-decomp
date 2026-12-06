@@ -24,15 +24,169 @@ non-stack constants) as multisets: a lead is a place to read, not a verdict.
 
 | image | non-exact | of which MAX 100 | proven | not proven | behaviour difference | no verdict |
 |---|---:|---:|---:|---:|---:|---:|
-| game | 88 | 13 | 27 | 51 | 1 | 9 |
-| h3maped | 163 | 115 | 25 | 136 | 0 | 2 |
-| h3ccmped | 17 | 7 | 7 | 10 | 0 | 0 |
-| **all** | 268 | 135 | 59 | 197 | 1 | 11 |
+| game | 140 | 78 | 17 | 39 | 0 | 84 |
+| h3maped | 172 | 136 | 21 | 124 | 0 | 27 |
+| h3ccmped | 15 | 8 | 5 | 9 | 0 | 1 |
+| **all** | 327 | 222 | 43 | 172 | 0 | 112 |
 
 ## Behaviour differences
 
-- **game cursor `void advManager::OnMoveHero(CMapChange *)`** (0x81ed0, MAX 100.00, CUR 98.24) at ours 0x15 / retail 0x16: [different-condition] condition not(eq(8, 0xff, load(1, (load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()) + 0x14), mem(0, 0), ()))) vs retail true() (one side is constant, the other depends on an unconstrained entry value)
-  - Review: Real source difference. CMCMoveHero::m_heroId (include/Game/netmsg.h) is `signed char` since 445947a62 (native-types retype from Dreamcast CodeView); before it was `unsigned char` and OnMoveHero was exact. Retail 0x481ed0+0xd zero-extends the byte (`xor ecx,ecx; mov cl,[esi+0x14]; cmp ecx,-1`), so the inlined game::GetHero's `which == -1` test is never true and id 0xff indexes heroPool; ours sign-extends (`movsx ecx,byte [esi+0x14]`) and returns NULL for 0xff. The header comment above the class still says retail zero-extends heroId. Fix: `unsigned char m_heroId` (m_standEnd's retype is harmless, it is only tested against 0).
+None.
+
+## Suspected logic differences (survey)
+
+The survey (`--differences`, docs/tooling/equivalence.md "Every difference")
+runs past the first unexplained difference and classifies every one.
+Functions by score; each with its strongest findings (class, confidence,
+our offset / retail address). Leads for a source review, not verdicts;
+every finding is in config/matching/equivalence-differences.tsv.
+
+1. **game rmg `int t_abstract_random_generator::scoreObjectPlacement(TRmgObjectPropertiesRef *, TRmgMapPosition)`** (0x136bc0, MAX 91.74, score 18.64, unknown)
+   - `comparison` aligned at ours 0x18a / retail 0x536d4d: condition lts(32, (load(4, (esp0() + -0x20000018), mem(352, 354), ()) + -0x2), 0x0) vs retail lts(32, load(4, (v:352.354.('r', 'edi') + 0x1c), mem(352, 354), ()), (load(4, (esp0() ...
+   - `compare-constant` aligned at ours 0xb9 / retail 0x536c7b: condition lts(32, (load(4, (esp0() + -0x20000024), mem(177, 179), ()) + -0x1), 0x0) vs retail lts(32, (load(4, (esp0() + -0x20000028), mem(177, 179), ()) + 0x2), 0x0): -0x1 vs reta...
+   - `compare-constant` aligned at ours 0xc5 / retail 0x536c87: condition not(lts(32, (load(4, (esp0() + -0x20000024), mem(177, 179), ()) + -0x1), load(4, (load(4, (esp0() + -0x2000003c), mem(191, 193), ()) + 0x18), mem(191, 193), ())... vs ret...
+   - `compare-constant` aligned at ours 0x18a / retail 0x536d4d: condition lts(32, (load(4, (esp0() + -0x20000018), mem(352, 354), ()) + -0x2), 0x0) vs retail lts(32, load(4, (v:352.354.('r', 'edi') + 0x1c), mem(352, 354), ()), (load(4, (esp0() ...
+2. **h3maped rmg `int t_abstract_random_generator::scoreObjectPlacement(TRmgObjectPropertiesRef *, TRmgMapPosition)`** (0x9e1bf, MAX 88.65, score 16.45, unknown)
+   - `comparison` aligned at ours 0x158 / retail 0x49e320: condition lts(32, (load(4, (esp0() + -0x20000014), mem(306, 310), (st(1, (esp0() + sar(32, (67108864*load(4, (... + 0x24), mem(306, 310), ())), 0x1a) + -0x2000006c), 0x1)... vs ret...
+   - `compare-constant` aligned at ours 0xaa / retail 0x49e26d: condition lts(32, (load(4, (esp0() + -0x2000001c), mem(161, 163), ()) + -0x1), 0x0) vs retail lts(32, (load(4, (esp0() + -0x20000020), mem(161, 163), ()) + 0x2), 0x0): -0x1 vs reta...
+   - `compare-constant` aligned at ours 0xb6 / retail 0x49e279: condition not(lts(32, (load(4, (esp0() + -0x2000001c), mem(161, 163), ()) + -0x1), load(4, (load(4, (esp0() + -0x20000038), mem(176, 180), ()) + 0x18), mem(176, 180), ())... vs ret...
+   - `compare-constant` aligned at ours 0x158 / retail 0x49e320: condition lts(32, (load(4, (esp0() + -0x20000014), mem(306, 310), (st(1, (esp0() + sar(32, (67108864*load(4, (... + 0x24), mem(306, 310), ())), 0x1a) + -0x2000006c), 0x1)... vs ret...
+3. **game kb `int oldmain(void)`** (0xee3e0, MAX 89.05, score 15.22, unknown)
+   - `compare-constant` aligned at ours 0xe9a / retail 0x4ef274: condition true() vs retail not(lts(32, 0x14, (load(4, sym:D:299574, mem(3728, 3718), ()) + 0x1))): true() vs retail not(lts(32, 0x14, (load(4, sym:D:299574, mem(3728, 3718), ()) + ...; DC kb.cpp:962..1837; after the call at line 1101 (heroWindowManager::UpdateScreen)
+   - `compare-constant` aligned at ours 0x158e / retail 0x4ef8bd: condition true() vs retail not(eq0((-1*load(4, sym:D:299510, mem(5516, 5230), (call(sym:?RemoteCleanup@@YIXXZ, (v:5516.5230.('r', 'ecx'), v:5516.5230.('r', 'edx')), (), (), 0, mem(...; DC kb.cpp:962..1837; before the call at line 1679 (LostGame)
+   - `compare-constant` aligned at ours 0x1c8c / retail 0x4ef8e6: condition eq0((-1*load(4, sym:D:29954c, mem(7302, 5367), ()))) vs retail eq0((-1*load(4, sym:D:299510, mem(5516, 5230), (call(sym:?RemoteCleanup@@YIXXZ, (v:5516.5230.('r', 'ecx'), ...; DC kb.cpp:962..1837; after the call at line 1679 (LostGame)
+   - `global` aligned at ours 0xd58 / retail 0x4ef123: call ?Draw@Bitmap16Bit@@QBEXHHHHPAGHHHHH_N@Z: sym:D:299514 vs retail sym:D:299518; DC kb.cpp:962..1837; after the call at line 1226 (Bitmap16Bit::Draw)
+4. **h3maped artifact `bool InitializeArtifactTraitsTable(void)`** (0x36a8, MAX 68.35, score 12.68, unknown)
+   - `field` aligned at ours 0x9e / retail 0x403741: store: 0x0 vs retail 0x3c
+   - `constant` aligned at ours 0x143 / retail 0x4037ea: store: -0x1 vs retail 0x0
+   - `call-argument` aligned at ours 0x12c / retail 0x4037ab: call _memcpy: call(sym:_memcpy, (), ((v:214.208.('r', 'edi') + load(4, (esp0() + -0x20000018), mem(230, 223), (call(sym:_memcpy, (), (v:214.208.('r', 'edi'), load(4, (esp0() ... vs...
+   - `operand` aligned at ours 0x10e / retail 0x4037b6: store: v:214.208.('r', 'edi') vs retail load(4, (esp0() + -0x20000018), mem(230, 223), (call(sym:_strlen, (), (load(4, load(4, (load(4, (load(4, (... + -0x2000001c), mem(230, 223),...
+5. **h3ccmped artifact `bool InitializeArtifactTraitsTable(void)`** (0x28d0, MAX 89.89, score 11.41, unknown)
+   - `field` aligned at ours 0x14b / retail 0x402a19: store: 0x0 vs retail 0x8
+   - `field` aligned at ours 0x152 / retail 0x402a20: store: 0x0 vs retail 0x8
+   - `field` aligned at ours 0x17b / retail 0x402a49: store: 0x0 vs retail 0x8
+   - `field` aligned at ours 0x182 / retail 0x402a50: store: 0x0 vs retail 0x8
+6. **h3maped GameMap `void TGameMap::_TImpl::_onRemovingPlayable(TPlayableObject const *)`** (0x27b17, MAX 97.45, score 10.57, unknown)
+   - `field` aligned at ours 0xe2 / retail 0x427c06: condition not(ltu(32, 0x1, load(4, load(4, v:221.221.('r', 'ebx'), mem(221, 221), ()), mem(221, 221), ()))) vs retail not(ltu(32, 0x1, load(4, load(4, (ret(eax, call(sym:?get@?$TRe...
+   - `field` aligned at ours 0xf5 / retail 0x427c20: condition not(ltu(32, 0x1, load(4, load(4, (load(4, v:235.248.('r', 'ebx'), mem(235, 248), ()) + 0x30), mem(235, 248), ()), mem(235, 248), ()))) vs retail not(ltu(32, 0x1, load(4, ...
+   - `call-target` aligned at ours 0xf9 / retail 0x427c24: call ?_split@?$TRefCountingPtr@VTTeamInfo@@@@AAEXXZ: sym:?_split@?$TRefCountingPtr@VTTeamInfo@@@@AAEXXZ vs retail sym:?_split@?$TRefCountingPtr@U_TBookkeeping@_TImpl@TGameMap@@@@AA...
+   - `field` aligned at ours 0x145 / retail 0x427c69: condition not(ltu(32, 0x1, load(4, load(4, v:320.328.('r', 'ebx'), mem(320, 328), ()), mem(320, 328), ()))) vs retail not(ltu(32, 0x1, load(4, load(4, (load(4, v:320.328.('r', 'ebx...
+7. **h3ccmped GameMapHeader `TGameMapHeader::TGameMapHeader(TRawIStream &, int)`** (0x22b70, MAX 88.53, score 9.75, unknown)
+   - `compare-constant` resync at ours 0x32e / retail 0x422f21: condition lts(32, v:811.942.('r', 'esi'), 0x1a) vs retail lts(32, v:811.942.('r', 'esi'), 0x11): 0x1a vs retail 0x11
+   - `compare-constant` resync at ours 0x392 / retail 0x42316b: condition true() vs retail lts(32, join(v:866.1521.('s', 8, 1), v:866.1521.('s', 9, 1), v:866.1521.('s', 10, 1), v:866.1521.('s', 11, 1)), 0x11): true() vs retail lts(32, join(v:86...
+   - `compare-constant` resync at ours 0xad1 / retail 0x42351b: condition not(eq0((-1*v:2726.2432.('r', 'ebx') + 0x1))) vs retail not(eq0((-1*v:2726.2432.('r', 'ebx') + 0x2))): 0x1 vs retail 0x2
+   - `operand` aligned at ours 0x124 / retail 0x422c91: store: 0x0 vs retail trunc(load(1, (esp0() + -0x200004d5), mem(250, 247), (st(4, (v:250.247.('r', 'ebx') + 0x4), load(4, (esp0() + -0x200004d4), mem(250, 247), (call(sym:?_read@TRa...
+8. **game rmg `void type_random_map_generator::joinExtraZones(int, TRmgVoronoi *)`** (0x13dad0, MAX 93.86, score 8.56, unknown)
+   - `operand` aligned at ours 0x371 / retail 0x53de44: condition ltu(32, 0x1, (shr(32, sar(32, (imulhi((-1*v:853.856.('r', 'eax') + v:853.856.('r', 'ecx')), -0x6db6db6d) + -1*v:853.856.('r', 'eax') + v:853.856.('r', 'ecx')), ... vs ret...
+   - `operand` aligned at ours 0x498 / retail 0x53df5f: condition not(ltu(32, (sar(32, (-1*v:1150.1141.('r', 'esi') + imulhi(-0x6db6db6d, (-1*v:1150.1141.('r', 'esi') + v:1150.1141.('r', 'ecx'))) + v:1150.1141.('r', 'ecx')), 0... vs ret...
+   - `call-argument` aligned at ours 0x4fe / retail 0x53dfd0: call ?_Ucopy@?$vector@UTBlackMarket@@V?$allocator@UTBlackMarket@@@std@@@std@@IAEPAUTBlackMarket@@PBU3@0PAU3@@Z: v:1267.1269.('r', 'ecx') vs retail v:1267.1269.('r', 'esi')
+   - `operand` aligned at ours 0x50b / retail 0x53dfdd: condition eq0((v:1267.1269.('r', 'esi') + -1*load(4, (v:1267.1269.('r', 'ebx') + 0x8), mem(1267, 1269), (call(sym:?_Ucopy@?$vector@UTBlackMarket@@V?$allocator@UTBlackMark... vs ret...
+9. **h3ccmped CampaignMapWnd `void TCampaignMapWnd::initialUpdate(void)`** (0x198c0, MAX 90.41, score 8.30, unknown)
+   - `field` aligned at ours 0x41 / retail 0x4198ff: store: 0x6c vs retail -0x8
+   - `field` aligned at ours 0x47 / retail 0x419905: call load(4, (load(4, load(4, (in:ecx + 0x70), mem(62, 60), ()), mem(62, 60), (st(1, ...: 0x70 vs retail -0x4
+   - `field` aligned at ours 0x5a / retail 0x419918: call load(4, sym:D:87558, mem(74, 72), ()): 0x48 vs retail -0x2c
+   - `field` aligned at ours 0x62 / retail 0x419920: condition not(lts(32, 0x0, ret(eax, call(load(4, sym:D:87558, mem(74, 72), ()), (load(4, (in:ecx + 0x48), mem(74, 72), ()), load(4, (load(4, (in:ecx + 0x48), mem(74, 72),... vs ret...
+10. **h3maped cspriteframe `void CSpriteFrame::DrawCreatureImpl(int, int, int, int, unsigned short *, int, int, int, int, int, TPalette16 &, bool, unsigned short, bool) const`** (0xdf580, MAX 100.00, score 7.84, unknown)
+   - `field` resync at ours 0x36b / retail 0x4df8eb: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `field` resync at ours 0x3ca / retail 0x4df949: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `field` resync at ours 0x596 / retail 0x4dfb14: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `field` resync at ours 0x5f6 / retail 0x4dfb73: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+11. **game customcampaign `bool TCampaignBrief::CampaignHeaderStruct::load(void)`** (0x88880, MAX 88.80, score 7.34, unknown)
+   - `call-target` aligned at ours 0x404 / retail 0x488c7d: call ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z: sym:?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z vs retail sym:??...
+   - `call-argument` aligned at ours 0x404 / retail 0x488c7d: call ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z: 0x0 vs retail esp0()
+   - `extra-condition` resync at ours 0x586 / retail 0x488e40: ours tests eq0((-1*load(4, (esp0() + -0x20000094), mem(1384, 1380), (call(sym:?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z, ((esp0() + -0x20000088))...
+   - `missing-call` aligned at ours - / retail 0x488e2f: retail calls ??_M@YGXPAXIHP6EX0@Z@Z where ours has no counterpart
+12. **h3maped cspriteframe `void CSpriteFrame::DrawAdvObjShadowImpl(int, int, int, int, unsigned short *, int, int, int, int, int, TPalette16 &, bool) const`** (0xe05b0, MAX 100.00, score 7.20, unknown)
+   - `field` resync at ours 0x25e / retail 0x4e080e: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `field` resync at ours 0x3e1 / retail 0x4e0990: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `missing-store` aligned at ours - / retail 0x4e0820: retail stores st(2, v:593.593.('r', 'edi'), trunc((and(load(4, sym:D:1a991c, mem(593, 593), ()), ins(v:593.593.('r', 'ebp'), shr(16, load(2, v:593.593.('r', 'edi'), mem(593, 593), ...
+   - `extra-store` aligned at ours 0x271 / retail -: ours stores st(2, v:593.593.('r', 'edi'), trunc((ins(v:593.593.('r', 'ebp'), trunc(and(load(2, sym:D:1a991c, mem(593, 593), ()), shr(16, load(2, v:593.593.('r', 'edi'), mem(593, 59...
+13. **h3maped cspriteframe `void CSpriteFrame::DrawAdvObjShadowScaled25(int, int, int, int, unsigned short *, int, int, int, int, int, TPalette16 &) const`** (0xe2990, MAX 100.00, score 7.20, unknown)
+   - `field` resync at ours 0x206 / retail 0x4e2b96: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `field` resync at ours 0x231 / retail 0x4e2bc0: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `missing-store` aligned at ours - / retail 0x4e2ba8: retail stores st(2, v:502.502.('r', 'ecx'), trunc((and(ins(v:502.502.('r', 'ebp'), shr(16, load(2, v:502.502.('r', 'ecx'), mem(502, 502), ()), 0x2), 0, 16), load(4, sym:D:1a991c, m...
+   - `extra-store` aligned at ours 0x219 / retail -: ours stores st(2, v:502.502.('r', 'ecx'), trunc((ins(v:502.502.('r', 'ebp'), trunc(and(shr(16, load(2, v:502.502.('r', 'ecx'), mem(502, 502), ()), 0x2), load(2, sym:D:1a991c, mem(5...
+14. **h3maped cspriteframe `void CSpriteFrame::DrawAdvObjShadowScaled50(int, int, int, int, unsigned short *, int, int, int, int, int, TPalette16 &) const`** (0xe1a00, MAX 100.00, score 7.20, unknown)
+   - `field` resync at ours 0x1ec / retail 0x4e1bec: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `field` resync at ours 0x21c / retail 0x4e1c1b: reads sym:D:1a991c+0x0 (2 bytes) where retail reads +0x0 (4 bytes) of the same base
+   - `missing-store` aligned at ours - / retail 0x4e1bfe: retail stores st(2, v:476.476.('r', 'eax'), trunc((and(load(4, sym:D:1a9918, mem(476, 476), ()), ins(v:476.476.('r', 'ecx'), shr(16, load(2, v:476.476.('r', 'eax'), mem(476, 476), ...
+   - `extra-store` aligned at ours 0x1ff / retail -: ours stores st(2, v:476.476.('r', 'eax'), trunc((and(load(4, sym:D:1a9918, mem(476, 476), ()), ins(v:476.476.('r', 'ecx'), shr(16, load(2, v:476.476.('r', 'eax'), mem(476, 476), ()...
+15. **game customcampaign `void TCampaignBrief::ScenarioStruct::read(TAbstractFile *, int, int)`** (0x87e40, MAX 95.83, score 7.20, unknown)
+   - `call-argument` aligned at ours 0x2b / retail 0x487e6b: call ?readLengthPrefixedString@@YI?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVTAbstractFile@@@Z: load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()) vs retail joi...
+   - `call-argument` aligned at ours 0x40 / retail 0x487e80: call ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z: load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()) vs retail join(in:('s', 4, 1), in:('s'...
+   - `operand` aligned at ours 0x60 / retail 0x487ea0: call load(4, (load(4, load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()), mem(0, 0), (cal...: load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()) vs retail join(in:('s', 4, 1), in:('s', 5, ...
+   - `call-argument` aligned at ours 0x60 / retail 0x487ea0: call load(4, (load(4, load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()), mem(0, 0), (cal...: load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()) vs retail join(in:('s', 4, 1), in:('s', 5, ...
+16. **h3maped HeroPropsGeneralPage `void TIdentifiedHeroPropsGeneralPage::OnOK(void)`** (0x51315, MAX 98.19, score 7.06, unknown)
+   - `field` aligned at ours 0x1c8 / retail 0x4514de: call load(4, load(4, (load(4, (v:436.436.('r', 'esi') + 0x180), mem(436, 436), ()) + ...: 0x180 vs retail 0x17c
+   - `field` aligned at ours 0x1d0 / retail 0x4514e6: call load(4, load(4, (load(4, (v:436.436.('r', 'esi') + 0x17c), mem(436, 436), ()) + ...: 0x17c vs retail 0x180
+   - `call-argument` aligned at ours 0x1d4 / retail 0x4514ea: condition not(eq0((ret(eax, call(load(4, load(4, (load(4, ..., ..., ()) + 0xc), mem(436, 436), (call(load(4, ..., ..., ()), (load(4, ..., ..., ()), (... + 0xc), v:436.436... vs ret...
+   - `field` resync at ours 0x1d4 / retail 0x4514ea: value of edx entering block 0x1d6: 0x17c vs retail 0x180
+17. **h3maped rmg `void writeRmgObjectPrototype(TAbstractFile *, TObjectType *)`** (0xad3eb, MAX 99.65, score 7.00, unknown)
+   - `call-argument` aligned at ours 0x6f / retail 0x4ad45a: call ?getBCellPassable@TObjectType@@QBE_NII@Z: join(0x5, v:103.103.('s', 5, 1), v:103.103.('s', 6, 1), v:103.103.('s', 7, 1)) vs retail load(4, (esp0() + -0x2000000c), mem(103, 103...
+   - `call-argument` aligned at ours 0x76 / retail 0x4ad461: condition eq(8, trunc(ret(eax, call(sym:?getBCellPassable@TObjectType@@QBE_NII@Z, (v:103.103.('r', 'edi')), (load(4, (esp0() + -0x2000000c), mem(103, 103), ()), join(0x5,... vs ret...
+   - `operand` aligned at ours 0xa3 / retail 0x4ad48e: condition not(eq0((-1*join(0x5, v:147.147.('s', 5, 1), v:147.147.('s', 6, 1), v:147.147.('s', 7, 1))))) vs retail not(eq0((-1*load(4, (esp0() + -0x2000000c), mem(155, 155), ())))):...
+   - `call-argument` aligned at ours 0xdc / retail 0x4ad4c7: call ?getBCellTrigger@TObjectType@@QBE_NII@Z: join(0x5, v:212.212.('s', 5, 1), v:212.212.('s', 6, 1), v:212.212.('s', 7, 1)) vs retail load(4, (esp0() + -0x2000000c), mem(212, 212)...
+18. **game townmgr `int townManager::Main(message &)`** (0x1d3240, MAX 99.47, score 6.84, unknown)
+   - `operand` aligned at ours 0x1459 / retail 0x5d459c: store: v:5141.4891.('r', 'esi') vs retail v:5141.4891.('r', 'edx'); DC townmgr.cpp:5854..6561; after the call at line 6371 (GetBuildingInfo), before the call at line 6372 (NormalDialog)
+   - `operand` aligned at ours 0x1464 / retail 0x5d45a7: store: v:5141.4891.('r', 'esi') vs retail v:5141.4891.('r', 'edx'); DC townmgr.cpp:5854..6561; after the call at line 6371 (GetBuildingInfo), before the call at line 6372 (NormalDialog)
+   - `operand` aligned at ours 0x14d5 / retail 0x5d4618: store: and(load(4, (sym:D:26cd98 + 0x4c), mem(5264, 5011), ()), v:5264.5011.('r', 'esi')) vs retail v:5264.5011.('r', 'edx'); DC townmgr.cpp:5854..6561; after the call at line 6371 (GetBuildingInfo), before the call at line 6372 (NormalDialog)
+   - `operand` aligned at ours 0x14e0 / retail 0x5d4623: store: and(load(4, (sym:D:26cd98 + 0x4c), mem(5264, 5011), ()), v:5264.5011.('r', 'esi')) vs retail v:5264.5011.('r', 'edx'); DC townmgr.cpp:5854..6561; after the call at line 6371 (GetBuildingInfo), before the call at line 6372 (NormalDialog)
+19. **h3maped GameMap `TGameMap::_TImpl::_TImpl(TGameMap::TClient *, EGameVersion, std::basic_streambuf&lt;char, std::char_traits&lt;char&gt;&gt; *, int)`** (0x1f350, MAX 96.59, score 6.80, unknown)
+   - `call-argument` aligned at ours 0x329 / retail 0x41f66d: call ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z: esp0() vs retail 0x0
+   - `missing-condition` resync at ours - / retail 0x41fcef: retail tests eq(8, load(1, (load(4, sym:D:189718, mem(2426, 2435), ()) + v:2451.2452.('r', 'edi') + 0x3a), mem(2451, 2452), ()), 0x0) with no counterpart
+   - `extra-condition` resync at ours 0xa0d / retail -: ours tests eq(8, load(1, (esp0() + -0x1ffffff9), mem(2556, 2554), ()), 0x0) with no counterpart
+   - `operand` resync at ours 0xa19 / retail 0x41fd5f: condition not(eq(8, trunc(load(1, (v:2583.2566.('r', 'edi') + load(4, sym:D:189718, mem(2556, 2554), ()) + 0x38), mem(2556, 2554), ()), 8), 0x0)) vs retail not(eq(8, load(1, (v:258...
+20. **game ai_player `bool type_AI_player::purchase_building(bool *)`** (0x2ae00, MAX 97.93, score 6.60, unknown)
+   - `compare-constant` resync at ours 0x329 / retail 0x42b14a: condition not(eq0((load(4, v:804.838.('r', 'esi'), mem(804, 838), ()) + 0x1))) vs retail not(eq0((-1*load(4, (1170*load(4, v:804.838.('r', 'esi'), mem(798, 804), ()) + load(4, sym:...; DC ai_player.cpp:1686..1798
+   - `missing-condition` resync at ours 0x321 / retail 0x42b129: retail tests not(eq0((-1*load(4, (v:798.804.('r', 'esi') + 0x8), mem(798, 804), ()) + -0x1))); ours goes straight on; DC ai_player.cpp:1686..1798
+   - `extra-condition` resync at ours 0x357 / retail -: ours tests not(eq0((load(4, (esp0() + -0x2000000c), mem(832, 851), ()) + -0x1))) with no counterpart; DC ai_player.cpp:1686..1798
+   - `operand` resync at ours 0x329 / retail 0x42b14a: condition not(eq0((load(4, v:804.838.('r', 'esi'), mem(804, 838), ()) + 0x1))) vs retail not(eq0((-1*load(4, (1170*load(4, v:804.838.('r', 'esi'), mem(798, 804), ()) + load(4, sym:...; DC ai_player.cpp:1686..1798
+21. **h3maped rmg_terrain `void TRmgTerrainPainter::setTile(TPoint&lt;unsigned int&gt; const &, TRmgTerrainTile const &)`** (0xbad0f, MAX 100.00, score 6.00, unknown)
+   - `extra-store` aligned at ours 0x3d / retail -: ours stores st(2, (2*mul(load(4, (join(in:('s', 4, 1), in:('s', 5, 1), in:('s', 6, 1), in:('s', 7, 1)) + 0x4), mem(0, 0), (call(load(4, (load(4, load(4, ..., ..., ()), mem(0, 0), (...
+   - `missing-store` aligned at ours - / retail 0x4bad4c: retail stores st(2, (2*mul(load(4, (join(in:('s', 4, 1), in:('s', 5, 1), in:('s', 6, 1), in:('s', 7, 1)) + 0x4), mem(0, 0), (call(load(4, (load(4, load(4, ..., ..., ()), mem(0, 0),...
+   - `extra-store` aligned at ours 0x51 / retail -: ours stores st(2, (2*mul(load(4, (join(in:('s', 4, 1), in:('s', 5, 1), in:('s', 6, 1), in:('s', 7, 1)) + 0x4), mem(0, 0), (call(load(4, (load(4, load(4, ..., ..., ()), mem(0, 0), (...
+   - `missing-store` aligned at ours - / retail 0x4bad60: retail stores st(2, (2*mul(load(4, (join(in:('s', 4, 1), in:('s', 5, 1), in:('s', 6, 1), in:('s', 7, 1)) + 0x4), mem(0, 0), (call(load(4, (load(4, load(4, ..., ..., ()), mem(0, 0),...
+22. **game rmg `void type_random_map_generator::loadTemplates(void)`** (0x137ff0, MAX 98.93, score 5.58, unknown)
+   - `operand` aligned at ours 0x93 / retail 0x538083: condition not(eq0((-1*load(4, (ret(eax, call(sym:?GetSpreadsheet@ResourceManager@@YIPAVTSpreadsheetResource@@PBD@Z, (sym:??_C@_07LJPC@rmg?4txt?$AA@, in:edx), (), (), 0, m... vs ret...
+   - `operand` aligned at ours 0xb4 / retail 0x5380a4: condition eq0(load(4, (load(4, (4*v:169.169.('r', 'ebx') + load(4, (ret(eax, call(..., (..., ...), (), (), 0, ..., (..., ..., ..., ..., ...))) + 0x20), mem(169, 169), ())... vs ret...
+   - `operand` aligned at ours 0xc1 / retail 0x5380b1: condition not(ltu(32, sar(32, (-1*load(4, (load(4, (load(4, ..., ..., ()) + 4*v:182.182.('r', 'ebx')), mem(169, 169), ()) + 0x4), mem(169, 169), ()) + load(4, (load(4, (l... vs ret...
+   - `extra-call` aligned at ours 0x46e / retail -: ours calls load(4, (load(4, ret(eax, call(sym:?GetSpreadsheet@ResourceManager@@YIPAVTSpread... where retail has no counterpart
+23. **h3maped GameMap ``anonymous namespace'::TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap(void)`** (0x1e98d, MAX 91.55, score 5.40, unknown)
+   - `global` aligned at ours 0xb2 / retail 0x41ea3f: condition ltu(32, (load(4, (esp0() + -0x20000018), mem(136, 136), (call(sym:?insert@?$vector@UTCappedObjectTypeInfo@?A0x751a4a4f43e2eccf@@V?$allocator@UTCappedObjectTypeI... vs ret...
+   - `global` resync at ours 0x46 / retail 0x41e9d3: relocation names D:135128 where retail names D:135128+0x4 (instruction order)
+   - `global` resync at ours 0x7b / retail 0x41ea08: relocation names D:1351d0 where retail names D:1351d0+0x8 (instruction order)
+   - `global` resync at ours 0xab / retail 0x41ea38: relocation names A:1351e8 where retail names D:1351e8+0x8 (instruction order)
+24. **game game `void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(TAbstractFile *, int)`** (0xc3ef0, MAX 96.59, score 4.80, unknown)
+   - `call-target` resync at ours 0x387 / retail 0x4c4255: call ?insert@?$vector@Utype_map_hero_identity@@V?$allocator@Utype_map_hero_identity@@@std@@@std@@QAEXPAUtype_map_hero_identity@@IABU3@@Z: sym:?insert@?$vector@Utype_map_hero_identi...
+   - `extra-condition` resync at ours 0x35b / retail -: ours tests not(eq0((-1*lost(('b', 852, 852), ('r', 'ecx'))))) with no counterpart
+   - `call-argument` resync at ours 0x387 / retail 0x4c4255: call ?insert@?$vector@Utype_map_hero_identity@@V?$allocator@Utype_map_hero_identity@@@std@@@std@@QAEXPAUtype_map_hero_identity@@IABU3@@Z: call(sym:?insert@?$vector@Utype_map_hero_i...
+   - `missing-call` unpaired at ours - / retail 0x4c4266: retail calls ?insert@?$vector@Utype_map_hero_identity@@V?$allocator@Utype_map_hero_identity@@@std@@@std@@QAEXPAUtype_map_hero_identity@@IABU3@@Z where ours has no counterpart
+25. **game townmgr `void TThievesGuildWindow::SetupThievesGuild(int)`** (0x1dda10, MAX 98.34, score 4.65, unknown)
+   - `missing-condition` resync at ours 0xec7 / retail 0x5de860: retail tests not(lts(32, (sar(32, (v:3627.3627.('r', 'eax') + -1*v:3627.3627.('r', 'ecx')), 0x2) + v:3644.3644.('r', 'ebx')), 0x0)); ours goes straight on; DC townmgr.cpp:9206..9594
+   - `extra-store` aligned at ours 0xeb0 / retail -: ours stores st(4, (v:3660.3657.('r', 'esi') + 0xc), (ret(eax, call(sym:??2@YAPAXI@Z, (), ((4*v:3644.3644.('r', 'ebx') + 4*ret(eax, call(sym:?size@?$vector@HV?$allocator@H@std@@@std...; DC townmgr.cpp:9206..9594
+   - `extra-store` aligned at ours 0xebe / retail -: ours stores st(4, (v:3660.3657.('r', 'esi') + 0x4), ret(eax, call(sym:??2@YAPAXI@Z, (), ((4*v:3644.3644.('r', 'ebx') + 4*ret(eax, call(sym:?size@?$vector@HV?$allocator@H@std@@@std@...; DC townmgr.cpp:9206..9594
+   - `extra-store` aligned at ours 0xec4 / retail -: ours stores st(4, (v:3660.3657.('r', 'esi') + 0x8), (ret(eax, call(sym:??2@YAPAXI@Z, (), ((4*v:3644.3644.('r', 'ebx') + 4*ret(eax, call(sym:?size@?$vector@HV?$allocator@H@std@@@std...; DC townmgr.cpp:9206..9594
+26. **game customcampaign `void SCampaign::load(TAbstractFile *, int)`** (0x8a310, MAX 99.02, score 4.00, unknown)
+   - `call-argument` aligned at ours 0x9e6 / retail 0x48acf8: call load(4, (load(4, v:2516.2518.('r', 'esi'), mem(2516, 2518), ()) + 0x4), mem(2516...: esp0() vs retail load(4, v:2516.2518.('r', 'esi'), mem(2516, 2518), ())
+   - `operand` aligned at ours 0x9e6 / retail 0x48acf8: call load(4, (load(4, v:2516.2518.('r', 'esi'), mem(2516, 2518), ()) + 0x4), mem(2516...: v:2516.2518.('r', 'esi') vs retail esp0()
+27. **h3maped rmg `unsigned char type_random_map_generator::placeMonolithBorderGuard(TRmgMapPosition, TRmgZone *)`** (0xa746b, MAX 99.48, score 4.00, unknown)
+   - `operand` aligned at ours 0xc4 / retail 0x4a752f: store: v:160.160.('r', 'ecx') vs retail v:160.160.('r', 'edx')
+   - `operand` aligned at ours 0xc5 / retail 0x4a7530: store: v:160.160.('r', 'ecx') vs retail v:160.160.('r', 'edx')
+   - `operand` aligned at ours 0xc6 / retail 0x4a7531: store: v:160.160.('r', 'ecx') vs retail v:160.160.('r', 'edx')
+   - `operand` aligned at ours 0xdb / retail 0x4a7546: condition not(eq0((v:160.160.('r', 'edx') + -1*sar(32, (256*load(4, (48*mul(load(4, ..., ..., (..., ...)), (... + ... + ...)) + 48*join(v:160.160.('s', 4, 1), v:160.160.(... vs ret...
+28. **h3ccmped CampaignDoc `std::auto_ptr&lt;TScenarioStartingOptions&gt; ?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197::readStartingOptions(TRawIStream &, int)`** (0x11ee0, MAX 94.90, score 3.75, unknown)
+   - `extra-condition` resync at ours 0x18c / retail -: ours tests eq0((-1*load(4, (esp0() + -0x20000040), mem(360, 364), ()))) with no counterpart
+   - `extra-condition` resync at ours 0x19c / retail -: ours tests eq0((-1*v:360.364.('r', 'eax'))) with no counterpart
+   - `call-argument` resync at ours 0x192 / retail 0x412080: call load(4, load(4, v:398.412.('r', 'ecx'), mem(398, 412), ()), mem(398, 412), ()): v:360.364.('r', 'eax') vs retail ret(eax, call(sym:??4?$auto_ptr@VTScenarioStartingBonus@@@std@...
+   - `missing-call` unpaired at ours - / retail 0x412067: retail calls ??4?$auto_ptr@VTScenarioStartingBonus@@@std@@QAEAAV01@ABV01@@Z where ours has no counterpart
+29. **game artifact `bool InitializeArtifactTraitsTable(void)`** (0x4cd50, MAX 90.20, score 3.70, unknown)
+   - `extra-condition` resync at ours 0x221 / retail 0x44cf46: ours tests eq(8, 0x0, trunc(ret(eax, call(sym:??8?$bitset@$0BD@@std@@QBE_NABV01@@Z, ((esp0() + -0x20000020)), ((sym:D:293898 + 0x4)), (), 4, mem(530, 495), ())), 8)); retail goes s...; DC artifact.cpp:56..108
+   - `extra-condition` resync at ours 0x20b / retail -: ours tests not(eq(8, trunc(ret(eax, call(sym:??8?$bitset@$0BD@@std@@QBE_NABV01@@Z, ((esp0() + -0x20000020)), (sym:D:293898), (), 4, mem(480, 477), ())), 8), 0x0)) with no counterpa...; DC artifact.cpp:56..108
+   - `call-target` unpaired at ours 0x55b / retail 0x44d2b3: call ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z: sym:??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z vs retail sym:?_...; DC artifact.cpp:56..108
+   - `call-argument` unpaired at ours 0x55b / retail 0x44d2b3: call ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z: esp0() vs retail 0x0; DC artifact.cpp:56..108
+30. **game ai_player `void AI_AttemptMove(hero *, HeroDestination &, long &, bool)`** (0x2fee0, MAX 98.83, score 3.00, unknown)
+   - `call-argument` aligned at ours 0xa7 / retail 0x42ff83: call ??0type_point@@QAE@FFF@Z: v:110.106.('r', 'edx') vs retail ret(edx, call(sym:??0type_point@@QAE@FFF@Z, ((esp0() + -0x20000034)), (join(trunc(load(2, v:149.145.('r', 'esi'), me...; DC ai_player.cpp:4179..4313
+   - `call-argument` aligned at ours 0xc2 / retail 0x42ff9e: call ??0type_point@@QAE@FFF@Z: v:110.106.('r', 'edx') vs retail ret(edx, call(sym:??0type_point@@QAE@FFF@Z, ((esp0() + -0x20000034)), (join(trunc(load(2, v:149.145.('r', 'esi'), me...; DC ai_player.cpp:4179..4313; before the call at line 4192 (advManager::ProcessSearch)
 
 ## Not proven, with whole-body leads
 
@@ -43,21 +197,16 @@ call, reference or compare. Read these first among the unproven.
 - game ai_player `int AI_choose_destination(hero *, long, HeroDestination &, long &, bool, bool)`: calls: ours  \| retail ?obscure_cell@type_obscuring_object@@IAEXW4TAdventureObjectType@@J@Z x2; symbols: ours A:278171+0x0 x1 \| retail D:278170+0x1 x1
 - game ai_player `bool type_AI_player::purchase_building(bool *)`: symbols: ours __real@8@4002a000000000000000+0x0 x1 \| retail D:2994e8+0x0 x1, $gap_23b690+0x0 x1
 - game artifact `bool InitializeArtifactTraitsTable(void)`: calls: ours ?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z x1, ??4reference@?$bitset@$0BD@@std@@QAEAAV012@_N@Z x1, ??8?$bitset@$0BD@@std@@QBE_NABV01@@Z x2, ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z x1 \| retail __h3cg$artifact$bitset_set$Bitset19 x1, ?assign@?$basic_string@DU?$...
-- game campaignbrief `int CampaignBriefHandler(message &)`: calls: ours ??3@YAXPAX@Z x2, ?begin@?$_Tree@HHU_Kfn@?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@H@3@V?$allocator@H@3@@std@@QAE?AViterator@12@XZ x1, ?erase@?$_Tree@HU?$pair@$$CBHUtype_map_hero_info@@@std@@U_Kfn@?$map@HUtype_map_hero_info@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@@@3@@...
 - game customcampaign `bool TCampaignBrief::CampaignHeaderStruct::load(void)`: calls: ours ?_Destroy@?$vector@FV?$allocator@F@std@@@std@@IAEXPAF0@Z x1, ??3@YAXPAX@Z x1 \| retail ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z x1; constants: ours 0x4c x1 \| retail 0xf x1
 - game customcampaign `void TCampaignBrief::ScenarioStruct::read(TAbstractFile *, int, int)`: calls: ours ??0t_crossover_options@@QAE@XZ x1, ??0t_bonus_options@@QAE@XZ x1 \| retail ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z x2; symbols: ours $L107603+0x0 x1 \| retail fn_22a7bf+0x8 x1, D:23d958+0x0 x2, D:23dad8+0x0 x1, D:23d98c+0x0 x1; constants: o...
-- game events `bool advManager::GiveBlackBoxReward(char const *, hero *, NewmapCell *, type_point, bool, BlackBoxData *)`: calls: ours ?copy@std@@YIPAUSecondarySkillData@@PBU2@0PAU2@@Z x1, ?_Destroy@?$vector@FV?$allocator@F@std@@@std@@IAEXPAF0@Z x1 \| retail ?erase@?$vector@USecondarySkillData@@V?$allocator@USecondarySkillData@@@std@@@std@@QAEPAUSecondarySkillData@@PAU3@0@Z x1
 - game game `void game::RandomizeEvents(void)`: calls: ours ?_Tidy@?$bitset@$0BM@@std@@AAEXK@Z x1, ?set@?$bitset@$0BM@@std@@QAEAAV12@I_N@Z x2 \| retail __h3cg$game$bitset_ctor$Bitset28 x1, ??A?$bitset@$04@std@@QAE?AVreference@01@I@Z x3, ??4reference@?$bitset@$0BM@@std@@QAEAAV012@_N@Z x1, ?SetWagon@ExtraInfoUnion@@QAEXW4EGameResource@@F@Z x1; const...
-- game game `int NewSMapHeader::Save(TAbstractFile *)`: calls: ours ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z x1, ?assign@?$char_traits@D@std@@SAXAADABD@Z x1 \| retail ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z x3, ?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@...
 - game game `void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(TAbstractFile *, int)`: calls: ours  \| retail ?size@?$vector@UCampaignScenarioInfo@@V?$allocator@UCampaignScenarioInfo@@@std@@@std@@QBEIXZ x1
 - game hero `int THeroScreenWindow::WindowHandler(message &)`: symbols: ours A:279c86+0x0 x1 \| retail D:279c84+0x2 x1
 - game initialize `void initialize_game_data(void)`: symbols: ours D:297798+0x0 x3, D:297798+0x4 x5 \| retail D:297798+0x160 x3, D:297798+0x164 x5, D:297798+0x2c0 x3, D:297798+0x2c4 x5
 - game kb `int oldmain(void)`: calls: ours ?Draw@CSprite@@QBEXHHHHHHPAVBitmap16Bit@@HH_N1@Z x4 \| retail ?DrawProgressCount@@YIXXZ x4; symbols: ours D:299280+0x0 x4, D:299514+0x0 x1, D:299570+0x0 x4, D:299574+0x0 x4, A:29fbf4+0x0 x1 \| retail D:299518+0x0 x1, D:299584+0x0 x1, D:2972b8+0x0 x1, D:29fbf4+0x0 x1
-- game mainmenu `int MainMenuHandler(message &)`: calls: ours ??3@YAXPAX@Z x1 \| retail 
 - game philai `long get_skill_value(hero const *, TSecondarySkill, unsigned char)`: symbols: ours __real@8@40018000000000000000+0x0 x1 \| retail $gap_24056c+0x4 x1
 - game rmg `void type_random_map_generator::addObject(type_object *, TRmgMapPosition)`: calls: ours ?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH@Z x1 \| retail __h3cg$rmg$std_copy$Int x1, ?_Destroy@?$vector@FV?$allocator@F@std@@@std@@IAEXPAF0@Z x1
 - game rmg `void type_random_map_generator::createRiverToOutlet(TRmgMapPosition)`: calls: ours ?clearPlacementMarks@type_object@@QAEXXZ x1 \| retail ??0TRmgMapPosition@@QAE@HHH@Z x1; symbols: ours  \| retail D:29cdc0+0x4 x1
-- game rmg `unsigned char type_random_map_generator::createSubterraneanGate(TRmgZone *, TRmgZoneConnection *)`: calls: ours ?copy@std@@YIPAUTRmgMapPosition@@PAU2@00@Z x1, ?_Destroy@?$vector@FV?$allocator@F@std@@@std@@IAEXPAF0@Z x1 \| retail ?erase@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEPAUTRmgMapPosition@@PAU3@0@Z x1; constants: ours 0x10 x1 \| retail 
 - game rmg `void type_random_map_generator::joinExtraZones(int, TRmgVoronoi *)`: calls: ours ?_Destroy@?$vector@FV?$allocator@F@std@@@std@@IAEXPAF0@Z x1, ?_Ucopy@?$vector@UTBlackMarket@@V?$allocator@UTBlackMarket@@@std@@@std@@IAEPAUTBlackMarket@@PBU3@0PAU3@@Z x1 \| retail ?_Construct@std@@YIXPAUTRmgZoneConnection@@ABU2@@Z x1
 - game rmg `void type_random_map_generator::openConnectionPath(TRmgMapPosition, unsigned char)`: calls: ours  \| retail ?getMapItem@type_random_map@@QAEPAUTRmgMapItem@@UTRmgMapPosition@@@Z x1
 - game rmg `int t_abstract_random_generator::scoreObjectPlacement(TRmgObjectPropertiesRef *, TRmgMapPosition)`: constants: ours  \| retail 0xfffffffe x2
@@ -66,7 +215,6 @@ call, reference or compare. Read these first among the unproven.
 - game townmgr `TCastleWindow::TCastleWindow(void)`: calls: ours ?begin@?$vector@PAVwidget@@V?$allocator@PAVwidget@@@std@@@std@@QAEPAPAVwidget@@XZ x1 \| retail 
 - game townmgr `int townManager::Main(message &)`: calls: ours ?RedrawTownScreen@townManager@@QAEXXZ x1, ?get_army@town@@QAEAAVarmyGroup@@XZ x2, ??0type_skeleton_window@@QAE@PAVarmyGroup@@@Z x1, ?DoModal@heroWindow@@UAEX_N@Z x1, ??1type_skeleton_window@@UAE@XZ x1, ?Draw@strip@@QAEXW4TCreatureType@@@Z x2, ?BroadcastMessage@heroWindowManager@@QAEHHHHH...
 - game townmgr `void TThievesGuildWindow::SetupThievesGuild(int)`: calls: ours ?size@?$vector@HV?$allocator@H@std@@@std@@QBEIXZ x1, ?_Construct@std@@YIXPAHABH@Z x1 \| retail 
-- game victorylossconditions `bool VictoryConditionStruct::CheckForArtifactWin(void)`: calls: ours ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z x1, ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z x1, ??0out_of_range@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z x1 \| retail __h3cg$victorylos...
 - h3ccmped Campaign `void TScenario::_TImpl::setMap(std::auto_ptr&lt;TCampaignScenarioMap&gt;)`: constants: ours  \| retail 0xc x1
 - h3ccmped CampaignDoc `std::pair&lt;std::auto_ptr&lt;TCampaign&gt;, int&gt; ?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197::loadCampaign(CFile *)`: symbols: ours _kFileVersions+0x0 x1 \| retail D:87ed0+0x0 x1
 - h3ccmped CampaignDoc `std::auto_ptr&lt;TScenarioStartingOptions&gt; ?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197::readStartingOptions(TRawIStream &, int)`: calls: ours  \| retail ??4?$auto_ptr@VTScenarioStartingBonus@@@std@@QAEAAV01@ABV01@@Z x1; constants: ours 0xb x1 \| retail 
@@ -75,7 +223,6 @@ call, reference or compare. Read these first among the unproven.
 - h3ccmped MainFrame `int TMainFrame::OnCreate(tagCREATESTRUCTA *)`: symbols: ours $L88811+0x0 x1, __TI6?AVTError@?$TGDIObjectSelector@VCFont@@@@+0x0 x1 \| retail fn_83588+0xb x1, $gap_09c9ec+0x4 x1
 - h3ccmped artifact `bool InitializeArtifactTraitsTable(void)`: calls: ours ?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z x1, ??4reference@?$bitset@$0BD@@std@@QAEAAV012@_N@Z x1, ??8?$bitset@$0BD@@std@@QBE_NABV01@@Z x2, ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z x1 \| retail fn_2f30 x1, ?assign@?$basic_string@DU?$char_traits@D@std@@V?$alloca...
 - h3maped BlackBoxPropsContentsPage `int ?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908::TLuckBonusDlg::OnInitDialog(void)`: symbols: ours A:1309f0+0x0 x1 \| retail cxx:protected: static struct AFX_MSGMAP const ?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908::TResourcesDlg::messageMap+0x0 x1
-- h3maped EditArtifactDlg `bool TEditArtifactDlg::_isAllowed(TArtifact, TArtifactSlot) const`: calls: ours ?artifactAllowedInSlot@@YA_NW4TArtifact@@W4TArtifactSlot@@@Z x1 \| retail ?test@?$bitset@$0BD@@std@@QBE_NI@Z x1; symbols: ours  \| retail D:17c7cc+0x0 x1, D:19a548+0x0 x1; constants: ours  \| retail 0x0 x2
 - h3maped FindDlg `?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326::TPatterns::TPatterns(void)`: symbols: ours _?akGeneralSingleTypePatterns@?1???0TPatterns@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@XZ@4QBVTGeneralSingleTypePattern@2@B+0x0 x3, _?akGeneralSingleTypePatterns@?1???0TPatterns@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@XZ@4QBVTGeneralSingleTypePattern@2@...
 - h3maped FindDlg `__h3cg$FindDlg$static_dtor$akArtifactPatterns`: symbols: ours _?akArtifactPatterns@?1???0TPatterns@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@XZ@4QBVTArtifactPattern@2@B+0x0 x1 \| retail D:19c120+0x0 x1
 - h3maped FindDlg `__h3cg$FindDlg$static_dtor$akCreatureBankPatterns`: symbols: ours _?akCreatureBankPatterns@?1???0TPatterns@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@XZ@4QBVTCreatureBankPattern@2@B+0x0 x1 \| retail D:19c0b0+0x0 x1
@@ -98,8 +245,6 @@ call, reference or compare. Read these first among the unproven.
 - h3maped GUIGameObject `__h3cg$GUIGameObject$static_dtor$aSprites`: symbols: ours _?aSprites@?1??_getPSprite@TGUITown@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@ABEPBVCSprite@@XZ@4PAUTSprites@23@A+0x0 x1 \| retail D:19e548+0x0 x1
 - h3maped GameMap ``anonymous namespace'::TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap(void)`: calls: ours ??0?$pair@Viterator@?$_Tree@HU?$pair@$$CBHPBUTCappedObjectTypeInfo@?A0x751a4a4f43e2eccf@@@std@@U_Kfn@?$map@HPBUTCappedObjectTypeInfo@?A0x751a4a4f43e2eccf@@U?$less@H@std@@V?$allocator@PBUTCappedObjectTypeInfo@?A0x751a4a4f43e2eccf@@@4@@2@U?$less@H@2@V?$allocator@PBUTCappedObjectTypeInfo@?A...
 - h3maped GameMap `TGameMap::_TImpl::_TImpl(TGameMap::TClient *, EGameVersion, std::basic_streambuf&lt;char, std::char_traits&lt;char&gt;&gt; *, int)`: calls: ours ?get@?$TRefCountingPtr@U_TProperties@_TImpl@TGameMap@@@@QAEPAU_TProperties@_TImpl@TGameMap@@XZ x1, ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z x1 \| retail ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z x1, ?_spli...
-- h3maped GameMap `TGameMap::_TImpl::_TImpl(TGameMap::TClient *, EGameVersion, TGameMap::TSize, bool)`: constants: ours  \| retail 0x38 x1
-- h3maped GameMap `TGameMap::TLayer::TCell::~TCell(void)`: calls: ours  \| retail __EH_prolog x1; symbols: ours  \| retail fn_121cb8+0xb x1; constants: ours  \| retail 0x0 x1, 0xffffffff x1
 - h3maped GameMap `void TGameMap::_TImpl::_onRemovingPlayable(TPlayableObject const *)`: calls: ours ?_split@?$TRefCountingPtr@U_TProperties@_TImpl@TGameMap@@@@AAEXXZ x1 \| retail ?get@?$TRefCountingPtr@U_TProperties@_TImpl@TGameMap@@@@QAEPAU_TProperties@_TImpl@TGameMap@@XZ x1; constants: ours 0x30 x1 \| retail 
 - h3maped GameMap `void TGameMap::_TImpl::_readHeroSettings(TRawIStream *, int)`: calls: ours ??1?$_Tree@W4TArtifact@@W41@U_Kfn@?$multiset@W4TArtifact@@U?$less@W4TArtifact@@@std@@V?$allocator@W4TArtifact@@@3@@std@@U?$less@W4TArtifact@@@4@V?$allocator@W4TArtifact@@@4@@std@@QAE@XZ x1, ??1?$TArray@W4TArtifact@@$0BD@@@QAE@XZ x1 \| retail ??1TArtifactContainer@THeroPrototype@@QAE@XZ x1...
 - h3maped TownTypeTraits `__h3cg$TownTypeTraits$static_ctor$aTownTypeTraitsImp`: symbols: ours _apCastleGeneratorTraits+0x0 x1, _apRampartGeneratorTraits+0x0 x1, _apTowerGeneratorTraits+0x0 x1, _apInfernoGeneratorTraits+0x0 x1, _apNecropolisGeneratorTraits+0x0 x1, _apDungeonGeneratorTraits+0x0 x1, _apStrongholdGeneratorTraits+0x0 x1, _apFortressGeneratorTraits+0x0 x1, _apConflux...
@@ -177,108 +322,161 @@ call, reference or compare. Read these first among the unproven.
 - h3maped objecttype `std::vector&lt;TObjectType::_TImageInfo, std::allocator&lt;TObjectType::_TImageInfo&gt;&gt; & TObjectType::_getAImageInfo(void)`: symbols: ours cxx:unsigned char `private: static class std::vector&lt;struct TObjectType::_TImageInfo, class std::allocator&lt;struct TObjectType::_TImageInfo&gt;&gt; & __cdecl TObjectType::_getAImageInfo(void)'::`2'::$S148+0x0 x2 \| retail A:1aa634+0x0 x2
 - h3maped rmg `void type_random_map_generator::addObject(type_object *, TRmgMapPosition)`: calls: ours ??1?$vector@HV?$allocator@H@std@@@std@@QAE@XZ x1 \| retail ??1?$vector@EV?$allocator@E@std@@@std@@QAE@XZ x1
 - h3maped rmg `void type_random_map_generator::createRiverToOutlet(TRmgMapPosition)`: calls: ours ?isRecommendedTerrain@TObjectType@@QBE_NH@Z x1, ??1?$vector@HV?$allocator@H@std@@@std@@QAE@XZ x1 \| retail ?_Xran@?$bitset@$09@std@@ABEXXZ x1, ??1?$vector@EV?$allocator@E@std@@@std@@QAE@XZ x1; symbols: ours  \| retail D:1a2658+0x4 x1; constants: ours  \| retail 0x18 x1, 0xa x1
-- h3maped rmg `void type_random_map_generator::openConnectionPath(TRmgMapPosition, unsigned char)`: calls: ours  \| retail ?getMapItem@type_random_map@@QAEPAUTRmgMapItem@@UTRmgMapPosition@@@Z x1; constants: ours  \| retail 0xc x1
 
 ## game
 
 | unit | function | rva | MAX | CUR | verdict | where | first unexplained difference / rewrites |
 |---|---|---|---:|---:|---|---|---|
+| adventuremapwindow | `void std::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt;&gt;::_Copy(unsigned int)` | 0x4bd0 | 100.00 | 99.95 | no verdict | - | no comparison body |
 | advmgr | `NewmapCell * advManager::DoAdvCommand(type_point &)` | 0x7b80 | 97.98 | 97.98 | not proven | ours 0xef / retail 0xee | [effect] no retail counterpart for st(2, (esp0() + -0x20000022), trunc(or(xor(and(load(4, (esp0() + -0x20000022), mem(182, 182), ()), -0x400... |
+| advmgr | `bool advManager::UpdBottomViewNewTurn(bool)` | 0x15fb0 | 100.00 | 99.91 | no verdict | - | no comparison body |
 | advmgr | `void advManager::UpdateRadar(type_point, bool, bool, bool, bool, bool)` | 0x12c40 | 97.62 | 97.62 | not proven | ours 0x129 / retail 0x129 | [value] live ('r', 'ebx') entering block 0x130 holds v:272.272.('r', 'ebx'), which no live retail location holds |
-| ai | `bool combatManager::AICheckRetreat(void)` | 0x1e570 | 98.99 | 98.99 | proven | - | reordering of independent instructions |
-| ai_player | `void AI_AttemptMove(hero *, HeroDestination &, long &, bool)` | 0x2fee0 | 98.83 | 98.83 | not proven | ours 0x68 / retail 0x64 | [value] live ('r', 'eax') entering block 0x6e holds load(4, ret(eax, call(sym:??0type_point@@QAE@FFF@Z, ((esp0() + -0x20000034)), (join(trun... |
-| ai_player | `int AI_choose_destination(hero *, long, HeroDestination &, long &, bool, bool)` | 0x2e0b0 | 83.37 | 83.37 | not proven | ours 0x2d / retail 0x2d | [effect] no retail counterpart for st(1, (esp0() + -0x20000058), in:('s', 7, 1)); nearest st(1, (esp0() + -0x20000058), in:('s', 11, 1)) |
-| ai_player | `void type_AI_player::calculate_demand(void)` | 0x28740 | 99.67 | 99.67 | not proven | ours 0xe0 / retail 0xe0 | [value] live ('r', 'edi') entering block 0x11a holds load(4, (v:207.207.('r', 'ebx') + 0x4), mem(207, 207), ()), retail's holds load(4, (esp... |
+| ai | `bool combatManager::AICheckRetreat(void)` | 0x1e570 | 98.99 | 98.98 | proven | - | reordering of independent instructions |
+| ai | `bool combatManager::DoSpellAI(void)` | 0x22da0 | 100.00 | 99.96 | no verdict | - | no comparison body |
+| ai | `bool combatManager::chooseFaerieDragonSpellTarget(army const *, long &, type_AI_combat_parameters &)` | 0x20f00 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| ai | `bool combatManager::choose_creature_spell(army const *, long &, type_AI_combat_parameters &)` | 0x20d20 | 100.00 | 99.97 | no verdict | - | no comparison body |
+| ai | `long combatManager::compute_fire_shield_damage(long, army const *, army const *, long) const` | 0x22440 | 100.00 | 99.92 | no verdict | - | no comparison body |
+| ai | `void combatManager::simulate_melee_attack(army *, long, army *, long, long)` | 0x224e0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| ai_player | `void AI_AttemptMove(hero *, HeroDestination &, long &, bool)` | 0x2fee0 | 98.83 | 99.61 | not proven | ours 0x68 / retail 0x64 | [value] live ('r', 'eax') entering block 0x6e holds load(4, ret(eax, call(sym:??0type_point@@QAE@FFF@Z, ((esp0() + -0x20000034)), (join(trun... |
+| ai_player | `int AI_choose_destination(hero *, long, HeroDestination &, long &, bool, bool)` | 0x2e0b0 | 83.37 | 99.98 | not proven | ours 0x2d / retail 0x2d | [effect] no retail counterpart for st(1, (esp0() + -0x20000058), in:('s', 7, 1)); nearest st(1, (esp0() + -0x20000058), in:('s', 11, 1)) |
+| ai_player | `bool attempt_step(hero *, pathCell &, bool, bool)` | 0x2fc50 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| ai_player | `long find_all_destinations(hero *, searchArray *, std::vector&lt;HeroDestination, std::allocator&lt;HeroDestination&gt;&gt; &, long, unsigned char, unsigned char, unsigned char)` | 0x2edd0 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| ai_player | `long get_full_value(hero const *)` | 0x33c60 | 100.00 | 99.93 | no verdict | - | no comparison body |
+| ai_player | `long mark_destinations(hero *, long, searchArray *, unsigned short *, type_search_type)` | 0x2f570 | 100.00 | 99.97 | no verdict | - | no comparison body |
 | ai_player | `bool type_AI_player::purchase_building(bool *)` | 0x2ae00 | 97.93 | 97.93 | not proven | ours 0x115 / retail 0x115 | [value] live ('r', 'eax') entering block 0x252 holds load(4, sym:D:2994e8, mem(233, 233), ()), which no live retail location holds |
 | ai_player | `long value_of_hiring(town *, hero *, searchArray &)` | 0x31bd0 | 98.19 | 98.19 | not proven | ours 0x33 / retail 0x33 | [effect] no retail counterpart for st(2, (esp0() + -0x20000020), trunc(sx(load(1, (in:ecx + 0x1), mem(0, 0), (st(4, (esp0() + -0x2000000c), ... |
+| ai_tactical | `void type_AI_spellcaster::consider_spell(type_spell_choice &) const` | 0x3bb20 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| ai_tactical | `long type_AI_spellcaster::get_protection_value(army const *, TSpellSchool, long, long, long) const` | 0x396e0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| army | `unsigned char army::castEnchanterSpell(void)` | 0x47fe0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| army | `void army::cast_caliph_spell(long)` | 0x47ee0 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| army | `void army::cast_spell(long)` | 0x48260 | 100.00 | 99.99 | no verdict | - | no comparison body |
 | army | `bool army::do_attack(army *, int)` | 0x41610 | 99.96 | 99.96 | proven | - | register renaming,stack-slot bijection |
+| army | `void army::do_post_attack(army *, int, int, int)` | 0x40bc0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| armygrp | `int armyGroup::GetMorale(hero const *, town const *, hero const *, armyGroup const *, bool, unsigned char, bool) const` | 0x4ae60 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| armygrp | `std::bitset&lt;9&gt; const & getAngelicAllianceAlignments(void)` | 0x4a460 | 100.00 | 99.78 | no verdict | - | no comparison body |
+| armygrp | `std::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt;&gt; armyGroup::get_morale_description(TCreatureType, int, hero const *, town const *, hero const *, armyGroup const *, int, unsigned char) const` | 0x4b960 | 100.00 | 99.99 | no verdict | - | no comparison body |
 | artifact | `bool InitializeArtifactTraitsTable(void)` | 0x4cd50 | 90.20 | 90.20 | not proven | ours 0x2e / retail 0x34 | [effect] no retail counterpart for st(4, (esp0() + -0x20000028), ret(eax, call(sym:?GetSpreadsheet@ResourceManager@@YIPAVTSpreadsheetResourc... |
 | artifact | `__h3cg$artifact$bitset_set$Bitset19` | 0x4d380 | 100.00 | 0.00 | no verdict | - | no comparison body |
 | bottomviewsubwindow | `TBottomViewTown::TBottomViewTown(heroWindow *)` | 0x521f0 | 98.76 | 98.76 | not proven | model | outside the model: stack depth differs at block 0x85b: (esp0() + -0xe0) vs (esp0() + -0xe4) from 0x818 |
-| campaignbrief | `TCampaignBrief::TCampaignBrief(bool, bool)` | 0x590c0 | 99.78 | 99.78 | not proven | ours 0x747 / retail 0x744 | [value] live ('r', 'edx') entering block 0x74f holds load(4, (esp0() + -0x20000018), mem(1841, 1841), ()), which no live retail location hol... |
-| campaignbrief | `int CampaignBriefHandler(message &)` | 0x5b1e0 | 95.15 | 95.15 | not proven | model | outside the model: ebx not preserved at ret 0x17c: load(4, (esp0() + -0x354), mem(t, 351), (call(sym:?Select@TCampaignBrief@@QAEXH@Z, (v:t.3... |
+| campaignbrief | `TCampaignBrief::TCampaignBrief(bool, bool)` | 0x590c0 | 99.78 | 99.82 | not proven | ours 0x747 / retail 0x744 | [value] live ('r', 'edx') entering block 0x74f holds load(4, (esp0() + -0x20000018), mem(1841, 1841), ()), which no live retail location hol... |
 | campaignbrief | `void TCampaignBrief::Select(int)` | 0x57990 | 97.87 | 97.87 | not proven | ours 0x244 / retail 0x244 | [effect] no retail counterpart for call(load(4, (load(4, load(4, (load(4, (4*join(..., ..., ..., ...) + load(4, ..., ..., (...))), mem(549, ... |
 | campaignbrief | `void TCampaignBrief::UpdateAllyEnemyFlags(void)` | 0x58010 | 99.90 | 99.90 | proven | - | register renaming |
 | castle | `void townManager::SetupCastle(heroWindow *, int)` | 0x61190 | 99.45 | 99.45 | proven | - | equivalent instruction selection |
+| cmbtmgr | `std::set&lt;int, std::less&lt;int&gt;, std::allocator&lt;int&gt;&gt;::set&lt;int, std::less&lt;int&gt;, std::allocator&lt;int&gt;&gt;(std::less&lt;int&gt; const &, std::allocator&lt;int&gt; const &)` | 0x6a680 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| cmbtmgr | `std::set&lt;int, std::less&lt;int&gt;, std::allocator&lt;int&gt;&gt;::~set&lt;int, std::less&lt;int&gt;, std::allocator&lt;int&gt;&gt;(void)` | 0x628b0 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| cmbtmgr | `void std::set&lt;int, std::less&lt;int&gt;, std::allocator&lt;int&gt;&gt;::`default ctor closure'(void)` | 0x62890 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| cmbtmgr | `void combatManager::InitNonVisualVars(void)` | 0x63c60 | 100.00 | 99.96 | no verdict | - | no comparison body |
+| cmbtmgr | `void combatManager::LearnSpellFromEagleEye(int)` | 0x69fe0 | 100.00 | 99.90 | no verdict | - | no comparison body |
+| cmbtmgr | `int combatManager::Open(int)` | 0x62a20 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| cmbtmgr | `void combatManager::PowEffect(TSpellEffectID, int)` | 0x68990 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| cmbtmgr | `void combatManager::SetNextArmy(int, int)` | 0x65330 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| cmbtmgr | `void combatManager::ViewArmy(army *, int)` | 0x68860 | 100.00 | 99.95 | no verdict | - | no comparison body |
 | combatresultswindow | `TCombatResultsWindow::TCombatResultsWindow(hero const *, hero const *, int, int, bool, int)` | 0x702d0 | 99.86 | 99.86 | not proven | ours 0x58 / retail 0x58 | [value] live ('s', 16, 1) entering block 0x5f holds in:('s', 16, 1), which no live retail location holds |
-| command | `unsigned char combatManager::CheckSetMouseDirection(int, int, int)` | 0x74a00 | 98.59 | 98.59 | proven | - | reordering of independent instructions |
+| command | `void combatManager::DoCommand(int)` | 0x76bd0 | 100.00 | 99.96 | no verdict | - | no comparison body |
 | command | `int combatManager::GetCommand(int)` | 0x76490 | 100.00 | 99.95 | proven | - | register renaming,stack-slot bijection |
-| cursor | `void advManager::OnMoveHero(CMapChange *)` | 0x81ed0 | 100.00 | 98.24 | behaviour difference | ours 0x15 / retail 0x16 | [different-condition] condition not(eq(8, 0xff, load(1, (load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()) + 0x14), mem(0, 0), ()))) vs retail ... |
+| command | `int combatManager::ProcessCombatMsg(message &)` | 0x74d80 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| command | `int combatManager::ProcessNextAction(message &, bool)` | 0x78d80 | 100.00 | 100.00 | no verdict | - | no comparison body |
+| command | `void combatManager::show_eagle_eye(int, int)` | 0x76fe0 | 100.00 | 99.98 | no verdict | - | no comparison body |
 | customcampaign | `std::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt;&gt; TCampaignStartCrossoverOption::getText(void *, int) const` | 0x85530 | 95.31 | - | no verdict | - | no comparison body |
-| customcampaign | `bool TCampaignBrief::CampaignHeaderStruct::load(void)` | 0x88880 | 88.80 | 88.80 | not proven | ours 0x74 / retail 0x74 | [effect] no retail counterpart for st(4, (esp0() + -0x20000018), ret(eax, call(sym:??2@YAPAXI@Z, (), (0x54), (), 0, mem(90, 90), (call(sym:?... |
+| customcampaign | `bool TCampaignBrief::CampaignHeaderStruct::load(void)` | 0x88880 | 88.80 | 93.87 | not proven | ours 0x74 / retail 0x74 | [effect] no retail counterpart for st(4, (esp0() + -0x20000018), ret(eax, call(sym:??2@YAPAXI@Z, (), (0x54), (), 0, mem(90, 90), (call(sym:?... |
 | customcampaign | `void SCampaign::load(TAbstractFile *, int)` | 0x8a310 | 99.02 | 99.02 | not proven | ours 0x9e6 / retail 0x9e8 | [effect] no retail counterpart for call(load(4, (load(4, v:2516.2518.('r', 'esi'), mem(2516, 2518), ()) + 0x4), mem(2516, 2518), ()), ((esp0... |
 | customcampaign | `void SCampaign::pruneCrossoverHeroes(TCampaignBrief::CampaignHeaderStruct const *)` | 0x89e20 | 99.95 | 99.95 | proven | - | register renaming |
 | customcampaign | `void TCampaignBrief::ScenarioStruct::read(TAbstractFile *, int, int)` | 0x87e40 | 95.83 | 95.83 | not proven | ours 0x60 / retail 0x60 | [effect] no retail counterpart for call(load(4, (load(4, load(4, (esp0() + -0x1ffffffc), mem(0, 0), ()), mem(0, 0), (call(sym:?_Tidy@?$basic... |
+| dialogbox | `TDialogBox::TDialogBox(int, int, int, int, unsigned int)` | 0x8fdc0 | 100.00 | 99.89 | no verdict | - | no comparison body |
 | events | `void advManager::DispatchEvent(hero *, NewmapCell *, type_point, bool)` | 0xa84f0 | 100.00 | 100.00 | proven | - | register renaming |
-| events | `bool advManager::GiveBlackBoxReward(char const *, hero *, NewmapCell *, type_point, bool, BlackBoxData *)` | 0x9fa90 | 100.00 | 99.52 | not proven | ours 0xca2 / retail 0xca2 | [call-count] 4 calls against retail's 3 |
-| events | `bool advManager::monsters_sell_out(hero *, NewmapCell *, type_point, bool, bool)` | 0xa7250 | 100.00 | 99.95 | proven | - | register renaming,stack-slot bijection |
+| events | `int advManager::DoCombat(type_point, hero *, armyGroup *, long, town *, hero *, armyGroup *, int, bool, bool)` | 0xad470 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| events | `void advManager::DoEventCreatureBank(hero *, NewmapCell *, type_point, bool)` | 0xa15a0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| events | `int advManager::DoNetCombat(CNetMsg *)` | 0xacd70 | 100.00 | 99.96 | no verdict | - | no comparison body |
+| events | `void advManager::do_event_dragon_city(hero *, NewmapCell *, type_point, bool)` | 0xa2140 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| events | `void advManager::do_event_undead_lair(hero *, NewmapCell *, char const *, char const *, char const *, unsigned long, type_point)` | 0xac490 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| forcefeedback | `?%C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp210603558::t_initializer::t_initializer(void *, void *)` | 0xb6260 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| forcefeedback | `unsigned char initImmMouse(void *, void *)` | 0xb6890 | 100.00 | 99.89 | no verdict | - | no comparison body |
 | game | `bool game::LoadMap(TAbstractFile *)` | 0xc2450 | 99.99 | 99.99 | proven | - | register renaming |
 | game | `void game::RandomizeEvents(void)` | 0xc0cc0 | 93.44 | 93.44 | not proven | model | outside the model: stack depth differs at block 0x109f: (esp0() + -0x334) vs (esp0() + -0x330) from 0x104d |
-| game | `int NewSMapHeader::Save(TAbstractFile *)` | 0xc4f10 | 100.00 | 89.28 | not proven | ours 0x2a / retail 0x2a | [effect] no retail counterpart for st(4, (esp0() + -0x20000028), in:ecx); nearest st(4, (esp0() + -0x20000020), in:ecx) |
 | game | `void ExtraInfoUnion::SetWagon(EGameResource, short)` | 0xc2360 | 0.00 | 0.00 | no verdict | - | no comparison body |
-| game | `int game::SetupPuzzlePieces(int, int)` | 0xbaf00 | 98.96 | 98.96 | proven | - | reordering of independent instructions |
+| game | `int game::TransmitSaveGame(int, int, bool, bool)` | 0xcafd0 | 100.00 | 99.97 | no verdict | - | no comparison body |
 | game | `void game::ValidateVictoryLossConditions(bool)` | 0xbf780 | 98.16 | 98.16 | not proven | ours 0x103 / retail 0x103 | [value] live ('r', 'ebx') entering block 0x25c holds v:256.256.('r', 'ebx'), which no live retail location holds |
 | game | `void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(TAbstractFile *, int)` | 0xc3ef0 | 96.59 | 96.59 | not proven | ours 0x338 / retail 0x338 | [value] live ('r', 'ecx') entering block 0x33a holds load(4, (v:738.738.('r', 'edi') + 0x4), mem(738, 738), (call(load(4, (load(4, v:738.738... |
 | game | `__h3cg$game$bitset_ctor$Bitset28` | 0xcf870 | 0.00 | 0.00 | no verdict | - | no comparison body |
-| hero | `int THeroScreenWindow::WindowHandler(message &)` | 0xdd2d0 | 98.32 | 98.32 | not proven | model | outside the model: stack depth differs at block 0xae9: (esp0() + -0x168) vs (esp0() + -0x164) from 0xad3 |
+| hero | `THeroScreenWindow::~THeroScreenWindow(void)` | 0xe1550 | 100.00 | 99.91 | no verdict | - | no comparison body |
+| hero | `void THeroScreenWindow::SetupHeroView(void)` | 0xe1a50 | 100.00 | 99.87 | no verdict | - | no comparison body |
+| hero | `void UpdateBackpack(void)` | 0xdb1f0 | 100.00 | 99.86 | no verdict | - | no comparison body |
+| hero | `void THeroScreenWindow::UpdateHeroScreenStatusBar(message *)` | 0xdb660 | 100.00 | 99.89 | no verdict | - | no comparison body |
+| hero | `void hero::UpdateStats(void)` | 0xe16d0 | 100.00 | 99.95 | no verdict | - | no comparison body |
+| hero | `int THeroScreenWindow::WindowHandler(message &)` | 0xdd2d0 | 98.32 | 99.84 | not proven | model | outside the model: stack depth differs at block 0xae9: (esp0() + -0x168) vs (esp0() + -0x164) from 0xad3 |
+| hero | `char const * hero::getBiography(void)` | 0xd8fb0 | 100.00 | 99.91 | no verdict | - | no comparison body |
+| hero | `void THeroScreenWindow::update_slot(TArtifactSlot)` | 0xdaf90 | 100.00 | 99.91 | no verdict | - | no comparison body |
 | initialize | `void initialize_game_data(void)` | 0xeb730 | 90.14 | 90.14 | not proven | ours 0x57 / retail 0x55 | [value] live ('r', 'eax') entering block 0x59 holds load(4, v:22.22.('r', 'edx'), mem(22, 22), ()), retail's holds (8*load(4, v:22.22.('r', ... |
-| kb | `int oldmain(void)` | 0xee3e0 | 89.05 | 89.06 | not proven | ours 0xed / retail 0xed | [value] live ('r', 'esi') entering block 0x154e holds 0x0, which no live retail location holds |
-| mainmenu | `int MainMenuHandler(message &)` | 0xfb710 | 93.48 | 93.48 | not proven | ours 0x19c / retail 0x18a | [effect] no retail counterpart for call(sym:?format_string@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ, (), ((e... |
+| kb | `int NormalDialogHandler(message &)` | 0xf08d0 | 100.00 | 99.97 | no verdict | - | no comparison body |
+| kb | `void ShutDown(char const *)` | 0xf3690 | 100.00 | 99.97 | no verdict | - | no comparison body |
+| kb | `int oldmain(void)` | 0xee3e0 | 89.05 | 89.13 | not proven | ours 0xed / retail 0xed | [value] live ('r', 'esi') entering block 0x154e holds 0x0, which no live retail location holds |
+| mapcell | `int NewfullMap::loadBlackBox(TAbstractFile *, BlackBoxData &, int)` | 0x100430 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| mapcell | `int NewfullMap::readBlackBox(TAbstractFile *, BlackBoxData &, int)` | 0xff6b0 | 100.00 | 99.99 | no verdict | - | no comparison body |
+| mapcell | `int NewfullMap::readEventData(TAbstractFile *, CObject *, int)` | 0x1008b0 | 100.00 | 99.95 | no verdict | - | no comparison body |
+| mapcell | `int NewfullMap::readScholarData(TAbstractFile *, CObject *)` | 0x100b30 | 100.00 | 99.98 | no verdict | - | no comparison body |
 | overview | `void game::Overview(void)` | 0x11e8d0 | 99.98 | 99.98 | proven | - | register renaming |
 | overview | `int TOverviewWindow::WindowHandler(message &)` | 0x121960 | 98.29 | 98.29 | not proven | model | outside the model: stack depth differs at block 0x0: esp0() vs (esp0() + -0x18) from 0x4f5 |
-| philai | `long AI_value_of_event(hero const *, type_point, long &)` | 0x128040 | 99.58 | 99.58 | proven | - | reordering of independent instructions |
-| philai | `void philAI::GetTurnAIVars(int)` | 0x127960 | 97.87 | 97.87 | proven | - | reordering of independent instructions |
-| philai | `long get_skill_value(hero const *, TSecondarySkill, unsigned char)` | 0x124690 | 99.94 | 99.94 | not proven | ours 0xc2 / retail 0xc2 | [effect] no retail counterpart for call(sym:__ftol, (), (), (fdiv(fmul(fload(8, load(8, (8*sx(trunc(v:169.169.('r', 'ecx'), 8), 8) + sym:D:2... |
+| philai | `long AI_value_of_event(hero const *, type_point, long &)` | 0x128040 | 99.58 | 99.69 | proven | - | reordering of independent instructions |
+| philai | `int ValueOfScroll(hero const *, NewmapCell *)` | 0x12a8c0 | 100.00 | 99.92 | no verdict | - | no comparison body |
+| philai | `void buy_siege_engine(hero *, town *, type_building_id, TArtifact)` | 0x125ca0 | 100.00 | 99.95 | no verdict | - | no comparison body |
+| philai | `long get_skill_value(hero const *, TSecondarySkill, unsigned char)` | 0x124690 | 99.94 | 99.99 | not proven | ours 0xc2 / retail 0xc2 | [effect] no retail counterpart for call(sym:__ftol, (), (), (fdiv(fmul(fload(8, load(8, (8*sx(trunc(v:169.169.('r', 'ecx'), 8), 8) + sym:D:2... |
+| philai | `long valueOfTownVisitBonuses(hero const *, town *)` | 0x12b1e0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| philai | `long value_of_pyramid(hero const *, NewmapCell *)` | 0x12a410 | 100.00 | 99.95 | no verdict | - | no comparison body |
+| philai | `long value_of_war_factory(hero const *, TArtifact, long)` | 0x125120 | 100.00 | 99.94 | no verdict | - | no comparison body |
 | puzzlewindow | `type_point match_puzzle(long, type_AI_puzzle_tile (&)[19][17])` | 0x12cf10 | 95.80 | 95.80 | not proven | model | outside the model: ebx not preserved at ret 0xf0: load(4, (esp0() + -0x88), mem(t, 226), (st(4, load(4, (esp0() + -0x24), mem(t, 226), ()), ... |
-| resourcemanager | `int ResourceManager::GetBitmapResourceSize(char const *)` | 0x15d070 | 96.77 | 96.77 | proven | - | equivalent instruction selection |
+| remote | `void OnPlayerDropUpdateMsg(unsigned long)` | 0x1565e0 | 100.00 | 99.95 | no verdict | - | no comparison body |
 | resourcemanager | `CSprite * ResourceManager::GetSprite(char const *)` | 0x15c7b0 | 97.98 | 97.98 | not proven | ours 0x3e6 / retail 0x3e6 | [value] retail reads ('r', 'eax') entering block 0x3e8 (load(4, (esp0() + -0x20000024), mem(932, 932), (string(rep movsd, 0x8, (load(4, (loa... |
 | rmg | `unsigned char TRmgTreasureGroup::addGuard(type_object *)` | 0x135110 | 99.96 | 99.96 | proven | - | register renaming |
-| rmg | `void type_random_map_generator::addObject(type_object *, TRmgMapPosition)` | 0x1402a0 | 92.33 | 94.76 | not proven | ours 0x27 | [effect] no retail counterpart for st(4, (esp0() + -0x20000014), in:ecx) |
-| rmg | `void type_random_map_generator::buildRoadCostMap(TRmgMapPosition)` | 0x147880 | 99.99 | 99.99 | not proven | ours 0x2f2 / retail 0x2f2 | [effect] no retail counterpart for st(4, (esp0() + -0x2000001c), load(4, (v:749.749.('r', 'ecx') + 0x20), mem(749, 749), ())); nearest st(4,... |
+| rmg | `void type_random_map_generator::addObject(type_object *, TRmgMapPosition)` | 0x1402a0 | 92.33 | 94.96 | not proven | ours 0x27 | [effect] no retail counterpart for st(4, (esp0() + -0x20000014), in:ecx) |
 | rmg | `unsigned char type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup *, TRmgMapPosition, TRmgZone *)` | 0x146c70 | 99.91 | 99.91 | not proven | retail 0x1a5 | [effect] retail has an extra effect: st(4, (esp0() + -0x20000028), load(4, (load(4, (load(4, (v:368.368.('r', 'edi') + 0x30), mem(368, 368),... |
-| rmg | `void type_random_map_generator::carveBranchingPaths(void)` | 0x143e20 | 99.12 | 99.26 | proven | - | equivalent instruction selection,register renaming,stack-slot bijection |
+| rmg | `void type_random_map_generator::carveBranchingPaths(void)` | 0x143e20 | 99.12 | 99.98 | proven | - | equivalent instruction selection,register renaming,stack-slot bijection |
 | rmg | `void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup *, TRmgMapPosition)` | 0x1469b0 | 99.87 | 99.87 | proven | - | register renaming,stack-slot bijection |
 | rmg | `unsigned char type_random_map_generator::createGroundConnection(TRmgZone *, TRmgZoneConnection *, std::vector&lt;TRmgMapItem *, std::allocator&lt;TRmgMapItem *&gt;&gt; *, std::vector&lt;TRmgMapPosition, std::allocator&lt;TRmgMapPosition&gt;&gt; *)` | 0x141140 | 99.03 | 99.03 | proven | - | register renaming,reordering of independent instructions,stack-slot bijection |
 | rmg | `void type_random_map_generator::createRiverToOutlet(TRmgMapPosition)` | 0x148df0 | 90.01 | 90.01 | not proven | model | outside the model: stack depth differs at block 0x8ba: (esp0() + -0xd8) vs (esp0() + -0xe4) from 0x7c5 |
-| rmg | `unsigned char type_random_map_generator::createSubterraneanGate(TRmgZone *, TRmgZoneConnection *)` | 0x142080 | 98.51 | 98.51 | not proven | ours 0x27f / retail 0x27d | [call-count] 2 calls against retail's 1 |
-| rmg | `void type_random_map_generator::joinExtraZones(int, TRmgVoronoi *)` | 0x13dad0 | 93.86 | 93.86 | not proven | ours 0x1c | [effect] no retail counterpart for st(4, (esp0() + -0x2000001c), in:ecx) |
+| rmg | `void type_random_map_generator::joinExtraZones(int, TRmgVoronoi *)` | 0x13dad0 | 93.86 | 93.94 | not proven | ours 0x1c | [effect] no retail counterpart for st(4, (esp0() + -0x2000001c), in:ecx) |
 | rmg | `void type_random_map_generator::loadTemplates(void)` | 0x137ff0 | 98.93 | 98.93 | not proven | ours 0x62 / retail 0x62 | [effect] no retail counterpart for st(4, (esp0() + -0x2000002c), (shr(32, sar(32, imulhi(mul(load(4, (in:ecx + 0x18), mem(0, 0), (st(4, (...... |
-| rmg | `void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition, int)` | 0x148a40 | 95.67 | 95.67 | not proven | ours 0x63 / retail 0x66 | [value] retail reads ('r', 'edi') entering block 0x69 (load(4, (ret(eax, call(sym:??0TRmgMapPosition@@QAE@HHH@Z, ((esp0() + -0x20000018)), (... |
-| rmg | `void type_random_map_generator::openConnectionPath(TRmgMapPosition, unsigned char)` | 0x1408e0 | 80.52 | 80.52 | not proven | ours 0x0 / retail 0x0 | [call-count] 0 calls against retail's 1 |
+| rmg | `void type_random_map_generator::openConnectionPath(TRmgMapPosition, unsigned char)` | 0x1408e0 | 80.52 | 99.90 | not proven | ours 0x0 / retail 0x0 | [call-count] 0 calls against retail's 1 |
 | rmg | `unsigned char type_random_map_generator::placeKeyTentGuard(type_object *, int)` | 0x14b8c0 | 97.23 | 97.23 | proven | - | ICF-identical callee (??1?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE@XZ),equivalent instruction selection,register renaming,reordering of independent instructions |
 | rmg | `unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact *)` | 0x14b490 | 99.05 | 99.05 | not proven | model | outside the model: ebx not preserved at ret 0x7e: load(4, (esp0() + -0x94), mem(t, 108), ()) carry={('r', 'esp'): '(esp0() + -0x9c)', ('r', ... |
-| rmg | `void type_random_map_generator::populateWaterZoneIslands(TRmgZone *)` | 0x13f470 | 99.94 | 99.94 | proven | - | equivalent instruction selection |
-| rmg | `void type_random_map_generator::repairWaterZoneBorders(void)` | 0x13fcb0 | 99.54 | 99.96 | proven | - | equivalent instruction selection |
 | rmg | `int t_abstract_random_generator::scoreObjectPlacement(TRmgObjectPropertiesRef *, TRmgMapPosition)` | 0x136bc0 | 91.74 | 91.74 | not proven | ours 0xae / retail 0xb0 | [value] live ('s', -33, 1) entering block 0xb1 holds byte((join(v:164.164.('s', 8, 1), v:164.164.('s', 9, 1), v:164.164.('s', 10, 1), v:164.... |
 | rmg | `unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone *, int, int, unsigned char, int)` | 0x144d90 | 99.97 | 99.97 | not proven | ours 0x3d / retail 0x3d | [value] retail reads ('s', 11, 1) entering block 0x9b (v:55.55.('s', 11, 1)) with no counterpart in ours |
-| rmg | `void type_random_map_generator::writeMapHeader(TAbstractFile *)` | 0x149cb0 | 99.99 | 99.99 | proven | - | register renaming,stack-slot bijection |
 | rmg | `__h3cg$rmg$std_copy$Int` | 0x1093c0 | 100.00 | 0.00 | no verdict | - | no comparison body |
 | rmg_terrain | `void TRmgTerrainPainter::paintPoint(TPoint&lt;unsigned int&gt; const &)` | 0x1b4b20 | 99.09 | - | no verdict | - | no comparison body |
 | rmg_terrain | `void TRmgTerrainPainter::repairTerrainPoint(TPoint&lt;unsigned int&gt; const &)` | 0x1b5440 | 99.18 | - | no verdict | - | no comparison body |
+| sacrifice_window | `bool type_army_slot_widget::handle_click(bool, bool)` | 0x15fda0 | 100.00 | 99.74 | no verdict | - | no comparison body |
+| sacrifice_window | `bool type_backpack_slot_widget::handle_click(bool, bool)` | 0x15fd10 | 100.00 | 99.71 | no verdict | - | no comparison body |
+| sacrifice_window | `bool type_doll_slot_widget::handle_click(bool, bool)` | 0x15fce0 | 100.00 | 99.71 | no verdict | - | no comparison body |
+| sacrifice_window | `bool type_transformer_slot::handle_click(bool, bool)` | 0x1654c0 | 100.00 | 99.74 | no verdict | - | no comparison body |
 | search | `void searchArray::SeedPosition(hero *, type_point, type_point, int, bool, type_search_type, int, bool)` | 0x16b440 | 96.34 | 96.34 | not proven | ours 0x5d9 / retail 0x5d9 | [value] retail reads ('r', 'eax') entering block 0x8c1 (load(4, (v:1492.1492.('r', 'ebx') + 0x3c), mem(1492, 1492), ())) with no counterpart... |
 | seerhut | `int TQuestGuard::load(TAbstractFile *, int)` | 0x173480 | 94.14 | - | no verdict | - | no comparison body |
-| singleselectionwindow | `void CEnterNameEdit::OnKillFocus(void)` | 0x17cee0 | 100.00 | 99.87 | not proven | ours 0xcc / retail 0xcc | [effect] no retail counterpart for call(load(4, (load(4, ret(eax, call(sym:?GetWidget@heroWindow@@QAEPAVwidget@@H@Z, (join(v:181.181.('s', -... |
 | singleselectionwindow | `__h3cg$singleselectionwindow$implicit_copy_ctor$_Tree` | 0x18ff80 | 100.00 | 0.00 | no verdict | - | no comparison body |
-| spells | `void combatManager::CastSpell(int, int, int, int, TSkillMastery, long)` | 0x19fe30 | 99.99 | 99.99 | not proven | ours 0x138e / retail 0x138e | [effect] no retail counterpart for st(4, (v:4977.4977.('r', 'edi') + 0x450), fstore(4, fmul(fload(8, load(8, sym:__real@8@3ffbccccccccccccd0... |
+| spells | `void combatManager::Armageddon(int, int)` | 0x1a4bc0 | 100.00 | 99.98 | no verdict | - | no comparison body |
+| spells | `void combatManager::CastSpell(int, int, int, int, TSkillMastery, long)` | 0x19fe30 | 99.99 | - | not proven | ours 0x138e / retail 0x138e | [effect] no retail counterpart for st(4, (v:4977.4977.('r', 'edi') + 0x450), fstore(4, fmul(fload(8, load(8, sym:__real@8@3ffbccccccccccccd0... |
+| spells | `void combatManager::ChainLightning(int, int, int)` | 0x1a6360 | 100.00 | 99.95 | no verdict | - | no comparison body |
+| spells | `int HandleCastSacrifice(message &)` | 0x1a2e90 | 100.00 | 99.97 | no verdict | - | no comparison body |
+| spells | `int HandleCastTeleport(message &)` | 0x1a3570 | 100.00 | 99.96 | no verdict | - | no comparison body |
+| spells | `bool combatManager::check_fire_wall(long, army *, bool)` | 0x19fcd0 | 100.00 | 99.95 | no verdict | - | no comparison body |
+| spells | `bool combatManager::check_landmine(long, army *, bool)` | 0x19fb40 | 100.00 | 99.97 | no verdict | - | no comparison body |
+| spells | `int handle_sacrifice_beneficiary(message &)` | 0x1a2d00 | 100.00 | 99.96 | no verdict | - | no comparison body |
+| spells | `int updateSpellTarget(long)` | 0x19f700 | 100.00 | 99.96 | no verdict | - | no comparison body |
+| swapmgr | `void swapManager::HandleMonster(int, int, int, bool)` | 0x1af2b0 | 100.00 | 99.98 | no verdict | - | no comparison body |
 | town | `type_building_id town::BuildBuilding(int, bool, bool)` | 0x1bede0 | 99.58 | 99.58 | not proven | ours 0xde / retail 0xde | [value] live ('r', 'ebx') entering block 0xe3 holds load(4, (v:196.196.('r', 'esi') + 0x150), mem(196, 196), ()), retail's holds load(4, (v:... |
-| town | `void show_creature_rewards(town const *, std::vector&lt;type_dialog_resource, std::allocator&lt;type_dialog_resource&gt;&gt; &)` | 0x1c0400 | 100.00 | 99.45 | not proven | ours 0x165 / retail 0x165 | [value] live ('r', 'eax') entering block 0x169 holds sar(32, load(4, (load(4, (v:332.332.('r', 'esi') + 0x4), mem(332, 332), ()) + 0x4), mem... |
 | townmgr | `TCastleWindow::TCastleWindow(void)` | 0x1d86f0 | 99.97 | 99.97 | not proven | ours 0x203d / retail 0x203d | [call-count] 3 calls against retail's 2 |
 | townmgr | `int townManager::BuyBuild(int, int, int)` | 0x1d5f30 | 99.98 | 99.98 | proven | - | register renaming,stack-slot bijection |
 | townmgr | `int townManager::Main(message &)` | 0x1d3240 | 99.47 | 96.51 | not proven | ours 0x34 / retail 0x34 | [effect] no retail counterpart for st(4, (esp0() + -0x20000040), ret(eax, call(sym:?GetLocalPlayer@game@@QAEPAVplayerData@@XZ, (load(4, sym:... |
 | townmgr | `void TThievesGuildWindow::SetupThievesGuild(int)` | 0x1dda10 | 98.34 | 98.34 | not proven | ours 0xe29 / retail 0xe29 | [value] retail reads ('r', 'eax') entering block 0xe37 (v:3620.3620.('r', 'eax')) with no counterpart in ours |
 | tradpost | `void TTradeResourceWindow::Update(bool)` | 0x1ea6e0 | 99.78 | 99.78 | proven | - | reordering of independent instructions |
-| victor_bits | `void victorInsertBits(unsigned char *, unsigned char const *, int, int)` | 0x204720 | 100.00 | 99.54 | not proven | ours 0x3d / retail 0x3d | [value] live ('r', 'edx') entering block 0x74 holds ins(and(sign((and(join(in:('s', 12, 1), in:('s', 13, 1), in:('s', 14, 1), in:('s', 15, 1... |
-| victor_loadpcx | `int loadpcx(char const *, imgdes *)` | 0x203e00 | 100.00 | 99.97 | proven | - | register renaming,stack-slot bijection |
-| victorylossconditions | `bool VictoryConditionStruct::CheckForArtifactWin(void)` | 0x1f1610 | 100.00 | 97.01 | not proven | ours 0x3d6 / retail 0x3d6 | [value] live ('r', 'eax') entering block 0x3eb holds load(4, v:978.978.('r', 'esi'), mem(978, 978), ()), which no live retail location holds |
-| viewarmywindow | `TViewArmyWindow::TViewArmyWindow(army const *, int, int, bool)` | 0x1f3360 | 99.02 | 99.02 | proven | - | reordering of independent instructions,reordering of independent memory effects |
+| window | `void heroWindow::Close(unsigned char)` | 0x1fec60 | 0.00 | - | no verdict | - | no comparison body |
 
 ## h3maped
 
 | unit | function | rva | MAX | CUR | verdict | where | first unexplained difference / rewrites |
 |---|---|---|---:|---:|---|---|---|
+| BlackBoxPropsContentsPage | `void ?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908::TSpellsDlg::OnAddButton(void)` | 0xa3f4 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| BlackBoxPropsContentsPage | `void ?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908::TSpellsDlg::OnEditButton(void)` | 0xa502 | 100.00 | 99.94 | no verdict | - | no comparison body |
 | BlackBoxPropsContentsPage | `int ?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908::TLuckBonusDlg::OnInitDialog(void)` | 0x8213 | 100.00 | 99.94 | not proven | ours 0xf4 / retail 0xf4 | [condition] condition not(eq0((-1*sym:A:1309f0 + v:236.236.('r', 'eax') + 0x4))) vs retail not(eq0((-1*v:236.236.('r', 'eax') + sym:cxx:prot... |
+| BlackBoxPropsContentsPage | `bool std::vector&lt;int, std::allocator&lt;int&gt;&gt;::_Eq(std::vector&lt;int, std::allocator&lt;int&gt;&gt; const &) const` | 0xbd62 | 100.00 | 0.00 | no verdict | - | no comparison body |
 | DIBSection | `void TBitmapBase&lt;unsigned short&gt;::copy(int, int, TBitmapBase&lt;unsigned short&gt; const &, int, int, unsigned int, unsigned int, unsigned int)` | 0xd544 | 99.82 | 99.82 | proven | - | stack-slot bijection |
-| EditArtifactDlg | `bool TEditArtifactDlg::_isAllowed(TArtifact, TArtifactSlot) const` | 0xd9ae | 85.21 | 85.21 | not proven | ours 0x1c / retail 0x2e | [effect] no retail counterpart for call(sym:?artifactAllowedInSlot@@YA_NW4TArtifact@@W4TArtifactSlot@@@Z, (), (load(4, (esp0() + -0x1ffffffc... |
 | FindDlg | `?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326::TPatterns::TPatterns(void)` | 0x1a858 | 99.42 | 98.47 | not proven | model | unsupported: ESP set to a non-frame value |
 | FindDlg | `__h3cg$FindDlg$static_dtor$akArtifactPatterns` | 0x1d7de | 100.00 | 99.17 | not proven | ours 0x11 / retail 0x11 | [different-symbol] call: symbol sym:_?akArtifactPatterns@?1???0TPatterns@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@XZ@4QBVTAr... |
 | FindDlg | `__h3cg$FindDlg$static_dtor$akCreatureBankPatterns` | 0x1d7ca | 100.00 | 99.17 | not proven | ours 0xe / retail 0xe | [different-symbol] call: symbol sym:_?akCreatureBankPatterns@?1???0TPatterns@?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@@QAE@XZ@4QB... |
@@ -301,31 +499,48 @@ call, reference or compare. Read these first among the unproven.
 | GUIGameObject | `?smallCheckMark@?1??getSmallCheckMark@TCheckMarkBmp@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@SAAAV12@XZ@$AV12@A` | 0x3fb5b | 100.00 | 97.50 | not proven | ours 0x5 / retail 0x5 | [different-symbol] tail: symbol sym:cxx:class ?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662::TCheckMarkBmp `public: static clas... |
 | GUIGameObject | `__h3cg$GUIGameObject$static_dtor$aSprites` | 0x41a55 | 100.00 | 99.17 | not proven | ours 0xe / retail 0xe | [different-symbol] call: symbol sym:_?aSprites@?1??_getPSprite@TGUITown@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@ABEPBVCS... |
 | GameMap | ``anonymous namespace'::TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap(void)` | 0x1e98d | 91.55 | 91.55 | not proven | ours 0x4b / retail 0x4b | [effect] no retail counterpart for st(4, (esp0() + -0x20000018), sym:D:135128); nearest st(4, (esp0() + -0x20000018), (sym:D:135128 + 0x4)) |
-| GameMap | `TGameMap::_TImpl::_TImpl(TGameMap::TClient *, EGameVersion, std::basic_streambuf&lt;char, std::char_traits&lt;char&gt;&gt; *, int)` | 0x1f350 | 96.59 | 97.75 | not proven | ours 0x310 / retail 0x310 | [value] retail reads ('r', 'eax') entering block 0x312 (sar(32, (-1*v:773.773.('r', 'ecx') + load(4, (v:773.773.('r', 'eax') + 0x8), mem(773... |
-| GameMap | `TGameMap::_TImpl::_TImpl(TGameMap::TClient *, EGameVersion, TGameMap::TSize, bool)` | 0x1f21d | 98.37 | 98.37 | not proven | ours 0xcb / retail 0xce | [value] live ('s', 10, 1) entering block 0xce holds byte(bool(not(lts(32, load(4, (in:ecx + 0x4), mem(0, 0), (st(1, (esp0() + -0x20000008), ... |
-| GameMap | `TGameMap::TLayer::TCell::~TCell(void)` | 0x3971d | 100.00 | 43.24 | not proven | ours 0x6 | [effect] no retail counterpart for call(sym:??1?$_TPVector@I@TCell@TLayer@TGameMap@@QAE@XZ, ((in:ecx + 0x8)), (), (), 0, mem(0, 0), ()) |
+| GameMap | `TGameMap::_TImpl::_TImpl(TGameMap::TClient *, EGameVersion, std::basic_streambuf&lt;char, std::char_traits&lt;char&gt;&gt; *, int)` | 0x1f350 | 96.59 | 96.78 | not proven | ours 0x310 / retail 0x310 | [value] retail reads ('r', 'eax') entering block 0x312 (sar(32, (-1*v:773.773.('r', 'ecx') + load(4, (v:773.773.('r', 'eax') + 0x8), mem(773... |
+| GameMap | `TGameMap::TLayer::TCell::_TPVector&lt;unsigned int&gt;::~_TPVector&lt;unsigned int&gt;(void)` | 0x39632 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `TGameMap::TLayer::TCell::_TPVector&lt;unsigned int&gt;::_TWrapper::~_TWrapper(void)` | 0x2b2f3 | 100.00 | 0.00 | no verdict | - | no comparison body |
 | GameMap | `void TGameMap::_TImpl::_onRemovingPlayable(TPlayableObject const *)` | 0x27b17 | 97.45 | 97.45 | not proven | ours 0x4e / retail 0x4e | [effect] no retail counterpart for call(sym:??0TPlayerInfo@@QAE@XZ, ((esp0() + -0x2000004c)), (), (), 0, mem(49, 49), (call(sym:?get@?$TRefC... |
 | GameMap | `unsigned int TGameMap::_TImpl::_placeNewObject(bool, TQuestLocation *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x2754b | 99.17 | 99.17 | proven | - | equivalent instruction selection |
-| GameMap | `void TGameMap::_TImpl::_readHeroSettings(TRawIStream *, int)` | 0x26a65 | 89.64 | 89.64 | not proven | ours 0xf0 / retail 0xf4 | [call-count] 4 calls against retail's 3 |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TAbstractRandomlyAlignedGenerator *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x3a90f | 100.00 | 99.93 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TGameObject *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x3aa43 | 100.00 | 99.92 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, THeroPlaceholder *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x389f1 | 100.00 | 99.92 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, THolyGrail *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x3a867 | 100.00 | 99.92 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TLinkableObject *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x3ab6d | 100.00 | 99.93 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TNonRandomHero *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x397b9 | 100.00 | 99.92 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TPrison *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x39e9b | 100.00 | 99.92 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TQuestLocation *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x3ac33 | 100.00 | 99.93 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TRandomHero *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x39257 | 100.00 | 99.93 | no verdict | - | no comparison body |
+| GameMap | `unsigned int TGameMap::_TImpl::_placeTypedObject(bool, TTown *, TPoint&lt;unsigned int&gt; const &, TExtent&lt;unsigned int, unsigned int&gt; *)` | 0x26d00 | 100.00 | 99.94 | no verdict | - | no comparison body |
+| GameMap | `void TGameMap::_TImpl::_readHeroSettings(TRawIStream *, int)` | 0x26a65 | 89.64 | 91.44 | not proven | ours 0xf0 / retail 0xf4 | [call-count] 4 calls against retail's 3 |
+| GameMap | `void TGameMap::TLayer::TCell::_TPVector&lt;unsigned int&gt;::_split(void)` | 0x2b09d | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `void TGameMap::TLayer::TCell::_TPVector&lt;TGameMap::TLayer::_TObjectCellInfo&gt;::_split(void)` | 0x2afa3 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `void TGameMap::TLayer::TCell::_TPVector&lt;unsigned int&gt;::clear(void)` | 0x2b2cc | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `void TGameMap::TLayer::TCell::_TPVector&lt;unsigned int&gt;::construct(void)` | 0x2b042 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt;&gt; * TGameMap::TLayer::TCell::_TPVector&lt;unsigned int&gt;::get(void)` | 0x2b01f | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `std::vector&lt;TGameMap::TLayer::_TObjectCellInfo, std::allocator&lt;TGameMap::TLayer::_TObjectCellInfo&gt;&gt; * TGameMap::TLayer::TCell::_TPVector&lt;TGameMap::TLayer::_TObjectCellInfo&gt;::get(void)` | 0x2af80 | 100.00 | 0.00 | no verdict | - | no comparison body |
+| GameMap | `int std::basic_istream&lt;char, std::char_traits&lt;char&gt;&gt;::get(void)` | 0x2bd31 | 100.00 | 99.93 | no verdict | - | no comparison body |
+| GameMap | `std::basic_istream&lt;char, std::char_traits&lt;char&gt;&gt; & std::getline(std::basic_istream&lt;char, std::char_traits&lt;char&gt;&gt; &, std::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt;&gt; &, char)` | 0x38c45 | 100.00 | 99.95 | no verdict | - | no comparison body |
 | GameMap | `void TGameMap::_TImpl::save(std::basic_streambuf&lt;char, std::char_traits&lt;char&gt;&gt; *) const` | 0x23b20 | 99.04 | 99.91 | not proven | ours 0x21 / retail 0x21 | [effect] no retail counterpart for call(sym:??0TGameMapHeader@@QAE@XZ, ((esp0() + -0x20000444)), (), (), 0, mem(0, 0), (st(4, (esp0() + -0x2... |
-| GameMapHeader | `TGameMapHeader::TGameMapHeader(TRawIStream &, int)` | 0x3b0ff | 99.27 | 99.27 | not proven | ours 0x1a5 / retail 0x1a5 | [effect] no retail counterpart for call(sym:?_Tidy@?$bitset@$07@std@@AAEXK@Z, ((esp0() + -0x20000028)), (0x0), (), 4, mem(416, 416), ()); ne... |
 | Generator | `[thunk]: void * TGenerator::`vector deleting dtor'`vtordisp{-4, 0}'(unsigned int)` | 0x3f00b | 100.00 | 97.50 | not proven | ours 0x3 / retail 0x3 | [different-symbol] tail: symbol sym:??_ETGenerator@@UAEPAXI@Z vs retail sym:??_GTGUIBasicHero@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.c... |
 | Generator | `void * TRandomGenerator::`scalar deleting dtor'(unsigned int)` | 0x3ef2c | 100.00 | 99.71 | proven | - | ICF-identical callee (??1TRandomGenerator@@UAE@XZ, __h3cg$ArtifactsDlg$static_dtor$slots) |
 | Generator | `void * TRandomlyAlignedGenerator::`scalar deleting dtor'(unsigned int)` | 0x3ef67 | 100.00 | 99.71 | proven | - | ICF-identical callee (??1TRandomlyAlignedGenerator@@UAE@XZ, __h3cg$ArtifactsDlg$static_dtor$slots) |
 | Hero | `void * THeroPlaceholder::`scalar deleting dtor'(unsigned int)` | 0x48365 | 100.00 | 99.71 | proven | - | ICF-identical callee (??1THeroPlaceholder@@UAE@XZ, __h3cg$ArtifactsDlg$static_dtor$slots) |
 | HeroPropsGeneralPage | `void TIdentifiedHeroPropsGeneralPage::OnOK(void)` | 0x51315 | 98.19 | 98.19 | not proven | ours 0x15b / retail 0x162 | [value] retail reads ('r', 'eax') entering block 0x16c ((v:336.336.('r', 'esi') + 0x434)) with no counterpart in ours |
 | MainFrame | `int TMainFrame::OnCreate(tagCREATESTRUCTA *)` | 0x5a962 | 99.99 | 99.99 | proven | - | stack-slot bijection |
-| MapDoc | `TMapDoc::TMapDoc(void)` | 0x5efe4 | 100.00 | 96.29 | proven | - | equivalent instruction selection |
 | MapDoc | `void * TMapDocInvalidFileVersion::`scalar deleting dtor'(unsigned int)` | 0x5f6be | 100.00 | 99.55 | proven | - | ICF-identical callee (??1TMapDocInvalidFileVersion@@UAE@XZ, __h3cg$ArtifactsDlg$static_dtor$slots) |
 | MapDoc | `bool TMapDoc::_generateRandomMap(void)` | 0x602c1 | 94.56 | 94.56 | not proven | ours 0x69 / retail 0x69 | [value] live ('r', 'edi') entering block 0x7f holds load(4, (in:ecx + 0xac), mem(0, 0), (st(4, (esp0() + -0x20000010), load(4, fs(0x0), mem(... |
 | MapEditWnd | `int TMapEditWnd::OnMouseWheel(unsigned int, short, CPoint)` | 0x6dde8 | 100.00 | 99.92 | proven | - | - |
 | MapEditWnd | `void TMapEditWnd::OnSettingChange(unsigned int, char const *)` | 0x6e62f | 100.00 | 97.50 | proven | - | - |
 | MapEditWnd | `void T16bppBitmapBase&lt;unsigned long&gt;::tintRect(int, int, unsigned int, unsigned int, unsigned short)` | 0x6f3f0 | 99.88 | 99.88 | not proven | ours 0xc3 / retail 0xc4 | [effect] no retail counterpart for st(2, v:174.174.('r', 'eax'), shr(16, trunc((trunc(and(zx(load(2, v:174.174.('r', 'eax'), mem(174, 174), ... |
 | MapEditWnd | `__h3cg$MapEditWnd$static_ctor$getMouseScrollLines` | 0x6944f | 100.00 | 96.43 | proven | - | - |
+| MapView | `void TMapView::OnEditFindNext(void)` | 0x845fe | 100.00 | 99.97 | no verdict | - | no comparison body |
+| MapView | `void TMapView::OnEditFindPrev(void)` | 0x847e8 | 100.00 | 99.97 | no verdict | - | no comparison body |
 | MapView | `__h3cg$MapView$std_construct$int` | 0x86b63 | 100.00 | 0.00 | no verdict | - | no comparison body |
 | ObjectSpecializations | `void * TAbandonedMine::`scalar deleting dtor'(unsigned int)` | 0x47d3e | 100.00 | 99.71 | proven | - | ICF-identical callee (??1TAbandonedMine@@UAE@XZ, __h3cg$ArtifactsDlg$static_dtor$slots) |
 | QuestLocation | `std::auto_ptr&lt;TQuest&gt; ?%C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp472427463::TQuestReader::read(void)` | 0x9658b | 100.00 | 99.91 | proven | - | - |
-| RandomGeneratorPropsDlg | `bool ?%C:\Dev\Heroes 3 Exp 2\Editor\RandomGeneratorPropsDlg.cpp677222979::TTownDistanceLess::operator()(TMapObjectRef const &, TMapObjectRef const &) const` | 0xb0483 | 82.88 | 82.88 | not proven | retail 0x3 | [effect] retail has an extra effect: st(4, (esp0() + -0x20000008), in:ecx) |
 | SeersHut | `std::auto_ptr&lt;TSeersHut::TReward&gt; ?%C:\Dev\Heroes 3 Exp 2\Editor\SeersHut.cpp1706729111::TRewardReader::read(void)` | 0xb6431 | 100.00 | 99.89 | proven | - | - |
 | TileVRuler | `void TTileVRuler::OnPaint(void)` | 0xbfa12 | 99.98 | 99.98 | proven | - | register renaming,stack-slot bijection |
 | TownTypeTraits | `__h3cg$TownTypeTraits$static_ctor$aTownTypeTraitsImp` | 0xcb2c3 | 100.00 | 99.37 | not proven | ours 0x17 / retail 0x17 | [effect] no retail counterpart for st(4, (esp0() + -0x20000008), sym:_apCastleGeneratorTraits); nearest st(4, (esp0() + -0x20000008), sym:D:... |
@@ -407,45 +622,34 @@ call, reference or compare. Read these first among the unproven.
 | objecttype | `std::vector&lt;TObjectType::_TImageInfo, std::allocator&lt;TObjectType::_TImageInfo&gt;&gt; & TObjectType::_getAImageInfo(void)` | 0x9062d | 100.00 | 99.38 | not proven | ours 0x8 / retail 0x8 | [condition] condition not(eq(8, 0x0, trunc(and(load(1, sym:cxx:unsigned char `private: static class std::vector&lt;struct TObjectType::_TImageI... |
 | random_object_placer | `?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752::t_random_object_placer::t_random_object_placer(t_random_object_map *, type_progress_bar *, int)` | 0xaf463 | 99.98 | 99.98 | not proven | model | outside the model: stack depth differs at block 0x85: (esp0() + -0x3c) vs (esp0() + -0x30) from 0xf4 |
 | rmg | `unsigned char TRmgTreasureGroup::addGuard(type_object *)` | 0x9cf34 | 98.76 | 98.76 | proven | - | reordering of independent instructions |
-| rmg | `void type_random_map_generator::addObject(type_object *, TRmgMapPosition)` | 0xa54a7 | 90.72 | 90.72 | not proven | ours 0x1e | [effect] no retail counterpart for string(movsd, in:ecx, (esp0() + -0x1ffffff8), (esp0() + -0x2000007c), load(4, (esp0() + -0x1ffffffc), mem... |
-| rmg | `void type_random_map_generator::buildRoadCostMap(TRmgMapPosition)` | 0xaae7b | 99.99 | 99.99 | not proven | ours 0x17 / retail 0x17 | [effect] no retail counterpart for st(1, (esp0() + -0x20000080), load(1, (esp0() + -0x1ffffff1), mem(0, 0), ())); nearest st(1, (esp0() + -0... |
+| rmg | `void type_random_map_generator::addObject(type_object *, TRmgMapPosition)` | 0xa54a7 | 90.72 | 90.99 | not proven | ours 0x1e | [effect] no retail counterpart for string(movsd, in:ecx, (esp0() + -0x1ffffff8), (esp0() + -0x2000007c), load(4, (esp0() + -0x1ffffffc), mem... |
 | rmg | `unsigned char type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup *, TRmgMapPosition, TRmgZone *)` | 0xaa603 | 99.84 | 99.84 | not proven | ours 0x1c / retail 0x1c | [effect] no retail counterpart for st(4, (esp0() + -0x1ffffffc), strout(ecx, string(movsd, in:ecx, (join(in:('s', 4, 1), in:('s', 5, 1), in:... |
-| rmg | `void type_random_map_generator::carveBranchingPaths(void)` | 0xa8260 | 98.57 | 98.57 | not proven | ours 0x424 / retail 0x424 | [effect] no retail counterpart for st(4, (esp0() + -0x2000004c), 0x0); nearest st(4, (esp0() + -0x20000068), 0x0) |
+| rmg | `void type_random_map_generator::carveBranchingPaths(void)` | 0xa8260 | 98.57 | 99.86 | not proven | ours 0x424 / retail 0x424 | [effect] no retail counterpart for st(4, (esp0() + -0x2000004c), 0x0); nearest st(4, (esp0() + -0x20000068), 0x0) |
 | rmg | `void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup *, TRmgMapPosition)` | 0xaa3e9 | 99.91 | 99.91 | not proven | model | outside the model: stack depth differs at block 0x1c: (esp0() + -0x50) vs (esp0() + -0x5c) from 0x32 |
 | rmg | `type_object * type_random_map_generator::createGuard(int, TRmgZone *)` | 0xa5c07 | 99.18 | 99.18 | not proven | ours 0xf1 / retail 0xf3 | [value] live ('r', 'eax') entering block 0x110 holds mul(sar(32, (load(4, (v:222.222.('r', 'ecx') + 0x30), mem(222, 222), ()) + -1*sign((loa... |
 | rmg | `void type_random_map_generator::createRiverToOutlet(TRmgMapPosition)` | 0xabd5f | 96.47 | 93.13 | not proven | model | outside the model: stack depth differs at block 0x5b1: (esp0() + -0xcc) vs (esp0() + -0xd8) from 0x4f3 |
 | rmg | `unsigned char type_random_map_generator::createShipyardConnection(TRmgZone *, TRmgZoneConnection *)` | 0xa696b | 99.05 | 99.05 | not proven | model | outside the model: stack depth differs at block 0x368: (esp0() + -0x78) vs (esp0() + -0x84) from 0x33b |
-| rmg | `unsigned char type_random_map_generator::createSubterraneanGate(TRmgZone *, TRmgZoneConnection *)` | 0xa6cf2 | 99.71 | 99.71 | not proven | model | outside the model: stack depth differs at block 0x5fb: (esp0() + -0x98) vs (esp0() + -0x80) from 0x274 |
 | rmg | `void type_random_map_generator::filterZonePositions(TRmgZone *, std::vector&lt;TRmgMapPosition, std::allocator&lt;TRmgMapPosition&gt;&gt; &, int)` | 0xa1ad8 | 100.00 | 98.74 | proven | - | equivalent instruction selection,register renaming |
 | rmg | `void type_random_map_generator::initializeObjectGenerators(void)` | 0x9f95a | 99.87 | 99.87 | proven | - | reordering of independent instructions,reordering of independent memory effects |
-| rmg | `void type_random_map_generator::joinExtraZones(int, TRmgVoronoi *)` | 0xa3710 | 99.71 | 99.71 | not proven | ours 0xd / retail 0x9 | [effect] no retail counterpart for st(4, (esp0() + -0x20000050), 0x0); nearest st(4, (esp0() + -0x20000058), 0x0) |
 | rmg | `void type_random_map_generator::loadTemplates(void)` | 0x9f0cd | 99.99 | 99.99 | proven | - | reordering of independent instructions |
-| rmg | `void type_random_map_generator::markRiverCoastTarget(TRmgMapPosition, int)` | 0xaba05 | 97.40 | 97.40 | not proven | ours 0x34 | [effect] no retail counterpart for call(sym:??0TRmgMapPosition@@QAE@HHH@Z, ((esp0() + -0x20000028)), ((join(in:('s', 4, 1), in:('s', 5, 1), ... |
-| rmg | `void type_random_map_generator::markZoneBoundaryObstacles(void)` | 0xa4c8e | 99.92 | 99.92 | proven | - | equivalent instruction selection |
-| rmg | `void type_random_map_generator::openConnectionPath(TRmgMapPosition, unsigned char)` | 0xa5a23 | 87.55 | 87.55 | not proven | model | outside the model: stack depth differs at block 0xc8: (esp0() + -0x48) vs (esp0() + -0x54) from 0xb4 |
 | rmg | `void type_random_map_generator::placeAdditionalTowns(TRmgZone *)` | 0xa8db2 | 98.72 | 98.72 | not proven | ours 0x182 / retail 0x186 | [value] value of ('r', 'esi') (retail ('r', 'esi')) entering block 0x184: v:369.369.('r', 'esi') vs retail mul(load(4, (v:369.369.('r', 'ecx... |
-| rmg | `unsigned char type_random_map_generator::placeMineSite(type_object *, TRmgZone *, unsigned char, int)` | 0xa9641 | 98.35 | 98.35 | not proven | model | outside the model: stack depth differs at block 0x2b1: (esp0() + -0x80) vs (esp0() + -0x74) from 0x27c |
+| rmg | `unsigned char type_random_map_generator::placeMineSite(type_object *, TRmgZone *, unsigned char, int)` | 0xa9641 | 98.35 | 99.19 | not proven | model | outside the model: stack depth differs at block 0x2b1: (esp0() + -0x80) vs (esp0() + -0x74) from 0x27c |
 | rmg | `unsigned char type_random_map_generator::placeMonolithBorderGuard(TRmgMapPosition, TRmgZone *)` | 0xa746b | 99.48 | 99.48 | not proven | ours 0x7e / retail 0x7e | [value] live ('r', 'ecx') entering block 0x80 holds v:124.124.('r', 'ecx'), retail's holds v:124.124.('r', 'edx') |
 | rmg | `unsigned char type_random_map_generator::placeTreasureGroup(TRmgTreasureGroup *, TRmgZone *, int)` | 0xaa9b7 | 98.58 | 98.58 | proven | - | equivalent instruction selection,register renaming,stack-slot bijection |
-| rmg | `void type_random_map_generator::populateWaterZoneIslands(TRmgZone *)` | 0xa4913 | 99.13 | 99.13 | proven | - | equivalent instruction selection |
-| rmg | `void type_random_map_generator::propagateZoneDistances(TRmgZone *)` | 0xa3554 | 99.76 | 99.76 | not proven | ours 0xbd / retail 0xba | [effect] no retail counterpart for st(4, (esp0() + -0x20000024), 0x0); nearest st(4, (esp0() + -0x2000001c), 0x0) |
 | rmg | `void t_abstract_random_generator::readObjectPlacementRules(void)` | 0x9dc9e | 99.86 | 99.86 | not proven | ours 0x2e / retail 0x2e | [effect] no retail counterpart for st(4, (esp0() + -0x20000038), ret(eax, call(sym:?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResourc... |
 | rmg | `int t_abstract_random_generator::scoreObjectPlacement(TRmgObjectPropertiesRef *, TRmgMapPosition)` | 0x9e1bf | 88.65 | 88.65 | not proven | ours 0x1d / retail 0x1d | [effect] no retail counterpart for st(4, (esp0() + -0x2000003c), in:ecx); nearest st(4, (esp0() + -0x20000038), in:ecx) |
-| rmg | `unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone *, int, int, unsigned char, int)` | 0xa901a | 99.39 | 99.39 | not proven | model | outside the model: stack depth differs at block 0x368: (esp0() + -0x94) vs (esp0() + -0x88) from 0x26e |
+| rmg | `unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone *, int, int, unsigned char, int)` | 0xa901a | 99.39 | 99.98 | not proven | model | outside the model: stack depth differs at block 0x368: (esp0() + -0x94) vs (esp0() + -0x88) from 0x26e |
 | rmg | `void type_random_map_generator::writeMapHeader(TAbstractFile *)` | 0xac857 | 99.99 | 99.99 | not proven | ours 0x39 / retail 0x39 | [effect] no retail counterpart for st(4, (esp0() + -0x2000002c), v:51.51.('r', 'eax')); nearest st(4, (esp0() + -0x2000001c), v:51.51.('r', ... |
 | rmg | `void writeRmgObjectPrototype(TAbstractFile *, TObjectType *)` | 0xad3eb | 99.65 | 99.65 | not proven | ours 0x35 / retail 0x35 | [value] retail reads ('s', 4, 1) entering block 0x3c (in:('s', 4, 1)) with no counterpart in ours |
 | rmg_terrain | `unsigned char TRmgTerrainPainter::hasMatchingDiagonalNeighbour(TPoint&lt;unsigned int&gt; const &, TRmgTerrainFlip const &)` | 0xbcb91 | 97.34 | - | no verdict | - | no comparison body |
 | rmg_terrain | `void TRmgTerrainPainter::setTile(TPoint&lt;unsigned int&gt; const &, TRmgTerrainTile const &)` | 0xbad0f | 100.00 | 99.79 | not proven | ours 0x3d / retail 0x3d | [effect] no retail counterpart for st(2, (2*load(4, join(in:('s', 4, 1), in:('s', 5, 1), in:('s', 6, 1), in:('s', 7, 1)), mem(0, 0), (call(l... |
 | rmg_voronoi | `TRmgVoronoi::TRmgVoronoi(void)` | 0xcc788 | 99.79 | 99.79 | proven | - | reordering of independent instructions |
-| victor_bits | `void victorInsertBits(unsigned char *, unsigned char const *, int, int)` | 0xfcf60 | 100.00 | 99.54 | not proven | ours 0x3d / retail 0x3d | [value] live ('r', 'edx') entering block 0x74 holds ins(and(sign((join(in:('s', 16, 1), in:('s', 17, 1), in:('s', 18, 1), in:('s', 19, 1)) +... |
-| victor_loadpcx | `int loadpcx(char const *, imgdes *)` | 0xfc640 | 100.00 | 99.97 | proven | - | register renaming,stack-slot bijection |
 
 ## h3ccmped
 
 | unit | function | rva | MAX | CUR | verdict | where | first unexplained difference / rewrites |
 |---|---|---|---:|---:|---|---|---|
-| Campaign | `TRawIStream & operator&gt;&gt;(TRawIStream &, TScenarioPrologue &)` | 0x85a0 | 98.78 | 98.78 | proven | - | reordering of independent instructions |
-| Campaign | `void TCampaign::_TImpl::importText(std::basic_istream&lt;char, std::char_traits&lt;char&gt;&gt; &, int)` | 0x5fc0 | 99.99 | 99.99 | proven | - | register renaming,stack-slot bijection |
+| Campaign | `std::basic_istream&lt;char, std::char_traits&lt;char&gt;&gt; & std::getline(std::basic_istream&lt;char, std::char_traits&lt;char&gt;&gt; &, std::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt;&gt; &, char)` | 0x10010 | 100.00 | 99.98 | no verdict | - | no comparison body |
 | Campaign | `void TScenario::_TImpl::setMap(std::auto_ptr&lt;TCampaignScenarioMap&gt;)` | 0x8dd0 | 96.90 | 96.90 | not proven | ours 0x20 | [effect] no retail counterpart for st(4, (esp0() + -0x20000048), in:ecx) |
 | CampaignDoc | `std::pair&lt;std::auto_ptr&lt;TCampaign&gt;, int&gt; ?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197::loadCampaign(CFile *)` | 0x13600 | 100.00 | 99.99 | not proven | model | outside the model: edi not preserved at ret 0x958: load(4, (esp0() + -0x65c), mem(b, 2374), ()) carry={('r', 'esp'): '(esp0() + -0x65c)', ('... |
 | CampaignDoc | `std::auto_ptr&lt;TScenarioStartingOptions&gt; ?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197::readStartingOptions(TRawIStream &, int)` | 0x11ee0 | 94.90 | 94.89 | not proven | ours 0x346 / retail 0x347 | [effect] no retail counterpart for st(4, (esp0() + -0x20000040), 0x0); nearest st(4, (esp0() + -0x20000028), 0x0) |
@@ -456,8 +660,7 @@ call, reference or compare. Read these first among the unproven.
 | CampaignDoc | `__h3cg$CampaignDoc$static_ctor$optionsWriter` | 0x11ed0 | 100.00 | 97.50 | proven | - | - |
 | CampaignMapWnd | `void TCampaignMapWnd::initialUpdate(void)` | 0x198c0 | 90.41 | 90.41 | not proven | ours 0x32 / retail 0x30 | [effect] no retail counterpart for call(sym:?erase@?$vector@UTRegionImages@TCampaignMapWnd@@V?$allocator@UTRegionImages@TCampaignMapWnd@@@st... |
 | GameMapHeader | `TGameMapHeader::TGameMapHeader(TRawIStream &, int)` | 0x22b70 | 88.53 | 74.96 | not proven | ours 0x34 / retail 0x31 | [effect] no retail counterpart for st(1, (in:ecx + 0xc), load(1, (esp0() + -0x200004f6), mem(0, 0), ())); nearest st(1, (in:ecx + 0xc), load... |
-| MainFrame | `int TMainFrame::OnCreate(tagCREATESTRUCTA *)` | 0x27290 | 92.62 | 92.62 | not proven | ours 0x101 | [effect] no retail counterpart for call(sym:?Create@CStatusBar@@QAEHPAVCWnd@@KI@Z, ((v:238.237.('r', 'esi') + 0xc0)), (v:238.237.('r', 'esi'... |
-| ScenarioPropsStartingOptionsPage | `void ?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp1754421400::TScenarioOptionsBonusDlg::OnSelChangePlayerCombo(void)` | 0x2f780 | 97.14 | 97.14 | not proven | ours 0x51 / retail 0x51 | [value] retail reads ('r', 'ebp') entering block 0x5b (-0x1) with no counterpart in ours |
+| MainFrame | `int TMainFrame::OnCreate(tagCREATESTRUCTA *)` | 0x27290 | 92.62 | 99.98 | not proven | ours 0x101 | [effect] no retail counterpart for call(sym:?Create@CStatusBar@@QAEHPAVCWnd@@KI@Z, ((v:238.237.('r', 'esi') + 0xc0)), (v:238.237.('r', 'esi'... |
 | artifact | `bool InitializeArtifactTraitsTable(void)` | 0x28d0 | 89.89 | 89.89 | not proven | ours 0xe0 / retail 0xe0 | [effect] no retail counterpart for call(sym:_atexit, (), (sym:__h3cg$artifact$static_dtor$artifactStrings, clob(('s', -104, 4), call(sym:??2... |
 | victor_bits | `void victorInsertBits(unsigned char *, unsigned char const *, int, int)` | 0x63cc0 | 100.00 | 99.54 | not proven | ours 0x3d / retail 0x3d | [value] live ('r', 'edx') entering block 0x74 holds ins(and(sign((and(join(in:('s', 12, 1), in:('s', 13, 1), in:('s', 14, 1), in:('s', 15, 1... |
 | victor_loadpcx | `int loadpcx(char const *, imgdes *)` | 0x633a0 | 100.00 | 99.97 | proven | - | register renaming,stack-slot bijection |

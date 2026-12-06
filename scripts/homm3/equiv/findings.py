@@ -246,8 +246,21 @@ class Diff:
         if key in self._seen:
             return self._seen[key]
         self._seen[key] = True
+        xa, xb = _absolute_of(a), _absolute_of(b)
+        if xa is not None and xa == xb:
+            # an object by retail address plus an offset, and the bare
+            # address it reaches (one past an object, or a placeholder)
+            self.agree += 1
+            self._seen[key] = True
+            return True
         if a.op == b.op:
             self.agree += 1
+        if a.op == b.op == 'tbl':
+            # a jump-table index read from each side's own bytes: the bytes
+            # run on into the body, so only the size and the index compare
+            r = self._c(a.args[2], b.args[2], ctx, depth + 1)
+            self._seen[key] = r
+            return r
         r = self._c1(a, b, ctx, depth)
         self._seen[key] = r
         return r
@@ -343,6 +356,20 @@ class Diff:
     def _lin(self, a, b, ctx, depth) -> bool:
         ca, ia = a.args
         cb, ib = b.args
+        pa, pb = _address_item(ia), _address_item(ib)
+        if pa is not None and pb is not None:
+            # an object by retail address plus the constant against a bare
+            # address: compare the addresses they reach, then the rest
+            (xa, ka), (xb, kb) = pa, pb
+            if (xa + ca) & 0xFFFFFFFF == (xb + cb) & 0xFFFFFFFF:
+                self.agree += 1
+            else:
+                self._leaf('symbol', ka, kb, ctx)
+            ra = tuple(it for it in ia if it[0] is not ka)
+            rb = tuple(it for it in ib if it[0] is not kb)
+            if not ra and not rb:
+                return True
+            return self._lin(mk('lin', 0, ra), mk('lin', 0, rb), ctx, depth + 1)
         frame = any(k is ESP0 for k, _ in ia) or any(k is ESP0 for k, _ in ib)
         if ca != cb:
             self._leaf('frame-offset' if frame else 'constant', Tm.const(ca), Tm.const(cb),
@@ -485,6 +512,30 @@ def _entity_key(name: str) -> str | None:
     m = re.match(r'\?([A-Za-z_]\w*)@@', name)
     if m:
         return re.sub(r'[^0-9a-z]', '', m.group(1).lower())
+    return None
+
+
+def _address_item(items):
+    """(address, term) of the single retail-address symbol among a linear
+    form's items with coefficient 1, else None."""
+    hits = [(k, v) for k, v in items if k.op == 'sym' and v == 1 and
+            _address(k.args[0]) is not None]
+    if len(hits) != 1:
+        return None
+    return _address(hits[0][0].args[0]), hits[0][0]
+
+
+def _absolute_of(t) -> int | None:
+    """The retail address a symbol (plus a constant) names, if any."""
+    if not isinstance(t, T):
+        return None
+    if t.op == 'sym':
+        return _address(t.args[0])
+    if t.op == 'lin':
+        c, items = t.args
+        if len(items) == 1 and items[0][1] == 1 and items[0][0].op == 'sym':
+            x = _address(items[0][0].args[0])
+            return None if x is None else (x + c) & 0xFFFFFFFF
     return None
 
 
@@ -823,8 +874,10 @@ class Surveyor(P.Comparison):
                 continue
             c = conf
             if kind == 'symbol' and not self._symbol_known(a, b):
-                # a static spelled differently on each side may be one entity
-                c = 'unpaired'
+                # a static spelled differently on each side, or a callee whose
+                # unit is not built, may be one entity: no evidence (as in
+                # the proof)
+                continue
             self.add(cls, c, boff, toff,
                      f"{what}: {Tm.show(a, limit=160)} vs retail {Tm.show(b, limit=160)}")
 
@@ -1609,7 +1662,13 @@ def _relocation_names(sv, fb, ft, base_body, target_body):
             ins = fn.insns.get(off)
             if ins is not None and (ins.mnem in JCC or ins.mnem == 'jmp' and ins.table):
                 continue
-            out.append((off, r.symbol, r.kind))
+            name = r.symbol
+            addr = _address(name)
+            if addr is not None:
+                # an object by retail address plus its addend, or a bare
+                # address: compared as the address they reach
+                name = f"A:{addr + (r.addend if str(r.symbol).startswith('D:') else 0):x}"
+            out.append((off, name, r.kind, f"{r.symbol}+{r.addend:#x}" if r.addend else r.symbol))
         return out
     sb, st = seq(fb, base_body), seq(ft, target_body)
     key = lambda x: _entity_key(x[1]) or str(x[1])
@@ -1618,7 +1677,7 @@ def _relocation_names(sv, fb, ft, base_body, target_body):
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag != 'replace' or i2 - i1 != j2 - j1:
             continue
-        for (bo, bn, bk), (to, tn, tk) in zip(sb[i1:i2], st[j1:j2]):
+        for (bo, bn, bk, bshow), (to, tn, tk, tshow) in zip(sb[i1:i2], st[j1:j2]):
             if same_entity(bn, tn) or bk != tk:
                 continue
             if not all(P._resolved(n, sv.callnames, sv.known) if sv.known is not None
@@ -1629,7 +1688,7 @@ def _relocation_names(sv, fb, ft, base_body, target_body):
                 continue
             cls = 'call-target' if bk == 0x14 else 'global'
             sv.add(cls, 'resync', bo, to,
-                   f"relocation names {bn} where retail names {tn} (instruction order)")
+                   f"relocation names {bshow} where retail names {tshow} (instruction order)")
 
 
 def survey(base_body, target_body, name: str, ret_index=None, aliases=None,
