@@ -453,10 +453,10 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
     // DC records enemy_value, direction, checked and attack_time at
     // procedure scope. Both bonus helpers take the enemy's stored combat
     // side, not the get_owning_side accessor.
-    long threat;
+    long enemy_value;
     long direction;
     long checked;
-    long turns;
+    long attack_time;
     for (direction = start_direction; direction < stop_direction; direction++) {
         long hex = gpCombatManager->gAdjacentIndex[enemy_hex].adjacent[direction];
         if (!gpCombatManager->ValidHex(hex))
@@ -466,9 +466,9 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
             continue;
         if (cell->flight_cost > 0)
             continue;
-        turns = get_attack_time(cell);
+        attack_time = get_attack_time(cell);
         if (get_best_hex() >= 0) {
-            if (get_attack_time() < turns)
+            if (get_attack_time() < attack_time)
                 continue;
         }
         checked = 0;
@@ -500,14 +500,14 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
                                               attacker, hex, estimate);
             }
         }
-        threat = enemy_attacks[hex];
+        enemy_value = enemy_attacks[hex];
         if (attacker->Is(creatureDoubleWide)) {
             long otherHex = hex + attacker->OffsetToFront(-1);
             value += get_hex_attack_value(otherHex, checked);
-            threat = min(enemy_attacks[otherHex], threat);
+            enemy_value = min(enemy_attacks[otherHex], enemy_value);
         }
-        value += threat;
-        if (get_best_hex() >= 0 && turns == get_attack_time()) {
+        value += enemy_value;
+        if (get_best_hex() >= 0 && attack_time == get_attack_time()) {
             if (value < get_hex_value())
                 continue;
             if (value == get_hex_value()) {
@@ -527,7 +527,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
         }
         best_value = value;
         best_hex = hex;
-        best_attack_time = turns;
+        best_attack_time = attack_time;
     }
 }
 
@@ -938,13 +938,13 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
 {
     // Dreamcast's local static: chain lightning bounces by mastery.
     DATA(0x0063b7c8) static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
-    long count = max_affected[mastery];
+    long affected = max_affected[mastery];
     long enemyDamage = 0;
     long friendlyDamage = 0;
     gpCombatManager->ClearEffects();
     long damage = akSpellTraits[eSpellChainLightning].m_mastery_bonus[mastery]
                   + akSpellTraits[eSpellChainLightning].m_power_factor * power;
-    while (count--) {
+    while (affected--) {
         if (target->get_owning_side() == our_group)
             friendlyDamage += get_damage_value(eSpellChainLightning, damage,
                                                 current_hero, target);

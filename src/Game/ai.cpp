@@ -680,12 +680,12 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
         return 0;
     if (enemy->retaliationCount > 1)
         return 0;
-    long enemyHits = enemy->get_total_hit_points(data.simulated);
+    long enemy_hit_points = enemy->get_total_hit_points(data.simulated);
     long ourHits = current_army->get_total_hit_points(data.simulated);
     long committed = 0;
     long bestOther = 0;
-    enemyHits -= AI_get_attack_damage(*current_army, ourHits, *enemy, false, 0);
-    if (enemyHits <= 0)
+    enemy_hit_points -= AI_get_attack_damage(*current_army, ourHits, *enemy, false, 0);
+    if (enemy_hit_points <= 0)
         return 0;
     const army* friendly = Armies[currControl];
     for (long i = 0; i < numArmies[currControl]; i++, friendly++) {
@@ -693,7 +693,7 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
             continue;
         if ((friendly->get_AI_possible_targets() & (1 << enemy->index)) == 0)
             continue;
-        long change = get_attack_value(friendly, enemy, enemyHits, data);
+        long change = get_attack_value(friendly, enemy, enemy_hit_points, data);
         change -= friendly->get_AI_target_value();
         if (friendly->get_AI_target() == enemy && change > 0)
             committed += change;
@@ -827,21 +827,21 @@ MAC_ADDRESS(0x021594, 0x254)
 DC_LOC(926, 67)
 long combatManager::get_area_effect(long side, const army* our_army, long marked_enemies, const type_AI_combat_parameters& estimate) const
 {
-    long total = 0;
+    long result = 0;
     const army* enemy = Armies[side];
     for (long i = 0; i < numArmies[side]; i++, enemy++) {
         if ((marked_enemies & (1 << enemy->index)) == 0)
             continue;
         if (enemy->Is(creatureFireballAttack) && enemy->can_shoot(NULL))
-            total += enemy->get_average_damage(*our_army, true, enemy->numTroops,
+            result += enemy->get_average_damage(*our_army, true, enemy->numTroops,
                                                true, 0);
         if (enemy->Is(creatureHasExtendedAttack))
-            total += enemy->get_average_damage(*our_army, false, enemy->numTroops,
+            result += enemy->get_average_damage(*our_army, false, enemy->numTroops,
                                                true, 0);
     }
     if (can_cast_spells(side, true)) {
         hero* castingHero = Heroes[side];
-        long best = 0;
+        long worst_damage = 0;
         for (SpellID spell = 10; spell < kNumSpells; spell++) {
             if (!castingHero->SpellIsAvailable(spell))
                 continue;
@@ -861,17 +861,17 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
                 long value = static_cast<long>(
                         SpellCastWorkChance(spell, side, our_army, false, true, 0)
                         * damage);
-                if (value > best)
-                    best = value;
+                if (value > worst_damage)
+                    worst_damage = value;
             }
         }
-        total += best;
+        result += worst_damage;
     }
-    if (total <= 0)
-        return total;
+    if (result <= 0)
+        return result;
     return our_army->get_loss_combat_value(estimate.lowest_attack,
                                            estimate.lowest_defense,
-                                           our_army->can_shoot(NULL), total, false);
+                                           our_army->can_shoot(NULL), result, false);
 }
 
 DC_ADDRESS(0x0250e0, 0x42)
@@ -897,7 +897,7 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
                                        estimate);
     unsigned char checked[COMBAT_GRID_CELLS];
     memset(checked, 0, COMBAT_GRID_CELLS);
-    long floorValue = get_enemy_attack_limit(our_army, estimate);
+    long limit_value = get_enemy_attack_limit(our_army, estimate);
     const army* friendly = Armies[estimate.get_group()];
     for (long i = 0; i < numArmies[estimate.get_group()]; i++, friendly++) {
         if (friendly->Is(creatureImmobilized))
@@ -931,16 +931,16 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
                     checked[hex] = 1;
                     enemy_attacks[hex] -= areaEffect;
                 }
-                if (enemy_attacks[hex] < floorValue)
-                    enemy_attacks[hex] = floorValue;
+                if (enemy_attacks[hex] < limit_value)
+                    enemy_attacks[hex] = limit_value;
             }
             if (friendly->Is(creatureHasExtendedAttack)) {
                 long farHex = friendly->GetAdjacentCellIndex(hex, direction);
                 if (!combatManager::ValidHex(farHex))
                     continue;
                 enemy_attacks[farHex] -= meleeValue;
-                if (enemy_attacks[farHex] < floorValue)
-                    enemy_attacks[farHex] = floorValue;
+                if (enemy_attacks[farHex] < limit_value)
+                    enemy_attacks[farHex] = limit_value;
             }
         }
     }
@@ -1071,12 +1071,12 @@ MAC_ADDRESS(0x021fc0, 0x424)
 DC_LOC(1241, 104)
 void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks, long& dangerous_enemies, const type_AI_combat_parameters& estimate) const
 {
-    long side = estimate.get_group();
-    long enemySide = estimate.get_enemy_group();
-    long floorValue = get_enemy_attack_limit(our_army, estimate);
-    const army* enemy = Armies[enemySide];
+    long our_group = estimate.get_group();
+    long enemy_group = estimate.get_enemy_group();
+    long limit_value = get_enemy_attack_limit(our_army, estimate);
+    const army* enemy = Armies[enemy_group];
     dangerous_enemies = 0;
-    for (long i = 0; i < numArmies[enemySide]; i++, enemy++) {
+    for (long i = 0; i < numArmies[enemy_group]; i++, enemy++) {
         if (enemy->cannot_attack()
                 || enemy->armyType == eCreatureArrowTower)
             continue;
@@ -1084,12 +1084,12 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
             dangerous_enemies |= 1 << enemy->index;
             continue;
         }
-        gpSearchArray->SeedCombatPosition(enemy, enemySide,
+        gpSearchArray->SeedCombatPosition(enemy, enemy_group,
                                           enemy->GetSpeed() + 1, false,
                                           enemy->GetSpeed() + 1);
         long j;
-        const army* friendly = Armies[side];
-        for (j = 0; j < numArmies[side]; j++, friendly++) {
+        const army* friendly = Armies[our_group];
+        for (j = 0; j < numArmies[our_group]; j++, friendly++) {
             if (friendly->Is(creatureImmobilized))
                 continue;
             if (friendly->armyType == eCreatureArrowTower)
@@ -1099,12 +1099,12 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
                     && pathHex->cost <= enemy->GetSpeed())
                 break;
         }
-        if (j < numArmies[side]) {
+        if (j < numArmies[our_group]) {
             dangerous_enemies |= 1 << enemy->index;
             if (enemy->Is(creatureMultiHeaded) && gpGame->sSetup.difficulty >= 2
-                    && !IsHuman[side])
+                    && !IsHuman[our_group])
                 mark_multiheaded_enemy(our_army, enemy, enemy_attacks,
-                                       floorValue, gpSearchArray, estimate);
+                                       limit_value, gpSearchArray, estimate);
             continue;
         }
         long value = -estimate.get_simple_attack_effect(*(enemy), *(our_army), false, 0);
@@ -1115,8 +1115,8 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
             if (!pathHex->visited)
                 continue;
             enemy_attacks[hex] += value;
-            if (enemy_attacks[hex] < floorValue)
-                enemy_attacks[hex] = floorValue;
+            if (enemy_attacks[hex] < limit_value)
+                enemy_attacks[hex] = limit_value;
         }
         if (enemy->Is(creatureDoubleWide)) {
             long direction = enemy->facing ? 1 : 4;
@@ -1133,8 +1133,8 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
                 if (other->visited)
                     continue;
                 enemy_attacks[adjacent] += value;
-                if (enemy_attacks[adjacent] < floorValue)
-                    enemy_attacks[adjacent] = floorValue;
+                if (enemy_attacks[adjacent] < limit_value)
+                    enemy_attacks[adjacent] = limit_value;
             }
         }
     }
@@ -1220,28 +1220,28 @@ bool combatManager::attempt_shooter_defense(const army* currentArmy, const searc
     long hex;
 
     long bestHex = -1;
-    const army* client = Armies[currControl];
+    const army* our_army = Armies[currControl];
     long openHexes = 0;
     const army* bestClient = NULL;
     long bestTime = 0;
     long bestValue = 0;
-    for (long i = 0; i < numArmies[currControl]; i++, client++) {
-        if (client->Is(creatureImmobilized))
+    for (long i = 0; i < numArmies[currControl]; i++, our_army++) {
+        if (our_army->Is(creatureImmobilized))
             continue;
-        if (client->armyType == eCreatureArrowTower
-                || client->armyType == eCreatureCatapult)
+        if (our_army->armyType == eCreatureArrowTower
+                || our_army->armyType == eCreatureCatapult)
             continue;
-        if (!client->can_shoot(NULL))
+        if (!our_army->can_shoot(NULL))
             continue;
-        if (client->Is(creatureNoMeleePenalty))
+        if (our_army->Is(creatureNoMeleePenalty))
             continue;
-        if (!choose_defense_hex(currentArmy, client, hex, openHexes,
+        if (!choose_defense_hex(currentArmy, our_army, hex, openHexes,
                                 currentSearchArray))
             continue;
         long time = InPlacementPhase
                 ? 1
                 : currentSearchArray->get_travel_time(currentArmy, hex);
-        long value = client->get_total_combat_value(estimate.lowest_attack,
+        long value = our_army->get_total_combat_value(estimate.lowest_attack,
                                                     estimate.lowest_defense);
         if (openHexes > 1)
             value /= openHexes;
@@ -1252,7 +1252,7 @@ bool combatManager::attempt_shooter_defense(const army* currentArmy, const searc
                 continue;
         }
         bestValue = value;
-        bestClient = client;
+        bestClient = our_army;
         bestTime = time;
         bestHex = hex;
     }
@@ -1649,16 +1649,16 @@ MAC_ADDRESS(0x023520, 0xdc)
 DC_LOC(1866, 22)
 void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters& estimate)
 {
-    for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if ((cell[i].attributes & hexcell::IS_FIREWALL) == 0)
+    for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
+        if ((cell[hex].attributes & hexcell::IS_FIREWALL) == 0)
             continue;
-        TObstacle* obstacle = &GetObstacle(cell[i].obstacleIndex);
+        TObstacle* obstacle = &GetObstacle(cell[hex].obstacleIndex);
         long base = obstacle->damage;
         long damage = ModifySpellDamage(base, eSpellFireWall,
                                         Heroes[obstacle->owner],
                                         Heroes[estimate.get_group()],
                                         currentArmy, false);
-        enemyAttacks[i] -= currentArmy->get_loss_combat_value(
+        enemyAttacks[hex] -= currentArmy->get_loss_combat_value(
                 estimate.lowest_attack, estimate.lowest_attack, false, damage,
                 estimate.kills_only);
     }

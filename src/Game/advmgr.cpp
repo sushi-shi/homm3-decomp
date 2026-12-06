@@ -1847,12 +1847,12 @@ void advManager::ProcessRadarSelect(const message* msg)
         break;
     }
 
-    int mapY = static_cast<int>(
+    int ry = static_cast<int>(
         (msg->mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
-    int mapX = static_cast<int>(
+    int rx = static_cast<int>(
         (msg->mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
-    map_origin.x = mapX - HERO_VIEW_TILE_X;
-    map_origin.y = mapY - HERO_VIEW_TILE_Y;
+    map_origin.x = rx - HERO_VIEW_TILE_X;
+    map_origin.y = ry - HERO_VIEW_TILE_Y;
 
     if (map_origin.x < -HERO_VIEW_TILE_X)
         map_origin.x = -HERO_VIEW_TILE_X;
@@ -1954,28 +1954,28 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             return;
         }
 
-        int objType;
-        int objIndex;
+        int temp;
+        int tempId;
         if (gpCurPlayer == player
             && lastHoverX == HERO_VIEW_TILE_X
             && lastHoverY == HERO_VIEW_TILE_Y
             && gpGame->GetCurrHeroId() != -1 && bCurHeroMobile) {
-            objIndex = gpGame->GetCurrHeroId();
-            objType = HERO;
+            tempId = gpGame->GetCurrHeroId();
+            temp = HERO;
         } else {
-            objType = currCell->type;
-            objIndex = currCell->extraInfo;
+            temp = currCell->type;
+            tempId = currCell->extraInfo;
         }
 
-        switch (objType) {
+        switch (temp) {
         case HERO:
-            HeroQuickView(objIndex, lastHoverX * 32, lastHoverY * 32, true);
+            HeroQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
             return;
         case GARRISON:
-            garrison_quick_view(objIndex, lastHoverX * 32, lastHoverY * 32);
+            garrison_quick_view(tempId, lastHoverX * 32, lastHoverY * 32);
             return;
         case TOWN:
-            TownQuickView(objIndex, lastHoverX * 32, lastHoverY * 32, true);
+            TownQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
             return;
         case MONSTER:
             MonsterQuickView(currCell, lastHoverX, lastHoverY);
@@ -2022,39 +2022,39 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     }
 
     int localPlayer = gpGame->GetLocalPlayerGamePos();
-    int clickedType = currCell->type;
-    int clickedIndex = currCell->extraInfo;
+    int temp = currCell->type;
+    int tempId = currCell->extraInfo;
 
-    if (clickedType == HERO) {
-        if (clickedIndex == gpGame->GetLocalPlayer()->currHero) {
+    if (temp == HERO) {
+        if (tempId == gpGame->GetLocalPlayer()->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
             return;
         }
-        if (localPlayer != gpGame->GetHero(clickedIndex)->playerOwner)
+        if (localPlayer != gpGame->GetHero(tempId)->playerOwner)
             return;
         bool waiting = !gpCurPlayer->IsLocalHuman();
-        SetHeroContext(clickedIndex, 0, waiting, true);
+        SetHeroContext(tempId, 0, waiting, true);
         return;
     }
 
-    if (clickedType == TOWN) {
-        if (clickedIndex == gpGame->GetLocalPlayer()->currTown) {
+    if (temp == TOWN) {
+        if (tempId == gpGame->GetLocalPlayer()->currTown) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             peventCell = DoAdvCommand(trigger_point);
             return;
         }
-        if (clickedIndex == -1)
+        if (tempId == -1)
             return;
-        town* current_town = gpGame->GetTown(clickedIndex);
+        town* current_town = gpGame->GetTown(tempId);
         bool waiting = !gpCurPlayer->IsLocalHuman();
         if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
             || DebugViewAll)
-            SetTownContext(clickedIndex, waiting, true);
+            SetTownContext(tempId, waiting, true);
         return;
     }
 
-    if (clickedType == SHIPYARD)
+    if (temp == SHIPYARD)
         peventCell = DoAdvCommand(trigger_point);
 }
 
@@ -5206,31 +5206,31 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     do {
-        int lookup;
+        int iCloudType;
         if (gbAllBlack)
             break;
 
-        lookup = GetCloudLookup(srcX, srcY, z);
-        if (!lookup)
+        iCloudType = GetCloudLookup(srcX, srcY, z);
+        if (!iCloudType)
             break;
-        if (lookup >= CLOUD_DRAW_FLIPPED_OFFSET) {
+        if (iCloudType >= CLOUD_DRAW_FLIPPED_OFFSET) {
             bCloudFlip = true;
-            lookup -= CLOUD_DRAW_FLIPPED_OFFSET;
+            iCloudType -= CLOUD_DRAW_FLIPPED_OFFSET;
         }
-        if ((lookup == CLOUD_DRAW_FRAME_1 || lookup == CLOUD_DRAW_FRAME_5)
+        if ((iCloudType == CLOUD_DRAW_FRAME_1 || iCloudType == CLOUD_DRAW_FRAME_5)
             && (srcX & 1))
-            ++lookup;
-        if (lookup == CLOUD_DRAW_FRAME_3 && (srcY & 1))
-            lookup = CLOUD_DRAW_FRAME_4;
+            ++iCloudType;
+        if (iCloudType == CLOUD_DRAW_FRAME_3 && (srcY & 1))
+            iCloudType = CLOUD_DRAW_FRAME_4;
         cloudIcons->DrawShroudTile(
-            lookup - 1, tilex, tiley, tilew, tileh,
+            iCloudType - 1, tilex, tiley, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8, bCloudFlip, false);
         return;
     } while (0);
 
-    int frame = ((srcX * 85 ^ srcY * 85) / 64) & 3;
+    int tile_id = ((srcX * 85 ^ srcY * 85) / 64) & 3;
     starTileset->DrawShroudTile(
-        frame, tilex, tiley, tilew, tileh,
+        tile_id, tilex, tiley, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
 }
 
@@ -7652,15 +7652,15 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 
     advWindow->SetElevationToggleImage(map_origin.z);
 
-    int townSlot = 0;
+    int found = 0;
     int i;
     for (i = 0; i < player->numTowns; i++) {
         if (player->towns[i] == townId)
-            townSlot = i;
+            found = i;
     }
 
     if (waitingPlayer || gpCurPlayer->IsLocalHuman()) {
-        advWindow->UpdateTownLocators(townSlot, true, false);
+        advWindow->UpdateTownLocators(found, true, false);
         advWindow->UpdateHeroLocators(-1, true, false);
         advWindow->UpdateSpellButton(NULL);
         advWindow->UpdateSleepButton(NULL);
@@ -7815,12 +7815,12 @@ DC_LOC(9693, 83)
 bool SaveGame(bool bCampaignWinMode)
 {
     bool bReturn = false;
-    int humanCount = 0;
+    int iHumans = 0;
     if (!bCampaignWinMode) {
         gpAdvManager->DisableButtons();
         for (int i = 0; i < kNumPlayers; i++) {
             if (!gpGame->playerDead[i] && gpGame->IsHuman(i))
-                humanCount++;
+                iHumans++;
         }
     }
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -7831,7 +7831,7 @@ bool SaveGame(bool bCampaignWinMode)
     else
         sprintf(suffix,
                 DATA_COMPGEN(0x006603f0, saveExtensionFormat, ".GM%d"),
-                humanCount);
+                iHumans);
 
     {
         TSingleSelectionWindow single_selection_window(SINGLE_SELECTION_SAVE_GAME);
@@ -7844,7 +7844,7 @@ bool SaveGame(bool bCampaignWinMode)
     if (strlen(saved_game_filename) != 0) {
         strcat(saved_game_filename, suffix);
         bFreshSave = 1;
-        int oldPos = giCurPlayer;
+        int curPlayerSave = giCurPlayer;
         if (gbRemoteOn) {
             int pos = gpGame->GetLocalPlayerGamePos();
             giCurPlayer = pos;
@@ -7856,9 +7856,9 @@ bool SaveGame(bool bCampaignWinMode)
                                   bCampaignWinMode, true, false);
         hourGlass.Stop();
         if (gbRemoteOn) {
-            giCurPlayer = oldPos;
-            gpCurPlayer = &gpGame->player[oldPos];
-            giCurPlayerBit = 1 << oldPos;
+            giCurPlayer = curPlayerSave;
+            gpCurPlayer = &gpGame->player[curPlayerSave];
+            giCurPlayerBit = 1 << curPlayerSave;
         }
         if (bReturn) {
             strtok(saved_game_filename,
@@ -8525,34 +8525,34 @@ DC_LOC(10696, 58)
 void advManager::CheckScreenScroll()
 {
     const int noScrollDirection = 100;
-    int dir = noScrollDirection;
-    int x;
-    int y;
-    gpMouseManager->MouseCoords(x, y);
+    int direction = noScrollDirection;
+    int rx;
+    int ry;
+    gpMouseManager->MouseCoords(rx, ry);
 
-    if (x >= 0 && x < WINDOW_SCREEN_WIDTH && y >= 0
-        && y < WINDOW_SCREEN_HEIGHT) {
-        if (x < HOVER_SCROLL_MARGIN) {
-            if (y < HOVER_SCROLL_MARGIN)
-                dir = ADV_SCROLL_NORTHWEST - ADV_SCROLL_POINTER;
-            else if (y > HOVER_SCROLL_BOTTOM)
-                dir = ADV_SCROLL_SOUTHWEST - ADV_SCROLL_POINTER;
+    if (rx >= 0 && rx < WINDOW_SCREEN_WIDTH && ry >= 0
+        && ry < WINDOW_SCREEN_HEIGHT) {
+        if (rx < HOVER_SCROLL_MARGIN) {
+            if (ry < HOVER_SCROLL_MARGIN)
+                direction = ADV_SCROLL_NORTHWEST - ADV_SCROLL_POINTER;
+            else if (ry > HOVER_SCROLL_BOTTOM)
+                direction = ADV_SCROLL_SOUTHWEST - ADV_SCROLL_POINTER;
             else
-                dir = ADV_SCROLL_WEST - ADV_SCROLL_POINTER;
-        } else if (x > HOVER_SCROLL_RIGHT) {
-            if (y < HOVER_SCROLL_MARGIN)
-                dir = ADV_SCROLL_NORTHEAST - ADV_SCROLL_POINTER;
-            else if (y > HOVER_SCROLL_BOTTOM)
-                dir = ADV_SCROLL_SOUTHEAST - ADV_SCROLL_POINTER;
+                direction = ADV_SCROLL_WEST - ADV_SCROLL_POINTER;
+        } else if (rx > HOVER_SCROLL_RIGHT) {
+            if (ry < HOVER_SCROLL_MARGIN)
+                direction = ADV_SCROLL_NORTHEAST - ADV_SCROLL_POINTER;
+            else if (ry > HOVER_SCROLL_BOTTOM)
+                direction = ADV_SCROLL_SOUTHEAST - ADV_SCROLL_POINTER;
             else
-                dir = ADV_SCROLL_EAST - ADV_SCROLL_POINTER;
-        } else if (y < HOVER_SCROLL_MARGIN) {
-            dir = ADV_SCROLL_NORTH - ADV_SCROLL_POINTER;
-        } else if (y > HOVER_SCROLL_BOTTOM) {
-            dir = ADV_SCROLL_SOUTH - ADV_SCROLL_POINTER;
+                direction = ADV_SCROLL_EAST - ADV_SCROLL_POINTER;
+        } else if (ry < HOVER_SCROLL_MARGIN) {
+            direction = ADV_SCROLL_NORTH - ADV_SCROLL_POINTER;
+        } else if (ry > HOVER_SCROLL_BOTTOM) {
+            direction = ADV_SCROLL_SOUTH - ADV_SCROLL_POINTER;
         }
     }
-    if (dir != noScrollDirection) {
+    if (direction != noScrollDirection) {
         unsigned long curTime = GameTime::Get();
         if (curTime - g_lastMapScrollTime < 70)
             return;
@@ -8560,12 +8560,12 @@ void advManager::CheckScreenScroll()
         if (curTime - g_lastMapScrollTime >= 70)
             g_lastMapScrollTime = curTime - 70;
 
-        int origX = map_origin.x;
-        int origY = map_origin.y;
-        ScreenScroll(dir, 1);
+        int oldMapOriginX = map_origin.x;
+        int oldMapOriginY = map_origin.y;
+        ScreenScroll(direction, 1);
         if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
             && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST
-            && origX == map_origin.x && origY == map_origin.y)
+            && oldMapOriginX == map_origin.x && oldMapOriginY == map_origin.y)
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else {
         g_lastMapScrollTime = GameTime::Get();
