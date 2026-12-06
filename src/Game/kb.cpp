@@ -3824,6 +3824,8 @@ int HandleAppSpecificMenuCommands(int idItem)
         if (idItem >= APP_MENU_ARMY_FIRST && idItem < APP_MENU_ARMY_LAST) {
             markGameAsCheated();
             if (gpGame->GetCurrHeroId() != -1) {
+                // DC kb.cpp:4665 takes GetCurrHero()'s army; in Complete that
+                // lookup's null arm measures 99.28, so it stays unguarded.
                 gpGame->GiveArmy(
                     &gpGame->getHeroReference(gpGame->GetCurrHeroId()).heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);

@@ -348,6 +348,9 @@ void t_start_spell_scroll_bonus::apply(int whichPlayer) const
     }
 }
 
+// SCampaign::isCurrentScenario for the two campaign tests measures 85.88
+// (t_start_building_bonus::apply keeps its call); retail branches on the
+// fields here.
 VA(0x00484310, 0x1D5)
 MAC_ADDRESS(0x0921ac, 0x218)
 void t_start_creature_bonus::apply(int whichPlayer) const
@@ -1554,7 +1557,9 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
 // alignment, anything else re-homes the carried setup record first - and
 // the rest is the shared tail: the hero lands on the object's trigger cell,
 // steps one west off a town entrance, and is registered with its player,
-// the availability table, the hero pool map and the fog.
+// the availability table, the hero pool map and the fog. That tail is
+// written out in both: as one static helper VC6 calls it from each (81.75
+// there, 39.73 here).
 VA(0x00487020, 0x263)
 MAC_ADDRESS(0x095254, 0x300)  // anchor-caller(0x487290's two placeholder loops), retail-only
 void TCampaignBrief::ScenarioStruct::placeStartingHero(

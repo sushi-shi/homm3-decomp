@@ -432,6 +432,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     xInc = normalDirTable[direction].m_x;
     yInc = normalDirTable[direction].m_y;
 
+    // Assigning type_point(x, y, z) here measures 97.85; retail stores the
+    // three members of the caller's point.
     trigger_point.x = curr->mapX + xInc;
     trigger_point.y = curr->mapY + static_cast<short>(yInc);
     trigger_point.z = curr->mapZ;
