@@ -1128,15 +1128,7 @@ public:
     // Dreamcast declares MassSpellEffect here and never calls it; no native image has
     // a body.
     void MassSpellEffect(int, army*, int, bool);
-    DC_ADDRESS(0x04cc74, 0x18)
-    DC_LOC(1555, 2)
-    void MarkCreatureEffect(int group, int index)
-    {
-        if (Armies[group][index].armyType == eCreatureArrowTower)
-            markTowerForEffect(&Armies[group][index]);
-        else
-            bCreatureEffect[group][index] = 1;
-    }
+    void MarkCreatureEffect(int group, int index);
     void RaiseDoor();
     void TestRaiseDoor();
     void LowerDoor();
@@ -1230,14 +1222,7 @@ public:
                    int x, int y, SLimitData* limits,
                    bool isFlipped, bool colorRow);
 
-    // DC header inline (cmbtmgr.h:1460). Inlined twice in place_shooter,
-    // on the loop index and on the adjacent hex.
-    DC_ADDRESS(0x027ec8, 0x12)
-    DC_LOC(1460, 2)
-    static bool ValidHex(int iHex)
-    {
-        return iHex >= 0 && iHex < COMBAT_GRID_CELLS;
-    }
+    static bool ValidHex(int iHex);
     // command.cpp:224 (0x474040) paces the frame loop and hands each frame
     // to drawing.cpp's CycleCombatScreen (0x4960d0).
     void do_animations();
@@ -1689,54 +1674,21 @@ public:
         SPELL_CASTER_ARTIFACT = 2
     };
 
-    // Dreamcast proves the single-expression
-    // helper and its four ordered bounds. Complete widens the window to the
-    // 800x556 combat area; ProcessCombatMsg's call is inlined.
-    DC_ADDRESS(0x070a2c, 0x2a)
-    DC_LOC(1488, 2)
-    static bool InCombatArea(int x, int y)
-    {
-        return x >= 0 && x < 800 && y >= 0 && y < 556;
-    }
+    static bool InCombatArea(int x, int y);
 
-    // DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among
-    // DoCompAI's callees. Inlined.
-    DC_ADDRESS(0x027efc, 0x2c)
-    DC_LOC(1478, 2)
-    army* get_current_army() { return &Armies[currArmyGroup][currArmyIndex]; }
+    army* get_current_army();
 
-    DC_ADDRESS(0x1581b8, 0x2c)
-    DC_LOC(1483, 2)
-    const army* get_current_army() const
-    {
-        return &Armies[currArmyGroup][currArmyIndex];
-    }
+    const army* get_current_army() const;
 
-    // DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
-    // wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
-    DC_ADDRESS(0x027edc, 0x20)
-    DC_LOC(1473, 2)
-    long get_wall_strength(TWallTargetId target) const
-    {
-        return wallLevel[wallTargets[target].wall];
-    }
+    long get_wall_strength(TWallTargetId target) const;
     // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
     // The enum uses the same int-wide retail argument slot.
     void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
     void ShowSpellMessage(int bIsMonsterSpell, int spellId,
                           army* targetArmy);  // 0x5a8950
 
-    // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-    // Complete's three-argument leaf retains its wider creature-spell domain.
-    DC_ADDRESS(0x042a3c, 0x38)
-    DC_LOC(1466, 3)
     army* find_resurrection_target(SpellID spell, long group, long hex,
-                                   bool creature_spell)
-    {
-        if (spell == eSpellAnimateDead)
-            return find_animate_dead_target(group, hex);
-        return find_resurrection_target(group, hex, creature_spell);
-    }
+                                   bool creature_spell);
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
     // Dreamcast spells.cpp:5041 emits this inline helper separately;
@@ -1744,61 +1696,21 @@ public:
     // failure path at +0x2159.
     inline void ShowSpellCastFailure(army* targetArmy, int spellId);
 
-    // Dreamcast CodeView lines fix this inline band's definition order (1500, 1506, 1519, 1525, 1537, 1542).
-    DC_ADDRESS(0x063a44, 0xa)
-    DC_LOC(1500, 2)
-    static int GetHexIndex(int x, int y)
-    {
-        return y * COMBAT_GRID_ROW_STRIDE + x;
-    }
+    static int GetHexIndex(int x, int y);
 
-    DC_ADDRESS(0x063a50, 0xa)
-    DC_LOC(1506, 2)
-    bool RowIsOdd(int y) const
-    {
-        return (y & 1) != 0;
-    }
+    bool RowIsOdd(int y) const;
 
-    DC_ADDRESS(0x063a5c, 0x2c)
-    DC_LOC(1537, 2)
-    hexcell& GetCell(int x, int y)
-    {
-        return cell[GetHexIndex(x, y)];
-    }
+    hexcell& GetCell(int x, int y);
 
-    // DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
-    // the accessor.
-    DC_ADDRESS(0x027fa0, 0x34)
-    DC_LOC(1542, 5)
-    TObstacle& GetObstacle(int index) { return Obstacles[index]; }
+    TObstacle& GetObstacle(int index);
 
-    // LF_MFUNCTION has no this type: this is a static header helper.
-    DC_ADDRESS(0x027f34, 0x18)
-    DC_LOC(1513, 2)
-    static int GridY(int index) { return index / COMBAT_GRID_ROW_STRIDE; }
+    static int GridY(int index);
 
-    DC_ADDRESS(0x027f4c, 0x18)
-    DC_LOC(1519, 2)
-    static int GridX(int index)
-    {
-        return index % COMBAT_GRID_ROW_STRIDE;
-    }
+    static int GridX(int index);
 
-    // DC header inline (cmbtmgr.h:1525); inlined in mark_teleport. The
-    // invisible edge columns are 0 and 16 of each 17-cell row.
-    DC_ADDRESS(0x027f64, 0x3c)
-    DC_LOC(1525, 7)
-    static bool InInvisibleColumn(int index)
-    {
-        if (!ValidHex(index))
-            return false;
-        int column = GridX(index);
-        return column == 0 || column == COMBAT_GRID_LAST_COLUMN;
-    }
+    static bool InInvisibleColumn(int index);
 
-    DC_ADDRESS(0x027f28, 0xc)
-    DC_LOC(1494, 2)
-    bool is_in_second_phase() const { return in_second_phase; }
+    bool is_in_second_phase() const;
     void mark_area_effect(SpellID spell, long hex, TSkillMastery mastery,
                           army_array& targets);
     void mark_area_effect(long target_hex, long radius,
@@ -1878,6 +1790,137 @@ private:
     bool process_move_then_attack(message& msg);
 };
 SIZE(combatManager::TWallTraits, 0x24);
+
+// DC header inline (cmbtmgr.h:1460). Inlined twice in place_shooter,
+// on the loop index and on the adjacent hex.
+DC_ADDRESS(0x027ec8, 0x12)
+DC_LOC(1460, 2)
+inline bool combatManager::ValidHex(int iHex)
+{
+    return iHex >= 0 && iHex < COMBAT_GRID_CELLS;
+}
+
+// DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
+// Complete's three-argument leaf retains its wider creature-spell domain.
+DC_ADDRESS(0x042a3c, 0x38)
+DC_LOC(1466, 3)
+inline army* combatManager::find_resurrection_target(SpellID spell, long group, long hex,
+                               bool creature_spell)
+{
+    if (spell == eSpellAnimateDead)
+        return find_animate_dead_target(group, hex);
+    return find_resurrection_target(group, hex, creature_spell);
+}
+
+// DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
+// wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
+DC_ADDRESS(0x027edc, 0x20)
+DC_LOC(1473, 2)
+inline long combatManager::get_wall_strength(TWallTargetId target) const
+{
+    return wallLevel[wallTargets[target].wall];
+}
+
+// DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among
+// DoCompAI's callees. Inlined.
+DC_ADDRESS(0x027efc, 0x2c)
+DC_LOC(1478, 2)
+inline army* combatManager::get_current_army()
+{
+    return &Armies[currArmyGroup][currArmyIndex];
+}
+
+DC_ADDRESS(0x1581b8, 0x2c)
+DC_LOC(1483, 2)
+inline const army* combatManager::get_current_army() const
+{
+    return &Armies[currArmyGroup][currArmyIndex];
+}
+
+// Dreamcast proves the single-expression
+// helper and its four ordered bounds. Complete widens the window to the
+// 800x556 combat area; ProcessCombatMsg's call is inlined.
+DC_ADDRESS(0x070a2c, 0x2a)
+DC_LOC(1488, 2)
+inline bool combatManager::InCombatArea(int x, int y)
+{
+    return x >= 0 && x < 800 && y >= 0 && y < 556;
+}
+
+DC_ADDRESS(0x027f28, 0xc)
+DC_LOC(1494, 2)
+inline bool combatManager::is_in_second_phase() const
+{
+    return in_second_phase;
+}
+
+// Dreamcast CodeView lines fix this inline band's definition order (1500, 1506, 1519, 1525, 1537, 1542).
+DC_ADDRESS(0x063a44, 0xa)
+DC_LOC(1500, 2)
+inline int combatManager::GetHexIndex(int x, int y)
+{
+    return y * COMBAT_GRID_ROW_STRIDE + x;
+}
+
+DC_ADDRESS(0x063a50, 0xa)
+DC_LOC(1506, 2)
+inline bool combatManager::RowIsOdd(int y) const
+{
+    return (y & 1) != 0;
+}
+
+// LF_MFUNCTION has no this type: this is a static header helper.
+DC_ADDRESS(0x027f34, 0x18)
+DC_LOC(1513, 2)
+inline int combatManager::GridY(int index)
+{
+    return index / COMBAT_GRID_ROW_STRIDE;
+}
+
+DC_ADDRESS(0x027f4c, 0x18)
+DC_LOC(1519, 2)
+inline int combatManager::GridX(int index)
+{
+    return index % COMBAT_GRID_ROW_STRIDE;
+}
+
+// DC header inline (cmbtmgr.h:1525); inlined in mark_teleport. The
+// invisible edge columns are 0 and 16 of each 17-cell row.
+DC_ADDRESS(0x027f64, 0x3c)
+DC_LOC(1525, 7)
+inline bool combatManager::InInvisibleColumn(int index)
+{
+    if (!ValidHex(index))
+        return false;
+    int column = GridX(index);
+    return column == 0 || column == COMBAT_GRID_LAST_COLUMN;
+}
+
+DC_ADDRESS(0x063a5c, 0x2c)
+DC_LOC(1537, 2)
+inline hexcell& combatManager::GetCell(int x, int y)
+{
+    return cell[GetHexIndex(x, y)];
+}
+
+// DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
+// the accessor.
+DC_ADDRESS(0x027fa0, 0x34)
+DC_LOC(1542, 5)
+inline combatManager::TObstacle& combatManager::GetObstacle(int index)
+{
+    return Obstacles[index];
+}
+
+DC_ADDRESS(0x04cc74, 0x18)
+DC_LOC(1555, 2)
+inline void combatManager::MarkCreatureEffect(int group, int index)
+{
+    if (Armies[group][index].armyType == eCreatureArrowTower)
+        markTowerForEffect(&Armies[group][index]);
+    else
+        bCreatureEffect[group][index] = 1;
+}
 
 // Retail .bss 0x6993d0.
 extern combatManager* gpCombatManager;

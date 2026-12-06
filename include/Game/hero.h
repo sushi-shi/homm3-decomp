@@ -59,28 +59,11 @@ public:
     type_obscuring_object();
     class mine* get_obscured_mine() const;
 
-    VA(0x0042ec70, 0x4f)  // exact body/callers x2
-    DC_ADDRESS(0x01fb2c, 0x60)
-    DC_LOC(157, 3)
-    type_point get_location() const
-    {
-        return type_point(mapX, mapY, mapZ);
-    }
+    type_point get_location() const;
 
-    // Dreamcast retains an out-of-line copy; inlined
-    // at every Windows caller.
-    DC_ADDRESS(0x0f4a9c, 0x1e)
-    DC_LOC(150, 5)
-    TAdventureObjectType get_obscured_object() const
-    {
-        if (valid)
-            return type;
-        return NOTHING;
-    }
+    TAdventureObjectType get_obscured_object() const;
 
-    DC_ADDRESS(0x0f4abc, 0x32)
-    DC_LOC(167, 3)
-    bool get_obscured_trigger() const { return valid && was_trigger; }
+    bool get_obscured_trigger() const;
     class town* get_obscured_town() const;
 
     DC_ADDRESS(0x01fb04, 0xc)
@@ -103,20 +86,10 @@ public:
     unsigned long get_obscured_extra_info() const { return extra_info; }
     void initialize();
 
-    // E:\\gamedcs\\Hero.h:145. The DC tiny helper is the validity byte;
-    // inlined in unblock_lith.
-    DC_ADDRESS(0x01fb1c, 0x10)
-    DC_LOC(145, 3)
-    bool is_on_map() const { return valid; }
+    bool is_on_map() const;
     bool load(void* infile);
 
-    // Dreamcast proves this Hero.h helper boundary; inlined in SetupHeroView.
-    DC_ADDRESS(0x0d58cc, 0x2a)
-    DC_LOC(162, 2)
-    bool obscures_town() const
-    {
-        return valid && was_trigger && type == TOWN;
-    }
+    bool obscures_town() const;
     void restore_cell();
     bool save(void* outfile);
 
@@ -127,6 +100,49 @@ private:
     unsigned long extra_info;  // +0x14
 };
 SIZE(type_obscuring_object, 0x18);
+
+// E:\\gamedcs\\Hero.h:145. The DC tiny helper is the validity byte;
+// inlined in unblock_lith.
+DC_ADDRESS(0x01fb1c, 0x10)
+DC_LOC(145, 3)
+inline bool type_obscuring_object::is_on_map() const
+{
+    return valid;
+}
+
+// Dreamcast retains an out-of-line copy; inlined
+// at every Windows caller.
+DC_ADDRESS(0x0f4a9c, 0x1e)
+DC_LOC(150, 5)
+inline TAdventureObjectType type_obscuring_object::get_obscured_object() const
+{
+    if (valid)
+        return type;
+    return NOTHING;
+}
+
+VA(0x0042ec70, 0x4f)  // exact body/callers x2
+DC_ADDRESS(0x01fb2c, 0x60)
+DC_LOC(157, 3)
+inline type_point type_obscuring_object::get_location() const
+{
+    return type_point(mapX, mapY, mapZ);
+}
+
+// Dreamcast proves this Hero.h helper boundary; inlined in SetupHeroView.
+DC_ADDRESS(0x0d58cc, 0x2a)
+DC_LOC(162, 2)
+inline bool type_obscuring_object::obscures_town() const
+{
+    return valid && was_trigger && type == TOWN;
+}
+
+DC_ADDRESS(0x0f4abc, 0x32)
+DC_LOC(167, 3)
+inline bool type_obscuring_object::get_obscured_trigger() const
+{
+    return valid && was_trigger;
+}
 
 #pragma pack(pop)
 
@@ -909,23 +925,9 @@ public:
     TAdventureObjectType getSpecialTerrainObjectType();
     long get_combat_speed_bonus() const;
 
-    DC_ADDRESS(0x01fd0c, 0x24)
-    DC_LOC(682, 3)
-    void obscure_cell()
-    {
-        type_obscuring_object::obscure_cell(HERO, id);
-    }
+    void obscure_cell();
 
-    // Header inline at E:\gamedcs\Hero.h:634; Dreamcast calls it from both
-    // hero-screen functions and the combat sub-window update, and Complete
-    // inlines those sites.
-    DC_ADDRESS(0x0669fc, 0x3c)
-    DC_LOC(634, 2)
-    int GetMaxMana() const
-    {
-        return static_cast<int>(
-            GetPrimarySkill(3) * 10 * GetIntelligenceFactor());
-    }
+    int GetMaxMana() const;
     // Original ViewStat is the ordinary hero.cpp:1709 body at 0x4d9990.
     void ViewStat(int whichStat, int isQuickView);
     int GiveSS(int iWhichSS, int iNumLevelsToGive);
@@ -936,78 +938,22 @@ public:
     int CreatureTypeCount(int creatureType);
     int GetNthSS(int iWhich);
 
-    // Dreamcast emits this header helper from
-    // overview.obj; ProcessIconSelect inlines it and keeps the
-    // get_obscured_town call.
-    DC_ADDRESS(0x10a1f8, 0x18)
-    DC_LOC(664, 2)
-    inline town* GetOccupiedTown()
-    {
-        return get_obscured_town();
-    }
+    inline town* GetOccupiedTown();
     float GetSurrenderCostFactor() const;
     float GetOffenseFactor() const;
     float GetDefenseFactor() const;
     float GetIntelligenceFactor() const;
     float GetFirstAidFactor() const;
 
-    // `?AdjustPrimarySkill@hero@@QAAXHH@Z`, a Hero.h inline the Dreamcast
-    // build calls out of line. The DC line table for
-    // advManager::DoEventLibrary (source lines 2120..2123) shows FOUR separate
-    // statements resolving to this decoration: the Library of
-    // Enlightenment's four +2 awards are four calls in the source, not four
-    // `stats[i] += 2` expressions. No clamp - the byte read-modify-write is
-    // all there is.
-    DC_ADDRESS(0x063a30, 0x12)
-    DC_LOC(695, 4)
-    void AdjustPrimarySkill(int skill, int amount) { stats[skill] += amount; }
+    void AdjustPrimarySkill(int skill, int amount);
 
-    // The floor is an if/return pair (DC hero.h:677 opens it). VC6 emits
-    // the same setge for the ternary, but only the branch form lets an
-    // inlined loop caller (TBottomViewHero, TQuickHeroWindow) replace the
-    // `skill >= 2` test with its own induction cursor.
-    VA(0x005bde40, 0x31)  // exact body + sole caller above
-    DC_ADDRESS(0x02c668, 0x28)
-    DC_LOC(669, 9)
-    int GetPrimarySkill(int skill) const
-    {
-        if (stats[skill] > 99)
-            return 99;
-        if (stats[skill] > 0)
-            return stats[skill];
-        if (skill >= 2)
-            return 1;
-        return 0;
-    }
+    int GetPrimarySkill(int skill) const;
 
-    // DC-attested header inline (E:\gamedcs\hero.h:687, params `skill` and
-    // `amount` both T_INT4). combatManager::DoVictory hands it three
-    // combatManager ints; the int parameter is why each is loaded as a dword
-    // before the byte store.
-    DC_ADDRESS(0x070a1c, 0x10)
-    DC_LOC(687, 5)
-    void SetPrimarySkill(int skill, int amount) { stats[skill] = amount; }
+    void SetPrimarySkill(int skill, int amount);
 
-    // Hero.h source helpers called by Dreamcast and inlined in Complete's
-    // AI_AttemptMove and cursor movement family. check_terrain is honored by
-    // the Hero.h:645/654 can_land call.
-    DC_ADDRESS(0x01fbdc, 0x98)
-    DC_LOC(641, 6)
-    bool IsFlying(bool check_terrain) const
-    {
-        return !(flags & HERO_FLAG_IN_BOAT)
-            && (flightLevel != eMasteryInvalid || IsWieldingArtifact(eArtifactAngelWings))
-            && (!check_terrain || !can_land());
-    }
+    bool IsFlying(bool check_terrain) const;
 
-    DC_ADDRESS(0x01fc74, 0x98)
-    DC_LOC(650, 6)
-    bool CanWalkOnWater(bool check_terrain) const
-    {
-        return !(flags & HERO_FLAG_IN_BOAT)
-            && (waterWalkLevel != eMasteryInvalid || IsWieldingArtifact(eArtifactBootsOfLevitation))
-            && (!check_terrain || !can_land());
-    }
+    bool CanWalkOnWater(bool check_terrain) const;
 
     // Dreamcast declares IsDisguised here and never calls it; no native image has a
     // body.
@@ -1018,199 +964,64 @@ public:
     // call them.
     long modify_spell_damage(SpellID spell, int damage, const class army* target_army) const;
 
-    // SetHeroContext preserves this header-inline
-    // helper in source; inlined in SetHeroContext and move_hero.
-    DC_ADDRESS(0x01fd30, 0x60)
-    DC_LOC(986, 3)
-    type_point get_target() const
-    {
-        return type_point(targetX, targetY, targetZ);
-    }
+    type_point get_target() const;
 
-    // DC-attested inline accessor (ai_combat.h roster); inlined in
-    // AI_value_of_combat.
-    DC_ADDRESS(0x02c690, 0x8)
-    DC_LOC(960, 2)
-    float get_aggression() const { return aggression; }
+    float get_aggression() const;
 
     // Dreamcast declares set_aggression here and never calls it; no native image has a
     // body.
     void set_aggression();
 
-    // LF_MFUNCTION returns const type_artifact&, with TArtifactSlot as the
-    // equipped-slot domain. UI-decoded indices convert to that domain at use.
-    DC_ADDRESS(0x027e8c, 0x10)
-    DC_LOC(965, 2)
-    const type_artifact& get_artifact(TArtifactSlot slot) const
-    {
-        return equipped[slot];
-    }
+    const type_artifact& get_artifact(TArtifactSlot slot) const;
 
-    DC_ADDRESS(0x027e9c, 0x10)
-    DC_LOC(970, 2)
-    const type_artifact& get_backpack(long slot) const
-    {
-        return backpack[slot];
-    }
+    const type_artifact& get_backpack(long slot) const;
     TSkillMastery get_spell_level(SpellID spell, int magicTerrain) const;
 
-    DC_ADDRESS(0x02308c, 0x30)
-    DC_LOC(718, 2)
-    TSkillMastery get_spell_level(SpellID spell) const
-    {
-        return get_spell_level(spell, get_special_terrain());
-    }
+    TSkillMastery get_spell_level(SpellID spell) const;
 
-    // DC hero.h:991 and the class signature record the const
-    // long-returning duration accessor used by AI reward valuation.
-    DC_ADDRESS(0x037dc4, 0x8)
-    DC_LOC(991, 2)
-    long get_value_of_duration() const { return value_of_duration; }
+    long get_value_of_duration() const;
 
-    DC_ADDRESS(0x037dcc, 0x8)
-    DC_LOC(996, 2)
-    long get_value_of_knowledge() const
-    {
-        return value_of_knowledge;
-    }
+    long get_value_of_knowledge() const;
 
-    // Dreamcast hero.h:1001/1006; both one-field accessors are inlined in
-    // get_skill_value.
-    DC_ADDRESS(0x037dd4, 0x8)
-    DC_LOC(1001, 2)
-    long get_value_of_power() const
-    {
-        return value_of_power;
-    }
+    long get_value_of_power() const;
 
-    // DC hero.h:1006/1011; each is one cached-value load, inlined in the
-    // philai callers.
-    DC_ADDRESS(0x114b88, 0x8)
-    DC_LOC(1006, 2)
-    long get_value_of_spring() const { return value_of_spring; }
+    long get_value_of_spring() const;
 
-    DC_ADDRESS(0x114b90, 0x8)
-    DC_LOC(1011, 2)
-    long get_value_of_well() const { return value_of_well; }
+    long get_value_of_well() const;
 
-    // DC hero.h:1016: a source-visible header inline.
-    DC_ADDRESS(0x037ddc, 0x10)
-    DC_LOC(1016, 2)
-    bool is_in_spellbook(SpellID spell) const
-    {
-        return in_spellbook[spell];
-    }
+    bool is_in_spellbook(SpellID spell) const;
 
-    // Dreamcast keeps these five source-visible setter boundaries; inlined in
-    // AI_set_hero_bonuses.
-    DC_ADDRESS(0x114b98, 0x8)
-    DC_LOC(1021, 2)
-    void set_value_of_duration(long arg)
-    {
-        value_of_duration = arg;
-    }
+    void set_value_of_duration(long arg);
 
-    DC_ADDRESS(0x114ba0, 0x8)
-    DC_LOC(1026, 2)
-    void set_value_of_knowledge(long arg)
-    {
-        value_of_knowledge = arg;
-    }
+    void set_value_of_knowledge(long arg);
 
-    DC_ADDRESS(0x114ba8, 0x8)
-    DC_LOC(1031, 2)
-    void set_value_of_power(long arg)
-    {
-        value_of_power = arg;
-    }
+    void set_value_of_power(long arg);
 
-    DC_ADDRESS(0x114bb0, 0x8)
-    DC_LOC(1036, 2)
-    void set_value_of_spring(long arg)
-    {
-        value_of_spring = arg;
-    }
+    void set_value_of_spring(long arg);
 
-    DC_ADDRESS(0x114bb8, 0x8)
-    DC_LOC(1041, 2)
-    void set_value_of_well(long arg)
-    {
-        value_of_well = arg;
-    }
+    void set_value_of_well(long arg);
     TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask,
                                       int magicTerrain) const;
 
-    // Complete's two-argument member accepts the terrain id so the four
-    // expansion magic terrains remain distinct from Magic Plains.
-    DC_ADDRESS(0x0d5914, 0x30)
-    DC_LOC(712, 2)
-    TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask) const
-    {
-        return GetSpellSchoolLevel(school_mask, get_special_terrain());
-    }
+    TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask) const;
     TSpellSchool GetHighestSchool(TSpellSchool school_mask) const;
 
-    // DC-attested inline helper; inlined in SetShrineHelpText.
-    DC_ADDRESS(0x01fd90, 0x1a)
-    DC_LOC(1046, 3)
-    bool SpellIsAvailable(int spell) const
-    {
-        return available_spells[spell];
-    }
+    bool SpellIsAvailable(int spell) const;
     int GetManaCost(int iWhichSpell, const class armyGroup* enemy,
                     int magicTerrain) const;
 
-    DC_ADDRESS(0x023058, 0x34)
-    DC_LOC(707, 2)
-    int GetManaCost(int iWhichSpell) const
-    {
-        return GetManaCost(
-            iWhichSpell, NULL,
-            get_special_terrain());
-    }
+    int GetManaCost(int iWhichSpell) const;
     float get_combat_value_modifier() const;
 
-    // The header helper used by GetManaCost's own-stack discount
-    // (armyGroup::IsMember).
-    DC_ADDRESS(0x0d58f8, 0x1c)
-    DC_LOC(702, 2)
-    bool HasArmy(TCreatureType type) const
-    {
-        return heroArmy.IsMember(type);
-    }
+    bool HasArmy(TCreatureType type) const;
 
-    // Dreamcast keeps this const header wrapper as a
-    // separate public; Complete inlines it at each use.
-    DC_ADDRESS(0x002e60, 0x1c)
-    DC_LOC(976, 2)
-    int GetExperienceIncrement() const
-    {
-        return GetExperienceIncrement(Level);
-    }
+    int GetExperienceIncrement() const;
 
-    // Dreamcast records this exact typed boundary;
-    // the byte-backed skillLevel array is widened by the inline return.
-    DC_ADDRESS(0x037db4, 0x10)
-    DC_LOC(981, 2)
-    TSkillMastery get_secondary_skill(TSecondarySkill skill) const
-    {
-        // skillLevel is the packed byte-backed persistence array.  The
-        // original typed facade necessarily widens that stored ordinal back
-        // into its CodeView-proven enum domain at this boundary.
-        return TSkillMastery(SSLevel[skill]);
-    }
+    TSkillMastery get_secondary_skill(TSecondarySkill skill) const;
     float GetNecromancyFactor(bool apply_limit) const;
     int GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const;
 
-    // Dreamcast retains this header helper as a
-    // standalone inline body; Complete stores the resolved sex on the live
-    // hero and inlines this test at its spells.cpp caller.
-    DC_ADDRESS(0x1581a0, 0x18)
-    DC_LOC(724, 2)
-    bool IsMale() const
-    {
-        return m_sex == 0;
-    }
+    bool IsMale() const;
     TCreatureType getNecromancyCreature();
     const char* getBiography();
     bool hasCombinationArtifactComponents(int combination);
@@ -1241,6 +1052,291 @@ public:
 //     0x4af26c, each immediately followed by `call hero::hero`.
 // 0x548 is army, not hero: it has ZERO `operator new` sites image-wide.
 SIZE(hero, 0x492);
+
+// Header inline at E:\gamedcs\Hero.h:634; Dreamcast calls it from both
+// hero-screen functions and the combat sub-window update, and Complete
+// inlines those sites.
+DC_ADDRESS(0x0669fc, 0x3c)
+DC_LOC(634, 2)
+inline int hero::GetMaxMana() const
+{
+    return static_cast<int>(
+        GetPrimarySkill(3) * 10 * GetIntelligenceFactor());
+}
+
+// Hero.h source helpers called by Dreamcast and inlined in Complete's
+// AI_AttemptMove and cursor movement family. check_terrain is honored by
+// the Hero.h:645/654 can_land call.
+DC_ADDRESS(0x01fbdc, 0x98)
+DC_LOC(641, 6)
+inline bool hero::IsFlying(bool check_terrain) const
+{
+    return !(flags & HERO_FLAG_IN_BOAT)
+        && (flightLevel != eMasteryInvalid || IsWieldingArtifact(eArtifactAngelWings))
+        && (!check_terrain || !can_land());
+}
+
+DC_ADDRESS(0x01fc74, 0x98)
+DC_LOC(650, 6)
+inline bool hero::CanWalkOnWater(bool check_terrain) const
+{
+    return !(flags & HERO_FLAG_IN_BOAT)
+        && (waterWalkLevel != eMasteryInvalid || IsWieldingArtifact(eArtifactBootsOfLevitation))
+        && (!check_terrain || !can_land());
+}
+
+// Dreamcast emits this header helper from
+// overview.obj; ProcessIconSelect inlines it and keeps the
+// get_obscured_town call.
+DC_ADDRESS(0x10a1f8, 0x18)
+DC_LOC(664, 2)
+inline town* hero::GetOccupiedTown()
+{
+    return get_obscured_town();
+}
+
+// The floor is an if/return pair (DC hero.h:677 opens it). VC6 emits
+// the same setge for the ternary, but only the branch form lets an
+// inlined loop caller (TBottomViewHero, TQuickHeroWindow) replace the
+// `skill >= 2` test with its own induction cursor.
+VA(0x005bde40, 0x31)  // exact body + sole caller above
+DC_ADDRESS(0x02c668, 0x28)
+DC_LOC(669, 9)
+inline int hero::GetPrimarySkill(int skill) const
+{
+    if (stats[skill] > 99)
+        return 99;
+    if (stats[skill] > 0)
+        return stats[skill];
+    if (skill >= 2)
+        return 1;
+    return 0;
+}
+
+DC_ADDRESS(0x01fd0c, 0x24)
+DC_LOC(682, 3)
+inline void hero::obscure_cell()
+{
+    type_obscuring_object::obscure_cell(HERO, id);
+}
+
+// DC-attested header inline (E:\gamedcs\hero.h:687, params `skill` and
+// `amount` both T_INT4). combatManager::DoVictory hands it three
+// combatManager ints; the int parameter is why each is loaded as a dword
+// before the byte store.
+DC_ADDRESS(0x070a1c, 0x10)
+DC_LOC(687, 5)
+inline void hero::SetPrimarySkill(int skill, int amount)
+{
+    stats[skill] = amount;
+}
+
+// `?AdjustPrimarySkill@hero@@QAAXHH@Z`, a Hero.h inline the Dreamcast
+// build calls out of line. The DC line table for
+// advManager::DoEventLibrary (source lines 2120..2123) shows FOUR separate
+// statements resolving to this decoration: the Library of
+// Enlightenment's four +2 awards are four calls in the source, not four
+// `stats[i] += 2` expressions. No clamp - the byte read-modify-write is
+// all there is.
+DC_ADDRESS(0x063a30, 0x12)
+DC_LOC(695, 4)
+inline void hero::AdjustPrimarySkill(int skill, int amount)
+{
+    stats[skill] += amount;
+}
+
+// The header helper used by GetManaCost's own-stack discount
+// (armyGroup::IsMember).
+DC_ADDRESS(0x0d58f8, 0x1c)
+DC_LOC(702, 2)
+inline bool hero::HasArmy(TCreatureType type) const
+{
+    return heroArmy.IsMember(type);
+}
+
+DC_ADDRESS(0x023058, 0x34)
+DC_LOC(707, 2)
+inline int hero::GetManaCost(int iWhichSpell) const
+{
+    return GetManaCost(
+        iWhichSpell, NULL,
+        get_special_terrain());
+}
+
+// Complete's two-argument member accepts the terrain id so the four
+// expansion magic terrains remain distinct from Magic Plains.
+DC_ADDRESS(0x0d5914, 0x30)
+DC_LOC(712, 2)
+inline TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask) const
+{
+    return GetSpellSchoolLevel(school_mask, get_special_terrain());
+}
+
+DC_ADDRESS(0x02308c, 0x30)
+DC_LOC(718, 2)
+inline TSkillMastery hero::get_spell_level(SpellID spell) const
+{
+    return get_spell_level(spell, get_special_terrain());
+}
+
+// Dreamcast retains this header helper as a
+// standalone inline body; Complete stores the resolved sex on the live
+// hero and inlines this test at its spells.cpp caller.
+DC_ADDRESS(0x1581a0, 0x18)
+DC_LOC(724, 2)
+inline bool hero::IsMale() const
+{
+    return m_sex == 0;
+}
+
+// DC-attested inline accessor (ai_combat.h roster); inlined in
+// AI_value_of_combat.
+DC_ADDRESS(0x02c690, 0x8)
+DC_LOC(960, 2)
+inline float hero::get_aggression() const
+{
+    return aggression;
+}
+
+// LF_MFUNCTION returns const type_artifact&, with TArtifactSlot as the
+// equipped-slot domain. UI-decoded indices convert to that domain at use.
+DC_ADDRESS(0x027e8c, 0x10)
+DC_LOC(965, 2)
+inline const type_artifact& hero::get_artifact(TArtifactSlot slot) const
+{
+    return equipped[slot];
+}
+
+DC_ADDRESS(0x027e9c, 0x10)
+DC_LOC(970, 2)
+inline const type_artifact& hero::get_backpack(long slot) const
+{
+    return backpack[slot];
+}
+
+// Dreamcast keeps this const header wrapper as a
+// separate public; Complete inlines it at each use.
+DC_ADDRESS(0x002e60, 0x1c)
+DC_LOC(976, 2)
+inline int hero::GetExperienceIncrement() const
+{
+    return GetExperienceIncrement(Level);
+}
+
+// Dreamcast records this exact typed boundary;
+// the byte-backed skillLevel array is widened by the inline return.
+DC_ADDRESS(0x037db4, 0x10)
+DC_LOC(981, 2)
+inline TSkillMastery hero::get_secondary_skill(TSecondarySkill skill) const
+{
+    // skillLevel is the packed byte-backed persistence array.  The
+    // original typed facade necessarily widens that stored ordinal back
+    // into its CodeView-proven enum domain at this boundary.
+    return TSkillMastery(SSLevel[skill]);
+}
+
+// SetHeroContext preserves this header-inline
+// helper in source; inlined in SetHeroContext and move_hero.
+DC_ADDRESS(0x01fd30, 0x60)
+DC_LOC(986, 3)
+inline type_point hero::get_target() const
+{
+    return type_point(targetX, targetY, targetZ);
+}
+
+// DC hero.h:991 and the class signature record the const
+// long-returning duration accessor used by AI reward valuation.
+DC_ADDRESS(0x037dc4, 0x8)
+DC_LOC(991, 2)
+inline long hero::get_value_of_duration() const
+{
+    return value_of_duration;
+}
+
+DC_ADDRESS(0x037dcc, 0x8)
+DC_LOC(996, 2)
+inline long hero::get_value_of_knowledge() const
+{
+    return value_of_knowledge;
+}
+
+// Dreamcast hero.h:1001/1006; both one-field accessors are inlined in
+// get_skill_value.
+DC_ADDRESS(0x037dd4, 0x8)
+DC_LOC(1001, 2)
+inline long hero::get_value_of_power() const
+{
+    return value_of_power;
+}
+
+// DC hero.h:1006/1011; each is one cached-value load, inlined in the
+// philai callers.
+DC_ADDRESS(0x114b88, 0x8)
+DC_LOC(1006, 2)
+inline long hero::get_value_of_spring() const
+{
+    return value_of_spring;
+}
+
+DC_ADDRESS(0x114b90, 0x8)
+DC_LOC(1011, 2)
+inline long hero::get_value_of_well() const
+{
+    return value_of_well;
+}
+
+// DC hero.h:1016: a source-visible header inline.
+DC_ADDRESS(0x037ddc, 0x10)
+DC_LOC(1016, 2)
+inline bool hero::is_in_spellbook(SpellID spell) const
+{
+    return in_spellbook[spell];
+}
+
+// Dreamcast keeps these five source-visible setter boundaries; inlined in
+// AI_set_hero_bonuses.
+DC_ADDRESS(0x114b98, 0x8)
+DC_LOC(1021, 2)
+inline void hero::set_value_of_duration(long arg)
+{
+    value_of_duration = arg;
+}
+
+DC_ADDRESS(0x114ba0, 0x8)
+DC_LOC(1026, 2)
+inline void hero::set_value_of_knowledge(long arg)
+{
+    value_of_knowledge = arg;
+}
+
+DC_ADDRESS(0x114ba8, 0x8)
+DC_LOC(1031, 2)
+inline void hero::set_value_of_power(long arg)
+{
+    value_of_power = arg;
+}
+
+DC_ADDRESS(0x114bb0, 0x8)
+DC_LOC(1036, 2)
+inline void hero::set_value_of_spring(long arg)
+{
+    value_of_spring = arg;
+}
+
+DC_ADDRESS(0x114bb8, 0x8)
+DC_LOC(1041, 2)
+inline void hero::set_value_of_well(long arg)
+{
+    value_of_well = arg;
+}
+
+// DC-attested inline helper; inlined in SetShrineHelpText.
+DC_ADDRESS(0x01fd90, 0x1a)
+DC_LOC(1046, 3)
+inline bool hero::SpellIsAvailable(int spell) const
+{
+    return available_spells[spell];
+}
 
 #pragma pack(pop)
 

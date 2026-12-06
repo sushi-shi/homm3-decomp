@@ -158,72 +158,16 @@ public:
     virtual void Dim() const;  // slot 8
     virtual void enable(bool arg);  // slot 9
 
-    // Inlined in the bottom-view updates.
-    DC_ADDRESS(0x056e20, 0x1c)
-    DC_LOC(271, 3)
-    void force_update() { send_message(WIDGET_SET_STATUS, WIDGET_UPDATE); }
-
-    // Dreamcast header inlines used by mode-switch paths.
-    DC_ADDRESS(0x05abf4, 0x24)
-    DC_LOC(251, 4)
-    void hide()
-    {
-        send_message(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
-    }
-
-    DC_ADDRESS(0x05ac18, 0x24)
-    DC_LOC(257, 4)
-    void show()
-    {
-        send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
-    }
-
-    // Dreamcast Widget.h:231; inlined in every caller.
-    DC_ADDRESS(0x06a3e8, 0x4)
-    DC_LOC(231, 2)  // DC stub
-    const char* get_help_text() const { return RollOver; }
-
-    // Dreamcast Widget.h:236 header inline; inlined in CampaignBriefHandler.
-    DC_ADDRESS(0x05abe4, 0x10)
-    DC_LOC(236, 3)
-    const char* get_rclick_text() const
-    {
-        return RightClick ? RightClick : RollOver;
-    }
+    void force_update();
+    void hide();
+    void show();
+    const char* get_help_text() const;
+    const char* get_rclick_text() const;
     void set_help_text(const char* text, const char* rclick, bool copyText);
-
-    VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
-    DC_ADDRESS(0x056df8, 0x28)
-    DC_LOC(263, 6)
-    void set_visible(bool arg)
-    {
-        if (arg)
-            send_message(WIDGET_SET_STATUS, WIDGET_DRAWN);
-        else
-            send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
-    }
-
-    // DC's inline is the WIDGET_ASLEEP status-bit send_message, Complete's
-    // is the nest counter below. Header-inline in both builds; inlined in
-    // heroWindow's slot-8 body.
-    DC_ADDRESS(0x002dec, 0x24)
-    DC_LOC(244, 4)
-    void sleep(bool go_to_sleep)
-    {
-        if (go_to_sleep) {
-            if (m_sleepCount++ == 0)
-                onSleepChange(1);
-        } else {
-            if (--m_sleepCount == 0)
-                onSleepChange(0);
-        }
-    }
+    void set_visible(bool arg);
+    void sleep(bool go_to_sleep);
     int send_message(widget::ECommands command, int extra);
-
-    // DC Widget.h:225-226: static hover reset.
-    DC_ADDRESS(0x12859c, 0xc)
-    DC_LOC(225, 2)
-    static void clear_hover_widget() { last_hover_widget = NULL; }
+    static void clear_hover_widget();
 
     VA(0x00404df0, 0x1)
     DC_ADDRESS(0x054d1c, 0x4)
@@ -268,5 +212,79 @@ public:
     virtual void onSleepChange(int on);  // slot 12
 };
 SIZE(widget, 48);
+
+// DC Widget.h:225-226: static hover reset.
+DC_ADDRESS(0x12859c, 0xc)
+DC_LOC(225, 2)
+inline void widget::clear_hover_widget()
+{
+    last_hover_widget = NULL;
+}
+
+// Dreamcast Widget.h:231; inlined in every caller.
+DC_ADDRESS(0x06a3e8, 0x4)
+DC_LOC(231, 2)  // DC stub
+inline const char* widget::get_help_text() const
+{
+    return RollOver;
+}
+
+// Dreamcast Widget.h:236 header inline; inlined in CampaignBriefHandler.
+DC_ADDRESS(0x05abe4, 0x10)
+DC_LOC(236, 3)
+inline const char* widget::get_rclick_text() const
+{
+    return RightClick ? RightClick : RollOver;
+}
+
+// DC's inline is the WIDGET_ASLEEP status-bit send_message, Complete's
+// is the nest counter below. Header-inline in both builds; inlined in
+// heroWindow's slot-8 body.
+DC_ADDRESS(0x002dec, 0x24)
+DC_LOC(244, 4)
+inline void widget::sleep(bool go_to_sleep)
+{
+    if (go_to_sleep) {
+        if (m_sleepCount++ == 0)
+            onSleepChange(1);
+    } else {
+        if (--m_sleepCount == 0)
+            onSleepChange(0);
+    }
+}
+
+// Dreamcast header inlines used by mode-switch paths.
+DC_ADDRESS(0x05abf4, 0x24)
+DC_LOC(251, 4)
+inline void widget::hide()
+{
+    send_message(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
+}
+
+DC_ADDRESS(0x05ac18, 0x24)
+DC_LOC(257, 4)
+inline void widget::show()
+{
+    send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
+}
+
+VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
+DC_ADDRESS(0x056df8, 0x28)
+DC_LOC(263, 6)
+inline void widget::set_visible(bool arg)
+{
+    if (arg)
+        send_message(WIDGET_SET_STATUS, WIDGET_DRAWN);
+    else
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
+}
+
+// Inlined in the bottom-view updates.
+DC_ADDRESS(0x056e20, 0x1c)
+DC_LOC(271, 3)
+inline void widget::force_update()
+{
+    send_message(WIDGET_SET_STATUS, WIDGET_UPDATE);
+}
 
 #endif  /* HOMM3_WIDGET_H */
