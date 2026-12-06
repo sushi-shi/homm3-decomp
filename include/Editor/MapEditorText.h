@@ -1192,8 +1192,10 @@ extern const char* const& kPropertiesStr;
 extern const char* const& kPlaceObstaclesStr;
 }
 
-// editor.txt "Tools|Erase Menu"
-namespace SToolsBrushMenuText {
+// editor.txt "Tools|Erase Menu" (its second heading of that name): the
+// brushes and erasers of the Tools menu's obstacle mode. No symbol names the
+// group; SToolsObstaclesMenuText fits retail's .bss order.
+namespace SToolsObstaclesMenuText {
 enum { kNumStrings = 17 };
 extern const char* const& k1x1SolidBrushStr;
 extern const char* const& k2x2SolidBrushStr;

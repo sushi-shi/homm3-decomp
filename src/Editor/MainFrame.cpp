@@ -161,23 +161,23 @@ VA(0x00459d37, 0x202)
 void setToolsBrushMenuTexts(CMenu* pMenu)
 {
     unsigned int index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k1x1SolidBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k2x2SolidBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k4x4SolidBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::kSolidAreaBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k1x1FuzzyBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k2x2FuzzyBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k4x4FuzzyBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::kFuzzyAreaBrushStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k1x1SolidEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k2x2SolidEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k4x4SolidEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::kSolidAreaEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k1x1FuzzyEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k2x2FuzzyEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::k4x4FuzzyEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::kFuzzyAreaEraserStr);
-    setMenuItemText(pMenu, index, SToolsBrushMenuText::kPlaceObstaclesStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1SolidBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2SolidBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4SolidBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kSolidAreaBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1FuzzyBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2FuzzyBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4FuzzyBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kFuzzyAreaBrushStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1SolidEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2SolidEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4SolidEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kSolidAreaEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1FuzzyEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2FuzzyEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4FuzzyEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kFuzzyAreaEraserStr);
+    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kPlaceObstaclesStr);
 }
 
 VA(0x00459f39, 0x1c8)

@@ -1310,7 +1310,7 @@ DATA(0x005a1abc) const char* const& kPropertiesStr = akStringImp[10];
 DATA(0x005a1aa4) const char* const& kPlaceObstaclesStr = akStringImp[11];
 }
 
-namespace SToolsBrushMenuText {
+namespace SToolsObstaclesMenuText {
 namespace {
 DATA(0x005a0880) const char* akStringImp[kNumStrings];
 }
@@ -1542,7 +1542,7 @@ void SText::initialize()
     VA_COMPGEN(0x00468a48, 0x16, STATIC_DTOR, apBuffer)
     INITIALIZE_TEXT(SContextMenuText)
     VA_COMPGEN(0x00468a32, 0x16, STATIC_DTOR, apBuffer)
-    INITIALIZE_TEXT(SToolsBrushMenuText)
+    INITIALIZE_TEXT(SToolsObstaclesMenuText)
 }
 
 #undef INITIALIZE_TEXT
