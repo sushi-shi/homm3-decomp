@@ -1037,30 +1037,19 @@ TScenarioPrologue::TScenarioPrologue(int movie, int music, const string& text)
 }
 
 // Keeping the erase iterator calls together recovers the native string clear.
-// Remaining: byte arguments are widened into separate scratch registers here;
-// retail reuses EAX. Grouped declarations, chained reads and explicit widening
-// do not close it; the register model finds no source-nameable binding swap.
-// Retail: text in ECX, music widened into EAX and pushed, then movie widened
-// into EAX; here text ECX, music EDX, movie EAX (plain rotation), both loads
-// hoisted. Unchanged by `char` or `ubyte` locals with a signed cast, a text
-// reference, a music reference or pointer reads of both bytes; a widened int
-// local for music only moves the pair (98.81%); a named temporary (92.12%)
-// and declaring the string after the byte reads (88.18%) lower it. Widening
-// through a file-local inline helper cannot be judged: its two sites take
-// the budget that expands TReadFailure's constructor, so retail has no
-// further inline site here. compile-m (2026-12-03): two assemblies, this one
-// the best, so the residue is source. Our two widenings overlap in the IL
-// (the movie request finds EDX taken); retail loads movie after pushing music.
-// Byte locals declared first, one chained read and int locals (both or movie
-// only) do not reach it.
+// The two bytes are read through readValue and widened at once: each int
+// arrives as an inline's value, so retail pushes the music from EAX before
+// it loads the movie into EAX (98.78 -> 100). Byte locals read with >> give
+// plain rotation (music EDX, movie EAX, both loads hoisted) whether they
+// are char or signed char, grouped, chained or cast; readValue into byte
+// locals, or for one of the two only, is the same 98.78; the string
+// declared after the reads 88.18.
 VA(0x004085a0, 0x219)
 TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue)
 {
     string text;
-    signed char movie;
-    stream >> movie;
-    signed char music;
-    stream >> music;
+    int movie = readValue<signed char>(stream);
+    int music = readValue<signed char>(stream);
     stream >> text;
     prologue = TScenarioPrologue(movie, music, text);
     return stream;
