@@ -633,12 +633,12 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
 DC_ADDRESS(0x03d524, 0x48)
 MAC_ADDRESS(0x03e210, 0x1c)
 DC_LOC(744, 7)
-type_enchant_data::type_enchant_data(SpellID newSpell, TSkillMastery newMastery, long newPower, long newDuration)
+type_enchant_data::type_enchant_data(SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration)
 {
-    spell = newSpell;
-    mastery = newMastery;
-    power = newPower;
-    duration = newDuration;
+    spell = new_spell;
+    mastery = new_mastery;
+    power = new_power;
+    duration = new_duration;
     check_resistance = true;
 }
 
@@ -668,8 +668,8 @@ VA(0x00436980, 0x35)
 DC_ADDRESS(0x03d5b0, 0x2a)
 MAC_ADDRESS(0x03e2ac, 0x48)
 DC_LOC(768, 6)
-type_spell_choice::type_spell_choice(SpellID newSpell, TSkillMastery newMastery, long newPower, long newDuration)
-    : type_enchant_data(newSpell, newMastery, newPower, newDuration)
+type_spell_choice::type_spell_choice(SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration)
+    : type_enchant_data(new_spell, new_mastery, new_power, new_duration)
 {
     value = 0;
     target_hex = -1;
@@ -888,18 +888,18 @@ MAC_ADDRESS(0x03ebe8, 0x100)
 DC_LOC(1008, 21)
 long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage, TSkillMastery mastery, long hex) const
 {
-    long friendlyDamage = 0;
+    long friendly_damage = 0;
     long enemyDamage = 0;
     army_array targets;
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
     for (long i = targets.size(); i-- > 0; ) {
         army* target = targets[i];
         if (target->get_owning_side() == our_group)
-            friendlyDamage += get_damage_value(spell, base_damage, current_hero, target);
+            friendly_damage += get_damage_value(spell, base_damage, current_hero, target);
         else
             enemyDamage += get_damage_value(spell, base_damage, enemy_hero, target);
     }
-    return get_mass_damage_effect(enemyDamage, friendlyDamage);
+    return get_mass_damage_effect(enemyDamage, friendly_damage);
 }
 
 // The area-effect sweep, inlined into consider_spell. It tries every hex on
@@ -1026,13 +1026,13 @@ DC_LOC(1158, 19)
 long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     const army* enemy, long old_damage, long duration, double increase) const
 {
-    long newDamage = static_cast<long>(old_damage * increase);
+    long new_damage = static_cast<long>(old_damage * increase);
     long enemyHits = enemy->get_total_hit_points(false);
-    if (newDamage > enemyHits) {
-        newDamage = enemyHits;
+    if (new_damage > enemyHits) {
+        new_damage = enemyHits;
         increase = static_cast<double>(enemyHits) / old_damage;
     }
-    if (newDamage <= old_damage)
+    if (new_damage <= old_damage)
         return 0;
     double modifier = get_duration(duration, our_army->Is(creatureDone));
     double total = static_cast<double>(our_army->get_total_combat_value(
@@ -1812,15 +1812,15 @@ VA(0x00439a80, 0x135)
 DC_ADDRESS(0x040248, 0xfe)
 MAC_ADDRESS(0x0420cc, 0x18c)
 DC_LOC(2136, 37)
-long type_AI_spellcaster::get_cancel_value(army& currentArmy, bool badSpellsOnly) const
+long type_AI_spellcaster::get_cancel_value(army& current_army, bool bad_spells_only) const
 {
     long total = 0;
     for (SpellID spell = eSpellFirstCombatSpell;
          spell < kNumSpellsAndCreatureEffects; spell = SpellID(spell + 1)) {
-        long duration = currentArmy.get_spell_time(spell);
+        long duration = current_army.get_spell_time(spell);
         if (duration == 0)
             continue;
-        if (badSpellsOnly) {
+        if (bad_spells_only) {
             if (akSpellTraits[spell].m_karma >= 0)
                 continue;
         } else {
@@ -1831,16 +1831,16 @@ long type_AI_spellcaster::get_cancel_value(army& currentArmy, bool badSpellsOnly
         if (valueOf == NULL)
             continue;
         type_enchant_data caster(spell,
-                                 currentArmy.get_spell_level(spell),
+                                 current_army.get_spell_level(spell),
                                  duration, duration);
         caster.check_resistance = false;
-        currentArmy.CancelIndividualSpell(spell);
-        long ours = currentArmy.get_owning_side() == our_group;
+        current_army.CancelIndividualSpell(spell);
+        long ours = current_army.get_owning_side() == our_group;
         long bad = akSpellTraits[spell].m_karma < 0;
         if (bad == ours)
-            total += (enemy_caster->*valueOf)(&currentArmy, caster);
+            total += (enemy_caster->*valueOf)(&current_army, caster);
         else
-            total -= (this->*valueOf)(&currentArmy, caster);
+            total -= (this->*valueOf)(&current_army, caster);
     }
     return total;
 }

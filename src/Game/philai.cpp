@@ -263,8 +263,8 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
     int difference[NUM_RESOURCES];
     long amount;
     long dwelling;
-    const int* upgradeCost;
-    const int* baseCost;
+    const int* upgrade_cost;
+    const int* base_cost;
 
     for (dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
         if (!current_town->HasBuilding(
@@ -281,15 +281,15 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
             // DC :232/:236 retains base_cost and upgrade_cost as pointers
             // into akCreatureTypeTraits.cost. Complete widens cost entries
             // from short to int; retail proves +0x20 in a 116-byte record.
-            baseCost = akCreatureTypeTraits[
+            base_cost = akCreatureTypeTraits[
                 current_hero->heroArmy.armies[slot]].cost;
-            upgradeCost = akCreatureTypeTraits[upgrade].cost;
+            upgrade_cost = akCreatureTypeTraits[upgrade].cost;
             amount = current_hero->heroArmy.numTroops[slot];
 
             int resource;
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 difference[resource] =
-                    (upgradeCost[resource] - baseCost[resource]) * amount;
+                    (upgrade_cost[resource] - base_cost[resource]) * amount;
                 if (difference[resource]
                         > gpCurPlayer->resources[resource])
                     break;
@@ -647,9 +647,9 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
                      bool& explore_mode)
 {
     HeroDestination destination;
-    type_point oldTarget = current_hero->get_target();
-    long rawValue;
-    type_point originalDestination;
+    type_point old_target = current_hero->get_target();
+    long raw_value;
+    type_point original_destination;
     int rv;
 
     long maximumDistance = 32000;
@@ -657,7 +657,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         current_hero->target_is_critical = false;
     destination.x = -1;
     destination.is_nearby = false;
-    rawValue = 0;
+    raw_value = 0;
 
     long maxDistance = 1000;
     if (current_hero->targetX >= 0) {
@@ -680,7 +680,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
 
     for (int attempt = 0; attempt < 5; ++attempt) {
         rv = AI_choose_destination(current_hero, maxDistance, destination,
-                                   rawValue, true, explore_mode);
+                                   raw_value, true, explore_mode);
         if (!((destination.x < 0
                || (rv < 0 && !destination.is_critical))
               && gpSearchArray->limit_was_reached()
@@ -699,9 +699,9 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         return;
     }
 
-    originalDestination = destination;
+    original_destination = destination;
     bool destinationWasUnvisited =
-        !(GetMapExtra(originalDestination)
+        !(GetMapExtra(original_destination)
           & giCurPlayerBit);
     int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
@@ -715,10 +715,10 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     }
 
     giShowComputerRoute = 1;
-    AI_AttemptMove(current_hero, destination, rawValue, explore_mode);
+    AI_AttemptMove(current_hero, destination, raw_value, explore_mode);
 
     if (destinationWasUnvisited && explore_mode
-        && (GetMapExtra(originalDestination)
+        && (GetMapExtra(original_destination)
             & giCurPlayerBit)) {
         AI_player[giCurPlayer].reset_magus_hut_value();
         explore_mode = false;
@@ -735,36 +735,36 @@ DC_ADDRESS(0x10eeb0, 0x220)
 DC_LOC(1156, 77)
 static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
 {
-    hero* currentHero;
-    short skillSum;
+    hero* current_hero;
+    short skill_sum;
     hero* selectedHero = NULL;
-    short lowestSum = 0;
+    short lowest_sum = 0;
     playerData* player = &gpGame->player[player_id];
     *is_last_hero = 1;
 
     for (short heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         short heroId = player->heroes[heroIndex];
-        currentHero = &gpGame->heroPool[heroId];
-        if (currentHero->currMobility > 0 && !currentHero->IsSleeping) {
+        current_hero = &gpGame->heroPool[heroId];
+        if (current_hero->currMobility > 0 && !current_hero->IsSleeping) {
             if (selectedHero)
                 *is_last_hero = 0;
-            skillSum = 0;
+            skill_sum = 0;
             for (short skill = 0; skill < kNumPrimarySkills; ++skill)
-                skillSum += currentHero->GetPrimarySkill(skill);
+                skill_sum += current_hero->GetPrimarySkill(skill);
             if (selectedHero) {
-                if (currentHero->patrolX != hero::kPatrolNone
+                if (current_hero->patrolX != hero::kPatrolNone
                     && selectedHero->patrolX == hero::kPatrolNone)
                     continue;
-                if (!(currentHero->patrolX == hero::kPatrolNone
+                if (!(current_hero->patrolX == hero::kPatrolNone
                       && selectedHero->patrolX != hero::kPatrolNone)
-                    && skillSum >= lowestSum)
+                    && skill_sum >= lowest_sum)
                     continue;
             }
             // DC assigns lowest_sum at 1190 before selected_hero at 1193;
             // Complete's retained selector and its DoAI expansion both
             // store selectedHero first.
-            selectedHero = currentHero;
-            lowestSum = skillSum;
+            selectedHero = current_hero;
+            lowest_sum = skill_sum;
         }
     }
 
@@ -780,14 +780,14 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
             short garrisonHeroId = currentTown->garrisonHero;
             if (garrisonHeroId < 0 || currentTown->occupyingHero >= 0)
                 continue;
-            currentHero = gpGame->GetHero(garrisonHeroId);
-            int creatureCount = currentHero->heroArmy.get_creature_total();
+            current_hero = gpGame->GetHero(garrisonHeroId);
+            int creatureCount = current_hero->heroArmy.get_creature_total();
             if (!creatureCount)
                 continue;
-            if (!currentHero->currMobility || currentHero->IsSleeping)
+            if (!current_hero->currMobility || current_hero->IsSleeping)
                 continue;
             currentTown->remove_garrison_hero();
-            selectedHero = currentHero;
+            selectedHero = current_hero;
             break;
         }
     }
@@ -801,13 +801,13 @@ MAC_ADDRESS(0x140b60, 0xcc)
 DC_LOC(1239, 17)
 static void move_all_heroes(long player_id, long* danger_zones)
 {
-    unsigned char isLastHero = 0;
-    bool exploreMode = true;
+    unsigned char is_last_hero = 0;
+    bool explore_mode = true;
     if (!gpGame->sSetup.difficulty || !gpCurPlayer->numTowns)
-        exploreMode = false;
+        explore_mode = false;
     hero* currentHero;
-    while ((currentHero = DetermineHeroToMove(player_id, &isLastHero)) != NULL) {
-        MoveHero(currentHero, danger_zones, isLastHero, exploreMode);
+    while ((currentHero = DetermineHeroToMove(player_id, &is_last_hero)) != NULL) {
+        MoveHero(currentHero, danger_zones, is_last_hero, explore_mode);
         if (gbGameOver)
             break;
     }
@@ -1207,19 +1207,19 @@ static long value_of_hero_event(const hero* current_hero,
                                        NewmapCell* cell, short x, short y,
                                        short z, short move_cost)
 {
-    hero* secondHero = gpGame->GetHero(cell->extraInfo);
-    if (secondHero->playerOwner != current_hero->playerOwner) {
-        if (gpGame->OnSameTeam(secondHero->playerOwner, current_hero->playerOwner))
+    hero* second_hero = gpGame->GetHero(cell->extraInfo);
+    if (second_hero->playerOwner != current_hero->playerOwner) {
+        if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
             return 0;
 
         short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
         long value = AI_value_of_combat(
-            current_hero, secondHero, secondHero->heroArmy, NULL, cell);
+            current_hero, second_hero, second_hero->heroArmy, NULL, cell);
         if (move_cost <= current_hero->currMobility)
             value = static_cast<long>(
                 static_cast<float>(value)
-                + static_cast<float>(secondHero->bounty + 10000)
-                    * type_AI_player::get_attack_bonus(secondHero->playerOwner));
+                + static_cast<float>(second_hero->bounty + 10000)
+                    * type_AI_player::get_attack_bonus(second_hero->playerOwner));
 
         if (townId < 0)
             return value;
@@ -1239,13 +1239,13 @@ static long value_of_hero_event(const hero* current_hero,
     type_AI_creature_swapper swapper;
     short currentSkill =
         current_hero->get_primary_skill_total();
-    short secondSkill = secondHero->get_primary_skill_total();
+    short secondSkill = second_hero->get_primary_skill_total();
     if (secondSkill < currentSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         long value = swapper.get_swap_value(
-            current_hero, &secondHero->heroArmy, secondHero,
+            current_hero, &second_hero->heroArmy, second_hero,
             hasAngelicAlliance) / 2;
         if (move_cost >= current_hero->maxMobility
             && swapper.get_army_increase()
@@ -1255,10 +1255,10 @@ static long value_of_hero_event(const hero* current_hero,
     }
     if (secondSkill > currentSkill) {
         unsigned char hasAngelicAlliance =
-            gpGame->player[secondHero->playerOwner].hasGivenArtifact(
+            gpGame->player[second_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         return swapper.get_swap_value(
-            secondHero, &current_hero->heroArmy, current_hero,
+            second_hero, &current_hero->heroArmy, current_hero,
             hasAngelicAlliance);
     }
     return 0;

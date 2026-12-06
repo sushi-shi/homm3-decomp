@@ -661,13 +661,13 @@ static long get_attack_value(const army* current_army, const army* enemy,
     long damage = AI_get_attack_damage(*current_army, currentHits, *enemy, false, 0);
     if (damage > enemy_hit_points)
         damage = enemy_hit_points;
-    double combatValue = enemy->get_unit_combat_value(data.lowest_attack,
+    double combat_value = enemy->get_unit_combat_value(data.lowest_attack,
                                                    data.lowest_defense, false, NULL);
     if (data.kills_only) {
         return ((enemy_hit_points % enemy->sMonInfo.hitPoints + damage)
-                / enemy->sMonInfo.hitPoints) * combatValue;
+                / enemy->sMonInfo.hitPoints) * combat_value;
     }
-    return damage * combatValue / enemy->sMonInfo.hitPoints;
+    return damage * combat_value / enemy->sMonInfo.hitPoints;
 }
 
 VA(0x0041f3b0, 0x1C2)
@@ -2312,21 +2312,21 @@ VA(0x00422b20, 0x278)
 DC_ADDRESS(0x027888, 0x28e)
 MAC_ADDRESS(0x025100, 0x2d4)  // anchor-caller(choose_shooter_action/choose_melee_action) + anchor-callee(SeedCombatPosition)
 DC_LOC(2608, 86)
-void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
-                                    bool meleeOnly,
+void combatManager::find_AI_targets(long our_group, const army* current_army,
+                                    bool melee_only,
                                     const type_AI_combat_parameters& data,
                                     searchArray* currentSearchArray)
 {
-    long enemyGroup = 1 - ourGroup;
+    long enemy_group = 1 - our_group;
     if (currentSearchArray == NULL)
         currentSearchArray = gpSearchArray;
 
     long i;
     long j;
-    army* ours = Armies[ourGroup];
+    army* ours = Armies[our_group];
     army* theirs;
     bool shooter;
-    for (i = 0; i < numArmies[ourGroup]; i++, ours++) {
+    for (i = 0; i < numArmies[our_group]; i++, ours++) {
         ours->clear_AI_values();
         if (ours->Is(creatureImmobilized))
             continue;
@@ -2343,26 +2343,26 @@ void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
             continue;
         if (ours->get_spell_time(eSpellBerserk))
             continue;
-        if (ours == currentArmy)
+        if (ours == current_army)
             continue;
 
         shooter = ours->can_shoot(NULL);
-        if (shooter && meleeOnly)
+        if (shooter && melee_only)
             continue;
         if (!shooter) {
-            if (meleeOnly)
+            if (melee_only)
                 currentSearchArray->SeedCombatPosition(
-                    ours, ourGroup, ours->GetSpeed(), InPlacementPhase, -1);
+                    ours, our_group, ours->GetSpeed(), InPlacementPhase, -1);
             else
                 currentSearchArray->SeedCombatPosition(
-                    ours, ourGroup, 0x7f, InPlacementPhase, -1);
+                    ours, our_group, 0x7f, InPlacementPhase, -1);
         }
 
-        theirs = Armies[enemyGroup];
-        for (j = 0; j < numArmies[enemyGroup]; j++, theirs++) {
+        theirs = Armies[enemy_group];
+        for (j = 0; j < numArmies[enemy_group]; j++, theirs++) {
             if (theirs->armyType == eCreatureArrowTower)
                 continue;
-            if (meleeOnly && theirs->expected_move_order >= ours->expected_move_order)
+            if (melee_only && theirs->expected_move_order >= ours->expected_move_order)
                 continue;
             if (!shooter && !cell[theirs->gridIndex].bValidMove)
                 continue;

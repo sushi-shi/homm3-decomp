@@ -1796,9 +1796,9 @@ MAC_ADDRESS(0x02f20c, 0x60)
 DC_LOC(1838, 6)
 void type_AI_player::purchase_buildings()
 {
-    bool prohibitedCreatures[kNumCreatureTypes];
-    fill_prohibited_array(&gpGame->player[team], prohibitedCreatures);
-    while (purchase_building(prohibitedCreatures)) {
+    bool prohibited_creatures[kNumCreatureTypes];
+    fill_prohibited_array(&gpGame->player[team], prohibited_creatures);
+    while (purchase_building(prohibited_creatures)) {
     }
 }
 
@@ -2709,8 +2709,8 @@ DC_LOC(2817, 124)
 static void split_armies(hero* current_hero, const hero* enemy_hero,
                         const armyGroup& enemy)
 {
-    armyGroup& currentArmy = current_hero->heroArmy;
-    int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - currentArmy.GetNumArmies();
+    armyGroup& current_army = current_hero->heroArmy;
+    int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - current_army.GetNumArmies();
     if (openSlots <= 0) {
         return;
     }
@@ -2745,10 +2745,10 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     // strongest enemy stack's value (five times it here) is cut to 16 bits.
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = currentArmy.armies[slot];
+        TCreatureType type = current_army.armies[slot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
-            openSlots -= split_army(currentArmy, slot, enemyMaxValue * 5,
+            openSlots -= split_army(current_army, slot, enemyMaxValue * 5,
                                      openSlots);
             if (openSlots == 0) {
                 return;
@@ -2760,17 +2760,17 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
         return;
     }
     long heroShooterValue = 0;
-    long walkerCount = 0;
+    long walker_count = 0;
     int m;
     for (m = 0; m < armyGroup::ARMY_GROUP_SLOT_COUNT; ++m) {
-        TCreatureType type = currentArmy.armies[m];
+        TCreatureType type = current_army.armies[m];
         if (type == eCreatureNone)
             continue;
         if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
-            heroShooterValue += currentArmy.numTroops[m]
+            heroShooterValue += current_army.numTroops[m]
                 * akCreatureTypeTraits[type].AI_value;
         else
-            ++walkerCount;
+            ++walker_count;
     }
 
     if (heroShooterValue >= enemyShooterValue) {
@@ -2779,19 +2779,19 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     int splitsNeeded = (enemyShooterCount
         - heroShooterValue * enemyShooterCount
             / enemyShooterValue
-        + 1) / 2 - walkerCount;
+        + 1) / 2 - walker_count;
     if (splitsNeeded <= 0) {
         return;
     }
     if (splitsNeeded < openSlots)
         openSlots = splitsNeeded;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = currentArmy.armies[slot];
+        TCreatureType type = current_army.armies[slot];
         if (type == eCreatureNone)
             continue;
         if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
             continue;
-        openSlots -= split_army(currentArmy, slot, enemyMaxValue,
+        openSlots -= split_army(current_army, slot, enemyMaxValue,
                                openSlots);
         if (openSlots == 0)
             return;
@@ -2974,11 +2974,11 @@ static void mark_strategic_map(
     tagRECT rect;
     searchArray currentSearchArray;
     HeroDestination point;
-    short topX;
-    unsigned char wasTrigger;
-    short topY;
+    short top_x;
+    unsigned char was_trigger;
+    short top_y;
     type_point pt;
-    long levelSize = MAP_WIDTH * MAP_HEIGHT;
+    long level_size = MAP_WIDTH * MAP_HEIGHT;
 
     for (short i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
@@ -2986,13 +2986,13 @@ static void mark_strategic_map(
         int type = cell->type;
         if (!(GetMapExtra(point)
               & giCurPlayerBit)) {
-            strategic_map[point.z * levelSize
+            strategic_map[point.z * level_size
                           + point.y * MAP_WIDTH + point.x]
                 += point.value;
             continue;
         }
 
-        wasTrigger = cell->is_trigger;
+        was_trigger = cell->is_trigger;
         if (akAdvObjectTypeTraits[type].m_blocksLanding)
             cell->is_trigger = 0;
 
@@ -3011,15 +3011,15 @@ static void mark_strategic_map(
         if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
             nearbyCost = 0;
         } else {
-            cell->is_trigger = wasTrigger;
-            topX = max(0, point.x - 1);
-            topY = max(0, point.y - 1);
+            cell->is_trigger = was_trigger;
+            top_x = max(0, point.x - 1);
+            top_y = max(0, point.y - 1);
             short stopX = min(MAP_WIDTH, point.x + 2);
             short stopY = min(MAP_HEIGHT, point.y + 2);
             pt.z = point.z;
             nearbyCost = 0;
-            for (pt.x = topX; pt.x < stopX; ++pt.x) {
-                for (pt.y = topY; pt.y < stopY; ++pt.y) {
+            for (pt.x = top_x; pt.x < stopX; ++pt.x) {
+                for (pt.y = top_y; pt.y < stopY; ++pt.y) {
                     pathCell* nearby = currentSearchArray.get_cell(pt, false);
                     if (nearby->cost > nearbyCost)
                         nearbyCost = nearby->cost;
@@ -3036,7 +3036,7 @@ static void mark_strategic_map(
                 value = point.value * 300
                     / (visited->cost - nearbyCost + 300);
             }
-            strategic_map[visited->z * levelSize
+            strategic_map[visited->z * level_size
                           + visited->y * MAP_WIDTH + visited->x]
                 += value;
         }
@@ -3054,26 +3054,26 @@ static void unblock_lith(hero* current_hero,
     // mov [ebp+0x17],cl` at 0x42e3f0); `is_on_map()`'s bool facade
     // normalizes it through `setne` and cannot produce that pair. Same
     // later-revision spelling search.cpp:581 already carries.
-    bool wasOnMap = current_hero->is_on_map();
+    bool was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
     NewmapCell* cell =
         gpGame->get_cell(current_hero->get_location());
 
     if (!cell->is_trigger) {
-        if (wasOnMap)
+        if (was_on_map)
             current_hero->obscure_cell();
         return;
     }
     if (cell->type == TOWN) {
         town* currentTown = gpGame->GetTown(cell->extraInfo);
         if (currentTown->playerOwner == current_hero->playerOwner) {
-            if (wasOnMap)
+            if (was_on_map)
                 current_hero->obscure_cell();
             return;
         }
     }
     if (cell->type == SANCTUARY) {
-        if (wasOnMap)
+        if (was_on_map)
             current_hero->obscure_cell();
         return;
     }
@@ -3105,7 +3105,7 @@ static void unblock_lith(hero* current_hero,
         destination.is_critical = false;
         best_distance = 0;
     }
-    if (wasOnMap)
+    if (was_on_map)
         current_hero->obscure_cell();
 }
 
@@ -3966,9 +3966,9 @@ MAC_ADDRESS(0x034618, 0xbc)
 DC_LOC(4155, 18)
 static void check_gate_purchase(type_point point)
 {
-    long townId = gpGame->GetTownId(point.x, point.y, point.z);
-    if (townId >= 0) {
-        town* currentTown = gpGame->GetTown(townId);
+    long town_id = gpGame->GetTownId(point.x, point.y, point.z);
+    if (town_id >= 0) {
+        town* currentTown = gpGame->GetTown(town_id);
         if (!currentTown->HasBuilding(EXTRA_1_ID, true))
             currentTown->buy_building(EXTRA_1_ID);
     }
@@ -4850,13 +4850,13 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
 
     long power = owner->GetPrimarySkill(ePriSkillPower);
 
-    long bestValue = 0;
-    long baseValue;
+    long best_value = 0;
+    long base_value;
     if (equipped) {
-        baseValue = power;
+        base_value = power;
         power = power * 100 / (m_bonus + 100);
     } else {
-        baseValue = power * (m_bonus + 100) / 100;
+        base_value = power * (m_bonus + 100) / 100;
     }
 
     for (SpellID spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
@@ -4869,14 +4869,14 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
 
         caster.set_power(power);
         long value = caster.get_raw_spell_value(spell);
-        caster.set_power(baseValue);
+        caster.set_power(base_value);
         value = caster.get_raw_spell_value(spell) - value;
         if (m_bonus < 0)
-            bestValue = min(value, bestValue);
+            best_value = min(value, best_value);
         else
-            bestValue = max(value, bestValue);
+            best_value = max(value, best_value);
     }
-    return bestValue;
+    return best_value;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -4968,7 +4968,7 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
     if (!caster.can_cast_spells())
         return 0;
 
-    long bestValue = 0;
+    long best_value = 0;
     for (SpellID spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (owner->is_in_spellbook(spell))
             continue;
@@ -4978,9 +4978,9 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
             continue;
 
         long value = caster.get_raw_spell_value(spell);
-        bestValue = max(value, bestValue);
+        best_value = max(value, best_value);
     }
-    return bestValue;
+    return best_value;
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
