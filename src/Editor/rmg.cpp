@@ -3670,6 +3670,15 @@ void t_abstract_random_generator::readObjectPlacementRules()
 // reference marks update (86.34); unsigned neighbor counters with static_cast
 // bounds (87.89); an 80-step declaration-order search found no order above
 // 91.7438, and equal-score orders are not adopted without retail evidence.
+// 2026-12-06: both retail copies leave the mark loop unreduced (index
+// recomputed, a dead `lea` of the cell address after the `or`); h3maped's is
+// also unrotated. `nearRow = firstRow; while (1) { if (nearRow >= lastRow)
+// break; ...; ++nearRow; }` reproduces h3maped's loop exactly (93.48 ->
+// 94.43) but costs ~6 cb, so getBCellPassable's test is no longer refused
+// and the call stays out of line; the game copy then stays unrotated where
+// retail rotates (91.74 -> 89.41). Not adopted. A plain while, for(;;)+break,
+// a reference local per cell and a function-scope cell pointer shared with
+// the first scan all keep the reduced loop (86.32-93.48).
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
 VA_AT(h3maped, 0x0049e1bf, 0x50e)
@@ -11403,7 +11412,9 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
 //   40 41 .. 46  P   (bit 47)
 // Both footprint passes restart the bit counter. Sharing its lifetime keeps
 // the game exact. Editor residual: the bit/x/y stack homes are permuted,
-// with the same calls and control flow.
+// with the same calls and control flow (retail: bit in outfile's home, x in
+// prototype's, y in the frame slot). All six declaration orders of bit, x
+// and y are byte-flat in the editor.
 VA(0x0054AE30, 0x2C5)
 MAC_ADDRESS(0x24f980, 0x398) // MAC_ABSTRACTION_FROM(tokens1:faace9822d6e,22.7371): retail Mac 0x24fa14..0x24fa24 maps each cell as subfic 6-y, slwi 3, subf x, addi -1, the (height - y) * width - x - 1 form of Loki's TObjectType::_getBitPos now in objecttype.h; the candidate emits that sequence with permuted bit/x/y registers. Mac comparison scores 20.5128.
 VA_AT(h3maped, 0x004ad3eb, 0x255)
