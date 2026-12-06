@@ -38,9 +38,7 @@ public:
     // Dreamcast textwdgt.cpp:257: empty Dim overrides widget dimming.
     virtual void Dim() const;
 
-    DC_ADDRESS(0x1652f4, 0x6)
-    DC_LOC(78, 4)
-    void SetColor(font::TColor new_color) { Color = new_color; }
+    void SetColor(font::TColor new_color);
 
     // Dreamcast declares SetBackColor after SetColor and never calls it, so
     // it has no Dreamcast body; written as SetColor's twin for BackColor.
@@ -64,6 +62,13 @@ public:
     DC_LOC(67, 1)
     const char* GetText() { return Text.c_str(); }
 };
+
+DC_ADDRESS(0x1652f4, 0x6)
+DC_LOC(78, 4)
+inline void textWidget::SetColor(font::TColor new_color)
+{
+    Color = new_color;
+}
 
 class CSprite;
 // DC's sprite-backed label. Its Background and BackgroundFrame members are

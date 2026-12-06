@@ -11,29 +11,8 @@
 class CTimer
 {
 public:
-    DC_ADDRESS(0x0bd45c, 0x38)
-    DC_LOC(49, 9)
-    void start()
-    {
-        if (enabled) {
-            startTime = timeGetTime();
-            _IsRunning = true;
-        }
-    }
-
-    DC_ADDRESS(0x0bd494, 0x68)
-    DC_LOC(60, 14)
-    void stop()
-    {
-        if (_IsRunning && enabled) {
-            stopTime = timeGetTime();
-            _IsRunning = false;
-            if (stopTime > startTime)
-                elapsedTime = stopTime - startTime;
-            else
-                elapsedTime = 0;
-        }
-    }
+    void start();
+    void stop();
 
     // Dreamcast timer.h:33; used by oldmain's debug-only startup arm
     // (GlobalTimer+13).
@@ -60,6 +39,30 @@ private:
     bool enabled;
 };
 SIZE(CTimer, 16);
+
+DC_ADDRESS(0x0bd45c, 0x38)
+DC_LOC(49, 9)
+inline void CTimer::start()
+{
+    if (enabled) {
+        startTime = timeGetTime();
+        _IsRunning = true;
+    }
+}
+
+DC_ADDRESS(0x0bd494, 0x68)
+DC_LOC(60, 14)
+inline void CTimer::stop()
+{
+    if (_IsRunning && enabled) {
+        stopTime = timeGetTime();
+        _IsRunning = false;
+        if (stopTime > startTime)
+            elapsedTime = stopTime - startTime;
+        else
+            elapsedTime = 0;
+    }
+}
 
 extern CTimer GlobalTimer;
 

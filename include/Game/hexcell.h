@@ -102,16 +102,7 @@ public:
     army* get_army() const;
     army* get_dead_army(int i) const;
 
-    // The DC roster's hexcell::HasArmy (HexCell.h:90), a class-body inline
-    // on that build too; inlined everywhere (army::ProcessDeath tests the
-    // sign of armySide). The DC const-this record also permits
-    // DoorCanBeLowered to call it.
-    DC_ADDRESS(0x04cc68, 0xa)
-    DC_LOC(90, 2)
-    bool HasArmy() const
-    {
-        return armyGroup >= 0;
-    }
+    bool HasArmy() const;
 
     // DC HexCell.h:85; inlined in UpdateGrid's union loop with
     // SLimitData::Include.
@@ -123,5 +114,16 @@ public:
     }
 };
 SIZE(hexcell, 0x70);
+
+// The DC roster's hexcell::HasArmy (HexCell.h:90), a header inline
+// on that build too; inlined everywhere (army::ProcessDeath tests the
+// sign of armySide). The DC const-this record also permits
+// DoorCanBeLowered to call it.
+DC_ADDRESS(0x04cc68, 0xa)
+DC_LOC(90, 2)
+inline bool hexcell::HasArmy() const
+{
+    return armyGroup >= 0;
+}
 
 #endif  /* HOMM3_HEXCELL_H */

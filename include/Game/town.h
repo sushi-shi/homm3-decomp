@@ -567,13 +567,7 @@ public:
     bool is_legal_building(type_building_id building) const;
     void set_legal_buildings(__int64 disabled_buildings);
 
-    DC_ADDRESS(0x168dfc, 0x28)
-    DC_LOC(331, 4)
-    void set_mask(__int64 new_mask)
-    {
-        populationMask = new_mask;
-        update_full_building_mask();
-    }
+    void set_mask(__int64 new_mask);
     // Dreamcast's LF_FIELDLIST puts these immediately before update_shipyard,
     // in this order. BuildBuilding calls both, and retail inlines both into
     // that owner.
@@ -612,21 +606,8 @@ public:
         return (populationMask & bitNumber[buildingId]) != 0;
     }
 
-    DC_ADDRESS(0x0bcc40, 0x74)
-    DC_LOC(337, 3)
-    bool IsCastle() const
-    {
-        return HasBuilding(CASTLE_FORT_ID, false)
-            || HasBuilding(CASTLE_CITADEL_ID, false)
-            || HasBuilding(CASTLE_CASTLE_ID, false);
-    }
-
-    DC_ADDRESS(0x0bccb4, 0x28)
-    DC_LOC(342, 3)
-    bool IsCapitol() const
-    {
-        return HasBuilding(HALL_CAPITOL_ID, false);
-    }
+    bool IsCastle() const;
+    bool IsCapitol() const;
     void SetSummoningGenerator();
     int GetPortraitFrame(bool is_small) const;
     int load(TAbstractFile* infile, int saveVersion);
@@ -702,13 +683,33 @@ protected:
 };
 SIZE(town, 360);
 
+DC_ADDRESS(0x168dfc, 0x28)
+DC_LOC(331, 4)
+inline void town::set_mask(__int64 new_mask)
+{
+    populationMask = new_mask;
+    update_full_building_mask();
+}
+
+DC_ADDRESS(0x0bcc40, 0x74)
+DC_LOC(337, 3)
+inline bool town::IsCastle() const
+{
+    return HasBuilding(CASTLE_FORT_ID, false)
+        || HasBuilding(CASTLE_CITADEL_ID, false)
+        || HasBuilding(CASTLE_CASTLE_ID, false);
+}
+
+DC_ADDRESS(0x0bccb4, 0x28)
+DC_LOC(342, 3)
+inline bool town::IsCapitol() const
+{
+    return HasBuilding(HALL_CAPITOL_ID, false);
+}
+
 // Retail 0x6a6294 is indexed by the four hall levels in TQuickTownWindow.
 // text.cpp owns the definition.
 extern const char* gTownSizeNames[4];
-
-
-
-
 
 enum ETownConstants {
     // The "no dock site" sentinel CanBuildDock tests for.

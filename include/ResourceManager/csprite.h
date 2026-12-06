@@ -214,17 +214,9 @@ public:
               unsigned short* dst, int dx, int dy, int dw, int dh,
               int dpitch, bool hflip, bool tblit) const;
 
-    VA(0x004f0050, 0x47)  // COMDAT owner (kb.obj emits ?Draw@CSprite@@QBEXHHHHHHPAVBitmap16Bit@@HHEE@Z), body in csprite.h
-    DC_ADDRESS(0x01f268, 0xbc)
-    DC_LOC(324, 3)
     void Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
               Bitmap16Bit* dst, int dx, int dy, bool hflip,
-              bool tblit) const
-    {
-        Draw(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-             dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip,
-             tblit);
-    }
+              bool tblit) const;
     // Dreamcast declares this cropped pair after Draw (Bitmap16Bit and raw
     // overloads, one flag each); nothing calls them in any native image, and
     // no body survives.
@@ -238,60 +230,31 @@ public:
                       int dh, int dpitch, bool hflip,
                       unsigned short outcolor) const;
 
-    // CSprite.h:342 header wrapper (DC retains its own copy); inlined in remote.
-    DC_ADDRESS(0x087394, 0xa4)
-    DC_LOC(342, 3)
     void DrawCreature(int seqnum, int framenum, int sx, int sy, int sw,
                       int sh, Bitmap16Bit* dst, int dx, int dy,
-                      bool hflip, unsigned short outcolor) const
-    {
-        DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                     dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, outcolor);
-    }
+                      bool hflip, unsigned short outcolor) const;
     void DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
                            int sw, int sh, unsigned short* dst, int dx, int dy,
                            int dw, int dh, int dpitch, bool hflip,
                            unsigned short outcolor) const;
 
-    DC_ADDRESS(0x087438, 0xa4)
-    DC_LOC(348, 3)
     void DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy, int sw,
         int sh, Bitmap16Bit* dst, int dx, int dy, bool hflip,
-        unsigned short outcolor) const
-    {
-        DrawCreatureAlpha(seqnum, framenum, sx, sy, sw, sh,
-            dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
-            dst->GetPitch(), hflip, outcolor);
-    }
+        unsigned short outcolor) const;
     void DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
                     unsigned short* dst, int dx, int dy, int dw, int dh,
                     int dpitch, bool hflip) const;
 
-    // DC CSprite.h:355 calls all four Bitmap16Bit accessors before the
-    // raw-map overload.
-    DC_ADDRESS(0x01f324, 0xa4)
-    DC_LOC(354, 3)
     void DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
-                    Bitmap16Bit* dst, int dx, int dy, bool hflip) const
-    {
-        DrawAdvObj(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                    Bitmap16Bit* dst, int dx, int dy, bool hflip) const;
     void DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw, int sh,
                             unsigned short* dst, int dx, int dy, int dw,
                             int dh, int dpitch, unsigned short outcolor,
                             bool hflip) const;
 
-    DC_ADDRESS(0x01f3c8, 0xb8)
-    DC_LOC(360, 3)
     void DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw, int sh,
                             Bitmap16Bit* dst, int dx, int dy,
-                            unsigned short outcolor, bool hflip) const
-    {
-        DrawAdvObjWithFlag(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                           dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), outcolor,
-                           hflip);
-    }
+                            unsigned short outcolor, bool hflip) const;
     void DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy, int sw, int sh,
                                  unsigned short* dst, int dx, int dy, int dw,
                                  int dh, int dpitch, unsigned short outcolor,
@@ -300,165 +263,76 @@ public:
                           unsigned short* dst, int dx, int dy, int dw,
                           int dh, int dpitch, bool hflip) const;
 
-    DC_ADDRESS(0x01f480, 0xa4)
-    DC_LOC(372, 3)
     void DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                           Bitmap16Bit* dst, int dx, int dy,
-                          bool hflip) const
-    {
-        DrawAdvObjShadow(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                         dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                          bool hflip) const;
     void DrawPointer(int framenum, unsigned short* dst, int dx, int dy,
                      int dw, int dh, int dpitch, bool hflip) const;
 
-    // CSprite.h:378..381: bitmap DrawPointer facade.
-    DC_ADDRESS(0x0d9f98, 0x80)
-    DC_LOC(378, 4)
     void DrawPointer(int framenum, Bitmap16Bit* dst, int dx, int dy,
-                     bool hflip) const
-    {
-        DrawPointer(framenum, dst->GetMap(0, 0), dx, dy,
-                    dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                     bool hflip) const;
     void DrawInterface(int framenum, int sx, int sy, int sw, int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch, bool hflip) const;
 
-    // Header wrapper (DC CSprite.h:385); inlined at KeyAccel's four call
-    // sites.
-    DC_ADDRESS(0x01f524, 0xa4)
-    DC_LOC(385, 4)
     void DrawInterface(int framenum, int sx, int sy, int sw, int sh,
                        Bitmap16Bit* dst, int dx, int dy,
-                       bool hflip) const
-    {
-        DrawInterface(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                      dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                       bool hflip) const;
     void DrawTile(int framenum, int sx, int sy, int sw, int sh,
                   unsigned short* dst, int dx, int dy, int dw, int dh,
                   int dpitch, bool hflip, bool vflip) const;
 
-    // DC CSprite.h:393 forwards through the same four bitmap accessors.
-    DC_ADDRESS(0x01f5c8, 0xb8)
-    DC_LOC(392, 3)
     void DrawTile(int tilenum, int sx, int sy, int sw, int sh,
                   Bitmap16Bit* dst, int dx, int dy, bool hflip,
-                  bool vflip) const
-    {
-        DrawTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                 dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
-                 hflip, vflip);
-    }
+                  bool vflip) const;
     void DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
                         int dpitch, bool hflip,
                         bool vflip) const;
 
-    DC_ADDRESS(0x01f680, 0xb8)
-    DC_LOC(404, 3)
     void DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                         Bitmap16Bit* dst, int dx, int dy,
-                        bool hFlipped, bool vFlipped) const
-    {
-        DrawTileShadow(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hFlipped, vFlipped);
-    }
+                        bool hFlipped, bool vFlipped) const;
     void DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
                         int dpitch, bool hflip,
                         bool vflip) const;
 
-    DC_ADDRESS(0x01f738, 0xb8)
-    DC_LOC(421, 3)
     void DrawShroudTile(int tilenum, int sx, int sy, int sw, int sh,
                         Bitmap16Bit* dst, int dx, int dy,
-                        bool hflip, bool vflip) const
-    {
-        DrawShroudTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, vflip);
-    }
+                        bool hflip, bool vflip) const;
     void DrawHero(int seqnum, int framenum, int sx, int sy, int sw, int sh,
                   unsigned short* dst, int dx, int dy, int dw, int dh,
                   int dpitch, bool hflip) const;
 
-    // Header wrapper (DC CSprite.h:426), inlined in advmgr before the
-    // raw-map overload above.
-    DC_ADDRESS(0x01f7f0, 0xb4)
-    DC_LOC(426, 3)
     void DrawHero(int seqnum, int framenum, int sx, int sy, int sw, int sh,
-                  Bitmap16Bit* dst, int dx, int dy, bool hflip) const
-    {
-        DrawHero(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                 dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                  Bitmap16Bit* dst, int dx, int dy, bool hflip) const;
     void DrawHeroShadow(int seqnum, int framenum, int sx, int sy, int sw,
                         int sh, unsigned short* dst, int dx, int dy, int dw,
                         int dh, int dpitch, bool hflip) const;
 
-    DC_ADDRESS(0x01f8a4, 0xb4)
-    DC_LOC(432, 3)
     void DrawHeroShadow(int seqnum, int framenum, int sx, int sy, int sw,
                         int sh, Bitmap16Bit* dst, int dx, int dy,
-                        bool hflip) const
-    {
-        DrawHeroShadow(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                        bool hflip) const;
     void DrawHeroAlpha(int seqnum, int framenum, int sx, int sy, int sw,
                        int sh, unsigned short* dst, int dx, int dy, int dw,
                        int dh, int dpitch, bool hflip) const;
-    // E:\\gamedcs\\CSprite.h:438. DrawCursorAlpha reaches the bitmap
-    // overload four times; Dreamcast's line table shows this header boundary
-    // and Complete expands it into the raw map/width/height/pitch call.
-    // DC 0x7a1e8 in DrawCursorAlpha expands the bitmap overload declared
-    // by function type 0x17e5, loading its map/width/height/pitch and calling
-    // the raw DrawHeroAlpha member. The same row recurs at three more sites.
-    // The inlined facade carries the raw overload's bool flip domain;
-    // only the latter retains an independently typed original public.
-    // @dc-inline-origin: 0x17e5 0x7a1e8
     void DrawHeroAlpha(int seqnum, int framenum, int sx, int sy, int sw,
                        int sh, Bitmap16Bit* dst, int dx, int dy,
-                       bool hflip) const
-    {
-        DrawHeroAlpha(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                      dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
-    }
+                       bool hflip) const;
     void DrawCombatHero(int seqnum, int framenum, int sx, int sy, int sw,
                         int sh, unsigned short* dst, int dx, int dy, int dw,
                         int dh, int dpitch, bool hflip) const;
 
-    // DC CSprite.h:444/445: const bitmap facade.
-    // Complete's combatManager::DrawCombatHero calls the general
-    // CSprite::DrawCreature with color zero, bypassing the older raw-map
-    // DrawCombatHero overload.
-    DC_ADDRESS(0x0874dc, 0xa0)
-    DC_LOC(444, 3)
     void DrawCombatHero(int seqnum, int framenum, int sx, int sy, int sw,
                         int sh, Bitmap16Bit* dst, int dx, int dy,
-                        bool hflip) const
-    {
-        DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                     dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
-                     hflip, 0);
-    }
+                        bool hflip) const;
     void DrawSpellEffect(int seqnum, int framenum, int sx, int sy, int sw,
                          int sh, unsigned short* dst, int dx, int dy, int dw,
                          int dh, int dpitch, bool hflip,
                          bool alpha) const;
 
-    // CSprite.h:450/451 (DC drawing.obj) preserves the same
-    // bitmap forwarding boundary; its four bitmap accessors remain source
-    // calls.
-    DC_ADDRESS(0x08757c, 0xa4)
-    DC_LOC(450, 3)
     void DrawSpellEffect(int seqnum, int framenum, int sx, int sy, int sw,
                          int sh, Bitmap16Bit* dst, int dx, int dy,
-                         bool hflip, bool alpha) const
-    {
-        DrawSpellEffect(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0),
-                        dx, dy, dst->GetWidth(), dst->GetHeight(),
-                        dst->GetPitch(), hflip, alpha);
-    }
+                         bool hflip, bool alpha) const;
     void DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
         int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         unsigned short outcolor) const;
@@ -531,5 +405,192 @@ public:
     static const char* GetSequenceName(int type, int num);
     static const char* GetSpriteTypeName(const int type);
 };
+
+VA(0x004f0050, 0x47)  // COMDAT owner (kb.obj emits ?Draw@CSprite@@QBEXHHHHHHPAVBitmap16Bit@@HHEE@Z), body in csprite.h
+DC_ADDRESS(0x01f268, 0xbc)
+DC_LOC(324, 3)
+inline void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
+                          Bitmap16Bit* dst, int dx, int dy, bool hflip,
+                          bool tblit) const
+{
+    Draw(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+         dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip,
+         tblit);
+}
+
+// CSprite.h:342 header wrapper (DC retains its own copy); inlined in remote.
+DC_ADDRESS(0x087394, 0xa4)
+DC_LOC(342, 3)
+inline void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy, int sw,
+                                  int sh, Bitmap16Bit* dst, int dx, int dy,
+                                  bool hflip, unsigned short outcolor) const
+{
+    DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                 dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, outcolor);
+}
+
+DC_ADDRESS(0x087438, 0xa4)
+DC_LOC(348, 3)
+inline void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy, bool hflip,
+    unsigned short outcolor) const
+{
+    DrawCreatureAlpha(seqnum, framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch(), hflip, outcolor);
+}
+
+// DC CSprite.h:355 calls all four Bitmap16Bit accessors before the
+// raw-map overload.
+DC_ADDRESS(0x01f324, 0xa4)
+DC_LOC(354, 3)
+inline void CSprite::DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
+                                Bitmap16Bit* dst, int dx, int dy, bool hflip) const
+{
+    DrawAdvObj(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+               dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+DC_ADDRESS(0x01f3c8, 0xb8)
+DC_LOC(360, 3)
+inline void CSprite::DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw, int sh,
+                                        Bitmap16Bit* dst, int dx, int dy,
+                                        unsigned short outcolor, bool hflip) const
+{
+    DrawAdvObjWithFlag(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), outcolor,
+                       hflip);
+}
+
+DC_ADDRESS(0x01f480, 0xa4)
+DC_LOC(372, 3)
+inline void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
+                                      Bitmap16Bit* dst, int dx, int dy,
+                                      bool hflip) const
+{
+    DrawAdvObjShadow(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                     dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+// CSprite.h:378..381: bitmap DrawPointer facade.
+DC_ADDRESS(0x0d9f98, 0x80)
+DC_LOC(378, 4)
+inline void CSprite::DrawPointer(int framenum, Bitmap16Bit* dst, int dx, int dy,
+                                 bool hflip) const
+{
+    DrawPointer(framenum, dst->GetMap(0, 0), dx, dy,
+                dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+// Header wrapper (DC CSprite.h:385); inlined at KeyAccel's four call
+// sites.
+DC_ADDRESS(0x01f524, 0xa4)
+DC_LOC(385, 4)
+inline void CSprite::DrawInterface(int framenum, int sx, int sy, int sw, int sh,
+                                   Bitmap16Bit* dst, int dx, int dy,
+                                   bool hflip) const
+{
+    DrawInterface(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                  dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+// DC CSprite.h:393 forwards through the same four bitmap accessors.
+DC_ADDRESS(0x01f5c8, 0xb8)
+DC_LOC(392, 3)
+inline void CSprite::DrawTile(int tilenum, int sx, int sy, int sw, int sh,
+                              Bitmap16Bit* dst, int dx, int dy, bool hflip,
+                              bool vflip) const
+{
+    DrawTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+             dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+             hflip, vflip);
+}
+
+DC_ADDRESS(0x01f680, 0xb8)
+DC_LOC(404, 3)
+inline void CSprite::DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
+                                    Bitmap16Bit* dst, int dx, int dy,
+                                    bool hFlipped, bool vFlipped) const
+{
+    DrawTileShadow(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hFlipped, vFlipped);
+}
+
+DC_ADDRESS(0x01f738, 0xb8)
+DC_LOC(421, 3)
+inline void CSprite::DrawShroudTile(int tilenum, int sx, int sy, int sw, int sh,
+                                    Bitmap16Bit* dst, int dx, int dy,
+                                    bool hflip, bool vflip) const
+{
+    DrawShroudTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, vflip);
+}
+
+// Header wrapper (DC CSprite.h:426), inlined in advmgr before the
+// raw-map overload above.
+DC_ADDRESS(0x01f7f0, 0xb4)
+DC_LOC(426, 3)
+inline void CSprite::DrawHero(int seqnum, int framenum, int sx, int sy, int sw, int sh,
+                              Bitmap16Bit* dst, int dx, int dy, bool hflip) const
+{
+    DrawHero(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+             dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+DC_ADDRESS(0x01f8a4, 0xb4)
+DC_LOC(432, 3)
+inline void CSprite::DrawHeroShadow(int seqnum, int framenum, int sx, int sy, int sw,
+                                    int sh, Bitmap16Bit* dst, int dx, int dy,
+                                    bool hflip) const
+{
+    DrawHeroShadow(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+// E:\\gamedcs\\CSprite.h:438. DrawCursorAlpha reaches the bitmap
+// overload four times; Dreamcast's line table shows this header boundary
+// and Complete expands it into the raw map/width/height/pitch call.
+// DC 0x7a1e8 in DrawCursorAlpha expands the bitmap overload declared
+// by function type 0x17e5, loading its map/width/height/pitch and calling
+// the raw DrawHeroAlpha member. The same row recurs at three more sites.
+// The inlined facade carries the raw overload's bool flip domain;
+// only the latter retains an independently typed original public.
+// @dc-inline-origin: 0x17e5 0x7a1e8
+inline void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy, int sw,
+                                   int sh, Bitmap16Bit* dst, int dx, int dy,
+                                   bool hflip) const
+{
+    DrawHeroAlpha(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                  dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+}
+
+// DC CSprite.h:444/445: const bitmap facade.
+// Complete's combatManager::DrawCombatHero calls the general
+// CSprite::DrawCreature with color zero, bypassing the older raw-map
+// DrawCombatHero overload.
+DC_ADDRESS(0x0874dc, 0xa0)
+DC_LOC(444, 3)
+inline void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy, int sw,
+                                    int sh, Bitmap16Bit* dst, int dx, int dy,
+                                    bool hflip) const
+{
+    DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                 dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+                 hflip, 0);
+}
+
+// CSprite.h:450/451 (DC drawing.obj) preserves the same
+// bitmap forwarding boundary; its four bitmap accessors remain source
+// calls.
+DC_ADDRESS(0x08757c, 0xa4)
+DC_LOC(450, 3)
+inline void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy, int sw,
+                                     int sh, Bitmap16Bit* dst, int dx, int dy,
+                                     bool hflip, bool alpha) const
+{
+    DrawSpellEffect(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0),
+                    dx, dy, dst->GetWidth(), dst->GetHeight(),
+                    dst->GetPitch(), hflip, alpha);
+}
 
 #endif  /* HOMM3_CSPRITE_H */

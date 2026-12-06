@@ -71,11 +71,7 @@ public:
     // E:\gamedcs\button.cpp:401
     int Deselect(message& msg);
 
-    // Dreamcast button.h:99 (one store); used in the six loops of
-    // TSingleSelectionWindow::CreateFilterWidgets.
-    DC_ADDRESS(0x0669f4, 0x6)
-    DC_LOC(99, 2)
-    void set_disabled_frame(long frame) { disabled_frame = frame; }
+    void set_disabled_frame(long frame);
 
     // Dreamcast homes SetText and set_hotkey in Button.h itself; the
     // wrapper is inlined at its call sites.
@@ -96,24 +92,39 @@ public:
 
     virtual ~button();
 
-    VA(0x004e1370, 0x1AF)
-    DC_ADDRESS(0x002e10, 0x20)
-    DC_LOC(104, 3)
-    void set_hotkey(int code)
-    {
-        hotKeyCodes.push_back(code);
-    }
-
-    // Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.
-    // TAdvMenu::SetSleepImage retains this call in its source line table.
-    DC_ADDRESS(0x002e30, 0x18)
-    DC_LOC(120, 3)
-    void clear_hotkeys() { hotKeyCodes.clear(); }
+    void set_hotkey(int code);
+    void clear_hotkeys();
     // widget slot 12, overridden at 0x456a10 - the only override of it
     // in the image. Descriptive name inherited from widget.h.
     virtual void onSleepChange(int on);
     void SetPlayerPaletteColors(int whichPlayer);
 };
+
+// Dreamcast button.h:99 (one store); used in the six loops of
+// TSingleSelectionWindow::CreateFilterWidgets.
+DC_ADDRESS(0x0669f4, 0x6)
+DC_LOC(99, 2)
+inline void button::set_disabled_frame(long frame)
+{
+    disabled_frame = frame;
+}
+
+VA(0x004e1370, 0x1AF)
+DC_ADDRESS(0x002e10, 0x20)
+DC_LOC(104, 3)
+inline void button::set_hotkey(int code)
+{
+    hotKeyCodes.push_back(code);
+}
+
+// Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.
+// TAdvMenu::SetSleepImage retains this call in its source line table.
+DC_ADDRESS(0x002e30, 0x18)
+DC_LOC(120, 3)
+inline void button::clear_hotkeys()
+{
+    hotKeyCodes.clear();
+}
 
 // Dreamcast roster: Font@96, textColor@100 (font::TColor) - retail
 // button is 104, so Font@0x68, textColor@0x6c (the dtor Disposes

@@ -135,26 +135,11 @@ public:
     }
     void SaveFizzleSourceX(int startX, int startY, int width, int height);
 
-    DC_ADDRESS(0x070b40, 0x48)
-    DC_LOC(198, 3)
-    void SaveFizzleSourceX(const SLimitData& limits)
-    {
-        SaveFizzleSourceX(limits.iMinX, limits.iMinY,
-                          limits.Width(), limits.Height());
-    }
+    void SaveFizzleSourceX(const SLimitData& limits);
     void FizzleForwardX(int startX, int startY, int width, int height,
                         int iFadeTime);
 
-    // DC WinMgr.h:193..200 proves the const-reference
-    // rectangle overloads and their Width/Height calls. Complete uses the X
-    // pixel path at the adventure-spell sites as well as in combat drawing.
-    DC_ADDRESS(0x070af0, 0x50)
-    DC_LOC(193, 3)
-    void FizzleForwardX(const SLimitData& limits, int fadeTime)
-    {
-        FizzleForwardX(limits.iMinX, limits.iMinY,
-                       limits.Width(), limits.Height(), fadeTime);
-    }
+    void FizzleForwardX(const SLimitData& limits, int fadeTime);
     // 0x6030c0, the fizzle buffer's release. Order-mapped between
     // FizzleForwardX and FadeToBlack and byte-shaped: it deletes
     // bmpFizzleSource through the virtual slot-0 tail and nulls it.
@@ -195,6 +180,25 @@ public:
     heroWindow* lastActive;
     heroWindow* activeWindow;
 };
+
+// DC WinMgr.h:193..200 proves the const-reference
+// rectangle overloads and their Width/Height calls. Complete uses the X
+// pixel path at the adventure-spell sites as well as in combat drawing.
+DC_ADDRESS(0x070af0, 0x50)
+DC_LOC(193, 3)
+inline void heroWindowManager::FizzleForwardX(const SLimitData& limits, int fadeTime)
+{
+    FizzleForwardX(limits.iMinX, limits.iMinY,
+                   limits.Width(), limits.Height(), fadeTime);
+}
+
+DC_ADDRESS(0x070b40, 0x48)
+DC_LOC(198, 3)
+inline void heroWindowManager::SaveFizzleSourceX(const SLimitData& limits)
+{
+    SaveFizzleSourceX(limits.iMinX, limits.iMinY,
+                      limits.Width(), limits.Height());
+}
 
 // Retail .bss 0x699280, defined in kb.cpp.
 DATA(0x00699280) extern heroWindowManager* gpWindowManager;

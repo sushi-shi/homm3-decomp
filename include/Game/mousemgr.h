@@ -72,25 +72,9 @@ public:
     DC_LOC(197, 4)
     int Disable() { return DisableCount; }
 
-    // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
-    // helper (the iHideCount test).
-    DC_ADDRESS(0x038064, 0xa)
-    DC_LOC(221, 2)
-    bool IsVis() const { return iHideCount == 0; }
-
-    DC_ADDRESS(0x01f0f0, 0xe)
-    DC_LOC(210, 3)
-    int GetFrame() const
-    {
-        return Frame;
-    }
-
-    DC_ADDRESS(0x0e6eb4, 0x6)
-    DC_LOC(215, 2)
-    EPointerSet GetSet() const
-    {
-        return Set;
-    }
+    bool IsVis() const;
+    int GetFrame() const;
+    EPointerSet GetSet() const;
     int bNoChangePointer;
 
 private:
@@ -157,6 +141,29 @@ public:
 private:
     void LoadFrame(int new_frame);
 };
+
+DC_ADDRESS(0x01f0f0, 0xe)
+DC_LOC(210, 3)
+inline int mouseManager::GetFrame() const
+{
+    return Frame;
+}
+
+DC_ADDRESS(0x0e6eb4, 0x6)
+DC_LOC(215, 2)
+inline mouseManager::EPointerSet mouseManager::GetSet() const
+{
+    return Set;
+}
+
+// Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
+// helper (the iHideCount test).
+DC_ADDRESS(0x038064, 0xa)
+DC_LOC(221, 2)
+inline bool mouseManager::IsVis() const
+{
+    return iHideCount == 0;
+}
 
 DATA(0x00699260) extern mouseManager* gpMouseManager;
 

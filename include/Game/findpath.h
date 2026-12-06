@@ -130,15 +130,8 @@ public:
     }
     long get_danger_value(type_point point) const;  // 0x42ed30 (ai_player.obj)
 
-    // Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
-    // into ai_player.obj's destination chooser.
-    DC_ADDRESS(0x037e4c, 0x18)
-    DC_LOC(231, 2)
-    long get_visited_count() const { return visited_points.size(); }
-
-    DC_ADDRESS(0x037e64, 0x18)
-    DC_LOC(236, 2)
-    pathCell* get_visited_cell(long index) { return visited_points[index]; }
+    long get_visited_count() const;
+    pathCell* get_visited_cell(long index);
     void SeedPosition(hero* current_hero, type_point start,
                       type_point target, int maxMobility,
                       bool is_boat,
@@ -181,19 +174,8 @@ public:
     }
     long get_travel_time(const army* current_army, long hex) const;
 
-    // findpath.h:242 in the DC roster (ai.obj carries the only out-of-line
-    // copy). FindCombatPath does the neighbour's `+/- 1` on the short
-    // parameter in 16-bit arithmetic. Its raw-byte return and the 0/1 setters identify a bool map.
-    DC_ADDRESS(0x028018, 0xa)
-    DC_LOC(242, 2)
-    bool is_moat(short index) const { return bIsMoatSlowed[index]; }
-
-    // E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
-    // AI_choose_destination. The flag it returns is bool as well
-    // (byte-flat).
-    DC_ADDRESS(0x037e7c, 0x8)
-    DC_LOC(247, 2)
-    bool limit_was_reached() const { return limit_reached; }
+    bool is_moat(short index) const;
+    bool limit_was_reached() const;
     // 0x4b3f10. Clears the two drawbridge hexes in the moat map.
     void lower_door();
     bool FindCombatPath(const army* current_army, long current_group,
@@ -206,21 +188,8 @@ public:
                             long limit, bool in_placement_phase,
                             long base_speed);
 
-    // Dreamcast FindPath.h:252. MoveHero brackets its move_hero call with
-    // this setter; both calls inlined.
-    DC_ADDRESS(0x114be4, 0x6)
-    DC_LOC(252, 2)
-    void set_danger_zones(long* danger_zone_map)
-    {
-        danger_zones = danger_zone_map;
-    }
-
-    DC_ADDRESS(0x037e84, 0x12)
-    DC_LOC(257, 2)
-    void set_rectangle(tagRECT& rect)
-    {
-        valid_rectangle = rect;
-    }
+    void set_danger_zones(long* danger_zone_map);
+    void set_rectangle(tagRECT& rect);
 
 private:
     void board_boat(const hero* current_hero, pathCell& cell);
@@ -325,6 +294,58 @@ private:
     // load - the danger map is one signed word per cell.
     long* danger_zones;
 };
+
+// Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
+// into ai_player.obj's destination chooser.
+DC_ADDRESS(0x037e4c, 0x18)
+DC_LOC(231, 2)
+inline long searchArray::get_visited_count() const
+{
+    return visited_points.size();
+}
+
+DC_ADDRESS(0x037e64, 0x18)
+DC_LOC(236, 2)
+inline pathCell* searchArray::get_visited_cell(long index)
+{
+    return visited_points[index];
+}
+
+// findpath.h:242 in the DC roster (ai.obj carries the only out-of-line
+// copy). FindCombatPath does the neighbour's `+/- 1` on the short
+// parameter in 16-bit arithmetic. Its raw-byte return and the 0/1 setters identify a bool map.
+DC_ADDRESS(0x028018, 0xa)
+DC_LOC(242, 2)
+inline bool searchArray::is_moat(short index) const
+{
+    return bIsMoatSlowed[index];
+}
+
+// E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
+// AI_choose_destination. The flag it returns is bool as well
+// (byte-flat).
+DC_ADDRESS(0x037e7c, 0x8)
+DC_LOC(247, 2)
+inline bool searchArray::limit_was_reached() const
+{
+    return limit_reached;
+}
+
+// Dreamcast FindPath.h:252. MoveHero brackets its move_hero call with
+// this setter; both calls inlined.
+DC_ADDRESS(0x114be4, 0x6)
+DC_LOC(252, 2)
+inline void searchArray::set_danger_zones(long* danger_zone_map)
+{
+    danger_zones = danger_zone_map;
+}
+
+DC_ADDRESS(0x037e84, 0x12)
+DC_LOC(257, 2)
+inline void searchArray::set_rectangle(tagRECT& rect)
+{
+    valid_rectangle = rect;
+}
 
 // CodeView proves a long& result referring to the existing map element.
 DC_ADDRESS(0x037e98, 0x54)

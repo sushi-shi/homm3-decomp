@@ -54,10 +54,7 @@ public:
 
     void calculate_demand();  // 0x428740
 
-    // DC ai_player.h:273-274: clear the cached value.
-    DC_ADDRESS(0x037df0, 0x6)
-    DC_LOC(273, 2)
-    void clear_magus_hut_value() { magus_hut_value = 0; }
+    void clear_magus_hut_value();
     void end_turn();  // 0x428dd0
 
     DC_ADDRESS(0x114bc0, 0x4)
@@ -79,27 +76,14 @@ public:
     void buy_creatures(hero* current_hero, town* current_town);  // 0x42ba60
     void buy_mage_guild(hero* current_hero, town* current_town);  // 0x42beb0
 
-    // Inlined into type_income_artifact::get_value, whose by-value double
-    // return temp at [ebp-8] is what the retail bytes home under /Op.
-    DC_ADDRESS(0x037df8, 0xe)
-    DC_LOC(278, 2)
-    double get_resource_value(enum EGameResource resource) const
-    {
-        return resource_value[resource];
-    }
+    double get_resource_value(enum EGameResource resource) const;
     bool hire_heroes();
     void start_turn();  // 0x4297c0
     void reset_magus_hut_value();  // 0x429ab0
     void trade_resources(const int* cost, long number);
 
-    DC_ADDRESS(0x114bc4, 0x14)
-    DC_LOC(284, 3)
     static void set_attack_bonuses(float computer_bonus,
-                                   float human_bonus)
-    {
-        attack_computer_bonus = computer_bonus;
-        attack_human_bonus = human_bonus;
-    }
+                                   float human_bonus);
 
 protected:
     bool build_markets(int* supply);
@@ -120,6 +104,32 @@ protected:
     DATA(0x006604fc) static float attack_human_bonus;
     DATA(0x006604f8) static float attack_computer_bonus;
 };
+
+// DC ai_player.h:273-274: clear the cached value.
+DC_ADDRESS(0x037df0, 0x6)
+DC_LOC(273, 2)
+inline void type_AI_player::clear_magus_hut_value()
+{
+    magus_hut_value = 0;
+}
+
+// Inlined into type_income_artifact::get_value, whose by-value double
+// return temp at [ebp-8] is what the retail bytes home under /Op.
+DC_ADDRESS(0x037df8, 0xe)
+DC_LOC(278, 2)
+inline double type_AI_player::get_resource_value(enum EGameResource resource) const
+{
+    return resource_value[resource];
+}
+
+DC_ADDRESS(0x114bc4, 0x14)
+DC_LOC(284, 3)
+inline void type_AI_player::set_attack_bonuses(float computer_bonus,
+                                               float human_bonus)
+{
+    attack_computer_bonus = computer_bonus;
+    attack_human_bonus = human_bonus;
+}
 
 // Retail .bss 0x692950, eight adjacent 152-byte AI records. make_gift
 // recalculates the recipient's demand through this array before giving
