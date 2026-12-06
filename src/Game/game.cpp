@@ -9124,8 +9124,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
                                     i);
-                        CGameTransmitReqMsg pMsg(i);
-                        TransmitRemoteDataDPID(&pMsg, fromDPID, false, true);
+                        CGameTransmitReqMsg msg(i);
+                        TransmitRemoteDataDPID(&msg, fromDPID, false, true);
                         waitingForRetransmit = true;
                     }
                 }
@@ -9141,8 +9141,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     unsigned long killDPID = player[iFromWho].dpid;
                     pDPlay->DestroyPlayer(player[iFromWho].dpid);
                     pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
-                    CDestroyPlayerMsg pMsg(killDPID);
-                    TransmitRemoteDataDPID(&pMsg, NET_BROADCAST_DPID, false, true);
+                    CDestroyPlayerMsg msg(killDPID);
+                    TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
                 }
                 delete[] data;
                 delete[] blockReceived;
@@ -9160,31 +9160,31 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             iLastDataReceiveTime = GameTime::Get();
             switch (pNetMsg->m_subType) {
             case RS_GAME_TRANSMIT_MAIN: {
-                CGameTransmitMainMsg* receivedMsg =
+                CGameTransmitMainMsg* pMsg =
                     static_cast<CGameTransmitMainMsg*>(pNetMsg);
-                unsigned char* blockData = data + receivedMsg->m_blockNbr
+                unsigned char* blockData = data + pMsg->m_blockNbr
                                                  * GAME_TRANSMIT_PAYLOAD_SIZE;
                 memcpy(blockData,
-                       receivedMsg->GetData(), receivedMsg->m_blockSize);
+                       pMsg->GetData(), pMsg->m_blockSize);
 
                 if (!waitingForRetransmit) {
                     pSmack->SetPercentage(
-                        static_cast<float>(receivedMsg->m_blockNbr)
+                        static_cast<float>(pMsg->m_blockNbr)
                         / static_cast<float>(totalBlocks));
-                    if (!(receivedMsg->m_blockNbr % 30)) {
-                        CGameXferAckMsg pMsg;
+                    if (!(pMsg->m_blockNbr % 30)) {
+                        CGameXferAckMsg msg;
                         TransmitRemoteDataDPID(
-                            &pMsg, pNetMsg->m_dpidFrom, false, false);
+                            &msg, pNetMsg->m_dpidFrom, false, false);
                     }
                 }
 
-                blockReceived[receivedMsg->m_blockNbr] = 1;
+                blockReceived[pMsg->m_blockNbr] = 1;
                 if (waitingForRetransmit) {
                     logFile.Log(DATA_COMPGEN(
                                     0x00678070,
                                     xferReceivedResendBlockLog,
                                     "Received resend block [%d]"),
-                                receivedMsg->m_blockNbr);
+                                pMsg->m_blockNbr);
                     done = true;
                     for (int i = 0; i < totalBlocks; ++i) {
                         if (!blockReceived[i]) {
@@ -9206,9 +9206,9 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         "GameTransmitEndMsg to %d"),
                                     pNetMsg->m_from);
                         waitingForRetransmit = false;
-                        CGameTransmitConfirmEndMsg pMsg;
+                        CGameTransmitConfirmEndMsg msg;
                         TransmitRemoteDataDPID(
-                            &pMsg, pNetMsg->m_dpidFrom, false, true);
+                            &msg, pNetMsg->m_dpidFrom, false, true);
                     } else {
                         logFile.Log(DATA_COMPGEN(
                             0x00678000, xferStillWaitingResendsLog,
@@ -9219,7 +9219,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             }
 
             case RS_GAME_TRANSMIT_END: {
-                CGameTransmitEndMsg* receivedMsg =
+                CGameTransmitEndMsg* pMsg =
                     static_cast<CGameTransmitEndMsg*>(pNetMsg);
                 logFile.Log(DATA_COMPGEN(
                     0x00677fe4, xferReceivedEndLog,
@@ -9233,27 +9233,27 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
                                     i);
-                        CGameTransmitReqMsg pMsg(i);
+                        CGameTransmitReqMsg msg(i);
                         TransmitRemoteDataDPID(
-                            &pMsg, pNetMsg->m_dpidFrom, false, true);
+                            &msg, pNetMsg->m_dpidFrom, false, true);
                         waitingForRetransmit = true;
                     }
                 }
 
-                giMonthType = receivedMsg->m_iMonthType;
-                giMonthTypeExtra = receivedMsg->m_iMonthTypeExtra;
-                giWeekType = type_week_type(receivedMsg->m_iWeekType);
-                giWeekTypeExtra = receivedMsg->m_iWeekTypeExtra;
-                diffSize = receivedMsg->m_diffSize;
+                giMonthType = pMsg->m_iMonthType;
+                giMonthTypeExtra = pMsg->m_iMonthTypeExtra;
+                giWeekType = type_week_type(pMsg->m_iWeekType);
+                giWeekTypeExtra = pMsg->m_iWeekTypeExtra;
+                diffSize = pMsg->m_diffSize;
 
                 if (!waitingForRetransmit) {
                     logFile.Log(DATA_COMPGEN(
                         0x00677fc0, xferSendingDoneLog,
                         "Sending confirmation we are done!"));
                     done = true;
-                    CGameTransmitConfirmEndMsg pMsg;
+                    CGameTransmitConfirmEndMsg msg;
                     TransmitRemoteDataDPID(
-                        &pMsg, pNetMsg->m_dpidFrom, false, true);
+                        &msg, pNetMsg->m_dpidFrom, false, true);
                 }
                 break;
             }
@@ -9275,8 +9275,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 break;
 
             case RS_CHAT_MSG: {
-                CChatMsg* receivedMsg = static_cast<CChatMsg*>(pNetMsg);
-                ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
+                CChatMsg* pMsg = static_cast<CChatMsg*>(pNetMsg);
+                ReceiveChat(pMsg->m_sMsg, pMsg->m_from);
                 if (inGame) {
                     gpAdvManager->CompleteDraw(false);
                     gpAdvManager->UpdateScreen(0, 0);
