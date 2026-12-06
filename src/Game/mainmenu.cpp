@@ -156,6 +156,8 @@ void TMainMenu::DoModal()
 // the static locals, the address of a flag or of fill, named strings
 // (90.3%), braces, else-if nesting (91.7%), a switch on the drive (86.5%),
 // ternaries (78.4..91.6%), an inline const-reference dialog wrapper.
+// FLAGGED FOR CLEANUP (accepted for 100%): the hoverRef reference bound to
+// hoverID, the later address-taken local described above (93.48% without).
 VA(0x004fb710, 0x484)
 DC_ADDRESS(0x0ea618, 0x398)
 MAC_ADDRESS(0x11ccd0, 0x574)  // admitted row includes the jump table/padding; decoded body ends at +0x46d
@@ -254,7 +256,8 @@ static int MainMenuHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID != lastIMHoverID) {
+        const int& hoverRef = hoverID;
+        if (hoverRef != lastIMHoverID) {
             updatePlease = 1;
             lastIMHoverID = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;

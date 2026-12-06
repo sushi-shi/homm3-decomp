@@ -208,6 +208,15 @@ measured each removal separately against the current source.
   may be the original spelling; no native record decides it. The direct
   member read measures 92.62%. Flagged for cleanup.
 
+- `MainMenuHandler` (game 0x4fb710, restored 2026-12-06 by lane FB for
+  100%): `const int& hoverRef = hoverID` is bound before the hover test.
+  It makes hoverID the function's last address-taken local, which lets
+  the two `format_string` temporaries of the CD arms share one slot as
+  retail's do (frame 0x14, no zero cached in ESI). No native build shows
+  which later local had its address taken; an inline with a reference
+  parameter would do the same. The direct compare measures 93.48%.
+  Flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with
