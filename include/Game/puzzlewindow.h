@@ -19,11 +19,14 @@ class TResourceDisplay;
 // display pointer, 48 puzzle bitmaps, and the selected puzzle index.
 class TPuzzleWindow : public CAdvPopup {
 public:
+    enum EOtherWidgetIDs {
+        BACKGROUND_ID = 200,
+        ROLLOVER_ID = 201
+    };
+
     enum {
         ACCEPT_ID = 0x7802,
         ACCEPT_HELP_ID = 5,
-        BACKGROUND_ID = 200,
-        ROLLOVER_ID = 201,
         NWIDGETS = 5,
         // UpdatePuzzle's return domain: the count of pieces still down.
         // 48 = the full board (puzzlePieces' extent) - ViewPuzzle skips

@@ -15,6 +15,10 @@ class textWidget;
 // what puts ExitDialog in slot 14.
 class TDimensionDoorWindow : public CAdvPopup {
 public:
+    enum EOtherWidgetIDs {
+        MAP_ID = 0
+    };
+
     TDimensionDoorWindow();
     virtual ~TDimensionDoorWindow();
     virtual int WindowHandler(message& msg);
@@ -34,6 +38,10 @@ SIZE(TDimensionDoorWindow, 0x64);
 // adventure action proves the resulting 0x64-byte canonical layout.
 class TSkuttleBoatWindow : public CAdvPopup {
 public:
+    enum EOtherWidgetIDs {
+        MAP_ID = 0
+    };
+
     TSkuttleBoatWindow();
     virtual ~TSkuttleBoatWindow();
     virtual int WindowHandler(message& msg);

@@ -25,7 +25,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 
     const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
-        mapWidget->width, mapWidget->height, 0, 1));
+        mapWidget->width, mapWidget->height, MAP_ID, 1));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -171,7 +171,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 
     const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
-        mapWidget->width, mapWidget->height, 0, 1));
+        mapWidget->width, mapWidget->height, MAP_ID, 1));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
