@@ -464,11 +464,9 @@ its loader's local. Recorded with reasons: TAdvMenu's statics (carried by
 TAdventureMapWindow), the campaign handlers' unread `q`/`x`, hiscore's
 `lastIMHoverID` (no cell), the Remap/SaturateGraphics debug counters,
 `Clear`'s unread `slot_order` and the three statics Complete moved. Locals:
-351 renames to the Dreamcast spelling in 46 units, where the pairing is one
+355 renames to the Dreamcast spelling in 46 units, where the pairing is one
 local of a type on each side, a same-type group paired by role, or one
-same-type name stem; renamed functions keep their scores, and two exact
-functions whose CUR sits below 100 from unit state (TransmitSaveGame,
-ReceiveHeroTownData) keep their names so their MAX holds. Of the 685
+same-type name stem; every renamed function keeps its score. Of the 685
 Dreamcast-only names left, 370 have same-type candidates whose pairing is
 not clear from type, order or name; 243 have no unmatched local of that type
 (our code differs in type or uses a temporary); 72 sit in functions where we
