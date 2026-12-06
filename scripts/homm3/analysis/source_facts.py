@@ -668,8 +668,9 @@ class CandidateParser:
     def translation_unit_for(self, header: Path, module: str | None = None) -> Path | None:
         """A manifest unit whose include closure reaches *header*: the one
         named like the Dreamcast *module* that emitted the body when it
-        includes the header, else the first such unit by path. A header has
-        no profile of its own; any including unit supplies one."""
+        includes the header, else the first such unit by path, preferring
+        units of the header's own tree (include/Game/x.h -> src/Game). A
+        header has no profile of its own; any including unit supplies one."""
         from homm3.core.cc_wrap import scan_header_deps
         self._load_commands()
         if self.includers is None:
@@ -685,7 +686,9 @@ class CandidateParser:
             named = [unit for unit in units if unit.stem.lower() == stem]
             if named:
                 return named[0]
-        return units[0] if units else None
+        tree = header.resolve().parent.name
+        own = [unit for unit in units if unit.parent.name == tree]
+        return (own or units or [None])[0]
 
     def _load_commands(self):
         if self.commands is None:

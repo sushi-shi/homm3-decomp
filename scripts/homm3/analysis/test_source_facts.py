@@ -354,6 +354,19 @@ class DcOnlyClaimTest(unittest.TestCase):
                 self.assertEqual(parser.translation_unit_for(header, 'BETA.obj'), units['beta'].resolve())
                 # A module whose unit does not include the header falls back.
                 self.assertEqual(parser.translation_unit_for(header, 'gamma.obj'), units['alpha'].resolve())
+                # The header's own tree wins the fallback over an earlier path.
+                own_header = root / 'include/Game/own.h'
+                own_header.parent.mkdir()
+                own_header.write_text('int own;\n')
+                (root / 'src/Game').mkdir(parents=True)
+                for name, path in (('aaa', root / 'aaa.cpp'), ('zzz', root / 'src/Game/zzz.cpp')):
+                    path.write_text('#include "Game/own.h"\n')
+                    rows.append({'file': str(path), 'arguments': [shutil.which('clang'),
+                                 '--target=i686-pc-windows-msvc', '-I' + str(root / 'include'),
+                                 '/c', str(path)]})
+                parser = facts.CandidateParser(root)
+                self.assertEqual(parser.translation_unit_for(own_header),
+                                 (root / 'src/Game/zzz.cpp').resolve())
                 mangled = parser.locate(header, 3, module='beta.obj')
                 self.assertEqual(mangled, '?amount@@YAHPBUCell@@@Z')
                 candidate = parser(header, mangled, module='beta.obj')
