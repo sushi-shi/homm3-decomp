@@ -3207,7 +3207,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // swapped; dynamic_cast of the lookup result alone has no null test (84.10%).
 // The nested `if (pTarget != NULL) { if (cast == NULL) clear; } else clear;`
 // form also gives 92.85% (same swap); forms differing between the arms lose
-// the shared tail (82-84%).
+// the shared tail (82-84%). compile-m over 64 declaration offsets
+// (2026-12-06): the `||` form is one assembly (M=1, 92.85), so the EDI/EBX
+// swap is source, not handle state.
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
