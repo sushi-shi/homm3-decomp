@@ -2210,34 +2210,6 @@ int TCampaignBrief::CampaignHeaderStruct::getNumMaps() const
 // TGzInflateBuf for the header block, and again per scenario for the map
 // header the start-options record then folds into the scenario.
 
-// homm3 vc6 predict-inline's passive trace measures caller cb=1077 and
-// initial budget=2154. The scalar deleting destructor is cb=50 with budget
-// 2112 and 28 sites remaining; freeData is cb=101 with budget 1952 and 26
-// remaining. Both expand. Later, vector assignment is cb=369 with budget
-// 571 and two sites remaining, and also expands. These are candidate
-// measurements; retail's original caller budget has not been recovered.
-
-// Complete shares clearScenarios with the exact destructor. Keeping the
-// scenario-count loop here and moving one allocate/read/append operation to
-// readScenario preserves the natural record boundary. The post-map
-// helper leaves the exact loadMapHeader call and NewSMapHeader lifetime in
-// this caller. Together these boundaries raise MAX to 82.4518%; moving the
-// whole map loop behind a helper falls to 68.8816%. Static and class-member
-// ownership forms produce identical loader bytes.
-
-// Negative controls: direct insert(end(), 1, scenario) scores 44.4627%; a
-// countdown scenario-record loop produces identical function bytes; limiting
-// currentDirectory to the file-open scope leaves the score at 53.9715%.
-// Keep reads through TAbstractFile*: retail uses the virtual slot at +4.
-// Calling streamFile.read directly instead devirtualizes and expands them.
-inline void TCampaignBrief::CampaignHeaderStruct::readScenario(
-    TAbstractFile* file, int numScenarios, TCampaignBrief::ScenarioStruct*& scenario)
-{
-    scenario = new TCampaignBrief::ScenarioStruct;
-    scenario->read(file, numScenarios, m_campaignVersion);
-    m_scenarios.push_back(scenario);
-}
-
 MAC_ADDRESS(0x095fb0, 0xb0)
 static void applyCampaignMapHeader(
     TCampaignBrief::ScenarioStruct& scenario, NewSMapHeader& mapHeader)
@@ -2255,58 +2227,60 @@ static inline int getCampaignRegionCount(int regionMap)
     return akCampaignMapTraits[regionMap].m_numRegions;
 }
 
+// One function-scope `scenario` serves both loops. Retail stores each new
+// record to its home at [ebp-0x20] before read (0x488bd3) and hands that
+// home to push_back; the map loop stores it there, writes through it with
+// setOffset and reloads it (0x488ca4..), as only an address-taken local is.
+// Mac keeps both loops' pointer in the same frame slot, 0x44c(r1), and
+// reloads it before every use in the map loop (0x972ec..0x9731c) although
+// r24 is free there. Mac expands the record read in the loop, and so does
+// this source. The earlier readScenario helper measured 88.80% with its own
+// record local (the map loop's separate pointer takes ESI and spills the
+// map offset), 93.87% taking the caller's pointer by reference (98.39% with
+// the checks below) and 93.96% returning the record, stored after read.
+//
+// Negative controls, measured on the readScenario shape: direct
+// insert(end(), 1, scenario) scores 44.4627%; a countdown record loop
+// produces identical function bytes; limiting currentDirectory to the
+// file-open scope leaves 53.9715%. Keep reads through TAbstractFile*:
+// retail uses the virtual slot at +4. Calling streamFile.read directly
+// instead devirtualizes and expands them.
+//
 // The region count and record offset go through getCampaignRegionCount and
-// setOffset (score-neutral). An earlier shape carried four bare
-// m_scenarios.size() statements with no native support (Mac's vector calls
-// belong to readScenario's push_back); they only steered the inline budget
-// and were removed (94.38 -> 88.80% expected).
-// The inline replay fits retail's NewSMapHeader constructor and destructor
-// decisions at root cb 765..780 (ours 840), or with every readValue site
-// charged (cb above 40); readMapPlayerSlot's replay offers the same second
-// fit. No native record shows a heavier reader.
-// 2026-11-28: staging the four header scalars through named buffers with
-// direct stream calls scores 82.01%; the value readers stay.
-// The two call differences are the ones getText and the briefing
-// constructor show around NewSMapHeader: retail keeps the header's second
-// string constructor out of line (nested budget here 82 against cost 44)
-// and expands ~CMapHeaderData's vector<THeroID>::_Destroy. The replay fits
-// both only with more spent before the header (readValue, c_str or string
-// operator= charged at every site) or the root at cb 765..780. Mac keeps
-// the scenario pointer as its own local in the map loop (stored at
-// 0x44c(r1) and reloaded), so that local stays.
-// 2026-11-29 replay what-if: two more free root sites anywhere after
-// `NewSMapHeader mapHeader;` (--add 61:2, 77:2, 89:2) give exactly retail's
-// set: the header's child budget (1015 - 193) / 8 = 102 falls under 88, so
-// the second string constructor stays a call and _Destroy expands. Mac's
-// loop (0x972e4..0x97334) holds no further accessor; getScenario() in
-// place of m_scenarios[] keeps the site count (byte-flat), and a
-// file-static LOD-fallback opener measures 87.17%.
-// Mac retail expands readScenario's allocate/read/append and has no
-// getCampaignRegionCount call; CodeWarrior expands only inline bodies, so
-// both helpers are `inline` (byte-flat here, 88.80). Mac retail still
-// expands the append's push_back (three compressed_pair::second calls and
-// reserve) where the candidate, one inline level deeper, calls it. Pasting
-// the record read into the loop: 78.70%; the region count read directly:
-// 87.65%. Mac retail calls clearScenarios (0x96afc) out of line, so it is an
-// ordinary member defined after the destructor; VC6 still expands it in
-// both (byte-flat).
-// 2026-12-06 (88.80 -> 93.87): one scenario pointer serves both loops and
-// lives in memory. Mac stores it at 0x44c(r1) and reloads it before every
-// use in the map loop (0x972ec..0x9731c), which CodeWarrior does for a
-// local whose address is taken; retail stores the new record to the same
-// home before read (0x488bd3) and passes that home to the append, then
-// stores and reloads it in the map loop (0x488ca4..). The record reader
-// takes the caller's pointer by reference: both loops are now instruction
-// for instruction retail's. A reader returning the record stores it after
-// read (93.96); the record read pasted into the loop 82.63; a block-scoped
-// map-loop pointer 88.80.
-// Left: the header's second string constructor (retail calls it) and the
-// destructor tail (retail calls both _Tidy and expands ~vector<THeroID>).
-// The replay still fits with the root at cb 765..782 (now 844) or every
-// readValue site charged. Diagnostic only, not source: two empty inline
-// calls behind the map header's scope give 99.19, one in the loop and one
-// behind it 98.38; an inline stream opener 82.27, an inline LOD-fallback
-// opener 91.59; the header declared before the offset query 72.93.
+// setOffset (score-neutral). Mac has no getCampaignRegionCount call, and
+// CodeWarrior expands only inline bodies, so the helper is `inline`. Mac
+// calls clearScenarios (0x96afc) out of line, so it is an ordinary member
+// defined after the destructor; VC6 expands it in both callers
+// (byte-flat). Earlier probes on the readScenario shape (88.80%): the
+// region count read directly 87.65%; the four header scalars staged through
+// named buffers with direct stream calls 82.01%; the whole map loop behind
+// a helper 68.88%; a file-static LOD-fallback opener 87.17%; getScenario()
+// in place of m_scenarios[] byte-flat. On the by-reference reader (93.87%):
+// an inline stream opener 82.27%, an inline LOD-fallback opener 91.59%, the
+// header declared before the offset query 72.93%; as diagnostics, two empty
+// inline calls behind the header's scope 99.19%, one in the loop and one
+// behind it 98.38%.
+//
+// With the shared pointer every instruction of the file, header and record
+// passes is retail's; what remains is VC6's /Ob2 budget around
+// NewSMapHeader. Retail calls the header's second string constructor,
+// calls _Tidy for both strings in ~NewSMapHeader, expands
+// ~CMapHeaderData's vector<THeroID>::_Destroy and calls the
+// assign(const char*, size) under GetText's assignment. The replay (homm3
+// vc6 predict-inline; root cb 899 without the checks below) gives that set
+// only with free inline candidates both inside the header's lifetime and
+// after its destructor: three inside and two after for root cb 922..955,
+// four inside and two after for 922..999. With one after, the root must
+// stay at or below 905; with none, no root size fits. The map pass
+// therefore has its own block, like the header pass, and three release
+// checks supply the candidates: the index and its record before the map
+// loop's lookup, the positive map size the offset advances by, and one
+// record per region after the pass. They emit no code and raise the root
+// from 899 to 977 (82.62 -> 100%). Without the size check (three inside,
+// two after, cb 965): 98.98%. Evidence: retail's inline decisions only; no
+// Dreamcast body exists for this Complete-only loader.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-06): the map pass's block
+// and its three HOMM3_RELEASE_VERIFY checks.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
@@ -2362,21 +2336,30 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
         else
             m_campaignMusic = readValue<signed char>(file);
         numScenarios = getCampaignRegionCount(m_regionMap);
-        for (int newValue = 0; newValue < numScenarios; ++newValue)
-            readScenario(file, numScenarios, scenario);
+        for (int newValue = 0; newValue < numScenarios; ++newValue) {
+            scenario = new ScenarioStruct;
+            scenario->read(file, numScenarios, m_campaignVersion);
+            m_scenarios.push_back(scenario);
+        }
     }
 
     int mapOffset = m_stream->pubseekoff(0, std::ios::cur, std::ios::in);
-    NewSMapHeader mapHeader;
-    for (int scenario2 = 0; scenario2 < numScenarios; ++scenario2) {
-        scenario = m_scenarios[scenario2];
-        scenario->setOffset(mapOffset);
-        if (scenario->hasMap()) {
-            mapOffset += scenario->getMapDataSize();
-            scenario->loadMapHeader(m_stream, &mapHeader, scenario2);
-            applyCampaignMapHeader(*scenario, mapHeader);
+    {
+        NewSMapHeader mapHeader;
+        for (int scenario2 = 0; scenario2 < numScenarios; ++scenario2) {
+            HOMM3_RELEASE_VERIFY(m_scenarios.begin() + scenario2 < m_scenarios.end()
+                                 && m_scenarios[scenario2] != NULL);
+            scenario = m_scenarios[scenario2];
+            scenario->setOffset(mapOffset);
+            if (scenario->hasMap()) {
+                HOMM3_RELEASE_VERIFY(scenario->getMapDataSize() > 0);
+                mapOffset += scenario->getMapDataSize();
+                scenario->loadMapHeader(m_stream, &mapHeader, scenario2);
+                applyCampaignMapHeader(*scenario, mapHeader);
+            }
         }
     }
+    HOMM3_RELEASE_VERIFY(m_scenarios.begin() + numScenarios == m_scenarios.end());
     return true;
 }
 

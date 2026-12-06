@@ -226,6 +226,23 @@ measured each removal separately against the current source.
   parameter would do the same. The direct compare measures 93.48%.
   Flagged for cleanup.
 
+- `TCampaignBrief::CampaignHeaderStruct::load` (customcampaign.cpp,
+  adopted 2026-12-06 for 100%): the map pass has its own block, and three
+  `HOMM3_RELEASE_VERIFY` checks (the index and its record before the map
+  loop's lookup, the positive map size the offset advances by, one record
+  per region after the pass) supply four free inline candidates inside
+  `NewSMapHeader`'s lifetime and two after its destructor. The replay needs
+  candidates on both sides: with none after the destructor no root size
+  fits, with one the root must stay at or below 905. The root goes from
+  899 to 977 tuples, inside the 922..999 window in which retail's second
+  string constructor and both `~NewSMapHeader` `_Tidy` calls stay calls and
+  `~CMapHeaderData`'s `_Destroy` expands (82.62 -> 100%; without the size
+  check, 98.98%; the same checks on the by-reference `readScenario` reader
+  this replaced, 98.39%). The function-scope `scenario` pointer shared by
+  both loops is recovered, not a lever: retail and Mac keep it in one
+  address-taken slot. No Dreamcast body exists and the Mac pair is
+  unscored: flagged for cleanup.
+
 ## Removed inline-budget probes and duplicate helpers
 
 The three closing quest assertions compared a string's `length()` with
