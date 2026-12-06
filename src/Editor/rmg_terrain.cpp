@@ -128,7 +128,8 @@ public:
     // The constructor at 0x5b3940 builds 116 first/count pairs from the
     // fixed table; both pickers read them through getSubsetProps (Loki
     // 0x0836cd70), the constructor indexes the array itself.
-    struct _TGroundShapeMap {
+    class _TGroundShapeMap {
+    public:
         _TTileSubsetProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2][2];  // [shape][flipX][flipY]
 
         _TGroundShapeMap();
@@ -152,6 +153,11 @@ public:
     // Public: VC6 gives the nested _TGroundShapeMap no access to private
     // members, and its constructor reads the table.
     static const TRmgTerrainTransitionEntry _s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT];
+
+private:
+    // Private, and its type a class: in the map editor's .bss the decorated
+    // name `0V_TGroundShapeMap` falls between kDirtTraits and kRoughTraits,
+    // where retail keeps the object; the public or struct spellings do not.
     static const _TGroundShapeMap _s_kGroundShapeMap;
 };
 
@@ -469,78 +475,86 @@ static const TNormalTerrainTypeTraits::TTileProps g_rmgWaterPatternEntries[33] =
     {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
 };
 
+// The ten traits objects live in the anonymous namespace with their classes:
+// retail's .bss holds them in one run at the namespace's place in both
+// images, ordered as k<Terrain>Traits orders them in the namespace's table
+// (docs/vc6/data-layout.md). No symbol names them.
+namespace {
+
 // Retail's nine atexit callbacks load the matching rule into ecx and tail-call
 // TTerrainTypeTraits::~TTerrainTypeTraits (0x005B3850). VC6 emits the same callbacks
 // through the implicit derived destructor, whose bytes and vtable relocation
 // are identical to the retained base destructor (LINK folds the two bodies).
 DATA(0x006a48d0)
-static TNormalTerrainTypeTraits g_rmgDirtRule(1, 1, 50, 46, g_rmgDirtPatternEntries);
+TNormalTerrainTypeTraits kDirtTraits(1, 1, 50, 46, g_rmgDirtPatternEntries);
 
-VA_COMPGEN(0x005b3b60, 0x23, STATIC_CTOR, g_rmgDirtRule)
+VA_COMPGEN(0x005b3b60, 0x23, STATIC_CTOR, kDirtTraits)
 
-VA_COMPGEN(0x005b3b90, 0x0a, STATIC_DTOR, g_rmgDirtRule)
+VA_COMPGEN(0x005b3b90, 0x0a, STATIC_DTOR, kDirtTraits)
 DATA(0x006a44f8)
-static TNormalTerrainTypeTraits g_rmgSandRule(0, 1, 70, 24, g_rmgSandPatternEntries);
+TNormalTerrainTypeTraits kSandTraits(0, 1, 70, 24, g_rmgSandPatternEntries);
 
-VA_COMPGEN(0x005b3ba0, 0x23, STATIC_CTOR, g_rmgSandRule)
+VA_COMPGEN(0x005b3ba0, 0x23, STATIC_CTOR, kSandTraits)
 
-VA_COMPGEN(0x005b3bd0, 0x0a, STATIC_DTOR, g_rmgSandRule)
+VA_COMPGEN(0x005b3bd0, 0x0a, STATIC_DTOR, kSandTraits)
 DATA(0x006a3d88)
-static TNormalTerrainTypeTraits g_rmgGrassRule(1, 1, 50, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kGrassTraits(1, 1, 50, 79, g_rmgLandPatternEntries);
 
-VA_COMPGEN(0x005b3be0, 0x23, STATIC_CTOR, g_rmgGrassRule)
+VA_COMPGEN(0x005b3be0, 0x23, STATIC_CTOR, kGrassTraits)
 
-VA_COMPGEN(0x005b3c10, 0x0a, STATIC_DTOR, g_rmgGrassRule)
+VA_COMPGEN(0x005b3c10, 0x0a, STATIC_DTOR, kGrassTraits)
 DATA(0x006a3f70)
-static TNormalTerrainTypeTraits g_rmgSnowRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kSnowTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
 
-VA_COMPGEN(0x005b3c20, 0x23, STATIC_CTOR, g_rmgSnowRule)
+VA_COMPGEN(0x005b3c20, 0x23, STATIC_CTOR, kSnowTraits)
 
-VA_COMPGEN(0x005b3c50, 0x0a, STATIC_DTOR, g_rmgSnowRule)
+VA_COMPGEN(0x005b3c50, 0x0a, STATIC_DTOR, kSnowTraits)
 DATA(0x006a46e0)
-static TNormalTerrainTypeTraits g_rmgSwampRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kSwampTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
 
-VA_COMPGEN(0x005b3c60, 0x23, STATIC_CTOR, g_rmgSwampRule)
+VA_COMPGEN(0x005b3c60, 0x23, STATIC_CTOR, kSwampTraits)
 
-VA_COMPGEN(0x005b3c90, 0x0a, STATIC_DTOR, g_rmgSwampRule)
+VA_COMPGEN(0x005b3c90, 0x0a, STATIC_DTOR, kSwampTraits)
 DATA(0x006a4ab8)
-static TNormalTerrainTypeTraits g_rmgRoughRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kRoughTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
 
-VA_COMPGEN(0x005b3ca0, 0x23, STATIC_CTOR, g_rmgRoughRule)
+VA_COMPGEN(0x005b3ca0, 0x23, STATIC_CTOR, kRoughTraits)
 
-VA_COMPGEN(0x005b3cd0, 0x0a, STATIC_DTOR, g_rmgRoughRule)
+VA_COMPGEN(0x005b3cd0, 0x0a, STATIC_DTOR, kRoughTraits)
 DATA(0x006a5070)
-static TNormalTerrainTypeTraits g_rmgSubterraneanRule(1, 1, 60, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kSubterraneanTraits(1, 1, 60, 79, g_rmgLandPatternEntries);
 
-VA_COMPGEN(0x005b3ce0, 0x23, STATIC_CTOR, g_rmgSubterraneanRule)
+VA_COMPGEN(0x005b3ce0, 0x23, STATIC_CTOR, kSubterraneanTraits)
 
-VA_COMPGEN(0x005b3d10, 0x0a, STATIC_DTOR, g_rmgSubterraneanRule)
+VA_COMPGEN(0x005b3d10, 0x0a, STATIC_DTOR, kSubterraneanTraits)
 DATA(0x006a4e88)
-static TNormalTerrainTypeTraits g_rmgLavaRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+TNormalTerrainTypeTraits kLavaTraits(1, 1, 80, 79, g_rmgLandPatternEntries);
 
-VA_COMPGEN(0x005b3d20, 0x23, STATIC_CTOR, g_rmgLavaRule)
+VA_COMPGEN(0x005b3d20, 0x23, STATIC_CTOR, kLavaTraits)
 
-VA_COMPGEN(0x005b3d50, 0x0a, STATIC_DTOR, g_rmgLavaRule)
+VA_COMPGEN(0x005b3d50, 0x0a, STATIC_DTOR, kLavaTraits)
 DATA(0x006a4ca0)
-static TNormalTerrainTypeTraits g_rmgWaterRule(0, 0, 0, 33, g_rmgWaterPatternEntries);
+TNormalTerrainTypeTraits kWaterTraits(0, 0, 0, 33, g_rmgWaterPatternEntries);
 
-VA_COMPGEN(0x005b3d60, 0x23, STATIC_CTOR, g_rmgWaterRule)
-VA_COMPGEN_AT(h3maped, 0x004bacce, 0x17, STATIC_CTOR, g_rmgWaterRule)
+VA_COMPGEN(0x005b3d60, 0x23, STATIC_CTOR, kWaterTraits)
+VA_COMPGEN_AT(h3maped, 0x004bacce, 0x17, STATIC_CTOR, kWaterTraits)
 
-VA_COMPGEN(0x005b3d90, 0x0a, STATIC_DTOR, g_rmgWaterRule)
+VA_COMPGEN(0x005b3d90, 0x0a, STATIC_DTOR, kWaterTraits)
 DATA(0x006a48c8)
-static TRockTraits g_rmgRockRule;
+TRockTraits kRockTraits;
 
 // Same owner/atexit and folded base-destructor proof as the pattern rules.
-VA_COMPGEN(0x005b3da0, 0x16, STATIC_CTOR, g_rmgRockRule)
+VA_COMPGEN(0x005b3da0, 0x16, STATIC_CTOR, kRockTraits)
 
-VA_COMPGEN(0x005b3dc0, 0x0a, STATIC_DTOR, g_rmgRockRule)
+VA_COMPGEN(0x005b3dc0, 0x0a, STATIC_DTOR, kRockTraits)
+
+} // namespace
 
 DATA(0x00642bd8)
 TTerrainTypeTraits* const g_rmgTerrainRules[kNumTerrainTypes] = {
-    &g_rmgDirtRule, &g_rmgSandRule, &g_rmgGrassRule, &g_rmgSnowRule,
-    &g_rmgSwampRule, &g_rmgRoughRule, &g_rmgSubterraneanRule,
-    &g_rmgLavaRule, &g_rmgWaterRule, &g_rmgRockRule
+    &kDirtTraits, &kSandTraits, &kGrassTraits, &kSnowTraits,
+    &kSwampTraits, &kRoughTraits, &kSubterraneanTraits,
+    &kLavaTraits, &kWaterTraits, &kRockTraits
 };
 
 // Four reflections of the eight neighbour slots. Read from the pinned

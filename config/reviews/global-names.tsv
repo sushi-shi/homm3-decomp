@@ -665,17 +665,7 @@ g_sacrificeBeneficiaryValidTarget	proven	valid_target
 g_sacrificeIndexIsValid	proven	index_is_valid
 g_splitArmyMode	no-compatible-dc-ref		Complete 0x6a3d08 (int) is referenced by 0x5ae5b0 swapManager::Reset, 0x5aedc0 swapManager::DrawSelector. Army-splitting mode is set by the swap interface and reset when the split operation finishes. No matching named data reference in swapManager::Reset (DC 0x15c534).
 g_swapManager	no-compatible-dc-ref		Windows 0x6a3d30 (0x5aac76, 0x5ae44a, 0x5ae597, 0x5aeb43). The swapManager constructor saves this. TSwapWindow::UpdateArrows and CSwapMgrNetMsgHandler::HandleNetMsg read that manager. Dreamcast 0x1d3100 has no data name (0x15c51c, 0x1594e8).
-g_rmgGrassRule	no-compatible-dc-ref		Retail 0x6a3d88, 484 bytes. Terrain slot 2 selects this object. Retail initializer 0x5b3be0 passes 79 frames and special-tile chance 50. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850aa20.
-g_rmgSnowRule	no-compatible-dc-ref		Retail 0x6a3f70, 484 bytes. Terrain slot 3 selects this object. Retail initializer 0x5b3c20 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850ac20.
 g_rmgTerrainPatternRanges	proven	TRockTraits::_s_kGroundShapeMap	Loki exports the 928-byte rock ground-shape map at 0x850a280. The retail constructor fills the same 116 ranges.
-g_rmgSandRule	no-compatible-dc-ref		Retail 0x6a44f8, 484 bytes. Terrain slot 1 selects this object. Retail initializer 0x5b3ba0 passes 24 frames and special-tile chance 70. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850a820.
-g_rmgSwampRule	no-compatible-dc-ref		Retail 0x6a46e0, 484 bytes. Terrain slot 4 selects this object. Retail initializer 0x5b3c60 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850ae20.
-g_rmgRockRule	no-compatible-dc-ref		Retail 0x6a48c8, 8 bytes. Terrain slot 9 selects the 8-byte TRockTraits constructed at 0x5b3da0. Loki constructs the unnamed concrete object at 0x850b804 separately from its two named static members.
-g_rmgDirtRule	no-compatible-dc-ref		Retail 0x6a48d0, 484 bytes. Terrain slot 0 selects this object. Retail initializer 0x5b3b60 passes 46 frames and special-tile chance 50. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850a620.
-g_rmgRoughRule	no-compatible-dc-ref		Retail 0x6a4ab8, 484 bytes. Terrain slot 5 selects this object. Retail initializer 0x5b3ca0 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b020.
-g_rmgWaterRule	no-compatible-dc-ref		Retail 0x6a4ca0, 484 bytes. Terrain slot 8 selects this object. Retail initializer 0x5b3d60 passes 33 frames and special-tile chance 0. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b620.
-g_rmgLavaRule	no-compatible-dc-ref		Retail 0x6a4e88, 484 bytes. Terrain slot 7 selects this object. Retail initializer 0x5b3d20 passes 79 frames and special-tile chance 80. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b420.
-g_rmgSubterraneanRule	no-compatible-dc-ref		Retail 0x6a5070, 484 bytes. Terrain slot 6 selects this object. Retail initializer 0x5b3ce0 passes 79 frames and special-tile chance 60. Loki constructs the corresponding private TNormalTerrainTypeTraits at 0x850b220.
 g_resourceNamesResource	proven	?ResourceNames@@3PBVTTextResource@@B
 g_luckInfo	proven	?cLuckInfo@@3PAPBDA
 g_mineNames	no-compatible-dc-ref	
