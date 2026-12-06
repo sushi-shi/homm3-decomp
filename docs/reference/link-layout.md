@@ -493,15 +493,15 @@ the second object is open: Loki's file list names no other Windows
 source we lack (all its files map to units except `Bitmap8.cpp` and the
 Linux `cppbridge.cpp`).
 
-What remains per tool id after it (retail minus candidate):
+What remains per tool id after it (retail minus candidate; measured again 2026-12-06, lane LX):
 
 | tool id | game | h3maped | h3ccmped | leads |
 | --- | ---: | ---: | ---: | --- |
-| 0/0 (Victor) | 7 | 7 | 7 | Victor members only dropped code reached ([victor-library](../vc6/victor-library.md)) |
-| 1/0 (short imports) | 35 | 12 | 14 | the runs above |
+| 0/0 (Victor) | 0 | 0 | 0 | closed by lane VR2's cascades ([victor-library](../vc6/victor-library.md)) |
+| 1/0 (short imports) | 4 | 0 | 0 | the game's four open runs above; the editors' Victor imports are loaded |
 | 10/8168 (LIBCMT C) | 2 | 0 | 1 | game: members of the dropped Victor or game code (pass 2); h3ccmped: one member whose one KERNEL32 import h3ccmped does not otherwise name (single-import candidates include `_getpid`, `_mkdir`, `_chmod`, `_rmdir`, `_strdate`, `_strtime`, `_getdrives`, `_beep`/`_sleep`) |
 | 11/8447 (C++) | 0 | 1 | 1 | open |
-| 12/7291 (OLDNAMES) | 0 | 1 | 1 | see below (closed by the `strdup` app-name copies, to be confirmed at the next full link) |
+| 12/7291 (OLDNAMES) | 0 | 0 | 0 | closed by the `strdup` app-name copies (confirmed by the 2026-12-06 links) |
 
 OLDNAMES: each editor loads one alias member (`_stricmp`, from three
 Libraries members) where retail loads two, and LIBCMT does not grow in
