@@ -2239,10 +2239,15 @@ def vc6_data_name(mangled: str, candidates, unit: str) -> str | None:
     # const storage class (`?k@@3ABQBDB`), clang none (`...A`)
     if re.search(r"@3AB.*A$", mangled) and mangled[:-1] + "B" in candidates:
         return mangled[:-1] + "B"
-    clang_anon = re.compile(r"\?A0x[0-9A-Fa-f]+@")
+    # The claim spells its anonymous namespace as clang's hash (`?A0x..@`)
+    # or, once retail_labels.data.own_anonymous_namespace has respelled a
+    # TU's own namespace, as a reviewed retail scope (`?%<path><n>@`) - at
+    # every occurrence, the recurrence in the datum's type included, where
+    # VC6 back-references the scope (`VTPattern@2@B`).
+    clang_anon = re.compile(r"\?A0x[0-9A-Fa-f]+@|\?%[^@]+@")
     # a namespace-scope const object has internal linkage, and VC6 emits it
     # under its bare C name (`_castleGenerator2`), whatever its namespace
-    internal = re.fullmatch(r"\?(\w+)@(?:\?A0x[0-9A-Fa-f]+@)?@3.*B", mangled)
+    internal = re.fullmatch(r"\?(\w+)@(?:\?A0x[0-9A-Fa-f]+@|\?%[^@]+@)?@3.*B", mangled)
     if internal and "_" + internal.group(1) in candidates:
         return "_" + internal.group(1)
     if not (clang_anon.search(mangled) or msvc_names.LOCAL_STATIC_SCOPE.search(mangled)):

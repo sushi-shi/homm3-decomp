@@ -344,6 +344,44 @@ class DataSpellingTest(unittest.TestCase):
         # A non-const object keeps its decorated spelling.
         self.assertIsNone(vc6_data_name(clang[:-1] + "A", {"_castleGenerator2"}, "TownTypeTraits"))
 
+    def test_a_respelled_own_anonymous_scope_bridges_to_vc6(self):
+        from homm3.retail_labels.source import vc6_data_name
+        # retail_labels.data.own_anonymous_namespace respells every
+        # occurrence of the TU's own namespace as its reviewed retail scope,
+        # the recurrence in the datum's type included; VC6 back-references
+        # that recurrence (FindDlg's TPatterns tables, h3maped)
+        scope = r"?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@"
+        claim = (f"_?akGenerator1Patterns@?1???0TPatterns@{scope}@QAE@XZ@4"
+                 f"QBVTGenerator1Pattern@{scope}@B")
+        vc6 = (f"_?akGenerator1Patterns@?1???0TPatterns@{scope}@QAE@XZ@4"
+               "QBVTGenerator1Pattern@2@B")
+        self.assertEqual(vc6_data_name(claim, {vc6}, "FindDlg"), vc6)
+        self.assertIsNone(vc6_data_name(claim, {vc6}, "MapDoc"))
+        self.assertIsNone(vc6_data_name(claim, {vc6.replace("Generator1", "Generator4")},
+                                        "FindDlg"))
+        # a namespace-scope const object of the respelled namespace takes
+        # its bare C name (TownTypeTraits' castleGenerator1)
+        scope = r"?%C:\Dev\Heroes 3 Exp 2\Editor\TownTypeTraits.cpp373414956@"
+        claim = f"?castleGenerator1@{scope}@3VTAbsoluteGeneratorTraits@{scope}@B"
+        self.assertEqual(vc6_data_name(claim, {"_castleGenerator1"}, "TownTypeTraits"),
+                         "_castleGenerator1")
+        # and a namespace-scope object of a class from the respelled
+        # namespace: CampaignDoc's bonusWriter, a back-referenced type
+        scope = r"?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@"
+        claim = f"?bonusWriter@{scope}@3VTScenarioStartingBonusWriter@{scope}@A"
+        vc6 = f"?bonusWriter@{scope}@3VTScenarioStartingBonusWriter@1@A"
+        self.assertEqual(vc6_data_name(claim, {vc6}, "CampaignDoc"), vc6)
+
+    def test_data_spelling_bridges_a_respelled_own_anonymous_scope(self):
+        from unittest.mock import patch
+        from homm3 import model
+        scope = r"?%C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp315515326@"
+        claim = f"?g_table@{scope}@3PAVTPattern@{scope}@A"
+        vc6 = f"?g_table@{scope}@3PAVTPattern@1@A"
+        with patch.dict(model._EMITTED, {"FindDlg": {vc6}}):
+            self.assertEqual(model.data_spelling(claim, "FindDlg"),
+                             model.normalize_anon_ns_name(vc6, "FindDlg"))
+
     def test_a_local_class_in_a_local_static_s_type_loses_its_scope(self):
         from homm3.retail_labels.source import vc6_data_name
         clang = ("_?akBuildingTextRef@?1??InitializeTownTypeTraitsTable@@YAXXZ@4QAY0CJ@"
