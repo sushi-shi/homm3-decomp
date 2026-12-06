@@ -38,9 +38,9 @@ public:
     {
         return _m_pBits == other._m_pBits && _m_pos == other._m_pos;
     }
-    // Compares the members itself, not through operator==: the campaign
-    // editor's map header reader (h3ccmped 0x422b70) expands it whole in its
-    // copy loops, and its cost there refuses the source's operator*.
+    // Compares the members itself, not through operator==. The campaign
+    // editor's map header reader (h3ccmped 0x422b70) copies through the
+    // game's bitset_iterator instead, whose friend operator!= is free there.
     bool operator!=(const TBitsetIterator& other) const
     {
         return _m_pBits != other._m_pBits || _m_pos != other._m_pos;

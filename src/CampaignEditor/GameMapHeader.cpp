@@ -10,8 +10,8 @@
 #include <algorithm>
 
 #include "va.h"
+#include "bitset_iterator.h"
 #include "CampaignEditor/RawStream.h"
-#include "Editor/BitsetIterator.h"
 #include "Editor/GameMapHeader.h"
 
 // A location: three bytes, x 0xff for none.
@@ -134,30 +134,41 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 
 // int/long count probes changed only folded _read call identities; the
 // container counts retain their unsigned size domain. The first hero ID is
-// compared as a byte and widened for its field; container keys bind as
-// int without unsigned-to-int reference temporaries.
+// compared as a byte and widened for its field (the field-compare form,
+// `if (static_cast<unsigned char>(slot.m_heroID) != 0xff)`, is lower);
+// container keys bind as int without unsigned-to-int reference temporaries.
 // Bind each hero identity before extracting its ID and retain that receiver
 // through the name read, as in the native record loop. The map editor
 // twin's `signed char legacyHeaderByte; stream >> legacyHeaderByte;` scores 72.33% here.
-// Inline replay (2026-12-04, homm3 vc6 predict-inline --tu GameMapHeader
-// --root, readBitset at the 86 tuples TScenarioCrossover::read proves):
-// retail calls string::end() in the name and description erases and expands
-// it in the three later strings, keeps vector::capacity's call in reserve,
-// and in the 128-to-156 hero copy expands reference::operator= and calls
-// bitset<156>::set (0x424b50, 96 bytes, not emitted here). Every decision
-// replays with TBitsetIterator::operator!= free (cb <= 40; a friend
-// non-member form is 40, the member form 44) at a root cost of 1415..1422
-// (now 1516), or with k free root sites after the last one (the custom-hero
-// name's destructor) at 1415..1422 + 20.6k: k = 4 at 1497..1504, k = 5 at
-// 1518..1525. No other single insertion point fits. No natural source of
-// the missing tuples or trailing sites is known: Loki's RoE reader
-// (0x0813e38c) reads through locals and TPlayerInfo setters and has no
-// header class. The 88.53% banked before the reader's cost was known was a
-// partial fit against 89 tuples; this body measures 74.96% (77.10% with the
-// friend operator!=). The map editor twin's spellings (heroes[i].m_name, a
-// named TCustomHero, long counts, the town location after the if), a
-// file-static player-slot reader and an inline THeroIdentity reader were
-// measured against the 89-tuple reader and lowered it.
+// The legacy widening copies use the game's bitset_iterator, as this
+// image's crossover reader does (Campaign.cpp, TScenarioCrossover::read):
+// its friend operator!= (cb 40) is free to the copy's budget, so the hero
+// copy keeps its source operator* call and expands the target's
+// reference::operator=, which calls bitset<156>::set (0x424b50). The map
+// editor's TBitsetIterator member operator!= (cb 44) left 4 there (74.96%).
+// Single statements go unbraced, as in Loki's reader (GameMap.cpp), and
+// the loop indices are declared once ahead of their loops. With
+// bitset_iterator the root costs 1516 tuples braced with for-scope indices
+// (77.08%), 1490 unbraced (84.90%) and 1475 now (91.03%).
+// Inline replay (2026-12-06, homm3 vc6 predict-inline --tu GameMapHeader
+// --root; retail decisions taken from the delinked target): at cost 1475
+// every decision but the three earliest matches. Retail also calls
+// string::end() in the name's erase, bitset<8>::operator[] in the legacy
+// town-type readBitset (0x422fa3, a body folded with bitset<127>) and
+// reference<9>::operator= in the town copy; those need the root at
+// 1395..1398 tuples, or four free root sites after the custom-hero name's
+// destructor at 1477..1480 (five at 1497..1501; one more site ~ +20.6).
+// No insertion before that point fits. Five empty inline calls at the end
+// of the body (a diagnostic only, not source) reproduce every call and all
+// 112 blocks (96.86%); the rest is a one-step EAX/ECX/EDX rotation from the
+// main-town else arm onward. No natural source of those trailing sites or
+// of the 77 missing tuples is known: Loki's RoE reader (0x0813e38c) reads
+// through locals and TPlayerInfo setters and has no header class. The map
+// editor twin's spellings (heroes[i].m_name, a named TCustomHero, long
+// counts, the town location after the if), a file-static player-slot
+// reader and an inline THeroIdentity reader were measured against the
+// 89-tuple reader and lowered it; reading scalars into locals costs more
+// tuples than readValue (`long d; stream >> d; m_dimension = d;` +7).
 // The first divergence is the name read (2026-12-07 trace): string::end()
 // costs 41, one over the free limit, and gets (2836 - 149) / 61 = 44 at
 // m_name's operator>>; retail's call needs (B - 149) / r < 41, i.e. a
@@ -166,36 +177,35 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
-    if (version >= 10) {
+    unsigned int player;
+    unsigned int i;
+    if (version >= 10)
         m_bPlayable = readValue<signed char>(stream) != 0;
-    } else {
+    else
         m_bPlayable = true;
-    }
     m_dimension = readValue<long>(stream);
     m_bTwoLayer = readValue<signed char>(stream) != 0;
     stream >> m_name >> m_desc;
     m_difficulty = readValue<signed char>(stream);
-    if (version >= 20) {
+    if (version >= 20)
         m_maxHeroLevel = readValue<unsigned char>(stream);
-    } else {
+    else
         m_maxHeroLevel = 0;
-    }
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (player = 0; player < kNumPlayers; player++) {
         TPlayerSlot& slot = m_aPlayer[player];
         slot.m_bHumanPlayable = readValue<signed char>(stream) != 0;
         slot.m_bComputerPlayable = readValue<signed char>(stream) != 0;
         slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<signed char>(stream));
         if (version >= 8) {
-            if (version >= 26) {
+            if (version >= 26)
                 slot.m_bCustomTownTypes = readValue<signed char>(stream) != 0;
-            }
-            if (version >= 16) {
+            if (version >= 16)
                 readBitset(stream, &slot.m_townTypes);
-            } else {
+            else {
                 std::bitset<8> townTypes;
                 readBitset(stream, &townTypes);
-                std::copy(TBitsetIterator<8>(townTypes, 0), TBitsetIterator<8>(townTypes, 8),
-                          TBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0));
+                std::copy(bitset_iterator<8>(townTypes), bitset_iterator<8>(townTypes, 8),
+                          bitset_iterator<kNumTownTypes>(slot.m_townTypes));
             }
             slot.m_bRandomTown = readValue<signed char>(stream) != 0;
         }
@@ -211,9 +221,8 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                     slot.m_mainTownType = -1;
                     stream >> slot.m_mainTownLoc;
                 }
-            } else {
+            } else
                 slot.m_bGenerateHero = false;
-            }
         }
         if (version >= 13) {
             slot.m_bRandomHero = readValue<signed char>(stream) != 0;
@@ -224,15 +233,14 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                 stream >> slot.m_heroName;
             }
         }
-        if (version >= 17) {
+        if (version >= 17)
             slot.m_numPlaceholders = readValue<signed char>(stream);
-        } else {
+        else
             slot.m_numPlaceholders = 0;
-        }
         if (version >= 18) {
             unsigned int numHeroes = readValue<unsigned int>(stream);
             slot.m_heroes.resize(numHeroes, THeroIdentity());
-            for (unsigned int i = 0; i < numHeroes; i++) {
+            for (i = 0; i < numHeroes; i++) {
                 THeroIdentity& identity = slot.m_heroes[i];
                 identity.m_heroID = readValue<unsigned char>(stream);
                 stream >> identity.m_name;
@@ -246,32 +254,30 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     _readVictoryCondition(m_vcData, stream, version);
     _readLossCondition(m_lcData, stream, version);
     m_numTeams = readValue<signed char>(stream);
-    if (m_numTeams > 0) {
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+    if (m_numTeams > 0)
+        for (player = 0; player < kNumPlayers; player++)
             m_aTeam[player] = readValue<signed char>(stream);
-        }
-    } else {
+    else
         std::fill_n(m_aTeam, static_cast<unsigned int>(kNumPlayers), 0);
-    }
-    if (version >= 16) {
+    if (version >= 16)
         readBitset(stream, &m_availableHeroes);
-    } else if (version >= 8) {
+    else if (version >= 8) {
         std::bitset<kNumRoEHeroes> availableHeroes;
         readBitset(stream, &availableHeroes);
-        std::copy(TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0), TBitsetIterator<kNumRoEHeroes>(availableHeroes, kNumRoEHeroes),
-                  TBitsetIterator<kNumHeroes>(m_availableHeroes, 0));
+        std::copy(bitset_iterator<kNumRoEHeroes>(availableHeroes), bitset_iterator<kNumRoEHeroes>(availableHeroes, kNumRoEHeroes),
+                  bitset_iterator<kNumHeroes>(m_availableHeroes));
     }
     if (version >= 17) {
         unsigned int numPlaceholderHeroes = readValue<unsigned int>(stream);
         m_placeholderHeroIDs.reserve(numPlaceholderHeroes);
-        for (unsigned int i = 0; i < numPlaceholderHeroes; i++) {
+        for (i = 0; i < numPlaceholderHeroes; i++) {
             THeroID heroID = THeroID(readValue<unsigned char>(stream));
             m_placeholderHeroIDs.push_back(heroID);
         }
     }
     if (version >= 25) {
         unsigned int numCustomHeroes = readValue<unsigned char>(stream);
-        for (unsigned int i = 0; i < numCustomHeroes; i++) {
+        for (i = 0; i < numCustomHeroes; i++) {
             std::string name;
             TPlayerMask availability;
             int heroID = readValue<unsigned char>(stream);
