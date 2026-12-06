@@ -18,12 +18,13 @@
 // get_creature_bank_help_text at 0x40d3f0 reaches the same records with
 // `mov edx, [0x67029c]` - a pointer LOAD. The array carries a constructor,
 // so its cinit initializer at 0x47aa20 is retail's own and stays excluded.
+// Name fits retail's .bss order; no native spelling.
 DATA(0x00695038)
-static type_creature_bank_traits g_creatureBankTraits[const_creature_bank_types];
+static type_creature_bank_traits g_creatureBankTypesImp[const_creature_bank_types];
 
 DATA(0x0067029c)
 const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types] =
-    g_creatureBankTraits;
+    g_creatureBankTypesImp;
 
 // Mac array-construction descriptor at TOC-0x75bc names this member ctor.
 DC_ADDRESS(0x07152c, 0x1c)
@@ -118,7 +119,7 @@ bool initialize_creature_bank_traits()
 
     int row = 2;
     for (int bank = 0; bank < const_creature_bank_types; ++bank) {
-        type_creature_bank_traits* traits = &g_creatureBankTraits[bank];
+        type_creature_bank_traits* traits = &g_creatureBankTypesImp[bank];
         const TSpreadsheetResource::TStringVector& resource = sheet->GetRow(row);
         traits->m_name = resource[0];
 
