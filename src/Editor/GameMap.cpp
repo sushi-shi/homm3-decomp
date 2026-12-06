@@ -1030,7 +1030,7 @@ void TGameMap::_TImpl::_TVictoryConditionValidater::visit(const TVCDefeatHero& v
 {
     const TGameObject* pObj = _m_map.getPObject(vc.getHeroRef());
     if (pObj != NULL) {
-        if (dynamic_cast<const TBasicHero*>(pObj) != NULL) {
+        if (isHero(*pObj)) {
             _m_bValid = true;
         } else {
             const TTown* pTown = dynamic_cast<const TTown*>(pObj);
@@ -1051,7 +1051,7 @@ VA(0x0041f075, 0x4c)
 void TGameMap::_TImpl::_TVictoryConditionValidater::visit(const TVCDefeatMonster& vc)
 {
     const TGameObject* pObj = _m_map.getPObject(vc.getMonsterRef());
-    _m_bValid = pObj != NULL && dynamic_cast<const TMonster*>(pObj) != NULL;
+    _m_bValid = pObj != NULL && isMonster(*pObj);
 }
 
 VA(0x0041f0c8, 0x17)
@@ -1064,7 +1064,7 @@ VA(0x0041f0df, 0x44)
 bool TGameMap::_TImpl::_TVictoryConditionValidater::_isTown(const TMapObjectRef& objRef) const
 {
     const TGameObject* pObj = _m_map.getPObject(objRef);
-    return pObj != NULL && dynamic_cast<const TTown*>(pObj) != NULL;
+    return pObj != NULL && isTown(*pObj);
 }
 
 VA(0x0041f123, 0x4c)
@@ -1079,7 +1079,7 @@ void TGameMap::_TImpl::_TLossConditionValidater::visit(const TLCLoseHero& lc)
 {
     const TGameObject* pObj = _m_map.getPObject(lc.getHeroRef());
     if (pObj != NULL) {
-        if (dynamic_cast<const TBasicHero*>(pObj) != NULL) {
+        if (isHero(*pObj)) {
             _m_bValid = true;
         } else {
             const TTown* pTown = dynamic_cast<const TTown*>(pObj);
