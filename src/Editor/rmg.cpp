@@ -8860,7 +8860,13 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // compiler-generated cleanup differ.
 // Preserve the alignment fallback, full neighbourhood scan and tied-site list.
 // Both Windows images form the fallback's town count before calling rand()
-// and keep it in alignment's home; Mac 0x248888 branches to 9 or 8 first.
+// and keep it in alignment's home; Mac 0x248888 branches to 9 or 8 first,
+// straight into alignment's register r18 (0x248894/0x24889c), which then
+// receives the remainder. Holding the count in alignment itself moves the
+// editor's candidate allocator byte and new town into alignment's dead home
+// (+0xc), as retail has them (99.98 -> 100; the game is byte-equal); a
+// separate count local, an if/else count (both 99.98) and the count inside
+// the modulus (97.85) do not.
 // Mac 0x248924..0x24893c copies only the level of the returned level
 // position into the scan position, scans the trigger's neighbourhood with a
 // whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
@@ -8868,13 +8874,14 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // The neighbourhood cell is a named pointer: the editor then adds the cell
 // base to the scaled index before the zone read, as retail does at
 // 0x4a9208 (99.39 -> 99.98; the game is byte-equal).
-// Residual: the game reloads the column start before `this` at the row
-// latch (+0x310); the editor keeps the candidate allocator byte and the new
-// town in alignment's dead home (+0xc) where this build uses zone's (+8).
+// Residual (game; the editor is exact): the game reloads the column start
+// before `this` at the row latch (+0x310).
 // The latch order is source, not handle state: compile-m over 64
 // declaration offsets gives one assembly (2026-12-06). One function-scope
 // item pointer for the candidate, neighbour and final lookups is flat here
 // (it moves writeMapHeader's CUR through TU state only).
+// FLAGGED FOR CLEANUP (accepted for 100%): the town count held in alignment
+// (2026-12-06); a named count is the plainer spelling.
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
@@ -8885,8 +8892,8 @@ bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
         || alignment == eTownNeutral) {
         alignment = slot->selectAllowedTown();
         if (alignment == eTownNeutral) {
-            int townCount = m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : TOWN_TYPE_ROE_COUNT;
-            alignment = rand() % townCount;
+            alignment = m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : TOWN_TYPE_ROE_COUNT;
+            alignment = rand() % alignment;
         }
     }
     if (!zone->m_hasPrimaryTown)

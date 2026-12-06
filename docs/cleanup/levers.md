@@ -470,3 +470,14 @@ inlined getter's `-1` arm and the test apart (`or ebp, -1` / `cmp ebp,
 -1`); VC6 folds them whenever the two statements are adjacent
 (behavior-catalog D12b). Which statement the original had there is not
 known: the binding is the one measured form that costs no instruction.
+
+## Town count in the alignment parameter (lane OD, 2026-12-06)
+
+`type_random_map_generator::tryPlaceAdditionalTown` (game 0x544d90, h3maped
+0x4a901a) stores the fallback's town count in `alignment` and then assigns
+`rand() % alignment` to it. Mac 0x248894/0x24889c load the count straight
+into alignment's register r18, but CodeWarrior could give a separate count
+local that register too, so the spelling is not proven. It moves the map
+editor's empty-allocator byte and new-town spill into alignment's dead home
+(+0xc) and makes that copy exact (99.98 -> 100); the game is byte-equal.
+
