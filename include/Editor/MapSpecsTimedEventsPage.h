@@ -39,9 +39,10 @@ protected:
     afx_msg void OnEditEventButton();
     afx_msg void OnRemoveEventButton();
     afx_msg void OnRemoveAllEventButton();
-    afx_msg void OnSelChangeEventsList();
-    afx_msg void OnSelCancelEventsList();
-    afx_msg void OnDblClkEventsList();
+    // Loki's handler names (0x081ddcac, 0x081ddf30, 0x081ddf8c).
+    afx_msg void OnSelChangeEventsListbox();
+    afx_msg void OnSelCancelEventsListbox();
+    afx_msg void OnDblClkEventsListbox();
     afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
     afx_msg void OnMoveUpButton();
     afx_msg void OnMoveDownButton();

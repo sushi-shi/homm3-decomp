@@ -29,9 +29,10 @@ static const int g_stackControlIds[kNumArmyStacks][3] = {
 };
 
 // Inserts a creature in the list's order after the "none" row, its item
-// data the creature.
+// data the creature. Loki names its port, in the file's anonymous
+// namespace, addCreatureTypeToComboBox (0x081f342c).
 VA(0x004025b1, 0x78)
-static void addCreature(CComboBox& combo, TCreatureType creature)
+static void addCreatureTypeToComboBox(CComboBox& combo, TCreatureType creature)
 {
     int index = combo.GetCount();
     while (index > 0) {
@@ -200,7 +201,7 @@ BOOL TArmyDlg::OnInitDialog()
         unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
         for (unsigned int creature = 0; creature < numCreatures; creature++) {
             if (akCreatureTypeTraits[creature].level >= 0)
-                addCreature(typeCombo, TCreatureType(creature));
+                addCreatureTypeToComboBox(typeCombo, TCreatureType(creature));
         }
         if (_m_mapVersion >= GAME_VERSION_AB && _m_bRandomCreatures) {
             for (unsigned int random = 0; random < kNumRandomCreatureTypes; random++) {
