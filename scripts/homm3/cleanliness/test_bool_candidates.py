@@ -135,6 +135,28 @@ void caller(Base* b)
 """
 
 
+AGGREGATE = r"""
+struct Obstacle { int hex; unsigned char visible; unsigned char native; };
+unsigned char sides[2];
+void place(int side, bool shown)
+{
+    Obstacle o = { 3, shown, sides[side] };
+    if (o.visible && o.native)
+        return;
+}
+"""
+
+
+class Aggregates(unittest.TestCase):
+    def test_braced_elements_write_their_fields(self):
+        facts = scan(AGGREGATE)
+        nodes = {n["key"]: n for n in facts["nodes"]}
+        by_name = {n["name"]: k for k, n in nodes.items()}
+        results = bc.evaluate(nodes, facts["events"], {}, {})
+        self.assertEqual(results[by_name["Obstacle::visible"]]["tier"], "strong")
+        self.assertIsNone(results[by_name["Obstacle::native"]]["tier"])
+
+
 class Overrides(unittest.TestCase):
     def test_a_virtual_family_shares_its_tier(self):
         facts = scan(OVERRIDES)
@@ -153,6 +175,16 @@ class Overrides(unittest.TestCase):
 
 
 class Pure(unittest.TestCase):
+    def test_comment_column(self):
+        self.assertEqual(
+            bc.keep_comment_column("    unsigned char m_x;   // +0x4", "    bool m_x;   // +0x4"),
+            "    bool m_x;            // +0x4")
+        self.assertEqual(
+            bc.keep_comment_column("    unsigned char m_x;  // +0x4", "    bool m_x;  // +0x4"),
+            "    bool m_x;  // +0x4")
+        self.assertEqual(bc.keep_comment_column("    unsigned char m_x;", "    bool m_x;"),
+                         "    bool m_x;")
+
     def test_native_positions(self):
         bools, bytes_, data = bc.native_positions(SYMBOLS + [
             {"kind": "data", "name": "g_flag", "type": "unsigned char", "source": "dreamcast",

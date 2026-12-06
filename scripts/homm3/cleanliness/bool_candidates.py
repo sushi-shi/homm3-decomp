@@ -54,7 +54,7 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 3
+VERSION = 4
 CACHE = "build/bool-candidates"
 REVIEWS = "config/reviews/bool-candidates.tsv"
 TIERS = ("proof", "strong")
@@ -377,6 +377,16 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
                 continue
             return cursor
 
+    def aggregate(init_list) -> list[tuple]:
+        """(field, element) pairs of a braced aggregate initializer."""
+        canonical = init_list.type.get_canonical()
+        if canonical.kind != T.RECORD:
+            return []
+        fields = [c for c in canonical.get_declaration().get_children()
+                  if c.kind == K.FIELD_DECL]
+        elements = [c for c in init_list.get_children() if c.kind.is_expression()]
+        return list(zip(fields, elements))
+
     def callee_of(call):
         ref = call.referenced
         if ref is None or ref.kind not in function_kinds:
@@ -575,6 +585,15 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
         if ckind == K.ARRAY_SUBSCRIPT_EXPR:
             event(key, "read", "index", ref)
             return
+        if ckind == K.INIT_LIST_EXPR:
+            for field, element in aggregate(context):
+                if same(element, top):
+                    target = key_of(field)
+                    if target:
+                        event(key, "read", "to-node", ref, other=target)
+                        return
+            event(key, "read", "store", ref, type="aggregate element")
+            return
         if ckind == K.SWITCH_STMT:
             event(key, "read", "switch", ref)
             return
@@ -629,6 +648,11 @@ def scan_unit(ci, source: Path, arguments, root: Path, names: frozenset, skip=()
             chain_function[1] = key_of(cursor)
             if kind == K.CONSTRUCTOR:
                 constructor_inits(cursor)
+        elif kind == K.INIT_LIST_EXPR:
+            for field, element in aggregate(cursor):
+                key = key_of(field)
+                if key:
+                    record_write(key, element, cursor)
         elif kind == K.RETURN_STMT and chain_function[1]:
             values_of = [c for c in cursor.get_children() if c.kind.is_expression()]
             if values_of:
@@ -834,6 +858,38 @@ def fix_edits(nodes: dict, selected: set[str]) -> tuple[list, list[str]]:
     return sorted(set(edits), key=lambda e: (e[0], e[1])), problems
 
 
+_TRAILING = re.compile(r"^(.*?\S)(\s{2,})(//.*)$")
+
+
+def keep_comment_column(old: str, new: str) -> str:
+    """`new` with its trailing `//` comment moved back to `old`'s column
+    when `old` aligned it (a wider gap than two spaces): a shorter type
+    leaves the aligned comment where it was."""
+    before, after = _TRAILING.match(old), _TRAILING.match(new)
+    if not before or not after or len(before.group(2)) <= 2:
+        return new
+    column = len(before.group(1)) + len(before.group(2))
+    code = after.group(1)
+    if len(code) + 2 > column:
+        return new
+    return code + " " * (column - len(code)) + after.group(3)
+
+
+def realign(root: Path, edits: list, originals: dict) -> None:
+    """Restore the comment column of every line an edit shortened."""
+    lines = defaultdict(set)
+    for path, start, _end, _old, _new in edits:
+        lines[path].add(originals[path][:start].count(b"\n"))
+    for path, numbers in lines.items():
+        old = originals[path].decode("latin-1").split("\n")
+        text = (root / path).read_bytes().decode("latin-1").split("\n")
+        if len(old) != len(text):
+            continue
+        for number in numbers:
+            text[number] = keep_comment_column(old[number], text[number])
+        (root / path).write_bytes("\n".join(text).encode("latin-1"))
+
+
 def main(argv=None) -> int:
     from homm3.core import common
     ap = argparse.ArgumentParser(prog="homm3 bool-candidates",
@@ -878,7 +934,9 @@ def main(argv=None) -> int:
                 break
             selected |= more
         edits, problems = fix_edits(nodes, selected)
+        originals = {path: (root / path).read_bytes() for path in {e[0] for e in edits}}
         applied, more = bl.apply_edits(root, edits)
+        realign(root, edits, originals)
         for problem in problems + more:
             print(f"[bool-candidates] {problem}", file=sys.stderr)
         print(f"[bool-candidates] retyped {applied} declaration spelling(s)")
