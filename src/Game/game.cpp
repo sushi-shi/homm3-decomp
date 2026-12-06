@@ -350,8 +350,8 @@ void generator::update_bonus()
     if (townType == -1)
         return;
 
-    for (int index = 0; index < player.numTowns; index++) {
-        town* this_town = gpGame->GetTown(player.towns[index]);
+    for (long i = 0; i < player.numTowns; i++) {
+        town* this_town = gpGame->GetTown(player.towns[i]);
         if (this_town->townType == townType)
             this_town->change_generator_bonus(type[0], 1);
     }

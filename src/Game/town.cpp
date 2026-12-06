@@ -1209,7 +1209,7 @@ DC_LOC(1581, 52)
 long town::get_legion_bonus(long dwelling) const
 {
     game* currentGame = gpGame;
-    int tier = dwelling % TOWN_DWELLING_COUNT + 1;
+    long level = dwelling % TOWN_DWELLING_COUNT + 1;
     hero* pGarrisonHero = NULL;
     hero* visitingHero = NULL;
     int bonus = 0;
@@ -1225,7 +1225,7 @@ long town::get_legion_bonus(long dwelling) const
             visitingHero = currentGame->GetHero(cell->extraInfo);
     }
 
-    switch (tier) {
+    switch (level) {
     case TOWN_DWELLING_TIER_2:
         if (visitingHero)
             bonus = 5 * visitingHero->IsWieldingArtifact(eArtifactLegsOfLegion);

@@ -1921,11 +1921,11 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
             return -1;
     }
 
-    int numArmies = thisBox->Creatures.GetNumArmies();
-    char_buffer = numArmies;
+    long number = thisBox->Creatures.GetNumArmies();
+    char_buffer = number;
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
-    for (x = 0; x < numArmies; ++x) {
+    for (x = 0; x < number; ++x) {
         short short_buffer = static_cast<short>(thisBox->Creatures.armies[x]);
         outfile->write(&short_buffer, sizeof(short_buffer));
         short count = thisBox->Creatures.numTroops[x];
