@@ -174,6 +174,23 @@ follow [handle-order.md](handle-order.md); probe results are measured with
   * locals, nested `{}` blocks and parameters in **earlier function
     bodies**, inline functions included. Three locals in an earlier
     function gave +3 to a later static; one block plus one local gave +2.
+  * moving an in-class member body behind its class as an `inline`
+    definition: + (its parameters + 1) per body. The out-of-line
+    definition mints its parameters again plus one unnamed handle; where
+    `inline` is written (declaration, definition or both) does not matter,
+    and an unused in-class body costs the same as a used one. Measured
+    2026-12-06 with the `il handles` probe and on real TUs, where the
+    jump-table `$L` numbers move by the same amount: widget.h's eight
+    bodies +10, cspriteframe.h's eleven Draw facades +143, hero.h's 36
+    bodies +57, cmbtmgr.h's fifteen bodies +34. Each move broke an exact
+    function: philai `AI_enter_town`, `CEnterNameEdit::OnKillFocus`,
+    `hero::GiveArtifact` (two frame slots or two loads swap) and
+    `advManager::DoCombat` (one load hoisted). The four headers therefore
+    keep those bodies in class, with reviewed `order_placements.tsv` rows.
+    Shift windows measured with real compiles (shift mod 64 that stays
+    exact): `OnKillFocus` 0..4 and 38..63 for its file static, `DoCombat`
+    0..34 and 58..63 for its file-level handles, `AI_enter_town` 0 and
+    12..63 for a top-of-TU insert.
 * **String literals** get a handle at their first use in the TU. A literal
   used in an earlier function body is created there, and any edit before
   that use moves it.
