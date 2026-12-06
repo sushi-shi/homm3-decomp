@@ -6793,9 +6793,13 @@ void TRmgZone::incrementObjectCount(TAdventureObjectType objectType)
 // keeps the direction in the dead object home (+8) and the table cursor in
 // position.m_z's (+0x14); here the step cost shares +8 with the pushed zero,
 // the direction takes +0x14 and the cursor the object copy's slot. Moving
-// the nextPosition, nextCost or direction declarations (function, loop or
+// the nextPosition or direction declarations (function, loop or
 // statement scope), ++/+=/post-increment spellings and an inline search
 // helper (frame 0x54) do not move them.
+// The step cost is declared at function scope: it then takes retail's own
+// slot at the top of the frame (-0x10) in both images (game 94.76 -> 94.96,
+// editor 90.72 -> 90.99). Every other local hoisted with it, and one cell
+// pointer for the seed, the popped cell and the neighbour, are byte-equal.
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
@@ -6804,6 +6808,7 @@ void type_random_map_generator::addObject(type_object* object, TRmgMapPosition p
     TObjectType* prototype = object->m_properties->m_prototype;
     TAdventureObjectType objectType = prototype->getType();
     ++m_objectCountByType[objectType];
+    int nextCost;
     if (prototype->hasTrigger()) {
         TTilePoint trigger = prototype->getTriggerLoc();
         std::vector<TRmgMapPosition> positions;
@@ -6825,7 +6830,7 @@ void type_random_map_generator::addObject(type_object* object, TRmgMapPosition p
             costs.pop_back();
             int cost = m_map.getMapItem(currentPosition)->m_zoneState.m_objectDistance;
             for (int direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-                int nextCost = cost + 2;
+                nextCost = cost + 2;
                 if (direction & 1)
                     ++nextCost;
                 TRmgMapPosition nextPosition = currentPosition + g_rmgDirections[direction];
@@ -7236,6 +7241,10 @@ void type_random_map_generator::placeGuard(int value, TRmgMapPosition position)
 // range erase, naming candidateCount before the empty test, a connection
 // direction getter (game 94.84, editor 98.79), the other position formed
 // from the copied position (89.77) and a direction reference (98.46).
+// 2026-12-06: single accessor/field toggles of the template, terrain,
+// level-position, zone and lookup reads here and in placeGuard are flat or
+// lower in the game (the editor loses its exact state with most), and one
+// function-scope cell pointer for the scan and the crossings is byte-equal.
 // Keep the canonical helper calls.
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
@@ -7497,6 +7506,14 @@ void type_random_map_generator::floodShipyardWater(type_object* shipyard)
 // Passing both fields directly, as the other three callers do, closes the
 // editor (100) but lowers the game 100 -> 97.00; the strength local alone
 // gives the same pair, the value local alone 99.52 / 98.52.
+// No form found serves both (2026-12-06, game / editor): a generator
+// wrapper taking the connection 97.61 / 100 or the value 97.74 / 99.52,
+// with a strength local inside 94.62 / 100, the whole unguarded test in a
+// helper 94.62 / 100, accessors for the strength, the value or both 97.00
+// ..97.74 / 99.52..100, const references 97.00 / 100, const locals and
+// function-scope locals 100 / 99.05, the value captured first 98.52 /
+// 99.52. Retail's game copy snapshots the strength in EBX and rereads the
+// value; its editor copy pushes both from memory.
 VA(0x00541AD0, 0x5B0)
 MAC_ADDRESS(0x2446ac, 0x55c) // anchor-callee connectZones; thiscall, ret 8; retail-only
 unsigned char type_random_map_generator::createShipyardConnection(
@@ -8380,9 +8397,14 @@ TRmgPoint type_random_map::traceBranchEnd(TRmgPoint from, TRmgPoint toward, int 
 // before the compare (0x4a82db; 99.01 -> 99.86, the game is byte-equal).
 // Measured with the helper: the arguments swapped 99.34 / 97.71, y-first
 // difference locals 98.39 / 98.49, a TRmgVector difference 97.95 / 98.02.
-// Residual: the editor places the final position between
-// the two containers (frame 0x70). Declaring that position at function scope
-// leaves the editor flat and lowers the game 99.12 -> 91.56. Naming an
+// Residual: the game reloads the final scan's row before its level after
+// markObstacleFillPatch (+0x528); the editor homes the final position
+// between the two containers (-0x6c..-0x64, frame 0x70) where this build
+// lets it share the loop temporaries' slots (0x68). The position declared
+// first, after the cell pointer, after the cell count or ahead of the
+// level loop, alone or with every loop local at function scope, is flat
+// in both images (2026-12-06); an earlier build measured the function-scope
+// position at game 99.12 -> 91.56. Naming an
 // extra endpoint copy adds a reload absent from retail. Pair-operation
 // helpers lose the container boundaries; shared midpoint and perpendicular
 // helpers were recorded as disturbing the three exact path callers; point
@@ -8698,6 +8720,13 @@ void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
 // Exact 688-byte body: explicit primary-skip initialization restores all
 // four fixed-count loops. Starting the density sum/product before the two
 // input arrays restores the scheduler's stack homes and register allocation.
+// Editor residual (98.72): retail loads the count, multiplies it by the
+// step in a second register and stores the step first (0x4a8f29), where the
+// game multiplies the step by the count in place. A named step local
+// (`int step = product / densities[c]; steps[c] = step; counts[c] *= step;`)
+// is the editor's code exactly (100) and lowers the game to 99.06; the
+// spelled-out product in either operand order, every declaration order of
+// the four arrays and function-scope loop locals are flat or lower.
 // Delaying those accumulators or conditional-expression starts fall short;
 // reusing sum as spacing and shared density helpers are neutral.
 // All 49 blocks and the complete instruction/relocation stream reproduce.
@@ -9704,7 +9733,9 @@ void type_random_map_generator::commitTreasureGroup(TRmgTreasureGroup* group,
 // operand order. Separate scans, copy-initializing the guard scan, a zeroed
 // result assigned conditionally, and byte/bool predicate result forms are
 // lower; moving the shared declaration to entry or splitting the X/Y bounds
-// checks is editor-flat.
+// checks is editor-flat. One guard y read as a bare field (the bounds test
+// or the scan start) raises the editor to 99.99 and leaves the game; both
+// lower the game (99.58). One function-scope source cell is byte-equal.
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
 VA_AT(h3maped, 0x004aa603, 0x3b4)

@@ -1045,7 +1045,10 @@ inline void computeAdjacentDirs(
 // (99.62) was dropped on 2026-12-04: it is not a source fact. Also flat at
 // 99.62 with that block (2026-12-03): the neighbour test as an enclosing
 // block instead of `continue`, and the loop point direct-initialised from
-// the sum.
+// the sum. An inline member for the two opening statements, which
+// paintRectangle's else arm repeats, is no substitute for that block: game
+// 81.92 (84.87 as one expression), and the editor loses both callers
+// (92.98, paintRectangle 52.08) (2026-12-06).
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
