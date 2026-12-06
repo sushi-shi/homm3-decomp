@@ -25,7 +25,9 @@ written to it and every use of its value, and sorts them into tiers:
             reference, or a store into a wider integer. A hypothesis: build
             its users before retyping.
 
-A declaration a native source types otherwise is excluded: a decorated name
+A declaration config/reviews/bool-candidates.tsv keeps as a byte (name as
+printed, and the measured reason) is excluded like one a native source
+types otherwise: a decorated name
 with `E`/`D`/`C` at the position (parameters, returns, globals), or a
 CodeView member/local typed `char`/`signed char`/a wider integer (only 0x20
 can be a lowered bool). A proof whose other uses conflict is reported with
@@ -52,8 +54,9 @@ import sys
 
 from homm3.cleanliness import bool_literals as bl
 
-VERSION = 1
+VERSION = 2
 CACHE = "build/bool-candidates"
+REVIEWS = "config/reviews/bool-candidates.tsv"
 TIERS = ("proof", "strong")
 
 # Event kinds. A write's value, or a read's use.
@@ -724,13 +727,31 @@ def codeview_types(root: Path, nodes: dict) -> dict:
     return out
 
 
+def load_reviews(path: Path) -> dict:
+    """{declaration name: reason} config/reviews/bool-candidates.tsv keeps as
+    a byte: a measured retail disagreement."""
+    if not path.is_file():
+        return {}
+    kept = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#") or line.startswith("name\t"):
+            continue
+        fields = line.split("\t")
+        if len(fields) >= 2:
+            kept[fields[0]] = fields[1]
+    return kept
+
+
 def classify(root: Path, images=None):
     nodes, events = load(root, images)
+    kept = load_reviews(root / REVIEWS)
     bools, bytes_, data = native_positions(bl.natives(root))
     cv = codeview_types(root, nodes)
     counters = {}
     for key, node in nodes.items():
         reason = counter_evidence(node, bytes_, data, cv, bools)
+        if node["name"] in kept:
+            reason = f"reviewed byte: {kept[node['name']]}"
         if reason:
             counters[key] = reason
     return nodes, events, evaluate(nodes, events, bools, counters), cv
@@ -763,6 +784,18 @@ def describe(node: dict, row: dict, cv: dict) -> str:
     if row["counter"]:
         parts.append(f"    native: {row['counter']}")
     return "\n".join(parts)
+
+
+def units_using(root: Path, keys: set[str], images=None) -> dict:
+    """{image: unit stems} whose scan declares one of the keys in a source
+    file or sees a write or use of one."""
+    out = defaultdict(set)
+    for image, unit, data in bl.cached_units(root, CACHE, images):
+        if any(key in keys for key in data.get("events", {})) or any(
+                node["key"] in keys and not node["file"].endswith(".h")
+                for node in data.get("nodes", [])):
+            out[image].add(unit)
+    return dict(out)
 
 
 def fix_edits(nodes: dict, selected: set[str]) -> tuple[list, list[str]]:
@@ -799,6 +832,9 @@ def main(argv=None) -> int:
     ap.add_argument("--kind", choices=("field", "global", "local", "param", "return"),
                     action="append")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--units-of", action="store_true",
+                    help="print, per image, the units that declare or use the selection "
+                         "(the units to build after a fix)")
     ap.add_argument("--fix", action="store_true",
                     help="retype the selected tier (proof or strong) and respell literals")
     ap.add_argument("--jobs", type=int, default=8)
@@ -820,7 +856,14 @@ def main(argv=None) -> int:
     if args.fix:
         if not args.tier or set(args.tier) - set(TIERS):
             sys.exit("--fix needs --tier proof or --tier strong")
-        edits, problems = fix_edits(nodes, set(chosen))
+        selected = set(chosen)
+        while True:                                   # a virtual's family moves together
+            more = {e["other"] for key in selected for e in events.get(key, [])
+                    if e["kind"] == "override" and e["other"] in nodes} - selected
+            if not more:
+                break
+            selected |= more
+        edits, problems = fix_edits(nodes, selected)
         applied, more = bl.apply_edits(root, edits)
         for problem in problems + more:
             print(f"[bool-candidates] {problem}", file=sys.stderr)
@@ -832,6 +875,10 @@ def main(argv=None) -> int:
             for problem in more:
                 print(f"[bool-candidates] {problem}", file=sys.stderr)
             print(f"[bool-candidates] respelled {changed} literal(s)")
+        return 0
+    if args.units_of:
+        for image, units in sorted(units_using(root, set(chosen), args.images).items()):
+            print(f"{image}: {' '.join(sorted(units))}")
         return 0
     if args.json:
         print(json.dumps([dict(nodes[k], images=sorted(nodes[k]["images"]),

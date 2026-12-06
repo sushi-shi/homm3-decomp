@@ -80,7 +80,9 @@ lowered `bool`.
   rejects the declaration.
 - **proof-conflict**: proven, but another use is not bool-like. These are
   listed with their conflicts and never fixed.
-- **excluded**: a native source types the declaration otherwise. The
+- **excluded**: a native source types the declaration otherwise, or
+  config/reviews/bool-candidates.tsv keeps it as a byte (a measured retail
+  disagreement, noted beside the declaration). The
   decorated name has a byte at the position, or CodeView names another type,
   or the decorated name says `bool` there and `bool-literals` owns it.
 - **unused**: never read and only ever zeroed, so nothing shows what it
