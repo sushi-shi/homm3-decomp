@@ -3169,6 +3169,10 @@ static void unblock_lith(hero* current_hero,
 // byte-flat were a function-scope candidateRaw, operand swaps of the start
 // comparisons, `numTowns == 0`, DC's local order in mark_strategic_map and
 // spellings of the get_cell argument (casts, explicit type_point copy).
+// Flatter forms of the selection ladder (2026-12-06): an if/else-if chain
+// 99.30%, a replacesBest(...) helper 83.31%, the nearby arm's two distance
+// tests merged into one condition 97.63%; only the distant arm's else-if
+// keeps the exact body.
 VA(0x0042e0b0, 0xb6e)
 DC_ADDRESS(0x033cf8, 0x46a)
 MAC_ADDRESS(0x0332f8, 0x71c)  // anchor-caller move_hero + order bracket
@@ -3270,6 +3274,10 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
         if (point.value == 0 && value <= rawValue)
             continue;
+        // A critical point always wins. Otherwise, against a best point of
+        // the same kind (both valueless or both valued): a nearby point beats
+        // a distant one; of two nearby points the closer wins, then the more
+        // valuable; of two distant points the more valuable wins.
         if (!point.is_critical
             && ((best_point.value == 0 && point.value == 0)
                 || (best_point.value > 0 && point.value > 0))) {
@@ -3279,13 +3287,11 @@ int AI_choose_destination(hero* current_hero, long max_distance,
                 if (best_point.is_nearby) {
                     if (bestDistance < cell->cost)
                         continue;
-                    if (bestDistance == cell->cost
-                        && value <= rawValue)
+                    if (bestDistance == cell->cost && value <= rawValue)
                         continue;
                 }
-            } else {
-                if (value <= rawValue)
-                    continue;
+            } else if (value <= rawValue) {
+                continue;
             }
         }
 
