@@ -217,7 +217,9 @@ static const TCappedObjectTypeGroup<5> kCappedGeneratorTypes = {
 // infos and (void) casts recover both, but Loki has neither. The tables'
 // end-address names also differ. No gain: ctor parameter order or body
 // assignments, no row references, loop-step ordinal increments, a for-init
-// counter, an out-of-class ctor, this->insert, inline sizeof bounds.
+// counter, an out-of-class ctor, this->insert, inline sizeof bounds; info
+// constructors taking the row or group (a template for the groups, either
+// parameter order) stay out of line (73.01, 2026-12-06).
 VA(0x0041e98d, 0x28d)
 TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
 {
@@ -2947,7 +2949,8 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 // the registers (2026-12-06, 91.44 unless noted) the prototype through
 // begin()[heroID], *(begin() + heroID), a pointer, (&array[0])[heroID];
 // an array reference or a begin() local 89.44; an unsigned hero counter
-// 91.09.
+// 91.09; a `TRawIStream& stream = *pIStream;` alias for every read
+// (constructors given pIStream or &stream) is byte-identical.
 VA(0x00426a65, 0x215)
 void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
 {
@@ -3209,7 +3212,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // form also gives 92.85% (same swap); forms differing between the arms lose
 // the shared tail (82-84%). compile-m over 64 declaration offsets
 // (2026-12-06): the `||` form is one assembly (M=1, 92.85), so the EDI/EBX
-// swap is source, not handle state.
+// swap is source, not handle state. An inline template helper for the
+// typed lookup (pointer ternary, early return, typed local, or a bool &&)
+// stays out of line under /O1, 0% (2026-12-06).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
@@ -3386,7 +3391,9 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // and stays a call (86.82). Reference-assignment spellings of the two
 // availability set() calls add two sites (share 2108/41 = 51, 97.03).
 // Loki's has-teams test through the non-const handle
-// (`_m_pProperties->m_pTeamInfo->getBHasTeams()`) scores 93.10.
+// (`_m_pProperties->m_pTeamInfo->getBHasTeams()`) scores 93.10. Testing
+// presence through `(*_m_pProperties->m_paPlayer)[player].getBPresent()` in
+// the hero loop, as the team loops do, scores 87.75-88.92 (2026-12-06).
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {

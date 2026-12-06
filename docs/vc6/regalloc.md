@@ -2290,6 +2290,18 @@ building and dwelling counters. Read a rotation of spill homes among loop
 locals as "these loops share a variable, or do not", before reading it as
 declaration order.
 
+### Direct- and copy-initialization of point locals (2026-12-06)
+
+Copy-initializing a local from an expression of its own type is byte-flat
+against direct initialization: seventeen position, point, vector and bounds
+locals across thirteen map-editor RMG functions (`T x = expr;` against
+`T x(expr);`) gave the same objects. A converting initialization does not:
+`TTilePoint nearby = TPoint<int>(...) + offset;` and `TTilePoint
+nearby(TPoint<int>(...) + offset);` in the game's `_placeTile` differ by
+four cb in the caller and two inline sites, enough to move a nested
+inline decision (rmg_terrain.cpp has the budget arithmetic). Read a register
+change that follows such a spelling as an inline-budget effect first.
+
 ### A static pointer keeps an inline `this` copy apart (2026-12-06)
 
 `THeroScreenWindow::WindowHandler` (0x4dd2d0) calls small `hero` inlines

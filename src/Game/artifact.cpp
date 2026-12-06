@@ -258,7 +258,8 @@ static inline void InitializeArtifactTraits(int id,
 // helper inline; the game's /Ob2 treats it as before, and the 318-cb helper
 // is never an /O1 candidate in the map editor (docs/vc6/inliner.md, "A row
 // helper that no editor budget reaches"). Failed probe: __forceinline is
-// flat in h3maped and lowers the game initializer.
+// flat in h3maped and lowers the game initializer; defining the helper
+// ahead of the caller is flat in h3maped too, with or without it.
 //
 // The spreadsheet is held only through its TResourcePtr: retail and Mac
 // keep the pointer in the guard slot and reload it for every query.

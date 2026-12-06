@@ -1063,6 +1063,14 @@ inline void computeAdjacentDirs(
 // paintRectangle's else arm repeats, is no substitute for that block: game
 // 81.92 (84.87 as one expression), and the editor loses both callers
 // (92.98, paintRectangle 52.08) (2026-12-06).
+// The EDX walk follows the wrapper decision, not the initialisation: with
+// the loop point direct-initialised (no block) the root is 976 cb against
+// copy-init's 972, the erase site sees 620/5 = 124 (retail's refusal
+// needs <= 122) and the expanded wrapper gives the EDX walk (99.62, editor
+// exact); every variant that keeps the wrapper a call (copy-init, or
+// direct init with field reads in the cardinal probes) takes EBX (99.09).
+// Field reads in those probes 88.02-99.09, an int direction 99.51;
+// compile-m gives one assembly over 154 states (2026-12-06).
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
@@ -1619,6 +1627,9 @@ void TRmgTerrainPainter::getTransitions(
 // terrain and zero-temporary parameter homes; Mac reads flip after it.
 // Const, flat or unbraced tables, +1 spellings, by-value or assigning
 // TPoint constructors, index spellings and return forms change nothing.
+// Also measured (2026-12-06): an index local is flat; the index (88.46) or
+// the pair (86.53) read ahead of getTerrain, and the first probe built
+// through the setters (91.57), are lower.
 VA(0x005b6ba0, 0x24c)
 MAC_ADDRESS(0x258f18, 0x360)
 VA_AT(h3maped, 0x004bcb91, 0x1b1)

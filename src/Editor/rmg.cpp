@@ -10988,7 +10988,9 @@ bool type_random_map_generator::generate()
 // likewise clears five arrays (five bzero calls). Removing it as dead
 // lowered the editor to 97.10. Residual (editor 99.99): generatedHumanTowns
 // and the zone index swap frame slots (-0x24 and -0x14); declaring the count
-// with the arrays or the index ahead of the loop leaves them (or lowers).
+// with the arrays or the index ahead of the loop leaves them (or lowers);
+// a separate surplus count for the reverse pass (`int surplusHumanTowns =
+// generatedHumanTowns - m_humanPlayerCount;`) gives 99.07 (2026-12-06).
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)

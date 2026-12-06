@@ -451,6 +451,8 @@ DATA(0x004c6f30) TScenarioStartingOptionsWriter optionsWriter;
 // ~vector, the TAllocationFailure constructor and the return copy need
 // 56..101 there. push_back(TChoice(hero, player)) with both locals named
 // lands at 143..198 (87.6%: the temporary's ~auto_ptr goes out of line).
+// Per-type inline readers returning the options (`pOptions =
+// readBonusOptions(iStream, version)`) score 29.25% (2026-12-06).
 // With TChoice(<second read>, player) the root cost is 732 and the hero
 // operator= sees 162; retail's decisions need a root cost of about 680..700.
 VA(0x00411ee0, 0x518)

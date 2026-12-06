@@ -471,7 +471,10 @@ TMainFrame::~TMainFrame()
 
 // VC6 probes: reversing the final width-add operands or splitting += was
 // byte-flat; a named CSize also retained its EAX/ECX mismatch (99.9941%).
-// Passing the map-size sum straight to SetPaneInfo scores 99.38%.
+// Passing the map-size sum straight to SetPaneInfo scores 99.38%. A named
+// average width (int or const int&) for its three uses scores 99.62, a
+// const TEXTMETRIC& view of the filled metrics 99.95; compile-m gives one
+// assembly over 147 declaration states (2026-12-06), so this is source.
 VA(0x0045a962, 0x3e7)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
