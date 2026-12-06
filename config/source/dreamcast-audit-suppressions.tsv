@@ -1070,3 +1070,77 @@ hero.obj	0xcf54c	67f838f75e9d	8	Complete's single-page hero screen dropped Dream
 hero.obj	0xcf54c	5188283f2877	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
 hero.obj	0xcf54c	9966d2736e76	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
 hero.obj	0xd2e80	1077adb3d199	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch (hero.cpp notes).
+command.obj	0x6b318	c71893b6af95	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase and ResetRound.
+command.obj	0x6b318	7e402c9b9fc7	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase and ResetRound.
+command.obj	0x6c070	6b2f5272d059	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase and ResetRound.
+command.obj	0x6c070	5552b762261e	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase and ResetRound.
+command.obj	0x6d060	3928379e2ac7	8	Represented by Complete's finishCreaturePlacement (Mac 0x82384), which calls EndPlacementPhase.
+command.obj	0x6eb18	9ce9e986d767	8	Complete tracks the selector as m_selectorArmy and tests Is(creatureImmobilized); Dreamcast's hex-based ValidHex/HasArmy guard has no Complete counterpart.
+command.obj	0x6eb18	235727ed881f	8	Complete tracks the selector as m_selectorArmy and tests Is(creatureImmobilized); Dreamcast's hex-based ValidHex/HasArmy guard has no Complete counterpart.
+command.obj	0x6b318	006d21daf96a	6	Dreamcast-only CheckCastleAttack: Complete has no body of that name and its exact Main makes no such call.
+cmbtmgr.obj	0x5f518	df9955b8ef03	6	Dreamcast-only CheckCastleAttack: Complete has no body of that name and its exact NextArmy makes no such call.
+cmbtmgr.obj	0x63704	2f1702a99a1d	8	Represented by hero::GiveArtifact, which equips the artifact or adds it to the backpack.
+cmbtmgr.obj	0x63704	00950c65df58	8	Represented by hero::GiveArtifact, which equips the artifact or adds it to the backpack.
+cmbtmgr.obj	0x5e3d8	0598721e9d0f	7	Complete's exact FreeArmies only stops the samples; it has no per-army resource release (no Complete army::FreeResources).
+cmbtmgr.obj	0x5feac	922b957abcb8	8	Represented by Complete's chooseArrowTowerAction (0x465f20), which selects the tower's target and passes it to KeepAttack.
+cmbtmgr.obj	0x5feac	0d4be3cdb8d0	8	Represented by Complete's chooseArrowTowerAction (0x465f20), which selects the tower's target and passes it to KeepAttack.
+cmbtmgr.obj	0x5feac	a601a16640e4	8	Represented by Complete's chooseArrowTowerAction (0x465f20), which selects the tower's target and passes it to KeepAttack.
+cmbtmgr.obj	0x5feac	b6613a5324d8	8	Represented by Complete's chooseArrowTowerAction (0x465f20), which selects the tower's target and passes it to KeepAttack.
+cmbtmgr.obj	0x5feac	f8740cf23f10	8	Represented by Complete's chooseArrowTowerAction (0x465f20), which selects the tower's target and passes it to KeepAttack.
+cmbtmgr.obj	0x62478	c57b2b4ce982	7	Complete's exact ViewArmy has no redraw after the dialog; the older Dreamcast statement redrew the frame.
+cmbtmgr.obj	0x62478	40b7cc291f40	7	Complete's exact ViewArmy has no redraw after the dialog; the older Dreamcast statement redrew the frame.
+cmbtmgr.obj	0x5d60c	6503d8e64636	6	Complete's exact Open has no UpdateCombatArea call at this point (older Dreamcast statement).
+cmbtmgr.obj	0x5d60c	dbdd1c8ffb94	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	b953dca9bcb2	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	a3fc12c190e1	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	f515119225de	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	4d7f3db5ce83	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	f594033d12dc	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	47c76392c505	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	23720572cb12	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	a2c06f433178	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	03dcd95d2855	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	a12c8219219d	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	0ac53b94b7c7	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	2d02f642cc6c	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	cb6e905831e8	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	69bf47900b98	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+army.obj	0x4868c	a861ce5980ae	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
+army.obj	0x4868c	c8d497feacfb	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
+army.obj	0x4868c	19bf17b4cdd4	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
+army.obj	0x4868c	d84afc75df00	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
+army.obj	0x4868c	b833275d587c	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
+army.obj	0x4868c	6fdde678d799	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
+army.obj	0x4c210	17bd42d54e2c	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	818bc8ee1140	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	3321d5f4f656	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	ef5df3ef3b93	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	35bb35ebbea4	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	88de7f69204b	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	6a02dcecc1de	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x4c210	f2729342d712	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
+army.obj	0x499e8	d92cc42d8472	5	Deferred: Complete's VC6 library has no std::max; spelling it needs homm3_minmax.h, which re-resolves army.cpp's unqualified min(long, long) (set_AI_expected_damage drops to 96.67%). cppMax keeps the same selector body.
+army.obj	0x4bc84	02251e4568ba	5	Deferred: Complete's VC6 library has no std::max; spelling it needs homm3_minmax.h, which re-resolves army.cpp's unqualified min(long, long) (set_AI_expected_damage drops to 96.67%). cppMax keeps the same selector body.
+spells.obj	0x14f51c	56889920984b	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
+spells.obj	0x14f51c	698232f35c5f	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
+spells.obj	0x155f0c	cc9594289312	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	37273b5587b6	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	83634bd2c0a2	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	e749ef7bced3	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	3d4952eb49dc	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	a08addcb3c6d	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	98def514a1d4	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	e226fc8dba74	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	0c22a07c561d	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	5b04b97c2d17	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x152558	3421df9bdc26	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	32352729a0a0	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	b5900b230ce2	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	6ca6be197cc4	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	da4d48de5baf	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	f4c68231cf5a	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	f9817d55aca8	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	0275ff311327	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	702eb8082695	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	c1ef04109147	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+spells.obj	0x152558	8566dca16b2e	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.

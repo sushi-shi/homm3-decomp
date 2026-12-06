@@ -1732,8 +1732,8 @@ void army::markForEffect()
 // the blow incapacitated the defender (the special's own answer, or a
 // fresh full blind).
 //
-// Dreamcast records the three MarkCreatureEffect source calls; the
-// canonical helper expands through markForEffect at each retail site.
+// Dreamcast line 2100 calls MarkCreatureEffect for this stack directly;
+// the target and the stack behind it go through markForEffect.
 // Mac 0x4d3e8 expands the same owning-side accessor for this stack as for
 // the target and the stack behind it.
 //
@@ -1790,7 +1790,7 @@ bool army::do_attack(army* armyToAttack, int direction)
         }
     }
     gpCombatManager->ResetLimitCreature();
-    markForEffect();
+    gpCombatManager->MarkCreatureEffect(get_owning_side(), index);
     CheckLuck();
     int damage = 0;
     int killed = 0;
