@@ -142,7 +142,7 @@ DC_LOC(179, 10)
 bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
                               unsigned long toID)
 {
-    unsigned char wasHost = IsHost();
+    bool wasHost = IsHost();
     if (!CDPlay::SysMsgHost(pSysMsg, toID))
         return false;
     if (!wasHost)
@@ -461,7 +461,7 @@ DC_LOC(578, 74)
 bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
                           bool guaranteed)
 {
-    unsigned char sent = 0;
+    bool sent = false;
 
     int retries = 0;
 
@@ -2533,7 +2533,7 @@ CGameTransferSmack::CGameTransferSmack()
     m_started = 0;
     m_saveScreen = NULL;
     m_sending = false;
-    m_drawText = 1;
+    m_drawText = true;
 }
 
 VA(0x00557430, 0x22)

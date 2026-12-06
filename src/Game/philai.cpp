@@ -56,9 +56,9 @@ TCreatureType UpgradedCreatureType(TCreatureType type);
 // DC local-procedure records prove this appraisal chain belongs to philai.cpp.
 // All callers are in this TU; keep ordinary static helpers in native order.
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
-                          unsigned char complex_choice);
+                          bool complex_choice);
 static unsigned char wants_skill(const hero* our_hero, TSecondarySkill skill,
-                                unsigned char complex_choice);
+                                bool complex_choice);
 static long get_school_value(const hero* our_hero, TSecondarySkill skill);
 
 int AI_resource_cost(const playerData* player, const int* resources);
@@ -1482,7 +1482,7 @@ int hero::getSeerSkillRewardValue(int skill, int level)
     if (SSLevel[skill] == 0) {
         if (numSSs >= kNumSecSkillsPerHero)
             return 0;
-        if (!wants_skill(this, TSecondarySkill(typedSkill), 1))
+        if (!wants_skill(this, TSecondarySkill(typedSkill), true))
             return 0;
     }
     return get_skill_value(
@@ -1564,7 +1564,7 @@ DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
 DC_LOC(3469, 169)
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
-                     unsigned char complex_choice)
+                     bool complex_choice)
 {
     signed char level = our_hero->get_secondary_skill(skill);
     if (level == eMasteryExpert)
@@ -1714,7 +1714,7 @@ DC_ADDRESS(0x113ae4, 0x138)
 MAC_ADDRESS(0x13e904, 0x178)
 DC_LOC(3645, 55)
 static unsigned char wants_skill(const hero* our_hero, TSecondarySkill first,
-                         unsigned char complex_choice)
+                         bool complex_choice)
 {
     long skillValue[kNumSecSkills];
     TSecondarySkill skillIndex[kNumSecSkills];
@@ -1772,8 +1772,8 @@ void AI_visit_university(hero* currentHero, type_university* university)
             int skill = university->skills[i];
             if (traits.m_gainSecondarySkillChance[skill]
                 && currentHero->get_secondary_skill(TSecondarySkill(skill)) <= 0
-                && wants_skill(currentHero, TSecondarySkill(skill), 1)) {
-                long value = get_skill_value(currentHero, TSecondarySkill(skill), 1);
+                && wants_skill(currentHero, TSecondarySkill(skill), true)) {
+                long value = get_skill_value(currentHero, TSecondarySkill(skill), true);
                 if (value >= bestValue) {
                     bestValue = value;
                     bestSkill = skill;
@@ -2028,8 +2028,8 @@ static long valueOfUniversity(const hero* currentHero,
         int skill = university->skills[i];
         if (traits->m_gainSecondarySkillChance[skill]) {
             if (currentHero->get_secondary_skill(TSecondarySkill(skill)) <= 0) {
-                if (wants_skill(currentHero, TSecondarySkill(skill), 1))
-                    total += get_skill_value(currentHero, TSecondarySkill(skill), 1);
+                if (wants_skill(currentHero, TSecondarySkill(skill), true))
+                    total += get_skill_value(currentHero, TSecondarySkill(skill), true);
             }
         }
     }
@@ -2152,7 +2152,7 @@ DC_LOC(1056, 92)
 static void MoveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode)
 {
-    unsigned char mouseWasVisible = gpMouseManager->IsVis();
+    bool mouseWasVisible = gpMouseManager->IsVis();
     playerData* player = &gpGame->player[current_hero->playerOwner];
 
     check_for_town(current_hero);
@@ -3799,9 +3799,9 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
             return 0;
         if (current_hero->get_secondary_skill(TSecondarySkill(skill)))
             return 0;
-        if (!wants_skill(current_hero, TSecondarySkill(skill), 1))
+        if (!wants_skill(current_hero, TSecondarySkill(skill), true))
             return 0;
-        return get_skill_value(current_hero, TSecondarySkill(skill), 1);
+        return get_skill_value(current_hero, TSecondarySkill(skill), true);
     }
     return static_cast<int>(
         static_cast<float>(

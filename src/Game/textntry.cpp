@@ -58,8 +58,8 @@ textEntryWidget::textEntryWidget() : textWidget()
     textBack = NULL;
     displayOffset = 0;
     style = 0x100;
-    focus = 0;
-    autoDraw = 0;
+    focus = false;
+    autoDraw = false;
     // DC lines 63 and 69 both initialize textBack; the intervening stores
     // set the editor's style/focus flags, and line 70 clears saveBack.
     textBack = NULL;
@@ -77,7 +77,7 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
     : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
 {
     cursorIndex = 0;
-    autoDraw = 0;
+    autoDraw = false;
     textBack = NULL;
     saveBack = NULL;
     if (backgroundIcon)
@@ -86,7 +86,7 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
     textLines = 1;
     bufferSize = static_cast<unsigned short>(textSize);
     Justify = justification;
-    focus = 0;
+    focus = false;
     if (text)
         Text = text;
     if (readType == READ_TYPE_INSET) {

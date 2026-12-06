@@ -37,7 +37,7 @@ public:
 
     type_text_slider(type_text_scroller* scroller, int newX, int newY, int w, int h,
                      int newId, int num, EGraphics graphics, int page,
-                     unsigned char hotKey);
+                     bool hotKey);
 
     virtual void onValueChanged();  // slot 16, retail 0x5b9fa0
 };
@@ -50,7 +50,7 @@ MAC_ADDRESS(0x25b0c4, 0x80)
 type_text_slider::type_text_slider(type_text_scroller* scroller,
                                    int newX, int newY, int w, int h, int newId, int num,
                                    EGraphics graphics, int page,
-                                   unsigned char hotKey)
+                                   bool hotKey)
     : slider(newX, newY, w, h, newId, num, NULL, graphics, page, hotKey)
 {
     m_owner = scroller;
@@ -100,7 +100,7 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
     m_textSlider = new type_text_slider(
         this, this->x + width - 16, this->y, 16, height, -1,
         max(1, m_textLines.size() - m_lineImages.size() + 1),
-        graphics, m_lineImages.size(), 1);
+        graphics, m_lineImages.size(), true);
     // The resource-disposal wrapper setText also uses; the resource overload
     // has no null guard.
     ResourceManager::Dispose(textFont);

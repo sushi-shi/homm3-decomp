@@ -661,7 +661,7 @@ type_spell_choice::type_spell_choice()
     value = 0;
     target_hex = -1;
     second_target_hex = -1;
-    cast_now = 0;
+    cast_now = false;
 }
 
 VA(0x00436980, 0x35)
@@ -674,7 +674,7 @@ type_spell_choice::type_spell_choice(SpellID newSpell, TSkillMastery newMastery,
     value = 0;
     target_hex = -1;
     second_target_hex = -1;
-    cast_now = 0;
+    cast_now = false;
 }
 
 // Both constructors call this ordinary helper in DC; Complete inlines it.
@@ -921,7 +921,7 @@ void type_AI_spellcaster::consider_area_effect(type_spell_choice& choice) const
         if (value > choice.value) {
             choice.target_hex = hex;
             choice.value = value;
-            choice.cast_now = 1;
+            choice.cast_now = true;
         }
     }
 }
@@ -981,7 +981,7 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
             if (value > choice.value) {
                 choice.value = value;
                 choice.target_hex = target->gridIndex;
-                choice.cast_now = 1;
+                choice.cast_now = true;
             }
         }
     }
@@ -1003,7 +1003,7 @@ void type_AI_spellcaster::consider_mass_damage(
     long friendlyDamage = get_group_damage_value(choice.spell, baseDamage,
                                                   our_group, current_hero);
     choice.value = get_mass_damage_effect(enemyDamage, friendlyDamage);
-    choice.cast_now = 1;
+    choice.cast_now = true;
 }
 
 VA(0x004373f0, 0x34)
@@ -2102,7 +2102,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
         choice.cast_now = should_attack_now(*best);
     }
     if (choice.spell == eSpellHaste)
-        choice.cast_now = 1;
+        choice.cast_now = true;
 }
 
 // The per-stack value goes through get_enchantment_function's
@@ -2135,7 +2135,7 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
                                             creatureCast))
             value += (this->*valueOf)(target, choice);
     }
-    choice.cast_now = 1;
+    choice.cast_now = true;
     choice.value = value;
 }
 
@@ -2627,7 +2627,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
                  * damage / (total * 3);
     }
     choice.value = value;
-    choice.cast_now = 1;
+    choice.cast_now = true;
 }
 
 // DC dispatcher line 3167 retains the call to this helper. Line 3098 calls
@@ -2648,7 +2648,7 @@ void type_AI_spellcaster::consider_summon(type_spell_choice& choice) const
         TCreatureType summoned = get_elemental_type(choice.spell);
         choice.value = akCreatureTypeTraits[summoned].AI_value * power;
     }
-    choice.cast_now = 1;
+    choice.cast_now = true;
 }
 
 VA(0x0043bb20, 0x3FC)

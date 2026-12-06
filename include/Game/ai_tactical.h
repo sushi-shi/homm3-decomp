@@ -75,7 +75,7 @@ public:
     long target_hex;  // +0x14 (-1)
     long second_target_hex;  // +0x18 (-1)
     long value;  // +0x1c (0)
-    unsigned char cast_now;  // +0x20 (0)
+    bool cast_now;  // +0x20 (0)
 
     type_spell_choice();
     type_spell_choice(SpellID newSpell, TSkillMastery newMastery,
@@ -257,7 +257,7 @@ protected:
     long can_be_attacked;  // +0x18
     unsigned char win_likely;  // +0x1c
     // Original Dreamcast type_AI_spellcaster::is_creature_spell; retail field role agrees.
-    unsigned char is_creature_spell;  // +0x1d
+    bool is_creature_spell;  // +0x1d
     // Original Dreamcast type_AI_spellcaster::estimate; retail field role agrees.
     type_AI_combat_parameters estimate;  // +0x20
     // Original Dreamcast type_AI_spellcaster::enemy_caster; retail field role agrees.

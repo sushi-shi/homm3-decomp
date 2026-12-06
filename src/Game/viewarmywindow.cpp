@@ -266,8 +266,8 @@ DC_LOC(140, 120)
 TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                                  const hero* thisHero, const town* thisTown,
                                  int x0, int y0, int upgrade,
-                                 unsigned char showDismiss,
-                                 unsigned char showOk,
+                                 bool showDismiss,
+                                 bool showOk,
                                  unsigned char groupAlignments)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
@@ -277,7 +277,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 {
     if (!showOk) {
         upgrade = -1;
-        showDismiss = 0;
+        showDismiss = false;
     }
     Upgrade = upgrade;
 

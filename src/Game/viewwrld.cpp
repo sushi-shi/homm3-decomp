@@ -541,9 +541,9 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    unsigned char foundHero =
+    bool foundHero =
         ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    unsigned char foundBoat =
+    bool foundBoat =
         ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     memset(memoryBuffer->GetMap(0, 0), 0,
@@ -779,9 +779,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    unsigned char foundHero =
+    bool foundHero =
         ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    unsigned char foundBoat =
+    bool foundBoat =
         ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     int drewSomething = 0;

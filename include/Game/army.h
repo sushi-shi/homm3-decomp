@@ -988,7 +988,7 @@ private:
     int iMorale;                           // +0x4e8, DC iMorale
     int iLuck;                             // +0x4ec, DC iLuck
     unsigned char reset_this_round;              // +0x4f0, DC reset_this_round
-    unsigned char is_area_effect_target;  // +0x4f1
+    bool is_area_effect_target;  // +0x4f1
     army_array bound_armies;      // +0x4f4
     army_array binders;           // +0x504
     army_array aura_clients;      // +0x514

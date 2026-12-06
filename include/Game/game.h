@@ -1440,7 +1440,7 @@ public:
     // retail copy is in philai.obj; emission does not give that TU ownership.
     // Mac expands this version-aware wrapper before the retained global
     // IsBaseCreature call in CombatMonsterEvent and the hill-fort guards.
-    unsigned char isBaseCreature(TCreatureType creature) const
+    bool isBaseCreature(TCreatureType creature) const
     {
         if (m_gameVersion == 0 && isBaseElemental(creature))
             return false;

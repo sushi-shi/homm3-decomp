@@ -600,16 +600,16 @@ void heroWindow::sleepAllWidgets(unsigned char sleep)
 {
     if (sleep) {
         if (m_sleepCount++ == 0)
-            onSleepChange(1);
+            onSleepChange(true);
     } else {
         if (--m_sleepCount == 0)
-            onSleepChange(0);
+            onSleepChange(false);
     }
 }
 
 VA(0x005ff5f0, 0x4F)
 MAC_ADDRESS(0x20bdb4, 0xbc)
-void heroWindow::onSleepChange(unsigned char on)
+void heroWindow::onSleepChange(bool on)
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(on);

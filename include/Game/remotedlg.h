@@ -199,7 +199,7 @@ protected:
     int m_lastFrame;  // +0x08
     unsigned char m_started;  // +0x0c
     bool m_sending;  // +0x0d
-    unsigned char m_drawText;  // +0x0e
+    bool m_drawText;  // +0x0e
     CSaveScreen* m_saveScreen;  // +0x10
     void DrawCurrentFrame();
 };

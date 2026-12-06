@@ -441,7 +441,7 @@ public:
     void Stop();
 
 protected:
-    unsigned char m_thread;
+    bool m_thread;
 };
 SIZE(CHourGlass, 1);
 

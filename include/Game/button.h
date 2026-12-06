@@ -52,7 +52,7 @@ private:
     int selectedFrame;
     int disabled_frame;
     int m_highlightedFrame;
-    unsigned char endDialog;
+    bool endDialog;
     std::vector<int> hotKeyCodes;
     std::string Text;
 

@@ -199,7 +199,7 @@ MAC_ADDRESS(0x0bf580, 0x9c)  // anchor-vtable
 DC_LOC(186, 12)
 void type_record_move_hero::undo()
 {
-    unsigned char wasOnMap = m_currentHero->is_on_map();
+    bool wasOnMap = m_currentHero->is_on_map();
     m_currentHero->restore_cell();
     m_currentHero->facing = m_restoreFlag;
     m_currentHero->mapX = m_source.x;

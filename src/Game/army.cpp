@@ -160,7 +160,7 @@ void army::InitClean()
     origPos = -1;
     numTroopsToShowOverride = -1;
     joustBonus = 0;
-    is_area_effect_target = 0;
+    is_area_effect_target = false;
     aura_sources.clear();
     aura_clients.clear();
 }
@@ -2544,7 +2544,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
             break;
         }
 
-        unsigned char hates =
+        bool hates =
             is_natural_enemy(armyType, defender->armyType);
         if (hates) {
             bonus += baseDamage / 2;
@@ -2863,7 +2863,7 @@ void army::ProcessDeath(int bFadeElementals)
 
     if (gpCombatManager->ValidHex(gridIndex)) {
         hexcell* cell = &gpCombatManager->cell[gridIndex];
-        unsigned char twoHex = Is(creatureDoubleWide);
+        bool twoHex = Is(creatureDoubleWide);
         hexcell* cell2;
         int gi2;
         if (twoHex) {

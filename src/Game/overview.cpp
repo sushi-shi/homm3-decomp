@@ -1354,7 +1354,7 @@ MAC_ADDRESS(0x137014, 0xe8)
 DC_LOC(1647, 13)
 static void show_artifact(hero* currHero,
                                  const type_artifact& artifact,
-                                 unsigned char right_mouse)
+                                 bool right_mouse)
 {
     if (artifact.type == eArtifactSpellbook) {
         TSpellbookWindow spell_book_window(

@@ -1184,16 +1184,16 @@ bool searchArray::FindCombatPath(const army* current_army,
                 continue;
 
             int flightCost = 0;
-            unsigned char in_moat = 0;
+            bool in_moat = false;
             if (!current_army->Is(creatureDoubleWide)) {
                 in_moat = is_moat(adjacent);
             } else {
                 long front = pc.x + current_army->OffsetToFront(-1);
                 long tail = adjacent + current_army->OffsetToFront(-1);
                 if (is_moat(adjacent) && adjacent != front)
-                    in_moat = 1;
+                    in_moat = true;
                 if (is_moat(tail) && tail != end_hex)
-                    in_moat = 1;
+                    in_moat = true;
             }
 
             int step = 1;

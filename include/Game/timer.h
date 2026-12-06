@@ -41,7 +41,7 @@ public:
     DC_LOC(33, 1)
     void enable()
     {
-        enabled = 1;
+        enabled = true;
     }
 
     DC_ADDRESS(0x0bd428, 0x34)
@@ -57,7 +57,7 @@ private:
     unsigned int stopTime;
     unsigned int elapsedTime;
     unsigned char _IsRunning;
-    unsigned char enabled;
+    bool enabled;
 };
 SIZE(CTimer, 16);
 

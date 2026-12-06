@@ -2828,7 +2828,7 @@ unsigned char hero::hasCombinationArtifactComponents(int combination)
 
 VA(0x004dbf30, 0x133)
 MAC_ADDRESS(0x0f84b4, 0x184)
-unsigned char hero::assembleCombinationArtifact(int combination, long slot)
+bool hero::assembleCombinationArtifact(int combination, long slot)
 {
     std::bitset<kNumArtifacts> components =
         g_combinationArtifacts[combination].m_components;
@@ -5203,9 +5203,9 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
                                  unsigned char announce,
                                  bool checkEnd)
 {
-    unsigned char placed;
+    bool placed;
     if (equip_artifact(artifact, -1)) {
-        placed = 1;
+        placed = true;
         if (gpGame->getGameVersion() >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;

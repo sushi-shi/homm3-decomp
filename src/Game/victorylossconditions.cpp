@@ -192,8 +192,8 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    unsigned char hallOk = 0;
-    unsigned char castleOk = 0;
+    bool hallOk = false;
+    bool castleOk = false;
     town* checkedTown =
         gpGame->GetTown(gpGame->GetTownId(TownX, TownY, TownZ));
     signed char owner = checkedTown->playerOwner;

@@ -48,7 +48,7 @@ DC_LOC(97, 16)
 unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
     int wDummy;
-    unsigned char twoHex = static_cast<unsigned char>(Is(creatureDoubleWide));
+    bool twoHex = Is(creatureDoubleWide);
     unsigned bit = 1;
     unsigned retMask = twoHex ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);

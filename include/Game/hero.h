@@ -1217,7 +1217,7 @@ public:
     // 0x4dbf30, the two-argument member of the combination family:
     // strips every worn component of `combination` (plus whatever sits
     // in `slot`) and equips the assembled artifact. Name provisional.
-    unsigned char assembleCombinationArtifact(int combination, long slot);
+    bool assembleCombinationArtifact(int combination, long slot);
     // 0x4dc100, the family's NOTIFIER: called after a slot changes, it
     // records the assembled combination the artifact belongs to, or -
     // when every component of a combination is now worn - offers the

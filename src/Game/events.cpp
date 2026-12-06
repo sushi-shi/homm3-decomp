@@ -1585,7 +1585,7 @@ inline void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
 // does not use point. The earlier Dreamcast build has no named body.
 MAC_ADDRESS(0x0abe24, 0x9c)
 void advManager::doEventBorderGate(type_point, NewmapCell* cell,
-                                   unsigned char humanPlayer)
+                                   bool humanPlayer)
 {
     if (!(gpGame->GuardFlags[cell->objectIndex]
           & giCurPlayerBit)) {
@@ -3052,7 +3052,7 @@ DC_LOC(3377, 31)
 void advManager::DoTreasureDialog(hero* current_hero, int amount,
                                   bool human_player)
 {
-    unsigned char takeGold;
+    bool takeGold;
     int experience = static_cast<int>(current_hero->GetExperienceBonusFactor()
                                       * (amount - 500));
 

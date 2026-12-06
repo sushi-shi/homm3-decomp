@@ -205,8 +205,8 @@ static long find_all_destinations(hero* current_hero,
                                 searchArray* search_array,
                                 std::vector<HeroDestination>& destinations,
                                 long max_distance, unsigned char hiring_hero,
-                                unsigned char allow_spells,
-                                unsigned char explore_mode);
+                                bool allow_spells,
+                                bool explore_mode);
 int net_value_of_location(hero* current_hero,
                        HeroDestination& destination,
                        long* strategic_map,
@@ -2406,7 +2406,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 {
     player_id = player;
     funds = NULL;
-    subtract_cost_mode = 1;
+    subtract_cost_mode = true;
     for (short i = 0; i < 4; ++i) {
         TCreatureType type = current_generator->type[i];
         if (type != eCreatureNone) {
@@ -2426,7 +2426,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 {
     funds = NULL;
     player_id = player;
-    subtract_cost_mode = 1;
+    subtract_cost_mode = true;
     set(current_town);
 }
 
@@ -2442,7 +2442,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 {
     player_id = player;
     funds = NULL;
-    subtract_cost_mode = 1;
+    subtract_cost_mode = true;
     creatures.push_back(type_creature_source(type, amount, is_free));
 }
 
@@ -3054,7 +3054,7 @@ static void unblock_lith(hero* current_hero,
     // mov [ebp+0x17],cl` at 0x42e3f0); `is_on_map()`'s bool facade
     // normalizes it through `setne` and cannot produce that pair. Same
     // later-revision spelling search.cpp:581 already carries.
-    unsigned char wasOnMap = current_hero->is_on_map();
+    bool wasOnMap = current_hero->is_on_map();
     current_hero->restore_cell();
     NewmapCell* cell =
         gpGame->get_cell(current_hero->get_location());
@@ -3369,8 +3369,8 @@ DC_LOC(3225, 157)
 static long find_all_destinations(hero* current_hero, searchArray* search_array,
                                 std::vector<HeroDestination>& destinations,
                                 long max_distance, unsigned char hiring_hero,
-                                unsigned char allow_spells,
-                                unsigned char explore_mode)
+                                bool allow_spells,
+                                bool explore_mode)
 {
     HeroDestination point;
     long currentValue;
@@ -3666,7 +3666,7 @@ static void build_path(hero* current_hero, searchArray* search_array,
 static unsigned char check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
-                                    unsigned char already_active);
+                                    bool already_active);
 static unsigned char attempt_teleport(hero* currentHero,
                                      std::vector<pathCell>& path,
                                      long step);
@@ -3795,7 +3795,7 @@ DC_LOC(3951, 42)
 static unsigned char check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
-                                    unsigned char already_active)
+                                    bool already_active)
 {
     long i;
     for (i = step; i < path.size(); ++i) {
@@ -4158,7 +4158,7 @@ MAC_ADDRESS(0x033fa0, 0x104)
 static unsigned char check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
-                                    unsigned char already_active);
+                                    bool already_active);
 
 // E:\gamedcs\ai_player.cpp:4000. The definition remains in the proven
 // source order above AI_AttemptMove; this redeclaration records VC6's later
@@ -4485,7 +4485,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
     candidate->mapY = current_town->mapY;
     candidate->mapZ = current_town->mapZ;
     find_all_destinations(candidate, &search_array, destinations, 0x7fff,
-                          1, 0, 0);
+                          1, false, false);
 
     std::vector<pathCell*> monsters;
     long totalValue = 0;

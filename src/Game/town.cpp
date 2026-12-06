@@ -982,8 +982,8 @@ type_building_id town::BuildBuilding(int buildingId,
                                      bool apply_special_effect)
 {
     type_building_id built;
-    unsigned char hadFort = IsCastle();
-    unsigned char hadCapitol = IsCapitol();
+    bool hadFort = IsCastle();
+    bool hadCapitol = IsCapitol();
     built = create_building(type_building_id(buildingId));
 
     if (SetBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {

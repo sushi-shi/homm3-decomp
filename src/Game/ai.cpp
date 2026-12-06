@@ -1759,7 +1759,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     else
         gpSearchArray->SeedCombatPosition(current_army, ourGroup, budget,
                                           InPlacementPhase, -1);
-    unsigned char stayingInCastle = should_stay_in_castle(&estimate);
+    bool stayingInCastle = should_stay_in_castle(&estimate);
 
     for (long i = 0; i < numArmies[enemyGroup]; i++) {
         army* enemy = &Armies[enemyGroup][i];
@@ -2140,7 +2140,7 @@ DC_ADDRESS(0x0273d8, 0x92)
 MAC_ADDRESS(0x024a04, 0xc4)
 DC_LOC(2397, 29)
 static void simulate_simple_attack(army* current_army, army* target,
-                                   long distance, unsigned char ranged,
+                                   long distance, bool ranged,
                                    unsigned char breath_attack)
 {
     long hits = current_army->get_total_hit_points(true);
@@ -2186,13 +2186,13 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
             if (victim->group == our_group)
                 continue;
             hit |= bit;
-            simulate_simple_attack(current_army, victim, 0, 0, 0);
+            simulate_simple_attack(current_army, victim, 0, false, 0);
         }
         return;
     }
 
     simulate_simple_attack(current_army, target,
-                           gpSearchArray->get_hex(hex)->cost, 0, 0);
+                           gpSearchArray->get_hex(hex)->cost, false, 0);
 
     if (current_army->Is(creatureHasExtendedAttack)) {
         long direction = current_army->get_attack_direction(hex, target,
@@ -2204,7 +2204,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
         army* behind = cell[behindHex].get_army();
         if (!behind || behind == target)
             return;
-        simulate_simple_attack(current_army, behind, 0, 0, 1);
+        simulate_simple_attack(current_army, behind, 0, false, 1);
     }
 }
 
@@ -2253,7 +2253,7 @@ long combatManager::simulate_actions(army_array& list, long i,
         if (currentArmy->get_controlling_side() != our_group)
             return i;
 
-        unsigned char shooting = currentArmy->can_shoot(NULL);
+        bool shooting = currentArmy->can_shoot(NULL);
         if (shooting) {
             choose_shooter_action(currentArmy, true, our_group);
             if (giNextAction != COMBAT_ACTION_ARMY_SHOOT_ATTACK)
@@ -2271,7 +2271,7 @@ long combatManager::simulate_actions(army_array& list, long i,
         if (!target)
             continue;
         if (shooting) {
-            simulate_simple_attack(currentArmy, target, 0, 1, 0);
+            simulate_simple_attack(currentArmy, target, 0, true, 0);
         } else {
             simulate_melee_attack(currentArmy, target, our_group);
         }

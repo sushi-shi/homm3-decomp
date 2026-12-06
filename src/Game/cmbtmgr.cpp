@@ -2158,7 +2158,7 @@ bool combatManager::place_obstacle(int obstacle_id)
             continue;
         if (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
             continue;
-        const unsigned char baseRowIsOdd = RowIsOdd(row);
+        const bool baseRowIsOdd = RowIsOdd(row);
         unsigned char overlap = 0;
         for (int i = 0; i < shape->numSquares; i++) {
             int cellIndex = shape->sOffsets[i] + hex;
@@ -2443,7 +2443,7 @@ void combatManager::RemoveObstacle(int index)
         return;
     TObstacle* obstacle = &GetObstacle(index);
     const TObstacleInfo* shape = obstacle->info;
-    unsigned char oddRow = RowIsOdd(GridY(obstacle->grid_index));
+    bool oddRow = RowIsOdd(GridY(obstacle->grid_index));
     for (int i = 0; i < shape->numSquares; i++) {
         int cellIndex = shape->sOffsets[i] + obstacle->grid_index;
         if (oddRow && !RowIsOdd(GridY(cellIndex)))

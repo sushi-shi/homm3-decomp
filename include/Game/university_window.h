@@ -21,7 +21,7 @@ class type_university_window;
 // boundaries even though Complete inlines the constructor into this TU.
 class type_university_skill_button : public iconWidget {
 public:
-    unsigned char m_click;       // +0x48
+    bool m_click;       // +0x48
     TSecondarySkill m_skill;     // +0x4c
 
     type_university_skill_button(long _x, long _y, long _width, long _height,

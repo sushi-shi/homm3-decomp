@@ -581,7 +581,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     this_turns_movement = iCurTempMobility;
     // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
     // The native bool accessor returns its bool field without normalization.
-    unsigned char was_on_map = current_hero->is_on_map();
+    bool was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
 
     limit_reached = false;

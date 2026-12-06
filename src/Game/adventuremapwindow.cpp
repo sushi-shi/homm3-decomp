@@ -299,7 +299,7 @@ TAdventureMapWindow::TAdventureMapWindow()
       topTown(0),
       m_immersion(NULL)
 {
-    animate_in_background = 0;
+    animate_in_background = false;
     ChatTextWidget = NULL;
 
     Widgets.reserve(39);
@@ -1290,7 +1290,7 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 
 VA(0x004040b0, 0x38)
 MAC_ADDRESS(0x003ddc, 0x20)
-void TAdventureMapWindow::onSleepChange(unsigned char on)
+void TAdventureMapWindow::onSleepChange(bool on)
 {
     // Mac 0:0x3ddc forwards only; the mouse-effect edge is Windows-specific.
     heroWindow::onSleepChange(on);

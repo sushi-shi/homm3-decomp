@@ -14,7 +14,7 @@ class CDiffHeader
 public:
     int m_numBytes;
     int m_oldNumBytes;
-    unsigned char m_copy;
+    bool m_copy;
 
     DC_ADDRESS(0x0825b8, 0xe)
     DC_LOC(43, 6)

@@ -60,7 +60,7 @@ class CNetMsgHandler;
 // at +0x54 - the first byte past the 0x54-byte TDialogBox base.
 class CSingleSelPopup : public TDialogBox {
 public:
-    unsigned char m_gameMode;
+    bool m_gameMode;
 
     DC_ADDRESS(0x12eeac, 0x48)
     DC_LOC(34, 3)

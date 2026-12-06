@@ -55,7 +55,7 @@ button::button()
     selectedFrame = 0;
     disabled_frame = 2;
     m_highlightedFrame = 3;
-    endDialog = 0;
+    endDialog = false;
 }
 
 // E:\gamedcs\button.cpp:51 - button::`scalar deleting destructor'

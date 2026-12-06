@@ -1181,9 +1181,9 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
             break;
         if (defender.get_total() <= 0)
             break;
-        unsigned char weMelee = choose_melee(
+        bool weMelee = choose_melee(
             defender, (type_speed_catagory)round);
-        unsigned char theyMelee = defender.choose_melee(
+        bool theyMelee = defender.choose_melee(
             *this, (type_speed_catagory)round);
         cast_spells(defender, (type_speed_catagory)round);
         if (weMelee) {

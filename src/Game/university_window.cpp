@@ -46,7 +46,7 @@ type_university_skill_button::type_university_skill_button(
                  new_skill * 3, 0, false, 0, ICON_STYLE_PLAIN)
 {
     m_skill = new_skill;
-    m_click = 0;
+    m_click = false;
 }
 
 VA(0x005ef490, 0x6A)

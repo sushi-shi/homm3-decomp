@@ -69,7 +69,7 @@ protected:
     long knob_start;                // +0x54
     short clickX;                   // +0x58
     short clickY;                   // +0x5a
-    unsigned char hotKeys;          // +0x5c
+    bool hotKeys;          // +0x5c
     unsigned char scrolling;        // +0x5d
 
     int lastFocus;                  // +0x60

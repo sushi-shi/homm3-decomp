@@ -6865,7 +6865,7 @@ void game::NextPlayer()
     int toWho;
     int humans;
     int i;
-    unsigned char lastWasHuman;
+    bool lastWasHuman;
     int giCurPlayerSave;
     bool weekSave;
 
@@ -8383,7 +8383,7 @@ void game::SetupAdjacentMons()
 // Mac retains this helper; both Mac callers pass 1 or 0 and Windows inlines
 // it. The older Dreamcast build lacks these calls in CancelComputerScreen.
 MAC_ADDRESS(0x0e1910, 0xc4)
-static void setComputerScreenWidgetsEnabled(unsigned char enabled)
+static void setComputerScreenWidgetsEnabled(bool enabled)
 {
     gpAdvManager->advWindow->GetWidget(
         TAdventureMapWindow::CAST_SPELL_ID)->enable(enabled);
@@ -8403,7 +8403,7 @@ void game::CancelComputerScreen()
 {
     bShowIt = 1;
     gpAdvManager->UpdateRadar(true, true, false, false, false);
-    setComputerScreenWidgetsEnabled(1);
+    setComputerScreenWidgetsEnabled(true);
 }
 
 VA(0x004ca5b0, 0x1C9)
@@ -8412,10 +8412,10 @@ MAC_ADDRESS(0x0e1a24, 0x1d8)
 DC_LOC(9660, 58)
 void game::ShowComputerScreen()
 {
-    setComputerScreenWidgetsEnabled(0);
+    setComputerScreenWidgetsEnabled(false);
 
     if (gConfig.BlackoutComputer && !gpCurPlayer->IsHuman()) {
-        unsigned char iSavegbThisNetHumanPlayer = gpCurPlayer->IsLocalHuman();
+        bool iSavegbThisNetHumanPlayer = gpCurPlayer->IsLocalHuman();
         gpCurPlayer->isLocal = 1;
         gbAllBlack = 1;
         gpAdvManager->CompleteDraw(true);

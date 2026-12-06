@@ -46,7 +46,7 @@ public:
     virtual ~TResourceDisplay();
 
 private:
-    unsigned char IsSmall;
+    bool IsSmall;
 
     // Dreamcast places IsSmall before the widget array; NH3API confirms the
     // PC +0x34/+0x38 offsets.

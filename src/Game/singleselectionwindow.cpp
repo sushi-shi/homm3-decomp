@@ -301,7 +301,7 @@ public:
     // pointer triple at +0x10/+0x14/+0x18. Preserve the native container.
     std::vector<SHeaderRequest> m_requests;
     unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
-    unsigned char m_finished;       // +0x20, Tick-loop delete gate
+    bool m_finished;       // +0x20, Tick-loop delete gate
 };
 
 // Complete's derived map-list implementation for the added 1083
@@ -1528,7 +1528,7 @@ inline CNewPlayerUpdateProc::CNewPlayerUpdateProc(unsigned long dpid)
 {
     m_dpid = dpid;
     m_nextHeader = 0;
-    m_finished = 0;
+    m_finished = false;
     m_lastSendTime = 0;
 }
 
@@ -1553,7 +1553,7 @@ DC_ADDRESS(0x148384, 0x24)
 DC_LOC(1355, 9)
 void CNewPlayerUpdateProc::HeaderConfirmed()
 {
-    m_finished = 1;
+    m_finished = true;
     Finish();
 }
 
@@ -4106,7 +4106,7 @@ MAC_ADDRESS(0x17ab18, 0x170)
 void TSingleSelectionWindow::setMapHeaders(
     std::vector<GameSelectionHeadersStruct>* list)
 {
-    unsigned char b;
+    bool b;
 
     SelectionHeaders = *list;
     currentMap = 0;
@@ -8437,7 +8437,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         int face = GetDisplayFace(playerPos);
         left = GetWidget(playerPos + 231);
         rite = GetWidget(playerPos + 239);
-        unsigned char canChooseHero = this->CanChooseHero(playerPos);
+        bool canChooseHero = this->CanChooseHero(playerPos);
         if (canChooseHero) {
             left->enable(true);
             rite->enable(true);

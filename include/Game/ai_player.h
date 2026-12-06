@@ -143,6 +143,7 @@ public:
     TCreatureType type;
     short* ptr;
     short number;
+    // Kept a byte: as bool, buy_creatures stops inlining this constructor.
     unsigned char is_free;
 };
 SIZE(type_creature_source, 12);
@@ -209,7 +210,7 @@ protected:
     long do_best_purchase(bool trade_allowed);
     long player_id;
     long* funds;
-    unsigned char subtract_cost_mode;
+    bool subtract_cost_mode;
     std::vector<type_creature_source> creatures;
 
 public:

@@ -1085,7 +1085,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     bInTownMainScreen = 0;
     thisHero = _thisHero;
     currArmyGroup = NULL;
-    bCurrArmyGroupIsTownGarrison = 0;
+    bCurrArmyGroupIsTownGarrison = false;
     monsterType = _MonType1;
     numAvail = _numMon1;
     selectedPosition = 0;
@@ -1113,7 +1113,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     monsterType = gDwellingType[newTown->townType][newDwellingIndex];
     numAvail = &newTown->population[newDwellingIndex];
     currArmyGroup = &newTown->get_army();
-    bCurrArmyGroupIsTownGarrison = 1;
+    bCurrArmyGroupIsTownGarrison = true;
     view_only = newTown->playerOwner != giCurPlayer;
     MonType2 = eCreatureNone;
     MonType3 = eCreatureNone;

@@ -875,7 +875,7 @@ public:
     // The DC declaration survives, but no body source location does.
     // Header ownership is provisional; no source order is claimed.
     // @dc-declaration-only: 0x1baf
-    void DoCommand(int inCommand, unsigned char isGarrison)
+    void DoCommand(int inCommand, bool isGarrison)
     {
         DoCommand(inCommand, isGarrison, NULL);
     }

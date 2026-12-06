@@ -1,0 +1,5 @@
+# Byte declarations `homm3 bool-candidates` lists that stay as written: each
+# row is a measured retail disagreement. Columns (tab-separated): the
+# declaration name as the tool prints it, reason. docs/cleanup/bool-literals.md.
+name	reason
+type_creature_source::is_free	proof tier (stored from the _N constructor parameter); as bool VC6 stops inlining type_creature_source(TCreatureType, short*, bool) in type_AI_player::buy_creatures (100% -> 90.87%)

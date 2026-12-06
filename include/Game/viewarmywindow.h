@@ -39,7 +39,7 @@ public:
     // uses the mutable group pointer required by GetArmyMorale/GetArmyLuck.
     TViewArmyWindow(armyGroup* group, int iarmy, const hero* thisHero,
                     const town* thisTown, int x0, int y0, int upgrade,
-                    unsigned char showDismiss, unsigned char showOk,
+                    bool showDismiss, bool showOk,
                     unsigned char groupAlignments);
     virtual ~TViewArmyWindow();
     void DoModal();
@@ -121,7 +121,7 @@ private:
     int Upgrade;
     unsigned char ShowingUpgradeButton;
     unsigned char ShowingDismissButton;
-    unsigned char ShowingOkButton;
+    bool ShowingOkButton;
     // The three flag bytes leave one byte of natural four-byte alignment
     // before Influence. DC records 14 real members and no padding field.
     int Influence[3];

@@ -606,7 +606,7 @@ public:
 private:
     // DC member name at +0x64; retail's independently proven 8-byte base
     // shift places it at +0x6c, exactly where animate_bottom_view reads it.
-    unsigned char animate_in_background;
+    bool animate_in_background;
 
 public:
     // Complete keeps the byte at +0x6c before the pointer array at +0x70.
@@ -633,7 +633,7 @@ public:
     ~TAdventureMapWindow();
     virtual int Open(int zOrder, bool update);
     virtual void Close(bool update);
-    virtual void onSleepChange(unsigned char on);
+    virtual void onSleepChange(bool on);
     bool ProcessRightSelect(const message* msg);
     bool ProcessHover(int hx, int hy);
     void DoHeroKnob(bool up);
@@ -1061,7 +1061,7 @@ private:
     void DoEventBorderGuard(type_point point, NewmapCell* cell,
                             bool human_player);
     void doEventBorderGate(type_point point, NewmapCell* cell,
-                           unsigned char humanPlayer);
+                           bool humanPlayer);
     void DoEventBorderTent(NewmapCell* cell, bool human_player);
     void DoEventBouy(class hero* current_hero, NewmapCell* cell,
                      bool human_player);

@@ -83,7 +83,7 @@ public:
                                  // glTimers[0]. Nothing in the image
                                  // READS it in this class; Dreamcast
                                  // independently supplies its name.
-    unsigned char focus;  // 0x6d, stored by SetFocus 0x5bab50
+    bool focus;  // 0x6d, stored by SetFocus 0x5bab50
     char GetCharPressed(message* msg);
     virtual void OnSetFocus();
     virtual void OnKillFocus();
@@ -94,7 +94,7 @@ public:
     virtual void SetAutoDraw(bool b);
 
 protected:
-    unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw
+    bool autoDraw;  // 0x6e, gates SetFocus's redraw
 
     virtual void SaveBackground() const;  // slot 18, retail 0x5bba70
 

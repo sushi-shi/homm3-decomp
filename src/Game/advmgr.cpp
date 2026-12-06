@@ -3416,7 +3416,7 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
     if (!cell->is_trigger)
         return;
 
-    unsigned char knowsShrineType =
+    bool knowsShrineType =
         gpGame->GetInfoFlag(type, giCurPlayer);
     if (cell->PlayerKnowsCell(giCurPlayer)) {
         SpellID spell = cell->GetShrineSpell();
@@ -4614,8 +4614,8 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    unsigned char foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    unsigned char foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
+    bool foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
+    bool foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     if (thisCell->ObjectCellList.size() > 0) {
         // DC records int row; DC 0x12522, Mac 0x11df8 and retail all
@@ -4846,9 +4846,9 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    unsigned char foundHero =
+    bool foundHero =
         ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    unsigned char foundBoat =
+    bool foundBoat =
         ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {

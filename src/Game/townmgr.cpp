@@ -5502,7 +5502,7 @@ building_popup:
                         }
                     }
                 } else {
-                    DoCommand(command, 0);
+                    DoCommand(command, false);
                     SetCommandAndText(msg);
                     // Retail 0x5d4c1x emits the return-1 epilogue directly
                     // after this call (exitFlag is still 0 on this path).
@@ -5593,7 +5593,7 @@ building_popup:
         case KEYCODE_SPACE:
             if (currTown->occupyingHero != -1
                 && currTown->garrisonHero != -1)
-                DoCommand(9, 0);
+                DoCommand(9, false);
             break;
         }
         break;

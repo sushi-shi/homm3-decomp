@@ -2237,7 +2237,7 @@ bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
     else
         mastery = 0;
 
-    unsigned char hasLineOfSight = InLineOfSight(oldHex, new_hex);
+    bool hasLineOfSight = InLineOfSight(oldHex, new_hex);
     unsigned char crossesMoat = bMoatOn
         && LeftOfMoat(oldHex) != LeftOfMoat(new_hex);
     if (mastery < eMasteryAdvanced && crossesMoat)
@@ -2420,7 +2420,7 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
     } else if (spellId == eSpellForceField) {
         const TObstacleInfo* shape = mastery < eMasteryAdvanced
             ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
-        const unsigned char baseRowIsOdd = RowIsOdd(GridY(targetIndex));
+        const bool baseRowIsOdd = RowIsOdd(GridY(targetIndex));
         for (long i = 0; i < shape->numSquares; i++) {
             long hex = targetIndex + shape->sOffsets[i];
             if (baseRowIsOdd && !RowIsOdd(GridY(hex)))

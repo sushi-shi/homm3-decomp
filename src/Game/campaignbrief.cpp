@@ -35,7 +35,7 @@ DATA(0x0069fdc4) game* saveHeader;
 
 // The constructor saves its mode separately from bSetupFlash. The handler
 // consumes the latter to start its flash timer on the first update.
-DATA(0x00694de8) static unsigned char g_campaignBriefViewFromGame;
+DATA(0x00694de8) static bool g_campaignBriefViewFromGame;
 DATA(0x00694de0) static bool bSetupFlash;
 
 void BackupGameHeaders(game* dest, game* src);
