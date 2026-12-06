@@ -9125,7 +9125,7 @@ MAC_ADDRESS(0x01b8c4, 0x1f0)
 DC_LOC(11362, 74)
 bool advManager::DoSystemOptions()
 {
-    int result = -1;
+    int returnCommand = -1;
     TrimLoopingSounds(4);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
@@ -9140,17 +9140,17 @@ bool advManager::DoSystemOptions()
 
     switch (gpWindowManager->dialogReturn) {
     case TMainMenu::RESTART_ID:
-        result = gpWindowManager->dialogReturn;
+        returnCommand = gpWindowManager->dialogReturn;
         NormalDialog(GameText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            result = -1;
+            returnCommand = -1;
         break;
     case TMainMenu::LOAD_GAME_ID:
     case TMainMenu::QUIT_ID:
     case TMainMenu::MAIN_MENU_ID:
-        result = gpWindowManager->dialogReturn;
+        returnCommand = gpWindowManager->dialogReturn;
         break;
     case TMainMenu::SAVE_GAME_ID:
         SaveGame(false);
@@ -9172,8 +9172,8 @@ bool advManager::DoSystemOptions()
     if (saveMobile)
         MobilizeCurrHero(0, false, true);
 
-    if (result != -1) {
-        gGameCommand = result;
+    if (returnCommand != -1) {
+        gGameCommand = returnCommand;
         return true;
     }
     return false;

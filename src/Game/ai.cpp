@@ -1357,8 +1357,8 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 
     if (fortificationLevel >= eFortificationCitadel) {
         int archers;
-        int archerLevel;
-        combatTown->CalcNumLevelArchers(&archers, &archerLevel);
+        int skill;
+        combatTown->CalcNumLevelArchers(&archers, &skill);
         if (wallLevel[14] > 0)
             shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
                                 * archers;

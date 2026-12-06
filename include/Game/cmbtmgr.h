@@ -1622,8 +1622,8 @@ private:
                                    long hex);  // 0x5a2880
 
 public:
-    void mark_berserk_area_effect(long hex, TSkillMastery mastery,
-                                  std::vector<long>& hexes);  // 0x5a4430
+    void mark_berserk_area_effect(long target_hex, TSkillMastery mastery,
+                                  std::vector<long>& result);  // 0x5a4430
     static long get_distance(tagPOINT start, tagPOINT stop);
     // The integer-hex overload belongs to cmbtmgr.cpp (retail 0x469670).
     static long get_distance(long start, long stop);

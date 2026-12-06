@@ -1084,14 +1084,14 @@ void army::animate_missile(army* armyToAttack)
 
         Bitmap16Bit saved(width, height);
         SLimitData updateArea = heroWindowManager::NullLimits;
-        const int missileperiod = static_cast<int>(
+        const int ARROW_PERIOD = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
         long arrowFrame = 0;
         if (nframes > 0) {
             for (; arrowFrame < nframes; arrowFrame++) {
                 unsigned long nextFrameTime =
-                    GameTime::Get() + missileperiod;
+                    GameTime::Get() + ARROW_PERIOD;
                 if (arrowFrame != 0) {
                     saved.Draw(0, 0, width, height,
                                gpWindowManager->screenBitmap, x, y, false);
@@ -2602,7 +2602,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
     // The Artillery double-damage chance per mastery (Dreamcast's local
     // static; .rdata 0x63b810).
     DATA(0x0063b810) static const int double_chance[4] = { 0, 50, 75, 100 };
-    int result = computeAttackerBonus(base_damage, is_shooting, defender,
+    int bonus = computeAttackerBonus(base_damage, is_shooting, defender,
                                         simulate_only == 0, distance);
     switch (armyType) {
     case eCreatureBallista: {
@@ -2611,7 +2611,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
             controlling->get_secondary_skill(eSecSkillBattlefieldBallistics);
         if (!simulate_only
             && SRandom(1, 100) <= double_chance[mastery]) {
-            result += base_damage;
+            bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
                 std::string text;
                 const char* creatureName;
@@ -2627,7 +2627,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
 
     case eCreatureDreadKnight:
         if (!simulate_only && SRandom(1, 100) <= 20) {
-            result += base_damage;
+            bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
                 std::string text;
                 if (numTroops == 1)
@@ -2649,7 +2649,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
         }
         break;
     }
-    return result;
+    return bonus;
 }
 
 DC_ADDRESS(0x048c10, 0x50)

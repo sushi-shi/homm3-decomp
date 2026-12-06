@@ -2688,13 +2688,13 @@ VA(0x005a4430, 0x2B8)
 DC_ADDRESS(0x1537d8, 0xac)
 MAC_ADDRESS(0x194e48, 0x184)
 DC_LOC(3185, 21)
-void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
-                                             std::vector<long>& hexes)
+void combatManager::mark_berserk_area_effect(long target_hex, TSkillMastery mastery,
+                                             std::vector<long>& result)
 {
     // The spell's own rule - none and Basic reach only the target hex,
     // Advanced one ring, Expert two.
     DATA(0x00642264) static const int radius[kNumMasteries] = { 0, 0, 1, 2 };
-    tagPOINT center = hex_to_point(hex);
+    tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
     for (point.x = center.x - radius[mastery];
          point.x <= center.x + radius[mastery]; point.x++) {
@@ -2702,10 +2702,10 @@ void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
              point.y <= center.y + radius[mastery]; point.y++) {
             if (get_distance(point, center) > radius[mastery])
                 continue;
-            long marked = point_to_hex(point);
-            if (!ValidHex(marked))
+            long hex = point_to_hex(point);
+            if (!ValidHex(hex))
                 continue;
-            hexes.push_back(marked);
+            result.push_back(hex);
         }
     }
 }

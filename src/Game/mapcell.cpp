@@ -1168,10 +1168,10 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
                 return -1;
             c->object_type_index = indexValue;
 
-            unsigned long extra;
-            if (readValue(infile, extra) < sizeof(extra))
+            unsigned long ulong_buffer;
+            if (readValue(infile, ulong_buffer) < sizeof(ulong_buffer))
                 return -1;
-            c->extraInfo = extra;
+            c->extraInfo = ulong_buffer;
 
             int count;
             if (readValue(infile, count) < sizeof(count))

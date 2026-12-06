@@ -4727,7 +4727,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     town* thisTown = gpGame->GetTown(
         gpGame->GetTownId(point.x, point.y, point.z));
     hero* currentHero = gpGame->GetCurrHero();
-    int oldOwner = thisTown->playerOwner;
+    int current_owner = thisTown->playerOwner;
 
     DemobilizeCurrHero(false, true);
 
@@ -4752,7 +4752,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
         thisTown->destroy_extra_capitol();
-        gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(oldOwner,
+        gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(current_owner,
                                                                  thisTown);
         CheckEndGame(0);
         if (gbGameOver)
@@ -4801,7 +4801,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
-                    oldOwner, thisTown))
+                    current_owner, thisTown))
                 CheckEndGame(0);
             if (gbGameOver)
                 return;
@@ -5910,9 +5910,9 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                                         rightHero->SSLevel, rightHero->stats);
                 TransmitRemoteData(&msg, giCurPlayer, false, true);
             } else {
-                CLevelPickWaitDlg dlg2;
-                dlg2.WaitForLevels(rightHero->playerOwner);
-                if (dlg2.m_playerDropped)
+                CLevelPickWaitDlg dlg;
+                dlg.WaitForLevels(rightHero->playerOwner);
+                if (dlg.m_playerDropped)
                     rightHero->CheckLevel();
             }
         } else {

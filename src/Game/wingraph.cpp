@@ -1405,7 +1405,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     if (g_switchingDisplayMode)
         return false;
 
-    bool changed = true;
+    bool result = true;
     g_switchingDisplayMode = 1;
     if (MP3stream)
         AIL_pause_stream(MP3stream, 1);
@@ -1428,7 +1428,7 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     bool desktopOk = GetDesktopInfo();
     if (status == 0 && !desktopOk) {
         status = 1;
-        changed = false;
+        result = false;
     }
     gConfig.wc.bFullScreen = status;
 
@@ -1466,5 +1466,5 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     VideoResume();
     Sleep(100);
     g_switchingDisplayMode = 0;
-    return changed;
+    return result;
 }

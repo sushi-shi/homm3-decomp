@@ -3317,9 +3317,9 @@ int TGiveResourceWindow::WindowHandler(message& msg)
                 int color = m_slotPlayerColor[g_rightSelection];
                 gpGame->player[color].resources[g_leftSelection] += g_tradeUnits;
                 if (gbRemoteOn && gpGame->player[color].IsHuman()) {
-                    CGiftMsg m(gpGame->GetLocalPlayerGamePos(),
+                    CGiftMsg msg(gpGame->GetLocalPlayerGamePos(),
                                g_leftSelection, g_tradeUnits);
-                    TransmitRemoteData(&m, color, false, true);
+                    TransmitRemoteData(&msg, color, false, true);
                 }
                 updateFlag = 1;
                 g_tradeAccepted = 1;

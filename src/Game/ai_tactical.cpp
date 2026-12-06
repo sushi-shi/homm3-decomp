@@ -2995,7 +2995,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         if (enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
             inhibited = 1;
     }
-    bool healingOnly = spells_not_required();
+    bool resurrection_only = spells_not_required();
     if (current_hero)
         duration = current_hero->GetSpellDurationBonus() + power;
     if (retreating)
@@ -3024,7 +3024,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
                                           gpCombatManager->m_magicTerrain);
         if (cost > current_hero->mana)
             continue;
-        if (healingOnly) {
+        if (resurrection_only) {
             if (spell != eSpellResurrection && spell != eSpellAnimateDead)
                 continue;
         }

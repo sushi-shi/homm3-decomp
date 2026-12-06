@@ -2414,13 +2414,13 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             && gpGame->IsHuman(iPlayer[0])) {
         int seed = GameTime::Get();
         SRand(seed);
-        CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
+        CCombatMainMsg msg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
         logFile.Log(
             DATA_COMPGEN(0x00670278, sendingCombatActionLog,
                          "Sending action [%d]--> [%d,%d,%d]"),
             giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
-        if (!TransmitRemoteData(&combatMsg,
+        if (!TransmitRemoteData(&msg,
                                 iCombatControlNetPos[1 - currControl],
                                 false, true))
             ShutDown(NULL);

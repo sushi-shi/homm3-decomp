@@ -4073,17 +4073,17 @@ void TSingleSelectionWindow::GetHeaders(
 {
     _finddata_t* mapNames = new _finddata_t[5000];
     int count = 0;
-    long findHandle;
+    long res;
     char* dir;
     int gameFileProblem;
     int x;
     chdir(getHeaderDirectory());
-    findHandle = _findfirst(fileSpec[GetFileSpecNbr()], mapNames);
-    if (findHandle != -1) {
+    res = _findfirst(fileSpec[GetFileSpecNbr()], mapNames);
+    if (res != -1) {
         count = 1;
-        while (_findnext(findHandle, &mapNames[count]) == 0)
+        while (_findnext(res, &mapNames[count]) == 0)
             ++count;
-        _findclose(findHandle);
+        _findclose(res);
     }
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
 
@@ -5315,8 +5315,8 @@ void TSingleSelectionWindow::SetFilter(int size)
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
     if (gbRemoteOn != 0 && IsHost()) {
-        CSetFilterMsg filterMsg(size);
-        TransmitRemoteDataDPID(&filterMsg, NET_BROADCAST_DPID, false, true);
+        CSetFilterMsg msg(size);
+        TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
 }
 
@@ -8404,7 +8404,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
     } else {
-        TTownType town = GetDisplayTown(playerPos);
+        TTownType townType = GetDisplayTown(playerPos);
         widget* left = GetWidget(playerPos + 215);
         widget* rite = GetWidget(playerPos + 223);
         if (CanChooseTown(playerPos)) {
@@ -8420,7 +8420,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             left->hide();
             rite->hide();
         }
-        if (town == -1) {
+        if (townType == -1) {
             randomTown->Draw(0, 0, randomHero->GetWidth(),
                 randomHero->GetHeight(), gpWindowManager->screenBitmap,
                 176, position * 50 + 130, false);
@@ -8428,10 +8428,10 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         } else {
-            TownPix->Draw(0, town * 2 + 2, 0, 0, TownPix->GetWidth(),
+            TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
                 TownPix->GetHeight(), gpWindowManager->screenBitmap, 176,
                 position * 50 + 130, false, true);
-            tinyFont->DrawBoundedString(townManager::GetTownTypeName(town),
+            tinyFont->DrawBoundedString(townManager::GetTownTypeName(townType),
                 gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
@@ -8456,7 +8456,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         if (face == -1) {
             if (!HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
                 bNoHero = 1;
-            if (canChooseHero == 0 && (town != -1 || bNoHero != 0)
+            if (canChooseHero == 0 && (townType != -1 || bNoHero != 0)
                     && !HasRandomHero(playerPos)) {
                 noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
@@ -8494,10 +8494,10 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             frame = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            if (town == TOWN_CONFLUX)
+            if (townType == TOWN_CONFLUX)
                 frame = 3;
-            else if (town != -1)
-                frame = town;
+            else if (townType != -1)
+                frame = townType;
             else {
                 pPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
                 bonus = NEW_MAP_BONUS_RANDOM;
@@ -8520,7 +8520,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             Resource->GetHeight(), gpWindowManager->screenBitmap, 328,
             position * 50 + 130, false, true);
         unsigned char hasTown = 1;
-        if (town == -1)
+        if (townType == -1)
             hasTown = 0;
         if (GetThisPlayerGamePos() == playerPos
                 || (IsHost()
