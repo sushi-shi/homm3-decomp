@@ -3658,6 +3658,14 @@ void t_abstract_random_generator::readObjectPlacementRules()
 // The row and column counters are function-scope unsigned ints shared by the
 // cell scan and the footprint loops. This raises the game copy 91.6960 ->
 // 91.7438 and the h3maped copy 88.6247 -> 88.6538.
+// Semantic re-derivation (2026-12-06): every condition, clamp and bound
+// agrees with retail. Retail evaluates all four neighbor bounds before
+// either loop, in the order first row (0x536d42, min(y + 1, height)), last
+// row (0x536d57, max(y - 2, 0)), first column (0x536d81, min(x + 1,
+// width)), last column (0x536d9e, max(x - 2, 0)); the inner loop starts
+// from the hoisted first row (`mov eax, ebx` at 0x536dc2). Function-scope
+// bound locals in that order: game 91.74 -> 92.35%, h3maped 88.65 -> 93.48%.
+// Residual there: ours strength-reduces the mark loop to a pointer walk.
 // Failed probes: neighbor bounds hoisted into block-scoped locals with a
 // reference marks update (86.34); unsigned neighbor counters with static_cast
 // bounds (87.89); an 80-step declaration-order search found no order above
@@ -3684,7 +3692,9 @@ int t_abstract_random_generator::scoreObjectPlacement(
     unsigned int column;
     int nearColumn;
     int nearRow;
+    int firstRow;
     int lastRow;
+    int firstColumn;
     int lastColumn;
     memset(terrainSeen, 0, sizeof(terrainSeen));
     memset(marks, 0, sizeof(marks));
@@ -3713,12 +3723,12 @@ int t_abstract_random_generator::scoreObjectPlacement(
                 // before marking the surrounding area; retain that store.
                 terrainSeen[item->getLandType()] = 1;
                 markCell = RMG_PLACEMENT_ADJACENT;
+                firstRow = position.getY() - min(cell.getY() + 1, m_map.getHeight()) + 1;
                 lastRow = position.getY() - max(cell.getY() - 2, 0) + 1;
+                firstColumn = position.getX() - min(cell.getX() + 1, m_map.getWidth()) + 1;
                 lastColumn = position.getX() - max(cell.getX() - 2, 0) + 1;
-                for (nearColumn = position.getX() - min(cell.getX() + 1, m_map.getWidth()) + 1;
-                     nearColumn < lastColumn; ++nearColumn) {
-                    for (nearRow = position.getY() - min(cell.getY() + 1, m_map.getHeight()) + 1;
-                         nearRow < lastRow; ++nearRow)
+                for (nearColumn = firstColumn; nearColumn < lastColumn; ++nearColumn) {
+                    for (nearRow = firstRow; nearRow < lastRow; ++nearRow)
                         marks[nearColumn][nearRow] |= RMG_PLACEMENT_ADJACENT;
                 }
             }
