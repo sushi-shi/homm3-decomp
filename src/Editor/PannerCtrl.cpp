@@ -18,18 +18,20 @@
 DATA(0x0058d2f0) UINT g_panTimerId = 1;
 DATA(0x0058d2f4) UINT g_panTimerInterval = 50;
 
-DATA(0x005a2439) static bool g_panCursorsLoaded;
-DATA(0x005a243c) static HCURSOR g_panBothCursor;
-DATA(0x005a2440) static HCURSOR g_panHorizontalCursor;
-DATA(0x005a2444) static HCURSOR g_panVerticalCursor;
-DATA(0x005a2448) static HCURSOR g_panNorthCursor;
-DATA(0x005a244c) static HCURSOR g_panSouthCursor;
-DATA(0x005a2450) static HCURSOR g_panEastCursor;
-DATA(0x005a2454) static HCURSOR g_panWestCursor;
-DATA(0x005a2458) static HCURSOR g_panNortheastCursor;
-DATA(0x005a245c) static HCURSOR g_panNorthwestCursor;
-DATA(0x005a2460) static HCURSOR g_panSoutheastCursor;
-DATA(0x005a2464) static HCURSOR g_panSouthwestCursor;
+// Initialized explicitly: retail's .bss lists the twelve after the walk, in
+// definition order, as it does explicit zeros (docs/vc6/data-layout.md).
+DATA(0x005a2439) static bool g_panCursorsLoaded = false;
+DATA(0x005a243c) static HCURSOR g_panBothCursor = NULL;
+DATA(0x005a2440) static HCURSOR g_panHorizontalCursor = NULL;
+DATA(0x005a2444) static HCURSOR g_panVerticalCursor = NULL;
+DATA(0x005a2448) static HCURSOR g_panNorthCursor = NULL;
+DATA(0x005a244c) static HCURSOR g_panSouthCursor = NULL;
+DATA(0x005a2450) static HCURSOR g_panEastCursor = NULL;
+DATA(0x005a2454) static HCURSOR g_panWestCursor = NULL;
+DATA(0x005a2458) static HCURSOR g_panNortheastCursor = NULL;
+DATA(0x005a245c) static HCURSOR g_panNorthwestCursor = NULL;
+DATA(0x005a2460) static HCURSOR g_panSoutheastCursor = NULL;
+DATA(0x005a2464) static HCURSOR g_panSouthwestCursor = NULL;
 
 VA(0x00493839, 0x109)
 static void loadCursors()

@@ -11,7 +11,9 @@
 #include "Editor/RawStream.h"
 
 DATA(0x00538a8c) const unsigned int TLinkableObject::s_kNoLinkID = 0;
-DATA(0x0059fc84) unsigned int TLinkableObject::s_nextLinkID;
+// Initialized explicitly: retail's .bss holds it behind the walk, where
+// explicit zeros go (docs/vc6/data-layout.md).
+DATA(0x0059fc84) unsigned int TLinkableObject::s_nextLinkID = 0;
 
 VA(0x00459164, 0x71)
 TLinkableObject::TLinkableObject(const TObjectType& objType)

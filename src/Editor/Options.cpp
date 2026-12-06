@@ -55,12 +55,15 @@ DATA(0x0053fb70) const char kCyclingEntry[] = "Cycling";
 DATA(0x0053fb78) const char kAutosaveEntry[] = "Autosave";
 DATA(0x0053fb84) const char kSpecialTileFrequencyEntry[] = "SpecialTileFreq";
 
-DATA(0x005a2400) int zoomImp;
-DATA(0x005a2404) bool bGridImp;
-DATA(0x005a2405) bool bPassabilityImp;
-DATA(0x005a2406) bool bAnimationImp;
-DATA(0x005a2407) bool bCyclingImp;
-DATA(0x005a2408) unsigned int autosaveMinutesImp;
+// Initialized explicitly: retail's .bss lists these six after the object's
+// other uninitialized data, in definition order, as it does explicit zeros
+// (docs/vc6/data-layout.md).
+DATA(0x005a2400) int zoomImp = 0;
+DATA(0x005a2404) bool bGridImp = false;
+DATA(0x005a2405) bool bPassabilityImp = false;
+DATA(0x005a2406) bool bAnimationImp = false;
+DATA(0x005a2407) bool bCyclingImp = false;
+DATA(0x005a2408) unsigned int autosaveMinutesImp = 0;
 DATA(0x0058d2a8) unsigned int specialTileFrequencyImp = SOptions::kDefaultSpecialTileFrequency;
 }
 
