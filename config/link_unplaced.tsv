@@ -5,8 +5,8 @@
 # `homm3 verify link-diff --update` rewrites the bytes; a new or grown row
 # gets an empty reason that must be written by hand before the gate passes.
 unit	name	bytes	reason
-*	??0TCampaignStartBonusOption@@QAE@XZ	48	out-of-line copy our customcampaign.obj emits where retail expands it: called only by the non-exact TCampaignBrief::ScenarioStruct::read (95.83%), whose inline decisions do not yet match retail's
-*	??0TCampaignStartCrossoverOption@@QAE@XZ	48	out-of-line copy our customcampaign.obj emits where retail expands it: called only by the non-exact TCampaignBrief::ScenarioStruct::read (95.83%), whose inline decisions do not yet match retail's
+*	??0t_bonus_options@@QAE@XZ	48	out-of-line copy our customcampaign.obj emits where retail expands it: called only by the non-exact TCampaignBrief::ScenarioStruct::read (95.83%), whose inline decisions do not yet match retail's
+*	??0t_crossover_options@@QAE@XZ	48	out-of-line copy our customcampaign.obj emits where retail expands it: called only by the non-exact TCampaignBrief::ScenarioStruct::read (95.83%), whose inline decisions do not yet match retail's
 *	??1?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE@XZ	80	carveBranchingPaths' unwind funclet destroys its branch list; retail's funclet (0x62fdb0) jumps to the shared, still unclaimed list destructor at 0x46a650 instead of a list<TRmgPoint> copy
 *	??4?$vector@Utype_point@@V?$allocator@Utype_point@@@std@@@std@@QAEAAV01@ABV01@@Z	400	present at the 4650cdf19 baseline; not traced yet
 *	??4reference@?$bitset@$0BD@@std@@QAEAAV012@_N@Z	112	emitted by artifact.cpp's explicit `template class std::bitset<19>` (kept for set's exact body); retail retains no such member
