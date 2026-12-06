@@ -42,16 +42,19 @@ Usage
                                   `homm3 warnings --compiler clang` reports,
                                   keeping earlier verdicts
   homm3 debt --json               machine-readable rows
-  homm3 debt --readme             the README section as rendered
-  homm3 debt --write-readme       splice only that section into README.md
+  homm3 debt --readme             the checklist as rendered
+  homm3 debt --write-readme       splice only the checklist into
+                                  docs/todos/reconstruction_debt.md
 
-`homm3 status update --write-readme` renders the same section between the
-`reconstruction-debt` README sentinels.
+`homm3 status update --write-readme` renders the same checklist between the
+`reconstruction-debt` sentinels of docs/todos/reconstruction_debt.md (the
+README no longer carries it).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -75,6 +78,7 @@ ENUM_LEDGER = Path("config/reviews/enum-reuse.tsv")
 README_START = "<!-- reconstruction-debt:start -->"
 README_END = "<!-- reconstruction-debt:end -->"
 README_HEADING = "## Reconstruction debt"
+DEBT_DOC = "docs/todos/reconstruction_debt.md"
 
 
 # --- the tree ----------------------------------------------------------------------
@@ -1153,7 +1157,9 @@ def _count(row: Row) -> str:
     return f"{row.open:,}"
 
 
-def readme_section(rows: list[Row] | None = None) -> list[str]:
+def readme_section(rows: list[Row] | None = None, link_from: str = "") -> list[str]:
+    """The checklist block; `link_from` (a repo-relative file) makes the
+    record links relative to that file."""
     rows = measure() if rows is None else rows
     lines = [README_START, "",
              "Source constructs a reconstruction introduces and the original "
@@ -1164,7 +1170,9 @@ def readme_section(rows: list[Row] | None = None) -> list[str]:
     table = [["", "Category", "Open", "Lane", "What closes it", "Record"]]
     for row in rows:
         mark = "x" if row.open == 0 else " "
-        record = f"[{Path(row.category.record).stem}]({row.category.record})"
+        link = os.path.relpath(row.category.record, os.path.dirname(link_from)) \
+            if link_from else row.category.record
+        record = f"[{Path(row.category.record).stem}]({link})"
         table.append([f"[{mark}]", row.category.label, _count(row), row.category.lane or "—",
                       row.category.what, record])
     lines += [_table_line(table[0]), "| --- | --- | ---: | --- | --- | --- |"]
@@ -1177,11 +1185,32 @@ _SECTION: dict = {}
 
 
 def cached_readme_section() -> list[str]:
-    """readme_section() measured once per process: every README writer of
-    one run (build, status update) renders the same rows."""
+    """The DEBT_DOC checklist measured once per process: every writer of one
+    run (build, status update) renders the same rows."""
     if "block" not in _SECTION:
-        _SECTION["block"] = readme_section()
+        _SECTION["block"] = readme_section(link_from=DEBT_DOC)
     return _SECTION["block"]
+
+
+def write_doc(block: list[str], root: Path | None = None) -> bool:
+    """Splice `block` into DEBT_DOC; True when the file changed."""
+    path = (root or REPO) / DEBT_DOC
+    text = path.read_text()
+    new = splice_readme(text, block)
+    if new != text:
+        path.write_text(new)
+    return new != text
+
+
+def strip_readme(text: str) -> str:
+    """Drop the checklist section (heading, sentinels and body) from a README."""
+    if README_START not in text or README_END not in text:
+        return text
+    head, rest = text.split(README_START, 1)
+    _old, tail = rest.split(README_END, 1)
+    if head.rstrip().endswith(README_HEADING):
+        head = head.rstrip()[: -len(README_HEADING)]
+    return head.rstrip("\n") + "\n\n" + tail.lstrip("\n")
 
 
 def _table_line(cells) -> str:
@@ -1218,7 +1247,7 @@ def main(argv=None) -> int:
                              "`homm3 warnings --compiler clang` report directories")
     parser.add_argument("--readme", action="store_true", help="print the README section")
     parser.add_argument("--write-readme", action="store_true",
-                        help="splice the section into README.md (nothing else changes)")
+                        help="splice the checklist into docs/todos/reconstruction_debt.md")
     parser.add_argument("--no-literals", action="store_true",
                         help="skip the literal scan (the slowest row)")
     args = parser.parse_args(argv)
@@ -1250,15 +1279,11 @@ def main(argv=None) -> int:
                     print(f"{s.rel}:{s.line}: {s.text}\n    kept: {review.reason}")
         return 0
     if args.readme:
-        print("\n".join(readme_section(rows)))
+        print("\n".join(readme_section(rows, link_from=DEBT_DOC)))
         return 0
     if args.write_readme:
-        readme = REPO / "README.md"
-        text = readme.read_text()
-        new = splice_readme(text, readme_section(rows))
-        if new != text:
-            readme.write_text(new)
-        print(f"README.md reconstruction-debt section {'refreshed' if new != text else 'unchanged'}")
+        changed = write_doc(readme_section(rows, link_from=DEBT_DOC))
+        print(f"{DEBT_DOC} checklist {'refreshed' if changed else 'unchanged'}")
         return 0
     if args.json:
         json.dump([{"key": r.category.key, "label": r.category.label, "lane": r.category.lane,

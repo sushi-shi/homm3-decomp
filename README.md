@@ -123,43 +123,6 @@ Scores satisfy CUR ≤ MAX ≤ HIST. Editing a function resets its MAX to its ne
 CUR; HIST above MAX marks a lost peak worth recovering (`homm3 status hist-gap`
 lists them; `homm3 status last-exact NAME --diff` shows what changed since).
 
-## Reconstruction debt
-
-<!-- reconstruction-debt:start -->
-
-Source constructs a reconstruction introduces and the original probably did not have, one line per category: open sites (open / measured where some have a recorded verdict), over `src/` and `include/`. A count is a review input, not a defect total. `homm3 debt` measures it (`--sites KEY` lists the sites).
-
-|  | Category | Open | Lane | What closes it | Record |
-| --- | --- | ---: | --- | --- | --- |
-| [x] | Casts | 0 / 3,239 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
-| [ ] | Unions | 1 / 8 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
-| [ ] | gotos | 1 / 35 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
-| [x] | Placeholder and padding members | 0 / 83 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
-| [x] | Placeholder names | 0 / 1 | C2 | other unknown-role, ordinal and address-derived identifiers (distinct names) | [naming-ownership](docs/cleanup/naming-ownership.md) |
-| [x] | Project-named globals | 0 / 517 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
-| [ ] | Reused and slot-holder locals | 7 / 65 | D | locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, `dummy*`, `value2`, ...): split a local reused for unrelated values, name a slot holder by its role | [locals](docs/cleanup/locals.md) |
-| [x] | Compiler warnings | 0 / 1,072 | D | clang uninitialized-read, sequencing, width and sign diagnostics without a triage verdict | [compiler-warnings](docs/cleanup/compiler-warnings.md) |
-| [x] | Per-TU compiler settings | 0 / 24 | D | units on a flag profile other than their image family's base (excluding precompiled headers): an original build setting or a fitting device | [inline-configuration](docs/cleanup/inline-configuration.md) |
-| [x] | 0/1 `int` functions | 0 / 64 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](docs/cleanup/boolean-types.md) |
-| [ ] | `bool` from native names | — | D | declarations a native decorated name types `bool` (Dreamcast `_N`, Loki `b`) and `0`/`1` meeting a `bool` (`homm3 bool-literals`, from its cache) | [bool-literals](docs/cleanup/bool-literals.md) |
-| [ ] | Undecided literals | 25 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
-| [x] | Equal-valued enums | 0 | — | duplicate enum blocks without a reuse/retain decision (config/reviews/enum-reuse.tsv) | [enum-census](docs/cleanup/enum-census.md) |
-| [ ] | Inline-budget devices | 11 / 15 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](docs/cleanup/inline-configuration.md) |
-| [x] | MFC inline bodies by hand | 0 | D | AFX*.INL member bodies written out in the editors instead of `CWnd`/`CRect`/`CString`/`CButton` calls | [mfc-inline-helpers](docs/cleanup/mfc-inline-helpers.md) |
-| [x] | SDK macros and constants by hand | 0 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](docs/cleanup/sdk-constants.md) |
-| [ ] | Bare blocks | 19 / 95 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
-| [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](docs/cleanup/control-flow.md) |
-| [ ] | Flagged levers | 18 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
-| [x] | Compiler expansions written as source | 0 | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](docs/cleanup/compiler-expansions.md) |
-| [x] | Negative offsets | 0 / 14 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](docs/reconstruction/address-arithmetic-audit.md) |
-| [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](docs/reconstruction/owner-pointer-audit.md) |
-| [ ] | Manual varargs | 1 / 10 | D | `va_start` users and address-of-argument walks | [varargs](docs/cleanup/varargs.md) |
-| [ ] | Dead declarations | 64 / 71 | D | functions declared in a header and spelled nowhere else | [naming-ownership](docs/cleanup/naming-ownership.md) |
-
-<!-- reconstruction-debt:end -->
-
-[December 4 code cleanup notes](docs/cleanup/2026-12-04.md)
-
 ## Branches
 
 ```text
@@ -236,8 +199,9 @@ and initializer differences.
 
 ## Documentation
 
-- [Documentation index](docs/README.md) and
-  [reconstruction debt](docs/todos/reconstruction_debt.md)
+- [Documentation index](docs/README.md), the
+  [reconstruction-debt checklist](docs/todos/reconstruction_debt.md) and the
+  [source cleanup review](docs/cleanup/README.md)
 - [Data matching](docs/tooling/data-matching.md) and the
   [Mac tooling guide](docs/tooling/mac-matching-roadmap.md)
 - Contributor rules and the full evidence pass are in [AGENTS.md](AGENTS.md)

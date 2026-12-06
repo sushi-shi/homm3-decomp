@@ -124,7 +124,7 @@ Subcommands
   debt [--sites KEY ...] [--kept KEY ...] [--stale] [--json] [--readme]
         Reconstruction-debt census (homm3.cleanliness.debt): one row per
         category with its open count, measured over src/ and include/;
-        the README's "Reconstruction debt" section renders the same rows.
+        the checklist in docs/todos/reconstruction_debt.md renders the same rows.
 
   enums [--summary] [--show TEXT] [--extend-ledger] [--json]
         Enum census (homm3.analysis.enum_census): every enum block with its
