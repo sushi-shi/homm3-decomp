@@ -1711,6 +1711,9 @@ void TMapView::OnSetFocus(CWnd* pOldWnd)
         CView::OnSetFocus(pOldWnd);
 }
 
+// Loki's four brush-size commands call TMapView::_setBrush(_TBrush)
+// (0x81b9cd0); here an in-class _setBrush with this body stays out of line
+// under /O1 (19.33), so each command keeps the selection in place.
 VA(0x00483254, 0x2d)
 void TMapView::OnToolsBrush1x1()
 {
