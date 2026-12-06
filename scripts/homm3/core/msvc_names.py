@@ -234,7 +234,11 @@ def func(name: str, *, decorated: bool = False) -> str:
 #: (`?g_spellTraits@@3AAY0FB@$$CBUSSpellTraits@@A`), a reference to a const
 #: pointer `AB`, storage `B` (`?kCaptionStr@SNewCampaignDlgText@@3ABQBDB`).
 #: Clang writes the referent's own cv instead (`const T (&x)[N]` -> `...@@B`).
-REFERENCE_DATA = re.compile(r"^(\?[^@].*?@@[0-3]A([A-D]).*)[A-D]$")
+#: Only the variable's own `@@` counts (the first one): a function-local
+#: static's name carries its function's signature, whose `@@0AB...` must
+#: not be taken for a reference (`?defense_estimates@?1??AI_value_of_combat@@
+#: YIJPBVhero@@0ABVarmyGroup@@...@4PANA` keeps its `A`).
+REFERENCE_DATA = re.compile(r"^(\?[^@](?:(?!@@).)*@@[0-3]A([A-D]).*)[A-D]$")
 
 
 def data(name: str, *, internal: bool, decorated: bool = False,

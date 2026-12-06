@@ -27,7 +27,12 @@ class DataNameTests(unittest.TestCase):
     def test_non_reference_storage_class_is_kept(self):
         for name in ('?g_generalText@@3PBVTTextResource@@B',
                      '?g_videoGameState@@3AAHA',
-                     '?g_count@@3HB'):
+                     '?g_count@@3HB',
+                     # A function-local static: its function's signature
+                     # holds `@@0AB...` (a const armyGroup& parameter), which
+                     # is not the variable's own storage.
+                     '?defense_estimates@?1??AI_value_of_combat@@YIJPBVhero@@'
+                     '0ABVarmyGroup@@PBVtown@@PAVNewmapCell@@@Z@4PANA'):
             self.assertEqual(
                 msvc_names.data(name, internal=False, decorated=True), name)
 
