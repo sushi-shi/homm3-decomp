@@ -499,6 +499,31 @@ def describe_unit(slots, base: int, unit: str) -> None:
             print(f"  ! {s.name}: retail {s.retail + base:#x} is in {holder}'s run")
 
 
+def precompiled_verdicts(slots) -> list[tuple[str, int, int, int]]:
+    """Per object section with four or more placed symbols: (object, placed,
+    longest walk-ordered run, longest run in the candidate's own order) over
+    retail's addresses. A `/Yu` candidate is in reverse insertion order, so
+    a walk run longer than the candidate's says retail compiled the object
+    without the precompiled header, and the reverse says it read one."""
+    bases = _section_bases(slots)
+    groups = defaultdict(list)
+    for s in slots:
+        if s.owner.obj is not None and s.retail is not None and s.name and key(s.name) \
+                and id(s.owner) in bases:
+            home = bases[id(s.owner)]
+            if home - 0x40 <= s.retail < home + s.owner.size + 0x40:
+                groups[id(s.owner)].append(s)
+    out = []
+    for group in groups.values():
+        if len(group) < 4:
+            continue
+        group.sort(key=lambda s: s.retail)
+        walk = len(_longest_walk([key(s.name).sort_key() for s in group]))
+        own = len(_longest_walk([(s.offset,) for s in group]))
+        out.append((group[0].owner.tag, len(group), walk, own))
+    return sorted(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="homm3 verify bss-order",
                                      description=__doc__.splitlines()[0])
@@ -506,6 +531,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="check every compiled object's .bss against the compiler model")
     parser.add_argument("--link", action="store_true",
                         help="replay LINK's .bss and COMMON layout over the candidate")
+    parser.add_argument("--pch", action="store_true",
+                        help="per object: does retail's .bss follow the walk or "
+                             "insertion order (read a precompiled header)?")
     parser.add_argument("--unit", action="append", default=[],
                         help="list one object's uninitialized symbols (repeatable)")
     args = parser.parse_args(argv)
@@ -520,6 +548,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {line}")
         print(f"[bss-order] LINK replay: {checked - wrong} of {checked} uninitialized "
               f"contributions and COMMON symbols where the rules put them")
+        return 0
+    if args.pch:
+        readers = precompiled_readers()
+        for tag, placed, walk, own in precompiled_verdicts(slots):
+            unit = tag.split(":")[-1].removesuffix(".obj")
+            verdict = ("walk (no precompiled header)" if walk > own else
+                       "insertion order (precompiled header)" if own > walk else "either")
+            print(f"{'/Yu' if unit in readers else '   '} {tag:36s} {placed:5d} placed, "
+                  f"walk {walk:5d}, candidate order {own:5d}: {verdict}")
         return 0
     if args.unit:
         for unit in args.unit:

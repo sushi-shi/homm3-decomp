@@ -657,10 +657,15 @@ unit = "CampaignDoc"
 source = "src/CampaignEditor/CampaignDoc.cpp"
 flags = "ccmped_o2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "CampaignEditorText"
 source = "src/CampaignEditor/CampaignEditorText.cpp"
-flags = "ccmped_o2_gr_windows_yu"
+flags = "ccmped_o2_gr_windows"
 
 [[unit]]
 unit = "CampaignPropsDlg"

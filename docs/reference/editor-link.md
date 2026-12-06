@@ -457,6 +457,40 @@ orders follow the compiler's allocation history, not the header's content.
   unchanged. The later correction to `rmg.obj`'s link position restores the
   pull order of all 444 surviving named imports (see below).
 
+### What `.bss` says about the precompiled header (2026-12-06)
+
+An object compiled against a precompiled header (`/Yu`) lays its
+uninitialized data out in reverse insertion order; any other compile walks
+the front end's symbol table ([data layout](../vc6/data-layout.md), rule 6).
+Every object that includes `terrain.h` carries ten masks whose two orders
+differ (walk: Lava, Rock, Dirt, Snow, Rough, Swamp, Subterranean, Water,
+Grass, Sand; `/Yu`: Rock, Water, Lava, Subterranean, Rough, Swamp, Snow,
+Grass, Sand, Dirt), so retail's own `.bss` says, object by object, whether
+it read `stdafx.h` precompiled (`homm3 --image <image> verify bss-order
+--pch`: the longer of the walk-ordered and the candidate-ordered run among
+retail's addresses, object by object).
+
+- Map editor: 120 of the 136 `/Yu` readers show the insertion order. Sixteen
+  show the walk and now compile without the precompiled header: `BlackBox`,
+  `Event`, `GameMap`, `GameObject`, `Generator`, `Hero`, `LinkableObject`,
+  `MapEditorText`, `Monster`, `ObjectSpecializations`, `ObjectSprites`,
+  `ObjectTypeTable`, `PannerCtrl`, `QuestGuard`, `Tile`, `Town`. They are the
+  map model's sources (no dialog, page, sheet or window but `PannerCtrl`),
+  the same family as `Quest`, `QuestLocation`, `SeersHut` and
+  `TownTypeTraits` above; the seven from `ObjectSpecializations` on lie in
+  the second batch (`ObjectType` .. `VictoryCondition`). `MapEditorText`'s
+  927 placed statics follow the walk for 655 (75 in insertion order).
+- Campaign editor: `CampaignEditorText` (100 placed, 56 in walk order, 17 in
+  insertion order) now compiles without it; `CampaignDoc`, `CampaignEditor`
+  and `CampaignMapWnd` show the insertion order.
+- Function bytes: no exact function changes (`GameMap`'s and `PannerCtrl`'s
+  targets refreshed with `homm3 --image h3maped delink --unit`). Functions
+  whose `.bss` references now pair reach 100: the map editor goes from 6,233
+  to 6,236 exact (`GameMap`'s `_placeNewObject<TTown>`,
+  `_onIdentifiedHeroAdded`, `_writeHeroSettings`, `writeContainer<TRumor>`,
+  a `_TImpl` constructor; `Hero`'s `TSecondarySkills::write`, `Monster`'s
+  and `Town`'s `write`).
+
 ## Compile paths and seconds
 
 Both editors were compiled with `/GR`, so every polymorphic class of an

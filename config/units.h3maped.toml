@@ -675,10 +675,15 @@ unit = "Colors"
 source = "src/Editor/Colors.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "GameMap"
 source = "src/Editor/GameMap.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 # The map header's reader and writer: retail's object between GameMap.cpp and
 # GameMapMask.cpp (0x43acf0..0x43c117, closed by a guard of its own).
@@ -697,25 +702,45 @@ unit = "GameResource"
 source = "src/Editor/GameResource.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "GameObject"
 source = "src/Editor/GameObject.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "Generator"
 source = "src/Editor/Generator.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "Hero"
 source = "src/Editor/Hero.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "LinkableObject"
 source = "src/Editor/LinkableObject.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "PrimarySkillTraits"
@@ -732,20 +757,30 @@ unit = "RandomCreatureTraits"
 source = "src/Editor/RandomCreatureTraits.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "ObjectTypeTable"
 source = "src/Editor/ObjectTypeTable.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "TimedEvent"
 source = "src/Editor/TimedEvent.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "Town"
 source = "src/Editor/Town.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 # No precompiled header: retail compiled this source in the second batch
 # (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
@@ -763,15 +798,25 @@ unit = "VictoryCondition"
 source = "src/Editor/VictoryCondition.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "BlackBox"
 source = "src/Editor/BlackBox.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "Event"
 source = "src/Editor/Event.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 # No precompiled header: retail compiled this source in the second batch
 # (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
@@ -784,10 +829,15 @@ unit = "Quest"
 source = "src/Editor/Quest.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "QuestGuard"
 source = "src/Editor/QuestGuard.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 # No precompiled header: retail compiled this source in the second batch
 # (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
@@ -811,15 +861,25 @@ unit = "SeersHut"
 source = "src/Editor/SeersHut.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "Monster"
 source = "src/Editor/Monster.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "ObjectSpecializations"
 source = "src/Editor/ObjectSpecializations.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "Player"
@@ -831,10 +891,15 @@ unit = "random_object_placer"
 source = "src/Editor/random_object_placer.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "Tile"
 source = "src/Editor/Tile.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "TilePoint"
@@ -896,10 +961,15 @@ unit = "MemoryDC"
 source = "src/Editor/MemoryDC.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "PannerCtrl"
 source = "src/Editor/PannerCtrl.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "ResourceQuantities"
@@ -1136,10 +1206,15 @@ unit = "ObjectPaletteWnd"
 source = "src/Editor/ObjectPaletteWnd.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "ObjectSprites"
 source = "src/Editor/ObjectSprites.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "ToolkitBase"
@@ -1416,10 +1491,15 @@ unit = "MainFrame"
 source = "src/Editor/MainFrame.cpp"
 flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail lays this object's .bss out in the
+# front end's hashed walk (Lava, Rock, Dirt, ... for the terrain masks),
+# which a /Yu compile replaces with reverse insertion order (Rock, Water,
+# Lava, ...; docs/vc6/data-layout.md, rule 6), so retail compiled it
+# with a per-file setting of its own (homm3 verify bss-order).
 [[unit]]
 unit = "MapEditorText"
 source = "src/Editor/MapEditorText.cpp"
-flags = "editor_o1_ob2_gr_windows_yu"
+flags = "editor_o1_ob2_gr_windows"
 
 [[unit]]
 unit = "MapEditor"

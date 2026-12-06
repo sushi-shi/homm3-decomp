@@ -112,5 +112,20 @@ class Misplaced(unittest.TestCase):
         self.assertIn("_c +0x8 -> +0x100", lines[0])
 
 
+class PrecompiledHeader(unittest.TestCase):
+    def test_retail_masks_in_walk_order_say_no_precompiled_header(self):
+        section = types.SimpleNamespace(name=".bss", index=4)
+        owner = types.SimpleNamespace(obj=object(), tag="Town.obj", section=section, size=40)
+        # The candidate read stdafx.h through /Yu: reverse terrain.h order.
+        yu = ["kRockMask", "kWaterMask", "kLavaMask", "kSubterraneanMask", "kRoughMask",
+              "kSwampMask", "kSnowMask", "kGrassMask", "kSandMask", "kDirtMask"]
+        walk = sorted(yu, key=B.bucket)
+        slots = [types.SimpleNamespace(owner=owner, name="_" + n, offset=4 * yu.index(n), size=4,
+                                       retail=0x1000 + 4 * walk.index(n)) for n in yu]
+        (tag, placed, walked, own), = B.precompiled_verdicts(slots)
+        self.assertEqual((tag, placed, walked), ("Town.obj", 10, 10))
+        self.assertLess(own, walked)
+
+
 if __name__ == "__main__":
     unittest.main()
