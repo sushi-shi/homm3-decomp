@@ -6388,23 +6388,22 @@ void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position
 // it: retail copies the bounds, then the index, then the position, in
 // sequence, where the direct member chain interleaved the three and swapped
 // EDX/ECX in the perimeter clamps (96.61 -> 99.94).
-// Retail's candidate scan multiplies level by height (mov eax,[level];
-// imul eax,[height], game 0x53f6c4, editor 0x4a4b1a) where the reset and
-// selection lookups multiply height by level. With the by-value position
-// lookup there, the three-coordinate overload with bare fields, either
-// operand spelling of its product, the generator's forwarder and a cost
-// accessor on the cell all kept the height-first product.
-// The candidate scan reads the cost through the map's by-value
-// getZonePathCost(position) (rmg.h): Mac copies the whole position once at
-// this lookup (0x2415f0..0x241604), and the helper's accessor-read x and y
-// give retail's level-first multiply (game 99.94 -> 100, editor 99.13 ->
-// 99.20, where only the base add remains). The same reads inside the
-// by-value getMapItem overload turn every caller (prepareJunctionZone
-// 75.45, 20 game functions lower), and the helper at
-// floodWaterZoneDistances' popped cell lowers that function (88.02).
-// Editor residual: retail adds the cell base to the scaled index before
-// the cost read (0x4a4b31). A named scan cell gives that (editor 100) but
-// takes the game's base register (95.40), in the caller or in the helper.
+// One cell pointer serves the reset, the perimeter scan, the candidate scan
+// and the selection, as in markRiverCoastTarget: with it the candidate
+// scan multiplies level by height (mov eax,[level]; imul eax,[height], game
+// 0x53f6c4, editor 0x4a4b1a) where the reset and selection lookups multiply
+// height by level, and the editor adds the cell base to the scaled index
+// before the cost read (0x4a4b31), as both retail images do (game 99.94 ->
+// 100, editor 99.13 -> 100). Mac copies the whole position once at each of
+// these lookups (0x2415f0..0x241604), the by-value position overload.
+// Measured before that, with a lookup read in place or a pointer of the
+// scan's own: the three-coordinate overload with bare fields, either operand
+// spelling of its product, the generator's forwarder and a cost accessor on
+// the cell were byte-equal; accessor-read x and y in a three-coordinate
+// call or in a by-value cost helper gave the game's product (game 100,
+// editor 99.20), and a named scan cell on top the editor's add (editor 100,
+// game 95.40). Accessor reads inside the by-value overload's own body turn
+// every caller (prepareJunctionZone 75.45, 20 game functions lower).
 VA(0x0053F470, 0x409)
 MAC_ADDRESS(0x24123c, 0x638)
 VA_AT(h3maped, 0x004a4913, 0x37b)
@@ -6415,10 +6414,11 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
     TRmgZoneBounds bounds = zone->m_bounds;
     int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
     TRmgMapPosition position;
+    TRmgMapItem* item;
     position.m_z = zone->getLevelPosition().m_z;
     for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
-            TRmgMapItem* item = m_map.getMapItem(position);
+            item = m_map.getMapItem(position);
             item->setZonePath(RMG_UNREACHED_COST, 0, 0);
         }
     }
@@ -6429,7 +6429,7 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
     surrounding.m_maximumY = min(bounds.m_maximumY + 1, m_map.getHeight());
     for (position.m_y = surrounding.m_minimumY; position.m_y < surrounding.m_maximumY; ++position.m_y) {
         for (position.m_x = surrounding.m_minimumX; position.m_x < surrounding.m_maximumX; ++position.m_x) {
-            TRmgMapItem* item = getMapItem(position);
+            item = getMapItem(position);
             if (item->m_zoneState.m_zone != zoneIndex)
                 floodWaterZoneDistances(position, zoneIndex);
         }
@@ -6442,15 +6442,16 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
         std::vector<TRmgMapPosition> candidates;
         for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
             for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
-                if (m_map.getZonePathCost(position) >= RMG_ISLAND_CLEARANCE)
+                item = m_map.getMapItem(position);
+                if (item->m_movement.m_zonePathCost >= RMG_ISLAND_CLEARANCE)
                     candidates.push_back(position);
             }
         }
         if (!candidates.size())
             break;
         position = candidates[rand() % candidates.size()];
-        TRmgMapItem* selectedItem = m_map.getMapItem(position);
-        int range = selectedItem->m_movement.m_zonePathCost / 3 - 5;
+        item = m_map.getMapItem(position);
+        int range = item->m_movement.m_zonePathCost / 3 - 5;
         int radius = rand() % range + RMG_ISLAND_MINIMUM_RADIUS;
         if (radius > RMG_ISLAND_MAXIMUM_RADIUS)
             radius = RMG_ISLAND_MAXIMUM_RADIUS;
@@ -6475,15 +6476,17 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
 // The zone's template is read through getTemplateZone(): the editor passes
 // the neighbour's zone in edx and keeps the second scan's row in ebx only
 // with the accessor (93.51 -> 99.92; the game is byte-equal either way).
-// Editor residual: the third scan's lookup multiplies height by level
-// (0x4a4f34) where this build multiplies level by height; the generator's
-// forwarder and the map's own lookup are byte-equal at all three scans.
+// One cell pointer serves the three scans (repairWaterZoneBorders has the
+// pattern): the editor's third scan then multiplies height by level as
+// retail does at 0x4a4f34 (99.92 -> 100; the game stays exact). With a
+// pointer per scan the generator's forwarder and the map's own lookup were
+// byte-equal at all three scans.
 // Game 100.00 (was 92.63): retail keeps the cell's zone index in ebx and the
 // row width in edi. The radius reset (a constant 1 that VC6 folds) follows the
 // connection guard checks in the other-zone branch; placed before the lookup,
 // the width takes ebx and the index stays on the stack, permuting the
 // rectangle registers through all three scans. The editor copy's raw bytes are
-// unchanged by this placement (its residual is the commuted imul above).
+// unchanged by this placement.
 // Mac 0x241874 resets radius (0x241a68) before its connection lookup call
 // (0x241a70); the retail Windows bytes are the authority for this order.
 // Failed game probes against the 92.63 baseline: moving the zone index, the
@@ -6504,6 +6507,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
     TRmgMapItem* current = m_map.m_mapItems;
     TRmgMapPosition position;
     TRmgMapPosition nearby;
+    TRmgMapItem* item;
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
         for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
             for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++current) {
@@ -6521,7 +6525,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 nearby.m_z = position.m_z;
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                        TRmgMapItem* item = getMapItem(nearby);
+                        item = getMapItem(nearby);
                         int otherZone = item->m_zoneState.m_zone;
                         if (otherZone < 0) {
                             if (item->getLandType() == eTerrainWater)
@@ -6546,7 +6550,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 bounds.m_maximumX = min(position.m_x + radius, m_map.getWidth());
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                        TRmgMapItem* item = getMapItem(nearby);
+                        item = getMapItem(nearby);
                         if (item->getLandType() != eTerrainWater
                             && static_cast<int>(item->m_objects.size()) <= 0)
                             item->setObstacleFill(1);
@@ -6558,7 +6562,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 bounds.m_maximumX = min(position.m_x + radius + 1, m_map.getWidth());
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                        TRmgMapItem* item = getMapItem(nearby);
+                        item = getMapItem(nearby);
                         if (static_cast<int>(item->m_objects.size()) <= 0)
                             item->setPathClearance(0);
                     }
@@ -6591,17 +6595,18 @@ void type_random_map_generator::markZoneBoundaryObstacles()
 // and 0x2423a8 (byte-neutral on Windows).
 // The editor's code is retail's; its one difference is the unnamed target
 // of terrains.clear() (0x4ae288), which is placed from this caller.
-// The third rectangle reads the position through getX()/getY(): the game's
-// third scan then multiplies height by level as retail does at +0x3af
-// (99.96 -> 100; the editor stays exact). Either Y read alone does it, the
-// X reads alone do not, and the same accessors in all three rectangles
-// leave the game's product as it was and lower the editor (99.95). It was
-// recorded as C2's phase flag (docs/vc6/phase-flag.md: compile-m gives
-// retail's bytes for phase 0 at every declaration offset); the accessor
-// reads reach the same bytes without it. Flat or lower before that: each
-// setter written out (both scans), the three-coordinate lookup, the level
-// read from the outer position, a repeated lookup, size() == 0, a reference
-// item, resize(0) and clear() outside the test.
+// One cell pointer serves the three scans, as in markRiverCoastTarget and
+// populateWaterZoneIslands: the game's third scan then multiplies height by
+// level as retail does at +0x3af (99.96 -> 100; the editor stays exact).
+// It was recorded as C2's phase flag (docs/vc6/phase-flag.md: compile-m
+// gives retail's bytes for phase 0 at every declaration offset); the shared
+// pointer reaches the same bytes without it. With a pointer per scan,
+// reading the third rectangle's position through getX()/getY() (either Y
+// read alone) also gave them; with the shared pointer those reads lower
+// the editor (99.95). Flat or lower before that: each setter written out
+// (both scans), the three-coordinate lookup, the level read from the outer
+// position, a repeated lookup, size() == 0, a reference item, resize(0)
+// and clear() outside the test.
 VA(0x0053FCB0, 0x5EC)
 MAC_ADDRESS(0x241e9c, 0x770)
 void type_random_map_generator::repairWaterZoneBorders()
@@ -6610,6 +6615,7 @@ void type_random_map_generator::repairWaterZoneBorders()
     TTerrainType terrain;
     TRmgMapPosition position;
     TRmgMapPosition nearby;
+    TRmgMapItem* item;
     std::vector<TRmgMapPosition> positions;
     std::vector<TTerrainType> terrains;
     for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
@@ -6634,7 +6640,7 @@ void type_random_map_generator::repairWaterZoneBorders()
                      nearby.m_y < bounds.m_maximumY && !found; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX;
                          nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                        TRmgMapItem* item = getMapItem(nearby);
+                        item = getMapItem(nearby);
                         if (item->getLandType() != eTerrainWater
                             && item->getLandType() != eTerrainRock
                             && !item->hasObstacleFill()
@@ -6654,7 +6660,7 @@ void type_random_map_generator::repairWaterZoneBorders()
                 bounds.m_maximumX = min(position.m_x + 2, m_map.getWidth());
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                        TRmgMapItem* item = getMapItem(nearby);
+                        item = getMapItem(nearby);
                         item->setObstacleFill(1);
                         if (item->getLandType() == eTerrainWater) {
                             positions.push_back(nearby);
@@ -6663,13 +6669,13 @@ void type_random_map_generator::repairWaterZoneBorders()
                     }
                 }
 
-                bounds.m_minimumY = max(position.getY() - 2, 0);
-                bounds.m_minimumX = max(position.getX() - 2, 0);
-                bounds.m_maximumY = min(position.getY() + 3, m_map.getHeight());
-                bounds.m_maximumX = min(position.getX() + 3, m_map.getWidth());
+                bounds.m_minimumY = max(position.m_y - 2, 0);
+                bounds.m_minimumX = max(position.m_x - 2, 0);
+                bounds.m_maximumY = min(position.m_y + 3, m_map.getHeight());
+                bounds.m_maximumX = min(position.m_x + 3, m_map.getWidth());
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                        TRmgMapItem* item = getMapItem(nearby);
+                        item = getMapItem(nearby);
                         if (static_cast<int>(item->m_objects.size()) <= 0)
                             item->setPathClearance(0);
                     }

@@ -1486,13 +1486,6 @@ public:
     {
         return getMapItem(point.getX(), point.getY());
     }
-    // The island candidate scan's cost read (populateWaterZoneIslands has
-    // the evidence): a by-value position whose x and y are read through the
-    // point accessors. Role-derived name; no native record.
-    unsigned getZonePathCost(TRmgMapPosition position)
-    {
-        return getMapItem(position.getX(), position.getY(), position.m_z)->m_movement.m_zonePathCost;
-    }
     inline TRmgMapItem* getMapItem(int x, int y, int z)
     {
         return m_mapItems + (z * m_mapHeight + y) * m_mapWidth + x;
