@@ -4,7 +4,7 @@
 #ifndef HOMM3_EDITOR_OBJECTHELP_H
 #define HOMM3_EDITOR_OBJECTHELP_H
 
-struct TObjectType;
+class TObjectType;
 
 void displayObjectHelp(const TObjectType& objType);
 

@@ -14,7 +14,7 @@
 #include "va.h"
 
 class CSprite;
-struct TObjectType;
+class TObjectType;
 
 void initializeObjectSprites();
 

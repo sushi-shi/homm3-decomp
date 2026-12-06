@@ -769,7 +769,7 @@ public:
 };
 SIZE(TTownEvent, 0x50);
 
-struct TObjectType;
+class TObjectType;
 // Canonical Random declaration needed by CObject's inline construction.
 int __fastcall Random(int min, int max);
 

@@ -192,7 +192,7 @@ struct TRmgTemplateZone;
 struct TRmgZone;
 struct TRmgTerrainTile;
 struct TRmgPoint;
-struct TObjectType;
+class TObjectType;
 struct TRmgObjectPropertiesRef;
 class type_object;
 

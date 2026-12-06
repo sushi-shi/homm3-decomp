@@ -66,8 +66,11 @@ enum TObjectSlot {
 // Map-editor/RMG object template consumed by the retail-identical
 // CObjectType conversion constructor at 0x506080. The public names are from
 // the HD structural bridge; retail independently fixes the 0x4c stride and
-// every offset read by that constructor.
-struct TObjectType {
+// every offset read by that constructor. A class: Loki's __PRETTY_FUNCTION__
+// texts print `class TObjectType &` (they print `struct` for structs), and
+// retail's .bss holds TGameObject::_s_objectTypeMap where only the class
+// mangling (V) puts it.
+class TObjectType {
 public:
     // One image's mask file, cached by image number (Loki's
     // TObjectType::_TImageInfo).
