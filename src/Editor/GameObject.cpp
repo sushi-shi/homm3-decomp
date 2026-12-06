@@ -1,7 +1,9 @@
 // GameObject.cpp - TGameObject's reference-counted interning of object
 // types and its type name (h3maped 0x43d2f1..0x43d420; Loki h3maped
 // object 13). Release drops Loki's range assert.
-#include "Editor/stdafx.h"
+// No stdafx.h: the map model's sources read no MFC. The map constructor's
+// default-argument temporary is $S50 here; retail's .bss slot (between
+// kGrassMask and kSandMask) needs $S1..$S96, MFC's headers make it $S248.
 #include "Editor/common.h"
 #include "terrain.h"
 

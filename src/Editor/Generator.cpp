@@ -9,7 +9,9 @@
 // The Windows release throws the bare runtime error and allocation
 // failure where Loki's port names the file and line, and drops the
 // asserts. Every Complete generator can be flagged.
-#include "Editor/stdafx.h"
+// No stdafx.h: the map model's sources read no MFC; retail's guards of
+// the three type-table initializers fit $S71/$S74/$S76, about MFC's 198
+// compiler names below the candidate's with it.
 #include "Editor/common.h"
 #include "terrain.h"
 

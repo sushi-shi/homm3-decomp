@@ -5,7 +5,9 @@
 // character out as three periods, and points the group's strings into it.
 // Each reference's dynamic initializer stores the address of its group's
 // array element, so the definitions follow every group's index order.
-#include "Editor/stdafx.h"
+// No stdafx.h: the map model's sources read no MFC. Retail's guards of
+// SText::initialize are $S2445 + 9k (all nine placed in .bss); MFC's
+// headers would put 198 more compiler names ahead of them.
 #include "Editor/common.h"
 
 #include <assert.h>
