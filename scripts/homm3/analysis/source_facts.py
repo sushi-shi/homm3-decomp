@@ -603,6 +603,12 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
                     or declaration.get("kind") == "ParmVarDecl",
                     "target": _type(node), "declared": _type(operand),
                     "line": _line(source, offset)})
+            elif operand.get("kind") == "MemberExpr" and operand.get("inner"):
+                owner = _receiver(_type(operand["inner"][0]))
+                if owner and operand.get("name"):
+                    result["casts"].append({"variable": operand["name"], "owner": owner,
+                        "local": False, "target": _type(node), "declared": _type(operand),
+                        "line": _line(source, offset)})
         if kind == "CXXDeleteExpr" and node.get("inner") and offset is not None:
             # A delete-expression names the deleting destructor Dreamcast
             # calls; Clang has no CallExpr for it.
@@ -1031,7 +1037,19 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
     for row in [*cpp_params, *candidate.get("locals", [])]:
         for name in row.get("aliases") or [row["name"]]:
             authored[name_key(name)].append(row)
+    fields = expected.get("fields", {})
     for cast in candidate.get("casts", []):
+        if cast.get("owner"):
+            # A member: Dreamcast's class record types the field.
+            native = fields.get((cast["owner"], cast["variable"]))
+            if native is None:
+                continue
+            checked["member casts"] += 1
+            if _casts_to_native(native, cast, aliases):
+                key = ("cast-declaration", f"member {cast['owner']}::{cast['variable']}", native,
+                       json.dumps({"declared": cast["declared"], "cast": cast["target"]}, sort_keys=True))
+                grouped.setdefault(key, {"candidate_lines": []})["candidate_lines"].append(cast["line"])
+            continue
         if not cast.get("local"):
             continue
         rows = authored.get(name_key(cast["variable"]), [])
@@ -1043,9 +1061,7 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
             continue
         native = matches[0]["type"]
         checked["variable casts"] += 1
-        differences = type_differences(native, cast["declared"], aliases=aliases)[0]
-        same_as_cast = not type_differences(native, cast["target"], aliases=aliases)[0]
-        if differences and same_as_cast:
+        if _casts_to_native(native, cast, aliases):
             key = ("cast-declaration", "variable " + cast["variable"], native,
                    json.dumps({"declared": cast["declared"], "cast": cast["target"]}, sort_keys=True))
             grouped.setdefault(key, {"candidate_lines": []})["candidate_lines"].append(cast["line"])
@@ -1071,16 +1087,25 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
         cpp_calls[helper_key(row["name"])].append(row)
     anchors = []
     overloads = grouped
-    for key in sorted(set(dc_calls) | set(register_calls)):
-        rows = dc_calls.get(key, []) + register_calls.get(key, [])
-        library = key.startswith("std::") and key not in ("std::min", "std::max")
-        resolved = cpp_calls.get(key, [])
-        if not resolved and "::" in key and key.rsplit("::", 1)[0] == enclosing:
+    groups = {key: dc_calls.get(key, []) + register_calls.get(key, [])
+              for key in set(dc_calls) | set(register_calls)}
+    for family in _SELECTOR_FAMILIES:
+        # DC's int `max` wrapper written as `cppMax<long>`, or DC's
+        # std::max<long> written as the int wrapper, is an overload choice
+        # within one selector family: each call must resolve to a selector
+        # overload DC calls under any of the family's names.
+        if any(key in groups for key in family):
+            groups[family] = [row for key in family for row in groups.pop(key, [])]
+    for key in sorted(groups, key=str):
+        rows = groups[key]
+        family = key if isinstance(key, tuple) else None
+        library = not family and key.startswith("std::") and key not in ("std::min", "std::max")
+        if family:
+            resolved = [row for name in family for row in cpp_calls.get(name, [])]
+        else:
+            resolved = cpp_calls.get(key, [])
+        if not resolved and not family and "::" in key and key.rsplit("::", 1)[0] == enclosing:
             resolved = cpp_calls.get(key.rsplit("::", 1)[1], [])
-        if not resolved and key in _SELECTOR_FAMILIES:
-            # DC's int `max` wrapper written as `cppMax<long>` (or the
-            # reverse) is an overload choice within one selector family.
-            resolved = [row for other in _SELECTOR_FAMILIES[key] for row in cpp_calls.get(other, [])]
         if resolved:
             # Port-specific library overloads stay a kind of their own. A
             # reserved DC spelling (`_cpp_max`) still names its overload.
@@ -1135,9 +1160,16 @@ def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
     return {"findings": findings, "coverage_gaps": sorted(set(gaps)), "checked": dict(checked)}
 
 
-_SELECTOR_FAMILIES = {key: tuple(other for other in family if other != key)
-                      for family in (("max", "cppmax", "std::max"), ("min", "cppmin", "std::min"))
-                      for key in family}
+def _casts_to_native(native: str, cast: dict, aliases=None) -> bool:
+    """The cast's target is the variable's CodeView type while the authored
+    declaration differs. A value's top-level cv (a member read through a
+    const object) is no difference; CodeView's unsigned char may be bool."""
+    differences = _parameter_differences(native, cast["declared"], codeview=True, aliases=aliases)
+    same = _parameter_differences(native, cast["target"], codeview=True, aliases=aliases)
+    return bool(differences) and same == []
+
+
+_SELECTOR_FAMILIES = (("max", "cppmax", "std::max"), ("min", "cppmin", "std::min"))
 
 
 def _parameter_differences(expected: str, actual: str, *, codeview: bool,
@@ -1236,11 +1268,13 @@ def _compare_overloads(kind: str, dc_rows: list[dict], cpp_rows: list[dict],
         dc_text = " | ".join(sorted(text for text, _aspects in results))
         cpp_text = _render_signature(call.get("result"), [arg["type"] for arg in call["arguments"]])
         reported = kind
-        if helper_key(call["name"]) != helper_key(dc_rows[0]["name"]):
-            overloaded = True  # another member of the selector family
+        subject = dc_rows[0]["name"]
+        if any(helper_key(call["name"]) in family for family in _SELECTOR_FAMILIES):
+            overloaded = True  # the selector family is one overload set
+            subject = call["name"]
         if kind == "helper-overload" and not (overloaded or call.get("template")):
             reported = "callee-signature"
-        key = (reported, dc_rows[0]["name"], dc_text, cpp_text)
+        key = (reported, subject, dc_text, cpp_text)
         entry = overloads.setdefault(key, {"aspects": sorted({a for _t, aspects in results for a in aspects}),
                                            "candidate_lines": []})
         entry["candidate_lines"].append(call["line"])
@@ -1453,6 +1487,28 @@ class CalleeSignatures:
         qualified = self.undname.qualified(text) if text else None
         return bool(qualified) and self._overloads[helper_key(qualified)] > 1
 
+    def field_type(self, owner: str, field: str, aliases=None) -> str | None:
+        """Dreamcast's declared type of *owner*'s data member *field*, by the
+        project's naming convention; None when absent or ambiguous."""
+        if not hasattr(self, "_classes"):
+            self._classes = defaultdict(list)
+            for index in self.types.records:
+                record = self.types.get(index)
+                if record.get("kind") in ("class", "struct", "union") and record.get("fields"):
+                    self._classes[name_key(record.get("name", ""))].append(record["fields"])
+            self._reverse = {name_key(v): name_key(k) for k, v in (aliases or {}).items()}
+        key = name_key(owner)
+        lists = self._classes.get(key) or self._classes.get(self._reverse.get(key, ""), [])
+        found = set()
+        for fields in lists:
+            members = [entry for entry in self.types.fields(fields)
+                       if entry.get("kind") == "member" and entry.get("type")]
+            exact = [entry for entry in members if name_key(entry.get("name", "")) == name_key(field)]
+            matches = exact or [entry for entry in members
+                                if semantic_name_key(entry.get("name", "")) == semantic_name_key(field)]
+            found.update(self.types.declaration(entry["type"]) for entry in matches)
+        return found.pop() if len(found) == 1 else None
+
     def global_name(self, symbol: str) -> str:
         decoded = _source.demangle(symbol)
         if decoded.base and not decoded.note and not decoded.compgen:
@@ -1573,11 +1629,17 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         hits = getattr(corpus, "by_offset", {}).get(target - dump.layout.base(1), ())
         return hits[0]["name"] if len(hits) == 1 else dump.names.get(target)
 
-    def expected() -> dict:
+    def expected(candidate: dict | None = None) -> dict:
         facts = expected_facts(dossier, dump.procedures[dossier.shape.address], type_table)
         owner = dossier.shape.source_file.replace("\\", "/").rsplit("/", 1)[-1].casefold()
         annotate_calls(facts, signatures, registers, statements=dossier.shape.statements,
                        owner_file=owner, name_of=name_of)
+        facts["fields"] = {}
+        for cast in (candidate or {}).get("casts", []):
+            if cast.get("owner"):
+                native = signatures.field_type(cast["owner"], cast["variable"], aliases)
+                if native:
+                    facts["fields"][(cast["owner"], cast["variable"])] = native
         return facts
     output = {"function": dossier.shape.name, "module": dossier.shape.module,
         "dc_offset": dossier.shape.address, "findings": [], "coverage_gaps": [], "checked": {}}
@@ -1597,7 +1659,7 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
             output["coverage_gaps"] = [str(exc)]
             return output
-        output.update(compare_facts(expected(), candidate, aliases=aliases))
+        output.update(compare_facts(expected(candidate), candidate, aliases=aliases))
         output["source_sha256"] = candidate["source_sha256"]
         return output
     if len(claims) != 1:
@@ -1635,7 +1697,7 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         output["coverage_gaps"] = [str(exc)]
         return output
-    output.update(compare_facts(expected(), candidate, aliases=aliases))
+    output.update(compare_facts(expected(candidate), candidate, aliases=aliases))
     output["source_sha256"] = candidate["source_sha256"]
     return output
 

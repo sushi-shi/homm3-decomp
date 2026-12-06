@@ -327,11 +327,12 @@ Window::Window(short x) {
                  "long c = cppMax<long>(x, 1L);\n}")
         result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + wrong))
         found = {row["subject"]: row for row in result["findings"] if row["kind"] == "helper-overload"}
-        self.assertEqual(set(found), {"max", "min", "_cpp_max"})
-        self.assertEqual(found["max"]["dreamcast"], "int (int, int)")
+        self.assertEqual(set(found), {"max", "min", "cppMax"})
+        # One selector family: each call must resolve to some selector DC calls.
+        self.assertEqual(found["max"]["dreamcast"], "int (int, int) | int const & (int const &, int const &)")
         self.assertEqual(found["max"]["candidate"], "const long & (const long &, const long &)")
         self.assertIn("parameter 1: qualifiers/reference/pointer/base-type", found["max"]["aspects"])
-        self.assertEqual(found["_cpp_max"]["candidate_lines"], [15])
+        self.assertEqual(found["cppMax"]["candidate_lines"], [15])
         right = ("int a = max(0, x - 1);\nint b = min(9, x + 2);\nint c = cppMax<int>(x, 1);\n}")
         result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + right))
         self.assertFalse(result["findings"])
@@ -418,6 +419,19 @@ Window::Window(short x) {
         native = "int damage = x;\nint a = min(damage, 5);\n}"
         result = facts.compare_facts(expected, self.extract(self.OVERLOAD_PREFIX + native))
         self.assertFalse([row for row in result["findings"] if row["kind"] == "cast-declaration"])
+
+    def test_member_casts_compare_with_dreamcasts_field_type(self):
+        source = ("struct Army { long hitPoints; short level; };\n"
+                  "struct Window { Window(Army& army); };\n"
+                  "Window::Window(Army& army) {\n"
+                  "int a = static_cast<int>(army.hitPoints);\n"
+                  "int b = static_cast<int>(army.level);\n}")
+        candidate = self.extract(source)
+        self.assertEqual({cast["owner"] for cast in candidate["casts"]}, {"Army"})
+        expected = {"fields": {("Army", "hitPoints"): "int", ("Army", "level"): "short"}}
+        found = facts.compare_facts(expected, candidate)["findings"]
+        self.assertEqual([row["subject"] for row in found], ["member Army::hitPoints"])
+        self.assertEqual(found[0]["candidate"], {"declared": "long", "cast": "int"})
 
     def test_signatures_parse_undname_and_codeview_renderings(self):
         self.assertEqual(facts.parse_signature("int __cdecl max(int, int)"),
