@@ -1349,23 +1349,23 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
     treasure->HasCustomGuardians = charBuffer != 0;
 
     if (treasure->HasCustomGuardians) {
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (int x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 signed char creature;
                 infile->read(&creature, sizeof(creature));
-                treasure->Guardians.armies[i] = static_cast<TCreatureType>(creature);
+                treasure->Guardians.armies[x] = static_cast<TCreatureType>(creature);
             } else {
                 short creature;
                 infile->read(&creature, sizeof(creature));
-                treasure->Guardians.armies[i] = static_cast<TCreatureType>(creature);
+                treasure->Guardians.armies[x] = static_cast<TCreatureType>(creature);
             }
 
             short amount;
             if (static_cast<unsigned>(infile->read(&amount, sizeof(amount)))
                 < sizeof(amount))
                 return -1;
-            treasure->Guardians.numTroops[i] = amount;
+            treasure->Guardians.numTroops[x] = amount;
         }
     }
 
@@ -1417,8 +1417,8 @@ int NewfullMap::loadTreasureList(TAbstractFile* infile)
         return -1;
 
     CustomTreasureList.resize(count);
-    for (int i = 0; i < CustomTreasureList.size(); ++i) {
-        TreasureData& treasure = CustomTreasureList[i];
+    for (int x = 0; x < CustomTreasureList.size(); ++x) {
+        TreasureData& treasure = CustomTreasureList[x];
         if (loadTreasureData(infile, treasure) < 0)
             return -1;
     }
@@ -1453,7 +1453,7 @@ MAC_ADDRESS(0x12134c, 0x118)
 DC_LOC(1385, 33)
 int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 {
-    int treasureIndex = CustomTreasureList.size();
+    int ListSize = CustomTreasureList.size();
 
     char charBuffer;
     artifactObject->extraInfo = 0;
@@ -1463,9 +1463,9 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
     if (charBuffer) {
         TreasureData treasure;
         if (readTreasureData(infile, &treasure) == 0) {
-            if (treasureIndex < 4000) {
+            if (ListSize < 4000) {
                 CustomTreasureList.push_back(treasure);
-                artifactObject->extraInfo = ((treasureIndex | 0xfffff000) << 19)
+                artifactObject->extraInfo = ((ListSize | 0xfffff000) << 19)
                     | (artifactObject->extraInfo & 0x7ffff);
                 return 1;
             }

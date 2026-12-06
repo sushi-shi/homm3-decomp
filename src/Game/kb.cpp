@@ -3049,7 +3049,7 @@ void CheckEndGame(int bForceWin)
 
     int gameWon;
     int gameLost;
-    int liveOpponents;
+    int enemyCount;
     unsigned char tookLocalControl;
     int i;
 
@@ -3064,7 +3064,7 @@ void CheckEndGame(int bForceWin)
     __inside__ = 1;
     bool conditionHandled = false;
     check_player_loss();
-    liveOpponents = GetEnemyCount();
+    enemyCount = GetEnemyCount();
 
     tookLocalControl = 0;
     if (gbGoSolo && giCurPlayer == giSoloPos
@@ -3096,7 +3096,7 @@ void CheckEndGame(int bForceWin)
         gbGameOver = 1;
         giEndSequence = 1;
     }
-    if (standardVictoryAllowed && liveOpponents == 0) {
+    if (standardVictoryAllowed && enemyCount == 0) {
         bDefeatedAllPlayers = true;
         gbGameOver = 1;
         gameWon = 1;

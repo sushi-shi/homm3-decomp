@@ -1543,14 +1543,14 @@ MAC_ADDRESS(0x0cd64c, 0x128)
 DC_LOC(1802, 26)
 int playerData::NextHero()
 {
-    int cur = FindHero(currHero);
+    int start = FindHero(currHero);
 
-    for (int i = cur + 1; i < numHeroes; i++) {
+    for (int i = start + 1; i < numHeroes; i++) {
         hero* this_hero = gpGame->GetHero(heroes[i]);
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[i];
     }
-    for (int j = 0; j <= cur; j++) {
+    for (int j = 0; j <= start; j++) {
         hero* this_hero = gpGame->GetHero(heroes[j]);
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[j];
@@ -6502,8 +6502,8 @@ int NewSMapHeader::Get(const char* path, const char* filename,
         TGzFile infile(
             fullPath.c_str(),
             DATA_COMPGEN(0x00677d6c, newMapGetGzReadMode, "rb"));
-        int result = Read(&infile, campaignMap);
-        if (result < 0)
+        int hr = Read(&infile, campaignMap);
+        if (hr < 0)
             return -1;
     } catch (const TGzFile::TOpenFailure&) {
         return -1;
@@ -7839,42 +7839,42 @@ MAC_ADDRESS(0x0e0610, 0x1e4)
 DC_LOC(8828, 66)
 ESpellId game::GetRandomSpell(const std::bitset<5> spellLevels)
 {
-    int availableCount = 0;
-    int spell;
-    for (spell = 0; spell < kNumSpells; ++spell) {
-        if (spellLevels.test(akSpellTraits[spell].m_level - 1)
-            && akSpellTraits[spell].m_school != const_invalid_school
-            && !spellAllocInfo[spell]) {
-            ++availableCount;
+    int UnallocatedInLevel = 0;
+    int i;
+    for (i = 0; i < kNumSpells; ++i) {
+        if (spellLevels.test(akSpellTraits[i].m_level - 1)
+            && akSpellTraits[i].m_school != const_invalid_school
+            && !spellAllocInfo[i]) {
+            ++UnallocatedInLevel;
         }
     }
 
-    int ordinal = 0;
-    if (availableCount != 0) {
-        int selected = Random(0, availableCount - 1);
-        for (spell = 0; spell < kNumSpells; ++spell) {
-            if (spellLevels.test(akSpellTraits[spell].m_level - 1)
-                && akSpellTraits[spell].m_school != const_invalid_school
-                && !spellAllocInfo[spell]) {
-                if (ordinal == selected)
+    int curCount = 0;
+    if (UnallocatedInLevel != 0) {
+        int x = Random(0, UnallocatedInLevel - 1);
+        for (i = 0; i < kNumSpells; ++i) {
+            if (spellLevels.test(akSpellTraits[i].m_level - 1)
+                && akSpellTraits[i].m_school != const_invalid_school
+                && !spellAllocInfo[i]) {
+                if (curCount == x)
                     break;
-                ++ordinal;
+                ++curCount;
             }
         }
-        spellAllocInfo[spell] = 1;
-        return ESpellId(spell);
+        spellAllocInfo[i] = 1;
+        return ESpellId(i);
     }
 
-    ordinal = 0;
-    for (spell = 0; spell < kNumSpells; ++spell) {
-        if (spellLevels.test(akSpellTraits[spell].m_level - 1)
-            && akSpellTraits[spell].m_school != const_invalid_school
-            && !m_spellDisabledInfo[spell]) {
-            spellAllocInfo[spell] = 0;
-            ++ordinal;
+    curCount = 0;
+    for (i = 0; i < kNumSpells; ++i) {
+        if (spellLevels.test(akSpellTraits[i].m_level - 1)
+            && akSpellTraits[i].m_school != const_invalid_school
+            && !m_spellDisabledInfo[i]) {
+            spellAllocInfo[i] = 0;
+            ++curCount;
         }
     }
-    if (ordinal > 0)
+    if (curCount > 0)
         return GetRandomSpell(spellLevels);
     return eSpellNone;
 }
@@ -8732,10 +8732,10 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
     bool isDiff = false;
     unsigned long diffSize = 0;
-    int changeSounds = gpSoundManager->m_playSounds;
+    int bSChangeSounds = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
     gpSoundManager->SwitchAmbientMusic(-1);
-    gpSoundManager->m_playSounds = changeSounds;
+    gpSoundManager->m_playSounds = bSChangeSounds;
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->BVMessage(GameText->GetText(GENERAL_TEXT_SENDING_GAME));

@@ -947,9 +947,9 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
         if (enemyGroup == current_group)
             continue;
         const army* enemy = &gpCombatManager->Armies[enemyGroup][0];
-        for (long enemyIndex = 0;
-                enemyIndex < gpCombatManager->numArmies[otherGroup];
-                ++enemyIndex, ++enemy) {
+        for (long i = 0;
+                i < gpCombatManager->numArmies[otherGroup];
+                ++i, ++enemy) {
             if (enemy == current_army
                     || enemy->Is(creatureImmobilized)
                     || enemy->armyType == eCreatureArrowTower)
@@ -1144,7 +1144,7 @@ bool searchArray::FindCombatPath(const army* current_army,
         Init();
     set_moat(current_army);
 
-    int bestDistance = 800;
+    int best_dist = 800;
     int bestHex = -1;
     // Dreamcast CodeView names function-scope `pathCell pc` and emits its
     // empty constructor before both vector clears; that function-scope
@@ -1167,9 +1167,9 @@ bool searchArray::FindCombatPath(const army* current_army,
         if (combatManager::ValidHex(destination)
                 && pc.flight_cost == 0) {
             long distance = combatManager::get_distance(pc.x, destination);
-            if (distance < bestDistance) {
+            if (distance < best_dist) {
                 bestHex = pc.x;
-                bestDistance = distance;
+                best_dist = distance;
                 if (distance == 0)
                     break;
             }

@@ -4651,15 +4651,15 @@ DC_LOC(5179, 59)
 void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                           bool record)
 {
-    int objectIndex = thisCell->object_type_index;
-    if (objectIndex == -1)
+    int objectToErase = thisCell->object_type_index;
+    if (objectToErase == -1)
         return;
-    if (objectIndex < 0)
+    if (objectToErase < 0)
         return;
-    if (objectIndex >= map->Objects.size())
+    if (objectToErase >= map->Objects.size())
         return;
 
-    CObject* object = &map->Objects[objectIndex];
+    CObject* object = &map->Objects[objectToErase];
     CObjectType* ObjType = &map->ObjectTypes[object->TypeID];
 
     if (record)
@@ -4668,14 +4668,14 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
     for (int iy = 0; iy < ObjType->Height; iy++) {
         if (object->y - iy < 0 || object->y - iy >= MAP_HEIGHT)
             continue;
-        for (int ix = 0; ix < ObjType->Width; ix++) {
-            if (object->x - ix < 0 || object->x - ix >= MAP_WIDTH)
+        for (int Horiz = 0; Horiz < ObjType->Width; Horiz++) {
+            if (object->x - Horiz < 0 || object->x - Horiz >= MAP_WIDTH)
                 continue;
-            NewmapCell* cell = map->cell(object->x - ix,
+            NewmapCell* cell = map->cell(object->x - Horiz,
                                              object->y - iy, object->z);
             for (NewmapCell::TObjectCell* entry = cell->ObjectCellList.begin();
                  entry != cell->ObjectCellList.end(); entry++) {
-                if (entry->ObjectIndex == objectIndex) {
+                if (entry->ObjectIndex == objectToErase) {
                     cell->ObjectCellList.erase(entry);
                     break;
                 }

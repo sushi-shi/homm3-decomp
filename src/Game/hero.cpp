@@ -5262,7 +5262,7 @@ DC_LOC(5085, 43)
 int hero::GiveExperience(int howMuch, int bCheckLevel,
                          bool show_cap_window)
 {
-    int entryLevel = Level;
+    int origLev = Level;
     if (gpGame->sMapHeader.m_maxHeroLevel > 0) {
         int cap = GetExperience(gpGame->sMapHeader.m_maxHeroLevel);
         if (experience + howMuch > cap) {
@@ -5288,7 +5288,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
     int newLevel = GetLevel(experience);
     if (bCheckLevel)
         CheckLevel();
-    return newLevel - entryLevel;
+    return newLevel - origLev;
 }
 
 // Dreamcast hero.cpp:5148 is an `if` on IsHuman whose braced body emits
