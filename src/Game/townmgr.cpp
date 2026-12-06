@@ -746,7 +746,9 @@ DATA(0x0068a9bc) short g_townObjectPositions[kNumTownTypes][MAX_BUILDING_TYPE][3
 // Retail scalar state; startup initial values come from the pinned image.
 // DoTavern brackets the modal window lifetime.
 DATA(0x006aa9d8) int castleOpen;
-DATA(0x006aaa5c) bool townCheat;
+// Defined with a zero: retail lays it out behind townmgr's walk-ordered .bss
+// (docs/vc6/data-layout.md); Dreamcast's townmgr.cpp keeps it in .data.
+DATA(0x006aaa5c) bool townCheat = false;
 
 void StartMouseThread();
 void StopMouseThread();

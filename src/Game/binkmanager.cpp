@@ -43,12 +43,15 @@ DATA(0x00694ce1)
 static char bMainDone;
 DATA(0x00694ce0)
 bool BinkManager::needsUpdate;
-DATA(0x00694d5c)
-bool BinkManager::PlayingBink;
-
 // DC file-static bBinkSound; retail OpenBink writes this sound-enable gate.
+// It and PlayingBink are defined with a zero: retail lays them out behind
+// binkmanager's walk-ordered .bss in this order (docs/vc6/data-layout.md),
+// and Dreamcast's binkmanager.cpp keeps both in .data in the same order.
 DATA(0x00694d58)
-static int bBinkSound;
+static int bBinkSound = 0;
+
+DATA(0x00694d5c)
+bool BinkManager::PlayingBink = false;
 
 // Dreamcast BinkManager::playingBINK, type BinkManagerStruct (48 bytes).
 DATA(0x00694cb0)

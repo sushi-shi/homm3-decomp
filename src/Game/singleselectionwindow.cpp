@@ -599,10 +599,32 @@ void BackupGameHeaders(game* dest, game* src)
               dest->playerDead);
 }
 
+// notifyNoSaved, g_wasHuman, g_scenarioListVisibleRows, hMouseThread and
+// hEndMouseThreadEvent are defined with a zero, in this order: retail lays
+// them out behind singleselectionwindow's walk-ordered .bss (0x69fda0..
+// 0x69fdd3, docs/vc6/data-layout.md), and Dreamcast's
+// singleselectionwindow.cpp keeps notifyNoSaved, hMouseThread and
+// hEndMouseThreadEvent in its .data in the same order.
+
+// The one-shot empty-save-list notice: WindowHandler tests and clears it
+// before showing general-text row 686. Dreamcast's notifyNoSaved is bool;
+// Complete keeps a byte, since a bool drops setMapHeaders, WindowHandler and
+// OnSetAsHostMsg from 100% (to 99.98/99.98/99.99%).
+DATA(0x0069fda0) unsigned char notifyNoSaved = 0;
+// The eight-seat table SetHumanSlot consults in network load mode before
+// the plain unassigned fill.
+// DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
+// game::Load also restores this table from SavedGameHeader::m_humanPlayer;
+// its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
+DATA(0x0069fda4) int g_wasHuman[kNumPlayers] = {0};
+// Descriptive name: list population, scrolling and slider resolution use
+// this row count (18 normally, 16 in the alternate layout).
+DATA(0x0069fdc8) static int g_scenarioListVisibleRows = 0;
+
 // Dreamcast names both globals in this TU. Retail independently fixes their
 // addresses through every CreateEvent/_beginthreadex and stop-path reference.
-DATA(0x0069fdcc) HANDLE hMouseThread;
-DATA(0x0069fdd0) HANDLE hEndMouseThreadEvent;
+DATA(0x0069fdcc) HANDLE hMouseThread = NULL;
+DATA(0x0069fdd0) HANDLE hEndMouseThreadEvent = NULL;
 
 VA(0x00577740, 0x4E)
 DC_ADDRESS(0x12fd68, 0x4e)
@@ -1160,23 +1182,9 @@ DATA(0x00641ae8) static const int g_turnDurationMinutes[10] = {
 // Descriptive name from the constructor and the callbacks; original unknown.
 DATA(0x0069fbe8) static TSingleSelectionWindow* g_singleSelectionWindow;
 
-// The one-shot empty-save-list notice: WindowHandler tests and clears it
-// before showing general-text row 686. Dreamcast's notifyNoSaved is bool;
-// Complete keeps a byte, since a bool drops setMapHeaders, WindowHandler and
-// OnSetAsHostMsg from 100% (to 99.98/99.98/99.99%).
-DATA(0x0069fda0) unsigned char notifyNoSaved;
-// The eight-seat table SetHumanSlot consults in network load mode before
-// the plain unassigned fill.
-// DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
-// game::Load also restores this table from SavedGameHeader::m_humanPlayer;
-// its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
-DATA(0x0069fda4) int g_wasHuman[kNumPlayers];
 // DC's `campaignMode` byte survives as this Complete cell.  The
 // selected campaign row forces the unlimited (10) duration after transfer.
 DATA(0x0069fd90) bool campaignMode;
-// Descriptive name: list population, scrolling and slider resolution use
-// this row count (18 normally, 16 in the alternate layout).
-DATA(0x0069fdc8) static int g_scenarioListVisibleRows;
 
 // E:\gamedcs\singleselectionwindow.cpp:773
 class CBadVersionMsg : public CNetMsg {

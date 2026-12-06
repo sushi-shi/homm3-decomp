@@ -32,7 +32,9 @@
 // UpdateGrid's private "the grid bitmap has been posted" latch. It is
 // cleared when the caller says the clean battlefield was reposted and set
 // after the complete visible-grid pass. No other retail body references it.
-DATA(0x006969d4) int bGridWasShowing;
+// Defined with a zero: retail lays it out behind drawing's walk-ordered
+// .bss (docs/vc6/data-layout.md); Dreamcast's drawing.cpp keeps it in .data.
+DATA(0x006969d4) int bGridWasShowing = 0;
 
 // Complete's DrawArcher adds a trailing byte that selects the colour row
 // (table index 0 or 0x60); its only caller is the siege-wall/archer pass in

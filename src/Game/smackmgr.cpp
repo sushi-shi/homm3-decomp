@@ -209,9 +209,14 @@ DATA(0x0069fdec) static unsigned char bSmackNum;
 // a compiled body refers to it, so this source emits no storage for them.
 DATA(0x0069fdf0) static int gbPlayedThrough;
 DATA(0x0069fdf6) static unsigned char bMainDone;
+// insideNextFrame, bSmackSound and PlayingSmacker are defined with a zero,
+// in this order: retail lays them out behind smackmgr's walk-ordered .bss
+// (docs/vc6/data-layout.md), and Dreamcast's smackmgr.cpp keeps all three
+// in .data in the same order.
+DATA(0x0069fe54) static int insideNextFrame = 0;  // DC insideNextFrame: reentry latch
 // DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
-DATA(0x0069fe58) static int bSmackSound;
+DATA(0x0069fe58) static int bSmackSound = 0;
 DATA(0x0069fde4) int g_expansionVideoEntryCount;
 DATA(0x0069fe34) int g_installedVideoEntryCount;
 DATA(0x0069fe3c) int g_discVideoEntryCount;
@@ -231,8 +236,7 @@ DATA(0x0069fe50) HANDLE g_discVideoFile;
 DATA(0x0069fde0) VideoHeaderStruct* g_installedVideoHeaders;
 DATA(0x0069fe28) VideoHeaderStruct* g_expansionVideoHeaders;
 DATA(0x0069fe2c) VideoHeaderStruct* g_discVideoHeaders;
-DATA(0x0069fe54) static int insideNextFrame;       // DC insideNextFrame: reentry latch
-DATA(0x0069fe5c) bool SmackManager::PlayingSmacker;   // SmackDoFrame is allowed
+DATA(0x0069fe5c) bool SmackManager::PlayingSmacker = false;   // SmackDoFrame is allowed
 
 // Separate Smacker and Bink service tails, with canonical service_sounds
 // calls. The WinCE counterpart is a four-byte stub.

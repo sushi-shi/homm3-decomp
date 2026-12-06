@@ -1915,7 +1915,10 @@ DC_LOC(1862, 90)
 static int handle_sacrifice_beneficiary(message& msg)
 {
     DATA(0x0068831c) static int last_index = -1;
-    DATA(0x006a3cd4) static bool valid_target;
+    // valid_target and HandleCastSacrifice's index_is_valid are defined with
+    // a zero: retail lays them out behind spells' walk-ordered .bss in this
+    // order (docs/vc6/data-layout.md), as Dreamcast's .data keeps them.
+    DATA(0x006a3cd4) static bool valid_target = false;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
@@ -1973,7 +1976,7 @@ DC_LOC(1961, 94)
 static int HandleCastSacrifice(message& msg)
 {
     DATA(0x00688320) static int last_index = -1;
-    DATA(0x006a3cd8) static int index_is_valid;
+    DATA(0x006a3cd8) static int index_is_valid = 0;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
