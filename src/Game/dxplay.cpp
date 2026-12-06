@@ -156,12 +156,12 @@ DPSESSIONDESC2* CDPlay::GetCurrSession()
 {
     if (!m_lpDP)
         return NULL;
-    unsigned long size = 0;
-    m_hRes = m_lpDP->GetSessionDesc(NULL, &size);
-    if (m_hRes != DPERR_BUFFERTOOSMALL || size == 0)
+    unsigned long dwSize = 0;
+    m_hRes = m_lpDP->GetSessionDesc(NULL, &dwSize);
+    if (m_hRes != DPERR_BUFFERTOOSMALL || dwSize == 0)
         return NULL;
-    DPSESSIONDESC2* buf = static_cast<DPSESSIONDESC2*>(::operator new(size));
-    m_hRes = m_lpDP->GetSessionDesc(buf, &size);
+    DPSESSIONDESC2* buf = static_cast<DPSESSIONDESC2*>(::operator new(dwSize));
+    m_hRes = m_lpDP->GetSessionDesc(buf, &dwSize);
     if (m_hRes < 0) {
         ::operator delete(buf);
         buf = NULL;
@@ -1012,7 +1012,7 @@ CDPlayLobby::~CDPlayLobby()
 VA(0x004989a0, 0xB7)
 DC_ADDRESS(0x08b60c, 0x4)
 DC_LOC(1224, 41)  // DC stub
-bool CDPlayLobby::RegisterApp(char* appName, char* fileName, char* commandLine, GUID appGuid, char* executableName)
+bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine, GUID appGuid, char* executableName)
 {
     if (!m_lpLobby)
         return false;
@@ -1020,7 +1020,7 @@ bool CDPlayLobby::RegisterApp(char* appName, char* fileName, char* commandLine, 
     DPAPPLICATIONDESC2 desc;
     desc.dwSize = sizeof(desc);
     desc.dwFlags = 0;
-    desc.lpszApplicationNameA = appName;
+    desc.lpszApplicationNameA = szAppName;
     desc.lpszDescriptionA = NULL;
     desc.lpszDescriptionW = NULL;
     if (!GetCurrentDirectoryA(0x105, curDir))

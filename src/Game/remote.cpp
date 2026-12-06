@@ -1787,7 +1787,7 @@ DC_LOC(1916, 41)
 bool TestIfLobbyLaunched()
 {
     HKEY key;
-    char appName[256];
+    char szAppName[256];
     char fileName[256];
     char commandLine[256];
     char executableName[256];
@@ -1808,13 +1808,13 @@ bool TestIfLobbyLaunched()
 
     const char* appNameStart = strrchr(registryKey, '\\');
     ++appNameStart;
-    strcpy(appName, appNameStart);
+    strcpy(szAppName, appNameStart);
     strcpy(fileName, g_icdName);
     commandLine[0] = 0;
     strcpy(executableName, cEXECUTABLE_NAME);
 
     pDPlay->RegisterApp(
-        appName, fileName, commandLine, GUID_Heroes3,
+        szAppName, fileName, commandLine, GUID_Heroes3,
         executableName[0] ? executableName : NULL);
     return pDPlay->TestLobbied();
 }
@@ -2213,16 +2213,16 @@ void HandlePlayerWon(CNetMsg* pNetMsg)
     CPlayerWonMsg* message = static_cast<CPlayerWonMsg*>(pNetMsg);
     gpGame->sMapHeader.m_victoryCondition = message->m_victoryConditionStruct;
 
-    int gameLost;
-    int gameWon;
-    gameWon = 0;
-    gameLost = 0;
+    int bGameLost;
+    int bGameWon;
+    bGameWon = 0;
+    bGameLost = 0;
     gbGameOver = 1;
     DisplayVCWinLoss(message->m_victoryConditionStruct,
-                     gameWon, gameLost, true);
-    if (gameLost)
+                     bGameWon, bGameLost, true);
+    if (bGameLost)
         giEndSequence = 0;
-    if (gameWon)
+    if (bGameWon)
         giEndSequence = 1;
 }
 
@@ -2233,15 +2233,15 @@ DC_LOC(2441, 14)
 void HandlePlayerLost(CNetMsg* pNetMsg)
 {
     CPlayerLostMsg* message = static_cast<CPlayerLostMsg*>(pNetMsg);
-    int gameLost;
-    int gameWon;
-    gameWon = 0;
-    gameLost = 0;
+    int bGameLost;
+    int bGameWon;
+    bGameWon = 0;
+    bGameLost = 0;
     DisplayLCWinLoss(message->m_lossConditionStruct,
-                     gameWon, gameLost, true);
-    if (gameLost)
+                     bGameWon, bGameLost, true);
+    if (bGameLost)
         giEndSequence = 0;
-    if (gameWon)
+    if (bGameWon)
         giEndSequence = 1;
 }
 

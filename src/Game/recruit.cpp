@@ -1174,11 +1174,11 @@ VA(0x00551780, 0x641)
 DC_ADDRESS(0x11b028, 0x514)
 MAC_ADDRESS(0x150bb8, 0x688)
 DC_LOC(1239, 162)
-void QuickViewRecruit(TCreatureType monType, short* numMon)
+void QuickViewRecruit(TCreatureType MonType, short* numMon)
 {
     message msg;
     int resCost[NUM_RESOURCES];
-    GetMonsterCost(monType, resCost);
+    GetMonsterCost(MonType, resCost);
 
     int i;
     for (i = 0; i < GOLD; i++) {
@@ -1216,18 +1216,18 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
     recruitWindow->BroadcastMessage(msg);
 
     recruitWindow->AddWidget(new textWidget(0, 20, 161, 20,
-        GetArmyName(monType, 2),
+        GetArmyName(MonType, 2),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_CREATURE_NAME_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
 
     recruitWindow->AddWidget(new bitmapBorder(30, 44, 100, 130,
         RECRUIT_CREATURE_BACKGROUND_0_ID,
-        CreatureBackgroundNames[gpGame->getAlignment(monType) + 1],
+        CreatureBackgroundNames[gpGame->getAlignment(MonType) + 1],
         0x800), -1);
     recruitWindow->AddWidget(new iconWidget(30, 44, 100, 130,
         RECRUIT_CREATURE_ICON_0_ID,
-        akCreatureTypeTraits[monType].m_sprite_name,
+        akCreatureTypeTraits[MonType].m_sprite_name,
         0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE), -1);
 
     sprintf(gText,

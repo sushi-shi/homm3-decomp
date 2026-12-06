@@ -76,9 +76,9 @@ struct IDirectDrawSurface;
 struct tagRECT;
 IDirectDrawSurface* DDCreateSurface(unsigned long width,
                                    unsigned long height,
-                                   int primary);         // 0x6005f0
-void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
-            IDirectDrawSurface* srcSurface, const tagRECT& srcRect,
+                                   int bPrimary);         // 0x6005f0
+void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
+            IDirectDrawSurface* src_surface, const tagRECT& srcRect,
             unsigned long flags);
 
 // The DirectDraw surface pair (Blt target and game draw surface).

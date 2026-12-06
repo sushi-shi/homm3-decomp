@@ -312,19 +312,19 @@ VA(0x006001d0, 0x1E1)
 DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
 DC_LOC(931, 80)
-void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
-            IDirectDrawSurface* srcSurface, const tagRECT& srcRect,
+void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
+            IDirectDrawSurface* src_surface, const tagRECT& srcRect,
             unsigned long flags)
 {
     if (IsRectEmpty(&srcRect))
         return;
 
-    if (dstSurface == lpFrontBuffer) {
+    if (dst_surface == lpFrontBuffer) {
         RECT region = dstRect;
         GameTime::Get();
         while (1) {
             if (lpFrontBuffer->Blt(&region,
-                    srcSurface,
+                    src_surface,
                     const_cast<RECT*>(&srcRect), flags, NULL)
                 != DDERR_SURFACELOST) {
                 return;
@@ -337,7 +337,7 @@ void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                   "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1b4);
             }
-            if (srcSurface->IsLost() == DDERR_SURFACELOST) {
+            if (src_surface->IsLost() == DDERR_SURFACELOST) {
                 HRESULT result = DDRestoreSurfaces();
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -346,14 +346,14 @@ void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
         }
     }
 
-    if (srcSurface == lpFrontBuffer) {
-        DDBlitFromFront(dstSurface, dstRect, srcRect, flags);
+    if (src_surface == lpFrontBuffer) {
+        DDBlitFromFront(dst_surface, dstRect, srcRect, flags);
         return;
     }
 
     GameTime::Get();
     while (1) {
-        if (dstSurface->Blt(const_cast<RECT*>(&dstRect), srcSurface,
+        if (dst_surface->Blt(const_cast<RECT*>(&dstRect), src_surface,
                 const_cast<RECT*>(&srcRect), flags, NULL)
             != DDERR_SURFACELOST) {
             return;
@@ -451,14 +451,14 @@ VA(0x006005f0, 0xE4)
 DC_ADDRESS(0x1992b0, 0x1e0)
 DC_LOC(1013, 91)
 IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
-                                    int primary)
+                                    int bPrimary)
 {
     DDSURFACEDESC surfaceDesc;
     IDirectDrawSurface* surface;
 
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
     surfaceDesc.dwSize = sizeof(surfaceDesc);
-    if (primary) {
+    if (bPrimary) {
         surfaceDesc.dwFlags = DDSD_CAPS;
         surfaceDesc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
     } else {
@@ -476,7 +476,7 @@ IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x263);
 
-    if (!primary) {
+    if (!bPrimary) {
         result = surface->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
         if (result != DD_OK)
             DDSD(result,

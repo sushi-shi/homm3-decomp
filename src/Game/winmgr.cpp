@@ -236,7 +236,7 @@ DC_ADDRESS(0x19ad18, 0x1dc)
 MAC_ADDRESS(0x20d6c0, 0x308)  // anchor-global
 DC_LOC(461, 179)
 int heroWindowManager::DoDialog(heroWindow* dialogWindow,
-                                TDialogHandler dialogFunction, int fadeIn)
+                                TDialogHandler dialogFunction, int bFadeIn)
 {
     int endFlag;
 
@@ -251,7 +251,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                 if (dialogWindow)
                     AddWindow(dialogWindow, -1, true);
                 try {
-                    if (fadeIn)
+                    if (bFadeIn)
                         gpWindowManager->FadeScreen(0, 4, false);
                     gpInputManager->Flush();
                     message msg;
@@ -329,7 +329,7 @@ DC_LOC(645, 141)
 int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                                     TDialogHandler dialogFunction,
                                     TDialogHandler dialogDrawFunction,
-                                    int fadeIn)
+                                    int bFadeIn)
 {
     int endFlag;
 
@@ -355,7 +355,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     msg.extra = 0;
                     msg.window = NULL;
                     dialogDrawFunction(msg);
-                    if (fadeIn)
+                    if (bFadeIn)
                         gpWindowManager->FadeScreen(0, 4, false);
                     gpInputManager->Flush();
                     dialogReturn = -1;
@@ -701,7 +701,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
     // initialized in that order. DC 1389..1394 reads the old/new red,
     // green, then blue channels; 1396..1402 interpolates and combines them
     // in that order.
-    const int defaultFadeTime = 33;
+    const int DEFAULT_FADE_TIME = 33;
     if (bShowIt) {
         if (startX < 0) {
             width += startX;
@@ -720,7 +720,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
             int iColorCyclingSave = colorCyclingOn;
             colorCyclingOn = 0;
             if (iFadeTime == -1)
-                iFadeTime = defaultFadeTime;
+                iFadeTime = DEFAULT_FADE_TIME;
 
             Bitmap16Bit bmpFizzleTarget(width, height);
             bmpFizzleTarget.Grab(screenBitmap, startX, startY);

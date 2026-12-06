@@ -35,7 +35,7 @@ MAC_ADDRESS(0x1b149c, 0xb4)  // anchor-vtable 0x642db0 + ret 0x2c
 DC_LOC(62, 12)
 textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
                        const char* fontName, font::TColor color, int textWidgetId,
-                       unsigned justify, int backColor, int textWidgetStyle)
+                       unsigned justify, int back_color, int textWidgetStyle)
     : widget(static_cast<short>(textWidgetX), static_cast<short>(textWidgetY),
              static_cast<short>(w), static_cast<short>(h),
              static_cast<short>(textWidgetId), 8)
@@ -47,7 +47,7 @@ textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const cha
         Text = text;
     }
     Color = color;
-    BackColor = backColor;
+    BackColor = back_color;
     Justify = justify;
 }
 

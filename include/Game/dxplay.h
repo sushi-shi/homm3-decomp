@@ -546,7 +546,7 @@ public:
     virtual ~CDPlayLobby();
     virtual bool Init();
     virtual bool RegisterApp(
-        char* appName, char* fileName, char* commandLine,
+        char* szAppName, char* fileName, char* commandLine,
         GUID appGuid, char* executableName);
     DPLCONNECTION* GetConnectionSettings(
         unsigned long dwAppId, unsigned long* pSize);

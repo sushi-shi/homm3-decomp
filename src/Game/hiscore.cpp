@@ -244,10 +244,10 @@ public:
     CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
         char* text, char* fontName, font::TColor color,
         font::EJustify justification, char* backgroundIcon, int backgroundFrame,
-        int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY)
+        int textWidgetId, int textWidgetStyle, int iReadType, int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
                           justification, backgroundIcon, backgroundFrame, textWidgetId,
-                          textWidgetStyle, readType, insetX, insetY)
+                          textWidgetStyle, iReadType, insetX, insetY)
     {
         m_nextEdit = NULL;
         m_prevEdit = NULL;

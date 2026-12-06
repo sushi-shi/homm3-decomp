@@ -160,28 +160,28 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 count = 0;
             else
                 count = thisHero->heroArmy.numTroops[slot];
-            std::ostrstream quantityText;
+            std::ostrstream quantity_text;
             if (view_level >= ViewAll) {
                 if (count < 10000)
-                    quantityText << count << std::ends;
+                    quantity_text << count << std::ends;
                 else
-                    quantityText << count / 1000 << "k" << std::ends;
+                    quantity_text << count / 1000 << "k" << std::ends;
 
                 widgets.push_back(new textWidget(
                     army_pos[displaySlot][0],
                     army_pos[displaySlot][1] + 34, 32, 11,
-                    quantityText.str(), "tiny.fnt", font::WHITE,
+                    quantity_text.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             } else {
-                quantityText << armyGroup::GetArmySizeName(count, 0)
+                quantity_text << armyGroup::GetArmySizeName(count, 0)
                               << std::ends;
                 widgets.push_back(new textWidget(
                     army_pos[displaySlot][0],
                     army_pos[displaySlot][1] + 34, 32, 11,
-                    quantityText.str(), "tiny.fnt", font::WHITE,
+                    quantity_text.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             }
-            quantityText.freeze(false);
+            quantity_text.freeze(false);
             ++displaySlot;
         }
     }

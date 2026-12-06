@@ -1300,20 +1300,20 @@ MAC_ADDRESS(0x16ee14, 0x120)
 DC_LOC(1020, 56)
 bool CNetPlayerHandler::SetNextPlayer(int pos)
 {
-    CNetPlayerHandlerPlayer* player = GetPlayerInPos(pos);
+    CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
 
     int start = GetUnassignedPlayerPos();
     if (start == -1)
         start = 0;
 
-    if (player) {
-        start = player->m_color + 1;
-        player->m_playerPos = -1;
+    if (pPlayer) {
+        start = pPlayer->m_color + 1;
+        pPlayer->m_playerPos = -1;
     }
 
     if (pos == m_playerPos) {
         if (m_assignedPos != -1) {
-            player->m_playerPos = m_assignedPos;
+            pPlayer->m_playerPos = m_assignedPos;
             m_assignedPos = -1;
         }
     } else {
@@ -1323,7 +1323,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
     }
 
     if (start >= kNumPlayers) {
-        player->m_playerPos = -1;
+        pPlayer->m_playerPos = -1;
         return true;
     }
 
@@ -1712,12 +1712,12 @@ VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
 DC_ADDRESS(0x147940, 0x18c)
 DC_LOC(520, 5)
 CGameHeaderInfoMsg::CGameHeaderInfoMsg(
-    unsigned char flag, int number, GameSelectionHeadersStruct* header)
+    unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
     : t_complex_net_message(RS_GAME_HEADER_INFO)
 {
     m_flag = flag;
     m_nbr = number;
-    m_headerInfo = *header;
+    m_headerInfo = *pHeader;
 }
 
 VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
@@ -3872,15 +3872,15 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                 dlg.DoModal(false);
             }
         } else {
-            CNetPlayerHandlerPlayer* player =
+            CNetPlayerHandlerPlayer* pPlayer =
                 netPlayerHandler.GetPlayerInPos(id - FACE_ID_1);
-            if (!player)
-                player = netPlayerHandler.GetCompPlayerInPos(id - FACE_ID_1);
-            if (!player)
+            if (!pPlayer)
+                pPlayer = netPlayerHandler.GetCompPlayerInPos(id - FACE_ID_1);
+            if (!pPlayer)
                 break;
 
             bool noHero = false;
-            if (player->m_heroIndex == -1
+            if (pPlayer->m_heroIndex == -1
                 && !HasRandomHero(id - FACE_ID_1)
                 && !HasNonRandomHero(id - FACE_ID_1))
                 noHero = true;
@@ -3888,7 +3888,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                 break;
 
             int displayFace = GetDisplayFace(id - FACE_ID_1);
-            if (player->m_heroIndex == -1 && displayFace == -1) {
+            if (pPlayer->m_heroIndex == -1 && displayFace == -1) {
                 CBonusDlg dlg(!saveGameMode && !loadMode);
                 dlg.CreateWin((*GameText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
                               (*GameText)[GENERAL_TEXT_RANDOM_HERO],
@@ -3967,13 +3967,13 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             bonus = gpGame->sSetup.startingBonus[id - BONUS_ID_1];
             townType = gpGame->sSetup.alignment[id - BONUS_ID_1];
         } else {
-            CNetPlayerHandlerPlayer* player =
+            CNetPlayerHandlerPlayer* pPlayer =
                 netPlayerHandler.GetPlayerInPos(id - BONUS_ID_1);
-            if (!player)
-                player = netPlayerHandler.GetCompPlayerInPos(id - BONUS_ID_1);
-            if (!player)
+            if (!pPlayer)
+                pPlayer = netPlayerHandler.GetCompPlayerInPos(id - BONUS_ID_1);
+            if (!pPlayer)
                 break;
-            bonus = player->m_startBonusIndex;
+            bonus = pPlayer->m_startBonusIndex;
             townType = GetDisplayTown(id - BONUS_ID_1);
         }
 
@@ -4074,7 +4074,7 @@ void TSingleSelectionWindow::GetHeaders(
     _finddata_t* mapNames = new _finddata_t[5000];
     int count = 0;
     long res;
-    char* dir;
+    char* pszDir;
     int gameFileProblem;
     int x;
     chdir(getHeaderDirectory());
@@ -4089,9 +4089,9 @@ void TSingleSelectionWindow::GetHeaders(
 
     headers->clear();
     GameSelectionHeadersStruct mapHeader;
-    dir = getHeaderDirectory();
+    pszDir = getHeaderDirectory();
     for (x = 0; x < count; ++x) {
-        gameFileProblem = GetHeader(dir, mapNames[x].name, &mapHeader);
+        gameFileProblem = GetHeader(pszDir, mapNames[x].name, &mapHeader);
         if (!gameFileProblem) {
             if (!IsMultiPlayer()
                     || mapHeader.m_header.maxNumHumanPlayers >= 2)
@@ -4143,12 +4143,12 @@ VA(0x00583170, 0x40E)
 DC_ADDRESS(0x1386c0, 0x9d0)
 MAC_ADDRESS(0x17ac88, 0x428)
 DC_LOC(3739, 130)
-int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHeadersStruct* header)
+int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionHeadersStruct* pHeader)
 {
     int gameFileProblem = 0;
 
     strcpy(gpGame->sSetup.m_path, dir);
-    strcpy(gpGame->sSetup.cFilename, filename);
+    strcpy(gpGame->sSetup.cFilename, cFilename);
     gpGame->sSetup.bThisFileInitialized = 0;
 
     if (!saveGameMode)
@@ -4159,23 +4159,23 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
         gpGame->InitNewGame(1, 0, NULL, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
-        header->m_header = gpGame->sMapHeader;
+        pHeader->m_header = gpGame->sMapHeader;
         setup = &gpGame->sSetup;
     } else {
-        gameFileProblem = header->m_saved.Load(NULL);
+        gameFileProblem = pHeader->m_saved.Load(NULL);
         if (gameFileProblem)
             return 1;
-        header->m_header = header->m_saved.m_mapHeader;
-        setup = &header->m_saved.m_mapSetup;
+        pHeader->m_header = pHeader->m_saved.m_mapHeader;
+        setup = &pHeader->m_saved.m_mapSetup;
     }
 
-    header->m_setup = *setup;
-    memcpy(header->m_heroAvailability, gpGame->heroAllocInfo,
-           sizeof(header->m_heroAvailability));
-    strncpy(header->m_title, header->m_header.Name.c_str(),
-            sizeof(header->m_title) - 1);
-    strncpy(header->m_description, header->m_header.Description.c_str(),
-            sizeof(header->m_description) - 1);
+    pHeader->m_setup = *setup;
+    memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
+           sizeof(pHeader->m_heroAvailability));
+    strncpy(pHeader->m_title, pHeader->m_header.Name.c_str(),
+            sizeof(pHeader->m_title) - 1);
+    strncpy(pHeader->m_description, pHeader->m_header.Description.c_str(),
+            sizeof(pHeader->m_description) - 1);
 
     if (dir[0])
         chdir(dir);
@@ -4183,16 +4183,16 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
     MacFileAdapter file;
     if (file.open(static_cast<const MacDirectoryAdapter*>(
                       static_cast<const void*>(dir)),
-                  filename, 0, 0, false) == 0) {
-        file.getModificationDate(&header->m_fileTime);
+                  cFilename, 0, 0, false) == 0) {
+        file.getModificationDate(&pHeader->m_fileTime);
         file.close();
     }
 #else
     HANDLE hFile = CreateFileA(
-        filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+        cFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
     if (hFile != INVALID_HANDLE_VALUE) {
-        GetFileTime(hFile, NULL, NULL, &header->m_fileTime);
+        GetFileTime(hFile, NULL, NULL, &pHeader->m_fileTime);
         CloseHandle(hFile);
     }
 #endif
@@ -4200,32 +4200,32 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
         chdir("..");
 
     if (!loadMode && !saveGameMode) {
-        if (header->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
-            || header->m_header.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
-            || header->m_header.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            if (header->m_header.IsPlayable)
+        if (pHeader->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
+            || pHeader->m_header.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
+            || pHeader->m_header.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
+            if (pHeader->m_header.IsPlayable)
                 return gameFileProblem;
-            strcpy(header->m_description, GameText->GetText(GENERAL_TEXT_MAP_NOT_PLAYABLE));
+            strcpy(pHeader->m_description, GameText->GetText(GENERAL_TEXT_MAP_NOT_PLAYABLE));
         } else {
-            header->m_header.m_lossCondition.Type = eLCNone;
-            header->m_header.m_victoryCondition.Type = eVCNone;
-            header->m_header.iDifficulty = 0;
-            strcpy(header->m_title, GameText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
-            strcpy(header->m_description, GameText->GetText(GENERAL_TEXT_MAP_FORMAT_OUTDATED));
+            pHeader->m_header.m_lossCondition.Type = eLCNone;
+            pHeader->m_header.m_victoryCondition.Type = eVCNone;
+            pHeader->m_header.iDifficulty = 0;
+            strcpy(pHeader->m_title, GameText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
+            strcpy(pHeader->m_description, GameText->GetText(GENERAL_TEXT_MAP_FORMAT_OUTDATED));
         }
         return gameFileProblem;
     }
 
-    if (header->m_saved.version < 25
-        && (header->m_saved.version < 16
-            || header->m_saved.version > 18)) {
-        strcpy(header->m_title, GameText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
-        strcpy(header->m_description, GameText->GetText(GENERAL_TEXT_MAP_DATA_INVALID));
+    if (pHeader->m_saved.version < 25
+        && (pHeader->m_saved.version < 16
+            || pHeader->m_saved.version > 18)) {
+        strcpy(pHeader->m_title, GameText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
+        strcpy(pHeader->m_description, GameText->GetText(GENERAL_TEXT_MAP_DATA_INVALID));
     }
 
-    if (strnicmp(header->m_setup.cFilename, GameText->GetText(GENERAL_TEXT_AUTOSAVE_NAME),
+    if (strnicmp(pHeader->m_setup.cFilename, GameText->GetText(GENERAL_TEXT_AUTOSAVE_NAME),
                   strlen(GameText->GetText(GENERAL_TEXT_AUTOSAVE_NAME))) == 0)
-        strcpy(header->m_title, GameText->GetText(GENERAL_TEXT_AUTOSAVE_NAME));
+        strcpy(pHeader->m_title, GameText->GetText(GENERAL_TEXT_AUTOSAVE_NAME));
     return gameFileProblem;
 }
 
@@ -4360,9 +4360,9 @@ void TSingleSelectionWindow::MakeHeroFilter()
     THeroClass heroClass1;
     THeroClass heroClass2;
     int i;
-    CNetPlayerHandlerPlayer* player;
+    CNetPlayerHandlerPlayer* pPlayer;
     TTownType town;
-    int heroId;
+    int hero_id;
 
     if (saveGameMode)
         return;
@@ -4371,8 +4371,8 @@ void TSingleSelectionWindow::MakeHeroFilter()
             continue;
         if (loadMode && gpGame->playerDead[i])
             continue;
-        player = netPlayerHandler.GetPlayerInPos(i);
-        if (!player)
+        pPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pPlayer)
             continue;
         town = GetDisplayTown(i);
         if (town == eTownNeutral)
@@ -4419,23 +4419,23 @@ void TSingleSelectionWindow::MakeHeroFilter()
             heroClass2 = eClassCleric;
             break;
         }
-        player->m_availableHeroesCount = 0;
-        for (heroId = 0; heroId < kNumHeroes; ++heroId) {
-            if (gpGame->heroAllocInfo[heroId] != -1)
+        pPlayer->m_availableHeroesCount = 0;
+        for (hero_id = 0; hero_id < kNumHeroes; ++hero_id) {
+            if (gpGame->heroAllocInfo[hero_id] != -1)
                 continue;
-            if (akHeroTraits[heroId].m_class != heroClass1
-                    && akHeroTraits[heroId].m_class != heroClass2)
+            if (akHeroTraits[hero_id].m_class != heroClass1
+                    && akHeroTraits[hero_id].m_class != heroClass2)
                 continue;
             const std::map<int, type_map_hero_info>& setups =
                 gpGame->sMapHeader.m_heroPlayerSetups;
-            std::map<int, type_map_hero_info>::const_iterator it = setups.find(heroId);
+            std::map<int, type_map_hero_info>::const_iterator it = setups.find(hero_id);
             if (it != setups.end()) {
                 if (!it->second.m_players[i])
                     continue;
             }
-            player->m_availableHeroes[player->m_availableHeroesCount] = heroId;
-            ++player->m_availableHeroesCount;
-            if (player->m_availableHeroesCount >= 16)
+            pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
+            ++pPlayer->m_availableHeroesCount;
+            if (pPlayer->m_availableHeroesCount >= 16)
                 break;
         }
     }
@@ -4841,19 +4841,19 @@ void TSingleSelectionWindow::SetHumanSlot()
             for (i = 0; i < kNumPlayers; ++i) {
                 if (g_wasHuman[i]
                         && mp->PlayerSlotAttributes[i].CanBeHuman) {
-                    int freePlayer = netPlayerHandler.GetUnassignedPlayerPos();
-                    if (freePlayer == -1)
+                    int iFreePlayer = netPlayerHandler.GetUnassignedPlayerPos();
+                    if (iFreePlayer == -1)
                         break;
-                    netPlayerHandler.m_humanPlayers[freePlayer].m_playerPos = i;
+                    netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
             }
             for (i = 0; i < kNumPlayers; ++i) {
                 if (mp->PlayerSlotAttributes[i].CanBeHuman
                         && !netPlayerHandler.GetPlayerInPos(i)) {
-                    int freePlayer = netPlayerHandler.GetUnassignedPlayerPos();
-                    if (freePlayer == -1)
+                    int iFreePlayer = netPlayerHandler.GetUnassignedPlayerPos();
+                    if (iFreePlayer == -1)
                         break;
-                    netPlayerHandler.m_humanPlayers[freePlayer].m_playerPos = i;
+                    netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
             }
             return;
@@ -4861,10 +4861,10 @@ void TSingleSelectionWindow::SetHumanSlot()
             int i;
             for (i = 0; i < kNumPlayers; ++i) {
                 if (mp->PlayerSlotAttributes[i].CanBeHuman) {
-                    int freePlayer = netPlayerHandler.GetUnassignedPlayerPos();
-                    if (freePlayer == -1)
+                    int iFreePlayer = netPlayerHandler.GetUnassignedPlayerPos();
+                    if (iFreePlayer == -1)
                         break;
-                    netPlayerHandler.m_humanPlayers[freePlayer].m_playerPos = i;
+                    netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
             }
         }
@@ -5029,8 +5029,8 @@ MAC_ADDRESS(0x17d1d8, 0x240)
 DC_LOC(4704, 67)
 void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 {
-    long allyCount = 0;
-    long enemyCount = 0;
+    long ally_count = 0;
+    long enemy_count = 0;
     int playerPos;
     CNetPlayerHandlerPlayer* player;
 
@@ -5062,17 +5062,17 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
             continue;
 
         if (gpGame->OnSameTeam(i, playerPos)) {
-            flag = GetWidget(allyCount + 112);
+            flag = GetWidget(ally_count + 112);
             flag->show();
-            GetWidget(allyCount + 112)->send_message(
+            GetWidget(ally_count + 112)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
-            ++allyCount;
+            ++ally_count;
         } else {
-            flag = GetWidget(enemyCount + 120);
+            flag = GetWidget(enemy_count + 120);
             flag->show();
-            GetWidget(enemyCount + 120)->send_message(
+            GetWidget(enemy_count + 120)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
-            ++enemyCount;
+            ++enemy_count;
         }
     }
 
@@ -6564,14 +6564,14 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         onGameHeaderInfoInitMsgEx(pNetMsg);
         break;
     case RS_SORT_MAPS: {
-        CSortMapsMsg* msg = static_cast<CSortMapsMsg*>(pNetMsg);
-        sortDirection = msg->m_direction != 0;
-        SortMaps(msg->m_how, true, true);
+        CSortMapsMsg* pMsg = static_cast<CSortMapsMsg*>(pNetMsg);
+        sortDirection = pMsg->m_direction != 0;
+        SortMaps(pMsg->m_how, true, true);
         break;
     }
     case RS_SET_FILTER: {
-        CSetFilterMsg* msg = static_cast<CSetFilterMsg*>(pNetMsg);
-        SetFilter(msg->m_filterSize);
+        CSetFilterMsg* pMsg = static_cast<CSetFilterMsg*>(pNetMsg);
+        SetFilter(pMsg->m_filterSize);
         break;
     }
     case RS_REQUEST_HERO_FACE:
@@ -6587,8 +6587,8 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         OnNewHostMsg(pNetMsg);
         break;
     case RS_CHAT_MSG: {
-        CChatMsg* msg = static_cast<CChatMsg*>(pNetMsg);
-        ReceiveChat(msg->m_dpidFrom, msg->m_sMsg, false);
+        CChatMsg* pMsg = static_cast<CChatMsg*>(pNetMsg);
+        ReceiveChat(pMsg->m_dpidFrom, pMsg->m_sMsg, false);
         break;
     }
     case RS_MAP_FILE_NAME:
@@ -6703,11 +6703,11 @@ MAC_ADDRESS(0x1808a0, 0x8c)
 DC_LOC(6655, 7)
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
 {
-    CPingResponseMsg* msg = static_cast<CPingResponseMsg*>(pNetMsg);
+    CPingResponseMsg* pMsg = static_cast<CPingResponseMsg*>(pNetMsg);
     char sTemp[0x100];
     sprintf(sTemp, GameText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
-            GameTime::ElapsedSince(msg->m_pingTime));
-    ReceiveChat(msg->m_dpidFrom, sTemp, inPopup);
+            GameTime::ElapsedSince(pMsg->m_pingTime));
+    ReceiveChat(pMsg->m_dpidFrom, sTemp, inPopup);
 }
 
 VA(0x005895C0, 0x14F)
@@ -6991,17 +6991,17 @@ MAC_ADDRESS(0x1812dc, 0x168)
 DC_LOC(6778, 56)
 bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 {
-    CGameTransmitInitMsg* msg =
+    CGameTransmitInitMsg* pMsg =
         static_cast<CGameTransmitInitMsg*>(pNetMsg);
 
     ShowProgressBar();
-    giCurPlayer = msg->m_from;
+    giCurPlayer = pMsg->m_from;
     gpCurPlayer = &gpGame->player[giCurPlayer];
     UpdatePlayerPositions(false);
 
     int iReturn = gpGame->ReceiveSaveGame(
-        msg->m_fileSize, msg->m_fullGameCRC, msg->m_from,
-        false, msg->m_isDiff);
+        pMsg->m_fileSize, pMsg->m_fullGameCRC, pMsg->m_from,
+        false, pMsg->m_isDiff);
     if (!iReturn) {
         UnloadProgressBar();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -7009,10 +7009,10 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
         return false;
     }
 
-    int monthType = giMonthType;
-    int monthTypeExtra = giMonthTypeExtra;
-    type_week_type weekType = giWeekType;
-    int weekTypeExtra = giWeekTypeExtra;
+    int iMonthType = giMonthType;
+    int iMonthTypeExtra = giMonthTypeExtra;
+    type_week_type iWeekType = giWeekType;
+    int iWeekTypeExtra = giWeekTypeExtra;
 
     // Loads the received RMT%sRC.BIN file named in the preferences, then
     // saves the original-game snapshot as orig.dat, as
@@ -7022,10 +7022,10 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
         DATA_COMPGEN(0x00660410, remoteOriginalSaveName, "orig.dat"),
         false, false, false, true);
 
-    giMonthType = monthType;
-    giMonthTypeExtra = monthTypeExtra;
-    giWeekType = weekType;
-    giWeekTypeExtra = weekTypeExtra;
+    giMonthType = iMonthType;
+    giMonthTypeExtra = iMonthTypeExtra;
+    giWeekType = iWeekType;
+    giWeekTypeExtra = iWeekTypeExtra;
     giCurWatchPlayer = giThisGamePos;
     giCurWatchPlayerBit = 1 << giThisGamePos;
     g_playerTurn = giCurPlayer;
@@ -7128,24 +7128,24 @@ MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNe
 DC_LOC(6884, 51)
 bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
 {
-    CNewPlayerMsg* msg = static_cast<CNewPlayerMsg*>(pNetMsg);
+    CNewPlayerMsg* pMsg = static_cast<CNewPlayerMsg*>(pNetMsg);
     logFile.Log(DATA_COMPGEN(0x0068392c, onNewPlayerLog,
                              "OnNewPlayerMsg (%d)"),
-                msg->m_playerInfo.dpid);
+                pMsg->m_playerInfo.dpid);
     if (IsHost()) {
-        if (!IsVersionCompatible(msg->m_version)) {
+        if (!IsVersionCompatible(pMsg->m_version)) {
             logFile.Log(
                 DATA_COMPGEN(0x00683904, incompatibleVersionLog,
                              "New Player has incompatible version #%s"),
-                msg->m_version);
+                pMsg->m_version);
             const char* errText = (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT];
             CBadVersionMsg reply(gameVersion, errText);
             TransmitRemoteDataDPID(&reply, pNetMsg->m_dpidFrom, false, true);
             return true;
         }
     }
-    if (!netPlayerHandler.GetPlayer(msg->m_playerInfo.dpid))
-        SetNewPlayerSlot(&msg->m_playerInfo);
+    if (!netPlayerHandler.GetPlayer(pMsg->m_playerInfo.dpid))
+        SetNewPlayerSlot(&pMsg->m_playerInfo);
     if (chatShowing)
         TurnChatOn(true);
     if (IsHost()) {
@@ -7165,7 +7165,7 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
     MakeHeroFilter();
 #endif
     chatMan.PlayerEnterMsg((*GameText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
-                   msg->m_playerInfo.sName);
+                   pMsg->m_playerInfo.sName);
     DisplayChat();
     return true;
 }
@@ -7204,12 +7204,12 @@ MAC_ADDRESS(0x181d80, 0x14c)
 DC_LOC(7017, 58)
 bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
 {
-    CGameHeaderInfoInitMsgEx* msg =
+    CGameHeaderInfoInitMsgEx* pMsg =
         static_cast<CGameHeaderInfoInitMsgEx*>(pNetMsg);
     const char* hostVersion =
         DATA_COMPGEN(0x00683900, defaultRemoteVersion, "1.0");
-    if (msg->m_size == sizeof(CGameHeaderInfoInitMsgEx))
-        hostVersion = msg->m_version;
+    if (pMsg->m_size == sizeof(CGameHeaderInfoInitMsgEx))
+        hostVersion = pMsg->m_version;
     if (!IsVersionCompatible(hostVersion)) {
         CBadVersionMsg badMsg(hostVersion, GameText->GetText(GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT));
         OnBadVersionMsg(&badMsg);
@@ -7217,8 +7217,8 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
     }
     receivedMaps = false;
     receivingMaps = true;
-    int count = msg->m_numMaps;
-    loadMode = msg->m_netGame;
+    int count = pMsg->m_numMaps;
+    loadMode = pMsg->m_netGame;
     m_fileHeaders.clear();
     m_fileHeaders.resize(count);
     SelectionHeaders.clear();
@@ -7251,24 +7251,24 @@ MAC_ADDRESS(0x181f64, 0x590)
 DC_LOC(7077, 15)
 bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
 {
-    CGameHeaderInfoMsg msg;
-    msg.readMessage(pNetMsg);
+    CGameHeaderInfoMsg pMsg;
+    pMsg.readMessage(pNetMsg);
     logFile.Log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
                              "Rec'd game header [%d]"),
-                msg.m_nbr);
-    if (msg.m_flag) {
-        if (static_cast<unsigned int>(msg.m_nbr)
+                pMsg.m_nbr);
+    if (pMsg.m_flag) {
+        if (static_cast<unsigned int>(pMsg.m_nbr)
                 >= m_randomMapHeaders.size())
             return false;
-        m_randomMapHeaders[msg.m_nbr] = msg.m_headerInfo;
+        m_randomMapHeaders[pMsg.m_nbr] = pMsg.m_headerInfo;
     } else {
-        if (static_cast<unsigned int>(msg.m_nbr) >= m_fileHeaders.size())
+        if (static_cast<unsigned int>(pMsg.m_nbr) >= m_fileHeaders.size())
             return false;
-        m_fileHeaders[msg.m_nbr] = msg.m_headerInfo;
+        m_fileHeaders[pMsg.m_nbr] = pMsg.m_headerInfo;
     }
-    if (static_cast<unsigned int>(msg.m_nbr)
+    if (static_cast<unsigned int>(pMsg.m_nbr)
             < SelectionHeaders.size())
-        SelectionHeaders[msg.m_nbr] = msg.m_headerInfo;
+        SelectionHeaders[pMsg.m_nbr] = pMsg.m_headerInfo;
     return true;
 }
 
@@ -7460,11 +7460,11 @@ MAC_ADDRESS(0x182c58, 0x94)
 DC_LOC(7337, 17)
 void TSingleSelectionWindow::OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg, bool inPopup)
 {
-    CRequestHeroFaceReplyMsg* msg =
+    CRequestHeroFaceReplyMsg* pMsg =
         static_cast<CRequestHeroFaceReplyMsg*>(pNetMsg);
-    CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(msg->m_pos);
+    CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(pMsg->m_pos);
     if (pPlayer) {
-        pPlayer->m_heroIndex = msg->m_heroFace;
+        pPlayer->m_heroIndex = pMsg->m_heroFace;
         if (!inPopup) {
             DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             this->Update();
@@ -7642,9 +7642,9 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
     int i;
     for (i = 0; i < kNumPlayers; ++i)
         netPlayerHandler.m_humanPlayers[i].m_playerPos = -1;
-    CUpdatePlayerPosMsg* msg = static_cast<CUpdatePlayerPosMsg*>(pNetMsg);
+    CUpdatePlayerPosMsg* pMsg = static_cast<CUpdatePlayerPosMsg*>(pNetMsg);
     for (i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* rec = &msg->m_netPlayer[i];
+        CNetPlayerHandlerPlayer* rec = &pMsg->m_netPlayer[i];
         if (rec->IsHuman()) {
             CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayer(rec->dpid);
             if (!p) {
@@ -7656,7 +7656,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
                 *p = *rec;
         }
     }
-    memcpy(netPlayerHandler.m_computerPlayers, msg->m_compPlayer,
+    memcpy(netPlayerHandler.m_computerPlayers, pMsg->m_compPlayer,
            sizeof(netPlayerHandler.m_computerPlayers));
     for (i = 0; i < kNumPlayers; ++i) {
         CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayerInPos(i);
@@ -7816,11 +7816,11 @@ bool TSingleSelectionWindow::OnBeginGame()
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbRemoteOn) {
-        DPSESSIONDESC2* sessionDesc = pDPlay->GetCurrSession();
-        sessionDesc->dwFlags |=
+        DPSESSIONDESC2* pSessionDesc = pDPlay->GetCurrSession();
+        pSessionDesc->dwFlags |=
             DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
-        pDPlay->UpdateSessionDesc(sessionDesc);
-        ::operator delete(sessionDesc);
+        pDPlay->UpdateSessionDesc(pSessionDesc);
+        ::operator delete(pSessionDesc);
     }
 
     ShowProgressBar();
@@ -7850,17 +7850,17 @@ bool TSingleSelectionWindow::BeginSavedGame()
         TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
 
-    int monthType = giMonthType;
-    int monthTypeExtra = giMonthTypeExtra;
-    type_week_type weekType = giWeekType;
-    int weekTypeExtra = giWeekTypeExtra;
+    int iMonthType = giMonthType;
+    int iMonthTypeExtra = giMonthTypeExtra;
+    type_week_type iWeekType = giWeekType;
+    int iWeekTypeExtra = giWeekTypeExtra;
 
     gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0);
 
-    giMonthType = monthType;
-    giMonthTypeExtra = monthTypeExtra;
-    giWeekType = weekType;
-    giWeekTypeExtra = weekTypeExtra;
+    giMonthType = iMonthType;
+    giMonthTypeExtra = iMonthTypeExtra;
+    giWeekType = iWeekType;
+    giWeekTypeExtra = iWeekTypeExtra;
     g_playerTurn = giCurPlayer;
 
     IncProgressBar(true);
@@ -7924,10 +7924,10 @@ bool TSingleSelectionWindow::BeginNewGame()
     strcpy(gMapName, gpGame->sSetup.cFilename);
     memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
     for (int i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
-        if (player->m_playerPos != -1 && player->m_heroIndex != -1)
-            playerHeroFaces[player->m_playerPos] =
-                THeroID(player->m_availableHeroes[player->m_heroIndex]);
+        CNetPlayerHandlerPlayer* pPlayer = &netPlayerHandler.m_humanPlayers[i];
+        if (pPlayer->m_playerPos != -1 && pPlayer->m_heroIndex != -1)
+            playerHeroFaces[pPlayer->m_playerPos] =
+                THeroID(pPlayer->m_availableHeroes[pPlayer->m_heroIndex]);
     }
     gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces,
                    gameVersionClass);
@@ -7970,26 +7970,26 @@ MAC_ADDRESS(0x1840cc, 0x128)
 DC_LOC(7900, 33)
 void TSingleSelectionWindow::UpdateNameLists()
 {
-    char names[256];
+    char sNames[256];
     char line[256];
     int i;
 
-    names[0] = 0;
+    sNames[0] = 0;
     for (i = 0; i < 4; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
             sprintf(line, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
-            strcat(names, line);
+            strcat(sNames, line);
         }
     }
-    nameList1->SetText(names);
-    names[0] = 0;
+    nameList1->SetText(sNames);
+    sNames[0] = 0;
     for (i = 4; i < kNumPlayers; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
             sprintf(line, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
-            strcat(names, line);
+            strcat(sNames, line);
         }
     }
-    nameList2->SetText(names);
+    nameList2->SetText(sNames);
 }
 
 VA(0x0058ca80, 0x162)
@@ -8669,43 +8669,43 @@ MAC_ADDRESS(0x1860c0, 0x164)
 DC_LOC(8775, 61)
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
-    CNetMsg* msg;
+    CNetMsg* pMsg;
     switch (pNetMsg->m_subType) {
     case RS_REQUEST_HERO_FACE:
         g_singleSelectionWindow->OnRequestHeroFaceMsg(pNetMsg, true);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     case RS_TOWN_UPDATE:
         g_singleSelectionWindow->OnTownUpdateMsg(pNetMsg, true);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     case RS_SETAGR:
         g_singleSelectionWindow->OnSetAGRMsg(pNetMsg, true);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     case RS_REQUEST_HERO_FACE_REPLY:
         g_singleSelectionWindow->OnRequestHeroFaceReplyMsg(pNetMsg, true);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     case RS_CHAT_MSG:
         g_singleSelectionWindow->ReceiveChat(
             pNetMsg->m_dpidFrom, static_cast<CChatMsg*>(pNetMsg)->m_sMsg, true);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     case RS_SETUP_PING:
         g_singleSelectionWindow->OnPingMsg(pNetMsg);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     case RS_SETUP_PING_RESPONSE:
         g_singleSelectionWindow->OnPingResponseMsg(pNetMsg, true);
-        msg = GetRemoteData(true, NULL);
-        DestroyMsg(msg);
+        pMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pMsg);
         return NULL;
     default:
         if (m_wasCompressed)

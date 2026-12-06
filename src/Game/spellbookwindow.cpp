@@ -118,13 +118,13 @@ DC_ADDRESS(0x14bcf4, 0x194)
 MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
 DC_LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
-    int spell, const hero* currentHero, bool rollover)
+    int spell, const hero* current_hero, bool rollover)
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     std::string result;
     int mastery = 0;
-    if (currentHero)
-        mastery = currentHero->get_spell_level(
+    if (current_hero)
+        mastery = current_hero->get_spell_level(
             SpellID(spell), m_magicTerrain);
     result = traits->m_description[mastery];
 
@@ -138,9 +138,9 @@ std::string TSpellbookWindow::get_spell_description(
         result += " (";
         result += get_level_string(SpellID(spell));
         result += ")";
-    } else if (currentHero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
-        int power = currentHero->GetPrimarySkill(ePriSkillPower);
-        int damage = const_cast<hero*>(currentHero)->modify_spell_damage(
+    } else if (current_hero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
+        int power = current_hero->GetPrimarySkill(ePriSkillPower);
+        int damage = const_cast<hero*>(current_hero)->modify_spell_damage(
             SpellID(spell),
             traits->m_power_factor * power + traits->m_mastery_bonus[mastery],
             NULL);
@@ -185,7 +185,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
-    int spellLevelWidgetsIndex = Widgets.size();
+    int spell_level_widgets_index = Widgets.size();
     int id = SPELL_LEVEL_0_ID;
     int row;
     int column;
@@ -205,7 +205,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         }
     }
 
-    int spellIconWidgetsIndex = Widgets.size();
+    int spell_icon_widgets_index = Widgets.size();
     id = SPELL_0_ID;
     for (row = 89; row < 377; row += 96) {
         for (column = 117; column < 289; column += 86) {
@@ -225,7 +225,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         }
     }
 
-    int spellNameWidgetsIndex = Widgets.size();
+    int spell_name_widgets_index = Widgets.size();
     id = SPELL_0_NAME_ID;
     for (row = 154; row < 442; row += 96) {
         for (column = 113; column < 285; column += 86) {
@@ -306,11 +306,11 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     Widgets.push_back(RolloverWidget);
 
     SpellLevelWidgets = static_cast<iconWidget**>(static_cast<void*>(
-        &Widgets[spellLevelWidgetsIndex]));
+        &Widgets[spell_level_widgets_index]));
     SpellIconWidgets = static_cast<iconWidget**>(static_cast<void*>(
-        &Widgets[spellIconWidgetsIndex]));
+        &Widgets[spell_icon_widgets_index]));
     SpellNameWidgets = static_cast<textWidget**>(static_cast<void*>(
-        &Widgets[spellNameWidgetsIndex]));
+        &Widgets[spell_name_widgets_index]));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -407,9 +407,9 @@ void TSpellbookWindow::GotoPage(int page)
         return;
 
     // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
-    const int firstSlotAfterHeading = 2;
-    std::vector<TSpellbookEntry> availableSpells;
-    availableSpells.reserve(kNumSpells);
+    const int FIRST_SLOT_AFTER_HEADING = 2;
+    std::vector<TSpellbookEntry> available_spells;
+    available_spells.reserve(kNumSpells);
 
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (Hero.SpellIsAvailable(spell)
@@ -422,15 +422,15 @@ void TSpellbookWindow::GotoPage(int page)
                 school = highestSchool;
             TSkillMastery mastery = Hero.get_spell_level(
                 SpellID(spell), m_magicTerrain);
-            availableSpells.push_back(TSpellbookEntry(SpellID(spell), school, mastery));
+            available_spells.push_back(TSpellbookEntry(SpellID(spell), school, mastery));
         }
     }
 
-    std::sort(availableSpells.begin(), availableSpells.end());
+    std::sort(available_spells.begin(), available_spells.end());
 
     unsigned spellIndex = page * SPELLS_PER_PAGE;
     if (page > 0 && School != eSchoolAll)
-        spellIndex -= firstSlotAfterHeading;
+        spellIndex -= FIRST_SLOT_AFTER_HEADING;
 
     int widgetIndex;
     if (page == 0 && School != eSchoolAll) {
@@ -452,16 +452,16 @@ void TSpellbookWindow::GotoPage(int page)
         SpellNameWidgets[1]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         SpellMap[1] = eSpellNone;
-        widgetIndex = firstSlotAfterHeading;
+        widgetIndex = FIRST_SLOT_AFTER_HEADING;
     } else {
         HeadingWidget->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         widgetIndex = 0;
     }
 
-    for (; widgetIndex < SPELLS_PER_PAGE && spellIndex < availableSpells.size();
+    for (; widgetIndex < SPELLS_PER_PAGE && spellIndex < available_spells.size();
          ++widgetIndex, ++spellIndex) {
-        const TSpellbookEntry& entry = availableSpells[spellIndex];
+        const TSpellbookEntry& entry = available_spells[spellIndex];
         SpellID displaySpell = entry.Id;
         SpellLevelWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
@@ -523,7 +523,7 @@ void TSpellbookWindow::GotoPage(int page)
         PreviousPageWidget->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
 
-    if (spellIndex < availableSpells.size())
+    if (spellIndex < available_spells.size())
         NextPageWidget->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     else

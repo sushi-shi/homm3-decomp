@@ -227,50 +227,50 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     height = 593;
     type = SAVEBACK | DROP_SHADOW;
 
-    long widgetId = 100;
-    widget* newWidget;
+    long widget_id = 100;
+    widget* new_widget;
     Widgets.reserve(150);
-    create_artifact_widgets(widgetId, cur_player);
-    create_creature_widgets(widgetId, cur_player);
+    create_artifact_widgets(widget_id, cur_player);
+    create_creature_widgets(widget_id, cur_player);
 
     Widgets.push_back(new textWidget(
         24, 414, 104, 50,
         (*GameText)[GENERAL_TEXT_SACRIFICE_NEXT_LEVEL],
-        "smalfont.fnt", font::HEADING, widgetId++,
+        "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8));
 
     experience_widget = new textWidget(
         44, 468, 66, 16, "0", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(experience_widget);
 
     Widgets.push_back(new textWidget(
         24, 492, 104, 42,
         (*GameText)[GENERAL_TEXT_SACRIFICE_TOTAL_EXPERIENCE],
-        "smalfont.fnt", font::HEADING, widgetId++,
+        "smalfont.fnt", font::HEADING, widget_id++,
         font::CENTER_JUSTIFIED, 0, 8));
 
     experience_total_widget = new textWidget(
         41, 536, 66, 16, "0", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(experience_total_widget);
 
     sacrifice_button = new type_func_button(
-        269, 520, 64, 32, widgetId++, "AltSacr.def",
+        269, 520, 64, 32, widget_id++, "AltSacr.def",
         sacrifice, 0, 1);
     Widgets.push_back(sacrifice_button);
 
-    newWidget = new type_func_button(
-        515, 520, 64, 30, widgetId++, "iOkay.def",
+    new_widget = new type_func_button(
+        515, 520, 64, 30, widget_id++, "iOkay.def",
         exit_click, 0, 1);
-    static_cast<type_func_button*>(newWidget)->set_hotkey(KEYCODE_ENTER);
-    newWidget->set_help_text(
+    static_cast<type_func_button*>(new_widget)->set_hotkey(KEYCODE_ENTER);
+    new_widget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].Rollover, NULL, true);
-    Widgets.push_back(newWidget);
+    Widgets.push_back(new_widget);
 
     rollover_widget = new textWidget(
         8, 567, 584, 18, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(rollover_widget);
 
     int townType = akHeroClassTraits[current_hero->hero_class].m_townType;
@@ -365,7 +365,7 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(right_backpack_button);
     artifact_widgets.push_back(right_backpack_button);
 
-    long itemCount = 0;
+    long item_count = 0;
     // DC line 446 invokes the generated
     // default constructor, whose base call supplies TArtifact(-1). Line 444
     // initializes item_count before that constructor, and DC line 455 stores
@@ -377,12 +377,12 @@ void type_sacrifice_window::create_artifact_widgets(
     long j;
     for (j = 0; j < 5; ++j) {
         long itemX = row_start[j][0];
-        int itemY = row_start[j][1];
-        long textX = itemX - 2;
-        long textY = itemY + 47;
+        int item_y = row_start[j][1];
+        long text_x = itemX - 2;
+        long text_y = item_y + 47;
         for (count = row_size[j]; count > 0; --count) {
             text_widget = new textWidget(
-                textX, textY, 48, 16, "",
+                text_x, text_y, 48, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
                 font::CENTER_JUSTIFIED, 0, 8);
             Widgets.push_back(text_widget);
@@ -390,14 +390,14 @@ void type_sacrifice_window::create_artifact_widgets(
             artifact_value_widgets.push_back(text_widget);
 
             icon_widget = new type_artifact_offering_widget(
-                itemX, itemY, 44, 44, itemCount++,
+                itemX, item_y, 44, 44, item_count++,
                 widget_id++, "artifact.def");
             Widgets.push_back(icon_widget);
             artifact_widgets.push_back(icon_widget);
             artifact_offering_widgets.push_back(icon_widget);
             artifact_offerings.push_back(artifact_offering);
 
-            textX += 54;
+            text_x += 54;
             itemX += 54;
         }
     }
@@ -520,9 +520,9 @@ void type_sacrifice_window::create_creature_widgets(
     Widgets.push_back(currentTextWidget);
     creature_widgets.push_back(currentTextWidget);
 
-    iconWidget* newIconWidgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    iconWidget* selectionFrames[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    textWidget* newTextWidgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    iconWidget* new_icon_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    iconWidget* selection_frames[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    textWidget* new_text_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     long itemNumber = 0;
 
     long defIndex;
@@ -532,14 +532,14 @@ void type_sacrifice_window::create_creature_widgets(
             const_creature_sources[defIndex][1],
             const_source_sizes[defIndex][0],
             const_source_sizes[defIndex][1], itemNumber, widget_id,
-            newIconWidgets, selectionFrames, newTextWidgets, 1);
+            new_icon_widgets, selection_frames, new_text_widgets, 1);
         for (long i = 0; i < count; ++i) {
             creature_offerings[itemNumber + i].m_iconWidget =
-                newIconWidgets[i];
+                new_icon_widgets[i];
             creature_offerings[itemNumber + i].m_creatureCountText =
-                newTextWidgets[i];
+                new_text_widgets[i];
             creature_offerings[itemNumber + i].m_sourceSelectionFrame =
-                selectionFrames[i];
+                selection_frames[i];
         }
         itemNumber += count;
     }
@@ -551,13 +551,13 @@ void type_sacrifice_window::create_creature_widgets(
             const_creature_offerings[defIndex][1],
             const_source_sizes[defIndex][0],
             const_source_sizes[defIndex][1], itemNumber, widget_id,
-            newIconWidgets, selectionFrames, newTextWidgets, 0);
+            new_icon_widgets, selection_frames, new_text_widgets, 0);
         for (long i = 0; i < count; ++i) {
             type_creature_offering& offering =
                 creature_offerings[itemNumber + i];
-            offering.m_selectionWidget = newIconWidgets[i];
-            offering.m_experienceText = newTextWidgets[i];
-            offering.m_offeringSelectionFrame = selectionFrames[i];
+            offering.m_selectionWidget = new_icon_widgets[i];
+            offering.m_experienceText = new_text_widgets[i];
+            offering.m_offeringSelectionFrame = selection_frames[i];
         }
         itemNumber += count;
     }
@@ -645,12 +645,12 @@ long type_sacrifice_window::create_creature_icons(
 {
     long count = 0;
     long textX = icon_x - 4;
-    long textY = icon_y + 68;
+    long text_y = icon_y + 68;
 
     for (long row = 0; row < rows; ++row) {
         for (long column = 0; column < columns; ++column) {
             text_widgets[count] = new textWidget(
-                textX, textY, 66, 16, "",
+                textX, text_y, 66, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
                 font::CENTER_JUSTIFIED, 0, 8);
             text_widgets[count]->set_help_text(
@@ -678,7 +678,7 @@ long type_sacrifice_window::create_creature_icons(
         }
         textX -= columns * 83;
         icon_x -= columns * 83;
-        textY += 98;
+        text_y += 98;
         icon_y += 98;
     }
     return count;
@@ -894,7 +894,7 @@ void type_sacrifice_window::update_creature_offering(
         creature.m_selectionWidget->set_visible(false);
         creature.m_experienceText->set_visible(false);
     } else {
-        long totalHits = static_cast<long>(
+        long total_hits = static_cast<long>(
             (sacrifice_value(creatureType) * creature.m_amount)
             * current_hero->GetExperienceBonusFactor());
         std::string result;
@@ -911,7 +911,7 @@ void type_sacrifice_window::update_creature_offering(
 
         creature.m_selectionWidget->SetIconFrame(creatureType + 2);
         creature.m_selectionWidget->set_visible(creature.m_amount > 0);
-        result = convert_with_commas(totalHits);
+        result = convert_with_commas(total_hits);
         result = format_string(
             (*GameText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE],
             result.c_str());
@@ -928,12 +928,12 @@ void type_sacrifice_window::update_creature_offering(
         return;
     }
 
-    std::string helpText;
-    helpText = format_string(
+    std::string help_text;
+    help_text = format_string(
         (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE],
         GetArmyName(creatureType, 0));
-    creature.m_sourceSelectionFrame->set_help_text(helpText.c_str(), NULL, true);
-    creature.m_offeringSelectionFrame->set_help_text(helpText.c_str(), NULL, true);
+    creature.m_sourceSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
+    creature.m_offeringSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
 }
 
 VA(0x00563150, 0x141)
@@ -1857,7 +1857,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     : CAdvPopup(100, 67, 600, 485,
                 SAVEBACK | DROP_SHADOW)
 {
-    long widgetId = 100;
+    long widget_id = 100;
     selected_creatures.Initialize();
     armies[0] = new_army;
     armies[1] = &selected_creatures;
@@ -1865,7 +1865,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     selected_index = -1;
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 600, 485, widgetId++, "SkTrnBk.pcx", 0x800);
+        0, 0, 600, 485, widget_id++, "SkTrnBk.pcx", 0x800);
     backgroundBorder->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
@@ -1890,20 +1890,20 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
         "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
 
     create_creature_icons(
-        45, 109, 3, 2, 0, 0, widgetId,
+        45, 109, 3, 2, 0, 0, widget_id,
         &army_widget[0][0], &select_border[0][0], &army_label[0][0]);
     create_creature_icons(
-        128, 305, 1, 1, 0, 6, widgetId,
+        128, 305, 1, 1, 0, 6, widget_id,
         &army_widget[0][6], &select_border[0][6], &army_label[0][6]);
     create_creature_icons(
-        334, 109, 3, 2, 1, 0, widgetId,
+        334, 109, 3, 2, 1, 0, widget_id,
         &army_widget[1][0], &select_border[1][0], &army_label[1][0]);
     create_creature_icons(
-        417, 305, 1, 1, 1, 6, widgetId,
+        417, 305, 1, 1, 1, 6, widget_id,
         &army_widget[1][6], &select_border[1][6], &army_label[1][6]);
 
     all_creatures_button = new type_func_button(
-        146, 416, 64, 32, widgetId++, "AltArmy.def",
+        146, 416, 64, 32, widget_id++, "AltArmy.def",
         all_creatures, 0, 1);
     all_creatures_button->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].Rollover,
@@ -1911,7 +1911,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     Widgets.push_back(all_creatures_button);
 
     sacrifice_button = new type_func_button(
-        269, 416, 64, 32, widgetId++, "AltSacr.def",
+        269, 416, 64, 32, widget_id++, "AltSacr.def",
         sacrifice, 0, 1);
     sacrifice_button->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].Rollover,
@@ -1920,7 +1920,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     Widgets.push_back(sacrifice_button);
 
     type_func_button* exitButton = new type_func_button(
-        392, 416, 64, 32, widgetId++, "iCancel.def",
+        392, 416, 64, 32, widget_id++, "iCancel.def",
         exit_click, 0, 1);
     exitButton->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
@@ -1928,7 +1928,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 
     rollover_widget = new textWidget(
         8, 459, 585, 19, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(rollover_widget);
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
@@ -2152,12 +2152,12 @@ void type_skeleton_window::create_creature_icons(
     long count = 0;
     long column;
     long textX = icon_x - 5;
-    long textY = icon_y + 68;
+    long text_y = icon_y + 68;
 
     for (row = 0; row < rows; ++row) {
         for (column = 0; column < columns; ++column) {
             text_widgets[count] = new textWidget(
-                textX, textY, 66, 16, "",
+                textX, text_y, 66, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
                 font::CENTER_JUSTIFIED, 0, 8);
             Widgets.push_back(text_widgets[count]);
@@ -2180,7 +2180,7 @@ void type_skeleton_window::create_creature_icons(
         }
         textX -= columns * 83;
         icon_x -= columns * 83;
-        textY += 98;
+        text_y += 98;
         icon_y += 98;
     }
 }
@@ -2292,9 +2292,9 @@ int type_skeleton_window::sacrifice(message& msg)
                     DATA_COMPGEN(0x006609e0, transformerKillSampleFormat,
                                  "%skill.82M"),
                     akCreatureTypeTraits[creatureType].cSamplePrefix);
-            sample* newSample = ResourceManager::GetSample(gText);
-            window->death_samples.push_back(newSample);
-            gpSoundManager->MemorySample(newSample);
+            sample* new_sample = ResourceManager::GetSample(gText);
+            window->death_samples.push_back(new_sample);
+            gpSoundManager->MemorySample(new_sample);
             window->armies[1]->armies[i] = g_deathCreature[creatureType];
             window->update(1, i);
         }

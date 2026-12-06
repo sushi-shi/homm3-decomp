@@ -647,7 +647,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     else if (which->HasBuilding(HALL_CAPITOL_ID, false))
         hallLevel = 3;
 
-    std::string townSizeName = gTownSizeNames[hallLevel];
+    std::string town_size_name = gTownSizeNames[hallLevel];
 
     Widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
         hallLevel, 0, false, 0, 0x10));
@@ -766,19 +766,19 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatin.pcx", 0x800));
 
-    int townCount[4];
-    memset(townCount, 0, sizeof(townCount));
+    int town_count[4];
+    memset(town_count, 0, sizeof(town_count));
 
     for (i = 0; i < gpCurPlayer->numTowns; i++) {
         town* which = gpGame->GetTown(gpCurPlayer->towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
-            townCount[3]++;
+            town_count[3]++;
         else if (which->HasBuilding(HALL_CITY_ID, true))
-            townCount[2]++;
+            town_count[2]++;
         else if (which->HasBuilding(HALL_TOWN_ID, true))
-            townCount[1]++;
+            town_count[1]++;
         else
-            townCount[0]++;
+            town_count[0]++;
     }
 
     std::string text;
@@ -786,9 +786,9 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     for (i = 0; i < 4; i++) {
         Widgets.push_back(new iconWidget(42 * i + 6, 11, 38, 38, id++,
             "itmtl.def", i, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        if (townCount[i] > 0)
+        if (town_count[i] > 0)
             Widgets.push_back(new textWidget(42 * i + 7, 56, 37, 17,
-                format_string("%d", townCount[i]).c_str(), "smalfont.fnt",
+                format_string("%d", town_count[i]).c_str(), "smalfont.fnt",
                 font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 

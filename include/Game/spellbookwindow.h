@@ -200,7 +200,7 @@ private:
 
     // spell is int for SpellMap's reason above (Dreamcast types SpellID).
     std::string get_spell_description(int spell,
-                                      const hero* currentHero,
+                                      const hero* current_hero,
                                       bool rollover);
 
     int convertID2HelpID(int id) const;

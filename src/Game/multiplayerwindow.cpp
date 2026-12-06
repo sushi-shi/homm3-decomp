@@ -156,10 +156,10 @@ public:
     CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
                  char* fontName, font::TColor color,
                  unsigned justification, char* backgroundIcon,
-                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
+                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
                  int insetX, int insetY)
         : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
-                  backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType, insetX,
+                  backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType, insetX,
                   insetY)
     {
     }
@@ -1017,8 +1017,8 @@ MAC_ADDRESS(0x21b18c, 0x7c)
 DC_LOC(1378, 39)
 bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
 {
-    char fullName[256];
-    sprintf(fullName,
+    char sFullName[256];
+    sprintf(sFullName,
             DATA_COMPGEN(0x006816e4, multiplayerSessionNameFormat, "%s%c%s"),
             sessName, 0xfa, gConfig.cNetName);
 
@@ -1028,7 +1028,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
     if (iMPNetProtocol != MP_TCP)
         flags |= DPSESSION_DIRECTPLAYPROTOCOL;
 
-    if (!pDPlay->HostSession(fullName, flags, 8,
+    if (!pDPlay->HostSession(sFullName, flags, 8,
                              const_cast<char*>(password)))
         return false;
 
@@ -1154,10 +1154,10 @@ DC_LOC(263, 4)
 CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
                  char* fontName, font::TColor color,
                  unsigned justification, char* backgroundIcon,
-                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
+                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
                  int insetX, int insetY)
     : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
-                      backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
+                      backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
                       insetX, insetY)
 {
     m_nextEdit = NULL;
@@ -1487,7 +1487,7 @@ MAC_ADDRESS(0x21c4a8, 0x1d4)
 DC_LOC(1884, 37)
 bool TMultiPlayerWindow::OnTCP()
 {
-    char ipAddress[80];
+    char sIPAddress[80];
 
     if (!InitRemote(MP_TCP, NULL, NULL)) {
         NormalDialog(
@@ -1503,7 +1503,7 @@ bool TMultiPlayerWindow::OnTCP()
     search->enable(true);
     join->enable(false);
 
-    if (GetIPAddress(ipAddress)) {
+    if (GetIPAddress(sIPAddress)) {
         if (!GetWidget(IP_ADDRESS)) {
             char addressText[256];
             textWidget* ipWidget = new textWidget(
@@ -1511,7 +1511,7 @@ bool TMultiPlayerWindow::OnTCP()
                 IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
             Widgets.push_back(ipWidget);
             AddWidget(ipWidget, -1);
-            sprintf(addressText, GameText->GetText(GENERAL_TEXT_IP_ADDRESS_FORMAT), ipAddress);
+            sprintf(addressText, GameText->GetText(GENERAL_TEXT_IP_ADDRESS_FORMAT), sIPAddress);
             ipWidget->SetText(addressText);
         }
     }

@@ -33,12 +33,12 @@ MAC_ADDRESS(0x10c3f0, 0xa8)
 DC_LOC(63, 9)
 iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
                        int frame, int sequence, bool flipped,
-                       unsigned backColor, int style)
+                       unsigned back_color, int style)
     : widget(x, y, w, h, id, style),
       Frame(frame),
       seqId(sequence),
       IsFlipped(flipped),
-      BackColor(static_cast<unsigned short>(backColor)),
+      BackColor(static_cast<unsigned short>(back_color)),
       PostPostWalkSequence(cs_wait)
 {
     Sprite = image ? ResourceManager::GetSprite(image) : NULL;

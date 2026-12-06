@@ -935,8 +935,8 @@ public:
     void GetHeaders(std::vector<GameSelectionHeadersStruct>* headers);
     void setMapHeaders(
         std::vector<GameSelectionHeadersStruct>* list);
-    int GetHeader(char* dir, char* filename,
-                  GameSelectionHeadersStruct* header);
+    int GetHeader(char* dir, char* cFilename,
+                  GameSelectionHeadersStruct* pHeader);
     void SetupScenarioOptions(bool randomMaps);
     void SetupAdvancedOptions();
     void toggleRandomMapOptions();

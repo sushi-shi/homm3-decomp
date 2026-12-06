@@ -73,7 +73,7 @@ DC_LOC(92, 37)
 textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
     char* text, char* fontName, font::TColor color,
     unsigned justification, char* backgroundIcon, int backgroundFrame,
-    int textEntryWidgetId, int textEntryWidgetStyle, int readType, int insetX, int insetY)
+    int textEntryWidgetId, int textEntryWidgetStyle, int iReadType, int insetX, int insetY)
     : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
 {
     cursorIndex = 0;
@@ -89,7 +89,7 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
     focus = false;
     if (text)
         Text = text;
-    if (readType == READ_TYPE_INSET) {
+    if (iReadType == READ_TYPE_INSET) {
         attributes = 1;
         textX = static_cast<short>(this->x + insetX);
         textY = static_cast<short>(this->y + insetY);
@@ -231,17 +231,17 @@ int textEntryWidget::OnKeyPress(message* msg)
     cursorFlashOn = 1;
     short xLoc = x + parentWindow->x;
     short yLoc = y + parentWindow->y;
-    char core[600];
+    char cCore[600];
     char cTemp[600];
     char save[600];
 
-    strcpy(core, Text.c_str());
-    if (cursorIndex > strlen(core))
-        cursorIndex = static_cast<unsigned short>(strlen(core));
+    strcpy(cCore, Text.c_str());
+    if (cursorIndex > strlen(cCore))
+        cursorIndex = static_cast<unsigned short>(strlen(cCore));
 
     switch (msg->codeX) {
         case KEYCODE_KP_1:
-            cursorIndex = static_cast<unsigned short>(strlen(core));
+            cursorIndex = static_cast<unsigned short>(strlen(cCore));
             break;
 
         case KEYCODE_KP_7:
@@ -249,9 +249,9 @@ int textEntryWidget::OnKeyPress(message* msg)
             break;
 
         case KEYCODE_KP_DECIMAL:
-            if (cursorIndex < strlen(core)) {
-                strcpy(cTemp, &core[cursorIndex + 1]);
-                strcpy(&core[cursorIndex], cTemp);
+            if (cursorIndex < strlen(cCore)) {
+                strcpy(cTemp, &cCore[cursorIndex + 1]);
+                strcpy(&cCore[cursorIndex], cTemp);
             }
             break;
 
@@ -264,7 +264,7 @@ int textEntryWidget::OnKeyPress(message* msg)
             break;
 
         case KEYCODE_KP_6:
-            if (cursorIndex < strlen(core))
+            if (cursorIndex < strlen(cCore))
                 cursorIndex++;
             break;
 
@@ -272,26 +272,26 @@ int textEntryWidget::OnKeyPress(message* msg)
             gpInputManager->AsciiConvert(msg);
             if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
                 if (cursorIndex > 0) {
-                    strcpy(cTemp, &core[cursorIndex]);
-                    strcpy(&core[cursorIndex - 1], cTemp);
+                    strcpy(cTemp, &cCore[cursorIndex]);
+                    strcpy(&cCore[cursorIndex - 1], cTemp);
                     cursorIndex--;
                     if (cursorIndex < displayOffset)
                         displayOffset = cursorIndex;
                 }
-            } else if (strlen(core) + 1 < bufferSize && msg->codeX) {
-                strcpy(save, core);
+            } else if (strlen(cCore) + 1 < bufferSize && msg->codeX) {
+                strcpy(save, cCore);
                 char pressed = GetCharPressed(msg);
                 if (pressed) {
                     strcpy(cTemp, Text.c_str());
-                    Text = core;
+                    Text = cCore;
                     cTemp[cursorIndex] = pressed;
                     cTemp[cursorIndex + 1] = 0;
-                    strcat(cTemp, &core[cursorIndex]);
-                    strcpy(core, cTemp);
+                    strcat(cTemp, &cCore[cursorIndex]);
+                    strcpy(cCore, cTemp);
                     cursorIndex++;
                     if (type != FIELD_68_SCROLLED) {
                         if (Font->LineLength(Text.c_str(), textWidth) > textLines) {
-                            strcpy(core, save);
+                            strcpy(cCore, save);
                             cursorIndex--;
                         }
                     }
@@ -300,7 +300,7 @@ int textEntryWidget::OnKeyPress(message* msg)
             break;
     }
 
-    SetupDisplayString(core, cursorIndex);
+    SetupDisplayString(cCore, cursorIndex);
     if (autoDraw) {
         Draw();
         gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);

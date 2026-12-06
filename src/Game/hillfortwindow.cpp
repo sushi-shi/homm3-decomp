@@ -104,10 +104,10 @@ THillFortWindow::THillFortWindow()
     int slotX = 0x68;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; slotX += 0x4c, ++i) {
         int id = CREATURE_PORTRAIT_1_ID + i;
-        int numId = CREATURE_NUM_1_ID + i;
-        int goldIconId = GOLD_ICON_1_ID + i;
-        int goldCostId = GOLD_COST_1_ID + i;
-        int resIconId = RES_ICON_1_ID + i;
+        int num_id = CREATURE_NUM_1_ID + i;
+        int gold_icon_id = GOLD_ICON_1_ID + i;
+        int gold_cost_id = GOLD_COST_1_ID + i;
+        int res_icon_id = RES_ICON_1_ID + i;
         int resCostId = RES_COST_1_ID + i;
         int numY = 0x7c - caligFont->fs.height;
 
@@ -119,18 +119,18 @@ THillFortWindow::THillFortWindow()
         Widgets.push_back(new textWidget(
             slotX + 3, numY, 58, 64, "",
             DATA_COMPGEN(0x006700b4, hillFortCountFont, "Verd10B.fnt"),
-            font::PRIMARY, numId, font::RIGHT_JUSTIFIED, 0, 8));
+            font::PRIMARY, num_id, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new iconWidget(
-            slotX, 128, 62, 18, goldIconId,
+            slotX, 128, 62, 18, gold_icon_id,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
             slotX, 128, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
-            font::PRIMARY, goldCostId, font::RIGHT_JUSTIFIED, 0, 8));
+            font::PRIMARY, gold_cost_id, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new iconWidget(
-            slotX, 148, 62, 18, resIconId,
+            slotX, 148, 62, 18, res_icon_id,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));

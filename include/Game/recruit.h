@@ -22,7 +22,7 @@ void GetMonsterCost(int monId, int* resCost);
 void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
     long amount, long* cost);
 void QuickViewRecruit(town* newTown, int newDwellingIndex);
-void QuickViewRecruit(enum TCreatureType monType, short* numMon);
+void QuickViewRecruit(enum TCreatureType MonType, short* numMon);
 
 // Recruit-window widget ids, fixed by the constructor's widget ids and by
 // recruitUnit::Main's retail switch tables. The quick-view window reuses

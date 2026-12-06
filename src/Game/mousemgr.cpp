@@ -275,7 +275,7 @@ void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
     // The new rectangle belongs to the outer procedure scope.
-    RECT newRect;
+    RECT new_rect;
 
     if (InUpdate)
         return;
@@ -307,53 +307,53 @@ void mouseManager::Update(bool bForceIt)
     ImageX = CurrentX - iHotSpot[Set][Frame].x;
     ImageY = CurrentY - iHotSpot[Set][Frame].y;
 
-    newRect.left = ImageX;
-    newRect.top = ImageY;
+    new_rect.left = ImageX;
+    new_rect.top = ImageY;
     // DC 587/588 records these CSprite dimension accessors.
-    newRect.right = ImageX + Sprite->GetWidth();
-    newRect.bottom = ImageY + Sprite->GetHeight();
-    if (newRect.left < 0)
-        newRect.left = 0;
-    if (newRect.top < 0)
-        newRect.top = 0;
-    if (newRect.right > 800)
-        newRect.right = 800;
-    if (newRect.bottom > 600)
-        newRect.bottom = 600;
+    new_rect.right = ImageX + Sprite->GetWidth();
+    new_rect.bottom = ImageY + Sprite->GetHeight();
+    if (new_rect.left < 0)
+        new_rect.left = 0;
+    if (new_rect.top < 0)
+        new_rect.top = 0;
+    if (new_rect.right > 800)
+        new_rect.right = 800;
+    if (new_rect.bottom > 600)
+        new_rect.bottom = 600;
 
-    if (newRect.left >= LastDraw.right
-            || newRect.right <= LastDraw.left
-            || newRect.top >= LastDraw.bottom
-            || newRect.bottom <= LastDraw.top) {
-        RECT frontRect;
-        frontRect = newRect;
-        POINT windowOrigin;
-        windowOrigin.x = 0;
-        windowOrigin.y = 0;
-        ClientToScreen(hwndApp, &windowOrigin);
-        OffsetRect(&frontRect, windowOrigin.x, windowOrigin.y);
+    if (new_rect.left >= LastDraw.right
+            || new_rect.right <= LastDraw.left
+            || new_rect.top >= LastDraw.bottom
+            || new_rect.bottom <= LastDraw.top) {
+        RECT front_rect;
+        front_rect = new_rect;
+        POINT window_origin;
+        window_origin.x = 0;
+        window_origin.y = 0;
+        ClientToScreen(hwndApp, &window_origin);
+        OffsetRect(&front_rect, window_origin.x, window_origin.y);
 
         // Complete uses the v1 descriptor.
         DDSURFACEDESC surfaceDesc;
         memset(&surfaceDesc, 0, sizeof(surfaceDesc));
         surfaceDesc.dwSize = sizeof(surfaceDesc);
         lpFrontBuffer->GetSurfaceDesc(&surfaceDesc);
-        if (frontRect.left < 0)
-            frontRect.left = 0;
-        if (frontRect.right > static_cast<long>(surfaceDesc.dwWidth))
-            frontRect.right = surfaceDesc.dwWidth;
-        if (frontRect.top < 0)
-            frontRect.top = 0;
-        if (frontRect.bottom > static_cast<long>(surfaceDesc.dwHeight))
-            frontRect.bottom = surfaceDesc.dwHeight;
+        if (front_rect.left < 0)
+            front_rect.left = 0;
+        if (front_rect.right > static_cast<long>(surfaceDesc.dwWidth))
+            front_rect.right = surfaceDesc.dwWidth;
+        if (front_rect.top < 0)
+            front_rect.top = 0;
+        if (front_rect.bottom > static_cast<long>(surfaceDesc.dwHeight))
+            front_rect.bottom = surfaceDesc.dwHeight;
 
-        newRect = frontRect;
-        OffsetRect(&newRect, -windowOrigin.x, -windowOrigin.y);
+        new_rect = front_rect;
+        OffsetRect(&new_rect, -window_origin.x, -window_origin.y);
         SaveAndDraw(lpFrontBuffer,
-            MouseWorkSurface, frontRect,
-            ImageX + windowOrigin.x, ImageY + windowOrigin.y);
+            MouseWorkSurface, front_rect,
+            ImageX + window_origin.x, ImageY + window_origin.y);
 
-        OffsetRect(&LastDraw, windowOrigin.x, windowOrigin.y);
+        OffsetRect(&LastDraw, window_origin.x, window_origin.y);
         if (LastDraw.left < 0)
             LastDraw.left = 0;
         if (LastDraw.right > static_cast<long>(surfaceDesc.dwWidth))
@@ -365,81 +365,81 @@ void mouseManager::Update(bool bForceIt)
         RestoreUnderlying(lpFrontBuffer,
             LastDraw);
 
-        RECT copyRect;
-        copyRect.left = 0;
-        copyRect.top = 0;
-        copyRect.right = newRect.right - newRect.left;
-        copyRect.bottom = newRect.bottom - newRect.top;
-        DDBlit(SaveMouseSurface, copyRect,
-            MouseWorkSurface, copyRect, DDBLT_WAIT);
-        LastDraw = newRect;
+        RECT copy_rect;
+        copy_rect.left = 0;
+        copy_rect.top = 0;
+        copy_rect.right = new_rect.right - new_rect.left;
+        copy_rect.bottom = new_rect.bottom - new_rect.top;
+        DDBlit(SaveMouseSurface, copy_rect,
+            MouseWorkSurface, copy_rect, DDBLT_WAIT);
+        LastDraw = new_rect;
     } else {
-        RECT frontWorkRect;
-        UnionRect(&frontWorkRect, &newRect, &LastDraw);
+        RECT front_work_rect;
+        UnionRect(&front_work_rect, &new_rect, &LastDraw);
 
-        POINT windowOrigin;
-        windowOrigin.x = 0;
-        windowOrigin.y = 0;
-        ClientToScreen(hwndApp, &windowOrigin);
-        OffsetRect(&frontWorkRect, windowOrigin.x, windowOrigin.y);
+        POINT window_origin;
+        window_origin.x = 0;
+        window_origin.y = 0;
+        ClientToScreen(hwndApp, &window_origin);
+        OffsetRect(&front_work_rect, window_origin.x, window_origin.y);
 
         // Complete uses the v1 descriptor.
         DDSURFACEDESC surfaceDesc;
         memset(&surfaceDesc, 0, sizeof(surfaceDesc));
         surfaceDesc.dwSize = sizeof(surfaceDesc);
         lpFrontBuffer->GetSurfaceDesc(&surfaceDesc);
-        if (frontWorkRect.left < 0)
-            frontWorkRect.left = 0;
-        if (frontWorkRect.right > static_cast<long>(surfaceDesc.dwWidth))
-            frontWorkRect.right = surfaceDesc.dwWidth;
-        if (frontWorkRect.top < 0)
-            frontWorkRect.top = 0;
-        if (frontWorkRect.bottom > static_cast<long>(surfaceDesc.dwHeight))
-            frontWorkRect.bottom = surfaceDesc.dwHeight;
+        if (front_work_rect.left < 0)
+            front_work_rect.left = 0;
+        if (front_work_rect.right > static_cast<long>(surfaceDesc.dwWidth))
+            front_work_rect.right = surfaceDesc.dwWidth;
+        if (front_work_rect.top < 0)
+            front_work_rect.top = 0;
+        if (front_work_rect.bottom > static_cast<long>(surfaceDesc.dwHeight))
+            front_work_rect.bottom = surfaceDesc.dwHeight;
 
-        RECT workRect;
-        workRect = frontWorkRect;
-        OffsetRect(&workRect, -windowOrigin.x, -windowOrigin.y);
+        RECT work_rect;
+        work_rect = front_work_rect;
+        OffsetRect(&work_rect, -window_origin.x, -window_origin.y);
 
-        RECT dstRect;
-        dstRect.left = 0;
-        dstRect.top = 0;
-        dstRect.right = frontWorkRect.right - frontWorkRect.left;
-        dstRect.bottom = frontWorkRect.bottom - frontWorkRect.top;
-        DDBlit(MouseWorkSurface, dstRect,
+        RECT dst_rect;
+        dst_rect.left = 0;
+        dst_rect.top = 0;
+        dst_rect.right = front_work_rect.right - front_work_rect.left;
+        dst_rect.bottom = front_work_rect.bottom - front_work_rect.top;
+        DDBlit(MouseWorkSurface, dst_rect,
             lpFrontBuffer,
-            frontWorkRect, DDBLT_WAIT);
+            front_work_rect, DDBLT_WAIT);
 
-        RECT oldRect;
-        oldRect = LastDraw;
-        OffsetRect(&oldRect, -workRect.left, -workRect.top);
-        RestoreUnderlying(MouseWorkSurface, oldRect);
+        RECT old_rect;
+        old_rect = LastDraw;
+        OffsetRect(&old_rect, -work_rect.left, -work_rect.top);
+        RestoreUnderlying(MouseWorkSurface, old_rect);
 
-        if (newRect.left < -windowOrigin.x)
-            newRect.left = -windowOrigin.x;
-        if (newRect.right
-                > static_cast<long>(surfaceDesc.dwWidth) - windowOrigin.x)
-            newRect.right = surfaceDesc.dwWidth - windowOrigin.x;
-        if (newRect.top < -windowOrigin.y)
-            newRect.top = -windowOrigin.y;
-        if (newRect.bottom
-                > static_cast<long>(surfaceDesc.dwHeight) - windowOrigin.y)
-            newRect.bottom = surfaceDesc.dwHeight - windowOrigin.y;
+        if (new_rect.left < -window_origin.x)
+            new_rect.left = -window_origin.x;
+        if (new_rect.right
+                > static_cast<long>(surfaceDesc.dwWidth) - window_origin.x)
+            new_rect.right = surfaceDesc.dwWidth - window_origin.x;
+        if (new_rect.top < -window_origin.y)
+            new_rect.top = -window_origin.y;
+        if (new_rect.bottom
+                > static_cast<long>(surfaceDesc.dwHeight) - window_origin.y)
+            new_rect.bottom = surfaceDesc.dwHeight - window_origin.y;
 
-        LastDraw = newRect;
-        OffsetRect(&newRect, -workRect.left, -workRect.top);
+        LastDraw = new_rect;
+        OffsetRect(&new_rect, -work_rect.left, -work_rect.top);
         SaveAndDraw(MouseWorkSurface, SaveMouseSurface,
-            newRect, ImageX - workRect.left,
-            ImageY - workRect.top);
+            new_rect, ImageX - work_rect.left,
+            ImageY - work_rect.top);
 
-        RECT srcRect;
-        srcRect.left = 0;
-        srcRect.top = 0;
-        srcRect.right = frontWorkRect.right - frontWorkRect.left;
-        srcRect.bottom = frontWorkRect.bottom - frontWorkRect.top;
+        RECT src_rect;
+        src_rect.left = 0;
+        src_rect.top = 0;
+        src_rect.right = front_work_rect.right - front_work_rect.left;
+        src_rect.bottom = front_work_rect.bottom - front_work_rect.top;
         DDBlit(
             lpFrontBuffer,
-            frontWorkRect, MouseWorkSurface, srcRect, DDBLT_WAIT);
+            front_work_rect, MouseWorkSurface, src_rect, DDBLT_WAIT);
     }
 
     InUpdate = false;

@@ -50,7 +50,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         75, 12, 107, 16, thisTown->cName.c_str(), "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
-    std::string townSizeName;
+    std::string town_size_name;
     int hallLevel;
     if (thisTown->HasBuilding(HALL_TOWN_ID, false))
         hallLevel = 1;
@@ -60,7 +60,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         hallLevel = 3;
     else
         hallLevel = 0;
-    townSizeName = gTownSizeNames[hallLevel];
+    town_size_name = gTownSizeNames[hallLevel];
 
     if (view_level >= ViewAll) {
         Widgets.push_back(new iconWidget(
@@ -209,28 +209,28 @@ void TQuickTownWindow::initialize_army_display(
 
         if (view_level >= ViewArmySizes) {
             int count = army_group.numTroops[slot];
-            std::ostrstream quantityText;
+            std::ostrstream quantity_text;
             if (view_level >= ViewAll) {
                 if (count < 10000)
-                    quantityText << count << std::ends;
+                    quantity_text << count << std::ends;
                 else
-                    quantityText << count / 1000 << "k" << std::ends;
+                    quantity_text << count / 1000 << "k" << std::ends;
 
                 Widgets.push_back(new textWidget(
                     army_pos[displaySlot][0],
                     army_pos[displaySlot][1] + 34, 32, 13,
-                    quantityText.str(), "tiny.fnt", font::WHITE, -1,
+                    quantity_text.str(), "tiny.fnt", font::WHITE, -1,
                     font::CENTER_JUSTIFIED, 0, 8));
             } else {
-                quantityText << armyGroup::GetArmySizeName(count, 0)
+                quantity_text << armyGroup::GetArmySizeName(count, 0)
                               << std::ends;
                 Widgets.push_back(new textWidget(
                     army_pos[displaySlot][0],
                     army_pos[displaySlot][1] + 34, 32, 13,
-                    quantityText.str(), "tiny.fnt", font::WHITE,
+                    quantity_text.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             }
-            quantityText.freeze(false);
+            quantity_text.freeze(false);
         }
         ++displaySlot;
     }

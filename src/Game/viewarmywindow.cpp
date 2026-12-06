@@ -151,9 +151,9 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     create_morale_widget(this_army->GetMorale(false));
 
     int side = this_army->get_owning_side();
-    hero* thisHero = this_army->get_owner();
+    hero* this_hero = this_army->get_owner();
     const town* ourTown = NULL;
-    hero* enemyHero = gpCombatManager->Heroes[1 - side];
+    hero* enemy_hero = gpCombatManager->Heroes[1 - side];
     armyGroup* group = gpCombatManager->ArmyGroups[side];
     armyGroup* enemies = gpCombatManager->ArmyGroups[1 - side];
     unsigned char groupAlignments = gpCombatManager->m_hasAngelicAlliance[side];
@@ -188,15 +188,15 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // DC lines 98/107 append the returned strings, and retail retains the
     // append calls. Complete reloads ArmyType for each added creature arg.
     morale_help += group->get_morale_description(
-        ArmyType, getMorale(), thisHero, ourTown,
-        enemyHero, enemies, gpCombatManager->m_magicTerrain,
+        ArmyType, getMorale(), this_hero, ourTown,
+        enemy_hero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
     create_luck_widget(this_army->GetLuck(false));
     int currentLuck = getLuck();
     luck_help += group->get_luck_description(
-        ArmyType, currentLuck, thisHero, ourTown,
-        enemyHero, enemies, gpCombatManager->m_magicTerrain);
+        ArmyType, currentLuck, this_hero, ourTown,
+        enemy_hero, enemies, gpCombatManager->m_magicTerrain);
 
     create_spell_influence_widgets(this_army);
     if (show_ok)
@@ -264,20 +264,20 @@ DC_ADDRESS(0x190e78, 0x614)
 MAC_ADDRESS(0x1ffd98, 0x4f8)  // vtable-store + builder call set + describer pair
 DC_LOC(140, 120)
 TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
-                                 const hero* thisHero, const town* thisTown,
+                                 const hero* this_hero, const town* this_town,
                                  int x0, int y0, int upgrade,
-                                 bool showDismiss,
-                                 bool showOk,
+                                 bool show_dismiss,
+                                 bool show_ok,
                                  unsigned char groupAlignments)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(group->armies[iarmy]),
       ArmySize(group->numTroops[iarmy]),
-      ShowingOkButton(showOk)
+      ShowingOkButton(show_ok)
 {
-    if (!showOk) {
+    if (!show_ok) {
         upgrade = -1;
-        showDismiss = false;
+        show_dismiss = false;
     }
     Upgrade = upgrade;
 
@@ -286,7 +286,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     Widgets.reserve(NWIDGETS);
 
-    create_background_widget(thisHero);
+    create_background_widget(this_hero);
 
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
     create_name_widget(GetArmyName(ArmyType, 2));
@@ -295,35 +295,35 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     create_portrait_widget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                            group->numTroops[iarmy]);
 
-    if (thisHero)
-        thisHero->applyCreatureStatBonuses(ArmyType, &traits);
+    if (this_hero)
+        this_hero->applyCreatureStatBonuses(ArmyType, &traits);
 
     create_attack_widget(typeTraits->attackSkill, traits.attackSkill);
     create_defense_widget(typeTraits->defenseSkill, traits.defenseSkill);
     create_shots_widget(traits, traits.numShots, traits.numShots);
-    create_damage_widget(traits, thisHero);
+    create_damage_widget(traits, this_hero);
     create_hitpoints_widget(typeTraits->hitPoints, traits.hitPoints);
     create_speed_widget(typeTraits->speed, traits.speed);
 
     create_morale_widget(group->GetArmyMorale(
-        iarmy, thisHero, thisTown, -1, groupAlignments, false));
+        iarmy, this_hero, this_town, -1, groupAlignments, false));
     morale_help = group->get_morale_description(
-        ArmyType, morale, thisHero, thisTown,
+        ArmyType, morale, this_hero, this_town,
         NULL, NULL, -1, groupAlignments);
 
-    create_luck_widget(group->GetArmyLuck(iarmy, thisHero, thisTown, -1, true));
+    create_luck_widget(group->GetArmyLuck(iarmy, this_hero, this_town, -1, true));
     luck_help = group->get_luck_description(
-        ArmyType, luck, thisHero, thisTown,
+        ArmyType, luck, this_hero, this_town,
         NULL, NULL, -1);
 
-    if (showOk)
+    if (show_ok)
         create_ok_widget();
 
     if (upgrade != -1) {
         create_upgrade_widget();
         ShowingUpgradeButton = true;
     }
-    if (showDismiss) {
+    if (show_dismiss) {
         create_dismiss_widget();
         ShowingDismissButton = true;
     } else if (upgrade == -1 && traits.special_ability) {
@@ -512,14 +512,14 @@ int TViewArmyWindow::WindowHandler(message& msg)
 {
     DATA(0x0068c660) static int lastIMHoverID = -1;
 
-    bool exitFlag;
+    bool bExitFlag;
     PollSound();
 
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    exitFlag = false;
+    bExitFlag = false;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -590,17 +590,17 @@ int TViewArmyWindow::WindowHandler(message& msg)
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, upgrade_cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    exitFlag = true;
+                    bExitFlag = true;
                 break;
             }
             case DISMISS_ID:
                 NormalDialog(GameText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    exitFlag = true;
+                    bExitFlag = true;
                 break;
             case ACCEPT_ID:
-                exitFlag = true;
+                bExitFlag = true;
                 break;
             }
         }
@@ -655,7 +655,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
         }
     }
 
-    if (exitFlag) {
+    if (bExitFlag) {
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;

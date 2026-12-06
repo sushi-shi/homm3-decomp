@@ -47,7 +47,7 @@ VA(0x005e1600, 0x14)
 DC_ADDRESS(0x181a34, 0x1a)
 MAC_ADDRESS(0x1e3560, 0x30)
 DC_LOC(74, 4)
-static void TradeResourceSlider(int state, heroWindow* parentWindow)
+static void TradeResourceSlider(int state, heroWindow* parent_window)
 {
     g_tradeUnits = state;
     g_tradeWindow->Update(true);
@@ -57,7 +57,7 @@ VA(0x005e3670, 0x14)
 DC_ADDRESS(0x181a50, 0x1a)
 MAC_ADDRESS(0x1e3590, 0x30)
 DC_LOC(80, 4)
-static void GiveResourceSlider(int state, heroWindow* parentWindow)
+static void GiveResourceSlider(int state, heroWindow* parent_window)
 {
     g_tradeUnits = state;
     g_giveWindow->Update(true);
@@ -67,7 +67,7 @@ VA(0x005e9c60, 0x14)
 DC_ADDRESS(0x181a6c, 0x1a)
 MAC_ADDRESS(0x1e35c0, 0x30)
 DC_LOC(86, 4)
-static void SellCreatureSlider(int state, heroWindow* parentWindow)
+static void SellCreatureSlider(int state, heroWindow* parent_window)
 {
     g_tradeUnits = state;
     g_sellCreatureWindow->Update(true);
@@ -1852,22 +1852,22 @@ void TTradeResourceWindow::Update(bool bUpdate)
 
     if (g_leftSelection != -1 && g_rightSelection != -1 &&
         g_leftSelection != g_rightSelection) {
-        int leftQty, rightQty;
+        int iLeftQty, rightQty;
         const char* wordLeft;
         const char* wordRight;
         if (g_leftDenominated) {
-            leftQty = g_tradeRatio;
+            iLeftQty = g_tradeRatio;
             rightQty = 1;
         } else {
             rightQty = g_tradeRatio;
-            leftQty = 1;
+            iLeftQty = 1;
         }
         wordRight = rightQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
                                 : (*GameText)[GENERAL_TEXT_UNIT];
-        wordLeft = leftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
+        wordLeft = iLeftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
                               : (*GameText)[GENERAL_TEXT_UNIT];
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_RESOURCE_OFFER_FORMAT],
-                leftQty, wordLeft, gResourceNames[g_rightSelection],
+                iLeftQty, wordLeft, gResourceNames[g_rightSelection],
                 rightQty, wordRight, gResourceNames[g_leftSelection]);
     } else {
         if (g_tradeAccepted)
@@ -2451,14 +2451,14 @@ void TSellArtifactWindow::Update(bool bUpdate)
     int iTempTradeRatio;
     message msg;
     int art;
-    int rightQty;
+    int iRightQty;
     msg.id = MESSAGE_WIDGET;
 
     if (g_leftSelection != -1 && g_rightSelection != -1) {
         if (g_leftDenominated)
-            rightQty = g_tradeRatio;
+            iRightQty = g_tradeRatio;
         else
-            rightQty = 1;
+            iRightQty = 1;
         if (g_leftSelection < kNumArtifactSlots) {
             art = g_marketHero->get_artifact(TArtifactSlot(g_leftSelection)).type;
         } else {
@@ -2467,8 +2467,8 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 % g_marketHero->get_number_in_backpack(true)).type;
         }
         sprintf(gText, GameText->GetText(GENERAL_TEXT_TRADE_RESOURCE_FOR_ARTIFACT_FORMAT),
-                rightQty,
-                (rightQty > 1) ? GameText->GetText(GENERAL_TEXT_UNITS)
+                iRightQty,
+                (iRightQty > 1) ? GameText->GetText(GENERAL_TEXT_UNITS)
                                 : GameText->GetText(GENERAL_TEXT_UNIT),
                 gResourceNames[g_rightSelection], akArtifactTraits[art].m_name);
     } else if (g_tradeAccepted) {
@@ -2618,23 +2618,23 @@ void TSellCreatureWindow::Update(bool bUpdate)
     int bTempLeftDenominated;
     int iTempTradeRatio;
     message msg;
-    int rightQty;
-    int leftQty;
+    int iRightQty;
+    int iLeftQty;
     msg.id = MESSAGE_WIDGET;
 
     if (g_leftSelection != -1 && g_rightSelection != -1) {
         if (g_leftDenominated) {
-            leftQty = g_tradeRatio;
-            rightQty = 1;
+            iLeftQty = g_tradeRatio;
+            iRightQty = 1;
         } else {
-            leftQty = 1;
-            rightQty = g_tradeRatio;
+            iLeftQty = 1;
+            iRightQty = g_tradeRatio;
         }
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_CREATURE_FOR_RESOURCE_FORMAT], leftQty,
-                leftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_CREATURE_FOR_RESOURCE_FORMAT], iLeftQty,
+                iLeftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
                              : (*GameText)[GENERAL_TEXT_UNIT],
-                gResourceNames[g_rightSelection], rightQty,
-                rightQty > 1
+                gResourceNames[g_rightSelection], iRightQty,
+                iRightQty > 1
                     ? akCreatureTypeTraits[
                           g_marketHero->heroArmy.armies[g_leftSelection]]
                           .m_plural_name

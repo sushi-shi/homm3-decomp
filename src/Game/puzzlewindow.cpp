@@ -310,7 +310,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile()
     diggable = 1;
 }
 
-static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17]);
+static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19][17]);
 
 VA(0x0052c770, 0x140)
 DC_ADDRESS(0x115538, 0x184)
@@ -482,11 +482,11 @@ type_point AI_attempt_puzzle_guess(long player)
         bool visible[17 * 19];
         if (mark_AI_puzzle(player, visible)) {
             type_point origin = gpGame->get_puzzle_origin();
-            type_AI_puzzle_tile puzzleMap[19][17];
+            type_AI_puzzle_tile puzzle_map[19][17];
 
-            create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzleMap);
+            create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
 
-            type_point guess = match_puzzle(player, puzzleMap);
+            type_point guess = match_puzzle(player, puzzle_map);
             if (guess.x < 0)
                 return guess;
 
@@ -508,8 +508,8 @@ type_point AI_attempt_puzzle_guess(long player)
                     index.x = current.x - guess.x + 9;
                     index.y = current.y - guess.y + 8;
 
-                    if (puzzleMap[index.x][index.y].terrain >= 0) {
-                        if (puzzleMap[index.x][index.y].has_grail)
+                    if (puzzle_map[index.x][index.y].terrain >= 0) {
+                        if (puzzle_map[index.x][index.y].has_grail)
                             return current;
                     } else {
                         int distance = abs(guess.y - current.y)
@@ -598,7 +598,7 @@ VA(0x0052cf10, 0x5B4)
 DC_ADDRESS(0x115be8, 0x37c)
 MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d
 DC_LOC(520, 87)
-static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17])
+static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
     type_AI_puzzle_tile first;
     bool found = false;
@@ -613,9 +613,9 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19]
 
     for (long x = 0; x < 19; ++x) {
         for (long y = 0; y < 17; ++y) {
-            if (puzzleMap[x][y].visible) {
+            if (puzzle_map[x][y].visible) {
                 if (!found) {
-                    first = puzzleMap[x][y];
+                    first = puzzle_map[x][y];
                     firstX = x;
                     firstY = y;
                     found = true;
@@ -655,7 +655,7 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19]
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
                 int count =
-                    check_match(player, firstX, firstY, point, puzzleMap);
+                    check_match(player, firstX, firstY, point, puzzle_map);
                 if (count != 0 && count >= best && count * 2 >= best) {
                     ++ties;
                     if (count > best) {

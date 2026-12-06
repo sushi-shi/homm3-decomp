@@ -1336,25 +1336,25 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     TArtifactSlot slot =
         static_cast<TArtifactSlot>(id) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     hero* ourHero = m_heroes[side];
-    type_artifact oldArtifact = ourHero->get_artifact(TArtifactSlot(slot));
+    type_artifact old_artifact = ourHero->get_artifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type == eArtifactNone)
+        if (old_artifact.type == eArtifactNone)
             return;
 
         if (right_click) {
-            if (oldArtifact.type == eArtifactSpellbook) {
+            if (old_artifact.type == eArtifactSpellbook) {
                 NormalDialog(
                     (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                     NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
                 if (gpGame->m_gameVersion >= GAME_VERSION_SOD) {
                     int targetCombo =
-                        akArtifactTraits[oldArtifact.type].m_targetCombo;
-                    if (akArtifactTraits[oldArtifact.type].m_comboType
+                        akArtifactTraits[old_artifact.type].m_targetCombo;
+                    if (akArtifactTraits[old_artifact.type].m_comboType
                         != -1) {
                         if (ourHero->showDisassembleArtifactDialog(
-                                oldArtifact.type)
+                                old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->disassembleCombinationArtifact(slot);
                             this->Update();
@@ -1366,7 +1366,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                     if (targetCombo != -1
                         && ourHero->hasCombinationArtifactComponents(targetCombo)) {
                         if (ourHero->showAssembleArtifactDialog(
-                                oldArtifact.type)
+                                old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->assembleCombinationArtifact(targetCombo, slot);
                             this->Update();
@@ -1375,11 +1375,11 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                         return;
                     }
 
-                    ourHero->ViewArtifact(oldArtifact, right_click);
+                    ourHero->ViewArtifact(old_artifact, right_click);
                     return;
                 }
 
-                ourHero->ViewArtifact(oldArtifact, right_click);
+                ourHero->ViewArtifact(old_artifact, right_click);
             }
             return;
         }
@@ -1393,7 +1393,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         }
 
         if (CanModHero(side)) {
-            holding_artifact = oldArtifact;
+            holding_artifact = old_artifact;
             ourHero->remove_artifact(slot);
             this->Update();
             gpMouseManager->SetPointer(
@@ -1411,7 +1411,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         return;
 
     if (gbInCampaign
-        && oldArtifact.type == eArtifactArmageddonsBlade
+        && old_artifact.type == eArtifactArmageddonsBlade
         && gpGame->sCampaign.isCurrentScenario(CAMPAIGN_AB,
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->id != eHeroGelu) {
@@ -1421,7 +1421,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         return;
     }
 
-    if (oldArtifact.type == eArtifactNone) {
+    if (old_artifact.type == eArtifactNone) {
         ourHero->equip_artifact(holding_artifact, slot);
         if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
@@ -1434,7 +1434,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         ourHero->equip_artifact(holding_artifact, slot);
         if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
-        holding_artifact = oldArtifact;
+        holding_artifact = old_artifact;
         this->Update();
         gpMouseManager->SetPointer(
             holding_artifact.type,
@@ -1449,17 +1449,17 @@ MAC_ADDRESS(0x1a75f4, 0x1a8)  // roster bracket + body/callees
 DC_LOC(1168, 38)
 void swapManager::handle_backpack_click(long side, long id, bool right_click)
 {
-    hero* ourHero = m_heroes[side];
-    type_artifact oldArtifact = ourHero->get_backpack(id);
+    hero* our_hero = m_heroes[side];
+    type_artifact old_artifact = our_hero->get_backpack(id);
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type != eArtifactNone && CanModHero(side)) {
+        if (old_artifact.type != eArtifactNone && CanModHero(side)) {
             if (right_click) {
-                ourHero->ViewArtifact(oldArtifact, right_click);
+                our_hero->ViewArtifact(old_artifact, right_click);
                 return;
             }
-            holding_artifact = oldArtifact;
-            ourHero->remove_backpack_artifact(id);
+            holding_artifact = old_artifact;
+            our_hero->remove_backpack_artifact(id);
             UpdateBackpack(side);
             update_all_slots();
             gpMouseManager->SetPointer(
@@ -1467,9 +1467,9 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
                 mouseManager::ARTIFACT_SET);
         }
     } else if (!right_click) {
-        if (!ourHero->add_to_backpack(holding_artifact, id)) {
+        if (!our_hero->add_to_backpack(holding_artifact, id)) {
             NormalDialog(
-                ourHero
+                our_hero
                     ->get_backpack_error(
                         holding_artifact.type)
                     .c_str(),

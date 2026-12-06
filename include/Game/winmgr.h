@@ -63,9 +63,9 @@ public:
     void RemoveWindow(heroWindow* killWindow);
     int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
     int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                 int fadeIn);
+                 int bFadeIn);
     int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                     TDialogHandler dialogDrawFunction, int fadeIn);
+                     TDialogHandler dialogDrawFunction, int bFadeIn);
     void DoQuickView(heroWindow* window);
     // +0x38: NormalDialog's result slot (AppWndProc's WM_CLOSE tests
     // it against 0x7805, the confirm-OK command).
