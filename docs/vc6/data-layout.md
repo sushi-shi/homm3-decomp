@@ -132,6 +132,28 @@ holds 1/1,024 of all names. It proves a spelling only together with a
 candidate from native evidence (Dreamcast, Loki, Mac); an invented name
 that merely lands in the right bucket is not a recovery.
 
+Observed while fixing the game's objects against retail (2026-12-06):
+
+- Dreamcast's SH compiler shares the front end: a module's `.bss` symbols
+  in Dreamcast address order follow the same walk under Dreamcast's names
+  (text.obj, kbwin.obj, smackmgr.obj, resourcemanager.obj ...), and its
+  `.data` keeps the explicit zeros in definition order. Dreamcast's `.bss`
+  order is therefore evidence of declaration order within a bucket, of
+  namespace membership (smackmgr's statics inside `SmackManager`), and of
+  identity: a Dreamcast global whose name falls where retail keeps an
+  unreferenced cell is that cell (kbwin's `iTempX`/`iTempY`, advmgr's
+  `iThisMaxY`, inputmgr's `iLastBWOnScreenCheck`).
+- A function-local static array with a dynamic initializer list
+  (spellbookwindow's `level_strings`) is emitted with the explicit zeros,
+  in definition order; only its guard is walked.
+- Guards and dynamic initializers draw `$S<n>`/`$E<n>` from one counter
+  per object: every namespace-scope object with a dynamic initializer takes
+  three numbers (`$E`, `$E`, `$S`), and whatever the includes declare first
+  shifts the count. A guard's walk key moves with that count, so where
+  retail places a guard outside its key's interval (CampaignEditorText's two
+  `SText::initialize` guards, philai's `CheckDoMain` guard) retail's count
+  differed, and no name fixes it.
+
 ## Packing
 
 Objects are packed without gaps beyond the alignment of the object that
