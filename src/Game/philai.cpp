@@ -2385,18 +2385,18 @@ long type_spellvalue::get_damage_spell_value(SpellID spell, TSkillMastery master
         damage = akSpellTraits[eSpellTitansLightningBolt].m_mastery_bonus[0];
     damage = const_cast<hero*>(our_hero)->modify_spell_damage(spell, damage, NULL);
 
-    double ratio = static_cast<double>(damage * 10);
-    ratio /= static_cast<double>(combat_value);
+    double damage_ratio = static_cast<double>(damage * 10);
+    damage_ratio /= static_cast<double>(combat_value);
     if (times_castable >= 14)
         times_castable = 13;
 
     long row = 0;
-    while (row < 13 && ratio < g_spellValueCurve[row].m_threshold)
+    while (row < 13 && damage_ratio < g_spellValueCurve[row].m_threshold)
         row++;
 
-    double byRatio = ratio * g_spellValueCurve[row].m_slope
+    double byRatio = damage_ratio * g_spellValueCurve[row].m_slope
         + g_spellValueCurve[row].m_intercept;
-    double byCount = ratio * g_spellValueCurve[times_castable].m_castCurve;
+    double byCount = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
     if (byRatio > byCount)
         return static_cast<long>(static_cast<double>(combat_value) * byCount);
     return static_cast<long>(static_cast<double>(combat_value) * byRatio);

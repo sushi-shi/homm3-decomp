@@ -1879,14 +1879,14 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
 
-    int i;
-    for (i = 0; i < NUM_RESOURCES; ++i) {
-        int_buffer = thisBox->ResQty[i];
+    int x;
+    for (x = 0; x < NUM_RESOURCES; ++x) {
+        int_buffer = thisBox->ResQty[x];
         if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
             return -1;
     }
-    for (i = 0; i < kNumPrimarySkills; ++i) {
-        char_buffer = thisBox->PrimarySkillBonus[i];
+    for (x = 0; x < kNumPrimarySkills; ++x) {
+        char_buffer = thisBox->PrimarySkillBonus[x];
         if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
@@ -1894,11 +1894,11 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     char_buffer = thisBox->SecondarySkills.size();
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
-    for (i = 0; i < thisBox->SecondarySkills.size(); ++i) {
-        char_buffer = thisBox->SecondarySkills[i].type;
+    for (x = 0; x < thisBox->SecondarySkills.size(); ++x) {
+        char_buffer = thisBox->SecondarySkills[x].type;
         if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
-        char_buffer = thisBox->SecondarySkills[i].level;
+        char_buffer = thisBox->SecondarySkills[x].level;
         if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
@@ -1906,8 +1906,8 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     char_buffer = thisBox->Artifacts.size();
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
-    for (i = 0; i < thisBox->Artifacts.size(); ++i) {
-        char_buffer = thisBox->Artifacts[i];
+    for (x = 0; x < thisBox->Artifacts.size(); ++x) {
+        char_buffer = thisBox->Artifacts[x];
         if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
@@ -1915,8 +1915,8 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     char_buffer = thisBox->Spells.size();
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
-    for (i = 0; i < thisBox->Spells.size(); ++i) {
-        char_buffer = thisBox->Spells[i];
+    for (x = 0; x < thisBox->Spells.size(); ++x) {
+        char_buffer = thisBox->Spells[x];
         if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
             return -1;
     }
@@ -1925,10 +1925,10 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     char_buffer = numArmies;
     if (static_cast<unsigned>(outfile->write(&char_buffer, 1)) < 1)
         return -1;
-    for (i = 0; i < numArmies; ++i) {
-        short short_buffer = static_cast<short>(thisBox->Creatures.armies[i]);
+    for (x = 0; x < numArmies; ++x) {
+        short short_buffer = static_cast<short>(thisBox->Creatures.armies[x]);
         outfile->write(&short_buffer, sizeof(short_buffer));
-        short count = thisBox->Creatures.numTroops[i];
+        short count = thisBox->Creatures.numTroops[x];
         if (static_cast<unsigned>(outfile->write(&count, 2)) < 2)
             return -1;
     }
@@ -2100,7 +2100,7 @@ DC_LOC(2073, 48)
 int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
                               int mapVersion)
 {
-    int boxIndex = BlackBoxList.size();
+    int ListSize = BlackBoxList.size();
 
     eventObject->extraInfo = 0;
 
@@ -2124,9 +2124,9 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
     eventObject->extraInfo = (eventObject->extraInfo & 0xfff7ffff)
         | ((value & 1) << 19);
 
-    if (boxIndex < 400) {
+    if (ListSize < 400) {
         BlackBoxList.push_back(thisBox);
-        eventObject->extraInfo ^= (eventObject->extraInfo ^ boxIndex) & 0x3ff;
+        eventObject->extraInfo ^= (eventObject->extraInfo ^ ListSize) & 0x3ff;
     }
 
     char padding[4];
@@ -2381,14 +2381,14 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
             ++count;
     }
 
-    int selected = Random(1, count);
+    int choice = Random(1, count);
     int found = 0;
     type = 0;
     availableTypes = mineTypes & 0xff;
     for (; type < 8; ++type) {
         if (availableTypes & (1 << type)) {
             ++found;
-            if (found == selected)
+            if (found == choice)
                 break;
         }
     }
@@ -2459,7 +2459,7 @@ MAC_ADDRESS(0x123b10, 0x3dc)  // order-map: calls Random 0x50b230 + readString 0
 DC_LOC(2579, 114)
 int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 {
-    int customIndex = CustomMonsterList.size();
+    int ListSize = CustomMonsterList.size();
 
     monsterObject->extraInfo = 0;
 
@@ -2517,12 +2517,12 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         MonsterData monster;
         NewSMapHeader::readString(infile, monster.Message);
 
-        for (int i = 0; i < NUM_RESOURCES; ++i) {
-            int quantityRead;
-            if (readLittleEndianValue(infile, quantityRead)
-                < sizeof(quantityRead))
+        for (int x = 0; x < NUM_RESOURCES; ++x) {
+            int int_buffer;
+            if (readLittleEndianValue(infile, int_buffer)
+                < sizeof(int_buffer))
                 return -1;
-            monster.ResQty[i] = quantityRead;
+            monster.ResQty[x] = int_buffer;
         }
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2535,10 +2535,10 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
             monster.Artifact = H3_ENUM_DECODE(TArtifact, wide);
         }
 
-        if (customIndex < 4000) {
+        if (ListSize < 4000) {
             CustomMonsterList.push_back(monster);
             monsterObject->monster_info.custom = 1;
-            monsterObject->monster_info.index = customIndex;
+            monsterObject->monster_info.index = ListSize;
         }
     }
 
@@ -2616,9 +2616,9 @@ int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster
 {
     game::saveString(outfile, thisMonster->Message);
 
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
-        int value = thisMonster->ResQty[i];
-        if (static_cast<unsigned>(outfile->write(&value, 4)) < 4)
+    for (int x = 0; x < NUM_RESOURCES; ++x) {
+        int int_buffer = thisMonster->ResQty[x];
+        if (static_cast<unsigned>(outfile->write(&int_buffer, 4)) < 4)
             return -1;
     }
 
@@ -3134,14 +3134,14 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     if (infile->read(pad, sizeof(pad)) < sizeof(pad))
         return -1;
 
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        tempGarrison.garrisonArmy.armies[slot] =
+    for (int x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
+        tempGarrison.garrisonArmy.armies[x] =
             readMapCreatureId(infile, mapVersion);
 
         short count;
         if (readValue(infile, count) < sizeof(count))
             return -1;
-        tempGarrison.garrisonArmy.numTroops[slot] = count;
+        tempGarrison.garrisonArmy.numTroops[x] = count;
     }
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -3150,11 +3150,11 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         tempGarrison.m_removableTroops = readValue<unsigned char>(infile) != 0;
     }
 
-    int triggerX;
-    int triggerY;
-    garrisonObject->FindTrigger(triggerX, triggerY);
-    tempGarrison.mapX = static_cast<unsigned char>(triggerX);
-    tempGarrison.mapY = static_cast<unsigned char>(triggerY);
+    int tx;
+    int ty;
+    garrisonObject->FindTrigger(tx, ty);
+    tempGarrison.mapX = static_cast<unsigned char>(tx);
+    tempGarrison.mapY = static_cast<unsigned char>(ty);
     tempGarrison.mapZ = garrisonObject->z;
 
     gpGame->garrisonPool.push_back(tempGarrison);
@@ -3646,16 +3646,16 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
                                CObjectType& tempObjectType)
 {
     char imageName[100] = { 0 };
-    int value;
+    int int_buffer;
     int count;
     char char_buffer;
     unsigned char packed[6];
-    int i;
+    int x;
 
-    count = readLittleEndianValue(infile, value);
-    if (count < sizeof(value))
+    count = readLittleEndianValue(infile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
-    infile->read(imageName, value);
+    infile->read(imageName, int_buffer);
     tempObjectType.ImageName = imageName;
 
     strrev(imageName);
@@ -3683,31 +3683,31 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     tempObjectType.Height = char_buffer;
 
     ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.PlacementMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType.PlacementMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     count = infile->read(packed, sizeof(packed));
     if (count < sizeof(packed))
         return -1;
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.PassableMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType.PassableMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.ShadowMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType.ShadowMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     count = infile->read(packed, sizeof(packed));
     if (count < sizeof(packed))
         return -1;
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.TriggerMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType.TriggerMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     char dummy[2];
@@ -3718,10 +3718,10 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(dummy))
         return -1;
 
-    count = readLittleEndianValue(infile, value);
-    if (count < sizeof(value))
+    count = readLittleEndianValue(infile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
-    tempObjectType.Type = static_cast<TAdventureObjectType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    tempObjectType.Type = static_cast<TAdventureObjectType>(int_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     if (error) {
         sprintf(gText,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
@@ -3734,10 +3734,10 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     tempObjectType.Type = static_cast<TAdventureObjectType>(/* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         akAdvObjectTypeTraits[tempObjectType.Type].m_nameRow);
 
-    count = readLittleEndianValue(infile, value);
-    if (count < sizeof(value))
+    count = readLittleEndianValue(infile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
-    tempObjectType.Extra = value;
+    tempObjectType.Extra = int_buffer;
 
     count = readValue(infile, char_buffer);
     if (count < sizeof(char_buffer))
@@ -3814,8 +3814,8 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     if (static_cast<unsigned>(writeScalar(outfile, typeValue)) < 2)
         return -1;
 
-    int extra = tempObjectType->Extra;
-    if (static_cast<unsigned>(writeScalar(outfile, extra)) < 4)
+    int int_buffer = tempObjectType->Extra;
+    if (static_cast<unsigned>(writeScalar(outfile, int_buffer)) < 4)
         return -1;
 
     char_buffer = tempObjectType->IsUnderlay;
@@ -3842,34 +3842,34 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     tempObjectType->Height = char_buffer;
 
     unsigned char packed[6];
-    int i;
+    int x;
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->PlacementMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType->PlacementMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->PassableMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType->PassableMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->ShadowMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType->ShadowMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
-    for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->TriggerMask[i] =
-            (packed[i / 8] & (1 << (i % 8))) != 0;
+    for (x = 0; x < sizeof(packed) * 8; ++x) {
+        tempObjectType->TriggerMask[x] =
+            (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
     unsigned short ushort_buffer;
@@ -3877,10 +3877,10 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
         return -1;
     tempObjectType->Type = TAdventureObjectType(ushort_buffer);
 
-    int extra;
-    if (readValue(infile, extra) < sizeof(extra))
+    int int_buffer;
+    if (readValue(infile, int_buffer) < sizeof(int_buffer))
         return -1;
-    tempObjectType->Extra = extra;
+    tempObjectType->Extra = int_buffer;
 
     if (readValue(infile, char_buffer) < sizeof(char_buffer))
         return -1;
@@ -4163,28 +4163,28 @@ DC_LOC(4018, 32)
 void NewfullMap::GenerateHeightMap(const CObject* object,
                                    signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
-    int typeIndex = object->TypeID;
+    int type = object->TypeID;
 
     memset(heightMap, 0, OBJECT_MASK_CELLS);
 
-    if (ObjectTypes[typeIndex].IsUnderlay)
+    if (ObjectTypes[type].IsUnderlay)
         return;
 
-    for (int col = 0; col < ObjectTypes[typeIndex].Width; ++col) {
-        int depth = 1;
-        for (int row = 0; row < ObjectTypes[typeIndex].Height; ++row) {
-            if (row > 0) {
-                if (!ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col, row)]
-                    && ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col, row - 1)])
-                    depth = 1;
+    for (int Horiz = 0; Horiz < ObjectTypes[type].Width; ++Horiz) {
+        int height = 1;
+        for (int Vert = 0; Vert < ObjectTypes[type].Height; ++Vert) {
+            if (Vert > 0) {
+                if (!ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz, Vert)]
+                    && ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz, Vert - 1)])
+                    height = 1;
             }
-            if (col > 0) {
-                if (ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col, row)]
-                    && !ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col - 1, row)])
-                    depth = heightMap[col - 1][row];
+            if (Horiz > 0) {
+                if (ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz, Vert)]
+                    && !ObjectTypes[type].PassableMask[CObjectType::_getBitPos(Horiz - 1, Vert)])
+                    height = heightMap[Horiz - 1][Vert];
             }
-            heightMap[col][row] = static_cast<signed char>(depth);
-            ++depth;
+            heightMap[Horiz][Vert] = static_cast<signed char>(height);
+            ++height;
         }
     }
 }

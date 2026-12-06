@@ -641,8 +641,8 @@ void TMultiPlayerWindow::Update()
     char nameBuf[256];
     char countBuf[100];
 
-    int wx = x;
-    int wy = y;
+    int gx = x;
+    int gy = y;
     int numPlayers;
     CHeroSessions::eSessionStatus status;
     unsigned long count = pSessions->GetCount();
@@ -673,25 +673,25 @@ void TMultiPlayerWindow::Update()
                 }
 
                 // DC line 1125 computes the row coordinate.
-                int rowY = wy + 0x70 + row * 0x19;
+                int rowY = gy + 0x70 + row * 0x19;
                 GameState->Draw(0, status, 0, 0,
                                 g_multiPlayerWindow->GameState->GetWidth(),
                                 g_multiPlayerWindow->GameState->GetHeight(),
-                                gpWindowManager->screenBitmap, wx + 0x12,
+                                gpWindowManager->screenBitmap, gx + 0x12,
                                 rowY, false, true);
                 int fontColor = isSelected ? font::WHITE_HIGHLIGHT
                                            : font::PRIMARY;
                 smallFont->DrawBoundedString(
-                    nameBuf, gpWindowManager->screenBitmap, wx + 0x2b, rowY,
+                    nameBuf, gpWindowManager->screenBitmap, gx + 0x2b, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 smallFont->DrawBoundedString(
-                    userBuf, gpWindowManager->screenBitmap, wx + 0xad, rowY,
+                    userBuf, gpWindowManager->screenBitmap, gx + 0xad, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 sprintf(countBuf, "%d", numPlayers);
                 smallFont->DrawBoundedString(
-                    countBuf, gpWindowManager->screenBitmap, wx + 0x130,
+                    countBuf, gpWindowManager->screenBitmap, gx + 0x130,
                     rowY, 0x1e, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }

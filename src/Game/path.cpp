@@ -47,14 +47,14 @@ MAC_ADDRESS(0x13cee8, 0xa8)
 DC_LOC(97, 16)
 unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
-    int testCellIndex;
+    int wDummy;
     unsigned char twoHex = static_cast<unsigned char>(Is(creatureDoubleWide));
     unsigned bit = 1;
     unsigned retMask = twoHex ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int dirs = twoHex ? 8 : 6;
     for (int i = 0; i < dirs; i++) {
-        if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &testCellIndex))
+        if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &wDummy))
             retMask |= bit;
         bit <<= 1;
     }

@@ -106,13 +106,13 @@ TPalette16::TPalette16(const TPalette24& p24)
     : resource(NULL, RType_null)
 {
     unsigned short* dst = Palette;
-    const unsigned int redScale = (red_mask + red_mask) & ~red_mask;
-    const unsigned int greenScale = (green_mask + green_mask) & ~green_mask;
+    const unsigned int rm1 = (red_mask + red_mask) & ~red_mask;
+    const unsigned int gm1 = (green_mask + green_mask) & ~green_mask;
     const unsigned int blueScale = (blue_mask + blue_mask) & ~blue_mask;
     const unsigned char* src = p24.Palette;
     for (int index = 0; index < 256; ++index) {
-        unsigned int red = ((src[3 * index] * redScale) >> 8) & red_mask;
-        unsigned int green = ((src[3 * index + 1] * greenScale) >> 8) & green_mask;
+        unsigned int red = ((src[3 * index] * rm1) >> 8) & red_mask;
+        unsigned int green = ((src[3 * index + 1] * gm1) >> 8) & green_mask;
         unsigned int blue = ((src[3 * index + 2] * blueScale) >> 8) & blue_mask;
         *dst = static_cast<unsigned short>(red | green | blue);
         ++dst;
