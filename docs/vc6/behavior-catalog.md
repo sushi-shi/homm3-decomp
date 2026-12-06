@@ -1806,6 +1806,23 @@ intrinsics (`sqrt` → CRT call) — see 0.4.
   `call strcmp`. Compiled under the full game profile including /Op,
   corroborating that /Op leaves string intrinsics on)
 
+### D15c. Two source shapes read off one instruction (2026-12-06)
+Found with stand-alone VC6 compiles of a few lines (`/O1 /Ob2`), then
+confirmed in the unit:
+- **A 16-bit AND means the value was masked in place.** `*p &= 0xfbdf;`
+  followed by an expression reading `*p` back loads `mov dx,[eax]; and
+  dx,si` and drops the dead store; a separately masked `unsigned short`
+  local (`= *p & m`, `&=`, a ushort cast or mask) ANDs `edx,esi`, because
+  the assignment conversion does not narrow the AND. tintRect 99.88 -> 100.
+- **A materialised address after a call means the reference was bound
+  after it.** An inline helper taking `int&` binds its argument at the
+  call, before any call inside the helper, and VC6 folds `&member` into
+  `[esi+off]`. Bound after the call (the version test in the caller, the
+  remap helper inside it) the address is formed in EAX after the value
+  load (`mov ecx,[esi+off]; lea eax,[esi+off]`) and the stores go through
+  `[eax]`. TIdentifiedHeroPropsGeneralPage::OnOK 98.19 -> 99.58.
+- status: explained (source structure)
+
 ### D25. Zero-fill LOOP against `memset` — a distinguishable idiom
 VC6 recognises a constant-count zero fill written as a counted loop and lowers
 it to the same code a `memset` of that size lowers to, but **the two set up
