@@ -392,7 +392,7 @@ include/Game/soundmgr.h	dimension	9	extern char* ambientFile[[]9];	SwitchAmbient
 include/Game/soundmgr.h	dimension	14	*[[]14];	one entry per sample handle slot (fourteen, retail layout)
 include/Game/soundmgr.h	dimension	*	extern * g_*[[]*];	a retail data table's length: its definition and the image's data layout fix it
 include/Game/soundmgr.h	dimension	4	extern SoundChannelRange SCS[[]4];*	a retail data table's length (0x684ab8)
-src/Game/tradpost.cpp	bound	10	if (g_marketCount > 10)	the market-count cap of the trade-rate formula (game rule)
+src/Game/tradpost.cpp	bound	10	if (g_numMarketplaces > 10)	the market-count cap of the trade-rate formula (game rule)
 src/Game/tradpost.cpp	bound	[56]	*5*	the five backpack slots the marketplace shows (the arrows appear past them)
 src/Game/tradpost.cpp	bound	[56]	*< 6*	the five backpack slots the marketplace shows (the arrows appear from six)
 src/Game/tradpost.cpp	bound	0x17	*slot < 0x17*	the marketplace's artifact widget slots (equipped slots and backpack row)

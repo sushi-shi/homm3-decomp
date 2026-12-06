@@ -714,40 +714,40 @@ g_secondarySkillLevelNames	no-compatible-dc-ref
 g_heroScreen	proven	?cHeroScreen@@3PAPBDA
 g_townViewActive	proven	?bEnteringTown@@3HA
 g_townGateWindow	no-compatible-dc-ref		Windows 0x6aa608 (0x5c1b17, 0x5c288a, 0x5c2986). The town-gate constructor stores this. WindowHandler and TownGateSliderCallback both consume the active window. Dreamcast 0x1efab8 has no data name (0x169126, 0x169b3c).
-g_blacksmithWindow	counterpart-unnamed		Windows 0x6aa620 pairs with unnamed DC 0x1efad0. DoBlacksmith stores the newly constructed TBlacksmithWindow here, opens it modally and deletes it.
-g_tavernHero	counterpart-unnamed		Windows 0x6aa628 pairs with unnamed DC 0x1efad8. DoTavern publishes the selected recruit here for DoMapTavern. The town versus map selector is the separate integer at 0x1efef0.
-g_thievesGuildWindow	counterpart-unnamed		Windows 0x6aa62c pairs with unnamed DC 0x1efadc. The tavern handler constructs, opens and deletes its TThievesGuildWindow through this pointer, separate from the selected hero and map-tavern flag.
+g_blacksmithBuyWindow	counterpart-unnamed		Windows 0x6aa620 pairs with unnamed DC 0x1efad0. DoBlacksmith stores the newly constructed TBlacksmithWindow here, opens it modally and deletes it.
+g_tavernRecruit	counterpart-unnamed		Windows 0x6aa628 pairs with unnamed DC 0x1efad8. DoTavern publishes the selected recruit here for DoMapTavern. The town versus map selector is the separate integer at 0x1efef0.
+g_guildDialog	counterpart-unnamed		Windows 0x6aa62c pairs with unnamed DC 0x1efadc. The tavern handler constructs, opens and deletes its TThievesGuildWindow through this pointer, separate from the selected hero and map-tavern flag.
 g_creatureWidgetMap1	no-compatible-dc-ref	
-g_bestCreatureArmies	counterpart-unnamed		Windows 0x6aa660 pairs with unnamed DC 0x1efb10. SetupThievesGuild copies the army containing the best creature into each player column. WindowHandler passes that army and its separate army slot to ViewArmy.
+g_guildBestCreatureStacks	counterpart-unnamed		Windows 0x6aa660 pairs with unnamed DC 0x1efb10. SetupThievesGuild copies the army containing the best creature into each player column. WindowHandler passes that army and its separate army slot to ViewArmy.
 g_buildingInfoText	counterpart-unnamed		Windows 0x6aa820 pairs with unnamed DC 0x1efcd0. GetBuildingInfo returns this buffer after copying the dwelling description or formatting and appending the building title and text.
-g_shipWindow	counterpart-unnamed		Windows 0x6aa9b0 pairs with unnamed DC 0x1efe60. DoShipyard stores the constructed TShipWindow here at dc 0x17481c before checking for allocation failure.
-g_bestHeroIds	counterpart-unnamed		Windows 0x6aa9b8 pairs with unnamed DC 0x1efe68. SetupThievesGuild stores each column’s best hero ID, then its handler reads the ID for HeroView.
+g_shipyardWnd	counterpart-unnamed		Windows 0x6aa9b0 pairs with unnamed DC 0x1efe60. DoShipyard stores the constructed TShipWindow here at dc 0x17481c before checking for allocation failure.
+g_guildBestHeroIndex	counterpart-unnamed		Windows 0x6aa9b8 pairs with unnamed DC 0x1efe68. SetupThievesGuild stores each column’s best hero ID, then its handler reads the ID for HeroView.
 g_outlinedTownObjectId	counterpart-unnamed		Windows 0x6aa9e8 pairs with unnamed DC 0x1efe98. SetCommandAndText and CycleOutline set the selected town object. townObject::Draw uses the same cell to decide which outline to render.
-g_tavernWindow	counterpart-unnamed		Windows 0x6aa9ec pairs with unnamed DC 0x1efe9c. The town manager clears the tavern window pointer on opening and DoTavern uses it for the modal chooser.
+g_tavernDialog	counterpart-unnamed		Windows 0x6aa9ec pairs with unnamed DC 0x1efe9c. The town manager clears the tavern window pointer on opening and DoTavern uses it for the modal chooser.
 g_blacksmithArtifacts	proven	?blacksmithArtifactType@@3QBUtype_artifact@@B
-g_mapTavern	counterpart-unnamed		Windows 0x6aaa48 pairs with unnamed DC 0x1efef0. DoMapTavern enables adventure-map hiring. DoTavern and its window use the flag independently of the hero pointer at 0x1efad8.
-g_currentTownIndex	counterpart-unnamed		Windows 0x6aaa50 pairs with unnamed DC 0x1efef8. UpdateTownLocator indexes the owner’s town list by this row. The town manager initializes it and handles locator clicks.
-g_recruitUnit	counterpart-unnamed		Windows 0x6aaa54 pairs with unnamed DC 0x1efefc. DoPortalOfSummoning and TCastleWindow::Recruit open the selected recruitUnit dialog through this pointer.
+g_tavernOnMap	counterpart-unnamed		Windows 0x6aaa48 pairs with unnamed DC 0x1efef0. DoMapTavern enables adventure-map hiring. DoTavern and its window use the flag independently of the hero pointer at 0x1efad8.
+g_activeTownSlot	counterpart-unnamed		Windows 0x6aaa50 pairs with unnamed DC 0x1efef8. UpdateTownLocator indexes the owner’s town list by this row. The town manager initializes it and handles locator clicks.
+g_buyCreatureWindow	counterpart-unnamed		Windows 0x6aaa54 pairs with unnamed DC 0x1efefc. DoPortalOfSummoning and TCastleWindow::Recruit open the selected recruitUnit dialog through this pointer.
 g_buildAllBuildings	proven	?townCheat@@3_NA
-g_backpackStart	counterpart-unnamed		Windows 0x6aaa70 pairs with unnamed DC 0x1eff08. DoMarket resets the scroll origin. Sell-artifact drawing adds it to the selected backpack slot.
-g_marketArtifacts	counterpart-unnamed		Windows 0x6aaa74 pairs with unnamed DC 0x1eff0c. DoArtifactMerchants stores the game’s inventory pointer. DoBlackMarket supplies its own inventory to the same cell.
-g_marketHero	counterpart-unnamed		Windows 0x6aaa78 pairs with unnamed DC 0x1eff10. DoArtifactMerchants stores the result of game::GetHero at dc 0x1884f8. The artifact and creature dialogs use that hero.
-g_leftDenominated	counterpart-unnamed		Windows 0x6aaa80 pairs with unnamed DC 0x1eff18. TTradeResourceWindow::SetupNewTrade passes this cell to ComputeTradeRatios as bInLeftDenominated. A completed deal updates the independent acceptance flag at 0x1eff44.
-g_giveWindow	counterpart-unnamed		Windows 0x6aaa8c pairs with unnamed DC 0x1eff24. GiveResourceSlider dispatches Update to this TGiveResourceWindow. The slider state is written to the separate 0x1eff48.
-g_leftSelection	counterpart-unnamed		Windows 0x6aaa90 pairs with unnamed DC 0x1eff28. SetupNewTrade passes this first selection as inLeftResource. Trade execution spends that resource or item.
-g_maxTradeUnits	counterpart-unnamed		Windows 0x6aaa94 pairs with unnamed DC 0x1eff2c. SetupNewTrade passes this address as iInMaxUnitsToTrade. The returned limit sets the slider range.
-g_marketCount	counterpart-unnamed		Windows 0x6aaa98 pairs with unnamed DC 0x1eff30. CountMarkets zeroes the count, counts owned towns with a marketplace and caps the efficiency index at ten. Map markets can supply a fixed count.
-g_marketWindowX	counterpart-unnamed		Windows 0x6aaa9c pairs with unnamed DC 0x1eff34. DoMarket uses this saved first constructor coordinate when constructing each modal window.
-g_marketWindowY	counterpart-unnamed		Windows 0x6aaaa0 pairs with unnamed DC 0x1eff38. DoMarket uses this saved second constructor coordinate when constructing each modal window.
-g_marketWindowId	counterpart-unnamed		Windows 0x6aaaa4 pairs with unnamed DC 0x1eff3c. DoArtifactMerchants sets selector 2 for the buy-artifact dialog at dc 0x1884fc. DoMarket dispatches the selector returned after each modal dialog.
-g_tradeAccepted	counterpart-unnamed		Windows 0x6aaaac pairs with unnamed DC 0x1eff44. DoMarket clears this flag when opening a dialog. A successful deal sets it. Update uses it to select GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE when the two selections are empty.
-g_tradeUnits	counterpart-unnamed		Windows 0x6aaab0 pairs with unnamed DC 0x1eff48. Three native slider callbacks store their state into the same cell. The deal handler multiplies this number of trade units by the ratio on the denominated side.
-g_tradeWindow	counterpart-unnamed		Windows 0x6aaab4 pairs with unnamed DC 0x1eff4c. TradeResourceSlider dispatches Update through the TTradeResourceWindow pointer, independently of the slider-state integer.
-g_sellCreatureWindow	counterpart-unnamed		Windows 0x6aaabc pairs with unnamed DC 0x1eff54. SellCreatureSlider refreshes this TSellCreatureWindow after storing its slider state at 0x1eff48.
-g_tradeRatio	counterpart-unnamed		Windows 0x6aaac0 pairs with unnamed DC 0x1eff58. SetupNewTrade passes this cell as iInTradeRatio. The caller multiplies its selected number of units by that ratio.
+g_tradeBackpackScroll	counterpart-unnamed		Windows 0x6aaa70 pairs with unnamed DC 0x1eff08. DoMarket resets the scroll origin. Sell-artifact drawing adds it to the selected backpack slot.
+g_availableGoods	counterpart-unnamed		Windows 0x6aaa74 pairs with unnamed DC 0x1eff0c. DoArtifactMerchants stores the game’s inventory pointer. DoBlackMarket supplies its own inventory to the same cell.
+g_sellingHero	counterpart-unnamed		Windows 0x6aaa78 pairs with unnamed DC 0x1eff10. DoArtifactMerchants stores the result of game::GetHero at dc 0x1884f8. The artifact and creature dialogs use that hero.
+g_offeredPerUnit	counterpart-unnamed		Windows 0x6aaa80 pairs with unnamed DC 0x1eff18. TTradeResourceWindow::SetupNewTrade passes this cell to ComputeTradeRatios as bInLeftDenominated. A completed deal updates the independent acceptance flag at 0x1eff44.
+g_giveResourcesDialog	counterpart-unnamed		Windows 0x6aaa8c pairs with unnamed DC 0x1eff24. GiveResourceSlider dispatches Update to this TGiveResourceWindow. The slider state is written to the separate 0x1eff48.
+g_offeredSelection	counterpart-unnamed		Windows 0x6aaa90 pairs with unnamed DC 0x1eff28. SetupNewTrade passes this first selection as inLeftResource. Trade execution spends that resource or item.
+g_maxDealAmount	counterpart-unnamed		Windows 0x6aaa94 pairs with unnamed DC 0x1eff2c. SetupNewTrade passes this address as iInMaxUnitsToTrade. The returned limit sets the slider range.
+g_numMarketplaces	counterpart-unnamed		Windows 0x6aaa98 pairs with unnamed DC 0x1eff30. CountMarkets zeroes the count, counts owned towns with a marketplace and caps the efficiency index at ten. Map markets can supply a fixed count.
+g_tradeWindowOriginX	counterpart-unnamed		Windows 0x6aaa9c pairs with unnamed DC 0x1eff34. DoMarket uses this saved first constructor coordinate when constructing each modal window.
+g_tradeWindowOriginY	counterpart-unnamed		Windows 0x6aaaa0 pairs with unnamed DC 0x1eff38. DoMarket uses this saved second constructor coordinate when constructing each modal window.
+g_tradeWindowClass	counterpart-unnamed		Windows 0x6aaaa4 pairs with unnamed DC 0x1eff3c. DoArtifactMerchants sets selector 2 for the buy-artifact dialog at dc 0x1884fc. DoMarket dispatches the selector returned after each modal dialog.
+g_dealCompleted	counterpart-unnamed		Windows 0x6aaaac pairs with unnamed DC 0x1eff44. DoMarket clears this flag when opening a dialog. A successful deal sets it. Update uses it to select GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE when the two selections are empty.
+g_selectedUnits	counterpart-unnamed		Windows 0x6aaab0 pairs with unnamed DC 0x1eff48. Three native slider callbacks store their state into the same cell. The deal handler multiplies this number of trade units by the ratio on the denominated side.
+g_resourceMarketDialog	counterpart-unnamed		Windows 0x6aaab4 pairs with unnamed DC 0x1eff4c. TradeResourceSlider dispatches Update through the TTradeResourceWindow pointer, independently of the slider-state integer.
+g_freelancersDialog	counterpart-unnamed		Windows 0x6aaabc pairs with unnamed DC 0x1eff54. SellCreatureSlider refreshes this TSellCreatureWindow after storing its slider state at 0x1eff48.
+g_priceRatio	counterpart-unnamed		Windows 0x6aaac0 pairs with unnamed DC 0x1eff58. SetupNewTrade passes this cell as iInTradeRatio. The caller multiplies its selected number of units by that ratio.
 g_marketSource	counterpart-unnamed		Windows 0x6aaac4 pairs with unnamed DC 0x1eff5c. DoArtifactMerchants stores the venue selector at dc 0x188502. The trading-post, black-market and freelancers-guild entry points choose different modes.
-g_sellArtWindow	counterpart-unnamed		Windows 0x6aaac8 pairs with unnamed DC 0x1eff60. DoMarket stores the TSellArtifactWindow in this pointer before running the sell-artifact case.
-g_rightSelection	counterpart-unnamed		Windows 0x6aaacc pairs with unnamed DC 0x1eff64. SetupNewTrade supplies this second selection as inRightResource. The gift dialog interprets it as the recipient.
+g_artMerchantDialog	counterpart-unnamed		Windows 0x6aaac8 pairs with unnamed DC 0x1eff60. DoMarket stores the TSellArtifactWindow in this pointer before running the sell-artifact case.
+g_wantedSelection	counterpart-unnamed		Windows 0x6aaacc pairs with unnamed DC 0x1eff64. SetupNewTrade supplies this second selection as inRightResource. The gift dialog interprets it as the recipient.
 g_buyWindow	counterpart-unnamed		Windows 0x6aaae4 pairs with unnamed DC 0x1eff7c. DoMarket stores the TBuyArtifactWindow in this pointer before running the buy-artifact case.
 g_viewMines	proven	iVWMines	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_vwTerrains	proven	?iVWTerrains@@3_NA

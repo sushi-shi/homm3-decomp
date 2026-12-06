@@ -766,19 +766,23 @@ void SortStats(long* value, signed char* index);
 // Shared state of the tavern chooser. DoTavern selects a recruit into the
 // hero pointer; the flag distinguishes map-object hiring from town hiring.
 // Roles and storage are retail-byte-proven; names are provisional.
-DATA(0x006aa628) hero* g_tavernHero;
-DATA(0x006aaa48) int g_mapTavern;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa628) hero* g_tavernRecruit;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aaa48) int g_tavernOnMap;
 
 // Descriptive names: CycleOutline and SetCommandAndText publish the object
 // whose outline townObject::Draw renders; DoTavern owns the modal window.
 // Both cells are private to townmgr. Their original names are not recovered.
 DATA(0x006aa9e8) static int g_outlinedTownObjectId;
-DATA(0x006aa9ec) static heroWindow* g_tavernWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa9ec) static heroWindow* g_tavernDialog;
 
 // Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
 // runs directly before blacksmithArtifactType' (0x5c2e20): VC6 emits a unit's
 // dynamic initializers in definition order, so this definition precedes it.
-DATA(0x006aa660) armyGroup g_bestCreatureArmies[8];
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa660) armyGroup g_guildBestCreatureStacks[8];
 // The artifact each blacksmith's war machine occupies once bought. advmgr's
 // town-event path (0x525903) reads it too, so it is a definition rather
 // than a file-static. It is a table of RECORDS, not of int pairs:
@@ -805,29 +809,39 @@ static bool DoTavern();
 // every one inside townmgr's bracket, so this compiland owns it; only
 // the read in UpdateTownLocator is reconstructed, so the name stays
 // neutral.
-DATA(0x006aaa50) static int g_currentTownIndex;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aaa50) static int g_activeTownSlot;
 
 // The recruit dialog the fort page runs modally. All sixteen image-wide
 // references sit inside townmgr's bracket, so this compiland owns it;
 // the name follows recruit.h's own gp<Type> convention.
-DATA(0x006aaa54) static recruitUnit* g_recruitUnit;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aaa54) static recruitUnit* g_buyCreatureWindow;
 
 // The shipyard dialog. Six image-wide references, three in DoShipyard
 // 0x5d2720 and three in townManager::Main, so this compiland owns it
 // too; same naming convention.
-DATA(0x006aa9b0) static TShipWindow* g_shipWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
 
 // The blacksmith's, on the same evidence: all three image-wide
 // references to 0x6aa620 are DoBlacksmith's own new/DoModal/delete
 // trio, so this compiland owns the cell.
-DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
 
 // The thieves' guild page the tavern puts up, on the same evidence
 // again: every image-wide reference to 0x6aa62c is one of the four this
 // compiland's tavern handler makes (new / MemError / DoModal / delete),
 // so the cell is this compiland's file-static and the name follows the
 // same gp<Type> convention.
-DATA(0x006aa62c) static TThievesGuildWindow* g_thievesGuildWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa62c) static TThievesGuildWindow* g_guildDialog;
+
+// Dreamcast's townmgr.obj global (beside townManager's own multiWin
+// member); no retail code reads it, and retail keeps an unreferenced cell
+// where its name falls in the .bss walk.
+DATA(0x006aa630) heroWindow* multiWin;
 
 // The town screen's network dispatch. HandleGiftMsg (0x5c66b0) forwards
 // to the adventure handler's gift path with the same `this` - a direct,
@@ -1044,7 +1058,7 @@ townManager::townManager()
     townBank = NULL;
     townPopupBank = NULL;
     multiWin = NULL;
-    g_tavernWindow = NULL;
+    g_tavernDialog = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     panorama = NULL;
@@ -1401,7 +1415,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
     msg.extra = gpGame->GetTown(townId)->GetPortraitFrame(true);
     BroadcastMessage(msg);
 
-    if (i + topTown != g_currentTownIndex)
+    if (i + topTown != g_activeTownSlot)
         return;
 
     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -1634,7 +1648,7 @@ int townManager::Open(int newPriority)
     townBank = NULL;
     townPopupBank = NULL;
     multiWin = NULL;
-    g_tavernWindow = NULL;
+    g_tavernDialog = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     ZeroMemory(MonPix, sizeof(MonPix));
@@ -1659,7 +1673,7 @@ int townManager::Open(int newPriority)
     strcpy(townText, "");
     g_outlinedTownObjectId = -1;
 
-    g_currentTownIndex = gpGame->GetLocalPlayer()->FindTown(currTown->id);
+    g_activeTownSlot = gpGame->GetLocalPlayer()->FindTown(currTown->id);
     SetupExtraStuff();
 
     townBank = new TResourceDisplay(townWindow, false);
@@ -2759,8 +2773,10 @@ TThievesGuildWindow::~TThievesGuildWindow()
 // Eight player columns shared by the guild builder, rollover and click handler.
 // Retail folds HERO_P0/CREATURE_P0 into biased bases 0x6a9e00/0x6a98ec;
 // rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
-DATA(0x006aa9b8) int g_bestHeroIds[8];
-DATA(0x006aa634) int g_bestCreatureArmySlot[8];
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa9b8) int g_guildBestHeroIndex[8];
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa634) int g_guildBestStackIndices[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
 DATA(0x006aa820) char g_buildingInfoText[400];
 
@@ -2773,13 +2789,13 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
     case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-        strcpy(gText, gpGame->GetHero(g_bestHeroIds[codeY - HERO_P0])->name);
+        strcpy(gText, gpGame->GetHero(g_guildBestHeroIndex[codeY - HERO_P0])->name);
         break;
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
         strcpy(gText, GetArmyName(
-            g_bestCreatureArmies[codeY - CREATURE_P0].armies[
-                g_bestCreatureArmySlot[codeY - CREATURE_P0]], 2));
+            g_guildBestCreatureStacks[codeY - CREATURE_P0].armies[
+                g_guildBestStackIndices[codeY - CREATURE_P0]], 2));
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
     case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
@@ -2863,15 +2879,15 @@ int TThievesGuildWindow::WindowHandler(message& msg)
                 case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
                 case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
                     if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
-                        HeroView(g_bestHeroIds[msg.codeY - HERO_P0], 1, 0, true);
+                        HeroView(g_guildBestHeroIndex[msg.codeY - HERO_P0], 1, 0, true);
                     return MESSAGE_DISPATCH_CONSUME;
                 case CREATURE_P0: case CREATURE_P1: case CREATURE_P2:
                 case CREATURE_P3: case CREATURE_P4: case CREATURE_P5:
                 case CREATURE_P6: case CREATURE_P7:
                     if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0]) {
                         int player = msg.codeY - CREATURE_P0;
-                        gpGame->ViewArmy(g_bestCreatureArmies[player],
-                                         g_bestCreatureArmySlot[player],
+                        gpGame->ViewArmy(g_guildBestCreatureStacks[player],
+                                         g_guildBestStackIndices[player],
                                          NULL, NULL, 0x77, 0x14, false, true);
                     }
                     return MESSAGE_DISPATCH_CONSUME;
@@ -4355,11 +4371,11 @@ void DoBlacksmith(int heroID, int type)
         return;
     }
 
-    g_blacksmithWindow = new TBlacksmithWindow(heroID, type);
-    if (!g_blacksmithWindow)
+    g_blacksmithBuyWindow = new TBlacksmithWindow(heroID, type);
+    if (!g_blacksmithBuyWindow)
         MemError();
-    g_blacksmithWindow->DoModal(false);
-    delete g_blacksmithWindow;
+    g_blacksmithBuyWindow->DoModal(false);
+    delete g_blacksmithBuyWindow;
 
     if (gpCurPlayer->IsLocalHuman()
         && gpWindowManager->dialogReturn
@@ -4567,11 +4583,11 @@ MAC_ADDRESS(0x1cf5a4, 0x98)
 DC_LOC(5530, 7)
 void DoShipyard(int type)
 {
-    g_shipWindow = new TShipWindow(type);
-    if (!g_shipWindow)
+    g_shipyardWnd = new TShipWindow(type);
+    if (!g_shipyardWnd)
         MemError();
-    g_shipWindow->DoModal(false);
-    delete g_shipWindow;
+    g_shipyardWnd->DoModal(false);
+    delete g_shipyardWnd;
 }
 
 VA(0x005d27b0, 0x195)
@@ -4621,15 +4637,15 @@ void townManager::DoPortalOfSummoning()
         currTown->SetSummoningGenerator();
 
     if (currTown->summoningType != eCreatureNone) {
-        g_recruitUnit = new recruitUnit(&currTown->get_army(), true,
+        g_buyCreatureWindow = new recruitUnit(&currTown->get_army(), true,
                                         currTown->summoningType,
                                         &currTown->summoningPopulation,
                                         eCreatureNone, NULL, eCreatureNone, NULL,
                                         eCreatureNone, NULL);
-        if (!g_recruitUnit)
+        if (!g_buyCreatureWindow)
             MemError();
-        gpExec->DoDialog(g_recruitUnit);
-        delete g_recruitUnit;
+        gpExec->DoDialog(g_buyCreatureWindow);
+        delete g_buyCreatureWindow;
     } else {
         NormalDialog(cTownCommand[30],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4990,12 +5006,12 @@ int townManager::Main(message& msg)
                 if (rclick) {
                     QuickViewRecruit(currTown, code - DWELLING_0_ID);
                 } else {
-                    g_recruitUnit = new recruitUnit(
+                    g_buyCreatureWindow = new recruitUnit(
                         currTown, code - DWELLING_0_ID, 1);
-                    if (!g_recruitUnit)
+                    if (!g_buyCreatureWindow)
                         MemError();
-                    gpExec->DoDialog(g_recruitUnit);
-                    delete g_recruitUnit;
+                    gpExec->DoDialog(g_buyCreatureWindow);
+                    delete g_buyCreatureWindow;
                     RedrawTownScreen();
                 }
                 break;
@@ -5007,15 +5023,15 @@ int townManager::Main(message& msg)
                         hordeDwelling[currTown->townType]
                                           [code - HORDE_ID]);
                 } else {
-                    g_recruitUnit = new recruitUnit(
+                    g_buyCreatureWindow = new recruitUnit(
                         currTown,
                         hordeDwelling[currTown->townType]
                                           [code - HORDE_ID],
                         1);
-                    if (!g_recruitUnit)
+                    if (!g_buyCreatureWindow)
                         MemError();
-                    gpExec->DoDialog(g_recruitUnit);
-                    delete g_recruitUnit;
+                    gpExec->DoDialog(g_buyCreatureWindow);
+                    delete g_buyCreatureWindow;
                     RedrawTownScreen();
                 }
                 break;
@@ -5027,15 +5043,15 @@ int townManager::Main(message& msg)
                         hordeDwelling2[currTown->townType]
                                            [code - HORDE_2_ID]);
                 } else {
-                    g_recruitUnit = new recruitUnit(
+                    g_buyCreatureWindow = new recruitUnit(
                         currTown,
                         hordeDwelling2[currTown->townType]
                                            [code - HORDE_2_ID],
                         1);
-                    if (!g_recruitUnit)
+                    if (!g_buyCreatureWindow)
                         MemError();
-                    gpExec->DoDialog(g_recruitUnit);
-                    delete g_recruitUnit;
+                    gpExec->DoDialog(g_buyCreatureWindow);
+                    delete g_buyCreatureWindow;
                     RedrawTownScreen();
                 }
                 break;
@@ -5301,8 +5317,8 @@ building_popup:
                         townWindow
                             ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID;
-                    if (g_currentTownIndex != index) {
-                        g_currentTownIndex = index;
+                    if (g_activeTownSlot != index) {
+                        g_activeTownSlot = index;
                         int townId = thisPlayer->towns[index];
                         currTown = gpGame->GetTown(townId);
                         ChangeTown(true);
@@ -5570,24 +5586,24 @@ building_popup:
         // Mac 0x1d1950..0x1d1a68 emits keypad 8, keypad 2, then space.
         switch (msg.codeX) {
         case KEYCODE_KP_8:
-            if (g_currentTownIndex > 0) {
+            if (g_activeTownSlot > 0) {
                 TTownScreenWindow* win =
                     townWindow;
                 win->DoTownKnob(true);
-                g_currentTownIndex--;
-                int townId = thisPlayer->towns[g_currentTownIndex];
+                g_activeTownSlot--;
+                int townId = thisPlayer->towns[g_activeTownSlot];
                 currTown = gpGame->GetTown(townId);
                 ChangeTown(true);
             }
             break;
         case KEYCODE_KP_2:
-            if (g_currentTownIndex
+            if (g_activeTownSlot
                 < gpGame->GetLocalPlayer()->numTowns - 1) {
                 TTownScreenWindow* win =
                     townWindow;
                 win->DoTownKnob(false);
-                g_currentTownIndex++;
-                int townId = thisPlayer->towns[g_currentTownIndex];
+                g_activeTownSlot++;
+                int townId = thisPlayer->towns[g_activeTownSlot];
                 currTown = gpGame->GetTown(townId);
                 ChangeTown(true);
             }
@@ -6653,7 +6669,7 @@ void TTavernWindow::SetRolloverText(int codeY)
             } else if (gpCurPlayer->numHeroes
                        == playerData::HERO_SLOT_COUNT) {
                 sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
-            } else if (!g_mapTavern
+            } else if (!g_tavernOnMap
                        && gpTownManager->currTown->occupyingHero != -1) {
                 strcpy(gText, cTavernInfo[2]);
             } else if (player->recruits[m_selectedRecruit] == eHeroNone) {
@@ -6715,7 +6731,7 @@ void TTavernWindow::SetRolloverText(int codeY)
 // const hero receiver for the artifact counts (DC current_hero at line 7962).
 // Selection-scope count locals and successive count accumulation are byte-flat;
 // the remaining getHero expansion differs in its result-register choice.
-// Chained initialization with g_tavernHero and predeclaring the DC const
+// Chained initialization with g_tavernRecruit and predeclaring the DC const
 // receiver are byte-flat. The punctuation references gText-2/-1 at
 // 0x6973d6/0x6973d7; retail labels those same addresses as the adjacent
 // gcBotViewText+0x96/+0x97. Preserve the formatted-buffer indexing.
@@ -6737,13 +6753,13 @@ int TTavernWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case THIEVES_GUILD_BUTTON_ID:
-                g_thievesGuildWindow = new TThievesGuildWindow(-1);
-                if (!g_thievesGuildWindow)
+                g_guildDialog = new TThievesGuildWindow(-1);
+                if (!g_guildDialog)
                     MemError();
                 VideoPause();
-                g_thievesGuildWindow->DoModal(false);
+                g_guildDialog->DoModal(false);
                 VideoResume();
-                delete g_thievesGuildWindow;
+                delete g_guildDialog;
                 break;
 
             case HIRE_BUTTON_ID:
@@ -6769,13 +6785,13 @@ int TTavernWindow::WindowHandler(message& msg)
                     msg.codeY = 9 - m_selectedRecruit;
                     BroadcastMessage(msg);
 
-                    g_tavernHero = gpGame->GetHero(recruitId);
-                    const hero* current_hero = g_tavernHero;
-                    int numArts = g_tavernHero->get_number_in_backpack(false)
+                    g_tavernRecruit = gpGame->GetHero(recruitId);
+                    const hero* current_hero = g_tavernRecruit;
+                    int numArts = g_tavernRecruit->get_number_in_backpack(false)
                                   + current_hero->get_equipped_artifacts(false);
                     sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
-                            g_tavernHero->name, g_tavernHero->Level,
-                            g_tavernHero->getClassName(), numArts);
+                            g_tavernRecruit->name, g_tavernRecruit->Level,
+                            g_tavernRecruit->getClassName(), numArts);
                     if (numArts == 1) {
                         int end = strlen(gText);
                         gText[end - 2] = '.';
@@ -6846,16 +6862,16 @@ MAC_ADDRESS(0x1d6180, 0x48)
 DC_LOC(8157, 5)
 void DoMapTavern(type_point point)
 {
-    g_mapTavern = 1;
+    g_tavernOnMap = 1;
     if (DoTavern())
-        g_tavernHero->hire(giCurPlayer, point);
+        g_tavernRecruit->hire(giCurPlayer, point);
 }
 
 // The tavern chooser: builds the tavern window over the two recruitable
 // heroes the local player's tavern is currently offering
 // (playerData::recruits), broadcasts their portraits, the gold price and
 // the highlighted hero's name/class/artifact line, dims the recruit widget
-// when the hire cannot happen, then runs the modal. g_tavernHero is left
+// when the hire cannot happen, then runs the modal. g_tavernRecruit is left
 // pointing at whichever hero the panel is showing so DoMapTavern/DoTownTavern
 // can hire it. Returns whether the player confirmed (dialogReturn == recruit
 // widget 0xc). Human-only text is gated on IsLocalHuman for network play.
@@ -6866,10 +6882,10 @@ DC_LOC(8055, 99)
 static bool DoTavern()
 {
     castleOpen = 1;
-    g_tavernWindow = new TTavernWindow(202, 48);
-    if (!g_tavernWindow)
+    g_tavernDialog = new TTavernWindow(202, 48);
+    if (!g_tavernDialog)
         MemError();
-    SetWinText(g_tavernWindow, 0x16);
+    SetWinText(g_tavernDialog, 0x16);
 
     message msg;
     msg.qualifier = 0;
@@ -6881,54 +6897,54 @@ static bool DoTavern()
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->GetLocalPlayerGamePos();
-    g_tavernWindow->BroadcastMessage(msg);
+    g_tavernDialog->BroadcastMessage(msg);
 
     msg.extra = reinterpret_cast<int>(gText);
     if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 2;
-        g_tavernWindow->BroadcastMessage(msg);
+        g_tavernDialog->BroadcastMessage(msg);
     }
 
     playerData* player = gpGame->GetLocalPlayer();
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), gHeroGoldCost);
     msg.codeY = 4;
-    g_tavernWindow->BroadcastMessage(msg);
+    g_tavernDialog->BroadcastMessage(msg);
 
     int recruit = player->recruits[0];
     if (recruit == -1) {
-        g_tavernHero = NULL;
-        g_tavernWindow->WidgetClearStatus(8, widget::WIDGET_DRAWN);
+        g_tavernRecruit = NULL;
+        g_tavernDialog->WidgetClearStatus(8, widget::WIDGET_DRAWN);
     } else {
-        g_tavernHero = gpGame->GetHero(recruit);
-        g_tavernWindow->WidgetClearStatus(9, widget::WIDGET_DRAWN);
+        g_tavernRecruit = gpGame->GetHero(recruit);
+        g_tavernDialog->WidgetClearStatus(9, widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = 5;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[gpGame->GetHero(player->recruits[0])->portrait]
                 .m_large_portrait_name);
-        g_tavernWindow->BroadcastMessage(msg);
+        g_tavernDialog->BroadcastMessage(msg);
     }
 
     recruit = player->recruits[1];
     if (recruit == -1) {
-        g_tavernWindow->WidgetClearStatus(9, widget::WIDGET_DRAWN);
+        g_tavernDialog->WidgetClearStatus(9, widget::WIDGET_DRAWN);
     } else {
         msg.codeY = 6;
         msg.extra =
             reinterpret_cast<int>(akHeroTraits[gpGame->GetHero(player->recruits[1])->portrait]
                 .m_large_portrait_name);
-        g_tavernWindow->BroadcastMessage(msg);
-        if (g_tavernHero == NULL)
-            g_tavernHero = gpGame->GetHero(recruit);
+        g_tavernDialog->BroadcastMessage(msg);
+        if (g_tavernRecruit == NULL)
+            g_tavernRecruit = gpGame->GetHero(recruit);
     }
 
-    if (g_tavernHero) {
-        int total = g_tavernHero->get_number_in_backpack(false)
-                  + g_tavernHero->get_equipped_artifacts(false);
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernHero->name,
-                g_tavernHero->Level, g_tavernHero->getClassName(), total);
+    if (g_tavernRecruit) {
+        int total = g_tavernRecruit->get_number_in_backpack(false)
+                  + g_tavernRecruit->get_equipped_artifacts(false);
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernRecruit->name,
+                g_tavernRecruit->Level, g_tavernRecruit->getClassName(), total);
         if (total == 1) {
             int len = strlen(gText);
             gText[len - 2] = '.';
@@ -6937,24 +6953,24 @@ static bool DoTavern()
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 7;
         msg.extra = reinterpret_cast<int>(gText);
-        g_tavernWindow->BroadcastMessage(msg);
+        g_tavernDialog->BroadcastMessage(msg);
     }
 
-    if (player->resources[GOLD] < gHeroGoldCost || g_tavernHero == NULL
+    if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
         || player->numHeroes >= playerData::HERO_SLOT_COUNT
-        || (g_mapTavern == 0
+        || (g_tavernOnMap == 0
             && gpTownManager->currTown->occupyingHero != -1)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = TTavernWindow::HIRE_BUTTON_ID;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
-        g_tavernWindow->BroadcastMessage(msg);
+        g_tavernDialog->BroadcastMessage(msg);
     }
 
     // Both retail builds disable recruitment for nonlocal players.
     if (!gpCurPlayer->IsLocalHuman())
-        g_tavernWindow->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
-    g_tavernWindow->DoModal(false);
-    delete g_tavernWindow;
+        g_tavernDialog->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
+    g_tavernDialog->DoModal(false);
+    delete g_tavernDialog;
     castleOpen = 0;
     return gpWindowManager->dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
 }
@@ -6977,11 +6993,11 @@ MAC_ADDRESS(0x1d61c8, 0x1f4)
 DC_LOC(8164, 37)
 void townManager::DoTownTavern()
 {
-    g_mapTavern = 0;
+    g_tavernOnMap = 0;
     if (!DoTavern())
         return;
 
-    currTown->hire(g_tavernHero, gpGame->GetLocalPlayerGamePos());
+    currTown->hire(g_tavernRecruit, gpGame->GetLocalPlayerGamePos());
     RedrawTownScreen();
     gpWindowManager->SaveFizzleSourceX(0xf1, 0x1e3, 0x1ee, 0x40);
 
@@ -6989,8 +7005,8 @@ void townManager::DoTownTavern()
         delete heroStrip;
     heroStrip = new strip(241, 483, 1, 0xa2,
                           gpGame->GetHero(currTown->occupyingHero)->portrait,
-                          gpGame->GetLocalPlayerGamePos(), g_tavernHero,
-                          &g_tavernHero->heroArmy, 0x7c, false, townWindow);
+                          gpGame->GetLocalPlayerGamePos(), g_tavernRecruit,
+                          &g_tavernRecruit->heroArmy, 0x7c, false, townWindow);
     if (!heroStrip)
         MemError();
 
@@ -7713,11 +7729,11 @@ void TCastleWindow::Recruit(int i)
 {
     int dwelling = gpTownManager->currentDwellingIDOff[i];
     if (gpTownManager->currTown->HasBuilding(DWELLING_0_ID + dwelling, true)) {
-        g_recruitUnit = new recruitUnit(gpTownManager->currTown, dwelling, 1);
-        if (!g_recruitUnit)
+        g_buyCreatureWindow = new recruitUnit(gpTownManager->currTown, dwelling, 1);
+        if (!g_buyCreatureWindow)
             MemError();
-        gpExec->DoDialog(g_recruitUnit);
-        delete g_recruitUnit;
+        gpExec->DoDialog(g_buyCreatureWindow);
+        delete g_buyCreatureWindow;
         CastleBank->Update(true, true);
         sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->population[dwelling]);
@@ -7821,15 +7837,15 @@ int TCastleWindow::WindowHandler(message& msg)
             case ROW_STAT_LABEL_4_ID + ROW_SUMMONING_OFFSET:
             case ROW_STAT_LABEL_5_ID + ROW_SUMMONING_OFFSET:
             case ROW_STAT_LABEL_6_ID + ROW_SUMMONING_OFFSET:
-                g_recruitUnit = new recruitUnit(
+                g_buyCreatureWindow = new recruitUnit(
                     &gpTownManager->currTown->get_army(), true,
                     gpTownManager->currTown->summoningType,
                     &gpTownManager->currTown->summoningPopulation,
                     eCreatureNone, NULL, eCreatureNone, NULL, eCreatureNone, NULL);
-                if (!g_recruitUnit)
+                if (!g_buyCreatureWindow)
                     MemError();
-                gpExec->DoDialog(g_recruitUnit);
-                delete g_recruitUnit;
+                gpExec->DoDialog(g_buyCreatureWindow);
+                delete g_buyCreatureWindow;
                 CastleBank->Update(true, true);
                 sprintf(gText, "%s %d", GameText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                         gpTownManager->currTown->summoningPopulation);
@@ -8252,11 +8268,11 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             }
         }
         if (iBestHero) {
-            g_bestHeroIds[column] = iBestHero->id;
-            HOMM3_RELEASE_VERIFY(g_bestHeroIds[column] >= 0);
+            g_guildBestHeroIndex[column] = iBestHero->id;
+            HOMM3_RELEASE_VERIFY(g_guildBestHeroIndex[column] >= 0);
             // DC 9413/9414 re-fetch the hero by the recorded id before
             // reading its portrait; retail expands that getHero here.
-            int portrait = gpGame->GetHero(g_bestHeroIds[column])->portrait;
+            int portrait = gpGame->GetHero(g_guildBestHeroIndex[column])->portrait;
             Widgets.push_back(new bitmapBorder(
                 66 * column + 260, 360, 48, 32,
                 column + HERO_P0,
@@ -8332,8 +8348,8 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonster = t->get_army().armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
                         t->get_army().armies[index2]].AI_value;
-                    g_bestCreatureArmies[column] = t->get_army();
-                    g_bestCreatureArmySlot[column] = index2;
+                    g_guildBestCreatureStacks[column] = t->get_army();
+                    g_guildBestStackIndices[column] = index2;
                 }
             }
         }
@@ -8349,13 +8365,13 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonster = h->heroArmy.armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
                         h->heroArmy.armies[index2]].AI_value;
-                    g_bestCreatureArmies[column] = h->heroArmy;
-                    g_bestCreatureArmySlot[column] = index2;
+                    g_guildBestCreatureStacks[column] = h->heroArmy;
+                    g_guildBestStackIndices[column] = index2;
                 }
             }
         }
         if (iBestMonster != -1) {
-            HOMM3_RELEASE_VERIFY(g_bestCreatureArmySlot[column] < armyGroup::ARMY_GROUP_SLOT_COUNT);
+            HOMM3_RELEASE_VERIFY(g_guildBestStackIndices[column] < armyGroup::ARMY_GROUP_SLOT_COUNT);
             Widgets.push_back(new iconWidget(
                 66 * column + 255, 478, 58, 64,
                 column + CREATURE_P0,

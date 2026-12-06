@@ -92,7 +92,7 @@ mac_section = 1
 mac_offset = 0x5a7c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "TBuyArtifactWindow::Update reads g_tradeAccepted in direct TOC storage 1+0x5a7c. The test at 0x1f6ca0 selects the accepted-trade or instructions text (IDs 163 and 164)."
+evidence = "TBuyArtifactWindow::Update reads g_dealCompleted in direct TOC storage 1+0x5a7c. The test at 0x1f6ca0 selects the accepted-trade or instructions text (IDs 163 and 164)."
 
 [[data]]
 retail_va = 0x6aaac4
@@ -111,7 +111,7 @@ mac_section = 1
 mac_offset = 0x43270
 mac_size = 44
 sha256 = "c9edb0dbebe5d1cd52fdb41a06d36122a4a62f61e02a22dccf5458c5e88f8f57"
-evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678344 and pinned Mac payload1+0x43270. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f8280 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
+evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678344 and pinned Mac payload1+0x43270. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f8280 and indexes it by g_numMarketplaces. Ordinary initialized storage, not a synthesized compiler-control literal."
 
 [[data]]
 retail_va = 0x678370
@@ -120,7 +120,7 @@ mac_section = 1
 mac_offset = 0x4329c
 mac_size = 44
 sha256 = "4fe572a6c80bb5eca020d18e335fd0f20e4061fc999ee8cf844292308efa3749"
-evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678370 and pinned Mac payload1+0x4329c. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f83c8 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
+evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678370 and pinned Mac payload1+0x4329c. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f83c8 and indexes it by g_numMarketplaces. Ordinary initialized storage, not a synthesized compiler-control literal."
 
 [[data]]
 retail_va = 0x67839c
@@ -129,7 +129,7 @@ mac_section = 1
 mac_offset = 0x432c8
 mac_size = 44
 sha256 = "4723b338c666efa694657313899949a90843c95cd391a88c880f167b8126e360"
-evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x67839c and pinned Mac payload1+0x432c8. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f85f4 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
+evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x67839c and pinned Mac payload1+0x432c8. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f85f4 and indexes it by g_numMarketplaces. Ordinary initialized storage, not a synthesized compiler-control literal."
 
 [[data]]
 retail_va = 0x006aaa98
@@ -139,7 +139,7 @@ mac_section = 1
 mac_offset = 0x5a80
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static g_marketCount is the index capped at ten by CountMarkets. Native TBuyArtifactWindow::ComputeTradeRatios reads direct zero-initialized storage1+0x5a80 at0x1f83b4, shifts it by two at0x1f83c0 and selects one float from the eleven-element artifact-purchase efficiency table at0x1f83d4. Same-TU UDATA identity only."
+evidence = "Source-owned static g_numMarketplaces is the index capped at ten by CountMarkets. Native TBuyArtifactWindow::ComputeTradeRatios reads direct zero-initialized storage1+0x5a80 at0x1f83b4, shifts it by two at0x1f83c0 and selects one float from the eleven-element artifact-purchase efficiency table at0x1f83d4. Same-TU UDATA identity only."
 
 [[data]]
 retail_va = 0x68c480
@@ -215,7 +215,7 @@ mac_section = 1
 mac_offset = 0x5a74
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned hero pointer g_marketHero. Native doFreelancersGuild(hero*) stores its incoming r3 at1f4d08 into direct TOC storage1+5a74; native SellArtifactWindow handler loads this same cell at1f9aa0 for equipped-artifact addressing and1f9ac0 as the receiver of hero::get_number_in_backpack. Both producer and receiver prove the four-byte pointer ABI; the pinned initial payload is zero."
+evidence = "Source-owned hero pointer g_sellingHero. Native doFreelancersGuild(hero*) stores its incoming r3 at1f4d08 into direct TOC storage1+5a74; native SellArtifactWindow handler loads this same cell at1f9aa0 for equipped-artifact addressing and1f9ac0 as the receiver of hero::get_number_in_backpack. Both producer and receiver prove the four-byte pointer ABI; the pinned initial payload is zero."
 
 [[data]]
 retail_va = 0x6aaa70
@@ -225,7 +225,7 @@ mac_section = 1
 mac_offset = 0x5a70
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "Source-owned unsigned byte g_backpackStart. Native SellArtifactWindow handler loads this direct byte at1f9acc and adds it to artifactSlot-18 before the backpack-count remainder at1f9adc; its separate retained arrow helpers update the same storage. This is the canonical scroll origin, not a synthesized pointer or table. Pinned initial payload is one zero byte."
+evidence = "Source-owned unsigned byte g_tradeBackpackScroll. Native SellArtifactWindow handler loads this direct byte at1f9acc and adds it to artifactSlot-18 before the backpack-count remainder at1f9adc; its separate retained arrow helpers update the same storage. This is the canonical scroll origin, not a synthesized pointer or table. Pinned initial payload is one zero byte."
 
 [[data]]
 retail_va = 0x6aaaa4
@@ -235,7 +235,7 @@ mac_section = 1
 mac_offset = 0x5a78
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned g_marketWindowId. Native doFreelancersGuild(hero*) stores its window4 selector into direct TOC storage1+5a78 at1f4d0c immediately before doMarket1f4f84. It is distinct from adjacent source3 and count5 cells; selector is a four-byte int, with pinned zero initial payload."
+evidence = "Source-owned g_tradeWindowClass. Native doFreelancersGuild(hero*) stores its window4 selector into direct TOC storage1+5a78 at1f4d0c immediately before doMarket1f4f84. It is distinct from adjacent source3 and count5 cells; selector is a four-byte int, with pinned zero initial payload."
 
 [[constants]]
 units = ["tradpost"]
