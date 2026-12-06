@@ -1,0 +1,43 @@
+# Heroes of Might and Magic III Complete 4.0: the game (HEROES3.EXE), the map
+# editor (h3maped.exe) and the campaign editor (h3ccmped.exe), built with
+# Visual C++ 6.0 SP3 as retail was. README.md, "Building", has the details.
+#
+# Linux (Wine; cmake/vc6-wine.cmake is selected on a non-Windows host):
+#   cmake -G Ninja -S . -B build/cmake -DHOMM3_MSVC_DIR=/path/to/VC98 \
+#         -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE \
+#         -DHOMM3_H3MAPED_EXE=/path/to/h3maped.exe \
+#         -DHOMM3_H3CCMPED_EXE=/path/to/h3ccmped.exe
+#   cmake --build build/cmake
+# Windows (from a Visual C++ 6.0 command prompt, VCVARS32.BAT):
+#   cmake -G Ninja -S . -B build\cmake -DHOMM3_GAME_EXE=C:\...\HEROES3.EXE ...
+#   cmake --build build\cmake
+#
+# Each unit compiles with its own recovered profile (src/*/CMakeLists.txt,
+# generated from the same data as the .dsp files beside them) and each
+# program links with its recovered library line.
+
+cmake_minimum_required(VERSION 3.20)
+
+if(NOT CMAKE_TOOLCHAIN_FILE AND NOT CMAKE_HOST_WIN32)
+  set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/cmake/vc6-wine.cmake")
+endif()
+set(CMAKE_USER_MAKE_RULES_OVERRIDE "${CMAKE_CURRENT_LIST_DIR}/cmake/vc6-rules.cmake")
+
+project(Heroes3 LANGUAGES C CXX RC)
+
+if(NOT MSVC_VERSION EQUAL 1200)
+  message(WARNING "The sources are Visual C++ 6.0 code and the compiler profiles "
+                  "are Visual C++ 6.0 SP3's; this compiler is ${CMAKE_CXX_COMPILER_ID} "
+                  "${CMAKE_CXX_COMPILER_VERSION}.")
+endif()
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+set(HOMM3_RETAIL_DIR "${CMAKE_BINARY_DIR}/retail" CACHE PATH
+    "Where tools/retail_inputs.py writes the files rebuilt from your executables")
+option(HOMM3_CHECK_EXECUTABLES
+       "Require the pinned GOG Complete 4.0 executables (size and SHA-256)" ON)
+option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
+
+include(cmake/homm3.cmake)
+add_subdirectory(src)

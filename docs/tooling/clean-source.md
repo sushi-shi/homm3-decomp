@@ -37,8 +37,11 @@ The tree holds every source and header the three pinned images compile:
 the game (`config/units.toml`), the map editor and the campaign editor
 (`config/units.<image>.toml`), found by following `#include`s from each
 unit's source through the image's include roots after the passes below.
-`vendor/` is copied verbatim (its licence notices are comments), with the
-project `LICENSE`, a generated `README.md` and `.gitignore`. Headers no image
+The three resource scripts (`homm3.build.resources.SCRIPTS`) are cleaned
+like sources. `vendor/` is copied verbatim (its licence notices are
+comments), with the project `LICENSE`, a generated `README.md` and
+`.gitignore`, and the build descriptions of [Building the tree](#building-the-tree).
+Headers no image
 reaches are left out; at `94583a2` that is 12 reference headers
 (`bitmap8.h`, `crt0dat.h`, `ds_engine.h`, `dxplay_records.h`, `fly.h`,
 `genericresource.h`, `global.h`, `keycolor.h`, `onexit.h`, `pegwmain.h`,
@@ -356,6 +359,128 @@ trees, 28 parse from neither (existing clang gaps in the matching tree: Bink's
 temporaries), 3 are the expected `csprite.cpp` failure (one per image), and
 none fails only from the generated tree.
 
+## Building the tree
+
+The tree carries three build descriptions of the same build, all written by
+`homm3.clean.build_files` from one model, `homm3.projects.model.workspace
+(standalone=True)` (the unit manifests, the recovered link lines,
+`config/project.toml` and `config/vc6-projects.toml`), so no unit, flag or
+library is listed twice by hand:
+
+| Files | Written by | For |
+|---|---|---|
+| `src/Heroes3.dsw`, `src/<project>/<project>.dsp` | `homm3.projects.dsp` | Visual C++ 6 (Developer Studio) |
+| `src/Heroes3.sln`, `src/<project>/<project>.vcxproj` (+ `.filters`), `src/Heroes3.upgrade.md` | `homm3.projects.dsp2vcxproj`, from the written `.dsp` files | a current Visual Studio |
+| `src/CMakeLists.txt`, `src/<project>/CMakeLists.txt` | `homm3.projects.cmake` | CMake and Ninja |
+| `CMakeLists.txt`, `cmake/homm3.cmake`, `cmake/vc6-rules.cmake`, `cmake/vc6-wine.cmake`, `cmake/vc6-wine.py` | verbatim, `scripts/homm3/clean/project/` | CMake and Ninja |
+| `tools/retail_inputs.py` | `homm3.build.retail_inputs` with its `IMAGES` table filled in | all three |
+
+The standalone workspace is the decomp tree's workspace
+([vc6-projects.md](../reference/vc6-projects.md)) with what only exists in
+our build replaced:
+
+- **Victor and zlib are projects** (`src/Victor/Victor.dsp`,
+  `src/zlib/zlib.dsp`; `[standalone.library]` in `config/vc6-projects.toml`)
+  instead of prebuilt archives in `build/`. The programs depend on them in
+  retail's line order, so a program links its libraries, then `victor.lib`,
+  `zlib.lib` (and the editors `Libraries.lib`), retail's line; the
+  ResourceManager project depends on zlib instead of listing its archive.
+  The installed compiler builds them; the CMake build under Wine can select
+  Visual C++ 5.0 SP3 for Victor and 6.0 RTM for zlib (`HOMM3_MSVC5_DIR`,
+  `HOMM3_MSVC6_RTM_DIR`, the environment variables of
+  `config/project.toml [toolchain.compilers]`), as retail compiled them.
+- **Nothing under `build/`**: the staged MFC 4.2 SP3 overlay
+  (`build/mfc-sp3`, the toolchain's `mfc/INCLUDE`) is the installed Visual
+  C++ 6.0 SP3's own MFC, and the prebuilt archives' library directory is
+  gone.
+- **Inputs rebuilt from the user's executables** live in `retail/` (Git
+  ignores it): `retail/<image>/` holds the files the image's resource script
+  names, which the resource compiler finds through `/i` (`# ADD RSC` in a
+  `.dsp`); `retail/imports/` the import libraries of the vendor DLLs, a
+  library directory of the game. `tools/retail_inputs.py` writes them, the
+  CMake build into `HOMM3_RETAIL_DIR` on its own.
+
+**Resources and import libraries.** The tree carries no retail binary. All
+three images have resource scripts (`src/Game/heroes3.rc`,
+`src/Editor/MapEditor.rc`, `src/CampaignEditor/CampaignEditor.rc`); they
+name 1, 29 and 3 icon, bitmap and cursor files, which
+`tools/retail_inputs.py` rebuilds from the user's pinned executables with
+the builders `homm3.build.resources` uses (`staged_files`: an `.ico` or
+`.cur` from the group directory and its images, a `.bmp` behind a file
+header), byte for byte the files the decomp build stages. The vendor import
+libraries (Miles `mss32`, Smacker `smackw32`, Bink `binkw32`, `IFC20`) are
+written from the game's import table in the old long format
+(`write_long_library`, as `homm3.build.import_libraries` writes mss32 and
+smackw32): one member per imported name, public symbol and import name
+as the game spells them. `mss32.lib` and `smackw32.lib` are byte-identical
+to the decomp build's; for binkw32 and IFC20 the decomp build links stub
+DLLs with the RTM linker to reproduce retail's Rich header, which only a
+matching link needs. The tool checks each executable's size and SHA-256
+against `config/project.toml` (`--no-check`, `HOMM3_CHECK_EXECUTABLES=OFF`
+accept another).
+
+**The CMake build** (`cmake/homm3.cmake`): each project's `CMakeLists.txt`
+names its profiles as the manifest does (`homm3_profile`) and its units in
+Developer Studio's order, which is the link order (`homm3_units`); every
+unit gets exactly its profile as source options, in its own directory scope
+because one source compiles with different profiles in different programs.
+`cmake/vc6-rules.cmake` removes every default CMake adds for MSVC (flags,
+standard libraries, the `/MD` runtime selection, `/machine`, the subsystem).
+A `/Yc` and `/Yu` profile shares one `.pch` per project (`/Fp`, with the
+`/Yu` compiles ordered behind the `/Yc` one), a `/YX` unit gets its own. On
+Linux `cmake/vc6-wine.cmake` writes shims for `cl`, `link`, `lib` and `rc`
+that run `cmake/vc6-wine.py`: Linux paths (also inside response files)
+become Wine `Z:` paths, `INCLUDE` and `LIB` are set as `VCVARS32.BAT` would,
+and a run that Wine loses silently is retried. CMake identifies the
+compiler as MSVC 12.0 and uses its Visual C++ 6 rules (no `/showIncludes`,
+so header changes do not rebuild dependent objects).
+
+### Verified
+
+At the commit that added the build files (tree of `cd08297`), on Linux with
+the pinned toolchain under Wine (`HOMM3_MSVC_DIR` the toolchain's `msvc/`,
+`HOMM3_MSVC_OVERLAYS=build/mfc-sp3`, Visual C++ 5.0 SP3 for Victor and 6.0
+RTM for zlib):
+
+- `homm3 clean`, then `cmake -G Ninja` (configure 93 s), and
+  `cmake --build`: all three programs link, `HEROES3.EXE` (185 steps, 72 s
+  at `-j6`), `h3maped.exe` (184 steps, 58 s) and `h3ccmped.exe` (41 steps,
+  28 s); a second build has no work to do. `HEROES3.EXE` (2,732,032 bytes)
+  and `h3maped.exe` (2,134,016) have retail's size, `h3ccmped.exe` is 4,096
+  bytes smaller than retail's 1,212,416.
+- Every resource of the three programs equals retail's (12, 213 and 54
+  payloads: type, name, language and bytes), and each program imports the
+  same names from the same DLLs as retail.
+- Each of the 398 objects (145 game, 165 map editor, 38 campaign editor, 15
+  `Libraries`, 21 Victor, 14 zlib) compared with the matching build's object
+  of the unit (`verify.compare`, anonymous-namespace names masked whole
+  because the source paths differ): 334 equivalent, 48 data placement (equal
+  code, static data in another order: VC6 orders it by names and addresses
+  that depend on the source path, which the matching build fixes to retail's
+  and CMake does not), 16 different. Those 16 are game and Victor units, and
+  each is equivalent to the same unit compiled from the same
+  generated source by `homm3 clean --verify` (the decomp build's compiler
+  wrapper): 10 of them were stale matching objects, and 6 are the
+  generator's own differences from the matching tree, which `--verify`
+  reports too (`game`, `kb`, `events`, `victor_colormatch`, `victor_cover`,
+  `victor_tiff`, one or two functions each). Against [Results](#results),
+  `events` and the three Victor units are new and `rmg` is equivalent now;
+  not investigated here.
+- `homm3 projects check --tree build/clean` reads the written `.dsp`, `.dsw`
+  and `CMakeLists.txt` files back without the generator and compares every
+  unit's compiler line (483 compiles of 398 objects: the shared archives
+  once per image) with the `cl` edges of the configured build, the include
+  directories, each link line against retail's, the link options and the
+  resource scripts. `homm3.clean.test_build_files` does the same on files
+  written to a scratch directory and converts them with dsp2vcxproj;
+  `homm3.projects.test_dsp2vcxproj` covers the converter.
+
+Not verified: Developer Studio and NMAKE (`MSDEV.EXE` is not in the staged
+toolchain; NMAKE cannot read a `.dsp`, only a makefile the IDE exports), so
+the `.dsp` files are checked by reading, not built; MSBuild and Visual Studio
+(a current compiler does not build Visual C++ 6 code unchanged in any case);
+the CMake build on a Windows host; running any of the programs.
+
 ## Branch flow
 
 `--publish BRANCH` (milestone 3) is local only: it never pushes and never
@@ -381,8 +506,10 @@ tree is not a decomp checkout.
 
 ## Limits and later steps
 
-- **Modern build.** The tree carries no build system. A standalone build like
-  HoMM2's clang/MinGW flake would need: the per-unit profiles (or one common
+- **Modern build.** The tree builds with Visual C++ 6.0 SP3 only
+  ([Building the tree](#building-the-tree)); its Visual Studio solution is a
+  converted description, not a working build. A modern build like HoMM2's
+  clang/MinGW flake would need: the per-unit profiles (or one common
   profile) translated to clang-cl or MinGW; the strict enum arm and `override`
   (above); replacements for VC6-only library spellings (`<xutility>`,
   `<yvals.h>`, `strstream`, VC6 `std::min`/`std::max` shims already gated by
@@ -391,10 +518,11 @@ tree is not a decomp checkout.
   IFC; and, for the two editors, MFC: they are MFC 4.2 (VC6 SP3) programs using
   `afxwin.h`, `afxext.h`, `afxcmn.h`, `afxdlgs.h`, document/view and message
   maps, so a modern build needs an MFC (Visual Studio's, which MinGW cannot
-  link) or a port of the editor shells. The editors' resource scripts are not
-  in the matching tree yet; the game's `src/Game/heroes3.rc` names `heroes3.ico`,
-  which the decomp build extracts from the user's executable and the tree
-  does not carry.
+  link) or a port of the editor shells.
+- **Not run here:** Developer Studio (`MSDEV.EXE` is not part of the staged
+  toolchain, and NMAKE cannot read a `.dsp`), MSBuild and Visual Studio, and
+  the CMake build on a Windows host. A program built from the tree is not
+  started here either.
 - **Classic view** (design note). As in HoMM2, `--classic-from TREE` would
   read an existing generated checkout and change only presentation: with the
   enum domains already integer-typed there is little to demote, so the HoMM3

@@ -29,6 +29,7 @@ homm3 projects check            # files on disk vs generator and configured buil
 homm3 projects check --order    # also: units out of retail's object slot
 homm3 projects export           # every unit's compiler line, as the files hold it
 homm3 projects upgrade          # a .sln and .vcxproj files for a current Visual Studio
+homm3 projects check --tree build/clean   # the clean tree's .dsp and CMake files
 ```
 
 Visual Studio 2022 no longer opens these files.
@@ -267,6 +268,23 @@ Until the tree's names are the originals, a build from these project files
 links those objects in another order than retail's. Our own build is not
 affected: it takes retail's order from the objects
 (`homm3.build.link_order`).
+
+## The clean tree's workspace
+
+`homm3 clean` writes the same workspace into the clean tree from
+`homm3.projects.model.workspace(standalone=True)`, which has to build
+without our build's output: Victor and zlib become projects
+(`src/Victor/Victor.dsp`, `src/zlib/zlib.dsp`, `[standalone.library]`) that
+the programs and ResourceManager depend on, nothing names `build/` (the MFC
+SP3 overlay is the installed compiler's own MFC), and each program's
+resource compiler searches `retail/<image>/` (`# ADD RSC /i`), the game's
+linker `retail/imports/`, where the clean tree's `tools/retail_inputs.py`
+rebuilds the icons, bitmaps, cursors and vendor import libraries from the
+user's executables. The tree's CMake files and Visual Studio solution are
+written from the same model; [clean-source.md](../tooling/clean-source.md#building-the-tree)
+describes them and what was verified. `homm3 projects check --tree DIR`
+evaluates the written `.dsp`, `.dsw` and `CMakeLists.txt` files against the
+configured build as `check` does the committed ones.
 
 ## Upgrading to a current Visual Studio
 

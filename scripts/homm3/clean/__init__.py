@@ -13,7 +13,10 @@ generator performs those expansions ahead of time and emits ordinary C++.
                 profiles and compare each object with the matching tree's
   publish.py    `--publish BRANCH`: commit a generated tree onto a generated
                 branch (local only)
-  project/      files the generated tree carries verbatim (its README)
+  build_files.py  the tree's build descriptions (.dsw/.dsp, .sln/.vcxproj,
+                CMake) and tools/retail_inputs.py, from one project model
+  project/      files the generated tree carries verbatim (its README, the
+                top-level CMakeLists.txt and cmake/)
 
 See docs/tooling/clean-source.md.
 """

@@ -233,7 +233,7 @@
 
         build = pkgs.mkShell {
           name = "homm3-build";
-          packages = commonTools ++ [ pkgs.wineWow64Packages.staging pkgs.libfaketime ];
+          packages = commonTools ++ [ pkgs.wineWow64Packages.staging pkgs.libfaketime pkgs.cmake ];
           shellHook = commonShellHook + ''
             export HOMM3_MSVC5_DIR="''${HOMM3_MSVC5_DIR:-${vc5-toolchain}/msvc}"
             export WINEPREFIX="$HOMM3_DIR/build/wineprefix"

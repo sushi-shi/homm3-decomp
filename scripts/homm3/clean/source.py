@@ -128,6 +128,7 @@ KEPT_PRAGMAS = frozenset((
     "pack", "warning", "once", "comment", "message", "intrinsic", "function",
     "init_seg", "code_seg", "data_seg", "bss_seg", "const_seg", "push_macro",
     "pop_macro", "component", "pointers_to_members", "vtordisp",
+    "code_page",                # resource scripts (RC)
 ))
 
 
@@ -977,8 +978,11 @@ def _skip_reconstructed(repo: Path):
     def ignore(directory, names):
         return [name for name in names if (Path(directory) / name).resolve() in skipped]
     return ignore
-# Resource scripts the images build, cleaned like sources.
-RESOURCE_SCRIPTS = ("src/Game/heroes3.rc",)
+def resource_scripts(repo: Path) -> list[str]:
+    """The resource scripts the images build (homm3.build.resources.SCRIPTS),
+    cleaned like sources."""
+    from homm3.build.resources import SCRIPTS
+    return [script for script in SCRIPTS.values() if (repo / script).is_file()]
 
 
 @dataclass
@@ -1039,7 +1043,7 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
     for image in result.images:
         roots.extend(r for r in image.includes if r not in roots)
     pending = [s for image in result.images for s in image.sources]
-    pending.extend(RESOURCE_SCRIPTS)
+    pending.extend(resource_scripts(repo))
     seen: set[str] = set()
     while pending:
         relative = pending.pop()
@@ -1111,6 +1115,22 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
                         ignore=_skip_reconstructed(repo))
     for source, target in PROJECT_FILES:
         shutil.copyfile(repo / source, out_root / target)
+    # The build descriptions (homm3.clean.build_files), then the solution
+    # converted from the written .dsp files.
+    from homm3.clean import build_files
+    from homm3.projects import model
+    for relative, data in sorted(build_files.files(repo).items()):
+        target = out_root / relative
+        if target.exists():
+            raise CleanError(f"a build file would replace a generated file: {relative}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        if relative.endswith(".py"):
+            target.chmod(0o755)
+    try:
+        build_files.upgrade(out_root, model.workspace(standalone=True).path)
+    except ValueError as error:
+        raise CleanError(str(error)) from error
     result.out_root = out_root
 
 
