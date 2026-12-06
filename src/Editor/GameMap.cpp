@@ -2933,16 +2933,21 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 // secondary-skills, artifacts, biography and primary-skills flags
 // (setne/test) before testing them, so those keep bool locals; it
 // sign-extends the sex before testing -1. The secondary-skills stream
-// temporary preserves its construction/assignment EH states. Residual:
-// retail keeps ~TArtifactContainer out of line (its nested ~TArray budget
-// falls short here) and the stream in EBX. The inline solver fits only a
-// ~TArray<TArtifact, 19> 3+ tuples cheaper or one fewer site after the
-// artifacts (the biography string's constructor or destructor): retail's
-// ~TArtifactContainer then expands ~TArray and the veto keeps it a call.
-// readValue<string> for the biography fixes EBX (93.36) but is an
-// out-of-line call retail does not make. Failed probes: an empty explicit
-// ~TArtifactContainer, named artifact or secondary-skills locals, a
-// signed char sex, a bool experience flag.
+// temporary preserves its construction/assignment EH states. Retail keeps
+// ~TArtifactContainer out of line: TArray's destructor with its cursor
+// declared ahead of the loop (Array.h) is cheap enough to expand in it,
+// and the veto then reverts the container's (89.64 -> 91.44). Residual,
+// registers only: retail has the stream in EBX from entry, the prototype
+// in EDI and no zero register (cmp byte [..], 0 / push 0 / and [..], 0);
+// here the prototype shares ESI with its handle, the stream takes EDI and
+// zero EBX. readValue<string> for the biography fixes EBX (93.36 before
+// the destructor) but is an out-of-line call retail does not make. Failed
+// probes: an empty explicit ~TArtifactContainer, named artifact or
+// secondary-skills locals, a signed char sex, a bool experience flag; for
+// the registers (2026-12-06, 91.44 unless noted) the prototype through
+// begin()[heroID], *(begin() + heroID), a pointer, (&array[0])[heroID];
+// an array reference or a begin() local 89.44; an unsigned hero counter
+// 91.09.
 VA(0x00426a65, 0x215)
 void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
 {
