@@ -557,6 +557,21 @@ private:
     TRefCountingPtr<_TImpl> _m_pImpl;
 };
 
+// The number of regions (scenarios) on a campaign map. Read through this
+// accessor, the count takes EAX: TCampaignMapWnd::initialUpdate stores the
+// tool count from EAX where the field read in place loads ECX and leaves the
+// rest of the body one scratch register behind (90.41 -> 99.74%). The
+// readers whose bytes it keeps call it too; loadCampaign,
+// initialUpdate's scenario count and the general page's prerequisite loop
+// read the field (each lower through the accessor); NewCampaignDlg, which
+// does not include this header, reads it too. No native symbol: the
+// name is role-derived; a member of the game's TCampaignMapTraits would do
+// the same but reaches every game object through game.h.
+inline int getNumRegions(const TCampaignMapTraits& mapTraits)
+{
+    return mapTraits.m_numRegions;
+}
+
 // The campaign: a copy-on-write handle.
 class TCampaign {
 public:

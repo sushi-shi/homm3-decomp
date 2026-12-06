@@ -81,7 +81,7 @@ BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
     GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kPlayerStaticStr);
     CDialog::OnInitDialog();
     for (unsigned int scenario = 0; ; scenario++) {
-        unsigned int numRegions = _m_pCampaign->getMapTraits().m_numRegions;
+        unsigned int numRegions = getNumRegions(_m_pCampaign->getMapTraits());
         if (scenario >= numRegions)
             break;
         if (_m_abScenarioAllowed[scenario]) {

@@ -631,7 +631,7 @@ VA(0x0042f940, 0x11d)
 TScenarioOptionsCrossoverScenarioDlg::TScenarioOptionsCrossoverScenarioDlg(const TCampaign& campaign, int scenario)
     : _m_campaign(campaign),
       _m_scenario(scenario),
-      _m_abScenarioAvailable(campaign.getMapTraits().m_numRegions, false),
+      _m_abScenarioAvailable(getNumRegions(campaign.getMapTraits()), false),
       _m_numScenariosAvailable(0)
 {
 }
@@ -652,7 +652,7 @@ VA(0x0042fbd0, 0xcb)
 void TScenarioOptionsCrossoverScenarioDlg::prepare()
 {
     if (_m_campaign.getScenario(_m_scenario).getMap() != NULL) {
-        for (unsigned int scenario = 0; scenario < _m_campaign.getMapTraits().m_numRegions; scenario++) {
+        for (unsigned int scenario = 0; scenario < getNumRegions(_m_campaign.getMapTraits()); scenario++) {
             if (scenario != _m_scenario && _m_campaign.getScenario(scenario).getMap() != NULL
                 && _m_campaign.getBPrerequisite(_getScenarioIndex(), scenario)) {
                 _m_abScenarioAvailable[scenario] = true;

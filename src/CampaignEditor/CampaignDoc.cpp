@@ -646,15 +646,15 @@ void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
         oStream << campaign.getName() << campaign.getDescription();
         writeValue<ubyte>(oStream, campaign.getBDifficultyChoice());
         writeValue<ubyte>(oStream, campaign.getMusic());
-        for (scenario = 0; scenario < campaign.getMapTraits().m_numRegions; scenario++) {
-            TScenarioRecord record(campaign.getMapTraits().m_numRegions);
+        for (scenario = 0; scenario < getNumRegions(campaign.getMapTraits()); scenario++) {
+            TScenarioRecord record(getNumRegions(campaign.getMapTraits()));
             const TScenario& rScenario = campaign.getScenario(scenario);
             const TCampaignScenarioMap* pMap = rScenario.getMap();
             record.m_regionColor = rScenario.getRegionColor();
             if (pMap != NULL) {
                 record.m_mapFileName = pMap->m_fileName;
                 record.m_mapSize = static_cast<const TGzDeflatedScenarioMap*>(pMap)->getSize();
-                for (unsigned int other = 0; other < campaign.getMapTraits().m_numRegions; other++) {
+                for (unsigned int other = 0; other < getNumRegions(campaign.getMapTraits()); other++) {
                     if (other != scenario && campaign.getScenario(other).getMap() != NULL
                         && campaign.getBDirectPrerequisite(scenario, other))
                         record.m_prerequisites[other] = true;
@@ -679,7 +679,7 @@ void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
             record.write(oStream, version);
         }
     }
-    for (scenario = 0; scenario < campaign.getMapTraits().m_numRegions; scenario++) {
+    for (scenario = 0; scenario < getNumRegions(campaign.getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = campaign.getScenario(scenario).getMap();
         if (pMap != NULL) {
             const TGzDeflatedScenarioMap* pDeflatedMap = static_cast<const TGzDeflatedScenarioMap*>(pMap);
@@ -979,7 +979,7 @@ void TCampaignDoc::OnRefreshScenarioMaps()
     directory.ReleaseBuffer();
     if (directory[directory.GetLength() - 1] != '\\')
         directory += '\\';
-    for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {
+    for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;
@@ -1004,7 +1004,7 @@ void TCampaignDoc::OnExportScenarioMaps()
     directory.ReleaseBuffer();
     if (directory[directory.GetLength() - 1] != '\\')
         directory += '\\';
-    for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {
+    for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;

@@ -48,6 +48,13 @@ TCampaignMapWnd::~TCampaignMapWnd()
 
 VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 
+// The tool count is read through getNumRegions (Campaign.h): its result
+// takes EAX, which keeps the rest of the body in retail's scratch rotation
+// (90.41 -> 99.74%); the scenario count reads the field. Residual: the
+// colour loop's first image-name read loads ECX where retail loads EAX, and
+// the rotation follows from there (a getter for that name lowers the whole
+// body to 83.73%, as do the accessor at the scenario count and a TCampaign
+// member wrapping it, 83.64%).
 // Range-erase and implicit resource-conversion probes do not improve this
 // body. The VC6 allocator model classifies the remaining receiver/value
 // permutation as translation-unit handle state, not a local declaration knob.
@@ -72,7 +79,7 @@ void TCampaignMapWnd::initialUpdate()
     if (_m_pToolTip->GetToolCount() > 0)
         _m_pToolTip->DelTool(this, _m_toolScenario + 1);
     const TCampaign* pCampaign = _m_pClient->getCampaign();
-    _m_toolScenario = pCampaign->getMapTraits().m_numRegions;
+    _m_toolScenario = getNumRegions(pCampaign->getMapTraits());
     _m_pMapImage = TResourcePtr<Bitmap16Bit>(
         ResourceManager::GetBitmap16(pCampaign->getMapTraits().m_imageName));
     if (_m_pMapImage.get() == NULL)
@@ -120,7 +127,7 @@ void TCampaignMapWnd::_removeTool()
 {
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     _m_pToolTip->DelTool(this, _m_toolScenario + 1);
-    _m_toolScenario = pCampaign->getMapTraits().m_numRegions;
+    _m_toolScenario = getNumRegions(pCampaign->getMapTraits());
 }
 
 VA(0x00419fb0, 0xbe)
@@ -152,7 +159,7 @@ unsigned int TCampaignMapWnd::_getScenario(const CPoint& point)
     GetScrollInfo(SB_VERT, &info, SIF_POS);
     int y = info.nPos;
     unsigned int scenario;
-    for (scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions; scenario++) {
+    for (scenario = 0; scenario < getNumRegions(pCampaign->getMapTraits()); scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
         int imageX = point.x - traits.m_offsetX + x;
@@ -271,7 +278,7 @@ void TCampaignMapWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     if (pos == info.nPos)
         return;
     const TCampaign* pCampaign = _m_pClient->getCampaign();
-    if (pCampaign != NULL && _m_toolScenario < pCampaign->getMapTraits().m_numRegions)
+    if (pCampaign != NULL && _m_toolScenario < getNumRegions(pCampaign->getMapTraits()))
         _removeTool();
     info.fMask = SIF_POS;
     info.nPos = pos;
@@ -315,7 +322,7 @@ void TCampaignMapWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     if (pos == info.nPos)
         return;
     const TCampaign* pCampaign = _m_pClient->getCampaign();
-    if (pCampaign != NULL && _m_toolScenario < pCampaign->getMapTraits().m_numRegions)
+    if (pCampaign != NULL && _m_toolScenario < getNumRegions(pCampaign->getMapTraits()))
         _removeTool();
     info.fMask = SIF_POS;
     info.nPos = pos;
@@ -344,7 +351,7 @@ void TCampaignMapWnd::OnPaint()
     _m_pMapImage->Draw(clipRect.left + x, clipRect.top + y, clipRect.Width(), clipRect.Height(), _m_bitmap.getPixels(),
                        clipRect.left, clipRect.top, _m_bitmap.getWidth(), _m_bitmap.getHeight(), _m_bitmap.getPitch(),
                        false);
-    for (unsigned int scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions;
+    for (unsigned int scenario = 0; scenario < getNumRegions(pCampaign->getMapTraits());
          scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
@@ -377,7 +384,7 @@ void TCampaignMapWnd::OnLButtonDown(UINT nFlags, CPoint point)
     if (pCampaign == NULL)
         return;
     unsigned int scenario = _getScenario(point);
-    if (scenario < pCampaign->getMapTraits().m_numRegions
+    if (scenario < getNumRegions(pCampaign->getMapTraits())
         && scenario != _m_selectedScenario) {
         _m_selectedScenario = scenario;
         _m_pClient->selectScenario(scenario);
@@ -398,13 +405,13 @@ LRESULT TCampaignMapWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
     if (pCampaign != NULL && message == WM_MOUSEMOVE) {
         CPoint point(lParam);
         unsigned int scenario = _getScenario(point);
-        if (scenario < pCampaign->getMapTraits().m_numRegions) {
+        if (scenario < getNumRegions(pCampaign->getMapTraits())) {
             if (scenario != _m_toolScenario) {
-                if (_m_toolScenario < pCampaign->getMapTraits().m_numRegions)
+                if (_m_toolScenario < getNumRegions(pCampaign->getMapTraits()))
                     _removeTool();
                 _addTool(scenario);
             }
-        } else if (_m_toolScenario < pCampaign->getMapTraits().m_numRegions)
+        } else if (_m_toolScenario < getNumRegions(pCampaign->getMapTraits()))
             _removeTool();
     }
     switch (message) {

@@ -20,7 +20,7 @@ class TCampaign::_TImpl {
 public:
     explicit _TImpl(int type);
 
-    unsigned int getNumScenarios() const { return akCampaignMapTraits[m_type].m_numRegions; }
+    unsigned int getNumScenarios() const { return getNumRegions(akCampaignMapTraits[m_type]); }
 
     void setName(const string& newName);
     void setDescription(const string& newDescription);
@@ -542,7 +542,7 @@ TCampaign::_TImpl::_TImpl(int type)
     // Retail indexes the traits with the parameter, still in EAX from the
     // m_type store (0x405d54: shl eax, 4). getNumScenarios() reloads m_type
     // from the object after the string members' stores (98.63%).
-    unsigned int numScenarios = akCampaignMapTraits[type].m_numRegions;
+    unsigned int numScenarios = getNumRegions(akCampaignMapTraits[type]);
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
 }
 

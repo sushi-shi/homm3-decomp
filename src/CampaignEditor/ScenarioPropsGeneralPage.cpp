@@ -69,7 +69,7 @@ VA(0x0042afa0, 0x1c6)
 void TScenarioPropsGeneralPage::_fillPrerequisiteList()
 {
     _m_prerequisiteList.ResetContent();
-    for (unsigned int scenario = 0; scenario < _m_pCampaign->getMapTraits().m_numRegions; scenario++) {
+    for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         if (scenario == _m_scenario)
             continue;
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
