@@ -351,6 +351,18 @@ points at such a local: a row of its own that reads the member between the
 previous statement and the call (line 102 there, against lines 100 and
 107).
 
+**Third measured case: a forwarding query one getter too deep
+(2026-12-06).** `ScenarioStruct::getStartOptionCount/getStartOptionPlayer`
+forwarded through the inline `getStartOptions()` (`return
+getStartOptions()->getCount();`). With the member read directly
+(`return m_options->getCount();`) the scenario pointer that feeds the option
+load moves one register back: Select (retail EAX) 97.87 -> 100,
+UpdateAllyEnemyFlags (retail ECX) 99.90 -> 100 and pruneCrossoverHeroes
+99.95 -> 100, with every other caller unchanged. Earlier probes had varied
+the caller (getScenario(), a named scenario local, direct m_scenarios[]) and
+stayed flat: when the rotation step sits between two nested inlines, check
+the inner forwarding body too, not only the caller's spelling.
+
 ### 3a-2. A local that one statement takes the address of stays in memory (2026-12-06)
 
 **Symptom.** Retail stores a pointer local to its frame home and reloads it
