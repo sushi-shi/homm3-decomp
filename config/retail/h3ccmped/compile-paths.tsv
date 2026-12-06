@@ -8,23 +8,28 @@
 # The clock of these compiles is frozen at 2000-09-01T00:00:00Z
 # (retail_source.FIXED_SECOND): not retail's second, a constant, so that an
 # anonymous namespace gets the same number in every compile and checkout.
+# A row with a `compiled` second freezes it there instead: no image byte holds
+# that unit's number, but the order of its anonymous namespace's statics in
+# retail's .bss (docs/vc6/data-layout.md) admits only some seconds of the
+# window its batch leaves between proven neighbours; the basis names them.
 #
 # unit: the manifest unit (config/units.h3ccmped.toml).
 # source: the drive-absolute path CL is given.
+# compiled: empty, or the UTC second the unit's clock is frozen at.
 # basis: `retail:` the image holds this path; `inferred:` the directory is
 #   proven by sibling units of the same project and the file name is ours.
-unit	source	basis
-CampaignEditorText	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignEditorText.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-CampaignPropsDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignPropsDlg.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-NewCampaignDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\NewCampaignDlg.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-EditCrossoverScenarioOptionDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditCrossoverScenarioOptionDlg.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-EditStartingHeroOptionDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingHeroOptionDlg.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-GameMapHeader	C:\Dev\Heroes 3 Exp 2\CampaignEditor\GameMapHeader.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-ScenarioPropsCrossoverPage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsCrossoverPage.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-ScenarioPropsGeneralPage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsGeneralPage.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-ScenarioPropsProloguePage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsProloguePage.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-ScenarioPropsSheet	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsSheet.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-CampaignMapWnd	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignMapWnd.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-CampaignView	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignView.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-MainFrame	C:\Dev\Heroes 3 Exp 2\CampaignEditor\MainFrame.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
-StdAfx	C:\Dev\Heroes 3 Exp 2\CampaignEditor\StdAfx.cpp	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); StdAfx.cpp is the AppWizard stub that creates the precompiled header (/Yc)
+unit	source	compiled	basis
+CampaignEditorText	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignEditorText.cpp	2000-09-01T01:43:24Z	inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's; the second is inferred: retail compiled the campaign editor's sources that read no precompiled header in a batch of their own, Campaign.cpp (01:43:22) and TownTypeTraits.cpp (01:43:34, source-paths.tsv) among them, and in that window only 01:43:24 and 01:43:28 put the file's anonymous namespace where retail's .bss walk has akGeneralStringImp (64th of the object's 80 file-scope entries) and inside every text namespace where retail has its akStringImp; 01:43:28 would shorten the number to nine digits
+CampaignPropsDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignPropsDlg.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+NewCampaignDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\NewCampaignDlg.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+EditCrossoverScenarioOptionDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditCrossoverScenarioOptionDlg.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+EditStartingHeroOptionDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingHeroOptionDlg.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+GameMapHeader	C:\Dev\Heroes 3 Exp 2\CampaignEditor\GameMapHeader.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+ScenarioPropsCrossoverPage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsCrossoverPage.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+ScenarioPropsGeneralPage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsGeneralPage.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+ScenarioPropsProloguePage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsProloguePage.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+ScenarioPropsSheet	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsSheet.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+CampaignMapWnd	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignMapWnd.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+CampaignView	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignView.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+MainFrame	C:\Dev\Heroes 3 Exp 2\CampaignEditor\MainFrame.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); the file name is the tree's
+StdAfx	C:\Dev\Heroes 3 Exp 2\CampaignEditor\StdAfx.cpp		inferred: retail's campaign editor directory, proven by 6 CampaignEditor\ units (source-paths.tsv); StdAfx.cpp is the AppWizard stub that creates the precompiled header (/Yc)

@@ -3,7 +3,10 @@
 // heading line. SText::initialize copies every group into a buffer of its
 // own once, spelling each ellipsis character out as three periods, and
 // points the group's strings into it.
-#include "CampaignEditor/stdafx.h"
+// No stdafx.h: the text reads no MFC. Retail compiled this file without the
+// precompiled header, and its two SText::initialize guards fit $S459 and
+// $S468 (both placed in .bss); MFC's headers would put 198 more compiler
+// names ahead of them.
 #include "CampaignEditor/common.h"
 
 #include <string.h>
@@ -428,17 +431,20 @@ VA_COMPGEN(0x00418180, 0xb, STATIC_CTOR, SHelpMenuText::kAboutStr)
 DATA(0x004c6f58) const char* const& kAboutStr = akStringImp[1];
 }
 
+// Each group's buffer is pAutoTextBuf, as the map editor's are (Dreamcast's
+// name for the game's text buffer of the same shape): under it the 14 statics
+// fall in retail's .bss order, every one of them (docs/vc6/data-layout.md).
 // Loki MapEditorText.cpp uses a running baseID and one index for both passes.
 // The campaign retail body follows the same group-copy algorithm; advancing
 // past each following heading here recovers its address-calculation order.
-#define LOAD_TEXT_GROUP(apStrings, numStrings, pBuffer, bufferDeclaration)               \
+#define LOAD_TEXT_GROUP(apStrings, numStrings, bufferDeclaration)                        \
     {                                                                                    \
         size_t size = 0;                                                                 \
         unsigned int i;                                                                  \
         for (i = 0; i < numStrings; i++)                                                 \
             size += getTextLength(pText->GetText(baseID + i)) + 1;                       \
         bufferDeclaration                                                                \
-        char* p = pBuffer.get();                                                         \
+        char* p = pAutoTextBuf.get();                                                    \
         if (p == NULL)                                                                   \
             throw TAllocationFailure();                                                  \
         for (i = 0; i < numStrings; i++) {                                               \
@@ -461,36 +467,36 @@ void SText::initialize()
     if (pText.get() == NULL)
         throw TRuntimeError();
     unsigned int baseID = 2;
-    LOAD_TEXT_GROUP(akGeneralStringImp, kNumGeneralStrings, pGeneralTexts,
-        DATA_COMPGEN_GUARD(0x004c719c, firstTextBuffersGuard, pGeneralTexts)
-        DATA(0x004c7100) static TAutoArrayPtr<char> pGeneralTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SCampaignPropsDlgText::akStringImp, SCampaignPropsDlgText::kNumStrings, pCampaignPropsDlgTexts,
-        DATA(0x004c7148) static TAutoArrayPtr<char> pCampaignPropsDlgTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SEditCrossoverScenarioOptionDlgText::akStringImp, SEditCrossoverScenarioOptionDlgText::kNumStrings, pEditCrossoverScenarioOptionDlgTexts,
-        DATA(0x004c72b8) static TAutoArrayPtr<char> pEditCrossoverScenarioOptionDlgTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SEditStartingBonusDlgText::akStringImp, SEditStartingBonusDlgText::kNumStrings, pEditStartingBonusDlgTexts,
-        DATA(0x004c7078) static TAutoArrayPtr<char> pEditStartingBonusDlgTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SEditStartingHeroOptionDlgText::akStringImp, SEditStartingHeroOptionDlgText::kNumStrings, pEditStartingHeroOptionDlgTexts,
-        DATA(0x004c7188) static TAutoArrayPtr<char> pEditStartingHeroOptionDlgTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SNewCampaignDlgText::akStringImp, SNewCampaignDlgText::kNumStrings, pNewCampaignDlgTexts,
-        DATA(0x004c7070) static TAutoArrayPtr<char> pNewCampaignDlgTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SScenarioPropsCrossoverPageText::akStringImp, SScenarioPropsCrossoverPageText::kNumStrings, pScenarioPropsCrossoverPageTexts,
-        DATA(0x004c7180) static TAutoArrayPtr<char> pScenarioPropsCrossoverPageTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SScenarioPropsGeneralPageText::akStringImp, SScenarioPropsGeneralPageText::kNumStrings, pScenarioPropsGeneralPageTexts,
-        DATA(0x004c7068) static TAutoArrayPtr<char> pScenarioPropsGeneralPageTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SScenarioPropsProloguePageText::akStringImp, SScenarioPropsProloguePageText::kNumStrings, pScenarioPropsProloguePageTexts,
-        DATA_COMPGEN_GUARD(0x004c71d4, remainingTextBuffersGuard, pScenarioPropsProloguePageTexts)
-        DATA(0x004c7178) static TAutoArrayPtr<char> pScenarioPropsProloguePageTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SScenarioPropsStartingOptionsPageText::akStringImp, SScenarioPropsStartingOptionsPageText::kNumStrings, pScenarioPropsStartingOptionsPageTexts,
-        DATA(0x004c71b0) static TAutoArrayPtr<char> pScenarioPropsStartingOptionsPageTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SMainMenuText::akStringImp, SMainMenuText::kNumStrings, pMainMenuTexts,
-        DATA(0x004c7170) static TAutoArrayPtr<char> pMainMenuTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SFileMenuText::akStringImp, SFileMenuText::kNumStrings, pFileMenuTexts,
-        DATA(0x004c71a8) static TAutoArrayPtr<char> pFileMenuTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SEditMenuText::akStringImp, SEditMenuText::kNumStrings, pEditMenuTexts,
-        DATA(0x004c7090) static TAutoArrayPtr<char> pEditMenuTexts(new char[size]);)
-    LOAD_TEXT_GROUP(SHelpMenuText::akStringImp, SHelpMenuText::kNumStrings, pHelpMenuTexts,
-        DATA(0x004c71a0) static TAutoArrayPtr<char> pHelpMenuTexts(new char[size]);)
+    LOAD_TEXT_GROUP(akGeneralStringImp, kNumGeneralStrings,
+        DATA_COMPGEN_GUARD(0x004c719c, firstTextBuffersGuard, pAutoTextBuf)
+        DATA(0x004c7100) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SCampaignPropsDlgText::akStringImp, SCampaignPropsDlgText::kNumStrings,
+        DATA(0x004c7148) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SEditCrossoverScenarioOptionDlgText::akStringImp, SEditCrossoverScenarioOptionDlgText::kNumStrings,
+        DATA(0x004c72b8) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SEditStartingBonusDlgText::akStringImp, SEditStartingBonusDlgText::kNumStrings,
+        DATA(0x004c7078) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SEditStartingHeroOptionDlgText::akStringImp, SEditStartingHeroOptionDlgText::kNumStrings,
+        DATA(0x004c7188) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SNewCampaignDlgText::akStringImp, SNewCampaignDlgText::kNumStrings,
+        DATA(0x004c7070) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SScenarioPropsCrossoverPageText::akStringImp, SScenarioPropsCrossoverPageText::kNumStrings,
+        DATA(0x004c7180) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SScenarioPropsGeneralPageText::akStringImp, SScenarioPropsGeneralPageText::kNumStrings,
+        DATA(0x004c7068) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SScenarioPropsProloguePageText::akStringImp, SScenarioPropsProloguePageText::kNumStrings,
+        DATA_COMPGEN_GUARD(0x004c71d4, remainingTextBuffersGuard, pAutoTextBuf)
+        DATA(0x004c7178) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SScenarioPropsStartingOptionsPageText::akStringImp, SScenarioPropsStartingOptionsPageText::kNumStrings,
+        DATA(0x004c71b0) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SMainMenuText::akStringImp, SMainMenuText::kNumStrings,
+        DATA(0x004c7170) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SFileMenuText::akStringImp, SFileMenuText::kNumStrings,
+        DATA(0x004c71a8) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SEditMenuText::akStringImp, SEditMenuText::kNumStrings,
+        DATA(0x004c7090) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
+    LOAD_TEXT_GROUP(SHelpMenuText::akStringImp, SHelpMenuText::kNumStrings,
+        DATA(0x004c71a0) static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
 }
 
 #undef LOAD_TEXT_GROUP
@@ -498,17 +504,17 @@ void SText::initialize()
 // Retail initialize() registers these cleanups in group order, from 0x4190b0
 // down to 0x418f10. Each cleanup tests its buffer's ownership byte and deletes
 // its pointer at +4; the DATA claims above identify the same initialization stores.
-VA_COMPGEN(0x004190b0, 0x16, STATIC_DTOR, pGeneralTexts)
-VA_COMPGEN(0x00419090, 0x16, STATIC_DTOR, pCampaignPropsDlgTexts)
-VA_COMPGEN(0x00419070, 0x16, STATIC_DTOR, pEditCrossoverScenarioOptionDlgTexts)
-VA_COMPGEN(0x00419050, 0x16, STATIC_DTOR, pEditStartingBonusDlgTexts)
-VA_COMPGEN(0x00419030, 0x16, STATIC_DTOR, pEditStartingHeroOptionDlgTexts)
-VA_COMPGEN(0x00419010, 0x16, STATIC_DTOR, pNewCampaignDlgTexts)
-VA_COMPGEN(0x00418ff0, 0x16, STATIC_DTOR, pScenarioPropsCrossoverPageTexts)
-VA_COMPGEN(0x00418fd0, 0x16, STATIC_DTOR, pScenarioPropsGeneralPageTexts)
-VA_COMPGEN(0x00418fb0, 0x16, STATIC_DTOR, pScenarioPropsProloguePageTexts)
-VA_COMPGEN(0x00418f90, 0x16, STATIC_DTOR, pScenarioPropsStartingOptionsPageTexts)
-VA_COMPGEN(0x00418f70, 0x16, STATIC_DTOR, pMainMenuTexts)
-VA_COMPGEN(0x00418f50, 0x16, STATIC_DTOR, pFileMenuTexts)
-VA_COMPGEN(0x00418f30, 0x16, STATIC_DTOR, pEditMenuTexts)
-VA_COMPGEN(0x00418f10, 0x16, STATIC_DTOR, pHelpMenuTexts)
+VA_COMPGEN(0x004190b0, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00419090, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00419070, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00419050, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00419030, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00419010, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418ff0, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418fd0, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418fb0, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418f90, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418f70, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418f50, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418f30, 0x16, STATIC_DTOR, pAutoTextBuf)
+VA_COMPGEN(0x00418f10, 0x16, STATIC_DTOR, pAutoTextBuf)
