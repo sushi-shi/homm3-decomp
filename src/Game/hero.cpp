@@ -61,10 +61,13 @@ DATA(0x00698a94) int stables_bonus;
 // giHeroScreenSrcIndex and divideStatus, is named), and only a static lets
 // VC6 keep the inlined rotate_backpack / disassembly `this` copy apart from
 // the pointer load, as retail does (THeroScreenWindow::WindowHandler
-// 98.32 -> 99.9x%). Static linkage for g_heroScreenHeroPosition,
+// 98.32 -> 99.9x%). Static linkage for g_selectedHeroIndex,
 // gbNoDismiss, iOrigHeroViewID or heroWin changes no body in this unit.
-DATA(0x00698b20) static hero* g_currentHero;
-DATA(0x00698a84) int g_heroScreenHeroPosition;
+// Defined with a zero: retail lays it out behind hero's walk-ordered .bss
+// (docs/vc6/data-layout.md).
+DATA(0x00698b20) static hero* g_currentHero = NULL;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x00698a84) int g_selectedHeroIndex;
 DATA(0x00698a90) int gbNoDismiss;
 DATA(0x00698a50) int iOrigHeroViewID;
 DATA(0x00698a78) THeroScreenWindow* heroWin;
@@ -76,7 +79,8 @@ DATA(0x00698a44) int divideStatus;
 // Original move_constants; the loader and consumers share these fields.
 DATA(0x00698a98) type_movement_constants move_constants;
 
-DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraits[4];
+// Name fits retail's .bss order; no native spelling.
+DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraitsTable[4];
 // The specialty table itself and the const reference every reader goes
 // through, the campaignmap.obj pattern: retail's writable array is at
 // 0x678420 and the reference cell immediately after it at 0x679c80, which is
@@ -246,7 +250,7 @@ const THeroSpecificAbility (&akHeroSpecificAbilities)[kNumHeroes] =
     g_heroSpecificAbilitiesImp;
 DATA(0x00679c84)
 const type_ballistics_traits (&const_ballistics_traits)[4] =
-    g_ballisticsTraits;
+    g_ballisticsTraitsTable;
 // Experience needed to REACH each level, levels 1..12. Retail keeps it
 // in .DATA at 0x679c88 (not .rdata - hence no `const`), immediately
 // after the two reference cells at 0x679c80 / 0x679c84, and addresses
@@ -550,14 +554,14 @@ bool initialize_ballistics_table()
         const TSpreadsheetResource::TStringVector& values =
             resource->GetRow(i + 2);
         int column = 2;
-        g_ballisticsTraits[i].chance_to_hit_main_building = atoi(values[column++]);
-        g_ballisticsTraits[i].chance_to_hit_tower = atoi(values[column++]);
-        g_ballisticsTraits[i].chance_to_hit_drawbridge = atoi(values[column++]);
-        g_ballisticsTraits[i].chance_to_hit_wall = atoi(values[column++]);
-        g_ballisticsTraits[i].shots = atoi(values[column++]);
+        g_ballisticsTraitsTable[i].chance_to_hit_main_building = atoi(values[column++]);
+        g_ballisticsTraitsTable[i].chance_to_hit_tower = atoi(values[column++]);
+        g_ballisticsTraitsTable[i].chance_to_hit_drawbridge = atoi(values[column++]);
+        g_ballisticsTraitsTable[i].chance_to_hit_wall = atoi(values[column++]);
+        g_ballisticsTraitsTable[i].shots = atoi(values[column++]);
         int level;
         for (level = 0; level < 3; ++level)
-            g_ballisticsTraits[i].chance_to_inflict_damage[level] =
+            g_ballisticsTraitsTable[i].chance_to_inflict_damage[level] =
                 atoi(values[column++]);
     }
 
@@ -3725,10 +3729,10 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 break;
             if (holding_artifact.type != eArtifactNone)
                 break;
-            g_heroScreenHeroPosition =
+            g_selectedHeroIndex =
                 m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
             g_currentHero =
-                gpGame->GetHero(localPlayer->heroes[g_heroScreenHeroPosition]);
+                gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
             SetupHeroView();
             DrawWindow(true, 0xffff0001, 0xffff);
             break;
@@ -4286,7 +4290,7 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                      iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<int>(portraitName));
 
-    if (m_topHero + iWhich == g_heroScreenHeroPosition) {
+    if (m_topHero + iWhich == g_selectedHeroIndex) {
         WidgetSetStatus(0x8a, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_Y, 0x8a,
                          0x57 + 54 * iWhich);
@@ -4361,7 +4365,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
     }
 
     playerData* localPlayer = gpGame->GetLocalPlayer();
-    g_heroScreenHeroPosition = localPlayer->FindHero(g_currentHero->id);
+    g_selectedHeroIndex = localPlayer->FindHero(g_currentHero->id);
     heroWin->SetupHeroView();
 
     if (bQuickView) {

@@ -208,7 +208,7 @@ include/Game/cmbtmgr.h	dimension	3	static const float CombatSpeedMod[[]3];	the t
 include/Game/cmbtmgr.h	dimension	8	signed char m_extraHexOffsets[[]8];	the capacity of an obstacle's extra-hex offset list (retail layout)
 src/Game/hero.cpp	bound	*	*GetNumberOfRows() < *	the row count of the text resource this loader reads (MOVEMENT.TXT, BALLIST.TXT); the TXT file fixes it
 src/Game/hero.cpp	bound	20	for (i = 0; i <= 20; ++i)	the row count of the text resource this loader reads (MOVEMENT.TXT: type_movement_constants::m_land[21])
-src/Game/hero.cpp	bound	4	for (i = 0; i < 4; ++i) {	the row count of the text resource this loader reads (BALLIST.TXT: g_ballisticsTraits[4], one row per mastery)
+src/Game/hero.cpp	bound	4	for (i = 0; i < 4; ++i) {	the row count of the text resource this loader reads (BALLIST.TXT: g_ballisticsTraitsTable[4], one row per mastery)
 src/Game/hero.cpp	bound	3	for (level = 0; level < 3; ++level)	the three damage-chance columns of a ballistics row (chance_to_inflict_damage[3])
 src/Game/hero.cpp	bound	12	*<= 12*	the experience table's length (g_experienceForLevel[12], retail data); past level 12 a formula takes over
 src/Game/hero.cpp	dimension	12	static short g_experienceForLevel[[]12] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it

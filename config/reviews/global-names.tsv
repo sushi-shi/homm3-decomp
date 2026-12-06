@@ -510,9 +510,9 @@ g_randomTavernText	no-compatible-dc-ref
 g_gameTypeWindow	no-compatible-dc-ref		Windows 0x6972d8 (0x4d5505, 0x4d58df, 0x4d5a15). The game-type constructor stores this, GameTypeWindowHandler reads the slot and the destructor clears it. Dreamcast 0x1e45a4 has no data name (0xc91ac, 0xc95fc).
 g_heroScreenArmyStripLive	proven	?divideStatus@@3HA
 g_heroScreenHeroId	proven	iOrigHeroViewID	HeroView stores the entry hero ID into iOrigHeroViewID before initializing holding_artifact. The player roster index is computed later by FindHero.
-g_ballisticsTraits	no-compatible-dc-ref		Complete 0x698a58 (type_ballistics_traits[4]) is referenced by 0x4d7240 initialize_ballistics_table. Complete fills the writable ballistics records. The native const_ballistics_traits is the separately paired array-reference cell. No matching named data reference in initialize_ballistics_table (DC 0xca984).
+g_ballisticsTraitsTable	no-compatible-dc-ref		Complete 0x698a58 (type_ballistics_traits[4]) is referenced by 0x4d7240 initialize_ballistics_table. Complete fills the writable ballistics records. The native const_ballistics_traits is the separately paired array-reference cell. No matching named data reference in initialize_ballistics_table (DC 0xca984).
 g_heroScreenWindow	proven	?heroWin@@3PAVTHeroScreenWindow@@A
-g_heroScreenHeroPosition	counterpart-unnamed		HeroView stores playerData::FindHero’s roster index at unnamed DC 0x1e5b2c (dc 0xd2f4e..0xd2f54). iOrigHeroViewID stores the hero ID separately.
+g_selectedHeroIndex	counterpart-unnamed		HeroView stores playerData::FindHero’s roster index at unnamed DC 0x1e5b2c (dc 0xd2f4e..0xd2f54). iOrigHeroViewID stores the hero ID separately.
 g_heroScreenDraggedArtifact	proven	?holding_artifact@@3Utype_artifact@@A
 g_heroScreenNoDismiss	proven	?gbNoDismiss@@3HA
 g_stablesMovementBonus	proven	?stables_bonus@@3JA

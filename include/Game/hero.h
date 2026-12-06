@@ -1372,7 +1372,7 @@ extern int giHeroScreenSrcIndex;
 // The hero on screen is hero.cpp's own static (g_currentHero there).
 // HeroView stores GetLocalPlayer()->FindHero(gpCurrentHero->id) here before
 // SetupHeroView. UpdateHeroLocator compares it with topHero + locator index.
-extern int g_heroScreenHeroPosition;
+extern int g_selectedHeroIndex;
 // HeroView's second argument, stashed on entry (0x4e1809 stores EDX
 // straight into this cell). SetupHeroView reads it as the "dismiss button
 // stays dead" latch, a full DWORD. The name is role-derived from
