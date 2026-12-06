@@ -608,6 +608,8 @@ void type_record_show_boat::replay(bool draw)
     m_currentBoat->mapY = m_location.y;
     m_currentBoat->mapZ = m_location.z;
     m_currentBoat->obscure_cell();
+    // GetMapExtra(m_location), the by-value overload, changes this body and
+    // the erase and show-hero replays.
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);

@@ -744,6 +744,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         TSecondarySkill skill = BlackBox->SecondarySkills[i].type;
         TSkillMastery level = BlackBox->SecondarySkills[i].level;
         unsigned char skillGiven = 0;
+        // hero::get_secondary_skill for these level reads measures 97.48.
         if (current_hero->SSLevel[skill] == 0
             && current_hero->numSSs < kNumSecSkillsPerHero) {
             current_hero->GiveSS(skill, level);
@@ -5886,6 +5887,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)
         AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
+    // hero::get_secondary_skill for the two Tactics reads measures 94.92.
     if (!rightHuman && rightHero
         && rightHero->SSLevel[eSecSkillBattleTactics]
                > leftHero->SSLevel[eSecSkillBattleTactics])

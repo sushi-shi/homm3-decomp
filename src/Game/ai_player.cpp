@@ -4516,6 +4516,7 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
                                         + (point.y - origin.y)
                                           * (point.y - origin.y))) > distance)
                 continue;
+            // GetMapExtra(point), the by-value overload, changes this body.
             if (GetMapExtra(point.x, point.y, point.z) & playerBit)
                 continue;
 

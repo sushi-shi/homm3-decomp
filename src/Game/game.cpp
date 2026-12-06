@@ -6690,6 +6690,7 @@ DC_LOC(7461, 43)
 void game::ClaimShipyard(type_point location, int newPlayerOwner)
 {
     // DC 7462 acquires cell before 7464 initializes the hero pointer.
+    // get_cell(location) changes this body (the point is copied).
     NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
     hero* this_hero = NULL;
     if (cell->type == HERO) {
