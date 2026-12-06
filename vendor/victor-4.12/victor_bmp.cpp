@@ -1,0 +1,634 @@
+#include <stdlib.h>
+#include <string.h>
+
+#include "victor.h"
+
+// The read buffer's extra rows per pixel layout (1-bit, 4-bit, 8-bit,
+// 24-bit, RLE4, RLE8).
+unsigned char g_victorBmpRowFactors[8] = { 0, 2, 0, 0, 2, 1, 0, 0 };
+
+// The module's lock and its cleanup, entry 1 of g_victorModuleCleanups:
+// the table pulls this member through it (docs/vc6/victor-library.md).
+static VictorLock g_victorLock7;
+
+// The module's state, shared by one call at a time under the lock: the
+// open file, the rows and columns to transfer, the offsets of the pixels
+// and the colour table, the colour count and whether the file has a
+// Windows (not OS/2) header.
+static HFILE g_victorBmpFile;
+static unsigned int g_victorBmpRows;
+static unsigned int g_victorBmpColumns;
+static long g_victorBmpDataOffset;
+static long g_victorBmpPaletteOffset;
+static int g_victorBmpColors;
+static int g_victorBmpWindowsHeader;
+
+int __stdcall loadbmppalette(const char* filename, RGBQUAD* palette);
+static int __stdcall victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header);
+static int __stdcall victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header);
+static int __stdcall victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header);
+static int __stdcall victorBmpUnpackRle8(unsigned char* destination, unsigned char* source, int count);
+static int __stdcall victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count);
+static void __stdcall victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count);
+static int __stdcall victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count);
+static int __stdcall victorBmpPackLiteral(int count, unsigned char* destination, unsigned char* source);
+static void __stdcall victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count);
+static int __stdcall victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count);
+static int __stdcall victorBmpWritePixels(imgdes* image, int compress);
+static int __stdcall victorBmpWritePalette(imgdes* image, int* colors);
+
+// Reads a BMP file into the image area and its colour table into the
+// image's palette.
+int __stdcall loadbmp(const char* filename, imgdes* image)
+{
+    BITMAPINFOHEADER header;
+    OFSTRUCT file;
+    int status = victorValidateBitmap(image);
+    if (status)
+        return status;
+    if (!g_victorLock7.m_initialized) {
+        InitializeCriticalSection(&g_victorLock7.m_section);
+        g_victorLock7.m_initialized = 1;
+    }
+    EnterCriticalSection(&g_victorLock7.m_section);
+    status = victorBmpReadInfo(filename, &header);
+    if (!status) {
+        g_victorBmpFile = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+        if (g_victorBmpFile < 0) {
+            status = -4;
+        } else {
+            g_victorBmpRows = image->endy - image->sty + 1;
+            if (static_cast<unsigned int>(header.biHeight) < g_victorBmpRows)
+                g_victorBmpRows = header.biHeight;
+            g_victorBmpColumns = image->endx - image->stx + 1;
+            if (static_cast<unsigned int>(header.biWidth) < g_victorBmpColumns)
+                g_victorBmpColumns = header.biWidth;
+            status = victorBmpCheck(image, &header);
+            if (!status) {
+                _llseek(g_victorBmpFile, g_victorBmpDataOffset, 0);
+                status = victorBmpReadPixels(image, &header);
+            }
+            _lclose(g_victorBmpFile);
+        }
+    }
+    LeaveCriticalSection(&g_victorLock7.m_section);
+    if (!status) {
+        if (image->palette)
+            image->colors = loadbmppalette(filename, image->palette);
+        else
+            image->colors = 0;
+        image->imgtype &= ~1;
+        if (image->hBitmap)
+            victorUploadPalette(image);
+    }
+    return status;
+}
+
+// The colour table, Windows (RGBQUAD) or OS/2 (RGBTRIPLE); returns its
+// count, zero for a 24-bit file.
+int __stdcall loadbmppalette(const char* filename, RGBQUAD* palette)
+{
+    BITMAPINFOHEADER header;
+    OFSTRUCT file;
+    if (!g_victorLock7.m_initialized) {
+        InitializeCriticalSection(&g_victorLock7.m_section);
+        g_victorLock7.m_initialized = 1;
+    }
+    EnterCriticalSection(&g_victorLock7.m_section);
+    int status = victorBmpReadInfo(filename, &header);
+    if (!status) {
+        if (header.biBitCount == 24) {
+            status = 0;
+        } else {
+            g_victorBmpFile = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+            _llseek(g_victorBmpFile, g_victorBmpPaletteOffset, 0);
+            unsigned int size = (g_victorBmpWindowsHeader ? 4 : 3) * g_victorBmpColors;
+            unsigned char* colors = static_cast<unsigned char*>(malloc(size));
+            if (!colors) {
+                status = -14;
+            } else {
+                _lread(g_victorBmpFile, colors, size);
+                status = victorBmpConvertPalette(colors, palette, g_victorBmpColors);
+                free(colors);
+            }
+            _lclose(g_victorBmpFile);
+        }
+    }
+    LeaveCriticalSection(&g_victorLock7.m_section);
+    return status;
+}
+
+// Reads the rows bottom-up through a 96 KB buffer, unpacking 4-bit and
+// run-length rows, into the area's rows.
+static int __stdcall victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
+{
+    unsigned int consumed = 0;
+    int status = 0;
+    unsigned int end = 0;
+    unsigned int filled = 0;
+    int layout;
+    if (header->biBitCount == 8)
+        layout = header->biCompression ? 6 : 3;
+    else if (header->biBitCount == 4)
+        layout = header->biCompression ? 5 : 2;
+    else if (header->biBitCount == 24)
+        layout = 4;
+    else
+        layout = 1;
+    unsigned int bits = header->biBitCount;
+    unsigned int lineBytes = ((header->biWidth * bits + 31) & ~0x18) >> 3;
+    if (bits == 4)
+        bits = 8;
+    unsigned char* buffer = static_cast<unsigned char*>(
+        malloc(g_victorBmpRowFactors[layout - 1] * lineBytes + 0x18004));
+    if (!buffer)
+        return -14;
+    unsigned char* row = buffer + 0x18000;
+    unsigned char* destination = image->ibuff + ((image->stx * bits) >> 3)
+        + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
+    unsigned int copy = (image->bmh->biBitCount >> 3) * g_victorBmpColumns;
+    unsigned int lines = header->biHeight;
+    int inArea = 0;
+    while (lines) {
+        if (consumed >= end) {
+            filled -= consumed;
+            if (static_cast<int>(filled) < 0)
+                filled = 0;
+            memcpy(buffer, buffer + consumed, filled);
+            filled += _lread(g_victorBmpFile, buffer + filled, 0x18000 - filled);
+            if (!filled)
+                break;
+            unsigned int reserve = lineBytes;
+            if (header->biBitCount <= 8)
+                reserve += lineBytes;
+            end = filled - reserve;
+            if (static_cast<int>(end) <= 0)
+                end = filled;
+            consumed = 0;
+        }
+        if (lines-- <= g_victorBmpRows)
+            inArea = 1;
+        int length;
+        switch (layout) {
+        case 1:
+            if (inArea)
+                victorInsertBits(destination, buffer + consumed, image->stx, g_victorBmpColumns);
+            consumed += lineBytes;
+            break;
+        case 2:
+            victorBmpUnpack4(row, buffer + consumed, copy);
+            if (inArea)
+                memcpy(destination, row, copy);
+            consumed += lineBytes;
+            break;
+        case 3:
+            if (inArea)
+                memcpy(destination, buffer + consumed, copy);
+            consumed += lineBytes;
+            break;
+        case 4:
+            if (inArea)
+                memcpy(destination, buffer + consumed, copy);
+            consumed += lineBytes;
+            break;
+        case 5:
+        case 6:
+            if (layout == 5)
+                length = victorBmpUnpackRle4(row, buffer + consumed, lineBytes * 2);
+            else
+                length = victorBmpUnpackRle8(row, buffer + consumed, lineBytes);
+            if (length < 0 && length != -100) {
+                if (length == -9)
+                    status = -9;
+                goto done;
+            }
+            if (inArea)
+                memcpy(destination, row, copy);
+            consumed += length;
+            break;
+        }
+        if (inArea)
+            destination += image->buffwidth;
+    }
+done:
+    free(buffer);
+    return status;
+}
+
+// A 4-bit file may be read into an 8-bit image; RLE compression must
+// match the depth.
+static int __stdcall victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header)
+{
+    unsigned int imageBits = image->bmh->biBitCount;
+    unsigned short bits = header->biBitCount;
+    if (bits != imageBits && static_cast<unsigned int>(bits) * 2 != imageBits)
+        return -26;
+    if ((header->biCompression == BI_RLE8 && bits != 8)
+        || (header->biCompression == BI_RLE4 && bits != 4))
+        return -9;
+    return 0;
+}
+
+// The file and bitmap headers (an OS/2 core header widened), with the
+// defaults filled in.
+static int __stdcall victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
+{
+    BITMAPFILEHEADER fileHeader;
+    BITMAPINFOHEADER information;
+    OFSTRUCT file;
+    int status = 0;
+    HFILE handle = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+    if (handle < 0)
+        return -4;
+    _lread(handle, &fileHeader, sizeof(fileHeader));
+    if (fileHeader.bfType != 0x4d42) {
+        status = -27;
+    } else {
+        g_victorBmpDataOffset = fileHeader.bfOffBits;
+        if (_lread(handle, &information, sizeof(information)) != sizeof(information)) {
+            status = -27;
+        } else {
+            memset(header, 0, sizeof(*header));
+            if (information.biSize > sizeof(BITMAPCOREHEADER)) {
+                g_victorBmpWindowsHeader = 1;
+                memcpy(header, &information, sizeof(*header));
+            } else {
+                BITMAPCOREHEADER* core = reinterpret_cast<BITMAPCOREHEADER*>(&information);
+                g_victorBmpWindowsHeader = 0;
+                header->biSize = sizeof(BITMAPINFOHEADER);
+                header->biWidth = core->bcWidth;
+                header->biHeight = core->bcHeight;
+                header->biPlanes = core->bcPlanes;
+                header->biBitCount = core->bcBitCount;
+                header->biCompression = 0;
+            }
+            if (!header->biClrUsed) {
+                if (header->biBitCount == 24)
+                    header->biClrUsed = 0;
+                else
+                    header->biClrUsed = 1 << header->biBitCount;
+            }
+            if (!header->biClrImportant)
+                header->biClrImportant = header->biClrUsed;
+            if (!header->biSizeImage)
+                header->biSizeImage = (header->biBitCount * header->biWidth + 31) / 32
+                    * header->biHeight * 4;
+            g_victorBmpPaletteOffset = information.biSize + 14;
+            g_victorBmpColors = header->biClrUsed;
+        }
+    }
+    _lclose(handle);
+    return status;
+}
+
+// Unpacks one RLE8 row; returns the bytes read, -100 at the end of the
+// bitmap, -9 for a delta or a malformed row. An absolute run past the
+// row's end copies the (negative) overshoot as its length.
+static int __stdcall victorBmpUnpackRle8(unsigned char* destination, unsigned char* source, int count)
+{
+    unsigned char* start = source;
+    while (count >= 0) {
+        int length = *source++;
+        if (length) {
+            count -= length;
+            if (count < 0)
+                length += count;
+            memset(destination, *source, length);
+            ++source;
+        } else {
+            length = *source++;
+            if (length >= 3) {
+                count -= length;
+                if (count < 0)
+                    length = count;
+                memcpy(destination, source, length);
+                source += length;
+                if (reinterpret_cast<unsigned long>(source) & 1)
+                    ++source;
+            } else if (!length) {
+                return source - start;
+            } else if (length == 1) {
+                return -100;
+            } else if (length == 2) {
+                break;
+            }
+        }
+        destination += length;
+    }
+    return -9;
+}
+
+// Unpacks one RLE4 row into one pixel per byte. An encoded run past the
+// row's end takes the (negative) overshoot as its length.
+static int __stdcall victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count)
+{
+    unsigned char* start = source;
+    unsigned char pair[2];
+    while (count >= 0) {
+        int length = *source++;
+        if (length) {
+            pair[0] = static_cast<unsigned char>(*source >> 4);
+            pair[1] = static_cast<unsigned char>(*source & 0xf);
+            ++source;
+            count -= length;
+            if (count < 0)
+                length = count;
+            for (int i = 0; i < length; ++i)
+                *destination++ = pair[i & 1];
+        } else {
+            length = *source++;
+            if (length >= 3) {
+                count -= length;
+                if (count < 0)
+                    length += count;
+                for (int i = 0; i < length; ++i) {
+                    if (!(i & 1))
+                        *destination = static_cast<unsigned char>(*source++ >> 4);
+                    else
+                        *destination = static_cast<unsigned char>(source[-1] & 0xf);
+                    ++destination;
+                }
+                if (reinterpret_cast<unsigned long>(source) & 1)
+                    ++source;
+            } else if (!length) {
+                return source - start;
+            } else if (length == 1) {
+                return -100;
+            } else if (length == 2) {
+                break;
+            }
+        }
+    }
+    return -9;
+}
+
+static void __stdcall victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count)
+{
+    for (int i = 0; i < count; ++i) {
+        unsigned char value = *source;
+        if (!(i & 1)) {
+            *destination = static_cast<unsigned char>(value >> 4);
+        } else {
+            ++source;
+            *destination = static_cast<unsigned char>(value & 0xf);
+        }
+        ++destination;
+    }
+}
+
+// Packs one row as RLE8 in chunks of at most 255 pixels, ended by an
+// end-of-line code; single pixels pair into literals.
+static int __stdcall victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count)
+{
+    unsigned char runs[260];
+    unsigned char* start = destination;
+    while (count > 0) {
+        int chunk = count < 0xff ? count : 0xff;
+        victorBmpCountRuns(source, runs, chunk);
+        int literal = 0;
+        int i = 0;
+        unsigned int run = runs[0];
+        while (run) {
+            if (run == 1) {
+                ++literal;
+                if (runs[i + 1] == 1) {
+                    ++literal;
+                    i += 2;
+                    run = runs[i];
+                    continue;
+                }
+                destination += victorBmpPackLiteral(literal, destination, source);
+                source += literal;
+                literal = 0;
+            } else {
+                if (literal) {
+                    destination += victorBmpPackLiteral(literal, destination, source);
+                    source += literal;
+                    literal = 0;
+                }
+                *destination++ = static_cast<unsigned char>(run);
+                *destination++ = *source;
+                source += run;
+            }
+            ++i;
+            run = runs[i];
+        }
+        if (literal) {
+            destination += victorBmpPackLiteral(literal, destination, source);
+            source += literal;
+        }
+        count -= chunk;
+    }
+    *reinterpret_cast<int*>(destination) = 0;
+    return destination + 2 - start;
+}
+
+// An absolute run (padded to a word), or encoded runs of one when shorter
+// than three.
+static int __stdcall victorBmpPackLiteral(int count, unsigned char* destination, unsigned char* source)
+{
+    unsigned char* start = destination;
+    if (count >= 3) {
+        *destination++ = 0;
+        *destination++ = static_cast<unsigned char>(count);
+        memcpy(destination, source, count);
+        destination += count;
+        if (count & 1)
+            *destination++ = 0;
+        return destination - start;
+    }
+    while (count--) {
+        *destination++ = 1;
+        *destination++ = *source++;
+    }
+    return destination - start;
+}
+
+// The lengths of the runs of equal bytes, ended by a zero.
+static void __stdcall victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count)
+{
+    int run = 1;
+    unsigned char previous = *source++;
+    while (--count) {
+        unsigned char value = *source++;
+        if (value == previous) {
+            ++run;
+        } else {
+            *runs++ = static_cast<unsigned char>(run);
+            previous = value;
+            run = 1;
+        }
+    }
+    *reinterpret_cast<int*>(runs) = run;
+}
+
+// The colour table into the palette (at most 256).
+static int __stdcall victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count)
+{
+    if (count > 256)
+        count = 256;
+    memset(palette, 0, count * sizeof(RGBQUAD));
+    unsigned char* to = reinterpret_cast<unsigned char*>(palette);
+    if (g_victorBmpWindowsHeader == 1) {
+        for (int i = count; i > 0; --i) {
+            to[2] = colors[2];
+            to[1] = colors[1];
+            to[0] = colors[0];
+            colors += 4;
+            to += 4;
+        }
+        return count;
+    }
+    for (int i = count; i > 0; --i) {
+        to[2] = colors[2];
+        to[1] = colors[1];
+        to[0] = colors[0];
+        colors += 3;
+        to += 4;
+    }
+    return count;
+}
+
+// Writes the image area as a BMP file, RLE8 when asked (8-bit images
+// only). A failed file is deleted.
+int __stdcall savebmp(const char* filename, imgdes* image, int compress)
+{
+    int colors;
+    BITMAPFILEHEADER fileHeader;
+    BITMAPINFOHEADER header;
+    OFSTRUCT file;
+    int status = victorValidateBitmap(image);
+    if (status)
+        return status;
+    if (!g_victorLock7.m_initialized) {
+        InitializeCriticalSection(&g_victorLock7.m_section);
+        g_victorLock7.m_initialized = 1;
+    }
+    EnterCriticalSection(&g_victorLock7.m_section);
+    g_victorBmpFile = OpenFile(filename, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
+    if (g_victorBmpFile < 0) {
+        status = -10;
+    } else {
+        g_victorBmpColumns = image->endx - image->stx + 1;
+        g_victorBmpRows = image->endy - image->sty + 1;
+        if (compress && image->bmh->biBitCount != 8) {
+            status = -9;
+        } else {
+            _llseek(g_victorBmpFile, sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER), 0);
+            status = victorBmpWritePalette(image, &colors);
+            if (!status) {
+                status = victorBmpWritePixels(image, compress);
+                if (!status) {
+                    memset(&fileHeader, 0, sizeof(fileHeader));
+                    memset(&header, 0, sizeof(header));
+                    header.biSize = sizeof(header);
+                    header.biWidth = g_victorBmpColumns;
+                    header.biHeight = g_victorBmpRows;
+                    header.biPlanes = 1;
+                    header.biBitCount = image->bmh->biBitCount;
+                    header.biCompression = compress ? BI_RLE8 : BI_RGB;
+                    header.biClrImportant = colors;
+                    header.biClrUsed = colors;
+                    fileHeader.bfOffBits = colors * 4 + 0x36;
+                    fileHeader.bfType = 0x4d42;
+                    fileHeader.bfSize = _llseek(g_victorBmpFile, 0, 1);
+                    header.biSizeImage = fileHeader.bfSize - fileHeader.bfOffBits;
+                    _llseek(g_victorBmpFile, 0, 0);
+                    _lwrite(g_victorBmpFile, reinterpret_cast<char*>(&fileHeader), sizeof(fileHeader));
+                    _lwrite(g_victorBmpFile, reinterpret_cast<char*>(&header), sizeof(header));
+                }
+            }
+        }
+        _lclose(g_victorBmpFile);
+        if (status)
+            OpenFile(filename, &file, OF_DELETE);
+    }
+    LeaveCriticalSection(&g_victorLock7.m_section);
+    return status;
+}
+
+// Writes the rows from the bottom of the area up through a 96 KB
+// buffer, RLE8-packed when asked.
+static int __stdcall victorBmpWritePixels(imgdes* image, int compress)
+{
+    unsigned int rows = g_victorBmpRows;
+    int status = 0;
+    unsigned int used = 0;
+    unsigned int bits = image->bmh->biBitCount;
+    unsigned int rowBytes = bits >> 3;
+    if (bits == 1)
+        rowBytes = (g_victorBmpColumns + 7) >> 3;
+    else
+        rowBytes *= g_victorBmpColumns;
+    unsigned int limit = 0x18000 - rowBytes;
+    if (compress)
+        limit -= g_victorBmpColumns;
+    unsigned int lineBytes = ((bits * g_victorBmpColumns + 31) & ~0x18) >> 3;
+    unsigned int written = lineBytes;
+    unsigned char* buffer = static_cast<unsigned char*>(calloc(lineBytes + 0x18004, 1));
+    if (!buffer)
+        return -14;
+    unsigned char* row = buffer + 0x18000;
+    unsigned char* pixels = image->ibuff + ((image->stx * bits) >> 3)
+        + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
+    while (rows--) {
+        if (limit <= used) {
+            if (_lwrite(g_victorBmpFile, reinterpret_cast<char*>(buffer), used) != used)
+                goto failed;
+            used = 0;
+        }
+        if (!compress) {
+            if (bits == 1)
+                victorExtractBits(row, pixels, image->stx, g_victorBmpColumns);
+            else
+                memcpy(row, pixels, rowBytes);
+            memcpy(buffer + used, row, lineBytes);
+        } else {
+            memcpy(row, pixels, rowBytes);
+            written = victorBmpPackRle8(buffer + used, row, lineBytes);
+        }
+        pixels += image->buffwidth;
+        used += written;
+    }
+    if (compress) {
+        *reinterpret_cast<int*>(buffer + used) = 0x100;
+        used += 2;
+    }
+    if (_lwrite(g_victorBmpFile, reinterpret_cast<char*>(buffer), used) != used)
+failed:
+        status = -3;
+    free(buffer);
+    return status;
+}
+
+// The image's colour table, at most what its header describes.
+static int __stdcall victorBmpWritePalette(imgdes* image, int* colors)
+{
+    int count = victorBitmapColors(image->bmh);
+    int used = image->colors;
+    if (used >= count)
+        used = count;
+    _lwrite(g_victorBmpFile, reinterpret_cast<char*>(image->palette), used * sizeof(RGBQUAD));
+    *colors = used;
+    return 0;
+}
+
+int __stdcall bmpinfo(const char* filename, BITMAPINFOHEADER* header)
+{
+    if (!g_victorLock7.m_initialized) {
+        InitializeCriticalSection(&g_victorLock7.m_section);
+        g_victorLock7.m_initialized = 1;
+    }
+    EnterCriticalSection(&g_victorLock7.m_section);
+    int status = victorBmpReadInfo(filename, header);
+    LeaveCriticalSection(&g_victorLock7.m_section);
+    return status;
+}
+
+void __cdecl victorDestroyLock7()
+{
+    if (g_victorLock7.m_initialized) {
+        DeleteCriticalSection(&g_victorLock7.m_section);
+        g_victorLock7.m_initialized = 0;
+    }
+}

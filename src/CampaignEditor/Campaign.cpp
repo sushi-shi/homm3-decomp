@@ -1,0 +1,1267 @@
+// Campaign.cpp - the campaign model: scenarios, their starting options and
+// the bonuses those options offer.
+#include "CampaignEditor/stdafx.h"
+#include "CampaignEditor/common.h"
+
+#include <string.h>
+
+#include <algorithm>
+
+#include "bitset_iterator.h"
+#include "campaignmap.h"
+#include "herotraits.h"
+#include "CampaignEditor/RawStream.h"
+#include "Editor/GameMapHeader.h"
+#include "CampaignEditor/Campaign.h"
+#include "CampaignEditor/CampaignEditorText.h"
+
+class TCampaign::_TImpl {
+public:
+    explicit _TImpl(int type);
+
+    unsigned int getNumScenarios() const { return getNumRegions(akCampaignMapTraits[m_type]); }
+
+    void setName(const string& newName);
+    void setDescription(const string& newDescription);
+    void setMusic(int newMusic);
+    void setScenarioMap(int scenario, auto_ptr<TCampaignScenarioMap> pMap);
+    void removeScenarioMap(int scenario);
+    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
+    void setScenarioStartingOptions(int scenario, auto_ptr<TScenarioStartingOptions> pOptions);
+    bool getBPrerequisite(int scenario, int prerequisite) const;
+    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
+    void importText(istream& stream, int version);
+    void exportText(ostream& stream, int version) const;
+
+    int m_type;
+    string m_name;
+    string m_description;
+    bool m_bDifficultyChoice;
+    int m_music;
+    vector<TScenario> m_scenarios;
+};
+
+class TScenario::_TImpl {
+public:
+    explicit _TImpl(int numScenarios);
+    _TImpl(const _TImpl& other);
+
+    void setMap(auto_ptr<TCampaignScenarioMap> pMap);
+    void removeMap()
+    {
+        m_pMap = auto_ptr<TCampaignScenarioMap>();
+        m_difficulty = TScenario::eDifficultyNormal;
+        m_regionDesc = string();
+        m_pPrologue = auto_ptr<TScenarioPrologue>();
+        m_pEpilogue = auto_ptr<TScenarioPrologue>();
+        m_crossover = TScenarioCrossover();
+        m_pStartingOptions = auto_ptr<TScenarioStartingOptions>();
+    }
+    void setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions);
+    void removeStartingOptionsChoice(int index);
+    void setPrologue(auto_ptr<TScenarioPrologue> pPrologue) { m_pPrologue = pPrologue; }
+    void removePrologue() { m_pPrologue = auto_ptr<TScenarioPrologue>(); }
+    void setEpilogue(auto_ptr<TScenarioPrologue> pEpilogue) { m_pEpilogue = pEpilogue; }
+    void removeEpilogue() { m_pEpilogue = auto_ptr<TScenarioPrologue>(); }
+
+    TRefCountingAutoPtr<TCampaignScenarioMap> m_pMap;
+    vector<bool> m_prerequisites;
+    int m_regionColor;
+    int m_difficulty;
+    string m_regionDesc;
+    auto_ptr<TScenarioPrologue> m_pPrologue;
+    auto_ptr<TScenarioPrologue> m_pEpilogue;
+    TScenarioCrossover m_crossover;
+    auto_ptr<TScenarioStartingOptions> m_pStartingOptions;
+};
+
+namespace {
+class TScenarioStartingBonusEquivalencyTester : private TScenarioStartingBonus::TVisitor {
+public:
+    TScenarioStartingBonusEquivalencyTester() : m_pRhs(NULL), m_bEquivalent(false) {}
+
+    bool test(const TScenarioStartingBonus& lhs, const TScenarioStartingBonus& rhs);
+
+    virtual void visit(const TScenarioBonusSpell& lhs);
+    virtual void visit(const TScenarioBonusCreature& lhs);
+    virtual void visit(const TScenarioBonusBuilding& lhs);
+    virtual void visit(const TScenarioBonusArtifact& lhs);
+    virtual void visit(const TScenarioBonusSpellScroll& lhs);
+    virtual void visit(const TScenarioBonusPrimarySkill& lhs);
+    virtual void visit(const TScenarioBonusSecondarySkill& lhs);
+    virtual void visit(const TScenarioBonusResource& lhs);
+
+private:
+    const TScenarioStartingBonus* m_pRhs;
+    bool m_bEquivalent;
+};
+
+template<class T>
+class TScenarioStartingBonusRHSEquivalencyTester : private TScenarioStartingBonus::TVisitor {
+    friend class TScenarioStartingBonusEquivalencyTester;
+
+public:
+    explicit TScenarioStartingBonusRHSEquivalencyTester(const T& lhs)
+        : m_pLhs(&lhs), m_bEquivalent(false) {}
+
+    virtual void visit(const T& rhs) { m_bEquivalent = *m_pLhs == rhs; }
+
+    bool isEquivalent() const { return m_bEquivalent; }
+
+private:
+    const T* m_pLhs;
+    bool m_bEquivalent;
+};
+
+class TScenarioStartingBonusCloner : private TScenarioStartingBonus::TVisitor {
+public:
+    auto_ptr<TScenarioStartingBonus> clone(const TScenarioStartingBonus& bonus);
+
+    virtual void visit(const TScenarioBonusSpell& bonus);
+    virtual void visit(const TScenarioBonusCreature& bonus);
+    virtual void visit(const TScenarioBonusBuilding& bonus);
+    virtual void visit(const TScenarioBonusArtifact& bonus);
+    virtual void visit(const TScenarioBonusSpellScroll& bonus);
+    virtual void visit(const TScenarioBonusPrimarySkill& bonus);
+    virtual void visit(const TScenarioBonusSecondarySkill& bonus);
+    virtual void visit(const TScenarioBonusResource& bonus);
+
+private:
+    template<class T>
+    void setClone(const T& bonus)
+    {
+        m_pClone = auto_ptr<TScenarioStartingBonus>(new T(bonus));
+    }
+
+    auto_ptr<TScenarioStartingBonus> m_pClone;
+};
+
+class TScenarioStartingOptionsEquivalencyTester : private TScenarioStartingOptions::TVisitor {
+public:
+    TScenarioStartingOptionsEquivalencyTester() : m_pRhs(NULL), m_bEquivalent(false) {}
+
+    bool test(const TScenarioStartingOptions& lhs, const TScenarioStartingOptions& rhs);
+
+    virtual void visit(const TScenarioOptionsBonus& lhs);
+    virtual void visit(const TScenarioOptionsCrossoverScenario& lhs);
+    virtual void visit(const TScenarioOptionsStartingHero& lhs);
+
+private:
+    const TScenarioStartingOptions* m_pRhs;
+    bool m_bEquivalent;
+};
+
+template<class T>
+class TScenarioStartingOptionsRHSEquivalencyTester : private TScenarioStartingOptions::TVisitor {
+    friend class TScenarioStartingOptionsEquivalencyTester;
+
+public:
+    explicit TScenarioStartingOptionsRHSEquivalencyTester(const T& lhs)
+        : m_pLhs(&lhs), m_bEquivalent(false) {}
+
+    virtual void visit(const T& rhs) { m_bEquivalent = *m_pLhs == rhs; }
+
+    bool isEquivalent() const { return m_bEquivalent; }
+
+private:
+    const T* m_pLhs;
+    bool m_bEquivalent;
+};
+
+class TScenarioStartingOptionsCloner : private TScenarioStartingOptions::TVisitor {
+public:
+    auto_ptr<TScenarioStartingOptions> clone(const TScenarioStartingOptions& options);
+
+    virtual void visit(const TScenarioOptionsBonus& options);
+    virtual void visit(const TScenarioOptionsCrossoverScenario& options);
+    virtual void visit(const TScenarioOptionsStartingHero& options);
+
+private:
+    template<class T>
+    void setClone(const T& options)
+    {
+        m_pClone = auto_ptr<TScenarioStartingOptions>(new T(options));
+    }
+
+    auto_ptr<TScenarioStartingOptions> m_pClone;
+};
+
+// Reads a run of a constant bitset as a range.
+template<size_t N>
+class const_bitset_iterator {
+public:
+    const_bitset_iterator(const bitset<N>& bits, size_t position = 0)
+        : m_bits(&bits), m_position(position) {}
+
+    bool operator*() const { return (*m_bits)[m_position]; }
+
+    const_bitset_iterator& operator++()
+    {
+        ++m_position;
+        return *this;
+    }
+
+    // The iterator offset bits on: a copy, advanced. TScenarioCrossover::write
+    // ends its old-artifact copy at begin + kNumOldArtifacts.
+    friend const_bitset_iterator operator+(const const_bitset_iterator& left, size_t offset)
+    {
+        const_bitset_iterator result = left;
+        result.m_position += offset;
+        return result;
+    }
+
+    friend bool operator!=(const const_bitset_iterator& left, const const_bitset_iterator& right)
+    {
+        return left.m_bits != right.m_bits || left.m_position != right.m_position;
+    }
+
+private:
+    const bitset<N>* m_bits;
+    size_t m_position;
+};
+}
+
+bool TScenarioStartingBonusEquivalencyTester::test(const TScenarioStartingBonus& lhs,
+                                                    const TScenarioStartingBonus& rhs)
+{
+    m_pRhs = &rhs;
+    lhs.accept(*this);
+    bool bEquivalent = m_bEquivalent;
+    m_pRhs = NULL;
+    m_bEquivalent = false;
+    return bEquivalent;
+}
+
+bool operator==(const TScenarioStartingBonus& lhs, const TScenarioStartingBonus& rhs)
+{
+    TScenarioStartingBonusEquivalencyTester tester;
+    return tester.test(lhs, rhs);
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusSpell& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusSpell> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusCreature& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusCreature> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusBuilding& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusBuilding> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusArtifact& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusArtifact> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusSpellScroll& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusSpellScroll> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusPrimarySkill& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusPrimarySkill> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusSecondarySkill& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusSecondarySkill> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingBonusEquivalencyTester::visit(const TScenarioBonusResource& lhs)
+{
+    TScenarioStartingBonusRHSEquivalencyTester<TScenarioBonusResource> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+auto_ptr<TScenarioStartingBonus> TScenarioStartingBonus::clone() const
+{
+    TScenarioStartingBonusCloner cloner;
+    return cloner.clone(*this);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusSpell& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusCreature& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusBuilding& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusArtifact& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusSpellScroll& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusPrimarySkill& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusSecondarySkill& bonus)
+{
+    setClone(bonus);
+}
+
+void TScenarioStartingBonusCloner::visit(const TScenarioBonusResource& bonus)
+{
+    setClone(bonus);
+}
+
+auto_ptr<TScenarioStartingBonus> TScenarioStartingBonusCloner::clone(const TScenarioStartingBonus& bonus)
+{
+    bonus.accept(*this);
+    return m_pClone;
+}
+
+TScenarioBonusPrimarySkill::TScenarioBonusPrimarySkill(int hero,
+                                                       const TArray<unsigned int, kNumPrimarySkills>& skills)
+    : TScenarioHeroBonus(hero), m_skills(skills)
+{
+}
+
+TScenarioBonusSecondarySkill::TScenarioBonusSecondarySkill(int hero, int skill, int level)
+    : TScenarioHeroBonus(hero), m_skill(skill), m_level(level)
+{
+}
+
+TScenarioBonusResource::TScenarioBonusResource(int resource, int amount)
+    : m_resource(resource), m_amount(amount)
+{
+}
+
+bool TScenarioStartingOptionsEquivalencyTester::test(const TScenarioStartingOptions& lhs,
+                                                     const TScenarioStartingOptions& rhs)
+{
+    m_pRhs = &rhs;
+    lhs.accept(*this);
+    bool bEquivalent = m_bEquivalent;
+    m_pRhs = NULL;
+    m_bEquivalent = false;
+    return bEquivalent;
+}
+
+bool operator==(const TScenarioStartingOptions& lhs, const TScenarioStartingOptions& rhs)
+{
+    TScenarioStartingOptionsEquivalencyTester tester;
+    return tester.test(lhs, rhs);
+}
+
+void TScenarioStartingOptionsEquivalencyTester::visit(const TScenarioOptionsBonus& lhs)
+{
+    TScenarioStartingOptionsRHSEquivalencyTester<TScenarioOptionsBonus> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingOptionsEquivalencyTester::visit(const TScenarioOptionsCrossoverScenario& lhs)
+{
+    TScenarioStartingOptionsRHSEquivalencyTester<TScenarioOptionsCrossoverScenario> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+void TScenarioStartingOptionsEquivalencyTester::visit(const TScenarioOptionsStartingHero& lhs)
+{
+    TScenarioStartingOptionsRHSEquivalencyTester<TScenarioOptionsStartingHero> rhsTester(lhs);
+    m_pRhs->accept(rhsTester);
+    m_bEquivalent = rhsTester.isEquivalent();
+}
+
+auto_ptr<TScenarioStartingOptions> TScenarioStartingOptions::clone() const
+{
+    TScenarioStartingOptionsCloner cloner;
+    return cloner.clone(*this);
+}
+
+void TScenarioStartingOptionsCloner::visit(const TScenarioOptionsBonus& options)
+{
+    setClone(options);
+}
+
+void TScenarioStartingOptionsCloner::visit(const TScenarioOptionsCrossoverScenario& options)
+{
+    setClone(options);
+}
+
+void TScenarioStartingOptionsCloner::visit(const TScenarioOptionsStartingHero& options)
+{
+    setClone(options);
+}
+
+auto_ptr<TScenarioStartingOptions> TScenarioStartingOptionsCloner::clone(const TScenarioStartingOptions& options)
+{
+    options.accept(*this);
+    return m_pClone;
+}
+
+TScenarioOptionsBonus::TScenarioOptionsBonus(const TScenarioOptionsBonus& other)
+    : m_player(other.m_player)
+{
+    m_bonuses.reserve(other.m_bonuses.size());
+    for (vector<auto_ptr<TScenarioStartingBonus> >::const_iterator it = other.m_bonuses.begin();
+         it != other.m_bonuses.end(); ++it) {
+        auto_ptr<TScenarioStartingBonus> pBonus = (*it)->clone();
+        if (pBonus.get() == NULL)
+            throw TAllocationFailure();
+        m_bonuses.push_back(pBonus);
+    }
+}
+
+TScenarioOptionsBonus::TScenarioOptionsBonus(int player,
+                                             const vector<auto_ptr<TScenarioStartingBonus> >& bonuses)
+    : m_player(player), m_bonuses(bonuses)
+{
+}
+
+void TScenarioOptionsBonus::removeBonus(int index)
+{
+    m_bonuses.erase(m_bonuses.begin() + index);
+}
+
+bool operator==(const TScenarioOptionsBonus& lhs, const TScenarioOptionsBonus& rhs)
+{
+    if (lhs.getPlayer() != rhs.getPlayer() || lhs.getBonuses().size() != rhs.getBonuses().size())
+        return false;
+    for (unsigned int i = 0; i < lhs.getBonuses().size(); i++) {
+        if (!(*lhs.getBonuses()[i] == *rhs.getBonuses()[i]))
+            return false;
+    }
+    return true;
+}
+
+TScenarioOptionsCrossoverScenario::TScenarioOptionsCrossoverScenario(const vector<TChoice>& choices)
+    : m_choices(choices)
+{
+}
+
+void TScenarioOptionsCrossoverScenario::removeChoice(int index)
+{
+    m_choices.erase(m_choices.begin() + index);
+}
+
+TScenarioOptionsStartingHero::TScenarioOptionsStartingHero(const vector<TChoice>& choices)
+    : m_choices(choices)
+{
+}
+
+void TScenarioOptionsStartingHero::removeChoice(int index)
+{
+    m_choices.erase(m_choices.begin() + index);
+}
+
+TCampaign::_TImpl::_TImpl(int type)
+    : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
+{
+    unsigned int numScenarios = getNumRegions(akCampaignMapTraits[type]);
+    m_scenarios.resize(numScenarios, TScenario(numScenarios));
+}
+
+// The campaign's texts as CampaignDoc's export writes them: each field's
+// label line, the text with its line breaks as tabs, an empty line; every
+// scenario with a map under its map and region name. A file that does not
+// follow it fails; texts longer than the editor's limits are cut.
+void TCampaign::_TImpl::importText(istream& stream, int version)
+{
+    string line;
+    getline(stream, line);
+    if (line != string(kNameStr) + ':')
+        throw TImportTextFailure();
+    getline(stream, line);
+    if (line.size() > s_kMaxNameLen)
+        line.erase(s_kMaxNameLen);
+    setName(line);
+    getline(stream, line);
+    if (!line.empty())
+        throw TImportTextFailure();
+    getline(stream, line);
+    if (line != string(kDescriptionStr) + ':')
+        throw TImportTextFailure();
+    getline(stream, line);
+    if (line.size() > s_kMaxDescriptionLen)
+        line.erase(s_kMaxDescriptionLen);
+    replace(line.begin(), line.end(), '\t', '\n');
+    setDescription(line);
+    getline(stream, line);
+    if (!line.empty())
+        throw TImportTextFailure();
+    for (int scenario = 0; scenario < getNumScenarios(); scenario++) {
+        TScenario& rScenario = m_scenarios[scenario];
+        if (rScenario.getMap() == NULL)
+            continue;
+        const TCampaignScenarioMap* pMap = rScenario.getMap();
+        getline(stream, line);
+        if (!line.empty())
+            throw TImportTextFailure();
+        getline(stream, line);
+        if (line != pMap->m_name + " - " + akCampaignMapTraits[m_type].m_akRegionTraits[scenario].m_name)
+            throw TImportTextFailure();
+        getline(stream, line);
+        if (!line.empty())
+            throw TImportTextFailure();
+        getline(stream, line);
+        if (line != string(kRightClickTextStr) + ':')
+            throw TImportTextFailure();
+        getline(stream, line);
+        if (line.size() > TScenario::s_kMaxRegionDescLen)
+            line.erase(TScenario::s_kMaxRegionDescLen);
+        replace(line.begin(), line.end(), '\t', '\n');
+        rScenario.setRegionDesc(line);
+        if (rScenario.getPrologue() != NULL) {
+            const TScenarioPrologue* pPrologue = rScenario.getPrologue();
+            getline(stream, line);
+            if (!line.empty())
+                throw TImportTextFailure();
+            getline(stream, line);
+            if (line != string(kPrologueTextStr) + ':')
+                throw TImportTextFailure();
+            getline(stream, line);
+            replace(line.begin(), line.end(), '\t', '\n');
+            auto_ptr<TScenarioPrologue> pNewPrologue(
+                new TScenarioPrologue(pPrologue->getMovie(), pPrologue->getMusic(), line));
+            if (pNewPrologue.get() == NULL)
+                throw TAllocationFailure();
+            rScenario.setPrologue(pNewPrologue);
+        }
+        if (rScenario.getEpilogue() != NULL) {
+            const TScenarioPrologue* pEpilogue = rScenario.getEpilogue();
+            getline(stream, line);
+            if (!line.empty())
+                throw TImportTextFailure();
+            getline(stream, line);
+            if (line != string(kEpilogueTextStr) + ':')
+                throw TImportTextFailure();
+            getline(stream, line);
+            replace(line.begin(), line.end(), '\t', '\n');
+            auto_ptr<TScenarioPrologue> pNewEpilogue(
+                new TScenarioPrologue(pEpilogue->getMovie(), pEpilogue->getMusic(), line));
+            if (pNewEpilogue.get() == NULL)
+                throw TAllocationFailure();
+            rScenario.setEpilogue(pNewEpilogue);
+        }
+        getline(stream, line);
+        if (!line.empty())
+            throw TImportTextFailure();
+    }
+}
+
+void TCampaign::_TImpl::exportText(ostream& stream, int version) const
+{
+    stream << kNameStr << ':' << '\n' << m_name << '\n' << '\n';
+    {
+        string description = m_description;
+        replace(description.begin(), description.end(), '\n', '\t');
+        stream << kDescriptionStr << ':' << '\n' << description << '\n' << '\n';
+    }
+    for (unsigned int scenario = 0; scenario < getNumScenarios(); scenario++) {
+        const TScenario& rScenario = m_scenarios[scenario];
+        if (rScenario.getMap() == NULL)
+            continue;
+        const TCampaignScenarioMap* pMap = rScenario.getMap();
+        stream << '\n' << pMap->m_name << " - " << akCampaignMapTraits[m_type].m_akRegionTraits[scenario].m_name
+               << '\n' << '\n';
+        {
+            string regionDesc = rScenario.getRegionDesc();
+            replace(regionDesc.begin(), regionDesc.end(), '\n', '\t');
+            stream << kRightClickTextStr << ':' << '\n' << regionDesc << '\n';
+        }
+        if (rScenario.getPrologue() != NULL) {
+            const TScenarioPrologue* pPrologue = rScenario.getPrologue();
+            string text = pPrologue->getText();
+            replace(text.begin(), text.end(), '\n', '\t');
+            stream << '\n' << kPrologueTextStr << ':' << '\n' << text << '\n';
+        }
+        if (rScenario.getEpilogue() != NULL) {
+            const TScenarioPrologue* pEpilogue = rScenario.getEpilogue();
+            string text = pEpilogue->getText();
+            replace(text.begin(), text.end(), '\n', '\t');
+            stream << '\n' << kEpilogueTextStr << ':' << '\n' << text << '\n';
+        }
+        stream << '\n';
+    }
+}
+
+void TCampaign::_TImpl::setName(const string& newName)
+{
+    m_name = newName;
+}
+
+void TCampaign::_TImpl::setDescription(const string& newDescription)
+{
+    m_description = newDescription;
+}
+
+void TCampaign::_TImpl::setMusic(int newMusic)
+{
+    m_music = newMusic;
+}
+
+void TCampaign::_TImpl::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioMap> pMap)
+{
+    m_scenarios[scenario].setMap(pMap);
+}
+
+// The crossover-choice removal loop is repeated in setBPrerequisite.
+void TCampaign::_TImpl::removeScenarioMap(int scenario)
+{
+    TScenario& rScenario = m_scenarios[scenario];
+    rScenario.removeMap();
+    for (unsigned int other = 0; other < getNumScenarios(); other++) {
+        if (other == scenario)
+            continue;
+        if (getBPrerequisite(scenario, other))
+            rScenario.setBPrerequisite(other, false);
+        TScenario& rOther = m_scenarios[other];
+        if (!getBPrerequisite(other, scenario))
+            continue;
+        rOther.setBPrerequisite(scenario, false);
+        const TScenarioOptionsCrossoverScenario* pCrossover =
+            dynamic_cast<const TScenarioOptionsCrossoverScenario*>(rOther.getStartingOptions());
+        if (pCrossover == NULL)
+            continue;
+        for (unsigned int choice = pCrossover->getChoices().size(); choice > 0;) {
+            --choice;
+            if (pCrossover->getChoices()[choice].getScenario() == scenario) {
+                rOther.removeStartingOptionsChoice(choice);
+                break;
+            }
+        }
+    }
+}
+
+void TCampaign::_TImpl::setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite)
+{
+    TScenario& rScenario = m_scenarios[scenario];
+    if (bPrerequisite == rScenario.getBPrerequisite(prerequisite))
+        return;
+    if (bPrerequisite) {
+        unsigned int other;
+        for (other = 0; other < getNumScenarios(); other++) {
+            if (other != scenario && other != prerequisite && getBDirectPrerequisite(other, scenario))
+                setBPrerequisite(other, prerequisite, true);
+        }
+        for (other = 0; other < getNumScenarios(); other++) {
+            if (other != scenario && other != prerequisite && getBPrerequisite(prerequisite, other))
+                rScenario.setBPrerequisite(other, true);
+        }
+    } else {
+        const TScenarioOptionsCrossoverScenario* pCrossover =
+            dynamic_cast<const TScenarioOptionsCrossoverScenario*>(rScenario.getStartingOptions());
+        if (pCrossover != NULL) {
+            for (unsigned int choice = pCrossover->getChoices().size(); choice > 0;) {
+                --choice;
+                if (pCrossover->getChoices()[choice].getScenario() == prerequisite) {
+                    rScenario.removeStartingOptionsChoice(choice);
+                    break;
+                }
+            }
+        }
+    }
+    rScenario.setBPrerequisite(prerequisite, bPrerequisite);
+}
+
+void TCampaign::_TImpl::setScenarioStartingOptions(int scenario, auto_ptr<TScenarioStartingOptions> pOptions)
+{
+    m_scenarios[scenario].setStartingOptions(pOptions);
+}
+
+bool TCampaign::_TImpl::getBPrerequisite(int scenario, int prerequisite) const
+{
+    return m_scenarios[scenario].getBPrerequisite(prerequisite);
+}
+
+bool TCampaign::_TImpl::getBDirectPrerequisite(int scenario, int prerequisite) const
+{
+    if (!getBPrerequisite(scenario, prerequisite))
+        return false;
+    for (unsigned int other = 0; other < getNumScenarios(); other++) {
+        if (other != scenario && other != prerequisite && getBPrerequisite(scenario, other)
+            && getBPrerequisite(other, prerequisite))
+            return false;
+    }
+    return true;
+}
+
+TCampaign::TCampaign(const TCampaign& other)
+    : _m_pImpl(other._m_pImpl)
+{
+}
+
+TCampaign::TCampaign(int type)
+    : _m_pImpl(_TImpl(type))
+{
+}
+
+TCampaign::~TCampaign()
+{
+}
+
+TCampaign& TCampaign::operator=(const TCampaign& other)
+{
+    _m_pImpl = other._m_pImpl;
+    return *this;
+}
+
+void TCampaign::importText(istream& stream, int version)
+{
+    _m_pImpl->importText(stream, version);
+}
+
+void TCampaign::setName(const string& newName)
+{
+    _m_pImpl->setName(newName);
+}
+
+void TCampaign::setDescription(const string& newDescription)
+{
+    _m_pImpl->setDescription(newDescription);
+}
+
+void TCampaign::setBDifficultyChoice(bool bDifficultyChoice)
+{
+    _m_pImpl->m_bDifficultyChoice = bDifficultyChoice;
+}
+
+void TCampaign::setMusic(int newMusic)
+{
+    _m_pImpl->setMusic(newMusic);
+}
+
+void TCampaign::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioMap> pMap)
+{
+    _m_pImpl->setScenarioMap(scenario, pMap);
+}
+
+void TCampaign::removeScenarioMap(int scenario)
+{
+    _m_pImpl->removeScenarioMap(scenario);
+}
+
+void TCampaign::setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite)
+{
+    _m_pImpl->setBPrerequisite(scenario, prerequisite, bPrerequisite);
+}
+
+void TCampaign::setScenarioStartingOptions(int scenario, auto_ptr<TScenarioStartingOptions> pOptions)
+{
+    _m_pImpl->setScenarioStartingOptions(scenario, pOptions);
+}
+
+TScenario& TCampaign::modifyScenario(int scenario)
+{
+    return _m_pImpl->m_scenarios[scenario];
+}
+
+void TCampaign::exportText(ostream& stream, int version) const
+{
+    _m_pImpl->exportText(stream, version);
+}
+
+int TCampaign::getType() const
+{
+    return _m_pImpl->m_type;
+}
+
+const string& TCampaign::getName() const
+{
+    return _m_pImpl->m_name;
+}
+
+const string& TCampaign::getDescription() const
+{
+    return _m_pImpl->m_description;
+}
+
+bool TCampaign::getBDifficultyChoice() const
+{
+    return _m_pImpl->m_bDifficultyChoice;
+}
+
+int TCampaign::getMusic() const
+{
+    return _m_pImpl->m_music;
+}
+
+const TScenario& TCampaign::getScenario(int scenario) const
+{
+    return _m_pImpl->m_scenarios[scenario];
+}
+
+bool TCampaign::getBPrerequisite(int scenario, int prerequisite) const
+{
+    return _m_pImpl->getBPrerequisite(scenario, prerequisite);
+}
+
+bool TCampaign::getBDirectPrerequisite(int scenario, int prerequisite) const
+{
+    return _m_pImpl->getBDirectPrerequisite(scenario, prerequisite);
+}
+
+TScenarioCrossover::TScenarioCrossover()
+{
+    setBRetained(eRetainExperience);
+    setBRetained(eRetainPrimarySkills);
+    setBRetained(eRetainSecondarySkills);
+    setBRetained(eRetainSpells);
+}
+
+void TScenarioCrossover::read(TRawIStream& stream, int version)
+{
+    readBitset(stream, &m_retained);
+    if (version >= 4) {
+        readBitset(stream, &m_creatures);
+    } else {
+        bitset<kNumOldCreatures> oldCreatures;
+        readBitset(stream, &oldCreatures);
+        copy(bitset_iterator<kNumOldCreatures>(oldCreatures),
+             bitset_iterator<kNumOldCreatures>(oldCreatures, kNumOldCreatures),
+             bitset_iterator<kNumCreatures>(m_creatures));
+    }
+    if (version >= 6) {
+        readBitset(stream, &m_artifacts);
+    } else if (version >= 3) {
+        bitset<kNumOldArtifacts> oldArtifacts;
+        readBitset(stream, &oldArtifacts);
+        copy(bitset_iterator<kNumOldArtifacts>(oldArtifacts),
+             bitset_iterator<kNumOldArtifacts>(oldArtifacts, kNumOldArtifacts),
+             bitset_iterator<kNumArtifacts>(m_artifacts));
+    } else {
+        bitset<kNumOriginalArtifacts> originalArtifacts;
+        readBitset(stream, &originalArtifacts);
+        copy(bitset_iterator<kNumOriginalArtifacts>(originalArtifacts),
+             bitset_iterator<kNumOriginalArtifacts>(originalArtifacts, kNumOriginalArtifacts),
+             bitset_iterator<kNumArtifacts>(m_artifacts));
+    }
+}
+
+void TScenarioCrossover::write(TRawOStream& stream, int version) const
+{
+    writeBitset(stream, m_retained);
+    writeBitset(stream, m_creatures);
+    if (version >= 2) {
+        writeBitset(stream, m_artifacts);
+    } else {
+        bitset<kNumOldArtifacts> oldArtifacts;
+        copy(const_bitset_iterator<kNumArtifacts>(m_artifacts),
+             const_bitset_iterator<kNumArtifacts>(m_artifacts) + kNumOldArtifacts,
+             bitset_iterator<kNumOldArtifacts>(oldArtifacts));
+        writeBitset(stream, oldArtifacts);
+    }
+}
+
+// Its 144 bound and _Xran edge identify this specialization.
+
+TScenarioPrologue::TScenarioPrologue()
+    : m_movie(0), m_music(0)
+{
+}
+
+TScenarioPrologue::TScenarioPrologue(int movie, int music, const string& text)
+    : m_movie(movie), m_music(music), m_text(text)
+{
+}
+
+// The two bytes are read through readValue and widened at once. Byte locals
+// read with >> give plain rotation whether they are char or signed char,
+// grouped, chained or cast.
+TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue)
+{
+    string text;
+    int movie = readValue<signed char>(stream);
+    int music = readValue<signed char>(stream);
+    stream >> text;
+    prologue = TScenarioPrologue(movie, music, text);
+    return stream;
+}
+
+TRawOStream& operator<<(TRawOStream& stream, const TScenarioPrologue& prologue)
+{
+    stream << static_cast<ubyte>(prologue.getMovie());
+    stream << static_cast<ubyte>(prologue.getMusic());
+    stream << prologue.getText();
+    return stream;
+}
+
+TScenario::_TImpl::_TImpl(const _TImpl& other)
+    : m_pMap(other.m_pMap), m_prerequisites(other.m_prerequisites),
+      m_regionColor(other.m_regionColor), m_difficulty(other.m_difficulty),
+      m_regionDesc(other.m_regionDesc), m_crossover(other.m_crossover)
+{
+    if (m_pMap.get() == NULL)
+        return;
+    if (other.m_pPrologue.get() != NULL) {
+        m_pPrologue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue(*other.m_pPrologue));
+        if (m_pPrologue.get() == NULL)
+            throw TAllocationFailure();
+    }
+    if (other.m_pEpilogue.get() != NULL) {
+        m_pEpilogue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue(*other.m_pEpilogue));
+        if (m_pEpilogue.get() == NULL)
+            throw TAllocationFailure();
+    }
+    m_pStartingOptions = other.m_pStartingOptions->clone();
+    if (m_pStartingOptions.get() == NULL)
+        throw TAllocationFailure();
+}
+
+TScenario::_TImpl::_TImpl(int numScenarios)
+    : m_pMap(auto_ptr<TCampaignScenarioMap>()), m_prerequisites(numScenarios),
+      m_regionColor(0), m_difficulty(TScenario::eDifficultyNormal)
+{
+}
+
+// A new map keeps what of the starting options still applies to it: a bonus
+// moves to a playable player and loses the buildings of another town and the
+// heroes the player no longer has; crossover choices move to a playable player;
+// starting hero choices drop heroes the map does not offer. Options left
+// without a choice become an empty bonus list.
+void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
+{
+    TRefCountingAutoPtr<TCampaignScenarioMap> pOldMap(m_pMap);
+    m_pMap = pMap;
+    int firstPlayer = 0;
+    while (!m_pMap.get()->getPlayer(firstPlayer).isHumanPlayable())
+        firstPlayer++;
+    if (m_pStartingOptions.get() != NULL) {
+        if (dynamic_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get()) != NULL) {
+            TScenarioOptionsBonus* pBonusOptions = static_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get());
+            int oldTownType = pOldMap.get()->getPlayer(pBonusOptions->getPlayer()).getMainTownType();
+            const TCampaignScenarioMap::TPlayerInfo* pPlayer = &m_pMap.get()->getPlayer(pBonusOptions->getPlayer());
+            if (!pPlayer->isHumanPlayable()) {
+                pBonusOptions->setPlayer(firstPlayer);
+                pPlayer = &m_pMap.get()->getPlayer(firstPlayer);
+            }
+            int newTownType = pPlayer->getMainTownType();
+            if (oldTownType != -1 && newTownType != oldTownType) {
+                unsigned int i = pBonusOptions->getNumBonuses();
+                while (i > 0) {
+                    i--;
+                    if (dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get()) != NULL)
+                        pBonusOptions->removeBonus(i);
+                }
+            }
+            unsigned int i = pBonusOptions->getBonuses().size();
+            while (i > 0) {
+                i--;
+                TScenarioHeroBonus* pHeroBonus = dynamic_cast<TScenarioHeroBonus*>(pBonusOptions->getBonuses()[i].get());
+                if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero) {
+                    int hero = pHeroBonus->getHero();
+                    if ((hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown())
+                            || pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end())
+                        pBonusOptions->removeBonus(i);
+                }
+            }
+        } else {
+            if (dynamic_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get()) != NULL) {
+                TScenarioOptionsCrossoverScenario* pCrossoverOptions
+                    = static_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get());
+                for (unsigned int i = 0; i < pCrossoverOptions->getChoices().size(); i++) {
+                    if (!m_pMap.get()->getPlayer(pCrossoverOptions->getChoices()[i].getPlayer()).isHumanPlayable())
+                        pCrossoverOptions->m_choices[i].m_player = firstPlayer;
+                }
+            } else {
+                unsigned int playerIndex;
+                for (playerIndex = 0; playerIndex < TCampaignScenarioMap::kNumPlayers; playerIndex++) {
+                    const TCampaignScenarioMap::TPlayerInfo& player = m_pMap.get()->getPlayer(playerIndex);
+                    if (player.isHumanPlayable() && (player.getBGenerateHeroAtMainTown() || player.getBHasRandomHero()))
+                        break;
+                }
+                int heroPlayer = playerIndex;
+                if (heroPlayer < TCampaignScenarioMap::kNumPlayers) {
+                    TScenarioOptionsStartingHero* pHeroOptions
+                        = static_cast<TScenarioOptionsStartingHero*>(m_pStartingOptions.get());
+                    unsigned int i = pHeroOptions->getChoices().size();
+                    while (i > 0) {
+                        i--;
+                        TScenarioOptionsStartingHero::TChoice& choice = pHeroOptions->m_choices[i];
+                        int hero = choice.getHero();
+                        if (hero != TScenarioOptionsStartingHero::kRandomHero && !m_pMap.get()->getHeroes()[hero]) {
+                            pHeroOptions->removeChoice(i);
+                            continue;
+                        }
+                        const TCampaignScenarioMap::TPlayerInfo& player
+                            = m_pMap.get()->getPlayer(choice.getPlayer());
+                        if (!player.isHumanPlayable() || !(player.getBGenerateHeroAtMainTown() || player.getBHasRandomHero())) {
+                            choice = TScenarioOptionsStartingHero::TChoice(choice.getHero(), heroPlayer);
+                        }
+                    }
+                    if (pHeroOptions->getChoices().empty())
+                        m_pStartingOptions = auto_ptr<TScenarioStartingOptions>();
+                } else {
+                    m_pStartingOptions = auto_ptr<TScenarioStartingOptions>();
+                }
+            }
+        }
+    }
+    if (m_pStartingOptions.get() == NULL) {
+        m_pStartingOptions = auto_ptr<TScenarioStartingOptions>(
+            new TScenarioOptionsBonus(firstPlayer, vector<auto_ptr<TScenarioStartingBonus> >()));
+        if (m_pStartingOptions.get() == NULL)
+            throw TAllocationFailure();
+    }
+}
+
+void TScenario::_TImpl::setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions)
+{
+    m_pStartingOptions = pOptions;
+}
+
+// Removing the last crossover choice leaves the scenario an empty bonus list
+// for its first playable player. The search for that player is written here.
+void TScenario::_TImpl::removeStartingOptionsChoice(int index)
+{
+    TScenarioOptionsCrossoverScenario* pOptions
+        = static_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get());
+    pOptions->removeChoice(index);
+    if (pOptions->getChoices().size() != 0)
+        return;
+    int player = 0;
+    while (!m_pMap.get()->getPlayer(player).isHumanPlayable())
+        player++;
+    m_pStartingOptions = auto_ptr<TScenarioStartingOptions>(
+        new TScenarioOptionsBonus(player, vector<auto_ptr<TScenarioStartingBonus> >()));
+    if (m_pStartingOptions.get() == NULL)
+        throw TAllocationFailure();
+}
+
+TScenario::TScenario(int numScenarios)
+    : _m_pImpl(_TImpl(numScenarios))
+{
+}
+
+void TScenario::setRegionColor(int newRegionColor)
+{
+    _m_pImpl->m_regionColor = newRegionColor;
+}
+
+void TScenario::setDifficulty(int newDifficulty)
+{
+    _m_pImpl->m_difficulty = newDifficulty;
+}
+
+void TScenario::setRegionDesc(const string& newRegionDesc)
+{
+    _m_pImpl->m_regionDesc = newRegionDesc;
+}
+
+void TScenario::setPrologue(auto_ptr<TScenarioPrologue> pPrologue)
+{
+    _m_pImpl->setPrologue(pPrologue);
+}
+
+void TScenario::removePrologue()
+{
+    _m_pImpl->removePrologue();
+}
+
+void TScenario::setEpilogue(auto_ptr<TScenarioPrologue> pEpilogue)
+{
+    _m_pImpl->setEpilogue(pEpilogue);
+}
+
+void TScenario::removeEpilogue()
+{
+    _m_pImpl->removeEpilogue();
+}
+
+void TScenario::setCrossover(const TScenarioCrossover& newCrossover)
+{
+    _m_pImpl->m_crossover = newCrossover;
+}
+
+const TCampaignScenarioMap* TScenario::getMap() const
+{
+    return _m_pImpl->m_pMap.get();
+}
+
+int TScenario::getRegionColor() const
+{
+    return _m_pImpl->m_regionColor;
+}
+
+int TScenario::getDifficulty() const
+{
+    return _m_pImpl->m_difficulty;
+}
+
+const string& TScenario::getRegionDesc() const
+{
+    return _m_pImpl->m_regionDesc;
+}
+
+const TScenarioPrologue* TScenario::getPrologue() const
+{
+    return _m_pImpl->m_pPrologue.get();
+}
+
+const TScenarioPrologue* TScenario::getEpilogue() const
+{
+    return _m_pImpl->m_pEpilogue.get();
+}
+
+const TScenarioCrossover& TScenario::getCrossover() const
+{
+    return _m_pImpl->m_crossover;
+}
+
+const TScenarioStartingOptions* TScenario::getStartingOptions() const
+{
+    return _m_pImpl->m_pStartingOptions.get();
+}
+
+void TScenario::setMap(auto_ptr<TCampaignScenarioMap> pMap)
+{
+    _m_pImpl->setMap(pMap);
+}
+
+void TScenario::removeMap()
+{
+    _m_pImpl->removeMap();
+}
+
+void TScenario::setBPrerequisite(int scenario, bool bPrerequisite)
+{
+    _m_pImpl->m_prerequisites[scenario] = bPrerequisite;
+}
+
+void TScenario::setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions)
+{
+    _m_pImpl->setStartingOptions(pOptions);
+}
+
+void TScenario::removeStartingOptionsChoice(int index)
+{
+    _m_pImpl->removeStartingOptionsChoice(index);
+}
+
+bool TScenario::getBPrerequisite(int scenario) const
+{
+    return _m_pImpl->m_prerequisites[scenario];
+}
+
+// A player that is not in the map is no human's and has no main town.
+void TCampaignScenarioMap::TPlayerInfo::setBPresent(bool bPresent)
+{
+    if (!bPresent) {
+        m_bHumanPlayable = false;
+        m_bHasMainTown = false;
+        m_numPlaceholders = 0;
+        m_mainTownType = -1;
+    }
+    m_bPresent = bPresent;
+}
+
+void TCampaignScenarioMap::TPlayerInfo::setMainTown(int townType)
+{
+    m_bHasMainTown = true;
+    m_mainTownType = townType;
+}
+
+void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<int, string>& newHeroes)
+{
+    m_heroes = newHeroes;
+}
+
+// The map's header as a scenario offers it. A map of a later format than the
+// campaign's game, or of no released one unless any version is allowed,
+// fails, and so does one the stream cannot read. The custom-hero map
+// receiver is const; version is a scalar value read before constructing the
+// header. Construct the borrowed stream wrapper before the protected reads.
+TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, int campaignVersion,
+                                           bool bAnyVersion)
+    : m_fileName(fileName)
+{
+    int maxVersion = campaignVersion == eCampaignVersionShadowOfDeath ? 28
+                     : campaignVersion == eCampaignVersionArmageddonsBlade ? 21 : 14;
+    TRawIStream stream(pStreamBuf);
+    try {
+        long version = readValue<long>(stream);
+        if (version > maxVersion || (!bAnyVersion && version != 28 && version != 21 && version != 14))
+            throw TMapFileIsIncorrectVersion(maxVersion, version);
+        TGameMapHeader header(stream, version);
+        if (!header.m_bPlayable)
+            throw TMapIsUnplayable();
+        m_name = header.m_name;
+        m_heroes = header.m_availableHeroes;
+        const map<int, TGameMapHeader::TCustomHero>& customHeroes = header.m_customHeroes;
+        for (map<int, TGameMapHeader::TCustomHero>::const_iterator pHero = customHeroes.begin();
+             pHero != customHeroes.end(); ++pHero) {
+            if (!pHero->second.m_name.empty())
+                m_heroNames.insert(map<int, string>::value_type(pHero->first, pHero->second.m_name));
+        }
+        for (unsigned int player = 0; player < kNumPlayers; player++) {
+            const TGameMapHeader::TPlayerSlot& slot = header.m_aPlayer[player];
+            TPlayerInfo& info = m_aPlayer[player];
+            if (slot.m_bHumanPlayable || slot.m_bComputerPlayable) {
+                info.setBPresent(true);
+                info.setBHumanPlayable(slot.m_bHumanPlayable);
+                info.setNumPlaceholders(slot.m_numPlaceholders);
+                if (slot.m_bHasMainTown) {
+                    info.setMainTown(slot.m_mainTownType);
+                    info.setBGenerateHeroAtMainTown(slot.m_bGenerateHero);
+                }
+                map<int, string> heroes;
+                for (vector<TGameMapHeader::THeroIdentity>::const_iterator pHero = slot.m_heroes.begin();
+                     pHero != slot.m_heroes.end(); ++pHero) {
+                    string name = pHero->m_name;
+                    if (name.empty())
+                        name = getHeroName(pHero->m_heroID);
+                    heroes.insert(map<int, string>::value_type(pHero->m_heroID, name));
+                }
+                info.setHeroes(heroes);
+                info.setBHasRandomHero(slot.m_bRandomHero);
+            }
+        }
+    } catch (const TRawIStream::TReadFailure&) {
+        throw TMapFileIsInvalid();
+    }
+}
+
+TCampaignScenarioMap::~TCampaignScenarioMap()
+{
+}
+
+// A hero's custom name in the map, else the hero's own.
+string TCampaignScenarioMap::getHeroName(int hero) const
+{
+    map<int, string>::const_iterator it = m_heroNames.find(hero);
+    if (it != m_heroNames.end())
+        return it->second;
+    return akHeroTraits[hero].m_name;
+}
+
+// The header's custom-hero map teardown. This TU emits only this _Tree
+// destructor: all 108 fixed bytes agree, and erase, _Lockit, operator delete,
+// _Nil and _Nilrefs pair to the same native targets.

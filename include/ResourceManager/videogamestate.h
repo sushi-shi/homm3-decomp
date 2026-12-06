@@ -1,0 +1,31 @@
+// videogamestate.h - the values the code tests on g_installedGameContext, the
+// installed-game context (gamecontext.h).
+#ifndef HOMM3_VIDEOGAMESTATE_H
+#define HOMM3_VIDEOGAMESTATE_H
+
+// The installed product g_installedGameContext selects: the row of
+// g_gameContextFeatures (which map formats, indexed by EGameVersion, the
+// install can play) and of g_resourceArchiveContexts (which archives it
+// opens), and the value a player announces in CNetPlayerInfo::m_version. The
+// feature masks name the four rows: 1 plays Restoration of Erathia maps
+// only, 3 adds Armageddon's Blade, 5 is Shadow of Death without Armageddon's
+// Blade maps, 15 is Complete, the value the binding starts at. The readers
+// agree: AB and COMPLETE open the h3ab_ahd expansion archives
+// (LoadAnimHeaders / LoadSoundHeaders), SOD and COMPLETE force
+// VIDEO_ID_STATE_GATED onto the bink arm (VideoPlay / VideoOpen), the lobby
+// maps SOD and COMPLETE to a Shadow of Death random map and AB to an
+// Armageddon's Blade one, and the map editor offers the Conflux alignment
+// only under COMPLETE. Not EGameVersion: a context is converted to a
+// version, and the feature bits are indexed by one. Names are descriptive.
+enum EGameContext {
+    GAME_CONTEXT_ROE = 0,
+    GAME_CONTEXT_AB = 1,
+    GAME_CONTEXT_SOD = 2,
+    GAME_CONTEXT_COMPLETE = 3
+};
+
+// The installed-game context cell, bound to the Complete default at
+// startup; gamecontext.cpp owns the definition.
+extern int& g_installedGameContext;
+
+#endif

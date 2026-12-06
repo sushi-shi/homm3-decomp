@@ -1,0 +1,973 @@
+// Windows uses two Smacker handles (video and audio-only tracks);
+// Bink's parallel state belongs to the binkmanager.cpp namespace. The
+// vendored RAD headers own the Smacker and Bink import interfaces.
+
+#include "platform.h"
+#include <ddraw.h>
+#include <string>
+#include <string.h>
+
+#include "smackmgr.h"
+
+#include "binkmanager.h"
+#include "bitmap16.h"
+#include "inputmgr.h"
+#include "kbwin.h"
+#include "message.h"
+#include "mousemgr.h"
+#include "prefs.h"
+#include "resourcemanager_archive.h"
+#include "soundmgr.h"
+#include "textresource.h"
+#include "wingraph.h"
+#include "winmgr.h"
+
+char g_archiveDriveLetter = 'd';
+// Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
+// and H3x2_HSc, as the image has them.
+SVideoDescriptor g_videoDescriptors[141] = {
+    { "Win3", "", 1, 0, 0, 0, { 0 } },
+    { "LoseCstl", "LoseCslp", 1, 0, 0, 0, { 0 } },
+    { "rtstart", "rtloop", 1, 0, 0, 0, { 0 } },
+    { "Surrender", "", 1, 0, 0, 0, { 0 } },
+    { "Defendall", "defendloop", 1, 0, 0, 0, { 0 } },
+    { "lbstart", "lbloop", 1, 0, 0, 0, { 0 } },
+    { "Tavern", "", 1, 0, 0, 0, { 0 } },
+    { "cgood1", "", 1, 0, 0, 1, { 0 } },
+    { "cgood2", "", 1, 0, 0, 1, { 0 } },
+    { "cgood3", "", 1, 0, 0, 1, { 0 } },
+    { "cneutral", "", 1, 0, 0, 1, { 0 } },
+    { "cevil1", "", 1, 0, 0, 1, { 0 } },
+    { "cevil2", "", 1, 0, 0, 1, { 0 } },
+    { "csecret", "", 1, 0, 0, 1, { 0 } },
+    { "C1ab7", "", 1, 0, 0, 1, { 0 } },
+    { "C1db2", "", 1, 0, 0, 1, { 0 } },
+    { "C1ds1", "", 1, 0, 0, 1, { 0 } },
+    { "C1fl3", "", 1, 0, 0, 1, { 0 } },
+    { "C1fw1", "", 1, 0, 0, 1, { 0 } },
+    { "C1pf2", "", 1, 0, 0, 1, { 0 } },
+    { "hack", "", 1, 0, 0, 1, { 0 } },
+    { "birth", "", 1, 0, 0, 1, { 0 } },
+    { "new", "", 1, 0, 0, 1, { 0 } },
+    { "elixir", "", 1, 0, 0, 1, { 0 } },
+    { "rise", "", 1, 0, 0, 1, { 0 } },
+    { "unholy", "", 1, 0, 0, 1, { 0 } },
+    { "spectre", "", 1, 0, 0, 1, { 0 } },
+    { "Testing", "", 1, 0, 0, 0, { 0 } },
+    { "3DOLogo", "", 0, 0, 1, 0, { 0 } },
+    { "NWCLogo", "", 1, 0, 1, 0, { 0 } },
+    { "H3Intro", "", 1, 0, 1, 0, { 0 } },
+    { "H3x1intr", "", 1, 0, 1, 0, { 0 } },
+    { "Endgame", "", 1, 0, 0, 0, { 0 } },
+    { "Credits", "", 0, 0, 0, 0, { 0 } },
+    { "LoseGame", "", 0, 0, 0, 0, { 0 } },
+    { "hsAnim", "hsloop", 0, 0, 0, 0, { 0 } },
+    { "PgTrnLft", "", 0, 0, 0, 0, { 0 } },
+    { "PgTrnRgh", "", 0, 0, 0, 0, { 0 } },
+    { "Good1A", "", 0, 0, 0, 0, { 0 } },
+    { "Good1B", "", 0, 0, 0, 0, { 0 } },
+    { "Good1C", "", 0, 0, 0, 0, { 0 } },
+    { "NeutralA", "", 0, 0, 0, 0, { 0 } },
+    { "NeutralB", "", 0, 0, 0, 0, { 0 } },
+    { "NeutralC", "", 0, 0, 0, 0, { 0 } },
+    { "NeutralC", "", 0, 0, 0, 0, { 0 } },
+    { "Evil1A", "", 0, 0, 0, 0, { 0 } },
+    { "Evil1B", "", 0, 0, 0, 0, { 0 } },
+    { "Evil1C", "", 0, 0, 0, 0, { 0 } },
+    { "Good2A", "", 0, 0, 0, 0, { 0 } },
+    { "Good2B", "", 0, 0, 0, 0, { 0 } },
+    { "Good2C", "", 0, 0, 0, 0, { 0 } },
+    { "Good2D", "", 0, 0, 0, 0, { 0 } },
+    { "Good3A", "", 0, 0, 0, 0, { 0 } },
+    { "Good3B", "", 0, 0, 0, 0, { 0 } },
+    { "Good3C", "", 0, 0, 0, 0, { 0 } },
+    { "Evil2A", "", 0, 0, 0, 0, { 0 } },
+    { "Evil2B", "", 0, 0, 0, 0, { 0 } },
+    { "Evil2C", "", 0, 0, 0, 0, { 0 } },
+    { "Evil2D", "", 0, 0, 0, 0, { 0 } },
+    { "SecretA", "", 0, 0, 0, 0, { 0 } },
+    { "SecretB", "", 0, 0, 0, 0, { 0 } },
+    { "SecretC", "", 0, 0, 0, 0, { 0 } },
+    { "Evil2ap1", "Evil2ap2", 0, 1, 1, 0, { 0 } },
+    { "ProgressBar", "", 0, 0, 0, 1, { 0 } },
+    { "h3abab1", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab2", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab3", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab4", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab5", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab6", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab7", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab8", "", 0, 0, 0, 0, { 0 } },
+    { "h3abab9", "", 0, 0, 0, 0, { 0 } },
+    { "h3abdb1", "", 0, 0, 0, 0, { 0 } },
+    { "h3abdb2", "", 0, 0, 0, 0, { 0 } },
+    { "h3abdb3", "", 0, 0, 0, 0, { 0 } },
+    { "h3abdb4", "h3abdb4b", 0, 0, 0, 0, { 0 } },
+    { "h3abdb5", "", 0, 0, 0, 0, { 0 } },
+    { "h3abds1", "", 0, 0, 0, 0, { 0 } },
+    { "h3abds2", "", 0, 0, 0, 0, { 0 } },
+    { "h3abds3", "", 0, 0, 0, 0, { 0 } },
+    { "h3abds4", "", 0, 0, 0, 0, { 0 } },
+    { "h3abds5", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfl1", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfl2", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfl3", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfl4", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfl5", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfw1", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfw2", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfw3", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfw4", "", 0, 0, 0, 0, { 0 } },
+    { "h3abfw5", "", 0, 0, 0, 0, { 0 } },
+    { "h3abpf1", "", 0, 0, 0, 0, { 0 } },
+    { "h3abpf2", "", 0, 0, 0, 0, { 0 } },
+    { "h3abpf3", "", 0, 0, 0, 0, { 0 } },
+    { "h3abpf4", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_HSa", "", 0, 0, 0, 0, { 0 } },
+    { "Evil2C", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_HSc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_HSd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_HSe", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_BBa", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_BBb", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_BBc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_BBd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_BBe", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_BBf", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_NBa", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_NBb", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_NBc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_NBd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_NBe", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_ELa", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_ELb", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_ELc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_ELd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_ELe", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_RNa", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_RNb", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_RNc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_RNd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_RNe1", "H3x2_RNe2", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAa", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAb", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAe", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAf", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAg", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAh", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAi", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAj", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAk", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAl", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_UAm", "", 1, 0, 0, 0, { 0 } },
+    { "H3x2_SPa", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_SPb", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_SPc", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_SPd", "", 0, 0, 0, 0, { 0 } },
+    { "H3x2_SPe", "", 0, 0, 0, 0, { 0 } }
+};
+
+// The Smack/Bink handle views and import declarations come from the SDK
+// headers included by smackmgr.h / binkmanager.h.
+
+bool SmackManager::updateScreen;     // ShowVideo arg 7: pump its own VideoDrawRects
+bool SmackManager::needsUpdate;        // decoded frame awaits a blit
+SmackManager::SmackManagerStruct SmackManager::g_playingSmack;
+// ShowVideo uses this descriptor row's audio-track flag; it is distinct from
+// the video id latched above.
+static unsigned char bSmackNum;
+static int gbPlayedThrough;
+static unsigned char bMainDone;
+// insideNextFrame, bSmackSound and PlayingSmacker are defined with a zero,
+// in this order.
+static int insideNextFrame = 0;
+static int bSmackSound = 0;
+int g_expansionVideoEntryCount;
+int g_installedVideoEntryCount;
+int g_discVideoEntryCount;
+static int RedShift;
+static int RedBits;
+static int GreenShift;
+static int GreenBits;
+static int BlueShift;
+static int BlueBits;
+int g_videoPauseCount;
+HANDLE g_expansionVideoFile;               // VideoShutDown's CloseHandle trio
+HANDLE g_installedVideoFile;
+// LoadAnimHeaders opens the selected drive's heroes3.vid, the expansion's
+// h3ab_ahd.vid and the installed Video.vid. Its three count reads and
+// directory allocations bind each of these handles to the matching rows.
+HANDLE g_discVideoFile;
+VideoHeaderStruct* g_installedVideoHeaders;
+VideoHeaderStruct* g_expansionVideoHeaders;
+VideoHeaderStruct* g_discVideoHeaders;
+bool SmackManager::PlayingSmacker = false;   // SmackDoFrame is allowed
+
+// Separate Smacker and Bink service tails, with service_sounds calls.
+void VideoSoundOnOff(int on)
+{
+    if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
+        gpSoundManager->service_sounds();
+    else if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2)
+        gpSoundManager->service_sounds();
+}
+
+void VideoRealignBuffers()
+{
+    SmackManager::g_playingSmack.m_bufferFlags = (GreenBits == VIDEO_PIXEL_FORMAT_RGB565)
+                            ? SMACKBUFFER565 : SMACKBUFFER555;
+    if (SmackManager::g_playingSmack.m_smack)
+        SmackToBuffer(SmackManager::g_playingSmack.m_smack, SmackManager::g_playingSmack.m_x, SmackManager::g_playingSmack.m_y,
+            gpWindowManager->screenBitmap->GetPitch(),
+            gpWindowManager->screenBitmap->GetHeight(),
+            gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+    if (SmackManager::g_playingSmack.m_smack2)
+        SmackToBuffer(SmackManager::g_playingSmack.m_smack2, SmackManager::g_playingSmack.m_x, SmackManager::g_playingSmack.m_y,
+            gpWindowManager->screenBitmap->GetPitch(),
+            gpWindowManager->screenBitmap->GetHeight(),
+            gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+    BinkManager::SurfaceType = BinkDDSurfaceType(lpBackBuffer);
+    BinkManager::playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
+        BinkManager::playingBINK.x, BinkManager::playingBINK.y);
+    BinkManager::playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
+    BinkManager::playingBINK.height = gpWindowManager->screenBitmap->GetHeight();
+}
+
+int VideoPlay(int id, int x, int y, int w, int h)
+{
+    if (id >= VIDEO_ID_FIRST_TABLED
+        && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
+            || (id == VIDEO_ID_STATE_GATED
+                && g_installedGameContext != GAME_CONTEXT_SOD
+                && g_installedGameContext != GAME_CONTEXT_COMPLETE))) {
+        return SmackManager::playSmacker(id, x, y, w, h);
+    }
+    return BinkManager::PlayBink(id, x, y, w, h);
+}
+
+// The WinCE stub records no parameter names. These last three names follow
+// the unchanged arguments' loop, screen-update and frame-advance stores in
+// openSmackerVideo; Bink consumes the same loop and screen-update policy.
+void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+               bool advance)
+{
+    if (id >= VIDEO_ID_FIRST_TABLED
+        && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
+            || (id == VIDEO_ID_STATE_GATED
+                && g_installedGameContext != GAME_CONTEXT_SOD
+                && g_installedGameContext != GAME_CONTEXT_COMPLETE)))
+        openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
+    else
+        BinkManager::OpenBink(id, x, y, w, h, loop, autoDraw);
+}
+
+void VideoClose()
+{
+    while (g_videoPauseCount != 0)
+        VideoResume();
+    gpSoundManager->service_sounds();
+    SmackManager::CloseSmacker();
+    BinkManager::CloseBink();
+}
+
+void VideoNextFrame()
+{
+    if (insideNextFrame)
+        return;
+    insideNextFrame = 1;
+    if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) {
+        if (!SmackManager::g_playingSmack.m_paused)
+            SmackManager::NextSmackerFrame();
+    }
+    if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) {
+        if (!BinkManager::playingBINK.paused)
+            BinkManager::NextBinkFrame();
+    }
+    insideNextFrame = 0;
+}
+
+void SmackManager::drawSmackerFrame()
+{
+    if (SmackManager::g_playingSmack.m_smack && SmackManager::PlayingSmacker && !SmackManager::g_playingSmack.m_paused)
+        SmackDoFrame(SmackManager::g_playingSmack.m_smack);
+}
+
+void VideoDrawCurrentFrame()
+{
+    if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) {
+        if (!SmackManager::g_playingSmack.m_paused)
+            SmackManager::drawSmackerFrame();
+    }
+    if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) {
+        if (!BinkManager::playingBINK.paused)
+            BinkManager::DrawCurrentBinkFrame();
+    }
+}
+
+void VideoPause()
+{
+    if (++g_videoPauseCount > 1)
+        return;
+    if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
+        SmackManager::g_playingSmack.m_paused = 1;
+    if (BinkManager::playingBINK.bink) {
+        BinkManager::playingBINK.paused = 1;
+        BinkPause(BinkManager::playingBINK.bink, 1);
+    }
+    if (BinkManager::playingBINK.bink2) {
+        BinkManager::playingBINK.paused = 1;
+        BinkPause(BinkManager::playingBINK.bink2, 1);
+    }
+    VideoSoundOnOff(0);
+}
+
+void VideoResume()
+{
+    if (!g_videoPauseCount || --g_videoPauseCount)
+        return;
+    if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
+        SmackManager::g_playingSmack.m_paused = 0;
+    if (BinkManager::playingBINK.bink) {
+        BinkManager::playingBINK.paused = 0;
+        BinkPause(BinkManager::playingBINK.bink, 0);
+    }
+    if (BinkManager::playingBINK.bink2) {
+        BinkManager::playingBINK.paused = 0;
+        BinkPause(BinkManager::playingBINK.bink2, 0);
+    }
+    VideoSoundOnOff(1);
+}
+
+void VideoRestart()
+{
+    SmackManager::restartSmacker();
+    BinkManager::RestartBink();
+}
+
+bool VideoNeedsUpdate()
+{
+    if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
+        return SmackManager::needsUpdate && !SmackManager::g_playingSmack.m_paused;
+    else if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2)
+        return BinkManager::needsUpdate && !BinkManager::playingBINK.paused;
+    return false;
+}
+
+bool VideoPlaying()
+{
+    if ((SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) && !SmackManager::g_playingSmack.m_paused)
+        return true;
+    if ((BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) && !BinkManager::playingBINK.paused)
+        return true;
+    return false;
+}
+
+// Windows updates the origin before comparing the extents. The Bink overlay
+// blits the decoded surface to the 800x600 client area between Unlock and Lock.
+void VideoDrawRects()
+{
+    if ((SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) && !SmackManager::g_playingSmack.m_paused) {
+        Smack* smk;
+
+        smk = NULL;
+        if (SmackManager::g_playingSmack.m_smack)
+            smk = SmackManager::g_playingSmack.m_smack;
+        else if (SmackManager::g_playingSmack.m_smack2)
+            smk = SmackManager::g_playingSmack.m_smack2;
+        SmackToBufferRect(smk, SmackManager::g_playingSmack.m_bufferFlags);
+        long x = smk->LastRectx;
+        long y = smk->LastRecty;
+        long w = smk->LastRectw;
+        long h = smk->LastRecth;
+        while (SmackToBufferRect(smk, SmackManager::g_playingSmack.m_bufferFlags)) {
+            if (smk->LastRectx < x)
+                x = smk->LastRectx;
+            if (smk->LastRecty < y)
+                y = smk->LastRecty;
+            const long right = smk->LastRectx + smk->LastRectw;
+            if (right > x + w)
+                w = right - x;
+            const long bottom = smk->LastRecty + smk->LastRecth;
+            if (bottom > y + h)
+                h = bottom - y;
+        }
+        gpWindowManager->UpdateScreen(x, y, w, h);
+    } else if ((BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) && !BinkManager::playingBINK.paused) {
+        HBINK bnk;
+
+        bnk = BinkManager::playingBINK.bink2;
+        if (BinkManager::playingBINK.bink)
+            bnk = BinkManager::playingBINK.bink;
+        if (BinkManager::playingBINK.id != VIDEO_ID_OVERLAY_BLIT) {
+            int i;
+
+            BinkGetRects(bnk, BinkManager::SurfaceType);
+            long x = bnk->FrameRects[0].Left;
+            long y = bnk->FrameRects[0].Top;
+            long w = bnk->FrameRects[0].Width;
+            long h = bnk->FrameRects[0].Height;
+            for (i = 1; i < bnk->NumRects; i++) {
+                const long rectLeft = bnk->FrameRects[i].Left;
+                if (rectLeft < x)
+                    x = rectLeft;
+                const long rectTop = bnk->FrameRects[i].Top;
+                if (rectTop < y)
+                    y = rectTop;
+                const long right = rectLeft + bnk->FrameRects[i].Width;
+                if (right > x + w)
+                    w = right - x;
+                const long bottom = rectTop + bnk->FrameRects[i].Height;
+                if (bottom > y + h)
+                    h = bottom - y;
+            }
+            gpWindowManager->UpdateScreen(BinkManager::playingBINK.x + x, BinkManager::playingBINK.y + y, w, h);
+        } else {
+            POINT pt;
+            RECT dst;
+            RECT src;
+            DDSURFACEDESC ddsd;
+
+            pt.x = 0;
+            pt.y = 0;
+            ClientToScreen(hwndApp, &pt);
+            dst.left = 0;
+            dst.top = 0;
+            dst.right = 800;
+            dst.bottom = 600;
+            OffsetRect(&dst, pt.x, pt.y);
+            src.left = 0;
+            src.top = 0;
+            src.right = bnk->Width;
+            src.bottom = bnk->Height;
+            if (lpBackBuffer->Unlock(NULL) != 0)
+                return;
+            lpFrontBuffer->Blt(&dst, lpBackBuffer, &src, DDBLT_WAIT, NULL);
+            memset(&ddsd, 0, sizeof(ddsd));
+            ddsd.dwSize = sizeof(ddsd);
+            lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
+        }
+    }
+    BinkManager::needsUpdate = false;
+    SmackManager::needsUpdate = false;
+}
+
+void VideoShutDown()
+{
+    SmackManager::CloseSmacker();
+    BinkManager::CloseBink();
+    if (g_discVideoFile)
+        CloseHandle(g_discVideoFile);
+    if (g_installedVideoFile)
+        CloseHandle(g_installedVideoFile);
+    if (g_expansionVideoFile)
+        CloseHandle(g_expansionVideoFile);
+    g_expansionVideoFile = NULL;
+    g_installedVideoFile = NULL;
+    g_discVideoFile = NULL;
+}
+
+// That scan walks GetLogicalDrives, writes each candidate letter to
+// g_archiveDriveLetter, and open()s what this function returns; smackmgr's
+// own two loaders then open their third archive from it, the sound loader
+// after swapping the extension for .snd.
+std::string getDriveArchivePath()
+{
+    std::string path;
+    path = g_archiveDriveLetter;
+    path += '\xe3';
+    path += '\xad';
+    path += '\xa9';
+    path += '\xac';
+    path += '\xb2';
+    path += '\xae';
+    path += '\xab';
+    path += '\xfc';
+    path += '\xd6';
+    path += '\xbe';
+    path += '\xa2';
+    path += '\xac';
+    path += '\xaa';
+    path += '\x82';
+    path += '\xa7';
+    path += '\xbc';
+    path += '\xf8';
+    path += '\xb6';
+    path += '\xba';
+    path += '\xba';
+    path += '\xf2';
+    path += '\xa4';
+    path += '\xbd';
+    path += '\xb0';
+    path += '\xbd';
+    path[1] ^= '\xd9';
+    path[2] ^= '\xc5';
+    path[3] ^= '\xcc';
+    path[4] ^= '\xde';
+    path[5] ^= '\xdd';
+    path[6] ^= '\xcb';
+    path[7] ^= '\xd8';
+    path[8] ^= '\xcf';
+    path[9] ^= '\x8a';
+    path[10] ^= '\xda';
+    path[11] ^= '\xc3';
+    path[12] ^= '\xd8';
+    path[13] ^= '\xcb';
+    path[14] ^= '\xde';
+    path[15] ^= '\xcf';
+    path[16] ^= '\xd9';
+    path[17] ^= '\x8a';
+    path[18] ^= '\xd9';
+    path[19] ^= '\xdf';
+    path[20] ^= '\xc9';
+    path[21] ^= '\xc1';
+    path[22] ^= '\x8a';
+    path[23] ^= '\xcb';
+    path[24] ^= '\xd9';
+    path[25] ^= '\xd9';
+    return path;
+}
+
+bool LoadAnimHeaders()
+{
+    DWORD nread;
+
+    g_discVideoFile = CreateFileA(getDriveArchivePath().c_str(), GENERIC_READ,
+        FILE_SHARE_READ, NULL, OPEN_EXISTING,
+        FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    if (g_discVideoFile != INVALID_HANDLE_VALUE) {
+        ReadFile(g_discVideoFile, &g_discVideoEntryCount, sizeof(g_discVideoEntryCount), &nread, NULL);
+        g_discVideoHeaders = new VideoHeaderStruct[g_discVideoEntryCount + 2];
+        ReadFile(g_discVideoFile, g_discVideoHeaders, sizeof(VideoHeaderStruct) * g_discVideoEntryCount, &nread, NULL);
+    } else {
+        g_discVideoFile = NULL;
+    }
+
+    if (g_installedGameContext == GAME_CONTEXT_AB
+        || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
+        g_expansionVideoFile = CreateFileA("data\\h3ab_ahd.vid", GENERIC_READ,
+            FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+        if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
+            MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
+                GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
+            return false;
+        }
+        ReadFile(g_expansionVideoFile, &g_expansionVideoEntryCount, sizeof(g_expansionVideoEntryCount), &nread, NULL);
+        g_expansionVideoHeaders = new VideoHeaderStruct[g_expansionVideoEntryCount + 2];
+        ReadFile(g_expansionVideoFile, g_expansionVideoHeaders, sizeof(VideoHeaderStruct) * g_expansionVideoEntryCount, &nread, NULL);
+    }
+
+    g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
+        NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
+        MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
+            GameText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
+        return false;
+    }
+    ReadFile(g_installedVideoFile, &g_installedVideoEntryCount, sizeof(g_installedVideoEntryCount), &nread, NULL);
+    g_installedVideoHeaders = new VideoHeaderStruct[g_installedVideoEntryCount + 2];
+    ReadFile(g_installedVideoFile, g_installedVideoHeaders, sizeof(VideoHeaderStruct) * g_installedVideoEntryCount, &nread, NULL);
+    return true;
+}
+
+void DeleteAnimHeaders()
+{
+    if (g_discVideoHeaders) {
+        delete[] g_discVideoHeaders;
+        g_discVideoHeaders = NULL;
+    }
+    if (g_installedVideoHeaders) {
+        delete[] g_installedVideoHeaders;
+        g_installedVideoHeaders = NULL;
+    }
+    if (g_expansionVideoHeaders) {
+        delete[] g_expansionVideoHeaders;
+        g_expansionVideoHeaders = NULL;
+    }
+}
+
+bool LoadSoundHeaders()
+{
+    DWORD nread;
+    char path[52];
+
+    SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
+        NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    if (SoundFile == INVALID_HANDLE_VALUE) {
+        MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
+            GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
+        return false;
+    }
+    ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
+    SoundHeader = new SoundHeaderStruct[numSound + 2];
+    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread, NULL);
+
+    if (g_installedGameContext == GAME_CONTEXT_AB
+        || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
+        SoundFileCD = CreateFileA("data\\h3ab_ahd.snd", GENERIC_READ,
+            FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+        if (SoundFileCD == INVALID_HANDLE_VALUE) {
+            MessageBoxA(hwndApp, GameText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
+                GameText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
+            return false;
+        }
+        ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);
+        SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
+        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
+    }
+
+    strcpy(path, getDriveArchivePath().c_str());
+    strtok(path, ".");
+    strcat(path, ".snd");
+    g_discSoundFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+        OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    if (g_discSoundFile != INVALID_HANDLE_VALUE) {
+        ReadFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread, NULL);
+        g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
+        ReadFile(g_discSoundFile, g_discSoundHeaders,
+            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
+    }
+    return true;
+}
+
+void DeleteSoundHeaders()
+{
+    if (SoundFile != INVALID_HANDLE_VALUE) {
+        CloseHandle(SoundFile);
+        SoundFile = INVALID_HANDLE_VALUE;
+    }
+    if (SoundHeader) {
+        delete[] SoundHeader;
+        SoundHeader = NULL;
+    }
+    if (SoundFileCD != INVALID_HANDLE_VALUE) {
+        CloseHandle(SoundFileCD);
+        SoundFileCD = INVALID_HANDLE_VALUE;
+    }
+    if (SoundHeaderCD) {
+        delete[] SoundHeaderCD;
+        SoundHeaderCD = NULL;
+    }
+    if (g_discSoundFile != INVALID_HANDLE_VALUE) {
+        CloseHandle(g_discSoundFile);
+        g_discSoundFile = INVALID_HANDLE_VALUE;
+    }
+    if (g_discSoundHeaders) {
+        delete[] g_discSoundHeaders;
+        g_discSoundHeaders = NULL;
+    }
+}
+
+Smack* openSmackerTrack(const char* stem, unsigned long flags,
+                        unsigned long extraFlags)
+{
+    char name[40];
+    int i;
+
+    strcpy(name, stem);
+    strcat(name, ".smk");
+
+    if (g_installedGameContext == GAME_CONTEXT_AB) {
+        for (i = 0; i < g_expansionVideoEntryCount; i++) {
+            if (strcmpi(g_expansionVideoHeaders[i].filename, name) == 0) {
+                gpSoundManager->service_sounds();
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].offset, NULL,
+                    FILE_BEGIN);
+                return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
+                    flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                        | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
+            }
+        }
+    }
+
+    for (i = 0; i < g_installedVideoEntryCount; i++) {
+        if (strcmpi(g_installedVideoHeaders[i].filename, name) == 0) {
+            gpSoundManager->service_sounds();
+            SetFilePointer(g_installedVideoFile, g_installedVideoHeaders[i].offset, NULL, FILE_BEGIN);
+            return SmackOpen(static_cast<const char*>(g_installedVideoFile),
+                flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                    | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
+        }
+    }
+
+    if (g_discVideoFile) {
+        for (i = 0; i < g_discVideoEntryCount; i++) {
+            if (strcmpi(g_discVideoHeaders[i].filename, name) == 0) {
+                gpSoundManager->service_sounds();
+                SetFilePointer(g_discVideoFile, g_discVideoHeaders[i].offset, NULL,
+                    FILE_BEGIN);
+                return SmackOpen(static_cast<const char*>(g_discVideoFile),
+                    flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                        | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
+            }
+        }
+    }
+
+    if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
+        for (i = 0; i < g_expansionVideoEntryCount; i++) {
+            if (strcmpi(g_expansionVideoHeaders[i].filename, name) == 0) {
+                gpSoundManager->service_sounds();
+                SetFilePointer(g_expansionVideoFile, g_expansionVideoHeaders[i].offset, NULL,
+                    FILE_BEGIN);
+                return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
+                    flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                        | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
+            }
+        }
+    }
+    return NULL;
+}
+
+void SmackManager::SetPixelFormat(unsigned long red_mask,
+                                  unsigned long green_mask,
+                                  unsigned long blue_mask)
+{
+    RedShift = 0;
+    while (!(red_mask & 1) && red_mask) {
+        ++RedShift;
+        red_mask >>= 1;
+    }
+    RedBits = 0;
+    while (red_mask) {
+        ++RedBits;
+        red_mask >>= 1;
+    }
+
+    GreenShift = 0;
+    while (!(green_mask & 1) && green_mask) {
+        ++GreenShift;
+        green_mask >>= 1;
+    }
+    GreenBits = 0;
+    while (green_mask) {
+        ++GreenBits;
+        green_mask >>= 1;
+    }
+
+    BlueShift = 0;
+    while (!(blue_mask & 1) && blue_mask) {
+        ++BlueShift;
+        blue_mask >>= 1;
+    }
+    BlueBits = 0;
+    while (blue_mask) {
+        ++BlueBits;
+        blue_mask >>= 1;
+    }
+}
+
+void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+               bool advance)
+{
+    if (gbNoSound == 0 && gpSoundManager->ds != NULL
+        && gConfig.soundOn != 0)
+        bSmackSound = 1;
+    else
+        bSmackSound = 0;
+
+    VideoClose();
+    SmackUseMMX(1);
+
+    unsigned long trackMask = bSmackSound ? SMACKTRACKS : 0;
+    unsigned long videoMode =
+        g_videoDescriptors[bSmackNum].m_noFrameSkip
+            ? SMACKPRELOADALL : 0;
+
+    SmackManager::g_playingSmack.m_id = id;
+    SmackManager::g_playingSmack.m_paused = 0;
+    SmackManager::g_playingSmack.m_smack2 = NULL;
+    SmackManager::g_playingSmack.m_bufferFlags = (GreenBits == VIDEO_PIXEL_FORMAT_RGB565)
+                            ? SMACKBUFFER565 : SMACKBUFFER555;
+    SmackManager::g_playingSmack.m_advance = advance;
+
+    if (g_videoDescriptors[id].m_smkAudioStem != "") {
+        SmackManager::g_playingSmack.m_smack2 = openSmackerTrack(g_videoDescriptors[id].m_smkAudioStem,
+            trackMask, SMACKPRELOADALL);
+        if (!SmackManager::g_playingSmack.m_smack2) {
+            VideoClose();
+            return;
+        }
+        SmackVolumePan(SmackManager::g_playingSmack.m_smack2, SMACKTRACKS,
+            3640 * gConfig.soundOn, 0x8000);
+        SmackToBuffer(SmackManager::g_playingSmack.m_smack2, x, y,
+            gpWindowManager->screenBitmap->GetPitch(),
+            gpWindowManager->screenBitmap->GetHeight(),
+            gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+    }
+
+    SmackManager::g_playingSmack.m_smack = openSmackerTrack(g_videoDescriptors[id].m_smkStem,
+        trackMask, videoMode);
+    if (!SmackManager::g_playingSmack.m_smack) {
+        VideoClose();
+        return;
+    }
+
+    SmackManager::updateScreen = autoDraw;
+    if (w <= 0)
+        w = SmackManager::g_playingSmack.m_smack->Width;
+    if (h <= 0)
+        h = SmackManager::g_playingSmack.m_smack->Height;
+    SmackManager::g_playingSmack.m_w = w;
+    SmackManager::g_playingSmack.m_h = h;
+    SmackManager::g_playingSmack.m_loop = loop;
+    SmackManager::g_playingSmack.m_x = x;
+    SmackManager::g_playingSmack.m_y = y;
+    SmackVolumePan(SmackManager::g_playingSmack.m_smack, SMACKTRACKS,
+        3640 * gConfig.soundOn, 0x8000);
+    SmackToBuffer(SmackManager::g_playingSmack.m_smack, x, y,
+        gpWindowManager->screenBitmap->GetPitch(),
+        gpWindowManager->screenBitmap->GetHeight(),
+        gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+    if (SmackManager::g_playingSmack.m_smack2)
+        SmackToBuffer(SmackManager::g_playingSmack.m_smack2, x, y,
+            gpWindowManager->screenBitmap->GetPitch(),
+            gpWindowManager->screenBitmap->GetHeight(),
+            gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+    SmackManager::PlayingSmacker = true;
+}
+
+namespace SmackManager {
+void restartSmacker()
+{
+    if (SmackManager::g_playingSmack.m_smack) {
+        SmackGoto(SmackManager::g_playingSmack.m_smack, 1);
+        SmackDoFrame(SmackManager::g_playingSmack.m_smack);
+    }
+}
+
+void NextSmackerFrame()
+{
+    Smack* smk = SmackManager::g_playingSmack.m_smack;
+    if (!smk)
+        smk = SmackManager::g_playingSmack.m_smack2;
+    SmackManager::needsUpdate = smk && SmackManager::PlayingSmacker && !SmackWait(smk) && SmackManager::g_playingSmack.m_advance;
+    if (!SmackManager::needsUpdate)
+        return;
+    if (SmackManager::g_playingSmack.m_paused)
+        return;
+    SmackDoFrame(smk);
+    if (smk->FrameNum < smk->Frames - 1) {
+        SmackNextFrame(smk);
+    } else if (SmackManager::g_playingSmack.m_loop) {
+        if (SmackManager::g_playingSmack.m_smack && SmackManager::g_playingSmack.m_smack2) {
+            if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
+                gpWindowManager->FadeScreen(1, 4, false);
+            gpSoundManager->service_sounds();
+            SmackClose(SmackManager::g_playingSmack.m_smack);
+            SmackManager::g_playingSmack.m_smack = NULL;
+            if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeInSecondTrack) {
+                SmackDoFrame(SmackManager::g_playingSmack.m_smack2);
+                gpWindowManager->FadeScreen(0, 4, false);
+            }
+        } else {
+            SmackNextFrame(smk);
+        }
+    } else {
+        CloseSmacker();
+        if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
+            gpWindowManager->FadeScreen(1, 4, false);
+        else
+            gpWindowManager->UpdateScreen(0, 0, 800, 600);
+        return;
+    }
+    if (SmackManager::updateScreen)
+        VideoDrawRects();
+}
+
+void CloseSmacker()
+{
+    if (SmackManager::g_playingSmack.m_smack)
+        SmackClose(SmackManager::g_playingSmack.m_smack);
+    if (SmackManager::g_playingSmack.m_smack2)
+        SmackClose(SmackManager::g_playingSmack.m_smack2);
+    SmackManager::g_playingSmack.m_smack2 = NULL;
+    SmackManager::g_playingSmack.m_smack = NULL;
+    SmackManager::g_playingSmack.m_paused = 0;
+    SmackManager::PlayingSmacker = false;
+    SmackManager::needsUpdate = false;
+}
+
+static unsigned char playSmackerCore(int id, int x, int y, int w, int h);
+
+int playSmacker(int id, int x, int y, int w, int h)
+{
+    gpSoundManager->m_playSounds = 1;
+    unsigned char result = playSmackerCore(id, x, y, w, h);
+    SmackManager::g_playingSmack.m_paused = 0;
+    PlayingSmacker = false;
+    return result;
+}
+
+void gotoSmackerFrame(unsigned long frame)
+{
+    if (SmackManager::g_playingSmack.m_smack && SmackManager::PlayingSmacker)
+        SmackGoto(SmackManager::g_playingSmack.m_smack, frame);
+}
+
+// The project-derived view extent and video origin names describe the
+// centering calculation and final redraw.
+static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
+{
+    POINT videoPosition;
+    int viewWidth, viewHeight;
+    unsigned char result;
+    bool aborted;
+    viewHeight = h;
+    viewWidth = w;
+    openSmackerVideo(id, x, y, viewWidth, viewHeight, 0, false, true);
+    if (!SmackManager::g_playingSmack.m_smack) {
+        result = 0;
+    } else {
+        gpMouseManager->HidePointer();
+        if (viewWidth < 0)
+            viewWidth = SmackManager::g_playingSmack.m_smack->Width;
+        if (viewHeight < 0)
+            viewHeight = SmackManager::g_playingSmack.m_smack->Height;
+        SmackManager::g_playingSmack.m_x = x + (viewWidth - SmackManager::g_playingSmack.m_smack->Width) / 2;
+        SmackManager::g_playingSmack.m_y = y + (viewHeight - SmackManager::g_playingSmack.m_smack->Height) / 2;
+        videoPosition.x = SmackManager::g_playingSmack.m_x;
+        videoPosition.y = SmackManager::g_playingSmack.m_y;
+        SmackToBuffer(SmackManager::g_playingSmack.m_smack, SmackManager::g_playingSmack.m_x, SmackManager::g_playingSmack.m_y,
+            gpWindowManager->screenBitmap->GetPitch(),
+            gpWindowManager->screenBitmap->GetHeight(),
+            gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+        aborted = false;
+        gpInputManager->Flush();
+        while (1) {
+            if (SmackManager::g_playingSmack.m_smack == NULL)
+                break;
+            PollSound();
+            Process1WindowsMessage();
+            message msg = gpInputManager->GetEvent();
+            switch (msg.id) {
+                case MESSAGE_KEY_DOWN:
+                    if (msg.codeX == KEYCODE_F4)
+                        break;
+                    // fall through
+                case MESSAGE_LEFT_BUTTON_DOWN:
+                case MESSAGE_RIGHT_BUTTON_DOWN:
+                    if (!gbFirstTimeThrough) {
+                        aborted = true;
+                        break;
+                    }
+                    break;
+            }
+            if (aborted)
+                break;
+            if (VideoNeedsUpdate())
+                VideoDrawRects();
+        }
+        SmackManager::CloseSmacker();
+        if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
+            gpWindowManager->FadeScreen(1, 4, false);
+        else
+            gpWindowManager->UpdateScreen(videoPosition.x, videoPosition.y, viewWidth, viewHeight);
+        gpMouseManager->ShowPointer(false);
+        result = !aborted;
+    }
+    return result;
+}
+}  // namespace SmackManager

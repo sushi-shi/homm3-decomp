@@ -1,0 +1,448 @@
+#include <string.h>
+
+#include "textntry.h"
+
+#include "bitmap16.h"
+#include "bitmap816.h"
+#include "global.h"
+#include "inputmgr.h"
+#include "kb.h"
+#include "kbwin.h"
+#include "message.h"
+#include "resourcemanager.h"
+#include "window.h"
+#include "winmgr.h"
+
+// The background snapshot textEntryWidget hangs off saveBack@0x54.
+
+class CTextEntrySave : public Bitmap16Bit {
+private:
+    bool m_saved;
+
+public:
+    // ()
+    CTextEntrySave(int w, int h) : Bitmap16Bit(w, h) { m_saved = false; }
+
+    void Save(int x, int y)
+    {
+        m_saved = true;
+        Grab(gpWindowManager->screenBitmap, x, y);
+    }
+
+    bool IsSaved() { return m_saved; }
+};
+
+textEntryWidget::textEntryWidget() : textWidget()
+{
+    cursorIndex = 0;
+    bufferSize = 0;
+    textBack = NULL;
+    displayOffset = 0;
+    style = 0x100;
+    focus = false;
+    autoDraw = false;
+    textBack = NULL;
+    saveBack = NULL;
+}
+
+textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
+    char* text, char* fontName, font::TColor color,
+    unsigned justification, char* backgroundIcon, int backgroundFrame,
+    int textEntryWidgetId, int textEntryWidgetStyle, int iReadType, int insetX, int insetY)
+    : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
+{
+    cursorIndex = 0;
+    autoDraw = false;
+    textBack = NULL;
+    saveBack = NULL;
+    if (backgroundIcon)
+        textBack = ResourceManager::GetBitmap816(backgroundIcon);
+    displayOffset = 0;
+    textLines = 1;
+    bufferSize = static_cast<unsigned short>(textSize);
+    Justify = justification;
+    focus = false;
+    if (text)
+        Text = text;
+    if (iReadType == READ_TYPE_INSET) {
+        attributes = 1;
+        textX = static_cast<short>(this->x + insetX);
+        textY = static_cast<short>(this->y + insetY);
+        textWidth = static_cast<short>(this->width - insetX * 2);
+        textHeight = static_cast<short>(this->height - insetY * 2);
+    } else {
+        attributes = 0;
+        textX = this->x;
+        textY = this->y;
+        textWidth = this->width;
+        textHeight = this->height;
+    }
+    cursorIndex = static_cast<unsigned short>(Text.size());
+}
+
+textEntryWidget::~textEntryWidget()
+{
+    if (textBack)
+        ResourceManager::Dispose(textBack);
+    if (saveBack)
+        delete saveBack;
+}
+
+void textEntryWidget::SetFocus(bool state)
+{
+    focus = state;
+    if (autoDraw) {
+        Draw();
+        gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
+            width, height);
+    }
+}
+
+char textEntryWidget::GetCharPressed(message* msg)
+{
+    char pressed = 0;
+
+    if (msg->codeX >= 0x100) {
+        int code = msg->codeX;
+        int scanCode = (code & 0xFF00) >> 8;
+        switch (scanCode) {
+            case KEYCODE_KP_0:  // numpad Ins
+                pressed = '0';
+                break;
+            case KEYCODE_KP_1:  // numpad End
+                pressed = '1';
+                break;
+            case KEYCODE_KP_2:  // numpad Down
+                pressed = '2';
+                break;
+            case KEYCODE_KP_3:  // numpad PgDn
+                pressed = '3';
+                break;
+            case KEYCODE_KP_4:  // numpad Left
+                pressed = '4';
+                break;
+            case KEYCODE_KP_5:  // numpad center
+                pressed = '5';
+                break;
+            case KEYCODE_KP_6:  // numpad Right
+                pressed = '6';
+                break;
+            case KEYCODE_KP_7:  // numpad Home
+                pressed = '7';
+                break;
+            case KEYCODE_KP_8:  // numpad Up
+                pressed = '8';
+                break;
+            case KEYCODE_KP_9:  // numpad PgUp
+                pressed = '9';
+                break;
+        }
+    } else {
+        pressed = static_cast<char>(msg->codeX);
+        if (pressed == '{' || pressed == '}')
+            pressed = 0;
+    }
+    return pressed;
+}
+
+int textEntryWidget::OnKeyPress(message* msg)
+{
+    if (!focus)
+        return 0;
+    if (IgnoreKey(msg))
+        return 0;
+
+    cursorFlashOn = 1;
+    short xLoc = x + parentWindow->x;
+    short yLoc = y + parentWindow->y;
+    char cCore[600];
+    char cTemp[600];
+    char save[600];
+
+    strcpy(cCore, Text.c_str());
+    if (cursorIndex > strlen(cCore))
+        cursorIndex = static_cast<unsigned short>(strlen(cCore));
+
+    switch (msg->codeX) {
+        case KEYCODE_KP_1:
+            cursorIndex = static_cast<unsigned short>(strlen(cCore));
+            break;
+
+        case KEYCODE_KP_7:
+            cursorIndex = 0;
+            break;
+
+        case KEYCODE_KP_DECIMAL:
+            if (cursorIndex < strlen(cCore)) {
+                strcpy(cTemp, &cCore[cursorIndex + 1]);
+                strcpy(&cCore[cursorIndex], cTemp);
+            }
+            break;
+
+        case KEYCODE_KP_4:
+            if (cursorIndex > 0) {
+                cursorIndex--;
+                if (cursorIndex < displayOffset)
+                    displayOffset = cursorIndex;
+            }
+            break;
+
+        case KEYCODE_KP_6:
+            if (cursorIndex < strlen(cCore))
+                cursorIndex++;
+            break;
+
+        default:
+            gpInputManager->AsciiConvert(msg);
+            if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
+                if (cursorIndex > 0) {
+                    strcpy(cTemp, &cCore[cursorIndex]);
+                    strcpy(&cCore[cursorIndex - 1], cTemp);
+                    cursorIndex--;
+                    if (cursorIndex < displayOffset)
+                        displayOffset = cursorIndex;
+                }
+            } else if (strlen(cCore) + 1 < bufferSize && msg->codeX) {
+                strcpy(save, cCore);
+                char pressed = GetCharPressed(msg);
+                if (pressed) {
+                    strcpy(cTemp, Text.c_str());
+                    Text = cCore;
+                    cTemp[cursorIndex] = pressed;
+                    cTemp[cursorIndex + 1] = 0;
+                    strcat(cTemp, &cCore[cursorIndex]);
+                    strcpy(cCore, cTemp);
+                    cursorIndex++;
+                    if (type != FIELD_68_SCROLLED) {
+                        if (Font->LineLength(Text.c_str(), textWidth) > textLines) {
+                            strcpy(cCore, save);
+                            cursorIndex--;
+                        }
+                    }
+                }
+            }
+            break;
+    }
+
+    SetupDisplayString(cCore, cursorIndex);
+    if (autoDraw) {
+        Draw();
+        gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);
+    }
+    gbTextEntryEscaped = 0;
+    msg->id = MESSAGE_WIDGET;
+    msg->codeX = WIDGET_SELECT;
+    msg->codeY = id;
+    return MESSAGE_DISPATCH_FORWARD;
+}
+
+int textEntryWidget::Main(message& msg)
+{
+    if (m_sleepCount > 0)
+        return 0;
+
+    bool disabled = false;
+    if (status & WIDGET_DISABLED)
+        disabled = true;
+
+    switch (msg.id) {
+        case MESSAGE_KEY_DOWN:
+            if (disabled)
+                return 0;
+            if ((status & WIDGET_DRAWN) && !(status & WIDGET_DIMMED))
+                return OnKeyPress(&msg);
+            break;
+
+        case MESSAGE_LEFT_BUTTON_DOWN:
+            if (disabled)
+                return 0;
+            // fall through
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            if (!(status & WIDGET_DRAWN))
+                return 0;
+            {
+                short hitX = msg.codeX - parentWindow->x;
+                short hitY = msg.codeY - parentWindow->y;
+                if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                    if (hitX >= x && hitY >= y && hitX < x + width
+                        && hitY < y + height) {
+                        msg.id = MESSAGE_WIDGET;
+                        msg.codeX = WIDGET_RIGHT_SELECT;
+                        msg.codeY = id;
+                        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                        return MESSAGE_DISPATCH_FORWARD;
+                    }
+                } else if (hitX >= x && hitY >= y && hitX < x + width
+                    && hitY < y + height) {
+                    if (!focus) {
+                        message setFocus;
+                        if (parentWindow)
+                            parentWindow->SetFocus(id);
+                    }
+                    msg.id = MESSAGE_WIDGET;
+                    msg.codeX = WIDGET_SELECT;
+                    msg.codeY = id;
+                    return MESSAGE_DISPATCH_FORWARD;
+                }
+            }
+            return 0;
+
+        case MESSAGE_WIDGET:
+            switch (msg.codeX) {
+                case WIDGET_SET_TEXT_LEN:
+                    if (msg.codeY == id) {
+                        bufferSize = static_cast<unsigned short>(msg.extra);
+                        return MESSAGE_DISPATCH_CONSUME;
+                    }
+                    break;
+                case WIDGET_SET_TEXT:
+                    if (msg.codeY == id) {
+                        SetText(reinterpret_cast<const char*>(msg.extra));
+                        return MESSAGE_DISPATCH_CONSUME;
+                    }
+                    break;
+                case WIDGET_GET_TEXT:
+                    if (msg.codeY == id) {
+                        msg.extra = reinterpret_cast<int>(Text.c_str());
+                        return MESSAGE_DISPATCH_CONSUME;
+                    }
+                    break;
+                case WIDGET_SET_FOCUS:
+                    if (msg.codeY == id) {
+                        if (!focus)
+                            SetFocus(true);
+                    } else if (focus) {
+                        SetFocus(false);
+                    }
+                    return 0;
+            }
+            break;
+
+        default:
+            if (disabled)
+                return 0;
+            break;
+    }
+    return widget::Main(msg);
+}
+
+void textEntryWidget::Draw() const
+{
+    if (!(status & WIDGET_DRAWN))
+        return;
+
+    if (textBack) {
+        textBack->Draw(0, 0, textWidth, textHeight,
+            gpWindowManager->screenBitmap,
+            x + parentWindow->x, y + parentWindow->y, false);
+    } else if (saveBack) {
+        if (!saveBack->IsSaved())
+            SaveBackground();
+        else
+            saveBack->Draw(0, 0, textWidth, textHeight,
+                gpWindowManager->screenBitmap,
+                x + parentWindow->x, y + parentWindow->y, false);
+    }
+
+    if (type == FIELD_68_SCROLLED) {
+        char shown[600];
+        strcpy(shown, Text.substr(displayOffset).c_str());
+        int len = strlen(shown);
+        while (Font->LineWidth(shown) > textWidth)
+            shown[--len] = 0;
+        if (focus)
+            Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
+                textX + parentWindow->x, textY + parentWindow->y,
+                textWidth, textHeight, font::TColor(Color), Justify, cursorIndex);
+        else
+            Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
+                textX + parentWindow->x, textY + parentWindow->y,
+                textWidth, textHeight, font::TColor(Color), Justify, -1);
+    } else if (focus) {
+        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+            textX + parentWindow->x, textY + parentWindow->y,
+            textWidth, textHeight,
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
+            Justify, cursorIndex);
+    } else {
+        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+            textX + parentWindow->x, textY + parentWindow->y,
+            textWidth, textHeight,
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
+            Justify, -1);
+    }
+}
+
+void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorIndex)
+{
+    if (GameTime::IsPast(glTimers[0])) {
+        cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);
+        glTimers[0] = GameTime::Get() + 360;
+    }
+
+    if (inCursorIndex > 0)
+        Text = std::string(cCore).substr(0, inCursorIndex);
+    else
+        Text.erase();
+
+    if (strlen(cCore) > inCursorIndex)
+        Text.append(cCore + inCursorIndex);
+
+    if (type == FIELD_68_SCROLLED) {
+        char cDisplay[300];
+        for (;;) {
+            strcpy(cDisplay, Text.substr(displayOffset).c_str());
+            if (Font->LineWidth(cDisplay) <= textWidth)
+                break;
+            cDisplay[inCursorIndex - displayOffset + 1] = 0;
+            if (Font->LineWidth(cDisplay) <= textWidth)
+                break;
+            displayOffset++;
+        }
+        if (displayOffset > 0) {
+            strcpy(cDisplay, Text.substr(displayOffset - 1).c_str());
+            if (Font->LineWidth(cDisplay) <= textWidth)
+                displayOffset--;
+        }
+    }
+}
+
+void textEntryWidget::SetText(const char* new_text)
+{
+    textWidget::SetText(new_text);
+    cursorIndex = static_cast<unsigned short>(Text.size());
+}
+
+bool textEntryWidget::IgnoreKey(message* msg)
+{
+    switch (msg->codeX) {
+        case KEYCODE_ESCAPE:
+        case KEYCODE_TAB:
+        case KEYCODE_ENTER:
+            return true;
+    }
+    return false;
+}
+
+void textEntryWidget::OnSetFocus()
+{
+    SetFocus(true);
+}
+
+void textEntryWidget::OnKillFocus()
+{
+    SetFocus(false);
+}
+
+void textEntryWidget::SaveBackground() const
+{
+    if (saveBack)
+        saveBack->Save(x + parentWindow->x, y + parentWindow->y);
+}
+
+void textEntryWidget::SetAutoDraw(bool b)
+{
+    autoDraw = b;
+    if (b && !textBack && !saveBack)
+        saveBack = new CTextEntrySave(textWidth, textHeight);
+}

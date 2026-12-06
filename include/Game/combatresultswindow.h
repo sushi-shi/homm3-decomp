@@ -1,0 +1,49 @@
+#ifndef HOMM3_COMBATRESULTSWINDOW_H
+#define HOMM3_COMBATRESULTSWINDOW_H
+
+#include "window.h"
+
+class hero;
+class message;
+
+class TCombatResultsWindow : public heroWindow {
+public:
+    TCombatResultsWindow(const hero* attacker, const hero* defender,
+        int my_side, int winning_side, bool is_siege,
+        int experience);
+    virtual ~TCombatResultsWindow();
+    virtual int Open(int newPriority, bool update);
+    virtual void Close(bool update);
+    void DoModal();
+
+    enum EOtherWidgetIDs {
+        BACKGROUND_ID = 200,
+        ATTACKER_NAME_ID = 201,
+        ATTACKER_PORTRAIT_ID = 202,
+        ATTACKER_STATUS_ID = 203,
+        DEFENDER_NAME_ID = 204,
+        DEFENDER_PORTRAIT_ID = 205,
+        DEFENDER_STATUS_ID = 206,
+        RESULTS_ID = 207,
+        ATTACKER_LOSSES_0_ID = 208,
+        ATTACKER_LOSSES_1_ID = 209,
+        ATTACKER_LOSSES_2_ID = 210,
+        ATTACKER_LOSSES_3_ID = 211,
+        ATTACKER_LOSSES_4_ID = 212,
+        ATTACKER_LOSSES_5_ID = 213,
+        ATTACKER_LOSSES_6_ID = 214,
+        DEFENDER_LOSSES_0_ID = 215,
+        DEFENDER_LOSSES_1_ID = 216,
+        DEFENDER_LOSSES_2_ID = 217,
+        DEFENDER_LOSSES_3_ID = 218,
+        DEFENDER_LOSSES_4_ID = 219,
+        DEFENDER_LOSSES_5_ID = 220,
+        DEFENDER_LOSSES_6_ID = 221,
+        NWIDGETS = 21
+    };
+};
+
+extern int combatMusic;
+extern const char* combatMusicFile[6];
+
+#endif

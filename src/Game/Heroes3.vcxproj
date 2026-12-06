@@ -1,0 +1,249 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{317b0cc7-6b68-535b-b424-e3ca0ab491cb}</ProjectGuid>
+    <RootNamespace>Heroes3</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>Release\</OutDir>
+    <IntDir>Release\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.12;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>new;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <OmitFramePointers>false</OmitFramePointers>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <FloatingPointModel>Strict</FloatingPointModel>
+      <CallingConvention>FastCall</CallingConvention>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level1</WarningLevel>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </ClCompile>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\retail\imports;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <IgnoreSpecificDefaultLibraries>LIBC;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>..\..\retail\game;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="adventuremapwindow.cpp" />
+    <ClCompile Include="adventureoptionswindow.cpp" />
+    <ClCompile Include="advmgr.cpp" />
+    <ClCompile Include="advspells.cpp" />
+    <ClCompile Include="ai.cpp" />
+    <ClCompile Include="ai_combat.cpp" />
+    <ClCompile Include="ai_player.cpp" />
+    <ClCompile Include="ai_tactical.cpp" />
+    <ClCompile Include="army.cpp" />
+    <ClCompile Include="armygrp.cpp" />
+    <ClCompile Include="artifact.cpp" />
+    <ClCompile Include="basemgr.cpp" />
+    <ClCompile Include="binkmanager.cpp" />
+    <ClCompile Include="..\ResourceManager\bitmap16.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="..\ResourceManager\bitmap24.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="bitmap8.cpp" />
+    <ClCompile Include="..\ResourceManager\bitmap816.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="border.cpp" />
+    <ClCompile Include="bottomviewsubwindow.cpp" />
+    <ClCompile Include="button.cpp" />
+    <ClCompile Include="campaign.cpp" />
+    <ClCompile Include="campaignbrief.cpp" />
+    <ClCompile Include="campaignmap.cpp" />
+    <ClCompile Include="campaignmovie.cpp" />
+    <ClCompile Include="campaignmusic.cpp" />
+    <ClCompile Include="campaignwindow.cpp" />
+    <ClCompile Include="castle.cpp" />
+    <ClCompile Include="cmbtmgr.cpp" />
+    <ClCompile Include="combatcontrolsubwindow.cpp" />
+    <ClCompile Include="combatoptionswindow.cpp" />
+    <ClCompile Include="combatresultswindow.cpp" />
+    <ClCompile Include="combatwindow.cpp" />
+    <ClCompile Include="command.cpp" />
+    <ClCompile Include="creature_bank.cpp" />
+    <ClCompile Include="creaturetype.cpp" />
+    <ClCompile Include="..\ResourceManager\csequence.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="..\ResourceManager\csprite.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="..\ResourceManager\cspriteframe.cpp" />
+    <ClCompile Include="cursor.cpp" />
+    <ClCompile Include="customcampaign.cpp" />
+    <ClCompile Include="customcampaignwindow.cpp" />
+    <ClCompile Include="dialogbox.cpp" />
+    <ClCompile Include="diff.cpp" />
+    <ClCompile Include="dimensiondoorwindow.cpp" />
+    <ClCompile Include="dpnetwin.cpp" />
+    <ClCompile Include="drawing.cpp" />
+    <ClCompile Include="dxplay.cpp" />
+    <ClCompile Include="error.cpp" />
+    <ClCompile Include="event_record.cpp" />
+    <ClCompile Include="events.cpp" />
+    <ClCompile Include="exec.cpp" />
+    <ClCompile Include="findpath.cpp" />
+    <ClCompile Include="fly.cpp" />
+    <ClCompile Include="..\ResourceManager\font.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="forcefeedback.cpp" />
+    <ClCompile Include="game.cpp" />
+    <ClCompile Include="..\ResourceManager\gamecontext.cpp" />
+    <ClCompile Include="gametypewindow.cpp" />
+    <ClCompile Include="..\ResourceManager\genericresource.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="global.cpp" />
+    <ClCompile Include="gzfile.cpp" />
+    <ClCompile Include="gzinflatebuf.cpp" />
+    <ClCompile Include="hero.cpp" />
+    <ClCompile Include="herodefs.cpp" />
+    <ClCompile Include="hexcell.cpp" />
+    <ClCompile Include="hillfortwindow.cpp" />
+    <ClCompile Include="hiscore.cpp" />
+    <ClCompile Include="iconwdgt.cpp" />
+    <ClCompile Include="initialize.cpp" />
+    <ClCompile Include="inputmgr.cpp" />
+    <ClCompile Include="kb.cpp" />
+    <ClCompile Include="kbwin.cpp" />
+    <ClCompile Include="levelupwindow.cpp" />
+    <ClCompile Include="..\ResourceManager\lodfile.cpp" />
+    <ClCompile Include="mainmenu.cpp" />
+    <ClCompile Include="mapcell.cpp" />
+    <ClCompile Include="misc.cpp" />
+    <ClCompile Include="monframeinfo.cpp" />
+    <ClCompile Include="mousemgr.cpp" />
+    <ClCompile Include="multiplayerwindow.cpp" />
+    <ClCompile Include="netmsg.cpp" />
+    <ClCompile Include="newgame.cpp" />
+    <ClCompile Include="..\Editor\objecttype.cpp" />
+    <ClCompile Include="objnames.cpp" />
+    <ClCompile Include="overview.cpp" />
+    <ClCompile Include="..\ResourceManager\palette.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="path.cpp" />
+    <ClCompile Include="philai.cpp" />
+    <ClCompile Include="playvideo.cpp" />
+    <ClCompile Include="puzzlewindow.cpp" />
+    <ClCompile Include="questlogwindow.cpp" />
+    <ClCompile Include="quickherowindow.cpp" />
+    <ClCompile Include="quickinfowindow.cpp" />
+    <ClCompile Include="quicktownwindow.cpp" />
+    <ClCompile Include="..\Editor\random_object_placer.cpp" />
+    <ClCompile Include="recruit.cpp" />
+    <ClCompile Include="remote.cpp" />
+    <ClCompile Include="..\ResourceManager\resource.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="resourcedisplay.cpp" />
+    <ClCompile Include="..\ResourceManager\resourcemanager.cpp" />
+    <ClCompile Include="..\Editor\rmg.cpp" />
+    <ClCompile Include="..\Editor\rmg_river.cpp" />
+    <ClCompile Include="..\Editor\rmg_road.cpp" />
+    <ClCompile Include="..\Editor\rmg_support.cpp" />
+    <ClCompile Include="..\Editor\rmg_terrain.cpp" />
+    <ClCompile Include="..\Editor\rmg_voronoi.cpp" />
+    <ClCompile Include="sacrifice_window.cpp" />
+    <ClCompile Include="..\ResourceManager\sample.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);string</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="scenarioinfo.cpp" />
+    <ClCompile Include="search.cpp" />
+    <ClCompile Include="seerhut.cpp" />
+    <ClCompile Include="seerhuttext.cpp" />
+    <ClCompile Include="singleselectionpopups.cpp" />
+    <ClCompile Include="singleselectionwindow.cpp" />
+    <ClCompile Include="slider.cpp" />
+    <ClCompile Include="smackmgr.cpp" />
+    <ClCompile Include="soundmgr.cpp" />
+    <ClCompile Include="spellbookwindow.cpp" />
+    <ClCompile Include="spelldefs.cpp" />
+    <ClCompile Include="spells.cpp" />
+    <ClCompile Include="strip.cpp" />
+    <ClCompile Include="subwindow.cpp" />
+    <ClCompile Include="swapmgr.cpp" />
+    <ClCompile Include="systemoptionswindow.cpp" />
+    <ClCompile Include="text.cpp" />
+    <ClCompile Include="textntry.cpp" />
+    <ClCompile Include="..\ResourceManager\textresource.cpp" />
+    <ClCompile Include="textscroller.cpp" />
+    <ClCompile Include="textwdgt.cpp" />
+    <ClCompile Include="tiles.cpp" />
+    <ClCompile Include="town.cpp" />
+    <ClCompile Include="towngatewindow.cpp" />
+    <ClCompile Include="townmgr.cpp" />
+    <ClCompile Include="tradpost.cpp" />
+    <ClCompile Include="u2dvers.cpp" />
+    <ClCompile Include="university_window.cpp" />
+    <ClCompile Include="unnamed_59b2c0.cpp" />
+    <ClCompile Include="victorylossconditions.cpp" />
+    <ClCompile Include="viewarmywindow.cpp" />
+    <ClCompile Include="viewwrld.cpp" />
+    <ClCompile Include="widget.cpp" />
+    <ClCompile Include="window.cpp" />
+    <ClCompile Include="winfile.cpp" />
+    <ClCompile Include="wingraph.cpp" />
+    <ClCompile Include="winmgr.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="heroes3.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Victor\Victor.vcxproj">
+      <Project>{db9860c7-f08f-5931-a60c-78cafa093e04}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\zlib\zlib.vcxproj">
+      <Project>{95a6b8ef-36bd-5dd0-87ef-9f5ecf704fef}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

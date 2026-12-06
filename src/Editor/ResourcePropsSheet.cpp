@@ -1,0 +1,56 @@
+// ResourcePropsSheet.cpp - the resource property sheet.
+#include "Editor/stdafx.h"
+#include "Editor/common.h"
+#include "terrain.h"
+
+#include "objnames.h"
+#include "Editor/FormattedString.h"
+#include "Editor/MapEditorText.h"
+#include "Editor/ObjectSpecializations.h"
+#include "Editor/ResourcePropsSheet.h"
+
+TResourcePropsSheet::TResourcePropsSheet(CWnd* pParentWnd, TGameResource* pResource, EGameVersion mapVersion)
+    : CPropertySheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RESOURCE].m_name),
+                     pParentWnd),
+      _m_pResource(pResource)
+{
+    m_psh.dwFlags |= PSH_NOAPPLYNOW;
+    _m_pGeneralPage =
+        std::auto_ptr<TResourcePropsGeneralPage>(new TResourcePropsGeneralPage(_m_pResource, mapVersion));
+    if (!_m_pGeneralPage.get())
+        throw TAllocationFailure();
+    _m_pGuardiansPage = std::auto_ptr<TTreasurePropsGuardiansPage>(
+        new TTreasurePropsGuardiansPage(_m_pResource, mapVersion, IDH_RESOURCE_GUARDIANS));
+    if (!_m_pGuardiansPage.get())
+        throw TAllocationFailure();
+    AddPage(_m_pGeneralPage.get());
+    AddPage(_m_pGuardiansPage.get());
+}
+
+TResourcePropsSheet::~TResourcePropsSheet()
+{
+    RemovePage(_m_pGuardiansPage.get());
+    RemovePage(_m_pGeneralPage.get());
+}
+
+bool TResourcePropsSheet::wasModified() const
+{
+    return _m_pGeneralPage->wasModified() || _m_pGuardiansPage->wasModified();
+}
+
+BEGIN_MESSAGE_MAP(TResourcePropsSheet, CPropertySheet)
+END_MESSAGE_MAP()
+
+int TResourcePropsSheet::DoModal()
+{
+    int result = CPropertySheet::DoModal();
+    if (_m_pGeneralPage->wasModified()) {
+        _m_pResource->setQuantity(_m_pGeneralPage->getQuantity());
+        _m_pResource->setMessage(_m_pGeneralPage->getMessage());
+    }
+    if (_m_pGuardiansPage->wasModified()) {
+        _m_pResource->setBCustomGuardians(_m_pGuardiansPage->getBCustomGuardians());
+        _m_pResource->setGuardians(_m_pGuardiansPage->getGuardians());
+    }
+    return result;
+}

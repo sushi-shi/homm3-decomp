@@ -1,0 +1,183 @@
+# The functions the generated src/CMakeLists.txt and src/*/CMakeLists.txt
+# call. Those files are written by `homm3 clean` from the same model as the
+# .dsp files beside them: every unit with its own compiler profile, every
+# program with its recovered link line.
+
+set_property(GLOBAL PROPERTY HOMM3_COMPILERS "")
+
+# homm3_compiler(<key> <cache variable> <description>)
+#
+# A compiler some units were built with besides Visual C++ 6.0 SP3. Its VC98
+# directory is the cache variable (default: the environment variable of the
+# same name); empty compiles those units with the default compiler.
+function(homm3_compiler key variable description)
+  set(${variable} "$ENV{${variable}}" CACHE PATH "${description}")
+  set_property(GLOBAL APPEND PROPERTY HOMM3_COMPILERS "${key}")
+  set_property(GLOBAL PROPERTY "HOMM3_COMPILER_${key}" "${variable}")
+endfunction()
+
+# homm3_image(<key> PROGRAM <name> SIZE <bytes> SHA256 <hash>)
+#
+# One of the three programs. HOMM3_<KEY>_EXE names your own copy of it, from
+# which tools/retail_inputs.py rebuilds the files its resource script names
+# (and for the game the vendor import libraries) into HOMM3_RETAIL_DIR.
+# HOMM3_BUILD_<key> tells whether it is built: only with its executable.
+function(homm3_image key)
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "PROGRAM;SIZE;SHA256" "")
+  string(TOUPPER "${key}" upper)
+  set(variable "HOMM3_${upper}_EXE")
+  set(${variable} "$ENV{${variable}}" CACHE FILEPATH
+      "Your ${arg_PROGRAM} (GOG Complete 4.0, ${arg_SIZE} bytes, SHA-256 ${arg_SHA256})")
+  if(NOT ${variable})
+    message(STATUS "${arg_PROGRAM}: not built (set ${variable} to your ${arg_PROGRAM})")
+    set(HOMM3_BUILD_${key} FALSE PARENT_SCOPE)
+    return()
+  endif()
+  if(NOT EXISTS "${${variable}}")
+    message(FATAL_ERROR "${variable}: no such file: ${${variable}}")
+  endif()
+  set(check "")
+  if(NOT HOMM3_CHECK_EXECUTABLES)
+    set(check "--no-check")
+  endif()
+  set(stamp "${HOMM3_RETAIL_DIR}/${key}.stamp")
+  add_custom_command(
+    OUTPUT "${stamp}"
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py"
+            "--${key}" "${${variable}}" --out "${HOMM3_RETAIL_DIR}" ${check}
+    DEPENDS "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py" "${${variable}}"
+    COMMENT "Rebuilding ${arg_PROGRAM}'s resource files from ${${variable}}"
+    VERBATIM)
+  add_custom_target(retail_${key} DEPENDS "${stamp}")
+  set(HOMM3_BUILD_${key} TRUE PARENT_SCOPE)
+endfunction()
+
+# homm3_project(<target> EXECUTABLE|LIBRARY <output file> [IMAGE <key>]
+#               [COMPILER <key>])
+function(homm3_project target kind output)
+  cmake_parse_arguments(PARSE_ARGV 3 arg "" "IMAGE;COMPILER" "")
+  get_filename_component(name "${output}" NAME_WLE)
+  get_filename_component(suffix "${output}" LAST_EXT)
+  if(kind STREQUAL "EXECUTABLE")
+    add_executable(${target})
+    if(arg_IMAGE)
+      add_dependencies(${target} retail_${arg_IMAGE})
+      set_property(TARGET ${target} PROPERTY HOMM3_IMAGE "${arg_IMAGE}")
+    endif()
+  else()
+    add_library(${target} STATIC)
+    set_target_properties(${target} PROPERTIES PREFIX "")
+  endif()
+  set_target_properties(${target} PROPERTIES OUTPUT_NAME "${name}" SUFFIX "${suffix}"
+                        LINKER_LANGUAGE CXX)
+  if(arg_COMPILER)
+    get_property(variable GLOBAL PROPERTY "HOMM3_COMPILER_${arg_COMPILER}")
+    if(${variable} AND HOMM3_VC6WINE_SHIMS)
+      set(launcher "${CMAKE_COMMAND}" -E env "VC6WINE_MSVC_DIR=${${variable}}"
+          "VC6WINE_INCLUDE=${${variable}}/include" "VC6WINE_LIB=${${variable}}/lib")
+      set_target_properties(${target} PROPERTIES C_COMPILER_LAUNCHER "${launcher}"
+                            CXX_COMPILER_LAUNCHER "${launcher}")
+      message(STATUS "${target}: compiled with ${arg_COMPILER} (${${variable}})")
+    elseif(${variable})
+      message(WARNING "${target}: ${variable} selects another compiler only with the "
+                      "Wine toolchain; compiling with the default compiler")
+    else()
+      message(STATUS "${target}: retail compiled it with ${arg_COMPILER}; set "
+                     "${variable} to use it, compiling with the default compiler")
+    endif()
+  endif()
+endfunction()
+
+# homm3_include_directories(<target> <directory>...)
+#
+# The project's /I directories, in order, relative to the calling file.
+function(homm3_include_directories target)
+  target_include_directories(${target} PRIVATE ${ARGN})
+endfunction()
+
+# homm3_profile(<target> <name> <flag>...)
+#
+# A compiler profile of the project, as the unit manifests spell it. /nologo
+# and /c are CMake's own; a precompiled header gets its file: one per
+# project for /Yc and /Yu (Developer Studio's), one per unit for /YX.
+function(homm3_profile target name)
+  set(flags ${ARGN})
+  list(REMOVE_ITEM flags /nologo /c)
+  set_property(TARGET ${target} PROPERTY "HOMM3_PROFILE_${name}" "${flags}")
+endfunction()
+
+# homm3_units(<target> <source> <profile> [<source> <profile>]...)
+#
+# The project's units in link order, each compiled with exactly its profile.
+function(homm3_units target)
+  set(pch "${CMAKE_CURRENT_BINARY_DIR}/${target}.pch")
+  set(pending ${ARGN})
+  while(pending)
+    list(POP_FRONT pending source profile)
+    get_property(flags TARGET ${target} PROPERTY "HOMM3_PROFILE_${profile}")
+    if(NOT flags)
+      message(FATAL_ERROR "${target}: no profile ${profile} for ${source}")
+    endif()
+    target_sources(${target} PRIVATE "${source}")
+    if(flags MATCHES "(^|;)/Y[cu]")
+      list(APPEND flags "/Fp${pch}")
+      if(flags MATCHES "(^|;)/Yc")
+        set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_OUTPUTS "${pch}")
+      else()
+        set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_DEPENDS "${pch}")
+      endif()
+    elseif(flags MATCHES "(^|;)/YX")
+      get_filename_component(stem "${source}" NAME_WE)
+      file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/pch")
+      list(APPEND flags "/Fp${CMAKE_CURRENT_BINARY_DIR}/pch/${stem}.pch")
+    endif()
+    set_property(SOURCE "${source}" PROPERTY COMPILE_OPTIONS "${flags}")
+  endwhile()
+endfunction()
+
+# homm3_link(<target> [LIBRARIES <file>...] [DEPENDS <target>...]
+#            [OPTIONS <option>...] [LIBPATHS <directory>...])
+#
+# An executable links its libraries, then the archives of the projects it
+# depends on, as Developer Studio does. A library depends on an archive by
+# taking its members (LIB's input).
+function(homm3_link target)
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "LIBRARIES;DEPENDS;OPTIONS;LIBPATHS")
+  get_target_property(kind ${target} TYPE)
+  if(kind STREQUAL "EXECUTABLE")
+    target_link_libraries(${target} PRIVATE ${arg_LIBRARIES} ${arg_DEPENDS})
+    foreach(directory IN LISTS arg_LIBPATHS)
+      target_link_options(${target} PRIVATE "/LIBPATH:${directory}")
+    endforeach()
+    target_link_options(${target} PRIVATE ${arg_OPTIONS})
+    if(HOMM3_LINK_MAP)
+      target_link_options(${target} PRIVATE
+        "/MAP:$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.map")
+    endif()
+  else()
+    foreach(dependency IN LISTS arg_DEPENDS)
+      add_dependencies(${target} ${dependency})
+      set_property(TARGET ${target} APPEND PROPERTY STATIC_LIBRARY_OPTIONS
+                   "$<TARGET_FILE:${dependency}>")
+    endforeach()
+  endif()
+endfunction()
+
+# homm3_resources(<target> <script> [INCLUDES <directory>...])
+#
+# The project's resource script; INCLUDES are searched for the files it
+# names (the image's directory in HOMM3_RETAIL_DIR).
+function(homm3_resources target script)
+  cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "INCLUDES")
+  target_sources(${target} PRIVATE "${script}")
+  set(options "")
+  foreach(directory IN LISTS arg_INCLUDES)
+    list(APPEND options "/i" "${directory}")
+  endforeach()
+  set_property(SOURCE "${script}" PROPERTY COMPILE_OPTIONS "${options}")
+  get_target_property(image ${target} HOMM3_IMAGE)
+  if(image)
+    set_property(SOURCE "${script}" APPEND PROPERTY OBJECT_DEPENDS
+                 "${HOMM3_RETAIL_DIR}/${image}.stamp")
+  endif()
+endfunction()

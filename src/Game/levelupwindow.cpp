@@ -1,0 +1,306 @@
+#include "text.h"
+
+#include <stdio.h>
+
+#include "levelupwindow.h"
+
+#include "border.h"
+#include "button.h"
+#include "exec.h"
+#include "game.h"
+#include "hero.h"
+#include "iconwdgt.h"
+#include "kb.h"
+#include "kbwin.h"
+#include "message.h"
+#include "mousemgr.h"
+#include "recruit.h"
+#include "remote.h"
+#include "soundmgr.h"
+#include "sskilltraits.h"
+#include "terrain.h"
+#include "textwdgt.h"
+#include "widget.h"
+#include "winmgr.h"
+
+static TLevelUpWindow* g_levelUpWindow;
+
+// Text tables the constructor reads. The shared four-entry primary-skill
+// table is declared with the other game-wide data in game.h.
+TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
+                               int first_choice, int second_choice)
+    : CAdvPopup(205, 65, 385, 470,
+                SAVEBACK | DROP_SHADOW),
+      left_skill(first_choice), right_skill(second_choice), Selected(0)
+{
+    Widgets.reserve(25);
+
+    g_levelUpWindow = this;
+    if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
+        giDialogTimeout = GameTime::Get() + 15000;
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+
+    bitmapBorder* bb = new bitmapBorder(
+        0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
+    bb->SetPlayerPaletteColors(thisHero->playerOwner);
+    Widgets.push_back(bb);
+
+    Widgets.push_back(new bitmapBorder(
+        171, 66, 58, 64, PORTRAIT_ID,
+        akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
+
+    sprintf(gText, GameText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
+            thisHero->name);
+    Widgets.push_back(new textWidget(
+        23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
+        TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+
+    sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
+            thisHero->name, thisHero->Level, thisHero->getClassName());
+    Widgets.push_back(new textWidget(
+        23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
+        TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+
+    sprintf(gText, "%s +1", gStatNames[gained_skill]);
+    Widgets.push_back(new textWidget(
+        23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
+        TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+    Widgets.push_back(new iconWidget(
+        174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gained_skill,
+        0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+
+    if (second_choice != -1) {
+        sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
+                gSecondarySkillLevels[first_choice % 3],
+                akSSkillTraits[first_choice / 3 - 1].m_name,
+                gSecondarySkillLevels[second_choice % 3],
+                akSSkillTraits[second_choice / 3 - 1].m_name);
+        Widgets.push_back(new textWidget(
+            23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
+            TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
+        Widgets.push_back(new textWidget(
+            169, 325, 50, 46,
+            GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
+            "medfont.fnt", font::PRIMARY, TEXT5_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+
+        Widgets.push_back(new coloredBorderFrame(
+            122, 325, 47, 46, SKILLBORDER_1_ID,
+            gGamePalette->Palette[45], 0x400));
+        widget* addedLeft = Widgets.back();
+        addedLeft->set_visible(false);
+
+        Widgets.push_back(new coloredBorderFrame(
+            220, 325, 47, 46, SKILLBORDER_2_ID,
+            gGamePalette->Palette[45], 0x400));
+        widget* addedRight = Widgets.back();
+        addedRight->set_visible(false);
+
+        Widgets.push_back(new iconWidget(
+            124, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
+            first_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        Widgets.push_back(new iconWidget(
+            222, 326, 44, 44, SKILLICON_2_ID, "secskill.def",
+            second_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+
+        sprintf(gText, "%s\n%s", gSecondarySkillLevels[first_choice % 3],
+                akSSkillTraits[first_choice / 3 - 1].m_name);
+        Widgets.push_back(new textWidget(
+            102, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
+            TEXT6_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        sprintf(gText, "%s\n%s", gSecondarySkillLevels[second_choice % 3],
+                akSSkillTraits[second_choice / 3 - 1].m_name);
+        Widgets.push_back(new textWidget(
+            200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
+            TEXT7_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+    } else if (first_choice != -1) {
+        sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
+                gSecondarySkillLevels[first_choice % 3],
+                akSSkillTraits[first_choice / 3 - 1].m_name);
+        Widgets.push_back(new textWidget(
+            23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
+            TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
+        Widgets.push_back(new coloredBorderFrame(
+            169, 325, 47, 46, SKILLBORDER_1_ID,
+            gGamePalette->Palette[45], 0x400));
+        Widgets.push_back(new iconWidget(
+            170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
+            first_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        sprintf(gText, "%s\n%s", gSecondarySkillLevels[first_choice % 3],
+                akSSkillTraits[first_choice / 3 - 1].m_name);
+        Widgets.push_back(new textWidget(
+            149, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
+            TEXT6_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        Selected = SKILLICON_1_ID;
+    }
+
+    button* accept = new button(
+        296, 413, 64, 30, LEVELUP_ACCEPT_ID, "iokay.def",
+        0, 1, false, 0, 2);
+    accept->set_hotkey(KEYCODE_ESCAPE);
+    accept->set_hotkey(KEYCODE_ENTER);
+    accept->enable(first_choice == -1 || second_choice == -1);
+    Widgets.push_back(accept);
+
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, -1);
+    }
+
+    if (g_turnDuration.IsOn()
+            && g_turnDuration.IsClose(15000))
+        giDialogTimeout = GameTime::Get() + 15000;
+    if (gbGoSolo)
+        giDialogTimeout = GameTime::Get() + 2000;
+}
+
+TLevelUpWindow::~TLevelUpWindow()
+{
+    delete_widgets();
+}
+
+int TLevelUpWindow::WindowHandler(message& msg)
+{
+    static int lastIMHoverID = -1;
+
+    if (!giDialogTimeout) {
+        int result = CAdvPopup::WindowHandler(msg);
+        if (result) {
+            if (g_turnDuration.IsExpired())
+                gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
+            return result;
+        }
+    }
+
+    PollSound();
+
+    unsigned long deadline = giDialogTimeout;
+    if (deadline && GameTime::IsPast(deadline)) {
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        giDialogTimeout = 0;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
+        case KEYCODE_2: {
+            if (g_levelUpWindow->right_skill == -1)
+                break;
+            widget* leftBorder = g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
+            leftBorder->set_visible(false);
+            widget* rightBorder = g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
+            rightBorder->set_visible(true);
+            g_levelUpWindow->Selected = SKILLICON_2_ID;
+            widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
+            accept->enable(true);
+            g_levelUpWindow->DrawWindow(true,
+                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            return MESSAGE_DISPATCH_CONSUME;
+        }
+
+        case KEYCODE_1: {
+            if (g_levelUpWindow->left_skill == -1)
+                break;
+            widget* leftBorder = g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
+            leftBorder->set_visible(true);
+            if (g_levelUpWindow->right_skill != -1) {
+                widget* rightBorder =
+                    g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
+                rightBorder->set_visible(false);
+            }
+            g_levelUpWindow->Selected = SKILLICON_1_ID;
+            widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
+            accept->enable(true);
+            g_levelUpWindow->DrawWindow(true,
+                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            return MESSAGE_DISPATCH_CONSUME;
+        }
+        }
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        static int lastIMHoverID = -1;
+        int hoverID = g_levelUpWindow->findWidget(msg.mouseX, msg.mouseY);
+        if (hoverID != lastIMHoverID) {
+            lastIMHoverID = hoverID;
+            if (hoverID != -1)
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        }
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
+            switch (msg.codeY) {
+            case SKILLICON_1_ID:
+            case SKILLBORDER_1_ID:
+                NormalDialog(
+                    akSSkillTraits[g_levelUpWindow->left_skill / 3 - 1]
+                        .m_levelNames[g_levelUpWindow->left_skill % 3],
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            case SKILLICON_2_ID:
+            case SKILLBORDER_2_ID:
+                NormalDialog(
+                    akSSkillTraits[g_levelUpWindow->right_skill / 3 - 1]
+                        .m_levelNames[g_levelUpWindow->right_skill % 3],
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            }
+            // fall through: the right-click arm shares the selection
+            // tail below.
+        case widget::WIDGET_DESELECT:
+            if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
+                break;
+
+            switch (msg.codeY) {
+            case SKILLICON_1_ID:
+            case SKILLBORDER_1_ID: {
+                widget* rightBorder =
+                    g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
+                widget* leftBorder =
+                    g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
+                leftBorder->set_visible(true);
+                if (rightBorder)
+                    rightBorder->set_visible(false);
+                g_levelUpWindow->Selected = SKILLICON_1_ID;
+                widget* accept =
+                    g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
+                accept->enable(true);
+                g_levelUpWindow->DrawWindow(true,
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                return MESSAGE_DISPATCH_CONSUME;
+            }
+
+            case SKILLICON_2_ID:
+            case SKILLBORDER_2_ID: {
+                widget* leftBorder =
+                    g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
+                leftBorder->set_visible(false);
+                widget* rightBorder =
+                    g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
+                rightBorder->set_visible(true);
+                g_levelUpWindow->Selected = SKILLICON_2_ID;
+                widget* accept =
+                    g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
+                accept->enable(true);
+                g_levelUpWindow->DrawWindow(true,
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                return MESSAGE_DISPATCH_CONSUME;
+            }
+
+            case LEVELUP_ACCEPT_ID:
+                msg.id = MESSAGE_WIDGET;
+                gpWindowManager->dialogReturn = g_levelUpWindow->Selected;
+                msg.codeY = widget::WIDGET_END_DIALOG;
+                msg.codeX = widget::WIDGET_END_DIALOG;
+                return MESSAGE_DISPATCH_FORWARD;
+            }
+            return 0;
+        }
+    }
+
+    return 0;
+}

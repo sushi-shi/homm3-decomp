@@ -1,0 +1,13 @@
+#ifndef HOMM3_DRAWING_H
+#define HOMM3_DRAWING_H
+
+#include "cmbtmgr.h"
+
+enum ECombatWallDrawingConstants {
+    COMBAT_WALL_HEX_WIDTH = 44,
+    COMBAT_ARCHER_DEFENDING_SIDE = 1,
+    COMBAT_ARCHER_ACTIVE_SEQUENCE = 2,
+    COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE = 1
+};
+
+#endif

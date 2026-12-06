@@ -1,0 +1,230 @@
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+
+#include "spelldefs.h"
+
+#include "resource.h"
+#include "resourcemanager.h"
+#include "textresource.h"
+
+TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
+    { 0, "SummBoat.wav", eSpellEffectNone, 0x100002, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "ScutBoat.wav", eSpellEffectNone, 0x2, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Visions.wav", eSpellEffectNone, 0x2, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, NULL, eSpellEffectNone, 0x2, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Disguise.wav", eSpellEffectNone, 0x2, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, NULL, eSpellEffectNone, 0x2, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "FlySpell.wav", eSpellEffectNone, 0x100002, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "WatrWalk.wav", eSpellEffectNone, 0x100002, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Telptout.wav", eSpellEffectNone, 0x100002, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Telptout.wav", eSpellEffectNone, 0x100002, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, NULL, eSpellEffectQuicksand, 0x81, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, NULL, eSpellEffectLandMine, 0x81, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Forcefld.wav", eSpellEffectNone, 0x81, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Firewall.wav", eSpellEffectFirewall_1, 0x81, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Erthquak.wav", eSpellEffectNone, 0x100001, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "MagicBlt.wav", eSpellEffectMagicBolt_Burst, 0x8211, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "IceRay.wav", eSpellEffectIceRay_Burst, 0x8211, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "LightBlt.wav", eSpellEffectLightning_Dust, 0x8211, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Decay.wav", eSpellEffectDecay, 0x9211, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Chainlte.wav", eSpellEffectChainLightning_Dust, 0x10211, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Frosting.wav", eSpellEffectFrostRing, 0x8281, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Spontcomb.wav", eSpellEffectSpontaneousCombustion, 0x8281, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Fireblst.wav", eSpellEffectFireblast, 0x10281, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Meteor.wav", eSpellEffectMeteorShower, 0x8281, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Deathrip.wav", eSpellEffectDeathRipple, 0x21201, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Sacbreth.wav", eSpellEffectSacredBreath, 0x20201, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Firestrm.wav", eSpellEffectFirestorm, 0x20201, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Shield.wav", eSpellEffectShield, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Airsheld.wav", eSpellEffectAirShield, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Fireshld.wav", eSpellEffectFireShield, 0x44815, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Protecta.wav", eSpellEffectProtectionFromAir, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Protectf.wav", eSpellEffectProtectionFromFire, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Protectw.wav", eSpellEffectProtectionFromWater, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Protecte.wav", eSpellEffectProtectionFromEarth, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Antimagk.wav", eSpellEffectAntiMagic, 0x44815, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Dispell.wav", eSpellEffectDispel, 0x40041, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Backlash.wav", eSpellEffectBacklash, 0x44815, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Cure.wav", eSpellEffectCure, 0x40841, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Resurect.wav", eSpellEffectResurrection, 0x81011, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Animdead.wav", eSpellEffectAnimateDead, 0x81011, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Sacrif1.wav", eSpellEffectSacrifice_Resurrect, 0x1011, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Bless.wav", eSpellEffectBless, 0x40845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Curse", eSpellEffectCurse, 0x40045, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "BloodLus.wav", eSpellEffectNone, 0x41845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Precison.wav", eSpellEffectPrecision, 0x40845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Weakness.wav", eSpellEffectWeakness, 0x40045, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Tuffskin.wav", eSpellEffectToughSkin, 0x44845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Disruptr.wav", eSpellEffectDisruptiveRay_Burst, 0x40011, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Prayer.wav", eSpellEffectPrayer, 0x40845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Mirth.wav", eSpellEffectMirth, 0x40c45, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Sorrow.wav", eSpellEffectSorrow, 0x40445, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Fortune.wav", eSpellEffectFortune, 0x40845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Misfort.wav", eSpellEffectMisfortune, 0x40045, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Tailwind.wav", eSpellEffectTailWind, 0x41845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Muckmire.wav", eSpellEffectMuckAndMire, 0x41045, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Slayer.wav", eSpellEffectSlayer, 0x40815, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Frenzy.wav", eSpellEffectFrenzy, 0x40c15, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "LightBlt.wav", eSpellEffectLightning_Dust, 0x10a211, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Cntrstrk.wav", eSpellEffectCounterstroke, 0x45845, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Berserk.wav", eSpellEffectBerserk, 0x41485, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Hypnotiz.wav", eSpellEffectHypnotize, 0x81415, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Forget.wav", eSpellEffectForgetfulness, 0x1425, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Blind.wav", eSpellEffectBlind, 0x41415, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "TelptOut.wav", eSpellEffectNone, 0x41011, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Removeob.wav", eSpellEffectRemoveObstacle, 0x101, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 1, "Clone.wav", eSpellEffectNone, 0x41011, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "SumnElm.wav", eSpellEffectNone, 0x80001, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "SumnElm.wav", eSpellEffectNone, 0x80001, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "SumnElm.wav", eSpellEffectNone, 0x80001, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "SumnElm.wav", eSpellEffectNone, 0x80001, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Paralyze.wav", eSpellEffectNone, 0x101c, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Poison.wav", eSpellEffectPoison, 0x101c, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Bind.wav", eSpellEffectBind, 0x1018, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Disease.wav", eSpellEffectDisease, 0x101c, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Paralyze.wav", eSpellEffectParalyze, 0x101c, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Age.wav", eSpellEffectAge, 0x101c, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { 0, "Deathcld.wav", eSpellEffectDeathCloud, 0x18, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "LightBlt.wav", eSpellEffectLightning_Dust, 0x218, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Dispell.wav", eSpellEffectDispel, 0x18, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Deathstr.wav", eSpellEffectDeathStare, 0x18, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Acid.wav", eSpellEffectAcidBreath, 0x18, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+};
+
+const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects] = g_spellTraitsImp;
+
+static void InitializeSpellTraits(
+    int id, const std::vector<char*, std::allocator<char*> >& resource);
+
+bool SpellTargetsASingleArmy(int spell, int sslevel)
+{
+    unsigned int flags = akSpellTraits[spell].m_flags;
+    return (flags & SPELL_TARGET_ALWAYS_SINGLE)
+        || ((flags & SPELL_TARGET_MASS_AT_EXPERT) && sslevel <= 2)
+        || ((flags & SPELL_TARGET_MASS_AT_ADVANCED) && sslevel <= 1);
+}
+
+bool InitializeSpellTraitsTable()
+{
+    TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
+        "sptraits.txt");
+    if (!resource)
+        return false;
+
+    if (resource->GetNumberOfRows() < 92) {
+        ResourceManager::Dispose(resource);
+        return false;
+    }
+
+    int spell = 0;
+    int row = 5;
+    for (; spell < 10; ++spell, ++row)
+        InitializeSpellTraits(spell, resource->GetRow(row));
+
+    row += 3;
+    int count = 60;
+    while (count--) {
+        InitializeSpellTraits(spell, resource->GetRow(row));
+        ++spell;
+        ++row;
+    }
+
+    row += 3;
+    count = 11;
+    while (count--) {
+        InitializeSpellTraits(spell, resource->GetRow(row));
+        ++spell;
+        ++row;
+    }
+
+    ResourceManager::Dispose(resource);
+    return true;
+}
+
+namespace {
+class TAutoStrPtr {
+public:
+
+    TAutoStrPtr() : m_string(NULL) {}
+
+    ~TAutoStrPtr() { delete[] m_string; }
+
+    void set(char* pStr) { m_string = pStr; }
+
+    char* get() const { return m_string; }
+
+private:
+    char* m_string;
+};
+}
+
+static void InitializeSpellTraits(
+    int id, const std::vector<char*, std::allocator<char*> >& resource)
+{
+    assert(id >= 0 && id < kNumSpellsAndCreatureEffects);
+    assert(resource.size() >= 33);
+    TSpellTraits& traits = g_spellTraitsImp[id];
+
+    static TAutoStrPtr aNameAutoStrs[kNumSpellsAndCreatureEffects];
+
+    aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(aNameAutoStrs[id].get(), resource[0]);
+    traits.m_name = aNameAutoStrs[id].get();
+
+    static TAutoStrPtr aAbbNameAutoStrs[kNumSpellsAndCreatureEffects];
+
+    aAbbNameAutoStrs[id].set(new char[strlen(resource[1]) + 1]);
+    strcpy(aAbbNameAutoStrs[id].get(), resource[1]);
+    traits.m_abbreviated_name = aAbbNameAutoStrs[id].get();
+
+    traits.m_level = atoi(resource[2]);
+    traits.m_school = const_invalid_school;
+    if (resource[3][0] && resource[3][0] != ' ')
+        traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolEarth);
+    if (resource[4][0] && resource[4][0] != ' ')
+        traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolWater);
+    if (resource[5][0] && resource[5][0] != ' ')
+        traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolFire);
+    if (resource[6][0] && resource[6][0] != ' ')
+        traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolAir);
+
+    int column = 7;
+    int i;
+    for (i = 0; i < 4; ++i) {
+        traits.m_manaCost[i] = atoi(resource[column]);
+        ++column;
+    }
+
+    assert(column == SPELL_TRAITS_COLUMN_POWER_FACTOR);
+    traits.m_power_factor = atoi(resource[column++]);
+
+    assert(column == SPELL_TRAITS_COLUMN_MASTERY_BONUS);
+    for (i = 0; i < 4; ++i) {
+        traits.m_mastery_bonus[i] = atoi(resource[column]);
+        ++column;
+    }
+
+    assert(column == SPELL_TRAITS_COLUMN_TOWN_CHANCE);
+    for (i = 0; i < 9; ++i) {
+        traits.m_townGetsItChance[i] = atoi(resource[column]);
+        ++column;
+    }
+
+    assert(column == SPELL_TRAITS_COLUMN_AI_VALUE);
+    for (i = 0; i < 4; ++i) {
+        traits.m_AI_value[i] = atoi(resource[column]);
+        ++column;
+    }
+
+    static TAutoStrPtr aDescAutoStrs[kNumSpellsAndCreatureEffects][4];
+    assert(column == SPELL_TRAITS_COLUMN_DESCRIPTION);
+    for (i = 0; i < 4; ++i) {
+        aDescAutoStrs[id][i].set(
+            new char[strlen(resource[column]) + 1]);
+        strcpy(aDescAutoStrs[id][i].get(), resource[column]);
+        traits.m_description[i] = aDescAutoStrs[id][i].get();
+        ++column;
+    }
+}

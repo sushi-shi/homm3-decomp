@@ -1,0 +1,174 @@
+// Monster.cpp - a wandering monster: its size, disposition and flags,
+// and the message, resources and artifact it may guard. The Windows
+// monster is linkable; a Restoration of Erathia map keeps 300
+// characters of its message, and the artifact is a short from map
+// version 21 (written for Armageddon's Blade on).
+#include "Editor/stdafx.h"
+#include "Editor/common.h"
+#include "terrain.h"
+
+#include <assert.h>
+#include <algorithm>
+
+#include "adventureobjecttype.h"
+#include "creaturetype.h"
+#include "Editor/Clamp.h"
+#include "Editor/GameMap.h"
+#include "Editor/MapEditorText.h"
+#include "Editor/Monster.h"
+#include "Editor/RawStream.h"
+#include "Editor/RawStreamWriteValue.h"
+
+// The reserved byte count of the map format record.
+const unsigned int kNumMonsterReserved = 2;
+
+TMonster::TMonster(const TObjectType& objType)
+    : TGameObject(objType), TLinkableObject(objType), _m_quantity(0), _m_disposition(eDispositionAggressive),
+      _m_bNeverFlees(false), _m_bNeverGrows(false), _m_resourceQuantities(0), _m_artifact(eArtifactNone)
+{
+}
+
+TMonster::TMonster(const TObjectType& objType, TRawIStream* pIStream, int version)
+    : TGameObject(objType), TLinkableObject(objType, pIStream, version)
+{
+    short quantity;
+    signed char disposition;
+    *pIStream >> quantity >> disposition;
+    setQuantity(quantity <= s_kMaxQuantity ? quantity : s_kMaxQuantity);
+    setDisposition(TDisposition(disposition));
+    signed char bHasMessage;
+    *pIStream >> bHasMessage;
+    if (!bHasMessage) {
+        fill(_m_resourceQuantities.begin(), _m_resourceQuantities.end(), 0u);
+        _m_artifact = eArtifactNone;
+    } else {
+        std::string message;
+        *pIStream >> message;
+        if (version <= akMapFileVersion[GAME_VERSION_ROE] && message.size() > s_kMaxMessageLen)
+            message.erase(s_kMaxMessageLen);
+        setMessage(message);
+        for (unsigned int type = 0; type < kNumGameResourceTypes; ++type) {
+            long resourceQuantity;
+            *pIStream >> resourceQuantity;
+            setResourceQuantity(TGameResourceType(type),
+                                clamp(0, static_cast<int>(resourceQuantity), static_cast<int>(s_kMaxResourceQuantity)));
+        }
+        if (version >= 21) {
+            short artifact;
+            *pIStream >> artifact;
+            setArtifact(TArtifact(artifact));
+        } else {
+            signed char artifact;
+            *pIStream >> artifact;
+            setArtifact(TArtifact(artifact));
+        }
+    }
+    signed char bNeverFlees;
+    *pIStream >> bNeverFlees;
+    setBNeverFlees(bNeverFlees != 0);
+    signed char bNeverGrows;
+    *pIStream >> bNeverGrows;
+    setBNeverGrows(bNeverGrows != 0);
+    signed char aReserved[kNumMonsterReserved];
+    *pIStream >> aReserved;
+}
+
+void TMonster::setQuantity(unsigned int newQuantity)
+{
+    assert(newQuantity <= s_kMaxQuantity);
+    _m_quantity = newQuantity;
+}
+
+void TMonster::setDisposition(TDisposition newDisposition)
+{
+    assert(newDisposition >= 0 && newDisposition < s_kNumDispositions);
+    _m_disposition = newDisposition;
+}
+
+void TMonster::setMessage(const std::string& newMessage)
+{
+    assert(newMessage.size() <= s_kMaxMessageLen);
+    _m_message = newMessage;
+}
+
+void TMonster::setArtifact(TArtifact newArtifact)
+{
+    assert(newArtifact >= eArtifactNone && newArtifact < kNumArtifacts);
+    _m_artifact = newArtifact;
+}
+
+void TMonster::setResourceQuantity(TGameResourceType type, unsigned int newQuantity)
+{
+    assert(type >= 0 && type < kNumGameResourceTypes);
+    assert(newQuantity <= s_kMaxResourceQuantity);
+    _m_resourceQuantities[type] = newQuantity;
+}
+
+void TMonster::importText(std::istream* pIStream, EGameVersion version)
+{
+    assert(pIStream != NULL);
+    std::string line;
+    getline(*pIStream, line);
+    if (line != std::string(kMessageStr) + ':')
+        throw TImportTextFailure();
+    getline(*pIStream, line);
+    replace(line.begin(), line.end(), '\t', '\n');
+    if (version == GAME_VERSION_ROE && line.size() > s_kMaxMessageLen)
+        line.erase(s_kMaxMessageLen);
+    setMessage(line);
+}
+
+bool TMonster::isCustomized() const
+{
+    return _m_quantity != 0 || _m_disposition != eDispositionAggressive || _m_bNeverFlees || _m_bNeverGrows
+           || !_m_message.empty() || !(_m_resourceQuantities == TArray<unsigned int, kNumGameResourceTypes>(0))
+           || _m_artifact != eArtifactNone;
+}
+
+unsigned int TMonster::getResourceQuantity(TGameResourceType type) const
+{
+    assert(type >= 0 && type < kNumGameResourceTypes);
+    return _m_resourceQuantities[type];
+}
+
+// The artifact goes through the editors' by-value scalar writer
+// (include/Editor/RawStreamWriteValue.h) at its edition-specific width, as
+// the victory and quest writers write theirs. That also decides the fill.
+// The two flag bytes stay one chained statement.
+void TMonster::write(TRawOStream* pOStream, int version) const
+{
+    assert(pOStream != NULL);
+    TLinkableObject::write(pOStream, version);
+    *pOStream << static_cast<short>(_m_quantity) << static_cast<signed char>(_m_disposition);
+    if (_m_message == std::string() && _m_resourceQuantities == TArray<unsigned int, kNumGameResourceTypes>(0)
+        && _m_artifact == eArtifactNone) {
+        *pOStream << static_cast<signed char>(0);
+    } else {
+        *pOStream << static_cast<signed char>(1) << _m_message;
+        for (unsigned int type = 0; type < kNumGameResourceTypes; ++type)
+            *pOStream << static_cast<long>(_m_resourceQuantities[type]);
+        if (version >= GAME_VERSION_AB)
+            writeValue<short>(*pOStream, _m_artifact);
+        else
+            writeValue<signed char>(*pOStream, _m_artifact);
+    }
+    *pOStream << static_cast<signed char>(_m_bNeverFlees) << static_cast<signed char>(_m_bNeverGrows);
+    signed char aReserved[kNumMonsterReserved];
+    fill_n(aReserved, sizeof(aReserved), 0);
+    *pOStream << aReserved;
+}
+
+std::string TMonster::getTypeName() const
+{
+    if (getType() == MONSTER)
+        return akCreatureTypeTraits[getCreatureType()].m_name;
+    return TGameObject::getTypeName();
+}
+
+void TMonster::exportText(std::ostream* pOStream, EGameVersion version) const
+{
+    assert(pOStream != NULL);
+    std::string message = getMessage();
+    replace(message.begin(), message.end(), '\n', '\t');
+    *pOStream << kMessageStr << ':' << '\n' << message << '\n';
+}

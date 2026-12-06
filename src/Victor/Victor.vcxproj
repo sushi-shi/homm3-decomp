@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{db9860c7-f08f-5931-a60c-78cafa093e04}</ProjectGuid>
+    <RootNamespace>Victor</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>Release\</OutDir>
+    <IntDir>Release\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.12;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WINDOWS;NO_STRICT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <CallingConvention>Cdecl</CallingConvention>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level1</WarningLevel>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </ClCompile>
+    <Lib>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\vendor\victor-4.12\victor.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_bits.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_bmp.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_colormatch.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_colorreduce.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_convert.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_copyimage.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_cover.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_flip.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_jpeg.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_loadpcx.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_mediancut.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_palconv.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_palette.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_pcx_kernels.cpp">
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(AdditionalOptions) /Og-</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_pcxinfo.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_print.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_resize.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_tga.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_tiff.cpp" />
+    <ClCompile Include="..\..\vendor\victor-4.12\victor_wtaverage.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

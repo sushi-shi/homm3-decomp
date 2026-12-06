@@ -1,0 +1,342 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{b1500798-44a8-5313-bcd4-d442f0f43409}</ProjectGuid>
+    <RootNamespace>MapEditor</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>Release\</OutDir>
+    <IntDir>Release\</IntDir>
+    <TargetName>h3maped</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.12;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MinSpace</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Editor/stdafx.h</PrecompiledHeaderFile>
+      <WarningLevel>Level1</WarningLevel>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </ClCompile>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <AdditionalDependencies>nafxcw.lib;version.lib</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>LIBC;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>..\..\retail\h3maped;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AbandonedMinePropsDlg.cpp" />
+    <ClCompile Include="Army.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ArmyDlg.cpp" />
+    <ClCompile Include="..\Game\artifact.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ArtifactPropsGeneralPage.cpp" />
+    <ClCompile Include="ArtifactPropsSheet.cpp" />
+    <ClCompile Include="ArtifactsDlg.cpp" />
+    <ClCompile Include="BlackBox.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="BlackBoxPropsContentsPage.cpp" />
+    <ClCompile Include="BlackBoxPropsGeneralPage.cpp" />
+    <ClCompile Include="BlackBoxPropsSheet.cpp" />
+    <ClCompile Include="Colors.cpp" />
+    <ClCompile Include="..\Game\creaturetype.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="DIBSection.cpp" />
+    <ClCompile Include="EditArtifactDlg.cpp" />
+    <ClCompile Include="EditCreatureStackDlg.cpp" />
+    <ClCompile Include="EditQuestDlg.cpp" />
+    <ClCompile Include="EditRewardDlg.cpp" />
+    <ClCompile Include="EditRumorDlg.cpp" />
+    <ClCompile Include="EditTimedEventGeneralPage.cpp" />
+    <ClCompile Include="EditTimedEventResourcesPage.cpp" />
+    <ClCompile Include="EditTimedEventSheet.cpp" />
+    <ClCompile Include="EditTownEventBuildingsPage.cpp" />
+    <ClCompile Include="EditTownEventCreaturesPage.cpp" />
+    <ClCompile Include="EditTownEventSheet.cpp" />
+    <ClCompile Include="EraseToolkit.cpp" />
+    <ClCompile Include="..\Game\error.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Event.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="EventPropsGeneralPage.cpp" />
+    <ClCompile Include="EventPropsSheet.cpp" />
+    <ClCompile Include="FindDlg.cpp" />
+    <ClCompile Include="FlaggablePropsDlg.cpp" />
+    <ClCompile Include="FormattedStdString.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="GameMap.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="GameMapHeader.cpp" />
+    <ClCompile Include="GameMapMask.cpp" />
+    <ClCompile Include="GameObject.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="GameResource.cpp" />
+    <ClCompile Include="GarrisonPropsDlg.cpp" />
+    <ClCompile Include="Generator.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="GUIGameObject.cpp" />
+    <ClCompile Include="..\Game\gzfile.cpp">
+      <CallingConvention Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">FastCall</CallingConvention>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Game\gzinflatebuf.cpp">
+      <CallingConvention Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">FastCall</CallingConvention>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Hero.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Game\herodefs.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="HeroPlaceholderPropsDlg.cpp" />
+    <ClCompile Include="HeroPropsArtifactsPage.cpp" />
+    <ClCompile Include="HeroPropsBiographyPage.cpp" />
+    <ClCompile Include="HeroPropsCreaturesPage.cpp" />
+    <ClCompile Include="HeroPropsGeneralPage.cpp" />
+    <ClCompile Include="HeroPropsPriSkillsPage.cpp" />
+    <ClCompile Include="HeroPropsSecSkillsPage.cpp" />
+    <ClCompile Include="HeroPropsSheet.cpp" />
+    <ClCompile Include="HeroPropsSpellsPage.cpp" />
+    <ClCompile Include="HeroPrototypePropsArtifactsPage.cpp" />
+    <ClCompile Include="HeroPrototypePropsBiographyPage.cpp" />
+    <ClCompile Include="HeroPrototypePropsGeneralPage.cpp" />
+    <ClCompile Include="HeroPrototypePropsPriSkillsPage.cpp" />
+    <ClCompile Include="HeroPrototypePropsSecSkillsPage.cpp" />
+    <ClCompile Include="HeroPrototypePropsSheet.cpp" />
+    <ClCompile Include="HeroPrototypePropsSpellsPage.cpp" />
+    <ClCompile Include="HolyGrailPropsDlg.cpp" />
+    <ClCompile Include="LinkableObject.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MainFrame.cpp" />
+    <ClCompile Include="MapDoc.cpp" />
+    <ClCompile Include="MapEditingWnd.cpp" />
+    <ClCompile Include="MapEditor.cpp" />
+    <ClCompile Include="MapEditorText.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MapEditWnd.cpp" />
+    <ClCompile Include="MapFrameWnd.cpp" />
+    <ClCompile Include="MapSpecsArtifactsPage.cpp" />
+    <ClCompile Include="MapSpecsAvailableHeroesPage.cpp" />
+    <ClCompile Include="MapSpecsGeneralPage.cpp" />
+    <ClCompile Include="MapSpecsLossCondPage.cpp" />
+    <ClCompile Include="MapSpecsPlayerSpecsPage.cpp" />
+    <ClCompile Include="MapSpecsRumorsPage.cpp" />
+    <ClCompile Include="MapSpecsSecSkillsPage.cpp" />
+    <ClCompile Include="MapSpecsSheet.cpp" />
+    <ClCompile Include="MapSpecsSpellsPage.cpp" />
+    <ClCompile Include="MapSpecsTeamsPage.cpp" />
+    <ClCompile Include="MapSpecsTimedEventsPage.cpp" />
+    <ClCompile Include="MapSpecsVictoryCondPage.cpp" />
+    <ClCompile Include="MapValidation.cpp" />
+    <ClCompile Include="MapView.cpp" />
+    <ClCompile Include="MapViewingWnd.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MemoryDC.cpp" />
+    <ClCompile Include="MFCFileBuf.cpp" />
+    <ClCompile Include="MiniMapWnd.cpp" />
+    <ClCompile Include="Monster.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MonsterPropsGeneralPage.cpp" />
+    <ClCompile Include="MonsterPropsSheet.cpp" />
+    <ClCompile Include="MonsterPropsTreasurePage.cpp" />
+    <ClCompile Include="NewMapDlg.cpp" />
+    <ClCompile Include="ObjectHelp.cpp" />
+    <ClCompile Include="ObjectPaletteWnd.cpp" />
+    <ClCompile Include="ObjectSpecializations.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ObjectSprites.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="objecttype.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ObjectTypeTable.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Game\objnames.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ObstacleToolkit.cpp" />
+    <ClCompile Include="Options.cpp" />
+    <ClCompile Include="OptionsDlg.cpp" />
+    <ClCompile Include="PannerCtrl.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Player.cpp" />
+    <ClCompile Include="PlayerInfo.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="PrimarySkillsDlg.cpp" />
+    <ClCompile Include="PrimarySkillTraits.cpp" />
+    <ClCompile Include="Quest.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="QuestGuard.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="QuestGuardPropsDlg.cpp" />
+    <ClCompile Include="QuestLocation.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="QuestLocationPropsDlg.cpp" />
+    <ClCompile Include="random_object_placer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="RandomCreatureTraits.cpp" />
+    <ClCompile Include="RandomGeneratorPropsDlg.cpp" />
+    <ClCompile Include="ResourcePropsGeneralPage.cpp" />
+    <ClCompile Include="ResourcePropsSheet.cpp" />
+    <ClCompile Include="ResourceQuantities.cpp" />
+    <ClCompile Include="ResourceQuantitiesDlg.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="RiverToolkit.cpp" />
+    <ClCompile Include="rmg.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="rmg_river.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="rmg_road.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="rmg_support.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="rmg_terrain.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="rmg_voronoi.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="RoadToolkit.cpp" />
+    <ClCompile Include="Rumor.cpp" />
+    <ClCompile Include="ScholarPropsDlg.cpp" />
+    <ClCompile Include="SecondarySkillsDlg.cpp" />
+    <ClCompile Include="SeersHut.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SeersHutPropsDlg.cpp" />
+    <ClCompile Include="SelectArtifactDlg.cpp" />
+    <ClCompile Include="SelectHeroClassDlg.cpp" />
+    <ClCompile Include="ShrinePropsDlg.cpp" />
+    <ClCompile Include="SignPropsDlg.cpp" />
+    <ClCompile Include="SkillMasteryTraits.cpp" />
+    <ClCompile Include="..\Game\spelldefs.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SpellScrollPropsGeneralPage.cpp" />
+    <ClCompile Include="SpellScrollPropsSheet.cpp" />
+    <ClCompile Include="SpellsDlg.cpp" />
+    <ClCompile Include="StdAfx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="T16bppPalette.cpp" />
+    <ClCompile Include="TeamInfo.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="TerrainToolkit.cpp" />
+    <ClCompile Include="Tile.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="TileHRuler.cpp" />
+    <ClCompile Include="TilePoint.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="TileVRuler.cpp" />
+    <ClCompile Include="TimedEvent.cpp" />
+    <ClCompile Include="ToolkitBase.cpp" />
+    <ClCompile Include="ToolkitWnd.cpp" />
+    <ClCompile Include="Town.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="TownPropsBuildingsPage.cpp" />
+    <ClCompile Include="TownPropsGarrisonPage.cpp" />
+    <ClCompile Include="TownPropsGeneralPage.cpp" />
+    <ClCompile Include="TownPropsSheet.cpp" />
+    <ClCompile Include="TownPropsSpellsPage.cpp" />
+    <ClCompile Include="TownPropsTimedEventsPage.cpp" />
+    <ClCompile Include="TownTypeTraits.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="TreasurePropsGuardiansPage.cpp" />
+    <ClCompile Include="VictoryCondition.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="WitchHutPropsDlg.cpp" />
+    <ClCompile Include="WorldDirections.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="MapEditor.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Victor\Victor.vcxproj">
+      <Project>{db9860c7-f08f-5931-a60c-78cafa093e04}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\zlib\zlib.vcxproj">
+      <Project>{95a6b8ef-36bd-5dd0-87ef-9f5ecf704fef}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\ResourceManager\ResourceManager.vcxproj">
+      <Project>{4647c9ed-597f-5146-9133-ccac705a018f}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

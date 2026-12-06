@@ -1,0 +1,31 @@
+// TerrainToolkit.h - the terrain toolkit: the brush tool bar under its
+// label and the terrain type tool bar under its own. Layout from the
+// constructor (0xe4 bytes).
+#ifndef HOMM3_EDITOR_TERRAINTOOLKIT_H
+#define HOMM3_EDITOR_TERRAINTOOLKIT_H
+
+#include "Editor/ToolkitBase.h"
+
+class TTerrainToolkit : public TToolkitBase {
+public:
+    TTerrainToolkit(CWnd* pParent);
+    virtual ~TTerrainToolkit();
+
+    CSize getMinSize() const { return _m_minSize; }
+
+protected:
+    virtual void DoDataExchange(CDataExchange* pDX);
+    virtual BOOL OnInitDialog();
+    DECLARE_MESSAGE_MAP()
+
+private:
+    void _deleteAll();
+
+    CStatic _m_terrainTypeStatic;
+    CStatic _m_brushStatic;
+    CSize _m_minSize;
+    TToolkitBaseToolBar* _m_pBrushToolBar;
+    TToolkitBaseToolBar* _m_pTerrainToolBar;
+};
+
+#endif

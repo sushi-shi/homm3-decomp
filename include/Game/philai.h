@@ -1,0 +1,55 @@
+#ifndef HOMM3_PHILAI_H
+#define HOMM3_PHILAI_H
+
+#include "armygrp.h"
+#include "herospec.h"
+
+class hero;
+class town;
+class garrison;
+class generator;
+class NewmapCell;
+class playerData;
+struct TBlackMarket;
+struct type_university;
+struct type_point;
+
+class philAI {
+public:
+    enum {
+        ONE_ACTIVE_HERO = 1,
+        TWO_ACTIVE_HEROES = 2,
+        THREE_ACTIVE_HEROES = 3,
+        FIRST_HOURGLASS_PHASE = 1,
+        THIRD_HOURGLASS_PHASE = 3,
+        SIXTH_HOURGLASS_PHASE = 6,
+        LAST_HOURGLASS_PHASE = 9
+    };
+
+    philAI();
+    void DoAI(int whichPlayer);
+    void GetTurnAIVars(int whichPlayer);
+};
+
+// Complete's computer-owner purchase wrapper, defined in philai.cpp.
+// town::buy_building calls it before charging the resource row.
+void tradePlayerResources(int playerId, int* costs, int number);
+
+long AI_get_spell_value(const hero* our_hero, SpellID spell);
+
+long AI_value_of_event(const hero* current_hero, type_point point,
+                       long& move_cost);
+long AI_value_of_event(const hero* current_hero, type_point point);
+void AI_join_decision(hero* current_hero, TCreatureType creature,
+                      short amount);
+
+void AI_enter_town(hero* current_hero, town* current_town);
+
+void AI_enter_garrison(hero* current_hero, garrison* our_garrison);
+void AI_PurchaseCreatures(hero* current_hero, generator* current_generator);
+void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market);
+void AI_visit_hill_fort(hero* current_hero);
+void AI_visit_university(hero* current_hero, type_university* university);
+void AI_visit_war_factory(hero* current_hero);
+
+#endif

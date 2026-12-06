@@ -1,0 +1,89 @@
+#ifndef HOMM3_COMBATOPTIONSWINDOW_H
+#define HOMM3_COMBATOPTIONSWINDOW_H
+
+#include "window.h"
+
+class message;
+class textWidget;
+
+static int CombatOptionsWindowHandler(message& msg);
+
+class TCombatOptionsWindow : public heroWindow {
+public:
+    enum EOtherWidgetIDs {
+        BACKGROUND_ID = 200,
+        DEFAULT_ID = 201,
+        MUSIC_VOLUME_0_ID = 202,
+        MUSIC_VOLUME_1_ID = 203,
+        MUSIC_VOLUME_2_ID = 204,
+        MUSIC_VOLUME_3_ID = 205,
+        MUSIC_VOLUME_4_ID = 206,
+        MUSIC_VOLUME_5_ID = 207,
+        MUSIC_VOLUME_6_ID = 208,
+        MUSIC_VOLUME_7_ID = 209,
+        MUSIC_VOLUME_8_ID = 210,
+        MUSIC_VOLUME_9_ID = 211,
+        EFFECTS_VOLUME_0_ID = 212,
+        EFFECTS_VOLUME_1_ID = 213,
+        EFFECTS_VOLUME_2_ID = 214,
+        EFFECTS_VOLUME_3_ID = 215,
+        EFFECTS_VOLUME_4_ID = 216,
+        EFFECTS_VOLUME_5_ID = 217,
+        EFFECTS_VOLUME_6_ID = 218,
+        EFFECTS_VOLUME_7_ID = 219,
+        EFFECTS_VOLUME_8_ID = 220,
+        EFFECTS_VOLUME_9_ID = 221,
+        AUTO_CREATURES_ID = 225,
+        AUTO_SPELLS_ID = 226,
+        AUTO_CATAPULT_ID = 227,
+        AUTO_BALLISTA_ID = 228,
+        AUTO_FIRST_AID_TENT_ID = 229,
+        ANIMATION_SPEED_0_ID = 230,
+        ANIMATION_SPEED_1_ID = 231,
+        ANIMATION_SPEED_2_ID = 232,
+        CREATURE_INFO_STATS_ID = 233,
+        CREATURE_INFO_SPELLS_ID = 234,
+        VIEW_HEX_ID = 235,
+        MOVEMENT_SHADOW_ID = 236,
+        SHADOW_CURSOR_ID = 237,
+        ANIMATE_SPELLBOOK_ID = 238
+    };
+
+    enum ECreatureInfoLevel {
+        // Native ProcessCombatMsg's zero arm leaves creature info hidden.
+        CREATURE_INFO_LEVEL_NONE = 0,
+        CREATURE_INFO_LEVEL_VERBOSE = 1,
+        CREATURE_INFO_LEVEL_COMPACT = 2
+    };
+
+    TCombatOptionsWindow();
+    virtual ~TCombatOptionsWindow();
+    void DoModal();
+
+    bool bPrefsChanged;
+
+private:
+    textWidget* RolloverWidget;
+    int convertID2HelpID(int id) const;
+
+public:
+    friend int CombatOptionsWindowHandler(message& msg);
+
+private:
+    void HighlightMusicVolume();
+    void HighlightEffectsVolume();
+    void HighlightMusicType();
+    void HighlightAutoCombat();
+    void HighlightCombatSpeed();
+    void HighlightCreatureInfo();
+    void HighlightGrid();
+    void HighlightMovementShadow();
+    void HighlightMouseShadow();
+};
+
+// Shared Help.txt rows owned by text.cpp.
+extern THelpText gCombatOptionsHelp[39];
+
+// Declared once in its owner's header; this TU just includes misc.h.
+
+#endif

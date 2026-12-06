@@ -1,0 +1,77 @@
+#include <stdio.h>
+#include <string.h>
+
+#include "quickinfowindow.h"
+
+#include "creaturetype.h"
+#include "exec.h"
+#include "iconwdgt.h"
+#include "kb.h"
+#include "terrain.h"
+#include "textwdgt.h"
+#include "winmgr.h"
+
+TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
+    TCreatureType id, int count, TDisposition disposition, int cost)
+    : TDialogBox(0, 0, 256, 256,
+                 SAVEBACK | DROP_SHADOW)
+{
+    Widgets.reserve(Widgets.size() + 3);
+
+    Widgets.push_back(new iconWidget(
+        99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+    AddWidget(Widgets.back(), -1);
+
+    if (view_level == ViewAll) {
+        if (count < 1000) {
+            sprintf(gText, "%d %s", count, GetArmyName(id, count));
+        } else {
+            sprintf(gText, "%dk %s", count / 1000,
+                    GetArmyName(id, count));
+        }
+    } else {
+        sprintf(gText, "%s %s", armyGroup::GetArmySizeName(count, 1),
+                GetArmyName(id, 0));
+    }
+
+    Widgets.push_back(new textWidget(
+        16, 110, 224, 36, gText, "smalfont.fnt", font::PRIMARY,
+        1001, font::CENTER_JUSTIFIED, 0, 8));
+    AddWidget(Widgets.back(), -1);
+
+    if (view_level == ViewAll) {
+        switch (disposition) {
+        case Flee:
+            strcpy(gText,
+                   (*GameText)[GENERAL_TEXT_QUICK_CREATURE_FLEE]);
+            break;
+        case Attack:
+            strcpy(gText,
+                   (*GameText)[GENERAL_TEXT_QUICK_CREATURE_ATTACK]);
+            break;
+        case Join:
+            strcpy(gText,
+                   (*GameText)[GENERAL_TEXT_QUICK_CREATURE_JOIN]);
+            break;
+        case JoinPrice:
+            sprintf(gText,
+                    (*GameText)[GENERAL_TEXT_QUICK_CREATURE_JOIN_COST_FORMAT],
+                    cost);
+            break;
+        }
+
+        Widgets.push_back(new textWidget(
+            16, 156, 224, 74, gText, "smalfont.fnt", font::PRIMARY,
+            1001, font::CENTER_JUSTIFIED, 0, 8));
+        AddWidget(Widgets.back(), -1);
+    }
+}
+
+TQuickCreatureWindow::~TQuickCreatureWindow()
+{
+}
+
+void TQuickCreatureWindow::QuickWindowWait()
+{
+    gpWindowManager->DoQuickView(this);
+}

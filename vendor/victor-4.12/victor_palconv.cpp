@@ -1,0 +1,186 @@
+// The DLLs keep the two together; `usetable` stands directly ahead of them
+// in the 1995-97 builds and apart from them in dv95_124. It stands here
+// with them; its worker is the TIFF member's. Ahead of `usetable`
+// repfiles98 keeps the two-image row driver and its palette helper, behind
+// the TIFF codecs; the driver stands here, the linked member next to it, so
+// that `wtaverage` and `cover`, which call it, pull no member of their own.
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "victor.h"
+
+typedef int (__stdcall* VictorValidator)(imgdes* image);
+
+static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
+                                             imgdes* area);
+// The table worker.
+int __stdcall victorApplyTables(unsigned char* red, unsigned char* green, unsigned char* blue,
+                                imgdes* source, imgdes* destination);
+
+// Runs the operation over the rows the three areas share. Palette
+// images (not grey) are combined in RGB through a 24-bit copy of the
+// destination, reduced back to 256 colours at the end.
+int __stdcall victorCombineImages(imgdes* first, imgdes* second, imgdes* destination,
+                                  VictorRowOperation operation, int allowMonochrome)
+{
+    imgdes rgb;
+    imgdes view;
+    imgdes area;
+    unsigned int height;
+    unsigned int width;
+    unsigned int otherHeight;
+    unsigned int otherWidth;
+    int status;
+    VictorValidator validate = allowMonochrome == 1 ? victorValidateBitmap : victorValidateImage;
+    status = validate(first);
+    if (status)
+        return status;
+    status = validate(second);
+    if (status)
+        return status;
+    status = validate(destination);
+    if (status)
+        return status;
+    unsigned short bits = first->bmh->biBitCount;
+    if (destination->bmh->biBitCount != bits || second->bmh->biBitCount != bits)
+        return -26;
+    victorMinimumDimensions(first, second, &height, &width);
+    victorMinimumDimensions(first, destination, &otherHeight, &otherWidth);
+    if (otherHeight < height)
+        height = otherHeight;
+    if (width > otherWidth)
+        width = otherWidth;
+    int palette = first->bmh->biBitCount == 8 && !(first->imgtype & 1) ? 1 : 0;
+    unsigned int bytesPerPixel = first->bmh->biBitCount >> 3;
+    unsigned int copy = width;
+    if (bytesPerPixel)
+        copy *= bytesPerPixel;
+    else
+        copy = (copy + 7) >> 3;
+    unsigned int length = copy;
+    if (palette == 1)
+        length = copy * 3;
+    unsigned char* row = static_cast<unsigned char*>(malloc(length * 2));
+    if (!row)
+        return -14;
+    unsigned char* otherRow = row + length;
+    if (palette == 1) {
+        status = victorPaletteImageAsRgb(destination, &view, &rgb, &area);
+        if (status) {
+            free(row);
+            return status;
+        }
+    }
+    unsigned char* firstPixels = first->ibuff + ((first->bmh->biBitCount * first->stx) >> 3)
+        + first->buffwidth * (first->bmh->biHeight - first->sty - 1);
+    unsigned char* secondPixels = second->ibuff + ((second->bmh->biBitCount * second->stx) >> 3)
+        + second->buffwidth * (second->bmh->biHeight - second->sty - 1);
+    imgdes* target = palette ? &area : destination;
+    unsigned char* targetPixels = target->ibuff + ((target->bmh->biBitCount * target->stx) >> 3)
+        + target->buffwidth * (destination->bmh->biHeight - destination->sty - 1);
+    while (height--) {
+        if (!bytesPerPixel) {
+            victorExtractBits(row, firstPixels, first->stx, width);
+            victorExtractBits(otherRow, secondPixels, second->stx, width);
+        } else {
+            memcpy(row, firstPixels, copy);
+            memcpy(otherRow, secondPixels, copy);
+        }
+        firstPixels -= first->buffwidth;
+        secondPixels -= second->buffwidth;
+        if (palette == 1) {
+            victorExpandPalette(row, width, first->palette);
+            victorExpandPalette(otherRow, width, second->palette);
+        }
+        operation(row, otherRow, otherRow, length);
+        if (!bytesPerPixel)
+            victorInsertBits(targetPixels, otherRow, destination->stx, width);
+        else
+            memcpy(targetPixels, otherRow, length);
+        targetPixels -= target->buffwidth;
+    }
+    if (palette == 1) {
+        status = convertrgbtopalex(256, &rgb, &view, 2);
+        freeimage(&rgb);
+    }
+    free(row);
+    return status;
+}
+
+// A 24-bit copy of a palette image (rgb), a view of it over the image's
+// area (area) and a view of the image over its whole bitmap (view).
+static int __stdcall victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
+                                             imgdes* area)
+{
+    int status = allocDIB(rgb, image->bmh->biWidth, image->bmh->biHeight, 24);
+    if (!status) {
+        copyimgdes(rgb, area);
+        setimagearea(area, image->stx, image->sty, image->endx, image->endy);
+        copyimgdes(image, view);
+        setimagearea(view, 0, 0, image->bmh->biWidth - 1, image->bmh->biHeight - 1);
+        status = convertpaltorgb(view, rgb);
+        if (status)
+            freeimage(rgb);
+    }
+    return status;
+}
+
+// Maps the source area's samples through the three lookup tables into
+// the destination.
+int __stdcall usetable(unsigned char* red, unsigned char* green, unsigned char* blue,
+                       imgdes* source, imgdes* destination)
+{
+    return victorApplyTables(red, green, blue, source, destination);
+}
+
+// A GDI palette from the image's palette, after giving a palette-less
+// image its grey scale.
+int __stdcall victowinpal(imgdes* image, HPALETTE* palette)
+{
+    *palette = 0;
+    if (!image->colors)
+        victorInitializeGrayscalePalette(image);
+    if (image->colors) {
+        LOGPALETTE* entries = static_cast<LOGPALETTE*>(
+            calloc(image->colors * sizeof(PALETTEENTRY) + 8, 1));
+        if (!entries)
+            return -14;
+        entries->palVersion = 0x300;
+        entries->palNumEntries = static_cast<WORD>(image->colors);
+        for (int i = 0; i < image->colors; ++i) {
+            entries->palPalEntry[i].peRed = image->palette[i].rgbRed;
+            entries->palPalEntry[i].peGreen = image->palette[i].rgbGreen;
+            entries->palPalEntry[i].peBlue = image->palette[i].rgbBlue;
+        }
+        *palette = CreatePalette(entries);
+        free(entries);
+    }
+    return 0;
+}
+
+// The image's palette from a GDI palette, as many entries as both hold.
+int __stdcall wintovicpal(HPALETTE palette, imgdes* image)
+{
+    int count;
+    if (image->palette && image->bmh->biBitCount != victorTrueColor) {
+        GetObject(palette, sizeof(count), &count);
+        int capacity = 1 << image->bmh->biBitCount;
+        if (capacity < count)
+            count = capacity;
+        PALETTEENTRY* entries = static_cast<PALETTEENTRY*>(
+            calloc(count * sizeof(PALETTEENTRY), 1));
+        if (!entries)
+            return -14;
+        image->colors = count;
+        GetPaletteEntries(palette, 0, count, entries);
+        for (int i = 0; i < count; ++i) {
+            image->palette[i].rgbRed = entries[i].peRed;
+            image->palette[i].rgbGreen = entries[i].peGreen;
+            image->palette[i].rgbBlue = entries[i].peBlue;
+            image->palette[i].rgbReserved = 0;
+        }
+        free(entries);
+    }
+    return 0;
+}

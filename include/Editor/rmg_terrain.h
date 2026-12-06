@@ -1,0 +1,192 @@
+#ifndef HOMM3_RMG_TERRAIN_H
+#define HOMM3_RMG_TERRAIN_H
+
+#include <memory>
+#include <set>
+#include <vector>
+
+#include "rmg.h"
+
+// Brush strength scales each terrain's special base-frame chance, which is
+// a percentage at full strength. The generator always paints at half.
+enum ERmgBrushStrength {
+    RMG_FULL_BRUSH_STRENGTH = 8,
+    RMG_BRUSH_STRENGTH = 4
+};
+
+// Cell transition shapes, unreflected (flipX/flipY give the rest). Names list
+// the other-terrain neighbours, each run followed by its edge kind: N_W = both
+// sides (outer corner), SE = that diagonal only, DIAG = corner on a 45-degree
+// edge. Id 1 is unused. Diagrams: docs/reference/rmg-terrain-shapes.md
+// The basic blend shapes as their main rules find them (hard = blend + 6).
+// North is up; C is the cell, e an edge of its kind, . none, ? not fixed.
+//   N_W    W      N      SE
+//   ? e ?  ? . .  ? e ?  . . ?
+//   e C ?  e C ?  . C .  . C .
+//   ? ? .  ? . .  . ? .  ? . e
+enum ERmgTerrainShape {
+    SHAPE_FILL = 0,
+    SHAPE_N_W_BLEND = 2,
+    SHAPE_W_BLEND = 3,
+    SHAPE_N_BLEND = 4,
+    SHAPE_SE_BLEND = 5,
+    SHAPE_N_W_DIAG_BLEND = 6,
+    SHAPE_SE_DIAG_BLEND = 7,
+    SHAPE_N_W_HARD = 8,
+    SHAPE_W_HARD = 9,
+    SHAPE_N_HARD = 10,
+    SHAPE_SE_HARD = 11,
+    SHAPE_N_W_DIAG_HARD = 12,
+    SHAPE_SE_DIAG_HARD = 13,
+    SHAPE_NW_SE_BLEND = 14,
+    SHAPE_NW_BLEND_SE_HARD = 15,
+    SHAPE_NW_SE_HARD = 16,
+    SHAPE_E_BLEND_SW_HARD = 17,
+    SHAPE_S_BLEND_NE_HARD = 18,
+    SHAPE_E_BLEND_SE_HARD = 19,
+    SHAPE_S_BLEND_SE_HARD = 20,
+    SHAPE_E_HARD_SW_BLEND = 21,
+    SHAPE_S_HARD_NE_BLEND = 22,
+    SHAPE_N_W_SE_BLEND = 23,
+    SHAPE_N_W_SE_HARD = 24,
+    SHAPE_N_W_BLEND_SE_HARD = 25,
+    SHAPE_N_W_HARD_SE_BLEND = 26,
+    SHAPE_E_S_BLEND_SE_HARD = 27,
+    SHAPE_E_S_BLEND_NE_SW_HARD = 28,
+    RMG_TERRAIN_SHAPE_COUNT = 29
+};
+
+// No edge for equal terrain, a sand centre, or a dirt centre that blends with
+// its neighbour; other blending pairs blend, remaining changes are hard edges.
+enum ERmgTerrainNeighbourKind {
+    RMG_NEIGHBOUR_NO_EDGE = 0,
+    RMG_NEIGHBOUR_BLEND_EDGE = 1,
+    RMG_NEIGHBOUR_HARD_EDGE = 2
+};
+
+struct TRmgTerrainTransitionEntry {
+    ERmgTerrainShape m_transition;
+    b8 m_flipX;
+    b8 m_flipY;
+
+    bool matches(ERmgTerrainShape transition, b8 flipX, b8 flipY) const;
+};
+
+template <class T>
+inline const T& clampToRange(const T& minimum, const T& value,
+                             const T& maximum)
+{
+    if (value < minimum) {
+        return minimum;
+    } else if (value > maximum) {
+        return maximum;
+    } else {
+        return value;
+    }
+}
+
+#include "rmg_terrain_tile.h"
+
+struct TRmgTerrainFlip {
+    bool m_flipX;
+    bool m_flipY;
+
+    TRmgTerrainFlip() {}
+    TRmgTerrainFlip(bool x, bool y) : m_flipX(x), m_flipY(y) {}
+    TRmgTerrainFlip operator!() const { return TRmgTerrainFlip(!m_flipX, !m_flipY); }
+};
+
+// Its constructor clears only the validity bit; the upper two bits
+// survive every fill from the map adapter.
+struct TRmgPackedTerrainCell {
+    u16 m_initialized : 1;
+    u16 m_terrain : 4;
+    u16 m_frame : 7;
+    u16 m_flipX : 1;
+    u16 m_flipY : 1;
+    u16 m_unknown14 : 2;
+
+    TRmgPackedTerrainCell() : m_initialized(0) {}
+
+    inline void setInitialized() { m_initialized = 1; }
+    inline void setTerrain(s32 value) { m_terrain = value; }
+    inline void setFrame(s32 value) { m_frame = value; }
+    inline void setFlipX(b8 value) { m_flipX = value; }
+    inline void setFlipY(b8 value) { m_flipY = value; }
+};
+
+// RepairTerrainPoint ranks up to four disjoint runs in an eight-cell ring.
+struct TRmgTerrainGap {
+    u32 m_weight;
+    u32 m_start;
+    u32 m_length;
+};
+
+class TRmgTerrainPainter {
+public:
+    TTerrainPlacementOp::TAbstractMap* m_adapter;
+    s32 m_paintTerrain;
+    s32 m_transitionStrength;
+    TTilePoint m_size;
+    // Cells of the painted terrain that may need gap repair.
+    std::set<TTilePoint> m_repairPoints;
+    // Adjacent cells of another terrain, checked after repair.
+    std::set<TTilePoint> m_otherTerrainPoints;
+    std::vector<TRmgPackedTerrainCell> m_packedCells;
+
+    TRmgTerrainPainter(
+        TTerrainPlacementOp::TAbstractMap* newAdapter,
+        s32 terrain,
+        s32 strength);
+    ~TRmgTerrainPainter();
+
+    void finish();
+    s32 changeTerrain(s32 terrain, s32 strength);
+    void paintRectangle(
+        u32 x, u32 y,
+        u32 rectangleWidth, u32 rectangleHeight);
+
+    void initializePackedCell(const TTilePoint& point, u32 index);
+    TRmgPackedTerrainCell* getPackedCell(const TTilePoint& point);
+    s32 getTerrain(const TTilePoint& point);
+    s32 getFrame(const TTilePoint& point);
+    u32 getWidth() const;
+    u32 getHeight() const;
+    void _processTransitions();
+    TRmgTerrainTile getTile(const TTilePoint& point);
+    s32 _pickFullTile(const TTilePoint& point, s32 terrain);
+    s32 _pickFullTile(const TTilePoint& point, s32 terrain, s32 oldFrame);
+    void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
+    const s32& getPaintTerrain() const;
+    bool isPaintTerrain(const TTilePoint& point);
+
+    void _placeTile(const TTilePoint& point);
+    void _validTilePlaced(const TTilePoint& point);
+    void _validateTile(const TTilePoint& point);
+    // A gap cell C has other terrain x on both sides along one axis. North is up:
+    //   horizontal  vertical
+    //                   x
+    //     x C x         C
+    //                   x
+    bool wouldBeInvalidHoriz(const TTilePoint& point, s32 terrain);
+    bool wouldBeInvalidVert(const TTilePoint& point, s32 terrain);
+    bool isInvalidHoriz(const TTilePoint& point);
+    bool isInvalidVert(const TTilePoint& point);
+    bool isInvalid(const TTilePoint& point);
+    bool hasMultipleAdjSimilarSpans(const TTilePoint& point);
+    void computeAdjacentSimilar(
+        const TTilePoint& point, b8* matches);
+
+    void getTransitions(const TTilePoint& point, s32* neighbours);
+    bool isOutsideDiag(
+        const TTilePoint& point, const TRmgTerrainFlip& flip);
+    bool isInsideDiag(
+        const TTilePoint& point, const TRmgTerrainFlip& flip);
+    s32 getTransitionStrength(const TTilePoint& point, s32 terrain);
+
+    static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency);
+    static u32 computeEffectiveFrequency(u32 specialTileFrequency,
+        TTerrainPlacementOp::TAbstractMap* map, const TTilePoint& point, s32 terrain);
+};
+
+#endif

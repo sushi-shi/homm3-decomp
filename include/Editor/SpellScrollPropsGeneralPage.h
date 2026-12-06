@@ -1,0 +1,44 @@
+// SpellScrollPropsGeneralPage.h - the general page of the spell scroll
+// property sheet: the scroll's type name, its spell and its pickup
+// message.
+#ifndef HOMM3_EDITOR_SPELLSCROLLPROPSGENERALPAGE_H
+#define HOMM3_EDITOR_SPELLSCROLLPROPSGENERALPAGE_H
+
+#include <string>
+
+#include "armygrp.h"
+#include "gameversion.h"
+#include "Editor/resource.h"
+
+class TSpellScroll;
+
+class TSpellScrollPropsGeneralPage : public CPropertyPage {
+public:
+    TSpellScrollPropsGeneralPage(TSpellScroll* pSpellScroll, EGameVersion mapVersion);
+    virtual ~TSpellScrollPropsGeneralPage();
+
+    bool wasModified() const { return _m_bModified; }
+    std::string getMessage() const { return std::string(_m_message); }
+    SpellID getSpell() const { return _m_spell; }
+
+    enum { IDD = IDD_SPELL_SCROLL_PROPS_GENERAL };
+    CComboBox _m_spellCombo;
+    CEdit _m_messageEdit;
+    CString _m_typeName;
+    CString _m_message;
+
+    virtual BOOL OnInitDialog();
+    virtual void OnOK();
+
+protected:
+    virtual void DoDataExchange(CDataExchange* pDX);
+    DECLARE_MESSAGE_MAP()
+
+private:
+    TSpellScroll* _m_pSpellScroll;
+    EGameVersion _m_mapVersion;
+    SpellID _m_spell;
+    bool _m_bModified;
+};
+
+#endif

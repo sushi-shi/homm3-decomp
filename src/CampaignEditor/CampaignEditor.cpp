@@ -1,0 +1,382 @@
+// CampaignEditor.cpp - the campaign editor application: its splash
+// window, document template and about box. Startup finds the game's Data
+// directory beside the executable (or else uses the current directory),
+// opens the resource manager on it and loads the editor's text and trait
+// tables.
+#include "CampaignEditor/stdafx.h"
+#include "CampaignEditor/common.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "autoarrayptr.h"
+#include "campaignmap.h"
+#include "campaignmusic.h"
+#include "herodefs.h"
+#include "resourcemanager.h"
+#include "spelldefs.h"
+#include "Editor/FormattedString.h"
+#include "Editor/GameResource.h"
+#include "Editor/GDIObjectSelector.h"
+#include "Editor/MemoryDC.h"
+#include "Editor/Player.h"
+#include "CampaignEditor/CampaignDoc.h"
+#include "CampaignEditor/CampaignEditor.h"
+#include "CampaignEditor/CampaignEditorText.h"
+#include "CampaignEditor/CampaignView.h"
+#include "CampaignEditor/MainFrame.h"
+#include "CampaignEditor/resource.h"
+
+bool InitializeArtifactTraitsTable();
+bool InitializeCreatureTypeTraitsTable();
+void InitializePrimarySkillTraitsTable();
+void InitializeSkillMasteryTraitsTable();
+void InitializeTownTypeTraitsTable();
+
+// The product version from the executable's version resource (US English,
+// Unicode or Windows code page), empty without one.
+class TProductVersion : public CString {
+public:
+    TProductVersion();
+};
+
+TProductVersion::TProductVersion()
+{
+    char fileName[MAX_PATH + 1];
+    if (::GetModuleFileName(NULL, fileName, sizeof(fileName)) > 0) {
+        DWORD handle;
+        DWORD size = ::GetFileVersionInfoSize(fileName, &handle);
+        if (size > 0) {
+            TAutoArrayPtr<char> pVersionInfo(new char[size]);
+            if (pVersionInfo.get() != NULL && ::GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
+                UINT length;
+                void* pValue;
+                if (::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion", &pValue,
+                                    &length)
+                    || ::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904e4\\ProductVersion",
+                                       &pValue, &length)) {
+                    char* buffer = GetBuffer(length);
+                    strcpy(buffer, static_cast<const char*>(pValue));
+                    ReleaseBuffer();
+                }
+            }
+        }
+    }
+}
+
+// The resource manager over the game's Data directory, open for the
+// application's lifetime.
+class TResourceManagerSession {
+public:
+    TResourceManagerSession(const CString& directory);
+    ~TResourceManagerSession();
+};
+
+TResourceManagerSession::TResourceManagerSession(const CString& directory)
+{
+    ResourceManager::SetPath(directory + "Data\\");
+    ResourceManager::Open(false, true, NULL);
+    ResourceManager::SetPixelFormat(0x7c00, 0x3e0, 0x1f);
+}
+
+TResourceManagerSession::~TResourceManagerSession()
+{
+    ResourceManager::Close();
+}
+
+namespace {
+// The splash bitmap, centred on the screen while the editor starts.
+class TSplashWnd : public CWnd {
+public:
+    TSplashWnd(LPCTSTR lpszTitle);
+
+protected:
+    afx_msg void OnPaint();
+    DECLARE_MESSAGE_MAP()
+
+private:
+    CBitmap _m_bitmap;
+};
+
+BEGIN_MESSAGE_MAP(TSplashWnd, CWnd)
+    ON_WM_PAINT()
+END_MESSAGE_MAP()
+
+TSplashWnd::TSplashWnd(LPCTSTR lpszTitle)
+{
+    _m_bitmap.LoadBitmap(IDB_SPLASH);
+    BITMAP bitmap;
+    _m_bitmap.GetBitmap(&bitmap);
+    static CString className;
+    if (className.IsEmpty())
+        className = AfxRegisterWndClass(0, ::LoadCursor(NULL, IDC_ARROW));
+    if (!CreateEx(0, className, lpszTitle, WS_POPUP | WS_VISIBLE, 0, 0, bitmap.bmWidth, bitmap.bmHeight, NULL, NULL))
+        throw TRuntimeError();
+    CenterWindow();
+    UpdateWindow();
+}
+
+void TSplashWnd::OnPaint()
+{
+    CPaintDC dc(this);
+    BITMAP bitmap;
+    _m_bitmap.GetBitmap(&bitmap);
+    TMemoryDC memoryDC(&dc);
+    TGDIObjectSelector<CBitmap> selector(&memoryDC, &_m_bitmap);
+    dc.BitBlt(0, 0, bitmap.bmWidth, bitmap.bmHeight, &memoryDC, 0, 0, SRCCOPY);
+}
+
+// The single document template: the editor's own document strings, and
+// File New asks for the new campaign's map.
+class TCampaignDocTemplate : public CSingleDocTemplate {
+public:
+    TCampaignDocTemplate();
+
+    virtual BOOL GetDocString(CString& rString, enum DocStringIndex index) const;
+    virtual CDocument* OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible = TRUE);
+};
+
+TCampaignDocTemplate::TCampaignDocTemplate()
+    : CSingleDocTemplate(IDR_MAINFRAME, RUNTIME_CLASS(TCampaignDoc), RUNTIME_CLASS(TMainFrame),
+                         RUNTIME_CLASS(TCampaignView))
+{
+}
+
+BOOL TCampaignDocTemplate::GetDocString(CString& rString, enum DocStringIndex index) const
+{
+    switch (index) {
+    case windowTitle:
+        rString = kAppTitleStr;
+        return TRUE;
+    case filterName:
+        rString = kCampaignFileFilterStr;
+        return TRUE;
+    case regFileTypeName:
+        rString = kCampaignFileRegNameStr;
+        return TRUE;
+    default:
+        return CSingleDocTemplate::GetDocString(rString, index);
+    }
+}
+
+CDocument* TCampaignDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
+{
+    if (lpszPathName == NULL && m_pOnlyDoc != NULL)
+        static_cast<TCampaignDoc*>(m_pOnlyDoc)->setBNewCampaign(true);
+    CDocument* pDocument = CSingleDocTemplate::OpenDocumentFile(lpszPathName, bMakeVisible);
+    if (pDocument == NULL && lpszPathName != NULL)
+        pDocument = CSingleDocTemplate::OpenDocumentFile(NULL, bMakeVisible);
+    return pDocument;
+}
+}  // namespace
+
+class CAboutDlg : public CDialog {
+public:
+    CAboutDlg();
+
+    enum { IDD = IDD_ABOUTBOX };
+
+protected:
+    virtual void DoDataExchange(CDataExchange* pDX);
+    virtual BOOL OnInitDialog();
+    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+    DECLARE_MESSAGE_MAP()
+};
+
+BEGIN_MESSAGE_MAP(TCampaignEditorApp, CWinApp)
+    ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
+    ON_COMMAND(ID_FILE_NEW, OnFileNew)
+    ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
+END_MESSAGE_MAP()
+
+TCampaignEditorApp::TCampaignEditorApp()
+{
+}
+
+TCampaignEditorApp theApp;
+
+// Native passes theApp to the constructor.
+
+BOOL TCampaignEditorApp::InitInstance()
+{
+    try {
+        bool bInstalled = true;
+        try {
+            ::GetModuleFileName(NULL, _m_directory.GetBuffer(MAX_PATH), MAX_PATH);
+            _m_directory.ReleaseBuffer();
+            int separator = _m_directory.ReverseFind('\\');
+            if (separator == -1)
+                throw false;
+            _m_directory.Delete(separator + 1, _m_directory.GetLength() - separator - 1);
+            WIN32_FIND_DATA findData;
+            HANDLE hFind = ::FindFirstFile(_m_directory + "Data", &findData);
+            if (hFind == INVALID_HANDLE_VALUE)
+                throw false;
+            ::FindClose(hFind);
+            if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+                throw false;
+        } catch (bool) {
+            _fullpath(_m_directory.GetBuffer(MAX_PATH), ".\\", MAX_PATH);
+            _m_directory.ReleaseBuffer();
+            bInstalled = false;
+        }
+        static TResourceManagerSession resourceManager(_m_directory);
+        SText::initialize();
+        if (m_pszAppName != NULL) {
+            free(const_cast<LPTSTR>(m_pszAppName));
+            m_pszAppName = NULL;
+        }
+        m_pszAppName = strdup(kAppTitleStr);
+        AfxGetModuleState()->m_lpszCurrentAppName = m_pszAppName;
+        {
+            CClientDC dc(NULL);
+            if (dc.GetDeviceCaps(BITSPIXEL) < 16) {
+                AfxMessageBox(kDisplayDepthErrorStr);
+                exit(-1);
+            }
+        }
+        CCommandLineInfo cmdInfo;
+        ParseCommandLine(cmdInfo);
+        std::auto_ptr<TSplashWnd> pSplashWnd;
+        if (cmdInfo.m_bShowSplash) {
+            pSplashWnd = std::auto_ptr<TSplashWnd>(new TSplashWnd(kAppTitleStr));
+            if (pSplashWnd.get() == NULL)
+                throw TAllocationFailure();
+        }
+        if (!InitializeCampaignMapTraitsTable())
+            throw TRuntimeError();
+        if (!initializeCampaignMusicTable())
+            throw TRuntimeError();
+        if (!initializeCampaignMovieTraitsTable())
+            throw TRuntimeError();
+        InitializePlayerTraitsTable();
+        InitializeArtifactTraitsTable();
+        InitializeCreatureTypeTraitsTable();
+        InitializeSpellTraitsTable();
+        InitializePrimarySkillTraitsTable();
+        InitializeSSkillTraitsTable();
+        InitializeSkillMasteryTraitsTable();
+        InitializeHeroClassTraitsTable();
+        InitializeHeroTraitsTable();
+        InitializeTownTypeTraitsTable();
+        InitializeGameResourceTypeTraitsTable();
+        AfxEnableControlContainer();
+        Enable3dControlsStatic();
+        if (m_pszRegistryKey != NULL)
+            free(const_cast<LPTSTR>(m_pszRegistryKey));
+        m_pszRegistryKey = _tcsdup("New World Computing");
+        if (m_pszProfileName != NULL)
+            free(const_cast<LPTSTR>(m_pszProfileName));
+        m_pszProfileName = _tcsdup("Heroes of Might and Magic\xae III Campaign Editor");
+        LoadStdProfileSettings(4);
+        AddDocTemplate(new TCampaignDocTemplate);
+        if (bInstalled) {
+            EnableShellOpen();
+            RegisterShellFileTypes(FALSE);
+        }
+        ParseCommandLine(cmdInfo);
+        if (!ProcessShellCommand(cmdInfo))
+            return FALSE;
+        m_pMainWnd->ShowWindow(SW_SHOW);
+        m_pMainWnd->UpdateWindow();
+        m_pMainWnd->DragAcceptFiles();
+        return TRUE;
+    } catch (const exception& e) {
+        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        AfxMessageBox(fatalError + "\n\n" + e.what(), MB_ICONSTOP);
+    } catch (CException* e) {
+        TCHAR message[256];
+        if (!e->GetErrorMessage(message, sizeof(message)))
+            throw;
+        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        AfxMessageBox(fatalError + "\n\n" + message, MB_ICONSTOP);
+    }
+    return FALSE;
+}
+
+CAboutDlg::CAboutDlg()
+    : CDialog(CAboutDlg::IDD)
+{
+}
+
+void CAboutDlg::DoDataExchange(CDataExchange* pDX)
+{
+    CDialog::DoDataExchange(pDX);
+}
+
+BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
+    ON_WM_CREATE()
+END_MESSAGE_MAP()
+
+int CAboutDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
+{
+    if (CDialog::OnCreate(lpCreateStruct) == -1)
+        return -1;
+    SetWindowText(kAboutCaptionStr);
+    return 0;
+}
+
+BOOL CAboutDlg::OnInitDialog()
+{
+    static const char* const buildStr = kReleaseBuildStr;
+    static TProductVersion version;
+    GetDlgItem(IDOK)->SetWindowText(kOKStr);
+    GetDlgItem(IDC_ABOUT_TITLE_STATIC)->SetWindowText(kAppTitleStr);
+    GetDlgItem(IDC_ABOUT_VERSION_STATIC)->SetWindowText(TFormattedString(kVersionFmtStr, (LPCTSTR)version));
+    GetDlgItem(IDC_ABOUT_BUILD_STATIC)->SetWindowText(buildStr);
+    GetDlgItem(IDC_ABOUT_COPYRIGHT_STATIC)->SetWindowText(kCopyrightStr);
+    CDialog::OnInitDialog();
+    return TRUE;
+}
+
+void TCampaignEditorApp::OnAppAbout()
+{
+    CAboutDlg aboutDlg;
+    aboutDlg.DoModal();
+}
+
+// Both catch handlers reload the resource CString address after construction;
+// named resources preserve that access and the three-string cleanup order.
+int TCampaignEditorApp::Run()
+{
+    int exitCode = 0;
+    try {
+        exitCode = CWinApp::Run();
+    } catch (const exception& e) {
+        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        m_pMainWnd->MessageBox(fatalError + "\n\n" + e.what(), NULL, MB_ICONSTOP);
+    } catch (CException* e) {
+        TCHAR message[256];
+        if (!e->GetErrorMessage(message, sizeof(message)))
+            throw;
+        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        m_pMainWnd->MessageBox(fatalError + "\n\n" + message, NULL, MB_ICONSTOP);
+    }
+    return exitCode;
+}
+
+LRESULT TCampaignEditorApp::ProcessWndProcException(CException* e, const MSG* pMsg)
+{
+    throw e;
+}
+
+void TCampaignEditorApp::OnFileNew()
+{
+    if (m_pMainWnd == NULL)
+        ::SetCurrentDirectory(_m_directory + "Maps");
+    CWinApp::OnFileNew();
+}
+
+CDocument* TCampaignEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
+{
+    CDocument* pDocument = CWinApp::OpenDocumentFile(lpszFileName);
+    if (pDocument != NULL && !pDocument->GetPathName().IsEmpty()) {
+        CString directory(pDocument->GetPathName());
+        int separator = directory.ReverseFind('\\');
+        if (separator != -1) {
+            directory.Delete(separator + 1, directory.GetLength() - separator - 1);
+            ::SetCurrentDirectory(directory);
+        }
+    }
+    return pDocument;
+}
