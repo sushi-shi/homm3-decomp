@@ -619,11 +619,13 @@ public:
 // the three byte fields at +0x14..+0x16 and compares the packed coordinate
 // through word loads at +0x17/+0x19. The unsigned/signed split is likewise
 // retail-proven by zero-extending heroId, sign-extending dir, and testing
-// standEnd as a byte before the MoveHero call.
+// standEnd as a byte before the MoveHero call. Dreamcast's m_heroId is a
+// signed char; Complete's is unsigned (OnMoveHero +0xd: `xor ecx,ecx;
+// mov cl,[esi+0x14]`), so id 0xff indexes the pool instead of reading as -1.
 #pragma pack(push, 1)
 class CMCMoveHero : public CMapChange {
 public:
-    signed char m_heroId;
+    unsigned char m_heroId;
     signed char m_dir;
     signed char m_standEnd;
     type_point m_point;
