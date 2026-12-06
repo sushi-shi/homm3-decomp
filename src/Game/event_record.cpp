@@ -721,7 +721,7 @@ MAC_ADDRESS(0x0c092c, 0xc0)
 DC_LOC(614, 8)
 void type_record_erase::undo()
 {
-    gpGame->worldMap.PlaceObject(m_objectId, 0);
+    gpGame->worldMap.PlaceObject(m_objectId, false);
     NewmapCell* cell = gpGame->get_cell(m_location);
     cell->extraInfo = m_extraInfo;
     cell->objectIndex = m_objectIndex;
@@ -849,7 +849,7 @@ MAC_ADDRESS(0x0c0e4c, 0xb8)
 DC_LOC(725, 6)
 inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
                                                     type_point _location,
-                                                    unsigned char _is_boat)
+                                                    bool _is_boat)
     : type_record_hide_hero(_hero, _owner, 0)
 {
     m_previousBoat = (_hero->flags >> 18) & 1;
@@ -1252,7 +1252,7 @@ DC_ADDRESS(0x08e1d0, 0xa0)
 MAC_ADDRESS(0x0c2058, 0xe4)
 DC_LOC(1096, 4)
 void game::record_show_hero(hero* who, char owner, type_point point,
-                            unsigned char reset)
+                            bool reset)
 {
     recorded_events.push_back(new type_record_show_hero(who, owner, point,
                                                      reset));
@@ -1296,7 +1296,7 @@ MAC_ADDRESS(0x0c2314, 0x3bc)  // anchor-global (0x63df7c + GetMapExtraPtr)
 DC_LOC(1136, 44)
 void game::SetVisibility(const int startX, const int startY, const int z,
                          const int whichPlayer,
-                         int range, unsigned char remote_move)
+                         int range, bool remote_move)
 {
     if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
         return;
@@ -1428,7 +1428,7 @@ void game::play_recorded_events()
     town* currTown;
     hero* currHero = gpGame->GetCurrHero();
 
-    gbInReplay = 1;
+    gbInReplay = true;
 
     if (actingPlayer->currTown >= 0)
         currTown = gpGame->GetTown(actingPlayer->currTown);
@@ -1477,7 +1477,7 @@ void game::play_recorded_events()
         }
     }
 
-    gbInReplay = 0;
+    gbInReplay = false;
     bShowIt = 1;
     set_player(savedPlayer);
 

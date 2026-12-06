@@ -225,8 +225,8 @@ class boat;
 // army and before re-rolling the garrison. Defined in cmbtmgr.cpp
 // (0x6985a3 / 0x697744); declared here rather than by including
 // cmbtmgr.h, which hero.obj's include closure does not otherwise need.
-extern unsigned char gbRetreatWin;
-extern unsigned char gbSurrenderWin;
+extern bool gbRetreatWin;
+extern bool gbSurrenderWin;
 
 // 0x485d90, a /Gr free helper claimed in customcampaign.cpp. The returned
 // string's hidden pointer takes ECX and infile takes EDX, as hero::load's
@@ -852,7 +852,7 @@ public:
     // announce; int moves the body (99.84%): Complete passes the byte.
     unsigned char GiveArtifact(const type_artifact& artifact,
                                unsigned char announce,
-                               unsigned char checkEnd);
+                               bool checkEnd);
     // 0x004d92d0 - spends mana and refreshes the local adventure hero
     // locators while that manager is active.
     void UseSpell(int cost);
@@ -1199,7 +1199,7 @@ public:
         // into its CodeView-proven enum domain at this boundary.
         return TSkillMastery(SSLevel[skill]);
     }
-    float GetNecromancyFactor(unsigned char apply_limit) const;
+    float GetNecromancyFactor(bool apply_limit) const;
     int GetHeroSpellBonus(int spell_id, int target_level, int value) const;
 
     // Dreamcast retains this header helper as a
@@ -1264,7 +1264,7 @@ extern type_movement_constants move_constants;
 // E:\gamedcs\hero.cpp:267
 std::bitset<kNumSpells> markArtifactSpells(int artifactId);
 int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
-             unsigned char bQuickView);
+             bool bQuickView);
 
 // Retail hero-screen state. The first datum is an actual type_artifact:
 // its adjacent dword is initialized to -1 by the same static initializer,

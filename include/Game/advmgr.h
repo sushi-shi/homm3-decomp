@@ -186,7 +186,7 @@ extern int gbLowMemory;
 DATA(0x006985c0) extern int giOverviewReturnAction;
 DATA(0x0069873c) extern int giOverviewReturnActionExtra;
 
-DATA(0x00682a38) extern unsigned char gbFollowPlayerMode;
+DATA(0x00682a38) extern bool gbFollowPlayerMode;
 extern int gbBlackoutPlayer;
 extern bool gbGoSolo;
 
@@ -465,10 +465,10 @@ DATA(0x006983f8) extern int bSpecialHideCursor;
 // duration of the erase, and restores on every one of its three exits -
 // the same save/clear/restore bracket it puts around animCtrPaused. 86 of
 // its 87 image-wide references sit inside events.obj's link bracket.
-extern unsigned char ColorCyclingEnabled;
+extern bool ColorCyclingEnabled;
 // CompleteDraw's retail-only gate beside bShowIt (global.h): the entry
 // predicate at 0x40f3f0 proves its role and width; spelling provisional.
-extern unsigned char gbInReplay;
+extern bool gbInReplay;
 
 // Six of these records are filled by ScanForHeroOrBoat. Retail writes the
 // fields at +0/+4/+8/+c with a 0x10 stride; the names and bool type are the
@@ -632,7 +632,7 @@ public:
     TAdventureMapWindow();
     ~TAdventureMapWindow();
     virtual int Open(int zOrder, bool update);
-    virtual void Close(unsigned char update);
+    virtual void Close(bool update);
     virtual void onSleepChange(unsigned char on);
     bool ProcessRightSelect(const message* msg);
     bool ProcessHover(int hx, int hy);
@@ -654,10 +654,10 @@ public:
     // 0x2a74) carries the parameter and names it `image`, and
     // DoAdvCommand's one call site passes the literal 0.
     void SetSleepImage(int image);
-    void animate_bottom_view(unsigned char in_background);
+    void animate_bottom_view(bool in_background);
     void ClearBottomView();
-    void draw_bottom_view(unsigned char update);
-    inline void set_background_animation(unsigned char enable);
+    void draw_bottom_view(bool update);
+    inline void set_background_animation(bool enable);
     void set_bottom_view(class type_bottom_view_window* new_view);
     void UpdateResourceDisplay(bool draw, bool update);
     static void SetAdvWinButtonPalette(int id, int player);
@@ -852,7 +852,7 @@ public:
     void UpdateScreen(int bAllowIntermediateMouse, int bForceDraw);
     BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
     TreasureData* get_treasure_data(NewmapCell* cell) const;
-    void RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSaveBorder);
+    void RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder);
     NewmapCell* DoAdvCommand(type_point& trigger_point);
     // DoAdvCommand's route walker hands the trigger cell straight to this
     // dispatcher.
@@ -866,7 +866,7 @@ public:
     void GeneratorEvent(class hero* who, NewmapCell* eventCell,
                         type_point point);
     void TownEvent(NewmapCell* cell, type_point point,
-                   unsigned char human_player);
+                   bool human_player);
     // DC events.cpp:5851 proves the creature enum. The mine caller uses
     // the army's typed creature view, preserving the retail argument order
     // without an int facade or an enum-conversion helper in its call.
@@ -1014,8 +1014,8 @@ public:
                           town* rightTown, hero* rightHero,
                           armyGroup* rightArmyGroup, int iSeed,
                           int toWhoNetPos, int iWinner,
-                          unsigned char bRetreatWin,
-                          unsigned char bCombatSurrender);
+                          bool bRetreatWin,
+                          bool bCombatSurrender);
     void BVResMsg(const char* cMsg, int iResType, int iResQty);
     void BVMessage(const char* cMsg);
 
@@ -1059,19 +1059,19 @@ private:
                             bool human_player, class BlackBoxData* BlackBox);
     void DoEventBoat(class hero* current_hero, NewmapCell* cell);
     void DoEventBorderGuard(type_point point, NewmapCell* cell,
-                            unsigned char human_player);
+                            bool human_player);
     void doEventBorderGate(type_point point, NewmapCell* cell,
                            unsigned char humanPlayer);
-    void DoEventBorderTent(NewmapCell* cell, unsigned char human_player);
+    void DoEventBorderTent(NewmapCell* cell, bool human_player);
     void DoEventBouy(class hero* current_hero, NewmapCell* cell,
-                     unsigned char human_player);
+                     bool human_player);
     // The campfire (jump-table arm 0x0c). FOUR arguments and `ret 0x10`:
     // the map point rides along for EraseAndFizzle, which erases the object
     // the hero just stepped on.
     void DoEventCampfire(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
     void DoEventCloverField(class hero* current_hero, NewmapCell* cell,
-                            unsigned char human_player);
+                            bool human_player);
     void DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                 bool human_player);
     // 0x4abdc0, located by do_event_dragon_city, which is its only
@@ -1083,7 +1083,7 @@ private:
     // adjust_army after it, in DC roster order.
     int CreatureBankEvent(class hero* who, NewmapCell* cell,
                           char* cText, type_point point,
-                          unsigned char human_player);
+                          bool human_player);
     void DoEventCreatureBank(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
     // The creature dwelling (jump-table arms 0x11 and 0x14 share the one
@@ -1095,7 +1095,7 @@ private:
     void do_event_dragon_city(class hero* current_hero, NewmapCell* cell,
                               type_point point, bool human_player);
     void DoEventFaerieRing(class hero* current_hero, NewmapCell* cell,
-                           unsigned char human_player);
+                           bool human_player);
     void DoEventFlotsam(class hero* current_hero, NewmapCell* cell,
                         type_point point, bool human_player);
     void DoEventFountain(class hero* currentHero, ExtraInfoUnion* cell,
@@ -1113,7 +1113,7 @@ private:
                        bool humanPlayer);
     void DoEventLibrary(class hero* current_hero, NewmapCell* cell,
                         bool human_player);
-    void DoEventLighthouse(NewmapCell* cell, unsigned char human_player);
+    void DoEventLighthouse(NewmapCell* cell, bool human_player);
     // The School of Magic (jump-table arm 0x2f). FOUR arguments and
     // `ret 0x10` - the map point rides along because the AI arm appraises
     // the tile with AI_value_of_event before it will pay.
@@ -1129,7 +1129,7 @@ private:
     void DoEventMercenaryCamp(class hero* current_hero, NewmapCell* cell,
                               bool human_player);
     void DoEventMermaid(class hero* current_hero, NewmapCell* cell,
-                        unsigned char human_player);
+                        bool human_player);
     void DoEventMine(NewmapCell* cell, class hero* current_hero,
                      type_point point, bool human);
     void DoEventMysticalGarden(class hero* currentHero, ExtraInfoUnion* cell,
@@ -1213,7 +1213,7 @@ private:
     void do_event_watering_hole(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
     void do_event_whirlpool(class hero* current_hero, NewmapCell* cell,
-                            unsigned char human_player);
+                            bool human_player);
     void do_event_windmill(class hero* currentHero, ExtraInfoUnion* cell,
                            bool humanPlayer);
     void do_event_witch_hut(class hero* currentHero, ExtraInfoUnion* cell,
@@ -1240,8 +1240,8 @@ public:
                              hero** rightHero,
                              armyGroup** rightArmyGroup, int* iSeed,
                              signed char* iWinner,
-                             unsigned char* bRetreatWin,
-                             unsigned char* bCombatSurrender);
+                             bool* bRetreatWin,
+                             bool* bCombatSurrender);
 
     // DC's fixed viewport center is (6,5);
     // Complete's wider view uses (9,8).
@@ -1377,7 +1377,7 @@ public:
     void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
     int ProcessSearch(int x, int y, int z);
     void UpdBottomView(bool force_update, bool bDrawWindow,
-                       unsigned char bUpdate);
+                       bool bUpdate);
     void ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton);
     void SeedTo(type_point target);
     void CheckDimHero();
@@ -1386,7 +1386,7 @@ public:
     void CheckScreenScroll();
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
-    void LoadRemote(unsigned char makeOrig);
+    void LoadRemote(bool makeOrig);
     void StartLocalPlayerTurn();
     // Dreamcast declares AutoResolveCombat here and never calls it; no native image has a
     // body.
@@ -1465,7 +1465,7 @@ private:
     // hands it the trigger cell, a second copy of the map point and
     // playerData::IsLocalHuman's bool result unwidened.
     void DoEventShipyard(NewmapCell* cell, type_point point,
-                         unsigned char human_player);
+                         bool human_player);
     void DoEventPrison(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
     NewmapCell* end_move_hero(class hero* curr, NewmapCell* returnCell,

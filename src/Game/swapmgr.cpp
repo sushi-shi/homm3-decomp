@@ -726,7 +726,7 @@ void TSwapWindow::UpdateArrows()
             m_leftArrow->show();
             m_rightArrow->hide();
         }
-        m_receiveButton->enable(1);
+        m_receiveButton->enable(true);
     }
     else
     {
@@ -740,7 +740,7 @@ void TSwapWindow::UpdateArrows()
             m_leftArrow->hide();
             m_rightArrow->show();
         }
-        m_receiveButton->enable(0);
+        m_receiveButton->enable(false);
     }
 }
 
@@ -1019,7 +1019,7 @@ void swapManager::Close()
 {
     if (holding_artifact.type != eArtifactNone)
     {
-        m_heroes[0]->GiveArtifact(holding_artifact, 0, 0);
+        m_heroes[0]->GiveArtifact(holding_artifact, 0, false);
         holding_artifact.type = eArtifactNone;
     }
     m_border->dispose();
@@ -1312,7 +1312,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
             g_splitArmyMode = 0;
             if (CanModHero(m_destinationHeroIndex))
                 m_heroes[m_sourceHeroIndex]->heroArmy.SplitArmy(
-                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, 1, 1);
+                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, true, true);
         }
         else
             SwapMons();
@@ -1565,7 +1565,7 @@ int swapManager::Main(message& msg)
 
     if (gbRemoteOn)
     {
-        m_netMsgHandler->CheckHandleNet(0, NULL);
+        m_netMsgHandler->CheckHandleNet(false, NULL);
         if (static_cast<CSwapMgrNetMsgHandler*>(m_netMsgHandler)->m_exitRequested)
         {
             if (IsLeftHero())
@@ -1668,7 +1668,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone
                         && IsLeftHero() && m_givingToAlly)
                     {
-                        HeroView(m_heroes[0]->id, 1, 0, 0);
+                        HeroView(m_heroes[0]->id, 1, 0, false);
                         DrawSwapWin();
                         Reset();
                         SendHeroUpdate();
@@ -1679,7 +1679,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone
                         && IsRightHero() && m_givingToAlly)
                     {
-                        HeroView(m_heroes[1]->id, 1, 0, 0);
+                        HeroView(m_heroes[1]->id, 1, 0, false);
                         DrawSwapWin();
                         Reset();
                         SendHeroUpdate();

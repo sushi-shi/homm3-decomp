@@ -10,7 +10,7 @@ VA(0x005239d0, 0x96)
 DC_ADDRESS(0x10c918, 0x8a)
 MAC_ADDRESS(0x13cd64, 0xe8)
 DC_LOC(30, 13)
-int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlimited, unsigned char bLiteralTarget)
+int army::FindPath(int fpTargetCellIndex, int maxMoves, bool bMoveUnlimited, bool bLiteralTarget)
 {
     if (!combatManager::ValidHex(fpTargetCellIndex))
         return 0;
@@ -35,7 +35,7 @@ bool army::ValidPath(int destIndex, bool bLiteralTest)
 {
     if (!combatManager::ValidHex(destIndex))
         return false;
-    if (!FindPath(destIndex, GetSpeed(), 0, bLiteralTest))
+    if (!FindPath(destIndex, GetSpeed(), false, bLiteralTest))
         return false;
     targetCellIndex = destIndex;
     return true;

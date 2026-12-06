@@ -1905,7 +1905,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
         SetWidgetOn(4);
         SetWidgetOn(0xb);
         SetWidgetOn(0xc);
-        m_resourceSlider->enable(1);
+        m_resourceSlider->enable(true);
     } else {
         SetWidgetDisabled(5);
         SetWidgetDisabled(7);
@@ -2099,7 +2099,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
         SetWidgetOn(MARKET_MAX_ID);
         SetWidgetOn(3);
         SetWidgetOn(13);
-        m_resourceSlider->enable(1);
+        m_resourceSlider->enable(true);
     } else {
         SetWidgetDisabled(MARKET_DEAL_ID);
         SetWidgetOff(4);
@@ -2668,7 +2668,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
         SetWidgetOn(11);
         SetWidgetOn(12);
         SetWidgetOn(10);
-        m_creatureSlider->enable(1);
+        m_creatureSlider->enable(true);
     } else {
         SetWidgetDisabled(MARKET_DEAL_ID);
         SetWidgetDisabled(MARKET_MAX_ID);
@@ -3440,7 +3440,7 @@ int TBuyArtifactWindow::WindowHandler(message& msg)
                         g_tradeRatio * g_tradeUnits;
                     type_artifact artifact(
                         g_marketArtifacts[g_rightSelection]);
-                    g_marketHero->GiveArtifact(artifact, 1, 1);
+                    g_marketHero->GiveArtifact(artifact, 1, true);
                     g_marketArtifacts[g_rightSelection] =
                         eArtifactNone;
                 }

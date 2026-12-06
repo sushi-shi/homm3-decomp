@@ -74,7 +74,7 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
 
 VA(0x004014d0, 0x3C)
 MAC_ADDRESS(0x00028c, 0x20)
-void TAdventureMapWindow::Close(unsigned char update)
+void TAdventureMapWindow::Close(bool update)
 {
     // Mac 0:0x28c has only the base close call, without immersion teardown.
     delete static_cast<TImmMouseEffect*>(m_immersion);
@@ -131,15 +131,15 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         if (!currentHero->HasArtifact(eArtifactAmmoCart)) {
             type_artifact artifact(eArtifactAmmoCart);
-            currentHero->GiveArtifact(artifact, 0, 0);
+            currentHero->GiveArtifact(artifact, 0, false);
         }
         if (!currentHero->HasArtifact(eArtifactBallista)) {
             type_artifact artifact(eArtifactBallista);
-            currentHero->GiveArtifact(artifact, 0, 0);
+            currentHero->GiveArtifact(artifact, 0, false);
         }
         if (!currentHero->HasArtifact(eArtifactFirstAidTent)) {
             type_artifact artifact(eArtifactFirstAidTent);
-            currentHero->GiveArtifact(artifact, 0, 0);
+            currentHero->GiveArtifact(artifact, 0, false);
         }
     } else if (code.compare(neoCode)
                && currentHero) {
@@ -170,10 +170,10 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
-            gpGame->SetVisibility(0, 0, level, giCurPlayer, 200, 0);
+            gpGame->SetVisibility(0, 0, level, giCurPlayer, 200, false);
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
-        gpAdvManager->RedrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(true, false);
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
@@ -181,7 +181,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpGame->ResetAllPlayerVisibility();
         if (currentHero)
             gpAdvManager->Reseed(0, 0);
-        gpAdvManager->RedrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(true, false);
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
@@ -200,7 +200,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         currentHero->mana = 999;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             type_artifact spellbook(eArtifactSpellbook);
-            currentHero->GiveArtifact(spellbook, 1, 1);
+            currentHero->GiveArtifact(spellbook, 1, true);
         }
         for (int spell = 0; spell < kNumSpells; spell++)
             currentHero->AddSpell(spell);
@@ -214,7 +214,7 @@ static void CheckAdvCheatCode(std::string& chatString)
             ResourceManager::RemapGraphics();
         else
             ResourceManager::SaturateGraphics();
-        gpAdvManager->RedrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(true, false);
     }
 
     if (cheatUsed) {
@@ -504,7 +504,7 @@ VA(0x00402b90, 0x24)
 DC_ADDRESS(0x000bf0, 0x2a)
 MAC_ADDRESS(0x0021f4, 0x4c)
 DC_LOC(505, 7)
-void TAdventureMapWindow::animate_bottom_view(unsigned char in_background)
+void TAdventureMapWindow::animate_bottom_view(bool in_background)
 {
     if ((!in_background || animate_in_background) && bottom_view)
         bottom_view->animate();
@@ -514,7 +514,7 @@ VA(0x00402bc0, 0x4E)
 DC_ADDRESS(0x000c1c, 0x40)
 MAC_ADDRESS(0x002240, 0x80)
 DC_LOC(514, 10)
-void TAdventureMapWindow::draw_bottom_view(unsigned char update)
+void TAdventureMapWindow::draw_bottom_view(bool update)
 {
     if (bottom_view) {
         bottom_view->Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1078,7 +1078,7 @@ MAC_ADDRESS(0x003614, 0x2b0)  // ; MAC_ABSTRACTION_FROM(tokens1:283a696f3572,30.
 DC_LOC(1119, 2)  // DC stub
 void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 {
-    unsigned char enabled = 0;
+    bool enabled = false;
     int player = gpGame->GetLocalPlayerGamePos();
 
     if (gpGame->player[player].IsLocalHuman()) {
@@ -1086,7 +1086,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
         for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
             if (hut.QuestActiveforPlayer(player)) {
-                enabled = 1;
+                enabled = true;
                 break;
             }
         }
@@ -1094,7 +1094,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
         for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); i++) {
             TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
             if (guard.questActiveforPlayer(player)) {
-                enabled = 1;
+                enabled = true;
                 break;
             }
         }

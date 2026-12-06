@@ -316,13 +316,13 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
         type_point point = cell;
         long value = AI_value_of_event(current_hero, point);
         if (value <= -500000000)
-            return 0;
+            return false;
         if (value < 0) {
             cell.barrier_value += value;
             cell.monster = cell;
         }
     }
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\search.cpp:393
@@ -584,7 +584,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     unsigned char was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
 
-    limit_reached = 0;
+    limit_reached = false;
     pay_transition_costs = 0;
     can_summon_boat = 0;
     can_cast_teleport = 0;

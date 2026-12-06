@@ -30,7 +30,7 @@ public:
         int dy, int dw, int dh, int dpitch, bool tblit) const;
     void Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst, int dx,
         int dy, bool tblit) const;
-    void mark_puzzle(unsigned char* visible, long dest_x, long dest_y);
+    void mark_puzzle(bool* visible, long dest_x, long dest_y);
     void SetPalette(const unsigned short* pal);
     void SetPalette(TPalette24* pal24);
     void ResetPalette();

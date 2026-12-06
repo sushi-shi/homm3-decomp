@@ -473,7 +473,7 @@ public:
     // type_monster_join_window's sets to 1; SetCommandAndText 0x5d05f0
     // rides it through both troop runs as select_army's third argument
     // and SetArmyCommand's second.
-    unsigned char is_join_dialog;
+    bool is_join_dialog;
     // Dreamcast is_join_dialog is a byte at +0x64; retail places it at +0x6c.
     type_garrison_base_window(hero* inHero, int garrison_owner,
                               armyGroup& garrison_army);
@@ -619,7 +619,7 @@ public:
     virtual ~TTavernWindow();
     void SetRolloverText(int id);
     virtual int Open(int newPriority, bool update);  // slot 1
-    virtual void Close(unsigned char update);            // slot 2
+    virtual void Close(bool update);            // slot 2
     virtual int WindowHandler(message& msg) OVERRIDE;    // slot 9, 0x5d7b30
 };
 
@@ -832,7 +832,7 @@ public:
     void MoveHeroToGarrison();
     void MoveHeroFromGarrison();
     void NewStrips();
-    void ArmyCommand(strip* whichStrip, int i, int shift, unsigned char join_dialog);
+    void ArmyCommand(strip* whichStrip, int i, int shift, bool join_dialog);
     void SwapHeroes();
     void create_popup_bank(heroWindow* parent);
     int objToBuild;  // +0x1b8  ctor -1
@@ -857,7 +857,7 @@ public:
     unsigned char currentDwellingIDOff[7];
     void ResetStrips();
     void SetCommandAndText(message& msg);
-    void SetArmyCommand(int splitEnabled, unsigned char join_dialog);
+    void SetArmyCommand(int splitEnabled, bool join_dialog);
     // Dreamcast's townManager declares DoCommand(int, unsigned char) beside
     // the three-parameter function (dc 0x176634) and emits no body for it.
     // Main's two keyboard sites give no garrison window; the forwarding body
@@ -870,7 +870,7 @@ public:
     {
         DoCommand(inCommand, isGarrison, NULL);
     }
-    void DoCommand(int inCommand, unsigned char isGarrison,
+    void DoCommand(int inCommand, bool isGarrison,
                    type_garrison_base_window* garrisonWindow);
 
     // Inlined in town::View (Complete's +0x38 field).
@@ -934,7 +934,7 @@ public:
 private:
     void DoSkeletonTransformer();
     void DoHall();
-    void select_army(strip* whichStrip, long i, unsigned char join_dialog);
+    void select_army(strip* whichStrip, long i, bool join_dialog);
     void showBuildingInfo(int buildingId, unsigned char rightClick);
 
 public:

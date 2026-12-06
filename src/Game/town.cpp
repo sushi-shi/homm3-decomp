@@ -1011,13 +1011,13 @@ type_building_id town::BuildBuilding(int buildingId,
 
     if (townType == TOWN_TOWER) {
         if (buildingId == EXTRA_0_ID)
-            gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, 0);
+            gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, false);
         if (buildingId == HOLY_GRAIL_ID) {
             gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
-                                  MAP_WIDTH, 0);
+                                  MAP_WIDTH, false);
             if (gpGame->GetNumMapLevels() > 1)
                 gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
-                                      playerOwner, MAP_WIDTH, 0);
+                                      playerOwner, MAP_WIDTH, false);
         }
     }
 

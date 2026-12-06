@@ -173,7 +173,7 @@ DATA(0x006783cc) int MAP_HEIGHT = 72;
 DATA(0x006989f8) unsigned short* mapExtra = NULL;
 DATA(0x006989fc)
 int gbClosingApp = 0;
-DATA(0x006783d0) unsigned char gbForegroundApp = 1;
+DATA(0x006783d0) bool gbForegroundApp = true;
 // Dreamcast's glMilliCounter, gbAllowTextEntryEscape, gbDontTryRedbook,
 // gbDontTryMIDI, gbShowAllMaps and, in the third block, giTCPNumPlayers and
 // giTCPType: no retail code names their addresses. Each is Dreamcast's
@@ -248,7 +248,7 @@ DATA(0x006976f0) __int64 gTownEligibleBuildMask[kNumTownTypes];
 DATA(0x00697738) int giHeroScreenSrcIndex;
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x0069773c) int iCombatControlNetPos[2];
-DATA(0x00697744) unsigned char gbSurrenderWin;
+DATA(0x00697744) bool gbSurrenderWin;
 DATA(0x00697748) int giMonthTypeExtra;
 DATA(0x0069774c) bool gbInCampaign;
 DATA(0x00697750) type_week_type giWeekType;
@@ -287,7 +287,7 @@ DATA(0x006983fc) int giWeekTypeExtra;
 DATA(0x00698400) int gbInNewGameSetup;
 DATA(0x00698404) unsigned char bMusicIsLooping[60];
 DATA(0x00698444) char gLastFilename[351];
-DATA(0x006985a3) unsigned char gbRetreatWin;
+DATA(0x006985a3) bool gbRetreatWin;
 // InitVars clears it between gGameCommand and the view frame.
 DATA(0x006985bc)
 palette* gPalette;

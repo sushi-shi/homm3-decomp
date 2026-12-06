@@ -180,7 +180,7 @@ DATA(0x00691209) bool gbGoSolo;
 // StartLocalPlayerTurn restores this player after GoSolo.
 DATA(0x0069120c) int giSoloPos;
 DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
-DATA(0x00696a04) unsigned char gbInReplay;
+DATA(0x00696a04) bool gbInReplay;
 
 // includes.h:134 supplies the shared limit calls below.
 
@@ -297,9 +297,9 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         CGameTransmitInitMsg* msg =
             static_cast<CGameTransmitInitMsg*>(pNetMsg);
         if (gpGame->ReceiveSaveGame(msg->m_fileSize, msg->m_fullGameCRC,
-                                    msg->m_from, 1, msg->m_isDiff)) {
+                                    msg->m_from, true, msg->m_isDiff)) {
             if (msg->m_thisPlayerDead)
-                HandleRemoteDeadPlayerExit(msg->m_from, 1);
+                HandleRemoteDeadPlayerExit(msg->m_from, true);
             gpAdvManager->LoadRemote(msg->m_makeOrig);
         }
         break;
@@ -356,7 +356,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     }
     case RS_PLAYER_DEAD: {
         CPlayerDeadMsg* msg = static_cast<CPlayerDeadMsg*>(pNetMsg);
-        HandlePlayerDead(msg->m_deadGuy, 1);
+        HandlePlayerDead(msg->m_deadGuy, true);
         break;
     }
     case RS_PLAYER_WON:
@@ -377,7 +377,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         CSetVisibilityMsg* msg = static_cast<CSetVisibilityMsg*>(pNetMsg);
         gpGame->SetVisibility(msg->m_point.x, msg->m_point.y,
                               msg->m_point.z, msg->m_playerPos,
-                              msg->m_range, 0);
+                              msg->m_range, false);
         gpAdvManager->UpdateRadar(true, true, false, false, false);
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
@@ -391,7 +391,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         CResetVisibilityMsg* msg = static_cast<CResetVisibilityMsg*>(pNetMsg);
         gpGame->SetVisibility(msg->m_point.x, msg->m_point.y,
                               msg->m_point.z, msg->m_playerPos,
-                              msg->m_range, 0);
+                              msg->m_range, false);
         gpAdvManager->UpdateRadar(true, true, false, false, false);
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
@@ -750,7 +750,7 @@ int advManager::Open(int newPriority)
     bShowIt = gpCurPlayer->IsLocalHuman();
     gpCurPlayer = &gpGame->player[giCurPlayer];
     ShowProgressBar();
-    gpWindowManager->FadeScreen(1, 4, 1);
+    gpWindowManager->FadeScreen(1, 4, true);
 
     ForceNewHover();
     if (!gpCurPlayer->IsLocalHuman())
@@ -765,7 +765,7 @@ int advManager::Open(int newPriority)
     gpSoundManager->AdjustSoundVolumes();
     gpGame->ResetAllPlayerVisibility();
     SetInitialMapOrigin();
-    RedrawAdvScreen(1, 0);
+    RedrawAdvScreen(true, false);
 
     if (gpGame->IsMultiplayer()) {
         gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(0x6e));
@@ -783,11 +783,11 @@ int advManager::Open(int newPriority)
         sprintf(sText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
         gpWindowManager->isWaitingForFadeIn = 0;
         gpGame->WaitForPlayer(sText, giCurPlayer);
-        RedrawAdvScreen(1, 0);
+        RedrawAdvScreen(true, false);
         OverrideBottomView(BVTYPE_NEW_TURN, -1);
     }
     if (iMPNetProtocol != MP_HOTSEAT)
-        gpWindowManager->FadeScreen(0, 4, 0);
+        gpWindowManager->FadeScreen(0, 4, false);
 
     advWindow->UpdateResourceDisplay(true, true);
     status = STATUS_ACTIVE;
@@ -1149,15 +1149,15 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             if (gbLowMemory)
                 SetEnvironmentOrigin(type_point(-1, -1, 0), 1);
             TrimLoopingSounds(0);
-            HeroView(localPlayer->currHero, 0, 0, 0);
+            HeroView(localPlayer->currHero, 0, 0, false);
             if (gbLowMemory)
                 SetEnvironmentOrigin(get_map_center(), 1);
             if (gbRemoteOn && pDPlay) {
                 CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
                 if (pNetMsgHandler)
-                    pNetMsgHandler->SetInPopup(0);
+                    pNetMsgHandler->SetInPopup(false);
             }
-            RedrawAdvScreen(1, 0);
+            RedrawAdvScreen(true, false);
         }
         break;
     }
@@ -1221,7 +1221,7 @@ int advManager::Main(message& msg)
     }
 
     if (pNetMsgHandler)
-        pNetMsgHandler->CheckHandleNet(0, NULL);
+        pNetMsgHandler->CheckHandleNet(false, NULL);
 
     if ((!gpCurPlayer->IsHuman()
          || (gbGoSolo && giCurPlayer == giSoloPos))
@@ -1776,9 +1776,9 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         } else if (gbLowMemory) {
             SetEnvironmentOrigin(get_map_center(), 1);
         }
-        RedrawAdvScreen(1, 0);
+        RedrawAdvScreen(true, false);
         if (bFadeIn)
-            gpWindowManager->FadeScreen(0, 4, 0);
+            gpWindowManager->FadeScreen(0, 4, false);
         break;
     }
 
@@ -1791,7 +1791,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
             DemobilizeCurrHero(false, true);
             map_origin.z = 1 - map_origin.z;
             advWindow->SetElevationToggleImage(map_origin.z);
-            RedrawAdvScreen(1, 0);
+            RedrawAdvScreen(true, false);
         }
         break;
 
@@ -3991,7 +3991,7 @@ int advManager::ProcessSearch(int x, int y, int z)
                 gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
 
-            curr->GiveArtifact(artifact, 1, 1);
+            curr->GiveArtifact(artifact, 1, true);
             gpGame->ultimateValid = 0;
         }
     } else if (gpCurPlayer->IsHuman()) {
@@ -7034,7 +7034,7 @@ VA(0x00415de0, 0x140)
 DC_ADDRESS(0x018d38, 0x210)
 MAC_ADDRESS(0x0166b0, 0x1b4)
 DC_LOC(8864, 68)
-void advManager::UpdBottomView(bool force_update, bool bDrawWindow, unsigned char bUpdate)
+void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate)
 {
     if (BottomViewOverride == BVTYPE_HOLD)
         return;
@@ -7107,7 +7107,7 @@ DC_LOC(8950, 15)
 bool advManager::UpdBottomViewNewTurn(bool force_update)
 {
     if (!force_update && CurrentBottomView == BVTYPE_NEW_TURN) {
-        advWindow->animate_bottom_view(0);
+        advWindow->animate_bottom_view(false);
         return false;
     }
 
@@ -7508,7 +7508,7 @@ VA(0x00417420, 0x146)
 DC_ADDRESS(0x01a230, 0x180)
 MAC_ADDRESS(0x017b38, 0x18c)
 DC_LOC(9349, 37)
-void advManager::RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSaveBorder)
+void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
 {
     const int playerId = gpGame->GetLocalPlayerGamePos();
     Bitmap816* const bmp = ResourceManager::GetBitmap816("AdvMap.pcx");
@@ -7668,7 +7668,7 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 
     HideRoute(0, 0, 1);
 
-    gpAdvManager->RedrawAdvScreen(update, 0);
+    gpAdvManager->RedrawAdvScreen(update, false);
 
     type_point point = get_map_center();
     SetEnvironmentOrigin(point, 1);
@@ -7752,7 +7752,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
         if (advWindow->SetElevationToggleImage(map_origin.z))
-            gpAdvManager->RedrawAdvScreen(0, 0);
+            gpAdvManager->RedrawAdvScreen(false, false);
     }
 
     int found = player->FindHero(heroId);
@@ -7839,7 +7839,7 @@ bool SaveGame(bool bCampaignWinMode)
     }
 
     if (!bCampaignWinMode)
-        gpAdvManager->RedrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(true, false);
 
     if (strlen(saved_game_filename) != 0) {
         strcat(saved_game_filename, suffix);
@@ -8417,7 +8417,7 @@ void advManager::SeedTo(type_point target)
                                     PATH_UNLIMITED_MOBILITY,
                                     cursorType == BOAT,
                                     const_normal_search,
-                                    currHero->currMobility, 0);
+                                    currHero->currMobility, false);
     } else {
         if (fullySeeded)
             return;
@@ -8425,7 +8425,7 @@ void advManager::SeedTo(type_point target)
                                     PATH_UNLIMITED_MOBILITY,
                                     cursorType == BOAT,
                                     const_normal_search,
-                                    currHero->currMobility, 1);
+                                    currHero->currMobility, true);
     }
 }
 
@@ -8766,7 +8766,7 @@ VA(0x0041a100, 0xD9)
 DC_ADDRESS(0x01d6ec, 0x118)
 MAC_ADDRESS(0x01a854, 0xcc)
 DC_LOC(10987, 32)
-void advManager::LoadRemote(unsigned char makeOrig)
+void advManager::LoadRemote(bool makeOrig)
 {
     g_turnDuration.Clear();
     CHourGlass hourGlass(true);
@@ -9058,7 +9058,7 @@ void advManager::ViewPuzzle()
     ClearMemSample(sample2);
 
     if (!gbInViewWorld) {
-        RedrawAdvScreen(1, 0);
+        RedrawAdvScreen(true, false);
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
         SetEnvironmentOrigin(get_map_center(), 1);
     }
@@ -9264,14 +9264,14 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
     exitId = MESSAGE_WIDGET;
     exitCodeX = widget::WIDGET_END_DIALOG;
     exitCommand = DIALOG_RETURN_CANCEL;
-    m_savedPlayerState = 0;
+    m_savedPlayerState = false;
 
     if (gbRemoteOn) {
         CNetMsgHandler* netMsgHandler = pDPlay->GetNetMsgHandler();
         if (netMsgHandler) {
             if (netMsgHandler->IsInPopup())
-                m_savedPlayerState = 1;
-            netMsgHandler->SetInPopup(1);
+                m_savedPlayerState = true;
+            netMsgHandler->SetInPopup(true);
         }
     }
 }
@@ -9331,7 +9331,7 @@ int CAdvPopup::WindowHandler(message& msg)
         bool msgReceived = false;
         CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler)
-            pNetMsgHandler->CheckHandleNet(1, &msgReceived);
+            pNetMsgHandler->CheckHandleNet(true, &msgReceived);
         if (msgReceived) {
             if (pNetMsgHandler->GetAbortPopupMsg()) {
                 return ExitDialog(msg);

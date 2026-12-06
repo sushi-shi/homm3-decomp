@@ -229,7 +229,7 @@ void TTownGateWindow::DoModal()
 
     UpdateTownLocators();
 
-    GetWidget(DIALOG_RETURN_OK)->enable(0);
+    GetWidget(DIALOG_RETURN_OK)->enable(false);
     heroWindow::DoModal(false);
 }
 
@@ -256,7 +256,7 @@ int TTownGateWindow::WindowHandler(message& msg)
                 g_townGateWindow->selectedTown =
                     g_townGateWindow->topTown + msg.codeY - TOWN_0_ID;
                 if (gpCurPlayer->IsLocalHuman())
-                    GetWidget(DIALOG_RETURN_OK)->enable(1);
+                    GetWidget(DIALOG_RETURN_OK)->enable(true);
                 g_townGateWindow->UpdateTownLocators();
             }
             break;

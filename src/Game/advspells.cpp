@@ -64,7 +64,7 @@ void advManager::CheckCastSpell()
         CastSpell(gpWindowManager->dialogReturn);
     }
 
-    UpdBottomView(1, 1, 1);
+    UpdBottomView(true, true, true);
 }
 
 // The dispatcher, and the ONE place every adventure spell is charged from.
@@ -653,7 +653,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         && !bIsRemoteMove) {
         if (bShowIt) {
             gpWindowManager->SaveFizzleSourceX(8, 8, 0x250, 0x220);
-            gpAdvManager->RedrawAdvScreen(0, 0);
+            gpAdvManager->RedrawAdvScreen(false, false);
             gpWindowManager->FizzleForwardX(8, 8, 0x250, 0x220, -1);
             if (teleportSample.playSample != NULL)
                 WaitEndSample(teleportSample, -1);

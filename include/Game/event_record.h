@@ -268,7 +268,7 @@ public:
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
     type_record_show_hero(hero* _hero, char _owner, type_point _location,
-                          unsigned char _is_boat);
+                          bool _is_boat);
 
     DC_ADDRESS(0x08f118, 0x6c)
     DC_LOC(262, 1)

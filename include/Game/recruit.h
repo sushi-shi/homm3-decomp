@@ -160,7 +160,7 @@ private:
     int CurrentSpriteFrame[4];
 
 public:
-    recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison,
+    recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
         TCreatureType _MonType1, short* _numMon1,
         TCreatureType _MonType2, short* _numMon2,
         TCreatureType _MonType3, short* _numMon3,

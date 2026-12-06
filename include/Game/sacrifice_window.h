@@ -131,11 +131,11 @@ public:
     // 0x563150. Bodies still deferred.
     virtual ~type_sacrifice_window();
 
-    void artifact_click(long slot, unsigned char rightClick);
-    void backpack_click(long slot, unsigned char right_click);
-    void creature_click(long slot, unsigned char right_click,
+    void artifact_click(long slot, bool rightClick);
+    void backpack_click(long slot, bool right_click);
+    void creature_click(long slot, bool right_click,
                         unsigned char left_pane);
-    void offering_click(long slot, unsigned char right_click);
+    void offering_click(long slot, bool right_click);
 
     virtual void handle_widget_hover(widget* current_widget);  // slot 4
     virtual void DoModal(bool fadeIn);                        // slot 6
@@ -156,8 +156,8 @@ private:
     static int empty_backpack(message& msg);
     long get_max_amount(long slot) const;
     void pick_up_artifact(type_artifact artifact, long slot,
-                          unsigned char newArtifact);
-    void put_down_artifact(unsigned char change_experience);
+                          bool newArtifact);
+    void put_down_artifact(bool change_experience);
     void return_artifact(const type_artifact_offering& artifact);
     void set_artifact_mode();
     void set_creature_mode();
@@ -187,8 +187,8 @@ private:
     // can_sacrifice_artifacts at DC +0x6d, and the proven 8-byte CAdvPopup
     // delta lands it exactly here - the same widening that already places
     // current_hero and the rollover pointer below.
-    unsigned char can_sacrifice_artifacts;
-    unsigned char can_sacrifice_creatures;   // +0x76
+    bool can_sacrifice_artifacts;
+    bool can_sacrifice_creatures;   // +0x76
 
     long total_experience;                   // +0x78
     textWidget* experience_widget;           // +0x7c
@@ -295,7 +295,7 @@ public:
     type_skeleton_window(armyGroup* new_army);
 
     virtual ~type_skeleton_window();
-    void creature_click(long side, long slot, unsigned char right_click);
+    void creature_click(long side, long slot, bool right_click);
     virtual void handle_widget_hover(widget* current_widget);  // slot 4
     virtual int WindowHandler(message& msg);                   // slot 9
     virtual int ExitDialog(message& msg);                      // slot 14

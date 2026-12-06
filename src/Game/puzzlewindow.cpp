@@ -370,7 +370,7 @@ VA(0x0052c8b0, 0xFC)
 DC_ADDRESS(0x11577c, 0xbc)
 MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
 DC_LOC(334, 63)
-void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
+void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 {
     int offsetX = (-16 - dest_x) & 31;
     int offsetY = (-16 - dest_y) & 31;
@@ -390,17 +390,17 @@ void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
 
     unsigned char* source = map + Pitch * offsetY + offsetX;
     int row = dest_y / 32;
-    unsigned char* destination = visible + 18 * row;
+    bool* destination = visible + 18 * row;
     destination += row;
     destination += dest_x / 32;
 
     for (int y = 0; y < height; y += 32) {
-        unsigned char* destinationBlock = destination;
+        bool* destinationBlock = destination;
         unsigned char* sourceBlock = source;
 
         for (int x = 0; x < width; x += 32) {
             if (*sourceBlock)
-                *destinationBlock = 0;
+                *destinationBlock = false;
             sourceBlock += 32;
             ++destinationBlock;
         }
@@ -415,7 +415,7 @@ void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
-static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
+static unsigned char mark_AI_puzzle(long player, bool* visible)
 {
     long puzzle = player >= 0 ? gpGame->sSetup.alignment[player] : -1;
     if (puzzle == -1)
@@ -444,7 +444,7 @@ static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
 DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
 DC_LOC(445, 18)
-static void create_AI_puzzle_map(long player, unsigned char* visible,
+static void create_AI_puzzle_map(long player, bool* visible,
                             long puzzleX, long puzzleY,
                             type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
@@ -479,7 +479,7 @@ type_point AI_attempt_puzzle_guess(long player)
     double percentage_removed =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
     if (minimum_percentage[gpGame->sSetup.difficulty] <= percentage_removed) {
-        unsigned char visible[17 * 19];
+        bool visible[17 * 19];
         if (mark_AI_puzzle(player, visible)) {
             type_point origin = gpGame->get_puzzle_origin();
             type_AI_puzzle_tile puzzleMap[19][17];

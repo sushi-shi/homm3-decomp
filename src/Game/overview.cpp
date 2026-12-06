@@ -1073,8 +1073,8 @@ void game::Overview()
     msg.id = MESSAGE_WIDGET;
 
     gpAdvManager->TrimLoopingSounds(4);
-    gpAdvManager->DemobilizeCurrHero(0, 1);
-    gpWindowManager->FadeScreen(1, 4, 1);
+    gpAdvManager->DemobilizeCurrHero(false, true);
+    gpWindowManager->FadeScreen(1, 4, true);
 
     int titleSlot;
     MEMSET(textWidgetTitle, 0, sizeof(textWidgetTitle), titleSlot);
@@ -1133,8 +1133,8 @@ void game::Overview()
 
     SetWinText(overWin, 9);
 
-    overviewBank = new TResourceDisplay(overWin, 1);
-    overviewBank->Update(1, 0);
+    overviewBank = new TResourceDisplay(overWin, true);
+    overviewBank->Update(true, false);
 
     signed char res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
@@ -1163,12 +1163,12 @@ void game::Overview()
     msg.codeY = 27;
     msg.extra = reinterpret_cast<int>(gText);
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-            ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), 1));
+            ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true));
     overWin->BroadcastMessage(msg);
 
-    SetupNewOverviewType(giOverviewType, 0);
-    overWin->DoModal(1);
-    gpWindowManager->FadeScreen(1, 4, 1);
+    SetupNewOverviewType(giOverviewType, false);
+    overWin->DoModal(true);
+    gpWindowManager->FadeScreen(1, 4, true);
 
     for (row = 0; row < 4; row++) {
         for (item = 0; item < 70; item++) {
@@ -1419,7 +1419,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
-                HeroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
+                HeroView(g_overviewHeroIds[selectedIndex], 1, 1, false);
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
@@ -1599,7 +1599,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     giOverviewReturnActionExtra,
                     PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
                                   ->GetOccupiedTown()),
-                    1, 0);
+                    1, false);
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
@@ -1615,7 +1615,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     giOverviewReturnActionExtra,
                     PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
                                   ->GetOccupiedTown()),
-                    1, 0);
+                    1, false);
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
@@ -1729,7 +1729,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 } else {
                     recruitUnit* recruit = new recruitUnit(
                         &currTown->get_army(),
-                        1, currTown->summoningType,
+                        true, currTown->summoningType,
                         &currTown->summoningPopulation,
                         eCreatureNone, NULL, eCreatureNone, NULL,
                         eCreatureNone, NULL);

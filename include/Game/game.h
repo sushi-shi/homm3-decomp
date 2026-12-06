@@ -407,7 +407,7 @@ public:
     // the dword at +0x18 with nothing between; a named pad adds a word+byte
     // pair retail lacks.
     int Size;
-    unsigned char HasTwoLayers;
+    bool HasTwoLayers;
     // +0x1d..+0x1f: alignment hole (0x5904f0 goes +0x1c byte -> +0x20 vector).
     // Native Mac clears the hero IDs through the element walk at 0x68f40;
     // the enum preserves that boundary instead of MSL's integer POD path.
@@ -1275,7 +1275,7 @@ public:
     void PerMonth();
     void SetVisibility(const int startX, const int startY, const int z,
                        const int whichPlayer, int range,
-                       unsigned char remote_move);  // 0x49cdd0
+                       bool remote_move);  // 0x49cdd0
     // event_record.cpp:1189 in the DC roster (dc 0x8e54c), the negative
     // twin of SetVisibility above and the same five parameters in the same
     // order. DoEventCoverOfDarkness is its caller.
@@ -1294,7 +1294,7 @@ public:
     // DC game.cpp:10587 names the received-save body. Retail's transmit-init
     // handlers independently prove the five arguments and 0x4cbd40 entry.
     int ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
-                        unsigned char inGame, unsigned char isDiff);
+                        bool inGame, bool isDiff);
     void DoNewTurn();
     void ShowHeroesLogo();
     void SetMapSize(int width, int height);  // 0x4ccef0
@@ -1389,7 +1389,7 @@ private:
 public:
     void clear_event_records();
     void record_show_hero(hero* who, char owner, type_point point,
-                          unsigned char reset);  // 0x49cb20
+                          bool reset);  // 0x49cb20
     void ProcessRandomObjects();  // 0x4c9dd0
     // The random-object pass and the monster roll it drives. Both bodies
     // are claimed in game.cpp.
@@ -1787,12 +1787,12 @@ extern int ArtifactGoldResource[kNumPlayers];
 extern int g_playerTurn;
 // remote.obj owns the definition. NextPlayer consumes this recovery latch
 // while retrying a failed turn-state transfer.
-extern unsigned char gbPlayerDrop;
+extern bool gbPlayerDrop;
 extern int gHeroGoldCost;
 extern int iWhichPlayerFoundGrail;
 // One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp
 // set it and game::SetupOrigData clears it.
-extern unsigned char bDefeatedAllPlayers;
+extern bool bDefeatedAllPlayers;
 // Eight ints indexed by PLAYER, and readHeroData (0x5021c0) CONSUMES an
 // entry: `movsx eax,[owner] / mov ecx,[4*eax + 0x69fb24]`, and when that is
 // not -1 it becomes the hero id and the slot is stored -1 again. A reserved

@@ -429,12 +429,12 @@ int recruitUnit::Open(int newPriority)
     g_recruitWindow->m_quantitySlider->SetResolution(maxAvail + 1);
     updateNeeded = 0;
     errorExit = 0;
-    g_recruitWindow->m_acceptButton->enable(0);
+    g_recruitWindow->m_acceptButton->enable(false);
 
     GetMonsterCost(monsterType, resCost);
     if (*numAvail == 0 || gpCurPlayer->resources[GOLD] < resCost[GOLD]) {
-        g_recruitWindow->m_acceptButton->enable(0);
-        g_recruitWindow->m_maximumButton->enable(0);
+        g_recruitWindow->m_acceptButton->enable(false);
+        g_recruitWindow->m_maximumButton->enable(false);
     }
 
     hmnuRecruitSave = hmnuCurrent;
@@ -447,8 +447,8 @@ int recruitUnit::Open(int newPriority)
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
 
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()) {
-        g_recruitWindow->m_acceptButton->enable(0);
-        g_recruitWindow->m_maximumButton->enable(0);
+        g_recruitWindow->m_acceptButton->enable(false);
+        g_recruitWindow->m_maximumButton->enable(false);
     }
     return 0;
 }
@@ -593,9 +593,9 @@ void recruitUnit::Update(bool new_monster, long slot)
     numberToBuy = min(numberToBuy, maxAvail);
 
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()) {
-        g_recruitWindow->m_acceptButton->enable(0);
-        g_recruitWindow->m_maximumButton->enable(0);
-        g_recruitWindow->m_quantitySlider->enable(0);
+        g_recruitWindow->m_acceptButton->enable(false);
+        g_recruitWindow->m_maximumButton->enable(false);
+        g_recruitWindow->m_quantitySlider->enable(false);
     } else {
         g_recruitWindow->m_acceptButton->enable(numberToBuy != 0 && maxAvail > 0 && !view_only);
         g_recruitWindow->m_maximumButton->enable(maxAvail > 0 && !view_only);
@@ -759,10 +759,10 @@ int recruitUnit::Main(message& msg)
     }
 
     if (gbRemoteOn) {
-        bool msgReceived = 0;
+        bool msgReceived = false;
         CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
         if (handler) {
-            handler->CheckHandleNet(1, &msgReceived);
+            handler->CheckHandleNet(true, &msgReceived);
             if (msgReceived) {
                 if (handler->GetAbortPopupMsg())
                     return ExitRecruitUnit(msg);
@@ -930,11 +930,11 @@ int recruitUnit::Main(message& msg)
 
                     for (int i = 0; i < numberToBuy; i++) {
                         if (monsterType == eCreatureBallista) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactBallista), 1, 1);
+                            thisHero->GiveArtifact(type_artifact(eArtifactBallista), 1, true);
                         } else if (monsterType == eCreatureFirstAidTent) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
+                            thisHero->GiveArtifact(type_artifact(eArtifactFirstAidTent), 1, true);
                         } else if (monsterType == eCreatureAmmoCart) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
+                            thisHero->GiveArtifact(type_artifact(eArtifactAmmoCart), 1, true);
                         }
                     }
                 } else if (currArmyGroup->CanJoin(monsterType)) {
@@ -1038,7 +1038,7 @@ VA(0x00551350, 0x101)
 DC_ADDRESS(0x11ad04, 0xae)
 MAC_ADDRESS(0x1507b8, 0xc4)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
 DC_LOC(1120, 27)
-recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison,
+recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     TCreatureType _MonType1, short* _numMon1,
     TCreatureType _MonType2, short* _numMon2,
     TCreatureType _MonType3, short* _numMon3,

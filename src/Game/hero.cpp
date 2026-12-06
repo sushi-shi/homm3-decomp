@@ -484,16 +484,16 @@ const char* hero::GetSpecificAbilityTextShort()
 DC_ADDRESS(0x0ca7e8, 0x19c)
 MAC_ADDRESS(0x0f1db4, 0x294)
 DC_LOC(267, 53)
-static unsigned char initialize_move_constants()
+static bool initialize_move_constants()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00679cdc, movementSpreadsheetName, "movement.txt"));
     if (!resource)
-        return 0;
+        return false;
 
     if (resource->GetNumberOfRows() < 23) {
         resource->dispose();
-        return 0;
+        return false;
     }
 
     int i;
@@ -516,25 +516,25 @@ static unsigned char initialize_move_constants()
     move_constants.m_lighthouseBonus = atoi(resource->GetRow(i)[5]);
 
     resource->dispose();
-    return 1;
+    return true;
 }
 
-// DC's public is bool, but Complete forwards initialize_move_constants'
-// unsigned char result unchanged.
+// DC's public is bool (_N); the source-private initialize_move_constants
+// returns bool too, so the forwarded result needs no normalization.
 VA(0x004d7240, 0x223)
 DC_ADDRESS(0x0ca984, 0x11c)
 MAC_ADDRESS(0x0f2048, 0x1cc)
 DC_LOC(329, 39)
-unsigned char initialize_ballistics_table()
+bool initialize_ballistics_table()
 {
     TSpreadsheetResource* resource = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00679cec, ballisticsSpreadsheetName, "ballist.txt"));
     if (!resource)
-        return 0;
+        return false;
 
     if (resource->GetNumberOfRows() < 6) {
         ResourceManager::Dispose(resource);
-        return 0;
+        return false;
     }
 
     int i;
@@ -737,7 +737,7 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 {
     playerData* player = &gpGame->player[iPlayer];
     gpGame->record_show_hero(this, static_cast<signed char>(iPlayer),
-                             point, 0);
+                             point, false);
 
     player->heroes[player->numHeroes] = id;
     ++player->numHeroes;
@@ -1259,7 +1259,7 @@ DC_LOC(1303, 3)
 bool hero::belongs_to_human() const
 {
     if (playerOwner < 0)
-        return 0;
+        return false;
     return gpGame->IsHuman(playerOwner) != 0;
 }
 
@@ -1431,8 +1431,8 @@ MAC_ADDRESS(0x0f4fec, 0x1c)
 DC_LOC(1515, 6)
 void hero::AddSpell(int whichSpell)
 {
-    in_spellbook[whichSpell] = 1;
-    available_spells[whichSpell] = 1;
+    in_spellbook[whichSpell] = true;
+    available_spells[whichSpell] = true;
 }
 
 // DC mark_spells is the ordinary global school helper called by the Tome
@@ -1512,7 +1512,7 @@ void hero::update_spell_list()
         long extra = current.spell;
         if (artifactId != eArtifactNone) {
             if (artifactId == eArtifactSpellScroll) {
-                available_spells[extra] = 1;
+                available_spells[extra] = true;
             } else {
                 if (akArtifactTraits[artifactId].m_givesSpells) {
                     std::bitset<kNumSpells> granted = markArtifactSpells(artifactId);
@@ -1947,7 +1947,7 @@ void hero::ApplyBattleLossTemps()
 TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
                                           TSecondarySkill first,
                                           TSecondarySkill second,
-                                          unsigned char complex_choice);
+                                          bool complex_choice);
 
 // get_skill_award is defined further down (0x4dad00): retail emits this
 // caller FIRST, so the helper needs a declaration here. Being only
@@ -3654,7 +3654,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         divideStatus = 0;
                         g_currentHero->heroArmy.SplitArmy(
                             giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
-                            0, 0);
+                            false, false);
                     } else if (g_currentHero->heroArmy.armies[slot]
                                == g_currentHero->heroArmy
                                       .armies[giHeroScreenSrcIndex]) {
@@ -4245,7 +4245,7 @@ DC_LOC(4191, 15)
 THeroScreenWindow::~THeroScreenWindow()
 {
     if (holding_artifact.type != eArtifactNone) {
-        g_currentHero->GiveArtifact(holding_artifact, 0, 0);
+        g_currentHero->GiveArtifact(holding_artifact, 0, false);
         holding_artifact.type = eArtifactNone;
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
@@ -4327,7 +4327,7 @@ VA(0x004e1800, 0x24F)
 DC_ADDRESS(0x0d2e80, 0x230)
 MAC_ADDRESS(0x102330, 0x27c)
 DC_LOC(4273, 72)
-int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuickView)
+int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
 {
     gbNoDismiss = bNoDismiss;
     iOrigHeroViewID = iHeroID;
@@ -4569,19 +4569,19 @@ void THeroScreenWindow::SetupHeroView()
     BroadcastMessage(msg);
 
     if (!gpCurPlayer->IsLocalHuman()) {
-        GetWidget(ARMY_SLOT_0_ID)->enable(0);
-        GetWidget(ARMY_SLOT_1_ID)->enable(0);
-        GetWidget(ARMY_SLOT_2_ID)->enable(0);
-        GetWidget(ARMY_SLOT_3_ID)->enable(0);
-        GetWidget(ARMY_SLOT_4_ID)->enable(0);
-        GetWidget(ARMY_SLOT_5_ID)->enable(0);
-        GetWidget(ARMY_SLOT_6_ID)->enable(0);
-        GetWidget(SPLIT_ID)->enable(0);
-        GetWidget(DISMISS_ID)->enable(0);
-        GetWidget(FORMATION_LOOSE_ID)->enable(0);
-        GetWidget(FORMATION_TIGHT_ID)->enable(0);
-        GetWidget(TACTICS_ID)->enable(0);
-        GetWidget(EXIT_ID)->enable(1);
+        GetWidget(ARMY_SLOT_0_ID)->enable(false);
+        GetWidget(ARMY_SLOT_1_ID)->enable(false);
+        GetWidget(ARMY_SLOT_2_ID)->enable(false);
+        GetWidget(ARMY_SLOT_3_ID)->enable(false);
+        GetWidget(ARMY_SLOT_4_ID)->enable(false);
+        GetWidget(ARMY_SLOT_5_ID)->enable(false);
+        GetWidget(ARMY_SLOT_6_ID)->enable(false);
+        GetWidget(SPLIT_ID)->enable(false);
+        GetWidget(DISMISS_ID)->enable(false);
+        GetWidget(FORMATION_LOOSE_ID)->enable(false);
+        GetWidget(FORMATION_TIGHT_ID)->enable(false);
+        GetWidget(TACTICS_ID)->enable(false);
+        GetWidget(EXIT_ID)->enable(true);
     }
 }
 
@@ -5192,7 +5192,7 @@ MAC_ADDRESS(0x103da8, 0x2f0)
 DC_LOC(5044, 13)
 unsigned char hero::GiveArtifact(const type_artifact& artifact,
                                  unsigned char announce,
-                                 unsigned char checkEnd)
+                                 bool checkEnd)
 {
     unsigned char placed;
     if (equip_artifact(artifact, -1)) {
@@ -5250,7 +5250,7 @@ int hero::GiveRandomArtifact()
     if (artifact.type == eArtifactNone)
         GiveResource(GOLD, 1000);
     else
-        GiveArtifact(artifact, 1, 1);
+        GiveArtifact(artifact, 1, true);
     return artifact.type;
 }
 
@@ -5447,7 +5447,7 @@ VA(0x004e3cd0, 0x268)
 DC_ADDRESS(0x0d4390, 0x112)
 MAC_ADDRESS(0x104988, 0x280)
 DC_LOC(5332, 46)
-float hero::GetNecromancyFactor(unsigned char apply_limit) const
+float hero::GetNecromancyFactor(bool apply_limit) const
 {
     DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
@@ -6126,18 +6126,18 @@ DC_LOC(6219, 14)
 bool hero::can_summon_boat() const
 {
     if (!SpellIsAvailable(eSpellSummonBoat))
-        return 0;
+        return false;
 
     TSkillMastery baseMastery = get_spell_level(
         eSpellSummonBoat, MAGIC_TERRAIN_INVALID);
 
     int cost = GetManaCost(eSpellSummonBoat);
     if (mana < cost)
-        return 0;
+        return false;
     if (find_summonable_boat())
-        return 1;
+        return true;
     if (baseMastery < eMasteryAdvanced)
-        return 0;
+        return false;
     return gpGame->get_new_boat_id() != -1;
 }
 
@@ -6160,9 +6160,9 @@ DC_LOC(6251, 10)
 bool hero::is_in_patrol_radius(type_point point) const
 {
     if (patrolRadius < 0 || patrolX == kPatrolNone)
-        return 1;
+        return true;
     if (point.z != mapZ)
-        return 0;
+        return false;
     long distance = abs(point.x - patrolX) + abs(point.y - patrolY);
     return distance <= patrolRadius;
 }

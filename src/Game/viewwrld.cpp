@@ -1514,7 +1514,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     gbInViewWorld = 0;
     UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
     gpWindowManager->colorCyclingOn = 0;
-    RedrawAdvScreen(1, 0);
+    RedrawAdvScreen(true, false);
     giCycleType = 0;
     gpWindowManager->colorCyclingOn = 1;
 }
@@ -1798,10 +1798,10 @@ int TViewWorldWindow::WindowHandler(message& msg)
                 update_view_world(msg);
                 return MESSAGE_DISPATCH_CONSUME;
             case PUZZLE_ID:
-                gpWindowManager->FadeScreen(1, 4, 0);
+                gpWindowManager->FadeScreen(1, 4, false);
                 gpAdvManager->ViewPuzzle();
-                gpWindowManager->FadeScreen(1, 4, 0);
-                gpAdvManager->RedrawAdvScreen(0, 0);
+                gpWindowManager->FadeScreen(1, 4, false);
+                gpAdvManager->RedrawAdvScreen(false, false);
                 DrawWindow(false,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 center = type_point(origin.x + iVWCenterOffsetW,

@@ -3319,7 +3319,7 @@ void game::SetupOrigData()
 {
     int i;
 
-    bDefeatedAllPlayers = 0;
+    bDefeatedAllPlayers = false;
     iWhichPlayerFoundGrail = -1;
     difficultyRating = 1;
     giMonthType = 0;
@@ -3757,7 +3757,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
         if (sCampaign.iCurMap == GAME_SCENARIO_2) {
             type_artifact alliance(eArtifactAngelicAlliance);
-            campaignHero->GiveArtifact(alliance, 0, 0);
+            campaignHero->GiveArtifact(alliance, 0, false);
         }
     }
 
@@ -3806,7 +3806,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 if (bonusHero != NULL) {
                     type_artifact artifact(
                         GetRandomArtifactId(ArtifactClassTreasure));
-                    bonusHero->GiveArtifact(artifact, 1, 1);
+                    bonusHero->GiveArtifact(artifact, 1, true);
                 }
                 break;
             }
@@ -6591,7 +6591,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
             ::CheckEndGame(0);
 
         SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
-                      townPool[townId].mapZ, newPlayerOwner, 5, 0);
+                      townPool[townId].mapZ, newPlayerOwner, 5, false);
 
         if (thisTown->townType == TOWN_TOWER) {
             if (thisTown->HasBuilding(EXTRA_0_ID, false))
@@ -6600,10 +6600,10 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
                                       20, false);
             if (thisTown->HasBuilding(HOLY_GRAIL_ID, false)) {
                 gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
-                                      newPlayerOwner, MAP_WIDTH, 0);
+                                      newPlayerOwner, MAP_WIDTH, false);
                 if (gpGame->GetNumMapLevels() > 1)
                     gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
-                                          newPlayerOwner, MAP_WIDTH, 0);
+                                          newPlayerOwner, MAP_WIDTH, false);
             }
         }
     }
@@ -6631,7 +6631,7 @@ void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_typ
     currentMine.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
         SetVisibility(location.x, location.y, location.z,
-                      newPlayerOwner, 3, 0);
+                      newPlayerOwner, 3, false);
 
     if (action_type && sMapHeader.m_victoryCondition.CheckForFlaggedMineWin())
         CheckEndGame(0);
@@ -6651,7 +6651,7 @@ void game::ClaimGenerator(int generatorId, int newPlayerOwner)
         type_point location(current_generator.mapX, current_generator.mapY,
                             current_generator.mapZ);
         SetVisibility(location.x, location.y, location.z,
-                      newPlayerOwner, 3, 0);
+                      newPlayerOwner, 3, false);
     }
 
     if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin()) {
@@ -6673,7 +6673,7 @@ void game::ClaimGarrison(int garrisonId, int newPlayerOwner)
     current_garrison.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
         SetVisibility(location.x, location.y, location.z,
-                      newPlayerOwner, 3, 0);
+                      newPlayerOwner, 3, false);
 }
 
 // DC game.cpp:7462 calls cell(int, int, int); line 7499 constructs and sends
@@ -6709,7 +6709,7 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
 
         if (newPlayerOwner >= 0) {
             SetVisibility(location.x, location.y, location.z,
-                          newPlayerOwner, 3, 0);
+                          newPlayerOwner, 3, false);
             player[newPlayerOwner].shipyards.push_back(location);
         }
 
@@ -6816,7 +6816,7 @@ void StartAITheme()
 
     sprintf(tempName, DATA_COMPGEN(0x00677eac, aiThemeFormat, "AITheme%d"),
             Random(1, 3) - 1);
-    gpSoundManager->StartMP3(tempName, 0, 1);
+    gpSoundManager->StartMP3(tempName, 0, true);
 }
 
 VA(0x004c6f80, 0x4F)
@@ -6989,17 +6989,17 @@ void game::NextPlayer()
             toWho = giCurPlayer;
             if (gbPlayerDrop) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
-                gbPlayerDrop = 0;
+                gbPlayerDrop = false;
             }
             if (gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos())) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
-                gbPlayerDrop = 0;
+                gbPlayerDrop = false;
                 makeOrig = true;
             }
             int save = gpGame->TransmitSaveGame(toWho, 0, true, makeOrig);
             if (!save && gbPlayerDrop) {
                 giCurPlayer = giCurPlayerSave;
-                gbPlayerDrop = 0;
+                gbPlayerDrop = false;
                 gpCurPlayer = &gpGame->player[giCurPlayer];
                 giCurPlayerBit = 1 << giCurPlayer;
                 NextPlayer();
@@ -7115,7 +7115,7 @@ void game::ResetAllPlayerVisibility()
     for (i = 0; i < kNumHeroes; ++i) {
         if (heroPool[i].playerOwner != -1) {
             SetVisibility(heroPool[i].mapX, heroPool[i].mapY, heroPool[i].mapZ,
-                          heroPool[i].playerOwner, heroPool[i].GetVisibility(), 0);
+                          heroPool[i].playerOwner, heroPool[i].GetVisibility(), false);
         }
     }
 
@@ -7128,15 +7128,15 @@ void game::ResetAllPlayerVisibility()
 
         if (townPool[i].playerOwner != -1) {
             SetVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
-                          townPool[i].playerOwner, range, 0);
+                          townPool[i].playerOwner, range, false);
             if (day == 1 && week == 1 && month == 1
                 && townPool[i].townType == TOWN_TOWER
                 && townPool[i].HasBuilding(HOLY_GRAIL_ID, false)) {
                 SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
-                              townPool[i].playerOwner, MAP_WIDTH, 0);
+                              townPool[i].playerOwner, MAP_WIDTH, false);
                 if (GetNumMapLevels() > 1) {
                     SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
-                                  townPool[i].playerOwner, MAP_WIDTH, 0);
+                                  townPool[i].playerOwner, MAP_WIDTH, false);
                 }
             }
         }
@@ -7145,7 +7145,7 @@ void game::ResetAllPlayerVisibility()
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner != -1) {
             SetVisibility(minePool[i].mapX, minePool[i].mapY, minePool[i].mapZ,
-                          minePool[i].playerOwner, 3, 0);
+                          minePool[i].playerOwner, 3, false);
         }
     }
 
@@ -7153,7 +7153,7 @@ void game::ResetAllPlayerVisibility()
         if (generatorPool[i].get_owner() != -1) {
             SetVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
                           generatorPool[i].mapZ, generatorPool[i].get_owner(),
-                          3, 0);
+                          3, false);
         }
     }
 
@@ -7161,7 +7161,7 @@ void game::ResetAllPlayerVisibility()
         if (garrisonPool[i].playerOwner != -1) {
             SetVisibility(garrisonPool[i].mapX, garrisonPool[i].mapY,
                           garrisonPool[i].mapZ, garrisonPool[i].playerOwner,
-                          3, 0);
+                          3, false);
         }
     }
 
@@ -7173,7 +7173,7 @@ void game::ResetAllPlayerVisibility()
                     static_cast<void*>(&tempCell->extraInfo));
                 if (tempCell->is_trigger && tempCell->type == SHIPYARD
                     && shipyardInfo->owner != -1) {
-                    SetVisibility(x, y, z, shipyardInfo->owner, 3, 0);
+                    SetVisibility(x, y, z, shipyardInfo->owner, 3, false);
                 }
             }
         }
@@ -7946,10 +7946,10 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
     if (Random(1, 100) <= 88 && traits->m_2ndStack != eCreatureNone) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
-            heroPool[iHero].GiveArtifact(artifact, 0, 0);
+            heroPool[iHero].GiveArtifact(artifact, 0, false);
         } else if (traits->m_2ndStack == eCreatureFirstAidTent) {
             type_artifact artifact(eArtifactFirstAidTent);
-            heroPool[iHero].GiveArtifact(artifact, 0, 0);
+            heroPool[iHero].GiveArtifact(artifact, 0, false);
         } else {
             currentArmy->armies[i] = traits->m_2ndStack;
             currentArmy->numTroops[i] = Random(traits->m_2ndStackLow,
@@ -7987,7 +7987,7 @@ void game::InsertObject(int x, int y, int z, int objType, int objectIndex, int e
     }
 
     worldMap.Objects.push_back(Obj);
-    worldMap.PlaceObject(worldMap.Objects.size() - 1, 1);
+    worldMap.PlaceObject(worldMap.Objects.size() - 1, true);
 }
 
 // Defined here, behind NewMap: retail .data holds these four right after
@@ -8115,7 +8115,7 @@ void game::ConvertObject(NewmapCell* tempCell)
                         newCell->type = type;
                 }
             }
-            gpGame->worldMap.CalculateCellExtra(*newCell, 0);
+            gpGame->worldMap.CalculateCellExtra(*newCell, false);
         }
     }
 }
@@ -8643,7 +8643,7 @@ void game::ProcessOnMapHeroes()
                 ++player[currHero->playerOwner].numHeroes;
                 currHero->obscure_cell();
                 SetVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
-                              currHero->playerOwner, currHero->GetVisibility(), 1);
+                              currHero->playerOwner, currHero->GetVisibility(), true);
             }
         } else {
             currHero = GetHero(heroExtra->id);
@@ -8823,7 +8823,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     unsigned char done = 0;
     unsigned long numMsgs = 0;
     int curBlock = 0;
-    gbPlayerDrop = 0;
+    gbPlayerDrop = false;
     if (totalBlocks % fileSize)
         ++totalBlocks;
 
@@ -8831,7 +8831,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     CGameTransferDlg dlg(1);
     CGameTransferSmack* pSmack;
     if (inGame) {
-        smack.Setup(622, 403, 1, 1);
+        smack.Setup(622, 403, true, true);
         smack.SaveScreen();
         pSmack = &smack;
     } else {
@@ -8916,7 +8916,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         pDPlay->DestroyPlayer(player[iToWho].dpid);
                         HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].ClearNetInfo();
-                        gbPlayerDrop = 1;
+                        gbPlayerDrop = true;
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
@@ -8933,7 +8933,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                                                        NET_BROADCAST_DPID, false, true);
                             }
                         }
-                        gbPlayerDrop = 1;
+                        gbPlayerDrop = true;
                         delete[] data;
                         return 0;
                     }
@@ -8985,7 +8985,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             case RS_PLAYER_DROPPED:
                 if (GetGamePosFromDPID(pConfirmMsg->m_dpidFrom) == iToWho) {
                     HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
-                    gbPlayerDrop = 1;
+                    gbPlayerDrop = true;
                     delete[] data;
                     return 0;
                 }
@@ -9029,7 +9029,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     if (inGame)
         pSmack->RestoreScreen();
     else
-        dlg.Close(1);
+        dlg.Close(true);
     delete[] data;
     return 1;
 }
@@ -9039,7 +9039,7 @@ DC_ADDRESS(0x0b85c4, 0xe44)
 MAC_ADDRESS(0x0e31b0, 0xc0c)  // retail body +  source shape
 DC_LOC(10587, 437)
 int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
-                          unsigned char inGame, unsigned char isDiff)
+                          bool inGame, bool isDiff)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
     gpAdvManager->TrimLoopingSounds(4);
@@ -9081,7 +9081,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     unsigned long fromDPID = gpGame->player[iFromWho].dpid;
 
     if (inGame) {
-        smack.Setup(622, 403, 0, 1);
+        smack.Setup(622, 403, false, true);
         smack.SaveScreen();
         pSmack = &smack;
     } else {
@@ -9279,7 +9279,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     pSmack->Stop();
     if (!inGame)
-        dlg.Close(1);
+        dlg.Close(true);
 
     if (isDiff) {
         File file;
@@ -9410,7 +9410,7 @@ void game::DoNewTurn()
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     gpAdvManager->SetInitialMapOrigin();
-    gpAdvManager->RedrawAdvScreen(0, 0);
+    gpAdvManager->RedrawAdvScreen(false, false);
     gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
@@ -9492,10 +9492,10 @@ void game::DoNewTurn()
     // Mac uses channel 2 here; Windows retail passes 3.
     launch_sample(sample, 30000, 3);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-    gpAdvManager->advWindow->set_background_animation(1);
+    gpAdvManager->advWindow->set_background_animation(true);
     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
-    gpAdvManager->advWindow->set_background_animation(0);
+    gpAdvManager->advWindow->set_background_animation(false);
 }
 
 VA(0x004ccdd0, 0x56)
@@ -10244,7 +10244,7 @@ void game::ResetGame(int difficulty, int campaignMap,
 
     sSetup.bThisFileInitialized = 0;
     gbGameOver = 0;
-    townCheat = 0;
+    townCheat = false;
     SetupOrigData();
     InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
     g_turnDuration.Clear();

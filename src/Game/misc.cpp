@@ -908,7 +908,7 @@ DC_LOC(838, 3)
 TPickANumber::TPickANumber(int low, int high)
     : Low(low),
       NumbersLeft(high - low + 1),
-      Available(high - low + 1, 1)
+      Available(high - low + 1, true)
 {
 }
 

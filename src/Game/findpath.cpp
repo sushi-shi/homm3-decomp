@@ -46,7 +46,7 @@ searchArray::searchArray()
     can_cast_teleport = 0;
     water_walk_level = eMasteryInvalid;
     flight_level = eMasteryInvalid;
-    limit_reached = 0;
+    limit_reached = false;
 }
 
 // Dreamcast findpath.cpp:66 calls Close; inlined.
@@ -321,7 +321,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     }
 
     if (cost > limit && limit > 0 && !cheaper) {
-        limit_reached = 1;
+        limit_reached = true;
         return;
     }
 

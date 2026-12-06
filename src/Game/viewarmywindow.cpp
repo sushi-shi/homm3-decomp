@@ -148,7 +148,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
                                  - this_army->residualDamage);
     create_speed_widget(traits.speed, this_army->GetSpeed());
 
-    create_morale_widget(this_army->GetMorale(0));
+    create_morale_widget(this_army->GetMorale(false));
 
     int side = this_army->get_owning_side();
     hero* thisHero = this_army->get_owner();
@@ -189,7 +189,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
-    create_luck_widget(this_army->GetLuck(0));
+    create_luck_widget(this_army->GetLuck(false));
     luck_help += group->get_luck_description(
         ArmyType, luck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
@@ -307,7 +307,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
         ArmyType, morale, thisHero, thisTown,
         NULL, NULL, -1, groupAlignments);
 
-    create_luck_widget(group->GetArmyLuck(iarmy, thisHero, thisTown, -1, 1));
+    create_luck_widget(group->GetArmyLuck(iarmy, thisHero, thisTown, -1, true));
     luck_help = group->get_luck_description(
         ArmyType, luck, thisHero, thisTown,
         NULL, NULL, -1);
@@ -358,7 +358,7 @@ DC_ADDRESS(0x19148c, 0x1d2)
 MAC_ADDRESS(0x200290, 0x2a4)
 DC_LOC(274, 40)
 TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
-                                 unsigned char show_ok)
+                                 bool show_ok)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(TCreatureType(army_type)),
@@ -479,10 +479,10 @@ void TViewArmyWindow::DoModal()
     if (!gpCurPlayer->IsLocalHuman()) {
         widget* action = GetWidget(UPGRADE_ID);
         if (action)
-            action->enable(0);
+            action->enable(false);
         action = GetWidget(DISMISS_ID);
         if (action)
-            action->enable(0);
+            action->enable(false);
     }
     heroWindow::DoModal(false);
 }

@@ -212,7 +212,7 @@ MAC_ADDRESS(0x109310, 0x48)
 DC_LOC(186, 4)
 void THillFortWindow::DoModal()
 {
-    Recalculate(0);
+    Recalculate(false);
     gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
 }
 
@@ -239,7 +239,7 @@ VA(0x004e7eb0, 0x64D)
 DC_ADDRESS(0x0d6bf8, 0x52a)
 MAC_ADDRESS(0x109408, 0x734)  // source/call order + DoModal/handler call sites
 DC_LOC(203, 246)
-void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
+void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 {
     message msg;
     msg.id = 0;
@@ -440,7 +440,7 @@ VA(0x004e8500, 0x18F)
 DC_ADDRESS(0x0d7124, 0x134)
 MAC_ADDRESS(0x109b3c, 0x260)
 DC_LOC(458, 32)
-void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
+void THillFortWindow::UpgradeSlot(int which, bool show_message)
 {
     switch (slot[which].m_state) {
     case UPGRADE_STATE_NONE:
@@ -490,7 +490,7 @@ void THillFortWindow::UpgradeAll()
         break;
     case UPGRADE_STATE_AFFORDABLE:
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
-            UpgradeSlot(i, 0);
+            UpgradeSlot(i, false);
         break;
     }
 }
@@ -581,7 +581,7 @@ static int HillFortWindowHandler(message& msg)
                 case THillFortWindow::UPGRADE_BUTTON_6_ID:
                 case THillFortWindow::UPGRADE_BUTTON_7_ID:
                     g_hillFortWindow->UpgradeSlot(
-                        msg.codeY - THillFortWindow::UPGRADE_BUTTON_1_ID, 1);
+                        msg.codeY - THillFortWindow::UPGRADE_BUTTON_1_ID, true);
                     refreshWindow = true;
                     break;
 
@@ -685,7 +685,7 @@ static void UpdateHillFort(unsigned char bFirstUpdate)
         msg.extra = gpGame->GetLocalPlayerGamePos();
         g_hillFortWindow->BroadcastMessage(msg);
     } else {
-        g_hillFortWindow->Recalculate(1);
+        g_hillFortWindow->Recalculate(true);
         g_hillFortWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                      heroWindow::MAX_WIDGET_ID);
     }

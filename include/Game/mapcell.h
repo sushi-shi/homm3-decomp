@@ -642,7 +642,7 @@ public:
     void SetWagon(TArtifact artifact);
     void empty_tomb();
     TArtifact get_tomb_artifact() const;
-    unsigned char tomb_is_full() const;
+    bool tomb_is_full() const;
     void set_tomb(TArtifact artifact);
     short get_wheel_gold() const;
     void set_wheel_gold(short amount);
@@ -1137,13 +1137,13 @@ private:
     NewmapCell* zCell(int x, int y, int z);
 
 public:
-    int Load(TAbstractFile* infile, int size, unsigned char twoLayers,
+    int Load(TAbstractFile* infile, int size, bool twoLayers,
              int saveVersion);
     int Save(TAbstractFile* outfile, int size, unsigned char twoLayers);
     // `ret 0x10`: FOUR arguments, one more than Save's three. The fourth is
     // the map version, and Read forwards it verbatim to readMapObjects and
     // readTimedEventList and reads it nowhere else.
-    int Read(TAbstractFile* infile, int size, unsigned char twoLayers,
+    int Read(TAbstractFile* infile, int size, bool twoLayers,
              int mapVersion);
 
 private:
@@ -1173,7 +1173,7 @@ public:
     int loadObject(TAbstractFile* infile, CObject* tempObject);
 
 private:
-    void Init(int size, unsigned char two_layers);
+    void Init(int size, bool two_layers);
     void Close();  // mapcell.cpp:537, dc 0xec724.
     // `ret 0xc`: the layer index is the third argument, and the return is
     // the cell count (size * size), not a status.
@@ -1257,14 +1257,14 @@ public:
                          int mapVersion);
     // 0x505a10. advManager::EraseObj re-derives every touched cell's extra
     // info through it once the object's entry has been spliced out.
-    void CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtraInfo);
+    void CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo);
     int readSignData(TAbstractFile* infile, CObject* signObject);
     int readMineData(TAbstractFile* infile, CObject* mineObject);
     int readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
     int loadTreasureList(TAbstractFile* infile);
 
 private:
-    void calc_cell_extra(NewmapCell& thisCell, unsigned char setExtraInfo);
+    void calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo);
 
 public:
     // Role-based names. DoCombat (0x4ad470) broadcasts the defeated hero
@@ -1294,7 +1294,7 @@ public:
     void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objectCell);
     void GenerateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
     int placeObjects();
-    int PlaceObject(int ObjectIndex, unsigned char setExtraInfo);
+    int PlaceObject(int ObjectIndex, bool setExtraInfo);
 };
 
 // Canonical inline definitions in Dreamcast MapCell.h source-line order.
@@ -1718,7 +1718,7 @@ inline TArtifact ExtraInfoUnion::get_tomb_artifact() const
 
 DC_ADDRESS(0x09c9b0, 0x6)
 DC_LOC(1203, 2)
-inline unsigned char ExtraInfoUnion::tomb_is_full() const { return tomb_info.full; }
+inline bool ExtraInfoUnion::tomb_is_full() const { return tomb_info.full; }
 
 // DC 1209..1211 writes artifact, fullness, visit bits; Complete widens the
 // artifact to ten bits.

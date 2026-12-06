@@ -32,7 +32,7 @@ public:
         DISMISS_ID = 0x7803
     };
 
-    TViewArmyWindow(int army_type, int x0, int y0, unsigned char show_ok);
+    TViewArmyWindow(int army_type, int x0, int y0, bool show_ok);
     TViewArmyWindow(const army* this_army, int x0, int y0,
                     bool show_ok);
     // Complete adds the tenth groupAlignments argument (ret 0x28) and

@@ -569,7 +569,7 @@ VA(0x004fd4f0, 0x160)
 DC_ADDRESS(0x0ec80c, 0xe6)
 MAC_ADDRESS(0x11f28c, 0xc8)
 DC_LOC(550, 61)
-void NewfullMap::Init(int size, unsigned char two_layers)
+void NewfullMap::Init(int size, bool two_layers)
 {
     Size = size;
     HasTwoLevels = two_layers;
@@ -591,7 +591,7 @@ VA(0x004fd690, 0x2B3)
 DC_ADDRESS(0x0ec8f4, 0x2a0)
 MAC_ADDRESS(0x11f3dc, 0x1f0)
 DC_LOC(614, 62)
-int NewfullMap::Read(TAbstractFile* infile, int size, unsigned char twoLayers,
+int NewfullMap::Read(TAbstractFile* infile, int size, bool twoLayers,
                      int mapVersion)
 {
     Init(size, twoLayers);
@@ -728,7 +728,7 @@ VA(0x004fdbc0, 0x371)
 DC_ADDRESS(0x0ecb94, 0x264)
 MAC_ADDRESS(0x11f948, 0x274)  // order-map: calls loadTimedEventList 0xfc500, loadTownEventList 0xfc870, Init 0xfd4f0, loadMapLayer 0xfe920 x2, loadBlackBoxList/loadMonsterList/loadMapObjects
 DC_LOC(679, 78)
-int NewfullMap::Load(TAbstractFile* infile, int size, unsigned char twoLayers,
+int NewfullMap::Load(TAbstractFile* infile, int size, bool twoLayers,
                      int saveVersion)
 {
     int count;
@@ -4276,7 +4276,7 @@ VA(0x00505610, 0x3F8)
 DC_ADDRESS(0x0f3a24, 0x8ca)
 MAC_ADDRESS(0x127f6c, 0x48c)
 DC_LOC(4167, 138)
-void NewfullMap::calc_cell_extra(NewmapCell& thisCell, unsigned char setExtraInfo)
+void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool setExtraInfo)
 {
     if (setExtraInfo) {
         short storedIndex = thisCell.object_type_index;
@@ -4381,7 +4381,7 @@ VA(0x00505a10, 0x108)
 DC_ADDRESS(0x0f42f0, 0xf6)
 MAC_ADDRESS(0x128408, 0x104)
 DC_LOC(4310, 33)
-void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, unsigned char setExtraInfo)
+void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool setExtraInfo)
 {
     hero* thisHero = NULL;
     boat* thisBoat = NULL;
@@ -4427,7 +4427,7 @@ VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)
 DC_LOC(4346, 55)
-int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
+int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 {
     CObject* Obj = &Objects[ObjectIndex];
     CObjectType* objectType = &ObjectTypes[Obj->TypeID];
@@ -4753,7 +4753,7 @@ DC_LOC(4404, 14)
 int NewfullMap::placeObjects()
 {
     for (int x = 0; x < Objects.size(); ++x)
-        PlaceObject(x, 1);
+        PlaceObject(x, true);
     return 0;
 }
 

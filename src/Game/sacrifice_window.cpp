@@ -196,6 +196,10 @@ bool type_army_slot_widget::handle_click(
 MAC_COMPGEN_ADDRESS(0x15d4e4, 0x60, IMPLICIT_DTOR, type_army_slot_widget)
 
 // Inlined at both calls in create_creature_icons.
+// Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
+// and creature_click's left_pane; the chain stays unsigned char here because
+// bool lets VC6 inline vector::push_back in create_creature_icons (97.15%)
+// where retail calls it (config/reviews/bool-literals.tsv).
 DC_ADDRESS(0x1240ec, 0x80)
 MAC_ADDRESS(0x1555f8, 0x7c)
 DC_LOC(263, 4)
@@ -815,7 +819,7 @@ void type_sacrifice_window::set_artifact_mode()
     sacrificing_artifacts = 1;
     empty_backpack_button->enable(
         current_hero->get_number_in_backpack(true) > 0);
-    sacrifice_button->enable(0);
+    sacrifice_button->enable(false);
     sacrifice_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_ARTIFACTS].Rollover,
         NULL, true);
@@ -955,9 +959,9 @@ void type_sacrifice_window::set_creature_mode()
     current_creature.m_group = -1;
     update_creature_offering(current_creature);
     sacrificing_artifacts = 0;
-    max_creatures_button->enable(0);
-    creature_slider->enable(0);
-    sacrifice_button->enable(0);
+    max_creatures_button->enable(false);
+    creature_slider->enable(false);
+    sacrifice_button->enable(false);
     sacrifice_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES].Rollover,
         NULL, true);
@@ -974,7 +978,7 @@ DC_ADDRESS(0x1261e4, 0x70)
 MAC_ADDRESS(0x159bb0, 0xc4)
 DC_LOC(1036, 12)
 void type_sacrifice_window::pick_up_artifact(
-    type_artifact artifact, long slot, unsigned char newArtifact)
+    type_artifact artifact, long slot, bool newArtifact)
 {
     holding_artifact.set(artifact, TArtifactSlot(slot), current_hero);
     if (newArtifact) {
@@ -996,7 +1000,7 @@ DC_ADDRESS(0x126254, 0x90)
 MAC_ADDRESS(0x159c74, 0xa4)
 DC_LOC(1053, 12)
 void type_sacrifice_window::put_down_artifact(
-    unsigned char change_experience)
+    bool change_experience)
 {
     if (change_experience) {
         total_experience -= holding_artifact.value;
@@ -1015,7 +1019,7 @@ DC_ADDRESS(0x1262e4, 0x13a)
 MAC_ADDRESS(0x159d18, 0x1d4)
 DC_LOC(1071, 50)
 void type_sacrifice_window::artifact_click(
-    long slot, unsigned char rightClick)
+    long slot, bool rightClick)
 {
     type_artifact old_artifact = current_hero->get_artifact(TArtifactSlot(slot));
 
@@ -1045,7 +1049,7 @@ void type_sacrifice_window::artifact_click(
 
         current_hero->remove_artifact(slot);
         update_slot(slot);
-        pick_up_artifact(old_artifact, slot, 1);
+        pick_up_artifact(old_artifact, slot, true);
         return;
     }
 
@@ -1059,9 +1063,9 @@ void type_sacrifice_window::artifact_click(
         current_hero->remove_artifact(slot);
     current_hero->equip_artifact(holding_artifact, slot);
     update_slot(slot);
-    put_down_artifact(1);
+    put_down_artifact(true);
     if (old_artifact.type != eArtifactNone)
-        pick_up_artifact(old_artifact, slot, 1);
+        pick_up_artifact(old_artifact, slot, true);
 }
 
 // Inlined in set_artifact_mode and both halves of backpack_click; Dreamcast
@@ -1075,7 +1079,7 @@ void type_sacrifice_window::update_backpack()
         update_artifact_widget(backpack_widgets[i],
                                current_hero->get_backpack(i));
 
-    unsigned char scrollBackpack =
+    bool scrollBackpack =
         current_hero->get_last_backpack_index() + 1
         > backpack_widgets.size();
     left_backpack_button->enable(scrollBackpack);
@@ -1089,7 +1093,7 @@ DC_ADDRESS(0x1264dc, 0xdc)
 MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
 DC_LOC(1150, 32)
 void type_sacrifice_window::backpack_click(
-    long slot, unsigned char right_click)
+    long slot, bool right_click)
 {
     type_artifact old_artifact = current_hero->get_backpack(slot);
 
@@ -1101,7 +1105,7 @@ void type_sacrifice_window::backpack_click(
             } else {
                 current_hero->remove_backpack_artifact(slot);
                 update_backpack();
-                pick_up_artifact(old_artifact, SACRIFICE_BACKPACK_SOURCE_SLOT, 1);
+                pick_up_artifact(old_artifact, SACRIFICE_BACKPACK_SOURCE_SLOT, true);
             }
         }
     } else if (!right_click) {
@@ -1114,7 +1118,7 @@ void type_sacrifice_window::backpack_click(
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             update_backpack();
-            put_down_artifact(1);
+            put_down_artifact(true);
         }
     }
 }
@@ -1139,7 +1143,7 @@ DC_ADDRESS(0x126640, 0xdc)
 MAC_ADDRESS(0x15a120, 0x118)
 DC_LOC(1200, 31)
 void type_sacrifice_window::offering_click(
-    long slot, unsigned char right_click)
+    long slot, bool right_click)
 {
     type_artifact_offering old_artifact = artifact_offerings[slot];
 
@@ -1152,15 +1156,15 @@ void type_sacrifice_window::offering_click(
                 artifact_offerings[slot].type = eArtifactNone;
                 update_artifact_offering(slot);
                 pick_up_artifact(
-                    old_artifact, old_artifact.source, 0);
+                    old_artifact, old_artifact.source, false);
             }
         }
     } else if (!right_click) {
         artifact_offerings[slot] = holding_artifact;
         update_artifact_offering(slot);
-        put_down_artifact(0);
+        put_down_artifact(false);
         if (old_artifact.type != eArtifactNone)
-            pick_up_artifact(old_artifact, old_artifact.source, 0);
+            pick_up_artifact(old_artifact, old_artifact.source, false);
     }
 }
 
@@ -1358,7 +1362,7 @@ int type_sacrifice_window::sacrifice(message& msg)
                 window->update_artifact_offering(i);
             }
             if (window->holding_artifact.type != eArtifactNone)
-                window->put_down_artifact(0);
+                window->put_down_artifact(false);
         } else {
             armyGroup* army = &window->current_hero->heroArmy;
             long group;
@@ -1381,8 +1385,8 @@ int type_sacrifice_window::sacrifice(message& msg)
                 army->get_creature_total() > 1);
             window->creature_slider->SetResolution(1);
             window->creature_slider->SetState(0);
-            window->creature_slider->enable(0);
-            window->max_creatures_button->enable(0);
+            window->creature_slider->enable(false);
+            window->max_creatures_button->enable(false);
         }
 
         window->DrawWindow(
@@ -1630,7 +1634,7 @@ DC_ADDRESS(0x1270f0, 0x29e)
 MAC_ADDRESS(0x15b2a4, 0x374)
 DC_LOC(1721, 69)
 void type_sacrifice_window::creature_click(
-    long slot, unsigned char right_click, unsigned char left_pane)
+    long slot, bool right_click, unsigned char left_pane)
 {
     if (right_click || slot == current_creature.m_group || slot < 0) {
         if (slot < 0)
@@ -1912,7 +1916,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     sacrifice_button->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].Rollover,
         NULL, true);
-    sacrifice_button->enable(0);
+    sacrifice_button->enable(false);
     Widgets.push_back(sacrifice_button);
 
     type_func_button* exitButton = new type_func_button(
@@ -2041,7 +2045,7 @@ DC_ADDRESS(0x127e50, 0x1f6)
 MAC_ADDRESS(0x15c954, 0x294)
 DC_LOC(2216, 51)
 void type_skeleton_window::creature_click(
-    long side, long slot, unsigned char right_click)
+    long side, long slot, bool right_click)
 {
     TCreatureType type = armies[side]->armies[slot];
 

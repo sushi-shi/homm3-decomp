@@ -220,7 +220,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
             rightBorder->set_visible(true);
             g_levelUpWindow->Selected = SKILLICON_2_ID;
             widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
-            accept->enable(1);
+            accept->enable(true);
             g_levelUpWindow->DrawWindow(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             return MESSAGE_DISPATCH_CONSUME;
@@ -238,7 +238,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
             }
             g_levelUpWindow->Selected = SKILLICON_1_ID;
             widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
-            accept->enable(1);
+            accept->enable(true);
             g_levelUpWindow->DrawWindow(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             return MESSAGE_DISPATCH_CONSUME;
@@ -289,7 +289,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 g_levelUpWindow->Selected = SKILLICON_1_ID;
                 widget* accept =
                     g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
-                accept->enable(1);
+                accept->enable(true);
                 g_levelUpWindow->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -306,7 +306,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 g_levelUpWindow->Selected = SKILLICON_2_ID;
                 widget* accept =
                     g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
-                accept->enable(1);
+                accept->enable(true);
                 g_levelUpWindow->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
