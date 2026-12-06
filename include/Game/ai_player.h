@@ -271,7 +271,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 // cheaply - a "wait for backup" class of objects. No DC symbol reaches
 // it; the name is role-derived.
 DATA(0x00693718)
-extern unsigned char g_oneUseEvents[];
+extern unsigned char g_oneUseFlags[];
 
 // Dreamcast publishes this object-value table by name. Retail's
 // AI_value_of_observatory indexes the same dword array with the trigger

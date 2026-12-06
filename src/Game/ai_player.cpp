@@ -212,7 +212,7 @@ int net_value_of_location(hero* current_hero,
                        long* strategic_map,
                        struct pathCell* path_cell,
                        searchArray* search_array);
-const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments();
+const std::bitset<kNumTownTypes>& getAllianceAlignmentSet();
 int CanBuy(const town* currTown, int buildingId);
 double get_trade_ratio(EGameResource source, EGameResource dest,
                      double efficiency);
@@ -226,8 +226,9 @@ public:
 static type_AI_initializer g_aiInitializer;
 
 // Retail startup0x428070 clears 232 one-byte flags and 232 long values.
+// Name fits retail's .bss order; no native spelling.
 DATA(0x00693718)
-unsigned char g_oneUseEvents[ADVENTURE_OBJECT_TRAIT_COUNT];
+unsigned char g_oneUseFlags[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x006925ac)
 long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
 
@@ -1999,7 +2000,7 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
 {
     int normalizedAlignment = alignment;
     if (m_hasAngelicAlliance) {
-        const std::bitset<kNumTownTypes>& alliedAlignments = getAngelicAllianceAlignments();
+        const std::bitset<kNumTownTypes>& alliedAlignments = getAllianceAlignmentSet();
         if (alliedAlignments.test(alignment)) {
             int firstAlignment = 0;
             while (!alliedAlignments.test(firstAlignment))
@@ -3438,7 +3439,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         if (point == current_hero->get_location())
             continue;
 
-        if (g_oneUseEvents[mapCell->type]
+        if (g_oneUseFlags[mapCell->type]
             && point.move_cost > friendlyDistances[
                 point.z * level_size + point.y * MAP_WIDTH
                 + point.x])
@@ -5105,7 +5106,7 @@ MAC_ADDRESS(0x038238, 0x26c)
 long type_angelic_alliance_artifact::get_value(
     const hero* owner, bool equipped, bool exact) const
 {
-    std::bitset<kNumTownTypes> alliedAlignments = getAngelicAllianceAlignments();
+    std::bitset<kNumTownTypes> alliedAlignments = getAllianceAlignmentSet();
     playerData* player = &gpGame->player[owner->playerOwner];
     long total = 0;
     int heroIndex = 0;
@@ -5858,9 +5859,9 @@ type_AI_initializer::type_AI_initializer()
         105, 1, 106, 1, 107, 50, 108, 10, 109, 10, 110, 1,
         111, 50, 112, 10, 113, 50, 0, 0
     };
-    memset(g_oneUseEvents, 0, sizeof(g_oneUseEvents));
+    memset(g_oneUseFlags, 0, sizeof(g_oneUseFlags));
     for (int event = 0; const_one_use_events[event]; ++event)
-        g_oneUseEvents[event] = 1;
+        g_oneUseFlags[event] = 1;
     memset(AI_event_visibility_values, 0, sizeof(AI_event_visibility_values));
     for (int i = 0; const_visibility_values[i]; ++i) {
         int event = const_visibility_values[i++];

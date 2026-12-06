@@ -461,9 +461,9 @@ g_lastDebugState	proven	?gbLastDebugState@@3HA
 g_sandAnim	proven	?iSandAnim@@3HA
 g_curHourGlassPhase	proven	?iCurHourGlassPhase@@3HA
 g_aiPlayers	proven	?AI_player@@3PAVtype_AI_player@@A
-g_oneUseEvents	no-compatible-dc-ref		Complete 0x693718 (unsigned char[232]) is referenced by 0x42edd0 find_all_destinations, 0x4336c0 AI_get_value_of_artifact. AI indexes by the adventure object's type to flag events that can only be used once. No matching named data reference in AI_shut_down (DC 0x37c70).
+g_oneUseFlags	no-compatible-dc-ref		Complete 0x693718 (unsigned char[232]) is referenced by 0x42edd0 find_all_destinations, 0x4336c0 AI_get_value_of_artifact. AI indexes by the adventure object's type to flag events that can only be used once. No matching named data reference in AI_shut_down (DC 0x37c70).
 g_walkingYMod	proven	?giWalkingYMod@@3HA
-g_splitWindow	no-compatible-dc-ref		Windows 0x693878 (0x4496c6, 0x449eee). SplitArmy publishes the newly allocated troop-split dialog. SplitSliderCallback reads it to update the transfer. Dreamcast 0x1d9134 has no data name (0x4e1c4, 0x4db8e).
+g_armySplitWindow	no-compatible-dc-ref		Windows 0x693878 (0x4496c6, 0x449eee). SplitArmy publishes the newly allocated troop-split dialog. SplitSliderCallback reads it to update the transfer. Dreamcast 0x1d9134 has no data name (0x4e1c4, 0x4db8e).
 g_artifactSlotMasks	no-compatible-dc-ref		Complete 0x693898 (const TArtifactSlotMask[15]) is referenced by 0x44cd50 InitializeArtifactTraitsTable, 0x4daf90 THeroScreenWindow::update_slot. Stores equipment-slot masks selected when assigning allowable artifact slots. No matching named data reference in swapManager::UpdateSlot (DC 0x15cd2c).
 g_combinationArtifactTable	no-native-counterpart		Complete 0x6938d8 (const TCombinationArtifact[12]) is referenced by 0x44c960. Lookup used by the combination-artifact code for the expansion equipment set. No paired DC reader identifies this object.
 g_artifactTraitsStorage	no-compatible-dc-ref		Complete 0x6939f8 (TArtifactTraits[144]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The native akArtifactTraits is a four-byte reference cell. The mutable trait records occupy the separate Complete backing array. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).

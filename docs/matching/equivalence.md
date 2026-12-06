@@ -353,7 +353,7 @@ call, reference or compare. Read these first among the unproven.
 | army | `bool army::do_attack(army *, int)` | 0x41610 | 99.96 | 99.96 | proven | - | register renaming,stack-slot bijection |
 | army | `void army::do_post_attack(army *, int, int, int)` | 0x40bc0 | 100.00 | 99.98 | no verdict | - | no comparison body |
 | armygrp | `int armyGroup::GetMorale(hero const *, town const *, hero const *, armyGroup const *, bool, unsigned char, bool) const` | 0x4ae60 | 100.00 | 99.98 | no verdict | - | no comparison body |
-| armygrp | `std::bitset&lt;9&gt; const & getAngelicAllianceAlignments(void)` | 0x4a460 | 100.00 | 99.78 | no verdict | - | no comparison body |
+| armygrp | `std::bitset&lt;9&gt; const & getAllianceAlignmentSet(void)` | 0x4a460 | 100.00 | 99.78 | no verdict | - | no comparison body |
 | armygrp | `std::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt;&gt; armyGroup::get_morale_description(TCreatureType, int, hero const *, town const *, hero const *, armyGroup const *, int, unsigned char) const` | 0x4b960 | 100.00 | 99.99 | no verdict | - | no comparison body |
 | artifact | `bool InitializeArtifactTraitsTable(void)` | 0x4cd50 | 90.20 | 90.20 | not proven | ours 0x2e / retail 0x34 | [effect] no retail counterpart for st(4, (esp0() + -0x20000028), ret(eax, call(sym:?GetSpreadsheet@ResourceManager@@YIPAVTSpreadsheetResourc... |
 | artifact | `__h3cg$artifact$bitset_set$Bitset19` | 0x4d380 | 100.00 | 0.00 | no verdict | - | no comparison body |

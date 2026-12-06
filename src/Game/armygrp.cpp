@@ -42,8 +42,9 @@ DATA(0x0068290c) const char* CreatureBackgroundNames[10] = {
     "CrBkgFor.pcx", "CrBkgEle.pcx"
 };
 
+// Name fits retail's .bss order; no native spelling.
 DATA(0x00693878)
-static TSplitWindow* g_splitWindow;
+static TSplitWindow* g_armySplitWindow;
 
 VA(0x004496a0, 0x16)
 DC_ADDRESS(0x04dae4, 0x22)
@@ -89,11 +90,11 @@ MAC_ADDRESS(0x0565dc, 0x50)
 DC_LOC(82, 5)
 void SplitSliderCallback(int state, heroWindow* parent_window)
 {
-    g_splitWindow->m_destinationTroops =
-        g_splitWindow->m_minimumTransfer + state;
-    g_splitWindow->m_sourceTroops =
-        g_splitWindow->m_totalTroops - g_splitWindow->m_destinationTroops;
-    g_splitWindow->UpdateSplitArmy(true);
+    g_armySplitWindow->m_destinationTroops =
+        g_armySplitWindow->m_minimumTransfer + state;
+    g_armySplitWindow->m_sourceTroops =
+        g_armySplitWindow->m_totalTroops - g_armySplitWindow->m_destinationTroops;
+    g_armySplitWindow->UpdateSplitArmy(true);
 }
 
 VA(0x00449790, 0x65B)
@@ -190,68 +191,68 @@ MAC_ADDRESS(0x057204, 0x318)
 DC_LOC(143, 63)
 void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
-    g_splitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
-    if (!g_splitWindow)
+    g_armySplitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
+    if (!g_armySplitWindow)
         MemError();
 
-    g_splitWindow->m_sourceTroops = numTroops[srcIndex];
-    g_splitWindow->m_destinationTroops = ag->numTroops[destIndex];
-    g_splitWindow->m_totalTroops =
-        g_splitWindow->m_sourceTroops + g_splitWindow->m_destinationTroops;
+    g_armySplitWindow->m_sourceTroops = numTroops[srcIndex];
+    g_armySplitWindow->m_destinationTroops = ag->numTroops[destIndex];
+    g_armySplitWindow->m_totalTroops =
+        g_armySplitWindow->m_sourceTroops + g_armySplitWindow->m_destinationTroops;
 
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->GetLocalPlayerGamePos();
-    g_splitWindow->BroadcastMessage(msg);
+    g_armySplitWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = 6;
     if ((inSrcRestricted && GetNumArmies() == 1)
         || (inDestRestricted && ag->GetNumArmies() == 1)) {
-        g_splitWindow->m_sourceMustKeep = 1;
-        msg.extra = g_splitWindow->m_totalTroops;
+        g_armySplitWindow->m_sourceMustKeep = 1;
+        msg.extra = g_armySplitWindow->m_totalTroops;
     } else {
-        g_splitWindow->m_sourceMustKeep = 0;
-        msg.extra = g_splitWindow->m_totalTroops + 1;
+        g_armySplitWindow->m_sourceMustKeep = 0;
+        msg.extra = g_armySplitWindow->m_totalTroops + 1;
     }
-    g_splitWindow->BroadcastMessage(msg);
+    g_armySplitWindow->BroadcastMessage(msg);
 
     if (inDestRestricted && ag->GetNumArmies() == 1)
-        g_splitWindow->m_minimumTransfer = 1;
+        g_armySplitWindow->m_minimumTransfer = 1;
     else
-        g_splitWindow->m_minimumTransfer = 0;
+        g_armySplitWindow->m_minimumTransfer = 0;
 
     msg.codeX = widget::WIDGET_SET_SLIDER_STATE;
-    msg.extra = g_splitWindow->m_destinationTroops
-        - g_splitWindow->m_minimumTransfer;
-    g_splitWindow->BroadcastMessage(msg);
+    msg.extra = g_armySplitWindow->m_destinationTroops
+        - g_armySplitWindow->m_minimumTransfer;
+    g_armySplitWindow->BroadcastMessage(msg);
 
-    g_splitWindow->m_destinationEntry->SetFocus(true);
-    g_splitWindow->UpdateSplitArmy(false);
-    g_splitWindow->DoModal(false);
+    g_armySplitWindow->m_destinationEntry->SetFocus(true);
+    g_armySplitWindow->UpdateSplitArmy(false);
+    g_armySplitWindow->DoModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
-        int maximumTransfer = g_splitWindow->m_totalTroops
-            - g_splitWindow->m_sourceMustKeep;
-        g_splitWindow->m_destinationTroops = limit(
-            g_splitWindow->m_minimumTransfer,
-            g_splitWindow->m_destinationTroops,
+        int maximumTransfer = g_armySplitWindow->m_totalTroops
+            - g_armySplitWindow->m_sourceMustKeep;
+        g_armySplitWindow->m_destinationTroops = limit(
+            g_armySplitWindow->m_minimumTransfer,
+            g_armySplitWindow->m_destinationTroops,
             maximumTransfer);
 
         ag->armies[destIndex] = armies[srcIndex];
-        ag->numTroops[destIndex] = g_splitWindow->m_destinationTroops;
+        ag->numTroops[destIndex] = g_armySplitWindow->m_destinationTroops;
         if (!ag->numTroops[destIndex])
             ag->armies[destIndex] = eCreatureNone;
 
-        numTroops[srcIndex] = g_splitWindow->m_totalTroops
-            - g_splitWindow->m_destinationTroops;
+        numTroops[srcIndex] = g_armySplitWindow->m_totalTroops
+            - g_armySplitWindow->m_destinationTroops;
         if (!numTroops[srcIndex])
             armies[srcIndex] = eCreatureNone;
     }
 
-    delete g_splitWindow;
+    delete g_armySplitWindow;
 }
 
 // Inlined at the sole call below; Mac retains
@@ -359,24 +360,26 @@ int TSplitWindow::WindowHandler(message& msg)
 
 VA(0x0044a460, 0x55)
 MAC_ADDRESS(0x0578b4, 0x108)
-const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
+const std::bitset<kNumTownTypes>& getAllianceAlignmentSet()
 {
     // A function-local static, also inlined in getMorale and
-    // get_morale_description.
-    DATA_COMPGEN_GUARD(0x0069385c, groupedAlignmentsGuard, groupedAlignments)
+    // get_morale_description. The function's and the static's names fit
+    // retail's .bss order (the guard ahead of every mask, the set between
+    // the water and grass masks); no native spelling.
+    DATA_COMPGEN_GUARD(0x0069385c, angelicAlignmentsGuard, angelicAlignments)
     DATA(0x00693884)
-    static std::bitset<kNumTownTypes> groupedAlignments;
+    static std::bitset<kNumTownTypes> angelicAlignments;
     DATA(0x00693890)
     static bool groupedAlignmentsBuilt = false;
     if (!groupedAlignmentsBuilt) {
-        groupedAlignments[TOWN_CASTLE] = true;
-        groupedAlignments[TOWN_RAMPART] = true;
-        groupedAlignments[TOWN_TOWER] = true;
-        groupedAlignments[TOWN_FORTRESS] = true;
-        groupedAlignments[TOWN_STRONGHOLD] = true;
+        angelicAlignments[TOWN_CASTLE] = true;
+        angelicAlignments[TOWN_RAMPART] = true;
+        angelicAlignments[TOWN_TOWER] = true;
+        angelicAlignments[TOWN_FORTRESS] = true;
+        angelicAlignments[TOWN_STRONGHOLD] = true;
         groupedAlignmentsBuilt = true;
     }
-    return groupedAlignments;
+    return angelicAlignments;
 }
 
 // The two switches share branch destinations: Resurrection only tests
@@ -911,7 +914,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         int grouped = 0;
         for (int a = -1; a < kNumTownTypes; ++a) {
             if (alignments[a + 1] > 0 && a != -1) {
-                if (getAngelicAllianceAlignments().test(a))
+                if (getAllianceAlignmentSet().test(a))
                     ++grouped;
             }
         }
@@ -1261,7 +1264,7 @@ std::string armyGroup::get_morale_description(
         int grouped = 0;
         for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
             if (alignments[alignment + 1] > 0 && alignment != -1) {
-                if (getAngelicAllianceAlignments().test(alignment))
+                if (getAllianceAlignmentSet().test(alignment))
                     ++grouped;
             }
         }
