@@ -1087,7 +1087,7 @@ void army::animate_missile(army* armyToAttack)
         const int ARROW_PERIOD = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
-        long arrowFrame = 0;
+        int arrowFrame = 0;
         if (nframes > 0) {
             for (; arrowFrame < nframes; arrowFrame++) {
                 unsigned long nextFrameTime =
@@ -2458,7 +2458,7 @@ int army::ComputeBaseDamage(bool simulate_only) const
     int low;
     int high;
     if (armyType == eCreatureBallista) {
-        const hero* controller = get_controller();
+        const hero* const controller = get_controller();
         low = (controller->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageLowBound;
         high = (controller->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageHighBound;
     } else {

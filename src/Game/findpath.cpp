@@ -1160,7 +1160,7 @@ bool searchArray::FindCombatPath(const army* current_army,
         pc = queue.back();
         queue.pop_back();
 
-        long move_cost = pc.cost;
+        int move_cost = pc.cost;
         if (move_cost > limit)
             continue;
 
@@ -1175,7 +1175,7 @@ bool searchArray::FindCombatPath(const army* current_army,
             }
         }
 
-        long end_hex = pc.x;
+        int end_hex = pc.x;
         long adjacent;
         long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {

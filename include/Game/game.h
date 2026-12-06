@@ -1554,7 +1554,7 @@ public:
     // domain even in this include order.
     DC_ADDRESS(0x09ca1c, 0x68)
     DC_LOC(917, 12)
-    void SetInfoFlag(enum GlobalInfoFlags flag, const int playerNum)
+    void SetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum)
     {
         if (playerNum < 0 || playerNum >= kNumPlayers)
             return;
@@ -1568,7 +1568,7 @@ public:
     // A signed [0,8) player guard and the byte bitset at +0x4e344.
     DC_ADDRESS(0x01fefc, 0x44)
     DC_LOC(933, 7)
-    bool GetInfoFlag(enum GlobalInfoFlags flag, const int playerNum) const
+    bool GetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum) const
     {
         if (playerNum < 0 || playerNum >= kNumPlayers)
             return false;

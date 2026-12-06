@@ -2305,7 +2305,7 @@ MAC_ADDRESS(0x044908, 0x274)  // anchor-callee
 DC_LOC(2685, 60)
 void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const army* healed_army, long target_hex) const
 {
-    const army* target = gpCombatManager->Armies[our_group];
+    army* target = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++target) {
         if (target->Is(creatureImmobilized))
@@ -2987,7 +2987,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
     type_spell_choice best_choice;
     long spell_power = gpCombatManager->iSideSpellPower[our_group];
     long spell_duration = spell_power;
-    const armyGroup* enemy_army_group = gpCombatManager->ArmyGroups[enemy_group];
+    armyGroup* enemy_army_group = gpCombatManager->ArmyGroups[enemy_group];
     unsigned char inhibited = 0;
     if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
         inhibited = 1;
