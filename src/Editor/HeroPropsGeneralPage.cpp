@@ -381,20 +381,19 @@ void TIdentifiedHeroPropsGeneralPage::_onSetHeroID()
     _m_pParentSheet->onSetHeroID(_m_heroID);
 }
 
-inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(int& portrait) const
+inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(int& portrait)
 {
-    if (_m_newMap.getVersion() == GAME_VERSION_ROE) {
-        if (portrait == 128)
-            portrait = 146;
-        else if (portrait == 129)
-            portrait = 156;
-    }
+    if (portrait == 128)
+        portrait = 146;
+    else if (portrait == 129)
+        portrait = 156;
 }
 
 VA(0x00450b2d, 0x232)
 void TIdentifiedHeroPropsGeneralPage::_setPortrait(int portrait)
 {
-    _adjustPortrait(portrait);
+    if (_m_newMap.getVersion() == GAME_VERSION_ROE)
+        _adjustPortrait(portrait);
     _m_portraitStatic.SetBitmap(NULL);
     {
         CClientDC dc(this);
@@ -510,20 +509,23 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 }
 
 // Retail calls the old hero's getHeroID before the new one's; spelling that
-// test old-first reproduces it (98.13 -> 98.19). Residual: retail keeps
-// &_m_portrait in EAX through the portrait adjustment (lea eax, [esi+0x434]
-// after the value load, both stores through [eax]) and prepares the new
-// hero's this before the old hero's call, comparing new against old
-// (cmp eax, ebx). The two are one residue: with `int& portrait =
-// _m_portrait;` passed to the adjustment and to setPortrait, and the test
-// spelled new-first, the comparison is retail's exactly (98.61) while the
-// address still folds; the alias alone, or bound only for the adjustment,
-// leaves the comparison as here. compile-m (2026-12-06): M=1 over 144
-// states, so the residue is source. No gain (98.13, the address folds):
-// _adjustPortrait in its class, non-const, static with the map passed,
-// reading the value into a local first, an int& accessor for the member,
-// a pointer local, a pointer formal; a switch in the helper 96.74;
-// static_cast<const TBasicHero*> on the old hero 95.81.
+// test old-first reproduces it (98.13 -> 98.19). The portrait remap takes
+// its reference only once the version test has passed: retail keeps
+// &_m_portrait in EAX (lea eax, [esi+0x434] after the value load, both
+// stores through [eax]), which the version-free _adjustPortrait called
+// inside each caller's ROE test gives (98.19 -> 99.58; _setPortrait stays
+// exact). A remap that tests the version itself binds the reference before
+// getVersion and folds the address. Residual: retail forms the new hero's
+// base before the old hero's call and compares new against old (cmp eax,
+// ebx); the new-first spelling calls the new hero first (99.52).
+// Earlier, with the version test inside the remap: `int& portrait =
+// _m_portrait;` passed to it and to setPortrait with the test new-first
+// gave retail's comparison (98.61) but folded the address. compile-m
+// (2026-12-06): M=1 over 144 states. No gain (98.13): _adjustPortrait
+// non-const, static with the map passed, reading the value into a local
+// first, an int& accessor for the member, a pointer local, a pointer
+// formal; a switch in the helper 96.74; static_cast<const TBasicHero*> on
+// the old hero 95.81.
 VA(0x00451315, 0x247)
 void TIdentifiedHeroPropsGeneralPage::OnOK()
 {
@@ -540,7 +542,8 @@ void TIdentifiedHeroPropsGeneralPage::OnOK()
     bool bCustomPortrait = _m_customizePortraitCheck.GetCheck() != 0;
     _m_pNewHero->setBCustomPortrait(bCustomPortrait);
     if (bCustomPortrait) {
-        _adjustPortrait(_m_portrait);
+        if (_m_newMap.getVersion() == GAME_VERSION_ROE)
+            _adjustPortrait(_m_portrait);
         _m_pNewHero->setPortrait(_m_portrait);
     }
     _m_pNewHero->setSex(_m_gender - 1);

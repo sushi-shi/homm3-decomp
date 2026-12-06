@@ -150,8 +150,8 @@ private:
     const TIdentifiedHero* _getOldHero() const;
     TIdentifiedHero* _getNewHero();
     // A Restoration of Erathia map shows other portraits in place of 128
-    // and 129.
-    void _adjustPortrait(int& portrait) const;
+    // and 129; the callers test the version.
+    static void _adjustPortrait(int& portrait);
     void _onSetHeroID();
     void _setPortrait(int portrait);
 
