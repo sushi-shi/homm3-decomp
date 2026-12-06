@@ -6,6 +6,10 @@
 #include "palette.h"
 #include "resource.h"
 
+// The 24-bit palette's colour count: the PCX exporter and importer copy
+// this many RGB triples between the palette and Victor's image.
+enum { bitmap8PaletteColors = 256 };
+
 // Dreamcast bitmap8.obj and Loki h3maped (0x08196074..0x08196514) define the
 // class; Complete keeps no body of it (src/Game/bitmap8.cpp). The layout is
 // Bitmap24Bit's with a 24-bit palette behind it: Dreamcast's import stores the

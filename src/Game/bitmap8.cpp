@@ -27,8 +27,6 @@
 
 int __stdcall savepcx(const char* filename, imgdes* image);
 
-enum { bitmap8PaletteColors = 256 };
-
 DC_ADDRESS(0x0533f0, 0x58)
 DC_LOC(32, 3)
 Bitmap8Bit::Bitmap8Bit()
