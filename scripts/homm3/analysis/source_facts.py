@@ -126,6 +126,8 @@ def helper_key(name: str) -> str:
     # Dreamcast names C-linkage zlib/runtime callees with their stdcall
     # argument-size decoration (gzread@12); the source spelling has none.
     key = re.sub(r"@\d+$", "", name_key(name).removeprefix("::"))
+    # Clang's (anonymous namespace) is Dreamcast's `anonymous namespace'.
+    key = key.replace("(anonymousnamespace)::", "`anonymousnamespace'::")
     return {"std::cppmin": "std::min", "std::cppmax": "std::max"}.get(key, key)
 
 
@@ -145,6 +147,7 @@ def type_facts(text: str) -> TypeFacts | None:
     Function/member-pointer declarators require a richer type tree.
     """
     text = re.sub(r"\b(class|struct|enum)\s+", "", text).strip()
+    text = text.replace("(anonymous namespace)", "`anonymous namespace'")
     if not text or "(" in text or ")" in text or "::*" in text.replace(" ", ""):
         return None
     arrays = []
@@ -415,6 +418,11 @@ def extract_function(documents: list[dict], mangled: str, path: Path,
             result["parameters"].append({"name": child.get("name", ""),
                 "type": _type(child), "line": _line(source, _loc(child).get("offset", 0)),
                 "aliases": _aliases(source, child)})
+            # A by-value class parameter is destroyed on the callee's exit.
+            typ = type_facts(_type(child))
+            if typ and not typ.indirections and not typ.arrays and typ.base not in _SCALARS:
+                result["automatic_objects"].append({"type": typ.base,
+                    "line": _line(source, _loc(child).get("offset", 0))})
 
     # Declaration, initializer and use extents let a caller rewrite a
     # disposable source copy; the audit comparison never reads them.
