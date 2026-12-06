@@ -4776,6 +4776,18 @@ void townManager::doUniversity()
 // calls then equal retail's, but its code is four bytes short (every jump
 // table 4 lower) and the HALL_ICON HasBuilding expansions pick the other
 // operand order (retail `mov eax,esi; and eax,[mask]`). Not adopted.
+// 2026-12-06: retail expands the other small bodies with a destructible
+// local at their sites in this unit (showBuildingInfo cb 119 twice in Main,
+// create_popup_bank 158), so the save limit, not exception state, is what
+// keeps this one a call. Dreamcast's rows leave no room for another
+// statement: 5706..5708, 5714, 5716..5718, 5720 and 5723 are the opening
+// brace, the declaration, blank lines and block braces, and its only memory
+// local is skeleton_window. The 167 tuples are 10 for the prologue, 12 + 22
+// + 4 + 16 for the hero/town choice, 21 + 13 + 1 for the strip override,
+// 4 + 25 + 13 + 3 for the window block, 8 + 8 for the two calls and 7 for
+// the exit. By that listing a member read is 4 tuples and a member call 7,
+// so three reads through accessors would reach 176; no native build names
+// a townManager or town accessor used here, and none was tried.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
@@ -8135,6 +8147,17 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // source reads as a field. getHero's else arm is needed by other callers.
 // Mac 0x1e2288 calls vector operator[] for the primary-skill caption where
 // GetText leaves data(); the subscript spelling is byte-flat.
+// 2026-12-06 solver (root cb 3320): retail's calls need this root at
+// 3369..3456, or hero::GetPrimarySkill 25..46 tuples lighter (cb 87 now),
+// or GetPrimarySkill at 84 with game::GetHero at 39 (45 now). The Dreamcast
+// statements without retail code are stores to console-only window members
+// (9207..9212, 9315..9322, 9432, 9518, 9570, 9591), not candidates.
+// Measured header forms (masked rows against retail, 62 now): GetPrimarySkill
+// reading stats[skill] once into a signed char local gives retail's size
+// and the first insert's size() call (41 rows) but the last push_back's
+// _Construct stays a call; an int local, an else-if chain, and GetHero
+// without its else, as a ternary or with the test inverted do not help.
+// None was built against the other includers, so none is adopted.
 VA(0x005dda10, 0x145F)
 DC_ADDRESS(0x180204, 0xeaa)
 MAC_ADDRESS(0x1e1c44, 0x1140)  // order-map(SetupWell 0x5dd390 .. GetCategoryStats 0x5dee70) + anchor-callee(GetNumThievesGuilds/GetLocalPlayerGamePos) + arity(ret 4)

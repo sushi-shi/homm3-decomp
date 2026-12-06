@@ -2171,3 +2171,16 @@ the full TU's pressure; (3) **measured failed reductions** (B6, B14, B15,
 D11) — reductions were built and compiled 2026-08-09, and the two spellings
 converged or the allocator erased the signal; the entries record exactly what
 was tried so the negatives stay orbit-local (E11) and nobody re-burns them.
+
+### Parentheses keep a float negation on its operand (2026-12-06)
+
+`advManager::UpdateRadar` (0x412c40) scales a negative origin with
+`-fMultiplier * origin.x`. Retail negates the multiplier and then
+multiplies (`fld m; fchs; fmul x`); VC6 compiles `-m * x`, `x * -m`,
+`-(m * x)`, `-(x * m)` and inline helpers taking `-m` by value all as the
+negated product (`fld x; fmul m; fchs`). Only an explicitly parenthesized
+operand, `(-m) * x`, or `(0 - m) * x` and `(m * -1) * x`, keeps the negation
+first (97.62 -> 97.88% there). The parentheses are the source difference;
+check them before a helper when an x87 `fchs` sits on the wrong side of a
+multiply.
+

@@ -5833,8 +5833,11 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 
     // Retail and Mac 0x142e8..0x144cc convert the floating conditional
     // result after its arms join, including the zero source-offset arm.
-    int spr_x = origin.x < 0 ? -fMultiplier * origin.x : 0;
-    int spr_y = origin.y < 0 ? -fMultiplier * origin.y : 0;
+    // The negated multiplier is parenthesized: retail negates it before the
+    // multiply (fld/fchs/fmul); without the parentheses VC6 negates the
+    // product (measured for `-m * x`, `x * -m`, `-(m * x)` and inline helpers).
+    int spr_x = origin.x < 0 ? (-fMultiplier) * origin.x : 0;
+    int spr_y = origin.y < 0 ? (-fMultiplier) * origin.y : 0;
 
     CSprite* icons = radarIcons;
     int spr_w = icons->GetWidth() - spr_x;
