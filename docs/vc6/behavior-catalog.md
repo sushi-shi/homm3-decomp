@@ -1757,6 +1757,42 @@ order does not explain this instance.
 - status: explained-lever
 - probe: none (needs the surrounding two-arm consumer shape; not yet reduced)
 
+### D15b. One function-scope local against a local per block (2026-12-06)
+A local declared once at function scope and assigned in several sibling
+blocks is not the same input as one local declared in each block, although
+every use is identical. Each block-scoped declaration is a symbol of its
+own; the count and order of those symbols reach three decisions that read
+as register allocation or "compiler state":
+- **Commuted operands.** `(z * height + y) * width + x` in a cell lookup
+  multiplies `mov eax,[height]; imul eax,[z]` or `mov eax,[z]; imul
+  eax,[height]` depending on it. `repairWaterZoneBorders` (third scan,
+  game), `markZoneBoundaryObstacles` (third scan, h3maped) and
+  `populateWaterZoneIslands` (candidate scan, both images) each declared a
+  `TRmgMapItem* item` per scan; one `item` for the function gives retail's
+  order in both images. The first had been recorded as the C2 phase flag.
+- **Folded base against formed address.** A single-use lookup read in place
+  indexes off a loaded base (`mov eax,[eax+edi+0x24]`); the same read
+  through the function's shared pointer adds the base first (`add
+  eax,[esi+0x14]; mov eax,[eax+0x24]`) and frees the register for a loop
+  value. A block-scoped named pointer does NOT do this (byte-equal to the
+  in-place read): `markRiverCoastTarget` 95.67 -> 100 (game), 97.40 -> 100
+  (h3maped).
+- **Frame slots.** With block-scoped loop locals the /O1 copy of
+  `propagateZoneDistances` put the pushed zero's temporary in the
+  connection offset's slot; with function-scope locals it has retail's own
+  home (h3maped 99.76 -> 100, the /O2 copy byte-equal). `joinExtraZones`
+  (h3maped) gains retail's separate `index + 1` home the same way, and
+  `buildRoadCostMap` takes retail's slots in both images only with the
+  monolith arms' and the relaxation's locals shared.
+A single-site accessor/field toggle elsewhere in the function can flip the
+same commutation (any `getY()` on the outer position did in
+`repairWaterZoneBorders`); that is the same symbol-count effect, not
+evidence for the accessor. Try the shared local first: it explains every
+case above with one source fact and keeps both images exact.
+- status: explained (source structure); mechanism inside C2 not traced
+- probe: none (needs the TU's lookup helpers); measured with one-variant
+  compiles of `rmg` in both images
+
 ### D16. Intrinsics
 `soundmgr::StartMP3`: both name compares are VC6's INLINE strcmp intrinsic
 (two-bytes-per-iteration loop closing `sbb eax,eax; sbb eax,-1`), written as
