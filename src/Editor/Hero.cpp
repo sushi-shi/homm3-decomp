@@ -658,7 +658,7 @@ void THero::importText(std::istream* pIStream, EGameVersion version)
         // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
         if (_m_bCustomName && find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
             throw TImportTextFailure();
-        _m_name = line;
+        setName(line);
     }
     if (version >= GAME_VERSION_AB && _m_bCustomBiography) {
         getline(*pIStream, line);
@@ -773,7 +773,7 @@ void THero::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     assert(pOStream != NULL);
     if (_m_bCustomName)
-        *pOStream << kNameStr << ':' << '\n' << _m_name << '\n';
+        *pOStream << kNameStr << ':' << '\n' << getName() << '\n';
     if (version >= GAME_VERSION_AB && _m_bCustomBiography) {
         std::string biography = _m_biography;
         replace(biography.begin(), biography.end(), '\n', '\t');
