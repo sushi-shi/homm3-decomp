@@ -45,14 +45,17 @@ class PublishTest(unittest.TestCase):
     def files(self, ref="source-complete-4.0"):
         return git(self.repo, "ls-tree", "-r", "--name-only", ref).split("\n")
 
-    def test_creates_then_advances_a_generated_branch(self):
+    def count(self, ref="source-complete-4.0"):
+        return int(git(self.repo, "rev-list", "--count", ref))
+
+    def test_creates_then_replaces_a_single_commit(self):
         decomp = git(self.repo, "rev-parse", "HEAD")
         publish.publish(self.repo, self.out, "source-complete-4.0")
         self.assertEqual(self.files(), ["src/a.cpp"])
         message = git(self.repo, "log", "-1", "--format=%B", "source-complete-4.0")
         self.assertIn(publish.PROVENANCE, message)
         self.assertIn(f"Source-Commit: {decomp}", message)
-        self.assertEqual(git(self.repo, "rev-parse", "source-complete-4.0^"), decomp)
+        self.assertEqual(self.count(), 1)
         tip = git(self.repo, "rev-parse", "source-complete-4.0")
 
         publish.publish(self.repo, self.out, "source-complete-4.0")    # nothing new
@@ -64,22 +67,25 @@ class PublishTest(unittest.TestCase):
         self.generate("int y;\n")
         publish.publish(self.repo, self.out, "source-complete-4.0")
         self.assertEqual(git(self.repo, "show", "source-complete-4.0:src/a.cpp"), "int y;")
-        parents = git(self.repo, "log", "-1", "--format=%P", "source-complete-4.0").split()
-        self.assertEqual(parents, [tip, decomp2])
+        self.assertEqual(self.count(), 1)
+        self.assertIn(f"Source-Commit: {decomp2}",
+                      git(self.repo, "log", "-1", "--format=%B", "source-complete-4.0"))
         self.assertEqual(git(self.repo, "rev-parse", "--abbrev-ref", "HEAD"),
                          "decomp-complete-4.0")
         self.assertEqual(git(self.repo, "worktree", "list").count("\n"), 0)
 
-    def test_unchanged_output_from_a_new_source_is_an_empty_commit(self):
+    def test_unchanged_output_from_a_new_source_records_the_new_source(self):
         publish.publish(self.repo, self.out, "source-complete-4.0")
         (self.repo / "notes.txt").write_text("x\n")
         git(self.repo, "add", "notes.txt")
         git(self.repo, "commit", "-q", "-m", "decomp 2")
+        decomp2 = git(self.repo, "rev-parse", "HEAD")
         self.generate("int x;\n")
         publish.publish(self.repo, self.out, "source-complete-4.0")
-        self.assertEqual(git(self.repo, "diff", "source-complete-4.0^", "source-complete-4.0"),
-                         "")
+        self.assertEqual(self.count(), 1)
         self.assertEqual(self.files(), ["src/a.cpp"])
+        self.assertIn(f"Source-Commit: {decomp2}",
+                      git(self.repo, "log", "-1", "--format=%B", "source-complete-4.0"))
 
     def test_refusals(self):
         with self.assertRaisesRegex(CleanError, "source branch"):
@@ -106,14 +112,15 @@ class PublishTest(unittest.TestCase):
         with self.assertRaisesRegex(CleanError, "not generated from this clean checkout"):
             publish.publish(self.repo, self.out, "source-complete-4.0")
 
-    def test_dirty_generated_worktree_is_refused(self):
+    def test_checked_out_branch_is_refused(self):
         publish.publish(self.repo, self.out, "source-complete-4.0")
         view = Path(self.tmp.name) / "view"
         git(self.repo, "worktree", "add", "-q", str(view), "source-complete-4.0")
-        (view / "src/a.cpp").write_text("edited\n")
-        with self.assertRaisesRegex(CleanError, "dirty generated worktree"):
+        (self.repo / "src.cpp").write_text("VA(0x1, 0x2)\nint w;\n")
+        git(self.repo, "commit", "-q", "-am", "decomp 2")
+        self.generate("int w;\n")
+        with self.assertRaisesRegex(CleanError, "checked out"):
             publish.publish(self.repo, self.out, "source-complete-4.0")
-
 
 if __name__ == "__main__":
     unittest.main()

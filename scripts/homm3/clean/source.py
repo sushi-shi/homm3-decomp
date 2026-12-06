@@ -1252,7 +1252,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=4,
                         help="with --verify: concurrent compiles (default: 4)")
     parser.add_argument("--publish", metavar="BRANCH",
-                        help="commit the generated tree onto BRANCH (local; never pushes)")
+                        help="replace BRANCH with one commit of the generated tree (local; never pushes)")
     args = parser.parse_args(argv)
     repo = HOMM3_DIR.resolve()
     requested = Path(args.out) if Path(args.out).is_absolute() else repo / args.out
