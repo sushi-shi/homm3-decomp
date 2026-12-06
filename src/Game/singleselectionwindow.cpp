@@ -486,8 +486,8 @@ void type_map_creation_bar::updateProgressBar()
                         false, false);
     }
 
-    gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 0x3c, 0x120, 16);
-    gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 0x50, 0x120, 16);
+    gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 60, 288, 16);
+    gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 80, 288, 16);
 }
 
 // The base's SetTotal override.

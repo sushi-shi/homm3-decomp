@@ -1000,7 +1000,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
             m_heroLocators[which]->Draw();
         }
         if (update)
-            gpWindowManager->UpdateScreen(0x261, 32 * which + 0xd4, 0x30, 0x20);
+            gpWindowManager->UpdateScreen(609, 32 * which + 212, 48, 32);
     }
 }
 
@@ -1033,7 +1033,7 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
             DrawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         }
         if (update)
-            gpWindowManager->UpdateScreen(0x2eb, 32 * which + 0xd4, 0x30, 0x20);
+            gpWindowManager->UpdateScreen(747, 32 * which + 212, 48, 32);
     }
 }
 

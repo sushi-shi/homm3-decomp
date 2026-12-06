@@ -3247,7 +3247,7 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
 // The give-resource dialog handler. Subtype 0xc selects the resource to give
@@ -3405,7 +3405,7 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
 // The buy-artifact dialog handler. Subtype 0xc picks the paying resource or an
@@ -3570,7 +3570,7 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
 // E:\gamedcs\tradpost.cpp:2932
@@ -3804,7 +3804,7 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
 // The sell-creature dialog handler. Subtype 0xc picks the buy-side resource or
@@ -3984,5 +3984,5 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     DrawWindow(false, 0x92, 0x93);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }

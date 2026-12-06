@@ -2000,7 +2000,7 @@ void townManager::NewStrips()
     if (currTown->garrisonHero != -1) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
-            0xf1, 0x183, 0, 0xa2,
+            241, 387, 0, 0xa2,
             gpGame->GetHero(currTown->garrisonHero)->portrait,
             currTown->playerOwner,
             garrisonHero, &garrisonHero->heroArmy,
@@ -2009,7 +2009,7 @@ void townManager::NewStrips()
             MemError();
     } else {
         garrisonStrip = new strip(
-            0xf1, 0x183, 0, 0xa1,
+            241, 387, 0, 0xa1,
             currTown->playerOwner, currTown->playerOwner, NULL,
             &currTown->get_army(),
             0x64, false, townWindow);
@@ -2020,7 +2020,7 @@ void townManager::NewStrips()
     if (currTown->occupyingHero != -1) {
         hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
-            0xf1, 0x1e3, 1, 0xa2,
+            241, 483, 1, 0xa2,
             visitingHero->portrait, visitingHero->playerOwner,
             visitingHero, &visitingHero->heroArmy,
             0x7c, false, townWindow);
@@ -2030,7 +2030,7 @@ void townManager::NewStrips()
             currTown->GiveSpells(NULL);
     } else {
         heroStrip = new strip(
-            0xf1, 0x1e3, 1, 0xa2, -1,
+            241, 483, 1, 0xa2, -1,
             gpGame->GetLocalPlayerGamePos(), NULL, NULL, -1, false, townWindow);
         if (!heroStrip)
             MemError();
@@ -2604,7 +2604,7 @@ void townManager::ShowText()
     msg.extra = reinterpret_cast<int>(townText);
     townWindow->BroadcastMessage(msg);
     townWindow->DrawWindow(false, 0x97, 0x97);
-    gpWindowManager->UpdateScreen(7, 0x22b, 0x2de, 0x13);
+    gpWindowManager->UpdateScreen(7, 555, 734, 19);
 }
 
 VA(0x005c8190, 0x14C8)
@@ -2808,7 +2808,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x29,
                      textMessage.extra);
     DrawWindow(false, 0x28, 0x29);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x22c, 0x2e0, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
 }
 
 // The thieves' guild's message handler. Right-clicks (WIDGET_RIGHT_SELECT)
@@ -3389,7 +3389,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 3,
                      textMessage.extra);
     DrawWindow(false, 2, 3);
-    gpWindowManager->UpdateScreen(8, 0x22c, 0x2e0, 0x12);
+    gpWindowManager->UpdateScreen(8, 556, 736, 18);
 }
 
 // The mage guild page's handler. The click arm folds the page's TWO
@@ -3890,7 +3890,7 @@ void type_garrison_base_window::ShowText()
     msg.extra = reinterpret_cast<int>(gpTownManager->townText);
     BroadcastMessage(msg);
     DrawWindow(false, 0xc8, 0xc9);
-    gpWindowManager->UpdateScreen(x + 7, y + 0x171, 0x217, 0x13);
+    gpWindowManager->UpdateScreen(x + 7, y + 369, 535, 19);
 }
 
 DC_ADDRESS(0x172ca0, 0x52)
@@ -4278,7 +4278,7 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
                      textMessage.extra);
     DrawWindow(false, 7, 8);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x16b, 0x138, 0x11);
+    gpWindowManager->UpdateScreen(x + 8, y + 363, 312, 17);
 }
 
 // The blacksmith's handler, and the third member of the compiland's
@@ -4510,7 +4510,7 @@ void TShipWindow::SetRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
                      textMessage.extra);
     DrawWindow(false, 7, 8);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x16b, 0x138, 0x11);
+    gpWindowManager->UpdateScreen(x + 8, y + 363, 312, 17);
 }
 
 // And the hover cell is the WINDOW MANAGER's lastHover, not a member of
@@ -6170,7 +6170,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     int numResources = currTown->get_build_cost(
         (type_building_id)buildingId, resources, amounts);
 
-    TBuyBuildWindow* window = new TBuyBuildWindow(0xca, 0x28, buildingId);
+    TBuyBuildWindow* window = new TBuyBuildWindow(202, 40, buildingId);
     if (window == NULL)
         MemError();
 
@@ -6861,7 +6861,7 @@ DC_LOC(8055, 99)
 static unsigned char DoTavern()
 {
     castleOpen = 1;
-    g_tavernWindow = new TTavernWindow(0xca, 0x30);
+    g_tavernWindow = new TTavernWindow(202, 48);
     if (!g_tavernWindow)
         MemError();
     SetWinText(g_tavernWindow, 0x16);
@@ -6982,7 +6982,7 @@ void townManager::DoTownTavern()
 
     if (heroStrip)
         delete heroStrip;
-    heroStrip = new strip(0xf1, 0x1e3, 1, 0xa2,
+    heroStrip = new strip(241, 483, 1, 0xa2,
                           gpGame->GetHero(currTown->occupyingHero)->portrait,
                           gpGame->GetLocalPlayerGamePos(), g_tavernHero,
                           &g_tavernHero->heroArmy, 0x7c, false, townWindow);
@@ -7612,7 +7612,7 @@ void TCastleWindow::ShowText()
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
     DrawWindow(false, 0x89, 0x8a);
-    gpWindowManager->UpdateScreen(10, 0x22c, 0x2d6, 0x13);
+    gpWindowManager->UpdateScreen(10, 556, 726, 19);
 }
 
 // E:\gamedcs\townmgr.cpp:8776
@@ -8192,8 +8192,8 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             for (int m = startIndex; m <= last; m++) {
                 Widgets.push_back(new iconWidget(
                     flagPosX[group - 1][m - startIndex] + columnX,
-                    flagPosY[group - 1][m - startIndex] + 32 * category + 0x28,
-                    0xf, 0x14, -1,
+                    flagPosY[group - 1][m - startIndex] + 32 * category + 40,
+                    15, 20, -1,
                     DATA_COMPGEN(0x00660d18, itgFlagsSprite, "itgflags.def"),
                     index[m], 0, false, 0, 0x10));
                 AddWidget(Widgets.back(), -1);
@@ -8238,7 +8238,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             // reading its portrait; retail expands that getHero here.
             int portrait = gpGame->GetHero(g_bestHeroIds[column])->portrait;
             Widgets.push_back(new bitmapBorder(
-                66 * column + 0x104, 0x168, 0x30, 0x20,
+                66 * column + 260, 360, 48, 32,
                 column + HERO_P0,
                 akHeroTraits[portrait].m_small_portrait_name,
                 0x800));
@@ -8248,7 +8248,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             goto nextPlayer;
         if (iBestHero) {
             Widgets.push_back(new textWidget(
-                66 * column + 0x102, 0x18c, 0x35, 0x2c,
+                66 * column + 258, 396, 53, 44,
                 GameText->GetText(GENERAL_TEXT_PRIMARY_SKILL_ABBREVIATIONS),
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, -1, 0, 0, 8));
@@ -8257,7 +8257,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                     iBestHero->GetPrimarySkill(0));
             Widgets.push_back(new textWidget(
-                66 * column + 0x102, 0x18c, 0x35, 0x14, gText,
+                66 * column + 258, 396, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, column + BEST_HERO_ATTACK_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
@@ -8265,7 +8265,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                     iBestHero->GetPrimarySkill(1));
             Widgets.push_back(new textWidget(
-                66 * column + 0x102, 0x197, 0x35, 0x14, gText,
+                66 * column + 258, 407, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, column + BEST_HERO_DEFENSE_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
@@ -8273,7 +8273,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                     iBestHero->GetPrimarySkill(2));
             Widgets.push_back(new textWidget(
-                66 * column + 0x102, 0x1a2, 0x35, 0x14, gText,
+                66 * column + 258, 418, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, column + BEST_HERO_POWER_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
@@ -8281,7 +8281,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                     iBestHero->GetPrimarySkill(3));
             Widgets.push_back(new textWidget(
-                66 * column + 0x102, 0x1ad, 0x35, 0x14, gText,
+                66 * column + 258, 429, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, column + 30, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
@@ -8291,7 +8291,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         strcpy(gText,
                cPersonality[gpGame->player[playerIndex].personality]);
         Widgets.push_back(new textWidget(
-            66 * column + 0xfb, 0x1c4, 0x42, 0x14, gText,
+            66 * column + 251, 452, 66, 20, gText,
             DATA_COMPGEN(0x0065f2f8, combatChatSmallFont,
                          "smalfont.fnt"),
             font::PRIMARY, -1, 1, 0, 8));
@@ -8334,7 +8334,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         }
         if (iBestMonster != -1) {
             Widgets.push_back(new iconWidget(
-                66 * column + 0xff, 0x1de, 0x3a, 0x40,
+                66 * column + 255, 478, 58, 64,
                 column + CREATURE_P0,
                 DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                              "twcrport.def"),

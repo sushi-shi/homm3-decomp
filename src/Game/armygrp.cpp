@@ -190,7 +190,7 @@ MAC_ADDRESS(0x057204, 0x318)
 DC_LOC(143, 63)
 void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
-    g_splitWindow = new TSplitWindow(0xb1, 0x14, armies[srcIndex]);
+    g_splitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
     if (!g_splitWindow)
         MemError();
 
@@ -278,7 +278,7 @@ void TSplitWindow::SetRolloverText(int codeY)
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
     DrawWindow(false, 7, 8);
-    gpWindowManager->UpdateScreen(x + 8, y + 0x138, 0x11a, 0x11);
+    gpWindowManager->UpdateScreen(x + 8, y + 312, 282, 17);
 }
 
 VA(0x0044a180, 0x2DF)

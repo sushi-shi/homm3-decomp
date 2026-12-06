@@ -61,7 +61,7 @@ DC_ADDRESS(0x0d641c, 0x710)
 MAC_ADDRESS(0x10843c, 0xe20)
 DC_LOC(65, 101)
 THillFortWindow::THillFortWindow()
-    : heroWindow(0x32, 0x32, 0x28c, 0x15c, SAVEBACK)
+    : heroWindow(50, 50, 652, 348, SAVEBACK)
 {
     g_hillFortWindow = this;
     hero* currentHero = gpGame->GetCurrHero();
@@ -69,15 +69,15 @@ THillFortWindow::THillFortWindow()
     Widgets.reserve(NWIDGETS);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, 0x28c, 0x15c, BACKGROUND_ID,
+        0, 0, 652, 348, BACKGROUND_ID,
         DATA_COMPGEN(0x0067f1e0, hillFortBackground, "APhlftBk.pcx"),
         0x800));
     Widgets.push_back(new textWidget(
-        0, 0x14, 0x28c, 0x15c, gQuickViewText[HILL_FORT],
+        0, 20, 652, 348, gQuickViewText[HILL_FORT],
         DATA_COMPGEN(0x00660b24, hillFortBigFont, "bigfont.fnt"),
         font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new bitmapBorder(
-        0x1e, 0x3c, 0x3a, 0x40, HERO_PORTRAIT_ID,
+        30, 60, 58, 64, HERO_PORTRAIT_ID,
         akHeroTraits[currentHero->portrait].m_large_portrait_name, 0x800));
     Widgets.push_back(new bitmapBackedTextWidget(
         7, 0x142, 0x27d, 0x13, NULL,
@@ -88,12 +88,12 @@ THillFortWindow::THillFortWindow()
     RolloverWidget = Widgets.back();
 
     Widgets.push_back(new bitmapBorder(
-        0x125, 0x112, 0x42, 0x20, BACKGROUND_ID,
+        293, 274, 66, 32, BACKGROUND_ID,
         DATA_COMPGEN(0x0067016c, hillFortOkayBorder, "Box64x30.pcx"),
         0x800));
 
     button* okay = new button(
-        0x126, 0x113, 0x40, 0x1e, DIALOG_RETURN_OK,
+        294, 275, 64, 30, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x00670160, hillFortOkayButton, "iOkay.def"),
         0, 1, false, 0, 2);
     okay->set_hotkey(KEYCODE_ESCAPE);
@@ -112,30 +112,30 @@ THillFortWindow::THillFortWindow()
         int numY = 0x7c - caligFont->fs.height;
 
         Widgets.push_back(new iconWidget(
-            slotX + 3, 0x3c, 0x3a, 0x40, id,
+            slotX + 3, 60, 58, 64, id,
             DATA_COMPGEN(0x006601e0, hillFortCreatureSprite,
                          "twcrport.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX + 3, numY, 0x3a, 0x40, "",
+            slotX + 3, numY, 58, 64, "",
             DATA_COMPGEN(0x006700b4, hillFortCountFont, "Verd10B.fnt"),
             font::PRIMARY, numId, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new iconWidget(
-            slotX, 0x80, 0x3e, 0x12, goldIconId,
+            slotX, 128, 62, 18, goldIconId,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX, 0x80, 0x3e, 0x12, "",
+            slotX, 128, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
             font::PRIMARY, goldCostId, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new iconWidget(
-            slotX, 0x94, 0x3e, 0x12, resIconId,
+            slotX, 148, 62, 18, resIconId,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX, 0x94, 0x3e, 0x12, "",
+            slotX, 148, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
             font::PRIMARY, resCostId, font::RIGHT_JUSTIFIED, 0, 8));
     }
@@ -143,12 +143,12 @@ THillFortWindow::THillFortWindow()
     slotX = 0x68;
     for (i = 0; i < NUM_RESOURCES; slotX += 0x4c, ++i) {
         Widgets.push_back(new iconWidget(
-            slotX, 0xed, 0x3e, 0x14, TOTAL_RES_ICON_1_ID + i,
+            slotX, 237, 62, 20, TOTAL_RES_ICON_1_ID + i,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             i, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX, 0xed, 0x3e, 0x14, "",
+            slotX, 237, 62, 20, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
             font::PRIMARY, TOTAL_RES_COST_1_ID + i,
             font::RIGHT_JUSTIFIED, 0, 8));
@@ -157,14 +157,14 @@ THillFortWindow::THillFortWindow()
     slotX = 0x6b;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; slotX += 0x4c, ++i) {
         button* upgrade = new button(
-            slotX, 0xab, 0x3a, 0x1d, UPGRADE_BUTTON_1_ID + i,
+            slotX, 171, 58, 29, UPGRADE_BUTTON_1_ID + i,
             g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE], 0, 1, false, 0, 2);
         upgrade->set_hotkey(i + 2);
         Widgets.push_back(upgrade);
     }
 
     button* upgradeAll = new button(
-        0x1e, 0xe8, 0x3a, 0x1d, UPGRADE_ALL_BUTTON_ID,
+        30, 232, 58, 29, UPGRADE_ALL_BUTTON_ID,
         DATA_COMPGEN(0x0067f1a0, hillFortUpgradeAllButton, "aphlf4y.def"),
         0, 1, false, 0, 2);
     upgradeAll->set_hotkey(KEYCODE_A);
@@ -538,7 +538,7 @@ void THillFortWindow::HandleClick(message& msg)
                 g_hillFortWindow->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature == eCreatureNone)
                 break;
-            TViewArmyWindow view_army_window(creature, 0x77, 0x20, !rightClick);
+            TViewArmyWindow view_army_window(creature, 119, 32, !rightClick);
             view_army_window.CenterWindow(-1, -1);
             if (rightClick)
                 view_army_window.QuickView();

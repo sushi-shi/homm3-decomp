@@ -98,7 +98,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
         0, 0, width, height, 0, backgroundName, 0x800));
 
     m_chatText = new textWidget(
-        0x145, 0xfa, 0x94, 0x132, NULL, "smalfont.fnt",
+        325, 250, 148, 306, NULL, "smalfont.fnt",
         font::CHAT, 0x12d, font::BOTTOM_JUSTIFIED, 0, 8);
     m_chatEdit = new CSwapManagerChatEdit(
         4, 0x242, 0x2d4, 0x12, 0x7f, "", "smalfont.fnt",
@@ -107,19 +107,19 @@ TSwapWindow::TSwapWindow(hero** heroes)
 
     if (gbRemoteOn && g_swapManager->m_humanPlayerTrade) {
         m_leftArrow = new bitmapBorder(
-            0x16e, 0xfa, 0x43, 0x10f, 0, "trarrowl.pcx", 0x800);
+            366, 250, 67, 271, 0, "trarrowl.pcx", 0x800);
         m_rightArrow = new bitmapBorder(
-            0x16e, 0xfa, 0x43, 0x10f, 0, "trarrowr.pcx", 0x800);
+            366, 250, 67, 271, 0, "trarrowr.pcx", 0x800);
         Widgets.push_back(m_leftArrow);
         Widgets.push_back(m_rightArrow);
         m_receiveButton = new button(
-            0x15f, 0xbd, 0x62, 0x30, kSwapReceiveFromAlly,
+            351, 189, 98, 48, kSwapReceiveFromAlly,
             "trrecb.def", 0, 1, false, 0, 2);
         UpdateArrows();
     } else {
         if (heroes[1]->playerOwner != gpGame->GetLocalPlayerGamePos()) {
             Widgets.push_back(new bitmapBorder(
-                0x16e, 0xfa, 0x43, 0x10f, 0,
+                366, 250, 67, 271, 0,
                 "trarrowr.pcx", 0x800));
         }
         m_leftArrow = NULL;
@@ -130,540 +130,540 @@ TSwapWindow::TSwapWindow(hero** heroes)
     Widgets.push_back(m_chatText);
 
     Widgets.push_back(new iconWidget(
-        0x180, 0x11, 0x20, 0x20, 0x73, "pskil32.def",
+        384, 17, 32, 32, 0x73, "pskil32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x180, 0x35, 0x20, 0x20, 0x74, "pskil32.def",
+        384, 53, 32, 32, 0x74, "pskil32.def",
         1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x180, 0x59, 0x20, 0x20, 0x75, "pskil32.def",
+        384, 89, 32, 32, 0x75, "pskil32.def",
         2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x180, 0x7d, 0x20, 0x20, 0x76, "pskil32.def",
+        384, 125, 32, 32, 0x76, "pskil32.def",
         3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        0x43, 0x2d, 0x20, 0x20, 0x69, "un32.def",
+        67, 45, 32, 32, 0x69, "un32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x67, 0x2d, 0x20, 0x20, 0x6f, "pskil32.def",
+        103, 45, 32, 32, 0x6f, "pskil32.def",
         4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x8b, 0x2d, 0x20, 0x20, 0x71, "pskil32.def",
+        139, 45, 32, 32, 0x71, "pskil32.def",
         5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xb0, 0x2d, 0x1e, 0x14, 0x6b, "imrl30.def",
+        176, 45, 30, 20, 0x6b, "imrl30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xd4, 0x2d, 0x1e, 0x14, 0x6d, "ilck30.def",
+        212, 45, 30, 20, 0x6d, "ilck30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        0x14a, 0x1b, 0x2e, 0x14, NULL, "smalfont.fnt",
+        330, 27, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 3, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x14a, 0x3f, 0x2e, 0x14, NULL, "smalfont.fnt",
+        330, 63, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x14a, 0x63, 0x2e, 0x14, NULL, "smalfont.fnt",
+        330, 99, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 5, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x14a, 0x87, 0x2e, 0x14, NULL, "smalfont.fnt",
+        330, 135, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 6, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x2c, 0x11, 0xc8, 0x14, NULL, "smalfont.fnt",
+        44, 17, 200, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 0x57, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x67, 0x3f, 0x20, 0x14, NULL, "smalfont.fnt",
+        103, 63, 32, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 0x51, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x8b, 0x3f, 0x20, 0x14, NULL, "smalfont.fnt",
+        139, 63, 32, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 0x53, font::CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new button(
-        0x0a, 0x2c, 0x34, 0x24, kSwapLeftQuestLog,
+        10, 44, 52, 36, kSwapLeftQuestLog,
         "hsbtns4.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        0x0a, 0x84, 0x30, 0x1e, kSwapSplitLeft,
+        10, 132, 48, 30, kSwapSplitLeft,
         "tsbtns.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        0x2e, 0x203, 0x16, 0x2e, kSwapLeftBackpackLeft,
+        46, 515, 22, 46, kSwapLeftBackpackLeft,
         "hsbtns3.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        0x12b, 0x203, 0x16, 0x2e, kSwapLeftBackpackRight,
+        299, 515, 22, 46, kSwapLeftBackpackRight,
         "hsbtns5.def", 0, 1, false, 0, 2));
 
     Widgets.push_back(new iconWidget(
-        0x22e, 0x2d, 0x20, 0x20, 0x6a, "un32.def",
+        558, 45, 32, 32, 0x6a, "un32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x251, 0x2d, 0x20, 0x20, 0x70, "pskil32.def",
+        593, 45, 32, 32, 0x70, "pskil32.def",
         4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x275, 0x2d, 0x20, 0x20, 0x72, "pskil32.def",
+        629, 45, 32, 32, 0x72, "pskil32.def",
         5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x29a, 0x2d, 0x1e, 0x14, 0x6c, "imrl30.def",
+        666, 45, 30, 20, 0x6c, "imrl30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2be, 0x2d, 0x1e, 0x14, 0x6e, "ilck30.def",
+        702, 45, 30, 20, 0x6e, "ilck30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        0x1a8, 0x1a, 0x2e, 0x14, NULL, "smalfont.fnt",
+        424, 26, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 8, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x1a8, 0x3e, 0x2e, 0x14, NULL, "smalfont.fnt",
+        424, 62, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 9, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x1a8, 0x62, 0x2e, 0x14, NULL, "smalfont.fnt",
+        424, 98, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 10, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x1a8, 0x86, 0x2e, 0x14, NULL, "smalfont.fnt",
+        424, 134, 46, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 11, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x22b, 0x11, 0xc8, 0x14, NULL, "smalfont.fnt",
+        555, 17, 200, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 0x58, font::LEFT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x251, 0x3f, 0x20, 0x14, NULL, "smalfont.fnt",
+        593, 63, 32, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 0x52, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x275, 0x3f, 0x20, 0x14, NULL, "smalfont.fnt",
+        629, 63, 32, 20, NULL, "smalfont.fnt",
         font::PRIMARY, 0x54, font::CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new button(
-        0x2e4, 0x2c, 0x34, 0x24, kSwapRightQuestLog,
+        740, 44, 52, 36, kSwapRightQuestLog,
         "hsbtns4.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        0x2e4, 0x84, 0x30, 0x1e, kSwapSplitRight,
+        740, 132, 48, 30, kSwapSplitRight,
         "tsbtns.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        0x1dd, 0x203, 0x16, 0x2e, kSwapRightBackpackLeft,
+        477, 515, 22, 46, kSwapRightBackpackLeft,
         "hsbtns3.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        0x2da, 0x203, 0x16, 0x2e, kSwapRightBackpackRight,
+        730, 515, 22, 46, kSwapRightBackpackRight,
         "hsbtns5.def", 0, 1, false, 0, 2));
 
     Widgets.push_back(new bitmapBorder(
-        0x101, 0x0d, 0x3a, 0x40, 1, NULL, 0x800));
+        257, 13, 58, 64, 1, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        0x1e5, 0x0d, 0x3a, 0x40, 2, NULL, 0x800));
+        485, 13, 58, 64, 2, NULL, 0x800));
 
     Widgets.push_back(new iconWidget(
-        0x45, 0x83, 0x20, 0x20, 0x0d, "cprsmall.def",
+        69, 131, 32, 32, 0x0d, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x69, 0x83, 0x20, 0x20, 0x0e, "cprsmall.def",
+        105, 131, 32, 32, 0x0e, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x8d, 0x83, 0x20, 0x20, 0x0f, "cprsmall.def",
+        141, 131, 32, 32, 0x0f, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xb1, 0x83, 0x20, 0x20, 0x10, "cprsmall.def",
+        177, 131, 32, 32, 0x10, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xd5, 0x83, 0x20, 0x20, 0x11, "cprsmall.def",
+        213, 131, 32, 32, 0x11, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xf9, 0x83, 0x20, 0x20, 0x12, "cprsmall.def",
+        249, 131, 32, 32, 0x12, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x11d, 0x83, 0x20, 0x20, 0x13, "cprsmall.def",
+        285, 131, 32, 32, 0x13, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        0x46, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        70, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x41, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x6a, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        106, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x42, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x8e, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        142, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x43, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0xb2, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        178, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x44, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0xd6, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        214, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x45, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0xfa, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        250, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x46, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x11e, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        286, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x47, font::RIGHT_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new iconWidget(
-        0x1e7, 0x83, 0x20, 0x20, 0x14, "cprsmall.def",
+        487, 131, 32, 32, 0x14, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x20b, 0x83, 0x20, 0x20, 0x15, "cprsmall.def",
+        523, 131, 32, 32, 0x15, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x22f, 0x83, 0x20, 0x20, 0x16, "cprsmall.def",
+        559, 131, 32, 32, 0x16, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x253, 0x83, 0x20, 0x20, 0x17, "cprsmall.def",
+        595, 131, 32, 32, 0x17, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x277, 0x83, 0x20, 0x20, 0x18, "cprsmall.def",
+        631, 131, 32, 32, 0x18, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x29b, 0x83, 0x20, 0x20, 0x19, "cprsmall.def",
+        667, 131, 32, 32, 0x19, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2bf, 0x83, 0x20, 0x20, 0x1a, "cprsmall.def",
+        703, 131, 32, 32, 0x1a, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        0x1e8, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        488, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x48, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x20c, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        524, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x49, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x230, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        560, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x4a, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x254, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        596, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x4b, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x278, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        632, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x4c, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x29c, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        668, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x4d, font::RIGHT_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        0x2c0, 0x99, 0x1d, 0x14, NULL, "tiny.fnt",
+        704, 153, 29, 20, NULL, "tiny.fnt",
         font::PRIMARY, 0x4e, font::RIGHT_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new iconWidget(
-        0xae, 0xb4, 0x2c, 0x2c, 0x96, "artifact.def",
+        174, 180, 44, 44, 0x96, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xe9, 0x188, 0x2c, 0x2c, 0x97, "artifact.def",
+        233, 392, 44, 44, 0x97, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xae, 0xe6, 0x2c, 0x2c, 0x98, "artifact.def",
+        174, 230, 44, 44, 0x98, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x30, 0xdb, 0x2c, 0x2c, 0x99, "artifact.def",
+        48, 219, 44, 44, 0x99, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xe3, 0x14e, 0x2c, 0x2c, 0x9a, "artifact.def",
+        227, 334, 44, 44, 0x9a, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xae, 0x119, 0x2c, 0x2c, 0x9b, "artifact.def",
+        174, 281, 44, 44, 0x9b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x60, 0xdb, 0x2c, 0x2c, 0x9c, "artifact.def",
+        96, 219, 44, 44, 0x9c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0x14e, 0x2c, 0x2c, 0x9d, "artifact.def",
+        275, 334, 44, 44, 0x9d, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xb4, 0x1bd, 0x2c, 0x2c, 0x9e, "artifact.def",
+        180, 445, 44, 44, 0x9e, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x30, 0x125, 0x2c, 0x2c, 0x9f, "artifact.def",
+        48, 293, 44, 44, 0x9f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x40, 0x157, 0x2c, 0x2c, 0xa0, "artifact.def",
+        64, 343, 44, 44, 0xa0, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x50, 0x18a, 0x2c, 0x2c, 0xa1, "artifact.def",
+        80, 394, 44, 44, 0xa1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x60, 0x1bd, 0x2c, 0x2c, 0xa2, "artifact.def",
+        96, 445, 44, 44, 0xa2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xe5, 0xb4, 0x2c, 0x2c, 0xa3, "artifact.def",
+        229, 180, 44, 44, 0xa3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0xb4, 0x2c, 0x2c, 0xa4, "artifact.def",
+        275, 180, 44, 44, 0xa4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0xe2, 0x2c, 0x2c, 0xa5, "artifact.def",
+        275, 226, 44, 44, 0xa5, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0x110, 0x2c, 0x2c, 0xa6, "artifact.def",
+        275, 272, 44, 44, 0xa6, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0x1cd, 0x2c, 0x2c, 0xa7, "artifact.def",
+        275, 461, 44, 44, 0xa7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         Widgets.push_back(new iconWidget(
-            0x2e, 0x1bd, 0x2c, 0x2c, 0xa8, "artifact.def",
+            46, 445, 44, 44, 0xa8, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     Widgets.push_back(new iconWidget(
-        0x25e, 0xb4, 0x2c, 0x2c, 0xa9, "artifact.def",
+        606, 180, 44, 44, 0xa9, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x299, 0x188, 0x2c, 0x2c, 0xaa, "artifact.def",
+        665, 392, 44, 44, 0xaa, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x25e, 0xe6, 0x2c, 0x2c, 0xab, "artifact.def",
+        606, 230, 44, 44, 0xab, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1e0, 0xdb, 0x2c, 0x2c, 0xac, "artifact.def",
+        480, 219, 44, 44, 0xac, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x293, 0x14e, 0x2c, 0x2c, 0xad, "artifact.def",
+        659, 334, 44, 44, 0xad, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x25e, 0x119, 0x2c, 0x2c, 0xae, "artifact.def",
+        606, 281, 44, 44, 0xae, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x210, 0xdb, 0x2c, 0x2c, 0xaf, "artifact.def",
+        528, 219, 44, 44, 0xaf, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0x14e, 0x2c, 0x2c, 0xb0, "artifact.def",
+        707, 334, 44, 44, 0xb0, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x264, 0x1bd, 0x2c, 0x2c, 0xb1, "artifact.def",
+        612, 445, 44, 44, 0xb1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1e0, 0x125, 0x2c, 0x2c, 0xb2, "artifact.def",
+        480, 293, 44, 44, 0xb2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1f0, 0x157, 0x2c, 0x2c, 0xb3, "artifact.def",
+        496, 343, 44, 44, 0xb3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x200, 0x18a, 0x2c, 0x2c, 0xb4, "artifact.def",
+        512, 394, 44, 44, 0xb4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x210, 0x1bd, 0x2c, 0x2c, 0xb5, "artifact.def",
+        528, 445, 44, 44, 0xb5, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x295, 0xb4, 0x2c, 0x2c, 0xb6, "artifact.def",
+        661, 180, 44, 44, 0xb6, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0xb4, 0x2c, 0x2c, 0xb7, "artifact.def",
+        707, 180, 44, 44, 0xb7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0xe2, 0x2c, 0x2c, 0xb8, "artifact.def",
+        707, 226, 44, 44, 0xb8, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0x110, 0x2c, 0x2c, 0xb9, "artifact.def",
+        707, 272, 44, 44, 0xb9, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0x1cd, 0x2c, 0x2c, 0xba, "artifact.def",
+        707, 461, 44, 44, 0xba, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         Widgets.push_back(new iconWidget(
-            0x1de, 0x1bd, 0x2c, 0x2c, 0xbb, "artifact.def",
+            478, 445, 44, 44, 0xbb, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     Widgets.push_back(new iconWidget(
-        0xae, 0xb4, 0x2c, 0x2c, 0x1b, "artifact.def",
+        174, 180, 44, 44, 0x1b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xe9, 0x188, 0x2c, 0x2c, 0x1c, "artifact.def",
+        233, 392, 44, 44, 0x1c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xae, 0xe6, 0x2c, 0x2c, 0x1d, "artifact.def",
+        174, 230, 44, 44, 0x1d, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x30, 0xdb, 0x2c, 0x2c, 0x1e, "artifact.def",
+        48, 219, 44, 44, 0x1e, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xe3, 0x14e, 0x2c, 0x2c, 0x1f, "artifact.def",
+        227, 334, 44, 44, 0x1f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xae, 0x119, 0x2c, 0x2c, 0x20, "artifact.def",
+        174, 281, 44, 44, 0x20, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x60, 0xdb, 0x2c, 0x2c, 0x21, "artifact.def",
+        96, 219, 44, 44, 0x21, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0x14e, 0x2c, 0x2c, 0x22, "artifact.def",
+        275, 334, 44, 44, 0x22, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xb4, 0x1bd, 0x2c, 0x2c, 0x23, "artifact.def",
+        180, 445, 44, 44, 0x23, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x30, 0x125, 0x2c, 0x2c, 0x24, "artifact.def",
+        48, 293, 44, 44, 0x24, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x40, 0x157, 0x2c, 0x2c, 0x25, "artifact.def",
+        64, 343, 44, 44, 0x25, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x50, 0x18a, 0x2c, 0x2c, 0x26, "artifact.def",
+        80, 394, 44, 44, 0x26, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x60, 0x1bd, 0x2c, 0x2c, 0x27, "artifact.def",
+        96, 445, 44, 44, 0x27, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xe5, 0xb4, 0x2c, 0x2c, 0x28, "artifact.def",
+        229, 180, 44, 44, 0x28, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0xb4, 0x2c, 0x2c, 0x29, "artifact.def",
+        275, 180, 44, 44, 0x29, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0xe2, 0x2c, 0x2c, 0x2a, "artifact.def",
+        275, 226, 44, 44, 0x2a, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0x110, 0x2c, 0x2c, 0x2b, "artifact.def",
+        275, 272, 44, 44, 0x2b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x113, 0x1cd, 0x2c, 0x2c, 0x2c, "artifact.def",
+        275, 461, 44, 44, 0x2c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         Widgets.push_back(new iconWidget(
-            0x2e, 0x1bd, 0x2c, 0x2c, 0x2d, "artifact.def",
+            46, 445, 44, 44, 0x2d, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     Widgets.push_back(new iconWidget(
-        0x25e, 0xb4, 0x2c, 0x2c, 0x2e, "artifact.def",
+        606, 180, 44, 44, 0x2e, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x299, 0x188, 0x2c, 0x2c, 0x2f, "artifact.def",
+        665, 392, 44, 44, 0x2f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x25e, 0xe6, 0x2c, 0x2c, 0x30, "artifact.def",
+        606, 230, 44, 44, 0x30, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1e0, 0xdb, 0x2c, 0x2c, 0x31, "artifact.def",
+        480, 219, 44, 44, 0x31, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x293, 0x14e, 0x2c, 0x2c, 0x32, "artifact.def",
+        659, 334, 44, 44, 0x32, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x25e, 0x119, 0x2c, 0x2c, 0x33, "artifact.def",
+        606, 281, 44, 44, 0x33, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x210, 0xdb, 0x2c, 0x2c, 0x34, "artifact.def",
+        528, 219, 44, 44, 0x34, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0x14e, 0x2c, 0x2c, 0x35, "artifact.def",
+        707, 334, 44, 44, 0x35, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x264, 0x1bd, 0x2c, 0x2c, 0x36, "artifact.def",
+        612, 445, 44, 44, 0x36, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1e0, 0x125, 0x2c, 0x2c, 0x37, "artifact.def",
+        480, 293, 44, 44, 0x37, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1f0, 0x157, 0x2c, 0x2c, 0x38, "artifact.def",
+        496, 343, 44, 44, 0x38, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x200, 0x18a, 0x2c, 0x2c, 0x39, "artifact.def",
+        512, 394, 44, 44, 0x39, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x210, 0x1bd, 0x2c, 0x2c, 0x3a, "artifact.def",
+        528, 445, 44, 44, 0x3a, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x295, 0xb4, 0x2c, 0x2c, 0x3b, "artifact.def",
+        661, 180, 44, 44, 0x3b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0xb4, 0x2c, 0x2c, 0x3c, "artifact.def",
+        707, 180, 44, 44, 0x3c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0xe2, 0x2c, 0x2c, 0x3d, "artifact.def",
+        707, 226, 44, 44, 0x3d, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0x110, 0x2c, 0x2c, 0x3e, "artifact.def",
+        707, 272, 44, 44, 0x3e, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2c3, 0x1cd, 0x2c, 0x2c, 0x3f, "artifact.def",
+        707, 461, 44, 44, 0x3f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         Widgets.push_back(new iconWidget(
-            0x1de, 0x1bd, 0x2c, 0x2c, 0x40, "artifact.def",
+            478, 445, 44, 44, 0x40, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     Widgets.push_back(new iconWidget(
-        0x44, 0x203, 0x2c, 0x2c, 0x59, "artifact.def",
+        68, 515, 44, 44, 0x59, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x72, 0x203, 0x2c, 0x2c, 0x5a, "artifact.def",
+        114, 515, 44, 44, 0x5a, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xa0, 0x203, 0x2c, 0x2c, 0x5b, "artifact.def",
+        160, 515, 44, 44, 0x5b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xce, 0x203, 0x2c, 0x2c, 0x5c, "artifact.def",
+        206, 515, 44, 44, 0x5c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xfc, 0x203, 0x2c, 0x2c, 0x5d, "artifact.def",
+        252, 515, 44, 44, 0x5d, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1f4, 0x203, 0x2c, 0x2c, 0x5e, "artifact.def",
+        500, 515, 44, 44, 0x5e, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x222, 0x203, 0x2c, 0x2c, 0x5f, "artifact.def",
+        546, 515, 44, 44, 0x5f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x250, 0x203, 0x2c, 0x2c, 0x60, "artifact.def",
+        592, 515, 44, 44, 0x60, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x27e, 0x203, 0x2c, 0x2c, 0x61, "artifact.def",
+        638, 515, 44, 44, 0x61, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2ac, 0x203, 0x2c, 0x2c, 0x62, "artifact.def",
+        684, 515, 44, 44, 0x62, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        0x1e, 0x57, 0x20, 0x20, 0xc8, "secsk32.def",
+        30, 87, 32, 32, 0xc8, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x42, 0x57, 0x20, 0x20, 0xc9, "secsk32.def",
+        66, 87, 32, 32, 0xc9, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x66, 0x57, 0x20, 0x20, 0xca, "secsk32.def",
+        102, 87, 32, 32, 0xca, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x8a, 0x57, 0x20, 0x20, 0xcb, "secsk32.def",
+        138, 87, 32, 32, 0xcb, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xae, 0x57, 0x20, 0x20, 0xcc, "secsk32.def",
+        174, 87, 32, 32, 0xcc, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xd2, 0x57, 0x20, 0x20, 0xcd, "secsk32.def",
+        210, 87, 32, 32, 0xcd, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0xf6, 0x57, 0x20, 0x20, 0xce, "secsk32.def",
+        246, 87, 32, 32, 0xce, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x11a, 0x57, 0x20, 0x20, 0xcf, "secsk32.def",
+        282, 87, 32, 32, 0xcf, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x1e4, 0x57, 0x20, 0x20, 0xd0, "secsk32.def",
+        484, 87, 32, 32, 0xd0, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x208, 0x57, 0x20, 0x20, 0xd1, "secsk32.def",
+        520, 87, 32, 32, 0xd1, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x22c, 0x57, 0x20, 0x20, 0xd2, "secsk32.def",
+        556, 87, 32, 32, 0xd2, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x250, 0x57, 0x20, 0x20, 0xd3, "secsk32.def",
+        592, 87, 32, 32, 0xd3, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x274, 0x57, 0x20, 0x20, 0xd4, "secsk32.def",
+        628, 87, 32, 32, 0xd4, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x298, 0x57, 0x20, 0x20, 0xd5, "secsk32.def",
+        664, 87, 32, 32, 0xd5, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2bc, 0x57, 0x20, 0x20, 0xd6, "secsk32.def",
+        700, 87, 32, 32, 0xd6, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        0x2e0, 0x57, 0x20, 0x20, 0xd7, "secsk32.def",
+        736, 87, 32, 32, 0xd7, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new bitmapBorder(
-        4, 0x242, 0x2d4, 0x12, 0x7a, "TStatBar.pcx", 0x800));
+        4, 578, 724, 18, 0x7a, "TStatBar.pcx", 0x800));
     Widgets.push_back(new textWidget(
-        4, 0x242, 0x2d4, 0x12, NULL, "smalfont.fnt",
+        4, 578, 724, 18, NULL, "smalfont.fnt",
         font::PRIMARY, 0x7b, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(
-        0x2dc, 0x237, 0x40, 0x1e, kSwapTradeRequestDone,
+        732, 567, 64, 30, kSwapTradeRequestDone,
         "iOkay.def", 0, 1, true, 0x1c, 2));
 
     Widgets.push_back(m_chatEdit);
@@ -1064,8 +1064,8 @@ void swapManager::DrawSelector()
                         m_border->Draw(0, 0, 0x24, 0x24,
                                      gpWindowManager->screenBitmap,
                                      x - 2, 0x81, true);
-                        gpWindowManager->UpdateScreen(x - 2, 0x81,
-                                                      0x24, 0x24);
+                        gpWindowManager->UpdateScreen(x - 2, 129,
+                                                      36, 36);
                     }
                 }
             }
@@ -1093,7 +1093,7 @@ void swapManager::DrawSelector()
         }
         m_border->Draw(0, 0, 0x24, 0x24, gpWindowManager->screenBitmap,
                      x, y, true);
-        gpWindowManager->UpdateScreen(x, y, 0x24, 0x24);
+        gpWindowManager->UpdateScreen(x, y, 36, 36);
     }
 }
 
@@ -2226,7 +2226,7 @@ void swapManager::SetRolloverText(int codeY)
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              0x7b, reinterpret_cast<int>(gText));
     m_parent->DrawWindow(false, 0x7a, 0x7b);
-    gpWindowManager->UpdateScreen(4, 0x242, 0x2d4, 0x12);
+    gpWindowManager->UpdateScreen(4, 578, 724, 18);
 }
 
 // Dreamcast proves this as one source statement with no locals; inlined in

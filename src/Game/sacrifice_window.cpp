@@ -1654,7 +1654,7 @@ void type_sacrifice_window::creature_click(
             amount = current_hero->heroArmy.numTroops[slot] - amount;
         if (creatureType != eCreatureNone && amount > 0) {
             TViewArmyWindow viewArmyWindow(
-                creatureType, 0x77, 0x20,
+                creatureType, 119, 32,
                 static_cast<unsigned char>(!right_click));
             viewArmyWindow.CenterWindow(-1, -1);
             if (right_click)
@@ -2053,7 +2053,7 @@ void type_skeleton_window::creature_click(
         || (slot == selected_index && side == selected_group)) {
         if (type != eCreatureNone) {
             TViewArmyWindow viewArmyWindow(
-                type, 0x77, 0x20,
+                type, 119, 32,
                 static_cast<unsigned char>(!right_click));
             viewArmyWindow.CenterWindow(-1, -1);
             if (right_click)

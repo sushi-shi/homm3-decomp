@@ -1004,7 +1004,7 @@ void NextSmackerFrame()
         if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
             gpWindowManager->FadeScreen(1, 4, false);
         else
-            gpWindowManager->UpdateScreen(0, 0, 0x320, 0x258);
+            gpWindowManager->UpdateScreen(0, 0, 800, 600);
         return;
     }
     if (SmackManager::updateScreen)
