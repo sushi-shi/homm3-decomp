@@ -13,21 +13,21 @@ executables.
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.69% matched (MAX)**
+**Windows `HEROES3.EXE`: 99.84% matched (MAX)**
 
-- Functions exact: 4,685 / 4,785 (97.9%)
-- Linked executable: code 99.4% (217,693 bytes sit in functions that are not yet exact; 10,813 of those bytes differ), data 100.0% of retail bytes in place
+- Functions exact: 4,728 / 4,785 (98.8%); 12 non-exact proven equivalent
+- Linked executable: code 99.7% (167,183 bytes sit in functions that are not yet exact; 5,646 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,674 exact (99.68%), HIST 4,719 exact (99.80%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,722 exact (99.84%), HIST 4,738 exact (99.87%).
 
-**Linked executable vs retail:** code 99.4% (13,204 of 2,328,058 bytes differ or are misplaced; 217,693 bytes sit in functions that are not yet exact, and 10,813 of those bytes differ when each function is aligned with retail's instruction by instruction (76,123 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (14 of 358,684 initialized bytes), resources exact; 227 code-order breaks, 261 import differences, 3 unpaired static initializers, 25 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.7% (7,256 of 2,328,058 bytes differ or are misplaced; 167,183 bytes sit in functions that are not yet exact, and 5,646 of those bytes differ when each function is aligned with retail's instruction by instruction (50,354 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (12 of 358,684 initialized bytes), resources exact; 222 code-order breaks, 153 import differences, 1 unpaired static initializers, 24 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3922 / 3997 (98.1%) |    99.69% |
-| `rmg`        |     6 |   345 / 370 (93.2%) |    99.39% |
+| `game`       |   123 | 3957 / 3997 (99.0%) |    99.86% |
+| `rmg`        |     6 |   353 / 370 (95.4%) |    99.59% |
 | `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
 | `codec`      |     4 |    43 / 43 (100.0%) |   100.00% |
@@ -50,31 +50,30 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.79% matched (MAX)**
+**GOG Complete map editor `h3maped.exe`: 99.88% matched (MAX)**
 
-- Functions exact: 6,095 / 6,162 (98.9%)
-- Linked executable: code 99.6% (76,560 bytes sit in functions that are not yet exact; 3,963 of those bytes differ), data 100.0% of retail bytes in place
+- Functions exact: 6,128 / 6,161 (99.5%); 6 non-exact proven equivalent
+- Linked executable: code 99.8% (47,550 bytes sit in functions that are not yet exact; 2,026 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,521 bytes of code. CUR 6,072 exact (99.74%), HIST 6,103 exact (99.87%).
+Weighted by size over 821,520 bytes of code. CUR 6,106 exact (99.86%), HIST 6,128 exact (99.93%).
 
-**Linked executable vs retail:** code 99.6% (4,848 of 1,236,494 bytes differ or are misplaced; 76,560 bytes sit in functions that are not yet exact, and 3,963 of those bytes differ when each function is aligned with retail's instruction by instruction (27,921 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (22 of 431,022 initialized bytes), resources exact; 493 code-order breaks, 408 import differences, 0 unpaired static initializers, 42 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.8% (2,488 of 1,236,494 bytes differ or are misplaced; 47,550 bytes sit in functions that are not yet exact, and 2,026 of those bytes differ when each function is aligned with retail's instruction by instruction (11,872 read position by position, where one instruction more or fewer shifts everything behind it); 100.0% leaving aside the inside of non-exact functions), data 100.0% (4 of 431,022 initialized bytes), resources exact; 477 code-order breaks, 0 import differences, 0 unpaired static initializers, 10 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module        | Units | Functions exact MAX | Fuzzy MAX |
-| :------------ | ----: | ------------------: | --------: |
-| `game`        |   164 | 5512 / 5544 (99.4%) |    99.82% |
-| `rmg`         |     6 |   447 / 481 (92.9%) |    99.50% |
-| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`       |     4 |    54 / 54 (100.0%) |   100.00% |
-| `victor`      |    14 |    26 / 26 (100.0%) |   100.00% |
-| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
+| Module       | Units | Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | ------------------: | --------: |
+| `game`       |   164 | 5531 / 5544 (99.8%) |    99.91% |
+| `rmg`        |     6 |   461 / 481 (95.8%) |    99.69% |
+| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`      |     4 |    54 / 54 (100.0%) |   100.00% |
+| `victor`     |    14 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,576 |    2,490 |  259,412 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,577 |    2,490 |  259,413 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     4,394 |      518 |   47,687 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
@@ -87,35 +86,34 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3ccmped-match-score:start -->
 
-**GOG Complete campaign editor `h3ccmped.exe`: 99.53% matched (MAX)**
+**GOG Complete campaign editor `h3ccmped.exe`: 99.75% matched (MAX)**
 
-- Functions exact: 1,590 / 1,610 (98.8%)
-- Linked executable: code 99.4% (20,968 bytes sit in functions that are not yet exact; 2,432 of those bytes differ), data 100.0% of retail bytes in place
+- Functions exact: 1,604 / 1,609 (99.7%)
+- Linked executable: code 99.6% (10,930 bytes sit in functions that are not yet exact; 1,886 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,950 bytes of code. CUR 1,586 exact (99.43%), HIST 1,599 exact (99.65%).
+Weighted by size over 265,949 bytes of code. CUR 1,599 exact (99.50%), HIST 1,604 exact (99.75%).
 
-**Linked executable vs retail:** code 99.4% (3,134 of 547,530 bytes differ or are misplaced; 20,968 bytes sit in functions that are not yet exact, and 2,432 of those bytes differ when each function is aligned with retail's instruction by instruction (11,412 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (0 of 254,904 initialized bytes), resources exact; 126 code-order breaks, 388 import differences, 0 unpaired static initializers, 4 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.6% (2,396 of 547,530 bytes differ or are misplaced; 10,930 bytes sit in functions that are not yet exact, and 1,886 of those bytes differ when each function is aligned with retail's instruction by instruction (6,680 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 100.0% (0 of 254,904 initialized bytes), resources exact; 126 code-order breaks, 0 import differences, 0 unpaired static initializers, 3 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module        | Units | Functions exact MAX | Fuzzy MAX |
-| :------------ | ----: | ------------------: | --------: |
-| `game`        |    44 | 1467 / 1486 (98.7%) |    99.46% |
-| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`       |     3 |    41 / 41 (100.0%) |   100.00% |
-| `victor`      |    14 |    26 / 26 (100.0%) |   100.00% |
-| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
+| Module       | Units | Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | ------------------: | --------: |
+| `game`       |    44 | 1481 / 1486 (99.7%) |    99.71% |
+| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`      |     3 |    41 / 41 (100.0%) |   100.00% |
+| `victor`     |    14 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,331 |    2,267 |  234,758 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,332 |    2,267 |  234,759 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     1,624 |    1,367 |   16,589 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |       472 |      164 |    5,662 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 3,750 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 3,754 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
@@ -133,29 +131,30 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [x] | Casts | 0 / 3,285 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
-| [x] | Unions | 0 / 8 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
-| [x] | gotos | 0 / 34 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
-| [x] | Placeholder and padding members | 0 / 92 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
+| [x] | Casts | 0 / 3,239 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
+| [ ] | Unions | 1 / 8 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
+| [ ] | gotos | 1 / 35 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
+| [x] | Placeholder and padding members | 0 / 83 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `m_*Padding`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
 | [x] | Placeholder names | 0 / 1 | C2 | other unknown-role, ordinal and address-derived identifiers (distinct names) | [naming-ownership](docs/cleanup/naming-ownership.md) |
-| [x] | Project-named globals | 0 / 521 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
-| [x] | Reused and slot-holder locals | 0 / 52 | D | locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, `dummy*`, `value2`, ...): split a local reused for unrelated values, name a slot holder by its role | [locals](docs/cleanup/locals.md) |
-| [x] | Compiler warnings | 0 / 1,073 | D | clang uninitialized-read, sequencing, width and sign diagnostics without a triage verdict | [compiler-warnings](docs/cleanup/compiler-warnings.md) |
+| [x] | Project-named globals | 0 / 517 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
+| [ ] | Reused and slot-holder locals | 7 / 65 | D | locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, `dummy*`, `value2`, ...): split a local reused for unrelated values, name a slot holder by its role | [locals](docs/cleanup/locals.md) |
+| [x] | Compiler warnings | 0 / 1,072 | D | clang uninitialized-read, sequencing, width and sign diagnostics without a triage verdict | [compiler-warnings](docs/cleanup/compiler-warnings.md) |
 | [x] | Per-TU compiler settings | 0 / 24 | D | units on a flag profile other than their image family's base (excluding precompiled headers): an original build setting or a fitting device | [inline-configuration](docs/cleanup/inline-configuration.md) |
-| [x] | 0/1 `int` functions | 0 / 139 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](docs/cleanup/boolean-types.md) |
-| [ ] | Undecided literals | 11 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
+| [x] | 0/1 `int` functions | 0 / 64 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](docs/cleanup/boolean-types.md) |
+| [ ] | `bool` from native names | — | D | declarations a native decorated name types `bool` (Dreamcast `_N`, Loki `b`) and `0`/`1` meeting a `bool` (`homm3 bool-literals`, from its cache) | [bool-literals](docs/cleanup/bool-literals.md) |
+| [ ] | Undecided literals | 25 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
 | [x] | Equal-valued enums | 0 | — | duplicate enum blocks without a reuse/retain decision (config/reviews/enum-reuse.tsv) | [enum-census](docs/cleanup/enum-census.md) |
-| [ ] | Inline-budget devices | 9 / 13 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](docs/cleanup/inline-configuration.md) |
+| [ ] | Inline-budget devices | 11 / 15 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](docs/cleanup/inline-configuration.md) |
 | [x] | MFC inline bodies by hand | 0 | D | AFX*.INL member bodies written out in the editors instead of `CWnd`/`CRect`/`CString`/`CButton` calls | [mfc-inline-helpers](docs/cleanup/mfc-inline-helpers.md) |
 | [x] | SDK macros and constants by hand | 0 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](docs/cleanup/sdk-constants.md) |
-| [x] | Bare blocks | 0 / 95 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
+| [ ] | Bare blocks | 19 / 95 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
 | [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](docs/cleanup/control-flow.md) |
-| [ ] | Flagged levers | 11 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
+| [ ] | Flagged levers | 18 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
 | [x] | Compiler expansions written as source | 0 | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](docs/cleanup/compiler-expansions.md) |
 | [x] | Negative offsets | 0 / 14 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](docs/reconstruction/address-arithmetic-audit.md) |
 | [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](docs/reconstruction/owner-pointer-audit.md) |
-| [x] | Manual varargs | 0 / 10 | D | `va_start` users and address-of-argument walks | [varargs](docs/cleanup/varargs.md) |
-| [x] | Dead declarations | 0 / 7 | D | functions declared in a header and spelled nowhere else | [naming-ownership](docs/cleanup/naming-ownership.md) |
+| [ ] | Manual varargs | 1 / 10 | D | `va_start` users and address-of-argument walks | [varargs](docs/cleanup/varargs.md) |
+| [ ] | Dead declarations | 64 / 71 | D | functions declared in a header and spelled nowhere else | [naming-ownership](docs/cleanup/naming-ownership.md) |
 
 <!-- reconstruction-debt:end -->
 
