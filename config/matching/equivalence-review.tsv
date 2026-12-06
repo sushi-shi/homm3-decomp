@@ -1,0 +1,6 @@
+# Hand review of `homm3 verify equivalence` behaviour differences (hand-maintained).
+# `homm3 verify equivalence --report` prints each review under its function in
+# docs/matching/equivalence.md. One row per reviewed function; keep the
+# evidence short and name the commit or source line it points at.
+image	unit	function	review
+game	cursor	?OnMoveHero@advManager@@QAEXPAVCMapChange@@@Z	Real source difference. CMCMoveHero::m_heroId (include/Game/netmsg.h) is `signed char` since 445947a62 (native-types retype from Dreamcast CodeView); before it was `unsigned char` and OnMoveHero was exact. Retail 0x481ed0+0xd zero-extends the byte (`xor ecx,ecx; mov cl,[esi+0x14]; cmp ecx,-1`), so the inlined game::GetHero's `which == -1` test is never true and id 0xff indexes heroPool; ours sign-extends (`movsx ecx,byte [esi+0x14]`) and returns NULL for 0xff. The header comment above the class still says retail zero-extends heroId. Fix: `unsigned char m_heroId` (m_standEnd's retype is harmless, it is only tested against 0).

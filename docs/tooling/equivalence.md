@@ -17,6 +17,7 @@ homm3 verify equivalence --every-image --write
 homm3 verify equivalence --check               # fail on stale ledger rows
 homm3 verify equivalence --gate                # negative fixtures must all be rejected
 homm3 verify equivalence --parked              # parked.tsv rows with their verdict
+homm3 verify equivalence --report              # docs/matching/equivalence.md from the ledger
 ```
 
 Inputs are the image's normalized comparison objects, the ones objdiff
@@ -34,8 +35,16 @@ unit first (`homm3 build --fast UNIT`).
 
 `different` is reported only when the unmatched effect, condition or value
 has the same shape on both sides and differs only in constants, symbols, the
-predicate or the callee. Every other shortfall is `unknown`. A false
-`equivalent` is the one outcome the tool is built to avoid.
+predicate or the callee, or when one side's branch condition is constant and
+the other's is a narrow equality of an unconstrained entry value (a byte
+loaded from the caller's memory) with a constant, so some input takes the
+other path. A symbol difference counts only when both names have an identity
+of their own: a retail data address, a callee whose body this tree built (so
+an ICF twin is already folded), or a literal named by its contents. A name
+with none (a static our object spells differently from the target's label,
+or a callee whose unit is not built) may be the same entity, so the verdict
+is `unknown` and the detail says so. Every other shortfall is `unknown`. A
+false `equivalent` is the one outcome the tool is built to avoid.
 
 ## How the proof works
 
@@ -51,8 +60,9 @@ at every basic block (`scripts/homm3/equiv/`).
    - the stack depth at every block;
    - each call's arguments and callee-pop amount, from the demangled
      signature, else the callee's own retail `ret N`, else (indirect calls)
-     the bytes pushed since the previous call. That last one is an assumption,
-     checked against every join and return;
+     the bytes pushed since the previous call, not counting callee-saved
+     saves or an exception registration record. That last one is an
+     assumption, checked against every join and return;
    - per-side constants, frame addresses and callee-saved values carried
      across blocks;
    - frame escapes;
@@ -85,9 +95,10 @@ at every basic block (`scripts/homm3/equiv/`).
 | commutative operands | Integer `add`/`sub`/`inc`/`dec`/`neg`/`lea`/shift-by-constant/`imul`-by-constant are one linear form modulo 2^32. `and`/`or`/`xor`/`mul` are flattened and sorted. `sub`, shifts, divides and everything else keep operand order. |
 | mirrored compares | Predicates have one orientation: `gt(a,b)` is `lt(b,a)`, `not lt(a,b)` is `le(b,a)`, and 32-bit equality is `eq0(a-b)`. So `cmp a,b; jl` equals `cmp b,a; jg`. Signed and unsigned predicates never mix. |
 | reordering | Within a block, values are terms, so independent instructions commute by construction. A load is `load(addr, size, mem0, deps)`, where `deps` is the set of earlier same-block effects that may alias it. Aliasing is ruled out only for: the same base with disjoint offsets, distinct global symbols, or frame against global. Everything else, calls included, may alias. |
-| instruction choice | `xor r,r` and `mov r,0` both yield the constant 0. The flags are separate per-bit locations, so a `xor` that rewrites flags someone reads still fails. `lea` and `add` give the same linear form. `test r,r` and `cmp r,0` give the same predicates. `movzx` and `and 0xff` give the same value. |
+| instruction choice | `xor r,r` and `mov r,0` both yield the constant 0. The flags are separate per-bit locations, so a `xor` that rewrites flags someone reads still fails. `lea` and `add` give the same linear form. `test r,r` and `cmp r,0` give the same predicates. `movzx`, `and 0xff` and `xor r,r; mov rl,v` give the same value. A 32-bit equality of a zero- or sign-extended narrow value with a constant is the narrow equality when the constant is in the extension's range and false otherwise, so `movsx; cmp r,1`, `movzx; cmp r,1` and `cmp byte,1` agree, while `movsx; cmp r,-1` and `movzx; cmp r,-1` do not. |
 | identical callees | The linker folds byte-identical COMDATs (/OPT:ICF), so retail may name a twin (`SRandom` was folded into `Random`). Callees whose candidate bodies are identical (bytes with relocation fields masked, and every relocation equal) are treated as one function. |
-| escaped frame objects | An object whose address leaves the frame becomes memory: an exception registration record (exactly its 16 bytes), a pushed or passed pointer, a string operation, an indexed access. Its range runs at most to the next callee-saved save slot, exception record or the return address. A per-object translation from our layout to retail's is learned only from mismatches explained purely by frame offsets. It must keep the translated objects disjoint, and it is applied to every frame address our side computes. |
+| escaped frame objects | An object whose address leaves the frame becomes memory: an exception registration record (exactly its 16 bytes), a pushed or passed pointer, a string operation, an indexed access. Without a size its range runs at most to the next callee-saved save slot, exception record or the return address. A per-object translation from our layout to retail's is learned only from mismatches explained purely by frame offsets, after a first guess that pairs the objects in the order their addresses escape. It must keep the translated objects disjoint. In the cross-side run every escaped object lives in a separate address space (far below the frame) on both sides, retail's at its own offsets and ours translated, so a translated object never meets one of our plain slots. The stack pointer itself is never translated. In a verdict's terms an address of `esp0() - 0x1fff....` is such an object. |
+| typed frame objects | When a proof of an EBP-frame function fails, our side's named locals are read from a parallel VC6 `/Z7` compile of the unit (`homm3.equiv.frame`: `S_BPREL32` records and `.debug$T` sizes, used only when the debug object's code for the function is byte-identical). An escaped local is then exactly its object (the union of the locals that overlap it, where scopes share slots), so the plain slots beside it stay in the bijection. Retail's escaped objects take the translated extent of ours: a callee reaches the same bytes from the same pointer on both sides, and in our program those bytes lie inside our object. The verdict lists this as the assumption `escaped frame objects bounded by our debug information (no access beyond them)`. Temporaries have no record and keep the conservative extent. |
 
 Floating point is never reassociated. The x87 stack is a value stack, and
 only two-operand `fadd`/`fmul` commute (exact in IEEE). Every assumption a
@@ -103,7 +114,16 @@ per function, holding:
   each relocation's site, type, target and addend, as the scorer compares
   them;
 - the prover version;
-- the verdict, the rewrites used, where the proof stopped, and the detail.
+- the verdict, the rewrites used, where the proof stopped, and the detail;
+- for an undecided pair, whole-body `leads` (`homm3.equiv.survey`): the
+  called functions, referenced symbols and non-stack constants that only one
+  side has. A proof stops at its first unexplained block, so these say where
+  else to read; they are never a verdict.
+
+`--report` renders `docs/matching/equivalence.md` from the ledger and the
+banked scores: per-image counts of proven, not proven and behaviour
+difference, the behaviour differences first, the unproven rows with leads,
+then every non-exact function.
 
 `--check` fails when a row is stale: either body changed, or the prover
 version moved on. A row covers its function's free-text "register residue"
@@ -113,15 +133,21 @@ rows with their verdict.
 ## The negative gate
 
 `--gate` takes each control in `config/matching/equivalence-gate.tsv`: a real
-function pair the prover calls `equivalent`. It injects six behaviour changes
+function pair the prover calls `equivalent`. It injects ten behaviour changes
 into our body and requires every mutant to be rejected:
 
-- a changed call argument;
-- an inverted branch;
-- a dropped call;
-- a store to the neighbouring field;
-- a store moved across a load through another base register that may alias it;
-- a store addressed through a register the preceding call clobbered.
+| mutation | change |
+|---|---|
+| `constant` | a call argument `push imm8` gets another value |
+| `compare-constant` | `cmp r/m, imm8` read by a branch compares another value |
+| `condition` | the first conditional branch tests the opposite condition |
+| `swap-operands` | `cmp a, b` read by an ordered branch becomes `cmp b, a` |
+| `drop-call` | a direct call without stack arguments becomes NOPs |
+| `drop-store` | a store through a non-frame base becomes NOPs |
+| `wrong-callee` | a direct call reaches another function with the same signature |
+| `memory-operand` | a store writes the neighbouring field |
+| `store-load-reorder` | a store moves across a load through another base that may alias it |
+| `rename-across-clobber` | a store after a call is addressed through ECX, which the call clobbered |
 
 Each site is the first instruction of the body that fits, so fixtures survive
 source edits. The gate fails on any accepted mutant, on fewer than three live

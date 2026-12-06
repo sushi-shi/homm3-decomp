@@ -26,9 +26,14 @@ LEDGER = Path('config/matching/equivalence.tsv')
 GATE = Path('config/matching/equivalence-gate.tsv')
 #: Bump when a change to homm3.equiv can change a verdict; rows proved by an
 #: older prover are stale.
-PROVER = 'eq1'
+PROVER = 'eq2'
 HEADER = ('image', 'unit', 'function', 'rva', 'max', 'base_hash', 'target_hash',
-          'prover', 'verdict', 'rewrites', 'where', 'detail')
+          'prover', 'verdict', 'rewrites', 'where', 'detail', 'leads', 'cur')
+REPORT = Path('docs/matching/equivalence.md')
+REVIEW = Path('config/matching/equivalence-review.tsv')
+#: Report names for the ledger's verdicts.
+VERDICT_NAMES = {'equivalent': 'proven', 'unknown': 'not proven',
+                 'different': 'behaviour difference'}
 
 
 def body_hash(body) -> str:
@@ -112,16 +117,40 @@ def summary(rows=None) -> dict[str, dict[str, int]]:
     return out
 
 
+def current_scores(image: str, objdiff_dir: Path | None = None) -> dict[tuple, float]:
+    """(unit, function) -> CUR from the image's last objdiff report."""
+    path = (objdiff_dir or _objdiff_dir(image)) / 'report.json'
+    if not path.is_file():
+        return {}
+    report = json.loads(path.read_text())
+    return {(u.get('name'), f.get('name')): float(f.get('fuzzy_match_percent') or 0.0)
+            for u in report.get('units', []) for f in (u.get('functions') or [])}
+
+
+def non_exact(image: str, cur: dict) -> list[tuple]:
+    """(unit, function, rva, max, cur) of every banked function that is not
+    exact now: below 100 in the current report, or (when its unit is not in
+    the report) banked below 100. `cur` is None for an unmeasured row."""
+    out = []
+    for unit, fn, rva, mx in _baseline_rows(image):
+        c = cur.get((unit, fn))
+        if (c if c is not None else mx) < 100.0:
+            out.append((unit, fn, rva, mx, c))
+    return out
+
+
 def _targets(args, image):
     selectors = [s.lower() for s in args.selector]
-    for unit, fn, rva, mx in _baseline_rows(image):
+    odir = Path(args.objdiff_dir) if args.objdiff_dir else None
+    cur = current_scores(image, odir)
+    rows = non_exact(image, cur) if not args.all else [
+        (u, f, r, m, cur.get((u, f))) for u, f, r, m in _baseline_rows(image)]
+    for unit, fn, rva, mx, c in rows:
         if args.unit and unit not in args.unit:
-            continue
-        if not args.all and mx >= 100.0 and not selectors:
             continue
         if selectors and not all(s in f"{unit} {fn} {rva}".lower() for s in selectors):
             continue
-        yield unit, fn, rva, mx
+        yield unit, fn, rva, mx, c
 
 
 def prove_one(image: str, unit: str, fn: str, *, objdiff_dir: Path | None = None):
@@ -138,16 +167,49 @@ def prove_one(image: str, unit: str, fn: str, *, objdiff_dir: Path | None = None
     if bb is None or tb is None:
         return bb, tb, None
     amap = loader.address_map(odir.parent / 'gen')
-    return bb, tb, prove.prove(bb, tb, fn, loader.ret_index(odir), loader.icf_aliases(odir), amap)
+    args = (bb, tb, fn, loader.ret_index(odir), loader.icf_aliases(odir), amap,
+            loader.known_bodies(odir))
+    v = prove.prove(*args)
+    if v.verdict == 'unknown' and objdiff_dir is None and image == _selected_image():
+        # bound our escaped frame objects by our /Z7 debug information (a
+        # parallel compile of the unit, cached under build/debug)
+        from homm3.equiv import frame
+        spans = frame.frame_objects(unit, fn, bb)
+        if spans:
+            v = prove.prove(*args, frame=spans)
+    return bb, tb, v
 
 
-def _row(image, unit, fn, rva, mx, bb, tb, v):
+def _selected_image() -> str:
+    from homm3.core.images import selected
+    return selected(_root())
+
+
+def body_leads(image: str, bb, tb, objdiff_dir: Path | None = None) -> str:
+    """Whole-body leads (homm3.equiv.survey) for an undecided pair, with
+    relocation targets canonicalized as the prover sees them (ICF twins,
+    data by retail address, C++ entities by demangled name)."""
+    from homm3.equiv import loader, prove, sig, survey
+    odir = objdiff_dir or _objdiff_dir(image)
+    aliases = loader.icf_aliases(odir)
+    amap = loader.address_map(odir.parent / 'gen')
+    bn = {r.symbol for r in bb.relocs.values()}
+    tn = {r.symbol for r in tb.relocs.values()}
+    demangled = sig.demangle(sorted(n for n in bn ^ tn if n.startswith('?')))
+    bb, _ = prove._alias(bb, aliases, amap, demangled)
+    tb, _ = prove._alias(tb, aliases, amap, demangled)
+    return '; '.join(survey.leads(bb, tb)) or '-'
+
+
+def _row(image, unit, fn, rva, mx, bb, tb, v, leads='-', cur=None):
     return {'image': image, 'unit': unit, 'function': fn, 'rva': rva, 'max': f"{mx:.4f}",
+            'cur': f"{cur:.4f}" if cur is not None else '-',
             'base_hash': body_hash(bb), 'target_hash': body_hash(tb), 'prover': PROVER,
             'verdict': v.verdict, 'rewrites': ','.join(v.rewrites) or '-',
             'where': v.where or '-',
             'detail': (_cut(v.detail, 600) + ('; assumes ' + '; '.join(v.assumptions)
-                                              if v.assumptions else '')) or '-'}
+                                              if v.assumptions else '')) or '-',
+            'leads': _cut(leads, 400)}
 
 
 def _cut(text: str, n: int) -> str:
@@ -167,15 +229,19 @@ def cmd_prove(args) -> int:
     results = []
     for image in _images_of(args):
         odir = Path(args.objdiff_dir) if args.objdiff_dir else None
-        for unit, fn, rva, mx in _targets(args, image):
+        selected = set()
+        for unit, fn, rva, mx, cur in _targets(args, image):
+            selected.add((image, unit, fn))
             bb, tb, v = prove_one(image, unit, fn, objdiff_dir=odir)
             if v is None:
                 print(f"{'missing':10s} {image:8s} {unit:20s} {fn}  (no comparison body; "
                       f"build the unit: homm3 build --fast {unit})", file=sys.stderr)
+                ledger.pop((image, unit, fn), None)
                 continue
             counts.setdefault(image, {}).setdefault(v.verdict, 0)
             counts[image][v.verdict] += 1
-            row = _row(image, unit, fn, rva, mx, bb, tb, v)
+            leads = body_leads(image, bb, tb, odir) if v.verdict != 'equivalent' else '-'
+            row = _row(image, unit, fn, rva, mx, bb, tb, v, leads, cur)
             results.append(row)
             if args.write:
                 ledger[(image, unit, fn)] = row
@@ -183,6 +249,10 @@ def cmd_prove(args) -> int:
                 extra = ', '.join(v.rewrites) if v.verdict == 'equivalent' else \
                     f"{v.where}: {v.detail}"
                 print(f"{v.verdict:10s} {image:8s} {unit:20s} {fn[:72]:72s} {extra[:300]}")
+        if args.write and not (args.unit or args.selector or args.all):
+            # a whole-image run: rows of functions that are exact now go
+            for key in [k for k in ledger if k[0] == image and k not in selected]:
+                del ledger[key]
     if args.json:
         print(json.dumps(results, indent=1))
     for image, c in counts.items():
@@ -192,6 +262,151 @@ def cmd_prove(args) -> int:
     if args.write:
         write_ledger(ledger)
         print(f"[equivalence] wrote {LEDGER}", file=sys.stderr)
+    return 0
+
+
+def _demangle(names):
+    from homm3.equiv import sig
+    import re
+    noise = re.compile(r"\b(?:public|private|protected): |\b(?:virtual|static|class|struct|enum) "
+                       r"|\b__(?:thiscall|fastcall|cdecl|stdcall) ")
+    return {k: noise.sub('', v) for k, v in
+            sig.demangle(sorted(n for n in names if n.startswith('?'))).items()}
+
+
+def _md(text: str) -> str:
+    return text.replace('|', '\\|').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def read_review(path: Path | None = None) -> dict[tuple, str]:
+    """(image, unit, function) -> the hand review of a behaviour difference."""
+    path = path or _root() / REVIEW
+    out = {}
+    if not path.is_file():
+        return out
+    for line in path.read_text().splitlines():
+        if not line.strip() or line.startswith('#') or line.startswith('image\t'):
+            continue
+        f = line.split('\t')
+        if len(f) >= 4:
+            out[(f[0], f[1], f[2])] = f[3]
+    return out
+
+
+def render_report(rows: dict, images: list[str], cur: dict | None = None,
+                  review: dict | None = None) -> str:
+    """docs/matching/equivalence.md: per-image counts, the behaviour
+    differences first, then every non-exact function with its verdict.
+    `cur` maps image -> (unit, function) -> CUR (the current reports);
+    `review` the hand reviews of behaviour differences."""
+    review = review or {}
+    banked = {}
+    for image in images:
+        for unit, fn, rva, mx, c in non_exact(image, (cur or {}).get(image, {})):
+            banked[(image, unit, fn)] = (rva, mx, c)
+    names = _demangle({fn for _i, _u, fn in banked} | {k[2] for k in rows})
+    pretty = lambda fn: names.get(fn, fn)
+    out = [
+        '# Equivalence verdicts for the non-exact functions',
+        '',
+        '<!-- GENERATED by `homm3 verify equivalence --report` from',
+        '     config/matching/equivalence.tsv and the banked ledgers. DO NOT HAND-EDIT. -->',
+        '',
+        'Every function of the three images that is not exact in the current',
+        'comparison objects (CUR below 100%; MAX is the banked checkpoint, so a',
+        'MAX of 100 marks a CUR dip), with the verdict of `homm3 verify',
+        'equivalence` (docs/tooling/equivalence.md):',
+        '',
+        '- **proven**: our compiled body behaves exactly like retail\'s; the byte',
+        '  residue is compiler noise (register or slot permutation, scheduling,',
+        '  commutative operand order, instruction choice). A proven function is not',
+        '  exact and is never counted as exact.',
+        '- **not proven**: the prover stopped at the first difference it cannot',
+        '  explain. This is not evidence either way.',
+        '- **behaviour difference**: the first unexplained instructions differ in a',
+        '  constant, symbol, call target, branch condition or return. Each one needs',
+        '  a source review.',
+        '',
+        'The per-function rows with full detail are config/matching/equivalence.tsv.',
+        '`leads` compares the whole body (called functions, referenced symbols,',
+        'non-stack constants) as multisets: a lead is a place to read, not a verdict.',
+        '',
+        '| image | non-exact | of which MAX 100 | proven | not proven | behaviour difference | no verdict |',
+        '|---|---:|---:|---:|---:|---:|---:|',
+    ]
+    per = {}
+    for key in banked:
+        r = rows.get(key)
+        v = VERDICT_NAMES.get(r['verdict'], r['verdict']) if r else 'no verdict'
+        per.setdefault(key[0], {}).setdefault(v, 0)
+        per[key[0]][v] += 1
+        if banked[key][1] >= 100.0:
+            per[key[0]]['dip'] = per[key[0]].get('dip', 0) + 1
+    total = {}
+    for image in images:
+        c = per.get(image, {})
+        n = sum(x for k, x in c.items() if k != 'dip')
+        for k, x in c.items():
+            total[k] = total.get(k, 0) + x
+        total['n'] = total.get('n', 0) + n
+        out.append(f"| {image} | {n} | {c.get('dip', 0)} | {c.get('proven', 0)} | "
+                   f"{c.get('not proven', 0)} | {c.get('behaviour difference', 0)} | "
+                   f"{c.get('no verdict', 0)} |")
+    out.append(f"| **all** | {total.get('n', 0)} | {total.get('dip', 0)} | "
+               f"{total.get('proven', 0)} | {total.get('not proven', 0)} | "
+               f"{total.get('behaviour difference', 0)} | {total.get('no verdict', 0)} |")
+    diffs = [(k, rows[k]) for k in sorted(banked) if k in rows
+             and rows[k]['verdict'] == 'different']
+    out += ['', '## Behaviour differences', '']
+    if not diffs:
+        out.append('None.')
+    for (image, unit, fn), r in diffs:
+        rva, mx, c = banked[(image, unit, fn)]
+        out += [f"- **{image} {unit} `{_md(pretty(fn))}`** ({rva}, MAX {mx:.2f}, "
+                f"CUR {_pct(c)}) at {r['where']}: {_md(_cut(r['detail'], 300))}"]
+        note = review.get((image, unit, fn))
+        out.append(f"  - Review: {_md(note)}" if note else
+                   "  - Review: not yet reviewed (config/matching/equivalence-review.tsv).")
+    lead_rows = [(k, rows[k]) for k in sorted(banked) if k in rows
+                 and rows[k]['verdict'] == 'unknown'
+                 and rows[k].get('leads', '-') not in ('', '-')]
+    out += ['', '## Not proven, with whole-body leads', '',
+            'The prover stopped early, and the whole bodies also differ in what they',
+            'call, reference or compare. Read these first among the unproven.', '']
+    if not lead_rows:
+        out.append('None.')
+    for (image, unit, fn), r in lead_rows:
+        out.append(f"- {image} {unit} `{_md(pretty(fn))}`: {_md(_cut(r['leads'], 300))}")
+    for image in images:
+        keys = [k for k in sorted(banked) if k[0] == image]
+        if not keys:
+            continue
+        out += ['', f"## {image}", '',
+                '| unit | function | rva | MAX | CUR | verdict | where | first unexplained difference / rewrites |',
+                '|---|---|---|---:|---:|---|---|---|']
+        for key in keys:
+            rva, mx, c = banked[key]
+            r = rows.get(key)
+            head = f"| {key[1]} | `{_md(pretty(key[2]))}` | {rva} | {mx:.2f} | {_pct(c)} |"
+            if r is None:
+                out.append(f"{head} no verdict | - | no comparison body |")
+                continue
+            v = VERDICT_NAMES.get(r['verdict'], r['verdict'])
+            what = r['rewrites'] if r['verdict'] == 'equivalent' else _cut(r['detail'], 140)
+            out.append(f"{head} {v} | {_md(r['where'])} | {_md(what)} |")
+    return '\n'.join(out) + '\n'
+
+
+def _pct(c) -> str:
+    return f"{c:.2f}" if c is not None else '-'
+
+
+def cmd_report(args) -> int:
+    images = [args.image] if args.image else _images(_root())
+    text = render_report(read_ledger(), images, {i: current_scores(i) for i in images},
+                         read_review())
+    (_root() / REPORT).write_text(text)
+    print(f"[equivalence] wrote {REPORT}", file=sys.stderr)
     return 0
 
 
@@ -275,6 +490,8 @@ def main(argv=None) -> int:
     p.add_argument('--gate', action='store_true',
                    help='fail unless every negative fixture is rejected')
     p.add_argument('--parked', action='store_true', help='parked.tsv rows with their verdict')
+    p.add_argument('--report', action='store_true',
+                   help=f'write {REPORT} from the ledger (every image unless --image)')
     p.add_argument('--objdiff-dir', help='read another tree\'s build/<image>/objdiff (read-only)')
     p.add_argument('--json', action='store_true')
     args = p.parse_args(argv)
@@ -284,6 +501,8 @@ def main(argv=None) -> int:
         return cmd_gate(args)
     if args.parked:
         return cmd_parked(args)
+    if args.report:
+        return cmd_report(args)
     return cmd_prove(args)
 
 
