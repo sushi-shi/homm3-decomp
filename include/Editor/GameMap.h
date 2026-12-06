@@ -711,6 +711,14 @@ private:
     TRefCountingPtr<_TImpl> _m_pImpl;
 };
 
+// The implicit destructor (h3maped 0x43971d) keeps retail's EH state around
+// the first member destructor only while ~_TPVector is not yet known nothrow:
+// ~TArray<TCell, 6>'s inlined copy has it, the standalone one, compiled after
+// the locale initializers' batch, does not (43.24%). Probes (2026-12-06): a
+// user-declared ~TCell, in the class or out of it, restores it here but drops
+// it from ~TArray's copy (83.65); an in-class TRefCountingPtr::_split
+// realigns the TArray groups with retail's COMDAT order but not this;
+// ~_TWrapper() {} is flat.
 class TGameMap::TLayer::TCell {
 public:
     // A new cell is plain water (h3maped 0x4395c8 stores the word 8).
