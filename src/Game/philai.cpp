@@ -1321,6 +1321,9 @@ static long value_of_hill_fort(const hero* current_hero,
 // the exact value ingredients. Complete expands the helper and its two hero
 // value accessors into the event arm: a qualifying unvisited hero receives
 // two power values, two knowledge values, and one tenth of the army value.
+// The two cached values are named locals: retail adds power into knowledge's
+// register (`add edi,esi`), which the accessors written inside the sum never
+// give in any operand order or grouping.
 DC_ADDRESS(0x11173c, 0x94)
 MAC_ADDRESS(0x143aa4, 0xb0)
 DC_LOC(2550, 11)
@@ -1332,8 +1335,9 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
             + 2 * current_hero->get_secondary_skill(eSecSkillDiplomacy)
         < 10)
         return 0;
-    return 2 * current_hero->get_value_of_power()
-        + 2 * current_hero->get_value_of_knowledge()
+    long power = current_hero->get_value_of_power();
+    long knowledge = current_hero->get_value_of_knowledge();
+    return 2 * power + 2 * knowledge
         + current_hero->heroArmy.get_AI_value() * 4 / 40;
 }
 
@@ -1527,15 +1531,22 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 // repeat pattern (indices 3/12/21 share one target, 6/9 another); Mac also
 // has all six calls and the same linked size at -O3.
 //
-// Residual (99.94%, 2026-11-28): the shr scratch register (ECX for EDX) in
-// the Logistics and Eagle Eye divisions only; compile-m finds one assembly
-// over all 64 handle offsets.
+// The switch is Dreamcast's: one case per skill in id order, each with its
+// own return (DC 3510 Archery, 3516 Scouting, 3539 Luck, 3552 Necromancy,
+// 3609 Learning, 3615 Defense are separate rows), and the fall-out
+// `return 0` after the switch (DC 3637), not a `default:` inside it.
+// Retail proves every arm was compiled separately: each division's sign
+// scratch takes the next register of VC6's ECX/EDX rotation, and the
+// sequence only fits with a division at Archery, Scouting, Luck and
+// Necromancy. C2 then cross-jumps the identical arms (Scouting, Necromancy
+// and Learning; Leadership and Luck; the Archery and Defense `/ 100` tails),
+// which is where the shared jump-table targets come from. Grouped case
+// labels or a shared `scaled / 100` tail reproduce the layout but drop
+// those divisions and leave the Logistics and Eagle Eye scratch one step
+// off (99.94%). With `default: return 0;` inside the switch the same arms
+// merge the other way round (86.50%).
 //
 // Source facts the body keeps:
-// - Archery goes through `scaled` into Defense's `/ 100` tail, as retail
-//   jumps there. DC 3510 divides inside the Archery arm, but a direct
-//   return scores 97.84% (Defense direct 93.84%, both without the trailing
-//   return 88.21%).
 // - The four getPrimarySkill * get_value_of_power/Knowledge products keep
 //   Mac's mullw operand order (that order raised Windows 78.20 -> 86.50%
 //   and Mac 97.59 -> 97.98%).
@@ -1544,28 +1555,10 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 //   Mac register ownership and are Windows byte-flat.
 // - The level and getPrimarySkill locals stay bytes: int promotions lowered
 //   the function (76.22% and 74.42% from 78.20%).
-//
-// Probes that did not help, at earlier states:
-// - Offense/Defense `armyValue * 7 / 100`: retail emits both arms because
-//   they differ only in a scratch register and in where
-//   `mov eax,0x51eb851f` schedules. Every spelling of either arm (named
-//   temporaries, `7L`, operand order, a `/ 100 * 7 + % 100 * 7 / 100`
-//   split) lowers to the same bytes or overshoots, and C2 cross-jumps
-//   them. Grouping the identical Scouting/Necromancy/Learning cases at
-//   Learning reproduces retail's placement but merges BattleTactics into
-//   Leadership/Luck; grouping Leadership+Luck makes the ret census exact
-//   but merges Offense into Defense.
 // - DC philai.obj never calls get_secondary_skill: get_skill_value and
 //   wants_skill index skillLevel directly (dc 0x1135c6,
-//   0x11382c..0x1139ac, 0x113b0c). Direct reads across philai are flat
-//   here but lowered aiValueOfEvent 96.69 -> 95.25% through its inlined
-//   helpers; the lead waits for a combined aiValueOfEvent pass.
-// - Mac's last mismatch was Estates GPR/FPR allocation; an operand swap, a
-//   named owner, a signed-byte owner local and a named AI-player reference
-//   did not improve it.
-// 2026-12-05 flat 99.94: direct SSLevel reads at the Eagle Eye wisdom test,
-// all wisdom tests, the top-level read, or all of them; a Logistics value
-// local. value_of_power is private, so no direct-read form exists.
+//   0x11382c..0x1139ac, 0x113b0c). Direct reads are byte-flat here but
+//   lowered aiValueOfEvent 96.69 -> 95.25% through its inlined helpers.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -1582,7 +1575,6 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
 
     long armyValue = 1000;
     long rangedValue = 500;
-    long scaled;
     if (complex_choice) {
         for (int group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT;
              group++) {
@@ -1605,18 +1597,18 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
     case eSecSkillArchery: {
         DATA(0x00640380)
         static const int const_archery_value[eMasteryExpert] = {16, 7, 11};
-        scaled = rangedValue * const_archery_value[level];
-        break;
+        return rangedValue * const_archery_value[level] / 100;
     }
     case eSecSkillLogistics:
         return armyValue / 10;
+    case eSecSkillScouting:
+        return armyValue / 20;
     case eSecSkillDiplomacy:
         return armyValue / 100;
     case eSecSkillNavigation:
         return static_cast<long>(
             g_aiWaterMapFraction * armyValue / 2.0);
     case eSecSkillLeadership:
-    case eSecSkillLuck:
         return armyValue / 50;
     case eSecSkillWisdom:
         if (complex_choice)
@@ -1627,6 +1619,8 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
         if (complex_choice)
             return our_hero->get_value_of_knowledge() / 10;
         return 1;
+    case eSecSkillLuck:
+        return armyValue / 50;
     case eSecSkillSiegeBallistics:
         return armyValue / 8;
     case eSecSkillEagleEye:
@@ -1635,6 +1629,8 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
         if (complex_choice)
             return our_hero->get_value_of_power() / 5;
         return 2;
+    case eSecSkillNecromancy:
+        return armyValue / 20;
     case eSecSkillEstates: {
         DATA(0x0064038c)
         static const long constEstateValue[eMasteryExpert] = {725, 725, 1550};
@@ -1684,15 +1680,12 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                    eArtifactBallista))
             return 0;
         return our_hero->GetPrimarySkill(ePriSkillAttack) * 10;
-    case eSecSkillScouting:
-    case eSecSkillNecromancy:
     case eSecSkillLearning:
         return armyValue / 20;
     case eSecSkillOffense:
         return armyValue * 7 / 100;
     case eSecSkillDefense:
-        scaled = armyValue * 7;
-        break;
+        return armyValue * 7 / 100;
     case eSecSkillIntelligence:
         if (complex_choice)
             return our_hero->get_value_of_knowledge()
@@ -1711,10 +1704,9 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                    eArtifactFirstAidTent))
             return 0;
         return 250;
-    default:
-        return 0;
     }
-    return scaled / 100;
+
+    return 0;
 }
 
 VA(0x00524dd0, 0xF3)
@@ -3849,13 +3841,15 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // now sees budget 86 (< 115), so retail's school, spring and well calls stay
 // out of line and the Mercenary Camp (cb 52) expands as retail does.
 // `predict-inline --cb-window` had placed retail at 1808..1823 for the old
-// helper costs. All call decisions, blocks and branches now agree. Two
-// residuals remain: the inlined library sum adds power into knowledge's
-// register (`add edi,esi`; every operand order and grouping measured is
-// byte-identical), and the SEER arm folds the vector base into the 19-byte
-// index chain where retail scales the index first (the same access in
-// advManager::DispatchEvent compiles retail's way; a hut reference, a
-// begin() spelling and int/short index casts do not reach it here).
+// helper costs. All call decisions, blocks and branches now agree. One
+// residual remains: the SEER arm folds the vector base into the 19-byte
+// index chain where retail scales the index first and loads gpGame after it
+// (the same access through advManager's map pointer in DispatchEvent
+// compiles retail's way). Byte-flat here: a hut reference or pointer, a
+// begin() spelling, int/short/unsigned long index locals and casts, a map
+// pointer local, and inline hut, map, vector and index getters taking the
+// game, the map or nothing. An inline getter taking the cell and a static
+// ValueOfSeer(hero, cell) helper move the inline budget (98.3%).
 // Preserve all canonical helper paths.
 DC_ADDRESS(0x113e24, 0x986)
 DC_LOC(3834, 286)

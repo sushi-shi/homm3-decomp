@@ -458,11 +458,14 @@ float type_AI_player::get_attack_bonus(short player)
 // its 0xc0 home. The final running sum is an explicit assignment, as in
 // getResourceValue. Together they let VC6 expand sort's _Unguarded_insert as
 // retail does (the += sum and independent counters keep it out of line).
-// Residual (99.6719%): one 64-bit bit-mask test loads its halves in another
-// order and four spill slots (this, town counter, town, building) rotate.
-// Shared town/resource counters (99.24) or one currentTown (99.16) are lower;
-// declaration order, for-scoped counters, operand order, a long cast sum and
-// the efficiency declaration's placement are byte-neutral.
+// The building and dwelling passes count their towns in one townIndex; the
+// marketplace pass has its own counter. One shared counter gives retail's
+// four spill homes (counter, town, building, this) and, through them, the
+// operand order of the 64-bit build-mask test (99.67 -> 100). Sharing the
+// resource counters too, or one currentTown, is lower (99.24, 99.16);
+// declaration order, for-scoped counters, the mask test's operand order or a
+// helper around it, a long cast sum and the efficiency declaration's
+// placement are byte-neutral.
 // Independent population locals or one collapsed value double lose native
 // stores. Direct final-loop reads are supported by DC; an accessor lost score.
 VA(0x00428740, 0x68E)
@@ -486,11 +489,9 @@ void type_AI_player::calculate_demand()
         resource_supply[supplyResource] = player->resources[supplyResource]
             + 2 * player->ai.turnProductionResource[supplyResource];
 
-    int buildingTownIndex;
-    for (buildingTownIndex = 0; buildingTownIndex < player->numTowns;
-         buildingTownIndex++) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[buildingTownIndex]);
+    int townIndex;
+    for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
+        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
         build_mask = currentTown->get_buildable_mask();
         int building;
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
@@ -513,11 +514,8 @@ void type_AI_player::calculate_demand()
         creatures[creature.type].amount = 0;
     }
 
-    int dwellingTownIndex;
-    for (dwellingTownIndex = 0; dwellingTownIndex < player->numTowns;
-         dwellingTownIndex++) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[dwellingTownIndex]);
+    for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
+        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.amount = currentTown->population[dwelling];
             if (gpGame->day >= 5) {
