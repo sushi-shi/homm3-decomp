@@ -6946,34 +6946,44 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // Mac 0x2430cc..0x243130 scans that neighbourhood with one map position
 // (level stored first, then rows and columns) passed whole to getMapItem;
 // Windows-flat in both images.
-// Residual: the first map lookup over-expands, the frame is 0x28
-// instead of 0x2c, and the common post-placement query adds a CFG block.
-// A generated family of scalar/corner/rectangle bounds, independent bound
-// orders, predecessor copy forms and nested present/absent scopes did not
-// improve it. Keep the retained retail map/helper calls as the next target;
-// do not replace them with a pasted body or an inline-depth pin.
-// Mac 0x242eac copies the incoming position once before the first map
-// formula, so that lookup is the map's own getMapItem, not the generator's
-// by-value forwarder (whose Mac callers copy twice). The forwarder plus a
-// one-use isConnectionPresent accessor scored 81.92% game / 87.76% editor,
-// but neither has native support; this form is 80.52% / 87.55%. Dropping
-// the map reference alias: 79.94% / 87.48%; the tail lookup through
-// position instead of previous is flat.
+// Retail's one retained getMapItem call (the first lookup, both images) is
+// a budget refusal inside the generator's by-value forwarder, not a refused
+// direct call: at the floor budget of 1000 the direct lookup (cb 53) always
+// expands, and the forwarder's nested lookup is refused once the root has
+// six more candidate sites behind it. The sites are the cell's getZone(),
+// isConnectionPresent() and getGuardColor() and the position accessors of
+// the two maximum bounds; retail accordingly tests the present bit in
+// memory and loads the colour apart from it (game +0x5a..+0x60), reads the
+// map through `this` without a map reference alias (+0x170), and reloads y
+// for the second bound. Mac 0x2431d4 copies the position twice at the last
+// lookup too (the forwarder; byte-neutral on Windows) and once at the
+// first (0x242eac), where Windows needs the forwarder. Game 80.52 -> 99.90,
+// editor 87.55 -> 100.
+// Measured (game / editor), with A the accessor sites ahead of the object
+// constructor and B those behind it: fewer than five sites 81.92 / 87.76
+// (the lookup still expands); five or more with no y accessor 99.30 /
+// 99.93 (the scan multiplies level by height in both); both y bounds
+// through getY() 99.90 / 95.83 (the editor's bound registers); B = 5
+// 95.14 / 95.83 (clearPlacementMarks stays a call). One cell pointer for
+// the scan, function-scope bounds/nearby/previous, other bound orders and
+// the level store ahead of the bounds are flat or lower.
+// Residual (game): after the connection marks are cleared the expanded
+// setPathClearance(1) loads the tile data into ecx where retail uses eax
+// (+0xd4). The setters testing isConnectionPresent() lower six functions.
 VA(0x005408E0, 0x23F)
 MAC_ADDRESS(0x242e88, 0x380) // anchor-callee createGroundConnection; thiscall, ret 0x10
 VA_AT(h3maped, 0x004a5a23, 0x1e4)
 void type_random_map_generator::openConnectionPath(
     TRmgMapPosition position, unsigned char narrow)
 {
-    type_random_map& map = m_map;
-    TRmgMapItem* item = map.getMapItem(position);
-    int zone = item->m_zoneState.m_zone;
+    TRmgMapItem* item = getMapItem(position);
+    int zone = item->getZone();
     if (item->m_movement.m_cost >= RMG_REACHED_COST_LIMIT)
         return;
     while (item->m_movement.m_cost > 0) {
-        if (item->m_connection.m_present) {
+        if (item->isConnectionPresent()) {
             TRmgObjectPropertiesRef* properties = selectObjectPrototype(
-                eTerrainDirt, BORDER_GUARD, item->m_connection.m_guardColor);
+                eTerrainDirt, BORDER_GUARD, item->getGuardColor());
             type_object* object = new type_object(properties);
             item->m_connection.m_present = 0;
             item->m_connection.m_guardColor = 0;
@@ -6986,20 +6996,20 @@ void type_random_map_generator::openConnectionPath(
             TRmgZoneBounds bounds;
             bounds.m_minimumX = max(position.m_x - 1, 0);
             bounds.m_minimumY = max(position.m_y - 1, 0);
-            bounds.m_maximumX = min(position.m_x + 2, map.getWidth());
-            bounds.m_maximumY = min(position.m_y + 2, map.getHeight());
+            bounds.m_maximumX = min(position.getX() + 2, m_map.getWidth());
+            bounds.m_maximumY = min(position.getY() + 2, m_map.getHeight());
             TRmgMapPosition nearby;
             nearby.m_z = position.m_z;
             for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                 for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                    TRmgMapItem* cell = map.getMapItem(nearby);
+                    TRmgMapItem* cell = m_map.getMapItem(nearby);
                     if (cell->m_zoneState.m_zone == zone)
                         cell->setObstacleFill(0);
                 }
             }
         }
         position = previous;
-        item = map.getMapItem(previous);
+        item = getMapItem(previous);
     }
 }
 

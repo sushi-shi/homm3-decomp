@@ -1205,6 +1205,13 @@ struct TRmgMapItem {
     // two facts). Other zone reads stay direct until measured.
     int getZone() const { return m_zoneState.m_zone; }
 
+    // Connection-mark reads of the path opener (openConnectionPath has the
+    // evidence): retail tests the present bit in memory and loads the key
+    // colour separately, and the two inline sites are part of the count
+    // that leaves its first map lookup a call. Role-derived names.
+    unsigned char isConnectionPresent() const { return m_connection.m_present; }
+    int getGuardColor() const { return m_connection.m_guardColor; }
+
     TRmgMapItem();
     // Written out in rmg.cpp, behind the constructor.
     ~TRmgMapItem();
