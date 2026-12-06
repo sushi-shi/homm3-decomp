@@ -108,9 +108,10 @@ private:
     TCreatureType ArmyType;
     int ArmySize;
     // Inferred helpers; no native record. The combat constructor passes the
-    // morale to its description through getMorale(), and create_luck_widget
-    // limits getLuck(): retail holds both values the way an inlined getter's
-    // result is held (TViewArmyWindow constructor 97.80 -> 99.02).
+    // morale to its description through getMorale() and reads the luck into
+    // a local through getLuck() before its description: retail holds both
+    // values the way an inlined getter's result is held (TViewArmyWindow
+    // constructor 97.80 -> 100).
     int getMorale() const { return morale; }
     int getLuck() const { return luck; }
     int morale;

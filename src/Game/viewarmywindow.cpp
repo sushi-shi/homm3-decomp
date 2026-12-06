@@ -172,16 +172,19 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // morale description then read iMorale directly: retail holds that value
     // as an inlined getter's result (docs/vc6/regalloc.md, 3a-1), and with
     // getMorale() there the DC order is 98.57 and the branch-first order
-    // 98.40. create_luck_widget reads the luck through getLuck() for its limit
-    // (98.57 -> 99.02).
-    // Measured and rejected at that state: getLuck() as the luck
-    // description's argument (94.92), a luck or magic-terrain local before
-    // that call (98.47, 98.69), getMorale() or the parameter inside
+    // 98.40.
+    // 2026-12-06 (99.02 -> 100): the luck description takes a local read
+    // before the call, and create_luck_widget limits the member directly.
+    // Dreamcast line 102 reads the luck member (0x190d3a) on its own row
+    // between create_luck_widget (line 100) and the description call (107);
+    // morale has no such row. Retail loads the luck into EAX ahead of the
+    // call's other arguments, as a named value is loaded. The local's name
+    // is inferred. getLuck() directly as the argument is one more top-level
+    // inline site and stops reserve's _Ucopy expanding (96.45); getLuck()
+    // inside the limit with the local 98.47; a magic-terrain local 99.54.
+    // Measured and rejected earlier: getMorale() or the parameter inside
     // create_morale_widget (98.38..98.54), the parameter inside
     // create_luck_widget (98.79).
-    // Residual: retail loads iLuck into EAX before the luck description's
-    // other arguments, and the luck limit's three temporaries are stored in
-    // another order.
     // DC lines 98/107 append the returned strings, and retail retains the
     // append calls. Complete reloads ArmyType for each added creature arg.
     morale_help += group->get_morale_description(
@@ -190,8 +193,9 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         groupAlignments);
 
     create_luck_widget(this_army->GetLuck(false));
+    int currentLuck = getLuck();
     luck_help += group->get_luck_description(
-        ArmyType, luck, thisHero, ourTown,
+        ArmyType, currentLuck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
 
     create_spell_influence_widgets(this_army);
@@ -970,7 +974,7 @@ void TViewArmyWindow::create_luck_widget(int new_luck)
     Widgets.push_back(new iconWidget(
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
-        limit(-3, getLuck(), 3) + 3, 0, false, 0,
+        limit(-3, luck, 3) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
 }
 
