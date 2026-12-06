@@ -16,7 +16,8 @@
 
 // Source-private in the Dreamcast compiland. Retail's constructor stores the
 // active dialog here and its destructor clears it after deleting the widgets.
-DATA(0x006972d8) static TGameTypeWindow* g_gameTypeWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006972d8) static TGameTypeWindow* g_gameTypeDlg;
 
 // Defined ahead of the handler's hover ID: retail's .data has the two background
 // names at 0x6780e8 and the hover id behind them at 0x6780f0.
@@ -41,7 +42,7 @@ DC_LOC(59, 34)
 TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     : heroWindow(0, 0, 800, 600, 0)
 {
-    g_gameTypeWindow = this;
+    g_gameTypeDlg = this;
     gpGame->is_tutorial = false;
 
     Widgets.reserve(NWIDGETS);
@@ -100,7 +101,7 @@ TGameTypeWindow::~TGameTypeWindow()
         if (*it)
             delete *it;
     }
-    g_gameTypeWindow = NULL;
+    g_gameTypeDlg = NULL;
 }
 
 // DC GameTypeWindowHandler is a (static) procedure of this file.
@@ -166,7 +167,7 @@ static int GameTypeWindowHandler(message& msg)
             exitFlag = true;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_gameTypeWindow->findWidget(msg.mouseX, msg.mouseY);
+        int hoverID = g_gameTypeDlg->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             redraw = true;
             lastIMHoverID = hoverID;
@@ -174,30 +175,30 @@ static int GameTypeWindowHandler(message& msg)
             if (!gbNoCDRom) {
                 for (int id = TGameTypeWindow::SINGLE_ID;
                      id <= TGameTypeWindow::QUIT_ID; ++id) {
-                    g_gameTypeWindow->GetWidget(id)->send_message(
+                    g_gameTypeDlg->GetWidget(id)->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
                 }
             } else {
-                g_gameTypeWindow->GetWidget(
+                g_gameTypeDlg->GetWidget(
                     TGameTypeWindow::MULTIPLAYER_ID)->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
-                g_gameTypeWindow->GetWidget(
+                g_gameTypeDlg->GetWidget(
                     TGameTypeWindow::QUIT_ID)->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
             }
 
             if (hoverID != -1) {
-                g_gameTypeWindow->GetWidget(hoverID)->send_message(
+                g_gameTypeDlg->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
         }
     }
 
     if (VideoNeedsUpdate() || redraw) {
-        g_gameTypeWindow->DrawWindow(
+        g_gameTypeDlg->DrawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
         gpWindowManager->UpdateScreen(526, 7, 250, 560);

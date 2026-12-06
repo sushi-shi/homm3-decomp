@@ -227,7 +227,8 @@ DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[63][2] = {
     { -1, -1 }
 };
 
-DATA(0x006991c0) static THighScoreWindow* g_highScoreWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006991c0) static THighScoreWindow* g_highScoreDialog;
 
 // Dreamcast attributes the implicit class-end destructors to hiscore.cpp
 // at lines 256 and 382. Both dialogs are used only by this manager.
@@ -624,7 +625,7 @@ THighScoreWindow::THighScoreWindow()
     bIsStandard = gpHighScoreManager->m_highScoreType == 1;
     iCreatureFrame = 0;
     lLastServe = GameTime::Get();
-    g_highScoreWindow = this;
+    g_highScoreDialog = this;
 
     Widgets.reserve(18);
 
@@ -680,7 +681,7 @@ THighScoreWindow::THighScoreWindow()
         DATA_COMPGEN(0x0067f4f8, highScoreBackground1, "hiscore.pcx"));
 
     for (i = 0; i < 11; ++i) {
-        g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][i]
+        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][i]
             ->show();
     }
 }
@@ -828,15 +829,15 @@ DC_LOC(1014, 18)
 static void UpdateCreatures()
 {
     for (int row = 0; row < 11; ++row) {
-        g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][row]
+        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
             ->hide();
-        g_highScoreWindow->Creatures[!g_highScoreWindow->bIsStandard][row]
+        g_highScoreDialog->Creatures[!g_highScoreDialog->bIsStandard][row]
             ->hide();
-        g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][row]
+        g_highScoreDialog->Creatures[g_highScoreDialog->bIsStandard][row]
             ->show();
     }
-    g_highScoreWindow->Update();
-    g_highScoreWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+    g_highScoreDialog->Update();
+    g_highScoreDialog->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                  heroWindow::MAX_WIDGET_ID);
 }
 
@@ -867,12 +868,12 @@ static int HighScoreWindowHandler(message& msg)
 
         switch (msg.codeY) {
         case THighScoreWindow::STANDARD_ID:
-            g_highScoreWindow->bIsStandard = 1;
+            g_highScoreDialog->bIsStandard = 1;
             UpdateCreatures();
             break;
 
         case THighScoreWindow::CAMPAIGN_ID:
-            g_highScoreWindow->bIsStandard = 0;
+            g_highScoreDialog->bIsStandard = 0;
             UpdateCreatures();
             break;
 
@@ -889,12 +890,12 @@ static int HighScoreWindowHandler(message& msg)
             WriteHighScores();
 
             for (int reset = 0; reset < 11; ++reset) {
-                g_highScoreWindow->Creatures[1][reset]->SetSprite(
+                g_highScoreDialog->Creatures[1][reset]->SetSprite(
                     highScoreCreatureImageName(reset, 1));
-                g_highScoreWindow->Creatures[1][reset]->SetIconFrame(0);
-                g_highScoreWindow->Creatures[0][reset]->SetSprite(
+                g_highScoreDialog->Creatures[1][reset]->SetIconFrame(0);
+                g_highScoreDialog->Creatures[0][reset]->SetSprite(
                     highScoreCreatureImageName(reset, 0));
-                g_highScoreWindow->Creatures[0][reset]->SetIconFrame(0);
+                g_highScoreDialog->Creatures[0][reset]->SetIconFrame(0);
             }
             }
             break;
@@ -910,22 +911,22 @@ static int HighScoreWindowHandler(message& msg)
     }
     else {
         unsigned long now = GameTime::Get();
-        if (GameTime::Elapsed(now, g_highScoreWindow->lLastServe) <= 200)
+        if (GameTime::Elapsed(now, g_highScoreDialog->lLastServe) <= 200)
             return MESSAGE_DISPATCH_CONSUME;
 
-        g_highScoreWindow->lLastServe = now;
+        g_highScoreDialog->lLastServe = now;
         for (int frame = 0; frame < 11; ++frame) {
-            int& frameNumber = g_highScoreWindow
-                ->CreatureFrames[g_highScoreWindow->bIsStandard][frame];
-            iconWidget*& creature = g_highScoreWindow
-                ->Creatures[g_highScoreWindow->bIsStandard][frame];
+            int& frameNumber = g_highScoreDialog
+                ->CreatureFrames[g_highScoreDialog->bIsStandard][frame];
+            iconWidget*& creature = g_highScoreDialog
+                ->Creatures[g_highScoreDialog->bIsStandard][frame];
             ++frameNumber;
             if (frameNumber >= creature->Sprite->GetNumFrames(0))
                 frameNumber = 0;
             creature->send_message(widget::WIDGET_SET_ICON_FRAME, frameNumber);
         }
-        g_highScoreWindow->Update();
-        g_highScoreWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_highScoreDialog->Update();
+        g_highScoreDialog->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
     }
 

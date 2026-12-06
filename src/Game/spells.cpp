@@ -59,9 +59,10 @@ static int updateSpellTarget(long hex);
 // provisional, from the one modelled consumer: with the byte set,
 // SpellTargetMessage's Teleport arm stops naming the stack under the
 // cursor and prints the fixed row instead, which is the second click of
-// a two-click cast. No DC row carries it.
+// a two-click cast. No DC row carries it. Name fits retail's .bss order;
+// no native spelling.
 DATA(0x006a3cac)
-static bool g_teleportSourcePicked;
+static bool g_teleportOriginPicked;
 
 // One row per spell effect (spelleffect_type.h): its .def sprite, its
 // Immersion effect and its overlay placement word. spells.obj's .rdata
@@ -501,7 +502,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
     }
 
     case eSpellTeleport:
-        g_teleportSourcePicked = false;
+        g_teleportOriginPicked = false;
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, 0)) {
             NormalDialog(GameText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -513,7 +514,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
         gpWindowManager->DoDialog(NULL, HandleCastTeleport, 0);
         if (!giNextAction)
             break;
-        g_teleportSourcePicked = true;
+        g_teleportOriginPicked = true;
         gpWindowManager->DoDialog(NULL, HandleGetTeleportDestination, 0);
         break;
 
@@ -4754,7 +4755,7 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
         // The destination half of the two-click teleport: once a source
         // stack is latched the rollover stops naming stacks and prints
         // the fixed "pick a destination" row instead.
-        if (g_teleportSourcePicked) {
+        if (g_teleportOriginPicked) {
             mainWindow->combat_message((*GameText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }

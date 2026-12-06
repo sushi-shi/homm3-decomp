@@ -26,7 +26,9 @@
 // Retail .bss 0x695000. The constructor publishes itself here for the chat
 // edit callbacks and the destructor clears the slot. The Dreamcast image has
 // the corresponding compiland-local pointer at 0x1bf12c.
-DATA(0x00695000) static TCombatWindow* g_combatWindow;
+// Defined with a zero: retail lays it out behind combatwindow's
+// walk-ordered .bss (docs/vc6/data-layout.md).
+DATA(0x00695000) static TCombatWindow* g_combatWindow = NULL;
 
 // DC records only the TCheatCode local, and DC line93 records text-resource
 // indexing followed by string assignment; the shared markGameAsCheated

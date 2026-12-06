@@ -20,7 +20,8 @@
 #include "widget.h"
 #include "winmgr.h"
 
-DATA(0x0069cd20) static TQuestLogWindow* g_questLogWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x0069cd20) static TQuestLogWindow* g_questLogWnd;
 
 // Dreamcast (0x1165dc) and Mac (0x148fe4) place the slider callback ahead
 // of the constructor. VC6 defers the file-static body until the
@@ -32,9 +33,9 @@ MAC_ADDRESS(0x148fe4, 0x54)
 DC_LOC(34, 5)
 static void QuestSliderCallback(int state, heroWindow* parent_window)
 {
-    g_questLogWindow->m_firstVisibleQuest = state;
-    g_questLogWindow->UpdateQuestLocators();
-    g_questLogWindow->DrawWindow(
+    g_questLogWnd->m_firstVisibleQuest = state;
+    g_questLogWnd->UpdateQuestLocators();
+    g_questLogWnd->DrawWindow(
         true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -194,8 +195,8 @@ void DoQuestLog(int player)
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
-    g_questLogWindow = new TQuestLogWindow;
-    if (!g_questLogWindow)
+    g_questLogWnd = new TQuestLogWindow;
+    if (!g_questLogWnd)
         MemError();
 
     int numberSeerHuts = gpGame->worldMap.SeerHutList.size();
@@ -203,23 +204,23 @@ void DoQuestLog(int player)
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
         if (hut.QuestActiveforPlayer(player))
-            g_questLogWindow->m_seerHutLogList.push_back(i);
+            g_questLogWnd->m_seerHutLogList.push_back(i);
     }
 
     for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); ++i) {
         TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
         if (guard.questActiveforPlayer(player))
-            g_questLogWindow->m_seerHutLogList.push_back(numberSeerHuts + i);
+            g_questLogWnd->m_seerHutLogList.push_back(numberSeerHuts + i);
     }
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
-    msg.extra = g_questLogWindow->m_seerHutLogList.size()
+    msg.extra = g_questLogWnd->m_seerHutLogList.size()
         - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
-    g_questLogWindow->BroadcastMessage(msg);
+    g_questLogWnd->BroadcastMessage(msg);
 
-    g_questLogWindow->UpdateQuestLocators();
-    g_questLogWindow->DoModal(false);
-    delete g_questLogWindow;
+    g_questLogWnd->UpdateQuestLocators();
+    g_questLogWnd->DoModal(false);
+    delete g_questLogWnd;
 }

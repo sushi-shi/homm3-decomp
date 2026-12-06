@@ -30,7 +30,8 @@ static void UpdateHillFort(bool bFirstUpdate);
 
 // Retail's constructor stores the active dialog here and its destructor
 // clears the same slot before the widget-vector teardown.
-DATA(0x00699194) static THillFortWindow* g_hillFortWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x00699194) static THillFortWindow* g_hillFortView;
 
 // Complete adds the base-map elemental exclusions to the IsBaseCreature
 // checks. Snapshot the creature type before reading the map version.
@@ -63,7 +64,7 @@ DC_LOC(65, 101)
 THillFortWindow::THillFortWindow()
     : heroWindow(50, 50, 652, 348, SAVEBACK)
 {
-    g_hillFortWindow = this;
+    g_hillFortView = this;
     hero* currentHero = gpGame->GetCurrHero();
 
     Widgets.reserve(NWIDGETS);
@@ -188,7 +189,7 @@ MAC_ADDRESS(0x10925c, 0xb4)
 DC_LOC(169, 5)
 THillFortWindow::~THillFortWindow()
 {
-    g_hillFortWindow = NULL;
+    g_hillFortView = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
@@ -535,7 +536,7 @@ void THillFortWindow::HandleClick(message& msg)
     case CREATURE_PORTRAIT_7_ID:
         {
             int creature =
-                g_hillFortWindow->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
+                g_hillFortView->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature == eCreatureNone)
                 break;
             TViewArmyWindow view_army_window(creature, 119, 32, !rightClick);
@@ -565,7 +566,7 @@ static int HillFortWindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
-            g_hillFortWindow->HandleClick(msg);
+            g_hillFortView->HandleClick(msg);
             break;
         case widget::WIDGET_DESELECT:
             if (msg.codeY == DIALOG_RETURN_OK) {
@@ -580,13 +581,13 @@ static int HillFortWindowHandler(message& msg)
                 case THillFortWindow::UPGRADE_BUTTON_5_ID:
                 case THillFortWindow::UPGRADE_BUTTON_6_ID:
                 case THillFortWindow::UPGRADE_BUTTON_7_ID:
-                    g_hillFortWindow->UpgradeSlot(
+                    g_hillFortView->UpgradeSlot(
                         msg.codeY - THillFortWindow::UPGRADE_BUTTON_1_ID, true);
                     refreshWindow = true;
                     break;
 
                 case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-                    g_hillFortWindow->UpgradeAll();
+                    g_hillFortView->UpgradeAll();
                     refreshWindow = true;
                     break;
 
@@ -599,7 +600,7 @@ static int HillFortWindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_hillFortWindow->findWidget(msg.mouseX, msg.mouseY);
+        int hoverID = g_hillFortView->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID == lastIMHoverID)
             return MESSAGE_DISPATCH_CONSUME;
 
@@ -626,7 +627,7 @@ static int HillFortWindowHandler(message& msg)
         case THillFortWindow::CREATURE_PORTRAIT_6_ID:
         case THillFortWindow::CREATURE_PORTRAIT_7_ID:
             msg.extra = reinterpret_cast<int>(akCreatureTypeTraits[
-                g_hillFortWindow->GetCreatureType(
+                g_hillFortView->GetCreatureType(
                     hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID)].m_plural_name);
             break;
 
@@ -639,7 +640,7 @@ static int HillFortWindowHandler(message& msg)
         case THillFortWindow::UPGRADE_BUTTON_7_ID:
             sprintf(gText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT],
                     akCreatureTypeTraits[
-                        g_hillFortWindow->GetCreatureType(
+                        g_hillFortView->GetCreatureType(
                             hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID)].m_plural_name);
             msg.extra = reinterpret_cast<int>(gText);
             break;
@@ -653,8 +654,8 @@ static int HillFortWindowHandler(message& msg)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = THillFortWindow::ROLLOVER_ID;
-        g_hillFortWindow->BroadcastMessage(msg);
-        g_hillFortWindow->DrawWindow(true, THillFortWindow::ROLLOVER_ID,
+        g_hillFortView->BroadcastMessage(msg);
+        g_hillFortView->DrawWindow(true, THillFortWindow::ROLLOVER_ID,
                                      THillFortWindow::ROLLOVER_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -683,10 +684,10 @@ static void UpdateHillFort(bool bFirstUpdate)
         msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.codeY = THillFortWindow::BACKGROUND_ID;
         msg.extra = gpGame->GetLocalPlayerGamePos();
-        g_hillFortWindow->BroadcastMessage(msg);
+        g_hillFortView->BroadcastMessage(msg);
     } else {
-        g_hillFortWindow->Recalculate(true);
-        g_hillFortWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_hillFortView->Recalculate(true);
+        g_hillFortView->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                      heroWindow::MAX_WIDGET_ID);
     }
 }

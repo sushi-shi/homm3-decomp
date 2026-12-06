@@ -26,7 +26,8 @@
 
 // Source-private in the Dreamcast compiland. Retail's destructor is the only
 // body in this admitted subset that touches the active-window slot.
-DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 
 #ifdef min
 #undef min
@@ -125,7 +126,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     bool is_siege, int experience)
     : heroWindow(165, 19, 470, 561, DROP_SHADOW)
 {
-    g_combatResultsWindow = this;
+    g_combatResultsWnd = this;
 
     long amount;
     TCreatureType type;
@@ -408,7 +409,7 @@ MAC_ADDRESS(0x07fa6c, 0xb4)
 DC_LOC(347, 5)
 TCombatResultsWindow::~TCombatResultsWindow()
 {
-    g_combatResultsWindow = NULL;
+    g_combatResultsWnd = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;

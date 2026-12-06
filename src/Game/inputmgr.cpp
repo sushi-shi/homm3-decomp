@@ -15,6 +15,11 @@
 #include "textntry.h"
 #include "winmgr.h"
 
+// Dreamcast's inputmgr.obj global; no retail code reads it, and retail keeps
+// an unreferenced cell at 0x699224, where its name falls in the .bss walk
+// (between the rough and swamp masks).
+DATA(0x00699224) int iLastBWOnScreenCheck;
+
 VA(0x004ec0e0, 0x1AB)
 DC_ADDRESS(0x0dc894, 0x20c)
 DC_LOC(48, 138)

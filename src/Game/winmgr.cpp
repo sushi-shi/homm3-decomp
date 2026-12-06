@@ -20,7 +20,9 @@
 #include "wingraph.h"
 
 // DC gbInDialog and gbSendMouseMoveMessages; the nest counter is retail-only.
-DATA(0x006aad20) int g_dialogNestCount;
+// Defined with a zero: retail lays it out behind winmgr's walk-ordered
+// .bss (docs/vc6/data-layout.md).
+DATA(0x006aad20) int g_dialogNestCount = 0;
 
 
 // Original ScreenLimits/NullLimits, DC winmgr.cpp:54/56. Retail startup
@@ -538,7 +540,8 @@ DC_ADDRESS(0x19b490, 0x2c)
 DC_LOC(1051, 21)
 void heroWindowManager::ScreenShot()
 {
-    static int currScreenShot;
+    // A zero in Dreamcast's .data, and in retail's zero run.
+    static int currScreenShot = 0;
     char name[16];
     sprintf(name, "SHOT%04d.PCX", currScreenShot);
     ++currScreenShot;

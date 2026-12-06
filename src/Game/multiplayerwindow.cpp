@@ -27,7 +27,8 @@
 #include "winmgr.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x0069ca28) static TMultiPlayerWindow* g_multiPlayerWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x0069ca28) static TMultiPlayerWindow* g_multiplayerWindow;
 
 // The hot-seat manager is this object's: retail holds it directly behind
 // multiplayerwindow's walk-ordered .bss (an explicit zero,
@@ -435,7 +436,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     width = 454;
     height = 490;
     type = DROP_SHADOW;
-    g_multiPlayerWindow = this;
+    g_multiplayerWindow = this;
     hostJoinScreen = false;
 
     Widgets.reserve(NWIDGETS);
@@ -543,7 +544,7 @@ int CMultiPlayerWindowEdit::OnKeyPress(message* msg)
     int result = textEntryWidget::OnKeyPress(msg);
     if (!result)
         return 0;
-    g_multiPlayerWindow->Update();
+    g_multiplayerWindow->Update();
     return result;
 }
 
@@ -566,9 +567,9 @@ MAC_ADDRESS(0x21ab24, 0x54)
 DC_LOC(1005, 5)
 static void SliderGames(int state, heroWindow* parent_window)
 {
-    g_multiPlayerWindow->currentIndex = state;
-    g_multiPlayerWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    g_multiPlayerWindow->Update();
+    g_multiplayerWindow->currentIndex = state;
+    g_multiplayerWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    g_multiplayerWindow->Update();
 }
 
 VA(0x0050ee40, 0xAB)
@@ -577,7 +578,7 @@ MAC_ADDRESS(0x21ab78, 0x94)
 DC_LOC(1012, 10)
 TMultiPlayerWindow::~TMultiPlayerWindow()
 {
-    g_multiPlayerWindow = NULL;
+    g_multiplayerWindow = NULL;
     GameState->dispose();
     delete_widgets();
     pSessions->Destroy();
@@ -681,8 +682,8 @@ void TMultiPlayerWindow::Update()
                 // DC line 1125 computes the row coordinate.
                 int rowY = gy + 0x70 + row * 0x19;
                 GameState->Draw(0, status, 0, 0,
-                                g_multiPlayerWindow->GameState->GetWidth(),
-                                g_multiPlayerWindow->GameState->GetHeight(),
+                                g_multiplayerWindow->GameState->GetWidth(),
+                                g_multiplayerWindow->GameState->GetHeight(),
                                 gpWindowManager->screenBitmap, gx + 0x12,
                                 rowY, false, true);
                 int fontColor = isSelected ? font::WHITE_HIGHLIGHT
@@ -1676,7 +1677,7 @@ CHotSeatDlg::CHotSeatDlg()
     Widgets.push_back(m_rollover);
 
     AddWidgetsToMessageStream();
-    edit[0]->SetText(g_multiPlayerWindow->playerName->GetText());
+    edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
     SetFocus(edit[0]->id);
     for (j = 0; j < kNumPlayers; j++)
         edit[j]->SetAutoDraw(true);

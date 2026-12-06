@@ -20,7 +20,8 @@
 
 // Every retail reference to this slot is in towngatewindow.obj. Dreamcast's
 // constructor line 41 is the matching source-private current-window store.
-DATA(0x006aa608) static TTownGateWindow* g_townGateWindow;
+// Name fits retail's .bss order; no native spelling.
+DATA(0x006aa608) static TTownGateWindow* g_townGatewayScreen;
 
 static void TownGateSliderCallback(int state, heroWindow* parent_window);
 
@@ -33,7 +34,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
               SAVEBACK | DROP_SHADOW),
     topTown(0), selectedTown(-1), adventure_spell(_adventure_spell)
 {
-    g_townGateWindow = this;
+    g_townGatewayScreen = this;
 
     const char* title = adventure_spell
         ? akSpellTraits[eSpellTownPortal].m_name : NULL;
@@ -253,11 +254,11 @@ int TTownGateWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
             if (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_8_ID) {
-                g_townGateWindow->selectedTown =
-                    g_townGateWindow->topTown + msg.codeY - TOWN_0_ID;
+                g_townGatewayScreen->selectedTown =
+                    g_townGatewayScreen->topTown + msg.codeY - TOWN_0_ID;
                 if (gpCurPlayer->IsLocalHuman())
                     GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_townGateWindow->UpdateTownLocators();
+                g_townGatewayScreen->UpdateTownLocators();
             }
             break;
         case widget::WIDGET_DESELECT:
@@ -268,7 +269,7 @@ int TTownGateWindow::WindowHandler(message& msg)
                 return MESSAGE_DISPATCH_FORWARD;
             case DIALOG_RETURN_OK:
                 gpWindowManager->dialogReturn =
-                    g_townGateWindow->Towns[g_townGateWindow->selectedTown];
+                    g_townGatewayScreen->Towns[g_townGatewayScreen->selectedTown];
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             default:
@@ -286,8 +287,8 @@ MAC_ADDRESS(0x1b8b7c, 0x54)
 DC_LOC(259, 5)
 static void TownGateSliderCallback(int state, heroWindow* parent_window)
 {
-    g_townGateWindow->topTown = state;
-    g_townGateWindow->UpdateTownLocators();
-    g_townGateWindow->DrawWindow(true,
+    g_townGatewayScreen->topTown = state;
+    g_townGatewayScreen->UpdateTownLocators();
+    g_townGatewayScreen->DrawWindow(true,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
