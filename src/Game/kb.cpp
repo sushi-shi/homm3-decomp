@@ -1039,6 +1039,12 @@ void ShowCredits()
 // scored-map ShowProgressBar and before the scoring path's ~string (retail
 // expands that _Tidy). Every call there matches retail, Mac and DC 1557..1690,
 // and no header accessor covers a field this source reads there directly.
+// 2026-12-06 logic recovery (DC 1587/1668 and 1742..1755, retail +0x19ae
+// and +0x184e): the scored-campaign arm jumps straight into the game-over
+// cleanup (no campaignScored flag), and only the non-congratulations arm
+// retries on the dialog result; the old shape let a custom campaign's
+// congratulations retry on a stale dialog result. 89.05 -> 88.42%: retail
+// keeps the two `goto runGame` tails apart where VC6 merges ours.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1332,10 +1338,8 @@ int oldmain()
         g_gameSelectBack = NULL;
         VideoClose();
 
-        bool campaignScored = false;
         if (!unused) {
         runGame:
-            campaignScored = false;
             gpWindowManager->colorCyclingOn = 1;
             ComputeAdvNetControl();
             gbGameInitialized = 1;
@@ -1348,7 +1352,9 @@ int oldmain()
                 ShowProgressBar();
                 giEndSequence = g_gameResultCampaignMapScored;
                 UnloadProgressBar();
-                campaignScored = true;
+                // DC 1587 jumps straight to the game-over cleanup (1668),
+                // past the gbGameOver test; retail +0x19ae does the same.
+                goto gameOver;
             } else {
 
                 if (gpExec->AddManager(gpAdvManager, -1))
@@ -1389,7 +1395,8 @@ int oldmain()
             }
         }
 
-        if (campaignScored || gbGameOver) {
+        if (gbGameOver) {
+        gameOver:
             RemoteCleanup();
             bShowIt = 1;
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
@@ -1452,21 +1459,26 @@ int oldmain()
                             goto runGame;
                         }
                     }
-                } else if (giEndSequence
-                               == g_gameResultCampaignMapScored
-                           && campaign.CampaignComplete()) {
-                    if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
-                        DoCampaignWindow(false, nextCampaign);
-                    }
                 } else {
-                    TCampaignBrief campaignBriefWindow(false, false);
-                    campaignBriefWindow.DoModal();
-                }
+                    // DC 1742..1755 and retail +0x184e: only this arm
+                    // retries on the dialog result; the congratulations arm
+                    // (custom campaigns included) goes straight on.
+                    if (giEndSequence == g_gameResultCampaignMapScored
+                        && campaign.CampaignComplete()) {
+                        if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
+                            DoCampaignWindow(false, nextCampaign);
+                        }
+                    } else {
+                        TCampaignBrief campaignBriefWindow(false, false);
+                        campaignBriefWindow.DoModal();
+                    }
 
-                if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
-                    gbGameOver = 0;
-                    g_runStartEventsOnEntry = 1;
-                    goto runGame;
+                    if (gpWindowManager->dialogReturn
+                        != DIALOG_RETURN_CANCEL) {
+                        gbGameOver = 0;
+                        g_runStartEventsOnEntry = 1;
+                        goto runGame;
+                    }
                 }
             } else {
                 ShowCongrats(1);
