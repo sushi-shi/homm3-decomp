@@ -401,4 +401,9 @@ slot.
   the function). `show_creature_rewards` (town.cpp) is exact with the
   `long` member through `HIWORD`/`LOWORD`, which is ordinary source.
   Flagged for cleanup.
-
+- `NewSMapHeader::Save` (game.cpp, lane FA 2026-12-06; exact): writes the
+  first thirteen of Dreamcast's nineteen `count = outfile->write(...)` status
+  stores and keeps the last six tests fused. The statements are Dreamcast's,
+  but the count is chosen for VC6's inline window (one to thirteen fit; all
+  nineteen push basic_string::_Eos into the range-throw, 97.46%). Flagged
+  for cleanup.

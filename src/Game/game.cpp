@@ -6152,6 +6152,7 @@ void game::applyMapHeaderAvailability()
 // window admits one to thirteen of them and none leaves _Grow a call
 // (89.28%). The first thirteen are written as DC has them; the last six
 // tests stay fused until the rest of the root's cost is accounted for.
+// FLAGGED FOR CLEANUP (accepted for 100%): only the first thirteen of Dreamcast's nineteen `count = write(...)` stores are written, a count chosen for the inline budget.
 // DC game.cpp:6920 records construction of the local string from the saved
 // hero name; Mac 0xdb804+0x40c retains that constructor call.
 VA(0x004c4f10, 0x71D)
