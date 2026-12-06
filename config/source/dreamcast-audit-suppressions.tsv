@@ -928,7 +928,7 @@ army.obj	0x439b0	d6d5fc9cd9f4	8	Represented by Complete's retained hero::applyCr
 army.obj	0x439b0	c87eaa8f2a48	8	Represented by Complete's retained hero::applyCreatureStatBonuses (0x4e6120), which makes these hero bonus calls.
 army.obj	0x439b0	751605bfd2d8	8	Represented by Complete's retained hero::applyCreatureStatBonuses (0x4e6120), which makes these hero bonus calls.
 advmgr.obj	0x6b24	2e1e5cd11cc8	8	Dreamcast controller cursor navigation (warp/scroll/highlight on the gamepad cursor); Complete has no counterpart call here and the Windows mouse path needs none.
-army.obj	0x43d9c	55973cefc4b7	9	Complete and Mac set up the aura before retaliation (army.cpp note); the older Dreamcast order differs.
+army.obj	0x43d9c	70530f8b2b4c	9	Complete and Mac set up the aura before retaliation (army.cpp note); the older Dreamcast order differs.
 army.obj	0x47270	55656e8f2dc4	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
 army.obj	0x47270	9b083695fd72	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
 army.obj	0x47270	0344e8208a0d	8	Represented by Complete's retained combatManager::checkObstacleAttacks (0x46a570, Mac-paired), which the army wrapper forwards to and which makes these calls.
@@ -1028,17 +1028,17 @@ bitmap16.obj	0x50c04	f8191c744d45	8	Dreamcast allocates a hardware surface (BMCr
 bitmap16.obj	0x50d08	efe1dd77afe0	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
 bitmap16.obj	0x51078	2c7db4ba7687	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
 bitmap16.obj	0x51228	32a00bea8e54	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
-game.obj	0xa83d0	2a87382e2fd9	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	a6f9dec891ad	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	d25cd26d70ae	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	d1836528470a	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	c18e57c63c2a	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	ee72cda29353	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	b1924b156444	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	19b72e3bba76	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	f2688ac61686	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	0e5af04e4c70	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
-game.obj	0xa83d0	0eead4dd7543	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	bcc3d1260b8d	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	fbd06d1d175a	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	99ceac508f5e	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	04963df54c85	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	3d065876f928	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	f6acc20db57c	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	9fb3ad8e84c4	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	fd6b1ad007dd	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	fd15dc377950	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	0ef74f794831	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	183a5f2d3259	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
 game.obj	0xaada4	966eff06097d	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
 game.obj	0xaada4	6f0608950509	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
 game.obj	0xaada4	83dab4965657	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
@@ -1046,26 +1046,26 @@ game.obj	0xaada4	50285f438ee2	8	Represented by game::CreateTownHeroes, which mak
 hero.obj	0xcae60	9fc0c939924d	8	Dreamcast's replace_recruit takes the player's alignment; Complete's two-argument game::replace_recruit (0x4c86a0) does not.
 town.obj	0x168a98	236057b5ab4e	8	Dreamcast's replace_recruit takes the player's alignment; Complete's two-argument game::replace_recruit (0x4c86a0) does not.
 hero.obj	0xcc38c	5712016be2df	8	Represented by Complete's markArtifactSpells, whose Tome arms call mark_spells.
-hero.obj	0xcc800	69c45a39b7ab	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	f148bb7e1827	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	a87cd0493c5b	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	086276a3d182	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	6a225f943ce2	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	d7cde8e4d47d	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	5e7cc9c0e229	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	8e9a9273598d	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	3e6bd5f440ce	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	90f645b35e58	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	2b057cf0af26	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	6c9134fc83b1	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	14e990464c25	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	63fb4a62aa9f	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	dcc592fc307a	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	0a92b65ea421	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	f353a97049fc	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	3b2156d79801	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	6de15f0c7e18	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
-hero.obj	0xcc800	498a5788f260	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	52567b39b898	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	2710cecaef70	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	d630070b997a	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	52d3dc04b340	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	94499809bf1e	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	8eda12178ccf	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	09bb82909820	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	0dcfec39a138	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	3609b6b5f1b6	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	bb6099c42c27	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	cc320c11f5bc	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	bc0961976927	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	d7f068727833	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	b0120888bf2c	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	4e37cddc4a17	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	65fd0fa717d3	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	e423d5021f1c	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	0b613aa87875	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	150598191775	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	abc0ee9c1b86	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
 hero.obj	0xcf54c	67f838f75e9d	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
 hero.obj	0xcf54c	5188283f2877	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
 hero.obj	0xcf54c	9966d2736e76	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
@@ -1090,21 +1090,21 @@ cmbtmgr.obj	0x5feac	f8740cf23f10	8	Represented by Complete's chooseArrowTowerAct
 cmbtmgr.obj	0x62478	c57b2b4ce982	7	Complete's exact ViewArmy has no redraw after the dialog; the older Dreamcast statement redrew the frame.
 cmbtmgr.obj	0x62478	40b7cc291f40	7	Complete's exact ViewArmy has no redraw after the dialog; the older Dreamcast statement redrew the frame.
 cmbtmgr.obj	0x5d60c	6503d8e64636	6	Complete's exact Open has no UpdateCombatArea call at this point (older Dreamcast statement).
-cmbtmgr.obj	0x5d60c	dbdd1c8ffb94	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	b953dca9bcb2	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	a3fc12c190e1	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	f515119225de	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	4d7f3db5ce83	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	f594033d12dc	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	47c76392c505	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	23720572cb12	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	a2c06f433178	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	03dcd95d2855	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	a12c8219219d	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	0ac53b94b7c7	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	2d02f642cc6c	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	cb6e905831e8	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
-cmbtmgr.obj	0x5d60c	69bf47900b98	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	5dba2bf98f0b	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	c70100a81804	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	384ad86d8d3d	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	23de3a2b7907	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	1fb5a4b80557	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	555d22a10608	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	1e1134fb9c5b	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	4f63b876492b	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	1928511e8c31	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	c6e088d208b5	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	5fd0a3fcd16e	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	1aa51232950c	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	2c3c10971979	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	f718fb0218e1	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
+cmbtmgr.obj	0x5d60c	5c2765689ea2	8	Complete's exact Open initializes the archers first and selects the next army last; the older Dreamcast order differs.
 army.obj	0x4868c	a861ce5980ae	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
 army.obj	0x4868c	c8d497feacfb	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
 army.obj	0x4868c	19bf17b4cdd4	8	Represented by Complete's army::computeAttackerBonus (0x443320, Mac-paired), which separates the numeric bonus from the message so estimates can reuse it.
@@ -1121,18 +1121,18 @@ army.obj	0x4c210	6a02dcecc1de	8	Represented by Complete's isCreatureSpellUsefulO
 army.obj	0x4c210	f2729342d712	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
 army.obj	0x499e8	d92cc42d8472	5	Deferred: Complete's VC6 library has no std::max; spelling it needs homm3_minmax.h, which re-resolves army.cpp's unqualified min(long, long) (set_AI_expected_damage drops to 96.67%). cppMax keeps the same selector body.
 army.obj	0x4bc84	02251e4568ba	5	Deferred: Complete's VC6 library has no std::max; spelling it needs homm3_minmax.h, which re-resolves army.cpp's unqualified min(long, long) (set_AI_expected_damage drops to 96.67%). cppMax keeps the same selector body.
-spells.obj	0x14f51c	56889920984b	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
-spells.obj	0x14f51c	698232f35c5f	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
-spells.obj	0x155f0c	cc9594289312	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	37273b5587b6	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	83634bd2c0a2	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	e749ef7bced3	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	3d4952eb49dc	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	a08addcb3c6d	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	98def514a1d4	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	e226fc8dba74	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	0c22a07c561d	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
-spells.obj	0x155f0c	5b04b97c2d17	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x14f51c	ea11b512a1b4	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
+spells.obj	0x14f51c	70950b2e4c5b	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
+spells.obj	0x155f0c	b6ddc1e49a22	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	1bd5ea318a1a	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	01afac76e7c8	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	33e4e85d500f	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	663c62070663	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	3e6908e212ff	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	72d44f789e4d	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	9941462065f9	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	cdded876e7a0	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
+spells.obj	0x155f0c	bbf68449a849	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
 spells.obj	0x152558	3421df9bdc26	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
 spells.obj	0x152558	32352729a0a0	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
 spells.obj	0x152558	b5900b230ce2	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
@@ -1144,3 +1144,37 @@ spells.obj	0x152558	0275ff311327	6	Dreamcast's gamepad target feedback inside it
 spells.obj	0x152558	702eb8082695	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
 spells.obj	0x152558	c1ef04109147	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
 spells.obj	0x152558	8566dca16b2e	6	Dreamcast's gamepad target feedback inside its cursor-navigation block (with ShiftXY/HighlightHex/DoKeyboardNavigation); Complete's exact handler has no counterpart.
+singleselectionwindow.obj	0x13c79c	e528de72e990	8	Dreamcast console UI: its virtual keyboard (VRKeyboard) and VMU device description have no Complete body; Windows edits names in place and saves to files.
+singleselectionwindow.obj	0x13c79c	8f9626378dbb	8	Dreamcast console UI: its virtual keyboard (VRKeyboard) and VMU device description have no Complete body; Windows edits names in place and saves to files.
+singleselectionwindow.obj	0x141e9c	f161f4c97bd8	8	Dreamcast's on-screen virtual keyboard (VRKeyboard) has no Complete body; Windows edits the name in place.
+singleselectionwindow.obj	0x1309f0	019fba9e2ff4	8	Dreamcast VMU device description; Complete has no such body.
+singleselectionwindow.obj	0x13bc60	f0204c4c3dd0	8	Dreamcast's clock helper GetDateTime has no Complete body; Complete reads the file time from Windows.
+singleselectionwindow.obj	0x13a380	1760bb457b05	7	Complete's exact Update redraws the map list directly; Dreamcast's widget-hiding block (lines 4349-4364) has no counterpart.
+singleselectionwindow.obj	0x13a380	6e0d9c212f39	7	Complete's exact Update redraws the map list directly; Dreamcast's widget-hiding block (lines 4349-4364) has no counterpart.
+singleselectionwindow.obj	0x13a380	9179c0174340	7	Complete's exact Update redraws the map list directly; Dreamcast's widget-hiding block (lines 4349-4364) has no counterpart.
+singleselectionwindow.obj	0x137da8	4db23b461573	6	Complete's exact GetHeaders only collects headers; Dreamcast's trailing sort/highlight/backup/select/refresh sequence happens elsewhere in Complete.
+singleselectionwindow.obj	0x137da8	198de8a09ff5	6	Complete's exact GetHeaders only collects headers; Dreamcast's trailing sort/highlight/backup/select/refresh sequence happens elsewhere in Complete.
+singleselectionwindow.obj	0x137da8	90c4899c462f	6	Complete's exact GetHeaders only collects headers; Dreamcast's trailing sort/highlight/backup/select/refresh sequence happens elsewhere in Complete.
+singleselectionwindow.obj	0x137da8	66b4ca0d399e	6	Complete's exact GetHeaders only collects headers; Dreamcast's trailing sort/highlight/backup/select/refresh sequence happens elsewhere in Complete.
+singleselectionwindow.obj	0x137da8	f25414e582fb	6	Complete's exact GetHeaders only collects headers; Dreamcast's trailing sort/highlight/backup/select/refresh sequence happens elsewhere in Complete.
+town.obj	0x1675d4	81846608be95	8	Complete counts wielded Legion pieces through hero::IsWieldingArtifact (exact retail body); Dreamcast tests HasArtifact.
+victorylossconditions.obj	0x1902c4	09e538104cae	9	Kept back: writing both operator== calls here drops this exact body to 98.64%; it keeps the static IsGrailTarget comparison (victorylossconditions.h note).
+cursor.obj	0x7a6c4	e14545f8d8e0	8	Represented by advManager::StopCursor: these cursor.cpp:91/99 rows are Dreamcast's inline expansion of that same-file helper, which our caller calls.
+cursor.obj	0x7a6c4	39970f681fba	8	Represented by advManager::StopCursor: these cursor.cpp:91/99 rows are Dreamcast's inline expansion of that same-file helper, which our caller calls.
+cursor.obj	0x7aa54	996d892709bd	8	Represented by advManager::StopCursor: these cursor.cpp:91 rows are Dreamcast's inline expansion of that same-file helper, which our caller calls.
+cursor.obj	0x7bbbc	e14545f8d8e0	8	Represented by advManager::StopCursor: these cursor.cpp:91/99 rows are Dreamcast's inline expansion of that same-file helper, which our caller calls.
+cursor.obj	0x7bbbc	39970f681fba	8	Represented by advManager::StopCursor: these cursor.cpp:91/99 rows are Dreamcast's inline expansion of that same-file helper, which our caller calls.
+cursor.obj	0x7c6bc	304a6de662d1	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	c85e902129f2	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	155683e17634	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	b1d37a4fa71e	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	bed99037ce1a	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	0d721eb06536	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	20401389b761	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	39f079f8fd2b	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	d605f5d34059	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	d52825c376bb	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	22744877a4bf	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	0a324b5e6e49	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	1c954b174170	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
+cursor.obj	0x7c6bc	2ee446ebc057	7	Represented by Complete's per-change handlers (OnMoveHero, OnTeleportHero, OnClaimMine, OnClaimTown, OnBuildBoat, OnEraseObject, OnDeadHero ...), which the exact dispatcher calls and which make these calls.
