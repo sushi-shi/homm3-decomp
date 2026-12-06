@@ -94,6 +94,7 @@ DATA(0x00697294) const TTextResource* RandomTavernText;
 // StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
 DATA(0x0069ccc4) unsigned char giCurPlayerBit;
+DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
 
 type_point AI_attempt_puzzle_guess(long player);
 

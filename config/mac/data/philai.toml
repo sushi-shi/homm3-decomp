@@ -53,7 +53,7 @@ evidence = "src/Game/kbwin.cpp already owns DATA(0x69954c) on g_videoPaused. Win
 
 [[data]]
 retail_va = 0x0069ccbc
-source = "src/Game/advmgr.cpp"
+source = "src/Game/game.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x52c084

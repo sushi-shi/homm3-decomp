@@ -179,7 +179,6 @@ DATA(0x006968e4) sample* newWalkSample;
 DATA(0x00691209) bool gbGoSolo;
 // StartLocalPlayerTurn restores this player after GoSolo.
 DATA(0x0069120c) int giSoloPos;
-DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
 DATA(0x00696a04) bool gbInReplay;
 
 // includes.h:134 supplies the shared limit calls below.
@@ -5557,6 +5556,11 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // Flat or worse: the two-thirds declarations in either order, on one
     // line, chained, or ahead of the hero lookup (96.22..97.13), and the z
     // compare's operand order.
+    // 2026-12-06: the byte global is defined in game.cpp; defined here, VC6
+    // widened it as `mov ecx,[g]; and ecx,0xff` (behavior-catalog D28),
+    // 97.62 -> 99.62. Left: both `-fMultiplier * origin` products negate
+    // after the multiply where retail negates the multiplier first (`fld;
+    // fchs; fmul`, as Mac's fneg/fmuls); `origin.x * -fMultiplier` is flat.
     int playerBit = giCurWatchPlayerBit;
     for (int y = ulY; y <= brY; y++) {
         curRadar = radarRowStart + xOffset;

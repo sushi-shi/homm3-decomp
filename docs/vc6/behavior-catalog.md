@@ -1876,6 +1876,21 @@ the index expression changed: there the order is not the base's spelling.
 - status: measured (which spelling the original had is unknown)
 - probe: none
 
+### D28. A byte global defined in the TU widens through a dword load
+`advmgr` UpdateRadar (2026-12-06): `int playerBit = giCurWatchPlayerBit;`
+for an `unsigned char` global DEFINED in the compiling TU emits
+`mov ecx,dword [g]; and ecx,0xff` (VC6 knows the object's 4-byte placement);
+with only the `extern` declaration in view it emits retail's
+`xor ebx,ebx; mov bl,byte [g]`. Moving the definition to game.cpp beside
+giCurPlayerBit took UpdateRadar 97.62 -> 99.62 and left advmgr's other
+readers exact. Retail's .bss interleaves game, advmgr, philai and playvideo
+globals around it (communal allocation), so the address does not name the
+owner; the widening form does. Check the defining TU when a byte or word
+global is widened with a dword load and a mask that retail does not have
+(compare C12's word ANDs, which follow the same placement knowledge).
+- status: observed, one function
+- probe: none
+
 ### D17. STL/library shape as codegen
 `get_total()` is VC6's own `_First == 0 ? 0 : _Last - _First` (the null arm
 explains the shared `test ecx,ecx`); `monsters.size()` via begin()/end()
