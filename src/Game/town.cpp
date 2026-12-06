@@ -972,7 +972,10 @@ void town::destroy_extra_capitol()
 // unit for castle.cpp (its retail data order): with the table defined here
 // VC6 kept the mask's high half in EBX. A sized extern declaration
 // (bitNumber[64]) and static linkage for g_hordeBuildings or g_siloIncome
-// are byte-flat.
+// are byte-flat. 2026-12-06: bitNumber defined back at the top of this unit
+// (castle.cpp extern) is flat here (99.58) and lowers SetupCastle to 98.47;
+// its definition's location is not what changed (behavior-catalog D28 does
+// not carry over to the 64-bit AND chains).
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
 MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global

@@ -5560,7 +5560,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // widened it as `mov ecx,[g]; and ecx,0xff` (behavior-catalog D28),
     // 97.62 -> 99.62. Left: both `-fMultiplier * origin` products negate
     // after the multiply where retail negates the multiplier first (`fld;
-    // fchs; fmul`, as Mac's fneg/fmuls); `origin.x * -fMultiplier` is flat.
+    // fchs; fmul`, as Mac's fneg/fmuls); `origin.x * -fMultiplier`,
+// `-(fMultiplier * origin.x)` and `-(origin.x * fMultiplier)` are flat.
     int playerBit = giCurWatchPlayerBit;
     for (int y = ulY; y <= brY; y++) {
         curRadar = radarRowStart + xOffset;

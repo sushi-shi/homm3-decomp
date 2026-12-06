@@ -543,6 +543,10 @@ void TCampaignBrief::updateDifficultyButtons()
 // rather than reference forms of mapTraits/region and swapped id operands
 // (no change); `!viewFromGame ? 281 : 217` and reading the global flag (no
 // gain).
+// 2026-12-06: the zBuffer product's operand order is TU state, not
+// spelling. Here VC6 loads width (+0x20) first for `width * height` and for
+// `height * width`; retail loads height. In townmgr the same two spellings
+// both give TTownScreenWindow retail's height-first order.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
