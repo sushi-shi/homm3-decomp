@@ -1129,6 +1129,16 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // receiver into ECX). One hero local declared before the -3 test (96.47),
 // getHero() in place of the local (96.45) and a local copy of pPlayer
 // (identical) do not move it.
+// Measured 2026-12-07 (lane CC1): a `TChoice& choice` reference in the
+// crossover loop gives retail's `lea ecx,[eax+8*esi]` / `mov [ecx+4],ebp`
+// store but moves firstPlayer to the stack (96.30); assigning it a new
+// TChoice there 96.41; the heroes test split into if/else with the
+// reference in the else 96.47 (end() still folds to [pPlayer+0x10]);
+// `end() == find()` 92.25; a crossover TChoice::setPlayer with
+// TPlayerInfo::canHaveStartingHero() for the starting-hero arm's player
+// test, with or without hasHero, 86.52..87.36; an in-class
+// getFirstHumanPlayer() with the setter 95.09; copy-initialized pOldMap,
+// a for-loop first-player search and a named old-map pointer identical.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
