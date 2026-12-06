@@ -2510,32 +2510,25 @@ void TCampaignBrief::MapTextStruct::play()
                 if (scrollDelay) {
                     strip->Draw(0, 0, g_campaignSubtitleWidth,
                                 g_campaignSubtitleHeight - scrollDelay,
-                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                gpWindowManager->screenBitmap,
                                 g_campaignSubtitleX,
-                                g_campaignSubtitleY + scrollDelay,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(), false);
+                                g_campaignSubtitleY + scrollDelay, false);
                 } else {
                     if (scrollY < textHeight - g_campaignSubtitleHeight) {
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
-                                    gpWindowManager->screenBitmap->GetMap(0, 0),
+                                    gpWindowManager->screenBitmap,
                                     g_campaignSubtitleX, g_campaignSubtitleY,
-                                    gpWindowManager->screenBitmap->GetWidth(),
-                                    gpWindowManager->screenBitmap->GetHeight(),
-                                    gpWindowManager->screenBitmap->GetPitch(), false);
+                                    false);
                     } else {
                         if (!textDone)
                             textEnd = GameTime::Get();
                         textDone = 1;
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
-                                    gpWindowManager->screenBitmap->GetMap(0, 0),
+                                    gpWindowManager->screenBitmap,
                                     g_campaignSubtitleX, g_campaignSubtitleY,
-                                    gpWindowManager->screenBitmap->GetWidth(),
-                                    gpWindowManager->screenBitmap->GetHeight(),
-                                    gpWindowManager->screenBitmap->GetPitch(), false);
+                                    false);
                     }
                 }
                 if (redraw) {
