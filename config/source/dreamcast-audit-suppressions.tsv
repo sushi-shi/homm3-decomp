@@ -1028,3 +1028,45 @@ bitmap16.obj	0x50c04	f8191c744d45	8	Dreamcast allocates a hardware surface (BMCr
 bitmap16.obj	0x50d08	efe1dd77afe0	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
 bitmap16.obj	0x51078	2c7db4ba7687	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
 bitmap16.obj	0x51228	32a00bea8e54	8	Dreamcast allocates a hardware surface (BMCreateSurface); Complete allocates the pixel buffer with operator new.
+game.obj	0xa83d0	2a87382e2fd9	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	a6f9dec891ad	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	d25cd26d70ae	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	d1836528470a	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	c18e57c63c2a	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	ee72cda29353	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	b1924b156444	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	19b72e3bba76	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	f2688ac61686	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	0e5af04e4c70	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xa83d0	0eead4dd7543	8	Complete's exact Load sets the map size before reading the pools; the older Dreamcast order sets it after.
+game.obj	0xaada4	966eff06097d	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
+game.obj	0xaada4	6f0608950509	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
+game.obj	0xaada4	83dab4965657	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
+game.obj	0xaada4	50285f438ee2	8	Represented by game::CreateTownHeroes, which makes these GetTownId/GetTown/PlaceInMap/GiveSpells calls for each player's starting town.
+hero.obj	0xcae60	9fc0c939924d	8	Dreamcast's replace_recruit takes the player's alignment; Complete's two-argument game::replace_recruit (0x4c86a0) does not.
+town.obj	0x168a98	236057b5ab4e	8	Dreamcast's replace_recruit takes the player's alignment; Complete's two-argument game::replace_recruit (0x4c86a0) does not.
+hero.obj	0xcc38c	5712016be2df	8	Represented by Complete's markArtifactSpells, whose Tome arms call mark_spells.
+hero.obj	0xcc800	69c45a39b7ab	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	f148bb7e1827	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	a87cd0493c5b	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	086276a3d182	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	6a225f943ce2	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	d7cde8e4d47d	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	5e7cc9c0e229	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	8e9a9273598d	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	3e6bd5f440ce	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	90f645b35e58	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	2b057cf0af26	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	6c9134fc83b1	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	14e990464c25	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	63fb4a62aa9f	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	dcc592fc307a	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	0a92b65ea421	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	f353a97049fc	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	3b2156d79801	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	6de15f0c7e18	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcc800	498a5788f260	8	Complete's exact Deallocate frees the garrisoned town visitor first (record_hide_hero takes the result); the older Dreamcast order does it last.
+hero.obj	0xcf54c	67f838f75e9d	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
+hero.obj	0xcf54c	5188283f2877	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
+hero.obj	0xcf54c	9966d2736e76	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch and show_skills scroll arrows (hero.cpp notes).
+hero.obj	0xd2e80	1077adb3d199	8	Complete's single-page hero screen dropped Dreamcast's ShowWidgets page switch (hero.cpp notes).

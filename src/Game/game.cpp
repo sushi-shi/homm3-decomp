@@ -1048,7 +1048,7 @@ bool playerData::HasCapitol()
     if (townCount <= 0)
         return false;
     do {
-        if (gpGame->GetTown(towns[i])->IsCapitol())
+        if (gpGame->GetTown(towns[i])->HasBuilding(HALL_CAPITOL_ID, false))
             return true;
     } while (++i < townCount);
     return false;
@@ -1564,13 +1564,13 @@ MAC_ADDRESS(0x0cd774, 0x94)
 DC_LOC(1830, 19)
 int playerData::NextTown()
 {
-    // Retail quirk: the selected town is gpCurPlayer's, not this
-    // player's.
+    // Retail quirk: game::GetCurrTownId reads gpCurPlayer's selected
+    // town, not this player's.
     if (numTowns > 0) {
-        if (gpCurPlayer->currTown == -1)
+        if (gpGame->GetCurrTownId() == -1)
             return towns[0];
         for (int i = 0; i < numTowns; i++) {
-            if (gpCurPlayer->currTown == towns[i])
+            if (gpGame->GetCurrTownId() == towns[i])
                 return towns[(i + 1) % numTowns];
         }
     }
@@ -1872,6 +1872,8 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
         return -1;
 
     boat& thisBoat = boatPool[id];
+    // Dreamcast line 2125 looks up this unused cell; VC6 drops it.
+    NewmapCell* const boatCell = worldMap.cell(x, y, z);
     if (!bIsRemoteMove) {
         type_point location(x, y, z);
         CMCBuildBoat change(location, giCurPlayer);
