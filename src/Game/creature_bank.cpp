@@ -94,7 +94,7 @@ bool initialize_creature_bank_traits()
     }
 
     DATA(0x006702a0)
-    static TCreatureType guardTypes[const_creature_bank_types][CREATURE_BANK_GUARD_TYPE_COUNT + 1] = {
+    static TCreatureType guard_types[const_creature_bank_types][CREATURE_BANK_GUARD_TYPE_COUNT + 1] = {
         { eCreatureCyclops, eCreatureNone },
         { eCreatureDwarf, eCreatureNone },
         { eCreatureGriffin, eCreatureNone },
@@ -110,7 +110,7 @@ bool initialize_creature_bank_traits()
           eCreatureGoldDragon, eCreatureBlackDragon, eCreatureNone }
     };
     DATA(0x0067037c)
-    static TCreatureType rewardTypes[const_creature_bank_types] = {
+    static TCreatureType reward_types[const_creature_bank_types] = {
         eCreatureNone, eCreatureNone, eCreatureAngel, eCreatureNone,
         eCreatureNone, eCreatureNone, eCreatureWyvern, eCreatureNone,
         eCreatureNone, eCreatureNone, eCreatureNone
@@ -126,11 +126,11 @@ bool initialize_creature_bank_traits()
         for (int levelIndex = 0; levelIndex < CREATURE_BANK_LEVEL_COUNT; ++levelIndex) {
             level->m_guards.Initialize();
             for (int slot = 0; slot < CREATURE_BANK_GUARD_TYPE_COUNT + 1; ++slot) {
-                if (guardTypes[bank][slot] == eCreatureNone)
+                if (guard_types[bank][slot] == eCreatureNone)
                     break;
-                level->m_guards.armies[slot] = guardTypes[bank][slot];
+                level->m_guards.armies[slot] = guard_types[bank][slot];
             }
-            level->m_rewardCreature = rewardTypes[bank];
+            level->m_rewardCreature = reward_types[bank];
 
             initialize_creature_bank_level(*level, sheet->GetRow(row));
 

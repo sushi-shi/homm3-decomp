@@ -5246,7 +5246,7 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
                                    int numMons3, int numGroups3)
 {
     DATA(0x006776e0) static double threshold[6] = { 3.0, 2.0, 1.5, 1.0, 0.67, 0.5 };
-    DATA(0x0063df94) static const int reorderMap[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    DATA(0x0063df94) static const int reorder_map[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         {
             { 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0 },
@@ -5404,9 +5404,9 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             army_group.armies[i] =
-                tempArmies[reorderMap[numGroups][numGroups3][i]];
+                tempArmies[reorder_map[numGroups][numGroups3][i]];
             army_group.numTroops[i] =
-                tempNumTroops[reorderMap[numGroups][numGroups3][i]];
+                tempNumTroops[reorder_map[numGroups][numGroups3][i]];
         }
     }
 

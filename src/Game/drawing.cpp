@@ -723,12 +723,12 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     bool forceUpdate)
 {
     DATA(0x006772d8)
-    static int lastMouseGridIndex = -1;
-    DATA_COMPGEN_GUARD(0x006969b0, oldMouseGridHexesGuard, oldHexes)
+    static int iLastMouseGridIndex = -1;
+    DATA_COMPGEN_GUARD(0x006969b0, oldMouseGridHexesGuard, old_hexes)
 
-    VA_COMPGEN(0x00494370, 0x20, STATIC_DTOR, oldHexes)
+    VA_COMPGEN(0x00494370, 0x20, STATIC_DTOR, old_hexes)
     DATA(0x006969b8)
-    static std::vector<long> oldHexes;
+    static std::vector<long> old_hexes;
 
     if (bBattleOver)
         return;
@@ -736,13 +736,13 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         return;
     if (!gConfig.bCombatShowMouseHex)
         return;
-    if (iNewMouseGridIndex == lastMouseGridIndex && !forceUpdate)
+    if (iNewMouseGridIndex == iLastMouseGridIndex && !forceUpdate)
         return;
 
     int i;
     int iCopyHeight;
-    for (i = 0; i < oldHexes.size(); ++i) {
-        hexcell& tcell = cell[oldHexes[i]];
+    for (i = 0; i < old_hexes.size(); ++i) {
+        hexcell& tcell = cell[old_hexes[i]];
         iCopyHeight = 52;
         if (tcell.hexULY > 504)
             iCopyHeight = 556 - tcell.hexULY;
@@ -784,8 +784,8 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     Extent = heroWindowManager::NullLimits;
     LimitToExtent = 1;
 
-    for (i = 0; i < oldHexes.size(); ++i) {
-        const hexcell& tcell = cell[oldHexes[i]];
+    for (i = 0; i < old_hexes.size(); ++i) {
+        const hexcell& tcell = cell[old_hexes[i]];
         Extent.Include(SLimitData(tcell.hexULX, tcell.hexULY,
                                   tcell.hexULX + 44,
                                   tcell.hexULY + 51));
@@ -808,11 +808,11 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
-    lastMouseGridIndex = iNewMouseGridIndex;
+    iLastMouseGridIndex = iNewMouseGridIndex;
 
-    oldHexes.clear();
+    old_hexes.clear();
     for (i = 0; i < hexes.size(); ++i)
-        oldHexes.push_back(hexes[i]);
+        old_hexes.push_back(hexes[i]);
 }
 
 VA(0x00494390, 0xA7)

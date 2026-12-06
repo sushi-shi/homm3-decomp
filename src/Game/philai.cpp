@@ -1633,13 +1633,13 @@ static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
         return armyValue / 20;
     case eSecSkillEstates: {
         DATA(0x0064038c)
-        static const long constEstateValue[eMasteryExpert] = {725, 725, 1550};
+        static const long const_estate_value[eMasteryExpert] = {725, 725, 1550};
         if (complex_choice) {
             double goldValue =
                 AI_player[our_hero->playerOwner].get_resource_value(GOLD);
-            return static_cast<long>(constEstateValue[level] * goldValue);
+            return static_cast<long>(const_estate_value[level] * goldValue);
         }
-        return constEstateValue[level];
+        return const_estate_value[level];
     }
     case eSecSkillSchoolOfFireMagic:
         if (complex_choice)
