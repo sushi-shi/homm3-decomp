@@ -2179,6 +2179,22 @@ unknown; none of the folding forms is kept in source.
 precision: `float(fightValues[side]) / float(fightValues[0] +
 fightValues[1])` (Dreamcast ai.cpp:324, one statement).
 
+A helper with an identity parameter reproduces every site, and native
+evidence rules it out (2026-12-06). `ratio(num, den, offset)` returning
+`(num + offset) / den`, called with offset 0, is exact inline or ordinary,
+with explicit or default arguments and double, float, int or templated
+parameters: `GetTurnAIVars`, `SetupPuzzlePieces` and
+`CheckSetMouseDirection` (with the conversions as direct arguments, not
+the named float components) reach 100%, and `AICheckRetreat` reaches 99.98%
+(its multiply residual remains). It also keeps the three assignment-form
+sites exact. `num - base` with 0 and `num / scale` with 1 behave
+identically. A weight (`num * 1.0`), a trailing `/ 1.0` and an offset added
+in integer arithmetic before the conversion keep the ordinary order. The
+pinned CodeWarrior keeps those identity operations as a real fadd, fsub or
+fdiv, but all seven retail Mac bodies contain only the two conversions and
+one fdiv, and Dreamcast has no inline residue at its six sites. The helper
+is therefore only another folding device and is not kept.
+
 ### Stack-bin priorities have unstable ties
 
 For frames exceeding 128 bytes, the pinned backend sorts the movable stack

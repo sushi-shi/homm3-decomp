@@ -2634,6 +2634,15 @@ void AI_set_hero_bonuses(hero* our_hero)
 // plainly (no frsp, helper or constant); Dreamcast 1796 divides by a literal
 // 120.0. 2026-12-05: quotient in a double local 95.57, a double divisor
 // local 95.62, implicit float conversion of the quotient 97.87 (flat).
+// 2026-12-06 extra-parameter helper: `(num + offset) / den` called with
+// offset 0 is exact (100%) inline or ordinary, with an explicit or default
+// argument, a double, int or templated parameter; so are `(num - base)`
+// with 0 and `(num / scale)` with 1. A weight (`num * weight`, either
+// order), a trailing `/ divisor`, and an offset added in long arithmetic
+// before the conversion stay at 97.87. Not adopted: CodeWarrior keeps the
+// fadd/fsub/fdiv against 0.0 or 1.0 (candidate 424 -> 432 bytes), while
+// retail Mac here and at the six sister sites has only the conversions and
+// one fdiv, and Dreamcast shows no inline residue at any of them.
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee
