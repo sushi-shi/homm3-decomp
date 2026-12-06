@@ -55,7 +55,15 @@ DATA(0x00698a88) type_artifact holding_artifact;
 DATA(0x00698a94) int stables_bonus;
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x00698b20) hero* g_currentHero;
+// The hero on screen has internal linkage: every retail reference to
+// 0x698b20 lies in hero.obj, Dreamcast's hero-screen bodies reach it
+// without an external name (their other state, holding_artifact,
+// giHeroScreenSrcIndex and divideStatus, is named), and only a static lets
+// VC6 keep the inlined rotate_backpack / disassembly `this` copy apart from
+// the pointer load, as retail does (THeroScreenWindow::WindowHandler
+// 98.32 -> 99.9x%). Static linkage for g_heroScreenHeroPosition,
+// gbNoDismiss, iOrigHeroViewID or heroWin changes no body in this unit.
+DATA(0x00698b20) static hero* g_currentHero;
 DATA(0x00698a84) int g_heroScreenHeroPosition;
 DATA(0x00698a90) int gbNoDismiss;
 DATA(0x00698a50) int iOrigHeroViewID;
@@ -3427,11 +3435,12 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // together with the skill popup reading msg.codeY directly, as
 // UpdateHeroScreenStatusBar does, instead of an unevidenced `code` copy, it
 // scores 97.85%. DC 3930 tests the mastery range positively and then
-// breaks. getBiography's direct name reads (Mac) give 98.32%. Residual:
-// the inlined backpack rotations, disassembly and backpack removal keep the
-// inline `this` copy in a second register where we coalesce it with the
-// g_currentHero load; ViewStat's arg5/arg6 scheduling; the getBiography
-// gpGame load register. Byte-flat: int slot, exitFlag after the base call,
+// breaks. getBiography's direct name reads (Mac) give 98.32%. With
+// g_currentHero a file static the inlined backpack rotations, disassembly
+// and backpack removal keep their `this` copy in a second register, and
+// ViewStat's arguments and the getBiography gpGame load follow. Residual:
+// one SIB operand order ([ecx+eax+0x476] for retail's [eax+ecx+0x476]).
+// Byte-flat (measured before the static): int slot, exitFlag after the base call,
 // a nested `nth < numSSs` block, DC-shaped rotate bodies (if-block,
 // `temp`, loop on `last`), ViewStat without its statValue local, a positive
 // DC 3661 guard around ViewStat, and `!strcmp`; inlining comboType into its

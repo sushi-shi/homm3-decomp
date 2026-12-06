@@ -1273,7 +1273,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
 // paths. Both spellings are role-derived because no retail symbols survive.
 extern type_artifact holding_artifact;
 extern int giHeroScreenSrcIndex;
-extern hero* g_currentHero;
+// The hero on screen is hero.cpp's own static (g_currentHero there).
 // HeroView stores GetLocalPlayer()->FindHero(gpCurrentHero->id) here before
 // SetupHeroView. UpdateHeroLocator compares it with topHero + locator index.
 extern int g_heroScreenHeroPosition;
