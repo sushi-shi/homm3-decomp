@@ -500,51 +500,51 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                      const armyGroup* otherGroup, int magicTerrain,
                      unsigned char groupAlignments)
 {
-    int value = 0;
+    int morale = 0;
     if (magicTerrain != MAGIC_TERRAIN_CURSED_GROUND && !Is(creatureNoMorale)) {
         if (ownerGroup) {
-            value = ownerGroup->GetMorale(
+            morale = ownerGroup->GetMorale(
                 ownerHero, ownerTown, otherHero, otherGroup, false,
                 groupAlignments, false);
         }
         if (spellInfluence[eSpellMirth])
-            value += mirthBonus;
+            morale += mirthBonus;
         if (spellInfluence[eSpellSorrow])
-            value -= sorrowPenalty;
+            morale -= sorrowPenalty;
 
         if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
             int alignment = classifyTownAlignment(sMonInfo.townType);
             if (alignment == moralAlignmentGood)
-                ++value;
+                ++morale;
             else if (alignment == moralAlignmentEvil)
-                --value;
+                --morale;
         } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
             int alignment = classifyTownAlignment(sMonInfo.townType);
             if (alignment == moralAlignmentGood)
-                --value;
+                --morale;
             else if (alignment == moralAlignmentEvil)
-                ++value;
+                ++morale;
         }
 
         if ((armyType == eCreatureMinotaur
              || armyType == eCreatureMinotaurKing)
-            && value < 1) {
-            value = 1;
+            && morale < 1) {
+            morale = 1;
         }
         if (ownerHero
             && ownerHero->IsWieldingArtifact(
                 eArtifactSpiritOfOppression)
-            && value > 0) {
-            value = 0;
+            && morale > 0) {
+            morale = 0;
         }
         if (otherHero
             && otherHero->IsWieldingArtifact(
                 eArtifactSpiritOfOppression)
-            && value > 0) {
-            value = 0;
+            && morale > 0) {
+            morale = 0;
         }
     }
-    iMorale = value;
+    iMorale = morale;
 }
 
 // One stack onto the combat buffer: the MirrorImage slide pair joins
@@ -1070,14 +1070,14 @@ void army::animate_missile(army* armyToAttack)
         int height = missileIcon->GetHeight();
 
         int nframes = (arrowtraveldist + 20) / 40;
-        int stepX;
-        int stepY;
+        int addX;
+        int addY;
         if (nframes > 0) {
-            stepX = deltaX / nframes;
-            stepY = deltaY / nframes;
+            addX = deltaX / nframes;
+            addY = deltaY / nframes;
         } else {
-            stepX = deltaX;
-            stepY = deltaY;
+            addX = deltaX;
+            addY = deltaY;
         }
         int x = startX - width / 2;
         int y = startY - height / 2;
@@ -1096,8 +1096,8 @@ void army::animate_missile(army* armyToAttack)
                     saved.Draw(0, 0, width, height,
                                gpWindowManager->screenBitmap, x, y, false);
                     updateArea = SLimitData(x, y, x + width - 1, y + height - 1);
-                    x += stepX;
-                    y += stepY;
+                    x += addX;
+                    y += addY;
                 }
                 saved.Grab(gpWindowManager->screenBitmap, x, y);
                 missileIcon->Draw(0, missileFrame, 0, 0, width, height,
