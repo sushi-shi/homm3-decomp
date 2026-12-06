@@ -313,13 +313,13 @@ void TCampaignBrief::AddBonusIcons()
         612, 455, 58, 64, CHOICE_3_ID, NULL, 0x800);
 
     m_spriteBonusImages[0] = new iconWidget(
-        476, 455, 58, 64, 229, NULL, 0, 0, false, 0,
+        476, 455, 58, 64, CHOICE_1_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     m_spriteBonusImages[1] = new iconWidget(
-        544, 455, 58, 64, 230, NULL, 0, 0, false, 0,
+        544, 455, 58, 64, CHOICE_2_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     m_spriteBonusImages[2] = new iconWidget(
-        612, 455, 58, 64, 231, NULL, 0, 0, false, 0,
+        612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
 
     for (i = 0; i < 3; ++i) {
@@ -755,7 +755,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.push_back(new textWidget(
                     480, 404, 44, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
-                    font::WHITE, 100,
+                    font::WHITE, BACKGROUND_ID,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
@@ -763,7 +763,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.push_back(new textWidget(
                     612, 404, 58, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
-                    font::WHITE, 100,
+                    font::WHITE, BACKGROUND_ID,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     for (int flagIndex = 0; flagIndex < kNumPlayers; ++flagIndex) {

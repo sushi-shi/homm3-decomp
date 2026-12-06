@@ -114,7 +114,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.codeY != 0)
+            if (msg.codeY != MAP_ID)
                 break;
             if (gpWindowManager->dialogReturn != 1)
                 break;
@@ -128,7 +128,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
             }
             break;
         case widget::WIDGET_RIGHT_SELECT:
-            if (msg.codeY == 0) {
+            if (msg.codeY == MAP_ID) {
                 gpWindowManager->dialogReturn = 0;
                 exitFlag = true;
             }
@@ -254,7 +254,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.codeY != 0)
+            if (msg.codeY != MAP_ID)
                 break;
             if (gpWindowManager->dialogReturn != 1)
                 break;
@@ -262,7 +262,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
             msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         case widget::WIDGET_RIGHT_SELECT:
-            if (msg.codeY == 0) {
+            if (msg.codeY == MAP_ID) {
                 gpWindowManager->dialogReturn = 0;
                 exitFlag = true;
             }
