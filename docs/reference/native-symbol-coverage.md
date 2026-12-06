@@ -427,7 +427,7 @@ raw report (`--no-suppressions`, 590 reviewed rows in
 |---|---:|---|---|---|---|
 | procedures (`S_GPROC32`/`S_LPROC32`) | 9,684 | 4,346 of 4,705 game procedures claimed | - | 359 unclaimed | source-inventory, native_census |
 | parameters (`S_REGREL32` before `S_ENDARG`, `LF_ARGLIST`) | 19,174 | 4,884 parameter and 2,738 return types checked | 1,260 type findings (all kinds); 189 signatures recorded in parameter-differences.tsv (2026-12-06) | functions with Clang errors (1,013), header bodies without one profile (535) | `dreamcast audit`, `native-types` |
-| locals (`S_REGREL32` after `S_ENDARG`) | 5,333 | 2,901 of 3,932 in 2,600 audited functions matched by name; 2,175 local types checked | 1,031 Dreamcast-only names; 6,407 of our 9,308 locals and temporaries have no record | lifetimes | `dreamcast diff-locals`, audit, `native-types` |
+| locals (`S_REGREL32` after `S_ENDARG`) | 5,333 | 3,287 of 3,972 in 2,628 audited functions matched by name (lane DL); 2,175 local types checked | 685 Dreamcast-only names; 6,132 of our locals and temporaries have no record | lifetimes | `dreamcast diff-locals`, audit, `native-types` |
 | shared frame slots | 109 slots in 87 procedures | - | - | all | manual (`show`) |
 | lexical scopes (`S_BLOCK32`) | 53,470 in 3,841 procedures | - | - | all: AGENTS.md rules out an automated scope comparator | manual (`asm --blocks` scope-depth) |
 | helper calls (line rows of named callees) | 11,942 helper groups, 33,219 order pairs | | 1,663 helper, 140 order findings | | audit |
@@ -440,8 +440,8 @@ raw report (`--no-suppressions`, 590 reviewed rows in
 | method properties | 11,458 methods, 2,200 overload groups | 2,991 | 6, each recorded | - | access_facts |
 | declaration order (field-list order) | 619 classes | 550 | 69 classes in 48 headers would reorder | 7 conflicting records | member_order (dry run) |
 | nested types (`LF_NESTTYPE`) | 2,397 | names via census | | positions | native_census |
-| function-local statics (`S_LDATA32` in a procedure) | 202 | 158 in the claimed owner | 2 in another function, 2 at file scope, 6 renamed, 13 missing | 14 unclaimed owners | `dreamcast statics` |
-| file statics (`S_LDATA32`) | 135 | 16, 40 header statics (terrain masks), 48 compiler `$S` | 7 missing (bink/smack flags, mouse `XData`/`YData`) | 28 in platform modules | statics |
+| function-local statics (`S_LDATA32` in a procedure) | 202 | 174 in the claimed owner | none: 26 recorded in dreamcast-unused.tsv (6 platform, 8 represented by their Complete owner, 12 not restored) | 2 in zlib | `dreamcast statics` |
+| file statics (`S_LDATA32`) | 135 | 23, 40 header statics (terrain masks), 48 compiler `$S` | none: mouse `XData`/`YData` recorded (platform) | 22 in zlib | statics |
 | globals (`S_GDATA32`) | 751 | 235 used of 489 named data | 8 respelled, 42 unused | | native_census (lane NS) |
 | `S_CONSTANT` | 1,640 unique | every one is an enumerator; no numeric named constants exist | | | census, enum-literals |
 | enums / enumerators | 170 / 3,041 | 109 / 2,682 used | 26 respelled | 225 unused | census, enum-literals |
@@ -450,6 +450,30 @@ raw report (`--no-suppressions`, 590 reviewed rows in
 | line-table files (`sstSrcModule`) | 234 files in 141 modules | 526 headers in the unit's include closure | 4 not reached: `kbwin`/`wingraph` `terrain.h` (retail has no mask-initializer run before 0x4f7a30 / 0x5ffe20: Complete dropped the include), `campaignbrief` `SingleSelectionPopups.h` (Complete removed the popup arm), `adventuremapwindow` `includes.h` (Dreamcast's `TCheatCode::encode` calls `::min(int, int)`; ours `cppMin<int>`, exact) | 4 STLport-only files | `dreamcast includes` |
 | compile records | 141 + 153 linker records | all 141 game modules identical (SH4, flags 0x80a00) | | nothing distinguishes units | records |
 | unread before this lane | `S_OBJNAME` 294, `S_THUNK32` 138, `sstLibraries`, `sstSegMap`, `sstFileIndex` | | | `LF_DERIVED` 215 still unread | records |
+
+Lane DL (2026-12-06) took the statics and local names. `dreamcast statics`
+now compares every source unit, reports zlib's statics as `library` and
+reads `data` rows of `docs/reference/dreamcast-unused.tsv` as `recorded`.
+Restored: bink/smack's unreferenced `gbPlayedThrough`/`bBinkNum`/`bMainDone`
+(retail .bss keeps their cells in Dreamcast's name order; cl stores no
+uninitialized static that no compiled body reads, so the claims only label
+them), the unread `lastIMHoverID = -1` of the combat options, combat results
+and system options handlers (VC6 does store an unreferenced initialized
+static: each -1 heads its unit's .data), and `aaCampaignMapRegionTraits` as
+its loader's local. Recorded with reasons: TAdvMenu's statics (carried by
+TAdventureMapWindow), the campaign handlers' unread `q`/`x`, hiscore's
+`lastIMHoverID` (no cell), the Remap/SaturateGraphics debug counters,
+`Clear`'s unread `slot_order` and the three statics Complete moved. Locals:
+351 renames to the Dreamcast spelling in 46 units, where the pairing is one
+local of a type on each side, a same-type group paired by role, or one
+same-type name stem; renamed functions keep their scores, and two exact
+functions whose CUR sits below 100 from unit state (TransmitSaveGame,
+ReceiveHeroTownData) keep their names so their MAX holds. Of the 685
+Dreamcast-only names left, 370 have same-type candidates whose pairing is
+not clear from type, order or name; 243 have no unmatched local of that type
+(our code differs in type or uses a temporary); 72 sit in functions where we
+have no unmatched local at all. The 213 functions Clang cannot read are not
+analysed.
 
 `homm3 native-types` (2026-12-05) applies the types these records give:
 integer 254, const 73, indirection 190, pointee 310, record 14 and category
