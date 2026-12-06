@@ -451,6 +451,15 @@ public:
         BOTTOM_OWNER_ID = 0x7c,
         BOTTOM_SLOT_FIRST_ID = 0x8c
     };
+    // Dreamcast CodeView's type_garrison_base_window::EWidgetIDs: the
+    // status bar's TStatBar.pcx backing and its text, which ShowText
+    // rewrites and redraws as a pair.
+    enum EWidgetIDs {
+        ROLLOVER_BACK_ID = 200,
+        ROLLOVER_TEXT_ID = 201,
+        ICON_ID = 202,
+        TITLE_ID = 203
+    };
     // Sixteen bytes of its own past CAdvPopup's 0x60, and nothing in a
     // reconstructed body reads them. The extent is proven by the three
     // modal entry points that build a DERIVED window on the stack: each

@@ -28,10 +28,10 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     }
     if (is_small) {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 738, 22, 1000, "kresbar.pcx", 0x800);
+            0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", 0x800);
     } else {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 794, 22, 1000, "aresbar.pcx", 0x800);
+            0, 0, 794, 22, BACKGROUND_ID, "aresbar.pcx", 0x800);
     }
 
     BackgroundWidget->SetPlayerPaletteColors(

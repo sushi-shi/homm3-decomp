@@ -22,8 +22,9 @@ public:
     // text on both bands one id wider - the shared building-record
     // table it indexes carries eight rows. Names are Dreamcast CodeView's
     // TResourceDisplay::EWidgetIDs (resource order wood .. gold, DAY_ID
-    // the final status text); its BACKGROUND_ID (1000) is not added.
+    // the final status text, BACKGROUND_ID the bar's bitmap).
     enum EWidgetIDs {
+        BACKGROUND_ID = 0x3e8,
         WOOD_ID = 0x3e9,
         MERCURY_ID = 0x3ea,
         ORE_ID = 0x3eb,

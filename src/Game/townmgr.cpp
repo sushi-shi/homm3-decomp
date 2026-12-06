@@ -3582,7 +3582,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     is_join_dialog = false;
     Widgets.reserve(51);
 
-    Widgets.push_back(new bitmapBorder(0, 0, width, height, 148,
+    Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                        "garrison.pcx", 0x800));
 
     Widgets.push_back(new iconWidget(28, 126, 58, 64, 100, "crest58.def",
@@ -3722,10 +3722,10 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
-    Widgets.push_back(new bitmapBorder(7, 369, 535, 19, 200,
+    Widgets.push_back(new bitmapBorder(7, 369, 535, 19, ROLLOVER_BACK_ID,
                                        "TStatBar.pcx", 0x800));
     Widgets.push_back(new textWidget(0, 369, 549, 19, "",
-                                     "smalfont.fnt", font::WHITE, 201,
+                                     "smalfont.fnt", font::WHITE, ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(88, 314, 64, 32, DIVIDE_BUTTON_ID,
                                  "iDv6432.def", 0, 1, false, 32, 2));
@@ -3886,10 +3886,10 @@ void type_garrison_base_window::ShowText()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = 0xc9;
+    msg.codeY = ROLLOVER_TEXT_ID;
     msg.extra = reinterpret_cast<int>(gpTownManager->townText);
     BroadcastMessage(msg);
-    DrawWindow(false, 0xc8, 0xc9);
+    DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 7, y + 369, 535, 19);
 }
 
