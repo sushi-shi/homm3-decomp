@@ -21,11 +21,8 @@ these rules.
 - The name order is a property of the names alone: renaming one local
   static moves only that static, and adding an unrelated global inserts it
   without reordering the rest (measured on the editors' cspriteframe.obj).
-  A local static's name carries its scope number
-  (`?kOpaqueRunCode@?8??Draw...`) and a guard's its `$S` count, so moving a
-  declaration to another scope moves it and its guard. No simple
-  polynomial, shift/xor, ELF or FNV hash modulo a bucket count up to 8191
-  fits the measured orders.
+  The rule is recovered below ("Uninitialized data: the front end's symbol
+  tables"); `homm3 verify bss-order` implements it.
 - So the retail order of an object's uninitialized globals verifies their
   original spellings. Compiled under Dreamcast's names, in reversed
   definition order, the 45 uninitialized objects of `global`
@@ -35,7 +32,105 @@ these rules.
   masks under Dreamcast's names (`kDirtMask` .. `kRockMask`) come out as
   Lava, Rock, Dirt, Snow, Rough, Swamp, Subterranean, Water, Grass, Sand,
   the order of every retail mask run's stores. Independent C1 runs of one
-  source can still order `.bss` differently (see [inliner](inliner.md)).
+  source can still order `.bss` differently (see [inliner](inliner.md)):
+  the anonymous-namespace names, which hold the compile second, are keys.
+
+## Uninitialized data: the front end's symbol tables
+
+Recovered 2026-12-06 from the pinned C1XX.DLL 12.00.8472 (and C1.DLL for C)
+and confirmed on scratch units of up to 2,048 globals compiled with the
+game profile: zero violations over every experiment (about 5,000 symbols
+in 60 units). Every `.bss` section of the objects that do not read a
+precompiled header follows it (`homm3 verify bss-order --model`): the
+game's 118 (111 entirely, 7 end in their explicit zeros as rule 5 says),
+the map editor's 28 and the campaign editor's 24 (one each ends in an
+explicit zero, Victor's `g_victorAttachCount`). The objects that read
+`stdafx.h` through `/Yu` follow rule 6 instead.
+
+The front end, not C2, decides the order: the IL it hands the back end
+(`/d1il`, [il-format](il-format.md)) already lists the global symbols in
+the final `.bss` order (handles numbered in definition order, records in
+walk order), and C2 lays `.bss` out in record order.
+
+1. **The name hash** (C1XX 0x10401213 and its twin 0x10450c05, which intern
+   identifiers; the lexer computes the same value inline while it scans an
+   identifier, 0x1040d7ab..0x1040d8bc): over the name's bytes,
+   `h = (h >> 4) + 4 * h + c` in 32 bits (`shr edx,4; lea eax,[edx+eax*4];
+   add eax,c`). The intern table has 2,048 buckets (`h & 0x7ff`, at
+   `[0x104d2430]`), moves a found name to its bucket's head, and keeps
+   `check = (h >> 16) ^ (h & 0xffff)` in the entry's +8 word.
+2. **The tables.** Each scope that holds variables keeps a hash table keyed
+   by that 16-bit check: the file scope 1,024 buckets, a namespace 256
+   (`check % size`; C1XX's generic tables compute a bucket as
+   `hash(key) % size` with the size in a word, 0x1040bf5c, and insert at a
+   bucket's head, 0x1040de5a). A bucket lists its entries most recently
+   inserted first.
+3. **The walk.** The uninitialized objects are emitted by walking the file
+   scope's table bucket by bucket in ascending order. An entry that is a
+   namespace (named, or anonymous with its internal name
+   `?%<path><number>`) emits its own table there, recursively.
+4. **What is entered where, under which name:**
+   - a variable of the global namespace, a file `static`, an `extern "C"`
+     variable, a `const` with a dynamic initializer: its identifier, in the
+     file scope's table, at its **first declaration** (an `extern` in a
+     header inserts it there, before any definition);
+   - a variable of a namespace, `static` or not: its identifier, in that
+     namespace's table (a static of internal linkage keeps its plain COFF
+     name, so the object does not show the namespace: `std::_Ios_init`
+     and `std::_Wios_init` of `<iostream>` are `__Ios_init`, `__Wios_init`);
+   - a class's static data member: its decorated name, in the table of the
+     namespace that holds the class (the file scope's for a class at file
+     scope), at its declaration in the class;
+   - a function-local static and its guard (`$S<n>`): the decorated name
+     without the COFF underscore (`?x@?1??f@@YIHXZ@4HA`), always in the file
+     scope's table, wherever the function is, when the function is
+     defined. C1 (C sources) does the same with its own spelling
+     (`?x@?1??g@@9@9`); a C file static compiled by C1 as `name$S<n>` (the
+     Victor objects) is entered as `name`.
+5. **The explicit zeros** (an initializer the front end folds to all-zero
+   bytes: `= 0`, `= NULL`, `= {0}`) are not walked: they follow the walk in
+   definition order. An object with a constructor or a dynamic initializer
+   is walked like an uninitialized one. A zero string literal (`""`) is
+   emitted into `.bss` as its own COMDAT.
+
+6. **A precompiled header read with `/Yu` disables the walk.** The object
+   then lists the symbols the precompiled part inserted, in reverse order
+   of insertion, followed by the symbols the source inserted after it, in
+   reverse order of insertion (scratch unit: header statics `hA hB hC hZ`
+   and `extern gX`, then `aj zz bf cb q` and `f`'s `l1 l2` come out
+   `gX hZ hC hB hA l2 l1 q cb bf zz aj`; compiled without the header
+   precompiled, the same source gives the walk). Every map-editor and
+   campaign-editor object built against `stdafx.h` shows it: their terrain
+   masks are Rock, Water, Lava, Subterranean, Rough, Swamp, Snow, Grass,
+   Sand, Dirt, the reverse of `terrain.h`'s declarations, in the
+   candidate and in retail alike. `/Yc` and the game's `/YX` units (which
+   create their own header) keep the walk.
+
+Measured consequences:
+
+- Single-letter globals come out alphabetically (`h = c`), two-letter ones
+  by `4 * c1 + c2 + (c1 >> 4)`: `pa` shares `of`'s bucket and `oe` precedes
+  both. `aj`, `bf` and `cb` share bucket 500, so `int aj; int bf; int cb;`
+  comes out `cb, bf, aj`, and `extern int cb; extern int aj;` ahead of the
+  same definitions gives `bf, aj, cb`.
+- Class statics `T::ak` (bucket 24) and `T::aj` (316) precede `::cb` (500)
+  and `U::al` (762), `U::ai` (1007) follow it, whatever order the classes
+  and definitions take.
+- `namespace M` (bucket 77) and `namespace N` (78) put all of M's members,
+  then all of N's, ahead of the global `bf`, `cb` (500); inside a namespace
+  the order is the 256-bucket one.
+- The terrain masks (`kLavaMask` 30, `kRockMask` 206, `kDirtMask` 243,
+  `kSnowMask` 262, `kRoughMask` 467, `kSwampMask` 528, `kSubterraneanMask`
+  794, `kWaterMask` 832, `kGrassMask` 952, `kSandMask` 991) are file statics
+  of every including object, so they are fixed points of every game
+  object's `.bss`: what retail places between two masks has a name whose
+  bucket lies between theirs (or is a namespace entry there, or a decorated
+  key there). `homm3 verify bss-order --unit X` prints those intervals.
+
+Retail's order therefore constrains a name without proving it: a bucket
+holds 1/1,024 of all names. It proves a spelling only together with a
+candidate from native evidence (Dreamcast, Loki, Mac); an invented name
+that merely lands in the right bucket is not a recovery.
 
 ## Packing
 

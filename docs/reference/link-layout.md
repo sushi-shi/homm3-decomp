@@ -780,3 +780,48 @@ misc, hiscore and others (the unit column of original-names.tsv). `advmgr`
 and `remote` could not be tested the same way: the scratch generator
 (`build/layout/bssnames.py`) handles only plain global types and too few
 of their objects mapped to a claim.
+
+## Uninitialized data in the link
+
+Recovered 2026-12-06 on LINK 6.00.8447 with scratch links (C and C++
+objects, a library of three members, COMMON symbols of every size from 1
+to 129 bytes) and replayed over the game's candidate link: `homm3 verify
+bss-order --link` puts 269 of the 271 uninitialized contributions and
+COMMON symbols where the rules below say. The two others sit behind a
+contribution the map cannot place because it has no public symbol
+(campaignmovie.obj's 9-byte `.bss` of two local statics; a 12-byte LIBCMT
+one). The order inside each object is the front end's (see
+[data layout](../vc6/data-layout.md), "Uninitialized data: the front end's
+symbol tables").
+
+- **Contributions.** `.bss` follows `.data` in the same output section.
+  Every object's uninitialized sections are concatenated in link order, an
+  object's own in its section-table order: its main `.bss` first, then the
+  COMDAT `.bss` sections LINK selected from it (the statics of inline and
+  template functions, a zero string literal `""`), each started on its
+  section's alignment (`IMAGE_SCN_ALIGN_*`; 4, or 8 for a game object that
+  holds an 8-aligned object). A COMDAT goes with the first object that
+  brings it.
+- **COMMON symbols** follow every contribution: C tentative definitions
+  (zlib, the runtime) and VC6's template static data members and statics
+  of inline functions that it emits as communal
+  (`?_Stz@?$fpos@H@std@@0HA`, `?imageCache@?1??_getAImageInfo@...`,
+  `??_B?1???id@...` guard bytes). Each takes its largest declaration's size
+  and is aligned to that size rounded up to a power of two, at most 32
+  (1, 2, 4, 8, 16, 32: a 3-byte one on 4, a 100-byte one on 32). They are
+  allocated group by group: first the objects named on the command line,
+  then each library in the order LINK first pulled a member of it; inside a
+  group in reverse order of the symbol that first made each name COMMON (an
+  object's own COMMON symbols are in its symbol table in the reverse of the
+  front end's order, so one C object's come out in source walk order). A
+  COMMON symbol /OPT:REF drops takes no room.
+- Measured: objects a.c (`_fltused`, `p`, `x` referenced), b.c (`y`),
+  c.c (`z`, `x[3]`) give `x`, `z`, `y`, `p`; with x.lib's members m, n, k
+  pulled after a.obj and b.obj, `b1 b2 m2 a1 a2 _fltused | k1 k2 n1 n2 m1`.
+
+What follows for the images: an object's `.bss` start moves only with the
+sizes of the contributions before it, so retail's object boundaries come
+from the walk order inside each object plus the sizes; and a symbol retail
+holds inside another object's run was defined in that object.
+`homm3 verify link-diff` counts `bss-misplaced`, the placed symbols whose
+retail address is not their section's retail base plus their offset.

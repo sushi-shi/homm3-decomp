@@ -168,7 +168,7 @@ as spelled, and the number drawn from the second and the path's CRC).
 Measured 2026-12-04 on the editors' units that have an anonymous namespace
 and no proven row (they are compiled from the tree spelling at the frozen
 second). Each was compiled under three spellings of its source and linked;
-`homm3 --image <image> verify link-diff --detail bss-layout` counts the
+`homm3 --image <image> verify link-diff --detail bss-misplaced` (then `--detail bss-layout`) counts the
 symbols of an object's `.bss` that retail orders differently.
 
 | Spelling | Map editor: artifact, creaturetype, herodefs, spelldefs, rmg | Campaign editor: artifact, creaturetype, herodefs, spelldefs, Player, GameResource, PrimarySkillTraits, SkillMasteryTraits |

@@ -15,6 +15,7 @@ COMMANDS = {
     'data-worklist': 'game_bytes',
     'padding': 'padding',
     'link-diff': 'link_diff',
+    'bss-order': 'bss_order',
     'icf-survivors': 'icf_survivors',
     'rtti': 'rtti',
     'equivalence': 'equivalence',

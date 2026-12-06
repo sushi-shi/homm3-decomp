@@ -41,6 +41,11 @@ contribution by contribution:
   bss-conflicts  references to one uninitialized symbol (`.bss`, COMMON)
                  that reach different retail addresses: uninitialized data
                  has no bytes, so it counts here and nowhere else
+  bss-misplaced  placed `.bss` symbols whose retail address is not their
+                 section's retail base plus their offset: VC6 laid that
+                 object's statics out in another order or size, or the
+                 symbol is another object's (homm3 verify bss-order says
+                 how VC6 orders them and lists one object)
   untranslated   relocated fields of placed contributions whose target is
                  linked but has no retail identity (it is unplaced code or
                  data): four bytes each that are neither equal nor different
@@ -71,8 +76,7 @@ sequence, so they only agree once all of it does), `raw-<section>`/`size` (the p
 comparison, which becomes meaningful once the layout agrees),
 `initializers` (entries of the CRT's C++ initializer table that have no
 counterpart in the other image; `--detail initializers` lists them per
-unit and `--detail initializer-list` one by one) and `bss-layout` (objects
-whose `.bss` symbols retail orders differently, detail only).
+unit and `--detail initializer-list` one by one).
 
 How a contribution gets its retail address, in this order:
 
@@ -153,7 +157,7 @@ GATED = ("headers", "rich", "imports", "rsrc")
 #: code and data contributions, which still move when non-exact functions
 #: or header COMDAT emission change. Each joins GATED once it reaches 0.
 TRACKED = ("code-exact", "code-order", "code-unplaced", "code-absent", "data",
-           "data-unplaced", "bss-conflicts", "untranslated")
+           "data-unplaced", "bss-conflicts", "bss-misplaced", "untranslated")
 
 _EXECUTE = 0x20000000
 _CODE = 0x20
@@ -1349,27 +1353,14 @@ def place_uninitialized(contribs: dict, expected: Pe, candidate: Pe,
     return conflicts, details, slots
 
 
-def bss_layout(slots: list[Slot], expected: Pe) -> list[str]:
-    """Objects whose placed `.bss` symbols are not at their candidate offsets
-    from one another in retail: VC6 laid that object's statics out in a
-    different order or size (informational, `--detail bss-layout`)."""
-    out = []
-    by_owner: dict[int, list[Slot]] = defaultdict(list)
-    for slot in slots:
-        if slot.owner.obj is not None and slot.retail is not None:
-            by_owner[id(slot.owner)].append(slot)
-    for owned in by_owner.values():
-        if len(owned) < 2:
-            continue
-        base = min(s.retail - s.offset for s in owned)
-        moved = [s for s in owned if s.retail - s.offset != base]
-        if moved:
-            c = owned[0].owner
-            out.append(f"{c.tag} .bss ({c.size} B): {len(moved)} of {len(owned)} symbol(s) "
-                       f"off their candidate offset, e.g. "
-                       + ", ".join(f"{s.name} +{s.offset:#x} -> +{s.retail - base:#x}"
-                                   for s in moved[:3]))
-    return out
+def bss_layout(slots: list[Slot], expected: Pe) -> tuple[int, list[str]]:
+    """(placed symbols away from their offset, one line per section with any):
+    a section's symbols agree with retail when each retail address minus the
+    symbol's offset gives one base; the base most agree on is the section's
+    (homm3.verify.bss_order.misplaced, which also says how VC6 orders them)."""
+    from homm3.verify.bss_order import misplaced
+    _placed, wrong, lines = misplaced(slots)
+    return wrong, lines
 
 
 class Translator:
@@ -2418,7 +2409,7 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
         unpaired_initializers(contribs, symbols, identities, expected, candidate)
     counts["bss-conflicts"], details["bss-conflicts"], slots = place_uninitialized(
         contribs, expected, candidate, identities)
-    details["bss-layout"] = bss_layout(slots, expected)
+    counts["bss-misplaced"], details["bss-misplaced"] = bss_layout(slots, expected)
     linked = [c for c in contribs.values() if c.candidate is not None]
     translate = Translator(linked, symbols, identities, expected, candidate, slots)
     scores = ledger_scores()
