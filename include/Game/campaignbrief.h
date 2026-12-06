@@ -287,7 +287,7 @@ public:
         void clearScenarios();
 
     private:
-        void readScenario(TAbstractFile* file, int numScenarios);
+        void readScenario(TAbstractFile* file, int numScenarios, ScenarioStruct*& scenario);
     };
 
     // Dreamcast's LF_FIELDLIST preserves this complete nested enum.  The

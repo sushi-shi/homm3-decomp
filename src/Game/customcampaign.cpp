@@ -2224,10 +2224,9 @@ int TCampaignBrief::CampaignHeaderStruct::getNumMaps() const
 // Keep reads through TAbstractFile*: retail uses the virtual slot at +4.
 // Calling streamFile.read directly instead devirtualizes and expands them.
 inline void TCampaignBrief::CampaignHeaderStruct::readScenario(
-    TAbstractFile* file, int numScenarios)
+    TAbstractFile* file, int numScenarios, TCampaignBrief::ScenarioStruct*& scenario)
 {
-    TCampaignBrief::ScenarioStruct* scenario =
-        new TCampaignBrief::ScenarioStruct;
+    scenario = new TCampaignBrief::ScenarioStruct;
     scenario->read(file, numScenarios, m_campaignVersion);
     m_scenarios.push_back(scenario);
 }
@@ -2284,6 +2283,23 @@ static inline int getCampaignRegionCount(int regionMap)
 // 87.65%. Mac retail calls clearScenarios (0x96afc) out of line, so it is an
 // ordinary member defined after the destructor; VC6 still expands it in
 // both (byte-flat).
+// 2026-12-06 (88.80 -> 93.87): one scenario pointer serves both loops and
+// lives in memory. Mac stores it at 0x44c(r1) and reloads it before every
+// use in the map loop (0x972ec..0x9731c), which CodeWarrior does for a
+// local whose address is taken; retail stores the new record to the same
+// home before read (0x488bd3) and passes that home to the append, then
+// stores and reloads it in the map loop (0x488ca4..). The record reader
+// takes the caller's pointer by reference: both loops are now instruction
+// for instruction retail's. A reader returning the record stores it after
+// read (93.96); the record read pasted into the loop 82.63; a block-scoped
+// map-loop pointer 88.80.
+// Left: the header's second string constructor (retail calls it) and the
+// destructor tail (retail calls both _Tidy and expands ~vector<THeroID>).
+// The replay still fits with the root at cb 765..782 (now 844) or every
+// readValue site charged. Diagnostic only, not source: two empty inline
+// calls behind the map header's scope give 99.19, one in the loop and one
+// behind it 98.38; an inline stream opener 82.27, an inline LOD-fallback
+// opener 91.59; the header declared before the offset query 72.93.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
@@ -2294,6 +2310,7 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
     clearScenarios();
 
     int numScenarios = 0;
+    ScenarioStruct* scenario;
     std::filebuf* fileBuf = new std::filebuf;
     char currentDirectory[200];
     getcwd(currentDirectory, sizeof(currentDirectory));
@@ -2339,13 +2356,13 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
             m_campaignMusic = readValue<signed char>(file);
         numScenarios = getCampaignRegionCount(m_regionMap);
         for (int newValue = 0; newValue < numScenarios; ++newValue)
-            readScenario(file, numScenarios);
+            readScenario(file, numScenarios, scenario);
     }
 
     int mapOffset = m_stream->pubseekoff(0, std::ios::cur, std::ios::in);
     NewSMapHeader mapHeader;
     for (int scenario2 = 0; scenario2 < numScenarios; ++scenario2) {
-        ScenarioStruct* scenario = m_scenarios[scenario2];
+        scenario = m_scenarios[scenario2];
         scenario->setOffset(mapOffset);
         if (scenario->hasMap()) {
             mapOffset += scenario->getMapDataSize();
