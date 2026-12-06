@@ -22,11 +22,11 @@ struct type_artifact;
 void AI_mark_danger_zones(hero* current_hero, long* danger_zones);
 
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
-                              unsigned char equipped, unsigned char exact);
+                              bool equipped, bool exact);
 long AI_get_value_of_artifact(const type_artifact& artifact, long player_id);
 void AI_swap_artifacts(hero* source, hero* dest);
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
-                        unsigned char exact);
+                        bool exact);
 // This overload values the artifact across a player's heroes. CodeView
 // proves the const reference and long player id; retail retains 0x433aa0.
 // E:\gamedcs\ai_player.cpp:5684
@@ -278,8 +278,8 @@ class type_artifact_effect {
 public:
     type_artifact_effect();
     virtual ~type_artifact_effect();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const = 0;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const = 0;
 };
 
 // Dreamcast names this table `const_artifact_effects`; retail indexes the
@@ -324,38 +324,38 @@ extern const int g_aiArtifactEffectDefinitions[];
 class type_scouting_artifact : public type_artifact_effect {
 public:
     type_scouting_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     long m_bonus;
 };
 
 class type_combat_artifact : public type_artifact_effect {
 public:
     type_combat_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     long m_bonus;
 };
 
 class type_might_artifact : public type_combat_artifact {
 public:
     type_might_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_power_artifact : public type_combat_artifact {
 public:
     type_power_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_knowledge_artifact : public type_combat_artifact {
 public:
     type_knowledge_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 // The recovered Complete type inventory names this no-data base. Mac retains
@@ -365,64 +365,64 @@ public:
 class type_base_necromancy_artifact : public type_combat_artifact {
 public:
     type_base_necromancy_artifact(long newBonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                          unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                          bool exact) const;
 };
 
 class type_necromancy_artifact : public type_base_necromancy_artifact {
 public:
     type_necromancy_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char __formal) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool __formal) const;
 };
 
 class type_movement_artifact : public type_combat_artifact {
 public:
     type_movement_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_spellcaster_artifact : public type_combat_artifact {
 public:
     type_spellcaster_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_morale_artifact : public type_combat_artifact {
 public:
     type_morale_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_luck_artifact : public type_combat_artifact {
 public:
     type_luck_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_antimorale_artifact : public type_artifact_effect {
 public:
     type_antimorale_artifact();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_antiluck_artifact : public type_artifact_effect {
 public:
     type_antiluck_artifact();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_creature_growth_artifact : public type_artifact_effect {
 public:
     type_creature_growth_artifact(long new_level, long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     // This concrete type's +4 word is its dwelling level; its growth bonus
     // is the second constructor argument stored at +8.
     long m_bonus;
@@ -433,30 +433,30 @@ class type_undead_king_cloak_artifact
     : public type_base_necromancy_artifact {
 public:
     type_undead_king_cloak_artifact();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_duration_artifact : public type_power_artifact {
 public:
     type_duration_artifact(long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_school_artifact : public type_power_artifact {
 public:
     type_school_artifact(TSpellSchool new_school, long new_bonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     TSpellSchool m_school;
 };
 
 class type_antimagic_artifact : public type_artifact_effect {
 public:
     type_antimagic_artifact(long _max_level);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     long m_bonus;
 };
 
@@ -467,44 +467,44 @@ public:
 class type_spell_artifact : public type_artifact_effect {
 public:
     type_spell_artifact(SpellID newSpell);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     SpellID m_spell;
 };
 
 class type_shooter_bonus_artifact : public type_combat_artifact {
 public:
     type_shooter_bonus_artifact(long newBonus);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_angelic_alliance_artifact : public type_might_artifact {
 public:
     type_angelic_alliance_artifact();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_elixir_of_life_artifact : public type_artifact_effect {
 public:
     type_elixir_of_life_artifact();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_statue_of_legion_artifact : public type_artifact_effect {
 public:
     type_statue_of_legion_artifact();
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
 };
 
 class type_tome_artifact : public type_combat_artifact {
 public:
     type_tome_artifact(TSpellSchool new_school);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     TSpellSchool m_school;
 };
 
@@ -516,8 +516,8 @@ public:
 class type_income_artifact : public type_artifact_effect {
 public:
     type_income_artifact(long new_amount, enum EGameResource new_resource);
-    virtual long get_value(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+    virtual long get_value(const hero* owner, bool equipped,
+                           bool exact) const;
     long m_amount;
     enum EGameResource m_resource;
 };

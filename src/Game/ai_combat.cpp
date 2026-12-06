@@ -49,7 +49,7 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
 DC_ADDRESS(0x029a30, 0x162)
 MAC_ADDRESS(0x025f6c, 0x10c)
 DC_LOC(56, 22)
-void type_monster_data::cast_enchantment(long spell_value, unsigned char increase)
+void type_monster_data::cast_enchantment(long spell_value, bool increase)
 {
     double previous = total_value * combat_value_per_hit;
     // 64-bit local, not a long: retail spills the __alldiv result's
@@ -366,7 +366,7 @@ VA(0x00424880, 0xDB)
 DC_ADDRESS(0x02a588, 0xba)
 MAC_ADDRESS(0x026c54, 0x130)
 DC_LOC(404, 26)
-void type_AI_combat_data::adjust_army(unsigned char dismiss_hero)
+void type_AI_combat_data::adjust_army(bool dismiss_hero)
 {
     if (total_combat_value == 0) {
         for (short i = 0; i != armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
@@ -703,7 +703,7 @@ VA(0x004258a0, 0x269)
 DC_ADDRESS(0x02ae60, 0xa2)
 MAC_ADDRESS(0x027880, 0xd8)
 DC_LOC(844, 20)
-void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero* casting_hero, unsigned char increase)
+void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero* casting_hero, bool increase)
 {
     long value;
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
@@ -729,19 +729,19 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_co
             if (choice.target_hex < 0) {
                 if (choice.second_target_hex >= 0) {
                     choice.target_hex = choice.second_target_hex;
-                    defender.cast_enchantment(choice, current_hero, 0);
+                    defender.cast_enchantment(choice, current_hero, false);
                 }
             } else {
-                cast_enchantment(choice, current_hero, 1);
+                cast_enchantment(choice, current_hero, true);
             }
         } else {
-            cast_enchantment(choice, current_hero, 1);
-            defender.cast_enchantment(choice, current_hero, 0);
+            cast_enchantment(choice, current_hero, true);
+            defender.cast_enchantment(choice, current_hero, false);
         }
     } else if (akSpellTraits[choice.spell].m_karma > 0) {
-        cast_enchantment(choice, current_hero, 1);
+        cast_enchantment(choice, current_hero, true);
     } else {
-        defender.cast_enchantment(choice, current_hero, 0);
+        defender.cast_enchantment(choice, current_hero, false);
     }
 }
 
@@ -992,7 +992,7 @@ VA(0x00426390, 0xBB)
 DC_ADDRESS(0x02b624, 0x196)
 MAC_ADDRESS(0x0282c4, 0xf4)
 DC_LOC(1184, 19)
-long type_AI_combat_data::get_attack(type_speed_catagory speed_limit, unsigned char shooters_blocked) const
+long type_AI_combat_data::get_attack(type_speed_catagory speed_limit, bool shooters_blocked) const
 {
     long value = 0;
     for (long i = creatures.size(); i-- > 0; ) {
@@ -1028,8 +1028,8 @@ DC_LOC(1224, 9)
 void type_AI_combat_data::do_ranged_combat(
     type_AI_combat_data& defender)
 {
-    long ourAttack = get_attack(const_ranged, 0);
-    long theirAttack = defender.get_attack(const_ranged, 0);
+    long ourAttack = get_attack(const_ranged, false);
+    long theirAttack = defender.get_attack(const_ranged, false);
     inflict_damage(theirAttack, 0);
     defender.inflict_damage(ourAttack, 0);
 }
@@ -1042,8 +1042,8 @@ void type_AI_combat_data::do_melee_combat(
     type_speed_catagory attacker_speed,
     type_AI_combat_data& defender)
 {
-    long ourAttack = get_attack(attacker_speed, 0);
-    long theirAttack = defender.get_attack(const_slow, 1);
+    long ourAttack = get_attack(attacker_speed, false);
+    long theirAttack = defender.get_attack(const_slow, true);
     inflict_damage(theirAttack, attacker_speed);
     defender.inflict_damage(ourAttack, 0);
 }
@@ -1055,8 +1055,8 @@ DC_LOC(1255, 10)
 void type_AI_combat_data::do_melee_combat(
     type_AI_combat_data& defender)
 {
-    long ourAttack = get_attack(const_slow, 1);
-    long theirAttack = defender.get_attack(const_slow, 1);
+    long ourAttack = get_attack(const_slow, true);
+    long theirAttack = defender.get_attack(const_slow, true);
     inflict_damage(theirAttack, 0);
     defender.inflict_damage(ourAttack, 0);
 }
@@ -1234,7 +1234,7 @@ MAC_ADDRESS(0x028ccc, 0x130)  // corroborates (hd-crossbuild + ida)
 DC_LOC(1424, 10)
 void create_skeletons(const hero* currentHero, const armyGroup* deadArmy, armyGroup& destination)
 {
-    float factor = currentHero->GetNecromancyFactor(1);
+    float factor = currentHero->GetNecromancyFactor(true);
     if (factor <= 0.0f)
         return;
     factor += 0.02f;
@@ -1302,8 +1302,8 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         current_hero->remove_artifact(eArtifactHolyGrail);
     }
 
-    adjust_army(1);
-    defender.adjust_army(1);
+    adjust_army(true);
+    defender.adjust_army(true);
 
     if (total_combat_value > 0 && current_hero) {
         create_skeletons(current_hero, defeatedArmy, *current_army);
@@ -1358,8 +1358,8 @@ void AI_auto_combat(hero* attacking_hero, hero* defending_hero, armyGroup& attac
     type_AI_combat_data defender(defending_hero, &defending_army,
                                  defenderModifier, attacking_hero, NULL, cell);
     attacker.simulate_combat(defender);
-    attacker.adjust_army(0);
-    defender.adjust_army(0);
+    attacker.adjust_army(false);
+    defender.adjust_army(false);
     attacking_hero->mana = static_cast<short>(attacker.get_mana());
     if (defending_hero)
         defending_hero->mana = static_cast<short>(defender.get_mana());
@@ -1409,7 +1409,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     if (attacker.get_total() == 0)
         return -1000000000;
 
-    attacker.adjust_army(1);
+    attacker.adjust_army(true);
     long experience = gpGame->ExperienceValueOfStack(&defending_army, NULL);
     float experienceValue = static_cast<float>(experience);
     experience = static_cast<long>(

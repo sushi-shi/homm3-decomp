@@ -252,7 +252,7 @@ protected:
 
     void mark_towns(hero* enemy_hero, searchArray* search_array);
     virtual void clear_marks() const;
-    virtual unsigned char is_marked(const town* our_town) const;
+    virtual bool is_marked(const town* our_town) const;
     virtual void mark_town(town* our_town) const;
 };
 
@@ -278,7 +278,7 @@ void type_town_threat_checker::check_towns()
                 gpSearchArray->SeedPosition(
                     enemyHero, start, target, mobility,
                     (enemyHero->flags >> 18) & 1,
-                    const_AI_enemy_search, mobility, 0);
+                    const_AI_enemy_search, mobility, false);
                 mark_towns(enemyHero, gpSearchArray);
             }
         }
@@ -338,9 +338,9 @@ static unsigned char can_take_town(const hero* attacking_hero, const town* defen
 // DC returns false at source180 (retail shares a folded false body).
 DC_ADDRESS(0x02dfa0, 0x4)
 DC_LOC(179, 2)  // DC stub
-unsigned char type_town_threat_checker::is_marked(const town* our_town) const
+bool type_town_threat_checker::is_marked(const town* our_town) const
 {
-    return 0;
+    return false;
 }
 
 VA(0x00428570, 0x0D)
@@ -363,7 +363,7 @@ public:
 
 protected:
     virtual void clear_marks() const;
-    virtual unsigned char is_marked(const town* our_town) const;
+    virtual bool is_marked(const town* our_town) const;
     virtual void mark_town(town* our_town) const;
 };
 
@@ -382,9 +382,9 @@ MAC_COMPGEN_ADDRESS(0x02b238, 0x4, IMPLICIT_DTOR, type_garrison_purchaser)
 // The retail slot shares the folded false body.
 DC_ADDRESS(0x02dff0, 0x4)
 DC_LOC(209, 2)  // DC stub
-unsigned char type_garrison_purchaser::is_marked(const town* our_town) const
+bool type_garrison_purchaser::is_marked(const town* our_town) const
 {
-    return 0;
+    return false;
 }
 
 VA(0x00428580, 0x121)
@@ -2857,7 +2857,7 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
         gpSearchArray->SeedPosition(
             enemy_hero, start, target, mobility,
             (enemy_hero->flags >> 18) & 1,
-            const_AI_enemy_search, mobility, 0);
+            const_AI_enemy_search, mobility, false);
 
         for (long visitedIndex =
                  gpSearchArray->get_visited_count();
@@ -2996,11 +2996,11 @@ static void mark_strategic_map(
         rect.right = min(static_cast<long>(point.x) + 6, MAP_WIDTH);
         rect.bottom = min(static_cast<long>(point.y) + 6, MAP_HEIGHT);
         currentSearchArray.set_rectangle(rect);
-        gpAdvManager->advWindow->animate_bottom_view(0);
+        gpAdvManager->advWindow->animate_bottom_view(false);
         currentSearchArray.SeedPosition(
             current_hero, point, type_point(-1, -1, -1), 500,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
-            PATH_UNLIMITED_MOBILITY, 0);
+            PATH_UNLIMITED_MOBILITY, false);
 
         short nearbyCost;
         if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
@@ -3234,7 +3234,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         } else if (candidateRaw < 0) {
             isNearby = 0;
         }
-        gpAdvManager->advWindow->animate_bottom_view(0);
+        gpAdvManager->advWindow->animate_bottom_view(false);
 
         if (point.value == 0 && value <= rawValue)
             continue;
@@ -3376,7 +3376,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
             continue;
         if (!current_hero->is_in_patrol_radius(*cell))
             continue;
-        gpAdvManager->advWindow->animate_bottom_view(0);
+        gpAdvManager->advWindow->animate_bottom_view(false);
         CheckDoMain(0, 0);
 
         point.is_critical = 0;
@@ -3476,12 +3476,12 @@ static long mark_destinations(hero* current_hero, long max_distance,
     NewmapCell* map_cell;
     heroDanger = search_array->get_danger_value(
         current_hero->get_location());
-    gpAdvManager->advWindow->animate_bottom_view(0);
+    gpAdvManager->advWindow->animate_bottom_view(false);
     search_array->SeedPosition(current_hero, current_hero->get_location(),
                                type_point(-1, -1, -1),
                                max_distance,
                                (current_hero->flags >> 18) & 1, search_type,
-                               movePoints, 0);
+                               movePoints, false);
     // DC 3090 looks up the hero's own search cell and drops the result;
     // the inline lookup leaves no retail code (byte-flat).
     search_array->get_cell(
@@ -3518,12 +3518,12 @@ static long mark_destinations(hero* current_hero, long max_distance,
         }
 
         map_cell = gpAdvManager->GetCell(point);
-        gpAdvManager->advWindow->animate_bottom_view(0);
+        gpAdvManager->advWindow->animate_bottom_view(false);
         friendlySearch.SeedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->maxMobility,
             map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
-            friendly->maxMobility, 0);
+            friendly->maxMobility, false);
 
         for (int j = static_cast<int>(friendlySearch.get_visited_count());
              j-- != 0;) {
@@ -4563,7 +4563,7 @@ VA(0x00432510, 0x24)
 DC_ADDRESS(0x036258, 0x1c)
 MAC_ADDRESS(0x036c98, 0x28)
 DC_LOC(5065, 2)
-long type_scouting_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
+long type_scouting_artifact::get_value(const hero* owner, bool, bool) const
 {
     return owner->maxMobility * m_bonus / 100;
 }
@@ -4586,7 +4586,7 @@ VA(0x00432560, 0x32)
 DC_ADDRESS(0x0362b8, 0x26)
 MAC_ADDRESS(0x036d08, 0x50)
 DC_LOC(5081, 2)
-long type_combat_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
+long type_combat_artifact::get_value(const hero* owner, bool, bool) const
 {
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
@@ -4595,7 +4595,7 @@ VA(0x004325a0, 0x40)
 DC_ADDRESS(0x036320, 0x2e)
 MAC_ADDRESS(0x036df0, 0x60)
 DC_LOC(5098, 3)
-long type_might_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
+long type_might_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
@@ -4611,7 +4611,7 @@ VA(0x004325e0, 0x21)
 DC_ADDRESS(0x036390, 0x24)
 MAC_ADDRESS(0x036e88, 0x20)
 DC_LOC(5116, 3)
-long type_power_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
+long type_power_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
@@ -4627,7 +4627,7 @@ VA(0x00432610, 0x21)
 DC_ADDRESS(0x0363f0, 0x24)
 MAC_ADDRESS(0x036ee0, 0x20)
 DC_LOC(5134, 3)
-long type_knowledge_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
+long type_knowledge_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
@@ -4643,10 +4643,10 @@ MAC_COMPGEN_ADDRESS(0x039ef0, 0x6c, IMPLICIT_DTOR, type_knowledge_artifact)
 // artifacts; inlined in their getValue bodies.
 MAC_ADDRESS(0x036f38, 0xfc)
 long type_base_necromancy_artifact::get_value(
-    const hero* owner, unsigned char equipped, unsigned char) const
+    const hero* owner, bool equipped, bool) const
 {
     long effect = static_cast<long>(
-        (1.0f - owner->GetNecromancyFactor(0)) * 100.0f);
+        (1.0f - owner->GetNecromancyFactor(false)) * 100.0f);
     if (equipped) {
         if (effect > 0)
             effect = 0;
@@ -4670,7 +4670,7 @@ VA(0x00432640, 0x97)
 DC_ADDRESS(0x036450, 0x8a)
 MAC_ADDRESS(0x0370d8, 0x34)  // artifact get_value cluster order-map + get_AI_value
 DC_LOC(5152, 20)
-long type_necromancy_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char __formal) const
+long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool __formal) const
 {
     if (owner->SSLevel[eSecSkillNecromancy] == 0)
         return 0;
@@ -4686,7 +4686,7 @@ VA(0x004326e0, 0x38)
 DC_ADDRESS(0x03652c, 0x2a)
 MAC_ADDRESS(0x037144, 0x54)
 DC_LOC(5189, 2)
-long type_movement_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
+long type_movement_artifact::get_value(const hero* owner, bool, bool) const
 {
     return (owner->heroArmy.get_AI_value() + 2500) * m_bonus / 100;
 }
@@ -4700,7 +4700,7 @@ VA(0x00432720, 0x54)
 DC_ADDRESS(0x03659c, 0x46)
 MAC_ADDRESS(0x0371d0, 0x78)
 DC_LOC(5205, 5)
-long type_spellcaster_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
+long type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
 {
     if (owner->get_value_of_power() == 0)
         return 0;
@@ -4725,7 +4725,7 @@ VA(0x00432780, 0x68)
 DC_ADDRESS(0x03662c, 0xaa)
 MAC_ADDRESS(0x037280, 0xc4)
 DC_LOC(5226, 10)
-long type_morale_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
+long type_morale_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     if (exact)
         return 0;
@@ -4745,7 +4745,7 @@ VA(0x004327f0, 0x68)
 DC_ADDRESS(0x036720, 0xaa)
 MAC_ADDRESS(0x03737c, 0xc4)
 DC_LOC(5250, 10)
-long type_luck_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
+long type_luck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     if (exact)
         return 0;
@@ -4765,7 +4765,7 @@ VA(0x00432860, 0x21)
 DC_ADDRESS(0x036814, 0x24)
 MAC_ADDRESS(0x0374e4, 0x20)
 DC_LOC(5274, 3)
-long type_duration_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
+long type_duration_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
@@ -4781,8 +4781,8 @@ VA(0x00432890, 0x1b2)
 DC_ADDRESS(0x03687c, 0x160)
 MAC_ADDRESS(0x037550, 0x1e4)
 DC_LOC(5293, 48)
-long type_school_artifact::get_value(const hero* owner, unsigned char equipped,
-                                    unsigned char exact) const
+long type_school_artifact::get_value(const hero* owner, bool equipped,
+                                    bool exact) const
 {
     if (exact)
         return 0;
@@ -4831,7 +4831,7 @@ VA(0x00432a50, 0xc3)
 DC_ADDRESS(0x036a1c, 0x98)
 MAC_ADDRESS(0x03777c, 0x110)
 DC_LOC(5355, 16)
-long type_antimagic_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
+long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     long value;
     if (m_bonus == 0)
@@ -4859,7 +4859,7 @@ VA(0x00432b20, 0x78)
 DC_ADDRESS(0x036afc, 0x142)
 MAC_ADDRESS(0x0378c4, 0xe4)
 DC_LOC(5387, 13)
-long type_antimorale_artifact::get_value(const hero* owner, unsigned char, unsigned char exact) const
+long type_antimorale_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     long army = owner->heroArmy.get_AI_value();
     long result = static_cast<long>(AI_value_of_morale(0, 2) * army);
@@ -4880,7 +4880,7 @@ VA(0x00432ba0, 0x78)
 DC_ADDRESS(0x036c90, 0x142)
 MAC_ADDRESS(0x0379e0, 0xe4)
 DC_LOC(5413, 13)
-long type_antiluck_artifact::get_value(const hero* owner, unsigned char equipped, unsigned char exact) const
+long type_antiluck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     long army = owner->heroArmy.get_AI_value();
     long result = static_cast<long>(AI_value_of_luck(0, 2) * army);
@@ -4901,8 +4901,8 @@ VA(0x00432c20, 0xf5)
 DC_ADDRESS(0x036e28, 0xbe)
 MAC_ADDRESS(0x037b10, 0x130)
 DC_LOC(5441, 30)
-long type_tome_artifact::get_value(const hero* owner, unsigned char equipped,
-                                  unsigned char exact) const
+long type_tome_artifact::get_value(const hero* owner, bool equipped,
+                                  bool exact) const
 {
     if (exact)
         return 0;
@@ -4935,8 +4935,8 @@ VA(0x00432d20, 0x49)
 DC_ADDRESS(0x036f54, 0x96)
 MAC_ADDRESS(0x037c98, 0x64)
 DC_LOC(5486, 2)
-long type_income_artifact::get_value(const hero* owner, unsigned char,
-                                    unsigned char) const
+long type_income_artifact::get_value(const hero* owner, bool,
+                                    bool) const
 {
     return static_cast<long>(
         m_amount * AI_player[owner->playerOwner].get_resource_value(m_resource) * 3.0);
@@ -4952,8 +4952,8 @@ DC_ADDRESS(0x03704c, 0x148)
 MAC_ADDRESS(0x037d54, 0x278)  // MAC_ABSTRACTION_FROM(tokens1:948ededbbe52,51.5823): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 DC_LOC(5505, 45)
 long type_creature_growth_artifact::get_value(const hero* owner,
-                                             unsigned char equipped,
-                                             unsigned char exact) const
+                                             bool equipped,
+                                             bool exact) const
 {
     long value = 0;
     const playerData& player = gpGame->player[owner->playerOwner];
@@ -5001,8 +5001,8 @@ MAC_COMPGEN_ADDRESS(0x03998c, 0x60, IMPLICIT_DTOR, type_creature_growth_artifact
 // Class names are provisional semantic names.
 VA(0x00432f90, 0xe4)
 MAC_ADDRESS(0x038014, 0xd4)  // vtable-slot 0x63b750 + get_raw_spell_value, retail-only
-long type_spell_artifact::get_value(const hero* owner, unsigned char equipped,
-                                   unsigned char exact) const
+long type_spell_artifact::get_value(const hero* owner, bool equipped,
+                                   bool exact) const
 {
     if (exact)
         return 0;
@@ -5028,7 +5028,7 @@ MAC_COMPGEN_ADDRESS(0x036d90, 0x60, SCALAR_DELETING_DTOR, type_combat_artifact)
 
 VA(0x004330b0, 0x73)
 MAC_ADDRESS(0x038120, 0x70)
-long type_shooter_bonus_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
+long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -5048,7 +5048,7 @@ MAC_COMPGEN_ADDRESS(0x0398c0, 0x6c, IMPLICIT_DTOR, type_shooter_bonus_artifact)
 VA(0x00433130, 0x26f)
 MAC_ADDRESS(0x038238, 0x26c)
 long type_angelic_alliance_artifact::get_value(
-    const hero* owner, unsigned char equipped, unsigned char exact) const
+    const hero* owner, bool equipped, bool exact) const
 {
     std::bitset<kNumTownTypes> alliedAlignments = getAngelicAllianceAlignments();
     playerData* player = &gpGame->player[owner->playerOwner];
@@ -5102,8 +5102,8 @@ MAC_COMPGEN_ADDRESS(0x039848, 0x78, IMPLICIT_DTOR, type_angelic_alliance_artifac
 VA(0x004333a0, 0x174)
 MAC_ADDRESS(0x0384e0, 0x104)  // vtable slot 0x63b768, Mac 0:0x384e0
 long type_undead_king_cloak_artifact::get_value(const hero* owner,
-                                               unsigned char equipped,
-                                               unsigned char exact) const
+                                               bool equipped,
+                                               bool exact) const
 {
     if (owner->get_secondary_skill(eSecSkillNecromancy) == eMasteryNone)
         return type_base_necromancy_artifact::get_value(
@@ -5138,7 +5138,7 @@ MAC_COMPGEN_ADDRESS(0x0397d0, 0x78, IMPLICIT_DTOR, type_undead_king_cloak_artifa
 
 VA(0x00433520, 0x5a)
 MAC_ADDRESS(0x0385e4, 0x58)
-long type_elixir_of_life_artifact::get_value(const hero* owner, unsigned char, unsigned char) const
+long type_elixir_of_life_artifact::get_value(const hero* owner, bool, bool) const
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -5157,7 +5157,7 @@ MAC_COMPGEN_ADDRESS(0x039770, 0x60, IMPLICIT_DTOR, type_elixir_of_life_artifact)
 VA(0x00433580, 0x13a)
 MAC_ADDRESS(0x03863c, 0x160)
 long type_statue_of_legion_artifact::get_value(
-    const hero* owner, unsigned char, unsigned char) const
+    const hero* owner, bool, bool) const
 {
     long total = 0;
     playerData* player = &gpGame->player[owner->playerOwner];
@@ -5199,7 +5199,7 @@ VA(0x004336c0, 0x320)
 DC_ADDRESS(0x037194, 0x2d0)
 MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
 DC_LOC(5557, 80)
-long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigned char equipped, unsigned char exact)
+long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equipped, bool exact)
 {
     if (artifact.type == eArtifactNone)
         return 0;
@@ -5306,7 +5306,7 @@ DC_ADDRESS(0x037464, 0xae)
 MAC_ADDRESS(0x038bc4, 0x130)
 DC_LOC(5643, 35)
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
-                     unsigned char exact)
+                     bool exact)
 {
     int slot;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
@@ -5317,7 +5317,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
     }
 
     long value = cppMax(
-        AI_get_value_of_artifact(artifact, our_hero, 0, exact), 0L);
+        AI_get_value_of_artifact(artifact, our_hero, false, exact), 0L);
     if (slot >= kNumArtifactSlots + 1) {
         long replacedValue = 0;
         for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1;
@@ -5325,7 +5325,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
             if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
                     artifact.type, equippedSlot)) {
                 replacedValue = AI_get_value_of_artifact(
-                    our_hero->get_artifact(TArtifactSlot(equippedSlot)), our_hero, 1, exact);
+                    our_hero->get_artifact(TArtifactSlot(equippedSlot)), our_hero, true, exact);
             }
         }
         value = cppMax(0L, value - replacedValue);
@@ -5345,7 +5345,7 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
     long best = 10;
     for (int i = 0; i < player->numHeroes; ++i) {
         hero* bestHero = gpGame->GetHero(player->heroes[i]);
-        long value = AI_get_equip_value(artifact, bestHero, 0);
+        long value = AI_get_equip_value(artifact, bestHero, false);
         if (value > best)
             best = value;
     }
@@ -5435,7 +5435,7 @@ static long get_full_value(const hero* our_hero)
             long morale = our_hero->heroArmy.GetArmyMorale(
                 i, our_hero, NULL, -1, hasAlliance, 1);
             long luck = our_hero->heroArmy.GetArmyLuck(
-                i, our_hero, NULL, -1, 1);
+                i, our_hero, NULL, -1, true);
             value = static_cast<long>(
                 (AI_value_of_morale(0, morale) + 1.0) *
                     (AI_value_of_luck(0, luck) + 1.0) *
@@ -5457,7 +5457,7 @@ static long get_full_value(const hero* our_hero)
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
-            value += AI_get_value_of_artifact(artifact, our_hero, 1, 1);
+            value += AI_get_value_of_artifact(artifact, our_hero, true, true);
     }
     return value;
 }

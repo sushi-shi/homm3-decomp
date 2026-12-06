@@ -79,7 +79,7 @@ public:
     long get_resurrection_value(type_spell_choice& choice,
                                 const hero* casting_hero) const;
     // Ordinary TU helper, expanded at both Complete call sites.
-    void cast_enchantment(long spell_value, unsigned char increase);
+    void cast_enchantment(long spell_value, bool increase);
     void cast_resurrection(type_spell_choice& choice,
                            const hero* casting_hero);
     long take_damage(long damage);
@@ -139,7 +139,7 @@ public:
                         double base_modifier, const hero* _enemy_hero,
                         const town* enemy_town, NewmapCell* map_cell);
     type_AI_combat_data(const type_AI_combat_data& __that);
-    void adjust_army(unsigned char dismiss_hero);
+    void adjust_army(bool dismiss_hero);
     void do_aftermath(type_AI_combat_data& defender, town* enemy_town);
 
     // DC ai_combat.h:255-256, 0x2c6ac: load this+24 and return. Retail
@@ -156,7 +156,7 @@ protected:
     void cast_damage_spell(type_spell_choice& choice,
                            type_AI_combat_data& defender) const;
     void cast_enchantment(type_spell_choice& choice, const hero* casting_hero,
-                          unsigned char increase);
+                          bool increase);
     void cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender);
     void cast_mass_damage_spell(type_spell_choice& choice,
                                 const hero* casting_hero);
@@ -177,7 +177,7 @@ protected:
     armyGroup* get_army() const;
 
     long get_attack(type_speed_catagory speed_limit,
-                    unsigned char shooters_blocked) const;
+                    bool shooters_blocked) const;
     void get_damage_spell_value(type_spell_choice& choice,
                                 const type_AI_combat_data& defender) const;
     type_speed_catagory get_catagory(TCreatureType creature, long speed) const;

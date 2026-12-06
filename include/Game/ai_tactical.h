@@ -159,7 +159,7 @@ public:
                                const long* enemy_attack_array,
                                searchArray* search_data,
                                const type_AI_combat_parameters& data);
-    unsigned char find_attack_hex();
+    bool find_attack_hex();
     // dc 0x3d154. Inlined into check_adjacent_hexes and carrying no
     // retail body of its own.
     long get_attack_time(const pathCell* cell) const;
@@ -211,14 +211,14 @@ public:
     // (0x420d20) builds one on the stack with exactly (this, side, 1)
     // and the 0x420 frame the 0x410 operator-new size predicts.
     type_AI_spellcaster(combatManager* combat, long side,
-                        unsigned char creature_spell);
+                        bool creature_spell);
     // dc 0x3d6f0. The DEPUTY's constructor - the one the public ctor
     // reaches through `new` for the other side's caster, with `parent`
     // landing in the deputy's own +0x48 and its owns_deputy byte left
     // clear. Complete expands this ordinary constructor into the public
     // constructor; its definition is visible before that caller in the TU.
     type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
-                        long side, unsigned char creature_spell);
+                        long side, bool creature_spell);
     // CodeWarrior places the vptr at the first virtual declaration. Mac's
     // constructor 0x3e444 stores it at +0, then builds estimate at +0x20;
     // declaring this before the fields reproduces that layout naturally.
@@ -302,7 +302,7 @@ protected:
     long get_bless_value(const army* our_army, type_enchant_data caster) const;
     long get_blood_lust_value(const army* our_army, type_enchant_data caster) const;
     long get_blind_value(const army* enemy, type_enchant_data caster) const;
-    long get_cancel_value(army& currentArmy, unsigned char badSpellsOnly) const;
+    long get_cancel_value(army& currentArmy, bool badSpellsOnly) const;
     long get_chain_lightning_value(long power, TSkillMastery mastery,
                                    army* target) const;
     long get_clone_value(const army* our_army, type_enchant_data caster) const;
@@ -319,7 +319,7 @@ protected:
     long get_disease_value(const army* enemy, type_enchant_data caster) const;
     long get_dispel_value(const army* our_army, type_enchant_data caster) const;
     // DC ai_tactical.cpp:2116, get_duration. Retail protection expands it.
-    double get_duration(long turns, unsigned char moved_this_turn) const;
+    double get_duration(long turns, bool moved_this_turn) const;
     long get_disruptive_ray_value(const army* enemy, type_enchant_data caster) const;
     long get_earth_protection_value(const army* our_army,
                                     type_enchant_data caster) const;

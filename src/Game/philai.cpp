@@ -30,9 +30,9 @@
 double AI_value_of_morale(long morale, long change);
 double AI_value_of_luck(long luck, long change);
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
-                              unsigned char equipped, unsigned char exact);
+                              bool equipped, bool exact);
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
-                        unsigned char exact);
+                        bool exact);
 void AI_set_hero_bonuses(hero* our_hero);
 void AI_equip_artifacts(hero* currentHero);
 int AI_choose_destination(hero* current_hero, long max_distance,
@@ -370,7 +370,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
                 artifact_list[bestArtifact], market_count, resource);
             gpCurPlayer->resources[resource] -= price;
 
-            current_hero->GiveArtifact(artifact_list[bestArtifact], 1, 1);
+            current_hero->GiveArtifact(artifact_list[bestArtifact], 1, true);
             artifact_list[bestArtifact] = eArtifactNone;
         }
     } while (bestArtifact >= 0);
@@ -493,7 +493,7 @@ static void visit_war_factory(hero* current_hero, TArtifact engine)
             gpCurPlayer->resources[resource] -= costs[resource];
 
         type_artifact artifact(engine);
-        current_hero->GiveArtifact(artifact, 1, 1);
+        current_hero->GiveArtifact(artifact, 1, true);
     }
 }
 
@@ -1923,7 +1923,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
         && current_town->HasBuilding(MAGE_GUILD_ID, true)
         && !current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         type_artifact artifact(eArtifactSpellbook);
-        current_hero->GiveArtifact(artifact, 1, 1);
+        current_hero->GiveArtifact(artifact, 1, true);
         player->resources[GOLD] -= 500;
     }
     current_town->GiveSpells(current_hero);
@@ -2091,7 +2091,7 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
     for (int costResource = 0; costResource < NUM_RESOURCES; ++costResource)
         gpCurPlayer->resources[costResource] -= costs[costResource];
 
-    current_hero->GiveArtifact(type_artifact(engine), 1, 1);
+    current_hero->GiveArtifact(type_artifact(engine), 1, true);
 }
 
 VA(0x00525dc0, 0xB1)
@@ -2172,7 +2172,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         return;
 
     giShowComputerRoute = 0;
-    gpAdvManager->advWindow->animate_bottom_view(0);
+    gpAdvManager->advWindow->animate_bottom_view(false);
     if (current_hero->currMobility > 0) {
         if (!gConfig.BlackoutComputer && !gbRemoteOn
             && MapExtraPosAndAdjacentsSet(
@@ -3502,7 +3502,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
             if (current_hero->HasArtifact(
                     legion_artifacts[i])) {
                 type_artifact artifact(legion_artifacts[i]);
-                value += AI_get_equip_value(artifact, garrisonHero, 1);
+                value += AI_get_equip_value(artifact, garrisonHero, true);
             }
         }
     }
@@ -4138,7 +4138,7 @@ MAC_ADDRESS(0x146e80, 0xf4)
 DC_LOC(4180, 17)
 TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
     TSecondarySkill first, TSecondarySkill second,
-    unsigned char complex_choice)
+    bool complex_choice)
 {
     if ((our_hero->get_secondary_skill(first) > 0)
             == (our_hero->get_secondary_skill(second) > 0)) {

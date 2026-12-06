@@ -42,7 +42,7 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     double damage;
     long value;
 
-    find_AI_targets(target_group, NULL, 0, estimate, NULL);
+    find_AI_targets(target_group, NULL, false, estimate, NULL);
 
     long i;
     for (i = 0; i < numArmies[target_group]; i++) {
@@ -295,7 +295,7 @@ bool combatManager::AICheckRetreat()
         && Heroes[currControl]->experience < 2000)
         return false;
     surrenderCost = get_surrender_cost();
-    simulate_combat(currControl, 1);
+    simulate_combat(currControl, true);
 
     army* currentArmy;
     long remaining;
@@ -496,7 +496,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
     if (!count)
         return false;
 
-    find_AI_targets(side, NULL, 0, estimate, NULL);
+    find_AI_targets(side, NULL, false, estimate, NULL);
     count = 0;
     for (i = 0; i < numArmies[side]; i++) {
         army* currentArmy = &Armies[side][i];
@@ -547,7 +547,7 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
     long bestValue = 0;
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
-    find_AI_targets(1 - side, NULL, 0, data, NULL);
+    find_AI_targets(1 - side, NULL, false, data, NULL);
     long actionValue = choose_shooter_target(current_army, data, bestValue);
     if (!simulated && current_army->Is(creatureCatapult)
             && choose_cyclops_action(bestValue, side, data))
@@ -579,7 +579,7 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
 // - descending on the move key, ascending on the stack index so equal
 // keys stay in slot order.
 struct func_moves_before {
-    unsigned char operator()(const army* first, const army* second);
+    bool operator()(const army* first, const army* second);
 };
 
 // STATIC with a single call site, inlined (DC's row has no retail slot); a
@@ -731,11 +731,11 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
             if (InPlacementPhase)
                 moveLeft = pathIndex + 1;
             if (InPlacementPhase || in_second_phase)
-                consider_waiting = 0;
+                consider_waiting = false;
             if (gpGame->sSetup.difficulty < 2 && !IsHuman[current_army->group])
-                consider_waiting = 0;
+                consider_waiting = false;
             if (enemy_attacks == NULL) {
-                consider_waiting = 0;
+                consider_waiting = false;
             } else {
                 bestDanger = enemy_attacks[hex];
                 if (current_army->Is(creatureDoubleWide))
@@ -793,10 +793,10 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 giNextAction = 8;
             if (giNextActionGridIndex == current_army->gridIndex)
                 giNextAction = consider_waiting ? 8 : 3;
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 VA(0x0041f890, 0x8F)
@@ -857,7 +857,7 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
                 long damage = ComputeSpellDamage(spell, iSideSpellPower[side],
                                                  mastery, castingHero,
                                                  Heroes[1 - side], our_army,
-                                                 0);
+                                                 false);
                 long value = static_cast<long>(
                         SpellCastWorkChance(spell, side, our_army, false, true, 0)
                         * damage);
@@ -1262,7 +1262,7 @@ bool combatManager::attempt_shooter_defense(const army* currentArmy, const searc
         giNextAction = 3;
         return true;
     }
-    move_toward(currentArmy, bestHex, NULL, 0);
+    move_toward(currentArmy, bestHex, NULL, false);
     return true;
 }
 
@@ -1313,7 +1313,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
 
     if (bestHex < 0 || bestHex == our_army->gridIndex)
         return false;
-    return move_toward(our_army, bestHex, enemy_attacks, 0);
+    return move_toward(our_army, bestHex, enemy_attacks, false);
 }
 
 // Per side it sums get_total_combat_value over every stack that can
@@ -1408,7 +1408,7 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
     long bestHex = -1;
     long ourValue = current_army->get_total_combat_value(
             estimate.lowest_attack, estimate.lowest_defense);
-    type_AI_spellcaster caster(this, estimate.get_group(), 1);
+    type_AI_spellcaster caster(this, estimate.get_group(), true);
     if (best_value != 0 && Random(1, 100) <= 30)
         return false;
     for (; i-- > 0; ) {
@@ -1460,7 +1460,7 @@ bool combatManager::chooseFaerieDragonSpellTarget(
         type_AI_combat_parameters& estimate)
 {
     long bestHex = -1;
-    type_AI_spellcaster caster(this, estimate.get_group(), 1);
+    type_AI_spellcaster caster(this, estimate.get_group(), true);
     for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         if (InInvisibleColumn(hex))
             continue;
@@ -1657,7 +1657,7 @@ void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, 
         long damage = ModifySpellDamage(base, eSpellFireWall,
                                         Heroes[obstacle->owner],
                                         Heroes[estimate.get_group()],
-                                        currentArmy, 0);
+                                        currentArmy, false);
         enemyAttacks[i] -= currentArmy->get_loss_combat_value(
                 estimate.lowest_attack, estimate.lowest_attack, false, damage,
                 estimate.kills_only);
@@ -1896,7 +1896,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
                 hex--;
             }
             if (hex > current_army->gridIndex) {
-                move_toward(current_army, hex, enemyAttacks, 0);
+                move_toward(current_army, hex, enemyAttacks, false);
                 return true;
             }
             giNextAction = 3;
@@ -1946,7 +1946,7 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
     type_AI_combat_parameters estimate(this, side);
     estimate.simulated = simulated;
     find_move_order(NULL);
-    find_AI_targets(side, current_army, 1, estimate, NULL);
+    find_AI_targets(side, current_army, true, estimate, NULL);
     long actionValue = 0;
     if (choose_melee_target(current_army, teleport, actionValue, estimate))
         return actionValue;
@@ -2101,7 +2101,7 @@ void combatManager::berserk_attack(army* current_army, const army* target)
     if (pathHex->cost > current_army->GetSpeed()) {
         current_army->groupToAttack = -1;
         current_army->indexToAttack = -1;
-        move_toward(current_army, step, NULL, 0);
+        move_toward(current_army, step, NULL, false);
         return;
     }
     giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
@@ -2129,7 +2129,7 @@ long combatManager::compute_fire_shield_damage(long damage, const army* attacker
     hero* targetHero = attacker->get_controller();
     hero* castingHero = target->get_controller();
     return ModifySpellDamage(damage, eSpellFireShield, castingHero,
-                             targetHero, attacker, 0);
+                             targetHero, attacker, false);
 }
 
 // Canonical static single-exchange scorer, inlined
@@ -2282,7 +2282,7 @@ VA(0x00422a40, 0xD8)
 DC_ADDRESS(0x0277f4, 0x92)
 MAC_ADDRESS(0x025024, 0xdc)
 DC_LOC(2584, 15)
-void combatManager::simulate_combat(long our_group, unsigned char checking_surrender)
+void combatManager::simulate_combat(long our_group, bool checking_surrender)
 {
     army_array order;
     long savedAction = giNextAction;
@@ -2312,7 +2312,7 @@ DC_ADDRESS(0x027888, 0x28e)
 MAC_ADDRESS(0x025100, 0x2d4)  // anchor-caller(choose_shooter_action/choose_melee_action) + anchor-callee(SeedCombatPosition)
 DC_LOC(2608, 86)
 void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
-                                    unsigned char meleeOnly,
+                                    bool meleeOnly,
                                     const type_AI_combat_parameters& data,
                                     searchArray* currentSearchArray)
 {
@@ -2409,7 +2409,7 @@ bool combatManager::DoSpellAI()
     if (!can_cast_spells(side, true))
         return false;
 
-    type_AI_spellcaster spellcaster(this, currControl, 0);
+    type_AI_spellcaster spellcaster(this, currControl, false);
     if (spellcaster.cast_spell(AICheckRetreat()))
         return true;
     giNextAction = 0;
@@ -2436,7 +2436,7 @@ VA_COMPGEN(0x004237c0, 0x5E, STD_UNGUARDED_INSERT, army_ptr_func_moves_before)
 VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
 DC_ADDRESS(0x028024, 0x2a)
 DC_LOC(597, 5)
-unsigned char func_moves_before::operator()(const army* first, const army* second)
+bool func_moves_before::operator()(const army* first, const army* second)
 {
     if (first->expected_move_order > second->expected_move_order)
         return true;
