@@ -1827,7 +1827,7 @@ const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, unsigned int 
 VA(0x00421523, 0x69)
 const TLinkableObject* TGameMap::_TImpl::getPLinkableObject(int linkID) const
 {
-    TMapObjectRef objRef = _m_paLinkableObjectRef->find(linkID)->second;
+    TMapObjectRef objRef = getLinkableObjectRef(linkID);
     const TLinkableObject* pLinkable = dynamic_cast<const TLinkableObject*>(
         &getLayer(objRef.getBSecondLayer()).getObject(objRef.getObjectID()));
     while (pLinkable->getLinkID() != linkID)
