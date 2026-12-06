@@ -1753,6 +1753,81 @@ def section_rows(rows, base_dir=BASE_DIR):
     return secs, withheld
 
 
+#: Content-named COMDAT constants a band gap may hold (see gap_rows).
+GAP_LITERAL_PREFIX = "__real@"
+
+
+def gap_literal_carves(lo, hi, payload, literals, referenced):
+    """Content-named constants inside the band gap [lo, hi).
+
+    `payload` is retail's bytes for the gap, `literals` the owner unit's
+    `(name, bytes, alignment)` COMDAT constants and `referenced` the retail
+    addresses some code DIR32 site names. A constant is carved where its
+    bytes sit at an address of its own alignment that retail code references,
+    at exactly one such place in the gap: the name is derived from the content
+    and the reference proves a datum starts there. Returns `[(name, rva,
+    size, alignment)]` in address order, non-overlapping.
+    """
+    carves = []
+    for name, want, align in literals:
+        size = len(want)
+        if not size:
+            continue
+        hits = []
+        for rva in range(lo, hi - size + 1):
+            if align and rva % align:
+                continue
+            if rva in referenced and payload[rva - lo:rva - lo + size] == want:
+                hits.append(rva)
+        if len(hits) == 1:
+            carves.append((name, hits[0], size, align))
+    carves.sort(key=lambda c: c[1])
+    kept, end = [], lo
+    for c in carves:
+        if c[1] >= end:
+            kept.append(c)
+            end = c[1] + c[2]
+    return kept
+
+
+def _unit_gap_literals(base_dir=BASE_DIR):
+    """{unit: [(name, bytes, alignment)]} of each candidate object's
+    one-symbol `__real@` COMDAT constants."""
+    out = defaultdict(list)
+    for stem, c in coffx.objects(base_dir):
+        seen = set()
+        for sec in c.section_table:
+            if not sec["characteristics"] & LNK_COMDAT \
+                    or sec["characteristics"] & MEM_EXECUTE \
+                    or sec["name"] not in ORDINARY_STORAGE:
+                continue
+            members = c.defined_symbols(sec["index"])
+            if len(members) != 1 or members[0][0] != 0:
+                continue
+            name = members[0][1]
+            if not name.startswith(GAP_LITERAL_PREFIX) or name in seen:
+                continue
+            seen.add(name)
+            want = bytes(c.section_payload(sec["index"])[:sec["size"]])
+            out[f"{stem}.c"].append((name, want, sec["alignment"]))
+    return out
+
+
+def _code_referenced(img):
+    """Retail addresses named by a DIR32 site inside an executable section."""
+    import struct
+    code = [(s["va"], s["va"] + max(s["vsize"], s["rsize"]))
+            for s in img.pe.sections if s["name"] == ".text"]
+    out = set()
+    for site in img.reloc_sites:
+        if not any(a <= site < b for a, b in code):
+            continue
+        at = img.off(site)
+        if at is not None:
+            out.add(struct.unpack_from("<I", img.data, at)[0] - img.image_base)
+    return out
+
+
 def gap_rows(enrolled, secs):
     """Band-completion rows: retail bytes strictly between two claims of ONE
     unit, carved with no base counterpart so a datum src/ never models becomes
@@ -1785,6 +1860,9 @@ def gap_rows(enrolled, secs):
             merged.append([a, b])
 
     rows, withheld, considered = [], [], 0
+    _judge = _gap_judge(img, rows, withheld, starts)
+    literals = referenced = None
+    enrolled_names = {(r["object"], r["name"]) for r in enrolled}
     for (_, b1), (a2, _) in zip(merged, merged[1:]):
         considered += 1
         n = a2 - b1
@@ -1806,34 +1884,32 @@ def gap_rows(enrolled, secs):
             continue
         unit = next(iter(both))
         is_bss = STORAGE[cls1] == "bss"
-        pay = b"" if is_bss else img.payload(b1, n)
-        next_align = max((w.get("alignment")
-                          or _alignment(w["rva"], w["size"],
-                                        w.get("storage", "data"))[0]
-                          for w in starts.get(a2, ())), default=0)
-        if not is_bss and not any(pay):
-            # A hole strictly smaller than the next claim's alignment exists
-            # BECAUSE of that alignment and is slack; a bigger all-zero hole
-            # is a real zero-valued datum src never modelled - carve it.
-            if n < max(next_align, 4):
-                withheld.append((b1, name, "band gap below the next claim's "
-                                 f"alignment (slack; 0x{n:x} B, unit {unit})"))
+        if not is_bss:
+            if literals is None:
+                literals, referenced = _unit_gap_literals(), _code_referenced(img)
+            carves = [c for c in gap_literal_carves(
+                          b1, a2, img.payload(b1, n), literals.get(unit, ()),
+                          referenced)
+                      if (unit, c[0]) not in enrolled_names]
+            if carves:
+                # The constants become rows of their own; each remaining
+                # piece is a band gap judged like any other.
+                pieces, at = [], b1
+                for lname, lrva, lsize, lalign in carves:
+                    rows.append({"name": lname, "object": unit, "rva": lrva,
+                                 "size": lsize, "storage": STORAGE[cls1],
+                                 "alignment": lalign,
+                                 "provenance": "candidate-COFF-comdat-in-band-gap"})
+                    if lrva > at:
+                        pieces.append((at, lrva, lalign))
+                    at = lrva + lsize
+                if at < a2:
+                    pieces.append((at, a2, None))
+                considered += len(pieces) + len(carves) - 1
+                for plo, phi, palign in pieces:
+                    _judge(plo, phi, unit, cls1, palign)
                 continue
-        if is_bss and n < max(next_align, 4):
-            withheld.append((b1, name, "band gap below the next claim's "
-                             f"alignment (slack; 0x{n:x} B, unit {unit})"))
-            continue
-        cap = GAP_CAP_BSS if is_bss else GAP_CAP
-        if n > cap:
-            withheld.append((b1, name, "band gap over cap "
-                             f"(0x{n:x} > 0x{cap:x}, unit {unit})"))
-            continue
-        kind = ("bss" if is_bss
-                else "pointer" if img.relocs_in(b1, b1 + n)
-                else "nonzero" if any(pay) else "zero")
-        rows.append({"name": name, "object": unit, "rva": b1, "size": n,
-                     "storage": STORAGE[cls1],
-                     "provenance": "provisional-band-gap-" + kind})
+        _judge(b1, a2, unit, cls1, None)
 
     assert len(rows) + len(withheld) == considered, \
         "band-gap census dropped a gap silently"
@@ -1841,6 +1917,44 @@ def gap_rows(enrolled, secs):
         for a, b in merged:
             assert r["rva"] >= b or r["rva"] + r["size"] <= a, (r, (a, b))
     return rows, withheld
+
+
+def _gap_judge(img, rows, withheld, starts):
+    """The per-piece band-gap rules gap_rows applies (slack, cap, kind)."""
+    def judge(b1, a2, unit, cls1, next_align):
+        n = a2 - b1
+        name = f"$gap_{b1:06x}"
+        is_bss = STORAGE[cls1] == "bss"
+        pay = b"" if is_bss else img.payload(b1, n)
+        if next_align is None:
+            next_align = max((w.get("alignment")
+                              or _alignment(w["rva"], w["size"],
+                                            w.get("storage", "data"))[0]
+                              for w in starts.get(a2, ())), default=0)
+        if not is_bss and not any(pay):
+            # A hole strictly smaller than the next claim's alignment exists
+            # BECAUSE of that alignment and is slack; a bigger all-zero hole
+            # is a real zero-valued datum src never modelled - carve it.
+            if n < max(next_align, 4):
+                withheld.append((b1, name, "band gap below the next claim's "
+                                 f"alignment (slack; 0x{n:x} B, unit {unit})"))
+                return
+        if is_bss and n < max(next_align, 4):
+            withheld.append((b1, name, "band gap below the next claim's "
+                             f"alignment (slack; 0x{n:x} B, unit {unit})"))
+            return
+        cap = GAP_CAP_BSS if is_bss else GAP_CAP
+        if n > cap:
+            withheld.append((b1, name, "band gap over cap "
+                             f"(0x{n:x} > 0x{cap:x}, unit {unit})"))
+            return
+        kind = ("bss" if is_bss
+                else "pointer" if img.relocs_in(b1, b1 + n)
+                else "nonzero" if any(pay) else "zero")
+        rows.append({"name": name, "object": unit, "rva": b1, "size": n,
+                     "storage": STORAGE[cls1],
+                     "provenance": "provisional-band-gap-" + kind})
+    return judge
 
 
 # --- serialization -----------------------------------------------------------
