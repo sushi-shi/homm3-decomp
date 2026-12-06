@@ -264,6 +264,16 @@ VA_COMPGEN(0x00559150, 0x84, STATIC_CTOR, g_resourceLodSlots)
 VA_COMPGEN(0x00559200, 0x17, STATIC_DTOR, g_resourceLodSlots)
 VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveContexts)
 
+// Dreamcast defines the comparison behind the key class (line 126); the
+// editors' definition-order build keeps it at h3maped 0x4dafb0, behind
+// the archive tables' initializers and ahead of the cache's (0x4dafe0).
+DC_ADDRESS(0x122bf8, 0x1c)
+DC_LOC(126, 2)
+bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) const
+{
+    return stricmp(name, y.name) < 0;
+}
+
 DATA(0x0069e528)
 ResourceManager::TCacheMap g_resourceCache;
 VA_COMPGEN_AT(h3maped, 0x004dafe0, 0x17, STATIC_CTOR, g_resourceCache)
@@ -1003,13 +1013,6 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (result)
         AddToCache(result);
     return result;
-}
-
-DC_ADDRESS(0x122bf8, 0x1c)
-DC_LOC(126, 2)
-bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) const
-{
-    return stricmp(name, y.name) < 0;
 }
 
 VA(0x0055ac40, 0x388)
